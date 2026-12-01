@@ -1,0 +1,25 @@
+{
+  "title": "EARTHWORM JIM 3D",
+  "product_code": "NJME",
+  "revision": 0,
+  "size_bytes": 16777216,
+  "storage_order": "16-bit byte-swapped",
+  "input_sha256": "dac1f46247b4178f7c5b5a4e4a9da579b9fa716d4ac4613062c198049862a5b5",
+  "canonical_sha256": "fb21478839ba3f73b200a6b305d3d888fc38bf841e85454d68e4e5c8987c9890",
+  "entry": "0x80000400",
+  "rom_scan_start": "0x00001000",
+  "rom_scan_end_exclusive": "0x000C4E90",
+  "boot_zero_loop_start": "0x800C4290",
+  "entry_counts": {
+    "header_entry": 1,
+    "static_transfer": 793,
+    "thread_entry": 7
+  },
+  "distinct_traced_words": 128656,
+  "transfer_rows": 4901,
+  "resolved_switch_sites": 88,
+  "unresolved_register_sites": 36,
+  "address_literal_candidates": 316,
+  "stack_frame_candidates": 20,
+  "untraced_frames_with_epilogue": 257
+}

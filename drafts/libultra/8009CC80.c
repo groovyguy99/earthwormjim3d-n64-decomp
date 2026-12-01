@@ -1,0 +1,97 @@
+#include "common.h"
+
+M2C_UNK func_80096C00(s32, M2C_UNK *, M2C_UNK);     /* extern */
+s32 func_800979B0(M2C_UNK, M2C_UNK *);              /* extern */
+void func_8009CD70(s32 arg0, s8 arg1);              /* static */
+void func_8009CE04(s32 arg0, M2C_UNK *arg1);        /* static */
+extern s8 D_800B0C94;
+extern s8 D_800E0D68;
+extern M2C_UNK D_800E9D50;
+extern s32 D_800E9D8C;
+
+s32 func_8009CC80(s32 arg0, s32 arg1) {
+    M2C_UNK sp10;
+    M2C_UNK sp18;
+    s32 temp_s0;
+    s32 var_v0;
+
+    D_800B0C94 = 0xFA;
+    func_8009CD70(arg1, 0);
+    func_800979B0(1, &D_800E9D50);
+    func_80096C00(arg0, &sp18, 1);
+    temp_s0 = func_800979B0(0, &D_800E9D50);
+    func_80096C00(arg0, &sp18, 1);
+    func_8009CE04(arg1, &sp10);
+    if (!(sp12 & 1) || (var_v0 = 2, ((sp12 & 2) == 0))) {
+        if (((u16) sp12 & 0x1FF) != 0x100) {
+            return 1;
+        }
+        var_v0 = 4;
+        if (!(sp12 & 4)) {
+            var_v0 = temp_s0;
+        }
+        /* Duplicate return node #6. Try simplifying control flow for better match */
+        return var_v0;
+    }
+    return var_v0;
+}
+
+void func_8009CD70(s32 arg0, s8 arg1) {
+    s8 sp0;
+    s8 sp1;
+    s8 sp2;
+    s8 sp3;
+    s8 sp4;
+    s8 sp5;
+    s32 *var_a2;
+    s32 var_a3;
+
+    var_a2 = &D_800E9D8C - 0x3C;
+    var_a3 = 0;
+    D_800E0D68 = 0xFE;
+    D_800E9D8C = 1;
+    sp0 = 1;
+    sp1 = 3;
+    sp2 = arg1;
+    sp3 = 0xFF;
+    sp4 = -1;
+    sp5 = -1;
+    if (arg0 > 0) {
+        do {
+            *var_a2 = 0;
+            var_a3 += 1;
+            var_a2 += 1;
+        } while (var_a3 < arg0);
+    }
+    M2C_FIELD(var_a2, M2C_UNK *, 0) = M2C_UNALIGNED32(sp0);
+    M2C_FIELD(var_a2, s8 *, 4) = sp4;
+    M2C_FIELD(var_a2, s8 *, 5) = sp5;
+    M2C_FIELD(var_a2, s8 *, 6) = 0xFE;
+}
+
+void func_8009CE04(s32 arg0, M2C_UNK *arg1) {
+    M2C_UNK sp0;
+    s8 sp4;
+    s8 sp5;
+    M2C_UNK *var_a2;
+    s32 var_v1;
+    u32 temp_v0;
+
+    var_a2 = &D_800E9D50;
+    var_v1 = 0;
+    if (arg0 > 0) {
+        do {
+            var_v1 += 1;
+            var_a2 += 1;
+        } while (var_v1 < arg0);
+    }
+    sp0 = M2C_UNALIGNED32(M2C_FIELD(var_a2, M2C_UNK *, 0));
+    sp4 = M2C_FIELD(var_a2, s8 *, 4);
+    sp5 = M2C_FIELD(var_a2, s8 *, 5);
+    temp_v0 = (u32) (sp1 & 0xC0) >> 4;
+    M2C_FIELD(arg1, s8 *, 3) = (s8) temp_v0;
+    if (temp_v0 == 0) {
+        M2C_FIELD(arg1, s16 *, 0) = (s16) (sp3 | ((u8) sp4 << 8));
+        M2C_FIELD(arg1, u8 *, 2) = (u8) sp5;
+    }
+}

@@ -1,0 +1,70 @@
+# Earthworm Jim 3D (USA) matching build. Run inside WSL Ubuntu:
+#   make setup   # one time: split the ROM with splat
+#   make         # build build/ewj3d.z64
+#   make check   # build + verify SHA-1 against baserom.z64
+#
+# COMPILER selects the original-era GCC: kmc (GCC 2.7.2) or egcs (EGCS 1.1.2).
+
+BASENAME  := ewj3d
+TARGET    := build/$(BASENAME)
+COMPILER  ?= kmc
+PYTHON    ?= python3
+CROSS     ?= mips-linux-gnu-
+
+ifeq ($(COMPILER),kmc)
+  CC_DIR  := tools/compilers/gcc-2.7.2
+else
+  CC_DIR  := tools/compilers/egcs
+endif
+CC        := $(CC_DIR)/gcc
+AS        := $(CROSS)as
+LD        := $(CROSS)ld
+OBJCOPY   := $(CROSS)objcopy
+
+OPTFLAGS  ?= -O2
+CFLAGS    := -B $(CC_DIR)/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin \
+             -Iinclude -Isrc -D_LANGUAGE_C -D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -DINCLUDE_ASM_USE_MACRO_INC=1 $(OPTFLAGS)
+ASFLAGS   := -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -Iinclude -no-pad-sections
+LDFLAGS   := -T $(BASENAME).ld -T undefined_syms_auto.txt -T undefined_funcs_auto.txt \
+             -Map $(TARGET).map --no-check-sections
+
+C_FILES   := $(shell find src -name '*.c' 2>/dev/null)
+S_FILES   := $(shell find asm -maxdepth 1 -name '*.s' 2>/dev/null) \
+             $(shell find asm/data -name '*.s' 2>/dev/null)
+BIN_FILES := $(shell find assets -name '*.bin' 2>/dev/null)
+O_FILES   := $(C_FILES:%.c=build/%.o) $(S_FILES:%.s=build/%.o) $(BIN_FILES:%.bin=build/%.o)
+
+.PHONY: all check setup clean progress
+all: $(TARGET).z64
+
+setup:
+	$(PYTHON) tools/make_baserom.py
+	$(PYTHON) -m splat split $(BASENAME).yaml
+
+check: $(TARGET).z64
+	@sha1sum -c $(BASENAME).sha1
+
+progress:
+	@$(PYTHON) tools/progress.py
+
+clean:
+	rm -rf build
+
+build/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -S -o build/$*.c.s $<
+	$(AS) $(ASFLAGS) -o $@ build/$*.c.s
+
+build/%.o: %.s
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -o $@ $<
+
+build/%.o: %.bin
+	@mkdir -p $(dir $@)
+	$(LD) -r -b binary -o $@ $<
+
+$(TARGET).elf: $(O_FILES) $(BASENAME).ld
+	$(LD) $(LDFLAGS) -o $@
+
+$(TARGET).z64: $(TARGET).elf
+	$(OBJCOPY) -O binary $< $@

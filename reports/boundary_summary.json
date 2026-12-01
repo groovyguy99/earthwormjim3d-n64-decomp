@@ -1,0 +1,15 @@
+{
+  "start": "0x80000400",
+  "end_exclusive": "0x800A2FE0",
+  "partition_entries": 1329,
+  "boot_trace": 801,
+  "trace_exceeds_span": 0,
+  "candidate_with_direct_call": 131,
+  "candidate_with_contained_frame": 257,
+  "candidate_in_pointer_run": 187,
+  "candidate_with_additional_evidence": 415,
+  "partition_candidate": 528,
+  "boot_trace_entries_outside_partition": 0,
+  "pointer_runs": 6,
+  "indirect_sites_with_in_image_table_base": 4
+}

@@ -1,0 +1,30 @@
+// Earthworm Jim 3D (USA) symbol map.  Format: name = 0xVRAM; // type:func size:0xN
+entrypoint = 0x80000400; // type:func
+func_800849C4 = 0x800849C4; // type:func
+
+// libultra (names from the N64 SDK; bodies verified byte-exact by check_platform.py)
+osAiGetLength = 0x80091250; // type:func size:0x10
+osAiGetStatus = 0x80091260; // type:func size:0x10
+osWritebackDCache = 0x800954D0; // type:func
+osWritebackDCacheAll = 0x80095550; // type:func
+osVirtualToPhysical = 0x80095AD0; // type:func
+__osRestoreInt = 0x8009A8B0; // type:func
+__osAiDeviceBusy = 0x8009AD30; // type:func
+osInvalICache = 0x8009AD50; // type:func
+__osGetCause = 0x8009C0A0; // type:func
+osGetCount = 0x8009C0B0; // type:func
+__osGetSR = 0x8009C0C0; // type:func
+__osSetCompare = 0x8009C0D0; // type:func
+__osSetFpcCsr = 0x8009C0E0; // type:func
+__osSetSR = 0x8009C0F0; // type:func
+__osSiRawReadIo = 0x8009C560; // type:func
+__osSiRawWriteIo = 0x8009C5B0; // type:func
+osMapTLBRdb = 0x8009C7D0; // type:func
+osUnmapTLBAll = 0x8009C830; // type:func
+__osDpDeviceBusy = 0x8009E700; // type:func
+__osSpDeviceBusy = 0x800A07A0; // type:func
+__osSpGetStatus = 0x800A07C0; // type:func
+__osSpSetStatus = 0x800A07D0; // type:func
+__osSpSetPc = 0x800A07E0; // type:func
+__osSpRawStartDma = 0x800A08B0; // type:func
+__osSiDeviceBusy = 0x800A0940; // type:func

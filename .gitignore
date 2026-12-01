@@ -1,0 +1,10 @@
+﻿build/
+.splat_cache/
+.venv/
+.dkcmd.sh
+baserom.z64
+*.n64
+*.z64
+__pycache__/
+tools/compilers/
+tools/python_pkg/
