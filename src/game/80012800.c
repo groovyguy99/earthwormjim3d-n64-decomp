@@ -2,6 +2,12 @@
 
 #include "m2c_macros.h"
 
+void enemy_ai_00();
+typedef struct { u8 pad[0xCD]; u8 nframes; u8 pad2; u8 frame; } Ea00Anim;
+typedef struct { u8 pad[0x10]; Ea00Anim *anim; u8 pad2[0xB4]; u16 flags; } Ea00Mdl;
+typedef struct { u8 pad[0x138]; u8 x138; } Ea00Chr;
+typedef struct { Ea00Chr *chr; u8 pad[0x88]; u8 x8C; u8 pad2[3]; Ea00Mdl *mdl; u8 pad3[0x16]; u16 state; } Ea00Obj;
+
 void enemy_ai_13();
 
 void enemy_ai_16();
@@ -116,7 +122,6 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, f32, f32);                   /* extern */
 void enemy_ai_19(f32 **arg0, f32 **arg1);         /* static */
-void enemy_ai_00(f32 **arg0, f32 **);             /* static */
 void enemy_ai_27(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_28(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_25(f32 **arg0, f32 **arg1);         /* static */
@@ -303,7 +308,25 @@ void enemy_ai_01(f32 **arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_00);
+void enemy_ai_00(Ea00Obj *o) {
+    if (o->mdl != NULL) {
+        o->mdl->flags |= 0x1000;
+    }
+    if (o->x8C != 0) {
+        Ea00Anim *a = o->mdl->anim;
+        if (a->frame == a->nframes - 1) {
+            o->x8C = 0;
+        }
+        if (o->state == 11) {
+            o->chr->x138 = 0xFF;
+            char_anim_play(2, (f32 *)o->chr);
+            o->state = 0;
+        } else if (o->state == 0) {
+            player_init((f32 **)o, 1);
+            o->state = 7;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_27);
 
