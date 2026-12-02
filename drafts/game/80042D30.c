@@ -7,8 +7,8 @@ s32 dialog_is_open();                                /* extern */
 M2C_UNK dialog_draw(void **);                     /* extern */
 void *asset_load_temp(u16, void *, s32, s32);         /* extern */
 void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
-s32 func_80016094(void *);                          /* extern */
-M2C_UNK func_80016168(void **, s16, s32, M2C_UNK);  /* extern */
+s32 obj_anim_check_state(void *);                          /* extern */
+M2C_UNK obj_hit_handler(void **, s16, s32, M2C_UNK);  /* extern */
 M2C_UNK func_80025DC0(M2C_UNK, s32);                /* extern */
 s32 func_8002BA48(M2C_UNK);                         /* extern */
 f32 func_8002BFF8(f32, f32, f32 *, M2C_UNK);        /* extern */
@@ -317,7 +317,7 @@ void func_80042D30(void **arg0, s16 arg1) {
     }
     temp_a2 = var_v0 >> 0x10;
     if (temp_a2 >= 0) {
-        func_80016168(arg0, (s16) ((s32) *(&D_800E7494 + (temp_a2 << 5)) * -1), temp_a2, 0);
+        obj_hit_handler(arg0, (s16) ((s32) *(&D_800E7494 + (temp_a2 << 5)) * -1), temp_a2, 0);
     }
 }
 
@@ -753,7 +753,7 @@ block_78:
                     vec3_normalize(&sp38, temp_a1, D_800AF148, temp_a3);
                     if (((sp38 * M2C_FIELD(D_800AF148, f32 *, 0)) + (sp40 * M2C_FIELD(D_800AF148, f32 *, 8))) > 0.9f) {
                         func_80025DC0(5, *((M2C_FIELD((var_s1_2 + D_800AF154), s32 *, 0x10C) * 0xC0) + M2C_FIELD(D_800AF154, s32 *, 0x108)));
-                        func_80016168(M2C_FIELD(D_800AF154, s32 *, 0x108) + (M2C_FIELD((var_s1_2 + D_800AF154), s32 *, 0x10C) * 0xC0), -0xA, (s32) (s16) arg4, 0);
+                        obj_hit_handler(M2C_FIELD(D_800AF154, s32 *, 0x108) + (M2C_FIELD((var_s1_2 + D_800AF154), s32 *, 0x10C) * 0xC0), -0xA, (s32) (s16) arg4, 0);
                     }
                 }
                 var_s0_2 += 1;
@@ -1512,7 +1512,7 @@ s32 func_800455C0(void *arg0) {
             }
         } else {
             temp_a2_2 = M2C_FIELD(arg0, u16 *, 0x5A);
-            func_80016168(temp_v0, (s16) ((s32) *(&D_800E7494 + (temp_a2_2 << 5)) * -1), (s32) (s16) temp_a2_2, 0);
+            obj_hit_handler(temp_v0, (s16) ((s32) *(&D_800E7494 + (temp_a2_2 << 5)) * -1), (s32) (s16) temp_a2_2, 0);
 block_15:
             var_v0_2 = 1 & 0xFF;
         }
@@ -1930,7 +1930,7 @@ s32 func_800466A4(void *arg0, void *arg1) {
             temp_s0 = M2C_FIELD(arg1, s32 *, 0x108) + (M2C_FIELD(var_s2, s32 *, 0x10C) * 0xC0);
             if (!(M2C_FIELD(temp_s0, u16 *, 0xA8) & 8)) {
                 temp_a1 = M2C_FIELD(temp_s0, void **, 0);
-                if ((M2C_FIELD(temp_a1, u8 *, 0x135) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xAA) != 6) && (obj_dir_to_obj(arg0, temp_a1 + 0x40, &sp20) & 0xFF) && (func_80016094(temp_s0) & 0xFF) && (sp20 < var_fs0)) {
+                if ((M2C_FIELD(temp_a1, u8 *, 0x135) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xAA) != 6) && (obj_dir_to_obj(arg0, temp_a1 + 0x40, &sp20) & 0xFF) && (obj_anim_check_state(temp_s0) & 0xFF) && (sp20 < var_fs0)) {
                     var_fs0 = sp20;
                     var_s4 = var_s1;
                     var_s6 = M2C_FIELD(temp_s0, void **, 0) + 0x40;

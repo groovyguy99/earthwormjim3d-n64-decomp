@@ -2,7 +2,7 @@
 
 M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
-M2C_UNK func_800131F4(M2C_UNK, u32, u16 *);         /* extern */
+M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
 M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
@@ -3087,7 +3087,7 @@ void level_load_sections(u16 *arg0) {
     var_s0 = 0;
     if (D_800BCF89 != 0) {
         do {
-            func_800131F4(0x11, var_s0, var_s1);
+            anim_stream_dma_load(0x11, var_s0, var_s1);
             var_s0 += 1;
             var_s1 += *(&D_800BCD4C + (temp_s2 * 0x1C)) * 0x10;
         } while (var_s0 < (u8) D_800BCF89);
@@ -3095,7 +3095,7 @@ void level_load_sections(u16 *arg0) {
     var_s0_2 = 0;
     if (D_800BD181 != 0) {
         do {
-            func_800131F4(0x26, var_s0_2, var_s1);
+            anim_stream_dma_load(0x26, var_s0_2, var_s1);
             var_s0_2 += 1;
             var_s1 += *(&D_800BCD4C + (temp_s2 * 0x1C)) * 0x10;
         } while (var_s0_2 < (u8) D_800BD181);
@@ -3103,7 +3103,7 @@ void level_load_sections(u16 *arg0) {
     var_s0_3 = 0;
     if (D_800BD169 != 0) {
         do {
-            func_800131F4(0x25, var_s0_3, var_s1);
+            anim_stream_dma_load(0x25, var_s0_3, var_s1);
             var_s0_3 += 1;
             var_s1 += *(&D_800BCD4C + (temp_s2 * 0x1C)) * 0x10;
         } while (var_s0_3 < (u8) D_800BD169);

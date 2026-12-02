@@ -891,8 +891,8 @@ block_24:
     return var_v0;
 }
 
-M2C_UNK func_80015C90(void *);                      /* extern */
-s32 func_80015FB8(s32);                             /* extern */
+M2C_UNK obj_take_damage(void *);                      /* extern */
+s32 obj_anim_set_state(s32);                             /* extern */
 
 void func_80039C44(void **arg0, void *arg3) {
     f32 temp_ft0;
@@ -944,13 +944,13 @@ void func_80039C44(void **arg0, void *arg3) {
     } while (var_s1 < 4);
     temp_a0 = *arg0;
     if (fabs((f64) M2C_FIELD(temp_a0, f32 *, 0x74)) > 3000.0) {
-        func_80015C90(temp_a0);
+        obj_take_damage(temp_a0);
         return;
     }
     var_s1_2 = 0;
     if (((((u32) var_s3 >> 0x1F) | ((u32) var_s0 >> 0x1F)) == 0) && (temp_fv1_2 < (s32) M2C_FIELD(arg3, u16 *, 4)) && (temp_fv1_3 < (s32) M2C_FIELD(arg3, u16 *, 6))) {
-        if (!(func_80015FB8(M2C_FIELD(temp_a0, s32 *, 0x130)) & 0xFF)) {
-            func_80015C90(*arg0);
+        if (!(obj_anim_set_state(M2C_FIELD(temp_a0, s32 *, 0x130)) & 0xFF)) {
+            obj_take_damage(*arg0);
             return;
         }
         temp_a3 = var_s0;
@@ -1317,10 +1317,10 @@ M2C_UNK camera_update_orbit(s32 *, M2C_UNK, s32, s32, f32); /* extern */
 M2C_UNK camera_compute_lookat(s32 *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK, s32, s32, f32, f32, f32); /* extern */
 M2C_UNK camera_update_mtx(M2C_UNK *);                   /* extern */
-M2C_UNK func_80015970(void *, s16, M2C_UNK *, void *); /* extern */
-s32 func_80015F48(void *);                          /* extern */
-M2C_UNK func_80022DF4(void *);                      /* extern */
-M2C_UNK func_800230D4(M2C_UNK *);                   /* extern */
+M2C_UNK enemy_ai_dispatch(void *, s16, M2C_UNK *, void *); /* extern */
+s32 player_input_allowed(void *);                          /* extern */
+M2C_UNK enemy_death(void *);                      /* extern */
+M2C_UNK npc_talk_update(M2C_UNK *);                   /* extern */
 M2C_UNK func_800268A0();                            /* extern */
 M2C_UNK func_8002A0D0(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK func_80037C20(M2C_UNK *);                   /* extern */
@@ -1494,7 +1494,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             func_80052938(D_800AF148);
         }
         frame_timer_mark(0x01FF0000);
-        func_800230D4(D_800AF154);
+        npc_talk_update(D_800AF154);
         temp_v0 = M2C_FIELD(arg1, s32 *, 0x15C);
         if (temp_v0 != 0) {
             var_s2 = temp_v0 - 1;
@@ -1502,7 +1502,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
                 var_s1 = (var_s2 * 4) + arg1;
                 do {
                     temp_s0 = M2C_FIELD(arg1, s32 *, 0x108) + (M2C_FIELD(var_s1, s32 *, 0x10C) * 0xC0);
-                    if (!(func_80015F48(temp_s0) & 0xFF)) {
+                    if (!(player_input_allowed(temp_s0) & 0xFF)) {
                         var_s2 -= 1;
                     } else {
                         temp_v0_2 = M2C_FIELD(temp_s0, void **, 0x90);
@@ -1517,10 +1517,10 @@ block_52:
                             temp_v0_3 = M2C_FIELD(temp_s0, void **, 0);
                             temp_fs0 = M2C_FIELD(temp_v0_3, f32 *, 0x70);
                             temp_fs1 = M2C_FIELD(temp_v0_3, f32 *, 0x78);
-                            func_80022DF4(temp_s0);
+                            enemy_death(temp_s0);
                             temp_a0 = M2C_FIELD(temp_s0, void **, 0);
                             if (M2C_FIELD(temp_a0, u8 *, 0x12A) == 0) {
-                                func_80015970(temp_a0, M2C_FIELD(var_s1, s16 *, 0x10E), arg0, arg1);
+                                enemy_ai_dispatch(temp_a0, M2C_FIELD(var_s1, s16 *, 0x10E), arg0, arg1);
                                 func_80039C44(temp_s0, temp_fs0, temp_fs1, arg1 + 0x14, arg1);
                                 var_s2 -= 1;
                             } else {

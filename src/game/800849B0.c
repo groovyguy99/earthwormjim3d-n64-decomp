@@ -19,8 +19,8 @@ M2C_UNK player_model_load();                            /* extern */
 M2C_UNK camera_init(M2C_UNK *);                   /* extern */
 M2C_UNK camera_paths_load(s16);                         /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
-M2C_UNK func_800139A0();                            /* extern */
-M2C_UNK func_80014434(s16);                         /* extern */
+M2C_UNK hud_set_viewport();                            /* extern */
+M2C_UNK backdrop_load(s16);                         /* extern */
 M2C_UNK func_80026858();                            /* extern */
 M2C_UNK func_80032330(s16 *, M2C_UNK);              /* extern */
 M2C_UNK func_800374D0(M2C_UNK);                     /* extern */

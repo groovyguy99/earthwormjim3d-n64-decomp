@@ -18,10 +18,10 @@ s32 timer_is_active(s16);                             /* extern */
 M2C_UNK timer_set_seconds(M2C_UNK);                     /* extern */
 void *model_table_lookup(u16);                           /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK func_80012ED0(u16, u16);                    /* extern */
-M2C_UNK func_80013110(void **, f32 *, u16);         /* extern */
-M2C_UNK func_80013390(void **);                     /* extern */
-s32 func_80016168(f32, void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK anim_key_lerp(u16, u16);                    /* extern */
+M2C_UNK anim_stream_update(void **, f32 *, u16);         /* extern */
+M2C_UNK anim_stream_advance(void **);                     /* extern */
+s32 obj_hit_handler(f32, void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80023E30(M2C_UNK32, M2C_UNK32, M2C_UNK32, s32, s32, s32, f32 *, f32 *, s32); /* extern */
 f32 func_8002BCA0(f32, f32, s32);                   /* extern */
 f32 func_8002BFF8(f32, M2C_UNK32, f32 *, M2C_UNK);  /* extern */

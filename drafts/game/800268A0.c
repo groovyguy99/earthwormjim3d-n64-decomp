@@ -5,8 +5,8 @@ M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK dialog_handle_input(void *);                      /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
-s32 func_80016094(void *);                          /* extern */
-M2C_UNK func_80016168(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+s32 obj_anim_check_state(void *);                          /* extern */
+M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80025DC0(s32, void *, void *, void *); /* extern */
 M2C_UNK func_800261B8(void *, M2C_UNK, M2C_UNK, void **); /* extern */
 M2C_UNK func_80037708();                            /* extern */
@@ -4504,7 +4504,7 @@ void *func_8003008C(f32 *arg0, f32 arg2, s32 arg3, u8 arg4) {
                             do {
                                 temp_s0 = D_800E9E98 + (M2C_FIELD(var_s1, s32 *, 0) * 0xC0);
                                 temp_v1_2 = M2C_FIELD(temp_s0, s32 *, 0);
-                                if ((((temp_v1_2 != sp14) | sp1C) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xA8) & 1) && (M2C_FIELD(temp_v1_2, u8 *, 0x138) != 0) && (func_80016094(temp_s0) & 0xFF)) {
+                                if ((((temp_v1_2 != sp14) | sp1C) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xA8) & 1) && (M2C_FIELD(temp_v1_2, u8 *, 0x138) != 0) && (obj_anim_check_state(temp_s0) & 0xFF)) {
                                     temp_v0 = M2C_FIELD(temp_s0, s32 *, 0);
                                     temp_fs1 = M2C_FIELD(arg0, f32 *, 0) - M2C_FIELD(temp_v0, f32 *, 0x70);
                                     temp_ft0_2 = M2C_FIELD(arg0, f32 *, 4);
@@ -5876,7 +5876,7 @@ s32 func_80032E50(void **arg0, void *arg1) {
             }
         }
         if (D_800E0230 != 0) {
-            func_80016168(temp_v0, -0x12C, 8, 0);
+            obj_hit_handler(temp_v0, -0x12C, 8, 0);
         } else if (M2C_FIELD(arg0, u8 *, 0x2F4) & 1) {
             func_800515B4(arg0, -0x12C);
             M2C_FIELD(arg0, f32 *, 0x30) = (f32) M2C_FIELD(arg0, f32 *, 0x358);

@@ -2,13 +2,13 @@
 
 #include "m2c_macros.h"
 
-void func_8001DB54();
+void enemy_ai_13();
 
-void func_8001DB84();
+void enemy_ai_16();
 
-void func_80017FD8();
-void func_80017FFC();
-void func_8001D154();
+void enemy_ai_32();
+void enemy_ai_01();
+void enemy_ai_05();
 M2C_UNK cutscene_apply_player_rot();                            /* extern */
 s32 ai_player_is_vulnerable(f32 **);                          /* extern */
 M2C_UNK ai_target_home(f32 **);                      /* extern */
@@ -115,40 +115,40 @@ M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, f32, f32);                   /* extern */
-void func_80017660(f32 **arg0, f32 **arg1);         /* static */
-void func_800180A4(f32 **arg0, f32 **);             /* static */
-void func_80018148(f32 **arg0, f32 **arg1);         /* static */
-void func_80018864(f32 **arg0, f32 **arg1);         /* static */
-void func_80018FE8(f32 **arg0, f32 **arg1);         /* static */
-void func_80019508(f32 **arg0, f32 **arg1);         /* static */
-void func_80019670(f32 **arg0, f32 **arg1);         /* static */
-void func_80019A48(f32 **arg0, f32 **arg1);         /* static */
-void func_80019FF0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001A1C0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001A824(f32 **arg0, f32 **arg1);         /* static */
-void func_8001B074(f32 **arg0, f32 **arg1);         /* static */
-void func_8001BE08(f32 **arg0, f32 **arg1);         /* static */
-void func_8001C0D4(f32 **arg0, f32 **arg1, f32 *arg3); /* static */
-void func_8001C720(f32 **arg0, f32 **arg1);         /* static */
-void func_8001CAF0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001D180(f32 **arg0, f32 **arg1);         /* static */
-void func_8001DBB0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001E50C(f32 **arg0, f32 **arg1);         /* static */
-void func_8001E9F0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001ED84(f32 **arg0, f32 **arg1);         /* static */
-void func_8001EE20(f32 **arg0, f32 **arg1);         /* static */
-void func_8001F3DC(f32 **arg0, f32 **arg1);         /* static */
-void func_800203F0(f32 **arg0, s16 arg1);           /* static */
-void func_8002063C(f32 **arg0, f32 **arg1);         /* static */
-void func_8002090C(f32 **arg0, f32 **arg1);         /* static */
-void func_80021154(f32 **arg0, f32 **arg1);         /* static */
-void func_80021CDC(f32 **arg0, f32 **arg1);         /* static */
-void func_800222F8(f32 **arg0, f32 **arg1);         /* static */
-void func_80022604(f32 **arg0, f32 **);             /* static */
-void func_800227EC(f32 **arg0, s16 arg1, s16 arg2); /* static */
-s32 func_80022928(f32 *arg0, void *arg3, f32 **, s32); /* static */
-void func_80022DF4(f32 **arg0, f32 *);              /* static */
-s32 func_800233A8(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
+void enemy_ai_19(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_00(f32 **arg0, f32 **);             /* static */
+void enemy_ai_27(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_28(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_25(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_24(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_22(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_23(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_20(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_31(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_12(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_10(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_07(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_08(f32 **arg0, f32 **arg1, f32 *arg3); /* static */
+void enemy_ai_06(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_09(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_03(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_21(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_26(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_17(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_18(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_04(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_02(f32 **arg0, f32 **arg1);         /* static */
+void enemy_knockback_update(f32 **arg0, s16 arg1);           /* static */
+void enemy_ai_29(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_30(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_11(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_14(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_15(f32 **arg0, f32 **arg1);         /* static */
+void enemy_attach_to_bone(f32 **arg0, f32 **);             /* static */
+void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2); /* static */
+s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
+void enemy_death(f32 **arg0, f32 *);              /* static */
+s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
 extern u8 D_800A6B60;
@@ -225,62 +225,62 @@ extern f32 D_800E9C38;
 extern f32 D_800E9CAC;
 extern M2C_UNK D_E9AC8;
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80012800);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", level_stream_dma);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80012ED0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_key_lerp);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80013110);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800131F4);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_dma_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80013390);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_advance);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800134E0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", sky_setup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800139A0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", hud_set_viewport);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80013A58);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", gfx_set_scissor);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80013AE4);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_tile);
 
-void func_80014428(void) {
+void backdrop_clear(void) {
     D_800E0420 = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80014434);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80014598);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_layer);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80014B48);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80014FEC);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", model_instance_build);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80015540);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_model_setup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80015970);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_dispatch);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80015C90);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_take_damage);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80015F48);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", player_input_allowed);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80015FB8);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_anim_set_state);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80016094);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_anim_check_state);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80016168);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_hit_handler);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80017274);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_frame_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800174DC);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80017660);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_19);
 
-void func_80017FD8(f32 **arg0) {
+void enemy_ai_32(f32 **arg0) {
     M2C_FIELD(*arg0, u8 *, 0x138) = 0xFF;
     cutscene_apply_player_rot();
 }
 
-void func_80017FFC(f32 **arg0) {
+void enemy_ai_01(f32 **arg0) {
     void *temp_v1;
     void *temp_v1_2;
 
@@ -303,59 +303,59 @@ void func_80017FFC(f32 **arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800180A4);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_00);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80018148);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_27);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80018864);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_28);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80018FE8);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_25);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80019508);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_24);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80019670);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_22);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80019A48);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_23);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80019FF0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_20);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001A1C0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_31);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001A824);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_12);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001B074);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_10);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001BE08);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_07);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001C0D4);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_08);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001C720);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_06);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001CAF0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_09);
 
-void func_8001D154(s32 arg0, s32 arg1) {
-    ((void (*)(s32, s32, s32, s32, s32, s32))func_800233A8)(arg0, 0x15, arg1, 0, 0, 0);
+void enemy_ai_05(s32 arg0, s32 arg1) {
+    ((void (*)(s32, s32, s32, s32, s32, s32))flyer_ai_update)(arg0, 0x15, arg1, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001D180);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_03);
 
-void func_8001DB54(s32 arg0, s32 arg1) {
-    ((void (*)(s32, s32, s32, s32, s32, s32))func_800233A8)(arg0, 0x11, arg1, 5, 5, 0);
+void enemy_ai_13(s32 arg0, s32 arg1) {
+    ((void (*)(s32, s32, s32, s32, s32, s32))flyer_ai_update)(arg0, 0x11, arg1, 5, 5, 0);
 }
 
-void func_8001DB84(s32 arg0, s32 arg1) {
-    ((void (*)(s32, s32, s32, s32, s32, s32))func_800233A8)(arg0, 0x12, arg1, 0, 0, 0);
+void enemy_ai_16(s32 arg0, s32 arg1) {
+    ((void (*)(s32, s32, s32, s32, s32, s32))flyer_ai_update)(arg0, 0x12, arg1, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001DBB0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_21);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001E50C);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_26);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001E9F0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_17);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001ED84);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_18);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001EE20);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_04);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80012800", D_800C10E8);
 
@@ -363,30 +363,30 @@ INCLUDE_RODATA("asm/nonmatchings/game/80012800", D_800C10F4);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80012800", D_800C1100);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001F3DC);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_02);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800200C0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_knockback_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800203F0);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_knockback_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8002063C);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_29);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8002090C);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_30);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80021154);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_11);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80021CDC);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_14);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800222F8);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_15);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80022604);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_attach_to_bone);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800227EC);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_hit_react);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80022928);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_collide_move);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80022DF4);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_death);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800230D4);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", npc_talk_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800233A8);
+INCLUDE_ASM("asm/nonmatchings/game/80012800", flyer_ai_update);

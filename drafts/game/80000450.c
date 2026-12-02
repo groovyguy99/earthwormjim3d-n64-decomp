@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_80015540(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
+M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
 M2C_UNK func_8004C164(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
 M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
@@ -462,7 +462,7 @@ void cutscene_update_player(void **arg0) {
         var_fv0 = 2.0f;
         var_v0_2 = var_s1 & 0xFF;
     }
-    func_80015540(arg0, var_a1, var_a2, 0, var_fv0, var_v0_2);
+    obj_model_setup(arg0, var_a1, var_a2, 0, var_fv0, var_v0_2);
     temp_v1 = *arg0;
     *arg0 = temp_v1 + 8;
     M2C_FIELD(temp_v1, s32 *, 0) = 0xB7000000;

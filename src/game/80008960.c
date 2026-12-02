@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
-M2C_UNK func_800131F4(M2C_UNK, u32, u16 *);         /* extern */
+M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
 M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */

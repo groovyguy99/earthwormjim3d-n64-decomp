@@ -3,7 +3,7 @@
 M2C_UNK asset_free(M2C_UNK *);                   /* extern */
 M2C_UNK asset_free_temp(M2C_UNK *);                   /* extern */
 M2C_UNK player_model_load();                            /* extern */
-M2C_UNK func_80014434(u16);                         /* extern */
+M2C_UNK backdrop_load(u16);                         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
 s32 *amMalloc(s32);                            /* extern */
@@ -660,7 +660,7 @@ void heap_reset_level(void) {
         asset_free(&D_800BBCD0);
         asset_free(&D_800BB340);
         asset_free_temp(&D_800B6E50);
-        func_80014434(M2C_FIELD(D_800AF154, u16 *, 0x168));
+        backdrop_load(M2C_FIELD(D_800AF154, u16 *, 0x168));
         player_model_load();
     }
 }

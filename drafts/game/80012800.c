@@ -106,45 +106,45 @@ M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, f32, f32);                   /* extern */
-void func_80017660(f32 **arg0, f32 **arg1);         /* static */
-void func_80017FD8(f32 **arg0, f32 **);             /* static */
-void func_80017FFC(f32 **arg0, f32 **);             /* static */
-void func_800180A4(f32 **arg0, f32 **);             /* static */
-void func_80018148(f32 **arg0, f32 **arg1);         /* static */
-void func_80018864(f32 **arg0, f32 **arg1);         /* static */
-void func_80018FE8(f32 **arg0, f32 **arg1);         /* static */
-void func_80019508(f32 **arg0, f32 **arg1);         /* static */
-void func_80019670(f32 **arg0, f32 **arg1);         /* static */
-void func_80019A48(f32 **arg0, f32 **arg1);         /* static */
-void func_80019FF0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001A1C0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001A824(f32 **arg0, f32 **arg1);         /* static */
-void func_8001B074(f32 **arg0, f32 **arg1);         /* static */
-void func_8001BE08(f32 **arg0, f32 **arg1);         /* static */
-void func_8001C0D4(f32 **arg0, f32 **arg1, f32 *arg3); /* static */
-void func_8001C720(f32 **arg0, f32 **arg1);         /* static */
-void func_8001CAF0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001D154(f32 **arg1, f32 **);             /* static */
-void func_8001D180(f32 **arg0, f32 **arg1);         /* static */
-void func_8001DB54(f32 **arg1, f32 **);             /* static */
-void func_8001DB84(f32 **arg1, f32 **);             /* static */
-void func_8001DBB0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001E50C(f32 **arg0, f32 **arg1);         /* static */
-void func_8001E9F0(f32 **arg0, f32 **arg1);         /* static */
-void func_8001ED84(f32 **arg0, f32 **arg1);         /* static */
-void func_8001EE20(f32 **arg0, f32 **arg1);         /* static */
-void func_8001F3DC(f32 **arg0, f32 **arg1);         /* static */
-void func_800203F0(f32 **arg0, s16 arg1);           /* static */
-void func_8002063C(f32 **arg0, f32 **arg1);         /* static */
-void func_8002090C(f32 **arg0, f32 **arg1);         /* static */
-void func_80021154(f32 **arg0, f32 **arg1);         /* static */
-void func_80021CDC(f32 **arg0, f32 **arg1);         /* static */
-void func_800222F8(f32 **arg0, f32 **arg1);         /* static */
-void func_80022604(f32 **arg0, f32 **);             /* static */
-void func_800227EC(f32 **arg0, s16 arg1, s16 arg2); /* static */
-s32 func_80022928(f32 *arg0, void *arg3, f32 **, s32); /* static */
-void func_80022DF4(f32 **arg0, f32 *);              /* static */
-s32 func_800233A8(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
+void enemy_ai_19(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_32(f32 **arg0, f32 **);             /* static */
+void enemy_ai_01(f32 **arg0, f32 **);             /* static */
+void enemy_ai_00(f32 **arg0, f32 **);             /* static */
+void enemy_ai_27(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_28(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_25(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_24(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_22(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_23(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_20(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_31(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_12(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_10(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_07(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_08(f32 **arg0, f32 **arg1, f32 *arg3); /* static */
+void enemy_ai_06(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_09(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_05(f32 **arg1, f32 **);             /* static */
+void enemy_ai_03(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_13(f32 **arg1, f32 **);             /* static */
+void enemy_ai_16(f32 **arg1, f32 **);             /* static */
+void enemy_ai_21(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_26(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_17(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_18(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_04(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_02(f32 **arg0, f32 **arg1);         /* static */
+void enemy_knockback_update(f32 **arg0, s16 arg1);           /* static */
+void enemy_ai_29(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_30(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_11(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_14(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_15(f32 **arg0, f32 **arg1);         /* static */
+void enemy_attach_to_bone(f32 **arg0, f32 **);             /* static */
+void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2); /* static */
+s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
+void enemy_death(f32 **arg0, f32 *);              /* static */
+s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
 extern u8 D_800A6B60;
@@ -221,7 +221,7 @@ extern f32 D_800E9C38;
 extern f32 D_800E9CAC;
 extern M2C_UNK D_E9AC8;
 
-void func_80012800(u16 arg0, u16 arg1, u8 arg2) {
+void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
     u8 sp20;
     u8 sp21;
     u8 sp22;
@@ -450,7 +450,7 @@ block_31:
     }
 }
 
-void func_80012ED0(s32 arg0, s32 arg1) {
+void anim_key_lerp(s32 arg0, s32 arg1) {
     M2C_UNK *var_a1;
     M2C_UNK *var_a3;
     f64 var_ft0;
@@ -533,7 +533,7 @@ void func_80012ED0(s32 arg0, s32 arg1) {
     }
 }
 
-void func_80013110(void **arg0, s32 arg1, s32 arg2) {
+void anim_stream_update(void **arg0, s32 arg1, s32 arg2) {
     s32 temp_a2;
     void *temp_a3;
     void *temp_v1;
@@ -563,7 +563,7 @@ void func_80013110(void **arg0, s32 arg1, s32 arg2) {
     *arg0 = var_a3_2;
 }
 
-void func_800131F4(s32 arg0, s32 arg1, void *arg2) {
+void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
     s32 temp_a0;
     s32 temp_s0_2;
     s32 temp_v1;
@@ -616,7 +616,7 @@ void func_800131F4(s32 arg0, s32 arg1, void *arg2) {
     }
 }
 
-void func_80013390(void **arg0) {
+void anim_stream_advance(void **arg0) {
     s32 var_t0;
     u16 temp_a1;
     u16 temp_v1;
@@ -655,7 +655,7 @@ void func_80013390(void **arg0) {
     *arg0 = var_a3;
 }
 
-void func_800134E0(void *arg0, s32 arg1) {
+void sky_setup(void *arg0, s32 arg1) {
     u16 sp16;
     void *sp1C;
     s32 sp24;
@@ -742,7 +742,7 @@ loop_3:
     }
 }
 
-void func_800139A0(void) {
+void hud_set_viewport(void) {
     if (D_800AF146 == 0) {
         D_800A6DC0 = &D_800A6BD4;
         D_800A6DC8 = &D_800A6C0C;
@@ -758,7 +758,7 @@ void func_800139A0(void) {
     }
 }
 
-void func_80013A58(void **arg0, s32 arg1) {
+void gfx_set_scissor(void **arg0, s32 arg1) {
     s32 temp_a1;
     void *temp_a2;
     void *temp_a2_2;
@@ -777,7 +777,7 @@ void func_80013A58(void **arg0, s32 arg1) {
     *arg0 = temp_a2_3 + 8;
 }
 
-void func_80013AE4(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4) {
+void backdrop_draw_tile(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4) {
     M2C_UNK **sp4;
     s32 spC;
     u16 sp16;
@@ -1128,11 +1128,11 @@ block_62:
     *sp4 = var_t1;
 }
 
-void func_80014428(void) {
+void backdrop_clear(void) {
     D_800E0420 = NULL;
 }
 
-s32 func_80014434(s32 arg0, void *arg2) {
+s32 backdrop_load(s32 arg0, void *arg2) {
     s32 sp10;
     s32 sp14;
     s32 sp18;
@@ -1185,7 +1185,7 @@ block_14:
     return 1;
 }
 
-void func_80014598(M2C_UNK *arg0, s32 arg1, s32 arg2, u8 arg3) {
+void backdrop_draw_layer(M2C_UNK *arg0, s32 arg1, s32 arg2, u8 arg3) {
     M2C_UNK *sp18;
     M2C_UNK *sp24;
     u8 sp2F;
@@ -1354,7 +1354,7 @@ block_28:
                                 sp40 = var_t3;
                                 sp44 = var_t4;
                                 sp48 = var_t5;
-                                func_80013AE4(&sp18, M2C_FIELD((D_800E0420 + (temp_a0 * 4)), void **, 0x30), var_s0, var_s1, (u8) (sp2F == 0));
+                                backdrop_draw_tile(&sp18, M2C_FIELD((D_800E0420 + (temp_a0 * 4)), void **, 0x30), var_s0, var_s1, (u8) (sp2F == 0));
                                 var_t5 = sp48;
                                 var_t4 = sp44;
                                 var_t3 = sp40;
@@ -1383,7 +1383,7 @@ block_28:
     }
 }
 
-s32 func_80014B48(M2C_UNK *arg0, void *arg1, s32 arg2) {
+s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
     M2C_UNK *temp_a2;
     M2C_UNK *temp_a2_2;
     M2C_UNK *temp_a2_3;
@@ -1500,7 +1500,7 @@ s32 func_80014B48(M2C_UNK *arg0, void *arg1, s32 arg2) {
                 var_ft1_2 -= 1.0;
             }
         }
-        func_80014598(temp_s1, (s32) (var_ft1_2 * (f64) M2C_FIELD(D_800E0420, s32 *, 0x28) * (f64) M2C_FIELD(D_800E0420, u16 *, 4)), (s32) (((-D_800E9C28 * 400.0f) + (f32) ((s32) (M2C_FIELD(D_800E0420, u16 *, 8) << 0x10) >> 0x11)) - 60.0f), arg2 & 0xFF);
+        backdrop_draw_layer(temp_s1, (s32) (var_ft1_2 * (f64) M2C_FIELD(D_800E0420, s32 *, 0x28) * (f64) M2C_FIELD(D_800E0420, u16 *, 4)), (s32) (((-D_800E9C28 * 400.0f) + (f32) ((s32) (M2C_FIELD(D_800E0420, u16 *, 8) << 0x10) >> 0x11)) - 60.0f), arg2 & 0xFF);
         temp_s0_2 = *temp_s1;
         var_s0 = temp_s0_2 + 8;
         M2C_FIELD(temp_s0_2, M2C_UNK **, 0) = (M2C_UNK *)0xE7000000;
@@ -1519,7 +1519,7 @@ block_40:
     return 1;
 }
 
-void func_80014FEC(void *arg0, s32 arg1) {
+void model_instance_build(void *arg0, s32 arg1) {
     s32 sp14;
     s32 sp1C;
     s32 sp2C;
@@ -1697,7 +1697,7 @@ loop_3:
     M2C_FIELD(var_t4, s32 *, 4) = 0;
 }
 
-void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5) {
+void obj_model_setup(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5) {
     f32 sp18;
     f32 sp2C;
     f32 sp40;
@@ -1738,7 +1738,7 @@ void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 
             M2C_FIELD(temp_s1_2, s32 *, 4) = 0x200000;
             M2C_FIELD(temp_s1, s32 *, 8) = 0xBA001402;
             *arg0 = temp_s1_2 + 8;
-            func_80013AE4(arg0, temp_a1, 0, 0, 1U);
+            backdrop_draw_tile(arg0, temp_a1, 0, 0, 1U);
         }
     } else {
         temp_a1_2 = *arg0;
@@ -1769,7 +1769,7 @@ void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 
     M2C_FIELD(temp_s1_7, M2C_UNK **, 4) = &D_E9AC8;
     temp_s1_8 = temp_s1_7 + 8;
     if (M2C_FIELD(arg1, u8 *, 0xCC) != 0) {
-        func_80014FEC(arg1, arg2 & 0xFFFF, 0xBA001402, 0xBA001301);
+        model_instance_build(arg1, arg2 & 0xFFFF, 0xBA001402, 0xBA001301);
         M2C_FIELD(arg1, u8 *, 0xCC) = 0U;
     }
     var_a3 = &sp18;
@@ -1819,7 +1819,7 @@ void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 
     *arg0 = temp_s1_9 + 8;
 }
 
-void func_80015970(void *arg0) {
+void enemy_ai_dispatch(void *arg0) {
     f32 **temp_a0;
     f32 **temp_a0_10;
     f32 **temp_a0_11;
@@ -1863,7 +1863,7 @@ void func_80015970(void *arg0) {
     switch (temp_v0) {
     case 0x5F:
         temp_a0 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_800180A4(temp_a0, M2C_FIELD(temp_a0, f32 ***, 0xB8));
+        enemy_ai_00(temp_a0, M2C_FIELD(temp_a0, f32 ***, 0xB8));
         return;
     case 0x60:
     case 0x61:
@@ -1871,97 +1871,97 @@ void func_80015970(void *arg0) {
     case 0x63:
     case 0x66:
         temp_a0_2 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80017FFC(temp_a0_2, M2C_FIELD(temp_a0_2, f32 ***, 0xB8));
+        enemy_ai_01(temp_a0_2, M2C_FIELD(temp_a0_2, f32 ***, 0xB8));
         return;
     case 0x4D:
         temp_a0_3 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001F3DC(temp_a0_3, M2C_FIELD(temp_a0_3, f32 ***, 0xB8));
+        enemy_ai_02(temp_a0_3, M2C_FIELD(temp_a0_3, f32 ***, 0xB8));
         return;
     case 0x4C:
         temp_a0_4 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001D180(temp_a0_4, M2C_FIELD(temp_a0_4, f32 ***, 0xB8));
+        enemy_ai_03(temp_a0_4, M2C_FIELD(temp_a0_4, f32 ***, 0xB8));
         return;
     case 0x43:
         temp_a0_5 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001EE20(temp_a0_5, M2C_FIELD(temp_a0_5, f32 ***, 0xB8));
+        enemy_ai_04(temp_a0_5, M2C_FIELD(temp_a0_5, f32 ***, 0xB8));
         return;
     case 0x4E:
         temp_a0_6 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001D154(temp_a0_6, M2C_FIELD(temp_a0_6, f32 ***, 0xB8));
+        enemy_ai_05(temp_a0_6, M2C_FIELD(temp_a0_6, f32 ***, 0xB8));
         return;
     case 0x47:
         temp_a0_7 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001C720(temp_a0_7, M2C_FIELD(temp_a0_7, f32 ***, 0xB8));
+        enemy_ai_06(temp_a0_7, M2C_FIELD(temp_a0_7, f32 ***, 0xB8));
         return;
     case 0x31:
         temp_a0_8 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001BE08(temp_a0_8, M2C_FIELD(temp_a0_8, f32 ***, 0xB8));
+        enemy_ai_07(temp_a0_8, M2C_FIELD(temp_a0_8, f32 ***, 0xB8));
         return;
     case 0x4F:
         temp_a0_9 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001C0D4(temp_a0_9, M2C_FIELD(temp_a0_9, f32 ***, 0xB8));
+        enemy_ai_08(temp_a0_9, M2C_FIELD(temp_a0_9, f32 ***, 0xB8));
         return;
     case 0x49:
         temp_a0_10 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001CAF0(temp_a0_10, M2C_FIELD(temp_a0_10, f32 ***, 0xB8));
+        enemy_ai_09(temp_a0_10, M2C_FIELD(temp_a0_10, f32 ***, 0xB8));
         return;
     case 0x5:
         temp_a0_11 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001B074(temp_a0_11, M2C_FIELD(temp_a0_11, f32 ***, 0xB8));
+        enemy_ai_10(temp_a0_11, M2C_FIELD(temp_a0_11, f32 ***, 0xB8));
         return;
     case 0x19:
         temp_a0_12 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80021154(temp_a0_12, M2C_FIELD(temp_a0_12, f32 ***, 0xB8));
+        enemy_ai_11(temp_a0_12, M2C_FIELD(temp_a0_12, f32 ***, 0xB8));
         return;
     case 0x18:
         temp_a0_13 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001A824(temp_a0_13, M2C_FIELD(temp_a0_13, f32 ***, 0xB8));
+        enemy_ai_12(temp_a0_13, M2C_FIELD(temp_a0_13, f32 ***, 0xB8));
         return;
     case 0x3:
         temp_a0_14 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001DB54(temp_a0_14, M2C_FIELD(temp_a0_14, f32 ***, 0xB8));
+        enemy_ai_13(temp_a0_14, M2C_FIELD(temp_a0_14, f32 ***, 0xB8));
         return;
     case 0x6:
         temp_a0_15 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80021CDC(temp_a0_15, M2C_FIELD(temp_a0_15, f32 ***, 0xB8));
+        enemy_ai_14(temp_a0_15, M2C_FIELD(temp_a0_15, f32 ***, 0xB8));
         return;
     case 0x5C:
         temp_a0_16 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_800222F8(temp_a0_16, M2C_FIELD(temp_a0_16, f32 ***, 0xB8));
+        enemy_ai_15(temp_a0_16, M2C_FIELD(temp_a0_16, f32 ***, 0xB8));
         return;
     case 0x7:
         temp_a0_17 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001DB84(temp_a0_17, M2C_FIELD(temp_a0_17, f32 ***, 0xB8));
+        enemy_ai_16(temp_a0_17, M2C_FIELD(temp_a0_17, f32 ***, 0xB8));
         return;
     case 0x50:
     case 0x52:
         temp_a0_18 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001E9F0(temp_a0_18, M2C_FIELD(temp_a0_18, f32 ***, 0xB8));
+        enemy_ai_17(temp_a0_18, M2C_FIELD(temp_a0_18, f32 ***, 0xB8));
         return;
     case 0x51:
         temp_a0_19 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001ED84(temp_a0_19, M2C_FIELD(temp_a0_19, f32 ***, 0xB8));
+        enemy_ai_18(temp_a0_19, M2C_FIELD(temp_a0_19, f32 ***, 0xB8));
         return;
     case 0x14:
     case 0x6A:
         temp_a0_20 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80017660(temp_a0_20, M2C_FIELD(temp_a0_20, f32 ***, 0xB8));
+        enemy_ai_19(temp_a0_20, M2C_FIELD(temp_a0_20, f32 ***, 0xB8));
         return;
     case 0x1F:
         temp_a0_21 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80019FF0(temp_a0_21, M2C_FIELD(temp_a0_21, f32 ***, 0xB8));
+        enemy_ai_20(temp_a0_21, M2C_FIELD(temp_a0_21, f32 ***, 0xB8));
         return;
     case 0x53:
         temp_a0_22 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001DBB0(temp_a0_22, M2C_FIELD(temp_a0_22, f32 ***, 0xB8));
+        enemy_ai_21(temp_a0_22, M2C_FIELD(temp_a0_22, f32 ***, 0xB8));
         return;
     case 0x1B:
         temp_a0_23 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80019670(temp_a0_23, M2C_FIELD(temp_a0_23, f32 ***, 0xB8));
+        enemy_ai_22(temp_a0_23, M2C_FIELD(temp_a0_23, f32 ***, 0xB8));
         return;
     case 0x1A:
         temp_a0_24 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80019A48(temp_a0_24, M2C_FIELD(temp_a0_24, f32 ***, 0xB8));
+        enemy_ai_23(temp_a0_24, M2C_FIELD(temp_a0_24, f32 ***, 0xB8));
         return;
     case 0x54:
     case 0x56:
@@ -1972,42 +1972,42 @@ void func_80015970(void *arg0) {
     case 0x65:
     case 0x69:
         temp_a0_25 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80019508(temp_a0_25, M2C_FIELD(temp_a0_25, f32 ***, 0xB8));
+        enemy_ai_24(temp_a0_25, M2C_FIELD(temp_a0_25, f32 ***, 0xB8));
         return;
     case 0x55:
         temp_a0_26 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_80018FE8(temp_a0_26, M2C_FIELD(temp_a0_26, f32 ***, 0xB8));
+        enemy_ai_25(temp_a0_26, M2C_FIELD(temp_a0_26, f32 ***, 0xB8));
         return;
     case 0x59:
         temp_a0_27 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001E50C(temp_a0_27, M2C_FIELD(temp_a0_27, f32 ***, 0xB8));
+        enemy_ai_26(temp_a0_27, M2C_FIELD(temp_a0_27, f32 ***, 0xB8));
         return;
     case 0x5A:
         temp_a0_28 = M2C_FIELD(arg0, f32 ***, 0x130);
         temp_a1_2 = M2C_FIELD(temp_a0_28, f32 ***, 0xB8);
         if (M2C_FIELD(temp_a1_2, u8 *, 0x11) == 2) {
-            func_80018148(temp_a0_28, temp_a1_2);
+            enemy_ai_27(temp_a0_28, temp_a1_2);
             return;
         }
-        func_80018864(temp_a0_28, temp_a1_2);
+        enemy_ai_28(temp_a0_28, temp_a1_2);
         return;
     case 0x5B:
         temp_a0_29 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8002063C(temp_a0_29, M2C_FIELD(temp_a0_29, f32 ***, 0xB8));
+        enemy_ai_29(temp_a0_29, M2C_FIELD(temp_a0_29, f32 ***, 0xB8));
         return;
     case 0x27:
         temp_a0_30 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8002090C(temp_a0_30, M2C_FIELD(temp_a0_30, f32 ***, 0xB8));
+        enemy_ai_30(temp_a0_30, M2C_FIELD(temp_a0_30, f32 ***, 0xB8));
         return;
     case 0x5D:
         temp_a0_31 = M2C_FIELD(arg0, f32 ***, 0x130);
-        func_8001A1C0(temp_a0_31, M2C_FIELD(temp_a0_31, f32 ***, 0xB8));
+        enemy_ai_31(temp_a0_31, M2C_FIELD(temp_a0_31, f32 ***, 0xB8));
         return;
     case 0x67:
-        func_80017FD8(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
+        enemy_ai_32(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
         return;
     case 0x68:
-        func_80022604(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
+        enemy_attach_to_bone(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
         return;
     default:
         debug_printf("UNKNOWN CHARACTER", temp_a1);
@@ -2015,7 +2015,7 @@ void func_80015970(void *arg0) {
     }
 }
 
-void func_80015C90(f32 *arg0, u8 arg2) {
+void obj_take_damage(f32 *arg0, u8 arg2) {
     s16 temp_a0;
     s16 temp_a0_2;
     s16 temp_a0_3;
@@ -2150,7 +2150,7 @@ block_19:
     ai_spawn_drop(M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), void **, 0xB8));
 }
 
-s32 func_80015F48(void *arg0) {
+s32 player_input_allowed(void *arg0) {
     s32 var_s0;
 
     var_s0 = 0;
@@ -2163,7 +2163,7 @@ s32 func_80015F48(void *arg0) {
     return var_s0 ^ 1;
 }
 
-s32 func_80015FB8(void *arg0) {
+s32 obj_anim_set_state(void *arg0) {
     s32 var_v0;
     u16 temp_v0;
     u16 temp_v0_2;
@@ -2227,7 +2227,7 @@ block_13:
     }
 }
 
-s32 func_80016094(f32 **arg0) {
+s32 obj_anim_check_state(f32 **arg0) {
     s32 var_a1;
     u16 temp_v0;
     u16 temp_v0_2;
@@ -2291,7 +2291,7 @@ block_13:
     }
 }
 
-s32 func_80016168(f32 **arg0, s16 arg1, s16 arg2, s32 arg3) {
+s32 obj_hit_handler(f32 **arg0, s16 arg1, s16 arg2, s32 arg3) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -2370,7 +2370,7 @@ s32 func_80016168(f32 **arg0, s16 arg1, s16 arg2, s32 arg3) {
 
     var_s3 = arg1;
     var_v0 = 0;
-    if (func_80016094() & 0xFF) {
+    if (obj_anim_check_state() & 0xFF) {
         temp_v0 = M2C_FIELD(arg0, u16 *, 0x9A);
         switch (temp_v0) {                          /* switch 1 */
         case 0x5D:                                  /* switch 1 */
@@ -2380,7 +2380,7 @@ block_167:
 block_168:
             var_a2 = arg2;
 block_169:
-            func_800227EC(arg0, var_a1, var_a2);
+            enemy_hit_react(arg0, var_a1, var_a2);
 block_170:
             var_v0 = 1;
             /* Duplicate return node #171. Try simplifying control flow for better match */
@@ -2486,7 +2486,7 @@ block_23:
             }
             var_v0 = 1;
             if (M2C_FIELD(arg0, u16 *, 0xAA) == 8) {
-                func_800227EC(arg0, -0x12C, 7);
+                enemy_hit_react(arg0, -0x12C, 7);
                 temp_t0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s16 *, 0x20);
                 if (temp_t0 != -1) {
                     temp_v0_7 = M2C_FIELD(arg0, f32 **, 0);
@@ -2681,7 +2681,7 @@ block_146:
                     var_a1_3 = 1;
                 }
                 ai_play_sfx_once(M2C_FIELD(arg0, f32 **, 0), var_a1_3);
-                func_800203F0(arg0, arg2);
+                enemy_knockback_update(arg0, arg2);
                 temp_v1_6 = M2C_FIELD(arg0, f32 **, 0);
                 temp_a0_4 = M2C_FIELD(temp_v1_6, u16 *, 0x128);
                 if ((u32) (-temp_s3 & 0xFFFF) < temp_a0_4) {
@@ -2732,14 +2732,14 @@ block_92:
         case 0x47:                                  /* switch 1 */
             var_v0 = 0;
             if (arg2 == 0xF) {
-                func_800227EC(arg0, var_s3, 0xF);
+                enemy_hit_react(arg0, var_s3, 0xF);
                 goto block_40;
             }
             /* Duplicate return node #171. Try simplifying control flow for better match */
             return var_v0;
         case 0x49:                                  /* switch 1 */
             if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) != 0) {
-                func_800227EC(arg0, var_s3, arg2);
+                enemy_hit_react(arg0, var_s3, arg2);
                 var_v0 = 1;
                 if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
                     func_800454A8(arg0);
@@ -2756,7 +2756,7 @@ block_92:
                     if (arg2 == 0xE) {
                         var_s3 = -0x43;
                     }
-                    func_800227EC(arg0, var_s3, arg2);
+                    enemy_hit_react(arg0, var_s3, arg2);
                     if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
                         func_80074F64(0x8261, 0, 3, 0);
                         return 1;
@@ -2773,7 +2773,7 @@ block_109:
             if (arg2 == 0) {
                 var_s3 = -0x64;
             }
-            func_800227EC(arg0, var_s3, arg2);
+            enemy_hit_react(arg0, var_s3, arg2);
             temp_a1 = M2C_FIELD(arg0, f32 **, 0);
             if (M2C_FIELD(temp_a1, u16 *, 0x128) == 0) {
                 func_80072628(&D_800D3720, temp_a1);
@@ -2799,7 +2799,7 @@ block_109:
             var_s3_2 = 0xA;
             if ((temp_a0_6 != 0xA) & (temp_a0_6 != 6)) {
                 ai_play_sfx_once(M2C_FIELD(arg0, f32 **, 0), 1);
-                func_800203F0(arg0, arg2);
+                enemy_knockback_update(arg0, arg2);
                 if (arg2 == 0xA) {
                     var_s3_2 = 0x6E;
                 } else if (((arg2 == 0xB) | (arg2 == 7)) != 0) {
@@ -2864,7 +2864,7 @@ block_109:
                         M2C_FIELD(temp_a0_8, u16 *, 0x128) = 0U;
                     } else {
                         ai_play_sfx_once(temp_a0_8, 1);
-                        func_800203F0(arg0, arg2);
+                        enemy_knockback_update(arg0, arg2);
                         temp_v1_9 = M2C_FIELD(arg0, f32 **, 0);
                         M2C_FIELD(temp_v1_9, u16 *, 0x128) = (u16) (M2C_FIELD(temp_v1_9, u16 *, 0x128) - var_s3_3);
                     }
@@ -2961,7 +2961,7 @@ block_109:
     }
 }
 
-void func_80017274(void *arg0) {
+void obj_frame_reset(void *arg0) {
     s32 var_a0;
     u16 temp_v0;
     u8 temp_v1;
@@ -3060,7 +3060,7 @@ block_11:
     }
 }
 
-void func_800174DC(f32 **arg0, void *arg1) {
+void enemy_reset(f32 **arg0, void *arg1) {
     f32 *temp_v0;
     f32 *temp_v1;
     void *var_a2;
@@ -3108,7 +3108,7 @@ void func_800174DC(f32 **arg0, void *arg1) {
     ai_set_state(arg0, 0);
 }
 
-void func_80017660(f32 **arg0, f32 **arg1) {
+void enemy_ai_19(f32 **arg0, f32 **arg1) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -3360,12 +3360,12 @@ loop_59:
     }
 }
 
-void func_80017FD8(f32 **arg0) {
+void enemy_ai_32(f32 **arg0) {
     M2C_FIELD(*arg0, s8 *, 0x138) = 0xFF;
     cutscene_apply_player_rot();
 }
 
-void func_80017FFC(f32 **arg0) {
+void enemy_ai_01(f32 **arg0) {
     void *temp_v1;
     void *temp_v1_2;
 
@@ -3388,7 +3388,7 @@ void func_80017FFC(f32 **arg0) {
     }
 }
 
-void func_800180A4(f32 **arg0) {
+void enemy_ai_00(f32 **arg0) {
     u16 temp_v1_3;
     void *temp_v1;
     void *temp_v1_2;
@@ -3417,7 +3417,7 @@ void func_800180A4(f32 **arg0) {
     }
 }
 
-void func_80018148(f32 **arg0, f32 **arg1) {
+void enemy_ai_27(f32 **arg0, f32 **arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -3453,7 +3453,7 @@ void func_80018148(f32 **arg0, f32 **arg1) {
     func_800260B8(temp_s2);
     func_800261B8(temp_s2, 0, 0);
     func_80025DC0(1, temp_s2);
-    func_80022928(temp_s2, D_800AF148, D_800AF154, 0);
+    enemy_collide_move(temp_s2, D_800AF148, D_800AF154, 0);
     temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
     switch (temp_v1) {
     case 11:
@@ -3633,7 +3633,7 @@ block_52:
     }
 }
 
-void func_80018864(f32 **arg0, f32 **arg1) {
+void enemy_ai_28(f32 **arg0, f32 **arg1) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -3818,7 +3818,7 @@ block_31:
                 M2C_FIELD(arg0, s8 *, 0x98) = 1;
                 M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                 M2C_FIELD(temp_s2, u16 *, 0x13C) = (u16) (M2C_FIELD((M2C_FIELD(temp_s2, s32 *, 0xD8) + (M2C_FIELD(temp_s2, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-                func_80022DF4(arg0);
+                enemy_death(arg0);
             }
             goto block_31;
         }
@@ -3828,7 +3828,7 @@ block_31:
     }
 }
 
-void func_80018FE8(f32 **arg0, f32 **arg1) {
+void enemy_ai_25(f32 **arg0, f32 **arg1) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -3978,7 +3978,7 @@ block_34:
     }
 }
 
-void func_80019508(f32 **arg0, f32 **arg1) {
+void enemy_ai_24(f32 **arg0, f32 **arg1) {
     M2C_UNK var_a0;
     M2C_UNK var_a1;
     f32 *temp_a0_3;
@@ -4028,7 +4028,7 @@ block_18:
     }
 }
 
-void func_80019670(f32 **arg0, f32 **arg1) {
+void enemy_ai_22(f32 **arg0, f32 **arg1) {
     f32 *temp_s1;
     f32 *temp_v0_2;
     f32 *temp_v1;
@@ -4157,7 +4157,7 @@ block_15:
     ai_turn_to_target(arg0, 1.0f);
 }
 
-void func_80019A48(f32 **arg0, f32 **arg1) {
+void enemy_ai_23(f32 **arg0, f32 **arg1) {
     f32 sp10;
     s32 sp14;
     f32 sp18;
@@ -4197,7 +4197,7 @@ block_10:
         }
     }
     if (!(ai_move_step(temp_s1, 1) & 0xFF)) {
-        func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+        enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
     }
     if (!(ai_player_is_vulnerable(arg0) & 0xFF)) {
         ai_set_state(arg0, 0xE);
@@ -4322,7 +4322,7 @@ block_40:
     }
 }
 
-void func_80019FF0(f32 **arg0, f32 **arg1) {
+void enemy_ai_20(f32 **arg0, f32 **arg1) {
     f32 sp18;
     M2C_UNK32 sp2C;
     f32 sp40;
@@ -4341,7 +4341,7 @@ void func_80019FF0(f32 **arg0, f32 **arg1) {
     void *var_a3;
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
-    if (func_800233A8((f32 **)0x10, arg1, (f32 **)4, 4, 0U) & 0xFF) {
+    if (flyer_ai_update((f32 **)0x10, arg1, (f32 **)4, 4, 0U) & 0xFF) {
         if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x13A) == 2) {
             temp_v0 = M2C_FIELD(temp_s1, u16 *, 0x13C);
             if (((temp_v0 == 0) | (temp_v0 == 8)) != 0) {
@@ -4395,7 +4395,7 @@ block_10:
     }
 }
 
-void func_8001A1C0(f32 **arg0, f32 **arg1) {
+void enemy_ai_31(f32 **arg0, f32 **arg1) {
     f32 sp10;
     s32 sp14;
     f32 sp18;
@@ -4427,7 +4427,7 @@ void func_8001A1C0(f32 **arg0, f32 **arg1) {
     temp_s0 = ai_move_step(temp_s3, 1);
     temp_s2 = func_800261B8(temp_s3, 0, 0);
     if (!(temp_s0 & 0xFF) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB)) {
-        func_80022928(temp_s3, D_800AF148, D_800AF154, 0);
+        enemy_collide_move(temp_s3, D_800AF148, D_800AF154, 0);
         func_800260B8(temp_s3);
         temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
         switch (temp_v1) {
@@ -4590,7 +4590,7 @@ block_45:
     }
 }
 
-void func_8001A824(f32 **arg0, f32 **arg1) {
+void enemy_ai_12(f32 **arg0, f32 **arg1) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -4699,7 +4699,7 @@ void func_8001A824(f32 **arg0, f32 **arg1) {
         /* fallthrough */
     case 0:
         if (!(temp_s4 & 0xFF)) {
-            func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+            enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         }
         sp1C = 0.0f;
         sp18 = M2C_FIELD(temp_s2, f32 *, 0x70) - M2C_FIELD(D_800AF148, f32 *, 0x30);
@@ -4786,7 +4786,7 @@ block_28:
         return;
     case 14:
         if (!(temp_s4 & 0xFF)) {
-            func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+            enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         }
         temp_v0_2 = M2C_FIELD(arg0, u16 *, 0xB6);
         if (temp_v0_2 != 0) {
@@ -4819,7 +4819,7 @@ block_28:
     }
 }
 
-void func_8001B074(f32 **arg0, f32 **arg1) {
+void enemy_ai_10(f32 **arg0, f32 **arg1) {
     f32 sp1C;
     f32 sp20;
     f32 sp28;
@@ -4871,7 +4871,7 @@ void func_8001B074(f32 **arg0, f32 **arg1) {
     if (!(ai_move_step(temp_s2, 1) & 0xFF)) {
         temp_a0 = M2C_FIELD(arg0, u16 *, 0xAA);
         if (((temp_a0 != 0xE) & (temp_a0 != 8)) && ((temp_a0 != 0xD) & (temp_a0 != 0xF))) {
-            func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+            enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         }
     }
     sp28 = M2C_FIELD(temp_s2, f32 *, 0x80);
@@ -5164,7 +5164,7 @@ block_80:
     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) -sp40;
 }
 
-void func_8001BE08(f32 **arg0, f32 **arg1) {
+void enemy_ai_07(f32 **arg0, f32 **arg1) {
     M2C_UNK var_a0;
     f32 *temp_s1;
     f32 *temp_v0;
@@ -5259,7 +5259,7 @@ block_16:
     }
 }
 
-void func_8001C0D4(f32 **arg0, f32 **arg1, f32 *arg3) {
+void enemy_ai_08(f32 **arg0, f32 **arg1, f32 *arg3) {
     M2C_UNK var_a0;
     M2C_UNK var_s3;
     f32 *temp_s1;
@@ -5345,7 +5345,7 @@ void func_8001C0D4(f32 **arg0, f32 **arg1, f32 *arg3) {
         func_80025DC0(9, temp_s1);
         func_800260B8(temp_s1);
         func_800261B8(temp_s1, 0, 0);
-        func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+        enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         if (ai_can_see_obj(temp_s1, D_800AF148) & 0xFF) {
             ai_target_player(arg0);
         } else {
@@ -5434,7 +5434,7 @@ block_49:
     }
 }
 
-void func_8001C720(f32 **arg0, f32 **arg1) {
+void enemy_ai_06(f32 **arg0, f32 **arg1) {
     M2C_UNK var_a1;
     f32 *temp_s1;
     f32 *temp_v0_2;
@@ -5562,7 +5562,7 @@ block_26:
     }
 }
 
-void func_8001CAF0(f32 **arg0, f32 **arg1) {
+void enemy_ai_09(f32 **arg0, f32 **arg1) {
     f32 sp18;
     s32 sp1C;
     f32 sp20;
@@ -5593,7 +5593,7 @@ void func_8001CAF0(f32 **arg0, f32 **arg1) {
     temp_v0 = ai_move_step(temp_s1, 1);
     if (!(temp_v0 & 0xFF)) {
         if (M2C_FIELD(arg0, u16 *, 0xAA) != 6) {
-            func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+            enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         }
         temp_v1 = M2C_FIELD(temp_s1, u8 *, 0x138);
         if (temp_v1 < 0xF6U) {
@@ -5666,7 +5666,7 @@ block_8:
         if (temp_v1_2 != 0) {
             goto block_53;
         }
-        if (func_80016094(arg0) & 0xFF) {
+        if (obj_anim_check_state(arg0) & 0xFF) {
             func_80025DC0(2, temp_s1);
             if ((u16) M2C_FIELD(temp_s1, u16 *, 0x13C) < 8U) {
                 ai_target_player(arg0);
@@ -5694,12 +5694,12 @@ block_32:
                 }
                 M2C_FIELD(arg0, u16 *, 0xB0) = (u16) M2C_FIELD(temp_s1, u16 *, 0x13C);
                 if (M2C_FIELD(arg0, u16 *, 0xAE) == 0) {
-                    func_800227EC(arg0, -0x3E8, 1);
+                    enemy_hit_react(arg0, -0x3E8, 1);
                     ai_set_state(arg0, 6);
                 }
             }
             if (ai_manhattan_dist_to_obj(temp_s1, D_800AF148) < 10.0f) {
-                func_800227EC(arg0, -0x3E8, 1);
+                enemy_hit_react(arg0, -0x3E8, 1);
                 ai_set_state(arg0, 6);
             }
             var_v0 = 0 & 0xFF;
@@ -5753,11 +5753,11 @@ block_53:
     }
 }
 
-void func_8001D154(f32 **arg1) {
-    func_800233A8((f32 **)0x15, arg1, NULL, 0, 0U);
+void enemy_ai_05(f32 **arg1) {
+    flyer_ai_update((f32 **)0x15, arg1, NULL, 0, 0U);
 }
 
-void func_8001D180(f32 **arg0, f32 **arg1) {
+void enemy_ai_03(f32 **arg0, f32 **arg1) {
     f32 sp28;
     s32 sp2C;
     f32 sp30;
@@ -6037,15 +6037,15 @@ block_38:
     }
 }
 
-void func_8001DB54(f32 **arg1) {
-    func_800233A8((f32 **)0x11, arg1, (f32 **)5, 5, 0U);
+void enemy_ai_13(f32 **arg1) {
+    flyer_ai_update((f32 **)0x11, arg1, (f32 **)5, 5, 0U);
 }
 
-void func_8001DB84(f32 **arg1) {
-    func_800233A8((f32 **)0x12, arg1, NULL, 0, 0U);
+void enemy_ai_16(f32 **arg1) {
+    flyer_ai_update((f32 **)0x12, arg1, NULL, 0, 0U);
 }
 
-void func_8001DBB0(f32 **arg0, f32 **arg1) {
+void enemy_ai_21(f32 **arg0, f32 **arg1) {
     f32 sp28;
     f32 sp2C;
     f32 sp30;
@@ -6242,15 +6242,15 @@ void func_8001DBB0(f32 **arg0, f32 **arg1) {
                 M2C_FIELD(arg0, s8 *, 0x98) = 1;
                 M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                 M2C_FIELD(temp_s0, u16 *, 0x13C) = (u16) (M2C_FIELD((M2C_FIELD(temp_s0, s32 *, 0xD8) + (M2C_FIELD(temp_s0, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-                func_80022DF4(arg0);
-                func_80015C90(M2C_FIELD(arg0, f32 **, 0));
+                enemy_death(arg0);
+                obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
                 M2C_FIELD(arg0, u16 *, 0xB6) = 0U;
                 return;
             }
             break;
         }
     } else {
-        func_800233A8(arg0, (f32 **)0x14, arg1, 5, 0xAU, 0U);
+        flyer_ai_update(arg0, (f32 **)0x14, arg1, 5, 0xAU, 0U);
         if (M2C_FIELD(arg0, u16 *, 0xAA) == 0xA) {
             temp_v0_2 = M2C_FIELD(arg0, f32 **, 0);
             sp58 = M2C_FIELD(temp_v0_2, f32 *, 0x70);
@@ -6295,7 +6295,7 @@ void func_8001DBB0(f32 **arg0, f32 **arg1) {
     }
 }
 
-void func_8001E50C(f32 **arg0, f32 **arg1) {
+void enemy_ai_26(f32 **arg0, f32 **arg1) {
     s32 sp28;
     M2C_UNK32 sp2C;
     s32 sp30;
@@ -6328,7 +6328,7 @@ void func_8001E50C(f32 **arg0, f32 **arg1) {
         M2C_FIELD(arg1, M2C_UNK32 *, 0x28) = (M2C_UNK32) M2C_FIELD(temp_s5, M2C_UNK32 *, 0x44);
         M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(temp_s5, f32 *, 0x48);
     }
-    func_800233A8(arg0, (f32 **)0x11, arg1, 0, 0U, 1U);
+    flyer_ai_update(arg0, (f32 **)0x11, arg1, 0, 0U, 1U);
     if (M2C_FIELD(arg1, u8 *, 0x1E) != 0) {
         sp28 = 0;
         sp30 = 0;
@@ -6400,7 +6400,7 @@ block_7:
     }
 }
 
-void func_8001E9F0(f32 **arg0, f32 **arg1) {
+void enemy_ai_17(f32 **arg0, f32 **arg1) {
     f32 sp18;
     f32 *temp_s1;
     f32 *temp_v0;
@@ -6515,7 +6515,7 @@ block_13:
     }
 }
 
-void func_8001ED84(f32 **arg0, f32 **arg1) {
+void enemy_ai_18(f32 **arg0, f32 **arg1) {
     M2C_UNK var_a0;
     f32 *temp_s0;
     s16 temp_a1;
@@ -6540,7 +6540,7 @@ void func_8001ED84(f32 **arg0, f32 **arg1) {
     ai_attack_update(temp_s0);
 }
 
-void func_8001EE20(f32 **arg0, f32 **arg1) {
+void enemy_ai_04(f32 **arg0, f32 **arg1) {
     f32 sp18;
     M2C_UNK32 sp2C;
     f32 sp40;
@@ -6572,7 +6572,7 @@ void func_8001EE20(f32 **arg0, f32 **arg1) {
     func_800261B8(temp_s1, 0, 0);
     ai_attack_update(temp_s1);
     if (!(ai_move_step(temp_s1, 1) & 0xFF)) {
-        func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, M2C_FIELD(arg1, u8 *, 0xD) == 1);
+        enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, M2C_FIELD(arg1, u8 *, 0xD) == 1);
     } else {
         M2C_FIELD(arg0, u16 *, 0xB0) = 0x28U;
     }
@@ -6736,7 +6736,7 @@ block_49:
     }
 }
 
-void func_8001F3DC(f32 **arg0, f32 **arg1) {
+void enemy_ai_02(f32 **arg0, f32 **arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -7145,7 +7145,7 @@ void func_8001F3DC(f32 **arg0, f32 **arg1) {
     }
 }
 
-void func_800200C0(f32 **arg0) {
+void enemy_knockback_init(f32 **arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -7206,7 +7206,7 @@ block_12:
     }
 }
 
-void func_800203F0(f32 **arg0, s16 arg1) {
+void enemy_knockback_update(f32 **arg0, s16 arg1) {
     M2C_UNK var_a1;
     f32 var_fv0;
     f32 var_fv1;
@@ -7249,7 +7249,7 @@ block_19:
     }
 }
 
-void func_8002063C(f32 **arg0, f32 **arg1) {
+void enemy_ai_29(f32 **arg0, f32 **arg1) {
     f32 *temp_s2;
     f32 *temp_v0;
     f32 *temp_v1_2;
@@ -7339,7 +7339,7 @@ void func_8002063C(f32 **arg0, f32 **arg1) {
     }
 }
 
-void func_8002090C(f32 **arg0, f32 **arg1) {
+void enemy_ai_30(f32 **arg0, f32 **arg1) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -7597,7 +7597,7 @@ block_46:
     }
 }
 
-void func_80021154(f32 **arg0, f32 **arg1) {
+void enemy_ai_11(f32 **arg0, f32 **arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -7687,7 +7687,7 @@ block_12:
     }
     if (!(ai_move_step(temp_s1, 1) & 0xFF) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB)) {
         if (M2C_FIELD(arg0, u16 *, 0xAA) != 1) {
-            func_80022928(temp_s1, D_800AF148, D_800AF154, 0);
+            enemy_collide_move(temp_s1, D_800AF148, D_800AF154, 0);
         }
         M2C_FIELD(arg1, f32 *, 0x18) = (f32) (M2C_FIELD(temp_s1, f32 *, 0x70) - sp50);
         M2C_FIELD(arg1, f32 *, 0x1C) = (f32) (M2C_FIELD(temp_s1, f32 *, 0x74) - sp54);
@@ -7940,7 +7940,7 @@ block_57:
     }
 }
 
-void func_80021CDC(f32 **arg0, f32 **arg1) {
+void enemy_ai_14(f32 **arg0, f32 **arg1) {
     M2C_UNK var_a1;
     f32 **var_a3;
     f32 *temp_s1;
@@ -7969,7 +7969,7 @@ void func_80021CDC(f32 **arg0, f32 **arg1) {
         temp_s2 = ai_can_see_obj(temp_s1, D_800AF148);
         func_800260B8(temp_s1);
         if (!(temp_v0 & 0xFF)) {
-            func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+            enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         }
         temp_v1_2 = M2C_FIELD(arg0, u16 *, 0xAA);
         temp_v0_2 = temp_s2 & 0xFF;
@@ -8100,7 +8100,7 @@ void func_80021CDC(f32 **arg0, f32 **arg1) {
                 M2C_FIELD(arg0, s8 *, 0x98) = 1;
                 M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                 M2C_FIELD(temp_s1, s16 *, 0x13C) = (s16) (M2C_FIELD((M2C_FIELD(temp_s1, s32 *, 0xD8) + (M2C_FIELD(temp_s1, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-                func_80022DF4(arg0);
+                enemy_death(arg0);
             }
             break;
         }
@@ -8109,7 +8109,7 @@ void func_80021CDC(f32 **arg0, f32 **arg1) {
     }
 }
 
-void func_800222F8(f32 **arg0, f32 **arg1) {
+void enemy_ai_15(f32 **arg0, f32 **arg1) {
     f32 *temp_a0;
     f32 *temp_a1;
     f32 *temp_v0;
@@ -8177,7 +8177,7 @@ void func_800222F8(f32 **arg0, f32 **arg1) {
             M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
             temp_a1 = M2C_FIELD(arg0, f32 **, 0);
             M2C_FIELD(temp_a1, s16 *, 0x13C) = (s16) (M2C_FIELD((M2C_FIELD(temp_a1, s32 *, 0xD8) + (M2C_FIELD(temp_a1, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-            func_80022DF4(arg0, temp_a1);
+            enemy_death(arg0, temp_a1);
             func_8007333C(&D_800D3720, 0xD4, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             ai_play_sfx(M2C_FIELD(arg0, f32 **, 0), (f32 *)1);
             return;
@@ -8195,7 +8195,7 @@ void func_800222F8(f32 **arg0, f32 **arg1) {
     }
 }
 
-void func_80022604(f32 **arg0) {
+void enemy_attach_to_bone(f32 **arg0) {
     f32 sp18;
     f32 sp28;
     f32 sp2C;
@@ -8276,7 +8276,7 @@ block_8:
     M2C_FIELD(temp_v0_2, f32 *, 0x3C) = (f32) (sp20 + sp30);
 }
 
-void func_800227EC(f32 **arg0, s16 arg1, s16 arg2) {
+void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2) {
     M2C_UNK var_a1;
     f32 *temp_a0;
     s16 var_v1;
@@ -8292,7 +8292,7 @@ void func_800227EC(f32 **arg0, s16 arg1, s16 arg2) {
     }
     M2C_FIELD(temp_a0, u16 *, 0x128) = (u16) (temp_v0 + var_v1);
     if (var_v1 & 0x8000) {
-        func_800203F0(arg0, arg2);
+        enemy_knockback_update(arg0, arg2);
     }
     if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
         var_a0 = 1;
@@ -8312,14 +8312,14 @@ void func_800227EC(f32 **arg0, s16 arg1, s16 arg2) {
             break;
         case 5:
             func_800454A8(arg0);
-            func_80015C90(M2C_FIELD(arg0, f32 **, 0));
+            obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
             var_a1 = 2;
 block_13:
             func_8007F70C(arg0, var_a1);
             break;
         case 6:
             func_800454A8(arg0);
-            func_80015C90(M2C_FIELD(arg0, f32 **, 0));
+            obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
             var_a1 = 4;
             goto block_13;
         }
@@ -8330,7 +8330,7 @@ block_13:
     }
 }
 
-s32 func_80022928(f32 *arg0, s32 arg3) {
+s32 enemy_collide_move(f32 *arg0, s32 arg3) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -8395,7 +8395,7 @@ s32 func_80022928(f32 *arg0, s32 arg3) {
                 if (temp_v0 != NULL) {
                     temp_v0_2 = M2C_FIELD(temp_v0, s16 *, 8);
                     if (((temp_v0_2 == 8) | (temp_v0_2 == 0x12)) != 0) {
-                        func_80016168(M2C_FIELD(arg0, f32 ***, 0x130), -0x190, 8, 0);
+                        obj_hit_handler(M2C_FIELD(arg0, f32 ***, 0x130), -0x190, 8, 0);
                     }
                 }
             }
@@ -8458,7 +8458,7 @@ s32 func_80022928(f32 *arg0, s32 arg3) {
     return var_s3;
 }
 
-void func_80022DF4(f32 **arg0) {
+void enemy_death(f32 **arg0) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -8543,11 +8543,11 @@ block_28:
                 var_a0 = 0x81ED;
                 goto block_28;
             }
-            func_800200C0(arg0);
+            enemy_knockback_init(arg0);
             M2C_FIELD(arg0, u8 *, 0x99) = 0U;
             M2C_FIELD(arg0, u8 *, 0x98) = 0U;
             M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 0;
-            func_80015C90(M2C_FIELD(arg0, f32 **, 0));
+            obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
         }
     }
     if ((u8) M2C_FIELD(arg0, u8 *, 0x98) >= 0x15U) {
@@ -8566,7 +8566,7 @@ block_38:
             M2C_FIELD(arg0, u8 *, 0x99) = 0U;
             M2C_FIELD(arg0, u8 *, 0x98) = 0U;
             M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 0;
-            func_80015C90(M2C_FIELD(arg0, f32 **, 0));
+            obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
         }
     }
     temp_v0_2 = M2C_FIELD(arg0, u8 *, 0x98);
@@ -8575,7 +8575,7 @@ block_38:
     }
 }
 
-void func_800230D4(f32 **arg0) {
+void npc_talk_update(f32 **arg0) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -8690,7 +8690,7 @@ void func_800230D4(f32 **arg0) {
     }
 }
 
-s32 func_800233A8(f32 **arg0, s32 arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5) {
+s32 flyer_ai_update(f32 **arg0, s32 arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5) {
     u8 sp17;
     u8 sp1F;
     u8 sp27;
@@ -8750,7 +8750,7 @@ s32 func_800233A8(f32 **arg0, s32 arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5) 
             }
             func_800260B8(temp_s2);
             if (!(temp_v0 & 0xFF)) {
-                func_80022928(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
+                enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
             }
             temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
             sp1F = ai_can_see_obj(temp_s2, D_800AF148);
@@ -9018,7 +9018,7 @@ block_75:
                     M2C_FIELD(arg0, u8 *, 0x98) = 1U;
                     M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                     M2C_FIELD(temp_s2, u16 *, 0x13C) = (u16) (M2C_FIELD((M2C_FIELD(temp_s2, s32 *, 0xD8) + (M2C_FIELD(temp_s2, u16 *, 0x13A) * 0x124)), u16 *, 0x11C) - 1);
-                    func_80022DF4(arg0);
+                    enemy_death(arg0);
                 }
                 return temp_fp & 0xFF;
             case 8:                                 /* switch 1 */

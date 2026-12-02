@@ -6,7 +6,7 @@ s32 dialog_is_open(u8 *);                            /* extern */
 void *model_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load(u16, M2C_UNK, u8 *);          /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK func_80017274(s32);                         /* extern */
+M2C_UNK obj_frame_reset(s32);                         /* extern */
 M2C_UNK func_80024E90(M2C_UNK *, u16);              /* extern */
 M2C_UNK func_80025A0C(void *);                      /* extern */
 void *func_800266B4(f32, f32, void *, s32, M2C_UNK *); /* extern */
@@ -3841,7 +3841,7 @@ void func_8005C7B8(void *arg0) {
             }
             temp_v1_5 = var_s2 + M2C_FIELD(arg0, s32 *, 0x108);
             M2C_FIELD(temp_v1_5, u16 *, 0x9A) = (u16) M2C_FIELD(M2C_FIELD(M2C_FIELD(temp_v1_5, void **, 0), void **, 0xD8), u16 *, 0x110E);
-            func_80017274(M2C_FIELD(arg0, s32 *, 0x108) + var_s2);
+            obj_frame_reset(M2C_FIELD(arg0, s32 *, 0x108) + var_s2);
             M2C_FIELD((var_s2 + M2C_FIELD(arg0, s32 *, 0x108)), u16 *, 0xBC) = var_s4;
             M2C_FIELD((var_s2 + M2C_FIELD(arg0, s32 *, 0x108)), s16 *, 0xAA) = 0xB;
             var_s4 += 1;

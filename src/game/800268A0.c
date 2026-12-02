@@ -10,8 +10,8 @@ M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK dialog_handle_input(void *);                      /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
-s32 func_80016094(void *);                          /* extern */
-M2C_UNK func_80016168(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+s32 obj_anim_check_state(void *);                          /* extern */
+M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80037708();                            /* extern */
 s32 func_80037904(M2C_UNK, u16);                    /* extern */
 M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */

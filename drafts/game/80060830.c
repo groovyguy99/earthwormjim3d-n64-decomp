@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_80015970(void *, M2C_UNK, void *, void *); /* extern */
-M2C_UNK func_80022DF4(void *);                      /* extern */
+M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *); /* extern */
+M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK func_80039C44(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK func_800515B4(void *, u8, u16);             /* extern */
 M2C_UNK func_80059D50(void *, void *);              /* extern */
@@ -974,10 +974,10 @@ block_184:
                 temp_v0_39 = M2C_FIELD(temp_s0_6, void **, 0);
                 temp_fs0_2 = M2C_FIELD(temp_v0_39, f32 *, 0x70);
                 temp_fs1_3 = M2C_FIELD(temp_v0_39, f32 *, 0x78);
-                func_80022DF4(temp_s0_6);
+                enemy_death(temp_s0_6);
                 temp_a0_16 = M2C_FIELD(temp_s0_6, void **, 0);
                 if (M2C_FIELD(temp_a0_16, u8 *, 0x12A) == 0) {
-                    func_80015970(temp_a0_16, 0, D_800AF148, arg0);
+                    enemy_ai_dispatch(temp_a0_16, 0, D_800AF148, arg0);
                     func_80039C44(temp_s0_6, temp_fs0_2, temp_fs1_3, arg0 + 0x14, arg0);
                 } else if (M2C_FIELD(temp_s0_6, u8 *, 0x8C) == 1) {
                     temp_v0_40 = M2C_FIELD(M2C_FIELD(temp_s0_6, void **, 0x90), void **, 0x10);

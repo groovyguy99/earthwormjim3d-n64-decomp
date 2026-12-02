@@ -8,8 +8,8 @@ void *model_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
-s32 func_80015FB8(s32, void *);                     /* extern */
-s32 func_80016168(s32, s16, s16, s32);              /* extern */
+s32 obj_anim_set_state(s32, void *);                     /* extern */
+s32 obj_hit_handler(s32, s16, s16, s32);              /* extern */
 s32 func_80027F8C(M2C_UNK, M2C_UNK);                /* extern */
 f32 func_8002BCA0(f32, f32);                        /* extern */
 f32 func_8002BFF8(f32, f32, f32 *, f32 *, f32 *, M2C_UNK); /* extern */

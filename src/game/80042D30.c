@@ -8,8 +8,8 @@ s32 dialog_is_open();                                /* extern */
 M2C_UNK dialog_draw(void **);                     /* extern */
 void *asset_load_temp(u16, void *, s32, s32);         /* extern */
 void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
-s32 func_80016094(void *);                          /* extern */
-M2C_UNK func_80016168(void **, s16, s32, M2C_UNK);  /* extern */
+s32 obj_anim_check_state(void *);                          /* extern */
+M2C_UNK obj_hit_handler(void **, s16, s32, M2C_UNK);  /* extern */
 M2C_UNK func_80025DC0(M2C_UNK, s32);                /* extern */
 s32 func_8002BA48(M2C_UNK);                         /* extern */
 f32 func_8002BFF8(f32, f32, f32 *, M2C_UNK);        /* extern */
