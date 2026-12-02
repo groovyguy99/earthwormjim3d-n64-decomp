@@ -91,11 +91,10 @@ def apply_one(name):
                     continue
         out.append(line)
     text = "\n".join(out)
-    text = re.sub(rf"INCLUDE_ASM\([^,]+,\s*{re.escape(name)}\);[^\n]*", lambda _: body.strip("\n"), text, count=1)
-    # insert prelude after last #include near top
-    incs = list(re.finditer(r"^#include [^\n]*\n", text, re.M))
-    pos = incs[-1].end() if incs else 0
-    text = text[:pos] + "\n" + prelude.strip("\n") + "\n" + text[pos:]
+    # prelude goes directly above the function (after any existing decls it relies on)
+    pre = prelude.strip("\n")
+    repl = (pre + "\n\n" if pre else "") + body.strip("\n")
+    text = re.sub(rf"INCLUDE_ASM\([^,]+,\s*{re.escape(name)}\);[^\n]*", lambda _: repl, text, count=1)
     if crlf:
         text = text.replace("\n", "\r\n")
     open(src, "w", newline="").write(text)

@@ -9,7 +9,49 @@ typedef struct { u32 ramarray[15]; u32 pifstatus; } PifRam;
 extern PifRam D_800D4130;
 extern u8 D_800E016C;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095760", osContInit);
+typedef struct { u8 pad[0x18]; } CiMQ;
+typedef struct { u8 pad[0x20]; } CiTimer;
+extern s32 D_800AF820;
+extern u8 D_800E0D68;
+extern CiMQ D_800EA3B8;
+extern void *D_800E0D6C;
+extern u64 osGetTime(void);
+extern void osCreateMesgQueue(CiMQ *, void **, s32);
+extern s32 osSetTimer(CiTimer *, u64, u64, CiMQ *, void *);
+extern s32 osRecvMesg(void *, void **, s32);
+extern s32 __osSiRawStartDma(s32, void *);
+extern void __osPackRequestData(u8);
+extern void __osContGetInitData(u8 *, ContStatus *);
+extern void __osSiCreateAccessQueue(void);
+
+s32 osContInit(void *mq, u8 *bitpattern, ContStatus *data) {
+    void *dummy;
+    s32 ret = 0;
+    u64 t;
+    CiTimer mytimer;
+    CiMQ timerMesgQueue;
+    if (D_800AF820) {
+        return 0;
+    }
+    D_800AF820 = 1;
+    t = osGetTime();
+    if (t < 0x165A0BC) {
+        osCreateMesgQueue(&timerMesgQueue, &dummy, 1);
+        osSetTimer(&mytimer, 0x165A0BC - t, 0, &timerMesgQueue, &dummy);
+        osRecvMesg(&timerMesgQueue, &dummy, 1);
+    }
+    D_800E016C = 4;
+    __osPackRequestData(0);
+    ret = __osSiRawStartDma(1, &D_800D4130);
+    osRecvMesg(mq, &dummy, 1);
+    ret = __osSiRawStartDma(0, &D_800D4130);
+    osRecvMesg(mq, &dummy, 1);
+    __osContGetInitData(bitpattern, data);
+    D_800E0D68 = 0;
+    __osSiCreateAccessQueue();
+    osCreateMesgQueue(&D_800EA3B8, &D_800E0D6C, 1);
+    return ret;
+}
 
 void __osContGetInitData(u8 *pattern, ContStatus *data) {
     u8 *ptr;
