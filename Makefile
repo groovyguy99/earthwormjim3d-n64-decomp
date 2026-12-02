@@ -24,6 +24,8 @@ OBJCOPY   := $(CROSS)objcopy
 OPTFLAGS  ?= -O2
 CFLAGS     = -B $(CC_DIR)/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin \
              -Iinclude -Isrc -D_LANGUAGE_C -D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -DINCLUDE_ASM_USE_MACRO_INC=1 $(OPTFLAGS)
+KMCAS     := tools/compilers/binutils-2.6/as
+KMCASFLAGS := -EB -mips3 -G 0
 ASFLAGS   := -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -Iinclude -no-pad-sections
 LDFLAGS   := -T $(BASENAME).ld -T undefined_syms_auto.txt -T undefined_funcs_auto.txt \
              -Map $(TARGET).map --no-check-sections
@@ -53,17 +55,22 @@ progress:
 clean:
 	rm -rf build
 
-# units assembled without delay-slot filling (original toolchain did not reorder)
+# units built with -g: KMC as 2.6 then does not fill delay slots
 NOREORDER := build/src/game/8008AA14.o build/src/libultra/8008EB30.o build/src/libultra/8008EF50.o build/src/libultra/8008F6B0.o
-$(NOREORDER): ASFLAGS += -O0
+$(NOREORDER): KMCASFLAGS += -g
 # units whose .text does not start on a 16-byte boundary
 UNALIGNED := build/src/game/8008AA14.o
+# units followed by an unaligned unit: drop the assembler's 16-byte .text padding
+TRIMTEXT  := build/src/game/800897F0.o
 
 build/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -S -o build/$*.c.s $<
 	$(PYTHON) tools/asmfix.py build/$*.c.s
-	$(AS) $(ASFLAGS) -o $@ build/$*.c.s
+	$(PYTHON) tools/kmcprep.py build/$*.c.s build/$*.k.s
+	$(KMCAS) $(KMCASFLAGS) -o $@ build/$*.k.s
+	$(AS) $(ASFLAGS) -o build/$*.ref.o build/$*.k.s
+	$(PYTHON) tools/kmctrim.py $@ build/$*.ref.o $(if $(filter $@,$(TRIMTEXT)),--text)
 	$(if $(filter $@,$(UNALIGNED)),$(CROSS)objcopy --set-section-alignment .text=4 $@)
 
 build/%.o: %.s
