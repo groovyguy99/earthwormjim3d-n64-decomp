@@ -76,7 +76,17 @@ void func_800028F8(void *arg0, void *arg1, s16 *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002958);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800029D4);
+f32 func_800029D4(s32 argU, void *arg1, u16 *arg2) {
+    void *temp_a1;
+
+    if (arg1 != NULL) {
+        temp_a1 = M2C_FIELD(arg1, void **, 0x10);
+        if (temp_a1 != NULL) {
+            return M2C_FIELD((((*arg2 & 0x7FFF) * 0x38) + M2C_FIELD(temp_a1, s32 *, 0x98)), f32 *, 0x10);
+        }
+    }
+    return 0.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002A18);
 
