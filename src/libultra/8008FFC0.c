@@ -23,7 +23,58 @@ void __osPackEepReadData(u8 address) {
     *ptr = 0xFE;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008FFC0", osEepromWrite);
+typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } EwFmt;
+typedef struct { u16 type; u8 status; u8 errno; } EwStatus;
+extern u8 D_800E0D68;
+extern void __osSiGetAccess(void);
+extern void __osSiRelAccess(void);
+extern s32 __osEepStatus();
+extern void __osPackEepWriteData(u8, u8 *);
+extern s32 __osSiRawStartDma(s32, void *);
+extern s32 osRecvMesg(void *, void **, s32);
+
+s32 osEepromWrite(void *mq, u8 address, u8 *buffer) {
+    s32 ret = 0;
+    s32 i;
+    u16 type;
+    u8 *ptr = (u8 *)&D_800E0260;
+    EwFmt eepromformat;
+    EwStatus sdata;
+    __osSiGetAccess();
+    ret = __osEepStatus(mq, &sdata);
+    type = sdata.type & 0xC000;
+    if (ret == 0) {
+        switch (type) {
+            case 0x8000:
+                if (address >= 0x40) {
+                    ret = -1;
+                }
+                break;
+            case 0xC000:
+                break;
+            default:
+                ret = 8;
+        }
+    }
+    if (ret != 0) {
+        __osSiRelAccess();
+        return ret;
+    }
+    while (sdata.status & 0x80) {
+        __osEepStatus(mq, &sdata);
+    }
+    __osPackEepWriteData(address, buffer);
+    ret = __osSiRawStartDma(1, &D_800E0260);
+    osRecvMesg(mq, 0, 1);
+    ret = __osSiRawStartDma(0, &D_800E0260);
+    D_800E0D68 = 5;
+    osRecvMesg(mq, 0, 1);
+    ptr += 4;
+    eepromformat = *(EwFmt *)ptr;
+    ret = (eepromformat.rxsize & 0xC0) >> 4;
+    __osSiRelAccess();
+    return ret;
+}
 
 typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } EepFmt;
 typedef struct { u32 ramarray[15]; u32 pifstatus; } EepPifRam;
@@ -50,9 +101,6 @@ void __osPackEepWriteData(u8 address, u8 *buffer) {
 
 typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; u8 dummy1; } EsReqFmt;
 typedef struct { u16 type; u8 status; u8 errno; } EsStatus;
-extern u8 D_800E0D68;
-extern s32 __osSiRawStartDma(s32, void *);
-extern s32 osRecvMesg(void *, void **, s32);
 
 s32 __osEepStatus(void *mq, EsStatus *data) {
     s32 ret = 0;
