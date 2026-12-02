@@ -1,6 +1,11 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+extern u8 D_800D3720[];
+extern u8 D_800E9BD0[];
+void sfx_play_3d(void *, s32, s32, s32, void *, f32 *, void *, s32);
+
 s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
 s32 ai_anim_frame_reached(M2C_UNK);                         /* extern */
@@ -11,7 +16,6 @@ M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);      /* extern */
 s32 sfx_set_pitch_id(void *, u16);                     /* extern */
 s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
-M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, f32 *, f32 *, f32 *, void *, s32); /* extern */
 M2C_UNK obj_spawn(f32, M2C_UNK, s32, f32 *, f32 *, s32); /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
@@ -30,9 +34,7 @@ extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800BD314;
 extern M2C_UNK D_800BD316;
 extern M2C_UNK D_800BD31A;
-extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E748C;
-extern f32 D_800E9BD0;
 extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 
@@ -130,7 +132,15 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_manhattan_dist_to_obj);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_toward_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_default);
+void ai_play_sfx_default(u8 *o, s32 id) {
+    f32 pos[3];
+    if (o[0x138] != 0) {
+        pos[0] = *(f32 *)(o + 0x70);
+        pos[1] = *(f32 *)(o + 0x74);
+        pos[2] = *(f32 *)(o + 0x78);
+        sfx_play_3d(D_800D3720, id, 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx);
 
@@ -138,7 +148,13 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_once);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_pitched);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_loop);
+void ai_play_sfx_loop(u8 *o, s32 id) {
+    f32 pos[3];
+    pos[0] = *(f32 *)(o + 0x70);
+    pos[1] = *(f32 *)(o + 0x74);
+    pos[2] = *(f32 *)(o + 0x78);
+    sfx_play_3d(D_800D3720, id, 0x7F, 0x64, D_800E9BD0, pos, NULL, 0);
+}
 
 void ai_set_state(void *arg0, s16 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAA) = arg1;
