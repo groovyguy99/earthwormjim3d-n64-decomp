@@ -87,7 +87,7 @@ for n in names:
     mnames = {x for d in decls if not d.startswith("#")
               for x in re.findall(r"\b(\w+)\s*(?:\(|\[|;)", re.sub(r"\{[^{}]*\}", "", d))[:1]}
     base = "\n".join(l for l in base.split("\n")
-                     if not (l.rstrip().endswith(";") and
+                     if not (l.split("/*")[0].rstrip().endswith(";") and
                              any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in mnames)))
     aml.drafts[n] = (base + "\n" + "\n".join(decls), body)
     new = aml.apply(pruned, [n])

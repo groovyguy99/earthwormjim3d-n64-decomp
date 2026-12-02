@@ -80,7 +80,7 @@ def main():
             dl = re.sub(r"\{[^{}]*\}", "", dl)
             mnames |= set(re.findall(r"\b(\w+)\s*(?:\(|\[|;)", dl)[:1])
         header = "\n".join(l for l in (header or "").split("\n")
-                           if not (l.rstrip().endswith(";") and
+                           if not (l.split("/*")[0].rstrip().endswith(";") and
                                    any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in mnames)))
     header = sc.externize(header)
     # prelude must be in /tmp/scan for the compile script

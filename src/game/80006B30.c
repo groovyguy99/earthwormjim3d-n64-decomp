@@ -2,7 +2,11 @@
 
 #include "m2c_macros.h"
 
-extern void timer_set_mode();
+typedef struct { u8 active; u8 pad[3]; s16 x4; s16 x6; s32 x8; s32 xC; s32 x10; f32 x14; u8 pad2[4]; u8 x1C; u8 x1D; s16 x1E; } TimerC;
+extern u8 *D_800A67F0;
+#define TMR ((TimerC *)D_800A67F0)
+void timer_set_mode(s32);
+
 M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);    /* extern */
@@ -10,7 +14,6 @@ M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern *
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 void timer_stop();                               /* static */
-extern u8 *D_800A67F0;
 extern s32 D_800A67F4;
 extern void *D_800AF148;
 extern u8 *D_800AF154;
@@ -55,6 +58,22 @@ void timer_start(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_start_countdown);
+void timer_start_countdown(void) {
+    s32 m1 = -1;
+    TMR->x1E = 0;
+    if (TMR->active == 0) {
+        TMR->active = 1;
+        TMR->x1C = 0;
+        TMR->x1D = 0;
+        TMR->x8 = m1;
+        TMR->xC = m1;
+        TMR->x4 = 0;
+        TMR->x6 = 60;
+        TMR->x10 = 0;
+        TMR->x14 = 0.6f;
+        timer_set_mode(2);
+    }
+    TMR->x1C = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_set_seconds);
