@@ -396,7 +396,37 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_string);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_char_width);
+s32 font_char_width(u8 ch) {
+    u8 c = ch;
+    if ((u8)(ch - 'A') < 26) {
+        c = ch + 0x20;
+    }
+    if (c == 'i' || c == '1') {
+        return 14;
+    }
+    if (c == 'e' || c == '.') {
+        return 14;
+    }
+    if (c == 'h' || c == 'j') {
+        return 16;
+    }
+    if (c == '5' || c == 'o') {
+        return 16;
+    }
+    if (c == 'n') {
+        return 22;
+    }
+    if (c == 'w' || c == 'm') {
+        return 24;
+    }
+    if (c == '%') {
+        return 24;
+    }
+    if (c == ' ') {
+        return 15;
+    }
+    return 18;
+}
 
 u8 hex_char_to_int(u8 c) {
     if ((u8)(c - '0') < 10) {

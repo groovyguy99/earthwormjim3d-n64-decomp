@@ -109,7 +109,34 @@ extern M2C_UNK D_80165800;
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx4_mul);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_swap_rows);
+void mtx_swap_rows(f32 m[][3], s32 a, s32 b, s32 c) {
+    s32 i;
+    f32 t;
+    if (a != 0) {
+        if (b == 0) {
+            for (i = 0; i < 3; i++) {
+                t = m[0][i];
+                m[0][i] = m[a][i];
+                m[a][i] = t;
+            }
+            b = a;
+        } else {
+            for (i = 0; i < 3; i++) {
+                t = m[c][i];
+                m[c][i] = m[a][i];
+                m[a][i] = t;
+            }
+            c = a;
+        }
+    }
+    if (b != 1) {
+        for (i = 0; i < 3; i++) {
+            t = m[c][i];
+            m[c][i] = m[b][i];
+            m[b][i] = t;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_pivot_reduce);
 
