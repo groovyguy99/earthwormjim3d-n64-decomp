@@ -255,7 +255,26 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066A28);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066A64);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066C90);
+void func_80066C90(s32 arg0)
+{
+  s32 temp_v1;
+  s32 *new_var;
+  s32 temp_v1_2;
+  temp_v1 = *((s32 *) (((s8 *) D_800AF148) + 0x27C));
+  if ((temp_v1 != 0) && (temp_v1 != (arg0 & 0xFFFF)))
+  {
+    new_var = (s32 *) (((s8 *) (D_800AF148 + (temp_v1 * 0x18))) + 0x104);
+    *new_var = 0;
+  }
+  *((s32 *) (((s8 *) D_800AF148) + 0x280)) = (s32) (*((s32 *) (((s8 *) D_800AF148) + 0x27C)));
+  temp_v1_2 = arg0 & 0xFFFF;
+  *((s32 *) (((s8 *) D_800AF148) + 0x27C)) = temp_v1_2;
+  if ((*((s32 *) (((s8 *) D_800AF148) + 0x280))) != temp_v1_2)
+  {
+    D_800E9774 = 0;
+    D_800E9764 = 1.0f;
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066D00);
 

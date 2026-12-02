@@ -11,3 +11,5 @@ tools/python_pkg/
 work/
 asm/
 assets/
+
+tools/pylib/

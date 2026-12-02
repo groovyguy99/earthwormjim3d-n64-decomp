@@ -24,6 +24,7 @@ CONFIGS = {
 ERRORS = None
 LAST_ERR = ""
 FIXED = {}
+FIXED_BODY = {}
 LAST_RODATA = False
 LAST_LINKED = False
 ASFLAGS = os.environ.get("SCAN_ASFLAGS", "")
@@ -161,6 +162,26 @@ def autofix(header, body, err):
     return h if changed else None
 
 
+def bodyfix(header, body, err):
+    """Body-level fixes keyed on the error line number. Returns new body or None."""
+    hl = header.count("\n") + 1  # body starts after header + "\n"
+    lines = body.split("\n")
+    changed = False
+    for m in re.finditer(r":(\d+): (invalid type argument of `unary \*'|void value not ignored)", err):
+        i = int(m.group(1)) - hl - 1
+        if not 0 <= i < len(lines):
+            continue
+        l = lines[i]
+        if m.group(2).startswith("invalid"):
+            nl = re.sub(r"(?<![\w\)\]])\*\((?!\w+ \*\))", "*(s32 *)(", l)
+        else:
+            nl = l
+        if nl != l:
+            lines[i] = nl
+            changed = True
+    return "\n".join(lines) if changed else None
+
+
 def build(cc, opt, cfile, vaddr=None):
     sfile = cfile[:-2] + ".s"
     ofile = cfile[:-2] + ".o"
@@ -265,17 +286,23 @@ def main():
         for k, (cc, opt) in configs.items():
             blob = build(cc, opt, cfile, int(name[5:13], 16))
             hdr = header
-            for _ in range(3):
+            bdy = body
+            for _ in range(8):
                 if blob is not None:
                     break
-                nh = autofix(hdr, body, LAST_ERR)
-                if nh is None:
+                nh = autofix(hdr, bdy, LAST_ERR)
+                nb = bodyfix(hdr, bdy, LAST_ERR)
+                if nh is None and nb is None:
                     break
-                hdr = nh
-                open(cfile, "w").write(hdr + "\n" + body + "\n")
+                hdr = nh or hdr
+                bdy = nb or bdy
+                open(cfile, "w").write(hdr + "\n" + bdy + "\n")
                 blob = build(cc, opt, cfile, int(name[5:13], 16))
                 if blob is not None:
                     FIXED[name] = hdr
+                    if bdy != body:
+                        FIXED_BODY[name] = bdy
+                    body = bdy
             if blob is None:
                 continue
             results[k][0] += 1
@@ -314,6 +341,7 @@ def main():
         json.dump(per, open(args.json, "w"), indent=1, sort_keys=True)
         json.dump(sorted(set(PADDED)), open(args.json.replace(".json", "_pad.json"), "w"))
         json.dump(FIXED, open(args.json.replace(".json", "_fixed.json"), "w"), indent=1)
+        json.dump(FIXED_BODY, open(args.json.replace(".json", "_fixedbody.json"), "w"), indent=1)
         json.dump(RODATA_MATCH, open(args.json.replace(".json", "_rodata.json"), "w"))
         json.dump(NEAR, open(args.json.replace(".json", "_near.json"), "w"), indent=1, sort_keys=True)
     if ERRORS:

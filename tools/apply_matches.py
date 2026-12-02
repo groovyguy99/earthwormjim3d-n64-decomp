@@ -31,11 +31,13 @@ def _load():
     padded = set(json.load(open(pad_path))) if os.path.exists(pad_path) else set()
     fx_path = args.json.replace(".json", "_fixed.json")
     FIXED = json.load(open(fx_path)) if os.path.exists(fx_path) else {}
+    fb_path = args.json.replace(".json", "_fixedbody.json")
+    FB = json.load(open(fb_path)) if os.path.exists(fb_path) else {}
     matched = {n for n, v in json.load(open(args.json)).items() if args.config in v}
     for path in glob.glob("drafts/**/*.c", recursive=True):
         header, funcs = split_draft(open(path).read())
         for name, body in funcs:
-            drafts[name] = (FIXED.get(name, header), body)
+            drafts[name] = (FIXED.get(name, header), FB.get(name, body))
 
 import subprocess
 
