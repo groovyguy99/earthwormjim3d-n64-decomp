@@ -75,7 +75,18 @@ void func_800724A0(s32 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800724C8);
+s32 func_800724C8(s32 arg0, s32 arg1) {
+    s32 n = 0;
+    s32 off = 0;
+    do {
+        if (*(s32 *)((u8 *)&D_800D372C + off) == arg0 && *(s32 *)((u8 *)&D_800D373C + off) == arg1) {
+            return *(s32 *)((u8 *)&D_800D3738 + off);
+        }
+        n++;
+        off += 0x28;
+    } while (n < 10);
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072520);
 

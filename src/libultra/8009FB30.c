@@ -1,6 +1,35 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FB30);
+#include "m2c_macros.h"
+M2C_UNK func_80097D10(void *);                      /* extern */
+M2C_UNK func_8009E7B0(M2C_UNK, s32);                /* extern */
+s32 func_8009E7F0(s32 *);                           /* extern */
+M2C_UNK func_800A0468(M2C_UNK *, s32, M2C_UNK);     /* extern */
+M2C_UNK func_800A0960(void *);                      /* extern */
+void *func_800A0A20();                              /* extern */
+s32 func_800A0BF0();                                /* extern */
+M2C_UNK func_800A0C14();                            /* extern */
+M2C_UNK func_800A0C58();                            /* extern */
+M2C_UNK func_800A0C6C();                            /* extern */
+s32 func_800A0F2C(M2C_UNK, M2C_UNK, s32);           /* extern */
+s32 func_800A10AC(s32, s32);                        /* extern */
+M2C_UNK func_800A1258(M2C_UNK *);                   /* extern */
+extern M2C_UNK D_800E0428;
+extern s32 D_800E0434;
+extern s16 D_800E0438;
+extern s32 D_800E043C;
+extern u8 D_800EADD0;
+
+void func_8009FB30(void) {
+    s32 *p = func_800A0A20();
+    while (p[1] != -1) {
+        if (p[1] == 0) {
+            p[0x46] = (p[0x46] & 0xFFFF00FE) | 0x6C01;
+            return;
+        }
+        p = (s32 *)p[3];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FB98);
 

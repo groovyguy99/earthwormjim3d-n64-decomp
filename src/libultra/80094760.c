@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+void func_80094C20();
+
 extern f64 D_800C3D80;
 extern f64 D_800C3D88;
 
@@ -25,7 +27,6 @@ M2C_UNK func_8009463C(M2C_UNK *, void *);           /* extern */
 M2C_UNK func_8009465C(M2C_UNK *);                   /* extern */
 M2C_UNK *func_800946D0(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 M2C_UNK func_80095380(void *, M2C_UNK, void *, s32); /* extern */
-void func_80094C20(void **arg0);                    /* static */
 extern void **D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094760);
@@ -52,7 +53,14 @@ void func_80094C08(s32 *arg0) {
     *(s32 **)(p + 0x2C) = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094C20);
+void func_80094C20(u8 *arg0) {
+    void *p = *(void **)(arg0 + 0x14);
+    while (p != NULL) {
+        func_8009465C(p);
+        func_8009463C(p, arg0 + 4);
+        p = *(void **)(arg0 + 0x14);
+    }
+}
 
 void func_80094C74(s32 arg0, M2C_UNK *arg1) {
     func_8009465C(arg1);

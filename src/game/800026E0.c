@@ -36,7 +36,27 @@ extern f32 D_800E9BD0;
 extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800026E0);
+s32 func_800026E0(void)
+{
+  s32 var_v0;
+  var_v0 = 0;
+  if ((*((u8 *) (((s8 *) D_800AF148) + 0x2A3))) == 0)
+  {
+    var_v0 = 0;
+    if (func_800080EC() == 0)
+    {
+      var_v0 = (*((u8 *) (((s8 *) D_800AF148) + 0xC0))) == 0;
+      goto block_3;
+    }
+  }
+  else
+  {
+    block_3:
+    var_v0 = var_v0;
+
+  }
+  return var_v0;
+}
 
 void func_80002734(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
