@@ -2,26 +2,26 @@
 
 M2C_UNK osRecvMesg(s32, M2C_UNK *, M2C_UNK);     /* extern */
 s32 __osSiRawStartDma(M2C_UNK, M2C_UNK *);              /* extern */
-void func_8009CD70(s32 arg0, s8 arg1);              /* static */
-void func_8009CE04(s32 arg0, M2C_UNK *arg1);        /* static */
+void __osPfsRequestOneChannel(s32 arg0, s8 arg1);              /* static */
+void __osPfsGetOneChannelData(s32 arg0, M2C_UNK *arg1);        /* static */
 extern s8 D_800B0C94;
 extern s8 D_800E0D68;
 extern M2C_UNK D_800E9D50;
 extern s32 D_800E9D8C;
 
-s32 func_8009CC80(s32 arg0, s32 arg1) {
+s32 __osPfsGetStatus(s32 arg0, s32 arg1) {
     M2C_UNK sp10;
     M2C_UNK sp18;
     s32 temp_s0;
     s32 var_v0;
 
     D_800B0C94 = 0xFA;
-    func_8009CD70(arg1, 0);
+    __osPfsRequestOneChannel(arg1, 0);
     __osSiRawStartDma(1, &D_800E9D50);
     osRecvMesg(arg0, &sp18, 1);
     temp_s0 = __osSiRawStartDma(0, &D_800E9D50);
     osRecvMesg(arg0, &sp18, 1);
-    func_8009CE04(arg1, &sp10);
+    __osPfsGetOneChannelData(arg1, &sp10);
     if (!(sp12 & 1) || (var_v0 = 2, ((sp12 & 2) == 0))) {
         if (((u16) sp12 & 0x1FF) != 0x100) {
             return 1;
@@ -36,7 +36,7 @@ s32 func_8009CC80(s32 arg0, s32 arg1) {
     return var_v0;
 }
 
-void func_8009CD70(s32 arg0, s8 arg1) {
+void __osPfsRequestOneChannel(s32 arg0, s8 arg1) {
     s8 sp0;
     s8 sp1;
     s8 sp2;
@@ -69,7 +69,7 @@ void func_8009CD70(s32 arg0, s8 arg1) {
     M2C_FIELD(var_a2, s8 *, 6) = 0xFE;
 }
 
-void func_8009CE04(s32 arg0, M2C_UNK *arg1) {
+void __osPfsGetOneChannelData(s32 arg0, M2C_UNK *arg1) {
     M2C_UNK sp0;
     s8 sp4;
     s8 sp5;

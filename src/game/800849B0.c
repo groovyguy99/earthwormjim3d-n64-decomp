@@ -90,8 +90,8 @@ M2C_UNK func_8008AF30(f32 *);                       /* extern */
 M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
 s32 osSetIntMask(s32);                             /* extern */
 M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_80095B40(f32 *, f64, f32 *, s32);      /* extern */
-M2C_UNK func_80095BD8(f32 *, M2C_UNK);              /* extern */
+M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);      /* extern */
+M2C_UNK guMtxL2F(f32 *, M2C_UNK);              /* extern */
 M2C_UNK memcpy(s32, s32, s32);               /* extern */
 M2C_UNK osSyncPrintf();
 M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */

@@ -2,6 +2,6 @@
 
 extern s32 D_800AF88C;
 
-s32 func_800A0A20(void) {
+s32 __osGetActiveQueue(void) {
     return D_800AF88C;
 }

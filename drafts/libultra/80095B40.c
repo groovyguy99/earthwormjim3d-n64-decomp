@@ -1,10 +1,10 @@
 #include "common.h"
 
-f32 func_80096140(f32);                             /* extern */
-f32 func_8009B090(f32);                             /* extern */
+f32 sinf(f32);                             /* extern */
+f32 cosf(f32);                             /* extern */
 extern f64 D_800C3DC8;
 
-void func_80095B40(f32 *arg0, s32 *arg1) {
+void guMtxF2L(f32 *arg0, s32 *arg1) {
     f32 *var_a2;
     f32 *var_t2;
     f32 temp_fv0;
@@ -42,7 +42,7 @@ loop_2:
     } while (var_t3 < 4);
 }
 
-void func_80095BD8(void *arg0, s32 *arg1) {
+void guMtxL2F(void *arg0, s32 *arg1) {
     s32 sp0;
     s32 sp4;
     f32 temp_fv0;
@@ -82,7 +82,7 @@ loop_2:
     } while (var_t1 < 4);
 }
 
-void func_80095C80(f32 *arg0) {
+void guMtxIdentF(f32 *arg0) {
     f32 *var_a0;
     f32 *var_a1;
     f32 *var_a3;
@@ -112,7 +112,7 @@ loop_2:
     } while (var_a2 < 4);
 }
 
-void func_80095CD0(s32 *arg0) {
+void guMtxIdent(s32 *arg0) {
     f32 *var_a1;
     f32 *var_a2_2;
     f32 *var_t0;
@@ -176,7 +176,7 @@ loop_10:
     } while (var_t3 < 4);
 }
 
-void func_80095DC0(f32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void guPositionF(f32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     f32 *var_s0;
     f32 *var_v1;
     f32 temp_fs0;
@@ -192,10 +192,10 @@ void func_80095DC0(f32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
     s32 var_v0_2;
 
     var_s0 = arg0;
-    func_80095C80();
+    guMtxIdentF();
     temp_fs0 = (f32) ((f64) arg2 * 0.017453292222222222) / 2.0f;
-    temp_fs0_2 = func_8009B090(temp_fs0);
-    temp_fs0_3 = temp_fs0_2 / func_80096140(temp_fs0);
+    temp_fs0_2 = cosf(temp_fs0);
+    temp_fs0_3 = temp_fs0_2 / sinf(temp_fs0);
     temp_fv1 = arg4 - arg5;
     temp_fs1 = temp_fs0_3 / arg3;
     var_a1 = 0;
@@ -240,7 +240,7 @@ block_12:
     }
 }
 
-void func_80095F70(s32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void guPosition(s32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     f32 sp10;
     f32 sp24;
     f32 sp38;
@@ -262,10 +262,10 @@ void func_80095F70(s32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
     s32 var_v0_2;
 
     var_s0 = &sp10;
-    func_80095C80(var_s0);
+    guMtxIdentF(var_s0);
     temp_fs0 = (f32) ((f64) arg2 * 0.017453292222222222) / 2.0f;
-    temp_fs0_2 = func_8009B090(temp_fs0);
-    temp_fs0_3 = temp_fs0_2 / func_80096140(temp_fs0);
+    temp_fs0_2 = cosf(temp_fs0);
+    temp_fs0_3 = temp_fs0_2 / sinf(temp_fs0);
     temp_fv1 = arg4 - arg5;
     temp_fs1 = temp_fs0_3 / arg3;
     var_a1 = 0;
@@ -308,5 +308,5 @@ block_13:
             *arg1 = var_v0;
         }
     }
-    func_80095B40(&sp10, arg0);
+    guMtxF2L(&sp10, arg0);
 }

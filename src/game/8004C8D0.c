@@ -60,7 +60,7 @@ M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
 f32 func_8008AF30();
 M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
 f32 func_80095B30(f32);                             /* extern */
-M2C_UNK func_80095B40(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
+M2C_UNK guMtxF2L(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */

@@ -29,7 +29,7 @@ extern u8 D_800D3720;
 void *func_80008CA8(s32);                           /* extern */
 s32 func_80088944(s32, M2C_UNK);                    /* extern */
 M2C_UNK func_80088A54(s32, M2C_UNK, s32);           /* extern */
-M2C_UNK func_80095B40(M2C_UNK, s32);                /* extern */
+M2C_UNK guMtxF2L(M2C_UNK, s32);                /* extern */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;

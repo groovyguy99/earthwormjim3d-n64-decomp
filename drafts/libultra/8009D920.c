@@ -7,7 +7,7 @@ u64 __umoddi3(s32, s32, M2C_UNK, s32);          /* extern */
 extern M2C_UNK D_800B0CA0;
 extern M2C_UNK D_800B0CB4;
 
-s32 func_8009D920(s32 arg0, s32 arg1, s32 arg2) {
+s32 bcmp(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_a2;
     s32 temp_a2_2;
     s32 temp_a3;

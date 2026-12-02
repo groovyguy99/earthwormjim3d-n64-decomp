@@ -1,21 +1,21 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F070);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetGRegisters);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F148);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetGRegisters);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F238);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetFRegisters);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F2C4);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetFRegisters);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F350);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", rmonGetRcpRegister);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F424);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetSRegs);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F5BC);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetSRegs);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F728);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetVRegs);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009F900);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetVRegs);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", func_8009FAB4);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetRegisterContents);

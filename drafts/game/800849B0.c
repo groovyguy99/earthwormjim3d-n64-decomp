@@ -87,8 +87,8 @@ M2C_UNK func_8008AF30(f32 *);                       /* extern */
 M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
 s32 osSetIntMask(s32);                             /* extern */
 M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_80095B40(f32 *, f64, f32 *, s32);      /* extern */
-M2C_UNK func_80095BD8(f32 *, M2C_UNK);              /* extern */
+M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);      /* extern */
+M2C_UNK guMtxL2F(f32 *, M2C_UNK);              /* extern */
 M2C_UNK memcpy(s32, s32, s32);               /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32, f64, f64);    /* extern */
 M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
@@ -1531,7 +1531,7 @@ loop_1:
     }
     var_v1 += 4;
     if (var_t0 >= 0x10) {
-        func_80095B40(arg1, arg3);
+        guMtxF2L(arg1, arg3);
         return;
     }
     goto loop_1;
@@ -1863,7 +1863,7 @@ void func_80088F34(void *arg0, void *arg2) {
     s16 sp14;
     f32 sp18;
 
-    func_80095BD8(&sp18);
+    guMtxL2F(&sp18);
     sp10 = (s16) (s32) (((f32) M2C_FIELD(arg2, s16 *, 0) * sp18) + ((f32) M2C_FIELD(arg2, s16 *, 2) * sp28) + ((f32) M2C_FIELD(arg2, s16 *, 4) * sp38) + sp48);
     sp12 = (s16) (s32) (((f32) M2C_FIELD(arg2, s16 *, 0) * sp1C) + ((f32) M2C_FIELD(arg2, s16 *, 2) * sp2C) + ((f32) M2C_FIELD(arg2, s16 *, 4) * sp3C) + sp4C);
     sp14 = (s16) (s32) (((f32) M2C_FIELD(arg2, s16 *, 0) * sp20) + ((f32) M2C_FIELD(arg2, s16 *, 2) * sp30) + ((f32) M2C_FIELD(arg2, s16 *, 4) * sp40) + sp50);
@@ -1936,7 +1936,7 @@ void func_80089364(s32 arg0) {
     f32 *var_s0;
     s32 var_s1;
 
-    func_80095BD8(&sp28);
+    guMtxL2F(&sp28);
     osSyncPrintf(&D_800C3900, arg0);
     var_s1 = 0;
     var_s0 = &sp28;
@@ -1961,7 +1961,7 @@ void func_80089404(void *arg0, void *arg2) {
     s32 var_a1;
     s32 var_a3;
 
-    func_80095BD8(&sp10);
+    guMtxL2F(&sp10);
     sp60 = M2C_FIELD(arg2, f32 *, 0);
     var_a2 = &sp10;
     sp64 = M2C_FIELD(arg2, f32 *, 4);
@@ -2005,7 +2005,7 @@ void func_800894EC(void *arg0, void *arg2) {
     s32 var_a1;
     s32 var_a3;
 
-    func_80095BD8(&sp10);
+    guMtxL2F(&sp10);
     sp60 = M2C_FIELD(arg2, f32 *, 0);
     var_a2 = &sp10;
     sp64 = M2C_FIELD(arg2, f32 *, 4);
@@ -2128,8 +2128,8 @@ void func_80089714(s32 arg0, M2C_UNK arg2) {
     s32 var_a3;
 
     var_s1 = &sp50;
-    func_80095BD8(var_s1);
-    func_80095BD8(&sp90, arg2);
+    guMtxL2F(var_s1);
+    guMtxL2F(&sp90, arg2);
     var_a3 = 0;
     var_a2 = &sp10;
     do {
@@ -2149,5 +2149,5 @@ loop_2:
         var_a3 += 1;
         var_a2 += 0x10;
     } while (var_a3 < 4);
-    func_80095B40(&sp10, M2C_BITWISE(f64, arg0), var_a2, var_a3);
+    guMtxF2L(&sp10, M2C_BITWISE(f64, arg0), var_a2, var_a3);
 }

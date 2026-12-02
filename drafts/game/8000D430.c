@@ -15,9 +15,9 @@ M2C_UNK func_80088A54(void *, M2C_UNK, s32);        /* extern */
 s32 func_8008A454(s32);                             /* extern */
 M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
 f32 func_8008AF30(f32 *, f32);                      /* extern */
-M2C_UNK func_80095B40(M2C_UNK *, void *);           /* extern */
-M2C_UNK func_80095BD8(void *, void *);              /* extern */
-M2C_UNK func_80095F70(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
+M2C_UNK guMtxF2L(M2C_UNK *, void *);           /* extern */
+M2C_UNK guMtxL2F(void *, void *);              /* extern */
+M2C_UNK guPosition(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
 f64 ceil(f64);                             /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 f64 tan(f64);                             /* extern */
@@ -124,11 +124,11 @@ void func_8000D430(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x1EC) = 50.0f;
     M2C_FIELD(arg0, f32 *, 0x1E4) = 0.001f;
     M2C_FIELD(arg0, f32 *, 0x230) = 1.0f;
-    func_80095F70((void *)0x41C4EB85, (void *)0xC22E147B, arg0, arg0 + 0x40, (f32) D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
-    func_80095BD8(arg0 + 0x88, arg0);
+    guPosition((void *)0x41C4EB85, (void *)0xC22E147B, arg0, arg0 + 0x40, (f32) D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
+    guMtxL2F(arg0 + 0x88, arg0);
     func_80088A54(arg0, 0, -func_80088944(arg0, 0));
     func_800883A0(&sp20, &D_800E9BD0, &D_800E9BD0 + 0x40);
-    func_80095B40(&sp20, arg0 + 0x48);
+    guMtxF2L(&sp20, arg0 + 0x48);
     M2C_FIELD(arg0, s32 *, 0x218) = 0;
     M2C_FIELD(arg0, s32 *, 0x21C) = 0;
     D_800C5B6C = 0;
@@ -2601,8 +2601,8 @@ void func_800126F4(void *arg0) {
             D_800A6B34 -= 1;
         }
         func_80088A54(arg0, 0, -func_80088944(arg0, 0));
-        func_80095F70(arg0, arg0 + 0x40, M2C_BITWISE(void *, (f32) D_800A6B34), (void *)0x3FAAAAAB, 10.0f, 7200.0f, 1.0f);
-        func_80095BD8(arg0 + 0x88, arg0);
+        guPosition(arg0, arg0 + 0x40, M2C_BITWISE(void *, (f32) D_800A6B34), (void *)0x3FAAAAAB, 10.0f, 7200.0f, 1.0f);
+        guMtxL2F(arg0 + 0x88, arg0);
         func_80088A54(arg0, 0, -func_80088944(arg0, 0));
     }
 }

@@ -14,9 +14,9 @@ extern s32 D_800E97A8;
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/8009B090", D_800C3ED0);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009B090", func_8009B090);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009B090", cosf);
 
-void func_8009B1E0(s32 arg0, s32 arg1) {
+void __osRdbReceive(s32 arg0, s32 arg1) {
     M2C_UNK sp10;
     s32 var_s1;
 

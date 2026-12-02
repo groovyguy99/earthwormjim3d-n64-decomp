@@ -4,9 +4,9 @@
 
 M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
 s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
-M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
-M2C_UNK func_800A0468();
-M2C_UNK func_800A0520(u32, u32);                    /* extern */
+M2C_UNK __rmonSendReply(s32 *, M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK __rmonSendHeader();
+M2C_UNK __rmonSendData(u32, u32);                    /* extern */
 s32 __osSpRawWriteIo(u32, s32);                        /* extern */
 s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
 extern s32 D_800E0428;
@@ -39,13 +39,13 @@ extern s32 D_800E0490;
 extern s16 D_800E0494;
 extern s32 D_800E0498;
 
-void func_8009E7B0(u32 arg0, s32 arg1) {
+void __rmonWriteWordTo(u32 arg0, s32 arg1) {
     do {
 
     } while (__osSpRawWriteIo(arg0, arg1) != 0);
 }
 
-s32 func_8009E7F0(s32 arg0) {
+s32 __rmonReadWordAt(s32 arg0) {
     s32 sp10;
     if ((u32)(arg0 + 0xFC000000) <= 0xFFFFFFU) {
         __osSpRawReadIo(arg0, &sp10);
@@ -54,13 +54,13 @@ s32 func_8009E7F0(s32 arg0) {
     return 0;
 }
 
-void func_8009E830(u8 *arg0, u8 *arg1, s32 arg2) {
+void __rmonMemcpy(u8 *arg0, u8 *arg1, s32 arg2) {
     while (arg2-- != 0) {
         *arg0++ = *arg1++;
     }
 }
 
-void func_8009E860(s32 *arg0, s32 *arg1, s32 arg2) {
+void __rmonCopyWords(s32 *arg0, s32 *arg1, s32 arg2) {
     while (arg2-- != 0) {
         *arg0 = *arg1;
         arg0++;
@@ -68,35 +68,35 @@ void func_8009E860(s32 *arg0, s32 *arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E890);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonReadMem);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EA00);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonWriteMem);
 
-s32 func_8009EC24(u8 *arg0) {
+s32 __rmonListProcesses(u8 *arg0) {
     struct { s32 h; u8 b; u8 p; s16 c; s32 x8; s32 xC; s16 x10; s32 x14; } s;
     s.xC = 0;
     s.x10 = 1;
     s.x14 = (arg0[9] == 1) ? 0x3E9 : 0x3EA;
     s.b = arg0[4];
     s.c = 0;
-    func_800A0468(&s, 0x18, 1);
+    __rmonSendHeader(&s, 0x18, 1);
     return 0;
 }
 
-s32 func_8009EC7C(void) {
+s32 __rmonLoadProgram(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EC84);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonGetExeName);
 
-s32 func_8009ED40(u8 *arg0) {
+s32 __rmonGetRegionCount(u8 *arg0) {
     struct { s32 h; u8 b; u8 p; s16 c; s32 x8; s32 xC; s32 x10; s32 x14; } s;
     s.b = arg0[4];
     s.c = 0;
     s.xC = *(s32 *)(arg0 + 0xC);
     s.x10 = (arg0[9] == 1) ? 2 : 5;
-    func_800A0468(&s, 0x14, 1);
+    __rmonSendHeader(&s, 0x14, 1);
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009ED94);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonGetRegions);

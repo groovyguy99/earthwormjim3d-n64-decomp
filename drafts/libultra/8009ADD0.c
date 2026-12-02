@@ -14,7 +14,7 @@ extern u8 D_800CDF36;
 extern u8 D_800CDF37;
 extern u8 D_800CDF38;
 
-void func_8009ADD0(s32 arg0, u32 arg1) {
+void __osRdbWriteBuffer(s32 arg0, u32 arg1) {
     s32 sp10;
     u8 sp11;
     s32 var_s1;
@@ -85,7 +85,7 @@ loop_8:
     }
 }
 
-void func_8009AF78(u8 arg0, u8 arg2, M2C_UNK arg1) {
+void __osRdbPutChar(u8 arg0, u8 arg2, M2C_UNK arg1) {
     s32 var_a0_2;
     u32 temp_v1;
     u32 var_a1;
@@ -112,7 +112,7 @@ void func_8009AF78(u8 arg0, u8 arg2, M2C_UNK arg1) {
         var_a0_2 = (D_800CDF31 << 0x18) | (D_800CDF32 << 0x10) | (D_800CDF33 << 8) | var_a2;
         var_a1 = (D_800CDF35 << 0x18) | (D_800CDF36 << 0x10) | (D_800CDF37 << 8) | D_800CDF38;
 block_7:
-        func_8009ADD0(var_a0_2, var_a1, var_a2);
+        __osRdbWriteBuffer(var_a0_2, var_a1, var_a2);
         D_800B0AC0 = 0;
     }
 }

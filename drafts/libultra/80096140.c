@@ -9,7 +9,7 @@ extern u32 D_800DFB10;
 extern s32 D_800E9AC4;
 extern u32 D_800EADF4;
 
-f32 func_80096140(f32 arg0) {
+f32 sinf(f32 arg0) {
     f64 temp_ft0;
     f64 temp_ft0_2;
     f64 temp_ft0_3;

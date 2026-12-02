@@ -1,9 +1,9 @@
 #include "common.h"
 
 s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
-M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
-M2C_UNK func_800A0468(s32 *, s32, M2C_UNK, s32);    /* extern */
-M2C_UNK func_800A0520(u32, u32);                    /* extern */
+M2C_UNK __rmonSendReply(s32 *, M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK __rmonSendHeader(s32 *, s32, M2C_UNK, s32);    /* extern */
+M2C_UNK __rmonSendData(u32, u32);                    /* extern */
 M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
 s32 __osSpRawWriteIo(u32, s32);                        /* extern */
 s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
@@ -37,13 +37,13 @@ extern s32 D_800E0490;
 extern s16 D_800E0494;
 extern s32 D_800E0498;
 
-void func_8009E7B0(u32 arg0, s32 arg1) {
+void __rmonWriteWordTo(u32 arg0, s32 arg1) {
     do {
 
     } while (__osSpRawWriteIo(arg0, arg1) != 0);
 }
 
-s32 func_8009E7F0(s32 arg0) {
+s32 __rmonReadWordAt(s32 arg0) {
     s32 sp10;
 
     if ((u32) (arg0 + 0xFC000000) > 0xFFFFFFU) {
@@ -53,7 +53,7 @@ s32 func_8009E7F0(s32 arg0) {
     return sp10;
 }
 
-void func_8009E830(u8 *arg0, u8 *arg1, s32 arg2) {
+void __rmonMemcpy(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 temp_v1;
     s32 var_a2;
     u8 *var_a0;
@@ -75,7 +75,7 @@ void func_8009E830(u8 *arg0, u8 *arg1, s32 arg2) {
     }
 }
 
-void func_8009E860(s32 *arg0, s32 *arg1, s32 arg2) {
+void __rmonCopyWords(s32 *arg0, s32 *arg1, s32 arg2) {
     s32 *var_a0;
     s32 *var_a1;
     s32 temp_v0;
@@ -97,7 +97,7 @@ void func_8009E860(s32 *arg0, s32 *arg1, s32 arg2) {
     }
 }
 
-s32 func_8009E890(void *arg0) {
+s32 __rmonReadMem(void *arg0) {
     s32 sp10;
     s32 var_s0;
     s32 var_v0;
@@ -139,8 +139,8 @@ block_11:
         do {
             var_s0 += __osRdbSend(&sp10 + var_s0, 4 - var_s0, 8);
         } while (var_s0 < 4);
-        func_800A0400(&D_800E0428, 0x10, 1);
-        func_800A0520(temp_s4, M2C_FIELD(arg0, u32 *, 0x14));
+        __rmonSendReply(&D_800E0428, 0x10, 1);
+        __rmonSendData(temp_s4, M2C_FIELD(arg0, u32 *, 0x14));
         var_v0 = 0;
         /* Duplicate return node #14. Try simplifying control flow for better match */
         return var_v0;
@@ -148,7 +148,7 @@ block_11:
     return var_v0;
 }
 
-s32 func_8009EA00(void *arg0) {
+s32 __rmonWriteMem(void *arg0) {
     s32 sp10;
     u8 sp14;
     s16 sp16;
@@ -258,7 +258,7 @@ block_32:
         sp16 = 0;
         sp14 = M2C_FIELD(arg0, u8 *, 4);
         sp1C = M2C_FIELD(arg0, s32 *, 0xC);
-        func_800A0468(&sp10, 0x10, 1);
+        __rmonSendHeader(&sp10, 0x10, 1);
         var_v0 = 0;
         /* Duplicate return node #33. Try simplifying control flow for better match */
         return var_v0;
@@ -266,7 +266,7 @@ block_32:
     return var_v0;
 }
 
-s32 func_8009EC24(void *arg0) {
+s32 __rmonListProcesses(void *arg0) {
     s32 sp10;
     u8 sp14;
     s16 sp16;
@@ -284,15 +284,15 @@ s32 func_8009EC24(void *arg0) {
     sp24 = var_a1;
     sp16 = 0;
     sp14 = M2C_FIELD(arg0, u8 *, 4);
-    func_800A0468(&sp10, 0x18, 1);
+    __rmonSendHeader(&sp10, 0x18, 1);
     return 0;
 }
 
-s32 func_8009EC7C(void) {
+s32 __rmonLoadProgram(void) {
     return -1;
 }
 
-s32 func_8009EC84(void *arg0) {
+s32 __rmonGetExeName(void *arg0) {
     u8 *temp_v1;
     u8 *temp_v1_2;
     u8 *var_a1;
@@ -334,11 +334,11 @@ s32 func_8009EC84(void *arg0) {
             } while (temp_v0_4 != 0);
         }
     }
-    func_800A0468(&D_800E0428, 0x18, 1);
+    __rmonSendHeader(&D_800E0428, 0x18, 1);
     return 0;
 }
 
-s32 func_8009ED40(void *arg0) {
+s32 __rmonGetRegionCount(void *arg0) {
     s32 sp10;
     u8 sp14;
     s16 sp16;
@@ -354,11 +354,11 @@ s32 func_8009ED40(void *arg0) {
         var_a0 = 2;
     }
     sp20 = var_a0;
-    func_800A0468(&sp10, 0x14, 1);
+    __rmonSendHeader(&sp10, 0x14, 1);
     return 0;
 }
 
-s32 func_8009ED94(void *arg0) {
+s32 __rmonGetRegions(void *arg0) {
     s32 temp_a3;
     s32 temp_v0;
 
@@ -395,6 +395,6 @@ s32 func_8009ED94(void *arg0) {
         D_800E0494 = 3;
         D_800E0498 = 0;
     }
-    func_800A0468(&D_800E0428, temp_a3, 1, temp_a3);
+    __rmonSendHeader(&D_800E0428, temp_a3, 1, temp_a3);
     return 0;
 }

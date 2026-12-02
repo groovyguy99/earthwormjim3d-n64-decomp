@@ -102,7 +102,7 @@ f32 func_8008AF30(f32 *, f32);                      /* extern */
 M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
-M2C_UNK func_80095B40(void *, void *);              /* extern */
+M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, f32, f32);                   /* extern */
@@ -1809,7 +1809,7 @@ void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 
     M2C_FIELD(arg1, f32 *, 0x8C) = (f32) -M2C_FIELD(arg1, f32 *, 0x8C);
     M2C_FIELD(arg1, f32 *, 0x90) = (f32) -M2C_FIELD(arg1, f32 *, 0x90);
     M2C_FIELD(arg1, f32 *, 0x94) = (f32) -M2C_FIELD(arg1, f32 *, 0x94);
-    func_80095B40(arg1 + 0x8C, arg1);
+    guMtxF2L(arg1 + 0x8C, arg1);
     temp_s1_9 = temp_s1_8 + 8;
     temp_v1 = arg5 & 0xFF;
     M2C_FIELD(temp_s1_7, s32 *, 8) = 0xFB000000;

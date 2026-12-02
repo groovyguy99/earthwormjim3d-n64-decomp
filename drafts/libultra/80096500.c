@@ -8,7 +8,7 @@ extern s32 D_800E0D98;
 extern s32 D_800E9AC4;
 extern s32 D_800EADF4;
 
-void func_80096500(s32 arg0, u32 arg1) {
+void __osRdbBufferInit(s32 arg0, u32 arg1) {
     s32 temp_v0;
     s32 temp_v0_2;
     s32 var_s1;

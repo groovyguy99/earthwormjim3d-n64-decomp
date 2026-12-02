@@ -6,8 +6,8 @@ M2C_UNK func_8008BBF4(s32, M2C_UNK);                /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80098DF0(M2C_UNK *, M2C_UNK);          /* extern */
-s32 func_80098F34(s32 *, M2C_UNK *, s32);           /* extern */
+M2C_UNK __osEepStatus(M2C_UNK *, M2C_UNK);          /* extern */
+s32 __osPfsRWInode(s32 *, M2C_UNK *, s32);           /* extern */
 void func_80001E40(s32 arg0, s32, s32, s32);        /* static */
 void func_800026B0();                               /* static */
 extern u8 D_800A5CB0;
@@ -302,7 +302,7 @@ block_17:
 
 void func_80002460(void) {
     if (D_800D40F0 != -1) {
-        if (func_80098F34(&D_800D40F0 + 4, &D_800C42A0, D_800D40F0) != 0) {
+        if (__osPfsRWInode(&D_800D40F0 + 4, &D_800C42A0, D_800D40F0) != 0) {
             D_800C4290 = 0;
             return;
         }
@@ -334,7 +334,7 @@ void func_80002528(void) {
     if ((M2C_FIELD(&D_800C4292, u16 *, 0) != 0) && (M2C_FIELD(&D_800C4292, u16 *, -2) != 0)) {
         switch (M2C_FIELD(&D_800C4292, u16 *, 0)) { /* irregular */
         case 1:
-            func_80098DF0(&D_800C42A0, 0);
+            __osEepStatus(&D_800C42A0, 0);
             if (M2C_FIELD(&D_800C4292, u16 *, 2) == M2C_FIELD(&D_800C4292, u16 *, 4)) {
                 M2C_FIELD(&D_800C4292, u16 *, 0) = 0;
             }
@@ -349,7 +349,7 @@ void func_80002528(void) {
             } else {
                 var_a1 = 0;
             }
-            func_80098DF0(&D_800C42A0, var_a1);
+            __osEepStatus(&D_800C42A0, var_a1);
             if ((u16) D_800C4294 == (u16) D_800C4296) {
                 func_800026B0();
             }

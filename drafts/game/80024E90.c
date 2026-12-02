@@ -12,7 +12,7 @@ void *func_8008A64C(s32, u8 *);                     /* extern */
 s32 func_8008AF30(f32 *, s32, M2C_UNK *, void *);   /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(void *, M2C_UNK);             /* extern */
-M2C_UNK func_80095B40(f32, f32, f32 *, void *, void *, f32 *); /* extern */
+M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 f64 sqrt(f64, void *, s32, u16);           /* extern */
@@ -434,7 +434,7 @@ block_44:
         temp_v1_19 = M2C_BITWISE(u16, sp48);
         sp48 = ((temp_v1_19 & 0xFF80) + 0x180) | (temp_v1_19 & 0x7F);
     }
-    func_80095B40(temp_fa0, temp_fa1, &sp10, arg1, var_a2_2, var_a3);
+    guMtxF2L(temp_fa0, temp_fa1, &sp10, arg1, var_a2_2, var_a3);
     func_80088A54(arg1, 0xC, func_80088944(arg1, 0xC) + D_800A6F08);
     func_80088A54(arg1, 0xD, func_80088944(arg1, 0xD) + D_800A6F0C);
     func_80088A54(arg1, 0xE, func_80088944(arg1, 0xE) + D_800A6F10);

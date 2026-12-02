@@ -11,7 +11,7 @@ extern M2C_UNK D_800CDF58;
 extern s32 D_800DFAE8;
 extern s32 D_800E97A8;
 
-f32 func_8009B090(f32 arg0) {
+f32 cosf(f32 arg0) {
     f32 var_ft0;
     f64 temp_ft0;
     f64 temp_ft0_2;
@@ -50,7 +50,7 @@ f32 func_8009B090(f32 arg0) {
     return D_800C3ED0;
 }
 
-void func_8009B1E0(s32 arg0, s32 arg1) {
+void __osRdbReceive(s32 arg0, s32 arg1) {
     M2C_UNK sp10;
     s32 var_s1;
 

@@ -111,7 +111,7 @@ f32 func_8008AF30(f32 *, f32);                      /* extern */
 M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
-M2C_UNK func_80095B40(void *, void *);              /* extern */
+M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, f32, f32);                   /* extern */

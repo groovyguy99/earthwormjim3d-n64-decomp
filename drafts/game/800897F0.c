@@ -21,7 +21,7 @@ M2C_UNK func_80095190(M2C_UNK *, void *, s16, s32); /* extern */
 M2C_UNK func_80095250(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK func_800952F0(M2C_UNK *, void *, u8);       /* extern */
 f32 func_80095B30(f32);                             /* extern */
-f32 func_80096140(f32);                             /* extern */
+f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
@@ -2416,7 +2416,7 @@ f32 func_8008D254(s32 *arg0) {
     if (temp_v1 <= 0) {
         return 0.0f;
     }
-    temp_fv0 = func_80096140((f32) temp_v1 * M2C_FIELD(arg0, f32 *, 0xDC)) * M2C_FIELD(arg0, f32 *, 0x20);
+    temp_fv0 = sinf((f32) temp_v1 * M2C_FIELD(arg0, f32 *, 0xDC)) * M2C_FIELD(arg0, f32 *, 0x20);
     M2C_FIELD(arg0, f32 *, 0x68) = temp_fv0;
     return temp_fv0;
 }

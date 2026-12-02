@@ -87,7 +87,7 @@ M2C_UNK func_800883A0(f32 *, void *, f32 *);        /* extern */
 M2C_UNK func_8008ADF8(f32 *, void *, f32 *);        /* extern */
 M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
 f32 func_8008AF30(f32 *, s32, f32 *, void *, void *); /* extern */
-M2C_UNK func_80095B40(M2C_UNK *, f32, f32 *, M2C_UNK *, void *, void *); /* extern */
+M2C_UNK guMtxF2L(M2C_UNK *, f32, f32 *, M2C_UNK *, void *, void *); /* extern */
 M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32); /* extern */
 s32 rand();                                /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);  /* extern */

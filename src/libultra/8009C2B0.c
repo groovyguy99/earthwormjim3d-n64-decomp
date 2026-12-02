@@ -5,7 +5,7 @@ s32 __osSpDeviceBusy();                      /* extern */
 s32 __osSpRawStartDma(M2C_UNK, M2C_UNK, M2C_UNK *, s32); /* extern */
 s32 __osSpSetPc(s32);                               /* extern */
 M2C_UNK __osSpSetStatus(M2C_UNK);                   /* extern */
-M2C_UNK func_8009B2B0(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK __osContDataCrc(M2C_UNK *, M2C_UNK);          /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK);      /* extern */
 extern M2C_UNK D_800CDF80;

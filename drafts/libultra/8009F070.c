@@ -1,15 +1,15 @@
 #include "common.h"
 
 s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
-M2C_UNK func_8009E7B0(M2C_UNK, s32);                /* extern */
-s32 func_8009E7F0(M2C_UNK);                         /* extern */
-M2C_UNK func_8009E860(M2C_UNK *, void *, M2C_UNK);  /* extern */
-void *func_8009FB98(s32);                           /* extern */
-M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
-M2C_UNK func_800A0468(M2C_UNK *, M2C_UNK, M2C_UNK, void *); /* extern */
-M2C_UNK func_800A0520(M2C_UNK, M2C_UNK);            /* extern */
-s32 func_800A0BF0();                                /* extern */
-M2C_UNK func_800A0C58();                            /* extern */
+M2C_UNK __rmonWriteWordTo(M2C_UNK, s32);                /* extern */
+s32 __rmonReadWordAt(M2C_UNK);                         /* extern */
+M2C_UNK __rmonCopyWords(M2C_UNK *, void *, M2C_UNK);  /* extern */
+void *__rmonFindThread(s32);                           /* extern */
+M2C_UNK __rmonSendReply(s32 *, M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK __rmonSendHeader(M2C_UNK *, M2C_UNK, M2C_UNK, void *); /* extern */
+M2C_UNK __rmonSendData(M2C_UNK, M2C_UNK);            /* extern */
+s32 __rmonRCPrunning();                                /* extern */
+M2C_UNK __rmonStepRCP();                            /* extern */
 extern s32 D_800D21D0;
 extern s32 D_800D21D4;
 extern s32 D_800D21D8;
@@ -17,7 +17,7 @@ extern s32 D_800D21DC;
 extern s32 D_800D21E0;
 extern s32 D_800D21E4;
 
-s32 func_8009F070(void *arg0) {
+s32 __rmonGetGRegisters(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -43,7 +43,7 @@ s32 func_8009F070(void *arg0) {
     sp14 = M2C_FIELD(arg0, u8 *, 4);
     var_v0 = -2;
     if (M2C_FIELD(arg0, u8 *, 9) == 0) {
-        temp_v0 = func_8009FB98(M2C_FIELD(arg0, s32 *, 0xC));
+        temp_v0 = __rmonFindThread(M2C_FIELD(arg0, s32 *, 0xC));
         var_a1 = 1;
         if (temp_v0 == NULL) {
             return -2;
@@ -71,7 +71,7 @@ s32 func_8009F070(void *arg0) {
         spAC = M2C_FIELD(temp_v0, s32 *, 0x11C);
         sp20 = 0;
         spB0 = M2C_FIELD(temp_v0, s32 *, 0x118);
-        func_800A0468(&sp10, 0xA4, 1, temp_v0);
+        __rmonSendHeader(&sp10, 0xA4, 1, temp_v0);
         var_v0 = 0;
         /* Duplicate return node #8. Try simplifying control flow for better match */
         return var_v0;
@@ -79,7 +79,7 @@ s32 func_8009F070(void *arg0) {
     return var_v0;
 }
 
-s32 func_8009F148(void *arg0) {
+s32 __rmonSetGRegisters(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -97,7 +97,7 @@ s32 func_8009F148(void *arg0) {
 
     var_v0 = -2;
     if (M2C_FIELD(arg0, u8 *, 9) == 0) {
-        temp_v0 = func_8009FB98(M2C_FIELD(arg0, s32 *, 0xC));
+        temp_v0 = __rmonFindThread(M2C_FIELD(arg0, s32 *, 0xC));
         var_a2 = 1;
         if (temp_v0 == NULL) {
             return -2;
@@ -129,7 +129,7 @@ s32 func_8009F148(void *arg0) {
         sp1C = M2C_FIELD(arg0, s32 *, 0xC);
         sp16 = 0;
         sp14 = M2C_FIELD(arg0, u8 *, 4);
-        func_800A0468(&sp10, 0x10, 1, var_a3_2);
+        __rmonSendHeader(&sp10, 0x10, 1, var_a3_2);
         var_v0 = 0;
         /* Duplicate return node #8. Try simplifying control flow for better match */
         return var_v0;
@@ -137,7 +137,7 @@ s32 func_8009F148(void *arg0) {
     return var_v0;
 }
 
-s32 func_8009F238(void *arg0) {
+s32 __rmonGetFRegisters(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -149,21 +149,21 @@ s32 func_8009F238(void *arg0) {
 
     if (M2C_FIELD(arg0, u8 *, 9) == 0) {
         spA8 = 0;
-        temp_v0 = func_8009FB98(M2C_FIELD(arg0, s32 *, 0xC));
+        temp_v0 = __rmonFindThread(M2C_FIELD(arg0, s32 *, 0xC));
         if (temp_v0 != NULL) {
-            func_8009E860(&sp20, temp_v0 + 0x130, 0x20);
+            __rmonCopyWords(&sp20, temp_v0 + 0x130, 0x20);
             spA0 = M2C_FIELD(temp_v0, s32 *, 0x12C);
             sp16 = 0;
             sp14 = M2C_FIELD(arg0, u8 *, 4);
             sp1C = M2C_FIELD(arg0, s32 *, 0xC);
-            func_800A0468(&sp10, 0x98, 1);
+            __rmonSendHeader(&sp10, 0x98, 1);
             return 0;
         }
     }
     return -2;
 }
 
-s32 func_8009F2C4(void *arg0) {
+s32 __rmonSetFRegisters(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -173,40 +173,40 @@ s32 func_8009F2C4(void *arg0) {
 
     if (M2C_FIELD(arg0, u8 *, 9) == 0) {
         sp20 = 0;
-        temp_v0 = func_8009FB98(M2C_FIELD(arg0, s32 *, 0xC));
+        temp_v0 = __rmonFindThread(M2C_FIELD(arg0, s32 *, 0xC));
         if (temp_v0 != NULL) {
-            func_8009E860(temp_v0 + 0x130, arg0 + 0x10, 0x20);
+            __rmonCopyWords(temp_v0 + 0x130, arg0 + 0x10, 0x20);
             M2C_FIELD(temp_v0, s32 *, 0x12C) = (s32) M2C_FIELD(arg0, s32 *, 0x90);
             sp1C = M2C_FIELD(arg0, s32 *, 0xC);
             sp16 = 0;
             sp14 = M2C_FIELD(arg0, u8 *, 4);
-            func_800A0468(&sp10, 0x10, 1);
+            __rmonSendHeader(&sp10, 0x10, 1);
             return 0;
         }
     }
     return -2;
 }
 
-s32 func_8009F350(s32 arg0) {
+s32 rmonGetRcpRegister(s32 arg0) {
     s32 temp_s0;
 
-    if (func_800A0BF0() != 0) {
+    if (__rmonRCPrunning() != 0) {
         return 0;
     }
-    D_800D21D0 = func_8009E7F0(0x04080000);
-    D_800D21D4 = func_8009E7F0(0x04001000);
-    D_800D21D8 = func_8009E7F0(0x04000000);
-    func_8009E7B0(0x04001000, ((arg0 & 0x1F) << 0x10) | 0xAC000000);
-    func_8009E7B0(0x04080000, 0);
-    func_800A0C58();
-    temp_s0 = func_8009E7F0(0x04000000);
-    func_8009E7B0(0x04000000, D_800D21D8);
-    func_8009E7B0(0x04001000, D_800D21D4);
-    func_8009E7B0(0x04080000, D_800D21D0);
+    D_800D21D0 = __rmonReadWordAt(0x04080000);
+    D_800D21D4 = __rmonReadWordAt(0x04001000);
+    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    __rmonWriteWordTo(0x04001000, ((arg0 & 0x1F) << 0x10) | 0xAC000000);
+    __rmonWriteWordTo(0x04080000, 0);
+    __rmonStepRCP();
+    temp_s0 = __rmonReadWordAt(0x04000000);
+    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04001000, D_800D21D4);
+    __rmonWriteWordTo(0x04080000, D_800D21D0);
     return temp_s0;
 }
 
-s32 func_8009F424(void *arg0) {
+s32 __rmonGetSRegs(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -224,41 +224,41 @@ s32 func_8009F424(void *arg0) {
     s32 var_v0;
 
     var_v0 = -4;
-    if (func_800A0BF0() == 0) {
+    if (__rmonRCPrunning() == 0) {
         sp1C = M2C_FIELD(arg0, s32 *, 0xC);
         var_s1 = &sp10;
         var_s0 = 0;
         sp16 = 0;
         sp14 = M2C_FIELD(arg0, u8 *, 4);
-        D_800D21D0 = func_8009E7F0(0x04080000);
-        D_800D21D4 = func_8009E7F0(0x04001000);
-        D_800D21D8 = func_8009E7F0(0x04000000);
+        D_800D21D0 = __rmonReadWordAt(0x04080000);
+        D_800D21D4 = __rmonReadWordAt(0x04001000);
+        D_800D21D8 = __rmonReadWordAt(0x04000000);
         do {
-            func_8009E7B0(0x04001000, ((var_s0 & 0x1F) << 0x10) | 0xAC000000);
-            func_8009E7B0(0x04080000, 0);
+            __rmonWriteWordTo(0x04001000, ((var_s0 & 0x1F) << 0x10) | 0xAC000000);
+            __rmonWriteWordTo(0x04080000, 0);
             var_s0 += 1;
-            func_800A0C58();
-            M2C_FIELD(var_s1, s32 *, 0x10) = func_8009E7F0(0x04000000);
+            __rmonStepRCP();
+            M2C_FIELD(var_s1, s32 *, 0x10) = __rmonReadWordAt(0x04000000);
             var_s1 += 4;
         } while (var_s0 < 0x20);
-        func_8009E7B0(0x04000000, D_800D21D8);
-        func_8009E7B0(0x04001000, D_800D21D4);
-        func_8009E7B0(0x04080000, D_800D21D0);
-        spA0 = func_8009E7F0(0x04040004);
-        spA4 = func_8009E7F0(0x04040000);
-        spA8 = func_8009E7F0(0x04040008);
-        spAC = func_8009E7F0(0x04080000) + 0x04001000;
-        spB0 = func_8009E7F0(0x0404000C);
-        spB4 = func_8009E7F0(0x04040010);
-        spB8 = func_8009E7F0(0x04040014);
-        spBC = func_8009E7F0(0x04040018);
-        func_800A0468(&sp10, 0xB0, 1);
+        __rmonWriteWordTo(0x04000000, D_800D21D8);
+        __rmonWriteWordTo(0x04001000, D_800D21D4);
+        __rmonWriteWordTo(0x04080000, D_800D21D0);
+        spA0 = __rmonReadWordAt(0x04040004);
+        spA4 = __rmonReadWordAt(0x04040000);
+        spA8 = __rmonReadWordAt(0x04040008);
+        spAC = __rmonReadWordAt(0x04080000) + 0x04001000;
+        spB0 = __rmonReadWordAt(0x0404000C);
+        spB4 = __rmonReadWordAt(0x04040010);
+        spB8 = __rmonReadWordAt(0x04040014);
+        spBC = __rmonReadWordAt(0x04040018);
+        __rmonSendHeader(&sp10, 0xB0, 1);
         var_v0 = 0;
     }
     return var_v0;
 }
 
-s32 func_8009F5BC(void *arg0) {
+s32 __rmonSetSRegs(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -269,39 +269,39 @@ s32 func_8009F5BC(void *arg0) {
     void *var_s1;
 
     var_v0 = -4;
-    if (func_800A0BF0() == 0) {
-        D_800D21D0 = func_8009E7F0(0x04080000);
-        D_800D21D4 = func_8009E7F0(0x04001000);
+    if (__rmonRCPrunning() == 0) {
+        D_800D21D0 = __rmonReadWordAt(0x04080000);
+        D_800D21D4 = __rmonReadWordAt(0x04001000);
         var_s0 = 0;
         var_s1 = arg0;
-        D_800D21D8 = func_8009E7F0(0x04000000);
+        D_800D21D8 = __rmonReadWordAt(0x04000000);
         do {
             temp_a1 = M2C_FIELD(var_s1, s32 *, 0x10);
             var_s1 += 4;
-            func_8009E7B0(0x04000000, temp_a1);
-            func_8009E7B0(0x04001000, ((var_s0 & 0x1F) << 0x10) | 0x8C000000);
-            func_8009E7B0(0x04080000, 0);
+            __rmonWriteWordTo(0x04000000, temp_a1);
+            __rmonWriteWordTo(0x04001000, ((var_s0 & 0x1F) << 0x10) | 0x8C000000);
+            __rmonWriteWordTo(0x04080000, 0);
             var_s0 += 1;
-            func_800A0C58();
+            __rmonStepRCP();
         } while (var_s0 < 0x20);
-        func_8009E7B0(0x04000000, D_800D21D8);
-        func_8009E7B0(0x04001000, D_800D21D4);
-        func_8009E7B0(0x04080000, D_800D21D0);
-        func_8009E7B0(0x04040004, M2C_FIELD(arg0, s32 *, 0x90));
-        func_8009E7B0(0x04040000, M2C_FIELD(arg0, s32 *, 0x94));
-        func_8009E7B0(0x04080000, M2C_FIELD(arg0, s32 *, 0x9C) & 0xFFF);
-        func_8009E7B0(0x0404000C, M2C_FIELD(arg0, s32 *, 0xA0));
-        func_8009E7B0(0x04040010, M2C_FIELD(arg0, s32 *, 0xA4));
+        __rmonWriteWordTo(0x04000000, D_800D21D8);
+        __rmonWriteWordTo(0x04001000, D_800D21D4);
+        __rmonWriteWordTo(0x04080000, D_800D21D0);
+        __rmonWriteWordTo(0x04040004, M2C_FIELD(arg0, s32 *, 0x90));
+        __rmonWriteWordTo(0x04040000, M2C_FIELD(arg0, s32 *, 0x94));
+        __rmonWriteWordTo(0x04080000, M2C_FIELD(arg0, s32 *, 0x9C) & 0xFFF);
+        __rmonWriteWordTo(0x0404000C, M2C_FIELD(arg0, s32 *, 0xA0));
+        __rmonWriteWordTo(0x04040010, M2C_FIELD(arg0, s32 *, 0xA4));
         sp1C = M2C_FIELD(arg0, s32 *, 0xC);
         sp16 = 0;
         sp14 = M2C_FIELD(arg0, u8 *, 4);
-        func_800A0468(&sp10, 0x10, 1);
+        __rmonSendHeader(&sp10, 0x10, 1);
         var_v0 = 0;
     }
     return var_v0;
 }
 
-s32 func_8009F728(void *arg0) {
+s32 __rmonGetVRegs(void *arg0) {
     s32 sp10;
     u8 sp14;
     s16 sp16;
@@ -312,7 +312,7 @@ s32 func_8009F728(void *arg0) {
     s32 var_v0;
 
     var_v0 = -4;
-    if (func_800A0BF0() == 0) {
+    if (__rmonRCPrunning() == 0) {
         sp1C = M2C_FIELD(arg0, s32 *, 0xC);
         var_s0 = 0;
         sp16 = 0;
@@ -322,33 +322,33 @@ s32 func_8009F728(void *arg0) {
         do {
             var_s0 += __osRdbSend(&sp220 + var_s0, 4 - var_s0, 8);
         } while (var_s0 < 4);
-        func_800A0400(&sp10, 0x10, 1);
-        D_800D21D0 = func_8009E7F0(0x04080000);
-        D_800D21D4 = func_8009E7F0(0x04001000);
-        D_800D21D8 = func_8009E7F0(0x04000000);
-        D_800D21DC = func_8009E7F0(0x04000004);
-        D_800D21E0 = func_8009E7F0(0x04000008);
+        __rmonSendReply(&sp10, 0x10, 1);
+        D_800D21D0 = __rmonReadWordAt(0x04080000);
+        D_800D21D4 = __rmonReadWordAt(0x04001000);
+        D_800D21D8 = __rmonReadWordAt(0x04000000);
+        D_800D21DC = __rmonReadWordAt(0x04000004);
+        D_800D21E0 = __rmonReadWordAt(0x04000008);
         var_s0_2 = 0;
-        D_800D21E4 = func_8009E7F0(0x0400000C);
+        D_800D21E4 = __rmonReadWordAt(0x0400000C);
         do {
-            func_8009E7B0(0x04001000, ((((var_s0_2 & 0x1F) << 0x10) | 0xE8000000) & 0xFFFF07FF) | 0x2000);
-            func_8009E7B0(0x04080000, 0);
+            __rmonWriteWordTo(0x04001000, ((((var_s0_2 & 0x1F) << 0x10) | 0xE8000000) & 0xFFFF07FF) | 0x2000);
+            __rmonWriteWordTo(0x04080000, 0);
             var_s0_2 += 1;
-            func_800A0C58();
-            func_800A0520(0x04000000, 0x10);
+            __rmonStepRCP();
+            __rmonSendData(0x04000000, 0x10);
         } while (var_s0_2 < 0x20);
-        func_8009E7B0(0x04000000, D_800D21D8);
-        func_8009E7B0(0x04000004, D_800D21DC);
-        func_8009E7B0(0x04000008, D_800D21E0);
-        func_8009E7B0(0x0400000C, D_800D21E0);
-        func_8009E7B0(0x04001000, D_800D21D4);
-        func_8009E7B0(0x04080000, D_800D21D0);
+        __rmonWriteWordTo(0x04000000, D_800D21D8);
+        __rmonWriteWordTo(0x04000004, D_800D21DC);
+        __rmonWriteWordTo(0x04000008, D_800D21E0);
+        __rmonWriteWordTo(0x0400000C, D_800D21E0);
+        __rmonWriteWordTo(0x04001000, D_800D21D4);
+        __rmonWriteWordTo(0x04080000, D_800D21D0);
         var_v0 = 0;
     }
     return var_v0;
 }
 
-s32 func_8009F900(void *arg0) {
+s32 __rmonSetVRegs(void *arg0) {
     M2C_UNK sp10;
     u8 sp14;
     s16 sp16;
@@ -358,39 +358,39 @@ s32 func_8009F900(void *arg0) {
     s32 var_v0;
 
     var_v0 = -4;
-    if (func_800A0BF0() == 0) {
-        D_800D21D0 = func_8009E7F0(0x04080000);
-        D_800D21D4 = func_8009E7F0(0x04001000);
-        D_800D21D8 = func_8009E7F0(0x04000000);
-        D_800D21DC = func_8009E7F0(0x04000004);
-        D_800D21E0 = func_8009E7F0(0x04000008);
+    if (__rmonRCPrunning() == 0) {
+        D_800D21D0 = __rmonReadWordAt(0x04080000);
+        D_800D21D4 = __rmonReadWordAt(0x04001000);
+        D_800D21D8 = __rmonReadWordAt(0x04000000);
+        D_800D21DC = __rmonReadWordAt(0x04000004);
+        D_800D21E0 = __rmonReadWordAt(0x04000008);
         var_s0 = 0;
         var_s1 = 0x10;
-        D_800D21E4 = func_8009E7F0(0x0400000C);
+        D_800D21E4 = __rmonReadWordAt(0x0400000C);
         do {
-            func_8009E860((M2C_UNK *)0x04000000, arg0 + var_s1, 4);
-            func_8009E7B0(0x04001000, ((((var_s0 & 0x1F) << 0x10) | 0xC8000000) & 0xFFFF07FF) | 0x2000);
-            func_8009E7B0(0x04080000, 0);
+            __rmonCopyWords((M2C_UNK *)0x04000000, arg0 + var_s1, 4);
+            __rmonWriteWordTo(0x04001000, ((((var_s0 & 0x1F) << 0x10) | 0xC8000000) & 0xFFFF07FF) | 0x2000);
+            __rmonWriteWordTo(0x04080000, 0);
             var_s1 += 4;
-            func_800A0C58();
+            __rmonStepRCP();
             var_s0 += 1;
         } while (var_s0 < 0x20);
-        func_8009E7B0(0x04000000, D_800D21D8);
-        func_8009E7B0(0x04000004, D_800D21DC);
-        func_8009E7B0(0x04000008, D_800D21E0);
-        func_8009E7B0(0x0400000C, D_800D21E0);
-        func_8009E7B0(0x04001000, D_800D21D4);
-        func_8009E7B0(0x04080000, D_800D21D0);
+        __rmonWriteWordTo(0x04000000, D_800D21D8);
+        __rmonWriteWordTo(0x04000004, D_800D21DC);
+        __rmonWriteWordTo(0x04000008, D_800D21E0);
+        __rmonWriteWordTo(0x0400000C, D_800D21E0);
+        __rmonWriteWordTo(0x04001000, D_800D21D4);
+        __rmonWriteWordTo(0x04080000, D_800D21D0);
         sp1C = M2C_FIELD(arg0, s32 *, 0xC);
         sp16 = 0;
         sp14 = M2C_FIELD(arg0, u8 *, 4);
-        func_800A0468(&sp10, 0x10, 1);
+        __rmonSendHeader(&sp10, 0x10, 1);
         var_v0 = 0;
     }
     return var_v0;
 }
 
-s32 func_8009FAB4(s32 arg0, s32 arg1, s32 arg2) {
+s32 __rmonGetRegisterContents(s32 arg0, s32 arg1, s32 arg2) {
     u32 temp_v1;
     u32 var_s0;
     void *temp_v0;
@@ -404,7 +404,7 @@ s32 func_8009FAB4(s32 arg0, s32 arg1, s32 arg2) {
         var_s0 = arg2 - 3;
         if ((u32) (arg2 - 0x1C) < 4U) {
 block_4:
-            temp_v0 = func_8009FB98(arg1);
+            temp_v0 = __rmonFindThread(arg1);
             if (temp_v0 == NULL) {
                 goto block_5;
             }
@@ -413,5 +413,5 @@ block_4:
 block_5:
         return 0;
     }
-    return func_8009F350(arg2);
+    return rmonGetRcpRegister(arg2);
 }

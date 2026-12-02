@@ -4,16 +4,16 @@ M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK __osSiRawStartDma(M2C_UNK, s8 *);               /* extern */
 M2C_UNK __osSiGetAccess(u32);                         /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
-M2C_UNK func_8009B2B0(M2C_UNK, s8 *, M2C_UNK);      /* extern */
-s32 func_8009C600(u32);                             /* extern */
-s32 func_8009C66C(M2C_UNK);                         /* extern */
-u32 func_8009CC80(s32, s32);                        /* extern */
+M2C_UNK __osContDataCrc(M2C_UNK, s8 *, M2C_UNK);      /* extern */
+s32 __osContAddressCrc(u32);                             /* extern */
+s32 __osPfsLastChannel(M2C_UNK);                         /* extern */
+u32 __osPfsGetStatus(s32, s32);                        /* extern */
 extern s32 D_800B0A50;
 extern u8 D_800E0D68;
 extern s8 D_800E9D50;
 extern s32 D_800E9D8C;
 
-u32 func_800993E0(s32 arg0, s32 arg1, s32 arg2, M2C_UNK arg3, s32 arg4) {
+u32 __osContRamWrite(s32 arg0, s32 arg1, s32 arg2, M2C_UNK arg3, s32 arg4) {
     s32 sp14;
     s32 temp_s2;
     s32 var_s5;
@@ -59,10 +59,10 @@ block_7:
             M2C_FIELD(var_s0, s8 *, 0x27) = 0xFE;
         }
         M2C_FIELD(var_s0, s8 *, 4) = (s8) (temp_s6 >> 3);
-        M2C_FIELD(var_s0, s8 *, 5) = (s8) (func_8009C600(temp_s6) | sp14);
-        func_8009B2B0(arg3, var_s0 + 6, 0x20);
+        M2C_FIELD(var_s0, s8 *, 5) = (s8) (__osContAddressCrc(temp_s6) | sp14);
+        __osContDataCrc(arg3, var_s0 + 6, 0x20);
         __osSiRawStartDma(1, &D_800E9D50);
-        temp_s2 = func_8009C66C(arg3);
+        temp_s2 = __osPfsLastChannel(arg3);
         osRecvMesg(arg0, 0, 1);
         __osSiRawStartDma(0, &D_800E9D50);
         osRecvMesg(arg0, 0, 1);
@@ -72,7 +72,7 @@ block_7:
             goto block_16;
         }
         if ((temp_s2 & 0xFF) != M2C_FIELD(var_s0, u8 *, 0x26)) {
-            var_s1 = func_8009CC80(arg0, arg1);
+            var_s1 = __osPfsGetStatus(arg0, arg1);
             if (var_s1 == 0) {
                 var_s1 = 4;
                 goto block_16;

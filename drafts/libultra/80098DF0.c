@@ -4,14 +4,14 @@ M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK __osSiRawStartDma(M2C_UNK, void *);             /* extern */
 M2C_UNK __osSiGetAccess(M2C_UNK *);                   /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
-s32 func_80099180(void *, M2C_UNK);                 /* extern */
-s32 func_800991F0(s32, s32, M2C_UNK, M2C_UNK *);    /* extern */
-s8 func_8009C600(M2C_UNK);                          /* extern */
+s32 __osPfsSelectBank(void *, M2C_UNK);                 /* extern */
+s32 __osContRamRead(s32, s32, M2C_UNK, M2C_UNK *);    /* extern */
+s8 __osContAddressCrc(M2C_UNK);                          /* extern */
 extern M2C_UNK D_800CDE30;
 extern M2C_UNK D_800CDE6C;
 extern s8 D_800E0D68;
 
-s32 func_80098DF0(void *arg0, s8 arg1) {
+s32 __osEepStatus(void *arg0, s8 arg1) {
     s32 var_s0;
     s32 var_v1;
     void *temp_s2;
@@ -51,7 +51,7 @@ s32 func_80098DF0(void *arg0, s8 arg1) {
     return var_s0;
 }
 
-s32 func_80098F34(s32 arg0, void *arg1, s32 arg2) {
+s32 __osPfsRWInode(s32 arg0, void *arg1, s32 arg2) {
     M2C_UNK sp10;
     s8 sp30;
     s8 sp31;
@@ -70,23 +70,23 @@ s32 func_80098F34(s32 arg0, void *arg1, s32 arg2) {
     M2C_FIELD(arg1, s32 *, 8) = arg2;
     M2C_FIELD(arg1, s8 *, 0x65) = 0xFF;
     M2C_FIELD(arg1, s32 *, 0) = 0;
-    var_v0 = func_80099180(arg1, 0xFE);
+    var_v0 = __osPfsSelectBank(arg1, 0xFE);
     if (var_v0 == 2) {
-        var_v0 = func_80099180(arg1, 0x80);
+        var_v0 = __osPfsSelectBank(arg1, 0x80);
     }
     if (var_v0 == 0) {
-        var_v0 = func_800991F0(arg0, arg2, 0x400, &sp10);
+        var_v0 = __osContRamRead(arg0, arg2, 0x400, &sp10);
         if (var_v0 == 2) {
             var_v0 = 4;
         }
         if (var_v0 == 0) {
             if (sp2F != 0xFE) {
-                var_v0 = func_80099180(arg1, 0x80);
+                var_v0 = __osPfsSelectBank(arg1, 0x80);
                 if (var_v0 == 2) {
                     var_v0 = 4;
                 }
                 if (var_v0 == 0) {
-                    var_v0 = func_800991F0(arg0, arg2, 0x400, &sp10);
+                    var_v0 = __osContRamRead(arg0, arg2, 0x400, &sp10);
                     if (var_v0 == 2) {
                         var_v0 = 4;
                     }
@@ -101,7 +101,7 @@ s32 func_80098F34(s32 arg0, void *arg1, s32 arg2) {
                             sp32 = 1;
                             sp33 = 3;
                             sp34 = 0xC0;
-                            sp35 = func_8009C600(0x600);
+                            sp35 = __osContAddressCrc(0x600);
                             if (arg2 != 0) {
                                 var_v1 = 0;
                                 if (arg2 > 0) {

@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_8009C600(s32 arg0) {
+s32 __osContAddressCrc(s32 arg0) {
     s32 temp_a0;
     s32 var_a1_2;
     s32 var_v0;
@@ -36,7 +36,7 @@ s32 func_8009C600(s32 arg0) {
     return var_v1 & 0x1F;
 }
 
-s32 func_8009C66C(u8 *arg0) {
+s32 __osPfsLastChannel(u8 *arg0) {
     s32 var_v0;
     s32 var_v1;
     u32 var_a1;

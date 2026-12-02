@@ -4,7 +4,7 @@ s32 __osSpDeviceBusy(M2C_UNK);                      /* extern */
 s32 __osSpRawStartDma(M2C_UNK, M2C_UNK, M2C_UNK *, s32); /* extern */
 s32 __osSpSetPc(s32);                               /* extern */
 M2C_UNK __osSpSetStatus(M2C_UNK);                   /* extern */
-M2C_UNK func_8009B2B0(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK __osContDataCrc(M2C_UNK *, M2C_UNK);          /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK);      /* extern */
 extern M2C_UNK D_800CDF80;
@@ -21,7 +21,7 @@ extern s32 D_800CDFBC;
 extern M2C_UNK D_A0000000;
 
 void osSpTaskLoad(void *arg0) {
-    func_8009B2B0(&D_800CDF80, 0x40);
+    __osContDataCrc(&D_800CDF80, 0x40);
     if (D_800CDF90 != 0) {
         D_800CDF90 = osVirtualToPhysical(D_800CDF90);
     }

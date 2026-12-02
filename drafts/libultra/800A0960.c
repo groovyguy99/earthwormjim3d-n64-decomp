@@ -6,7 +6,7 @@ M2C_UNK __osEnqueueAndYield(M2C_UNK);                     /* extern */
 s32 __osDisableInt();                                /* extern */
 extern void *D_800AF890;
 
-void func_800A0960(void *arg0) {
+void osStopThread(void *arg0) {
     s32 temp_s1;
     s32 temp_v1;
     u16 var_v1;

@@ -4,14 +4,14 @@ M2C_UNK osRecvMesg(s32, M2C_UNK *, M2C_UNK);     /* extern */
 s32 __osSiRawStartDma(M2C_UNK, s8 *);                   /* extern */
 M2C_UNK __osSiGetAccess();                            /* extern */
 M2C_UNK __osSiRelAccess(s32);                         /* extern */
-void func_8009CB1C(s8 arg0);                        /* static */
-void func_8009CBC0(s8 *arg0, s16 *arg1);            /* static */
+void __osPfsRequestData(s8 arg0);                        /* static */
+void __osPfsGetInitData(s8 *arg0, s16 *arg1);            /* static */
 extern u8 D_800E016C;
 extern s8 D_800E0D68;
 extern s8 D_800E9D50;
 extern s32 D_800E9D8C;
 
-s32 func_8009C9A0(s32 arg0, s8 *arg1) {
+s32 osPfsIsPlug(s32 arg0, s8 *arg1) {
     s16 sp10;
     M2C_UNK sp20;
     s8 sp24;
@@ -27,12 +27,12 @@ s32 func_8009C9A0(s32 arg0, s8 *arg1) {
     var_s0 = 3;
     __osSiGetAccess();
     do {
-        func_8009CB1C(0);
+        __osPfsRequestData(0);
         __osSiRawStartDma(1, &D_800E9D50);
         osRecvMesg(arg0, &sp20, 1);
         temp_s6 = __osSiRawStartDma(0, &D_800E9D50);
         osRecvMesg(arg0, &sp20, 1);
-        func_8009CBC0(&sp24, &sp10);
+        __osPfsGetInitData(&sp24, &sp10);
         var_a0 = 0;
         if ((s32) D_800E016C > 0) {
             var_v1 = &sp10;
@@ -65,7 +65,7 @@ loop_3:
     return temp_s6;
 }
 
-void func_8009CB1C(s8 arg0) {
+void __osPfsRequestData(s8 arg0) {
     s8 sp0;
     s8 sp1;
     s8 sp2;
@@ -100,7 +100,7 @@ void func_8009CB1C(s8 arg0) {
     *var_a3 = 0xFE;
 }
 
-void func_8009CBC0(s8 *arg0, s16 *arg1) {
+void __osPfsGetInitData(s8 *arg0, s16 *arg1) {
     M2C_UNK sp0;
     u8 sp4;
     s16 *var_t1;

@@ -2,14 +2,14 @@
 
 s32 __osRdbSend(u32 *, s32, M2C_UNK);             /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, s32 *, M2C_UNK);   /* extern */
-M2C_UNK func_8009C15C(u32 *);                       /* extern */
-M2C_UNK func_8009C198(s32);                         /* extern */
-M2C_UNK func_8009E830(s32 *, s32, M2C_UNK);         /* extern */
-M2C_UNK func_8009EF5C();                            /* extern */
+M2C_UNK __rmonIOgetc(u32 *);                       /* extern */
+M2C_UNK __rmonIOputw(s32);                         /* extern */
+M2C_UNK __rmonMemcpy(s32 *, s32, M2C_UNK);         /* extern */
+M2C_UNK __rmonInit();                            /* extern */
 M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
-M2C_UNK func_800A1294();                            /* extern */
-M2C_UNK func_800A1370();                            /* extern */
-M2C_UNK func_800A13FC();                            /* extern */
+M2C_UNK __rmonHitBreak();                            /* extern */
+M2C_UNK __rmonHitSpBreak();                            /* extern */
+M2C_UNK __rmonHitCpuFault();                            /* extern */
 extern s32 D_800B0DB0;
 extern s32 D_800D21F0;
 extern M2C_UNK D_800D2200;
@@ -19,7 +19,7 @@ extern s32 D_800D2664;
 extern M2C_UNK *D_800D2668;
 extern M2C_UNK D_800EADD8;
 
-void func_800A0400(u32 *arg0, u32 arg1, s8 arg2) {
+void __rmonSendReply(u32 *arg0, u32 arg1, s8 arg2) {
     u32 *var_a0;
     u32 var_s0;
 
@@ -35,7 +35,7 @@ void func_800A0400(u32 *arg0, u32 arg1, s8 arg2) {
     }
 }
 
-void func_800A0468(u32 *arg0, u32 arg1, s8 arg2) {
+void __rmonSendHeader(u32 *arg0, u32 arg1, s8 arg2) {
     s32 var_s0;
     u32 *var_a0;
     u32 var_s0_2;
@@ -57,10 +57,10 @@ void func_800A0468(u32 *arg0, u32 arg1, s8 arg2) {
             var_a0 = arg0 + var_s0_2;
         } while (var_s0_2 < arg1);
     }
-    func_8009C15C(var_a0);
+    __rmonIOgetc(var_a0);
 }
 
-void func_800A0520(s32 arg0, s32 arg1) {
+void __rmonSendData(s32 arg0, s32 arg1) {
     s32 sp10;
     s32 sp14;
     s32 var_a0;
@@ -84,7 +84,7 @@ void func_800A0520(s32 arg0, s32 arg1) {
                     var_a0 = *var_s0;
                 }
                 var_s0 += 4;
-                func_8009C198(var_a0);
+                __rmonIOputw(var_a0);
                 var_s1 -= 1;
                 var_v0 = var_s0 + 0xFC000000;
             } while (var_s1 != -1);
@@ -93,23 +93,23 @@ void func_800A0520(s32 arg0, s32 arg1) {
         var_s1_2 = temp_s1 - 1;
         if (var_s1_2 != -1) {
             do {
-                func_8009E830(&sp14, var_s0, 4);
+                __rmonMemcpy(&sp14, var_s0, 4);
                 var_s0 += 4;
                 var_s1_2 -= 1;
-                func_8009C198(sp14);
+                __rmonIOputw(sp14);
             } while (var_s1_2 != -1);
         }
     }
-    func_8009C15C();
+    __rmonIOgetc();
 }
 
-void func_800A0610(void) {
+void rmonMain(void) {
     s32 sp10;
 
     D_800D21F0 = 0;
     D_800D2661 = 0;
     D_800D2660 = 0;
-    func_8009EF5C();
+    __rmonInit();
     D_800B0DB0 = 1;
     D_800D2664 = 0;
     D_800D2668 = &D_800D2200;
@@ -118,15 +118,15 @@ loop_1:
     D_800D21F0 |= sp10;
     if (D_800D21F0 & 2) {
         D_800D21F0 &= ~2;
-        func_800A1294();
+        __rmonHitBreak();
     }
     if (D_800D21F0 & 4) {
         D_800D21F0 &= ~4;
-        func_800A1370();
+        __rmonHitSpBreak();
     }
     if (D_800D21F0 & 8) {
         D_800D21F0 &= ~8;
-        func_800A13FC();
+        __rmonHitCpuFault();
     }
     if (D_800D21F0 & 0x10) {
         D_800D21F0 &= 0xEF;

@@ -12,7 +12,7 @@ M2C_UNK osInvalICache(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK osMapTLBRdb();                              /* extern */
 M2C_UNK osUnmapTLBAll();                            /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-void func_8009998C();                               /* static */
+void __osPiDomainInit();                               /* static */
 extern s32 D_80000000;
 extern s32 D_80000180;
 extern s32 D_80000184;
@@ -81,7 +81,7 @@ void osInitialize(void) {
     M2C_FIELD((void *)0x80000180, s32 *, 0xC) = (s32) M2C_FIELD(&__osException, s32 *, 0xC);
     osWritebackDCache(0x80000000, 0x190, 0x80000180);
     osInvalICache(0x80000000, 0x190);
-    func_8009998C();
+    __osPiDomainInit();
     osUnmapTLBAll();
     osMapTLBRdb();
     temp_a1 = D_800B0A64 * 3;
@@ -140,7 +140,7 @@ loop_13:
     }
 }
 
-void func_8009998C(void) {
+void __osPiDomainInit(void) {
     D_800E0344 = 7;
     D_800D4194 = 7;
     D_800E0345 = (s8) *(s32 *)0xA4600014;

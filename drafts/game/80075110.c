@@ -54,7 +54,7 @@ M2C_UNK func_8008ADF8(s32, f32 *, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, void *); /* extern */
 f32 func_8008AF30(s32, f32 *, f32 *, void *, f32 *); /* extern */
 f32 func_80095B30(f32);                             /* extern */
-M2C_UNK func_80095B40(f32 *, void *);               /* extern */
+M2C_UNK guMtxF2L(f32 *, void *);               /* extern */
 M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK, f32 *); /* extern */
 s32 rand(u8, void *);                      /* extern */
 f64 sqrt(f64, s16, s16);                   /* extern */
@@ -3286,7 +3286,7 @@ block_44:
                                 sp4C *= M2C_FIELD(temp_s3, f32 *, 0xA0);
                                 sp50 *= M2C_FIELD(temp_s3, f32 *, 0xA0);
                             }
-                            func_80095B40(&sp28, M2C_FIELD(arg1, void **, 0xC0) + var_s4);
+                            guMtxF2L(&sp28, M2C_FIELD(arg1, void **, 0xC0) + var_s4);
                             func_80088A54(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xC, func_80088944(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xC) + D_800A6F08);
                             func_80088A54(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xD, func_80088944(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xD) + D_800A6F0C);
                             func_80088A54(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xE, func_80088944(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xE) + D_800A6F10);

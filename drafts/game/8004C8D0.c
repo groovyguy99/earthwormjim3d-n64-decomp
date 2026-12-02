@@ -48,7 +48,7 @@ M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
 f32 func_8008AF30(M2C_UNK *, void *, f32);          /* extern */
 M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
 f32 func_80095B30(f32);                             /* extern */
-M2C_UNK func_80095B40(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
+M2C_UNK guMtxF2L(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */
@@ -3884,7 +3884,7 @@ s32 func_80053D0C(void **arg0, f32 *arg1, s32 arg2) {
         sp58 += (temp_fv1 * temp_ft2) + temp_fa1 + (temp_ft1 * temp_fs2);
         sp5C += (temp_fv1 * temp_fs0) + temp_fa0_2 + (temp_ft1 * temp_ft4);
         sp60 += (temp_fv1 * temp_fs1) + (temp_ft2_2 * temp_fs3) + (temp_ft1 * temp_ft5);
-        func_80095B40(temp_fa0_2, temp_fa1, &sp28, temp_s0, var_a2_2, var_a3_2);
+        guMtxF2L(temp_fa0_2, temp_fa1, &sp28, temp_s0, var_a2_2, var_a3_2);
         func_80088A54(temp_s0, 0xC, func_80088944(temp_s0, 0xC) + D_800A6F08);
         func_80088A54(temp_s0, 0xD, func_80088944(temp_s0, 0xD) + D_800A6F0C);
         func_80088A54(temp_s0, 0xE, func_80088944(temp_s0, 0xE) + D_800A6F10);
@@ -3949,7 +3949,7 @@ s32 func_80053D0C(void **arg0, f32 *arg1, s32 arg2) {
             sp58 = M2C_BITWISE(f32, sp58) + ((temp_fv1_2 * temp_ft2_3) + temp_fa1_2 + (temp_ft1_2 * temp_fs2_2));
             sp5C = M2C_BITWISE(f32, sp5C) + ((temp_fv1_2 * temp_fs0_2) + temp_fa0_4 + (temp_ft1_2 * temp_ft4_2));
             sp60 = M2C_BITWISE(f32, sp60) + ((temp_fv1_2 * temp_fs1_2) + (temp_ft2_4 * temp_fs3_2) + (temp_ft1_2 * temp_ft5_2));
-            func_80095B40(temp_fa0_4, temp_fa1_2, &sp28, D_800AF148 + 0x4E0, var_a2_3, var_a3_3);
+            guMtxF2L(temp_fa0_4, temp_fa1_2, &sp28, D_800AF148 + 0x4E0, var_a2_3, var_a3_3);
             func_80088A54(D_800AF148 + 0x4E0, 0xC, func_80088944(D_800AF148 + 0x4E0, 0xC) + D_800A6F08);
             func_80088A54(D_800AF148 + 0x4E0, 0xD, func_80088944(D_800AF148 + 0x4E0, 0xD) + D_800A6F0C);
             func_80088A54(D_800AF148 + 0x4E0, 0xE, func_80088944(D_800AF148 + 0x4E0, 0xE) + D_800A6F10);
@@ -4210,7 +4210,7 @@ void func_800545A8(f32 *arg0, f32 *arg1, s32 arg2) {
         } while (var_a3_2 != &spC8);
     }
     if (arg0 != NULL) {
-        func_80095B40(temp_fa0_3, temp_fa1_2, &sp88, arg0, &spC8, var_a3_2);
+        guMtxF2L(temp_fa0_3, temp_fa1_2, &sp88, arg0, &spC8, var_a3_2);
         func_80088A54(arg0, 0xC, func_80088944(arg0, 0xC) + D_800A6F08);
         func_80088A54(arg0, 0xD, func_80088944(arg0, 0xD) + D_800A6F0C);
         func_80088A54(arg0, 0xE, func_80088944(arg0, 0xE) + D_800A6F10);
