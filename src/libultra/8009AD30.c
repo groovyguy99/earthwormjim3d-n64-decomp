@@ -1,3 +1,10 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009AD30", __osAiDeviceBusy);
+s32 __osAiDeviceBusy(void) {
+    register s32 status = *(volatile u32 *)0xA450000C;
+    if (status & 0x80000000) {
+        return 1;
+    } else {
+        return 0;
+    }
+}

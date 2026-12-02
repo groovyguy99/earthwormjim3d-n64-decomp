@@ -1,3 +1,13 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C5B0", __osSiRawWriteIo);
+#include "m2c_macros.h"
+extern M2C_UNK D_A0000000;
+extern s32 __osSiDeviceBusy(void);
+
+s32 __osSiRawWriteIo(u32 devAddr, u32 data) {
+    if (__osSiDeviceBusy()) {
+        return -1;
+    }
+    *(volatile u32 *)(devAddr | 0xA0000000) = data;
+    return 0;
+}
