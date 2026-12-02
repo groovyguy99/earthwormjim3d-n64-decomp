@@ -3,7 +3,7 @@
 M2C_UNK bitwriter_put(s16 **, u8, M2C_UNK);         /* extern */
 u16 bitwriter_init(s16 **, M2C_UNK);                 /* extern */
 s32 osMotorInit(M2C_UNK *, s32, s16 *);           /* extern */
-M2C_UNK __osMotorAccess(M2C_UNK *, s32, s16 *);       /* extern */
+M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *);       /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
 extern s16 D_800C6180;
 extern u8 D_800C6181;
@@ -175,7 +175,7 @@ void rumble_update(void) {
         do {
             temp_a2 = var_s0;
             var_s0 += 8;
-            __osMotorAccess(&D_800D40F4, ((D_800C6181 * 0x10) + var_s1_7) & 0xFF, temp_a2);
+            osEepromWrite(&D_800D40F4, ((D_800C6181 * 0x10) + var_s1_7) & 0xFF, temp_a2);
             var_s1_7 += 1;
         } while (var_s1_7 < 0x10);
     }

@@ -7,7 +7,7 @@ M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK __osEepStatus(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
 s32 __osPfsRWInode(s32 *, M2C_UNK *, s32);           /* extern */
 void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
 void save_request_probe();                               /* static */

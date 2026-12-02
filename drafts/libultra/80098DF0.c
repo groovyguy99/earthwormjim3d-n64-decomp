@@ -11,7 +11,7 @@ extern M2C_UNK D_800CDE30;
 extern M2C_UNK D_800CDE6C;
 extern s8 D_800E0D68;
 
-s32 __osEepStatus(void *arg0, s8 arg1) {
+s32 __osMotorAccess(void *arg0, s8 arg1) {
     s32 var_s0;
     s32 var_v1;
     void *temp_s2;

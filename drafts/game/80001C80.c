@@ -6,7 +6,7 @@ M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK __osEepStatus(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
 s32 __osPfsRWInode(s32 *, M2C_UNK *, s32);           /* extern */
 void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
 void save_request_probe();                               /* static */
@@ -334,7 +334,7 @@ void save_update(void) {
     if ((M2C_FIELD(&D_800C4292, u16 *, 0) != 0) && (M2C_FIELD(&D_800C4292, u16 *, -2) != 0)) {
         switch (M2C_FIELD(&D_800C4292, u16 *, 0)) { /* irregular */
         case 1:
-            __osEepStatus(&D_800C42A0, 0);
+            __osMotorAccess(&D_800C42A0, 0);
             if (M2C_FIELD(&D_800C4292, u16 *, 2) == M2C_FIELD(&D_800C4292, u16 *, 4)) {
                 M2C_FIELD(&D_800C4292, u16 *, 0) = 0;
             }
@@ -349,7 +349,7 @@ void save_update(void) {
             } else {
                 var_a1 = 0;
             }
-            __osEepStatus(&D_800C42A0, var_a1);
+            __osMotorAccess(&D_800C42A0, var_a1);
             if ((u16) D_800C4294 == (u16) D_800C4296) {
                 save_request_probe();
             }
