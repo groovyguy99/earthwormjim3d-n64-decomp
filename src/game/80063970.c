@@ -2,7 +2,10 @@
 
 #include "m2c_macros.h"
 
+extern void func_8006B238();
+
 extern void func_8006ABB4();
+
 
 extern void func_80066D00();
 M2C_UNK func_800005DC(void *, M2C_UNK *);           /* extern */
@@ -396,7 +399,9 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006AAD4);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006ABB4);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006AE9C);
+void func_8006AE9C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))func_8006ABB4)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+}
 
 void func_8006AEC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     ((void (*)(s32, s32, s32, s32, s32))func_8006ABB4)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
@@ -538,7 +543,9 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006DD08);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E0C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E11C);
+void func_8006E11C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))func_8006B238)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E140);
 

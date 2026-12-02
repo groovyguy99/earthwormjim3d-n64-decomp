@@ -7,7 +7,17 @@ extern s32 D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094510", func_80094510);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094510", func_800945B8);
+s32 func_800945B8(s32 *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 1:
+            arg0[0] = arg2;
+            break;
+        case 6:
+            arg0[5] = arg2;
+            break;
+    }
+    return 0;
+}
 
 void func_800945E0(s32 arg0) {
     if (D_800AF810 == 0) {
