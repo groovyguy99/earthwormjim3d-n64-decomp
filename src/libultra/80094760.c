@@ -1,6 +1,14 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+extern f64 D_800C3D80;
+extern f64 D_800C3D88;
+
+s32 func_80094CB4();
+s32 func_80094D48();
+extern f64 D_800C3D70;
+extern f64 D_800C3D78;
 M2C_UNK func_8009196C(M2C_UNK *, s32);              /* extern */
 M2C_UNK func_80091A24(M2C_UNK *, s32, s32);         /* extern */
 M2C_UNK func_80091AD4(M2C_UNK *, s32);              /* extern */
@@ -18,7 +26,6 @@ M2C_UNK func_8009465C(M2C_UNK *);                   /* extern */
 M2C_UNK *func_800946D0(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 M2C_UNK func_80095380(void *, M2C_UNK, void *, s32); /* extern */
 void func_80094C20(void **arg0);                    /* static */
-s32 func_80094CB4(void **arg0, s32 arg1);           /* static */
 extern void **D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094760);
@@ -48,9 +55,39 @@ void func_80094C74(s32 arg0, M2C_UNK *arg1) {
     func_8009463C(arg1, arg0 + 0x14);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094CB4);
+__asm__(
+    ".section .rodata\n"
+    ".align 3\n"
+    ".globl D_800C3D70\n"
+    "D_800C3D70:\n"
+    ".double 1000000\n"
+    ".align 3\n"
+    ".globl D_800C3D78\n"
+    "D_800C3D78:\n"
+    ".double 0.5\n"
+    ".section .text\n"
+);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094CFC);
+s32 func_80094CB4(s32 *arg0, s32 arg1) {
+    return (s32)(f32)(((f64)((f32)arg1 * (f32)arg0[0x44 / 4]) / D_800C3D70) + D_800C3D78);
+}
+
+__asm__(
+    ".section .rodata\n"
+    ".align 3\n"
+    ".globl D_800C3D80\n"
+    "D_800C3D80:\n"
+    ".double 1000000\n"
+    ".align 3\n"
+    ".globl D_800C3D88\n"
+    "D_800C3D88:\n"
+    ".double 0.5\n"
+    ".section .text\n"
+);
+
+s32 func_80094CFC(s32 *arg0, s32 arg1) {
+    return (s32)(f32)(((f64)((f32)arg1 * (f32)arg0[0x44 / 4]) / D_800C3D80) + D_800C3D88) & ~0xF;
+}
 
 s32 func_80094D48(void **arg0, void **arg1) {
     s32 var_a3;
