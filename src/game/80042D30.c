@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+typedef struct { f32 a; f32 b; s16 c; s16 d; u8 e; u8 pad[3]; } HudLerpE;
+typedef struct { u8 pad[0x12B4]; HudLerpE e[12]; } HudLerpS;
 s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
 M2C_UNK timer_draw(void **, M2C_UNK, s16);       /* extern */
 s32 dialog_is_choice(f32 *);                           /* extern */
@@ -327,7 +330,25 @@ s32 hud_nop(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_lerp);
+void hud_lerp_init(HudLerpS *h)
+{
+  s16 new_var;
+  s32 i;
+  for (i = 0; i < 12; i++)
+  {
+    h->e[i].a = 1.0f;
+    h->e[i].b = 0.1f;
+    h->e[i].e = 0;
+    h->e[i].d = 0;
+    h->e[i].c = 0;
+  }
+
+  h->e[0].d = 60;
+  h->e[4].d = 60;
+  new_var = (h->e[7].d = (h->e[2].d = 1));
+  h->e[3].d = 60;
+  h->e[8].e = (h->e[5].e = (h->e[11].d = (h->e[10].d = new_var)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_show_message);
 

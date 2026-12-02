@@ -2112,7 +2112,7 @@ s32 hud_nop(void) {
     return 0;
 }
 
-void hud_lerp(void *arg0) {
+void hud_lerp_init(void *arg0) {
     s32 var_a1;
     void *var_v1;
 
