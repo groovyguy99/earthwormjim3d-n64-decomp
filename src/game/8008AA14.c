@@ -46,8 +46,7 @@ void func_8008D2C0(s32 *arg0);                      /* static */
 void func_8008D384(s32 *arg0);                      /* static */
 f32 func_8008D4A0(f32 arg0, u16);                   /* static */
 void func_8008D640();
-void func_8008D878(s8 *arg0, s32, s32);             /* static */
-s32 func_8008DBD8(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
+void func_8008D878();
 s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
 s32 func_8008DE38();
 void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2);   /* static */
@@ -445,7 +444,26 @@ void func_8008DBA0(s32 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DBD8);
+s32 func_8008DBD8(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 t;
+    s32 id;
+
+    func_8008D878();
+    id = D_800CB1C0;
+    *(s16 *)(arg0 + 0xA6) = arg2;
+    *(u8 **)(arg0 + 0x78) = arg1;
+    *(s16 *)(arg0 + 0x9E) = arg3;
+    *(s16 *)(arg0 + 0xB0) = arg4;
+    *(s32 *)(arg0 + 0x44) = id;
+    *(s32 *)(arg0 + 0x48) = arg5;
+    t = *(s32 *)(arg1 + 0x10);
+    D_800CB1C0 = id + 1;
+    if (t != 0) {
+        *(s32 *)(arg0 + 0x7C) = t;
+    }
+    *(s32 *)(arg0 + 4) = *(s32 *)(arg0 + 0x80) = *(s32 *)((arg2 << 3) + arg1 + 0x18);
+    return *(s32 *)(arg0 + 0x44);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DC8C);
 
