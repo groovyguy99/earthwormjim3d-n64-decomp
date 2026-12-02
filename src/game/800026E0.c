@@ -3,8 +3,8 @@
 #include "m2c_macros.h"
 s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
-s32 func_80025D54(M2C_UNK);                         /* extern */
-M2C_UNK func_80025EB8(f32 *, void *);               /* extern */
+s32 ai_anim_set_attack(M2C_UNK);                         /* extern */
+M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK func_8004349C(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 s32 func_8004DBA4(void *, s16);                     /* extern */
 M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */

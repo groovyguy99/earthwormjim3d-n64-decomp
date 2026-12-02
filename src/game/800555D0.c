@@ -12,9 +12,9 @@ void *model_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load(u16, M2C_UNK, u8 *);          /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK obj_frame_reset(s32);                         /* extern */
-M2C_UNK func_80024E90(M2C_UNK *, u16);              /* extern */
-M2C_UNK func_80025A0C(void *);                      /* extern */
-void *func_800266B4(f32, f32, void *, s32, M2C_UNK *); /* extern */
+M2C_UNK char_anim_stream(M2C_UNK *, u16);              /* extern */
+M2C_UNK char_anim_update_bones(void *);                      /* extern */
+void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK func_80034A50(void *, u16);                 /* extern */
 M2C_UNK func_80037708();                            /* extern */
 s32 func_80037904(M2C_UNK, s32);                    /* extern */

@@ -22,11 +22,11 @@ M2C_UNK anim_key_lerp(u16, u16);                    /* extern */
 M2C_UNK anim_stream_update(void **, f32 *, u16);         /* extern */
 M2C_UNK anim_stream_advance(void **);                     /* extern */
 s32 obj_hit_handler(f32, void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80023E30(M2C_UNK32, M2C_UNK32, M2C_UNK32, s32, s32, s32, f32 *, f32 *, s32); /* extern */
-f32 func_8002BCA0(f32, f32, s32);                   /* extern */
-f32 func_8002BFF8(f32, M2C_UNK32, f32 *, M2C_UNK);  /* extern */
-s32 func_8002F0E0(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
-s32 func_80032E50(f32 *, M2C_UNK32 *);              /* extern */
+M2C_UNK vec3_rotate_toward(M2C_UNK32, M2C_UNK32, M2C_UNK32, s32, s32, s32, f32 *, f32 *, s32); /* extern */
+f32 collision_add(f32, f32, s32);                   /* extern */
+f32 collision_test_sphere(f32, M2C_UNK32, f32 *, M2C_UNK);  /* extern */
+s32 collision_move_sphere(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
+s32 obj_physics_update(f32 *, M2C_UNK32 *);              /* extern */
 s32 func_80037904(M2C_UNK, u16);                    /* extern */
 M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK func_8003DB50(void **, f32 *);              /* extern */

@@ -18,8 +18,8 @@ M2C_UNK camera_paths_load(s16);                         /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
 M2C_UNK hud_set_viewport();                            /* extern */
 M2C_UNK backdrop_load(s16);                         /* extern */
-M2C_UNK func_80026858();                            /* extern */
-M2C_UNK func_80032330(s16 *, M2C_UNK);              /* extern */
+M2C_UNK cheat_flags_init();                            /* extern */
+M2C_UNK collision_find_floor(s16 *, M2C_UNK);              /* extern */
 M2C_UNK func_800374D0(M2C_UNK);                     /* extern */
 M2C_UNK func_80037708();                            /* extern */
 s32 func_80037904(M2C_UNK, M2C_UNK);                /* extern */
@@ -757,7 +757,7 @@ void player_spawn_at(void *arg0) {
         D_800E9CA0 = -1;
         D_800E9CA4 = -1;
         D_800E9CE8 = 0.0f;
-        func_80032330(&sp20, 1);
+        collision_find_floor(&sp20, 1);
         temp_v0 = M2C_FIELD(arg0, s32 *, 0);
         if (temp_v0 != 0) {
             D_800E9C90 = temp_v0 + 2;
@@ -1091,7 +1091,7 @@ loop_5:
     var_s6 = 0;
     hud_set_viewport();
     func_8004D0D8(D_800AF148, 1);
-    func_80026858();
+    cheat_flags_init();
     vi_set_mode();
     func_8004A394(&D_800E8430, D_800AF148);
     asset_cache_reset();

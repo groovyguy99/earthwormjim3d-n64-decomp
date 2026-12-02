@@ -3547,10 +3547,10 @@ block_8:
     return 0;
 }
 
-M2C_UNK func_8002B95C();                            /* extern */
+M2C_UNK player_fire_weapon();                            /* extern */
 
 void func_800407BC(void) {
-    func_8002B95C();
+    player_fire_weapon();
 }
 
 u32 func_80037904(M2C_UNK, u16);                    /* extern */

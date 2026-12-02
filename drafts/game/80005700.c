@@ -1,6 +1,6 @@
 #include "common.h"
 
-M2C_UNK func_80025344(void **, s32);                /* extern */
+M2C_UNK char_draw(void **, s32);                /* extern */
 M2C_UNK func_8003CF6C(void **, s32, u8);            /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK qsort(M2C_UNK *, u16, M2C_UNK, s32 (*)(f32 *, f32 *)); /* extern */
@@ -414,7 +414,7 @@ block_27:
                         M2C_FIELD(temp_v1_5, s32 *, 0x28) = 0x038C0010;
                         M2C_FIELD(temp_v1_5, M2C_UNK **, 0x2C) = &D_800A6F58;
                     }
-                    func_80025344(&sp370, M2C_FIELD(temp_t2, s32 *, 0));
+                    char_draw(&sp370, M2C_FIELD(temp_t2, s32 *, 0));
                     break;
                 case 1:                             /* switch 2 */
                     if (var_s0 & 0xFF) {

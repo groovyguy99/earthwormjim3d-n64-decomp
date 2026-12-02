@@ -10,12 +10,12 @@ void *asset_load_temp(u16, void *, s32, s32);         /* extern */
 void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
 s32 obj_anim_check_state(void *);                          /* extern */
 M2C_UNK obj_hit_handler(void **, s16, s32, M2C_UNK);  /* extern */
-M2C_UNK func_80025DC0(M2C_UNK, s32);                /* extern */
-s32 func_8002BA48(M2C_UNK);                         /* extern */
-f32 func_8002BFF8(f32, f32, f32 *, M2C_UNK);        /* extern */
-s32 func_8002F0E0(f32 *, f32, f32 *, s16 *, s32, void *, s32, s32); /* extern */
-void **func_8003008C(f32 *, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_80030484(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK char_anim_play(M2C_UNK, s32);                /* extern */
+s32 player_hurt(M2C_UNK);                         /* extern */
+f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK);        /* extern */
+s32 collision_move_sphere(f32 *, f32, f32 *, s16 *, s32, void *, s32, s32); /* extern */
+void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK func_8003F124(void **, void *, M2C_UNK *);  /* extern */
 M2C_UNK func_8003F214(void **, void *, M2C_UNK *);  /* extern */
 s32 func_8004DBA4(f32 *, s16);                      /* extern */

@@ -175,7 +175,7 @@ void func_80040698(void) {
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800406A4);
 
 void func_800407BC(void) {
-    func_8002B95C();
+    player_fire_weapon();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800407D8);

@@ -2,8 +2,8 @@
 
 s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
-s32 func_80025D54(M2C_UNK);                         /* extern */
-M2C_UNK func_80025EB8(f32 *, void *);               /* extern */
+s32 ai_anim_set_attack(M2C_UNK);                         /* extern */
+M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK func_8004349C(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 s32 func_8004DBA4(void *, s16);                     /* extern */
 M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
@@ -283,7 +283,7 @@ f32 ai_turn_to_target(void *arg0, f32 arg1) {
         var_fv0 = sp18 + (var_fs0 * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x94));
     }
     sp18 = var_fv0;
-    func_80025EB8(&sp10, M2C_FIELD(arg0, void **, 0));
+    ai_turn_toward_dir(&sp10, M2C_FIELD(arg0, void **, 0));
     return temp_fs1;
 }
 
@@ -707,7 +707,7 @@ void ai_attack_update(void *arg0) {
     u16 temp_t0;
     u16 var_a1;
 
-    if ((M2C_FIELD(arg0, u16 *, 0x13C) == 1) && (func_80025D54(1) & 0xFF)) {
+    if ((M2C_FIELD(arg0, u16 *, 0x13C) == 1) && (ai_anim_set_attack(1) & 0xFF)) {
         temp_t0 = M2C_FIELD(arg0, u16 *, 0x13A);
         switch (temp_t0) {                          /* irregular */
         case 2:

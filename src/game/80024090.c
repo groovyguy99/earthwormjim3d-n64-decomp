@@ -31,16 +31,16 @@ extern M2C_UNK D_B22090;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", func_80024090);
+INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", func_800242D8);
+INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_dma_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", func_8002456C);
+INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_blend);
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", func_80024A0C);
+INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_eval);
 
-void func_80024CB0(void) {
+void char_anim_set_debug(void) {
     D_800D4178 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", func_80024CBC);
+INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_display);

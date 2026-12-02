@@ -30,7 +30,7 @@ extern M2C_UNK D_B22090;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
-void func_80024090(s32 arg0) {
+void char_anim_load(s32 arg0) {
     u8 sp20;
     s32 sp28;
     s32 temp_a2;
@@ -84,7 +84,7 @@ void func_80024090(s32 arg0) {
     }
 }
 
-void func_800242D8(s32 arg0) {
+void char_anim_dma_load(s32 arg0) {
     s32 sp3C;
     s32 temp_fp;
     s32 temp_s0;
@@ -146,7 +146,7 @@ void func_800242D8(s32 arg0) {
     } while ((u32) (var_s7 & 0xFF) < 0xEU);
 }
 
-void func_8002456C(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
+void char_anim_blend(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
     f32 sp0;                                        /* compiler-managed */
     f32 temp_ft0;
     f32 temp_ft0_2;
@@ -230,7 +230,7 @@ void func_8002456C(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
     }
 }
 
-void func_80024A0C(s32 arg0, u16 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5) {
+void char_anim_eval(s32 arg0, u16 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5) {
     f32 temp_ft1;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -305,11 +305,11 @@ void func_80024A0C(s32 arg0, u16 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5) {
     }
 }
 
-void func_80024CB0(void) {
+void char_anim_set_debug(void) {
     D_800D4178 = 0;
 }
 
-void func_80024CBC(void **arg0, void *arg1, f32 arg2, s32 arg3) {
+void char_anim_display(void **arg0, void *arg1, f32 arg2, s32 arg3) {
     f32 temp_fv0;
     s32 temp_a0;
     s32 temp_a3;
@@ -340,7 +340,7 @@ void func_80024CBC(void **arg0, void *arg1, f32 arg2, s32 arg3) {
             M2C_FIELD(temp_v1_2, s32 *, 0) = 0x01020040;
             M2C_FIELD(temp_v1_2, s32 *, 4) = (s32) (arg1 - 0x80000000);
         }
-        func_80024A0C(temp_a3, temp_a1, temp_a2, temp_fv0 * temp_fv0, arg2, D_803B4FAC + D_800D4178);
+        char_anim_eval(temp_a3, temp_a1, temp_a2, temp_fv0 * temp_fv0, arg2, D_803B4FAC + D_800D4178);
         temp_s0 = var_s0 + 8;
         temp_a0 = D_800D4178;
         M2C_FIELD(var_s0, s32 *, 0) = 0xBC000C06;

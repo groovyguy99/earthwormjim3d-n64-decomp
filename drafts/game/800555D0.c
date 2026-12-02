@@ -7,9 +7,9 @@ void *model_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load(u16, M2C_UNK, u8 *);          /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK obj_frame_reset(s32);                         /* extern */
-M2C_UNK func_80024E90(M2C_UNK *, u16);              /* extern */
-M2C_UNK func_80025A0C(void *);                      /* extern */
-void *func_800266B4(f32, f32, void *, s32, M2C_UNK *); /* extern */
+M2C_UNK char_anim_stream(M2C_UNK *, u16);              /* extern */
+M2C_UNK char_anim_update_bones(void *);                      /* extern */
+void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK func_80034A50(void *, u16);                 /* extern */
 M2C_UNK func_80037708();                            /* extern */
 s32 func_80037904(M2C_UNK, s32);                    /* extern */
@@ -3802,7 +3802,7 @@ void func_8005C7B8(void *arg0) {
         do {
             if (*(var_s2 + M2C_FIELD(arg0, s32 *, 0x108)) == 0) {
                 temp_v0 = heap_reserve(6.149e-42f);
-                func_80024E90(temp_v0, M2C_FIELD((var_s2 + M2C_FIELD(arg0, s32 *, 0x108)), u16 *, 0x44));
+                char_anim_stream(temp_v0, M2C_FIELD((var_s2 + M2C_FIELD(arg0, s32 *, 0x108)), u16 *, 0x44));
                 M2C_FIELD(temp_v0, M2C_UNK **, 0x10FC) = (M2C_UNK *) M2C_FIELD(arg0, M2C_UNK **, 0x164);
                 var_s7 = 0;
                 M2C_FIELD(arg0, M2C_UNK **, 0x164) = temp_v0;
@@ -3812,7 +3812,7 @@ void func_8005C7B8(void *arg0) {
                         temp_v0_2 = M2C_FIELD(arg0, s32 *, 0x108);
                         temp_a0 = var_s0 + temp_v0_2;
                         if (M2C_FIELD((var_s2 + temp_v0_2), u16 *, 0x44) == M2C_FIELD(temp_a0, u16 *, 0x44)) {
-                            temp_v0_3 = func_800266B4(M2C_FIELD(temp_a0, f32 *, 0x34), M2C_FIELD(temp_a0, f32 *, 0x38), temp_a0, M2C_FIELD(temp_a0, s32 *, 0x3C), temp_v0);
+                            temp_v0_3 = char_shadow_alloc_c(M2C_FIELD(temp_a0, f32 *, 0x34), M2C_FIELD(temp_a0, f32 *, 0x38), temp_a0, M2C_FIELD(temp_a0, s32 *, 0x3C), temp_v0);
                             M2C_FIELD(temp_v0_3, s32 *, 0x130) = (s32) (M2C_FIELD(arg0, s32 *, 0x108) + var_s0);
                             *(var_s0 + M2C_FIELD(arg0, s32 *, 0x108)) = temp_v0_3;
                             M2C_FIELD(temp_v0_3, s8 *, 0x138) = 0xFF;
@@ -3854,7 +3854,7 @@ void func_8005C7B8(void *arg0) {
         do {
             temp_s2 = M2C_FIELD(arg0, s32 *, 0x108) + sp2C;
             var_s5 = 3;
-            func_80025A0C(M2C_FIELD(temp_s2, void **, 0));
+            char_anim_update_bones(M2C_FIELD(temp_s2, void **, 0));
             var_v0 = temp_s2 + 0x24;
 loop_12:
             M2C_FIELD(var_v0, u32 *, 0x58) = var_s7_2;

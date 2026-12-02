@@ -1321,8 +1321,8 @@ M2C_UNK enemy_ai_dispatch(void *, s16, M2C_UNK *, void *); /* extern */
 s32 player_input_allowed(void *);                          /* extern */
 M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK npc_talk_update(M2C_UNK *);                   /* extern */
-M2C_UNK func_800268A0();                            /* extern */
-M2C_UNK func_8002A0D0(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK player_status_update();                            /* extern */
+M2C_UNK player_update(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK func_80037C20(M2C_UNK *);                   /* extern */
 M2C_UNK func_80037E78(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK func_80039C44(void *, f32, f32, void *, void *); /* extern */
@@ -1482,7 +1482,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
                 }
                 break;
             case 2:
-                func_8002A0D0(arg0, arg2, &D_800E9AC8);
+                player_update(arg0, arg2, &D_800E9AC8);
                 break;
             }
             M2C_FIELD(D_800AF148, s8 *, 0x2A4) = (s8) (M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 1);
@@ -1552,7 +1552,7 @@ block_52:
             } while (var_s0 < (s32) M2C_FIELD(arg1, u16 *, 0x4B4));
         }
         if (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 2) {
-            func_800268A0();
+            player_status_update();
         }
         frame_timer_mark(0x01FF00FF);
         func_800759D0(arg1);

@@ -19,9 +19,9 @@ M2C_UNK dialog_show_timed(s32, u8, void *, s16, s32);   /* extern */
 s32 dialog_show_choice(s32, u32, void *, s16, s32);      /* extern */
 s32 dialog_is_open(u8, void *, M2C_UNK *, M2C_UNK *); /* extern */
 s8 *dialog_load_text(s32);                             /* extern */
-f32 func_8002BFF8(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
-M2C_UNK func_8002CC10(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
-s32 func_8002F0E0(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+f32 collision_test_sphere(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
+M2C_UNK collision_transform_tri(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
+s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_800374D0(M2C_UNK);                     /* extern */
 M2C_UNK func_80037708();                            /* extern */
 u32 func_80037904(M2C_UNK, u16);                    /* extern */

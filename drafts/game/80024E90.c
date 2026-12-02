@@ -1,10 +1,10 @@
 #include "common.h"
 
-M2C_UNK func_80023E30(s32, M2C_UNK32, s32, f32, s32, f32, void *, void *, s32); /* extern */
-M2C_UNK func_80024090();                            /* extern */
-M2C_UNK func_800242D8(s32);                         /* extern */
-M2C_UNK func_8002456C(s32, u16, u16, s32);          /* extern */
-M2C_UNK func_80024CBC(void **, void *, f32, M2C_UNK); /* extern */
+M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, s32, f32, void *, void *, s32); /* extern */
+M2C_UNK char_anim_load();                            /* extern */
+M2C_UNK char_anim_dma_load(s32);                         /* extern */
+M2C_UNK char_anim_blend(s32, u16, u16, s32);          /* extern */
+M2C_UNK char_anim_display(void **, void *, f32, M2C_UNK); /* extern */
 s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
 M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
 void *heap_reserve(s32, u8 *);                     /* extern */
@@ -16,8 +16,8 @@ M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 f64 sqrt(f64, void *, s32, u16);           /* extern */
-void func_80025318(s32 arg0);                       /* static */
-s32 func_80025A0C(void *arg0);                      /* static */
+void char_anim_load_all(s32 arg0);                       /* static */
+s32 char_anim_update_bones(void *arg0);                      /* static */
 extern M2C_UNK D_13D50;
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
@@ -45,7 +45,7 @@ extern s8 D_800E0232;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_CD2F0;
 
-s32 func_80024E90(void *arg0, s32 arg1) {
+s32 char_anim_stream(void *arg0, s32 arg1) {
     M2C_UNK sp20;
     M2C_UNK sp30;
     s32 sp44;
@@ -77,7 +77,7 @@ s32 func_80024E90(void *arg0, s32 arg1) {
         return 0;
     }
     var_s6 = 0;
-    func_80025318(sp44);
+    char_anim_load_all(sp44);
     temp_v0 = sp44 * 0x60;
     sp4C = &sp30;
     M2C_FIELD(arg0, s32 *, 0x1120) = sp44;
@@ -158,7 +158,7 @@ block_11:
     return 1;
 }
 
-s32 func_800252B0(s32 arg0) {
+s32 char_anim_clear_a(s32 arg0) {
     if (arg0 == 0) {
         memset(0, 0, 0x1124);
         return 1;
@@ -166,7 +166,7 @@ s32 func_800252B0(s32 arg0) {
     return 0;
 }
 
-s32 func_800252E4(s32 arg0) {
+s32 char_anim_clear_b(s32 arg0) {
     if (arg0 == 0) {
         memset(0, 0, 0x158);
         return 1;
@@ -174,12 +174,12 @@ s32 func_800252E4(s32 arg0) {
     return 0;
 }
 
-void func_80025318(s32 arg0) {
-    func_80024090();
-    func_800242D8(arg0);
+void char_anim_load_all(s32 arg0) {
+    char_anim_load();
+    char_anim_dma_load(arg0);
 }
 
-s32 func_80025344(void **arg0, void *arg1) {
+s32 char_draw(void **arg0, void *arg1) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -245,7 +245,7 @@ s32 func_80025344(void **arg0, void *arg1) {
     if (arg1 == NULL) {
         return 0;
     }
-    func_80025A0C(arg1);
+    char_anim_update_bones(arg1);
     temp_a0 = M2C_FIELD(arg1, u8 *, 0x150);
     temp_v1 = temp_a0 & 0xFF;
     var_s2 = 0;
@@ -438,7 +438,7 @@ block_44:
     mtx_set_elem(arg1, 0xC, mtx_get_elem(arg1, 0xC) + D_800A6F08);
     mtx_set_elem(arg1, 0xD, mtx_get_elem(arg1, 0xD) + D_800A6F0C);
     mtx_set_elem(arg1, 0xE, mtx_get_elem(arg1, 0xE) + D_800A6F10);
-    func_80024CBC(arg0, arg1, (M2C_FIELD(M2C_FIELD(arg1, void **, 0x130), f32 *, 0x54) * 8.0f) / temp_fs2, var_s3);
+    char_anim_display(arg0, arg1, (M2C_FIELD(M2C_FIELD(arg1, void **, 0x130), f32 *, 0x54) * 8.0f) / temp_fs2, var_s3);
     if (var_s2 & 0xFF) {
         temp_v1_20 = *arg0;
         *arg0 = temp_v1_20 + 8;
@@ -468,7 +468,7 @@ block_44:
     return 1;
 }
 
-s32 func_80025A0C(void *arg0) {
+s32 char_anim_update_bones(void *arg0) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -495,7 +495,7 @@ s32 func_80025A0C(void *arg0) {
 
     temp_s1 = M2C_FIELD(arg0, u16 *, 0x13A);
     if (M2C_FIELD(arg0, f32 *, 0x124) == 0.0f) {
-        func_8002456C(M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120), temp_s1, M2C_FIELD(arg0, u16 *, 0x13C), M2C_FIELD(arg0, s32 *, 0x12C));
+        char_anim_blend(M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120), temp_s1, M2C_FIELD(arg0, u16 *, 0x13C), M2C_FIELD(arg0, s32 *, 0x12C));
         temp_a2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120);
         var_a0 = temp_a2 * 2;
         var_a1 = 0;
@@ -565,7 +565,7 @@ s32 func_80025A0C(void *arg0) {
     return 1;
 }
 
-s32 func_80025CFC(void *arg0) {
+s32 char_anim_stub(void *arg0) {
     u16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u16 *, 0x13C) + 1;
@@ -577,7 +577,7 @@ s32 func_80025CFC(void *arg0) {
     return 1;
 }
 
-s32 func_80025D54(void *arg0, s32 arg1) {
+s32 ai_anim_set_attack(void *arg0, s32 arg1) {
     s32 var_a0;
     u16 temp_a3;
     u16 temp_v0;
@@ -597,7 +597,7 @@ s32 func_80025D54(void *arg0, s32 arg1) {
     return ((u8) M2C_FIELD(arg0, u8 *, 0x140) < temp_a0) & ((u32) (var_v1 & 0xFFFF) >= temp_a0);
 }
 
-s32 func_80025DC0(u16 arg0, void *arg1) {
+s32 char_anim_play(u16 arg0, void *arg1) {
     s32 temp_a2;
     s32 temp_a3;
     s32 temp_v1_2;
@@ -652,7 +652,7 @@ block_14:
     return var_v0;
 }
 
-s32 func_80025EB8(void *arg0, void *arg1) {
+s32 ai_turn_toward_dir(void *arg0, void *arg1) {
     f32 sp10;
     s32 sp14;
     f32 sp18;
@@ -686,28 +686,28 @@ s32 func_80025EB8(void *arg0, void *arg1) {
     return var_v0;
 }
 
-s32 func_80026018(f32 arg0, void *arg1) {
+s32 char_anim_get_speed(f32 arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xA4) = arg0;
     return 1;
 }
 
-s32 func_80026024(void) {
+s32 char_anim_nop(void) {
     return 1;
 }
 
-s32 func_8002602C(void *arg0) {
+s32 char_anim_lerp(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB8) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
     return 1;
 }
 
-void func_8002608C(void *arg0, f32 arg1) {
+void char_anim_get_frame(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = arg1;
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) * arg1);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
 }
 
-void func_800260B8(void *arg0) {
+void char_anim_align(void *arg0) {
     s32 sp28;
     M2C_UNK32 sp2C;
     s32 sp30;
@@ -720,10 +720,10 @@ void func_800260B8(void *arg0) {
     sp28 = 0;
     sp2C = 0x3F800000;
     sp30 = 0;
-    func_80023E30(sp28, sp2C, sp30, M2C_FIELD(arg0, f32 *, 0x80), M2C_FIELD(arg0, s32 *, 0x84), M2C_FIELD(arg0, f32 *, 0x88), arg0 + 0x98, arg0 + 0x40, 2);
+    vec3_rotate_toward(sp28, sp2C, sp30, M2C_FIELD(arg0, f32 *, 0x80), M2C_FIELD(arg0, s32 *, 0x84), M2C_FIELD(arg0, f32 *, 0x88), arg0 + 0x98, arg0 + 0x40, 2);
 }
 
-s32 func_800261B8(void *arg0, s32 arg1, u16 arg2) {
+s32 char_anim_play_blend(void *arg0, s32 arg1, u16 arg2) {
     f32 temp_fs0;
     f32 temp_ft0;
     f32 temp_ft0_2;
@@ -797,11 +797,11 @@ s32 func_800261B8(void *arg0, s32 arg1, u16 arg2) {
     return (var_a2 & 0xFFFF) != 0;
 }
 
-s32 func_8002640C(void) {
+s32 char_shadow_nop(void) {
     return 1;
 }
 
-void *func_80026414(void *arg0) {
+void *char_shadow_alloc_a(void *arg0) {
     M2C_UNK *var_a2;
     s16 var_a0;
     s32 temp_a1;
@@ -849,7 +849,7 @@ void *func_80026414(void *arg0) {
     return temp_v0;
 }
 
-void func_80026550(f32 arg4, f32 arg5, void *arg6) {
+void char_shadow_alloc_b(f32 arg4, f32 arg5, void *arg6) {
     M2C_UNK *var_a2;
     s16 var_a0;
     s32 temp_a1;
@@ -899,7 +899,7 @@ void func_80026550(f32 arg4, f32 arg5, void *arg6) {
     M2C_FIELD(temp_v0, f32 *, 0x78) = arg5;
 }
 
-void func_800266B4(f32 arg0, f32 arg1, f32 arg2, void *arg3) {
+void char_shadow_alloc_c(f32 arg0, f32 arg1, f32 arg2, void *arg3) {
     M2C_UNK *var_a2;
     s16 var_a0;
     s32 temp_a1;
@@ -949,7 +949,7 @@ void func_800266B4(f32 arg0, f32 arg1, f32 arg2, void *arg3) {
     M2C_FIELD(temp_v0, f32 *, 0x78) = arg2;
 }
 
-void func_80026820(void) {
+void cheat_flags_clear(void) {
     D_800E022C = 1;
     D_800E022D = 1;
     D_800E022E = 1;
@@ -958,7 +958,7 @@ void func_80026820(void) {
     D_800E0231 = 1;
 }
 
-void func_80026858(void) {
+void cheat_flags_init(void) {
     D_800E022C = 0;
     D_800E022D = 0;
     D_800E022E = 0;

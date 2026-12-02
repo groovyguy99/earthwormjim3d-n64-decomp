@@ -9,14 +9,14 @@ void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 s32 obj_anim_set_state(s32, void *);                     /* extern */
 s32 obj_hit_handler(s32, s16, s16, s32);              /* extern */
-s32 func_80027F8C(M2C_UNK, M2C_UNK);                /* extern */
-f32 func_8002BCA0(f32, f32);                        /* extern */
-f32 func_8002BFF8(f32, f32, f32 *, f32 *, f32 *, M2C_UNK); /* extern */
-M2C_UNK func_8002CC10(f32 *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
-f32 func_8002CEBC(f32, f32, f32 *, f32 *);          /* extern */
-s32 func_8002F0E0(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32); /* extern */
-s32 func_8003008C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_80031BCC(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
+s32 player_set_velocity(M2C_UNK, M2C_UNK);                /* extern */
+f32 collision_add(f32, f32);                        /* extern */
+f32 collision_test_sphere(f32, f32, f32 *, f32 *, f32 *, M2C_UNK); /* extern */
+M2C_UNK collision_transform_tri(f32 *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
+f32 collision_plane_dist(f32, f32, f32 *, f32 *);          /* extern */
+s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32); /* extern */
+s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
 f32 func_80038B60(M2C_UNK *, f32, f32, f32);        /* extern */
 f32 func_80038BFC(M2C_UNK *, f32, f32, f32);        /* extern */
 M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
@@ -996,7 +996,7 @@ block_42:
                                     }
                                 }
                                 if ((var_s0 | (((u32) (M2C_FIELD(temp_s2, s32 *, 0) * 2) >> 0x16) == 0x5F)) != 0) {
-                                    temp_v0_3 = func_8003008C(&sp490, 0, 0x3F800000, 0, 0);
+                                    temp_v0_3 = collision_resolve_obj(&sp490, 0, 0x3F800000, 0, 0);
                                     if (temp_v0_3 != 0) {
                                         temp_v0_4 = M2C_FIELD(temp_s2, u16 *, 0x5A);
                                         if (obj_hit_handler(temp_v0_3, (s16) ((s32) *(&D_800E7494 + (temp_v0_4 << 5)) * -1), (s16) temp_v0_4, ((s32) -(((temp_s2 - 0xC84) - M2C_FIELD(arg0, void **, 0xC0)) * 0xC30C30C3) >> 3) & 0xFFFF) & 0xFF) {
@@ -1011,7 +1011,7 @@ block_42:
                                 sp4A4 = M2C_FIELD(temp_s2, f32 *, 0x38);
                                 sp4A8 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                 spD0 = 2;
-                                func_80031BCC(&spB8, temp_s2 + 0x34, &sp490, 0x40000000, 0, 1, 0, 0);
+                                collision_sweep(&spB8, temp_s2 + 0x34, &sp490, 0x40000000, 0, 1, 0, 0);
                                 var_s3 = 0;
                                 if (spD4 != 0) {
                                     var_s1 = 0;
@@ -1110,7 +1110,7 @@ block_673:
                                         /* fallthrough */
                                     default:        /* switch 3 */
                                         M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) - 0.3f);
-                                        var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
+                                        var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
                                         if ((M2C_FIELD(temp_s2, f32 *, 0x38) - 3.0f) < var_fs2) {
                                             M2C_FIELD(temp_s2, s16 *, 0x5C) = (s16) ((u16) M2C_FIELD(temp_s2, s16 *, 0x5C) + 1);
                                             func_80072C8C((s32) &D_800D3720, (M2C_UNK *)0x259, 0x7F, 0x64, &D_800E9B90, spB54, temp_s2, (f32 *)4);
@@ -1379,7 +1379,7 @@ block_673:
                                 goto block_708;
                             case 0x29:              /* switch 1 */
                                 M2C_FIELD(temp_s2, f32 *, 0xA0) = 0.35f;
-                                var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0) + 2.2749999f;
+                                var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0) + 2.2749999f;
                                 temp_fv0_5 = M2C_FIELD(temp_s2, f32 *, 0x38);
                                 if (temp_fv0_5 < var_fs2) {
                                     if (M2C_FIELD(temp_s2, s16 *, 0x5C) == 0) {
@@ -1426,12 +1426,12 @@ block_250:
                             case 0x28:              /* switch 1 */
                                 M2C_FIELD(temp_s2, f32 *, 0xA0) = 0.35f;
                                 var_s0_3 = 0;
-                                var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0);
+                                var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0);
                                 if (M2C_FIELD(temp_s2, s16 *, 0x5C) != 0) {
                                     sp48 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                     sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                    if (func_8002F0E0(&sp48, 0x40400000, 0, temp_s2 + 0x5A, 1, 2) & 0xFF) {
+                                    if (collision_move_sphere(&sp48, 0x40400000, 0, temp_s2 + 0x5A, 1, 2) & 0xFF) {
                                         if (-M2C_FIELD(temp_s2, f32 *, 0x48) < (var_fs2 - M2C_FIELD(temp_s2, f32 *, 0x38))) {
                                             M2C_FIELD(temp_s2, u16 *, 0x54) = (u16) (M2C_FIELD(temp_s2, u16 *, 0x58) + 1);
                                         } else {
@@ -1490,7 +1490,7 @@ block_238:
                                 sp48 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                 sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                 sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                temp_v0_12 = func_8003008C(&sp48, 0, 0x40000000, 0, 0);
+                                temp_v0_12 = collision_resolve_obj(&sp48, 0, 0x40000000, 0, 0);
                                 if (temp_v0_12 != 0) {
                                     func_80072628(&D_800D3720, temp_s2);
                                     timer_set_mode(0);
@@ -1509,7 +1509,7 @@ block_238:
                                     sp4C = M2C_FIELD(temp_s2, f32 *, 0x38) + 3.2250001f;
                                     sp5B8 = 0x10;
                                     sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                    func_8002F0E0(&sp48, 0x41100000, 1, &sp5B8, 0, 2);
+                                    collision_move_sphere(&sp48, 0x41100000, 1, &sp5B8, 0, 2);
                                     timer_set_mode(0);
                                     func_80072628(&D_800D3720, temp_s2);
                                     temp_fv1_15 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s2, f32 *, 0x34);
@@ -1890,7 +1890,7 @@ block_653:
                                 goto block_364;
                             case 0x17:              /* switch 1 */
                                 M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) - 0.1f);
-                                var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0);
+                                var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0);
                                 if (M2C_FIELD(temp_s2, f32 *, 0x38) < var_fs2) {
                                     sp48 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
@@ -2010,7 +2010,7 @@ block_653:
                                 if (func_800455C0(temp_s2, 0x17) & 0xFF) {
                                     var_s5 = 1;
                                 }
-                                var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL) + 4.0f;
+                                var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL) + 4.0f;
                                 if ((var_s5 & 0xFF) || (var_v0_6 = var_s5 & 0xFF, (((u16) M2C_FIELD(temp_s2, u16 *, 0x58) < (u16) M2C_FIELD(temp_s2, u16 *, 0x54)) != 0))) {
                                     if (((u32) (M2C_BITWISE(s32, M2C_FIELD(temp_s2, f32 *, 0)) * 2) >> 0x16) != 0x5E) {
                                         func_80074F64(1, temp_s2, 4, 0);
@@ -2024,14 +2024,14 @@ block_653:
                                     }
                                     if (M2C_FIELD(temp_s2, s16 *, 0xA4) == -2) {
                                         var_a0_7 = 0;
-                                        if (!(func_80027F8C(1, 2) & 0xFF)) {
+                                        if (!(player_set_velocity(1, 2) & 0xFF)) {
                                             goto block_417;
                                         }
                                     } else {
                                         var_a0_7 = 1;
-                                        if (!(func_80027F8C(0, 2) & 0xFF)) {
+                                        if (!(player_set_velocity(0, 2) & 0xFF)) {
 block_417:
-                                            func_80027F8C(var_a0_7, 2);
+                                            player_set_velocity(var_a0_7, 2);
                                         }
                                     }
                                     goto block_708;
@@ -2054,7 +2054,7 @@ block_417:
                                         sp38 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                         sp3C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                         sp40 = M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                        if (func_8002F0E0(&sp38, 0x3F000000, 0, NULL, 1, 2) & 0xFF) {
+                                        if (collision_move_sphere(&sp38, 0x3F000000, 0, NULL, 1, 2) & 0xFF) {
                                             var_s5 = 1;
                                             M2C_FIELD(temp_s2, f32 *, 0x4C) = 0.0f;
                                             M2C_FIELD(temp_s2, f32 *, 0x48) = 0.0f;
@@ -2169,8 +2169,8 @@ block_457:
                                 }
                                 if (M2C_FIELD(temp_s2, s16 *, 0x5C) == 0) {
                                     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) - 0.3f);
-                                    var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0);
-                                    if ((var_fs2 == -10000.0f) && (func_8002BCA0(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C)) == -10000.0f)) {
+                                    var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), (f32 *) var_a0, temp_a1, &sp28, 0);
+                                    if ((var_fs2 == -10000.0f) && (collision_add(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C)) == -10000.0f)) {
                                         var_s5 = 1;
                                         goto block_496;
                                     }
@@ -2193,7 +2193,7 @@ block_464:
                                 sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                 sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                 sp6A0 = 2;
-                                func_80031BCC(&sp688, temp_s2 + 0x34, &sp5A8, 0x3FE00000, 0, 1, 0, 0);
+                                collision_sweep(&sp688, temp_s2 + 0x34, &sp5A8, 0x3FE00000, 0, 1, 0, 0);
                                 if (sp6A4 != 0) {
                                     var_s4_2 = 0;
                                     var_s1_5 = 0;
@@ -2235,7 +2235,7 @@ block_471:
                                 }
                                 var_a0_9 = temp_s2 + 4;
                                 if (M2C_FIELD(temp_s2, s16 *, 0x5C) == 1) {
-                                    temp_fv0_15 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), var_a0_9, &sp28, NULL);
+                                    temp_fv0_15 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), var_a0_9, &sp28, NULL);
                                     if (temp_fv0_15 == -10000.0f) {
                                         var_s5 = 1;
                                         goto block_496;
@@ -2402,7 +2402,7 @@ block_655:
                                     spA68 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                     goto block_652;
                                 }
-                                if (M2C_FIELD(temp_s2, f32 *, 0x38) < func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), D_800AF148, temp_a1, &sp28, 0)) {
+                                if (M2C_FIELD(temp_s2, f32 *, 0x38) < collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), D_800AF148, temp_a1, &sp28, 0)) {
                                     var_s5 = 1;
                                     spA60 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     var_a0_5 = 0x08350819;
@@ -2535,7 +2535,7 @@ block_554:
                                 if ((func_800455C0(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                 }
-                                var_fs2 = func_8002BFF8(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
+                                var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
                                 if ((M2C_FIELD(temp_s2, f32 *, 0x38) - 4.0f) < var_fs2) {
                                     if (M2C_FIELD(temp_s2, f32 *, 0x48) < -0.5f) {
                                         func_80072C8C((s32) &D_800D3720, (M2C_UNK *)0x8A, 0x7F, 0x64, &D_800E9B90, spB54, temp_s2, (f32 *)4);
@@ -3813,7 +3813,7 @@ loop_6:
                         sp68 = (f32) M2C_FIELD(temp_s0, s16 *, 0);
                         sp6C = (f32) M2C_FIELD(temp_s0, s16 *, 2);
                         sp70 = (f32) M2C_FIELD(temp_s0, s16 *, 4);
-                        temp_ft2 = func_8002CEBC(temp_fs1, temp_fs2, &sp48, &sp68) + M2C_FIELD(arg0, f32 *, 0xA4);
+                        temp_ft2 = collision_plane_dist(temp_fs1, temp_fs2, &sp48, &sp68) + M2C_FIELD(arg0, f32 *, 0xA4);
                         if (0 == 0) {
                             sp58 = sp48;
                             sp5C = sp4C;
@@ -3989,7 +3989,7 @@ void func_8007E340(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
     sp25F = arg4;
     arg2 += 0.5f;
     sp1F0 = 0;
-    temp_fv0 = func_8002BFF8(arg1, arg3, &sp1D0, (f32 *) &sp1F0) - 0.1f;
+    temp_fv0 = collision_test_sphere(arg1, arg3, &sp1D0, (f32 *) &sp1F0) - 0.1f;
     var_s6 = 0;
     temp_cond = temp_fv0 == 0.0f;
     sp267 = 0;
@@ -4037,9 +4037,9 @@ void func_8007E340(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
                     if (*temp_v0_2 != 0x47) {
                         sp19C = 0;
 block_36:
-                        func_8002CC10(temp_s0, sp274, &sp120, arg1, arg2, arg3);
+                        collision_transform_tri(temp_s0, sp274, &sp120, arg1, arg2, arg3);
                         var_s3 = 0;
-                        func_8002CC10(temp_s0, sp274, &sp130, arg1, (f32) M2C_FIELD(temp_s0, s16 *, 0xB2) - 2.4f, arg3);
+                        collision_transform_tri(temp_s0, sp274, &sp130, arg1, (f32) M2C_FIELD(temp_s0, s16 *, 0xB2) - 2.4f, arg3);
                         if ((var_s6 ^ 1) != 0) {
                             var_s4 = 0;
                             do {

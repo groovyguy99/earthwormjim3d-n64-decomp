@@ -55,20 +55,20 @@ M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_is_open(f32 **);                          /* extern */
 void *asset_table_lookup(s32);                           /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
-M2C_UNK func_80023E30(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32); /* extern */
-s32 func_80025D54(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK func_80025DC0(M2C_UNK, f32 *);              /* extern */
-M2C_UNK func_80025EB8(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_80026018(f32, f32 *, f32 *);           /* extern */
-M2C_UNK func_8002608C(f32 *, f32);                  /* extern */
-M2C_UNK func_800260B8(f32 *, M2C_UNK *);            /* extern */
-s32 func_800261B8(f32 *, M2C_UNK, M2C_UNK, f32 *);  /* extern */
-s32 func_8002B1CC(f32 **, M2C_UNK);                 /* extern */
-f32 func_8002BFF8(f32, f32, f32 *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_8003008C(f32 *, f32 *, f32, f32 *, s32); /* extern */
-s32 func_80030484(M2C_UNK, f32 *, f32 *, M2C_UNK, s32); /* extern */
-s32 func_800316A0(f32, f32, f32);                   /* extern */
-M2C_UNK func_80031BCC(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32); /* extern */
+M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32); /* extern */
+s32 ai_anim_set_attack(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK char_anim_play(M2C_UNK, f32 *);              /* extern */
+M2C_UNK ai_turn_toward_dir(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK char_anim_get_speed(f32, f32 *, f32 *);           /* extern */
+M2C_UNK char_anim_get_frame(f32 *, f32);                  /* extern */
+M2C_UNK char_anim_align(f32 *, M2C_UNK *);            /* extern */
+s32 char_anim_play_blend(f32 *, M2C_UNK, M2C_UNK, f32 *);  /* extern */
+s32 player_init(f32 **, M2C_UNK);                 /* extern */
+f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK collision_resolve_obj(f32 *, f32 *, f32, f32 *, s32); /* extern */
+s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32); /* extern */
+s32 collision_move_slide(f32, f32, f32);                   /* extern */
+M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32); /* extern */
 M2C_UNK func_80039C44(f32 **, f32, f32, f32 **, f32 **); /* extern */
 M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 M2C_UNK func_800454A8(f32 **);                      /* extern */
@@ -296,8 +296,8 @@ void enemy_ai_01(f32 **arg0) {
         }
         M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u8 *, 0x138) = 0xFF;
         M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) | 1);
-        func_80025DC0(2, M2C_FIELD(arg0, f32 **, 0));
-        if (func_8002B1CC(arg0, 0) & 0xFF) {
+        char_anim_play(2, M2C_FIELD(arg0, f32 **, 0));
+        if (player_init(arg0, 0) & 0xFF) {
             M2C_FIELD(arg0, u16 *, 0xAA) = 0U;
         }
     }

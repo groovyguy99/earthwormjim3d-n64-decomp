@@ -3,7 +3,7 @@
 M2C_UNK vec3_cross(f32 *, f32 *, s32 *);         /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 
-void func_80023E30(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 *arg6, void *arg7, s32 arg8) {
+void vec3_rotate_toward(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 *arg6, void *arg7, s32 arg8) {
     f32 sp10;
 
     if (arg1 > 0.9f) {

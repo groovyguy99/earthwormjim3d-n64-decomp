@@ -21,8 +21,8 @@ M2C_UNK camera_paths_load(s16);                         /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
 M2C_UNK hud_set_viewport();                            /* extern */
 M2C_UNK backdrop_load(s16);                         /* extern */
-M2C_UNK func_80026858();                            /* extern */
-M2C_UNK func_80032330(s16 *, M2C_UNK);              /* extern */
+M2C_UNK cheat_flags_init();                            /* extern */
+M2C_UNK collision_find_floor(s16 *, M2C_UNK);              /* extern */
 M2C_UNK func_800374D0(M2C_UNK);                     /* extern */
 M2C_UNK func_80037708();                            /* extern */
 s32 func_80037904(M2C_UNK, M2C_UNK);                /* extern */
