@@ -4,7 +4,7 @@
 s32 __osPfsSelectBank(void *, s32);                     /* extern */
 s32 __osContRamRead(s32, s32, u16, u8 *);             /* extern */
 s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
-M2C_UNK __osContDataCrc(u8 *, u8 *, M2C_UNK);         /* extern */
+M2C_UNK bcopy(u8 *, u8 *, M2C_UNK);         /* extern */
 s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
 s32 osGetCount();                                   /* extern */
 extern s32 D_800B0C90;

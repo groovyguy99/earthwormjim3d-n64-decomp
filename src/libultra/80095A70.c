@@ -1,7 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 __osProbeTLB();                                /* extern */
+
+extern u32 __osProbeTLB(void *);
 extern u8 D_800E016C;
 extern u8 D_800E0D68;
 void __osSiGetAccess(void);
@@ -19,4 +20,12 @@ s32 osContSetCh(u8 ch) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095A70", osVirtualToPhysical);
+u32 osVirtualToPhysical(void *addr) {
+    if ((u32)addr - 0x80000000 < 0x20000000) {
+        return (u32)addr & 0x1FFFFFFF;
+    } else if ((u32)addr - 0xA0000000 < 0x20000000) {
+        return (u32)addr & 0x1FFFFFFF;
+    } else {
+        return __osProbeTLB(addr);
+    }
+}

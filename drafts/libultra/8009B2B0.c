@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 __osContDataCrc(s32 arg0, s32 arg1, s32 arg2) {
+s32 bcopy(s32 arg0, s32 arg1, s32 arg2) {
     s16 temp_v0_11;
     s16 temp_v0_3;
     s16 temp_v1;

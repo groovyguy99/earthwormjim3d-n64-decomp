@@ -4,7 +4,7 @@ M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK __osSiRawStartDma(M2C_UNK, s8 *);               /* extern */
 M2C_UNK __osSiGetAccess(u32);                         /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
-M2C_UNK __osContDataCrc(M2C_UNK, s8 *, M2C_UNK);      /* extern */
+M2C_UNK bcopy(M2C_UNK, s8 *, M2C_UNK);      /* extern */
 s32 __osContAddressCrc(u32);                             /* extern */
 s32 __osPfsLastChannel(M2C_UNK);                         /* extern */
 u32 __osPfsGetStatus(s32, s32);                        /* extern */
@@ -60,7 +60,7 @@ block_7:
         }
         M2C_FIELD(var_s0, s8 *, 4) = (s8) (temp_s6 >> 3);
         M2C_FIELD(var_s0, s8 *, 5) = (s8) (__osContAddressCrc(temp_s6) | sp14);
-        __osContDataCrc(arg3, var_s0 + 6, 0x20);
+        bcopy(arg3, var_s0 + 6, 0x20);
         __osSiRawStartDma(1, &D_800E9D50);
         temp_s2 = __osPfsLastChannel(arg3);
         osRecvMesg(arg0, 0, 1);

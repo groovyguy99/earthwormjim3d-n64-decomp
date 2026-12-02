@@ -3,7 +3,7 @@
 s32 __osPfsSelectBank(void *, s32);                     /* extern */
 s32 __osContRamRead(s32, s32, u16, u8 *);             /* extern */
 s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
-M2C_UNK __osContDataCrc(u8 *, u8 *, M2C_UNK);         /* extern */
+M2C_UNK bcopy(u8 *, u8 *, M2C_UNK);         /* extern */
 s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
 s32 osGetCount();                                   /* extern */
 extern s32 D_800B0C90;
@@ -340,7 +340,7 @@ block_11:
                 return var_v0;
             }
 block_15:
-            __osContDataCrc(var_a0, arg0 + 0xC, 0x20);
+            bcopy(var_a0, arg0 + 0xC, 0x20);
             M2C_FIELD(arg0, s32 *, 0x4C) = (s32) M2C_FIELD(var_s1, u8 *, 0x1B);
             temp_v1 = M2C_FIELD(var_s1, u8 *, 0x1A);
             M2C_FIELD(arg0, s32 *, 0x50) = 0x10;
@@ -412,7 +412,7 @@ s32 __osPfsReadWriteFile(void *arg0, u8 *arg1, s32 arg2, u8 arg3) {
     u8 var_v1_2;
 
     if (!(arg2 & 0xFF) && ((arg3 & 0xFF) == D_800B0C94) && (M2C_FIELD(arg0, s32 *, 8) == D_800B0C90)) {
-        __osContDataCrc(&D_800E9818, (u8 *)0x100);
+        bcopy(&D_800E9818, (u8 *)0x100);
         return 0;
     }
     if ((M2C_FIELD(arg0, u8 *, 0x65) == 0) || (var_v0 = __osPfsSelectBank(arg0, 0), (var_v0 == 0))) {
@@ -499,7 +499,7 @@ loop_13:
                 }
 block_31:
                 D_800B0C94 = arg3;
-                __osContDataCrc(arg1, &D_800E9818, 0x100);
+                bcopy(arg1, &D_800E9818, 0x100);
                 var_v0 = 0;
                 D_800B0C90 = M2C_FIELD(arg0, s32 *, 8);
                 /* Duplicate return node #32. Try simplifying control flow for better match */

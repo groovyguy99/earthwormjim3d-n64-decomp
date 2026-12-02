@@ -4,7 +4,7 @@ M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK __osSiRawStartDma(M2C_UNK, s8 *);               /* extern */
 M2C_UNK __osSiGetAccess();                            /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
-M2C_UNK __osContDataCrc(s8 *, s32, M2C_UNK);          /* extern */
+M2C_UNK bcopy(s8 *, s32, M2C_UNK);          /* extern */
 s32 __osContAddressCrc(u32);                             /* extern */
 s32 __osPfsLastChannel(s8 *);                            /* extern */
 u32 __osPfsGetStatus(s32, s32);                        /* extern */
@@ -76,7 +76,7 @@ block_15:
             goto block_16;
         }
     } else {
-        __osContDataCrc(temp_s2, sp14, 0x20);
+        bcopy(temp_s2, sp14, 0x20);
 block_16:
         if (var_s1 == 4) {
             var_s5 -= 1;

@@ -1,27 +1,69 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 __osSpDeviceBusy();                      /* extern */
-s32 __osSpRawStartDma(M2C_UNK, M2C_UNK, M2C_UNK *, s32); /* extern */
-s32 __osSpSetPc(s32);                               /* extern */
-M2C_UNK __osSpSetStatus(M2C_UNK);                   /* extern */
-M2C_UNK __osContDataCrc(M2C_UNK *, M2C_UNK);          /* extern */
-s32 osVirtualToPhysical(s32);                       /* extern */
-M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK);      /* extern */
-extern M2C_UNK D_800CDF80;
-extern s32 D_800CDF84;
-extern s32 D_800CDF90;
-extern s32 D_800CDF98;
-extern s32 D_800CDF9C;
-extern s32 D_800CDFA0;
-extern s32 D_800CDFA8;
-extern s32 D_800CDFAC;
-extern s32 D_800CDFB0;
-extern s32 D_800CDFB8;
-extern s32 D_800CDFBC;
-extern M2C_UNK D_A0000000;
+typedef struct {
+    u32 type;
+    u32 flags;
+    u64 *ucode_boot;
+    u32 ucode_boot_size;
+    u64 *ucode;
+    u32 ucode_size;
+    u64 *ucode_data;
+    u32 ucode_data_size;
+    u64 *dram_stack;
+    u32 dram_stack_size;
+    u64 *output_buff;
+    u64 *output_buff_size;
+    u64 *data_ptr;
+    u32 data_size;
+    u64 *yield_data_ptr;
+    u32 yield_data_size;
+} SpLTask;
+extern SpLTask D_800CDF80;
+extern void bcopy(void *, void *, s32);
+extern u32 osVirtualToPhysical(void *);
+extern void osWritebackDCache(void *, s32);
+extern void __osSpSetStatus(u32);
+extern s32 __osSpSetPc(u32);
+extern s32 __osSpRawStartDma(s32, u32, void *, u32);
+extern s32 __osSpDeviceBusy(void);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C2B0", osSpTaskLoad);
+#define _osVirtualToPhysical(ptr) if (ptr != 0) { ptr = (void *)osVirtualToPhysical(ptr); }
+
+static __inline__ SpLTask *_VirtualToPhysicalTask(SpLTask *intp) {
+    SpLTask *tp = &D_800CDF80;
+    bcopy(intp, tp, sizeof(SpLTask));
+    _osVirtualToPhysical(tp->ucode);
+    _osVirtualToPhysical(tp->ucode_data);
+    _osVirtualToPhysical(tp->dram_stack);
+    _osVirtualToPhysical(tp->output_buff);
+    _osVirtualToPhysical(tp->output_buff_size);
+    _osVirtualToPhysical(tp->data_ptr);
+    _osVirtualToPhysical(tp->yield_data_ptr);
+    return tp;
+}
+
+void osSpTaskLoad(SpLTask *intp) {
+    SpLTask *tp = _VirtualToPhysicalTask(intp);
+    if (tp->flags & 1) {
+        tp->ucode_data = tp->yield_data_ptr;
+        tp->ucode_data_size = tp->yield_data_size;
+        intp->flags &= ~1;
+        if (tp->flags & 4) {
+            tp->ucode = (u64 *)*(volatile u32 *)(((u32)intp->yield_data_ptr + 0xC00 - 4) | 0xA0000000);
+        }
+    }
+    osWritebackDCache(tp, sizeof(SpLTask));
+    __osSpSetStatus(0x2B00);
+    while (__osSpSetPc(0x04001000) == -1) {
+    }
+    while (__osSpRawStartDma(1, 0x04001000 - sizeof(SpLTask), tp, sizeof(SpLTask)) == -1) {
+    }
+    while (__osSpDeviceBusy()) {
+    }
+    while (__osSpRawStartDma(1, 0x04001000, tp->ucode_boot, tp->ucode_boot_size) == -1) {
+    }
+}
 
 void osSpTaskStartGo(void) {
     do {
