@@ -7,7 +7,7 @@ extern s32 D_800D27B4;
 void *is_proutSyncPrintf(void *, const char *, u32);
 void *proutSyncPrintf(void *, const char *, u32);
 s32 _Printf(void *, void *, const char *, va_listX);
-s32 __osRdbSend(u8 *, s32, M2C_UNK);              /* extern */
+u32 __osRdbSend(u8 *, u32, u32);
 extern s32 *D_800AF840;
 extern s32 *D_800AF844;
 extern s32 *D_800AF848;
@@ -33,4 +33,10 @@ void isPrintf(s32 arg0, ...) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096740", proutSyncPrintf);
+void *proutSyncPrintf(void *str, const char *buf, u32 n) {
+    u32 sent = 0;
+    while (sent < n) {
+        sent += __osRdbSend((u8 *)buf + sent, n - sent, 1);
+    }
+    return (void *)1;
+}
