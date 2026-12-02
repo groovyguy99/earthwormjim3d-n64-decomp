@@ -48,6 +48,11 @@ void func_800637F0(void) {
     func_80063044(D_800AF154 + 0x174, 0, 1, D_800AF154);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", func_8006381C);
+s32 func_8006381C(s16 arg0) {
+    if (arg0 < 0) {
+        return 0;
+    }
+    return *(u8 *)(arg0 * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", func_80063854);

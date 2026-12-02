@@ -13,3 +13,4 @@ asm/
 assets/
 
 tools/pylib/
+astemp_*.s
