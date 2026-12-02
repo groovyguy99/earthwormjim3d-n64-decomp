@@ -86,6 +86,9 @@ def apply(txt, names):
                 s = s.replace("extern extern ", "extern ")
             elif s.startswith("static ") and "(" not in s:
                 s = "extern " + s[7:]
+            if s.startswith("typedef ") and s.endswith(";") and s.count("{") == s.count("}"):
+                decls.append(s)  # one-line typedef from a manual match
+                continue
             if "{" in s or "}" in s or s.startswith(("0x", "-")) or s in decls:
                 continue
             ids = re.findall(r"\b(func_[0-9A-F]{8}|D_[0-9A-F]{8})\s*[\(\[;]", s)

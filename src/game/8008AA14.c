@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { f32 x, y, z; } ADF8Vec;
+
 f32 func_8008D1F8(s32 *arg0);                       /* static */
 
 void func_8008BD8C();
@@ -111,9 +113,39 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA58);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA90);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008ABC0);
+f32 func_8008ABC0(f32 *m, f32 x, f32 y, f32 z) {
+    f32 rz;
+    f32 ry;
+    f32 rw;
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AC9C);
+    rz = x * m[2] + y * m[6] + z * m[10] + m[14];
+    ry = x * m[1] + y * m[5] + z * m[9] + m[13];
+    rw = x * m[3] + y * m[7] + z * m[11] + m[15];
+    if (rw != 0.0f) {
+        if (rz < -1.0f) {
+            ry = -ry;
+        }
+        return ry / rw;
+    }
+    return 1.0f;
+}
+
+f32 func_8008AC9C(f32 *m, f32 x, f32 y, f32 z) {
+    f32 rz;
+    f32 ry;
+    f32 rw;
+
+    rz = x * m[2] + y * m[6] + z * m[10] + m[14];
+    ry = x * m[0] + y * m[4] + z * m[8] + m[12];
+    rw = x * m[3] + y * m[7] + z * m[11] + m[15];
+    if (rw != 0.0f) {
+        if (rz < -1.0f) {
+            ry = -ry;
+        }
+        return ry / rw;
+    }
+    return 1.0f;
+}
 
 void func_8008AD78(f32 *arg0, f32 *arg1, f32 *arg2) {
     f32 v[3];
@@ -126,7 +158,15 @@ void func_8008AD78(f32 *arg0, f32 *arg1, f32 *arg2) {
     arg0[2] = v[2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008ADF8);
+ADF8Vec *func_8008ADF8(ADF8Vec *arg0, f32 *m, ADF8Vec *v) {
+    ADF8Vec r;
+
+    r.x = v->x * m[0] + v->y * m[4] + v->z * m[8] + m[12];
+    r.y = v->x * m[1] + v->y * m[5] + v->z * m[9] + m[13];
+    r.z = v->x * m[2] + v->y * m[6] + v->z * m[10] + m[14];
+    *arg0 = r;
+    return arg0;
+}
 
 f32 *func_8008AEC8(f32 *arg0, f32 *arg1, f32 *arg2) {
     arg0[0] = arg1[1] * arg2[2] - arg1[2] * arg2[1];
