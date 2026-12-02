@@ -53,11 +53,18 @@ progress:
 clean:
 	rm -rf build
 
+# units assembled without delay-slot filling (original toolchain did not reorder)
+NOREORDER := build/src/game/8008AA14.o build/src/libultra/8008EB30.o build/src/libultra/8008EF50.o build/src/libultra/8008F6B0.o
+$(NOREORDER): ASFLAGS += -O0
+# units whose .text does not start on a 16-byte boundary
+UNALIGNED := build/src/game/8008AA14.o
+
 build/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -S -o build/$*.c.s $<
 	$(PYTHON) tools/asmfix.py build/$*.c.s
 	$(AS) $(ASFLAGS) -o $@ build/$*.c.s
+	$(if $(filter $@,$(UNALIGNED)),$(CROSS)objcopy --set-section-alignment .text=4 $@)
 
 build/%.o: %.s
 	@mkdir -p $(dir $@)

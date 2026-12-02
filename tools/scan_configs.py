@@ -26,6 +26,7 @@ LAST_ERR = ""
 FIXED = {}
 LAST_RODATA = False
 LAST_LINKED = False
+ASFLAGS = os.environ.get("SCAN_ASFLAGS", "")
 PRELUDE = (
         "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\n#include \"ultra_stub.h\"\n")
 NEAR = {}
@@ -170,7 +171,7 @@ def build(cc, opt, cfile, vaddr=None):
             ERRORS.append((cfile, r.stderr.strip().splitlines()[:3]))
         return None
     subprocess.run(["python3", f"{ROOT}/tools/asmfix.py", sfile])
-    r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -no-pad-sections "
+    r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 {ASFLAGS} -no-pad-sections "
                        f"-o {ofile} {sfile}", shell=True, capture_output=True, text=True)
     if r.returncode:
         return None
@@ -205,7 +206,7 @@ def build(cc, opt, cfile, vaddr=None):
         s2 = sfile + ".pad.s"
         src = open(sfile).read()
         open(s2, "w").write(re.sub(r"(\.text\s*\n)", r"\1\t.space " + str(pad) + "\n", src, count=1))
-        r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -no-pad-sections -o {ofile}.p.o {s2}",
+        r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 {ASFLAGS} -no-pad-sections -o {ofile}.p.o {s2}",
                            shell=True, capture_output=True, text=True)
         r = subprocess.run(["mips-linux-gnu-ld", "-EB", "-Ttext", hex(vaddr & ~0xF), "-e", "0", "--no-check-sections",
                             "-o", ofile + ".p.elf", ofile + ".p.o"] + defs, capture_output=True, text=True)
