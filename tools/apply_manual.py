@@ -29,8 +29,14 @@ for n in names:
         continue
     txt = open(cand).read()
     m = re.search(r"^[A-Za-z_][^;\n]*\b%s\s*\([^;]*\)\s*\{" % n, txt, re.M)
-    decls = [l.strip() for l in txt[:m.start()].splitlines() if l.strip() and not l.startswith("//")]
-    body = txt[m.start():].strip()
+    pre = txt[:m.start()]
+    # helper function definitions (e.g. permuter inline_fn) travel with the body, not the decls
+    helpers = [h.group(0) for h in re.finditer(r"^static\b[^;{]*\([^;{]*\)\s*\{.*?^\}", pre, re.M | re.S)]
+    for h in helpers:
+        pre = pre.replace(h, "")
+    decls = [l.strip() for l in pre.splitlines() if l.strip() and not l.startswith("//")]
+    body = "\n\n".join([h.replace("static inline", "static __inline__") for h in helpers]
+                       + [txt[m.start():].strip()])
     path = srcs[n]
     old = open(path).read()
     # names the manual file (re)declares: drop the src file's own declarations of them

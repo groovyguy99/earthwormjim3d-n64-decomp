@@ -105,7 +105,7 @@ def main():
         body = txt[m.start():] if m else txt
         # keep permuter-created inline helpers (renamed per function to avoid clashes)
         helpers = re.findall(r"^inline [^\n]*\binline_fn\w*\s*\([^)]*\)\s*\{.*?^\}\n", txt[:m.start()] if m else "", re.M | re.S)
-        out_txt = "".join("static " + h + "\n" for h in helpers) + body
+        out_txt = "".join("static " + re.sub(r"^inline\b", "__inline__", h) + "\n" for h in helpers) + body
         out_txt = re.sub(r"\binline_fn(\w*)", lambda mm: f"inline_fn{mm.group(1)}_{f}", out_txt)
         open(f"work/manual/{f}.c", "w").write(out_txt)
         print(f"{f}: PERM MATCH")

@@ -101,9 +101,11 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA14);
+void *func_8008AA14(void) { u32 v = D_800DFB00; u32 r = v & 7; if (r != 0) { v += 8 - r; } return (u8 *)&D_80165800 + v; }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA40);
+void func_8008AA40(s32 arg0) {
+    D_800DFB00 = arg0 - (s32)&D_80165800;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA58);
 
