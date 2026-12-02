@@ -119,6 +119,21 @@ def symtypes():
     return _SYMTYPES
 
 
+def externize(header):
+    """Turn file-scope data definitions in a draft header into extern declarations
+    (the data lives elsewhere in the ROM; only the function is being compiled)."""
+    out = []
+    for l in header.split("\n"):
+        s = l.strip()
+        if re.match(r"^(static\s+)?[A-Za-z_][\w\s\*]*\b(D_[0-9A-F]{8}|jtbl_\w+)(\[[^\]]*\])*\s*=", s) and s.endswith(";"):
+            s = "extern " + re.sub(r"^static\s+", "", s.split("=")[0].strip()) + ";"
+            l = s.replace("extern extern ", "extern ")
+        elif re.match(r"^static\s+[A-Za-z_][\w\s\*]*\bD_[0-9A-F]{8}(\[[^\]]*\])*\s*;", s):
+            l = "extern " + s[7:]
+        out.append(l)
+    return "\n".join(out)
+
+
 def autofix(header, body, err):
     """Apply mechanical fixes for common m2c-draft compile errors. Returns new header or None."""
     h = header
@@ -201,6 +216,7 @@ def main():
     results = {k: [0, 0, 0, []] for k in configs}  # compiled, exact, size-ok
     for i, (name, header, body) in enumerate(cands):
         cfile = f"{W}/{name}.c"
+        header = externize(header)
         open(cfile, "w").write(header + "\n" + body + "\n")
         rom, size, masks = info[name]
         orig = ROM[rom:rom + size]

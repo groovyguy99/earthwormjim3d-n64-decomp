@@ -1,5 +1,19 @@
 #include "common.h"
 
+#include "m2c_macros.h"
+M2C_UNK func_8004DDD8(void *, M2C_UNK);             /* extern */
+M2C_UNK func_80053B9C(void *);                      /* extern */
+M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
+M2C_UNK func_80054E28(void *);                      /* extern */
+extern s32 D_800E0534;
+extern s32 D_800A6EF0;
+extern u8 D_800A6EF4;
+extern s32 D_800A6EF8;
+extern f32 D_800A6EFC;
+extern f32 D_800AF164;
+extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
+extern M2C_UNK D_800E9B10;
+
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80037C20);
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80037E78);
@@ -9,7 +23,17 @@ void func_80038538(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038540);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003892C);
+void func_8003892C(void *arg0) {
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 0, -func_80088944(&D_800E9B10, 0));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 4, func_80088944(&D_800E9B10, 1));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 8, -func_80088944(&D_800E9B10, 2));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 1, -func_80088944(&D_800E9B10, 4));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 5, func_80088944(&D_800E9B10, 5));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 9, -func_80088944(&D_800E9B10, 6));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 2, -func_80088944(&D_800E9B10, 8));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 6, func_80088944(&D_800E9B10, 9));
+    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 0xA, -func_80088944(&D_800E9B10, 0xA));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038A58);
 
