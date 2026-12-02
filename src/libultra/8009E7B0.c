@@ -1,5 +1,43 @@
 #include "common.h"
 
+#include "m2c_macros.h"
+s32 func_800962E0(void *, s32, M2C_UNK);            /* extern */
+M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK func_800A0468(s32 *, s32, M2C_UNK, s32);    /* extern */
+M2C_UNK func_800A0520(u32, u32);                    /* extern */
+M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
+s32 func_800A0860(u32, s32);                        /* extern */
+s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
+extern s32 D_800E0428;
+extern u8 D_800E042C;
+extern s16 D_800E042E;
+extern s32 D_800E0434;
+extern s32 D_800E0438;
+extern s32 D_800E043C;
+extern s32 D_800E0440;
+extern s16 D_800E0444;
+extern s32 D_800E0448;
+extern s32 D_800E044C;
+extern s32 D_800E0450;
+extern s16 D_800E0454;
+extern s32 D_800E0458;
+extern s32 D_800E045C;
+extern s32 D_800E0460;
+extern s16 D_800E0464;
+extern s32 D_800E0468;
+extern s32 D_800E046C;
+extern s32 D_800E0470;
+extern s16 D_800E0474;
+extern s32 D_800E0478;
+extern s32 D_800E047C;
+extern s32 D_800E0480;
+extern s16 D_800E0484;
+extern s32 D_800E0488;
+extern s32 D_800E048C;
+extern s32 D_800E0490;
+extern s16 D_800E0494;
+extern s32 D_800E0498;
+
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E7B0);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E7F0);
@@ -14,7 +52,9 @@ INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EA00);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EC24);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EC7C);
+s32 func_8009EC7C(void) {
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EC84);
 

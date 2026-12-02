@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Compile every m2c draft function standalone under several compiler configs and count
+how many match the original bytes (relocated immediates masked). Used to identify the
+original compiler/flags. Run inside the container from the project root:
+    python3 tools/scan_configs.py [--max-size 0x200] [--only kmc:-O2] [--list]
+Works in /tmp (EGCS's cpp fails on the Windows bind mount with 'Value too large').
+"""
+import argparse, glob, os, re, shutil, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+W = "/tmp/scan"
+
+CONFIGS = {
+    "kmc:-O2": ("gcc-2.7.2", "-O2"),
+    "kmc:-O2-nosched1": ("gcc-2.7.2", "-O2 -fno-schedule-insns"),
+    "kmc:-O1": ("gcc-2.7.2", "-O1"),
+    "kmc:-O3": ("gcc-2.7.2", "-O3"),
+    "egcs:-O2": ("egcs", "-O2"),
+    "egcs:-O2-nosched1": ("egcs", "-O2 -fno-schedule-insns"),
+    "egcs:-O1": ("egcs", "-O1"),
+}
+
+ERRORS = None
+ROM = open("baserom.z64", "rb").read()
+
+
+def asm_info():
+    """func -> (rom, size, mask list)"""
+    info = {}
+    for path in glob.glob("asm/nonmatchings/**/*.s", recursive=True):
+        name = os.path.splitext(os.path.basename(path))[0]
+        rom = None
+        masks = []
+        for line in open(path):
+            m = re.match(r"\s*/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+(\S+)\s*(.*)", line)
+            if not m:
+                continue
+            if rom is None:
+                rom = int(m.group(1), 16)
+            op, args = m.group(4), m.group(5)
+            if "%hi" in args or "%lo" in args or "%gp_rel" in args:
+                masks.append(0xFFFF0000)
+            elif op in ("jal", "j") and not args.startswith("."):
+                masks.append(0xFC000000)
+            else:
+                masks.append(0xFFFFFFFF)
+        if rom is not None:
+            info[name] = (rom, len(masks) * 4, masks)
+    return info
+
+
+FUNC_RE = re.compile(r"^[A-Za-z_][^;{}()]*?\b(func_[0-9A-F]{8})\s*\([^;]*\)\s*\{\s*$", re.M)
+
+
+def split_draft(txt):
+    starts = [(m.start(), m.group(1)) for m in FUNC_RE.finditer(txt)]
+    if not starts:
+        return txt, []
+    header = txt[:starts[0][0]]
+    funcs = []
+    for i, (pos, name) in enumerate(starts):
+        end = re.compile(r"^\}\s*$", re.M).search(txt, pos)
+        if not end:
+            continue
+        funcs.append((name, txt[pos:end.end()]))
+    # strip any stray function bodies out of the header, keep only declarations
+    return header, funcs
+
+
+def build(cc, opt, cfile):
+    sfile = cfile[:-2] + ".s"
+    ofile = cfile[:-2] + ".o"
+    ccdir = f"{ROOT}/tools/compilers/{cc}"
+    r = subprocess.run(f"{ccdir}/gcc -B {ccdir}/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin "
+                       f"-I{W}/include -I{W}/src -D_LANGUAGE_C -D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -include {W}/include/scan_prelude.h {opt} "
+                       f"-S -o {sfile} {cfile}", shell=True, capture_output=True, text=True)
+    if r.returncode:
+        if ERRORS is not None:
+            ERRORS.append((cfile, r.stderr.strip().splitlines()[:3]))
+        return None
+    r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -no-pad-sections "
+                       f"-o {ofile} {sfile}", shell=True, capture_output=True, text=True)
+    if r.returncode:
+        return None
+    subprocess.run(f"mips-linux-gnu-objcopy -O binary -j .text {ofile} {ofile}.bin", shell=True)
+    return open(f"{ofile}.bin", "rb").read()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-size", type=lambda s: int(s, 0), default=0x400)
+    ap.add_argument("--only")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--json")
+    ap.add_argument("--configs", help="comma list of config keys")
+    ap.add_argument("--errors", type=int, default=0)
+    args = ap.parse_args()
+    global ERRORS
+    if args.errors:
+        ERRORS = []
+
+    shutil.rmtree(W, ignore_errors=True)
+    shutil.copytree("include", f"{W}/include")
+    open(f"{W}/include/scan_prelude.h", "w").write(
+        "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\ntypedef s32 OSMesgQueue; typedef s32 OSMesg; typedef s32 OSThread;\n"
+        "typedef s32 OSTime; typedef s32 OSIntMask; typedef s32 OSPri; typedef s32 OSId; typedef s32 OSTimer;\n"
+        "typedef s32 OSIoMesg; typedef s32 OSPiHandle; typedef s32 OSEvent; typedef s32 OSContStatus; typedef s32 OSContPad;\n"
+        "typedef s32 OSTask; typedef s32 OSScTask; typedef s32 __OSEventState; typedef s32 OSViMode; typedef s32 OSMesgHdr;\n"
+        "typedef s32 __OSThreadTail; typedef s32 __OSTranxInfo; typedef s32 OSPfs; typedef s32 Gfx; typedef s32 Mtx; typedef s32 Vp;\n")
+    os.makedirs(f"{W}/src")
+    for h in glob.glob("src/**/*.h", recursive=True):
+        os.makedirs(os.path.dirname(f"{W}/{h}"), exist_ok=True)
+        shutil.copy(h, f"{W}/{h}")
+    info = asm_info()
+
+    cands = []
+    for path in sorted(glob.glob("drafts/**/*.c", recursive=True)):
+        header, funcs = split_draft(open(path).read())
+        for name, body in funcs:
+            if name in info and info[name][1] <= args.max_size:
+                cands.append((name, header, body))
+    print(f"{len(cands)} candidate functions", flush=True)
+
+    configs = {k: v for k, v in CONFIGS.items() if not args.only or k == args.only}
+    if args.configs:
+        configs = {k: CONFIGS[k] for k in args.configs.split(",")}
+    results = {k: [0, 0, 0, []] for k in configs}  # compiled, exact, size-ok
+    for i, (name, header, body) in enumerate(cands):
+        cfile = f"{W}/{name}.c"
+        open(cfile, "w").write(header + "\n" + body + "\n")
+        rom, size, masks = info[name]
+        orig = ROM[rom:rom + size]
+        for k, (cc, opt) in configs.items():
+            blob = build(cc, opt, cfile)
+            if blob is None:
+                continue
+            results[k][0] += 1
+            # the function is the only one in the file; trailing padding may follow
+            got = blob[:size]
+            if len(blob.rstrip(b"\0")) <= size and len(blob) >= size - 8:
+                results[k][2] += 1
+            ok = len(got) == size and all(
+                (int.from_bytes(got[j * 4:j * 4 + 4], "big") & masks[j]) ==
+                (int.from_bytes(orig[j * 4:j * 4 + 4], "big") & masks[j]) for j in range(size // 4))
+            if ok:
+                results[k][1] += 1
+                results[k][3].append(name)
+        if i % 25 == 0:
+            print(i, {k: v[:3] for k, v in results.items()}, flush=True)
+    if args.json:
+        import json
+        per = {}
+        for k, v in results.items():
+            for n in v[3]:
+                per.setdefault(n, []).append(k)
+        json.dump(per, open(args.json, "w"), indent=1, sort_keys=True)
+    if ERRORS:
+        import random
+        random.seed(1)
+        for f, e in random.sample(ERRORS, min(args.errors, len(ERRORS))):
+            print("==", f); print("   " + "\n   ".join(e))
+    for k, v in results.items():
+        print(f"{k:22} compiled={v[0]:4} exact={v[1]:4} size_ok={v[2]:4}")
+        if args.list:
+            print("   ", " ".join(v[3]))
+
+
+if __name__ == "__main__":
+    main()

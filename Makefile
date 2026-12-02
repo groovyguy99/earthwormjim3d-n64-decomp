@@ -22,7 +22,7 @@ LD        := $(CROSS)ld
 OBJCOPY   := $(CROSS)objcopy
 
 OPTFLAGS  ?= -O2
-CFLAGS    := -B $(CC_DIR)/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin \
+CFLAGS     = -B $(CC_DIR)/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin \
              -Iinclude -Isrc -D_LANGUAGE_C -D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -DINCLUDE_ASM_USE_MACRO_INC=1 $(OPTFLAGS)
 ASFLAGS   := -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -Iinclude -no-pad-sections
 LDFLAGS   := -T $(BASENAME).ld -T undefined_syms_auto.txt -T undefined_funcs_auto.txt \
@@ -32,6 +32,9 @@ C_FILES   := $(shell find src -name '*.c' 2>/dev/null)
 S_FILES   := $(shell find asm -maxdepth 1 -name '*.s' 2>/dev/null) \
              $(shell find asm/data -name '*.s' 2>/dev/null)
 BIN_FILES := $(shell find assets -name '*.bin' 2>/dev/null)
+-include flags.mk
+-include build/flags_override.mk
+
 O_FILES   := $(C_FILES:%.c=build/%.o) $(S_FILES:%.s=build/%.o) $(BIN_FILES:%.bin=build/%.o)
 
 .PHONY: all check setup clean progress

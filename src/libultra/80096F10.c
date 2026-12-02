@@ -1,12 +1,50 @@
 #include "common.h"
 
+#include "m2c_macros.h"
+s32 func_80090590(s32);                             /* extern */
+M2C_UNK func_80096A90(void *, void *, M2C_UNK);     /* extern */
+s32 func_80096C00(void *, s32 *, M2C_UNK);          /* extern */
+M2C_UNK func_80096D30(s32, void *, M2C_UNK, u32);   /* extern */
+M2C_UNK func_80096E60(M2C_UNK, void *, M2C_UNK);    /* extern */
+M2C_UNK func_80097B50(void *, M2C_UNK, void (*)(void *), void *, s32, s32); /* extern */
+M2C_UNK func_80097D10(void *);                      /* extern */
+u64 func_80097EC0(void *);                          /* extern */
+s32 func_80098450();                                /* extern */
+s32 func_80098490();                                /* extern */
+M2C_UNK func_800984D0(M2C_UNK);                     /* extern */
+M2C_UNK func_80098810(void *, M2C_UNK, u8);         /* extern */
+M2C_UNK func_80098870(void *);                      /* extern */
+M2C_UNK func_80098A30(s32);                         /* extern */
+M2C_UNK func_80098D90(M2C_UNK);                     /* extern */
+M2C_UNK func_8009C000(s32);                         /* extern */
+M2C_UNK func_8009C2B0(void *);                      /* extern */
+M2C_UNK func_8009C4BC(void *);                      /* extern */
+M2C_UNK func_8009C4F0(void *);                      /* extern */
+s32 func_8009C510(void *);                          /* extern */
+M2C_UNK osWritebackDCacheAll();                     /* extern */
+void func_80097148(void *arg0);                     /* static */
+void func_8009724C(void *arg0);                     /* static */
+void func_8009734C(void *arg0);                     /* static */
+void func_80097474(void *arg0);                     /* static */
+s32 func_80097558(void *arg1, void *);              /* static */
+void func_80097624(void *arg0, s32 arg1);           /* static */
+void func_8009767C(void *arg0, M2C_UNK *arg1, s32 arg2); /* static */
+void func_80097758(void *arg0);                     /* static */
+s32 func_80097790(void *arg0, M2C_UNK **arg1, s32 *arg2, s32 arg3); /* static */
+extern s32 D_800AF864;
+extern s32 D_800AF868;
+extern s32 D_800AF86C;
+extern M2C_UNK D_800AF8D0;
+
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80096F10);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097058);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_800970B0);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097140);
+s32 func_80097140(s32 arg0) {
+    return arg0 + 0x78;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097148);
 
@@ -24,6 +62,14 @@ INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097624);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_8009767C);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097758);
+void func_80097758(void *arg0) {
+    void *temp_a0;
+
+    temp_a0 = M2C_FIELD(arg0, void **, 0x274);
+    if (M2C_FIELD(temp_a0, s32 *, 0x10) == 1) {
+        M2C_FIELD(temp_a0, s32 *, 4) = (s32) (M2C_FIELD(temp_a0, s32 *, 4) | 0x10);
+        func_8009C4F0(temp_a0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097790);

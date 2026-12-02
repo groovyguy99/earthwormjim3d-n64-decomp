@@ -1,5 +1,213 @@
 #include "common.h"
 
+#include "m2c_macros.h"
+M2C_UNK func_800005DC(void *, M2C_UNK *);           /* extern */
+s32 func_80007244();                                /* extern */
+M2C_UNK func_80007254(s32, s16, s16);               /* extern */
+M2C_UNK func_80007310();                            /* extern */
+M2C_UNK func_80007520();                            /* extern */
+M2C_UNK func_80007534(s32, u32, void *, s16, s32);  /* extern */
+M2C_UNK func_80007660(s8 *, M2C_UNK, void *, s16, s32); /* extern */
+M2C_UNK func_80007784(s32, u8, void *, s16, s32);   /* extern */
+s32 func_800078E4(s32, u32, void *, s16, s32);      /* extern */
+s32 func_800080EC(u8, void *, M2C_UNK *, M2C_UNK *); /* extern */
+s8 *func_800087C8(s32);                             /* extern */
+f32 func_8002BFF8(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
+M2C_UNK func_8002CC10(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
+s32 func_8002F0E0(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK func_800374D0(M2C_UNK);                     /* extern */
+M2C_UNK func_80037708();                            /* extern */
+u32 func_80037904(M2C_UNK, u16);                    /* extern */
+M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK func_80038A58(f32 *, f32, M2C_UNK, s32);    /* extern */
+s32 func_8003D580(s32);                             /* extern */
+s8 *func_8003D6E0();                                /* extern */
+s32 func_8003D73C(s32);                             /* extern */
+s32 func_8003D778();                                /* extern */
+M2C_UNK func_8003D7CC(void *);                      /* extern */
+M2C_UNK func_80040A34(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
+M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK func_8004B3FC(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK func_8004C9DC(void *, f32);                 /* extern */
+M2C_UNK func_8004DAB4(void *, s16);                 /* extern */
+s32 func_8004DBA4(void *, s16);                     /* extern */
+M2C_UNK func_8004DDD8(void *, M2C_UNK);             /* extern */
+M2C_UNK func_8004DFF0(void *, void *);              /* extern */
+M2C_UNK func_8004E598(void *);                      /* extern */
+s32 func_8004EFBC(f32 *, f32 *);                    /* extern */
+M2C_UNK func_8004F248(void *, f32, f32);            /* extern */
+M2C_UNK func_8004F5E0(void *, f32, f32);            /* extern */
+M2C_UNK func_8004F984(void *);                      /* extern */
+M2C_UNK func_80050348(void *);                      /* extern */
+M2C_UNK func_80050454(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK func_8005172C(f32, f32, f32, void *);       /* extern */
+M2C_UNK func_80051BE0(f32, void *);                 /* extern */
+M2C_UNK func_80053C28(M2C_UNK, void *);             /* extern */
+M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
+M2C_UNK func_80055E20(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK func_80058684(f32 *, s32, s32, s32, f32);   /* extern */
+M2C_UNK func_80058D3C(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
+M2C_UNK func_8005EA30(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK func_8005EF7C(s32, M2C_UNK);                /* extern */
+M2C_UNK func_8005F0A8(s32);                         /* extern */
+M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
+s32 func_8006381C(s16, s32);                        /* extern */
+M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
+M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
+M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
+M2C_UNK func_80074D4C(M2C_UNK);                     /* extern */
+M2C_UNK func_80074F64(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
+void *func_800753C8(s32, u32, s16 *, f32, f32 *, s32, s32, s32); /* extern */
+s32 func_8007DCB8(f32, f32, M2C_UNK, f32 *);        /* extern */
+M2C_UNK func_8007FB88(void *, s32);                 /* extern */
+M2C_UNK func_8007FDF4(s16 *, M2C_UNK, s32, f32);    /* extern */
+M2C_UNK func_800807A4(void *, M2C_UNK);             /* extern */
+f32 func_80082720(f32, f32);                        /* extern */
+f32 func_800828D8(f32);                             /* extern */
+M2C_UNK func_80082B08(void *, f32, f32, f32, f32);  /* extern */
+f32 func_80082C7C(s32, void *);                     /* extern */
+s32 func_80082D78(f32, f32);                        /* extern */
+f32 func_80082D98(f32, s32);                        /* extern */
+s32 func_800830D8(f32 *, f32 *);                    /* extern */
+M2C_UNK func_80088284(void *, f32 *);               /* extern */
+M2C_UNK func_800883A0(f32 *, void *, f32 *);        /* extern */
+M2C_UNK func_8008ADF8(f32 *, void *, f32 *);        /* extern */
+M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
+f32 func_8008AF30(f32 *, s32, f32 *, void *, void *); /* extern */
+M2C_UNK func_80095B40(M2C_UNK *, f32, f32 *, M2C_UNK *, void *, void *); /* extern */
+M2C_UNK func_800966B0(s8 *, M2C_UNK *, s32, s32, s32); /* extern */
+s32 func_800A1CE0();                                /* extern */
+f64 func_800A2190(f64, void *, void *, M2C_UNK *);  /* extern */
+M2C_UNK func_800A23B0(s8 *, s8 *);                  /* extern */
+void func_80069F6C(void *arg0, s16, void *, void *); /* static */
+extern M2C_UNK D_800A6238;
+extern M2C_UNK D_800A63B8;
+extern M2C_UNK D_800A63D0;
+extern M2C_UNK D_800A6418;
+extern M2C_UNK D_800A64A8;
+extern s8 D_800A6B60;
+extern M2C_UNK D_800A9CC0;
+extern u8 D_800A9D00;
+extern u32 D_800A9D04;
+extern f32 D_800A9D08;
+extern f32 D_800A9D0C;
+extern f32 D_800A9D10;
+extern M2C_UNK D_800A9D14;
+extern s32 D_800A9E9C;
+extern M2C_UNK D_800A9EA0;
+extern void *D_800AF148;
+extern void *D_800AF154;
+extern f32 D_800AF164;
+extern M2C_UNK D_800C2930;
+extern M2C_UNK D_800C2950;
+extern M2C_UNK D_800C2AA8;
+extern M2C_UNK D_800C2B28;
+extern M2C_UNK D_800C2B30;
+extern M2C_UNK D_800C2B74;
+extern M2C_UNK D_800C2C20;
+extern s8 D_800C2C58;
+extern M2C_UNK D_800C2C5C;
+extern M2C_UNK D_800C2CA8;
+extern s8 D_800C6300;
+extern s16 D_800C6302;
+extern s16 D_800C6304;
+extern s16 D_800C6306;
+extern M2C_UNK D_800C6310;
+extern M2C_UNK D_800C6314;
+extern M2C_UNK D_800C6318;
+extern M2C_UNK D_800C6328;
+extern M2C_UNK D_800C632C;
+extern M2C_UNK D_800C6330;
+extern M2C_UNK D_800C6340;
+extern M2C_UNK D_800C6344;
+extern M2C_UNK D_800C6348;
+extern s8 D_800C6358;
+extern s16 D_800C635A;
+extern s16 D_800C635C;
+extern s16 D_800C635E;
+extern u8 D_800C6366;
+extern M2C_UNK D_800C6368;
+extern f32 D_800C6370;
+extern f32 D_800C6374;
+extern f32 D_800C6378;
+extern f32 D_800C637C;
+extern f32 D_800C6380;
+extern f32 D_800C6384;
+extern f32 D_800C6388;
+extern M2C_UNK D_800C638C;
+extern f32 D_800C6390;
+extern f32 D_800C6394;
+extern s16 D_800D2794;
+extern f32 D_800D279C;
+extern M2C_UNK D_800D3720;
+extern s32 D_800D40EC;
+extern f32 D_800D4188;
+extern u8 D_800DFB08;
+extern s8 D_800E017C;
+extern u8 D_800E0231;
+extern u8 D_800E0232;
+extern s16 D_800E03FC;
+extern s8 D_800E03FE;
+extern M2C_UNK D_800E7494;
+extern M2C_UNK D_800E8430;
+extern u16 D_800E9410;
+extern s8 D_800E951C;
+extern s32 D_800E9520;
+extern s16 D_800E9526;
+extern s32 D_800E95A8;
+extern s32 D_800E95AC;
+extern s32 D_800E95B0;
+extern s8 D_800E95F4;
+extern s16 D_800E96D8;
+extern s16 D_800E96E0;
+extern s8 D_800E96E2;
+extern f32 D_800E9764;
+extern s32 D_800E9774;
+extern f32 D_800E9A98;
+extern M2C_UNK D_800E9BD0;
+extern f32 D_800E9C00;
+extern f32 D_800E9C04;
+extern f32 D_800E9C08;
+extern f32 D_800E9C10;
+extern f32 D_800E9C14;
+extern f32 D_800E9C18;
+extern f32 D_800E9C20;
+extern f32 D_800E9C24;
+extern f32 D_800E9C28;
+extern f32 D_800E9C30;
+extern f32 D_800E9C34;
+extern f32 D_800E9C38;
+extern s8 *D_800E9C90;
+extern f32 D_800E9CAC;
+extern f32 D_800E9CB4;
+extern M2C_UNK D_800E9CB8;
+extern f32 D_800E9CBC;
+extern f32 D_800E9CC0;
+extern M2C_UNK D_800E9CC4;
+extern f32 D_800E9CC8;
+extern f32 D_800E9CCC;
+extern f32 D_800E9CD0;
+extern f32 D_800E9CD4;
+extern f32 D_800E9CD8;
+extern s32 D_800E9CE0;
+extern s32 D_800E9CE4;
+extern s32 D_800E9CF0;
+extern s32 D_800E9D3C;
+extern f32 D_800E9D40;
+extern f32 D_800E9D44;
+extern f32 D_800E9D48;
+extern s16 D_800E9D4C;
+extern s8 D_800E9D4E;
+extern u16 D_800E9D98;
+extern s32 D_800E9D9C;
+extern u8 D_800E9FE8;
+
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80063970);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80063C80);
@@ -194,7 +402,11 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006CDB8);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006D878);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006D994);
+void func_8006D994(void *arg0, s32 arg1) {
+    if (arg1 & 0xFF) {
+        func_8004DBA4(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006D9D0);
 
@@ -259,20 +471,26 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2CA8);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070DCC);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070E48);
+void func_80070E48(void *arg0) {
+    D_800E9CAC = M2C_FIELD(arg0, f32 *, 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070E58);
 
 void func_80070FF0(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070FF8);
+void func_80070FF8(void) {
+    D_800A6B60 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071008);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800710B8);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071138);
+void func_80071138(void) {
+    D_800E96E2 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071148);
 
@@ -284,7 +502,18 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071254);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071280);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007142C);
+void func_8007142C(void) {
+    D_800E951C = 1;
+    D_800E9520 = 0xE;
+    D_800E9526 = 0;
+    D_800E96D8 = 0;
+    D_800E95F4 = 1;
+    D_800E95A8 = 0;
+    D_800E95AC = 0;
+    D_800E95B0 = 0;
+    func_8003D7CC(D_800AF154);
+    func_80037708();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007149C);
 
