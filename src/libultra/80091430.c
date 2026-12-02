@@ -31,7 +31,15 @@ INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_800914D4);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_8009196C);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091A24);
+void func_80091A24(s32 *arg0, s32 (*arg1)(void *), s32 arg2) {
+    ((void (*)(void *, void *, void *, s32))func_80093530)(arg0, &func_80091C60, &func_80092440, 0);
+    arg0[5] = func_800946D0(0, 0, arg2, 1, 0x20);
+    arg0[6] = func_800946D0(0, 0, arg2, 1, 0x20);
+    arg0[12] = arg1(arg0 + 13);
+    arg0[15] = 0;
+    arg0[16] = 1;
+    arg0[17] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091AD4);
 

@@ -1,6 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+extern char D_800C3908[];
 M2C_UNK func_80002460();                            /* extern */
 M2C_UNK func_80002528();                            /* extern */
 s32 func_80005514();                                /* extern */
@@ -91,7 +93,7 @@ M2C_UNK func_80090630(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK func_80095B40(f32 *, f64, f32 *, s32);      /* extern */
 M2C_UNK func_80095BD8(f32 *, M2C_UNK);              /* extern */
 M2C_UNK func_8009667C(s32, s32, s32);               /* extern */
-M2C_UNK func_80096978(M2C_UNK *, s32, f64, f64);    /* extern */
+M2C_UNK func_80096978();
 M2C_UNK func_80096A90(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK func_80096C00(M2C_UNK *, s16 **, M2C_UNK);  /* extern */
 M2C_UNK func_80096E60(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
@@ -418,7 +420,27 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_800890B8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3900);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80089214);
+__asm__(
+    ".section .rodata\n"
+    ".align 2\n"
+    ".globl D_800C3908\n"
+    "D_800C3908:\n"
+    ".asciz \"0x%08x \"\n"
+    ".align 2\n"
+    ".section .text\n"
+);
+
+void func_80089214(s32 arg0, s32 arg1[4][4]) {
+    s32 i, j;
+
+    func_80096978(&D_800C3900, arg0);
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            func_80096978(D_800C3908, arg1[i][j]);
+        }
+        func_80096978(&D_800C3910);
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3910);
 

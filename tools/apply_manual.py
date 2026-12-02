@@ -23,6 +23,30 @@ for p in glob.glob("drafts/**/*.c", recursive=True):
     h, fs = aml.split_draft(open(p).read())
     for fn, _b in fs:
         DH[fn] = h
+def late_rodata(n):
+    """rodata that splat attached to the function's .s (before its .text) -> file-scope __asm__."""
+    p = glob.glob(f"asm/nonmatchings/**/{n}.s", recursive=True)
+    if not p:
+        return ""
+    s = open(p[0]).read()
+    m = re.search(r"^\.section \.(rodata|late_rodata|data)\n(.*?)^\.section \.text", s, re.M | re.S)
+    if not m:
+        return ""
+    out = [f".section .{m.group(1)}"]
+    for l in m.group(2).splitlines():
+        l = re.sub(r"/\*.*?\*/", "", l).strip()
+        if not l or l.startswith(("nonmatching", "enddlabel")):
+            continue
+        d = re.match(r"(?:dlabel|glabel|jlabel)\s+(\w+)", l)
+        if d:
+            out += [f".globl {d.group(1)}", f"{d.group(1)}:"]
+            continue
+        out.append(l)
+    out.append(".section .text")
+    lines = ["    \"" + x.replace("\\", "\\\\").replace("\"", "\\\"") + "\\n\"" for x in out]
+    return "__asm__(\n" + "\n".join(lines) + "\n);"
+
+
 done = 0
 for n in names:
     if n not in srcs:
@@ -42,6 +66,9 @@ for n in names:
     decls = [l.strip() for l in pre.splitlines() if l.strip() and not l.startswith("//")]
     body = "\n\n".join([h.replace("static inline", "static __inline__") for h in helpers]
                        + [txt[m.start():].strip()])
+    ro = late_rodata(n)
+    if ro:
+        body = ro + "\n\n" + body
     path = srcs[n]
     old = open(path).read()
     # names the manual file (re)declares: drop the src file's own declarations of them
