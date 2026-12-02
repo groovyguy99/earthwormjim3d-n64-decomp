@@ -20,8 +20,8 @@ M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
 f32 vec3_normalize(f32 *, s32);                      /* extern */
 M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 f64 sqrt(f64);                             /* extern */
-void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
-void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 extern void *D_800AF148;
 extern s32 D_800AF154;
 extern M2C_UNK D_800BD2D0;
@@ -35,7 +35,7 @@ extern f32 D_800E9BD0;
 extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 
-s32 func_800026E0(void) {
+s32 ai_player_is_vulnerable(void) {
     s32 var_s0;
     s32 var_v0;
 
@@ -53,25 +53,25 @@ block_3:
     return var_v0;
 }
 
-void func_80002734(void *arg0) {
+void ai_target_home(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) M2C_FIELD(arg0, f32 *, 0x38);
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
 }
 
-void func_80002750(void *arg0) {
+void ai_target_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x30);
     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f);
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x38);
 }
 
-void func_80002780(void *arg0) {
+void ai_target_away_from_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) ((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70)) - M2C_FIELD(D_800AF148, f32 *, 0x30));
     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f);
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - M2C_FIELD(D_800AF148, f32 *, 0x38));
 }
 
-void func_800027D0(void *arg0, f32 arg1, f32 arg2) {
+void ai_lerp_anim_bounds(void *arg0, f32 arg1, f32 arg2) {
     u16 temp_v1_2;
     u16 temp_v1_4;
     void *temp_v1;
@@ -86,7 +86,7 @@ void func_800027D0(void *arg0, f32 arg1, f32 arg2) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((arg2 * (f32) (M2C_FIELD(temp_v1_3, u16 *, 0xE2) - temp_v1_4)) + (f32) temp_v1_4);
 }
 
-void func_80002850(void *arg0) {
+void ai_target_random(void *arg0) {
     f32 temp_fs0;
     f32 temp_fv0;
     u16 temp_v1_2;
@@ -105,7 +105,7 @@ void func_80002850(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((temp_fv0 * (f32) (M2C_FIELD(temp_v1_3, u16 *, 0xE2) - temp_v1_4)) + (f32) temp_v1_4);
 }
 
-void func_800028F8(void *arg0, void *arg1, s16 *arg2) {
+void ai_path_get_point(void *arg0, void *arg1, s16 *arg2) {
     void *temp_v0;
 
     if (arg1 != NULL) {
@@ -119,7 +119,7 @@ void func_800028F8(void *arg0, void *arg1, s16 *arg2) {
     }
 }
 
-void func_80002958(void *arg0, void *arg1, u16 *arg2) {
+void ai_path_get_point_s16(void *arg0, void *arg1, u16 *arg2) {
     s32 temp_v1_2;
     void *temp_v1;
 
@@ -134,7 +134,7 @@ void func_80002958(void *arg0, void *arg1, u16 *arg2) {
     }
 }
 
-f32 func_800029D4(void *arg1, u16 *arg2) {
+f32 ai_path_get_length(void *arg1, u16 *arg2) {
     void *temp_a1;
 
     if (arg1 != NULL) {
@@ -146,7 +146,7 @@ f32 func_800029D4(void *arg1, u16 *arg2) {
     return 0.0f;
 }
 
-s32 func_80002A18(void *arg0, void *arg1, u16 *arg2, s32 arg3) {
+s32 ai_path_advance(void *arg0, void *arg1, u16 *arg2, s32 arg3) {
     s32 temp_a3;
     s32 temp_t0;
     s32 temp_t1;
@@ -248,7 +248,7 @@ block_23:
     return 0;
 }
 
-f32 func_80002BFC(void *arg0, f32 arg1) {
+f32 ai_turn_to_target(void *arg0, f32 arg1) {
     f32 sp10;
     s32 sp14;
     f32 sp18;
@@ -287,7 +287,7 @@ f32 func_80002BFC(void *arg0, f32 arg1) {
     return temp_fs1;
 }
 
-f32 func_80002D60(void *arg0) {
+f32 ai_dist_to_target(void *arg0) {
     f32 temp_ft0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -305,7 +305,7 @@ f32 func_80002D60(void *arg0) {
     return (f32) var_fv0;
 }
 
-f32 func_80002DE8(void *arg0) {
+f32 ai_dist_to_target_xz(void *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
     f64 temp_fa0;
@@ -323,7 +323,7 @@ f32 func_80002DE8(void *arg0) {
     return (f32) var_fv0;
 }
 
-s32 func_80002E48(void **arg0) {
+s32 ai_in_territory(void **arg0) {
     f32 sp0;
     f32 sp8;
     f32 temp_ft0;
@@ -353,7 +353,7 @@ s32 func_80002E48(void **arg0) {
     return var_v0;
 }
 
-s32 func_80002FBC(void *arg0, void *arg1) {
+s32 ai_can_see_obj(void *arg0, void *arg1) {
     f32 temp_ft0;
     f32 temp_fv1;
     s32 var_v0;
@@ -378,7 +378,7 @@ s32 func_80002FBC(void *arg0, void *arg1) {
     return var_v0;
 }
 
-s32 func_80003064(void *arg0) {
+s32 ai_can_see_self(void *arg0) {
     f32 temp_ft0;
     f32 temp_fv1;
     s32 var_v0;
@@ -403,7 +403,7 @@ s32 func_80003064(void *arg0) {
     return var_v0;
 }
 
-s32 func_8000310C(void *arg0, void *arg1, s32 arg2) {
+s32 ai_face_obj(void *arg0, void *arg1, s32 arg2) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -434,7 +434,7 @@ s32 func_8000310C(void *arg0, void *arg1, s32 arg2) {
     return var_v0;
 }
 
-s32 func_8000324C(void *arg0, void *arg1, f32 *arg2) {
+s32 obj_dir_to_obj(void *arg0, void *arg1, f32 *arg2) {
     f32 sp10;
     s32 sp14;
     f32 sp18;
@@ -451,11 +451,11 @@ s32 func_8000324C(void *arg0, void *arg1, f32 *arg2) {
     return var_v0;
 }
 
-f32 func_800032EC(void *arg0, void *arg1) {
+f32 ai_manhattan_dist_to_obj(void *arg0, void *arg1) {
     return (f32) (fabs((f64) (M2C_FIELD(arg1, f32 *, 0x30) - M2C_FIELD(arg0, f32 *, 0x70))) + fabs((f64) (M2C_FIELD(arg1, f32 *, 0x38) - M2C_FIELD(arg0, f32 *, 0x78))) + fabs((f64) (M2C_FIELD(arg1, f32 *, 0x34) - M2C_FIELD(arg0, f32 *, 0x74))));
 }
 
-s32 func_80003338(void *arg0, void *arg1, f32 arg2) {
+s32 ai_move_toward_obj(void *arg0, void *arg1, f32 arg2) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -484,7 +484,7 @@ s32 func_80003338(void *arg0, void *arg1, f32 arg2) {
     return var_v0;
 }
 
-void func_800034D8(f32 *arg0) {
+void ai_play_sfx_default(f32 *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -497,7 +497,7 @@ void func_800034D8(f32 *arg0) {
     }
 }
 
-void func_80003540(void *arg0, s32 arg1) {
+void ai_play_sfx(void *arg0, s32 arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -510,7 +510,7 @@ void func_80003540(void *arg0, s32 arg1) {
     }
 }
 
-void func_800035D8(void *arg0, s32 arg1) {
+void ai_play_sfx_once(void *arg0, s32 arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -525,7 +525,7 @@ void func_800035D8(void *arg0, s32 arg1) {
     }
 }
 
-void func_800036C8(void *arg0, s32 arg1, M2C_UNK arg2) {
+void ai_play_sfx_pitched(void *arg0, s32 arg1, M2C_UNK arg2) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -543,7 +543,7 @@ void func_800036C8(void *arg0, s32 arg1, M2C_UNK arg2) {
     }
 }
 
-void func_8000379C(void *arg0) {
+void ai_play_sfx_loop(void *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -554,11 +554,11 @@ void func_8000379C(void *arg0) {
     func_80072C8C(&D_800D3720, 0x7FU, 0x64, &D_800E9BD0, &sp20, NULL, NULL);
 }
 
-void func_800037F8(void *arg0, s16 arg1) {
+void ai_set_state(void *arg0, s16 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAA) = arg1;
 }
 
-void func_80003800(void *arg0) {
+void ai_spawn_drop(void *arg0) {
     s16 temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, s16 *, 8);
@@ -567,7 +567,7 @@ void func_80003800(void *arg0) {
     }
 }
 
-void func_80003830(void *arg0, M2C_UNK arg1, s32 arg2, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+void ai_spawn_projectile(void *arg0, M2C_UNK arg1, s32 arg2, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -587,17 +587,17 @@ void func_80003830(void *arg0, M2C_UNK arg1, s32 arg2, f32 arg4, f32 arg5, f32 a
     func_800753C8(arg4, arg1, arg2 & 0xFFFF, &sp28, &sp18, 0);
 }
 
-void func_80003920(void *arg0) {
+void ai_damage_player(void *arg0) {
     if (func_8004DBA4(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6) * -1)) & 0xFF) {
         func_80050650(D_800AF148, 0, 0x40900000, 0);
     }
 }
 
-u8 func_80003984(void *arg0) {
+u8 ai_get_attack_flags(void *arg0) {
     return M2C_FIELD(((M2C_FIELD(arg0, u16 *, 0x13C) * 0xA) + M2C_FIELD((M2C_FIELD(arg0, s32 *, 0xD8) + (M2C_FIELD(arg0, u16 *, 0x13A) * 0x124)), s32 *, 0x120)), u8 *, 3);
 }
 
-s32 func_800039C4(void *arg0, s32 arg1) {
+s32 ai_move_step(void *arg0, s32 arg1) {
     s32 var_v0;
     u16 temp_v1;
     u16 temp_v1_2;
@@ -678,7 +678,7 @@ s32 func_800039C4(void *arg0, s32 arg1) {
     return var_v0;
 }
 
-void func_80003C90(s32 *arg0) {
+void ai_decay_timer(s32 *arg0) {
     s32 temp_a1;
     s32 temp_v0;
     void *temp_v1;
@@ -700,7 +700,7 @@ void func_80003C90(s32 *arg0) {
     }
 }
 
-void func_80003D0C(void *arg0) {
+void ai_attack_update(void *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -743,7 +743,7 @@ block_14:
     }
 }
 
-u8 func_80003EC4(void *arg0, s32 arg1) {
+u8 ai_check_hit_player(void *arg0, s32 arg1) {
     f32 sp28;
     f32 sp2C;
     f32 sp30;
@@ -781,7 +781,7 @@ u8 func_80003EC4(void *arg0, s32 arg1) {
     return var_v0;
 }
 
-u8 func_80004054(void *arg0, s32 arg1, f32 arg2) {
+u8 ai_check_hit_player_range(void *arg0, s32 arg1, f32 arg2) {
     f32 sp28;
     f32 sp2C;
     f32 sp30;
@@ -819,7 +819,7 @@ u8 func_80004054(void *arg0, s32 arg1, f32 arg2) {
     return var_v0;
 }
 
-u8 func_800041EC(void *arg0, s32 arg1, f32 arg2) {
+u8 ai_check_hit_player_sphere(void *arg0, s32 arg1, f32 arg2) {
     f32 sp28;
     f32 sp2C;
     f32 sp30;
@@ -889,7 +889,7 @@ u8 func_800041EC(void *arg0, s32 arg1, f32 arg2) {
     return var_v0;
 }
 
-void func_80004448(void *arg0, f32 arg1) {
+void ai_wander_random(void *arg0, f32 arg1) {
     f32 temp_fs0;
     f32 temp_fv1;
 
@@ -900,7 +900,7 @@ void func_80004448(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_deg_table(temp_fs0) * arg1));
 }
 
-void func_800044D8(void *arg0, void *arg1) {
+void ai_path_random_point(void *arg0, void *arg1) {
     s32 temp_v1;
     void *temp_a1;
 
@@ -913,7 +913,7 @@ void func_800044D8(void *arg0, void *arg1) {
     }
 }
 
-s32 func_80004594(void *arg0, s32 arg1, s32 arg2) {
+s32 obj_bone_get_index(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_a0;
     s32 temp_t0;
     s32 var_a1;
@@ -945,7 +945,7 @@ s32 func_80004594(void *arg0, s32 arg1, s32 arg2) {
     return var_a3 & 0xFFFF;
 }
 
-void func_8000466C(void *arg0, f32 *arg1, s32 arg2) {
+void obj_bone_get_pos(void *arg0, f32 *arg1, s32 arg2) {
     f32 temp_fv1;
     s32 temp_a3;
     s32 temp_t1;
@@ -975,7 +975,7 @@ void func_8000466C(void *arg0, f32 *arg1, s32 arg2) {
     }
 }
 
-s32 func_800047EC(s32 arg0, s32 arg1, s32 arg2) {
+s32 angle_range_bits(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_lo;
     s32 temp_v0;
     s32 temp_v1;
@@ -1023,13 +1023,13 @@ block_14:
     return 0;
 }
 
-void func_80004900(void *arg0) {
+void obj_clear_flag_c8(void *arg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s16 *, 0xC8) = 0;
     }
 }
 
-void func_80004910(void *arg0) {
+void obj_clear_child_flag(void *arg0) {
     void *temp_a0;
 
     if (arg0 != NULL) {
@@ -1040,7 +1040,7 @@ void func_80004910(void *arg0) {
     }
 }
 
-void func_80004938(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void obj_apply_knockback(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 temp_ft0;
     f32 temp_ft0_2;
     f32 temp_ft0_3;
@@ -1122,7 +1122,7 @@ void func_80004938(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void func_80004C90(void *arg0) {
+void bsp_sort_children(void *arg0) {
     s32 temp_s0;
     u8 temp_v0;
     u8 var_a0;
@@ -1138,11 +1138,11 @@ void func_80004C90(void *arg0) {
     if ((u32) (temp_v0 & 0xFF) >= 7U) {
         M2C_FIELD(arg0, u8 *, 0xB) = 6U;
     }
-    func_80004E5C(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
-    func_80005008(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
+    bsp_traverse_front(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
+    bsp_traverse_back(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
 }
 
-u32 func_80004D50(void *arg0) {
+u32 bsp_compare_children(void *arg0) {
     s32 temp_a0;
     s32 temp_s0;
     s32 temp_v0;
@@ -1192,7 +1192,7 @@ u32 func_80004D50(void *arg0) {
     return var_v1;
 }
 
-void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
+void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
     s16 *var_t3;
     s32 var_t2;
     s32 var_t6;
@@ -1243,11 +1243,11 @@ void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
                 var_t2 = 0;
             } while ((u32) (var_t6 & 0xFFFF) < temp_v1_2);
         }
-        func_80004E5C((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_t1);
+        bsp_traverse_front((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_t1);
     }
 }
 
-void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
+void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
     s32 temp_a0_2;
     s32 var_t0;
     s32 var_t3;
@@ -1291,6 +1291,6 @@ void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
                 var_v0 = var_t3 & 1;
             } while ((u32) (var_t3 & 0xFFFF) < temp_a0);
         }
-        func_80005008((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_a3);
+        bsp_traverse_back((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_a3);
     }
 }

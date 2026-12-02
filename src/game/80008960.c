@@ -1,8 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK func_80004C90(u16 **);                      /* extern */
-s32 func_80004D50(u16 **);                          /* extern */
+M2C_UNK bsp_sort_children(u16 **);                      /* extern */
+s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK func_800131F4(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */

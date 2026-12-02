@@ -53,7 +53,7 @@ extern f32 D_800E9C30;
 extern f32 D_800E9C34;
 extern f32 D_800E9C38;
 
-f32 func_80000450(f32 arg0, u16 *arg1) {
+f32 curve_eval_keyframes(f32 arg0, u16 *arg1) {
     f32 temp_ft0;
     f32 var_fv0;
     s32 var_a0;
@@ -89,7 +89,7 @@ f32 func_80000450(f32 arg0, u16 *arg1) {
     return var_fv0;
 }
 
-s32 func_8000053C(void) {
+s32 cutscene_count_events(void) {
     s32 temp_v0;
     s32 var_a0;
     u8 *var_v1;
@@ -111,7 +111,7 @@ s32 func_8000053C(void) {
     return (var_a0 + (D_800D9C64 - D_800D9C68)) * 2;
 }
 
-void func_800005DC(void *arg0) {
+void cutscene_camera_update(void *arg0) {
     M2C_UNK sp18;
     M2C_UNK sp58;
     M2C_UNK var_s0;
@@ -167,10 +167,10 @@ void func_800005DC(void *arg0) {
         return;
     }
     temp_fs0 = (f32) temp_fv0;
-    mtxf_rotate_axis((-func_80000450(temp_fs0, (u16 *) var_a0, &D_800A5300) + 90.0f) * 0.01745f, 1, temp_s2);
-    M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((func_80000450(temp_fs0, &D_800A54D8) + D_800E0188) - 2.5f);
-    M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) (func_80000450(temp_fs0, &D_800A5578) + D_800E018C);
-    M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (-(func_80000450(temp_fs0, &D_800A5398) - 22.0f) + D_800E0190);
+    mtxf_rotate_axis((-curve_eval_keyframes(temp_fs0, (u16 *) var_a0, &D_800A5300) + 90.0f) * 0.01745f, 1, temp_s2);
+    M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((curve_eval_keyframes(temp_fs0, &D_800A54D8) + D_800E0188) - 2.5f);
+    M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) (curve_eval_keyframes(temp_fs0, &D_800A5578) + D_800E018C);
+    M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (-(curve_eval_keyframes(temp_fs0, &D_800A5398) - 22.0f) + D_800E0190);
     M2C_FIELD(D_800AF148, u8 *, 0x2F4) = (u8) (M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 0xF7);
     M2C_FIELD(D_800AF148, s8 *, 0x2D0) = 1;
     M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
@@ -271,7 +271,7 @@ void func_800005DC(void *arg0) {
     }
 }
 
-void func_80000D4C(void **arg0) {
+void cutscene_apply_player_rot(void **arg0) {
     f32 var_fs0;
     f64 var_ft0;
     s32 temp_a1_2;
@@ -325,7 +325,7 @@ void func_80000D4C(void **arg0) {
     M2C_FIELD(*arg0, f32 *, 0x78) = (f32) D_800E0190;
 }
 
-s32 func_80000F2C(void) {
+s32 cutscene_has_event_a(void) {
     f64 var_ft0;
     s32 temp_v0;
     s32 var_a0;
@@ -355,7 +355,7 @@ s32 func_80000F2C(void) {
     return (s32) ((f32) var_ft0 / 908.0f) >= 0x39;
 }
 
-s32 func_80001008(void) {
+s32 cutscene_has_event_b(void) {
     f64 var_ft0;
     s32 temp_v0;
     s32 var_a0;
@@ -385,7 +385,7 @@ s32 func_80001008(void) {
     return ((s32) ((f32) var_ft0 / 908.0f) - 0x38) >= 0x165;
 }
 
-void func_800010E8(void **arg0) {
+void cutscene_update_player(void **arg0) {
     M2C_UNK var_a2;
     f32 temp_fs0;
     f32 temp_fv1;
@@ -524,7 +524,7 @@ void func_800010E8(void **arg0) {
     }
 }
 
-void func_8000167C(void **arg0) {
+void cutscene_update_level21(void **arg0) {
     f32 temp_ft0;
     f32 temp_fv1;
     f32 temp_fv1_2;
@@ -588,7 +588,7 @@ void func_8000167C(void **arg0) {
     }
 }
 
-u8 func_800018E4(void) {
+u8 cutscene_allows_input(void) {
     f64 var_fv1;
     s32 temp_v0;
     s32 var_a0;
@@ -626,7 +626,7 @@ u8 func_800018E4(void) {
     return var_v0;
 }
 
-s32 func_800019F4(void) {
+s32 cutscene_allows_camera(void) {
     f64 var_fv1;
     s32 temp_v0;
     s32 var_a0;
@@ -664,7 +664,7 @@ s32 func_800019F4(void) {
     return var_v0;
 }
 
-s32 func_80001AFC(void **arg0, s32 arg1) {
+s32 credits_layout_text(void **arg0, s32 arg1) {
     M2C_UNK *temp_a0;
     M2C_UNK *var_s0;
     s16 temp_v0;

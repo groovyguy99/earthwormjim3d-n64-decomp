@@ -1,6 +1,6 @@
 #include "common.h"
 
-M2C_UNK func_800005DC(void *, M2C_UNK *);           /* extern */
+M2C_UNK cutscene_camera_update(void *, M2C_UNK *);           /* extern */
 s32 func_80007244();                                /* extern */
 M2C_UNK func_80007254(s32, s16, s16);               /* extern */
 M2C_UNK func_80007310();                            /* extern */
@@ -2911,7 +2911,7 @@ void func_8006929C(void *arg0, s32 arg1, void *arg3) {
         temp_a1 = M2C_FIELD(arg0, M2C_UNK **, 0x1C);
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF9);
         if (M2C_FIELD(temp_a1, u16 *, 2) == 2) {
-            func_800005DC(arg0 + 0x70, temp_a1);
+            cutscene_camera_update(arg0 + 0x70, temp_a1);
             return;
         }
         temp_a0 = M2C_FIELD(temp_a1, s16 *, 0xE);

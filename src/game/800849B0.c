@@ -3,8 +3,8 @@
 #include "m2c_macros.h"
 
 extern char D_800C3908[];
-M2C_UNK func_80002460();                            /* extern */
-M2C_UNK func_80002528();                            /* extern */
+M2C_UNK save_flush_inode();                            /* extern */
+M2C_UNK save_update();                            /* extern */
 s32 func_80005514();                                /* extern */
 M2C_UNK func_80005520(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80005700();                            /* extern */

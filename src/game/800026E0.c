@@ -21,8 +21,8 @@ M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
 f32 vec3_normalize(f32 *, s32);                      /* extern */
 M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 f64 sqrt(f64);                             /* extern */
-void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
-void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 extern void *D_800AF148;
 extern s32 D_800AF154;
 extern M2C_UNK D_800BD2D0;
@@ -36,7 +36,7 @@ extern f32 D_800E9BD0;
 extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 
-s32 func_800026E0(void)
+s32 ai_player_is_vulnerable(void)
 {
   s32 var_v0;
   var_v0 = 0;
@@ -58,29 +58,29 @@ s32 func_800026E0(void)
   return var_v0;
 }
 
-void func_80002734(void *arg0) {
+void ai_target_home(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) M2C_FIELD(arg0, f32 *, 0x38);
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
 }
 
-void func_80002750(void *arg0) {
+void ai_target_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x30);
     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f);
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x38);
 }
 
-void func_80002780(void *arg0) {
+void ai_target_away_from_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) = (f32) ((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70)) - M2C_FIELD(D_800AF148, f32 *, 0x30));
     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f);
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - M2C_FIELD(D_800AF148, f32 *, 0x38));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800027D0);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_lerp_anim_bounds);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002850);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_target_random);
 
-void func_800028F8(void *arg0, void *arg1, s16 *arg2) {
+void ai_path_get_point(void *arg0, void *arg1, s16 *arg2) {
     void *temp_v0;
 
     if (arg1 != NULL) {
@@ -94,9 +94,9 @@ void func_800028F8(void *arg0, void *arg1, s16 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002958);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_get_point_s16);
 
-f32 func_800029D4(s32 argU, void *arg1, u16 *arg2) {
+f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     void *temp_a1;
 
     if (arg1 != NULL) {
@@ -108,43 +108,43 @@ f32 func_800029D4(s32 argU, void *arg1, u16 *arg2) {
     return 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002A18);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_advance);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002BFC);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_turn_to_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002D60);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_dist_to_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002DE8);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_dist_to_target_xz);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002E48);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_in_territory);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80002FBC);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_can_see_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003064);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_can_see_self);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_8000310C);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_face_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_8000324C);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_dir_to_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800032EC);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_manhattan_dist_to_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003338);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_toward_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800034D8);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_default);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003540);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800035D8);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_once);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800036C8);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_pitched);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_8000379C);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_loop);
 
-void func_800037F8(void *arg0, s16 arg1) {
+void ai_set_state(void *arg0, s16 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAA) = arg1;
 }
 
-void func_80003800(void *arg0) {
+void ai_spawn_drop(void *arg0) {
     s16 temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, s16 *, 8);
@@ -153,29 +153,29 @@ void func_80003800(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003830);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_spawn_projectile);
 
-void func_80003920(u8 *arg0) {
+void ai_damage_player(u8 *arg0) {
     if (func_8004DBA4(D_800AF148, (s16)(*(u16 *)(*(u8 **)(arg0 + 0xB8) + 6) * -1)) & 0xFF) {
         ((void (*)(void *, f32, f32, f32))func_80050650)(D_800AF148, 0.0f, 4.5f, 0.0f);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003984);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_get_attack_flags);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800039C4);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_step);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003C90);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_decay_timer);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003D0C);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_attack_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003EC4);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80004054);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player_range);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800041EC);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player_sphere);
 
-void func_80004448(void *arg0, f32 arg1) {
+void ai_wander_random(void *arg0, f32 arg1) {
     f32 temp_fs0;
     f32 temp_fv1;
 
@@ -186,21 +186,21 @@ void func_80004448(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_deg_table(temp_fs0) * arg1));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800044D8);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_random_point);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80004594);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_index);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_8000466C);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_pos);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800047EC);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", angle_range_bits);
 
-void func_80004900(void *arg0) {
+void obj_clear_flag_c8(void *arg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s16 *, 0xC8) = 0;
     }
 }
 
-void func_80004910(void *arg0) {
+void obj_clear_child_flag(void *arg0) {
     void *temp_a0;
 
     if (arg0 != NULL) {
@@ -211,12 +211,12 @@ void func_80004910(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80004938);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_apply_knockback);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80004C90);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_sort_children);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80004D50);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_compare_children);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80004E5C);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_traverse_front);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80005008);
+INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_traverse_back);

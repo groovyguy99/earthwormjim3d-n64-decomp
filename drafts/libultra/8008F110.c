@@ -1,6 +1,6 @@
 #include "common.h"
 
-u32 func_80002004(s32);                             /* extern */
+u32 stream_dma_callback(s32);                             /* extern */
 M2C_UNK *amMalloc(s32);                        /* extern */
 M2C_UNK amBzero(M2C_UNK *, M2C_UNK, s32);     /* extern */
 M2C_UNK osPiStartDma(s32, void *, M2C_UNK, M2C_UNK *); /* extern */
@@ -125,7 +125,7 @@ void __amDmaCallback(u32 arg0, s32 arg1) {
 
     var_s0 = arg0;
     if ((var_s0 >= (u32) D_800D9C50) && (var_s0 < (u32) (D_800D9C50 + D_800D9C54))) {
-        var_a0 = func_80002004((arg1 >> 1) & 0xFFFF);
+        var_a0 = stream_dma_callback((arg1 >> 1) & 0xFFFF);
     } else {
         temp_v0 = amDmaRead(var_s0);
         if (temp_v0 == NULL) {

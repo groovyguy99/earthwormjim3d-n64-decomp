@@ -9,47 +9,47 @@ void func_8001DB84();
 void func_80017FD8();
 void func_80017FFC();
 void func_8001D154();
-M2C_UNK func_80000D4C();                            /* extern */
-s32 func_800026E0(f32 **);                          /* extern */
-M2C_UNK func_80002734(f32 **);                      /* extern */
-M2C_UNK func_80002750(f32 **);                      /* extern */
-M2C_UNK func_80002780(f32 **);                      /* extern */
-M2C_UNK func_800027D0(f32 **, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_80002850(f32 **);                      /* extern */
-M2C_UNK func_800028F8(f32 **, void *, f32 **);      /* extern */
-M2C_UNK func_80002958(f32 **, void *, f32 **);      /* extern */
-M2C_UNK func_80002A18(f32 **, void *, f32 **, M2C_UNK); /* extern */
-M2C_UNK func_80002BFC(f32 **, f32);                 /* extern */
-f32 func_80002D60(f32 **);                          /* extern */
-f32 func_80002DE8(f32 **);                          /* extern */
-M2C_UNK func_80002E48(f32 **, f32);                 /* extern */
-u8 func_80002FBC(f32 *, void *, void *, u16);       /* extern */
-s32 func_80003064(f32 *);                           /* extern */
-f32 func_800032EC(f32 *, void *);                   /* extern */
-s32 func_80003338(f32 *, void *, f32);              /* extern */
-M2C_UNK func_800034D8(f32 *, M2C_UNK);              /* extern */
-M2C_UNK func_80003540(f32 *, f32 *, M2C_UNK);       /* extern */
-M2C_UNK func_800035D8(f32 *, M2C_UNK);              /* extern */
-M2C_UNK func_800036C8(f32 *, M2C_UNK, f32);         /* extern */
-M2C_UNK func_8000379C(f32 *, M2C_UNK);              /* extern */
-M2C_UNK func_800037F8(f32 **, M2C_UNK, s16, f32);   /* extern */
-M2C_UNK func_80003800(void *);                      /* extern */
-M2C_UNK func_80003830(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32, M2C_UNK, f32); /* extern */
-M2C_UNK func_80003920(f32 **);                      /* extern */
-s32 func_80003984(f32 *);                           /* extern */
-s32 func_800039C4(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK func_80003C90(void *);                      /* extern */
-M2C_UNK func_80003D0C(f32 *);                       /* extern */
-s32 func_80003EC4(f32 *, s32);                      /* extern */
-s32 func_800041EC(f32 *, s32, M2C_UNK);             /* extern */
-M2C_UNK func_80004448(f32 **, M2C_UNK);             /* extern */
-M2C_UNK func_800044D8(f32 **, s32);                 /* extern */
-u16 func_80004594(f32 *, M2C_UNK, M2C_UNK);         /* extern */
-M2C_UNK func_8000466C(f32 *, f32 *, u16);           /* extern */
-u16 func_800047EC(u16, M2C_UNK, s32);               /* extern */
-M2C_UNK func_80004900(s32);                         /* extern */
-M2C_UNK func_80004910(s32);                         /* extern */
-M2C_UNK func_80004938(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK cutscene_apply_player_rot();                            /* extern */
+s32 ai_player_is_vulnerable(f32 **);                          /* extern */
+M2C_UNK ai_target_home(f32 **);                      /* extern */
+M2C_UNK ai_target_player(f32 **);                      /* extern */
+M2C_UNK ai_target_away_from_player(f32 **);                      /* extern */
+M2C_UNK ai_lerp_anim_bounds(f32 **, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK ai_target_random(f32 **);                      /* extern */
+M2C_UNK ai_path_get_point(f32 **, void *, f32 **);      /* extern */
+M2C_UNK ai_path_get_point_s16(f32 **, void *, f32 **);      /* extern */
+M2C_UNK ai_path_advance(f32 **, void *, f32 **, M2C_UNK); /* extern */
+M2C_UNK ai_turn_to_target(f32 **, f32);                 /* extern */
+f32 ai_dist_to_target(f32 **);                          /* extern */
+f32 ai_dist_to_target_xz(f32 **);                          /* extern */
+M2C_UNK ai_in_territory(f32 **, f32);                 /* extern */
+u8 ai_can_see_obj(f32 *, void *, void *, u16);       /* extern */
+s32 ai_can_see_self(f32 *);                           /* extern */
+f32 ai_manhattan_dist_to_obj(f32 *, void *);                   /* extern */
+s32 ai_move_toward_obj(f32 *, void *, f32);              /* extern */
+M2C_UNK ai_play_sfx_default(f32 *, M2C_UNK);              /* extern */
+M2C_UNK ai_play_sfx(f32 *, f32 *, M2C_UNK);       /* extern */
+M2C_UNK ai_play_sfx_once(f32 *, M2C_UNK);              /* extern */
+M2C_UNK ai_play_sfx_pitched(f32 *, M2C_UNK, f32);         /* extern */
+M2C_UNK ai_play_sfx_loop(f32 *, M2C_UNK);              /* extern */
+M2C_UNK ai_set_state(f32 **, M2C_UNK, s16, f32);   /* extern */
+M2C_UNK ai_spawn_drop(void *);                      /* extern */
+M2C_UNK ai_spawn_projectile(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32, M2C_UNK, f32); /* extern */
+M2C_UNK ai_damage_player(f32 **);                      /* extern */
+s32 ai_get_attack_flags(f32 *);                           /* extern */
+s32 ai_move_step(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK ai_decay_timer(void *);                      /* extern */
+M2C_UNK ai_attack_update(f32 *);                       /* extern */
+s32 ai_check_hit_player(f32 *, s32);                      /* extern */
+s32 ai_check_hit_player_sphere(f32 *, s32, M2C_UNK);             /* extern */
+M2C_UNK ai_wander_random(f32 **, M2C_UNK);             /* extern */
+M2C_UNK ai_path_random_point(f32 **, s32);                 /* extern */
+u16 obj_bone_get_index(f32 *, M2C_UNK, M2C_UNK);         /* extern */
+M2C_UNK obj_bone_get_pos(f32 *, f32 *, u16);           /* extern */
+u16 angle_range_bits(u16, M2C_UNK, s32);               /* extern */
+M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
+M2C_UNK obj_clear_child_flag(s32);                         /* extern */
+M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 s32 func_80005514(M2C_UNK *);                       /* extern */
 M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 func_800080EC(f32 **);                          /* extern */
@@ -277,7 +277,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80017660);
 
 void func_80017FD8(f32 **arg0) {
     M2C_FIELD(*arg0, u8 *, 0x138) = 0xFF;
-    func_80000D4C();
+    cutscene_apply_player_rot();
 }
 
 void func_80017FFC(f32 **arg0) {
@@ -288,7 +288,7 @@ void func_80017FFC(f32 **arg0) {
     if (temp_v1 != NULL) {
         M2C_FIELD(temp_v1, u16 *, 0xC8) = (u16) (M2C_FIELD(temp_v1, u16 *, 0xC8) | 0x1000);
     }
-    func_800039C4(M2C_FIELD(arg0, f32 **, 0), 1);
+    ai_move_step(M2C_FIELD(arg0, f32 **, 0), 1);
     if (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB) {
         temp_v1_2 = M2C_FIELD(arg0, void **, 0x90);
         if (temp_v1_2 != NULL) {

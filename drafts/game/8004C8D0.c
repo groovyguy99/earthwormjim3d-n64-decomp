@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_800018E4();                                /* extern */
+s32 cutscene_allows_input();                                /* extern */
 s32 func_80007244(s16);                             /* extern */
 M2C_UNK func_800073A4(M2C_UNK);                     /* extern */
 s32 func_800080EC(u16);                             /* extern */
@@ -3889,7 +3889,7 @@ s32 func_80053D0C(void **arg0, f32 *arg1, s32 arg2) {
         mtx_set_elem(temp_s0, 0xD, mtx_get_elem(temp_s0, 0xD) + D_800A6F0C);
         mtx_set_elem(temp_s0, 0xE, mtx_get_elem(temp_s0, 0xE) + D_800A6F10);
         func_80013110(arg0, temp_s0, M2C_FIELD(arg1, u16 *, 0xC8));
-        if (func_800018E4() & 0xFF) {
+        if (cutscene_allows_input() & 0xFF) {
             func_8003DB50(arg0, &sp28);
         }
         func_80052568(&sp28);

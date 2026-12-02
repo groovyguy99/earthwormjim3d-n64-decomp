@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_80000450);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", curve_eval_keyframes);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_8000053C);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_count_events);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDA0);
 
@@ -246,22 +246,22 @@ INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF524);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF534);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_800005DC);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_camera_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_80000D4C);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_apply_player_rot);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_80000F2C);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_has_event_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_80001008);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_has_event_b);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF558);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_800010E8);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_player);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_8000167C);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_level21);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_800018E4);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_allows_input);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_800019F4);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_allows_camera);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", func_80001AFC);
+INCLUDE_ASM("asm/nonmatchings/game/80000450", credits_layout_text);

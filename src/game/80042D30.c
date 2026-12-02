@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 func_8000324C(void *, void *, f32 *);           /* extern */
+s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
 M2C_UNK func_80006B30(void **, M2C_UNK, s16);       /* extern */
 s32 func_80007AA8(f32 *);                           /* extern */
 s32 func_800080EC();                                /* extern */

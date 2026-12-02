@@ -9,8 +9,8 @@ M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __osEepStatus(M2C_UNK *, M2C_UNK);          /* extern */
 s32 __osPfsRWInode(s32 *, M2C_UNK *, s32);           /* extern */
-void func_80001E40(s32 arg0, s32, s32, s32);        /* static */
-void func_800026B0();                               /* static */
+void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
+void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
 extern M2C_UNK D_800A5CC0;
 extern M2C_UNK D_800A5CC4;
@@ -54,19 +54,19 @@ extern M2C_UNK D_800E9A00;
 extern M2C_UNK D_800EA3D0;
 extern M2C_UNK D_CACCF0;
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80001C80);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80001D84);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_play);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80001E40);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_select);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80001EBC);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_dma);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80001F90);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", voice_stream_select);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80002004);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", stream_dma_callback);
 
-void func_80002460(void) {
+void save_flush_inode(void) {
     s32 *p = &D_800D40F0;
     if (*p != -1) {
         if (__osPfsRWInode((u8 *)p + 4, &D_800C42A0, *p) != 0) {
@@ -78,7 +78,7 @@ void func_80002460(void) {
     }
 }
 
-void func_800024C0(s16 arg0, u16 arg1, u16 arg2) {
+void save_request_read(s16 arg0, u16 arg1, u16 arg2) {
     D_800C4292 = 2;
     D_800C4296 = arg0;
     D_800C429A = arg1;
@@ -86,7 +86,7 @@ void func_800024C0(s16 arg0, u16 arg1, u16 arg2) {
     D_800C4294 = 0;
 }
 
-void func_800024F0(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
+void save_request_write(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
     D_800C4292 = 3;
     D_800C4296 = arg0;
     D_800C429A = arg1;
@@ -95,9 +95,9 @@ void func_800024F0(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
     D_800C4294 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80002528);
+INCLUDE_ASM("asm/nonmatchings/game/80001C80", save_update);
 
-void func_800026B0(void) {
+void save_request_probe(void) {
     D_800C4292 = 1;
     D_800C4296 = 3;
     D_800C4294 = 0;

@@ -8,7 +8,7 @@ extern void func_8006ABB4();
 
 
 extern void func_80066D00();
-M2C_UNK func_800005DC(void *, M2C_UNK *);           /* extern */
+M2C_UNK cutscene_camera_update(void *, M2C_UNK *);           /* extern */
 s32 func_80007244();                                /* extern */
 M2C_UNK func_80007254(s32, s16, s16);               /* extern */
 M2C_UNK func_80007310();                            /* extern */

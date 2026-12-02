@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_80002460();                            /* extern */
-M2C_UNK func_80002528();                            /* extern */
+M2C_UNK save_flush_inode();                            /* extern */
+M2C_UNK save_update();                            /* extern */
 s32 func_80005514();                                /* extern */
 M2C_UNK func_80005520(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80005700();                            /* extern */
@@ -1079,7 +1079,7 @@ void game_thread_main(void) {
 loop_5:
     M2C_FIELD(D_800AF148, u8 *, 0x5B0) = (u8) M2C_FIELD(D_800AF148, u8 *, 0x5CE);
     func_80037C0C();
-    func_80002460();
+    save_flush_inode();
     memset(&D_800E8430, 0, 0x1378);
     D_800E951C = 1;
     M2C_FIELD(&D_800D9C7C, u8 *, 0) = 0U;
@@ -1201,7 +1201,7 @@ block_54:
     case 3:
         break;
     case 1:
-        func_80002528();
+        save_update();
         if (M2C_FIELD(&D_800E03FC, u16 *, 0) != 0) {
             M2C_FIELD(&D_800E03FC, u16 *, 0) = (u16) (M2C_FIELD(&D_800E03FC, u16 *, 0) - 1);
         }

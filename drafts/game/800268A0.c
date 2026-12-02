@@ -1,6 +1,6 @@
 #include "common.h"
 
-M2C_UNK func_80003540(s32, M2C_UNK);                /* extern */
+M2C_UNK ai_play_sfx(s32, M2C_UNK);                /* extern */
 M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_80007ACC(void *);                      /* extern */
 M2C_UNK func_8000951C(u16);                         /* extern */
@@ -2514,7 +2514,7 @@ block_15:
                     func_80072520(&D_800D3720, D_800AF148);
                 }
             } else {
-                func_80003540(*M2C_FIELD(M2C_FIELD(D_800AF148, void ***, 0x48C), s32 **, 4), 1);
+                ai_play_sfx(*M2C_FIELD(M2C_FIELD(D_800AF148, void ***, 0x48C), s32 **, 4), 1);
                 temp_a1 = M2C_FIELD(M2C_FIELD(D_800AF148, void ***, 0x48C), void ***, 4);
                 if (temp_a1 != NULL) {
                     func_80025DC0(5, *temp_a1);

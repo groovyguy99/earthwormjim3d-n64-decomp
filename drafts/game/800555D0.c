@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_80001C80(M2C_UNK *);                   /* extern */
-M2C_UNK func_80001D84(s8);                          /* extern */
+M2C_UNK music_stream_init(M2C_UNK *);                   /* extern */
+M2C_UNK music_stream_play(s8);                          /* extern */
 s32 func_800080EC(u8 *);                            /* extern */
 void *func_80008CA8(u16);                           /* extern */
 M2C_UNK func_80009344(u16, M2C_UNK, u8 *);          /* extern */
@@ -4619,13 +4619,13 @@ void func_8005E590(void) {
     D_800D3BE6 = 0;
     D_800D3C1D = 1;
     D_800D3C1C = 1;
-    func_80001C80(D_800EADF0);
+    music_stream_init(D_800EADF0);
 }
 
 void func_8005E79C(s16 arg0) {
     if (D_800D3C1D != 0) {
         D_800A9CBC = arg0;
-        func_80001D84();
+        music_stream_play();
         func_8005EB40((&D_800A93D0)[arg0]);
     }
 }
@@ -4651,7 +4651,7 @@ void func_8005E84C(u32 arg0) {
         case 6:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 0x10;
-                func_80001D84(0x10);
+                music_stream_play(0x10);
                 var_fa0 = D_800A9410;
 block_18:
                 func_8005EB40(var_fa0);
@@ -4660,7 +4660,7 @@ block_18:
         case 7:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 0;
-                func_80001D84(0);
+                music_stream_play(0);
                 var_fa0 = D_800A93D0;
                 goto block_18;
             }
@@ -4668,7 +4668,7 @@ block_18:
         case 21:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 0xF;
-                func_80001D84(0xF);
+                music_stream_play(0xF);
                 func_8005EB40(D_800A940C);
             }
             func_8005EE60();
@@ -4680,7 +4680,7 @@ block_18:
         case 13:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 2;
-                func_80001D84(2);
+                music_stream_play(2);
                 var_fa0 = D_800A93D8;
                 goto block_18;
             }
@@ -4688,7 +4688,7 @@ block_18:
         case 14:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 3;
-                func_80001D84(3);
+                music_stream_play(3);
                 var_fa0 = D_800A93DC;
                 goto block_18;
             }
@@ -4697,7 +4697,7 @@ block_18:
         case 3:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 4;
-                func_80001D84(4);
+                music_stream_play(4);
                 var_fa0 = D_800A93E0;
                 goto block_18;
             }
@@ -4706,7 +4706,7 @@ block_18:
         case 18:
             if (D_800D3C1D != 0) {
                 D_800A9CBC = 6;
-                func_80001D84(6);
+                music_stream_play(6);
                 var_fa0 = D_800A93E8;
                 goto block_18;
             }
@@ -4934,7 +4934,7 @@ void func_8005EFE8(void) {
         temp_s0 = D_800D3C11;
         if (D_800D3C1D != 0) {
             D_800A9CBC = (s16) temp_s0;
-            func_80001D84(temp_s0);
+            music_stream_play(temp_s0);
             func_8005EB40((&D_800A93D0)[temp_s0]);
         }
         D_800D3C11 = -1;
@@ -5016,7 +5016,7 @@ void func_8005F200(void) {
                     }
                     if (D_800D3C1D != 0) {
                         D_800A9CBC = (s16) (s8) var_v0;
-                        func_80001D84((s8) var_v0);
+                        music_stream_play((s8) var_v0);
                         func_8005EB40((&D_800A93D0)[(s8) var_v0]);
                     }
                 }

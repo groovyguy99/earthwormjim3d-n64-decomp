@@ -13,7 +13,7 @@ s32 func_80053C68();
 void func_800554B0();
 s32 func_80053C70();
 s32 func_80053640();
-s32 func_800018E4();                                /* extern */
+s32 cutscene_allows_input();                                /* extern */
 s32 func_80007244(s16);                             /* extern */
 M2C_UNK func_800073A4(M2C_UNK);                     /* extern */
 void *func_80008CA8(u16);                           /* extern */

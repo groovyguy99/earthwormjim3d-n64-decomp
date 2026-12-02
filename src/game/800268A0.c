@@ -5,7 +5,7 @@
 M2C_UNK func_80025DC0();
 void func_80029F10(s32 arg0);                       /* static */
 M2C_UNK func_800261B8();
-M2C_UNK func_80003540(s32, M2C_UNK);                /* extern */
+M2C_UNK ai_play_sfx(s32, M2C_UNK);                /* extern */
 M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_80007ACC(void *);                      /* extern */
 M2C_UNK func_8000951C(u16);                         /* extern */

@@ -34,7 +34,7 @@ void func_8003DA40(void **arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
     *arg0 = var_s2;
 }
 
-s32 func_800019F4(u8, u16, M2C_UNK *);              /* extern */
+s32 cutscene_allows_camera(u8, u16, M2C_UNK *);              /* extern */
 M2C_UNK func_8003DDBC(s32, M2C_UNK, M2C_UNK *, s32); /* extern */
 extern M2C_UNK D_800C6810;
 extern M2C_UNK D_800DFB18;
@@ -52,7 +52,7 @@ void func_8003DB50(s32 arg0, M2C_UNK arg1) {
     temp_s0 = (*(&D_800BCDF0 + (temp_a1 * 0x18)) * 0x1C) + &D_800BCD40;
     if (temp_a0 != 0) {
 
-    } else if (func_800019F4(temp_a0, temp_a1, D_800AF148) != 0) {
+    } else if (cutscene_allows_camera(temp_a0, temp_a1, D_800AF148) != 0) {
         if (M2C_FIELD(D_800AF148, u8 *, 0x5CC) == 0) {
 
         }

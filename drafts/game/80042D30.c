@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_8000324C(void *, void *, f32 *);           /* extern */
+s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
 M2C_UNK func_80006B30(void **, M2C_UNK, s16);       /* extern */
 s32 func_80007AA8(f32 *);                           /* extern */
 s32 func_800080EC();                                /* extern */
@@ -1930,7 +1930,7 @@ s32 func_800466A4(void *arg0, void *arg1) {
             temp_s0 = M2C_FIELD(arg1, s32 *, 0x108) + (M2C_FIELD(var_s2, s32 *, 0x10C) * 0xC0);
             if (!(M2C_FIELD(temp_s0, u16 *, 0xA8) & 8)) {
                 temp_a1 = M2C_FIELD(temp_s0, void **, 0);
-                if ((M2C_FIELD(temp_a1, u8 *, 0x135) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xAA) != 6) && (func_8000324C(arg0, temp_a1 + 0x40, &sp20) & 0xFF) && (func_80016094(temp_s0) & 0xFF) && (sp20 < var_fs0)) {
+                if ((M2C_FIELD(temp_a1, u8 *, 0x135) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xAA) != 6) && (obj_dir_to_obj(arg0, temp_a1 + 0x40, &sp20) & 0xFF) && (func_80016094(temp_s0) & 0xFF) && (sp20 < var_fs0)) {
                     var_fs0 = sp20;
                     var_s4 = var_s1;
                     var_s6 = M2C_FIELD(temp_s0, void **, 0) + 0x40;
@@ -1951,7 +1951,7 @@ s32 func_800466A4(void *arg0, void *arg1) {
             var_s2_2 = arg1;
             do {
                 temp_s0_2 = M2C_FIELD(arg1, s32 *, 0xC) + (M2C_FIELD(var_s2_2, s32 *, 0xC4) * 0xD0) + 0x70;
-                if ((func_8000324C(arg0, temp_s0_2, &sp20) & 0xFF) && (sp20 < var_fs0)) {
+                if ((obj_dir_to_obj(arg0, temp_s0_2, &sp20) & 0xFF) && (sp20 < var_fs0)) {
                     var_fs0 = sp20;
                     var_s4 = var_s1_2;
                     var_s6 = temp_s0_2;

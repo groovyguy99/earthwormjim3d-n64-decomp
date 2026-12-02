@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_80004C90(u16 **);                      /* extern */
-s32 func_80004D50(u16 **);                          /* extern */
+M2C_UNK bsp_sort_children(u16 **);                      /* extern */
+s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK func_800131F4(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
@@ -504,9 +504,9 @@ u16 **func_80009344(s32 arg0, u16 *arg1) {
             M2C_FIELD(temp_v0, u16 **, 4) = arg1;
             if (((u8) M2C_FIELD(temp_v0, u8 *, 0xA) >> 1) & 1 & (arg1 == NULL)) {
                 if (M2C_FIELD(temp_v0, u8 *, 9) == M2C_FIELD(temp_v0, u8 *, 8)) {
-                    M2C_FIELD(temp_v0, u16 **, 4) = heap_reserve_aligned(func_80004D50(temp_v0));
+                    M2C_FIELD(temp_v0, u16 **, 4) = heap_reserve_aligned(bsp_compare_children(temp_v0));
                     func_80009AE4(temp_s2, M2C_FIELD(temp_v0, u8 *, 8) * 2 * (M2C_FIELD(temp_v0, u8 *, 9) * 2), temp_v0 + 4, 1);
-                    func_80004C90(temp_v0);
+                    bsp_sort_children(temp_v0);
                 } else {
                     goto block_8;
                 }
