@@ -9,7 +9,13 @@ f32 snd_lfo_sine();
 void snd_reloc_offsets();
 s32 snd_channel_start_sfx();
 extern s32 D_800CB1A4;
-typedef struct { s32 flags; s32 active; u8 pad0[0x28]; f32 pitch; u8 pad1[0x10]; s32 id; u8 pad2[0x2C]; struct { s32 x0; s32 x4; s32 x8; } *x74, *x78; u8 pad3[0x14]; f32 basePitch; u8 pad4[0xA]; s16 vol; u8 pad5[0x13C - 0xA0]; } SndVoice;
+typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; } SndSub;
+typedef struct { s32 flags; s32 active; u8 pad0[0x28]; f32 pitch; u8 pad1[0x10]; s32 id; u8 pad2[0x2C]; SndSub *x74, *x78; u8 pad3[0x14]; f32 basePitch; u8 pad4[0xA]; s16 vol; u8 pad5[0x13C - 0xA0]; } SndVoice;
+typedef struct {
+    u8 pad0[0x34]; u8 *x34; u8 *x38; u8 pad1[0x70 - 0x3C]; f32 x70; u8 pad2[0xA2 - 0x74];
+    u16 xA2; u16 xA4; u8 pad3[0xBC - 0xA6]; u8 xBC; u8 pad4[0xDB - 0xBD]; u8 depth; u8 pad5[4];
+    u8 *ret[4]; u8 *s38[4]; u8 *s34[4]; u16 sA2[4]; u16 sA4[4]; u8 cnt[4]; u8 sBC[4]; f32 s70[4];
+} SeqCh;
 extern SndVoice *D_800CB1AC;
 
 f32 snd_tremolo_step(s32 *arg0);                       /* static */
@@ -351,7 +357,23 @@ void snd_set_flag(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_set_vol);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_set_pitch);
+s32 snd_channel_set_pitch(s32 id) {
+    SndVoice *v;
+    s32 i;
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            if (v->x74 != 0) {
+                return v->x74->x20;
+            }
+            return v->x78->x14;
+        }
+    }
+    return 0;
+}
 
 void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
     D_800CB1E0 = arg0;
@@ -660,7 +682,19 @@ s32 seqop_hold_off(void *arg0, s32 arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_loop_start);
+u8 *seqop_loop_start(SeqCh *c, u8 *p) {
+    u8 d = c->depth;
+    c->cnt[d] = *p++;
+    c->ret[d] = p;
+    c->s38[d] = c->x38;
+    c->s34[d] = c->x34;
+    c->sBC[d] = c->xBC;
+    c->s70[d] = c->x70;
+    c->sA2[d] = c->xA2;
+    c->sA4[d] = c->xA4;
+    c->depth++;
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_loop_end);
 
