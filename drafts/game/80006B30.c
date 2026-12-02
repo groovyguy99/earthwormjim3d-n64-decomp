@@ -150,7 +150,7 @@ void func_80006FCC(void) {
         D_800E9750 |= 1;
         temp_a1 = M2C_FIELD(D_800A67F0, s32 *, 8);
         if (temp_a1 != -1) {
-            if (*((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) != 0) {
+            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) != 0) {
                 goto block_7;
             }
             goto block_24;

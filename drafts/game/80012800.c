@@ -2121,7 +2121,7 @@ block_19:
         temp_a0_3 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), void **, 0xB8), s16 *, 8);
         if (temp_a0_3 < 0) {
             var_s2 = 1;
-        } else if (*((temp_a0_3 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
+        } else if (*(u8 *)((temp_a0_3 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
             var_s2 = 1;
         }
         temp_a1_2 = M2C_FIELD(D_800AF154, u16 *, 0x270);
@@ -4100,7 +4100,7 @@ void func_80019670(f32 **arg0, f32 **arg1) {
                 temp_a1 = M2C_FIELD(arg1, s16 *, 0xE);
                 if (temp_a1 >= 0) {
                     var_v0 = 1;
-                    if (*((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
+                    if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
                         func_800035D8(M2C_FIELD(arg0, f32 **, 0), 3);
                         goto block_15;
                     }
@@ -5799,7 +5799,7 @@ void func_8001D180(f32 **arg0, f32 **arg1) {
     var_s3 = 0;
     if (M2C_FIELD(arg1, u8 *, 0x12) != 0) {
         temp_a0 = M2C_FIELD(arg1, s16 *, 8);
-        if ((temp_a0 >= 0) && (*((temp_a0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
+        if ((temp_a0 >= 0) && (*(u8 *)((temp_a0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
             M2C_FIELD(temp_s1, u16 *, 0x128) = 0U;
             func_800747CC(&D_800D3720, 0x1F0, temp_s1, 2);
             return;
@@ -6426,7 +6426,7 @@ void func_8001E9F0(f32 **arg0, f32 **arg1) {
     temp_a0 = M2C_FIELD(arg1, s16 *, 0xA);
     var_s3 = 0;
     if (temp_a0 >= 0) {
-        var_s3 = *((temp_a0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1;
+        var_s3 = *(u8 *)((temp_a0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1;
     }
     if (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB) {
         M2C_FIELD(arg0, s16 *, 0xAC) = 0;
@@ -6527,7 +6527,7 @@ void func_8001ED84(f32 **arg0, f32 **arg1) {
     if (temp_a1 < 0) {
         var_v0 = 0;
     } else {
-        var_v0 = *((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1;
+        var_v0 = *(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1;
     }
     var_a0 = 1;
     if (var_v0 & 0xFF) {

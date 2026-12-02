@@ -262,6 +262,8 @@ def main():
     ap.add_argument("--configs", help="comma list of config keys")
     ap.add_argument("--errors", type=int, default=0)
     ap.add_argument("--range", help="hexlo-hexhi vaddr filter")
+    ap.add_argument("--funcs", help="comma list of function names")
+    ap.add_argument("--remaining", action="store_true", help="only funcs still INCLUDE_ASM in src")
     args = ap.parse_args()
     global ERRORS
     if args.errors:
@@ -291,9 +293,20 @@ def main():
     if args.range:
         lo, hi = (int(x, 16) for x in args.range.split("-"))
         cands = [c for c in cands if lo <= int(c[0][5:13], 16) < hi]
+    if args.funcs:
+        want = set(args.funcs.split(","))
+        cands = [c for c in cands if c[0] in want]
+    if args.remaining:
+        rem = set()
+        for p in glob.glob("src/**/*.c", recursive=True):
+            rem |= set(re.findall(r'INCLUDE_ASM\("[^"]+", (\w+)\)', open(p).read()))
+        cands = [c for c in cands if c[0] in rem]
+    print(f"{len(cands)} after filters", flush=True)
     for i, (name, header, body) in enumerate(cands):
         cfile = f"{W}/{name}.c"
         header = externize(header)
+        if os.environ.get("VOIDPTR"):
+            header = re.sub(r"extern (?:const )?(?:unsigned )?\w+ \*+\s*(D_\w+);", r"extern void *\1;", header)
         open(cfile, "w").write(header + "\n" + body + "\n")
         rom, size, masks = info[name]
         orig = ROM[rom:rom + size]

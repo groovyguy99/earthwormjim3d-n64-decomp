@@ -1540,7 +1540,7 @@ s32 func_8006381C(s16 arg0) {
     if (arg0 < 0) {
         return 0;
     }
-    return *((arg0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1;
+    return *(u8 *)((arg0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1;
 }
 
 void func_80063854(void *arg0, M2C_UNK arg2) {
