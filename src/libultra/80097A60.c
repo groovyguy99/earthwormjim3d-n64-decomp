@@ -14,7 +14,18 @@ void __osSiCreateAccessQueue(void) {
     osSendMesg(&D_800FE740, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80097A60", __osSiGetAccess);
+static __inline__ void __osSiCreateAccessQueue_inl(void) {
+    D_800AF870 = 1;
+    osCreateMesgQueue((void *)&D_800FE740, (void *)&D_800CCC00, 1);
+    osSendMesg((void *)&D_800FE740, 0, 0);
+}
+void __osSiGetAccess(void) {
+    M2C_UNK dummyMesg;
+    if (!D_800AF870) {
+        __osSiCreateAccessQueue_inl();
+    }
+    osRecvMesg((void *)&D_800FE740, (void *)&dummyMesg, 1);
+}
 
 void __osSiRelAccess(void) {
     osSendMesg(&D_800FE740, 0, 0);

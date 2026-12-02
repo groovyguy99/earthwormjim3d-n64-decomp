@@ -14,7 +14,18 @@ void __osPiCreateAccessQueue(void) {
     osSendMesg(&D_800E0328, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800910B0", __osPiGetAccess);
+static __inline__ void __osPiCreateAccessQueue_inl(void) {
+    D_800AF540 = 1;
+    osCreateMesgQueue((void *)&D_800E0328, (void *)&D_800CCBF0, 1);
+    osSendMesg((void *)&D_800E0328, 0, 0);
+}
+void __osPiGetAccess(void) {
+    M2C_UNK dummyMesg;
+    if (!D_800AF540) {
+        __osPiCreateAccessQueue_inl();
+    }
+    osRecvMesg((void *)&D_800E0328, (void *)&dummyMesg, 1);
+}
 
 void __osPiRelAccess(void) {
     osSendMesg(&D_800E0328, 0, 0);
