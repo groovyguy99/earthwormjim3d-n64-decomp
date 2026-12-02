@@ -1,3 +1,15 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80099180", func_80099180);
+#include "m2c_macros.h"
+s32 func_800993E0(s32, s32, M2C_UNK, M2C_UNK *, s32); /* extern */
+
+void func_80099180(u8 *arg0, s8 arg1) {
+    s8 buf[32];
+    s32 i;
+    for (i = 31; i >= 0; i--) {
+        buf[i] = arg1;
+    }
+    if (func_800993E0(*(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), 0x400, buf, 0) == 0) {
+        *(s8 *)(arg0 + 0x65) = arg1;
+    }
+}

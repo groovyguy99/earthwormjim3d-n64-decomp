@@ -182,4 +182,39 @@ s32 func_8000D328(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000D330);
+void func_8000D330(void)
+{
+  s32 temp_s0;
+  s32 var_s0;
+  u32 var_s1;
+  u32 var_s1_2;
+  var_s1 = 0x4831;
+  if (((*((u8 *) (((s8 *) D_800AF148) + 0x5B0))) != 0) || (D_800E9EF8 == 0x14))
+  {
+    do
+    {
+      temp_s0 = var_s1 & 0xFFFF;
+      func_80009678(temp_s0, 0, 0);
+      func_8003E8A8(temp_s0);
+      var_s1 += 1;
+    }
+    while (var_s1 < 0x4833U);
+    func_80009678(0x4834, 0, 0);
+    func_8003E8A8(0x4834);
+    func_80009678(0x4835, 0, 0);
+    func_8003E8A8(0x4835);
+  }
+  if (((*((u8 *) (((s8 *) D_800AF148) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14))
+  {
+    var_s1_2 = 0x4826;
+    var_s0 = 0x4826 & 0xFFFF;
+    do
+    {
+      var_s0 = var_s1_2 & 0xFFFF;
+      func_80009678(var_s0, 0, 0);
+      func_8003E8A8(var_s0);
+      var_s1_2 += 1;
+    }
+    while (var_s1_2 < 0x482EU);
+  }
+}

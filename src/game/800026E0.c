@@ -135,7 +135,11 @@ void func_80003800(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003830);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003920);
+void func_80003920(u8 *arg0) {
+    if (func_8004DBA4(D_800AF148, (s16)(*(u16 *)(*(u8 **)(arg0 + 0xB8) + 6) * -1)) & 0xFF) {
+        ((void (*)(void *, f32, f32, f32))func_80050650)(D_800AF148, 0.0f, 4.5f, 0.0f);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_80003984);
 

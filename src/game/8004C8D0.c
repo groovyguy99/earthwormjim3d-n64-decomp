@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+f32 func_800516BC();
+
 s32 func_80053C28();
 
 s32 func_800080EC();
@@ -72,7 +74,6 @@ void func_80050AB8(f32 *arg0, u8);                  /* static */
 s32 func_80051338(f32 *arg0, M2C_UNK32 *arg1);      /* static */
 s32 func_8005148C(f32 *arg0, f32 *arg1);            /* static */
 s32 func_800515B4(f32 *arg0, f32 *);                /* static */
-f32 func_800516BC(f32 *arg0, M2C_UNK);              /* static */
 s32 func_8005172C(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
 s32 func_80051BE0(f32 arg0, f32 *arg1);             /* static */
 void func_800545A8(f32 *arg0, f32 *arg1, s32 arg2); /* static */
@@ -455,7 +456,9 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8005148C);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800515B4);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800516BC);
+f32 func_800516BC(u8 *arg0) {
+    return __builtin_fabsf(*(f32 *)(arg0 + 0x2D4)) + __builtin_fabsf(*(f32 *)(arg0 + 0x2DC));
+}
 
 s32 func_800516D4(f32 *arg0) {
     func_80053C70(0U, arg0);

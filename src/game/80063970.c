@@ -312,7 +312,24 @@ void func_80068604(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006860C);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80068784);
+void func_80068784(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
+    s16 idx;
+    u8 *o;
+
+    if (D_800E0231 != 0) {
+        *(u8 *)(*(s16 *)(*(u8 **)(arg0 + 0x1C) + 0xE) * 8 + *(u8 **)(arg4 + 0x178)) = 1;
+        return;
+    }
+    o = *(u8 **)(arg0 + 0x1C);
+    idx = *(s16 *)(o + 0xE);
+    if (idx >= 0) {
+        if (*(s32 *)(arg4 + 0x260) >= *(u16 *)(o + 2)) {
+            *(u8 *)(idx * 8 + *(u8 **)(arg4 + 0x178)) = 1;
+            return;
+        }
+        *(u8 *)(idx * 8 + *(u8 **)(arg4 + 0x178)) = 0;
+    }
+}
 
 void func_80068804(void) {
 }
