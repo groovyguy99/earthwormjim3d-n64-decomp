@@ -182,6 +182,16 @@ def bodyfix(header, body, err):
     return "\n".join(lines) if changed else None
 
 
+NOREORDER_RANGES = [(0x8008AA14, 0x8008EB30), (0x8008EB30, 0x8008EC80), (0x8008EF50, 0x8008F110), (0x8008F6B0, 0x8008FFC0)]
+
+
+def noreorder_flag(vaddr):
+    """Units assembled with KMC as -g (no delay-slot filling); see Makefile NOREORDER."""
+    if vaddr is None or "-g" in ASFLAGS.split():
+        return ""
+    return "-g" if any(a <= vaddr < b for a, b in NOREORDER_RANGES) else ""
+
+
 def build(cc, opt, cfile, vaddr=None):
     sfile = cfile[:-2] + ".s"
     ofile = cfile[:-2] + ".o"
@@ -196,7 +206,7 @@ def build(cc, opt, cfile, vaddr=None):
             ERRORS.append((cfile, r.stderr.strip().splitlines()[:3]))
         return None
     subprocess.run(["python3", f"{ROOT}/tools/asmfix.py", sfile])
-    r = subprocess.run(f"{ASCMD} "
+    r = subprocess.run(f"{ASCMD} {noreorder_flag(vaddr)} "
                        f"-o {ofile} {sfile}", shell=True, capture_output=True, text=True)
     if r.returncode:
         return None
@@ -231,7 +241,7 @@ def build(cc, opt, cfile, vaddr=None):
         s2 = sfile + ".pad.s"
         src = open(sfile).read()
         open(s2, "w").write(re.sub(r"(\.text\s*\n)", r"\1\t.space " + str(pad) + "\n", src, count=1))
-        r = subprocess.run(f"{ASCMD} -o {ofile}.p.o {s2}",
+        r = subprocess.run(f"{ASCMD} {noreorder_flag(vaddr)} -o {ofile}.p.o {s2}",
                            shell=True, capture_output=True, text=True)
         r = subprocess.run(["mips-linux-gnu-ld", "-EB", "-Ttext", hex(vaddr & ~0xF), "-e", "0", "--no-check-sections",
                             "-o", ofile + ".p.elf", ofile + ".p.o"] + defs, capture_output=True, text=True)
@@ -251,6 +261,7 @@ def main():
     ap.add_argument("--json")
     ap.add_argument("--configs", help="comma list of config keys")
     ap.add_argument("--errors", type=int, default=0)
+    ap.add_argument("--range", help="hexlo-hexhi vaddr filter")
     args = ap.parse_args()
     global ERRORS
     if args.errors:
@@ -277,6 +288,9 @@ def main():
     if args.configs:
         configs = {k: CONFIGS[k] for k in args.configs.split(",")}
     results = {k: [0, 0, 0, []] for k in configs}  # compiled, exact, size-ok
+    if args.range:
+        lo, hi = (int(x, 16) for x in args.range.split("-"))
+        cands = [c for c in cands if lo <= int(c[0][5:13], 16) < hi]
     for i, (name, header, body) in enumerate(cands):
         cfile = f"{W}/{name}.c"
         header = externize(header)

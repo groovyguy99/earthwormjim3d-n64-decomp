@@ -479,11 +479,23 @@ void *func_8008E818(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E828);
+u8 *func_8008E828(u8 *arg0, u8 *arg1) {
+    arg0[0xB9] = func_8008D7DC(*arg1++);
+    arg0[0xB9] += *arg1++;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E87C);
+u8 *func_8008E87C(u8 *arg0, u8 *arg1) {
+    arg0[188] = func_8008D7DC(*arg1++);
+    arg0[188] += *arg1++;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E8D0);
+u8 *func_8008E8D0(u8 *arg0, u8 *arg1) {
+    arg0[189] = func_8008D7DC(*arg1++);
+    arg0[189] += *arg1++;
+    return arg1;
+}
 
 void *func_8008E924(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xBC) = (u8) *arg1;
