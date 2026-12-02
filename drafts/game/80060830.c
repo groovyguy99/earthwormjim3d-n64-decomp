@@ -5,7 +5,7 @@ M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK player_set_anim(void *, u8, u16);             /* extern */
 M2C_UNK level_table_find(void *, void *);              /* extern */
-M2C_UNK level_table_get(void *, void *);              /* extern */
+M2C_UNK level_unlink_slots(void *, void *);              /* extern */
 M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
 M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
@@ -1204,7 +1204,7 @@ void levobj_get_level_entry(void *arg0, void *arg1, f32 *arg2) {
         M2C_FIELD(arg1, s16 *, 0xB6) = (s16) (s32) (M2C_FIELD(arg2, f32 *, 0) + (f32) M2C_FIELD(arg1, s16 *, 0xC2));
         M2C_FIELD(arg1, s16 *, 0xB4) = (s16) (s32) (M2C_FIELD(arg2, f32 *, 8) + (f32) M2C_FIELD(arg1, s16 *, 0xC0));
         M2C_FIELD(arg1, s16 *, 0xBA) = (s16) (s32) (M2C_FIELD(arg2, f32 *, 8) + (f32) M2C_FIELD(arg1, s16 *, 0xC6));
-        level_table_get(arg0, arg1);
+        level_unlink_slots(arg0, arg1);
         level_table_find(arg0, arg1);
     }
 }

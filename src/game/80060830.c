@@ -6,7 +6,7 @@ M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK player_set_anim(void *, u8, u16);             /* extern */
 M2C_UNK level_table_find(void *, void *);              /* extern */
-M2C_UNK level_table_get(void *, void *);              /* extern */
+M2C_UNK level_unlink_slots(void *, void *);              /* extern */
 M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
 M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */

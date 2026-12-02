@@ -4452,7 +4452,7 @@ s32 font_char_width(u8 arg0) {
     return var_v0;
 }
 
-u32 font_stub(s32 arg0) {
+u32 hex_char_to_int(s32 arg0) {
     s32 var_v0_2;
     u32 temp_v1;
     u32 var_v0;

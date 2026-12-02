@@ -2,6 +2,10 @@
 
 #include "m2c_macros.h"
 
+typedef struct LTNode { struct LTNode *next; s32 x4; struct LTNode *prev; } LTNode;
+typedef struct { LTNode *a; LTNode *b; s32 c; } LTSlot;
+typedef struct { u8 pad[0x2C]; LTSlot slot[6]; } LTEnt;
+
 void segment_addr_c();
 
 extern void spline_eval();
@@ -280,7 +284,19 @@ void segment_addr_c(u8 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_table_find);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_table_get);
+void level_unlink_slots(s32 arg0, LTEnt *e) {
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        if (e->slot[i].a != NULL) {
+            e->slot[i].a->prev = e->slot[i].b;
+        }
+        if (e->slot[i].b != NULL) {
+            e->slot[i].b->next = e->slot[i].a;
+        }
+        e->slot[i].a = NULL;
+        e->slot[i].b = NULL;
+    }
+}
 
 void level_table_load_entry(u8 *arg0) {
     s32 i;

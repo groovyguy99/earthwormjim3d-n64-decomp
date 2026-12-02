@@ -377,7 +377,18 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_string);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_char_width);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_stub);
+u8 hex_char_to_int(u8 c) {
+    if ((u8)(c - '0') < 10) {
+        return c - '0';
+    }
+    if ((u8)(c - 'a') < 6) {
+        return c - 'a' + 10;
+    }
+    if ((u8)(c - 'A') < 6) {
+        return c - 'A' + 10;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_glyph);
 

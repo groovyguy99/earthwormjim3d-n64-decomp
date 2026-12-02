@@ -2553,7 +2553,7 @@ block_37:
     }
 }
 
-void level_table_get(void *arg1) {
+void level_unlink_slots(void *arg1) {
     s32 var_a0;
     void **temp_v1_2;
     void *temp_v1;
