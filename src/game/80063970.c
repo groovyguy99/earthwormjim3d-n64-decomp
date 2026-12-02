@@ -33,26 +33,26 @@ s32 rumble_play_pattern(s32);                             /* extern */
 s32 rumble_play_short();                                /* extern */
 M2C_UNK rumble_stop_all(void *);                      /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
-M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_8004B3FC(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8004C9DC(void *, f32);                 /* extern */
-M2C_UNK func_8004DAB4(void *, s16);                 /* extern */
-s32 func_8004DBA4(void *, s16);                     /* extern */
-M2C_UNK func_8004DDD8(void *, M2C_UNK);             /* extern */
-M2C_UNK func_8004DFF0(void *, void *);              /* extern */
-M2C_UNK func_8004E598(void *);                      /* extern */
-s32 func_8004EFBC(f32 *, f32 *);                    /* extern */
-M2C_UNK func_8004F248(void *, f32, f32);            /* extern */
-M2C_UNK func_8004F5E0(void *, f32, f32);            /* extern */
-M2C_UNK func_8004F984(void *);                      /* extern */
-M2C_UNK func_80050348(void *);                      /* extern */
-M2C_UNK func_80050454(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_8005172C(f32, f32, f32, void *);       /* extern */
-M2C_UNK func_80051BE0(f32, void *);                 /* extern */
-M2C_UNK func_80053C28(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
+M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
+M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK player_respawn(void *, f32);                 /* extern */
+M2C_UNK player_set_weapon(void *, s16);                 /* extern */
+s32 player_collect_item(void *, s16);                     /* extern */
+M2C_UNK player_die(void *, M2C_UNK);             /* extern */
+M2C_UNK player_get_input_dir(void *, void *);              /* extern */
+M2C_UNK player_end_jump(void *);                      /* extern */
+s32 player_whip_draw(f32 *, f32 *);                    /* extern */
+M2C_UNK player_bounce_obj(void *, f32, f32);            /* extern */
+M2C_UNK player_take_hit(void *, f32, f32);            /* extern */
+M2C_UNK player_state_update(void *);                      /* extern */
+M2C_UNK player_play_voice(void *);                      /* extern */
+M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
+M2C_UNK player_pose_update(f32, void *);                 /* extern */
+M2C_UNK player_get_state(M2C_UNK, void *);             /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80055E20(M2C_UNK *, f32 *);            /* extern */
 M2C_UNK func_80058684(f32 *, s32, s32, s32, f32);   /* extern */
 M2C_UNK func_80058D3C(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
@@ -554,7 +554,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006D878);
 
 void func_8006D994(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
-        func_8004DBA4(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+        player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
 }
 
@@ -597,7 +597,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800707D0);
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007082C);
 
 void func_80070888(s8 **arg0, s16 arg1) {
-    func_8004B3FC(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
+    checkpoint_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
     func_80063044(D_800AF154 + 0x174, arg1, 0, D_800AF154);
 }
 
@@ -661,7 +661,7 @@ void func_80071148(void *arg0) {
 }
 
 void func_80071194(void *arg0) {
-    func_8004B3FC(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
+    checkpoint_set(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
 void func_800711E4(void) {
@@ -705,14 +705,14 @@ void func_80071630(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     f32 var_ft0;
     f32 var_ft1;
 
-    if ((arg1 & 0xFF) && (func_8004DBA4(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
+    if ((arg1 & 0xFF) && (player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
         var_ft1 = M2C_FIELD(arg0, f32 *, 0x90);
         var_ft0 = M2C_FIELD(arg0, f32 *, 0x98);
         if (((var_ft1 * (M2C_FIELD(arg0, f32 *, 0xA0) - M2C_FIELD(arg3, f32 *, 0x30))) + (var_ft0 * (M2C_FIELD(arg0, f32 *, 0xA8) - M2C_FIELD(arg3, f32 *, 0x38)))) > 0.0f) {
             var_ft1 = -var_ft1;
             var_ft0 = -var_ft0;
         }
-        func_8004F5E0(arg3, var_ft1 * 4.0f, var_ft0 * 4.0f);
+        player_take_hit(arg3, var_ft1 * 4.0f, var_ft0 * 4.0f);
     }
 }
 

@@ -4,9 +4,9 @@ s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
 s32 ai_anim_set_attack(M2C_UNK);                         /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
-M2C_UNK func_8004349C(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
-s32 func_8004DBA4(void *, s16);                     /* extern */
-M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
+s32 player_collect_item(void *, s16);                     /* extern */
+M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80063044(s32, s16, M2C_UNK, s32);      /* extern */
 s32 func_800724C8(void *, u16);                     /* extern */
 s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
@@ -588,8 +588,8 @@ void ai_spawn_projectile(void *arg0, M2C_UNK arg1, s32 arg2, f32 arg4, f32 arg5,
 }
 
 void ai_damage_player(void *arg0) {
-    if (func_8004DBA4(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6) * -1)) & 0xFF) {
-        func_80050650(D_800AF148, 0, 0x40900000, 0);
+    if (player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6) * -1)) & 0xFF) {
+        player_play_sfx(D_800AF148, 0, 0x40900000, 0);
     }
 }
 
@@ -773,7 +773,7 @@ u8 ai_check_hit_player(void *arg0, s32 arg1) {
         sp3C = (M2C_FIELD(D_800AF148, f32 *, 0x34) + 5.0f) - sp2C;
         sp40 = M2C_FIELD(D_800AF148, f32 *, 0x38) - sp30;
         vec3_normalize(&sp38);
-        func_8004349C(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, arg1 & 0xFFFF, sp48, sp4C, sp50, 0xFFFF);
+        projectile_fire(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, arg1 & 0xFFFF, sp48, sp4C, sp50, 0xFFFF);
         var_v0 = 1;
         /* Duplicate return node #4. Try simplifying control flow for better match */
         return var_v0;
@@ -811,7 +811,7 @@ u8 ai_check_hit_player_range(void *arg0, s32 arg1, f32 arg2) {
         sp3C = (M2C_FIELD(D_800AF148, f32 *, 0x34) + arg2) - sp2C;
         sp40 = M2C_FIELD(D_800AF148, f32 *, 0x38) - sp30;
         vec3_normalize(&sp38);
-        func_8004349C(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, arg1 & 0xFFFF, sp48, sp4C, sp50, 0xFFFF);
+        projectile_fire(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, arg1 & 0xFFFF, sp48, sp4C, sp50, 0xFFFF);
         var_v0 = 1;
         /* Duplicate return node #4. Try simplifying control flow for better match */
         return var_v0;
@@ -879,7 +879,7 @@ u8 ai_check_hit_player_sphere(void *arg0, s32 arg1, f32 arg2) {
             sp38 = temp_ft1 + sp58;
             sp40 = temp_fv1_3 + sp60;
             vec3_normalize(&sp38);
-            func_8004349C(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, temp_s1, sp48, sp4C, sp50, 0xFFFF);
+            projectile_fire(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, temp_s1, sp48, sp4C, sp50, 0xFFFF);
             return 1U;
         }
         var_v0 = 0;

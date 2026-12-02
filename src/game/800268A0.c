@@ -19,23 +19,23 @@ M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *); /* extern */
 M2C_UNK rumble_stop_all(void *, void *);              /* extern */
 M2C_UNK level_get_hazard(s32, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_8004349C(s16, s16, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 func_8004DBA4(void **, s16);                    /* extern */
-M2C_UNK func_8004DF64(void **, f32 *);              /* extern */
-M2C_UNK func_8004DFAC(void **);                     /* extern */
-M2C_UNK func_8004E598(void **);                     /* extern */
-M2C_UNK func_8004F984(void **);                     /* extern */
-M2C_UNK func_8004FDC8(void **, f32, void **);       /* extern */
-M2C_UNK func_8004FEA8(void **, void *);             /* extern */
-M2C_UNK func_80050058(void **, void *);             /* extern */
-M2C_UNK func_80050454(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_80050650(void **, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80050CCC(void **, s32, void *);        /* extern */
-M2C_UNK func_80050F50(void **, void *, void *);     /* extern */
-M2C_UNK func_800515B4(void **, M2C_UNK);            /* extern */
-M2C_UNK func_80053C28(M2C_UNK, void **);            /* extern */
-M2C_UNK func_80053C70(M2C_UNK, void **);            /* extern */
+M2C_UNK projectile_fire(s16, s16, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 player_collect_item(void **, s16);                    /* extern */
+M2C_UNK player_start_fall(void **, f32 *);              /* extern */
+M2C_UNK player_start_land(void **);                     /* extern */
+M2C_UNK player_end_jump(void **);                     /* extern */
+M2C_UNK player_state_update(void **);                     /* extern */
+M2C_UNK player_start_slide(void **, f32, void **);       /* extern */
+M2C_UNK player_ledge_grab(void **, void *);             /* extern */
+M2C_UNK player_ledge_hang(void **, void *);             /* extern */
+M2C_UNK player_drown(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK player_play_sfx(void **, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK player_climb_update(void **, s32, void *);        /* extern */
+M2C_UNK player_swing_update(void **, void *, void *);     /* extern */
+M2C_UNK player_set_anim(void **, M2C_UNK);            /* extern */
+M2C_UNK player_get_state(M2C_UNK, void **);            /* extern */
+M2C_UNK player_set_state(M2C_UNK, void **);            /* extern */
 M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, s32);                /* extern */
 M2C_UNK func_8005EE60();                            /* extern */

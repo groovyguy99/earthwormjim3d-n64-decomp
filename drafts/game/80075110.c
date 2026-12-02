@@ -19,17 +19,17 @@ s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
 f32 mtxf_scale_rot_a(M2C_UNK *, f32, f32, f32);        /* extern */
 f32 mtxf_scale_rot_b(M2C_UNK *, f32, f32, f32);        /* extern */
-M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK func_800454A8(s32);                         /* extern */
-s32 func_8004550C(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
-s32 func_800455C0(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
-s32 func_80046E30(M2C_UNK);                         /* extern */
-M2C_UNK func_8004DB54(f32 *, M2C_UNK);              /* extern */
-s32 func_8004DBA4(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
-M2C_UNK func_8004F5E0(f32 *, f32, f32);             /* extern */
-M2C_UNK func_80050650(f32 *, f32, M2C_UNK32, f32);  /* extern */
-s32 func_800554E8(s32, f32 *, f32 *, void *, f32 *); /* extern */
+M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK obj_apply_impulse(s32);                         /* extern */
+s32 obj_push_from_player(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
+s32 obj_collide_update(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
+s32 hud_clear_message(M2C_UNK);                         /* extern */
+M2C_UNK player_get_flag(f32 *, M2C_UNK);              /* extern */
+s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
+M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
+M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);  /* extern */
+s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
 M2C_UNK func_80058D3C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
@@ -959,7 +959,7 @@ block_42:
                                     sp4C += 1.0f;
                                     sp48 += temp_fv0 * 3.0f;
                                     sp50 += sp40 * 3.0f;
-                                    func_8004349C(M2C_FIELD(D_800AF148, s16 *, 0x284), -2, &sp48, spB4C, 1, M2C_FIELD(temp_s2, f32 *, 0x44), M2C_FIELD(temp_s2, f32 *, 0x48), M2C_FIELD(temp_s2, f32 *, 0x4C), 0xFFFF);
+                                    projectile_fire(M2C_FIELD(D_800AF148, s16 *, 0x284), -2, &sp48, spB4C, 1, M2C_FIELD(temp_s2, f32 *, 0x44), M2C_FIELD(temp_s2, f32 *, 0x48), M2C_FIELD(temp_s2, f32 *, 0x4C), 0xFFFF);
                                 }
                                 goto block_708;
                             case 0x3B:              /* switch 1 */
@@ -980,19 +980,19 @@ block_42:
                                 }
                                 if (M2C_FIELD(temp_s2, s16 *, 0xA4) != -2) {
                                     if ((var_s0 & 0xFF) && (((u32) (M2C_FIELD(temp_s2, s32 *, 0) * 2) >> 0x16) != 0x5F) && (fabs((f64) (sp490 - M2C_FIELD(D_800AF148, f32 *, 0x30))) < 10.0) && (fabs((f64) (sp494 - (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f))) < 10.0) && (fabs((f64) (sp498 - M2C_FIELD(D_800AF148, f32 *, 0x38))) < 10.0)) {
-                                        if (func_800554E8(temp_fa0, D_800AF148, temp_a1, var_a2, var_a3) & 0xFF) {
+                                        if (player_is_invulnerable(temp_fa0, D_800AF148, temp_a1, var_a2, var_a3) & 0xFF) {
                                             var_s5 = 1;
                                         } else {
                                             var_s5 = 1;
-                                            if (func_8004DBA4(D_800AF148, (f32 *)-0xA) & 0xFF) {
-                                                func_80050650(D_800AF148, 0.0f, 0x40900000, 0.0f);
+                                            if (player_collect_item(D_800AF148, (f32 *)-0xA) & 0xFF) {
+                                                player_play_sfx(D_800AF148, 0.0f, 0x40900000, 0.0f);
                                             }
                                         }
                                     }
-                                } else if ((fabs((f64) (sp490 - M2C_FIELD(D_800AF148, f32 *, 0x30))) < 6.0) && (fabs((f64) (sp494 - (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f))) < 6.0) && (fabs((f64) (sp498 - M2C_FIELD(D_800AF148, f32 *, 0x38))) < 6.0) && !(func_800554E8(temp_fa0, D_800AF148, temp_a1, var_a2, var_a3) & 0xFF)) {
+                                } else if ((fabs((f64) (sp490 - M2C_FIELD(D_800AF148, f32 *, 0x30))) < 6.0) && (fabs((f64) (sp494 - (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f))) < 6.0) && (fabs((f64) (sp498 - M2C_FIELD(D_800AF148, f32 *, 0x38))) < 6.0) && !(player_is_invulnerable(temp_fa0, D_800AF148, temp_a1, var_a2, var_a3) & 0xFF)) {
                                     var_s5 = 1;
-                                    if (func_8004DBA4(D_800AF148, (f32 *)-5) & 0xFF) {
-                                        func_80050650(D_800AF148, 0.0f, 0x40900000, 0.0f);
+                                    if (player_collect_item(D_800AF148, (f32 *)-5) & 0xFF) {
+                                        player_play_sfx(D_800AF148, 0.0f, 0x40900000, 0.0f);
                                     }
                                 }
                                 if ((var_s0 | (((u32) (M2C_FIELD(temp_s2, s32 *, 0) * 2) >> 0x16) == 0x5F)) != 0) {
@@ -1036,7 +1036,7 @@ block_42:
                                                     }
                                                     func_8007289C(&D_800D3720, (M2C_UNK *)0x98, 0x7F, 0x64, temp_s2, (f32 *)4);
                                                     var_s3 = 1;
-                                                    func_800463DC(0, 0xA, 0xA, 0x09050805, M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x38), M2C_FIELD(temp_s2, f32 *, 0x3C), 0.5f);
+                                                    obj_spawn_debris(0, 0xA, 0xA, 0x09050805, M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x38), M2C_FIELD(temp_s2, f32 *, 0x3C), 0.5f);
                                                     goto block_115;
                                                 }
                                             } else {
@@ -1091,12 +1091,12 @@ block_673:
                                             func_800753C8((u32) temp_fa0, 0x08C904AC, (f32 *)2, M2C_BITWISE(f32, &sp48), (f32 *)0x42200000, 0U, 0);
                                             func_80074F64(1, temp_s2, 4, 0);
                                             var_s5 = 1;
-                                            if ((temp_fs0 < 1200.0f) && (func_8004DBA4(D_800AF148, (f32 *)-0xA) & 0xFF)) {
+                                            if ((temp_fs0 < 1200.0f) && (player_collect_item(D_800AF148, (f32 *)-0xA) & 0xFF)) {
                                                 sp4A4 = 0.0f;
                                                 sp4A0 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s2, f32 *, 0x34);
                                                 sp4A8 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s2, f32 *, 0x3C);
                                                 vec3_normalize((s32) &sp4A0);
-                                                func_8004F5E0(D_800AF148, 2.0f * sp4A0, 2.0f * sp4A8);
+                                                player_take_hit(D_800AF148, 2.0f * sp4A0, 2.0f * sp4A8);
                                             }
                                         }
                                         break;
@@ -1153,12 +1153,12 @@ block_673:
                                         func_800753C8(0x08C904ACU, 2, &sp48, 40.0f, NULL, 0U);
                                         func_80074F64(1, temp_s2, 4, 0);
                                         var_s5 = 1;
-                                        if (func_8004DBA4(D_800AF148, (f32 *)-0xA) & 0xFF) {
+                                        if (player_collect_item(D_800AF148, (f32 *)-0xA) & 0xFF) {
                                             sp4A4 = 0.0f;
                                             sp4A0 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s2, f32 *, 0x34);
                                             sp4A8 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s2, f32 *, 0x3C);
                                             vec3_normalize((s32) &sp4A0);
-                                            func_8004F5E0(D_800AF148, 2.0f * sp4A0, 2.0f * sp4A8);
+                                            player_take_hit(D_800AF148, 2.0f * sp4A0, 2.0f * sp4A8);
                                         }
                                     }
                                 }
@@ -1203,7 +1203,7 @@ block_673:
                                     temp_a0_3 = temp_s2 + 4;
                                     mtxf_mul(temp_a0_3, temp_s2 + 0x60, temp_a0_3);
                                 }
-                                if ((var_fs2 < 16.0f) && !(func_80046E30(7) & 0xFF)) {
+                                if ((var_fs2 < 16.0f) && !(hud_clear_message(7) & 0xFF)) {
                                     var_s5 = 1;
                                     if (M2C_FIELD(temp_s2, s16 *, 0xA4) != -1) {
                                         func_8007289C(&D_800D3720, (M2C_UNK *)0xC9, 0x7F, 0xA5, D_800AF148, (f32 *)1);
@@ -1285,7 +1285,7 @@ block_673:
                                 mtxf_look_dir((f32 *) temp_fa0, temp_s2 + 4, temp_s2 + 0x44, var_a2, var_a3);
                                 temp_v1_6 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
                                 if (((u32) (temp_v1_6 - 0x10) >= 2U) && ((temp_v1_6 != 0x18) || (M2C_FIELD(D_800AF148, u8 *, 0x490) != 3)) && ((fabsf(M2C_FIELD(temp_s2, f32 *, 0x34) - M2C_FIELD(D_800AF148, f32 *, 0x30)) + fabsf(M2C_FIELD(temp_s2, f32 *, 0x38) - (M2C_FIELD(D_800AF148, f32 *, 0x34) + 4.0f)) + fabsf(M2C_FIELD(temp_s2, f32 *, 0x3C) - M2C_FIELD(D_800AF148, f32 *, 0x38))) < 20.0f)) {
-                                    func_8004DBA4(D_800AF148, (f32 *)-5);
+                                    player_collect_item(D_800AF148, (f32 *)-5);
                                 }
                                 goto block_708;
                             case 0x2F:              /* switch 1 */
@@ -1307,7 +1307,7 @@ block_673:
                                 sp4C -= sp3C;
                                 sp50 -= sp40;
                                 func_800753C8(0x09250019U, 1, &sp48, M2C_FIELD(temp_s2, f32 *, 0xA0) * 1.6f, NULL, 0U);
-                                if ((func_800455C0(temp_s2, 0xF) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, 0xF) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                 }
                                 if (rand_byte() & 1) {
@@ -1408,8 +1408,8 @@ block_673:
                                         temp_fv1_13 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s2, f32 *, 0x34);
                                         temp_ft0_8 = M2C_FIELD(D_800AF148, f32 *, 0x34) - M2C_FIELD(temp_s2, f32 *, 0x38);
                                         temp_fv0_7 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                        if ((((temp_fv1_13 * temp_fv1_13) + (temp_ft0_8 * temp_ft0_8) + (temp_fv0_7 * temp_fv0_7)) < 100.0f) && (func_8004DBA4(D_800AF148, (f32 *)-0xA) & 0xFF)) {
-                                            func_80050650(D_800AF148, 0.0f, 0x40900000, 0.0f);
+                                        if ((((temp_fv1_13 * temp_fv1_13) + (temp_ft0_8 * temp_ft0_8) + (temp_fv0_7 * temp_fv0_7)) < 100.0f) && (player_collect_item(D_800AF148, (f32 *)-0xA) & 0xFF)) {
+                                            player_play_sfx(D_800AF148, 0.0f, 0x40900000, 0.0f);
                                         }
                                         func_80072628(&D_800D3720, temp_s2);
 block_250:
@@ -1419,7 +1419,7 @@ block_250:
                                         sp5B0 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                         func_800753C8(0x08C904ACU, 2, &sp5A8, 5.5f, NULL, 0U);
                                         var_s5 = 1;
-                                        func_800463DC(0, 0x14, 0x28, 0x0CA50805, M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x38), M2C_FIELD(temp_s2, f32 *, 0x3C), 1.0f);
+                                        obj_spawn_debris(0, 0x14, 0x28, 0x0CA50805, M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x38), M2C_FIELD(temp_s2, f32 *, 0x3C), 1.0f);
                                     }
                                 }
                                 goto block_708;
@@ -1516,8 +1516,8 @@ block_238:
                                     temp_ft0_9 = M2C_FIELD(D_800AF148, f32 *, 0x34) - M2C_FIELD(temp_s2, f32 *, 0x38);
                                     temp_fv0_9 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s2, f32 *, 0x3C);
                                     if (((temp_fv1_15 * temp_fv1_15) + (temp_ft0_9 * temp_ft0_9) + (temp_fv0_9 * temp_fv0_9)) < 100.0f) {
-                                        if (func_8004DBA4(D_800AF148, (f32 *)-0xA) & 0xFF) {
-                                            func_80050650(D_800AF148, 0.0f, 0x40900000, 0.0f);
+                                        if (player_collect_item(D_800AF148, (f32 *)-0xA) & 0xFF) {
+                                            player_play_sfx(D_800AF148, 0.0f, 0x40900000, 0.0f);
                                         }
                                     }
                                     goto block_250;
@@ -1553,7 +1553,7 @@ block_238:
                                     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp4C * 0.07f));
                                     M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp50 * 0.07f));
                                 }
-                                if (((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 0xBU) && (func_8004550C(temp_s2) & 0xFF)) {
+                                if (((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 0xBU) && (obj_push_from_player(temp_s2) & 0xFF)) {
                                     sp5A8 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     sp5AC = M2C_FIELD(temp_s2, f32 *, 0x38);
                                     sp5B0 = M2C_FIELD(temp_s2, f32 *, 0x3C);
@@ -1581,7 +1581,7 @@ block_282:
                                         }
                                     }
                                     M2C_FIELD(&D_800AEED0, u8 *, 0) = (u8) (M2C_FIELD(&D_800AEED0, u8 *, 0) + 1);
-                                    func_8004DBA4(D_800AF148, (f32 *)5);
+                                    player_collect_item(D_800AF148, (f32 *)5);
                                 }
                                 goto block_708;
                             case 0x20:              /* switch 1 */
@@ -1651,10 +1651,10 @@ block_282:
                                     sp5B0 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                     func_800753C8(0x2D0015U, 0x19, &sp5A8, 0.2f, NULL, 0U);
                                 }
-                                if (func_8004550C(temp_s2) & 0xFF) {
+                                if (obj_push_from_player(temp_s2) & 0xFF) {
                                     var_s5 = 1;
-                                    if (func_8004DBA4(D_800AF148, (f32 *)-5) & 0xFF) {
-                                        func_80050650(D_800AF148, 0.0f, 0x40900000, 0.0f);
+                                    if (player_collect_item(D_800AF148, (f32 *)-5) & 0xFF) {
+                                        player_play_sfx(D_800AF148, 0.0f, 0x40900000, 0.0f);
                                     }
                                 }
                                 temp_v0_13 = (M2C_FIELD(temp_s2, s16 *, 0x5C) * 0xD0) + M2C_FIELD(D_800AF154, s32 *, 0xC);
@@ -1918,7 +1918,7 @@ block_653:
                                     }
                                 }
                                 temp_a0_11 = (u32) (M2C_BITWISE(s32, M2C_FIELD(temp_s2, f32 *, 0)) * 2) >> 0x16;
-                                if (((((temp_a0_11 == 7) | (temp_a0_11 == 4)) != 0) || (temp_a0_11 == 0x17)) && (func_8004550C((f32 *) temp_fa0, temp_s2, temp_a1, var_a2, var_a3) & 0xFF) && (func_8004DBA4(D_800AF148, (f32 *)-0xA) & 0xFF) && (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2)) {
+                                if (((((temp_a0_11 == 7) | (temp_a0_11 == 4)) != 0) || (temp_a0_11 == 0x17)) && (obj_push_from_player((f32 *) temp_fa0, temp_s2, temp_a1, var_a2, var_a3) & 0xFF) && (player_collect_item(D_800AF148, (f32 *)-0xA) & 0xFF) && (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2)) {
                                     temp_fv0_12 = M2C_FIELD(D_800AF148, f32 *, 0x2D4);
                                     temp_ft0_10 = M2C_FIELD(D_800AF148, f32 *, 0x2D8);
                                     temp_fv1_25 = M2C_FIELD(D_800AF148, f32 *, 0x2DC);
@@ -1939,7 +1939,7 @@ block_653:
                                     spA0 = 2.0f * -M2C_FIELD(D_800AF148, f32 *, 0x2B0) * temp_fv1_26;
                                     M2C_FIELD(D_800AF148, s32 *, 0x2C8) = 0;
                                     M2C_FIELD(D_800AF148, s32 *, 0x2C0) = 0;
-                                    func_80050650(D_800AF148, sp98, sp9C, spA0);
+                                    player_play_sfx(D_800AF148, sp98, sp9C, spA0);
                                 }
                                 goto block_708;
                             case 0x40:              /* switch 1 */
@@ -2007,7 +2007,7 @@ block_653:
                                 M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) * var_fs0_2);
                                 M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) * var_fs0_2);
                                 mtxf_look_dir(temp_s2 + 4, temp_s2 + 0x44);
-                                if (func_800455C0(temp_s2, 0x17) & 0xFF) {
+                                if (obj_collide_update(temp_s2, 0x17) & 0xFF) {
                                     var_s5 = 1;
                                 }
                                 var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL) + 4.0f;
@@ -2020,7 +2020,7 @@ block_653:
                                         func_800753C8(0x08C904ACU, 1, &sp5A8, 20.0f, NULL, 0U);
                                     } else {
                                         func_80072C8C((s32) &D_800D3720, (M2C_UNK *)0x213, 0x64, 0x64, &D_800E9BD0, temp_s2 + 0x34, temp_s2, (f32 *)4);
-                                        func_800463DC(0, 0x14, 0x14, 0x0C450805, M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x38), M2C_FIELD(temp_s2, f32 *, 0x3C), 1.5f);
+                                        obj_spawn_debris(0, 0x14, 0x14, 0x0C450805, M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x38), M2C_FIELD(temp_s2, f32 *, 0x3C), 1.5f);
                                     }
                                     if (M2C_FIELD(temp_s2, s16 *, 0xA4) == -2) {
                                         var_a0_7 = 0;
@@ -2121,7 +2121,7 @@ block_417:
                                 M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) * temp_fv0_14);
                                 M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) * temp_fv0_14);
                                 var_a0_8 = temp_s2 + 4;
-                                if ((func_800455C0(temp_s2, 9) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, 9) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     sp628 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     sp62C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                     sp630 = M2C_FIELD(temp_s2, f32 *, 0x3C);
@@ -2273,7 +2273,7 @@ block_471:
 block_489:
                                 mtxf_look_dir(var_a0_9, temp_s2 + 0x44);
                                 var_v0_10 = var_s5 & 0xFF;
-                                if (func_800455C0(temp_s2, 0x16) & 0xFF) {
+                                if (obj_collide_update(temp_s2, 0x16) & 0xFF) {
                                     if ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U) {
                                         var_s5 = 1;
                                     }
@@ -2281,7 +2281,7 @@ block_489:
                                 }
                                 if ((var_v0_10 != 0) || (M2C_FIELD(temp_s2, u16 *, 0x54) == M2C_FIELD(temp_s2, u16 *, 0x58))) {
 block_496:
-                                    func_800463DC(0, 0xA, 0x28, 0x06450805, M2C_FIELD(temp_s2, f32 *, 0x3C), 1.5f);
+                                    obj_spawn_debris(0, 0xA, 0x28, 0x06450805, M2C_FIELD(temp_s2, f32 *, 0x3C), 1.5f);
                                     func_80074F64(1, temp_s2, 4, 0);
                                 }
                                 goto block_708;
@@ -2358,7 +2358,7 @@ block_496:
                                 mtxf_look_dir(temp_s2 + 4, temp_s2 + 0x44);
                                 var_a1_3 = 0;
 block_655:
-                                if ((func_800455C0(temp_s2, var_a1_3) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, var_a1_3) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                 }
                                 goto block_708;
@@ -2390,8 +2390,8 @@ block_655:
                                 M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) - 0.05f);
                                 if (var_fs2 < 5.0f) {
                                     var_s5 = 1;
-                                    if (func_8004DBA4((f32 *) temp_fa0, D_800AF148, -0xA, var_a2, var_a3) & 0xFF) {
-                                        func_80050650(D_800AF148, 0.0f, 0x40900000, 0.0f);
+                                    if (player_collect_item((f32 *) temp_fa0, D_800AF148, -0xA, var_a2, var_a3) & 0xFF) {
+                                        player_play_sfx(D_800AF148, 0.0f, 0x40900000, 0.0f);
                                     }
                                     spA60 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     var_a0_5 = 0x08350819;
@@ -2416,7 +2416,7 @@ block_655:
                                 goto block_708;
                             case 0x26:              /* switch 1 */
                                 mtxf_look_dir((f32 *) temp_fa0, temp_s2 + 4, temp_s2 + 0x44, var_a2, var_a3);
-                                if ((func_800455C0(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                     if (!(rand_byte() & 3)) {
                                         temp_a0_20 = M2C_FIELD(temp_s2, f32 *, 0x3C);
@@ -2477,7 +2477,7 @@ block_554:
                                     }
                                 }
                                 mtxf_look_dir(var_a0_10, temp_s2 + 0x44);
-                                if ((func_800455C0(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                 }
                                 if ((u16) M2C_FIELD(temp_s2, u16 *, 0x58) < (u16) M2C_FIELD(temp_s2, u16 *, 0x54)) {
@@ -2497,7 +2497,7 @@ block_554:
                                 sp680 = M2C_FIELD(temp_s2, f32 *, 0x4C);
                                 vec3_normalize(temp_fa0, &sp678, temp_a1, var_a2, var_a3);
                                 vec3_from_angle(temp_s2 + 4, (f32) M2C_FIELD(temp_s2, u16 *, 0x54) * 0.5f, sp678, sp67C, sp680);
-                                if ((func_800455C0(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     spA60 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     spA64 = M2C_FIELD(temp_s2, f32 *, 0x38);
                                     spA68 = M2C_FIELD(temp_s2, f32 *, 0x3C);
@@ -2532,7 +2532,7 @@ block_554:
                                 mtxf_look_dir(temp_s1_2, temp_s2 + 0x44);
                                 mtxf_rotate_axis((f32) M2C_FIELD(temp_s2, u16 *, 0x54) * 0.1f, 2, &spA80);
                                 mtxf_mul(temp_s1_2, &spA80, temp_s1_2);
-                                if ((func_800455C0(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                 }
                                 var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
@@ -2589,7 +2589,7 @@ block_581:
                                     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (temp_ft0_16 * 0.9f);
                                 }
                                 mtxf_look_dir((f32 *) temp_fa0, temp_s2 + 4, temp_s2 + 0x44, var_a2, var_a3);
-                                if ((func_800455C0(temp_s2, -1) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
+                                if ((obj_collide_update(temp_s2, -1) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 3U)) {
                                     var_s5 = 1;
                                 }
                                 spAC0 = M2C_FIELD(temp_s2, f32 *, 0x34);
@@ -2685,7 +2685,7 @@ block_581:
                                 temp_ft0_17 = M2C_FIELD(temp_s2, f32 *, 0x44) + (M2C_FIELD(temp_s2, f32 *, 0x4C) * -0.3f);
                                 M2C_FIELD(temp_s2, f32 *, 0x44) = temp_ft0_17;
                                 M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (temp_ft0_17 * 0.3f));
-                                if (func_8004550C((f32 *) temp_fa0, temp_s2, temp_a1, var_a2, var_a3) & 0xFF) {
+                                if (obj_push_from_player((f32 *) temp_fa0, temp_s2, temp_a1, var_a2, var_a3) & 0xFF) {
                                     temp_v1_13 = (u32) (M2C_BITWISE(s32, M2C_FIELD(temp_s2, f32 *, 0)) * 2) >> 0x16;
                                     if (temp_v1_13 != 0xA) {
                                         var_s5 = 1;
@@ -2693,12 +2693,12 @@ block_581:
                                             if (temp_v1_13 != 0xB) {
 
                                             } else {
-                                                func_8004DBA4(D_800AF148, (f32 *)0xA);
+                                                player_collect_item(D_800AF148, (f32 *)0xA);
                                                 var_s5 = 1;
                                             }
                                         }
                                     } else {
-                                        func_8004DB54(D_800AF148, 1);
+                                        player_get_flag(D_800AF148, 1);
                                         var_s5 = 1;
                                     }
                                 }
@@ -2729,7 +2729,7 @@ block_581:
                                     func_800753C8((u32) temp_fa0, 0x07450071, (f32 *)3, M2C_BITWISE(f32, spB54), (f32 *)0x41100000, 0U, 0);
                                     func_80072C8C((s32) &D_800D3720, (M2C_UNK *)0x230, 0x64, 0x64, &D_800E9BD0, spB54, temp_s2, (f32 *)4);
                                     var_s5 = 1;
-                                    func_800454A8(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0x5C) * 0xC0));
+                                    obj_apply_impulse(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0x5C) * 0xC0));
                                 } else {
                                     temp_v1_14 = M2C_FIELD(temp_s2, u16 *, 0x54);
                                     if (temp_v1_14 < 3U) {
@@ -2821,7 +2821,7 @@ block_581:
                             case 0x18:              /* switch 1 */
                                 temp_a0_24 = temp_s2 + 4;
                                 mtxf_mul((f32 *) temp_fa0, temp_a0_24, temp_s2 + 0x60, temp_a0_24, var_a3);
-                                func_800455C0(temp_s2, -1);
+                                obj_collide_update(temp_s2, -1);
                                 goto block_708;
                             case 0x19:              /* switch 1 */
                                 spAC0 = M2C_FIELD(temp_s2, f32 *, 0x34);
@@ -2935,7 +2935,7 @@ block_581:
                                 M2C_FIELD(temp_s2, f32 *, 0x34) = sp38;
                                 M2C_FIELD(temp_s2, f32 *, 0x38) = sp3C;
                                 M2C_FIELD(temp_s2, f32 *, 0x3C) = sp40;
-                                if ((func_800455C0(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) < 0x46U)) {
+                                if ((obj_collide_update(temp_s2, 0) & 0xFF) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) < 0x46U)) {
                                     memset(temp_s2 + 0x44, NULL, 0xC);
                                     M2C_FIELD(temp_s2, u16 *, 0x54) = 0x46U;
                                 } else {

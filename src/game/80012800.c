@@ -70,14 +70,14 @@ s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32); /* extern */
 s32 collision_move_slide(f32, f32, f32);                   /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32); /* extern */
 M2C_UNK obj_hit_flash(f32 **, f32, f32, f32 **, f32 **); /* extern */
-M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
-M2C_UNK func_800454A8(f32 **);                      /* extern */
-M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32); /* extern */
-M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 func_8004DBA4(void *, s16);                     /* extern */
-M2C_UNK func_8004F5E0(void *, f32, f32);            /* extern */
-M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
+M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
+M2C_UNK obj_apply_impulse(f32 **);                      /* extern */
+M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32); /* extern */
+M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 player_collect_item(void *, s16);                     /* extern */
+M2C_UNK player_take_hit(void *, f32, f32);            /* extern */
+M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80062EC0(f32 **, void *, f32 *, void *); /* extern */
 M2C_UNK func_80063044(f32 **, s16, M2C_UNK, f32 **); /* extern */
 s32 func_8006381C(s16, u16);                        /* extern */

@@ -2,17 +2,17 @@
 
 #include "m2c_macros.h"
 
-f32 func_800516BC();
+f32 player_get_anim_speed();
 
-s32 func_80053C28();
+s32 player_get_state();
 
 s32 dialog_is_open();
-void func_8004FDC8(f32 *arg0);                      /* static */
-s32 func_80053BF8(f32 *arg0);                       /* static */
-s32 func_80053C68();
-void func_800554B0();
-s32 func_80053C70();
-s32 func_80053640();
+void player_start_slide(f32 *arg0);                      /* static */
+s32 player_ride_end(f32 *arg0);                       /* static */
+s32 player_ride_nop();
+void player_play_sfx_ex();
+s32 player_set_state();
+s32 player_ride_update();
 s32 cutscene_allows_input();                                /* extern */
 s32 timer_is_active(s16);                             /* extern */
 M2C_UNK timer_set_seconds(M2C_UNK);                     /* extern */
@@ -31,11 +31,11 @@ s32 rumble_start(M2C_UNK, u16);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK trigger_check_camera(void **, f32 *);              /* extern */
 M2C_UNK trigger_check_zone(void **, f32 *);              /* extern */
-M2C_UNK func_80044744(f32 *, f32 *, void *);        /* extern */
-M2C_UNK func_800463DC(s32, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
-s16 func_800466A4(f32 *, void *);                   /* extern */
-M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 func_800480E4();                                /* extern */
+M2C_UNK weapon_update(f32 *, f32 *, void *);        /* extern */
+M2C_UNK obj_spawn_debris(s32, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
+s16 obj_track_target(f32 *, void *);                   /* extern */
+M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 hud_stub();                                /* extern */
 M2C_UNK func_8005E7E8();                            /* extern */
 M2C_UNK func_8005E84C(s32);                         /* extern */
 M2C_UNK func_80062B00(void *, void *, M2C_UNK);     /* extern */
@@ -64,23 +64,23 @@ M2C_UNK guMtxF2L(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */
-s32 func_8004D98C(f32 *arg0);                       /* static */
-s32 func_8004DAB4(f32 *arg0, s16 arg1, s32);        /* static */
-void func_8004DFF0(f32 *arg0);                      /* static */
-void func_8004E774(f32 *arg0);                      /* static */
-void func_80050348(f32 *arg0);                      /* static */
-s32 func_80050650(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
-void func_80050AB8(f32 *arg0, u8);                  /* static */
-s32 func_80051338(f32 *arg0, M2C_UNK32 *arg1);      /* static */
-s32 func_8005148C(f32 *arg0, f32 *arg1);            /* static */
-s32 func_800515B4(f32 *arg0, f32 *);                /* static */
-s32 func_8005172C(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
-s32 func_80051BE0(f32 arg0, f32 *arg1);             /* static */
-void func_800545A8(f32 *arg0, f32 *arg1, s32 arg2); /* static */
-s32 func_80054D30(void **arg0, f32 *arg2, f32 *);   /* static */
-void func_80054E28(f32 *arg0);                      /* static */
-void func_800553A8(f32 *arg0);                      /* static */
-void func_80055544(f32 *arg0);                      /* static */
+s32 player_land(f32 *arg0);                       /* static */
+s32 player_set_weapon(f32 *arg0, s16 arg1, s32);        /* static */
+void player_get_input_dir(f32 *arg0);                      /* static */
+void player_start_double_jump(f32 *arg0);                      /* static */
+void player_play_voice(f32 *arg0);                      /* static */
+s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
+void player_select_weapon(f32 *arg0, u8);                  /* static */
+s32 player_ledge_climb(f32 *arg0, M2C_UNK32 *arg1);      /* static */
+s32 player_hang_move(f32 *arg0, f32 *arg1);            /* static */
+s32 player_set_anim(f32 *arg0, f32 *);                /* static */
+s32 player_camera_update(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
+s32 player_pose_update(f32 arg0, f32 *arg1);             /* static */
+void player_build_matrix(f32 *arg0, f32 *arg1, s32 arg2); /* static */
+s32 player_load_model(void **arg0, f32 *arg2, f32 *);   /* static */
+void player_ride_input(f32 *arg0);                      /* static */
+void player_spawn_puff(f32 *arg0);                      /* static */
+void player_spawn_sparkle(f32 *arg0);                      /* static */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
@@ -175,7 +175,7 @@ extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
-void func_8004C8D0(void) {
+void player_check_pause(void) {
     if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (dialog_is_open() & 0xFF) || (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) || (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 3) || (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18)) {
         M2C_FIELD(D_800AF148, u16 *, 0x2A6) = 0U;
         return;
@@ -185,14 +185,14 @@ void func_8004C8D0(void) {
     }
 }
 
-s32 func_8004C968(void) {
+s32 game_clear_state(void) {
     if (D_800AF154 != NULL) {
         return -(M2C_FIELD(D_800AF154, u16 *, 0x168) == 7) & 5;
     }
     return 0;
 }
 
-void func_8004C994(void *arg0) {
+void player_reset_lives(void *arg0) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -206,23 +206,23 @@ void func_8004C994(void *arg0) {
     M2C_FIELD(D_800AF148, s32 *, 0x354) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004C9DC);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_respawn);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004CB60);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_idle_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004CE40);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_check_ledge);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004D0D8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_camera_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004D27C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_table_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004D3AC);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_handle_input);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004D98C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_land);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004DAB4);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_set_weapon);
 
-s32 func_8004DB54(void *arg0, s16 arg1) {
+s32 player_get_flag(void *arg0, s16 arg1) {
     s32 temp_v0;
 
     temp_v0 = M2C_FIELD(arg0, s32 *, 0x314) + arg1;
@@ -233,7 +233,7 @@ s32 func_8004DB54(void *arg0, s16 arg1) {
     return 1;
 }
 
-s32 func_8004DB78(void *arg0, s32 arg1) {
+s32 player_clear_powerups(void *arg0, s32 arg1) {
     s32 temp_a1;
 
     temp_a1 = arg1 & 0xFFFF;
@@ -247,27 +247,27 @@ s32 func_8004DB78(void *arg0, s32 arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004DBA4);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_collect_item);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004DDD8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_die);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004DF64);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_fall);
 
-s32 func_8004DFAC(f32 *arg0) {
+s32 player_start_land(f32 *arg0) {
     s32 var_v0;
 
     var_v0 = 0;
     if (M2C_FIELD(arg0, s32 *, 0x2F0) == 0xC) {
-        func_80053C70(3U, arg0);
+        player_set_state(3U, arg0);
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
         return 1;
     }
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004DFF0);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_get_input_dir);
 
-void func_8004E080(void *arg0) {
+void player_stub(void *arg0) {
     u16 temp_a1;
     u8 temp_v0;
     u8 var_v1;
@@ -290,15 +290,15 @@ void func_8004E080(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E140);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_aim_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E394);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_jump);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E598);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_end_jump);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E774);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_double_jump);
 
-void func_8004E974(f32 *arg0) {
+void player_start_crouch(f32 *arg0) {
     s32 temp_v1;
 
     if (((M2C_FIELD(arg0, u16 *, 0xC8) != 6) || ((u16) M2C_FIELD(arg0, u16 *, 0xCA) < 0x14U)) && ((temp_v1 = M2C_FIELD(arg0, s32 *, 0x2F0), (((u32) (temp_v1 - 1) < 2U) != 0)) || ((temp_v1 == 0xE) && (M2C_FIELD(arg0, f32 *, 0x2D8) < 0.0f))) && (M2C_FIELD(arg0, u8 *, 0x33C) == 0)) {
@@ -306,104 +306,104 @@ void func_8004E974(f32 *arg0) {
         M2C_FIELD(arg0, u8 *, 0x2F4) = (u8) (M2C_FIELD(arg0, u8 *, 0x2F4) & 0xC7);
         M2C_FIELD(arg0, f32 *, 0x338) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
         M2C_FIELD(arg0, f32 *, 0x2D8) = 0.375f;
-        func_80053C70(0x1DU, arg0);
+        player_set_state(0x1DU, arg0);
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0x14;
-        func_80053C28(0, arg0);
+        player_get_state(0, arg0);
         func_8007289C(&D_800D3720, 0x6B, 0x7F, 0x64, arg0, 1);
         M2C_FIELD(arg0, s8 *, 0x2D0) = 0;
         M2C_FIELD(arg0, f32 *, 0x2CC) = 1.0f;
     }
 }
 
-void func_8004EA70(void *arg0) {
+void player_get_gravity(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x2D8) = 0.375f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004EA84);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_whip);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004EBC4);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_whip_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004EFBC);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_whip_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004F0B8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_helicopter_update);
 
-void func_8004F248(f32 *arg0, s32 arg1, s32 arg2) {
+void player_bounce_obj(f32 *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x2A8) = arg1;
     M2C_FIELD(arg0, s32 *, 0x2B0) = arg2;
     vec3_normalize((u8 *)arg0 + 0x2A8);
-    func_8004E394(arg0);
+    player_start_jump(arg0);
     M2C_FIELD(arg0, f32 *, 0x2C0) = 2.0f;
     M2C_FIELD(arg0, f32 *, 0x2C8) = 2.0f;
-    func_8004F0B8(arg0);
+    player_helicopter_update(arg0);
     M2C_FIELD(arg0, s16 *, 0xCA) = 0x11;
 }
 
-void func_8004F2A0(f32 *arg0, s32 arg1, s32 arg2) {
+void player_bounce_input(f32 *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x2A8) = arg1;
     M2C_FIELD(arg0, s32 *, 0x2B0) = arg2;
     vec3_normalize((u8 *)arg0 + 0x2A8);
-    func_8004E394(arg0);
+    player_start_jump(arg0);
     M2C_FIELD(arg0, s16 *, 0xCA) = 0x11;
-    func_8004F0B8(arg0);
+    player_helicopter_update(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004F2E8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_helicopter);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004F5E0);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_take_hit);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004F71C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_hit_react);
 
-void func_8004F884(f32 *arg0) {
+void player_state_stub_a(f32 *arg0) {
     M2C_FIELD(arg0, s32 *, 0x318) = 0x28;
     if (M2C_FIELD(arg0, u16 *, 0xCA) == (*((u8 *)&D_800BCDF1 + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18)) - 1)) {
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
         M2C_FIELD(arg0, s8 *, 0x2D0) = 1;
-        func_80053C70(3U, arg0);
-        func_80053C28(4, arg0);
+        player_set_state(3U, arg0);
+        player_get_state(4, arg0);
     }
 }
 
-void func_8004F8F8(f32 *arg0) {
+void player_state_stub_b(f32 *arg0) {
     if ((M2C_FIELD(arg0, u16 *, 0xCA) == 5) && (D_800D40E8 & 0x4000)) {
         M2C_FIELD(arg0, u16 *, 0xCA) = 4U;
         return;
     }
     if (M2C_FIELD(arg0, u16 *, 0xCA) == (*(u8 *)((u8 *)&D_800BCDF1 + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18)) - 1)) {
-        func_80053C70(0xBU, arg0);
-        func_80053C28(0, arg0);
+        player_set_state(0xBU, arg0);
+        player_get_state(0, arg0);
     }
 }
 
 INCLUDE_RODATA("asm/nonmatchings/game/8004C8D0", D_800C22D8);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004F984);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_state_update);
 
-void func_8004FDC8(f32 *arg0) {
+void player_start_slide(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x2F0) != 0x19) {
-        func_80053C70(6U, arg0);
+        player_set_state(6U, arg0);
         M2C_FIELD(arg0, s16 *, 0x2F6) = 0xE;
-        func_80053C28(6, arg0);
+        player_get_state(6, arg0);
         M2C_FIELD(arg0, s32 *, 0x2F0) = 2;
         M2C_FIELD(arg0, s8 *, 0x2D0) = 0;
         M2C_FIELD(arg0, f32 *, 0x2CC) = 1.6f;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004FE30);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_stop_slide);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004FEA8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_grab);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050058);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_hang);
 
-void func_800502A0(f32 *arg0) {
+void player_state_stub_c(f32 *arg0) {
     u16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u16 *, 0xCA);
     if (temp_v1 == (*(u8 *)((u8 *)&D_800BCDF1 + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18)) - 1)) {
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
         M2C_FIELD(arg0, s8 *, 0x2D0) = 1;
-        func_80053C70(3U, arg0);
-        func_80053C28(4, arg0);
+        player_set_state(3U, arg0);
+        player_get_state(4, arg0);
         M2C_FIELD(arg0, f32 *, 0x2D4) = 0.0f;
         M2C_FIELD(arg0, s32 *, 0x2D8) = 0;
         M2C_FIELD(arg0, f32 *, 0x2DC) = 0.0f;
@@ -415,31 +415,31 @@ void func_800502A0(f32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050348);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_play_voice);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050454);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_drown);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050650);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800507B4);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_check_bounds);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8005089C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_cycle_weapon);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050AB8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_select_weapon);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050CCC);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_climb_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80050F50);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_swing_update);
 
 INCLUDE_RODATA("asm/nonmatchings/game/8004C8D0", D_800C23E8);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800511C8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_fly_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80051338);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_climb);
 
-s32 func_80051414(f32 *arg0, s32 arg1) {
+s32 player_ledge_lerp(f32 *arg0, s32 arg1) {
     ((s32 *)arg0)[0x2F8 / 4] = arg1;
-    func_80053C28(0, arg0);
+    player_get_state(0, arg0);
     arg0[0x2C0 / 4] = 0.0f;
     ((s32 *)arg0)[0x2F0 / 4] = 0xB;
     ((s8 *)arg0)[0x2D0] = 0;
@@ -452,36 +452,36 @@ s32 func_80051414(f32 *arg0, s32 arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8005148C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_hang_move);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800515B4);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_set_anim);
 
-f32 func_800516BC(u8 *arg0) {
+f32 player_get_anim_speed(u8 *arg0) {
     return __builtin_fabsf(*(f32 *)(arg0 + 0x2D4)) + __builtin_fabsf(*(f32 *)(arg0 + 0x2DC));
 }
 
-s32 func_800516D4(f32 *arg0) {
-    func_80053C70(0U, arg0);
-    func_80051BE0(0.0f, arg0);
+s32 player_state_init(f32 *arg0) {
+    player_set_state(0U, arg0);
+    player_pose_update(0.0f, arg0);
     M2C_FIELD(arg0, f32 *, 0x2C4) = 0.0f;
-    return func_80053C28(0, arg0) & 0xFF;
+    return player_get_state(0, arg0) & 0xFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8005172C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_camera_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80051BE0);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_pose_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800521E0);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_tilt_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80052568);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_head_track);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80052778);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_footstep);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80052938);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_tick);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80053640);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ride_update);
 
-s32 func_80053B9C(f32 *arg0) {
+s32 player_ride_start(f32 *arg0) {
     u16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u16 *, 0xCA) + 1;
@@ -489,15 +489,15 @@ s32 func_80053B9C(f32 *arg0) {
     if ((u32) (temp_v1 & 0xFFFF) >= *((u8 *)&D_800BCDF1 + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18))) {
         M2C_FIELD(arg0, u16 *, 0xCA) = 0U;
     }
-    return func_80053C68(arg0, arg0) & 0xFF;
+    return player_ride_nop(arg0, arg0) & 0xFF;
 }
 
-s32 func_80053BF8(f32 *arg0) {
-    func_80053640();
-    return func_80053C68(arg0) & 0xFF;
+s32 player_ride_end(f32 *arg0) {
+    player_ride_update();
+    return player_ride_nop(arg0) & 0xFF;
 }
 
-s32 func_80053C28(s32 arg0, u8 *arg1) {
+s32 player_get_state(s32 arg0, u8 *arg1) {
     s32 r;
     if ((u16)arg0 < ((u8 *)&D_800BCDF1)[*(u16 *)(arg1 + 0xC8) * 0x18]) {
         r = 1;
@@ -508,28 +508,28 @@ s32 func_80053C28(s32 arg0, u8 *arg1) {
     return r;
 }
 
-s32 func_80053C68(void) {
+s32 player_ride_nop(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80053C70);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_set_state);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80053D0C);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800545A8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_build_matrix);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80054D30);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_load_model);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80054E28);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ride_input);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800553A8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_spawn_puff);
 
-void func_800554B0(f32 *arg0) {
+void player_play_sfx_ex(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x27C) == 3) {
         func_800747CC(&D_800D3720, 0x19B, arg0, 1);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_800554E8);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_is_invulnerable);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_80055544);
+INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_spawn_sparkle);

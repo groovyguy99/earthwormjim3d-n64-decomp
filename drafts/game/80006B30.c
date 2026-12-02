@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_8004C164(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
-M2C_UNK func_80050454(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
+M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK func_80063044(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
@@ -48,7 +48,7 @@ void timer_draw(s32 arg0, s16 arg1, s16 arg2) {
             temp_s0 = var_v1 & 0xFFFF;
             sprintf(&sp18, "%d", temp_s0 + (((var_a2 & 0xFFFF) * 0x3C) + 1));
             temp_t0 = 2 - temp_s0;
-            func_8004C164(arg0, ((f32) temp_t0 * 0.5f) + 0.9f, 0x3F800000, arg1, var_s1 - (temp_t0 * 5), &sp18);
+            text_draw(arg0, ((f32) temp_t0 * 0.5f) + 0.9f, 0x3F800000, arg1, var_s1 - (temp_t0 * 5), &sp18);
             if (M2C_FIELD(D_800A67F0, u16 *, 0x1E) != temp_s0) {
                 M2C_FIELD(D_800A67F0, u16 *, 0x1E) = (u16) var_v1;
                 switch (temp_s0) {                  /* switch 1; irregular */
@@ -88,7 +88,7 @@ block_22:
                 var_s1 -= 0xF;
                 break;
             }
-            func_8004C164(arg0, var_fs0, 0x3F800000, arg1, (s32) var_s1, &sp18);
+            text_draw(arg0, var_fs0, 0x3F800000, arg1, (s32) var_s1, &sp18);
         }
     }
 }
@@ -183,7 +183,7 @@ block_7:
         }
         if (M2C_FIELD(D_800A67F0, u8 *, 0x1C) != 0) {
             func_8007289C(&D_800D3720, 0x5E, 0x7F, 0x64, NULL, 1);
-            func_80050454(D_800AF148, 0, 0x40800000, 0, 1);
+            player_drown(D_800AF148, 0, 0x40800000, 0, 1);
         }
         if (M2C_FIELD(D_800A67F0, u8 *, 0x1D) != 0) {
 block_23:

@@ -16,10 +16,10 @@ extern f32 D_800E9B94;
 extern f32 D_800E9C00;
 extern f32 D_800E9B64;
 extern f32 D_800E9BB4;
-M2C_UNK func_8004DDD8(void *, M2C_UNK);             /* extern */
-M2C_UNK func_80053B9C(void *);                      /* extern */
-M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80054E28(void *);                      /* extern */
+M2C_UNK player_die(void *, M2C_UNK);             /* extern */
+M2C_UNK player_ride_start(void *);                      /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
+M2C_UNK player_ride_input(void *);                      /* extern */
 extern s32 D_800E0534;
 extern s32 D_800A6EF0;
 extern u8 D_800A6EF4;

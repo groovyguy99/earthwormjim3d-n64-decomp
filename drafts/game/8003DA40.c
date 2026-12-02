@@ -2944,7 +2944,7 @@ s32 text_measure_width(s32 arg1) {
     return (s32) ((f32) arg1 - (((f32) var_fv1 / 2.0f) * 24.0f));
 }
 
-M2C_UNK func_8004C164(void **, f32, f32, M2C_UNK, s32, M2C_UNK *); /* extern */
+M2C_UNK text_draw(void **, f32, f32, M2C_UNK, s32, M2C_UNK *); /* extern */
 s32 strlen(s32);                             /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
@@ -3050,7 +3050,7 @@ s32 menu_draw_item(void **arg0, void *arg1) {
             var_fs0 = temp_fv1;
         }
     }
-    func_8004C164(arg0, var_fs0 * 1.3f, 0.0f, 0x80A0, ((u16) D_800D9C8E >> 2) - 0x28, M2C_FIELD(arg1, void **, 8) + 4);
+    text_draw(arg0, var_fs0 * 1.3f, 0.0f, 0x80A0, ((u16) D_800D9C8E >> 2) - 0x28, M2C_FIELD(arg1, void **, 8) + 4);
     temp_v0 = M2C_FIELD(M2C_FIELD(arg1, void **, 8), u32 *, 0);
     var_fv1 = (f64) temp_v0;
     if ((s32) temp_v0 < 0) {
@@ -3101,7 +3101,7 @@ s32 menu_draw_item(void **arg0, void *arg1) {
             if (var_s2_2 < 0) {
                 var_ft1 += 4294967296.0;
             }
-            func_8004C164(arg0, (var_fs0 * 0.9f) + (M2C_FIELD(var_s1_2, f32 *, 0x7C) * 0.1f), M2C_FIELD(var_s1_2, f32 *, 0x7C), 0x80A0, (s32) ((f32) sp1A + (var_fs0 * 26.0f * (f32) var_ft1)), &sp20);
+            text_draw(arg0, (var_fs0 * 0.9f) + (M2C_FIELD(var_s1_2, f32 *, 0x7C) * 0.1f), M2C_FIELD(var_s1_2, f32 *, 0x7C), 0x80A0, (s32) ((f32) sp1A + (var_fs0 * 26.0f * (f32) var_ft1)), &sp20);
             var_s0_2 += 0x34;
             var_s2_2 += 1;
             var_s1_2 += 4;
@@ -3110,10 +3110,10 @@ s32 menu_draw_item(void **arg0, void *arg1) {
     return 1;
 }
 
-M2C_UNK func_8004C164(M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK text_draw(M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 
 void menu_draw_text(s32 arg1) {
-    func_8004C164(0x3F333333, 0x3F800000, 0x80A0, 0x46, arg1 + 0x14);
+    text_draw(0x3F333333, 0x3F800000, 0x80A0, 0x46, arg1 + 0x14);
 }
 
 extern s8 D_800D9C7C;
@@ -3402,7 +3402,7 @@ s32 debug_stop_sound(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK func_8004C994(M2C_UNK *);                   /* extern */
+M2C_UNK player_reset_lives(M2C_UNK *);                   /* extern */
 M2C_UNK level_start();                            /* extern */
 extern M2C_UNK D_800C6810;
 extern s8 D_800D9C7C;
@@ -3436,7 +3436,7 @@ s32 debug_next_level(s32 arg0) {
     D_800E03E0 = 0;
     D_800D9C7C = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
-    func_8004C994(D_800AF148);
+    player_reset_lives(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     return arg0;
 }
@@ -3450,7 +3450,7 @@ s32 debug_toggle_fps(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK func_8004C994(M2C_UNK *);                   /* extern */
+M2C_UNK player_reset_lives(M2C_UNK *);                   /* extern */
 M2C_UNK level_start();                            /* extern */
 extern M2C_UNK D_800C6810;
 extern s8 D_800D9C7C;
@@ -3482,7 +3482,7 @@ s32 debug_prev_level(void) {
     D_800E03E0 = 0;
     D_800D9C7C = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
-    func_8004C994(D_800AF148);
+    player_reset_lives(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     return 0;
 }
@@ -3557,8 +3557,8 @@ u32 rumble_start(M2C_UNK, u16);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
 s8 *rumble_play();                                /* extern */
 s32 rumble_play_short();                                /* extern */
-M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_8004B3FC(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
 extern s8 D_800BFD04;
 extern s8 D_800BFD20;
@@ -3711,7 +3711,7 @@ void debug_set_checkpoint(void) {
         rumble_stop(2, M2C_FIELD(D_800AF154, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
         if (M2C_FIELD(D_800AF154, u8 *, 0x620) == 0) {
             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
-                func_8004B3FC(&D_800E8430, D_800A6238[D_800D2794], 0x28, 0xA0, 0x64);
+                checkpoint_set(&D_800E8430, D_800A6238[D_800D2794], 0x28, 0xA0, 0x64);
             }
             M2C_FIELD(D_800AF154, u8 *, 0x620) = 1U;
         }
@@ -3720,9 +3720,9 @@ void debug_set_checkpoint(void) {
         sp18 = 0;
         strcat(&sp18, D_800A63B8[D_800D2794]);
         strcat(&sp18, rumble_play());
-        func_8004B3FC(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
+        checkpoint_set(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
     }
-    func_80046DA4(0, 1, 0);
+    hud_show_message(0, 1, 0);
 }
 
 M2C_UNK debug_menu_update();                            /* extern */
@@ -3751,7 +3751,7 @@ void debug_give_health(void) {
     func_80074C78(&D_800D3720);
 }
 
-M2C_UNK func_8004B3FC(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK checkpoint_set(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */
 extern M2C_UNK D_800C6810;
 extern s8 D_800D9C7C;
 extern f32 D_800E0234;
@@ -3767,7 +3767,7 @@ void debug_goto_checkpoint(void) {
     D_800AF15D = 1;
     D_800D9C7C = 0;
     D_800E023C = M2C_FIELD(D_800AF148, f32 *, 0x38);
-    func_8004B3FC(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
+    checkpoint_set(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
 }
 
 s32 rumble_start(M2C_UNK, u16);                    /* extern */

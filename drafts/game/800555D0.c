@@ -15,7 +15,7 @@ M2C_UNK rumble_update();                            /* extern */
 s32 rumble_start(M2C_UNK, s32);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, s32, s32);           /* extern */
 M2C_UNK rumble_start_level(void *);                      /* extern */
-s32 func_8004C968();                                /* extern */
+s32 game_clear_state();                                /* extern */
 s32 func_8005F49C(s32, M2C_UNK);                    /* extern */
 s32 func_8005F4C8(s32, s32);                        /* extern */
 void *func_8005F500(void *, s32);                   /* extern */
@@ -3600,7 +3600,7 @@ block_119:
         } while (var_s6_2 < (s32) M2C_FIELD(arg0, u16 *, 8));
     }
     temp_s0_3 = D_800AF148;
-    model_load(M2C_FIELD((temp_s0_3 + (func_8004C968() * 0x18)), u16 *, 0x10E), 0, 0);
+    model_load(M2C_FIELD((temp_s0_3 + (game_clear_state() * 0x18)), u16 *, 0x10E), 0, 0);
 }
 
 void func_8005C204(void *arg0, s32 arg1) {

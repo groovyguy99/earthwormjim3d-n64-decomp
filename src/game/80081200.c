@@ -4,18 +4,18 @@
 s32 gfx_get_letterbox(void *);                          /* extern */
 M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_handle_input(void *);                          /* extern */
-M2C_UNK func_8004D3AC(void *, s32 *, s32);          /* extern */
-M2C_UNK func_8004D98C(void *);                      /* extern */
-M2C_UNK func_8004DFF0(void *);                      /* extern */
-M2C_UNK func_8004E140(void *);                      /* extern */
-M2C_UNK func_8004E394(void *, s32);                 /* extern */
-M2C_UNK func_8004E774(void *);                      /* extern */
-M2C_UNK func_8004E974(void *);                      /* extern */
-M2C_UNK func_8004EA84(void *);                      /* extern */
-M2C_UNK func_8004F2A0(void *, f32, f32);            /* extern */
-s32 func_8004F2E8(void *, M2C_UNK);                 /* extern */
-M2C_UNK func_8005089C(void *);                      /* extern */
-M2C_UNK func_8005172C(f32, f32, f32, void *);       /* extern */
+M2C_UNK player_handle_input(void *, s32 *, s32);          /* extern */
+M2C_UNK player_land(void *);                      /* extern */
+M2C_UNK player_get_input_dir(void *);                      /* extern */
+M2C_UNK player_aim_update(void *);                      /* extern */
+M2C_UNK player_start_jump(void *, s32);                 /* extern */
+M2C_UNK player_start_double_jump(void *);                      /* extern */
+M2C_UNK player_start_crouch(void *);                      /* extern */
+M2C_UNK player_start_whip(void *);                      /* extern */
+M2C_UNK player_bounce_input(void *, f32, f32);            /* extern */
+s32 player_start_helicopter(void *, M2C_UNK);                 /* extern */
+M2C_UNK player_cycle_weapon(void *);                      /* extern */
+M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */

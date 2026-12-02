@@ -1,8 +1,8 @@
 #include "common.h"
 
-M2C_UNK func_800480EC(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8004C164(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
-M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
+M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
@@ -238,7 +238,7 @@ s32 dialog_handle_input(M2C_UNK *arg0) {
                     if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
                         M2C_FIELD(D_800AF148, f32 *, 0x2C0) = 0.0f;
                         D_800D2790 = 0.0f;
-                        func_80053C70(0x2B, D_800AF148);
+                        player_set_state(0x2B, D_800AF148);
                         return 1;
                     }
                 }
@@ -248,7 +248,7 @@ s32 dialog_handle_input(M2C_UNK *arg0) {
             if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
                 M2C_FIELD(D_800AF148, f32 *, 0x2C0) = 0.0f;
                 D_800D2790 = 0.0f;
-                func_80053C70(0x2B, D_800AF148);
+                player_set_state(0x2B, D_800AF148);
             }
             if (M2C_FIELD(D_800A6820, u8 *, 0xC) != 0) {
                 temp_fv0 = M2C_FIELD(D_800A6820, f32 *, 0x904) - M2C_FIELD(D_800AF154, f32 *, 0x240);
@@ -626,13 +626,13 @@ void dialog_draw(void **arg0) {
         if (M2C_FIELD(D_800A6820, u8 *, 0x908) != 0) {
             var_s0_2 = 0x80C8;
         }
-        func_8004C164(arg0, 0x3EE66666, 0, var_s0_2, 0x96, D_800A6820 + 0x896);
+        text_draw(arg0, 0x3EE66666, 0, var_s0_2, 0x96, D_800A6820 + 0x896);
         dialog_layout_line(1);
-        func_8004C164(arg0, 0x3EE66666, 0, var_s0_2, 0xA5, D_800A6820 + 0x896);
+        text_draw(arg0, 0x3EE66666, 0, var_s0_2, 0xA5, D_800A6820 + 0x896);
         dialog_layout_line(2);
-        func_8004C164(arg0, 0x3EE66666, 0, var_s0_2, 0xB4, D_800A6820 + 0x896);
+        text_draw(arg0, 0x3EE66666, 0, var_s0_2, 0xB4, D_800A6820 + 0x896);
         if (M2C_FIELD(D_800A6820, u8 *, 9) != 0) {
-            func_8004C164(arg0, 0x3EB33333, 0x3F800000, 0xF0, 0xCD, *(&D_800A61C0 + (D_800D2794 * 4)));
+            text_draw(arg0, 0x3EB33333, 0x3F800000, 0xF0, 0xCD, *(&D_800A61C0 + (D_800D2794 * 4)));
         }
         temp_v0 = M2C_FIELD(D_800A6820, u16 *, 4);
         if (temp_v0 != 0) {
@@ -641,7 +641,7 @@ void dialog_draw(void **arg0) {
         M2C_FIELD(D_800A6820, u8 *, 0x895) = temp_s3;
         M2C_FIELD(D_800A6820, u8 *, 0x894) = temp_s4;
         if (M2C_FIELD(D_800A6820, u8 *, 0x908) != 0) {
-            func_800480EC(arg0, 0x28, 0x96, 0x2895, 0xFF);
+            hud_draw_icon(arg0, 0x28, 0x96, 0x2895, 0xFF);
         }
     }
 }

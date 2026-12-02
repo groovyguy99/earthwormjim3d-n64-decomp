@@ -3,18 +3,18 @@
 s32 gfx_get_letterbox(void *);                          /* extern */
 M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_handle_input(void *);                          /* extern */
-M2C_UNK func_8004D3AC(void *, s32 *, s32);          /* extern */
-M2C_UNK func_8004D98C(void *);                      /* extern */
-M2C_UNK func_8004DFF0(void *);                      /* extern */
-M2C_UNK func_8004E140(void *);                      /* extern */
-M2C_UNK func_8004E394(void *, s32);                 /* extern */
-M2C_UNK func_8004E774(void *);                      /* extern */
-M2C_UNK func_8004E974(void *);                      /* extern */
-M2C_UNK func_8004EA84(void *);                      /* extern */
-M2C_UNK func_8004F2A0(void *, f32, f32);            /* extern */
-s32 func_8004F2E8(void *, M2C_UNK);                 /* extern */
-M2C_UNK func_8005089C(void *);                      /* extern */
-M2C_UNK func_8005172C(f32, f32, f32, void *);       /* extern */
+M2C_UNK player_handle_input(void *, s32 *, s32);          /* extern */
+M2C_UNK player_land(void *);                      /* extern */
+M2C_UNK player_get_input_dir(void *);                      /* extern */
+M2C_UNK player_aim_update(void *);                      /* extern */
+M2C_UNK player_start_jump(void *, s32);                 /* extern */
+M2C_UNK player_start_double_jump(void *);                      /* extern */
+M2C_UNK player_start_crouch(void *);                      /* extern */
+M2C_UNK player_start_whip(void *);                      /* extern */
+M2C_UNK player_bounce_input(void *, f32, f32);            /* extern */
+s32 player_start_helicopter(void *, M2C_UNK);                 /* extern */
+M2C_UNK player_cycle_weapon(void *);                      /* extern */
+M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
@@ -1545,7 +1545,7 @@ void input_update(void *arg0) {
             sp10 = -D_800E9B98;
             sp18 = -D_800E9BB8;
             D_800D2790 = 0.0f;
-            func_8005172C(sp10, sp14, sp18, D_800AF148);
+            player_camera_update(sp10, sp14, sp18, D_800AF148);
             return;
         }
         if (!(dialog_handle_input(arg0) & 0xFF)) {
@@ -1555,9 +1555,9 @@ void input_update(void *arg0) {
                 }
                 temp_a2 = M2C_FIELD(arg0, u32 *, 0x10);
                 if ((temp_a2 & 0x2000) || (D_800AF128 == 0)) {
-                    func_8004D3AC(D_800AF148, &D_800AF128, (temp_a2 >> 0xD) & 1);
+                    player_handle_input(D_800AF148, &D_800AF128, (temp_a2 >> 0xD) & 1);
                 } else {
-                    func_8004D98C(D_800AF148);
+                    player_land(D_800AF148);
                 }
             }
             var_s2 = 0;
@@ -1663,9 +1663,9 @@ block_62:
                 var_a2 = sp18;
                 D_800D2790 = var_fv0_4;
 block_83:
-                func_8005172C(var_a0_2, var_a1, var_a2, D_800AF148);
+                player_camera_update(var_a0_2, var_a1, var_a2, D_800AF148);
             } else {
-                func_8005172C(M2C_FIELD(D_800AF148, f32 *, 0x430), M2C_FIELD(D_800AF148, f32 *, 0x434), M2C_FIELD(D_800AF148, f32 *, 0x438), D_800AF148);
+                player_camera_update(M2C_FIELD(D_800AF148, f32 *, 0x430), M2C_FIELD(D_800AF148, f32 *, 0x434), M2C_FIELD(D_800AF148, f32 *, 0x438), D_800AF148);
                 D_800D2790 = 0.0f;
             }
             temp_v1_2 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
@@ -1674,11 +1674,11 @@ block_83:
                 var_s1 = ((s32) M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 0x38000000) == 0;
             }
             if ((M2C_FIELD(arg0, u32 *, 0x10) & 0x10) && (((u32) M2C_FIELD(arg0, u32 *, 0x14) >> 3) & 1 & (var_s2 ^ 1)) && !(var_s1 & 0xFF)) {
-                func_8004E140(D_800AF148);
+                player_aim_update(D_800AF148);
             } else if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18) {
                 temp_v0 = M2C_FIELD(D_800AF148, u8 *, 0x490);
                 if ((((temp_v0 == 2) | (temp_v0 == 4)) != 0) && (M2C_FIELD(arg0, u32 *, 0x14) & 0xB)) {
-                    func_8004DFF0(D_800AF148);
+                    player_get_input_dir(D_800AF148);
                     temp_v0_2 = M2C_FIELD(arg0, u32 *, 0x14);
                     M2C_FIELD(arg0, u32 *, 0x14) = 0U;
                     M2C_FIELD(arg0, u32 *, 0x10) = temp_v0_2;
@@ -1686,7 +1686,7 @@ block_83:
             }
             if ((D_800E03E0 == 0) && ((u32) (D_800E9520 - 7) >= 2U) && (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (D_800D9C7C == 0)) {
                 if ((M2C_FIELD(arg0, u32 *, 0x14) & 4) && !(gfx_get_letterbox() & 0xFFFF)) {
-                    func_8004EA84(D_800AF148);
+                    player_start_whip(D_800AF148);
                 }
                 if (M2C_FIELD(arg0, u32 *, 0x14) & 0x4000) {
                     temp_v0_3 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
@@ -1698,7 +1698,7 @@ block_83:
                                 M2C_FIELD(D_800AF148, s32 *, 0x310) = (s32) M2C_FIELD(D_800AF148, s32 *, 0x2B0);
                                 temp_a1 = M2C_FIELD(D_800AF148, s32 *, 0x320);
                                 if ((((temp_a1 == 0) | (temp_a1 == 3)) != 0) || (((u32) (temp_a1 - 1) < 2U) && (fabs((f64) M2C_FIELD(D_800AF148, f32 *, 0x20)) < 0.5))) {
-                                    func_8004E394(D_800AF148, temp_a1);
+                                    player_start_jump(D_800AF148, temp_a1);
                                 }
                             } else {
                                 goto block_115;
@@ -1711,7 +1711,7 @@ block_83:
                     var_v1 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
                     if (var_v1 == 0x18) {
 block_115:
-                        func_8004E774(D_800AF148);
+                        player_start_double_jump(D_800AF148);
                         goto block_116;
                     }
                 } else {
@@ -1720,17 +1720,17 @@ block_117:
                     var_v1 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
                 }
                 if ((var_v1 == 0x11) && (D_800D2790 > 0.95f)) {
-                    func_8004F2A0(D_800AF148, sp10, sp18);
+                    player_bounce_input(D_800AF148, sp10, sp18);
                 }
                 if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x14) {
                     D_800AF12C = 0;
                 }
                 if ((M2C_FIELD(arg0, u32 *, 0x14) & 0x8000) && (temp_v0_4 = M2C_FIELD(D_800AF148, s32 *, 0x2F0), (((temp_v0_4 != 0xB) & (temp_v0_4 != 0x13)) != 0))) {
-                    func_8004E974(D_800AF148);
+                    player_start_crouch(D_800AF148);
                     temp_s0 = M2C_FIELD(D_800AF148, u16 *, 0xC8);
                     if (temp_s0 == 1) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v1_2 = 0, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
-                            temp_v0_5 = func_8004F2E8(D_800AF148, 0x404CCCCD);
+                            temp_v0_5 = player_start_helicopter(D_800AF148, 0x404CCCCD);
                             D_800AF128 = (s32) temp_s0;
                             var_v1_2 = temp_v0_5;
                         }
@@ -1739,7 +1739,7 @@ block_117:
                     var_v1_2 = 0;
                     if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x14) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v0 = 0 & 0xFF, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
-                            temp_v0_6 = func_8004F2E8(D_800AF148, 0x4059999A);
+                            temp_v0_6 = player_start_helicopter(D_800AF148, 0x4059999A);
                             D_800AF128 = 1;
                             var_v1_2 = temp_v0_6;
                             goto block_133;
@@ -1755,7 +1755,7 @@ block_133:
                     temp_s0_2 = M2C_FIELD(D_800AF148, u16 *, 0xC8);
                     if (temp_s0_2 == 1) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v1_3 = 0, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
-                            temp_v0_7 = func_8004F2E8(D_800AF148, 0x404CCCCD);
+                            temp_v0_7 = player_start_helicopter(D_800AF148, 0x404CCCCD);
                             D_800AF128 = (s32) temp_s0_2;
                             var_v1_3 = temp_v0_7;
                         }
@@ -1769,7 +1769,7 @@ block_133:
                         var_v1_3 = 0;
                         if (M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) {
 block_147:
-                            var_v1_3 = func_8004F2E8(D_800AF148, 0x4059999A);
+                            var_v1_3 = player_start_helicopter(D_800AF148, 0x4059999A);
                             D_800AF128 = 1;
                         }
                     }
@@ -1780,7 +1780,7 @@ block_147:
                     }
                 }
                 if ((D_800D40EC & 0x10) && (D_800E022D != 0)) {
-                    func_8005089C(D_800AF148);
+                    player_cycle_weapon(D_800AF148);
                     if (M2C_FIELD(D_800AF148, s32 *, 0x27C) == 0xD) {
                         M2C_FIELD(D_800AF148, s32 *, 0x27C) = 0;
                     }

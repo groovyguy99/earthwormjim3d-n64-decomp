@@ -158,7 +158,7 @@ s32 debug_prev_level(void) {
     D_800E03E0 = 0;
     D_800D9C7C = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
-    func_8004C994(D_800AF148);
+    player_reset_lives(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     return 0;
 }

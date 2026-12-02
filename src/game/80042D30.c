@@ -18,11 +18,11 @@ void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK menu_draw_text(void **, void *, M2C_UNK *);  /* extern */
 M2C_UNK menu_draw(void **, void *, M2C_UNK *);  /* extern */
-s32 func_8004DBA4(f32 *, s16);                      /* extern */
-M2C_UNK func_8004F5E0(f32 *, f32, f32);             /* extern */
-M2C_UNK func_8004F71C(f32 *);                       /* extern */
-M2C_UNK func_80050650(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 func_800554E8(f32 *);                           /* extern */
+s32 player_collect_item(f32 *, s16);                      /* extern */
+M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
+M2C_UNK player_hit_react(f32 *);                       /* extern */
+M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+s32 player_is_invulnerable(f32 *);                           /* extern */
 M2C_UNK func_80055A14(f32 *);                       /* extern */
 M2C_UNK func_80058D3C(f32 *, s32, s32, s32, s32, f32); /* extern */
 M2C_UNK func_8005924C(M2C_UNK);                     /* extern */
@@ -51,15 +51,15 @@ s32 strlen(s8 *);                            /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, f32, f32 *);                 /* extern */
-void func_800445E4(void *arg0, u16 arg1);           /* static */
-void func_800480EC(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4); /* static */
-void func_80049064(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
-void func_8004A40C(void **arg1, u16 arg2, s16 arg3, s16); /* static */
-void func_8004B464(s8 *arg0);                       /* static */
-s32 func_8004B550(void **arg0, void *arg1);         /* static */
-u8 func_8004B9FC(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4); /* static */
-void func_8004C040(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
-void func_8004C164(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
+void projectile_load_assets(void *arg0, u16 arg1);           /* static */
+void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4); /* static */
+void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
+void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16); /* static */
+void checkpoint_clear(s8 *arg0);                       /* static */
+s32 font_draw_string(void **arg0, void *arg1);         /* static */
+u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4); /* static */
+void hud_draw_score(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
+void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
 extern u16 D_800A6E42;
 extern u16 D_800A6F02;
 extern u16 D_800A6F04;
@@ -287,35 +287,35 @@ extern f32 D_800E9C38;
 extern s32 D_800E9D3C;
 extern s32 D_800E9FE0;
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80042D30);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_spawn_spark);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80042F0C);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004349C);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_fire);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_800445E4);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_load_assets);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80044744);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", weapon_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80044C5C);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_table_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_800454A8);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_apply_impulse);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004550C);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_push_from_player);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_800455C0);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_collide_update);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80042D30", D_800C2090);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_800463DC);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_spawn_debris);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_800466A4);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_track_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046BD0);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", player_clear_flags_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046C4C);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", player_clear_flags_b);
 
-void func_80046CDC(void) {
+void hud_init(void) {
     memset(&D_800E8430, 0, 0x1378);
     D_800E951C = 1;
     D_800E9526 = 0;
@@ -323,64 +323,64 @@ void func_80046CDC(void) {
     heap_toggle_lock(1);
 }
 
-s32 func_80046D28(void) {
+s32 hud_nop(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046D30);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_lerp);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046DA4);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_show_message);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046E30);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_clear_message);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046E64);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_counter);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80047050);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw);
 
-s32 func_800480E4(void) {
+s32 hud_stub(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_800480EC);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_icon);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80048930);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_load_icons);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80049064);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_sprite);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004A334);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_alloc);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004A394);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004A40C);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_ammo);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004A4B0);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004B0BC);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", checkpoint_format_name);
 
-void func_8004B3FC(u8 *arg0, s32 arg1, s32 arg2) {
-    func_8004B464(arg0 + 0x4C);
+void checkpoint_set(u8 *arg0, s32 arg1, s32 arg2) {
+    checkpoint_clear(arg0 + 0x4C);
     *(s16 *)(arg0 + 0x50) = arg2;
-    func_8004B0BC(arg0, arg0 + 0x4C, arg1);
+    checkpoint_format_name(arg0, arg0 + 0x4C, arg1);
     *(s32 *)(arg0 + 0x54) = 1;
 }
 
-void func_8004B464(s8 *arg0) {
+void checkpoint_clear(s8 *arg0) {
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s16 *, 0) = 0;
     M2C_FIELD(arg0, s16 *, 2) = 0;
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004B478);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004B550);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_string);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004B8CC);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_char_width);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004B9AC);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_stub);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004B9FC);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_glyph);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004C040);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_score);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_8004C164);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", text_draw);

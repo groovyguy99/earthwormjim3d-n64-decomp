@@ -20,7 +20,7 @@ M2C_UNK rumble_update();                            /* extern */
 s32 rumble_start(M2C_UNK, s32);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, s32, s32);           /* extern */
 M2C_UNK rumble_start_level(void *);                      /* extern */
-s32 func_8004C968();                                /* extern */
+s32 game_clear_state();                                /* extern */
 s32 func_8005F49C(s32, M2C_UNK);                    /* extern */
 s32 func_8005F4C8(s32, s32);                        /* extern */
 void *func_8005F500(void *, s32);                   /* extern */

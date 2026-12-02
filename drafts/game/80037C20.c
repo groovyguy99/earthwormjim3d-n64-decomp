@@ -1,9 +1,9 @@
 #include "common.h"
 
-M2C_UNK func_8004DDD8(void *, M2C_UNK);             /* extern */
-M2C_UNK func_80053B9C(void *);                      /* extern */
-M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80054E28(void *);                      /* extern */
+M2C_UNK player_die(void *, M2C_UNK);             /* extern */
+M2C_UNK player_ride_start(void *);                      /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
+M2C_UNK player_ride_input(void *);                      /* extern */
 extern s32 D_800E0534;
 static s32 D_800A6EF0 = 0;
 static u8 D_800A6EF4 = 0;
@@ -21,7 +21,7 @@ void camera_follow_target(void *arg0) {
         case 2:
             break;
         case 1:
-            func_80053C70(0x16, arg0);
+            player_set_state(0x16, arg0);
             break;
         default:
             M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) - 2.5f);
@@ -40,7 +40,7 @@ void camera_follow_target(void *arg0) {
             if (temp_fv0 > 1.0f) {
                 D_800A6EF0 += 1;
                 if ((D_800E0534 != 3) && (D_800A6EF4 == 0)) {
-                    func_80053B9C(arg0);
+                    player_ride_start(arg0);
                 }
                 D_800A6EFC -= 1.0f;
             }
@@ -58,12 +58,12 @@ void camera_follow_target(void *arg0) {
             D_800E0534 = 0;
             D_800A6EF0 = 0;
             D_800A6EF4 = 0;
-            func_8004DDD8(arg0, -1);
-            func_80053C70(3, arg0);
+            player_die(arg0, -1);
+            player_set_state(3, arg0);
             M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
             D_800A6EF8 = 1;
         }
-        func_80054E28(arg0);
+        player_ride_input(arg0);
         return;
     }
     M2C_FIELD(arg0, s32 *, 0xF4) = 0;
@@ -1011,7 +1011,7 @@ void gfx_reset_model_mtx(void) {
     D_800A6F00 = 0;
 }
 
-M2C_UNK func_8004C164(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
+M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
 M2C_UNK osSendMesg(s32, void *, M2C_UNK);        /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK, s16 *, s32); /* extern */
 extern s32 D_800D27A0;
@@ -1069,7 +1069,7 @@ block_6:
             sp18 = temp_v0 + 0x18;
             M2C_FIELD(temp_v0, s32 *, 0x10) = 0xB900031D;
             M2C_FIELD(temp_v0, s32 *, 0x14) = 0x504AD8;
-            func_8004C164(&sp18, 0x3F4CCCCD, 0x3F800000, 0x80A0, 0xBE, "no controller");
+            text_draw(&sp18, 0x3F4CCCCD, 0x3F800000, 0x80A0, 0xBE, "no controller");
         }
     }
     temp_v1 = sp18;
@@ -1327,12 +1327,12 @@ M2C_UNK camera_follow_target(M2C_UNK *);                   /* extern */
 M2C_UNK camera_follow_update(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK npc_list_update(u16);                         /* extern */
-M2C_UNK func_8004B478(M2C_UNK *);                   /* extern */
-M2C_UNK func_8004C8D0();                            /* extern */
-M2C_UNK func_800507B4(M2C_UNK *);                   /* extern */
-M2C_UNK func_80051BE0(f32, M2C_UNK *);              /* extern */
-M2C_UNK func_80052938(M2C_UNK *);                   /* extern */
-M2C_UNK func_800545A8(void *, M2C_UNK *, M2C_UNK);  /* extern */
+M2C_UNK font_update(M2C_UNK *);                   /* extern */
+M2C_UNK player_check_pause();                            /* extern */
+M2C_UNK player_check_bounds(M2C_UNK *);                   /* extern */
+M2C_UNK player_pose_update(f32, M2C_UNK *);              /* extern */
+M2C_UNK player_tick(M2C_UNK *);                   /* extern */
+M2C_UNK player_build_matrix(void *, M2C_UNK *, M2C_UNK);  /* extern */
 M2C_UNK func_8005EB58();                            /* extern */
 M2C_UNK func_80060830(void *, M2C_UNK *);           /* extern */
 M2C_UNK func_800632B4(void *);                      /* extern */
@@ -1416,8 +1416,8 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             M2C_FIELD(D_800AF148, u8 *, 0x2F4) = (u8) (M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 0xC7);
             return;
         }
-        func_800507B4(arg0);
-        func_800545A8(arg0 + 0x80, arg0, 1);
+        player_check_bounds(arg0);
+        player_build_matrix(arg0 + 0x80, arg0, 1);
         if (M2C_FIELD(D_800AF154, s32 *, 0x250) == 2) {
             npc_list_update(M2C_FIELD(D_800AF154, u16 *, 0x168));
         }
@@ -1471,14 +1471,14 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         sp94 -= D_800E9A98;
         sp98 -= D_800D4188;
         mtxf_mul(&sp20, &sp60, &sp20, var_a3_2);
-        func_8004C8D0();
+        player_check_pause();
         if (M2C_FIELD(D_800AF148, s32 *, 0x290) == 0) {
             temp_v1_2 = M2C_FIELD(arg0, s32 *, 0xF4);
             switch (temp_v1_2) {                    /* irregular */
             case 0:
                 if ((gfx_get_letterbox() & 0xFFFF) != 3) {
-                    func_80051BE0(D_800D2790 * 1.5f, D_800AF148);
-                    func_80052938(arg0);
+                    player_pose_update(D_800D2790 * 1.5f, D_800AF148);
+                    player_tick(arg0);
                 }
                 break;
             case 2:
@@ -1491,7 +1491,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             M2C_FIELD(D_800AF148, s8 *, 0x2A4) = (s8) (M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0);
             M2C_FIELD(D_800AF148, u8 *, 0x2A3) = 1U;
             M2C_FIELD(D_800AF148, s32 *, 0x290) = (s32) (M2C_FIELD(D_800AF148, s32 *, 0x290) - 1);
-            func_80052938(D_800AF148);
+            player_tick(D_800AF148);
         }
         frame_timer_mark(0x01FF0000);
         npc_talk_update(D_800AF154);
@@ -1558,7 +1558,7 @@ block_52:
         func_800759D0(arg1);
         frame_timer_mark(0x0200FFFF);
         timer_update();
-        func_8004B478(&D_800E847C);
+        font_update(&D_800E847C);
         func_80073FA0(&D_800D3720, &D_800E9BD0);
         func_800738C4(&D_800D3720, &D_800E9BD0);
         func_800744A8(&D_800D3720, &D_800E9BD0);

@@ -5,9 +5,9 @@ s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
 s32 ai_anim_set_attack(M2C_UNK);                         /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
-M2C_UNK func_8004349C(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
-s32 func_8004DBA4(void *, s16);                     /* extern */
-M2C_UNK func_80050650(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
+s32 player_collect_item(void *, s16);                     /* extern */
+M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80063044(s32, s16, M2C_UNK, s32);      /* extern */
 s32 func_800724C8(void *, u16);                     /* extern */
 s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
@@ -156,8 +156,8 @@ void ai_spawn_drop(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_spawn_projectile);
 
 void ai_damage_player(u8 *arg0) {
-    if (func_8004DBA4(D_800AF148, (s16)(*(u16 *)(*(u8 **)(arg0 + 0xB8) + 6) * -1)) & 0xFF) {
-        ((void (*)(void *, f32, f32, f32))func_80050650)(D_800AF148, 0.0f, 4.5f, 0.0f);
+    if (player_collect_item(D_800AF148, (s16)(*(u16 *)(*(u8 **)(arg0 + 0xB8) + 6) * -1)) & 0xFF) {
+        ((void (*)(void *, f32, f32, f32))player_play_sfx)(D_800AF148, 0.0f, 4.5f, 0.0f);
     }
 }
 

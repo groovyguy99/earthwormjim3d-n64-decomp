@@ -2,7 +2,7 @@
 
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
-M2C_UNK func_8004C164(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
+M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
 M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_8005EB58();                            /* extern */
@@ -488,14 +488,14 @@ void cutscene_update_player(void **arg0) {
         M2C_FIELD(temp_a0, s32 *, 0) = 0xFB000000;
         M2C_FIELD(temp_a0, s32 *, 4) = (s32) ((~var_s1 & 0xFF) | 0xFFFF0000);
         if (D_800AF140 != 0) {
-            func_8004C164(arg0, 0.5f, 0x3F800000, 0x80A0, 0x23, "@???earthworm jim 3d developed by VIS-interactive plc.");
-            func_8004C164(arg0, 0.6f, 0x3F800000, 0x80A0, 0x41, "@???software engine [VIS interactive plc 1999.");
-            func_8004C164(arg0, 0.6f, 0x3F800000, 0x80A0, 0x5F, "@???product [Interplay productions ltd.");
-            func_8004C164(arg0, 0.6f, 0x3F800000, 0x80A0, 0x82, "@???earthworm jim and related characters [1999 shiny entertainment, inc");
-            func_8004C164(arg0, 0.5f, 0x3F800000, 0x80A0, 0xB4, "@???all rights reserved.");
-            func_8004C164(arg0, 0.5f, 0x3F800000, 0x80A0, 0xCD, "@???licensed by nintendo.");
+            text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0x23, "@???earthworm jim 3d developed by VIS-interactive plc.");
+            text_draw(arg0, 0.6f, 0x3F800000, 0x80A0, 0x41, "@???software engine [VIS interactive plc 1999.");
+            text_draw(arg0, 0.6f, 0x3F800000, 0x80A0, 0x5F, "@???product [Interplay productions ltd.");
+            text_draw(arg0, 0.6f, 0x3F800000, 0x80A0, 0x82, "@???earthworm jim and related characters [1999 shiny entertainment, inc");
+            text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0xB4, "@???all rights reserved.");
+            text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0xCD, "@???licensed by nintendo.");
         } else {
-            func_8004C164(arg0, 0.5f, 0x3F800000, 0x80A0, 0x5A, "This game is not designed for use on this system.");
+            text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0x5A, "This game is not designed for use on this system.");
             if (func_8005EED0() != 0x10) {
                 func_8005E79C(0x10);
                 func_8005EA74(0, 0);
@@ -696,7 +696,7 @@ block_7:
                 if (strcmp(var_s0, &D_800BEDA0) == 0) {
                     return 1;
                 }
-                func_8004C164(arg0, *(&D_800A55B0 + var_s1), 0x3F800000, 0x80A0, var_s2 - temp_s3, var_s0);
+                text_draw(arg0, *(&D_800A55B0 + var_s1), 0x3F800000, 0x80A0, var_s2 - temp_s3, var_s0);
                 goto block_10;
             }
 block_10:

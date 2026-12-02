@@ -3,8 +3,8 @@
 #include "m2c_macros.h"
 
 extern void timer_set_mode();
-M2C_UNK func_8004C164(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
-M2C_UNK func_80050454(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
+M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK func_80063044(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */

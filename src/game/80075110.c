@@ -20,17 +20,17 @@ s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
 f32 mtxf_scale_rot_a(M2C_UNK *, f32, f32, f32);        /* extern */
 f32 mtxf_scale_rot_b(M2C_UNK *, f32, f32, f32);        /* extern */
-M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK func_800454A8(s32);                         /* extern */
-s32 func_8004550C(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
-s32 func_800455C0(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
-s32 func_80046E30(M2C_UNK);                         /* extern */
-M2C_UNK func_8004DB54(f32 *, M2C_UNK);              /* extern */
-s32 func_8004DBA4(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
-M2C_UNK func_8004F5E0(f32 *, f32, f32);             /* extern */
-M2C_UNK func_80050650(f32 *, f32, M2C_UNK32, f32);  /* extern */
-s32 func_800554E8(s32, f32 *, f32 *, void *, f32 *); /* extern */
+M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK obj_apply_impulse(s32);                         /* extern */
+s32 obj_push_from_player(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
+s32 obj_collide_update(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
+s32 hud_clear_message(M2C_UNK);                         /* extern */
+M2C_UNK player_get_flag(f32 *, M2C_UNK);              /* extern */
+s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
+M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
+M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);  /* extern */
+s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
 M2C_UNK func_80058D3C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
