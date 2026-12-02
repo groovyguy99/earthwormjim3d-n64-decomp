@@ -164,7 +164,19 @@ void func_8008A84C(void) {
     (&D_800DFB00)[D_800AF204] = D_800AF200;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A884);
+void func_8008A884(void) {
+    s32 i;
+    u32 *dst;
+    u32 *src;
+
+    i = 0;
+    dst = &D_800D4180;
+    src = &D_800DFB00;
+    do {
+        *dst++ = *src++;
+        i++;
+    } while (i < 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A8BC);
 

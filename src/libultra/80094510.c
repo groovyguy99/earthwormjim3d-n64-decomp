@@ -23,7 +23,17 @@ void func_8009460C(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094510", func_8009463C);
+void func_8009463C(void **arg0, void **arg1) {
+    void **next;
+
+    arg0[0] = *arg1;
+    arg0[1] = arg1;
+    next = *arg1;
+    if (next != NULL) {
+        next[1] = arg0;
+    }
+    *arg1 = arg0;
+}
 
 void func_8009465C(void *arg0) {
     void **temp_v1_2;
