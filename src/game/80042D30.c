@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+s16 *heap_reserve(s32);
+
 typedef struct { f32 a; f32 b; s16 c; s16 d; u8 e; u8 pad[3]; } HudLerpE;
 typedef struct { u8 pad[0x12B4]; HudLerpE e[12]; } HudLerpS;
 s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
@@ -46,7 +48,6 @@ M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);              /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
 M2C_UNK mtxf_rotate_y(void *, f64);                 /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
-s16 *heap_reserve(s32);                            /* extern */
 M2C_UNK heap_toggle_lock(M2C_UNK);                     /* extern */
 f32 vec3_normalize(f32 *, void *, f32 *, void *);    /* extern */
 f32 sqrtf(f32, f32, f32);                   /* extern */
@@ -368,7 +369,14 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_load_icons);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_sprite);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_alloc);
+s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
+    s16 *buf = heap_reserve(n * 2);
+    s32 i;
+    for (i = 0; i < n; i++) {
+        buf[i] = base + i;
+    }
+    return buf;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_reset);
 
