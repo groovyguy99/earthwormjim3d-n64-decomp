@@ -378,7 +378,12 @@ void func_8005EE60(void) {
     D_800D3C0C = 1.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EED0);
+s32 func_8005EED0(void) {
+    if (D_800A9CBE != 0) {
+        return D_800A9CBD;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EEF0);
 

@@ -333,7 +333,19 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80087A64);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_800881B0);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088240);
+int func_80088240(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4)
+{
+  f32 temp_fv1;
+  s8 *new_var;
+  *((s32 *) (((s8 *) arg0) + 8)) = 0;
+  *((s32 *) (((s8 *) arg0) + 0x20)) = 0;
+  temp_fv1 = (f32) arg4;
+  *((f32 *) (((s8 *) arg0) + 0x14)) = temp_fv1;
+  *((f32 *) (((s8 *) arg0) + 0x28)) = temp_fv1;
+  *((f32 *) (((s8 *) arg0) + 0x18)) = (f32) (-arg3);
+  *((f32 *) (new_var = ((s8 *) arg0) + 0x24)) = (f32) arg3;
+  *((f32 *) (((s8 *) arg0) + 0)) = 1.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088284);
 

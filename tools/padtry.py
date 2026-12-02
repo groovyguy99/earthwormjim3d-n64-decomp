@@ -37,8 +37,8 @@ def frame(words):
 
 
 def try_body(f, body):
-    open("work/padtry_cand.c", "w").write(body)
-    r = subprocess.run([sys.executable, "tools/drafttry.py", f, "work/padtry_cand.c", "-q"], capture_output=True, text=True)
+    open(f"work/padtry_cand_{os.getpid()}.c", "w").write(body)
+    r = subprocess.run([sys.executable, "tools/drafttry.py", f, f"work/padtry_cand_{os.getpid()}.c", "-q"], capture_output=True, text=True)
     m = re.search(r"(MATCH|(\d+) words differ)", r.stdout)
     return r.returncode, r.stdout
 

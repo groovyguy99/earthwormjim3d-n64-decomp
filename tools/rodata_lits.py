@@ -107,8 +107,8 @@ def frame(words):
 
 
 def test(f, txt):
-    open("work/rl_cand.c", "w").write(txt)
-    r = subprocess.run([sys.executable, "tools/drafttry.py", f, "work/rl_cand.c", "-q"], capture_output=True, text=True)
+    open(f"work/rl_cand_{os.getpid()}.c", "w").write(txt)
+    r = subprocess.run([sys.executable, "tools/drafttry.py", f, f"work/rl_cand_{os.getpid()}.c", "-q"], capture_output=True, text=True)
     return r.returncode == 0, r.stdout.strip().splitlines()[-1:] if r.stdout else []
 
 
