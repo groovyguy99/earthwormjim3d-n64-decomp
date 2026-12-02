@@ -56,7 +56,13 @@ s32 func_800252B0(s32 arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_800252E4);
+s32 func_800252E4(s32 arg0) {
+    if (arg0 != 0) {
+        return 0;
+    }
+    func_800A1A80(0, 0, 0x158);
+    return 1;
+}
 
 void func_80025318(s32 arg0) {
     func_80024090();

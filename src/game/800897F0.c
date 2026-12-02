@@ -1,11 +1,13 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+extern char D_800C39CC[];
 M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, s32, u32, u32);    /* extern */
+M2C_UNK func_800849B0();
 M2C_UNK func_8008EB30(s32, s32);                    /* extern */
 s32 *func_8008EB80(s32);                            /* extern */
 M2C_UNK func_8008EBB4();                            /* extern */
@@ -178,7 +180,19 @@ void func_8008A884(void) {
     } while (i < 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A8BC);
+__asm__(
+    ".section .rodata\n"
+    ".align 2\n"
+    ".globl D_800C39CC\n"
+    "D_800C39CC:\n"
+    ".asciz \"%s %d\\n\"\n"
+    ".align 2\n"
+    ".section .text\n"
+);
+
+void func_8008A8BC(s32 arg0) {
+    func_800849B0(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A90C);
 
