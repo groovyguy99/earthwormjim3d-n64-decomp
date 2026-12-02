@@ -5,7 +5,7 @@
 M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
 s32 func_800962E0(void *, s32, M2C_UNK);            /* extern */
 M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
-M2C_UNK func_800A0468(s32 *, s32, M2C_UNK, s32);    /* extern */
+M2C_UNK func_800A0468();
 M2C_UNK func_800A0520(u32, u32);                    /* extern */
 s32 func_800A0860(u32, s32);                        /* extern */
 s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
@@ -72,7 +72,16 @@ INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E890);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EA00);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EC24);
+s32 func_8009EC24(u8 *arg0) {
+    struct { s32 h; u8 b; u8 p; s16 c; s32 x8; s32 xC; s16 x10; s32 x14; } s;
+    s.xC = 0;
+    s.x10 = 1;
+    s.x14 = (arg0[9] == 1) ? 0x3E9 : 0x3EA;
+    s.b = arg0[4];
+    s.c = 0;
+    func_800A0468(&s, 0x18, 1);
+    return 0;
+}
 
 s32 func_8009EC7C(void) {
     return -1;
@@ -80,6 +89,14 @@ s32 func_8009EC7C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009EC84);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009ED40);
+s32 func_8009ED40(u8 *arg0) {
+    struct { s32 h; u8 b; u8 p; s16 c; s32 x8; s32 xC; s32 x10; s32 x14; } s;
+    s.b = arg0[4];
+    s.c = 0;
+    s.xC = *(s32 *)(arg0 + 0xC);
+    s.x10 = (arg0[9] == 1) ? 2 : 5;
+    func_800A0468(&s, 0x14, 1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009ED94);

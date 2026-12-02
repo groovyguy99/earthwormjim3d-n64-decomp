@@ -51,7 +51,16 @@ INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FCE4);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FDE0);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FFB8);
+s32 func_8009FFB8(u8 *arg0) {
+    struct { s32 h; u8 b; u8 p; s16 c; u8 rest[0x48]; } s;
+    if (func_8009FDE0(arg0[9], *(s32 *)(arg0 + 0xC), &s) != 0) {
+        return -2;
+    }
+    s.b = arg0[4];
+    s.c = 0;
+    func_800A0468(&s, 0x4C, 1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_800A0010);
 
