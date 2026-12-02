@@ -1,6 +1,6 @@
 #include "common.h"
 
-f32 func_800A2E70(u32 arg0, u32 arg1, s32 arg2) {
+f32 __floatdisf(u32 arg0, u32 arg1, s32 arg2) {
     s32 var_a0;
     s32 var_a2;
     u32 var_v0;

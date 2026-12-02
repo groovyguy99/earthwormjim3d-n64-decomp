@@ -1,11 +1,11 @@
 #include "common.h"
 
-s32 func_800962E0(void *, s32, M2C_UNK);            /* extern */
+s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
 M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
 M2C_UNK func_800A0468(s32 *, s32, M2C_UNK, s32);    /* extern */
 M2C_UNK func_800A0520(u32, u32);                    /* extern */
-M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
-s32 func_800A0860(u32, s32);                        /* extern */
+M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
+s32 __osSpRawWriteIo(u32, s32);                        /* extern */
 s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
 extern s32 D_800E0428;
 extern u8 D_800E042C;
@@ -40,7 +40,7 @@ extern s32 D_800E0498;
 void func_8009E7B0(u32 arg0, s32 arg1) {
     do {
 
-    } while (func_800A0860(arg0, arg1) != 0);
+    } while (__osSpRawWriteIo(arg0, arg1) != 0);
 }
 
 s32 func_8009E7F0(s32 arg0) {
@@ -49,7 +49,7 @@ s32 func_8009E7F0(s32 arg0) {
     if ((u32) (arg0 + 0xFC000000) > 0xFFFFFFU) {
         return 0;
     }
-    func_800A0810(&sp10);
+    __osSpRawReadIo(&sp10);
     return sp10;
 }
 
@@ -137,7 +137,7 @@ block_11:
         var_s0 = 0;
         sp10 = M2C_FIELD(arg0, u32 *, 0x14) + 0x10;
         do {
-            var_s0 += func_800962E0(&sp10 + var_s0, 4 - var_s0, 8);
+            var_s0 += __osRdbSend(&sp10 + var_s0, 4 - var_s0, 8);
         } while (var_s0 < 4);
         func_800A0400(&D_800E0428, 0x10, 1);
         func_800A0520(temp_s4, M2C_FIELD(arg0, u32 *, 0x14));
@@ -191,7 +191,7 @@ s32 func_8009EA00(void *arg0) {
                         temp_a0_2 = temp_a0 & ~3;
                         var_s0 = 0;
                         if ((u32) (temp_a0_2 + 0xFC000000) <= 0xFFFFFFU) {
-                            func_800A0810((s32 *) temp_a0_2, &sp20);
+                            __osSpRawReadIo((s32 *) temp_a0_2, &sp20);
                             var_s0 = sp20;
                         }
                         switch (temp_s1) {          /* irregular */
@@ -212,7 +212,7 @@ s32 func_8009EA00(void *arg0) {
                         temp_a0_3 = temp_s1_2;
                         do {
 
-                        } while (func_800A0860(temp_a0_3, var_v0_2 | var_v1) != 0);
+                        } while (__osSpRawWriteIo(temp_a0_3, var_v0_2 | var_v1) != 0);
                         goto block_32;
                     }
                     /* Duplicate return node #33. Try simplifying control flow for better match */
@@ -230,7 +230,7 @@ s32 func_8009EA00(void *arg0) {
                         var_s4 += 4;
                         temp_a0_4 = temp_s2;
 loop_27:
-                        if (func_800A0860(temp_a0_4, temp_s0) != 0) {
+                        if (__osSpRawWriteIo(temp_a0_4, temp_s0) != 0) {
                             goto loop_27;
                         }
                         var_s1 -= 1;

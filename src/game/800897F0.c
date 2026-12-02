@@ -25,8 +25,8 @@ M2C_UNK func_80095250(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK func_800952F0(M2C_UNK *, void *, u8);       /* extern */
 f32 func_80095B30(f32);                             /* extern */
 f32 func_80096140(f32);                             /* extern */
-M2C_UNK func_80096978(M2C_UNK *, s32);              /* extern */
-M2C_UNK func_800A1A80(void *, M2C_UNK, s32);        /* extern */
+M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
+M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
 void func_8008A408();                               /* static */
 void func_8008B45C(s32 arg0, u16 arg1);             /* static */

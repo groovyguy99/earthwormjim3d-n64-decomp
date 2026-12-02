@@ -8,7 +8,7 @@ M2C_UNK func_80050454(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK func_80063044(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
-M2C_UNK func_800966B0(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 void func_800071EC();                               /* static */
 extern u8 *D_800A67F0;
 extern s32 D_800A67F4;

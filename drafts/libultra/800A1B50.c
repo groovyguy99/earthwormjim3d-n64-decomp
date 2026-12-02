@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_800A1B50(s32 arg0, u8 *arg1, u8 *arg2) {
+void __qsort_swap(s32 arg0, u8 *arg1, u8 *arg2) {
     s32 var_a0;
     u8 *var_a1;
     u8 *var_a2;
@@ -21,7 +21,7 @@ void func_800A1B50(s32 arg0, u8 *arg1, u8 *arg2) {
     }
 }
 
-void func_800A1B80(u8 *arg0, u32 arg1, s32 arg2, s32 (*arg3)(u8 *, u8 *)) {
+void qsort(u8 *arg0, u32 arg1, s32 arg2, s32 (*arg3)(u8 *, u8 *)) {
     s32 temp_lo;
     s32 var_v0;
     u32 var_s0;
@@ -38,7 +38,7 @@ void func_800A1B80(u8 *arg0, u32 arg1, s32 arg2, s32 (*arg3)(u8 *, u8 *)) {
         if (arg1 == 2) {
             temp_s0 = arg0 + arg2;
             if (arg3(temp_s0) > 0) {
-                func_800A1B50(arg2, arg0, temp_s0);
+                __qsort_swap(arg2, arg0, temp_s0);
             }
         } else {
             var_v0 = 1 * 2;
@@ -61,7 +61,7 @@ loop_11:
                         if ((var_s0 >= (u32) arg0) & (var_s0 < (u32) temp_s5)) {
                             temp_s1 = var_s0 + temp_lo;
                             if (arg3((u8 *) var_s0, temp_s1) > 0) {
-                                func_800A1B50(arg2, (u8 *) var_s0, temp_s1);
+                                __qsort_swap(arg2, (u8 *) var_s0, temp_s1);
                                 var_s0 -= temp_lo;
                                 goto loop_11;
                             }

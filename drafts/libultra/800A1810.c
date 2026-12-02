@@ -1,8 +1,8 @@
 #include "common.h"
 
-s8 *func_800A26B0(s32, s8 *);                       /* extern */
+s8 *__utoa_r(s32, s8 *);                       /* extern */
 
-s8 *func_800A1810(u32 arg0, s8 *arg1, s32 arg2) {
+s8 *itoa(u32 arg0, s8 *arg1, s32 arg2) {
     s8 *var_a1;
     u32 var_a0;
 
@@ -16,7 +16,7 @@ s8 *func_800A1810(u32 arg0, s8 *arg1, s32 arg2) {
             var_a1 = arg1 + 1;
             var_a0 = (u32) -(s32) var_a0;
         }
-        *func_800A26B0((s32) var_a0, var_a1) = 0;
+        *__utoa_r((s32) var_a0, var_a1) = 0;
     }
     return arg1;
 }

@@ -2,12 +2,12 @@
 
 #include "m2c_macros.h"
 
-M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
-s32 func_800962E0(void *, s32, M2C_UNK);            /* extern */
+M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
+s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
 M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
 M2C_UNK func_800A0468();
 M2C_UNK func_800A0520(u32, u32);                    /* extern */
-s32 func_800A0860(u32, s32);                        /* extern */
+s32 __osSpRawWriteIo(u32, s32);                        /* extern */
 s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
 extern s32 D_800E0428;
 extern u8 D_800E042C;
@@ -42,13 +42,13 @@ extern s32 D_800E0498;
 void func_8009E7B0(u32 arg0, s32 arg1) {
     do {
 
-    } while (func_800A0860(arg0, arg1) != 0);
+    } while (__osSpRawWriteIo(arg0, arg1) != 0);
 }
 
 s32 func_8009E7F0(s32 arg0) {
     s32 sp10;
     if ((u32)(arg0 + 0xFC000000) <= 0xFFFFFFU) {
-        func_800A0810(arg0, &sp10);
+        __osSpRawReadIo(arg0, &sp10);
         return sp10;
     }
     return 0;

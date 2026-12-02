@@ -70,8 +70,8 @@ f32 func_8008AF30(f32 *, void *);                   /* extern */
 M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
 M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
 f32 func_80095B30(f32, f32, s32, s16, s16, void *); /* extern */
-M2C_UNK func_800A1A80(f32 *, M2C_UNK, M2C_UNK);     /* extern */
-f64 func_800A2190(f64, void **);                    /* extern */
+M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);     /* extern */
+f64 sqrt(f64, void **);                    /* extern */
 s32 func_80027F8C(u8 arg0, s32 arg1, void ***arg2); /* static */
 void func_80029E98(s16 arg0);                       /* static */
 void func_8002B95C();                               /* static */

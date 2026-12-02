@@ -1,8 +1,8 @@
 #include "common.h"
 
-f64 func_800A2640(M2C_UNK, M2C_UNK *, f32, f64, s32, s32, s32, s32); /* extern */
+f64 __math_error(M2C_UNK, M2C_UNK *, f32, f64, s32, s32, s32, s32); /* extern */
 
-f64 func_800A2190(f64 arg0, f32 arg1) {
+f64 sqrt(f64 arg0, f32 arg1) {
     f32 temp_fv0;
     f32 temp_fv0_2;
     f32 var_a1_2;
@@ -12,7 +12,7 @@ f64 func_800A2190(f64 arg0, f32 arg1) {
     s32 var_a3;
 
     if (M2C_BITWISE(s32, arg1) < 0) {
-        return func_800A2640(1, "sqrt", arg1, arg0, 0, 0, 0, 0);
+        return __math_error(1, "sqrt", arg1, arg0, 0, 0, 0, 0);
     }
     temp_a2 = (M2C_BITWISE(u32, arg1) >> 0x14) & 0x7FF;
     if (temp_a2 == 0) {

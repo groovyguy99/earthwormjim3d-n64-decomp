@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096580", func_80096580);
+INCLUDE_ASM("asm/nonmatchings/libultra/80096580", bzero);
 
-u8 *func_80096620(u8 *arg0, s32 arg1) {
+u8 *strchr(u8 *arg0, s32 arg1) {
     u8 c = arg1;
     while (*arg0 != c) {
         if (*arg0++ == 0) {
@@ -12,7 +12,7 @@ u8 *func_80096620(u8 *arg0, s32 arg1) {
     return arg0;
 }
 
-s32 func_80096658(u8 *arg0) {
+s32 strlen(u8 *arg0) {
     u8 *var_v1;
 
     var_v1 = arg0;
@@ -24,7 +24,7 @@ s32 func_80096658(u8 *arg0) {
     return var_v1 - arg0;
 }
 
-u8 *func_8009667C(u8 *arg0, u8 *arg1, s32 arg2) {
+u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 var_a2;
     u8 *var_a1;
     u8 *var_v1;

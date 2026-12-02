@@ -1,6 +1,6 @@
 #include "common.h"
 
-u32 func_800A2D80(f32 arg0) {
+u32 __fixsfdi(f32 arg0) {
     f32 sp0;
     s32 temp_a0_4;
     u32 temp_a0;

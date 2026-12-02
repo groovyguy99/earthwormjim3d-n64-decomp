@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK __osRestoreInt(s32);                        /* extern */
-s32 func_8009A840();                                /* extern */
+s32 __osDisableInt();                                /* extern */
 extern s32 D_800D4174;
 extern u32 D_800DFB10;
 extern s32 D_800E0D98;
@@ -21,7 +21,7 @@ void func_80096500(s32 arg0, u32 arg1) {
         var_s1 = temp_v0 + 4;
         var_s0 -= 1;
     }
-    temp_v0_2 = func_8009A840();
+    temp_v0_2 = __osDisableInt();
     D_800E9AC4 = var_s1;
     D_800DFB10 = var_s0;
     D_800EADF4 = 0;

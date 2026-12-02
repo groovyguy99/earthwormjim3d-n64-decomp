@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80096580(s32 arg0, s32 arg1) {
+void bzero(s32 arg0, s32 arg1) {
     s32 temp_a1;
     s32 temp_a1_2;
     s32 temp_a1_3;
@@ -56,7 +56,7 @@ void func_80096580(s32 arg0, s32 arg1) {
     }
 }
 
-u8 *func_80096620(u8 *arg0, s32 arg1) {
+u8 *strchr(u8 *arg0, s32 arg1) {
     s32 temp_a1;
     u8 *var_a0;
     u8 *var_v0;
@@ -83,7 +83,7 @@ loop_1:
     return var_v0;
 }
 
-s32 func_80096658(u8 *arg0) {
+s32 strlen(u8 *arg0) {
     u8 *var_v1;
 
     var_v1 = arg0;
@@ -95,7 +95,7 @@ s32 func_80096658(u8 *arg0) {
     return var_v1 - arg0;
 }
 
-u8 *func_8009667C(u8 *arg0, u8 *arg1, s32 arg2) {
+u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 var_a2;
     u8 *var_a1;
     u8 *var_v1;

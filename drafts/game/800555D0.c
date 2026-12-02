@@ -41,18 +41,18 @@ M2C_UNK func_8008B1A4(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
 M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
-M2C_UNK func_800911A0(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
-M2C_UNK func_80095420(M2C_UNK *, f32);              /* extern */
+M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
+M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
 f32 func_80095B30(f32, f32, u8, f32);               /* extern */
 M2C_UNK func_80095B40(f32 *, s32, f32 *, M2C_UNK *); /* extern */
 M2C_UNK func_80095BD8(void *, s32, void *, M2C_UNK *); /* extern */
-s32 func_80096658(s32);                             /* extern */
-M2C_UNK func_8009667C(s32, s32, s32);               /* extern */
-M2C_UNK func_80096C00(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-f64 func_800A1790(f64);                             /* extern */
-M2C_UNK func_800A1A80(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-f64 func_800A2190(f64, u8, s32);                    /* extern */
-M2C_UNK func_800A2570(s32, s32);                    /* extern */
+s32 strlen(s32);                             /* extern */
+M2C_UNK memcpy(s32, s32, s32);               /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+f64 floor(f64);                             /* extern */
+M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+f64 sqrt(f64, u8, s32);                    /* extern */
+M2C_UNK strcpy(s32, s32);                    /* extern */
 s16 func_800592EC(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
 s32 func_80059A4C(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
 void func_80059CF8(void *arg0);                     /* static */
@@ -322,7 +322,7 @@ void func_80055868(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5
     }
     temp_fs1 = var_fs1 / 60.0f;
     temp_ft2 = arg2 * (1.0f - arg1);
-    temp_fv0 = (f32) func_800A1790((f64) temp_fs1);
+    temp_fv0 = (f32) floor((f64) temp_fs1);
     temp_fv1 = temp_fs1 - temp_fv0;
     temp_ft0 = arg2 * (1.0f - (arg1 * temp_fv1));
     temp_fv1_2 = (s32) temp_fv0;
@@ -393,7 +393,7 @@ void func_80055A14(f32 *arg0) {
     }
     temp_fs1 = var_fs1 / 60.0f;
     temp_ft2 = temp_fs0 * (1.0f - temp_fs2);
-    temp_fv0 = (f32) func_800A1790((f64) temp_fs1);
+    temp_fv0 = (f32) floor((f64) temp_fs1);
     temp_fv1 = temp_fs1 - temp_fv0;
     temp_ft0 = temp_fs0 * (1.0f - (temp_fs2 * temp_fv1));
     temp_fv1_2 = (s32) temp_fv0;
@@ -2730,7 +2730,7 @@ void func_8005A13C(void *arg0, s32 arg3) {
     temp_fa0_2 = (f64) ((var_ft1 * var_ft1) + (var_fv1_2 * var_fv1_2));
     var_fv0 = sqrt(temp_fa0_2);
     if (var_fv0 != var_fv0) {
-        var_fv0 = func_800A2190(temp_fa0_2);
+        var_fv0 = sqrt(temp_fa0_2);
     }
     temp_v0 = M2C_FIELD(arg0, void **, 0x10);
     M2C_FIELD(arg0, f32 *, 0x24) = (f32) var_fv0;
@@ -2774,7 +2774,7 @@ void func_8005A13C(void *arg0, s32 arg3) {
             temp_fa0_3 = (f64) ((temp_ft2 * temp_ft2) + (temp_ft0_2 * temp_ft0_2) + (temp_fv1_5 * temp_fv1_5));
             var_fv1_3 = sqrt(temp_fa0_3);
             if (var_fv1_3 != var_fv1_3) {
-                var_fv1_3 = func_800A2190(temp_fa0_3, temp_a0_5, var_a1);
+                var_fv1_3 = sqrt(temp_fa0_3, temp_a0_5, var_a1);
             }
             temp_ft0_3 = (f32) var_fv1_3;
             temp_fv1_6 = sp18 - temp_ft0_3;
@@ -2853,7 +2853,7 @@ void func_8005A83C(void) {
                     if (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0x1C), u16 *, 2) != 0x21) {
                     case 0x2C:
                     case 0x32:
-                        func_800A1A80(&sp18, 0, 0x58);
+                        memset(&sp18, 0, 0x58);
                         sp68 = 1.0f;
                         sp54 = 1.0f;
                         sp40 = 1.0f;
@@ -3639,7 +3639,7 @@ void func_8005C204(void *arg0, s32 arg1) {
                     temp_s0_2 = (*M2C_FIELD(temp_s1, u16 **, 8) & 0x3FF) * 0x10;
                     temp_v0_2 = func_8008A64C(temp_s0_2);
                     M2C_FIELD(temp_s1, s32 *, 0x18) = temp_v0_2;
-                    func_8009667C(temp_v0_2, M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xC), s32 *, 0xC), temp_s0_2);
+                    memcpy(temp_v0_2, M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xC), s32 *, 0xC), temp_s0_2);
                 } else {
                     M2C_FIELD(temp_s1, s32 *, 0x18) = (s32) M2C_FIELD(temp_a0, s32 *, 0xC);
                     temp_v1 = M2C_FIELD(temp_v0, void **, 0xC);
@@ -4139,11 +4139,11 @@ void func_8005CF98(void *arg0, s32 arg1, s32 arg3) {
                 M2C_FIELD(*(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)), s16 *, 4) = (s16) ((u16) M2C_FIELD((var_s3 + *(&D_800A8A24 + temp_a1)), u16 *, 2) >> 9);
                 M2C_FIELD(*(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)), f32 *, 8) = (f32) ((f32) *(var_s3 + *(&D_800A8A24 + temp_a1)) / 100.0f);
                 M2C_FIELD(*(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)), s8 *, 0xC) = (s8) (((u16) M2C_FIELD((var_s3 + *(&D_800A8A24 + temp_a1)), u16 *, 2) >> 8) & 1);
-                **(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)) = func_8008A454(M2C_BITWISE(f32, (func_80096658(*(&D_800A8A24 + temp_a1) + var_s3 + 3) + 1)));
+                **(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)) = func_8008A454(M2C_BITWISE(f32, (strlen(*(&D_800A8A24 + temp_a1) + var_s3 + 3) + 1)));
                 sp14 += 1;
                 temp_a1_2 = *(&D_800A8A24 + temp_a1) + var_s3 + 3;
                 var_s3 += 0x44;
-                func_800A2570(**(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)), temp_a1_2);
+                strcpy(**(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)), temp_a1_2);
             } else {
                 *(var_s1 + M2C_FIELD(arg0, M2C_UNK **, 0x230)) = 0;
             }
@@ -4467,9 +4467,9 @@ void func_8005DCF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_s0 = (temp_s0 + &D_5154B0) - temp_s3;
     }
     temp_v0_2 = func_8008A454(M2C_BITWISE(f32, var_s0), M2C_BITWISE(f32, var_a1), var_a2, var_a3);
-    func_80095420(temp_v0_2, M2C_BITWISE(f32, var_s0));
-    func_800911A0(&D_800D6208, 0, 0, temp_s3, temp_v0_2, M2C_BITWISE(f32, var_s0), &D_800E0540);
-    func_80096C00(&D_800E0540, 0, 1);
+    osInvalDCache(temp_v0_2, M2C_BITWISE(f32, var_s0));
+    osEPiStartDma(&D_800D6208, 0, 0, temp_s3, temp_v0_2, M2C_BITWISE(f32, var_s0), &D_800E0540);
+    osRecvMesg(&D_800E0540, 0, 1);
     temp_t8_2 = arg0 * 0x68;
     temp_a1_2 = *(&D_800A8A10 + temp_t8_2);
     temp_t9 = temp_v0_2 - *(&D_800A8A00 + temp_t8_2);
@@ -4586,15 +4586,15 @@ void func_8005E590(void) {
     }
     temp_s0 = &D_CA8770 - &D_C95DD0;
     D_800EADF0 = (M2C_UNK *) var_s3;
-    func_80095420((M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0));
-    func_800911A0(&D_800D6208, 0, 0, &D_C95DD0, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
-    func_80096C00(&D_800E0540, 0, 1);
+    osInvalDCache((M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0));
+    osEPiStartDma(&D_800D6208, 0, 0, &D_C95DD0, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
+    osRecvMesg(&D_800E0540, 0, 1);
     temp_s3 = (&D_800E1E68 + 0x10) - ((s32) &D_800E1E68 & 0xF);
     temp_s1 = &D_CACD00 - &D_CA8770;
     D_800E1A9C = temp_s3;
-    func_80095420(temp_s3, M2C_BITWISE(f32, temp_s1));
-    func_800911A0(&D_800D6208, 0, 0, &D_CA8770, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
-    func_80096C00(&D_800E0540, 0, 1);
+    osInvalDCache(temp_s3, M2C_BITWISE(f32, temp_s1));
+    osEPiStartDma(&D_800D6208, 0, 0, &D_CA8770, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
+    osRecvMesg(&D_800E0540, 0, 1);
     sp28 = &D_800DFB58;
     sp30 = &D_80100770;
     sp3C = &D_7850D0;

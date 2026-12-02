@@ -3,10 +3,10 @@
 u32 func_80002004(s32);                             /* extern */
 M2C_UNK *func_8008EB80(s32);                        /* extern */
 M2C_UNK func_8008EBDC(M2C_UNK *, M2C_UNK, s32);     /* extern */
-M2C_UNK func_80090AD0(s32, void *, M2C_UNK, M2C_UNK *); /* extern */
-s32 func_80090B70();                                /* extern */
-M2C_UNK func_80096A90(M2C_UNK *, M2C_UNK *, s32, void *); /* extern */
-M2C_UNK func_80096C00(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK osPiStartDma(s32, void *, M2C_UNK, M2C_UNK *); /* extern */
+s32 osCartRomInit();                                /* extern */
+M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, s32, void *); /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK osVirtualToPhysical(u32);                   /* extern */
 void (*func_8008F360())(u32, s32);                  /* static */
 void func_8008F370(u32 arg0, s32 arg1);             /* static */
@@ -36,7 +36,7 @@ void (*(*func_8008F110(s32 arg0, s32 arg1))())(u32, s32) {
     void *temp_v0_3;
     void *temp_v1;
 
-    D_800CB414 = func_80090B70();
+    D_800CB414 = osCartRomInit();
     D_800CB3EC = func_8008EB80(arg0 * 0x30);
     temp_s0 = arg0 * 0x14;
     D_800CB3F0 = func_8008EB80(arg0 * 8);
@@ -66,7 +66,7 @@ void (*(*func_8008F110(s32 arg0, s32 arg1))())(u32, s32) {
     M2C_FIELD(temp_a3, M2C_UNK **, 0x10) = temp_v0_4;
     M2C_FIELD(temp_a3, s32 *, 0xC) = -1;
     D_800CB3E4 = D_800CB3E8;
-    func_80096A90(&D_800CB3FC, D_800CB3F0, arg0 * 2, temp_a3);
+    osCreateMesgQueue(&D_800CB3FC, D_800CB3F0, arg0 * 2, temp_a3);
     return func_8008F360;
 }
 
@@ -81,7 +81,7 @@ void func_8008F288(void) {
 
     if (D_800CB3F8 != 0) {
         do {
-            func_80096C00(&D_800CB3FC, &sp10, 0);
+            osRecvMesg(&D_800CB3FC, &sp10, 0);
             temp_v0 = D_800CB3F8 - 1;
             D_800CB3F8 = temp_v0;
         } while (temp_v0 != 0);
@@ -213,7 +213,7 @@ block_9:
         M2C_FIELD(temp_a1, s32 *, 8) = (s32) M2C_FIELD(temp_s0, s32 *, 0x10);
         M2C_FIELD(temp_a1, s32 *, 0x10) = (s32) D_800CB3F4;
         M2C_FIELD(temp_a1, s32 *, 0xC) = (s32) M2C_FIELD(temp_s0, s32 *, 0xC);
-        func_80090AD0(var_t1, temp_a1, 0, var_a3);
+        osPiStartDma(var_t1, temp_a1, 0, var_a3);
         var_v0 = temp_s0;
         /* Duplicate return node #20. Try simplifying control flow for better match */
         return var_v0;

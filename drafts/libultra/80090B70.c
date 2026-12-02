@@ -1,10 +1,10 @@
 #include "common.h"
 
 M2C_UNK __osRestoreInt(s32);                        /* extern */
-M2C_UNK func_80091104();                            /* extern */
-M2C_UNK func_80091170();                            /* extern */
-M2C_UNK func_80096580(s8 *, M2C_UNK);               /* extern */
-s32 func_8009A840(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK __osPiGetAccess();                            /* extern */
+M2C_UNK __osPiRelAccess();                            /* extern */
+M2C_UNK bzero(s8 *, M2C_UNK);               /* extern */
+s32 __osDisableInt(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 extern void *D_800AF51C;
 extern s32 D_800AF530;
 extern M2C_UNK D_800E01B8;
@@ -18,7 +18,7 @@ extern M2C_UNK D_800E01C4;
 extern s32 D_800E01C8;
 extern M2C_UNK D_A0000000;
 
-M2C_UNK *func_80090B70(void) {
+M2C_UNK *osCartRomInit(void) {
     s32 temp_a0;
     s32 temp_t1;
     s32 temp_t2;
@@ -27,14 +27,14 @@ M2C_UNK *func_80090B70(void) {
     u32 temp_v1;
     void *temp_v1_2;
 
-    func_80091104();
+    __osPiGetAccess();
     if (D_800AF530 != 0) {
         D_800AF530 = 0;
         D_800E01BC = 0;
         M2C_FIELD(&D_800E01C4, s32 *, 0) = 0xB0000000;
         D_800E01C1 = 0;
         D_800E01C8 = 0;
-        func_80096580(&D_800E01BC + 0x10, 0x60);
+        bzero(&D_800E01BC + 0x10, 0x60);
         if (*(s32 *)0xA4600010 & 3) {
             do {
 
@@ -58,11 +58,11 @@ M2C_UNK *func_80090B70(void) {
         D_800E01BF = (temp_v1 >> 0x14) & 0xF;
         D_800E01C0 = (s8) (temp_v1 >> 8);
         temp_v1_2 = D_800AF51C;
-        temp_a0 = func_8009A840(0xFF, 0xA4600018, 0xA4600020, 0xA460001C);
+        temp_a0 = __osDisableInt(0xFF, 0xA4600018, 0xA4600020, 0xA460001C);
         D_800AF51C = &D_800E01C4 - 0xC;
         M2C_FIELD(&D_800E01C4, void **, -0xC) = temp_v1_2;
         __osRestoreInt(temp_a0);
     }
-    func_80091170();
+    __osPiRelAccess();
     return &D_800E01B8;
 }

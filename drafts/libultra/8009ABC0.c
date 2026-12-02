@@ -3,7 +3,7 @@
 extern M2C_UNK D_800AF520;
 extern M2C_UNK D_A0000000;
 
-s32 func_8009ABC0(void *arg0, s32 arg1, s32 arg2) {
+s32 osEPiRawWriteIo(void *arg0, s32 arg1, s32 arg2) {
     s32 *var_v0;
     u8 temp_a3_2;
     u8 temp_a3_3;

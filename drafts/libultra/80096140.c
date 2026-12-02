@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK __osRestoreInt(s32);                        /* extern */
-s32 func_8009A840();                                /* extern */
+s32 __osDisableInt();                                /* extern */
 extern s32 D_800AF830;
 extern f32 D_800C3ED0;
 extern u32 D_800D4174;
@@ -55,7 +55,7 @@ f32 func_80096140(f32 arg0) {
     return D_800C3ED0;
 }
 
-u32 func_800962E0(u8 *arg0, u32 arg1, s32 arg2) {
+u32 __osRdbSend(u8 *arg0, u32 arg1, s32 arg2) {
     s32 sp10;
     s32 *temp_t1;
     s32 temp_a0;
@@ -80,7 +80,7 @@ u32 func_800962E0(u8 *arg0, u32 arg1, s32 arg2) {
     var_s1 = 0;
     var_s5 = 0;
     var_s2 = 0;
-    temp_a0 = func_8009A840();
+    temp_a0 = __osDisableInt();
     if (D_800AF830 != 0) {
         var_t0 = var_s0;
         D_800AF830 = 0;

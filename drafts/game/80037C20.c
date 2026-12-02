@@ -1012,7 +1012,7 @@ void func_80039E90(void) {
 }
 
 M2C_UNK func_8004C164(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
-M2C_UNK func_80096D30(s32, void *, M2C_UNK);        /* extern */
+M2C_UNK osSendMesg(s32, void *, M2C_UNK);        /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK, s16 *, s32); /* extern */
 extern s32 D_800D27A0;
 extern s32 D_800D2968;
@@ -1109,7 +1109,7 @@ block_6:
     M2C_FIELD(arg2, s32 *, 0xC) = (s32) (D_800D2968 + temp_a3);
     osWritebackDCache(&D_800D9D20, 0x5DC0, &D_800E9918, temp_a3);
     osWritebackDCache(&D_800E9AC8, 0x288);
-    func_80096D30(D_800D27A0, arg2, 1);
+    osSendMesg(D_800D27A0, arg2, 1);
     *D_800A6F18 ^= 1;
 }
 

@@ -1,31 +1,31 @@
 #include "common.h"
 
-M2C_UNK func_80096C00(s32, M2C_UNK, M2C_UNK);       /* extern */
-s32 func_800979B0(M2C_UNK, s8 *);                   /* extern */
-M2C_UNK func_80097AB4();                            /* extern */
-M2C_UNK func_80097B20();                            /* extern */
-void func_800956A4();                               /* static */
+M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
+s32 __osSiRawStartDma(M2C_UNK, s8 *);                   /* extern */
+M2C_UNK __osSiGetAccess();                            /* extern */
+M2C_UNK __osSiRelAccess();                            /* extern */
+void __osPackReadData();                               /* static */
 extern s8 D_800D4130;
 extern s32 D_800D416C;
 extern u8 D_800E016C;
 extern u8 D_800E0D68;
 
-s32 func_80095580(s32 arg0) {
+s32 osContStartReadData(s32 arg0) {
     s32 temp_v0;
 
-    func_80097AB4();
+    __osSiGetAccess();
     if (D_800E0D68 != 1) {
-        func_800956A4();
-        func_800979B0(1, &D_800D4130);
-        func_80096C00(arg0, 0, 1);
+        __osPackReadData();
+        __osSiRawStartDma(1, &D_800D4130);
+        osRecvMesg(arg0, 0, 1);
     }
-    temp_v0 = func_800979B0(0, &D_800D4130);
+    temp_v0 = __osSiRawStartDma(0, &D_800D4130);
     D_800E0D68 = 1;
-    func_80097B20();
+    __osSiRelAccess();
     return temp_v0;
 }
 
-void func_80095608(u16 *arg0) {
+void osContGetReadData(u16 *arg0) {
     M2C_UNK sp0;
     u16 sp4;
     s32 var_a3;
@@ -57,7 +57,7 @@ void func_80095608(u16 *arg0) {
     }
 }
 
-void func_800956A4(void) {
+void __osPackReadData(void) {
     s8 sp0;
     s8 sp1;
     s8 sp2;

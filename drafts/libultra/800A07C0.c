@@ -20,7 +20,7 @@ s32 __osSpSetPc(s32 arg0) {
     return -1;
 }
 
-s32 func_800A0810(s32 arg0, s32 *arg1) {
+s32 __osSpRawReadIo(s32 arg0, s32 *arg1) {
     s32 var_v0;
 
     var_v0 = -1;

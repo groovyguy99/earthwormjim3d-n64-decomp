@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80097E30(s32 **arg0, s32 *arg1) {
+void __osDequeueThread(s32 **arg0, s32 *arg1) {
     s32 *p = *arg0;
     while (p != NULL) {
         if (p == arg1) {

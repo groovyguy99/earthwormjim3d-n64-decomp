@@ -10,12 +10,12 @@ M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK func_800911A0(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
-M2C_UNK func_80095420(s32, s32);                    /* extern */
-s32 func_80096658(void *, s8, s32);                 /* extern */
-M2C_UNK func_800966B0(void *, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK func_80096C00(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_800A2570(M2C_UNK *, s32);              /* extern */
+M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
+M2C_UNK osInvalDCache(s32, s32);                    /* extern */
+s32 strlen(void *, s8, s32);                 /* extern */
+M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
 s32 func_80007ACC(M2C_UNK *arg0);                   /* static */
 void func_80007D3C(s32 arg0, void *, void *);       /* static */
 s32 func_800086D4();                                /* static */
@@ -142,7 +142,7 @@ INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800086D4);
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800087C8);
 
 M2C_UNK *func_80008920(s32 arg0) {
-    func_800A2570(&D_800D2F10, arg0);
+    strcpy(&D_800D2F10, arg0);
     return &D_800D2F10;
 }
 

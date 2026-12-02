@@ -1,6 +1,6 @@
 #include "common.h"
 
-s8 *func_800A26B0(u32 arg0, s8 *arg1, u32 arg2) {
+s8 *__utoa_r(u32 arg0, s8 *arg1, u32 arg2) {
     s8 *var_a1;
     s8 var_v0;
     u32 temp_hi;
@@ -10,7 +10,7 @@ s8 *func_800A26B0(u32 arg0, s8 *arg1, u32 arg2) {
     temp_hi = arg0 % arg2;
     temp_lo = arg0 / arg2;
     if (temp_lo != 0) {
-        var_a1 = func_800A26B0(temp_lo);
+        var_a1 = __utoa_r(temp_lo);
     }
     var_v0 = temp_hi + 0x30;
     if ((s8) temp_hi >= 0xA) {
@@ -20,7 +20,7 @@ s8 *func_800A26B0(u32 arg0, s8 *arg1, u32 arg2) {
     return var_a1 + 1;
 }
 
-s32 func_800A2720(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 __cmpdi2(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 >= arg2) {
         if (arg0 != arg2) {
             if (arg1 >= arg3) {
@@ -38,11 +38,11 @@ s32 func_800A2720(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return M2C_ERROR(/* Read from unset register $v0 */) ^ M2C_ERROR(/* Read from unset register $v0 */);
 }
 
-s32 func_800A2794(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 __muldi3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return MULTU_HI(arg0, arg2) + ((arg1 * arg2) + (arg0 * arg3));
 }
 
-s32 func_800A27C8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+s32 __udivmoddi_wide(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     s32 temp_t9;
     u32 var_a0;
     u32 var_a1;
@@ -93,7 +93,7 @@ loop_7:
     return var_v0 ^ var_v0;
 }
 
-s32 func_800A28C4(u32 arg0, u32 arg1, u32 arg3) {
+s32 __udivmoddi_narrow(u32 arg0, u32 arg1, u32 arg3) {
     s32 temp_t9;
     u32 temp_lo;
     u32 temp_lo_2;

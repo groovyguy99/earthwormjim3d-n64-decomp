@@ -56,9 +56,9 @@ M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, void *); /* extern */
 f32 func_8008AF30(s32, f32 *, f32 *, void *, f32 *); /* extern */
 f32 func_80095B30(f32);                             /* extern */
 M2C_UNK func_80095B40(f32 *, void *);               /* extern */
-M2C_UNK func_800A1A80(); /* extern */
-s32 func_800A1CE0(u8, void *);                      /* extern */
-f64 func_800A2190(f64, s16, s16);                   /* extern */
+M2C_UNK memset(); /* extern */
+s32 rand(u8, void *);                      /* extern */
+f64 sqrt(f64, s16, s16);                   /* extern */
 s32 func_80075784(void *arg0, u16 arg1);            /* static */
 s32 func_800757D0(void *arg0, u16 arg1, u16 arg2, M2C_UNK, f32 *); /* static */
 void func_8007E340(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
@@ -127,7 +127,7 @@ extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
 void func_80075110(void *arg0) {
-    func_800A1A80(&D_800D6220, NULL, 0x2D58);
+    memset(&D_800D6220, NULL, 0x2D58);
     M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
 }
 

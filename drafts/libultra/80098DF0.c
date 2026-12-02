@@ -1,9 +1,9 @@
 #include "common.h"
 
-M2C_UNK func_80096C00(s32, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK func_800979B0(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80097AB4(M2C_UNK *);                   /* extern */
-M2C_UNK func_80097B20();                            /* extern */
+M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK __osSiRawStartDma(M2C_UNK, void *);             /* extern */
+M2C_UNK __osSiGetAccess(M2C_UNK *);                   /* extern */
+M2C_UNK __osSiRelAccess();                            /* extern */
 s32 func_80099180(void *, M2C_UNK);                 /* extern */
 s32 func_800991F0(s32, s32, M2C_UNK, M2C_UNK *);    /* extern */
 s8 func_8009C600(M2C_UNK);                          /* extern */
@@ -22,7 +22,7 @@ s32 func_80098DF0(void *arg0, s8 arg1) {
     if (!(M2C_FIELD(arg0, s32 *, 0) & 8)) {
         return 5;
     }
-    func_80097AB4(&D_800CDE30);
+    __osSiGetAccess(&D_800CDE30);
     *(&D_800CDE6C + (M2C_FIELD(arg0, s32 *, 8) << 6)) = 1;
     var_v1 = 0x1F;
     temp_s2_2 = temp_s2 + M2C_FIELD(arg0, s32 *, 8);
@@ -33,10 +33,10 @@ s32 func_80098DF0(void *arg0, s8 arg1) {
         var_v0 -= 1;
     } while (var_v1 >= 0);
     D_800E0D68 = 0xFE;
-    func_800979B0(1, (M2C_FIELD(arg0, s32 *, 8) << 6) + &D_800CDE30);
-    func_80096C00(M2C_FIELD(arg0, s32 *, 4), 0, 1);
-    func_800979B0(0, (M2C_FIELD(arg0, s32 *, 8) << 6) + &D_800CDE30);
-    func_80096C00(M2C_FIELD(arg0, s32 *, 4), 0, 1);
+    __osSiRawStartDma(1, (M2C_FIELD(arg0, s32 *, 8) << 6) + &D_800CDE30);
+    osRecvMesg(M2C_FIELD(arg0, s32 *, 4), 0, 1);
+    __osSiRawStartDma(0, (M2C_FIELD(arg0, s32 *, 8) << 6) + &D_800CDE30);
+    osRecvMesg(M2C_FIELD(arg0, s32 *, 4), 0, 1);
     var_s0 = M2C_FIELD(temp_s2_2, u8 *, 2) & 0xC0;
     if (var_s0 == 0) {
         if (arg1 == 0) {
@@ -47,7 +47,7 @@ s32 func_80098DF0(void *arg0, s8 arg1) {
             var_s0 = 4;
         }
     }
-    func_80097B20();
+    __osSiRelAccess();
     return var_s0;
 }
 

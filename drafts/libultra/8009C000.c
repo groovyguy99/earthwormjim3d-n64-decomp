@@ -4,7 +4,7 @@ s32 __osDpDeviceBusy();                             /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 extern s32 D_A4100000;
 
-s32 func_8009C000(s32 arg0, M2C_UNK arg2, s32 arg3) {
+s32 osDpSetNextBuffer(s32 arg0, M2C_UNK arg2, s32 arg3) {
     s32 var_v0;
 
     var_v0 = -1;

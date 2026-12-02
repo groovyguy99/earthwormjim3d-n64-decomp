@@ -1,11 +1,11 @@
 #include "common.h"
 
-s32 func_800A2B60(f64);                             /* extern */
-f64 func_800A2C80(s32, u32, s32, u32);              /* extern */
+s32 __fixdfdi(f64);                             /* extern */
+f64 __floatdidf(s32, u32, s32, u32);              /* extern */
 extern M2C_UNK D_800B0DC0;
 extern s32 D_800D2780;
 
-s32 func_800A1CE0(void) {
+s32 rand(void) {
     s32 temp_lo;
 
     temp_lo = D_800D2780 * 0x41C64E6D;
@@ -13,11 +13,11 @@ s32 func_800A1CE0(void) {
     return ((s32) (temp_lo + 0x303A) >> 0x10) & 0x7FFF;
 }
 
-void func_800A1D14(s32 arg0) {
+void srand(s32 arg0) {
     D_800D2780 = arg0;
 }
 
-void func_800A1D20(f64 arg0, f64 *arg2, f64 *arg3) {
+void __trig_kernel(f64 arg0, f64 *arg2, f64 *arg3) {
     s32 temp_a0;
     s32 temp_a0_2;
     s32 temp_ret;
@@ -47,7 +47,7 @@ void func_800A1D20(f64 arg0, f64 *arg2, f64 *arg3) {
     var_s1 = 0x8435E580;
     var_s2 = 0;
     var_s3 = 0;
-    temp_ret = func_800A2B60(arg0 * 1.152921504606847e+18);
+    temp_ret = __fixdfdi(arg0 * 1.152921504606847e+18);
     var_a2 = temp_ret;
     var_a3 = (u32) (u64) temp_ret;
     var_a1 = 0;
@@ -117,11 +117,11 @@ void func_800A1D20(f64 arg0, f64 *arg2, f64 *arg3) {
         var_a1 += 1;
         var_s1 = var_t1;
     } while (var_a1 < 0x34);
-    *arg2 = func_800A2C80(var_s2, var_s3, var_a2, var_a3) / 1.152921504606847e+18;
-    *arg3 = func_800A2C80(var_s0, var_s1) / 1.152921504606847e+18;
+    *arg2 = __floatdidf(var_s2, var_s3, var_a2, var_a3) / 1.152921504606847e+18;
+    *arg3 = __floatdidf(var_s0, var_s1) / 1.152921504606847e+18;
 }
 
-f64 func_800A1F40(f64 arg0) {
+f64 sin(f64 arg0) {
     f64 sp10;
     f64 sp18;
     f64 temp_fa0;
@@ -147,7 +147,7 @@ f64 func_800A1F40(f64 arg0) {
     }
     var_fv0 = temp_fa0;
     if (!(var_v0 & var_v1)) {
-        func_800A1D20(temp_fa0, &sp10, &sp18);
+        __trig_kernel(temp_fa0, &sp10, &sp18);
         var_fv0 = sp10;
         if (temp_fv1 & 1) {
             var_fv0 = -var_fv0;
@@ -156,7 +156,7 @@ f64 func_800A1F40(f64 arg0) {
     return var_fv0;
 }
 
-f64 func_800A2020(f64 arg0) {
+f64 cos(f64 arg0) {
     f64 sp10;
     f64 sp18;
     f64 var_fv0;
@@ -168,7 +168,7 @@ f64 func_800A2020(f64 arg0) {
         var_fv0_2 = 0.5;
     }
     temp_fv1 = (s32) ((arg0 / 3.141592653589793) + var_fv0_2);
-    func_800A1D20(arg0 - ((f64) temp_fv1 * 3.141592653589793), &sp10, &sp18);
+    __trig_kernel(arg0 - ((f64) temp_fv1 * 3.141592653589793), &sp10, &sp18);
     var_fv0 = sp18;
     if (temp_fv1 & 1) {
         var_fv0 = -var_fv0;
@@ -176,7 +176,7 @@ f64 func_800A2020(f64 arg0) {
     return var_fv0;
 }
 
-f64 func_800A20B8(f64 arg0) {
+f64 tan(f64 arg0) {
     f64 sp10;
     f64 sp18;
     f64 temp_fa0;
@@ -200,6 +200,6 @@ f64 func_800A20B8(f64 arg0) {
     if (var_v0 & var_v1) {
         return temp_fa0;
     }
-    func_800A1D20(temp_fa0, &sp10, &sp18);
+    __trig_kernel(temp_fa0, &sp10, &sp18);
     return sp10 / sp18;
 }

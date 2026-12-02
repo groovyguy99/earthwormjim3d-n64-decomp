@@ -1,9 +1,9 @@
 #include "common.h"
 
-s32 func_800A2FD0(s32 *);                           /* extern */
-extern s32 D_800D4170;
+s32 matherr(s32 *);                           /* extern */
+extern s32 errno;
 
-f64 func_800A2640(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f64 arg4, f64 arg6) {
+f64 __math_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f64 arg4, f64 arg6) {
     s32 sp10;
     s32 sp14;
     s32 sp18;
@@ -18,12 +18,12 @@ f64 func_800A2640(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f64 arg4, f64 arg6) {
     sp1C = arg3;
     sp20 = arg4;
     sp28 = arg6;
-    if (func_800A2FD0(&sp10) == 0) {
+    if (matherr(&sp10) == 0) {
         var_v0 = 0x22;
         if ((u32) (arg0 - 3) >= 2U) {
             var_v0 = 0x21;
         }
-        D_800D4170 = var_v0;
+        errno = var_v0;
     }
     return sp28;
 }

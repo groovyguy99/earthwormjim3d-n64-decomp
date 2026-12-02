@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C6F0", func_8009C6F0);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009C6F0", osDestroyThread);

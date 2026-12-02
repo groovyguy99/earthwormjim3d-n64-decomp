@@ -1,16 +1,16 @@
 #include "common.h"
 
-s32 func_80096620(M2C_UNK *, u8);                   /* extern */
-s32 func_80096658(s32);                             /* extern */
-M2C_UNK func_8009DA30(M2C_UNK *, s32, s32, s32);    /* extern */
-M2C_UNK func_8009DC80(M2C_UNK *, s32);              /* extern */
-void func_8009BB40(M2C_UNK *arg0, s32 *arg1, u8 arg2, u8 *arg3); /* static */
+s32 strchr(M2C_UNK *, u8);                   /* extern */
+s32 strlen(s32);                             /* extern */
+M2C_UNK _Litob(M2C_UNK *, s32, s32, s32);    /* extern */
+M2C_UNK _Ldtob(M2C_UNK *, s32);              /* extern */
+void _Putfld(M2C_UNK *arg0, s32 *arg1, u8 arg2, u8 *arg3); /* static */
 extern u8 D_800B0AE0;
 extern u8 D_800B0B04;
 extern M2C_UNK D_800C3F48;
 extern M2C_UNK D_800C3F60;
 
-s32 func_8009B5D0(s32 (*arg0)(s32, u8 *, s32), s32 arg1, u8 *arg2, s32 arg3) {
+s32 _Printf(s32 (*arg0)(s32, u8 *, s32), s32 arg1, u8 *arg2, s32 arg3) {
     M2C_UNK sp10;
     s32 sp34;
     s32 sp38;
@@ -79,7 +79,7 @@ block_9:
         if (var_s1 != 0) {
             sp40 = 0;
 loop_11:
-            temp_v0_2 = func_80096620(temp_s5, *var_s2_2);
+            temp_v0_2 = strchr(temp_s5, *var_s2_2);
             if (temp_v0_2 != 0) {
                 var_s2_2 += 1;
                 sp40 |= *(((temp_v0_2 - temp_s5) * 4) + &D_800C3F48);
@@ -131,7 +131,7 @@ loop_11:
             }
             temp_s0_2 = *var_s2_2;
             var_a1_2 = temp_s0_2;
-            if (func_80096620(&D_800C3F60, temp_s0_2) != 0) {
+            if (strchr(&D_800C3F60, temp_s0_2) != 0) {
                 var_s2_2 += 1;
             } else {
                 var_a1_2 = 0;
@@ -142,7 +142,7 @@ loop_11:
                 sp44 = 0x4C;
                 var_s2_2 += 1;
             }
-            func_8009BB40(&sp10, &arg3, *var_s2_2, &sp48);
+            _Putfld(&sp10, &arg3, *var_s2_2, &sp48);
             temp_a1_2 = sp38 - (sp1C + sp20 + sp24 + sp28 + sp2C + sp30);
             sp38 = temp_a1_2;
             if (!(sp40 & 4) && (temp_a1_2 > 0)) {
@@ -308,7 +308,7 @@ block_95:
     return sp3C;
 }
 
-void func_8009BB40(M2C_UNK *arg0, s32 *arg1, u8 arg2, u8 *arg3) {
+void _Putfld(M2C_UNK *arg0, s32 *arg1, u8 arg2, u8 *arg3) {
     s32 temp_a0;
     s32 temp_a0_2;
     s32 temp_a0_4;
@@ -420,7 +420,7 @@ block_15:
         }
 block_28:
         M2C_FIELD(arg0, s32 *, 8) = (s32) (arg3 + M2C_FIELD(arg0, s32 *, 0xC));
-        func_8009DA30(arg0, arg2 & 0xFF);
+        _Litob(arg0, arg2 & 0xFF);
         return;
     case 0x58:                                      /* switch 1 */
     case 0x6F:                                      /* switch 1 */
@@ -496,7 +496,7 @@ block_35:
             *var_v0_4 = var_v1_5;
         }
         M2C_FIELD(arg0, s32 *, 8) = (s32) (arg3 + M2C_FIELD(arg0, s32 *, 0xC));
-        func_8009DC80(arg0, arg2 & 0xFF);
+        _Ldtob(arg0, arg2 & 0xFF);
         return;
     case 0x6E:                                      /* switch 1 */
         temp_v1_7 = M2C_FIELD(arg0, u8 *, 0x34);
@@ -529,14 +529,14 @@ block_35:
         M2C_FIELD(arg0, s32 *, 0) = (s32) (temp_a3 >> 0x1F);
         M2C_FIELD(arg0, s32 *, 4) = temp_a3;
         M2C_FIELD(arg0, s32 *, 8) = temp_a2;
-        func_8009DA30(arg0, 0x78, temp_a2, temp_a3);
+        _Litob(arg0, 0x78, temp_a2, temp_a3);
         return;
     case 0x73:                                      /* switch 1 */
         temp_v0_21 = (*arg1 + 3) & ~3;
         *arg1 = temp_v0_21 + 4;
         temp_a0_5 = *temp_v0_21;
         M2C_FIELD(arg0, s32 *, 8) = temp_a0_5;
-        temp_v0_22 = func_80096658(temp_a0_5);
+        temp_v0_22 = strlen(temp_a0_5);
         temp_v1_8 = M2C_FIELD(arg0, s32 *, 0x24);
         M2C_FIELD(arg0, s32 *, 0x14) = temp_v0_22;
         if (temp_v1_8 >= 0) {

@@ -47,10 +47,10 @@ s16 *func_8008A454(s32);                            /* extern */
 M2C_UNK func_8008A98C(M2C_UNK);                     /* extern */
 f32 func_8008AF30(f32 *, void *, f32 *, void *);    /* extern */
 f32 func_80095B30(f32, f32, f32);                   /* extern */
-s32 func_80096658(s8 *);                            /* extern */
-M2C_UNK func_800966B0(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
-M2C_UNK func_800A1A80(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-f64 func_800A2190(f64, f32, f32 *);                 /* extern */
+s32 strlen(s8 *);                            /* extern */
+M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
+M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+f64 sqrt(f64, f32, f32 *);                 /* extern */
 void func_800445E4(void *arg0, u16 arg1);           /* static */
 void func_800480EC(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4); /* static */
 void func_80049064(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
@@ -316,7 +316,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046BD0);
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", func_80046C4C);
 
 void func_80046CDC(void) {
-    func_800A1A80(&D_800E8430, 0, 0x1378);
+    memset(&D_800E8430, 0, 0x1378);
     D_800E951C = 1;
     D_800E9526 = 0;
     D_800E9520 = 0;

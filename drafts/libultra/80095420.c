@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80095420(u32 arg0, s32 arg1) {
+void osInvalDCache(u32 arg0, s32 arg1) {
     s32 temp_t2;
     s32 temp_t2_2;
     u32 temp_t0;

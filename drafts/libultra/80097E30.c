@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80097E30(M2C_UNK *arg0, s32 arg1) {
+void __osDequeueThread(M2C_UNK *arg0, s32 arg1) {
     M2C_UNK *var_a0;
     M2C_UNK *var_v0;
 

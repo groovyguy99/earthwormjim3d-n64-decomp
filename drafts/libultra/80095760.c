@@ -1,13 +1,13 @@
 #include "common.h"
 
-M2C_UNK func_80096A90(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_80096C00(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-s32 func_800979B0(M2C_UNK, M2C_UNK *);              /* extern */
-M2C_UNK func_80097A60();                            /* extern */
-u64 func_80097EC0();                                /* extern */
-M2C_UNK func_80097F50(M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *); /* extern */
-void func_800958FC(s8 *arg0, s16 *arg1);            /* static */
-void func_800959B0(s8 arg0);                        /* static */
+M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+s32 __osSiRawStartDma(M2C_UNK, M2C_UNK *);              /* extern */
+M2C_UNK __osSiCreateAccessQueue();                            /* extern */
+u64 osGetTime();                                /* extern */
+M2C_UNK osSetTimer(M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *); /* extern */
+void __osContGetInitData(s8 *arg0, s16 *arg1);            /* static */
+void __osPackRequestData(s8 arg0);                        /* static */
 extern s32 D_800AF820;
 extern M2C_UNK D_800D4130;
 extern s32 D_800D4168;
@@ -17,7 +17,7 @@ extern s8 D_800E0D68;
 extern M2C_UNK D_800E0D6C;
 extern M2C_UNK D_800EA3B8;
 
-s32 func_80095760(M2C_UNK *arg0, s8 *arg1, s16 *arg2) {
+s32 osContInit(M2C_UNK *arg0, s8 *arg1, s16 *arg2) {
     M2C_UNK sp20;
     M2C_UNK sp40;
     M2C_UNK sp58;
@@ -29,7 +29,7 @@ s32 func_80095760(M2C_UNK *arg0, s8 *arg1, s16 *arg2) {
         return 0;
     }
     D_800AF820 = 1;
-    temp_ret = func_80097EC0();
+    temp_ret = osGetTime();
     temp_v0 = temp_ret;
     if (temp_v0 == 0) {
         if (temp_v0 == 0) {
@@ -38,25 +38,25 @@ s32 func_80095760(M2C_UNK *arg0, s8 *arg1, s16 *arg2) {
             }
         } else {
 block_6:
-            func_80096A90(&sp40, &sp58, 1);
-            func_80097F50(&sp20, 0, 0, &sp40, &sp58);
-            func_80096C00(&sp40, &sp58, 1);
+            osCreateMesgQueue(&sp40, &sp58, 1);
+            osSetTimer(&sp20, 0, 0, &sp40, &sp58);
+            osRecvMesg(&sp40, &sp58, 1);
         }
     }
     D_800E016C = 4;
-    func_800959B0(0);
-    func_800979B0(1, &D_800D4130);
-    func_80096C00(arg0, &sp58, 1);
-    temp_s0 = func_800979B0(0, &D_800D4130);
-    func_80096C00(arg0, &sp58, 1);
-    func_800958FC(arg1, arg2);
+    __osPackRequestData(0);
+    __osSiRawStartDma(1, &D_800D4130);
+    osRecvMesg(arg0, &sp58, 1);
+    temp_s0 = __osSiRawStartDma(0, &D_800D4130);
+    osRecvMesg(arg0, &sp58, 1);
+    __osContGetInitData(arg1, arg2);
     D_800E0D68 = 0;
-    func_80097A60();
-    func_80096A90(&D_800EA3B8, &D_800E0D6C, 1);
+    __osSiCreateAccessQueue();
+    osCreateMesgQueue(&D_800EA3B8, &D_800E0D6C, 1);
     return temp_s0;
 }
 
-void func_800958FC(s8 *arg0, s16 *arg1) {
+void __osContGetInitData(s8 *arg0, s16 *arg1) {
     M2C_UNK sp0;
     u8 sp4;
     M2C_UNK *var_t0;
@@ -91,7 +91,7 @@ void func_800958FC(s8 *arg0, s16 *arg1) {
     *arg0 = var_t2;
 }
 
-void func_800959B0(s8 arg0) {
+void __osPackRequestData(s8 arg0) {
     s8 sp0;
     s8 sp1;
     s8 sp2;

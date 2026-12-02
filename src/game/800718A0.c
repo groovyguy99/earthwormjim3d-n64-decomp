@@ -21,8 +21,8 @@ M2C_UNK func_8008BB80(s32, s32);                    /* extern */
 M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
 M2C_UNK func_8008BD00(s32, u16);                    /* extern */
 s32 func_8008BEE0(s32);                             /* extern */
-f64 func_800A1A58(f64);                             /* extern */
-f64 func_800A2190(f64, f32);                        /* extern */
+f64 log10(f64);                             /* extern */
+f64 sqrt(f64, f32);                        /* extern */
 s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
 s32 func_80072C8C(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
 void func_800747CC(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */

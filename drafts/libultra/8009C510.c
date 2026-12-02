@@ -2,7 +2,7 @@
 
 u32 __osSpGetStatus();                              /* extern */
 
-s32 func_8009C510(void *arg0) {
+s32 osSpTaskYielded(void *arg0) {
     s32 temp_a0;
     u32 temp_v0;
 

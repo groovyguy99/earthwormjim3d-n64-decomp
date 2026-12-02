@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_800A1B50(s32 arg0, u8 *arg1, u8 *arg2)
+void __qsort_swap(s32 arg0, u8 *arg1, u8 *arg2)
 {
   s32 var_a0;
   u8 *var_a1;
@@ -24,4 +24,4 @@ void func_800A1B50(s32 arg0, u8 *arg1, u8 *arg2)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1B50", func_800A1B80);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1B50", qsort);

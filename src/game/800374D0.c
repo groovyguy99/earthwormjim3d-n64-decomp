@@ -5,7 +5,7 @@ M2C_UNK func_8003D910(s16 **, u8, M2C_UNK);         /* extern */
 u16 func_8003D9C0(s16 **, M2C_UNK);                 /* extern */
 s32 func_8008FFC0(M2C_UNK *, s32, s16 *);           /* extern */
 M2C_UNK func_800901E0(M2C_UNK *, s32, s16 *);       /* extern */
-M2C_UNK func_800A1A80(s16 *, M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
 extern s16 D_800C6180;
 extern u8 D_800C6181;
 extern u8 D_800C6182;

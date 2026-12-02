@@ -1,12 +1,12 @@
 #include "common.h"
 
-f64 func_800A2640(M2C_UNK, M2C_UNK *, f32, f64);    /* extern */
-s32 func_800A2B60(f64);                             /* extern */
-f64 func_800A2C80(s32, u32, s32, u32);              /* extern */
-f64 func_800A2F70(M2C_UNK, s32 *);                  /* extern */
+f64 __math_error(M2C_UNK, M2C_UNK *, f32, f64);    /* extern */
+s32 __fixdfdi(f64);                             /* extern */
+f64 __floatdidf(s32, u32, s32, u32);              /* extern */
+f64 frexp(M2C_UNK, s32 *);                  /* extern */
 extern M2C_UNK D_800B0FC0;
 
-f64 func_800A1880(f64 arg0) {
+f64 __log_kernel(f64 arg0) {
     s32 temp_a0;
     s32 temp_a2;
     s32 temp_ret;
@@ -23,7 +23,7 @@ f64 func_800A1880(f64 arg0) {
 
     var_s0 = 0;
     var_s1 = 0;
-    temp_ret = func_800A2B60(arg0 * 1.152921504606847e+18);
+    temp_ret = __fixdfdi(arg0 * 1.152921504606847e+18);
     var_t0 = temp_ret;
     var_t1 = (u32) (u64) temp_ret;
     var_a1 = 1;
@@ -51,10 +51,10 @@ f64 func_800A1880(f64 arg0) {
         }
         var_a1 += 1;
     } while (var_a1 < 0x36);
-    return func_800A2C80(var_s0, var_s1, temp_a2, temp_a3) / 1.152921504606847e+18;
+    return __floatdidf(var_s0, var_s1, temp_a2, temp_a3) / 1.152921504606847e+18;
 }
 
-f64 func_800A1970(f64 arg0, f32 arg1) {
+f64 log(f64 arg0, f32 arg1) {
     s32 sp20;                                       /* compiler-managed */
     s32 sp24;
     s32 sp28;
@@ -71,10 +71,10 @@ f64 func_800A1970(f64 arg0, f32 arg1) {
         sp20 = 0xFFF00000;
         sp24 = 0;
 block_4:
-        return func_800A2640(var_a0, "log", arg1, arg0);
+        return __math_error(var_a0, "log", arg1, arg0);
     }
     if (arg0 != 1.0) {
-        temp_fv0_2 = func_800A1880(func_800A2F70(3, &sp28));
+        temp_fv0_2 = __log_kernel(frexp(3, &sp28));
         sp20 = temp_fv0_2;
         temp_fv0 = ((f64) sp28 * 0.6931471805599453) + temp_fv0_2;
         sp20 = temp_fv0;
@@ -83,11 +83,11 @@ block_4:
     return 0.0;
 }
 
-f64 func_800A1A58(void) {
-    return func_800A1970() * 0.4342944819032518;
+f64 log10(void) {
+    return log() * 0.4342944819032518;
 }
 
-s32 func_800A1A80(s32 arg0, s32 arg1, u32 arg2) {
+s32 memset(s32 arg0, s32 arg1, u32 arg2) {
     s32 temp_a1;
     s32 temp_a1_2;
     s32 var_a3;
@@ -139,6 +139,6 @@ block_6:
     return arg0;
 }
 
-void func_800A1B20(s32 arg1, s32 arg2) {
-    func_800A1A80(arg2, arg1);
+void __memset_rev(s32 arg1, s32 arg2) {
+    memset(arg2, arg1);
 }

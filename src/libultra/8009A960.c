@@ -9,9 +9,9 @@ extern M2C_UNK D_800AF520;
 extern M2C_UNK D_A0000000;
 extern s32 D_A4600000;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009A960", func_8009A960);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009A960", osEPiRawStartDma);
 
-s32 func_8009AA30(void)
+s32 osPiGetCmdQueue(void)
 {
   s32 var_v0;
   var_v0 = 0;
@@ -29,4 +29,4 @@ s32 func_8009AA30(void)
   return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009A960", func_8009AA50);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009A960", osEPiRawReadIo);

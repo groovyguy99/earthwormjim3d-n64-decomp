@@ -9,7 +9,7 @@ M2C_UNK func_8008A84C();                            /* extern */
 M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK func_8008AF30(f32 *);                       /* extern */
 f32 func_80095B30(f32, u16, s16, s16);              /* extern */
-M2C_UNK func_8009667C(s32, f32 *, s32);             /* extern */
+M2C_UNK memcpy(s32, f32 *, s32);             /* extern */
 void func_8003594C(void *arg0, void *arg1, s32 arg2); /* static */
 void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4); /* static */
 extern void *D_800AF154;
@@ -118,11 +118,11 @@ void func_80034A50(void *arg0, s16 arg1, void *arg2) {
                 M2C_FIELD((var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18)), s32 *, 8) = (s32) M2C_FIELD(temp_s0, s32 *, 8);
                 M2C_FIELD((var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18)), s32 *, 0xC) = func_8008A64C(M2C_FIELD(temp_s0, s32 *, 8) * 4);
                 M2C_FIELD((var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18)), s32 *, 0x10) = func_8008A64C(M2C_FIELD(temp_s0, s32 *, 0) * 8);
-                func_8009667C(M2C_FIELD((var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18)), s32 *, 0x10), M2C_FIELD(temp_s0, f32 **, 0x10), M2C_FIELD(temp_s0, s32 *, 0) * 8);
+                memcpy(M2C_FIELD((var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18)), s32 *, 0x10), M2C_FIELD(temp_s0, f32 **, 0x10), M2C_FIELD(temp_s0, s32 *, 0) * 8);
                 var_s3_2 += 1;
                 temp_a0 = M2C_FIELD((var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18)), s32 *, 0xC);
                 var_s1 += 0x14;
-                func_8009667C(temp_a0, M2C_FIELD(temp_s0, f32 **, 0xC), M2C_FIELD(temp_s0, s32 *, 8) * 4);
+                memcpy(temp_a0, M2C_FIELD(temp_s0, f32 **, 0xC), M2C_FIELD(temp_s0, s32 *, 8) * 4);
             } while (var_s3_2 < 3);
             func_8008A448(1);
             func_8008A84C();
@@ -503,7 +503,7 @@ block_32:
         M2C_FIELD(temp_v1_10, s32 *, 4) = sp18;
         M2C_FIELD(temp_v1_10, f32 *, 0) = M2C_BITWISE(f32, sp18);
         M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 8), f32 **, 0x1C), f32 **, 0x10) = func_8008A454(sp18 * 8);
-        func_8009667C(M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 8), f32 **, 0x1C), s32 *, 0x10), sp28, sp18 * 8);
+        memcpy(M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 8), f32 **, 0x1C), s32 *, 0x10), sp28, sp18 * 8);
         func_8008A448(1);
         func_8008A84C();
         func_8008A844(sp28);

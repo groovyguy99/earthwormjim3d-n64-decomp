@@ -1,16 +1,16 @@
 #include "common.h"
 
-/* m2c failed on func_80099A50:  */
+/* m2c failed on __osException:  */
 
-/* m2c failed on func_8009A464:  */
+/* m2c failed on send_mesg:  */
 
-M2C_UNK func_8009A65C(void *);                      /* extern */
-M2C_UNK func_8009A6B4();                            /* extern */
+M2C_UNK __osEnqueueThread(void *);                      /* extern */
+M2C_UNK __osDispatchThread();                            /* extern */
 extern s32 D_A430000C;
 static void *D_800AF890 = NULL;
 static u32 D_800B0A70 = 0x3FFF01;
 
-void func_8009A554(s32 arg0) {
+void __osEnqueueAndYield(s32 arg0) {
     s32 temp_k1;
     s32 temp_t1;
     s32 var_k1;
@@ -49,12 +49,12 @@ void func_8009A554(s32 arg0) {
     }
     M2C_FIELD(D_800AF890, s32 *, 0x128) = var_k1;
     if (arg0 != 0) {
-        func_8009A65C(D_800AF890);
+        __osEnqueueThread(D_800AF890);
     }
-    func_8009A6B4();
+    __osDispatchThread();
 }
 
-void func_8009A65C(M2C_UNK *arg0, M2C_UNK *arg1) {
+void __osEnqueueThread(M2C_UNK *arg0, M2C_UNK *arg1) {
     M2C_UNK *var_t8;
     M2C_UNK *var_t9;
     s32 temp_t7;
@@ -73,23 +73,23 @@ void func_8009A65C(M2C_UNK *arg0, M2C_UNK *arg1) {
     M2C_FIELD(arg1, M2C_UNK **, 8) = arg0;
 }
 
-void func_8009A6A4(M2C_UNK **arg0) {
+void __osPopThread(M2C_UNK **arg0) {
     *arg0 = **arg0;
 }
 
-/* Warning: missing "jr $ra" in last block of func_8009A6B4 (.L8009A7E4). */
+/* Warning: missing "jr $ra" in last block of __osDispatchThread (.L8009A7E4). */
 
-void *func_8009A6A4(M2C_UNK *);                     /* extern */
-M2C_UNK func_8009C6F0(M2C_UNK, s64, s64, s64);      /* extern */
+void *__osPopThread(M2C_UNK *);                     /* extern */
+M2C_UNK osDestroyThread(M2C_UNK, s64, s64, s64);      /* extern */
 extern M2C_UNK D_800C3B10;
 static M2C_UNK D_800AF888;                          /* unable to generate initializer: unknown type */
 static void *D_800AF890 = NULL;
 static u32 D_800B0A70 = 0x3FFF01;
 
-void func_8009A6B4(void) {
+void __osDispatchThread(void) {
     void *temp_v0;
 
-    temp_v0 = func_8009A6A4(&D_800AF888);
+    temp_v0 = __osPopThread(&D_800AF888);
     D_800AF890 = temp_v0;
     M2C_FIELD(temp_v0, s16 *, 0x10) = 4;
     M2C_ERROR(/* mtc0 $k1, $12 */);
@@ -99,5 +99,5 @@ void func_8009A6B4(void) {
     }
     *(s32 *)0xA430000C = (s32) *(((M2C_FIELD(temp_v0, s32 *, 0x128) & ((u32) D_800B0A70 >> 0x10)) * 2) + &D_800C3B10);
     M2C_ERROR(/* unknown instruction: eret */);
-    func_8009C6F0(0, M2C_FIELD(temp_v0, s64 *, 0x40), M2C_FIELD(temp_v0, s64 *, 0x48), M2C_FIELD(temp_v0, s64 *, 0x50));
+    osDestroyThread(0, M2C_FIELD(temp_v0, s64 *, 0x40), M2C_FIELD(temp_v0, s64 *, 0x48), M2C_FIELD(temp_v0, s64 *, 0x50));
 }

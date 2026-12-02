@@ -10,7 +10,7 @@ s32 osAiGetStatus(void) {
     return *(s32 *)0xA450000C;
 }
 
-s32 func_80091270(s32 arg0) {
+s32 osAiSetFrequency(s32 arg0) {
     f32 temp_fv1;
     f64 var_fv1;
     s32 var_a2;

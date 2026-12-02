@@ -7,11 +7,11 @@ M2C_UNK func_8008F288();                            /* extern */
 s32 func_8008F5D0(s32, s32, M2C_UNK, M2C_UNK);      /* extern */
 s32 func_8008F66C(u32);                             /* extern */
 M2C_UNK func_8008F6B0(M2C_UNK *, s32 *);            /* extern */
-s32 func_80091270(s32);                             /* extern */
-M2C_UNK func_80091390(s32, s32);                    /* extern */
+s32 osAiSetFrequency(s32);                             /* extern */
+M2C_UNK osAiSetNextBuffer(s32, s32);                    /* extern */
 s32 func_80094A2C(s32, s32 *, s32, s32);            /* extern */
-M2C_UNK func_80097B50(M2C_UNK *, M2C_UNK, void (*)(), M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80097D10(M2C_UNK *);                   /* extern */
+M2C_UNK osCreateThread(M2C_UNK *, M2C_UNK, void (*)(), M2C_UNK, s32, s32); /* extern */
+M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
 u32 osAiGetLength();                                /* extern */
 s32 osAiGetStatus();                                /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
@@ -47,7 +47,7 @@ void func_8008EC80(void *arg0, M2C_UNK arg1, s8 arg2) {
     sp28 = func_8008F110(M2C_FIELD(arg0, s32 *, 0x38), M2C_FIELD(arg0, s32 *, 0x3C));
     sp34 = arg2;
     var_s0 = 0;
-    sp30 = func_80091270(M2C_FIELD(arg0, s32 *, 0x2C));
+    sp30 = osAiSetFrequency(M2C_FIELD(arg0, s32 *, 0x2C));
     sp2C = func_8008EBCC();
     func_8008F6B0(&D_800E83A0, &sp18);
     temp_s1 = func_8008F5D0(M2C_FIELD(arg0, s32 *, 0x34), sp30, arg1, 0x1E);
@@ -60,8 +60,8 @@ void func_8008EC80(void *arg0, M2C_UNK arg1, s8 arg2) {
     } while (var_s0 < 3U);
     temp_v0_2 = func_8008EB80(0x2000);
     D_800CB3C0 = temp_v0_2;
-    func_80097B50(&D_800CB210, 3, func_8008EDBC, 0, temp_v0_2 + 0x2000, M2C_FIELD(arg0, s32 *, 0xC));
-    func_80097D10(&D_800CB210);
+    osCreateThread(&D_800CB210, 3, func_8008EDBC, 0, temp_v0_2 + 0x2000, M2C_FIELD(arg0, s32 *, 0xC));
+    osStartThread(&D_800CB210);
 }
 
 void func_8008EDBC(void) {
@@ -90,7 +90,7 @@ loop_1:
     }
     func_8008F288();
     if ((D_800AF2D0 != NULL) & (sp20 != 0)) {
-        func_80091390(M2C_FIELD(D_800AF2D0, s32 *, 0), M2C_FIELD(D_800AF2D0, s32 *, 4) * 4);
+        osAiSetNextBuffer(M2C_FIELD(D_800AF2D0, s32 *, 0), M2C_FIELD(D_800AF2D0, s32 *, 4) * 4);
     }
     temp_s0_2 = D_800CB3C4 + (var_s1 * 8);
     M2C_FIELD(temp_s0_2, s32 *, 4) = func_8008F66C(temp_s2);

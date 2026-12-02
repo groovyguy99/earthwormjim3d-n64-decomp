@@ -5,7 +5,7 @@ M2C_UNK func_80050454(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK func_80063044(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
-M2C_UNK func_800966B0(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 void func_800071EC();                               /* static */
 extern u8 *D_800A67F0;
 extern s32 D_800A67F4;
@@ -46,7 +46,7 @@ void func_80006B30(s32 arg0, s16 arg1, s16 arg2) {
         }
         if (M2C_FIELD(D_800A67F0, u8 *, 0x1C) != 0) {
             temp_s0 = var_v1 & 0xFFFF;
-            func_800966B0(&sp18, "%d", temp_s0 + (((var_a2 & 0xFFFF) * 0x3C) + 1));
+            sprintf(&sp18, "%d", temp_s0 + (((var_a2 & 0xFFFF) * 0x3C) + 1));
             temp_t0 = 2 - temp_s0;
             func_8004C164(arg0, ((f32) temp_t0 * 0.5f) + 0.9f, 0x3F800000, arg1, var_s1 - (temp_t0 * 5), &sp18);
             if (M2C_FIELD(D_800A67F0, u16 *, 0x1E) != temp_s0) {
@@ -70,7 +70,7 @@ block_22:
             }
         } else {
             temp_s0_2 = var_v1 & 0xFFFF;
-            func_800966B0(&sp18, "%d", temp_s0_2 + (((var_a2 & 0xFFFF) * 0x3C) + 1));
+            sprintf(&sp18, "%d", temp_s0_2 + (((var_a2 & 0xFFFF) * 0x3C) + 1));
             switch (temp_s0_2) {                    /* switch 2; irregular */
             default:                                /* switch 2 */
                 var_fs0 = 0.7f;

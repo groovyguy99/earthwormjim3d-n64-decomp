@@ -1,11 +1,11 @@
 #include "common.h"
 
-M2C_UNK func_8009667C(s32, u8 *, s16, s32);         /* extern */
+M2C_UNK memcpy(s32, u8 *, s16, s32);         /* extern */
 M2C_UNK ldiv(s32 *, s32, M2C_UNK);         /* extern */
-s16 func_8009E0C0(s16 *arg0, void *arg1);           /* static */
-void func_8009E158(void *arg0, s8 arg1, u8 *arg2, s16 arg3, s32 arg4); /* static */
+s16 _Ldunscale(s16 *arg0, void *arg1);           /* static */
+void _Genld(void *arg0, s8 arg1, u8 *arg2, s16 arg3, s32 arg4); /* static */
 
-void func_8009DC80(void *arg0, s32 arg1) {
+void _Ldtob(void *arg0, s32 arg1) {
     u8 sp18;
     u8 sp19;
     s16 sp38;
@@ -63,7 +63,7 @@ block_2:
 block_4:
     M2C_FIELD(arg0, s32 *, 0x24) = var_v0;
 block_5:
-    temp_v0_3 = func_8009E0C0(&sp38, arg0);
+    temp_v0_3 = _Ldunscale(&sp38, arg0);
     if (temp_v0_3 <= 0) {
         goto block_9;
     }
@@ -271,11 +271,11 @@ block_63:
     sp38 = (u16) sp38 + 1;
 block_65:
 block_66:
-    func_8009E158(arg0, arg1 & 0xFF, var_s1, var_a3, (s32) sp38);
+    _Genld(arg0, arg1 & 0xFF, var_s1, var_a3, (s32) sp38);
     return;
 }
 
-s16 func_8009E0C0(s16 *arg0, void *arg1) {
+s16 _Ldunscale(s16 *arg0, void *arg1) {
     u16 temp_v1;
     u32 temp_a3;
 
@@ -301,7 +301,7 @@ s16 func_8009E0C0(s16 *arg0, void *arg1) {
     return 2;
 }
 
-void func_8009E158(void *arg0, s8 arg1, u8 *arg2, s16 arg3, s32 arg4) {
+void _Genld(void *arg0, s8 arg1, u8 *arg2, s16 arg3, s32 arg4) {
     s16 temp_v0_2;
     s16 var_s4_2;
     s16 var_s5;
@@ -381,7 +381,7 @@ block_38:
             if (temp_v1 < temp_v0_2) {
                 var_s5_2 = (s16) temp_v1;
             }
-            func_8009667C(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2 + 1, var_s5_2, temp_a3);
+            memcpy(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2 + 1, var_s5_2, temp_a3);
             M2C_FIELD(arg0, s32 *, 0x14) = (s32) (M2C_FIELD(arg0, s32 *, 0x14) + var_s5_2);
             M2C_FIELD(arg0, s32 *, 0x18) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) - var_s5_2);
         }
@@ -443,10 +443,10 @@ block_6:
                 var_s5 = (s16) temp_a0_7;
             }
             M2C_FIELD(arg0, s32 *, 0x1C) = (s32) var_s5;
-            func_8009667C(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2, var_s5, temp_a3);
+            memcpy(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2, var_s5, temp_a3);
             M2C_FIELD(arg0, s32 *, 0x20) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) - var_s5);
         } else if (var_s5 < var_s4_2) {
-            func_8009667C(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2, var_s5, temp_a3);
+            memcpy(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2, var_s5, temp_a3);
             M2C_FIELD(arg0, s32 *, 0x18) = (s32) (var_s4_2 - var_s5);
             M2C_FIELD(arg0, s32 *, 0x14) = (s32) (M2C_FIELD(arg0, s32 *, 0x14) + var_s5);
             if ((M2C_FIELD(arg0, s32 *, 0x24) > 0) || (M2C_FIELD(arg0, s32 *, 0x30) & 8)) {
@@ -455,7 +455,7 @@ block_6:
             }
             M2C_FIELD(arg0, s32 *, 0x20) = (s32) M2C_FIELD(arg0, s32 *, 0x24);
         } else {
-            func_8009667C(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2, var_s4_2, temp_a3);
+            memcpy(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), var_s2, var_s4_2, temp_a3);
             var_s5_3 = var_s5 - var_s4_2;
             temp_a2 = M2C_FIELD(arg0, s32 *, 0x14) + var_s4_2;
             M2C_FIELD(arg0, s32 *, 0x14) = temp_a2;
@@ -467,7 +467,7 @@ block_6:
             if (temp_v1_4 < var_s5_3) {
                 var_s5_3 = (s16) temp_v1_4;
             }
-            func_8009667C(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), &var_s2[var_s4_2], var_s5_3);
+            memcpy(M2C_FIELD(arg0, s32 *, 8) + M2C_FIELD(arg0, s32 *, 0x14), &var_s2[var_s4_2], var_s5_3);
             M2C_FIELD(arg0, s32 *, 0x14) = (s32) (M2C_FIELD(arg0, s32 *, 0x14) + var_s5_3);
             M2C_FIELD(arg0, s32 *, 0x18) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) - var_s5_3);
         }

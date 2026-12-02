@@ -1,8 +1,8 @@
 #include "common.h"
 
-M2C_UNK func_800A2570(s8 *, M2C_UNK, M2C_UNK);      /* extern */
+M2C_UNK strcpy(s8 *, M2C_UNK, M2C_UNK);      /* extern */
 
-s32 func_800A23B0(s32 arg0, M2C_UNK arg2, M2C_UNK arg3) {
+s32 strcat(s32 arg0, M2C_UNK arg2, M2C_UNK arg3) {
     M2C_UNK var_a2;
     M2C_UNK var_a3;
     s32 temp_s0;
@@ -47,11 +47,11 @@ loop_5:
             }
         }
     }
-    func_800A2570((s8 *) var_a0, var_a2, var_a3);
+    strcpy((s8 *) var_a0, var_a2, var_a3);
     return temp_s0;
 }
 
-s32 func_800A2460(s32 arg0, u8 *arg1) {
+s32 strcmp(s32 arg0, u8 *arg1) {
     s32 temp_a2;
     s32 temp_a3;
     s32 temp_v1;

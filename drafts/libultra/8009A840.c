@@ -2,7 +2,7 @@
 
 extern s32 D_800B0A70;
 
-s32 func_8009A840(void) {
+s32 __osDisableInt(void) {
     M2C_ERROR(/* mtc0 $t1, $12 */);
     if ((D_800B0A70 & 0xFF00) != (D_800B0A70 & 0xFF00)) {
         M2C_ERROR(/* mtc0 $t1, $12 */);

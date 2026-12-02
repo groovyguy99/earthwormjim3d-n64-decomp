@@ -1,17 +1,17 @@
 #include "common.h"
 
 M2C_UNK __osRestoreInt(s32);                        /* extern */
-s32 func_8009A840();                                /* extern */
+s32 __osDisableInt();                                /* extern */
 extern void *D_800B0B94;
 
-void func_800988C0(s32 arg0) {
+void osViSetSpecialFeatures(s32 arg0) {
     s32 temp_a2;
     s32 temp_v1;
     s32 var_v0;
     s32 var_v0_2;
     s32 var_v0_3;
 
-    temp_a2 = func_8009A840();
+    temp_a2 = __osDisableInt();
     var_v0 = arg0 & 2;
     if (arg0 & 1) {
         M2C_FIELD(D_800B0B94, s32 *, 0xC) = (s32) (M2C_FIELD(D_800B0B94, s32 *, 0xC) | 8);

@@ -3,7 +3,7 @@
 M2C_UNK func_80025344(void **, s32);                /* extern */
 M2C_UNK func_8003CF6C(void **, s32, u8);            /* extern */
 M2C_UNK func_800883A0(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK func_800A1B80(M2C_UNK *, u16, M2C_UNK, s32 (*)(f32 *, f32 *)); /* extern */
+M2C_UNK qsort(M2C_UNK *, u16, M2C_UNK, s32 (*)(f32 *, f32 *)); /* extern */
 extern M2C_UNK D_800A6F58;
 extern M2C_UNK D_800A6F60;
 extern M2C_UNK D_800AED24;
@@ -367,7 +367,7 @@ block_27:
                 var_a1 += 0x24;
             } while (var_s1 < (s32) D_800C51F0);
         }
-        func_800A1B80(&sp50, D_800C51F0, 8, func_80005A00);
+        qsort(&sp50, D_800C51F0, 8, func_80005A00);
         var_s1_2 = 0;
         if ((s32) D_800C51F0 > 0) {
             sp38C = 0x07080200;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-f64 func_800A2F70(f64 arg0, s32 *arg2) {
+f64 frexp(f64 arg0, s32 *arg2) {
     if (arg0 == 0.0) {
         *arg2 = 0;
         return 0.0;
@@ -10,6 +10,6 @@ f64 func_800A2F70(f64 arg0, s32 *arg2) {
     return arg0;
 }
 
-s32 func_800A2FD0(void) {
+s32 matherr(void) {
     return 0;
 }

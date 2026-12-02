@@ -1,9 +1,9 @@
 #include "common.h"
 
-M2C_UNK func_80096C00(s32, M2C_UNK *, M2C_UNK);     /* extern */
-s32 func_800979B0(M2C_UNK, s8 *);                   /* extern */
-M2C_UNK func_80097AB4();                            /* extern */
-M2C_UNK func_80097B20(s32);                         /* extern */
+M2C_UNK osRecvMesg(s32, M2C_UNK *, M2C_UNK);     /* extern */
+s32 __osSiRawStartDma(M2C_UNK, s8 *);                   /* extern */
+M2C_UNK __osSiGetAccess();                            /* extern */
+M2C_UNK __osSiRelAccess(s32);                         /* extern */
 void func_8009CB1C(s8 arg0);                        /* static */
 void func_8009CBC0(s8 *arg0, s16 *arg1);            /* static */
 extern u8 D_800E016C;
@@ -25,13 +25,13 @@ s32 func_8009C9A0(s32 arg0, s8 *arg1) {
 
     var_s3 = 0;
     var_s0 = 3;
-    func_80097AB4();
+    __osSiGetAccess();
     do {
         func_8009CB1C(0);
-        func_800979B0(1, &D_800E9D50);
-        func_80096C00(arg0, &sp20, 1);
-        temp_s6 = func_800979B0(0, &D_800E9D50);
-        func_80096C00(arg0, &sp20, 1);
+        __osSiRawStartDma(1, &D_800E9D50);
+        osRecvMesg(arg0, &sp20, 1);
+        temp_s6 = __osSiRawStartDma(0, &D_800E9D50);
+        osRecvMesg(arg0, &sp20, 1);
         func_8009CBC0(&sp24, &sp10);
         var_a0 = 0;
         if ((s32) D_800E016C > 0) {
@@ -60,7 +60,7 @@ loop_3:
             var_v1_2 += 4;
         } while (var_a0_2 < (s32) D_800E016C);
     }
-    func_80097B20(var_a0_2);
+    __osSiRelAccess(var_a0_2);
     *arg1 = var_s3;
     return temp_s6;
 }

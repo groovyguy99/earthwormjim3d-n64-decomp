@@ -1,9 +1,9 @@
 #include "common.h"
 
-M2C_UNK func_8009667C(s32, void *, s32);            /* extern */
-M2C_UNK func_800A0AB4(s32 *, s32, s32);             /* extern */
-s32 func_800A2B00(s32, s32, M2C_UNK, s32);          /* extern */
-u64 func_800A2B20(s32, s32, M2C_UNK, s32);          /* extern */
+M2C_UNK memcpy(s32, void *, s32);            /* extern */
+M2C_UNK lldiv(s32 *, s32, s32);             /* extern */
+s32 __udivdi3(s32, s32, M2C_UNK, s32);          /* extern */
+u64 __umoddi3(s32, s32, M2C_UNK, s32);          /* extern */
 extern M2C_UNK D_800B0CA0;
 extern M2C_UNK D_800B0CB4;
 
@@ -113,7 +113,7 @@ loop_18:
     return 0;
 }
 
-void func_8009DA30(void *arg0, s32 arg1) {
+void _Litob(void *arg0, s32 arg1) {
     M2C_UNK sp18;
     s32 sp30;
     M2C_UNK *var_s6;
@@ -157,9 +157,9 @@ void func_8009DA30(void *arg0, s32 arg1) {
     }
     if ((var_s4 != 0) || (var_s5 != 0) || (M2C_FIELD(arg0, s32 *, 0x24) != 0)) {
         var_s2 = 0x17;
-        M2C_FIELD(&sp18, u8 *, 0x17) = (u8) *(var_s6 + (u32) func_800A2B20(var_s4, var_s5, 0, var_s3));
+        M2C_FIELD(&sp18, u8 *, 0x17) = (u8) *(var_s6 + (u32) __umoddi3(var_s4, var_s5, 0, var_s3));
     }
-    temp_ret = func_800A2B00(var_s4, var_s5, 0, var_s3);
+    temp_ret = __udivdi3(var_s4, var_s5, 0, var_s3);
     M2C_FIELD(arg0, s32 *, 0) = temp_ret;
     M2C_FIELD(arg0, s32 *, 4) = (s32) (u32) (u64) temp_ret;
     var_s0 = var_s2 + &sp18;
@@ -171,7 +171,7 @@ loop_14:
         var_v0 = var_s2 > 0;
     }
     if (var_v1 & var_v0) {
-        func_800A0AB4(&sp30, var_s3 >> 0x1F, var_s3);
+        lldiv(&sp30, var_s3 >> 0x1F, var_s3);
         M2C_FIELD(arg0, s32 *, 0) = sp30;
         M2C_FIELD(arg0, s32 *, 4) = sp34;
         var_s0 -= 1;
@@ -181,7 +181,7 @@ loop_14:
     }
     temp_a2 = 0x18 - var_s2;
     M2C_FIELD(arg0, s32 *, 0x14) = temp_a2;
-    func_8009667C(M2C_FIELD(arg0, s32 *, 8), &sp18 + var_s2, temp_a2);
+    memcpy(M2C_FIELD(arg0, s32 *, 8), &sp18 + var_s2, temp_a2);
     temp_a0_2 = M2C_FIELD(arg0, s32 *, 0x14);
     temp_v1 = M2C_FIELD(arg0, s32 *, 0x24);
     if (temp_a0_2 < temp_v1) {

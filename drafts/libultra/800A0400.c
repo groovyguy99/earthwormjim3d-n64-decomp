@@ -1,12 +1,12 @@
 #include "common.h"
 
-s32 func_800962E0(u32 *, s32, M2C_UNK);             /* extern */
-M2C_UNK func_80096C00(M2C_UNK *, s32 *, M2C_UNK);   /* extern */
+s32 __osRdbSend(u32 *, s32, M2C_UNK);             /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, s32 *, M2C_UNK);   /* extern */
 M2C_UNK func_8009C15C(u32 *);                       /* extern */
 M2C_UNK func_8009C198(s32);                         /* extern */
 M2C_UNK func_8009E830(s32 *, s32, M2C_UNK);         /* extern */
 M2C_UNK func_8009EF5C();                            /* extern */
-M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
+M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
 M2C_UNK func_800A1294();                            /* extern */
 M2C_UNK func_800A1370();                            /* extern */
 M2C_UNK func_800A13FC();                            /* extern */
@@ -29,7 +29,7 @@ void func_800A0400(u32 *arg0, u32 arg1, s8 arg2) {
     if (arg1 != 0) {
         var_a0 = arg0;
         do {
-            var_s0 += func_800962E0(var_a0, arg1 - var_s0, 8);
+            var_s0 += __osRdbSend(var_a0, arg1 - var_s0, 8);
             var_a0 = arg0 + var_s0;
         } while (var_s0 < arg1);
     }
@@ -44,7 +44,7 @@ void func_800A0468(u32 *arg0, u32 arg1, s8 arg2) {
     M2C_FIELD(arg0, u32 *, 0) = arg1;
     var_a0 = &arg1;
     do {
-        var_s0 += func_800962E0(var_a0, 4 - var_s0, 8);
+        var_s0 += __osRdbSend(var_a0, 4 - var_s0, 8);
         var_a0 = &arg1 + var_s0;
     } while (var_s0 < 4);
     var_s0_2 = 0;
@@ -53,7 +53,7 @@ void func_800A0468(u32 *arg0, u32 arg1, s8 arg2) {
     if (arg1 != 0) {
         var_a0 = arg0;
         do {
-            var_s0_2 += func_800962E0(var_a0, arg1 - var_s0_2, 8);
+            var_s0_2 += __osRdbSend(var_a0, arg1 - var_s0_2, 8);
             var_a0 = arg0 + var_s0_2;
         } while (var_s0_2 < arg1);
     }
@@ -78,7 +78,7 @@ void func_800A0520(s32 arg0, s32 arg1) {
             var_v0 = var_s0 + 0xFC000000;
             do {
                 if (var_v0 <= 0xFFFFFFU) {
-                    func_800A0810((s32 *) var_s0, &sp10);
+                    __osSpRawReadIo((s32 *) var_s0, &sp10);
                     var_a0 = sp10;
                 } else {
                     var_a0 = *var_s0;
@@ -114,7 +114,7 @@ void func_800A0610(void) {
     D_800D2664 = 0;
     D_800D2668 = &D_800D2200;
 loop_1:
-    func_80096C00(&D_800EADD8, &sp10, 1);
+    osRecvMesg(&D_800EADD8, &sp10, 1);
     D_800D21F0 |= sp10;
     if (D_800D21F0 & 2) {
         D_800D21F0 &= ~2;

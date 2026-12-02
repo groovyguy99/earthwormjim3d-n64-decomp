@@ -2,11 +2,11 @@
 
 #include "m2c_macros.h"
 M2C_UNK __osRestoreInt(s32, void *);                /* extern */
-s32 func_8009A840();                                /* extern */
+s32 __osDisableInt();                                /* extern */
 extern void *D_800B0B94;
 
-void func_80098870(s32 arg0) {
-    s32 mask = func_8009A840();
+void osViSetMode(s32 arg0) {
+    s32 mask = __osDisableInt();
     u8 *p = (u8 *)D_800B0B94;
     u8 *q;
     *(s32 *)(p + 8) = arg0;

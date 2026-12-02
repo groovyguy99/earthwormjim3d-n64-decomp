@@ -1,12 +1,12 @@
 #include "common.h"
 
 M2C_UNK __osRestoreInt(s32);                        /* extern */
-s32 func_8009A840(M2C_UNK, s32);                    /* extern */
+s32 __osDisableInt(M2C_UNK, s32);                    /* extern */
 extern M2C_UNK D_8009A830;
 extern void *D_800AF88C;
 extern void *D_800AF890;
 
-void func_80097B50(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void osCreateThread(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 temp_a0;
     u32 temp_t3;
     void *temp_v1;
@@ -30,13 +30,13 @@ void func_80097B50(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
     M2C_FIELD(arg0, s32 *, 0xF0) = (s32) ((arg4 >> 0x1F) - 1 + (temp_t3 < 0xFFFFFFF0U));
     M2C_FIELD(arg0, u32 *, 0xF4) = temp_t3;
     temp_v1 = D_800AF88C;
-    temp_a0 = func_8009A840(0x01000800, arg4);
+    temp_a0 = __osDisableInt(0x01000800, arg4);
     D_800AF88C = arg0;
     M2C_FIELD(arg0, void **, 0xC) = temp_v1;
     __osRestoreInt(temp_a0);
 }
 
-s32 func_80097C20(void *arg0) {
+s32 osGetThreadPri(void *arg0) {
     void *var_a0;
 
     var_a0 = arg0;

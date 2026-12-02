@@ -8,7 +8,7 @@ extern M2C_UNK D_800AF520;
 extern M2C_UNK D_A0000000;
 extern s32 D_A4600000;
 
-s32 func_8009A960(s32 arg0, s32 arg1, M2C_UNK arg2, s32 arg3) {
+s32 osEPiRawStartDma(s32 arg0, s32 arg1, M2C_UNK arg2, s32 arg3) {
     s32 *var_v1;
 
     if (*(s32 *)0xA4600010 & 3) {
@@ -32,7 +32,7 @@ block_8:
     }
 }
 
-s32 func_8009AA30(void) {
+s32 osPiGetCmdQueue(void) {
     s32 var_v0;
 
     var_v0 = 0;
@@ -42,7 +42,7 @@ s32 func_8009AA30(void) {
     return var_v0;
 }
 
-s32 func_8009AA50(void *arg0, s32 arg1, s32 *arg2) {
+s32 osEPiRawReadIo(void *arg0, s32 arg1, s32 *arg2) {
     s32 *var_v0;
     u8 temp_a3_2;
     u8 temp_a3_3;

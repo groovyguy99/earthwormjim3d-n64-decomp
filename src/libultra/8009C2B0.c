@@ -21,9 +21,9 @@ extern s32 D_800CDFB8;
 extern s32 D_800CDFBC;
 extern M2C_UNK D_A0000000;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C2B0", func_8009C2B0);
+INCLUDE_ASM("asm/nonmatchings/libultra/8009C2B0", osSpTaskLoad);
 
-void func_8009C4BC(void) {
+void osSpTaskStartGo(void) {
     do {
 
     } while (__osSpDeviceBusy() != 0);

@@ -1,6 +1,6 @@
 #include "common.h"
 
-f64 func_800A1630(f64 arg0, f32 arg1) {
+f64 __dtrunc(f64 arg0, f32 arg1) {
     s32 temp_a0;
     s32 temp_a0_2;
     s32 var_t1;
@@ -21,23 +21,23 @@ f64 func_800A1630(f64 arg0, f32 arg1) {
     return 0.0;
 }
 
-f64 func_800A16B8(f64 arg0, f64 arg1) {
+f64 fmod(f64 arg0, f64 arg1) {
     f64 var_fv0;
 
     var_fv0 = 0.0;
     if (arg1 != 0.0) {
-        var_fv0 = arg0 - (func_800A1630(arg0 / arg1) * arg1);
+        var_fv0 = arg0 - (__dtrunc(arg0 / arg1) * arg1);
     }
     return var_fv0;
 }
 
-f64 func_800A1714(f64 arg0) {
+f64 ceil(f64 arg0) {
     f64 temp_fv1;
     f64 var_fv0;
     s32 var_v0;
     s32 var_v1;
 
-    temp_fv1 = func_800A1630();
+    temp_fv1 = __dtrunc();
     var_v0 = 1;
     if (!(arg0 >= 0.0)) {
         var_v0 = 0;
@@ -53,13 +53,13 @@ f64 func_800A1714(f64 arg0) {
     return var_fv0;
 }
 
-f64 func_800A1790(f64 arg0) {
+f64 floor(f64 arg0) {
     f64 temp_fv1;
     f64 var_fv0;
     s32 var_v0;
     s32 var_v1;
 
-    temp_fv1 = func_800A1630();
+    temp_fv1 = __dtrunc();
     var_v0 = 1;
     if (!(arg0 < 0.0)) {
         var_v0 = 0;

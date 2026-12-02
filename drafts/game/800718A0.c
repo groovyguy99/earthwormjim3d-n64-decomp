@@ -16,8 +16,8 @@ M2C_UNK func_8008BB80(s32, s32);                    /* extern */
 M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
 M2C_UNK func_8008BD00(s32, u16);                    /* extern */
 s32 func_8008BEE0(s32);                             /* extern */
-f64 func_800A1A58(f64);                             /* extern */
-f64 func_800A2190(f64, f32);                        /* extern */
+f64 log10(f64);                             /* extern */
+f64 sqrt(f64, f32);                        /* extern */
 s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
 s32 func_80072C8C(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
 void func_80073F5C(M2C_UNK *arg0, s8 arg1, M2C_UNK *, u8); /* static */
@@ -1023,7 +1023,7 @@ s32 func_80072C8C(M2C_UNK *arg0, s32 arg1, s32 arg3, f32 *arg4, f32 *arg5, f32 *
     var_fv0 = sqrt(temp_fa0);
     var_v0_2 = arg1 * 2;
     if (var_fv0 != var_fv0) {
-        var_fv0 = func_800A2190(temp_fa0, var_a0);
+        var_fv0 = sqrt(temp_fa0, var_a0);
         var_v0_2 = arg1 * 2;
     }
     temp_v1_8 = (var_v0_2 + arg1) * 8;
@@ -1209,7 +1209,7 @@ s32 func_8007333C(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *ar
             var_fv0 = sqrt(temp_fa0);
             var_v0_2 = arg1 * 2;
             if (var_fv0 != var_fv0) {
-                var_fv0 = func_800A2190(temp_fa0);
+                var_fv0 = sqrt(temp_fa0);
                 var_v0_2 = arg1 * 2;
             }
             temp_s1 = (var_v0_2 + arg1) * 8;
@@ -1267,7 +1267,7 @@ block_25:
                 if (var_s0_3 < 0) {
                     var_ft0_3 += 4294967296.0;
                 }
-                temp_fa0_2 = (f32) func_800A1A58((f64) (((f32) var_ft0_3 / 14.11f) + 1.0f)) * 127.0f;
+                temp_fa0_2 = (f32) log10((f64) (((f32) var_ft0_3 / 14.11f) + 1.0f)) * 127.0f;
                 if (temp_fa0_2 >= 2.1474836e9f) {
                     var_s0_2 = (s32) (temp_fa0_2 - 2.1474836e9f) | 0x80000000;
                     var_v0_4 = arg1 * 2;
@@ -1423,7 +1423,7 @@ void func_800738C4(M2C_UNK *arg0, void *arg1) {
             temp_fa0 = (f64) ((sp20 * sp20) + (sp24 * sp24) + (sp28 * sp28));
             var_fv0 = sqrt(temp_fa0);
             if (var_fv0 != var_fv0) {
-                var_fv0 = func_800A2190(temp_fa0, M2C_BITWISE(f32, var_a0));
+                var_fv0 = sqrt(temp_fa0, M2C_BITWISE(f32, var_a0));
             }
             temp_fs0 = (f32) var_fv0;
             if ((f32) M2C_FIELD(var_s0, u16 *, 0x16) < temp_fs0) {
@@ -1834,7 +1834,7 @@ void func_800744A8(M2C_UNK *arg0, f32 *arg1) {
                 temp_fa0 = (f64) ((temp_fv0_5 * temp_fv0_5) + (temp_ft1 * temp_ft1) + (temp_ft0_2 * temp_ft0_2));
                 var_ft0 = sqrt(temp_fa0);
                 if (var_ft0 != var_ft0) {
-                    var_ft0 = func_800A2190(temp_fa0);
+                    var_ft0 = sqrt(temp_fa0);
                 }
                 if ((f32) var_ft0 < ((f32) M2C_FIELD(temp_s0, u16 *, 0x1A) * 0.9f)) {
                     func_80072C8C(arg0, M2C_FIELD(temp_s0, s32 *, 8), 0x7F, 0x64, arg1, M2C_FIELD(temp_s0, f32 **, 4), M2C_FIELD(temp_s0, f32 **, 0), M2C_FIELD(temp_s0, u32 *, 0x10));

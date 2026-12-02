@@ -20,7 +20,7 @@ extern s32 D_800CDFB8;
 extern s32 D_800CDFBC;
 extern M2C_UNK D_A0000000;
 
-void func_8009C2B0(void *arg0) {
+void osSpTaskLoad(void *arg0) {
     func_8009B2B0(&D_800CDF80, 0x40);
     if (D_800CDF90 != 0) {
         D_800CDF90 = osVirtualToPhysical(D_800CDF90);
@@ -67,7 +67,7 @@ void func_8009C2B0(void *arg0) {
     } while (__osSpRawStartDma(1, 0x04001000, M2C_FIELD(&D_800CDF80, M2C_UNK **, 8), M2C_FIELD(&D_800CDF80, s32 *, 0xC)) == -1);
 }
 
-void func_8009C4BC(void) {
+void osSpTaskStartGo(void) {
     do {
 
     } while (__osSpDeviceBusy() != 0);

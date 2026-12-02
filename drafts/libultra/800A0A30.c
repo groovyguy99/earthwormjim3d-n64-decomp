@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_800A2990(s32, u32, s32, u32);              /* extern */
+s32 __divdi3(s32, u32, s32, u32);              /* extern */
 
 void *ldiv(void *arg0, s32 arg1, s32 arg2) {
     s32 sp0;
@@ -21,7 +21,7 @@ void *ldiv(void *arg0, s32 arg1, s32 arg2) {
     return arg0;
 }
 
-void *func_800A0AB4(void *arg0, s32 arg2, u32 arg3, s32 arg4, u32 arg5) {
+void *lldiv(void *arg0, s32 arg2, u32 arg3, s32 arg4, u32 arg5) {
     s32 sp10;
     u32 sp14;
     s32 sp18;
@@ -34,7 +34,7 @@ void *func_800A0AB4(void *arg0, s32 arg2, u32 arg3, s32 arg4, u32 arg5) {
     u32 temp_v1;
     u32 temp_v1_2;
 
-    temp_ret = func_800A2990(arg2, arg3, arg4, arg5);
+    temp_ret = __divdi3(arg2, arg3, arg4, arg5);
     temp_v0 = temp_ret;
     temp_v1 = (u32) (u64) temp_ret;
     temp_lo = arg5 * temp_v1;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-M2C_UNK func_80097D10(void *);                      /* extern */
+M2C_UNK osStartThread(void *);                      /* extern */
 M2C_UNK func_8009E7B0(M2C_UNK, s32);                /* extern */
 s32 func_8009E7F0(s32 *);                           /* extern */
 M2C_UNK func_800A0468(M2C_UNK *, s32, M2C_UNK);     /* extern */
@@ -372,7 +372,7 @@ block_26:
                     func_800A0468(&sp10, 0x10, 1);
                     var_v0 = 1;
                     if (1 != 0) {
-                        func_80097D10(var_s0);
+                        osStartThread(var_s0);
                         var_v0 = 1;
                     }
                 }

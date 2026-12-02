@@ -1,11 +1,11 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", func_800A26B0);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", __utoa_r);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", func_800A2720);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", __cmpdi2);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", func_800A2794);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", __muldi3);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", func_800A27C8);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", __udivmoddi_wide);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", func_800A28C4);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A26B0", __udivmoddi_narrow);

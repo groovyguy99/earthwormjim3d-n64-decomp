@@ -60,7 +60,7 @@ s32 func_8005F4C8(u32 *arg0) {
 
 s32 func_8008A454(s32, s32);                        /* extern */
 void *func_8008A64C(M2C_UNK);                       /* extern */
-M2C_UNK func_800A1A80(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 
 void *func_8005F500(void *arg1) {
     M2C_UNK sp10;
@@ -127,7 +127,7 @@ void *func_8005F500(void *arg1) {
     void *temp_v1_3;
     void *var_a3;
 
-    func_800A1A80(&sp10, 0, 0xD8);
+    memset(&sp10, 0, 0xD8);
     if (M2C_FIELD(arg1, s32 *, 0) < 0) {
         spDC |= 2;
     }

@@ -20,7 +20,7 @@ s32 func_80082D78();                                /* extern */
 M2C_UNK func_8008ADF8(f32 *, void *, f32 *, s32);   /* extern */
 f32 func_8008AF30(f32 *, s32);                      /* extern */
 M2C_UNK func_8008BBF4(s32, M2C_UNK);                /* extern */
-f64 func_800A2190(f64);                             /* extern */
+f64 sqrt(f64);                             /* extern */
 void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 extern void *D_800AF148;

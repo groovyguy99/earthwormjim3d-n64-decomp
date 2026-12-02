@@ -1,20 +1,20 @@
 #include "common.h"
 
-M2C_UNK func_800A27C8();                            /* extern */
-s32 func_800A28C4();                                /* extern */
+M2C_UNK __udivmoddi_wide();                            /* extern */
+s32 __udivmoddi_narrow();                                /* extern */
 
-s32 func_800A2B20(s32 arg2) {
+s32 __umoddi3(s32 arg2) {
     s32 temp_v0;
 
     if (arg2 == 0) {
-        temp_v0 = func_800A28C4();
+        temp_v0 = __udivmoddi_narrow();
         return temp_v0 ^ temp_v0;
     }
-    func_800A27C8();
+    __udivmoddi_wide();
     return M2C_ERROR(/* Read from unset register $a0 */);
 }
 
-u32 func_800A2B60(f64 arg0) {
+u32 __fixdfdi(f64 arg0) {
     f64 sp0;
     s32 temp_a0_4;
     s32 temp_a0_5;

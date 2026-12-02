@@ -11,7 +11,7 @@ M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern
 void *func_800753C8(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_80082DE8(f32, s16, void *, M2C_UNK *); /* extern */
 M2C_UNK func_800883A0(void *, M2C_UNK *, void *);   /* extern */
-s32 func_800A2460(M2C_UNK *, M2C_UNK *);            /* extern */
+s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
 extern M2C_UNK D_800A5300;
 extern u16 D_800A5398;
 extern u16 D_800A54D8;
@@ -693,7 +693,7 @@ loop_2:
                     goto block_11;
                 }
 block_7:
-                if (func_800A2460(var_s0, &D_800BEDA0) == 0) {
+                if (strcmp(var_s0, &D_800BEDA0) == 0) {
                     return 1;
                 }
                 func_8004C164(arg0, *(&D_800A55B0 + var_s1), 0x3F800000, 0x80A0, var_s2 - temp_s3, var_s0);

@@ -19,7 +19,7 @@ s32 func_80082D78();                                /* extern */
 M2C_UNK func_8008ADF8(f32 *, void *, f32 *, s32);   /* extern */
 f32 func_8008AF30(f32 *, s32);                      /* extern */
 M2C_UNK func_8008BBF4(s32, M2C_UNK);                /* extern */
-f64 func_800A2190(f64);                             /* extern */
+f64 sqrt(f64);                             /* extern */
 void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 extern void *D_800AF148;
@@ -300,7 +300,7 @@ f32 func_80002D60(void *arg0) {
     temp_fa0 = (f64) ((temp_fv1 * temp_fv1) + (temp_fv0 * temp_fv0) + (temp_ft0 * temp_ft0));
     var_fv0 = sqrt(temp_fa0);
     if (var_fv0 != var_fv0) {
-        var_fv0 = func_800A2190(temp_fa0);
+        var_fv0 = sqrt(temp_fa0);
     }
     return (f32) var_fv0;
 }
@@ -318,7 +318,7 @@ f32 func_80002DE8(void *arg0) {
     temp_fa0 = (f64) ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
     var_fv0 = sqrt(temp_fa0);
     if (var_fv0 != var_fv0) {
-        var_fv0 = func_800A2190(temp_fa0);
+        var_fv0 = sqrt(temp_fa0);
     }
     return (f32) var_fv0;
 }
@@ -867,7 +867,7 @@ u8 func_800041EC(void *arg0, s32 arg1, f32 arg2) {
             var_ft1 = sqrt(temp_fa0);
             sp40 = temp_ft0;
             if (var_ft1 != var_ft1) {
-                var_ft1 = func_800A2190(temp_fa0);
+                var_ft1 = sqrt(temp_fa0);
             }
             temp_s1 = arg1 & 0xFFFF;
             temp_ft0_2 = (f32) var_ft1 / *(&D_800E748C + (temp_s1 << 5));

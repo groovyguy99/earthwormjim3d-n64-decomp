@@ -1,6 +1,6 @@
 #include "common.h"
 
-u8 *func_800A2570(u8 *arg0, u8 *arg1) {
+u8 *strcpy(u8 *arg0, u8 *arg1) {
     u32 temp_v1;
     u8 *var_a1;
     u8 *var_a1_2;

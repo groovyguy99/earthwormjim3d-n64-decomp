@@ -4,7 +4,7 @@
 s32 __osSpDeviceBusy();                             /* extern */
 extern M2C_UNK D_A0000000;
 
-s32 func_800A0860(u32 arg0, u32 arg1) {
+s32 __osSpRawWriteIo(u32 arg0, u32 arg1) {
     if (__osSpDeviceBusy() != 0) {
         return -1;
     }

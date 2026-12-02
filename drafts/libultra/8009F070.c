@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_800962E0(void *, s32, M2C_UNK);            /* extern */
+s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
 M2C_UNK func_8009E7B0(M2C_UNK, s32);                /* extern */
 s32 func_8009E7F0(M2C_UNK);                         /* extern */
 M2C_UNK func_8009E860(M2C_UNK *, void *, M2C_UNK);  /* extern */
@@ -320,7 +320,7 @@ s32 func_8009F728(void *arg0) {
         sp220 = 0x210;
         sp14 = M2C_FIELD(arg0, u8 *, 4);
         do {
-            var_s0 += func_800962E0(&sp220 + var_s0, 4 - var_s0, 8);
+            var_s0 += __osRdbSend(&sp220 + var_s0, 4 - var_s0, 8);
         } while (var_s0 < 4);
         func_800A0400(&sp10, 0x10, 1);
         D_800D21D0 = func_8009E7F0(0x04080000);

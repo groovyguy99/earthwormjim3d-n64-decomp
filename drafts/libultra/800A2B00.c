@@ -1,12 +1,12 @@
 #include "common.h"
 
-M2C_UNK func_800A27C8();                            /* extern */
-M2C_UNK func_800A28C4();                            /* extern */
+M2C_UNK __udivmoddi_wide();                            /* extern */
+M2C_UNK __udivmoddi_narrow();                            /* extern */
 
-void func_800A2B00(s32 arg2) {
+void __udivdi3(s32 arg2) {
     if (arg2 == 0) {
-        func_800A28C4();
+        __udivmoddi_narrow();
         return;
     }
-    func_800A27C8();
+    __udivmoddi_wide();
 }

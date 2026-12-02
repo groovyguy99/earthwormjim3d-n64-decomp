@@ -16,7 +16,7 @@ M2C_UNK func_800883A0(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
 M2C_UNK func_8008ADF8(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
 M2C_UNK func_8008AEC8(f32 *, void *, f32 *);        /* extern */
 M2C_UNK func_8008AF30(f32 *);                       /* extern */
-M2C_UNK func_800A1A80(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
 s32 func_80062B00(void *arg0, void *arg1, u8 arg2, void *); /* static */
 void func_80062D54(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void func_80062EC0(void *arg0, void *arg1, f32 *arg2, s32); /* static */
@@ -794,7 +794,7 @@ block_150:
                                 sp154 = 0;
                                 sp158 = 0;
                                 func_8008ADF8(&sp90, sp1CC, temp_s1 + 0xBC, var_a3_3);
-                                func_800A1A80(&spE0, 0, 0x40);
+                                memset(&spE0, 0, 0x40);
                                 sp11C = 1.0f;
                                 sp108 = 1.0f;
                                 spF4 = 1.0f;
@@ -999,7 +999,7 @@ block_184:
                 if ((temp_v1_24 != NULL) && ((M2C_FIELD(M2C_FIELD(temp_v0_41, void **, 0x10), u8 *, 0xCC) & 1) || (M2C_FIELD(temp_v1_24, u8 *, 0xC) != 0) || ((temp_v0_42 = M2C_FIELD(temp_v1_24, void **, 8), (temp_v0_42 != NULL)) && (temp_v0_43 = M2C_FIELD(temp_v0_42, void **, 0x10), (temp_v0_43 != NULL)) && (M2C_FIELD(temp_v0_43, u8 *, 0xCC) & 1)))) {
                     temp_s0_7 = *(var_s1_2 + M2C_FIELD(arg0, s32 *, 0x170));
                     temp_s2_5 = *M2C_FIELD(M2C_FIELD(temp_s0_7, void **, 0x1C), void ***, 0x14);
-                    func_800A1A80(&sp160, 0, 0x58);
+                    memset(&sp160, 0, 0x58);
                     sp1B0 = 1.0f;
                     sp19C = 1.0f;
                     sp188 = 1.0f;

@@ -3,17 +3,17 @@
 #include "m2c_macros.h"
 
 extern f64 D_800C41D8;
-extern f64 func_800A1970(f64);
-f64 func_800A2640(M2C_UNK, M2C_UNK *, f32, f64);    /* extern */
-s32 func_800A2B60(f64);                             /* extern */
-f64 func_800A2C80(s32, u32, s32, u32);              /* extern */
-f64 func_800A2F70(M2C_UNK, s32 *);                  /* extern */
+extern f64 log(f64);
+f64 __math_error(M2C_UNK, M2C_UNK *, f32, f64);    /* extern */
+s32 __fixdfdi(f64);                             /* extern */
+f64 __floatdidf(s32, u32, s32, u32);              /* extern */
+f64 frexp(M2C_UNK, s32 *);                  /* extern */
 extern M2C_UNK D_800B0FC0;
-extern s32 func_800A1A80();
+extern s32 memset();
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", func_800A1880);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", __log_kernel);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", func_800A1970);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", log);
 
 __asm__(
     ".section .rodata\n"
@@ -24,12 +24,12 @@ __asm__(
     ".section .text\n"
 );
 
-f64 func_800A1A58(f64 arg0) {
-    return func_800A1970(arg0) * D_800C41D8;
+f64 log10(f64 arg0) {
+    return log(arg0) * D_800C41D8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", func_800A1A80);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", memset);
 
-void func_800A1B20(s32 arg0, s32 arg1, s32 arg2) {
-    func_800A1A80(arg0, arg2, arg1);
+void __memset_rev(s32 arg0, s32 arg1, s32 arg2) {
+    memset(arg0, arg2, arg1);
 }

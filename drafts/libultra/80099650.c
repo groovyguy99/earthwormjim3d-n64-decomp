@@ -6,8 +6,8 @@ M2C_UNK __osSetFpcCsr(M2C_UNK);                     /* extern */
 M2C_UNK __osSetSR(s32);                             /* extern */
 s32 __osSiRawReadIo(s32, s32 *);                    /* extern */
 s32 __osSiRawWriteIo(M2C_UNK, s32);                 /* extern */
-M2C_UNK func_80096580(M2C_UNK *, M2C_UNK);          /* extern */
-s32 func_800A2B00(s32, u32, M2C_UNK, M2C_UNK);      /* extern */
+M2C_UNK bzero(M2C_UNK *, M2C_UNK);          /* extern */
+s32 __udivdi3(s32, u32, M2C_UNK, M2C_UNK);      /* extern */
 M2C_UNK osInvalICache(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK osMapTLBRdb();                              /* extern */
 M2C_UNK osUnmapTLBAll();                            /* extern */
@@ -40,9 +40,9 @@ extern s8 D_800E0347;
 extern s8 D_800E0348;
 extern s32 D_BFF00000;
 extern s32 D_BFF00004;
-extern M2C_UNK func_80099A50;
+extern M2C_UNK __osException;
 
-void func_80099650(void) {
+void osInitialize(void) {
     s32 sp10;
     s32 *var_v1;
     s32 temp_ret;
@@ -63,33 +63,33 @@ void func_80099650(void) {
     do {
 
     } while (__osSiRawWriteIo(0x1FC007FC, sp10 | 8) != 0);
-    D_80000000 = M2C_FIELD(&func_80099A50, s32 *, 0);
-    D_80000000 = M2C_FIELD(&func_80099A50, s32 *, 4);
-    D_80000000 = M2C_FIELD(&func_80099A50, s32 *, 8);
-    D_80000000 = M2C_FIELD(&func_80099A50, s32 *, 0xC);
-    M2C_FIELD((void *)0x80000080, s32 *, 0) = (s32) M2C_FIELD(&func_80099A50, s32 *, 0);
-    M2C_FIELD((void *)0x80000080, s32 *, 4) = (s32) M2C_FIELD(&func_80099A50, s32 *, 4);
-    M2C_FIELD((void *)0x80000080, s32 *, 8) = (s32) M2C_FIELD(&func_80099A50, s32 *, 8);
-    M2C_FIELD((void *)0x80000080, s32 *, 0xC) = (s32) M2C_FIELD(&func_80099A50, s32 *, 0xC);
-    M2C_FIELD((void *)0x80000100, s32 *, 0) = (s32) M2C_FIELD(&func_80099A50, s32 *, 0);
-    M2C_FIELD((void *)0x80000100, s32 *, 4) = (s32) M2C_FIELD(&func_80099A50, s32 *, 4);
-    M2C_FIELD((void *)0x80000100, s32 *, 8) = (s32) M2C_FIELD(&func_80099A50, s32 *, 8);
-    M2C_FIELD((void *)0x80000100, s32 *, 0xC) = (s32) M2C_FIELD(&func_80099A50, s32 *, 0xC);
-    M2C_FIELD((void *)0x80000180, s32 *, 0) = (s32) M2C_FIELD(&func_80099A50, s32 *, 0);
-    M2C_FIELD((void *)0x80000180, s32 *, 4) = (s32) M2C_FIELD(&func_80099A50, s32 *, 4);
-    M2C_FIELD((void *)0x80000180, s32 *, 8) = (s32) M2C_FIELD(&func_80099A50, s32 *, 8);
-    M2C_FIELD((void *)0x80000180, s32 *, 0xC) = (s32) M2C_FIELD(&func_80099A50, s32 *, 0xC);
+    D_80000000 = M2C_FIELD(&__osException, s32 *, 0);
+    D_80000000 = M2C_FIELD(&__osException, s32 *, 4);
+    D_80000000 = M2C_FIELD(&__osException, s32 *, 8);
+    D_80000000 = M2C_FIELD(&__osException, s32 *, 0xC);
+    M2C_FIELD((void *)0x80000080, s32 *, 0) = (s32) M2C_FIELD(&__osException, s32 *, 0);
+    M2C_FIELD((void *)0x80000080, s32 *, 4) = (s32) M2C_FIELD(&__osException, s32 *, 4);
+    M2C_FIELD((void *)0x80000080, s32 *, 8) = (s32) M2C_FIELD(&__osException, s32 *, 8);
+    M2C_FIELD((void *)0x80000080, s32 *, 0xC) = (s32) M2C_FIELD(&__osException, s32 *, 0xC);
+    M2C_FIELD((void *)0x80000100, s32 *, 0) = (s32) M2C_FIELD(&__osException, s32 *, 0);
+    M2C_FIELD((void *)0x80000100, s32 *, 4) = (s32) M2C_FIELD(&__osException, s32 *, 4);
+    M2C_FIELD((void *)0x80000100, s32 *, 8) = (s32) M2C_FIELD(&__osException, s32 *, 8);
+    M2C_FIELD((void *)0x80000100, s32 *, 0xC) = (s32) M2C_FIELD(&__osException, s32 *, 0xC);
+    M2C_FIELD((void *)0x80000180, s32 *, 0) = (s32) M2C_FIELD(&__osException, s32 *, 0);
+    M2C_FIELD((void *)0x80000180, s32 *, 4) = (s32) M2C_FIELD(&__osException, s32 *, 4);
+    M2C_FIELD((void *)0x80000180, s32 *, 8) = (s32) M2C_FIELD(&__osException, s32 *, 8);
+    M2C_FIELD((void *)0x80000180, s32 *, 0xC) = (s32) M2C_FIELD(&__osException, s32 *, 0xC);
     osWritebackDCache(0x80000000, 0x190, 0x80000180);
     osInvalICache(0x80000000, 0x190);
     func_8009998C();
     osUnmapTLBAll();
     osMapTLBRdb();
     temp_a1 = D_800B0A64 * 3;
-    temp_ret = func_800A2B00(((D_800B0A60 * 2) | ((u32) D_800B0A64 >> 0x1F)) + D_800B0A60 + (temp_a1 < (u32) D_800B0A64), temp_a1, 0, 4);
+    temp_ret = __udivdi3(((D_800B0A60 * 2) | ((u32) D_800B0A64 >> 0x1F)) + D_800B0A60 + (temp_a1 < (u32) D_800B0A64), temp_a1, 0, 4);
     D_800B0A60 = temp_ret;
     D_800B0A64 = (u32) (u64) temp_ret;
     if (D_8000030C == 0) {
-        func_80096580(&D_8000031C, 0x40);
+        bzero(&D_8000031C, 0x40);
     }
     switch (D_80000300) {                           /* irregular */
     case 0:

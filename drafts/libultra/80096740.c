@@ -1,15 +1,15 @@
 #include "common.h"
 
-s32 func_800962E0(u8 *, s32, M2C_UNK);              /* extern */
-M2C_UNK func_8009B5D0(s32 (*)(u8 *, s32), M2C_UNK, s32, s32 *); /* extern */
-s32 func_80096A24(u8 *arg1, s32 arg2);              /* static */
+s32 __osRdbSend(u8 *, s32, M2C_UNK);              /* extern */
+M2C_UNK _Printf(s32 (*)(u8 *, s32), M2C_UNK, s32, s32 *); /* extern */
+s32 proutSyncPrintf(u8 *arg1, s32 arg2);              /* static */
 extern s32 *D_800AF840;
 extern s32 *D_800AF844;
 extern s32 *D_800AF848;
 extern s32 D_800AF84C;
 extern s32 D_800D27B4;
 
-s32 func_80096740(u8 *arg1, s32 arg2) {
+s32 is_proutSyncPrintf(u8 *arg1, s32 arg2) {
     s32 temp_v0;
     s32 temp_v0_2;
     s32 var_t1;
@@ -108,24 +108,24 @@ loop_33:
     return 1;
 }
 
-void func_80096978(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void osSyncPrintf(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 (*var_a0)(u8 *, s32);
 
     if (D_800D27B4 != 0) {
-        var_a0 = func_80096740;
+        var_a0 = is_proutSyncPrintf;
     } else {
-        var_a0 = func_80096A24;
+        var_a0 = proutSyncPrintf;
     }
-    func_8009B5D0(var_a0, 0, arg0, &arg1);
+    _Printf(var_a0, 0, arg0, &arg1);
 }
 
-void func_800969DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void isPrintf(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (D_800D27B4 != 0) {
-        func_8009B5D0(func_80096740, 0, arg0, &arg1);
+        _Printf(is_proutSyncPrintf, 0, arg0, &arg1);
     }
 }
 
-s32 func_80096A24(u8 *arg1, u32 arg2) {
+s32 proutSyncPrintf(u8 *arg1, u32 arg2) {
     u32 var_s0;
     u8 *var_a0;
 
@@ -133,7 +133,7 @@ s32 func_80096A24(u8 *arg1, u32 arg2) {
     if (arg2 != 0) {
         var_a0 = arg1;
         do {
-            var_s0 += func_800962E0(var_a0, arg2 - var_s0, 1);
+            var_s0 += __osRdbSend(var_a0, arg2 - var_s0, 1);
             var_a0 = &arg1[var_s0];
         } while (var_s0 < arg2);
     }

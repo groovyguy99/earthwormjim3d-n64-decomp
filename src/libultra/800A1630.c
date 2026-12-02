@@ -1,9 +1,9 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", func_800A1630);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", __dtrunc);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", func_800A16B8);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", fmod);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", func_800A1714);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", ceil);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", func_800A1790);
+INCLUDE_ASM("asm/nonmatchings/libultra/800A1630", floor);

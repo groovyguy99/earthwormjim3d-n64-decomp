@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_80096C00(s32, M2C_UNK *, M2C_UNK);     /* extern */
-s32 func_800979B0(M2C_UNK, M2C_UNK *);              /* extern */
+M2C_UNK osRecvMesg(s32, M2C_UNK *, M2C_UNK);     /* extern */
+s32 __osSiRawStartDma(M2C_UNK, M2C_UNK *);              /* extern */
 void func_8009CD70(s32 arg0, s8 arg1);              /* static */
 void func_8009CE04(s32 arg0, M2C_UNK *arg1);        /* static */
 extern s8 D_800B0C94;
@@ -17,10 +17,10 @@ s32 func_8009CC80(s32 arg0, s32 arg1) {
 
     D_800B0C94 = 0xFA;
     func_8009CD70(arg1, 0);
-    func_800979B0(1, &D_800E9D50);
-    func_80096C00(arg0, &sp18, 1);
-    temp_s0 = func_800979B0(0, &D_800E9D50);
-    func_80096C00(arg0, &sp18, 1);
+    __osSiRawStartDma(1, &D_800E9D50);
+    osRecvMesg(arg0, &sp18, 1);
+    temp_s0 = __osSiRawStartDma(0, &D_800E9D50);
+    osRecvMesg(arg0, &sp18, 1);
     func_8009CE04(arg1, &sp10);
     if (!(sp12 & 1) || (var_v0 = 2, ((sp12 & 2) == 0))) {
         if (((u16) sp12 & 0x1FF) != 0x100) {

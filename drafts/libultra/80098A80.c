@@ -6,7 +6,7 @@ extern void *D_800B0B90;
 extern void *D_800B0B94;
 extern s32 D_A4400000;
 
-void func_80098A80(void) {
+void __osViSwapContext(void) {
     f32 temp_fv1;
     f64 var_ft0;
     s32 temp_s1;

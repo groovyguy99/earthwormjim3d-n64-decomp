@@ -88,33 +88,33 @@ M2C_UNK func_8008AA90(M2C_UNK *, s32, void *);      /* extern */
 M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK func_8008AF30(f32 *);                       /* extern */
 M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
-s32 func_80090590(s32);                             /* extern */
-M2C_UNK func_80090630(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+s32 osSetIntMask(s32);                             /* extern */
+M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK func_80095B40(f32 *, f64, f32 *, s32);      /* extern */
 M2C_UNK func_80095BD8(f32 *, M2C_UNK);              /* extern */
-M2C_UNK func_8009667C(s32, s32, s32);               /* extern */
-M2C_UNK func_80096978();
-M2C_UNK func_80096A90(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_80096C00(M2C_UNK *, s16 **, M2C_UNK);  /* extern */
-M2C_UNK func_80096E60(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_80096F10(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80097058(M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
-s32 func_80097140(M2C_UNK *);                       /* extern */
-M2C_UNK func_80097B50(M2C_UNK *, M2C_UNK, void (*)(s32), s32, M2C_UNK *, s32); /* extern */
-M2C_UNK func_80097C40(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_80097D10(M2C_UNK *);                   /* extern */
-u64 func_80097EC0();                                /* extern */
-M2C_UNK func_800984D0(M2C_UNK);                     /* extern */
-M2C_UNK func_80098810(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80098870(M2C_UNK *);                   /* extern */
-M2C_UNK func_800988C0(M2C_UNK);                     /* extern */
-M2C_UNK func_80098A30(s32 *);                       /* extern */
-M2C_UNK func_80099650();                            /* extern */
-M2C_UNK func_800A1A80(s32 *, M2C_UNK, s32);         /* extern */
-M2C_UNK func_800A1D14(M2C_UNK);                     /* extern */
-M2C_UNK func_800A2570(s32, s32);                    /* extern */
-M2C_UNK func_800A2720(u64, u32, M2C_UNK, M2C_UNK);  /* extern */
-u64 func_800A2B00(s32, s32, M2C_UNK, M2C_UNK);      /* extern */
+M2C_UNK memcpy(s32, s32, s32);               /* extern */
+M2C_UNK osSyncPrintf();
+M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, s16 **, M2C_UNK);  /* extern */
+M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK osCreateScheduler(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK osScAddClient(M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
+s32 osScGetCmdQ(M2C_UNK *);                       /* extern */
+M2C_UNK osCreateThread(M2C_UNK *, M2C_UNK, void (*)(s32), s32, M2C_UNK *, s32); /* extern */
+M2C_UNK osSetThreadPri(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
+u64 osGetTime();                                /* extern */
+M2C_UNK osCreateViManager(M2C_UNK);                     /* extern */
+M2C_UNK osViSetEvent(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK osViSetMode(M2C_UNK *);                   /* extern */
+M2C_UNK osViSetSpecialFeatures(M2C_UNK);                     /* extern */
+M2C_UNK osViSwapBuffer(s32 *);                       /* extern */
+M2C_UNK osInitialize();                            /* extern */
+M2C_UNK memset(s32 *, M2C_UNK, s32);         /* extern */
+M2C_UNK srand(M2C_UNK);                     /* extern */
+M2C_UNK strcpy(s32, s32);                    /* extern */
+M2C_UNK __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);  /* extern */
+u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);      /* extern */
 void func_80084CA0(s32 arg0);                       /* static */
 void func_800870D4(s32 arg0);                       /* static */
 void func_800879F0();                               /* static */
@@ -285,7 +285,7 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_800849C4);
 
 void func_80084A34(void) {
     if (D_80000300 == 0) {
-        func_800A1A80(D_800D2968, 0, D_800AF142 * (D_800AF144 << 2));
+        memset(D_800D2968, 0, D_800AF142 * (D_800AF144 << 2));
         if (D_800AF146 != 0) {
             D_800AFFE0 = D_800DFE48;
             D_800AFFDC = D_800E9938;
@@ -457,12 +457,12 @@ __asm__(
 void func_80089214(s32 arg0, s32 arg1[4][4]) {
     s32 i, j;
 
-    func_80096978(&D_800C3900, arg0);
+    osSyncPrintf(&D_800C3900, arg0);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            func_80096978(D_800C3908, arg1[i][j]);
+            osSyncPrintf(D_800C3908, arg1[i][j]);
         }
-        func_80096978(&D_800C3910);
+        osSyncPrintf(&D_800C3910);
     }
 }
 

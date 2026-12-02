@@ -22,8 +22,8 @@ M2C_UNK func_80095250(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK func_800952F0(M2C_UNK *, void *, u8);       /* extern */
 f32 func_80095B30(f32);                             /* extern */
 f32 func_80096140(f32);                             /* extern */
-M2C_UNK func_80096978(M2C_UNK *, s32);              /* extern */
-M2C_UNK func_800A1A80(void *, M2C_UNK, s32);        /* extern */
+M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
+M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
 void func_8008A408();                               /* static */
 void func_8008B45C(s32 arg0, u16 arg1);             /* static */
@@ -702,7 +702,7 @@ void *func_8008A454(s32 arg0) {
 
     var_s1 = arg0;
     if (D_800AF20C != 0) {
-        func_80096978("Reserve %d\n", var_s1);
+        osSyncPrintf("Reserve %d\n", var_s1);
     }
     var_a1 = D_800AF204;
     if (var_a1 == 0) {
@@ -716,7 +716,7 @@ void *func_8008A454(s32 arg0) {
             var_s1 = (var_s1 + 4) - temp_v1;
             var_s0 = (var_s0 + 4) - temp_v1;
         }
-        func_800A1A80(D_800DFB00 + &D_80165800, 0, var_s1);
+        memset(D_800DFB00 + &D_80165800, 0, var_s1);
         temp_a1 = &(&D_800DFB00)[D_800AF204];
         *temp_a1 += var_s1;
         temp_a0 = &(&D_800E0528)[D_800AF204];
@@ -740,7 +740,7 @@ block_12:
         var_s0_2 -= temp_v0;
     }
     temp_s0 = var_s0_2 + &D_80165800;
-    func_800A1A80(temp_s0, 0, var_s1);
+    memset(temp_s0, 0, var_s1);
     temp_v1_2 = &temp_s2[D_800AF204];
     *temp_v1_2 -= var_s1;
     temp_a1_3 = &(&D_800E0528)[D_800AF204];
@@ -770,7 +770,7 @@ void *func_8008A64C(s32 arg0) {
 
     var_s1 = arg0;
     if (D_800AF20C != 0) {
-        func_80096978("Reserve aligned %d\n", var_s1);
+        osSyncPrintf("Reserve aligned %d\n", var_s1);
     }
     var_a1 = D_800AF204;
     if (var_a1 == 0) {
@@ -784,7 +784,7 @@ void *func_8008A64C(s32 arg0) {
             var_s1 = (var_s1 + 8) - temp_v1;
             var_s0 = (var_s0 + 8) - temp_v1;
         }
-        func_800A1A80(D_800DFB00 + &D_80165800, 0, var_s1);
+        memset(D_800DFB00 + &D_80165800, 0, var_s1);
         temp_a1 = &(&D_800DFB00)[D_800AF204];
         *temp_a1 += var_s1;
         temp_a0 = &(&D_800E0528)[D_800AF204];
@@ -808,7 +808,7 @@ block_12:
         var_s0_2 -= temp_v0;
     }
     temp_s0 = var_s0_2 + &D_80165800;
-    func_800A1A80(temp_s0, 0, var_s1);
+    memset(temp_s0, 0, var_s1);
     temp_v1_2 = &temp_s2[D_800AF204];
     *temp_v1_2 -= var_s1;
     temp_a1_3 = &(&D_800E0528)[D_800AF204];
