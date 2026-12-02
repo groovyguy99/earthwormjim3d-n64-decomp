@@ -108,4 +108,13 @@ s32 func_8008FF14(void) {
     return m;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008F6B0", func_8008FF58);
+s32 func_8008FF58(s32 arg0) {
+    s32 t;
+    if (arg0 >= D_800AF4E0) {
+        return 1;
+    }
+    func_8008FBCC((&D_800AF4E4)[arg0]);
+    t = M2C_FIELD(D_800E9A9C, s32 *, 0x34);
+    func_80093CE4(t + 0x20, 1, t);
+    return 0;
+}

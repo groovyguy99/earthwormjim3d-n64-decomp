@@ -104,6 +104,7 @@ def split_draft(txt):
             continue
         funcs.append((name, txt[pos:end.end()]))
     # strip any stray function bodies out of the header, keep only declarations
+    header = re.sub(r"^[A-Za-z_][^;\n]*\)\s*\{.*?^\}\s*$", "", header, flags=re.M | re.S)
     return header, funcs
 
 
