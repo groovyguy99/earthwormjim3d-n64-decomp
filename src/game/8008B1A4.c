@@ -30,7 +30,7 @@ M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
 s32 *amMalloc(s32);                            /* extern */
 M2C_UNK amHeapUsed();                            /* extern */
-M2C_UNK amSetup(void *, s8 *, M2C_UNK);       /* extern */
+M2C_UNK memmove(void *, s8 *, M2C_UNK);       /* extern */
 M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
 M2C_UNK amGetOutputRate(s32);                         /* extern */
 M2C_UNK amFxChange(s32);                         /* extern */
@@ -418,7 +418,7 @@ s32 snd_cmdq_push(s8 *arg0) {
     if (next == D_800CB1E4) {
         return 0;
     }
-    amSetup((u8 *)D_800CB1F0 + D_800CB1E8 * 8, arg0, 8);
+    memmove((u8 *)D_800CB1F0 + D_800CB1E8 * 8, arg0, 8);
     D_800CB1E8 = next;
     return 1;
 }

@@ -11,7 +11,7 @@ M2C_UNK debug_printf();
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
 s32 *amMalloc(s32);                            /* extern */
 M2C_UNK amHeapUsed();                            /* extern */
-M2C_UNK amSetup(void *, s8 *, M2C_UNK);       /* extern */
+M2C_UNK memmove(void *, s8 *, M2C_UNK);       /* extern */
 M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
 M2C_UNK amGetOutputRate(s32);                         /* extern */
 M2C_UNK amFxChange(s32);                         /* extern */

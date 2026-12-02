@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+
+
 void amBzero();
 M2C_UNK alHeapInit(s32 *, s32, s8);              /* extern */
 M2C_UNK alHeapDBAlloc(M2C_UNK, M2C_UNK, s32 *, M2C_UNK, s32); /* extern */
@@ -37,4 +39,16 @@ void amBzero(s8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008EB30", amSetup);
+void memmove(u8 *dst, u8 *src, s32 n) {
+    if (src < dst) {
+        dst += n;
+        src += n;
+        for (n--; n != -1; n--) {
+            *--dst = *--src;
+        }
+    } else {
+        for (n--; n != -1; n--) {
+            *dst++ = *src++;
+        }
+    }
+}

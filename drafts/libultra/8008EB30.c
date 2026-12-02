@@ -38,7 +38,7 @@ void amBzero(s8 *arg0, s8 arg1, s32 arg2) {
     }
 }
 
-void amSetup(u32 arg0, u32 arg1, s32 arg2) {
+void memmove(u32 arg0, u32 arg1, s32 arg2) {
     s32 var_a2;
     s32 var_a2_2;
     u32 var_a0;
