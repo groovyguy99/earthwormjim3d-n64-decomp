@@ -42,13 +42,31 @@ typedef struct {
 } ScRtSched;
 
 void __scHandleRetrace(ScRtSched *arg0);                     /* static */
-void __scHandleRSP(void *arg0);                     /* static */
-void __scHandleRDP(void *arg0);                     /* static */
 void __scYield(void *arg0);                     /* static */
 extern s32 D_800AF864;
 extern s32 D_800AF868;
 extern s32 D_800AF86C;
 extern M2C_UNK D_800AF8D0;
+typedef struct ScHTask {
+    struct ScHTask *next;
+    u32 state;
+    u32 flags;
+    void *framebuffer;
+    u32 list;
+    u8 pad0[0x44];
+    u64 startTime;
+    u64 totalTime;
+} ScHTask;
+typedef struct {
+    u8 pad[0x268];
+    ScHTask *gfxListHead;
+    ScHTask *audioListTail;
+    ScHTask *gfxListTail;
+    ScHTask *curRSPTask;
+    ScHTask *curRDPTask;
+} ScHSched;
+void __scHandleRSP(ScHSched *sc);
+void __scHandleRDP(ScHSched *sc);
 typedef struct {
     void *next;
     u32 state;
@@ -165,9 +183,49 @@ void __scHandleRetrace(ScRtSched *sc) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scHandleRSP);
+void __scHandleRSP(ScHSched *sc) {
+    ScHTask *t;
+    ScHTask *sp = 0;
+    ScHTask *dp = 0;
+    s32 state;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scHandleRDP);
+    t = sc->curRSPTask;
+    sc->curRSPTask = 0;
+    if ((t->state & 0x10) && osSpTaskYielded(&t->list)) {
+        t->state |= 0x20;
+        t->totalTime += osGetTime() - t->startTime;
+        if ((t->flags & 7) == 3) {
+            t->next = sc->gfxListHead;
+            sc->gfxListHead = t;
+            if (sc->gfxListTail == 0) {
+                sc->gfxListTail = t;
+            }
+        }
+    } else {
+        t->state &= ~2;
+        __scTaskComplete(sc, t);
+    }
+    state = ((sc->curRSPTask == 0) << 1) | (sc->curRDPTask == 0);
+    if (__scSchedule(sc, &sp, &dp, state) != state) {
+        __scExec(sc, sp, dp);
+    }
+}
+
+void __scHandleRDP(ScHSched *sc) {
+    ScHTask *t;
+    ScHTask *sp = 0;
+    ScHTask *dp = 0;
+    s32 state;
+
+    t = sc->curRDPTask;
+    sc->curRDPTask = 0;
+    t->state &= ~1;
+    __scTaskComplete(sc, t);
+    state = ((sc->curRSPTask == 0) << 1) | (sc->curRDPTask == 0);
+    if (__scSchedule(sc, &sp, &dp, state) != state) {
+        __scExec(sc, sp, dp);
+    }
+}
 
 s32 __scTaskReady(s32 arg0) {
     s32 temp_s0;
