@@ -18,6 +18,11 @@ srcs = {}
 for p in glob.glob("src/**/*.c", recursive=True):
     for n in re.findall(r'^INCLUDE_ASM\("[^"]+", (\w+)\);$', open(p).read(), re.M):
         srcs[n] = p
+DH = {}
+for p in glob.glob("drafts/**/*.c", recursive=True):
+    h, fs = aml.split_draft(open(p).read())
+    for fn, _b in fs:
+        DH[fn] = h
 done = 0
 for n in names:
     if n not in srcs:
@@ -46,7 +51,8 @@ for n in names:
                        if not (re.match(r"^[A-Za-z_]", l) and l.rstrip().split("/*")[0].rstrip().endswith(";")
                                and not l.startswith("INCLUDE_") and
                                any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in declared)))
-    aml.drafts[n] = ("\n".join(decls), body)
+    base = DH.get(n, "")
+    aml.drafts[n] = (base + "\n" + "\n".join(decls), body)
     new = aml.apply(pruned, [n])
     open(path, "w").write(new)
     if not aml.compiles(path):

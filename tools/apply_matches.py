@@ -72,7 +72,7 @@ def apply(txt, names):
     defined = set(names) | set(re.findall(r"^\w[^;\n]*\b(func_[0-9A-F]{8})\s*\([^;\n]*\)\s*\{", txt, re.M))
     existing = set(l.strip() for l in txt.splitlines())
     decls = []
-    declared = set(re.findall(r"\b(func_[0-9A-F]{8}|D_[0-9A-F]{8})\s*[\(\[;]", "\n".join(l for l in txt.splitlines() if l.rstrip().endswith(";"))))
+    declared = set(re.findall(r"\b(func_[0-9A-F]{8}|D_[0-9A-F]{8})\s*[\(\[;]", "\n".join(l for l in txt.splitlines() if l.rstrip().endswith(";") and re.match(r"[A-Za-z_]", l) and not l.startswith("INCLUDE_"))))
     for n in names:
         for line in drafts[n][0].splitlines():
             s = line.strip()

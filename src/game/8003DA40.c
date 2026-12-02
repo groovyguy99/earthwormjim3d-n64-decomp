@@ -2,6 +2,16 @@
 
 #include "m2c_macros.h"
 
+extern f32 D_800D3C00;
+extern f32 D_800D3BF0;
+extern f32 D_800D3BEC;
+extern f32 D_800D3BFC;
+extern f32 D_800D3BF4;
+extern f32 D_800D3BF8;
+extern f32 D_800D3C0C;
+extern s8 D_800D3C10;
+extern s32 D_800A9CB8;
+
 extern s16 D_800D9CF4;
 extern s8 D_800D9C7C;
 extern s32 D_800D9C80;
@@ -85,7 +95,23 @@ s32 func_8004031C(s32 arg0) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8004032C);
+s32 func_8004032C(s32 arg0, s32 arg1, f32 *arg2) {
+    f32 temp_fv0;
+
+    *arg2 *= 0.01f;
+    D_800D3C00 = 1.0f;
+    D_800D3BF0 = 1.0f;
+    D_800D3BEC = 1.0f;
+    D_800D3BFC = 1.0f;
+    D_800D3BF4 = 1.0f;
+    temp_fv0 = *arg2;
+    D_800D3C10 = 0;
+    D_800D3BF8 = temp_fv0;
+    D_800D3C0C = temp_fv0;
+    func_8005EB58();
+    func_8008BB1C(D_800A9CB8, (s32) (D_800D3C0C * 127.0f));
+    return arg0;
+}
 
 s32 func_800403EC(s32 arg0, s32 arg1, s32 *arg2) {
     func_80074BD8(&D_800D3720, *arg2);
