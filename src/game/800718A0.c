@@ -81,7 +81,18 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072520);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072628);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072764);
+s32 func_80072764(s32 *arg0, s32 arg1, s32 arg2) {
+    s32 i = 0;
+    s32 r;
+
+    do {
+        if (arg0[i * 10 + 3] == arg1 && arg0[i * 10 + 7] == arg2) {
+            return 1;
+        }
+        i++;
+    } while ((r = i < 10));
+    return r;
+}
 
 s32 func_8007279C(void *arg0, s32 arg1) {
     s32 temp_v0;

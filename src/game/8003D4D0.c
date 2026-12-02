@@ -66,7 +66,12 @@ void func_8003D894(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, u16 *, 6) = (u16) (M2C_FIELD(arg0, u16 *, 6) + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D8D4);
+s32 func_8003D8D4(u8 *arg0) {
+    u16 n = *(u16 *)(arg0 + 6);
+    s32 one = 1;
+    *(u16 *)(arg0 + 6) = n + 1;
+    return (*(*(u8 **)arg0 + ((s32)((u16)(n + 1) - 1) >> 3)) & (one << (n & 7))) != 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D910);
 
