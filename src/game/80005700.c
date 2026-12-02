@@ -25,7 +25,18 @@ void func_80005700(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80005700", func_8000570C);
 
-INCLUDE_ASM("asm/nonmatchings/game/80005700", func_8000577C);
+void func_8000577C(s32 arg0) {
+    s32 temp_v0;
+    u32 temp_a1;
+
+    temp_a1 = D_800C51F0 & 0xFFFF;
+    if (temp_a1 < 0x64U) {
+        temp_v0 = temp_a1 * 9;
+        *(&D_800C4400 + temp_v0) = 0;
+        D_800C51F0 += 1;
+        *(&D_800C43E0 + temp_v0) = arg0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80005700", func_800057C8);
 

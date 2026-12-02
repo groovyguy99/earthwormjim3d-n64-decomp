@@ -37,6 +37,12 @@ if os.path.exists("work/scan_fixed.json"):
     header = json.load(open("work/scan_fixed.json")).get(args.func, header)
 if args.cand:
     txt = open(args.cand).read()
+    if not txt.startswith("//full") and header:
+        # drop header prototypes of anything the candidate defines (its signature may differ)
+        defined = set(re.findall(r"^[A-Za-z_][\w \*]*?\b(\w+)\s*\([^;]*\)\s*\{", txt, re.M))
+        defined |= {m for m in re.findall(r"^(?!typedef)[A-Za-z_][^;{(=]*?\b(\w+)\s*(?:\(|\[|;)", re.sub(r"\{[^{}]*\}\s*(?=\w)", "", txt), re.M)}
+        header = "\n".join(l for l in header.splitlines()
+                           if not (l.rstrip().endswith(";") or "/*" in l) or not any(re.search(rf"\b{d}\s*[\(\[;]", l) for d in defined))
     src = txt if txt.startswith("//full") else (header or "") + "\n" + txt
 else:
     src = header + "\n" + body
@@ -71,7 +77,7 @@ for j in range(n):
     a = int.from_bytes(orig[j*4:j*4+4], "big") if j*4 < len(orig) else None
     b = int.from_bytes(blob[j*4:j*4+4], "big") if j*4 < len(blob) else None
     m = masks[j] if j < len(masks) else 0xFFFFFFFF
-    same = a is not None and b is not None and (a & m) == (b & m)
+    same = (a is not None and b is not None and (a & m) == (b & m)) or (b is None and a == 0)  # tail nop = unit padding
     diff += not same
     rows.append(f"{'  ' if same else '!!'} {j*4:04x}  {(lo[j] if j < len(lo) else ''):<36} {lb[j] if j < len(lb) else ''}")
 if not args.q or diff:

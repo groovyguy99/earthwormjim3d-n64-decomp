@@ -149,7 +149,9 @@ INCLUDE_ASM("asm/nonmatchings/game/80081200", func_8008177C);
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", func_8008196C);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", func_800819AC);
+void func_800819AC(s32 arg0) {
+    *(u64 *)((u8 *)&D_800D3FA0 + (arg0 << 5)) = ((u64 (*)(void))func_80097EC0)();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", func_800819EC);
 

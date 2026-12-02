@@ -156,7 +156,17 @@ void func_8000C4EC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000C518);
+void func_8000C518(s32 *arg0) {
+    s32 *var_a0;
+
+    var_a0 = arg0;
+    if (*var_a0 != 0) {
+        do {
+            M2C_FIELD(var_a0, s32 *, 0xC) = 0;
+            var_a0 += 4;
+        } while (*var_a0 != 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000C540);
 

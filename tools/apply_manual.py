@@ -33,8 +33,15 @@ for n in names:
     body = txt[m.start():].strip()
     path = srcs[n]
     old = open(path).read()
+    # names the manual file (re)declares: drop the src file's own declarations of them
+    declared = {x for d in decls if not d.startswith(("typedef", "#"))
+                for x in re.findall(r"\b(\w+)\s*(?:\(|\[|;)", re.sub(r"\{[^{}]*\}", "", d))[:1]}
+    pruned = "\n".join(l for l in old.split("\n")
+                       if not (re.match(r"^[A-Za-z_]", l) and l.rstrip().split("/*")[0].rstrip().endswith(";")
+                               and not l.startswith("INCLUDE_") and
+                               any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in declared)))
     aml.drafts[n] = ("\n".join(decls), body)
-    new = aml.apply(old, [n])
+    new = aml.apply(pruned, [n])
     open(path, "w").write(new)
     if not aml.compiles(path):
         open(path, "w").write(old)
