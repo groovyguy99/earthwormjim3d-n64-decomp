@@ -3,8 +3,8 @@
 M2C_UNK func_8005E7E8();                            /* extern */
 M2C_UNK func_8005E820();                            /* extern */
 M2C_UNK func_8005E84C(s32);                         /* extern */
-s32 func_80082CB8(M2C_UNK);                         /* extern */
-s32 func_80082D78();                                /* extern */
+s32 rand_range(M2C_UNK);                         /* extern */
+s32 rand_byte();                                /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 M2C_UNK snd_set_master_volume(M2C_UNK, s32);                /* extern */
 s32 snd_play_sfx(s32, s32, s32, u8, s32);          /* extern */
@@ -1953,7 +1953,7 @@ void func_800749EC(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s32 *, 0xFC) < 0x14) {
         temp_s1 = M2C_FIELD(arg0, u8 *, 0x4C5);
         if (temp_s1 == 1) {
-            temp_v1 = func_80082D78() & 3;
+            temp_v1 = rand_byte() & 3;
             if (temp_v1 != temp_s1) {
                 switch (temp_v1) {                  /* irregular */
                 case 0:
@@ -2181,7 +2181,7 @@ void func_80074F64(s32 arg0, f32 *arg1, u32 arg2, s32 arg3) {
         if (arg0 == 2) {
             var_s5 = 0x117;
         }
-        var_s7 = func_80082CB8(0xA) + 0x5F;
+        var_s7 = rand_range(0xA) + 0x5F;
     }
     if (arg1 != NULL) {
         if (arg2 != 2) {

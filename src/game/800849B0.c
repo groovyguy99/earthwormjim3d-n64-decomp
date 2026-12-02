@@ -70,10 +70,10 @@ M2C_UNK func_80074D4C(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80074DD0(u8);                          /* extern */
 M2C_UNK func_80075110(s32 *);                       /* extern */
 s32 func_800753C8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80081DA0(s32);                         /* extern */
-M2C_UNK func_8008227C();                            /* extern */
-s32 func_800835BC(void *);                          /* extern */
-M2C_UNK func_80083C34(M2C_UNK *);                   /* extern */
+M2C_UNK frame_timer_mark(s32);                         /* extern */
+M2C_UNK frame_timer_end();                            /* extern */
+s32 cont_init(void *);                          /* extern */
+M2C_UNK input_update(M2C_UNK *);                   /* extern */
 M2C_UNK heap_reset_level();                            /* extern */
 M2C_UNK heap_save_mark();                            /* extern */
 M2C_UNK heap_init();                            /* extern */

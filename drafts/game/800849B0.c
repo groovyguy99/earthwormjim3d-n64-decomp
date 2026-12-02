@@ -67,10 +67,10 @@ M2C_UNK func_80074D4C(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80074DD0(u8);                          /* extern */
 M2C_UNK func_80075110(s32 *);                       /* extern */
 s32 func_800753C8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80081DA0(s32);                         /* extern */
-M2C_UNK func_8008227C();                            /* extern */
-s32 func_800835BC(void *);                          /* extern */
-M2C_UNK func_80083C34(M2C_UNK *);                   /* extern */
+M2C_UNK frame_timer_mark(s32);                         /* extern */
+M2C_UNK frame_timer_end();                            /* extern */
+s32 cont_init(void *);                          /* extern */
+M2C_UNK input_update(M2C_UNK *);                   /* extern */
 M2C_UNK heap_reset_level();                            /* extern */
 M2C_UNK heap_save_mark();                            /* extern */
 M2C_UNK heap_init();                            /* extern */
@@ -1069,7 +1069,7 @@ void game_thread_main(void) {
     osViSetSpecialFeatures(2);
     D_800D2794 = 0;
     func_80005520(0U, 0, 0);
-    if (func_800835BC(&D_800D40F4 - 0x1C) < 0) {
+    if (cont_init(&D_800D40F4 - 0x1C) < 0) {
         D_800E0D70 = 1;
     } else {
         D_800E0D70 = 0;
@@ -1150,7 +1150,7 @@ loop_6:
     if (temp_v1 == 2) {
         var_s6 = 0;
         heap_reset_level();
-        func_8008227C();
+        frame_timer_end();
         func_80039E90();
         if (M2C_FIELD(&D_800AF1B0, u8 *, 1) != 0) {
             D_80000320 += 1;
@@ -1170,15 +1170,15 @@ loop_6:
             }
         } else {
             if ((M2C_FIELD(&D_800D9C7C, u8 *, 0) != 0) || (D_800E951C != 0)) {
-                func_80083C34(&D_800D40D8);
+                input_update(&D_800D40D8);
             }
             if (func_80040A8C(&D_800E9520, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
                 var_s6 = 1;
                 func_8003CF00();
                 func_8003D118(D_800AF148, &D_800E9D90);
-                func_80081DA0(0xFF0000);
+                frame_timer_mark(0xFF0000);
                 func_8003A7F8(&D_800D9D20, &D_800E97B0, &D_800E9D90, D_800AF148, &D_800E9AC8, &D_800E9520 - 0x10F0);
-                func_80081DA0(0xFF00);
+                frame_timer_mark(0xFF00);
                 if (((D_800D9C8D == 0) && (D_800E951C == 0) && (M2C_FIELD(&D_800D9C7C, u8 *, 0) == 0) && ((D_800AF15A == 0) || (D_800D40EC & 0x100))) || (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4)) {
                     if (D_800AF162 != 0) {
                         D_800AF162 = 0;
@@ -1188,10 +1188,10 @@ loop_6:
                     }
                 } else {
                     if ((D_800D9C8D != 0) || (D_800AF15A != 0)) {
-                        func_80083C34(&D_800D40D8);
+                        input_update(&D_800D40D8);
                     }
 block_54:
-                    func_80081DA0(0xFF00FF);
+                    frame_timer_mark(0xFF00FF);
                 }
             }
         }

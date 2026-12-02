@@ -5,9 +5,9 @@ f32 func_8002BFF8(f32, f32, M2C_UNK *, M2C_UNK *);  /* extern */
 M2C_UNK func_8002CF94(f32 *, f32 *, f32, f32, f32, f32); /* extern */
 s32 func_8002F0E0(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
-f32 func_80082720(f32, s32, s32, void *, M2C_UNK *); /* extern */
-f32 func_800828D8(f32);                             /* extern */
-s32 func_80082D78(s32);                             /* extern */
+f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *); /* extern */
+f32 cos_deg_table(f32);                             /* extern */
+s32 rand_byte(s32);                             /* extern */
 M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);              /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
@@ -221,14 +221,14 @@ void func_8000D718(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
             var_a2 += 0x10;
             var_a3 += 0x10;
         } while (var_a2 != (arg0 + 0x1C8));
-        temp_fs0 = (f64) func_80082720(D_800A6B38, temp_a0, temp_a1, var_a2, var_a3);
-        mtxf_rotate_y(&sp18, (f64) func_800828D8(D_800A6B38));
+        temp_fs0 = (f64) sin_deg_table(D_800A6B38, temp_a0, temp_a1, var_a2, var_a3);
+        mtxf_rotate_y(&sp18, (f64) cos_deg_table(D_800A6B38));
         temp_a0_2 = arg0 + 0x148;
         mtxf_mul(temp_a0_2, &sp18, temp_a0_2);
     }
     if (fabs((f64) D_800A6B40) > 0.0010000000474974513) {
-        temp_fs0_2 = func_80082720(D_800A6B40);
-        temp_fv0 = func_800828D8(D_800A6B40);
+        temp_fs0_2 = sin_deg_table(D_800A6B40);
+        temp_fv0 = cos_deg_table(D_800A6B40);
         var_a3_2 = &sp18;
         var_a2_2 = arg0 + 0x188;
         do {
@@ -899,8 +899,8 @@ void func_8000EC5C(void *arg1, void *arg2) {
         var_fv0 = -1.0471976f;
     }
     M2C_FIELD(arg2, f32 *, 0x4D4) = var_fv0;
-    temp_fs0 = func_800828D8(M2C_FIELD(arg2, f32 *, 0x4D8));
-    temp_fv0_2 = func_80082720(M2C_FIELD(arg2, f32 *, 0x4D8));
+    temp_fs0 = cos_deg_table(M2C_FIELD(arg2, f32 *, 0x4D8));
+    temp_fv0_2 = sin_deg_table(M2C_FIELD(arg2, f32 *, 0x4D8));
     sp10 = (temp_fs0 * M2C_FIELD(arg2, f32 *, 0x4A8)) + (temp_fv0_2 * M2C_FIELD(arg2, f32 *, 0x4B0));
     sp14 = M2C_FIELD(arg2, f32 *, 0x4AC);
     sp18 = -(temp_fv0_2 * M2C_FIELD(arg2, f32 *, 0x4A8)) + (temp_fs0 * M2C_FIELD(arg2, f32 *, 0x4B0));
@@ -2562,13 +2562,13 @@ block_387:
     }
     if (M2C_FIELD(arg0, s32 *, 0x228) != 0) {
         temp_v1_23 = M2C_FIELD(arg0, s32 *, 0x228);
-        temp_a0_4 = ((s32) (func_80082D78() & 0xFF) % temp_v1_23) - (temp_v1_23 >> 1);
+        temp_a0_4 = ((s32) (rand_byte() & 0xFF) % temp_v1_23) - (temp_v1_23 >> 1);
         M2C_FIELD(arg0, f32 *, 0x138) = (f32) (M2C_FIELD(arg0, f32 *, 0x138) + ((f32) temp_a0_4 * 0.4f));
         temp_v1_24 = M2C_FIELD(arg0, s32 *, 0x228);
-        temp_a0_5 = ((s32) (func_80082D78(temp_a0_4) & 0xFF) % temp_v1_24) - (temp_v1_24 >> 1);
+        temp_a0_5 = ((s32) (rand_byte(temp_a0_4) & 0xFF) % temp_v1_24) - (temp_v1_24 >> 1);
         M2C_FIELD(arg0, f32 *, 0x13C) = (f32) (M2C_FIELD(arg0, f32 *, 0x13C) + ((f32) temp_a0_5 * 0.4f));
         temp_v1_25 = M2C_FIELD(arg0, s32 *, 0x228);
-        temp_fv1_27 = M2C_FIELD(arg0, f32 *, 0x140) + ((f32) (((s32) (func_80082D78(temp_a0_5) & 0xFF) % temp_v1_25) - (temp_v1_25 >> 1)) * 0.4f);
+        temp_fv1_27 = M2C_FIELD(arg0, f32 *, 0x140) + ((f32) (((s32) (rand_byte(temp_a0_5) & 0xFF) % temp_v1_25) - (temp_v1_25 >> 1)) * 0.4f);
         M2C_FIELD(arg0, s32 *, 0x228) = 0;
         M2C_FIELD(arg0, f32 *, 0x140) = temp_fv1_27;
     }

@@ -11,7 +11,7 @@ M2C_UNK func_8007149C(void *, s32, u16 *);          /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
 M2C_UNK func_8007E340(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
-M2C_UNK func_80082DE8(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
+M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
 M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
 M2C_UNK vec3_cross(f32 *, void *, f32 *);        /* extern */
@@ -779,7 +779,7 @@ block_150:
                             temp_fa0 = M2C_FIELD(temp_s1, f32 *, 0x94);
                             temp_fs0 = temp_fa0 - M2C_FIELD(temp_s1, f32 *, 0x8C);
                             if (1 & 0xFF) {
-                                func_80082DE8(temp_fa0, temp_a0_9, M2C_FIELD(temp_s1, u8 *, 0xD3), &sp50, var_a3_2);
+                                mtxf_rotate_axis(temp_fa0, temp_a0_9, M2C_FIELD(temp_s1, u8 *, 0xD3), &sp50, var_a3_2);
                                 var_a3_3 = &sp120;
                                 var_a2_4 = temp_s1 + 0x40;
                                 do {
@@ -812,7 +812,7 @@ block_150:
                                     if (temp_v1_16 != 0) {
                                         temp_a0_10 = M2C_FIELD(arg0, s32 *, 0xC) + ((temp_v1_16 * 0xD0) - 0xD0);
                                         if (temp_a0_10 == *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170))) {
-                                            func_80082DE8(temp_fs0, temp_a0_10, 1U, sp1D4);
+                                            mtxf_rotate_axis(temp_fs0, temp_a0_10, 1U, sp1D4);
                                             if (M2C_FIELD(arg1, s32 *, 0x2F0) == 0x18) {
                                                 M2C_FIELD(arg1, f32 *, 0x4D8) = (f32) (M2C_FIELD(arg1, f32 *, 0x4D8) + temp_fs0);
                                             }

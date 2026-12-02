@@ -13,10 +13,10 @@ s32 func_800724C8(void *, u16);                     /* extern */
 s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
 M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, f32 *, f32 *, f32 *, void *, s32); /* extern */
 M2C_UNK func_800753C8(f32, M2C_UNK, s32, f32 *, f32 *, s32); /* extern */
-f32 func_80082720(f32);                             /* extern */
-f32 func_800828D8(f32);                             /* extern */
-f32 func_80082C7C();                                /* extern */
-s32 func_80082D78();                                /* extern */
+f32 sin_deg_table(f32);                             /* extern */
+f32 cos_deg_table(f32);                             /* extern */
+f32 rand_float();                                /* extern */
+s32 rand_byte();                                /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
 f32 vec3_normalize(f32 *, s32);                      /* extern */
 M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
@@ -179,11 +179,11 @@ void func_80004448(void *arg0, f32 arg1) {
     f32 temp_fs0;
     f32 temp_fv1;
 
-    temp_fs0 = func_80082C7C() * 6.2832f;
-    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (func_800828D8(temp_fs0) * arg1);
+    temp_fs0 = rand_float() * 6.2832f;
+    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (cos_deg_table(temp_fs0) * arg1);
     M2C_FIELD(arg0, s32 *, 0xA0) = 0;
     M2C_FIELD(arg0, f32 *, 0x9C) = temp_fv1;
-    M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (func_80082720(temp_fs0) * arg1));
+    M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_deg_table(temp_fs0) * arg1));
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", func_800044D8);

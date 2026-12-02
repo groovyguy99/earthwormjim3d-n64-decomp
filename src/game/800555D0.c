@@ -33,8 +33,8 @@ M2C_UNK func_8007289C(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
 M2C_UNK func_800747CC(u8 *, u16, void *, M2C_UNK);  /* extern */
 M2C_UNK func_80074BD8(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK func_8007E340(M2C_UNK *, f32, f32, f32, s32); /* extern */
-s32 func_80082CB8(M2C_UNK);                         /* extern */
-M2C_UNK func_800831E4(void *);                      /* extern */
+s32 rand_range(M2C_UNK);                         /* extern */
+M2C_UNK vec3_normalize_sqrt(void *);                      /* extern */
 M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);    /* extern */
 f32 mtx_get_elem_f(void *, M2C_UNK);                 /* extern */
 M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);             /* extern */

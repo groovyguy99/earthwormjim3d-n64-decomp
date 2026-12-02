@@ -9,7 +9,7 @@ M2C_UNK func_8005EB58();                            /* extern */
 s8 func_8005EED0();                                 /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void *func_800753C8(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80082DE8(f32, s16, void *, M2C_UNK *); /* extern */
+M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
 extern M2C_UNK D_800A5300;
@@ -167,7 +167,7 @@ void func_800005DC(void *arg0) {
         return;
     }
     temp_fs0 = (f32) temp_fv0;
-    func_80082DE8((-func_80000450(temp_fs0, (u16 *) var_a0, &D_800A5300) + 90.0f) * 0.01745f, 1, temp_s2);
+    mtxf_rotate_axis((-func_80000450(temp_fs0, (u16 *) var_a0, &D_800A5300) + 90.0f) * 0.01745f, 1, temp_s2);
     M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((func_80000450(temp_fs0, &D_800A54D8) + D_800E0188) - 2.5f);
     M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) (func_80000450(temp_fs0, &D_800A5578) + D_800E018C);
     M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (-(func_80000450(temp_fs0, &D_800A5398) - 22.0f) + D_800E0190);
@@ -216,7 +216,7 @@ void func_800005DC(void *arg0) {
         } else {
             var_fa0 = (0.0f - ((temp_fs1 - 199.0f) * 9.0f)) * 0.01745f;
         }
-        func_80082DE8(var_fa0, 1, temp_s0 + 4);
+        mtxf_rotate_axis(var_fa0, 1, temp_s0 + 4);
         M2C_FIELD(temp_s0, f32 *, 0x34) = (f32) D_800E0188;
         M2C_FIELD(temp_s0, f32 *, 0x38) = (f32) (D_800E018C + var_fs0 + 3.5f);
         M2C_FIELD(temp_s0, f32 *, 0x3C) = (f32) D_800E0190;
@@ -245,7 +245,7 @@ void func_800005DC(void *arg0) {
         M2C_FIELD(temp_s2, f32 *, 0x20) = (f32) D_800E9C10;
         M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) D_800E9C20;
         M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) D_800E9C30;
-        func_80082DE8(temp_ft2 * 0.02f, temp_a0, NULL, &sp18);
+        mtxf_rotate_axis(temp_ft2 * 0.02f, temp_a0, NULL, &sp18);
         mtxf_mul(temp_s2, &sp18, temp_s2);
     } else {
         D_800A5CA0 = 0;
@@ -319,7 +319,7 @@ void func_80000D4C(void **arg0) {
     } else {
         var_fs0 = 90.0f;
     }
-    func_80082DE8(1.5704999f, (s16) temp_fv1, (void *)1, *arg0 + 0x40);
+    mtxf_rotate_axis(1.5704999f, (s16) temp_fv1, (void *)1, *arg0 + 0x40);
     M2C_FIELD(*arg0, f32 *, 0x70) = (f32) D_800E0188;
     M2C_FIELD(*arg0, f32 *, 0x74) = (f32) (D_800E018C + var_fs0);
     M2C_FIELD(*arg0, f32 *, 0x78) = (f32) D_800E0190;

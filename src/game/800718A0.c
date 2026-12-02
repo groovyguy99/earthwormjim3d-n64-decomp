@@ -8,8 +8,8 @@ void func_80073F5C();
 M2C_UNK func_8005E7E8();                            /* extern */
 M2C_UNK func_8005E820();                            /* extern */
 M2C_UNK func_8005E84C(s32);                         /* extern */
-s32 func_80082CB8(M2C_UNK);                         /* extern */
-s32 func_80082D78();                                /* extern */
+s32 rand_range(M2C_UNK);                         /* extern */
+s32 rand_byte();                                /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 M2C_UNK snd_set_master_volume(M2C_UNK, s32);                /* extern */
 s32 snd_play_sfx(s32, s32, s32, u8, s32);          /* extern */

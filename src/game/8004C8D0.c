@@ -45,12 +45,12 @@ s32 func_8007289C(u8 *, s32, M2C_UNK, s32, f32 *, s32); /* extern */
 M2C_UNK func_8007333C(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 M2C_UNK func_800747CC(u8 *, M2C_UNK, f32 *, M2C_UNK); /* extern */
 void *func_800753C8(M2C_UNK, M2C_UNK, f32 *, f32, f32 *, s32); /* extern */
-f32 func_80082720(f32);                             /* extern */
-f32 func_800828D8(f32);                             /* extern */
-f32 func_80082C7C();                                /* extern */
-s32 func_80082D78(u8);                              /* extern */
-f32 func_80082D98(f32);                             /* extern */
-M2C_UNK func_800831E4(f32, f32, f32 *);             /* extern */
+f32 sin_deg_table(f32);                             /* extern */
+f32 cos_deg_table(f32);                             /* extern */
+f32 rand_float();                                /* extern */
+s32 rand_byte(u8);                              /* extern */
+f32 rand_signed_float(f32);                             /* extern */
+M2C_UNK vec3_normalize_sqrt(f32, f32, f32 *);             /* extern */
 M2C_UNK level_start();                            /* extern */
 M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
 s32 mtx_get_elem(f32 *, M2C_UNK);                  /* extern */

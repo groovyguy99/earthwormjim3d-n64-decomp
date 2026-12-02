@@ -2,7 +2,7 @@
 
 void *func_80008CA8(u16);                           /* extern */
 M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK func_80082DE8(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *); /* extern */
 u16 func_80005514();                                /* static */
@@ -195,15 +195,15 @@ void func_80005520(u16 arg0, s32 arg1, s32 arg2) {
             case 11:                                /* switch 2 */
             case 13:                                /* switch 2 */
             case 14:                                /* switch 2 */
-                func_80082DE8(0x3DCCCCCD, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0x3DCCCCCD, temp_a0, 2, &D_800C4350, var_a3);
                 var_v0 = 0x4807;
                 break;
             case 3:                                 /* switch 2 */
-                func_80082DE8(0, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0, temp_a0, 2, &D_800C4350, var_a3);
                 var_v0 = 0x4801;
                 break;
             default:                                /* switch 2 */
-                func_80082DE8(0, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0, temp_a0, 2, &D_800C4350, var_a3);
                 var_v0 = 0x480B;
                 break;
             }
@@ -214,7 +214,7 @@ block_15:
             temp_v1_2 = M2C_FIELD(D_800AF154, u16 *, 0x168);
             switch (temp_v1_2) {                    /* switch 3 */
             case 0:                                 /* switch 3 */
-                func_80082DE8(0, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0, temp_a0, 2, &D_800C4350, var_a3);
                 var_v0 = 0x480B;
                 break;
             default:                                /* switch 3 */
@@ -232,7 +232,7 @@ block_15:
             case 12:                                /* switch 3 */
             case 13:                                /* switch 3 */
             case 14:                                /* switch 3 */
-                func_80082DE8(0x3DCCCCCD, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0x3DCCCCCD, temp_a0, 2, &D_800C4350, var_a3);
                 var_v0 = 0x480F;
                 break;
             }

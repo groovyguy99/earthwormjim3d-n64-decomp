@@ -28,8 +28,8 @@ M2C_UNK func_8007289C(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
 M2C_UNK func_800747CC(u8 *, u16, void *, M2C_UNK);  /* extern */
 M2C_UNK func_80074BD8(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK func_8007E340(M2C_UNK *, f32, f32, f32, s32); /* extern */
-s32 func_80082CB8(M2C_UNK);                         /* extern */
-M2C_UNK func_800831E4(void *);                      /* extern */
+s32 rand_range(M2C_UNK);                         /* extern */
+M2C_UNK vec3_normalize_sqrt(void *);                      /* extern */
 M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);    /* extern */
 f32 mtx_get_elem_f(void *, M2C_UNK);                 /* extern */
 M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);             /* extern */
@@ -2182,7 +2182,7 @@ s16 func_800592EC(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7
         case 1:
             sp38 = 0.75f;
             sp3C = 0.75f;
-            temp_v0_2 = func_80082CB8(0x3C);
+            temp_v0_2 = rand_range(0x3C);
             var_ft0 = (f64) temp_v0_2;
             if (temp_v0_2 < 0) {
                 var_ft0 += 4294967296.0;
@@ -3306,7 +3306,7 @@ loop_8:
             temp_a1_3 = M2C_FIELD(arg0, s32 *, 0x10) + var_fp;
             M2C_FIELD(temp_s0, s32 *, 4) = temp_a1_3;
             guMtxL2F(temp_s2, temp_a1_3, var_a2, var_a3);
-            func_800831E4(temp_s2);
+            vec3_normalize_sqrt(temp_s2);
             M2C_FIELD(temp_s0, u8 *, 0xCC) = (u8) (M2C_FIELD((var_s4 + *(&D_800A8A00 + temp_a1)), u16 *, 0xE) & 0x7F);
             temp_a0_2 = var_s4 + *(&D_800A8A00 + temp_a1);
             if (M2C_FIELD(temp_a0_2, u16 *, 0xE) & 4) {

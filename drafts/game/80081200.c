@@ -41,8 +41,8 @@ M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
 s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);      /* extern */
 u64 __udivdi3(s32, u32, u64, u32);              /* extern */
 f32 __floatdisf(u64, u32, s32);                   /* extern */
-f32 func_800813AC(u32 arg0);                        /* static */
-void func_800834E8(u8 arg0);                        /* static */
+f32 prof_update(u32 arg0);                        /* static */
+void rumble_load_pattern(u8 arg0);                        /* static */
 extern M2C_UNK D_64FB90;
 extern s32 D_80000300;
 extern u16 D_800AEEE0;
@@ -114,7 +114,7 @@ extern f32 D_800E9C18;
 extern f32 D_800E9C30;
 extern f32 D_800E9C38;
 
-void func_80081200(u32 arg0, s32 arg1) {
+void prof_start(u32 arg0, s32 arg1) {
     s32 temp_ret;
     s32 temp_s0;
 
@@ -132,7 +132,7 @@ void func_80081200(u32 arg0, s32 arg1) {
     }
 }
 
-f32 func_80081290(u32 arg0) {
+f32 prof_get_ms(u32 arg0) {
     f32 var_fv0;
     f32 var_fv1;
     s32 temp_a0;
@@ -142,7 +142,7 @@ f32 func_80081290(u32 arg0) {
     u64 temp_ret;
     u64 temp_v0;
 
-    var_fv0 = func_800813AC();
+    var_fv0 = prof_update();
     temp_a0 = arg0 << 5;
     if (arg0 < 0xBU) {
         if ((*(&D_800D3FA8 + temp_a0) != 0) || (*(&D_800D3FAC + temp_a0) != 0)) {
@@ -165,7 +165,7 @@ f32 func_80081290(u32 arg0) {
     return var_fv0;
 }
 
-void func_800813AC(u32 arg0) {
+void prof_update(u32 arg0) {
     s32 temp_a3;
     s32 temp_ret;
     s32 temp_t0;
@@ -188,7 +188,7 @@ void func_800813AC(u32 arg0) {
     }
 }
 
-void func_8008146C(u32 arg0) {
+void prof_resume(u32 arg0) {
     s32 temp_ret;
     s32 temp_s0;
 
@@ -203,7 +203,7 @@ void func_8008146C(u32 arg0) {
     }
 }
 
-void func_800814D0(M2C_UNK *arg0, s32 arg1) {
+void str_indent(M2C_UNK *arg0, s32 arg1) {
     s32 var_s0;
 
     var_s0 = arg1;
@@ -215,7 +215,7 @@ void func_800814D0(M2C_UNK *arg0, s32 arg1) {
     }
 }
 
-void func_8008151C(u32 arg0) {
+void prof_print(u32 arg0) {
     M2C_UNK sp10;
     M2C_UNK sp110;
     s32 temp_ret;
@@ -280,7 +280,7 @@ void func_8008151C(u32 arg0) {
     }
 }
 
-void func_8008177C(u32 arg0) {
+void prof_print_sync(u32 arg0) {
     M2C_UNK sp10;
     M2C_UNK sp110;
     s32 temp_ret;
@@ -341,7 +341,7 @@ block_3:
     }
 }
 
-void func_8008196C(s32 arg0, s32 arg1) {
+void prof_reset(s32 arg0, s32 arg1) {
     s32 temp_a0;
 
     temp_a0 = arg0 << 5;
@@ -351,7 +351,7 @@ void func_8008196C(s32 arg0, s32 arg1) {
     *(&D_800D3FB0 + temp_a0) = arg1;
 }
 
-void func_800819AC(s32 arg0) {
+void prof_begin(s32 arg0) {
     s32 temp_ret;
     s32 temp_s0;
 
@@ -361,7 +361,7 @@ void func_800819AC(s32 arg0) {
     *(&D_800D3FA4 + temp_s0) = (u32) (u64) temp_ret;
 }
 
-void func_800819EC(s32 arg0) {
+void prof_end(s32 arg0) {
     s32 temp_ret;
     s32 temp_s0;
     u32 temp_a1;
@@ -379,11 +379,11 @@ void func_800819EC(s32 arg0) {
     *(&D_800D3FAC + temp_s0) = temp_a1;
 }
 
-void func_80081A7C(void) {
+void prof_clear_all(void) {
     memset(&D_800D3F98, 0, 0x140);
 }
 
-void func_80081AA4(void) {
+void prof_print_all(void) {
     M2C_UNK sp10;
     M2C_UNK sp110;
     s32 *var_s2;
@@ -449,7 +449,7 @@ void func_80081AA4(void) {
     }
 }
 
-void func_80081D04(void) {
+void frame_timer_begin(void) {
     s32 temp_a0;
     s32 temp_ret;
     s32 temp_v1;
@@ -465,7 +465,7 @@ void func_80081D04(void) {
     }
 }
 
-void func_80081DA0(s32 arg0) {
+void frame_timer_mark(s32 arg0) {
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a1_2;
@@ -499,12 +499,12 @@ void func_80081DA0(s32 arg0) {
     }
 }
 
-void func_80081EA0(void) {
+void frame_timer_swap(void) {
     *(&D_800AEFE8 + (D_800AEEE0 * 0x108)) = 0;
     D_800AEEE0 = 1 - D_800AEEE0;
 }
 
-void func_80081ED8(void **arg0) {
+void frame_timer_draw(void **arg0) {
     void **sp14;
     s32 sp1C;
     u8 sp27;
@@ -669,7 +669,7 @@ block_28:
     }
 }
 
-void func_8008227C(void) {
+void frame_timer_end(void) {
     f32 temp_fv0;
     f32 temp_fv0_2;
     f32 temp_fv0_3;
@@ -690,7 +690,7 @@ void func_8008227C(void) {
     u64 temp_ret_2;
     u64 temp_v0_2;
 
-    func_80081DA0(0xFFFFFF);
+    frame_timer_mark(0xFFFFFF);
     *(&D_800AEFE8 + (D_800AEEE0 * 0x108)) = 0;
     temp_v0 = 1 - D_800AEEE0;
     D_800AEEE0 = temp_v0;
@@ -703,8 +703,8 @@ void func_8008227C(void) {
         *(&D_800AEFE0 + temp_a0) = temp_ret;
         *(&D_800AEFE4 + temp_a0) = (u32) (u64) temp_ret;
     }
-    func_80081DA0(0xFFFFFF);
-    func_800813AC(0U);
+    frame_timer_mark(0xFFFFFF);
+    prof_update(0U);
     if ((D_800D3FA8 != 0) || (D_800D3FAC != 0)) {
         temp_ret_2 = __udivdi3((D_800D3FA8 << 6) | ((u32) D_800D3FAC >> 0x1A), D_800D3FAC << 6, 0U, 0xBB8U);
         temp_v0_2 = temp_ret_2;
@@ -779,7 +779,7 @@ block_15:
     }
 }
 
-f32 func_80082720(f32 arg0) {
+f32 sin_deg_table(f32 arg0) {
     f32 temp_fs0;
     f32 temp_fs0_2;
     f32 temp_ft0;
@@ -808,7 +808,7 @@ f32 func_80082720(f32 arg0) {
     return (((f32) *(&D_800C30F0 + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&D_800C30F0 + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
 }
 
-f32 func_800828D8(f32 arg0) {
+f32 cos_deg_table(f32 arg0) {
     f32 temp_fs0;
     f32 temp_fs0_2;
     f32 temp_ft0;
@@ -837,7 +837,7 @@ f32 func_800828D8(f32 arg0) {
     return (((f32) *(&D_800C30F0 + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&D_800C30F0 + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
 }
 
-void func_80082AA0(void *arg0, void *arg1) {
+void mtxf_distance(void *arg0, void *arg1) {
     f32 temp_fa0;
     f32 temp_ft0;
     f32 temp_fv0;
@@ -854,7 +854,7 @@ void func_80082AA0(void *arg0, void *arg1) {
     }
 }
 
-void func_80082B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+void vec3_from_angle(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 temp_fs0;
     f32 temp_ft1;
     f32 temp_fv0;
@@ -862,8 +862,8 @@ void func_80082B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 temp_fv1;
     f32 temp_fv1_2;
 
-    temp_fs0 = func_800828D8(arg1);
-    temp_fv0 = func_80082720(arg1);
+    temp_fs0 = cos_deg_table(arg1);
+    temp_fv0 = sin_deg_table(arg1);
     temp_fv1 = arg2 * arg2;
     M2C_FIELD(arg0, f32 *, 0) = (f32) (temp_fv1 + (temp_fs0 * (1.0f - temp_fv1)));
     temp_ft1 = 1.0f - temp_fs0;
@@ -879,11 +879,11 @@ void func_80082B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     M2C_FIELD(arg0, f32 *, 0x28) = (f32) (temp_fv0_2 + (temp_fs0 * (1.0f - temp_fv0_2)));
 }
 
-f32 func_80082C7C(void) {
+f32 rand_float(void) {
     return (f32) (rand() & 0x7FFF) / 32767.0f;
 }
 
-s32 func_80082CB8(s32 arg0) {
+s32 rand_range(s32 arg0) {
     f32 temp_fv1;
     f32 temp_fv1_2;
     f64 var_ft0;
@@ -903,11 +903,11 @@ s32 func_80082CB8(s32 arg0) {
     return (s32) temp_fv1;
 }
 
-s32 func_80082D78(void) {
+s32 rand_byte(void) {
     return rand() & 0xFF;
 }
 
-f32 func_80082D98(void) {
+f32 rand_signed_float(void) {
     s32 temp_v1;
 
     temp_v1 = rand() & 0xFF;
@@ -917,7 +917,7 @@ f32 func_80082D98(void) {
     return 1.0f;
 }
 
-void func_80082DE8(f32 arg0, s32 arg1, void *arg2) {
+void mtxf_rotate_axis(f32 arg0, s32 arg1, void *arg2) {
     M2C_UNK sp10;
     M2C_UNK *var_a2;
     M2C_UNK *var_a2_2;
@@ -950,8 +950,8 @@ void func_80082DE8(f32 arg0, s32 arg1, void *arg2) {
         var_a2_2 += 0x10;
         var_a3_2 += 0x10;
     } while (var_a2_2 != &unksp50);
-    temp_fs0 = func_800828D8(arg0, temp_a0, temp_a1, var_a2_2, var_a3_2);
-    temp_fv0 = func_80082720(arg0);
+    temp_fs0 = cos_deg_table(arg0, temp_a0, temp_a1, var_a2_2, var_a3_2);
+    temp_fv0 = sin_deg_table(arg0);
     switch (arg1) {                                 /* irregular */
     case 0:
         M2C_FIELD(arg2, f32 *, 0x18) = temp_fv0;
@@ -974,7 +974,7 @@ void func_80082DE8(f32 arg0, s32 arg1, void *arg2) {
     }
 }
 
-s32 func_80082F18(void *arg0) {
+s32 anim_is_finished(void *arg0) {
     s32 var_v0;
     void *temp_a0;
 
@@ -992,11 +992,11 @@ s32 func_80082F18(void *arg0) {
     return var_v0;
 }
 
-s32 func_80082F58(void *arg0) {
+s32 is_field10_zero(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10) == 0;
 }
 
-s32 func_80082F64(s8 *arg0, s8 *arg1, s32 arg2) {
+s32 str_format_number(s8 *arg0, s8 *arg1, s32 arg2) {
     s8 sp10;
     s32 temp_v0;
     s32 temp_v0_3;
@@ -1081,7 +1081,7 @@ block_16:
     return var_s1;
 }
 
-s32 func_800830D8(void *arg0, void *arg1) {
+s32 point_in_box(void *arg0, void *arg1) {
     f32 temp_fa0;
     f32 temp_ft0;
     f32 temp_ft1;
@@ -1146,7 +1146,7 @@ block_11:
     return var_v0;
 }
 
-void func_800831E4(void *arg0) {
+void vec3_normalize_sqrt(void *arg0) {
     f32 temp_fa0_3;
     f32 temp_fs0;
     f32 temp_ft0;
@@ -1238,19 +1238,19 @@ void func_800831E4(void *arg0) {
     }
 }
 
-u8 func_80083470(void) {
+u8 rumble_queue_next(void) {
     u8 temp_v0;
 
     if (*(&D_800AF100 + (D_800AF120 * 8)) == 0xFF) {
         D_800AF120 = 0;
     }
-    func_800834E8(D_800AF120);
+    rumble_load_pattern(D_800AF120);
     temp_v0 = D_800AF120 + 1;
     D_800AF120 = temp_v0;
     return *(&D_800AF100 + (((temp_v0 & 0xFF) - 1) * 8));
 }
 
-void func_800834E8(u8 arg0) {
+void rumble_load_pattern(u8 arg0) {
     s32 temp_s0_2;
     s32 temp_s1;
     s32 temp_s3;
@@ -1267,7 +1267,7 @@ void func_800834E8(u8 arg0) {
     M2C_FIELD(D_800AF148, s16 *, 0x32C) = 0;
 }
 
-s32 func_800835BC(void *arg0) {
+s32 cont_init(void *arg0) {
     M2C_UNK sp10;
     u8 sp20;
     M2C_UNK *var_v1;
@@ -1296,7 +1296,7 @@ block_8:
     return var_s0;
 }
 
-void func_8008364C(void *arg0) {
+void cont_read(void *arg0) {
     s32 sp10;
     s32 temp_v0;
 
@@ -1314,7 +1314,7 @@ void func_8008364C(void *arg0) {
     }
 }
 
-void func_800836FC(void *arg0) {
+void cont_read_replay(void *arg0) {
     s32 sp30;
     s32 temp_a0;
     s32 temp_v1;
@@ -1477,7 +1477,7 @@ block_70:
     }
 }
 
-void func_80083C34(void *arg0) {
+void input_update(void *arg0) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -1537,7 +1537,7 @@ void func_80083C34(void *arg0) {
         var_a0 = D_800E951C == 0;
     }
     if ((var_a0 | ((u32) ~M2C_FIELD(arg0, s32 *, 0x18) >> 0x1F)) != 0) {
-        func_800836FC(arg0);
+        cont_read_replay(arg0);
     }
     if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0) && (D_800E951C == 0) && (D_800D9C7C == 0)) {
         if (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) {

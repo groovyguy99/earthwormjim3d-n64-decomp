@@ -57,9 +57,9 @@ M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void **, M2C_UNK); /* extern */
 M2C_UNK func_80074F64(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
 s32 func_800753C8(s32, s32, f32 *, f32, f32 *, s32); /* extern */
 M2C_UNK func_80080274(M2C_UNK, M2C_UNK, M2C_UNK, void *, M2C_UNK *); /* extern */
-f32 func_80082C7C();                                /* extern */
-s32 func_80082D78(void *);                          /* extern */
-f32 func_80082D98(f32, f32, void ***, u8);          /* extern */
+f32 rand_float();                                /* extern */
+s32 rand_byte(void *);                          /* extern */
+f32 rand_signed_float(f32, f32, void ***, u8);          /* extern */
 M2C_UNK debug_printf(M2C_UNK *, u16, M2C_UNK *, s32, M2C_UNK); /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul_vec3s(s16 *, void *, s32);          /* extern */

@@ -94,12 +94,12 @@ M2C_UNK func_80074F64(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
 void *func_800753C8(s32, s32, f32 *, f32, f32 *, s32); /* extern */
 M2C_UNK func_8007E340(f32 *, f32, f32, f32, s32);   /* extern */
 M2C_UNK func_8007F70C(f32 **, M2C_UNK);             /* extern */
-f32 func_80082720(f32);                             /* extern */
-f32 func_800828D8(f32);                             /* extern */
-f32 func_80082C7C();                                /* extern */
-s32 func_80082D78(s32);                             /* extern */
-f32 func_80082D98(f32, f32 *);                      /* extern */
-M2C_UNK func_80082DE8(f32, s32, void *, f32 *, f32 *); /* extern */
+f32 sin_deg_table(f32);                             /* extern */
+f32 cos_deg_table(f32);                             /* extern */
+f32 rand_float();                                /* extern */
+s32 rand_byte(s32);                             /* extern */
+f32 rand_signed_float(f32, f32 *);                      /* extern */
+M2C_UNK mtxf_rotate_axis(f32, s32, void *, f32 *, f32 *); /* extern */
 M2C_UNK debug_printf(M2C_UNK *, f32 **, s32, u16); /* extern */
 M2C_UNK mtxf_look_dir(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */

@@ -75,13 +75,13 @@ s32 func_8007DCB8(f32, f32, M2C_UNK, f32 *);        /* extern */
 M2C_UNK func_8007FB88(void *, s32);                 /* extern */
 M2C_UNK func_8007FDF4(s16 *, M2C_UNK, s32, f32);    /* extern */
 M2C_UNK func_800807A4(void *, M2C_UNK);             /* extern */
-f32 func_80082720(f32, f32);                        /* extern */
-f32 func_800828D8(f32);                             /* extern */
-M2C_UNK func_80082B08(void *, f32, f32, f32, f32);  /* extern */
-f32 func_80082C7C(s32, void *);                     /* extern */
-s32 func_80082D78(f32, f32);                        /* extern */
-f32 func_80082D98(f32, s32);                        /* extern */
-s32 func_800830D8(f32 *, f32 *);                    /* extern */
+f32 sin_deg_table(f32, f32);                        /* extern */
+f32 cos_deg_table(f32);                             /* extern */
+M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32);  /* extern */
+f32 rand_float(s32, void *);                     /* extern */
+s32 rand_byte(f32, f32);                        /* extern */
+f32 rand_signed_float(f32, s32);                        /* extern */
+s32 point_in_box(f32 *, f32 *);                    /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
 M2C_UNK mtxf_mul(f32 *, void *, f32 *);        /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *);        /* extern */
