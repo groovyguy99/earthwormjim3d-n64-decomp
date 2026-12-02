@@ -444,7 +444,10 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800707D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007082C);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070888);
+void func_80070888(s8 **arg0, s16 arg1) {
+    func_8004B3FC(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
+    func_80063044(D_800AF154 + 0x174, arg1, 0, D_800AF154);
+}
 
 void func_800708E8(void) {
 }
@@ -496,7 +499,16 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071148);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071194);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800711E4);
+void func_800711E4(void) {
+    func_80037708();
+    func_800374D0(3);
+    func_80037AB0(0xB, 0U, 1);
+    func_80037AB0(0xC, 0U, 1);
+    func_80037708();
+    M2C_FIELD(D_800AF148, s8 *, 0x5CE) = 1;
+    D_800E03FC = 0xC;
+    D_800E03FE = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071254);
 

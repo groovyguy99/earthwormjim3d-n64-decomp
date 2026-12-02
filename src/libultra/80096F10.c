@@ -38,7 +38,15 @@ extern M2C_UNK D_800AF8D0;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80096F10);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097058);
+void func_80097058(void *arg0, void *arg1, s32 arg2) {
+    s32 temp_v0;
+
+    temp_v0 = func_80090590(1);
+    M2C_FIELD(arg1, s32 *, 4) = arg2;
+    M2C_FIELD(arg1, void **, 0) = (void *) M2C_FIELD(arg0, void **, 0x260);
+    M2C_FIELD(arg0, void **, 0x260) = arg1;
+    func_80090590(temp_v0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_800970B0);
 

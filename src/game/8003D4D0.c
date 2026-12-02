@@ -1,5 +1,14 @@
 #include "common.h"
 
+#include "m2c_macros.h"
+u8 func_80037904(M2C_UNK, s32);                     /* extern */
+M2C_UNK func_80037AB0(M2C_UNK, s32, u8);            /* extern */
+M2C_UNK func_8007333C(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+extern M2C_UNK D_800A5FE0;
+extern s16 D_800D2794;
+extern M2C_UNK D_800D3720;
+extern M2C_UNK D_800E9BD0;
+
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D4D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D580);
@@ -16,7 +25,19 @@ INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D7CC);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D830);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D894);
+void func_8003D894(void *arg0, s32 arg1) {
+    s32 temp_a1;
+    u16 temp_v0;
+    u8 *temp_a0;
+
+    temp_a1 = arg1 & 0xFF;
+    if (temp_a1 != 0) {
+        temp_v0 = M2C_FIELD(arg0, u16 *, 6);
+        temp_a0 = M2C_FIELD(arg0, s32 *, 0) + (temp_v0 >> 3);
+        *temp_a0 |= temp_a1 << (temp_v0 & 7);
+    }
+    M2C_FIELD(arg0, u16 *, 6) = (u16) (M2C_FIELD(arg0, u16 *, 6) + 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D8D4);
 

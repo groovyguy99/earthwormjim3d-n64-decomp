@@ -1,5 +1,16 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009A8D0", func_8009A8D0);
+#include "m2c_macros.h"
+M2C_UNK __osRestoreInt(s32);                        /* extern */
+s32 func_8009A840();                                /* extern */
+extern s32 D_800B0A70;
+
+void func_8009A8D0(s32 arg0) {
+    s32 temp_v0;
+
+    temp_v0 = func_8009A840();
+    D_800B0A70 |= arg0;
+    __osRestoreInt(temp_v0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009A8D0", func_8009A910);

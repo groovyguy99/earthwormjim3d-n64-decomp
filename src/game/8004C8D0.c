@@ -176,7 +176,19 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004C8D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004C968);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004C994);
+void func_8004C994(void *arg0) {
+    s32 var_v1;
+
+    var_v1 = 0;
+    if (D_800AF154 != NULL) {
+        var_v1 = -(M2C_FIELD(D_800AF154, u16 *, 0x168) == 7) & 5;
+    }
+    M2C_FIELD(arg0, s32 *, 0x27C) = var_v1;
+    if (var_v1 == 5) {
+        M2C_FIELD(arg0, s32 *, 0x17C) = 6;
+    }
+    M2C_FIELD(D_800AF148, s32 *, 0x354) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004C9DC);
 

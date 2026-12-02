@@ -38,7 +38,11 @@ extern s32 D_800E0490;
 extern s16 D_800E0494;
 extern s32 D_800E0498;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E7B0);
+void func_8009E7B0(u32 arg0, s32 arg1) {
+    do {
+
+    } while (func_800A0860(arg0, arg1) != 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E7F0);
 

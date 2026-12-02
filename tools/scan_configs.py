@@ -22,7 +22,40 @@ CONFIGS = {
 }
 
 ERRORS = None
+LAST_RODATA = False
+PRELUDE = (
+        "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\ntypedef s32 OSMesgQueue; typedef s32 OSMesg; typedef s32 OSThread;\n"
+        "typedef s32 OSTime; typedef s32 OSIntMask; typedef s32 OSPri; typedef s32 OSId; typedef s32 OSTimer;\n"
+        "typedef s32 OSIoMesg; typedef s32 OSPiHandle; typedef s32 OSEvent; typedef s32 OSContStatus; typedef s32 OSContPad;\n"
+        "typedef s32 OSTask; typedef s32 OSScTask; typedef s32 __OSEventState; typedef s32 OSViMode; typedef s32 OSMesgHdr;\n"
+        "typedef s32 __OSThreadTail; typedef s32 __OSTranxInfo; typedef s32 OSPfs; typedef s32 Gfx; typedef s32 Mtx; typedef s32 Vp;\n")
+NEAR = {}
+RODATA_MATCH = []
 ROM = open("baserom.z64", "rb").read()
+
+
+def asm_info_one(name):
+    p = glob.glob(f"asm/nonmatchings/**/{name}.s", recursive=True)
+    return _parse_asm(p[0])
+
+
+def _parse_asm(path):
+    rom = None
+    masks = []
+    for line in open(path):
+        m = re.match(r"\s*/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+(\S+)\s*(.*)", line)
+        if not m:
+            continue
+        if rom is None:
+            rom = int(m.group(1), 16)
+        op, a = m.group(4), m.group(5)
+        if "%hi" in a or "%lo" in a or "%gp_rel" in a:
+            masks.append(0xFFFF0000)
+        elif op in ("jal", "j") and not a.startswith("."):
+            masks.append(0xFC000000)
+        else:
+            masks.append(0xFFFFFFFF)
+    return rom, len(masks) * 4, masks
 
 
 def asm_info():
@@ -79,10 +112,14 @@ def build(cc, opt, cfile):
         if ERRORS is not None:
             ERRORS.append((cfile, r.stderr.strip().splitlines()[:3]))
         return None
+    subprocess.run(["python3", f"{ROOT}/tools/asmfix.py", sfile])
     r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -no-pad-sections "
                        f"-o {ofile} {sfile}", shell=True, capture_output=True, text=True)
     if r.returncode:
         return None
+    h = subprocess.run(f"mips-linux-gnu-objdump -h {ofile}", shell=True, capture_output=True, text=True).stdout
+    global LAST_RODATA
+    LAST_RODATA = any(re.match(r"\s*\d+\s+\.(rodata|data)\S*\s+0*[1-9a-f]", l) for l in h.splitlines())
     subprocess.run(f"mips-linux-gnu-objcopy -O binary -j .text {ofile} {ofile}.bin", shell=True)
     return open(f"{ofile}.bin", "rb").read()
 
@@ -102,12 +139,7 @@ def main():
 
     shutil.rmtree(W, ignore_errors=True)
     shutil.copytree("include", f"{W}/include")
-    open(f"{W}/include/scan_prelude.h", "w").write(
-        "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\ntypedef s32 OSMesgQueue; typedef s32 OSMesg; typedef s32 OSThread;\n"
-        "typedef s32 OSTime; typedef s32 OSIntMask; typedef s32 OSPri; typedef s32 OSId; typedef s32 OSTimer;\n"
-        "typedef s32 OSIoMesg; typedef s32 OSPiHandle; typedef s32 OSEvent; typedef s32 OSContStatus; typedef s32 OSContPad;\n"
-        "typedef s32 OSTask; typedef s32 OSScTask; typedef s32 __OSEventState; typedef s32 OSViMode; typedef s32 OSMesgHdr;\n"
-        "typedef s32 __OSThreadTail; typedef s32 __OSTranxInfo; typedef s32 OSPfs; typedef s32 Gfx; typedef s32 Mtx; typedef s32 Vp;\n")
+    open(f"{W}/include/scan_prelude.h", "w").write(PRELUDE)
     os.makedirs(f"{W}/src")
     for h in glob.glob("src/**/*.h", recursive=True):
         os.makedirs(os.path.dirname(f"{W}/{h}"), exist_ok=True)
@@ -143,6 +175,15 @@ def main():
             ok = len(got) == size and all(
                 (int.from_bytes(got[j * 4:j * 4 + 4], "big") & masks[j]) ==
                 (int.from_bytes(orig[j * 4:j * 4 + 4], "big") & masks[j]) for j in range(size // 4))
+            if not ok:
+                nw = size // 4
+                gw = len(blob) // 4
+                d = sum(1 for j in range(min(nw, gw)) if
+                        (int.from_bytes(blob[j*4:j*4+4], "big") & masks[j]) != (int.from_bytes(orig[j*4:j*4+4], "big") & masks[j]))
+                NEAR.setdefault(k, {})[name] = [d + abs(nw - len(blob.rstrip(b"\0")) // 4), nw]
+            if ok and LAST_RODATA:
+                ok = False
+                RODATA_MATCH.append(name)
             if ok:
                 results[k][1] += 1
                 results[k][3].append(name)
@@ -155,6 +196,8 @@ def main():
             for n in v[3]:
                 per.setdefault(n, []).append(k)
         json.dump(per, open(args.json, "w"), indent=1, sort_keys=True)
+        json.dump(RODATA_MATCH, open(args.json.replace(".json", "_rodata.json"), "w"))
+        json.dump(NEAR, open(args.json.replace(".json", "_near.json"), "w"), indent=1, sort_keys=True)
     if ERRORS:
         import random
         random.seed(1)

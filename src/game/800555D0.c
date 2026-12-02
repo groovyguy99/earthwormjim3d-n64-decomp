@@ -287,13 +287,22 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E590);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E79C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E7E8);
+void func_8005E7E8(void) {
+    func_8008BA08(D_800A9CB8, 0);
+    func_8008B8B8(3, 0x19);
+    D_800A9CBE = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E820);
+void func_8005E820(void) {
+    D_800A9CBE = 0;
+    func_8008BA08(D_800A9CB8, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E84C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EA08);
+s32 func_8005EA08(void) {
+    return 0;
+}
 
 void func_8005EA10(void) {
 }

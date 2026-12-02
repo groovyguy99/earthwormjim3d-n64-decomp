@@ -56,6 +56,7 @@ clean:
 build/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -S -o build/$*.c.s $<
+	$(PYTHON) tools/asmfix.py build/$*.c.s
 	$(AS) $(ASFLAGS) -o $@ build/$*.c.s
 
 build/%.o: %.s

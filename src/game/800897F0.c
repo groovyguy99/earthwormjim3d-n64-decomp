@@ -329,13 +329,24 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DE38);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E0A8);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E0FC);
+s32 func_8008E0FC(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x38) = 0;
+    M2C_FIELD(arg0, s32 *, 0x34) = 0;
+    M2C_FIELD(arg0, s32 *, 0x74) = 0;
+    M2C_FIELD(arg0, s32 *, 0x78) = 0;
+    M2C_FIELD(arg0, s32 *, 0x44) = 0;
+    M2C_FIELD(arg0, s32 *, 8) = 0;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E11C);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E14C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E16C);
+s32 func_8008E16C(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xB8) = 0;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E178);
 
@@ -349,28 +360,50 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E3DC);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E44C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E4C0);
+s32 func_8008E4C0(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD5) = 0;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E4D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E500);
+s32 func_8008E500(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xB7) = 1;
+    return arg1;
+}
 
 void *func_8008E510(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xB9) = (u8) *arg1;
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E520);
+s32 func_8008E520(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xBA) = 1;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E530);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E588);
+s32 func_8008E588(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD6) = 1;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E598);
+s32 func_8008E598(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD6) = 0;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E5A4);
+s32 func_8008E5A4(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD7) = 1;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E5B4);
+s32 func_8008E5B4(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD7) = 0;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E5C0);
 
@@ -378,11 +411,20 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E62C);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E6CC);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E6F4);
+s32 func_8008E6F4(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xCE) = 0;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E700);
+s32 func_8008E700(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD2) = 1;
+    return arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E710);
+s32 func_8008E710(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0xD2) = 0;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E71C);
 
@@ -395,7 +437,10 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E744);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E74C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E794);
+s32 func_8008E794(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s32 *, 0x84) = 0;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E7A0);
 

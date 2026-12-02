@@ -39,6 +39,10 @@ INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", func_800A1294);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", func_800A1370);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", func_800A13FC);
+void func_800A13FC(void) {
+    func_8009FB30();
+    func_8009FBFC(0);
+    func_800A1428();
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", func_800A1428);
