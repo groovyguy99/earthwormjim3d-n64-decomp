@@ -1,14 +1,16 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_800AF850;
-extern s32 D_800B0A6C;
-extern M2C_UNK D_800E9940;
+
+typedef struct { void *messageQueue; void *message; } EvState;
+extern EvState D_800E9940[];
+extern u32 D_800B0A6C;
+extern u32 D_800AF850;
+extern u32 __osDisableInt(void);
+extern void __osRestoreInt(u32);
 typedef struct MqThread { struct MqThread *next; s32 priority; struct MqThread **queue; struct MqThread *tlnext; u16 state; u16 flags; } MqThread;
 typedef struct { MqThread *mtqueue; MqThread *fullqueue; s32 validCount; s32 first; s32 msgCount; void **msg; } MqQueue;
 extern MqThread *D_800AF890;
-extern u32 __osDisableInt(void);
-extern void __osRestoreInt(u32);
 extern void __osEnqueueAndYield(MqThread **);
 extern MqThread *__osPopThread(MqThread **);
 extern void osStartThread(MqThread *);
@@ -36,4 +38,16 @@ s32 osSendMesg(MqQueue *mq, void *msg, s32 flags) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096D30", osSetEventMesg);
+void osSetEventMesg(s32 event, void *mq, void *msg) {
+    register u32 saveMask = __osDisableInt();
+    EvState *es = &D_800E9940[event];
+    es->messageQueue = mq;
+    es->message = msg;
+    if (event == 14) {
+        if (D_800B0A6C && !D_800AF850) {
+            osSendMesg(mq, msg, 0);
+        }
+        D_800AF850 = 1;
+    }
+    __osRestoreInt(saveMask);
+}
