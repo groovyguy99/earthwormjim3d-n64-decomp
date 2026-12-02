@@ -370,7 +370,13 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088988);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088A54);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088AD8);
+void func_80088AD8(u8 *arg0, f32 *arg1) {
+    u8 pad[24];
+
+    arg1[0] = (f32)*(s16 *)(arg0 + 0x18) + ((f32)*(u16 *)(arg0 + 0x38) / 65536.0f);
+    arg1[1] = (f32)*(s16 *)(arg0 + 0x1A) + ((f32)*(u16 *)(arg0 + 0x3A) / 65536.0f);
+    arg1[2] = (f32)*(s16 *)(arg0 + 0x1C) + ((f32)*(u16 *)(arg0 + 0x3C) / 65536.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088B70);
 
@@ -382,7 +388,29 @@ f32 func_80088E34(void *arg0, void *arg1) {
     return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) + (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) + (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088E64);
+s32 func_80088E64(void *arg0, void *arg1) {
+    u8 pad[40];
+    s32 temp_a0_2;
+    s32 temp_a3_2;
+    s32 temp_t1_2;
+    u32 temp_a0;
+    u32 temp_a3;
+    u32 temp_t1;
+    u32 temp_v0;
+    u32 temp_v0_2;
+    u32 temp_v1;
+
+    temp_t1 = M2C_FIELD(arg0, u32 *, 0);
+    temp_v0 = M2C_FIELD(arg1, u32 *, 0);
+    temp_t1_2 = temp_t1 & 0xFFFF;
+    temp_a3 = M2C_FIELD(arg0, u32 *, 4);
+    temp_v0_2 = M2C_FIELD(arg1, u32 *, 4);
+    temp_a3_2 = temp_a3 & 0xFFFF;
+    temp_a0 = M2C_FIELD(arg0, u32 *, 8);
+    temp_v1 = M2C_FIELD(arg1, u32 *, 8);
+    temp_a0_2 = temp_a0 & 0xFFFF;
+    return ((temp_t1 >> 0x10) * temp_v0) + ((s32) (temp_t1_2 * (temp_v0 & 0xFFFF)) >> 0x10) + (temp_t1_2 * (temp_v0 >> 0x10)) + (((temp_a3 >> 0x10) * temp_v0_2) + ((s32) (temp_a3_2 * (temp_v0_2 & 0xFFFF)) >> 0x10) + (temp_a3_2 * (temp_v0_2 >> 0x10))) + (((temp_a0 >> 0x10) * temp_v1) + ((s32) (temp_a0_2 * (temp_v1 & 0xFFFF)) >> 0x10) + (temp_a0_2 * (temp_v1 >> 0x10)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088F34);
 

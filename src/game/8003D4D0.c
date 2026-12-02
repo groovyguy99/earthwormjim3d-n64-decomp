@@ -33,7 +33,17 @@ s32 func_8003D778(void) {
     return ((temp_s0 ^ func_8003D628(v - 1)) & 0xFF) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D7CC);
+void func_8003D7CC(u8 *arg0) {
+    s32 i;
+
+    if (arg0 != NULL) {
+        if (*(u8 **)(arg0 + 0x178) != NULL) {
+            for (i = 0; i < 0x88; i++) {
+                func_80037AB0(3, i & 0xFFFF, *(u8 *)(i * 8 + *(u8 **)(arg0 + 0x178)));
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D830);
 
