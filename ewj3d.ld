@@ -70,6 +70,7 @@ SECTIONS
         build/src/game/800849B0.o(.text);
         build/src/game/800897F0.o(.text);
         build/src/game/8008AA14.o(.text);
+        build/src/game/8008B1A4.o(.text);
         build/src/libultra/8008EB30.o(.text);
         build/src/libultra/8008EC80.o(.text);
         build/src/libultra/8008EF50.o(.text);
@@ -247,6 +248,7 @@ SECTIONS
         build/src/game/800849B0.o(.data);
         build/src/game/800897F0.o(.data);
         build/src/game/8008AA14.o(.data);
+        build/src/game/8008B1A4.o(.data);
         build/src/libultra/8008EB30.o(.data);
         build/src/libultra/8008EC80.o(.data);
         build/src/libultra/8008EF50.o(.data);
@@ -425,6 +427,7 @@ SECTIONS
         build/src/game/800849B0.o(.rodata);
         build/src/game/800897F0.o(.rodata);
         build/src/game/8008AA14.o(.rodata);
+        build/src/game/8008B1A4.o(.rodata);
         build/src/libultra/8008EB30.o(.rodata);
         build/src/libultra/8008EC80.o(.rodata);
         build/src/libultra/8008EF50.o(.rodata);
@@ -607,6 +610,7 @@ SECTIONS
         build/src/game/800849B0.o(.bss);
         build/src/game/800897F0.o(.bss);
         build/src/game/8008AA14.o(.bss);
+        build/src/game/8008B1A4.o(.bss);
         build/src/libultra/8008EB30.o(.bss);
         build/src/libultra/8008EC80.o(.bss);
         build/src/libultra/8008EF50.o(.bss);
