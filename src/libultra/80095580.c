@@ -4,7 +4,8 @@
 
 typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u16 button; s8 stick_x; s8 stick_y; } ContReadFmt;
 typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errno; } ContPad;
-extern u8 D_800D4130[];
+typedef struct { u32 ramarray[15]; u32 pifstatus; } PifRam;
+extern PifRam D_800D4130;
 M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
 s32 __osSiRawStartDma(M2C_UNK, s8 *);                   /* extern */
 M2C_UNK __osSiGetAccess();                            /* extern */
@@ -33,7 +34,7 @@ void osContGetReadData(ContPad *data) {
     u8 *ptr;
     ContReadFmt readformat;
     s32 i;
-    ptr = D_800D4130;
+    ptr = (u8 *)D_800D4130.ramarray;
     for (i = 0; i < D_800E016C; i++, ptr += sizeof(ContReadFmt), data++) {
         readformat = *(ContReadFmt *)ptr;
         data->errno = (readformat.rxsize & 0xC0) >> 4;
@@ -45,4 +46,25 @@ void osContGetReadData(ContPad *data) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095580", __osPackReadData);
+void __osPackReadData(void) {
+    u8 *ptr;
+    ContReadFmt readformat;
+    s32 i;
+    ptr = (u8 *)D_800D4130.ramarray;
+    for (i = 0; i < 15; i++) {
+        D_800D4130.ramarray[i] = 0;
+    }
+    D_800D4130.pifstatus = 1;
+    readformat.dummy = 0xFF;
+    readformat.txsize = 1;
+    readformat.rxsize = 4;
+    readformat.cmd = 1;
+    readformat.button = 0xFFFF;
+    readformat.stick_x = -1;
+    readformat.stick_y = -1;
+    for (i = 0; i < D_800E016C; i++) {
+        *(ContReadFmt *)ptr = readformat;
+        ptr += sizeof(ContReadFmt);
+    }
+    *ptr = 0xFE;
+}
