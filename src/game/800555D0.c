@@ -325,7 +325,21 @@ f32 func_8005EA24(void) {
     return D_800D3BF8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EA30);
+void func_8005EA30(f32 arg0, s32 arg1)
+{
+  u32 temp_a1;
+  u8 new_var;
+  temp_a1 = arg1 & 0xFF;
+  new_var = (u8) (temp_a1 >> 1);
+  if (temp_a1 == 0)
+  {
+    D_800D3BFC = arg0;
+    D_800D3C04 = arg0;
+    return;
+  }
+  D_800D3C04 = arg0;
+  D_800D3C10 = new_var;
+}
 
 f32 func_8005EA68(void) {
     return D_800D3BFC;

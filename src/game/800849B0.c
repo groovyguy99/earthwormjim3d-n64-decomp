@@ -303,7 +303,11 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80084CA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80084D94);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80085C9C);
+s32 func_80085C9C(void) {
+    u8 pad[16];
+
+    return 0;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3804);
 
