@@ -5,20 +5,20 @@
 extern char D_800C3908[];
 M2C_UNK save_flush_inode();                            /* extern */
 M2C_UNK save_update();                            /* extern */
-s32 func_80005514();                                /* extern */
-M2C_UNK func_80005520(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK func_80005700();                            /* extern */
-M2C_UNK func_800071EC();                            /* extern */
-M2C_UNK func_8000806C();                            /* extern */
-s32 func_800080EC();                                /* extern */
-void *func_80008CA8(u16, void *);                   /* extern */
-void *func_80009634(M2C_UNK, M2C_UNK);              /* extern */
-M2C_UNK func_8000C540(void *);                      /* extern */
-M2C_UNK func_8000C93C(M2C_UNK, s16);                /* extern */
-M2C_UNK func_8000D330();                            /* extern */
-M2C_UNK func_8000D430(M2C_UNK *);                   /* extern */
-M2C_UNK func_8000DAEC(s16);                         /* extern */
-M2C_UNK func_8000F514(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
+s32 gfx_get_letterbox();                                /* extern */
+M2C_UNK camera_apply_shake(u16, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK particles_reset();                            /* extern */
+M2C_UNK timer_stop();                            /* extern */
+M2C_UNK dialog_reset();                            /* extern */
+s32 dialog_is_open();                                /* extern */
+void *model_table_lookup(u16, void *);                   /* extern */
+void *asset_load_persistent(M2C_UNK, M2C_UNK);              /* extern */
+M2C_UNK asset_cache_reset(void *);                      /* extern */
+M2C_UNK level_load_assets(M2C_UNK, s16);                /* extern */
+M2C_UNK player_model_load();                            /* extern */
+M2C_UNK camera_init(M2C_UNK *);                   /* extern */
+M2C_UNK camera_paths_load(s16);                         /* extern */
+M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
 M2C_UNK func_800139A0();                            /* extern */
 M2C_UNK func_80014434(s16);                         /* extern */
 M2C_UNK func_80026858();                            /* extern */

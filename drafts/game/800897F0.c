@@ -1,8 +1,8 @@
 #include "common.h"
 
-M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
-M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
-M2C_UNK func_8000D330();                            /* extern */
+M2C_UNK asset_free(M2C_UNK *);                   /* extern */
+M2C_UNK asset_free_temp(M2C_UNK *);                   /* extern */
+M2C_UNK player_model_load();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
@@ -657,11 +657,11 @@ block_16:
 void heap_reset_level(void) {
     if ((u32) (D_800DFB04 - D_800DFB00) < 0x4E20U) {
         heap_restore_mark();
-        func_8000C4EC(&D_800BBCD0);
-        func_8000C4EC(&D_800BB340);
-        func_8000C518(&D_800B6E50);
+        asset_free(&D_800BBCD0);
+        asset_free(&D_800BB340);
+        asset_free_temp(&D_800B6E50);
         func_80014434(M2C_FIELD(D_800AF154, u16 *, 0x168));
-        func_8000D330();
+        player_model_load();
     }
 }
 

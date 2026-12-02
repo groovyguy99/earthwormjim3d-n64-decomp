@@ -1,11 +1,11 @@
 #include "common.h"
 
 s32 cutscene_allows_input();                                /* extern */
-s32 func_80007244(s16);                             /* extern */
-M2C_UNK func_800073A4(M2C_UNK);                     /* extern */
-s32 func_800080EC(u16);                             /* extern */
-void *func_80008CA8(u16);                           /* extern */
-M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+s32 timer_is_active(s16);                             /* extern */
+M2C_UNK timer_set_seconds(M2C_UNK);                     /* extern */
+s32 dialog_is_open(u16);                             /* extern */
+void *model_table_lookup(u16);                           /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80012ED0(u16, u16);                    /* extern */
 M2C_UNK func_80013110(void **, f32 *, u16);         /* extern */
 M2C_UNK func_80013390(void **);                     /* extern */
@@ -172,7 +172,7 @@ extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
 void func_8004C8D0(void) {
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (func_800080EC() & 0xFF) || (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) || (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 3) || (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18)) {
+    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (dialog_is_open() & 0xFF) || (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) || (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 3) || (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18)) {
         M2C_FIELD(D_800AF148, u16 *, 0x2A6) = 0U;
         return;
     }
@@ -210,7 +210,7 @@ void func_8004C9DC(f32 *arg0, M2C_UNK arg1) {
 
     if (M2C_FIELD(arg0, s32 *, 0x2F0) != 0x19) {
         M2C_FIELD(D_800AF148, s32 *, 0x350) = (s32) M2C_FIELD(D_800AF154, s32 *, 0x250);
-        func_800073A4(arg1);
+        timer_set_seconds(arg1);
         func_80053C70(0x22U, arg0);
         M2C_FIELD(D_800AF154, s32 *, 0x268) = 0;
         var_a1 = 0;
@@ -263,7 +263,7 @@ void func_8004CB60(f32 *arg0) {
     M2C_FIELD(D_800AF148, u8 *, 0x34C) = var_v1;
     if (M2C_FIELD(arg0, s32 *, 0x2F0) == 0x19) {
         M2C_FIELD(D_800AF148, s32 *, 0x350) = (s32) M2C_FIELD(D_800AF154, s32 *, 0x250);
-        if (!(func_80007244((s16) var_a0) & 0xFF)) {
+        if (!(timer_is_active((s16) var_a0) & 0xFF)) {
             func_8007289C(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
             M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
             M2C_FIELD(arg0, s32 *, 0x2D8) = 0;
@@ -818,7 +818,7 @@ s32 func_8004DBA4(f32 *arg0, s16 arg1) {
                 var_v0 = 0;
                 if (M2C_FIELD(arg0, u16 *, 0xC8) != 0x21) {
                     var_v0_2 = var_s1 << 0x10;
-                    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (var_v0_2 = var_s1 << 0x10, ((func_800080EC(temp_a0) & 0xFF) != 0)) || (var_v0_2 = var_s1 << 0x10, (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0))) {
+                    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (var_v0_2 = var_s1 << 0x10, ((dialog_is_open(temp_a0) & 0xFF) != 0)) || (var_v0_2 = var_s1 << 0x10, (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0))) {
                         var_v0_2 = var_s1 << 0x10;
                         if (var_v0_2 < 0) {
                             return 0;
@@ -2811,7 +2811,7 @@ block_58:
                 if ((var_fs0 <= 0.0f) || ((var_fs0 <= 0.2f) && (M2C_FIELD(arg1, u16 *, 0xC8) == 3))) {
                     if (M2C_FIELD(arg1, u16 *, 0xC8) != 0x17) {
                         var_a0_2 = 3;
-                        if (func_800080EC(var_a0) & 0xFF) {
+                        if (dialog_is_open(var_a0) & 0xFF) {
                             var_a0_2 = 0x2B;
                         }
                         func_80053C70(var_a0_2, arg1);
@@ -4229,8 +4229,8 @@ s32 func_80054D30(void **arg0, f32 *arg2) {
         M2C_FIELD(temp_s0, s32 *, 0) = 0x01020040;
         M2C_FIELD(temp_s0, void **, 4) = (void *) (arg2 + 0x80000080);
         var_s0 = temp_s0 + 8;
-        temp_s1 = M2C_FIELD(func_80008CA8(M2C_FIELD((arg2 + (M2C_FIELD(arg2, s32 *, 0x27C) * 0x18)), u16 *, 0x10E)), void **, 0xC);
-        func_80009678(M2C_FIELD((arg2 + (M2C_FIELD(arg2, s32 *, 0x27C) * 0x18)), u16 *, 0x10E), 0, 0);
+        temp_s1 = M2C_FIELD(model_table_lookup(M2C_FIELD((arg2 + (M2C_FIELD(arg2, s32 *, 0x27C) * 0x18)), u16 *, 0x10E)), void **, 0xC);
+        model_load(M2C_FIELD((arg2 + (M2C_FIELD(arg2, s32 *, 0x27C) * 0x18)), u16 *, 0x10E), 0, 0);
         if ((temp_s1 != NULL) && (M2C_FIELD(temp_s1, s32 *, 8) != 0)) {
             M2C_FIELD(temp_s0, s32 *, 8) = 0xBC000C06;
             temp_s0_2 = var_s0 + 8;

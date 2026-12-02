@@ -41,11 +41,11 @@ u16 angle_range_bits(u16, M2C_UNK, s32);               /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
 M2C_UNK obj_clear_child_flag(s32);                         /* extern */
 M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 func_80005514(M2C_UNK *);                       /* extern */
-M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 func_800080EC(f32 **);                          /* extern */
-void *func_80008A60(s32);                           /* extern */
-void *func_80009634(u16, M2C_UNK, void *);          /* extern */
+s32 gfx_get_letterbox(M2C_UNK *);                       /* extern */
+M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 dialog_is_open(f32 **);                          /* extern */
+void *asset_table_lookup(s32);                           /* extern */
+void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK func_80023E30(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32); /* extern */
 s32 func_80025D54(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK func_80025DC0(M2C_UNK, f32 *);              /* extern */
@@ -685,7 +685,7 @@ void func_800134E0(void *arg0, s32 arg1) {
     void *temp_v0;
     void *var_s2;
 
-    temp_v0 = func_80008A60(arg1 & 0xFFFF);
+    temp_v0 = asset_table_lookup(arg1 & 0xFFFF);
     sp1C = temp_v0;
     temp_v1 = M2C_FIELD(temp_v0, u8 *, 8) * 2;
     var_a3 = 0x20;
@@ -1152,7 +1152,7 @@ s32 func_80014434(s32 arg0, void *arg2) {
     M2C_FIELD(temp_a1, s16 *, 0x22) = (s16) ((((u8) M2C_FIELD(D_800AF154, u8 *, 0x306) >> 2) & 0x3E) | (((M2C_FIELD(D_800AF154, u8 *, 0x304) << 8) & 0xF800) | ((M2C_FIELD(D_800AF154, u8 *, 0x305) * 8) & 0x7C0)) | 1);
     if ((s32) M2C_FIELD(temp_a1, u16 *, 0) > 0) {
 loop_3:
-        var_v1 = func_80009634(M2C_FIELD(((var_s0 * 2) + D_800E0420), u16 *, 2), 0, var_a2);
+        var_v1 = asset_load_persistent(M2C_FIELD(((var_s0 * 2) + D_800E0420), u16 *, 2), 0, var_a2);
         if (var_v1 != NULL) {
             sp18 = 0;
             sp10 = 0;
@@ -1418,7 +1418,7 @@ s32 func_80014B48(M2C_UNK *arg0, void *arg1, s32 arg2) {
     var_s3 = 0;
     temp_s0 = *temp_s1;
     if ((M2C_FIELD(arg1, s32 *, 0xF4) != 4) || (var_a0 = temp_s0, phi_a0 = var_a0, ((D_800E0534 < 3) == 0))) {
-        if ((func_80005514(var_a0) & 0xFFFF) && !(arg2 & 0xFF)) {
+        if ((gfx_get_letterbox(var_a0) & 0xFFFF) && !(arg2 & 0xFF)) {
             phi_a0 = temp_s0;
             goto block_5;
         }
@@ -1565,7 +1565,7 @@ void func_80014FEC(void *arg0, s32 arg1) {
     void *var_t1;
     void *var_t4;
 
-    temp_v0 = func_80008A60(arg1 & 0xFFFF);
+    temp_v0 = asset_table_lookup(arg1 & 0xFFFF);
     M2C_FIELD(arg0, void **, 0x88) = temp_v0;
     temp_v1 = M2C_FIELD(temp_v0, u8 *, 8) * 2;
     var_s2 = 0x20;
@@ -1726,12 +1726,12 @@ void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 
     void *temp_a1;
     void *temp_s1_2;
 
-    func_80009634(arg2 & 0xFFFF, 0);
+    asset_load_persistent(arg2 & 0xFFFF, 0);
     temp_a0 = arg3 & 0xFFFF;
     if (temp_a0 != 0) {
         if (temp_a0 != 0xFFFF) {
             temp_s1 = *arg0;
-            temp_a1 = func_80009634(temp_a0, 0);
+            temp_a1 = asset_load_persistent(temp_a0, 0);
             temp_s1_2 = temp_s1 + 8;
             M2C_FIELD(temp_s1, M2C_UNK **, 0) = (M2C_UNK *)0xBA001301;
             M2C_FIELD(temp_s1, s32 *, 4) = 0;
@@ -2154,7 +2154,7 @@ s32 func_80015F48(void *arg0) {
     s32 var_s0;
 
     var_s0 = 0;
-    if (func_800080EC() & 0xFF) {
+    if (dialog_is_open() & 0xFF) {
         var_s0 = (M2C_FIELD(arg0, u16 *, 0xA8) & 4) == 0;
     }
     if ((M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) && (M2C_FIELD(arg0, u16 *, 0x9A) != 0x4C)) {
@@ -7575,12 +7575,12 @@ block_46:
                             func_80053C70(3, D_800AF148);
                             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
                             D_800E03E0 = 0x1E;
-                            func_80005520(0x1E, 1, 0);
+                            camera_apply_shake(0x1E, 1, 0);
                             D_800E03D4 = M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0x90);
                             D_800E03DC = M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0x98);
                         } else {
                             if (temp_v1_9 != 4) {
-                                func_80005520(0xF, 3, 1);
+                                camera_apply_shake(0xF, 3, 1);
                             }
                             D_800E03E0 = 0;
                         }
@@ -8610,7 +8610,7 @@ void func_800230D4(f32 **arg0) {
         do {
             temp_s0 = M2C_FIELD(var_s3, f32 ***, 0x278);
             var_s1 = 0;
-            if (func_800080EC(var_a0) & 0xFF) {
+            if (dialog_is_open(var_a0) & 0xFF) {
                 var_s1 = (M2C_FIELD(temp_s0, u16 *, 0xA8) & 4) == 0;
             }
             if ((M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) && (M2C_FIELD(temp_s0, u16 *, 0x9A) != 0x4C)) {

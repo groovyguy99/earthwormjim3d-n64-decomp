@@ -1,8 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 func_800080EC();                                /* extern */
-s32 func_800089A0(s32);                             /* extern */
+s32 dialog_is_open();                                /* extern */
+s32 bsp_node_key(s32);                             /* extern */
 s32 func_80025D54(M2C_UNK);                         /* extern */
 M2C_UNK func_80025EB8(f32 *, void *);               /* extern */
 M2C_UNK func_8004349C(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
@@ -43,7 +43,7 @@ s32 ai_player_is_vulnerable(void)
   if ((*((u8 *) (((s8 *) D_800AF148) + 0x2A3))) == 0)
   {
     var_v0 = 0;
-    if (func_800080EC() == 0)
+    if (dialog_is_open() == 0)
     {
       var_v0 = (*((u8 *) (((s8 *) D_800AF148) + 0xC0))) == 0;
       goto block_3;

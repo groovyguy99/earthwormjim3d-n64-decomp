@@ -75,7 +75,7 @@ extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
-void func_8000D430(void *arg0) {
+void camera_init(void *arg0) {
     M2C_UNK sp20;
     void *var_a2;
     void *var_a2_2;
@@ -137,7 +137,7 @@ void func_8000D430(void *arg0) {
     D_800C5B70 = 30.0f;
 }
 
-void func_8000D668(void *arg0, void *arg1) {
+void camera_collide_point(void *arg0, void *arg1) {
     f32 sp18;
     s16 sp34;
     f32 sp3F0;
@@ -163,7 +163,7 @@ void func_8000D668(void *arg0, void *arg1) {
     M2C_FIELD(arg1, M2C_UNK32 *, 8) = sp408;
 }
 
-void func_8000D718(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
+void camera_update_orbit(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     M2C_UNK sp18;
     f32 sp2C;
     f32 sp30;
@@ -263,7 +263,7 @@ void func_8000D718(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
 }
 
-void func_8000DAEC(s32 arg0) {
+void camera_paths_load(s32 arg0) {
     s32 sp10;
     s32 sp14;
     s32 sp18;
@@ -377,7 +377,7 @@ void func_8000DAEC(s32 arg0) {
     }
 }
 
-void func_8000DED4(void *arg0, void *arg1) {
+void vec3_dist_xz(void *arg0, void *arg1) {
     f32 temp_fv1;
     f32 var_fs0;
     f32 var_fs1;
@@ -400,7 +400,7 @@ void func_8000DED4(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32) (M2C_FIELD(arg1, f32 *, 8) + (var_fs0 * 8.0f));
 }
 
-s32 func_8000DF98(f32 *arg0, f32 *arg1, u8 *arg2, u8 arg3, f32 *arg4) {
+s32 camera_raycast(f32 *arg0, f32 *arg1, u8 *arg2, u8 arg3, f32 *arg4) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -574,7 +574,7 @@ loop_16:
                 sp58 = M2C_FIELD(arg0, f32 *, 0);
                 sp5C = M2C_FIELD(arg0, f32 *, 4);
                 sp60 = M2C_FIELD(arg0, f32 *, 8);
-                func_8000DF98(&sp58, arg4, NULL, 0U, NULL);
+                camera_raycast(&sp58, arg4, NULL, 0U, NULL);
                 var_fs1_2 = M2C_FIELD(arg4, f32 *, 0) - sp58;
                 var_fs0_2 = M2C_FIELD(arg4, f32 *, 8) - sp60;
                 temp_fa0_3 = (f64) ((var_fs1_2 * var_fs1_2) + (var_fs0_2 * var_fs0_2));
@@ -600,7 +600,7 @@ loop_16:
                     var_fv0_2 = sqrt(temp_fa0_4);
                 }
                 if ((f32) var_fv0_2 > 15.0f) {
-                    func_8000DF98(&sp58, &sp48, &sp450, 0U, NULL);
+                    camera_raycast(&sp58, &sp48, &sp450, 0U, NULL);
                     if (sp450 == 0) {
                         sp68 = M2C_FIELD(arg0, f32 *, 0) - M2C_FIELD(arg4, f32 *, 0);
                         sp6C = M2C_FIELD(arg0, f32 *, 4) - M2C_FIELD(arg4, f32 *, 4);
@@ -627,7 +627,7 @@ loop_16:
                         sp58 = temp_fv1_8 + M2C_FIELD(arg4, f32 *, 0);
                         sp5C = temp_ft0_5 + M2C_FIELD(arg4, f32 *, 4);
                         sp60 = temp_ft1_2 + M2C_FIELD(arg4, f32 *, 8);
-                        func_8000DF98(&sp58, &sp48, &sp450, 0U, NULL);
+                        camera_raycast(&sp58, &sp48, &sp450, 0U, NULL);
                         if (sp450 != 0) {
                             goto block_47;
                         }
@@ -665,7 +665,7 @@ block_53:
     return 0;
 }
 
-f32 func_8000E700(s32 arg0, s32 arg1) {
+f32 camera_dist_curve_a(s32 arg0, s32 arg1) {
     f32 var_ft0;
     f32 var_fv1;
     s32 temp_a1;
@@ -707,7 +707,7 @@ block_15:
     return var_fv1 / 2.0f;
 }
 
-f32 func_8000E800(s32 arg0, s32 arg1) {
+f32 camera_dist_curve_b(s32 arg0, s32 arg1) {
     f32 var_fv0;
     f32 var_fv1;
     s32 temp_a1;
@@ -740,7 +740,7 @@ f32 func_8000E800(s32 arg0, s32 arg1) {
     }
 }
 
-s32 func_8000E8AC(s32 arg0, f32 arg1) {
+s32 camera_dist_curve_c(s32 arg0, f32 arg1) {
     f32 temp_ft0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -769,7 +769,7 @@ s32 func_8000E8AC(s32 arg0, f32 arg1) {
     return var_v0;
 }
 
-void func_8000E960(M2C_UNK *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u16 arg5, s32 arg6) {
+void camera_collision(M2C_UNK *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u16 arg5, s32 arg6) {
     M2C_UNK sp10;
     M2C_UNK sp20;
     f32 temp_ft0;
@@ -857,7 +857,7 @@ block_17:
     }
 }
 
-void func_8000EC5C(void *arg1, void *arg2) {
+void camera_build_view(void *arg1, void *arg2) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -911,7 +911,7 @@ void func_8000EC5C(void *arg1, void *arg2) {
     vec3_normalize(arg2 + 0x4B4);
 }
 
-void func_8000EE78(void *arg0, void *arg2) {
+void camera_compute_lookat(void *arg0, void *arg2) {
     f32 sp10;                                       /* compiler-managed */
     f32 sp14;                                       /* compiler-managed */
     f32 sp18;                                       /* compiler-managed */
@@ -1081,7 +1081,7 @@ void func_8000EE78(void *arg0, void *arg2) {
         }
 block_31:
         sp14 = M2C_BITWISE(f32, sp14) - ((f32) M2C_FIELD(arg2, u8 *, 0x491) * 8.0f);
-        func_8000EC5C(arg0, arg2);
+        camera_build_view(arg0, arg2);
         M2C_FIELD(arg0, f32 *, 0x138) = (f32) -M2C_BITWISE(f32, sp10);
         M2C_FIELD(arg0, f32 *, 0x13C) = (f32) -sp14;
         M2C_FIELD(arg0, f32 *, 0x140) = (f32) -M2C_BITWISE(f32, sp18);
@@ -1120,7 +1120,7 @@ block_31:
     }
 }
 
-void func_8000F514(void *arg0, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void camera_update(void *arg0, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -1745,7 +1745,7 @@ block_142:
                     M2C_FIELD(&D_800C5B54, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0x1FC);
                     M2C_FIELD(&D_800C5B54, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x200);
                     M2C_FIELD(&D_800C5B54, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x204);
-                    func_8000E960(&D_800C5B54, arg2, arg3, arg4, D_800C5B4C, (u16) (s32) M2C_FIELD(&D_800A6B48, u16 *, 0), M2C_FIELD(arg0, s32 *, 0x1DC));
+                    camera_collision(&D_800C5B54, arg2, arg3, arg4, D_800C5B4C, (u16) (s32) M2C_FIELD(&D_800A6B48, u16 *, 0), M2C_FIELD(arg0, s32 *, 0x1DC));
                     sp70 = M2C_FIELD(&D_800C5B48, f32 *, 0);
                     sp74 = M2C_FIELD(&D_800C5B48, f32 *, 4);
                     sp78 = M2C_FIELD(&D_800C5B48, f32 *, 8);
@@ -1756,7 +1756,7 @@ block_142:
                     sp94 = temp_fs0_4;
                     sp88 = arg4 + D_800C5B5C;
                     sp84 = temp_fs0_4 + M2C_FIELD(&D_800C5B54, f32 *, 4);
-                    func_8000DF98(&sp80, &sp70, &spD0, 1U, &sp90);
+                    camera_raycast(&sp80, &sp70, &spD0, 1U, &sp90);
                     if (spD0 == 0) {
                         temp_fv0_7 = sp80 - arg2;
                         temp_fv1_5 = sp88 - arg4;
@@ -1772,7 +1772,7 @@ block_142:
                             sp80 = arg2 + M2C_FIELD(&D_800C5B54, f32 *, 0);
                             sp84 = temp_fs0_4 + M2C_FIELD(&D_800C5B54, f32 *, 4);
                             sp88 = arg4 + D_800C5B5C;
-                            if (func_8000DF98(&sp80, &sp70, &spD0, 0U, NULL) & 0xFF) {
+                            if (camera_raycast(&sp80, &sp70, &spD0, 0U, NULL) & 0xFF) {
                                 if (spD0 == 0) {
                                     var_fs1 = sp70 - sp80;
                                     var_fs0 = sp78 - sp88;
@@ -1825,7 +1825,7 @@ block_142:
                         sp84 = temp_ft0_4;
                         sp80 = arg2 + ((M2C_FIELD(&D_800C5B54, f32 *, 0) / temp_fs0_3) * M2C_FIELD(arg0, f32 *, 0x1EC));
                         sp88 = arg4 + ((M2C_FIELD(&D_800C5B54, f32 *, 8) / temp_fs0_3) * M2C_FIELD(arg0, f32 *, 0x1EC));
-                        func_8000DF98(&sp80, &sp70, &spD0, 0U, NULL);
+                        camera_raycast(&sp80, &sp70, &spD0, 0U, NULL);
                         if (spD0 == 0) {
                             var_fs1_2 = sp70 - sp80;
                             var_fs0_2 = sp78 - sp88;
@@ -1868,7 +1868,7 @@ block_179:
                 if (temp_fs2_2 < 15.0f) {
                     M2C_FIELD(arg0, u8 *, 0x286) = 1U;
                 }
-                func_8000E960(&D_800C5B54, arg2, arg3, arg4, D_800C5B4C, (u16) (s32) M2C_FIELD(&D_800A6B48, u16 *, 0), M2C_FIELD(arg0, s32 *, 0x1DC));
+                camera_collision(&D_800C5B54, arg2, arg3, arg4, D_800C5B4C, (u16) (s32) M2C_FIELD(&D_800A6B48, u16 *, 0), M2C_FIELD(arg0, s32 *, 0x1DC));
                 temp_ft1_3 = (arg2 + M2C_FIELD(&D_800C5B54, f32 *, 0)) - M2C_FIELD(&D_800C5B48, f32 *, 0);
                 temp_fv1_13 = (arg3 + D_800C5B58 + 7.0f) - D_800C5B4C;
                 temp_fv0_13 = (arg4 + D_800C5B5C) - M2C_FIELD(&D_800C5B48, f32 *, 8);
@@ -1919,7 +1919,7 @@ block_179:
                 sp80 = M2C_FIELD(&D_800C5B48, f32 *, 0) + sp60;
                 sp84 = D_800C5B4C + temp_ft0_6;
                 sp88 = D_800C5B50 + sp68;
-                func_8000DF98(&sp80, &sp70, &spD0, 0U, NULL);
+                camera_raycast(&sp80, &sp70, &spD0, 0U, NULL);
                 sp50 = sp80;
                 sp54 = sp84;
                 sp58 = sp88;
@@ -1936,7 +1936,7 @@ block_179:
                     sp74 = sp84;
                     sp78 = sp88;
                     sp84 = D_800C5B4C + sp64;
-                    func_8000DF98(&sp80, &sp70, NULL, 0U, NULL);
+                    camera_raycast(&sp80, &sp70, NULL, 0U, NULL);
                     sp50 = sp80;
                     sp54 = sp84;
                     sp58 = sp88;
@@ -1948,7 +1948,7 @@ block_179:
                         sp80 = arg2 + M2C_FIELD(&D_800C5B54, f32 *, 0);
                         sp88 = arg4 + D_800C5B5C;
                         sp84 = temp_ft0_7 + D_800C5B58;
-                        if (func_8000DF98(&sp80, &sp70, &spD0, 0U, NULL) & 0xFF) {
+                        if (camera_raycast(&sp80, &sp70, &spD0, 0U, NULL) & 0xFF) {
                             temp_fv0_16 = sp80 - arg2;
                             temp_fv1_15 = sp88 - arg4;
                             if (((temp_fv0_16 * temp_fv0_16) + (temp_fv1_15 * temp_fv1_15)) > 225.0f) {
@@ -2046,7 +2046,7 @@ block_228:
                         }
                         sp84 = sp74 + var_ft0_5;
                         sp88 = sp78 - D_800C5B5C;
-                        if (func_8000DF98(&sp80, &sp70, NULL, 0U, NULL) & 0xFF) {
+                        if (camera_raycast(&sp80, &sp70, NULL, 0U, NULL) & 0xFF) {
                             temp_fv1_17 = sp80 - sp70;
                             temp_fv0_17 = sp88 - sp78;
                             if (((temp_fv1_17 * temp_fv1_17) + (temp_fv0_17 * temp_fv0_17)) > 100.0f) {
@@ -2589,7 +2589,7 @@ block_387:
     D_800C5B44 = M2C_FIELD(arg0, f32 *, 0x204);
 }
 
-void func_800126F4(void *arg0) {
+void camera_update_mtx(void *arg0) {
     u32 temp_v1;
 
     temp_v1 = D_800A6B34 & 0xFF;

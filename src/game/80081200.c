@@ -1,9 +1,9 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 func_80005514(void *);                          /* extern */
-M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 func_80007ACC(void *);                          /* extern */
+s32 gfx_get_letterbox(void *);                          /* extern */
+M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 dialog_handle_input(void *);                          /* extern */
 M2C_UNK func_8004D3AC(void *, s32 *, s32);          /* extern */
 M2C_UNK func_8004D98C(void *);                      /* extern */
 M2C_UNK func_8004DFF0(void *);                      /* extern */

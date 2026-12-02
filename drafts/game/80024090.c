@@ -1,9 +1,9 @@
 #include "common.h"
 
-M2C_UNK func_80008960(u8, u8 *);                    /* extern */
-M2C_UNK func_80009048(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8000A07C(M2C_UNK, M2C_UNK, s32, s32 *, s32, s32, s32); /* extern */
-M2C_UNK func_8000C2B8(s32, s32 *, void *);          /* extern */
+M2C_UNK color_table_get(u8, u8 *);                    /* extern */
+M2C_UNK objscript_load(s32, M2C_UNK);                /* extern */
+M2C_UNK level_load_objects(M2C_UNK, M2C_UNK, s32, s32 *, s32, s32, s32); /* extern */
+M2C_UNK level_table_load(s32, s32 *, void *);          /* extern */
 M2C_UNK debug_printf(M2C_UNK *, void *, u16, s32); /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 s32 heap_reserve_aligned(s32, s32, s32);                   /* extern */
@@ -48,7 +48,7 @@ void func_80024090(s32 arg0) {
         heap_select(1);
         temp_s6 = heap_reserve_aligned(&D_E6C40 - &D_CD2F0);
         heap_select(0);
-        func_80009048(temp_s6, 2);
+        objscript_load(temp_s6, 2);
         var_s2 = 0;
         *(&D_800BD304 + temp_s0) = heap_reserve_aligned(*(&D_800BD2D0 + temp_s0) * 0x10);
         if (*(&D_800BD2D0 + temp_s0) != 0) {
@@ -56,7 +56,7 @@ void func_80024090(s32 arg0) {
             var_s3 = *(&D_800BD2CC + temp_s0) + temp_s6;
             do {
                 temp_s0_2 = *(&D_800BD304 + temp_s0) + (var_s2 * 0x10);
-                func_80008960(*var_s3, &sp20);
+                color_table_get(*var_s3, &sp20);
                 M2C_FIELD(temp_s0_2, u8 *, 0xC) = sp20;
                 M2C_FIELD(temp_s0_2, u8 *, 0xD) = sp21;
                 M2C_FIELD(temp_s0_2, u8 *, 0xE) = sp22;
@@ -75,9 +75,9 @@ void func_80024090(s32 arg0) {
             var_a2 = *(&D_800BD2C4 + (arg0 * 0x60));
             var_v0 = 8;
         }
-        func_8000A07C(0, 0, var_a2 + temp_s6, &sp28, 0, 0, var_v0);
+        level_load_objects(0, 0, var_a2 + temp_s6, &sp28, 0, 0, var_v0);
         temp_a2 = arg0 * 0x60;
-        func_8000C2B8(*(&D_800BD2C4 + temp_a2) + temp_s6, &sp28, temp_a2 + &D_800BD310);
+        level_table_load(*(&D_800BD2C4 + temp_a2) + temp_s6, &sp28, temp_a2 + &D_800BD310);
         heap_select(1);
         heap_clear();
         heap_select(0);

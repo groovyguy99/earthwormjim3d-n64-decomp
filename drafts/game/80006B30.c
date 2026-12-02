@@ -6,7 +6,7 @@ M2C_UNK func_80063044(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-void func_800071EC();                               /* static */
+void timer_stop();                               /* static */
 extern u8 *D_800A67F0;
 extern s32 D_800A67F4;
 extern void *D_800AF148;
@@ -14,7 +14,7 @@ extern u8 *D_800AF154;
 extern M2C_UNK D_800D3720;
 extern u8 D_800E9750;
 
-void func_80006B30(s32 arg0, s16 arg1, s16 arg2) {
+void timer_draw(s32 arg0, s16 arg1, s16 arg2) {
     M2C_UNK sp18;
     M2C_UNK var_a1;
     f32 temp_ft0;
@@ -93,7 +93,7 @@ block_22:
     }
 }
 
-void func_80006E78(s32 arg0) {
+void timer_set_mode(s32 arg0) {
     M2C_UNK var_a1;
     M2C_UNK var_a1_2;
 
@@ -141,7 +141,7 @@ block_17:
     D_800A67F4 = arg0;
 }
 
-void func_80006FCC(void) {
+void timer_update(void) {
     f32 temp_fv1;
     s32 temp_a1;
     s32 temp_a1_2;
@@ -169,7 +169,7 @@ block_7:
             return;
         }
         if (M2C_FIELD(D_800A67F0, u16 *, 6) != 0) {
-            func_80006E78(2, D_800A67F0, D_800AF154);
+            timer_set_mode(2, D_800A67F0, D_800AF154);
             if (M2C_FIELD(D_800A67F0, f32 *, 0x14) < M2C_FIELD(D_800A67F0, f32 *, 0x10)) {
                 M2C_FIELD(D_800A67F0, u16 *, 6) = 0U;
                 return;
@@ -190,12 +190,12 @@ block_23:
             func_8007289C(&D_800D3720, 0x95, 0x7F, 0x64);
         }
 block_24:
-        func_800071EC();
+        timer_stop();
     }
 }
 
-void func_800071EC(void) {
-    func_80006E78(0);
+void timer_stop(void) {
+    timer_set_mode(0);
     M2C_FIELD(D_800A67F0, u8 *, 0) = 0;
     M2C_FIELD(D_800A67F0, s8 *, 0x1C) = 0;
     M2C_FIELD(D_800A67F0, s16 *, 4) = 0;
@@ -206,11 +206,11 @@ void func_800071EC(void) {
     M2C_FIELD(D_800A67F0, s8 *, 0x1D) = 0;
 }
 
-u8 func_80007244(void) {
+u8 timer_is_active(void) {
     return *D_800A67F0;
 }
 
-void func_80007254(s32 arg0, s32 arg1, s32 arg2) {
+void timer_start(s32 arg0, s32 arg1, s32 arg2) {
     s16 temp_v0;
     s32 var_a0;
 
@@ -232,11 +232,11 @@ void func_80007254(s32 arg0, s32 arg1, s32 arg2) {
             M2C_FIELD(D_800A67F0, s16 *, 4) = temp_v0;
             M2C_FIELD(D_800A67F0, f32 *, 0x18) = (f32) ((f32) (temp_v0 & 0xFFFF) / 100.0f);
         }
-        func_80006E78(var_a0, D_800A67F0);
+        timer_set_mode(var_a0, D_800A67F0);
     }
 }
 
-void func_80007310(void) {
+void timer_start_countdown(void) {
     M2C_FIELD(D_800A67F0, s16 *, 0x1E) = 0;
     if (M2C_FIELD(D_800A67F0, u8 *, 0) == 0) {
         M2C_FIELD(D_800A67F0, u8 *, 0) = 1;
@@ -248,12 +248,12 @@ void func_80007310(void) {
         M2C_FIELD(D_800A67F0, s16 *, 6) = 0x3C;
         M2C_FIELD(D_800A67F0, s32 *, 0x10) = 0;
         M2C_FIELD(D_800A67F0, f32 *, 0x14) = 0.6f;
-        func_80006E78(2);
+        timer_set_mode(2);
     }
     M2C_FIELD(D_800A67F0, s8 *, 0x1C) = 1;
 }
 
-void func_800073A4(f32 arg0) {
+void timer_set_seconds(f32 arg0) {
     f32 temp_fa0;
     s16 temp_v0;
     s32 temp_fv0;
@@ -280,7 +280,7 @@ void func_800073A4(f32 arg0) {
             M2C_FIELD(D_800A67F0, s16 *, 4) = temp_v0;
             M2C_FIELD(D_800A67F0, f32 *, 0x18) = (f32) ((f32) (temp_v0 & 0xFFFF) / 100.0f);
         }
-        func_80006E78(M2C_BITWISE(s32, temp_fa0), var_a0, D_800A67F0);
+        timer_set_mode(M2C_BITWISE(s32, temp_fa0), var_a0, D_800A67F0);
     }
     M2C_FIELD(D_800A67F0, s8 *, 0x1D) = 1;
 }

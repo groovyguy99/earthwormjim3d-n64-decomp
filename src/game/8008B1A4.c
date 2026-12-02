@@ -6,9 +6,9 @@ f32 snd_tremolo_step(s32 *arg0);                       /* static */
 
 void snd_load_bank();
 void snd_cmdq_init(s32 arg0);                       /* static */
-M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
-M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
-M2C_UNK func_8000D330();                            /* extern */
+M2C_UNK asset_free(M2C_UNK *);                   /* extern */
+M2C_UNK asset_free_temp(M2C_UNK *);                   /* extern */
+M2C_UNK player_model_load();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
 M2C_UNK amHeapInit(s32, s32);                    /* extern */

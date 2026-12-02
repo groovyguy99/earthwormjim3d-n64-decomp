@@ -1,7 +1,7 @@
 #include "common.h"
 
-void *func_80008A60(u16);                           /* extern */
-M2C_UNK func_80009344(u16, M2C_UNK);                /* extern */
+void *asset_table_lookup(u16);                           /* extern */
+M2C_UNK asset_load(u16, M2C_UNK);                /* extern */
 extern u32 *D_800AF154;
 
 void func_80080E20(void) {
@@ -75,15 +75,15 @@ void func_80080E20(void) {
                                     temp_s4 = *((var_s3 * 8) + temp_v0_4);
                                     temp_s0 = *temp_v0_4;
                                     temp_s5 = temp_s0 & 0xFFFF;
-                                    temp_s0_2 = func_80008A60(temp_s4);
-                                    temp_s2 = func_80008A60(temp_s5);
+                                    temp_s0_2 = asset_table_lookup(temp_s4);
+                                    temp_s2 = asset_table_lookup(temp_s5);
                                     if ((temp_s0_2 != NULL) && ((temp_a0 = M2C_FIELD(temp_s0_2, u8 *, 8), (temp_a0 == M2C_FIELD(temp_s2, u8 *, 8))) || (M2C_FIELD(temp_s0_2, u8 *, 9) == M2C_FIELD(temp_s2, u8 *, 9)))) {
                                         temp_s6 = temp_a0 * 2 * (M2C_FIELD(temp_s0_2, u8 *, 9) * 2) * 2;
                                         if (M2C_FIELD(temp_s0_2, s32 **, 4) == NULL) {
-                                            func_80009344(temp_s4, 0);
+                                            asset_load(temp_s4, 0);
                                         }
                                         if (M2C_FIELD(temp_s2, s32 **, 4) == NULL) {
-                                            func_80009344(temp_s5, 0);
+                                            asset_load(temp_s5, 0);
                                         }
                                         var_a2 = M2C_FIELD(temp_s0_2, s32 **, 4);
                                         var_a1 = M2C_FIELD(temp_s2, s32 **, 4);
@@ -109,15 +109,15 @@ void func_80080E20(void) {
                         temp_s3 = *((M2C_FIELD(temp_s1, s32 *, 8) * 8) + temp_v1_3);
                         temp_s4_2 = *temp_v1_3;
                         if (temp_s3 != temp_s4_2) {
-                            temp_s0_3 = func_80008A60(temp_s3);
-                            temp_s2_2 = func_80008A60(temp_s4_2);
+                            temp_s0_3 = asset_table_lookup(temp_s3);
+                            temp_s2_2 = asset_table_lookup(temp_s4_2);
                             if ((temp_s0_3 != NULL) && ((temp_a0_2 = M2C_FIELD(temp_s0_3, u8 *, 8), (temp_a0_2 == M2C_FIELD(temp_s2_2, u8 *, 8))) || (M2C_FIELD(temp_s0_3, u8 *, 9) == M2C_FIELD(temp_s2_2, u8 *, 9)))) {
                                 temp_s5_2 = temp_a0_2 * 2 * (M2C_FIELD(temp_s0_3, u8 *, 9) * 2) * 2;
                                 if (M2C_FIELD(temp_s0_3, s32 **, 4) == NULL) {
-                                    func_80009344(temp_s3, 0);
+                                    asset_load(temp_s3, 0);
                                 }
                                 if (M2C_FIELD(temp_s2_2, s32 **, 4) == NULL) {
-                                    func_80009344(temp_s4_2, 0);
+                                    asset_load(temp_s4_2, 0);
                                 }
                                 var_a2_2 = M2C_FIELD(temp_s0_3, s32 **, 4);
                                 var_a1_2 = M2C_FIELD(temp_s2_2, s32 **, 4);
@@ -144,15 +144,15 @@ void func_80080E20(void) {
                         temp_s2_3 = *((M2C_FIELD(temp_s1, s32 *, 8) * 8) + temp_a0_3);
                         temp_s3_2 = *temp_a0_3;
                         if (temp_s2_3 != temp_s3_2) {
-                            temp_s0_4 = func_80008A60(temp_s2_3);
-                            temp_s1_2 = func_80008A60(temp_s3_2);
+                            temp_s0_4 = asset_table_lookup(temp_s2_3);
+                            temp_s1_2 = asset_table_lookup(temp_s3_2);
                             if ((temp_s0_4 != NULL) && ((temp_a0_4 = M2C_FIELD(temp_s0_4, u8 *, 8), (temp_a0_4 == M2C_FIELD(temp_s1_2, u8 *, 8))) || (M2C_FIELD(temp_s0_4, u8 *, 9) == M2C_FIELD(temp_s1_2, u8 *, 9)))) {
                                 temp_s4_3 = temp_a0_4 * 2 * (M2C_FIELD(temp_s0_4, u8 *, 9) * 2) * 2;
                                 if (M2C_FIELD(temp_s0_4, s32 **, 4) == NULL) {
-                                    func_80009344(temp_s2_3, 0);
+                                    asset_load(temp_s2_3, 0);
                                 }
                                 if (M2C_FIELD(temp_s1_2, s32 **, 4) == NULL) {
-                                    func_80009344(temp_s3_2, 0);
+                                    asset_load(temp_s3_2, 0);
                                 }
                                 var_a2_3 = M2C_FIELD(temp_s0_4, s32 **, 4);
                                 var_a1_3 = M2C_FIELD(temp_s1_2, s32 **, 4);

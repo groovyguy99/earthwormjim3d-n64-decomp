@@ -1,13 +1,13 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK func_800057C8(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
-M2C_UNK func_800058AC(void *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK func_80006E78(s32);                         /* extern */
-void *func_80008CA8(u16);                           /* extern */
-M2C_UNK func_8000951C(u16);                         /* extern */
-void *func_80009634(u16, M2C_UNK, void *);          /* extern */
-M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK particle_add_sprite(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
+M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK timer_set_mode(s32);                         /* extern */
+void *model_table_lookup(u16);                           /* extern */
+M2C_UNK asset_load_temp(u16);                         /* extern */
+void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 s32 func_80015FB8(s32, void *);                     /* extern */
 s32 func_80016168(s32, s16, s16, s32);              /* extern */
 s32 func_80027F8C(M2C_UNK, M2C_UNK);                /* extern */

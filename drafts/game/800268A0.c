@@ -1,10 +1,10 @@
 #include "common.h"
 
 M2C_UNK ai_play_sfx(s32, M2C_UNK);                /* extern */
-M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_80007ACC(void *);                      /* extern */
-M2C_UNK func_8000951C(u16);                         /* extern */
-M2C_UNK func_80009634(u16, M2C_UNK, s32, s32);      /* extern */
+M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK dialog_handle_input(void *);                      /* extern */
+M2C_UNK asset_load_temp(u16);                         /* extern */
+M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
 s32 func_80016094(void *);                          /* extern */
 M2C_UNK func_80016168(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80025DC0(s32, void *, void *, void *); /* extern */
@@ -1755,7 +1755,7 @@ void func_8002A0D0(void *arg0, void *arg1) {
     void *var_a3;
 
     var_s3 = saved_reg_s3;
-    func_80007ACC(arg1);
+    dialog_handle_input(arg1);
     temp_a0 = M2C_FIELD(D_800AF148, u8 *, 0x5CD);
     var_s5 = 1;
     if (((temp_a0 == 0) && (M2C_FIELD(M2C_FIELD(arg0, void **, 0x48C), u8 *, 0xE48) == 0x64)) || ((temp_a0 == 1) && (M2C_FIELD(M2C_FIELD(arg0, void **, 0x48C), u8 *, 0xDFC) == 0x64))) {
@@ -2342,9 +2342,9 @@ block_22:
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xDFD) = 0;
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xDFE) = 0;
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xE01) = 0;
-        func_80009634(D_800AEE34, 0, var_a2_2, temp_a3_2);
+        asset_load_persistent(D_800AEE34, 0, var_a2_2, temp_a3_2);
         if (D_800AEE36 != 0) {
-            func_8000951C(D_800AEE36);
+            asset_load_temp(D_800AEE36);
         }
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s32 *, 0xE70) = 0;
         func_8007289C(&D_800D3720, 0xD7U, 0x32, 0x55, D_800AF148, 1);
@@ -5586,7 +5586,7 @@ void func_80032C5C(void *arg0) {
             func_80053C70(3, D_800AF148);
             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
             D_800E03E0 = 0x1E;
-            func_80005520(0x1E, 1, 0);
+            camera_apply_shake(0x1E, 1, 0);
             var_s1 = 0x3C;
             if (M2C_FIELD(D_800AF154, u16 *, 0x168) != M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0)) {
                 func_800742B0(0x1E);
@@ -5596,7 +5596,7 @@ void func_80032C5C(void *arg0) {
         } else {
             if (temp_v1 != 4) {
                 var_s1 = 0x1E;
-                func_80005520(0xF, 3, 1);
+                camera_apply_shake(0xF, 3, 1);
             }
             D_800E03E0 = 0;
             if (M2C_FIELD(D_800AF154, u16 *, 0x168) != M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0)) {

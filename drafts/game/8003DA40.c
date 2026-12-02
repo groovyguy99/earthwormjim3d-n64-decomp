@@ -1,6 +1,6 @@
 #include "common.h"
 
-void *func_80008CA8(s32);                           /* extern */
+void *model_table_lookup(s32);                           /* extern */
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK guMtxF2L(M2C_UNK, s32);                /* extern */
@@ -21,7 +21,7 @@ void func_8003DA40(void **arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
     temp_s2 = *arg0;
     M2C_FIELD(temp_s2, s32 *, 0) = 0x01020040;
     M2C_FIELD(temp_s2, s32 *, 4) = (s32) (arg2 - 0x80000000);
-    temp_a0 = M2C_FIELD(func_80008CA8(arg3 & 0xFFFF), void **, 0xC);
+    temp_a0 = M2C_FIELD(model_table_lookup(arg3 & 0xFFFF), void **, 0xC);
     var_s2 = temp_s2 + 8;
     if (temp_a0 != NULL) {
         temp_v0 = var_s2;
@@ -318,7 +318,7 @@ block_8:
     func_8003DDBC(arg0, var_a2, var_a3 + (M2C_FIELD(D_800AF148, u16 *, 0x56E) * M2C_FIELD(temp_t0, u16 *, 0xC) * 0x10));
 }
 
-void *func_80008CA8(f32, f32, s32, s16, void *, s16 *); /* extern */
+void *model_table_lookup(f32, f32, s32, s16, void *, s16 *); /* extern */
 s32 mtx_get_elem(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK mtx_set_elem(f32 *, M2C_UNK, s32);         /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK, f32 *);       /* extern */
@@ -2687,7 +2687,7 @@ loop_9:
             break;
         }
     }
-    func_80008CA8(temp_fa0_2, temp_fa1, var_s1_2 & 0xFFFF, M2C_BITWISE(s16, var_a1), M2C_BITWISE(void *, var_a2), M2C_BITWISE(s16 *, var_a3));
+    model_table_lookup(temp_fa0_2, temp_fa1, var_s1_2 & 0xFFFF, M2C_BITWISE(s16, var_a1), M2C_BITWISE(void *, var_a2), M2C_BITWISE(s16 *, var_a3));
     guMtxF2L(&sp90, arg2);
     mtx_set_elem(arg2, 0xC, mtx_get_elem(arg2, 0xC) + D_800A6F08);
     mtx_set_elem(arg2, 0xD, mtx_get_elem(arg2, 0xD) + D_800A6F0C);
@@ -2695,7 +2695,7 @@ loop_9:
     temp_s0 = *arg0;
     M2C_FIELD(temp_s0, s32 *, 0) = 0x01020040;
     M2C_FIELD(temp_s0, f32 **, 4) = (f32 *) (arg2 - 0x80000000);
-    temp_a0_2 = M2C_FIELD(func_80008CA8(M2C_BITWISE(f32, (var_s1_2 & 0xFFFF))), void **, 0xC);
+    temp_a0_2 = M2C_FIELD(model_table_lookup(M2C_BITWISE(f32, (var_s1_2 & 0xFFFF))), void **, 0xC);
     var_s0_2 = temp_s0 + 8;
     if (temp_a0_2 != NULL) {
         temp_v0_3 = var_s0_2;
@@ -2714,7 +2714,7 @@ loop_9:
         temp_s0_2 = *arg0;
         M2C_FIELD(temp_s0_2, s32 *, 0) = 0x01020040;
         M2C_FIELD(temp_s0_2, f32 **, 4) = (f32 *) (arg2 - 0x80000000);
-        temp_a0_3 = M2C_FIELD(func_80008CA8(2.5902e-41f), void **, 0xC);
+        temp_a0_3 = M2C_FIELD(model_table_lookup(2.5902e-41f), void **, 0xC);
         var_s0_3 = temp_s0_2 + 8;
         if (temp_a0_3 != NULL) {
             temp_v0_4 = var_s0_3;
@@ -2793,7 +2793,7 @@ loop_9:
         temp_s0_3 = *arg0;
         M2C_FIELD(temp_s0_3, s32 *, 0) = 0x01020040;
         M2C_FIELD(temp_s0_3, f32 **, 4) = (f32 *) (D_800AF148 + 0x80000520);
-        temp_a0_4 = M2C_FIELD(func_80008CA8(2.5903e-41f, -1.839e-42f, 0x01020040), void **, 0xC);
+        temp_a0_4 = M2C_FIELD(model_table_lookup(2.5903e-41f, -1.839e-42f, 0x01020040), void **, 0xC);
         var_s0_4 = temp_s0_3 + 8;
         if (temp_a0_4 != NULL) {
             temp_v0_5 = var_s0_4;
@@ -2807,7 +2807,7 @@ loop_9:
     }
 }
 
-void *func_80008CA8(s32);                           /* extern */
+void *model_table_lookup(s32);                           /* extern */
 
 void func_8003E8A8(s32 arg0) {
     s32 temp_a0;
@@ -2817,7 +2817,7 @@ void func_8003E8A8(s32 arg0) {
     void *temp_a2;
     void *temp_v1_2;
 
-    temp_a2 = M2C_FIELD(func_80008CA8(arg0 & 0xFFFF), void **, 0xC);
+    temp_a2 = M2C_FIELD(model_table_lookup(arg0 & 0xFFFF), void **, 0xC);
     var_a1 = M2C_FIELD(temp_a2, u16 *, 0) - 1;
     if (var_a1 >= 0) {
         do {

@@ -6,10 +6,10 @@ M2C_UNK func_80025DC0();
 void func_80029F10(s32 arg0);                       /* static */
 M2C_UNK func_800261B8();
 M2C_UNK ai_play_sfx(s32, M2C_UNK);                /* extern */
-M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_80007ACC(void *);                      /* extern */
-M2C_UNK func_8000951C(u16);                         /* extern */
-M2C_UNK func_80009634(u16, M2C_UNK, s32, s32);      /* extern */
+M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK dialog_handle_input(void *);                      /* extern */
+M2C_UNK asset_load_temp(u16);                         /* extern */
+M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
 s32 func_80016094(void *);                          /* extern */
 M2C_UNK func_80016168(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_80037708();                            /* extern */

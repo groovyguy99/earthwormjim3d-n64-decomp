@@ -19,9 +19,9 @@ M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UN
 M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);       /* extern */
 M2C_UNK memcpy(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-void func_80009AE4(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3); /* static */
-void func_8000A07C(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg4, void *arg6, M2C_UNK *arg7, s32); /* static */
-void func_8000CDA0(u16 *arg0);                      /* static */
+void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3); /* static */
+void level_load_objects(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg4, void *arg6, M2C_UNK *arg7, s32); /* static */
+void level_load_sections(u16 *arg0);                      /* static */
 extern M2C_UNK D_11B3E0;
 extern M2C_UNK D_16B1C0;
 extern M2C_UNK D_1C1E70;
@@ -106,45 +106,45 @@ extern M2C_UNK D_C4E90;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80008960);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", color_table_get);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_800089A0);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", bsp_node_key);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80008A60);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_table_lookup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80008CA8);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", model_table_lookup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80008E24);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_type_info);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80009048);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", objscript_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80009344);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000951C);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_load_temp);
 
-u16 **func_80009634(s32 arg0) {
+u16 **asset_load_persistent(s32 arg0) {
     u16 **temp_s0;
 
-    temp_s0 = func_80009344(arg0 & 0xFFFF);
+    temp_s0 = asset_load(arg0 & 0xFFFF);
     heap_select(1);
     heap_clear();
     heap_select(0);
     return temp_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80009678);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", model_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80009AE4);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_relocate);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_80009C50);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_fixup);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000A07C);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_objects);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000C2B8);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", level_table_load);
 
-void func_8000C4EC(void *arg0) {
+void asset_free(void *arg0) {
     u8 *var_a0;
 
     if (M2C_FIELD(arg0, u8 *, 8) != 0) {
@@ -156,7 +156,7 @@ void func_8000C4EC(void *arg0) {
     }
 }
 
-void func_8000C518(s32 *arg0) {
+void asset_free_temp(s32 *arg0) {
     s32 *var_a0;
 
     var_a0 = arg0;
@@ -168,21 +168,21 @@ void func_8000C518(s32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000C540);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_cache_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000C93C);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_assets);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000CDA0);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_sections);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000D060);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", section_dma_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", func_8000D1C8);
+INCLUDE_ASM("asm/nonmatchings/game/80008960", section_dma_load_async);
 
-s32 func_8000D328(void) {
+s32 return_zero_2(void) {
     return 0;
 }
 
-void func_8000D330(void)
+void player_model_load(void)
 {
   s32 temp_s0;
   s32 var_s0;
@@ -194,14 +194,14 @@ void func_8000D330(void)
     do
     {
       temp_s0 = var_s1 & 0xFFFF;
-      func_80009678(temp_s0, 0, 0);
+      model_load(temp_s0, 0, 0);
       func_8003E8A8(temp_s0);
       var_s1 += 1;
     }
     while (var_s1 < 0x4833U);
-    func_80009678(0x4834, 0, 0);
+    model_load(0x4834, 0, 0);
     func_8003E8A8(0x4834);
-    func_80009678(0x4835, 0, 0);
+    model_load(0x4835, 0, 0);
     func_8003E8A8(0x4835);
   }
   if (((*((u8 *) (((s8 *) D_800AF148) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14))
@@ -211,7 +211,7 @@ void func_8000D330(void)
     do
     {
       var_s0 = var_s1_2 & 0xFFFF;
-      func_80009678(var_s0, 0, 0);
+      model_load(var_s0, 0, 0);
       func_8003E8A8(var_s0);
       var_s1_2 += 1;
     }

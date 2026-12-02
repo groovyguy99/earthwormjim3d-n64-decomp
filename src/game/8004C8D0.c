@@ -6,7 +6,7 @@ f32 func_800516BC();
 
 s32 func_80053C28();
 
-s32 func_800080EC();
+s32 dialog_is_open();
 void func_8004FDC8(f32 *arg0);                      /* static */
 s32 func_80053BF8(f32 *arg0);                       /* static */
 s32 func_80053C68();
@@ -14,10 +14,10 @@ void func_800554B0();
 s32 func_80053C70();
 s32 func_80053640();
 s32 cutscene_allows_input();                                /* extern */
-s32 func_80007244(s16);                             /* extern */
-M2C_UNK func_800073A4(M2C_UNK);                     /* extern */
-void *func_80008CA8(u16);                           /* extern */
-M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+s32 timer_is_active(s16);                             /* extern */
+M2C_UNK timer_set_seconds(M2C_UNK);                     /* extern */
+void *model_table_lookup(u16);                           /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80012ED0(u16, u16);                    /* extern */
 M2C_UNK func_80013110(void **, f32 *, u16);         /* extern */
 M2C_UNK func_80013390(void **);                     /* extern */
@@ -176,7 +176,7 @@ extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
 void func_8004C8D0(void) {
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (func_800080EC() & 0xFF) || (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) || (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 3) || (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18)) {
+    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (dialog_is_open() & 0xFF) || (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) || (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 3) || (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18)) {
         M2C_FIELD(D_800AF148, u16 *, 0x2A6) = 0U;
         return;
     }

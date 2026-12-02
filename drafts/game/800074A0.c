@@ -12,12 +12,12 @@ s32 strlen(void *, s8, s32);                 /* extern */
 M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
-s32 func_80007ACC(M2C_UNK *arg0);                   /* static */
-void func_80007D3C(s32 arg0, void *, void *);       /* static */
-s32 func_80008150();                                /* static */
-s32 func_800086D4();                                /* static */
-M2C_UNK *func_800087C8(s32 arg0, void *, s8);       /* static */
-M2C_UNK *func_80008920(s32 arg0, void *, s8);       /* static */
+s32 dialog_handle_input(M2C_UNK *arg0);                   /* static */
+void dialog_layout_line(s32 arg0, void *, void *);       /* static */
+s32 dialog_can_advance();                                /* static */
+s32 dialog_advance_page();                                /* static */
+M2C_UNK *dialog_load_text(s32 arg0, void *, s8);       /* static */
+M2C_UNK *dialog_set_text(s32 arg0, void *, s8);       /* static */
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_800A61C0;
 extern u8 D_800A6800;
@@ -43,18 +43,18 @@ extern M2C_UNK D_800E0540;
 extern M2C_UNK D_800E9A28;
 extern M2C_UNK D_800E9BD0;
 
-void func_800074A0(void) {
+void hint_play_sfx(void) {
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
         func_8007333C(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
 }
 
-void func_80007520(void) {
+void dialog_request_close(void) {
     M2C_FIELD(D_800A6820, s8 *, 0x908) = 1;
 }
 
-void func_80007534(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void dialog_show(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s8 temp_v1;
     s8 var_a2;
@@ -85,11 +85,11 @@ void func_80007534(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, func_800087C8(arg0 & 0xFFFF, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
     }
 }
 
-void func_80007660(s32 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void dialog_show_text(s32 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s8 temp_v1;
     s8 var_a2;
@@ -120,11 +120,11 @@ void func_80007660(s32 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, func_80008920(arg0, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_set_text(arg0, temp_a1, var_a2));
     }
 }
 
-void func_80007784(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void dialog_show_timed(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 temp_fv0;
     s32 temp_a0;
     s8 temp_v1;
@@ -156,7 +156,7 @@ void func_80007784(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, func_800087C8(arg0 & 0xFFFF, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
         temp_fv0 = (f32) (arg1 & 0xFF);
         M2C_FIELD(D_800A6820, f32 *, 0x900) = temp_fv0;
         M2C_FIELD(D_800A6820, f32 *, 0x904) = temp_fv0;
@@ -164,7 +164,7 @@ void func_80007784(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-s32 func_800078E4(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 dialog_show_choice(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s8 temp_v1;
     s8 var_a2;
@@ -198,18 +198,18 @@ s32 func_800078E4(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, func_800087C8(arg0 & 0xFFFF, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
     }
     M2C_FIELD(D_800A6820, s8 *, 0xA) = 1;
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
         func_8007333C(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
-    func_80007ACC(&D_800D40D8);
+    dialog_handle_input(&D_800D40D8);
     return 1;
 }
 
-s32 func_80007AA8(void) {
+s32 dialog_is_choice(void) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -219,7 +219,7 @@ s32 func_80007AA8(void) {
     return var_v1;
 }
 
-s32 func_80007ACC(M2C_UNK *arg0) {
+s32 dialog_handle_input(M2C_UNK *arg0) {
     f32 temp_fv0;
     s16 *temp_v1;
     s32 temp_a0;
@@ -233,7 +233,7 @@ s32 func_80007ACC(M2C_UNK *arg0) {
                 D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
                 var_v0 = 0;
                 if (M2C_FIELD(arg0, s32 *, 0x14) & 0x8000) {
-                    func_80008150();
+                    dialog_can_advance();
                     var_v0 = 1;
                     if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
                         M2C_FIELD(D_800AF148, f32 *, 0x2C0) = 0.0f;
@@ -255,7 +255,7 @@ s32 func_80007ACC(M2C_UNK *arg0) {
                 M2C_FIELD(D_800A6820, f32 *, 0x904) = temp_fv0;
                 if (temp_fv0 <= 0.0f) {
                     M2C_FIELD(D_800A6820, f32 *, 0x904) = (f32) M2C_FIELD(D_800A6820, f32 *, 0x900);
-                    func_800086D4();
+                    dialog_advance_page();
                     return 1;
                 }
                 goto block_24;
@@ -263,11 +263,11 @@ s32 func_80007ACC(M2C_UNK *arg0) {
             temp_a0 = M2C_FIELD(arg0, s32 *, 0x14);
             if (temp_a0 & 0x8000) {
                 if ((M2C_FIELD(D_800A6820, u8 *, 6) != 0) && (M2C_FIELD(D_800A6820, u16 *, 4) == 0)) {
-                    func_80007D3C(0, D_800A6820);
-                    func_80007D3C(1);
-                    func_80007D3C(2);
+                    dialog_layout_line(0, D_800A6820);
+                    dialog_layout_line(1);
+                    dialog_layout_line(2);
                 }
-                func_800086D4();
+                dialog_advance_page();
                 D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
                 return 1;
             }
@@ -296,7 +296,7 @@ block_24:
     return 0;
 }
 
-u8 *func_80007CEC(void) {
+u8 *dialog_get_color(void) {
     u8 *var_v0;
 
     if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
@@ -314,7 +314,7 @@ u8 *func_80007CEC(void) {
     return var_v0;
 }
 
-void func_80007D3C(s32 arg0) {
+void dialog_layout_line(s32 arg0) {
     u32 var_v0;
     u32 var_v1;
     u32 var_v1_3;
@@ -397,7 +397,7 @@ block_19:
     *var_a1 = 0;
 }
 
-void func_80007ECC(u8 arg0) {
+void dialog_wrap_text(u8 arg0) {
     s32 temp_a2;
     s32 temp_t2;
     s32 temp_v1;
@@ -457,7 +457,7 @@ block_12:
     M2C_FIELD(D_800A6820, s8 *, 9) = (s8) (((arg0 & 0xFF) + 2) < (var_t1 & 0xFF));
 }
 
-void func_8000806C(void) {
+void dialog_reset(void) {
     s32 temp_a0;
     s8 temp_v1;
     s8 var_a2;
@@ -476,7 +476,7 @@ void func_8000806C(void) {
     } while (temp_v1 < 3);
 }
 
-s32 func_800080EC(void) {
+s32 dialog_is_open(void) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -486,18 +486,18 @@ s32 func_800080EC(void) {
     return var_v1;
 }
 
-u8 func_80008110(void) {
+u8 dialog_get_result(void) {
     return M2C_FIELD(D_800A6820, u8 *, 7);
 }
 
-void func_80008120(void) {
+void dialog_close_if_done(void) {
     if (M2C_FIELD(D_800A6820, u8 *, 0xA) == 1) {
         M2C_FIELD(D_800A6820, s8 *, 6) = 0;
         M2C_FIELD(D_800A6820, u8 *, 0xA) = 0U;
     }
 }
 
-s32 func_80008150(void) {
+s32 dialog_can_advance(void) {
     s32 temp_a1;
     s32 var_v0;
 
@@ -514,7 +514,7 @@ s32 func_80008150(void) {
     return var_v0;
 }
 
-void func_800081C0(void **arg0) {
+void dialog_draw(void **arg0) {
     M2C_UNK var_s0_2;
     f64 temp_fv1;
     s32 var_a1;
@@ -563,7 +563,7 @@ void func_800081C0(void **arg0) {
         M2C_FIELD(temp_s0_3, s32 *, 8) = 0xEE000000;
         M2C_FIELD(temp_s0_4, s32 *, 4) = 0;
         temp_s1 = (u16) M2C_FIELD(D_800A6820, u16 *, 2) >> 1;
-        func_80007ECC(M2C_FIELD(D_800A6820, u8 *, 0xD), var_a1, temp_s0_2);
+        dialog_wrap_text(M2C_FIELD(D_800A6820, u8 *, 0xD), var_a1, temp_s0_2);
         temp_s0_5 = temp_s0_4 + 8;
         if (D_800AF146 != 0) {
             if (M2C_FIELD(D_800A6820, u8 *, 9) != 0) {
@@ -621,15 +621,15 @@ void func_800081C0(void **arg0) {
             return;
         }
         *arg0 = temp_s0_7;
-        func_80007D3C(0, (void *)0xFC12D225, D_800A6820);
+        dialog_layout_line(0, (void *)0xFC12D225, D_800A6820);
         var_s0_2 = 0x80A0;
         if (M2C_FIELD(D_800A6820, u8 *, 0x908) != 0) {
             var_s0_2 = 0x80C8;
         }
         func_8004C164(arg0, 0x3EE66666, 0, var_s0_2, 0x96, D_800A6820 + 0x896);
-        func_80007D3C(1);
+        dialog_layout_line(1);
         func_8004C164(arg0, 0x3EE66666, 0, var_s0_2, 0xA5, D_800A6820 + 0x896);
-        func_80007D3C(2);
+        dialog_layout_line(2);
         func_8004C164(arg0, 0x3EE66666, 0, var_s0_2, 0xB4, D_800A6820 + 0x896);
         if (M2C_FIELD(D_800A6820, u8 *, 9) != 0) {
             func_8004C164(arg0, 0x3EB33333, 0x3F800000, 0xF0, 0xCD, *(&D_800A61C0 + (D_800D2794 * 4)));
@@ -646,7 +646,7 @@ void func_800081C0(void **arg0) {
     }
 }
 
-s32 func_800086D4(void) {
+s32 dialog_advance_page(void) {
     s16 *temp_v1;
     s32 temp_a1;
     s32 var_v0;
@@ -678,7 +678,7 @@ s32 func_800086D4(void) {
     return var_v0;
 }
 
-M2C_UNK *func_800087C8(s32 arg0) {
+M2C_UNK *dialog_load_text(s32 arg0) {
     s32 temp_s0;
     s32 temp_s4_2;
     s32 temp_s4_4;
@@ -705,7 +705,7 @@ M2C_UNK *func_800087C8(s32 arg0) {
     return temp_s5 + temp_s6;
 }
 
-M2C_UNK *func_80008920(s32 arg0) {
+M2C_UNK *dialog_set_text(s32 arg0) {
     strcpy(&D_800D2F10, arg0);
     return &D_800D2F10;
 }

@@ -9,16 +9,16 @@ extern void func_8006ABB4();
 
 extern void func_80066D00();
 M2C_UNK cutscene_camera_update(void *, M2C_UNK *);           /* extern */
-s32 func_80007244();                                /* extern */
-M2C_UNK func_80007254(s32, s16, s16);               /* extern */
-M2C_UNK func_80007310();                            /* extern */
-M2C_UNK func_80007520();                            /* extern */
-M2C_UNK func_80007534(s32, u32, void *, s16, s32);  /* extern */
-M2C_UNK func_80007660(s8 *, M2C_UNK, void *, s16, s32); /* extern */
-M2C_UNK func_80007784(s32, u8, void *, s16, s32);   /* extern */
-s32 func_800078E4(s32, u32, void *, s16, s32);      /* extern */
-s32 func_800080EC(u8, void *, M2C_UNK *, M2C_UNK *); /* extern */
-s8 *func_800087C8(s32);                             /* extern */
+s32 timer_is_active();                                /* extern */
+M2C_UNK timer_start(s32, s16, s16);               /* extern */
+M2C_UNK timer_start_countdown();                            /* extern */
+M2C_UNK dialog_request_close();                            /* extern */
+M2C_UNK dialog_show(s32, u32, void *, s16, s32);  /* extern */
+M2C_UNK dialog_show_text(s8 *, M2C_UNK, void *, s16, s32); /* extern */
+M2C_UNK dialog_show_timed(s32, u8, void *, s16, s32);   /* extern */
+s32 dialog_show_choice(s32, u32, void *, s16, s32);      /* extern */
+s32 dialog_is_open(u8, void *, M2C_UNK *, M2C_UNK *); /* extern */
+s8 *dialog_load_text(s32);                             /* extern */
 f32 func_8002BFF8(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 M2C_UNK func_8002CC10(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
 s32 func_8002F0E0(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
@@ -447,7 +447,7 @@ void func_8006B4B4(void *arg0) {
     p = *(u8 **)((u8 *)arg0 + 0x1C);
     idx = *(s16 *)(p + 0xE);
     if ((idx != -1) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1)) {
-        func_80007254(*(u16 *)(p + 2) + (*(u16 *)(p + 4) * 0x14), idx, *(s16 *)(p + 0x10));
+        timer_start(*(u16 *)(p + 2) + (*(u16 *)(p + 4) * 0x14), idx, *(s16 *)(p + 0x10));
     }
 }
 
@@ -656,12 +656,12 @@ void func_80071138(void) {
 }
 
 void func_80071148(void *arg0) {
-    func_80007534(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF, 0U, NULL, -1, -1);
-    func_80007520();
+    dialog_show(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF, 0U, NULL, -1, -1);
+    dialog_request_close();
 }
 
 void func_80071194(void *arg0) {
-    func_8004B3FC(&D_800E8430, func_800087C8(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
+    func_8004B3FC(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
 void func_800711E4(void) {

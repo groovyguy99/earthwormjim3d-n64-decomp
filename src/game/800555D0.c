@@ -7,10 +7,10 @@ void func_80059CF8();
 extern void func_800555D0();
 M2C_UNK music_stream_init(M2C_UNK *);                   /* extern */
 M2C_UNK music_stream_play();
-s32 func_800080EC(u8 *);                            /* extern */
-void *func_80008CA8(u16);                           /* extern */
-M2C_UNK func_80009344(u16, M2C_UNK, u8 *);          /* extern */
-M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+s32 dialog_is_open(u8 *);                            /* extern */
+void *model_table_lookup(u16);                           /* extern */
+M2C_UNK asset_load(u16, M2C_UNK, u8 *);          /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80017274(s32);                         /* extern */
 M2C_UNK func_80024E90(M2C_UNK *, u16);              /* extern */
 M2C_UNK func_80025A0C(void *);                      /* extern */

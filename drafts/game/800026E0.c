@@ -1,7 +1,7 @@
 #include "common.h"
 
-s32 func_800080EC();                                /* extern */
-s32 func_800089A0(s32);                             /* extern */
+s32 dialog_is_open();                                /* extern */
+s32 bsp_node_key(s32);                             /* extern */
 s32 func_80025D54(M2C_UNK);                         /* extern */
 M2C_UNK func_80025EB8(f32 *, void *);               /* extern */
 M2C_UNK func_8004349C(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
@@ -42,7 +42,7 @@ s32 ai_player_is_vulnerable(void) {
     var_s0 = 0;
     if (M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0) {
         var_v0 = 0;
-        if (func_800080EC() == 0) {
+        if (dialog_is_open() == 0) {
             var_s0 = M2C_FIELD(D_800AF148, u8 *, 0xC0) == 0;
             goto block_3;
         }
@@ -1127,13 +1127,13 @@ void bsp_sort_children(void *arg0) {
     u8 temp_v0;
     u8 var_a0;
 
-    temp_s0 = func_800089A0(M2C_FIELD(arg0, u8 *, 8) * 2);
-    if ((u32) (temp_s0 & 0xFFFF) < (u32) (func_800089A0(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
+    temp_s0 = bsp_node_key(M2C_FIELD(arg0, u8 *, 8) * 2);
+    if ((u32) (temp_s0 & 0xFFFF) < (u32) (bsp_node_key(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
         var_a0 = M2C_FIELD(arg0, u8 *, 8);
     } else {
         var_a0 = M2C_FIELD(arg0, u8 *, 9);
     }
-    temp_v0 = func_800089A0(var_a0 * 2) - 1;
+    temp_v0 = bsp_node_key(var_a0 * 2) - 1;
     M2C_FIELD(arg0, u8 *, 0xB) = temp_v0;
     if ((u32) (temp_v0 & 0xFF) >= 7U) {
         M2C_FIELD(arg0, u8 *, 0xB) = 6U;
@@ -1155,13 +1155,13 @@ u32 bsp_compare_children(void *arg0) {
     u8 temp_v1;
     u8 var_a0;
 
-    temp_s0 = func_800089A0(M2C_FIELD(arg0, u8 *, 8) * 2);
-    if ((u32) (temp_s0 & 0xFFFF) < (u32) (func_800089A0(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
+    temp_s0 = bsp_node_key(M2C_FIELD(arg0, u8 *, 8) * 2);
+    if ((u32) (temp_s0 & 0xFFFF) < (u32) (bsp_node_key(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
         var_a0 = M2C_FIELD(arg0, u8 *, 8);
     } else {
         var_a0 = M2C_FIELD(arg0, u8 *, 9);
     }
-    var_a1 = func_800089A0(var_a0 * 2) - 1;
+    var_a1 = bsp_node_key(var_a0 * 2) - 1;
     temp_v1 = M2C_FIELD(arg0, u8 *, 8);
     var_a2 = M2C_FIELD(arg0, u8 *, 9) * 2;
     var_t0 = temp_v1 * 2;

@@ -1,11 +1,11 @@
 #include "common.h"
 
-void *func_80008CA8(u16);                           /* extern */
-M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+void *model_table_lookup(u16);                           /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *); /* extern */
-u16 func_80005514();                                /* static */
+u16 gfx_get_letterbox();                                /* static */
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern void *D_800AF154;
@@ -23,11 +23,11 @@ extern u16 D_800C43D6;
 extern u16 D_800C43D8;
 extern M2C_UNK D_C4310;
 
-void func_800050F0(void) {
+void fog_reset(void) {
     D_800C43D0 = 0;
 }
 
-f32 func_800050FC(s32 arg0) {
+f32 get_draw_distance(s32 arg0) {
     f32 var_fv0;
 
     if ((arg0 == 0x480F) || (var_fv0 = 175.0f, (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0))) {
@@ -36,13 +36,13 @@ f32 func_800050FC(s32 arg0) {
     return var_fv0;
 }
 
-void func_80005134(void **arg0) {
+void gfx_set_fill_border(void **arg0) {
     s32 var_a1;
     void *temp_s0;
     void *var_s0;
 
     temp_s0 = *arg0;
-    if (func_80005514() & 0xFFFF) {
+    if (gfx_get_letterbox() & 0xFFFF) {
         var_s0 = temp_s0 + 8;
         var_a1 = 0x140014;
     } else {
@@ -56,7 +56,7 @@ void func_80005134(void **arg0) {
     *arg0 = var_s0 + 8;
 }
 
-void func_800051E8(void **arg0) {
+void fog_draw_update(void **arg0) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -82,7 +82,7 @@ void func_800051E8(void **arg0) {
     void *temp_s2_5;
     void *temp_v0_2;
 
-    if (func_80005514() & 0xFFFF) {
+    if (gfx_get_letterbox() & 0xFFFF) {
         if (D_800C43D0 != 2) {
             temp_v0 = D_800C43D6 + 1;
             D_800C43D6 = temp_v0;
@@ -137,9 +137,9 @@ void func_800051E8(void **arg0) {
         sp34 *= temp_ft5;
         sp38 *= temp_ft5;
         guMtxF2L(temp_fa0, temp_fa1, &sp10, &D_800C4310, var_a2);
-        temp_v0_2 = func_80008CA8(D_800C43D8);
+        temp_v0_2 = model_table_lookup(D_800C43D8);
         if (M2C_FIELD(temp_v0_2, void **, 0xC) == NULL) {
-            func_80009678(D_800C43D8, 0, 9);
+            model_load(D_800C43D8, 0, 9);
         }
         temp_s2_4 = temp_s2_3 + 8;
         temp_s2_5 = temp_s2_4 + 8;
@@ -160,11 +160,11 @@ void func_800051E8(void **arg0) {
     }
 }
 
-u16 func_80005514(void) {
+u16 gfx_get_letterbox(void) {
     return D_800C43D2;
 }
 
-void func_80005520(u16 arg0, s32 arg1, s32 arg2) {
+void camera_apply_shake(u16 arg0, s32 arg1, s32 arg2) {
     M2C_UNK sp10;
     M2C_UNK *var_a2;
     M2C_UNK *var_a3;

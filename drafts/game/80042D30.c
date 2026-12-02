@@ -1,12 +1,12 @@
 #include "common.h"
 
 s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
-M2C_UNK func_80006B30(void **, M2C_UNK, s16);       /* extern */
-s32 func_80007AA8(f32 *);                           /* extern */
-s32 func_800080EC();                                /* extern */
-M2C_UNK func_800081C0(void **);                     /* extern */
-void *func_8000951C(u16, void *, s32, s32);         /* extern */
-void *func_80009634(u16, M2C_UNK);                  /* extern */
+M2C_UNK timer_draw(void **, M2C_UNK, s16);       /* extern */
+s32 dialog_is_choice(f32 *);                           /* extern */
+s32 dialog_is_open();                                /* extern */
+M2C_UNK dialog_draw(void **);                     /* extern */
+void *asset_load_temp(u16, void *, s32, s32);         /* extern */
+void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
 s32 func_80016094(void *);                          /* extern */
 M2C_UNK func_80016168(void **, s16, s32, M2C_UNK);  /* extern */
 M2C_UNK func_80025DC0(M2C_UNK, s32);                /* extern */
@@ -936,9 +936,9 @@ void func_800445E4(void *arg0, u16 arg1) {
             temp_s1 = temp_s2 * 4;
             temp_a0 = *(&D_800AED26 + temp_s1);
             if (temp_a0 != 0) {
-                func_8000951C(temp_a0);
+                asset_load_temp(temp_a0);
             }
-            temp_v0 = func_80009634(*(&D_800AED24 + temp_s1), 0);
+            temp_v0 = asset_load_persistent(*(&D_800AED24 + temp_s1), 0);
             temp_a1 = (s32) (M2C_FIELD(temp_v0, u8 *, 8) * 2) / (s32) (M2C_FIELD(temp_v0, u8 *, 9) * 2);
             M2C_FIELD(arg0, s16 *, 0x60) = 0;
             M2C_FIELD(arg0, s32 *, 0) = (s32) ((temp_s0 & 0x3FC) | ((temp_s0 & 0xFC00) | 1) | ((temp_s0 & 0x40000) | 0x10000) | (temp_s2 << 0x15));
@@ -2623,7 +2623,7 @@ block_106:
                 var_a3_5 = 0x47;
                 goto block_106;
             case 6:                                 /* switch 1 */
-                func_80006B30(arg0, 0x9B, (s16) (s32) (20.0f - (temp_fs1 * 30.0f)));
+                timer_draw(arg0, 0x9B, (s16) (s32) (20.0f - (temp_fs1 * 30.0f)));
                 var_s6 += 1;
                 break;
             case 7:                                 /* switch 1 */
@@ -2743,7 +2743,7 @@ void func_800480EC(void **arg0, s32 arg1, s32 arg2, u16 arg3, u8 arg4) {
         return;
     }
     temp_s0 = *sp1C;
-    temp_v0 = func_80009634(arg3 & 0xFFFF, 0);
+    temp_v0 = asset_load_persistent(arg3 & 0xFFFF, 0);
     if ((temp_v0 != NULL) && (M2C_FIELD(temp_v0, s32 *, 4) != 0)) {
         if (var_s2 & 0x8000) {
             var_s2 -= M2C_FIELD(temp_v0, u8 *, 8) | 0x8000;
@@ -2813,7 +2813,7 @@ void func_800480EC(void **arg0, s32 arg1, s32 arg2, u16 arg3, u8 arg4) {
             M2C_FIELD(temp_s0_10, s32 *, 4) = (s32) (((((M2C_FIELD(temp_v0, u8 *, 8) * 8) - 4) & 0xFFF) << 0xC) | (((M2C_FIELD(temp_v0, u8 *, 9) * 8) - 4) & 0xFFF));
             temp_s0_12 = temp_s0_11 + 8;
             temp_s0_13 = temp_s0_12 + 8;
-            temp_t0 = func_8000951C((arg3 + 1) & 0xFFFF, temp_s0_10, var_a2, temp_a3);
+            temp_t0 = asset_load_temp((arg3 + 1) & 0xFFFF, temp_s0_10, var_a2, temp_a3);
             M2C_FIELD(temp_s0_10, s32 *, 8) = 0xFD900000;
             temp_s0_14 = temp_s0_13 + 8;
             M2C_FIELD(temp_s0_11, s32 *, 4) = (s32) (M2C_FIELD(temp_t0, s32 *, 4) - 0x80000000);
@@ -3029,9 +3029,9 @@ void func_80048930(void **arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
     sp14 = arg0;
     sp1C = arg1;
     temp_s0 = *arg0;
-    temp_v0 = func_80009634(arg3 & 0xFFFF, 0);
+    temp_v0 = asset_load_persistent(arg3 & 0xFFFF, 0);
     if (M2C_FIELD(temp_v0, u8 *, 0xA) & 1) {
-        sp24 = func_8000951C((arg3 + 1) & 0xFFFF);
+        sp24 = asset_load_temp((arg3 + 1) & 0xFFFF);
     }
     if ((temp_v0 != NULL) && (M2C_FIELD(temp_v0, s32 *, 4) != 0)) {
         var_t8 = 0;
@@ -3378,7 +3378,7 @@ void func_80049064(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5
     var_s1 = arg1;
     sp14 = arg0;
     temp_s0 = *arg0;
-    temp_v0 = func_80009634(arg3 & 0xFFFF, 0);
+    temp_v0 = asset_load_persistent(arg3 & 0xFFFF, 0);
     if ((temp_v0 != NULL) && (M2C_FIELD(temp_v0, s32 *, 4) != 0)) {
         if (var_s1 & 0x8000) {
             if ((s16) arg5 == -1) {
@@ -3511,7 +3511,7 @@ block_13:
                 M2C_FIELD(temp_s0_15, s32 *, 4) = var_a1;
             }
             temp_fv1_2 = (1.0f / var_fs0) * 1024.0f;
-            temp_t5 = func_8000951C((arg3 + 1) & 0xFFFF, (void *) var_a1, var_a2, var_a3);
+            temp_t5 = asset_load_temp((arg3 + 1) & 0xFFFF, (void *) var_a1, var_a2, var_a3);
             if (!(temp_fv1_2 >= 2.1474836e9f)) {
                 var_t6 = (s32) temp_fv1_2;
                 var_t8 = var_t6;
@@ -4080,13 +4080,13 @@ block_17:
                 D_800E9720 |= 1;
                 D_800E9730 |= 1;
             }
-            if ((func_80007AA8(D_800AF148) & 0xFF) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == temp_s0)) {
+            if ((dialog_is_choice(D_800AF148) & 0xFF) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == temp_s0)) {
                 D_800E970C = 0;
                 D_800E971C = 0;
                 D_800E9710 |= 1;
                 D_800E9720 |= 1;
             }
-            if (func_800080EC() & 0xFF) {
+            if (dialog_is_open() & 0xFF) {
                 if ((D_800D9C7C == 0) && (D_800D9C8D == 0)) {
                     D_800E973C = 0;
                     D_800E976C = 0;
@@ -4096,7 +4096,7 @@ block_17:
             }
         }
         func_80047050(arg0, arg1, arg2);
-        func_800081C0(arg0);
+        dialog_draw(arg0);
         if (D_800AF158 != 0) {
             func_8004C164(arg0, 0.7f, 1.0f, 0xF, 0x9B, &D_800DFAEC);
         }
@@ -4114,7 +4114,7 @@ block_17:
             func_8004C164(arg0, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", func_80071924());
         }
         D_800A6E42 = 0;
-        if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) != 1) && !(func_800080EC() & 0xFF)) {
+        if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) != 1) && !(dialog_is_open() & 0xFF)) {
             var_v0_4 = ((D_800E9FE0 * 2) & 0x1F) - 0xF;
             if (var_v0_4 < 0) {
                 var_v0_4 = -var_v0_4;
@@ -4554,11 +4554,11 @@ block_4:
     }
     sp37 = 0xA;
     var_fs0 = 1.0f;
-    var_s5 = func_8000951C(0x2822U);
+    var_s5 = asset_load_temp(0x2822U);
     goto block_8;
 block_7:
     sp37 = 0x18;
-    var_s5 = func_8000951C(0x2824U);
+    var_s5 = asset_load_temp(0x2824U);
 block_8:
     if (var_s5 == NULL) {
         goto block_57;

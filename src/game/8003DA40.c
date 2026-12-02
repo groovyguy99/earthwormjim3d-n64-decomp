@@ -26,7 +26,7 @@ extern f32 D_800E03EC;
 extern u16 D_800E03E0;
 extern u8 D_800AF161;
 extern u8 D_800D3720;
-void *func_80008CA8(s32);                           /* extern */
+void *model_table_lookup(s32);                           /* extern */
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK guMtxF2L(M2C_UNK, s32);                /* extern */
@@ -50,7 +50,7 @@ void func_8003E8A8(s32 arg0) {
     void *temp_a2;
     void *temp_v1_2;
 
-    temp_a2 = M2C_FIELD(func_80008CA8(arg0 & 0xFFFF), void **, 0xC);
+    temp_a2 = M2C_FIELD(model_table_lookup(arg0 & 0xFFFF), void **, 0xC);
     var_a1 = M2C_FIELD(temp_a2, u16 *, 0) - 1;
     if (var_a1 >= 0) {
         do {

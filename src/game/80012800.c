@@ -50,11 +50,11 @@ u16 angle_range_bits(u16, M2C_UNK, s32);               /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
 M2C_UNK obj_clear_child_flag(s32);                         /* extern */
 M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 func_80005514(M2C_UNK *);                       /* extern */
-M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 func_800080EC(f32 **);                          /* extern */
-void *func_80008A60(s32);                           /* extern */
-void *func_80009634(u16, M2C_UNK, void *);          /* extern */
+s32 gfx_get_letterbox(M2C_UNK *);                       /* extern */
+M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 dialog_is_open(f32 **);                          /* extern */
+void *asset_table_lookup(s32);                           /* extern */
+void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK func_80023E30(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32); /* extern */
 s32 func_80025D54(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK func_80025DC0(M2C_UNK, f32 *);              /* extern */

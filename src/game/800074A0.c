@@ -2,8 +2,8 @@
 
 #include "m2c_macros.h"
 
-s32 func_80008150();                                /* static */
-M2C_UNK *func_80008920();
+s32 dialog_can_advance();                                /* static */
+M2C_UNK *dialog_set_text();
 M2C_UNK func_800480EC(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK func_8004C164(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
 M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
@@ -16,10 +16,10 @@ s32 strlen(void *, s8, s32);                 /* extern */
 M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
-s32 func_80007ACC(M2C_UNK *arg0);                   /* static */
-void func_80007D3C(s32 arg0, void *, void *);       /* static */
-s32 func_800086D4();                                /* static */
-M2C_UNK *func_800087C8(s32 arg0, void *, s8);       /* static */
+s32 dialog_handle_input(M2C_UNK *arg0);                   /* static */
+void dialog_layout_line(s32 arg0, void *, void *);       /* static */
+s32 dialog_advance_page();                                /* static */
+M2C_UNK *dialog_load_text(s32 arg0, void *, s8);       /* static */
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_800A61C0;
 extern u8 D_800A6800;
@@ -45,26 +45,26 @@ extern M2C_UNK D_800E0540;
 extern M2C_UNK D_800E9A28;
 extern M2C_UNK D_800E9BD0;
 
-void func_800074A0(void) {
+void hint_play_sfx(void) {
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
         func_8007333C(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
 }
 
-void func_80007520(void) {
+void dialog_request_close(void) {
     M2C_FIELD(D_800A6820, s8 *, 0x908) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007534);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_show);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007660);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_show_text);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007784);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_show_timed);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800078E4);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_show_choice);
 
-s32 func_80007AA8(void) {
+s32 dialog_is_choice(void) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -74,9 +74,9 @@ s32 func_80007AA8(void) {
     return var_v1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007ACC);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_handle_input);
 
-void *func_80007CEC(void) {
+void *dialog_get_color(void) {
     if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
         if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
             return &D_800A6818;
@@ -89,13 +89,13 @@ void *func_80007CEC(void) {
     return &D_800A6800;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007D3C);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_layout_line);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007ECC);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_wrap_text);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_8000806C);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_reset);
 
-s32 func_800080EC(void) {
+s32 dialog_is_open(void) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -105,18 +105,18 @@ s32 func_800080EC(void) {
     return var_v1;
 }
 
-u8 func_80008110(void) {
+u8 dialog_get_result(void) {
     return M2C_FIELD(D_800A6820, u8 *, 7);
 }
 
-void func_80008120(void) {
+void dialog_close_if_done(void) {
     if (M2C_FIELD(D_800A6820, u8 *, 0xA) == 1) {
         M2C_FIELD(D_800A6820, s8 *, 6) = 0;
         M2C_FIELD(D_800A6820, u8 *, 0xA) = 0U;
     }
 }
 
-s32 func_80008150(void) {
+s32 dialog_can_advance(void) {
     s32 temp_a1;
     s32 var_v0;
 
@@ -135,13 +135,13 @@ s32 func_80008150(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/800074A0", D_800C0060);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800081C0);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800086D4);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_advance_page);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800087C8);
+INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_load_text);
 
-M2C_UNK *func_80008920(s32 arg0) {
+M2C_UNK *dialog_set_text(s32 arg0) {
     strcpy(&D_800D2F10, arg0);
     return &D_800D2F10;
 }

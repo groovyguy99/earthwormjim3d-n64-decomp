@@ -292,8 +292,8 @@ void func_80037E78(void *arg0, void *arg1) {
     }
 }
 
-void *func_80008CA8(M2C_UNK);                       /* extern */
-M2C_UNK func_80009678(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+void *model_table_lookup(M2C_UNK);                       /* extern */
+M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 f32 func_80038B60(s32, f32, s32, f32);              /* extern */
 f32 func_80038BFC(s32, f32, s32, f32);              /* extern */
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
@@ -396,9 +396,9 @@ void func_80038540(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 
                         temp_v0 = D_800A6F00 * 4;
                         D_800A6F00 += 1;
                         *(&D_800E1AA8 + temp_v0) = arg3;
-                        temp_v0_2 = func_80008CA8(0x4825);
+                        temp_v0_2 = model_table_lookup(0x4825);
                         if (M2C_FIELD(temp_v0_2, void **, 0xC) == NULL) {
-                            func_80009678(0x4825, 0, 4);
+                            model_load(0x4825, 0, 4);
                         }
                         temp_s0_2 = temp_s0 + 8;
                         M2C_FIELD(temp_s0, s32 *, 0) = 0x01020040;
@@ -1113,7 +1113,7 @@ block_6:
     *D_800A6F18 ^= 1;
 }
 
-M2C_UNK func_80005134(void **, s32, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK gfx_set_fill_border(void **, s32, M2C_UNK, M2C_UNK); /* extern */
 extern M2C_UNK D_1000000;
 extern s32 D_800D2968;
 extern s32 D_800E7458;
@@ -1168,7 +1168,7 @@ void func_8003A24C(void **arg0) {
     sp10 = temp_v1 + 0x20;
     M2C_FIELD(temp_v1, s32 *, 0x18) = (s32) (((D_800AF142 - 1) & 0xFFF) | 0xFF100000);
     M2C_FIELD(temp_v1, s32 *, 0x1C) = temp_a1;
-    func_80005134(&sp10, temp_a1, 0xBA001402, 0xB900031D);
+    gfx_set_fill_border(&sp10, temp_a1, 0xBA001402, 0xB900031D);
     if (D_800AF146 != 0) {
         temp_v1_2 = sp10;
         sp10 = temp_v1_2 + 8;
@@ -1309,14 +1309,14 @@ void func_8003A4A0(void **arg0, void *arg1, s8 *arg3) {
 
 /* m2c failed on func_8003A7F8:  */
 
-s32 func_80005514();                                /* extern */
-M2C_UNK func_80006FCC();                            /* extern */
-s32 func_800080EC();                                /* extern */
-M2C_UNK func_80008120();                            /* extern */
-M2C_UNK func_8000D718(s32 *, M2C_UNK, s32, s32, f32); /* extern */
-M2C_UNK func_8000EE78(s32 *, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK func_8000F514(s32 *, M2C_UNK, s32, s32, f32, f32, f32); /* extern */
-M2C_UNK func_800126F4(M2C_UNK *);                   /* extern */
+s32 gfx_get_letterbox();                                /* extern */
+M2C_UNK timer_update();                            /* extern */
+s32 dialog_is_open();                                /* extern */
+M2C_UNK dialog_close_if_done();                            /* extern */
+M2C_UNK camera_update_orbit(s32 *, M2C_UNK, s32, s32, f32); /* extern */
+M2C_UNK camera_compute_lookat(s32 *, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK camera_update(s32 *, M2C_UNK, s32, s32, f32, f32, f32); /* extern */
+M2C_UNK camera_update_mtx(M2C_UNK *);                   /* extern */
 M2C_UNK func_80015970(void *, s16, M2C_UNK *, void *); /* extern */
 s32 func_80015F48(void *);                          /* extern */
 M2C_UNK func_80022DF4(void *);                      /* extern */
@@ -1399,7 +1399,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
     void *var_s1_2;
 
     if (D_800AF140 != 0) {
-        if (!(func_800080EC() & 0xFF)) {
+        if (!(dialog_is_open() & 0xFF)) {
             func_800632B4(arg1);
         }
         M2C_FIELD(D_800AF148, s8 *, 0x2A2) = 0;
@@ -1407,7 +1407,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             func_80060830(arg1, arg0);
         }
         frame_timer_mark(0x014040FF);
-        func_800126F4(&D_800E9AC8);
+        camera_update_mtx(&D_800E9AC8);
         func_8005EB58();
         if (M2C_FIELD(arg0, s32 *, 0xF4) == 4) {
             func_80037C20(D_800AF148);
@@ -1432,11 +1432,11 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             temp_v1 = M2C_FIELD(arg0, s32 *, 0xF4);
             if ((temp_v1 == 0) || (temp_v1 == 2)) {
                 if (D_800E9CB0 != 1) {
-                    func_8000D718(&D_800E9D3C - 0x274, arg2, M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38));
+                    camera_update_orbit(&D_800E9D3C - 0x274, arg2, M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38));
                 } else if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x18) {
-                    func_8000F514(&D_800E9D3C - 0x274, arg2, M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38), M2C_FIELD(arg0, f32 *, 0x2D4), M2C_FIELD(arg0, f32 *, 0x2DC));
+                    camera_update(&D_800E9D3C - 0x274, arg2, M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38), M2C_FIELD(arg0, f32 *, 0x2D4), M2C_FIELD(arg0, f32 *, 0x2DC));
                 } else {
-                    func_8000EE78(&D_800E9D3C - 0x274, &D_800D40D8, D_800AF148);
+                    camera_compute_lookat(&D_800E9D3C - 0x274, &D_800D40D8, D_800AF148);
                 }
             }
         }
@@ -1476,7 +1476,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             temp_v1_2 = M2C_FIELD(arg0, s32 *, 0xF4);
             switch (temp_v1_2) {                    /* irregular */
             case 0:
-                if ((func_80005514() & 0xFFFF) != 3) {
+                if ((gfx_get_letterbox() & 0xFFFF) != 3) {
                     func_80051BE0(D_800D2790 * 1.5f, D_800AF148);
                     func_80052938(arg0);
                 }
@@ -1538,7 +1538,7 @@ block_52:
         }
         frame_timer_mark(0x0200FF00);
         var_s0 = 0;
-        func_80008120();
+        dialog_close_if_done();
         D_800DFB08 = 0;
         if ((s32) M2C_FIELD(arg1, u16 *, 0x4B4) > 0) {
             var_s1_2 = arg1;
@@ -1557,7 +1557,7 @@ block_52:
         frame_timer_mark(0x01FF00FF);
         func_800759D0(arg1);
         frame_timer_mark(0x0200FFFF);
-        func_80006FCC();
+        timer_update();
         func_8004B478(&D_800E847C);
         func_80073FA0(&D_800D3720, &D_800E9BD0);
         func_800738C4(&D_800D3720, &D_800E9BD0);
@@ -1569,14 +1569,14 @@ block_52:
     }
 }
 
-s32 func_80005514();                                /* extern */
+s32 gfx_get_letterbox();                                /* extern */
 M2C_UNK level_restart(u8 *);                        /* extern */
 extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern f32 D_800E9CAC;
 
 void func_8003CF00(void) {
-    if ((D_800E03E2 != 0) && (D_800E03E0 == 0) && !(func_80005514() & 0xFFFF)) {
+    if ((D_800E03E2 != 0) && (D_800E03E0 == 0) && !(gfx_get_letterbox() & 0xFFFF)) {
         level_restart(&D_800E03E2 - 0x16);
         D_800E9CAC = 1.0f;
     }

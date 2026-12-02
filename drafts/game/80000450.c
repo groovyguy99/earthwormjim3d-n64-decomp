@@ -1,6 +1,6 @@
 #include "common.h"
 
-M2C_UNK func_80009678(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_80015540(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
 M2C_UNK func_8004C164(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
 M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
@@ -221,7 +221,7 @@ void cutscene_camera_update(void *arg0) {
         M2C_FIELD(temp_s0, f32 *, 0x38) = (f32) (D_800E018C + var_fs0 + 3.5f);
         M2C_FIELD(temp_s0, f32 *, 0x3C) = (f32) D_800E0190;
     } else if ((u32) (temp_fv0 - 0xAA) < 4U) {
-        func_80009678(0x483E, 0, 0xB);
+        model_load(0x483E, 0, 0xB);
     }
     if (temp_fv0 >= 0x108) {
         if (D_800A5CA0 == 0) {

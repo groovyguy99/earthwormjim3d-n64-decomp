@@ -18,11 +18,11 @@ extern u16 D_800C51F0;
 extern M2C_UNK D_800E9B50;
 extern M2C_UNK D_800E9B90;
 
-void func_80005700(void) {
+void particles_reset(void) {
     D_800C51F0 = 0;
 }
 
-void func_8000570C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5) {
+void particle_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5) {
     s32 temp_v0;
     u32 temp_v1;
     void *temp_v0_2;
@@ -42,7 +42,7 @@ void func_8000570C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5) {
     }
 }
 
-void func_8000577C(s32 arg0) {
+void particle_add_simple(s32 arg0) {
     s32 temp_v0;
     u32 temp_a1;
 
@@ -55,7 +55,7 @@ void func_8000577C(s32 arg0) {
     }
 }
 
-void func_800057C8(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, u8 arg8) {
+void particle_add_sprite(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, u8 arg8) {
     s32 temp_v0;
     u32 temp_v1;
     void *temp_v0_2;
@@ -78,7 +78,7 @@ void func_800057C8(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
     }
 }
 
-void func_80005850(s32 arg0, s8 arg1, s8 arg2) {
+void particle_add_colored(s32 arg0, s8 arg1, s8 arg2) {
     s32 temp_v0;
     u32 temp_v1;
     void *temp_v0_2;
@@ -95,7 +95,7 @@ void func_80005850(s32 arg0, s8 arg1, s8 arg2) {
     }
 }
 
-void func_800058AC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u16 arg5) {
+void particle_add_billboard(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u16 arg5) {
     s32 temp_v0;
     u32 temp_v1;
     void *temp_v0_2;
@@ -115,7 +115,7 @@ void func_800058AC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u16 arg5) {
     }
 }
 
-f32 func_80005924(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 particle_view_depth(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft1;
     s32 var_v0;
     s32 var_v1;
@@ -135,7 +135,7 @@ f32 func_80005924(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     return ((arg1 * M2C_FIELD(arg0, f32 *, 8)) + (arg2 * M2C_FIELD(arg0, f32 *, 0x18)) + (arg3 * M2C_FIELD(arg0, f32 *, 0x28)) + M2C_FIELD(arg0, f32 *, 0x38)) / temp_ft1;
 }
 
-s32 func_80005A00(f32 *arg0, f32 *arg1) {
+s32 particle_depth_cmp(f32 *arg0, f32 *arg1) {
     s32 var_v0;
 
     var_v0 = 1;
@@ -145,7 +145,7 @@ s32 func_80005A00(f32 *arg0, f32 *arg1) {
     return var_v0;
 }
 
-void func_80005A28(void **arg0) {
+void particles_draw(void **arg0) {
     M2C_UNK sp10;
     f32 sp48;
     M2C_UNK sp50;
@@ -367,7 +367,7 @@ block_27:
                 var_a1 += 0x24;
             } while (var_s1 < (s32) D_800C51F0);
         }
-        qsort(&sp50, D_800C51F0, 8, func_80005A00);
+        qsort(&sp50, D_800C51F0, 8, particle_depth_cmp);
         var_s1_2 = 0;
         if ((s32) D_800C51F0 > 0) {
             sp38C = 0x07080200;

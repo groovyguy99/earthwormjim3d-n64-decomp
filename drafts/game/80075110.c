@@ -1,12 +1,12 @@
 #include "common.h"
 
-M2C_UNK func_800057C8(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
-M2C_UNK func_800058AC(void *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK func_80006E78(s32);                         /* extern */
-void *func_80008CA8(u16);                           /* extern */
-M2C_UNK func_8000951C(u16);                         /* extern */
-void *func_80009634(u16, M2C_UNK, void *);          /* extern */
-M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK particle_add_sprite(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
+M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK timer_set_mode(s32);                         /* extern */
+void *model_table_lookup(u16);                           /* extern */
+M2C_UNK asset_load_temp(u16);                         /* extern */
+void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 s32 func_80015FB8(s32, void *);                     /* extern */
 s32 func_80016168(s32, s16, s16, s32);              /* extern */
 s32 func_80027F8C(M2C_UNK, M2C_UNK);                /* extern */
@@ -308,12 +308,12 @@ loop_18:
         M2C_FIELD(temp_s1, f32 *, 0xA0) = var_fs0;
     } else {
         temp_s0 = (arg0 >> 0x13) & 0xFFC;
-        func_80009634(*(&D_800AED24 + temp_s0), 0);
+        asset_load_persistent(*(&D_800AED24 + temp_s0), 0);
         temp_a0_3 = *(&D_800AED26 + temp_s0);
         if (temp_a0_3 != 0) {
-            func_8000951C(temp_a0_3);
+            asset_load_temp(temp_a0_3);
         }
-        temp_v0_2 = func_80009634(*(&D_800AED24 + temp_s0), 0);
+        temp_v0_2 = asset_load_persistent(*(&D_800AED24 + temp_s0), 0);
         temp_v1_3 = (s32) (M2C_FIELD(temp_v0_2, u8 *, 8) * 2) / (s32) (M2C_FIELD(temp_v0_2, u8 *, 9) * 2);
         M2C_FIELD(temp_s1, s16 *, 0x60) = 0;
         M2C_FIELD(temp_s1, f32 *, 0xA0) = var_fs0;
@@ -1483,7 +1483,7 @@ block_237:
                                     func_8007289C(&D_800D3720, (M2C_UNK *)0x1F2, 0x7F, 0x64, temp_s2, (f32 *)4);
                                     var_a0_3 = 0;
 block_238:
-                                    func_80006E78((s32) var_a0_3);
+                                    timer_set_mode((s32) var_a0_3);
                                     var_v0_5 = var_s0_3 + 0x37;
                                 }
                                 M2C_FIELD(temp_s2, f32 *, 0) = M2C_BITWISE(f32, ((var_v0_5 << 0x15) | 0xA0));
@@ -1493,7 +1493,7 @@ block_238:
                                 temp_v0_12 = func_8003008C(&sp48, 0, 0x40000000, 0, 0);
                                 if (temp_v0_12 != 0) {
                                     func_80072628(&D_800D3720, temp_s2);
-                                    func_80006E78(0);
+                                    timer_set_mode(0);
                                     if ((M2C_FIELD(temp_s2, u16 *, 0x58) - 0x50) < (s32) M2C_FIELD(temp_s2, u16 *, 0x54)) {
                                         func_80074F64(1, temp_s2, 4, 0);
                                         var_a3_3 = 2;
@@ -1510,7 +1510,7 @@ block_238:
                                     sp5B8 = 0x10;
                                     sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                     func_8002F0E0(&sp48, 0x41100000, 1, &sp5B8, 0, 2);
-                                    func_80006E78(0);
+                                    timer_set_mode(0);
                                     func_80072628(&D_800D3720, temp_s2);
                                     temp_fv1_15 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s2, f32 *, 0x34);
                                     temp_ft0_9 = M2C_FIELD(D_800AF148, f32 *, 0x34) - M2C_FIELD(temp_s2, f32 *, 0x38);
@@ -3291,7 +3291,7 @@ block_44:
                             mtx_set_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xD, mtx_get_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xD) + D_800A6F0C);
                             mtx_set_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xE, mtx_get_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xE) + D_800A6F10);
                             temp_s0 = (temp_s7 * 2) + &D_800AEC50;
-                            temp_v0 = func_80008CA8(*temp_s0);
+                            temp_v0 = model_table_lookup(*temp_s0);
                             var_a1 = var_s6 & 0xFF;
                             if (M2C_FIELD(temp_v0, void **, 0xC) == NULL) {
                                 if (temp_s7 == 0x12) {
@@ -3301,7 +3301,7 @@ block_44:
                                     var_a0 = *temp_s0;
                                     var_a2_2 = 3;
                                 }
-                                func_80009678(var_a0, 0, var_a2_2);
+                                model_load(var_a0, 0, var_a2_2);
                                 var_a1 = var_s6 & 0xFF;
                             }
                             if (!((var_a1 != 0xFF) & (temp_s7 != 0x12))) {
@@ -3321,7 +3321,7 @@ block_44:
                                 }
                             } else {
 block_55:
-                                func_800058AC(M2C_FIELD(arg1, void **, 0xC0) + var_s4, M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xC), s32 *, 8), sp58, sp5C, sp60, var_a1);
+                                particle_add_billboard(M2C_FIELD(arg1, void **, 0xC0) + var_s4, M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xC), s32 *, 8), sp58, sp5C, sp60, var_a1);
                             }
                             goto block_58;
                         }
@@ -3636,7 +3636,7 @@ block_58:
                                                                 sp10C = 0;
                                                                 sp110 = var_t8;
                                                                 sp114 = var_t9;
-                                                                func_800057C8(var_fa0, temp_fa1, sp11C, temp_lo & 0xFFFE, temp_t1, temp_t0, (s32) temp_t3, (s32) temp_t2, temp_ft0_2, temp_fs1, var_s6 & 0xFF);
+                                                                particle_add_sprite(var_fa0, temp_fa1, sp11C, temp_lo & 0xFFFE, temp_t1, temp_t0, (s32) temp_t3, (s32) temp_t2, temp_ft0_2, temp_fs1, var_s6 & 0xFF);
                                                                 var_t7 = 0;
                                                             }
                                                         }
@@ -4397,7 +4397,7 @@ void func_8007F3A0(void *arg0, s32 arg1, f32 *arg2) {
         var_s2 += 1;
         var_s1 += 0x10;
     } while (var_s2 < 2);
-    temp_v0 = func_80008CA8(arg1 & 0xFFFF);
+    temp_v0 = model_table_lookup(arg1 & 0xFFFF);
     if ((temp_v0 != NULL) && (M2C_FIELD(temp_v0, void **, 0xC) != NULL)) {
         sp28 = M2C_FIELD(D_800AF148, f32 *, 0x30);
         sp2C = M2C_FIELD(D_800AF148, f32 *, 0x34);
@@ -4703,10 +4703,10 @@ void func_80080274(s32 arg0, s32 arg1, s32 arg2, void *arg3, void *arg4) {
     temp_a0 = *(&D_800AED24 + temp_s1);
     var_a3 = ((temp_a0 & 0x3FF) * 0xC) + &D_800BB340;
     if ((var_a3 == NULL) || (M2C_FIELD(var_a3, s32 *, 4) == 0)) {
-        func_80009634(temp_a0, 0, var_a3);
+        asset_load_persistent(temp_a0, 0, var_a3);
         temp_a0_2 = *(&D_800AED26 + temp_s1);
         if (temp_a0_2 != 0) {
-            func_8000951C(temp_a0_2);
+            asset_load_temp(temp_a0_2);
         }
         var_a3 = ((*(&D_800AED24 + temp_s1) & 0x3FF) * 0xC) + &D_800BB340;
     }
@@ -4765,7 +4765,7 @@ void func_80080274(s32 arg0, s32 arg1, s32 arg2, void *arg3, void *arg4) {
                             }
                             if (var_v0_4 & var_v1_3) {
                                 temp_fv0 = temp_ft1 - temp_ft4_2;
-                                func_800057C8(var_fa0, temp_fa1_2, arg0 & 0xFFFF, ((arg1 & 0xFF) * (M2C_FIELD(var_a3, u8 *, 9) * 2)) & 0xFFFE, (s32) (temp_fv0 - temp_ft2) * 4, (s32) (temp_fv0 + temp_ft2) * 4, (s32) temp_fv1 * 4, (s32) temp_ft0 * 4, ((f32) (M2C_FIELD(var_a3, u8 *, 9) * 2) * 0.5f) / temp_ft2, temp_fs1, arg2 & 0xFF);
+                                particle_add_sprite(var_fa0, temp_fa1_2, arg0 & 0xFFFF, ((arg1 & 0xFF) * (M2C_FIELD(var_a3, u8 *, 9) * 2)) & 0xFFFE, (s32) (temp_fv0 - temp_ft2) * 4, (s32) (temp_fv0 + temp_ft2) * 4, (s32) temp_fv1 * 4, (s32) temp_ft0 * 4, ((f32) (M2C_FIELD(var_a3, u8 *, 9) * 2) * 0.5f) / temp_ft2, temp_fs1, arg2 & 0xFF);
                             }
                         }
                     }

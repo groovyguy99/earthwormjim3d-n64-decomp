@@ -2,20 +2,20 @@
 
 M2C_UNK save_flush_inode();                            /* extern */
 M2C_UNK save_update();                            /* extern */
-s32 func_80005514();                                /* extern */
-M2C_UNK func_80005520(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK func_80005700();                            /* extern */
-M2C_UNK func_800071EC();                            /* extern */
-M2C_UNK func_8000806C();                            /* extern */
-s32 func_800080EC();                                /* extern */
-void *func_80008CA8(u16, void *);                   /* extern */
-void *func_80009634(M2C_UNK, M2C_UNK);              /* extern */
-M2C_UNK func_8000C540(void *);                      /* extern */
-M2C_UNK func_8000C93C(M2C_UNK, s16);                /* extern */
-M2C_UNK func_8000D330();                            /* extern */
-M2C_UNK func_8000D430(M2C_UNK *);                   /* extern */
-M2C_UNK func_8000DAEC(s16);                         /* extern */
-M2C_UNK func_8000F514(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
+s32 gfx_get_letterbox();                                /* extern */
+M2C_UNK camera_apply_shake(u16, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK particles_reset();                            /* extern */
+M2C_UNK timer_stop();                            /* extern */
+M2C_UNK dialog_reset();                            /* extern */
+s32 dialog_is_open();                                /* extern */
+void *model_table_lookup(u16, void *);                   /* extern */
+void *asset_load_persistent(M2C_UNK, M2C_UNK);              /* extern */
+M2C_UNK asset_cache_reset(void *);                      /* extern */
+M2C_UNK level_load_assets(M2C_UNK, s16);                /* extern */
+M2C_UNK player_model_load();                            /* extern */
+M2C_UNK camera_init(M2C_UNK *);                   /* extern */
+M2C_UNK camera_paths_load(s16);                         /* extern */
+M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
 M2C_UNK func_800139A0();                            /* extern */
 M2C_UNK func_80014434(s16);                         /* extern */
 M2C_UNK func_80026858();                            /* extern */
@@ -538,14 +538,14 @@ s32 level_load(s16 arg0) {
     func_8003D7CC(D_800AF154);
     func_80037708();
     func_80059240();
-    func_8000806C();
-    func_800071EC();
+    dialog_reset();
+    timer_stop();
     D_800AF15D = 0;
     func_800742D0(&D_800D3720, 0);
     func_8004B464(&D_800E847C);
     heap_clear();
     if (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2) {
-        temp_t3 = func_80009634(0x289C, 0);
+        temp_t3 = asset_load_persistent(0x289C, 0);
         var_t1 = 0xEF;
         var_t2 = 0;
         do {
@@ -609,7 +609,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s32 *, 0x104) = 0xFA;
     M2C_FIELD(D_800AF148, s16 *, 0x43C) = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
-    func_8000C540(D_800AF148);
+    asset_cache_reset(D_800AF148);
     D_800E9EF8 = arg0;
     func_8004C994(D_800AF148);
     func_8005DCF4(arg0);
@@ -626,10 +626,10 @@ s32 level_load(s16 arg0) {
     heap_print_usage("Character scratch         :");
     heap_snapshot();
     if (arg0 != 0x14) {
-        func_8000C93C(0, arg0);
+        level_load_assets(0, arg0);
         M2C_FIELD(D_800AF148, s8 *, 0x5CC) = 0;
     } else {
-        func_8000C93C(1, 0x14);
+        level_load_assets(1, 0x14);
         M2C_FIELD(D_800AF148, s8 *, 0x5CC) = 1;
         var_a3_3 = D_800AF148 + 0x570;
         var_a2_3 = D_800AF148;
@@ -664,8 +664,8 @@ s32 level_load(s16 arg0) {
     func_80075110(temp_s0);
     M2C_FIELD(D_800E9E50, s16 *, 0xC80) = 0;
     func_80044C5C();
-    func_8000D430(&D_800E9AC8);
-    func_8000DAEC(arg0);
+    camera_init(&D_800E9AC8);
+    camera_paths_load(arg0);
     func_8004A394(&D_800E8430, D_800AF148);
     if (D_800D2794 != -1) {
         debug_menu_update();
@@ -706,9 +706,9 @@ block_32:
         var_a1 = *(&D_800A701C + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
         goto block_32;
     }
-    func_80005700();
+    particles_reset();
     heap_save_mark();
-    func_8000D330();
+    player_model_load();
     func_80014434(arg0);
     D_800AF162 = 1;
     return 0;
@@ -764,9 +764,9 @@ void player_spawn_at(void *arg0) {
         }
         D_800E9C94 = 0;
         temp_s1 = &D_800E9CA4 - 0x1DC;
-        func_8000F514(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
+        camera_update(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
         D_800E9CAC = 1.0f;
-        func_8000F514(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
+        camera_update(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
         M2C_FIELD(D_800AF148, f32 *, 0x358) = (f32) (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f);
         temp_fv0_2 = (f32) ((s16) M2C_FIELD(arg0, s16 *, 0xB2) / 8) + 1.0f;
         M2C_FIELD(D_800AF148, f32 *, 0x34) = temp_fv0_2;
@@ -817,7 +817,7 @@ void player_spawn_at(void *arg0) {
                 }
                 D_800E03E0 = var_v0;
                 if (M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), s16 *, 8) != 0x14) {
-                    func_80005520(D_800E03E0, 2, 0);
+                    camera_apply_shake(D_800E03E0, 2, 0);
                 }
                 D_800E03D4 = -M2C_FIELD(arg0, f32 *, 0x90);
                 D_800E03DC = -M2C_FIELD(arg0, f32 *, 0x98);
@@ -828,7 +828,7 @@ void player_spawn_at(void *arg0) {
             }
         } else {
 block_26:
-            func_80005520(0xFU, 2, 1);
+            camera_apply_shake(0xFU, 2, 1);
         }
     }
 }
@@ -1068,7 +1068,7 @@ void game_thread_main(void) {
     func_8005E590();
     osViSetSpecialFeatures(2);
     D_800D2794 = 0;
-    func_80005520(0U, 0, 0);
+    camera_apply_shake(0U, 0, 0);
     if (cont_init(&D_800D40F4 - 0x1C) < 0) {
         D_800E0D70 = 1;
     } else {
@@ -1094,10 +1094,10 @@ loop_5:
     func_80026858();
     vi_set_mode();
     func_8004A394(&D_800E8430, D_800AF148);
-    func_8000C540();
-    func_8000D430(&D_800E9AC8);
-    func_8000806C();
-    func_800071EC();
+    asset_cache_reset();
+    camera_init(&D_800E9AC8);
+    dialog_reset();
+    timer_stop();
     func_800516D4(D_800AF148);
     func_80046CDC();
     D_800EA244 |= 0x4000;
@@ -1134,7 +1134,7 @@ loop_6:
         goto loop_5;
     }
     var_s5 = (var_s5 + 1) & -(M2C_FIELD(&D_800D9C7C, u8 *, 0) == 0);
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 1) && (((u32) D_800D40EC >> 0xC) & 1 & (var_s5 >= 0x1AU)) && (M2C_FIELD(&D_800D9C7C, u8 *, 0x11) == 0) && (D_800E951C == 0) && !(func_800080EC() & 0xFF) && (M2C_FIELD(&D_800E03FC, u16 *, -0x1C) == 0) && !(func_80005514() & 0xFFFF)) {
+    if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 1) && (((u32) D_800D40EC >> 0xC) & 1 & (var_s5 >= 0x1AU)) && (M2C_FIELD(&D_800D9C7C, u8 *, 0x11) == 0) && (D_800E951C == 0) && !(dialog_is_open() & 0xFF) && (M2C_FIELD(&D_800E03FC, u16 *, -0x1C) == 0) && !(gfx_get_letterbox() & 0xFFFF)) {
         M2C_FIELD(&D_800D9C7C, s32 *, 0xC) = 0;
         M2C_FIELD(&D_800D9C7C, u8 *, 0) = 1U;
         var_v0 = M2C_FIELD(D_800D9C84, void **, 0x24);
@@ -1468,7 +1468,7 @@ loop_10:
                         M2C_FIELD(temp_a0_3, s16 *, 6) = 0;
                         temp_s0_2 = M2C_FIELD(temp_a1_2, s32 *, 0x18);
                         temp_s1_2 = *M2C_FIELD(temp_a1_2, u16 **, 8) & 0x3FF;
-                        memcpy(temp_s0_2, M2C_FIELD(M2C_FIELD(func_80008CA8(*((M2C_FIELD(temp_a1_2, u16 *, 0xCA) * 0x12) + *(&D_800A8A00 + (M2C_FIELD(D_800AF154, u16 *, 0x168) * 0x68))), temp_a1_2), void **, 0xC), s32 *, 0xC), temp_s1_2 * 0x10);
+                        memcpy(temp_s0_2, M2C_FIELD(M2C_FIELD(model_table_lookup(*((M2C_FIELD(temp_a1_2, u16 *, 0xCA) * 0x12) + *(&D_800A8A00 + (M2C_FIELD(D_800AF154, u16 *, 0x168) * 0x68))), temp_a1_2), void **, 0xC), s32 *, 0xC), temp_s1_2 * 0x10);
                     }
                 }
             }
@@ -1513,7 +1513,7 @@ loop_10:
     func_8005EB40(0x3F800000);
     func_8005EB58();
     func_80074D4C(0);
-    func_800071EC();
+    timer_stop();
 }
 
 void mtxf_to_mtx_checked(f32 *arg0, f32 *arg1, s32 arg2, f64 arg3) {
