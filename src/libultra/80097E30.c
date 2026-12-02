@@ -1,3 +1,13 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80097E30", func_80097E30);
+void func_80097E30(s32 **arg0, s32 *arg1) {
+    s32 *p = *arg0;
+    while (p != NULL) {
+        if (p == arg1) {
+            *arg0 = (s32 *)*p;
+            return;
+        }
+        arg0 = (s32 **)p;
+        p = *arg0;
+    }
+}

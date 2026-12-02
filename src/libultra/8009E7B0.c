@@ -46,9 +46,19 @@ void func_8009E7B0(u32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E7F0);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E830);
+void func_8009E830(u8 *arg0, u8 *arg1, s32 arg2) {
+    while (arg2-- != 0) {
+        *arg0++ = *arg1++;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E860);
+void func_8009E860(s32 *arg0, s32 *arg1, s32 arg2) {
+    while (arg2-- != 0) {
+        *arg0 = *arg1;
+        arg0++;
+        arg1++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E890);
 

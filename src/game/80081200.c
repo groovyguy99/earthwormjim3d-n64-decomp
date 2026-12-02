@@ -199,7 +199,13 @@ s32 func_80082D78(void) {
     return func_800A1CE0() & 0xFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", func_80082D98);
+f32 func_80082D98(void) {
+    s32 v = func_800A1CE0() & 0xFF;
+    if (v == 0x80) {
+        return 1.0f;
+    }
+    return (f32) (v - 0x80) / 128.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", func_80082DE8);
 

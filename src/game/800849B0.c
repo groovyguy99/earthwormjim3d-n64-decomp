@@ -393,7 +393,18 @@ void func_80088AD8(u8 *arg0, f32 *arg1) {
     arg1[2] = (f32)*(s16 *)(arg0 + 0x1C) + ((f32)*(u16 *)(arg0 + 0x3C) / 65536.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088B70);
+void func_80088B70(void *arg0, void *arg1)
+{
+  int new_var2;
+  int new_var3;
+  s8 *new_var;
+  new_var = ((s8 *) arg1) + 4;
+  new_var3 = (*((s32 *) (((s8 *) arg0) + 0x38))) & 0xFFFF0000;
+  *((s32 *) (((s8 *) arg1) + 0)) = (s32) (((*((s32 *) (((s8 *) arg0) + 0x18))) & 0xFFFF0000) | (((u32) new_var3) >> 0x10));
+  *((s32 *) new_var) = (s32) (((*((u16 *) (((s8 *) arg0) + 0x1A))) << 0x10) | (*((u16 *) (((s8 *) arg0) + 0x3A))));
+  new_var2 = (*((s32 *) (((s8 *) arg0) + 0x3C))) & 0xFFFF0000;
+  *((s32 *) (((s8 *) arg1) + 8)) = (s32) (((*((s32 *) (((s8 *) arg0) + 0x1C))) & 0xFFFF0000) | (((u32) new_var2) >> 0x10));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_80088BC4);
 
