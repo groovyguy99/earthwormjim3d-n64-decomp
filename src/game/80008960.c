@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+typedef struct { s8 r, g, b; } ColorTE;
+extern ColorTE D_800A6838[];
 M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
@@ -35,7 +38,6 @@ extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
 extern u8 D_800A6834;
-extern M2C_UNK D_800A6838;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
 extern s32 D_800A6B2C;
@@ -106,7 +108,27 @@ extern M2C_UNK D_C4E90;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", color_table_get);
+void color_table_get(u8 arg0, s8 *arg1, s32 arg2)
+{
+  s32 r = D_800A6838[arg0].r;
+  s32 g = D_800A6838[arg0].g;
+  s8 new_var;
+  new_var = D_800A6838[arg0].b;
+  arg2 = new_var;
+  arg1[0] = r;
+  if (1)
+  {
+    if (D_800A6838)
+    {
+      arg1[1] = g;
+    }
+    else
+    {
+      arg1[1] = g;
+    }
+  }
+  arg1[2] = arg2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", bsp_node_key);
 

@@ -4,7 +4,7 @@
 u8 rumble_start(M2C_UNK, s32);                     /* extern */
 M2C_UNK rumble_stop(M2C_UNK, s32, u8);            /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-extern M2C_UNK D_800A5FE0;
+extern s32 D_800A5FE0[][6];
 extern s16 D_800D2794;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9BD0;
