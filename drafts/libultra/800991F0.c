@@ -6,7 +6,7 @@ M2C_UNK __osSiGetAccess();                            /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
 M2C_UNK bcopy(s8 *, s32, M2C_UNK);          /* extern */
 s32 __osContAddressCrc(u32);                             /* extern */
-s32 __osPfsLastChannel(s8 *);                            /* extern */
+s32 __osContDataCrc(s8 *);                            /* extern */
 u32 __osPfsGetStatus(s32, s32);                        /* extern */
 extern s32 D_800B0A50;
 extern u8 D_800E0D68;
@@ -68,7 +68,7 @@ block_5:
         goto block_15;
     }
     temp_s2 = var_s0 + 6;
-    if ((__osPfsLastChannel(temp_s2) & 0xFF) != M2C_FIELD(var_s0, u8 *, 0x26)) {
+    if ((__osContDataCrc(temp_s2) & 0xFF) != M2C_FIELD(var_s0, u8 *, 0x26)) {
         var_s1 = __osPfsGetStatus(arg0, arg1);
         if (var_s1 == 0) {
             var_s1 = 4;

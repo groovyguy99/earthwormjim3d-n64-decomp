@@ -36,7 +36,7 @@ s32 __osContAddressCrc(s32 arg0) {
     return var_v1 & 0x1F;
 }
 
-s32 __osPfsLastChannel(u8 *arg0) {
+s32 __osContDataCrc(u8 *arg0) {
     s32 var_v0;
     s32 var_v1;
     u32 var_a1;
