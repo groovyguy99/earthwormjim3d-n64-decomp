@@ -72,4 +72,60 @@ void osCreateViManager(s32 pri) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800984D0", viMgrMain);
+typedef struct { u16 type; u16 retraceCount; u32 pad[3]; void *msgq; void *msg; } VmCtx;
+typedef struct { s32 active; void *thread; void *cmdQueue; void *evtQueue; } VmArgs;
+extern u16 D_800CCC10;
+extern u32 D_800D8F7C;
+extern u32 D_800D27A8;
+extern u64 D_800E0180;
+extern VmCtx *__osViGetCurrentContext(void);
+extern void __osViSwapContext(void);
+extern void __osTimerInterrupt(void);
+extern u32 osGetCount(void);
+extern s32 osRecvMesg(void *, void **, s32);
+extern s32 osSendMesg(void *, void *, s32);
+
+void viMgrMain(void *arg) {
+    VmCtx *vc;
+    VmArgs *args;
+    void *mesg;
+    s32 first;
+    u32 count;
+    mesg = 0;
+    first = 0;
+    vc = __osViGetCurrentContext();
+    D_800CCC10 = vc->retraceCount;
+    if (D_800CCC10 == 0) {
+        D_800CCC10 = 1;
+    }
+    args = (VmArgs *)arg;
+    while (1) {
+        osRecvMesg(args->evtQueue, &mesg, 1);
+        switch (*(u16 *)mesg) {
+            case 13:
+                __osViSwapContext();
+                D_800CCC10--;
+                if (D_800CCC10 == 0) {
+                    vc = __osViGetCurrentContext();
+                    if (vc->msgq != 0) {
+                        osSendMesg(vc->msgq, vc->msg, 0);
+                    }
+                    D_800CCC10 = vc->retraceCount;
+                }
+                D_800D8F7C++;
+                if (first) {
+                    count = osGetCount();
+                    D_800E0180 = count;
+                    first = 0;
+                }
+                count = D_800D27A8;
+                D_800D27A8 = osGetCount();
+                count = D_800D27A8 - count;
+                D_800E0180 = D_800E0180 + count;
+                break;
+            case 14:
+                __osTimerInterrupt();
+                break;
+        }
+    }
+}
