@@ -2,7 +2,15 @@
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096580", func_80096580);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096580", func_80096620);
+u8 *func_80096620(u8 *arg0, s32 arg1) {
+    u8 c = arg1;
+    while (*arg0 != c) {
+        if (*arg0++ == 0) {
+            return NULL;
+        }
+    }
+    return arg0;
+}
 
 s32 func_80096658(u8 *arg0) {
     u8 *var_v1;

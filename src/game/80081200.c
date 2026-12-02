@@ -203,7 +203,13 @@ INCLUDE_ASM("asm/nonmatchings/game/80081200", func_80082D98);
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", func_80082DE8);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", func_80082F18);
+s32 func_80082F18(void *arg0) {
+    s16 *p = M2C_FIELD(arg0, s16 **, 8);
+    if (p[0x20 / 2] == p[0x26 / 2] || p[0x22 / 2] == p[0x28 / 2] || p[0x24 / 2] == p[0x2A / 2]) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_80082F58(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10) == 0;

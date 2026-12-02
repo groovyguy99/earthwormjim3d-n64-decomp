@@ -76,7 +76,18 @@ s32 func_80007AA8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007ACC);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007CEC);
+void *func_80007CEC(void) {
+    if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
+        if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
+            return &D_800A6818;
+        }
+        return &D_800A6810;
+    }
+    if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
+        return &D_800A6808;
+    }
+    return &D_800A6800;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80007D3C);
 

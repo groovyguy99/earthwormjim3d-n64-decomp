@@ -82,7 +82,12 @@ void func_8003F15C(void) {
     D_800D9CF4 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003F180);
+s32 func_8003F180(s32 arg0) {
+    if (arg0 == 4 || arg0 == 8 || arg0 == 0xF || arg0 == 0x13 || arg0 == 0x14) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003F1D0);
 
