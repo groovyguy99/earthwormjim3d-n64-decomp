@@ -2,6 +2,16 @@
 
 #include "m2c_macros.h"
 
+extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
+extern u16 D_800A6F00;
+extern s32 D_800A6F08;
+extern s32 D_800A6F0C;
+extern s32 D_800A6F10;
+extern u8 D_800A6F14;
+extern void *D_800E1AA8[];
+extern s32 mtx_get_elem(void *, s32);
+extern void mtx_set_elem(void *, s32, s32);
+
 extern f32 D_800E9B50;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB0;
@@ -75,7 +85,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_ripples);
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_hit_flash);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", gfx_reset_model_mtx);
+void gfx_reset_model_mtx(void) {
+    void **p;
+    s32 i;
+
+    for (i = 0; i < D_800A6F00; i++) {
+        p = &D_800E1AA8[i];
+        mtx_set_elem(*p, 0xC, mtx_get_elem(*p, 0xC) - D_800A6F08);
+        mtx_set_elem(*p, 0xD, mtx_get_elem(*p, 0xD) - D_800A6F0C);
+        mtx_set_elem(*p, 0xE, mtx_get_elem(*p, 0xE) - D_800A6F10);
+    }
+    D_800A6F14 = 0;
+    D_800A6F00 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", pause_check_controller);
 
