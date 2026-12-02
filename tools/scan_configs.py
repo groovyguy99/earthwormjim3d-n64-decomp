@@ -89,7 +89,31 @@ def asm_info():
     return info
 
 
-FUNC_RE = re.compile(r"^[A-Za-z_][^;{}()]*?\b(func_[0-9A-F]{8})\s*\([^;]*\)\s*\{\s*$", re.M)
+def load_names():
+    """name -> vaddr for every named symbol in symbol_addrs.txt"""
+    m = {}
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for line in open(os.path.join(root, "symbol_addrs.txt")):
+        mm = re.match(r"\s*([A-Za-z_]\w*)\s*=\s*0x([0-9A-Fa-f]+)\s*;", line)
+        if mm:
+            m[mm.group(1)] = int(mm.group(2), 16)
+    return m
+
+
+NAMES = load_names()
+
+
+def addr_of(name):
+    mm = re.fullmatch(r"func_([0-9A-Fa-f]{8})", name)
+    if mm:
+        return int(mm.group(1), 16)
+    return NAMES[name]
+
+
+_ALT = "".join("|" + re.escape(n) for n in sorted(NAMES, key=len, reverse=True))
+FUNCPAT = r"(?:func_[0-9A-F]{8}" + _ALT + r")"
+SYMPAT = r"(?:func_[0-9A-F]{8}|D_[0-9A-F]{8}" + _ALT + r")"
+FUNC_RE = re.compile(r"^[A-Za-z_][^;{}()]*?\b(" + FUNCPAT + r")\s*\([^;]*\)\s*\{\s*$", re.M)
 
 
 def split_draft(txt):
@@ -293,7 +317,7 @@ def main():
     results = {k: [0, 0, 0, []] for k in configs}  # compiled, exact, size-ok
     if args.range:
         lo, hi = (int(x, 16) for x in args.range.split("-"))
-        cands = [c for c in cands if lo <= int(c[0][5:13], 16) < hi]
+        cands = [c for c in cands if lo <= addr_of(c[0]) < hi]
     if args.funcs:
         want = set(args.funcs.split(","))
         cands = [c for c in cands if c[0] in want]
@@ -312,7 +336,7 @@ def main():
         rom, size, masks = info[name]
         orig = ROM[rom:rom + size]
         for k, (cc, opt) in configs.items():
-            blob = build(cc, opt, cfile, int(name[5:13], 16))
+            blob = build(cc, opt, cfile, addr_of(name))
             hdr = header
             bdy = body
             for _ in range(8):
@@ -325,7 +349,7 @@ def main():
                 hdr = nh or hdr
                 bdy = nb or bdy
                 open(cfile, "w").write(hdr + "\n" + bdy + "\n")
-                blob = build(cc, opt, cfile, int(name[5:13], 16))
+                blob = build(cc, opt, cfile, addr_of(name))
                 if blob is not None:
                     FIXED[name] = hdr
                     if bdy != body:

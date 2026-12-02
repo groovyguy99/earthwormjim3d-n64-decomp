@@ -5,7 +5,7 @@ import sys, glob, re, subprocess
 sys.path.insert(0, "tools")
 import scan_configs as sc
 f = sys.argv[1]
-if not f.startswith("func_"): f = "func_" + f
+if re.fullmatch(r"[0-9A-Fa-f]{8}", f): f = "func_" + f.upper()
 body = None
 for p in glob.glob("drafts/**/*.c", recursive=True):
     h, fs = sc.split_draft(open(p).read())

@@ -28,3 +28,4 @@ __osSpSetStatus = 0x800A07D0; // type:func
 __osSpSetPc = 0x800A07E0; // type:func
 __osSpRawStartDma = 0x800A08B0; // type:func
 __osSiDeviceBusy = 0x800A0940; // type:func
+ldiv = 0x800A0A30; // type:func

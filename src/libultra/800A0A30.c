@@ -4,7 +4,7 @@
 s32 func_800A2990(s32, u32, s32, u32);              /* extern */
 typedef struct { s32 q; s32 r; } A0A30Div;
 
-A0A30Div *func_800A0A30(A0A30Div *ret, s32 arg1, s32 arg2) {
+A0A30Div *ldiv(A0A30Div *ret, s32 arg1, s32 arg2) {
     A0A30Div d;
     d.q = arg1 / arg2;
     d.r = arg1 - arg2 * d.q;

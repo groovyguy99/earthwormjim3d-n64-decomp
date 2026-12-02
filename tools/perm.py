@@ -49,7 +49,7 @@ def main():
     ap.add_argument("-j", type=int, default=8)
     a = ap.parse_args()
     f = a.func
-    vaddr = int(f[5:13], 16)
+    vaddr = sc.addr_of(f)
     info = sc.asm_info_one(f)
     rom, size = info[0], info[1]
     orig = open("baserom.z64", "rb").read()[rom:rom + size]

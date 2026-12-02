@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK func_8009667C(s32, u8 *, s16, s32);         /* extern */
-M2C_UNK func_800A0A30(s32 *, s32, M2C_UNK);         /* extern */
+M2C_UNK ldiv(s32 *, s32, M2C_UNK);         /* extern */
 s16 func_8009E0C0(s16 *arg0, void *arg1);           /* static */
 void func_8009E158(void *arg0, s8 arg1, u8 *arg2, s16 arg3, s32 arg4); /* static */
 
@@ -182,7 +182,7 @@ loop_39:
     if (var_s0 < 0) {
         goto block_43;
     }
-    func_800A0A30(&sp40, var_a1, 0xA);
+    ldiv(&sp40, var_a1, 0xA);
     var_s1_3 -= 1;
     *var_s1_3 = sp44 + 0x30;
     var_a1 = sp40;

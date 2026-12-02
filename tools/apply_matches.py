@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from scan_configs import split_draft
+import scan_configs as sc
 
 drafts = {}
 padded = set()
@@ -69,16 +70,16 @@ def fix_protos(txt, err):
 def apply(txt, names):
     # drop prototypes of functions that are about to be defined here (their signature may differ)
     txt = "\n".join(l for l in txt.split("\n") if not (PROTO.match(l) and any(re.search(r"\b%s\s*\(" % n, l) for n in names)))
-    defined = set(names) | set(re.findall(r"^\w[^;\n]*\b(func_[0-9A-F]{8})\s*\([^;\n]*\)\s*\{", txt, re.M))
+    defined = set(names) | set(re.findall(r"^\w[^;\n]*\b(" + sc.FUNCPAT + r")\s*\([^;\n]*\)\s*\{", txt, re.M))
     existing = set(l.strip() for l in txt.splitlines())
     decls = []
-    declared = set(re.findall(r"\b(func_[0-9A-F]{8}|D_[0-9A-F]{8})\s*[\(\[;]", "\n".join(l for l in txt.splitlines() if l.rstrip().endswith(";") and re.match(r"[A-Za-z_]", l) and not l.startswith("INCLUDE_"))))
+    declared = set(re.findall(r"\b(" + sc.SYMPAT + r")\s*[\(\[;]", "\n".join(l for l in txt.splitlines() if l.rstrip().endswith(";") and re.match(r"[A-Za-z_]", l) and not l.startswith("INCLUDE_"))))
     for n in names:
         for line in drafts[n][0].splitlines():
             s = line.strip()
             if not s or s.startswith("#include") or s in existing or s in decls:
                 continue
-            m = re.search(r"\b(func_[0-9A-F]{8})\s*\(", s)
+            m = re.search(r"\b(" + sc.FUNCPAT + r")\s*\(", s)
             if m and m.group(1) in defined and s.endswith(";") and "{" not in s:
                 continue
             if "=" in s and not s.startswith("#"):
@@ -91,7 +92,7 @@ def apply(txt, names):
                 continue
             if "{" in s or "}" in s or s.startswith(("0x", "-")) or s in decls:
                 continue
-            ids = re.findall(r"\b(func_[0-9A-F]{8}|D_[0-9A-F]{8})\s*[\(\[;]", s)
+            ids = re.findall(r"\b(" + sc.SYMPAT + r")\s*[\(\[;]", s)
             if ids and ids[0] in declared:
                 continue
             declared.update(ids[:1])

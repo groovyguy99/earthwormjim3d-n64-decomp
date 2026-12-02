@@ -17,7 +17,7 @@ args = ap.parse_args()
 
 remaining = {}
 for p in glob.glob("src/**/*.c", recursive=True):
-    for n in re.findall(r"INCLUDE_ASM\([^,]+,\s*(func_[0-9A-F]{8})\)", open(p).read()):
+    for n in re.findall(r"INCLUDE_ASM\([^,]+,\s*(\w+)\)", open(p).read()):
         remaining[n] = p
 drafts = {}
 for p in glob.glob("drafts/**/*.c", recursive=True):

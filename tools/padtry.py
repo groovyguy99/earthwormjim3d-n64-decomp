@@ -15,7 +15,7 @@ args = ap.parse_args()
 
 remaining = set()
 for p in glob.glob("src/**/*.c", recursive=True):
-    remaining |= set(re.findall(r"INCLUDE_ASM\([^,]+,\s*(func_[0-9A-F]{8})\)", open(p).read()))
+    remaining |= set(re.findall(r"INCLUDE_ASM\([^,]+,\s*(\w+)\)", open(p).read()))
 drafts = {}
 for p in glob.glob("drafts/**/*.c", recursive=True):
     h, funcs = sc.split_draft(open(p).read())

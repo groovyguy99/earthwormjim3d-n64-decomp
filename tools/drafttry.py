@@ -49,7 +49,7 @@ else:
 cfile = f"{W}/try_{args.func}.c"
 open(cfile, "w").write(src + "\n")
 sc.ERRORS = []
-blob = sc.build(args.cc, args.opt, cfile, int(args.func[5:13], 16))
+blob = sc.build(args.cc, args.opt, cfile, sc.addr_of(args.func))
 if blob is None:
     print("COMPILE ERROR"); print("\n".join(sc.ERRORS[-1][1])); sys.exit(2)
 info = sc.asm_info_one(args.func)

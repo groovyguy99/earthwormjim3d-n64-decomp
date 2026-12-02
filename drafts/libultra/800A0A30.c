@@ -2,7 +2,7 @@
 
 s32 func_800A2990(s32, u32, s32, u32);              /* extern */
 
-void *func_800A0A30(void *arg0, s32 arg1, s32 arg2) {
+void *ldiv(void *arg0, s32 arg1, s32 arg2) {
     s32 sp0;
     s32 sp4;
     s32 temp_a1;
