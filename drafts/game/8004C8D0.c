@@ -26,8 +26,8 @@ M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 hud_stub();                                /* extern */
 M2C_UNK music_stop_sfx();                            /* extern */
 M2C_UNK music_start_level(s32);                         /* extern */
-M2C_UNK func_80062B00(void *, void *, M2C_UNK);     /* extern */
-M2C_UNK func_800637F0();                            /* extern */
+M2C_UNK levobj_find_ledge(void *, void *, M2C_UNK);     /* extern */
+M2C_UNK trigger_fire_player();                            /* extern */
 M2C_UNK func_800727C8(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32); /* extern */
 s32 func_8007289C(u8 *, s32, M2C_UNK, s32, f32 *, s32); /* extern */
 M2C_UNK func_8007333C(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
@@ -1837,7 +1837,7 @@ void player_ledge_grab(f32 *arg0, void *arg1) {
         sp10 = M2C_FIELD(arg1, M2C_UNK32 *, 0x70);
         sp14 = M2C_FIELD(arg1, f32 *, 0x74);
         sp18 = M2C_FIELD(arg1, f32 *, 0x78);
-        func_80062B00(D_800AF154, M2C_FIELD(arg1, void **, 0x10), -1);
+        levobj_find_ledge(D_800AF154, M2C_FIELD(arg1, void **, 0x10), -1);
         player_ledge_climb(arg0, &sp10);
     }
 }
@@ -3197,7 +3197,7 @@ s32 player_tick(f32 *arg0) {
         M2C_FIELD(arg0, s32 *, 0x318) = (s32) (temp_v0 - 1);
     }
     if ((u32) (M2C_FIELD(arg0, u16 *, 0xC8) - 3) >= 2U) {
-        func_800637F0();
+        trigger_fire_player();
     }
     temp_v0_2 = M2C_FIELD(arg0, s32 *, 0x2F0);
     if (((temp_v0_2 != 0x16) & (temp_v0_2 != 0xE)) && (M2C_FIELD(arg0, u8 *, 0x328) != 0) && !(D_800D40E8 & 0x8000)) {

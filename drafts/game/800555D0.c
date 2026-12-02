@@ -20,7 +20,7 @@ s32 texanim_set_a(s32, M2C_UNK);                    /* extern */
 s32 texanim_set_b(s32, s32);                        /* extern */
 void *texanim_build(void *, s32);                   /* extern */
 M2C_UNK texanim_alloc(void *, s32);                 /* extern */
-M2C_UNK func_80063044(void *, s16, u8, void *);     /* extern */
+M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
 s32 func_80071720(M2C_UNK *);                       /* extern */
 M2C_UNK func_80071810(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
 s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
@@ -4162,7 +4162,7 @@ void level_load_script(void *arg0, s32 arg1, s32 arg3) {
     if ((**(&D_800A8A1C + temp_a0_4) & 0x3FC0) != 0x3FC0) {
         var_a0_3 = arg0 + 0x174;
         do {
-            func_80063044(var_a0_3, var_s6_3, M2C_FIELD(((var_s6_3 * 8) + M2C_FIELD(arg0, M2C_UNK **, 0x178)), u8 *, 1), arg0);
+            trigger_fire(var_a0_3, var_s6_3, M2C_FIELD(((var_s6_3 * 8) + M2C_FIELD(arg0, M2C_UNK **, 0x178)), u8 *, 1), arg0);
             var_s6_3 += 1;
             var_a0_3 = arg0 + 0x174;
         } while ((*((var_s6_3 * 4) + *(&D_800A8A1C + temp_a0_4)) & 0x3FC0) != 0x3FC0);

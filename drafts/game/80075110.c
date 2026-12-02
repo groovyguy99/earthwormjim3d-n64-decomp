@@ -31,8 +31,8 @@ M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
 M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);  /* extern */
 s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
 M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
-M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
-M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
+M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK func_800724A0(M2C_UNK *, void *, void *);   /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK func_80072628(M2C_UNK *, f32 *);            /* extern */
@@ -1053,7 +1053,7 @@ block_115:
                                                         } else {
 block_120:
                                                             M2C_FIELD(temp_a1_2, s16 *, 0xA) = 0xA;
-                                                            func_80070754(M2C_FIELD(var_s0_2, void **, 0xB0), 0, 1);
+                                                            trigger_flag_check(M2C_FIELD(var_s0_2, void **, 0xB0), 0, 1);
                                                         }
                                                     }
                                                 }
@@ -1207,7 +1207,7 @@ block_673:
                                     var_s5 = 1;
                                     if (M2C_FIELD(temp_s2, s16 *, 0xA4) != -1) {
                                         func_8007289C(&D_800D3720, (M2C_UNK *)0xC9, 0x7F, 0xA5, D_800AF148, (f32 *)1);
-                                        func_80063044(D_800AF154 + 0x174, M2C_FIELD(temp_s2, s16 *, 0xA4), 1, D_800AF154);
+                                        trigger_fire(D_800AF154 + 0x174, M2C_FIELD(temp_s2, s16 *, 0xA4), 1, D_800AF154);
                                     }
                                 }
                                 goto block_708;
@@ -2209,7 +2209,7 @@ block_464:
                                                     temp_v0_19 = M2C_FIELD(temp_a0_16, u16 *, 0);
                                                     if (((temp_v0_19 == 0x15) | (temp_v0_19 == 0x45)) != 0) {
                                                         M2C_FIELD(temp_a0_16, s16 *, 0xA) = 0xA;
-                                                        func_80070754(M2C_FIELD(var_s0_5, void **, 0x680), 0, 1);
+                                                        trigger_flag_check(M2C_FIELD(var_s0_5, void **, 0x680), 0, 1);
                                                     }
                                                     goto block_471;
                                                 }

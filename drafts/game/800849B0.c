@@ -59,9 +59,9 @@ M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_set_track(M2C_UNK);                     /* extern */
 M2C_UNK music_update();                            /* extern */
 s8 music_pause();                                 /* extern */
-M2C_UNK func_80062EC0(void *, s32, f32 *);          /* extern */
-M2C_UNK func_80063044(void *, s16, u8, void *);     /* extern */
-M2C_UNK func_80063854(void *);                      /* extern */
+M2C_UNK levobj_get_level_entry(void *, s32, f32 *);          /* extern */
+M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
+M2C_UNK levobj_init_all(void *);                      /* extern */
 M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK func_80074D4C(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80074DD0(u8);                          /* extern */
@@ -670,7 +670,7 @@ s32 level_load(s16 arg0) {
     if (D_800D2794 != -1) {
         debug_menu_update();
     }
-    func_80063854(D_800AF154);
+    levobj_init_all(D_800AF154);
     level_geo_init(D_800AF154);
     heap_print_stats();
     temp_v0 = func_800753C8(0x02500840, 0, 0, 0x3F800000, 0, 0);
@@ -1359,7 +1359,7 @@ void level_start(void) {
             sp18 = M2C_FIELD(temp_s1, f32 *, 0x70);
             sp1C = M2C_FIELD(temp_s1, f32 *, 0x74);
             sp20 = M2C_FIELD(temp_s1, f32 *, 0x78);
-            func_80062EC0(D_800AF154, *(temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0x170)), &sp18);
+            levobj_get_level_entry(D_800AF154, *(temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0x170)), &sp18);
             var_a3 = temp_s1;
             var_a2 = temp_s1 + 0x40;
 loop_8:
@@ -1502,12 +1502,12 @@ loop_10:
     M2C_FIELD(D_800AF154, s16 *, 0x270) = 0;
     if ((u16) M2C_FIELD(D_800AF154, u16 *, 0x174) > 0x88U) {
         do {
-            func_80063044(D_800AF154 + 0x174, var_s2_6, 0U, D_800AF154);
-            func_80063044(D_800AF154 + 0x174, var_s2_6, M2C_FIELD(((var_s2_6 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)), u8 *, 1), D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, var_s2_6, 0U, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, var_s2_6, M2C_FIELD(((var_s2_6 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)), u8 *, 1), D_800AF154);
             var_s2_6 += 1;
         } while ((u32) var_s2_6 < (u16) M2C_FIELD(D_800AF154, u16 *, 0x174));
     }
-    func_80063854(D_800AF154);
+    levobj_init_all(D_800AF154);
     music_fade_in(0x3F800000, 0);
     music_fade_out(0x3F800000, 0);
     music_set_track(0x3F800000);

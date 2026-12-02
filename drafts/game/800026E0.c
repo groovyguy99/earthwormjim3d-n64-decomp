@@ -7,7 +7,7 @@ M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 s32 player_collect_item(void *, s16);                     /* extern */
 M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80063044(s32, s16, M2C_UNK, s32);      /* extern */
+M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);      /* extern */
 s32 func_800724C8(void *, u16);                     /* extern */
 s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
 M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, f32 *, f32 *, f32 *, void *, s32); /* extern */
@@ -563,7 +563,7 @@ void ai_spawn_drop(void *arg0) {
 
     temp_a1 = M2C_FIELD(arg0, s16 *, 8);
     if (temp_a1 >= 0) {
-        func_80063044(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
+        trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
     }
 }
 

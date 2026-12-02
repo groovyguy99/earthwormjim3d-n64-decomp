@@ -3504,8 +3504,8 @@ M2C_UNK rumble_update();                            /* extern */
 s32 rumble_start(M2C_UNK, u16);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK rumble_stop_all(M2C_UNK *);                   /* extern */
-M2C_UNK func_80063044(void *, s16, M2C_UNK, M2C_UNK *); /* extern */
-s32 func_8006381C(s16);                             /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, M2C_UNK *); /* extern */
+s32 trigger_get_flag(s16);                             /* extern */
 extern s8 D_800D9C7C;
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
@@ -3527,8 +3527,8 @@ loop_2:
         temp_a0 = M2C_FIELD(temp_s1, void **, 0x1C);
         if ((temp_a0 != NULL) && (M2C_FIELD(temp_a0, u16 *, 0) == 0x32)) {
             temp_a0_2 = M2C_FIELD(temp_a0, s16 *, 0xE);
-            if ((temp_a0_2 > 0) && !(func_8006381C(temp_a0_2) & 0xFF)) {
-                func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x1C), s16 *, 0xE), 1, D_800AF154);
+            if ((temp_a0_2 > 0) && !(trigger_get_flag(temp_a0_2) & 0xFF)) {
+                trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x1C), s16 *, 0xE), 1, D_800AF154);
                 rumble_stop(0, M2C_FIELD(D_800AF154, u16 *, 0x168), rumble_start(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
                 rumble_stop_all(D_800AF154);
                 rumble_update();

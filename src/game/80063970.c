@@ -2,12 +2,12 @@
 
 #include "m2c_macros.h"
 
-extern void func_8006B238();
+extern void levobj_42_collider();
 
-extern void func_8006ABB4();
+extern void levobj_3D_npc_talk();
 
 
-extern void func_80066D00();
+extern void levobj_0B_level_controller();
 M2C_UNK cutscene_camera_update(void *, M2C_UNK *);           /* extern */
 s32 timer_is_active();                                /* extern */
 M2C_UNK timer_start(s32, s16, s16);               /* extern */
@@ -60,8 +60,8 @@ M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
 M2C_UNK music_draw_debug(s32);                         /* extern */
-M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
-s32 func_8006381C(s16, s32);                        /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
+s32 trigger_get_flag(s16, s32);                        /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
@@ -92,7 +92,7 @@ M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32); /* extern */
 s32 rand();                                /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);  /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
-void func_80069F6C(void *arg0, s16, void *, void *); /* static */
+void levobj_38_camera_mtx(void *arg0, s16, void *, void *); /* static */
 extern M2C_UNK D_800A6238;
 extern M2C_UNK D_800A63B8;
 extern M2C_UNK D_800A63D0;
@@ -215,58 +215,58 @@ extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 extern u8 D_800E9FE8;
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80063970);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_collide_box);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80063C80);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80063DD4);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_spawn_sparks);
 
-void func_80063FA4(void) {
+void levobj_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80063FAC);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_47_water);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80064534);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_46_enemy_basic);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2930);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2950);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80064A3C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_34_hazard);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006510C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_41_level_exit);
 
-void func_8006535C(void) {
+void levobj_19_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80065364);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_15_breakable);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80065A90);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_00_spinner);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066024);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_01_pickup);
 
-void func_80066370(void) {
+void levobj_24_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066378);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_02_sfx_emitter);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800663F4);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_05_ammo_pickup);
 
-void func_80066A18(void) {
+void levobj_17_nop(void) {
 }
 
-void func_80066A20(void) {
+void levobj_0D_nop(void) {
 }
 
-void func_80066A28(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void levobj_09_stub(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (*(u8 *)(*(s16 *)(*(u8 **)(arg0 + 0x1C) + 0xE) * 8 + *(u8 **)(arg4 + 0x178)) == 1) {
         *(u16 *)(arg0 + 0xC8) &= 0xFFF8;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066A64);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0A_wobble);
 
-void func_80066C90(s32 arg0)
+void levobj_check_weapon(s32 arg0)
 {
   s32 temp_v1;
   s32 *new_var;
@@ -287,32 +287,32 @@ void func_80066C90(s32 arg0)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80066D00);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0B_level_controller);
 
-void func_80067E74(void) {
+void levobj_0C_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80067E7C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0E_float_bob);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80067F50);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_07_bounce_pad);
 
-void func_800683A0(void) {
+void levobj_0F_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800683A8);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_10_pickup_b);
 
-void func_800685F4(void) {
+void levobj_11_nop(void) {
 }
 
-void func_800685FC(void) {
+void levobj_12_nop(void) {
 }
 
-void func_80068604(void) {
+void levobj_14_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006860C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_16_scaler);
 
-void func_80068784(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
+void levobj_1A_cheat_toggle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
     s16 idx;
     u8 *o;
 
@@ -331,71 +331,71 @@ void func_80068784(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
     }
 }
 
-void func_80068804(void) {
+void levobj_1B_nop(void) {
 }
 
-void func_8006880C(void) {
+void levobj_1D_nop(void) {
 }
 
-void func_80068814(void) {
+void levobj_1E_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006881C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_1F_spawner);
 
-void func_8006899C(void) {
+void levobj_20_nop(void) {
 }
 
-void func_800689A4(void) {
+void levobj_1C_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800689AC);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_activate_switch);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80068A4C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_21_sound_zone);
 
-void func_80068AD8(void) {
+void levobj_22_nop(void) {
 }
 
-void func_80068AE0(void) {
+void levobj_23_nop(void) {
 }
 
-void func_80068AE8(void) {
+void levobj_26_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80068AF0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_28_random_anim);
 
-void func_80068B78(void) {
+void levobj_29_nop(void) {
 }
 
-void func_80068B80(void) {
+void levobj_2A_nop(void) {
 }
 
-void func_80068B88(void) {
+void levobj_2B_nop(void) {
 }
 
-void func_80068B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    ((void (*)(s32, s32, s32, s32, s32))func_80066D00)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+void levobj_2C_controller_proxy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))levobj_0B_level_controller)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
-void func_80068BB4(void) {
+void levobj_2D_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80068BBC);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_2E_fader);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80068C70);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_2F_random_spawner);
 
-void func_80068E90(void) {
+void levobj_30_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80068E98);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_31_sky_object);
 
-void func_80069294(void) {
+void levobj_33_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006929C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_37_camera_follow);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80069798);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_35_camera_ctrl);
 
-void func_80069EEC(void *arg0, s32 arg1) {
+void levobj_36_camera_set(void *arg0, s32 arg1) {
     s16 idx;
 
     if (!(arg1 & 0xFF)) {
@@ -410,25 +410,25 @@ void func_80069EEC(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80069F6C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_38_camera_mtx);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006A144);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3B_model_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006AA0C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3A_health_pickup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006AAD4);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3C_face_camera);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006ABB4);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3D_npc_talk);
 
-void func_8006AE9C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    ((void (*)(s32, s32, s32, s32, s32))func_8006ABB4)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+void levobj_3E_npc_talk_a(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))levobj_3D_npc_talk)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
-void func_8006AEC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    ((void (*)(s32, s32, s32, s32, s32))func_8006ABB4)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+void levobj_4D_npc_talk_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))levobj_3D_npc_talk)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006AEE4);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3F_sign);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2AA8);
 
@@ -436,11 +436,11 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B28);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B30);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006B108);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_40_trigger_box);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006B238);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_42_collider);
 
-void func_8006B4B4(void *arg0) {
+void levobj_43_timer_trigger(void *arg0) {
     s16 idx;
     u8 *p;
 
@@ -453,11 +453,11 @@ void func_8006B4B4(void *arg0) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B74);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006B520);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_44_falling_block);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006BBE0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_45_door);
 
-void func_8006BDA4(void *arg0, s32 arg1) {
+void levobj_48_lever(void *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 var_a2;
@@ -499,7 +499,7 @@ void func_8006BDA4(void *arg0, s32 arg1) {
     }
 }
 
-void func_8006BE8C(void *arg0, s32 arg1) {
+void levobj_49_button(void *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 temp_v0;
@@ -536,135 +536,135 @@ void func_8006BE8C(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006BF58);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_60_rotating_platform);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006C1C0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4A_platform_path);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006C5B8);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4B_npc_question);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C20);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006C878);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4C_swaying);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006CC3C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4E_sky_model);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006CDB8);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4F_moving_platform);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006D878);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_51_clouds);
 
-void func_8006D994(void *arg0, s32 arg1) {
+void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
         player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006D9D0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_53_debris_emitter);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006DD08);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_54_pickup_c);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E0C0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_55_switch);
 
-void func_8006E11C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    ((void (*)(s32, s32, s32, s32, s32))func_8006B238)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+void levobj_56_collider_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))levobj_42_collider)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E140);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_58_level_flag);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E240);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_59_rumble_sign);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C58);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C5C);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006E51C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5A_npc_walker);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006EAD0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5B_proximity_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006EC34);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_61_proximity_b);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006ED2C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5C_enemy_spawner);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8006EFDC);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_32_rail_ride);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070014);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5E_message_trigger);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800704D8);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5F_swinging);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070754);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_flag_check);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800707D0);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_flag_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007082C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_flag_draw);
 
-void func_80070888(s8 **arg0, s16 arg1) {
+void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
     checkpoint_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
-    func_80063044(D_800AF154 + 0x174, arg1, 0, D_800AF154);
+    trigger_fire(D_800AF154 + 0x174, arg1, 0, D_800AF154);
 }
 
-void func_800708E8(void) {
+void trigact_01_nop(void) {
 }
 
-void func_800708F0(void) {
+void trigact_02_nop(void) {
 }
 
-void func_800708F8(void) {
+void trigact_03_nop(void) {
 }
 
-void func_80070900(void) {
+void trigact_04_nop(void) {
 }
 
-void func_80070908(void *arg0) {
+void trigact_05_fade(void *arg0) {
     if (M2C_FIELD(arg0, f32 *, 8) == 0.0f) {
         M2C_FIELD(arg0, f32 *, 8) = 1.0f;
     }
 }
 
-void func_8007093C(void) {
+void trigact_06_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070944);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_07_camera_shake);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070D14);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_08_music_fade_in);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2CA8);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070DCC);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_09_debug_flag);
 
-void func_80070E48(void *arg0) {
+void trigact_0A_camera_reset(void *arg0) {
     D_800E9CAC = M2C_FIELD(arg0, f32 *, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80070E58);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_0B_camera_fov);
 
-void func_80070FF0(void) {
+void trigact_0C_nop(void) {
 }
 
-void func_80070FF8(void) {
+void trigact_0D_set_global(void) {
     D_800A6B60 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071008);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_0F_hud_message);
 
-void func_800710B8(void *arg0) {
+void trigact_0E_music_restore(void *arg0) {
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0xE) {
         music_restore((u8)M2C_FIELD(arg0, f32 *, 8), 0x19);
     }
 }
 
-void func_80071138(void) {
+void trigact_10_set_hud_flag(void) {
     D_800E96E2 = 1;
 }
 
-void func_80071148(void *arg0) {
+void trigact_11_dialog(void *arg0) {
     dialog_show(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF, 0U, NULL, -1, -1);
     dialog_request_close();
 }
 
-void func_80071194(void *arg0) {
+void trigact_12_load_text(void *arg0) {
     checkpoint_set(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
-void func_800711E4(void) {
+void trigact_16_rumble_toggle(void) {
     rumble_update();
     rumble_init(3);
     rumble_stop(0xB, 0U, 1);
@@ -675,13 +675,13 @@ void func_800711E4(void) {
     D_800E03FE = 1;
 }
 
-void func_80071254(void *arg0) {
+void trigact_13_music_debug(void *arg0) {
     music_draw_debug((s32) M2C_FIELD(arg0, f32 *, 8) & 0xFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071280);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_14_timer);
 
-void func_8007142C(void) {
+void trigact_15_rumble_stop(void) {
     D_800E951C = 1;
     D_800E9520 = 0xE;
     D_800E9526 = 0;
@@ -694,14 +694,14 @@ void func_8007142C(void) {
     rumble_update();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007149C);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_dispatch_action);
 
-void func_800714CC(void) {
+void levobj_13_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800714D4);
+INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_39_particle_emitter);
 
-void func_80071630(void *arg0, s32 arg1, s32 arg2, void *arg3) {
+void levobj_57_damage_zone(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     f32 var_ft0;
     f32 var_ft1;
 
@@ -716,10 +716,10 @@ void func_80071630(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     }
 }
 
-void func_80071704(void) {
+void levobj_18_nop(void) {
 }
 
-void func_8007170C(void) {
+void levobj_27_flag(void) {
 
 }
 

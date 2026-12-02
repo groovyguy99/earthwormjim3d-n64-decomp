@@ -37,12 +37,12 @@ M2C_UNK music_play_level(M2C_UNK);                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, s32);                /* extern */
 M2C_UNK music_reset();                            /* extern */
 void *level_check_kill_plane(u8);                            /* extern */
-M2C_UNK func_80062EC0(void *, void *, f32 *);       /* extern */
-M2C_UNK func_80063044(M2C_UNK *, s16, s32, void *); /* extern */
-M2C_UNK func_800635A8(void *, void *, M2C_UNK);     /* extern */
-s32 func_8006381C(s16);                             /* extern */
-M2C_UNK func_80065364(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *); /* extern */
-M2C_UNK func_80070754(void *, M2C_UNK *, M2C_UNK);  /* extern */
+M2C_UNK levobj_get_level_entry(void *, void *, f32 *);       /* extern */
+M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *); /* extern */
+M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);     /* extern */
+s32 trigger_get_flag(s16);                             /* extern */
+M2C_UNK levobj_15_breakable(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *); /* extern */
+M2C_UNK trigger_flag_check(void *, M2C_UNK *, M2C_UNK);  /* extern */
 s32 func_800724C8(void **, M2C_UNK);                /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void **);          /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32); /* extern */
@@ -242,7 +242,7 @@ void player_status_update(void) {
                             temp_v1_7 = M2C_BITWISE(u16, sp38);
                             sp38 = ((temp_v1_7 & 0xFF80) + 0x180) | (temp_v1_7 & 0x7F);
                         }
-                        func_80062EC0(D_800AF154, temp_s0, &sp30);
+                        levobj_get_level_entry(D_800AF154, temp_s0, &sp30);
                         temp_v1_8 = M2C_FIELD(temp_s0, void **, 0x10);
                         M2C_FIELD(temp_v1_8, u8 *, 0xCC) = (u8) (M2C_FIELD(temp_v1_8, u8 *, 0xCC) | 1);
                         M2C_FIELD(temp_s0, s32 *, 0xA0) = (s32) sp30;
@@ -254,10 +254,10 @@ void player_status_update(void) {
                         if (M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), u16 *, 0xE76) == 0xDC) {
                             temp_a0_3 = M2C_FIELD(M2C_FIELD(temp_s0, void **, 0x1C), s16 *, 0xE);
                             if (temp_a0_3 >= 0) {
-                                if (!(func_8006381C(temp_a0_3) & 0xFF)) {
+                                if (!(trigger_get_flag(temp_a0_3) & 0xFF)) {
                                     var_s1 = 0;
                                     do {
-                                        func_80063044(D_800AF154 + 0x174, (s16) ((u16) M2C_FIELD(M2C_FIELD(temp_s0, void **, 0x1C), s16 *, 0xE) + var_s1), 1, D_800AF154);
+                                        trigger_fire(D_800AF154 + 0x174, (s16) ((u16) M2C_FIELD(M2C_FIELD(temp_s0, void **, 0x1C), s16 *, 0xE) + var_s1), 1, D_800AF154);
                                         var_s1 += 1;
                                     } while (var_s1 < 5);
                                     rumble_stop_all(D_800AF154);
@@ -1174,7 +1174,7 @@ block_60:
                 }
             }
             if (M2C_FIELD(arg0, u8 *, 0x35) == 0x28) {
-                func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(*M2C_FIELD(D_800AF148, void ***, 0x48C), void **, 0xB8), s16 *, 0x28), 1, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(*M2C_FIELD(D_800AF148, void ***, 0x48C), void **, 0xB8), s16 *, 0x28), 1, D_800AF154);
                 music_fade_out(0, 0x14);
                 if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0x14) {
                     func_800747CC(&D_800D3720, 0xD7, D_800AF148, 1);
@@ -2451,7 +2451,7 @@ void player_fire_weapon(void) {
             func_800727C8(&D_800D3720, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
         }
         M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), s32 *, 0xE70) = 1;
-        func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void **, 0), void **, 0xB8), s16 *, 0x26), 1, D_800AF154);
+        trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void **, 0), void **, 0xB8), s16 *, 0x26), 1, D_800AF154);
         M2C_FIELD(D_800AF148, s8 *, 0x5CD) = 0;
     }
 }
@@ -4236,13 +4236,13 @@ loop_55:
                                 sp160 = 3;
                                 if (collision_tri_test(temp_s1_2, M2C_FIELD(M2C_FIELD(temp_s1_2, void **, 8), void **, 0x18) + 0x28, spF8, spFC, temp_fs0_3, &sp160, 2) & 0xFF) {
                                     if (sp16F != 0) {
-                                        func_800635A8(temp_s1_2, D_800AF154, 0);
+                                        trigger_check_collide(temp_s1_2, D_800AF154, 0);
                                         temp_a1 = M2C_FIELD(temp_s1_2, void **, 0x1C);
                                         if ((temp_a1 != NULL) && ((temp_a0_3 = M2C_FIELD(temp_a1, u16 *, 0), (((temp_a0_3 == 0x15) | (temp_a0_3 == 0x45)) != 0)) || (temp_a0_3 == 0x58)) && (sp174 != NULL)) {
                                             temp_v1_6 = *sp174;
                                             if (temp_v1_6 != -1) {
                                                 M2C_FIELD(temp_a1, s16 *, 0xA) = temp_v1_6;
-                                                func_80070754(temp_s1_2, NULL, 1);
+                                                trigger_flag_check(temp_s1_2, NULL, 1);
                                             }
                                         }
                                     }
@@ -5415,7 +5415,7 @@ void collision_find_floor(f32 *arg0, s32 arg1) {
                 if ((temp_fv0_4 >= (s32) M2C_FIELD(temp_v1_3, u8 *, 2)) && (temp_fv0_5 >= (s32) M2C_FIELD(temp_v1_3, u8 *, 3)) && (temp_fv0_4 < (s32) M2C_FIELD(temp_v1_3, u8 *, 4))) {
                     var_a2 = temp_fv0_5 < (s32) M2C_FIELD(temp_v1_3, u8 *, 5);
                 }
-                func_80063044(&D_800E9F04, M2C_FIELD(temp_v1_3, s16 *, 0), var_a2, &D_800E9F04 - 0x174);
+                trigger_fire(&D_800E9F04, M2C_FIELD(temp_v1_3, s16 *, 0), var_a2, &D_800E9F04 - 0x174);
                 var_s0_2 += 1;
             } while (var_s0_2 < (s32) M2C_FIELD(temp_s1, u16 *, 0x10));
         }
@@ -5555,7 +5555,7 @@ void collision_check_trigger(f32 arg0, f32 arg1) {
 loop_9:
         temp_a0 = D_800E9D9C + (M2C_FIELD(var_a1, u16 *, 0) * 0xD0);
         if ((M2C_FIELD(temp_a0, u8 *, 0xCC) & 1) && ((f32) M2C_FIELD(temp_a0, s16 *, 0xB0) <= arg0) && ((f32) M2C_FIELD(temp_a0, s16 *, 0xB4) <= arg1) && (arg0 <= (f32) M2C_FIELD(temp_a0, s16 *, 0xB6)) && (arg1 <= (f32) M2C_FIELD(temp_a0, s16 *, 0xBA))) {
-            func_80065364(temp_a0, 0, 0, 0, D_800AF154);
+            levobj_15_breakable(temp_a0, 0, 0, 0, D_800AF154);
             return;
         }
         var_a1 = M2C_FIELD(var_a1, void **, 4);
@@ -5977,7 +5977,7 @@ s32 obj_physics_update(void **arg0, void *arg1) {
                         D_800E9C90 = temp_v0_5 + 2;
                         sp4A7 = 1;
                     }
-                    func_800635A8(temp_s1, D_800AF154, 2);
+                    trigger_check_collide(temp_s1, D_800AF154, 2);
                     if (M2C_FIELD(temp_s1, void **, 0x10) != NULL) {
                         M2C_FIELD(arg0, u16 *, 0x43C) = (u16) M2C_FIELD(var_s5, u16 *, 0x360);
                         sp4C = M2C_FIELD(var_s5, u16 *, 0x360);
@@ -6018,9 +6018,9 @@ block_96:
                 }
             }
             if (temp_s1 != NULL) {
-                func_800635A8(temp_s1, D_800AF154, 1);
+                trigger_check_collide(temp_s1, D_800AF154, 1);
                 if (M2C_FIELD(temp_s1, s32 *, 0x1C) != 0) {
-                    func_80070754(temp_s1, &sp40, 1);
+                    trigger_flag_check(temp_s1, &sp40, 1);
                 }
                 temp_v0_7 = M2C_FIELD(temp_s1, void **, 0xC);
                 if (temp_v0_7 != NULL) {

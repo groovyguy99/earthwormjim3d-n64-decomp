@@ -1334,9 +1334,9 @@ M2C_UNK player_pose_update(f32, M2C_UNK *);              /* extern */
 M2C_UNK player_tick(M2C_UNK *);                   /* extern */
 M2C_UNK player_build_matrix(void *, M2C_UNK *, M2C_UNK);  /* extern */
 M2C_UNK music_update();                            /* extern */
-M2C_UNK func_80060830(void *, M2C_UNK *);           /* extern */
-M2C_UNK func_800632B4(void *);                      /* extern */
-M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK levobj_update_all(void *, M2C_UNK *);           /* extern */
+M2C_UNK triggers_update(void *);                      /* extern */
+M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK func_800738C4(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK func_80073FA0(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK func_800744A8(M2C_UNK *, M2C_UNK *);        /* extern */
@@ -1400,11 +1400,11 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
 
     if (D_800AF140 != 0) {
         if (!(dialog_is_open() & 0xFF)) {
-            func_800632B4(arg1);
+            triggers_update(arg1);
         }
         M2C_FIELD(D_800AF148, s8 *, 0x2A2) = 0;
         if (M2C_FIELD(arg0, s32 *, 0xF4) != 4) {
-            func_80060830(arg1, arg0);
+            levobj_update_all(arg1, arg0);
         }
         frame_timer_mark(0x014040FF);
         camera_update_mtx(&D_800E9AC8);
@@ -1545,7 +1545,7 @@ block_52:
             do {
                 temp_a0_2 = (M2C_FIELD(var_s1_2, u16 *, 0x324) * 0xD0) + M2C_FIELD(arg1, s32 *, 0xC);
                 if (M2C_FIELD(temp_a0_2, s32 *, 0x1C) != 0) {
-                    func_80070754(temp_a0_2, 0, 0);
+                    trigger_flag_check(temp_a0_2, 0, 0);
                 }
                 var_s0 += 1;
                 var_s1_2 += 2;

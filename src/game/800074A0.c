@@ -7,7 +7,7 @@ M2C_UNK *dialog_set_text();
 M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
@@ -126,7 +126,7 @@ s32 dialog_can_advance(void) {
         M2C_FIELD(D_800A6820, s8 *, 0xB) = 1;
         temp_a1 = M2C_FIELD(D_800A6820, s32 *, 0x8F8);
         if (temp_a1 >= 0) {
-            func_80063044(D_800AF154 + 0x174, (s16) temp_a1, 1, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, (s16) temp_a1, 1, D_800AF154);
         }
         return 1;
     }

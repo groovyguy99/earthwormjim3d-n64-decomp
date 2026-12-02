@@ -52,8 +52,8 @@ M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
 M2C_UNK music_draw_debug(s32);                         /* extern */
-M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
-s32 func_8006381C(s16, s32);                        /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
+s32 trigger_get_flag(s16, s32);                        /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
@@ -84,7 +84,7 @@ M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32); /* extern */
 s32 rand();                                /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);  /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
-void func_80069F6C(void *arg0, s16, void *, void *); /* static */
+void levobj_38_camera_mtx(void *arg0, s16, void *, void *); /* static */
 extern M2C_UNK D_800A6238;
 extern M2C_UNK D_800A63B8;
 extern M2C_UNK D_800A63D0;
@@ -207,7 +207,7 @@ extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 extern u8 D_800E9FE8;
 
-s32 func_80063970(void *arg0) {
+s32 levobj_collide_box(void *arg0) {
     f32 sp18;
     f32 sp28;
     f32 sp38;
@@ -278,7 +278,7 @@ block_7:
     return var_v0;
 }
 
-void func_80063C80(void *arg0) {
+void levobj_play_sfx(void *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -313,7 +313,7 @@ void func_80063C80(void *arg0) {
     }
 }
 
-void func_80063DD4(void *arg0) {
+void levobj_spawn_sparks(void *arg0) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -356,7 +356,7 @@ void func_80063DD4(void *arg0) {
     }
 }
 
-void func_80063FAC(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_47_water(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -480,7 +480,7 @@ loop_30:
     }
 }
 
-void func_80064534(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_46_enemy_basic(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp28;
     f32 sp2C;
     f32 sp30;
@@ -600,7 +600,7 @@ void func_80064534(void *arg0, s32 arg1, void *arg3, void *arg4) {
     }
 }
 
-void func_80064A3C(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_34_hazard(void *arg0, s32 arg1, void *arg3, void *arg4) {
     M2C_UNK sp18;
     f32 sp48;
     f32 sp4C;
@@ -759,7 +759,7 @@ block_38:
             }
             var_v0_2 = var_s1 + 1;
             if (temp_fs1 < temp_fs0_2) {
-                if (func_8006381C(0) & 0xFF) {
+                if (trigger_get_flag(0) & 0xFF) {
                     var_s3 = 2;
                     var_s6 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) + 6;
                 }
@@ -798,7 +798,7 @@ block_38:
             }
             temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             if (temp_a1_2 >= 0) {
-                func_80063044(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
             }
             M2C_FIELD(arg0, u16 *, 0xC8) = (u16) ((M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFFE) | 0x20);
         } else {
@@ -841,7 +841,7 @@ block_38:
     }
 }
 
-void func_8006510C(void *arg0, s32 arg1) {
+void levobj_41_level_exit(void *arg0, s32 arg1) {
     s16 temp_a1;
     s32 temp_a0;
     s32 var_a2;
@@ -891,7 +891,7 @@ void func_8006510C(void *arg0, s32 arg1) {
         temp_a0 = M2C_FIELD(D_800AF154, s32 *, 0x178);
         var_a2 = *((temp_a1 * 8) + temp_a0) == 1;
         if ((*((M2C_FIELD(temp_v1_3, s16 *, 0x10) * 8) + temp_a0) ^ 1) == 0) {
-            func_80063044(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
             var_a2 = 0;
         }
         if (!(var_a2 & 0xFF)) {
@@ -957,7 +957,7 @@ block_36:
     }
 }
 
-void func_80065364(void *arg0, s32 arg1, s32 arg2, void *arg3) {
+void levobj_15_breakable(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -1024,7 +1024,7 @@ block_3:
                         func_8007FB88(arg0);
                         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                         if (temp_a1 != -1) {
-                            func_80063044(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
+                            trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
                         }
                         M2C_FIELD(arg0, s32 *, 0xC8) = (s16) ((u16) M2C_FIELD(arg0, s32 *, 0xC8) & 0xFFF8);
                     }
@@ -1041,7 +1041,7 @@ block_3:
             if ((u16) M2C_FIELD(temp_a1_3, u16 *, 8) >= (u16) M2C_FIELD(temp_a1_3, u16 *, 2)) {
                 temp_a1_4 = M2C_FIELD(temp_a1_3, s16 *, 0xE);
                 if (temp_a1_4 != -1) {
-                    func_80063044(D_800AF154 + 0x174, temp_a1_4, 1, D_800AF154);
+                    trigger_fire(D_800AF154 + 0x174, temp_a1_4, 1, D_800AF154);
                 }
                 func_800807A4(arg0, 0xA);
                 temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0);
@@ -1147,7 +1147,7 @@ block_35:
     }
 }
 
-void func_80065A90(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4) {
+void levobj_00_spinner(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -1190,7 +1190,7 @@ void func_80065A90(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4) {
     void *var_a3;
 
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) != 0) {
-        func_80063C80();
+        levobj_play_sfx();
     }
     temp_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA);
     temp_v1 = temp_a0 & 0xFFFF;
@@ -1331,13 +1331,13 @@ block_45:
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 4) != 0) {
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 0U;
-                func_80063C80(arg0);
+                levobj_play_sfx(arg0);
             }
         }
     }
 }
 
-void func_80066024(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_01_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -1374,7 +1374,7 @@ void func_80066024(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 var_v0 = *((temp_a1 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) == 1;
             }
             if (var_v0 & 0xFF) {
-                func_80063044(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
                 temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0);
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
                 sp18 = temp_fv0;
@@ -1440,7 +1440,7 @@ block_30:
     }
 }
 
-void func_80066378(void *arg0, s32 arg1, void *arg4) {
+void levobj_02_sfx_emitter(void *arg0, s32 arg1, void *arg4) {
     s16 temp_a2;
     void *temp_a1;
     void *temp_a1_2;
@@ -1450,12 +1450,12 @@ void func_80066378(void *arg0, s32 arg1, void *arg4) {
         temp_a1_2 = M2C_FIELD(arg0, void **, 0x1C);
         if ((s32) M2C_FIELD(temp_a1_2, u16 *, 0xA) >= (M2C_FIELD(temp_a1_2, u16 *, 2) + 1)) {
             M2C_FIELD(temp_a1_2, u16 *, 0xA) = 0U;
-            func_80063C80(temp_a1_2, temp_a2);
+            levobj_play_sfx(temp_a1_2, temp_a2);
         }
     }
 }
 
-void func_800663F4(void *arg0, s32 arg1, void *arg4) {
+void levobj_05_ammo_pickup(void *arg0, s32 arg1, void *arg4) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -1651,13 +1651,13 @@ block_48:
     }
 }
 
-void func_80066A28(void *arg0, void *arg4) {
+void levobj_09_stub(void *arg0, void *arg4) {
     if (*((M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE) * 8) + M2C_FIELD(arg4, s32 *, 0x178)) == 1) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
     }
 }
 
-void func_80066A64(void *arg0) {
+void levobj_0A_wobble(void *arg0) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -1713,7 +1713,7 @@ void func_80066A64(void *arg0) {
     }
 }
 
-void func_80066C90(s32 arg0) {
+void levobj_check_weapon(s32 arg0) {
     s32 temp_v1;
     s32 temp_v1_2;
 
@@ -1730,7 +1730,7 @@ void func_80066C90(s32 arg0) {
     }
 }
 
-void func_80066D00(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -2072,7 +2072,7 @@ block_107:
         temp_a0_3 = M2C_FIELD(temp_a3, u16 *, 2);
         temp_a1 = arg1 & 0xFF;
         if (((temp_a0_3 == 0x1F) | (temp_a0_3 == 0xE)) != 0) {
-            func_80069F6C(arg0, temp_a1, arg3, arg4);
+            levobj_38_camera_mtx(arg0, temp_a1, arg3, arg4);
         } else if ((((temp_a0_3 == 0x1A) | (temp_a0_3 == 2)) != 0) || (temp_a0_3 == 0x21)) {
             temp_v1_17 = M2C_FIELD(arg0, u16 *, 0xC8);
             if (temp_v1_17 & 2) {
@@ -2108,16 +2108,16 @@ block_107:
             temp_a0_4 = M2C_FIELD(temp_v1_22, u16 *, 2);
             if (temp_a0_4 == 0x1E) {
                 if (M2C_FIELD(temp_v1_22, u16 *, 0xA) == 2) {
-                    func_80063C80(arg0, temp_a1, temp_a3);
+                    levobj_play_sfx(arg0, temp_a1, temp_a3);
                     M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 0U;
                 }
                 temp_v1_23 = M2C_FIELD(arg0, void **, 0x1C);
                 M2C_FIELD(temp_v1_23, u16 *, 0xA) = (u16) (M2C_FIELD(temp_v1_23, u16 *, 0xA) + 1);
             } else if (M2C_FIELD(arg0, u16 *, 0xC8) & 2) {
                 if (temp_a0_4 != 0x22) {
-                    func_80063DD4(arg0, temp_a1, temp_a3);
+                    levobj_spawn_sparks(arg0, temp_a1, temp_a3);
                 }
-                func_80063C80(arg0);
+                levobj_play_sfx(arg0);
             }
         }
 block_139:
@@ -2205,7 +2205,7 @@ block_187:
     }
 }
 
-void func_80067E7C(void *arg0, void *arg3) {
+void levobj_0E_float_bob(void *arg0, void *arg3) {
     f32 temp_fv0;
     f32 temp_fv1;
     f32 temp_fv1_2;
@@ -2232,7 +2232,7 @@ void func_80067E7C(void *arg0, void *arg3) {
     }
 }
 
-void func_80067F50(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4) {
+void levobj_07_bounce_pad(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4) {
     f32 sp18;
     f32 sp28;
     f32 sp2C;
@@ -2363,7 +2363,7 @@ block_34:
     }
 }
 
-void func_800683A8(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_10_pickup_b(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -2386,7 +2386,7 @@ void func_800683A8(void *arg0, s32 arg1, void *arg3, void *arg4) {
     void *temp_v1_6;
 
     if (M2C_FIELD(arg0, u16 *, 0xC8) & 1) {
-        func_80063C80();
+        levobj_play_sfx();
     }
     if (arg1 & 0xFF) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
@@ -2450,7 +2450,7 @@ void func_800683A8(void *arg0, s32 arg1, void *arg3, void *arg4) {
     }
 }
 
-void func_8006860C(void *arg0, s32 arg1, void *arg2, void *arg4) {
+void levobj_16_scaler(void *arg0, s32 arg1, void *arg2, void *arg4) {
     f32 temp_fv0;
     f32 var_ft0;
     f32 var_ft0_2;
@@ -2515,7 +2515,7 @@ void func_8006860C(void *arg0, s32 arg1, void *arg2, void *arg4) {
     }
 }
 
-void func_80068784(void *arg0, void *arg4) {
+void levobj_1A_cheat_toggle(void *arg0, void *arg4) {
     s16 temp_a1;
     void *temp_a0;
 
@@ -2534,7 +2534,7 @@ void func_80068784(void *arg0, void *arg4) {
     }
 }
 
-void func_8006881C(void *arg0, void *arg4) {
+void levobj_1F_spawner(void *arg0, void *arg4) {
     f32 sp10;                                       /* compiler-managed */
     f32 sp14;                                       /* compiler-managed */
     f32 sp18;                                       /* compiler-managed */
@@ -2580,7 +2580,7 @@ void func_8006881C(void *arg0, void *arg4) {
     }
 }
 
-void func_800689AC(void *arg0, void *arg4) {
+void levobj_activate_switch(void *arg0, void *arg4) {
     s16 temp_a1;
     void *temp_a0;
 
@@ -2589,19 +2589,19 @@ void func_800689AC(void *arg0, void *arg4) {
     if (temp_a1 >= 0) {
         if (*((temp_a1 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) == 1) {
             if (M2C_FIELD(temp_a0, u16 *, 8) == (M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 4) - 1)) {
-                func_80063044(arg4 + 0x174, temp_a1, 0, arg4);
+                trigger_fire(arg4 + 0x174, temp_a1, 0, arg4);
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 0U;
             }
             goto block_5;
         }
         if (M2C_FIELD(temp_a0, u16 *, 8) != (M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 4) - 1)) {
 block_5:
-            func_80063C80(arg0);
+            levobj_play_sfx(arg0);
         }
     }
 }
 
-void func_80068A4C(void *arg0, void *arg4) {
+void levobj_21_sound_zone(void *arg0, void *arg4) {
     s16 temp_v0;
     void *temp_a2;
 
@@ -2617,7 +2617,7 @@ void func_80068A4C(void *arg0, void *arg4) {
     }
 }
 
-void func_80068AF0(void *arg0, s32 arg1, void *arg4) {
+void levobj_28_random_anim(void *arg0, s32 arg1, void *arg4) {
     s32 temp_a1;
     u8 *temp_a0;
 
@@ -2632,11 +2632,11 @@ void func_80068AF0(void *arg0, s32 arg1, void *arg4) {
     }
 }
 
-void func_80068B90(s32 arg1, s32 arg4) {
-    func_80066D00((void *) (arg1 & 0xFF), arg4);
+void levobj_2C_controller_proxy(s32 arg1, s32 arg4) {
+    levobj_0B_level_controller((void *) (arg1 & 0xFF), arg4);
 }
 
-void func_80068BBC(void *arg0, void *arg4) {
+void levobj_2E_fader(void *arg0, void *arg4) {
     s16 temp_a1;
     s32 temp_v0;
     s32 var_a2;
@@ -2670,7 +2670,7 @@ void func_80068BBC(void *arg0, void *arg4) {
     }
 }
 
-void func_80068C70(void *arg0, s32 arg1) {
+void levobj_2F_random_spawner(void *arg0, s32 arg1) {
     s32 temp_a0_2;
     s32 temp_a0_3;
     s32 temp_a1;
@@ -2766,7 +2766,7 @@ void func_80068C70(void *arg0, s32 arg1) {
     }
 }
 
-void func_80068E98(void *arg0, s32 arg1, void *arg3) {
+void levobj_31_sky_object(void *arg0, s32 arg1, void *arg3) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -2798,7 +2798,7 @@ void func_80068E98(void *arg0, s32 arg1, void *arg3) {
         if (!(M2C_FIELD(arg0, u16 *, 0xC8) & 1)) {
             temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             if (temp_a1_2 != -1) {
-                func_80063044(D_800AF154 + 0x174, temp_a1_2, 0, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, temp_a1_2, 0, D_800AF154);
             }
         } else {
             if ((M2C_FIELD((arg3 + (M2C_FIELD(arg3, s32 *, 0x27C) * 0x18)), u16 *, 0x10A) == 3) && (M2C_FIELD(arg3, u8 *, 0x2F4) & 8)) {
@@ -2879,7 +2879,7 @@ block_13:
     }
 }
 
-void func_8006929C(void *arg0, s32 arg1, void *arg3) {
+void levobj_37_camera_follow(void *arg0, s32 arg1, void *arg3) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -3037,7 +3037,7 @@ block_37:
     }
 }
 
-void func_80069798(void *arg0, s32 arg1, void *arg3) {
+void levobj_35_camera_ctrl(void *arg0, s32 arg1, void *arg3) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -3204,7 +3204,7 @@ block_28:
     }
 }
 
-void func_80069EEC(void *arg0, s32 arg1) {
+void levobj_36_camera_set(void *arg0, s32 arg1) {
     s16 temp_a1;
 
     if (!(arg1 & 0xFF)) {
@@ -3219,7 +3219,7 @@ void func_80069EEC(void *arg0, s32 arg1) {
     }
 }
 
-void func_80069F6C(void *arg0) {
+void levobj_38_camera_mtx(void *arg0) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -3256,7 +3256,7 @@ void func_80069F6C(void *arg0) {
     }
 }
 
-void func_8006A144(void *arg0, s32 arg1, void *arg4) {
+void levobj_3B_model_draw(void *arg0, s32 arg1, void *arg4) {
     f32 sp14;
     f32 sp18;
     s16 sp40;
@@ -3654,7 +3654,7 @@ void func_8006A144(void *arg0, s32 arg1, void *arg4) {
     }
 }
 
-void func_8006AA0C(void *arg0, s32 arg1, void *arg3) {
+void levobj_3A_health_pickup(void *arg0, s32 arg1, void *arg3) {
     void *temp_a1;
     void *temp_v1;
 
@@ -3669,12 +3669,12 @@ void func_8006AA0C(void *arg0, s32 arg1, void *arg3) {
         temp_a1 = M2C_FIELD(arg0, void **, 0x1C);
         if ((s32) M2C_FIELD(temp_a1, u16 *, 0xA) >= (M2C_FIELD(temp_a1, u16 *, 4) + 1)) {
             M2C_FIELD(temp_a1, u16 *, 0xA) = 0U;
-            func_80063C80(temp_a1);
+            levobj_play_sfx(temp_a1);
         }
     }
 }
 
-void func_8006AAD4(void *arg0) {
+void levobj_3C_face_camera(void *arg0) {
     f32 sp10;
     f32 sp20;
     f32 sp24;
@@ -3702,7 +3702,7 @@ void func_8006AAD4(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x98) = (f32) -sp38;
 }
 
-void func_8006ABB4(void *arg0, void *arg3) {
+void levobj_3D_npc_talk(void *arg0, void *arg3) {
     M2C_UNK *var_a2;
     f32 temp_ft0;
     f32 temp_fv0;
@@ -3814,15 +3814,15 @@ block_27:
     }
 }
 
-void func_8006AE9C(s32 arg1, void *arg4) {
-    func_8006ABB4((void *) (arg1 & 0xFF), arg4);
+void levobj_3E_npc_talk_a(s32 arg1, void *arg4) {
+    levobj_3D_npc_talk((void *) (arg1 & 0xFF), arg4);
 }
 
-void func_8006AEC0(s32 arg1, void *arg4) {
-    func_8006ABB4((void *) (arg1 & 0xFF), arg4);
+void levobj_4D_npc_talk_b(s32 arg1, void *arg4) {
+    levobj_3D_npc_talk((void *) (arg1 & 0xFF), arg4);
 }
 
-void func_8006AEE4(void *arg0, s32 arg1) {
+void levobj_3F_sign(void *arg0, s32 arg1) {
     M2C_UNK sp10;
     s8 sp14;
     M2C_UNK sp18;
@@ -3905,7 +3905,7 @@ block_23:
     }
 }
 
-void func_8006B108(void *arg0, void *arg3, void *arg4) {
+void levobj_40_trigger_box(void *arg0, void *arg3, void *arg4) {
     M2C_UNK var_a2;
     s16 var_a1;
     s32 var_v1;
@@ -3976,11 +3976,11 @@ block_22:
             var_a0 = arg4 + 0x174;
             var_a2 = 0;
         }
-        func_80063044(var_a0, var_a1, var_a2, arg4);
+        trigger_fire(var_a0, var_a1, var_a2, arg4);
     }
 }
 
-void func_8006B238(void *arg0, void *arg4) {
+void levobj_42_collider(void *arg0, void *arg4) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -4002,10 +4002,10 @@ void func_8006B238(void *arg0, void *arg4) {
     temp_v0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
     if ((temp_v0 < 0) || (*((temp_v0 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) != 1)) {
         var_fs0 = 0x3F800000;
-        if (func_80063970(arg0) & 0xFF) {
+        if (levobj_collide_box(arg0) & 0xFF) {
             temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             if (temp_a1 >= 0) {
-                func_80063044(arg4 + 0x174, temp_a1, 1, arg4);
+                trigger_fire(arg4 + 0x174, temp_a1, 1, arg4);
             }
             var_fs0 = 0x40400000;
         }
@@ -4038,7 +4038,7 @@ void func_8006B238(void *arg0, void *arg4) {
     }
 }
 
-void func_8006B4B4(void *arg0) {
+void levobj_43_timer_trigger(void *arg0) {
     s16 temp_a1;
     void *temp_a2;
 
@@ -4049,7 +4049,7 @@ void func_8006B4B4(void *arg0) {
     }
 }
 
-void func_8006B520(void *arg0, s32 arg1, void *arg3) {
+void levobj_44_falling_block(void *arg0, s32 arg1, void *arg3) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -4297,7 +4297,7 @@ block_56:
     }
 }
 
-void func_8006BBE0(void *arg0, s32 arg1, s32 arg2) {
+void levobj_45_door(void *arg0, s32 arg1, s32 arg2) {
     s16 temp_a3;
     s16 var_v0_2;
     s32 var_v0;
@@ -4356,7 +4356,7 @@ block_20:
     }
 }
 
-void func_8006BDA4(void *arg0, s32 arg1) {
+void levobj_48_lever(void *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 var_a2;
@@ -4398,7 +4398,7 @@ void func_8006BDA4(void *arg0, s32 arg1) {
     }
 }
 
-void func_8006BE8C(void *arg0, s32 arg1) {
+void levobj_49_button(void *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 temp_v0;
@@ -4435,7 +4435,7 @@ void func_8006BE8C(void *arg0, s32 arg1) {
     }
 }
 
-void func_8006BF58(void *arg0) {
+void levobj_60_rotating_platform(void *arg0) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -4488,7 +4488,7 @@ void func_8006BF58(void *arg0) {
     }
 }
 
-void func_8006C1C0(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_4A_platform_path(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -4574,7 +4574,7 @@ block_9:
     }
     temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
     if ((temp_a1 >= 0) && (*((temp_a1 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) == 1)) {
-        func_80063044(arg4 + 0x174, temp_a1, 0, arg4);
+        trigger_fire(arg4 + 0x174, temp_a1, 0, arg4);
         temp_v0_4 = M2C_FIELD(arg0, void **, 0x10);
         M2C_FIELD(temp_v0_4, f32 *, 0xB8) = 0.0f;
         M2C_FIELD(temp_v0_4, f32 *, 0xB4) = 0.0f;
@@ -4588,10 +4588,10 @@ block_9:
         M2C_FIELD(temp_v0_4, u8 *, 0xCC) = (u8) (M2C_FIELD(temp_v0_4, u8 *, 0xCC) | 1);
         M2C_FIELD(arg0, u8 *, 0xCC) = (u8) (M2C_FIELD(arg0, u8 *, 0xCC) | 8);
     }
-    func_8006BF58(arg0, 0, 0, 0, 0);
+    levobj_60_rotating_platform(arg0, 0, 0, 0, 0);
 }
 
-void func_8006C5B8(void *arg0, void *arg3) {
+void levobj_4B_npc_question(void *arg0, void *arg3) {
     M2C_UNK sp28;
     M2C_UNK *var_a2;
     M2C_UNK *var_t0;
@@ -4675,7 +4675,7 @@ void func_8006C5B8(void *arg0, void *arg3) {
     M2C_FIELD(temp_v1_2, u16 *, 8) = (u16) M2C_FIELD((sp + (M2C_FIELD(temp_v1_2, u16 *, 0xA) * 2)), u16 *, 0x28);
 }
 
-void func_8006C878(void *arg0, s32 arg1, void *arg3) {
+void levobj_4C_swaying(void *arg0, s32 arg1, void *arg3) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -4771,7 +4771,7 @@ block_24:
     M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xA) = var_v0;
 }
 
-void func_8006CC3C(void *arg0, s32 arg1, void *arg2, M2C_UNK arg3, s32 arg4) {
+void levobj_4E_sky_model(void *arg0, s32 arg1, void *arg2, M2C_UNK arg3, s32 arg4) {
     M2C_UNK sp18;
     f32 sp48;
     f32 sp4C;
@@ -4786,20 +4786,20 @@ void func_8006CC3C(void *arg0, s32 arg1, void *arg2, M2C_UNK arg3, s32 arg4) {
     void *temp_v1_4;
 
     temp_s3 = arg1 & 0xFF;
-    func_80068E98((void *) temp_s3, arg4);
+    levobj_31_sky_object((void *) temp_s3, arg4);
     var_a3 = &sp18;
     if (M2C_FIELD(arg0, u16 *, 0xC8) & 1) {
         temp_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if (temp_a0 != -1) {
             var_a3 = &sp18;
-            if (!(func_8006381C(temp_a0) & 0xFF)) {
+            if (!(trigger_get_flag(temp_a0) & 0xFF)) {
                 temp_v1 = M2C_FIELD(arg0, void **, 0x1C);
                 M2C_FIELD(temp_v1, u16 *, 0x10) = (u16) M2C_FIELD(temp_v1, s16 *, 0xE);
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE) = -1;
                 temp_v1_2 = M2C_FIELD(arg0, void **, 0x1C);
                 M2C_FIELD(temp_v1_2, u16 *, 4) = (u16) M2C_FIELD(temp_v1_2, u16 *, 2);
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) = 2U;
-                func_8006A144(arg0, temp_s3, arg2, arg3, arg4);
+                levobj_3B_model_draw(arg0, temp_s3, arg2, arg3, arg4);
                 temp_v1_3 = M2C_FIELD(arg0, void **, 0x1C);
                 M2C_FIELD(temp_v1_3, u16 *, 2) = (u16) M2C_FIELD(temp_v1_3, u16 *, 4);
                 temp_v1_4 = M2C_FIELD(arg0, void **, 0x1C);
@@ -4824,7 +4824,7 @@ void func_8006CC3C(void *arg0, s32 arg1, void *arg2, M2C_UNK arg3, s32 arg4) {
     guMtxF2L(&sp18, M2C_FIELD(arg0, f32 *, 4), var_a2, var_a3);
 }
 
-void func_8006CDB8(void *arg0, s32 arg1, void *arg3) {
+void levobj_4F_moving_platform(void *arg0, s32 arg1, void *arg3) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -4905,7 +4905,7 @@ void func_8006CDB8(void *arg0, s32 arg1, void *arg3) {
                 temp_v0 = M2C_FIELD(temp_a1, s16 *, 0x10);
                 if ((temp_v0 >= 0) && (*(u8 *)((temp_v0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
                     var_s0 = 1;
-                    func_80063044(D_800AF154 + 0x174, M2C_FIELD(temp_a1, s16 *, 0xE), 1, D_800AF154);
+                    trigger_fire(D_800AF154 + 0x174, M2C_FIELD(temp_a1, s16 *, 0xE), 1, D_800AF154);
                 }
             }
             temp_a1_2 = M2C_FIELD(arg0, void **, 0x1C);
@@ -5119,7 +5119,7 @@ block_30:
     }
 }
 
-void func_8006D878(void *arg0, s32 arg1) {
+void levobj_51_clouds(void *arg0, s32 arg1) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -5173,13 +5173,13 @@ block_13:
     }
 }
 
-void func_8006D994(void *arg0, s32 arg1) {
+void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
         player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
 }
 
-void func_8006D9D0(void *arg0, s32 arg1) {
+void levobj_53_debris_emitter(void *arg0, s32 arg1) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -5272,7 +5272,7 @@ block_18:
     }
 }
 
-void func_8006DD08(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_54_pickup_c(void *arg0, s32 arg1, void *arg3, void *arg4) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -5303,7 +5303,7 @@ void func_8006DD08(void *arg0, s32 arg1, void *arg3, void *arg4) {
     temp_a1 = arg1 & 0xFF;
     if (temp_a1 == 0) {
         if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) != 0) {
-            func_80063C80((void *) temp_a1);
+            levobj_play_sfx((void *) temp_a1);
             sp20 = M2C_FIELD(arg0, f32 *, 0xA0);
             sp24 = M2C_FIELD(arg0, f32 *, 0xA4);
             sp28 = M2C_FIELD(arg0, f32 *, 0xA8);
@@ -5349,11 +5349,11 @@ void func_8006DD08(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 }
                 temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                 if (temp_a1_2 >= 0) {
-                    func_80063044(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
+                    trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
                 }
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) ((M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8) | 0x20);
             }
-        } else if ((M2C_FIELD(arg0, u16 *, 0xC8) & 2) && (func_8006381C(0, temp_a1) & 0xFF)) {
+        } else if ((M2C_FIELD(arg0, u16 *, 0xC8) & 2) && (trigger_get_flag(0, temp_a1) & 0xFF)) {
             temp_ft1_2 = (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6);
             temp_ft1_3 = temp_ft1_2 * temp_ft1_2;
             temp_fv1_2 = (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x30);
@@ -5377,7 +5377,7 @@ void func_8006DD08(void *arg0, s32 arg1, void *arg3, void *arg4) {
     }
 }
 
-void func_8006E0C0(void *arg0, s32 arg1, void *arg4) {
+void levobj_55_switch(void *arg0, s32 arg1, void *arg4) {
     M2C_UNK var_a2;
     s16 temp_a1;
 
@@ -5389,16 +5389,16 @@ void func_8006E0C0(void *arg0, s32 arg1, void *arg4) {
             } else {
                 var_a2 = 0;
             }
-            func_80063044(arg4 + 0x174, temp_a1, var_a2, arg4);
+            trigger_fire(arg4 + 0x174, temp_a1, var_a2, arg4);
         }
     }
 }
 
-void func_8006E11C(s32 arg1, void *arg4) {
-    func_8006B238((void *) (arg1 & 0xFF), arg4);
+void levobj_56_collider_b(s32 arg1, void *arg4) {
+    levobj_42_collider((void *) (arg1 & 0xFF), arg4);
 }
 
-void func_8006E140(void *arg0, s32 arg1, s32 arg2) {
+void levobj_58_level_flag(void *arg0, s32 arg1, s32 arg2) {
     s16 temp_a0;
     s32 temp_a1;
     u16 temp_v1_2;
@@ -5432,7 +5432,7 @@ void func_8006E140(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_8006E240(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_59_rumble_sign(void *arg0, s32 arg1, void *arg3, void *arg4) {
     s8 sp18;
     s8 sp118;
     f32 sp120;
@@ -5527,12 +5527,12 @@ void func_8006E240(void *arg0, s32 arg1, void *arg3, void *arg4) {
             var_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             var_a2 = 0;
 block_21:
-            func_80063044(var_a0, var_a1, var_a2, arg4);
+            trigger_fire(var_a0, var_a1, var_a2, arg4);
         }
     }
 }
 
-void func_8006E51C(void *arg0, s32 arg1, void *arg3) {
+void levobj_5A_npc_walker(void *arg0, s32 arg1, void *arg3) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -5618,7 +5618,7 @@ void func_8006E51C(void *arg0, s32 arg1, void *arg3) {
                     M2C_FIELD(temp_a0_2, u16 *, 0xC) = (u16) (s32) temp_fv1_2;
                 }
             }
-            func_80063C80(arg0);
+            levobj_play_sfx(arg0);
             if (temp_fs1 == 0.0f) {
                 sp60 = sp20;
                 sp64 = sp24;
@@ -5634,7 +5634,7 @@ void func_8006E51C(void *arg0, s32 arg1, void *arg3) {
                     dialog_show((M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) - 1) & 0xFFFF, 0U, NULL, -1, -1);
                     temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                     if (temp_a1 >= 0) {
-                        func_80063044(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
+                        trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
                     }
                     dialog_request_close();
                     M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 2U;
@@ -5670,7 +5670,7 @@ void func_8006E51C(void *arg0, s32 arg1, void *arg3) {
                     dialog_show((M2C_FIELD(temp_a2, u16 *, 2) - 1) & 0xFFFF, 0U, temp_a2 + 0xA, -1, -1);
                     temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                     if (temp_a1_2 >= 0) {
-                        func_80063044(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
+                        trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
                     }
                     dialog_request_close();
                     return;
@@ -5686,12 +5686,12 @@ void func_8006E51C(void *arg0, s32 arg1, void *arg3) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
         temp_a1_3 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
         if (temp_a1_3 >= 0) {
-            func_80063044(D_800AF154 + 0x174, temp_a1_3, 1, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, temp_a1_3, 1, D_800AF154);
         }
         M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 4U;
         return;
     case 1:
-        func_80063C80(arg0);
+        levobj_play_sfx(arg0);
         temp_a0_3 = M2C_FIELD(arg0, void **, 0x1C);
         temp_v1_3 = M2C_FIELD(temp_a0_3, u16 *, 0xC);
         if (temp_v1_3 < 0xBU) {
@@ -5703,7 +5703,7 @@ void func_8006E51C(void *arg0, s32 arg1, void *arg3) {
     }
 }
 
-void func_8006EAD0(void *arg0, void *arg3) {
+void levobj_5B_proximity_a(void *arg0, void *arg3) {
     f32 temp_ft0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -5730,24 +5730,24 @@ void func_8006EAD0(void *arg0, void *arg3) {
         temp_a1 = M2C_FIELD(temp_v1_2, s16 *, 0x10);
         if (temp_a1 >= 0) {
             if (M2C_FIELD(temp_v1_2, u16 *, 8) == 0) {
-                func_80063044(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 1U;
                 goto block_10;
             }
             if (D_800D40EC & 0x8000) {
-                func_80063044(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
                 goto block_10;
             }
         } else {
 block_10:
             if (D_800D40EC & 0x8000) {
-                func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE), 1, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE), 1, D_800AF154);
             }
         }
     }
 }
 
-void func_8006EC34(void *arg0, void *arg3) {
+void levobj_61_proximity_b(void *arg0, void *arg3) {
     f32 temp_ft0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -5773,12 +5773,12 @@ void func_8006EC34(void *arg0, void *arg3) {
     if (!((f32) M2C_FIELD(temp_a0, u16 *, 6) < (f32) var_fv0)) {
         temp_a1 = M2C_FIELD(temp_a0, s16 *, 0x10);
         if (temp_a1 >= 0) {
-            func_80063044(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
         }
     }
 }
 
-void func_8006ED2C(void *arg0, s32 arg1) {
+void levobj_5C_enemy_spawner(void *arg0, s32 arg1) {
     f32 sp18;                                       /* compiler-managed */
     f32 sp1C;                                       /* compiler-managed */
     f32 sp20;                                       /* compiler-managed */
@@ -5812,10 +5812,10 @@ void func_8006ED2C(void *arg0, s32 arg1) {
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) | 7);
                 M2C_FIELD(temp_v1_2, u16 *, 8) = (u16) (M2C_FIELD(temp_v1_2, u16 *, 8) + 1);
             }
-            if (func_80063970(arg0, temp_a1) & 0xFF) {
+            if (levobj_collide_box(arg0, temp_a1) & 0xFF) {
                 temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                 if (temp_a1_2 >= 0) {
-                    func_80063044(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
+                    trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
                 }
                 temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0);
                 sp18 = temp_fv0;
@@ -5877,7 +5877,7 @@ block_26:
     }
 }
 
-void func_8006EFDC(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_32_rail_ride(void *arg0, s32 arg1, void *arg3, void *arg4) {
     M2C_UNK sp20;
     f32 sp30;                                       /* compiler-managed */
     f32 sp34;                                       /* compiler-managed */
@@ -6014,7 +6014,7 @@ loop_6:
                     var_s2 += 0x10;
                 } while (var_s1_3 > 0);
             }
-            func_80063DD4(arg0);
+            levobj_spawn_sparks(arg0);
             if (arg1 & 0xFF) {
                 switch (D_800A9D04) {               /* switch 2 */
                 case 0:                             /* switch 2 */
@@ -6313,7 +6313,7 @@ block_87:
             M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 4U;
             temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             if (temp_a1_2 >= 0) {
-                func_80063044(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
+                trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
             }
             rumble_stop(0, M2C_FIELD(arg4, u16 *, 0x168), rumble_start(0, M2C_FIELD(arg4, u16 *, 0x168)) + 1);
             rumble_stop_all(D_800AF154);
@@ -6330,7 +6330,7 @@ block_87:
     }
 }
 
-void func_80070014(void *arg0, s32 arg1, void *arg3, void *arg4) {
+void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
     s8 sp18;
     f32 sp118;
     f32 sp11C;
@@ -6457,7 +6457,7 @@ void func_80070014(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     player_set_state(0x27, arg3);
                     if (M2C_FIELD(arg3, u16 *, 0xCA) == 0x5A) {
                         M2C_FIELD(arg3, u16 *, 0xCA) = 0x3DU;
-                        func_80063044(arg4 + 0x174, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE), 1, arg4);
+                        trigger_fire(arg4 + 0x174, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE), 1, arg4);
                     }
                     temp_fv1_4 = M2C_FIELD(arg3, f32 *, 0x30);
                     M2C_FIELD(arg3, f32 *, 0x30) = (f32) (temp_fv1_4 - ((temp_fv1_4 - (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f)) * 0.5f));
@@ -6487,12 +6487,12 @@ void func_80070014(void *arg0, s32 arg1, void *arg3, void *arg4) {
             var_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             var_a2 = 0;
 block_53:
-            func_80063044(var_a0, var_a1, var_a2, arg4);
+            trigger_fire(var_a0, var_a1, var_a2, arg4);
         }
     }
 }
 
-void func_800704D8(void *arg0, s32 arg1, void *arg3) {
+void levobj_5F_swinging(void *arg0, s32 arg1, void *arg3) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -6520,7 +6520,7 @@ void func_800704D8(void *arg0, s32 arg1, void *arg3) {
     case 2:
         if (!(arg1 & 0xFF)) {
             if (M2C_FIELD(D_800AF154, u8 *, 0x258) != 0) {
-                func_80063C80(arg0);
+                levobj_play_sfx(arg0);
                 temp_a0_2 = M2C_FIELD(arg0, void **, 0x1C);
                 if (M2C_FIELD(temp_a0_2, u16 *, 8) == (M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 4) - 1)) {
                     M2C_FIELD(temp_a0_2, u16 *, 8) = 0x33U;
@@ -6564,7 +6564,7 @@ void func_800704D8(void *arg0, s32 arg1, void *arg3) {
     }
 }
 
-void func_80070754(void *arg0, M2C_UNK arg1, s32 arg2) {
+void trigger_flag_check(void *arg0, M2C_UNK arg1, s32 arg2) {
     s32 temp_a1;
     s32 temp_v1;
     u16 temp_a3;
@@ -6577,30 +6577,30 @@ void func_80070754(void *arg0, M2C_UNK arg1, s32 arg2) {
     }
 }
 
-void func_800707D0(void *arg0, M2C_UNK arg1, s32 arg2) {
+void trigger_flag_update(void *arg0, M2C_UNK arg1, s32 arg2) {
     if (M2C_FIELD(arg0, u16 *, 0xC8) & 0x100) {
         *(&D_800A9D14 + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(arg2 & 0xFF, arg1, D_800AF148, D_800AF154);
     }
 }
 
-void func_8007082C(void *arg0, M2C_UNK arg1, s32 arg2) {
+void trigger_flag_draw(void *arg0, M2C_UNK arg1, s32 arg2) {
     if (M2C_FIELD(arg0, u16 *, 0xC8) & 0x400) {
         *(&D_800A9D14 + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(arg2 & 0xFF, arg1, D_800AF148, D_800AF154);
     }
 }
 
-void func_80070888(s8 **arg0, s16 arg1) {
+void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
     checkpoint_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
-    func_80063044(D_800AF154 + 0x174, arg1, 0, D_800AF154);
+    trigger_fire(D_800AF154 + 0x174, arg1, 0, D_800AF154);
 }
 
-void func_80070908(void *arg0) {
+void trigact_05_fade(void *arg0) {
     if (M2C_FIELD(arg0, f32 *, 8) == 0.0f) {
         M2C_FIELD(arg0, f32 *, 8) = 1.0f;
     }
 }
 
-void func_80070944(void *arg0) {
+void trigact_07_camera_shake(void *arg0) {
     s32 temp_fv1;
     s32 temp_v1;
     s32 var_s3;
@@ -6734,7 +6734,7 @@ block_44:
     }
 }
 
-void func_80070D14(void *arg0) {
+void trigact_08_music_fade_in(void *arg0) {
     M2C_UNK var_fa0;
     f32 temp_fv1;
 
@@ -6756,7 +6756,7 @@ void func_80070D14(void *arg0) {
     music_fade_in(var_fa0, 0x19);
 }
 
-void func_80070DCC(void *arg0) {
+void trigact_09_debug_flag(void *arg0) {
     M2C_UNK var_a0;
     s32 temp_fv1;
 
@@ -6784,11 +6784,11 @@ void func_80070DCC(void *arg0) {
     func_80074D4C(var_a0);
 }
 
-void func_80070E48(void *arg0) {
+void trigact_0A_camera_reset(void *arg0) {
     D_800E9CAC = M2C_FIELD(arg0, f32 *, 8);
 }
 
-void func_80070E58(void) {
+void trigact_0B_camera_fov(void) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -6826,11 +6826,11 @@ void func_80070E58(void) {
     }
 }
 
-void func_80070FF8(void) {
+void trigact_0D_set_global(void) {
     D_800A6B60 = 1;
 }
 
-void func_80071008(void *arg0) {
+void trigact_0F_hud_message(void *arg0) {
     s16 var_v0;
     s32 temp_fv1;
 
@@ -6875,7 +6875,7 @@ block_13:
     hud_show_message(7, 1, 0);
 }
 
-void func_800710B8(void *arg0) {
+void trigact_0E_music_restore(void *arg0) {
     f32 temp_fv1;
     s32 var_a0;
 
@@ -6890,20 +6890,20 @@ void func_800710B8(void *arg0) {
     }
 }
 
-void func_80071138(void) {
+void trigact_10_set_hud_flag(void) {
     D_800E96E2 = 1;
 }
 
-void func_80071148(void *arg0) {
+void trigact_11_dialog(void *arg0) {
     dialog_show(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF, 0U, NULL, -1, -1);
     dialog_request_close();
 }
 
-void func_80071194(void *arg0) {
+void trigact_12_load_text(void *arg0) {
     checkpoint_set(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
-void func_800711E4(void) {
+void trigact_16_rumble_toggle(void) {
     rumble_update();
     rumble_init(3);
     rumble_stop(0xB, 0U, 1);
@@ -6914,11 +6914,11 @@ void func_800711E4(void) {
     D_800E03FE = 1;
 }
 
-void func_80071254(void *arg0) {
+void trigact_13_music_debug(void *arg0) {
     music_draw_debug((s32) M2C_FIELD(arg0, f32 *, 8) & 0xFF);
 }
 
-void func_80071280(void *arg0) {
+void trigact_14_timer(void *arg0) {
     s16 temp_a1;
     s16 temp_a1_2;
     s16 temp_a1_3;
@@ -6940,7 +6940,7 @@ void func_80071280(void *arg0) {
                 if (M2C_FIELD(arg0, f32 *, 8) == 0.0f) {
                     temp_a1 = M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0xC)), void **, 0x1C), s16 *, 0xE);
                     if (temp_a1 >= 0) {
-                        func_80063044(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
+                        trigger_fire(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
                     }
                     M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0xC)), void **, 0x1C), s16 *, 8) = 0;
                     M2C_FIELD(M2C_FIELD((temp_s0 + D_800E9D9C), void **, 0x1C), s16 *, 0xC) = 3;
@@ -6950,11 +6950,11 @@ void func_80071280(void *arg0) {
                     temp_a3 = D_800AF154;
                     temp_a1_2 = M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(temp_a3, s32 *, 0xC)), void **, 0x1C), s16 *, 0xE);
                     if (temp_a1_2 >= 0) {
-                        func_80063044(temp_a3 + 0x174, temp_a1_2, 1, temp_a3);
+                        trigger_fire(temp_a3 + 0x174, temp_a1_2, 1, temp_a3);
                     }
                     temp_a1_3 = M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(temp_a3, s32 *, 0xC)), void **, 0x1C), s16 *, 0x10);
                     if (temp_a1_3 >= 0) {
-                        func_80063044(temp_a3 + 0x174, temp_a1_3, 0, temp_a3);
+                        trigger_fire(temp_a3 + 0x174, temp_a1_3, 0, temp_a3);
                     }
                     M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0xC)), void **, 0x1C), s16 *, 8) = 0xFF;
                     var_v1 = temp_s0 + D_800E9D9C;
@@ -6968,7 +6968,7 @@ void func_80071280(void *arg0) {
     }
 }
 
-void func_8007142C(void) {
+void trigact_15_rumble_stop(void) {
     D_800E951C = 1;
     D_800E9520 = 0xE;
     D_800E9526 = 0;
@@ -6981,11 +6981,11 @@ void func_8007142C(void) {
     rumble_update();
 }
 
-void func_8007149C(void *arg0) {
+void trigger_dispatch_action(void *arg0) {
     *(&D_800A9EA0 + (M2C_FIELD(arg0, u16 *, 4) * 4))();
 }
 
-void func_800714D4(void *arg0) {
+void levobj_39_particle_emitter(void *arg0) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -7018,7 +7018,7 @@ void func_800714D4(void *arg0) {
     func_800753C8(0x08A50071, 1U, (s16 *) &sp18, (rand_float() * 0.5f) + 9.0f, NULL, 0);
 }
 
-void func_80071630(void *arg0, s32 arg1, void *arg3) {
+void levobj_57_damage_zone(void *arg0, s32 arg1, void *arg3) {
     f32 var_ft0;
     f32 var_ft1;
 
@@ -7033,6 +7033,6 @@ void func_80071630(void *arg0, s32 arg1, void *arg3) {
     }
 }
 
-void func_8007170C(void) {
+void levobj_27_flag(void) {
 
 }

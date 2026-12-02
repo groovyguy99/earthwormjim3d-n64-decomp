@@ -2,7 +2,7 @@
 
 M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_80063044(u8 *, s16, M2C_UNK, u8 *);    /* extern */
+M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
@@ -178,8 +178,8 @@ block_7:
         }
         temp_a1_2 = M2C_FIELD(D_800A67F0, s32 *, 0xC);
         if (temp_a1_2 != -1) {
-            func_80063044(D_800AF154 + 0x174, (s16) temp_a1_2, 1, D_800AF154);
-            func_80063044(D_800AF154 + 0x174, M2C_FIELD(D_800A67F0, s16 *, 0xA), 0, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, (s16) temp_a1_2, 1, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, M2C_FIELD(D_800A67F0, s16 *, 0xA), 0, D_800AF154);
         }
         if (M2C_FIELD(D_800A67F0, u8 *, 0x1C) != 0) {
             func_8007289C(&D_800D3720, 0x5E, 0x7F, 0x64, NULL, 1);

@@ -62,9 +62,9 @@ M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_set_track(M2C_UNK);                     /* extern */
 M2C_UNK music_update();                            /* extern */
 s8 music_pause();                                 /* extern */
-M2C_UNK func_80062EC0(void *, s32, f32 *);          /* extern */
-M2C_UNK func_80063044(void *, s16, u8, void *);     /* extern */
-M2C_UNK func_80063854(void *);                      /* extern */
+M2C_UNK levobj_get_level_entry(void *, s32, f32 *);          /* extern */
+M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
+M2C_UNK levobj_init_all(void *);                      /* extern */
 M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK func_80074D4C(M2C_UNK, void *);             /* extern */
 M2C_UNK func_80074DD0(u8);                          /* extern */

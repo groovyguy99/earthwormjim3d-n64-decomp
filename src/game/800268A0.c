@@ -40,12 +40,12 @@ M2C_UNK music_play_level(M2C_UNK);                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, s32);                /* extern */
 M2C_UNK music_reset();                            /* extern */
 void *level_check_kill_plane(u8);                            /* extern */
-M2C_UNK func_80062EC0(void *, void *, f32 *);       /* extern */
-M2C_UNK func_80063044(M2C_UNK *, s16, s32, void *); /* extern */
-M2C_UNK func_800635A8(void *, void *, M2C_UNK);     /* extern */
-s32 func_8006381C(s16);                             /* extern */
-M2C_UNK func_80065364(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *); /* extern */
-M2C_UNK func_80070754(void *, M2C_UNK *, M2C_UNK);  /* extern */
+M2C_UNK levobj_get_level_entry(void *, void *, f32 *);       /* extern */
+M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *); /* extern */
+M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);     /* extern */
+s32 trigger_get_flag(s16);                             /* extern */
+M2C_UNK levobj_15_breakable(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *); /* extern */
+M2C_UNK trigger_flag_check(void *, M2C_UNK *, M2C_UNK);  /* extern */
 s32 func_800724C8(void **, M2C_UNK);                /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void **);          /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32); /* extern */
@@ -220,7 +220,7 @@ void player_fire_weapon(void) {
             func_800727C8(&D_800D3720, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
         }
         M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), s32 *, 0xE70) = 1;
-        func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void **, 0), void **, 0xB8), s16 *, 0x26), 1, D_800AF154);
+        trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void **, 0), void **, 0xB8), s16 *, 0x26), 1, D_800AF154);
         M2C_FIELD(D_800AF148, s8 *, 0x5CD) = 0;
     }
 }

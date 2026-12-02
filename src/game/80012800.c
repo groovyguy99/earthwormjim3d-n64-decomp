@@ -78,9 +78,9 @@ s32 player_collect_item(void *, s16);                     /* extern */
 M2C_UNK player_take_hit(void *, f32, f32);            /* extern */
 M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80062EC0(f32 **, void *, f32 *, void *); /* extern */
-M2C_UNK func_80063044(f32 **, s16, M2C_UNK, f32 **); /* extern */
-s32 func_8006381C(s16, u16);                        /* extern */
+M2C_UNK levobj_get_level_entry(f32 **, void *, f32 *, void *); /* extern */
+M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **); /* extern */
+s32 trigger_get_flag(s16, u16);                        /* extern */
 s32 func_80071AB8(M2C_UNK *, M2C_UNK);              /* extern */
 s32 func_800724C8(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK func_80072520(M2C_UNK *, f32 *);            /* extern */
