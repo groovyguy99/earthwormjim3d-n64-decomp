@@ -1,11 +1,12 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
 s32 func_800962E0(void *, s32, M2C_UNK);            /* extern */
 M2C_UNK func_800A0400(s32 *, M2C_UNK, M2C_UNK);     /* extern */
 M2C_UNK func_800A0468(s32 *, s32, M2C_UNK, s32);    /* extern */
 M2C_UNK func_800A0520(u32, u32);                    /* extern */
-M2C_UNK func_800A0810(s32 *, s32 *);                /* extern */
 s32 func_800A0860(u32, s32);                        /* extern */
 s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
 extern s32 D_800E0428;
@@ -44,7 +45,14 @@ void func_8009E7B0(u32 arg0, s32 arg1) {
     } while (func_800A0860(arg0, arg1) != 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", func_8009E7F0);
+s32 func_8009E7F0(s32 arg0) {
+    s32 sp10;
+    if ((u32)(arg0 + 0xFC000000) <= 0xFFFFFFU) {
+        func_800A0810(arg0, &sp10);
+        return sp10;
+    }
+    return 0;
+}
 
 void func_8009E830(u8 *arg0, u8 *arg1, s32 arg2) {
     while (arg2-- != 0) {
