@@ -36,6 +36,8 @@ def declared_names(prelude):
         names.add("struct " + m.group(1))
     # extern / prototype declarations (single line)
     for line in prelude.splitlines():
+        if line[:1].isspace():
+            continue
         s = line.strip()
         if not s.endswith(";") or s.startswith("typedef") or s.startswith("}"):
             continue
@@ -70,6 +72,9 @@ def apply_one(name):
     out = []
     for line in text.split("\n"):
         s = line.strip()
+        if line[:1].isspace():
+            out.append(line)
+            continue
         if s.endswith(";") or s.endswith("*/"):
             core = s.split("/*")[0].strip()
             if core.endswith(";") and not core.startswith("INCLUDE_ASM") and "(" not in core.split("=")[0][:0]:
