@@ -9,7 +9,7 @@ f32 snd_lfo_sine();
 void snd_reloc_offsets();
 s32 snd_channel_start_sfx();
 extern s32 D_800CB1A4;
-typedef struct { s32 flags; u8 pad[0x40]; s32 id; u8 pad2[0x9E - 0x48]; s16 vol; u8 pad3[0x13C - 0xA0]; } SndVoice;
+typedef struct { s32 flags; s32 active; u8 pad0[0x28]; f32 pitch; u8 pad1[0x10]; s32 id; u8 pad2[0x2C]; struct { s32 x0; s32 x4; s32 x8; } *x74, *x78; u8 pad3[0x14]; f32 basePitch; u8 pad4[0xA]; s16 vol; u8 pad5[0x13C - 0xA0]; } SndVoice;
 extern SndVoice *D_800CB1AC;
 
 f32 snd_tremolo_step(s32 *arg0);                       /* static */
@@ -156,7 +156,26 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_play_sfx);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_channel);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_all);
+s32 snd_stop_all(s32 flags) {
+    SndVoice *v;
+    s32 i;
+    s32 n;
+    i = 0;
+    n = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->active != 0) {
+            if (v->x78 != 0) {
+                if (flags & 1) {
+                    goto inc;
+                }
+            } else if (flags & 2) {
+            inc:
+                n++;
+            }
+        }
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_sfx);
 
@@ -212,7 +231,23 @@ s32 snd_set_pan(s32 id, s16 pan) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_pitch);
+s32 snd_set_pitch(s32 id, f32 p) {
+    SndVoice *v;
+    s32 i;
+    s32 n;
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    n = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            v->pitch = p + v->basePitch;
+            n++;
+        }
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_pause_channel);
 
