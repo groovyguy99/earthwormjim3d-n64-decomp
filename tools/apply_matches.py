@@ -31,7 +31,7 @@ for path in glob.glob("drafts/**/*.c", recursive=True):
 import subprocess
 
 
-PROTO = re.compile(r"^(?!INCLUDE_ASM)(?:extern\s+|static\s+)?[\w\s\*]+?\b(\w+)\s*\([^;{]*\)\s*;\s*(/\*.*\*/)?\s*$")
+PROTO = re.compile(r"^(?!INCLUDE_ASM|return\b)(?:extern\s+|static\s+)?[A-Za-z_][\w \*]*?[ \*]+(\w+)\s*\([^;{=]*\)\s*;\s*(/\*.*\*/)?\s*$")
 
 
 def fix_protos(txt, err):
