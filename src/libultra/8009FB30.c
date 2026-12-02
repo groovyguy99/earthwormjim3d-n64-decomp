@@ -31,7 +31,19 @@ void func_8009FB30(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FB98);
+void *func_8009FB98(s32 arg0) {
+    s32 *p = func_800A0A20();
+    if (arg0 <= 0) {
+        return NULL;
+    }
+    while (p[1] != -1) {
+        if (p[5] == arg0) {
+            return p;
+        }
+        p = (s32 *)p[3];
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009FB30", func_8009FBFC);
 

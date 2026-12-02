@@ -57,7 +57,16 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071924);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_8007196C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071AB8);
+s32 func_80071AB8(u8 *arg0, s32 arg1) {
+    s32 sum = 0;
+    s32 i;
+    for (i = 0; i < 0xC; i++) {
+        if (*(s32 *)(arg0 + i * 0x28 + 8) != 0 && *(s32 *)(arg0 + i * 0x28 + 0x1C) == arg1) {
+            sum += func_8008BAC0(*(s32 *)(arg0 + i * 0x28 + 0x18));
+        }
+    }
+    return sum;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071B30);
 

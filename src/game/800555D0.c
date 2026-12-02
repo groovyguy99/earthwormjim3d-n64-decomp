@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+void func_80059CF8();
+
 extern void func_800555D0();
 M2C_UNK func_80001C80(M2C_UNK *);                   /* extern */
 M2C_UNK func_80001D84();
@@ -58,7 +60,6 @@ f64 func_800A2190(f64, u8, s32);                    /* extern */
 M2C_UNK func_800A2570(s32, s32);                    /* extern */
 s16 func_800592EC(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
 s32 func_80059A4C(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
-void func_80059CF8(void *arg0);                     /* static */
 void func_8005EA74(f32 arg0, s32 arg1);             /* static */
 void func_8005EB40(f32 arg0);                       /* static */
 void func_8005EE60();                               /* static */
@@ -261,15 +262,32 @@ void func_80059C48(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80059CA0);
+void func_80059CA0(u16 *arg0, u16 *arg1, u16 *arg2) {
+    if (D_80000300 == 1) {
+        *arg0 = ((u8 *)&D_800A87F0)[*arg0];
+        *arg1 = ((u8 *)&D_800A87F0)[*arg1];
+        *arg2 = ((u8 *)&D_800A87F0)[*arg2];
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80059CF8);
+void func_80059CF8(u8 *arg0) {
+    if (D_80000300 == 1) {
+        arg0[0] = ((u8 *)&D_800A88F0)[arg0[0]];
+        arg0[1] = ((u8 *)&D_800A88F0)[arg0[1]];
+        arg0[2] = ((u8 *)&D_800A88F0)[arg0[2]];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80059D50);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005A08C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005A0D8);
+void func_8005A0D8(u8 *arg0) {
+    s32 i;
+    for (i = 0; i < *(u16 *)(arg0 + 8); i++) {
+        func_80059D50(arg0, *(s32 *)(arg0 + 0xC) + i * 0xD0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005A13C);
 
