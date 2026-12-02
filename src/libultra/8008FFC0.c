@@ -48,4 +48,54 @@ void __osPackEepWriteData(u8 address, u8 *buffer) {
     *ptr = 0xFE;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008FFC0", __osEepStatus);
+typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; u8 dummy1; } EsReqFmt;
+typedef struct { u16 type; u8 status; u8 errno; } EsStatus;
+extern u8 D_800E0D68;
+extern s32 __osSiRawStartDma(s32, void *);
+extern s32 osRecvMesg(void *, void **, s32);
+
+s32 __osEepStatus(void *mq, EsStatus *data) {
+    s32 ret = 0;
+    s32 i;
+    u8 *ptr;
+    EsReqFmt requestformat;
+    for (i = 0; i < 16; i++) {
+        D_800E0260.ramarray[i] = 0;
+    }
+    D_800E0260.pifstatus = 1;
+    ptr = (u8 *)D_800E0260.ramarray;
+    for (i = 0; i < 4; i++) {
+        *ptr++ = 0;
+    }
+    requestformat.dummy = 0xFF;
+    requestformat.txsize = 1;
+    requestformat.rxsize = 3;
+    requestformat.cmd = 0;
+    requestformat.typeh = 0xFF;
+    requestformat.typel = 0xFF;
+    requestformat.status = 0xFF;
+    requestformat.dummy1 = 0xFF;
+    *(EsReqFmt *)ptr = requestformat;
+    ptr += sizeof(EsReqFmt);
+    *ptr = 0xFE;
+    ret = __osSiRawStartDma(1, &D_800E0260);
+    osRecvMesg(mq, 0, 1);
+    D_800E0D68 = 0xFE;
+    ret = __osSiRawStartDma(0, &D_800E0260);
+    osRecvMesg(mq, 0, 1);
+    if (ret != 0) {
+        return ret;
+    }
+    ptr = (u8 *)&D_800E0260;
+    for (i = 0; i < 4; i++) {
+        *ptr++ = 0;
+    }
+    requestformat = *(EsReqFmt *)ptr;
+    data->errno = (requestformat.rxsize & 0xC0) >> 4;
+    data->type = (requestformat.typel << 8) | requestformat.typeh;
+    data->status = requestformat.status;
+    if (data->errno != 0) {
+        return data->errno;
+    }
+    return 0;
+}
