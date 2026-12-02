@@ -27,7 +27,7 @@ CFLAGS     = -B $(CC_DIR)/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin \
 KMCAS     := tools/compilers/binutils-2.6/as
 KMCASFLAGS := -EB -mips3 -G 0
 ASFLAGS   := -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -Iinclude -no-pad-sections
-LDFLAGS   := -T $(BASENAME).ld -T undefined_syms_auto.txt -T undefined_funcs_auto.txt \
+LDFLAGS   := -T $(BASENAME).ld -T undefined_syms_auto.txt -T undefined_funcs_auto.txt -T libc_syms.txt \
              -Map $(TARGET).map --no-check-sections
 
 C_FILES   := $(shell find src -name '*.c' 2>/dev/null)

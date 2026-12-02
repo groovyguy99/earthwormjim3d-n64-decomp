@@ -175,7 +175,26 @@ f32 *func_8008AEC8(f32 *arg0, f32 *arg1, f32 *arg2) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AF30);
+f32 func_8008AF30(f32 *v) {
+    f32 x = v[0];
+    f32 y = v[1];
+    f32 z = v[2];
+    f32 len;
+    f32 inv;
+
+    if (x == 0.0f && y == 0.0f && z == 0.0f) {
+        return 0.0f;
+    }
+    len = __builtin_sqrtf(x * x + y * y + z * z);
+    if (len < 0.001f) {
+        return len;
+    }
+    inv = 1.0f / len;
+    v[0] = x * inv;
+    v[1] = y * inv;
+    v[2] = z * inv;
+    return len;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B050);
 
