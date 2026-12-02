@@ -2,8 +2,11 @@
 
 #include "m2c_macros.h"
 
+typedef struct OSScClientX { struct OSScClientX *next; } OSScClientX;
+typedef struct { u8 pad[0x260]; OSScClientX *clientList; } OSSchedX;
+u32 osSetIntMask(u32);
+
 void __scAppendList();
-s32 osSetIntMask(s32);                             /* extern */
 M2C_UNK osCreateMesgQueue(void *, void *, M2C_UNK);     /* extern */
 s32 osRecvMesg(void *, s32 *, M2C_UNK);          /* extern */
 M2C_UNK osSendMesg(s32, void *, M2C_UNK, u32);   /* extern */
@@ -49,7 +52,25 @@ void osScAddClient(void *arg0, void *arg1, s32 arg2) {
     osSetIntMask(temp_v0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", osScRemoveClient);
+void osScRemoveClient(OSSchedX *sc, OSScClientX *c) {
+    OSScClientX *client = sc->clientList;
+    OSScClientX *prev = NULL;
+    u32 mask;
+    mask = osSetIntMask(1);
+    while (client != NULL) {
+        if (client == c) {
+            if (prev) {
+                prev->next = c->next;
+            } else {
+                sc->clientList = c->next;
+            }
+            break;
+        }
+        prev = client;
+        client = client->next;
+    }
+    osSetIntMask(mask);
+}
 
 s32 osScGetCmdQ(s32 arg0) {
     return arg0 + 0x78;
