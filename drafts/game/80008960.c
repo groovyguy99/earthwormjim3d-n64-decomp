@@ -4,8 +4,8 @@ M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK model_lookup_player(s32);                         /* extern */
-M2C_UNK func_80059BBC(u16 *);                       /* extern */
-M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
+M2C_UNK segment_addr_resolve(u16 *);                       /* extern */
+M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 M2C_UNK *heap_reserve(s32);                        /* extern */
@@ -737,7 +737,7 @@ block_4:
                         }
                         sp10 = temp_v1 | 1;
                     }
-                    func_80059BBC(&sp10);
+                    segment_addr_resolve(&sp10);
                     var_s1 -= 1;
                     *var_s0 = sp10;
                     var_s0 += 2;
@@ -755,7 +755,7 @@ block_4:
                         }
                         sp12 = temp_v0_3 | 1;
                     }
-                    func_80059BBC(&sp12);
+                    segment_addr_resolve(&sp12);
                     if (sp10 != 0) {
                         do {
                             *var_s0 = sp12;
@@ -2442,7 +2442,7 @@ block_483:
                             }
                         }
                     }
-                    func_80059CA0(&sp3C, &sp3E, &sp40);
+                    segment_addr_b(&sp3C, &sp3E, &sp40);
                     temp_a1_21 = sp38;
                     sp38 = temp_a1_21 + 8;
                     M2C_FIELD(temp_a1_21, s32 *, 0) = 0xFA000000;
@@ -2942,7 +2942,7 @@ block_5:
                                 D_800A6B2C = temp_a0;
                                 sp28 = temp_v1 | 1;
                             }
-                            func_80059BBC(&sp28);
+                            segment_addr_resolve(&sp28);
                             var_s1 -= 1;
                             *var_s0 = sp28;
                             var_s0 += 2;
@@ -2958,7 +2958,7 @@ block_5:
                                 D_800A6B2C = temp_v1_2;
                                 sp2A = temp_v0_2 | 1;
                             }
-                            func_80059BBC(&sp2A);
+                            segment_addr_resolve(&sp2A);
                             if (sp28 != 0) {
                                 do {
                                     *var_s0 = sp2A;

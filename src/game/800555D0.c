@@ -2,9 +2,9 @@
 
 #include "m2c_macros.h"
 
-void func_80059CF8();
+void segment_addr_c();
 
-extern void func_800555D0();
+extern void spline_eval();
 M2C_UNK music_stream_init(M2C_UNK *);                   /* extern */
 M2C_UNK music_stream_play();
 s32 dialog_is_open(u8 *);                            /* extern */
@@ -21,10 +21,10 @@ s32 rumble_start(M2C_UNK, s32);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, s32, s32);           /* extern */
 M2C_UNK rumble_start_level(void *);                      /* extern */
 s32 game_clear_state();                                /* extern */
-s32 func_8005F49C(s32, M2C_UNK);                    /* extern */
-s32 func_8005F4C8(s32, s32);                        /* extern */
-void *func_8005F500(void *, s32);                   /* extern */
-M2C_UNK func_8005FE88(void *, s32);                 /* extern */
+s32 texanim_set_a(s32, M2C_UNK);                    /* extern */
+s32 texanim_set_b(s32, s32);                        /* extern */
+void *texanim_build(void *, s32);                   /* extern */
+M2C_UNK texanim_alloc(void *, s32);                 /* extern */
 M2C_UNK func_80063044(void *, s16, u8, void *);     /* extern */
 s32 func_80071720(M2C_UNK *);                       /* extern */
 M2C_UNK func_80071810(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
@@ -58,13 +58,13 @@ f64 floor(f64);                             /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, u8, s32);                    /* extern */
 M2C_UNK strcpy(s32, s32);                    /* extern */
-s16 func_800592EC(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
-s32 func_80059A4C(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
-void func_8005EA74(f32 arg0, s32 arg1);             /* static */
-void func_8005EB40(f32 arg0);                       /* static */
-void func_8005EE60();                               /* static */
-void func_8005EFE8();                               /* static */
-void func_8005F200();                               /* static */
+s16 rail_update(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
+s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
+void music_fade_out(f32 arg0, s32 arg1);             /* static */
+void music_set_track(f32 arg0);                       /* static */
+void music_reset();                               /* static */
+void music_switch_track();                               /* static */
+void music_update_ambient();                               /* static */
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_7850D0;
@@ -186,21 +186,21 @@ extern M2C_UNK D_C95DD0;
 extern M2C_UNK D_CA8770;
 extern M2C_UNK D_CACD00;
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_800555D0);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80055868);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_floor);
 
-void func_800559DC(f32 *arg0) {
-    ((void (*)(f32, f32, f32, void *, void *, void *))func_800555D0)(arg0[0], arg0[1], arg0[2], arg0 + 3, arg0 + 4, arg0 + 5);
+void spline_eval_wrap(f32 *arg0) {
+    ((void (*)(f32, f32, f32, void *, void *, void *))spline_eval)(arg0[0], arg0[1], arg0[2], arg0 + 3, arg0 + 4, arg0 + 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80055A14);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_clamped);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80055B88);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_tangent);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80055CB8);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_tangent_norm);
 
-f32 func_80055D50(void *arg0, void *arg1) {
+f32 spline_length_step(void *arg0, void *arg1) {
     f32 var_fv0;
     f32 var_fv1;
 
@@ -212,49 +212,49 @@ f32 func_80055D50(void *arg0, void *arg1) {
     return var_fv0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80055E20);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_closest_point);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_800560C4);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80056A98);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_project_point);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80056F2C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_stub);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80056FB8);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80057154);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_init_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80057220);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_init_b);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80057400);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_get_dir);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005755C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_sample_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80057770);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_sample_b);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005797C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80057D8C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_layer);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80058684);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_clouds);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80058D3C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", weapon_get_ammo_info);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80058E50);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw);
 
-void func_80059240(void) {
+void rail_reset(void) {
     D_800E01AC = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005924C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_get_state);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_800592EC);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80059A4C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_check_end);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80059BBC);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", segment_addr_resolve);
 
-void func_80059C48(u8 *arg0) {
+void segment_addr_a(u8 *arg0) {
     if (D_80000300 == 1) {
         arg0[0] = ((u8 *)&D_800A87F0)[arg0[0]];
         arg0[1] = ((u8 *)&D_800A87F0)[arg0[1]];
@@ -262,7 +262,7 @@ void func_80059C48(u8 *arg0) {
     }
 }
 
-void func_80059CA0(u16 *arg0, u16 *arg1, u16 *arg2) {
+void segment_addr_b(u16 *arg0, u16 *arg1, u16 *arg2) {
     if (D_80000300 == 1) {
         *arg0 = ((u8 *)&D_800A87F0)[*arg0];
         *arg1 = ((u8 *)&D_800A87F0)[*arg1];
@@ -270,7 +270,7 @@ void func_80059CA0(u16 *arg0, u16 *arg1, u16 *arg2) {
     }
 }
 
-void func_80059CF8(u8 *arg0) {
+void segment_addr_c(u8 *arg0) {
     if (D_80000300 == 1) {
         arg0[0] = ((u8 *)&D_800A88F0)[arg0[0]];
         arg0[1] = ((u8 *)&D_800A88F0)[arg0[1]];
@@ -278,88 +278,88 @@ void func_80059CF8(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_80059D50);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_table_find);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005A08C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_table_get);
 
-void func_8005A0D8(u8 *arg0) {
+void level_table_load_entry(u8 *arg0) {
     s32 i;
     for (i = 0; i < *(u16 *)(arg0 + 8); i++) {
-        func_80059D50(arg0, *(s32 *)(arg0 + 0xC) + i * 0xD0);
+        level_table_find(arg0, *(s32 *)(arg0 + 0xC) + i * 0xD0);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005A13C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_build);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005A83C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_geo_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005AC94);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_finish);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005ADD0);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_lights);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005AF2C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_models);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005B184);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_textures);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005B440);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_alloc);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005B59C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_build_meshes);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005C204);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_objects_data);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005C4F4);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_paths);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005C7B8);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_chars);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005CC34);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_triggers);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005CF98);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_script);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005D9B8);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005DC0C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_stub);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005DCF4);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_dma_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E590);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", audio_boot);
 
-void func_8005E79C(s32 arg0) {
+void music_play_level(s32 arg0) {
     if (D_800D3C1D != 0) {
         D_800A9CBC = arg0;
         music_stream_play();
-        func_8005EB40((&D_800A93D0)[arg0]);
+        music_set_track((&D_800A93D0)[arg0]);
     }
 }
 
-void func_8005E7E8(void) {
+void music_stop_sfx(void) {
     snd_stop_sfx(D_800A9CB8, 0);
     snd_stop_channel(3, 0x19);
     D_800A9CBE = 0;
 }
 
-void func_8005E820(void) {
+void music_stop(void) {
     D_800A9CBE = 0;
     snd_stop_sfx(D_800A9CB8, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E84C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_start_level);
 
-s32 func_8005EA08(void) {
+s32 music_nop_a(void) {
     return 0;
 }
 
-void func_8005EA10(void) {
+void music_nop_b(void) {
 }
 
-void func_8005EA18(f32 arg0) {
+void music_set_volume(f32 arg0) {
     D_800D3BF8 = arg0;
 }
 
-f32 func_8005EA24(void) {
+f32 music_get_volume(void) {
     return D_800D3BF8;
 }
 
-void func_8005EA30(f32 arg0, s32 arg1)
+void music_fade_in(f32 arg0, s32 arg1)
 {
   u32 temp_a1;
   u8 new_var;
@@ -375,29 +375,29 @@ void func_8005EA30(f32 arg0, s32 arg1)
   D_800D3C10 = new_var;
 }
 
-f32 func_8005EA68(void) {
+f32 music_set_fade(void) {
     return D_800D3BFC;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EA74);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_fade_out);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EAAC);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_set_mix);
 
-f32 func_8005EB34(void) {
+f32 music_get_fade(void) {
     return D_800D3BFC;
 }
 
-void func_8005EB40(f32 arg0) {
+void music_set_track(f32 arg0) {
     D_800D3BF4 = arg0;
 }
 
-f32 func_8005EB4C(void) {
+f32 music_get_tempo(void) {
     return D_800D3C0C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EB58);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_update);
 
-void func_8005EE60(void) {
+void music_reset(void) {
     D_800D3C10 = 0;
     D_800D3C14 = 0.0f;
     D_800D3C11 = -1;
@@ -412,19 +412,19 @@ void func_8005EE60(void) {
     D_800D3C0C = 1.0f;
 }
 
-s32 func_8005EED0(void) {
+s32 music_pause(void) {
     if (D_800A9CBE != 0) {
         return D_800A9CBD;
     }
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EEF0);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_resume);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EF7C);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_restore);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005EFE8);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_switch_track);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005F0A8);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_draw_debug);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005F200);
+INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_update_ambient);

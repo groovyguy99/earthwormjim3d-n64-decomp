@@ -24,8 +24,8 @@ M2C_UNK obj_spawn_debris(s32, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /*
 s16 obj_track_target(f32 *, void *);                   /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 hud_stub();                                /* extern */
-M2C_UNK func_8005E7E8();                            /* extern */
-M2C_UNK func_8005E84C(s32);                         /* extern */
+M2C_UNK music_stop_sfx();                            /* extern */
+M2C_UNK music_start_level(s32);                         /* extern */
 M2C_UNK func_80062B00(void *, void *, M2C_UNK);     /* extern */
 M2C_UNK func_800637F0();                            /* extern */
 M2C_UNK func_800727C8(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32); /* extern */
@@ -896,7 +896,7 @@ s32 player_die(f32 *arg0, s32 arg1) {
     }
     if (hud_stub() & 0xFF) {
         level_start();
-        func_8005E84C(D_800E03E4);
+        music_start_level(D_800E03E4);
         return 1;
     }
     if ((D_800E022F != 0) & ((u32) (arg1 << 0x10) >> 0x1F)) {
@@ -928,7 +928,7 @@ s32 player_die(f32 *arg0, s32 arg1) {
     }
     if (arg1 & 0x8000) {
         level_start();
-        func_8005E84C(D_800E03E4);
+        music_start_level(D_800E03E4);
     }
     M2C_FIELD(arg0, s32 *, 0x100) = temp_s0;
 block_17:
@@ -4402,7 +4402,7 @@ block_60:
     case 22:                                        /* switch 2 */
         var_v0_2 = 0 & 0xFF;
         if (temp_s0 == 0) {
-            func_8005E7E8();
+            music_stop_sfx();
             func_8007333C(&D_800D3720, 0x77, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             var_v0_2 = 0 & 0xFF;
         }

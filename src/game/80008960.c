@@ -5,8 +5,8 @@ M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK model_lookup_player(s32);                         /* extern */
-M2C_UNK func_80059BBC(u16 *);                       /* extern */
-M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
+M2C_UNK segment_addr_resolve(u16 *);                       /* extern */
+M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 M2C_UNK *heap_reserve(s32);                        /* extern */

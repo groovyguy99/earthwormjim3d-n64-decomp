@@ -1,8 +1,8 @@
 #include "common.h"
 
-M2C_UNK func_8005E7E8();                            /* extern */
-M2C_UNK func_8005E820();                            /* extern */
-M2C_UNK func_8005E84C(s32);                         /* extern */
+M2C_UNK music_stop_sfx();                            /* extern */
+M2C_UNK music_stop();                            /* extern */
+M2C_UNK music_start_level(s32);                         /* extern */
 s32 rand_range(M2C_UNK);                         /* extern */
 s32 rand_byte();                                /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
@@ -1696,7 +1696,7 @@ s32 func_800742D0(void *arg0, s32 arg1) {
     var_s3 = arg0;
     do {
         if (M2C_FIELD(var_s3, s32 *, 0x1C) == 0x19B) {
-            func_8005E820();
+            music_stop();
         }
         temp_v1 = M2C_FIELD(var_s3, s32 *, 0xC);
         if ((temp_v1 != 0) && (M2C_FIELD(var_s3, u8 *, 0x24) != 0)) {
@@ -1741,7 +1741,7 @@ s32 func_800742D0(void *arg0, s32 arg1) {
     } while ((s32) var_s3 < (s32) (arg0 + 0x1E0));
     M2C_FIELD(arg0, s32 *, 0x50C) = 0;
     M2C_FIELD(arg0, u16 *, 0x52C) = 0U;
-    func_8005E7E8();
+    music_stop_sfx();
     return 1;
 }
 
@@ -2057,10 +2057,10 @@ void func_80074C78(void *arg0) {
 
 void func_80074D14(void *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0x4FD) == 0) {
-        func_8005E820();
+        music_stop();
         return;
     }
-    func_8005E84C(arg1 & 0xFFFF);
+    music_start_level(arg1 & 0xFFFF);
 }
 
 void func_80074D4C(s32 arg0) {

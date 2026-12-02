@@ -1333,7 +1333,7 @@ M2C_UNK player_check_bounds(M2C_UNK *);                   /* extern */
 M2C_UNK player_pose_update(f32, M2C_UNK *);              /* extern */
 M2C_UNK player_tick(M2C_UNK *);                   /* extern */
 M2C_UNK player_build_matrix(void *, M2C_UNK *, M2C_UNK);  /* extern */
-M2C_UNK func_8005EB58();                            /* extern */
+M2C_UNK music_update();                            /* extern */
 M2C_UNK func_80060830(void *, M2C_UNK *);           /* extern */
 M2C_UNK func_800632B4(void *);                      /* extern */
 M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
@@ -1408,7 +1408,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         }
         frame_timer_mark(0x014040FF);
         camera_update_mtx(&D_800E9AC8);
-        func_8005EB58();
+        music_update();
         if (M2C_FIELD(arg0, s32 *, 0xF4) == 4) {
             camera_follow_target(D_800AF148);
             camera_follow_update(&D_800E9AC8, D_800AF148);

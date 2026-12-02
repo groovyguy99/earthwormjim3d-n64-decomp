@@ -3,10 +3,10 @@
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
 M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
-M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_8005EB58();                            /* extern */
-s8 func_8005EED0();                                 /* extern */
+M2C_UNK music_play_level(M2C_UNK);                     /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK music_update();                            /* extern */
+s8 music_pause();                                 /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void *func_800753C8(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
@@ -469,7 +469,7 @@ void cutscene_update_player(void **arg0) {
     M2C_FIELD(temp_v1, s32 *, 4) = 0x21005;
     if (temp_fs0 < 56.0f) {
         if (temp_fs0 > 16.0f) {
-            func_8005EA74(0x3F800000, 0xBA000000, 0x3C);
+            music_fade_out(0x3F800000, 0xBA000000, 0x3C);
         }
         temp_v1_2 = *arg0;
         *arg0 = temp_v1_2 + 8;
@@ -496,12 +496,12 @@ void cutscene_update_player(void **arg0) {
             text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0xCD, "@???licensed by nintendo.");
         } else {
             text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0x5A, "This game is not designed for use on this system.");
-            if (func_8005EED0() != 0x10) {
-                func_8005E79C(0x10);
-                func_8005EA74(0, 0);
-                func_8005EA74(0x3F800000, 0x19);
+            if (music_pause() != 0x10) {
+                music_play_level(0x10);
+                music_fade_out(0, 0);
+                music_fade_out(0x3F800000, 0x19);
             }
-            func_8005EB58();
+            music_update();
         }
     }
     if (D_800AF140 != 0) {

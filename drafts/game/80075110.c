@@ -30,7 +30,7 @@ s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
 M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
 M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);  /* extern */
 s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
-M2C_UNK func_80058D3C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
+M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK func_800724A0(M2C_UNK *, void *, void *);   /* extern */
@@ -2309,7 +2309,7 @@ block_496:
                                     sp38 = temp_fv1_31 - M2C_FIELD(temp_s2, f32 *, 0x44);
                                     sp3C = temp_ft1_8 - M2C_FIELD(temp_s2, f32 *, 0x48);
                                     sp40 = temp_ft0_13 - M2C_FIELD(temp_s2, f32 *, 0x4C);
-                                    func_80058D3C(spB54, 0xFF, 0xFF, 0xC8, 0, 10.0f);
+                                    weapon_get_ammo_info(spB54, 0xFF, 0xFF, 0xC8, 0, 10.0f);
                                     if (M2C_FIELD(arg0, s32 *, 0x250) & 1) {
                                         var_a3_7 = (rand_signed_float(0x650000) * 1.9f) + 2.0f;
                                     } else {
@@ -2642,7 +2642,7 @@ block_581:
                                         var_a3_10 = (s32) temp_fv1_35;
                                     }
                                     func_80072C8C((s32) &D_800D3720, (M2C_UNK *)0x83, 0x7F, var_a3_10, &D_800E9B90, &spA70, temp_s2, (f32 *)4);
-                                    func_80058D3C(&spA70, 0xFF, 0xFF, 0xFF, 0xA, 10.0f);
+                                    weapon_get_ammo_info(&spA70, 0xFF, 0xFF, 0xFF, 0xA, 10.0f);
                                 }
                                 func_800753C8(0x650471U, 0x14, &spA70, (rand_float() + 4.0f) * M2C_FIELD(temp_s2, f32 *, 0xA0), NULL, 0U);
                                 if (!(rand_byte() & 1) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) < 7U)) {

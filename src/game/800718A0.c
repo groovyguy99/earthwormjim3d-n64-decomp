@@ -5,9 +5,9 @@
 void func_80074D4C(s32 arg0);                       /* static */
 
 void func_80073F5C();
-M2C_UNK func_8005E7E8();                            /* extern */
-M2C_UNK func_8005E820();                            /* extern */
-M2C_UNK func_8005E84C(s32);                         /* extern */
+M2C_UNK music_stop_sfx();                            /* extern */
+M2C_UNK music_stop();                            /* extern */
+M2C_UNK music_start_level(s32);                         /* extern */
 s32 rand_range(M2C_UNK);                         /* extern */
 s32 rand_byte();                                /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
@@ -208,10 +208,10 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074C78);
 
 void func_80074D14(void *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0x4FD) == 0) {
-        func_8005E820();
+        music_stop();
         return;
     }
-    func_8005E84C(arg1 & 0xFFFF);
+    music_start_level(arg1 & 0xFFFF);
 }
 
 void func_80074D4C(s32 arg0) {

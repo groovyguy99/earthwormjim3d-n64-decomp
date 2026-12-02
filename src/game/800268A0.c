@@ -36,10 +36,10 @@ M2C_UNK player_swing_update(void **, void *, void *);     /* extern */
 M2C_UNK player_set_anim(void **, M2C_UNK);            /* extern */
 M2C_UNK player_get_state(M2C_UNK, void **);            /* extern */
 M2C_UNK player_set_state(M2C_UNK, void **);            /* extern */
-M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, s32);                /* extern */
-M2C_UNK func_8005EE60();                            /* extern */
-void *func_8006079C(u8);                            /* extern */
+M2C_UNK music_play_level(M2C_UNK);                     /* extern */
+M2C_UNK music_fade_out(M2C_UNK, s32);                /* extern */
+M2C_UNK music_reset();                            /* extern */
+void *level_check_kill_plane(u8);                            /* extern */
 M2C_UNK func_80062EC0(void *, void *, f32 *);       /* extern */
 M2C_UNK func_80063044(M2C_UNK *, s16, s32, void *); /* extern */
 M2C_UNK func_800635A8(void *, void *, M2C_UNK);     /* extern */

@@ -113,7 +113,7 @@ s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     D_800D3C10 = 0;
     D_800D3BF8 = temp_fv0;
     D_800D3C0C = temp_fv0;
-    func_8005EB58();
+    music_update();
     snd_set_volume(D_800A9CB8, (s32) (D_800D3C0C * 127.0f));
     return arg0;
 }

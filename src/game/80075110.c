@@ -31,7 +31,7 @@ s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
 M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
 M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);  /* extern */
 s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
-M2C_UNK func_80058D3C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
+M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK func_800724A0(M2C_UNK *, void *, void *);   /* extern */

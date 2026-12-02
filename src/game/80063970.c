@@ -53,13 +53,13 @@ M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
 M2C_UNK player_pose_update(f32, void *);                 /* extern */
 M2C_UNK player_get_state(M2C_UNK, void *);             /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80055E20(M2C_UNK *, f32 *);            /* extern */
-M2C_UNK func_80058684(f32 *, s32, s32, s32, f32);   /* extern */
-M2C_UNK func_80058D3C(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
-M2C_UNK func_8005EA30(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EF7C(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005F0A8(s32);                         /* extern */
+M2C_UNK spline_closest_point(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK sky_draw_clouds(f32 *, s32, s32, s32, f32);   /* extern */
+M2C_UNK weapon_get_ammo_info(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
+M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
+M2C_UNK music_draw_debug(s32);                         /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 s32 func_8006381C(s16, s32);                        /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
@@ -647,7 +647,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071008);
 
 void func_800710B8(void *arg0) {
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0xE) {
-        func_8005EF7C((u8)M2C_FIELD(arg0, f32 *, 8), 0x19);
+        music_restore((u8)M2C_FIELD(arg0, f32 *, 8), 0x19);
     }
 }
 
@@ -676,7 +676,7 @@ void func_800711E4(void) {
 }
 
 void func_80071254(void *arg0) {
-    func_8005F0A8((s32) M2C_FIELD(arg0, f32 *, 8) & 0xFF);
+    music_draw_debug((s32) M2C_FIELD(arg0, f32 *, 8) & 0xFF);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071280);

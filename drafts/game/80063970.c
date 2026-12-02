@@ -45,13 +45,13 @@ M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
 M2C_UNK player_pose_update(f32, void *);                 /* extern */
 M2C_UNK player_get_state(M2C_UNK, void *);             /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80055E20(M2C_UNK *, f32 *);            /* extern */
-M2C_UNK func_80058684(f32 *, s32, s32, s32, f32);   /* extern */
-M2C_UNK func_80058D3C(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
-M2C_UNK func_8005EA30(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EF7C(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005F0A8(s32);                         /* extern */
+M2C_UNK spline_closest_point(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK sky_draw_clouds(f32 *, s32, s32, s32, f32);   /* extern */
+M2C_UNK weapon_get_ammo_info(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
+M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
+M2C_UNK music_draw_debug(s32);                         /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
 s32 func_8006381C(s16, s32);                        /* extern */
 M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
@@ -1641,7 +1641,7 @@ block_48:
             case 5:                                 /* switch 4 */
                 func_800753C8(0xE40001, 0x14U, &sp20, var_fs1, &sp30, 0);
                 temp_s0 = 0xD2 - (rand_byte() & 0x3F);
-                func_80058D3C(&sp20, 0xFF, temp_s0 & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
+                weapon_get_ammo_info(&sp20, 0xFF, temp_s0 & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
                 break;
             }
         }
@@ -5169,7 +5169,7 @@ block_13:
         sp18 = M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f;
         sp1C = M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f;
         sp20 = M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f;
-        func_80058684(&sp18, var_a1 & 0xFF, var_a2 & 0xFF, var_a2 & 0xFF, (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4));
+        sky_draw_clouds(&sp18, var_a1 & 0xFF, var_a2 & 0xFF, var_a2 & 0xFF, (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4));
     }
 }
 
@@ -5975,8 +5975,8 @@ loop_6:
             var_s1_2 = 0;
             if ((M2C_FIELD(M2C_FIELD(arg0, void **, 8), u16 *, 0) & 0x3FF) > 0) {
                 do {
-                    func_80055E20(&sp20, arg0 + 0x70);
-                    func_80055E20(&sp20, &D_800E9C10);
+                    spline_closest_point(&sp20, arg0 + 0x70);
+                    spline_closest_point(&sp20, &D_800E9C10);
                     temp_a0_2 = var_s1_2 * 0x10;
                     M2C_FIELD((temp_a0_2 + M2C_FIELD(arg0, s32 *, 0x18)), s16 *, 8) = (s16) ((s32) (sp2C << 0x18) >> 0x16);
                     M2C_FIELD((temp_a0_2 + M2C_FIELD(arg0, s32 *, 0x18)), s16 *, 0xA) = (s16) ((s32) (sp2D << 0x18) >> 0x16);
@@ -6044,7 +6044,7 @@ block_25:
                     D_800A9D04 = 0;
                 }
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) | 0x100);
-                func_8005EA74(0, 0x1E);
+                music_fade_out(0, 0x1E);
                 func_8007289C(&D_800D3720, 0x43, 0x7F, 0x64, NULL, 3);
                 if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
                     player_set_state(0x1A, arg3);
@@ -6753,7 +6753,7 @@ void func_80070D14(void *arg0) {
             }
         }
     }
-    func_8005EA30(var_fa0, 0x19);
+    music_fade_in(var_fa0, 0x19);
 }
 
 void func_80070DCC(void *arg0) {
@@ -6886,7 +6886,7 @@ void func_800710B8(void *arg0) {
         } else {
             var_a0 = (s32) temp_fv1 & 0xFF;
         }
-        func_8005EF7C(var_a0, 0x19);
+        music_restore(var_a0, 0x19);
     }
 }
 
@@ -6915,7 +6915,7 @@ void func_800711E4(void) {
 }
 
 void func_80071254(void *arg0) {
-    func_8005F0A8((s32) M2C_FIELD(arg0, f32 *, 8) & 0xFF);
+    music_draw_debug((s32) M2C_FIELD(arg0, f32 *, 8) & 0xFF);
 }
 
 void func_80071280(void *arg0) {

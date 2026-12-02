@@ -45,20 +45,20 @@ M2C_UNK player_table_init(void *);                      /* extern */
 M2C_UNK player_clear_powerups(void *, M2C_UNK);             /* extern */
 M2C_UNK player_state_init(void *);                      /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80059240();                            /* extern */
-M2C_UNK func_8005A0D8(s32 *);                       /* extern */
-M2C_UNK func_8005A83C(void *);                      /* extern */
-M2C_UNK func_8005D9B8(s16, s32 *);                  /* extern */
-M2C_UNK func_8005DCF4(s16);                         /* extern */
-M2C_UNK func_8005E590();                            /* extern */
-M2C_UNK func_8005E79C(u8);                          /* extern */
-M2C_UNK func_8005E820();                            /* extern */
-M2C_UNK func_8005E84C(s16, s32, void *, void *);    /* extern */
-M2C_UNK func_8005EA30(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EB40(M2C_UNK);                     /* extern */
-M2C_UNK func_8005EB58();                            /* extern */
-s8 func_8005EED0();                                 /* extern */
+M2C_UNK rail_reset();                            /* extern */
+M2C_UNK level_table_load_entry(s32 *);                       /* extern */
+M2C_UNK level_geo_init(void *);                      /* extern */
+M2C_UNK level_load_all(s16, s32 *);                  /* extern */
+M2C_UNK level_dma_load(s16);                         /* extern */
+M2C_UNK audio_boot();                            /* extern */
+M2C_UNK music_play_level(u8);                          /* extern */
+M2C_UNK music_stop();                            /* extern */
+M2C_UNK music_start_level(s16, s32, void *, void *);    /* extern */
+M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_set_track(M2C_UNK);                     /* extern */
+M2C_UNK music_update();                            /* extern */
+s8 music_pause();                                 /* extern */
 M2C_UNK func_80062EC0(void *, s32, f32 *);          /* extern */
 M2C_UNK func_80063044(void *, s16, u8, void *);     /* extern */
 M2C_UNK func_80063854(void *);                      /* extern */
@@ -537,7 +537,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s32 *, 0x48C) = 0;
     rumble_stop_all(D_800AF154);
     rumble_update();
-    func_80059240();
+    rail_reset();
     dialog_reset();
     timer_stop();
     D_800AF15D = 0;
@@ -612,7 +612,7 @@ s32 level_load(s16 arg0) {
     asset_cache_reset(D_800AF148);
     D_800E9EF8 = arg0;
     player_reset_lives(D_800AF148);
-    func_8005DCF4(arg0);
+    level_dma_load(arg0);
     var_a0 = 0;
     var_v1 = 0;
     do {
@@ -654,13 +654,13 @@ s32 level_load(s16 arg0) {
     anim_header_load(&D_800E9DA4, *(&D_800A8A04 + temp_a2), temp_a2 + &D_800A8A00);
     temp_s0 = &D_800E9DA4 - 0x14;
     heap_print_usage("Initialise Terrain        :");
-    func_8005D9B8(arg0, temp_s0);
+    level_load_all(arg0, temp_s0);
     M2C_FIELD(D_800AF148, f32 *, 0x30) = (f32) D_800EA07C;
     M2C_FIELD(D_800AF148, f32 *, 0x34) = (f32) D_800EA080;
     M2C_FIELD(D_800AF148, f32 *, 0x35C) = (f32) M2C_FIELD(D_800AF154, f32 *, 0x2F0);
     M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) D_800EA084;
     heap_snapshot();
-    func_8005A0D8(temp_s0);
+    level_table_load_entry(temp_s0);
     func_80075110(temp_s0);
     M2C_FIELD(D_800E9E50, s16 *, 0xC80) = 0;
     projectile_table_init();
@@ -671,7 +671,7 @@ s32 level_load(s16 arg0) {
         debug_menu_update();
     }
     func_80063854(D_800AF154);
-    func_8005A83C(D_800AF154);
+    level_geo_init(D_800AF154);
     heap_print_stats();
     temp_v0 = func_800753C8(0x02500840, 0, 0, 0x3F800000, 0, 0);
     D_800A87E8 = 0;
@@ -682,7 +682,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s16 *, 0x43E) = 0;
     M2C_FIELD(D_800AF154, s8 *, 0x620) = 0;
     func_80074D4C(0, D_800AF154);
-    func_8005E84C(arg0);
+    music_start_level(arg0);
     rumble_start_level(D_800AF154);
     switch (D_800D2794) {
     case 0:
@@ -776,10 +776,10 @@ void player_spawn_at(void *arg0) {
         temp_s0 = M2C_FIELD(arg0, void **, 0xC);
         if (M2C_FIELD(temp_s0, u8 *, 0x18) != 0xFF) {
             if (M2C_FIELD(temp_s0, u8 *, 2) & 8) {
-                if ((s8) M2C_FIELD(temp_s0, u8 *, 0x18) != func_8005EED0()) {
+                if ((s8) M2C_FIELD(temp_s0, u8 *, 0x18) != music_pause()) {
                     temp_s0_2 = osSetIntMask(1);
-                    func_8005E820();
-                    func_8005E79C(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x18));
+                    music_stop();
+                    music_play_level(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x18));
                     osSetIntMask(temp_s0_2);
                 }
                 temp_fv1_2 = (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x19);
@@ -797,10 +797,10 @@ void player_spawn_at(void *arg0) {
                         }
                     }
                 }
-                func_8005EA30(var_fa0, 0);
+                music_fade_in(var_fa0, 0);
                 func_80074DD0(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x1A));
             }
-            func_8005EA74(0x3F800000, 0x19);
+            music_fade_out(0x3F800000, 0x19);
         }
         D_800E03E0 = 0;
         temp_v0_2 = M2C_FIELD(arg0, void **, 0xC);
@@ -903,7 +903,7 @@ void level_restart(void *arg0) {
         } else {
             var_s4 = 0;
             level_load((s16) temp_a0);
-            func_8005E84C((s16) D_800E03E4);
+            music_start_level((s16) D_800E03E4);
         }
     }
     if (!(var_s1 & 0xFF)) {
@@ -937,7 +937,7 @@ void level_restart(void *arg0) {
             M2C_FIELD(D_800AF148, f32 *, 0x2A8) = (f32) -M2C_FIELD(var_s0, f32 *, 0x90);
             M2C_FIELD(D_800AF148, f32 *, 0x2AC) = (f32) -M2C_FIELD(var_s0, f32 *, 0x94);
             M2C_FIELD(D_800AF148, f32 *, 0x2B0) = (f32) -M2C_FIELD(var_s0, f32 *, 0x98);
-            func_8005E84C((s16) D_800E03E4, temp_a1, var_a2_2, var_a3_2);
+            music_start_level((s16) D_800E03E4, temp_a1, var_a2_2, var_a3_2);
             goto block_46;
         }
         var_s0 = NULL;
@@ -1065,7 +1065,7 @@ void game_thread_main(void) {
     osCreateMesgQueue(&D_800D40F4, &D_800D40F4 + 0x30, 1);
     osSetEventMesg(5, &D_800D40F4, 5);
     sched_init();
-    func_8005E590();
+    audio_boot();
     osViSetSpecialFeatures(2);
     D_800D2794 = 0;
     camera_apply_shake(0U, 0, 0);
@@ -1207,7 +1207,7 @@ block_54:
         }
         goto loop_6;
     case 4:
-        func_8005EA74(0, 0x1E);
+        music_fade_out(0, 0x1E);
         snd_stop_channel(3, 0x19);
         M2C_FIELD(&D_8000031C, s32 *, 0) = (s32) (M2C_FIELD(&D_8000031C, s32 *, 0) + 1);
         if (!(var_s6 & 0xFF)) {
@@ -1508,10 +1508,10 @@ loop_10:
         } while ((u32) var_s2_6 < (u16) M2C_FIELD(D_800AF154, u16 *, 0x174));
     }
     func_80063854(D_800AF154);
-    func_8005EA30(0x3F800000, 0);
-    func_8005EA74(0x3F800000, 0);
-    func_8005EB40(0x3F800000);
-    func_8005EB58();
+    music_fade_in(0x3F800000, 0);
+    music_fade_out(0x3F800000, 0);
+    music_set_track(0x3F800000);
+    music_update();
     func_80074D4C(0);
     timer_stop();
 }

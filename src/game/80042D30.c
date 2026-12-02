@@ -23,9 +23,9 @@ M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
 M2C_UNK player_hit_react(f32 *);                       /* extern */
 M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 s32 player_is_invulnerable(f32 *);                           /* extern */
-M2C_UNK func_80055A14(f32 *);                       /* extern */
-M2C_UNK func_80058D3C(f32 *, s32, s32, s32, s32, f32); /* extern */
-M2C_UNK func_8005924C(M2C_UNK);                     /* extern */
+M2C_UNK spline_eval_clamped(f32 *);                       /* extern */
+M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32); /* extern */
+M2C_UNK rail_get_state(M2C_UNK);                     /* extern */
 s32 func_80071924();                                /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, s32, s32, void *, s32); /* extern */
 M2C_UNK func_80072C8C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */

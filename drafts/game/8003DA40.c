@@ -3338,7 +3338,7 @@ s32 debug_get_flag(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK func_8005EB58();                            /* extern */
+M2C_UNK music_update();                            /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
 extern f32 D_800D3BEC;
 extern f32 D_800D3BF0;
@@ -3363,7 +3363,7 @@ s32 debug_toggle_music(s32 arg0, f32 *arg2) {
     D_800D3C10 = 0;
     D_800D3BF8 = temp_fv0;
     D_800D3C0C = temp_fv0;
-    func_8005EB58();
+    music_update();
     snd_set_volume(D_800A9CB8, (s32) (D_800D3C0C * 127.0f));
     return arg0;
 }

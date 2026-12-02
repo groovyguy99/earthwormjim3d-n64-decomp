@@ -5,8 +5,8 @@ M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *); /* extern */
 M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK player_set_anim(void *, u8, u16);             /* extern */
-M2C_UNK func_80059D50(void *, void *);              /* extern */
-M2C_UNK func_8005A08C(void *, void *);              /* extern */
+M2C_UNK level_table_find(void *, void *);              /* extern */
+M2C_UNK level_table_get(void *, void *);              /* extern */
 M2C_UNK func_800707D0(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK func_8007149C(void *, s32, u16 *);          /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */

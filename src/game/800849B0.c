@@ -48,20 +48,20 @@ M2C_UNK player_table_init(void *);                      /* extern */
 M2C_UNK player_clear_powerups(void *, M2C_UNK);             /* extern */
 M2C_UNK player_state_init(void *);                      /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80059240();                            /* extern */
-M2C_UNK func_8005A0D8(s32 *);                       /* extern */
-M2C_UNK func_8005A83C(void *);                      /* extern */
-M2C_UNK func_8005D9B8(s16, s32 *);                  /* extern */
-M2C_UNK func_8005DCF4(s16);                         /* extern */
-M2C_UNK func_8005E590();                            /* extern */
-M2C_UNK func_8005E79C(u8);                          /* extern */
-M2C_UNK func_8005E820();                            /* extern */
-M2C_UNK func_8005E84C(s16, s32, void *, void *);    /* extern */
-M2C_UNK func_8005EA30(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005EB40(M2C_UNK);                     /* extern */
-M2C_UNK func_8005EB58();                            /* extern */
-s8 func_8005EED0();                                 /* extern */
+M2C_UNK rail_reset();                            /* extern */
+M2C_UNK level_table_load_entry(s32 *);                       /* extern */
+M2C_UNK level_geo_init(void *);                      /* extern */
+M2C_UNK level_load_all(s16, s32 *);                  /* extern */
+M2C_UNK level_dma_load(s16);                         /* extern */
+M2C_UNK audio_boot();                            /* extern */
+M2C_UNK music_play_level(u8);                          /* extern */
+M2C_UNK music_stop();                            /* extern */
+M2C_UNK music_start_level(s16, s32, void *, void *);    /* extern */
+M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK music_set_track(M2C_UNK);                     /* extern */
+M2C_UNK music_update();                            /* extern */
+s8 music_pause();                                 /* extern */
 M2C_UNK func_80062EC0(void *, s32, f32 *);          /* extern */
 M2C_UNK func_80063044(void *, s16, u8, void *);     /* extern */
 M2C_UNK func_80063854(void *);                      /* extern */

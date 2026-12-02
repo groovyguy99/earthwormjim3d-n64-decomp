@@ -33,10 +33,10 @@ M2C_UNK player_swing_update(void **, void *, void *);     /* extern */
 M2C_UNK player_set_anim(void **, M2C_UNK);            /* extern */
 M2C_UNK player_get_state(M2C_UNK, void **);            /* extern */
 M2C_UNK player_set_state(M2C_UNK, void **);            /* extern */
-M2C_UNK func_8005E79C(M2C_UNK);                     /* extern */
-M2C_UNK func_8005EA74(M2C_UNK, s32);                /* extern */
-M2C_UNK func_8005EE60();                            /* extern */
-void *func_8006079C(u8);                            /* extern */
+M2C_UNK music_play_level(M2C_UNK);                     /* extern */
+M2C_UNK music_fade_out(M2C_UNK, s32);                /* extern */
+M2C_UNK music_reset();                            /* extern */
+void *level_check_kill_plane(u8);                            /* extern */
 M2C_UNK func_80062EC0(void *, void *, f32 *);       /* extern */
 M2C_UNK func_80063044(M2C_UNK *, s16, s32, void *); /* extern */
 M2C_UNK func_800635A8(void *, void *, M2C_UNK);     /* extern */
@@ -1175,7 +1175,7 @@ block_60:
             }
             if (M2C_FIELD(arg0, u8 *, 0x35) == 0x28) {
                 func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(*M2C_FIELD(D_800AF148, void ***, 0x48C), void **, 0xB8), s16 *, 0x28), 1, D_800AF154);
-                func_8005EA74(0, 0x14);
+                music_fade_out(0, 0x14);
                 if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0x14) {
                     func_800747CC(&D_800D3720, 0xD7, D_800AF148, 1);
                     func_8007289C(&D_800D3720, 0xE8U, 0x7F, 0x9B, D_800AF148, 1);
@@ -1800,8 +1800,8 @@ void player_update(void *arg0, void *arg1) {
             snd_set_volume(temp_v0_3, (s32) ((M2C_FIELD(arg1, f32 *, 0xC) * 30.0f) + 50.0f));
         }
         if (M2C_FIELD(&D_800A6E30, u8 *, 2) != 0) {
-            func_8005E79C(0xE);
-            func_8005EE60();
+            music_play_level(0xE);
+            music_reset();
         }
         M2C_FIELD(&D_800A6E30, u8 *, 2) = 0U;
     } else {
@@ -5581,7 +5581,7 @@ void collision_handle_hazard(void *arg0) {
     } else {
         var_s1 = 0;
         temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), s16 *, 8);
-        temp_s2 = func_8006079C(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 1));
+        temp_s2 = level_check_kill_plane(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 1));
         if (temp_v1 == 1) {
             player_set_state(3, D_800AF148);
             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
@@ -5611,7 +5611,7 @@ void collision_handle_hazard(void *arg0) {
             }
         }
         if (var_a1 != 0) {
-            func_8005EA74(0, var_a1);
+            music_fade_out(0, var_a1);
         }
         D_800E03E2 = 1;
         D_800E9CAC = 1.0f;

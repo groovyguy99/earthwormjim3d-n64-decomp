@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_8005F3E0(s32 arg0, s32 arg1, s32 arg2) {
+s32 texanim_stub_a(s32 arg0, s32 arg1, s32 arg2) {
     s16 var_t1;
     s16 var_v0;
     s32 temp_a0;
@@ -29,21 +29,21 @@ s32 func_8005F3E0(s32 arg0, s32 arg1, s32 arg2) {
     return var_t2;
 }
 
-s32 func_8005F470(s32 *arg0) {
+s32 texanim_stub_b(s32 *arg0) {
     if (arg0 != NULL) {
         return (*arg0 & 0xE0000000) == 0x20000000;
     }
     return 0;
 }
 
-s32 func_8005F49C(s32 *arg0) {
+s32 texanim_set_a(s32 *arg0) {
     if (arg0 != NULL) {
         return (*arg0 & 0xE1000000) == 0x01000000;
     }
     return 0;
 }
 
-s32 func_8005F4C8(u32 *arg0) {
+s32 texanim_set_b(u32 *arg0) {
     s32 var_v1;
     u32 temp_a0;
 
@@ -62,7 +62,7 @@ s32 heap_reserve(s32, s32);                        /* extern */
 void *heap_reserve_aligned(M2C_UNK);                       /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 
-void *func_8005F500(void *arg1) {
+void *texanim_build(void *arg1) {
     M2C_UNK sp10;
     f32 sp98;
     s32 spA4;
@@ -331,7 +331,7 @@ void *func_8005F500(void *arg1) {
 
 void *heap_reserve(M2C_UNK);                       /* extern */
 
-void func_8005FE88(void *arg0, void *arg1) {
+void texanim_alloc(void *arg0, void *arg1) {
     s16 temp_v0;
     s16 temp_v0_2;
     s8 var_v0;
@@ -444,7 +444,7 @@ block_19:
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 
-void func_800601C4(void *arg0) {
+void level_calc_normals(void *arg0) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -515,12 +515,12 @@ void func_800601C4(void *arg0) {
     }
 }
 
-/* m2c failed on func_800603C4:  */
+/* m2c failed on level_calc_edges:  */
 
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void *func_8006079C(s32 arg0) {
+void *level_check_kill_plane(s32 arg0) {
     s32 var_a2;
     s32 var_a3;
     s32 var_t0;
