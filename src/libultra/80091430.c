@@ -57,4 +57,8 @@ void func_80091BBC(s32 *arg0, s32 arg1, s32 arg2) {
     arg0[7] = arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091C18);
+void func_80091C18(s32 *arg0) {
+    ((void (*)(void *, void *, void *, s32))func_80093530)(arg0, &func_80094510, &func_800945B8, 3);
+    arg0[5] = 0;
+    arg0[6] = 1;
+}

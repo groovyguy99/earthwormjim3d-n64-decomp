@@ -1,6 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+void func_80097624();
 s32 func_80090590(s32);                             /* extern */
 M2C_UNK func_80096A90(void *, void *, M2C_UNK);     /* extern */
 s32 func_80096C00(void *, s32 *, M2C_UNK);          /* extern */
@@ -27,7 +29,6 @@ void func_8009724C(void *arg0);                     /* static */
 void func_8009734C(void *arg0);                     /* static */
 void func_80097474(void *arg0);                     /* static */
 s32 func_80097558(void *arg1, void *);              /* static */
-void func_80097624(void *arg0, s32 arg1);           /* static */
 void func_8009767C(void *arg0, M2C_UNK *arg1, s32 arg2); /* static */
 void func_80097758(void *arg0);                     /* static */
 s32 func_80097790(void *arg0, M2C_UNK **arg1, s32 *arg2, s32 arg3); /* static */
@@ -74,7 +75,30 @@ s32 func_80097504(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097558);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_80097624);
+void func_80097624(void *arg0, M2C_UNK *arg1) {
+    M2C_UNK *temp_v0;
+
+    if (M2C_FIELD(arg1, s32 *, 0x10) == 2) {
+        temp_v0 = M2C_FIELD(arg0, M2C_UNK **, 0x26C);
+        if (temp_v0 != NULL) {
+            *temp_v0 = arg1;
+        } else {
+            M2C_FIELD(arg0, M2C_UNK **, 0x264) = arg1;
+        }
+        M2C_FIELD(arg0, M2C_UNK **, 0x26C) = arg1;
+        M2C_FIELD(arg0, s32 *, 0x280) = 1;
+    } else {
+        temp_v0 = M2C_FIELD(arg0, M2C_UNK **, 0x270);
+        if (temp_v0 != NULL) {
+            *temp_v0 = arg1;
+        } else {
+            M2C_FIELD(arg0, M2C_UNK **, 0x268) = arg1;
+        }
+        M2C_FIELD(arg0, M2C_UNK **, 0x270) = arg1;
+    }
+    M2C_FIELD(arg1, M2C_UNK **, 0) = NULL;
+    M2C_FIELD(arg1, s32 *, 4) = (s32) (M2C_FIELD(arg1, s32 *, 8) & 3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", func_8009767C);
 

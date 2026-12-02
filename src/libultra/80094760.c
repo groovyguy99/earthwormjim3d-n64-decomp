@@ -46,7 +46,11 @@ M2C_UNK *func_80094BDC(void) {
     return var_v1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094C08);
+void func_80094C08(s32 *arg0) {
+    u8 *p = (u8 *)D_800AF810;
+    *arg0 = *(s32 *)(p + 0x2C);
+    *(s32 **)(p + 0x2C) = arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094C20);
 
