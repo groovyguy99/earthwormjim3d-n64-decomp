@@ -8,8 +8,8 @@ u32 osSetIntMask(u32);
 
 void __scAppendList();
 M2C_UNK osCreateMesgQueue(void *, void *, M2C_UNK);     /* extern */
-s32 osRecvMesg(void *, s32 *, M2C_UNK);          /* extern */
-M2C_UNK osSendMesg(s32, void *, M2C_UNK, u32);   /* extern */
+s32 osRecvMesg(void *, void *, s32);
+s32 osSendMesg(void *, void *, s32);
 M2C_UNK osSetEventMesg(M2C_UNK, void *, M2C_UNK);    /* extern */
 M2C_UNK osCreateThread(void *, M2C_UNK, void (*)(void *), void *, s32, s32); /* extern */
 M2C_UNK osStartThread(void *);                      /* extern */
@@ -28,7 +28,20 @@ M2C_UNK osSpTaskYield(void *);                      /* extern */
 s32 osSpTaskYielded(void *);                          /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
 void __scMain(void *arg0);                     /* static */
-void __scHandleRetrace(void *arg0);                     /* static */
+typedef struct ScRtClient { struct ScRtClient *next; void *msgQ; } ScRtClient;
+typedef struct {
+    s16 retraceMsg;
+    u8 pad0[0x76];
+    u8 cmdQ[0x1E8];
+    ScRtClient *clientList;
+    u8 pad1[0x10];
+    void *curRSPTask;
+    void *curRDPTask;
+    s32 frameCount;
+    s32 doAudio;
+} ScRtSched;
+
+void __scHandleRetrace(ScRtSched *arg0);                     /* static */
 void __scHandleRSP(void *arg0);                     /* static */
 void __scHandleRDP(void *arg0);                     /* static */
 s32 __scTaskComplete(void *arg1, void *);              /* static */
@@ -78,7 +91,30 @@ s32 osScGetCmdQ(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scMain);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scHandleRetrace);
+
+void __scHandleRetrace(ScRtSched *sc) {
+    void *rspTask;
+    ScRtClient *client;
+    s32 state;
+    void *sp = 0;
+    void *dp = 0;
+
+    sc->frameCount++;
+    while (osRecvMesg(&sc->cmdQ, &rspTask, 0) != -1) {
+        __scAppendList(sc, rspTask);
+    }
+    if (sc->doAudio && sc->curRSPTask) {
+        __scYield(sc);
+    } else {
+        state = ((sc->curRSPTask == 0) << 1) | (sc->curRDPTask == 0);
+        if (__scSchedule(sc, &sp, &dp, state) != state) {
+            __scExec(sc, sp, dp);
+        }
+    }
+    for (client = sc->clientList; client != 0; client = client->next) {
+        osSendMesg(client->msgQ, sc, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scHandleRSP);
 
