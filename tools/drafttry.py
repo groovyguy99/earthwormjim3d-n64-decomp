@@ -43,11 +43,13 @@ else:
 cfile = f"{W}/try_{args.func}.c"
 open(cfile, "w").write(src + "\n")
 sc.ERRORS = []
-blob = sc.build(args.cc, args.opt, cfile)
+blob = sc.build(args.cc, args.opt, cfile, int(args.func[5:13], 16))
 if blob is None:
     print("COMPILE ERROR"); print("\n".join(sc.ERRORS[-1][1])); sys.exit(2)
 info = sc.asm_info_one(args.func)
 rom, size, masks = info
+if sc.LAST_LINKED:
+    masks = [0xFFFFFFFF] * (size // 4)
 orig = sc.ROM[rom:rom + size]
 blob = blob.rstrip(b"\0")
 blob += b"\0" * ((-len(blob)) % 4)

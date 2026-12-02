@@ -370,7 +370,12 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E178);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E2A8);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E3A4);
+void *func_8008E3A4(void *arg0, u8 *arg1) {
+    u8 v = *arg1;
+    M2C_FIELD(arg0, s16 *, 0xB2) = 0;
+    M2C_FIELD(arg0, s16 *, 0xB4) = v;
+    return arg1 + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E3B8);
 
@@ -444,7 +449,12 @@ s32 func_8008E710(void *arg0, s32 arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E71C);
+void *func_8008E71C(void *arg0, u8 *arg1) {
+    u8 v = *arg1;
+    M2C_FIELD(arg0, s8 *, 0xD2) = 0;
+    M2C_FIELD(arg0, u8 *, 0xD3) = v;
+    return arg1 + 1;
+}
 
 void *func_8008E730(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s8 *, 0xBD) = (s8) ((u8) *arg1 >> 1);

@@ -25,6 +25,7 @@ ERRORS = None
 LAST_ERR = ""
 FIXED = {}
 LAST_RODATA = False
+LAST_LINKED = False
 PRELUDE = (
         "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\n#include \"ultra_stub.h\"\n")
 NEAR = {}
@@ -155,7 +156,7 @@ def autofix(header, body, err):
     return h if changed else None
 
 
-def build(cc, opt, cfile):
+def build(cc, opt, cfile, vaddr=None):
     sfile = cfile[:-2] + ".s"
     ofile = cfile[:-2] + ".o"
     ccdir = f"{ROOT}/tools/compilers/{cc}"
@@ -176,8 +177,44 @@ def build(cc, opt, cfile):
     h = subprocess.run(f"mips-linux-gnu-objdump -h {ofile}", shell=True, capture_output=True, text=True).stdout
     global LAST_RODATA
     LAST_RODATA = any(re.match(r"\s*\d+\s+\.(rodata|data)\S*\s+0*[1-9a-f]", l) for l in h.splitlines())
+    global LAST_LINKED
+    LAST_LINKED = False
+    if vaddr is not None:
+        und = subprocess.run(f"mips-linux-gnu-nm -u {ofile}", shell=True, capture_output=True, text=True).stdout.split()
+        und = [u for u in und if u != "U"]
+        defs = []
+        ok = True
+        for u in und:
+            m = re.fullmatch(r"(?:D|func|jtbl)_([0-9A-F]{8})", u)
+            if not m:
+                ok = False
+                break
+            defs.append(f"--defsym={u}=0x{m.group(1)}")
+        if ok:
+            r = subprocess.run(["mips-linux-gnu-ld", "-EB", "-Ttext", hex(vaddr & ~0xF), "-e", "0", "--no-check-sections",
+                                "-o", ofile + ".elf", ofile] + defs, capture_output=True, text=True)
+            if r.returncode == 0:
+                ofile += ".elf"
+                LAST_LINKED = True
     subprocess.run(f"mips-linux-gnu-objcopy -O binary -j .text {ofile} {ofile}.bin", shell=True)
-    return open(f"{ofile}.bin", "rb").read()
+    data = open(f"{ofile}.bin", "rb").read()
+    if LAST_LINKED and vaddr & 0xF:
+        # the function was compiled as if at an aligned address; relink so its first
+        # instruction sits exactly at vaddr by prepending padding in the section
+        pad = vaddr & 0xF
+        s2 = sfile + ".pad.s"
+        src = open(sfile).read()
+        open(s2, "w").write(re.sub(r"(\.text\s*\n)", r"\1\t.space " + str(pad) + "\n", src, count=1))
+        r = subprocess.run(f"mips-linux-gnu-as -march=vr4300 -mabi=32 -mtune=vr4300 -G 0 -no-pad-sections -o {ofile}.p.o {s2}",
+                           shell=True, capture_output=True, text=True)
+        r = subprocess.run(["mips-linux-gnu-ld", "-EB", "-Ttext", hex(vaddr & ~0xF), "-e", "0", "--no-check-sections",
+                            "-o", ofile + ".p.elf", ofile + ".p.o"] + defs, capture_output=True, text=True)
+        if r.returncode:
+            LAST_LINKED = False
+            return data
+        subprocess.run(f"mips-linux-gnu-objcopy -O binary -j .text {ofile}.p.elf {ofile}.bin", shell=True)
+        data = open(f"{ofile}.bin", "rb").read()[pad:]
+    return data
 
 
 def main():
@@ -221,7 +258,7 @@ def main():
         rom, size, masks = info[name]
         orig = ROM[rom:rom + size]
         for k, (cc, opt) in configs.items():
-            blob = build(cc, opt, cfile)
+            blob = build(cc, opt, cfile, int(name[5:13], 16))
             hdr = header
             for _ in range(3):
                 if blob is not None:
@@ -231,7 +268,7 @@ def main():
                     break
                 hdr = nh
                 open(cfile, "w").write(hdr + "\n" + body + "\n")
-                blob = build(cc, opt, cfile)
+                blob = build(cc, opt, cfile, int(name[5:13], 16))
                 if blob is not None:
                     FIXED[name] = hdr
             if blob is None:
@@ -241,6 +278,7 @@ def main():
             got = blob[:size]
             if len(blob.rstrip(b"\0")) <= size and len(blob) >= size - 8:
                 results[k][2] += 1
+            masks = [0xFFFFFFFF] * (size // 4) if LAST_LINKED else info[name][2]
             padded = len(blob) < size and len(blob) % 4 == 0 and orig[len(blob):] == b"\0" * (size - len(blob))
             cmp_n = len(blob) // 4 if padded else size // 4
             ok = (len(got) == size or padded) and all(
