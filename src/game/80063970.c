@@ -645,7 +645,11 @@ void func_80070FF8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071008);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_800710B8);
+void func_800710B8(void *arg0) {
+    if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0xE) {
+        func_8005EF7C((u8)M2C_FIELD(arg0, f32 *, 8), 0x19);
+    }
+}
 
 void func_80071138(void) {
     D_800E96E2 = 1;
