@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+void func_80074D4C(s32 arg0);                       /* static */
+
 void func_80073F5C();
 M2C_UNK func_8005E7E8();                            /* extern */
 M2C_UNK func_8005E820();                            /* extern */
@@ -24,7 +26,6 @@ f64 func_800A2190(f64, f32);                        /* extern */
 s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
 s32 func_80072C8C(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
 void func_800747CC(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
-void func_80074D4C(s32 arg0);                       /* static */
 extern M2C_UNK D_800A9F00;
 extern M2C_UNK D_800A9F04;
 extern M2C_UNK D_800A9F08;
@@ -64,7 +65,15 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071E68);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072088);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800724A0);
+void func_800724A0(s32 *arg0, s32 arg1, s32 arg2) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (arg0[i * 10 + 3] == arg1) {
+            arg0[i * 10 + 3] = arg2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800724C8);
 
@@ -174,7 +183,24 @@ void func_80074D14(void *arg0, s32 arg1) {
     func_8005E84C(arg1 & 0xFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074D4C);
+void func_80074D4C(s32 arg0) {
+    if (arg0 != D_800C63A0) {
+        D_800C63A0 = arg0;
+        switch (arg0) {
+            case 0:
+                D_80100768 = 0;
+                break;
+            case 5:
+                D_80100768 = 0x32;
+                break;
+            default:
+                D_80100768 = 0x7F;
+                break;
+        }
+        while (func_8008BEE0(arg0) == 0) {
+        }
+    }
+}
 
 static __inline__ int inline_fn_func_80074DBC(u8 arg0)
 {

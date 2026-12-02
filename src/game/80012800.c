@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+void func_8001DB54();
+
 void func_8001DB84();
 
 void func_80017FD8();
@@ -130,7 +132,6 @@ void func_8001C0D4(f32 **arg0, f32 **arg1, f32 *arg3); /* static */
 void func_8001C720(f32 **arg0, f32 **arg1);         /* static */
 void func_8001CAF0(f32 **arg0, f32 **arg1);         /* static */
 void func_8001D180(f32 **arg0, f32 **arg1);         /* static */
-void func_8001DB54(f32 **arg1, f32 **);             /* static */
 void func_8001DBB0(f32 **arg0, f32 **arg1);         /* static */
 void func_8001E50C(f32 **arg0, f32 **arg1);         /* static */
 void func_8001E9F0(f32 **arg0, f32 **arg1);         /* static */
@@ -338,7 +339,9 @@ void func_8001D154(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001D180);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_8001DB54);
+void func_8001DB54(s32 arg0, s32 arg1) {
+    ((void (*)(s32, s32, s32, s32, s32, s32))func_800233A8)(arg0, 0x11, arg1, 5, 5, 0);
+}
 
 void func_8001DB84(s32 arg0, s32 arg1) {
     ((void (*)(s32, s32, s32, s32, s32, s32))func_800233A8)(arg0, 0x12, arg1, 0, 0, 0);
