@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
-s32 ai_anim_set_attack(M2C_UNK);                         /* extern */
+s32 ai_anim_frame_reached(M2C_UNK);                         /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 s32 player_collect_item(void *, s16);                     /* extern */

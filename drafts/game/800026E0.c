@@ -2,7 +2,7 @@
 
 s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
-s32 ai_anim_set_attack(M2C_UNK);                         /* extern */
+s32 ai_anim_frame_reached(M2C_UNK);                         /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 s32 player_collect_item(void *, s16);                     /* extern */
@@ -707,7 +707,7 @@ void ai_attack_update(void *arg0) {
     u16 temp_t0;
     u16 var_a1;
 
-    if ((M2C_FIELD(arg0, u16 *, 0x13C) == 1) && (ai_anim_set_attack(1) & 0xFF)) {
+    if ((M2C_FIELD(arg0, u16 *, 0x13C) == 1) && (ai_anim_frame_reached(1) & 0xFF)) {
         temp_t0 = M2C_FIELD(arg0, u16 *, 0x13A);
         switch (temp_t0) {                          /* irregular */
         case 2:

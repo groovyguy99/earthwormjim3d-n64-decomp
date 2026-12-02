@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+typedef struct { u8 pad[4]; u16 x4; u8 pad2[0x124 - 6]; } AiAnimE;
+typedef struct { u8 pad[0xD8]; AiAnimE *anims; u8 pad2[0x13A - 0xDC]; u16 cur; u16 frame; u8 pad3[2]; u8 count; } AiObjA;
 M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, s32, f32, void *, void *, s32); /* extern */
 M2C_UNK char_anim_load();                            /* extern */
 M2C_UNK char_anim_dma_load(s32);                         /* extern */
@@ -75,7 +78,20 @@ INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_update_bones);
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_stub);
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", ai_anim_set_attack);
+s32 ai_anim_frame_reached(AiObjA *o, u16 arg1) {
+    u16 lo;
+    u16 hi;
+    if (o->frame < o->count) {
+        AiAnimE *a = o->anims;
+        a += o->cur;
+        lo = o->frame + a->x4;
+        hi = a->x4 + arg1;
+    } else {
+        lo = o->frame;
+        hi = arg1;
+    }
+    return (o->count < hi) & (lo >= hi);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_play);
 

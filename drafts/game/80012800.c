@@ -47,7 +47,7 @@ s32 dialog_is_open(f32 **);                          /* extern */
 void *asset_table_lookup(s32);                           /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32); /* extern */
-s32 ai_anim_set_attack(f32 *, M2C_UNK);                  /* extern */
+s32 ai_anim_frame_reached(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK char_anim_play(M2C_UNK, f32 *);              /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK char_anim_get_speed(f32, f32 *, f32 *);           /* extern */
@@ -4091,7 +4091,7 @@ void enemy_ai_22(f32 **arg0, f32 **arg1) {
         break;
     case 7:
         char_anim_play(0xB, temp_s1);
-        if (ai_anim_set_attack(temp_s1, 1) & 0xFF) {
+        if (ai_anim_frame_reached(temp_s1, 1) & 0xFF) {
             temp_v0_3 = M2C_FIELD(arg0, u16 *, 0xAE) - 1;
             M2C_FIELD(arg0, u16 *, 0xAE) = temp_v0_3;
             if (temp_v0_3 & 0xFFFF) {
@@ -4117,7 +4117,7 @@ block_15:
         break;
     case 18:
         char_anim_play(0xB, temp_s1);
-        if (ai_anim_set_attack(temp_s1, 9) & 0xFF) {
+        if (ai_anim_frame_reached(temp_s1, 9) & 0xFF) {
             char_anim_play(3, temp_s1);
             ai_set_state(arg0, 4);
             M2C_FIELD(arg0, u16 *, 0xAE) = (u16) M2C_FIELD(arg1, u16 *, 0xC);
@@ -4127,7 +4127,7 @@ block_15:
         }
         break;
     case 4:
-        if (ai_anim_set_attack(temp_s1, 0xB) & 0xFF) {
+        if (ai_anim_frame_reached(temp_s1, 0xB) & 0xFF) {
             temp_v0_4 = M2C_FIELD(arg0, u16 *, 0xAE) - 1;
             M2C_FIELD(arg0, u16 *, 0xAE) = temp_v0_4;
             if (temp_v0_4 & 0xFFFF) {

@@ -577,7 +577,7 @@ s32 char_anim_stub(void *arg0) {
     return 1;
 }
 
-s32 ai_anim_set_attack(void *arg0, s32 arg1) {
+s32 ai_anim_frame_reached(void *arg0, s32 arg1) {
     s32 var_a0;
     u16 temp_a3;
     u16 temp_v0;

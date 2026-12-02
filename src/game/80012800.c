@@ -56,7 +56,7 @@ s32 dialog_is_open(f32 **);                          /* extern */
 void *asset_table_lookup(s32);                           /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32); /* extern */
-s32 ai_anim_set_attack(f32 *, M2C_UNK);                  /* extern */
+s32 ai_anim_frame_reached(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK char_anim_play(M2C_UNK, f32 *);              /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK char_anim_get_speed(f32, f32 *, f32 *);           /* extern */
