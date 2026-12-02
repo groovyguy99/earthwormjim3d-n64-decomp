@@ -1,5 +1,30 @@
 #include "common.h"
 
+#include "m2c_macros.h"
+M2C_UNK func_80093530(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+void *func_800946D0(M2C_UNK, M2C_UNK, M2C_UNK, u8, s32); /* extern */
+extern M2C_UNK D_800AF560;
+extern M2C_UNK D_800AF5C8;
+extern M2C_UNK D_800AF650;
+extern M2C_UNK D_800AF678;
+extern M2C_UNK D_800AF6A0;
+extern M2C_UNK D_800AF6C8;
+extern M2C_UNK func_80091C60;
+extern M2C_UNK func_80092440;
+extern M2C_UNK func_80092770;
+extern M2C_UNK func_8009284C;
+extern M2C_UNK func_80092880;
+extern M2C_UNK func_80092D80;
+extern M2C_UNK func_80093550;
+extern M2C_UNK func_80093690;
+extern M2C_UNK func_800936C0;
+extern M2C_UNK func_800938AC;
+extern M2C_UNK func_80093970;
+extern M2C_UNK func_80093CE4;
+extern M2C_UNK func_80093CF8;
+extern M2C_UNK func_80094510;
+extern M2C_UNK func_800945B8;
+
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091430);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_800914D4);
@@ -10,8 +35,18 @@ INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091A24);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091AD4);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091B60);
+void func_80091B60(s32 *arg0, s32 arg1, s32 arg2) {
+    ((void (*)(void *, void *, void *, s32))func_80093530)(arg0, &func_80092770, &func_8009284C, 6);
+    arg0[5] = 0;
+    arg0[6] = arg2;
+    arg0[7] = arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091BBC);
+void func_80091BBC(s32 *arg0, s32 arg1, s32 arg2) {
+    ((void (*)(void *, void *, void *, s32))func_80093530)(arg0, &func_80093550, &func_80093690, 7);
+    arg0[5] = 0;
+    arg0[6] = arg2;
+    arg0[7] = arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", func_80091C18);
