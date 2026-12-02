@@ -47,6 +47,14 @@ extern s32 D_800AF864;
 extern s32 D_800AF868;
 extern s32 D_800AF86C;
 extern M2C_UNK D_800AF8D0;
+typedef struct ScMClient { struct ScMClient *next; void *msgQ; } ScMClient;
+typedef struct {
+    u8 pad0[0x20];
+    s16 prenmiMsg;
+    u8 pad1[0x1E];
+    u8 interruptQ[0x220];
+    ScMClient *clientList;
+} ScMSched;
 typedef struct ScHTask {
     struct ScHTask *next;
     u32 state;
@@ -156,7 +164,31 @@ s32 osScGetCmdQ(s32 arg0) {
     return arg0 + 0x78;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scMain);
+void __scMain(void *arg) {
+    s32 msg;
+    ScMSched *sc = (ScMSched *)arg;
+    ScMClient *client;
+
+    while (1) {
+        osRecvMesg(&sc->interruptQ, &msg, 1);
+        switch (msg) {
+        case 666:
+            __scHandleRetrace(sc);
+            break;
+        case 667:
+            __scHandleRSP(sc);
+            break;
+        case 668:
+            __scHandleRDP(sc);
+            break;
+        case 669:
+            for (client = sc->clientList; client != 0; client = client->next) {
+                osSendMesg(client->msgQ, &sc->prenmiMsg, 0);
+            }
+            break;
+        }
+    }
+}
 
 
 void __scHandleRetrace(ScRtSched *sc) {
