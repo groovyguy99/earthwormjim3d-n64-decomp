@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 M2C_UNK bitwriter_put(s16 **, u8, M2C_UNK);         /* extern */
 u16 bitwriter_init(s16 **, M2C_UNK);                 /* extern */
-s32 osMotorInit(M2C_UNK *, s32, s16 *);           /* extern */
+s32 osEepromRead(M2C_UNK *, s32, s16 *);           /* extern */
 M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *);       /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
 extern s16 D_800C6180;

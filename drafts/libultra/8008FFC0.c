@@ -11,7 +11,7 @@ extern s8 D_800E0260;
 extern s32 D_800E029C;
 extern s8 D_800E0D68;
 
-u32 osMotorInit(s32 arg0, s32 arg1, u8 *arg2) {
+u32 osEepromRead(s32 arg0, s32 arg1, u8 *arg2) {
     u16 sp10;
     M2C_UNK sp18;
     u8 sp1C;
