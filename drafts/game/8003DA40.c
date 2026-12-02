@@ -8,7 +8,7 @@ static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
 
-void func_8003DA40(void **arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
+void obj_draw_model_simple(void **arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
     void *temp_a0;
     void *temp_s2;
     void *temp_v0;
@@ -35,14 +35,14 @@ void func_8003DA40(void **arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
 }
 
 s32 cutscene_allows_camera(u8, u16, M2C_UNK *);              /* extern */
-M2C_UNK func_8003DDBC(s32, M2C_UNK, M2C_UNK *, s32); /* extern */
+M2C_UNK trigger_eval_volume(s32, M2C_UNK, M2C_UNK *, s32); /* extern */
 extern M2C_UNK D_800C6810;
 extern M2C_UNK D_800DFB18;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK D_800BCD40;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800BCDF0;                          /* unable to generate initializer: unknown type */
 
-void func_8003DB50(s32 arg0, M2C_UNK arg1) {
+void trigger_check_camera(s32 arg0, M2C_UNK arg1) {
     u16 temp_a1;
     u8 temp_a0;
     void *temp_s0;
@@ -57,10 +57,10 @@ void func_8003DB50(s32 arg0, M2C_UNK arg1) {
 
         }
     }
-    func_8003DDBC(arg0, arg1, &D_800DFB18, M2C_FIELD(temp_s0, s32 *, 0x18));
+    trigger_eval_volume(arg0, arg1, &D_800DFB18, M2C_FIELD(temp_s0, s32 *, 0x18));
 }
 
-M2C_UNK func_8003DDBC(s32, void *, s32);            /* extern */
+M2C_UNK trigger_eval_volume(s32, void *, s32);            /* extern */
 extern M2C_UNK D_800C6810;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK D_800BCD40;                          /* unable to generate initializer: unknown type */
@@ -285,7 +285,7 @@ static u8 D_800BD181[0x8F] = {
     0,
 };
 
-void func_8003DC6C(s32 arg0) {
+void trigger_check_zone(s32 arg0) {
     s32 var_a3;
     u16 temp_a2;
     u16 temp_v1;
@@ -315,7 +315,7 @@ block_7:
 block_8:
         var_a2 = D_800AF148 + 0x520;
     }
-    func_8003DDBC(arg0, var_a2, var_a3 + (M2C_FIELD(D_800AF148, u16 *, 0x56E) * M2C_FIELD(temp_t0, u16 *, 0xC) * 0x10));
+    trigger_eval_volume(arg0, var_a2, var_a3 + (M2C_FIELD(D_800AF148, u16 *, 0x56E) * M2C_FIELD(temp_t0, u16 *, 0xC) * 0x10));
 }
 
 void *model_table_lookup(f32, f32, s32, s16, void *, s16 *); /* extern */
@@ -2445,7 +2445,7 @@ static s16 D_800A7500[0x840] = {
 };
 static f32 *D_800AF148 = &D_800C6810;
 
-void func_8003DDBC(void **arg0, M2C_UNK arg1, f32 *arg2, void *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7) {
+void trigger_eval_volume(void **arg0, M2C_UNK arg1, f32 *arg2, void *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7) {
     f32 sp10;
     f32 sp34;
     f32 sp40;
@@ -2809,7 +2809,7 @@ loop_9:
 
 void *model_table_lookup(s32);                           /* extern */
 
-void func_8003E8A8(s32 arg0) {
+void model_lookup_player(s32 arg0) {
     s32 temp_a0;
     s32 var_a1;
     u16 *temp_v1;
@@ -2837,7 +2837,7 @@ s32 heap_reserve(s32);                             /* extern */
 M2C_UNK strcpy(void *, s32);                 /* extern */
 extern s32 D_800D9C88;
 
-s32 func_8003E920(void *arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4) {
+s32 debug_menu_build_tree(void *arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4) {
     s32 temp_s0;
     s32 temp_s0_2;
     s32 temp_s0_3;
@@ -2910,7 +2910,7 @@ block_10:
                 temp_s1 = *temp_v1_2;
                 temp_s0_4 = *temp_v0_8;
                 M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), s32 *, 0x20) = heap_reserve(0x28);
-                var_s4 = func_8003E920(arg1, M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), void **, 0x20), temp_s1, temp_s0_4, temp_v0_8 + 4);
+                var_s4 = debug_menu_build_tree(arg1, M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), void **, 0x20), temp_s1, temp_s0_4, temp_v0_8 + 4);
                 D_800D9C88 = 0;
                 break;
             }
@@ -2921,18 +2921,18 @@ block_10:
     return var_s4;
 }
 
-M2C_UNK func_8003E920(M2C_UNK, s32, M2C_UNK, s32, s32 *); /* extern */
+M2C_UNK debug_menu_build_tree(M2C_UNK, s32, M2C_UNK, s32, s32 *); /* extern */
 s32 heap_reserve(M2C_UNK);                         /* extern */
 
-s32 func_8003EB74(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
+s32 debug_menu_create(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 8) = heap_reserve(0x28);
-    func_8003E920(0, M2C_FIELD(arg0, s32 *, 8), arg1, arg2, &arg3);
+    debug_menu_build_tree(0, M2C_FIELD(arg0, s32 *, 8), arg1, arg2, &arg3);
     return 1;
 }
 
 s32 strlen();                                /* extern */
 
-s32 func_8003EBE8(s32 arg1) {
+s32 text_measure_width(s32 arg1) {
     f64 var_fv1;
     s32 temp_v0;
 
@@ -2976,7 +2976,7 @@ static M2C_UNK *D_800A6118[6] = {
     &D_800BFFB4,
 };
 
-s32 func_8003EC60(void **arg0, void *arg1) {
+s32 menu_draw_item(void **arg0, void *arg1) {
     s16 sp18;
     u16 sp1A;
     M2C_UNK sp20;
@@ -3112,7 +3112,7 @@ s32 func_8003EC60(void **arg0, void *arg1) {
 
 M2C_UNK func_8004C164(M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 
-void func_8003F124(s32 arg1) {
+void menu_draw_text(s32 arg1) {
     func_8004C164(0x3F333333, 0x3F800000, 0x80A0, 0x46, arg1 + 0x14);
 }
 
@@ -3120,13 +3120,13 @@ extern s8 D_800D9C7C;
 extern s32 D_800D9C80;
 extern s16 D_800D9CF4;
 
-void func_8003F15C(void) {
+void level_get_hazard(void) {
     D_800D9C7C = 1;
     D_800D9C80 = 5;
     D_800D9CF4 = 0;
 }
 
-s32 func_8003F180(s32 arg0) {
+s32 menu_stub(s32 arg0) {
     s32 var_v0;
 
     var_v0 = 1;
@@ -3149,7 +3149,7 @@ extern s8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
 
-void func_8003F1D0(void) {
+void level_reset_flags(void) {
     D_800E03E0 = 2;
     D_800E03E8 = -1;
     D_800E03E2 = 1;
@@ -3158,14 +3158,14 @@ void func_8003F1D0(void) {
     D_800D9C80 = 1;
 }
 
-M2C_UNK func_8003EC60(s32, void *);                 /* extern */
-M2C_UNK func_8003F708(s32, void *);                 /* extern */
+M2C_UNK menu_draw_item(s32, void *);                 /* extern */
+M2C_UNK menu_handle_input(s32, void *);                 /* extern */
 M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 extern M2C_UNK D_800D3720;
 extern s8 D_800D9C7C;
 static u8 D_800A8580[0x10] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-void func_8003F214(s32 arg0, void *arg1, void *arg2) {
+void menu_draw(s32 arg0, void *arg1, void *arg2) {
     M2C_UNK (*temp_v0_5)(s32, s32, s32);
     M2C_UNK (*temp_v1_4)(s32, s32, s32);
     M2C_UNK (*temp_v1_8)(s32, s32, s32);
@@ -3323,17 +3323,17 @@ block_51:
                 }
             }
         }
-        func_8003EC60(arg0, arg1);
+        menu_draw_item(arg0, arg1);
         return;
     }
-    func_8003F708(arg0, arg1);
+    menu_handle_input(arg0, arg1);
 }
 
-/* m2c failed on func_8003F708:  */
+/* m2c failed on menu_handle_input:  */
 
 extern s8 D_800D9C7C;
 
-s32 func_8004031C(s32 arg0) {
+s32 debug_get_flag(s32 arg0) {
     D_800D9C7C = 0;
     return arg0;
 }
@@ -3350,7 +3350,7 @@ extern f32 D_800D3C0C;
 extern s8 D_800D3C10;
 static s32 D_800A9CB8 = 0;
 
-s32 func_8004032C(s32 arg0, f32 *arg2) {
+s32 debug_toggle_music(s32 arg0, f32 *arg2) {
     f32 temp_fv0;
 
     *arg2 *= 0.01f;
@@ -3372,7 +3372,7 @@ M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern
 M2C_UNK func_80074BD8(M2C_UNK *, s32);              /* extern */
 extern M2C_UNK D_800D3720;
 
-s32 func_800403EC(s32 arg0, s32 *arg2) {
+s32 debug_toggle_hud(s32 arg0, s32 *arg2) {
     func_80074BD8(&D_800D3720, *arg2);
     func_8007289C(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
@@ -3380,13 +3380,13 @@ s32 func_800403EC(s32 arg0, s32 *arg2) {
 
 extern f32 D_800D3C14;
 
-void func_80040448(s32 arg0) {
+void debug_set_speed(s32 arg0) {
     D_800D3C14 = (f32) arg0 * 0.01f;
 }
 
 M2C_UNK level_start();                            /* extern */
 
-s32 func_80040474(s32 arg0) {
+s32 debug_restart_level(s32 arg0) {
     level_start();
     return arg0;
 }
@@ -3395,7 +3395,7 @@ M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
 extern s16 D_800E03FC;
 extern s8 D_800E03FE;
 
-s32 func_8004049C(s32 arg0) {
+s32 debug_stop_sound(s32 arg0) {
     snd_stop_channel(3, 0xA);
     D_800E03FC = 0x14;
     D_800E03FE = 1;
@@ -3417,7 +3417,7 @@ extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-s32 func_800404E4(s32 arg0) {
+s32 debug_next_level(s32 arg0) {
     s16 var_v0;
 
     D_800E03E2 = 1;
@@ -3444,7 +3444,7 @@ s32 func_800404E4(s32 arg0) {
 M2C_UNK func_80074D4C();                            /* extern */
 extern s8 D_800D9C7C;
 
-s32 func_8004059C(s32 arg0) {
+s32 debug_toggle_fps(s32 arg0) {
     func_80074D4C();
     D_800D9C7C = 0;
     return arg0;
@@ -3465,7 +3465,7 @@ extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-s32 func_800405CC(void) {
+s32 debug_prev_level(void) {
     D_800D9C7C = 0;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
         return 0;
@@ -3489,28 +3489,28 @@ s32 func_800405CC(void) {
 
 extern s8 D_800D9C7C;
 
-s32 func_80040688(s32 arg0) {
+s32 debug_flag_clear(s32 arg0) {
     D_800D9C7C = 0;
     return arg0;
 }
 
 extern s8 D_800D9C7C;
 
-void func_80040698(void) {
+void debug_flag_set(void) {
     D_800D9C7C = 0;
 }
 
-M2C_UNK func_80037708();                            /* extern */
-s32 func_80037904(M2C_UNK, u16);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK func_8003D7CC(M2C_UNK *);                   /* extern */
+M2C_UNK rumble_update();                            /* extern */
+s32 rumble_start(M2C_UNK, u16);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK rumble_stop_all(M2C_UNK *);                   /* extern */
 M2C_UNK func_80063044(void *, s16, M2C_UNK, M2C_UNK *); /* extern */
 s32 func_8006381C(s16);                             /* extern */
 extern s8 D_800D9C7C;
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-s32 func_800406A4(void) {
+s32 debug_toggle_rumble(void) {
     M2C_UNK *temp_v1;
     s16 temp_a0_2;
     s32 var_s0;
@@ -3529,9 +3529,9 @@ loop_2:
             temp_a0_2 = M2C_FIELD(temp_a0, s16 *, 0xE);
             if ((temp_a0_2 > 0) && !(func_8006381C(temp_a0_2) & 0xFF)) {
                 func_80063044(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x1C), s16 *, 0xE), 1, D_800AF154);
-                func_80037AB0(0, M2C_FIELD(D_800AF154, u16 *, 0x168), func_80037904(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
-                func_8003D7CC(D_800AF154);
-                func_80037708();
+                rumble_stop(0, M2C_FIELD(D_800AF154, u16 *, 0x168), rumble_start(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
+                rumble_stop_all(D_800AF154);
+                rumble_update();
                 return 0;
             }
         }
@@ -3549,14 +3549,14 @@ block_8:
 
 M2C_UNK player_fire_weapon();                            /* extern */
 
-void func_800407BC(void) {
+void debug_fire_weapon(void) {
     player_fire_weapon();
 }
 
-u32 func_80037904(M2C_UNK, u16);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
-s8 *func_8003D6E0();                                /* extern */
-s32 func_8003D778();                                /* extern */
+u32 rumble_start(M2C_UNK, u16);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+s8 *rumble_play();                                /* extern */
+s32 rumble_play_short();                                /* extern */
 M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_8004B3FC(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
@@ -3696,7 +3696,7 @@ static s8 *D_800A63B8[6] = {
 };
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void func_800407D8(void) {
+void debug_set_checkpoint(void) {
     s8 sp18;
     M2C_UNK *temp_s0;
     s32 temp_v0;
@@ -3707,8 +3707,8 @@ void func_800407D8(void) {
         M2C_FIELD(D_800AF154, s32 *, 0x260) = 0x64;
     }
     temp_s0 = D_800AF154;
-    if (func_80037904(2, M2C_FIELD(temp_s0, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
-        func_80037AB0(2, M2C_FIELD(D_800AF154, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
+    if (rumble_start(2, M2C_FIELD(temp_s0, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
+        rumble_stop(2, M2C_FIELD(D_800AF154, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
         if (M2C_FIELD(D_800AF154, u8 *, 0x620) == 0) {
             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
                 func_8004B3FC(&D_800E8430, D_800A6238[D_800D2794], 0x28, 0xA0, 0x64);
@@ -3716,10 +3716,10 @@ void func_800407D8(void) {
             M2C_FIELD(D_800AF154, u8 *, 0x620) = 1U;
         }
     }
-    if (func_8003D778() & 0xFF) {
+    if (rumble_play_short() & 0xFF) {
         sp18 = 0;
         strcat(&sp18, D_800A63B8[D_800D2794]);
-        strcat(&sp18, func_8003D6E0());
+        strcat(&sp18, rumble_play());
         func_8004B3FC(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
     }
     func_80046DA4(0, 1, 0);
@@ -3729,7 +3729,7 @@ M2C_UNK debug_menu_update();                            /* extern */
 extern s8 D_800D9C7C;
 static s8 D_800AF161 = 0;
 
-void func_80040930(void) {
+void debug_menu_back(void) {
     D_800AF161 = 0;
     D_800D9C7C = 0;
     debug_menu_update();
@@ -3740,14 +3740,14 @@ extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void func_80040960(void) {
+void debug_give_ammo(void) {
     func_80074D14(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
 }
 
 M2C_UNK func_80074C78(M2C_UNK *);                   /* extern */
 extern M2C_UNK D_800D3720;
 
-void func_8004098C(void) {
+void debug_give_health(void) {
     func_80074C78(&D_800D3720);
 }
 
@@ -3761,7 +3761,7 @@ extern M2C_UNK D_800E8430;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static s8 D_800AF15D = 0;
 
-void func_800409AC(void) {
+void debug_goto_checkpoint(void) {
     D_800E0234 = M2C_FIELD(D_800AF148, f32 *, 0x30);
     D_800E0238 = M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.3f;
     D_800AF15D = 1;
@@ -3770,19 +3770,19 @@ void func_800409AC(void) {
     func_8004B3FC(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
 }
 
-s32 func_80037904(M2C_UNK, u16);                    /* extern */
+s32 rumble_start(M2C_UNK, u16);                    /* extern */
 extern s8 D_800D9C7C;
 extern s32 D_800D9C80;
 extern u16 D_800D9CF4;
 extern u16 D_800E9EF8;
 
-void func_80040A34(void) {
+void debug_menu_close(void) {
     D_800D9C7C = 1;
     D_800D9C80 = 3;
     D_800D9CF4 = D_800E9EF8;
-    if (func_80037904(1, D_800E9EF8) == 0) {
+    if (rumble_start(1, D_800E9EF8) == 0) {
         D_800D9CF4 = -1U;
     }
 }
 
-/* m2c failed on func_80040A8C:  */
+/* m2c failed on game_init:  */

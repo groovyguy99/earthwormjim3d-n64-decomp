@@ -1,14 +1,14 @@
 #include "common.h"
 
-u8 func_80037904(M2C_UNK, s32);                     /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, s32, u8);            /* extern */
+u8 rumble_start(M2C_UNK, s32);                     /* extern */
+M2C_UNK rumble_stop(M2C_UNK, s32, u8);            /* extern */
 M2C_UNK func_8007333C(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK D_800A5FE0;
 extern s16 D_800D2794;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9BD0;
 
-void func_8003D4D0(s32 arg0) {
+void npc_list_update(s32 arg0) {
     s32 var_a1;
 
     var_a1 = -1;
@@ -46,7 +46,7 @@ void func_8003D4D0(s32 arg0) {
     }
 }
 
-s32 func_8003D580(s32 arg0) {
+s32 rumble_pattern_calc(s32 arg0) {
     u32 temp_a0;
 
     temp_a0 = arg0 & 0xFF;
@@ -86,7 +86,7 @@ s32 func_8003D580(s32 arg0) {
     }
 }
 
-s32 func_8003D628(u8 arg0) {
+s32 rumble_queue_push(u8 arg0) {
     s32 var_v0;
 
     var_v0 = 0;
@@ -137,30 +137,30 @@ s32 func_8003D628(u8 arg0) {
     return var_v0;
 }
 
-s32 func_8003D6E0(void) {
-    return *((D_800D2794 * 4) + ((((func_8003D628(func_80037904(7, 0)) & 0xFF) + 0x1A) * 0x18) + &D_800A5FE0));
+s32 rumble_play(void) {
+    return *((D_800D2794 * 4) + ((((rumble_queue_push(rumble_start(7, 0)) & 0xFF) + 0x1A) * 0x18) + &D_800A5FE0));
 }
 
-s32 func_8003D73C(s32 arg0) {
+s32 rumble_play_pattern(s32 arg0) {
     s32 temp_s0;
 
-    temp_s0 = func_8003D580(arg0 & 0xFF);
-    return (temp_s0 - func_80037904(7, 0)) & 0xFFFF;
+    temp_s0 = rumble_pattern_calc(arg0 & 0xFF);
+    return (temp_s0 - rumble_start(7, 0)) & 0xFFFF;
 }
 
-s32 func_8003D778(void) {
+s32 rumble_play_short(void) {
     s32 temp_s0;
     u8 temp_v0;
 
-    temp_v0 = func_80037904(7, 0);
+    temp_v0 = rumble_start(7, 0);
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_s0 = func_8003D628(temp_v0);
-    return ((temp_s0 ^ func_8003D628(temp_v0 - 1)) & 0xFF) != 0;
+    temp_s0 = rumble_queue_push(temp_v0);
+    return ((temp_s0 ^ rumble_queue_push(temp_v0 - 1)) & 0xFF) != 0;
 }
 
-void func_8003D7CC(void *arg0) {
+void rumble_stop_all(void *arg0) {
     s32 temp_a1;
     s32 var_s0;
     u8 temp_a2;
@@ -172,13 +172,13 @@ void func_8003D7CC(void *arg0) {
                 temp_a1 = var_s0 & 0xFFFF;
                 temp_a2 = *((var_s0 * 8) + M2C_FIELD(arg0, s32 *, 0x178));
                 var_s0 += 1;
-                func_80037AB0(3, temp_a1, temp_a2);
+                rumble_stop(3, temp_a1, temp_a2);
             } while (var_s0 < 0x88);
         }
     }
 }
 
-void func_8003D830(void *arg0) {
+void rumble_start_level(void *arg0) {
     s32 temp_a0;
     s32 var_s0;
     u8 temp_v0;
@@ -187,7 +187,7 @@ void func_8003D830(void *arg0) {
         var_s0 = 0;
         if (M2C_FIELD(arg0, s32 *, 0x178) != 0) {
             do {
-                temp_v0 = func_80037904(3, var_s0 & 0xFFFF);
+                temp_v0 = rumble_start(3, var_s0 & 0xFFFF);
                 temp_a0 = var_s0 * 8;
                 var_s0 += 1;
                 *(temp_a0 + M2C_FIELD(arg0, s32 *, 0x178)) = temp_v0;
@@ -196,7 +196,7 @@ void func_8003D830(void *arg0) {
     }
 }
 
-void func_8003D894(void *arg0, s32 arg1) {
+void rumble_stub_a(void *arg0, s32 arg1) {
     s32 temp_a1;
     u16 temp_v0;
     u8 *temp_a0;
@@ -210,7 +210,7 @@ void func_8003D894(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, u16 *, 6) = (u16) (M2C_FIELD(arg0, u16 *, 6) + 1);
 }
 
-s32 func_8003D8D4(void *arg0) {
+s32 rumble_stub_b(void *arg0) {
     u16 temp_a1;
     u16 temp_v0;
 
@@ -220,7 +220,7 @@ s32 func_8003D8D4(void *arg0) {
     return (*(M2C_FIELD(arg0, s32 *, 0) + ((s32) ((temp_v0 & 0xFFFF) - 1) >> 3)) & (1 << (temp_a1 & 7))) != 0;
 }
 
-s32 func_8003D910(void *arg0, u32 arg1, s32 arg2) {
+s32 bitwriter_put(void *arg0, u32 arg1, s32 arg2) {
     s32 temp_t0;
     s32 var_a2;
     s32 var_v0;
@@ -257,7 +257,7 @@ loop_7:
     return var_v0;
 }
 
-s32 func_8003D9C0(void *arg0, s32 arg1) {
+s32 bitwriter_init(void *arg0, s32 arg1) {
     s32 var_a1;
     s32 var_a2;
     s32 var_a3;

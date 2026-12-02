@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK func_8003D910(s16 **, u8, M2C_UNK);         /* extern */
-u16 func_8003D9C0(s16 **, M2C_UNK);                 /* extern */
+M2C_UNK bitwriter_put(s16 **, u8, M2C_UNK);         /* extern */
+u16 bitwriter_init(s16 **, M2C_UNK);                 /* extern */
 s32 osMotorInit(M2C_UNK *, s32, s16 *);           /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, s32, s16 *);       /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
@@ -19,7 +19,7 @@ extern M2C_UNK D_800C62AA;
 extern u8 D_800C62C0;
 extern M2C_UNK D_800D40F4;
 
-void func_800374D0(s16 arg0) {
+void rumble_init(s16 arg0) {
     s16 *sp10;
     s16 sp14;
     s16 sp16;
@@ -49,43 +49,43 @@ loop_1:
             sp14 = 0x400;
             sp18 = 0;
             sp16 = 0;
-            if (func_8003D9C0(&sp10, 1) != 0) {
-                D_800C61DE = func_8003D9C0(&sp10, 8);
+            if (bitwriter_init(&sp10, 1) != 0) {
+                D_800C61DE = bitwriter_init(&sp10, 8);
                 var_s1_2 = 0;
                 var_s0_2 = &D_800C61DE - 0x5A;
-                D_800C61DC = func_8003D9C0(&sp10, 4);
+                D_800C61DC = bitwriter_init(&sp10, 4);
                 do {
-                    *var_s0_2 = func_8003D9C0(&sp10, 0x14);
+                    *var_s0_2 = bitwriter_init(&sp10, 0x14);
                     var_s1_2 += 1;
                     var_s0_2 += 4;
                 } while (var_s1_2 < 0x16);
                 var_s1_3 = 0;
                 do {
-                    *(&D_800C61F6 + var_s1_3) = func_8003D9C0(&sp10, 4);
+                    *(&D_800C61F6 + var_s1_3) = bitwriter_init(&sp10, 4);
                     var_s1_3 += 1;
                 } while (var_s1_3 < 0x16);
                 var_s1_4 = 0;
                 do {
-                    *(&D_800C62AA + var_s1_4) = func_8003D9C0(&sp10, 1);
+                    *(&D_800C62AA + var_s1_4) = bitwriter_init(&sp10, 1);
                     var_s1_4 += 1;
                 } while (var_s1_4 < 0x16);
                 var_s1_5 = 0;
                 do {
-                    *(&D_800C620C + var_s1_5) = func_8003D9C0(&sp10, 4);
+                    *(&D_800C620C + var_s1_5) = bitwriter_init(&sp10, 4);
                     var_s1_5 += 1;
                 } while (var_s1_5 < 0x16);
                 var_s1_6 = 0;
                 do {
-                    *(&D_800C61E0 + var_s1_6) = func_8003D9C0(&sp10, 7);
+                    *(&D_800C61E0 + var_s1_6) = bitwriter_init(&sp10, 7);
                     var_s1_6 += 1;
                 } while (var_s1_6 < 0x16);
                 var_s1_7 = 0;
                 do {
-                    *(&D_800C6222 + var_s1_7) = func_8003D9C0(&sp10, 1) != 0;
+                    *(&D_800C6222 + var_s1_7) = bitwriter_init(&sp10, 1) != 0;
                     var_s1_7 += 1;
                 } while (var_s1_7 < 0x88);
-                M2C_FIELD(&D_800C62C0, u8 *, 0) = func_8003D9C0(&sp10, 1) != 0;
-                if (sp18 != func_8003D9C0(&sp10, 0x10)) {
+                M2C_FIELD(&D_800C62C0, u8 *, 0) = bitwriter_init(&sp10, 1) != 0;
+                if (sp18 != bitwriter_init(&sp10, 0x10)) {
                     memset((s16 *) (&D_800C62C0 - 0x140), 0, 0x144);
                     M2C_FIELD(&D_800C62C0, s16 *, -0x140) = arg0;
                     return;
@@ -98,7 +98,7 @@ loop_1:
     }
 }
 
-void func_80037708(void) {
+void rumble_update(void) {
     s16 *sp10;
     s16 sp14;
     s16 sp16;
@@ -129,49 +129,49 @@ void func_80037708(void) {
         sp14 = 0x400;
         sp18 = 0;
         sp16 = 0;
-        func_8003D910(&sp10, D_800C6182, 1);
-        func_8003D910(&sp10, (u8) D_800C61DE, 8);
-        func_8003D910(&sp10, (u8) D_800C61DC, 4);
+        bitwriter_put(&sp10, D_800C6182, 1);
+        bitwriter_put(&sp10, (u8) D_800C61DE, 8);
+        bitwriter_put(&sp10, (u8) D_800C61DC, 4);
         do {
             temp_a1 = *var_s2;
             var_s2 += 4;
             var_s1 += 1;
-            func_8003D910(&sp10, (u8) temp_a1, 0x14);
+            bitwriter_put(&sp10, (u8) temp_a1, 0x14);
         } while (var_s1 < 0x16);
         var_s1_2 = 0;
         do {
             temp_a1_2 = *(&D_800C61F6 + var_s1_2);
             var_s1_2 += 1;
-            func_8003D910(&sp10, temp_a1_2, 4);
+            bitwriter_put(&sp10, temp_a1_2, 4);
         } while (var_s1_2 < 0x16);
         var_s1_3 = 0;
         do {
             temp_a1_3 = *(&D_800C62AA + var_s1_3);
             var_s1_3 += 1;
-            func_8003D910(&sp10, temp_a1_3, 1);
+            bitwriter_put(&sp10, temp_a1_3, 1);
         } while (var_s1_3 < 0x16);
         var_s1_4 = 0;
         do {
             temp_a1_4 = *(&D_800C620C + var_s1_4);
             var_s1_4 += 1;
-            func_8003D910(&sp10, temp_a1_4, 4);
+            bitwriter_put(&sp10, temp_a1_4, 4);
         } while (var_s1_4 < 0x16);
         var_s1_5 = 0;
         do {
             temp_a1_5 = *(&D_800C61E0 + var_s1_5);
             var_s1_5 += 1;
-            func_8003D910(&sp10, temp_a1_5, 7);
+            bitwriter_put(&sp10, temp_a1_5, 7);
         } while (var_s1_5 < 0x16);
         var_s1_6 = 0;
         do {
             temp_a1_6 = *(&D_800C6222 + var_s1_6);
             var_s1_6 += 1;
-            func_8003D910(&sp10, temp_a1_6, 1);
+            bitwriter_put(&sp10, temp_a1_6, 1);
         } while (var_s1_6 < 0x88);
         var_s1_7 = 0;
         var_s0 = &sp20;
-        func_8003D910(&sp10, D_800C62C0 != 0, 1);
-        func_8003D910(&sp10, (u8) sp18, 0x10);
+        bitwriter_put(&sp10, D_800C62C0 != 0, 1);
+        bitwriter_put(&sp10, (u8) sp18, 0x10);
         do {
             temp_a2 = var_s0;
             var_s0 += 8;
@@ -181,7 +181,7 @@ void func_80037708(void) {
     }
 }
 
-u8 func_80037904(u32 arg0, s32 arg1) {
+u8 rumble_start(u32 arg0, s32 arg1) {
     s32 var_a0;
     s32 var_a2;
     s32 var_v0;
@@ -251,7 +251,7 @@ u8 func_80037904(u32 arg0, s32 arg1) {
     }
 }
 
-void func_80037AB0(u32 arg0, s32 arg1, s8 arg2) {
+void rumble_stop(u32 arg0, s32 arg1, s8 arg2) {
     u16 temp_s0;
 
     if (!((D_800C6182 == 0) & (arg0 != 0xB)) && (D_800C6180 != -1)) {
@@ -299,6 +299,6 @@ void func_80037AB0(u32 arg0, s32 arg1, s8 arg2) {
     }
 }
 
-void func_80037C0C(void) {
+void rumble_is_enabled(void) {
     D_800C6180 = -1;
 }

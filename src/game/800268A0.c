@@ -12,13 +12,13 @@ M2C_UNK asset_load_temp(u16);                         /* extern */
 M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
 s32 obj_anim_check_state(void *);                          /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80037708();                            /* extern */
-s32 func_80037904(M2C_UNK, u16);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK func_80039C44(s32, f32, f32, void *, void *); /* extern */
-M2C_UNK func_8003D7CC(void *, void *);              /* extern */
-M2C_UNK func_8003F15C(s32, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80040A34(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK rumble_update();                            /* extern */
+s32 rumble_start(M2C_UNK, u16);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *); /* extern */
+M2C_UNK rumble_stop_all(void *, void *);              /* extern */
+M2C_UNK level_get_hazard(s32, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_8004349C(s16, s16, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
 M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 func_8004DBA4(void **, s16);                    /* extern */

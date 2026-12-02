@@ -60,7 +60,7 @@ M2C_UNK collision_resolve_obj(f32 *, f32 *, f32, f32 *, s32); /* extern */
 s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32); /* extern */
 s32 collision_move_slide(f32, f32, f32);                   /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32); /* extern */
-M2C_UNK func_80039C44(f32 **, f32, f32, f32 **, f32 **); /* extern */
+M2C_UNK obj_hit_flash(f32 **, f32, f32, f32 **, f32 **); /* extern */
 M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 M2C_UNK func_800454A8(f32 **);                      /* extern */
 M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32); /* extern */
@@ -6910,7 +6910,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
             }
         }
         temp_v0_3 = M2C_FIELD(arg0, f32 **, 0);
-        func_80039C44(arg0, M2C_FIELD(temp_v0_3, f32 *, 0x70), M2C_FIELD(temp_v0_3, f32 *, 0x78), D_800AF154 + 0x14, D_800AF154);
+        obj_hit_flash(arg0, M2C_FIELD(temp_v0_3, f32 *, 0x70), M2C_FIELD(temp_v0_3, f32 *, 0x78), D_800AF154 + 0x14, D_800AF154);
     }
     temp_a0_3 = M2C_FIELD(temp_s2, f32 *, 0x84);
     temp_a1 = M2C_FIELD(temp_s2, f32 *, 0x88);
@@ -8674,7 +8674,7 @@ void npc_talk_update(f32 **arg0) {
                         }
                     }
                     temp_v0_2 = M2C_FIELD(temp_s0, f32 **, 0);
-                    func_80039C44(temp_s0, M2C_FIELD(temp_v0_2, f32 *, 0x70), M2C_FIELD(temp_v0_2, f32 *, 0x78), temp_s2 + 0x14, temp_s2);
+                    obj_hit_flash(temp_s0, M2C_FIELD(temp_v0_2, f32 *, 0x70), M2C_FIELD(temp_v0_2, f32 *, 0x78), temp_s2 + 0x14, temp_s2);
                 }
                 temp_v0_3 = temp_s2 + (M2C_FIELD(temp_s2, u16 *, 0x270) * 8);
                 var_a0 = M2C_FIELD(temp_v0_3, f32 ***, 0x270);

@@ -15,8 +15,8 @@ f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK);        /* extern */
 s32 collision_move_sphere(f32 *, f32, f32 *, s16 *, s32, void *, s32, s32); /* extern */
 void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_8003F124(void **, void *, M2C_UNK *);  /* extern */
-M2C_UNK func_8003F214(void **, void *, M2C_UNK *);  /* extern */
+M2C_UNK menu_draw_text(void **, void *, M2C_UNK *);  /* extern */
+M2C_UNK menu_draw(void **, void *, M2C_UNK *);  /* extern */
 s32 func_8004DBA4(f32 *, s16);                      /* extern */
 M2C_UNK func_8004F5E0(f32 *, f32, f32);             /* extern */
 M2C_UNK func_8004F71C(f32 *);                       /* extern */
@@ -3974,13 +3974,13 @@ u8 func_8004A4B0(void **arg0, void *arg1, void *arg2) {
             *arg0 = temp_s1_15 + 8;
             temp_a1_2 = &D_800D9C8E - 0x12;
             if (M2C_FIELD(&D_800D9C8E, u8 *, -0x12) != 0) {
-                func_8003F214(arg0, temp_a1_2, &D_800D40D8);
+                menu_draw(arg0, temp_a1_2, &D_800D40D8);
                 if (D_800E03E2 != 0) {
                     return D_800E03E2;
                 }
                 goto block_14;
             }
-            func_8003F124(arg0, temp_a1_2, &D_800D40D8);
+            menu_draw_text(arg0, temp_a1_2, &D_800D40D8);
 block_14:
             D_800E979C = 0;
             D_800E970C = 0;

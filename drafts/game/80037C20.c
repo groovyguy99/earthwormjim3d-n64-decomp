@@ -12,7 +12,7 @@ static f32 D_800A6EFC = 0.0f;
 static f32 D_800AF164 = 0.5f;
 static M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
 
-void func_80037C20(void *arg0) {
+void camera_follow_target(void *arg0) {
     f32 temp_fv0;
     s32 var_v1;
 
@@ -75,7 +75,7 @@ extern s32 D_800E0534;
 static s32 D_800A6EF0 = 0;
 static M2C_UNK D_800AF1C0;                          /* unable to generate initializer: unknown type */
 
-void func_80037E78(void *arg0, void *arg1) {
+void camera_follow_update(void *arg0, void *arg1) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -294,8 +294,8 @@ void func_80037E78(void *arg0, void *arg1) {
 
 void *model_table_lookup(M2C_UNK);                       /* extern */
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-f32 func_80038B60(s32, f32, s32, f32);              /* extern */
-f32 func_80038BFC(s32, f32, s32, f32);              /* extern */
+f32 mtxf_scale_rot_a(s32, f32, s32, f32);              /* extern */
+f32 mtxf_scale_rot_b(s32, f32, s32, f32);              /* extern */
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, s32, void *, M2C_UNK *); /* extern */
@@ -305,7 +305,7 @@ static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
 
-void func_80038540(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 arg5, f32 arg6) {
+void obj_draw_model(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 arg5, f32 arg6) {
     M2C_UNK sp10;
     f32 sp40;
     f32 sp44;
@@ -353,8 +353,8 @@ void func_80038540(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 
             sp58 = ((temp_v1_3 & 0xFF80) + 0x180) | (temp_v1_3 & 0x7F);
         }
         if (!(M2C_FIELD(arg2, f32 *, 0x34) < ((M2C_FIELD(arg1, f32 *, 0xA4) / 8.0f) - 35.0f))) {
-            temp_fs0 = func_80038BFC(arg4, M2C_BITWISE(f32, sp50) + arg5, (s32) sp54, M2C_BITWISE(f32, sp58) + arg6);
-            temp_fv0_2 = func_80038BFC(arg4, M2C_BITWISE(f32, sp50) - arg5, (s32) sp54, M2C_BITWISE(f32, sp58) - arg6);
+            temp_fs0 = mtxf_scale_rot_b(arg4, M2C_BITWISE(f32, sp50) + arg5, (s32) sp54, M2C_BITWISE(f32, sp58) + arg6);
+            temp_fv0_2 = mtxf_scale_rot_b(arg4, M2C_BITWISE(f32, sp50) - arg5, (s32) sp54, M2C_BITWISE(f32, sp58) - arg6);
             var_v0 = 1;
             if (!(temp_fs0 > 1.0f)) {
                 var_v0 = 0;
@@ -372,9 +372,9 @@ void func_80038540(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 
                 if (!(temp_fv0_2 < -1.0f)) {
                     var_v1_2 = 0;
                 }
-                if (!(var_v0_2 & var_v1_2) && !(func_80038B60(arg4, M2C_BITWISE(f32, sp50) + arg6, (s32) sp54, M2C_BITWISE(f32, sp58) - arg5) < -1.0f)) {
+                if (!(var_v0_2 & var_v1_2) && !(mtxf_scale_rot_a(arg4, M2C_BITWISE(f32, sp50) + arg6, (s32) sp54, M2C_BITWISE(f32, sp58) - arg5) < -1.0f)) {
                     var_a3 = &sp10;
-                    if (!(func_80038B60(arg4, M2C_BITWISE(f32, sp50) - arg6, (s32) sp54, M2C_BITWISE(f32, sp58) + arg5) > 1.0f)) {
+                    if (!(mtxf_scale_rot_a(arg4, M2C_BITWISE(f32, sp50) - arg6, (s32) sp54, M2C_BITWISE(f32, sp58) + arg5) > 1.0f)) {
                         temp_s0 = *arg0;
                         var_a2 = arg2;
                         temp_t0 = var_a2 + 0x40;
@@ -417,7 +417,7 @@ s32 mtx_get_elem(M2C_UNK *, M2C_UNK);              /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 extern M2C_UNK D_800E9B10;
 
-void func_8003892C(void *arg0) {
+void obj_draw_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&D_800E9B10, 0));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&D_800E9B10, 1));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&D_800E9B10, 2));
@@ -444,7 +444,7 @@ extern f32 D_800E9C00;
 extern f32 D_800E9C04;
 extern f32 D_800E9C08;
 
-void func_80038A58(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 temp_ft3;
     f32 temp_fv1;
@@ -457,7 +457,7 @@ void func_80038A58(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
 
-f32 func_80038B60(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 mtxf_scale_rot_a(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 var_fv0;
 
@@ -469,7 +469,7 @@ f32 func_80038B60(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     return var_fv0;
 }
 
-f32 func_80038BFC(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 mtxf_scale_rot_b(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 var_fv0;
 
@@ -485,7 +485,7 @@ extern M2C_UNK D_800C6810;
 extern s32 D_800D417C;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 
-s32 func_80038C98(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
+s32 water_draw_surface(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 temp_fa1;
@@ -679,7 +679,7 @@ extern M2C_UNK D_800C6810;
 extern s32 D_800D417C;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 
-s32 func_80039464(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u16 arg6) {
+s32 water_draw_edge(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u16 arg6) {
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 temp_ft0;
@@ -756,7 +756,7 @@ block_19:
 
 extern s32 D_800D417C;
 
-s32 func_80039730(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
+s32 water_draw_ripples(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
     f32 sp0;                                        /* compiler-managed */
     f32 sp4;                                        /* compiler-managed */
     f32 sp8;                                        /* compiler-managed */
@@ -894,7 +894,7 @@ block_24:
 M2C_UNK obj_take_damage(void *);                      /* extern */
 s32 obj_anim_set_state(s32);                             /* extern */
 
-void func_80039C44(void **arg0, void *arg3) {
+void obj_hit_flash(void **arg0, void *arg3) {
     f32 temp_ft0;
     f32 temp_ft2;
     f32 temp_fv0;
@@ -992,7 +992,7 @@ static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
 static s8 D_800A6F14 = 0;
 
-void func_80039E90(void) {
+void gfx_reset_model_mtx(void) {
     s32 *var_s0;
     s32 var_s1;
 
@@ -1036,7 +1036,7 @@ static u16 D_800AF144 = 0;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 static M2C_UNK D_800BE5A0;                          /* unable to generate initializer: unknown type */
 
-void func_80039F60(void **arg0, s32 arg1, void *arg2) {
+void pause_check_controller(void **arg0, s32 arg1, void *arg2) {
     void *sp18;
     s32 temp_a3;
     s32 temp_v1_2;
@@ -1127,7 +1127,7 @@ static M2C_UNK D_800B11C8;                          /* unable to generate initia
 static M2C_UNK D_800B11F0;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800B1278;                          /* unable to generate initializer: unknown type */
 
-void func_8003A24C(void **arg0) {
+void gfx_draw_border(void **arg0) {
     void *sp10;
     s32 temp_a1;
     void *temp_a0;
@@ -1201,7 +1201,7 @@ void func_8003A24C(void **arg0) {
     *arg0 = temp_a1_2;
 }
 
-M2C_UNK func_8003CF6C(void **, void *, u8, void *); /* extern */
+M2C_UNK obj_display_animating(void **, void *, u8, void *); /* extern */
 s32 mtx_get_elem(s32, M2C_UNK, void *);            /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 extern M2C_UNK D_800E1AA8;
@@ -1213,7 +1213,7 @@ static s32 D_800A6F10 = 0;
 static M2C_UNK D_800A6F28;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800A6FD8;                          /* unable to generate initializer: unknown type */
 
-void func_8003A4A0(void **arg0, void *arg1, s8 *arg3) {
+void obj_draw_animated(void **arg0, void *arg1, s8 *arg3) {
     void *sp10;
     s32 temp_v1_2;
     s32 var_s1;
@@ -1266,7 +1266,7 @@ void func_8003A4A0(void **arg0, void *arg1, s8 *arg3) {
     var_v0 = var_s1 & 0xFF;
     if (temp_t0 != NULL) {
         if ((M2C_FIELD(temp_t0, s32 *, 0x10) != 0) && (temp_v0_2 = M2C_FIELD(arg1, void **, 0x1C), (temp_v0_2 != NULL))) {
-            func_8003CF6C(&sp10, arg1, M2C_FIELD(temp_v0_2, u8 *, 9), temp_a3);
+            obj_display_animating(&sp10, arg1, M2C_FIELD(temp_v0_2, u8 *, 9), temp_a3);
             var_v0 = var_s1 & 0xFF;
         } else {
             var_v0 = var_s1 & 0xFF;
@@ -1307,7 +1307,7 @@ void func_8003A4A0(void **arg0, void *arg1, s8 *arg3) {
     *arg0 = sp10;
 }
 
-/* m2c failed on func_8003A7F8:  */
+/* m2c failed on game_draw:  */
 
 s32 gfx_get_letterbox();                                /* extern */
 M2C_UNK timer_update();                            /* extern */
@@ -1323,10 +1323,10 @@ M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK npc_talk_update(M2C_UNK *);                   /* extern */
 M2C_UNK player_status_update();                            /* extern */
 M2C_UNK player_update(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80037C20(M2C_UNK *);                   /* extern */
-M2C_UNK func_80037E78(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK func_80039C44(void *, f32, f32, void *, void *); /* extern */
-M2C_UNK func_8003D4D0(u16);                         /* extern */
+M2C_UNK camera_follow_target(M2C_UNK *);                   /* extern */
+M2C_UNK camera_follow_update(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
+M2C_UNK npc_list_update(u16);                         /* extern */
 M2C_UNK func_8004B478(M2C_UNK *);                   /* extern */
 M2C_UNK func_8004C8D0();                            /* extern */
 M2C_UNK func_800507B4(M2C_UNK *);                   /* extern */
@@ -1367,7 +1367,7 @@ static u8 D_800AF140 = 1;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
+void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
     f32 sp20;
     f32 sp28;
     f32 sp30;
@@ -1410,8 +1410,8 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         camera_update_mtx(&D_800E9AC8);
         func_8005EB58();
         if (M2C_FIELD(arg0, s32 *, 0xF4) == 4) {
-            func_80037C20(D_800AF148);
-            func_80037E78(&D_800E9AC8, D_800AF148);
+            camera_follow_target(D_800AF148);
+            camera_follow_update(&D_800E9AC8, D_800AF148);
             mtxf_mul(&D_800E9AC8 + 0xC8, &D_800E9AC8 + 0x108, &D_800E9AC8 + 0x148);
             M2C_FIELD(D_800AF148, u8 *, 0x2F4) = (u8) (M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 0xC7);
             return;
@@ -1419,7 +1419,7 @@ void func_8003C880(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         func_800507B4(arg0);
         func_800545A8(arg0 + 0x80, arg0, 1);
         if (M2C_FIELD(D_800AF154, s32 *, 0x250) == 2) {
-            func_8003D4D0(M2C_FIELD(D_800AF154, u16 *, 0x168));
+            npc_list_update(M2C_FIELD(D_800AF154, u16 *, 0x168));
         }
         if ((M2C_FIELD(D_800AF148, s32 *, 0x290) != 0) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2)) {
             cont_read(arg2);
@@ -1521,7 +1521,7 @@ block_52:
                             temp_a0 = M2C_FIELD(temp_s0, void **, 0);
                             if (M2C_FIELD(temp_a0, u8 *, 0x12A) == 0) {
                                 enemy_ai_dispatch(temp_a0, M2C_FIELD(var_s1, s16 *, 0x10E), arg0, arg1);
-                                func_80039C44(temp_s0, temp_fs0, temp_fs1, arg1 + 0x14, arg1);
+                                obj_hit_flash(temp_s0, temp_fs0, temp_fs1, arg1 + 0x14, arg1);
                                 var_s2 -= 1;
                             } else {
                                 var_s2 -= 1;
@@ -1575,7 +1575,7 @@ extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern f32 D_800E9CAC;
 
-void func_8003CF00(void) {
+void game_check_restart(void) {
     if ((D_800E03E2 != 0) && (D_800E03E0 == 0) && !(gfx_get_letterbox() & 0xFFFF)) {
         level_restart(&D_800E03E2 - 0x16);
         D_800E9CAC = 1.0f;
@@ -1586,7 +1586,7 @@ M2C_UNK debug_printf(M2C_UNK *, s32);              /* extern */
 extern s32 D_800D4178;
 extern s32 D_803B4FAC;
 
-void func_8003CF6C(void **arg0, void *arg1, s32 arg2) {
+void obj_display_animating(void **arg0, void *arg1, s32 arg2) {
     s32 *var_a1;
     s32 *var_t0;
     s32 temp_a0;
@@ -1681,7 +1681,7 @@ static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
 
-void func_8003D118(void *arg0, void *arg1) {
+void view_update_matrices(void *arg0, void *arg1) {
     f32 sp10;
     f32 sp18;
     f32 sp20;

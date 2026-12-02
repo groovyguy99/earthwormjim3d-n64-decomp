@@ -1,15 +1,15 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_80034A50);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_80035190);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build_alt);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_8003594C);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_alloc_buffers);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_80035DB4);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_find_silhouette);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_80036534);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_project_points);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_80036758);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_build_caps);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", func_80036BE0);
+INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_build_mesh);

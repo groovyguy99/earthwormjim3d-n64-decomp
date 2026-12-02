@@ -2,7 +2,7 @@
 
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *); /* extern */
 M2C_UNK enemy_death(void *);                      /* extern */
-M2C_UNK func_80039C44(void *, f32, f32, void *, void *); /* extern */
+M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK func_800515B4(void *, u8, u16);             /* extern */
 M2C_UNK func_80059D50(void *, void *);              /* extern */
 M2C_UNK func_8005A08C(void *, void *);              /* extern */
@@ -896,7 +896,7 @@ block_168:
                             }
                             var_v0_8 = var_s7 & 0xFF;
                             if (M2C_FIELD(M2C_FIELD(temp_t0, void **, 0), u8 *, 0x12A) == 0) {
-                                func_80039C44(temp_t0, M2C_FIELD(temp_v0_32, f32 *, 0x70), M2C_FIELD(temp_v0_32, f32 *, 0x78), arg0 + 0x14, arg0);
+                                obj_hit_flash(temp_t0, M2C_FIELD(temp_v0_32, f32 *, 0x70), M2C_FIELD(temp_v0_32, f32 *, 0x78), arg0 + 0x14, arg0);
                                 var_v0_8 = var_s7 & 0xFF;
                             }
                             goto block_184;
@@ -978,7 +978,7 @@ block_184:
                 temp_a0_16 = M2C_FIELD(temp_s0_6, void **, 0);
                 if (M2C_FIELD(temp_a0_16, u8 *, 0x12A) == 0) {
                     enemy_ai_dispatch(temp_a0_16, 0, D_800AF148, arg0);
-                    func_80039C44(temp_s0_6, temp_fs0_2, temp_fs1_3, arg0 + 0x14, arg0);
+                    obj_hit_flash(temp_s0_6, temp_fs0_2, temp_fs1_3, arg0 + 0x14, arg0);
                 } else if (M2C_FIELD(temp_s0_6, u8 *, 0x8C) == 1) {
                     temp_v0_40 = M2C_FIELD(M2C_FIELD(temp_s0_6, void **, 0x90), void **, 0x10);
                     M2C_FIELD(temp_v0_40, f32 *, 0x90) = (f32) (M2C_FIELD(temp_v0_40, f32 *, 0x90) + M2C_FIELD(arg0, f32 *, 0x240));

@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK char_draw(void **, s32);                /* extern */
-M2C_UNK func_8003CF6C(void **, s32, u8);            /* extern */
+M2C_UNK obj_display_animating(void **, s32, u8);            /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK qsort(M2C_UNK *, u16, M2C_UNK, s32 (*)(f32 *, f32 *)); /* extern */
 extern M2C_UNK D_800A6F58;
@@ -690,7 +690,7 @@ block_78:
                     M2C_FIELD(temp_a0_8, s32 *, 4) = (s32) (M2C_FIELD(temp_t2, u8 *, 5) | ~0xFF);
                     sp370 = temp_a0_8 + 0x10;
                     M2C_FIELD(temp_a0_8, s32 *, 0xC) = (s32) (M2C_FIELD(M2C_FIELD(temp_t2, s32 *, 0), s32 *, 4) - 0x80000000);
-                    func_8003CF6C(&sp370, M2C_FIELD(temp_t2, s32 *, 0), (u8) M2C_FIELD(temp_t2, s32 *, 4));
+                    obj_display_animating(&sp370, M2C_FIELD(temp_t2, s32 *, 0), (u8) M2C_FIELD(temp_t2, s32 *, 4));
                     break;
                 }
                 var_s1_2 += 1;

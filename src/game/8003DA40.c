@@ -34,15 +34,15 @@ extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003DA40);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", obj_draw_model_simple);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003DB50);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_check_camera);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003DC6C);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_check_zone);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003DDBC);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_eval_volume);
 
-void func_8003E8A8(s32 arg0) {
+void model_lookup_player(s32 arg0) {
     s32 temp_a0;
     s32 var_a1;
     u16 *temp_v1;
@@ -66,41 +66,41 @@ void func_8003E8A8(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003E920);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_build_tree);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003EB74);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_create);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003EBE8);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", text_measure_width);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003EC60);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw_item);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003F124);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw_text);
 
-void func_8003F15C(void) {
+void level_get_hazard(void) {
     D_800D9C7C = 1;
     D_800D9C80 = 5;
     D_800D9CF4 = 0;
 }
 
-s32 func_8003F180(s32 arg0) {
+s32 menu_stub(s32 arg0) {
     if (arg0 == 4 || arg0 == 8 || arg0 == 0xF || arg0 == 0x13 || arg0 == 0x14) {
         return 1;
     }
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003F1D0);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", level_reset_flags);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003F214);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8003F708);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_handle_input);
 
-s32 func_8004031C(s32 arg0) {
+s32 debug_get_flag(s32 arg0) {
     D_800D9C7C = 0;
     return arg0;
 }
 
-s32 func_8004032C(s32 arg0, s32 arg1, f32 *arg2) {
+s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     f32 temp_fv0;
 
     *arg2 *= 0.01f;
@@ -118,30 +118,30 @@ s32 func_8004032C(s32 arg0, s32 arg1, f32 *arg2) {
     return arg0;
 }
 
-s32 func_800403EC(s32 arg0, s32 arg1, s32 *arg2) {
+s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
     func_80074BD8(&D_800D3720, *arg2);
     func_8007289C(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_80040448);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_set_speed);
 
-s32 func_80040474(s32 arg0) {
+s32 debug_restart_level(s32 arg0) {
     level_start();
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8004049C);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_stop_sound);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800404E4);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_next_level);
 
-s32 func_8004059C(s32 arg0) {
+s32 debug_toggle_fps(s32 arg0) {
     func_80074D4C();
     D_800D9C7C = 0;
     return arg0;
 }
 
-s32 func_800405CC(void) {
+s32 debug_prev_level(void) {
     D_800D9C7C = 0;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
         return 0;
@@ -163,37 +163,37 @@ s32 func_800405CC(void) {
     return 0;
 }
 
-s32 func_80040688(s32 arg0) {
+s32 debug_flag_clear(s32 arg0) {
     D_800D9C7C = 0;
     return arg0;
 }
 
-void func_80040698(void) {
+void debug_flag_set(void) {
     D_800D9C7C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800406A4);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_toggle_rumble);
 
-void func_800407BC(void) {
+void debug_fire_weapon(void) {
     player_fire_weapon();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800407D8);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_set_checkpoint);
 
-void func_80040930(void) {
+void debug_menu_back(void) {
     D_800AF161 = 0;
     D_800D9C7C = 0;
     debug_menu_update();
 }
 
-void func_80040958(void) {
+void debug_nop(void) {
 }
 
-void func_80040960(void) {
+void debug_give_ammo(void) {
     func_80074D14(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
 }
 
-void func_8004098C(void) {
+void debug_give_health(void) {
     func_80074C78(&D_800D3720);
 }
 
@@ -203,11 +203,11 @@ INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1DF8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1E10);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800409AC);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_goto_checkpoint);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_80040A34);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_close);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_80040A8C);
+INCLUDE_ASM("asm/nonmatchings/game/8003DA40", game_init);
 
 INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E48);
 

@@ -18,8 +18,8 @@ f32 collision_plane_dist(f32, f32, f32 *, f32 *);          /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32); /* extern */
 s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
-f32 func_80038B60(M2C_UNK *, f32, f32, f32);        /* extern */
-f32 func_80038BFC(M2C_UNK *, f32, f32, f32);        /* extern */
+f32 mtxf_scale_rot_a(M2C_UNK *, f32, f32, f32);        /* extern */
+f32 mtxf_scale_rot_b(M2C_UNK *, f32, f32, f32);        /* extern */
 M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
 M2C_UNK func_800454A8(s32);                         /* extern */
 s32 func_8004550C(f32 *, f32 *, f32 *, void *, f32 *); /* extern */

@@ -15,10 +15,10 @@ f32 collision_add(f32, f32, s32);                   /* extern */
 f32 collision_test_sphere(f32, M2C_UNK32, f32 *, M2C_UNK);  /* extern */
 s32 collision_move_sphere(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
 s32 obj_physics_update(f32 *, M2C_UNK32 *);              /* extern */
-s32 func_80037904(M2C_UNK, u16);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK func_8003DB50(void **, f32 *);              /* extern */
-M2C_UNK func_8003DC6C(void **, f32 *);              /* extern */
+s32 rumble_start(M2C_UNK, u16);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK trigger_check_camera(void **, f32 *);              /* extern */
+M2C_UNK trigger_check_zone(void **, f32 *);              /* extern */
 M2C_UNK func_80044744(f32 *, f32 *, void *);        /* extern */
 M2C_UNK func_800463DC(s32, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
 s16 func_800466A4(f32 *, void *);                   /* extern */
@@ -3890,7 +3890,7 @@ s32 func_80053D0C(void **arg0, f32 *arg1, s32 arg2) {
         mtx_set_elem(temp_s0, 0xE, mtx_get_elem(temp_s0, 0xE) + D_800A6F10);
         anim_stream_update(arg0, temp_s0, M2C_FIELD(arg1, u16 *, 0xC8));
         if (cutscene_allows_input() & 0xFF) {
-            func_8003DB50(arg0, &sp28);
+            trigger_check_camera(arg0, &sp28);
         }
         func_80052568(&sp28);
         var_a3_3 = &sp28;
@@ -3954,7 +3954,7 @@ s32 func_80053D0C(void **arg0, f32 *arg1, s32 arg2) {
             mtx_set_elem(D_800AF148 + 0x4E0, 0xD, mtx_get_elem(D_800AF148 + 0x4E0, 0xD) + D_800A6F0C);
             mtx_set_elem(D_800AF148 + 0x4E0, 0xE, mtx_get_elem(D_800AF148 + 0x4E0, 0xE) + D_800A6F10);
             anim_stream_advance(arg0);
-            func_8003DC6C(arg0, &sp28);
+            trigger_check_zone(arg0, &sp28);
         }
         M2C_FIELD(D_800AF148, f32 *, 0x458) = (f32) *((M2C_FIELD(arg1, u16 *, 0xCA) * 8) + *(&D_800BCE04 + (M2C_FIELD(arg1, u16 *, 0xC8) * 0x18)));
         M2C_FIELD(D_800AF148, f32 *, 0x45C) = (f32) M2C_FIELD(((M2C_FIELD(arg1, u16 *, 0xCA) * 8) + *(&D_800BCE04 + (M2C_FIELD(arg1, u16 *, 0xC8) * 0x18))), f32 *, 4);
@@ -4441,7 +4441,7 @@ block_60:
         goto block_60;
     }
     if (var_v0_2 != 0) {
-        func_80037AB0(6, M2C_FIELD(D_800AF154, u16 *, 0x168), func_80037904(6, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
+        rumble_stop(6, M2C_FIELD(D_800AF154, u16 *, 0x168), rumble_start(6, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
     }
 }
 

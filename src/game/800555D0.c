@@ -15,11 +15,11 @@ M2C_UNK obj_frame_reset(s32);                         /* extern */
 M2C_UNK char_anim_stream(M2C_UNK *, u16);              /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
 void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
-M2C_UNK func_80034A50(void *, u16);                 /* extern */
-M2C_UNK func_80037708();                            /* extern */
-s32 func_80037904(M2C_UNK, s32);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, s32, s32);           /* extern */
-M2C_UNK func_8003D830(void *);                      /* extern */
+M2C_UNK shadow_volume_build(void *, u16);                 /* extern */
+M2C_UNK rumble_update();                            /* extern */
+s32 rumble_start(M2C_UNK, s32);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, s32, s32);           /* extern */
+M2C_UNK rumble_start_level(void *);                      /* extern */
 s32 func_8004C968();                                /* extern */
 s32 func_8005F49C(s32, M2C_UNK);                    /* extern */
 s32 func_8005F4C8(s32, s32);                        /* extern */

@@ -69,7 +69,7 @@ M2C_UNK collision_resolve_obj(f32 *, f32 *, f32, f32 *, s32); /* extern */
 s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32); /* extern */
 s32 collision_move_slide(f32, f32, f32);                   /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32); /* extern */
-M2C_UNK func_80039C44(f32 **, f32, f32, f32 **, f32 **); /* extern */
+M2C_UNK obj_hit_flash(f32 **, f32, f32, f32 **, f32 **); /* extern */
 M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 M2C_UNK func_800454A8(f32 **);                      /* extern */
 M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32); /* extern */

@@ -29,16 +29,16 @@ extern f32 D_800AF164;
 extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
 extern M2C_UNK D_800E9B10;
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80037C20);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80037E78);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_update);
 
-void func_80038538(void) {
+void draw_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038540);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_model);
 
-void func_8003892C(void *arg0) {
+void obj_draw_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&D_800E9B10, 0));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&D_800E9B10, 1));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&D_800E9B10, 2));
@@ -50,7 +50,7 @@ void func_8003892C(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&D_800E9B10, 0xA));
 }
 
-void func_80038A58(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 temp_ft3;
     f32 temp_fv1;
@@ -63,35 +63,35 @@ void func_80038A58(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038B60);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", mtxf_scale_rot_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038BFC);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", mtxf_scale_rot_b);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038C98);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_surface);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80039464);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_edge);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80039730);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_ripples);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80039C44);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_hit_flash);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80039E90);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", gfx_reset_model_mtx);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80039F60);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", pause_check_controller);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003A24C);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", gfx_draw_border);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003A4A0);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_animated);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003A7F8);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003C880);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003CF00);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_check_restart);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003CF6C);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_display_animating);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_8003D118);
+INCLUDE_ASM("asm/nonmatchings/game/80037C20", view_update_matrices);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C19C0);
 

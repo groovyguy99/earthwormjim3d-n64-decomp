@@ -22,17 +22,17 @@ s8 *dialog_load_text(s32);                             /* extern */
 f32 collision_test_sphere(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 M2C_UNK collision_transform_tri(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_800374D0(M2C_UNK);                     /* extern */
-M2C_UNK func_80037708();                            /* extern */
-u32 func_80037904(M2C_UNK, u16);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK func_80038A58(f32 *, f32, M2C_UNK, s32);    /* extern */
-s32 func_8003D580(s32);                             /* extern */
-s8 *func_8003D6E0();                                /* extern */
-s32 func_8003D73C(s32);                             /* extern */
-s32 func_8003D778();                                /* extern */
-M2C_UNK func_8003D7CC(void *);                      /* extern */
-M2C_UNK func_80040A34(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK rumble_init(M2C_UNK);                     /* extern */
+M2C_UNK rumble_update();                            /* extern */
+u32 rumble_start(M2C_UNK, u16);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);    /* extern */
+s32 rumble_pattern_calc(s32);                             /* extern */
+s8 *rumble_play();                                /* extern */
+s32 rumble_play_pattern(s32);                             /* extern */
+s32 rumble_play_short();                                /* extern */
+M2C_UNK rumble_stop_all(void *);                      /* extern */
+M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
 M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_8004B3FC(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
@@ -665,11 +665,11 @@ void func_80071194(void *arg0) {
 }
 
 void func_800711E4(void) {
-    func_80037708();
-    func_800374D0(3);
-    func_80037AB0(0xB, 0U, 1);
-    func_80037AB0(0xC, 0U, 1);
-    func_80037708();
+    rumble_update();
+    rumble_init(3);
+    rumble_stop(0xB, 0U, 1);
+    rumble_stop(0xC, 0U, 1);
+    rumble_update();
     M2C_FIELD(D_800AF148, s8 *, 0x5CE) = 1;
     D_800E03FC = 0xC;
     D_800E03FE = 1;
@@ -690,8 +690,8 @@ void func_8007142C(void) {
     D_800E95A8 = 0;
     D_800E95AC = 0;
     D_800E95B0 = 0;
-    func_8003D7CC(D_800AF154);
-    func_80037708();
+    rumble_stop_all(D_800AF154);
+    rumble_update();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007149C);

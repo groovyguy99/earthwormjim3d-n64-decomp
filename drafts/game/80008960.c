@@ -3,7 +3,7 @@
 M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
-M2C_UNK func_8003E8A8(s32);                         /* extern */
+M2C_UNK model_lookup_player(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
 M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
@@ -3190,20 +3190,20 @@ void player_model_load(void) {
         do {
             temp_s0 = var_s1 & 0xFFFF;
             model_load(temp_s0, 0, 0);
-            func_8003E8A8(temp_s0);
+            model_lookup_player(temp_s0);
             var_s1 += 1;
         } while (var_s1 < 0x4833U);
         model_load(0x4834, 0, 0);
-        func_8003E8A8(0x4834);
+        model_lookup_player(0x4834);
         model_load(0x4835, 0, 0);
-        func_8003E8A8(0x4835);
+        model_lookup_player(0x4835);
     }
     if ((M2C_FIELD(D_800AF148, u8 *, 0x5B0) == 0) || (D_800E9EF8 == 0x14)) {
         var_s1_2 = 0x4826;
         var_s0 = 0x4826 & 0xFFFF;
         do {
             model_load(var_s0, 0, 0);
-            func_8003E8A8(var_s0);
+            model_lookup_player(var_s0);
             var_s1_2 += 1;
             var_s0 = var_s1_2 & 0xFFFF;
         } while (var_s1_2 < 0x482EU);

@@ -10,11 +10,11 @@ M2C_UNK vec3_cross(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 f32 sqrtf(f32, u16, s16, s16);              /* extern */
 M2C_UNK memcpy(s32, f32 *, s32);             /* extern */
-void func_8003594C(void *arg0, void *arg1, s32 arg2); /* static */
-void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4); /* static */
+void shadow_alloc_buffers(void *arg0, void *arg1, s32 arg2); /* static */
+void shadow_build_mesh(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4); /* static */
 extern void *D_800AF154;
 
-void func_80034A50(void *arg0, s16 arg1, void *arg2) {
+void shadow_volume_build(void *arg0, s16 arg1, void *arg2) {
     s32 sp18;
     s32 sp2C;
     s32 sp40;
@@ -103,14 +103,14 @@ void func_80034A50(void *arg0, s16 arg1, void *arg2) {
                 M2C_FIELD(var_s0, s32 *, 0x10) = heap_reserve_aligned(temp_v1 * 0x30);
                 var_s0 += 0x14;
             } while (var_s3 < 3);
-            func_80036BE0(arg0, &sp18, &sp2C, &sp40, 0U);
+            shadow_build_mesh(arg0, &sp18, &sp2C, &sp40, 0U);
             heap_select(0);
             var_s3_2 = 0;
             var_s1 = 0;
             M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18) = heap_reserve_aligned(0x3C);
             do {
                 temp_s0 = &sp18 + var_s1;
-                func_8003594C(temp_s0, arg0, var_s3_2);
+                shadow_alloc_buffers(temp_s0, arg0, var_s3_2);
                 temp_v1_2 = M2C_FIELD(temp_s0, s32 *, 0);
                 temp_v0_3 = var_s1 + M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0x18);
                 M2C_FIELD(temp_v0_3, s32 *, 4) = temp_v1_2;
@@ -285,7 +285,7 @@ block_43:
     }
 }
 
-void func_80035190(void *arg0) {
+void shadow_volume_build_alt(void *arg0) {
     s32 sp18;
     s32 sp1C;
     s32 sp20;
@@ -360,7 +360,7 @@ void func_80035190(void *arg0) {
         sp1C = temp_v0 * 6;
         sp20 = M2C_FIELD(M2C_FIELD(arg0, void **, 8), u16 *, 0) & 0x3FF;
         sp28 = heap_reserve(temp_v0 * 0x30);
-        func_80036BE0(arg0, NULL, &sp18, NULL, 1U);
+        shadow_build_mesh(arg0, NULL, &sp18, NULL, 1U);
         temp_s0 = M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 0xC);
         var_s3 = 0;
         if (sp18 > 0) {
@@ -511,7 +511,7 @@ block_32:
     }
 }
 
-void func_8003594C(void *arg0, void *arg1, s32 arg2) {
+void shadow_alloc_buffers(void *arg0, void *arg1, s32 arg2) {
     f32 *temp_a0_9;
     f32 *temp_t0;
     s32 temp_a0_2;
@@ -661,7 +661,7 @@ block_36:
     }
 }
 
-void func_80035DB4(s32 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
+void shadow_find_silhouette(s32 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
     u16 sp10;
     u16 sp12;
     u16 sp18;
@@ -868,7 +868,7 @@ block_50:
     }
 }
 
-void func_80036534(void *arg0, f32 *arg1, s32 *arg2, u16 arg3, s32 arg4, s32 arg5) {
+void shadow_project_points(void *arg0, f32 *arg1, s32 *arg2, u16 arg3, s32 arg4, s32 arg5) {
     f32 *var_v1;
     s32 temp_t0;
     s32 temp_v0;
@@ -943,7 +943,7 @@ loop_19:
     }
 }
 
-void func_80036758(s32 *arg0, void *arg1, s32 arg2) {
+void shadow_build_caps(s32 *arg0, void *arg1, s32 arg2) {
     f32 *temp_a1_2;
     f32 *temp_a1_3;
     f32 *temp_a2;
@@ -1100,7 +1100,7 @@ block_42:
     heap_nop(temp_t3);
 }
 
-void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4) {
+void shadow_build_mesh(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -1163,9 +1163,9 @@ void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4) {
             temp_s1 = (temp_v0 >> 2) & 0x3FF;
             temp_s2 = temp_v0 >> 0x16;
             if (((temp_s2 != temp_s0) & (temp_s2 != temp_s1)) && (temp_s0 != temp_s1)) {
-                func_80036534(M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC), sp5C, &sp38, var_s5, (s32) temp_s2, temp_s0);
-                func_80036534(M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC), sp5C, &sp38, var_s5, temp_s0, temp_s1);
-                func_80036534(M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC), sp5C, &sp38, var_s5, temp_s1, (s32) temp_s2);
+                shadow_project_points(M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC), sp5C, &sp38, var_s5, (s32) temp_s2, temp_s0);
+                shadow_project_points(M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC), sp5C, &sp38, var_s5, temp_s0, temp_s1);
+                shadow_project_points(M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC), sp5C, &sp38, var_s5, temp_s1, (s32) temp_s2);
                 temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 8), void **, 0xC);
                 temp_a1 = temp_s0 * 0x10;
                 temp_a2 = temp_s2 * 0x10;
@@ -1203,31 +1203,31 @@ void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4) {
                     temp_fv1 = *((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3);
                     var_v0 = var_s1 & 0xFF;
                     if (((temp_fv1 < 0.0f) && (var_v0 = var_s1 & 0xFF, (*((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3) >= 0.0f))) || (var_v0 != 0) || ((temp_fv1 <= 0.0f) && (*((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3) > 0.0f))) {
-                        func_80035DB4(arg1, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 0);
+                        shadow_find_silhouette(arg1, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 0);
                     }
                     temp_fv1_2 = *((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3);
                     var_v0_2 = var_s1 & 0xFF;
                     if (((temp_fv1_2 < 0.0f) && (var_v0_2 = var_s1 & 0xFF, (*((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3) >= 0.0f))) || (var_v0_2 != 0) || ((temp_fv1_2 <= 0.0f) && (*((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3) > 0.0f))) {
-                        func_80035DB4(arg1, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 2), 0);
+                        shadow_find_silhouette(arg1, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 2), 0);
                     }
                 }
                 if (sp44 != NULL) {
                     temp_fv1_3 = M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3), f32 *, 4);
                     var_v0_3 = var_s1 & 0xFF;
                     if (((temp_fv1_3 < 0.0f) && (var_v0_3 = var_s1 & 0xFF, (M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3), f32 *, 4) >= 0.0f))) || (var_v0_3 != 0) || ((temp_fv1_3 <= 0.0f) && (M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3), f32 *, 4) > 0.0f))) {
-                        func_80035DB4(sp44, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 1);
+                        shadow_find_silhouette(sp44, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 1);
                     }
                     temp_fv1_4 = M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3), f32 *, 4);
                     var_v0_4 = var_s1 & 0xFF;
                     if (((temp_fv1_4 < 0.0f) && (var_v0_4 = var_s1 & 0xFF, (M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3), f32 *, 4) >= 0.0f))) || (var_v0_4 != 0) || ((temp_fv1_4 <= 0.0f) && (M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3), f32 *, 4) > 0.0f))) {
-                        func_80035DB4(sp44, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 2), 1);
+                        shadow_find_silhouette(sp44, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 2), 1);
                     }
                 }
                 if (sp4C != NULL) {
                     temp_fv1_5 = M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 0) * 0xC) + temp_s3), f32 *, 8);
                     var_v0_5 = var_s1 & 0xFF;
                     if (((temp_fv1_5 < 0.0f) && (var_v0_5 = var_s1 & 0xFF, (M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3), f32 *, 8) >= 0.0f))) || (var_v0_5 != 0) || ((temp_fv1_5 <= 0.0f) && (M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3), f32 *, 8) > 0.0f))) {
-                        func_80035DB4(sp4C, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 2);
+                        shadow_find_silhouette(sp4C, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 2);
                     }
                     temp_fv1_6 = M2C_FIELD(((M2C_FIELD(var_s0, s16 *, 2) * 0xC) + temp_s3), f32 *, 8);
                     var_v0_6 = var_s1 & 0xFF;
@@ -1238,15 +1238,15 @@ void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4) {
                 }
             } else {
                 if (arg1 != NULL) {
-                    func_80035DB4(arg1, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 0);
+                    shadow_find_silhouette(arg1, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 0);
                 }
                 if (sp44 != NULL) {
-                    func_80035DB4(sp44, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 1);
+                    shadow_find_silhouette(sp44, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) M2C_FIELD(var_s0, s16 *, 0), 1);
                 }
                 if (sp4C != NULL) {
                     var_v0_7 = M2C_FIELD(var_s0, s16 *, 0);
 block_58:
-                    func_80035DB4(sp4C, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) var_v0_7, 2);
+                    shadow_find_silhouette(sp4C, arg0, M2C_FIELD(var_s0, s16 *, 4), M2C_FIELD(var_s0, s16 *, 6), (s32) var_v0_7, 2);
                 }
             }
             var_s5_2 += 1;
@@ -1256,12 +1256,12 @@ block_58:
     heap_nop(temp_s3);
     heap_nop(sp5C);
     if (arg1 != NULL) {
-        func_80036758(arg1, arg0, 0);
+        shadow_build_caps(arg1, arg0, 0);
     }
     if ((sp44 != NULL) & (sp57 == 0)) {
-        func_80036758(sp44, arg0, 1);
+        shadow_build_caps(sp44, arg0, 1);
     }
     if (sp4C != NULL) {
-        func_80036758(sp4C, arg0, 2);
+        shadow_build_caps(sp4C, arg0, 2);
     }
 }

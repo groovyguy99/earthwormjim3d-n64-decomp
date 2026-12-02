@@ -17,8 +17,8 @@ f32 collision_plane_dist(f32, f32, f32 *, f32 *);          /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32); /* extern */
 s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
-f32 func_80038B60(M2C_UNK *, f32, f32, f32);        /* extern */
-f32 func_80038BFC(M2C_UNK *, f32, f32, f32);        /* extern */
+f32 mtxf_scale_rot_a(M2C_UNK *, f32, f32, f32);        /* extern */
+f32 mtxf_scale_rot_b(M2C_UNK *, f32, f32, f32);        /* extern */
 M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
 M2C_UNK func_800454A8(s32);                         /* extern */
 s32 func_8004550C(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
@@ -3243,7 +3243,7 @@ void func_8007C724(void **arg0, void *arg1) {
                             sp60 = ((temp_v1_7 & 0xFF80) + 0x180) | (temp_v1_7 & 0x7F);
                         }
                         if ((((u32) M2C_FIELD(temp_s3, u32 *, 0) >> 0x12) & 1) == 1) {
-                            temp_fv0 = func_80038BFC(&D_800E9CFC, sp58, sp5C, sp60);
+                            temp_fv0 = mtxf_scale_rot_b(&D_800E9CFC, sp58, sp5C, sp60);
                             var_v0 = 1;
                             if (!(temp_fv0 < -1.2f)) {
                                 var_v0 = 0;
@@ -3253,7 +3253,7 @@ void func_8007C724(void **arg0, void *arg1) {
                                 var_v1 = 0;
                             }
                             if ((var_v0 | var_v1) == 0) {
-                                temp_fv0_2 = func_80038B60(&D_800E9CFC, sp58, sp5C, sp60);
+                                temp_fv0_2 = mtxf_scale_rot_a(&D_800E9CFC, sp58, sp5C, sp60);
                                 var_v0_2 = 1;
                                 if (!(temp_fv0_2 < -1.2f)) {
                                     var_v0_2 = 0;

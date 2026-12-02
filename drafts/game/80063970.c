@@ -14,17 +14,17 @@ s8 *dialog_load_text(s32);                             /* extern */
 f32 collision_test_sphere(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 M2C_UNK collision_transform_tri(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_800374D0(M2C_UNK);                     /* extern */
-M2C_UNK func_80037708();                            /* extern */
-u32 func_80037904(M2C_UNK, u16);                    /* extern */
-M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK func_80038A58(f32 *, f32, M2C_UNK, s32);    /* extern */
-s32 func_8003D580(s32);                             /* extern */
-s8 *func_8003D6E0();                                /* extern */
-s32 func_8003D73C(s32);                             /* extern */
-s32 func_8003D778();                                /* extern */
-M2C_UNK func_8003D7CC(void *);                      /* extern */
-M2C_UNK func_80040A34(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK rumble_init(M2C_UNK);                     /* extern */
+M2C_UNK rumble_update();                            /* extern */
+u32 rumble_start(M2C_UNK, u16);                    /* extern */
+M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);    /* extern */
+s32 rumble_pattern_calc(s32);                             /* extern */
+s8 *rumble_play();                                /* extern */
+s32 rumble_play_pattern(s32);                             /* extern */
+s32 rumble_play_short();                                /* extern */
+M2C_UNK rumble_stop_all(void *);                      /* extern */
+M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
 M2C_UNK func_80046DA4(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_8004B3FC(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
@@ -1844,18 +1844,18 @@ void func_80066D00(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     }
                     temp_s0 = D_800AF154;
                     M2C_FIELD(temp_s0, s32 *, 0x260) = (s32) (M2C_FIELD(temp_s0, s32 *, 0x260) + 1);
-                    if (func_80037904(2, M2C_FIELD(arg4, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
-                        func_80037AB0(2, M2C_FIELD(arg4, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
+                    if (rumble_start(2, M2C_FIELD(arg4, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
+                        rumble_stop(2, M2C_FIELD(arg4, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
                         if (M2C_FIELD(arg4, u8 *, 0x620) == 0) {
                             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
                                 func_8004B3FC(&D_800E8430, *(&D_800A6238 + (D_800D2794 * 4)), 0x28, 0xA0, 0x64);
                             }
                             M2C_FIELD(arg4, u8 *, 0x620) = 1U;
                         }
-                        if (func_8003D778() & 0xFF) {
+                        if (rumble_play_short() & 0xFF) {
                             sp40 = 0;
                             strcat(&sp40, *(&D_800A63B8 + (D_800D2794 * 4)));
-                            strcat(&sp40, func_8003D6E0());
+                            strcat(&sp40, rumble_play());
                             func_8004B3FC(&D_800E8430, &sp40, 0x3C, 0x140, 0x96);
                         }
                     }
@@ -5494,10 +5494,10 @@ void func_8006E240(void *arg0, s32 arg1, void *arg3, void *arg4) {
             return;
         }
         temp_s4 = M2C_FIELD(temp_v1, u16 *, 2);
-        temp_s0 = func_80037904(7, 0U);
+        temp_s0 = rumble_start(7, 0U);
         temp_s3 = temp_s4 & 0xFF;
         temp_v0_2 = var_s1 & 0xFF;
-        if (temp_s0 >= (u32) (func_8003D580(temp_s3) & 0xFFFF)) {
+        if (temp_s0 >= (u32) (rumble_pattern_calc(temp_s3) & 0xFFFF)) {
             var_a0 = arg4 + 0x174;
             if (temp_v0_2 != 0) {
                 var_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
@@ -5512,9 +5512,9 @@ void func_8006E240(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 strcat(&sp18, *((D_800D2794 * 4) + (((temp_s4 + 0x1A) * 0x18) + (&D_800A63D0 - 0x3F0))));
                 strcat(&sp18, &D_800C2C58);
                 strcat(&sp18, M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x18));
-                sprintf(&sp118, &D_800C2C5C, func_8003D73C(temp_s3) & 0xFFFF);
+                sprintf(&sp118, &D_800C2C5C, rumble_play_pattern(temp_s3) & 0xFFFF);
                 strcat(&sp18, &sp118);
-                if ((func_8003D73C(temp_s3) & 0xFFFF) == 1) {
+                if ((rumble_play_pattern(temp_s3) & 0xFFFF) == 1) {
                     var_a1_2 = M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x378);
                 } else {
                     var_a1_2 = M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x30);
@@ -6315,15 +6315,15 @@ block_87:
             if (temp_a1_2 >= 0) {
                 func_80063044(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
             }
-            func_80037AB0(0, M2C_FIELD(arg4, u16 *, 0x168), func_80037904(0, M2C_FIELD(arg4, u16 *, 0x168)) + 1);
-            func_8003D7CC(D_800AF154);
-            func_80037708();
+            rumble_stop(0, M2C_FIELD(arg4, u16 *, 0x168), rumble_start(0, M2C_FIELD(arg4, u16 *, 0x168)) + 1);
+            rumble_stop_all(D_800AF154);
+            rumble_update();
             return;
         }
         break;
     case 4:                                         /* switch 1 */
         M2C_FIELD(arg3, s8 *, 0xC0) = 0;
-        func_80040A34(0, 0, 0);
+        debug_menu_close(0, 0, 0);
         M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 5U;
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFEFF);
         break;
@@ -6406,7 +6406,7 @@ void func_80070014(void *arg0, s32 arg1, void *arg3, void *arg4) {
             return;
         }
         temp_s3 = M2C_FIELD(temp_v1_2, u16 *, 2);
-        temp_v0_2 = func_80037904(4, 0U);
+        temp_v0_2 = rumble_start(4, 0U);
         temp_t0 = temp_v0_2 & 0xFFFF;
         temp_a3 = temp_s3 & 0xFFFF;
         if ((temp_t0 >= temp_a3) || (D_800E0232 != 0)) {
@@ -6425,7 +6425,7 @@ void func_80070014(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     var_s2 = 9;
                     break;
                 }
-                if ((var_s2 != -1) && (func_80037904(0xA, var_s2 & 0xFFFF) == 0)) {
+                if ((var_s2 != -1) && (rumble_start(0xA, var_s2 & 0xFFFF) == 0)) {
                     temp_v1_3 = M2C_FIELD(arg0, void **, 0x1C);
                     temp_v0_3 = M2C_FIELD(temp_v1_3, u16 *, 0xA);
                     if (temp_v0_3 == 0) {
@@ -6808,7 +6808,7 @@ void func_80070E58(void) {
             temp_v1 = M2C_BITWISE(u16, sp28);
             sp28 = ((temp_v1 & 0xFF80) + 0x180) | (temp_v1 & 0x7F);
         }
-        func_80038A58(&sp18, temp_fs1, 0x3F800000, (s32) sp28);
+        view_frustum_setup(&sp18, temp_fs1, 0x3F800000, (s32) sp28);
         if (sp18 != 0.0f) {
             temp_v1_2 = M2C_BITWISE(u16, sp18);
             sp18 = ((temp_v1_2 & 0xFF80) - 0x180) | (temp_v1_2 & 0x7F);
@@ -6904,11 +6904,11 @@ void func_80071194(void *arg0) {
 }
 
 void func_800711E4(void) {
-    func_80037708();
-    func_800374D0(3);
-    func_80037AB0(0xB, 0U, 1);
-    func_80037AB0(0xC, 0U, 1);
-    func_80037708();
+    rumble_update();
+    rumble_init(3);
+    rumble_stop(0xB, 0U, 1);
+    rumble_stop(0xC, 0U, 1);
+    rumble_update();
     M2C_FIELD(D_800AF148, s8 *, 0x5CE) = 1;
     D_800E03FC = 0xC;
     D_800E03FE = 1;
@@ -6977,8 +6977,8 @@ void func_8007142C(void) {
     D_800E95A8 = 0;
     D_800E95AC = 0;
     D_800E95B0 = 0;
-    func_8003D7CC(D_800AF154);
-    func_80037708();
+    rumble_stop_all(D_800AF154);
+    rumble_update();
 }
 
 void func_8007149C(void *arg0) {
