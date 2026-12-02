@@ -100,6 +100,25 @@ def split_draft(txt):
     return header, funcs
 
 
+_SYMTYPES = None
+
+
+def symtypes():
+    """Most common non-M2C_UNK declaration of each D_ symbol across all drafts."""
+    global _SYMTYPES
+    if _SYMTYPES is None:
+        from collections import Counter
+        cnt = {}
+        for p in glob.glob(f"{ROOT}/drafts/**/*.c", recursive=True):
+            for m in re.finditer(r"^(?:extern[ \t]+|static[ \t]+)?([A-Za-z_][\w \t\*]*?[ \t\*]*)\b(D_[0-9A-F]{8})(\[[^\]\n]*\])?[ \t]*[;=]", open(p).read(), re.M):
+                ty = re.sub(r"\s+", " ", m.group(1)).strip()
+                if "M2C_UNK" in ty or ty.startswith("?"):
+                    continue
+                cnt.setdefault(m.group(2), Counter())["extern %s %s%s;" % (ty, m.group(2), m.group(3) or "")] += 1
+        _SYMTYPES = {k: v.most_common(1)[0][0] for k, v in cnt.items()}
+    return _SYMTYPES
+
+
 def autofix(header, body, err):
     """Apply mechanical fixes for common m2c-draft compile errors. Returns new header or None."""
     h = header
@@ -116,7 +135,7 @@ def autofix(header, body, err):
             h, changed = nh, True
     for n in set(re.findall(r"`(\w+)' undeclared", err)):
         if re.match(r"(D_|func_|jtbl_|sp|var|temp|phi|arg)", n) and not n.startswith(("sp", "var", "temp", "phi", "arg")):
-            h += f"\nextern M2C_UNK {n};" if n.startswith("D_") else f"\nM2C_UNK {n}();"
+            h += "\n" + symtypes().get(n, f"extern M2C_UNK {n};") if n.startswith("D_") else f"\nM2C_UNK {n}();"
             changed = True
     return h if changed else None
 

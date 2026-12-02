@@ -32,6 +32,9 @@ for path in glob.glob("drafts/**/*.c", recursive=True):
     for n, b in funcs:
         if n == args.func:
             header, body = h, b
+if os.path.exists("work/scan_fixed.json"):
+    import json
+    header = json.load(open("work/scan_fixed.json")).get(args.func, header)
 if args.cand:
     txt = open(args.cand).read()
     src = txt if txt.startswith("//full") else (header or "") + "\n" + txt
