@@ -281,9 +281,26 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E598);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E774);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004E974);
+void func_8004E974(f32 *arg0) {
+    s32 temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004EA70);
+    if (((M2C_FIELD(arg0, u16 *, 0xC8) != 6) || ((u16) M2C_FIELD(arg0, u16 *, 0xCA) < 0x14U)) && ((temp_v1 = M2C_FIELD(arg0, s32 *, 0x2F0), (((u32) (temp_v1 - 1) < 2U) != 0)) || ((temp_v1 == 0xE) && (M2C_FIELD(arg0, f32 *, 0x2D8) < 0.0f))) && (M2C_FIELD(arg0, u8 *, 0x33C) == 0)) {
+        M2C_FIELD(arg0, u8 *, 0x33C) = 1U;
+        M2C_FIELD(arg0, u8 *, 0x2F4) = (u8) (M2C_FIELD(arg0, u8 *, 0x2F4) & 0xC7);
+        M2C_FIELD(arg0, f32 *, 0x338) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
+        M2C_FIELD(arg0, f32 *, 0x2D8) = 0.375f;
+        func_80053C70(0x1DU, arg0);
+        M2C_FIELD(arg0, s32 *, 0x2F0) = 0x14;
+        func_80053C28(0, arg0);
+        func_8007289C(&D_800D3720, 0x6B, 0x7F, 0x64, arg0, 1);
+        M2C_FIELD(arg0, s8 *, 0x2D0) = 0;
+        M2C_FIELD(arg0, f32 *, 0x2CC) = 1.0f;
+    }
+}
+
+void func_8004EA70(void *arg0) {
+    M2C_FIELD(arg0, f32 *, 0x2D8) = 0.375f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004EA84);
 

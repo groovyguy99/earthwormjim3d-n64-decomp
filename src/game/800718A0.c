@@ -134,7 +134,23 @@ s32 func_80074B90(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074BD8);
+void func_80074BD8(void *arg0, f32 arg1) {
+    s32 var_v0;
+    s32 var_v1;
+
+    var_v0 = 1;
+    if (!(arg1 >= 0.0f)) {
+        var_v0 = 0;
+    }
+    var_v1 = 1;
+    if (!(arg1 <= 1.0f)) {
+        var_v1 = 0;
+    }
+    if (var_v0 & var_v1) {
+        func_8008B45C(1, (s32) (arg1 * 32767.0f));
+        M2C_FIELD(arg0, f32 *, 0x4F8) = arg1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074C78);
 

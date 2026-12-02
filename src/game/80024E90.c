@@ -78,9 +78,17 @@ s32 func_80026024(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_8002602C);
+s32 func_8002602C(void *arg0) {
+    M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
+    M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB8) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_8002608C);
+void func_8002608C(void *arg0, f32 arg1) {
+    M2C_FIELD(arg0, f32 *, 0xA4) = arg1;
+    M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) * arg1);
+    M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_800260B8);
 

@@ -28,7 +28,14 @@ void func_800050F0(void) {
     D_800C43D0 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800050F0", func_800050FC);
+f32 func_800050FC(s32 arg0) {
+    f32 var_fv0;
+
+    if ((arg0 == 0x480F) || (var_fv0 = 175.0f, (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0))) {
+        var_fv0 = 100.0f;
+    }
+    return var_fv0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800050F0", func_80005134);
 

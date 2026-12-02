@@ -76,7 +76,6 @@ s32 func_80027F8C(u8 arg0, s32 arg1, void ***arg2); /* static */
 void func_80029E98(s16 arg0);                       /* static */
 void func_8002B95C();                               /* static */
 f32 func_8002BFF8(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3, M2C_UNK); /* static */
-f32 func_8002CEBC(f32 arg0, f32 arg1, s16 arg2, s16 arg3, void *, f32 *); /* static */
 u8 func_8002CF94(M2C_UNK *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5); /* static */
 u8 func_80031BCC(M2C_UNK *arg0, f32 *arg1, void **arg2, f32 arg3, s32 *arg4, u8 arg5, u8 *arg6, u8 arg7); /* static */
 extern u16 D_800A6E30;
@@ -209,7 +208,16 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_8002CC10);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_8002CE1C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_8002CEBC);
+f32 func_8002CEBC(f32 arg0, f32 arg1, void *arg2, void *arg3) {
+    f32 temp_ft1;
+    f32 temp_ft2;
+    f32 temp_ft3;
+
+    temp_ft2 = M2C_FIELD(arg2, f32 *, 0);
+    temp_ft3 = M2C_FIELD(arg2, f32 *, 4);
+    temp_ft1 = M2C_FIELD(arg2, f32 *, 8);
+    return ((((temp_ft2 * M2C_FIELD(arg3, f32 *, 0)) + (temp_ft3 * M2C_FIELD(arg3, f32 *, 4)) + (temp_ft1 * M2C_FIELD(arg3, f32 *, 8))) - (temp_ft2 * arg0)) - (temp_ft1 * arg1)) / temp_ft3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_8002CF04);
 

@@ -35,7 +35,15 @@ INCLUDE_ASM("asm/nonmatchings/game/80005700", func_800058AC);
 
 INCLUDE_ASM("asm/nonmatchings/game/80005700", func_80005924);
 
-INCLUDE_ASM("asm/nonmatchings/game/80005700", func_80005A00);
+s32 func_80005A00(f32 *arg0, f32 *arg1) {
+    s32 var_v0;
+
+    var_v0 = 1;
+    if (!(*arg0 < *arg1)) {
+        var_v0 = 0;
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80005700", func_80005A28);
 
