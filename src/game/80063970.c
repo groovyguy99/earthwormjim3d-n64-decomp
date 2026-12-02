@@ -62,19 +62,19 @@ M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
 M2C_UNK music_draw_debug(s32);                         /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 s32 trigger_get_flag(s16, s32);                        /* extern */
-M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
-M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
-M2C_UNK func_80074D4C(M2C_UNK);                     /* extern */
-M2C_UNK func_80074F64(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
-void *func_800753C8(s32, u32, s16 *, f32, f32 *, s32, s32, s32); /* extern */
-s32 func_8007DCB8(f32, f32, M2C_UNK, f32 *);        /* extern */
-M2C_UNK func_8007FB88(void *, s32);                 /* extern */
-M2C_UNK func_8007FDF4(s16 *, M2C_UNK, s32, f32);    /* extern */
-M2C_UNK func_800807A4(void *, M2C_UNK);             /* extern */
+M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32, void *); /* extern */
+M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
+M2C_UNK sfx_reset_fx(M2C_UNK);                     /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
+void *obj_spawn(s32, u32, s16 *, f32, f32 *, s32, s32, s32); /* extern */
+s32 obj_water_collide(f32, f32, M2C_UNK, f32 *);        /* extern */
+M2C_UNK obj_spawn_chunks(void *, s32);                 /* extern */
+M2C_UNK obj_spawn_burst(s16 *, M2C_UNK, s32, f32);    /* extern */
+M2C_UNK obj_spawn_reward(void *, M2C_UNK);             /* extern */
 f32 sin_deg_table(f32, f32);                        /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32);  /* extern */

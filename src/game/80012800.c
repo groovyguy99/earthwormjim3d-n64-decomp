@@ -81,19 +81,19 @@ M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK levobj_get_level_entry(f32 **, void *, f32 *, void *); /* extern */
 M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **); /* extern */
 s32 trigger_get_flag(s16, u16);                        /* extern */
-s32 func_80071AB8(M2C_UNK *, M2C_UNK);              /* extern */
-s32 func_800724C8(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK func_80072520(M2C_UNK *, f32 *);            /* extern */
-M2C_UNK func_80072628(M2C_UNK *, f32 *);            /* extern */
-s32 func_8007279C(M2C_UNK *, f32 *);                /* extern */
-s16 func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, f32 *, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK func_80073F5C(M2C_UNK *, s8);               /* extern */
-M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
-M2C_UNK func_80074F64(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
-void *func_800753C8(s32, s32, f32 *, f32, f32 *, s32); /* extern */
-M2C_UNK func_8007E340(f32 *, f32, f32, f32, s32);   /* extern */
-M2C_UNK func_8007F70C(f32 **, M2C_UNK);             /* extern */
+s32 sfx_is_playing_id(M2C_UNK *, M2C_UNK);              /* extern */
+s32 sfx_set_pitch_id(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK sfx_obj_stop(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);            /* extern */
+s32 sfx_clear_flag(M2C_UNK *, f32 *);                /* extern */
+s16 sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, f32 *, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_voice_index(M2C_UNK *, s8);               /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
+void *obj_spawn(s32, s32, f32 *, f32, f32 *, s32); /* extern */
+M2C_UNK obj_collide_world(f32 *, f32, f32, f32, s32);   /* extern */
+M2C_UNK obj_spawn_gibs(f32 **, M2C_UNK);             /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */

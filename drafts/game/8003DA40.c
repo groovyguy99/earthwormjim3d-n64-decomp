@@ -3160,7 +3160,7 @@ void level_reset_flags(void) {
 
 M2C_UNK menu_draw_item(s32, void *);                 /* extern */
 M2C_UNK menu_handle_input(s32, void *);                 /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 extern M2C_UNK D_800D3720;
 extern s8 D_800D9C7C;
 static u8 D_800A8580[0x10] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -3274,7 +3274,7 @@ block_18:
                         }
                         var_a1 = 0xC0;
 block_37:
-                        func_8007289C(&D_800D3720, var_a1, 0x7F, 0x64, 0, 0);
+                        sfx_play(&D_800D3720, var_a1, 0x7F, 0x64, 0, 0);
                         break;
                     case 2:
                         temp_v0_5 = M2C_FIELD(temp_v1_6, M2C_UNK (**)(s32, s32, s32), 0x24);
@@ -3283,7 +3283,7 @@ block_37:
                         }
                         break;
                     case 3:
-                        func_8007289C(&D_800D3720, 0xBD, 0x7F, 0x64, 0, 0);
+                        sfx_play(&D_800D3720, 0xBD, 0x7F, 0x64, 0, 0);
                         var_v1 = 0;
                         if (M2C_FIELD(M2C_FIELD(arg1, void **, 8), u32 *, 0) != 0) {
                             var_a0 = arg1;
@@ -3300,7 +3300,7 @@ block_37:
                     }
                 } else {
                     if (temp_v1_5 & 0x5000) {
-                        func_8007289C(&D_800D3720, 0xBE, 0x7F, 0x64, 0, 0);
+                        sfx_play(&D_800D3720, 0xBE, 0x7F, 0x64, 0, 0);
                         var_v1_2 = 0;
                         if (M2C_FIELD(M2C_FIELD(arg1, void **, 8), u32 *, 0) != 0) {
                             var_a0_2 = arg1;
@@ -3368,13 +3368,13 @@ s32 debug_toggle_music(s32 arg0, f32 *arg2) {
     return arg0;
 }
 
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80074BD8(M2C_UNK *, s32);              /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_set_master(M2C_UNK *, s32);              /* extern */
 extern M2C_UNK D_800D3720;
 
 s32 debug_toggle_hud(s32 arg0, s32 *arg2) {
-    func_80074BD8(&D_800D3720, *arg2);
-    func_8007289C(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
+    sfx_set_master(&D_800D3720, *arg2);
+    sfx_play(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
 
@@ -3441,11 +3441,11 @@ s32 debug_next_level(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK func_80074D4C();                            /* extern */
+M2C_UNK sfx_reset_fx();                            /* extern */
 extern s8 D_800D9C7C;
 
 s32 debug_toggle_fps(s32 arg0) {
-    func_80074D4C();
+    sfx_reset_fx();
     D_800D9C7C = 0;
     return arg0;
 }
@@ -3735,20 +3735,20 @@ void debug_menu_back(void) {
     debug_menu_update();
 }
 
-M2C_UNK func_80074D14(M2C_UNK *, u16);              /* extern */
+M2C_UNK sfx_restart_music(M2C_UNK *, u16);              /* extern */
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
 void debug_give_ammo(void) {
-    func_80074D14(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
+    sfx_restart_music(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
 }
 
-M2C_UNK func_80074C78(M2C_UNK *);                   /* extern */
+M2C_UNK sfx_stop_obj(M2C_UNK *);                   /* extern */
 extern M2C_UNK D_800D3720;
 
 void debug_give_health(void) {
-    func_80074C78(&D_800D3720);
+    sfx_stop_obj(&D_800D3720);
 }
 
 M2C_UNK checkpoint_set(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */

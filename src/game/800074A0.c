@@ -8,8 +8,8 @@ M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 s32 strlen(void *, s8, s32);                 /* extern */
@@ -48,7 +48,7 @@ extern M2C_UNK D_800E9BD0;
 void hint_play_sfx(void) {
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
-        func_8007333C(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        sfx_play_at(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
 }
 

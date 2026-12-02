@@ -8,10 +8,10 @@ M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M
 s32 player_collect_item(void *, s16);                     /* extern */
 M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);      /* extern */
-s32 func_800724C8(void *, u16);                     /* extern */
-s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, f32 *, f32 *, f32 *, void *, s32); /* extern */
-M2C_UNK func_800753C8(f32, M2C_UNK, s32, f32 *, f32 *, s32); /* extern */
+s32 sfx_set_pitch_id(void *, u16);                     /* extern */
+s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, f32 *, f32 *, f32 *, void *, s32); /* extern */
+M2C_UNK obj_spawn(f32, M2C_UNK, s32, f32 *, f32 *, s32); /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
@@ -493,7 +493,7 @@ void ai_play_sfx_default(f32 *arg0) {
         sp20 = M2C_FIELD(arg0, f32 *, 0x70);
         sp24 = M2C_FIELD(arg0, f32 *, 0x74);
         sp28 = M2C_FIELD(arg0, f32 *, 0x78);
-        func_80072C8C(&D_800D3720, 0x7FU, 0x64, &D_800E9BD0, &sp20, arg0, (void *)2);
+        sfx_play_3d(&D_800D3720, 0x7FU, 0x64, &D_800E9BD0, &sp20, arg0, (void *)2);
     }
 }
 
@@ -506,7 +506,7 @@ void ai_play_sfx(void *arg0, s32 arg1) {
         sp20 = M2C_FIELD(arg0, f32 *, 0x70);
         sp24 = M2C_FIELD(arg0, f32 *, 0x74);
         sp28 = M2C_FIELD(arg0, f32 *, 0x78);
-        func_80072C8C(&D_800D3720, *((arg1 * 2) + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314)), 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
+        sfx_play_3d(&D_800D3720, *((arg1 * 2) + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314)), 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
     }
 }
 
@@ -517,11 +517,11 @@ void ai_play_sfx_once(void *arg0, s32 arg1) {
     s32 temp_s1;
 
     temp_s1 = arg1 * 2;
-    if ((M2C_FIELD(arg0, u8 *, 0x138) != 0) && !(func_80072764(&D_800D3720, arg0, *(temp_s1 + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314))) & 0xFF)) {
+    if ((M2C_FIELD(arg0, u8 *, 0x138) != 0) && !(sfx_set_flag(&D_800D3720, arg0, *(temp_s1 + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314))) & 0xFF)) {
         sp20 = M2C_FIELD(arg0, f32 *, 0x70);
         sp24 = M2C_FIELD(arg0, f32 *, 0x74);
         sp28 = M2C_FIELD(arg0, f32 *, 0x78);
-        func_80072C8C(&D_800D3720, *(temp_s1 + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314)), 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
+        sfx_play_3d(&D_800D3720, *(temp_s1 + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314)), 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
     }
 }
 
@@ -536,8 +536,8 @@ void ai_play_sfx_pitched(void *arg0, s32 arg1, M2C_UNK arg2) {
     sp20 = M2C_FIELD(arg0, f32 *, 0x70);
     sp24 = M2C_FIELD(arg0, f32 *, 0x74);
     sp28 = M2C_FIELD(arg0, f32 *, 0x78);
-    func_80072C8C(&D_800D3720, temp_s1, 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
-    temp_v0 = func_800724C8(arg0, temp_s1);
+    sfx_play_3d(&D_800D3720, temp_s1, 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
+    temp_v0 = sfx_set_pitch_id(arg0, temp_s1);
     if (temp_v0 >= 0) {
         snd_set_pitch(temp_v0, arg2);
     }
@@ -551,7 +551,7 @@ void ai_play_sfx_loop(void *arg0) {
     sp20 = M2C_FIELD(arg0, f32 *, 0x70);
     sp24 = M2C_FIELD(arg0, f32 *, 0x74);
     sp28 = M2C_FIELD(arg0, f32 *, 0x78);
-    func_80072C8C(&D_800D3720, 0x7FU, 0x64, &D_800E9BD0, &sp20, NULL, NULL);
+    sfx_play_3d(&D_800D3720, 0x7FU, 0x64, &D_800E9BD0, &sp20, NULL, NULL);
 }
 
 void ai_set_state(void *arg0, s16 arg1) {
@@ -584,7 +584,7 @@ void ai_spawn_projectile(void *arg0, M2C_UNK arg1, s32 arg2, f32 arg4, f32 arg5,
     sp2C += arg5;
     sp28 += (-M2C_FIELD(arg0, f32 *, 0x60) * arg6) + (M2C_FIELD(arg0, f32 *, 0x40) * arg4);
     sp30 += (-M2C_FIELD(arg0, f32 *, 0x68) * arg6) + (M2C_FIELD(arg0, f32 *, 0x48) * arg4);
-    func_800753C8(arg4, arg1, arg2 & 0xFFFF, &sp28, &sp18, 0);
+    obj_spawn(arg4, arg1, arg2 & 0xFFFF, &sp28, &sp18, 0);
 }
 
 void ai_damage_player(void *arg0) {
@@ -717,7 +717,7 @@ void ai_attack_update(void *arg0) {
                 sp28 = M2C_FIELD(arg0, f32 *, 0x78);
                 var_a1 = *(&D_800BD31A + (M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60));
 block_15:
-                func_80072C8C(&D_800D3720, var_a1, 0x7F, (f32 *)0x64);
+                sfx_play_3d(&D_800D3720, var_a1, 0x7F, (f32 *)0x64);
             }
             break;
         case 3:

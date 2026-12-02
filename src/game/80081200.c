@@ -17,7 +17,7 @@ s32 player_start_helicopter(void *, M2C_UNK);                 /* extern */
 M2C_UNK player_cycle_weapon(void *);                      /* extern */
 M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
 M2C_UNK debug_menu_update(s32);                         /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */

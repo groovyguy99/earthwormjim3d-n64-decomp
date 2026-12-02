@@ -1337,11 +1337,11 @@ M2C_UNK music_update();                            /* extern */
 M2C_UNK levobj_update_all(void *, M2C_UNK *);           /* extern */
 M2C_UNK triggers_update(void *);                      /* extern */
 M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_800738C4(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK func_80073FA0(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK func_800744A8(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK func_800749EC(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK func_800759D0(void *);                      /* extern */
+M2C_UNK sfx_update_3d(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK sfx_update_ambient(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK sfx_update_doppler(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK sfx_update_random(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK obj_update_all(void *);                      /* extern */
 M2C_UNK frame_timer_mark(s32);                         /* extern */
 M2C_UNK cont_read(M2C_UNK);                     /* extern */
 M2C_UNK input_update(M2C_UNK);                     /* extern */
@@ -1555,14 +1555,14 @@ block_52:
             player_status_update();
         }
         frame_timer_mark(0x01FF00FF);
-        func_800759D0(arg1);
+        obj_update_all(arg1);
         frame_timer_mark(0x0200FFFF);
         timer_update();
         font_update(&D_800E847C);
-        func_80073FA0(&D_800D3720, &D_800E9BD0);
-        func_800738C4(&D_800D3720, &D_800E9BD0);
-        func_800744A8(&D_800D3720, &D_800E9BD0);
-        func_800749EC(&D_800D3720, D_800AF148);
+        sfx_update_ambient(&D_800D3720, &D_800E9BD0);
+        sfx_update_3d(&D_800D3720, &D_800E9BD0);
+        sfx_update_doppler(&D_800D3720, &D_800E9BD0);
+        sfx_update_random(&D_800D3720, D_800AF148);
         if ((D_800E03E0 != 0) && (D_800D9C80 != 5)) {
             D_800E03E0 -= 1;
         }

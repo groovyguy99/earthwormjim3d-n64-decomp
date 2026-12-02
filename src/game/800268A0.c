@@ -46,17 +46,17 @@ M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);     /* extern */
 s32 trigger_get_flag(s16);                             /* extern */
 M2C_UNK levobj_15_breakable(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *); /* extern */
 M2C_UNK trigger_flag_check(void *, M2C_UNK *, M2C_UNK);  /* extern */
-s32 func_800724C8(void **, M2C_UNK);                /* extern */
-M2C_UNK func_80072520(M2C_UNK *, void **);          /* extern */
-M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32); /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, u16, s32, M2C_UNK, void **, s32); /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK32 *, void *, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK func_800742B0(M2C_UNK);                     /* extern */
-M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void **, M2C_UNK); /* extern */
-M2C_UNK func_80074F64(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
-s32 func_800753C8(s32, s32, f32 *, f32, f32 *, s32); /* extern */
-M2C_UNK func_80080274(M2C_UNK, M2C_UNK, M2C_UNK, void *, M2C_UNK *); /* extern */
+s32 sfx_set_pitch_id(void **, M2C_UNK);                /* extern */
+M2C_UNK sfx_obj_stop(M2C_UNK *, void **);          /* extern */
+M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, u16, s32, M2C_UNK, void **, s32); /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK32 *, void *, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_stop_hazard(M2C_UNK);                     /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void **, M2C_UNK); /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
+s32 obj_spawn(s32, s32, f32 *, f32, f32 *, s32); /* extern */
+M2C_UNK particles_spawn_sprite(M2C_UNK, M2C_UNK, M2C_UNK, void *, M2C_UNK *); /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(void *);                          /* extern */
 f32 rand_signed_float(f32, f32, void ***, u8);          /* extern */
@@ -214,10 +214,10 @@ void player_fire_weapon(void) {
     void *temp_a1;
 
     if (M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), s32 *, 0xE70) == 0) {
-        func_8007289C(&D_800D3720, 0x124U, 0x7F, 0x64, D_800AF148, 1);
+        sfx_play(&D_800D3720, 0x124U, 0x7F, 0x64, D_800AF148, 1);
         temp_a1 = M2C_FIELD(D_800AF148, void **, 0x48C);
         if (M2C_FIELD(M2C_FIELD(*M2C_FIELD(temp_a1, void ***, 0), void **, 0xD8), u16 *, 0x110E) == 0x60) {
-            func_800727C8(&D_800D3720, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
+            sfx_play_loop(&D_800D3720, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
         }
         M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), s32 *, 0xE70) = 1;
         trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void **, 0), void **, 0xB8), s16 *, 0x26), 1, D_800AF154);

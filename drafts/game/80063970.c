@@ -54,19 +54,19 @@ M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
 M2C_UNK music_draw_debug(s32);                         /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 s32 trigger_get_flag(s16, s32);                        /* extern */
-M2C_UNK func_80072520(M2C_UNK *, void *, s32, void *); /* extern */
-M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
-M2C_UNK func_80074D4C(M2C_UNK);                     /* extern */
-M2C_UNK func_80074F64(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
-void *func_800753C8(s32, u32, s16 *, f32, f32 *, s32, s32, s32); /* extern */
-s32 func_8007DCB8(f32, f32, M2C_UNK, f32 *);        /* extern */
-M2C_UNK func_8007FB88(void *, s32);                 /* extern */
-M2C_UNK func_8007FDF4(s16 *, M2C_UNK, s32, f32);    /* extern */
-M2C_UNK func_800807A4(void *, M2C_UNK);             /* extern */
+M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32, void *); /* extern */
+M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
+M2C_UNK sfx_reset_fx(M2C_UNK);                     /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
+void *obj_spawn(s32, u32, s16 *, f32, f32 *, s32, s32, s32); /* extern */
+s32 obj_water_collide(f32, f32, M2C_UNK, f32 *);        /* extern */
+M2C_UNK obj_spawn_chunks(void *, s32);                 /* extern */
+M2C_UNK obj_spawn_burst(s16 *, M2C_UNK, s32, f32);    /* extern */
+M2C_UNK obj_spawn_reward(void *, M2C_UNK);             /* extern */
 f32 sin_deg_table(f32, f32);                        /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32);  /* extern */
@@ -294,14 +294,14 @@ void levobj_play_sfx(void *arg0) {
                 sp20 = M2C_FIELD(arg0, f32 *, 0xA0);
                 sp24 = M2C_FIELD(arg0, f32 *, 0xA4);
                 sp28 = M2C_FIELD(arg0, f32 *, 0xA8);
-                func_80072C8C(&D_800D3720, M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u16 *, 0xE), 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
+                sfx_play_3d(&D_800D3720, M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u16 *, 0xE), 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
             }
             temp_a0 = M2C_FIELD(arg0, void **, 0x1C);
             if ((M2C_FIELD(temp_a0, u16 *, 8) == 1) && (M2C_FIELD(temp_a0, u16 *, 2) == 0x1D) && (M2C_FIELD(arg0, u16 *, 0xC8) & 1)) {
                 sp20 = M2C_FIELD(arg0, f32 *, 0xA0);
                 sp24 = M2C_FIELD(arg0, f32 *, 0xA4);
                 sp28 = M2C_FIELD(arg0, f32 *, 0xA8);
-                func_80072C8C(&D_800D3720, 0xCFU, 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
+                sfx_play_3d(&D_800D3720, 0xCFU, 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
             }
         }
         temp_v1 = M2C_FIELD(arg0, void **, 0x1C);
@@ -352,7 +352,7 @@ void levobj_spawn_sparks(void *arg0) {
             temp_v1_4 = M2C_BITWISE(u16, sp20);
             sp20 = ((temp_v1_4 & 0xFF80) - 0x180) | (temp_v1_4 & 0x7F);
         }
-        func_800753C8(0x0745008D, 0xAU, &sp18, 0.5f, NULL, 0);
+        obj_spawn(0x0745008D, 0xAU, &sp18, 0.5f, NULL, 0);
     }
 }
 
@@ -392,7 +392,7 @@ void levobj_47_water(void *arg0, s32 arg1, void *arg3, void *arg4) {
             temp_ft0 = M2C_FIELD(arg3, f32 *, 0x30) * 8.0f;
             if (((f32) M2C_FIELD(arg0, s16 *, 0xB0) < temp_ft0) && (temp_ft0 < (f32) M2C_FIELD(arg0, s16 *, 0xB6))) {
                 temp_fv1 = M2C_FIELD(arg3, f32 *, 0x38) * 8.0f;
-                if (((f32) M2C_FIELD(arg0, s16 *, 0xB4) < temp_fv1) && (temp_fv1 < (f32) M2C_FIELD(arg0, s16 *, 0xBA)) && (func_8007DCB8(temp_ft0, temp_fv1, 0, &sp38) & 0xFF) && ((M2C_FIELD(arg3, f32 *, 0x34) * 8.0f) < (sp38 + 10.0f))) {
+                if (((f32) M2C_FIELD(arg0, s16 *, 0xB4) < temp_fv1) && (temp_fv1 < (f32) M2C_FIELD(arg0, s16 *, 0xBA)) && (obj_water_collide(temp_ft0, temp_fv1, 0, &sp38) & 0xFF) && ((M2C_FIELD(arg3, f32 *, 0x34) * 8.0f) < (sp38 + 10.0f))) {
                     player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
                     temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4);
                     switch (temp_v1) {              /* switch 1; irregular */
@@ -411,7 +411,7 @@ loop_16:
                         sp28 = rand_signed_float();
                         sp30 = rand_signed_float();
                         sp2C = (rand_signed_float() * 0.4f) + 1.2f;
-                        temp_v0 = func_800753C8(0x0A210005, 0x14U, (s16 *) &sp18, 1.5f, &sp28, 0);
+                        temp_v0 = obj_spawn(0x0A210005, 0x14U, (s16 *) &sp18, 1.5f, &sp28, 0);
                         var_s1 += 1;
                         if (temp_v0 != NULL) {
                             M2C_FIELD(temp_v0, s16 *, 0x60) = (s16) (rand_byte() & 3);
@@ -520,13 +520,13 @@ void levobj_46_enemy_basic(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 var_v0 += 7;
             }
             sp2C = (f32) (var_v0 >> 3) + 0.2f + temp_ft0;
-            temp_s0 = func_800753C8(0x098D0458, 0x14U, (s16 *) &sp28, 0.0f, NULL, 0);
+            temp_s0 = obj_spawn(0x098D0458, 0x14U, (s16 *) &sp28, 0.0f, NULL, 0);
             M2C_FIELD(temp_s0, s16 *, 0x5C) = (s16) ((rand_byte() & 3) + 5);
         }
         if ((M2C_FIELD(arg3, u16 *, 0xC8) == 0) && !(timer_is_active() & 0xFF)) {
-            func_800727C8(&D_800D3720, 0x19, 0x32, 0x64, arg3, 1);
+            sfx_play_loop(&D_800D3720, 0x19, 0x32, 0x64, arg3, 1);
         } else {
-            func_800747CC(&D_800D3720, 0x19, arg3, 1);
+            sfx_play_obj(&D_800D3720, 0x19, arg3, 1);
         }
     }
     var_a1 = &D_800C2930;
@@ -558,7 +558,7 @@ void levobj_46_enemy_basic(void *arg0, s32 arg1, void *arg3, void *arg4) {
         temp_fs3 = (M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - collision_test_sphere(M2C_FIELD(arg3, f32 *, 0x30), M2C_FIELD(arg3, f32 *, 0x38), var_a0, var_a1, &sp18[0], &sp58);
         if (M2C_FIELD(arg3, u8 *, 0x328) != 0) {
             if (temp_fs2 > 4.0f) {
-                func_800727C8(&D_800D3720, 0x9E, 0x64, 0x64, arg3, 1);
+                sfx_play_loop(&D_800D3720, 0x9E, 0x64, 0x64, arg3, 1);
                 M2C_FIELD(arg3, f32 *, 0x34) = (f32) ((M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - 4.0f);
                 player_set_state(0, arg3);
                 M2C_FIELD(arg3, s32 *, 0x2F0) = 0;
@@ -685,7 +685,7 @@ void levobj_34_hazard(void *arg0, s32 arg1, void *arg3, void *arg4) {
         var_s7 = temp_v0_2 & 0xFF;
         temp_fs0_2 = temp_fs0 * temp_fs0;
         if ((var_s1 & 0xFFFF) == 0x18) {
-            func_800727C8(&D_800D3720, 0x226, 0x64, 0x64, NULL, 3);
+            sfx_play_loop(&D_800D3720, 0x226, 0x64, 0x64, NULL, 3);
         }
         temp_v1 = var_s3 & 0xFFFF;
         switch (temp_v1) {
@@ -732,9 +732,9 @@ block_39:
                         if (!(var_s1 & 1)) {
                             var_fv0 = 4.0f;
                         }
-                        func_800753C8(0x09250019, 1U, (s16 *) &sp78, var_fv0, NULL, 0);
+                        obj_spawn(0x09250019, 1U, (s16 *) &sp78, var_fv0, NULL, 0);
                         if (M2C_FIELD(arg0, s32 *, 0x10) != 0) {
-                            func_800727C8(&D_800D3720, 0x1F2, 0x7F, 0x64, arg0, 3);
+                            sfx_play_loop(&D_800D3720, 0x1F2, 0x7F, 0x64, arg0, 3);
                             var_fp = 1;
                             M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) | 0x100);
                         }
@@ -785,8 +785,8 @@ block_38:
             break;
         }
         if (var_v0 != 0) {
-            func_80074F64(0, NULL, 3, 2);
-            func_800753C8(0x08C904AC, 2U, (s16 *) &sp68, (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6), NULL, 0);
+            sfx_play_random(0, NULL, 3, 2);
+            obj_spawn(0x08C904AC, 2U, (s16 *) &sp68, (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6), NULL, 0);
             var_s3 = 0;
             var_s1 = 0;
             if ((temp_fs1 < temp_fs0_2) && (player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4) * -1)) & 0xFF)) {
@@ -835,7 +835,7 @@ block_38:
         M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xC) = (u16) (var_s7 | (var_s3 << 8));
         M2C_FIELD(arg0, s32 *, 0xAC) = (s32) M2C_FIELD(arg4, s32 *, 0x250);
         if (!(var_fp & 0xFF)) {
-            func_80072520(&D_800D3720, arg0);
+            sfx_obj_stop(&D_800D3720, arg0);
             M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFEFF);
         }
     }
@@ -1021,7 +1021,7 @@ block_3:
                     M2C_FIELD(temp_v1_2, u16 *, 8) = (u16) (M2C_FIELD(temp_v1_2, u16 *, 8) + 1);
                     temp_v1_3 = M2C_FIELD(arg0, void **, 0x1C);
                     if ((u16) M2C_FIELD(temp_v1_3, u16 *, 8) >= (u16) M2C_FIELD(temp_v1_3, u16 *, 2)) {
-                        func_8007FB88(arg0);
+                        obj_spawn_chunks(arg0);
                         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                         if (temp_a1 != -1) {
                             trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
@@ -1043,7 +1043,7 @@ block_3:
                 if (temp_a1_4 != -1) {
                     trigger_fire(D_800AF154 + 0x174, temp_a1_4, 1, D_800AF154);
                 }
-                func_800807A4(arg0, 0xA);
+                obj_spawn_reward(arg0, 0xA);
                 temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0);
                 sp20 = temp_fv0;
                 sp24 = M2C_FIELD(arg0, f32 *, 0xA4);
@@ -1066,9 +1066,9 @@ block_3:
                 temp_v0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6);
                 switch (temp_v0) {
                 case 11:
-                    func_80074F64(0x80D9, NULL, 3, 0);
-                    func_80074F64(2, arg0, 3, 0);
-                    func_800753C8(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
+                    sfx_play_random(0x80D9, NULL, 3, 0);
+                    sfx_play_random(2, arg0, 3, 0);
+                    obj_spawn(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
                     var_fv0 = 2.0f;
                     var_a3 = 0x03010000;
 block_30:
@@ -1087,7 +1087,7 @@ block_35:
                                 var_v0_2 = rand_byte();
                                 var_a0 = 0x0A800000;
                             }
-                            temp_v0_2 = func_800753C8(var_a0 | 0x804, (var_v0_2 & 0x1F) + 0x1E, &sp20, 1.0f, &sp30, 0);
+                            temp_v0_2 = obj_spawn(var_a0 | 0x804, (var_v0_2 & 0x1F) + 0x1E, &sp20, 1.0f, &sp30, 0);
                             if (temp_v0_2 == NULL) {
                                 var_s2 += 1;
                             } else {
@@ -1106,7 +1106,7 @@ block_35:
                         if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6) == 0xA) {
                             var_a0_2 = 0x8085;
                         }
-                        func_80074F64(var_a0_2, NULL, 3, 0);
+                        sfx_play_random(var_a0_2, NULL, 3, 0);
                     }
                     temp_v1_8 = M2C_FIELD(arg0, void **, 0x10);
                     M2C_FIELD(arg0, s32 *, 0xC8) = (s16) ((u16) M2C_FIELD(arg0, s32 *, 0xC8) & 0xFFFE);
@@ -1115,31 +1115,31 @@ block_35:
                     }
                     break;
                 case 1:
-                    func_80074F64(0x814A, NULL, 3, 0);
-                    func_800753C8(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
+                    sfx_play_random(0x814A, NULL, 3, 0);
+                    obj_spawn(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
                     var_fv0 = 1.0f;
                     var_a3 = 0x03050000;
                     goto block_30;
                 case 6:
                 case 7:
                 case 8:
-                    func_800753C8(0x07E10075, 0U, &sp20, 3.5f, NULL, 0);
+                    obj_spawn(0x07E10075, 0U, &sp20, 3.5f, NULL, 0);
                     /* fallthrough */
                 case 2:
-                    func_800753C8(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
+                    obj_spawn(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
                     sp30 = M2C_BITWISE(f32, sp20) - M2C_FIELD(arg3, f32 *, 0x30);
                     sp34 = M2C_BITWISE(f32, sp24) - M2C_FIELD(arg3, f32 *, 0x34);
                     sp38 = M2C_BITWISE(f32, sp28) - M2C_FIELD(arg3, f32 *, 0x38);
-                    func_80074F64(0x8114, arg0, 3, 0);
+                    sfx_play_random(0x8114, arg0, 3, 0);
                     goto block_35;
                 case 3:
                 case 4:
                 case 12:
-                    func_80074F64(1, arg0, 3, 0);
+                    sfx_play_random(1, arg0, 3, 0);
                     goto block_35;
                 default:
-                    func_80074F64(1, arg0, 3, 0);
-                    func_800753C8(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
+                    sfx_play_random(1, arg0, 3, 0);
+                    obj_spawn(0x08C904AC, 2U, &sp20, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
                     goto block_35;
                 }
             }
@@ -1308,20 +1308,20 @@ block_15:
                     sp38 = rand_signed_float();
                     sp3C = 1.0f;
                     sp40 = rand_signed_float();
-                    func_800753C8(4, 0x28U, &sp28, 1.0f, &sp38, 0);
+                    obj_spawn(4, 0x28U, &sp28, 1.0f, &sp38, 0);
                     sp38 = rand_signed_float();
                     sp3C = 1.0f;
                     var_fv0 = rand_signed_float();
                     var_a0 = 4;
 block_45:
                     sp40 = var_fv0;
-                    func_800753C8(var_a0, 0x28U, &sp28, 1.0f, &sp38, 0);
+                    obj_spawn(var_a0, 0x28U, &sp28, 1.0f, &sp38, 0);
                     break;
                 case 2:
                     sp38 = rand_signed_float();
                     sp3C = 1.0f;
                     sp40 = rand_signed_float();
-                    func_800753C8(0x600004, 0x28U, &sp28, 1.0f, &sp38, 0);
+                    obj_spawn(0x600004, 0x28U, &sp28, 1.0f, &sp38, 0);
                     sp38 = rand_signed_float();
                     sp3C = 1.0f;
                     var_fv0 = rand_signed_float();
@@ -1395,18 +1395,18 @@ void levobj_01_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     sp20 = ((temp_v1_5 & 0xFF80) - 0x180) | (temp_v1_5 & 0x7F);
                 }
                 sp1C = M2C_BITWISE(f32, sp1C) - 2.0f;
-                func_800753C8(0x08C904AC, 1U, &sp18, 15.0f, NULL, 0);
+                obj_spawn(0x08C904AC, 1U, &sp18, 15.0f, NULL, 0);
                 var_v0_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) + 1;
                 goto block_30;
             }
             if (arg1 & 0xFF) {
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
-                func_80072520(&D_800D3720, arg0, arg1, arg4);
+                sfx_obj_stop(&D_800D3720, arg0, arg1, arg4);
                 temp_fv0_2 = M2C_FIELD(arg0, f32 *, 0xA0);
                 sp18 = temp_fv0_2;
                 sp1C = M2C_FIELD(arg0, f32 *, 0xA4);
                 sp20 = M2C_FIELD(arg0, f32 *, 0xA8);
-                func_80074F64(1, NULL, 3, 0);
+                sfx_play_random(1, NULL, 3, 0);
                 if (temp_fv0_2 != 0.0f) {
                     temp_v1_6 = M2C_BITWISE(u16, sp18);
                     sp18 = ((temp_v1_6 & 0xFF80) - 0x180) | (temp_v1_6 & 0x7F);
@@ -1420,8 +1420,8 @@ void levobj_01_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     sp20 = ((temp_v1_8 & 0xFF80) - 0x180) | (temp_v1_8 & 0x7F);
                 }
                 sp1C = M2C_BITWISE(f32, sp1C) - 2.0f;
-                func_800753C8(0x08C904AC, 2U, &sp18, 15.0f, NULL, 0);
-                func_800807A4(arg0, 0xA);
+                obj_spawn(0x08C904AC, 2U, &sp18, 15.0f, NULL, 0);
+                obj_spawn_reward(arg0, 0xA);
                 player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
                 player_play_sfx(arg3, 0, 0x40400000, 0);
                 var_v0_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) + 1;
@@ -1506,7 +1506,7 @@ void levobj_05_ammo_pickup(void *arg0, s32 arg1, void *arg4) {
                 case 5:                             /* switch 1 */
                     var_a1 = 0x7E;
 block_9:
-                    func_80072C8C(&D_800D3720, var_a1, 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
+                    sfx_play_3d(&D_800D3720, var_a1, 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
                     return;
                 case 0:                             /* switch 1 */
                 case 1:                             /* switch 1 */
@@ -1532,7 +1532,7 @@ block_9:
                         case 1:                     /* switch 2 */
                         case 3:                     /* switch 2 */
                         case 4:                     /* switch 2 */
-                            func_800747CC(&D_800D3720, 0x19B, arg0, 3);
+                            sfx_play_obj(&D_800D3720, 0x19B, arg0, 3);
                             break;
                         }
                     }
@@ -1548,7 +1548,7 @@ block_9:
                     case 0:                         /* switch 3 */
                         var_a1_2 = 0x199;
 block_24:
-                        func_80072C8C(&D_800D3720, var_a1_2, 0x3C, 0x64, &D_800E9BD0, &sp20, arg0, 3);
+                        sfx_play_3d(&D_800D3720, var_a1_2, 0x3C, 0x64, &D_800E9BD0, &sp20, arg0, 3);
                         break;
                     case 2:                         /* switch 3 */
                     case 5:                         /* switch 3 */
@@ -1619,7 +1619,7 @@ block_38:
             case 1:                                 /* switch 4 */
                 var_a0 = 0x08AD0510;
 block_48:
-                func_800753C8(var_a0, 0x14U, &sp20, var_fs1, &sp30, 0);
+                obj_spawn(var_a0, 0x14U, &sp20, var_fs1, &sp30, 0);
                 return;
             case 2:                                 /* switch 4 */
                 var_a0 = 0xE40001;
@@ -1632,14 +1632,14 @@ block_48:
                 sp30 *= 0.8f;
                 sp34 *= 0.8f;
                 sp38 *= 0.8f;
-                temp_v0_5 = func_800753C8(0x02E50001, 0xAU, &sp20, var_fs1 * 0.5f, &sp30, 0);
+                temp_v0_5 = obj_spawn(0x02E50001, 0xAU, &sp20, var_fs1 * 0.5f, &sp30, 0);
                 if (temp_v0_5 != NULL) {
                     M2C_FIELD(temp_v0_5, s16 *, 0x60) = (s16) (rand_byte() & 3);
                     return;
                 }
                 break;
             case 5:                                 /* switch 4 */
-                func_800753C8(0xE40001, 0x14U, &sp20, var_fs1, &sp30, 0);
+                obj_spawn(0xE40001, 0x14U, &sp20, var_fs1, &sp30, 0);
                 temp_s0 = 0xD2 - (rand_byte() & 0x3F);
                 weapon_get_ammo_info(&sp20, 0xFF, temp_s0 & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
                 break;
@@ -1709,7 +1709,7 @@ void levobj_0A_wobble(void *arg0) {
         if (temp_cond) {
             var_a0 = 0x07A40000;
         }
-        func_800753C8(var_a0 | 0x819, 0xAU, &sp18, 6.5f, &sp28, 0);
+        obj_spawn(var_a0 | 0x819, 0xAU, &sp18, 6.5f, &sp28, 0);
     }
 }
 
@@ -1800,18 +1800,18 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         var_a1 = 0xC9;
                         var_a3 = 0xA5;
                     }
-                    func_8007289C(&D_800D3720, var_a1, 0x7F, var_a3, arg0, 3);
+                    sfx_play(&D_800D3720, var_a1, 0x7F, var_a3, arg0, 3);
                     sp20 = M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f;
                     sp24 = M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f;
                     sp28 = M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f;
-                    func_800753C8(0x07450071, 3U, (s16 *) &sp20, 3.0f, NULL, 0);
+                    obj_spawn(0x07450071, 3U, (s16 *) &sp20, 3.0f, NULL, 0);
                 }
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) ((M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8) | 0x20);
                 temp_v1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2);
                 switch (temp_v1_2) {
                 case 29:
                     player_die(D_800AF148, 1);
-                    func_8007333C(&D_800D3720, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                     hud_show_message(3, 1, 0);
                     hud_show_message(4, 1, 0);
                     break;
@@ -1826,10 +1826,10 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     break;
                 case 30:
                     if (D_800A9D00 == 4) {
-                        func_8007333C(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                        sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
                         D_800A9D00 = 0;
                     } else {
-                        func_8007289C(&D_800D3720, 0xCC, 0x7F, 0x64, arg0, 3);
+                        sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, arg0, 3);
                     }
                     D_800A9D00 += 1;
                     M2C_FIELD(D_800AF154, s32 *, 0x260) = (s32) (M2C_FIELD(D_800AF154, s32 *, 0x260) + 1);
@@ -1837,10 +1837,10 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 case 26:
                     player_collect_item(D_800AF148, 1);
                     if (D_800A9D00 == 4) {
-                        func_8007333C(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                        sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
                         D_800A9D00 = 0;
                     } else {
-                        func_8007289C(&D_800D3720, 0xCC, 0x7F, 0x64, arg0, 3);
+                        sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, arg0, 3);
                     }
                     temp_s0 = D_800AF154;
                     M2C_FIELD(temp_s0, s32 *, 0x260) = (s32) (M2C_FIELD(temp_s0, s32 *, 0x260) + 1);
@@ -1894,7 +1894,7 @@ block_95:
                         var_a2 = 0x64;
                     }
 block_96:
-                    func_8007333C(&D_800D3720, var_a1_2, var_a2, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, var_a1_2, var_a2, 0x64, &D_800E9BD0, 0, 3);
                     break;
                 case 5:
                     temp_v1_4 = M2C_FIELD(D_800AF148, s32 *, 0x27C);
@@ -1963,7 +1963,7 @@ block_107:
                     var_a2 = 0x7F;
                     goto block_96;
                 case 10:
-                    func_8007333C(&D_800D3720, 0x135, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, 0x135, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                     temp_v1_9 = M2C_FIELD(D_800AF148, s32 *, 0x27C);
                     if ((temp_v1_9 != 0) && (temp_v1_9 != 7)) {
                         M2C_FIELD((D_800AF148 + (temp_v1_9 * 0x18)), s32 *, 0x104) = 0;
@@ -1992,7 +1992,7 @@ block_107:
                         D_800E9774 = 0;
                         D_800E9764 = 1.0f;
                     }
-                    func_8007333C(&D_800D3720, 0x266, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, 0x266, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                     goto block_107;
                 case 13:
                     temp_v1_12 = M2C_FIELD(D_800AF148, s32 *, 0x27C);
@@ -2024,7 +2024,7 @@ block_107:
                     var_a1_2 = 0x152;
                     goto block_95;
                 case 15:
-                    func_8007333C(&D_800D3720, 0x104, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, 0x104, 0x64, 0x64, &D_800E9BD0, 0, 3);
                     temp_v1_14 = M2C_FIELD(D_800AF148, s32 *, 0x27C);
                     if ((temp_v1_14 != 0) && (temp_v1_14 != 0xC)) {
                         M2C_FIELD((D_800AF148 + (temp_v1_14 * 0x18)), s32 *, 0x104) = 0;
@@ -2046,13 +2046,13 @@ block_107:
                     D_800E9410 = (u16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4);
                     break;
                 case 32:
-                    func_8007333C(&D_800D3720, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
                     sp30 = -(D_800E9C00 / 8.0f) + (D_800E9C10 * 6.0f);
                     sp38 = -(D_800E9C08 / 8.0f) + (D_800E9C30 * 6.0f);
                     sp34 = M2C_FIELD(arg3, f32 *, 0x34);
-                    temp_v0 = func_800753C8(0x0B6104FC, ((u16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4) * 0x14) & 0xFFFC, (s16 *) &sp30, 1.5f, NULL, 0);
+                    temp_v0 = obj_spawn(0x0B6104FC, ((u16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4) * 0x14) & 0xFFFC, (s16 *) &sp30, 1.5f, NULL, 0);
                     M2C_FIELD(temp_v0, s16 *, 0x5C) = 0;
-                    func_80072C8C(&D_800D3720, 0xBCU, 0x7F, 0x64, &D_800E9BD0, &sp30, temp_v0, 4);
+                    sfx_play_3d(&D_800D3720, 0xBCU, 0x7F, 0x64, &D_800E9BD0, &sp30, temp_v0, 4);
                     break;
                 }
                 temp_a0_2 = M2C_FIELD(arg0, void **, 0x1C);
@@ -2102,7 +2102,7 @@ block_107:
                 temp_v1_21 = M2C_BITWISE(u16, sp28);
                 sp28 = ((temp_v1_21 & 0xFF80) - 0x180) | (temp_v1_21 & 0x7F);
             }
-            M2C_FIELD(func_800753C8(0x07E11419, 1U, &sp20, 2.4f, NULL, 0), s16 *, 0x60) = (s16) (M2C_FIELD(arg4, u32 *, 0x250) & 7);
+            M2C_FIELD(obj_spawn(0x07E11419, 1U, &sp20, 2.4f, NULL, 0), s16 *, 0x60) = (s16) (M2C_FIELD(arg4, u32 *, 0x250) & 7);
         } else {
             temp_v1_22 = M2C_FIELD(arg0, void **, 0x1C);
             temp_a0_4 = M2C_FIELD(temp_v1_22, u16 *, 2);
@@ -2130,7 +2130,7 @@ block_140:
                         sp20 = M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f;
                         sp24 = M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f;
                         sp28 = M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f;
-                        func_800753C8(0x07450071, 3U, (s16 *) &sp20, 3.0f, NULL, 0);
+                        obj_spawn(0x07450071, 3U, (s16 *) &sp20, 3.0f, NULL, 0);
                     }
                     if ((u32) M2C_FIELD(D_800AF154, u32 *, 0x250) < (u32) (M2C_FIELD(D_800AF148, s32 *, 0x350) + 0x19)) {
                         return;
@@ -2143,7 +2143,7 @@ block_140:
                     sp20 = M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f;
                     sp24 = M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f;
                     sp28 = M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f;
-                    func_800753C8(0x07450071, 3U, (s16 *) &sp20, 3.0f, NULL, 0);
+                    obj_spawn(0x07450071, 3U, (s16 *) &sp20, 3.0f, NULL, 0);
                 }
                 if (temp_s0_3 < (u32) M2C_FIELD(arg4, u32 *, 0x250)) {
                     goto block_187;
@@ -2394,7 +2394,7 @@ void levobj_10_pickup_b(void *arg0, s32 arg1, void *arg3, void *arg4) {
         if (temp_v1 >= 0) {
             *((temp_v1 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) = 1;
         }
-        func_800807A4(arg0, 0xA);
+        obj_spawn_reward(arg0, 0xA);
         player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
         temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0);
         sp18 = temp_fv0;
@@ -2425,11 +2425,11 @@ void levobj_10_pickup_b(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     sp28 = 2.0f * rand_signed_float();
                     sp2C = 2.0f * rand_float();
                     sp30 = 2.0f * rand_signed_float();
-                    func_800753C8(0x05750015, 0x14U, &sp18, 2.0f * rand_float(), &sp28, 0);
+                    obj_spawn(0x05750015, 0x14U, &sp18, 2.0f * rand_float(), &sp28, 0);
                 } while (var_s0 < 0xA);
             }
         } else {
-            func_800753C8(0x08C904AC, 2U, &sp18, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
+            obj_spawn(0x08C904AC, 2U, &sp18, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
         }
         temp_a0 = M2C_FIELD(arg0, void **, 0x1C);
         temp_v0 = M2C_FIELD(temp_a0, u16 *, 4);
@@ -2574,7 +2574,7 @@ void levobj_1F_spawner(void *arg0, void *arg4) {
             } else {
                 var_a3 = 1.0f;
             }
-            func_8007FDF4(&sp10, 0x03650458, 0x0505045D, var_a3);
+            obj_spawn_burst(&sp10, 0x03650458, 0x0505045D, var_a3);
             *((M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE) * 8) + M2C_FIELD(arg4, s32 *, 0x178)) = 0;
         }
     }
@@ -2610,10 +2610,10 @@ void levobj_21_sound_zone(void *arg0, void *arg4) {
     if (temp_v0 >= 0) {
         if (*((temp_v0 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) == 1) {
             D_800E9CF0 = (s32) M2C_FIELD(temp_a2, u16 *, 2);
-            func_800727C8(&D_800D3720, 0x10E, 0x7F, 0x64, arg0, 3);
+            sfx_play_loop(&D_800D3720, 0x10E, 0x7F, 0x64, arg0, 3);
             return;
         }
-        func_800747CC(&D_800D3720, 0x10E, arg0, 3);
+        sfx_play_obj(&D_800D3720, 0x10E, arg0, 3);
     }
 }
 
@@ -2833,7 +2833,7 @@ void levobj_31_sky_object(void *arg0, s32 arg1, void *arg3) {
                             if (M2C_FIELD(temp_a0_2, u16 *, 6) == M2C_FIELD(temp_a0_2, u16 *, 2)) {
                                 M2C_FIELD(temp_a0_2, u16 *, 6) = 0U;
                                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
-                                func_8007FB88(arg0, temp_fv1);
+                                obj_spawn_chunks(arg0, temp_fv1);
                                 return;
                             }
                             goto block_13;
@@ -2873,7 +2873,7 @@ block_13:
                     temp_v1_8 = M2C_BITWISE(u16, sp20);
                     sp20 = ((temp_v1_8 & 0xFF80) - 0x180) | (temp_v1_8 & 0x7F);
                 }
-                func_800753C8(0xE40055, 0x1EU, &sp18, 1.0f, NULL, 0);
+                obj_spawn(0xE40055, 0x1EU, &sp18, 1.0f, NULL, 0);
             }
         }
     }
@@ -4032,7 +4032,7 @@ void levobj_42_collider(void *arg0, void *arg4) {
                 sp2C = (M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) + sp1C;
                 sp30 = (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f) + sp20;
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 0U;
-                func_800753C8(M2C_BITWISE(s32, temp_fa0), M2C_BITWISE(u32, temp_fa1), (s16 *)0x0745008D, 1.4e-44f, &sp28, var_fs0, 0, 0);
+                obj_spawn(M2C_BITWISE(s32, temp_fa0), M2C_BITWISE(u32, temp_fa1), (s16 *)0x0745008D, 1.4e-44f, &sp28, var_fs0, 0, 0);
             }
         }
     }
@@ -4148,7 +4148,7 @@ void levobj_44_falling_block(void *arg0, s32 arg1, void *arg3) {
                 case 5:                             /* switch 1 */
                     var_a1 = 0x7E;
 block_18:
-                    func_80072C8C(&D_800D3720, var_a1, 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
+                    sfx_play_3d(&D_800D3720, var_a1, 0x64, 0x64, &D_800E9BD0, &sp20, arg0, 3);
                     return;
                 case 0:                             /* switch 1 */
                 case 1:                             /* switch 1 */
@@ -4171,7 +4171,7 @@ block_18:
                     case 1:                         /* switch 2 */
                     case 3:                         /* switch 2 */
                     case 4:                         /* switch 2 */
-                        func_800747CC(&D_800D3720, 0x19B, arg0, 3);
+                        sfx_play_obj(&D_800D3720, 0x19B, arg0, 3);
                         break;
                     }
                 }
@@ -4186,7 +4186,7 @@ block_18:
                     case 0:                         /* switch 3 */
                         var_a1_2 = 0x199;
 block_31:
-                        func_80072C8C(&D_800D3720, var_a1_2, 0x3C, 0x64, &D_800E9BD0, &sp20, arg0, 3);
+                        sfx_play_3d(&D_800D3720, var_a1_2, 0x3C, 0x64, &D_800E9BD0, &sp20, arg0, 3);
                         break;
                     case 2:                         /* switch 3 */
                     case 5:                         /* switch 3 */
@@ -4271,7 +4271,7 @@ block_44:
                 var_a0 = 0x8C0401;
                 var_a3 = 2.0f;
 block_56:
-                func_800753C8(var_a0, var_a1_3, &sp20, var_a3, &sp30, 0);
+                obj_spawn(var_a0, var_a1_3, &sp20, var_a3, &sp30, 0);
                 break;
             case 1:                                 /* switch 4 */
                 var_a0 = 0x08AD0510;
@@ -4321,7 +4321,7 @@ void levobj_45_door(void *arg0, s32 arg1, s32 arg2) {
             temp_a0_2 = M2C_FIELD(arg0, void **, 0x1C);
             if (*((M2C_FIELD(temp_a0_2, s16 *, 0xE) * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
                 M2C_FIELD(temp_a0_2, u16 *, 0xC) = 1U;
-                func_8007289C(&D_800D3720, 0xD0, 0x7F, 0x64, NULL, 3);
+                sfx_play(&D_800D3720, 0xD0, 0x7F, 0x64, NULL, 3);
             }
             M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 8) = 0;
             return;
@@ -4474,7 +4474,7 @@ void levobj_60_rotating_platform(void *arg0) {
     sp68 = M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f;
     sp6C = M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f;
     sp70 = M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f;
-    temp_v0 = func_800753C8(0x0D200018, 1U, (s16 *) &sp68, 1.0f, NULL, 0);
+    temp_v0 = obj_spawn(0x0D200018, 1U, (s16 *) &sp68, 1.0f, NULL, 0);
     if (temp_v0 != NULL) {
         M2C_FIELD(temp_v0, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x70);
         M2C_FIELD(temp_v0, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x74);
@@ -4534,7 +4534,7 @@ void levobj_4A_platform_path(void *arg0, s32 arg1, void *arg3, void *arg4) {
             M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) | 0x100);
         } else {
             M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFEFF);
-            func_800747CC(&D_800D3720, 0x84, arg0, 3);
+            sfx_play_obj(&D_800D3720, 0x84, arg0, 3);
         }
         temp_v0_2 = temp_s2 * 0xC;
         *(&D_800C6340 + temp_v0_2) = sp30 - *(&D_800C6328 + temp_v0_2);
@@ -4551,10 +4551,10 @@ void levobj_4A_platform_path(void *arg0, s32 arg1, void *arg3, void *arg4) {
             sp50 = M2C_FIELD(arg0, f32 *, 0xA0);
             sp54 = M2C_FIELD(arg0, f32 *, 0xA4);
             sp58 = M2C_FIELD(arg0, f32 *, 0xA8);
-            func_80072C8C(&D_800D3720, 0x84U, 0x64, 0x64, &D_800E9BD0, &sp50, arg0, 3);
+            sfx_play_3d(&D_800D3720, 0x84U, 0x64, 0x64, &D_800E9BD0, &sp50, arg0, 3);
             var_v0 = arg1 & 0xFF;
         } else {
-            func_800747CC(&D_800D3720, 0x84, arg0, 3);
+            sfx_play_obj(&D_800D3720, 0x84, arg0, 3);
             var_v0 = arg1 & 0xFF;
         }
         if (var_v0 != 0) {
@@ -4726,7 +4726,7 @@ void levobj_4C_swaying(void *arg0, s32 arg1, void *arg3) {
             sp18 = 0.0f;
             sp20 = 0.0f;
             sp1C = 4.0f;
-            func_800753C8(0x07840819, 0xAU, &sp28, 6.5f, &sp18, 0);
+            obj_spawn(0x07840819, 0xAU, &sp28, 6.5f, &sp18, 0);
         }
         if (arg1 & 0xFF) {
             goto block_10;
@@ -4922,7 +4922,7 @@ void levobj_4F_moving_platform(void *arg0, s32 arg1, void *arg3) {
                 }
             } else {
                 if (D_800D40EC & 3) {
-                    func_800727C8(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, (s32) temp_v1_2);
+                    sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, (s32) temp_v1_2);
                 }
                 D_800E9D4E = 0;
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 1U;
@@ -5268,7 +5268,7 @@ block_18:
         if (M2C_BITWISE(f32, sp20) != 0.0f) {
             sp20 = ((sp20 & 0xFF80) - 0x180) | (sp20 & 0x7F);
         }
-        M2C_FIELD(func_800753C8(0x08AD04B0, 0xAU, &sp18, temp_fs2, NULL, 0), s16 *, 0x5C) = temp_s0;
+        M2C_FIELD(obj_spawn(0x08AD04B0, 0xAU, &sp18, temp_fs2, NULL, 0), s16 *, 0x5C) = temp_s0;
     }
 }
 
@@ -5314,14 +5314,14 @@ void levobj_54_pickup_c(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 sp34 = sp24;
                 sp38 = sp28;
                 if (!(M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) & 3)) {
-                    func_80072C8C(&D_800D3720, 0x11CU, 0x46, 0x64, &D_800E9BD0, &sp30, arg0, 3);
+                    sfx_play_3d(&D_800D3720, 0x11CU, 0x46, 0x64, &D_800E9BD0, &sp30, arg0, 3);
                 }
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) == 0) {
                 sp30 = sp20;
                 sp34 = sp24;
                 sp38 = sp28;
-                func_80072C8C(&D_800D3720, 0x111U, 0x64, 0x64, &D_800E9BD0, &sp30, arg0, 3);
+                sfx_play_3d(&D_800D3720, 0x111U, 0x64, 0x64, &D_800E9BD0, &sp30, arg0, 3);
                 if (sp20 != 0.0f) {
                     temp_v1_2 = M2C_BITWISE(u16, sp20);
                     sp20 = ((temp_v1_2 & 0xFF80) - 0x180) | (temp_v1_2 & 0x7F);
@@ -5334,8 +5334,8 @@ void levobj_54_pickup_c(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     temp_v1_4 = M2C_BITWISE(u16, sp28);
                     sp28 = ((temp_v1_4 & 0xFF80) - 0x180) | (temp_v1_4 & 0x7F);
                 }
-                func_800807A4(arg0, 0xA);
-                func_800753C8(0x08C904AC, 2U, (s16 *) &sp20, 8.0f, NULL, 0);
+                obj_spawn_reward(arg0, 0xA);
+                obj_spawn(0x08C904AC, 2U, (s16 *) &sp20, 8.0f, NULL, 0);
                 temp_fv1 = M2C_BITWISE(f32, sp20) - M2C_FIELD(arg3, f32 *, 0x30);
                 sp20 = temp_fv1;
                 temp_ft0 = M2C_BITWISE(f32, sp24) - M2C_FIELD(arg3, f32 *, 0x34);
@@ -5658,14 +5658,14 @@ void levobj_5A_npc_walker(void *arg0, s32 arg1, void *arg3) {
                         sp54 *= 7.0f;
                         sp58 = temp_fv1_4;
                         sp58 = temp_fv0_2;
-                        func_800753C8(0x05050819, 0xAU, (s16 *) &sp30, 1.0f, &sp50, 0);
+                        obj_spawn(0x05050819, 0xAU, (s16 *) &sp30, 1.0f, &sp50, 0);
                     } while (var_s0 < 0xA);
-                    func_8007289C(&D_800D3720, 0x16E, 0x7F, 0x64, NULL, 3);
+                    sfx_play(&D_800D3720, 0x16E, 0x7F, 0x64, NULL, 3);
                     return;
                 }
             } else {
                 if ((temp_fs0 < temp_fs1) && !(dialog_is_open() & 0xFF)) {
-                    func_8007333C(&D_800D3720, 3, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                    sfx_play_at(&D_800D3720, 3, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                     temp_a2 = M2C_FIELD(arg0, void **, 0x1C);
                     dialog_show((M2C_FIELD(temp_a2, u16 *, 2) - 1) & 0xFFFF, 0U, temp_a2 + 0xA, -1, -1);
                     temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
@@ -5835,10 +5835,10 @@ void levobj_5C_enemy_spawner(void *arg0, s32 arg1) {
                     temp_v1_5 = M2C_BITWISE(u16, sp20);
                     sp20 = ((temp_v1_5 & 0xFF80) - 0x180) | (temp_v1_5 & 0x7F);
                 }
-                func_800807A4(arg0, 0xA);
+                obj_spawn_reward(arg0, 0xA);
                 var_s2 = 0;
-                func_800753C8(0x08C904AC, 2U, &sp18, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
-                func_8007289C(&D_800D3720, 0x111, 0x7F, 0x32, NULL, 3);
+                obj_spawn(0x08C904AC, 2U, &sp18, M2C_FIELD(arg0, f32 *, 0x24) * 0.25f, NULL, 0);
+                sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, NULL, 3);
                 do {
                     sp28 = rand_signed_float();
                     sp30 = rand_signed_float();
@@ -5866,7 +5866,7 @@ block_26:
                         var_a0_2 = 0x0C800000;
                         goto block_26;
                     }
-                    func_800753C8(var_a0, (var_v0 & 0x1F) + 0x14, &sp18, var_a3, &sp28, 0);
+                    obj_spawn(var_a0, (var_v0 & 0x1F) + 0x14, &sp18, var_a3, &sp28, 0);
                     var_s2 += 1;
                 } while (var_s2 < 6);
                 temp_v0 = M2C_FIELD(arg0, void **, 0x1C);
@@ -6020,7 +6020,7 @@ loop_6:
                 case 0:                             /* switch 2 */
                     var_a1 = 0x8D;
 block_25:
-                    func_8007333C(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                     break;
                 case 1:                             /* switch 2 */
                     var_a1 = 0x8E;
@@ -6045,7 +6045,7 @@ block_25:
                 }
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) | 0x100);
                 music_fade_out(0, 0x1E);
-                func_8007289C(&D_800D3720, 0x43, 0x7F, 0x64, NULL, 3);
+                sfx_play(&D_800D3720, 0x43, 0x7F, 0x64, NULL, 3);
                 if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
                     player_set_state(0x1A, arg3);
                 }
@@ -6056,7 +6056,7 @@ block_25:
                 sp34 = M2C_FIELD(arg0, f32 *, 0xA4);
                 sp38 = M2C_FIELD(arg0, f32 *, 0xA8);
                 D_800C6380 = 0.0f;
-                func_800753C8(0x0745008D, 0x14U, (s16 *) &sp30, 6.0f, NULL, 0);
+                obj_spawn(0x0745008D, 0x14U, (s16 *) &sp30, 6.0f, NULL, 0);
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 2U;
                 D_800C6374 = 0.0f;
                 D_800C6378 = 0.0f;
@@ -6074,7 +6074,7 @@ block_25:
                     var_a1_2 = 0x44;
                     var_a3 = 0x64;
 block_90:
-                    func_8007289C(&D_800D3720, var_a1_2, 0x7F, var_a3, NULL, 3);
+                    sfx_play(&D_800D3720, var_a1_2, 0x7F, var_a3, NULL, 3);
                     return;
                 }
                 M2C_FIELD(temp_a0_3, u16 *, 0xC) = 0x4FU;
@@ -6217,7 +6217,7 @@ block_90:
             } else {
                 var_a0 = 0x08E50000;
 block_64:
-                func_800753C8(var_a0 | 0x4B9, 0xAU, (s16 *) &sp30, 3.0f, &sp40, 0);
+                obj_spawn(var_a0 | 0x4B9, 0xAU, (s16 *) &sp30, 3.0f, &sp40, 0);
             }
             if (M2C_FIELD(arg0, s32 *, 0x18) != 0) {
                 mtxf_mul(&sp80, arg0 + 0x70, &D_800E9C10);
@@ -6290,13 +6290,13 @@ block_64:
                                 var_fv0 = (rand_float() * 3.0f) + 1.0f;
                                 var_a0_2 = 0x08E10000;
 block_87:
-                                func_800753C8(var_a0_2 | 0x4B9, var_s0_3, (s16 *) &sp30, var_fv0, &sp40, 0);
+                                obj_spawn(var_a0_2 | 0x4B9, var_s0_3, (s16 *) &sp30, var_fv0, &sp40, 0);
                                 var_s2_3 += 1;
                             }
                         } while (var_s2_3 < 0x2D);
                         M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 3U;
                         M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xC) = 0U;
-                        func_8007289C(&D_800D3720, 0x83, 0x7F, 0x64, NULL, 3);
+                        sfx_play(&D_800D3720, 0x83, 0x7F, 0x64, NULL, 3);
                         var_a1_2 = 0x45;
                         var_a3 = 0xA5;
                         goto block_90;
@@ -6438,7 +6438,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         M2C_FIELD(arg3, u16 *, 0xCA) = 0U;
                     }
                     if (M2C_FIELD(arg3, u16 *, 0xCA) == 0x32) {
-                        func_8007289C(&D_800D3720, 0x42, 0x7F, 0x64, arg3, 1);
+                        sfx_play(&D_800D3720, 0x42, 0x7F, 0x64, arg3, 1);
                     }
                     if (((u16) M2C_FIELD(arg3, u16 *, 0xCA) >= 0x33U) && !(rand_byte(5.5e-44f) & 3)) {
                         temp_a0 = M2C_FIELD(arg3, f32 *, 0x38);
@@ -6452,7 +6452,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         temp_fv1_3 = -M2C_FIELD(arg3, f32 *, 0x28) * 0.4f * rand_float();
                         sp13C = 0.6f;
                         sp140 = temp_fv1_3;
-                        func_800753C8(0x090D010C, (rand_byte() & 7) + 0x19, (s16 *) &sp128, 2.5f, &sp138, 0);
+                        obj_spawn(0x090D010C, (rand_byte() & 7) + 0x19, (s16 *) &sp128, 2.5f, &sp138, 0);
                     }
                     player_set_state(0x27, arg3);
                     if (M2C_FIELD(arg3, u16 *, 0xCA) == 0x5A) {
@@ -6526,7 +6526,7 @@ void levobj_5F_swinging(void *arg0, s32 arg1, void *arg3) {
                     M2C_FIELD(temp_a0_2, u16 *, 8) = 0x33U;
                 }
                 if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) == 0x28) {
-                    func_8007289C(&D_800D3720, 0x42, 0x7F, 0x64, arg3, 1);
+                    sfx_play(&D_800D3720, 0x42, 0x7F, 0x64, arg3, 1);
                 }
             }
             M2C_FIELD(arg3, s8 *, 0x2D0) = 0;
@@ -6632,7 +6632,7 @@ void trigact_07_camera_shake(void *arg0) {
                             M2C_FIELD(D_800AF154, s8 *, 0x610) = 1;
                         }
                         if (D_800A9E9C == 9) {
-                            func_8007289C(&D_800D3720, 0x111, 0x7F, 0x32, NULL, temp_fv1);
+                            sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, NULL, temp_fv1);
                         }
                         if (D_800A9E9C < 8) {
                             D_800E9CF0 = 5;
@@ -6655,7 +6655,7 @@ void trigact_07_camera_shake(void *arg0) {
                         M2C_FIELD(D_800AF154, s8 *, 0x610) = 1;
                     }
                     if (D_800A9E9C == 9) {
-                        func_8007289C(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
+                        sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
                     }
                 }
                 if (D_800A9E9C == 0) {
@@ -6678,7 +6678,7 @@ void trigact_07_camera_shake(void *arg0) {
                         M2C_FIELD(D_800AF154, s8 *, 0x610) = 1;
                     }
                     if (D_800A9E9C == 9) {
-                        func_8007289C(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
+                        sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
                     }
                 }
                 if (D_800A9E9C == 0) {
@@ -6781,7 +6781,7 @@ void trigact_09_debug_flag(void *arg0) {
         var_a0 = 2;
         break;
     }
-    func_80074D4C(var_a0);
+    sfx_reset_fx(var_a0);
 }
 
 void trigact_0A_camera_reset(void *arg0) {
@@ -6822,7 +6822,7 @@ void trigact_0B_camera_fov(void) {
             sp20 = ((temp_v1_4 & 0xFF80) - 0x180) | (temp_v1_4 & 0x7F);
         }
         sp1C += 3.0f;
-        func_800753C8(0x6D006C, 0x5AU, (s16 *) &sp18, 1.0f, NULL, 0);
+        obj_spawn(0x6D006C, 0x5AU, (s16 *) &sp18, 1.0f, NULL, 0);
     }
 }
 
@@ -7015,7 +7015,7 @@ void levobj_39_particle_emitter(void *arg0) {
     sp18 += sp28 * 20.0f;
     sp1C += sp2C * 20.0f;
     sp20 += sp30 * 20.0f;
-    func_800753C8(0x08A50071, 1U, (s16 *) &sp18, (rand_float() * 0.5f) + 9.0f, NULL, 0);
+    obj_spawn(0x08A50071, 1U, (s16 *) &sp18, (rand_float() * 0.5f) + 9.0f, NULL, 0);
 }
 
 void levobj_57_damage_zone(void *arg0, s32 arg1, void *arg3) {

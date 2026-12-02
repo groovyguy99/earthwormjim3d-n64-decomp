@@ -34,14 +34,14 @@ s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
 M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_800724A0(M2C_UNK *, void *, void *);   /* extern */
-M2C_UNK func_80072520(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK func_80072628(M2C_UNK *, f32 *);            /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, f32 *, f32 *, s32); /* extern */
-M2C_UNK func_80072C8C(s32, M2C_UNK *, M2C_UNK, s32, f32 *, f32 *, f32 *, f32 *, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32, s32); /* extern */
-M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
-M2C_UNK func_80074F64(M2C_UNK, f32 *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK sfx_obj_stop_a(M2C_UNK *, void *, void *);   /* extern */
+M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, f32 *, f32 *, s32); /* extern */
+M2C_UNK sfx_play_3d(s32, M2C_UNK *, M2C_UNK, s32, f32 *, f32 *, f32 *, f32 *, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32, s32); /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, f32 *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK vec3_from_angle(f32 *, f32, f32, f32, f32);   /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(s32, f32 *, f32 *, void *, f32 *); /* extern */
@@ -59,10 +59,10 @@ M2C_UNK guMtxF2L(f32 *, void *);               /* extern */
 M2C_UNK memset(); /* extern */
 s32 rand(u8, void *);                      /* extern */
 f64 sqrt(f64, s16, s16);                   /* extern */
-s32 func_80075784(void *arg0, u16 arg1);            /* static */
-s32 func_800757D0(void *arg0, u16 arg1, u16 arg2, M2C_UNK, f32 *); /* static */
-void func_8007E340(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
-void func_80080178(s32 arg0, f32 *arg1, f32 *arg2); /* static */
+s32 obj_free_check(void *arg0, u16 arg1);            /* static */
+s32 obj_free(void *arg0, u16 arg1, u16 arg2, M2C_UNK, f32 *); /* static */
+void obj_collide_world(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
+void obj_face_velocity(s32 arg0, f32 *arg1, f32 *arg2); /* static */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
@@ -126,28 +126,28 @@ extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
-void func_80075110(void *arg0) {
+void obj_list_clear(void *arg0) {
     memset(&D_800D6220, NULL, 0x2D58);
     M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80075154);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_list_update_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007524C);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_list_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_800753C8);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80075784);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_free_check);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_800757D0);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_free);
 
-void func_8007598C(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void obj_spawn_at(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 v[3];
 
     v[0] = arg0[13];
     v[1] = arg0[14];
     v[2] = arg0[15];
-    func_800753C8(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
+    obj_spawn(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2D90);
@@ -156,30 +156,30 @@ INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2DD0);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2DE4);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_800759D0);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_update_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007C724);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_draw_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007DBD0);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007DCB8);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_collide);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007E2A8);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_test);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007E340);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_collide_world);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007F3A0);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_attach_to_bone);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007F70C);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007FB88);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_chunks);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007FDF4);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_burst);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007FF64);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_trail);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80080178);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_face_velocity);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80080274);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", particles_spawn_sprite);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_800807A4);
+INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_reward);

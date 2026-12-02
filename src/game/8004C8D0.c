@@ -40,11 +40,11 @@ M2C_UNK music_stop_sfx();                            /* extern */
 M2C_UNK music_start_level(s32);                         /* extern */
 M2C_UNK levobj_find_ledge(void *, void *, M2C_UNK);     /* extern */
 M2C_UNK trigger_fire_player();                            /* extern */
-M2C_UNK func_800727C8(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32); /* extern */
-s32 func_8007289C(u8 *, s32, M2C_UNK, s32, f32 *, s32); /* extern */
-M2C_UNK func_8007333C(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK func_800747CC(u8 *, M2C_UNK, f32 *, M2C_UNK); /* extern */
-void *func_800753C8(M2C_UNK, M2C_UNK, f32 *, f32, f32 *, s32); /* extern */
+M2C_UNK sfx_play_loop(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32); /* extern */
+s32 sfx_play(u8 *, s32, M2C_UNK, s32, f32 *, s32); /* extern */
+M2C_UNK sfx_play_at(u8 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play_obj(u8 *, M2C_UNK, f32 *, M2C_UNK); /* extern */
+void *obj_spawn(M2C_UNK, M2C_UNK, f32 *, f32, f32 *, s32); /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
@@ -309,7 +309,7 @@ void player_start_crouch(f32 *arg0) {
         player_set_state(0x1DU, arg0);
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0x14;
         player_get_state(0, arg0);
-        func_8007289C(&D_800D3720, 0x6B, 0x7F, 0x64, arg0, 1);
+        sfx_play(&D_800D3720, 0x6B, 0x7F, 0x64, arg0, 1);
         M2C_FIELD(arg0, s8 *, 0x2D0) = 0;
         M2C_FIELD(arg0, f32 *, 0x2CC) = 1.0f;
     }
@@ -526,7 +526,7 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_spawn_puff);
 
 void player_play_sfx_ex(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x27C) == 3) {
-        func_800747CC(&D_800D3720, 0x19B, arg0, 1);
+        sfx_play_obj(&D_800D3720, 0x19B, arg0, 1);
     }
 }
 

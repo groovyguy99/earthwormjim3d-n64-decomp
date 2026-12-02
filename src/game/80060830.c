@@ -9,9 +9,9 @@ M2C_UNK level_table_find(void *, void *);              /* extern */
 M2C_UNK level_table_get(void *, void *);              /* extern */
 M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK func_8007E340(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
+M2C_UNK obj_collide_world(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
 M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */

@@ -6,8 +6,8 @@ extern void timer_set_mode();
 M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);    /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 void timer_stop();                               /* static */
 extern u8 *D_800A67F0;

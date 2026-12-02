@@ -8,9 +8,9 @@ M2C_UNK level_table_find(void *, void *);              /* extern */
 M2C_UNK level_table_get(void *, void *);              /* extern */
 M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK func_8007E340(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
+M2C_UNK obj_collide_world(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
 M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
@@ -500,11 +500,11 @@ block_52:
                                 if (var_a1 != 0) {
                                     if (*(&D_800A9F15 + (var_a1 * 0x18)) == 1) {
 block_55:
-                                        func_8007289C(&D_800D3720, var_a1, 0x7F, 0x64, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
+                                        sfx_play(&D_800D3720, var_a1, 0x7F, 0x64, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
                                         var_v0_4 = 1 & 0xFF;
                                     } else {
 block_56:
-                                        func_80072C8C(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, &sp20, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
+                                        sfx_play_3d(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, &sp20, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
                                         var_v0_4 = 1 & 0xFF;
                                     }
                                 } else {
@@ -587,12 +587,12 @@ block_56:
                             temp_a1_8 = M2C_FIELD(temp_a2_5, u16 *, 0x34);
                             if (temp_a1_8 != 0) {
                                 if (*(&D_800A9F15 + (temp_a1_8 * 0x18)) == 1) {
-                                    func_8007289C(&D_800D3720, temp_a1_8, 0x7F, 0x64, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
+                                    sfx_play(&D_800D3720, temp_a1_8, 0x7F, 0x64, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
                                 } else {
                                     sp40 = M2C_FIELD(temp_a2_5, f32 *, 0);
                                     sp44 = M2C_FIELD(temp_a2_5, s32 *, 4);
                                     sp48 = M2C_FIELD(temp_a2_5, s32 *, 8);
-                                    func_80072C8C(&D_800D3720, M2C_FIELD(((M2C_FIELD(temp_s1, u8 *, 0xCF) * 0x38) + M2C_FIELD(temp_s1, void **, 0x98)), u16 *, 0x34), 0x7F, 0x64, &D_800E9BD0, &sp40, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
+                                    sfx_play_3d(&D_800D3720, M2C_FIELD(((M2C_FIELD(temp_s1, u8 *, 0xCF) * 0x38) + M2C_FIELD(temp_s1, void **, 0x98)), u16 *, 0x34), 0x7F, 0x64, &D_800E9BD0, &sp40, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
                                 }
                             }
                             levobj_find_ledge(arg0, temp_s1, temp_s0_4);
@@ -1004,7 +1004,7 @@ block_184:
                     sp19C = 1.0f;
                     sp188 = 1.0f;
                     sp174 = 1.0f;
-                    func_8007E340(&sp160, M2C_FIELD(temp_s0_7, f32 *, 0xA0) / 8.0f, (M2C_FIELD(temp_s0_7, f32 *, 0xA4) / 8.0f) - 1.5f, M2C_FIELD(temp_s0_7, f32 *, 0xA8) / 8.0f, 0);
+                    obj_collide_world(&sp160, M2C_FIELD(temp_s0_7, f32 *, 0xA0) / 8.0f, (M2C_FIELD(temp_s0_7, f32 *, 0xA4) / 8.0f) - 1.5f, M2C_FIELD(temp_s0_7, f32 *, 0xA8) / 8.0f, 0);
                     M2C_FIELD(M2C_FIELD(M2C_FIELD(temp_s0_7, void **, 0x1C), void ***, 0x14), s32 *, 8) = sp164;
                     var_a3_5 = temp_s2_5;
                     if (sp170 != 0) {

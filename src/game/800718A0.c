@@ -2,9 +2,9 @@
 
 #include "m2c_macros.h"
 
-void func_80074D4C(s32 arg0);                       /* static */
+void sfx_reset_fx(s32 arg0);                       /* static */
 
-void func_80073F5C();
+void sfx_voice_index();
 M2C_UNK music_stop_sfx();                            /* extern */
 M2C_UNK music_stop();                            /* extern */
 M2C_UNK music_start_level(s32);                         /* extern */
@@ -23,9 +23,9 @@ M2C_UNK snd_set_channel_param(s32, u16);                    /* extern */
 s32 snd_cmd_fx(s32);                             /* extern */
 f64 log10(f64);                             /* extern */
 f64 sqrt(f64, f32);                        /* extern */
-s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
-s32 func_80072C8C(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
-void func_800747CC(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
+s32 sfx_play(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
+s32 sfx_play_3d(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
+void sfx_play_obj(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
 extern M2C_UNK D_800A9F00;
 extern M2C_UNK D_800A9F04;
 extern M2C_UNK D_800A9F08;
@@ -51,13 +51,13 @@ extern f32 D_800E9C10;
 extern f32 D_800E9C30;
 extern u16 D_80100768;
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800718A0);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_stop);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071924);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_get_listener);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_8007196C);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_alloc);
 
-s32 func_80071AB8(u8 *arg0, s32 arg1) {
+s32 sfx_is_playing_id(u8 *arg0, s32 arg1) {
     s32 sum = 0;
     s32 i;
     for (i = 0; i < 0xC; i++) {
@@ -68,13 +68,13 @@ s32 func_80071AB8(u8 *arg0, s32 arg1) {
     return sum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071B30);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_find);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80071E68);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_release);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072088);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_start);
 
-void func_800724A0(s32 *arg0, s32 arg1, s32 arg2) {
+void sfx_obj_stop_a(s32 *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -84,7 +84,7 @@ void func_800724A0(s32 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_800724C8(s32 arg0, s32 arg1) {
+s32 sfx_set_pitch_id(s32 arg0, s32 arg1) {
     s32 n = 0;
     s32 off = 0;
     do {
@@ -97,11 +97,11 @@ s32 func_800724C8(s32 arg0, s32 arg1) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072520);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_obj_stop);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072628);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_obj_stop_all);
 
-s32 func_80072764(s32 *arg0, s32 arg1, s32 arg2) {
+s32 sfx_set_flag(s32 *arg0, s32 arg1, s32 arg2) {
     s32 i = 0;
     s32 r;
 
@@ -114,7 +114,7 @@ s32 func_80072764(s32 *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-s32 func_8007279C(void *arg0, s32 arg1) {
+s32 sfx_clear_flag(void *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_v1;
     void *var_a0;
@@ -134,19 +134,19 @@ loop_1:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800727C8);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_loop);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_8007289C);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80072C8C);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_3d);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_8007333C);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_at);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800738C4);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_3d);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80073DD8);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_draw_debug);
 
-void func_80073F5C(u8 *arg0, s32 arg1) {
+void sfx_voice_index(u8 *arg0, s32 arg1) {
     u8 *p = arg0 + arg1 * 0x24;
 
     if (*(s32 *)(p + 0x1F8) != 0) {
@@ -159,21 +159,21 @@ void func_80073F5C(u8 *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80073FA0);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_ambient);
 
-void func_800742B0(s32 arg0) {
+void sfx_stop_hazard(s32 arg0) {
     snd_stop_channel(3, arg0 & 0xFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800742D0);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_stop_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800744A8);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_doppler);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800747CC);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800749EC);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_random);
 
-s32 func_80074B90(void *arg0) {
+s32 sfx_stop_id(void *arg0) {
     s32 temp_a0;
 
     temp_a0 = M2C_FIELD(arg0, s32 *, 0x1D0);
@@ -186,7 +186,7 @@ s32 func_80074B90(void *arg0) {
     return 1;
 }
 
-void func_80074BD8(void *arg0, f32 arg1) {
+void sfx_set_master(void *arg0, f32 arg1) {
     s32 var_v0;
     s32 var_v1;
 
@@ -204,9 +204,9 @@ void func_80074BD8(void *arg0, f32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074C78);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_stop_obj);
 
-void func_80074D14(void *arg0, s32 arg1) {
+void sfx_restart_music(void *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0x4FD) == 0) {
         music_stop();
         return;
@@ -214,7 +214,7 @@ void func_80074D14(void *arg0, s32 arg1) {
     music_start_level(arg1 & 0xFFFF);
 }
 
-void func_80074D4C(s32 arg0) {
+void sfx_reset_fx(s32 arg0) {
     if (arg0 != D_800C63A0) {
         D_800C63A0 = arg0;
         switch (arg0) {
@@ -238,7 +238,7 @@ static __inline__ int inline_fn_func_80074DBC(u8 arg0)
   return arg0 == 0;
 }
 
-u8 func_80074DBC(void *arg0)
+u8 sfx_stub(void *arg0)
 {
   u8 var_v0;
   var_v0 = *((u8 *) (((s8 *) arg0) + 0x4FD));
@@ -251,6 +251,6 @@ u8 func_80074DBC(void *arg0)
   return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074DD0);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_set_fx_type);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80074F64);
+INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_random);

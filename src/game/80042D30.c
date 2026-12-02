@@ -26,12 +26,12 @@ s32 player_is_invulnerable(f32 *);                           /* extern */
 M2C_UNK spline_eval_clamped(f32 *);                       /* extern */
 M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32); /* extern */
 M2C_UNK rail_get_state(M2C_UNK);                     /* extern */
-s32 func_80071924();                                /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, s32, s32, void *, s32); /* extern */
-M2C_UNK func_80072C8C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK func_80074F64(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
-void *func_800753C8(s32, u16, f32 *, f32, f32 *, s32); /* extern */
-M2C_UNK func_8007598C(void *, s32, M2C_UNK, M2C_UNK); /* extern */
+s32 sfx_get_listener();                                /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, s32, s32, void *, s32); /* extern */
+M2C_UNK sfx_play_3d(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
+void *obj_spawn(s32, u16, f32 *, f32, f32 *, s32); /* extern */
+M2C_UNK obj_spawn_at(void *, s32, M2C_UNK, M2C_UNK); /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */

@@ -21,13 +21,13 @@ s32 texanim_set_b(s32, s32);                        /* extern */
 void *texanim_build(void *, s32);                   /* extern */
 M2C_UNK texanim_alloc(void *, s32);                 /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
-s32 func_80071720(M2C_UNK *);                       /* extern */
-M2C_UNK func_80071810(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
-s32 func_80072764(M2C_UNK *, void *, u16);          /* extern */
-M2C_UNK func_8007289C(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
-M2C_UNK func_800747CC(u8 *, u16, void *, M2C_UNK);  /* extern */
-M2C_UNK func_80074BD8(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK func_8007E340(M2C_UNK *, f32, f32, f32, s32); /* extern */
+s32 levobj_data_relocate(M2C_UNK *);                       /* extern */
+M2C_UNK levobj_data_count(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
+s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
+M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
+M2C_UNK sfx_play_obj(u8 *, u16, void *, M2C_UNK);  /* extern */
+M2C_UNK sfx_set_master(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK obj_collide_world(M2C_UNK *, f32, f32, f32, s32); /* extern */
 s32 rand_range(M2C_UNK);                         /* extern */
 M2C_UNK vec3_normalize_sqrt(void *);                      /* extern */
 M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);    /* extern */
@@ -2858,7 +2858,7 @@ void level_geo_init(void) {
                         sp54 = 1.0f;
                         sp40 = 1.0f;
                         sp2C = 1.0f;
-                        func_8007E340(&sp18, M2C_FIELD(temp_s0, f32 *, 0xA0) / 8.0f, (M2C_FIELD(temp_s0, f32 *, 0xA4) / 8.0f) - 1.5f, M2C_FIELD(temp_s0, f32 *, 0xA8) / 8.0f, 0);
+                        obj_collide_world(&sp18, M2C_FIELD(temp_s0, f32 *, 0xA0) / 8.0f, (M2C_FIELD(temp_s0, f32 *, 0xA4) / 8.0f) - 1.5f, M2C_FIELD(temp_s0, f32 *, 0xA8) / 8.0f, 0);
                         if (sp28 != 0) {
                             temp_fa0 = sp30 * 0.8f;
                             temp_fa1 = sp34 * 0.8f;
@@ -3625,7 +3625,7 @@ void level_load_objects_data(void *arg0, s32 arg1) {
     void *temp_v1;
 
     temp_s0 = arg1 * 0x68;
-    func_80071810(&sp10, *(&D_800A8A48 + temp_s0), 0x7530, 0xFF);
+    levobj_data_count(&sp10, *(&D_800A8A48 + temp_s0), 0x7530, 0xFF);
     var_s5 = 0;
     if ((s32) M2C_FIELD(arg0, u16 *, 8) > 0) {
         var_s4 = 0;
@@ -3666,7 +3666,7 @@ void level_load_objects_data(void *arg0, s32 arg1) {
                     var_s0_2 = 0;
                     if ((*M2C_FIELD(temp_s1, u16 **, 8) & 0x3FF) > 0) {
                         do {
-                            temp_a0_3 = (func_80071720(&sp10) & 0xFF) * 3;
+                            temp_a0_3 = (levobj_data_relocate(&sp10) & 0xFF) * 3;
                             temp_a2_2 = var_s0_2 * 0x10;
                             temp_a1_2 = temp_a2_2 + M2C_FIELD(temp_s1, s32 *, 0x18);
                             M2C_FIELD(temp_a1_2, u8 *, 0xC) = (u8) *(temp_a0_3 + *(&D_800A8A4C + temp_s0));
@@ -4614,7 +4614,7 @@ void audio_boot(void) {
     sp40 = D_800E1A9C;
     snd_init(&sp20, 0x23A50, D_800EADF0, D_800E1A9C);
     music_reset();
-    func_80074BD8(&D_800D3720, 0x3F800000);
+    sfx_set_master(&D_800D3720, 0x3F800000);
     D_800D3BE5 = 1;
     D_800D3BE6 = 0;
     D_800D3C1D = 1;
@@ -5001,14 +5001,14 @@ void music_update_ambient(void) {
     if (D_800D3C28 != 0) {
         if (D_800D3C29 == 0) {
             if (D_800D3C00 == 0.0f) {
-                func_8007289C(&D_800D3C28 - 0x508, D_800D3C24, 0x7F, D_800D3C26, D_800AF148, 1);
+                sfx_play(&D_800D3C28 - 0x508, D_800D3C24, 0x7F, D_800D3C26, D_800AF148, 1);
                 D_800D3C29 = 1;
             }
         } else {
             if ((*(&D_800A9F14 + (D_800D3C24 * 0x18)) != 0) && (*(u8 *)((D_800D3C20 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 0)) {
-                func_800747CC(&D_800D3C28 - 0x508, D_800D3C24, D_800AF148, 1);
+                sfx_play_obj(&D_800D3C28 - 0x508, D_800D3C24, D_800AF148, 1);
             }
-            if (!(func_80072764(&D_800D3720, D_800AF148, D_800D3C24) & 0xFF)) {
+            if (!(sfx_set_flag(&D_800D3720, D_800AF148, D_800D3C24) & 0xFF)) {
                 if (D_800D3C2A != 0) {
                     var_v0 = -1U;
                     if (D_800A9CBE != 0) {

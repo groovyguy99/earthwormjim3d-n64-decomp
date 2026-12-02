@@ -119,8 +119,8 @@ s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
 }
 
 s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
-    func_80074BD8(&D_800D3720, *arg2);
-    func_8007289C(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
+    sfx_set_master(&D_800D3720, *arg2);
+    sfx_play(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
 
@@ -136,7 +136,7 @@ INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_stop_sound);
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_next_level);
 
 s32 debug_toggle_fps(s32 arg0) {
-    func_80074D4C();
+    sfx_reset_fx();
     D_800D9C7C = 0;
     return arg0;
 }
@@ -190,11 +190,11 @@ void debug_nop(void) {
 }
 
 void debug_give_ammo(void) {
-    func_80074D14(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
+    sfx_restart_music(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
 }
 
 void debug_give_health(void) {
-    func_80074C78(&D_800D3720);
+    sfx_stop_obj(&D_800D3720);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1DF0);

@@ -4,7 +4,7 @@ void *asset_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load(u16, M2C_UNK);                /* extern */
 extern u32 *D_800AF154;
 
-void func_80080E20(void) {
+void asset_stream_update(void) {
     s32 *var_a1;
     s32 *var_a1_2;
     s32 *var_a1_3;

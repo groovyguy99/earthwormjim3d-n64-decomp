@@ -65,11 +65,11 @@ s8 music_pause();                                 /* extern */
 M2C_UNK levobj_get_level_entry(void *, s32, f32 *);          /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
 M2C_UNK levobj_init_all(void *);                      /* extern */
-M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK func_80074D4C(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80074DD0(u8);                          /* extern */
-M2C_UNK func_80075110(s32 *);                       /* extern */
-s32 func_800753C8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK sfx_reset_fx(M2C_UNK, void *);             /* extern */
+M2C_UNK sfx_set_fx_type(u8);                          /* extern */
+M2C_UNK obj_list_clear(s32 *);                       /* extern */
+s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK frame_timer_mark(s32);                         /* extern */
 M2C_UNK frame_timer_end();                            /* extern */
 s32 cont_init(void *);                          /* extern */

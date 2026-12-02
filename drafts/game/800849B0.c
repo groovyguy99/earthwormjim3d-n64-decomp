@@ -62,11 +62,11 @@ s8 music_pause();                                 /* extern */
 M2C_UNK levobj_get_level_entry(void *, s32, f32 *);          /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
 M2C_UNK levobj_init_all(void *);                      /* extern */
-M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK func_80074D4C(M2C_UNK, void *);             /* extern */
-M2C_UNK func_80074DD0(u8);                          /* extern */
-M2C_UNK func_80075110(s32 *);                       /* extern */
-s32 func_800753C8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
+M2C_UNK sfx_reset_fx(M2C_UNK, void *);             /* extern */
+M2C_UNK sfx_set_fx_type(u8);                          /* extern */
+M2C_UNK obj_list_clear(s32 *);                       /* extern */
+s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK frame_timer_mark(s32);                         /* extern */
 M2C_UNK frame_timer_end();                            /* extern */
 s32 cont_init(void *);                          /* extern */
@@ -541,7 +541,7 @@ s32 level_load(s16 arg0) {
     dialog_reset();
     timer_stop();
     D_800AF15D = 0;
-    func_800742D0(&D_800D3720, 0);
+    sfx_stop_all(&D_800D3720, 0);
     checkpoint_clear(&D_800E847C);
     heap_clear();
     if (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2) {
@@ -661,7 +661,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) D_800EA084;
     heap_snapshot();
     level_table_load_entry(temp_s0);
-    func_80075110(temp_s0);
+    obj_list_clear(temp_s0);
     M2C_FIELD(D_800E9E50, s16 *, 0xC80) = 0;
     projectile_table_init();
     camera_init(&D_800E9AC8);
@@ -673,7 +673,7 @@ s32 level_load(s16 arg0) {
     levobj_init_all(D_800AF154);
     level_geo_init(D_800AF154);
     heap_print_stats();
-    temp_v0 = func_800753C8(0x02500840, 0, 0, 0x3F800000, 0, 0);
+    temp_v0 = obj_spawn(0x02500840, 0, 0, 0x3F800000, 0, 0);
     D_800A87E8 = 0;
     D_800A87EA = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x450) = temp_v0;
@@ -681,7 +681,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s16 *, 0x440) = 0;
     M2C_FIELD(D_800AF148, s16 *, 0x43E) = 0;
     M2C_FIELD(D_800AF154, s8 *, 0x620) = 0;
-    func_80074D4C(0, D_800AF154);
+    sfx_reset_fx(0, D_800AF154);
     music_start_level(arg0);
     rumble_start_level(D_800AF154);
     switch (D_800D2794) {
@@ -798,7 +798,7 @@ void player_spawn_at(void *arg0) {
                     }
                 }
                 music_fade_in(var_fa0, 0);
-                func_80074DD0(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x1A));
+                sfx_set_fx_type(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x1A));
             }
             music_fade_out(0x3F800000, 0x19);
         }
@@ -1130,7 +1130,7 @@ loop_6:
     }
     if (M2C_FIELD(&D_800E03FC, u16 *, 0) == 1) {
         memset(&D_800E03FC - 0x30, 0, 0x34);
-        func_800742D0(&D_800D3720, 0);
+        sfx_stop_all(&D_800D3720, 0);
         goto loop_5;
     }
     var_s5 = (var_s5 + 1) & -(M2C_FIELD(&D_800D9C7C, u8 *, 0) == 0);
@@ -1317,9 +1317,9 @@ void level_start(void) {
 
     var_s2 = 0;
     rumble_update();
-    func_800742D0(&D_800D3720, 0);
-    func_80075110(&D_800E9D90);
-    M2C_FIELD(D_800AF148, s32 *, 0x450) = func_800753C8(0x02500840, 0, 0, 0x3F800000, 0, 0);
+    sfx_stop_all(&D_800D3720, 0);
+    obj_list_clear(&D_800E9D90);
+    M2C_FIELD(D_800AF148, s32 *, 0x450) = obj_spawn(0x02500840, 0, 0, 0x3F800000, 0, 0);
     memset(D_800AF148 + 0x424, 0, 0xC);
     memset(D_800AF148 + 0x430, 0, 0xC);
     M2C_FIELD(D_800AF148, s8 *, 0xC0) = 0;
@@ -1512,7 +1512,7 @@ loop_10:
     music_fade_out(0x3F800000, 0);
     music_set_track(0x3F800000);
     music_update();
-    func_80074D4C(0);
+    sfx_reset_fx(0);
     timer_stop();
 }
 

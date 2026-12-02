@@ -1,6 +1,6 @@
 #include "common.h"
 
-u8 func_80071720(void *arg0) {
+u8 levobj_data_relocate(void *arg0) {
     s32 temp_a0;
     s32 temp_v0;
     s32 temp_v0_2;
@@ -56,7 +56,7 @@ block_12:
     return var_v0;
 }
 
-s32 func_80071810(void *arg0, void *arg1, s32 arg2, s8 arg3) {
+s32 levobj_data_count(void *arg0, void *arg1, s32 arg2, s8 arg3) {
     s32 temp_a2;
     s32 var_v0;
     u8 temp_v1;

@@ -7,8 +7,8 @@ M2C_UNK music_play_level(M2C_UNK);                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK music_update();                            /* extern */
 s8 music_pause();                                 /* extern */
-M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-void *func_800753C8(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
@@ -210,7 +210,7 @@ void cutscene_camera_update(void *arg0) {
                 var_fs0 = 0.5f;
             }
         }
-        temp_s0 = func_800753C8(0x0C000018, 1, &sp58, 0x3F800000, 0, 0);
+        temp_s0 = obj_spawn(0x0C000018, 1, &sp58, 0x3F800000, 0, 0);
         if (temp_fv0 < 0xC8) {
             var_fa0 = 0.0f;
         } else {
@@ -255,19 +255,19 @@ void cutscene_camera_update(void *arg0) {
         var_s0 = 0x87;
     }
     if (((temp_fv0 == 0xC7) | (temp_fv0 == 0xE5)) != 0) {
-        func_800727C8(&D_800D3720, 0xB5, 0x64, 0x64, 0, 3);
+        sfx_play_loop(&D_800D3720, 0xB5, 0x64, 0x64, 0, 3);
     }
     if (temp_fv0 == 0xC7) {
-        func_800727C8(&D_800D3720, 0xB9, 0x64, 0x64, 0, 3);
+        sfx_play_loop(&D_800D3720, 0xB9, 0x64, 0x64, 0, 3);
     }
     if (temp_fv0 == 0xC8) {
-        func_800727C8(&D_800D3720, 0xB7, 0x64, var_s0, 0, 3);
+        sfx_play_loop(&D_800D3720, 0xB7, 0x64, var_s0, 0, 3);
     }
     if (temp_fv0 == 0xE6) {
-        func_800727C8(&D_800D3720, 0xB8, 0x64, var_s0, 0, 3);
+        sfx_play_loop(&D_800D3720, 0xB8, 0x64, var_s0, 0, 3);
     }
     if (temp_fv0 == 0xF5) {
-        func_800727C8(&D_800D3720, 0xB6, 0x64, 0x64, 0, 3);
+        sfx_play_loop(&D_800D3720, 0xB6, 0x64, 0x64, 0, 3);
     }
 }
 

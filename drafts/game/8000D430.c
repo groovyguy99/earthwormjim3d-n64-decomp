@@ -4,7 +4,7 @@ f32 collision_add(f32, f32);                        /* extern */
 f32 collision_test_sphere(f32, f32, M2C_UNK *, M2C_UNK *);  /* extern */
 M2C_UNK collision_ray_cast(f32 *, f32 *, f32, f32, f32, f32); /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
+M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
 f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *); /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 s32 rand_byte(s32);                             /* extern */
@@ -641,7 +641,7 @@ block_48:
                     return 1;
                 }
 block_49:
-                func_800727C8(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+                sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
                 goto block_53;
             }
             goto block_50;
@@ -2100,7 +2100,7 @@ block_256:
             }
         } else {
             if (D_800D40EC & 3) {
-                func_800727C8(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+                sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
             }
             M2C_FIELD(arg0, s32 *, 0x214) = 0;
         }

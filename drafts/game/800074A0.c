@@ -4,8 +4,8 @@ M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
 M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
-M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 s32 strlen(void *, s8, s32);                 /* extern */
@@ -46,7 +46,7 @@ extern M2C_UNK D_800E9BD0;
 void hint_play_sfx(void) {
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
-        func_8007333C(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        sfx_play_at(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
 }
 
@@ -203,7 +203,7 @@ s32 dialog_show_choice(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     M2C_FIELD(D_800A6820, s8 *, 0xA) = 1;
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
-        func_8007333C(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        sfx_play_at(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
     dialog_handle_input(&D_800D40D8);
     return 1;
@@ -543,7 +543,7 @@ void dialog_draw(void **arg0) {
     temp_s4 = M2C_FIELD(D_800A6820, u8 *, 0x894);
     if ((M2C_FIELD(D_800A6820, u8 *, 6) != 0) && (M2C_FIELD(D_800A6820, u8 *, 0xA) != 1)) {
         if (M2C_FIELD(D_800A6820, u16 *, 2) == 0) {
-            func_8007289C(&D_800D3720, 0xC2, 0x7F, 0x64, 0, 0);
+            sfx_play(&D_800D3720, 0xC2, 0x7F, 0x64, 0, 0);
         }
         temp_s0_2 = temp_s0 + 8;
         M2C_FIELD(temp_s0, s32 *, 0) = 0xFCFFFFFF;
@@ -671,7 +671,7 @@ s32 dialog_advance_page(void) {
                 D_800D40EC &= 0xFFFF7FFF;
                 M2C_FIELD(D_800A6820, s32 *, 0x8FC) = (s32) M2C_FIELD(D_800AF154, s32 *, 0x250);
             }
-            func_8007289C(&D_800D3720, 0xC4, 0x7F, 0x64, 0, 0);
+            sfx_play(&D_800D3720, 0xC4, 0x7F, 0x64, 0, 0);
             var_v0 = 1;
         }
     }
