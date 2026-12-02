@@ -1,6 +1,10 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+M2C_UNK func_80025DC0();
+void func_80029F10(s32 arg0);                       /* static */
+M2C_UNK func_800261B8();
 M2C_UNK func_80003540(s32, M2C_UNK);                /* extern */
 M2C_UNK func_80005520(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK func_80007ACC(void *);                      /* extern */
@@ -8,8 +12,6 @@ M2C_UNK func_8000951C(u16);                         /* extern */
 M2C_UNK func_80009634(u16, M2C_UNK, s32, s32);      /* extern */
 s32 func_80016094(void *);                          /* extern */
 M2C_UNK func_80016168(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_80025DC0(s32, void *, void *, void *); /* extern */
-M2C_UNK func_800261B8(void *, M2C_UNK, M2C_UNK, void **); /* extern */
 M2C_UNK func_80037708();                            /* extern */
 s32 func_80037904(M2C_UNK, u16);                    /* extern */
 M2C_UNK func_80037AB0(M2C_UNK, u16, s32);           /* extern */
@@ -72,7 +74,6 @@ M2C_UNK func_800A1A80(f32 *, M2C_UNK, M2C_UNK);     /* extern */
 f64 func_800A2190(f64, void **);                    /* extern */
 s32 func_80027F8C(u8 arg0, s32 arg1, void ***arg2); /* static */
 void func_80029E98(s16 arg0);                       /* static */
-void func_80029F10(s32 arg0);                       /* static */
 void func_8002B95C();                               /* static */
 f32 func_8002BFF8(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3, M2C_UNK); /* static */
 f32 func_8002CEBC(f32 arg0, f32 arg1, s16 arg2, s16 arg3, void *, f32 *); /* static */
@@ -146,16 +147,30 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_80029C54);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_80029D3C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_80029E50);
+void func_80029E50(s32 arg0) {
+    M2C_FIELD(**M2C_FIELD(D_800AF148, void ****, 0x48C), s16 *, 0x13C) = 0;
+}
 
 void func_80029E98(s16 arg0) {
     M2C_FIELD(D_800AF148, s16 *, 0xC8) = arg0;
     M2C_FIELD(D_800AF148, s16 *, 0xCA) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_80029EAC);
+void func_80029EAC(void) {
+    void *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_80029F10);
+    temp_s0 = *M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void ***, 4);
+    if ((M2C_FIELD(temp_s0, u16 *, 0x13A) != 2) && (M2C_FIELD(temp_s0, u8 *, 0x134) != 0)) {
+    }
+}
+
+void func_80029F10(s32 arg0) {
+    void **temp_a1;
+
+    temp_a1 = M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void ***, 4);
+    if (temp_a1 != NULL) {
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", func_80029F48);
 

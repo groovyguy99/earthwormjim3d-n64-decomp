@@ -1,6 +1,135 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80075110);
+#include "m2c_macros.h"
+M2C_UNK func_800057C8(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
+M2C_UNK func_800058AC(void *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK func_80006E78(s32);                         /* extern */
+void *func_80008CA8(u16);                           /* extern */
+M2C_UNK func_8000951C(u16);                         /* extern */
+void *func_80009634(u16, M2C_UNK, void *);          /* extern */
+M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
+s32 func_80015FB8(s32, void *);                     /* extern */
+s32 func_80016168(s32, s16, s16, s32);              /* extern */
+s32 func_80027F8C(M2C_UNK, M2C_UNK);                /* extern */
+f32 func_8002BCA0(f32, f32);                        /* extern */
+f32 func_8002BFF8(f32, f32, f32 *, f32 *, f32 *, M2C_UNK); /* extern */
+M2C_UNK func_8002CC10(f32 *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
+f32 func_8002CEBC(f32, f32, f32 *, f32 *);          /* extern */
+s32 func_8002F0E0(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32); /* extern */
+s32 func_8003008C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK func_80031BCC(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
+f32 func_80038B60(M2C_UNK *, f32, f32, f32);        /* extern */
+f32 func_80038BFC(M2C_UNK *, f32, f32, f32);        /* extern */
+M2C_UNK func_8004349C(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
+M2C_UNK func_800454A8(s32);                         /* extern */
+s32 func_8004550C(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
+s32 func_800455C0(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK func_800463DC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
+s32 func_80046E30(M2C_UNK);                         /* extern */
+M2C_UNK func_8004DB54(f32 *, M2C_UNK);              /* extern */
+s32 func_8004DBA4(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
+M2C_UNK func_8004F5E0(f32 *, f32, f32);             /* extern */
+M2C_UNK func_80050650(f32 *, f32, M2C_UNK32, f32);  /* extern */
+s32 func_800554E8(s32, f32 *, f32 *, void *, f32 *); /* extern */
+M2C_UNK func_80058D3C(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
+M2C_UNK func_80063044(void *, s16, M2C_UNK, void *); /* extern */
+M2C_UNK func_80070754(void *, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK func_800724A0(M2C_UNK *, void *, void *);   /* extern */
+M2C_UNK func_80072520(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK func_80072628(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK func_8007289C(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, f32 *, f32 *, s32); /* extern */
+M2C_UNK func_80072C8C(s32, M2C_UNK *, M2C_UNK, s32, f32 *, f32 *, f32 *, f32 *, s32); /* extern */
+M2C_UNK func_8007333C(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32, s32); /* extern */
+M2C_UNK func_800747CC(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
+M2C_UNK func_80074F64(M2C_UNK, f32 *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK func_80082B08(f32 *, f32, f32, f32, f32);   /* extern */
+f32 func_80082C7C();                                /* extern */
+s32 func_80082D78(s32, f32 *, f32 *, void *, f32 *); /* extern */
+f32 func_80082D98(s32, f32, f32, void *, f32 *);    /* extern */
+M2C_UNK func_80082DE8(f32, s32, f32 *, f32 *, f32 *); /* extern */
+M2C_UNK func_80088284(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
+M2C_UNK func_800883A0(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
+s32 func_80088944(void *, M2C_UNK);                 /* extern */
+M2C_UNK func_80088A54(void *, M2C_UNK, s32);        /* extern */
+M2C_UNK func_8008ADF8(s32, f32 *, f32 *, f32 *, f32 *); /* extern */
+M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, void *); /* extern */
+f32 func_8008AF30(s32, f32 *, f32 *, void *, f32 *); /* extern */
+f32 func_80095B30(f32);                             /* extern */
+M2C_UNK func_80095B40(f32 *, void *);               /* extern */
+M2C_UNK func_800A1A80(); /* extern */
+s32 func_800A1CE0(u8, void *);                      /* extern */
+f64 func_800A2190(f64, s16, s16);                   /* extern */
+s32 func_80075784(void *arg0, u16 arg1);            /* static */
+s32 func_800757D0(void *arg0, u16 arg1, u16 arg2, M2C_UNK, f32 *); /* static */
+void func_8007E340(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
+void func_80080178(s32 arg0, f32 *arg1, f32 *arg2); /* static */
+extern s32 D_800A6F08;
+extern s32 D_800A6F0C;
+extern s32 D_800A6F10;
+extern M2C_UNK D_800AEC50;
+extern u16 D_800AEC74;
+extern M2C_UNK D_800AED24;
+extern M2C_UNK D_800AED26;
+extern s32 D_800AEEC8;
+extern f32 D_800AEECC;
+extern M2C_UNK D_800AEED0;
+extern u16 D_800AF142;
+extern u16 D_800AF144;
+extern u8 D_800AF146;
+extern f32 *D_800AF148;
+extern void *D_800AF154;
+extern f32 D_800AF164;
+extern f32 D_800AF168;
+extern s16 D_800B1180;
+extern s16 D_800B1182;
+extern s16 D_800B1188;
+extern s16 D_800B118A;
+extern s16 D_800B1190;
+extern s16 D_800B1192;
+extern s16 D_800B1198;
+extern s16 D_800B119A;
+extern M2C_UNK D_800BB340;
+extern M2C_UNK D_800BCD58;
+extern M2C_UNK D_800BCDF0;
+extern M2C_UNK D_800BD2D0;
+extern M2C_UNK D_800BD308;
+extern M2C_UNK D_800C2D90;
+extern M2C_UNK D_800C2DD0;
+extern M2C_UNK D_800C2DE4;
+extern M2C_UNK D_800D3720;
+extern M2C_UNK D_800D372C;
+extern f32 D_800D6220;
+extern f32 D_800DFAFC;
+extern M2C_UNK D_800E7490;
+extern M2C_UNK D_800E7494;
+extern f32 D_800E9B50;
+extern f32 D_800E9B90;
+extern f32 D_800E9BD0;
+extern f32 D_800E9C00;
+extern f32 D_800E9C04;
+extern f32 D_800E9C08;
+extern f32 D_800E9C10;
+extern f32 D_800E9C14;
+extern f32 D_800E9C18;
+extern f32 D_800E9C20;
+extern f32 D_800E9C24;
+extern f32 D_800E9C28;
+extern f32 D_800E9C30;
+extern f32 D_800E9C34;
+extern f32 D_800E9C38;
+extern s32 D_800E9CF0;
+extern M2C_UNK D_800E9CFC;
+extern s32 D_800E9D9C;
+extern u16 D_800E9DA4;
+extern u16 D_800E9DA6;
+extern u16 D_800E9DA8;
+extern u16 D_800E9DAA;
+extern s32 D_800E9E4C;
+
+void func_80075110(void *arg0) {
+    func_800A1A80(&D_800D6220, NULL, 0x2D58);
+    M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80075154);
 

@@ -19,7 +19,6 @@ M2C_UNK *func_800946D0(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 M2C_UNK func_80095380(void *, M2C_UNK, void *, s32); /* extern */
 void func_80094C20(void **arg0);                    /* static */
 s32 func_80094CB4(void **arg0, s32 arg1);           /* static */
-s32 func_80094D48(void **arg0, void **arg1, void *); /* static */
 extern void **D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094760);
@@ -53,4 +52,23 @@ INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094CB4);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094CFC);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", func_80094D48);
+s32 func_80094D48(void **arg0, void **arg1) {
+    s32 var_a3;
+    void *var_a2;
+
+    *arg1 = NULL;
+    var_a2 = M2C_FIELD(arg0, void **, 0);
+    var_a3 = 0x7FFFFFFF;
+    if (var_a2 != NULL) {
+        do {
+            if ((M2C_FIELD(var_a2, s32 *, 0x10) - M2C_FIELD(arg0, s32 *, 0x20)) < var_a3) {
+                *arg1 = var_a2;
+                var_a3 = M2C_FIELD(var_a2, s32 *, 0x10) - M2C_FIELD(arg0, s32 *, 0x20);
+            }
+            var_a2 = M2C_FIELD(var_a2, void **, 0);
+        } while (var_a2 != NULL);
+    }
+    return M2C_FIELD(*arg1, s32 *, 0x10);
+}
+
+asm(".balign 16");

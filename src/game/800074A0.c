@@ -18,7 +18,6 @@ void func_80007D3C(s32 arg0, void *, void *);       /* static */
 s32 func_80008150();                                /* static */
 s32 func_800086D4();                                /* static */
 M2C_UNK *func_800087C8(s32 arg0, void *, s8);       /* static */
-M2C_UNK *func_80008920(s32 arg0, void *, s8);       /* static */
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_800A61C0;
 extern u8 D_800A6800;
@@ -114,4 +113,9 @@ INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800086D4);
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_800087C8);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80008920);
+M2C_UNK *func_80008920(s32 arg0) {
+    func_800A2570(&D_800D2F10, arg0);
+    return &D_800D2F10;
+}
+
+asm(".balign 16");

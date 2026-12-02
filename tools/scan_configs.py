@@ -22,13 +22,11 @@ CONFIGS = {
 }
 
 ERRORS = None
+LAST_ERR = ""
+FIXED = {}
 LAST_RODATA = False
 PRELUDE = (
-        "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\ntypedef s32 OSMesgQueue; typedef s32 OSMesg; typedef s32 OSThread;\n"
-        "typedef s32 OSTime; typedef s32 OSIntMask; typedef s32 OSPri; typedef s32 OSId; typedef s32 OSTimer;\n"
-        "typedef s32 OSIoMesg; typedef s32 OSPiHandle; typedef s32 OSEvent; typedef s32 OSContStatus; typedef s32 OSContPad;\n"
-        "typedef s32 OSTask; typedef s32 OSScTask; typedef s32 __OSEventState; typedef s32 OSViMode; typedef s32 OSMesgHdr;\n"
-        "typedef s32 __OSThreadTail; typedef s32 __OSTranxInfo; typedef s32 OSPfs; typedef s32 Gfx; typedef s32 Mtx; typedef s32 Vp;\n")
+        "#include \"ultratypes.h\"\n#include \"m2c_macros.h\"\n#include \"ultra_stub.h\"\n")
 NEAR = {}
 PADDED = []
 RODATA_MATCH = []
@@ -102,6 +100,27 @@ def split_draft(txt):
     return header, funcs
 
 
+def autofix(header, body, err):
+    """Apply mechanical fixes for common m2c-draft compile errors. Returns new header or None."""
+    h = header
+    changed = False
+    for m in re.finditer(r"conflicting types for `(\w+)'|previous declaration of `(\w+)'", err):
+        n = m.group(1) or m.group(2)
+        nh = re.sub(r"^[^\n]*\b%s\s*\([^\n]*;[^\n]*$" % n, "", h, flags=re.M)
+        if nh != h:
+            h, changed = nh, True
+    for m in re.finditer(r"too (?:few|many) arguments to function `(\w+)'|incompatible type for argument \d+ of `(\w+)'", err):
+        n = m.group(1) or m.group(2)
+        nh = re.sub(r"^([^\n]*\b%s\s*)\([^\n]*\)\s*;" % n, r"\1();", h, flags=re.M)
+        if nh != h:
+            h, changed = nh, True
+    for n in set(re.findall(r"`(\w+)' undeclared", err)):
+        if re.match(r"(D_|func_|jtbl_|sp|var|temp|phi|arg)", n) and not n.startswith(("sp", "var", "temp", "phi", "arg")):
+            h += f"\nextern M2C_UNK {n};" if n.startswith("D_") else f"\nM2C_UNK {n}();"
+            changed = True
+    return h if changed else None
+
+
 def build(cc, opt, cfile):
     sfile = cfile[:-2] + ".s"
     ofile = cfile[:-2] + ".o"
@@ -109,6 +128,8 @@ def build(cc, opt, cfile):
     r = subprocess.run(f"{ccdir}/gcc -B {ccdir}/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin "
                        f"-I{W}/include -I{W}/src -D_LANGUAGE_C -D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -include {W}/include/scan_prelude.h {opt} "
                        f"-S -o {sfile} {cfile}", shell=True, capture_output=True, text=True)
+    global LAST_ERR
+    LAST_ERR = r.stderr
     if r.returncode:
         if ERRORS is not None:
             ERRORS.append((cfile, r.stderr.strip().splitlines()[:3]))
@@ -166,6 +187,18 @@ def main():
         orig = ROM[rom:rom + size]
         for k, (cc, opt) in configs.items():
             blob = build(cc, opt, cfile)
+            hdr = header
+            for _ in range(3):
+                if blob is not None:
+                    break
+                nh = autofix(hdr, body, LAST_ERR)
+                if nh is None:
+                    break
+                hdr = nh
+                open(cfile, "w").write(hdr + "\n" + body + "\n")
+                blob = build(cc, opt, cfile)
+                if blob is not None:
+                    FIXED[name] = hdr
             if blob is None:
                 continue
             results[k][0] += 1
@@ -202,6 +235,7 @@ def main():
                 per.setdefault(n, []).append(k)
         json.dump(per, open(args.json, "w"), indent=1, sort_keys=True)
         json.dump(sorted(set(PADDED)), open(args.json.replace(".json", "_pad.json"), "w"))
+        json.dump(FIXED, open(args.json.replace(".json", "_fixed.json"), "w"), indent=1)
         json.dump(RODATA_MATCH, open(args.json.replace(".json", "_rodata.json"), "w"))
         json.dump(NEAR, open(args.json.replace(".json", "_near.json"), "w"), indent=1, sort_keys=True)
     if ERRORS:
