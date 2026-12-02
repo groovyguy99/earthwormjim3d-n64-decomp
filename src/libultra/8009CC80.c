@@ -1,12 +1,39 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009CC80", __osPfsGetStatus);
-
 typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; } ContReqShort;
 typedef struct { u16 type; u8 status; u8 errno; } PfsContStatus;
 typedef struct { u32 ramarray[15]; u32 pifstatus; } PfsPifRam;
 extern PfsPifRam D_800E9D50;
 extern u8 D_800E0D68;
+extern u8 D_800E016C;
+extern u8 D_800B0C94;
+extern void __osPfsRequestOneChannel(s32, u8);
+extern void __osPfsGetOneChannelData(s32, PfsContStatus *);
+extern s32 __osSiRawStartDma(s32, void *);
+extern s32 osRecvMesg(void *, void **, s32);
+
+s32 __osPfsGetStatus(void *queue, s32 channel) {
+    s32 ret = 0;
+    void *dummy;
+    PfsContStatus data;
+    D_800B0C94 = 0xFA;
+    __osPfsRequestOneChannel(channel, 0);
+    ret = __osSiRawStartDma(1, &D_800E9D50);
+    osRecvMesg(queue, &dummy, 1);
+    ret = __osSiRawStartDma(0, &D_800E9D50);
+    osRecvMesg(queue, &dummy, 1);
+    __osPfsGetOneChannelData(channel, &data);
+    if ((data.status & 1) && (data.status & 2)) {
+        return 2;
+    }
+    if (data.errno != 0 || !(data.status & 1)) {
+        return 1;
+    }
+    if (data.status & 4) {
+        return 4;
+    }
+    return ret;
+}
 
 void __osPfsRequestOneChannel(s32 channel, u8 cmd) {
     u8 *ptr;

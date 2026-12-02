@@ -70,8 +70,13 @@ def apply_one(name):
     prelude, body = split_manual(man, name)
     # drop prelude lines/blocks already present in the unit (e.g. shared header)
     kept = []
+    m_inc = re.search(rf"INCLUDE_ASM\([^,]+,\s*{re.escape(name)}\);", text)
+    before = text[:m_inc.start()]
     for block in re.split(r"\n(?=\S)", prelude):
-        if block.strip() and block.strip() not in text:
+        tm = re.search(r"\}\s*(\w+)\s*;\s*$", block.strip())
+        if block.strip().startswith("typedef") and tm and re.search(rf"\}}\s*{tm.group(1)}\s*;", text):
+            continue
+        if block.strip() and block.strip() not in before:
             kept.append(block)
     prelude = "\n".join(kept)
     names = declared_names(prelude)
