@@ -39,10 +39,10 @@ s32 func_80082CB8(M2C_UNK);                         /* extern */
 s32 func_80082D78(f32);                             /* extern */
 f32 func_80082D98(f32);                             /* extern */
 s32 func_80082F64(s8 *, M2C_UNK *, s32 *, M2C_UNK); /* extern */
-M2C_UNK func_80088240(M2C_UNK *, f64);              /* extern */
-M2C_UNK func_80088284(void *, f32 *);               /* extern */
-M2C_UNK func_8008835C(void *, f64);                 /* extern */
-M2C_UNK func_800883A0(void *, M2C_UNK *, void *);   /* extern */
+M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);              /* extern */
+M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
+M2C_UNK mtxf_rotate_y(void *, f64);                 /* extern */
+M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 s16 *heap_reserve(s32);                            /* extern */
 M2C_UNK heap_toggle_lock(M2C_UNK);                     /* extern */
 f32 vec3_normalize(f32 *, void *, f32 *, void *);    /* extern */

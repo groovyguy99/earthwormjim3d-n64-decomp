@@ -51,10 +51,10 @@ f32 func_80082C7C();                                /* extern */
 s32 func_80082D78(u8);                              /* extern */
 f32 func_80082D98(f32);                             /* extern */
 M2C_UNK func_800831E4(f32, f32, f32 *);             /* extern */
-M2C_UNK func_80087A64();                            /* extern */
-M2C_UNK func_800887EC(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
-s32 func_80088944(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK func_80088A54(f32 *, M2C_UNK, s32);         /* extern */
+M2C_UNK level_start();                            /* extern */
+M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
+s32 mtx_get_elem(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK mtx_set_elem(f32 *, M2C_UNK, s32);         /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize();

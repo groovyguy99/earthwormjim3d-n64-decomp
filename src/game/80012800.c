@@ -100,10 +100,10 @@ f32 func_80082C7C();                                /* extern */
 s32 func_80082D78(s32);                             /* extern */
 f32 func_80082D98(f32, f32 *);                      /* extern */
 M2C_UNK func_80082DE8(f32, s32, void *, f32 *, f32 *); /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, f32 **, s32, u16); /* extern */
-M2C_UNK func_80088284(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
-M2C_UNK func_800883A0(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_800887EC(f32 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK debug_printf(M2C_UNK *, f32 **, s32, u16); /* extern */
+M2C_UNK mtxf_look_dir(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
+M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
 void *heap_reserve_aligned(M2C_UNK);                       /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */

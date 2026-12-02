@@ -1,6 +1,6 @@
 #include "common.h"
 
-M2C_UNK func_800849B0(M2C_UNK *);                   /* extern */
+M2C_UNK debug_printf(M2C_UNK *);                   /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 f32 *heap_reserve(s32);                            /* extern */
 s32 heap_reserve_aligned(s32, s16, void *);                /* extern */
@@ -728,7 +728,7 @@ void func_80035DB4(s32 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5
     temp_a0 = M2C_FIELD(arg1, void **, 8);
     temp_s0 = M2C_FIELD(temp_a0, s32 *, 0xC);
     if (M2C_FIELD(arg0, s32 *, 0) >= M2C_FIELD(arg0, s32 *, 4)) {
-        func_800849B0("Too many silhouette edges.");
+        debug_printf("Too many silhouette edges.");
         return;
     }
     temp_s1 = M2C_FIELD(temp_a0, s32 *, 0x14) + (arg4 * 4);

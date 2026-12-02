@@ -30,9 +30,9 @@ M2C_UNK func_80074BD8(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK func_8007E340(M2C_UNK *, f32, f32, f32, s32); /* extern */
 s32 func_80082CB8(M2C_UNK);                         /* extern */
 M2C_UNK func_800831E4(void *);                      /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, u16, u32, s16);    /* extern */
-f32 func_800888B8(void *, M2C_UNK);                 /* extern */
-M2C_UNK func_80088F34(s16 *, s32, s32);             /* extern */
+M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);    /* extern */
+f32 mtx_get_elem_f(void *, M2C_UNK);                 /* extern */
+M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);             /* extern */
 M2C_UNK *heap_reserve(f32, f32, s32, s32);         /* extern */
 s32 heap_reserve_aligned(s32);                             /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, s32);          /* extern */
@@ -2538,7 +2538,7 @@ loop_33:
                     }
                     goto loop_33;
                 }
-                func_800849B0("Line 98: Object %d covers > %d patches.\n", M2C_FIELD(arg1, u16 *, 0xCA), 6U, var_a3);
+                debug_printf("Line 98: Object %d covers > %d patches.\n", M2C_FIELD(arg1, u16 *, 0xCA), 6U, var_a3);
                 return;
             }
 block_37:
@@ -2666,7 +2666,7 @@ void func_8005A13C(void *arg0, s32 arg3) {
     var_s0 = 0;
     if ((M2C_FIELD(temp_s2, u16 *, 0) & 0x3FF) > 0) {
         do {
-            func_80088F34(&sp10, arg3, M2C_FIELD(temp_s2, s32 *, 0xC) + (var_s0 * 0x10));
+            mtx_mul_vec3s(&sp10, arg3, M2C_FIELD(temp_s2, s32 *, 0xC) + (var_s0 * 0x10));
             if (var_s0 == 0) {
                 M2C_FIELD(arg0, s16 *, 0xB0) = M2C_UNALIGNED32(sp10);
                 M2C_FIELD(arg0, s16 *, 0xB4) = sp14;
@@ -2695,9 +2695,9 @@ void func_8005A13C(void *arg0, s32 arg3) {
             var_s0 += 1;
         } while (var_s0 < (M2C_FIELD(temp_s2, u16 *, 0) & 0x3FF));
     }
-    sp18 = func_800888B8(M2C_FIELD(arg0, void **, 4), 0);
-    sp1C = func_800888B8(M2C_FIELD(arg0, void **, 4), 1);
-    temp_fv0 = func_800888B8(M2C_FIELD(arg0, void **, 4), 2);
+    sp18 = mtx_get_elem_f(M2C_FIELD(arg0, void **, 4), 0);
+    sp1C = mtx_get_elem_f(M2C_FIELD(arg0, void **, 4), 1);
+    temp_fv0 = mtx_get_elem_f(M2C_FIELD(arg0, void **, 4), 2);
     temp_fa0 = (sp18 * sp18) + (sp1C * sp1C) + (temp_fv0 * temp_fv0);
     var_fv1 = sqrtf(temp_fa0);
     sp20 = temp_fv0;
@@ -3883,7 +3883,7 @@ loop_24:
                     do {
                         if (((var_a2 | ((u32) var_s0_2 >> 0x1F)) != 0) || ((s32) M2C_FIELD(arg0, u16 *, 0x18) < var_s6) || ((s32) M2C_FIELD(arg0, u16 *, 0x1A) < var_s0_2)) {
                             sp30 = var_a2;
-                            func_800849B0("Enemy %d outside terrain", (u16) var_s7_2, var_a2);
+                            debug_printf("Enemy %d outside terrain", (u16) var_s7_2, var_a2);
                         }
                         temp_a1 = (var_s6 + (var_s0_2 * M2C_FIELD(arg0, u16 *, 0x18))) * 0x18;
                         M2C_FIELD(var_s3, void **, 0x5C) = (void *) M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0xBC)), void **, 4);

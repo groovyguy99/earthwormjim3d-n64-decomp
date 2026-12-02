@@ -7,7 +7,7 @@ M2C_UNK func_800131F4(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
 M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 M2C_UNK *heap_reserve(s32);                        /* extern */
 u16 *heap_reserve_aligned(s32, u16, u16 **, u16);          /* extern */

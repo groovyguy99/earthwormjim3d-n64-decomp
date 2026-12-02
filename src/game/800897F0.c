@@ -7,7 +7,7 @@ M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
-M2C_UNK func_800849B0();
+M2C_UNK debug_printf();
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
 s32 *amMalloc(s32);                            /* extern */
 M2C_UNK amHeapUsed();                            /* extern */
@@ -191,7 +191,7 @@ __asm__(
 );
 
 void heap_print_usage(s32 arg0) {
-    func_800849B0(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
+    debug_printf(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_print_stats);

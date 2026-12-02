@@ -4,7 +4,7 @@
 void *func_80008CA8(u16);                           /* extern */
 M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80082DE8(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK func_800883A0(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *); /* extern */
 u16 func_80005514();                                /* static */
 extern u16 D_800AF142;

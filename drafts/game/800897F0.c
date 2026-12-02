@@ -4,7 +4,7 @@ M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, s32, u32, u32);    /* extern */
+M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
 s32 *amMalloc(s32);                            /* extern */
 M2C_UNK amHeapUsed();                            /* extern */
@@ -730,7 +730,7 @@ void *heap_reserve(s32 arg0) {
     temp_s2 = &D_800DFB04 - 4;
     if ((u32) (M2C_FIELD(&D_800DFB04, u32 *, 0) - var_s1) < (u32) M2C_FIELD(&D_800DFB04, u32 *, -4)) {
 block_12:
-        func_800849B0(&D_800C399C, var_a1);
+        debug_printf(&D_800C399C, var_a1);
         return NULL;
     }
     var_s0_2 = temp_s2[var_a1] - var_s1;
@@ -798,7 +798,7 @@ void *heap_reserve_aligned(s32 arg0) {
     temp_s2 = &D_800DFB04 - 4;
     if ((u32) (M2C_FIELD(&D_800DFB04, u32 *, 0) - var_s1) < (u32) M2C_FIELD(&D_800DFB04, u32 *, -4)) {
 block_12:
-        func_800849B0(&D_800C399C, var_a1);
+        debug_printf(&D_800C399C, var_a1);
         return NULL;
     }
     var_s0_2 = temp_s2[var_a1] - var_s1;
@@ -847,12 +847,12 @@ void heap_snapshot(void) {
 }
 
 void heap_print_usage(s32 arg0) {
-    func_800849B0("%s %d\n", arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
+    debug_printf("%s %d\n", arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
 void heap_print_stats(void) {
-    func_800849B0("\nHeap %d - Used : %d   Max : %d\n", 0, D_800DFB00, D_800E0528);
-    func_800849B0("Heap %d - Used : %d   Max : %d\n", 1, D_800AF200 - D_800DFB04, D_800E052C);
+    debug_printf("\nHeap %d - Used : %d   Max : %d\n", 0, D_800DFB00, D_800E0528);
+    debug_printf("Heap %d - Used : %d   Max : %d\n", 1, D_800AF200 - D_800DFB04, D_800E052C);
 }
 
 void heap_set_top(s32 arg0, s32 arg1) {

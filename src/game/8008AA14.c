@@ -12,7 +12,7 @@ M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, s32, u32, u32);    /* extern */
+M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
 M2C_UNK amHeapInit(s32, s32);                    /* extern */
 s32 *amMalloc(s32);                            /* extern */
 M2C_UNK amHeapUsed();                            /* extern */

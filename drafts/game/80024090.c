@@ -4,7 +4,7 @@ M2C_UNK func_80008960(u8, u8 *);                    /* extern */
 M2C_UNK func_80009048(s32, M2C_UNK);                /* extern */
 M2C_UNK func_8000A07C(M2C_UNK, M2C_UNK, s32, s32 *, s32, s32, s32); /* extern */
 M2C_UNK func_8000C2B8(s32, s32 *, void *);          /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, void *, u16, s32); /* extern */
+M2C_UNK debug_printf(M2C_UNK *, void *, u16, s32); /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 s32 heap_reserve_aligned(s32, s32, s32);                   /* extern */
 M2C_UNK heap_clear();                            /* extern */
@@ -131,7 +131,7 @@ void func_800242D8(s32 arg0) {
             temp_s3 = temp_v0_2 + temp_s2_2;
             temp_s1 = temp_s3 - 0x80000000;
             if (temp_s1 > 0x400000U) {
-                func_800849B0("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_2);
+                debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_2);
             }
             if ((u32) D_800A6830 < temp_s1) {
                 D_800A6830 = temp_s3;
@@ -362,5 +362,5 @@ void func_80024CBC(void **arg0, void *arg1, f32 arg2, s32 arg3) {
         *arg0 = var_s0_2;
         return;
     }
-    func_800849B0("CHAR_ANIM_DisplayCharacter:  Out of character scratch memory.", (void *) temp_a1, temp_a2, temp_a3);
+    debug_printf("CHAR_ANIM_DisplayCharacter:  Out of character scratch memory.", (void *) temp_a1, temp_a2, temp_a3);
 }

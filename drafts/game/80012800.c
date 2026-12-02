@@ -91,10 +91,10 @@ f32 func_80082C7C();                                /* extern */
 s32 func_80082D78(s32);                             /* extern */
 f32 func_80082D98(f32, f32 *);                      /* extern */
 M2C_UNK func_80082DE8(f32, s32, void *, f32 *, f32 *); /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, f32 **, s32, u16); /* extern */
-M2C_UNK func_80088284(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
-M2C_UNK func_800883A0(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_800887EC(f32 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK debug_printf(M2C_UNK *, f32 **, s32, u16); /* extern */
+M2C_UNK mtxf_look_dir(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
+M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
 void *heap_reserve_aligned(M2C_UNK);                       /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
@@ -329,7 +329,7 @@ void func_80012800(u16 arg0, u16 arg1, u8 arg2) {
                 temp_s2 = temp_a1_3 - var_s1;
                 temp_s0 = (var_t0 + temp_s2) - 0x80000000;
                 if (temp_s0 > 0x3B5000U) {
-                    func_800849B0("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_3, var_a2, var_a3);
+                    debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_3, var_a2, var_a3);
                 }
                 if ((u32) D_800A6830 < temp_s0) {
                     D_800A6830 = temp_s0;
@@ -354,7 +354,7 @@ void func_80012800(u16 arg0, u16 arg1, u8 arg2) {
                 temp_a1_6 = temp_a1_5 + ((s32) temp_a1_5 & 1);
                 temp_s0_2 = temp_a1_6 - var_s1_2;
                 if (spB34 < (u32) ((var_t1 + temp_s0_2) - 0x80000000)) {
-                    func_800849B0("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_6, var_a2_2);
+                    debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_6, var_a2_2);
                 }
                 temp_v1_4 = (temp_s3 + temp_s0_2) - 0x80000000;
                 if ((u32) D_800A6830 < temp_v1_4) {
@@ -434,7 +434,7 @@ block_31:
             temp_s2_2 = temp_a1_9 - var_s1_3;
             temp_s0_3 = (temp_s3_2 + temp_s2_2) - 0x80000000;
             if (temp_s0_3 > 0x3B5000U) {
-                func_800849B0("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_9, var_a2_3, temp_a3_2);
+                debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_9, var_a2_3, temp_a3_2);
             }
             if ((u32) D_800A6830 < temp_s0_3) {
                 D_800A6830 = temp_s0_3;
@@ -1171,7 +1171,7 @@ loop_3:
             goto block_13;
         }
         if ((sp14 != M2C_FIELD(var_a2, s32 *, 0x28)) || (sp1C != M2C_FIELD(var_a2, s32 *, 0x30))) {
-            func_800849B0("Backdrop tiles differ in size!");
+            debug_printf("Backdrop tiles differ in size!");
             return 0;
         }
 block_13:
@@ -1791,7 +1791,7 @@ void func_80015540(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u8 
         sp50 = -379.0f;
         sp4C = -((f32) M2C_FIELD(M2C_FIELD(arg1, void **, 0x88), u8 *, 9) - 0.5f) * arg4;
         func_80082DE8(M2C_FIELD(arg1, f32 *, 0xD0), temp_a0_2, (void *)2, &sp58, var_a3);
-        func_800883A0(arg1 + 0x8C, &sp18, &sp58);
+        mtxf_mul(arg1 + 0x8C, &sp18, &sp58);
     } else {
         func_80082DE8(M2C_FIELD(arg1, f32 *, 0xD0), 2, arg1 + 0x8C, var_a3);
         temp_fa0 = M2C_FIELD(arg1, f32 *, 0xD0);
@@ -2010,7 +2010,7 @@ void func_80015970(void *arg0) {
         func_80022604(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
         return;
     default:
-        func_800849B0("UNKNOWN CHARACTER", temp_a1);
+        debug_printf("UNKNOWN CHARACTER", temp_a1);
         return;
     }
 }
@@ -3268,7 +3268,7 @@ block_8:
             sp2C = temp_fv1 - M2C_FIELD(arg0, f32 *, 0x38);
             sp30 = temp_ft1 - M2C_FIELD(arg0, f32 *, 0x3C);
         }
-        func_80088284(0x42000000, 0x40000000, M2C_FIELD(arg0, f32 **, 0) + 0x40, &sp28);
+        mtxf_look_dir(0x42000000, 0x40000000, M2C_FIELD(arg0, f32 **, 0) + 0x40, &sp28);
         temp_v0_2 = M2C_FIELD(arg0, f32 **, 0);
         M2C_FIELD(temp_v0_2, f32 *, 0x70) = sp18;
         M2C_FIELD(temp_v0_2, f32 *, 0x74) = sp1C;
@@ -7135,7 +7135,7 @@ void func_8001F3DC(f32 **arg0, f32 **arg1) {
     spD4 = -temp_fs1_2;
     spB0 = 1.0f;
     spEC = 1.0f;
-    func_800883A0(temp_a0_5, &spB0, temp_a0_5);
+    mtxf_mul(temp_a0_5, &spB0, temp_a0_5);
     temp_fv0_5 = M2C_FIELD(temp_s2, f32 *, 0x74);
     if (var_fs4 < temp_fv0_5) {
         M2C_FIELD(temp_s2, f32 *, 0x74) = (f32) (temp_fv0_5 - 0.5f);
@@ -8270,7 +8270,7 @@ block_8:
     sp68 = 0;
     sp6C = 0;
     sp70 = 0;
-    func_800887EC(&sp28, &sp28, &sp38, var_a3_2);
+    mtxf_mul_vec3_affine(&sp28, &sp28, &sp38, var_a3_2);
     M2C_FIELD(temp_v0_2, f32 *, 0x34) = (f32) (sp18 + sp28);
     M2C_FIELD(temp_v0_2, f32 *, 0x38) = (f32) (sp1C + sp2C);
     M2C_FIELD(temp_v0_2, f32 *, 0x3C) = (f32) (sp20 + sp30);

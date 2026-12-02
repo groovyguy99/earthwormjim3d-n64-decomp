@@ -3,7 +3,7 @@
 void *func_80008CA8(u16);                           /* extern */
 M2C_UNK func_80009678(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_80082DE8(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK func_800883A0(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *); /* extern */
 u16 func_80005514();                                /* static */
 extern u16 D_800AF142;
@@ -109,7 +109,7 @@ void func_800051E8(void **arg0) {
         }
         var_s1 = &D_800C43C8 - 0x38;
         D_800C43C8 = -var_fv0;
-        func_800883A0(var_s1, &D_800C43C8 - 0x78, var_s1);
+        mtxf_mul(var_s1, &D_800C43C8 - 0x78, var_s1);
         var_a2 = &sp10;
         do {
             M2C_FIELD(var_a2, f32 *, 0) = M2C_FIELD(var_s1, f32 *, 0);

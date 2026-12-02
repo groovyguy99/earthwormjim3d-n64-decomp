@@ -5,8 +5,8 @@ M2C_UNK func_80024090();                            /* extern */
 M2C_UNK func_800242D8(s32);                         /* extern */
 M2C_UNK func_8002456C(s32, u16, u16, s32);          /* extern */
 M2C_UNK func_80024CBC(void **, void *, f32, M2C_UNK); /* extern */
-s32 func_80088944(void *, M2C_UNK);                 /* extern */
-M2C_UNK func_80088A54(void *, M2C_UNK, s32);        /* extern */
+s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
+M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
 void *heap_reserve(s32, u8 *);                     /* extern */
 void *heap_reserve_aligned(s32, u8 *);                     /* extern */
 s32 vec3_normalize(f32 *, s32, M2C_UNK *, void *);   /* extern */
@@ -435,9 +435,9 @@ block_44:
         sp48 = ((temp_v1_19 & 0xFF80) + 0x180) | (temp_v1_19 & 0x7F);
     }
     guMtxF2L(temp_fa0, temp_fa1, &sp10, arg1, var_a2_2, var_a3);
-    func_80088A54(arg1, 0xC, func_80088944(arg1, 0xC) + D_800A6F08);
-    func_80088A54(arg1, 0xD, func_80088944(arg1, 0xD) + D_800A6F0C);
-    func_80088A54(arg1, 0xE, func_80088944(arg1, 0xE) + D_800A6F10);
+    mtx_set_elem(arg1, 0xC, mtx_get_elem(arg1, 0xC) + D_800A6F08);
+    mtx_set_elem(arg1, 0xD, mtx_get_elem(arg1, 0xD) + D_800A6F0C);
+    mtx_set_elem(arg1, 0xE, mtx_get_elem(arg1, 0xE) + D_800A6F10);
     func_80024CBC(arg0, arg1, (M2C_FIELD(M2C_FIELD(arg1, void **, 0x130), f32 *, 0x54) * 8.0f) / temp_fs2, var_s3);
     if (var_s2 & 0xFF) {
         temp_v1_20 = *arg0;

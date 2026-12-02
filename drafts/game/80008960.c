@@ -6,7 +6,7 @@ M2C_UNK func_800131F4(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
 M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 M2C_UNK *heap_reserve(s32);                        /* extern */
 u16 *heap_reserve_aligned(s32, u16, u16 **, u16);          /* extern */
@@ -407,17 +407,17 @@ s32 func_80009048(u16 *arg0, u32 arg1) {
 
     switch (arg1) {                                 /* irregular */
     case 0x0:
-        func_800849B0("Aggression objects\n");
+        debug_printf("Aggression objects\n");
         var_s1 = &D_11B3E0;
         var_a1 = &D_16B1C0;
         break;
     case 0x5800:
-        func_800849B0("Brain objects\n");
+        debug_printf("Brain objects\n");
         var_s1 = &D_16B1C0;
         var_a1 = &D_1C1E70;
         break;
     case 0x800:
-        func_800849B0("Childhood objects\n");
+        debug_printf("Childhood objects\n");
         var_s1 = &D_1C1E70;
         var_a1 = &D_1C1E70;
         break;
@@ -426,17 +426,17 @@ s32 func_80009048(u16 *arg0, u32 arg1) {
         var_a1 = &D_206D20;
         break;
     case 0x1800:
-        func_800849B0("Fantasy objects\n");
+        debug_printf("Fantasy objects\n");
         var_s1 = &D_206D20;
         var_a1 = &D_268CF0;
         break;
     case 0x2000:
-        func_800849B0("Fear objects\n");
+        debug_printf("Fear objects\n");
         var_s1 = &D_268CF0;
         var_a1 = &D_34C600;
         break;
     case 0x2800:
-        func_800849B0("Happiness objects\n");
+        debug_printf("Happiness objects\n");
         var_s1 = &D_34C600;
         var_a1 = &D_3955E0;
         break;
@@ -445,7 +445,7 @@ s32 func_80009048(u16 *arg0, u32 arg1) {
         var_a1 = &D_3B38A0;
         break;
     case 0x3800:
-        func_800849B0("Physical objects\n");
+        debug_printf("Physical objects\n");
         var_s1 = &D_3B38A0;
         var_a1 = &D_3B38A0;
         break;
@@ -454,7 +454,7 @@ s32 func_80009048(u16 *arg0, u32 arg1) {
         var_a1 = &D_5154B0;
         break;
     case 0x1:
-        func_800849B0("Jim textures and geometries\n");
+        debug_printf("Jim textures and geometries\n");
         var_s1 = &D_C4E90;
         var_a1 = &D_CD2F0;
         break;
@@ -466,7 +466,7 @@ s32 func_80009048(u16 *arg0, u32 arg1) {
     temp_s2 = var_a1 - var_s1;
     temp_s0 = (arg0 + temp_s2) - 0x80000000;
     if (temp_s0 > 0x3B5000U) {
-        func_800849B0(&D_800C0124, var_a1);
+        debug_printf(&D_800C0124, var_a1);
     }
     if ((u32) D_800A6830 < temp_s0) {
         D_800A6830 = temp_s0;
@@ -3131,7 +3131,7 @@ void func_8000D060(s32 arg0) {
     temp_s0_2 = (temp_v0 + temp_s1) - 0x80000000;
     temp_a2 = temp_s0_2 > 0x3B5000U;
     if (temp_a2 != 0) {
-        func_800849B0(&D_800C0124, (M2C_UNK *) temp_lo, temp_a2);
+        debug_printf(&D_800C0124, (M2C_UNK *) temp_lo, temp_a2);
     }
     if ((u32) D_800A6830 < temp_s0_2) {
         D_800A6830 = temp_s0_2;
@@ -3165,7 +3165,7 @@ void *func_8000D1C8(u16 *arg0, s32 arg1, s32 arg2) {
     temp_s1 = (temp_v0 + ((s32) temp_v0 & 1)) - var_s2;
     temp_s0 = (arg0 + temp_s1) - 0x80000000;
     if (temp_s0 > 0x3B5000U) {
-        func_800849B0(&D_800C0124, (M2C_UNK *) temp_a1, var_a3);
+        debug_printf(&D_800C0124, (M2C_UNK *) temp_a1, var_a3);
     }
     if ((u32) D_800A6830 < temp_s0) {
         D_800A6830 = temp_s0;

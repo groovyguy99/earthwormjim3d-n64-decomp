@@ -39,15 +39,15 @@ void func_80038538(void) {
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", func_80038540);
 
 void func_8003892C(void *arg0) {
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 0, -func_80088944(&D_800E9B10, 0));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 4, func_80088944(&D_800E9B10, 1));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 8, -func_80088944(&D_800E9B10, 2));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 1, -func_80088944(&D_800E9B10, 4));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 5, func_80088944(&D_800E9B10, 5));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 9, -func_80088944(&D_800E9B10, 6));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 2, -func_80088944(&D_800E9B10, 8));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 6, func_80088944(&D_800E9B10, 9));
-    func_80088A54(M2C_FIELD(arg0, s32 *, 4), 0xA, -func_80088944(&D_800E9B10, 0xA));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&D_800E9B10, 0));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&D_800E9B10, 1));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&D_800E9B10, 2));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 1, -mtx_get_elem(&D_800E9B10, 4));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 5, mtx_get_elem(&D_800E9B10, 5));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 9, -mtx_get_elem(&D_800E9B10, 6));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 2, -mtx_get_elem(&D_800E9B10, 8));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 6, mtx_get_elem(&D_800E9B10, 9));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&D_800E9B10, 0xA));
 }
 
 void func_80038A58(void *arg0, f32 arg1, f32 arg2, f32 arg3) {

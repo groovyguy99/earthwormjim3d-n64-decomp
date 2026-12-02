@@ -17,8 +17,8 @@ M2C_UNK func_8005089C(void *);                      /* extern */
 M2C_UNK func_8005172C(f32, f32, f32, void *);       /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
-M2C_UNK func_80084D94(s32);                         /* extern */
+M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
+M2C_UNK debug_menu_update(s32);                         /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, M2C_UNK);                /* extern */
 M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */
@@ -275,7 +275,7 @@ void func_8008151C(u32 arg0) {
             temp_a1_3 = *(&D_800D3FAC + temp_v0_2);
             temp_ret_3 = __udivdi3((*(&D_800D3FA8 + temp_v0_2) << 6) | (temp_a1_3 >> 0x1A), temp_a1_3 << 6, 0U, 0xBB8U);
             temp_ret_4 = __udivdi3(0, 0xF4240U, temp_ret_3, (u32) temp_ret_3);
-            func_800849B0(&D_800C30AC, &sp10, temp_ret_4, (u32) temp_ret_4);
+            debug_printf(&D_800C30AC, &sp10, temp_ret_4, (u32) temp_ret_4);
         }
     }
 }
@@ -439,13 +439,13 @@ void func_80081AA4(void) {
             temp_a1_3 = M2C_FIELD(var_s2, u32 *, 4);
             temp_ret_3 = __udivdi3((M2C_FIELD(var_s2, s32 *, 0) << 6) | (temp_a1_3 >> 0x1A), temp_a1_3 << 6, 0U, 0xBB8U);
             temp_ret_4 = __udivdi3(0, 0xF4240U, temp_ret_3, (u32) temp_ret_3);
-            func_800849B0(&D_800C30AC, &sp10, temp_ret_4, (u32) temp_ret_4);
+            debug_printf(&D_800C30AC, &sp10, temp_ret_4, (u32) temp_ret_4);
         }
         var_s2 += 0x20;
         var_s3 += 0x20;
     } while ((s32) var_s2 < (s32) &D_800D40E8);
     if (D_800D40E8 & 0x200) {
-        func_800849B0("\n");
+        debug_printf("\n");
     }
 }
 
@@ -1452,7 +1452,7 @@ void func_800836FC(void *arg0) {
                     case 2:                         /* switch 2 */
                         if (M2C_FIELD(arg0, s32 *, 0x10) == 8) {
                             D_800AF161 = 1;
-                            func_80084D94(D_800AF124);
+                            debug_menu_update(D_800AF124);
                         }
                         goto block_70;
                     }

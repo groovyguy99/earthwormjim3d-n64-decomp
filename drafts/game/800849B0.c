@@ -112,10 +112,10 @@ M2C_UNK srand(M2C_UNK);                     /* extern */
 M2C_UNK strcpy(s32, s32);                    /* extern */
 M2C_UNK __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);  /* extern */
 u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);      /* extern */
-void func_80084CA0(s32 arg0);                       /* static */
-void func_800870D4(s32 arg0);                       /* static */
-void func_800879F0();                               /* static */
-void func_80087A64();                               /* static */
+void idle_thread_main(s32 arg0);                       /* static */
+void game_thread_main(s32 arg0);                       /* static */
+void player_state_clear();                               /* static */
+void level_start();                               /* static */
 extern s32 D_80000300;
 extern M2C_UNK D_8000031C;
 extern s32 D_80000320;
@@ -275,18 +275,18 @@ extern M2C_UNK func_80040960;
 extern M2C_UNK func_8004098C;
 extern M2C_UNK func_80040A34;
 
-void func_800849B0(M2C_UNK *arg0, s16 arg1, M2C_UNK arg2, M2C_UNK arg3) {
+void debug_printf(M2C_UNK *arg0, s16 arg1, M2C_UNK arg2, M2C_UNK arg3) {
 
 }
 
-void func_800849C4(void) {
+void boot_main(void) {
     osInitialize();
     D_80000324 += 1;
-    osCreateThread(&D_800C6DE0, 1, func_80084CA0, 0, &D_800C9140, 5);
+    osCreateThread(&D_800C6DE0, 1, idle_thread_main, 0, &D_800C9140, 5);
     osStartThread(&D_800C6DE0);
 }
 
-void func_80084A34(void) {
+void gfx_clear_framebuffer(void) {
     if (D_80000300 == 0) {
         memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
         if (D_800AF146 != 0) {
@@ -303,7 +303,7 @@ void func_80084A34(void) {
     }
 }
 
-void func_80084AF4(void) {
+void vi_set_mode(void) {
     M2C_UNK *var_a0;
     M2C_UNK *var_a0_2;
     s32 var_v0;
@@ -356,7 +356,7 @@ block_21:
     }
 }
 
-void func_80084CA0(s32 arg0) {
+void idle_thread_main(s32 arg0) {
     osCreateViManager(0xFE);
     D_800AF142 = 0x140;
     D_800AF144 = 0xF0;
@@ -366,14 +366,14 @@ void func_80084CA0(s32 arg0) {
     memset(&D_803B5000, 0, 0x4B000);
     osViSwapBuffer(D_800D2968);
     osCreatePiManager(0x96, &D_800CB160, &D_800CB140, 8);
-    osCreateThread(&D_800C6F90, 3, func_800870D4, arg0, &D_800CB140, 0xA);
+    osCreateThread(&D_800C6F90, 3, game_thread_main, arg0, &D_800CB140, 0xA);
     osStartThread(&D_800C6F90);
     osSetThreadPri(0, 0);
 loop_1:
     goto loop_1;
 }
 
-void func_80084D94(void) {
+void debug_menu_update(void) {
     M2C_UNK **temp_a3;
     M2C_UNK **temp_t0;
     M2C_UNK *temp_a1;
@@ -491,11 +491,11 @@ block_24:
     }
 }
 
-s32 func_80085C9C(void) {
+s32 return_zero(void) {
     return 0;
 }
 
-s32 func_80085CAC(s16 arg0) {
+s32 level_load(s16 arg0) {
     M2C_UNK *var_a1;
     s32 *temp_s0;
     s32 temp_a2;
@@ -601,7 +601,7 @@ s32 func_80085CAC(s16 arg0) {
         memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
         memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 2) * 2);
     }
-    func_800849B0("\n************** Decompressing Map %d *************\n\n", arg0);
+    debug_printf("\n************** Decompressing Map %d *************\n\n", arg0);
     heap_clear();
     memset(&D_800E9D90, 0, 0x628);
     D_800A6F00 = 0;
@@ -668,7 +668,7 @@ s32 func_80085CAC(s16 arg0) {
     func_8000DAEC(arg0);
     func_8004A394(&D_800E8430, D_800AF148);
     if (D_800D2794 != -1) {
-        func_80084D94();
+        debug_menu_update();
     }
     func_80063854(D_800AF154);
     func_8005A83C(D_800AF154);
@@ -714,7 +714,7 @@ block_32:
     return 0;
 }
 
-void func_80086508(void *arg0) {
+void player_spawn_at(void *arg0) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -833,7 +833,7 @@ block_26:
     }
 }
 
-void func_80086920(void *arg0) {
+void level_restart(void *arg0) {
     s32 temp_a0;
     s32 temp_a0_3;
     s32 temp_a1;
@@ -902,7 +902,7 @@ void func_80086920(void *arg0) {
             M2C_FIELD(D_800AF148, f32 *, 0x2B0) = (f32) -M2C_FIELD(var_s0, f32 *, 0x98);
         } else {
             var_s4 = 0;
-            func_80085CAC((s16) temp_a0);
+            level_load((s16) temp_a0);
             func_8005E84C((s16) D_800E03E4);
         }
     }
@@ -910,7 +910,7 @@ void func_80086920(void *arg0) {
         var_t1 = 0;
         if (M2C_FIELD(arg0, s16 *, 0x1C) < 0) {
             var_s0 = D_800E03D0;
-            func_80087A64();
+            level_start();
             var_a3_2 = D_800AF148;
             var_a2_2 = var_s0 + 0x70;
             do {
@@ -993,16 +993,16 @@ void func_80086920(void *arg0) {
             D_800E03D0 = var_s0;
         }
         if (var_s0 != NULL) {
-            func_800879F0();
+            player_state_clear();
             goto block_46;
         }
     } else {
 block_46:
-        func_80086508(var_s0);
+        player_spawn_at(var_s0);
     }
 }
 
-void func_80086ECC(void) {
+void sched_init(void) {
     M2C_UNK *var_a2;
     M2C_UNK *var_a3;
     M2C_UNK var_a3_2;
@@ -1051,7 +1051,7 @@ block_33:
     D_800D27A0 = osScGetCmdQ(&D_800DFB58);
 }
 
-void func_800870D4(void) {
+void game_thread_main(void) {
     s16 *sp18;
     s16 temp_v1;
     s32 *temp_s0;
@@ -1064,7 +1064,7 @@ void func_800870D4(void) {
     osViSetEvent(&D_800E0194, 0, 1);
     osCreateMesgQueue(&D_800D40F4, &D_800D40F4 + 0x30, 1);
     osSetEventMesg(5, &D_800D40F4, 5);
-    func_80086ECC();
+    sched_init();
     func_8005E590();
     osViSetSpecialFeatures(2);
     D_800D2794 = 0;
@@ -1092,7 +1092,7 @@ loop_5:
     func_800139A0();
     func_8004D0D8(D_800AF148, 1);
     func_80026858();
-    func_80084AF4();
+    vi_set_mode();
     func_8004A394(&D_800E8430, D_800AF148);
     func_8000C540();
     func_8000D430(&D_800E9AC8);
@@ -1234,7 +1234,7 @@ block_54:
     goto loop_6;
 }
 
-void func_80087964(void) {
+void hud_counters_reset(void) {
     s32 var_a0;
     s32 var_v1;
     void *temp_v0;
@@ -1257,7 +1257,7 @@ void func_80087964(void) {
     M2C_FIELD(D_800AF148, s32 *, 0x104) = 0xFA;
 }
 
-void func_800879F0(void) {
+void player_state_clear(void) {
     M2C_FIELD(D_800AF148, s8 *, 0x28A) = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xF4) = 0;
@@ -1274,7 +1274,7 @@ void func_800879F0(void) {
     M2C_FIELD(D_800AF148, s32 *, 0x350) = 0;
 }
 
-void func_80087A64(void) {
+void level_start(void) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -1431,7 +1431,7 @@ loop_10:
     D_800E9C28 = -0.4923f;
     D_800E9C34 = 0.4923f;
     D_800E9C38 = 0.8704f;
-    func_80086508(D_800E03D0, temp_a1, var_a2_3, var_a3_2);
+    player_spawn_at(D_800E03D0, temp_a1, var_a2_3, var_a3_2);
     func_8004DB78(D_800AF148, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;
@@ -1516,7 +1516,7 @@ loop_10:
     func_800071EC();
 }
 
-void func_800881B0(f32 *arg0, f32 *arg1, s32 arg2, f64 arg3) {
+void mtxf_to_mtx_checked(f32 *arg0, f32 *arg1, s32 arg2, f64 arg3) {
     f32 *var_v1;
     f32 temp_fv0;
     s32 var_t0;
@@ -1537,7 +1537,7 @@ loop_1:
     goto loop_1;
 }
 
-void func_80088240(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
+void mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
     f32 temp_fv1;
 
     M2C_FIELD(arg0, s32 *, 8) = 0;
@@ -1550,7 +1550,7 @@ void func_80088240(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
     M2C_FIELD(arg0, f32 *, 0) = 1.0f;
 }
 
-void func_80088284(void *arg0, void *arg1) {
+void mtxf_look_dir(void *arg0, void *arg1) {
     f32 sp10;
     s32 sp14;
     f32 sp18;
@@ -1579,7 +1579,7 @@ void func_80088284(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x18) = sp28;
 }
 
-void func_8008835C(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
+void mtxf_rotate_y(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
     f32 temp_fv1;
 
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
@@ -1592,7 +1592,7 @@ void func_8008835C(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
     M2C_FIELD(arg0, f32 *, 0x14) = 1.0f;
 }
 
-void *func_800883A0(void *arg0, void *arg1, void *arg2) {
+void *mtxf_mul(void *arg0, void *arg1, void *arg2) {
     f32 sp0;
     f32 sp4;
     f32 sp8;
@@ -1641,7 +1641,7 @@ void *func_800883A0(void *arg0, void *arg1, void *arg2) {
     return arg0;
 }
 
-void func_800887EC(void *arg0, void *arg1, void *arg2) {
+void mtxf_mul_vec3_affine(void *arg0, void *arg1, void *arg2) {
     f32 sp0;
     f32 sp4;
     f32 sp8;
@@ -1654,7 +1654,7 @@ void func_800887EC(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg0, f32 *, 8) = sp8;
 }
 
-f32 func_800888B8(s32 arg0, u32 arg1) {
+f32 mtx_get_elem_f(s32 arg0, u32 arg1) {
     s32 temp_a2;
     s32 var_v1;
     s32 var_v1_2;
@@ -1679,7 +1679,7 @@ f32 func_800888B8(s32 arg0, u32 arg1) {
     return (f32) (s16) var_a2 + ((f32) (var_v1 & 0xFFFF) / 65536.0f);
 }
 
-s32 func_80088944(s32 arg0, u32 arg1) {
+s32 mtx_get_elem(s32 arg0, u32 arg1) {
     s32 temp_a3;
     s32 var_a2;
     s32 var_v1;
@@ -1702,7 +1702,7 @@ s32 func_80088944(s32 arg0, u32 arg1) {
     return var_v1 | var_v0;
 }
 
-void func_80088988(s32 arg0, u32 arg1, f32 arg2) {
+void mtx_set_elem_f(s32 arg0, u32 arg1, f32 arg2) {
     s32 temp_a2;
     s32 var_a0;
     s32 var_a3;
@@ -1728,7 +1728,7 @@ void func_80088988(s32 arg0, u32 arg1, f32 arg2) {
     M2C_FIELD(temp_v0, s32 *, 0x20) = (s32) ((M2C_FIELD(temp_v0, s32 *, 0x20) & temp_a2) | (var_a3 & var_t0));
 }
 
-void func_80088A54(s32 arg0, u32 arg1, s32 arg2) {
+void mtx_set_elem(s32 arg0, u32 arg1, s32 arg2) {
     M2C_UNK var_t1;
     s32 *temp_a3;
     s32 temp_a2;
@@ -1765,19 +1765,19 @@ void func_80088A54(s32 arg0, u32 arg1, s32 arg2) {
     M2C_FIELD(temp_a0, s32 *, 0x20) = var_v0_2;
 }
 
-void func_80088AD8(void *arg0, void *arg1) {
+void mtx_get_translate_f(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) ((f32) M2C_FIELD(arg0, s16 *, 0x18) + ((f32) M2C_FIELD(arg0, u16 *, 0x38) / 65536.0f));
     M2C_FIELD(arg1, f32 *, 4) = (f32) ((f32) M2C_FIELD(arg0, s16 *, 0x1A) + ((f32) M2C_FIELD(arg0, u16 *, 0x3A) / 65536.0f));
     M2C_FIELD(arg1, f32 *, 8) = (f32) ((f32) M2C_FIELD(arg0, s16 *, 0x1C) + ((f32) M2C_FIELD(arg0, u16 *, 0x3C) / 65536.0f));
 }
 
-void func_80088B70(void *arg0, void *arg1) {
+void mtx_get_translate(void *arg0, void *arg1) {
     M2C_FIELD(arg1, s32 *, 0) = (s32) ((M2C_FIELD(arg0, s32 *, 0x18) & 0xFFFF0000) | ((u32) (M2C_FIELD(arg0, s32 *, 0x38) & 0xFFFF0000) >> 0x10));
     M2C_FIELD(arg1, s32 *, 4) = (s32) ((M2C_FIELD(arg0, u16 *, 0x1A) << 0x10) | M2C_FIELD(arg0, u16 *, 0x3A));
     M2C_FIELD(arg1, s32 *, 8) = (s32) ((M2C_FIELD(arg0, s32 *, 0x1C) & 0xFFFF0000) | ((u32) (M2C_FIELD(arg0, s32 *, 0x3C) & 0xFFFF0000) >> 0x10));
 }
 
-void func_80088BC4(void *arg0, void *arg1) {
+void mtx_set_translate_f(void *arg0, void *arg1) {
     f32 temp_fv1;
     f32 temp_fv1_2;
     f32 temp_fv1_3;
@@ -1814,7 +1814,7 @@ void func_80088BC4(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x3C) = (s32) ((M2C_FIELD(arg0, s32 *, 0x3C) & temp_a0_2) | (((s32) ((temp_fv1_3 - (f32) var_v1_2) * 65536.0f) << 0x10) & 0xFFFF0000));
 }
 
-void func_80088DB4(void *arg0, void *arg1) {
+void mtx_set_translate(void *arg0, void *arg1) {
     s32 temp_a3;
     s32 temp_a3_2;
     s32 temp_v1;
@@ -1830,11 +1830,11 @@ void func_80088DB4(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x3C) = (s32) (M2C_FIELD(arg0, u16 *, 0x3E) | (temp_v1 << 0x10));
 }
 
-f32 func_80088E34(void *arg0, void *arg1) {
+f32 vec3_dot(void *arg0, void *arg1) {
     return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) + (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) + (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
 }
 
-s32 func_80088E64(void *arg0, void *arg1) {
+s32 mtx_mul_fixed(void *arg0, void *arg1) {
     s32 temp_a0_2;
     s32 temp_a3_2;
     s32 temp_t1_2;
@@ -1857,7 +1857,7 @@ s32 func_80088E64(void *arg0, void *arg1) {
     return ((temp_t1 >> 0x10) * temp_v0) + ((s32) (temp_t1_2 * (temp_v0 & 0xFFFF)) >> 0x10) + (temp_t1_2 * (temp_v0 >> 0x10)) + (((temp_a3 >> 0x10) * temp_v0_2) + ((s32) (temp_a3_2 * (temp_v0_2 & 0xFFFF)) >> 0x10) + (temp_a3_2 * (temp_v0_2 >> 0x10))) + (((temp_a0 >> 0x10) * temp_v1) + ((s32) (temp_a0_2 * (temp_v1 & 0xFFFF)) >> 0x10) + (temp_a0_2 * (temp_v1 >> 0x10)));
 }
 
-void func_80088F34(void *arg0, void *arg2) {
+void mtx_mul_vec3s(void *arg0, void *arg2) {
     s16 sp10;
     s16 sp12;
     s16 sp14;
@@ -1871,7 +1871,7 @@ void func_80088F34(void *arg0, void *arg2) {
     M2C_FIELD(arg0, s16 *, 4) = sp14;
 }
 
-void func_800890B8(void *arg0, void *arg1, void *arg2) {
+void mtxf_mul_vec3s(void *arg0, void *arg1, void *arg2) {
     s16 sp0;
     s16 sp2;
     s16 sp4;
@@ -1883,7 +1883,7 @@ void func_800890B8(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg0, s16 *, 4) = sp4;
 }
 
-void func_80089214(s32 arg0, s32 *arg1) {
+void debug_print_mtx_hex(s32 arg0, s32 *arg1) {
     s32 *var_s0;
     s32 *var_s2;
     s32 temp_a1;
@@ -1911,7 +1911,7 @@ loop_2:
     } while (var_s3 < 4);
 }
 
-void func_800892B4(s32 arg0, s32 arg1) {
+void debug_print_mtxf(s32 arg0, s32 arg1) {
     s32 var_s0;
     s32 var_s1;
 
@@ -1931,7 +1931,7 @@ loop_2:
     } while (var_s1 < 4);
 }
 
-void func_80089364(s32 arg0) {
+void debug_print_mtx(s32 arg0) {
     f32 sp28;
     f32 *var_s0;
     s32 var_s1;
@@ -1947,7 +1947,7 @@ void func_80089364(s32 arg0) {
     } while (var_s1 < 4);
 }
 
-void func_80089404(void *arg0, void *arg2) {
+void mtx_mul_vec3f(void *arg0, void *arg2) {
     f32 sp10;
     f32 sp60;
     f32 sp64;
@@ -1991,7 +1991,7 @@ loop_2:
     M2C_FIELD(arg0, f32 *, 8) = (f32) (sp58 / sp5C);
 }
 
-void func_800894EC(void *arg0, void *arg2) {
+void mtx_mul_vec3f_rot(void *arg0, void *arg2) {
     f32 sp10;
     f32 sp60;
     f32 sp64;
@@ -2035,7 +2035,7 @@ loop_2:
     M2C_FIELD(arg0, f32 *, 8) = sp58;
 }
 
-void func_800895B4(void *arg0, s32 arg1, void *arg2) {
+void mtxf_mul_vec3f_arr(void *arg0, s32 arg1, void *arg2) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -2075,7 +2075,7 @@ loop_2:
     M2C_FIELD(arg0, f32 *, 8) = (f32) (sp8 / spC);
 }
 
-void func_80089674(void *arg0, s32 arg1, void *arg2) {
+void mtxf_mul_vec3f_rot_arr(void *arg0, s32 arg1, void *arg2) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -2115,7 +2115,7 @@ loop_2:
     M2C_FIELD(arg0, f32 *, 8) = sp8;
 }
 
-void func_80089714(s32 arg0, M2C_UNK arg2) {
+void mtx_mul(s32 arg0, M2C_UNK arg2) {
     f32 sp10;
     f32 sp50;
     f32 sp90;

@@ -12,7 +12,7 @@ M2C_UNK func_8007289C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
 M2C_UNK func_8007E340(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
 M2C_UNK func_80082DE8(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
-M2C_UNK func_800883A0(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
+M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
 M2C_UNK vec3_cross(f32 *, void *, f32 *);        /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
@@ -802,11 +802,11 @@ block_150:
                                 sp110 = -sp90;
                                 sp114 = -sp94;
                                 sp118 = -sp98;
-                                func_800883A0(&spE0, &spE0, sp1D4);
+                                mtxf_mul(&spE0, &spE0, sp1D4);
                                 sp20 += sp110;
                                 sp24 += sp114;
                                 sp28 += sp118;
-                                func_800883A0(*(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)) + 0x70, sp1CC, &spE0);
+                                mtxf_mul(*(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)) + 0x70, sp1CC, &spE0);
                                 if (M2C_FIELD(temp_s1, u8 *, 0xD3) == 1) {
                                     temp_v1_16 = M2C_FIELD(arg1, u16 *, 0x43C);
                                     if (temp_v1_16 != 0) {

@@ -2,7 +2,7 @@
 
 M2C_UNK func_80025344(void **, s32);                /* extern */
 M2C_UNK func_8003CF6C(void **, s32, u8);            /* extern */
-M2C_UNK func_800883A0(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK qsort(M2C_UNK *, u16, M2C_UNK, s32 (*)(f32 *, f32 *)); /* extern */
 extern M2C_UNK D_800A6F58;
 extern M2C_UNK D_800A6F60;
@@ -256,7 +256,7 @@ void func_80005A28(void **arg0) {
         } while (var_a2 != (&D_800E9B50 + 0x40));
         var_s1 = 0;
         sp48 = -sp48;
-        func_800883A0(&sp10, &D_800E9B90, &sp10, var_a3);
+        mtxf_mul(&sp10, &D_800E9B90, &sp10, var_a3);
         temp_v1 = *sp37C;
         sp370 = temp_v1 + 8;
         M2C_FIELD(temp_v1, s32 *, 4) = 0x80000;

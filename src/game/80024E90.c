@@ -6,8 +6,8 @@ M2C_UNK func_80024090();                            /* extern */
 M2C_UNK func_800242D8(s32);                         /* extern */
 M2C_UNK func_8002456C(s32, u16, u16, s32);          /* extern */
 M2C_UNK func_80024CBC(void **, void *, f32, M2C_UNK); /* extern */
-s32 func_80088944(void *, M2C_UNK);                 /* extern */
-M2C_UNK func_80088A54(void *, M2C_UNK, s32);        /* extern */
+s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
+M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
 void *heap_reserve(s32, u8 *);                     /* extern */
 void *heap_reserve_aligned(s32, u8 *);                     /* extern */
 s32 vec3_normalize(f32 *, s32, M2C_UNK *, void *);   /* extern */

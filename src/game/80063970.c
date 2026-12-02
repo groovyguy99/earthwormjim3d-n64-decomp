@@ -82,8 +82,8 @@ f32 func_80082C7C(s32, void *);                     /* extern */
 s32 func_80082D78(f32, f32);                        /* extern */
 f32 func_80082D98(f32, s32);                        /* extern */
 s32 func_800830D8(f32 *, f32 *);                    /* extern */
-M2C_UNK func_80088284(void *, f32 *);               /* extern */
-M2C_UNK func_800883A0(f32 *, void *, f32 *);        /* extern */
+M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
+M2C_UNK mtxf_mul(f32 *, void *, f32 *);        /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *);        /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, s32, f32 *, void *, void *); /* extern */

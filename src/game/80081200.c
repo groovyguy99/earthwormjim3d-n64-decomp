@@ -18,8 +18,8 @@ M2C_UNK func_8005089C(void *);                      /* extern */
 M2C_UNK func_8005172C(f32, f32, f32, void *);       /* extern */
 M2C_UNK func_8005EA74(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK func_800742D0(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK func_800849B0(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
-M2C_UNK func_80084D94(s32);                         /* extern */
+M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
+M2C_UNK debug_menu_update(s32);                         /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, M2C_UNK);                /* extern */
 M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */

@@ -27,8 +27,8 @@ extern u16 D_800E03E0;
 extern u8 D_800AF161;
 extern u8 D_800D3720;
 void *func_80008CA8(s32);                           /* extern */
-s32 func_80088944(s32, M2C_UNK);                    /* extern */
-M2C_UNK func_80088A54(s32, M2C_UNK, s32);           /* extern */
+s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
+M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK guMtxF2L(M2C_UNK, s32);                /* extern */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
@@ -127,7 +127,7 @@ s32 func_800403EC(s32 arg0, s32 arg1, s32 *arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_80040448);
 
 s32 func_80040474(s32 arg0) {
-    func_80087A64();
+    level_start();
     return arg0;
 }
 
@@ -153,7 +153,7 @@ s32 func_800405CC(void) {
     D_800E03F0 = 25.0f;
     D_800E03EC = 25.0f;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
-        func_80087A64();
+        level_start();
     }
     D_800E03E0 = 0;
     D_800D9C7C = 0;
@@ -183,7 +183,7 @@ INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800407D8);
 void func_80040930(void) {
     D_800AF161 = 0;
     D_800D9C7C = 0;
-    func_80084D94();
+    debug_menu_update();
 }
 
 void func_80040958(void) {

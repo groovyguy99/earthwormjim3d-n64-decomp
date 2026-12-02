@@ -10,7 +10,7 @@ s8 func_8005EED0();                                 /* extern */
 M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void *func_800753C8(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_80082DE8(f32, s16, void *, M2C_UNK *); /* extern */
-M2C_UNK func_800883A0(void *, M2C_UNK *, void *);   /* extern */
+M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
 extern M2C_UNK D_800A5300;
 extern u16 D_800A5398;
@@ -246,7 +246,7 @@ void func_800005DC(void *arg0) {
         M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) D_800E9C20;
         M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) D_800E9C30;
         func_80082DE8(temp_ft2 * 0.02f, temp_a0, NULL, &sp18);
-        func_800883A0(temp_s2, &sp18, temp_s2);
+        mtxf_mul(temp_s2, &sp18, temp_s2);
     } else {
         D_800A5CA0 = 0;
     }

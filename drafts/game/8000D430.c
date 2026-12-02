@@ -8,10 +8,10 @@ M2C_UNK func_800727C8(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* exter
 f32 func_80082720(f32, s32, s32, void *, M2C_UNK *); /* extern */
 f32 func_800828D8(f32);                             /* extern */
 s32 func_80082D78(s32);                             /* extern */
-M2C_UNK func_8008835C(M2C_UNK *, f64);              /* extern */
-M2C_UNK func_800883A0(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
-s32 func_80088944(void *, M2C_UNK);                 /* extern */
-M2C_UNK func_80088A54(void *, M2C_UNK, s32);        /* extern */
+M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);              /* extern */
+M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
+s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
+M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
 s32 heap_reserve(s32);                             /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
@@ -126,8 +126,8 @@ void func_8000D430(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x230) = 1.0f;
     guPosition((void *)0x41C4EB85, (void *)0xC22E147B, arg0, arg0 + 0x40, (f32) D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
     guMtxL2F(arg0 + 0x88, arg0);
-    func_80088A54(arg0, 0, -func_80088944(arg0, 0));
-    func_800883A0(&sp20, &D_800E9BD0, &D_800E9BD0 + 0x40);
+    mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));
+    mtxf_mul(&sp20, &D_800E9BD0, &D_800E9BD0 + 0x40);
     guMtxF2L(&sp20, arg0 + 0x48);
     M2C_FIELD(arg0, s32 *, 0x218) = 0;
     M2C_FIELD(arg0, s32 *, 0x21C) = 0;
@@ -222,9 +222,9 @@ void func_8000D718(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
             var_a3 += 0x10;
         } while (var_a2 != (arg0 + 0x1C8));
         temp_fs0 = (f64) func_80082720(D_800A6B38, temp_a0, temp_a1, var_a2, var_a3);
-        func_8008835C(&sp18, (f64) func_800828D8(D_800A6B38));
+        mtxf_rotate_y(&sp18, (f64) func_800828D8(D_800A6B38));
         temp_a0_2 = arg0 + 0x148;
-        func_800883A0(temp_a0_2, &sp18, temp_a0_2);
+        mtxf_mul(temp_a0_2, &sp18, temp_a0_2);
     }
     if (fabs((f64) D_800A6B40) > 0.0010000000474974513) {
         temp_fs0_2 = func_80082720(D_800A6B40);
@@ -244,7 +244,7 @@ void func_8000D718(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
         sp40 = temp_fv0;
         sp3C = temp_fs0_2;
         sp30 = -temp_fs0_2;
-        func_800883A0(temp_a0_3, temp_a0_3, &sp18, var_a3_2);
+        mtxf_mul(temp_a0_3, temp_a0_3, &sp18, var_a3_2);
     }
     M2C_FIELD(arg0, f32 *, 0x138) = (f32) (-arg2 + (M2C_FIELD(arg0, f32 *, 0x150) * D_800A6B44));
     M2C_FIELD(arg0, f32 *, 0x13C) = (f32) ((-arg3 + (M2C_FIELD(arg0, f32 *, 0x160) * D_800A6B44)) - D_800A6B3C);
@@ -2600,9 +2600,9 @@ void func_800126F4(void *arg0) {
         if ((u8) D_800A6B35 < (u8) D_800A6B34) {
             D_800A6B34 -= 1;
         }
-        func_80088A54(arg0, 0, -func_80088944(arg0, 0));
+        mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));
         guPosition(arg0, arg0 + 0x40, M2C_BITWISE(void *, (f32) D_800A6B34), (void *)0x3FAAAAAB, 10.0f, 7200.0f, 1.0f);
         guMtxL2F(arg0 + 0x88, arg0);
-        func_80088A54(arg0, 0, -func_80088944(arg0, 0));
+        mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));
     }
 }
