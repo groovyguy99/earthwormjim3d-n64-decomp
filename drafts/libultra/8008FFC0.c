@@ -5,7 +5,7 @@ u32 __osSiRawStartDma(M2C_UNK, s8 *, s32 *);            /* extern */
 M2C_UNK __osSiGetAccess();                            /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
 void __osMotorMakeData(s8 arg0);                        /* static */
-void __osContMakeRequest(s8 arg0, u8 *arg1);              /* static */
+void __osPackEepWriteData(s8 arg0, u8 *arg1);              /* static */
 u32 __osSiExchange(s32 arg0, u16 *arg1);             /* static */
 extern s8 D_800E0260;
 extern s32 D_800E029C;
@@ -129,7 +129,7 @@ loop_11:
                 __osSiExchange(arg0, &sp20);
                 goto loop_11;
             }
-            __osContMakeRequest(arg1 & 0xFF, arg2);
+            __osPackEepWriteData(arg1 & 0xFF, arg2);
             __osSiRawStartDma(1, &D_800E0260);
             osRecvMesg(arg0, 0, 1);
             __osSiRawStartDma(0, &D_800E0260);
@@ -145,7 +145,7 @@ loop_11:
     return var_s0;
 }
 
-void __osContMakeRequest(s8 arg0, u8 *arg1) {
+void __osPackEepWriteData(s8 arg0, u8 *arg1) {
     s8 sp0;
     s8 sp1;
     s8 sp2;
