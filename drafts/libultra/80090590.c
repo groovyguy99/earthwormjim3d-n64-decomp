@@ -14,7 +14,7 @@ s32 osGetThreadPri(M2C_UNK);                         /* extern */
 M2C_UNK osSetThreadPri(M2C_UNK, s32);                /* extern */
 M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
 s32 __osDisableInt();                                /* extern */
-void func_800907FC();                               /* static */
+void osReadHost();                               /* static */
 extern s32 D_800AF500;
 extern M2C_UNK *D_800AF504;
 extern M2C_UNK *D_800AF508;
@@ -35,7 +35,7 @@ extern M2C_UNK D_800CCBD0;
 extern M2C_UNK D_800CCBE8;
 extern M2C_UNK D_800E0328;
 extern s32 D_A430000C;
-extern M2C_UNK func_800908E0;
+extern M2C_UNK __osPiRawStartDma;
 extern M2C_UNK osEPiRawStartDma;
 
 s32 osSetIntMask(s32 arg0) {
@@ -72,13 +72,13 @@ void osCreatePiManager(s32 arg0, M2C_UNK *arg1, M2C_UNK *arg2, M2C_UNK arg3) {
         D_800AF500 = 1;
         D_800AF510 = &D_800E0328;
         D_800AF514 = &osEPiRawStartDma;
-        D_800AF518 = &func_800908E0;
+        D_800AF518 = &__osPiRawStartDma;
         D_800AF50C = &D_800CCBD0;
         D_800AF504 = &D_800CB430;
         D_800AF508 = arg1;
         osCreateThread(&D_800CB430, 0, __osDevMgrMain, &D_800AF500, &D_800CC5E0, arg0);
         osStartThread(&D_800CB430);
-        osCreateThread(&D_800CC5E0, 0, func_800907FC, NULL, &D_800CCB90, arg0 - 1);
+        osCreateThread(&D_800CC5E0, 0, osReadHost, NULL, &D_800CCB90, arg0 - 1);
         osStartThread(&D_800CC5E0);
         __osRestoreInt(temp_v0_2);
         if (var_s3 != -1) {
@@ -87,7 +87,7 @@ void osCreatePiManager(s32 arg0, M2C_UNK *arg1, M2C_UNK *arg2, M2C_UNK arg3) {
     }
 }
 
-void func_800907FC(void) {
+void osReadHost(void) {
     M2C_UNK sp10;
     s32 var_s0;
 

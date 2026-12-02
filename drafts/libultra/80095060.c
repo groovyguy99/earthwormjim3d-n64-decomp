@@ -1,13 +1,13 @@
 #include "common.h"
 
-void *func_80094BDC();                              /* extern */
+void *__allocParam();                              /* extern */
 
-void func_80095060(void *arg0, void *arg1, s32 arg2) {
+void alSynStopVoice(void *arg0, void *arg1, s32 arg2) {
     void *temp_a0;
     void *temp_v0;
 
     if (M2C_FIELD(arg1, void **, 8) != NULL) {
-        temp_v0 = func_80094BDC();
+        temp_v0 = __allocParam();
         if (temp_v0 != NULL) {
             M2C_FIELD(temp_v0, s16 *, 8) = 0xE;
             M2C_FIELD(temp_v0, s32 *, 0xC) = arg2;

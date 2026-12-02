@@ -1,16 +1,16 @@
 #include "common.h"
 
-M2C_UNK func_80094C08(void *, void *);              /* extern */
-M2C_UNK func_80094C74(s32, s32);                    /* extern */
+M2C_UNK __freeParam(void *, void *);              /* extern */
+M2C_UNK _collectPVoices(s32, s32);                    /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
-void *func_80092E54(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
-u16 func_8009322C(f64 arg0, f64 arg1, s32 arg4, s32 arg5, void *); /* static */
-f32 func_800934AC(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
+void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
+u16 _getRate(f64 arg0, f64 arg1, s32 arg4, s32 arg5, void *); /* static */
+f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
 extern M2C_UNK D_800AF6F0;
 extern s32 D_800AF810;
 extern M2C_UNK D_800C3C60;
 
-void *func_80092880(void *arg0, s32 arg2, s32 arg3, void *arg4) {
+void *alEnvmixerPull(void *arg0, s32 arg2, s32 arg3, void *arg4) {
     u16 sp18;
     u16 sp1A;
     s32 sp24;
@@ -81,7 +81,7 @@ loop_2:
             case 12:
             case 16:
                 temp_a1 = M2C_FIELD(arg0, s32 *, 0x30);
-                var_s2 = func_80092E54(arg0, &sp18, &sp1A, temp_s3, arg3, var_s2);
+                var_s2 = _pullSubFrame(arg0, &sp18, &sp1A, temp_s3, arg3, var_s2);
                 if (temp_a1 >= M2C_FIELD(arg0, s32 *, 0x34)) {
                     M2C_FIELD(arg0, u16 *, 0x28) = (u16) ((s32) (M2C_FIELD(arg0, s16 *, 0x1A) * *((M2C_FIELD(arg0, s16 *, 0x18) * 2) + &D_800AF6F0)) >> 0xF);
                     M2C_FIELD(arg0, u16 *, 0x2E) = (u16) ((s32) (M2C_FIELD(arg0, s16 *, 0x1A) * *(((0x7F - M2C_FIELD(arg0, s16 *, 0x18)) * 2) + &D_800AF6F0)) >> 0xF);
@@ -89,8 +89,8 @@ loop_2:
                     M2C_FIELD(arg0, u16 *, 0x1C) = (u16) M2C_FIELD(arg0, u16 *, 0x28);
                     M2C_FIELD(arg0, u16 *, 0x1E) = (u16) M2C_FIELD(arg0, u16 *, 0x2E);
                 } else {
-                    M2C_FIELD(arg0, u16 *, 0x1C) = (u16) (s32) func_800934AC((f32) (s16) M2C_FIELD(arg0, u16 *, 0x1C), temp_a1, M2C_FIELD(arg0, s16 *, 0x26), M2C_FIELD(arg0, u16 *, 0x24));
-                    M2C_FIELD(arg0, u16 *, 0x1E) = (u16) (s32) func_800934AC((f32) (s16) M2C_FIELD(arg0, u16 *, 0x1E), M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s16 *, 0x2C), M2C_FIELD(arg0, u16 *, 0x2A));
+                    M2C_FIELD(arg0, u16 *, 0x1C) = (u16) (s32) _getVol((f32) (s16) M2C_FIELD(arg0, u16 *, 0x1C), temp_a1, M2C_FIELD(arg0, s16 *, 0x26), M2C_FIELD(arg0, u16 *, 0x24));
+                    M2C_FIELD(arg0, u16 *, 0x1E) = (u16) (s32) _getVol((f32) (s16) M2C_FIELD(arg0, u16 *, 0x1E), M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s16 *, 0x2C), M2C_FIELD(arg0, u16 *, 0x2A));
                 }
                 if ((s16) M2C_FIELD(arg0, u16 *, 0x1C) == 0) {
                     M2C_FIELD(arg0, u16 *, 0x1C) = 1U;
@@ -128,17 +128,17 @@ block_31:
                 M2C_FIELD(arg0, M2C_UNK (**)(void *, s16, s32), 8)(arg0, var_a1, 0);
                 break;
             case 15:
-                var_s2 = func_80092E54(arg0, &sp18, &sp1A, temp_s3, arg3, var_s2);
+                var_s2 = _pullSubFrame(arg0, &sp18, &sp1A, temp_s3, arg3, var_s2);
                 var_a1 = 4;
                 goto block_31;
             case 0:
                 temp_v0_3 = M2C_FIELD(arg0, void **, 0x3C);
                 M2C_FIELD(M2C_FIELD(temp_v0_3, s32 *, 0xC), s32 *, 0xD8) = 0;
-                func_80094C74(D_800AF810, M2C_FIELD(temp_v0_3, s32 *, 0xC));
+                _collectPVoices(D_800AF810, M2C_FIELD(temp_v0_3, s32 *, 0xC));
                 break;
             default:
                 temp_v1_3 = M2C_FIELD(arg0, void **, 0x3C);
-                var_s2 = func_80092E54(arg0, &sp18, &sp1A, temp_s3, arg3, var_s2);
+                var_s2 = _pullSubFrame(arg0, &sp18, &sp1A, temp_s3, arg3, var_s2);
                 M2C_FIELD(arg0, M2C_UNK (**)(void *, s16, s32), 8)(arg0, M2C_FIELD(temp_v1_3, s16 *, 8), M2C_FIELD(temp_v1_3, s32 *, 0xC));
                 break;
             }
@@ -150,21 +150,21 @@ block_31:
             if (temp_a0_4 == NULL) {
                 M2C_FIELD(arg0, s32 *, 0x40) = 0;
             }
-            func_80094C08(temp_a1_2, temp_a1_2);
+            __freeParam(temp_a1_2, temp_a1_2);
             if (M2C_FIELD(arg0, void **, 0x3C) != NULL) {
                 goto loop_2;
             }
         }
     }
     temp_a0_5 = M2C_FIELD(arg0, s32 *, 0x34);
-    temp_s2 = func_80092E54(arg0, &sp18, &sp1A, var_s7, arg3, var_s2);
+    temp_s2 = _pullSubFrame(arg0, &sp18, &sp1A, var_s7, arg3, var_s2);
     if (temp_a0_5 < M2C_FIELD(arg0, s32 *, 0x30)) {
         M2C_FIELD(arg0, s32 *, 0x30) = temp_a0_5;
     }
     return temp_s2;
 }
 
-s32 func_80092D80(void *arg0, s32 arg1, M2C_UNK *arg2) {
+s32 alEnvmixerParam(void *arg0, s32 arg1, M2C_UNK *arg2) {
     M2C_UNK (*var_v0)(M2C_UNK *, s32);
     M2C_UNK *temp_a0;
     M2C_UNK *temp_v0;
@@ -218,7 +218,7 @@ block_20:
     return 0;
 }
 
-void *func_80092E54(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5) {
+void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5) {
     s16 temp_v0_2;
     s32 temp_a0_2;
     s32 temp_a0_3;
@@ -252,12 +252,12 @@ void *func_80092E54(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *
         temp_a0_2 = M2C_FIELD(arg0, s32 *, 0x34);
         temp_v1 = (s32) (M2C_FIELD(arg0, s16 *, 0x1A) * *(&D_800AF6F0 + (M2C_FIELD(arg0, s16 *, 0x18) * 2))) >> 0xF;
         M2C_FIELD(arg0, u16 *, 0x28) = (u16) temp_v1;
-        M2C_FIELD(arg0, u16 *, 0x26) = func_8009322C((f64) M2C_FIELD(arg0, s16 *, 0x1C), (f64) (s16) temp_v1, temp_a0_2, temp_a0_2, arg0 + 0x24);
+        M2C_FIELD(arg0, u16 *, 0x26) = _getRate((f64) M2C_FIELD(arg0, s16 *, 0x1C), (f64) (s16) temp_v1, temp_a0_2, temp_a0_2, arg0 + 0x24);
         temp_a0_3 = M2C_FIELD(arg0, s32 *, 0x34);
         temp_v1_2 = (s32) (M2C_FIELD(arg0, s16 *, 0x1A) * *(&D_800AF6F0 + ((0x7F - M2C_FIELD(arg0, s16 *, 0x18)) * 2))) >> 0xF;
         M2C_FIELD(arg0, u16 *, 0x2E) = (u16) temp_v1_2;
         temp_s1_2 = var_s1 + 8;
-        M2C_FIELD(arg0, u16 *, 0x2C) = func_8009322C((f64) M2C_FIELD(arg0, s16 *, 0x1E), (f64) (s16) temp_v1_2, temp_a0_3, temp_a0_3, arg0 + 0x2A);
+        M2C_FIELD(arg0, u16 *, 0x2C) = _getRate((f64) M2C_FIELD(arg0, s16 *, 0x1E), (f64) (s16) temp_v1_2, temp_a0_3, temp_a0_3, arg0 + 0x2A);
         M2C_FIELD(var_s1, s32 *, 4) = 0;
         M2C_FIELD(temp_s1, s32 *, 8) = (s32) ((u16) M2C_FIELD(arg0, s16 *, 0x1C) | 0x09060000);
         temp_s1_3 = temp_s1_2 + 8;
@@ -285,7 +285,7 @@ void *func_80092E54(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *
     return var_s1 + 8;
 }
 
-f64 func_80093128(f64 arg0, s32 *arg2) {
+f64 _frexpf(f64 arg0, s32 *arg2) {
     f64 var_fv0;
     f64 var_fv1;
 
@@ -316,7 +316,7 @@ f64 func_80093128(f64 arg0, s32 *arg2) {
     return var_fv0;
 }
 
-f64 func_80093208(f64 arg0, s32 arg2) {
+f64 _ldexpf(f64 arg0, s32 arg2) {
     f64 var_fa0;
 
     var_fa0 = arg0;
@@ -326,7 +326,7 @@ f64 func_80093208(f64 arg0, s32 arg2) {
     return var_fa0;
 }
 
-u16 func_8009322C(f64 arg0, f64 arg1, s32 arg4, s16 *arg5) {
+u16 _getRate(f64 arg0, f64 arg1, s32 arg4, s16 *arg5) {
     s32 sp40;
     M2C_UNK *var_a2;
     f64 temp_fv1;
@@ -414,7 +414,7 @@ u16 func_8009322C(f64 arg0, f64 arg1, s32 arg4, s16 *arg5) {
     return (u16) (s16) temp_fv0;
 }
 
-f32 func_800934AC(f32 arg0, s32 arg1, s16 arg2, u16 arg3) {
+f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3) {
     f32 var_ft0;
     f32 var_fv1;
     s32 var_a1;
@@ -444,7 +444,7 @@ loop_3:
     return arg0 * var_ft0;
 }
 
-void func_80093530(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void alFilterNew(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 0) = 0;
     M2C_FIELD(arg0, s32 *, 4) = arg1;
     M2C_FIELD(arg0, s32 *, 8) = arg2;

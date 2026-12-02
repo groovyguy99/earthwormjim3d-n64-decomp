@@ -18,14 +18,14 @@ M2C_UNK func_8008EC08(void *, s8 *, M2C_UNK);       /* extern */
 M2C_UNK func_8008EC80(void *, s32, M2C_UNK);        /* extern */
 M2C_UNK func_8008EF50(s32);                         /* extern */
 M2C_UNK func_8008FF58(s32);                         /* extern */
-M2C_UNK func_80094DB0(M2C_UNK *, s32 *);            /* extern */
-M2C_UNK func_80094E00(M2C_UNK *, void *, s16 *);    /* extern */
-M2C_UNK func_80094FE0(M2C_UNK *, void *);           /* extern */
-M2C_UNK func_80095060(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK func_80095100(M2C_UNK *, void *, f32);      /* extern */
-M2C_UNK func_80095190(M2C_UNK *, void *, s16, s32); /* extern */
-M2C_UNK func_80095250(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK func_800952F0(M2C_UNK *, void *, u8);       /* extern */
+M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
+M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
+M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
 f32 func_80095B30(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
@@ -318,10 +318,10 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008C5F0);
 
 void func_8008CB7C(u8 *arg0, s32 arg1) {
     if (arg0[0xC9] != 0) {
-        func_80094FE0(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C);
+        alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C);
     }
     arg0[0xC9] = 1;
-    func_80095060(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C, *(s32 *)(arg0 + 8));
+    alSynStopVoice(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C, *(s32 *)(arg0 + 8));
     *(s32 *)(arg0 + 8) = 0;
 }
 

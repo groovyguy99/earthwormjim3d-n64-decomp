@@ -1,9 +1,9 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", func_80091C60);
+INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", alFxPull);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", func_800920A4);
+INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", alFxParam);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", func_80092440);
+INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", alAuxBusPull);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", func_800925EC);
+INCLUDE_ASM("asm/nonmatchings/libultra/80091C60", _doModFunc);

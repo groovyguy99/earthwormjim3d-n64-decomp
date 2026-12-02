@@ -4,9 +4,9 @@ M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
 u32 __osSiRawStartDma(M2C_UNK, s8 *, s32 *);            /* extern */
 M2C_UNK __osSiGetAccess();                            /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
-void func_80090158(s8 arg0);                        /* static */
-void func_80090348(s8 arg0, u8 *arg1);              /* static */
-u32 func_800903F0(s32 arg0, u16 *arg1);             /* static */
+void __osMotorMakeData(s8 arg0);                        /* static */
+void __osContMakeRequest(s8 arg0, u8 *arg1);              /* static */
+u32 __osSiExchange(s32 arg0, u16 *arg1);             /* static */
 extern s8 D_800E0260;
 extern s32 D_800E029C;
 extern s8 D_800E0D68;
@@ -28,7 +28,7 @@ u32 func_8008FFC0(s32 arg0, s32 arg1, u8 *arg2) {
     var_s3 = arg2;
     __osSiGetAccess();
     var_s2 = &D_800E0260;
-    var_s0 = func_800903F0(arg0, &sp10);
+    var_s0 = __osSiExchange(arg0, &sp10);
     if (var_s0 == 0) {
         temp_v1 = sp10 & 0xC000 & 0xFFFF;
         if (temp_v1 == 0x8000) {
@@ -43,10 +43,10 @@ u32 func_8008FFC0(s32 arg0, s32 arg1, u8 *arg2) {
         } else {
 loop_11:
             if (sp12 & 0x80) {
-                func_800903F0(arg0, &sp10);
+                __osSiExchange(arg0, &sp10);
                 goto loop_11;
             }
-            func_80090158(arg1 & 0xFF);
+            __osMotorMakeData(arg1 & 0xFF);
             __osSiRawStartDma(1, &D_800E0260);
             osRecvMesg(arg0, 0, 1);
             __osSiRawStartDma(0, &D_800E0260);
@@ -76,7 +76,7 @@ loop_11:
     return var_s0;
 }
 
-void func_80090158(s8 arg0) {
+void __osMotorMakeData(s8 arg0) {
     s8 sp0;
     s8 sp1;
     s8 sp2;
@@ -102,7 +102,7 @@ void func_80090158(s8 arg0) {
     M2C_FIELD(var_a2, s8 *, 0xC) = 0xFE;
 }
 
-u32 func_800901E0(s32 arg0, s32 arg1, u8 *arg2) {
+u32 __osMotorAccess(s32 arg0, s32 arg1, u8 *arg2) {
     M2C_UNK sp10;
     M2C_UNK sp14;
     M2C_UNK sp18;
@@ -111,7 +111,7 @@ u32 func_800901E0(s32 arg0, s32 arg1, u8 *arg2) {
     u32 var_s0;
 
     __osSiGetAccess();
-    var_s0 = func_800903F0(arg0, &sp20);
+    var_s0 = __osSiExchange(arg0, &sp20);
     if (var_s0 == 0) {
         temp_v1 = sp20 & 0xC000 & 0xFFFF;
         if (temp_v1 == 0x8000) {
@@ -126,10 +126,10 @@ u32 func_800901E0(s32 arg0, s32 arg1, u8 *arg2) {
         } else {
 loop_11:
             if (sp22 & 0x80) {
-                func_800903F0(arg0, &sp20);
+                __osSiExchange(arg0, &sp20);
                 goto loop_11;
             }
-            func_80090348(arg1 & 0xFF, arg2);
+            __osContMakeRequest(arg1 & 0xFF, arg2);
             __osSiRawStartDma(1, &D_800E0260);
             osRecvMesg(arg0, 0, 1);
             __osSiRawStartDma(0, &D_800E0260);
@@ -145,7 +145,7 @@ loop_11:
     return var_s0;
 }
 
-void func_80090348(s8 arg0, u8 *arg1) {
+void __osContMakeRequest(s8 arg0, u8 *arg1) {
     s8 sp0;
     s8 sp1;
     s8 sp2;
@@ -182,7 +182,7 @@ void func_80090348(s8 arg0, u8 *arg1) {
     M2C_FIELD(var_a2, s8 *, 0xC) = 0xFE;
 }
 
-u32 func_800903F0(s32 arg0, u16 *arg1) {
+u32 __osSiExchange(s32 arg0, u16 *arg1) {
     s8 sp10;
     s8 sp11;
     u8 sp12;

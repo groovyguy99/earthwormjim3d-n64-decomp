@@ -9,23 +9,23 @@ s32 func_8008FED0();                                /* static */
 void func_8008FA74(void *arg0, void *arg1, s32 arg2); /* static */
 
 s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3); /* static */
-M2C_UNK func_80091430(s16 *, void *, s32);          /* extern */
-M2C_UNK func_8009196C(M2C_UNK *, s32);              /* extern */
-M2C_UNK func_80091A24(M2C_UNK *, s32, s32);         /* extern */
-M2C_UNK func_80091AD4(M2C_UNK *, s32);              /* extern */
-M2C_UNK func_80091B60(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK func_80091BBC(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK func_80091C18(M2C_UNK *);                   /* extern */
-M2C_UNK func_80092440(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_8009284C(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80092D80(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80093530(M2C_UNK, M2C_UNK (*)(s32, M2C_UNK, s32), M2C_UNK); /* extern */
-M2C_UNK func_80093690(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_800938AC(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80093CE4(s32, M2C_UNK, s32);           /* extern */
-M2C_UNK func_800945B8(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_8009463C(M2C_UNK *, void *);           /* extern */
-M2C_UNK *func_800946D0(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
+M2C_UNK init_lpfilter(s16 *, void *, s32);          /* extern */
+M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
+M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
+M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
+M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
+M2C_UNK alAuxBusPull(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alFilterNew(M2C_UNK, M2C_UNK (*)(s32, M2C_UNK, s32), M2C_UNK); /* extern */
+M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alSaveParam(s32, M2C_UNK, s32);           /* extern */
+M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
+M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 void func_8008F70C(void *arg0, void *arg1);         /* static */
 void func_8008FBCC(s32 *arg0);                      /* static */
 void func_8008FEB8(void *arg0);                     /* static */
@@ -40,8 +40,8 @@ extern M2C_UNK *D_800E9AB4;
 extern M2C_UNK *D_800E9AB8;
 extern M2C_UNK *D_800E9ABC;
 extern M2C_UNK *D_800E9AC0;
-extern M2C_UNK func_80093970;
-extern M2C_UNK func_80093CF8;
+extern M2C_UNK alAdpcmPull;
+extern M2C_UNK alFxParamHdl;
 
 void func_8008F6B0(void *arg0, void *arg1) {
     if (D_800AF810 == NULL) {
@@ -61,21 +61,21 @@ s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3) {
     temp_s0 = arg1 * 0x4C;
     func_8008FA74(M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20, arg2, arg3);
     temp_a2 = M2C_FIELD(arg0, s32 *, 0x34) + temp_s0;
-    func_80093CE4(temp_a2 + 0x20, 1, temp_a2);
-    func_80093690(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20);
+    alSaveParam(temp_a2 + 0x20, 1, temp_a2);
+    alMainBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20);
     return M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20;
 }
 
 void func_8008FA74(void *arg0, void *arg1, s32 arg2) {
-    ((void (*)(void *, s32, void *, s32))func_80093530)(arg0, 0, &func_80093CE4, 5);
-    M2C_FIELD(arg0, M2C_UNK **, 4) = &func_80093970;
-    M2C_FIELD(arg0, M2C_UNK **, 0x28) = &func_80093CF8;
-    D_800E9AAC = func_800946D0(0, 0, arg2, func_8008FED0(), 0x28);
-    D_800E9AB0 = func_800946D0(0, 0, arg2, func_8008FF14(), 2);
-    D_800E9AB4 = func_800946D0(0, 0, arg2, 1, 0x34);
-    D_800E9AB8 = func_800946D0(0, 0, arg2, 1, 0x20);
-    D_800E9ABC = func_800946D0(0, 0, arg2, 1, 0x30);
-    D_800E9AC0 = func_800946D0(0, 0, arg2, 1, 8);
+    ((void (*)(void *, s32, void *, s32))alFilterNew)(arg0, 0, &alSaveParam, 5);
+    M2C_FIELD(arg0, M2C_UNK **, 4) = &alAdpcmPull;
+    M2C_FIELD(arg0, M2C_UNK **, 0x28) = &alFxParamHdl;
+    D_800E9AAC = alHeapDBAlloc(0, 0, arg2, func_8008FED0(), 0x28);
+    D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, func_8008FF14(), 2);
+    D_800E9AB4 = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
+    D_800E9AB8 = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
+    D_800E9ABC = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
+    D_800E9AC0 = alHeapDBAlloc(0, 0, arg2, 1, 8);
     func_8008FBCC(M2C_FIELD(arg1, s32 **, 0x20));
 }
 
@@ -115,6 +115,6 @@ s32 func_8008FF58(s32 arg0) {
     }
     func_8008FBCC((&D_800AF4E4)[arg0]);
     t = M2C_FIELD(D_800E9A9C, s32 *, 0x34);
-    func_80093CE4(t + 0x20, 1, t);
+    alSaveParam(t + 0x20, 1, t);
     return 0;
 }

@@ -2,7 +2,7 @@
 
 s32 osVirtualToPhysical(s32);                       /* extern */
 
-void *func_80093550(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3, void *arg4) {
+void *alSavePull(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3, void *arg4) {
     s32 sp1C;
     s32 temp_v1;
     s32 var_s1;
@@ -46,7 +46,7 @@ void *func_80093550(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3, void *arg4) {
     return var_a2;
 }
 
-s32 func_80093690(void *arg0, s32 arg1, s32 arg2) {
+s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
     if (arg1 == 2) {
@@ -57,7 +57,7 @@ s32 func_80093690(void *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-void *func_800936C0(void *arg0, u16 *arg1, s32 arg2, void *arg4) {
+void *alResamplePull(void *arg0, u16 *arg1, s32 arg2, void *arg4) {
     s16 sp18;
     f32 temp_ft0;
     f32 temp_fv1;
@@ -101,7 +101,7 @@ void *func_800936C0(void *arg0, u16 *arg1, s32 arg2, void *arg4) {
     return var_s1;
 }
 
-s32 func_800938AC(void *arg0, s32 arg1, void *arg2) {
+s32 alLoadParam(void *arg0, s32 arg1, void *arg2) {
     M2C_UNK (*var_v0)(void *, s32, void *, u32);
     s32 var_a1;
     u32 temp_a3;

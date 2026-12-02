@@ -1,6 +1,6 @@
 #include "common.h"
 
-u32 func_800946D0(void *arg2, s32 arg3, s32 arg4) {
+u32 alHeapDBAlloc(void *arg2, s32 arg3, s32 arg4) {
     u32 temp_a0;
     u32 temp_a1;
     u32 var_t0;

@@ -1,22 +1,22 @@
 #include "common.h"
 
-M2C_UNK func_80091430(s16 *, void *, s32);          /* extern */
-M2C_UNK func_8009196C(M2C_UNK *, s32);              /* extern */
-M2C_UNK func_80091A24(M2C_UNK *, s32, s32);         /* extern */
-M2C_UNK func_80091AD4(M2C_UNK *, s32);              /* extern */
-M2C_UNK func_80091B60(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK func_80091BBC(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK func_80091C18(M2C_UNK *);                   /* extern */
-M2C_UNK func_80092440(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_8009284C(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80092D80(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80093530(M2C_UNK, M2C_UNK (*)(s32, M2C_UNK, s32), M2C_UNK); /* extern */
-M2C_UNK func_80093690(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_800938AC(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80093CE4(s32, M2C_UNK, s32);           /* extern */
-M2C_UNK func_800945B8(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_8009463C(M2C_UNK *, void *);           /* extern */
-M2C_UNK *func_800946D0(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
+M2C_UNK init_lpfilter(s16 *, void *, s32);          /* extern */
+M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
+M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
+M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
+M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
+M2C_UNK alAuxBusPull(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alFilterNew(M2C_UNK, M2C_UNK (*)(s32, M2C_UNK, s32), M2C_UNK); /* extern */
+M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alSaveParam(s32, M2C_UNK, s32);           /* extern */
+M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
+M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 void func_8008F70C(void *arg0, void *arg1);         /* static */
 s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3); /* static */
 void func_8008FA74(void *arg0, void *arg1, s32 arg2); /* static */
@@ -35,8 +35,8 @@ extern M2C_UNK *D_800E9AB4;
 extern M2C_UNK *D_800E9AB8;
 extern M2C_UNK *D_800E9ABC;
 extern M2C_UNK *D_800E9AC0;
-extern M2C_UNK func_80093970;
-extern M2C_UNK func_80093CF8;
+extern M2C_UNK alAdpcmPull;
+extern M2C_UNK alFxParamHdl;
 
 void func_8008F6B0(void *arg0, void *arg1) {
     if (D_800AF810 == NULL) {
@@ -68,18 +68,18 @@ void func_8008F70C(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x48) = 0xA0;
     M2C_FIELD(arg0, s32 *, 0x44) = (s32) M2C_FIELD(arg1, s32 *, 0x18);
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) M2C_FIELD(arg1, s32 *, 0x10);
-    temp_v0 = func_800946D0(0, 0, temp_s6, 1, 0x1C);
-    func_80091C18(temp_v0);
+    temp_v0 = alHeapDBAlloc(0, 0, temp_s6, 1, 0x1C);
+    alMainBusNew(temp_v0);
     M2C_FIELD(arg0, M2C_UNK **, 0x38) = temp_v0;
-    M2C_FIELD(arg0, M2C_UNK **, 0x34) = func_800946D0(0, 0, temp_s6, 1, 0x4C);
+    M2C_FIELD(arg0, M2C_UNK **, 0x34) = alHeapDBAlloc(0, 0, temp_s6, 1, 0x4C);
     M2C_FIELD(arg0, s32 *, 0x40) = 1;
-    func_80091B60(M2C_FIELD(arg0, M2C_UNK **, 0x34), func_800946D0(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
-    M2C_FIELD(arg0, M2C_UNK **, 0x30) = func_800946D0(0, 0, temp_s6, 1, 0x20);
-    func_80091BBC(M2C_FIELD(arg0, M2C_UNK **, 0x30), func_800946D0(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
+    alSaveNew(M2C_FIELD(arg0, M2C_UNK **, 0x34), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
+    M2C_FIELD(arg0, M2C_UNK **, 0x30) = alHeapDBAlloc(0, 0, temp_s6, 1, 0x20);
+    alAuxBusNew(M2C_FIELD(arg0, M2C_UNK **, 0x30), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
     if (M2C_FIELD(arg1, u8 *, 0x1C) != 0) {
         func_8008F9DC(arg0, 0, arg1, temp_s6);
     } else {
-        func_80093690(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, M2C_UNK **, 0x34));
+        alMainBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, M2C_UNK **, 0x34));
     }
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 8) = 0;
@@ -87,30 +87,30 @@ void func_8008F70C(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
     M2C_FIELD(arg0, s32 *, 0xC) = 0;
     M2C_FIELD(arg0, s32 *, 0x10) = 0;
-    temp_v0_2 = func_800946D0(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 0xDC);
+    temp_v0_2 = alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 0xDC);
     var_s3 = 0;
     if (M2C_FIELD(arg1, s32 *, 4) > 0) {
         var_s2 = temp_v0_2;
         do {
-            func_8009463C(var_s2, arg0 + 4);
+            alLink(var_s2, arg0 + 4);
             M2C_FIELD(var_s2, s32 *, 8) = 0;
             temp_s0 = var_s2 + 0x10;
-            func_80091A24(temp_s0, M2C_FIELD(arg0, s32 *, 0x24), temp_s6);
-            func_80092440(temp_s0, 1, 0);
+            alLoadNew(temp_s0, M2C_FIELD(arg0, s32 *, 0x24), temp_s6);
+            alAuxBusPull(temp_s0, 1, 0);
             temp_s1 = var_s2 + 0x58;
-            func_80091AD4(temp_s1, temp_s6);
-            func_800938AC(temp_s1, 1, temp_s0);
+            alEnvmixerNew(temp_s1, temp_s6);
+            alLoadParam(temp_s1, 1, temp_s0);
             temp_s0_2 = var_s2 + 0x8C;
-            func_8009196C(temp_s0_2, temp_s6);
-            func_80092D80(temp_s0_2, 1, temp_s1);
-            func_8009284C(M2C_FIELD(arg0, M2C_UNK **, 0x34), 2, temp_s0_2);
+            alResampleNew(temp_s0_2, temp_s6);
+            alEnvmixerParam(temp_s0_2, 1, temp_s1);
+            alAuxBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x34), 2, temp_s0_2);
             M2C_FIELD(var_s2, M2C_UNK **, 0xC) = temp_s0_2;
             var_s3 += 1;
             var_s2 += 0xDC;
         } while (var_s3 < M2C_FIELD(arg1, s32 *, 4));
     }
-    func_800945B8(temp_v0, 1, M2C_FIELD(arg0, M2C_UNK **, 0x30));
-    temp_v0_3 = func_800946D0(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 8), 0x1C);
+    alResampleParam(temp_v0, 1, M2C_FIELD(arg0, M2C_UNK **, 0x30));
+    temp_v0_3 = alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 8), 0x1C);
     M2C_FIELD(arg0, M2C_UNK **, 0x2C) = NULL;
     var_s3_2 = 0;
     if (M2C_FIELD(arg1, s32 *, 8) > 0) {
@@ -132,21 +132,21 @@ s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3) {
     temp_s0 = arg1 * 0x4C;
     func_8008FA74(M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20, arg2, arg3);
     temp_a2 = M2C_FIELD(arg0, s32 *, 0x34) + temp_s0;
-    func_80093CE4(temp_a2 + 0x20, 1, temp_a2);
-    func_80093690(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20);
+    alSaveParam(temp_a2 + 0x20, 1, temp_a2);
+    alMainBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20);
     return M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20;
 }
 
 void func_8008FA74(void *arg0, void *arg1, s32 arg2) {
-    func_80093530(0, func_80093CE4, 5);
-    M2C_FIELD(arg0, M2C_UNK **, 4) = &func_80093970;
-    M2C_FIELD(arg0, M2C_UNK **, 0x28) = &func_80093CF8;
-    D_800E9AAC = func_800946D0(0, 0, arg2, func_8008FED0(), 0x28);
-    D_800E9AB0 = func_800946D0(0, 0, arg2, func_8008FF14(), 2);
-    D_800E9AB4 = func_800946D0(0, 0, arg2, 1, 0x34);
-    D_800E9AB8 = func_800946D0(0, 0, arg2, 1, 0x20);
-    D_800E9ABC = func_800946D0(0, 0, arg2, 1, 0x30);
-    D_800E9AC0 = func_800946D0(0, 0, arg2, 1, 8);
+    alFilterNew(0, alSaveParam, 5);
+    M2C_FIELD(arg0, M2C_UNK **, 4) = &alAdpcmPull;
+    M2C_FIELD(arg0, M2C_UNK **, 0x28) = &alFxParamHdl;
+    D_800E9AAC = alHeapDBAlloc(0, 0, arg2, func_8008FED0(), 0x28);
+    D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, func_8008FF14(), 2);
+    D_800E9AB4 = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
+    D_800E9AB8 = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
+    D_800E9ABC = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
+    D_800E9AC0 = alHeapDBAlloc(0, 0, arg2, 1, 8);
     func_8008FBCC(M2C_FIELD(arg1, s32 **, 0x20));
 }
 
@@ -218,7 +218,7 @@ void func_8008FBCC(s32 *arg0) {
                 M2C_FIELD(M2C_FIELD(&D_800E9AB4, s16 **, 8), s32 *, 0x28) = (s32) M2C_FIELD((&D_800E9AB4 + 8), s32 *, 4);
                 *M2C_FIELD(temp_a1, s16 **, 0x20) = (s16) *(((var_s0_2 & 0xFFFF) * 4) + arg0);
                 var_s0 = var_s0_2 + 1;
-                func_80091430(M2C_FIELD(temp_a1, s16 **, 0x20), temp_a1, temp_a2);
+                init_lpfilter(M2C_FIELD(temp_a1, s16 **, 0x20), temp_a1, temp_a2);
             }
             var_s2_2 += 1;
             var_v0 = var_s2_2 & 0xFFFF;
@@ -275,7 +275,7 @@ s32 func_8008FF58(s32 arg0) {
     if (arg0 < D_800AF4E0) {
         func_8008FBCC((&D_800AF4E4)[arg0]);
         temp_a2 = M2C_FIELD(D_800E9A9C, s32 *, 0x34);
-        func_80093CE4(temp_a2 + 0x20, 1, temp_a2);
+        alSaveParam(temp_a2 + 0x20, 1, temp_a2);
         return 0;
     }
     return 1;

@@ -1,18 +1,18 @@
 #include "common.h"
 
-M2C_UNK func_80094690(s32 *, s32, s8);              /* extern */
-M2C_UNK func_800946D0(M2C_UNK, M2C_UNK, s32 *, M2C_UNK, s32); /* extern */
+M2C_UNK alHeapInit(s32 *, s32, s8);              /* extern */
+M2C_UNK alHeapDBAlloc(M2C_UNK, M2C_UNK, s32 *, M2C_UNK, s32); /* extern */
 void func_8008EBDC(s8 *arg0, s8 arg1, s32 arg2);    /* static */
 extern s32 D_800CB200;
 extern s32 D_800CB204;
 
 void func_8008EB30(s32 arg0, s8 arg1) {
     func_8008EBDC(NULL, arg1);
-    func_80094690(&D_800CB200, arg0, arg1);
+    alHeapInit(&D_800CB200, arg0, arg1);
 }
 
 void func_8008EB80(s32 arg0) {
-    func_800946D0(0, 0, &D_800CB200, 1, arg0);
+    alHeapDBAlloc(0, 0, &D_800CB200, 1, arg0);
 }
 
 s32 func_8008EBB4(void) {

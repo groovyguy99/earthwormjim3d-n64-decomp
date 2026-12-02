@@ -9,7 +9,7 @@ s32 func_8008F66C(u32);                             /* extern */
 M2C_UNK func_8008F6B0(M2C_UNK *, s32 *);            /* extern */
 s32 osAiSetFrequency(s32);                             /* extern */
 M2C_UNK osAiSetNextBuffer(s32, s32);                    /* extern */
-s32 func_80094A2C(s32, s32 *, s32, s32);            /* extern */
+s32 alAudioFrame(s32, s32 *, s32, s32);            /* extern */
 M2C_UNK osCreateThread(M2C_UNK *, M2C_UNK, void (*)(), M2C_UNK, s32, s32); /* extern */
 M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
 u32 osAiGetLength();                                /* extern */
@@ -94,7 +94,7 @@ loop_1:
     }
     temp_s0_2 = D_800CB3C4 + (var_s1 * 8);
     M2C_FIELD(temp_s0_2, s32 *, 4) = func_8008F66C(temp_s2);
-    temp_a0 = func_80094A2C(D_800CB3C8, &sp20, osVirtualToPhysical(M2C_FIELD(temp_s0_2, s32 *, 0)), M2C_FIELD(temp_s0_2, s32 *, 4));
+    temp_a0 = alAudioFrame(D_800CB3C8, &sp20, osVirtualToPhysical(M2C_FIELD(temp_s0_2, s32 *, 0)), M2C_FIELD(temp_s0_2, s32 *, 4));
     if (sp20 != 0) {
         sp14 = ((s32) (temp_a0 - D_800CB3C8) >> 3) * 8;
         M2C_FIELD(D_800AF2EC, M2C_UNK (**)(s32 *), 8)(&sp10);

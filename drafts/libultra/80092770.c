@@ -1,6 +1,6 @@
 #include "common.h"
 
-void *func_80092770(void *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK arg3, void *arg4) {
+void *alMainBusPull(void *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK arg3, void *arg4) {
     s32 temp_v1;
     s32 var_s1;
     void **var_s0;
@@ -30,7 +30,7 @@ void *func_80092770(void *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK arg3, void *arg4
     return var_a2;
 }
 
-s32 func_8009284C(void *arg0, s32 arg1, s32 arg2) {
+s32 alAuxBusParam(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
     if (arg1 == 2) {

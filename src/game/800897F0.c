@@ -15,14 +15,14 @@ M2C_UNK func_8008EC08(void *, s8 *, M2C_UNK);       /* extern */
 M2C_UNK func_8008EC80(void *, s32, M2C_UNK);        /* extern */
 M2C_UNK func_8008EF50(s32);                         /* extern */
 M2C_UNK func_8008FF58(s32);                         /* extern */
-M2C_UNK func_80094DB0(M2C_UNK *, s32 *);            /* extern */
-M2C_UNK func_80094E00(M2C_UNK *, void *, s16 *);    /* extern */
-M2C_UNK func_80094FE0(M2C_UNK *, void *);           /* extern */
-M2C_UNK func_80095060(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK func_80095100(M2C_UNK *, void *, f32);      /* extern */
-M2C_UNK func_80095190(M2C_UNK *, void *, s16, s32); /* extern */
-M2C_UNK func_80095250(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK func_800952F0(M2C_UNK *, void *, u8);       /* extern */
+M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
+M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
+M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
 f32 func_80095B30(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */

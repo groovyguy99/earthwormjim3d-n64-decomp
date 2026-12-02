@@ -1,15 +1,15 @@
 #include "common.h"
 
-M2C_UNK func_80091430(s32, s32, s32, u32);          /* extern */
+M2C_UNK init_lpfilter(s32, s32, s32, u32);          /* extern */
 s32 osVirtualToPhysical(u32, u32, void *, s32);     /* extern */
-void *func_80093EE8(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
-void *func_80094100(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
-void *func_80094270(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
-void *func_800943E0(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
-f32 func_8009447C(void *arg0, s32 arg1);            /* static */
+void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
+void *_loadBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
+void *_decodeChunk(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
+void *_loadOutputBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
+f32 _getRateRS(void *arg0, s32 arg1);            /* static */
 extern void *D_800AF810;
 
-void *func_80093970(void *arg0, s32 arg2, s32 arg4) {
+void *alAdpcmPull(void *arg0, s32 arg2, s32 arg4) {
     u16 sp1E;                                       /* compiler-managed */
     s16 temp_v0_3;
     s16 temp_v0_4;
@@ -50,7 +50,7 @@ void *func_80093970(void *arg0, s32 arg2, s32 arg4) {
     M2C_FIELD(temp_t3, s32 *, 4) = 0x06C006C0;
     M2C_FIELD(temp_t3, s32 *, 8) = 0x0C005A82;
     M2C_FIELD(temp_t3_2, s32 *, 4) = 0x080006C0;
-    temp_v0_2 = func_80094270(arg0, M2C_FIELD(arg0, u32 *, 0x18), 0x6C0, arg2, temp_t3_2 + 8);
+    temp_v0_2 = _decodeChunk(arg0, M2C_FIELD(arg0, u32 *, 0x18), 0x6C0, arg2, temp_t3_2 + 8);
     M2C_FIELD(temp_v0_2, s32 *, 0) = 0x02000800;
     M2C_FIELD(temp_v0_2, s32 *, 4) = temp_s0;
     var_s7 = 0;
@@ -66,30 +66,30 @@ void *func_80093970(void *arg0, s32 arg2, s32 arg4) {
                 var_s5 = var_s6;
                 var_s6 = temp_v0_4;
             } else {
-                var_t3 = func_80094100(arg0, temp_s3, var_s6, arg2, var_t3);
+                var_t3 = _loadBuffer(arg0, temp_s3, var_s6, arg2, var_t3);
             }
             temp_v1 = M2C_FIELD(temp_s1, s16 *, 8);
-            var_t3 = func_80093EE8(arg0, temp_s1, var_s5, arg2, var_t3);
+            var_t3 = alRaw16Pull(arg0, temp_s1, var_s5, arg2, var_t3);
             if (temp_v1 != 0) {
                 M2C_FIELD(var_t3, s32 *, 0) = (s32) ((temp_v1 & 0xFFFF) | 0x0C000000);
                 M2C_FIELD(var_t3, s32 *, 4) = (s32) ((var_s6 << 0x10) | (var_s5 & 0xFFFF));
                 var_t3 += 8;
                 if ((M2C_FIELD(temp_s1, s32 *, 0x24) == 0) && (M2C_FIELD(temp_s1, void **, 0x20) == NULL)) {
-                    var_t3 = func_80094270(arg0, temp_fp, var_s5, arg2, var_t3);
+                    var_t3 = _decodeChunk(arg0, temp_fp, var_s5, arg2, var_t3);
                 }
             }
             temp_v0_5 = M2C_FIELD(temp_s1, s16 *, 0xA);
             if (temp_v0_5 != 0) {
                 M2C_FIELD(var_t3, s32 *, 0) = (s32) ((temp_v0_5 & 0xFFFF) | 0x0C000000);
                 M2C_FIELD(var_t3, s32 *, 4) = (s32) ((var_s5 << 0x10) | (var_s6 & 0xFFFF));
-                var_t3 = func_80094270(arg0, temp_s3, var_s6, arg2, var_t3 + 8);
+                var_t3 = _decodeChunk(arg0, temp_s3, var_s6, arg2, var_t3 + 8);
             }
             temp_a0_3 = M2C_FIELD(temp_s1, void **, 0x20);
             if (temp_a0_3 != NULL) {
-                var_t3 = func_800943E0(temp_a0_3, var_s5, arg2, var_t3);
+                var_t3 = _loadOutputBuffer(temp_a0_3, var_s5, arg2, var_t3);
             }
             if (M2C_FIELD(temp_s1, s32 *, 0x24) == 0) {
-                var_t3 = func_80094270(arg0, temp_fp, var_s5, arg2, var_t3);
+                var_t3 = _decodeChunk(arg0, temp_fp, var_s5, arg2, var_t3);
             }
             temp_v0_6 = M2C_FIELD(temp_s1, s16 *, 0xC);
             if (temp_v0_6 != 0) {
@@ -115,14 +115,14 @@ void *func_80093970(void *arg0, s32 arg2, s32 arg4) {
     return var_t3 + 8;
 }
 
-s32 func_80093CE4(s32 *arg0, s32 arg1, s32 arg2) {
+s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 1) {
         *arg0 = arg2;
     }
     return 0;
 }
 
-s32 func_80093CF8(void *arg0, s32 arg1, s32 *arg2) {
+s32 alFxParamHdl(void *arg0, s32 arg1, s32 *arg2) {
     f64 var_ft0;
     s16 *temp_v0;
     s32 temp_a1;
@@ -175,14 +175,14 @@ s32 func_80093CF8(void *arg0, s32 arg1, s32 *arg2) {
         temp_v0 = M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x20)), s16 **, 0x20);
         if (temp_v0 != NULL) {
             *temp_v0 = (s16) temp_a2;
-            func_80091430(M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x20)), s32 *, 0x20), temp_a1, temp_a2, temp_a3_2);
+            init_lpfilter(M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x20)), s32 *, 0x20), temp_a1, temp_a2, temp_a3_2);
         }
         break;
     }
     return 0;
 }
 
-void *func_80093EE8(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
+void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
     f32 temp_fs0;
     f32 temp_fv0;
     s32 temp_a1;
@@ -197,7 +197,7 @@ void *func_80093EE8(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
 
     if (M2C_FIELD(arg1, void **, 0x24) != NULL) {
         temp_s0 = M2C_FIELD(arg1, s32 *, 4) - M2C_FIELD(arg1, s32 *, 0);
-        temp_fs0 = (f32) (1.0 - (f64) ((f32) (s32) ((func_8009447C(arg1, arg3) / (f32) temp_s0) * 32768.0f) / 32768.0f));
+        temp_fs0 = (f32) (1.0 - (f64) ((f32) (s32) ((_getRateRS(arg1, arg3) / (f32) temp_s0) * 32768.0f) / 32768.0f));
         temp_v0 = M2C_FIELD(arg1, void **, 0x24);
         temp_fv0 = M2C_FIELD(temp_v0, f32 *, 0x20) + (temp_fs0 * (f32) arg3);
         temp_fv1 = (s32) temp_fv0;
@@ -205,7 +205,7 @@ void *func_80093EE8(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
         temp_a1 = M2C_FIELD(arg0, s32 *, 0x18) + ((M2C_FIELD(arg1, s32 *, 0x18) - M2C_FIELD(arg1, s32 *, 4)) * 2);
         temp_a3 = (s32) (temp_a1 & 7) >> 1;
         temp_s0_2 = temp_a3 * 2;
-        temp_v0_2 = func_80094100(arg0, temp_a1 - temp_s0_2, 0x280, temp_fv1 + temp_a3, arg4);
+        temp_v0_2 = _loadBuffer(arg0, temp_a1 - temp_s0_2, 0x280, temp_fv1 + temp_a3, arg4);
         M2C_FIELD(temp_v0_2, s32 *, 0) = (s32) (temp_s0_2 | 0x08000280);
         M2C_FIELD(temp_v0_2, s32 *, 4) = (s32) ((arg2 << 0x10) | ((arg3 * 2) & 0xFFFF));
         temp_s3 = temp_v0_2 + 8;
@@ -215,12 +215,12 @@ void *func_80093EE8(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
         M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), s32 *, 0x24) = 0;
         M2C_FIELD(arg1, s32 *, 0x18) = (s32) (M2C_FIELD(arg1, s32 *, 0x18) + (temp_fv1 - arg3));
     } else {
-        var_s3 = func_80094100(arg0, M2C_FIELD(arg0, s32 *, 0x18) - (M2C_FIELD(arg1, s32 *, 4) * 2), arg2, arg3, arg4);
+        var_s3 = _loadBuffer(arg0, M2C_FIELD(arg0, s32 *, 0x18) - (M2C_FIELD(arg1, s32 *, 4) * 2), arg2, arg3, arg4);
     }
     return var_s3;
 }
 
-void *func_80094100(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
+void *_loadBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
     s32 temp_a3;
     s32 temp_s0;
     s32 temp_v0_2;
@@ -275,7 +275,7 @@ void *func_80094100(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
     return var_s5 + 8;
 }
 
-void *func_80094270(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
+void *_decodeChunk(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
     s32 temp_fp;
     s32 temp_s1;
     s32 temp_v1;
@@ -327,7 +327,7 @@ void *func_80094270(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
     return var_s5;
 }
 
-void *func_800943E0(void *arg0, s16 arg1, s32 arg2, void *arg3) {
+void *_loadOutputBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3) {
     s32 temp_a1;
     s32 temp_a2;
     u32 temp_a1_2;
@@ -345,7 +345,7 @@ void *func_800943E0(void *arg0, s16 arg1, s32 arg2, void *arg3) {
     return arg3 + 0x18;
 }
 
-f32 func_8009447C(void *arg0, s32 arg1) {
+f32 _getRateRS(void *arg0, s32 arg1) {
     f32 var_ft0;
     f32 var_fv1;
     f64 temp_ft0;

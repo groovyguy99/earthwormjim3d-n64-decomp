@@ -3,9 +3,9 @@
 #include "m2c_macros.h"
 s32 osVirtualToPhysical(s32);                       /* extern */
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093550", func_80093550);
+INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alSavePull);
 
-s32 func_80093690(void *arg0, s32 arg1, s32 arg2)
+s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2)
 {
   s32 new_var;
   s32 temp_v0;
@@ -19,6 +19,6 @@ s32 func_80093690(void *arg0, s32 arg1, s32 arg2)
   return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093550", func_800936C0);
+INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alResamplePull);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093550", func_800938AC);
+INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alLoadParam);

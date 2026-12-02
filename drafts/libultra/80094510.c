@@ -1,10 +1,10 @@
 #include "common.h"
 
-M2C_UNK func_80094760();                            /* extern */
-M2C_UNK func_80094DA0();                            /* extern */
+M2C_UNK alSynNew();                            /* extern */
+M2C_UNK alSynDelete();                            /* extern */
 extern s32 D_800AF810;
 
-s32 func_80094510(void *arg0, s32 arg2, s32 arg4) {
+s32 alSynFreeVoice(void *arg0, s32 arg2, s32 arg4) {
     void *temp_a0;
     void *temp_v0;
     void *temp_v1;
@@ -27,7 +27,7 @@ s32 func_80094510(void *arg0, s32 arg2, s32 arg4) {
     return temp_v1 + 8;
 }
 
-s32 func_800945B8(void *arg0, s32 arg1, s32 arg2) {
+s32 alResampleParam(void *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {                                 /* irregular */
     case 6:
         M2C_FIELD(arg0, s32 *, 0x14) = arg2;
@@ -39,21 +39,21 @@ s32 func_800945B8(void *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-void func_800945E0(s32 arg0) {
+void alInit(s32 arg0) {
     if (D_800AF810 == 0) {
         D_800AF810 = arg0;
-        func_80094760();
+        alSynNew();
     }
 }
 
-void func_8009460C(void) {
+void alClose(void) {
     if (D_800AF810 != 0) {
-        func_80094DA0();
+        alSynDelete();
         D_800AF810 = 0;
     }
 }
 
-void func_8009463C(void *arg0, void **arg1) {
+void alLink(void *arg0, void **arg1) {
     void *temp_v0;
 
     M2C_FIELD(arg0, void ***, 4) = arg1;
@@ -65,7 +65,7 @@ void func_8009463C(void *arg0, void **arg1) {
     *arg1 = arg0;
 }
 
-void func_8009465C(void *arg0) {
+void alUnlink(void *arg0) {
     void **temp_v1_2;
     void *temp_v1;
 

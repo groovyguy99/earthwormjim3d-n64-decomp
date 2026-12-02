@@ -15,7 +15,7 @@ s32 osGetThreadPri(M2C_UNK);                         /* extern */
 M2C_UNK osSetThreadPri(M2C_UNK, s32);                /* extern */
 M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
 s32 __osDisableInt();                                /* extern */
-void func_800907FC();                               /* static */
+void osReadHost();                               /* static */
 extern s32 D_800AF500;
 extern M2C_UNK *D_800AF504;
 extern M2C_UNK *D_800AF508;
@@ -36,14 +36,14 @@ extern M2C_UNK D_800CCBD0;
 extern M2C_UNK D_800CCBE8;
 extern M2C_UNK D_800E0328;
 extern s32 D_A430000C;
-extern M2C_UNK func_800908E0;
+extern M2C_UNK __osPiRawStartDma;
 extern M2C_UNK osEPiRawStartDma;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80090590", osSetIntMask);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80090590", osCreatePiManager);
 
-void func_800907FC(void) {
+void osReadHost(void) {
     M2C_UNK sp10;
     s32 var_s0;
 
