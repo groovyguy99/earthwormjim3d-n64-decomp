@@ -50,7 +50,23 @@ void func_8003D7CC(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D830);
+void func_8003D830(void *arg0) {
+    s32 temp_a0;
+    s32 var_s0;
+    u8 temp_v0;
+
+    if (arg0 != NULL) {
+        var_s0 = 0;
+        if (M2C_FIELD(arg0, s32 *, 0x178) != 0) {
+            do {
+                temp_v0 = func_80037904(3, var_s0 & 0xFFFF);
+                temp_a0 = var_s0 * 8;
+                var_s0 += 1;
+                *(u8 *)(temp_a0 + M2C_FIELD(arg0, s32 *, 0x178)) = temp_v0;
+            } while (var_s0 < 0x88);
+        }
+    }
+}
 
 void func_8003D894(void *arg0, s32 arg1) {
     s32 temp_a1;
