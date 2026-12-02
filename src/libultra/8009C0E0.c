@@ -14,7 +14,16 @@ INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __osSetFpcCsr);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __osSetSR);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __rmonIOflush);
+extern s32 __osRdbSend(u8 *, u32, s32);
+
+void __rmonIOflush(u8 *buf) {
+    u32 sent = 0;
+    volatile s32 unused = 0;
+    u8 *p = buf;
+    while (sent < 0x1B0) {
+        sent += __osRdbSend(p + sent, 0x1B0 - sent, 2);
+    }
+}
 
 void __rmonIOgetc(void) {
     s32 sp10;
@@ -24,7 +33,6 @@ void __rmonIOgetc(void) {
     } while (n <= 0);
 }
 
-extern s32 __osRdbSend(u8 *, u32, s32);
 
 void __rmonIOputw(u32 word) {
     s32 sent = 0;
