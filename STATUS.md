@@ -28,3 +28,9 @@ WSL Ubuntu installed but **needs a Windows reboot**. Compilers are Linux-only.
 3. Matching loop per unit, smallest functions first: replace INCLUDE_ASM with the draft,
    iterate with diff.py / permuter until identical, `make check`, commit.
 4. Identify and rename libultra functions; match against the SDK source version in use.
+
+## 2026-12-01 progress
+- Compiler identified: KMC GCC 2.7.2, -O2 (-G0 -mips3 -mgp32 -mfp32). EGCS ruled out (43 vs 72 exact draft matches).
+- 72 functions matched and in src/ (make check OK). 2 more (func_800A1B50, func_800A1CE0 libultra) match only at -O1.
+- Tools: tools/scan_configs.py (bulk draft matcher), tools/apply_matches.py, tools/trymatch.py --show.
+- Docker: start Docker Desktop, never start containers windows/windows-vpn (PC-Free).
