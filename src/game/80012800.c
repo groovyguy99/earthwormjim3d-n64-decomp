@@ -108,7 +108,6 @@ M2C_UNK func_80096C00(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_800A1A80(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
 f64 func_800A2190(f64, f32, f32);                   /* extern */
 void func_80017660(f32 **arg0, f32 **arg1);         /* static */
-void func_80017FD8(f32 **arg0, f32 **);             /* static */
 void func_80017FFC(f32 **arg0, f32 **);             /* static */
 void func_800180A4(f32 **arg0, f32 **);             /* static */
 void func_80018148(f32 **arg0, f32 **arg1);         /* static */
@@ -272,7 +271,10 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", func_800174DC);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80017660);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80017FD8);
+void func_80017FD8(f32 **arg0) {
+    M2C_FIELD(*arg0, u8 *, 0x138) = 0xFF;
+    func_80000D4C();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", func_80017FFC);
 

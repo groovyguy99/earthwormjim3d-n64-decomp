@@ -87,7 +87,11 @@ s32 func_8004031C(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_8004032C);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_800403EC);
+s32 func_800403EC(s32 arg0, s32 arg1, s32 *arg2) {
+    func_80074BD8(&D_800D3720, *arg2);
+    func_8007289C(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", func_80040448);
 

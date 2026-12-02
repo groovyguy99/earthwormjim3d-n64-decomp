@@ -12,21 +12,30 @@ os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from scan_configs import split_draft
 
-ap = argparse.ArgumentParser()
-ap.add_argument("json")
-ap.add_argument("--config", default="kmc:-O2")
-args = ap.parse_args()
-pad_path = args.json.replace(".json", "_pad.json")
-padded = set(json.load(open(pad_path))) if os.path.exists(pad_path) else set()
-fx_path = args.json.replace(".json", "_fixed.json")
-FIXED = json.load(open(fx_path)) if os.path.exists(fx_path) else {}
-matched = {n for n, v in json.load(open(args.json)).items() if args.config in v}
-
 drafts = {}
-for path in glob.glob("drafts/**/*.c", recursive=True):
-    header, funcs = split_draft(open(path).read())
-    for name, body in funcs:
-        drafts[name] = (FIXED.get(name, header), body)
+padded = set()
+
+
+def load(argv=None):
+    global args, padded, FIXED, matched
+    ap = argparse.ArgumentParser()
+    ap.add_argument("json")
+    ap.add_argument("--config", default="kmc:-O2")
+    args = ap.parse_args(argv)
+    _load()
+
+
+def _load():
+    global padded, FIXED, matched
+    pad_path = args.json.replace(".json", "_pad.json")
+    padded = set(json.load(open(pad_path))) if os.path.exists(pad_path) else set()
+    fx_path = args.json.replace(".json", "_fixed.json")
+    FIXED = json.load(open(fx_path)) if os.path.exists(fx_path) else {}
+    matched = {n for n, v in json.load(open(args.json)).items() if args.config in v}
+    for path in glob.glob("drafts/**/*.c", recursive=True):
+        header, funcs = split_draft(open(path).read())
+        for name, body in funcs:
+            drafts[name] = (FIXED.get(name, header), body)
 
 import subprocess
 
@@ -108,8 +117,11 @@ def compiles(path):
     return r.returncode == 0
 
 
-total = 0
-for path in sorted(glob.glob("src/**/*.c", recursive=True)):
+
+def main():
+  load()
+  total = 0
+  for path in sorted(glob.glob("src/**/*.c", recursive=True)):
     txt = open(path).read()
     names = [n for n in re.findall(r'^INCLUDE_ASM\("[^"]+", (\w+)\);$', txt, re.M) if n in matched and n in drafts]
     if not names:
@@ -128,4 +140,8 @@ for path in sorted(glob.glob("src/**/*.c", recursive=True)):
         open(path, "w").write(cur)
     total += len(good)
     print(f"{path}: {len(good)}/{len(names)} functions", flush=True)
-print("applied", total)
+  print("applied", total)
+
+
+if __name__ == "__main__":
+    main()

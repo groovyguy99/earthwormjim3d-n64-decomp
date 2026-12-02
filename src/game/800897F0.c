@@ -451,7 +451,9 @@ void *func_8008E730(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E744);
+s32 func_8008E744(s32 arg0, s32 arg1) {
+    return arg1 + 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E74C);
 
@@ -460,7 +462,9 @@ s32 func_8008E794(void *arg0, s32 arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E7A0);
+s32 func_8008E7A0(s32 arg0, s32 arg1) {
+    return arg1 + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E7A8);
 
