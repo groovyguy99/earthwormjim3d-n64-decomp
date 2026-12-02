@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 s32 osVirtualToPhysical(s32);                       /* extern */
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alSavePull);
+INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alMainBusPull);
 
 s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2)
 {

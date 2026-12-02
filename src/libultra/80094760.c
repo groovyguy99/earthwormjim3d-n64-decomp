@@ -17,7 +17,7 @@ M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
 M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
-M2C_UNK alAuxBusPull(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK alFxFilterInit(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */

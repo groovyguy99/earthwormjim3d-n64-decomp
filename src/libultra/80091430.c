@@ -10,19 +10,19 @@ extern M2C_UNK D_800AF678;
 extern M2C_UNK D_800AF6A0;
 extern M2C_UNK D_800AF6C8;
 extern M2C_UNK alFxPull;
+extern M2C_UNK alFxFilterInit;
 extern M2C_UNK alAuxBusPull;
-extern M2C_UNK alMainBusPull;
 extern M2C_UNK alAuxBusParam;
 extern M2C_UNK alEnvmixerPull;
 extern M2C_UNK alEnvmixerParam;
-extern M2C_UNK alSavePull;
+extern M2C_UNK alMainBusPull;
 extern M2C_UNK alMainBusParam;
 extern M2C_UNK alResamplePull;
 extern M2C_UNK alLoadParam;
 extern M2C_UNK alAdpcmPull;
 extern M2C_UNK alSaveParam;
 extern M2C_UNK alFxParamHdl;
-extern M2C_UNK alSynFreeVoice;
+extern M2C_UNK alSavePull;
 extern M2C_UNK alResampleParam;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", init_lpfilter);
@@ -54,7 +54,7 @@ void alResampleNew(void *arg0, M2C_UNK arg1) {
 }
 
 void alLoadNew(s32 *arg0, s32 (*arg1)(void *), s32 arg2) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alFxPull, &alAuxBusPull, 0);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alFxPull, &alFxFilterInit, 0);
     arg0[5] = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
     arg0[6] = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
     arg0[12] = arg1(arg0 + 13);
@@ -76,21 +76,21 @@ void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
 }
 
 void alSaveNew(s32 *arg0, s32 arg1, s32 arg2) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alMainBusPull, &alAuxBusParam, 6);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alAuxBusPull, &alAuxBusParam, 6);
     arg0[5] = 0;
     arg0[6] = arg2;
     arg0[7] = arg1;
 }
 
 void alAuxBusNew(s32 *arg0, s32 arg1, s32 arg2) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alSavePull, &alMainBusParam, 7);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alMainBusPull, &alMainBusParam, 7);
     arg0[5] = 0;
     arg0[6] = arg2;
     arg0[7] = arg1;
 }
 
 void alMainBusNew(s32 *arg0) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alSynFreeVoice, &alResampleParam, 3);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alSavePull, &alResampleParam, 3);
     arg0[5] = 0;
     arg0[6] = 1;
 }

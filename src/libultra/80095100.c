@@ -1,10 +1,52 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-void *__allocParam();                              /* extern */
+
+typedef struct { u32 w0; u32 w1; } AlAcmd;
+typedef struct AlFilter {
+    struct AlFilter *source;
+    AlAcmd *(*handler)(void *, s16 *, s32, s32, AlAcmd *);
+    s32 (*setParam)(void *, s32, void *);
+} AlFilter;
+typedef struct AlParam {
+    struct AlParam *next;
+    s32 delta;
+    s16 type;
+    s16 unity;
+    union { f32 f; s32 i; void *p; } data;
+} AlParam;
+typedef struct {
+    u8 pad[0xC];
+    AlFilter *envMixer;
+    u8 pad2[0xD8 - 0x10];
+    s32 offset;
+} AlPVoice;
+typedef struct {
+    u8 pad[8];
+    AlPVoice *pvoice;
+    u8 pad2[0x1A - 0xC];
+    s16 unityPitch;
+} AlVoice;
+typedef struct {
+    u8 pad[0x1C];
+    s32 paramSamples;
+} AlSynth;
+extern AlParam *__allocParam(void);
 s32 _timeToSamples(void *, M2C_UNK, s32);            /* extern */
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095100", alSynSetPitch);
+void alSynSetPitch(AlSynth *synth, AlVoice *v, f32 pitch) {
+    AlParam *update;
+    if (v->pvoice) {
+        update = __allocParam();
+        if (update) {
+            update->delta = synth->paramSamples + v->pvoice->offset;
+            update->type = 7;
+            update->data.f = pitch;
+            update->next = 0;
+            (*v->pvoice->envMixer->setParam)(v->pvoice->envMixer, 3, update);
+        }
+    }
+}
 
 void alSynSetVol(void *arg0, void *arg1, s16 arg2, M2C_UNK arg3)
 {

@@ -2,7 +2,7 @@
 
 s32 osVirtualToPhysical(s32);                       /* extern */
 
-void *alSavePull(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3, void *arg4) {
+void *alMainBusPull(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3, void *arg4) {
     s32 sp1C;
     s32 temp_v1;
     s32 var_s1;

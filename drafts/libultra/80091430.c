@@ -9,19 +9,19 @@ extern M2C_UNK D_800AF678;
 extern M2C_UNK D_800AF6A0;
 extern M2C_UNK D_800AF6C8;
 extern M2C_UNK alFxPull;
+extern M2C_UNK alFxFilterInit;
 extern M2C_UNK alAuxBusPull;
-extern M2C_UNK alMainBusPull;
 extern M2C_UNK alAuxBusParam;
 extern M2C_UNK alEnvmixerPull;
 extern M2C_UNK alEnvmixerParam;
-extern M2C_UNK alSavePull;
+extern M2C_UNK alMainBusPull;
 extern M2C_UNK alMainBusParam;
 extern M2C_UNK alResamplePull;
 extern M2C_UNK alLoadParam;
 extern M2C_UNK alAdpcmPull;
 extern M2C_UNK alSaveParam;
 extern M2C_UNK alFxParamHdl;
-extern M2C_UNK alSynFreeVoice;
+extern M2C_UNK alSavePull;
 extern M2C_UNK alResampleParam;
 
 void init_lpfilter(void *arg0) {
@@ -213,7 +213,7 @@ void alResampleNew(void *arg0, M2C_UNK arg1) {
 }
 
 void alLoadNew(void *arg0, s32 (*arg1)(void *), M2C_UNK arg2) {
-    alFilterNew(&alFxPull, &alAuxBusPull, 0);
+    alFilterNew(&alFxPull, &alFxFilterInit, 0);
     M2C_FIELD(arg0, void **, 0x14) = alHeapDBAlloc(0, 0, arg2, 1U, 0x20);
     M2C_FIELD(arg0, void **, 0x18) = alHeapDBAlloc(0, 0, arg2, 1U, 0x20);
     M2C_FIELD(arg0, s32 *, 0x30) = arg1(arg0 + 0x34);
@@ -235,21 +235,21 @@ void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
 }
 
 void alSaveNew(void *arg0, s32 arg1, s32 arg2) {
-    alFilterNew(&alMainBusPull, &alAuxBusParam, 6);
+    alFilterNew(&alAuxBusPull, &alAuxBusParam, 6);
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = arg2;
     M2C_FIELD(arg0, s32 *, 0x1C) = arg1;
 }
 
 void alAuxBusNew(void *arg0, s32 arg1, s32 arg2) {
-    alFilterNew(&alSavePull, &alMainBusParam, 7);
+    alFilterNew(&alMainBusPull, &alMainBusParam, 7);
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = arg2;
     M2C_FIELD(arg0, s32 *, 0x1C) = arg1;
 }
 
 void alMainBusNew(void *arg0) {
-    alFilterNew(&alSynFreeVoice, &alResampleParam, 3);
+    alFilterNew(&alSavePull, &alResampleParam, 3);
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = 1;
 }

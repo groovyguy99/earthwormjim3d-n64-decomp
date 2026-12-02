@@ -1,11 +1,53 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+typedef struct { u32 w0; u32 w1; } AlAcmd;
+typedef struct AlFilter {
+    struct AlFilter *source;
+    AlAcmd *(*handler)(void *, s16 *, s32, s32, AlAcmd *);
+    s32 (*setParam)(void *, s32, void *);
+} AlFilter;
+typedef struct AlParam {
+    struct AlParam *next;
+    s32 delta;
+    s16 type;
+    s16 unity;
+    union { f32 f; s32 i; void *p; } data;
+} AlParam;
+typedef struct {
+    u8 pad[0xC];
+    AlFilter *envMixer;
+    u8 pad2[0xD8 - 0x10];
+    s32 offset;
+} AlPVoice;
+typedef struct {
+    u8 pad[8];
+    AlPVoice *pvoice;
+    u8 pad2[0x1A - 0xC];
+    s16 unityPitch;
+} AlVoice;
+typedef struct {
+    u8 pad[0x1C];
+    s32 paramSamples;
+} AlSynth;
+extern AlParam *__allocParam(void);
+typedef struct { AlFilter filter; u8 pad[0x14 - sizeof(AlFilter)]; s32 dramout; } AlSave;
 M2C_UNK alSynNew();                            /* extern */
 M2C_UNK alSynDelete();                            /* extern */
 extern s32 D_800AF810;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094510", alSynFreeVoice);
+AlAcmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, AlAcmd *p) {
+    AlAcmd *ptr;
+    AlSave *f = (AlSave *)filter;
+    AlFilter *source = f->filter.source;
+    ptr = (*source->handler)(source, outp, outCount, sampleOffset, p);
+    { AlAcmd *_a = ptr++; _a->w0 = 0x08000000; _a->w1 = (u16)(outCount << 1); }
+    { AlAcmd *_a = ptr++; _a->w0 = 0x0D000000; _a->w1 = 0x04400580; }
+    { AlAcmd *_a = ptr++; _a->w0 = 0x08000000; _a->w1 = (u16)(outCount << 2); }
+    { AlAcmd *_a = ptr++; _a->w0 = 0x06000000; _a->w1 = f->dramout; }
+    return ptr;
+}
 
 s32 alResampleParam(s32 *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {

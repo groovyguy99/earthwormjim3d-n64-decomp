@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80092770", alMainBusPull);
+INCLUDE_ASM("asm/nonmatchings/libultra/80092770", alAuxBusPull);
 
 s32 alAuxBusParam(s32 *arg0, s32 arg1, s32 arg2) {
     s32 *buf = (s32 *)arg0[7];

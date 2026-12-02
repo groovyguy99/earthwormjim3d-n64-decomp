@@ -4,7 +4,7 @@ M2C_UNK alSynNew();                            /* extern */
 M2C_UNK alSynDelete();                            /* extern */
 extern s32 D_800AF810;
 
-s32 alSynFreeVoice(void *arg0, s32 arg2, s32 arg4) {
+s32 alSavePull(void *arg0, s32 arg2, s32 arg4) {
     void *temp_a0;
     void *temp_v0;
     void *temp_v1;

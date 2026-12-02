@@ -318,7 +318,7 @@ block_30:
     return var_s3;
 }
 
-void alAuxBusPull(void *arg0, s32 arg1, s32 *arg2) {
+void alFxFilterInit(void *arg0, s32 arg1, s32 *arg2) {
     s32 *temp_a0;
     s32 *temp_v0;
     s32 *temp_v0_2;

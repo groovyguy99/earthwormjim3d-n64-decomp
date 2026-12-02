@@ -6,7 +6,7 @@ M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
 M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
-M2C_UNK alAuxBusPull(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK alFxFilterInit(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
@@ -70,7 +70,7 @@ void alSynNew(void *arg0, void *arg1) {
             M2C_FIELD(var_s2, s32 *, 8) = 0;
             temp_s0 = var_s2 + 0x10;
             alLoadNew(temp_s0, M2C_FIELD(arg0, s32 *, 0x24), temp_s6);
-            alAuxBusPull(temp_s0, 1, 0);
+            alFxFilterInit(temp_s0, 1, 0);
             temp_s1 = var_s2 + 0x58;
             alEnvmixerNew(temp_s1, temp_s6);
             alLoadParam(temp_s1, 1, temp_s0);

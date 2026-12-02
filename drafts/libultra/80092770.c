@@ -1,6 +1,6 @@
 #include "common.h"
 
-void *alMainBusPull(void *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK arg3, void *arg4) {
+void *alAuxBusPull(void *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK arg3, void *arg4) {
     s32 temp_v1;
     s32 var_s1;
     void **var_s0;
