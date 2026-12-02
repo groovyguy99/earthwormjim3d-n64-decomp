@@ -2,6 +2,15 @@
 
 #include "m2c_macros.h"
 
+extern s16 D_800E03E0;
+extern s8 D_800E03E2;
+extern s32 D_800E03E4;
+extern s16 D_800E03E8;
+extern u8 D_800D9C7C;
+extern s32 D_800D9C80;
+
+void text_draw(s32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5);
+
 extern f32 D_800D3C00;
 extern f32 D_800D3BF0;
 extern f32 D_800D3BEC;
@@ -13,17 +22,11 @@ extern s8 D_800D3C10;
 extern s32 D_800A9CB8;
 
 extern s16 D_800D9CF4;
-extern s8 D_800D9C7C;
-extern s32 D_800D9C80;
-extern s16 D_800E03E8;
-extern s32 D_800E03E4;
 extern f32 D_800E03F4;
-extern u8 D_800E03E2;
 extern void * D_800AF154;
 extern void * D_800AF148;
 extern f32 D_800E03F0;
 extern f32 D_800E03EC;
-extern u16 D_800E03E0;
 extern u8 D_800AF161;
 extern u8 D_800D3720;
 void *model_table_lookup(s32);                           /* extern */
@@ -74,7 +77,9 @@ INCLUDE_ASM("asm/nonmatchings/game/8003DA40", text_measure_width);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw_item);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw_text);
+void menu_draw_text(s32 arg0, s32 arg1) {
+    text_draw(arg0, 0.7f, 1.0f, 0x80A0, 0x46, arg1 + 0x14);
+}
 
 void level_get_hazard(void) {
     D_800D9C7C = 1;
@@ -89,7 +94,14 @@ s32 menu_stub(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", level_reset_flags);
+void level_reset_flags(void) {
+    D_800E03E2 = 1;
+    D_800E03E0 = 2;
+    D_800E03E8 = -1;
+    D_800E03E4 = 0;
+    D_800D9C7C = 1;
+    D_800D9C80 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw);
 

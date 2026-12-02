@@ -64,6 +64,10 @@ for n in names:
     for h in helpers:
         pre = pre.replace(h, "")
     decls = [l.strip() for l in pre.splitlines() if l.strip() and not l.startswith("//")]
+    _old = open(srcs[n]).read()
+    decls = [d for d in decls if not (d.startswith("typedef") and
+             re.search(r"(\w+)\s*;\s*$", d) and
+             re.search(r"\}\s*%s\s*;" % re.search(r"(\w+)\s*;\s*$", d).group(1), _old))]
     body = "\n\n".join([h.replace("static inline", "static __inline__") for h in helpers]
                        + [txt[m.start():].strip()])
     ro = late_rodata(n)

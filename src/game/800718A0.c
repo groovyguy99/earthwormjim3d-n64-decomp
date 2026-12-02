@@ -40,7 +40,8 @@ extern void *D_800AF154;
 extern M2C_UNK D_800BD31C;
 extern s32 D_800C63A0;
 extern M2C_UNK D_800D3720;
-extern M2C_UNK D_800D3728;
+typedef struct { s32 x0; s32 x4; u8 pad[0x20]; } SfxVoiceGL;
+extern SfxVoiceGL D_800D3728[];
 extern M2C_UNK D_800D372C;
 extern M2C_UNK D_800D3738;
 extern s32 D_800D373C;
@@ -53,7 +54,16 @@ extern u16 D_80100768;
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_stop);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_get_listener);
+s32 sfx_get_listener(void) {
+    s32 n = 0;
+    s32 i;
+    for (i = 0; i < 10; i++) {
+        if (D_800D3728[i].x0 != 0) {
+            n += D_800D3728[i].x4 != 0;
+        }
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_alloc);
 
