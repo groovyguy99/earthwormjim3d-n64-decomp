@@ -68,6 +68,12 @@ def apply_one(name):
     text = orig.replace("\r\n", "\n")
     man = open(f"work/manual/{name}.c").read().replace("\r\n", "\n")
     prelude, body = split_manual(man, name)
+    # drop prelude lines/blocks already present in the unit (e.g. shared header)
+    kept = []
+    for block in re.split(r"\n(?=\S)", prelude):
+        if block.strip() and block.strip() not in text:
+            kept.append(block)
+    prelude = "\n".join(kept)
     names = declared_names(prelude)
     out = []
     for line in text.split("\n"):

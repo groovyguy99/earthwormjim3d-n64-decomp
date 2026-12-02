@@ -53,7 +53,19 @@ void alSynSetPan(AlSynth *synth, AlVoice *v, u8 pan) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095250", alSynSetFXMix);
+void alSynSetFXMix(AlSynth *synth, AlVoice *v, u8 fxmix) {
+    AlParam *update;
+    if (v->pvoice) {
+        update = __allocParam();
+        if (update) {
+            update->delta = synth->paramSamples + v->pvoice->offset;
+            update->type = 12;
+            update->data.i = fxmix;
+            update->next = 0;
+            (*v->pvoice->envMixer->setParam)(v->pvoice->envMixer, 3, update);
+        }
+    }
+}
 
 s32 alSynAllocFX(void *arg0, s16 arg1, M2C_UNK arg2, M2C_UNK arg3) {
     s32 temp_a2;
