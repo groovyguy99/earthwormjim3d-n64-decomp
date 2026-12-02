@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008F110", amDmaInit);
-
 typedef struct AmDmaBuf {
     struct AmDmaBuf *prev;
     struct AmDmaBuf *next;
@@ -21,6 +19,36 @@ extern void *D_800D8F78;
 extern u32 D_800E1AA4;
 extern s32 osRecvMesg(void *, void **, s32);
 extern s32 osPiStartDma(void *, AmIoMsg *, s32);
+extern AmDmaBuf *D_800CB3E8;
+extern void **D_800CB3F0;
+extern void *osCartRomInit(void);
+extern void *amMalloc(s32);
+extern void amBzero(void *, s32, s32);
+extern void osCreateMesgQueue(void *, void **, s32);
+extern void *amDmaFrameReset(void);
+
+void *amDmaInit(s32 n, s32 size) {
+    s32 i;
+    D_800CB414 = osCartRomInit();
+    D_800CB3EC = amMalloc(n * 2 * sizeof(AmIoMsg));
+    D_800CB3F0 = amMalloc(n * 2 * sizeof(void *));
+    D_800CB3E8 = amMalloc(n * sizeof(AmDmaBuf));
+    amBzero(D_800CB3E8, 0, n * sizeof(AmDmaBuf));
+    for (i = 0; i < n - 1; i++) {
+        D_800CB3E8[i].next = &D_800CB3E8[i] + 1;
+        D_800CB3E8[i].next->prev = &D_800CB3E8[i];
+        D_800CB3E8[i].ptr = amMalloc(size);
+        D_800CB3E8[i].startAddr = -1;
+    }
+    D_800CB3E8[i].ptr = amMalloc(size);
+    D_800CB3E8[i].startAddr = -1;
+    D_800CB3F4 = size;
+    D_800CB3F8 = 0;
+    D_800CB3E0 = 0;
+    D_800CB3E4 = D_800CB3E8;
+    osCreateMesgQueue(D_800CB3FC, D_800CB3F0, n * 2);
+    return amDmaFrameReset;
+}
 
 void __amHandleDoneMsg(void) {
     void *msg;
