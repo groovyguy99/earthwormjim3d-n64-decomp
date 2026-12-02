@@ -46,7 +46,26 @@ void __scYield(void *arg0);                     /* static */
 extern s32 D_800AF864;
 extern s32 D_800AF868;
 extern s32 D_800AF86C;
-extern M2C_UNK D_800AF8D0;
+extern u8 D_800AF8D0[];
+typedef struct {
+    s16 retraceMsg;
+    u8 pad0[0x1E];
+    s16 prenmiMsg;
+    u8 pad1[0x1E];
+    u8 interruptQ[0x18];
+    void *intBuf[8];
+    u8 cmdQ[0x18];
+    void *cmdMsgBuf[8];
+    u8 thread[0x1B0];
+    void *clientList;
+    void *audioListHead;
+    void *gfxListHead;
+    void *audioListTail;
+    void *gfxListTail;
+    void *curRSPTask;
+    void *curRDPTask;
+    s32 frameCount;
+} ScCSched;
 typedef struct ScMClient { struct ScMClient *next; void *msgQ; } ScMClient;
 typedef struct {
     u8 pad0[0x20];
@@ -128,7 +147,29 @@ s32 __scTaskComplete(void *sc, ScTcTask *t);
 void __scExec(ScExSched *sc, ScExTask *sp, ScExTask *dp);
 s32 __scSchedule(ScSSched *sc, ScSTask **sp, ScSTask **dp, s32 availRCP);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", osCreateScheduler);
+void osCreateScheduler(ScCSched *sc, void *stack, s32 priority, u8 mode, u8 numFields) {
+    sc->curRSPTask = 0;
+    sc->curRDPTask = 0;
+    sc->clientList = 0;
+    sc->frameCount = 0;
+    sc->audioListHead = 0;
+    sc->gfxListHead = 0;
+    sc->audioListTail = 0;
+    sc->gfxListTail = 0;
+    sc->retraceMsg = 1;
+    sc->prenmiMsg = 4;
+    osCreateMesgQueue(&sc->interruptQ, sc->intBuf, 8);
+    osCreateMesgQueue(&sc->cmdQ, sc->cmdMsgBuf, 8);
+    osCreateViManager(0xFE);
+    osViSetMode(&D_800AF8D0[mode * 0x50]);
+    osViBlack(1);
+    osSetEventMesg(4, &sc->interruptQ, 0x29B);
+    osSetEventMesg(9, &sc->interruptQ, 0x29C);
+    osSetEventMesg(14, &sc->interruptQ, 0x29D);
+    osViSetEvent(&sc->interruptQ, 0x29A, numFields);
+    osCreateThread(&sc->thread, 4, __scMain, sc, stack, priority);
+    osStartThread(&sc->thread);
+}
 
 void osScAddClient(void *arg0, void *arg1, s32 arg2) {
     s32 temp_v0;
