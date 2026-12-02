@@ -8,7 +8,7 @@ M2C_UNK func_8008A844(f32 *);                       /* extern */
 M2C_UNK func_8008A84C();                            /* extern */
 M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK func_8008AF30(f32 *);                       /* extern */
-f32 func_80095B30(f32, u16, s16, s16);              /* extern */
+f32 sqrtf(f32, u16, s16, s16);              /* extern */
 M2C_UNK memcpy(s32, f32 *, s32);             /* extern */
 void func_8003594C(void *arg0, void *arg1, s32 arg2); /* static */
 void func_80036BE0(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4); /* static */

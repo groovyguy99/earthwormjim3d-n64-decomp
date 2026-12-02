@@ -1,2 +1,1 @@
 /* names gcc emits on its own (builtin fallbacks) */
-sqrtf = func_80095B30;

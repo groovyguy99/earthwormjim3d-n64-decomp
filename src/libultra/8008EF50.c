@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 func_8008EB80(M2C_UNK);                         /* extern */
+s32 amMalloc(M2C_UNK);                         /* extern */
 M2C_UNK osCreateMesgQueue(s32, s32, M2C_UNK);           /* extern */
 M2C_UNK osRecvMesg(s32, s16 **, M2C_UNK);        /* extern */
 M2C_UNK osSendMesg(s32, s32 *, M2C_UNK);         /* extern */
@@ -12,21 +12,21 @@ extern M2C_UNK D_800A3ED0;
 extern s32 D_800CB3D0;
 extern s32 D_800CB3D4;
 
-void func_8008EF50(s32 arg0) {
+void amGetOutputRate(s32 arg0) {
     D_800CB3D0 = arg0;
 }
 
-void func_8008EF60(void) {
+void amSchedInit(void) {
     s32 temp_v0;
 
-    temp_v0 = func_8008EB80(0x58);
+    temp_v0 = amMalloc(0x58);
     D_800CB3D4 = temp_v0;
     osCreateMesgQueue(temp_v0 + 8, temp_v0 + 0x20, 4);
     osCreateMesgQueue(D_800CB3D4 + 0x30, D_800CB3D4 + 0x48, 4);
     osScAddClient(D_800CB3D0, D_800CB3D4, D_800CB3D4 + 8);
 }
 
-void func_8008EFC8(void) {
+void amWaitFrame(void) {
     s16 *sp10;
 
     do {
@@ -35,4 +35,4 @@ void func_8008EFC8(void) {
     } while (*sp10 != 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008EF50", func_8008F02C);
+INCLUDE_ASM("asm/nonmatchings/libultra/8008EF50", amSendTask);

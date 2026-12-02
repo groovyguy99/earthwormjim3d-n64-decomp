@@ -43,7 +43,7 @@ M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
 M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
-f32 func_80095B30(f32, f32, u8, f32);               /* extern */
+f32 sqrtf(f32, f32, u8, f32);               /* extern */
 M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *); /* extern */
 M2C_UNK guMtxL2F(void *, s32, void *, M2C_UNK *); /* extern */
 s32 strlen(s32);                             /* extern */
@@ -754,7 +754,7 @@ void func_800560C4(void *arg0, void *arg1, void *arg2) {
             var_fs3 = temp_fv0_4;
             if (temp_fv0_4 != temp_fv0_4) {
                 sp68 = var_fa1;
-                temp_fv0_5 = func_80095B30(temp_fs4, var_fa1);
+                temp_fv0_5 = sqrtf(temp_fs4, var_fa1);
                 var_fs3 = temp_fv0_5;
             }
             var_fs4 = var_fa1;
@@ -920,7 +920,7 @@ void func_80056A98(u8 *arg0, u8 *arg1, u8 *arg2, f32 *arg3, void *arg4) {
             temp_fs0 = (f32) M2C_FIELD((var_s1 + M2C_FIELD(arg4, s32 *, 0x5DC)), u8 *, 5);
             var_fv1 = temp_fv0_2;
             if (temp_fv0_2 != temp_fv0_2) {
-                var_fv1 = func_80095B30(temp_fa0);
+                var_fv1 = sqrtf(temp_fa0);
             }
             var_fa0 = 0.0f;
             if (var_fv1 < temp_fs0) {
@@ -2702,7 +2702,7 @@ void func_8005A13C(void *arg0, s32 arg3) {
     var_fv1 = sqrtf(temp_fa0);
     sp20 = temp_fv0;
     if (var_fv1 != var_fv1) {
-        var_fv1 = func_80095B30(temp_fa0);
+        var_fv1 = sqrtf(temp_fa0);
     }
     var_ft2 = var_fv1;
     if (var_ft2 == 0.0f) {

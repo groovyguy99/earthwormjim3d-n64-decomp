@@ -25,7 +25,7 @@ M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */
 M2C_UNK osContGetReadData(u8 *);                        /* extern */
 M2C_UNK osContInit(M2C_UNK *, u8 *, M2C_UNK *);  /* extern */
 M2C_UNK osContSetCh(s32);                         /* extern */
-M2C_UNK func_80095B30(f32);                         /* extern */
+M2C_UNK sqrtf(f32);                         /* extern */
 s32 strlen(M2C_UNK *);                       /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);        /* extern */
@@ -850,7 +850,7 @@ void func_80082AA0(void *arg0, void *arg1) {
     temp_fa0 = (temp_fv1 * temp_fv1) + (temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0);
     temp_fv0_2 = sqrtf(temp_fa0);
     if (temp_fv0_2 != temp_fv0_2) {
-        func_80095B30(temp_fa0);
+        sqrtf(temp_fa0);
     }
 }
 

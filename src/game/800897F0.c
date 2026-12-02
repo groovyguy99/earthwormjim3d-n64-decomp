@@ -8,13 +8,13 @@ M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
 M2C_UNK func_800849B0();
-M2C_UNK func_8008EB30(s32, s32);                    /* extern */
-s32 *func_8008EB80(s32);                            /* extern */
-M2C_UNK func_8008EBB4();                            /* extern */
-M2C_UNK func_8008EC08(void *, s8 *, M2C_UNK);       /* extern */
-M2C_UNK func_8008EC80(void *, s32, M2C_UNK);        /* extern */
-M2C_UNK func_8008EF50(s32);                         /* extern */
-M2C_UNK func_8008FF58(s32);                         /* extern */
+M2C_UNK amHeapInit(s32, s32);                    /* extern */
+s32 *amMalloc(s32);                            /* extern */
+M2C_UNK amHeapUsed();                            /* extern */
+M2C_UNK amSetup(void *, s8 *, M2C_UNK);       /* extern */
+M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
+M2C_UNK amGetOutputRate(s32);                         /* extern */
+M2C_UNK amFxChange(s32);                         /* extern */
 M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
 M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
 M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
@@ -23,7 +23,7 @@ M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
 M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
 M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
-f32 func_80095B30(f32);                             /* extern */
+f32 sqrtf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */

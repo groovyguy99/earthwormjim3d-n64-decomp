@@ -2,7 +2,7 @@
 
 M2C_UNK func_8003D910(s16 **, u8, M2C_UNK);         /* extern */
 u16 func_8003D9C0(s16 **, M2C_UNK);                 /* extern */
-s32 func_8008FFC0(M2C_UNK *, s32, s16 *);           /* extern */
+s32 osMotorInit(M2C_UNK *, s32, s16 *);           /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, s32, s16 *);       /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
 extern s16 D_800C6180;
@@ -42,7 +42,7 @@ void func_800374D0(s16 arg0) {
     var_s1 = 0;
 loop_1:
     var_s1 += 1;
-    if (func_8008FFC0(&D_800D40F4, ((D_800C6181 * 0x10) + var_s1) & 0xFF, var_s0) == 0) {
+    if (osMotorInit(&D_800D40F4, ((D_800C6181 * 0x10) + var_s1) & 0xFF, var_s0) == 0) {
         var_s0 += 8;
         if (var_s1 >= 0x10) {
             sp10 = &sp20;

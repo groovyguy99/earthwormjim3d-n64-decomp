@@ -66,7 +66,7 @@ M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, void *); /* extern */
 f32 func_8008AF30(f32 *, void *);                   /* extern */
 M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
 M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
-f32 func_80095B30(f32, f32, s32, s16, s16, void *); /* extern */
+f32 sqrtf(f32, f32, s32, s16, s16, void *); /* extern */
 M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);     /* extern */
 f64 sqrt(f64, void **);                    /* extern */
 s32 func_80027F8C(u8 arg0, s32 arg1, void ***arg2); /* static */
@@ -3808,7 +3808,7 @@ void func_8002E59C(void *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4, f32 arg
                                     sp58 = var_t1;
                                     sp5C = var_t2;
                                     sp60 = var_ft5;
-                                    var_fv1 = func_80095B30(temp_fa0_2, temp_fa1, temp_fv1_2, (s16) var_a1, var_a2, temp_a3);
+                                    var_fv1 = sqrtf(temp_fa0_2, temp_fa1, temp_fv1_2, (s16) var_a1, var_a2, temp_a3);
                                 }
                                 temp_ft0 = 256.0f / var_fv1;
                                 temp_ft0_2 = (s32) ((f32) (s16) sp10 * temp_ft0);
@@ -3903,7 +3903,7 @@ block_56:
                                 sp58 = var_t1;
                                 sp5C = var_t2;
                                 sp60 = var_ft5;
-                                var_fv1_2 = func_80095B30(temp_fa0_3, M2C_BITWISE(f32, temp_fv1_6), (s32) var_a1, var_a2);
+                                var_fv1_2 = sqrtf(temp_fa0_3, M2C_BITWISE(f32, temp_fv1_6), (s32) var_a1, var_a2);
                             }
                             temp_ft0_5 = 256.0f / var_fv1_2;
                             temp_ft0_6 = (s32) ((f32) (s16) sp10 * temp_ft0_5);
@@ -3970,7 +3970,7 @@ block_56:
         var_fv1_3 = sqrtf(temp_fa0_4);
         M2C_FIELD(arg6, s16 *, 2) = (s16) temp_fv1_8;
         if (var_fv1_3 != var_fv1_3) {
-            var_fv1_3 = func_80095B30(temp_fa0_4, M2C_BITWISE(f32, temp_fv1_8), (s32) var_a1);
+            var_fv1_3 = sqrtf(temp_fa0_4, M2C_BITWISE(f32, temp_fv1_8), (s32) var_a1);
         }
         if (var_fv1_3 > 0.01f) {
             temp_fs3_2 = 256.0f / var_fv1_3;

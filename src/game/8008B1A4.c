@@ -11,13 +11,13 @@ M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
 M2C_UNK func_80014434(u16);                         /* extern */
 M2C_UNK func_800849B0(M2C_UNK *, s32, u32, u32);    /* extern */
-M2C_UNK func_8008EB30(s32, s32);                    /* extern */
-s32 *func_8008EB80(s32);                            /* extern */
-M2C_UNK func_8008EBB4();                            /* extern */
-M2C_UNK func_8008EC08(void *, s8 *, M2C_UNK);       /* extern */
-M2C_UNK func_8008EC80(void *, s32, M2C_UNK);        /* extern */
-M2C_UNK func_8008EF50(s32);                         /* extern */
-M2C_UNK func_8008FF58(s32);                         /* extern */
+M2C_UNK amHeapInit(s32, s32);                    /* extern */
+s32 *amMalloc(s32);                            /* extern */
+M2C_UNK amHeapUsed();                            /* extern */
+M2C_UNK amSetup(void *, s8 *, M2C_UNK);       /* extern */
+M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
+M2C_UNK amGetOutputRate(s32);                         /* extern */
+M2C_UNK amFxChange(s32);                         /* extern */
 M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
 M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
 M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
@@ -26,7 +26,7 @@ M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
 M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
 M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
-f32 func_80095B30(f32);                             /* extern */
+f32 sqrtf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
@@ -277,7 +277,7 @@ void func_8008C154(s32 arg0) {
     } else if (var_s0 >= 0x401) {
         var_s0 = 0x400;
     }
-    D_800CB1F0 = func_8008EB80(var_s0 * 8);
+    D_800CB1F0 = amMalloc(var_s0 * 8);
     D_800CB1EC = var_s0;
     D_800CB1E8 = 0;
     D_800CB1E4 = 0;
@@ -295,7 +295,7 @@ void func_8008C1BC(void *arg0) {
         func_8008E0A8(M2C_FIELD(arg0, s32 *, 4), -2, 0);
         return;
     case 2:
-        func_8008FF58(M2C_FIELD(arg0, s32 *, 4));
+        amFxChange(M2C_FIELD(arg0, s32 *, 4));
         return;
     }
 }
@@ -307,7 +307,7 @@ s32 func_8008C244(s8 *arg0) {
     if (next == D_800CB1E4) {
         return 0;
     }
-    func_8008EC08((u8 *)D_800CB1F0 + D_800CB1E8 * 8, arg0, 8);
+    amSetup((u8 *)D_800CB1F0 + D_800CB1E8 * 8, arg0, 8);
     D_800CB1E8 = next;
     return 1;
 }
@@ -669,7 +669,7 @@ u8 *func_8008EA5C(u8 *arg0, u8 *arg1) {
     s32 c = *arg1++;
 
     if (D_800CB1D0 == 1) {
-        func_8008FF58(c);
+        amFxChange(c);
     }
     return arg1;
 }

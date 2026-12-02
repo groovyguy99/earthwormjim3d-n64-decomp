@@ -17,13 +17,13 @@ M2C_UNK alSaveParam(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
 M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
-void func_8008F70C(void *arg0, void *arg1);         /* static */
-s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3); /* static */
-void func_8008FA74(void *arg0, void *arg1, s32 arg2); /* static */
-void func_8008FBCC(s32 *arg0);                      /* static */
-void func_8008FEB8(void *arg0);                     /* static */
-s32 func_8008FED0();                                /* static */
-s32 func_8008FF14();                                /* static */
+void amSynNew(void *arg0, void *arg1);         /* static */
+s32 amFxInit(void *arg0, s16 arg1, void *arg2, s32 arg3); /* static */
+void amFxNew(void *arg0, void *arg1, s32 arg2); /* static */
+void amFxSetType(s32 *arg0);                      /* static */
+void amSynGetCount(void *arg0);                     /* static */
+s32 amFxMaxSections();                                /* static */
+s32 amFxMaxLength();                                /* static */
 extern M2C_UNK D_800AF358;
 extern s32 D_800AF4E0;
 extern s32 *D_800AF4E4;
@@ -38,16 +38,16 @@ extern M2C_UNK *D_800E9AC0;
 extern M2C_UNK alAdpcmPull;
 extern M2C_UNK alFxParamHdl;
 
-void func_8008F6B0(void *arg0, void *arg1) {
+void amSynInit(void *arg0, void *arg1) {
     if (D_800AF810 == NULL) {
         D_800AF810 = arg0;
-        func_8008FEB8(arg1);
+        amSynGetCount(arg1);
         D_800E9A9C = D_800AF810;
-        func_8008F70C(D_800AF810, arg1);
+        amSynNew(D_800AF810, arg1);
     }
 }
 
-void func_8008F70C(void *arg0, void *arg1) {
+void amSynNew(void *arg0, void *arg1) {
     M2C_UNK *temp_s0;
     M2C_UNK *temp_s0_2;
     M2C_UNK *temp_s1;
@@ -77,7 +77,7 @@ void func_8008F70C(void *arg0, void *arg1) {
     M2C_FIELD(arg0, M2C_UNK **, 0x30) = alHeapDBAlloc(0, 0, temp_s6, 1, 0x20);
     alAuxBusNew(M2C_FIELD(arg0, M2C_UNK **, 0x30), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
     if (M2C_FIELD(arg1, u8 *, 0x1C) != 0) {
-        func_8008F9DC(arg0, 0, arg1, temp_s6);
+        amFxInit(arg0, 0, arg1, temp_s6);
     } else {
         alMainBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, M2C_UNK **, 0x34));
     }
@@ -125,32 +125,32 @@ void func_8008F70C(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x28) = temp_s6;
 }
 
-s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3) {
+s32 amFxInit(void *arg0, s16 arg1, void *arg2, s32 arg3) {
     s32 temp_a2;
     s32 temp_s0;
 
     temp_s0 = arg1 * 0x4C;
-    func_8008FA74(M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20, arg2, arg3);
+    amFxNew(M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20, arg2, arg3);
     temp_a2 = M2C_FIELD(arg0, s32 *, 0x34) + temp_s0;
     alSaveParam(temp_a2 + 0x20, 1, temp_a2);
     alMainBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20);
     return M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20;
 }
 
-void func_8008FA74(void *arg0, void *arg1, s32 arg2) {
+void amFxNew(void *arg0, void *arg1, s32 arg2) {
     alFilterNew(0, alSaveParam, 5);
     M2C_FIELD(arg0, M2C_UNK **, 4) = &alAdpcmPull;
     M2C_FIELD(arg0, M2C_UNK **, 0x28) = &alFxParamHdl;
-    D_800E9AAC = alHeapDBAlloc(0, 0, arg2, func_8008FED0(), 0x28);
-    D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, func_8008FF14(), 2);
+    D_800E9AAC = alHeapDBAlloc(0, 0, arg2, amFxMaxSections(), 0x28);
+    D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, amFxMaxLength(), 2);
     D_800E9AB4 = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
     D_800E9AB8 = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
     D_800E9ABC = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
     D_800E9AC0 = alHeapDBAlloc(0, 0, arg2, 1, 8);
-    func_8008FBCC(M2C_FIELD(arg1, s32 **, 0x20));
+    amFxSetType(M2C_FIELD(arg1, s32 **, 0x20));
 }
 
-void func_8008FBCC(s32 *arg0) {
+void amFxSetType(s32 *arg0) {
     f64 var_ft0;
     s32 temp_a0;
     s32 temp_a2;
@@ -226,12 +226,12 @@ void func_8008FBCC(s32 *arg0) {
     }
 }
 
-void func_8008FEB8(void *arg0) {
+void amSynGetCount(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x1C) = 6;
     M2C_FIELD(arg0, M2C_UNK **, 0x20) = &D_800AF358;
 }
 
-s32 func_8008FED0(void) {
+s32 amFxMaxSections(void) {
     s32 **var_a0;
     s32 temp_v1;
     s32 var_a1;
@@ -250,7 +250,7 @@ s32 func_8008FED0(void) {
     return var_a1;
 }
 
-s32 func_8008FF14(void) {
+s32 amFxMaxLength(void) {
     s32 **var_a0;
     s32 temp_v1;
     s32 var_a1;
@@ -269,11 +269,11 @@ s32 func_8008FF14(void) {
     return var_a1;
 }
 
-s32 func_8008FF58(s32 arg0) {
+s32 amFxChange(s32 arg0) {
     s32 temp_a2;
 
     if (arg0 < D_800AF4E0) {
-        func_8008FBCC((&D_800AF4E4)[arg0]);
+        amFxSetType((&D_800AF4E4)[arg0]);
         temp_a2 = M2C_FIELD(D_800E9A9C, s32 *, 0x34);
         alSaveParam(temp_a2 + 0x20, 1, temp_a2);
         return 0;

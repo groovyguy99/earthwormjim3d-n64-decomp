@@ -1,16 +1,16 @@
 #include "common.h"
 
 u32 func_80002004(s32);                             /* extern */
-M2C_UNK *func_8008EB80(s32);                        /* extern */
-M2C_UNK func_8008EBDC(M2C_UNK *, M2C_UNK, s32);     /* extern */
+M2C_UNK *amMalloc(s32);                        /* extern */
+M2C_UNK amBzero(M2C_UNK *, M2C_UNK, s32);     /* extern */
 M2C_UNK osPiStartDma(s32, void *, M2C_UNK, M2C_UNK *); /* extern */
 s32 osCartRomInit();                                /* extern */
 M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, s32, void *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK osVirtualToPhysical(u32);                   /* extern */
-void (*func_8008F360())(u32, s32);                  /* static */
-void func_8008F370(u32 arg0, s32 arg1);             /* static */
-M2C_UNK *func_8008F41C(u32 arg0, s32 arg1);         /* static */
+void (*amDmaFrameReset())(u32, s32);                  /* static */
+void __amDmaCallback(u32 arg0, s32 arg1);             /* static */
+M2C_UNK *amDmaRead(u32 arg0, s32 arg1);         /* static */
 extern M2C_UNK *D_800CB3E0;
 extern M2C_UNK *D_800CB3E4;
 extern M2C_UNK *D_800CB3E8;
@@ -25,7 +25,7 @@ extern u32 D_800D9C50;
 extern s32 D_800D9C54;
 extern s32 D_800E1AA4;
 
-void (*(*func_8008F110(s32 arg0, s32 arg1))())(u32, s32) {
+void (*(*amDmaInit(s32 arg0, s32 arg1))())(u32, s32) {
     M2C_UNK *temp_v0;
     M2C_UNK *temp_v0_4;
     s32 temp_s0;
@@ -37,12 +37,12 @@ void (*(*func_8008F110(s32 arg0, s32 arg1))())(u32, s32) {
     void *temp_v1;
 
     D_800CB414 = osCartRomInit();
-    D_800CB3EC = func_8008EB80(arg0 * 0x30);
+    D_800CB3EC = amMalloc(arg0 * 0x30);
     temp_s0 = arg0 * 0x14;
-    D_800CB3F0 = func_8008EB80(arg0 * 8);
-    temp_v0 = func_8008EB80(temp_s0);
+    D_800CB3F0 = amMalloc(arg0 * 8);
+    temp_v0 = amMalloc(temp_s0);
     D_800CB3E8 = temp_v0;
-    func_8008EBDC(temp_v0, 0, temp_s0);
+    amBzero(temp_v0, 0, temp_s0);
     temp_v0_2 = arg0 - 1;
     var_s1 = 0;
     if (temp_v0_2 > 0) {
@@ -54,11 +54,11 @@ void (*(*func_8008F110(s32 arg0, s32 arg1))())(u32, s32) {
             var_s1 += 1;
             temp_v1 = var_s0 + D_800CB3E8;
             var_s0 += 0x14;
-            M2C_FIELD(temp_v1, M2C_UNK **, 0x10) = func_8008EB80(arg1);
+            M2C_FIELD(temp_v1, M2C_UNK **, 0x10) = amMalloc(arg1);
             M2C_FIELD(temp_v1, s32 *, 0xC) = -1;
         } while (var_s1 < temp_v0_2);
     }
-    temp_v0_4 = func_8008EB80(arg1);
+    temp_v0_4 = amMalloc(arg1);
     D_800CB3F4 = arg1;
     D_800CB3F8 = 0;
     D_800CB3E0 = NULL;
@@ -67,10 +67,10 @@ void (*(*func_8008F110(s32 arg0, s32 arg1))())(u32, s32) {
     M2C_FIELD(temp_a3, s32 *, 0xC) = -1;
     D_800CB3E4 = D_800CB3E8;
     osCreateMesgQueue(&D_800CB3FC, D_800CB3F0, arg0 * 2, temp_a3);
-    return func_8008F360;
+    return amDmaFrameReset;
 }
 
-void func_8008F288(void) {
+void __amHandleDoneMsg(void) {
     M2C_UNK sp10;
     M2C_UNK *temp_a0;
     M2C_UNK *temp_a1;
@@ -114,11 +114,11 @@ void func_8008F288(void) {
     }
 }
 
-void (*func_8008F360(void))(u32, s32) {
-    return func_8008F370;
+void (*amDmaFrameReset(void))(u32, s32) {
+    return __amDmaCallback;
 }
 
-void func_8008F370(u32 arg0, s32 arg1) {
+void __amDmaCallback(u32 arg0, s32 arg1) {
     M2C_UNK *temp_v0;
     u32 var_a0;
     u32 var_s0;
@@ -127,7 +127,7 @@ void func_8008F370(u32 arg0, s32 arg1) {
     if ((var_s0 >= (u32) D_800D9C50) && (var_s0 < (u32) (D_800D9C50 + D_800D9C54))) {
         var_a0 = func_80002004((arg1 >> 1) & 0xFFFF);
     } else {
-        temp_v0 = func_8008F41C(var_s0);
+        temp_v0 = amDmaRead(var_s0);
         if (temp_v0 == NULL) {
             var_a0 = var_s0;
         } else {
@@ -140,7 +140,7 @@ void func_8008F370(u32 arg0, s32 arg1) {
     osVirtualToPhysical(var_a0);
 }
 
-M2C_UNK *func_8008F41C(u32 arg0, s32 arg1) {
+M2C_UNK *amDmaRead(u32 arg0, s32 arg1) {
     M2C_UNK *temp_s0;
     M2C_UNK *temp_v0;
     M2C_UNK *var_a2;

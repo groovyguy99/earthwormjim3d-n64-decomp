@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008FFC0", func_8008FFC0);
+INCLUDE_ASM("asm/nonmatchings/libultra/8008FFC0", osMotorInit);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8008FFC0", __osMotorMakeData);
 
