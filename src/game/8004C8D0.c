@@ -183,7 +183,12 @@ void func_8004C8D0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004C968);
+s32 func_8004C968(void) {
+    if (D_800AF154 != NULL) {
+        return -(M2C_FIELD(D_800AF154, u16 *, 0x168) == 7) & 5;
+    }
+    return 0;
+}
 
 void func_8004C994(void *arg0) {
     s32 var_v1;

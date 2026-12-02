@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+s32 func_80008150();                                /* static */
+M2C_UNK *func_80008920();
 M2C_UNK func_800480EC(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK func_8004C164(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
 M2C_UNK func_80053C70(M2C_UNK, void *);             /* extern */
@@ -15,7 +18,6 @@ M2C_UNK func_80096C00(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK func_800A2570(M2C_UNK *, s32);              /* extern */
 s32 func_80007ACC(M2C_UNK *arg0);                   /* static */
 void func_80007D3C(s32 arg0, void *, void *);       /* static */
-s32 func_80008150();                                /* static */
 s32 func_800086D4();                                /* static */
 M2C_UNK *func_800087C8(s32 arg0, void *, s8);       /* static */
 extern M2C_UNK D_6440B0;
@@ -103,7 +105,22 @@ void func_80008120(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", func_80008150);
+s32 func_80008150(void) {
+    s32 temp_a1;
+    s32 var_v0;
+
+    var_v0 = 0;
+    if (M2C_FIELD(D_800A6820, u8 *, 0xA) == 1) {
+        M2C_FIELD(D_800A6820, u8 *, 0xA) = 0U;
+        M2C_FIELD(D_800A6820, s8 *, 0xB) = 1;
+        temp_a1 = M2C_FIELD(D_800A6820, s32 *, 0x8F8);
+        if (temp_a1 >= 0) {
+            func_80063044(D_800AF154 + 0x174, (s16) temp_a1, 1, D_800AF154);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800074A0", D_800C0060);
 

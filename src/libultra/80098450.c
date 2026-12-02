@@ -1,3 +1,13 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80098450", func_80098450);
+#include "m2c_macros.h"
+M2C_UNK __osRestoreInt(s32);                        /* extern */
+s32 func_8009A840();                                /* extern */
+extern void *D_800B0B90;
+
+s32 func_80098450(void) {
+    s32 mask = func_8009A840();
+    s32 r = M2C_FIELD(D_800B0B90, s32 *, 4);
+    __osRestoreInt(mask);
+    return r;
+}
