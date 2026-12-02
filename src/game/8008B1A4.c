@@ -9,8 +9,8 @@ f32 snd_lfo_sine();
 void snd_reloc_offsets();
 s32 snd_channel_start_sfx();
 extern s32 D_800CB1A4;
-typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0x13C - 0x48]; } SndVoiceIP;
-extern SndVoiceIP *D_800CB1AC;
+typedef struct { s32 flags; u8 pad[0x40]; s32 id; u8 pad2[0x9E - 0x48]; s16 vol; u8 pad3[0x13C - 0xA0]; } SndVoice;
+extern SndVoice *D_800CB1AC;
 
 f32 snd_tremolo_step(s32 *arg0);                       /* static */
 
@@ -161,7 +161,7 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_all);
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_sfx);
 
 s32 snd_count_voices_with_id(s32 id) {
-    SndVoiceIP *v;
+    SndVoice *v;
     s32 i;
     s32 n;
     if (id == 0) {
@@ -175,9 +175,42 @@ s32 snd_count_voices_with_id(s32 id) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_volume);
+s32 snd_set_volume(s32 id, s16 vol) {
+    SndVoice *v;
+    s32 i;
+    s32 n;
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    n = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            v->vol = vol;
+            n++;
+        }
+    }
+    return n;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_pan);
+s32 snd_set_pan(s32 id, s16 pan) {
+    SndVoice *v;
+    s32 i;
+    s32 n;
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    n = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            n++;
+            *(s16 *)((u8 *)v + 0xB0) = pan;
+            *((u8 *)v + 0xBE) = 0xFF;
+        }
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_pitch);
 
@@ -463,7 +496,16 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_play_sfx);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_start_sequence);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_by_id);
+void snd_stop_by_id(s32 id, s32 mask, s32 bits) {
+    SndVoice *v;
+    s32 i;
+    i = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            v->flags = (v->flags & mask) | bits;
+        }
+    }
+}
 
 s32 seqop_reset(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x38) = 0;
