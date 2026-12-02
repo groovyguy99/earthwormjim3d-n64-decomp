@@ -13,6 +13,8 @@ os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import apply_matches as aml  # noqa: E402
 
+FORCE = "--force" in sys.argv
+if FORCE: sys.argv.remove("--force")
 names = sys.argv[1:] or [os.path.basename(p)[:-2] for p in sorted(glob.glob("work/manual/*.c"))]
 srcs = {}
 for p in glob.glob("src/**/*.c", recursive=True):
@@ -53,7 +55,7 @@ for n in names:
         continue
     cand = f"work/manual/{n}.c"
     r = subprocess.run(["python3", "tools/drafttry.py", n, cand, "-q"], capture_output=True, text=True)
-    if not re.search(r": MATCH", r.stdout):
+    if not FORCE and not re.search(r": MATCH", r.stdout):
         print(f"{n}: does not match standalone, skipped")
         continue
     txt = open(cand).read()
