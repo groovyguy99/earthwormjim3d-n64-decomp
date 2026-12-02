@@ -1038,9 +1038,6 @@ f32 func_8008AF30(void *arg0) {
     if (!(var_v0 & var_v1) || (temp_fs1 != 0.0f)) {
         temp_fa0 = (temp_fs2 * temp_fs2) + (temp_fs0 * temp_fs0) + (temp_fs1 * temp_fs1);
         var_ft2 = sqrtf(temp_fa0);
-        if (var_ft2 != var_ft2) {
-            var_ft2 = func_80095B30(temp_fa0);
-        }
         var_fv0 = var_ft2;
         if (!(var_ft2 < 0.001f)) {
             temp_fv1 = 1.0f / var_ft2;

@@ -812,9 +812,6 @@ block_20:
     if (((f32) temp_v1 != 0.0f) || ((f32) temp_a1_6 != 0.0f)) {
         temp_fa0 = (f32) ((temp_v1 * temp_v1) + (temp_a1_6 * temp_a1_6));
         var_fv1 = sqrtf(temp_fa0);
-        if (var_fv1 != var_fv1) {
-            var_fv1 = func_80095B30(temp_fa0, sp18, temp_a1_6, temp_v1);
-        }
         temp_ft0 = 256.0f / var_fv1;
         temp_fv1 = (s32) (temp_ft0 * (f32) sp28);
         temp_fv1_2 = (s32) (temp_ft0 * (f32) sp2A);
@@ -857,9 +854,6 @@ block_50:
             }
             temp_fa0_2 = (sp30 * sp30) + (sp34 * sp34);
             var_ft0 = sqrtf(temp_fa0_2);
-            if (var_ft0 != var_ft0) {
-                var_ft0 = func_80095B30(temp_fa0_2);
-            }
             if (var_ft0 > 0.1f) {
                 temp_ft0_3 = 256.0f / var_ft0;
                 sp30 *= temp_ft0_3;

@@ -3269,9 +3269,6 @@ s32 func_80052938(f32 *arg0) {
         temp_fv0_2 = M2C_FIELD(arg0, f32 *, 0x2DC);
         temp_fa0 = (temp_fv1_5 * temp_fv1_5) + (temp_fv0_2 * temp_fv0_2);
         var_fv0_2 = sqrtf(temp_fa0);
-        if (var_fv0_2 != var_fv0_2) {
-            var_fv0_2 = func_80095B30(temp_fa0);
-        }
         temp_ft0 = M2C_FIELD(arg0, f32 *, 0x2C0);
         if (temp_ft0 < var_fv0_2) {
             var_fv1 = var_fv0_2 * D_800AF164;

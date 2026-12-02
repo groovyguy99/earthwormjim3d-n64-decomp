@@ -2304,9 +2304,6 @@ s16 func_800592EC(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7
                 temp_fa0 = (temp_ft2 * temp_ft2) + (temp_ft1 * temp_ft1) + (temp_ft0 * temp_ft0);
                 if (temp_fa0 < (temp_fs0 * temp_fs0)) {
                     var_fv0 = sqrtf(temp_fa0);
-                    if (var_fv0 != var_fv0) {
-                        var_fv0 = func_80095B30(temp_fa0, temp_a0_2, temp_a1_2, temp_a2_2);
-                    }
                     temp_v0_5 = var_s0_2 + M2C_FIELD(arg7, s32 *, 0x5DC);
                     temp_ft0_2 = M2C_FIELD(temp_v0_5, f32 *, 0x10);
                     var_fa0 = 0.0f;

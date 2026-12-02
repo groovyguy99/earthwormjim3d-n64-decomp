@@ -4630,9 +4630,6 @@ void func_8007FF64(s32 arg0, f32 *arg1, void *arg2) {
         func_80088284(temp_s1, &sp18);
         temp_fa0 = (sp18 * sp18) + (sp1C * sp1C) + (sp20 * sp20);
         var_fv0 = sqrtf(temp_fa0);
-        if (var_fv0 != var_fv0) {
-            var_fv0 = func_80095B30(temp_fa0);
-        }
         var_ft2 = var_fv0;
         if (var_ft2 < 5.0f) {
             var_ft2 = 5.0f;
@@ -4667,9 +4664,6 @@ void func_80080178(s32 arg0, f32 *arg1, f32 *arg2) {
     func_80088284(temp_v0 + 4, &sp18);
     temp_fa0 = (sp18 * sp18) + (sp1C * sp1C) + (sp20 * sp20);
     var_fv0 = sqrtf(temp_fa0);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = func_80095B30(temp_fa0);
-    }
     temp_fv1 = var_fv0 * 1.2f;
     M2C_FIELD(temp_v0, f32 *, 0x24) = (f32) (M2C_FIELD(temp_v0, f32 *, 0x24) * temp_fv1);
     M2C_FIELD(temp_v0, f32 *, 0x28) = (f32) (M2C_FIELD(temp_v0, f32 *, 0x28) * temp_fv1);

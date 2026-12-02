@@ -9,6 +9,9 @@
 #ifndef M2C_MACROS_H
 #define M2C_MACROS_H
 
+/* gcc expands this inline (sqrt.s, falling back to the sqrtf call on NaN) */
+#define sqrtf __builtin_sqrtf
+
 /* Unknown types */
 typedef s32 M2C_UNK;
 typedef s8  M2C_UNK8;

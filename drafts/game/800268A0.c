@@ -3318,9 +3318,6 @@ block_56:
                                 temp_fs0 = arg4 - (f32) M2C_FIELD(var_s0_2, s16 *, 4);
                                 temp_fa0_2 = (temp_fs1 * temp_fs1) + (temp_fs0 * temp_fs0);
                                 var_fv1 = sqrtf(temp_fa0_2);
-                                if (var_fv1 != var_fv1) {
-                                    var_fv1 = func_80095B30(temp_fa0_2, temp_fa1, temp_a0_3, sp20, sp24);
-                                }
                                 temp_ft0_4 = 1.0f / var_fv1;
                                 temp_fs1_2 = temp_fs1 * temp_ft0_4;
                                 temp_ft1_2 = M2C_FIELD(arg1, f32 *, 0);
@@ -5278,9 +5275,6 @@ loop_17:
                 sp30 = sp20;
                 temp_fa0 = (sp28 * sp28) + (sp30 * sp30);
                 var_fv0 = sqrtf(temp_fa0);
-                if (var_fv0 != var_fv0) {
-                    var_fv0 = func_80095B30(temp_fa0, sp20);
-                }
                 if (fabs((f64) var_fv0) != 0.0) {
                     temp_ft0_2 = 1.0f / var_fv0;
                     temp_ft2 = sp28 * temp_ft0_2;
