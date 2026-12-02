@@ -215,7 +215,7 @@ def bodyfix(header, body, err):
     return "\n".join(lines) if changed else None
 
 
-NOREORDER_RANGES = [(0x8008B1A4, 0x8008EB30), (0x8008EB30, 0x8008EC80), (0x8008EF50, 0x8008F110), (0x8008F6B0, 0x8008FFC0)]
+NOREORDER_RANGES = [(0x8008B1A4, 0x8008EB30), (0x8008EB30, 0x8008EC80), (0x8008EF50, 0x8008F110), (0x8008F110, 0x8008F5D0), (0x8008F6B0, 0x8008FFC0)]
 
 
 def noreorder_flag(vaddr):

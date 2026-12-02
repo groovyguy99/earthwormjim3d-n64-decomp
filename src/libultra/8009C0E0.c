@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 __osRdbSend(s32 *, s32, M2C_UNK);             /* extern */
 M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
@@ -25,6 +24,14 @@ void __rmonIOgetc(void) {
     } while (n <= 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __rmonIOputw);
+extern s32 __osRdbSend(u8 *, u32, s32);
+
+void __rmonIOputw(u32 word) {
+    s32 sent = 0;
+    u8 *cPtr = (u8 *)&word;
+    while (sent < 4) {
+        sent += __osRdbSend(cPtr + sent, 4 - sent, 8);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __rmonIOhandler);
