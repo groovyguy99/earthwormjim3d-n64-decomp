@@ -17,7 +17,12 @@ INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D628);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D6E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", func_8003D73C);
+s32 func_8003D73C(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = func_8003D580(arg0 & 0xFF);
+    return (temp_s0 - ((s32 (*)(s32, s32))func_80037904)(7, 0)) & 0xFFFF;
+}
 
 s32 func_8003D778(void) {
     s32 temp_s0;

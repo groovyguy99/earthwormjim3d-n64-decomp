@@ -278,7 +278,8 @@ extern M2C_UNK func_80040960;
 extern M2C_UNK func_8004098C;
 extern M2C_UNK func_80040A34;
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_800849B0);
+void func_800849B0(s32 arg0, ...) {
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", func_800849C4);
 

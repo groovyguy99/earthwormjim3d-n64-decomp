@@ -48,7 +48,13 @@ extern M2C_UNK D_CD2F0;
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_80024E90);
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_800252B0);
+s32 func_800252B0(s32 arg0) {
+    if (arg0 != 0) {
+        return 0;
+    }
+    func_800A1A80(0, 0, 0x1124);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_800252E4);
 
