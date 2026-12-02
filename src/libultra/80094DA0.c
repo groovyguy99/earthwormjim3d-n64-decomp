@@ -1,3 +1,7 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094DA0", func_80094DA0);
+void func_80094DA0(s32 *arg0) {
+    *arg0 = 0;
+}
+
+asm(".balign 16");

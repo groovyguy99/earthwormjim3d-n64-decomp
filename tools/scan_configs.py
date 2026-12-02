@@ -30,6 +30,7 @@ PRELUDE = (
         "typedef s32 OSTask; typedef s32 OSScTask; typedef s32 __OSEventState; typedef s32 OSViMode; typedef s32 OSMesgHdr;\n"
         "typedef s32 __OSThreadTail; typedef s32 __OSTranxInfo; typedef s32 OSPfs; typedef s32 Gfx; typedef s32 Mtx; typedef s32 Vp;\n")
 NEAR = {}
+PADDED = []
 RODATA_MATCH = []
 ROM = open("baserom.z64", "rb").read()
 
@@ -51,7 +52,7 @@ def _parse_asm(path):
         op, a = m.group(4), m.group(5)
         if "%hi" in a or "%lo" in a or "%gp_rel" in a:
             masks.append(0xFFFF0000)
-        elif op in ("jal", "j") and not a.startswith("."):
+        elif op in ("jal", "j"):
             masks.append(0xFC000000)
         else:
             masks.append(0xFFFFFFFF)
@@ -74,7 +75,7 @@ def asm_info():
             op, args = m.group(4), m.group(5)
             if "%hi" in args or "%lo" in args or "%gp_rel" in args:
                 masks.append(0xFFFF0000)
-            elif op in ("jal", "j") and not args.startswith("."):
+            elif op in ("jal", "j"):
                 masks.append(0xFC000000)
             else:
                 masks.append(0xFFFFFFFF)
@@ -172,9 +173,13 @@ def main():
             got = blob[:size]
             if len(blob.rstrip(b"\0")) <= size and len(blob) >= size - 8:
                 results[k][2] += 1
-            ok = len(got) == size and all(
+            padded = len(blob) < size and len(blob) % 4 == 0 and orig[len(blob):] == b"\0" * (size - len(blob))
+            cmp_n = len(blob) // 4 if padded else size // 4
+            ok = (len(got) == size or padded) and all(
                 (int.from_bytes(got[j * 4:j * 4 + 4], "big") & masks[j]) ==
-                (int.from_bytes(orig[j * 4:j * 4 + 4], "big") & masks[j]) for j in range(size // 4))
+                (int.from_bytes(orig[j * 4:j * 4 + 4], "big") & masks[j]) for j in range(cmp_n))
+            if ok and padded:
+                PADDED.append(name)
             if not ok:
                 nw = size // 4
                 gw = len(blob) // 4
@@ -196,6 +201,7 @@ def main():
             for n in v[3]:
                 per.setdefault(n, []).append(k)
         json.dump(per, open(args.json, "w"), indent=1, sort_keys=True)
+        json.dump(sorted(set(PADDED)), open(args.json.replace(".json", "_pad.json"), "w"))
         json.dump(RODATA_MATCH, open(args.json.replace(".json", "_rodata.json"), "w"))
         json.dump(NEAR, open(args.json.replace(".json", "_near.json"), "w"), indent=1, sort_keys=True)
     if ERRORS:

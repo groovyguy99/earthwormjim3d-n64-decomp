@@ -539,4 +539,8 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", func_80071630);
 void func_80071704(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", func_8007170C);
+void func_8007170C(void) {
+
+}
+
+asm(".balign 16");

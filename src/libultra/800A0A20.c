@@ -1,3 +1,10 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0A20", func_800A0A20);
+#include "m2c_macros.h"
+extern s32 D_800AF88C;
+
+s32 func_800A0A20(void) {
+    return D_800AF88C;
+}
+
+asm(".balign 16");

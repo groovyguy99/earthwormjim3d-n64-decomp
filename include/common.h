@@ -3,6 +3,8 @@
 
 #include "include_asm.h"
 #include "ultratypes.h"
+#include "m2c_macros.h"
+#include "ultra_stub.h"
 
 #define ARRAY_COUNT(arr) (s32)(sizeof(arr) / sizeof(arr[0]))
 

@@ -16,4 +16,8 @@ void func_80097A60(void) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80097A60", func_80097AB4);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80097A60", func_80097B20);
+void func_80097B20(void) {
+    func_80096D30(&D_800FE740, 0, 0);
+}
+
+asm(".balign 16");

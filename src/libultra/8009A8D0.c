@@ -13,4 +13,12 @@ void func_8009A8D0(s32 arg0) {
     __osRestoreInt(temp_v0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009A8D0", func_8009A910);
+void func_8009A910(s32 arg0) {
+    s32 temp_v0;
+
+    temp_v0 = func_8009A840();
+    D_800B0A70 &= ~arg0 | 0x401;
+    __osRestoreInt(temp_v0);
+}
+
+asm(".balign 16");

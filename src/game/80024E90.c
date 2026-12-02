@@ -105,4 +105,14 @@ void func_80026820(void) {
     D_800E0231 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", func_80026858);
+void func_80026858(void) {
+    D_800E022C = 0;
+    D_800E022D = 0;
+    D_800E022E = 0;
+    D_800E022F = 0;
+    D_800E0230 = 0;
+    D_800E0231 = 0;
+    D_800E0232 = 0;
+}
+
+asm(".balign 16");

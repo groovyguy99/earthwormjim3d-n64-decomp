@@ -16,6 +16,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("json")
 ap.add_argument("--config", default="kmc:-O2")
 args = ap.parse_args()
+pad_path = args.json.replace(".json", "_pad.json")
+padded = set(json.load(open(pad_path))) if os.path.exists(pad_path) else set()
 matched = {n for n, v in json.load(open(args.json)).items() if args.config in v}
 
 drafts = {}
@@ -50,7 +52,7 @@ for path in sorted(glob.glob("src/**/*.c", recursive=True)):
                 continue
             decls.append(s)
     for n in names:
-        txt = re.sub(r'^INCLUDE_ASM\("[^"]+", %s\);$' % n, lambda m: drafts[n][1].strip(), txt, flags=re.M)
+        txt = re.sub(r'^INCLUDE_ASM\("[^"]+", %s\);$' % n, lambda m: drafts[n][1].strip() + ("\n\nasm(\".balign 16\");" if n in padded else ""), txt, flags=re.M)
     lines = txt.split("\n")
     last_inc = max(i for i, l in enumerate(lines) if l.startswith("#include"))
     if decls:

@@ -87,4 +87,10 @@ void func_800024F0(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_80002528);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", func_800026B0);
+void func_800026B0(void) {
+    D_800C4292 = 1;
+    D_800C4296 = 3;
+    D_800C4294 = 0;
+}
+
+asm(".balign 16");
