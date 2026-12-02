@@ -2,6 +2,10 @@
 
 #include "m2c_macros.h"
 
+extern s8 D_800A9CBD;
+extern u8 D_800A9CBE;
+typedef struct { u8 pad[8]; s16 type; u8 pad2[0x18 - 0xA]; s8 x18; } MusDefR;
+typedef struct { u8 pad[0xC]; MusDefR *def; } MusObjR;
 typedef struct LTNode { struct LTNode *next; s32 x4; struct LTNode *prev; } LTNode;
 typedef struct { LTNode *a; LTNode *b; s32 c; } LTSlot;
 typedef struct { u8 pad[0x2C]; LTSlot slot[6]; } LTEnt;
@@ -120,8 +124,6 @@ extern f32 D_800A940C;
 extern f32 D_800A9410;
 extern s32 D_800A9CB8;
 extern s16 D_800A9CBC;
-extern s8 D_800A9CBD;
-extern u8 D_800A9CBE;
 extern M2C_UNK D_800A9F14;
 extern void *D_800AF148;
 extern void *D_800AF154;
@@ -435,7 +437,28 @@ s32 music_pause(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_resume);
+u8 music_resume(MusObjR *a, MusObjR *b) {
+    u8 r = 0;
+    if (a->def->type == 1) {
+        r = 0x1E;
+    } else if (a->def->type != 4) {
+        r = 0xF;
+    }
+    if (b != NULL) {
+        s32 t;
+        MusDefR *d;
+        d = b->def;
+        t = D_800A9CBE ? (u8)D_800A9CBD : -1;
+        if (d->x18 == (s8)t && b->def->type != 4) {
+            if (b->def->type == 0x10) {
+                r += 0x1E;
+            } else {
+                r += 0xF;
+            }
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_restore);
 

@@ -69,8 +69,19 @@ def main():
             break
     if os.path.exists("work/scanK2_fixedbody.json"):
         body = json.load(open("work/scanK2_fixedbody.json")).get(f, body)
+    src_pre = ""
     if a.src:
         body = open(a.src).read()
+        mm = re.search(r"^[A-Za-z_][^;\n]*\b%s\s*\([^;]*\)\s*\{" % f, body, re.M)
+        src_pre = body[:mm.start()] if mm else ""
+        # names the manual file declares win over the draft header
+        mnames = set()
+        for dl in src_pre.splitlines():
+            dl = re.sub(r"\{[^{}]*\}", "", dl)
+            mnames |= set(re.findall(r"\b(\w+)\s*(?:\(|\[|;)", dl)[:1])
+        header = "\n".join(l for l in (header or "").split("\n")
+                           if not (l.rstrip().endswith(";") and
+                                   any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in mnames)))
     header = sc.externize(header)
     # prelude must be in /tmp/scan for the compile script
     W = sc.W
@@ -107,7 +118,7 @@ def main():
         helpers = re.findall(r"^inline [^\n]*\binline_fn\w*\s*\([^)]*\)\s*\{.*?^\}\n", txt[:m.start()] if m else "", re.M | re.S)
         out_txt = "".join("static " + re.sub(r"^inline\b", "__inline__", h) + "\n" for h in helpers) + body
         out_txt = re.sub(r"\binline_fn(\w*)", lambda mm: f"inline_fn{mm.group(1)}_{f}", out_txt)
-        open(f"work/manual/{f}.c", "w").write(out_txt)
+        open(f"work/manual/{f}.c", "w").write(src_pre + out_txt)
         print(f"{f}: PERM MATCH")
     else:
         sc_ = re.findall(r"new best score! \((\d+)", out) or re.findall(r"base score = (\d+)", out)
