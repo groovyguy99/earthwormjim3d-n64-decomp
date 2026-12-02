@@ -1,8 +1,8 @@
 #include "common.h"
 
-s32 func_8008B798(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8008BBF4(s32, M2C_UNK);                /* extern */
+s32 snd_play_sfx(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
+M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -99,14 +99,14 @@ void func_80001D84(u16 arg0) {
 
     if (D_800A9CBE != 0) {
         D_800A9CBE = 0;
-        func_8008BA08(D_800A9CB8, 0);
+        snd_stop_sfx(D_800A9CB8, 0);
     }
     D_800E1A8E = arg0;
     D_800E1A90 = 0;
     func_80001E40(M2C_FIELD((&D_800A9CBE + ((arg0 & 0xFFFF) * 0x82)), u8 *, -0x8AA) - 1);
-    temp_v0 = func_8008B798(0, 0, 0x7F, 1, -1);
+    temp_v0 = snd_play_sfx(0, 0, 0x7F, 1, -1);
     D_800A9CB8 = temp_v0;
-    func_8008BBF4(temp_v0, 0xC1400000);
+    snd_set_pitch(temp_v0, 0xC1400000);
     D_800A9CBE = 1;
     D_800A5CB0 = 1;
 }

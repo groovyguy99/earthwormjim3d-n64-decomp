@@ -69,8 +69,8 @@ void func_80037C20(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0xF4) = 0;
 }
 
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_8008AF30(f32 *, s32, M2C_UNK *, void *); /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK vec3_normalize(f32 *, s32, M2C_UNK *, void *); /* extern */
 extern s32 D_800E0534;
 static s32 D_800A6EF0 = 0;
 static M2C_UNK D_800AF1C0;                          /* unable to generate initializer: unknown type */
@@ -168,13 +168,13 @@ void func_80037E78(void *arg0, void *arg1) {
         sp10 = M2C_FIELD(arg1, f32 *, 0x30) + M2C_FIELD(arg0, f32 *, 0x138);
         sp14 = M2C_FIELD(arg1, f32 *, 0x34) + M2C_FIELD(arg0, f32 *, 0x13C);
         sp18 = M2C_FIELD(arg1, f32 *, 0x38) + M2C_FIELD(arg0, f32 *, 0x140);
-        func_8008AF30(&sp10, temp_a1, var_a2_2, var_a3_2);
+        vec3_normalize(&sp10, temp_a1, var_a2_2, var_a3_2);
         sp24 = 0.0f;
         sp20 = sp18;
         sp28 = -sp10;
-        func_8008AF30(&sp20);
-        func_8008AEC8(&sp30, &sp10, &sp20);
-        func_8008AF30(&sp30);
+        vec3_normalize(&sp20);
+        vec3_cross(&sp30, &sp10, &sp20);
+        vec3_normalize(&sp30);
         M2C_FIELD(arg0, f32 *, 0x150) = sp10;
         M2C_FIELD(arg0, f32 *, 0x160) = sp14;
         M2C_FIELD(arg0, f32 *, 0x170) = sp18;
@@ -227,13 +227,13 @@ void func_80037E78(void *arg0, void *arg1) {
         sp10 = M2C_FIELD(arg1, f32 *, 0x30) + M2C_FIELD(arg0, f32 *, 0x138);
         sp14 = M2C_FIELD(arg1, f32 *, 0x34) + M2C_FIELD(arg0, f32 *, 0x13C);
         sp18 = M2C_FIELD(arg1, f32 *, 0x38) + M2C_FIELD(arg0, f32 *, 0x140);
-        func_8008AF30(&sp10, temp_a1_2, var_a2_4, var_a3_4);
+        vec3_normalize(&sp10, temp_a1_2, var_a2_4, var_a3_4);
         sp24 = 0.0f;
         sp20 = sp18;
         sp28 = -sp10;
-        func_8008AF30(&sp20);
-        func_8008AEC8(&sp30, &sp10, &sp20);
-        func_8008AF30(&sp30);
+        vec3_normalize(&sp20);
+        vec3_cross(&sp30, &sp10, &sp20);
+        vec3_normalize(&sp30);
         M2C_FIELD(arg0, f32 *, 0x150) = sp10;
         M2C_FIELD(arg0, f32 *, 0x160) = sp14;
         M2C_FIELD(arg0, f32 *, 0x170) = sp18;
@@ -268,17 +268,17 @@ void func_80037E78(void *arg0, void *arg1) {
         sp10 = M2C_BITWISE(f32, sp40) + M2C_FIELD(arg0, f32 *, 0x138);
         sp14 = M2C_BITWISE(f32, sp44) + M2C_FIELD(arg0, f32 *, 0x13C);
         sp18 = M2C_BITWISE(f32, sp48) + M2C_FIELD(arg0, f32 *, 0x140);
-        func_8008AF30(&sp10);
+        vec3_normalize(&sp10);
         sp10 = (M2C_FIELD(arg0, f32 *, 0x150) * 0.8f) + (sp10 * 0.2f);
         sp14 = (M2C_FIELD(arg0, f32 *, 0x160) * 0.8f) + (sp14 * 0.2f);
         sp18 = (M2C_FIELD(arg0, f32 *, 0x170) * 0.8f) + (sp18 * 0.2f);
-        func_8008AF30(&sp10);
+        vec3_normalize(&sp10);
         sp24 = 0.0f;
         sp20 = sp18;
         sp28 = -sp10;
-        func_8008AF30(&sp20);
-        func_8008AEC8(&sp30, &sp10, &sp20);
-        func_8008AF30(&sp30);
+        vec3_normalize(&sp20);
+        vec3_cross(&sp30, &sp10, &sp20);
+        vec3_normalize(&sp30);
         M2C_FIELD(arg0, f32 *, 0x150) = sp10;
         M2C_FIELD(arg0, f32 *, 0x160) = sp14;
         M2C_FIELD(arg0, f32 *, 0x170) = sp18;

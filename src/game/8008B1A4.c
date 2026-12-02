@@ -2,10 +2,10 @@
 
 #include "m2c_macros.h"
 
-f32 func_8008D1F8(s32 *arg0);                       /* static */
+f32 snd_tremolo_step(s32 *arg0);                       /* static */
 
-void func_8008BD8C();
-void func_8008C154(s32 arg0);                       /* static */
+void snd_load_bank();
+void snd_cmdq_init(s32 arg0);                       /* static */
 M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
@@ -31,25 +31,25 @@ f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
-void func_8008A408();                               /* static */
-void func_8008B45C(s32 arg0, u16 arg1);             /* static */
-void func_8008BF74(void *arg0);                     /* static */
-s32 func_8008C2E8();                                /* static */
-void func_8008C5F0(s32 *arg0, s32 arg1);            /* static */
-void func_8008CC0C(s32 *arg0, s32 arg1);            /* static */
-void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void func_8008CEC0(s32 *arg0, void *);              /* static */
-void func_8008CF30(s32 *arg0);                      /* static */
-void func_8008D124(s32 *arg0);                      /* static */
-void func_8008D140(s32 *arg0);                      /* static */
-void func_8008D2C0(s32 *arg0);                      /* static */
-void func_8008D384(s32 *arg0);                      /* static */
-f32 func_8008D4A0(f32 arg0, u16);                   /* static */
-void func_8008D640();
-void func_8008D878();
-s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
-s32 func_8008DE38();
-void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2);   /* static */
+void heap_restore_mark();                               /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
+void snd_set_seq_table(void *arg0);                     /* static */
+s32 snd_update();                                /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
+void snd_portamento_init(s32 *arg0, void *);              /* static */
+void snd_envelope_update(s32 *arg0);                      /* static */
+void snd_vibrato_reset(s32 *arg0);                      /* static */
+void snd_vibrato_step(s32 *arg0);                      /* static */
+void snd_fade_vol_step(s32 *arg0);                      /* static */
+void snd_fade_pitch_step(s32 *arg0);                      /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
+void snd_bank_relocate();
+void snd_channel_reset();
+s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
+s32 snd_start_sequence();
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -101,9 +101,9 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B1A4);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_init);
 
-void func_8008B45C(s32 arg0, u16 arg1) {
+void snd_set_master_volume(s32 arg0, u16 arg1) {
     if (arg0 & 1) {
         D_800CB1BC = arg1;
     }
@@ -112,17 +112,17 @@ void func_8008B45C(s32 arg0, u16 arg1) {
     }
 }
 
-s32 func_8008B488(void) {
+s32 snd_play_music(void) {
     s32 temp_v0;
 
-    temp_v0 = func_8008DE38();
-    func_8008BEB4(temp_v0);
+    temp_v0 = snd_start_sequence();
+    snd_cmd_stop(temp_v0);
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B4BC);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_play_music_fade);
 
-s32 func_8008B710(s32 arg0) {
+s32 snd_play_sfx_simple(s32 arg0) {
     s32 temp_v0;
     void *var_a0;
 
@@ -139,83 +139,83 @@ s32 func_8008B710(s32 arg0) {
     if (D_800CB1C8 == NULL) {
         D_800CB1C8 = *(void **)((u8 *)var_a0 + 0x10);
     }
-    temp_v0 = ((s32 (*)(void *, s32, s32, s32, s32))func_8008DC8C)(var_a0, arg0, 0x80, 0x80, -1);
+    temp_v0 = ((s32 (*)(void *, s32, s32, s32, s32))snd_channel_play_sfx)(var_a0, arg0, 0x80, 0x80, -1);
     D_800CB1C8 = NULL;
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B798);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B8B8);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_channel);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B984);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BA08);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BAC0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_is_playing);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BB1C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_volume);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BB80);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_pan);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BBF4);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_pitch);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BC68);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_pause_channel);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BD00);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_channel_param);
 
-void func_8008BD8C(void *arg0) {
-    func_8008D640();
+void snd_load_bank(void *arg0) {
+    snd_bank_relocate();
     if (D_800CB1CC == NULL) {
         D_800CB1CC = arg0;
     }
 }
 
-void *func_8008BDCC(void *arg0) {
+void *snd_get_seq_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1C8 = arg0;
     }
     return D_800CB1C8;
 }
 
-void func_8008BDF8(void *arg0) {
+void snd_get_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1CC = arg0;
     }
 }
 
-void *func_8008BE1C(void) {
+void *snd_bank_loaded(void) {
     return D_800CB1CC;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BE2C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_find_channel);
 
-void func_8008BE8C(s32 arg0) {
+void snd_cmd_stop_all(s32 arg0) {
     struct { u8 a; s32 b; } s;
 
     s.b = arg0;
     s.a = 0;
-    func_8008C244(&s);
+    snd_cmdq_push(&s);
 }
 
-void func_8008BEB4(s32 arg0) {
+void snd_cmd_stop(s32 arg0) {
     struct { u8 a; s32 b; } s;
 
     s.b = arg0;
     s.a = 1;
-    func_8008C244(&s);
+    snd_cmdq_push(&s);
 }
 
-void func_8008BEE0(s32 arg0) {
+void snd_cmd_fx(s32 arg0) {
     struct { u8 a; s32 b; } s;
 
     s.b = arg0;
     D_800CB1D4 = arg0;
     s.a = 2;
-    func_8008C244(&s);
+    snd_cmdq_push(&s);
 }
 
-void func_8008BF14(s32 arg0) {
+void snd_cmd_fx_change(s32 arg0) {
     struct { u8 a; s32 b; } s;
     s32 ok = 1;
 
@@ -223,52 +223,52 @@ void func_8008BF14(s32 arg0) {
         s.a = 2;
         s.b = D_800CB1D4;
         D_800CB1D4 = s.b;
-        ok = func_8008C244(&s);
+        ok = snd_cmdq_push(&s);
     }
     if (ok != 0) {
         D_800CB1D0 = arg0;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008BF74);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_seq_table);
 
-s32 func_8008BFF8(void *arg0) {
+s32 snd_get_field4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 4);
 }
 
-void func_8008C004(void *arg0) {
+void snd_set_seq_table_ptr(void *arg0) {
     D_800CB1D8 = arg0;
 }
 
-void func_8008C014(void *arg0) {
+void snd_set_sfx_table(void *arg0) {
     D_800CB1DC = arg0;
 }
 
-void *func_8008C024(void) {
+void *snd_get_seq_table(void) {
     return D_800CB1D8;
 }
 
-void func_8008C034(void *arg0, s32 arg1) {
+void snd_set_field10(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg1;
 }
 
-s32 func_8008C03C(void *arg0) {
+s32 snd_get_field10(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10);
 }
 
-void func_8008C048(s32 arg0) {
+void snd_set_flag(s32 arg0) {
     D_800AF2EC = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008C058);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_set_vol);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008C0C4);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_set_pitch);
 
-void func_8008C144(M2C_UNK (*arg0)(s32, u8)) {
+void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
     D_800CB1E0 = arg0;
 }
 
-void func_8008C154(s32 arg0) {
+void snd_cmdq_init(s32 arg0) {
     s32 var_s0;
 
     var_s0 = arg0;
@@ -283,16 +283,16 @@ void func_8008C154(s32 arg0) {
     D_800CB1E4 = 0;
 }
 
-void func_8008C1BC(void *arg0) {
+void snd_cmd_process(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 0);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_8008E0A8(M2C_FIELD(arg0, s32 *, 4), -2, 1);
+        snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 1);
         return;
     case 1:
-        func_8008E0A8(M2C_FIELD(arg0, s32 *, 4), -2, 0);
+        snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 0);
         return;
     case 2:
         amFxChange(M2C_FIELD(arg0, s32 *, 4));
@@ -300,7 +300,7 @@ void func_8008C1BC(void *arg0) {
     }
 }
 
-s32 func_8008C244(s8 *arg0) {
+s32 snd_cmdq_push(s8 *arg0) {
     s32 next;
 
     next = (D_800CB1E8 + 1) % D_800CB1EC;
@@ -312,11 +312,11 @@ s32 func_8008C244(s8 *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008C2E8);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008C5F0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_note_on);
 
-void func_8008CB7C(u8 *arg0, s32 arg1) {
+void snd_voice_start_stop(u8 *arg0, s32 arg1) {
     if (arg0[0xC9] != 0) {
         alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C);
     }
@@ -325,23 +325,23 @@ void func_8008CB7C(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 8) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008CC0C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_vol);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008CDA0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_pitch);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008CEC0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_portamento_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008CF30);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_envelope_update);
 
-void func_8008D124(s32 *arg0) {
+void snd_vibrato_reset(s32 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD9) = 0;
     M2C_FIELD(arg0, s32 *, 0x94) = (s32) M2C_FIELD(arg0, s32 *, 0x40);
     M2C_FIELD(arg0, s8 *, 0xDA) = (s8) (M2C_FIELD(arg0, u8 *, 0xBD) & 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D140);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_vibrato_step);
 
-f32 func_8008D1F8(s32 *arg0) {
+f32 snd_tremolo_step(s32 *arg0) {
     u8 temp_v0;
 
     temp_v0 = M2C_FIELD(arg0, u8 *, 0xD0) - 1;
@@ -358,7 +358,7 @@ f32 func_8008D1F8(s32 *arg0) {
     return (f32) M2C_FIELD(arg0, s8 *, 0xD1);
 }
 
-f32 func_8008D254(u8 *arg0) {
+f32 snd_lfo_sine(u8 *arg0) {
     s32 v;
     f32 r;
 
@@ -371,15 +371,15 @@ f32 func_8008D254(u8 *arg0) {
     return 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D2C0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_fade_vol_step);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D384);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_fade_pitch_step);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D4A0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_semitone_ratio);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D640);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_bank_relocate);
 
-s32 func_8008D7DC(s32 arg0) {
+s32 snd_random(s32 arg0) {
     s32 temp_a1;
     s32 temp_v0;
     s32 temp_v1;
@@ -399,11 +399,11 @@ s32 func_8008D7DC(s32 arg0) {
     return (s32) ((f32) arg0 * (((f32) D_800CB1C4 / 65536.0f) / 65536.0f));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D878);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D9D0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_find_free_channel);
 
-void func_8008DBA0(s32 *arg0, s32 arg1, s32 arg2) {
+void snd_reloc_offsets(s32 *arg0, s32 arg1, s32 arg2) {
     s32 pad;
     s32 temp;
     s32 i;
@@ -417,11 +417,11 @@ void func_8008DBA0(s32 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_8008DBD8(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 snd_channel_start_sfx(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 t;
     s32 id;
 
-    func_8008D878();
+    snd_channel_reset();
     id = D_800CB1C0;
     *(s16 *)(arg0 + 0xA6) = arg2;
     *(u8 **)(arg0 + 0x78) = arg1;
@@ -438,13 +438,13 @@ s32 func_8008DBD8(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     return *(s32 *)(arg0 + 0x44);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DC8C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DE38);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_start_sequence);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E0A8);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_by_id);
 
-s32 func_8008E0FC(void *arg0) {
+s32 seqop_reset(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x38) = 0;
     M2C_FIELD(arg0, s32 *, 0x34) = 0;
     M2C_FIELD(arg0, s32 *, 0x74) = 0;
@@ -454,7 +454,7 @@ s32 func_8008E0FC(void *arg0) {
     return 0;
 }
 
-u8 *func_8008E11C(u8 *arg0, u8 *arg1) {
+u8 *seqop_skip_varlen(u8 *arg0, u8 *arg1) {
     s32 v;
 
     v = *arg1++;
@@ -465,7 +465,7 @@ u8 *func_8008E11C(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-u8 *func_8008E14C(u8 *arg0, u8 *arg1) {
+u8 *seqop_glide_on(u8 *arg0, u8 *arg1) {
     u8 v = *arg1++;
 
     arg0[0xB8] = v;
@@ -475,23 +475,23 @@ u8 *func_8008E14C(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-s32 func_8008E16C(void *arg0, s32 arg1) {
+s32 seqop_glide_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xB8) = 0;
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E178);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_tempo);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E2A8);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_volume);
 
-void *func_8008E3A4(void *arg0, u8 *arg1) {
+void *seqop_wait_short(void *arg0, u8 *arg1) {
     u8 v = *arg1;
     M2C_FIELD(arg0, s16 *, 0xB2) = 0;
     M2C_FIELD(arg0, s16 *, 0xB4) = v;
     return arg1 + 1;
 }
 
-u8 *func_8008E3B8(u8 *arg0, u8 *arg1) {
+u8 *seqop_wait_long(u8 *arg0, u8 *arg1) {
     s32 hi;
     s32 v;
 
@@ -502,17 +502,17 @@ u8 *func_8008E3B8(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E3DC);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_vibrato);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E44C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_tremolo);
 
-s32 func_8008E4C0(void *arg0, s32 arg1) {
+s32 seqop_clear_sustain(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD5) = 0;
     M2C_FIELD(arg0, s32 *, 0x68) = 0;
     return arg1;
 }
 
-u8 *func_8008E4D0(u8 *arg0, u8 *arg1) {
+u8 *seqop_read_varlen(u8 *arg0, u8 *arg1) {
     s32 v;
 
     v = *arg1++;
@@ -525,86 +525,86 @@ u8 *func_8008E4D0(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-s32 func_8008E500(void *arg0, s32 arg1) {
+s32 seqop_tie_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xB7) = 1;
     return arg1;
 }
 
-void *func_8008E510(void *arg0, u8 *arg1) {
+void *seqop_set_note(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xB9) = (u8) *arg1;
     return arg1 + 1;
 }
 
-s32 func_8008E520(void *arg0, s32 arg1) {
+s32 seqop_legato(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xBA) = 1;
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E530);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_pitch_bend);
 
-s32 func_8008E588(void *arg0, s32 arg1) {
+s32 seqop_mute_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 1;
     return arg1;
 }
 
-s32 func_8008E598(void *arg0, s32 arg1) {
+s32 seqop_mute_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 0;
     return arg1;
 }
 
-s32 func_8008E5A4(void *arg0, s32 arg1) {
+s32 seqop_hold_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD7) = 1;
     return arg1;
 }
 
-s32 func_8008E5B4(void *arg0, s32 arg1) {
+s32 seqop_hold_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD7) = 0;
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E5C0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_loop_start);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E62C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_loop_end);
 
-u8 *func_8008E6CC(u8 *arg0, u8 *arg1) {
+u8 *seqop_set_vibrato_depth(u8 *arg0, u8 *arg1) {
     arg0[0xD8] = *arg1++;
     arg0[0xCE] = *arg1++;
     arg0[0xCF] = *arg1++;
     return arg1;
 }
 
-s32 func_8008E6F4(void *arg0, s32 arg1) {
+s32 seqop_clear_ce(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xCE) = 0;
     return arg1;
 }
 
-s32 func_8008E700(void *arg0, s32 arg1) {
+s32 seqop_echo_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 1;
     return arg1;
 }
 
-s32 func_8008E710(void *arg0, s32 arg1) {
+s32 seqop_echo_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 0;
     return arg1;
 }
 
-void *func_8008E71C(void *arg0, u8 *arg1) {
+void *seqop_echo_level(void *arg0, u8 *arg1) {
     u8 v = *arg1;
     M2C_FIELD(arg0, s8 *, 0xD2) = 0;
     M2C_FIELD(arg0, u8 *, 0xD3) = v;
     return arg1 + 1;
 }
 
-void *func_8008E730(void *arg0, u8 *arg1) {
+void *seqop_set_pan(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s8 *, 0xBD) = (s8) ((u8) *arg1 >> 1);
     return arg1 + 1;
 }
 
-s32 func_8008E744(s32 arg0, s32 arg1) {
+s32 seqop_nop(s32 arg0, s32 arg1) {
     return arg1 + 2;
 }
 
-u8 *func_8008E74C(u8 *arg0, u8 *arg1) {
+u8 *seqop_skip_varlen2(u8 *arg0, u8 *arg1) {
     s32 v;
 
     v = *arg1++;
@@ -617,55 +617,55 @@ u8 *func_8008E74C(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-s32 func_8008E794(void *arg0, s32 arg1) {
+s32 seqop_clear_84(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x84) = 0;
     return arg1;
 }
 
-s32 func_8008E7A0(s32 arg0, s32 arg1) {
+s32 seqop_nop2(s32 arg0, s32 arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E7A8);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_jump);
 
-void *func_8008E818(void *arg0, u8 *arg1) {
+void *seqop_set_instrument(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xCA) = (u8) *arg1;
     return arg1 + 1;
 }
 
-u8 *func_8008E828(u8 *arg0, u8 *arg1) {
-    arg0[0xB9] = func_8008D7DC(*arg1++);
+u8 *seqop_random_note(u8 *arg0, u8 *arg1) {
+    arg0[0xB9] = snd_random(*arg1++);
     arg0[0xB9] += *arg1++;
     return arg1;
 }
 
-u8 *func_8008E87C(u8 *arg0, u8 *arg1) {
-    arg0[188] = func_8008D7DC(*arg1++);
+u8 *seqop_random_velocity(u8 *arg0, u8 *arg1) {
+    arg0[188] = snd_random(*arg1++);
     arg0[188] += *arg1++;
     return arg1;
 }
 
-u8 *func_8008E8D0(u8 *arg0, u8 *arg1) {
-    arg0[189] = func_8008D7DC(*arg1++);
+u8 *seqop_random_pan(u8 *arg0, u8 *arg1) {
+    arg0[189] = snd_random(*arg1++);
     arg0[189] += *arg1++;
     return arg1;
 }
 
-void *func_8008E924(void *arg0, u8 *arg1) {
+void *seqop_set_velocity(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xBC) = (u8) *arg1;
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008E934);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008EA0C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_set_detune);
 
-void *func_8008EA4C(void *arg0, u8 *arg1) {
+void *seqop_set_vibrato_rate(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xD4) = (u8) *arg1;
     return arg1 + 1;
 }
 
-u8 *func_8008EA5C(u8 *arg0, u8 *arg1) {
+u8 *seqop_fx_change(u8 *arg0, u8 *arg1) {
     s32 c = *arg1++;
 
     if (D_800CB1D0 == 1) {
@@ -674,9 +674,9 @@ u8 *func_8008EA5C(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008EAA4);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_callback);
 
-s32 func_8008EB18(void *arg0, s32 arg1) {
+s32 seqop_end(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAC) = 0;
     return arg1;
 }

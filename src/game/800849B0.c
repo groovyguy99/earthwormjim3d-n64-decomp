@@ -74,20 +74,20 @@ M2C_UNK func_80081DA0(s32);                         /* extern */
 M2C_UNK func_8008227C();                            /* extern */
 s32 func_800835BC(void *);                          /* extern */
 M2C_UNK func_80083C34(M2C_UNK *);                   /* extern */
-M2C_UNK func_8008A380();                            /* extern */
-M2C_UNK func_8008A3F4();                            /* extern */
-M2C_UNK func_8008A41C();                            /* extern */
-M2C_UNK func_8008A448(M2C_UNK);                     /* extern */
-void *func_8008A454(s32, M2C_UNK *);                /* extern */
-s32 func_8008A64C(M2C_UNK);                         /* extern */
-M2C_UNK func_8008A84C();                            /* extern */
-M2C_UNK func_8008A884(u32);                         /* extern */
-M2C_UNK func_8008A8BC(M2C_UNK *);                   /* extern */
-M2C_UNK func_8008A90C();                            /* extern */
-M2C_UNK func_8008AA90(M2C_UNK *, s32, void *);      /* extern */
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_8008AF30(f32 *);                       /* extern */
-M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK heap_reset_level();                            /* extern */
+M2C_UNK heap_save_mark();                            /* extern */
+M2C_UNK heap_init();                            /* extern */
+M2C_UNK heap_select(M2C_UNK);                     /* extern */
+void *heap_reserve(s32, M2C_UNK *);                /* extern */
+s32 heap_reserve_aligned(M2C_UNK);                         /* extern */
+M2C_UNK heap_clear();                            /* extern */
+M2C_UNK heap_snapshot(u32);                         /* extern */
+M2C_UNK heap_print_usage(M2C_UNK *);                   /* extern */
+M2C_UNK heap_print_stats();                            /* extern */
+M2C_UNK anim_header_load(M2C_UNK *, s32, void *);      /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK vec3_normalize(f32 *);                       /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
 s32 osSetIntMask(s32);                             /* extern */
 M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);      /* extern */

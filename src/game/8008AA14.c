@@ -4,10 +4,10 @@
 
 typedef struct { f32 x, y, z; } ADF8Vec;
 
-f32 func_8008D1F8(s32 *arg0);                       /* static */
+f32 snd_tremolo_step(s32 *arg0);                       /* static */
 
-void func_8008BD8C();
-void func_8008C154(s32 arg0);                       /* static */
+void snd_load_bank();
+void snd_cmdq_init(s32 arg0);                       /* static */
 M2C_UNK func_8000C4EC(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000C518(M2C_UNK *);                   /* extern */
 M2C_UNK func_8000D330();                            /* extern */
@@ -33,25 +33,25 @@ f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
-void func_8008A408();                               /* static */
-void func_8008B45C(s32 arg0, u16 arg1);             /* static */
-void func_8008BF74(void *arg0);                     /* static */
-s32 func_8008C2E8();                                /* static */
-void func_8008C5F0(s32 *arg0, s32 arg1);            /* static */
-void func_8008CC0C(s32 *arg0, s32 arg1);            /* static */
-void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void func_8008CEC0(s32 *arg0, void *);              /* static */
-void func_8008CF30(s32 *arg0);                      /* static */
-void func_8008D124(s32 *arg0);                      /* static */
-void func_8008D140(s32 *arg0);                      /* static */
-void func_8008D2C0(s32 *arg0);                      /* static */
-void func_8008D384(s32 *arg0);                      /* static */
-f32 func_8008D4A0(f32 arg0, u16);                   /* static */
-void func_8008D640();
-void func_8008D878();
-s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
-s32 func_8008DE38();
-void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2);   /* static */
+void heap_restore_mark();                               /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
+void snd_set_seq_table(void *arg0);                     /* static */
+s32 snd_update();                                /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
+void snd_portamento_init(s32 *arg0, void *);              /* static */
+void snd_envelope_update(s32 *arg0);                      /* static */
+void snd_vibrato_reset(s32 *arg0);                      /* static */
+void snd_vibrato_step(s32 *arg0);                      /* static */
+void snd_fade_vol_step(s32 *arg0);                      /* static */
+void snd_fade_pitch_step(s32 *arg0);                      /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
+void snd_bank_relocate();
+void snd_channel_reset();
+s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
+s32 snd_start_sequence();
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -103,17 +103,17 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-void *func_8008AA14(void) { u32 v = D_800DFB00; u32 r = v & 7; if (r != 0) { v += 8 - r; } return (u8 *)&D_80165800 + v; }
+void *heap_get_aligned_top(void) { u32 v = D_800DFB00; u32 r = v & 7; if (r != 0) { v += 8 - r; } return (u8 *)&D_80165800 + v; }
 
-void func_8008AA40(s32 arg0) {
+void heap_set_ptr(s32 arg0) {
     D_800DFB00 = arg0 - (s32)&D_80165800;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA58);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_contains);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008AA90);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", anim_header_load);
 
-f32 func_8008ABC0(f32 *m, f32 x, f32 y, f32 z) {
+f32 mtx_project_y(f32 *m, f32 x, f32 y, f32 z) {
     f32 rz;
     f32 ry;
     f32 rw;
@@ -130,7 +130,7 @@ f32 func_8008ABC0(f32 *m, f32 x, f32 y, f32 z) {
     return 1.0f;
 }
 
-f32 func_8008AC9C(f32 *m, f32 x, f32 y, f32 z) {
+f32 mtx_project_x(f32 *m, f32 x, f32 y, f32 z) {
     f32 rz;
     f32 ry;
     f32 rw;
@@ -147,7 +147,7 @@ f32 func_8008AC9C(f32 *m, f32 x, f32 y, f32 z) {
     return 1.0f;
 }
 
-void func_8008AD78(f32 *arg0, f32 *arg1, f32 *arg2) {
+void vec3_cross_tmp(f32 *arg0, f32 *arg1, f32 *arg2) {
     f32 v[3];
 
     v[0] = arg1[1] * arg2[2] - arg1[2] * arg2[1];
@@ -158,7 +158,7 @@ void func_8008AD78(f32 *arg0, f32 *arg1, f32 *arg2) {
     arg0[2] = v[2];
 }
 
-ADF8Vec *func_8008ADF8(ADF8Vec *arg0, f32 *m, ADF8Vec *v) {
+ADF8Vec *mtx_mul_vec3(ADF8Vec *arg0, f32 *m, ADF8Vec *v) {
     ADF8Vec r;
 
     r.x = v->x * m[0] + v->y * m[4] + v->z * m[8] + m[12];
@@ -168,14 +168,14 @@ ADF8Vec *func_8008ADF8(ADF8Vec *arg0, f32 *m, ADF8Vec *v) {
     return arg0;
 }
 
-f32 *func_8008AEC8(f32 *arg0, f32 *arg1, f32 *arg2) {
+f32 *vec3_cross(f32 *arg0, f32 *arg1, f32 *arg2) {
     arg0[0] = arg1[1] * arg2[2] - arg1[2] * arg2[1];
     arg0[1] = arg1[2] * arg2[0] - arg1[0] * arg2[2];
     arg0[2] = arg1[0] * arg2[1] - arg1[1] * arg2[0];
     return arg0;
 }
 
-f32 func_8008AF30(f32 *v) {
+f32 vec3_normalize(f32 *v) {
     f32 x = v[0];
     f32 y = v[1];
     f32 z = v[2];
@@ -196,5 +196,5 @@ f32 func_8008AF30(f32 *v) {
     return len;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008B050);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_read_varlen_float);
 

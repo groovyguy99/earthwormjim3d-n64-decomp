@@ -25,34 +25,34 @@ f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
-void func_8008A408();                               /* static */
-void func_8008B45C(s32 arg0, u16 arg1);             /* static */
-void func_8008BD8C(void *arg0, s32);                /* static */
-void func_8008BEB4(s32 arg0);                       /* static */
-void func_8008BF74(void *arg0);                     /* static */
-void func_8008C154(s32 arg0);                       /* static */
-s32 func_8008C244(s8 *arg0);                        /* static */
-s32 func_8008C2E8();                                /* static */
-void func_8008C5F0(s32 *arg0, s32 arg1);            /* static */
-void func_8008CB7C(s32 *arg0, s32 arg1);            /* static */
-void func_8008CC0C(s32 *arg0, s32 arg1);            /* static */
-void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void func_8008CEC0(s32 *arg0, void *);              /* static */
-void func_8008CF30(s32 *arg0);                      /* static */
-void func_8008D124(s32 *arg0);                      /* static */
-void func_8008D140(s32 *arg0);                      /* static */
-f32 func_8008D1F8(s32 *arg0);                       /* static */
-f32 func_8008D254(s32 *arg0);                       /* static */
-void func_8008D2C0(s32 *arg0);                      /* static */
-void func_8008D384(s32 *arg0);                      /* static */
-f32 func_8008D4A0(f32 arg0, u16);                   /* static */
-void func_8008D640(void *arg0, s32 arg1);           /* static */
-void func_8008D878(s8 *arg0, s32, s32);             /* static */
-void func_8008DBA0(s32 *arg0, void *arg1, s32 arg2); /* static */
-s32 func_8008DBD8(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
-s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
-s32 func_8008DE38(void *arg0);                      /* static */
-void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2);   /* static */
+void heap_restore_mark();                               /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
+void snd_load_bank(void *arg0, s32);                /* static */
+void snd_cmd_stop(s32 arg0);                       /* static */
+void snd_set_seq_table(void *arg0);                     /* static */
+void snd_cmdq_init(s32 arg0);                       /* static */
+s32 snd_cmdq_push(s8 *arg0);                        /* static */
+s32 snd_update();                                /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
+void snd_voice_start_stop(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
+void snd_portamento_init(s32 *arg0, void *);              /* static */
+void snd_envelope_update(s32 *arg0);                      /* static */
+void snd_vibrato_reset(s32 *arg0);                      /* static */
+void snd_vibrato_step(s32 *arg0);                      /* static */
+f32 snd_tremolo_step(s32 *arg0);                       /* static */
+f32 snd_lfo_sine(s32 *arg0);                       /* static */
+void snd_fade_vol_step(s32 *arg0);                      /* static */
+void snd_fade_pitch_step(s32 *arg0);                      /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
+void snd_bank_relocate(void *arg0, s32 arg1);           /* static */
+void snd_channel_reset(s8 *arg0, s32, s32);             /* static */
+void snd_reloc_offsets(s32 *arg0, void *arg1, s32 arg2); /* static */
+s32 snd_channel_start_sfx(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
+s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
+s32 snd_start_sequence(void *arg0);                      /* static */
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -104,7 +104,7 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-void func_800897F0(s32 arg0, void *arg1, void *arg2) {
+void mtx4_mul(s32 arg0, void *arg1, void *arg2) {
     s32 temp_v0;
     s32 var_a3;
     s32 var_t0;
@@ -129,7 +129,7 @@ loop_2:
     } while (var_t0 < 4);
 }
 
-void func_80089874(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void mtx_swap_rows(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 *var_a0;
     f32 *var_a2_2;
     f32 *var_t0;
@@ -189,7 +189,7 @@ void func_80089874(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 func_80089964(void *arg0, f32 *arg1, s32 arg2) {
+s32 mtx_pivot_reduce(void *arg0, f32 *arg1, s32 arg2) {
     f32 *temp_a0_2;
     f32 *temp_v0_2;
     f32 *temp_v0_3;
@@ -321,14 +321,14 @@ s32 func_80089964(void *arg0, f32 *arg1, s32 arg2) {
                 var_t1_2 += 1;
                 var_a0 += 0xC;
             } while (var_t1_2 < 3);
-            func_80089874(arg1, arg2, var_t3, var_a3);
+            mtx_swap_rows(arg1, arg2, var_t3, var_a3);
             var_v0 = 1;
         }
     }
     return var_v0;
 }
 
-s32 func_80089CA0(M2C_UNK *arg0, M2C_UNK *arg1) {
+s32 mtx3_invert_partial(M2C_UNK *arg0, M2C_UNK *arg1) {
     M2C_UNK *var_t1;
     M2C_UNK *var_v1;
     f32 *temp_v0;
@@ -401,12 +401,12 @@ s32 func_80089CA0(M2C_UNK *arg0, M2C_UNK *arg1) {
             var_t0 += 1;
             var_v1 += 0xC;
         } while (var_t0 < 3);
-        var_v0 = func_80089964((void *) var_a2, temp_v0) != 0;
+        var_v0 = mtx_pivot_reduce((void *) var_a2, temp_v0) != 0;
     }
     return var_v0;
 }
 
-s32 func_80089E98(f32 *arg0, f32 *arg1, f32 *arg2, s32 *arg3) {
+s32 mtx_find_pivot(f32 *arg0, f32 *arg1, f32 *arg2, s32 *arg3) {
     f32 *var_a0;
     f32 *var_t0_2;
     f32 *var_v1;
@@ -482,7 +482,7 @@ block_16:
     return 1;
 }
 
-s32 func_8008A08C(f32 *arg0, f32 *arg1) {
+s32 mtx4_invert(f32 *arg0, f32 *arg1) {
     f32 sp10;
     M2C_UNK sp50;
     M2C_UNK sp78;
@@ -563,7 +563,7 @@ loop_2:
         var_s1 = 1;
     }
     var_t0_2 = 0;
-    if ((var_s1 != 0) || (var_t0_2 = 0, (func_80089E98(&sp10, &spA0, &spC0, &spC4) != 0))) {
+    if ((var_s1 != 0) || (var_t0_2 = 0, (mtx_find_pivot(&sp10, &spA0, &spC0, &spC4) != 0))) {
         var_a2_2 = &sp10;
         var_a3_2 = var_a2_2;
         spB0 = sp40;
@@ -587,7 +587,7 @@ loop_13:
             var_a3_2 += 0xC;
         } while (var_t0_2 < 3);
         var_t0_3 = 0;
-        if (func_80089CA0(&sp50, &sp78, var_a2_2, var_a3_2) == 0) {
+        if (mtx3_invert_partial(&sp50, &sp78, var_a2_2, var_a3_2) == 0) {
             goto block_16;
         }
         var_a3_3 = &sp10;
@@ -654,9 +654,9 @@ block_16:
     return 0;
 }
 
-void func_8008A380(void) {
+void heap_reset_level(void) {
     if ((u32) (D_800DFB04 - D_800DFB00) < 0x4E20U) {
-        func_8008A408();
+        heap_restore_mark();
         func_8000C4EC(&D_800BBCD0);
         func_8000C4EC(&D_800BB340);
         func_8000C518(&D_800B6E50);
@@ -665,26 +665,26 @@ void func_8008A380(void) {
     }
 }
 
-void func_8008A3F4(void) {
+void heap_save_mark(void) {
     D_800D27A4 = D_800DFB00;
 }
 
-void func_8008A408(void) {
+void heap_restore_mark(void) {
     D_800DFB00 = D_800D27A4;
 }
 
-void func_8008A41C(void) {
+void heap_init(void) {
     D_800DFB00 = 0;
     D_800E0528 = 0;
     D_800E052C = 0;
     D_800DFB04 = D_800AF200;
 }
 
-void func_8008A448(s32 arg0) {
+void heap_select(s32 arg0) {
     D_800AF204 = arg0;
 }
 
-void *func_8008A454(s32 arg0) {
+void *heap_reserve(s32 arg0) {
     s32 temp_v0;
     s32 temp_v1;
     s32 var_a1;
@@ -752,7 +752,7 @@ block_12:
     return temp_s0;
 }
 
-void *func_8008A64C(s32 arg0) {
+void *heap_reserve_aligned(s32 arg0) {
     s32 temp_v0;
     s32 temp_v1;
     s32 var_a1;
@@ -820,7 +820,7 @@ block_12:
     return temp_s0;
 }
 
-void func_8008A84C(void) {
+void heap_clear(void) {
     if (D_800AF204 == 0) {
         D_800DFB00 = 0;
         return;
@@ -828,7 +828,7 @@ void func_8008A84C(void) {
     (&D_800DFB00)[D_800AF204] = D_800AF200;
 }
 
-void func_8008A884(void) {
+void heap_snapshot(void) {
     s32 var_a1;
     u32 *var_a0;
     u32 *var_v1;
@@ -846,20 +846,20 @@ void func_8008A884(void) {
     } while (var_a1 < 2);
 }
 
-void func_8008A8BC(s32 arg0) {
+void heap_print_usage(s32 arg0) {
     func_800849B0("%s %d\n", arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
-void func_8008A90C(void) {
+void heap_print_stats(void) {
     func_800849B0("\nHeap %d - Used : %d   Max : %d\n", 0, D_800DFB00, D_800E0528);
     func_800849B0("Heap %d - Used : %d   Max : %d\n", 1, D_800AF200 - D_800DFB04, D_800E052C);
 }
 
-void func_8008A96C(s32 arg0, s32 arg1) {
+void heap_set_top(s32 arg0, s32 arg1) {
     (&D_800DFB00)[arg0] = arg1 - &D_80165800;
 }
 
-void func_8008A98C(s32 arg0) {
+void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
         if (D_800AF20D == 0) {
             D_800AF20D = 1;
@@ -873,7 +873,7 @@ void func_8008A98C(s32 arg0) {
     }
 }
 
-void *func_8008AA14(void) {
+void *heap_get_aligned_top(void) {
     s32 temp_a0;
     u32 var_v1;
 
@@ -885,11 +885,11 @@ void *func_8008AA14(void) {
     return var_v1 + &D_80165800;
 }
 
-void func_8008AA40(s32 arg0) {
+void heap_set_ptr(s32 arg0) {
     D_800DFB00 = arg0 - &D_80165800;
 }
 
-s32 func_8008AA58(s32 arg0) {
+s32 heap_contains(s32 arg0) {
     s32 var_v0;
     u32 temp_a0;
 
@@ -901,7 +901,7 @@ s32 func_8008AA58(s32 arg0) {
     return var_v0;
 }
 
-void func_8008AA90(void *arg0, void *arg1) {
+void anim_header_load(void *arg0, void *arg1) {
     s32 var_a0_2;
     s32 var_a2;
     s32 var_a2_2;
@@ -921,7 +921,7 @@ void func_8008AA90(void *arg0, void *arg1) {
     var_a2 = 0;
     var_a0 = arg1;
     var_a1 = arg0;
-    M2C_FIELD(arg0, void **, 0xA8) = func_8008A64C(M2C_FIELD(arg0, u16 *, 4) * (temp_v0 * 0x18));
+    M2C_FIELD(arg0, void **, 0xA8) = heap_reserve_aligned(M2C_FIELD(arg0, u16 *, 4) * (temp_v0 * 0x18));
     do {
         temp_v1 = M2C_FIELD(var_a0, u16 *, 4);
         temp_v0_2 = M2C_FIELD(var_a0, u16 *, 6);
@@ -948,7 +948,7 @@ void func_8008AA90(void *arg0, void *arg1) {
     }
 }
 
-f32 func_8008ABC0(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 mtx_project_y(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft0;
     f32 var_ft1;
 
@@ -963,7 +963,7 @@ f32 func_8008ABC0(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     return 1.0f;
 }
 
-f32 func_8008AC9C(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 mtx_project_x(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft0;
     f32 var_ft1;
 
@@ -978,7 +978,7 @@ f32 func_8008AC9C(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     return 1.0f;
 }
 
-void func_8008AD78(void *arg0, void *arg1, void *arg2) {
+void vec3_cross_tmp(void *arg0, void *arg1, void *arg2) {
     f32 sp0;
     f32 sp4;
     f32 sp8;
@@ -993,7 +993,7 @@ void func_8008AD78(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg0, f32 *, 8) = sp8;
 }
 
-void func_8008ADF8(void *arg0, void *arg1, void *arg2) {
+void mtx_mul_vec3(void *arg0, void *arg1, void *arg2) {
     f32 sp0;
     f32 sp4;
     f32 sp8;
@@ -1006,13 +1006,13 @@ void func_8008ADF8(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg0, f32 *, 8) = sp8;
 }
 
-void func_8008AEC8(void *arg0, void *arg1, void *arg2) {
+void vec3_cross(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg0, f32 *, 0) = (f32) ((M2C_FIELD(arg1, f32 *, 4) * M2C_FIELD(arg2, f32 *, 8)) - (M2C_FIELD(arg1, f32 *, 8) * M2C_FIELD(arg2, f32 *, 4)));
     M2C_FIELD(arg0, f32 *, 4) = (f32) ((M2C_FIELD(arg1, f32 *, 8) * M2C_FIELD(arg2, f32 *, 0)) - (M2C_FIELD(arg1, f32 *, 0) * M2C_FIELD(arg2, f32 *, 8)));
     M2C_FIELD(arg0, f32 *, 8) = (f32) ((M2C_FIELD(arg1, f32 *, 0) * M2C_FIELD(arg2, f32 *, 4)) - (M2C_FIELD(arg1, f32 *, 4) * M2C_FIELD(arg2, f32 *, 0)));
 }
 
-f32 func_8008AF30(void *arg0) {
+f32 vec3_normalize(void *arg0) {
     f32 temp_fa0;
     f32 temp_fs0;
     f32 temp_fs1;
@@ -1049,7 +1049,7 @@ f32 func_8008AF30(void *arg0) {
     return var_fv0;
 }
 
-void *func_8008B050(void *arg0, void *arg1) {
+void *snd_read_varlen_float(void *arg0, void *arg1) {
     u8 temp_a2;
     u8 temp_a2_2;
     u8 temp_a2_3;
@@ -1090,7 +1090,7 @@ void *func_8008B050(void *arg0, void *arg1) {
     return var_a1;
 }
 
-void func_8008B1A4(void *arg0) {
+void snd_init(void *arg0) {
     s16 sp10;
     s16 sp12;
     s8 sp14;
@@ -1118,30 +1118,30 @@ void func_8008B1A4(void *arg0) {
     temp_v0 = amMalloc(D_800CB1A4 * 0x13C);
     D_800CB1AC = temp_v0;
     D_800CB1B0 = (s8 *) (temp_v0 + 0x4F0);
-    func_8008C154(M2C_FIELD(arg0, s32 *, 0x24));
+    snd_cmdq_init(M2C_FIELD(arg0, s32 *, 0x24));
     temp_a0 = M2C_FIELD(arg0, void **, 0x18);
     D_800CB1C8 = NULL;
     D_800CB1CC = NULL;
     if (temp_a0 != NULL) {
         temp_a1 = M2C_FIELD(arg0, s32 *, 0x1C);
         if (temp_a1 != 0) {
-            func_8008BD8C(temp_a0, temp_a1);
+            snd_load_bank(temp_a0, temp_a1);
         }
     }
     temp_a0_2 = M2C_FIELD(arg0, void **, 0x20);
     D_800CB1DC = NULL;
     D_800CB1D8 = NULL;
     if (temp_a0_2 != NULL) {
-        func_8008BF74(temp_a0_2);
+        snd_set_seq_table(temp_a0_2);
     }
     D_800CB1E0 = NULL;
     D_800CB1D4 = 2;
     amCreateAudioMgr(arg0, D_800CB1B4, 2);
-    func_8008B45C(3, 0x7FFFU);
+    snd_set_master_volume(3, 0x7FFFU);
     D_800CB1C0 = 1;
     D_800CB1C4 = 0x12345678;
     D_800CB190 = 0;
-    D_800CB198 = func_8008C2E8;
+    D_800CB198 = snd_update;
     D_800CB194 = &D_800CB190;
     var_s1 = 0;
     alEvtqNextEvent(&D_800E83A0, &D_800CB190);
@@ -1150,7 +1150,7 @@ void func_8008B1A4(void *arg0) {
         var_s0 = 0;
         do {
             M2C_FIELD((var_s0 + D_800CB1AC), s8 *, 0xC9) = 0;
-            func_8008D878(D_800CB1AC + var_s0);
+            snd_channel_reset(D_800CB1AC + var_s0);
             sp14 = 0;
             sp12 = 0;
             sp10 = (s16) M2C_FIELD(arg0, s32 *, 0xC);
@@ -1165,7 +1165,7 @@ void func_8008B1A4(void *arg0) {
     amHeapUsed();
 }
 
-void func_8008B45C(s32 arg0, u16 arg1) {
+void snd_set_master_volume(s32 arg0, u16 arg1) {
     if (arg0 & 1) {
         D_800CB1BC = arg1;
     }
@@ -1174,15 +1174,15 @@ void func_8008B45C(s32 arg0, u16 arg1) {
     }
 }
 
-s32 func_8008B488(void) {
+s32 snd_play_music(void) {
     s32 temp_v0;
 
-    temp_v0 = func_8008DE38();
-    func_8008BEB4(temp_v0);
+    temp_v0 = snd_start_sequence();
+    snd_cmd_stop(temp_v0);
     return temp_v0;
 }
 
-s32 func_8008B4BC(s32 arg0, s32 arg1) {
+s32 snd_play_music_fade(s32 arg0, s32 arg1) {
     s32 *var_s0;
     s32 *var_s1;
     s32 temp_s3;
@@ -1201,7 +1201,7 @@ s32 func_8008B4BC(s32 arg0, s32 arg1) {
 
     var_s1 = D_800CB1AC;
     var_s2 = 0;
-    temp_s3 = func_8008DE38();
+    temp_s3 = snd_start_sequence();
     if (D_800CB1A4 > 0) {
         var_s0 = var_s1 + 0x34;
         do {
@@ -1269,10 +1269,10 @@ block_20:
                 }
                 M2C_FIELD(var_s0, s32 *, 0xC) = (s32) M2C_FIELD(var_s0, s32 *, -0x28);
                 if (M2C_FIELD(var_s0, s32 *, 4) != 0) {
-                    func_8008D2C0(var_s1);
+                    snd_fade_vol_step(var_s1);
                 }
                 if (M2C_FIELD(var_s0, s32 *, 0) != 0) {
-                    func_8008D384(var_s1);
+                    snd_fade_pitch_step(var_s1);
                 }
             }
             var_s2 += 1;
@@ -1280,11 +1280,11 @@ block_20:
             var_s1 += 0x13C;
         } while (var_s2 < D_800CB1A4);
     }
-    func_8008BEB4(temp_s3);
+    snd_cmd_stop(temp_s3);
     return temp_s3;
 }
 
-s32 func_8008B710(s16 arg0) {
+s32 snd_play_sfx_simple(s16 arg0) {
     s32 temp_v0;
     void *var_a0;
 
@@ -1302,12 +1302,12 @@ block_4:
     if (D_800CB1C8 == NULL) {
         D_800CB1C8 = M2C_FIELD(var_a0, void **, 0x10);
     }
-    temp_v0 = func_8008DC8C(var_a0, arg0, 0x80, 0x80, -1);
+    temp_v0 = snd_channel_play_sfx(var_a0, arg0, 0x80, 0x80, -1);
     D_800CB1C8 = NULL;
     return temp_v0;
 }
 
-s32 func_8008B798(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 snd_play_sfx(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 var_a2;
     s32 var_t0;
     s32 var_v0;
@@ -1351,16 +1351,16 @@ block_18:
         if (var_t0 == -1) {
             var_t0 = M2C_FIELD((var_a1 + (arg0 * 8)), s32 *, 0x1C);
         }
-        var_v0 = func_8008DBD8(var_a0, var_a1, arg0, arg1, arg2, var_t0);
+        var_v0 = snd_channel_start_sfx(var_a0, var_a1, arg0, arg1, arg2, var_t0);
     } else {
 block_19:
-        var_v0 = func_8008DC8C(var_a1, arg0, arg1, arg2, var_t0);
+        var_v0 = snd_channel_play_sfx(var_a1, arg0, arg1, arg2, var_t0);
     }
     D_800CB1C8 = NULL;
     return var_v0;
 }
 
-void func_8008B8B8(s32 arg0, s32 arg1) {
+void snd_stop_channel(s32 arg0, s32 arg1) {
     s32 *var_a2;
     s32 *var_v1;
     s32 var_a3;
@@ -1403,7 +1403,7 @@ block_8:
     }
 }
 
-s32 func_8008B984(s32 arg0) {
+s32 snd_stop_all(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;
@@ -1437,7 +1437,7 @@ block_8:
     return var_a1;
 }
 
-s32 func_8008BA08(s32 arg0, s32 arg1) {
+s32 snd_stop_sfx(s32 arg0, s32 arg1) {
     s32 *var_a2;
     s32 *var_v1;
     s32 var_a3;
@@ -1476,7 +1476,7 @@ s32 func_8008BA08(s32 arg0, s32 arg1) {
     return var_a3;
 }
 
-s32 func_8008BAC0(s32 arg0) {
+s32 snd_is_playing(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;
@@ -1497,7 +1497,7 @@ s32 func_8008BAC0(s32 arg0) {
     return var_a1;
 }
 
-s32 func_8008BB1C(s32 arg0, s16 arg1) {
+s32 snd_set_volume(s32 arg0, s16 arg1) {
     s32 var_a2;
     s32 var_a3;
     void *var_v1;
@@ -1521,7 +1521,7 @@ s32 func_8008BB1C(s32 arg0, s16 arg1) {
     return var_a2;
 }
 
-s32 func_8008BB80(s32 arg0, s16 arg1) {
+s32 snd_set_pan(s32 arg0, s16 arg1) {
     s32 var_a2;
     s32 var_a3;
     void *var_v1;
@@ -1546,7 +1546,7 @@ s32 func_8008BB80(s32 arg0, s16 arg1) {
     return var_a2;
 }
 
-s32 func_8008BBF4(s32 arg0, f32 arg1) {
+s32 snd_set_pitch(s32 arg0, f32 arg1) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;
@@ -1570,7 +1570,7 @@ s32 func_8008BBF4(s32 arg0, f32 arg1) {
     return var_a1;
 }
 
-s32 func_8008BC68(s32 arg0, s16 arg1) {
+s32 snd_pause_channel(s32 arg0, s16 arg1) {
     s16 var_a1;
     s32 *var_v1;
     s32 var_a2;
@@ -1602,7 +1602,7 @@ s32 func_8008BC68(s32 arg0, s16 arg1) {
     return var_a2;
 }
 
-s32 func_8008BD00(s32 arg0, s8 arg1) {
+s32 snd_set_channel_param(s32 arg0, s8 arg1) {
     s32 *var_v1;
     s32 var_a2;
     s32 var_a3;
@@ -1634,31 +1634,31 @@ s32 func_8008BD00(s32 arg0, s8 arg1) {
     return var_a2;
 }
 
-void func_8008BD8C(void *arg0) {
-    func_8008D640();
+void snd_load_bank(void *arg0) {
+    snd_bank_relocate();
     if (D_800CB1CC == NULL) {
         D_800CB1CC = arg0;
     }
 }
 
-void *func_8008BDCC(void *arg0) {
+void *snd_get_seq_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1C8 = arg0;
     }
     return D_800CB1C8;
 }
 
-void func_8008BDF8(void *arg0) {
+void snd_get_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1CC = arg0;
     }
 }
 
-void *func_8008BE1C(void) {
+void *snd_bank_loaded(void) {
     return D_800CB1CC;
 }
 
-s32 func_8008BE2C(s32 arg0) {
+s32 snd_find_channel(s32 arg0) {
     s32 *var_a1;
     s32 var_v1;
 
@@ -1683,35 +1683,35 @@ block_7:
     return 0;
 }
 
-void func_8008BE8C(s32 arg0) {
+void snd_cmd_stop_all(s32 arg0) {
     s8 sp10;
     s32 sp14;
 
     sp14 = arg0;
     sp10 = 0;
-    func_8008C244(&sp10);
+    snd_cmdq_push(&sp10);
 }
 
-void func_8008BEB4(s32 arg0) {
+void snd_cmd_stop(s32 arg0) {
     s8 sp10;
     s32 sp14;
 
     sp14 = arg0;
     sp10 = 1;
-    func_8008C244(&sp10);
+    snd_cmdq_push(&sp10);
 }
 
-void func_8008BEE0(s32 arg0) {
+void snd_cmd_fx(s32 arg0) {
     s8 sp10;
     s32 sp14;
 
     sp14 = arg0;
     D_800CB1D4 = arg0;
     sp10 = 2;
-    func_8008C244(&sp10);
+    snd_cmdq_push(&sp10);
 }
 
-void func_8008BF14(s32 arg0) {
+void snd_cmd_fx_change(s32 arg0) {
     s8 sp10;
     s32 sp14;
     s32 var_v0;
@@ -1721,14 +1721,14 @@ void func_8008BF14(s32 arg0) {
         sp10 = 2;
         sp14 = D_800CB1D4;
         D_800CB1D4 = D_800CB1D4;
-        var_v0 = func_8008C244(&sp10);
+        var_v0 = snd_cmdq_push(&sp10);
     }
     if (var_v0 != 0) {
         D_800CB1D0 = arg0;
     }
 }
 
-void func_8008BF74(void *arg0) {
+void snd_set_seq_table(void *arg0) {
     s32 var_a1;
     void *var_v1;
 
@@ -1751,35 +1751,35 @@ void func_8008BF74(void *arg0) {
     }
 }
 
-s32 func_8008BFF8(void *arg0) {
+s32 snd_get_field4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 4);
 }
 
-void func_8008C004(void *arg0) {
+void snd_set_seq_table_ptr(void *arg0) {
     D_800CB1D8 = arg0;
 }
 
-void func_8008C014(void *arg0) {
+void snd_set_sfx_table(void *arg0) {
     D_800CB1DC = arg0;
 }
 
-void *func_8008C024(void) {
+void *snd_get_seq_table(void) {
     return D_800CB1D8;
 }
 
-void func_8008C034(void *arg0, s32 arg1) {
+void snd_set_field10(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg1;
 }
 
-s32 func_8008C03C(void *arg0) {
+s32 snd_get_field10(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10);
 }
 
-void func_8008C048(s32 arg0) {
+void snd_set_flag(s32 arg0) {
     D_800AF2EC = arg0;
 }
 
-s32 func_8008C058(s32 arg0) {
+s32 snd_channel_set_vol(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_v0;
@@ -1808,7 +1808,7 @@ block_10:
     return 0;
 }
 
-s32 func_8008C0C4(s32 arg0) {
+s32 snd_channel_set_pitch(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     void *temp_v0;
@@ -1838,11 +1838,11 @@ block_11:
     return 0;
 }
 
-void func_8008C144(M2C_UNK (*arg0)(s32, u8)) {
+void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
     D_800CB1E0 = arg0;
 }
 
-void func_8008C154(s32 arg0) {
+void snd_cmdq_init(s32 arg0) {
     s32 var_s0;
 
     var_s0 = arg0;
@@ -1857,16 +1857,16 @@ void func_8008C154(s32 arg0) {
     D_800CB1E4 = 0;
 }
 
-void func_8008C1BC(void *arg0) {
+void snd_cmd_process(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 0);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_8008E0A8(M2C_FIELD(arg0, s32 *, 4), -2, 1);
+        snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 1);
         return;
     case 1:
-        func_8008E0A8(M2C_FIELD(arg0, s32 *, 4), -2, 0);
+        snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 0);
         return;
     case 2:
         amFxChange(M2C_FIELD(arg0, s32 *, 4));
@@ -1874,7 +1874,7 @@ void func_8008C1BC(void *arg0) {
     }
 }
 
-s32 func_8008C244(s8 *arg0) {
+s32 snd_cmdq_push(s8 *arg0) {
     s32 temp_hi;
 
     temp_hi = (s32) (D_800CB1E8 + 1) % (s32) D_800CB1EC;
@@ -1886,7 +1886,7 @@ s32 func_8008C244(s8 *arg0) {
     return 0;
 }
 
-s32 func_8008C2E8(void) {
+s32 snd_update(void) {
     f32 var_fs0;
     s32 *var_s1;
     s32 temp_v0;
@@ -1899,7 +1899,7 @@ s32 func_8008C2E8(void) {
 
     if (D_800CB1E4 != D_800CB1E8) {
         do {
-            func_8008C1BC(D_800CB1F0 + (D_800CB1E4 * 8));
+            snd_cmd_process(D_800CB1F0 + (D_800CB1E4 * 8));
             temp_v0 = D_800CB1E4 + 1;
             D_800CB1E4 = temp_v0;
             if (temp_v0 == D_800CB1EC) {
@@ -1915,7 +1915,7 @@ s32 func_8008C2E8(void) {
         do {
             if ((M2C_FIELD(var_s0, s32 *, -0xA6) != 0) && !(*var_s1 & 1)) {
                 if (M2C_FIELD(var_s0, s32 *, -0xA2) != 0) {
-                    func_8008CB7C(var_s1, var_s2);
+                    snd_voice_start_stop(var_s1, var_s2);
                 }
                 temp_v1 = M2C_FIELD(var_s0, s32 *, -0x9E) + M2C_FIELD(var_s0, u16 *, -0xE);
                 M2C_FIELD(var_s0, s32 *, -0x9E) = temp_v1;
@@ -1923,7 +1923,7 @@ s32 func_8008C2E8(void) {
                     if ((M2C_FIELD(var_s0, s32 *, -0x6E) - temp_v1) < 0) {
 loop_12:
                         if (M2C_FIELD(var_s0, s32 *, -0xA6) != 0) {
-                            func_8008C5F0(var_s1, var_s2);
+                            snd_channel_note_on(var_s1, var_s2);
                             if ((M2C_FIELD(var_s0, s32 *, -0x6E) - M2C_FIELD(var_s0, s32 *, -0x9E)) >= 0) {
                                 goto block_14;
                             }
@@ -1938,10 +1938,10 @@ block_14:
                 } else {
 block_15:
                     if ((M2C_FIELD(var_s0, s32 *, -0x72) != 0) && ((M2C_FIELD(var_s0, s32 *, -0x96) - M2C_FIELD(var_s0, s32 *, -0x9E)) < 0)) {
-                        func_8008D2C0(var_s1);
+                        snd_fade_vol_step(var_s1);
                     }
                     if ((M2C_FIELD(var_s0, s32 *, -0x76) != 0) && ((M2C_FIELD(var_s0, s32 *, -0x92) - M2C_FIELD(var_s0, s32 *, -0x9E)) < 0)) {
-                        func_8008D384(var_s1);
+                        snd_fade_pitch_step(var_s1);
                     }
                     temp_v0_2 = M2C_FIELD(var_s0, s32 *, -0x9A);
                     temp_v0_3 = temp_v0_2 - 1;
@@ -1962,21 +1962,21 @@ block_15:
 block_25:
                         if (M2C_FIELD(var_s0, u8 *, 0x1F) != 0) {
                             if (M2C_FIELD(var_s0, u8 *, 0x19) != 0) {
-                                func_8008CF30(var_s1);
+                                snd_envelope_update(var_s1);
                             }
                             if ((M2C_FIELD(var_s0, u8 *, 0x2A) != 0) && ((M2C_FIELD(var_s0, s32 *, -0x16) - M2C_FIELD(var_s0, s32 *, -0x9E)) < 0)) {
-                                func_8008D140(var_s1);
+                                snd_vibrato_step(var_s1);
                             }
                             var_fs0 = M2C_FIELD(var_s0, f32 *, -0x7A);
                             if (M2C_FIELD(var_s0, u8 *, 0x2B) != 0) {
-                                var_fs0 += func_8008D254(var_s1);
+                                var_fs0 += snd_lfo_sine(var_s1);
                             }
                             if (M2C_FIELD(var_s0, u8 *, 0x24) != 0) {
-                                var_fs0 += func_8008D1F8(var_s1);
+                                var_fs0 += snd_tremolo_step(var_s1);
                             }
                             if (M2C_FIELD(var_s0, s32 *, -0xA2) == 0) {
-                                func_8008CDA0(var_s1, var_s2, var_fs0);
-                                func_8008CC0C(var_s1, var_s2);
+                                snd_channel_update_pitch(var_s1, var_s2, var_fs0);
+                                snd_channel_update_vol(var_s1, var_s2);
                             }
                         }
                     }
@@ -1992,7 +1992,7 @@ block_25:
     return D_800CB1B8;
 }
 
-void func_8008C5F0(s32 *arg0, s32 arg1) {
+void snd_channel_note_on(s32 *arg0, s32 arg1) {
     f32 temp_fv1;
     s32 temp_a2;
     s32 temp_lo;
@@ -2136,10 +2136,10 @@ block_23:
                 var_s2 = M2C_FIELD((temp_a2 + M2C_FIELD(arg0, s32 *, 0x84)), u8 *, 5);
             }
             if (M2C_FIELD(arg0, u8 *, 0xD6) == 0) {
-                func_8008CEC0(arg0, var_a1_2);
+                snd_portamento_init(arg0, var_a1_2);
             }
             if (M2C_FIELD(arg0, u8 *, 0xD4) != 0) {
-                func_8008D124(arg0);
+                snd_vibrato_reset(arg0);
             }
             temp_v0_2 = M2C_FIELD(arg0, void **, 0x74);
             temp_s1 = M2C_FIELD(arg0, u16 *, 0xAE);
@@ -2157,7 +2157,7 @@ block_23:
                     M2C_FIELD(arg0, u16 *, 0xA0) = 0U;
                     alSynSetVol(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), 0, D_800CB1B8);
                 } else {
-                    func_8008CB7C(arg0, arg1);
+                    snd_voice_start_stop(arg0, arg1);
                 }
             }
             temp_lo = M2C_FIELD(arg0, u8 *, 0xB9) * (1 - M2C_FIELD(arg0, u8 *, 0xBA));
@@ -2193,7 +2193,7 @@ block_53:
     }
 }
 
-void func_8008CB7C(s32 *arg0, s32 arg1) {
+void snd_voice_start_stop(s32 *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0xC9) != 0) {
         alSynStartVoice(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C));
     }
@@ -2202,7 +2202,7 @@ void func_8008CB7C(s32 *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 8) = 0;
 }
 
-void func_8008CC0C(s32 *arg0, s32 arg1) {
+void snd_channel_update_vol(s32 *arg0, s32 arg1) {
     s32 temp_v1;
     u16 var_v0;
     u32 var_a1;
@@ -2234,7 +2234,7 @@ void func_8008CC0C(s32 *arg0, s32 arg1) {
     }
 }
 
-void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2) {
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2) {
     f32 temp_ft0;
     f32 temp_ft1;
     f32 var_ft1;
@@ -2260,7 +2260,7 @@ void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2) {
     temp_ft1 = var_ft1 + (arg2 + M2C_FIELD(temp_s0, f32 *, 0x24));
     if (temp_ft1 != M2C_FIELD(temp_s0, f32 *, 0x28)) {
         M2C_FIELD(temp_s0, f32 *, 0x28) = temp_ft1;
-        var_ft1_2 = func_8008D4A0((f32) ((f64) temp_ft1 * 0.08333333333333333), (u16) var_a0);
+        var_ft1_2 = snd_semitone_ratio((f32) ((f64) temp_ft1 * 0.08333333333333333), (u16) var_a0);
         if ((f64) var_ft1_2 > 2.0) {
             var_ft1_2 = 2.0f;
             M2C_FIELD(temp_s0, s8 *, 0xBB) = 0;
@@ -2269,7 +2269,7 @@ void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2) {
     }
 }
 
-void func_8008CEC0(s32 *arg0) {
+void snd_portamento_init(s32 *arg0) {
     s32 var_v0;
     u16 temp_v1;
 
@@ -2290,7 +2290,7 @@ block_5:
     M2C_FIELD(arg0, u8 *, 0xC5) = (u8) M2C_FIELD(arg0, u8 *, 0xBF);
 }
 
-void func_8008CF30(s32 *arg0) {
+void snd_envelope_update(s32 *arg0) {
     f32 var_fv0;
     s32 temp_v1;
     u32 temp_v0;
@@ -2350,13 +2350,13 @@ block_19:
     }
 }
 
-void func_8008D124(s32 *arg0) {
+void snd_vibrato_reset(s32 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD9) = 0;
     M2C_FIELD(arg0, s32 *, 0x94) = (s32) M2C_FIELD(arg0, s32 *, 0x40);
     M2C_FIELD(arg0, s8 *, 0xDA) = (s8) (M2C_FIELD(arg0, u8 *, 0xBD) & 0x40);
 }
 
-void func_8008D140(s32 *arg0) {
+void snd_vibrato_step(s32 *arg0) {
     u32 temp_a1_2;
     u32 temp_v0_3;
     u8 temp_a1;
@@ -2391,7 +2391,7 @@ void func_8008D140(s32 *arg0) {
     } while ((M2C_FIELD(arg0, s32 *, 0x94) - M2C_FIELD(arg0, s32 *, 0xC)) < 0);
 }
 
-f32 func_8008D1F8(s32 *arg0) {
+f32 snd_tremolo_step(s32 *arg0) {
     u8 temp_v0;
 
     temp_v0 = M2C_FIELD(arg0, u8 *, 0xD0) - 1;
@@ -2408,7 +2408,7 @@ f32 func_8008D1F8(s32 *arg0) {
     return (f32) M2C_FIELD(arg0, s8 *, 0xD1);
 }
 
-f32 func_8008D254(s32 *arg0) {
+f32 snd_lfo_sine(s32 *arg0) {
     f32 temp_fv0;
     s32 temp_v1;
 
@@ -2421,7 +2421,7 @@ f32 func_8008D254(s32 *arg0) {
     return temp_fv0;
 }
 
-void func_8008D2C0(s32 *arg0) {
+void snd_fade_vol_step(s32 *arg0) {
     u16 temp_v1;
     u16 temp_v1_4;
     u8 *temp_a0;
@@ -2460,7 +2460,7 @@ void func_8008D2C0(s32 *arg0) {
     } while ((M2C_FIELD(arg0, s32 *, 0x14) - M2C_FIELD(arg0, s32 *, 0xC)) < 0);
 }
 
-void func_8008D384(s32 *arg0) {
+void snd_fade_pitch_step(s32 *arg0) {
     f32 temp_fv0;
     f32 temp_fv0_2;
     u16 temp_v1;
@@ -2507,7 +2507,7 @@ void func_8008D384(s32 *arg0) {
     } while ((M2C_FIELD(arg0, s32 *, 0x18) - M2C_FIELD(arg0, s32 *, 0xC)) < 0);
 }
 
-f32 func_8008D4A0(f32 arg0) {
+f32 snd_semitone_ratio(f32 arg0) {
     f32 temp_ft0;
     f32 temp_ft1;
     f32 temp_ft4;
@@ -2531,7 +2531,7 @@ f32 func_8008D4A0(f32 arg0) {
     return (f32) var_fv0;
 }
 
-void func_8008D640(void *arg0, s32 arg1) {
+void snd_bank_relocate(void *arg0, s32 arg1) {
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v1_2;
@@ -2549,8 +2549,8 @@ void func_8008D640(void *arg0, s32 arg1) {
     temp_v0 = M2C_FIELD(arg0, s32 *, 0x10);
     if (temp_v0 >= 0) {
         M2C_FIELD(arg0, s32 *, 0x10) = (s32) (temp_v0 | 0x80000000);
-        func_8008DBA0(arg0 + 0x24, arg0, 3);
-        func_8008DBA0(M2C_FIELD(arg0, s32 **, 0x2C), arg0, M2C_FIELD(arg0, s32 *, 0x20));
+        snd_reloc_offsets(arg0 + 0x24, arg0, 3);
+        snd_reloc_offsets(M2C_FIELD(arg0, s32 **, 0x2C), arg0, M2C_FIELD(arg0, s32 *, 0x20));
         var_a2 = 0;
         if (M2C_FIELD(arg0, s32 *, 0x20) > 0) {
             var_a1 = 0;
@@ -2593,7 +2593,7 @@ void func_8008D640(void *arg0, s32 arg1) {
     }
 }
 
-s32 func_8008D7DC(u8 arg0) {
+s32 snd_random(u8 arg0) {
     s32 temp_a1;
     s32 temp_v0;
     s32 temp_v1;
@@ -2613,7 +2613,7 @@ s32 func_8008D7DC(u8 arg0) {
     return (s32) ((f32) arg0 * (((f32) D_800CB1C4 / 65536.0f) / 65536.0f));
 }
 
-void func_8008D878(s8 *arg0) {
+void snd_channel_reset(s8 *arg0) {
     s32 temp_lo;
     s8 *temp_a2;
     s8 *var_a0;
@@ -2666,7 +2666,7 @@ void func_8008D878(s8 *arg0) {
     M2C_FIELD(temp_a2, u8 *, 0xC9) = temp_a3;
 }
 
-s32 func_8008D9D0(void *arg0, s32 arg1) {
+s32 snd_find_free_channel(void *arg0, s32 arg1) {
     s32 *var_v1;
     s32 temp_v1;
     s32 var_a2;
@@ -2767,7 +2767,7 @@ block_31:
     return var_t0;
 }
 
-void func_8008DBA0(s32 *arg0, void *arg1, s32 arg2) {
+void snd_reloc_offsets(s32 *arg0, void *arg1, s32 arg2) {
     s32 *var_a0;
     s32 temp_v0;
     s32 var_v1;
@@ -2786,11 +2786,11 @@ void func_8008DBA0(s32 *arg0, void *arg1, s32 arg2) {
     }
 }
 
-s32 func_8008DBD8(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
+s32 snd_channel_start_sfx(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
     s32 temp_v0;
     s32 temp_v1;
 
-    func_8008D878();
+    snd_channel_reset();
     M2C_FIELD(arg0, s16 *, 0xA6) = arg2;
     M2C_FIELD(arg0, void **, 0x78) = arg1;
     M2C_FIELD(arg0, s16 *, 0x9E) = arg3;
@@ -2808,7 +2808,7 @@ s32 func_8008DBD8(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) 
     return M2C_FIELD(arg0, s32 *, 0x44);
 }
 
-s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
+s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
     s32 temp_v1;
     s32 temp_v1_2;
     s32 temp_v1_3;
@@ -2834,7 +2834,7 @@ s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
         var_s0 = var_a0;
 loop_4:
         if (M2C_FIELD(var_s0, s32 *, 4) == 0) {
-            func_8008D878(var_a0, var_a1, var_a2);
+            snd_channel_reset(var_a0, var_a1, var_a2);
             M2C_FIELD(var_s0, s16 *, 0xA6) = arg1;
             M2C_FIELD(var_s0, void **, 0x78) = arg0;
             M2C_FIELD(var_s0, s16 *, 0x9E) = arg2;
@@ -2869,7 +2869,7 @@ loop_4:
 block_12:
     var_v0 = 0;
     if (var_a2 < var_s2) {
-        func_8008D878(var_s1, var_a1, var_a2);
+        snd_channel_reset(var_s1, var_a1, var_a2);
         M2C_FIELD(var_s1, s16 *, 0xA6) = arg1;
         M2C_FIELD(var_s1, void **, 0x78) = arg0;
         M2C_FIELD(var_s1, s16 *, 0x9E) = arg2;
@@ -2889,7 +2889,7 @@ block_12:
     return var_v0;
 }
 
-s32 func_8008DE38(void *arg0) {
+s32 snd_start_sequence(void *arg0) {
     s32 temp_s1;
     s32 temp_s4;
     s32 temp_v0_5;
@@ -2964,8 +2964,8 @@ s32 func_8008DE38(void *arg0) {
     }
     temp_v1 = D_800CB1C0;
     D_800CB1C0 = temp_v1 + 1;
-    temp_s0 = D_800CB1AC + (func_8008D9D0(arg0, -1, arg0) * 0x13C);
-    func_8008D878(temp_s0);
+    temp_s0 = D_800CB1AC + (snd_find_free_channel(arg0, -1, arg0) * 0x13C);
+    snd_channel_reset(temp_s0);
     M2C_FIELD(temp_s0, s8 *, 0xD2) = 1;
     M2C_FIELD(temp_s0, void **, 0x74) = arg0;
     M2C_FIELD(temp_s0, s32 *, 0) = (s32) (M2C_FIELD(temp_s0, s32 *, 0) | 3);
@@ -2978,8 +2978,8 @@ s32 func_8008DE38(void *arg0) {
         do {
             temp_s1 = var_s3 * 4;
             if (*(temp_s1 + M2C_FIELD(arg0, void ***, 0xC)) != 0) {
-                temp_s0_2 = D_800CB1AC + (func_8008D9D0(arg0, var_s3) * 0x13C);
-                func_8008D878(temp_s0_2);
+                temp_s0_2 = D_800CB1AC + (snd_find_free_channel(arg0, var_s3) * 0x13C);
+                snd_channel_reset(temp_s0_2);
                 M2C_FIELD(temp_s0_2, s8 *, 0xD2) = 1;
                 M2C_FIELD(temp_s0_2, void **, 0x74) = arg0;
                 M2C_FIELD(temp_s0_2, s32 *, 0) = (s32) (M2C_FIELD(temp_s0_2, s32 *, 0) | 1);
@@ -3001,7 +3001,7 @@ s32 func_8008DE38(void *arg0) {
     return temp_v1;
 }
 
-void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2) {
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2) {
     s32 *var_v1;
     s32 var_a3;
 
@@ -3018,7 +3018,7 @@ void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_8008E0FC(void *arg0) {
+s32 seqop_reset(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x38) = 0;
     M2C_FIELD(arg0, s32 *, 0x34) = 0;
     M2C_FIELD(arg0, s32 *, 0x74) = 0;
@@ -3028,7 +3028,7 @@ s32 func_8008E0FC(void *arg0) {
     return 0;
 }
 
-void *func_8008E11C(void *arg0, void *arg1) {
+void *seqop_skip_varlen(void *arg0, void *arg1) {
     u8 var_a2;
     void *var_a1;
 
@@ -3042,7 +3042,7 @@ void *func_8008E11C(void *arg0, void *arg1) {
     return var_a1;
 }
 
-void *func_8008E14C(void *arg0, u8 *arg1) {
+void *seqop_glide_on(void *arg0, u8 *arg1) {
     u8 temp_v0;
 
     temp_v0 = *arg1;
@@ -3053,12 +3053,12 @@ void *func_8008E14C(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-s32 func_8008E16C(void *arg0, s32 arg1) {
+s32 seqop_glide_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xB8) = 0;
     return arg1;
 }
 
-void *func_8008E178(void *arg0, void *arg1) {
+void *seqop_tempo(void *arg0, void *arg1) {
     u8 temp_a2;
     u8 temp_a2_2;
     u8 temp_a2_3;
@@ -3099,7 +3099,7 @@ void *func_8008E178(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-void *func_8008E2A8(void *arg0, u8 *arg1) {
+void *seqop_volume(void *arg0, u8 *arg1) {
     s32 *var_a0;
     s32 temp_lo;
     s32 var_a2;
@@ -3124,19 +3124,19 @@ void *func_8008E2A8(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-void *func_8008E3A4(void *arg0, u8 *arg1) {
+void *seqop_wait_short(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s16 *, 0xB2) = 0;
     M2C_FIELD(arg0, s16 *, 0xB4) = (s16) *arg1;
     return arg1 + 1;
 }
 
-void *func_8008E3B8(void *arg0, void *arg1) {
+void *seqop_wait_long(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s16 *, 0xB4) = 0;
     M2C_FIELD(arg0, s16 *, 0xB2) = (s16) (M2C_FIELD(arg1, u8 *, 1) | (M2C_FIELD(arg1, u8 *, 0) << 8));
     return arg1 + 1 + 1;
 }
 
-void *func_8008E3DC(void *arg0, void *arg1) {
+void *seqop_vibrato(void *arg0, void *arg1) {
     void *temp_a1;
 
     temp_a1 = arg1 + 1;
@@ -3147,7 +3147,7 @@ void *func_8008E3DC(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-void *func_8008E44C(void *arg0, void *arg1) {
+void *seqop_tremolo(void *arg0, void *arg1) {
     void *temp_a1;
 
     temp_a1 = arg1 + 1;
@@ -3158,13 +3158,13 @@ void *func_8008E44C(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-s32 func_8008E4C0(void *arg0, s32 arg1) {
+s32 seqop_clear_sustain(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD5) = 0;
     M2C_FIELD(arg0, s32 *, 0x68) = 0;
     return arg1;
 }
 
-void *func_8008E4D0(void *arg0, void *arg1) {
+void *seqop_read_varlen(void *arg0, void *arg1) {
     u8 var_v1;
     void *var_a1;
 
@@ -3178,22 +3178,22 @@ void *func_8008E4D0(void *arg0, void *arg1) {
     return var_a1;
 }
 
-s32 func_8008E500(void *arg0, s32 arg1) {
+s32 seqop_tie_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xB7) = 1;
     return arg1;
 }
 
-void *func_8008E510(void *arg0, u8 *arg1) {
+void *seqop_set_note(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xB9) = (u8) *arg1;
     return arg1 + 1;
 }
 
-s32 func_8008E520(void *arg0, s32 arg1) {
+s32 seqop_legato(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xBA) = 1;
     return arg1;
 }
 
-void *func_8008E530(void *arg0, u8 *arg1) {
+void *seqop_pitch_bend(void *arg0, u8 *arg1) {
     f32 temp_fv0;
     f32 temp_fv1;
     u8 var_v1;
@@ -3209,27 +3209,27 @@ void *func_8008E530(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-s32 func_8008E588(void *arg0, s32 arg1) {
+s32 seqop_mute_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 1;
     return arg1;
 }
 
-s32 func_8008E598(void *arg0, s32 arg1) {
+s32 seqop_mute_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 0;
     return arg1;
 }
 
-s32 func_8008E5A4(void *arg0, s32 arg1) {
+s32 seqop_hold_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD7) = 1;
     return arg1;
 }
 
-s32 func_8008E5B4(void *arg0, s32 arg1) {
+s32 seqop_hold_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD7) = 0;
     return arg1;
 }
 
-void func_8008E5C0(void *arg0, u8 *arg1) {
+void seqop_loop_start(void *arg0, u8 *arg1) {
     u8 temp_a2;
     void *temp_a1;
     void *temp_a2_2;
@@ -3250,7 +3250,7 @@ void func_8008E5C0(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xDB) = (u8) (M2C_FIELD(arg0, u8 *, 0xDB) + 1);
 }
 
-s32 func_8008E62C(void *arg0, s32 arg1) {
+s32 seqop_loop_end(void *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_a3;
     u8 temp_v0;
@@ -3286,7 +3286,7 @@ s32 func_8008E62C(void *arg0, s32 arg1) {
     return var_a1;
 }
 
-void *func_8008E6CC(void *arg0, void *arg1) {
+void *seqop_set_vibrato_depth(void *arg0, void *arg1) {
     void *temp_a1;
 
     temp_a1 = arg1 + 1;
@@ -3296,37 +3296,37 @@ void *func_8008E6CC(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-s32 func_8008E6F4(void *arg0, s32 arg1) {
+s32 seqop_clear_ce(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xCE) = 0;
     return arg1;
 }
 
-s32 func_8008E700(void *arg0, s32 arg1) {
+s32 seqop_echo_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 1;
     return arg1;
 }
 
-s32 func_8008E710(void *arg0, s32 arg1) {
+s32 seqop_echo_off(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 0;
     return arg1;
 }
 
-void *func_8008E71C(void *arg0, u8 *arg1) {
+void *seqop_echo_level(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 0;
     M2C_FIELD(arg0, u8 *, 0xD3) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *func_8008E730(void *arg0, u8 *arg1) {
+void *seqop_set_pan(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s8 *, 0xBD) = (s8) ((u8) *arg1 >> 1);
     return arg1 + 1;
 }
 
-s32 func_8008E744(s32 arg1) {
+s32 seqop_nop(s32 arg1) {
     return arg1 + 2;
 }
 
-void *func_8008E74C(void *arg0, void *arg1) {
+void *seqop_skip_varlen2(void *arg0, void *arg1) {
     u8 var_a2;
     void *var_a1;
 
@@ -3340,16 +3340,16 @@ void *func_8008E74C(void *arg0, void *arg1) {
     return var_a1;
 }
 
-s32 func_8008E794(void *arg0, s32 arg1) {
+s32 seqop_clear_84(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x84) = 0;
     return arg1;
 }
 
-s32 func_8008E7A0(s32 arg1) {
+s32 seqop_nop2(s32 arg1) {
     return arg1 + 1;
 }
 
-s32 func_8008E7A8(void *arg0, void *arg1) {
+s32 seqop_jump(void *arg0, void *arg1) {
     void *temp_a1;
     void *temp_a1_2;
     void *temp_a1_3;
@@ -3364,44 +3364,44 @@ s32 func_8008E7A8(void *arg0, void *arg1) {
     return M2C_FIELD(arg0, s32 *, 0x80) + ((M2C_FIELD(arg1, u8 *, 0) << 8) + M2C_FIELD(arg1, u8 *, 1));
 }
 
-void *func_8008E818(void *arg0, u8 *arg1) {
+void *seqop_set_instrument(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xCA) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *func_8008E828(void *arg0, void *arg1) {
+void *seqop_random_note(void *arg0, void *arg1) {
     s8 temp_v0;
 
-    temp_v0 = func_8008D7DC(M2C_FIELD(arg1, u8 *, 0));
+    temp_v0 = snd_random(M2C_FIELD(arg1, u8 *, 0));
     M2C_FIELD(arg0, s8 *, 0xB9) = temp_v0;
     M2C_FIELD(arg0, s8 *, 0xB9) = (s8) (temp_v0 + M2C_FIELD(arg1, u8 *, 1));
     return arg1 + 1 + 1;
 }
 
-void *func_8008E87C(void *arg0, void *arg1) {
+void *seqop_random_velocity(void *arg0, void *arg1) {
     s8 temp_v0;
 
-    temp_v0 = func_8008D7DC(M2C_FIELD(arg1, u8 *, 0));
+    temp_v0 = snd_random(M2C_FIELD(arg1, u8 *, 0));
     M2C_FIELD(arg0, s8 *, 0xBC) = temp_v0;
     M2C_FIELD(arg0, s8 *, 0xBC) = (s8) (temp_v0 + M2C_FIELD(arg1, u8 *, 1));
     return arg1 + 1 + 1;
 }
 
-void *func_8008E8D0(void *arg0, void *arg1) {
+void *seqop_random_pan(void *arg0, void *arg1) {
     s8 temp_v0;
 
-    temp_v0 = func_8008D7DC(M2C_FIELD(arg1, u8 *, 0));
+    temp_v0 = snd_random(M2C_FIELD(arg1, u8 *, 0));
     M2C_FIELD(arg0, s8 *, 0xBD) = temp_v0;
     M2C_FIELD(arg0, s8 *, 0xBD) = (s8) (temp_v0 + M2C_FIELD(arg1, u8 *, 1));
     return arg1 + 1 + 1;
 }
 
-void *func_8008E924(void *arg0, u8 *arg1) {
+void *seqop_set_velocity(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xBC) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *func_8008E934(void *arg0, void *arg1) {
+void *seqop_play_sfx(void *arg0, void *arg1) {
     s32 *var_v1;
     s32 temp_a1;
     s32 temp_v0;
@@ -3417,7 +3417,7 @@ void *func_8008E934(void *arg0, void *arg1) {
     }
     temp_v0 = M2C_FIELD(arg0, s32 *, 0x48) + 1;
     M2C_FIELD(arg0, s32 *, 0x48) = temp_v0;
-    temp_a1 = func_8008DC8C(M2C_FIELD(arg0, void **, 0x78), (s16) var_a1, M2C_FIELD(arg0, s16 *, 0x9E), (s32) M2C_FIELD(arg0, s16 *, 0xB0), temp_v0);
+    temp_a1 = snd_channel_play_sfx(M2C_FIELD(arg0, void **, 0x78), (s16) var_a1, M2C_FIELD(arg0, s16 *, 0x9E), (s32) M2C_FIELD(arg0, s16 *, 0xB0), temp_v0);
     M2C_FIELD(arg0, s32 *, 0x48) = (s32) (M2C_FIELD(arg0, s32 *, 0x48) - 1);
     if (temp_a1 != 0) {
         var_a0 = 0;
@@ -3436,7 +3436,7 @@ void *func_8008E934(void *arg0, void *arg1) {
     return var_s1;
 }
 
-void *func_8008EA0C(void *arg0, u8 *arg1) {
+void *seqop_set_detune(void *arg0, u8 *arg1) {
     f32 temp_fv0;
 
     temp_fv0 = (f32) ((f64) (f32) *arg1 * 0.015625);
@@ -3445,19 +3445,19 @@ void *func_8008EA0C(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-void *func_8008EA4C(void *arg0, u8 *arg1) {
+void *seqop_set_vibrato_rate(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xD4) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *func_8008EA5C(u8 *arg1) {
+void *seqop_fx_change(u8 *arg1) {
     if (D_800CB1D0 == 1) {
         amFxChange((s32) *arg1);
     }
     return arg1 + 1;
 }
 
-void *func_8008EAA4(void *arg0, void *arg1) {
+void *seqop_callback(void *arg0, void *arg1) {
     void *var_s0;
 
     var_s0 = arg1 + 1 + 1;
@@ -3472,7 +3472,7 @@ void *func_8008EAA4(void *arg0, void *arg1) {
     return var_s0;
 }
 
-s32 func_8008EB18(void *arg0, s32 arg1) {
+s32 seqop_end(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAC) = 0;
     return arg1;
 }

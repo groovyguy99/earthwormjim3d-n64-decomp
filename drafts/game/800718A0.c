@@ -5,17 +5,17 @@ M2C_UNK func_8005E820();                            /* extern */
 M2C_UNK func_8005E84C(s32);                         /* extern */
 s32 func_80082CB8(M2C_UNK);                         /* extern */
 s32 func_80082D78();                                /* extern */
-M2C_UNK func_8008AF30(f32 *);                       /* extern */
-M2C_UNK func_8008B45C(M2C_UNK, s32);                /* extern */
-s32 func_8008B798(s32, s32, s32, u8, s32);          /* extern */
-M2C_UNK func_8008B8B8(M2C_UNK, s32);                /* extern */
-M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
-s32 func_8008BAC0(s32);                             /* extern */
-M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
-M2C_UNK func_8008BB80(s32, s32);                    /* extern */
-M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
-M2C_UNK func_8008BD00(s32, u16);                    /* extern */
-s32 func_8008BEE0(s32);                             /* extern */
+M2C_UNK vec3_normalize(f32 *);                       /* extern */
+M2C_UNK snd_set_master_volume(M2C_UNK, s32);                /* extern */
+s32 snd_play_sfx(s32, s32, s32, u8, s32);          /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, s32);                /* extern */
+M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
+s32 snd_is_playing(s32);                             /* extern */
+M2C_UNK snd_set_volume(s32, s32);                    /* extern */
+M2C_UNK snd_set_pan(s32, s32);                    /* extern */
+M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
+M2C_UNK snd_set_channel_param(s32, u16);                    /* extern */
+s32 snd_cmd_fx(s32);                             /* extern */
 f64 log10(f64);                             /* extern */
 f64 sqrt(f64, f32);                        /* extern */
 s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
@@ -53,7 +53,7 @@ void func_800718A0(s8 arg0, s8 arg1) {
 
     temp_s0 = arg0 + (arg1 * 0x28);
     if (M2C_FIELD(temp_s0, u8 *, 0x24) != 0) {
-        func_8008BA08(M2C_FIELD(temp_s0, s32 *, 0x18), 1);
+        snd_stop_sfx(M2C_FIELD(temp_s0, s32 *, 0x18), 1);
         M2C_FIELD(temp_s0, s32 *, 0x1C) = 0;
         M2C_FIELD(temp_s0, s32 *, 0x28) = 0;
         M2C_FIELD(temp_s0, s32 *, 8) = 0;
@@ -67,7 +67,7 @@ void func_800718A0(s8 arg0, s8 arg1) {
         M2C_FIELD(temp_s0, s32 *, 0xC) = 0;
         M2C_FIELD(temp_s0, s32 *, 0x10) = 0;
         M2C_FIELD(temp_s0, u8 *, 0x24) = 0U;
-        func_8008BA08(M2C_FIELD(temp_s0, s32 *, 0x18), 0);
+        snd_stop_sfx(M2C_FIELD(temp_s0, s32 *, 0x18), 0);
     }
     M2C_FIELD(temp_s0, s32 *, 0x18) = 0;
 }
@@ -167,7 +167,7 @@ s32 func_80071AB8(void *arg0, s32 arg1) {
     do {
         var_s1 += 1;
         if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == arg1)) {
-            var_s2 += func_8008BAC0(M2C_FIELD(var_s0, s32 *, 0x18));
+            var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
         }
         var_s0 += 0x28;
     } while (var_s1 < 0xC);
@@ -458,7 +458,7 @@ block_11:
         do {
             var_s1 += 1;
             if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == arg8)) {
-                var_s2 += func_8008BAC0(M2C_FIELD(var_s0, s32 *, 0x18));
+                var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
             }
             var_s0 += 0x28;
         } while (var_s1 < 0xC);
@@ -531,7 +531,7 @@ block_48:
             if (arg3 == 0) {
                 M2C_FIELD(temp_s0, s32 *, 0x10) = 0;
             } else {
-                M2C_FIELD(temp_s0, s32 *, 0x10) = func_8008B798(*(&D_800A9F00 + (arg8 * 0x18)), arg3, arg4, sp2F, -1);
+                M2C_FIELD(temp_s0, s32 *, 0x10) = snd_play_sfx(*(&D_800A9F00 + (arg8 * 0x18)), arg3, arg4, sp2F, -1);
             }
             if (((M2C_FIELD(temp_s0, s32 *, 0x10) != 0) | (arg3 == 0)) != 0) {
                 M2C_FIELD(temp_s0, u32 *, 0) = arg1;
@@ -546,9 +546,9 @@ block_48:
                 M2C_FIELD(temp_s0, s32 *, 0x24) = (s32) M2C_FIELD(D_800AF154, s32 *, 0x25C);
                 if (temp_a0 != 0) {
                     if (var_s7 != 0x64) {
-                        func_8008BBF4(temp_a0, (f32) (var_s7 - 0x64) * 0.2f);
+                        snd_set_pitch(temp_a0, (f32) (var_s7 - 0x64) * 0.2f);
                     }
-                    func_8008BD00(M2C_FIELD(temp_s0, s32 *, 0x10), D_80100768);
+                    snd_set_channel_param(M2C_FIELD(temp_s0, s32 *, 0x10), D_80100768);
                 }
             }
             return M2C_FIELD(temp_s0, s32 *, 0x10);
@@ -747,7 +747,7 @@ s32 func_800727C8(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 ar
     do {
         var_s1 += 1;
         if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == arg1)) {
-            var_s2 += func_8008BAC0(M2C_FIELD(var_s0, s32 *, 0x18));
+            var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
         }
         var_s0 += 0x28;
     } while (var_s1 < 0xC);
@@ -1080,7 +1080,7 @@ block_24:
             func_800747CC(arg0, -1, arg6, 3U);
         }
     }
-    func_8008AF30(&sp40);
+    vec3_normalize(&sp40);
     temp_v1_11 = arg1 * 0x18;
     if (*(&D_800A9F15 + temp_v1_11) == 0) {
         var_ft1 = (f64) 0x7F;
@@ -1167,7 +1167,7 @@ s32 func_8007333C(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *ar
     var_fs0 = saved_reg_f20;
     var_s0 = arg2;
     var_v0 = 0;
-    if (func_8008BAC0(M2C_FIELD(arg0, s32 *, 0x1D0)) == 0) {
+    if (snd_is_playing(M2C_FIELD(arg0, s32 *, 0x1D0)) == 0) {
         if (M2C_FIELD(arg0, u8 *, 0x4FC) == 0) {
             return 0;
         }
@@ -1220,7 +1220,7 @@ s32 func_8007333C(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *ar
                 var_fv1 += 4294967296.0;
             }
             if (!((f32) var_fv1 < var_fs0)) {
-                func_8008AF30(&sp28);
+                vec3_normalize(&sp28);
                 var_fv1_2 = (f64) var_s0;
                 if (var_s0 < 0) {
                     var_fv1_2 += 4294967296.0;
@@ -1277,7 +1277,7 @@ block_25:
                 }
 block_44:
                 temp_s1_2 = (var_v0_4 + arg1) * 8;
-                temp_v0_3 = func_8008B798(*(&D_800A9F00 + temp_s1_2), var_s0_2, var_s3, 0U, -1);
+                temp_v0_3 = snd_play_sfx(*(&D_800A9F00 + temp_s1_2), var_s0_2, var_s3, 0U, -1);
                 M2C_FIELD(arg0, s32 *, 0x1D0) = temp_v0_3;
                 if (temp_v0_3 != 0) {
                     M2C_FIELD(arg0, f32 **, 0x1C0) = arg6;
@@ -1290,7 +1290,7 @@ block_44:
                     M2C_FIELD(arg0, s32 *, 0x1D8) = (s32) *(&D_800A9F00 + temp_s1_2);
                     M2C_FIELD(arg0, s32 *, 0x1E4) = (s32) M2C_FIELD(D_800AF154, s32 *, 0x25C);
                     if (M2C_FIELD(D_800AF148, u8 *, 0x5B0) != 0) {
-                        func_8008BBF4(M2C_FIELD(arg0, s32 *, 0x1D0), 7.0f);
+                        snd_set_pitch(M2C_FIELD(arg0, s32 *, 0x1D0), 7.0f);
                     }
                 }
                 var_v0 = M2C_FIELD((arg0 + 0x1C0), s32 *, 0x10);
@@ -1430,7 +1430,7 @@ void func_800738C4(M2C_UNK *arg0, void *arg1) {
                 func_80071E68(arg0, M2C_FIELD(var_s0, void **, 0x1C), (u32) M2C_FIELD(var_s0, void **, 0xC), M2C_FIELD(var_s0, u32 *, 8));
                 var_s0 += 0x28;
             } else {
-                func_8008AF30(&sp30);
+                vec3_normalize(&sp30);
                 temp_v1_8 = M2C_FIELD(var_s0, void **, 0x1C);
                 temp_a0 = (s32) (((s32) temp_v1_8 * 2) + temp_v1_8) * 8;
                 temp_v0 = *(&D_800A9F08 + temp_a0);
@@ -1456,8 +1456,8 @@ void func_800738C4(M2C_UNK *arg0, void *arg1) {
                 } else {
                     var_a1 = (s32) temp_fv1_2;
                 }
-                func_8008BB1C(M2C_FIELD(var_s0, s32 *, 0x18), var_a1);
-                func_8008BB80(M2C_FIELD(var_s0, s32 *, 0x18), temp_s1);
+                snd_set_volume(M2C_FIELD(var_s0, s32 *, 0x18), var_a1);
+                snd_set_pan(M2C_FIELD(var_s0, s32 *, 0x18), temp_s1);
                 M2C_FIELD(var_s0, f32 *, 0x28) = temp_fs0;
                 goto block_46;
             }
@@ -1483,7 +1483,7 @@ s32 func_80073DD8(void *arg0) {
     var_s2 = arg0;
     do {
         if (M2C_FIELD(var_s2, s32 *, 8) != 0) {
-            if (func_8008BAC0(M2C_FIELD(var_s2, s32 *, 0x18)) != 0) {
+            if (snd_is_playing(M2C_FIELD(var_s2, s32 *, 0x18)) != 0) {
                 var_s5 += 1;
             } else {
                 temp_v1 = M2C_FIELD(var_s2, s32 *, 0xC);
@@ -1662,7 +1662,7 @@ block_37:
 }
 
 void func_800742B0(s32 arg0) {
-    func_8008B8B8(3, arg0 & 0xFFFF);
+    snd_stop_channel(3, arg0 & 0xFFFF);
 }
 
 s32 func_800742D0(void *arg0, s32 arg1) {
@@ -1692,7 +1692,7 @@ s32 func_800742D0(void *arg0, s32 arg1) {
         }
         var_v1 += 0x24;
     } while (var_a0 < 0x14);
-    func_8008B8B8(3, arg1 & 0xFF);
+    snd_stop_channel(3, arg1 & 0xFF);
     var_s3 = arg0;
     do {
         if (M2C_FIELD(var_s3, s32 *, 0x1C) == 0x19B) {
@@ -2000,7 +2000,7 @@ s32 func_80074B90(void *arg0) {
 
     temp_a0 = M2C_FIELD(arg0, s32 *, 0x1D0);
     if (temp_a0 != 0) {
-        func_8008BA08(temp_a0, 0);
+        snd_stop_sfx(temp_a0, 0);
     }
     M2C_FIELD(arg0, s8 *, 0x4C5) = 1;
     M2C_FIELD(arg0, s8 *, 0x4C6) = 0;
@@ -2021,7 +2021,7 @@ void func_80074BD8(void *arg0, f32 arg1) {
         var_v1 = 0;
     }
     if (var_v0 & var_v1) {
-        func_8008B45C(1, (s32) (arg1 * 32767.0f));
+        snd_set_master_volume(1, (s32) (arg1 * 32767.0f));
         M2C_FIELD(arg0, f32 *, 0x4F8) = arg1;
     }
 }
@@ -2051,7 +2051,7 @@ void func_80074C78(void *arg0) {
             func_800718A0((s8) arg0, var_s0_2);
             var_s0_2 += 1;
         } while (var_s0_2 < 0xC);
-        func_8008B8B8(1, 0);
+        snd_stop_channel(1, 0);
     }
 }
 
@@ -2079,7 +2079,7 @@ void func_80074D4C(s32 arg0) {
         }
         do {
 
-        } while (func_8008BEE0(arg0) == 0);
+        } while (snd_cmd_fx(arg0) == 0);
     }
 }
 
@@ -2105,7 +2105,7 @@ void func_80074DD0(s32 arg0) {
             D_80100768 = 0;
             do {
 
-            } while (func_8008BEE0(0) == 0);
+            } while (snd_cmd_fx(0) == 0);
             return;
         }
         return;
@@ -2115,7 +2115,7 @@ void func_80074DD0(s32 arg0) {
             D_80100768 = 0x7F;
             do {
 
-            } while (func_8008BEE0(1) == 0);
+            } while (snd_cmd_fx(1) == 0);
             return;
         }
         break;
@@ -2125,7 +2125,7 @@ void func_80074DD0(s32 arg0) {
             D_80100768 = 0x7F;
             do {
 
-            } while (func_8008BEE0(3) == 0);
+            } while (snd_cmd_fx(3) == 0);
             return;
         }
         break;
@@ -2135,7 +2135,7 @@ void func_80074DD0(s32 arg0) {
             D_80100768 = 0x7F;
             do {
 
-            } while (func_8008BEE0(4) == 0);
+            } while (snd_cmd_fx(4) == 0);
             return;
         }
         break;
@@ -2145,7 +2145,7 @@ void func_80074DD0(s32 arg0) {
             D_80100768 = 0x32;
             do {
 
-            } while (func_8008BEE0(5) == 0);
+            } while (snd_cmd_fx(5) == 0);
             return;
         }
         break;
@@ -2155,7 +2155,7 @@ void func_80074DD0(s32 arg0) {
             D_80100768 = 0x7F;
             do {
 
-            } while (func_8008BEE0(2) == 0);
+            } while (snd_cmd_fx(2) == 0);
         }
         break;
     }
@@ -2209,7 +2209,7 @@ void func_80074F64(s32 arg0, f32 *arg1, u32 arg2, s32 arg3) {
         do {
             var_s1 += 1;
             if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == var_s5)) {
-                var_s2 += func_8008BAC0(M2C_FIELD(var_s0, s32 *, 0x18));
+                var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
             }
             var_s0 += 0x28;
         } while (var_s1 < 0xC);

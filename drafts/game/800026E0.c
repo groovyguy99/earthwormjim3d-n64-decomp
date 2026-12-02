@@ -16,9 +16,9 @@ f32 func_80082720(f32);                             /* extern */
 f32 func_800828D8(f32);                             /* extern */
 f32 func_80082C7C();                                /* extern */
 s32 func_80082D78();                                /* extern */
-M2C_UNK func_8008ADF8(f32 *, void *, f32 *, s32);   /* extern */
-f32 func_8008AF30(f32 *, s32);                      /* extern */
-M2C_UNK func_8008BBF4(s32, M2C_UNK);                /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
+f32 vec3_normalize(f32 *, s32);                      /* extern */
+M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 f64 sqrt(f64);                             /* extern */
 void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
@@ -264,7 +264,7 @@ f32 func_80002BFC(void *arg0, f32 arg1) {
     var_fs0 = arg1;
     sp14 = 0;
     sp18 = M2C_FIELD(arg0, f32 *, 0xA4) - M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78);
-    temp_fv0 = func_8008AF30(&sp10);
+    temp_fv0 = vec3_normalize(&sp10);
     if (temp_fv0 < 10.0f) {
         var_fs0 *= temp_fv0 * 0.1f;
     }
@@ -418,7 +418,7 @@ s32 func_8000310C(void *arg0, void *arg1, s32 arg2) {
         sp14 = (M2C_FIELD(arg1, f32 *, 0x34) + 4.0f) - (M2C_FIELD(arg0, f32 *, 0x74) + 3.0f);
     }
     sp18 = M2C_FIELD(arg1, f32 *, 0x38) - M2C_FIELD(arg0, f32 *, 0x78);
-    func_8008AF30(&sp10, temp_a2);
+    vec3_normalize(&sp10, temp_a2);
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), u8 *, 0x8C) != 0) {
         var_v0 = 0;
         if (((M2C_FIELD(arg0, f32 *, 0x8C) * sp10) + (M2C_FIELD(arg0, f32 *, 0x90) * sp14) + (M2C_FIELD(arg0, f32 *, 0x94) * sp18)) > 0.7f) {
@@ -443,7 +443,7 @@ s32 func_8000324C(void *arg0, void *arg1, f32 *arg2) {
     sp14 = 0;
     sp10 = M2C_FIELD(arg1, f32 *, 0x30) - M2C_FIELD(arg0, f32 *, 0x30);
     sp18 = M2C_FIELD(arg1, f32 *, 0x38) - M2C_FIELD(arg0, f32 *, 0x38);
-    *arg2 = func_8008AF30(&sp10);
+    *arg2 = vec3_normalize(&sp10);
     var_v0 = 1;
     if (!(((M2C_FIELD(arg0, f32 *, 0) * sp10) + (M2C_FIELD(arg0, f32 *, 8) * sp18)) > 0.9f)) {
         var_v0 = 0;
@@ -465,7 +465,7 @@ s32 func_80003338(void *arg0, void *arg1, f32 arg2) {
     sp14 = 0.0f;
     sp10 = M2C_FIELD(arg1, f32 *, 0x30) - M2C_FIELD(arg0, f32 *, 0x70);
     sp18 = M2C_FIELD(arg1, f32 *, 0x38) - M2C_FIELD(arg0, f32 *, 0x78);
-    func_8008AF30(&sp10);
+    vec3_normalize(&sp10);
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), u8 *, 0x8C) != 0) {
         var_v1 = 1;
         if (!(((M2C_FIELD(arg0, f32 *, 0x8C) * sp10) + (M2C_FIELD(arg0, f32 *, 0x90) * sp14) + (M2C_FIELD(arg0, f32 *, 0x94) * sp18)) > 0.7f)) {
@@ -539,7 +539,7 @@ void func_800036C8(void *arg0, s32 arg1, M2C_UNK arg2) {
     func_80072C8C(&D_800D3720, temp_s1, 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
     temp_v0 = func_800724C8(arg0, temp_s1);
     if (temp_v0 >= 0) {
-        func_8008BBF4(temp_v0, arg2);
+        snd_set_pitch(temp_v0, arg2);
     }
 }
 
@@ -768,11 +768,11 @@ u8 func_80003EC4(void *arg0, s32 arg1) {
         sp4C = 0;
         sp48 = 0;
         sp30 = (f32) M2C_FIELD(temp_v1, s16 *, 8) / 10.0f;
-        func_8008ADF8(&sp28, arg0 + 0x40, &sp28);
+        mtx_mul_vec3(&sp28, arg0 + 0x40, &sp28);
         sp38 = M2C_FIELD(D_800AF148, f32 *, 0x30) - sp28;
         sp3C = (M2C_FIELD(D_800AF148, f32 *, 0x34) + 5.0f) - sp2C;
         sp40 = M2C_FIELD(D_800AF148, f32 *, 0x38) - sp30;
-        func_8008AF30(&sp38);
+        vec3_normalize(&sp38);
         func_8004349C(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, arg1 & 0xFFFF, sp48, sp4C, sp50, 0xFFFF);
         var_v0 = 1;
         /* Duplicate return node #4. Try simplifying control flow for better match */
@@ -806,11 +806,11 @@ u8 func_80004054(void *arg0, s32 arg1, f32 arg2) {
         sp4C = 0;
         sp48 = 0;
         sp30 = (f32) M2C_FIELD(temp_v1, s16 *, 8) / 10.0f;
-        func_8008ADF8(&sp28, arg0 + 0x40, &sp28);
+        mtx_mul_vec3(&sp28, arg0 + 0x40, &sp28);
         sp38 = M2C_FIELD(D_800AF148, f32 *, 0x30) - sp28;
         sp3C = (M2C_FIELD(D_800AF148, f32 *, 0x34) + arg2) - sp2C;
         sp40 = M2C_FIELD(D_800AF148, f32 *, 0x38) - sp30;
-        func_8008AF30(&sp38);
+        vec3_normalize(&sp38);
         func_8004349C(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, arg1 & 0xFFFF, sp48, sp4C, sp50, 0xFFFF);
         var_v0 = 1;
         /* Duplicate return node #4. Try simplifying control flow for better match */
@@ -857,7 +857,7 @@ u8 func_800041EC(void *arg0, s32 arg1, f32 arg2) {
             sp4C = 0;
             sp48 = 0;
             sp60 = temp_fv1 * M2C_FIELD(arg0, f32 *, 0x48);
-            func_8008ADF8(&sp28, arg0 + 0x40, &sp28);
+            mtx_mul_vec3(&sp28, arg0 + 0x40, &sp28);
             temp_fv1_2 = M2C_FIELD(D_800AF148, f32 *, 0x30) - sp28;
             sp38 = temp_fv1_2;
             temp_fv0 = (M2C_FIELD(D_800AF148, f32 *, 0x34) + arg2) - sp2C;
@@ -878,7 +878,7 @@ u8 func_800041EC(void *arg0, s32 arg1, f32 arg2) {
             sp40 = temp_fv1_3;
             sp38 = temp_ft1 + sp58;
             sp40 = temp_fv1_3 + sp60;
-            func_8008AF30(&sp38);
+            vec3_normalize(&sp38);
             func_8004349C(-2, M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), s16 *, 0xBC), &sp28, &sp38, temp_s1, sp48, sp4C, sp50, 0xFFFF);
             return 1U;
         }
@@ -970,7 +970,7 @@ void func_8000466C(void *arg0, f32 *arg1, s32 arg2) {
             M2C_FIELD(arg1, f32 *, 0) = (f32) (M2C_FIELD(temp_a0_3, u8 *, 0) - M2C_FIELD(temp_a1, s16 *, 2)) * temp_fv1;
             M2C_FIELD(arg1, f32 *, 4) = (f32) ((f32) (M2C_FIELD(temp_a0_3, u8 *, 1) - M2C_FIELD(((M2C_FIELD(arg0, u16 *, 0x13A) * 0x18) + *(&D_800BD308 + temp_a3)), s16 *, 4)) * temp_fv1);
             M2C_FIELD(arg1, f32 *, 8) = (f32) ((f32) (M2C_FIELD(temp_a0_3, u8 *, 2) - M2C_FIELD(((M2C_FIELD(arg0, u16 *, 0x13A) * 0x18) + *(&D_800BD308 + temp_a3)), s16 *, 6)) * temp_fv1);
-            func_8008ADF8(arg1, arg0 + 0x40, arg1, temp_a3);
+            mtx_mul_vec3(arg1, arg0 + 0x40, arg1, temp_a3);
         }
     }
 }

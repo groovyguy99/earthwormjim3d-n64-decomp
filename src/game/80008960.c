@@ -8,13 +8,13 @@ M2C_UNK func_8003E8A8(s32);                         /* extern */
 M2C_UNK func_80059BBC(u16 *);                       /* extern */
 M2C_UNK func_80059CA0(u16 *, u16 *, u16 *);         /* extern */
 M2C_UNK func_800849B0(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK func_8008A448(M2C_UNK);                     /* extern */
-M2C_UNK *func_8008A454(s32);                        /* extern */
-u16 *func_8008A64C(s32, u16, u16 **, u16);          /* extern */
-M2C_UNK func_8008A84C();                            /* extern */
-s32 *func_8008AA14();                               /* extern */
-M2C_UNK func_8008AA40(s32 *);                       /* extern */
-s32 func_8008AA58(s32 *, M2C_UNK);                  /* extern */
+M2C_UNK heap_select(M2C_UNK);                     /* extern */
+M2C_UNK *heap_reserve(s32);                        /* extern */
+u16 *heap_reserve_aligned(s32, u16, u16 **, u16);          /* extern */
+M2C_UNK heap_clear();                            /* extern */
+s32 *heap_get_aligned_top();                               /* extern */
+M2C_UNK heap_set_ptr(s32 *);                       /* extern */
+s32 heap_contains(s32 *, M2C_UNK);                  /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);       /* extern */
 M2C_UNK memcpy(M2C_UNK *, void *, s32);      /* extern */
@@ -126,9 +126,9 @@ u16 **func_80009634(s32 arg0) {
     u16 **temp_s0;
 
     temp_s0 = func_80009344(arg0 & 0xFFFF);
-    func_8008A448(1);
-    func_8008A84C();
-    func_8008A448(0);
+    heap_select(1);
+    heap_clear();
+    heap_select(0);
     return temp_s0;
 }
 

@@ -104,11 +104,11 @@ M2C_UNK func_800849B0(M2C_UNK *, f32 **, s32, u16); /* extern */
 M2C_UNK func_80088284(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
 M2C_UNK func_800883A0(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK func_800887EC(f32 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
-void *func_8008A64C(M2C_UNK);                       /* extern */
-M2C_UNK func_8008ADF8(f32 *, f32 *, f32 *, s32);    /* extern */
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
-f32 func_8008AF30(f32 *, f32);                      /* extern */
-M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
+void *heap_reserve_aligned(M2C_UNK);                       /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);    /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
+f32 vec3_normalize(f32 *, f32);                      /* extern */
+M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
 M2C_UNK guMtxF2L(void *, void *);              /* extern */

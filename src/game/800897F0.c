@@ -28,34 +28,34 @@ f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
-void func_8008A408();                               /* static */
-void func_8008B45C(s32 arg0, u16 arg1);             /* static */
-void func_8008BD8C(void *arg0, s32);                /* static */
-void func_8008BEB4(s32 arg0);                       /* static */
-void func_8008BF74(void *arg0);                     /* static */
-void func_8008C154(s32 arg0);                       /* static */
-s32 func_8008C244(s8 *arg0);                        /* static */
-s32 func_8008C2E8();                                /* static */
-void func_8008C5F0(s32 *arg0, s32 arg1);            /* static */
-void func_8008CB7C(s32 *arg0, s32 arg1);            /* static */
-void func_8008CC0C(s32 *arg0, s32 arg1);            /* static */
-void func_8008CDA0(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void func_8008CEC0(s32 *arg0, void *);              /* static */
-void func_8008CF30(s32 *arg0);                      /* static */
-void func_8008D124(s32 *arg0);                      /* static */
-void func_8008D140(s32 *arg0);                      /* static */
-f32 func_8008D1F8(s32 *arg0);                       /* static */
-f32 func_8008D254(s32 *arg0);                       /* static */
-void func_8008D2C0(s32 *arg0);                      /* static */
-void func_8008D384(s32 *arg0);                      /* static */
-f32 func_8008D4A0(f32 arg0, u16);                   /* static */
-void func_8008D640(void *arg0, s32 arg1);           /* static */
-void func_8008D878(s8 *arg0, s32, s32);             /* static */
-void func_8008DBA0(s32 *arg0, void *arg1, s32 arg2); /* static */
-s32 func_8008DBD8(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
-s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
-s32 func_8008DE38(void *arg0);                      /* static */
-void func_8008E0A8(s32 arg0, s32 arg1, s32 arg2);   /* static */
+void heap_restore_mark();                               /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
+void snd_load_bank(void *arg0, s32);                /* static */
+void snd_cmd_stop(s32 arg0);                       /* static */
+void snd_set_seq_table(void *arg0);                     /* static */
+void snd_cmdq_init(s32 arg0);                       /* static */
+s32 snd_cmdq_push(s8 *arg0);                        /* static */
+s32 snd_update();                                /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
+void snd_voice_start_stop(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
+void snd_portamento_init(s32 *arg0, void *);              /* static */
+void snd_envelope_update(s32 *arg0);                      /* static */
+void snd_vibrato_reset(s32 *arg0);                      /* static */
+void snd_vibrato_step(s32 *arg0);                      /* static */
+f32 snd_tremolo_step(s32 *arg0);                       /* static */
+f32 snd_lfo_sine(s32 *arg0);                       /* static */
+void snd_fade_vol_step(s32 *arg0);                      /* static */
+void snd_fade_pitch_step(s32 *arg0);                      /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
+void snd_bank_relocate(void *arg0, s32 arg1);           /* static */
+void snd_channel_reset(s8 *arg0, s32, s32);             /* static */
+void snd_reloc_offsets(s32 *arg0, void *arg1, s32 arg2); /* static */
+s32 snd_channel_start_sfx(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
+s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
+s32 snd_start_sequence(void *arg0);                      /* static */
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -107,21 +107,21 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_800897F0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx4_mul);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_80089874);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_swap_rows);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_80089964);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_pivot_reduce);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_80089CA0);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx3_invert_partial);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_80089E98);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_find_pivot);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A08C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx4_invert);
 
-void func_8008A380(void) {
+void heap_reset_level(void) {
     if ((u32) (D_800DFB04 - D_800DFB00) < 0x4E20U) {
-        func_8008A408();
+        heap_restore_mark();
         func_8000C4EC(&D_800BBCD0);
         func_8000C4EC(&D_800BB340);
         func_8000C518(&D_800B6E50);
@@ -130,35 +130,35 @@ void func_8008A380(void) {
     }
 }
 
-void func_8008A3F4(void) {
+void heap_save_mark(void) {
     D_800D27A4 = D_800DFB00;
 }
 
-void func_8008A408(void) {
+void heap_restore_mark(void) {
     D_800DFB00 = D_800D27A4;
 }
 
-void func_8008A41C(void) {
+void heap_init(void) {
     D_800DFB00 = 0;
     D_800E0528 = 0;
     D_800E052C = 0;
     D_800DFB04 = D_800AF200;
 }
 
-void func_8008A448(s32 arg0) {
+void heap_select(s32 arg0) {
     D_800AF204 = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A454);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_reserve);
 
 INCLUDE_RODATA("asm/nonmatchings/game/800897F0", D_800C399C);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A64C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_reserve_aligned);
 
-void func_8008A844(void) {
+void heap_nop(void) {
 }
 
-void func_8008A84C(void) {
+void heap_clear(void) {
     if (D_800AF204 == 0) {
         D_800DFB00 = 0;
         return;
@@ -166,7 +166,7 @@ void func_8008A84C(void) {
     (&D_800DFB00)[D_800AF204] = D_800AF200;
 }
 
-void func_8008A884(void) {
+void heap_snapshot(void) {
     s32 i;
     u32 *dst;
     u32 *src;
@@ -190,15 +190,15 @@ __asm__(
     ".section .text\n"
 );
 
-void func_8008A8BC(s32 arg0) {
+void heap_print_usage(s32 arg0) {
     func_800849B0(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A90C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_print_stats);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008A96C);
+INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_set_top);
 
-void func_8008A98C(s32 arg0) {
+void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
         if (D_800AF20D == 0) {
             D_800AF20D = 1;

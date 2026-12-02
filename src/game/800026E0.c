@@ -17,9 +17,9 @@ f32 func_80082720(f32);                             /* extern */
 f32 func_800828D8(f32);                             /* extern */
 f32 func_80082C7C();                                /* extern */
 s32 func_80082D78();                                /* extern */
-M2C_UNK func_8008ADF8(f32 *, void *, f32 *, s32);   /* extern */
-f32 func_8008AF30(f32 *, s32);                      /* extern */
-M2C_UNK func_8008BBF4(s32, M2C_UNK);                /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
+f32 vec3_normalize(f32 *, s32);                      /* extern */
+M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 f64 sqrt(f64);                             /* extern */
 void func_80004E5C(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 void func_80005008(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */

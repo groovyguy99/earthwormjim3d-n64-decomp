@@ -63,12 +63,12 @@ f32 func_80082D98(f32, f32, void ***, u8);          /* extern */
 M2C_UNK func_800849B0(M2C_UNK *, u16, M2C_UNK *, s32, M2C_UNK); /* extern */
 M2C_UNK func_800883A0(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK func_800890B8(s16 *, void *, s32);          /* extern */
-f32 *func_8008A454(M2C_UNK, s32, M2C_UNK32);        /* extern */
-M2C_UNK func_8008ADF8(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *, void *); /* extern */
-f32 func_8008AF30(f32 *, void *);                   /* extern */
-M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
-M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
+f32 *heap_reserve(M2C_UNK, s32, M2C_UNK32);        /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
+f32 vec3_normalize(f32 *, void *);                   /* extern */
+M2C_UNK snd_set_volume(s32, s32);                    /* extern */
+M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
 f32 sqrtf(f32, f32, s32, s16, s16, void *); /* extern */
 M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);     /* extern */
 f64 sqrt(f64, void **);                    /* extern */

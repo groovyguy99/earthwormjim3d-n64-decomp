@@ -55,10 +55,10 @@ M2C_UNK func_80087A64();                            /* extern */
 M2C_UNK func_800887EC(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
 s32 func_80088944(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK func_80088A54(f32 *, M2C_UNK, s32);         /* extern */
-M2C_UNK func_8008ADF8(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
-f32 func_8008AF30();
-M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
+f32 vec3_normalize();
+M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
 f32 sqrtf(f32);                             /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -330,7 +330,7 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", func_8004F0B8);
 void func_8004F248(f32 *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x2A8) = arg1;
     M2C_FIELD(arg0, s32 *, 0x2B0) = arg2;
-    func_8008AF30((u8 *)arg0 + 0x2A8);
+    vec3_normalize((u8 *)arg0 + 0x2A8);
     func_8004E394(arg0);
     M2C_FIELD(arg0, f32 *, 0x2C0) = 2.0f;
     M2C_FIELD(arg0, f32 *, 0x2C8) = 2.0f;
@@ -341,7 +341,7 @@ void func_8004F248(f32 *arg0, s32 arg1, s32 arg2) {
 void func_8004F2A0(f32 *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x2A8) = arg1;
     M2C_FIELD(arg0, s32 *, 0x2B0) = arg2;
-    func_8008AF30((u8 *)arg0 + 0x2A8);
+    vec3_normalize((u8 *)arg0 + 0x2A8);
     func_8004E394(arg0);
     M2C_FIELD(arg0, s16 *, 0xCA) = 0x11;
     func_8004F0B8(arg0);

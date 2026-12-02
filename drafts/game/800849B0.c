@@ -71,20 +71,20 @@ M2C_UNK func_80081DA0(s32);                         /* extern */
 M2C_UNK func_8008227C();                            /* extern */
 s32 func_800835BC(void *);                          /* extern */
 M2C_UNK func_80083C34(M2C_UNK *);                   /* extern */
-M2C_UNK func_8008A380();                            /* extern */
-M2C_UNK func_8008A3F4();                            /* extern */
-M2C_UNK func_8008A41C();                            /* extern */
-M2C_UNK func_8008A448(M2C_UNK);                     /* extern */
-void *func_8008A454(s32, M2C_UNK *);                /* extern */
-s32 func_8008A64C(M2C_UNK);                         /* extern */
-M2C_UNK func_8008A84C();                            /* extern */
-M2C_UNK func_8008A884(u32);                         /* extern */
-M2C_UNK func_8008A8BC(M2C_UNK *);                   /* extern */
-M2C_UNK func_8008A90C();                            /* extern */
-M2C_UNK func_8008AA90(M2C_UNK *, s32, void *);      /* extern */
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK func_8008AF30(f32 *);                       /* extern */
-M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK heap_reset_level();                            /* extern */
+M2C_UNK heap_save_mark();                            /* extern */
+M2C_UNK heap_init();                            /* extern */
+M2C_UNK heap_select(M2C_UNK);                     /* extern */
+void *heap_reserve(s32, M2C_UNK *);                /* extern */
+s32 heap_reserve_aligned(M2C_UNK);                         /* extern */
+M2C_UNK heap_clear();                            /* extern */
+M2C_UNK heap_snapshot(u32);                         /* extern */
+M2C_UNK heap_print_usage(M2C_UNK *);                   /* extern */
+M2C_UNK heap_print_stats();                            /* extern */
+M2C_UNK anim_header_load(M2C_UNK *, s32, void *);      /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
+M2C_UNK vec3_normalize(f32 *);                       /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
 s32 osSetIntMask(s32);                             /* extern */
 M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);      /* extern */
@@ -441,7 +441,7 @@ loop_9:
             M2C_FIELD(var_s1, s32 *, 0x10) = (s32) M2C_FIELD(temp_a1, s32 *, 0xC);
             M2C_FIELD(var_s1, s32 *, 0x14) = (s32) M2C_FIELD(temp_a1, s32 *, 0x10);
             M2C_FIELD(var_s1, s8 *, 0x18) = (s8) M2C_FIELD(temp_a1, s8 *, 0x14);
-            M2C_FIELD(var_s1, void **, 0x20) = func_8008A454(M2C_FIELD(var_s1, s32 *, 0) * 0x34, temp_a1);
+            M2C_FIELD(var_s1, void **, 0x20) = heap_reserve(M2C_FIELD(var_s1, s32 *, 0) * 0x34, temp_a1);
             if (var_s3 > 0) {
                 var_s2 = (var_s4_2 * 0x68) + &D_800A8A44;
                 var_s0 = temp_s0 * 0x34;
@@ -481,7 +481,7 @@ block_24:
                 M2C_FIELD(temp_v0_7, s8 *, 4) = (s8) D_800C3808;
                 M2C_FIELD(M2C_FIELD(var_s1, void **, 0x20), s32 *, 0x1C) = 3;
                 M2C_FIELD(M2C_FIELD(var_s1, void **, 0x20), s8 *, 0x19) = 1;
-                M2C_FIELD(M2C_FIELD(var_s1, void **, 0x20), void **, 0x20) = func_8008A454(0x28);
+                M2C_FIELD(M2C_FIELD(var_s1, void **, 0x20), void **, 0x20) = heap_reserve(0x28);
                 M2C_FIELD(M2C_FIELD(M2C_FIELD(var_s1, void **, 0x20), void **, 0x20), void **, 0x24) = var_s1;
                 var_s1 = M2C_FIELD(M2C_FIELD(var_s1, void **, 0x20), void **, 0x20);
                 var_v0 = var_s5 < 6;
@@ -543,7 +543,7 @@ s32 func_80085CAC(s16 arg0) {
     D_800AF15D = 0;
     func_800742D0(&D_800D3720, 0);
     func_8004B464(&D_800E847C);
-    func_8008A84C();
+    heap_clear();
     if (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2) {
         temp_t3 = func_80009634(0x289C, 0);
         var_t1 = 0xEF;
@@ -602,7 +602,7 @@ s32 func_80085CAC(s16 arg0) {
         memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 2) * 2);
     }
     func_800849B0("\n************** Decompressing Map %d *************\n\n", arg0);
-    func_8008A84C();
+    heap_clear();
     memset(&D_800E9D90, 0, 0x628);
     D_800A6F00 = 0;
     M2C_FIELD(D_800AF148, s8 *, 0xC0) = 0;
@@ -621,10 +621,10 @@ s32 func_80085CAC(s16 arg0) {
         var_v1 += 0x60;
     } while (var_a0 < 0x2BU);
     D_800E9EEC = 0;
-    func_8008A884(var_a0);
-    D_803B4FAC = func_8008A64C(0xEA60);
-    func_8008A8BC("Character scratch         :");
-    func_8008A884();
+    heap_snapshot(var_a0);
+    D_803B4FAC = heap_reserve_aligned(0xEA60);
+    heap_print_usage("Character scratch         :");
+    heap_snapshot();
     if (arg0 != 0x14) {
         func_8000C93C(0, arg0);
         M2C_FIELD(D_800AF148, s8 *, 0x5CC) = 0;
@@ -645,21 +645,21 @@ s32 func_80085CAC(s16 arg0) {
         M2C_FIELD(D_800AF148, s16 *, 0x56C) = 0x11;
         M2C_FIELD(D_800AF148, s16 *, 0x56E) = 0;
     }
-    func_8008A8BC("Decompress Jim            :");
-    func_8008A884();
+    heap_print_usage("Decompress Jim            :");
+    heap_snapshot();
     func_8004D27C(D_800AF148);
-    func_8008A8BC("Init guns/Set vertex data :");
-    func_8008A884();
+    heap_print_usage("Init guns/Set vertex data :");
+    heap_snapshot();
     temp_a2 = arg0 * 0x68;
-    func_8008AA90(&D_800E9DA4, *(&D_800A8A04 + temp_a2), temp_a2 + &D_800A8A00);
+    anim_header_load(&D_800E9DA4, *(&D_800A8A04 + temp_a2), temp_a2 + &D_800A8A00);
     temp_s0 = &D_800E9DA4 - 0x14;
-    func_8008A8BC("Initialise Terrain        :");
+    heap_print_usage("Initialise Terrain        :");
     func_8005D9B8(arg0, temp_s0);
     M2C_FIELD(D_800AF148, f32 *, 0x30) = (f32) D_800EA07C;
     M2C_FIELD(D_800AF148, f32 *, 0x34) = (f32) D_800EA080;
     M2C_FIELD(D_800AF148, f32 *, 0x35C) = (f32) M2C_FIELD(D_800AF154, f32 *, 0x2F0);
     M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) D_800EA084;
-    func_8008A884();
+    heap_snapshot();
     func_8005A0D8(temp_s0);
     func_80075110(temp_s0);
     M2C_FIELD(D_800E9E50, s16 *, 0xC80) = 0;
@@ -672,7 +672,7 @@ s32 func_80085CAC(s16 arg0) {
     }
     func_80063854(D_800AF154);
     func_8005A83C(D_800AF154);
-    func_8008A90C();
+    heap_print_stats();
     temp_v0 = func_800753C8(0x02500840, 0, 0, 0x3F800000, 0, 0);
     D_800A87E8 = 0;
     D_800A87EA = 0;
@@ -707,7 +707,7 @@ block_32:
         goto block_32;
     }
     func_80005700();
-    func_8008A3F4();
+    heap_save_mark();
     func_8000D330();
     func_80014434(arg0);
     D_800AF162 = 1;
@@ -1086,8 +1086,8 @@ loop_5:
     D_800D9C80 = 0;
     M2C_FIELD(&D_800AF1B0, u8 *, 1) = 0U;
     var_s5 = 0;
-    func_8008A41C();
-    func_8008A448(0);
+    heap_init();
+    heap_select(0);
     var_s6 = 0;
     func_800139A0();
     func_8004D0D8(D_800AF148, 1);
@@ -1149,7 +1149,7 @@ loop_6:
     temp_v1 = *sp18;
     if (temp_v1 == 2) {
         var_s6 = 0;
-        func_8008A380();
+        heap_reset_level();
         func_8008227C();
         func_80039E90();
         if (M2C_FIELD(&D_800AF1B0, u8 *, 1) != 0) {
@@ -1208,7 +1208,7 @@ block_54:
         goto loop_6;
     case 4:
         func_8005EA74(0, 0x1E);
-        func_8008B8B8(3, 0x19);
+        snd_stop_channel(3, 0x19);
         M2C_FIELD(&D_8000031C, s32 *, 0) = (s32) (M2C_FIELD(&D_8000031C, s32 *, 0) + 1);
         if (!(var_s6 & 0xFF)) {
             M2C_FIELD(&D_8000031C, s32 *, 4) = (s32) (M2C_FIELD(&D_8000031C, s32 *, 4) + 1);
@@ -1562,18 +1562,18 @@ void func_80088284(void *arg0, void *arg1) {
     sp30 = M2C_FIELD(arg1, f32 *, 0);
     sp34 = M2C_FIELD(arg1, f32 *, 4);
     sp38 = M2C_FIELD(arg1, f32 *, 8);
-    func_8008AF30(&sp30);
+    vec3_normalize(&sp30);
     M2C_FIELD(arg0, f32 *, 0x20) = (f32) -sp30;
     M2C_FIELD(arg0, f32 *, 0x24) = (f32) -sp34;
     M2C_FIELD(arg0, f32 *, 0x28) = (f32) -sp38;
     sp14 = 0;
     sp10 = -M2C_FIELD(arg1, f32 *, 8);
     sp18 = M2C_FIELD(arg1, f32 *, 0);
-    func_8008AF30(&sp10);
+    vec3_normalize(&sp10);
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, f32 *, 0) = sp10;
     M2C_FIELD(arg0, f32 *, 8) = sp18;
-    func_8008AEC8(&sp20, &sp10, &sp30);
+    vec3_cross(&sp20, &sp10, &sp30);
     M2C_FIELD(arg0, f32 *, 0x10) = sp20;
     M2C_FIELD(arg0, f32 *, 0x14) = sp24;
     M2C_FIELD(arg0, f32 *, 0x18) = sp28;

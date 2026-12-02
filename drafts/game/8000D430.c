@@ -12,9 +12,9 @@ M2C_UNK func_8008835C(M2C_UNK *, f64);              /* extern */
 M2C_UNK func_800883A0(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 s32 func_80088944(void *, M2C_UNK);                 /* extern */
 M2C_UNK func_80088A54(void *, M2C_UNK, s32);        /* extern */
-s32 func_8008A454(s32);                             /* extern */
-M2C_UNK func_8008AEC8(f32 *, f32 *, f32 *);         /* extern */
-f32 func_8008AF30(f32 *, f32);                      /* extern */
+s32 heap_reserve(s32);                             /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
+f32 vec3_normalize(f32 *, f32);                      /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, void *);           /* extern */
 M2C_UNK guMtxL2F(void *, void *);              /* extern */
 M2C_UNK guPosition(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
@@ -349,7 +349,7 @@ void func_8000DAEC(s32 arg0) {
                         sp18 = var_t2;
                         sp1C = var_t3;
                         temp_s3 = D_800E9E4C + ((temp_s0 + (temp_fp * D_800E9DA8)) * 0x18);
-                        M2C_FIELD(temp_s3, s32 *, 8) = func_8008A454(var_s1 * 4);
+                        M2C_FIELD(temp_s3, s32 *, 8) = heap_reserve(var_s1 * 4);
                         M2C_FIELD(temp_s3, s16 *, 0x12) = var_s1;
                         var_s1_2 = 0;
                         if (M2C_FIELD(*(&D_800A8A10 + var_t1), u16 *, 2) != 0) {
@@ -613,7 +613,7 @@ loop_16:
                         if (var_fv0_3 != var_fv0_3) {
                             var_fv0_3 = sqrt(temp_fa0_5);
                         }
-                        func_8008AF30(&sp68);
+                        vec3_normalize(&sp68);
                         var_fs0_3 = (f32) var_fv0_3 / 2.0f;
                         if (var_fs0_3 < 15.0f) {
                             var_fs0_3 = 15.0f;
@@ -904,11 +904,11 @@ void func_8000EC5C(void *arg1, void *arg2) {
     sp10 = (temp_fs0 * M2C_FIELD(arg2, f32 *, 0x4A8)) + (temp_fv0_2 * M2C_FIELD(arg2, f32 *, 0x4B0));
     sp14 = M2C_FIELD(arg2, f32 *, 0x4AC);
     sp18 = -(temp_fv0_2 * M2C_FIELD(arg2, f32 *, 0x4A8)) + (temp_fs0 * M2C_FIELD(arg2, f32 *, 0x4B0));
-    func_8008AF30(&sp10);
+    vec3_normalize(&sp10);
     M2C_FIELD(arg2, f32 *, 0x4B4) = sp10;
     M2C_FIELD(arg2, f32 *, 0x4B8) = (f32) tan((f64) M2C_FIELD(arg2, f32 *, 0x4D4));
     M2C_FIELD(arg2, f32 *, 0x4BC) = sp18;
-    func_8008AF30(arg2 + 0x4B4);
+    vec3_normalize(arg2 + 0x4B4);
 }
 
 void func_8000EE78(void *arg0, void *arg2) {
@@ -992,18 +992,18 @@ void func_8000EE78(void *arg0, void *arg2) {
         sp50 = M2C_FIELD(arg0, f32 *, 0x1F0);
         sp54 = M2C_FIELD(arg0, f32 *, 0x1F4);
         sp58 = temp_a1;
-        func_8008AF30(&sp50, temp_a1);
+        vec3_normalize(&sp50, temp_a1);
         M2C_FIELD(arg0, f32 *, 0x150) = (f32) -sp50;
         M2C_FIELD(arg0, f32 *, 0x160) = (f32) -sp54;
         M2C_FIELD(arg0, f32 *, 0x170) = (f32) -sp58;
         sp34 = 0.0f;
         sp30 = sp58;
         sp38 = -sp50;
-        func_8008AF30(&sp30);
+        vec3_normalize(&sp30);
         M2C_FIELD(arg0, f32 *, 0x148) = (f32) -sp30;
         M2C_FIELD(arg0, f32 *, 0x158) = (f32) -sp34;
         M2C_FIELD(arg0, f32 *, 0x168) = (f32) -sp38;
-        func_8008AEC8(&sp40, &sp30, &sp50);
+        vec3_cross(&sp40, &sp30, &sp50);
         M2C_FIELD(arg0, f32 *, 0x14C) = (f32) -sp40;
         M2C_FIELD(arg0, f32 *, 0x15C) = (f32) -sp44;
         M2C_FIELD(arg0, f32 *, 0x16C) = (f32) -sp48;
@@ -1012,7 +1012,7 @@ void func_8000EE78(void *arg0, void *arg2) {
             M2C_FIELD(arg2, f32 *, 0x49C) = sp20;
             M2C_FIELD(arg2, f32 *, 0x4A0) = sp24;
             M2C_FIELD(arg2, f32 *, 0x4A4) = sp28;
-            func_8008AF30(arg2 + 0x49C);
+            vec3_normalize(arg2 + 0x49C);
             M2C_FIELD(arg2, u8 *, 0x490) = 1U;
             return;
         }
@@ -1029,7 +1029,7 @@ void func_8000EE78(void *arg0, void *arg2) {
         sp20 = (temp_ft1_2 * M2C_FIELD(arg2, f32 *, 0x49C)) + (temp_ft0_4 * M2C_FIELD(arg2, f32 *, 0x4B4));
         sp24 = (temp_ft1_2 * M2C_FIELD(arg2, f32 *, 0x4A0)) + (temp_ft0_4 * M2C_FIELD(arg2, f32 *, 0x4B8));
         sp28 = (temp_ft1_2 * M2C_FIELD(arg2, f32 *, 0x4A4)) + (temp_ft0_4 * M2C_FIELD(arg2, f32 *, 0x4BC));
-        func_8008AF30(&sp20);
+        vec3_normalize(&sp20);
         M2C_FIELD(arg0, f32 *, 0x138) = (f32) -M2C_BITWISE(f32, sp10);
         M2C_FIELD(arg0, f32 *, 0x13C) = (f32) -sp14;
         M2C_FIELD(arg0, f32 *, 0x140) = (f32) -M2C_BITWISE(f32, sp18);
@@ -1043,18 +1043,18 @@ void func_8000EE78(void *arg0, void *arg2) {
         sp50 = M2C_FIELD(arg0, f32 *, 0x1F0);
         sp54 = M2C_FIELD(arg0, f32 *, 0x1F4);
         sp58 = temp_a1_2;
-        func_8008AF30(&sp50, temp_a1_2);
+        vec3_normalize(&sp50, temp_a1_2);
         M2C_FIELD(arg0, f32 *, 0x150) = (f32) -sp50;
         M2C_FIELD(arg0, f32 *, 0x160) = (f32) -sp54;
         M2C_FIELD(arg0, f32 *, 0x170) = (f32) -sp58;
         sp34 = 0.0f;
         sp30 = sp58;
         sp38 = -sp50;
-        func_8008AF30(&sp30);
+        vec3_normalize(&sp30);
         M2C_FIELD(arg0, f32 *, 0x148) = (f32) -sp30;
         M2C_FIELD(arg0, f32 *, 0x158) = (f32) -sp34;
         M2C_FIELD(arg0, f32 *, 0x168) = (f32) -sp38;
-        func_8008AEC8(&sp40, &sp30, &sp50);
+        vec3_cross(&sp40, &sp30, &sp50);
         M2C_FIELD(arg0, f32 *, 0x14C) = (f32) -sp40;
         M2C_FIELD(arg0, f32 *, 0x15C) = (f32) -sp44;
         M2C_FIELD(arg0, f32 *, 0x16C) = (f32) -sp48;
@@ -1095,18 +1095,18 @@ block_31:
         sp50 = M2C_FIELD(arg0, f32 *, 0x1F0);
         sp54 = M2C_FIELD(arg0, f32 *, 0x1F4);
         sp58 = temp_a1_3;
-        func_8008AF30(&sp50, temp_a1_3);
+        vec3_normalize(&sp50, temp_a1_3);
         M2C_FIELD(arg0, f32 *, 0x150) = (f32) -sp50;
         M2C_FIELD(arg0, f32 *, 0x160) = (f32) -sp54;
         M2C_FIELD(arg0, f32 *, 0x170) = (f32) -sp58;
         sp34 = 0.0f;
         sp30 = sp58;
         sp38 = -sp50;
-        func_8008AF30(&sp30);
+        vec3_normalize(&sp30);
         M2C_FIELD(arg0, f32 *, 0x148) = (f32) -sp30;
         M2C_FIELD(arg0, f32 *, 0x158) = (f32) -sp34;
         M2C_FIELD(arg0, f32 *, 0x168) = (f32) -sp38;
-        func_8008AEC8(&sp40, &sp30, &sp50);
+        vec3_cross(&sp40, &sp30, &sp50);
         M2C_FIELD(arg0, f32 *, 0x14C) = (f32) -sp40;
         M2C_FIELD(arg0, f32 *, 0x15C) = (f32) -sp44;
         M2C_FIELD(arg0, f32 *, 0x16C) = (f32) -sp48;
@@ -1903,7 +1903,7 @@ block_179:
                 }
                 temp_fs0_5 = temp_fs2_2 * 0.1f;
                 if (temp_fs0_5 < temp_fs1) {
-                    func_8008AF30(&sp60);
+                    vec3_normalize(&sp60);
                     sp60 *= temp_fs0_5;
                     sp64 *= temp_fs0_5;
                     sp68 *= temp_fs0_5;
@@ -2060,7 +2060,7 @@ block_228:
                                 sp40 = M2C_FIELD(&D_800C5B54, f32 *, 0);
                                 sp44 = D_800C5B58;
                                 sp48 = D_800C5B5C;
-                                func_8008AF30(&sp40);
+                                vec3_normalize(&sp40);
                                 M2C_FIELD(arg0, f32 *, 0x150) = (f32) -sp40;
                                 M2C_FIELD(arg0, f32 *, 0x160) = (f32) -sp44;
                                 M2C_FIELD(arg0, f32 *, 0x170) = (f32) -sp48;
@@ -2214,7 +2214,7 @@ block_294:
             M2C_FIELD(arg0, f32 *, 0x200) = (f32) (-M2C_FIELD(arg0, f32 *, 0x20C) - arg3);
             M2C_FIELD(arg0, f32 *, 0x204) = (f32) (-M2C_FIELD(arg0, f32 *, 0x210) - arg4);
             temp_v1_15 = M2C_FIELD(M2C_FIELD(arg0, u8 **, 0x1C8), u16 *, 0xC);
-            temp_ft0_8 = func_8008AF30(arg0 + 0x1FC);
+            temp_ft0_8 = vec3_normalize(arg0 + 0x1FC);
             if (temp_v1_15 == 1) {
                 var_fv0_11 = 30.0f;
             } else {
@@ -2475,7 +2475,7 @@ block_387:
     }
     sp40 -= M2C_FIELD(arg0, f32 *, 0x218);
     sp48 -= M2C_FIELD(arg0, f32 *, 0x21C);
-    func_8008AF30(&sp40);
+    vec3_normalize(&sp40);
     if ((D_800C5B30 == 0) && (M2C_FIELD(D_800AF148, u8 *, 0x328) == 1)) {
         D_800C5B34 = sp44;
         D_800C5B38 = (-arg3 - M2C_FIELD(arg0, f32 *, 0x1F4)) - 7.0f;
@@ -2518,18 +2518,18 @@ block_387:
     temp_fv0_29 = sp40 + (sp48 * temp_fv1_24);
     sp40 = temp_fv0_29;
     sp48 -= temp_fv0_29 * M2C_FIELD(arg0, f32 *, 0x22C);
-    func_8008AF30(&sp40);
+    vec3_normalize(&sp40);
     M2C_FIELD(arg0, f32 *, 0x150) = (f32) -sp40;
     M2C_FIELD(arg0, f32 *, 0x160) = (f32) -sp44;
     M2C_FIELD(arg0, f32 *, 0x170) = (f32) -sp48;
     sp24 = 0.0f;
     sp20 = sp48;
     sp28 = -sp40;
-    func_8008AF30(&sp20);
+    vec3_normalize(&sp20);
     M2C_FIELD(arg0, f32 *, 0x148) = (f32) -sp20;
     M2C_FIELD(arg0, f32 *, 0x158) = (f32) -sp24;
     M2C_FIELD(arg0, f32 *, 0x168) = (f32) -sp28;
-    func_8008AEC8(&sp30, &sp20, &sp40);
+    vec3_cross(&sp30, &sp20, &sp40);
     temp_ft0_11 = temp_fs0_8 / 6.0f;
     M2C_FIELD(arg0, f32 *, 0x14C) = (f32) -sp30;
     M2C_FIELD(arg0, f32 *, 0x15C) = (f32) -sp34;

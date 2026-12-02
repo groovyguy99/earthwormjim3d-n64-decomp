@@ -43,9 +43,9 @@ M2C_UNK func_80088240(M2C_UNK *, f64);              /* extern */
 M2C_UNK func_80088284(void *, f32 *);               /* extern */
 M2C_UNK func_8008835C(void *, f64);                 /* extern */
 M2C_UNK func_800883A0(void *, M2C_UNK *, void *);   /* extern */
-s16 *func_8008A454(s32);                            /* extern */
-M2C_UNK func_8008A98C(M2C_UNK);                     /* extern */
-f32 func_8008AF30(f32 *, void *, f32 *, void *);    /* extern */
+s16 *heap_reserve(s32);                            /* extern */
+M2C_UNK heap_toggle_lock(M2C_UNK);                     /* extern */
+f32 vec3_normalize(f32 *, void *, f32 *, void *);    /* extern */
 f32 sqrtf(f32, f32, f32);                   /* extern */
 s32 strlen(s8 *);                            /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
@@ -320,7 +320,7 @@ void func_80046CDC(void) {
     D_800E951C = 1;
     D_800E9526 = 0;
     D_800E9520 = 0;
-    func_8008A98C(1);
+    heap_toggle_lock(1);
 }
 
 s32 func_80046D28(void) {

@@ -10,17 +10,17 @@ M2C_UNK func_8005E820();                            /* extern */
 M2C_UNK func_8005E84C(s32);                         /* extern */
 s32 func_80082CB8(M2C_UNK);                         /* extern */
 s32 func_80082D78();                                /* extern */
-M2C_UNK func_8008AF30(f32 *);                       /* extern */
-M2C_UNK func_8008B45C(M2C_UNK, s32);                /* extern */
-s32 func_8008B798(s32, s32, s32, u8, s32);          /* extern */
-M2C_UNK func_8008B8B8(M2C_UNK, s32);                /* extern */
-M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
-s32 func_8008BAC0(s32);                             /* extern */
-M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
-M2C_UNK func_8008BB80(s32, s32);                    /* extern */
-M2C_UNK func_8008BBF4(s32, f32);                    /* extern */
-M2C_UNK func_8008BD00(s32, u16);                    /* extern */
-s32 func_8008BEE0(s32);                             /* extern */
+M2C_UNK vec3_normalize(f32 *);                       /* extern */
+M2C_UNK snd_set_master_volume(M2C_UNK, s32);                /* extern */
+s32 snd_play_sfx(s32, s32, s32, u8, s32);          /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, s32);                /* extern */
+M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
+s32 snd_is_playing(s32);                             /* extern */
+M2C_UNK snd_set_volume(s32, s32);                    /* extern */
+M2C_UNK snd_set_pan(s32, s32);                    /* extern */
+M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
+M2C_UNK snd_set_channel_param(s32, u16);                    /* extern */
+s32 snd_cmd_fx(s32);                             /* extern */
 f64 log10(f64);                             /* extern */
 f64 sqrt(f64, f32);                        /* extern */
 s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
@@ -62,7 +62,7 @@ s32 func_80071AB8(u8 *arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < 0xC; i++) {
         if (*(s32 *)(arg0 + i * 0x28 + 8) != 0 && *(s32 *)(arg0 + i * 0x28 + 0x1C) == arg1) {
-            sum += func_8008BAC0(*(s32 *)(arg0 + i * 0x28 + 0x18));
+            sum += snd_is_playing(*(s32 *)(arg0 + i * 0x28 + 0x18));
         }
     }
     return sum;
@@ -162,7 +162,7 @@ void func_80073F5C(u8 *arg0, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80073FA0);
 
 void func_800742B0(s32 arg0) {
-    func_8008B8B8(3, arg0 & 0xFFFF);
+    snd_stop_channel(3, arg0 & 0xFFFF);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800742D0);
@@ -178,7 +178,7 @@ s32 func_80074B90(void *arg0) {
 
     temp_a0 = M2C_FIELD(arg0, s32 *, 0x1D0);
     if (temp_a0 != 0) {
-        func_8008BA08(temp_a0, 0);
+        snd_stop_sfx(temp_a0, 0);
     }
     M2C_FIELD(arg0, s8 *, 0x4C5) = 1;
     M2C_FIELD(arg0, s8 *, 0x4C6) = 0;
@@ -199,7 +199,7 @@ void func_80074BD8(void *arg0, f32 arg1) {
         var_v1 = 0;
     }
     if (var_v0 & var_v1) {
-        func_8008B45C(1, (s32) (arg1 * 32767.0f));
+        snd_set_master_volume(1, (s32) (arg1 * 32767.0f));
         M2C_FIELD(arg0, f32 *, 0x4F8) = arg1;
     }
 }
@@ -228,7 +228,7 @@ void func_80074D4C(s32 arg0) {
                 D_80100768 = 0x7F;
                 break;
         }
-        while (func_8008BEE0(arg0) == 0) {
+        while (snd_cmd_fx(arg0) == 0) {
         }
     }
 }

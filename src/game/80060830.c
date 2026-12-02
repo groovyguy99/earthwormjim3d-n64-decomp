@@ -14,9 +14,9 @@ M2C_UNK func_80072C8C(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s
 M2C_UNK func_8007E340(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
 M2C_UNK func_80082DE8(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
 M2C_UNK func_800883A0(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
-M2C_UNK func_8008ADF8(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
-M2C_UNK func_8008AEC8(f32 *, void *, f32 *);        /* extern */
-M2C_UNK func_8008AF30(f32 *);                       /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
+M2C_UNK vec3_cross(f32 *, void *, f32 *);        /* extern */
+M2C_UNK vec3_normalize(f32 *);                       /* extern */
 M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
 s32 func_80062B00(void *arg0, void *arg1, u8 arg2, void *); /* static */
 void func_80062D54(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */

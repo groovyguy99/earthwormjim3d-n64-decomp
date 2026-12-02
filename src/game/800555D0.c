@@ -38,14 +38,14 @@ M2C_UNK func_800831E4(void *);                      /* extern */
 M2C_UNK func_800849B0(M2C_UNK *, u16, u32, s16);    /* extern */
 f32 func_800888B8(void *, M2C_UNK);                 /* extern */
 M2C_UNK func_80088F34(s16 *, s32, s32);             /* extern */
-M2C_UNK *func_8008A454(f32, f32, s32, s32);         /* extern */
-s32 func_8008A64C(s32);                             /* extern */
-M2C_UNK func_8008ADF8(f32 *, void *, s32);          /* extern */
-M2C_UNK func_8008AF30(f32 *, f32, f32 *, M2C_UNK);  /* extern */
-M2C_UNK func_8008B1A4(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK func_8008B8B8(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8008BA08(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8008BB1C(s32, s32);                    /* extern */
+M2C_UNK *heap_reserve(f32, f32, s32, s32);         /* extern */
+s32 heap_reserve_aligned(s32);                             /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, void *, s32);          /* extern */
+M2C_UNK vec3_normalize(f32 *, f32, f32 *, M2C_UNK);  /* extern */
+M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
+M2C_UNK snd_set_volume(s32, s32);                    /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
 f32 sqrtf(f32, f32, u8, f32);               /* extern */
@@ -332,14 +332,14 @@ void func_8005E79C(s32 arg0) {
 }
 
 void func_8005E7E8(void) {
-    func_8008BA08(D_800A9CB8, 0);
-    func_8008B8B8(3, 0x19);
+    snd_stop_sfx(D_800A9CB8, 0);
+    snd_stop_channel(3, 0x19);
     D_800A9CBE = 0;
 }
 
 void func_8005E820(void) {
     D_800A9CBE = 0;
-    func_8008BA08(D_800A9CB8, 0);
+    snd_stop_sfx(D_800A9CB8, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", func_8005E84C);
