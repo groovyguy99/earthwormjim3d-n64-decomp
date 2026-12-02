@@ -2,6 +2,10 @@
 
 #include "m2c_macros.h"
 
+s32 func_8008FF14();                                /* static */
+
+s32 func_8008FED0();                                /* static */
+
 void func_8008FA74(void *arg0, void *arg1, s32 arg2); /* static */
 
 s32 func_8008F9DC(void *arg0, s16 arg1, void *arg2, s32 arg3); /* static */
@@ -25,8 +29,6 @@ M2C_UNK *func_800946D0(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 void func_8008F70C(void *arg0, void *arg1);         /* static */
 void func_8008FBCC(s32 *arg0);                      /* static */
 void func_8008FEB8(void *arg0);                     /* static */
-s32 func_8008FED0();                                /* static */
-s32 func_8008FF14();                                /* static */
 extern M2C_UNK D_800AF358;
 extern s32 D_800AF4E0;
 extern s32 *D_800AF4E4;
@@ -84,8 +86,26 @@ void func_8008FEB8(void *arg0) {
     M2C_FIELD(arg0, M2C_UNK **, 0x20) = &D_800AF358;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008F6B0", func_8008FED0);
+s32 func_8008FED0(void) {
+    s32 m = 0;
+    s32 i;
+    for (i = 0; ((s32 **)&D_800AF4E4)[i] != NULL; i++) {
+        if (m < *((s32 **)&D_800AF4E4)[i]) {
+            m = *((s32 **)&D_800AF4E4)[i];
+        }
+    }
+    return m;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008F6B0", func_8008FF14);
+s32 func_8008FF14(void) {
+    s32 m = 0;
+    s32 i;
+    for (i = 0; ((s32 **)&D_800AF4E4)[i] != NULL; i++) {
+        if (m < ((s32 **)&D_800AF4E4)[i][1]) {
+            m = ((s32 **)&D_800AF4E4)[i][1];
+        }
+    }
+    return m;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8008F6B0", func_8008FF58);
