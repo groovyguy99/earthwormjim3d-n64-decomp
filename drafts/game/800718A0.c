@@ -10,7 +10,7 @@ M2C_UNK snd_set_master_volume(M2C_UNK, s32);                /* extern */
 s32 snd_play_sfx(s32, s32, s32, u8, s32);          /* extern */
 M2C_UNK snd_stop_channel(M2C_UNK, s32);                /* extern */
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
-s32 snd_is_playing(s32);                             /* extern */
+s32 snd_count_voices_with_id(s32);                             /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
 M2C_UNK snd_set_pan(s32, s32);                    /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
@@ -167,7 +167,7 @@ s32 sfx_is_playing_id(void *arg0, s32 arg1) {
     do {
         var_s1 += 1;
         if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == arg1)) {
-            var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
+            var_s2 += snd_count_voices_with_id(M2C_FIELD(var_s0, s32 *, 0x18));
         }
         var_s0 += 0x28;
     } while (var_s1 < 0xC);
@@ -458,7 +458,7 @@ block_11:
         do {
             var_s1 += 1;
             if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == arg8)) {
-                var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
+                var_s2 += snd_count_voices_with_id(M2C_FIELD(var_s0, s32 *, 0x18));
             }
             var_s0 += 0x28;
         } while (var_s1 < 0xC);
@@ -747,7 +747,7 @@ s32 sfx_play_loop(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 ar
     do {
         var_s1 += 1;
         if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == arg1)) {
-            var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
+            var_s2 += snd_count_voices_with_id(M2C_FIELD(var_s0, s32 *, 0x18));
         }
         var_s0 += 0x28;
     } while (var_s1 < 0xC);
@@ -1167,7 +1167,7 @@ s32 sfx_play_at(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *arg6
     var_fs0 = saved_reg_f20;
     var_s0 = arg2;
     var_v0 = 0;
-    if (snd_is_playing(M2C_FIELD(arg0, s32 *, 0x1D0)) == 0) {
+    if (snd_count_voices_with_id(M2C_FIELD(arg0, s32 *, 0x1D0)) == 0) {
         if (M2C_FIELD(arg0, u8 *, 0x4FC) == 0) {
             return 0;
         }
@@ -1483,7 +1483,7 @@ s32 sfx_draw_debug(void *arg0) {
     var_s2 = arg0;
     do {
         if (M2C_FIELD(var_s2, s32 *, 8) != 0) {
-            if (snd_is_playing(M2C_FIELD(var_s2, s32 *, 0x18)) != 0) {
+            if (snd_count_voices_with_id(M2C_FIELD(var_s2, s32 *, 0x18)) != 0) {
                 var_s5 += 1;
             } else {
                 temp_v1 = M2C_FIELD(var_s2, s32 *, 0xC);
@@ -2209,7 +2209,7 @@ void sfx_play_random(s32 arg0, f32 *arg1, u32 arg2, s32 arg3) {
         do {
             var_s1 += 1;
             if ((M2C_FIELD(var_s0, s32 *, 8) != 0) && (M2C_FIELD(var_s0, s32 *, 0x1C) == var_s5)) {
-                var_s2 += snd_is_playing(M2C_FIELD(var_s0, s32 *, 0x18));
+                var_s2 += snd_count_voices_with_id(M2C_FIELD(var_s0, s32 *, 0x18));
             }
             var_s0 += 0x28;
         } while (var_s1 < 0xC);

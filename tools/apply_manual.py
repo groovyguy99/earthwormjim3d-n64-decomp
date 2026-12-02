@@ -83,6 +83,14 @@ for n in names:
                                and not l.startswith("INCLUDE_") and
                                any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in declared)))
     base = DH.get(n, "")
+    # manual decls win over the draft header (types matter for scaling/loads)
+    mnames = {x for d in decls if not d.startswith("#")
+              for x in re.findall(r"(\w+)\s*(?:\(|\[|;)", re.sub(r"\{[^{}]*\}", "", d))[:1]}
+    base = "
+".join(l for l in base.split("
+")
+                     if not (l.rstrip().endswith(";") and
+                             any(re.search(rf"{x}\s*(?:\(|\[|;)", l) for x in mnames)))
     aml.drafts[n] = (base + "\n" + "\n".join(decls), body)
     new = aml.apply(pruned, [n])
     open(path, "w").write(new)

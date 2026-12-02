@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+extern f32 *D_800AF148;
+
 f32 player_get_anim_speed();
 
 s32 player_get_state();
@@ -97,7 +99,6 @@ extern u16 D_800A87CC;
 extern u8 D_800A87CE;
 extern u8 D_800A87D0;
 extern u8 D_800AF147;
-extern f32 *D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
 extern M2C_UNK D_800AF1C0;
@@ -530,6 +531,19 @@ void player_play_sfx_ex(f32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_is_invulnerable);
+s32 player_is_invulnerable(u8 *p) {
+    s32 st;
+    if (((u8 *)D_800AF148)[0x2A3] != 0) {
+        return 1;
+    }
+    st = *(s32 *)(p + 0x2F0);
+    if ((u32)(st - 0x10) < 2) {
+        return 1;
+    }
+    if (*(u16 *)(p + 0xC8) == 0x1F || (st == 0x18 && p[0x490] == 3)) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_spawn_sparkle);

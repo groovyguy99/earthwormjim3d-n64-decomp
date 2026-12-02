@@ -2,6 +2,16 @@
 
 #include "m2c_macros.h"
 
+void snd_cmd_stop(s32 arg0);                       /* static */
+s32 snd_cmdq_push(s8 *arg0);                        /* static */
+void snd_voice_start_stop();
+f32 snd_lfo_sine();
+void snd_reloc_offsets();
+s32 snd_channel_start_sfx();
+extern s32 D_800CB1A4;
+typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0x13C - 0x48]; } SndVoiceIP;
+extern SndVoiceIP *D_800CB1AC;
+
 f32 snd_tremolo_step(s32 *arg0);                       /* static */
 
 void snd_load_bank();
@@ -68,9 +78,7 @@ extern u32 D_800CB184;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
-extern s32 D_800CB1A4;
 extern s32 *D_800CB1A8;
-extern s32 *D_800CB1AC;
 extern s8 *D_800CB1B0;
 extern s32 D_800CB1B4;
 extern s32 D_800CB1B8;
@@ -152,7 +160,20 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_all);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_is_playing);
+s32 snd_count_voices_with_id(s32 id) {
+    SndVoiceIP *v;
+    s32 i;
+    s32 n;
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    n = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        n += v->id == id;
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_volume);
 

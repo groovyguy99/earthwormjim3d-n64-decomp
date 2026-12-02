@@ -1476,7 +1476,7 @@ s32 snd_stop_sfx(s32 arg0, s32 arg1) {
     return var_a3;
 }
 
-s32 snd_is_playing(s32 arg0) {
+s32 snd_count_voices_with_id(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;

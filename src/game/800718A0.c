@@ -15,7 +15,7 @@ M2C_UNK snd_set_master_volume(M2C_UNK, s32);                /* extern */
 s32 snd_play_sfx(s32, s32, s32, u8, s32);          /* extern */
 M2C_UNK snd_stop_channel(M2C_UNK, s32);                /* extern */
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
-s32 snd_is_playing(s32);                             /* extern */
+s32 snd_count_voices_with_id(s32);                             /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
 M2C_UNK snd_set_pan(s32, s32);                    /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
@@ -72,7 +72,7 @@ s32 sfx_is_playing_id(u8 *arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < 0xC; i++) {
         if (*(s32 *)(arg0 + i * 0x28 + 8) != 0 && *(s32 *)(arg0 + i * 0x28 + 0x1C) == arg1) {
-            sum += snd_is_playing(*(s32 *)(arg0 + i * 0x28 + 0x18));
+            sum += snd_count_voices_with_id(*(s32 *)(arg0 + i * 0x28 + 0x18));
         }
     }
     return sum;
