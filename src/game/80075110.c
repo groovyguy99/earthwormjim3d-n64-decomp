@@ -141,7 +141,14 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", func_80075784);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", func_800757D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", func_8007598C);
+void func_8007598C(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 v[3];
+
+    v[0] = arg0[13];
+    v[1] = arg0[14];
+    v[2] = arg0[15];
+    func_800753C8(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2D90);
 

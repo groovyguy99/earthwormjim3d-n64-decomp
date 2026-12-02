@@ -51,7 +51,6 @@ void func_8008D384(s32 *arg0);                      /* static */
 f32 func_8008D4A0(f32 arg0, u16);                   /* static */
 void func_8008D640();
 void func_8008D878(s8 *arg0, s32, s32);             /* static */
-void func_8008DBA0(s32 *arg0, void *arg1, s32 arg2); /* static */
 s32 func_8008DBD8(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
 s32 func_8008DC8C(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
 s32 func_8008DE38();
@@ -333,7 +332,19 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D878);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008D9D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DBA0);
+void func_8008DBA0(s32 *arg0, s32 arg1, s32 arg2) {
+    s32 pad;
+    s32 temp;
+    s32 i;
+
+    for (i = 0; i < arg2; arg0++) {
+        temp = *arg0;
+        i++;
+        if (temp != 0) {
+            *arg0 = temp + arg1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", func_8008DBD8);
 

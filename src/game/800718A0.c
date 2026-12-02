@@ -21,7 +21,6 @@ f64 func_800A1A58(f64);                             /* extern */
 f64 func_800A2190(f64, f32);                        /* extern */
 s32 func_8007289C(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
 s32 func_80072C8C(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
-void func_80073F5C(M2C_UNK *arg0, s8 arg1, M2C_UNK *, u8); /* static */
 void func_800747CC(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
 void func_80074D4C(s32 arg0);                       /* static */
 extern M2C_UNK D_800A9F00;
@@ -105,7 +104,18 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_800738C4);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80073DD8);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80073F5C);
+void func_80073F5C(u8 *arg0, s32 arg1) {
+    u8 *p = arg0 + arg1 * 0x24;
+
+    if (*(s32 *)(p + 0x1F8) != 0) {
+        *(s32 *)(p + 0x1F8) = 0;
+        *(s32 *)(p + 0x210) = 0;
+        *(s32 *)(p + 0x20C) = 0;
+        *(u8 *)(p + 0x214) = 0;
+        *(s32 *)(p + 0x1F4) = 0;
+        *(s32 *)(arg0 + 0x1F0) -= 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", func_80073FA0);
 
