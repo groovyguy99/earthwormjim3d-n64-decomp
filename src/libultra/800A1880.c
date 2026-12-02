@@ -9,7 +9,7 @@ s32 __fixdfdi(f64);                             /* extern */
 f64 __floatdidf(s32, u32, s32, u32);              /* extern */
 f64 frexp(M2C_UNK, s32 *);                  /* extern */
 extern M2C_UNK D_800B0FC0;
-extern s32 memset();
+extern void *memset(void *, s32, u32);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", __log_kernel);
 
@@ -28,8 +28,41 @@ f64 log10(f64 arg0) {
     return log(arg0) * D_800C41D8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", memset);
+void *memset(void *s, s32 c, u32 n) {
+    u8 *p;
+    u32 cc;
+    u32 w;
+    if (n != 0) {
+        cc = c & 0xFF;
+        cc |= cc << 8;
+        cc |= cc << 16;
+        p = s;
+        if ((u32)s & 1) {
+            *p = cc;
+            p = (u8 *)s + 1;
+            n--;
+        }
+        if (n >= 2 && ((u32)p & 2)) {
+            *(u16 *)p = cc;
+            p += 2;
+            n -= 2;
+        }
+        w = n >> 2;
+        for (w--; w != -1; w--) {
+            *(u32 *)p = cc;
+            p += 4;
+        }
+        if (n & 2) {
+            *(u16 *)p = cc;
+            p += 2;
+        }
+        if (n & 1) {
+            *p = cc;
+        }
+    }
+    return s;
+}
 
 void __memset_rev(s32 arg0, s32 arg1, s32 arg2) {
-    memset(arg0, arg2, arg1);
+    memset((void *)arg0, arg2, arg1);
 }
