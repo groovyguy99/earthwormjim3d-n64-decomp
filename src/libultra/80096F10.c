@@ -13,7 +13,7 @@ s32 osSendMesg(void *, void *, s32);
 M2C_UNK osSetEventMesg(M2C_UNK, void *, M2C_UNK);    /* extern */
 M2C_UNK osCreateThread(void *, M2C_UNK, void (*)(void *), void *, s32, s32); /* extern */
 M2C_UNK osStartThread(void *);                      /* extern */
-u64 osGetTime(void *);                          /* extern */
+u64 osGetTime(void);
 s32 osViGetCurrentFramebuffer();                                /* extern */
 s32 osViGetNextFramebuffer();                                /* extern */
 M2C_UNK osCreateViManager(M2C_UNK);                     /* extern */
@@ -21,7 +21,7 @@ M2C_UNK osViSetEvent(void *, M2C_UNK, u8);         /* extern */
 M2C_UNK osViSetMode(void *);                      /* extern */
 M2C_UNK osViSwapBuffer(s32);                         /* extern */
 M2C_UNK osViBlack(M2C_UNK);                     /* extern */
-M2C_UNK osDpSetNextBuffer(s32);                         /* extern */
+s32 osDpSetNextBuffer(void *, u64);
 M2C_UNK osSpTaskLoad(void *);                      /* extern */
 M2C_UNK osSpTaskStartGo(void *);                      /* extern */
 M2C_UNK osSpTaskYield(void *);                      /* extern */
@@ -44,14 +44,63 @@ typedef struct {
 void __scHandleRetrace(ScRtSched *arg0);                     /* static */
 void __scHandleRSP(void *arg0);                     /* static */
 void __scHandleRDP(void *arg0);                     /* static */
-s32 __scTaskComplete(void *arg1, void *);              /* static */
-void __scExec(void *arg0, M2C_UNK *arg1, s32 arg2); /* static */
 void __scYield(void *arg0);                     /* static */
-s32 __scSchedule(void *arg0, M2C_UNK **arg1, s32 *arg2, s32 arg3); /* static */
 extern s32 D_800AF864;
 extern s32 D_800AF868;
 extern s32 D_800AF86C;
 extern M2C_UNK D_800AF8D0;
+typedef struct {
+    void *next;
+    u32 state;
+    u32 flags;
+    void *framebuffer;
+    u32 type;
+    u8 pad0[0x3C];
+    void *msgQ;
+    void *msg;
+    u64 startTime;
+    u64 totalTime;
+} ScTcTask;
+typedef struct {
+    void *next;
+    u32 state;
+    u32 flags;
+    void *framebuffer;
+    u32 type;
+    u8 pad0[0x24];
+    void *output_buff;
+    u64 *output_buff_size;
+    u8 pad1[0x10];
+    void *msgQ;
+    void *msg;
+    u64 startTime;
+} ScExTask;
+typedef struct { u8 pad[0x274]; ScExTask *curRSPTask; ScExTask *curRDPTask; } ScExSched;
+typedef struct ScSTask { struct ScSTask *next; u32 state; u32 flags; } ScSTask;
+typedef struct {
+    u8 pad[0x264];
+    ScSTask *audioListHead;
+    ScSTask *gfxListHead;
+    ScSTask *audioListTail;
+    ScSTask *gfxListTail;
+    void *curRSPTask;
+    void *curRDPTask;
+    s32 frameCount;
+    s32 doAudio;
+} ScSSched;
+
+static __inline__ ScSTask *__scTaskReady_i(ScSTask *t) {
+    if (t) {
+        if (osViGetCurrentFramebuffer() != osViGetNextFramebuffer()) {
+            return 0;
+        }
+        return t;
+    }
+    return 0;
+}
+s32 __scTaskComplete(void *sc, ScTcTask *t);
+void __scExec(ScExSched *sc, ScExTask *sp, ScExTask *dp);
+s32 __scSchedule(ScSSched *sc, ScSTask **sp, ScSTask **dp, s32 availRCP);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", osCreateScheduler);
 
@@ -130,7 +179,23 @@ s32 __scTaskReady(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scTaskComplete);
+s32 __scTaskComplete(void *sc, ScTcTask *t) {
+    if ((t->state & 3) == 0) {
+        t->totalTime += osGetTime() - t->startTime;
+        osSendMesg(t->msgQ, t->msg, 1);
+        if (t->type == 1) {
+            if ((t->flags & 0x60) == 0x60) {
+                if (D_800AF86C) {
+                    osViBlack(0);
+                    D_800AF86C = 0;
+                }
+                osViSwapBuffer(t->framebuffer);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
 
 void __scAppendList(void *arg0, M2C_UNK *arg1) {
     M2C_UNK *temp_v0;
@@ -157,7 +222,27 @@ void __scAppendList(void *arg0, M2C_UNK *arg1) {
     M2C_FIELD(arg1, s32 *, 4) = (s32) (M2C_FIELD(arg1, s32 *, 8) & 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scExec);
+void __scExec(ScExSched *sc, ScExTask *sp, ScExTask *dp) {
+    if (sp) {
+        if (sp->type == 2) {
+            osWritebackDCacheAll();
+        }
+        sp->state &= ~0x30;
+        sp->startTime = osGetTime();
+        osSpTaskLoad(&sp->type);
+        osSpTaskStartGo(&sp->type);
+        sc->curRSPTask = sp;
+        if (sp == dp) {
+            sc->curRDPTask = dp;
+        }
+    }
+    if (dp && (dp != sp)) {
+        osDpSetNextBuffer(dp->output_buff, *dp->output_buff_size);
+        D_800AF864 = 1;
+        D_800AF868 = 0;
+        sc->curRDPTask = dp;
+    }
+}
 
 void __scYield(void *arg0) {
     void *temp_a0;
@@ -169,4 +254,81 @@ void __scYield(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096F10", __scSchedule);
+s32 __scSchedule(ScSSched *sc, ScSTask **sp, ScSTask **dp, s32 availRCP) {
+    s32 avail = availRCP;
+    ScSTask *gfx = sc->gfxListHead;
+    ScSTask *audio = sc->audioListHead;
+
+    if (sc->doAudio && (avail & 2)) {
+        if (gfx && (gfx->flags & 0x10)) {
+            *sp = gfx;
+            avail &= ~2;
+        } else {
+            *sp = audio;
+            avail &= ~2;
+            sc->doAudio = 0;
+            sc->audioListHead = sc->audioListHead->next;
+            if (sc->audioListHead == NULL) {
+                sc->audioListTail = NULL;
+            }
+        }
+    } else {
+        if (__scTaskReady_i(gfx)) {
+            switch (gfx->flags & 7) {
+            case 3:
+                if (gfx->state & 0x20) {
+                    if (avail & 2) {
+                        *sp = gfx;
+                        avail &= ~2;
+                        if (gfx->state & 1) {
+                            *dp = gfx;
+                            avail &= ~1;
+                        }
+                        sc->gfxListHead = sc->gfxListHead->next;
+                        if (sc->gfxListHead == NULL) {
+                            sc->gfxListTail = NULL;
+                        }
+                    }
+                } else {
+                    if (avail == 3) {
+                        *sp = *dp = gfx;
+                        avail &= ~3;
+                        sc->gfxListHead = sc->gfxListHead->next;
+                        if (sc->gfxListHead == NULL) {
+                            sc->gfxListTail = NULL;
+                        }
+                    }
+                }
+                break;
+            case 7:
+            case 2:
+            case 6:
+                if (gfx->state & 2) {
+                    if (avail & 2) {
+                        *sp = gfx;
+                        avail &= ~2;
+                    }
+                } else if (gfx->state & 1) {
+                    if (avail & 1) {
+                        *dp = gfx;
+                        avail &= ~1;
+                        sc->gfxListHead = sc->gfxListHead->next;
+                        if (sc->gfxListHead == NULL) {
+                            sc->gfxListTail = NULL;
+                        }
+                    }
+                }
+                break;
+            case 1:
+            case 4:
+            case 5:
+            default:
+                break;
+            }
+        }
+    }
+    if (avail != availRCP) {
+        avail = __scSchedule(sc, sp, dp, avail);
+    }
+    return avail;
+}

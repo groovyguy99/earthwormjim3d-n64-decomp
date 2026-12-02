@@ -48,9 +48,13 @@ def asm_info_one(name):
 def _parse_asm(path):
     rom = None
     masks = []
+    intext = True
     for line in open(path):
+        if line.startswith(".section"):
+            intext = ".text" in line
+            continue
         m = re.match(r"\s*/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+(\S+)\s*(.*)", line)
-        if not m:
+        if not m or not intext:
             continue
         if rom is None:
             rom = int(m.group(1), 16)
@@ -71,9 +75,13 @@ def asm_info():
         name = os.path.splitext(os.path.basename(path))[0]
         rom = None
         masks = []
+        intext = True
         for line in open(path):
+            if line.startswith(".section"):
+                intext = ".text" in line
+                continue
             m = re.match(r"\s*/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+(\S+)\s*(.*)", line)
-            if not m:
+            if not m or not intext:
                 continue
             if rom is None:
                 rom = int(m.group(1), 16)
