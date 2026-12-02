@@ -102,7 +102,12 @@ def main():
     if best:
         txt = open(best[0]).read()
         m = re.search(r"^[A-Za-z_][^;\n]*\b%s\s*\([^;]*\)\s*\{" % f, txt, re.M)
-        open(f"work/manual/{f}.c", "w").write(txt[m.start():] if m else txt)
+        body = txt[m.start():] if m else txt
+        # keep permuter-created inline helpers (renamed per function to avoid clashes)
+        helpers = re.findall(r"^inline [^\n]*\binline_fn\w*\s*\([^)]*\)\s*\{.*?^\}\n", txt[:m.start()] if m else "", re.M | re.S)
+        out_txt = "".join("static " + h + "\n" for h in helpers) + body
+        out_txt = re.sub(r"\binline_fn(\w*)", lambda mm: f"inline_fn{mm.group(1)}_{f}", out_txt)
+        open(f"work/manual/{f}.c", "w").write(out_txt)
         print(f"{f}: PERM MATCH")
     else:
         sc_ = re.findall(r"new best score! \((\d+)", out) or re.findall(r"base score = (\d+)", out)
