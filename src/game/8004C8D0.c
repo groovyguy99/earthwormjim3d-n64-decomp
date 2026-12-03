@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+void player_spawn_sparkle(f32 *arg0);                      /* static */
+typedef struct { f32 x, y, z; } Vec3f;
+
 typedef struct { s32 ammo; s16 pad4; u16 type; u8 pad8[0x10]; } WSlotB;
 extern s32 D_800A87C8;
 
@@ -91,7 +94,6 @@ void player_build_matrix(f32 *arg0, f32 *arg1, s32 arg2); /* static */
 s32 player_load_model(void **arg0, f32 *arg2, f32 *);   /* static */
 void player_ride_input(f32 *arg0);                      /* static */
 void player_spawn_puff(f32 *arg0);                      /* static */
-void player_spawn_sparkle(f32 *arg0);                      /* static */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
@@ -600,4 +602,13 @@ s32 player_is_invulnerable(u8 *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_spawn_sparkle);
+void player_spawn_sparkle(f32 *p) {
+    Vec3f pos;
+    u8 *o;
+    pos = *(Vec3f *)(p + 12);
+    pos.y += 3.0f;
+    o = (u8 *)obj_spawn(0x094D04B0, 0x14, (f32 *)&pos, ((f32 (*)(void))rand_signed_float)() + 4.0f, 0, 0);
+    if (o != 0) {
+        *(s16 *)(o + 0x5C) = 1;
+    }
+}

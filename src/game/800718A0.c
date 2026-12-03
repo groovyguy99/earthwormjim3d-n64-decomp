@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+typedef struct { s32 x0; s32 x4; s32 x8; u8 pad[0xC]; s32 x18; s32 x1C; u8 x20; u8 pad2[3]; } SfxEnt;
+typedef struct { u8 pad[0x1F0]; s32 count; SfxEnt e[20]; } SfxOwner;
+
 void sfx_reset_fx(s32 arg0);                       /* static */
 
 void sfx_voice_index();
@@ -235,7 +238,25 @@ void sfx_set_master(void *arg0, f32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_stop_obj);
+void sfx_stop_obj(SfxOwner *o) {
+    s32 i;
+    if (((u8 *)o)[0x4FC] == 0) {
+        for (i = 0; i < 20; i++) {
+            if (o->e[i].x4 != 0) {
+                o->e[i].x4 = 0;
+                o->e[i].x1C = 0;
+                o->e[i].x18 = 0;
+                o->e[i].x20 = 0;
+                o->e[i].x0 = 0;
+                o->count--;
+            }
+        }
+        for (i = 0; i < 12; i++) {
+            sfx_voice_stop((u8 *)o, i);
+        }
+        snd_stop_channel(1, 0);
+    }
+}
 
 void sfx_restart_music(void *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0x4FD) == 0) {
