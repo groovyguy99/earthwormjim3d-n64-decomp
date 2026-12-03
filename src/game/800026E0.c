@@ -134,9 +134,20 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_advance);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_turn_to_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_dist_to_target);
+f32 ai_dist_to_target(u8 *ai) {
+    f32 d[3];
+    d[0] = *(f32 *)(ai + 0x9C) - *(f32 *)(*(u8 **)ai + 0x70);
+    d[1] = *(f32 *)(ai + 0xA0) - *(f32 *)(*(u8 **)ai + 0x74);
+    d[2] = *(f32 *)(ai + 0xA4) - *(f32 *)(*(u8 **)ai + 0x78);
+    return __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_dist_to_target_xz);
+f32 ai_dist_to_target_xz(u8 *ai) {
+    u8 *t = *(u8 **)ai;
+    f32 dx = *(f32 *)(ai + 0x9C) - *(f32 *)(t + 0x70);
+    f32 dz = *(f32 *)(ai + 0xA4) - *(f32 *)(t + 0x78);
+    return __builtin_fsqrt(dx * dx + dz * dz);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_in_territory);
 

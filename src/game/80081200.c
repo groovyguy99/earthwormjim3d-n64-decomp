@@ -34,7 +34,7 @@ M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */
 M2C_UNK osContGetReadData(u8 *);                        /* extern */
 M2C_UNK osContInit(M2C_UNK *, u8 *, M2C_UNK *);  /* extern */
 M2C_UNK osContSetCh(s32);                         /* extern */
-M2C_UNK sqrtf(f32);                         /* extern */
+f32 sqrtf(f32);
 s32 strlen(M2C_UNK *);                       /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);        /* extern */
@@ -220,7 +220,12 @@ INCLUDE_ASM("asm/nonmatchings/game/80081200", sin_deg_table);
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", cos_deg_table);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", mtxf_distance);
+f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
+    f32 dx = a[3][0] - b[3][0];
+    f32 dy = a[3][1] - b[3][1];
+    f32 dz = a[3][2] - b[3][2];
+    return __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", vec3_from_angle);
 
