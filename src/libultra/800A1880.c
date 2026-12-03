@@ -2,15 +2,28 @@
 
 #include "m2c_macros.h"
 
+extern s64 D_800B0FC0[];
+
 extern f64 __math_error(s32, char *, f64, f64, f64);
 extern f64 frexp(f64, s32 *);
-extern f64 __log_kernel(f64);
 
 s32 __fixdfdi(f64);                             /* extern */
 f64 __floatdidf(s32, u32, s32, u32);              /* extern */
-extern M2C_UNK D_800B0FC0;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1880", __log_kernel);
+f64 __log_kernel(f64 x) {
+    s64 y = 0;
+    s64 z = x * 1152921504606846976.0;
+    s64 t;
+    s32 i;
+    for (i = 1; i < 54; i++) {
+        t = z + (z >> i);
+        if (t < 0x1000000000000000LL) {
+            z = t;
+            y -= D_800B0FC0[i];
+        }
+    }
+    return y / 1152921504606846976.0;
+}
 
 f64 log(f64 x) {
     f64 r;
