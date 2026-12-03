@@ -2,6 +2,11 @@
 
 #include "m2c_macros.h"
 
+typedef struct { s32 x, y, z; } V3i;
+typedef struct { V3i pos; s8 a, b, c; u8 d; f32 e; } AmmoInfo;
+extern u16 D_800A87EA;
+extern AmmoInfo D_800DFDE4[];
+
 void music_switch_track();                               /* static */
 
 f32 sqrtf(f32);               /* extern */
@@ -85,7 +90,6 @@ extern M2C_UNK D_800A6FC0;
 extern u8 D_800A87E0;
 extern f32 D_800A87E4;
 extern u16 D_800A87E8;
-extern u16 D_800A87EA;
 extern s16 D_800A87EC;
 extern M2C_UNK D_800A87F0;
 extern M2C_UNK D_800A88F0;
@@ -166,7 +170,6 @@ extern u8 D_800D3C29;
 extern u8 D_800D3C2A;
 extern M2C_UNK D_800D6208;
 extern M2C_UNK D_800DFB58;
-extern M2C_UNK D_800DFDE4;
 extern M2C_UNK D_800DFDE8;
 extern M2C_UNK D_800DFDEC;
 extern M2C_UNK D_800DFDF0;
@@ -259,7 +262,16 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_layer);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_clouds);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", weapon_get_ammo_info);
+void weapon_get_ammo_info(V3i *pos, s8 a, s8 b, s8 c, u8 d, f32 e) {
+    if (D_800A87EA < 5) {
+        D_800DFDE4[D_800A87EA].pos = *pos;
+        D_800DFDE4[D_800A87EA].a = a;
+        D_800DFDE4[D_800A87EA].b = b;
+        D_800DFDE4[D_800A87EA].c = c;
+        D_800DFDE4[D_800A87EA].d = d;
+        D_800DFDE4[D_800A87EA++].e = e;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw);
 
