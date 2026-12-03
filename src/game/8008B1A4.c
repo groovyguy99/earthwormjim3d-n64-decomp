@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0xCB - 0x48]; s8 param; u8 dirty; u8 pad3[0x13C - 0xCD]; } SVoice;
+
 void snd_portamento_init();
 extern const f64 D_800C3AE8;
 
@@ -259,7 +261,30 @@ s32 snd_set_pitch(s32 id, f32 p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_pause_channel);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_channel_param);
+s32 snd_set_channel_param(s32 id, s32 v) {
+    s32 unused[1];
+    SVoice *p;
+    s32 i;
+    s32 n;
+    if (id == 0) {
+        return 0;
+    }
+    if (v < 0) {
+        v = 0;
+    } else if (v >= 0x80) {
+        v = 0x7F;
+    }
+    i = 0;
+    p = (SVoice *)D_800CB1AC;
+    for (n = 0; i < D_800CB1A4; i++, p++) {
+        if (p->id == id) {
+            n++;
+            p->param = v;
+            p->dirty = 0xFF;
+        }
+    }
+    return n;
+}
 
 void snd_load_bank(void *arg0) {
     snd_bank_relocate();
@@ -814,7 +839,20 @@ s32 seqop_nop2(s32 arg0, s32 arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_jump);
+u8 *seqop_jump(u8 *ch, u8 *cmd) {
+    s32 a = *cmd++ << 8;
+    s32 b;
+    a += *cmd++;
+    b = *cmd++ << 8;
+    b += *cmd++;
+    *(s16 *)(ch + 0xA2) = 1;
+    *(s32 *)(ch + 0x38) = *(s32 *)(ch + 0x8C) + b;
+    b = *cmd++ << 8;
+    b += *cmd++;
+    *(s16 *)(ch + 0xA4) = 1;
+    *(s32 *)(ch + 0x34) = *(s32 *)(ch + 0x88) + b;
+    return (u8 *)(*(s32 *)(ch + 0x80) + a);
+}
 
 void *seqop_set_instrument(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xCA) = (u8) *arg1;
