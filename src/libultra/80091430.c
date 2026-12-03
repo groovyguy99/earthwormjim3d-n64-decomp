@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+typedef struct { s16 fc; s16 fgain; union { s16 fccoef[16]; s64 force_aligned; } fcvec; void *fstate; s32 first; } LPFilt;
+extern const f64 D_800C3BC0;
 M2C_UNK alFilterNew(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 void *alHeapDBAlloc(M2C_UNK, M2C_UNK, M2C_UNK, u8, s32); /* extern */
 extern M2C_UNK D_800AF560;
@@ -25,7 +28,33 @@ extern M2C_UNK alFxParamHdl;
 extern M2C_UNK alSavePull;
 extern M2C_UNK alResampleParam;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80091430", init_lpfilter);
+__asm__(
+    ".section .rodata\n"
+    ".align 3\n"
+    ".globl D_800C3BC0\n"
+    "D_800C3BC0:\n"
+    ".double 16384\n"
+    ".section .text\n"
+);
+
+void init_lpfilter(LPFilt *lp) {
+    s32 i, temp;
+    s16 fc;
+    f64 ffc, fcoef;
+    temp = lp->fc * 16384;
+    fc = temp >> 15;
+    lp->fgain = 16384 - fc;
+    lp->first = 1;
+    for (i = 0; i < 8; i++) {
+        lp->fcvec.fccoef[i] = 0;
+    }
+    lp->fcvec.fccoef[i++] = fc;
+    fcoef = ffc = (f64)fc / D_800C3BC0;
+    for (; i < 16; i++) {
+        fcoef *= ffc;
+        lp->fcvec.fccoef[i] = (s16)(fcoef * D_800C3BC0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", alFxNew);
 
