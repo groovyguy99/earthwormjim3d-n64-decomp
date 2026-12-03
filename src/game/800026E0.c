@@ -11,7 +11,7 @@ extern u16 D_800E9D98;
 extern u8 *D_800E9D9C;
 
 typedef struct { f32 x, y, z; u8 pad[0x2C]; } PathPt;
-typedef struct { u8 pad[0x98]; PathPt *pts; } PathData;
+typedef struct { u8 pad[0x98]; PathPt *pts; u8 pad2[0x31]; u8 count; } PathData;
 typedef struct { u8 pad[0x10]; PathData *data; } PathOwner;
 
 extern u8 D_800D3720[];
@@ -297,7 +297,15 @@ void ai_wander_random(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_deg_table(temp_fs0) * arg1));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_random_point);
+void ai_path_random_point(u8 *ai, PathOwner *path) {
+    u32 i;
+    if (path != 0 && path->data != 0) {
+        i = (u8)rand_byte() % path->data->count;
+        *(f32 *)(ai + 0x9C) = path->data->pts[i].x / 8.0f;
+        *(f32 *)(ai + 0xA0) = path->data->pts[i].y / 8.0f;
+        *(f32 *)(ai + 0xA4) = path->data->pts[i].z / 8.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_index);
 
