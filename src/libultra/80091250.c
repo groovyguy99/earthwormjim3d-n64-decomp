@@ -30,8 +30,4 @@ s32 osAiSetFrequency(u32 frequency) {
 }
 
 /* trailing rodata padding present in the original object */
-__asm__(".section .rodata
-.align 3
-.word 0, 0
-.section .text
-");
+__asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n");
