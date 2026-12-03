@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+extern u16 D_800E9D98;
+extern u8 *D_800E9D9C;
+
 typedef struct { f32 x, y, z; u8 pad[0x2C]; } PathPt;
 typedef struct { u8 pad[0x98]; PathPt *pts; } PathData;
 typedef struct { u8 pad[0x10]; PathData *data; } PathOwner;
@@ -39,8 +42,6 @@ extern M2C_UNK D_800BD314;
 extern M2C_UNK D_800BD316;
 extern M2C_UNK D_800BD31A;
 extern M2C_UNK D_800E748C;
-extern u16 D_800E9D98;
-extern s32 D_800E9D9C;
 
 s32 ai_player_is_vulnerable(void)
 {
@@ -132,9 +133,37 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_dist_to_target_xz);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_in_territory);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_can_see_obj);
+s32 ai_can_see_obj(u8 *obj, u8 *pos) {
+    if (*(f32 *)(pos + 0x30) < *(u16 *)(obj + 0xDC)) {
+        return 0;
+    }
+    if (*(f32 *)(pos + 0x38) < *(u16 *)(obj + 0xDE)) {
+        return 0;
+    }
+    if (*(u16 *)(obj + 0xE0) < *(f32 *)(pos + 0x30)) {
+        return 0;
+    }
+    if (*(u16 *)(obj + 0xE2) < *(f32 *)(pos + 0x38)) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_can_see_self);
+s32 ai_can_see_self(u8 *obj) {
+    if (*(f32 *)(obj + 0x70) < *(u16 *)(obj + 0xDC)) {
+        return 0;
+    }
+    if (*(f32 *)(obj + 0x78) < *(u16 *)(obj + 0xDE)) {
+        return 0;
+    }
+    if (*(u16 *)(obj + 0xE0) < *(f32 *)(obj + 0x70)) {
+        return 0;
+    }
+    if (*(u16 *)(obj + 0xE2) < *(f32 *)(obj + 0x78)) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_face_obj);
 
@@ -193,7 +222,19 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_get_attack_flags);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_step);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_decay_timer);
+void ai_decay_timer(s32 *p) {
+    s32 i = *p & 0xFFFFFF;
+    u8 *obj;
+    if (i >= 0 && i <= D_800E9D98) {
+        *p = (s32)(D_800E9D9C + i * 0xD0);
+        obj = *(u8 **)(D_800E9D9C + i * 0xD0 + 0x10);
+        if (obj != 0) {
+            *(u8 *)(obj + 0xCC) |= 0x20;
+        }
+    } else {
+        *p = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_attack_update);
 

@@ -1,6 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+void snd_portamento_init();
 extern const f64 D_800C3AE8;
 
 void snd_cmd_stop(s32 arg0);                       /* static */
@@ -55,7 +57,6 @@ s32 snd_update();                                /* static */
 void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
 void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
 void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void snd_portamento_init(s32 *arg0, void *);              /* static */
 void snd_envelope_update(s32 *arg0);                      /* static */
 void snd_vibrato_reset(s32 *arg0);                      /* static */
 void snd_vibrato_step(s32 *arg0);                      /* static */
@@ -455,7 +456,22 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_vol);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_pitch);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_portamento_init);
+void snd_portamento_init(u8 *c) {
+    u16 b2;
+    if (*(u16 *)(c + 0x9A) != 0x7FFF) {
+        b2 = *(u16 *)(c + 0xB2);
+        if (b2 != 0) {
+            *(s32 *)(c + 0x54) = *(s32 *)(c + 0x40) + (b2 << 8);
+        } else {
+            *(s32 *)(c + 0x54) = *(s32 *)(c + 0x3C) - (*(u16 *)(c + 0xB4) << 8);
+        }
+    } else {
+        *(s32 *)(c + 0x54) = *(s32 *)(c + 0x40) + 0x7FFFFFFF;
+    }
+    c[0xC3] = 1;
+    c[0xC4] = c[0xC0];
+    c[0xC5] = c[0xBF];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_envelope_update);
 
