@@ -1,4 +1,5 @@
 #include "common.h"
+#include "abi_audio.h"
 
 #include "m2c_macros.h"
 
@@ -14,7 +15,55 @@ extern M2C_UNK D_800C3C60;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80092880", alEnvmixerPull);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80092880", alEnvmixerParam);
+typedef struct ALParam_s { struct ALParam_s *next; } ALParamL;
+typedef struct {
+    ALFilter filter;
+    u8 pad14[0x1A - 0x14];
+    s16 volume;
+    u8 pad1C[0x38 - 0x1C];
+    s32 first;
+    ALParamL *ctrlList;
+    ALParamL *ctrlTail;
+    u8 pad44[4];
+    s32 motion;
+} ALEnvMixerL;
+s32 alEnvmixerParam(void *filter, s32 paramID, void *param) {
+    ALFilter *f = (ALFilter *)filter;
+    ALEnvMixerL *e = (ALEnvMixerL *)filter;
+    switch (paramID) {
+    case 3:
+        if (e->ctrlTail) {
+            e->ctrlTail->next = param;
+        } else {
+            e->ctrlList = param;
+        }
+        e->ctrlTail = param;
+        break;
+    case 4:
+        e->first = 1;
+        e->motion = 0;
+        e->volume = 1;
+        if (f->source) {
+            (*f->source->setParam)(f->source, 4, param);
+        }
+        break;
+    case 9:
+        e->motion = 1;
+        if (f->source) {
+            (*f->source->setParam)(f->source, 9, param);
+        }
+        break;
+    case 1:
+        f->source = (ALFilter *)param;
+        break;
+    default:
+        if (f->source) {
+            (*f->source->setParam)(f->source, paramID, param);
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80092880", _pullSubFrame);
 
