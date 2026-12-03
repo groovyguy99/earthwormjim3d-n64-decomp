@@ -1,6 +1,12 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+f32 prof_update(u32 arg0);                        /* static */
+
+typedef struct { u8 active; u8 pad[7]; u64 start; u64 total; s32 tag; u8 pad2[4]; } ProfSlot;
+extern ProfSlot D_800D3F98[];
+extern u64 osGetTime(void);
 s32 gfx_get_letterbox(void *);                          /* extern */
 M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_handle_input(void *);                          /* extern */
@@ -31,7 +37,6 @@ s32 strlen(M2C_UNK *);                       /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);        /* extern */
 s32 osRecvMesg(M2C_UNK *, s32 *, M2C_UNK);       /* extern */
-s32 osGetTime(s32, M2C_UNK);                    /* extern */
 f64 ceil(f64, s32);                        /* extern */
 f64 floor(f64);                             /* extern */
 M2C_UNK itoa(s32, s8 *, M2C_UNK);          /* extern */
@@ -42,7 +47,6 @@ M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
 s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);      /* extern */
 u64 __udivdi3(s32, u32, u64, u32);              /* extern */
 f32 __floatdisf(u64, u32, s32);                   /* extern */
-f32 prof_update(u32 arg0);                        /* static */
 void rumble_load_pattern(u8 arg0);                        /* static */
 extern M2C_UNK D_64FB90;
 extern s32 D_80000300;
@@ -86,7 +90,6 @@ extern M2C_UNK D_800C67F0;
 extern s32 D_800C6808;
 extern f32 D_800D2790;
 extern M2C_UNK D_800D3720;
-extern u8 D_800D3F98;
 extern s32 D_800D3FA0;
 extern u32 D_800D3FA4;
 extern s32 D_800D3FA8;
@@ -115,13 +118,40 @@ extern f32 D_800E9C18;
 extern f32 D_800E9C30;
 extern f32 D_800E9C38;
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_start);
+void prof_start(u32 id, s32 tag) {
+    if (id < 11 && !D_800D3F98[id].active) {
+        D_800D3F98[id].total = 0;
+        D_800D3F98[id].active = 1;
+        D_800D3F98[id].tag = tag;
+        D_800D3F98[id].start = osGetTime();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_get_ms);
+f32 prof_get_ms(u32 id) {
+    f32 r = prof_update(id);
+    if (id < 11) {
+        if (D_800D3F98[id].total != 0) {
+            return (f32)((D_800D3F98[id].total * 64) / 3000) / 1000000.0f;
+        }
+        return -1.0f;
+    }
+    return r;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_update);
+f32 prof_update(u32 id) {
+    u64 now = osGetTime();
+    if (id < 11 && D_800D3F98[id].active) {
+        D_800D3F98[id].active = 0;
+        D_800D3F98[id].total += now - D_800D3F98[id].start;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_resume);
+void prof_resume(u32 id) {
+    if (id < 11 && !D_800D3F98[id].active) {
+        D_800D3F98[id].active = 1;
+        D_800D3F98[id].start = osGetTime();
+    }
+}
 
 void str_indent(M2C_UNK *arg0, s32 arg1) {
     s32 var_s0;
@@ -157,7 +187,10 @@ void prof_begin(s32 arg0) {
     *(u64 *)((u8 *)&D_800D3FA0 + (arg0 << 5)) = ((u64 (*)(void))osGetTime)();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_end);
+void prof_end(s32 id) {
+    u64 now = osGetTime();
+    D_800D3F98[id].total += now - D_800D3F98[id].start;
+}
 
 void prof_clear_all(void) {
     memset(&D_800D3F98, 0, 0x140);

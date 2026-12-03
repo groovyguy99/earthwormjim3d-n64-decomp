@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u8 pad[0x74]; f32 y; u8 pad2[0x64]; u16 minX, minZ, maxX, maxZ; } AiZone;
+typedef struct { AiZone *zone; u8 pad[0x98]; f32 x, y, z; } AiObj;
+
 extern u16 D_800E9D98;
 extern u8 *D_800E9D9C;
 
@@ -83,7 +86,11 @@ void ai_target_away_from_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - M2C_FIELD(D_800AF148, f32 *, 0x38));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_lerp_anim_bounds);
+void ai_lerp_anim_bounds(AiObj *a, f32 tx, f32 tz) {
+    a->x = tx * (a->zone->maxX - a->zone->minX) + a->zone->minX;
+    a->y = a->zone->y;
+    a->z = tz * (a->zone->maxZ - a->zone->minZ) + a->zone->minZ;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_target_random);
 
