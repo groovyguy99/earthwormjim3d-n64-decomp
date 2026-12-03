@@ -2,10 +2,10 @@
 
 #include "m2c_macros.h"
 
-extern void __trig_kernel(f64, f64 *, f64 *);
+extern s64 D_800B0DC0[];
+
 s32 __fixdfdi(f64);                             /* extern */
 f64 __floatdidf(s32, u32, s32, u32);              /* extern */
-extern M2C_UNK D_800B0DC0;
 extern s32 D_800D2780;
 
 s32 rand(void)
@@ -20,7 +20,27 @@ void srand(s32 arg0) {
     D_800D2780 = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1CE0", __trig_kernel);
+void __trig_kernel(f64 x, f64 *sn, f64 *cs) {
+    s64 c = 0x09B74EDA8435E580LL;
+    s64 s = 0;
+    s64 z = x * 1152921504606846976.0;
+    s64 t;
+    s32 i;
+    for (i = 0; i < 52; i++) {
+        if (z >= 0) {
+            t = c - (s >> i);
+            s += c >> i;
+            z -= D_800B0DC0[i];
+        } else {
+            t = c + (s >> i);
+            s -= c >> i;
+            z += D_800B0DC0[i];
+        }
+        c = t;
+    }
+    *sn = s / 1152921504606846976.0;
+    *cs = c / 1152921504606846976.0;
+}
 
 f64 sin(f64 x) {
     f64 s, c;
