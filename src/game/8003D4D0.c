@@ -1,11 +1,12 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
 u8 rumble_start(M2C_UNK, s32);                     /* extern */
+extern s16 D_800D2794;
+extern s32 D_800A5FE0[][6];
 M2C_UNK rumble_stop(M2C_UNK, s32, u8);            /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-extern s32 D_800A5FE0[][6];
-extern s16 D_800D2794;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9BD0;
 
@@ -15,8 +16,16 @@ INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", rumble_pattern_calc);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", rumble_queue_push);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", rumble_play);
-
+s32 rumble_play(void) {
+    s32 slot = (u8)rumble_queue_push(((s32 (*)(s32, s32))rumble_start)(7, 0)) + 26;
+    s32 *row;
+    s32 (*tbl)[6];
+    s32 i;
+    i = slot;
+    row = D_800A5FE0[i];
+    tbl = D_800A5FE0;
+    return tbl[i][D_800D2794];
+}
 s32 rumble_play_pattern(s32 arg0) {
     s32 temp_s0;
 

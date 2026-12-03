@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+extern void trigger_fire(void *, s16, s32, void *);
+
 extern void levobj_42_collider();
 
 extern void levobj_3D_npc_talk();
@@ -60,7 +62,6 @@ M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_restore(s32, M2C_UNK);                /* extern */
 M2C_UNK music_draw_debug(s32);                         /* extern */
-M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 s32 trigger_get_flag(s16, s32);                        /* extern */
 M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32, void *); /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
@@ -562,7 +563,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_53_debris_emitter);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_54_pickup_c);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_55_switch);
+void levobj_55_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
+    s16 id;
+    if (evt == 0) {
+        id = *(s16 *)(*(u8 **)((u8 *)obj + 0x1C) + 0xE);
+        if (id >= 0) {
+            if (*(s32 *)((u8 *)D_800AF154 + 0x26C) == *(s32 *)((u8 *)D_800AF154 + 0x268)) {
+                trigger_fire(self + 0x174, id, 1, self);
+            } else {
+                trigger_fire(self + 0x174, id, 0, self);
+            }
+        }
+    }
+}
 
 void levobj_56_collider_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     ((void (*)(s32, s32, s32, s32, s32))levobj_42_collider)(arg0, arg1 & 0xFF, arg2, arg3, arg4);

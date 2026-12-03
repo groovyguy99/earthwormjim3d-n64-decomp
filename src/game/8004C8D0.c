@@ -252,7 +252,14 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_collect_item);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_die);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_fall);
+s32 player_start_fall(f32 *p) {
+    if (*(s32 *)((u8 *)p + 0x2F0) != 0x19) {
+        player_start_slide(p);
+        *(s32 *)((u8 *)p + 0x2F0) = 0xC;
+        *(s32 *)((u8 *)p + 0x2D8) = 0;
+        return 1;
+    }
+}
 
 s32 player_start_land(f32 *arg0) {
     s32 var_v0;
