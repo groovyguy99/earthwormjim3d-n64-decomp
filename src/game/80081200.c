@@ -62,7 +62,8 @@ extern M2C_UNK D_800AEFE4;
 extern M2C_UNK D_800AEFE8;
 extern f32 D_800AF0F8;
 extern s32 D_800AF0FC;
-extern M2C_UNK D_800AF100;
+typedef struct { u8 id; u8 pad[7]; } RumbleEnt;
+extern RumbleEnt D_800AF100[];
 extern M2C_UNK D_800AF104;
 extern u8 D_800AF120;
 extern s32 D_800AF124;
@@ -291,7 +292,14 @@ INCLUDE_ASM("asm/nonmatchings/game/80081200", point_in_box);
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", vec3_normalize_sqrt);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", rumble_queue_next);
+u8 rumble_queue_next(void) {
+    if (D_800AF100[D_800AF120].id == 0xFF) {
+        D_800AF120 = 0;
+    }
+    rumble_load_pattern(D_800AF120);
+    D_800AF120++;
+    return D_800AF100[D_800AF120 - 1].id;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", rumble_load_pattern);
 
