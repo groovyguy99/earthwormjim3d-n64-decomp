@@ -3,6 +3,7 @@
 #include "m2c_macros.h"
 
 extern s16 D_800E03E0;
+extern f32 D_800D3C14;
 void level_start(void);
 void player_reset_lives(void *);
 extern s8 D_800E03E2;
@@ -141,7 +142,10 @@ s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_set_speed);
+s32 debug_set_speed(s32 a) {
+    D_800D3C14 = a * 0.01f;
+    return a;
+}
 
 s32 debug_restart_level(s32 arg0) {
     level_start();

@@ -242,7 +242,23 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_advance);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", sky_setup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", hud_set_viewport);
+void hud_set_viewport(void)
+{
+  if (D_800AF146 == 0)
+  {
+    D_800A6DC0 = &D_800A6BD4;
+    D_800A6DC8 = &D_800A6C0C;
+    D_800A6DA0 = &D_800A6B64;
+    D_800A6DAC = &D_800A6B9C;
+    D_800A6DDC = &D_800A6C44;
+    D_800A6DD0 = &D_800A6C7C;
+    D_800A6DB4 = &D_800A6CB4;
+    D_800A6DE4 = &D_800A6D24;
+    D_800A6DD8 = &D_800A6C44;
+    D_800A6DE0 = &D_800A6C44;
+    D_800A6DA4 = &D_800A6D5C;
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", gfx_set_scissor);
 
