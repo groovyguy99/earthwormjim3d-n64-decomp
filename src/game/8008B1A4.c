@@ -2,6 +2,11 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0x98 - 0x48]; s16 pause; s16 pad3; s16 vol; u8 pad4[0xA8 - 0x9E]; u16 basevol; u8 pad5[0x13C - 0xAA]; } SVoiceP;
+
+typedef struct { u8 pad[0x74]; s32 x74; u8 pad2[0x9C - 0x78]; s16 vol; u8 pad3[0xA8 - 0x9E]; s16 base; u8 pad4[0x13C - 0xAA]; } SVoiceV;
+extern s32 D_800CB1B4;
+
 typedef struct { u32 flags; u8 pad[0x0]; s32 x4; u8 pad1[8]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x58]; s32 x78; u8 pad4[0x13C - 0x7C]; } SVoiceC;
 
 typedef struct { u32 flags; u8 pad[0xC]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x24]; s32 id; u8 pad4[0x13C - 0x48]; } SVoiceS;
@@ -96,7 +101,6 @@ extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
 extern s32 *D_800CB1A8;
 extern s8 *D_800CB1B0;
-extern s32 D_800CB1B4;
 extern s32 D_800CB1B8;
 extern u16 D_800CB1BC;
 extern u16 D_800CB1BE;
@@ -318,7 +322,30 @@ s32 snd_set_pitch(s32 id, f32 p) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_pause_channel);
+s32 snd_pause_channel(s32 id, s32 v) {
+    s32 unused[1];
+    SVoiceP *p;
+    s32 i;
+    s32 n;
+    if (id == 0) {
+        return 0;
+    }
+    if (v <= 0) {
+        v = 1;
+    } else if (v >= 0x101) {
+        v = 0x100;
+    }
+    n = 0;
+    p = (SVoiceP *)D_800CB1AC;
+    for (i = 0; i < D_800CB1A4; i++, p++) {
+        if (p->id == id) {
+            n++;
+            p->pause = v;
+            p->vol = (p->basevol * v) >> 7;
+        }
+    }
+    return n;
+}
 
 s32 snd_set_channel_param(s32 id, s32 v) {
     s32 unused[1];
@@ -717,7 +744,26 @@ s32 seqop_glide_off(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_tempo);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_volume);
+u8 *seqop_volume(u8 *ch, u8 *cmd) {
+    s32 unused[1];
+    s32 v = ((*cmd++ * 0x6000) / 120) / D_800CB1B4;
+    s32 scaled = (v * *(s16 *)(ch + 0x98)) >> 7;
+    s32 i;
+    s32 n;
+    SVoiceV *p;
+    if (*(s32 *)(ch + 0x78) != 0) {
+        *(s16 *)(ch + 0x9C) = v;
+    } else {
+        p = (SVoiceV *)D_800CB1AC;
+        for (i = 0; i < D_800CB1A4; i++, p++) {
+            if (p->x74 == *(s32 *)(ch + 0x74)) {
+                p->base = v;
+                p->vol = scaled;
+            }
+        }
+    }
+    return cmd;
+}
 
 void *seqop_wait_short(void *arg0, u8 *arg1) {
     u8 v = *arg1;
