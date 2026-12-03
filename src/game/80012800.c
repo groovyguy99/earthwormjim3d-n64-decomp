@@ -282,7 +282,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_dispatch);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_take_damage);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", player_input_allowed);
+s32 player_input_allowed(u8 *o)
+{
+    s16 blocked = 0;
+    s32 zero;
+    if (((s32 (*)(void))dialog_is_open)() & 0xFF) {
+        zero = 0;
+        blocked = (*(u16 *)(o + 0xA8) & 4) == zero;
+    }
+    if (*((u8 *)D_800AF148 + 0xC0) != 0 && *(u16 *)(o + 0x9A) != 0x4C) {
+        blocked = 1;
+    }
+    return blocked ^ 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_anim_set_state);
 
