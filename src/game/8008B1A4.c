@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u32 flags; u8 pad[0xC]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x24]; s32 id; u8 pad4[0x13C - 0x48]; } SVoiceS;
+
 typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0xCB - 0x48]; s8 param; u8 dirty; u8 pad3[0x13C - 0xCD]; } SVoice;
 
 void snd_portamento_init();
@@ -189,7 +191,36 @@ s32 snd_stop_all(s32 flags) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_sfx);
+s32 snd_stop_sfx(s32 id, s32 fade) {
+    s32 unused[1];
+    SVoiceS *p;
+    s32 i;
+    s32 n;
+    s32 f;
+    if (id == 0) {
+        return 0;
+    }
+    f = fade;
+    if (fade == 0) {
+        f = 1;
+    }
+    i = 0;
+    p = (SVoiceS *)D_800CB1AC;
+    for (n = 0; i < D_800CB1A4; i++, p++) {
+        if (p->id == id && p->x10 == -1) {
+            if (p->flags & 1) {
+                p->x1C = 1;
+                p->x10 = 0;
+                p->flags &= ~1;
+            } else {
+                p->x1C = f;
+                p->x10 = fade;
+            }
+            n++;
+        }
+    }
+    return n;
+}
 
 s32 snd_count_voices_with_id(s32 id) {
     SndVoice *v;
