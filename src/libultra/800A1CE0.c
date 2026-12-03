@@ -33,6 +33,20 @@ f64 sin(f64 x) {
     return (n & 1) ? -s : s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1CE0", cos);
+f64 cos(f64 x) {
+    f64 s, c;
+    s32 n = x / 3.14159265358979312 + (x >= 0.0 ? 0.5 : -0.5);
+    __trig_kernel(x - n * 3.14159265358979312, &s, &c);
+    return (n & 1) ? -c : c;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1CE0", tan);
+f64 tan(f64 x) {
+    f64 s, c;
+    s32 n = x / 3.14159265358979312 + (x >= 0.0 ? 0.5 : -0.5);
+    x -= n * 3.14159265358979312;
+    if ((x < 1e-8) & (x > -1e-8)) {
+        return x;
+    }
+    __trig_kernel(x, &s, &c);
+    return s / c;
+}

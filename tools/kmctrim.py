@@ -28,21 +28,6 @@ def sections(data):
     return out
 
 
-def lid_extra(kmc):
-    """li.d literals whose low word is 0: KMC as stores them in .rodata (8 bytes each), modern
-    gas builds them with lui/mtc1 instead, so ref.o's .rodata is short by that much."""
-    import os
-    ks = kmc[:-2] + ".k.s"
-    if not os.path.exists(ks):
-        return 0
-    n = 0
-    for m in re.finditer(r"^\s*li\.d\s+\$f\d+,\s*(\S+)", open(ks).read(), re.M):
-        v = struct.unpack(">II", struct.pack(">d", float(m.group(1))))
-        if v[1] == 0 and v[0] != 0:
-            n += 8
-    return n
-
-
 def main():
     kmc, ref = sys.argv[1], sys.argv[2]
     data = bytearray(open(kmc, "rb").read())
@@ -64,8 +49,6 @@ def main():
         if end == 0:
             end = rsecs[".text"][1][5] if ".text" in rsecs else 0
         want[".text"] = end
-    if ".rodata" in want:
-        want[".rodata"] += lid_extra(kmc)
     for s, size in want.items():
         off, h = secs[s]
         if size > h[5]:

@@ -69,7 +69,8 @@ build/%.o: %.c
 	$(PYTHON) tools/asmfix.py build/$*.c.s
 	$(PYTHON) tools/kmcprep.py build/$*.c.s build/$*.k.s
 	$(KMCAS) $(KMCASFLAGS) -o $@ build/$*.k.s
-	$(AS) $(ASFLAGS) -o build/$*.ref.o build/$*.k.s
+	$(PYTHON) tools/refprep.py build/$*.k.s build/$*.r.s
+	$(AS) $(ASFLAGS) -o build/$*.ref.o build/$*.r.s
 	$(PYTHON) tools/kmctrim.py $@ build/$*.ref.o $(if $(filter $@,$(TRIMTEXT)),--text)
 	$(if $(filter $@,$(UNALIGNED)),$(CROSS)objcopy --set-section-alignment .text=4 $@)
 
