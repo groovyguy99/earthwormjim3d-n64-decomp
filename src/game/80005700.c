@@ -116,7 +116,13 @@ void particle_add_billboard(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u1
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80005700", particle_view_depth);
+f32 particle_view_depth(f32 m[4][4], f32 x, f32 y, f32 z) {
+    f32 w = x * m[0][3] + y * m[1][3] + z * m[2][3] + m[3][3];
+    if ((w > 0.1f) | (w < -0.1f)) {
+        return (x * m[0][2] + y * m[1][2] + z * m[2][2] + m[3][2]) / w;
+    }
+    return 0.0f;
+}
 
 s32 particle_depth_cmp(f32 *arg0, f32 *arg1) {
     s32 var_v0;
