@@ -283,7 +283,21 @@ void *snd_bank_loaded(void) {
     return D_800CB1CC;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_find_channel);
+s32 snd_find_channel(s32 id) {
+    s32 unused[1];
+    SndVoice *v;
+    s32 i;
+    if (id == 0) {
+        return 0;
+    }
+    v = D_800CB1AC;
+    for (i = 0; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            return *(s32 *)v->pad3;
+        }
+    }
+    return 0;
+}
 
 void snd_cmd_stop_all(s32 arg0) {
     struct { u8 a; s32 b; } s;

@@ -3,6 +3,13 @@
 #include "m2c_macros.h"
 
 extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
+extern u8 D_800E03E2;
+extern u16 D_800E03E0;
+extern f32 D_800E9CAC;
+extern u16 gfx_get_letterbox(void);
+extern void level_restart(void *);
+
+extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
 extern u16 D_800A6F00;
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
@@ -109,7 +116,13 @@ INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_check_restart);
+void game_check_restart(void) {
+    u8 *p = &D_800E03E2;
+    if (*p != 0 && D_800E03E0 == 0 && gfx_get_letterbox() == 0) {
+        level_restart(p - 0x16);
+        D_800E9CAC = 1.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_display_animating);
 
