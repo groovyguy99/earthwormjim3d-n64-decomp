@@ -52,7 +52,9 @@ f32 __floatdisf(u64, u32, s32);                   /* extern */
 void rumble_load_pattern(u8 arg0);                        /* static */
 extern M2C_UNK D_64FB90;
 extern s32 D_80000300;
-extern u16 D_800AEEE0;
+typedef struct { u64 t[20]; s32 tag[20]; u16 n; u8 pad[6]; u64 start; u8 active; u8 pad2[7]; } FTFrame;
+typedef struct { u16 cur; u8 pad[6]; FTFrame f[2]; } FTState;
+extern FTState D_800AEEE0;
 extern M2C_UNK D_800AEF88;
 extern M2C_UNK D_800AEFD8;
 extern M2C_UNK D_800AEFE0;
@@ -200,7 +202,13 @@ void prof_clear_all(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_print_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", frame_timer_begin);
+void frame_timer_begin(void) {
+    if (D_800AEEE0.f[D_800AEEE0.cur].active == 0) {
+        D_800AEEE0.f[D_800AEEE0.cur].active = 1;
+        D_800AEEE0.f[D_800AEEE0.cur].n = 0;
+        D_800AEEE0.f[D_800AEEE0.cur].start = osGetTime();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", frame_timer_mark);
 
