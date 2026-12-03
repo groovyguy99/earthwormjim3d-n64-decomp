@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+extern char D_800C391C[];
+
 typedef struct { s32 ammo; s32 x; s8 avail; u8 pad[0xF]; } WSlot;
 typedef struct { u8 pad[0x104]; WSlot w[13]; } PlayerH;
 extern s16 D_800E85A2, D_800E85A0, D_800E859E;
@@ -506,7 +508,33 @@ INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3910);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", debug_print_mtxf);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", debug_print_mtx);
+__asm__(
+    ".section .rodata\n"
+    ".align 2\n"
+    ".globl D_800C391C\n"
+    "D_800C391C:\n"
+    ".asciz \"\\t%f %f %f %f\\n\"\n"
+    ".align 2\n"
+    ".align 2\n"
+    ".asciz \"\"\n"
+    ".align 2\n"
+    ".section .text\n"
+);
+
+void debug_print_mtx(void *tag, void *m) {
+    f32 f[4][4];
+    s32 i;
+    ((void (*)(f32 *, void *))guMtxL2F)(f[0], m);
+    ((void (*)(void *, ...))osSyncPrintf)(&D_800C3900, tag);
+    for (i = 0; i < 4; i++) {
+        ((void (*)(void *, ...))osSyncPrintf)(D_800C391C, f[i][0], f[i][1], f[i][2], f[i][3]);
+    }
+}
+
+/* padding word present in the original after debug_print_mtx */
+__asm__(".section .text
+.word 0
+");
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_mul_vec3f);
 
