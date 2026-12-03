@@ -303,7 +303,13 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", weapon_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_table_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_apply_impulse);
+void obj_apply_impulse(u8 **obj) {
+    f32 pos[3];
+    pos[0] = *(f32 *)(*obj + 0x70);
+    pos[1] = *(f32 *)(*obj + 0x74) + 4.0f;
+    pos[2] = *(f32 *)(*obj + 0x78);
+    obj_spawn(0x07E10075, 0, pos, 3.5f, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_push_from_player);
 

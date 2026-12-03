@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u8 *buf; u16 cap; u16 pos; u16 sum; } BitWriter;
+
 u8 rumble_start(M2C_UNK, s32);                     /* extern */
 extern s16 D_800D2794;
 extern s32 D_800A5FE0[][6];
@@ -98,6 +100,40 @@ s32 rumble_stub_b(u8 *arg0) {
     return (*(*(u8 **)arg0 + ((s32)((u16)(n + 1) - 1) >> 3)) & (one << (n & 7))) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", bitwriter_put);
+s32 bitwriter_put(BitWriter *w, u32 val, s32 n)
+{
+  if (w->cap < (w->pos + ((u16) n)))
+  {
+    return 0;
+  }
+  if (((u16) n) < 16)
+  {
+    w->sum += val & (0xFFFF >> (16 - ((u16) n)));
+  }
+  else
+  {
+    w->sum += val;
+  }
+  while ((u16) n)
+  {
+    if (val & 1)
+    {
+      w->buf[w->pos >> 3] |= (val & 1) << (w->pos & 7);
+    }
+    if (w->pos)
+    {
+      w->pos++;
+      val >>= 1;
+      n--;
+    }
+    else
+    {
+      w->pos++;
+      val >>= 1;
+      n--;
+    }
+  }
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", bitwriter_init);

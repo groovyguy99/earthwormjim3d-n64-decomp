@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+void player_get_input_dir();
+typedef struct { s32 x, y, z; } Vec3i;
+
 extern f32 *D_800AF148;
 
 f32 player_get_anim_speed();
@@ -68,7 +71,6 @@ M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */
 s32 player_land(f32 *arg0);                       /* static */
 s32 player_set_weapon(f32 *arg0, s16 arg1, s32);        /* static */
-void player_get_input_dir(f32 *arg0);                      /* static */
 void player_start_double_jump(f32 *arg0);                      /* static */
 void player_play_voice(f32 *arg0);                      /* static */
 s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
@@ -273,7 +275,17 @@ s32 player_start_land(f32 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_get_input_dir);
+void player_get_input_dir(u8 *p) {
+    if (*(s32 *)(p + 0x2F0) == 0x18) {
+        D_800E9CAC = 0;
+        *(Vec3i *)(p + 0x2A8) = *(Vec3i *)(p + 0x4B4);
+        *(s32 *)(p + 0x2AC) = 0;
+        vec3_normalize(p + 0x2A8);
+        *(s32 *)(p + 0x2F0) = *(s32 *)(p + 0x494);
+        *(Vec3i *)&D_800E9CC4 = *(Vec3i *)(p + 0x4C0);
+        D_800E9D4C = 0x1D;
+    }
+}
 
 void player_stub(void *arg0) {
     u16 temp_a1;

@@ -2,6 +2,11 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u8 pad[0xE]; u8 active; u8 pad2[0x1B]; } DlgLine;
+typedef struct { s16 s0; u8 p2[4]; u8 b6; u8 p7[6]; u8 bD; u8 pE[0x7F2]; DlgLine lines[3]; u8 pad[0x7E]; s32 w8FC; } Dialog;
+extern s32 D_800A6824;
+extern Dialog *D_800A6820;
+
 s32 dialog_can_advance();                                /* static */
 M2C_UNK *dialog_set_text();
 M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
@@ -26,8 +31,6 @@ extern u8 D_800A6800;
 extern u8 D_800A6808;
 extern u8 D_800A6810;
 extern u8 D_800A6818;
-extern void *D_800A6820;
-extern u32 D_800A6824;
 extern u8 D_800AF146;
 extern void *D_800AF148;
 extern void *D_800AF154;
@@ -93,7 +96,19 @@ INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_layout_line);
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_wrap_text);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_reset);
+void dialog_reset(void) {
+    s8 i;
+    Dialog *d;
+    D_800A6824 = 0;
+    D_800A6820->b6 = 0;
+    d = D_800A6820;
+    D_800A6820->bD = 0;
+    d->s0 = 0;
+    D_800A6820->w8FC = 0;
+    for (i = 0; i < 3; i++) {
+        D_800A6820->lines[i].active = 0;
+    }
+}
 
 s32 dialog_is_open(void) {
     s32 var_v1;
