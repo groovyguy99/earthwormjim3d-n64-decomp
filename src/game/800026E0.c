@@ -197,7 +197,9 @@ s32 obj_dir_to_obj(f32 *a, f32 *b, f32 *dist) {
     return (a[0] * d[0] + a[2] * d[2]) > 0.9f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_manhattan_dist_to_obj);
+f32 ai_manhattan_dist_to_obj(u8 *a, u8 *b) {
+    return __builtin_fabs(*(f32 *)(b + 0x30) - *(f32 *)(a + 0x70)) + __builtin_fabs(*(f32 *)(b + 0x38) - *(f32 *)(a + 0x78)) + __builtin_fabs(*(f32 *)(b + 0x34) - *(f32 *)(a + 0x74));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_toward_obj);
 

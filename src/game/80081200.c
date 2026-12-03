@@ -233,7 +233,12 @@ f32 rand_float(void) {
     return (f32) (rand() & 0x7FFF) / 32767.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", rand_range);
+u32 rand_range(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return ((f32)(rand() & 0x7FFF) / 32767.0f) * n;
+}
 
 s32 rand_byte(void) {
     return rand() & 0xFF;
