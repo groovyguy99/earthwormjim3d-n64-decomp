@@ -3,6 +3,8 @@
 #include "m2c_macros.h"
 
 extern s16 D_800E03E0;
+void level_start(void);
+void player_reset_lives(void *);
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
@@ -145,7 +147,23 @@ s32 debug_restart_level(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_stop_sound);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_next_level);
+s32 debug_next_level(s32 lvl) {
+    D_800E03E2 = 1;
+    D_800E03E8 = (lvl == 0) ? -2 : -1;
+    D_800E03E4 = lvl;
+    D_800E03F4 = 25.0f;
+    D_800E03F0 = 25.0f;
+    D_800E03EC = 25.0f;
+    if (lvl == *(u16 *)((u8 *)D_800AF154 + 0x168)) {
+        level_start();
+    }
+    D_800E03E0 = 0;
+    D_800D9C7C = 0;
+    *(s32 *)((u8 *)D_800AF148 + 0xFC) = 100;
+    player_reset_lives(D_800AF148);
+    *(s32 *)((u8 *)D_800AF148 + 0x320) = 0;
+    return lvl;
+}
 
 s32 debug_toggle_fps(s32 arg0) {
     sfx_reset_fx();
