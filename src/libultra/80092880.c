@@ -10,10 +10,10 @@ M2C_UNK __freeParam(void *, void *);              /* extern */
 M2C_UNK _collectPVoices(s32, s32);                    /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
-u16 _getRate(f64 arg0, f64 arg1, s32 arg4, s32 arg5, void *); /* static */
+s16 _getRate(f64, f64, s32, u16 *);
 extern M2C_UNK D_800AF6F0;
 extern s32 D_800AF810;
-extern M2C_UNK D_800C3C60;
+
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80092880", alEnvmixerPull);
 
@@ -114,7 +114,127 @@ f64 _ldexpf(f64 arg0, s32 arg2) {
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/80092880", D_800C3C60);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80092880", _getRate);
+__asm__(
+    ".section .rodata
+"
+    ".align 3
+.globl D_800C3CA0
+D_800C3CA0:
+.double 1
+"
+    ".align 3
+.globl D_800C3CA8
+D_800C3CA8:
+.double 1073741824
+"
+    ".align 3
+.globl D_800C3CB0
+D_800C3CB0:
+.double 1
+"
+    ".align 3
+.globl D_800C3CB8
+D_800C3CB8:
+.double 0.5
+"
+    ".align 3
+.globl D_800C3CC0
+D_800C3CC0:
+.double 0.5
+"
+    ".align 3
+.globl D_800C3CC8
+D_800C3CC8:
+.double 16
+"
+    ".align 3
+.globl D_800C3CD0
+D_800C3CD0:
+.double 0.693147180559945286
+"
+    ".align 3
+.globl D_800C3CD8
+D_800C3CD8:
+.double 1073741824
+"
+    ".align 3
+.globl D_800C3CE0
+D_800C3CE0:
+.double 1
+"
+    ".align 3
+.globl D_800C3CE8
+D_800C3CE8:
+.double 65535
+"
+    ".section .text
+"
+);
+
+extern const f64 D_800C3C60[8];
+extern const f64 D_800C3CA0, D_800C3CA8, D_800C3CB0, D_800C3CB8, D_800C3CC0, D_800C3CC8, D_800C3CD0, D_800C3CD8, D_800C3CE0, D_800C3CE8;
+typedef struct { f64 t[8]; } LogTab;
+static __inline__ f64 _frexpf_i(f64 value, s32 *eptr) {
+    f64 absvalue;
+    *eptr = 0;
+    if (value == 0.0) {
+        return value;
+    }
+    absvalue = (value > 0.0) ? value : -value;
+    for (; absvalue >= D_800C3CB0; absvalue *= D_800C3CB8) {
+        ++*eptr;
+    }
+    for (; absvalue < D_800C3CC0; absvalue += absvalue) {
+        --*eptr;
+    }
+    return (value > 0.0) ? absvalue : -absvalue;
+}
+s16 _getRate(f64 vol, f64 tgt, s32 count, u16 *ratel) {
+    s16 s;
+    f64 invn = D_800C3CA0 / count, eps, a, fs, mant;
+    s32 i_invn, ex, indx;
+    if (count == 0) {
+        if (tgt >= vol) {
+            *ratel = 0xffff;
+            return 0x7fff;
+        } else {
+            *ratel = 0;
+            return 0;
+        }
+    }
+    if (tgt < D_800C3CA0) {
+        tgt = D_800C3CA0;
+    }
+    if (vol <= 0) {
+        vol = D_800C3CA0;
+    }
+    {
+        LogTab logtab = *(LogTab *)D_800C3C60;
+        a = tgt / vol;
+        i_invn = (s32)(invn * D_800C3CA8);
+        mant = _frexpf_i(a, &ex);
+        indx = (s32)(mant * D_800C3CC8);
+        eps = (logtab.t[indx - 8] + ex) * D_800C3CD0;
+        eps /= D_800C3CD8;
+        fs = eps + D_800C3CE0;
+        {
+            f64 r = D_800C3CE0;
+            while (i_invn) {
+                if (i_invn & 1) {
+                    r *= fs;
+                }
+                i_invn >>= 1;
+                fs *= fs;
+            }
+            r *= r;
+            r *= r;
+            r *= r;
+            s = (s16)r;
+            *ratel = (s32)((r - (f32)s) * D_800C3CE8);
+        }
+    }
+    return s;
+}
 
 f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3) {
     f32 var_ft0;
