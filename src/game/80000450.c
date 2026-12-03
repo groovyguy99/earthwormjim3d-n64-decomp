@@ -1,6 +1,70 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", curve_eval_keyframes);
+#include "m2c_macros.h"
+M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
+M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
+M2C_UNK music_play_level(M2C_UNK);                     /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK music_update();                            /* extern */
+s8 music_pause();                                 /* extern */
+M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
+M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
+M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
+s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
+extern M2C_UNK D_800A5300;
+extern u16 D_800A5398;
+extern u16 D_800A54D8;
+extern u16 D_800A5578;
+extern M2C_UNK D_800A55B0;
+extern M2C_UNK D_800A55B4;
+extern M2C_UNK D_800A55B6;
+extern M2C_UNK D_800A55B8;
+extern u8 D_800A5CA0;
+extern M2C_UNK D_800A5CC4;
+extern M2C_UNK D_800A5FE0;
+extern M2C_UNK D_800A9414;
+extern u8 D_800AF140;
+extern void *D_800AF148;
+extern void *D_800AF154;
+extern M2C_UNK D_800BEDA0;
+extern f64 D_800BF558;
+extern s16 D_800D2794;
+extern M2C_UNK D_800D3720;
+extern s32 D_800D9C64;
+extern s32 D_800D9C68;
+extern u16 D_800D9C72;
+extern u16 D_800D9C74;
+extern f32 D_800E0188;
+extern f32 D_800E018C;
+extern f32 D_800E0190;
+extern s32 D_800E9680;
+extern s32 D_800E9684;
+extern u8 D_800E96CC;
+extern f32 D_800E96D0;
+extern s8 D_800E96D4;
+extern f32 D_800E9C10;
+extern f32 D_800E9C14;
+extern f32 D_800E9C18;
+extern f32 D_800E9C20;
+extern f32 D_800E9C24;
+extern f32 D_800E9C28;
+extern f32 D_800E9C30;
+extern f32 D_800E9C34;
+extern f32 D_800E9C38;
+typedef struct { u16 t; u16 pad; f32 v; } Key;
+
+f32 curve_eval_keyframes(f32 t, Key *k) {
+    s32 i = 0;
+    if ((t < 0.0f) | (t > 500.0f)) {
+        return 0.0f;
+    }
+    while (k[i].t < t) {
+        i++;
+    }
+    return k[i - 1].v + (k[i].v - k[i - 1].v) * ((t - k[i - 1].t) / (f32)(k[i].t - k[i - 1].t));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_count_events);
 

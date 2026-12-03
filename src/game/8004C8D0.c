@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+typedef struct { s32 ammo; s16 pad4; u16 type; u8 pad8[0x10]; } WSlotB;
+extern s32 D_800A87C8;
+
 s32 player_set_weapon(f32 *arg0, s16 arg1, s32);        /* static */
 typedef struct { s32 ammo; u8 pad[0x14]; } WeaponSlot;
 typedef struct { u8 pad[0x104]; WeaponSlot w[15]; u8 pad2[0x27C - 0x104 - 15 * 0x18]; s32 cur; } PlayerW;
@@ -100,7 +103,6 @@ extern u16 D_800A87B8;
 extern s32 D_800A87BC;
 extern u8 D_800A87C0;
 extern s32 D_800A87C4;
-extern s32 D_800A87C8;
 extern u16 D_800A87CC;
 extern u8 D_800A87CE;
 extern u8 D_800A87D0;
@@ -456,7 +458,25 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_drown);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_check_bounds);
+void player_check_bounds(u8 *p) {
+    WSlotB *w = (WSlotB *)(p + (*(s32 *)(p + 0x27C) * 0x18 + 0x104));
+    u16 t = w->type;
+    f32 lim;
+    if ((t == 0xF) | (t == 0xA)) {
+        if (w->ammo < 6) {
+            lim = *(f32 *)((u8 *)D_800AF154 + 0x23C);
+            if (*(f32 *)((u8 *)D_800AF148 + 0x354) + 0.2f < lim) {
+                *(f32 *)((u8 *)D_800AF148 + 0x354) = lim;
+                w->ammo++;
+            }
+        }
+    } else if (t == 1 && ((WSlotB *)(p + 0x104))->ammo < 100) {
+        if (++D_800A87C8 >= 11) {
+            D_800A87C8 = 0;
+            ((WSlotB *)(p + 0x104))->ammo++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_cycle_weapon);
 
