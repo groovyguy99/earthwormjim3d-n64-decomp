@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+extern const f64 D_800C3AE8;
 
 void snd_cmd_stop(s32 arg0);                       /* static */
 s32 snd_cmdq_push(s8 *arg0);                        /* static */
@@ -674,7 +675,32 @@ s32 seqop_legato(void *arg0, s32 arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_pitch_bend);
+__asm__(
+    ".section .rodata
+"
+    ".align 3
+"
+    ".globl D_800C3AE8
+"
+    "D_800C3AE8:
+"
+    ".double 100
+"
+    ".section .text
+"
+);
+
+u8 *seqop_pitch_bend(u8 *ch, u8 *cmd) {
+    s32 v = *cmd++;
+    f32 bend;
+    if (v & 0x80) {
+        v |= ~0xFF;
+    }
+    bend = (f32)v / D_800C3AE8;
+    *(f32 *)(ch + 0x30) = *(f32 *)(ch + 0x30) - *(f32 *)(ch + 0x90) + bend;
+    *(f32 *)(ch + 0x90) = bend;
+    return cmd;
+}
 
 s32 seqop_mute_on(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 1;
