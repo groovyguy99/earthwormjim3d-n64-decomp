@@ -36,4 +36,49 @@ s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2)
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alResamplePull);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alLoadParam);
+typedef struct {
+    ALFilter filter;
+    u8 pad14[4];
+    void *table;
+    s32 x1C;
+    s32 lastsam;
+    s32 first;
+    u8 pad28[8];
+    s32 motion;
+} ALLoadFilterL;
+s32 alLoadParam(void *filter, s32 paramID, void *param) {
+    ALLoadFilterL *a = (ALLoadFilterL *)filter;
+    ALFilter *f = (ALFilter *)filter;
+    switch (paramID) {
+    case 1:
+        f->source = (ALFilter *)param;
+        break;
+    case 4:
+        a->lastsam = 0;
+        a->first = 1;
+        a->motion = 0;
+        a->x1C = 0;
+        if (f->source) {
+            (*f->source->setParam)(f->source, 4, 0);
+        }
+        break;
+    case 9:
+        a->motion = 1;
+        if (f->source) {
+            (*f->source->setParam)(f->source, 9, 0);
+        }
+        break;
+    case 7:
+        a->table = param;
+        break;
+    case 8:
+        a->x1C = 1;
+        break;
+    default:
+        if (f->source) {
+            (*f->source->setParam)(f->source, paramID, param);
+        }
+        break;
+    }
+    return 0;
+}
