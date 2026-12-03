@@ -2,6 +2,10 @@
 
 #include "m2c_macros.h"
 
+typedef struct { s32 ammo; s32 x; s8 avail; u8 pad[0xF]; } WSlot;
+typedef struct { u8 pad[0x104]; WSlot w[13]; } PlayerH;
+extern s16 D_800E85A2, D_800E85A0, D_800E859E;
+
 extern char D_800C3908[];
 M2C_UNK save_flush_inode();                            /* extern */
 M2C_UNK save_update();                            /* extern */
@@ -228,7 +232,6 @@ extern M2C_UNK D_800E1A98;
 extern s32 D_800E7458;
 extern s32 D_800E8430;
 extern M2C_UNK D_800E847C;
-extern s16 D_800E859E;
 extern s16 D_800E85A0;
 extern s16 D_800E85A2;
 extern u8 D_800E951C;
@@ -326,7 +329,20 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", sched_init);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", game_thread_main);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", hud_counters_reset);
+void hud_counters_reset(void) {
+    s32 i;
+    player_clear_powerups(D_800AF148, 0x64);
+    D_800E85A2 = 0;
+    D_800E85A0 = 0;
+    D_800E859E = 0;
+    *(s32 *)((u8 *)D_800AF148 + 0x314) = 0;
+    player_reset_lives(D_800AF148);
+    for (i = 0; i < 13; i++) {
+        ((PlayerH *)D_800AF148)->w[i].ammo = 0;
+        ((PlayerH *)D_800AF148)->w[i].avail = 1;
+    }
+    ((PlayerH *)D_800AF148)->w[0].ammo = 0xFA;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", player_state_clear);
 

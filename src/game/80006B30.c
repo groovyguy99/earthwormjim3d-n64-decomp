@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+void timer_stop();                               /* static */
+
 typedef struct { u8 active; u8 pad[3]; s16 x4; s16 x6; s32 x8; s32 xC; s32 x10; f32 x14; u8 pad2[4]; u8 x1C; u8 x1D; s16 x1E; } TimerC;
 extern u8 *D_800A67F0;
 #define TMR ((TimerC *)D_800A67F0)
@@ -13,7 +15,6 @@ M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-void timer_stop();                               /* static */
 extern s32 D_800A67F4;
 extern void *D_800AF148;
 extern u8 *D_800AF154;
@@ -26,7 +27,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_set_mode);
 
 INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_stop);
+void timer_stop(void) {
+    TimerC *t;
+    timer_set_mode(0);
+    TMR->active = 0;
+    t = TMR;
+    t->x1C = 0;
+    t->x4 = 0;
+    t->x6 = 0;
+    t->x8 = -1;
+    t->xC = -1;
+    t->x10 = 0;
+    TMR->x1D = 0;
+}
 
 u8 timer_is_active(void) {
     return *D_800A67F0;

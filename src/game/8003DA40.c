@@ -75,7 +75,10 @@ INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_build_tree);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_create);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", text_measure_width);
+s32 text_measure_width(char *s, s32 x) {
+    f32 w = (u32)strlen(s);
+    return x - w / 2.0f * 24.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw_item);
 
