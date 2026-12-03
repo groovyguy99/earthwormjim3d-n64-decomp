@@ -34,7 +34,59 @@ s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2)
   return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093550", alResamplePull);
+__asm__(
+    ".section .rodata
+"
+    ".align 3
+.globl D_800C3CF0
+D_800C3CF0:
+.double 1.99995999999999996
+"
+    ".section .text
+"
+);
+
+typedef struct {
+    ALFilter filter;
+    void *state;
+    f32 ratio;
+    s32 upitch;
+    f32 delta;
+    s32 first;
+} ALResamplerL;
+extern const f64 D_800C3CF0;
+Acmd *alResamplePull(void *filter, s16 *outp, s32 outCnt, s32 sampleOffset, Acmd *p) {
+    ALResamplerL *f = (ALResamplerL *)filter;
+    Acmd *ptr = p;
+    s16 inp;
+    s32 inCount;
+    ALFilter *source = f->filter.source;
+    s32 incr;
+    f32 finCount;
+    inp = 0x140;
+    if (!outCnt) {
+        return ptr;
+    }
+    if (f->upitch) {
+        ptr = (*source->handler)(source, &inp, outCnt, sampleOffset, p);
+        aDMEMMove(ptr++, inp, *outp, outCnt << 1);
+    } else {
+        if (f->ratio > D_800C3CF0) {
+            f->ratio = 1.99996f;
+        }
+        f->ratio = (s32)(f->ratio * 32768.0f);
+        f->ratio = f->ratio / 32768.0f;
+        finCount = f->delta + (f->ratio * (f32)outCnt);
+        inCount = (s32)finCount;
+        f->delta = finCount - (f32)inCount;
+        ptr = (*source->handler)(source, &inp, inCount, sampleOffset, p);
+        incr = (s32)(f->ratio * 32768.0f);
+        aSetBuffer(ptr++, 0, inp, *outp, outCnt << 1);
+        aResample(ptr++, f->first, incr, osVirtualToPhysical(f->state));
+        f->first = 0;
+    }
+    return ptr;
+}
 
 typedef struct {
     ALFilter filter;
