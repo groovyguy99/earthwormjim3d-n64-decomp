@@ -17,7 +17,46 @@ s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093970", alFxParamHdl);
+typedef struct { s16 fc; } ALLowPassH;
+typedef struct { u32 input; u32 output; s16 ffcoef; s16 fbcoef; s16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; ALLowPassH *lp; void *rs; } ALDelayH;
+typedef struct { u8 pad[0x20]; ALDelayH *delay; } ALFxH;
+extern void init_lpfilter(void *);
+s32 alFxParamHdl(void *filter, s32 paramID, void *param) {
+    ALFxH *f = (ALFxH *)filter;
+    s32 p = (paramID - 2) % 8;
+    s32 s = (paramID - 2) / 8;
+    s32 val = *(s32 *)param;
+    switch (p) {
+    case 0:
+        f->delay[s].input = (u32)val & 0xFFFFFFF8;
+        break;
+    case 1:
+        f->delay[s].output = (u32)val & 0xFFFFFFF8;
+        break;
+    case 3:
+        f->delay[s].ffcoef = (s16)val;
+        break;
+    case 2:
+        f->delay[s].fbcoef = (s16)val;
+        break;
+    case 4:
+        f->delay[s].gain = (s16)val;
+        break;
+    case 5:
+        f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / *(s32 *)((u8 *)D_800AF810 + 0x44);
+        break;
+    case 6:
+        f->delay[s].rsgain = (((f32)val) / 173123.404906676005) * (f->delay[s].output - f->delay[s].input);
+        break;
+    case 7:
+        if (f->delay[s].lp) {
+            f->delay[s].lp->fc = (s16)val;
+            init_lpfilter(f->delay[s].lp);
+        }
+        break;
+    }
+    return 0;
+}
 
 typedef struct { ALFilter filter; s16 *base; s16 *input; s32 length; } ALFxL;
 f32 _getRateRS(ALDelayR *, s32);
