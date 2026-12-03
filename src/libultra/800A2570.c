@@ -1,3 +1,38 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A2570", strcpy);
+char *strcpy(char *dst, const char *src) {
+    char *d = dst;
+    u32 w;
+    if (((u32)src - (u32)dst) & 3) {
+        while ((*d++ = *src++) != 0) {
+        }
+        return dst;
+    }
+    while ((u32)d & 3) {
+        if ((*d++ = *src++) == 0) {
+            return dst;
+        }
+    }
+    for (;;) {
+        w = *(u32 *)src;
+        src += 4;
+        if (!(w & 0xFF000000)) {
+            *d = 0;
+            return dst;
+        }
+        if (!(w & 0xFF0000)) {
+            *(u16 *)d = w >> 16;
+            return dst;
+        }
+        if (!(w & 0xFF00)) {
+            *(u16 *)d = w >> 16;
+            d[2] = 0;
+            return dst;
+        }
+        *(u32 *)d = w;
+        d += 4;
+        if (!(w & 0xFF)) {
+            return dst;
+        }
+    }
+}
