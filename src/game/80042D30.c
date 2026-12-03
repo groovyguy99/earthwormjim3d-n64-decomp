@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+f32 sqrtf(f32);                   /* extern */
+
 s16 *heap_reserve(s32);
 
 typedef struct { f32 a; f32 b; s16 c; s16 d; u8 e; u8 pad[3]; } HudLerpE;
@@ -267,8 +269,8 @@ extern M2C_UNK D_800E8430;
 extern s8 D_800E951C;
 extern s32 D_800E9520;
 extern s16 D_800E9526;
-extern s16 D_800E96EC;
-extern u8 D_800E96F0;
+extern s16 D_800E96EC[][8];
+extern u8 D_800E96F0[][0x10];
 extern s16 D_800E970C;
 extern u8 D_800E9710;
 extern s16 D_800E971C;
@@ -357,7 +359,23 @@ void hud_lerp_init(HudLerpS *h)
   h->e[8].e = (h->e[5].e = (h->e[11].d = (h->e[10].d = new_var)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_show_message);
+void hud_show_message(s32 i, u8 a, u8 b) {
+    u8 f;
+    if (b) {
+        f = D_800E96F0[i][0];
+        D_800E96F0[i][0] = f | 2;
+        if (a) {
+            D_800E96F0[i][0] = f | 6;
+        } else {
+            D_800E96F0[i][0] = (f | 2) & 0xFB;
+        }
+    } else if (a) {
+        D_800E96F0[i][0] |= 1;
+    } else {
+        D_800E96F0[i][0] &= 0xFE;
+    }
+    D_800E96EC[i][0] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_clear_message);
 
