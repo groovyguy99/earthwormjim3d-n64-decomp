@@ -3,6 +3,8 @@
 
 #include "m2c_macros.h"
 
+extern const f64 D_800C3C48, D_800C3C50, D_800C3C58;
+
 f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
 M2C_UNK __freeParam(void *, void *);              /* extern */
 M2C_UNK _collectPVoices(s32, s32);                    /* extern */
@@ -67,7 +69,38 @@ s32 alEnvmixerParam(void *filter, s32 paramID, void *param) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80092880", _pullSubFrame);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80092880", _frexpf);
+__asm__(
+    ".section .rodata\n"
+    ".align 3\n"
+    ".globl D_800C3C48\n"
+    "D_800C3C48:\n"
+    ".double 1\n"
+    ".align 3\n"
+    ".globl D_800C3C50\n"
+    "D_800C3C50:\n"
+    ".double 0.5\n"
+    ".align 3\n"
+    ".globl D_800C3C58\n"
+    "D_800C3C58:\n"
+    ".double 0.5\n"
+    ".section .text\n"
+);
+
+f64 _frexpf(f64 value, s32 *eptr) {
+    f64 absvalue;
+    *eptr = 0;
+    if (value == 0.0) {
+        return value;
+    }
+    absvalue = (value > 0.0) ? value : -value;
+    for (; absvalue >= D_800C3C48; absvalue *= D_800C3C50) {
+        ++*eptr;
+    }
+    for (; absvalue < D_800C3C58; absvalue += absvalue) {
+        --*eptr;
+    }
+    return (value > 0.0) ? absvalue : -absvalue;
+}
 
 f64 _ldexpf(f64 arg0, s32 arg2) {
     f64 var_fa0;
