@@ -8,3 +8,4 @@ build/src/libultra/800A1880.o: OPTFLAGS := -O1
 build/src/libultra/800A1630.o: OPTFLAGS := -O1
 build/src/libultra/800A2F70.o: OPTFLAGS := -O1
 build/src/libultra/800A2570.o: OPTFLAGS := -O1
+build/src/libultra/800A23B0.o: OPTFLAGS := -O1
