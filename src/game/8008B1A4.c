@@ -5,6 +5,8 @@
 typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0xCB - 0x48]; s8 param; u8 dirty; u8 pad3[0x13C - 0xCD]; } SVoice;
 
 void snd_portamento_init();
+extern const f64 D_800C3AC8;
+extern const f64 D_800C3AD0;
 extern const f64 D_800C3AE8;
 
 void snd_cmd_stop(s32 arg0);                       /* static */
@@ -678,7 +680,36 @@ u8 *seqop_wait_long(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_vibrato);
+__asm__(
+    ".section .rodata
+"
+    ".align 3
+"
+    ".globl D_800C3AC8
+"
+    "D_800C3AC8:
+"
+    ".double 50
+"
+    ".align 3
+"
+    ".globl D_800C3AD0
+"
+    "D_800C3AD0:
+"
+    ".double 6.28318520000000014
+"
+    ".section .text
+"
+);
+
+u8 *seqop_vibrato(u8 *ch, u8 *cmd) {
+    ch[0xB6] = *cmd++;
+    ch[0xD5] = *cmd++;
+    *(f32 *)(ch + 0x20) = (f32)*cmd / D_800C3AC8;
+    *(f32 *)(ch + 0xDC) = D_800C3AD0 / (f32)ch[0xD5];
+    return cmd + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_tremolo);
 
