@@ -2,6 +2,11 @@
 
 #include "m2c_macros.h"
 
+s32 player_set_weapon(f32 *arg0, s16 arg1, s32);        /* static */
+typedef struct { s32 ammo; u8 pad[0x14]; } WeaponSlot;
+typedef struct { u8 pad[0x104]; WeaponSlot w[15]; u8 pad2[0x27C - 0x104 - 15 * 0x18]; s32 cur; } PlayerW;
+extern u8 D_800E022C;
+
 void player_get_input_dir();
 typedef struct { s32 x, y, z; } Vec3i;
 
@@ -70,7 +75,6 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */
 s32 player_land(f32 *arg0);                       /* static */
-s32 player_set_weapon(f32 *arg0, s16 arg1, s32);        /* static */
 void player_start_double_jump(f32 *arg0);                      /* static */
 void player_play_voice(f32 *arg0);                      /* static */
 s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
@@ -143,7 +147,6 @@ extern f32 D_800D40E4;
 extern s32 D_800D40E8;
 extern s32 D_800D40EC;
 extern u8 D_800D9C7C;
-extern u8 D_800E022C;
 extern u8 D_800E022E;
 extern u8 D_800E022F;
 extern u8 D_800E0230;
@@ -223,7 +226,19 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_handle_input);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_land);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_set_weapon);
+s32 player_set_weapon(f32 *pf, s16 amt, s32 unused) {
+    PlayerW *p = (PlayerW *)pf;
+    if ((D_800E022C != 0) & (amt < 0)) {
+        return 0;
+    }
+    p->w[p->cur].ammo += amt;
+    if (p->w[p->cur].ammo <= 0) {
+        p->w[p->cur].ammo = 0;
+        ((void (*)(f32 *, s32))player_play_sfx_ex)(pf, amt);
+        ((void (*)(f32 *))player_select_weapon)(pf);
+    }
+    return 1;
+}
 
 s32 player_get_flag(void *arg0, s16 arg1) {
     s32 temp_v0;

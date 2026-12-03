@@ -3770,10 +3770,7 @@ void levobj_3D_npc_talk(void *arg0, void *arg3) {
             temp_fv0 = (M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x34);
             temp_fv1 = (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x38);
             temp_fa0 = (f64) ((temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
-            var_fv0 = sqrt(temp_fa0);
-            if (var_fv0 != var_fv0) {
-                var_fv0 = sqrt(temp_fa0, temp_a0_4, temp_a1_2, var_a2);
-            }
+            var_fv0 = __builtin_fsqrt(temp_fa0);
             if (!((f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6) < (f32) var_fv0)) {
                 goto block_22;
             }
@@ -4645,10 +4642,7 @@ void levobj_4B_npc_question(void *arg0, void *arg3) {
         temp_fv0 = (M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x34);
         temp_fv1 = (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x38);
         temp_fa0 = (f64) ((temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
-        var_fv0 = sqrt(temp_fa0);
-        if (var_fv0 != var_fv0) {
-            var_fv0 = sqrt(temp_fa0, (void *) temp_a0, temp_a1, var_a2);
-        }
+        var_fv0 = __builtin_fsqrt(temp_fa0);
         temp_a1_2 = M2C_FIELD(arg0, void **, 0x1C);
         if ((f32) var_fv0 <= (f32) M2C_FIELD(temp_a1_2, u16 *, 6)) {
             var_a0 = M2C_FIELD(temp_a1_2, u16 *, 2);
@@ -4974,20 +4968,14 @@ void levobj_4F_moving_platform(void *arg0, s32 arg1, void *arg3) {
                         temp_fv0_2 = M2C_FIELD(arg3, f32 *, 0x30) - (M2C_FIELD(temp_v0_7, f32 *, 0x38) / 8.0f);
                         temp_fv1 = M2C_FIELD(arg3, f32 *, 0x38) - (M2C_FIELD(temp_v0_7, f32 *, 0x40) / 8.0f);
                         temp_fa0 = (f64) ((temp_fv0_2 * temp_fv0_2) + (temp_fv1 * temp_fv1));
-                        var_ft1 = sqrt(temp_fa0);
-                        if (var_ft1 != var_ft1) {
-                            var_ft1 = sqrt(temp_fa0, (void *) temp_a0_2);
-                        }
+                        var_ft1 = __builtin_fsqrt(temp_fa0);
                         temp_v0_8 = M2C_FIELD(arg0, void **, 0x10);
                         temp_a0_4 = M2C_FIELD(temp_v0_8, void **, 0x98);
                         temp_v0_9 = (M2C_FIELD(temp_v0_8, u8 *, 0xCD) * 0x38) + temp_a0_4;
                         temp_fv0_3 = M2C_FIELD(arg3, f32 *, 0x30) - (M2C_FIELD(temp_v0_9, f32 *, -0x70) / 8.0f);
                         temp_fv1_2 = M2C_FIELD(arg3, f32 *, 0x38) - (M2C_FIELD(temp_v0_9, f32 *, -0x68) / 8.0f);
                         temp_fa0_2 = (f64) ((temp_fv0_3 * temp_fv0_3) + (temp_fv1_2 * temp_fv1_2));
-                        var_fv0 = sqrt(temp_fa0_2);
-                        if (var_fv0 != var_fv0) {
-                            var_fv0 = sqrt(temp_fa0_2, temp_a0_4);
-                        }
+                        var_fv0 = __builtin_fsqrt(temp_fa0_2);
                         if ((f32) var_ft1 < (f32) var_fv0) {
                             M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), s8 *, 0xCF) = 0;
                             M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), s16 *, 0xCA) = 0;
@@ -5029,10 +5017,7 @@ block_30:
                 temp_fv0_4 = M2C_FIELD(arg3, f32 *, 0x30) - (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f);
                 temp_fv1_3 = M2C_FIELD(arg3, f32 *, 0x38) - (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f);
                 temp_fa0_3 = (f64) ((temp_fv0_4 * temp_fv0_4) + (temp_fv1_3 * temp_fv1_3));
-                var_fv0_2 = sqrt(temp_fa0_3);
-                if (var_fv0_2 != var_fv0_2) {
-                    var_fv0_2 = sqrt(temp_fa0_3);
-                }
+                var_fv0_2 = __builtin_fsqrt(temp_fa0_3);
                 temp_ft0 = (f32) var_fv0_2 - (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4);
                 if (fabs((f64) temp_ft0) < 5.0) {
                     temp_v0_13 = M2C_FIELD(arg0, void **, 0x10);
@@ -5721,10 +5706,7 @@ void levobj_5B_proximity_a(void *arg0, void *arg3) {
     temp_fv0 = (M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x34);
     temp_fv1 = (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x38);
     temp_fa0 = (f64) ((temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
-    var_fv0 = sqrt(temp_fa0);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = sqrt(temp_fa0);
-    }
+    var_fv0 = __builtin_fsqrt(temp_fa0);
     temp_v1_2 = M2C_FIELD(arg0, void **, 0x1C);
     if (!((f32) M2C_FIELD(temp_v1_2, u16 *, 6) < (f32) var_fv0)) {
         temp_a1 = M2C_FIELD(temp_v1_2, s16 *, 0x10);
@@ -5765,10 +5747,7 @@ void levobj_61_proximity_b(void *arg0, void *arg3) {
     temp_fv0 = (M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x34);
     temp_fv1 = (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f) - M2C_FIELD(arg3, f32 *, 0x38);
     temp_fa0 = (f64) ((temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
-    var_fv0 = sqrt(temp_fa0);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = sqrt(temp_fa0);
-    }
+    var_fv0 = __builtin_fsqrt(temp_fa0);
     temp_a0 = M2C_FIELD(arg0, void **, 0x1C);
     if (!((f32) M2C_FIELD(temp_a0, u16 *, 6) < (f32) var_fv0)) {
         temp_a1 = M2C_FIELD(temp_a0, s16 *, 0x10);

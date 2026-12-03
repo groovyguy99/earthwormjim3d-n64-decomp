@@ -8,7 +8,7 @@ M2C_UNK heap_nop(f32 *);                       /* extern */
 M2C_UNK heap_clear();                            /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
-f32 sqrtf(f32, u16, s16, s16);              /* extern */
+f32 sqrtf(f32);              /* extern */
 M2C_UNK memcpy(s32, f32 *, s32);             /* extern */
 void shadow_alloc_buffers(void *arg0, void *arg1, s32 arg2); /* static */
 void shadow_build_mesh(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3, u8 arg4); /* static */

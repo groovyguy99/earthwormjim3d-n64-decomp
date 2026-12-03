@@ -45,7 +45,7 @@ M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 s16 *heap_reserve(s32);                            /* extern */
 M2C_UNK heap_toggle_lock(M2C_UNK);                     /* extern */
 f32 vec3_normalize(f32 *, void *, f32 *, void *);    /* extern */
-f32 sqrtf(f32, f32, f32);                   /* extern */
+f32 sqrtf(f32);                   /* extern */
 s32 strlen(s8 *);                            /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -796,10 +796,7 @@ block_78:
             temp_fv0_4 = M2C_FIELD(arg2, f32 *, 0) - M2C_FIELD(D_800AF148, f32 *, 0x30);
             temp_fv1_5 = M2C_FIELD(arg2, f32 *, 8) - M2C_FIELD(D_800AF148, f32 *, 0x38);
             temp_fa0_2 = (f64) ((temp_fv0_4 * temp_fv0_4) + (temp_fv1_5 * temp_fv1_5));
-            var_fv1 = sqrt(temp_fa0_2);
-            if (var_fv1 != var_fv1) {
-                var_fv1 = sqrt(temp_fa0_2, temp_a0_6);
-            }
+            var_fv1 = __builtin_fsqrt(temp_fa0_2);
             temp_fv1_6 = (f32) var_fv1 / 22.0f;
             sp18 *= temp_fv1_6;
             sp20 *= temp_fv1_6;
@@ -1614,10 +1611,7 @@ block_27:
             }
             if (!(var_v0_5 & var_v1_2)) {
                 temp_fa0_6 = (f64) ((temp_fa0_5 * temp_fa0_5) + (temp_ft3_3 * temp_ft3_3) + (temp_ft2_2 * temp_ft2_2));
-                var_fv1 = sqrt(temp_fa0_6);
-                if (var_fv1 != var_fv1) {
-                    var_fv1 = sqrt(temp_fa0_6, sp60, D_800AF148);
-                }
+                var_fv1 = __builtin_fsqrt(temp_fa0_6);
                 var_fs0_2 = (f32) var_fv1;
                 if (var_fs0_2 < 20.0f) {
                     temp_fv1_4 = M2C_FIELD(D_800AF148, f32 *, 0x30) - sp48;
@@ -2200,10 +2194,7 @@ void hud_draw_counter(void **arg0, void *arg1, f32 arg2) {
     var_fs2 = (M2C_FIELD(temp_v0, f32 *, 0xE18) + (D_800E9C00 / 8.0f)) * 0.05f;
     var_fs3 = (M2C_FIELD(temp_v0, f32 *, 0xE20) + (D_800E9C08 / 8.0f)) * 0.05f;
     temp_fa0 = (f64) ((var_fs2 * var_fs2) + (var_fs3 * var_fs3));
-    var_fv0 = sqrt(temp_fa0);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = sqrt(temp_fa0);
-    }
+    var_fv0 = __builtin_fsqrt(temp_fa0);
     temp_fv1 = (f32) var_fv0;
     if (temp_fv1 > 16.0f) {
         var_fs2 = (var_fs2 / temp_fv1) * 16.0f;
@@ -2212,10 +2203,7 @@ void hud_draw_counter(void **arg0, void *arg1, f32 arg2) {
     temp_fs0 = D_800E9C18;
     temp_fs1 = D_800E9C38;
     temp_fa0_2 = (f64) ((temp_fs0 * temp_fs0) + (temp_fs1 * temp_fs1));
-    var_fv0_2 = sqrt(temp_fa0_2);
-    if (var_fv0_2 != var_fv0_2) {
-        var_fv0_2 = sqrt(temp_fa0_2);
-    }
+    var_fv0_2 = __builtin_fsqrt(temp_fa0_2);
     temp_fv1_2 = (f32) var_fv0_2;
     temp_fs1_2 = temp_fs1 / temp_fv1_2;
     temp_fs0_2 = temp_fs0 / temp_fv1_2;
@@ -2537,10 +2525,7 @@ block_52:
                 var_fs2 = (M2C_FIELD(temp_v0_4, f32 *, 0xE18) + (D_800E9C00 / 8.0f)) * 0.05f;
                 var_fs3 = (M2C_FIELD(temp_v0_4, f32 *, 0xE20) + (D_800E9C08 / 8.0f)) * 0.05f;
                 temp_fa0 = (f64) ((var_fs2 * var_fs2) + (var_fs3 * var_fs3));
-                var_fv0_3 = sqrt(temp_fa0);
-                if (var_fv0_3 != var_fv0_3) {
-                    var_fv0_3 = sqrt(temp_fa0);
-                }
+                var_fv0_3 = __builtin_fsqrt(temp_fa0);
                 temp_fv1_3 = (f32) var_fv0_3;
                 if (temp_fv1_3 > 16.0f) {
                     var_fs2 = (var_fs2 / temp_fv1_3) * 16.0f;
@@ -2549,10 +2534,7 @@ block_52:
                 temp_fs0_5 = D_800E9C18;
                 temp_fs1_2 = D_800E9C38;
                 temp_fa0_2 = (f64) ((temp_fs0_5 * temp_fs0_5) + (temp_fs1_2 * temp_fs1_2));
-                var_fv0_4 = sqrt(temp_fa0_2);
-                if (var_fv0_4 != var_fv0_4) {
-                    var_fv0_4 = sqrt(temp_fa0_2);
-                }
+                var_fv0_4 = __builtin_fsqrt(temp_fa0_2);
                 temp_fv1_4 = (f32) var_fv0_4;
                 temp_fs1_3 = temp_fs1_2 / temp_fv1_4;
                 temp_fs0_6 = temp_fs0_5 / temp_fv1_4;

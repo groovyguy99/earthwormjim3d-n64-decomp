@@ -772,10 +772,7 @@ s32 char_anim_play_blend(void *arg0, s32 arg1, u16 arg2) {
         temp_fv1_2 = M2C_FIELD(temp_s0, f32 *, 0xB0);
         temp_fv0 = M2C_FIELD(temp_s0, f32 *, 0xB8);
         temp_fa0 = (f64) ((temp_fv1_2 * temp_fv1_2) + (temp_fv0 * temp_fv0));
-        var_fv1 = sqrt(temp_fa0);
-        if (var_fv1 != var_fv1) {
-            var_fv1 = sqrt(temp_fa0, var_a0, var_a1, var_a2_2);
-        }
+        var_fv1 = __builtin_fsqrt(temp_fa0);
         temp_fv0_2 = M2C_FIELD(temp_s0, f32 *, 0xA8) + ((f32) var_fv1 * D_800AF164);
         temp_ft0_2 = temp_fv0_2 / temp_fs0;
         M2C_FIELD(temp_s0, f32 *, 0xA8) = temp_fv0_2;

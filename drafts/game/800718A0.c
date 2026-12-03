@@ -1421,10 +1421,7 @@ void sfx_update_3d(M2C_UNK *arg0, void *arg1) {
                 sp28 = sp18 - M2C_FIELD(D_800AF148, f32 *, 0x38);
             }
             temp_fa0 = (f64) ((sp20 * sp20) + (sp24 * sp24) + (sp28 * sp28));
-            var_fv0 = sqrt(temp_fa0);
-            if (var_fv0 != var_fv0) {
-                var_fv0 = sqrt(temp_fa0, M2C_BITWISE(f32, var_a0));
-            }
+            var_fv0 = __builtin_fsqrt(temp_fa0);
             temp_fs0 = (f32) var_fv0;
             if ((f32) M2C_FIELD(var_s0, u16 *, 0x16) < temp_fs0) {
                 sfx_voice_release(arg0, M2C_FIELD(var_s0, void **, 0x1C), (u32) M2C_FIELD(var_s0, void **, 0xC), M2C_FIELD(var_s0, u32 *, 8));
@@ -1832,10 +1829,7 @@ void sfx_update_doppler(M2C_UNK *arg0, f32 *arg1) {
             temp_fv1_2 = (f32) M2C_FIELD(temp_s0, u16 *, 0x1A);
             if (!(temp_fv1_2 < temp_fv0_5) && !(temp_fv1_2 < temp_ft1) && !(temp_fv1_2 < temp_ft0_2)) {
                 temp_fa0 = (f64) ((temp_fv0_5 * temp_fv0_5) + (temp_ft1 * temp_ft1) + (temp_ft0_2 * temp_ft0_2));
-                var_ft0 = sqrt(temp_fa0);
-                if (var_ft0 != var_ft0) {
-                    var_ft0 = sqrt(temp_fa0);
-                }
+                var_ft0 = __builtin_fsqrt(temp_fa0);
                 if ((f32) var_ft0 < ((f32) M2C_FIELD(temp_s0, u16 *, 0x1A) * 0.9f)) {
                     sfx_play_3d(arg0, M2C_FIELD(temp_s0, s32 *, 8), 0x7F, 0x64, arg1, M2C_FIELD(temp_s0, f32 **, 4), M2C_FIELD(temp_s0, f32 **, 0), M2C_FIELD(temp_s0, u32 *, 0x10));
                 }

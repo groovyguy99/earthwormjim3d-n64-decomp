@@ -25,7 +25,7 @@ M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */
 M2C_UNK osContGetReadData(u8 *);                        /* extern */
 M2C_UNK osContInit(M2C_UNK *, u8 *, M2C_UNK *);  /* extern */
 M2C_UNK osContSetCh(s32);                         /* extern */
-M2C_UNK sqrtf(f32);                         /* extern */
+f32 sqrtf(f32);
 s32 strlen(M2C_UNK *);                       /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);        /* extern */
@@ -1182,10 +1182,7 @@ void vec3_normalize_sqrt(void *arg0) {
     temp_ft0 = M2C_FIELD(arg0, f32 *, 4);
     temp_fv1 = M2C_FIELD(arg0, f32 *, 8);
     temp_fa0 = (f64) ((temp_fv0 * temp_fv0) + (temp_ft0 * temp_ft0) + (temp_fv1 * temp_fv1));
-    var_fa1 = sqrt(temp_fa0);
-    if (var_fa1 != var_fa1) {
-        var_fa1 = sqrt(temp_fa0, var_fa1);
-    }
+    var_fa1 = __builtin_fsqrt(temp_fa0);
     temp_ft2 = M2C_FIELD(arg0, f32 *, 0);
     temp_ft3 = M2C_FIELD(arg0, f32 *, 0x10);
     temp_fv0_2 = (temp_ft2 * temp_ft3) + (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg0, f32 *, 0x14)) + (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg0, f32 *, 0x18));

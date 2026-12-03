@@ -66,7 +66,7 @@ M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
 f32 vec3_normalize(f32 *, void *);                   /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
-f32 sqrtf(f32, f32, s32, s16, s16, void *); /* extern */
+f32 sqrtf(f32); /* extern */
 M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);     /* extern */
 f64 sqrt(f64, void **);                    /* extern */
 s32 player_set_velocity(u8 arg0, s32 arg1, void ***arg2); /* static */
@@ -686,10 +686,7 @@ s32 player_move_air(f32 *arg0, void *arg1) {
                 temp_ft1_5 = (temp_ft1_4 * temp_ft1_4) + (temp_fv1_5 * temp_fv1_5);
                 if (temp_ft1_5 < (temp_fs0_5 * temp_fs0_5)) {
                     temp_fa0 = (f64) temp_ft1_5;
-                    var_fv0_2 = sqrt(temp_fa0);
-                    if (var_fv0_2 != var_fv0_2) {
-                        var_fv0_2 = sqrt(temp_fa0);
-                    }
+                    var_fv0_2 = __builtin_fsqrt(temp_fa0);
                     temp_ft1_6 = (f32) var_fv0_2;
                     temp_ft0_9 = temp_fs0_5 - temp_ft1_6;
                     M2C_FIELD(arg0, f32 *, 0) += (sp400 / temp_ft1_6) * temp_ft0_9;
@@ -4515,10 +4512,7 @@ void *collision_resolve_obj(f32 *arg0, f32 arg2, s32 arg3, u8 arg4) {
                                         temp_fa0_2 = (temp_fs1 * temp_fs1) + (temp_fs0 * temp_fs0);
                                         if (temp_fa0_2 < (temp_fv1_3 * temp_fv1_3)) {
                                             temp_fa0_3 = (f64) temp_fa0_2;
-                                            var_fv1 = sqrt(temp_fa0_3);
-                                            if (var_fv1 != var_fv1) {
-                                                var_fv1 = sqrt(temp_fa0_3);
-                                            }
+                                            var_fv1 = __builtin_fsqrt(temp_fa0_3);
                                             temp_fa0_4 = (f32) var_fv1;
                                             var_fp = temp_s0;
                                             if (temp_fa0_4 != 0.0f) {
@@ -5506,10 +5500,7 @@ block_28:
                 M2C_FIELD(&D_800A6EE4, u16 *, 2) = var_v0;
             }
             temp_fa0 = (f64) ((sp28 * sp28) + (sp30 * sp30));
-            var_fv1_2 = sqrt(temp_fa0);
-            if (var_fv1_2 != var_fv1_2) {
-                var_fv1_2 = sqrt(temp_fa0);
-            }
+            var_fv1_2 = __builtin_fsqrt(temp_fa0);
             temp_fv1 = (f32) var_fv1_2 * 3.0f;
             temp_fv0 = sp28 / temp_fv1;
             temp_ft0 = sp30 / temp_fv1;

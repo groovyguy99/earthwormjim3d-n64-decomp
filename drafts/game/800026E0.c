@@ -298,10 +298,7 @@ f32 ai_dist_to_target(void *arg0) {
     temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0) - M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x74);
     temp_ft0 = M2C_FIELD(arg0, f32 *, 0xA4) - M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78);
     temp_fa0 = (f64) ((temp_fv1 * temp_fv1) + (temp_fv0 * temp_fv0) + (temp_ft0 * temp_ft0));
-    var_fv0 = sqrt(temp_fa0);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = sqrt(temp_fa0);
-    }
+    var_fv0 = __builtin_fsqrt(temp_fa0);
     return (f32) var_fv0;
 }
 
@@ -316,10 +313,7 @@ f32 ai_dist_to_target_xz(void *arg0) {
     temp_fv0 = M2C_FIELD(arg0, f32 *, 0x9C) - M2C_FIELD(temp_v0, f32 *, 0x70);
     temp_fv1 = M2C_FIELD(arg0, f32 *, 0xA4) - M2C_FIELD(temp_v0, f32 *, 0x78);
     temp_fa0 = (f64) ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
-    var_fv0 = sqrt(temp_fa0);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = sqrt(temp_fa0);
-    }
+    var_fv0 = __builtin_fsqrt(temp_fa0);
     return (f32) var_fv0;
 }
 

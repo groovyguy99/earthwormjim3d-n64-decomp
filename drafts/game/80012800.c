@@ -3533,10 +3533,7 @@ block_38:
                     temp_ft0 = M2C_FIELD(arg0, f32 *, 0x38) - M2C_FIELD(temp_s2, f32 *, 0x74);
                     temp_fv1 = M2C_FIELD(arg0, f32 *, 0x3C) - M2C_FIELD(temp_s2, f32 *, 0x78);
                     temp_fa0 = (f64) ((temp_fv0_2 * temp_fv0_2) + (temp_ft0 * temp_ft0) + (temp_fv1 * temp_fv1));
-                    var_fv0 = sqrt(temp_fa0);
-                    if (var_fv0 != var_fv0) {
-                        var_fv0 = sqrt(temp_fa0);
-                    }
+                    var_fv0 = __builtin_fsqrt(temp_fa0);
                     temp_ft0_2 = (f32) var_fv0;
                     if (!(temp_ft0_2 < 10.0f)) {
                         var_fs0 = (temp_ft0_2 - 10.0f) / 30.0f;
@@ -3789,10 +3786,7 @@ block_31:
                     var_fs1 = M2C_FIELD(D_800AF148, f32 *, 0x34) - M2C_FIELD(temp_s2, f32 *, 0x74);
                 }
                 temp_fa0 = (f64) ((sp28 * sp28) + (sp30 * sp30));
-                var_fv0 = sqrt(temp_fa0);
-                if (var_fv0 != var_fv0) {
-                    var_fv0 = sqrt(temp_fa0);
-                }
+                var_fv0 = __builtin_fsqrt(temp_fa0);
                 vec3_normalize(&sp28);
                 temp_fs0_2 = (f32) var_fv0 / 2.4f;
                 temp_ft1 = (var_fs1 / temp_fs0_2) + (temp_fs0_2 * 0.15f);
@@ -7772,10 +7766,7 @@ block_88:
                 temp_ft0 = M2C_FIELD(D_800AF148, f32 *, 0x34) - M2C_FIELD(temp_s1, f32 *, 0x74);
                 temp_fv1 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s1, f32 *, 0x78);
                 temp_fa0 = (f64) ((temp_fv0 * temp_fv0) + (temp_ft0 * temp_ft0) + (temp_fv1 * temp_fv1));
-                var_fv0 = sqrt(temp_fa0);
-                if (var_fv0 != var_fv0) {
-                    var_fv0 = sqrt(temp_fa0);
-                }
+                var_fv0 = __builtin_fsqrt(temp_fa0);
                 temp_v1_4 = M2C_FIELD(arg0, u16 *, 0xAA);
                 if (temp_v1_4 == 9) {
                     if ((f32) var_fv0 < 10.0f) {

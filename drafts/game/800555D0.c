@@ -43,7 +43,7 @@ M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
 M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
-f32 sqrtf(f32, f32, u8, f32);               /* extern */
+f32 sqrtf(f32);               /* extern */
 M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *); /* extern */
 M2C_UNK guMtxL2F(void *, s32, void *, M2C_UNK *); /* extern */
 s32 strlen(s32);                             /* extern */
@@ -2728,10 +2728,7 @@ void level_mesh_build(void *arg0, s32 arg3) {
         var_fv1_2 = (f32) temp_ft0;
     }
     temp_fa0_2 = (f64) ((var_ft1 * var_ft1) + (var_fv1_2 * var_fv1_2));
-    var_fv0 = sqrt(temp_fa0_2);
-    if (var_fv0 != var_fv0) {
-        var_fv0 = sqrt(temp_fa0_2);
-    }
+    var_fv0 = __builtin_fsqrt(temp_fa0_2);
     temp_v0 = M2C_FIELD(arg0, void **, 0x10);
     M2C_FIELD(arg0, f32 *, 0x24) = (f32) var_fv0;
     if (temp_v0 != NULL) {
@@ -2772,10 +2769,7 @@ void level_mesh_build(void *arg0, s32 arg3) {
             }
             temp_fv1_5 = (f32) var_ft1_3;
             temp_fa0_3 = (f64) ((temp_ft2 * temp_ft2) + (temp_ft0_2 * temp_ft0_2) + (temp_fv1_5 * temp_fv1_5));
-            var_fv1_3 = sqrt(temp_fa0_3);
-            if (var_fv1_3 != var_fv1_3) {
-                var_fv1_3 = sqrt(temp_fa0_3, temp_a0_5, var_a1);
-            }
+            var_fv1_3 = __builtin_fsqrt(temp_fa0_3);
             temp_ft0_3 = (f32) var_fv1_3;
             temp_fv1_6 = sp18 - temp_ft0_3;
             var_v1_2 = 0;

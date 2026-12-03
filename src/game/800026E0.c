@@ -41,7 +41,8 @@ extern void *D_800AF148;
 extern s32 D_800AF154;
 extern M2C_UNK D_800BD2D0;
 extern M2C_UNK D_800BD308;
-extern M2C_UNK D_800BD314;
+typedef struct { u16 ids[0x30]; } SfxSet;
+extern SfxSet D_800BD314[];
 extern M2C_UNK D_800BD316;
 extern M2C_UNK D_800BD31A;
 extern M2C_UNK D_800E748C;
@@ -185,7 +186,14 @@ s32 ai_can_see_self(u8 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_face_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_dir_to_obj);
+s32 obj_dir_to_obj(f32 *a, f32 *b, f32 *dist) {
+    f32 d[3];
+    d[0] = b[12] - a[12];
+    d[1] = 0.0f;
+    d[2] = b[14] - a[14];
+    *dist = ((f32 (*)(f32 *))vec3_normalize)(d);
+    return (a[0] * d[0] + a[2] * d[2]) > 0.9f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_manhattan_dist_to_obj);
 
@@ -201,7 +209,15 @@ void ai_play_sfx_default(u8 *o, s32 id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx);
+void ai_play_sfx(u8 *o, s32 n) {
+    f32 pos[3];
+    if (o[0x138] != 0) {
+        pos[0] = *(f32 *)(o + 0x70);
+        pos[1] = *(f32 *)(o + 0x74);
+        pos[2] = *(f32 *)(o + 0x78);
+        sfx_play_3d(D_800D3720, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_once);
 

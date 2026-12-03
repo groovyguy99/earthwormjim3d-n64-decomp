@@ -1923,10 +1923,7 @@ block_653:
                                     temp_ft0_10 = M2C_FIELD(D_800AF148, f32 *, 0x2D8);
                                     temp_fv1_25 = M2C_FIELD(D_800AF148, f32 *, 0x2DC);
                                     temp_fa0_2 = (f64) ((temp_fv0_12 * temp_fv0_12) + (temp_ft0_10 * temp_ft0_10) + (temp_fv1_25 * temp_fv1_25));
-                                    var_fv1 = sqrt(temp_fa0_2);
-                                    if (var_fv1 != var_fv1) {
-                                        var_fv1 = sqrt(temp_fa0_2);
-                                    }
+                                    var_fv1 = __builtin_fsqrt(temp_fa0_2);
                                     temp_fv1_26 = (f32) var_fv1;
                                     M2C_FIELD(D_800AF148, f32 *, 0x2D4) = 0.0f;
                                     M2C_FIELD(D_800AF148, f32 *, 0x2D8) = 0.0f;
