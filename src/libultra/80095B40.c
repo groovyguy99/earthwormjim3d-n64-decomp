@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+extern const f64 D_800C3D90, D_800C3D98, D_800C3DA0;
+
 static __inline__ void guMtxIdentF_i(float mf[4][4]) {
     s32 i, j;
     for (i = 0; i < 4; i++) {
@@ -92,8 +94,52 @@ void guMtxIdent(s32 *m) {
     guMtxF2L_i(mf, m);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095B40", guPositionF);
+__asm__(
+    ".section .rodata\n"
+    ".align 3\n"
+    ".globl D_800C3D90\n"
+    "D_800C3D90:\n"
+    ".double 0.017453292222222222\n"
+    ".align 3\n"
+    ".globl D_800C3D98\n"
+    "D_800C3D98:\n"
+    ".double 2\n"
+    ".align 3\n"
+    ".globl D_800C3DA0\n"
+    "D_800C3DA0:\n"
+    ".double 131072\n"
+    ".section .text\n"
+);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80095B40", guPosition);
+void guPerspectiveF(float mf[4][4], u16 *perspNorm, float fovy, float aspect, float near, float far, float scale) {
+    float cot;
+    s32 i, j;
+    guMtxIdentF(mf);
+    fovy *= D_800C3D90;
+    cot = cosf(fovy / 2) / sinf(fovy / 2);
+    mf[0][0] = cot / aspect;
+    mf[1][1] = cot;
+    mf[2][2] = (near + far) / (near - far);
+    mf[2][3] = -1;
+    mf[3][2] = (2 * near * far) / (near - far);
+    mf[3][3] = 0;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            mf[i][j] *= scale;
+        }
+    }
+    if (perspNorm != (u16 *)NULL) {
+        if (near + far <= D_800C3D98) {
+            *perspNorm = (u16)0xFFFF;
+        } else {
+            *perspNorm = (u16)(D_800C3DA0 / (near + far));
+            if (*perspNorm <= 0) {
+                *perspNorm = (u16)0x0001;
+            }
+        }
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/libultra/80095B40", guPerspective);
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/80095B40", D_800C3DC8);

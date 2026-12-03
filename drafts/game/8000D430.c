@@ -17,7 +17,7 @@ M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, void *);           /* extern */
 M2C_UNK guMtxL2F(void *, void *);              /* extern */
-M2C_UNK guPosition(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
+M2C_UNK guPerspective(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
 f64 ceil(f64);                             /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 f64 tan(f64);                             /* extern */
@@ -124,7 +124,7 @@ void camera_init(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x1EC) = 50.0f;
     M2C_FIELD(arg0, f32 *, 0x1E4) = 0.001f;
     M2C_FIELD(arg0, f32 *, 0x230) = 1.0f;
-    guPosition((void *)0x41C4EB85, (void *)0xC22E147B, arg0, arg0 + 0x40, (f32) D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
+    guPerspective((void *)0x41C4EB85, (void *)0xC22E147B, arg0, arg0 + 0x40, (f32) D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
     guMtxL2F(arg0 + 0x88, arg0);
     mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));
     mtxf_mul(&sp20, &D_800E9BD0, &D_800E9BD0 + 0x40);
@@ -2532,7 +2532,7 @@ void camera_update_mtx(void *arg0) {
             D_800A6B34 -= 1;
         }
         mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));
-        guPosition(arg0, arg0 + 0x40, M2C_BITWISE(void *, (f32) D_800A6B34), (void *)0x3FAAAAAB, 10.0f, 7200.0f, 1.0f);
+        guPerspective(arg0, arg0 + 0x40, M2C_BITWISE(void *, (f32) D_800A6B34), (void *)0x3FAAAAAB, 10.0f, 7200.0f, 1.0f);
         guMtxL2F(arg0 + 0x88, arg0);
         mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));
     }

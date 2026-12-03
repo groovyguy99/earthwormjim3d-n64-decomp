@@ -176,7 +176,7 @@ loop_10:
     } while (var_t3 < 4);
 }
 
-void guPositionF(f32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void guPerspectiveF(f32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     f32 *var_s0;
     f32 *var_v1;
     f32 temp_fs0;
@@ -240,7 +240,7 @@ block_12:
     }
 }
 
-void guPosition(s32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void guPerspective(s32 *arg0, s16 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     f32 sp10;
     f32 sp24;
     f32 sp38;

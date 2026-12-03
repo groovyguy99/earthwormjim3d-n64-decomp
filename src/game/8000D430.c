@@ -18,7 +18,7 @@ M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, void *);           /* extern */
 M2C_UNK guMtxL2F(void *, void *);              /* extern */
-M2C_UNK guPosition(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
+M2C_UNK guPerspective(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
 f64 ceil(f64);                             /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 f64 tan(f64);                             /* extern */
