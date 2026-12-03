@@ -2,6 +2,10 @@
 
 #include "m2c_macros.h"
 
+typedef struct { f32 x, y, z; u8 pad[0x2C]; } PathPt;
+typedef struct { u8 pad[0x98]; PathPt *pts; } PathData;
+typedef struct { u8 pad[0x10]; PathData *data; } PathOwner;
+
 extern u8 D_800D3720[];
 extern u8 D_800E9BD0[];
 void sfx_play_3d(void *, s32, s32, s32, void *, f32 *, void *, s32);
@@ -96,7 +100,15 @@ void ai_path_get_point(void *arg0, void *arg1, s16 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_get_point_s16);
+void ai_path_get_point_s16(u8 *ai, PathOwner *path, u16 *idx) {
+    s32 i;
+    if (path != 0 && path->data != 0) {
+        i = *idx & 0x7FFF;
+        *(f32 *)(ai + 0x9C) = path->data->pts[i].x / 8.0f;
+        *(f32 *)(ai + 0xA0) = path->data->pts[i].y / 8.0f;
+        *(f32 *)(ai + 0xA4) = path->data->pts[i].z / 8.0f;
+    }
+}
 
 f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     void *temp_a1;
