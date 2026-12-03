@@ -348,7 +348,27 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", player_state_clear);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_start);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_to_mtx_checked);
+__asm__(
+    ".section .rodata\n"
+    ".align 2\n"
+    ".globl D_800C38E0\n"
+    "D_800C38E0:\n"
+    ".asciz \"guMtxF2L error from : %s %d\\n\"\n"
+    ".align 2\n"
+    ".section .text\n"
+);
+
+extern char D_800C38E0[];
+void mtxf_to_mtx_checked(f32 *src, void *dst, char *file, s32 line) {
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (src[i] > 30000.0f || src[i] < -30000.0f) {
+            ((void (*)(const char *, ...))osSyncPrintf)(D_800C38E0, file, line);
+            return;
+        }
+    }
+    ((void (*)(f32 *, void *))guMtxF2L)(src, dst);
+}
 
 int mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4)
 {

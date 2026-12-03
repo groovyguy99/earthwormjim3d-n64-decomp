@@ -641,7 +641,18 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_08_music_fade_in);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2CA8);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_09_debug_flag);
+void trigact_09_debug_flag(f32 *a) {
+    s32 m;
+    switch ((s32)a[2]) {
+    case 1: m = 0; break;
+    case 2: m = 1; break;
+    case 4: m = 3; break;
+    case 5: m = 4; break;
+    case 6: m = 5; break;
+    default: m = 2; break;
+    }
+    sfx_reset_fx(m);
+}
 
 void trigact_0A_camera_reset(void *arg0) {
     D_800E9CAC = M2C_FIELD(arg0, f32 *, 8);
