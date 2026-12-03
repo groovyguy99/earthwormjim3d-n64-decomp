@@ -196,6 +196,7 @@ SECTIONS
         build/src/libultra/800A1630.o(.text);
         build/src/libultra/800A1810.o(.text);
         build/src/libultra/800A1880.o(.text);
+        build/src/libultra/800A1A80.o(.text);
         build/src/libultra/800A1B50.o(.text);
         build/src/libultra/800A1CE0.o(.text);
         build/src/libultra/800A2190.o(.text);
@@ -374,6 +375,7 @@ SECTIONS
         build/src/libultra/800A1630.o(.data);
         build/src/libultra/800A1810.o(.data);
         build/src/libultra/800A1880.o(.data);
+        build/src/libultra/800A1A80.o(.data);
         build/src/libultra/800A1B50.o(.data);
         build/src/libultra/800A1CE0.o(.data);
         build/src/libultra/800A2190.o(.data);
@@ -553,6 +555,7 @@ SECTIONS
         build/src/libultra/800A1630.o(.rodata);
         build/src/libultra/800A1810.o(.rodata);
         build/src/libultra/800A1880.o(.rodata);
+        build/src/libultra/800A1A80.o(.rodata);
         build/src/libultra/800A1B50.o(.rodata);
         build/src/libultra/800A1CE0.o(.rodata);
         build/src/libultra/800A2190.o(.rodata);
@@ -736,6 +739,7 @@ SECTIONS
         build/src/libultra/800A1630.o(.bss);
         build/src/libultra/800A1810.o(.bss);
         build/src/libultra/800A1880.o(.bss);
+        build/src/libultra/800A1A80.o(.bss);
         build/src/libultra/800A1B50.o(.bss);
         build/src/libultra/800A1CE0.o(.bss);
         build/src/libultra/800A2190.o(.bss);
