@@ -1,6 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+
+extern void __trig_kernel(f64, f64 *, f64 *);
 s32 __fixdfdi(f64);                             /* extern */
 f64 __floatdidf(s32, u32, s32, u32);              /* extern */
 extern M2C_UNK D_800B0DC0;
@@ -20,7 +22,16 @@ void srand(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A1CE0", __trig_kernel);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1CE0", sin);
+f64 sin(f64 x) {
+    f64 s, c;
+    s32 n = x / 3.14159265358979312 + (x >= 0.0 ? 0.5 : -0.5);
+    x -= n * 3.14159265358979312;
+    if ((x < 1e-8) & (x > -1e-8)) {
+        return x;
+    }
+    __trig_kernel(x, &s, &c);
+    return (n & 1) ? -s : s;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A1CE0", cos);
 
