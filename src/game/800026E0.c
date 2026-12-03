@@ -35,7 +35,7 @@ f32 rand_float();                                /* extern */
 s32 rand_byte();                                /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
 f32 vec3_normalize(f32 *, s32);                      /* extern */
-M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
+void snd_set_pitch(s32, f32);
 f64 sqrt(f64);                             /* extern */
 void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
@@ -223,9 +223,29 @@ void ai_play_sfx(u8 *o, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_once);
+void ai_play_sfx_once(u8 *o, s32 n) {
+    f32 pos[3];
+    if (o[0x138] != 0 && !(sfx_set_flag(D_800D3720, o, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n]) & 0xFF)) {
+        pos[0] = *(f32 *)(o + 0x70);
+        pos[1] = *(f32 *)(o + 0x74);
+        pos[2] = *(f32 *)(o + 0x78);
+        sfx_play_3d(D_800D3720, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_play_sfx_pitched);
+void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
+    f32 pos[3];
+    s32 id = D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n];
+    s32 ch;
+    pos[0] = *(f32 *)(o + 0x70);
+    pos[1] = *(f32 *)(o + 0x74);
+    pos[2] = *(f32 *)(o + 0x78);
+    sfx_play_3d(D_800D3720, id, 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+    ch = sfx_set_pitch_id(o, id);
+    if (ch >= 0) {
+        snd_set_pitch(ch, pitch);
+    }
+}
 
 void ai_play_sfx_loop(u8 *o, s32 id) {
     f32 pos[3];
