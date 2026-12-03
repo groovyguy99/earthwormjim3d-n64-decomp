@@ -2,7 +2,7 @@
 
 M2C_UNK init_lpfilter(s32, s32, s32, u32);          /* extern */
 s32 osVirtualToPhysical(u32, u32, void *, s32);     /* extern */
-void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
+void *_loadOutputBuffer(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_loadBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_saveBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_filterBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
@@ -69,7 +69,7 @@ void *alAdpcmPull(void *arg0, s32 arg2, s32 arg4) {
                 var_t3 = _loadBuffer(arg0, temp_s3, var_s6, arg2, var_t3);
             }
             temp_v1 = M2C_FIELD(temp_s1, s16 *, 8);
-            var_t3 = alRaw16Pull(arg0, temp_s1, var_s5, arg2, var_t3);
+            var_t3 = _loadOutputBuffer(arg0, temp_s1, var_s5, arg2, var_t3);
             if (temp_v1 != 0) {
                 M2C_FIELD(var_t3, s32 *, 0) = (s32) ((temp_v1 & 0xFFFF) | 0x0C000000);
                 M2C_FIELD(var_t3, s32 *, 4) = (s32) ((var_s6 << 0x10) | (var_s5 & 0xFFFF));
@@ -182,7 +182,7 @@ s32 alFxParamHdl(void *arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
 
-void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
+void *_loadOutputBuffer(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) {
     f32 temp_fs0;
     f32 temp_fv0;
     s32 temp_a1;

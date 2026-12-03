@@ -3,11 +3,9 @@
 
 #include "m2c_macros.h"
 
-f32 _getRateRS();
 typedef struct { u32 input; u32 output; u16 ffcoef; u16 fbcoef; u16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; } ALDelayR;
 extern const f64 D_800C3D58, D_800C3D60, D_800C3D68;
 s32 osVirtualToPhysical(void *);
-void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 extern void *D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80093970", alAdpcmPull);
@@ -21,9 +19,45 @@ s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80093970", alFxParamHdl);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093970", alRaw16Pull);
-
 typedef struct { ALFilter filter; s16 *base; s16 *input; s32 length; } ALFxL;
+f32 _getRateRS(ALDelayR *, s32);
+Acmd *_loadBuffer(ALFxL *, s16 *, s32, s32, Acmd *);
+typedef struct { ALFilter filter; void *state; f32 ratio; s32 upitch; f32 delta; s32 first; } ALResamplerL;
+typedef struct { u32 input; u32 output; u16 ffcoef; u16 fbcoef; u16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; void *lp; ALResamplerL *rs; } ALDelayL;
+__asm__(".section .rodata\n.align 3\n.globl D_800C3D50\nD_800C3D50:\n.double 1\n.section .text\n");
+extern const f64 D_800C3D50;
+Acmd *_loadOutputBuffer(ALFxL *r, ALDelayL *d, s32 buff, s32 incount, Acmd *p) {
+    Acmd *ptr = p;
+    s32 ratio, count, rbuff = 0x280;
+    s16 *out_ptr;
+    f32 fincount, fratio, delta;
+    s32 ramalign = 0, length;
+    if (d->rs) {
+        length = d->output - d->input;
+        delta = _getRateRS((ALDelayR *)d, incount);
+        delta /= length;
+        delta = (s32)(delta * 32768.0f);
+        delta = delta / 32768.0f;
+        fratio = D_800C3D50 - delta;
+        fincount = d->rs->delta + (fratio * (f32)incount);
+        count = (s32)fincount;
+        d->rs->delta = fincount - (f32)count;
+        out_ptr = r->input + (d->rsdelta - d->output);
+        ramalign = ((s32)out_ptr & 0x7) >> 1;
+        ptr = _loadBuffer(r, out_ptr - ramalign, rbuff, count + ramalign, ptr);
+        ratio = (s32)(fratio * 32768.0f);
+        aSetBuffer(ptr++, 0, rbuff + (ramalign << 1), buff, incount << 1);
+        aResample(ptr++, d->rs->first, ratio, osVirtualToPhysical(d->rs->state));
+        d->rs->first = 0;
+        d->rsdelta += count - incount;
+    } else {
+        out_ptr = r->input - d->output;
+        ptr = _loadBuffer(r, out_ptr, buff, incount, ptr);
+    }
+    return ptr;
+}
+
+
 Acmd *_loadBuffer(ALFxL *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p) {
     Acmd *ptr = p;
     s32 after_end, before_end;
