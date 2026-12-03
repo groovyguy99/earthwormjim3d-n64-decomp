@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u16 type; u8 pad[0xC]; s16 flag; } TrigDef;
+typedef struct { u8 pad[0x1C]; TrigDef *def; u8 pad2[0xD0 - 0x20]; } LvObj;
+
 extern s16 D_800E03E0;
 extern s16 D_800E03FC;
 extern u8 D_800E03FE;
@@ -29,6 +32,11 @@ extern s32 D_800A9CB8;
 extern s16 D_800D9CF4;
 extern f32 D_800E03F4;
 extern void * D_800AF154;
+void rumble_update(void);
+void rumble_stop(s32, u16, s32);
+void rumble_stop_all(void *);
+void trigger_fire(void *, s16, s32, void *);
+s32 trigger_get_flag(s16);
 extern void * D_800AF148;
 extern f32 D_800E03F0;
 extern f32 D_800E03EC;
@@ -218,7 +226,24 @@ void debug_flag_set(void) {
     D_800D9C7C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_toggle_rumble);
+s32 debug_toggle_rumble(void) {
+    u8 *lv = (u8 *)D_800AF154;
+    s32 i;
+    LvObj *o;
+    for (i = 0; i < *(u16 *)(lv + 8); i++) {
+        o = &(*(LvObj **)(lv + 0xC))[i];
+        if (o->def != NULL && o->def->type == 0x32 && o->def->flag > 0 && !(trigger_get_flag(o->def->flag) & 0xFF)) {
+            trigger_fire((u8 *)D_800AF154 + 0x174, o->def->flag, 1, D_800AF154);
+            rumble_stop(0, *(u16 *)((u8 *)D_800AF154 + 0x168), rumble_start(0, *(u16 *)((u8 *)D_800AF154 + 0x168)) + 1);
+            rumble_stop_all(D_800AF154);
+            rumble_update();
+            return 0;
+        }
+        lv = (u8 *)D_800AF154;
+    }
+    D_800D9C7C = 0;
+    return 0;
+}
 
 void debug_fire_weapon(void) {
     player_fire_weapon();
