@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u16 type; u8 status; u8 err; } ContStat;
+
 f32 prof_update(u32 arg0);                        /* static */
 
 typedef struct { u8 active; u8 pad[7]; u64 start; u64 total; s32 tag; u8 pad2[4]; } ProfSlot;
@@ -264,7 +266,20 @@ INCLUDE_ASM("asm/nonmatchings/game/80081200", rumble_queue_next);
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", rumble_load_pattern);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", cont_init);
+s32 cont_init(u8 *c) {
+    ContStat st[4];
+    u8 bits;
+    s32 i;
+    ((void (*)(void *, u8 *, ContStat *))osContInit)(&D_800D40F4, &bits, st);
+    for (i = 0; i < 4; i++) {
+        if ((bits >> i) & 1 && st[i].err == 0) {
+            *(s32 *)(c + 0x18) = i;
+            ((void (*)(u8))osContSetCh)(i + 1);
+            return i;
+        }
+    }
+    *(s32 *)(c + 0x18) = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", cont_read);
 

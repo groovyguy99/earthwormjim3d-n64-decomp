@@ -52,7 +52,28 @@ extern f32 D_800E9C10;
 extern f32 D_800E9C30;
 extern u16 D_80100768;
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_stop);
+void sfx_voice_stop(u8 *base, s32 idx) {
+    u8 *v = base + idx * 0x28;
+    if (v[0x24] != 0) {
+        snd_stop_sfx(*(s32 *)(v + 0x18), 1);
+        *(s32 *)(v + 0x1C) = 0;
+        *(s32 *)(v + 0x28) = 0;
+        *(s32 *)(v + 8) = 0;
+        *(s32 *)(v + 0xC) = 0;
+        *(s32 *)(v + 0x10) = 0;
+        v[0x24] = 0;
+    } else {
+        s32 h = *(s32 *)(v + 0x18);
+        *(s32 *)(v + 0x1C) = 0;
+        *(s32 *)(v + 0x28) = 0;
+        *(s32 *)(v + 8) = 0;
+        *(s32 *)(v + 0xC) = 0;
+        *(s32 *)(v + 0x10) = 0;
+        v[0x24] = 0;
+        snd_stop_sfx(h, 0);
+    }
+    *(s32 *)(v + 0x18) = 0;
+}
 
 s32 sfx_get_listener(void) {
     s32 n = 0;
