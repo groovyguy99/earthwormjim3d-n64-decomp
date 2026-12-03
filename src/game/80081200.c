@@ -210,7 +210,18 @@ void frame_timer_begin(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", frame_timer_mark);
+void frame_timer_mark(s32 tag) {
+    u16 i;
+    u16 n;
+    u64 now;
+    if (D_800AEEE0.f[D_800AEEE0.cur].n != 20) {
+        D_800AEEE0.f[D_800AEEE0.cur].tag[D_800AEEE0.f[D_800AEEE0.cur].n] = tag;
+        now = osGetTime();
+        i = D_800AEEE0.cur;
+        n = D_800AEEE0.f[i].n++;
+        D_800AEEE0.f[i].t[n] = ((now - D_800AEEE0.f[D_800AEEE0.cur].start) * 64) / 3000;
+    }
+}
 
 void frame_timer_swap(void) {
     u16 *p = (u16 *)&D_800AEEE0;
