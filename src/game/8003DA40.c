@@ -84,7 +84,12 @@ void model_lookup_player(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_build_tree);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_create);
+s32 debug_menu_create(u8 *menu, s32 a1, s32 a2, ...) {
+    void *ap = __builtin_next_arg(a2);
+    *(s32 *)(menu + 8) = heap_reserve(0x28);
+    debug_menu_build_tree(0, *(s32 *)(menu + 8), a1, a2, ap);
+    return 1;
+}
 
 s32 text_measure_width(char *s, s32 x) {
     f32 w = (u32)strlen(s);
