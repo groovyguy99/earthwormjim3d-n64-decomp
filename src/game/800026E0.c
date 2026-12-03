@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u8 pad[0x11C]; u16 n; u16 p; u8 *frames; } AnimDefB;
+
 typedef struct { u8 pad[0x74]; f32 y; u8 pad2[0x64]; u16 minX, minZ, maxX, maxZ; } AiZone;
 typedef struct { AiZone *zone; u8 pad[0x98]; f32 x, y, z; } AiObj;
 
@@ -252,7 +254,11 @@ void ai_damage_player(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_get_attack_flags);
+u8 ai_get_attack_flags(u8 *o) {
+    AnimDefB *a = *(AnimDefB **)(o + 0xD8);
+    a += *(u16 *)(o + 0x13A);
+    return a->frames[*(u16 *)(o + 0x13C) * 10 + 3];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_step);
 
