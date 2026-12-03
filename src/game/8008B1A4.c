@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+typedef struct { u32 flags; u8 pad[0x0]; s32 x4; u8 pad1[8]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x58]; s32 x78; u8 pad4[0x13C - 0x7C]; } SVoiceC;
+
 typedef struct { u32 flags; u8 pad[0xC]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x24]; s32 id; u8 pad4[0x13C - 0x48]; } SVoiceS;
 
 typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0xCB - 0x48]; s8 param; u8 dirty; u8 pad3[0x13C - 0xCD]; } SVoice;
@@ -168,7 +170,31 @@ s32 snd_play_sfx_simple(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_stop_channel);
+void snd_stop_channel(u32 mask, s32 fade) {
+    s32 unused[1];
+    SVoiceC *p;
+    s32 i;
+    s32 f;
+    f = fade;
+    if (fade == 0) {
+        f = 1;
+    }
+    p = (SVoiceC *)D_800CB1AC;
+    for (i = 0; i < D_800CB1A4; i++, p++) {
+        if (p->x78 != 0 ? (mask & 1) : (mask & 2)) {
+            if (p->x4 != 0 && p->x10 == -1) {
+                if (p->flags & 1) {
+                    p->x1C = 1;
+                    p->x10 = 0;
+                    p->flags &= ~1;
+                } else {
+                    p->x1C = f;
+                    p->x10 = fade;
+                }
+            }
+        }
+    }
+}
 
 s32 snd_stop_all(s32 flags) {
     SndVoice *v;

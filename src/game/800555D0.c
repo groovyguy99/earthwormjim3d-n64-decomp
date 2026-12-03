@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+void music_switch_track();                               /* static */
+
 f32 sqrtf(f32);               /* extern */
 
 extern s8 D_800A9CBD;
@@ -73,7 +75,6 @@ s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* st
 void music_fade_out(f32 arg0, s32 arg1);             /* static */
 void music_set_track(f32 arg0);                       /* static */
 void music_reset();                               /* static */
-void music_switch_track();                               /* static */
 void music_update_ambient();                               /* static */
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_6440B0;
@@ -476,7 +477,22 @@ u8 music_resume(MusObjR *a, MusObjR *b) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_restore);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_switch_track);
+void music_switch_track(void) {
+    s8 *next = &D_800D3C11;
+    s32 t;
+    if (*next != -1 && D_800D3C00 == 0.0f) {
+        D_800A9CBE = 0;
+        snd_stop_sfx(D_800A9CB8, 0);
+        t = *next;
+        if (D_800D3C1D != 0) {
+            D_800A9CBC = t;
+            ((void (*)(s32))music_stream_play)(t);
+            music_set_track((&D_800A93D0)[t]);
+        }
+        *next = -1;
+        D_800D3C00 = 1.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_draw_debug);
 
