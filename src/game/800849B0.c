@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+extern char D_800C3914[];
+
 extern char D_800C391C[];
 
 typedef struct { s32 ammo; s32 x; s8 avail; u8 pad[0xF]; } WSlot;
@@ -506,7 +508,26 @@ void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3910);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", debug_print_mtxf);
+__asm__(
+    ".section .rodata\n"
+    ".align 2\n"
+    ".globl D_800C3914\n"
+    "D_800C3914:\n"
+    ".asciz \"%1.2f \"\n"
+    ".align 2\n"
+    ".section .text\n"
+);
+
+void debug_print_mtxf(s32 tag, f32 *m) {
+    s32 i, j;
+    ((void (*)(void *, ...))osSyncPrintf)(&D_800C3900, tag);
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            ((void (*)(void *, ...))osSyncPrintf)(D_800C3914, m[i * 4 + j]);
+        }
+        ((void (*)(void *, ...))osSyncPrintf)(&D_800C3910);
+    }
+}
 
 __asm__(
     ".section .rodata\n"
