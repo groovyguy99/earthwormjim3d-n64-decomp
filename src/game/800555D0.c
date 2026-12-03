@@ -2,6 +2,8 @@
 
 #include "m2c_macros.h"
 
+f32 sqrtf(f32);               /* extern */
+
 extern s8 D_800A9CBD;
 extern u8 D_800A9CBE;
 typedef struct { u8 pad[8]; s16 type; u8 pad2[0x18 - 0xA]; s8 x18; } MusDefR;
@@ -204,7 +206,19 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_clamped);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_tangent);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_tangent_norm);
+void spline_tangent_norm(s8 *out, f32 x, f32 y, f32 z) {
+    f32 v[3];
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    ((f32 (*)(f32 *))vec3_normalize)(v);
+    v[0] *= 127.0f;
+    v[1] *= 127.0f;
+    v[2] *= 127.0f;
+    out[0] = v[0];
+    out[1] = v[1];
+    out[2] = v[2];
+}
 
 f32 spline_length_step(void *arg0, void *arg1) {
     f32 var_fv0;

@@ -206,7 +206,27 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_align_to_ground);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_reset_state);
+typedef struct { u8 pad[0x18]; s32 x18; s8 x1C; s8 x1D; u8 pad2[2]; } PEvt;
+typedef struct { u8 pad[8]; u16 count; u8 pad2[2]; PEvt ev[1]; } PEvtList;
+typedef struct { u8 pad[0x4C]; } PGroup;
+void player_reset_state(s32 idx, u16 n) {
+    s32 unused[1];
+    s32 i;
+    PEvt *e;
+    for (i = 0; i < n; i++) {
+        PEvtList *l = *(PEvtList **)((u8 *)D_800AF148 + 0x48C);
+        u16 k = l->count++;
+        e = &(*(PEvtList **)((u8 *)D_800AF148 + 0x48C))->ev[k];
+        e->x1D = idx + 1;
+        e->x18 = 0;
+        e->x1C = 0;
+    }
+    {
+        PGroup *g = *(PGroup **)((u8 *)D_800AF148 + 0x48C);
+        g += idx;
+        g->pad[0xDFC] += n;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_init);
 
