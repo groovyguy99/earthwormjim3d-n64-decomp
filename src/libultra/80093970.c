@@ -1,16 +1,15 @@
 #include "common.h"
+#include "abi_audio.h"
 
 #include "m2c_macros.h"
 
 f32 _getRateRS();
 typedef struct { u32 input; u32 output; u16 ffcoef; u16 fbcoef; u16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; } ALDelayR;
 extern const f64 D_800C3D58, D_800C3D60, D_800C3D68;
-M2C_UNK init_lpfilter(s32, s32, s32, u32);          /* extern */
-s32 osVirtualToPhysical(u32, u32, void *, s32);     /* extern */
+s32 osVirtualToPhysical(void *);
 void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_loadBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_decodeChunk(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
-void *_loadOutputBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
 extern void *D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80093970", alAdpcmPull);
@@ -30,7 +29,15 @@ INCLUDE_ASM("asm/nonmatchings/libultra/80093970", _loadBuffer);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80093970", _decodeChunk);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093970", _loadOutputBuffer);
+typedef struct { s16 fc; s16 fgain; union { s16 fccoef[16]; s64 force_aligned; } fcvec; void *fstate; s32 first; } ALLowPassL;
+Acmd *_filterBuffer(ALLowPassL *lp, s32 buff, s32 count, Acmd *p) {
+    Acmd *ptr = p;
+    aSetBuffer(ptr++, 0, buff, buff, count << 1);
+    aLoadADPCM(ptr++, 32, osVirtualToPhysical(lp->fcvec.fccoef));
+    aPoleFilter(ptr++, lp->first, lp->fgain, osVirtualToPhysical(lp->fstate));
+    lp->first = 0;
+    return ptr;
+}
 
 __asm__(
     ".section .rodata\n"

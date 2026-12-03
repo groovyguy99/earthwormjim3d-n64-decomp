@@ -5,7 +5,7 @@ s32 osVirtualToPhysical(u32, u32, void *, s32);     /* extern */
 void *alRaw16Pull(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_loadBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_decodeChunk(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
-void *_loadOutputBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
+void *_filterBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
 f32 _getRateRS(void *arg0, s32 arg1);            /* static */
 extern void *D_800AF810;
 
@@ -86,7 +86,7 @@ void *alAdpcmPull(void *arg0, s32 arg2, s32 arg4) {
             }
             temp_a0_3 = M2C_FIELD(temp_s1, void **, 0x20);
             if (temp_a0_3 != NULL) {
-                var_t3 = _loadOutputBuffer(temp_a0_3, var_s5, arg2, var_t3);
+                var_t3 = _filterBuffer(temp_a0_3, var_s5, arg2, var_t3);
             }
             if (M2C_FIELD(temp_s1, s32 *, 0x24) == 0) {
                 var_t3 = _decodeChunk(arg0, temp_fp, var_s5, arg2, var_t3);
@@ -327,7 +327,7 @@ void *_decodeChunk(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4) {
     return var_s5;
 }
 
-void *_loadOutputBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3) {
+void *_filterBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3) {
     s32 temp_a1;
     s32 temp_a2;
     u32 temp_a1_2;
