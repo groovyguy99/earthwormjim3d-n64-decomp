@@ -1,6 +1,15 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", texanim_stub_a);
+s64 texanim_stub_a(s64 bits, u8 n) {
+    s64 r = 0;
+    s16 i;
+    for (i = 0; i < n; i++) {
+        if (bits & (s32)(1 << (n - i))) {
+            r |= (s32)(1 << i);
+        }
+    }
+    return r;
+}
 
 s32 texanim_stub_b(s32 *arg0) {
     if (arg0 == NULL) {
