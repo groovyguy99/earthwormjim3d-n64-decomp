@@ -101,7 +101,7 @@ void *alResamplePull(void *arg0, u16 *arg1, s32 arg2, void *arg4) {
     return var_s1;
 }
 
-s32 alLoadParam(void *arg0, s32 arg1, void *arg2) {
+s32 alResampleParam(void *arg0, s32 arg1, void *arg2) {
     M2C_UNK (*var_v0)(void *, s32, void *, u32);
     s32 var_a1;
     u32 temp_a3;

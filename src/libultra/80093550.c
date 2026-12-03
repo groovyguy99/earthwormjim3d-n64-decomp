@@ -98,7 +98,7 @@ typedef struct {
     u8 pad28[8];
     s32 motion;
 } ALLoadFilterL;
-s32 alLoadParam(void *filter, s32 paramID, void *param) {
+s32 alResampleParam(void *filter, s32 paramID, void *param) {
     ALLoadFilterL *a = (ALLoadFilterL *)filter;
     ALFilter *f = (ALFilter *)filter;
     switch (paramID) {

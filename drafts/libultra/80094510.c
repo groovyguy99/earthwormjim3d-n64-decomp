@@ -27,7 +27,7 @@ s32 alSavePull(void *arg0, s32 arg2, s32 arg4) {
     return temp_v1 + 8;
 }
 
-s32 alResampleParam(void *arg0, s32 arg1, s32 arg2) {
+s32 alSaveParam(void *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {                                 /* irregular */
     case 6:
         M2C_FIELD(arg0, s32 *, 0x14) = arg2;

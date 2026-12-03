@@ -12,8 +12,8 @@ extern M2C_UNK D_800AF650;
 extern M2C_UNK D_800AF678;
 extern M2C_UNK D_800AF6A0;
 extern M2C_UNK D_800AF6C8;
-extern M2C_UNK alFxPull;
-extern M2C_UNK alFxFilterInit;
+extern M2C_UNK alAdpcmPull;
+extern M2C_UNK alLoadParam;
 extern M2C_UNK alAuxBusPull;
 extern M2C_UNK alAuxBusParam;
 extern M2C_UNK alEnvmixerPull;
@@ -21,12 +21,12 @@ extern M2C_UNK alEnvmixerParam;
 extern M2C_UNK alMainBusPull;
 extern M2C_UNK alMainBusParam;
 extern M2C_UNK alResamplePull;
-extern M2C_UNK alLoadParam;
-extern M2C_UNK alAdpcmPull;
-extern M2C_UNK alSaveParam;
+extern M2C_UNK alResampleParam;
+extern M2C_UNK alFxPull;
+extern M2C_UNK alFxParam;
 extern M2C_UNK alFxParamHdl;
 extern M2C_UNK alSavePull;
-extern M2C_UNK alResampleParam;
+extern M2C_UNK alSaveParam;
 
 __asm__(
     ".section .rodata\n"
@@ -83,7 +83,7 @@ void alResampleNew(void *arg0, M2C_UNK arg1) {
 }
 
 void alLoadNew(s32 *arg0, s32 (*arg1)(void *), s32 arg2) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alFxPull, &alFxFilterInit, 0);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alAdpcmPull, &alLoadParam, 0);
     arg0[5] = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
     arg0[6] = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
     arg0[12] = arg1(arg0 + 13);
@@ -93,7 +93,7 @@ void alLoadNew(s32 *arg0, s32 (*arg1)(void *), s32 arg2) {
 }
 
 void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alResamplePull, &alLoadParam, 1);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alResamplePull, &alResampleParam, 1);
     M2C_FIELD(arg0, void **, 0x14) = alHeapDBAlloc(0, 0, arg1, 1U, 0x20);
     M2C_FIELD(arg0, s32 *, 0x20) = 0;
     M2C_FIELD(arg0, s32 *, 0x24) = 1;
@@ -119,7 +119,7 @@ void alAuxBusNew(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 void alMainBusNew(s32 *arg0) {
-    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alSavePull, &alResampleParam, 3);
+    ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alSavePull, &alSaveParam, 3);
     arg0[5] = 0;
     arg0[6] = 1;
 }

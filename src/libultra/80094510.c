@@ -49,7 +49,7 @@ AlAcmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, AlAc
     return ptr;
 }
 
-s32 alResampleParam(s32 *arg0, s32 arg1, s32 arg2) {
+s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 1:
             arg0[0] = arg2;

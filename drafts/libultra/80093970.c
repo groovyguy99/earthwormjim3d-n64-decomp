@@ -9,7 +9,7 @@ void *_filterBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
 f32 _getRateRS(void *arg0, s32 arg1);            /* static */
 extern void *D_800AF810;
 
-void *alAdpcmPull(void *arg0, s32 arg2, s32 arg4) {
+void *alFxPull(void *arg0, s32 arg2, s32 arg4) {
     u16 sp1E;                                       /* compiler-managed */
     s16 temp_v0_3;
     s16 temp_v0_4;
@@ -115,7 +115,7 @@ void *alAdpcmPull(void *arg0, s32 arg2, s32 arg4) {
     return var_t3 + 8;
 }
 
-s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
+s32 alFxParam(s32 *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 1) {
         *arg0 = arg2;
     }

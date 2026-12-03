@@ -1,9 +1,9 @@
 #include "common.h"
 
 M2C_UNK alCopy(void *, s32, M2C_UNK, void *); /* extern */
-void *_doModFunc(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6); /* static */
+void *_decodeChunk(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6); /* static */
 
-void *alFxPull(void *arg0, s16 *arg1, s32 arg2, void *arg4) {
+void *alAdpcmPull(void *arg0, s16 *arg1, s32 arg2, void *arg4) {
     s16 temp_s5;
     s16 var_s3;
     s16 var_v0_2;
@@ -70,7 +70,7 @@ void *alFxPull(void *arg0, s16 *arg1, s32 arg2, void *arg4) {
         temp_a3 = var_s2 * 9;
         if (var_a0 != 0) {
             temp_v1_3 = M2C_FIELD(arg0, s32 *, 0x3C);
-            var_t0 = _doModFunc(var_t0_3, arg0, temp_a2_2, temp_a3, (s32) *arg1, 0, M2C_FIELD(arg0, s32 *, 0x40));
+            var_t0 = _decodeChunk(var_t0_3, arg0, temp_a2_2, temp_a3, (s32) *arg1, 0, M2C_FIELD(arg0, s32 *, 0x40));
             if (temp_v1_3 != 0) {
                 var_v0_2 = (u16) *arg1 + (temp_v1_3 * 2);
             } else {
@@ -99,7 +99,7 @@ void *alFxPull(void *arg0, s16 *arg1, s32 arg2, void *arg4) {
                     temp_a2_3 = var_s1 + (M2C_FIELD(arg0, s32 *, 0x3C) - 0x10);
                     temp_a2_4 = temp_a2_3 & ((s32) ~temp_a2_3 >> 0x1F);
                     var_s2 = (s32) (temp_a2_4 + 0xF) >> 4;
-                    temp_v0 = _doModFunc(var_t0, arg0, temp_a2_4, var_s2 * 9, (s32) temp_s5, 0, M2C_FIELD(arg0, s32 *, 0x40) | 2);
+                    temp_v0 = _decodeChunk(var_t0, arg0, temp_a2_4, var_s2 * 9, (s32) temp_s5, 0, M2C_FIELD(arg0, s32 *, 0x40) | 2);
                     temp_a1_2 = temp_v0;
                     var_t0 = temp_v0 + 8;
                     M2C_FIELD(temp_a1_2, s32 *, 4) = (s32) ((var_s3 << 0x10) | ((var_s1 * 2) & 0xFFFF));
@@ -123,7 +123,7 @@ void *alFxPull(void *arg0, s16 *arg1, s32 arg2, void *arg4) {
         if ((var_s3_2 - (var_s3_2 & 0xF)) < var_s4) {
             temp_v1_7 = M2C_FIELD(arg0, s32 *, 0x3C);
             var_fp = 1;
-            var_t0_3 = _doModFunc(var_t0_3, arg0, temp_s1 - var_s3_2, temp_a3 - (temp_a0_3 & temp_v0_2), (s32) *arg1, 0, M2C_FIELD(arg0, s32 *, 0x40));
+            var_t0_3 = _decodeChunk(var_t0_3, arg0, temp_s1 - var_s3_2, temp_a3 - (temp_a0_3 & temp_v0_2), (s32) *arg1, 0, M2C_FIELD(arg0, s32 *, 0x40));
             if (temp_v1_7 != 0) {
                 var_v0_3 = (u16) *arg1 + (temp_v1_7 * 2);
             } else {
@@ -158,7 +158,7 @@ block_33:
     return var_v0;
 }
 
-void *alFxParam(void *arg0, u16 *arg1, s32 arg2, s32 arg3, void *arg4) {
+void *alRaw16Pull(void *arg0, u16 *arg1, s32 arg2, s32 arg3, void *arg4) {
     s16 var_s5;
     s32 temp_a0;
     s32 temp_a0_3;
@@ -318,7 +318,7 @@ block_30:
     return var_s3;
 }
 
-void alFxFilterInit(void *arg0, s32 arg1, s32 *arg2) {
+void alLoadParam(void *arg0, s32 arg1, s32 *arg2) {
     s32 *temp_a0;
     s32 *temp_v0;
     s32 *temp_v0_2;
@@ -338,7 +338,7 @@ void alFxFilterInit(void *arg0, s32 arg1, s32 *arg2) {
         switch (temp_v1) {                          /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             temp_a0 = M2C_FIELD(arg0, s32 **, 0x28);
-            M2C_FIELD(arg0, void *(**)(void *, u16 *, s32, s32, void *), 4) = (void *(*)(void *, u16 *, s32, s32, void *)) alFxPull;
+            M2C_FIELD(arg0, void *(**)(void *, u16 *, s32, s32, void *), 4) = (void *(*)(void *, u16 *, s32, s32, void *)) alAdpcmPull;
             M2C_FIELD(temp_a0, s32 *, 4) = (s32) ((M2C_FIELD(temp_a0, s32 *, 4) / 9) * 9);
             temp_v1_2 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x28), void **, 0x10);
             M2C_FIELD(arg0, s32 *, 0x2C) = (s32) (M2C_FIELD(temp_v1_2, s32 *, 0) * (M2C_FIELD(temp_v1_2, s32 *, 4) * 2) * 8);
@@ -356,7 +356,7 @@ block_9:
             M2C_FIELD(arg0, s32 *, 0x1C) = 0;
             return;
         case 1:                                     /* switch 2 */
-            M2C_FIELD(arg0, void *(**)(void *, u16 *, s32, s32, void *), 4) = alFxParam;
+            M2C_FIELD(arg0, void *(**)(void *, u16 *, s32, s32, void *), 4) = alRaw16Pull;
             temp_v0_2 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x28), s32 **, 0xC);
             if (temp_v0_2 != NULL) {
                 M2C_FIELD(arg0, s32 *, 0x1C) = (s32) *temp_v0_2;
@@ -384,7 +384,7 @@ block_14:
     }
 }
 
-void *_doModFunc(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5, s32 arg6) {
+void *_decodeChunk(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5, s32 arg6) {
     s32 temp_s1;
     s32 temp_v0;
     s32 var_a3;

@@ -8,9 +8,71 @@ extern const f64 D_800C3D58, D_800C3D60, D_800C3D68;
 s32 osVirtualToPhysical(void *);
 extern void *D_800AF810;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80093970", alAdpcmPull);
+Acmd *_saveBuffer();
+Acmd *_loadBuffer();
+Acmd *_loadOutputBuffer();
+Acmd *_filterBuffer();
+typedef struct { s16 fc; } ALLowPassP;
+typedef struct { u32 input; u32 output; s16 ffcoef; s16 fbcoef; s16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; ALLowPassP *lp; void *rs; } ALDelayP;
+typedef struct { ALFilter filter; s16 *base; s16 *input; s32 length; ALDelayP *delay; u8 section_count; } ALFxP;
+#define SWAP(in, out) { s16 t = out; out = in; in = t; }
+Acmd *alFxPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+    Acmd *ptr = p;
+    ALFxP *r = (ALFxP *)filter;
+    ALFilter *source = r->filter.source;
+    s16 i, buff1, buff2, input, output;
+    s16 *in_ptr, *out_ptr, *prev_out_ptr = 0;
+    ALDelayP *d;
+    ptr = (*source->handler)(source, outp, outCount, sampleOffset, p);
+    input = AL_AUX_L_OUT;
+    output = AL_AUX_R_OUT;
+    buff1 = 0;
+    buff2 = 0x140;
+    aSetBuffer(ptr++, 0, 0, 0, outCount << 1);
+    aMix(ptr++, 0, 0xda83, AL_AUX_L_OUT, input);
+    aMix(ptr++, 0, 0x5a82, AL_AUX_R_OUT, input);
+    ptr = _saveBuffer(r, r->input, input, outCount, ptr);
+    aClearBuffer(ptr++, output, outCount << 1);
+    for (i = 0; i < r->section_count; i++) {
+        d = &r->delay[i];
+        in_ptr = &r->input[-d->input];
+        out_ptr = &r->input[-d->output];
+        if (in_ptr == prev_out_ptr) {
+            SWAP(buff1, buff2);
+        } else {
+            ptr = _loadBuffer(r, in_ptr, buff1, outCount, ptr);
+        }
+        ptr = _loadOutputBuffer(r, d, buff2, outCount, ptr);
+        if (d->ffcoef) {
+            aMix(ptr++, 0, (u16)d->ffcoef, buff1, buff2);
+            if (!d->rs && !d->lp) {
+                ptr = _saveBuffer(r, out_ptr, buff2, outCount, ptr);
+            }
+        }
+        if (d->fbcoef) {
+            aMix(ptr++, 0, (u16)d->fbcoef, buff2, buff1);
+            ptr = _saveBuffer(r, in_ptr, buff1, outCount, ptr);
+        }
+        if (d->lp) {
+            ptr = _filterBuffer(d->lp, buff2, outCount, ptr);
+        }
+        if (!d->rs) {
+            ptr = _saveBuffer(r, out_ptr, buff2, outCount, ptr);
+        }
+        if (d->gain) {
+            aMix(ptr++, 0, (u16)d->gain, buff2, output);
+        }
+        prev_out_ptr = &r->input[d->output];
+    }
+    r->input += outCount;
+    if (r->input > &r->base[r->length]) {
+        r->input -= r->length;
+    }
+    aDMEMMove(ptr++, output, AL_AUX_L_OUT, outCount << 1);
+    return ptr;
+}
 
-s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
+s32 alFxParam(s32 *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 1) {
         *arg0 = arg2;
     }

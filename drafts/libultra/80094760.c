@@ -6,12 +6,12 @@ M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
 M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
-M2C_UNK alFxFilterInit(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alSaveParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
 M2C_UNK alUnlink(M2C_UNK *);                   /* extern */
 M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
@@ -70,10 +70,10 @@ void alSynNew(void *arg0, void *arg1) {
             M2C_FIELD(var_s2, s32 *, 8) = 0;
             temp_s0 = var_s2 + 0x10;
             alLoadNew(temp_s0, M2C_FIELD(arg0, s32 *, 0x24), temp_s6);
-            alFxFilterInit(temp_s0, 1, 0);
+            alLoadParam(temp_s0, 1, 0);
             temp_s1 = var_s2 + 0x58;
             alEnvmixerNew(temp_s1, temp_s6);
-            alLoadParam(temp_s1, 1, temp_s0);
+            alResampleParam(temp_s1, 1, temp_s0);
             temp_s0_2 = var_s2 + 0x8C;
             alResampleNew(temp_s0_2, temp_s6);
             alEnvmixerParam(temp_s0_2, 1, temp_s1);
@@ -83,7 +83,7 @@ void alSynNew(void *arg0, void *arg1) {
             var_s2 += 0xDC;
         } while (var_s3 < M2C_FIELD(arg1, s32 *, 4));
     }
-    alResampleParam(temp_v0, 1, M2C_FIELD(arg0, M2C_UNK **, 0x30));
+    alSaveParam(temp_v0, 1, M2C_FIELD(arg0, M2C_UNK **, 0x30));
     temp_v0_3 = alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 8), 0x1C);
     M2C_FIELD(arg0, M2C_UNK **, 0x2C) = NULL;
     var_s3_2 = 0;

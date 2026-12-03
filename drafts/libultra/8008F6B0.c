@@ -7,14 +7,14 @@ M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
 M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
-M2C_UNK alFxFilterInit(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alFilterNew(M2C_UNK, M2C_UNK (*)(s32, M2C_UNK, s32), M2C_UNK); /* extern */
 M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alSaveParam(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK alFxParam(s32, M2C_UNK, s32);           /* extern */
+M2C_UNK alSaveParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
 M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 void amSynNew(void *arg0, void *arg1);         /* static */
@@ -35,7 +35,7 @@ extern M2C_UNK *D_800E9AB4;
 extern M2C_UNK *D_800E9AB8;
 extern M2C_UNK *D_800E9ABC;
 extern M2C_UNK *D_800E9AC0;
-extern M2C_UNK alAdpcmPull;
+extern M2C_UNK alFxPull;
 extern M2C_UNK alFxParamHdl;
 
 void amSynInit(void *arg0, void *arg1) {
@@ -96,10 +96,10 @@ void amSynNew(void *arg0, void *arg1) {
             M2C_FIELD(var_s2, s32 *, 8) = 0;
             temp_s0 = var_s2 + 0x10;
             alLoadNew(temp_s0, M2C_FIELD(arg0, s32 *, 0x24), temp_s6);
-            alFxFilterInit(temp_s0, 1, 0);
+            alLoadParam(temp_s0, 1, 0);
             temp_s1 = var_s2 + 0x58;
             alEnvmixerNew(temp_s1, temp_s6);
-            alLoadParam(temp_s1, 1, temp_s0);
+            alResampleParam(temp_s1, 1, temp_s0);
             temp_s0_2 = var_s2 + 0x8C;
             alResampleNew(temp_s0_2, temp_s6);
             alEnvmixerParam(temp_s0_2, 1, temp_s1);
@@ -109,7 +109,7 @@ void amSynNew(void *arg0, void *arg1) {
             var_s2 += 0xDC;
         } while (var_s3 < M2C_FIELD(arg1, s32 *, 4));
     }
-    alResampleParam(temp_v0, 1, M2C_FIELD(arg0, M2C_UNK **, 0x30));
+    alSaveParam(temp_v0, 1, M2C_FIELD(arg0, M2C_UNK **, 0x30));
     temp_v0_3 = alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 8), 0x1C);
     M2C_FIELD(arg0, M2C_UNK **, 0x2C) = NULL;
     var_s3_2 = 0;
@@ -132,14 +132,14 @@ s32 amFxInit(void *arg0, s16 arg1, void *arg2, s32 arg3) {
     temp_s0 = arg1 * 0x4C;
     amFxNew(M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20, arg2, arg3);
     temp_a2 = M2C_FIELD(arg0, s32 *, 0x34) + temp_s0;
-    alSaveParam(temp_a2 + 0x20, 1, temp_a2);
+    alFxParam(temp_a2 + 0x20, 1, temp_a2);
     alMainBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x30), 2, M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20);
     return M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20;
 }
 
 void amFxNew(void *arg0, void *arg1, s32 arg2) {
-    alFilterNew(0, alSaveParam, 5);
-    M2C_FIELD(arg0, M2C_UNK **, 4) = &alAdpcmPull;
+    alFilterNew(0, alFxParam, 5);
+    M2C_FIELD(arg0, M2C_UNK **, 4) = &alFxPull;
     M2C_FIELD(arg0, M2C_UNK **, 0x28) = &alFxParamHdl;
     D_800E9AAC = alHeapDBAlloc(0, 0, arg2, amFxMaxSections(), 0x28);
     D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, amFxMaxLength(), 2);
@@ -275,7 +275,7 @@ s32 amFxChange(s32 arg0) {
     if (arg0 < D_800AF4E0) {
         amFxSetType((&D_800AF4E4)[arg0]);
         temp_a2 = M2C_FIELD(D_800E9A9C, s32 *, 0x34);
-        alSaveParam(temp_a2 + 0x20, 1, temp_a2);
+        alFxParam(temp_a2 + 0x20, 1, temp_a2);
         return 0;
     }
     return 1;
