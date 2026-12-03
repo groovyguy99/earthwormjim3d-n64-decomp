@@ -2,6 +2,9 @@
 
 #include "m2c_macros.h"
 
+void snd_fade_vol_step();
+typedef struct { u8 pad[0xC]; s32 xC; u8 p10[4]; s32 x14; u8 p18[0x20]; u8 *cmd; u8 p3C[0xA2 - 0x3C]; u16 wait; u8 pA4[0xBC - 0xA4]; u8 vol; } SChan;
+
 typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0x98 - 0x48]; s16 pause; s16 pad3; s16 vol; u8 pad4[0xA8 - 0x9E]; u16 basevol; u8 pad5[0x13C - 0xAA]; } SVoiceP;
 
 typedef struct { u8 pad[0x74]; s32 x74; u8 pad2[0x9C - 0x78]; s16 vol; u8 pad3[0xA8 - 0x9E]; s16 base; u8 pad4[0x13C - 0xAA]; } SVoiceV;
@@ -73,7 +76,6 @@ void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
 void snd_envelope_update(s32 *arg0);                      /* static */
 void snd_vibrato_reset(s32 *arg0);                      /* static */
 void snd_vibrato_step(s32 *arg0);                      /* static */
-void snd_fade_vol_step(s32 *arg0);                      /* static */
 void snd_fade_pitch_step(s32 *arg0);                      /* static */
 f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
 void snd_bank_relocate();
@@ -624,7 +626,28 @@ f32 snd_lfo_sine(u8 *arg0) {
     return 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_fade_vol_step);
+void snd_fade_vol_step(SChan *ch) {
+    u8 c;
+    do {
+        ch->x14 += 0x100;
+        if (--ch->wait == 0) {
+            c = *ch->cmd++;
+            if (c >= 0x80) {
+                ch->vol = c & 0x7F;
+                c = *ch->cmd++;
+                if (c >= 0x80) {
+                    ch->wait = (c & 0x7F) << 8;
+                    ch->wait = *ch->cmd++ + (((c & 0x7F) << 8) + 2);
+                } else {
+                    ch->wait = c + 2;
+                }
+            } else {
+                ch->vol = c;
+                ch->wait = 1;
+            }
+        }
+    } while (ch->x14 - ch->xC < 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_fade_pitch_step);
 
