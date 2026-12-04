@@ -88,7 +88,8 @@ extern M2C_UNK D_800C30F0;
 extern M2C_UNK D_800C33F8;
 extern M2C_UNK D_800C3440;
 extern M2C_UNK D_800C63C0;
-extern u8 D_800C67D0;
+typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errno; u8 pad; } OSContPadL;
+extern OSContPadL D_800C67D0[];
 extern u8 D_800C67E8;
 extern u8 D_800C67EE;
 extern M2C_UNK D_800C67F0;
@@ -318,7 +319,23 @@ s32 cont_init(u8 *c) {
     *(s32 *)(c + 0x18) = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", cont_read);
+typedef struct { u8 pad[0x18]; s32 port; } ContCtx;
+void cont_read(ContCtx *c) {
+    void *msg = NULL;
+    s32 port;
+    OSContPadL *p;
+    if (c->port >= 0) {
+        ((s32 (*)(void *))osContStartReadData)(&D_800D40F4);
+        if (osRecvMesg(&D_800D40F4, (s32 *)&msg, 1) == 0) {
+            ((void (*)(OSContPadL *))osContGetReadData)(D_800C67D0);
+        }
+        p = &D_800C67D0[c->port];
+        if (c->port >= 0 && p->button != 0) {
+            camera_apply_shake(0xF, 3, 1);
+            *((u8 *)D_800AF148 + 0x32A) = 8;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", cont_read_replay);
 
