@@ -403,7 +403,26 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_mul);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_mul_vec3_affine);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_get_elem_f);
+f32 mtx_get_elem_f(u32 *m, u32 i) {
+    u32 mask;
+    u32 t;
+    u32 w;
+    s32 fp;
+    t = i & 1;
+    mask = t ? 0xFFFF : 0xFFFF0000;
+    w = m[i >> 1] & mask;
+    if (!t) {
+        t = w >> 16;
+    } else {
+        t = w;
+    }
+    fp = m[(i >> 1) + 8] & mask;
+    if (!(i & 1)) {
+        fp >>= 16;
+    }
+    fp &= 0xFFFF;
+    return (s16)t + fp / 65536.0f;
+}
 
 s32 mtx_get_elem(s32 arg0, u32 arg1) {
     s32 temp_a3;
