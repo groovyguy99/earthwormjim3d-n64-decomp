@@ -4,7 +4,7 @@
 s32 __osPfsSelectBank(void *, s32);                     /* extern */
 s32 __osContRamRead(void *, s32, u16, u8 *);             /* extern */
 s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
-M2C_UNK bcopy(u8 *, u8 *, M2C_UNK);         /* extern */
+void bcopy(void *, void *, s32);         /* extern */
 s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
 s32 osGetCount();                                   /* extern */
 extern s32 D_800B0C90;
@@ -68,6 +68,7 @@ static __inline__ void __osIdCheckSumI(u16 *ptr, u16 *csum, u16 *icsum) {
     }
 }
 typedef struct { u32 repaired; u32 random; u64 serial_mid; u64 serial_low; u16 deviceid; u8 banks; u8 version; u16 checksum; u16 inverted_checksum; } OSPackIdL;
+s32 __osRepairPackId(OSPfsL *pfs, OSPackIdL *badid, OSPackIdL *newid);
 s32 __osCheckPackId(OSPfsL *pfs, OSPackIdL *temp) {
     u16 index[4];
     u16 sum;
@@ -109,7 +110,61 @@ s32 __osCheckPackId(OSPfsL *pfs, OSPackIdL *temp) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osGetId);
+s32 __osGetId(OSPfsL *pfs) {
+    u16 sum;
+    u16 isum;
+    u8 temp[32];
+    OSPackIdL newid;
+    s32 ret;
+    OSPackIdL *id;
+    if (pfs->activebank != 0) {
+        ret = __osPfsSelectBank(pfs, 0);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    ret = __osContRamRead(pfs->queue, pfs->channel, 1, temp);
+    if (ret != 0) {
+        return ret;
+    }
+    __osIdCheckSumI((u16 *)temp, &sum, &isum);
+    id = (OSPackIdL *)temp;
+    if (id->checksum != sum || id->inverted_checksum != isum) {
+        ret = __osCheckPackId(pfs, id);
+        if (ret == 10) {
+            ret = __osRepairPackId(pfs, id, &newid);
+            if (ret != 0) {
+                return ret;
+            }
+            id = &newid;
+        } else if (ret != 0) {
+            return ret;
+        }
+    }
+    if ((id->deviceid & 1) == 0) {
+        ret = __osRepairPackId(pfs, id, &newid);
+        if (ret != 0) {
+            return ret;
+        }
+        id = &newid;
+        if ((id->deviceid & 1) == 0) {
+            return 11;
+        }
+    }
+    bcopy(id, pfs->id, 32);
+    pfs->version = id->version;
+    pfs->banks = id->banks;
+    pfs->inode_start_page = 1 + 2 + (2 * pfs->banks);
+    pfs->dir_size = 2 * 8;
+    pfs->inode_table = 1 * 8;
+    pfs->minode_table = (1 + pfs->banks) * 8;
+    pfs->dir_table = pfs->minode_table + (pfs->banks * 8);
+    ret = __osContRamRead(pfs->queue, pfs->channel, 7, pfs->label);
+    if (ret != 0) {
+        return ret;
+    }
+    return 0;
+}
 
 s32 __osCheckId(OSPfsL *pfs) {
     u8 temp[32];
