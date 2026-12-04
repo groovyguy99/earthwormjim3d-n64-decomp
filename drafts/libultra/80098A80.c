@@ -1,9 +1,9 @@
 #include "common.h"
 
 s32 osVirtualToPhysical(s32, s32, s32);             /* extern */
-extern s32 D_800AF8CC;
-extern void *D_800B0B90;
-extern void *D_800B0B94;
+extern s32 __additional_scanline;
+extern void *__osViCurr;
+extern void *__osViNext;
 extern s32 D_A4400000;
 
 void __osViSwapContext(void) {
@@ -26,7 +26,7 @@ void __osViSwapContext(void) {
     void *var_a2_2;
     void *var_a3;
 
-    temp_s0 = D_800B0B94;
+    temp_s0 = __osViNext;
     temp_s2 = M2C_FIELD(temp_s0, void **, 8);
     temp_s1 = *(s32 *)0xA4400010 & 1;
     var_a2 = osVirtualToPhysical(M2C_FIELD(temp_s0, s32 *, 4)) + M2C_FIELD((temp_s2 + (temp_s1 * 0x14)), s32 *, 0x28);
@@ -58,10 +58,10 @@ void __osViSwapContext(void) {
     temp_s1_2 = temp_s2 + (temp_s1 * 0x14);
     temp_a0 = M2C_FIELD(temp_s0, u16 *, 0);
     temp_s3 = M2C_FIELD(temp_s2, s32 *, 0x1C) & -((temp_a0 & 0x20) == 0);
-    temp_s4 = (M2C_FIELD(temp_s1_2, s32 *, 0x30) - (D_800AF8CC << 0x10)) + D_800AF8CC;
+    temp_s4 = (M2C_FIELD(temp_s1_2, s32 *, 0x30) - (__additional_scanline << 0x10)) + __additional_scanline;
     if (temp_a0 & 0x40) {
         M2C_FIELD(temp_s0, s32 *, 0x2C) = 0;
-        var_a2 = osVirtualToPhysical(M2C_FIELD(temp_s0, s32 *, 4), D_800AF8CC, var_a2);
+        var_a2 = osVirtualToPhysical(M2C_FIELD(temp_s0, s32 *, 4), __additional_scanline, var_a2);
     }
     if (M2C_FIELD(temp_s0, u16 *, 0) & 0x80) {
         M2C_FIELD(temp_s0, s32 *, 0x2C) = (s32) ((M2C_FIELD(temp_s0, u16 *, 0x28) << 0x10) & 0x03FF0000);
@@ -79,12 +79,12 @@ void __osViSwapContext(void) {
     *(s32 *)0xA440000C = M2C_FIELD(temp_s1_2, s32 *, 0x38);
     *(s32 *)0xA4400030 = M2C_FIELD(temp_s0, s32 *, 0x20);
     *(s32 *)0xA4400034 = M2C_FIELD(temp_s0, s32 *, 0x2C);
-    temp_v0_2 = D_800B0B90;
+    temp_v0_2 = __osViCurr;
     var_a2_2 = temp_s0;
     temp_t0 = var_a2_2 + 0x30;
-    D_800B0B90 = var_a2_2;
+    __osViCurr = var_a2_2;
     var_a3 = temp_v0_2;
-    D_800B0B94 = var_a3;
+    __osViNext = var_a3;
     D_A4400000 = M2C_FIELD(temp_s0, s32 *, 0xC);
     do {
         M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2_2, s32 *, 0);

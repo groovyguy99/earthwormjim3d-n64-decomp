@@ -1339,3 +1339,6 @@ __osContLastCmd = 0x800E0D68; // type:data
 __osPfsLastChannel = 0x800B0A50; // type:data
 __Dom1SpeedParam = 0x800E0344; // type:data
 __Dom2SpeedParam = 0x800D4194; // type:data
+__osViCurr = 0x800B0B90; // type:data
+__osViNext = 0x800B0B94; // type:data
+__additional_scanline = 0x800AF8CC; // type:data

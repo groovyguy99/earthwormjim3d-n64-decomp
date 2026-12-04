@@ -24,7 +24,7 @@ extern M2C_UNK *D_800AF8BC;
 extern s32 D_800AF8C0;
 extern s32 D_800AF8C4;
 extern s32 D_800AF8C8;
-extern s32 D_800AF8CC;
+extern s32 __additional_scanline;
 extern u16 D_800CCC10;
 extern M2C_UNK D_800CCC18;
 extern M2C_UNK D_800CDDD0;
@@ -48,7 +48,7 @@ void osCreateViManager(s32 arg0) {
     if (D_800AF8B0 == 0) {
         var_s2 = -1;
         __osTimerServicesInit();
-        D_800AF8CC = 0;
+        __additional_scanline = 0;
         osCreateMesgQueue(&D_800CDDD0, &D_800CDDE8, 5);
         D_800CDE00 = 0xD;
         D_800CDE02 = 0;

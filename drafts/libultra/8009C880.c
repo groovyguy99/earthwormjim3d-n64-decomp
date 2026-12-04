@@ -9,8 +9,8 @@ extern s32 D_800B0B34;
 extern s16 D_800B0B62;
 extern s32 D_800B0B64;
 extern M2C_UNK *D_800B0B68;
-extern M2C_UNK *D_800B0B90;
-extern void *D_800B0B94;
+extern M2C_UNK *__osViCurr;
+extern void *__osViNext;
 extern M2C_UNK D_800B0BA0;
 extern M2C_UNK D_800B0BF0;
 extern M2C_UNK D_800B0C40;
@@ -20,10 +20,10 @@ void __osViInit(void) {
     M2C_UNK *var_v0;
 
     bzero(&D_800B0B30, 0x60);
-    D_800B0B90 = &D_800B0B30;
+    __osViCurr = &D_800B0B30;
     D_800B0B62 = 1;
     D_800B0B32 = 1;
-    D_800B0B94 = &D_800B0B30 + 0x30;
+    __osViNext = &D_800B0B30 + 0x30;
     D_800B0B64 = 0x80000000;
     D_800B0B34 = 0x80000000;
     if (D_80000300 == 0) {
@@ -34,8 +34,8 @@ void __osViInit(void) {
         var_v0 = &D_800B0BA0;
     }
     D_800B0B68 = var_v0;
-    M2C_FIELD(D_800B0B94, s16 *, 0) = 0x20;
-    M2C_FIELD(D_800B0B94, s32 *, 0xC) = (s32) M2C_FIELD(M2C_FIELD(D_800B0B94, void **, 8), s32 *, 4);
+    M2C_FIELD(__osViNext, s16 *, 0) = 0x20;
+    M2C_FIELD(__osViNext, s32 *, 0xC) = (s32) M2C_FIELD(M2C_FIELD(__osViNext, void **, 8), s32 *, 4);
     if ((u32) *(u32 *)0xA4400010 >= 0xBU) {
         do {
 
