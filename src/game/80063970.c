@@ -511,7 +511,28 @@ void levobj_3A_health_pickup(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3C_face_camera);
+void levobj_3C_face_camera(u8 *o) {
+    f32 side[3];
+    f32 fwd[3];
+    f32 up[3];
+    f32 cam[3];
+    fwd[0] = *(f32 *)(o + 0x80);
+    fwd[1] = *(f32 *)(o + 0x84);
+    fwd[2] = *(f32 *)(o + 0x88);
+    cam[0] = D_800E9C18;
+    cam[1] = D_800E9C28;
+    cam[2] = D_800E9C38;
+    ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(side, fwd, cam);
+    ((void (*)(f32 *))vec3_normalize)(side);
+    ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(up, fwd, side);
+    ((void (*)(f32 *))vec3_normalize)(up);
+    *(f32 *)(o + 0x70) = side[0];
+    *(f32 *)(o + 0x74) = side[1];
+    *(f32 *)(o + 0x78) = side[2];
+    *(f32 *)(o + 0x90) = -up[0];
+    *(f32 *)(o + 0x94) = -up[1];
+    *(f32 *)(o + 0x98) = -up[2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3D_npc_talk);
 
