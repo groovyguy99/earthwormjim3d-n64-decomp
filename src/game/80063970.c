@@ -666,7 +666,46 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4E_sky_model);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4F_moving_platform);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_51_clouds);
+typedef struct { u8 p0[4]; u16 size; u8 p6[2]; u16 phase; u16 dir; } LvCloudData;
+typedef struct { u8 pad[0x1C]; LvCloudData *data; u8 p20[0x80]; f32 x; f32 y; f32 z; } LvObjC;
+void levobj_51_clouds(LvObjC *o, u8 init) {
+    f32 pos[3];
+    s32 r;
+    s32 g;
+    s32 b;
+    LvCloudData *d;
+    if (init == 0) {
+        if (o->data->phase == 11) {
+            r = 0xFF;
+        } else {
+            r = o->data->phase * 17 + 0x50;
+        }
+        if (o->data->phase == 11) {
+            g = 0;
+        } else {
+            g = 0x50 - o->data->phase * 7;
+        }
+        b = g;
+        if (D_800E9FE8) {
+            d = o->data;
+            if (d->dir == 1) {
+                if (d->phase == 0) {
+                    d->dir = 0;
+                } else {
+                    d->phase--;
+                }
+            } else if (d->phase == 11) {
+                d->dir = 1;
+            } else {
+                d->phase++;
+            }
+        }
+        pos[0] = o->x / 8.0f;
+        pos[1] = o->y / 8.0f;
+        pos[2] = o->z / 8.0f;
+        ((void (*)(f32 *, u8, u8, u8, f32))sky_draw_clouds)(pos, r, g, b, o->data->size);
+    }
+}
 
 void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
