@@ -1,4 +1,5 @@
 #include "common.h"
+#include "abi_audio.h"
 
 #include "m2c_macros.h"
 
@@ -31,7 +32,53 @@ extern void **D_800AF810;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80094760", alSynNew);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", alAudioFrame);
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+typedef struct ALPlayerL { struct ALPlayerL *next; void *clientData; s32 (*handler)(void *); s32 callTime; s32 samplesLeft; } ALPlayerL;
+typedef struct {
+    ALPlayerL *head;
+    u8 pad04[0x18];
+    s32 paramSamples;
+    s32 curSamples;
+    u8 pad24[0x14];
+    ALFilter *outputFilter;
+    u8 pad3C[0xC];
+    s32 maxOutSamples;
+} ALSynthL;
+Acmd *alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
+    ALPlayerL *client;
+    ALFilter *output;
+    ALSynthL *drvr = (ALSynthL *)D_800AF810;
+    s16 tmp = 0;
+    Acmd *cmdlEnd = cmdList;
+    Acmd *cmdPtr;
+    s32 nOut;
+    s16 *lOutBuf = outBuf;
+    if (drvr->head == 0) {
+        *cmdLen = 0;
+        return cmdList;
+    }
+    for (drvr->paramSamples = __nextSampleTime(drvr, (void *)&client);
+         drvr->paramSamples - drvr->curSamples < outLen;
+         drvr->paramSamples = __nextSampleTime(drvr, (void *)&client)) {
+        drvr->paramSamples &= ~0xF;
+        client->samplesLeft += _timeToSamplesNoRound(drvr, (*client->handler)(client));
+    }
+    drvr->paramSamples &= ~0xF;
+    while (outLen > 0) {
+        nOut = MIN(drvr->maxOutSamples, outLen);
+        cmdPtr = cmdlEnd;
+        aSegment(cmdPtr++, 0, 0);
+        output = drvr->outputFilter;
+        (*output->setParam)(output, 6, lOutBuf);
+        cmdlEnd = (*output->handler)(output, &tmp, nOut, drvr->curSamples, cmdPtr);
+        outLen -= nOut;
+        lOutBuf += nOut << 1;
+        drvr->curSamples += nOut;
+    }
+    *cmdLen = (s32)(cmdlEnd - cmdList);
+    _freePVoice(drvr);
+    return cmdlEnd;
+}
 
 M2C_UNK *__allocParam(void) {
     M2C_UNK *temp_v0;
