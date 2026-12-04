@@ -448,7 +448,30 @@ void levobj_1D_nop(void) {
 void levobj_1E_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_1F_spawner);
+typedef struct { u8 p0[2]; u16 scale; u8 p4[0xA]; s16 flag; } LvSpawnData;
+typedef struct { u8 p0[0x1C]; LvSpawnData *data; u8 p20[0x80]; f32 x; f32 y; f32 z; u8 pAC[6]; s16 yi; u8 pB4[0x14]; u16 flags; } LvObj1F;
+typedef struct { u8 p0[0x178]; u8 *trig; } LvList1F;
+#define FDIV8(v) if ((v) != 0.0f) { *(u16 *)&(v) = ((*(u16 *)&(v) & 0xFF80) - 0x180) | (*(u16 *)&(v) & 0x7F); }
+void levobj_1F_spawner(LvObj1F *o, u8 init, s32 a2, s32 a3, LvList1F *lvl) {
+    f32 pos[3];
+    if (o->data->flag >= 0) {
+        o->flags &= 0xFFF8;
+        if (lvl->trig[o->data->flag * 8] == 1) {
+            pos[0] = o->x;
+            pos[1] = o->yi + 0.1f;
+            pos[2] = o->z;
+            FDIV8(pos[0]);
+            FDIV8(pos[1]);
+            FDIV8(pos[2]);
+            if (o->data->scale != 0) {
+                ((void (*)(f32 *, s32, s32, f32))obj_spawn_burst)(pos, 0x03650458, 0x0505045D, o->data->scale * 0.1f);
+            } else {
+                ((void (*)(f32 *, s32, s32, f32))obj_spawn_burst)(pos, 0x03650458, 0x0505045D, 1.0f);
+            }
+            lvl->trig[o->data->flag * 8] = 0;
+        }
+    }
+}
 
 void levobj_20_nop(void) {
 }
