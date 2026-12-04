@@ -137,7 +137,17 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_list_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_free_check);
+typedef struct { u8 p0[0xC0]; u8 *slots; } ObjOwnerF;
+s32 obj_free_check(void *arg0, u16 i) {
+    ObjOwnerF *o = arg0;
+    s32 off = i * 0xA8;
+    switch ((((u32 *)(o->slots + 0xC84 + off))[0] & 0x3FC) >> 2) {
+    case 0x24:
+    case 0x3A:
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_free);
 

@@ -1098,7 +1098,10 @@ void trigact_15_rumble_stop(void) {
     rumble_update();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_dispatch_action);
+typedef struct { u8 p0[4]; u16 action; } TrigAct;
+void trigger_dispatch_action(TrigAct *t) {
+    ((void (**)(TrigAct *))&D_800A9EA0)[t->action](t);
+}
 
 void levobj_13_nop(void) {
 }

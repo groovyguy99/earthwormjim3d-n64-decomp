@@ -223,7 +223,9 @@ void heap_print_usage(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_print_stats);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_set_top);
+void heap_set_top(s32 i, u8 *p) {
+    (&D_800DFB00)[i] = p - (u8 *)&D_80165800;
+}
 
 void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
