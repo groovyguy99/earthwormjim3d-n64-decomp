@@ -7,7 +7,7 @@ extern const f64 D_800C3C48, D_800C3C50, D_800C3C58;
 
 f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
 M2C_UNK __freeParam(void *, void *);              /* extern */
-M2C_UNK _collectPVoices(s32, s32);                    /* extern */
+M2C_UNK _freePVoice(s32, s32);                    /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
 s16 _getRate(f64, f64, s32, u16 *);

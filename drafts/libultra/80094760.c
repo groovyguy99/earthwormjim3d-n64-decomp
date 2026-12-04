@@ -16,7 +16,7 @@ M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
 M2C_UNK alUnlink(M2C_UNK *);                   /* extern */
 M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
 M2C_UNK alSynAllocFX(void *, M2C_UNK, void *, s32); /* extern */
-void _freePVoice(void **arg0);                    /* static */
+void _collectPVoices(void **arg0);                    /* static */
 s32 _timeToSamplesNoRound(void **arg0, s32 arg1);           /* static */
 s32 __nextSampleTime(void **arg0, void **arg1, void *); /* static */
 extern void **D_800AF810;
@@ -147,7 +147,7 @@ void *alAudioFrame(void *arg0, s32 *arg1, s32 arg2, s32 arg3) {
             } while (var_s3 > 0);
         }
         *arg1 = (s32) (var_s4 - arg0) >> 3;
-        _freePVoice(temp_s2);
+        _collectPVoices(temp_s2);
     }
     return var_s4;
 }
@@ -171,7 +171,7 @@ void __freeParam(M2C_UNK *arg0) {
     M2C_FIELD(D_800AF810, M2C_UNK **, 0x2C) = arg0;
 }
 
-void _freePVoice(void **arg0) {
+void _collectPVoices(void **arg0) {
     if (M2C_FIELD(arg0, M2C_UNK **, 0x14) != NULL) {
         do {
             alUnlink(M2C_FIELD(arg0, M2C_UNK **, 0x14));
@@ -180,7 +180,7 @@ void _freePVoice(void **arg0) {
     }
 }
 
-void _collectPVoices(s32 arg0, M2C_UNK *arg1) {
+void _freePVoice(s32 arg0, M2C_UNK *arg1) {
     alUnlink(arg1);
     alLink(arg1, arg0 + 0x14);
 }

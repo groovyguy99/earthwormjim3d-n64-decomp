@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK __freeParam(void *, void *);              /* extern */
-M2C_UNK _collectPVoices(s32, s32);                    /* extern */
+M2C_UNK _freePVoice(s32, s32);                    /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
 u16 _getRate(f64 arg0, f64 arg1, s32 arg4, s32 arg5, void *); /* static */
@@ -134,7 +134,7 @@ block_31:
             case 0:
                 temp_v0_3 = M2C_FIELD(arg0, void **, 0x3C);
                 M2C_FIELD(M2C_FIELD(temp_v0_3, s32 *, 0xC), s32 *, 0xD8) = 0;
-                _collectPVoices(D_800AF810, M2C_FIELD(temp_v0_3, s32 *, 0xC));
+                _freePVoice(D_800AF810, M2C_FIELD(temp_v0_3, s32 *, 0xC));
                 break;
             default:
                 temp_v1_3 = M2C_FIELD(arg0, void **, 0x3C);

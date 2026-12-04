@@ -3,7 +3,7 @@
 
 #include "m2c_macros.h"
 
-void _freePVoice();
+void _collectPVoices();
 
 extern f64 D_800C3D80;
 extern f64 D_800C3D88;
@@ -76,7 +76,7 @@ Acmd *alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
         drvr->curSamples += nOut;
     }
     *cmdLen = (s32)(cmdlEnd - cmdList);
-    _freePVoice(drvr);
+    _collectPVoices(drvr);
     return cmdlEnd;
 }
 
@@ -100,7 +100,7 @@ void __freeParam(s32 *arg0) {
     *(s32 **)(p + 0x2C) = arg0;
 }
 
-void _freePVoice(u8 *arg0) {
+void _collectPVoices(u8 *arg0) {
     void *p = *(void **)(arg0 + 0x14);
     while (p != NULL) {
         alUnlink(p);
@@ -109,7 +109,7 @@ void _freePVoice(u8 *arg0) {
     }
 }
 
-void _collectPVoices(s32 arg0, M2C_UNK *arg1) {
+void _freePVoice(s32 arg0, M2C_UNK *arg1) {
     alUnlink(arg1);
     alLink(arg1, arg0 + 0x14);
 }
