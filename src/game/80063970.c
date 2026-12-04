@@ -390,7 +390,17 @@ void levobj_23_nop(void) {
 void levobj_26_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_28_random_anim);
+void levobj_28_random_anim(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+    u8 *f;
+    if (init == 0 && o->data->flag >= 0 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
+        f = (u8 *)((o->data->flag << 3) + *(s32 *)(lvl + 0x178));
+        if (*f == 1) {
+            *f = 0;
+        } else {
+            *f = 1;
+        }
+    }
+}
 
 void levobj_29_nop(void) {
 }
