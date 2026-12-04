@@ -54,8 +54,6 @@ typedef struct {
     u8 banks;
     u8 activebank;
 } OSPfsL;
-INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osRepairPackId);
-
 static __inline__ void __osIdCheckSumI(u16 *ptr, u16 *csum, u16 *icsum) {
     u16 data;
     u32 j;
@@ -68,7 +66,105 @@ static __inline__ void __osIdCheckSumI(u16 *ptr, u16 *csum, u16 *icsum) {
     }
 }
 typedef struct { u32 repaired; u32 random; u64 serial_mid; u64 serial_low; u16 deviceid; u8 banks; u8 version; u16 checksum; u16 inverted_checksum; } OSPackIdL;
-s32 __osRepairPackId(OSPfsL *pfs, OSPackIdL *badid, OSPackIdL *newid);
+s32 __osRepairPackId(OSPfsL *pfs, OSPackIdL *badid, OSPackIdL *newid) {
+    s32 ret = 0;
+    u8 temp[32];
+    u8 comp[32];
+    u8 mask = 0;
+    s32 i;
+    s32 j = 0;
+    u16 index[4];
+    newid->repaired = -1;
+    newid->random = osGetCount();
+    newid->serial_mid = badid->serial_mid;
+    newid->serial_low = badid->serial_low;
+    if (pfs->activebank != 0) {
+        ret = __osPfsSelectBank(pfs, 0);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    do {
+        ret = __osPfsSelectBank(pfs, (u8)j);
+        if (ret != 0) {
+            return ret;
+        }
+        ret = __osContRamRead(pfs->queue, pfs->channel, 0, temp);
+        if (ret != 0) {
+            return ret;
+        }
+        temp[0] = j | 0x80;
+        for (i = 1; i < 32; i++) {
+            temp[i] = ~temp[i];
+        }
+        ret = __osContRamWrite(pfs->queue, pfs->channel, 0, temp, 0);
+        if (ret != 0) {
+            return ret;
+        }
+        ret = __osContRamRead(pfs->queue, pfs->channel, 0, comp);
+        if (ret != 0) {
+            return ret;
+        }
+        for (i = 0; i < 32; i++) {
+            if (comp[i] != temp[i]) {
+                break;
+            }
+        }
+        if (i != 32) {
+            break;
+        }
+        if (j > 0) {
+            ret = __osPfsSelectBank(pfs, 0);
+            if (ret != 0) {
+                return ret;
+            }
+            ret = __osContRamRead(pfs->queue, pfs->channel, 0, temp);
+            if (ret != 0) {
+                return ret;
+            }
+            if (temp[0] != 0x80) {
+                break;
+            }
+        }
+        j++;
+    } while (j < 62);
+    if (pfs->activebank != 0) {
+        ret = __osPfsSelectBank(pfs, 0);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    if (j > 0) {
+        mask = 1;
+    } else {
+        mask = 0;
+    }
+    newid->deviceid = (badid->deviceid & (u16)~1) | mask;
+    newid->banks = j;
+    newid->version = badid->version;
+    __osIdCheckSumI((u16 *)newid, &newid->checksum, &newid->inverted_checksum);
+    index[0] = 1;
+    index[1] = 3;
+    index[2] = 4;
+    index[3] = 6;
+    for (i = 0; i < 4; i++) {
+        ret = __osContRamWrite(pfs->queue, pfs->channel, index[i], (u8 *)newid, 1);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    ret = __osContRamRead(pfs->queue, pfs->channel, 1, temp);
+    if (ret != 0) {
+        return ret;
+    }
+    for (i = 0; i < 32; i++) {
+        if (temp[i] != ((u8 *)newid)[i]) {
+            return 11;
+        }
+    }
+    return 0;
+}
+
 s32 __osCheckPackId(OSPfsL *pfs, OSPackIdL *temp) {
     u16 index[4];
     u16 sum;
