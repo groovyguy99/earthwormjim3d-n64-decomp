@@ -554,9 +554,24 @@ s32 mtx_mul_fixed(void *arg0, void *arg1) {
     return ((temp_t1 >> 0x10) * temp_v0) + ((s32) (temp_t1_2 * (temp_v0 & 0xFFFF)) >> 0x10) + (temp_t1_2 * (temp_v0 >> 0x10)) + (((temp_a3 >> 0x10) * temp_v0_2) + ((s32) (temp_a3_2 * (temp_v0_2 & 0xFFFF)) >> 0x10) + (temp_a3_2 * (temp_v0_2 >> 0x10))) + (((temp_a0 >> 0x10) * temp_v1) + ((s32) (temp_a0_2 * (temp_v1 & 0xFFFF)) >> 0x10) + (temp_a0_2 * (temp_v1 >> 0x10)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_mul_vec3s);
+typedef struct { s16 x, y, z; } Vec3sM;
+void mtx_mul_vec3s(Vec3sM *out, void *mtx, Vec3sM *in) {
+    Vec3sM r;
+    f32 m[4][4];
+    ((void (*)(f32 *, void *))guMtxL2F)((f32 *)m, mtx);
+    r.x = in->x * m[0][0] + in->y * m[1][0] + in->z * m[2][0] + m[3][0];
+    r.y = in->x * m[0][1] + in->y * m[1][1] + in->z * m[2][1] + m[3][1];
+    r.z = in->x * m[0][2] + in->y * m[1][2] + in->z * m[2][2] + m[3][2];
+    *out = r;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_mul_vec3s);
+void mtxf_mul_vec3s(Vec3sM *out, f32 m[4][4], Vec3sM *in) {
+    Vec3sM r;
+    r.x = in->x * m[0][0] + in->y * m[1][0] + in->z * m[2][0] + m[3][0];
+    r.y = in->x * m[0][1] + in->y * m[1][1] + in->z * m[2][1] + m[3][1];
+    r.z = in->x * m[0][2] + in->y * m[1][2] + in->z * m[2][2] + m[3][2];
+    *out = r;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3900);
 
