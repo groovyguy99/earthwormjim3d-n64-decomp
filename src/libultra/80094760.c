@@ -12,12 +12,12 @@ s32 _timeToSamplesNoRound();
 s32 __nextSampleTime();
 extern f64 D_800C3D70;
 extern f64 D_800C3D78;
-M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
 M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
+M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
 M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
+M2C_UNK alMainBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alSaveNew(M2C_UNK *);                   /* extern */
 M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */

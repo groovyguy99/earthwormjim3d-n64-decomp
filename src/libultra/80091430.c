@@ -58,7 +58,7 @@ void init_lpfilter(LPFilt *lp) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80091430", alFxNew);
 
-void alResampleNew(void *arg0, M2C_UNK arg1) {
+void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
     ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alEnvmixerPull, &alEnvmixerParam, 4);
     M2C_FIELD(arg0, void **, 0x14) = alHeapDBAlloc(0, 0, arg1, 1U, 0x50);
     M2C_FIELD(arg0, s32 *, 0x38) = 1;
@@ -92,7 +92,7 @@ void alLoadNew(s32 *arg0, s32 (*arg1)(void *), s32 arg2) {
     arg0[17] = 0;
 }
 
-void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
+void alResampleNew(void *arg0, M2C_UNK arg1) {
     ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alResamplePull, &alResampleParam, 1);
     M2C_FIELD(arg0, void **, 0x14) = alHeapDBAlloc(0, 0, arg1, 1U, 0x20);
     M2C_FIELD(arg0, s32 *, 0x20) = 0;
@@ -104,21 +104,21 @@ void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
     M2C_FIELD(arg0, f32 *, 0x18) = 1.0f;
 }
 
-void alSaveNew(s32 *arg0, s32 arg1, s32 arg2) {
+void alAuxBusNew(s32 *arg0, s32 arg1, s32 arg2) {
     ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alAuxBusPull, &alAuxBusParam, 6);
     arg0[5] = 0;
     arg0[6] = arg2;
     arg0[7] = arg1;
 }
 
-void alAuxBusNew(s32 *arg0, s32 arg1, s32 arg2) {
+void alMainBusNew(s32 *arg0, s32 arg1, s32 arg2) {
     ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alMainBusPull, &alMainBusParam, 7);
     arg0[5] = 0;
     arg0[6] = arg2;
     arg0[7] = arg1;
 }
 
-void alMainBusNew(s32 *arg0) {
+void alSaveNew(s32 *arg0) {
     ((void (*)(void *, void *, void *, s32))alFilterNew)(arg0, &alSavePull, &alSaveParam, 3);
     arg0[5] = 0;
     arg0[6] = 1;

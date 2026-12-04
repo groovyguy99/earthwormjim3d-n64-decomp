@@ -188,7 +188,7 @@ void alFxNew(void *arg0, void *arg1, M2C_UNK arg2) {
     }
 }
 
-void alResampleNew(void *arg0, M2C_UNK arg1) {
+void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
     alFilterNew(&alEnvmixerPull, &alEnvmixerParam, 4);
     M2C_FIELD(arg0, void **, 0x14) = alHeapDBAlloc(0, 0, arg1, 1U, 0x50);
     M2C_FIELD(arg0, s32 *, 0x38) = 1;
@@ -222,7 +222,7 @@ void alLoadNew(void *arg0, s32 (*arg1)(void *), M2C_UNK arg2) {
     M2C_FIELD(arg0, s32 *, 0x44) = 0;
 }
 
-void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
+void alResampleNew(void *arg0, M2C_UNK arg1) {
     alFilterNew(&alResamplePull, &alResampleParam, 1);
     M2C_FIELD(arg0, void **, 0x14) = alHeapDBAlloc(0, 0, arg1, 1U, 0x20);
     M2C_FIELD(arg0, s32 *, 0x20) = 0;
@@ -234,21 +234,21 @@ void alEnvmixerNew(void *arg0, M2C_UNK arg1) {
     M2C_FIELD(arg0, f32 *, 0x18) = 1.0f;
 }
 
-void alSaveNew(void *arg0, s32 arg1, s32 arg2) {
+void alAuxBusNew(void *arg0, s32 arg1, s32 arg2) {
     alFilterNew(&alAuxBusPull, &alAuxBusParam, 6);
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = arg2;
     M2C_FIELD(arg0, s32 *, 0x1C) = arg1;
 }
 
-void alAuxBusNew(void *arg0, s32 arg1, s32 arg2) {
+void alMainBusNew(void *arg0, s32 arg1, s32 arg2) {
     alFilterNew(&alMainBusPull, &alMainBusParam, 7);
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = arg2;
     M2C_FIELD(arg0, s32 *, 0x1C) = arg1;
 }
 
-void alMainBusNew(void *arg0) {
+void alSaveNew(void *arg0) {
     alFilterNew(&alSavePull, &alSaveParam, 3);
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = 1;

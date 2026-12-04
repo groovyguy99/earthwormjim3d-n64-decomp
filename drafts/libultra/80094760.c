@@ -1,11 +1,11 @@
 #include "common.h"
 
-M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
 M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alSaveNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
+M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
 M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK alMainBusNew(M2C_UNK *);                   /* extern */
+M2C_UNK alMainBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
+M2C_UNK alSaveNew(M2C_UNK *);                   /* extern */
 M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
@@ -43,13 +43,13 @@ void alSynNew(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x44) = (s32) M2C_FIELD(arg1, s32 *, 0x18);
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) M2C_FIELD(arg1, s32 *, 0x10);
     temp_v0 = alHeapDBAlloc(0, 0, temp_s6, 1, 0x1C);
-    alMainBusNew(temp_v0);
+    alSaveNew(temp_v0);
     M2C_FIELD(arg0, M2C_UNK **, 0x38) = temp_v0;
     M2C_FIELD(arg0, M2C_UNK **, 0x34) = alHeapDBAlloc(0, 0, temp_s6, 1, 0x4C);
     M2C_FIELD(arg0, s32 *, 0x40) = 1;
-    alSaveNew(M2C_FIELD(arg0, M2C_UNK **, 0x34), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
+    alAuxBusNew(M2C_FIELD(arg0, M2C_UNK **, 0x34), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
     M2C_FIELD(arg0, M2C_UNK **, 0x30) = alHeapDBAlloc(0, 0, temp_s6, 1, 0x20);
-    alAuxBusNew(M2C_FIELD(arg0, M2C_UNK **, 0x30), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
+    alMainBusNew(M2C_FIELD(arg0, M2C_UNK **, 0x30), alHeapDBAlloc(0, 0, temp_s6, M2C_FIELD(arg1, s32 *, 4), 4), M2C_FIELD(arg1, s32 *, 4));
     if (M2C_FIELD(arg1, u8 *, 0x1C) != 0) {
         alSynAllocFX(arg0, 0, arg1, temp_s6);
     } else {
@@ -72,10 +72,10 @@ void alSynNew(void *arg0, void *arg1) {
             alLoadNew(temp_s0, M2C_FIELD(arg0, s32 *, 0x24), temp_s6);
             alLoadParam(temp_s0, 1, 0);
             temp_s1 = var_s2 + 0x58;
-            alEnvmixerNew(temp_s1, temp_s6);
+            alResampleNew(temp_s1, temp_s6);
             alResampleParam(temp_s1, 1, temp_s0);
             temp_s0_2 = var_s2 + 0x8C;
-            alResampleNew(temp_s0_2, temp_s6);
+            alEnvmixerNew(temp_s0_2, temp_s6);
             alEnvmixerParam(temp_s0_2, 1, temp_s1);
             alAuxBusParam(M2C_FIELD(arg0, M2C_UNK **, 0x34), 2, temp_s0_2);
             M2C_FIELD(var_s2, M2C_UNK **, 0xC) = temp_s0_2;
