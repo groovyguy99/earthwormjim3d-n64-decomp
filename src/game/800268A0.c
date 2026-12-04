@@ -253,7 +253,28 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_test_sphere);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_transform_tri);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_overflow_warn);
+typedef struct { f32 x, y, z; } CVec;
+typedef struct { u8 pad[0x1C]; u16 n; u16 pad1; s32 ids[50]; CVec pos[50]; s16 kinds[50]; u8 flags[50]; } CollList;
+void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 z, u8 fl)
+{
+  CVec *v;
+  if (c != 0)
+  {
+    if (c->n >= 50)
+    {
+      ((void (*)(void *)) debug_printf)(&D_800C1728);
+      return;
+    }
+    c->ids[c->n] = id;
+    c->kinds[c->n] = kind;
+    c->flags[c->n] = fl;
+    v = &c->pos[c->n];
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    c->n++;
+  }
+}
 
 f32 collision_plane_dist(f32 arg0, f32 arg1, void *arg2, void *arg3) {
     f32 temp_ft1;
