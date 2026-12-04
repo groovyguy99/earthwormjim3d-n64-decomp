@@ -140,7 +140,7 @@ void enemy_ai_03(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_21(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_26(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_17(f32 **arg0, f32 **arg1);         /* static */
-void enemy_ai_18(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_18(u8 *o, u8 *arg1);         /* static */
 void enemy_ai_04(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_02(f32 **arg0, f32 **arg1);         /* static */
 void enemy_knockback_update(f32 **arg0, s16 arg1);           /* static */
@@ -404,7 +404,26 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_26);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_17);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_18);
+static __inline__ u8 trigger_flag_is_set(s16 id) {
+    if (id >= 0) {
+        return *(u8 *)(id * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1;
+    }
+    return 0;
+}
+void enemy_ai_18(u8 *o, u8 *arg1) {
+    f32 *chr;
+    *(s16 *)(o + 0xA8) = 0xD;
+    chr = *(f32 **)o;
+    if (trigger_flag_is_set(*(s16 *)(arg1 + 0xA))) {
+        char_anim_play(7, chr);
+    } else {
+        char_anim_play(1, chr);
+    }
+    char_anim_get_frame(chr, 0.0f);
+    ((s32 (*)(f32 *, s32, s32))char_anim_play_blend)(chr, 0, 0x14);
+    ai_move_step(chr, 0);
+    ai_attack_update(chr);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_04);
 
