@@ -311,7 +311,24 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0B_level_controller);
 void levobj_0C_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0E_float_bob);
+typedef struct { u8 p0[0x80]; f32 alpha; u8 p84[0x48]; u8 flags; } LvGfx;
+typedef struct { u8 p0[0x10]; LvGfx *gfx; u8 p14[0x8C]; f32 x; f32 y; f32 z; } LvObjF;
+void levobj_0E_float_bob(LvObjF *o, u8 init, s32 a2, u8 *pl) {
+    f32 dx;
+    f32 dz;
+    o->gfx->flags |= 8;
+    dx = *(f32 *)(pl + 0x30) - o->x / 8.0f;
+    dz = *(f32 *)(pl + 0x38) - o->z / 8.0f;
+    dx = dx * dx + dz * dz;
+    if (dx < 1600.0f) {
+        o->gfx->alpha += (1600.0f - dx) * 0.00002f;
+    } else {
+        o->gfx->alpha -= 0.002f;
+        if (o->gfx->alpha < 0.0f) {
+            o->gfx->alpha = 0.0f;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_07_bounce_pad);
 
