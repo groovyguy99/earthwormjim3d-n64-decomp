@@ -221,7 +221,28 @@ void heap_print_usage(s32 arg0) {
     debug_printf(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_print_stats);
+__asm__(
+    ".section .rodata\n"
+    ".align 2\n"
+    ".globl D_800C39D4\n"
+    "D_800C39D4:\n"
+    ".asciz \"\\nHeap %d - Used : %d   Max : %d\\n\"\n"
+    ".align 2\n"
+    ".globl D_800C39F8\n"
+    "D_800C39F8:\n"
+    ".asciz \"Heap %d - Used : %d   Max : %d\\n\"\n"
+    ".align 2\n"
+    ".word 0, 0\n"
+    ".section .text\n"
+);
+
+extern char D_800C39D4[];
+extern char D_800C39F8[];
+
+void heap_print_stats(void) {
+    debug_printf(D_800C39D4, 0, D_800DFB00, D_800E0528);
+    debug_printf(D_800C39F8, 1, D_800AF200 - D_800DFB04, D_800E052C);
+}
 
 void heap_set_top(s32 i, u8 *p) {
     (&D_800DFB00)[i] = p - (u8 *)&D_80165800;
