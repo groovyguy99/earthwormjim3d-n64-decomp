@@ -3,7 +3,7 @@
 s32 snd_play_sfx(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
 M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
@@ -143,7 +143,7 @@ void music_stream_dma(s32 arg0) {
     temp_s1 = &D_800D9C68 - 0xCE8;
     temp_s0_2 = var_s0 + 0x20;
     osInvalDCache(temp_s1, temp_s0_2);
-    osEPiStartDma(&D_800E745C, 0, 0, temp_s2 + &D_CACCF0, temp_s1, temp_s0_2, &D_800E9A00);
+    osPiStartDma(&D_800E745C, 0, 0, temp_s2 + &D_CACCF0, temp_s1, temp_s0_2, &D_800E9A00);
     osRecvMesg(&D_800E9A00, 0, 1);
     D_800D9C5C = temp_s2;
 }
@@ -219,7 +219,7 @@ u16 *stream_dma_callback(s32 arg0, u32 arg2, u16 arg3) {
         temp_s1 = &D_800D9C64 - 0xCE4;
         temp_s0_2 = var_s0 + 0x20;
         osInvalDCache(temp_s1, temp_s0_2, var_a2, var_a3);
-        osEPiStartDma(&D_800E745C, 0, 0, temp_s2 + &D_CACCF0, temp_s1, temp_s0_2, &D_800E9A00);
+        osPiStartDma(&D_800E745C, 0, 0, temp_s2 + &D_CACCF0, temp_s1, temp_s0_2, &D_800E9A00);
         osRecvMesg(&D_800E9A00, 0, 1);
         D_800D9C5C = temp_s2;
     }

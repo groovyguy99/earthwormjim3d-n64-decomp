@@ -15,7 +15,7 @@ M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 s32 strlen(void *, s8, s32);                 /* extern */
 M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */

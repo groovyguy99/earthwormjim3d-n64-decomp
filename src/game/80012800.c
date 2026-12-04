@@ -115,7 +115,7 @@ M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
 M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */

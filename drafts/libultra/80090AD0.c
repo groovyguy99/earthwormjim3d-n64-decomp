@@ -5,7 +5,7 @@ s32 osSendMesg(s32, void *, M2C_UNK);            /* extern */
 s32 osPiGetCmdQueue();                                /* extern */
 extern s32 D_800AF500;
 
-s32 osPiStartDma(s32 arg0, void *arg1, s32 arg2) {
+s32 osEPiStartDma(s32 arg0, void *arg1, s32 arg2) {
     s16 var_v0;
 
     if (D_800AF500 == 0) {

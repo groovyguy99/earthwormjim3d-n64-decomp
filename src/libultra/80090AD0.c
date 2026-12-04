@@ -6,7 +6,7 @@ extern void *osPiGetCmdQueue(void);
 extern s32 osJamMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 
-s32 osPiStartDma(void *handle, PiIoMsg *mb, s32 direction) {
+s32 osEPiStartDma(void *handle, PiIoMsg *mb, s32 direction) {
     register s32 ret;
     if (!D_800AF500) {
         return -1;

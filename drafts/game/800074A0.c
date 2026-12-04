@@ -6,7 +6,7 @@ M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 s32 strlen(void *, s8, s32);                 /* extern */
 M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
@@ -693,14 +693,14 @@ M2C_UNK *dialog_load_text(s32 arg0) {
     temp_s4_2 = (s32) temp_s4 & ~0xF;
     temp_s0 = ((s32) (temp_s4 + 0x18 + 0x10) & ~0xF) - temp_s4_2;
     osInvalDCache(temp_s5_2, temp_s0);
-    osEPiStartDma(&D_800D6208, 0, 0, temp_s4_2, temp_s5_2, temp_s0, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, temp_s4_2, temp_s5_2, temp_s0, &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     temp_s5 = (s32) &D_800D2F20 & ~0xF;
     temp_s4_3 = *((D_800D2794 * 4) + (temp_s5_2 + (temp_s4 - temp_s4_2))) + &D_6440B0;
     temp_s4_4 = (s32) temp_s4_3 & ~0xF;
     temp_s6 = temp_s4_3 - temp_s4_4;
     osInvalDCache(temp_s5, 0x800);
-    osEPiStartDma(&D_800D6208, 0, 0, temp_s4_4, temp_s5, 0x800, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, temp_s4_4, temp_s5, 0x800, &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     return temp_s5 + temp_s6;
 }

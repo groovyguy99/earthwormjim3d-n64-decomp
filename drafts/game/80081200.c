@@ -19,7 +19,7 @@ M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
 M2C_UNK debug_menu_update(s32);                         /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, M2C_UNK);                /* extern */
 M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */
 M2C_UNK osContGetReadData(u8 *);                        /* extern */
@@ -1258,7 +1258,7 @@ void rumble_load_pattern(u8 arg0) {
     temp_s0_2 = (s32) temp_s0 & ~0xF;
     temp_s3 = temp_s0 - temp_s0_2;
     osInvalDCache(temp_s1, 0x410);
-    osEPiStartDma(&D_800D6208, 0, 0, temp_s0_2, temp_s1, 0x410, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, temp_s0_2, temp_s1, 0x410, &D_800E0540);
     osRecvMesg(&D_800E0540, NULL, 1);
     D_800E8428 = temp_s1 + temp_s3;
     M2C_FIELD(D_800AF148, s16 *, 0x32C) = 0;

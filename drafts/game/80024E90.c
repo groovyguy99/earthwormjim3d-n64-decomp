@@ -10,7 +10,7 @@ M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
 void *heap_reserve(s32, u8 *);                     /* extern */
 void *heap_reserve_aligned(s32, u8 *);                     /* extern */
 s32 vec3_normalize(f32 *, s32, M2C_UNK *, void *);   /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(void *, M2C_UNK);             /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -107,7 +107,7 @@ s32 char_anim_stream(void *arg0, s32 arg1) {
                     temp_s1_2 = var_s4 & 0xFFFF;
                     temp_s0_2 = sp54 + ((M2C_FIELD((sp5C + *(&D_800BD308 + temp_v0)), u16 *, 0x12) + temp_s1_2) * 0xA);
                     osInvalDCache(temp_s2_2, 0x10);
-                    osEPiStartDma(&D_800D6208, 0, 0, temp_s0_2, temp_s2_2, 0x10, &D_800E0540);
+                    osPiStartDma(&D_800D6208, 0, 0, temp_s0_2, temp_s2_2, 0x10, &D_800E0540);
                     osRecvMesg(&D_800E0540, 0, 1);
                     temp_v1 = temp_s1_2 * 0xA;
                     *(temp_v1 + M2C_FIELD(temp_s0, void **, 0x120)) = M2C_FIELD(temp_s2_2, u16 *, 0);

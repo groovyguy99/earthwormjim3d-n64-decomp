@@ -14,7 +14,7 @@ M2C_UNK heap_clear();                            /* extern */
 s32 *heap_get_aligned_top();                               /* extern */
 M2C_UNK heap_set_ptr(s32 *);                       /* extern */
 s32 heap_contains(s32 *, M2C_UNK);                  /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);       /* extern */
 M2C_UNK memcpy(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -472,7 +472,7 @@ s32 objscript_load(u16 *arg0, u32 arg1) {
         D_800A6830 = temp_s0;
     }
     osInvalDCache(arg0, temp_s2);
-    osEPiStartDma(&D_800D6208, 0, 0, var_s1, arg0, temp_s2, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, var_s1, arg0, temp_s2, &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     return temp_s2;
 }
@@ -499,7 +499,7 @@ u16 **asset_load(s32 arg0, u16 *arg1) {
         heap_select(0);
         if (temp_s2 != NULL) {
             osInvalDCache(temp_s2, sp24 - sp20);
-            osEPiStartDma(&D_800D6208, 0, 0, sp20, temp_s2, sp24 - sp20, &D_800E0540);
+            osPiStartDma(&D_800D6208, 0, 0, sp20, temp_s2, sp24 - sp20, &D_800E0540);
             osRecvMesg(&D_800E0540, 0, 1);
             M2C_FIELD(temp_v0, u16 **, 4) = arg1;
             if (((u8) M2C_FIELD(temp_v0, u8 *, 0xA) >> 1) & 1 & (arg1 == NULL)) {
@@ -547,7 +547,7 @@ u16 **asset_load_temp(s32 arg0) {
         temp_v0_3 = heap_reserve_aligned(sp24 - temp_v0_2);
         if (temp_v0_3 != NULL) {
             osInvalDCache(temp_v0_3, sp24 - sp20);
-            osEPiStartDma(&D_800D6208, 0, 0, sp20, temp_v0_3, sp24 - sp20, &D_800E0540);
+            osPiStartDma(&D_800D6208, 0, 0, sp20, temp_v0_3, sp24 - sp20, &D_800E0540);
             osRecvMesg(&D_800E0540, 0, 1);
             M2C_FIELD(temp_v0, u16 **, 4) = temp_v0_3;
             return temp_v0;
@@ -617,7 +617,7 @@ s32 model_load(s32 arg0, s32 arg2) {
         if (temp_s1_2 != NULL) {
             temp_s2 = temp_s1_2 + (M2C_FIELD(temp_v0_2, s32 *, 0) - M2C_FIELD(temp_v0_2, s32 *, 4));
             osInvalDCache(temp_s1_2, sp24 - sp20, sp24);
-            osEPiStartDma(&D_800D6208, 0, 0, sp20, temp_s1_2, sp24 - sp20, &D_800E0540);
+            osPiStartDma(&D_800D6208, 0, 0, sp20, temp_s1_2, sp24 - sp20, &D_800E0540);
             osRecvMesg(&D_800E0540, 0, 1);
             temp_v0_3 = heap_reserve(0x30);
             M2C_FIELD(temp_v0_2, M2C_UNK **, 0xC) = temp_v0_3;
@@ -646,7 +646,7 @@ s32 model_load(s32 arg0, s32 arg2) {
                     temp_s3_2 = heap_reserve_aligned(temp_s1_3);
                     heap_select(0);
                     osInvalDCache(temp_s3_2, temp_s1_3);
-                    osEPiStartDma(&D_800D6208, 0, 0, (M2C_UNK *) temp_s0_4, temp_s3_2, temp_s1_3, &D_800E0540);
+                    osPiStartDma(&D_800D6208, 0, 0, (M2C_UNK *) temp_s0_4, temp_s3_2, temp_s1_3, &D_800E0540);
                     osRecvMesg(&D_800E0540, 0, 1);
                     temp_lo = temp_s2_2 * (temp_s5_2 - 1);
                     M2C_FIELD(M2C_FIELD(temp_v0_2, M2C_UNK **, 0xC), M2C_UNK **, 0x10) = heap_reserve(temp_s5_2 * 4);
@@ -3137,7 +3137,7 @@ void section_dma_load(s32 arg0) {
         D_800A6830 = temp_s0_2;
     }
     osInvalDCache(temp_v0, temp_s1);
-    osEPiStartDma(&D_800D6208, 0, 0, temp_s3, temp_v0, temp_s1, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, temp_s3, temp_v0, temp_s1, &D_800E0540);
     *(&D_800BCE00 + temp_s4) = temp_v0;
 }
 
@@ -3171,7 +3171,7 @@ void *section_dma_load_async(u16 *arg0, s32 arg1, s32 arg2) {
         D_800A6830 = temp_s0;
     }
     osInvalDCache(arg0, temp_s1);
-    osEPiStartDma(&D_800D6208, 0, 0, var_s2, arg0, temp_s1, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, var_s2, arg0, temp_s1, &D_800E0540);
     return arg0 + var_a3;
 }
 

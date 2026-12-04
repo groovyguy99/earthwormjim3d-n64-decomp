@@ -3,7 +3,7 @@
 u32 stream_dma_callback(s32);                             /* extern */
 M2C_UNK *amMalloc(s32);                        /* extern */
 M2C_UNK amBzero(M2C_UNK *, M2C_UNK, s32);     /* extern */
-M2C_UNK osPiStartDma(s32, void *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK osEPiStartDma(s32, void *, M2C_UNK, M2C_UNK *); /* extern */
 s32 osCartRomInit();                                /* extern */
 M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, s32, void *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
@@ -213,7 +213,7 @@ block_9:
         M2C_FIELD(temp_a1, s32 *, 8) = (s32) M2C_FIELD(temp_s0, s32 *, 0x10);
         M2C_FIELD(temp_a1, s32 *, 0x10) = (s32) D_800CB3F4;
         M2C_FIELD(temp_a1, s32 *, 0xC) = (s32) M2C_FIELD(temp_s0, s32 *, 0xC);
-        osPiStartDma(var_t1, temp_a1, 0, var_a3);
+        osEPiStartDma(var_t1, temp_a1, 0, var_a3);
         var_v0 = temp_s0;
         /* Duplicate return node #20. Try simplifying control flow for better match */
         return var_v0;

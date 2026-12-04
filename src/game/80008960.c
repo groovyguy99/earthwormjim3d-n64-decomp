@@ -18,7 +18,7 @@ M2C_UNK heap_clear();                            /* extern */
 s32 *heap_get_aligned_top();                               /* extern */
 M2C_UNK heap_set_ptr(s32 *);                       /* extern */
 s32 heap_contains(s32 *, M2C_UNK);                  /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);       /* extern */
 M2C_UNK memcpy(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */

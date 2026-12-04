@@ -100,7 +100,7 @@ M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
 M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -335,7 +335,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                     D_800A6830 = temp_s0;
                 }
                 osInvalDCache(var_t0, temp_s2);
-                osEPiStartDma(&D_800D6208, 0, 0, var_s1, var_t0, temp_s2, &D_800E0540);
+                osPiStartDma(&D_800D6208, 0, 0, var_s1, var_t0, temp_s2, &D_800E0540);
                 osRecvMesg(&D_800E0540, 0, 1);
                 temp_s3 = var_t0 + var_a2;
                 sp20 = M2C_FIELD(temp_s3, u8 *, 9);
@@ -361,7 +361,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                     D_800A6830 = temp_v1_4;
                 }
                 osInvalDCache(var_t1, temp_s0_2);
-                osEPiStartDma(&D_800D6208, 0, 0, var_s1_2, var_t1, temp_s0_2, &D_800E0540);
+                osPiStartDma(&D_800D6208, 0, 0, var_s1_2, var_t1, temp_s0_2, &D_800E0540);
                 if (spB2F != 0) {
                     osRecvMesg(&D_800E0540, 0, 1);
                 }
@@ -440,7 +440,7 @@ block_31:
                 D_800A6830 = temp_s0_3;
             }
             osInvalDCache(temp_s3_2, temp_s2_2);
-            osEPiStartDma(&D_800D6208, 0, 0, var_s1_3, temp_s3_2, temp_s2_2, &D_800E0540);
+            osPiStartDma(&D_800D6208, 0, 0, var_s1_3, temp_s3_2, temp_s2_2, &D_800E0540);
             temp_s3_3 = temp_s3_2 + var_a2_3;
             D_800C5B84 = temp_s3_3;
             if ((temp_s3_3 != NULL) && (spB2F != 0)) {
@@ -596,7 +596,7 @@ void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
     temp_s0 = var_s2 + (temp_a2 * 3) + var_s1;
     temp_s0_2 = (temp_s0 + ((s32) temp_s0 & 1)) - var_s2;
     osInvalDCache((M2C_UNK *) var_s3, temp_s0_2, temp_a2, arg0);
-    osEPiStartDma(&D_800D6208, 0, 0, var_s2, (M2C_UNK *) var_s3, temp_s0_2, &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, var_s2, (M2C_UNK *) var_s3, temp_s0_2, &D_800E0540);
     temp_s0_3 = var_s3 + var_s1;
     if (temp_s0_3 != NULL) {
         osRecvMesg(&D_800E0540, 0, 1);

@@ -63,7 +63,7 @@ M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
 f32 sqrtf(f32, f32, u8, f32);               /* extern */
 M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *); /* extern */

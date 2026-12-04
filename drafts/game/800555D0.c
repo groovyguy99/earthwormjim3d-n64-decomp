@@ -41,7 +41,7 @@ M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
 M2C_UNK snd_set_volume(s32, s32);                    /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
 f32 sqrtf(f32);               /* extern */
 M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *); /* extern */
@@ -4462,7 +4462,7 @@ void level_dma_load(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     temp_v0_2 = heap_reserve(M2C_BITWISE(f32, var_s0), M2C_BITWISE(f32, var_a1), var_a2, var_a3);
     osInvalDCache(temp_v0_2, M2C_BITWISE(f32, var_s0));
-    osEPiStartDma(&D_800D6208, 0, 0, temp_s3, temp_v0_2, M2C_BITWISE(f32, var_s0), &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, temp_s3, temp_v0_2, M2C_BITWISE(f32, var_s0), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     temp_t8_2 = arg0 * 0x68;
     temp_a1_2 = *(&D_800A8A10 + temp_t8_2);
@@ -4581,13 +4581,13 @@ void audio_boot(void) {
     temp_s0 = &D_CA8770 - &D_C95DD0;
     D_800EADF0 = (M2C_UNK *) var_s3;
     osInvalDCache((M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0));
-    osEPiStartDma(&D_800D6208, 0, 0, &D_C95DD0, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, &D_C95DD0, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     temp_s3 = (&D_800E1E68 + 0x10) - ((s32) &D_800E1E68 & 0xF);
     temp_s1 = &D_CACD00 - &D_CA8770;
     D_800E1A9C = temp_s3;
     osInvalDCache(temp_s3, M2C_BITWISE(f32, temp_s1));
-    osEPiStartDma(&D_800D6208, 0, 0, &D_CA8770, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, &D_CA8770, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     sp28 = &D_800DFB58;
     sp30 = &D_80100770;

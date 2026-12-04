@@ -9,7 +9,7 @@ M2C_UNK debug_printf(M2C_UNK *, void *, u16, s32); /* extern */
 M2C_UNK heap_select(M2C_UNK);                     /* extern */
 s32 heap_reserve_aligned(s32, s32, s32);                   /* extern */
 M2C_UNK heap_clear();                            /* extern */
-M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 extern u32 D_800A6830;

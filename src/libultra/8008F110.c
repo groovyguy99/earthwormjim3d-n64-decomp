@@ -18,7 +18,7 @@ extern void *D_800CB414;
 extern void *D_800D8F78;
 extern u32 D_800E1AA4;
 extern s32 osRecvMesg(void *, void **, s32);
-extern s32 osPiStartDma(void *, AmIoMsg *, s32);
+extern s32 osEPiStartDma(void *, AmIoMsg *, s32);
 extern AmDmaBuf *D_800CB3E8;
 extern void **D_800CB3F0;
 extern void *osCartRomInit(void);
@@ -169,6 +169,6 @@ void *amDmaRead(u32 addr, s32 len) {
     m->dramAddr = dmaPtr->ptr;
     m->devAddr = dmaPtr->startAddr;
     m->size = D_800CB3F4;
-    osPiStartDma(handle, m, 0);
+    osEPiStartDma(handle, m, 0);
     return dmaPtr;
 }
