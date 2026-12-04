@@ -28,12 +28,12 @@ extern s32 D_800B0A60;
 extern u32 D_800B0A64;
 extern s32 D_800B0A68;
 extern s32 D_800D27B4;
-extern s8 D_800D4194;
+extern s8 __Dom2SpeedParam;
 extern s8 D_800D4195;
 extern s8 D_800D4196;
 extern s8 D_800D4197;
 extern s8 D_800D4198;
-extern s8 D_800E0344;
+extern s8 __Dom1SpeedParam;
 extern s8 D_800E0345;
 extern s8 D_800E0346;
 extern s8 D_800E0347;
@@ -141,8 +141,8 @@ loop_13:
 }
 
 void __osPiDomainInit(void) {
-    D_800E0344 = 7;
-    D_800D4194 = 7;
+    __Dom1SpeedParam = 7;
+    __Dom2SpeedParam = 7;
     D_800E0345 = (s8) *(s32 *)0xA4600014;
     D_800E0348 = (s8) *(s32 *)0xA4600018;
     D_800E0346 = (s8) *(s32 *)0xA460001C;
