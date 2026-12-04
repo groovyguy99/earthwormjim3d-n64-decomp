@@ -950,7 +950,24 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_dispatch_action);
 void levobj_13_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_39_particle_emitter);
+typedef struct { u8 p0[0x70]; f32 vx; f32 vy; f32 vz; u8 p7C[0x24]; f32 x; f32 y; f32 z; } LvObjE;
+void levobj_39_particle_emitter(LvObjE *o) {
+    f32 pos[3];
+    f32 dir[3];
+    pos[0] = o->x / 8.0f;
+    pos[1] = o->y / 8.0f + 2.5f;
+    pos[2] = o->z / 8.0f;
+    pos[0] += o->vx * 2.3f;
+    pos[2] += o->vz * 2.3f;
+    dir[0] = -D_800E9C00 / 8.0f - pos[0];
+    dir[1] = -D_800E9C04 / 8.0f - pos[1];
+    dir[2] = -D_800E9C08 / 8.0f - pos[2];
+    ((void (*)(f32 *))vec3_normalize)(dir);
+    pos[0] += dir[0] * 20.0f;
+    pos[1] += dir[1] * 20.0f;
+    pos[2] += dir[2] * 20.0f;
+    ((void (*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x08A50071, 1, pos, ((f32 (*)(void))rand_float)() * 0.5f + 9.0f, 0, 0);
+}
 
 void levobj_57_damage_zone(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     f32 var_ft0;
