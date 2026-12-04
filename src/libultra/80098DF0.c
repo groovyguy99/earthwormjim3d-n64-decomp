@@ -44,4 +44,73 @@ s32 __osMotorAccess(MotPfs *pfs, s32 flag) {
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80098DF0", osMotorInit);
+typedef struct { s32 status; void *queue; s32 channel; u8 id[32]; u8 label[32]; s32 version; s32 dir_size; s32 inode_table; s32 minode_table; s32 dir_table; s32 inode_start_page; u8 banks; u8 activebank; } MotPfsFull;
+extern s32 __osPfsSelectBank(MotPfsFull *, u8);
+extern s32 __osContRamRead(void *, s32, u16, u8 *);
+extern u8 __osContAddressCrc(u16);
+static __inline__ void _MakeMotorData(s32 channel, MotPifRam *mdata) {
+    u8 *ptr = (u8 *)mdata->ramarray;
+    RamReadFmt ramreadformat;
+    s32 i;
+    ramreadformat.dummy = 0xFF;
+    ramreadformat.txsize = 35;
+    ramreadformat.rxsize = 1;
+    ramreadformat.cmd = 3;
+    ramreadformat.addrh = 0x600 >> 3;
+    ramreadformat.addrl = (u8)(__osContAddressCrc(0x600) | (0x600 << 5));
+    if (channel != 0) {
+        for (i = 0; i < channel; i++) {
+            *ptr++ = 0;
+        }
+    }
+    *(RamReadFmt *)ptr = ramreadformat;
+    ptr += sizeof(RamReadFmt);
+    ptr[0] = 0xFE;
+}
+s32 osMotorInit(void *mq, MotPfsFull *pfs, s32 channel) {
+    s32 ret;
+    u8 temp[32];
+    pfs->queue = mq;
+    pfs->channel = channel;
+    pfs->activebank = 0xFF;
+    pfs->status = 0;
+    ret = __osPfsSelectBank(pfs, 0xFE);
+    if (ret == 2) {
+        ret = __osPfsSelectBank(pfs, 0x80);
+    }
+    if (ret != 0) {
+        return ret;
+    }
+    ret = __osContRamRead(mq, channel, 0x400, temp);
+    if (ret == 2) {
+        ret = 4;
+    }
+    if (ret != 0) {
+        return ret;
+    }
+    if (temp[31] == 0xFE) {
+        return 11;
+    }
+    ret = __osPfsSelectBank(pfs, 0x80);
+    if (ret == 2) {
+        ret = 4;
+    }
+    if (ret != 0) {
+        return ret;
+    }
+    ret = __osContRamRead(mq, channel, 0x400, temp);
+    if (ret == 2) {
+        ret = 4;
+    }
+    if (ret != 0) {
+        return ret;
+    }
+    if (temp[31] != 0x80) {
+        return 11;
+    }
+    if (!(pfs->status & 8)) {
+        _MakeMotorData(channel, &D_800CDE30[channel]);
+    }
+    pfs->status = 8;
+    return 0;
+}
