@@ -7,9 +7,9 @@ s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
 void bcopy(void *, void *, s32);         /* extern */
 s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
 s32 osGetCount();                                   /* extern */
-extern s32 D_800B0C90;
-extern u8 D_800B0C94;
-extern u8 D_800E9818;
+extern s32 __osPfsInodeCacheChannel;
+extern u8 __osPfsInodeCacheBank;
+extern u8 __osPfsInodeCache[];
 
 s32 __osSumcalc(u8 *arg0, s32 arg1) {
     u8 pad[1];
@@ -290,4 +290,73 @@ s32 __osCheckId(OSPfsL *pfs) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osPfsReadWriteFile);
+static __inline__ u16 __osSumcalcI(u8 *ptr, s32 length) {
+    s32 i;
+    u32 sum = 0;
+    u8 *tmp = ptr;
+    for (i = 0; i < length; i++) {
+        sum += *tmp++;
+    }
+    return sum;
+}
+typedef struct { u8 bank; u8 page; } InodeT;
+typedef union { InodeT inode_t; u16 ipage; } InodeUnit;
+typedef struct { InodeUnit inode_page[128]; } OSInodeL;
+s32 __osPfsRWInode(OSPfsL *pfs, OSInodeL *inode, u8 flag, u8 bank) {
+    u8 sum;
+    s32 j;
+    s32 ret;
+    s32 offset;
+    u8 *addr;
+    if (flag == 0 && bank == __osPfsInodeCacheBank && pfs->channel == __osPfsInodeCacheChannel) {
+        bcopy(__osPfsInodeCache, inode, 0x100);
+        return 0;
+    }
+    if (pfs->activebank != 0) {
+        ret = __osPfsSelectBank(pfs, 0);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    if (bank > 0) {
+        offset = 1;
+    } else {
+        offset = pfs->inode_start_page;
+    }
+    if (flag == 1) {
+        inode->inode_page[0].inode_t.page = __osSumcalcI((u8 *)&inode->inode_page[offset], (128 - offset) * 2);
+    }
+    for (j = 0; j < 8; j++) {
+        addr = (u8 *)inode->inode_page + j * 32;
+        if (flag == 1) {
+            ret = __osContRamWrite(pfs->queue, pfs->channel, pfs->inode_table + bank * 8 + j, addr, 0);
+            ret = __osContRamWrite(pfs->queue, pfs->channel, pfs->minode_table + bank * 8 + j, addr, 0);
+        } else {
+            ret = __osContRamRead(pfs->queue, pfs->channel, pfs->inode_table + bank * 8 + j, addr);
+        }
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    if (flag == 0) {
+        sum = __osSumcalcI((u8 *)&inode->inode_page[offset], (128 - offset) * 2);
+        if (sum != inode->inode_page[0].inode_t.page) {
+            for (j = 0; j < 8; j++) {
+                addr = (u8 *)inode->inode_page + j * 32;
+                ret = __osContRamRead(pfs->queue, pfs->channel, pfs->minode_table + bank * 8 + j, addr);
+            }
+            sum = __osSumcalcI((u8 *)&inode->inode_page[offset], (128 - offset) * 2);
+            if (sum != inode->inode_page[0].inode_t.page) {
+                return 3;
+            }
+            for (j = 0; j < 8; j++) {
+                addr = (u8 *)inode->inode_page + j * 32;
+                ret = __osContRamWrite(pfs->queue, pfs->channel, pfs->inode_table + bank * 8 + j, addr, 0);
+            }
+        }
+    }
+    __osPfsInodeCacheBank = bank;
+    bcopy(inode, __osPfsInodeCache, 0x100);
+    __osPfsInodeCacheChannel = pfs->channel;
+    return 0;
+}

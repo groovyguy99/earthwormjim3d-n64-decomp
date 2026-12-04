@@ -6,9 +6,9 @@ s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
 M2C_UNK bcopy(u8 *, u8 *, M2C_UNK);         /* extern */
 s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
 s32 osGetCount();                                   /* extern */
-extern s32 D_800B0C90;
-extern u8 D_800B0C94;
-extern u8 D_800E9818;
+extern s32 __osPfsInodeCacheChannel;
+extern u8 __osPfsInodeCacheBank;
+extern u8 __osPfsInodeCache;
 
 s32 __osSumcalc(u8 *arg0, s32 arg1) {
     s32 var_a2;
@@ -384,7 +384,7 @@ block_4:
     return var_v0;
 }
 
-s32 __osPfsReadWriteFile(void *arg0, u8 *arg1, s32 arg2, u8 arg3) {
+s32 __osPfsRWInode(void *arg0, u8 *arg1, s32 arg2, u8 arg3) {
     s32 temp_a2;
     s32 temp_a2_2;
     s32 temp_s3;
@@ -411,8 +411,8 @@ s32 __osPfsReadWriteFile(void *arg0, u8 *arg1, s32 arg2, u8 arg3) {
     u8 *var_s1_2;
     u8 var_v1_2;
 
-    if (!(arg2 & 0xFF) && ((arg3 & 0xFF) == D_800B0C94) && (M2C_FIELD(arg0, s32 *, 8) == D_800B0C90)) {
-        bcopy(&D_800E9818, (u8 *)0x100);
+    if (!(arg2 & 0xFF) && ((arg3 & 0xFF) == __osPfsInodeCacheBank) && (M2C_FIELD(arg0, s32 *, 8) == __osPfsInodeCacheChannel)) {
+        bcopy(&__osPfsInodeCache, (u8 *)0x100);
         return 0;
     }
     if ((M2C_FIELD(arg0, u8 *, 0x65) == 0) || (var_v0 = __osPfsSelectBank(arg0, 0), (var_v0 == 0))) {
@@ -498,10 +498,10 @@ loop_13:
                     goto block_31;
                 }
 block_31:
-                D_800B0C94 = arg3;
-                bcopy(arg1, &D_800E9818, 0x100);
+                __osPfsInodeCacheBank = arg3;
+                bcopy(arg1, &__osPfsInodeCache, 0x100);
                 var_v0 = 0;
-                D_800B0C90 = M2C_FIELD(arg0, s32 *, 8);
+                __osPfsInodeCacheChannel = M2C_FIELD(arg0, s32 *, 8);
                 /* Duplicate return node #32. Try simplifying control flow for better match */
                 return var_v0;
             }

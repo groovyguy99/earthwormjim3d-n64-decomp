@@ -51,7 +51,7 @@ s32 __osMotorAccess(void *arg0, s8 arg1) {
     return var_s0;
 }
 
-s32 __osPfsRWInode(s32 arg0, void *arg1, s32 arg2) {
+s32 osMotorInit(s32 arg0, void *arg1, s32 arg2) {
     M2C_UNK sp10;
     s8 sp30;
     s8 sp31;

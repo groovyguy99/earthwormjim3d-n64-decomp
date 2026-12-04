@@ -4,7 +4,7 @@ M2C_UNK osRecvMesg(s32, M2C_UNK *, M2C_UNK);     /* extern */
 s32 __osSiRawStartDma(M2C_UNK, M2C_UNK *);              /* extern */
 void __osPfsRequestOneChannel(s32 arg0, s8 arg1);              /* static */
 void __osPfsGetOneChannelData(s32 arg0, M2C_UNK *arg1);        /* static */
-extern s8 D_800B0C94;
+extern s8 __osPfsInodeCacheBank;
 extern s8 D_800E0D68;
 extern M2C_UNK D_800E9D50;
 extern s32 D_800E9D8C;
@@ -15,7 +15,7 @@ s32 __osPfsGetStatus(s32 arg0, s32 arg1) {
     s32 temp_s0;
     s32 var_v0;
 
-    D_800B0C94 = 0xFA;
+    __osPfsInodeCacheBank = 0xFA;
     __osPfsRequestOneChannel(arg1, 0);
     __osSiRawStartDma(1, &D_800E9D50);
     osRecvMesg(arg0, &sp18, 1);

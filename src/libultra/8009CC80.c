@@ -6,7 +6,7 @@ typedef struct { u32 ramarray[15]; u32 pifstatus; } PfsPifRam;
 extern PfsPifRam D_800E9D50;
 extern u8 D_800E0D68;
 extern u8 D_800E016C;
-extern u8 D_800B0C94;
+extern u8 __osPfsInodeCacheBank;
 extern void __osPfsRequestOneChannel(s32, u8);
 extern void __osPfsGetOneChannelData(s32, PfsContStatus *);
 extern s32 __osSiRawStartDma(s32, void *);
@@ -16,7 +16,7 @@ s32 __osPfsGetStatus(void *queue, s32 channel) {
     s32 ret = 0;
     void *dummy;
     PfsContStatus data;
-    D_800B0C94 = 0xFA;
+    __osPfsInodeCacheBank = 0xFA;
     __osPfsRequestOneChannel(channel, 0);
     ret = __osSiRawStartDma(1, &D_800E9D50);
     osRecvMesg(queue, &dummy, 1);

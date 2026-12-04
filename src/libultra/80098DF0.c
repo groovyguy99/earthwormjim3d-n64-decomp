@@ -44,4 +44,4 @@ s32 __osMotorAccess(MotPfs *pfs, s32 flag) {
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80098DF0", __osPfsRWInode);
+INCLUDE_ASM("asm/nonmatchings/libultra/80098DF0", osMotorInit);

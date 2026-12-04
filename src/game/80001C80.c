@@ -8,7 +8,7 @@ M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
-s32 __osPfsRWInode(s32 *, M2C_UNK *, s32);           /* extern */
+s32 osMotorInit(s32 *, M2C_UNK *, s32);           /* extern */
 void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
 void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
@@ -69,7 +69,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80001C80", stream_dma_callback);
 void save_flush_inode(void) {
     s32 *p = &D_800D40F0;
     if (*p != -1) {
-        if (__osPfsRWInode((u8 *)p + 4, &D_800C42A0, *p) != 0) {
+        if (osMotorInit((u8 *)p + 4, &D_800C42A0, *p) != 0) {
             D_800C4290 = 0;
             return;
         }

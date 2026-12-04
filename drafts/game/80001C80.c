@@ -7,7 +7,7 @@ M2C_UNK osEPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
-s32 __osPfsRWInode(s32 *, M2C_UNK *, s32);           /* extern */
+s32 osMotorInit(s32 *, M2C_UNK *, s32);           /* extern */
 void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
 void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
@@ -302,7 +302,7 @@ block_17:
 
 void save_flush_inode(void) {
     if (D_800D40F0 != -1) {
-        if (__osPfsRWInode(&D_800D40F0 + 4, &D_800C42A0, D_800D40F0) != 0) {
+        if (osMotorInit(&D_800D40F0 + 4, &D_800C42A0, D_800D40F0) != 0) {
             D_800C4290 = 0;
             return;
         }
