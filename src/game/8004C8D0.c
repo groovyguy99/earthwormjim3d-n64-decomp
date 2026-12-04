@@ -27,7 +27,6 @@ void player_start_slide(f32 *arg0);                      /* static */
 s32 player_ride_end(f32 *arg0);                       /* static */
 s32 player_ride_nop();
 void player_play_sfx_ex();
-s32 player_set_state();
 s32 player_ride_update();
 s32 cutscene_allows_input();                                /* extern */
 s32 timer_is_active(s16);                             /* extern */
@@ -113,7 +112,8 @@ extern void *D_800AF154;
 extern f32 D_800AF164;
 extern M2C_UNK D_800AF1C0;
 extern M2C_UNK D_800BCD40;
-extern M2C_UNK D_800BCDF0;
+typedef struct { u8 p0; u8 len; u8 p2[22]; } PStateDef;
+extern PStateDef D_800BCDF0[];
 extern M2C_UNK D_800BCDF1;
 extern M2C_UNK D_800BCDF2;
 extern M2C_UNK D_800BCDF4;
@@ -569,7 +569,27 @@ s32 player_ride_nop(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_set_state);
+typedef struct { u8 p0[0xC8]; u16 state; u16 timer; } PlayerS;
+s32 player_set_state(u32 s, PlayerS *p) {
+    u32 three = 3;
+    if (s >= 44 || D_800BCDF0[s].len == 0) {
+        return 0;
+    }
+    if (p->state != s) {
+        if (s == three) {
+            if (p->state == 1) {
+                p->timer = 0;
+            } else {
+                p->timer = 4;
+            }
+        }
+    }
+    p->state = s;
+    if (!(p->timer < D_800BCDF0[(u16)s].len)) {
+        p->timer = 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_draw);
 
