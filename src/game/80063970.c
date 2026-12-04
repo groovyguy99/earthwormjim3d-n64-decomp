@@ -766,7 +766,29 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C20);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4C_swaying);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4E_sky_model);
+typedef struct { f32 m[4][4]; } MtxF4E;
+typedef struct { u8 p0[2]; u16 mode; u16 saved; u8 p6[4]; s16 xA; u8 pC[2]; s16 flag; u16 savedFlag; } LvSkyData;
+typedef struct { u8 p0[4]; void *mtx; u8 p8[0x14]; LvSkyData *data; u8 p20[0x50]; MtxF4E mf; u8 pB0[0x18]; u16 flags; } LvObj4E;
+void levobj_4E_sky_model(LvObj4E *o, u8 init, s32 a2, s32 a3, s32 lvl) {
+    MtxF4E m;
+    levobj_31_sky_object(o, init, a2, a3, lvl);
+    if (o->flags & 1 && o->data->flag != -1 && !(u8)((s32 (*)(s16))trigger_get_flag)(o->data->flag)) {
+        o->data->savedFlag = o->data->flag;
+        o->data->flag = -1;
+        o->data->saved = o->data->mode;
+        o->data->mode = 2;
+        levobj_3B_model_draw(o, init, a2, a3, lvl);
+        o->data->mode = o->data->saved;
+        o->data->flag = o->data->savedFlag;
+        return;
+    }
+    o->data->xA = 0;
+    m = o->mf;
+    m.m[3][0] += D_800D279C;
+    m.m[3][1] += D_800E9A98;
+    m.m[3][2] += D_800D4188;
+    ((void (*)(MtxF4E *, void *))guMtxF2L)(&m, o->mtx);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4F_moving_platform);
 
