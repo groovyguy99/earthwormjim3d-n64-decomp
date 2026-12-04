@@ -605,9 +605,55 @@ __asm__(".section .text
 .word 0
 ");
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_mul_vec3f);
+void mtx_mul_vec3f(f32 *out, void *mtx, f32 *in) {
+    f32 mf[4][4];
+    f32 r[4];
+    f32 v[4];
+    s32 i;
+    s32 j;
+    ((void (*)(f32 *, void *))guMtxL2F)((f32 *)mf, mtx);
+    v[0] = in[0];
+    v[1] = in[1];
+    v[2] = in[2];
+    v[3] = 1.0f;
+    for (i = 0; i < 4; i++) {
+        r[i] = 0.0f;
+        for (j = 0; j < 4; j++) {
+            r[i] += mf[j][i] * v[j];
+        }
+    }
+    out[0] = r[0] / r[3];
+    out[1] = r[1] / r[3];
+    out[2] = r[2] / r[3];
+}
+__asm__(".text
+.word 0
+");
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_mul_vec3f_rot);
+void mtx_mul_vec3f_rot(f32 *out, void *mtx, f32 *in) {
+    f32 mf[4][4];
+    f32 r[4];
+    f32 v[4];
+    s32 i;
+    s32 j;
+    ((void (*)(f32 *, void *))guMtxL2F)((f32 *)mf, mtx);
+    v[0] = in[0];
+    v[1] = in[1];
+    v[2] = in[2];
+    v[3] = 0.0f;
+    for (i = 0; i < 4; i++) {
+        r[i] = 0.0f;
+        for (j = 0; j < 4; j++) {
+            r[i] += mf[j][i] * v[j];
+        }
+    }
+    out[0] = r[0];
+    out[1] = r[1];
+    out[2] = r[2];
+}
+__asm__(".text
+.word 0
+");
 
 void mtxf_mul_vec3f_arr(f32 *out, f32 *m, f32 *in) {
     f32 r[4];
