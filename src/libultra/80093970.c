@@ -121,7 +121,7 @@ s32 alFxParamHdl(void *filter, s32 paramID, void *param) {
 }
 
 typedef struct { ALFilter filter; s16 *base; s16 *input; s32 length; } ALFxL;
-f32 _getRateRS(ALDelayR *, s32);
+f32 _doModFunc(ALDelayR *, s32);
 Acmd *_loadBuffer(ALFxL *, s16 *, s32, s32, Acmd *);
 typedef struct { ALFilter filter; void *state; f32 ratio; s32 upitch; f32 delta; s32 first; } ALResamplerL;
 typedef struct { u32 input; u32 output; u16 ffcoef; u16 fbcoef; u16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; void *lp; ALResamplerL *rs; } ALDelayL;
@@ -135,7 +135,7 @@ Acmd *_loadOutputBuffer(ALFxL *r, ALDelayL *d, s32 buff, s32 incount, Acmd *p) {
     s32 ramalign = 0, length;
     if (d->rs) {
         length = d->output - d->input;
-        delta = _getRateRS((ALDelayR *)d, incount);
+        delta = _doModFunc((ALDelayR *)d, incount);
         delta /= length;
         delta = (s32)(delta * 32768.0f);
         delta = delta / 32768.0f;
@@ -234,7 +234,7 @@ __asm__(
     ".section .text\n"
 );
 
-f32 _getRateRS(ALDelayR *d, s32 count) {
+f32 _doModFunc(ALDelayR *d, s32 count) {
     f32 val;
     d->rsval += d->rsinc * count;
     d->rsval = (d->rsval > D_800C3D58) ? d->rsval - D_800C3D60 : d->rsval;

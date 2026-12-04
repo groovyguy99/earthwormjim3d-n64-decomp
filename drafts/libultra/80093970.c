@@ -6,7 +6,7 @@ void *_loadOutputBuffer(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4);
 void *_loadBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_saveBuffer(void *arg0, u32 arg1, s16 arg2, s32 arg3, void *arg4); /* static */
 void *_filterBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
-f32 _getRateRS(void *arg0, s32 arg1);            /* static */
+f32 _doModFunc(void *arg0, s32 arg1);            /* static */
 extern void *D_800AF810;
 
 void *alFxPull(void *arg0, s32 arg2, s32 arg4) {
@@ -197,7 +197,7 @@ void *_loadOutputBuffer(void *arg0, void *arg1, s16 arg2, s32 arg3, void *arg4) 
 
     if (M2C_FIELD(arg1, void **, 0x24) != NULL) {
         temp_s0 = M2C_FIELD(arg1, s32 *, 4) - M2C_FIELD(arg1, s32 *, 0);
-        temp_fs0 = (f32) (1.0 - (f64) ((f32) (s32) ((_getRateRS(arg1, arg3) / (f32) temp_s0) * 32768.0f) / 32768.0f));
+        temp_fs0 = (f32) (1.0 - (f64) ((f32) (s32) ((_doModFunc(arg1, arg3) / (f32) temp_s0) * 32768.0f) / 32768.0f));
         temp_v0 = M2C_FIELD(arg1, void **, 0x24);
         temp_fv0 = M2C_FIELD(temp_v0, f32 *, 0x20) + (temp_fs0 * (f32) arg3);
         temp_fv1 = (s32) temp_fv0;
@@ -345,7 +345,7 @@ void *_filterBuffer(void *arg0, s16 arg1, s32 arg2, void *arg3) {
     return arg3 + 0x18;
 }
 
-f32 _getRateRS(void *arg0, s32 arg1) {
+f32 _doModFunc(void *arg0, s32 arg1) {
     f32 var_ft0;
     f32 var_fv1;
     f64 temp_ft0;
