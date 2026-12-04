@@ -1,6 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C9A0", osPfsIsPlug);
 
 typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; u8 dummy1; } PfsReqFmt;
 typedef struct { u16 type; u8 status; u8 errno; } PfsContStatus;
@@ -9,6 +8,48 @@ extern PfsPifRam D_800E9D50;
 extern u8 D_800E0D68;
 extern u8 D_800E016C;
 extern s32 D_800E9D8C;
+
+void __osPfsRequestData(u8 cmd);
+void __osPfsGetInitData(u8 *pattern, PfsContStatus *data);
+extern void __osSiGetAccess(void);
+extern void __osSiRelAccess(void);
+extern s32 __osSiRawStartDma(s32, void *);
+extern s32 osRecvMesg(void *, void *, s32);
+s32 osPfsIsPlug(void *queue, u8 *pattern) {
+    s32 ret = 0;
+    void *dummy;
+    u8 bitpattern;
+    PfsContStatus data[4];
+    s32 channel;
+    u8 bits = 0;
+    s32 crcErrorCount = 3;
+    __osSiGetAccess();
+    do {
+        __osPfsRequestData(0);
+        ret = __osSiRawStartDma(1, &D_800E9D50);
+        osRecvMesg(queue, &dummy, 1);
+        ret = __osSiRawStartDma(0, &D_800E9D50);
+        osRecvMesg(queue, &dummy, 1);
+        __osPfsGetInitData(&bitpattern, data);
+        for (channel = 0; channel < D_800E016C; channel++) {
+            if ((data[channel].status & 4) == 0) {
+                crcErrorCount--;
+                break;
+            }
+        }
+        if (channel == D_800E016C) {
+            crcErrorCount = 0;
+        }
+    } while (crcErrorCount > 0);
+    for (channel = 0; channel < D_800E016C; channel++) {
+        if (data[channel].errno == 0 && (data[channel].status & 1) != 0) {
+            bits |= 1 << channel;
+        }
+    }
+    __osSiRelAccess();
+    *pattern = bits;
+    return ret;
+}
 
 void __osPfsRequestData(u8 cmd) {
     u8 *ptr;
