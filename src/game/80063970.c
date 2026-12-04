@@ -578,7 +578,39 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B28);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B30);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_40_trigger_box);
+typedef struct { s32 owned; u8 p4[0x14]; } WSlotT40;
+typedef struct { u8 p0[0x104]; WSlotT40 w[13]; u8 x[0x27C-0x104-13*0x18]; s32 cur; } PlayerT40;
+void levobj_40_trigger_box(LvObj02 *o, u8 init, s32 a2, PlayerT40 *p, u8 *lvl) {
+    s32 w = 0;
+    if (o->data->flag >= 0) {
+        switch (o->data->period) {
+        case 4: w = 0; break;
+        case 5: w = 1; break;
+        case 6: w = 2; break;
+        case 7: w = 3; break;
+        case 8: w = 5; break;
+        case 9: w = 6; break;
+        case 10: w = 7; break;
+        case 11: w = 8; break;
+        case 12: w = 9; break;
+        case 13: w = 10; break;
+        case 14: w = 11; break;
+        case 15: w = 12; break;
+        case 18: w = 4; break;
+        }
+        if (w == 11) {
+            if (p->cur != w) {
+                trigger_fire(lvl + 0x174, o->data->flag, 1, lvl);
+            } else {
+                trigger_fire(lvl + 0x174, o->data->flag, 0, lvl);
+            }
+        } else if (p->w[w].owned == 0 || p->cur != w) {
+            trigger_fire(lvl + 0x174, o->data->flag, 1, lvl);
+        } else {
+            trigger_fire(lvl + 0x174, o->data->flag, 0, lvl);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_42_collider);
 
