@@ -21,8 +21,8 @@ s32 texanim_set_b(s32, s32);                        /* extern */
 void *texanim_build(void *, s32);                   /* extern */
 M2C_UNK texanim_alloc(void *, s32);                 /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
-s32 levobj_data_relocate(M2C_UNK *);                       /* extern */
-M2C_UNK levobj_data_count(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
+s32 rle_read_byte(M2C_UNK *);                       /* extern */
+M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
 s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
 M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
 M2C_UNK sfx_play_obj(u8 *, u16, void *, M2C_UNK);  /* extern */
@@ -3619,7 +3619,7 @@ void level_load_objects_data(void *arg0, s32 arg1) {
     void *temp_v1;
 
     temp_s0 = arg1 * 0x68;
-    levobj_data_count(&sp10, *(&D_800A8A48 + temp_s0), 0x7530, 0xFF);
+    rle_init(&sp10, *(&D_800A8A48 + temp_s0), 0x7530, 0xFF);
     var_s5 = 0;
     if ((s32) M2C_FIELD(arg0, u16 *, 8) > 0) {
         var_s4 = 0;
@@ -3660,7 +3660,7 @@ void level_load_objects_data(void *arg0, s32 arg1) {
                     var_s0_2 = 0;
                     if ((*M2C_FIELD(temp_s1, u16 **, 8) & 0x3FF) > 0) {
                         do {
-                            temp_a0_3 = (levobj_data_relocate(&sp10) & 0xFF) * 3;
+                            temp_a0_3 = (rle_read_byte(&sp10) & 0xFF) * 3;
                             temp_a2_2 = var_s0_2 * 0x10;
                             temp_a1_2 = temp_a2_2 + M2C_FIELD(temp_s1, s32 *, 0x18);
                             M2C_FIELD(temp_a1_2, u8 *, 0xC) = (u8) *(temp_a0_3 + *(&D_800A8A4C + temp_s0));

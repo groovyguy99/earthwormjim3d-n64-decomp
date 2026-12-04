@@ -1,5 +1,34 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/80071720", levobj_data_relocate);
+typedef struct { u8 *src; s32 len; s32 outLen; u8 run; u8 val; u8 pE[2]; s32 pos; u8 esc; } RleState;
+s32 rle_read_byte(RleState *st) {
+    u8 c;
+    if (st == NULL || st->src == NULL) {
+        return 0;
+    }
+    if (st->len == 0 || st->len < st->pos) {
+        return 0;
+    }
+    if (st->run) {
+        if (--st->val == 0) {
+            c = st->src[st->pos];
+            st->run = 0;
+            st->pos++;
+        } else {
+            c = st->src[st->pos];
+        }
+    } else {
+        c = st->src[st->pos];
+        if (c == st->esc) {
+            st->run = 1;
+            st->val = st->src[st->pos + 1] - 1;
+            st->pos += 2;
+            c = st->src[st->pos];
+        } else {
+            st->pos++;
+        }
+    }
+    return c;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80071720", levobj_data_count);
+INCLUDE_ASM("asm/nonmatchings/game/80071720", rle_init);

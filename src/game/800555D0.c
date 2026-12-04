@@ -43,8 +43,8 @@ s32 texanim_set_b(s32, s32);                        /* extern */
 void *texanim_build(void *, s32);                   /* extern */
 M2C_UNK texanim_alloc(void *, s32);                 /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
-s32 levobj_data_relocate(M2C_UNK *);                       /* extern */
-M2C_UNK levobj_data_count(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
+s32 rle_read_byte(M2C_UNK *);                       /* extern */
+M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
 s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
 M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
 M2C_UNK sfx_play_obj(u8 *, u16, void *, M2C_UNK);  /* extern */
