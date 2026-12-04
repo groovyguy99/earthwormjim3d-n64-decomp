@@ -369,7 +369,17 @@ void levobj_1C_nop(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_activate_switch);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_21_sound_zone);
+void levobj_21_sound_zone(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+    LvSfxData *d = o->data;
+    if (d->flag >= 0) {
+        if (*(u8 *)(d->flag * 8 + *(u8 **)(lvl + 0x178)) == 1) {
+            D_800E9CF0 = d->period;
+            sfx_play_loop(&D_800D3720, 0x10E, 0x7F, 0x64, o, 3);
+        } else {
+            sfx_play_obj(&D_800D3720, 0x10E, o, 3);
+        }
+    }
+}
 
 void levobj_22_nop(void) {
 }
