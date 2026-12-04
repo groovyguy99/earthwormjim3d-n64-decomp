@@ -418,7 +418,29 @@ void levobj_2C_controller_proxy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4
 void levobj_2D_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_2E_fader);
+typedef struct { u8 *def; u8 p4[0xA6]; u16 hp; u8 pAC[0x14]; } LvEnt;
+void levobj_2E_fader(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+    s32 i;
+    s32 cnt = 0;
+    LvSfxData *d;
+    s16 flag;
+    LvEnt *e;
+    for (i = 0; i < *(s32 *)(lvl + 0x15C); i++) {
+        e = (LvEnt *)(((s32 *)(lvl + 0x10C))[i] * sizeof(LvEnt) + *(s32 *)(lvl + 0x108));
+        if (*(u16 *)(*(u8 **)(e->def + 0xD8) + 0x110E) == 0x4F) {
+            cnt += e->hp == 0;
+        }
+    }
+    d = o->data;
+    flag = d->flag;
+    if (flag >= 0) {
+        if (cnt >= d->period) {
+            *(u8 *)((flag << 3) + *(s32 *)(lvl + 0x178)) = 1;
+        } else {
+            *(u8 *)((flag << 3) + *(s32 *)(lvl + 0x178)) = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_2F_random_spawner);
 
