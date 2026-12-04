@@ -40,7 +40,7 @@ M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK player_respawn(void *, f32);                 /* extern */
 M2C_UNK player_set_weapon(void *, s16);                 /* extern */
-s32 player_collect_item(void *, s16);                     /* extern */
+s32 player_collect_item(void *, s16);
 M2C_UNK player_die(void *, M2C_UNK);             /* extern */
 M2C_UNK player_get_input_dir(void *, void *);              /* extern */
 M2C_UNK player_end_jump(void *);                      /* extern */
@@ -250,7 +250,7 @@ void levobj_24_nop(void) {
 }
 
 void levobj_play_sfx();
-typedef struct { u16 x0; u16 period; u8 p4[6]; u16 count; u8 pC[2]; s16 flag; } LvSfxData;
+typedef struct { u16 x0; u16 period; u16 x4; u8 p6[4]; u16 count; u8 pC[2]; s16 flag; } LvSfxData;
 typedef struct { u8 pad[0x1C]; LvSfxData *data; } LvObj02;
 void levobj_02_sfx_emitter(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     LvSfxData *d;
@@ -475,7 +475,24 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_38_camera_mtx);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3B_model_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3A_health_pickup);
+void levobj_3A_health_pickup(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
+    LvSfxData *d;
+    *(u16 *)((u8 *)o + 0xC8) &= ~4;
+    if (init) {
+        if ((u32)(*(s32 *)(pl + 0x2F0) - 0x10) >= 2) {
+            if ((u8)player_collect_item(pl, -o->data->period)) {
+                ((void (*)(void *, f32, f32, f32))player_play_sfx)(pl, 0.0f, 2.0f, 0.0f);
+            }
+        }
+    } else {
+        o->data->count++;
+        d = o->data;
+        if (d->count >= d->x4 + 1) {
+            d->count = 0;
+            levobj_play_sfx(o);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3C_face_camera);
 
