@@ -249,7 +249,25 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_01_pickup);
 void levobj_24_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_02_sfx_emitter);
+void levobj_play_sfx();
+typedef struct { u16 x0; u16 period; u8 p4[6]; u16 count; u8 pC[2]; s16 flag; } LvSfxData;
+typedef struct { u8 pad[0x1C]; LvSfxData *data; } LvObj02;
+void levobj_02_sfx_emitter(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+    LvSfxData *d;
+    s16 flag;
+    if (init == 0) {
+        d = o->data;
+        flag = d->flag;
+        if (flag == -1 || *(u8 *)(flag * 8 + *(u8 **)(lvl + 0x178)) == 1) {
+            d->count++;
+            d = o->data;
+            if (d->count >= d->period + 1) {
+                d->count = 0;
+                levobj_play_sfx(o, d);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_05_ammo_pickup);
 
