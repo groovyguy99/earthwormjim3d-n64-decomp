@@ -696,7 +696,32 @@ void levobj_56_collider_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     ((void (*)(s32, s32, s32, s32, s32))levobj_42_collider)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_58_level_flag);
+typedef struct { u8 p0[8]; u16 fade; u8 pA[4]; s16 flag; } LvFadeData;
+typedef struct { u8 pad[0xC]; u8 r; u8 g; u8 b; } LvColor;
+typedef struct { u8 pad[0x18]; LvColor *col; LvFadeData *data; } LvObjFade;
+void levobj_58_level_flag(LvObjFade *o, u8 init, s32 a2) {
+    LvFadeData *d;
+    s16 flag = o->data->flag;
+    if (flag != -1 && ((init == 1) & (a2 != 0)) == 0) {
+        if (init) {
+            *(u8 *)((flag << 3) + *(s32 *)(D_800AF154 + 0x178)) = 1;
+        }
+        d = o->data;
+        if (*(u8 *)((d->flag << 3) + *(s32 *)(D_800AF154 + 0x178)) == 1) {
+            d->fade += 10;
+            if (o->data->fade >= 0x100) {
+                o->data->fade = 0xFF;
+            }
+        } else if (d->fade >= 0x1F) {
+            d->fade -= 0x1E;
+        } else {
+            d->fade = 0;
+        }
+        o->col->r = 0xFF;
+        o->col->g = 0xFF - *((u8 *)o->data + 9);
+        o->col->b = 0xFF - *((u8 *)o->data + 9);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_59_rumble_sign);
 
