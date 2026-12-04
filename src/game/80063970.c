@@ -796,14 +796,44 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C5C);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5A_npc_walker);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5B_proximity_a);
+typedef struct { u8 p0[6]; u16 radius; u16 fired; u8 pA[4]; s16 flag2; s16 flag; } LvProxData;
+typedef struct { u8 pad[0x1C]; LvProxData *data; u8 p20[0x80]; f32 x; f32 y; f32 z; } LvObjX;
+void levobj_5B_proximity_a(LvObjX *o, u8 init, s32 a2, u8 *p) {
+    f32 d[3];
+    f32 dist;
+    s16 f;
+    if (o->data->radius == 0) {
+        o->data->radius = 30;
+    }
+    d[0] = o->x / 8.0f - *(f32 *)(p + 0x30);
+    d[1] = o->y / 8.0f - *(f32 *)(p + 0x34);
+    d[2] = o->z / 8.0f - *(f32 *)(p + 0x38);
+    dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    dist = __builtin_fsqrt(dist);
+    if (!(o->data->radius < dist)) {
+        f = o->data->flag;
+        if (f >= 0) {
+            if (o->data->fired == 0) {
+                trigger_fire((u8 *)D_800AF154 + 0x174, f, 1, D_800AF154);
+                o->data->fired = 1;
+            } else if (D_800D40EC & 0x8000) {
+                trigger_fire((u8 *)D_800AF154 + 0x174, f, 1, D_800AF154);
+            } else {
+                return;
+            }
+        }
+        if (D_800D40EC & 0x8000) {
+            trigger_fire((u8 *)D_800AF154 + 0x174, o->data->flag2, 1, D_800AF154);
+        }
+    }
+}
 
-typedef struct { u8 p0[6]; u16 radius; u8 p8[8]; s16 trig; } LvProxData;
-typedef struct { u8 pad[0x1C]; LvProxData *data; u8 p20[0x80]; f32 x; f32 y; f32 z; } LvObjP;
+typedef struct { u8 p0[6]; u16 radius; u8 p8[8]; s16 trig; } LvProxDataA;
+typedef struct { u8 pad[0x1C]; LvProxDataA *data; u8 p20[0x80]; f32 x; f32 y; f32 z; } LvObjP;
 void levobj_61_proximity_b(LvObjP *o, u8 init, s32 a2, u8 *pl) {
     f32 d[3];
     f32 dist;
-    LvProxData *p;
+    LvProxDataA *p;
     s16 t;
     if (o->data->radius == 0) {
         o->data->radius = 30;
