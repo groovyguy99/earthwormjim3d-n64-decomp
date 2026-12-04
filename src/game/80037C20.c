@@ -80,9 +80,21 @@ void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", mtxf_scale_rot_a);
+f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z) {
+    f32 w = x * m[0][3] + y * m[1][3] + z * m[2][3] + m[3][3];
+    if (w == 0.0f) {
+        return 0.0f;
+    }
+    return (x * m[0][0] + y * m[1][0] + z * m[2][0] + m[3][0]) / __builtin_fabs(w);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", mtxf_scale_rot_b);
+f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z) {
+    f32 w = x * m[0][3] + y * m[1][3] + z * m[2][3] + m[3][3];
+    if (w == 0.0f) {
+        return 0.0f;
+    }
+    return (x * m[0][1] + y * m[1][1] + z * m[2][1] + m[3][1]) / __builtin_fabs(w);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_surface);
 

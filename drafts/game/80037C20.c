@@ -294,8 +294,8 @@ void camera_follow_update(void *arg0, void *arg1) {
 
 void *model_table_lookup(M2C_UNK);                       /* extern */
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-f32 mtxf_scale_rot_a(s32, f32, s32, f32);              /* extern */
-f32 mtxf_scale_rot_b(s32, f32, s32, f32);              /* extern */
+f32 mtxf_project_x(s32, f32, s32, f32);              /* extern */
+f32 mtxf_project_y(s32, f32, s32, f32);              /* extern */
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, s32, void *, M2C_UNK *); /* extern */
@@ -353,8 +353,8 @@ void obj_draw_model(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32
             sp58 = ((temp_v1_3 & 0xFF80) + 0x180) | (temp_v1_3 & 0x7F);
         }
         if (!(M2C_FIELD(arg2, f32 *, 0x34) < ((M2C_FIELD(arg1, f32 *, 0xA4) / 8.0f) - 35.0f))) {
-            temp_fs0 = mtxf_scale_rot_b(arg4, M2C_BITWISE(f32, sp50) + arg5, (s32) sp54, M2C_BITWISE(f32, sp58) + arg6);
-            temp_fv0_2 = mtxf_scale_rot_b(arg4, M2C_BITWISE(f32, sp50) - arg5, (s32) sp54, M2C_BITWISE(f32, sp58) - arg6);
+            temp_fs0 = mtxf_project_y(arg4, M2C_BITWISE(f32, sp50) + arg5, (s32) sp54, M2C_BITWISE(f32, sp58) + arg6);
+            temp_fv0_2 = mtxf_project_y(arg4, M2C_BITWISE(f32, sp50) - arg5, (s32) sp54, M2C_BITWISE(f32, sp58) - arg6);
             var_v0 = 1;
             if (!(temp_fs0 > 1.0f)) {
                 var_v0 = 0;
@@ -372,9 +372,9 @@ void obj_draw_model(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32
                 if (!(temp_fv0_2 < -1.0f)) {
                     var_v1_2 = 0;
                 }
-                if (!(var_v0_2 & var_v1_2) && !(mtxf_scale_rot_a(arg4, M2C_BITWISE(f32, sp50) + arg6, (s32) sp54, M2C_BITWISE(f32, sp58) - arg5) < -1.0f)) {
+                if (!(var_v0_2 & var_v1_2) && !(mtxf_project_x(arg4, M2C_BITWISE(f32, sp50) + arg6, (s32) sp54, M2C_BITWISE(f32, sp58) - arg5) < -1.0f)) {
                     var_a3 = &sp10;
-                    if (!(mtxf_scale_rot_a(arg4, M2C_BITWISE(f32, sp50) - arg6, (s32) sp54, M2C_BITWISE(f32, sp58) + arg5) > 1.0f)) {
+                    if (!(mtxf_project_x(arg4, M2C_BITWISE(f32, sp50) - arg6, (s32) sp54, M2C_BITWISE(f32, sp58) + arg5) > 1.0f)) {
                         temp_s0 = *arg0;
                         var_a2 = arg2;
                         temp_t0 = var_a2 + 0x40;
@@ -457,7 +457,7 @@ void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
 
-f32 mtxf_scale_rot_a(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 mtxf_project_x(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 var_fv0;
 
@@ -469,7 +469,7 @@ f32 mtxf_scale_rot_a(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     return var_fv0;
 }
 
-f32 mtxf_scale_rot_b(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 mtxf_project_y(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 var_fv0;
 
