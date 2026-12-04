@@ -174,7 +174,21 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_collide);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_test);
+typedef struct { f32 y; s32 x4; u8 p8[8]; u8 hit; } WaterRes;
+typedef struct { f32 v[3]; } Vec3W;
+u8 obj_water_collide(s32, s32, s32, Vec3W *, f32 *);
+s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
+    Vec3W pos;
+    f32 h;
+    if (obj_water_collide(a0, a1, a2, &pos, &h) != 0 && r->y < h) {
+        r->hit = 1;
+        r->x4 = 0;
+        r->y = h;
+        *out = pos;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_collide_world);
 
