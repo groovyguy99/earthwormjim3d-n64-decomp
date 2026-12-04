@@ -218,7 +218,33 @@ extern u8 D_800E9FE8;
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_collide_box);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_play_sfx);
+typedef struct { u16 x0; u16 period; u16 x4; u8 p6[2]; u16 count; } LvSfxD;
+typedef struct { u8 p0[4]; s32 period; } LvDefP;
+typedef struct { u8 p0[0xE]; u16 id; } LvSndP;
+typedef struct { u8 p0[8]; LvDefP *def; LvSndP *snd; u8 p10[0xC]; LvSfxD *data; u8 p20[0x80]; f32 x; f32 y; f32 z; u8 pAC[0x1C]; u16 flags; } LvObjS;
+void levobj_play_sfx(o) LvObjS *o; {
+    f32 pos[3];
+    if (o->def->period != 0) {
+        if (o->data->count == 1) {
+            if (o->snd != NULL && o->snd->id != 0) {
+                pos[0] = o->x;
+                pos[1] = o->y;
+                pos[2] = o->z;
+                sfx_play_3d(&D_800D3720, o->snd->id, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
+            }
+            if (o->data->count == 1 && o->data->period == 0x1D && (o->flags & 1)) {
+                pos[0] = o->x;
+                pos[1] = o->y;
+                pos[2] = o->z;
+                sfx_play_3d(&D_800D3720, 0xCF, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
+            }
+        }
+        o->data->count++;
+        if (o->data->count == o->def->period + 1) {
+            o->data->count = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_spawn_sparks);
 
