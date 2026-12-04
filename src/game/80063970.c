@@ -372,7 +372,53 @@ void levobj_12_nop(void) {
 void levobj_14_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_16_scaler);
+typedef struct { u8 p0[2]; u16 period; u8 p4[4]; u16 timer; u16 cool; } LvScaleData;
+typedef struct { u8 p0[8]; f32 scale; } LvScaleBase;
+typedef struct { u8 p0[0x84]; f32 scale; u8 p88[8]; s32 x90; u8 p94[8]; LvScaleBase *base; } LvScaleModel;
+typedef struct { u8 p0[0x10]; LvScaleModel *model; u8 p14[8]; LvScaleData *data; } LvObj16;
+typedef struct { u8 p0[0xE]; u16 standing; } LvStandP;
+typedef struct { u8 b[0xD0]; } LvObjSlot;
+typedef struct { u8 p0[0xC]; LvObjSlot *objs; } LvList16;
+void levobj_16_scaler(LvObj16 *o, u8 init, LvStandP *p, s32 a3, LvList16 *lvl) {
+    f32 t;
+    u16 cnt, per;
+    if (o->model != NULL) {
+        o->model->x90 = 0;
+        if (o->data->timer != 0) {
+            o->data->timer++;
+            cnt = o->data->timer;
+            per = o->data->period;
+            if (cnt < per) {
+                t = (f32)cnt / (f32)per;
+            } else {
+                t = (f32)(per * 2 - cnt) / (f32)per;
+                if (cnt == per * 2) {
+                    o->data->timer = 0;
+                }
+            }
+            if (t < 0.5f) {
+                t = 2.0f * (t * t);
+            } else {
+                t = 1.0f - 2.0f * ((1.0f - t) * (1.0f - t));
+            }
+            o->model->scale = o->model->base->scale * t;
+            return;
+        }
+        o->model->scale = 0.0f;
+        if (!init || p == NULL || p->standing == 0 || &lvl->objs[p->standing - 1] != (LvObjSlot *)o) {
+            if (o->data->cool != 0) {
+                o->data->cool--;
+            }
+        } else {
+            if (o->data->cool != 0) {
+                o->data->cool = 10;
+                return;
+            }
+            o->data->cool = 10;
+            o->data->timer = 1;
+        }
+    }
+}
 
 void levobj_1A_cheat_toggle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
     s16 idx;
