@@ -2,7 +2,7 @@
 
 #include "m2c_macros.h"
 s32 __osPfsSelectBank(void *, s32);                     /* extern */
-s32 __osContRamRead(s32, s32, u16, u8 *);             /* extern */
+s32 __osContRamRead(void *, s32, u16, u8 *);             /* extern */
 s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
 M2C_UNK bcopy(u8 *, u8 *, M2C_UNK);         /* extern */
 s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
@@ -39,12 +39,104 @@ s32 __osIdCheckSum(u16 *arg0, u16 *arg1, u16 *arg2) {
     return 0;
 }
 
+typedef struct {
+    s32 status;
+    void *queue;
+    s32 channel;
+    u8 id[32];
+    u8 label[32];
+    s32 version;
+    s32 dir_size;
+    s32 inode_table;
+    s32 minode_table;
+    s32 dir_table;
+    s32 inode_start_page;
+    u8 banks;
+    u8 activebank;
+} OSPfsL;
 INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osRepairPackId);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osCheckPackId);
+static __inline__ void __osIdCheckSumI(u16 *ptr, u16 *csum, u16 *icsum) {
+    u16 data;
+    u32 j;
+    *icsum = 0;
+    *csum = 0;
+    for (j = 0; j < 28; j += 2) {
+        data = *(u16 *)((u8 *)ptr + j);
+        *csum += data;
+        *icsum += ~data;
+    }
+}
+typedef struct { u32 repaired; u32 random; u64 serial_mid; u64 serial_low; u16 deviceid; u8 banks; u8 version; u16 checksum; u16 inverted_checksum; } OSPackIdL;
+s32 __osCheckPackId(OSPfsL *pfs, OSPackIdL *temp) {
+    u16 index[4];
+    u16 sum;
+    u16 isum;
+    s32 i;
+    s32 j;
+    s32 ret = 0;
+    if (pfs->activebank != 0) {
+        ret = __osPfsSelectBank(pfs, 0);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    index[0] = 1;
+    index[1] = 3;
+    index[2] = 4;
+    index[3] = 6;
+    for (i = 1; i < 4; i++) {
+        ret = __osContRamRead(pfs->queue, pfs->channel, index[i], (u8 *)temp);
+        if (ret != 0) {
+            return ret;
+        }
+        __osIdCheckSumI((u16 *)temp, &sum, &isum);
+        if (temp->checksum == sum && temp->inverted_checksum == isum) {
+            break;
+        }
+    }
+    if (i == 4) {
+        return 10;
+    }
+    for (j = 0; j < 4; j++) {
+        if (j != i) {
+            ret = __osContRamWrite(pfs->queue, pfs->channel, index[j], (u8 *)temp, 1);
+            if (ret != 0) {
+                return ret;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osGetId);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osCheckId);
+s32 __osCheckId(OSPfsL *pfs) {
+    u8 temp[32];
+    s32 ret;
+    if (pfs->activebank != 0) {
+        ret = __osPfsSelectBank(pfs, 0);
+        if (ret == 2) {
+            ret = __osPfsSelectBank(pfs, 0);
+        }
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    ret = __osContRamRead(pfs->queue, pfs->channel, 1, temp);
+    if (ret != 0) {
+        if (ret != 2) {
+            return ret;
+        }
+        ret = __osContRamRead(pfs->queue, pfs->channel, 1, temp);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    if (bcmp(pfs->id, temp, 32) != 0) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009CE90", __osPfsReadWriteFile);
