@@ -395,7 +395,28 @@ int mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4)
   *((f32 *) (((s8 *) arg0) + 0)) = 1.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_look_dir);
+typedef struct { f32 x, y, z; } Vec3LD;
+void mtxf_look_dir(f32 m[4][4], Vec3LD *dir) {
+    Vec3LD side;
+    Vec3LD up;
+    Vec3LD fwd;
+    fwd = *dir;
+    vec3_normalize((f32 *)&fwd);
+    m[2][0] = -fwd.x;
+    m[2][1] = -fwd.y;
+    m[2][2] = -fwd.z;
+    side.x = -dir->z;
+    side.y = 0.0f;
+    side.z = dir->x;
+    vec3_normalize((f32 *)&side);
+    m[0][0] = side.x;
+    m[0][1] = 0.0f;
+    m[0][2] = side.z;
+    vec3_cross((f32 *)&up, (f32 *)&side, (f32 *)&fwd);
+    m[1][0] = up.x;
+    m[1][1] = up.y;
+    m[1][2] = up.z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_rotate_y);
 
