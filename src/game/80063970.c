@@ -733,7 +733,29 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5A_npc_walker);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5B_proximity_a);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_61_proximity_b);
+typedef struct { u8 p0[6]; u16 radius; u8 p8[8]; s16 trig; } LvProxData;
+typedef struct { u8 pad[0x1C]; LvProxData *data; u8 p20[0x80]; f32 x; f32 y; f32 z; } LvObjP;
+void levobj_61_proximity_b(LvObjP *o, u8 init, s32 a2, u8 *pl) {
+    f32 d[3];
+    f32 dist;
+    LvProxData *p;
+    s16 t;
+    if (o->data->radius == 0) {
+        o->data->radius = 30;
+    }
+    d[0] = o->x / 8.0f - *(f32 *)(pl + 0x30);
+    d[1] = o->y / 8.0f - *(f32 *)(pl + 0x34);
+    d[2] = o->z / 8.0f - *(f32 *)(pl + 0x38);
+    dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    dist = __builtin_fsqrt(dist);
+    p = o->data;
+    if (!(p->radius < dist)) {
+        t = p->trig;
+        if (t >= 0) {
+            trigger_fire(D_800AF154 + 0x174, t, 1, D_800AF154);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5C_enemy_spawner);
 
