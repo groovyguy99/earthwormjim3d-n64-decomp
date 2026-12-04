@@ -447,7 +447,29 @@ s32 mtx_get_elem(s32 arg0, u32 arg1) {
     return var_v1 | var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_set_elem_f);
+typedef struct { s32 m[4][4]; } MtxL;
+void mtx_set_elem_f(MtxL *m, u32 i, f32 v) {
+    MtxL *mtx = m;
+    s32 mask;
+    s32 ip;
+    s32 fp;
+    s32 *p;
+    mask = 0xFFFF0000;
+    if (i & 1) {
+        mask = 0xFFFF;
+    }
+    ip = (s32)v;
+    if (v < 0.0f && v - (f32)ip != 0.0f) {
+        ip--;
+    }
+    fp = (s32)((v - (f32)ip) * 65536.0f);
+    if (!(i & 1)) {
+        ip <<= 16;
+        fp <<= 16;
+    }
+    mtx->m[0][i >> 1] = (mtx->m[0][i >> 1] & ~mask) | (ip & mask);
+    mtx->m[2][i >> 1] = (mtx->m[2][i >> 1] & ~mask) | (fp & mask);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_set_elem);
 
