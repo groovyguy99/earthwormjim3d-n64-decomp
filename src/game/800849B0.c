@@ -522,7 +522,32 @@ void mtx_get_translate(void *arg0, void *arg1)
   *((s32 *) (((s8 *) arg1) + 8)) = (s32) (((*((s32 *) (((s8 *) arg0) + 0x1C))) & 0xFFFF0000) | (((u32) new_var2) >> 0x10));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_set_translate_f);
+static __inline__ void set_elem_f_i(MtxL *m, u32 i, f32 v) {
+    MtxL *mtx = m;
+    s32 mask;
+    s32 ip;
+    s32 fp;
+    mask = 0xFFFF0000;
+    if (i & 1) {
+        mask = 0xFFFF;
+    }
+    ip = (s32)v;
+    if (v < 0.0f && v - (f32)ip != 0.0f) {
+        ip--;
+    }
+    fp = (s32)((v - (f32)ip) * 65536.0f);
+    if (!(i & 1)) {
+        ip <<= 16;
+        fp <<= 16;
+    }
+    mtx->m[0][i >> 1] = (mtx->m[0][i >> 1] & ~mask) | (ip & mask);
+    mtx->m[2][i >> 1] = (mtx->m[2][i >> 1] & ~mask) | (fp & mask);
+}
+void mtx_set_translate_f(MtxL *m, f32 *v) {
+    set_elem_f_i(m, 12, v[0]);
+    set_elem_f_i(m, 13, v[1]);
+    set_elem_f_i(m, 14, v[2]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_set_translate);
 
