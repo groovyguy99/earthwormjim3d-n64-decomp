@@ -55,4 +55,35 @@ s32 trigger_get_flag(s16 arg0) {
     return *(u8 *)(arg0 * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_init_all);
+void levobj_update_all(void *, void *);
+typedef struct LvObjI { u8 p0[0x10]; struct LvObjI *link; u8 p14[0x6C]; f32 x80; u8 p84[8]; f32 x8C; f32 x90; u8 p94[0x1C]; f32 xB0; f32 xB4; f32 xB8; u8 pBC[0xE]; s16 xCA; u8 xCC; u8 pCD[2]; u8 xCF; u8 pD0[2]; u8 xD2; } LvObjI;
+typedef struct { u8 p0[0x16C]; u32 count; LvObjI **objs; u8 p174[0xC8]; s32 x23C; f32 x240; s32 x244; f32 x248; f32 x24C; } LvLevelI;
+void levobj_init_all(LvLevelI *lvl) {
+    u32 i;
+    LvObjI *o;
+    s32 pad[2];
+    lvl->x23C = 0;
+    lvl->x244 = 0;
+    lvl->x24C = 0.0f;
+    lvl->x240 = 0.01f;
+    lvl->x248 = 0.01f;
+    i = 0;
+    if (lvl->count != 0) {
+        f32 z = lvl->x24C;
+        do {
+            o = lvl->objs[i]->link;
+            o->xB0 = o->xB4 = o->xB8 = z;
+            o->xD2 = 0;
+            o->xCA = -1;
+            o->xCF = 0;
+            o->x90 = o->x80 = o->x8C = z;
+            o->xCC |= 1;
+            lvl->objs[i]->xCC |= 8;
+            i++;
+        } while (i < lvl->count);
+    }
+    levobj_update_all(lvl, D_800AF148);
+    for (i = 0; i < lvl->count; i++) {
+        lvl->objs[i]->xCC |= 8;
+    }
+}
