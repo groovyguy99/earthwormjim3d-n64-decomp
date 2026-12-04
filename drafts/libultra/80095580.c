@@ -8,19 +8,19 @@ void __osPackReadData();                               /* static */
 extern s8 D_800D4130;
 extern s32 D_800D416C;
 extern u8 D_800E016C;
-extern u8 D_800E0D68;
+extern u8 __osContLastCmd;
 
 s32 osContStartReadData(s32 arg0) {
     s32 temp_v0;
 
     __osSiGetAccess();
-    if (D_800E0D68 != 1) {
+    if (__osContLastCmd != 1) {
         __osPackReadData();
         __osSiRawStartDma(1, &D_800D4130);
         osRecvMesg(arg0, 0, 1);
     }
     temp_v0 = __osSiRawStartDma(0, &D_800D4130);
-    D_800E0D68 = 1;
+    __osContLastCmd = 1;
     __osSiRelAccess();
     return temp_v0;
 }

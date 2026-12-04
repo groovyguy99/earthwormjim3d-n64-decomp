@@ -4,7 +4,7 @@
 
 extern u32 __osProbeTLB(void *);
 extern u8 D_800E016C;
-extern u8 D_800E0D68;
+extern u8 __osContLastCmd;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
 
@@ -15,7 +15,7 @@ s32 osContSetCh(u8 ch) {
     } else {
         D_800E016C = ch;
     }
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     __osSiRelAccess();
     return 0;
 }

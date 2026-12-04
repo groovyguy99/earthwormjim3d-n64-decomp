@@ -4,7 +4,7 @@ M2C_UNK __osSiGetAccess();                            /* extern */
 M2C_UNK __osSiRelAccess();                            /* extern */
 s32 __osProbeTLB();                                /* extern */
 extern s8 D_800E016C;
-extern s8 D_800E0D68;
+extern s8 __osContLastCmd;
 
 s32 osContSetCh(s8 arg0) {
     __osSiGetAccess();
@@ -13,7 +13,7 @@ s32 osContSetCh(s8 arg0) {
     } else {
         D_800E016C = arg0;
     }
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     __osSiRelAccess();
     return 0;
 }

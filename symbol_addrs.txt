@@ -1334,3 +1334,6 @@ asset_stream_update = 0x80080E20; // type:func
 __osPfsInodeCache = 0x800E9818; // type:data
 __osPfsInodeCacheBank = 0x800B0C94; // type:data
 __osPfsInodeCacheChannel = 0x800B0C90; // type:data
+__osPfsPifRam = 0x800E9D50; // type:data
+__osContLastCmd = 0x800E0D68; // type:data
+__osPfsLastChannel = 0x800B0A50; // type:data

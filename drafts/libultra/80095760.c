@@ -13,7 +13,7 @@ extern M2C_UNK D_800D4130;
 extern s32 D_800D4168;
 extern s32 D_800D416C;
 extern u8 D_800E016C;
-extern s8 D_800E0D68;
+extern s8 __osContLastCmd;
 extern M2C_UNK D_800E0D6C;
 extern M2C_UNK D_800EA3B8;
 
@@ -50,7 +50,7 @@ block_6:
     temp_s0 = __osSiRawStartDma(0, &D_800D4130);
     osRecvMesg(arg0, &sp58, 1);
     __osContGetInitData(arg1, arg2);
-    D_800E0D68 = 0;
+    __osContLastCmd = 0;
     __osSiCreateAccessQueue();
     osCreateMesgQueue(&D_800EA3B8, &D_800E0D6C, 1);
     return temp_s0;

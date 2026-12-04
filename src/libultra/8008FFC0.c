@@ -4,7 +4,7 @@ extern EepPifRam2 D_800E0260;
 
 typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } ErFmt;
 typedef struct { u16 type; u8 status; u8 errno; } ErStatus;
-extern u8 D_800E0D68;
+extern u8 __osContLastCmd;
 extern void __osSiGetAccess(void);
 extern void __osSiRelAccess(void);
 extern s32 __osEepStatus();
@@ -46,7 +46,7 @@ s32 osEepromRead(void *mq, u8 address, u8 *buffer) {
     ret = __osSiRawStartDma(1, &D_800E0260);
     osRecvMesg(mq, 0, 1);
     ret = __osSiRawStartDma(0, &D_800E0260);
-    D_800E0D68 = 4;
+    __osContLastCmd = 4;
     osRecvMesg(mq, 0, 1);
     for (i = 0; i < 4; i++) {
         ptr++;
@@ -119,7 +119,7 @@ s32 osEepromWrite(void *mq, u8 address, u8 *buffer) {
     ret = __osSiRawStartDma(1, &D_800E0260);
     osRecvMesg(mq, 0, 1);
     ret = __osSiRawStartDma(0, &D_800E0260);
-    D_800E0D68 = 5;
+    __osContLastCmd = 5;
     osRecvMesg(mq, 0, 1);
     ptr += 4;
     eepromformat = *(EwFmt *)ptr;
@@ -180,7 +180,7 @@ s32 __osEepStatus(void *mq, EsStatus *data) {
     *ptr = 0xFE;
     ret = __osSiRawStartDma(1, &D_800E0260);
     osRecvMesg(mq, 0, 1);
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     ret = __osSiRawStartDma(0, &D_800E0260);
     osRecvMesg(mq, 0, 1);
     if (ret != 0) {

@@ -3,8 +3,8 @@
 typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; } ContReqShort;
 typedef struct { u16 type; u8 status; u8 errno; } PfsContStatus;
 typedef struct { u32 ramarray[15]; u32 pifstatus; } PfsPifRam;
-extern PfsPifRam D_800E9D50;
-extern u8 D_800E0D68;
+extern PfsPifRam __osPfsPifRam;
+extern u8 __osContLastCmd;
 extern u8 D_800E016C;
 extern u8 __osPfsInodeCacheBank;
 extern void __osPfsRequestOneChannel(s32, u8);
@@ -18,9 +18,9 @@ s32 __osPfsGetStatus(void *queue, s32 channel) {
     PfsContStatus data;
     __osPfsInodeCacheBank = 0xFA;
     __osPfsRequestOneChannel(channel, 0);
-    ret = __osSiRawStartDma(1, &D_800E9D50);
+    ret = __osSiRawStartDma(1, &__osPfsPifRam);
     osRecvMesg(queue, &dummy, 1);
-    ret = __osSiRawStartDma(0, &D_800E9D50);
+    ret = __osSiRawStartDma(0, &__osPfsPifRam);
     osRecvMesg(queue, &dummy, 1);
     __osPfsGetOneChannelData(channel, &data);
     if ((data.status & 1) && (data.status & 2)) {
@@ -39,9 +39,9 @@ void __osPfsRequestOneChannel(s32 channel, u8 cmd) {
     u8 *ptr;
     ContReqShort requestformat;
     s32 i;
-    D_800E0D68 = 0xFE;
-    D_800E9D50.pifstatus = 1;
-    ptr = (u8 *)&D_800E9D50;
+    __osContLastCmd = 0xFE;
+    __osPfsPifRam.pifstatus = 1;
+    ptr = (u8 *)&__osPfsPifRam;
     requestformat.txsize = 1;
     requestformat.rxsize = 3;
     requestformat.cmd = cmd;
@@ -57,7 +57,7 @@ void __osPfsRequestOneChannel(s32 channel, u8 cmd) {
 }
 
 void __osPfsGetOneChannelData(s32 channel, PfsContStatus *data) {
-    u8 *ptr = (u8 *)&D_800E9D50;
+    u8 *ptr = (u8 *)&__osPfsPifRam;
     ContReqShort requestformat;
     s32 i;
     for (i = 0; i < channel; i++) {

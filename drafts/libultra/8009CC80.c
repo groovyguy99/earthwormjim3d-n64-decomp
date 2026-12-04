@@ -5,8 +5,8 @@ s32 __osSiRawStartDma(M2C_UNK, M2C_UNK *);              /* extern */
 void __osPfsRequestOneChannel(s32 arg0, s8 arg1);              /* static */
 void __osPfsGetOneChannelData(s32 arg0, M2C_UNK *arg1);        /* static */
 extern s8 __osPfsInodeCacheBank;
-extern s8 D_800E0D68;
-extern M2C_UNK D_800E9D50;
+extern s8 __osContLastCmd;
+extern M2C_UNK __osPfsPifRam;
 extern s32 D_800E9D8C;
 
 s32 __osPfsGetStatus(s32 arg0, s32 arg1) {
@@ -17,9 +17,9 @@ s32 __osPfsGetStatus(s32 arg0, s32 arg1) {
 
     __osPfsInodeCacheBank = 0xFA;
     __osPfsRequestOneChannel(arg1, 0);
-    __osSiRawStartDma(1, &D_800E9D50);
+    __osSiRawStartDma(1, &__osPfsPifRam);
     osRecvMesg(arg0, &sp18, 1);
-    temp_s0 = __osSiRawStartDma(0, &D_800E9D50);
+    temp_s0 = __osSiRawStartDma(0, &__osPfsPifRam);
     osRecvMesg(arg0, &sp18, 1);
     __osPfsGetOneChannelData(arg1, &sp10);
     if (!(sp12 & 1) || (var_v0 = 2, ((sp12 & 2) == 0))) {
@@ -48,7 +48,7 @@ void __osPfsRequestOneChannel(s32 arg0, s8 arg1) {
 
     var_a2 = &D_800E9D8C - 0x3C;
     var_a3 = 0;
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     D_800E9D8C = 1;
     sp0 = 1;
     sp1 = 3;
@@ -77,7 +77,7 @@ void __osPfsGetOneChannelData(s32 arg0, M2C_UNK *arg1) {
     s32 var_v1;
     u32 temp_v0;
 
-    var_a2 = &D_800E9D50;
+    var_a2 = &__osPfsPifRam;
     var_v1 = 0;
     if (arg0 > 0) {
         do {

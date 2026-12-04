@@ -4,8 +4,8 @@
 typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; u8 dummy1; } PfsReqFmt;
 typedef struct { u16 type; u8 status; u8 errno; } PfsContStatus;
 typedef struct { u32 ramarray[15]; u32 pifstatus; } PfsPifRam;
-extern PfsPifRam D_800E9D50;
-extern u8 D_800E0D68;
+extern PfsPifRam __osPfsPifRam;
+extern u8 __osContLastCmd;
 extern u8 D_800E016C;
 extern s32 D_800E9D8C;
 
@@ -26,9 +26,9 @@ s32 osPfsIsPlug(void *queue, u8 *pattern) {
     __osSiGetAccess();
     do {
         __osPfsRequestData(0);
-        ret = __osSiRawStartDma(1, &D_800E9D50);
+        ret = __osSiRawStartDma(1, &__osPfsPifRam);
         osRecvMesg(queue, &dummy, 1);
-        ret = __osSiRawStartDma(0, &D_800E9D50);
+        ret = __osSiRawStartDma(0, &__osPfsPifRam);
         osRecvMesg(queue, &dummy, 1);
         __osPfsGetInitData(&bitpattern, data);
         for (channel = 0; channel < D_800E016C; channel++) {
@@ -55,9 +55,9 @@ void __osPfsRequestData(u8 cmd) {
     u8 *ptr;
     PfsReqFmt requestformat;
     s32 i;
-    D_800E0D68 = cmd;
+    __osContLastCmd = cmd;
     D_800E9D8C = 1;
-    ptr = (u8 *)&D_800E9D50;
+    ptr = (u8 *)&__osPfsPifRam;
     requestformat.dummy = 0xFF;
     requestformat.txsize = 1;
     requestformat.rxsize = 3;
@@ -78,7 +78,7 @@ void __osPfsGetInitData(u8 *pattern, PfsContStatus *data) {
     PfsReqFmt requestformat;
     s32 i;
     u8 bits = 0;
-    ptr = (u8 *)&D_800E9D50;
+    ptr = (u8 *)&__osPfsPifRam;
     for (i = 0; i < D_800E016C; i++, ptr += sizeof(PfsReqFmt), data++) {
         requestformat = *(PfsReqFmt *)ptr;
         data->errno = (requestformat.rxsize & 0xC0) >> 4;

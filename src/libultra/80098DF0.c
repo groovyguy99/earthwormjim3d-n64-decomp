@@ -4,7 +4,7 @@ typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 addrh; u8 addrl; u8 
 typedef struct { u32 ramarray[15]; u32 pifstatus; } MotPifRam;
 typedef struct { s32 status; void *queue; s32 channel; } MotPfs;
 extern MotPifRam D_800CDE30[];
-extern u8 D_800E0D68;
+extern u8 __osContLastCmd;
 extern void __osSiGetAccess(void);
 extern void __osSiRelAccess(void);
 extern s32 __osSiRawStartDma(s32, void *);
@@ -23,7 +23,7 @@ s32 __osMotorAccess(MotPfs *pfs, s32 flag) {
     for (i = 0; i < 32; i++) {
         ((RamReadFmt *)ptr)->data[i] = flag;
     }
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     __osSiRawStartDma(1, &D_800CDE30[pfs->channel]);
     osRecvMesg(pfs->queue, 0, 1);
     ret = __osSiRawStartDma(0, &D_800CDE30[pfs->channel]);

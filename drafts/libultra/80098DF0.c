@@ -9,7 +9,7 @@ s32 __osContRamRead(s32, s32, M2C_UNK, M2C_UNK *);    /* extern */
 s8 __osContAddressCrc(M2C_UNK);                          /* extern */
 extern M2C_UNK D_800CDE30;
 extern M2C_UNK D_800CDE6C;
-extern s8 D_800E0D68;
+extern s8 __osContLastCmd;
 
 s32 __osMotorAccess(void *arg0, s8 arg1) {
     s32 var_s0;
@@ -32,7 +32,7 @@ s32 __osMotorAccess(void *arg0, s8 arg1) {
         var_v1 -= 1;
         var_v0 -= 1;
     } while (var_v1 >= 0);
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     __osSiRawStartDma(1, (M2C_FIELD(arg0, s32 *, 8) << 6) + &D_800CDE30);
     osRecvMesg(M2C_FIELD(arg0, s32 *, 4), 0, 1);
     __osSiRawStartDma(0, (M2C_FIELD(arg0, s32 *, 8) << 6) + &D_800CDE30);

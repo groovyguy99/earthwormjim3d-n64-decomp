@@ -12,7 +12,7 @@ extern u8 D_800E016C;
 typedef struct { u8 pad[0x18]; } CiMQ;
 typedef struct { u8 pad[0x20]; } CiTimer;
 extern s32 D_800AF820;
-extern u8 D_800E0D68;
+extern u8 __osContLastCmd;
 extern CiMQ D_800EA3B8;
 extern void *D_800E0D6C;
 extern u64 osGetTime(void);
@@ -47,7 +47,7 @@ s32 osContInit(void *mq, u8 *bitpattern, ContStatus *data) {
     ret = __osSiRawStartDma(0, &D_800D4130);
     osRecvMesg(mq, &dummy, 1);
     __osContGetInitData(bitpattern, data);
-    D_800E0D68 = 0;
+    __osContLastCmd = 0;
     __osSiCreateAccessQueue();
     osCreateMesgQueue(&D_800EA3B8, &D_800E0D6C, 1);
     return ret;

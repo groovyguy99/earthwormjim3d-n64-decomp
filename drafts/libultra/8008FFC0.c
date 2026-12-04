@@ -9,7 +9,7 @@ void __osPackEepWriteData(s8 arg0, u8 *arg1);              /* static */
 u32 __osEepStatus(s32 arg0, u16 *arg1);             /* static */
 extern s8 D_800E0260;
 extern s32 D_800E029C;
-extern s8 D_800E0D68;
+extern s8 __osContLastCmd;
 
 u32 osEepromRead(s32 arg0, s32 arg1, u8 *arg2) {
     u16 sp10;
@@ -50,7 +50,7 @@ loop_11:
             __osSiRawStartDma(1, &D_800E0260);
             osRecvMesg(arg0, 0, 1);
             __osSiRawStartDma(0, &D_800E0260);
-            D_800E0D68 = 4;
+            __osContLastCmd = 4;
             osRecvMesg(arg0, 0, 1);
             var_v0 = 3;
             do {
@@ -133,7 +133,7 @@ loop_11:
             __osSiRawStartDma(1, &D_800E0260);
             osRecvMesg(arg0, 0, 1);
             __osSiRawStartDma(0, &D_800E0260);
-            D_800E0D68 = 5;
+            __osContLastCmd = 5;
             osRecvMesg(arg0, 0, 1);
             sp10 = M2C_UNALIGNED32(M2C_FIELD(&D_800E0260, M2C_UNK *, 4));
             sp14 = M2C_UNALIGNED32(M2C_FIELD(&D_800E0260, M2C_UNK *, 8));
@@ -230,7 +230,7 @@ u32 __osEepStatus(s32 arg0, u16 *arg1) {
     M2C_FIELD(var_a2, s8 *, 8) = 0xFE;
     __osSiRawStartDma(1, &D_800E0260, var_a2);
     osRecvMesg(arg0, 0, 1);
-    D_800E0D68 = 0xFE;
+    __osContLastCmd = 0xFE;
     temp_s0 = __osSiRawStartDma(0, &D_800E0260);
     osRecvMesg(arg0, 0, 1);
     var_v0 = temp_s0;

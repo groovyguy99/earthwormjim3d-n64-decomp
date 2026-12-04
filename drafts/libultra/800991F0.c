@@ -8,9 +8,9 @@ M2C_UNK bcopy(s8 *, s32, M2C_UNK);          /* extern */
 s32 __osContAddressCrc(u32);                             /* extern */
 s32 __osContDataCrc(s8 *);                            /* extern */
 u32 __osPfsGetStatus(s32, s32);                        /* extern */
-extern s32 D_800B0A50;
-extern u8 D_800E0D68;
-extern s8 D_800E9D50;
+extern s32 __osPfsLastChannel;
+extern u8 __osContLastCmd;
+extern s8 __osPfsPifRam;
 extern s32 D_800E9D8C;
 
 u32 __osContRamRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -29,17 +29,17 @@ u32 __osContRamRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_s6 = arg2 & 0xFFFF;
     sp1C = arg2 << 5;
 loop_1:
-    var_s0 = &D_800E9D50;
-    if (D_800E0D68 == 2) {
-        if (D_800B0A50 == arg1) {
-            var_s0 = &(&D_800E9D50)[arg1];
+    var_s0 = &__osPfsPifRam;
+    if (__osContLastCmd == 2) {
+        if (__osPfsLastChannel == arg1) {
+            var_s0 = &(&__osPfsPifRam)[arg1];
         } else {
             goto block_5;
         }
     } else {
 block_5:
-        D_800E0D68 = 2;
-        D_800B0A50 = arg1;
+        __osContLastCmd = 2;
+        __osPfsLastChannel = arg1;
         var_v1 = 0;
         if (arg1 > 0) {
             do {
@@ -58,9 +58,9 @@ block_5:
     }
     M2C_FIELD(var_s0, s8 *, 4) = (s8) (temp_s6 >> 3);
     M2C_FIELD(var_s0, s8 *, 5) = (s8) (__osContAddressCrc(temp_s6) | sp1C);
-    __osSiRawStartDma(1, &D_800E9D50);
+    __osSiRawStartDma(1, &__osPfsPifRam);
     osRecvMesg(arg0, 0, 1);
-    __osSiRawStartDma(0, &D_800E9D50);
+    __osSiRawStartDma(0, &__osPfsPifRam);
     osRecvMesg(arg0, 0, 1);
     var_s1 = (u32) (M2C_FIELD(var_s0, u8 *, 2) & 0xC0) >> 4;
     if (var_s1 != 0) {

@@ -7,8 +7,8 @@ M2C_UNK __osSiRelAccess(s32);                         /* extern */
 void __osPfsRequestData(s8 arg0);                        /* static */
 void __osPfsGetInitData(s8 *arg0, s16 *arg1);            /* static */
 extern u8 D_800E016C;
-extern s8 D_800E0D68;
-extern s8 D_800E9D50;
+extern s8 __osContLastCmd;
+extern s8 __osPfsPifRam;
 extern s32 D_800E9D8C;
 
 s32 osPfsIsPlug(s32 arg0, s8 *arg1) {
@@ -28,9 +28,9 @@ s32 osPfsIsPlug(s32 arg0, s8 *arg1) {
     __osSiGetAccess();
     do {
         __osPfsRequestData(0);
-        __osSiRawStartDma(1, &D_800E9D50);
+        __osSiRawStartDma(1, &__osPfsPifRam);
         osRecvMesg(arg0, &sp20, 1);
-        temp_s6 = __osSiRawStartDma(0, &D_800E9D50);
+        temp_s6 = __osSiRawStartDma(0, &__osPfsPifRam);
         osRecvMesg(arg0, &sp20, 1);
         __osPfsGetInitData(&sp24, &sp10);
         var_a0 = 0;
@@ -77,11 +77,11 @@ void __osPfsRequestData(s8 arg0) {
     s32 var_a2;
     s8 *var_a3;
 
-    var_a3 = &D_800E9D50;
+    var_a3 = &__osPfsPifRam;
     var_a2 = 0;
     D_800E9D8C = 1;
     sp1 = 1;
-    D_800E0D68 = arg0;
+    __osContLastCmd = arg0;
     sp0 = 0xFF;
     sp2 = 3;
     sp3 = arg0;
@@ -112,7 +112,7 @@ void __osPfsGetInitData(s8 *arg0, s16 *arg1) {
 
     var_t1 = arg1;
     var_t2 = 0;
-    var_t0 = &D_800E9D50;
+    var_t0 = &__osPfsPifRam;
     var_a3 = 0;
     if ((s32) D_800E016C > 0) {
         var_a2 = arg1 + 2;
