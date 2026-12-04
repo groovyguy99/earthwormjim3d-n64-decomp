@@ -4,7 +4,7 @@ s32 osVirtualToPhysical(M2C_UNK, u8, u8);           /* extern */
 extern M2C_UNK D_800AF520;
 extern s32 D_A4600000;
 
-s32 __osPiRawStartDma(void *arg0, s32 arg1, s32 arg2, M2C_UNK arg3, s32 arg4) {
+s32 __osEPiRawStartDma(void *arg0, s32 arg1, s32 arg2, M2C_UNK arg3, s32 arg4) {
     s32 *var_v1;
     u8 temp_a1;
     u8 temp_a1_2;

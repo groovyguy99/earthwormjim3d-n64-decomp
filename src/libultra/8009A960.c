@@ -46,7 +46,7 @@ extern s32 D_800AF508;
 extern M2C_UNK D_A0000000;
 extern s32 D_A4600000;
 
-s32 osEPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
+s32 __osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
     register u32 stat;
     stat = *(volatile u32 *)0xA4600010;
     while (stat & 3) {

@@ -36,8 +36,8 @@ extern M2C_UNK D_800CCBD0;
 extern M2C_UNK D_800CCBE8;
 extern M2C_UNK D_800E0328;
 extern s32 D_A430000C;
+extern M2C_UNK __osEPiRawStartDma;
 extern M2C_UNK __osPiRawStartDma;
-extern M2C_UNK osEPiRawStartDma;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80090590", osSetIntMask);
 

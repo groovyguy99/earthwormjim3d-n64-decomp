@@ -35,8 +35,8 @@ extern M2C_UNK D_800CCBD0;
 extern M2C_UNK D_800CCBE8;
 extern M2C_UNK D_800E0328;
 extern s32 D_A430000C;
+extern M2C_UNK __osEPiRawStartDma;
 extern M2C_UNK __osPiRawStartDma;
-extern M2C_UNK osEPiRawStartDma;
 
 s32 osSetIntMask(s32 arg0) {
     s32 var_t2;
@@ -71,8 +71,8 @@ void osCreatePiManager(s32 arg0, M2C_UNK *arg1, M2C_UNK *arg2, M2C_UNK arg3) {
         temp_v0_2 = __osDisableInt();
         D_800AF500 = 1;
         D_800AF510 = &D_800E0328;
-        D_800AF514 = &osEPiRawStartDma;
-        D_800AF518 = &__osPiRawStartDma;
+        D_800AF514 = &__osPiRawStartDma;
+        D_800AF518 = &__osEPiRawStartDma;
         D_800AF50C = &D_800CCBD0;
         D_800AF504 = &D_800CB430;
         D_800AF508 = arg1;

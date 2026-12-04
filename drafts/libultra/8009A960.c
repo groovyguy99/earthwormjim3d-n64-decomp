@@ -8,7 +8,7 @@ extern M2C_UNK D_800AF520;
 extern M2C_UNK D_A0000000;
 extern s32 D_A4600000;
 
-s32 osEPiRawStartDma(s32 arg0, s32 arg1, M2C_UNK arg2, s32 arg3) {
+s32 __osPiRawStartDma(s32 arg0, s32 arg1, M2C_UNK arg2, s32 arg3) {
     s32 *var_v1;
 
     if (*(s32 *)0xA4600010 & 3) {
