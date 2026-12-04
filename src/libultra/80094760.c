@@ -12,25 +12,106 @@ s32 _timeToSamplesNoRound();
 s32 __nextSampleTime();
 extern f64 D_800C3D70;
 extern f64 D_800C3D78;
-M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
-M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK alMainBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK alSaveNew(M2C_UNK *);                   /* extern */
-M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alSaveParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
-M2C_UNK alUnlink(M2C_UNK *);                   /* extern */
-M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
-M2C_UNK alSynAllocFX(void *, M2C_UNK, void *, s32); /* extern */
 extern void **D_800AF810;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80094760", alSynNew);
+typedef struct ALParamS { struct ALParamS *next; u8 pad[0x18]; } ALParamS;
+typedef struct { void *next; void *prev; } ALLinkS;
+typedef struct {
+    void *head;
+    ALLinkS pFreeList;
+    ALLinkS pAllocList;
+    ALLinkS pLameList;
+    s32 paramSamples;
+    s32 curSamples;
+    void *dma;
+    void *heap;
+    ALParamS *paramList;
+    void *mainBus;
+    void *auxBus;
+    void *outputFilter;
+    s32 numPVoices;
+    s32 maxAuxBusses;
+    s32 outputRate;
+    s32 maxOutSamples;
+} ALSynthS;
+typedef struct { s32 maxVVoices; s32 maxPVoices; s32 maxUpdates; s32 maxFXbusses; void *dmaproc; void *heap; s32 outputRate; u8 fxType; } ALSynConfigS;
+typedef struct { ALLinkS node; void *vvoice; void *channelKnob; u8 decoder[0x48]; u8 resampler[0x34]; u8 envmixer[0x50]; } PVoiceS;
+extern void *alHeapDBAlloc(u8 *, s32, void *, s32, s32);
+extern void alSaveNew(void *);
+extern void alAuxBusNew(void *, void *, s32);
+extern void alMainBusNew(void *, void *, s32);
+extern void *alSynAllocFX(ALSynthS *, s16, ALSynConfigS *, void *);
+extern s32 alMainBusParam(void *, s32, void *);
+extern void alLink(void *, void *);
+extern void alLoadNew(void *, void *, void *);
+extern void alLoadParam(void *, s32, void *);
+extern void alResampleNew(void *, void *);
+extern s32 alResampleParam(void *, s32, void *);
+extern void alEnvmixerNew(void *, void *);
+extern s32 alEnvmixerParam(void *, s32, void *);
+extern s32 alAuxBusParam(void *, s32, void *);
+extern s32 alSaveParam(void *, s32, void *);
+void alSynNew(ALSynthS *drvr, ALSynConfigS *c) {
+    s32 i;
+    PVoiceS *pv;
+    PVoiceS *pvoices;
+    void *hp = c->heap;
+    void *save;
+    void **sources;
+    ALParamS *params;
+    ALParamS *paramPtr;
+    drvr->head = 0;
+    drvr->numPVoices = c->maxPVoices;
+    drvr->curSamples = 0;
+    drvr->paramSamples = 0;
+    drvr->outputRate = c->outputRate;
+    drvr->maxOutSamples = 0xA0;
+    drvr->dma = c->dmaproc;
+    save = alHeapDBAlloc(0, 0, hp, 1, 0x1C);
+    alSaveNew(save);
+    drvr->outputFilter = save;
+    drvr->auxBus = alHeapDBAlloc(0, 0, hp, 1, 0x4C);
+    drvr->maxAuxBusses = 1;
+    sources = alHeapDBAlloc(0, 0, hp, c->maxPVoices, 4);
+    alAuxBusNew(drvr->auxBus, sources, c->maxPVoices);
+    drvr->mainBus = alHeapDBAlloc(0, 0, hp, 1, 0x20);
+    sources = alHeapDBAlloc(0, 0, hp, c->maxPVoices, 4);
+    alMainBusNew(drvr->mainBus, sources, c->maxPVoices);
+    if (c->fxType != 0) {
+        alSynAllocFX(drvr, 0, c, hp);
+    } else {
+        alMainBusParam(drvr->mainBus, 2, drvr->auxBus);
+    }
+    drvr->pFreeList.next = 0;
+    drvr->pFreeList.prev = 0;
+    drvr->pLameList.next = 0;
+    drvr->pLameList.prev = 0;
+    drvr->pAllocList.next = 0;
+    drvr->pAllocList.prev = 0;
+    pvoices = alHeapDBAlloc(0, 0, hp, c->maxPVoices, sizeof(PVoiceS));
+    for (i = 0; i < c->maxPVoices; i++) {
+        pv = &pvoices[i];
+        alLink(pv, &drvr->pFreeList);
+        pv->vvoice = 0;
+        alLoadNew(pv->decoder, drvr->dma, hp);
+        alLoadParam(pv->decoder, 1, 0);
+        alResampleNew(pv->resampler, hp);
+        alResampleParam(pv->resampler, 1, pv->decoder);
+        alEnvmixerNew(pv->envmixer, hp);
+        alEnvmixerParam(pv->envmixer, 1, pv->resampler);
+        alAuxBusParam(drvr->auxBus, 2, pv->envmixer);
+        pv->channelKnob = pv->envmixer;
+    }
+    alSaveParam(save, 1, drvr->mainBus);
+    params = alHeapDBAlloc(0, 0, hp, c->maxUpdates, sizeof(ALParamS));
+    drvr->paramList = 0;
+    for (i = 0; i < c->maxUpdates; i++) {
+        paramPtr = &params[i];
+        paramPtr->next = drvr->paramList;
+        drvr->paramList = paramPtr;
+    }
+    drvr->heap = hp;
+}
 
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 typedef struct ALPlayerL { struct ALPlayerL *next; void *clientData; s32 (*handler)(void *); s32 callTime; s32 samplesLeft; } ALPlayerL;
