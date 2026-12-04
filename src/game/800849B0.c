@@ -288,7 +288,14 @@ extern M2C_UNK debug_menu_close;
 void debug_printf(s32 arg0, ...) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", boot_main);
+void boot_main(void) {
+    s32 *cnt;
+    osInitialize();
+    cnt = &D_80000324;
+    *cnt += 1;
+    osCreateThread(&D_800C6DE0, 1, idle_thread_main, 0, &D_800C9140, 5);
+    osStartThread(&D_800C6DE0);
+}
 
 void gfx_clear_framebuffer(void) {
     if (D_80000300 == 0) {

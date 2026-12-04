@@ -985,9 +985,18 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5F_swinging);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_flag_check);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_flag_update);
+typedef struct { u8 p0[0x1C]; u16 *data; u8 p20[0xA8]; u16 flags; } TrigObj;
+void trigger_flag_update(TrigObj *o, s32 a1, u8 a2) {
+    if (o->flags & 0x100) {
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, D_800AF148, D_800AF154);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigger_flag_draw);
+void trigger_flag_draw(TrigObj *o, s32 a1, u8 a2) {
+    if (o->flags & 0x400) {
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, D_800AF148, D_800AF154);
+    }
+}
 
 void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
     checkpoint_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
