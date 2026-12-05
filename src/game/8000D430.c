@@ -18,7 +18,7 @@ M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, void *);           /* extern */
 M2C_UNK guMtxL2F(void *, void *);              /* extern */
-M2C_UNK guPerspective(void *, void *, void *, void *, f32, f32, f32, f32, f32); /* extern */
+void guPerspective(void *, u16 *, f32, f32, f32, f32, f32);
 f64 ceil(f64);                             /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 f64 tan(f64);                             /* extern */
@@ -196,4 +196,17 @@ INCLUDE_RODATA("asm/nonmatchings/game/8000D430", D_800C01C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_update_mtx);
+void camera_update_mtx(u8 *c) {
+    if (D_800A6B34 != D_800A6B35 && D_800E9CB0 != 0) {
+        if (D_800A6B34 < D_800A6B35) {
+            D_800A6B34++;
+        }
+        if (D_800A6B35 < D_800A6B34) {
+            D_800A6B34--;
+        }
+        mtx_set_elem(c, 0, -mtx_get_elem(c, 0));
+        guPerspective(c, (u16 *)(c + 0x40), (f32)D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
+        guMtxL2F(c + 0x88, c);
+        mtx_set_elem(c, 0, -mtx_get_elem(c, 0));
+    }
+}
