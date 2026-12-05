@@ -77,9 +77,17 @@ def main():
         src_pre = body[:mm.start()] if mm else ""
         # names the manual file declares win over the draft header
         mnames = {f}  # the candidate defines the target itself; drop its draft prototype
-        for dl in src_pre.splitlines():
-            dl = re.sub(r"\{[^{}]*\}", "", dl)
-            mnames |= set(re.findall(r"\b(\w+)\s*(?:\(|\[|;)", dl)[:1])
+        flat = src_pre.replace("\n", " ")
+        while re.search(r"\{[^{}]*\}", flat):
+            flat = re.sub(r"\{[^{}]*\}", "", flat)
+        for st in flat.split(";"):
+            st = st.strip()
+            if not st or st.startswith(("#", "//", "__asm__", "typedef")):
+                continue
+            st = re.sub(r"\(\s*\*\s*(\w+)\s*\)\s*\(", r"\1(", st)
+            mm2 = re.match(r"^[^(\[=]*?\b(\w+)\s*(?:\(|\[|=|$)", st)
+            if mm2:
+                mnames.add(mm2.group(1))
         header = "\n".join(l for l in (header or "").split("\n")
                            if not (l.split("/*")[0].rstrip().endswith(";") and
                                    any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in mnames)))
