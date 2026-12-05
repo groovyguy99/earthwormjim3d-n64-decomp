@@ -16,10 +16,26 @@ INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", npc_list_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", rumble_pattern_calc);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", rumble_queue_push);
+s32 value_to_tier(u32 v) {
+    if (v < 60) return 0;
+    if (v < 101) return 1;
+    if (v < 131) return 2;
+    if (v < 187) return 3;
+    if (v < 239) return 4;
+    if (v < 293) return 5;
+    if (v < 361) return 6;
+    if (v < 427) return 7;
+    if (v < 483) return 8;
+    if (v < 599) return 9;
+    if (v < 701) return 10;
+    if (v < 827) return 11;
+    if (v < 950) return 12;
+    if (v < 1000) return 13;
+    return 14;
+}
 
 s32 rumble_play(void) {
-    s32 slot = (u8)rumble_queue_push(((s32 (*)(s32, s32))rumble_start)(7, 0)) + 26;
+    s32 slot = (u8)value_to_tier(((s32 (*)(s32, s32))rumble_start)(7, 0)) + 26;
     s32 *row;
     s32 (*tbl)[6];
     s32 i;
@@ -44,9 +60,9 @@ s32 rumble_play_short(void) {
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_s0 = rumble_queue_push(temp_v0);
+    temp_s0 = value_to_tier(temp_v0);
     v = temp_v0;
-    return ((temp_s0 ^ rumble_queue_push(v - 1)) & 0xFF) != 0;
+    return ((temp_s0 ^ value_to_tier(v - 1)) & 0xFF) != 0;
 }
 
 void rumble_stop_all(u8 *arg0) {

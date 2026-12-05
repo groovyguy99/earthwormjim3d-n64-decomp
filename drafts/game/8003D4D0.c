@@ -86,7 +86,7 @@ s32 rumble_pattern_calc(s32 arg0) {
     }
 }
 
-s32 rumble_queue_push(u8 arg0) {
+s32 value_to_tier(u8 arg0) {
     s32 var_v0;
 
     var_v0 = 0;
@@ -138,7 +138,7 @@ s32 rumble_queue_push(u8 arg0) {
 }
 
 s32 rumble_play(void) {
-    return *((D_800D2794 * 4) + ((((rumble_queue_push(rumble_start(7, 0)) & 0xFF) + 0x1A) * 0x18) + &D_800A5FE0));
+    return *((D_800D2794 * 4) + ((((value_to_tier(rumble_start(7, 0)) & 0xFF) + 0x1A) * 0x18) + &D_800A5FE0));
 }
 
 s32 rumble_play_pattern(s32 arg0) {
@@ -156,8 +156,8 @@ s32 rumble_play_short(void) {
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_s0 = rumble_queue_push(temp_v0);
-    return ((temp_s0 ^ rumble_queue_push(temp_v0 - 1)) & 0xFF) != 0;
+    temp_s0 = value_to_tier(temp_v0);
+    return ((temp_s0 ^ value_to_tier(temp_v0 - 1)) & 0xFF) != 0;
 }
 
 void rumble_stop_all(void *arg0) {

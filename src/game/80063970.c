@@ -1030,7 +1030,23 @@ void trigact_06_nop(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_07_camera_shake);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_08_music_fade_in);
+#define MFI(a, b) ((void (*)(f32, s32))music_fade_in)(a, b)
+typedef struct { u8 p0[8]; f32 kind; } TrigAct08;
+void trigact_08_music_fade_in(TrigAct08 *t) {
+    if (t->kind == 0.0f) {
+        MFI(0.0f, 25);
+    } else if (t->kind == 1.0f) {
+        MFI(1.0f, 25);
+    } else if (t->kind != 2.0f) {
+        if (t->kind == 3.0f) {
+            MFI(0.4f, 25);
+        } else {
+            MFI(0.0f, 25);
+        }
+    } else {
+        MFI(0.7f, 25);
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2CA8);
 
