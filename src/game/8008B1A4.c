@@ -1132,7 +1132,17 @@ u8 *seqop_fx_change(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_callback);
+u8 *seqop_callback(s32 *ch, u8 *cmd) {
+    u8 a = *cmd++;
+    s32 v = *cmd++;
+    if (v & 0x80) {
+        v = ((v & 0x7F) << 8) | *cmd++;
+    }
+    if ((ch[0] & 3) == 2 && D_800CB1E0 != NULL) {
+        D_800CB1E0(ch[0x11], a);
+    }
+    return cmd;
+}
 
 s32 seqop_end(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAC) = 0;
