@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 M2C_UNK particle_add_sprite(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
 M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK timer_set_mode(s32);                         /* extern */
+void timer_set_mode(u32);                         /* extern */
 void *model_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */

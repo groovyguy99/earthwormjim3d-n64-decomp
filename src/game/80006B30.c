@@ -7,7 +7,7 @@ void timer_stop();                               /* static */
 typedef struct { u8 active; u8 pad[3]; s16 x4; s16 x6; s32 x8; s32 xC; s32 x10; f32 x14; u8 pad2[4]; u8 x1C; u8 x1D; s16 x1E; } TimerC;
 extern u8 *D_800A67F0;
 #define TMR ((TimerC *)D_800A67F0)
-void timer_set_mode(s32);
+void timer_set_mode(u32);
 
 M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
@@ -23,7 +23,39 @@ extern u8 D_800E9750;
 
 INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_set_mode);
+void timer_set_mode(u32 mode) {
+    switch (mode) {
+    case 0:
+        switch (D_800A67F4) {
+        case 1:
+            sfx_play_obj(&D_800D3720, 0xCA, D_800AF148, 1);
+            break;
+        case 2:
+            sfx_play_obj(&D_800D3720, 0xCB, D_800AF148, 1);
+            break;
+        }
+        break;
+    case 1:
+        switch (D_800A67F4) {
+        case 2:
+            sfx_play_obj(&D_800D3720, 0xCB, D_800AF148, 1);
+        case 0:
+            sfx_play(&D_800D3720, 0xCA, 0x7F, 0x64, D_800AF148, mode);
+            break;
+        }
+        break;
+    case 2:
+        switch (D_800A67F4) {
+        case 1:
+            sfx_play_obj(&D_800D3720, 0xCA, D_800AF148, 1);
+        case 0:
+            sfx_play(&D_800D3720, 0xCB, 0x7F, 0x64, D_800AF148, 1);
+            break;
+        }
+        break;
+    }
+    D_800A67F4 = mode;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_update);
 
