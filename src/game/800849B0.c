@@ -316,7 +316,22 @@ void gfx_clear_framebuffer(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", vi_set_mode);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", idle_thread_main);
+void idle_thread_main(s32 arg) {
+    osCreateViManager(0xFE);
+    D_800AF142 = 320;
+    D_800AF144 = 240;
+    D_800D2968 = &D_803B5000;
+    D_800AF146 = 0;
+    D_800E7458 = 0x80140000;
+    memset(&D_803B5000, 0, 0x4B000);
+    osViSwapBuffer(D_800D2968);
+    osCreatePiManager(150, &D_800CB160, &D_800CB140, 8);
+    osCreateThread(&D_800C6F90, 3, game_thread_main, arg, (u8 *)&D_800C9140 + 0x2000, 10);
+    osStartThread(&D_800C6F90);
+    osSetThreadPri(0, 0);
+    for (;;) {
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", debug_menu_update);
 
