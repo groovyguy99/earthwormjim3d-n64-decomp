@@ -402,7 +402,23 @@ void hud_show_message(s32 i, u8 a, u8 b) {
     D_800E96EC[i][0] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_clear_message);
+s32 hud_clear_message(s32 i) {
+    u8 f = ((u8 *)&D_800E96F0)[i * 16];
+    s32 r;
+
+    if (f & 2) {
+        r = f & 4;
+    } else {
+        r = f & 1;
+    }
+    if (r) {
+        return 1;
+    }
+    if (f) {
+        return 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_counter);
 

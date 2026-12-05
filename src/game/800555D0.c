@@ -77,7 +77,7 @@ f64 sqrt(f64, u8, s32);                    /* extern */
 M2C_UNK strcpy(s32, s32);                    /* extern */
 s16 rail_update(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
 s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
-void music_fade_out(f32 arg0, s32 arg1);             /* static */
+void music_fade_out(f32 arg0, u8 arg1);
 void music_set_track(f32 arg0);                       /* static */
 void music_reset();                               /* static */
 void music_update_ambient();                               /* static */
@@ -449,7 +449,17 @@ f32 music_set_fade(void) {
     return D_800D3BFC;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_fade_out);
+void music_fade_out(f32 v, u8 a) {
+    u8 half = a >> 1;
+
+    if (a == 0) {
+        D_800D3C00 = v;
+        D_800D3C08 = v;
+    } else {
+        D_800D3C08 = v;
+        D_800D3C10 = half;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_set_mix);
 
