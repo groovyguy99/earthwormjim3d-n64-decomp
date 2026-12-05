@@ -12,8 +12,8 @@ s32 osMotorInit(s32 *, M2C_UNK *, s32);           /* extern */
 void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
 void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
-extern M2C_UNK D_800A5CC0;
-extern M2C_UNK D_800A5CC4;
+typedef struct { u32 start; s32 len; } StreamEnt;
+extern StreamEnt D_800A5CC0[];
 extern u8 D_800A9414;
 extern s32 D_800A9CB8;
 extern u8 D_800A9CBE;

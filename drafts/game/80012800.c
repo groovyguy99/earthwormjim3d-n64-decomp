@@ -758,7 +758,7 @@ void hud_set_viewport(void) {
     }
 }
 
-void gfx_set_scissor(void **arg0, s32 arg1) {
+void gfx_fill_screen(void **arg0, s32 arg1) {
     s32 temp_a1;
     void *temp_a2;
     void *temp_a2_2;

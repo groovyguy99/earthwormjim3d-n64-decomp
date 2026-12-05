@@ -260,7 +260,15 @@ void hud_set_viewport(void)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", gfx_set_scissor);
+typedef struct { u32 w0; u32 w1; } GfxW;
+#define GW(pkt, a, b) { GfxW *_g = (GfxW *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+void gfx_fill_screen(GfxW **gp, u16 color) {
+    GfxW *g = *gp;
+    GW(g++, 0xBA001402, 0x300000);
+    GW(g++, 0xF7000000, (color << 16) | color);
+    GW(g++, 0xF6000000 | (((D_800AF142 - 1) & 0x3FF) << 14) | (((D_800AF144 - 1) & 0x3FF) << 2), 0);
+    *gp = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_tile);
 

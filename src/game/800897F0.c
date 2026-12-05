@@ -107,7 +107,15 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx4_mul);
+void mtx4_mul(f32 *dst, f32 *a, f32 *b) {
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            dst[i * 4 + j] = a[i * 4 + 0] * b[0 * 4 + j] + a[i * 4 + 1] * b[1 * 4 + j] + a[i * 4 + 2] * b[2 * 4 + j] + a[i * 4 + 3] * b[3 * 4 + j];
+        }
+    }
+}
 
 void mtx_swap_rows(f32 m[][3], s32 a, s32 b, s32 c) {
     s32 i;
