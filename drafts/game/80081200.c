@@ -1081,7 +1081,7 @@ block_16:
     return var_s1;
 }
 
-s32 point_in_box(void *arg0, void *arg1) {
+s32 seg2d_intersect(void *arg0, void *arg1) {
     f32 temp_fa0;
     f32 temp_ft0;
     f32 temp_ft1;

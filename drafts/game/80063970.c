@@ -73,7 +73,7 @@ M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32);  /* extern */
 f32 rand_float(s32, void *);                     /* extern */
 s32 rand_byte(f32, f32);                        /* extern */
 f32 rand_signed_float(f32, s32);                        /* extern */
-s32 point_in_box(f32 *, f32 *);                    /* extern */
+s32 seg2d_intersect(f32 *, f32 *);                    /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
 M2C_UNK mtxf_mul(f32 *, void *, f32 *);        /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *);        /* extern */
@@ -245,24 +245,24 @@ s32 levobj_collide_box(void *arg0) {
                 spA4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x26);
                 spB4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x2A);
                 var_v0 = 1;
-                if (!(point_in_box(&sp98, &spA8) & 0xFF)) {
+                if (!(seg2d_intersect(&sp98, &spA8) & 0xFF)) {
                     spA0 = (f32) M2C_FIELD(temp_s0, s16 *, 0x20);
                     spB0 = (f32) M2C_FIELD(temp_s0, s16 *, 0x24);
                     spA4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x26);
                     spB4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x24);
                     var_v0 = 1;
-                    if (!(point_in_box(&sp98, &spA8) & 0xFF)) {
+                    if (!(seg2d_intersect(&sp98, &spA8) & 0xFF)) {
                         spA0 = (f32) M2C_FIELD(temp_s0, s16 *, 0x20);
                         spB0 = (f32) M2C_FIELD(temp_s0, s16 *, 0x2A);
                         spA4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x20);
                         spB4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x24);
                         var_v0 = 1;
-                        if (!(point_in_box(&sp98, &spA8) & 0xFF)) {
+                        if (!(seg2d_intersect(&sp98, &spA8) & 0xFF)) {
                             spA0 = (f32) M2C_FIELD(temp_s0, s16 *, 0x26);
                             spB0 = (f32) M2C_FIELD(temp_s0, s16 *, 0x2A);
                             spA4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x26);
                             spB4 = (f32) M2C_FIELD(temp_s0, s16 *, 0x24);
-                            var_s3 = (point_in_box(&sp98, &spA8) & 0xFF) != 0;
+                            var_s3 = (seg2d_intersect(&sp98, &spA8) & 0xFF) != 0;
                             goto block_7;
                         }
                     }

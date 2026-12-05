@@ -289,7 +289,26 @@ s32 is_field10_zero(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", str_format_number);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", point_in_box);
+s32 seg2d_intersect(f32 *a, f32 *b) {
+    f32 denom;
+    f32 ua;
+    f32 ub;
+    denom = (b[3] - b[2]) * (a[1] - a[0]) - (a[3] - a[2]) * (b[1] - b[0]);
+    ua = (a[3] - a[2]) * (b[0] - b[2]) - (b[3] - b[2]) * (a[0] - a[2]);
+    ub = (a[1] - a[0]) * (b[0] - b[2]) - (b[1] - b[0]) * (a[0] - a[2]);
+    if (denom != 0.0f) {
+        ua /= denom;
+        ub /= denom;
+        if ((0.0f <= ua) & (ua <= 1.0f)) {
+            if ((0.0f <= ub) & (ub <= 1.0f)) {
+                return 1;
+            }
+        } else {
+            return 0;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", vec3_normalize_sqrt);
 
