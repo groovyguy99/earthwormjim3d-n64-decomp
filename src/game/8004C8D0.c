@@ -124,7 +124,9 @@ extern u8 D_800BCEC9;
 extern u8 D_800BCEF9;
 extern u8 D_800BCFD1;
 extern u8 D_800BD0F1;
-extern M2C_UNK D_800C22D8;
+typedef struct { u16 e[8]; } PTEnt;
+typedef struct { PTEnt t[13]; } PTTab;
+extern PTTab D_800C22D8;
 extern M2C_UNK D_800C23E8;
 extern f32 D_800C62D0;
 extern u16 D_800C62D4;
@@ -224,7 +226,30 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_check_ledge);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_camera_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_table_init);
+typedef struct { u8 p0[0x104]; s32 timer; u16 x108; u16 max; u8 on; u8 p10D; u16 v[3]; u16 a; u16 b; u16 c; u16 d; } PSlotT;
+void player_table_init(u8 *p) {
+    PTTab tab;
+    s32 i;
+    PSlotT *q;
+    tab = D_800C22D8;
+    for (i = 0; i < 13; i++) {
+        q = (PSlotT *)(p + i * 0x18);
+        q->v[0] = tab.t[i].e[0];
+        q->v[1] = tab.t[i].e[1];
+        q->v[2] = tab.t[i].e[2];
+        q->a = tab.t[i].e[3];
+        q->b = tab.t[i].e[5];
+        q->c = tab.t[i].e[6];
+        q->d = tab.t[i].e[7];
+        q->max = tab.t[i].e[4];
+        q->on = 1;
+        if (i == 0) {
+            *(s32 *)(p + 0x104) = 250;
+        } else {
+            q->timer = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_handle_input);
 
