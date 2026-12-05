@@ -168,7 +168,20 @@ loop_1:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_loop);
+typedef struct { u8 p0[8]; s32 active; u8 pC[0xC]; s32 handle; s32 id; u8 p20[8]; } SfxSlotL;
+s32 sfx_play_loop(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
+    s32 n = 0;
+    s32 i;
+    for (i = 0; i < 12; i++) {
+        if (slots[i].active && slots[i].id == id) {
+            n += snd_count_voices_with_id(slots[i].handle);
+        }
+    }
+    if (n == 0) {
+        return sfx_play((void *)slots, id, a2, a3, a4, a5);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play);
 
