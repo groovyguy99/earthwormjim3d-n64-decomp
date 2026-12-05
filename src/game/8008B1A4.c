@@ -484,7 +484,24 @@ void snd_set_flag(s32 arg0) {
     D_800AF2EC = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_set_vol);
+s32 snd_channel_set_vol(s32 id) {
+    SndVoice *v;
+    s32 i;
+    SndSub *s;
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+        if (v->id == id) {
+            if (v->x74 != NULL) {
+                return v->x74->x8;
+            }
+            return v->x78->x8;
+        }
+    }
+    return 0;
+}
 
 s32 snd_channel_set_pitch(s32 id) {
     SndVoice *v;
