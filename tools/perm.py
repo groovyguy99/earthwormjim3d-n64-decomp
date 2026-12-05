@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import scan_configs as sc  # noqa: E402
+import unitctx  # noqa: E402
 
 COMPILE = r"""#!/bin/bash
 # $1 = input .c, -o $3 = output
@@ -23,10 +24,20 @@ R=__ROOT__
 CC=$R/tools/compilers/gcc-2.7.2
 T=$(mktemp -d)
 $CC/gcc -B $CC/ -G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin -I/tmp/scan/include -D_LANGUAGE_C \
-  -D_MIPS_SZLONG=32 -O2 -S -o $T/a.s "$IN"
+  -D_MIPS_SZLONG=32 __CCFLAGS__ -O2 -S -o $T/a.s "$IN"
 python3 $R/tools/asmfix.py $T/a.s
-$R/tools/compilers/binutils-2.6/as -EB -mips3 -G 0 __ASFLAGS__ -o $T/a.o $T/a.s
-DEFS=$(mips-linux-gnu-nm -u $T/a.o | awk '{print $2}' | sed -nE 's/^((D|func|jtbl)_([0-9A-F]{8}))$/--defsym=\1=0x\3/p')
+python3 - "$T/a.s" __PAD__ <<'PADEOF'
+# ld places .text at vaddr & ~0xF; put the function at its real offset so
+# absolute j targets match, then the bytes are read back from [pad:].
+import re, sys
+p, pad = sys.argv[1], int(sys.argv[2])
+s = open(p).read()
+if pad:
+    s = re.sub(r"^\s*\.text\s*$", "\t.text\n\t.space %d" % pad, s, count=1, flags=re.M)
+open(p, "w").write(s)
+PADEOF
+(cd $R && $R/tools/compilers/binutils-2.6/as -EB -mips3 -G 0 __ASFLAGS__ -o $T/a.o $T/a.s)
+DEFS=$(mips-linux-gnu-nm -u $T/a.o | awk '{print $2}' | sed -nE 's/^((D|func|jtbl)_([0-9A-F]{6,8}))$/--defsym=\1=0x\3/p')
 DEFS="$DEFS $(mips-linux-gnu-nm -u $T/a.o | awk 'NR==FNR{if($2=="="){v=$3;sub(/;.*/,"",v);a[$1]=v};next} ($2 in a){print "--defsym=" $2 "=" a[$2]}' $R/symbol_addrs.txt -)"
 mips-linux-gnu-ld -EB -Ttext __VADDR__ -e 0 --no-check-sections -o $T/a.elf $T/a.o $DEFS
 mips-linux-gnu-objcopy -O binary -j .text $T/a.elf $T/a.bin
@@ -77,7 +88,11 @@ def main():
         src_pre = body[:mm.start()] if mm else ""
         # names the manual file declares win over the draft header
         mnames = {f}  # the candidate defines the target itself; drop its draft prototype
-        flat = src_pre.replace("\n", " ")
+        flat = re.sub(r"/\*.*?\*/", " ", src_pre, flags=re.S)
+        flat = "\n".join(l for l in flat.split("\n")
+                         if not l.lstrip().startswith(("#", "//")))
+        flat = re.sub(r'__asm__\s*\((?:[^()"]|"(?:\\.|[^"\\])*")*\)', " ", flat)
+        flat = flat.replace("\n", " ")
         while re.search(r"\{[^{}]*\}", flat):
             flat = re.sub(r"\{[^{}]*\}", "", flat)
         for st in flat.split(";"):
@@ -91,23 +106,38 @@ def main():
         header = "\n".join(l for l in (header or "").split("\n")
                            if not (l.split("/*")[0].rstrip().endswith(";") and
                                    any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in mnames)))
-    header = sc.externize(header)
     # prelude must be in /tmp/scan for the compile script
     W = sc.W
     if not os.path.exists(f"{W}/include/scan_prelude.h"):
         os.makedirs(W, exist_ok=True)
         shutil.copytree("include", f"{W}/include", dirs_exist_ok=True)
         open(f"{W}/include/scan_prelude.h", "w").write(sc.PRELUDE)
-    open(f"{d}/raw.c", "w").write(header + "\n" + body + "\n")
-    pp = subprocess.run(["cpp", "-P", "-nostdinc", f"-I{W}/include", "-D_LANGUAGE_C", "-D_MIPS_SZLONG=32",
-                         "-include", f"{W}/include/scan_prelude.h", f"{d}/raw.c"], capture_output=True, text=True)
+    unit, ctx = unitctx.unit_context(f) if a.src else (None, None)
+    if ctx is not None:
+        # declarations the real src unit gives this function (same view as trysrc/make)
+        ctx = "\n".join(l for l in ctx.split("\n")
+                        if not (l.split("/*")[0].rstrip().endswith(";") and
+                                any(re.search(rf"\b{x}\s*(?:\(|\[|;)", l) for x in mnames)))
+        open(f"{d}/raw.c", "w").write(ctx + "\n" + body + "\n")
+        pp = subprocess.run(["cpp", "-P", "-nostdinc", "-Iinclude", "-Isrc", "-D_LANGUAGE_C", "-D_MIPS_SZLONG=32",
+                             "-DF3DEX_GBI_2", f"{d}/raw.c"], capture_output=True, text=True)
+    else:
+        header = sc.externize(header)
+        open(f"{d}/raw.c", "w").write(header + "\n" + body + "\n")
+        pp = subprocess.run(["cpp", "-P", "-nostdinc", f"-I{W}/include", "-D_LANGUAGE_C", "-D_MIPS_SZLONG=32",
+                             "-include", f"{W}/include/scan_prelude.h", f"{d}/raw.c"], capture_output=True, text=True)
     if pp.returncode:
         sys.exit(pp.stderr)
-    open(f"{d}/base.c", "w").write(pp.stdout)
+    # pycparser can't parse the INCLUDE_ASM support stub; it isn't needed once the target is C
+    # Top-level rodata blocks are dropped too: their D_ symbols are --defsym'd to the real
+    # addresses at link time, so the .text bytes come out the same.
+    base = re.sub(r'^\s*__asm__\s*\((?:[^()"]|"(?:\\.|[^"\\])*")*\)\s*;\s*$', "",
+                  pp.stdout, flags=re.M)
+    open(f"{d}/base.c", "w").write(base)
     g = "-g" if (0x8008AA14 <= vaddr < 0x8008EB30 or any(
         os.path.exists(f"asm/nonmatchings/libultra/{u}/{f}.s") for u in ("8008EB30", "8008EF50", "8008F6B0"))) else ""
     cs = (COMPILE.replace("__ROOT__", ROOT).replace("__VADDR__", hex(vaddr & ~0xF)).replace("__PAD__", str(vaddr & 0xF))
-          .replace("__SIZE__", str(size)).replace("__FUNC__", f).replace("__ASFLAGS__", g))
+          .replace("__SIZE__", str(size)).replace("__FUNC__", f).replace("__ASFLAGS__", g).replace("__CCFLAGS__", "-g" if 0x8008B1A4 <= vaddr < 0x8008EB30 else ""))
     open(f"{d}/compile.sh", "w").write(cs)
     os.chmod(f"{d}/compile.sh", 0o755)
     s = "".join(f"\t.word 0x{int.from_bytes(orig[i:i+4], 'big'):08X}\n" for i in range(0, len(orig), 4))
