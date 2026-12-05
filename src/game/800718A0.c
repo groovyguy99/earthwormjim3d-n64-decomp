@@ -316,6 +316,72 @@ u8 sfx_stub(void *arg0)
   return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_set_fx_type);
+void sfx_set_fx_type(s32 arg0) {
+    u32 temp_a0;
+
+    temp_a0 = arg0 & 0xFF;
+    switch (temp_a0) {
+    case 0:
+    case 1:
+        if (D_800C63A0 != 0) {
+            D_800C63A0 = 0;
+            D_80100768 = 0;
+            do {
+
+            } while (snd_cmd_fx(0) == 0);
+            return;
+        }
+        return;
+    case 2:
+        if (D_800C63A0 != 1) {
+            D_800C63A0 = 1;
+            D_80100768 = 0x7F;
+            do {
+
+            } while (snd_cmd_fx(1) == 0);
+            return;
+        }
+        break;
+    case 4:
+        if (D_800C63A0 != 3) {
+            D_800C63A0 = 3;
+            D_80100768 = 0x7F;
+            do {
+
+            } while (snd_cmd_fx(3) == 0);
+            return;
+        }
+        break;
+    case 5:
+        if (D_800C63A0 != 4) {
+            D_800C63A0 = 4;
+            D_80100768 = 0x7F;
+            do {
+
+            } while (snd_cmd_fx(4) == 0);
+            return;
+        }
+        break;
+    case 6:
+        if (D_800C63A0 != 5) {
+            D_800C63A0 = 5;
+            D_80100768 = 0x32;
+            do {
+
+            } while (snd_cmd_fx(5) == 0);
+            return;
+        }
+        break;
+    default:
+        if (D_800C63A0 != 2) {
+            D_800C63A0 = 2;
+            D_80100768 = 0x7F;
+            do {
+
+            } while (snd_cmd_fx(2) == 0);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_random);

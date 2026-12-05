@@ -12,7 +12,43 @@ M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* e
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9BD0;
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", npc_list_update);
+void level_play_intro_sfx(s32 arg0) {
+    s32 var_a1;
+
+    var_a1 = -1;
+    switch (arg0) {
+    case 11:
+        var_a1 = 0xA7;
+        break;
+    case 12:
+        var_a1 = 0xA8;
+        break;
+    case 13:
+        var_a1 = 0xA4;
+        break;
+    case 14:
+        var_a1 = 0xAB;
+        break;
+    case 3:
+        var_a1 = 0xAC;
+        break;
+    case 18:
+        var_a1 = 0xA9;
+        break;
+    case 6:
+        var_a1 = 0xA6;
+        break;
+    case 2:
+        var_a1 = 0xA2;
+        break;
+    case 17:
+        var_a1 = 0xAA;
+        break;
+    }
+    if (var_a1 > 0) {
+        sfx_play_at(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+    }
+}
 
 s32 level_score_threshold(u8 n) {
     switch (n) {

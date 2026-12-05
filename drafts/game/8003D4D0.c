@@ -8,7 +8,7 @@ extern s16 D_800D2794;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9BD0;
 
-void npc_list_update(s32 arg0) {
+void level_play_intro_sfx(s32 arg0) {
     s32 var_a1;
 
     var_a1 = -1;

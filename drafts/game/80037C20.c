@@ -1326,7 +1326,7 @@ M2C_UNK player_update(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK camera_follow_target(M2C_UNK *);                   /* extern */
 M2C_UNK camera_follow_update(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
-M2C_UNK npc_list_update(u16);                         /* extern */
+M2C_UNK level_play_intro_sfx(u16);                         /* extern */
 M2C_UNK font_update(M2C_UNK *);                   /* extern */
 M2C_UNK player_check_pause();                            /* extern */
 M2C_UNK player_check_bounds(M2C_UNK *);                   /* extern */
@@ -1419,7 +1419,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         player_check_bounds(arg0);
         player_build_matrix(arg0 + 0x80, arg0, 1);
         if (M2C_FIELD(D_800AF154, s32 *, 0x250) == 2) {
-            npc_list_update(M2C_FIELD(D_800AF154, u16 *, 0x168));
+            level_play_intro_sfx(M2C_FIELD(D_800AF154, u16 *, 0x168));
         }
         if ((M2C_FIELD(D_800AF148, s32 *, 0x290) != 0) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2)) {
             cont_read(arg2);
