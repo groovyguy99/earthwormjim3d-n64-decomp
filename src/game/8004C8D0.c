@@ -84,7 +84,8 @@ void player_start_double_jump(f32 *arg0);                      /* static */
 void player_play_voice(f32 *arg0);                      /* static */
 s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
 void player_select_weapon(f32 *arg0, u8);                  /* static */
-s32 player_ledge_climb(f32 *arg0, M2C_UNK32 *arg1);      /* static */
+s32 player_ledge_climb(u8 *p, void *pos);
+s32 player_set_state();
 s32 player_hang_move(f32 *arg0, f32 *arg1);            /* static */
 s32 player_set_anim(f32 *arg0, f32 *);                /* static */
 s32 player_camera_update(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
@@ -492,7 +493,26 @@ INCLUDE_RODATA("asm/nonmatchings/game/8004C8D0", D_800C23E8);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_fly_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_climb);
+typedef struct { f32 x, y, z; } Vec3PL;
+s32 player_ledge_climb(u8 *p, void *vpos) {
+    Vec3PL *pos = vpos;
+    if (p[0x2F4] & 2) {
+        return 0;
+    }
+    ((s32 (*)(u32, void *))player_set_state)(11, p);
+    player_get_state(0, (void *)p);
+    *(s32 *)(p + 0x2F0) = 10;
+    *(f32 *)(p + 0x2CC) = 0.0f;
+    *(f32 *)(p + 0x2C0) = 0.0f;
+    *(f32 *)(p + 0x2D4) = 0.0f;
+    *(f32 *)(p + 0x2D8) = 0.0f;
+    *(f32 *)(p + 0x2DC) = 0.0f;
+    p[0x2F4] = (p[0x2F4] | 2) & 0xF7;
+    *(Vec3PL *)(p + 0x2A8) = *pos;
+    *(Vec3PL *)(p + 0x2FC) = *pos;
+    sfx_play(&D_800D3720, 0x63, 0x7F, 0x64, (f32 *)p, 1);
+    return 1;
+}
 
 s32 player_ledge_lerp(f32 *arg0, s32 arg1) {
     ((s32 *)arg0)[0x2F8 / 4] = arg1;

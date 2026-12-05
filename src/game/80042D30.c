@@ -404,7 +404,22 @@ s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_ammo);
+void hud_draw_ammo(void **a0, u16 w, s16 x, s16 y) {
+    u16 id;
+    switch (w) {
+    case 2: id = 0x285D; break;
+    case 0: case 1: case 3: id = 0x285B; break;
+    case 4: id = 0x285F; break;
+    case 5: id = 0x2861; break;
+    case 6: id = 0x2863; break;
+    case 7: case 8: id = 0x2865; break;
+    case 9: id = 0x2867; break;
+    case 10: id = 0x2869; break;
+    case 11: id = 0x286B; break;
+    case 12: id = 0x286D; break;
+    }
+    ((void (*)(void **, s16, s16, u16, s32))hud_draw_icon)(a0, x, y, id, 0xFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_all);
 
