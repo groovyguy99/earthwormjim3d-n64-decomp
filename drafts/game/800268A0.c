@@ -36,7 +36,7 @@ M2C_UNK player_set_state(M2C_UNK, void **);            /* extern */
 M2C_UNK music_play_level(M2C_UNK);                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, s32);                /* extern */
 M2C_UNK music_reset();                            /* extern */
-void *level_check_kill_plane(u8);                            /* extern */
+void *level_find_nth_type4_obj(u8);                            /* extern */
 M2C_UNK levobj_get_level_entry(void *, void *, f32 *);       /* extern */
 M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *); /* extern */
 M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);     /* extern */
@@ -5572,7 +5572,7 @@ void collision_handle_hazard(void *arg0) {
     } else {
         var_s1 = 0;
         temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), s16 *, 8);
-        temp_s2 = level_check_kill_plane(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 1));
+        temp_s2 = level_find_nth_type4_obj(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 1));
         if (temp_v1 == 1) {
             player_set_state(3, D_800AF148);
             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;

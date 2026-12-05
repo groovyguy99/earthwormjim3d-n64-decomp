@@ -520,7 +520,7 @@ void level_calc_normals(void *arg0) {
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void *level_check_kill_plane(s32 arg0) {
+void *level_find_nth_type4_obj(s32 arg0) {
     s32 var_a2;
     s32 var_a3;
     s32 var_t0;

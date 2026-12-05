@@ -35,4 +35,37 @@ INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_calc_normals);
 
 INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_calc_edges);
 
-INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_check_kill_plane);
+typedef struct { u8 p0[2]; u8 flags; u8 type; } LvKInfo;
+typedef struct { u8 p0[0xC]; LvKInfo *info; u8 p10[0xC0]; } LvKObj;
+typedef struct { u8 p0[8]; u16 count; u8 pA[2]; LvKObj *objs; } LvKList;
+extern LvKList *D_800AF154;
+static __inline__ int lvobj_has_info(LvKObj *arg0)
+{
+  return arg0->info != 0;
+}
+
+LvKObj *level_find_nth_type4_obj(u16 n)
+{
+  s32 k = 0;
+  s32 i;
+  for (i = 0; i < D_800AF154->count; i++)
+  {
+    LvKObj *o = &D_800AF154->objs[i];
+    if ((lvobj_has_info(o) && (o->info->type == 4)) && (o->info->flags & 1))
+    {
+      if (((u16) (k++)) == n)
+      {
+        if (o)
+        {
+          return o;
+        }
+        return o;
+      }
+    }
+  }
+
+  return 0;
+}
+__asm__(".text
+.word 0
+");

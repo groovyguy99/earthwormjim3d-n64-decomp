@@ -39,7 +39,7 @@ M2C_UNK player_set_state(M2C_UNK, void **);            /* extern */
 M2C_UNK music_play_level(M2C_UNK);                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, s32);                /* extern */
 M2C_UNK music_reset();                            /* extern */
-void *level_check_kill_plane(u8);                            /* extern */
+void *level_find_nth_type4_obj(u8);                            /* extern */
 M2C_UNK levobj_get_level_entry(void *, void *, f32 *);       /* extern */
 M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *); /* extern */
 M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);     /* extern */
