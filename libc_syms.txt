@@ -1,1 +1,2 @@
 /* names gcc emits on its own (builtin fallbacks) */
+gCutPos = 0x800D9C72;
