@@ -37,7 +37,7 @@ M2C_UNK ai_wander_random(f32 **, M2C_UNK);             /* extern */
 M2C_UNK ai_path_random_point(f32 **, s32);                 /* extern */
 u16 obj_bone_get_index(f32 *, M2C_UNK, M2C_UNK);         /* extern */
 M2C_UNK obj_bone_get_pos(f32 *, f32 *, u16);           /* extern */
-u16 angle_range_bits(u16, M2C_UNK, s32);               /* extern */
+u16 num_get_digit(u16, M2C_UNK, s32);               /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
 M2C_UNK obj_clear_child_flag(s32);                         /* extern */
 M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
@@ -8794,7 +8794,7 @@ s32 flyer_ai_update(f32 **arg0, s32 arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5
                     M2C_FIELD(arg0, f32 *, 0xA0) = (f32) M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x74);
                     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x78);
                 }
-                if (angle_range_bits(M2C_FIELD(arg2, u16 *, 0x18), 5, 0) & 0xFFFF) {
+                if (num_get_digit(M2C_FIELD(arg2, u16 *, 0x18), 5, 0) & 0xFFFF) {
                     M2C_FIELD(arg0, u16 *, 0xB2) = 1U;
                     M2C_FIELD(arg0, u16 *, 0xB4) = 0U;
                 } else {
@@ -8821,11 +8821,11 @@ block_76:
                         }
                         temp_v0_3 = M2C_FIELD(arg0, u16 *, 0xB4) + 1;
                         M2C_FIELD(arg0, u16 *, 0xB4) = temp_v0_3;
-                        temp_v0_4 = angle_range_bits(var_s1, 5, temp_v0_3 & 0xFFFF);
+                        temp_v0_4 = num_get_digit(var_s1, 5, temp_v0_3 & 0xFFFF);
                         M2C_FIELD(arg0, u16 *, 0xB2) = temp_v0_4;
                         if (!(temp_v0_4 & 0xFFFF)) {
                             M2C_FIELD(arg0, u16 *, 0xB4) = 0U;
-                            M2C_FIELD(arg0, u16 *, 0xB2) = angle_range_bits(var_s1, 5, 0);
+                            M2C_FIELD(arg0, u16 *, 0xB2) = num_get_digit(var_s1, 5, 0);
                         }
                         if ((sp17 != 0) && (M2C_FIELD(arg0, u16 *, 0xB2) == 3)) {
                             M2C_FIELD(arg0, u16 *, 0xB2) = 5U;

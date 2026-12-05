@@ -52,7 +52,7 @@ M2C_UNK ai_wander_random(f32 **, M2C_UNK);             /* extern */
 M2C_UNK ai_path_random_point(f32 **, s32);                 /* extern */
 u16 obj_bone_get_index(f32 *, M2C_UNK, M2C_UNK);         /* extern */
 M2C_UNK obj_bone_get_pos(f32 *, f32 *, u16);           /* extern */
-u16 angle_range_bits(u16, M2C_UNK, s32);               /* extern */
+u16 num_get_digit(u16, M2C_UNK, s32);               /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
 M2C_UNK obj_clear_child_flag(s32);                         /* extern */
 M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */

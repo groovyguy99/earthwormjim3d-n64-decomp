@@ -969,7 +969,7 @@ void obj_bone_get_pos(void *arg0, f32 *arg1, s32 arg2) {
     }
 }
 
-s32 angle_range_bits(s32 arg0, s32 arg1, s32 arg2) {
+s32 num_get_digit(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_lo;
     s32 temp_v0;
     s32 temp_v1;

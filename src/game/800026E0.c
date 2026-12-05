@@ -351,7 +351,35 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_index);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_pos);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", angle_range_bits);
+u8 num_get_digit(u16 v, u16 base, u16 idx) {
+    u8 done = 0;
+    s32 d;
+    s32 i;
+    s32 q;
+    if (v == 0) {
+        return 0;
+    }
+    d = 1;
+    if (v >= 2) for (i = 1; i < 6; i++) {
+        if (!(d * base < v)) {
+            i = 6;
+        } else {
+            d = d * base;
+        }
+    }
+    i = 0;
+    while (!done) {
+        q = v / d;
+        v -= d * q;
+        if (idx == i) {
+            return q;
+        }
+        done = d == 1;
+        d /= base;
+        i++;
+    }
+    return 0;
+}
 
 void obj_clear_flag_c8(void *arg0) {
     if (arg0 != NULL) {
