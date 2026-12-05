@@ -647,7 +647,49 @@ void snd_portamento_init(u8 *c) {
     c[0xC5] = c[0xBF];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_envelope_update);
+typedef struct { u8 p0[0xC]; s32 xC; u8 p10[0x30]; s32 x40; u8 p44[0x10]; s32 x54; f32 x58; f32 x5C; f32 x60; s32 x64; u8 p68[0xBF - 0x68]; u8 xBF; u8 xC0; u8 xC1; u8 xC2; u8 xC3; u8 xC4; u8 xC5; u8 xC6; u8 xC7; u8 xC8; u8 pC9[4]; u8 xCD; } SeuCh;
+void snd_envelope_update(s32 *arg0) {
+    SeuCh *ch = (SeuCh *)arg0;
+    s32 t;
+
+    if (ch->x54 - ch->xC < 0 && ch->xC3 < 4) {
+        ch->xC3 = 4;
+        ch->xC5 = 1;
+        ch->xCD = ch->xC4;
+    }
+    ch->xC5 = ch->xBF;
+    switch (ch->xC3) {
+    case 1:
+        t = ((u32)(ch->xC - ch->x40) >> 8) * ch->x64 >> 10;
+        if (t < ch->xC6) {
+            ch->xC4 = ch->xC0 + (s32)(ch->x58 * t);
+        } else {
+            ch->xC3++;
+            ch->xC4 = ch->xC1;
+        }
+        break;
+    case 2:
+        t = (((u32)(ch->xC - ch->x40) >> 8) - ch->xC6) * ch->x64 >> 10;
+        if (t < ch->xC7) {
+            ch->xC4 = ch->xC1 + (s32)(ch->x5C * t);
+        } else {
+            ch->xC3++;
+            ch->xC4 = ch->xC2;
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        t = ((u32)(ch->xC - ch->x54) >> 8) * ch->x64 >> 10;
+        if (t < ch->xC8) {
+            ch->xC4 = ch->xCD - (s32)(ch->x60 * t * ch->xCD);
+        } else {
+            ch->xC3++;
+            ch->xC4 = 0;
+        }
+        break;
+    }
+}
 
 void snd_vibrato_reset(s32 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD9) = 0;
