@@ -898,7 +898,21 @@ u8 *seqop_vibrato(u8 *ch, u8 *cmd) {
     return cmd + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_tremolo);
+__asm__(".section .rodata\n.align 3\n.globl D_800C3AD8\nD_800C3AD8:\n.double 6.28318520000000014\n.align 3\n.globl D_800C3AE0\nD_800C3AE0:\n.double 50\n.section .text\n");
+extern const f64 D_800C3AD8;
+extern const f64 D_800C3AE0;
+
+u8 *seqop_tremolo(u8 *ch, u8 *cmd) {
+    f32 a;
+    f32 b;
+    ch[0xB6] = *cmd++;
+    *(volatile u8 *)(ch + 0xD5) = *cmd++;
+    a = D_800C3AD8 / (f32)*(volatile u8 *)(ch + 0xD5);
+    b = -(f32)*cmd / D_800C3AE0;
+    *(f32 *)(ch + 0xDC) = a;
+    *(f32 *)(ch + 0x20) = b;
+    return cmd + 1;
+}
 
 s32 seqop_clear_sustain(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD5) = 0;
