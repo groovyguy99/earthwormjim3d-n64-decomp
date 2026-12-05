@@ -170,7 +170,21 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_update_all);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_draw_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_draw);
+typedef struct { f32 m[4][4]; } OwdMtx;
+typedef struct { f32 y; u8 p4[0xC]; u8 hit; u8 p11[3]; OwdMtx m; f32 x54; } OwdCol;
+void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z) {
+    OwdCol c;
+
+    memset(&c, 0, sizeof(c));
+    c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+    obj_collide_world(&c, x, y, z, 1);
+    if (c.hit == 0) {
+        c.y = 1000.0f;
+    }
+    *(OwdMtx *)(obj + 4) = c.m;
+    *(f32 *)(obj + 0xA0) = c.x54;
+    *(f32 *)(obj + 0x38) = c.y;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_collide);
 
