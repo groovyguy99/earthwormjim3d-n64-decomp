@@ -13,8 +13,6 @@ M2C_UNK char_anim_display(void **, void *, f32, M2C_UNK); /* extern */
 s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
 M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
 void *heap_reserve(s32, u8 *);                     /* extern */
-void *heap_reserve_aligned(s32, u8 *);                     /* extern */
-s32 vec3_normalize(f32 *, s32, M2C_UNK *, void *);   /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(void *, M2C_UNK);             /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *); /* extern */
@@ -29,8 +27,6 @@ extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
 extern void *D_800AF154;
 extern f32 D_800AF164;
-extern M2C_UNK D_800AF1C0;
-extern M2C_UNK D_800BD2D0;
 extern M2C_UNK D_800BD2D2;
 extern M2C_UNK D_800BD2D4;
 extern M2C_UNK D_800BD2D8;
@@ -38,7 +34,6 @@ extern M2C_UNK D_800BD2DC;
 extern M2C_UNK D_800BD2DE;
 extern M2C_UNK D_800BD2E0;
 extern M2C_UNK D_800BD304;
-extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800D6208;
 extern s8 D_800E022C;
 extern s8 D_800E022D;
@@ -151,7 +146,43 @@ s32 char_shadow_nop(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_shadow_alloc_a);
+typedef struct { u8 count; u8 p1[3]; s16 base; u8 p6[0xE]; u8 *data; } BoneEnt;
+typedef struct { u16 nrec; u8 p2[0x36]; BoneEnt *tbl; u8 p3C[0x24]; } BoneRow;
+extern BoneRow D_800BD2D0[];
+typedef struct { f32 m[16]; } M16;
+extern M16 D_800AF1C0;
+void *heap_reserve_aligned(s32);
+void vec3_normalize(f32 *);
+typedef struct {
+    u8 p0[0x40]; M16 mtx; f32 fwd[3]; u8 p8C[0xC]; f32 up[3]; u8 pA4[8]; f32 scale; u8 pB0[0x28];
+    u8 *owner; u8 pDC[0x50]; f32 f12C; u8 p130[0xA]; u16 anim; u8 p13C[0x1C];
+} CharShadow;
+CharShadow *char_shadow_alloc_a(u8 *owner) {
+    CharShadow *c = heap_reserve_aligned(0x158);
+    s32 i;
+    c->mtx = D_800AF1C0;
+    c->fwd[1] = 0.0f;
+    c->fwd[0] = 1.0f;
+    c->fwd[2] = 1.0f;
+    vec3_normalize(c->fwd);
+    c->up[0] = 0.0f;
+    c->up[1] = 1.0f;
+    c->up[2] = 0.0f;
+    c->owner = owner;
+    c->f12C = 1.0f;
+    c->scale = 0.5f;
+    if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
+        for (i = 0; i < 14; i++) {
+            if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
+                c->anim = i;
+                i = 14;
+            }
+        }
+    } else {
+        c->anim = 2;
+    }
+    return c;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_shadow_alloc_b);
 
