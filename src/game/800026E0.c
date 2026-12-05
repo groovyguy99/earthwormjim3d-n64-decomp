@@ -95,7 +95,15 @@ void ai_lerp_anim_bounds(AiObj *a, f32 tx, f32 tz) {
     a->z = tz * (a->zone->maxZ - a->zone->minZ) + a->zone->minZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_target_random);
+typedef struct { u8 p0[0x74]; f32 y; u8 p78[0x64]; u16 minx; u16 minz; u16 maxx; u16 maxz; } AiZoneT;
+typedef struct { AiZoneT *zone; u8 p4[0x98]; f32 tx; f32 ty; f32 tz; } AiTgtObj;
+void ai_target_random(AiTgtObj *o) {
+    f32 rx = rand_float();
+    f32 rz = rand_float();
+    o->tx = rx * (o->zone->maxx - o->zone->minx) + o->zone->minx;
+    o->ty = o->zone->y;
+    o->tz = rz * (o->zone->maxz - o->zone->minz) + o->zone->minz;
+}
 
 void ai_path_get_point(void *arg0, void *arg1, s16 *arg2) {
     void *temp_v0;
