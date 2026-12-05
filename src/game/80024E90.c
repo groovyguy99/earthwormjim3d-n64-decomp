@@ -6,7 +6,6 @@ typedef struct { u8 pad[0x11C]; u16 nframes; u16 p; u8 *frames; } AnimDefB;
 
 typedef struct { u8 pad[4]; u16 x4; u8 pad2[0x124 - 6]; } AiAnimE;
 typedef struct { u8 pad[0xD8]; AiAnimE *anims; u8 pad2[0x13A - 0xDC]; u16 cur; u16 frame; u8 pad3[2]; u8 count; } AiObjA;
-M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, s32, f32, void *, void *, s32); /* extern */
 M2C_UNK char_anim_load();                            /* extern */
 M2C_UNK char_anim_dma_load(s32);                         /* extern */
 M2C_UNK char_anim_blend(s32, u16, u16, s32);          /* extern */
@@ -130,7 +129,21 @@ void char_anim_get_frame(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_align);
+typedef struct { f32 x, y, z; } V3C;
+void vec3_rotate_toward(V3C up, V3C fwd, f32 *dst, f32 *src, s32 n);
+void char_anim_align(u8 *o) {
+    f32 *f = (f32 *)o;
+    V3C up;
+    f[0xB0 / 4] = (f[0xB0 / 4] * 5.0f + f[0x80 / 4] * f[0xA4 / 4]) / 6.0f;
+    f[0xB8 / 4] = (f[0xB8 / 4] * 5.0f + f[0x88 / 4] * f[0xA4 / 4]) / 6.0f;
+    f[0x70 / 4] += f[0xB0 / 4] * D_800AF164;
+    f[0x74 / 4] += f[0xB4 / 4] * D_800AF164;
+    f[0x78 / 4] += f[0xB8 / 4] * D_800AF164;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    vec3_rotate_toward(up, *(V3C *)(o + 0x80), (f32 *)(o + 0x98), (f32 *)(o + 0x40), 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_play_blend);
 
