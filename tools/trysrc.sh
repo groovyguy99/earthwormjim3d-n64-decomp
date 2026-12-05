@@ -2,9 +2,11 @@
 # trysrc.sh FUNC cand.c [--pad] : install into src, build+check; on failure show diff vs original and revert.
 fn=$1
 make -j16 >/dev/null 2>&1; cp build/ewj3d.elf /tmp/ref.elf
-f=$(python3 tools/inst.py "$@") || exit 1
+src=$(grep -l "INCLUDE_ASM(.*, $fn)" src/*/*.c | head -1); [ -n "$src" ] || { echo "$fn: not in src"; exit 1; }
+cp "$src" /tmp/trysrc.bak
+f=$(python3 tools/inst.py "$@") || { cp /tmp/trysrc.bak "$src"; exit 1; }
 if make -j16 check 2>&1 | grep -q ": OK"; then echo "$fn: SRC MATCH"; exit 0; fi
-trap 'git checkout -- "$f"' EXIT
+trap 'cp /tmp/trysrc.bak "$src"' EXIT
 make 2>&1 | grep -E "error|c:[0-9]+:" | grep -v warning | head -3
 o=build/${f%.c}.o
 a=$(mips-linux-gnu-nm /tmp/ref.elf | awk -v f=$fn '$3==f{print $1}')

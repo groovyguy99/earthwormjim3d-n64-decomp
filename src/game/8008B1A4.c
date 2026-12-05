@@ -1009,7 +1009,28 @@ u8 *seqop_loop_start(SeqCh *c, u8 *p) {
     return p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_loop_end);
+typedef struct { u8 p0[0x24]; f32 x24; u8 p28[0xC]; s32 x34; s32 x38; u8 p3c[0x30]; f32 x6C; f32 x70; u8 p74[0x2E]; u16 xA2; u16 xA4; u8 pA6[0x16]; u8 xBC; u8 pBD[0x1E]; u8 xDB; u8 pDC[4]; u8 *xE0[4]; s32 xF0[4]; s32 x100[4]; u16 x110[4]; u16 x118[4]; u8 x120[4]; u8 x124[4]; f32 x128[4]; } SeqLoopCh;
+u8 *seqop_loop_end(SeqLoopCh *ch, u8 *cmd) {
+    s32 i = ch->xDB - 1;
+    u8 n = ch->x120[i];
+    if (n != 0xFF) {
+        if ((ch->x120[i] = n - 1) == 0) {
+            ch->xDB = i;
+            i = -1;
+        }
+    }
+    if (i >= 0) {
+        cmd = ch->xE0[i];
+        ch->x38 = ch->xF0[i];
+        ch->x34 = ch->x100[i];
+        ch->xBC = ch->x124[i];
+        ch->x70 = ch->x128[i];
+        ch->xA2 = ch->x110[i];
+        ch->xA4 = ch->x118[i];
+        ch->x24 = ch->x70 * ch->x6C;
+    }
+    return cmd;
+}
 
 u8 *seqop_set_vibrato_depth(u8 *arg0, u8 *arg1) {
     arg0[0xD8] = *arg1++;
@@ -1116,7 +1137,15 @@ void *seqop_set_velocity(void *arg0, u8 *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_play_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_set_detune);
+__asm__(".section .rodata\n.align 3\n.globl D_800C3AF0\nD_800C3AF0:\n.double 0.015625\n.double 0\n.section .text\n");
+extern const f64 D_800C3AF0;
+
+u8 *seqop_set_detune(u8 *ch, u8 *p) {
+    f32 d = (f32)*p * D_800C3AF0;
+    *(f32 *)(ch + 0x6C) = d;
+    *(f32 *)(ch + 0x24) = *(f32 *)(ch + 0x70) * d;
+    return p + 1;
+}
 
 void *seqop_set_vibrato_rate(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xD4) = (u8) *arg1;
