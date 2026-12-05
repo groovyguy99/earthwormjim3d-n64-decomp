@@ -479,7 +479,25 @@ void levobj_20_nop(void) {
 void levobj_1C_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_activate_switch);
+typedef struct { u8 p0[8]; u16 frame; u8 pA[4]; s16 flag; } LvSwD;
+typedef struct { u8 p0[4]; s32 nframes; } LvSwAnim;
+typedef struct { u8 p0[8]; LvSwAnim *anim; u8 pC[0x10]; LvSwD *data; } LvSwObj;
+void levobj_activate_switch(LvSwObj *o, s32 a1, s32 a2, s32 a3, u8 *lvl) {
+    LvSwD *d = o->data;
+    if (d->flag >= 0) {
+        if ((*(u8 **)(lvl + 0x178))[d->flag * 8] == 1) {
+            if (d->frame == o->anim->nframes - 1) {
+                trigger_fire(lvl + 0x174, d->flag, 0, lvl);
+                o->data->frame = 0;
+                levobj_play_sfx(o);
+            } else {
+                levobj_play_sfx(o);
+            }
+        } else if (d->frame != o->anim->nframes - 1) {
+            levobj_play_sfx(o);
+        }
+    }
+}
 
 void levobj_21_sound_zone(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     LvSfxData *d = o->data;
