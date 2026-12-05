@@ -106,7 +106,7 @@ f32 rand_float();                                /* extern */
 s32 rand_byte(s32);                             /* extern */
 f32 rand_signed_float(void);
 M2C_UNK mtxf_rotate_axis(f32, s32, void *, f32 *, f32 *); /* extern */
-M2C_UNK debug_printf(M2C_UNK *, f32 **, s32, u16); /* extern */
+M2C_UNK debug_printf();
 M2C_UNK mtxf_look_dir(M2C_UNK, M2C_UNK, f32 *, f32 *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
@@ -133,7 +133,7 @@ void enemy_ai_31(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_12(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_10(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_07(f32 **arg0, f32 **arg1);         /* static */
-void enemy_ai_08(f32 **arg0, f32 **arg1, f32 *arg3); /* static */
+void enemy_ai_08();
 void enemy_ai_06(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_09(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_03(f32 **arg0, f32 **arg1);         /* static */
@@ -299,7 +299,201 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", model_instance_build);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_model_setup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_dispatch);
+void enemy_ai_dispatch(void *arg0) {
+    f32 **temp_a0;
+    f32 **temp_a0_10;
+    f32 **temp_a0_11;
+    f32 **temp_a0_12;
+    f32 **temp_a0_13;
+    f32 **temp_a0_14;
+    f32 **temp_a0_15;
+    f32 **temp_a0_16;
+    f32 **temp_a0_17;
+    f32 **temp_a0_18;
+    f32 **temp_a0_19;
+    f32 **temp_a0_20;
+    f32 **temp_a0_21;
+    f32 **temp_a0_22;
+    f32 **temp_a0_23;
+    f32 **temp_a0_24;
+    f32 **temp_a0_25;
+    f32 **temp_a0_26;
+    f32 **temp_a0_27;
+    f32 **temp_a0_28;
+    f32 **temp_a0_29;
+    f32 **temp_a0_2;
+    f32 **temp_a0_30;
+    f32 **temp_a0_31;
+    f32 **temp_a0_3;
+    f32 **temp_a0_4;
+    f32 **temp_a0_5;
+    f32 **temp_a0_6;
+    f32 **temp_a0_7;
+    f32 **temp_a0_8;
+    f32 **temp_a0_9;
+    f32 **temp_a1;
+    f32 **temp_a1_2;
+    u16 temp_v0;
+
+    temp_a1 = M2C_FIELD(arg0, f32 ***, 0x130);
+    if ((M2C_FIELD(temp_a1, u16 *, 0xAA) == 0xB) && (M2C_FIELD(temp_a1, s32 *, 0x90) != 0)) {
+        M2C_FIELD(temp_a1, s8 *, 0x8C) = 1;
+    }
+    temp_v0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), u16 *, 0x110E);
+    switch (temp_v0) {
+    case 0x5F:
+        temp_a0 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_00(temp_a0, M2C_FIELD(temp_a0, f32 ***, 0xB8));
+        return;
+    case 0x60:
+    case 0x61:
+    case 0x62:
+    case 0x63:
+    case 0x66:
+        temp_a0_2 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_01(temp_a0_2, M2C_FIELD(temp_a0_2, f32 ***, 0xB8));
+        return;
+    case 0x4D:
+        temp_a0_3 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_02(temp_a0_3, M2C_FIELD(temp_a0_3, f32 ***, 0xB8));
+        return;
+    case 0x4C:
+        temp_a0_4 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_03(temp_a0_4, M2C_FIELD(temp_a0_4, f32 ***, 0xB8));
+        return;
+    case 0x43:
+        temp_a0_5 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_04(temp_a0_5, M2C_FIELD(temp_a0_5, f32 ***, 0xB8));
+        return;
+    case 0x4E:
+        temp_a0_6 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_05(temp_a0_6, M2C_FIELD(temp_a0_6, f32 ***, 0xB8));
+        return;
+    case 0x47:
+        temp_a0_7 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_06(temp_a0_7, M2C_FIELD(temp_a0_7, f32 ***, 0xB8));
+        return;
+    case 0x31:
+        temp_a0_8 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_07(temp_a0_8, M2C_FIELD(temp_a0_8, f32 ***, 0xB8));
+        return;
+    case 0x4F:
+        temp_a0_9 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_08(temp_a0_9, M2C_FIELD(temp_a0_9, f32 ***, 0xB8));
+        return;
+    case 0x49:
+        temp_a0_10 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_09(temp_a0_10, M2C_FIELD(temp_a0_10, f32 ***, 0xB8));
+        return;
+    case 0x5:
+        temp_a0_11 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_10(temp_a0_11, M2C_FIELD(temp_a0_11, f32 ***, 0xB8));
+        return;
+    case 0x19:
+        temp_a0_12 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_11(temp_a0_12, M2C_FIELD(temp_a0_12, f32 ***, 0xB8));
+        return;
+    case 0x18:
+        temp_a0_13 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_12(temp_a0_13, M2C_FIELD(temp_a0_13, f32 ***, 0xB8));
+        return;
+    case 0x3:
+        temp_a0_14 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_13(temp_a0_14, M2C_FIELD(temp_a0_14, f32 ***, 0xB8));
+        return;
+    case 0x6:
+        temp_a0_15 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_14(temp_a0_15, M2C_FIELD(temp_a0_15, f32 ***, 0xB8));
+        return;
+    case 0x5C:
+        temp_a0_16 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_15(temp_a0_16, M2C_FIELD(temp_a0_16, f32 ***, 0xB8));
+        return;
+    case 0x7:
+        temp_a0_17 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_16(temp_a0_17, M2C_FIELD(temp_a0_17, f32 ***, 0xB8));
+        return;
+    case 0x50:
+    case 0x52:
+        temp_a0_18 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_17(temp_a0_18, M2C_FIELD(temp_a0_18, f32 ***, 0xB8));
+        return;
+    case 0x51:
+        temp_a0_19 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_18(temp_a0_19, M2C_FIELD(temp_a0_19, f32 ***, 0xB8));
+        return;
+    case 0x14:
+    case 0x6A:
+        temp_a0_20 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_19(temp_a0_20, M2C_FIELD(temp_a0_20, f32 ***, 0xB8));
+        return;
+    case 0x1F:
+        temp_a0_21 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_20(temp_a0_21, M2C_FIELD(temp_a0_21, f32 ***, 0xB8));
+        return;
+    case 0x53:
+        temp_a0_22 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_21(temp_a0_22, M2C_FIELD(temp_a0_22, f32 ***, 0xB8));
+        return;
+    case 0x1B:
+        temp_a0_23 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_22(temp_a0_23, M2C_FIELD(temp_a0_23, f32 ***, 0xB8));
+        return;
+    case 0x1A:
+        temp_a0_24 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_23(temp_a0_24, M2C_FIELD(temp_a0_24, f32 ***, 0xB8));
+        return;
+    case 0x54:
+    case 0x56:
+    case 0x57:
+    case 0x58:
+    case 0x5E:
+    case 0x64:
+    case 0x65:
+    case 0x69:
+        temp_a0_25 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_24(temp_a0_25, M2C_FIELD(temp_a0_25, f32 ***, 0xB8));
+        return;
+    case 0x55:
+        temp_a0_26 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_25(temp_a0_26, M2C_FIELD(temp_a0_26, f32 ***, 0xB8));
+        return;
+    case 0x59:
+        temp_a0_27 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_26(temp_a0_27, M2C_FIELD(temp_a0_27, f32 ***, 0xB8));
+        return;
+    case 0x5A:
+        temp_a0_28 = M2C_FIELD(arg0, f32 ***, 0x130);
+        temp_a1_2 = M2C_FIELD(temp_a0_28, f32 ***, 0xB8);
+        if (M2C_FIELD(temp_a1_2, u8 *, 0x11) == 2) {
+            enemy_ai_27(temp_a0_28, temp_a1_2);
+            return;
+        }
+        enemy_ai_28(temp_a0_28, temp_a1_2);
+        return;
+    case 0x5B:
+        temp_a0_29 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_29(temp_a0_29, M2C_FIELD(temp_a0_29, f32 ***, 0xB8));
+        return;
+    case 0x27:
+        temp_a0_30 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_30(temp_a0_30, M2C_FIELD(temp_a0_30, f32 ***, 0xB8));
+        return;
+    case 0x5D:
+        temp_a0_31 = M2C_FIELD(arg0, f32 ***, 0x130);
+        enemy_ai_31(temp_a0_31, M2C_FIELD(temp_a0_31, f32 ***, 0xB8));
+        return;
+    case 0x67:
+        enemy_ai_32(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
+        return;
+    case 0x68:
+        enemy_attach_to_bone(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
+        return;
+    default:
+        debug_printf("UNKNOWN CHARACTER", temp_a1);
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_take_damage);
 
