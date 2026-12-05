@@ -383,7 +383,29 @@ void player_get_gravity(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x2D8) = 0.375f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_whip);
+void player_start_whip(u8 *p) {
+    s32 s = *(s32 *)(p + 0x2F0);
+    if ((s == 0) | (s == 8)) {
+        p[0x2F4] &= 0xC7;
+        sfx_play(&D_800D3720, 0x6C, 0x7F, 0x64, p, 1);
+        *(s32 *)(p + 0x2F0) = 0x12;
+        player_set_state(0x1B, p);
+        player_get_state(0, p);
+        p[0x2D0] = 0;
+        *(f32 *)(p + 0x2CC) = 1.0f;
+    } else if (*(u16 *)(p + 0xC8) == 6 && *(u16 *)(p + 0xCA) < 0x13) {
+        p[0x2F4] &= 0xC7;
+        sfx_play(&D_800D3720, 0x6C, 0x7F, 0x64, p, 1);
+        *(s32 *)(p + 0x2F0) = 0x13;
+        player_set_state(0x1C, p);
+        player_get_state(0, p);
+        p[0x2D0] = 0;
+        *(f32 *)(p + 0x2CC) = 1.0f;
+    } else if (*(s32 *)(p + 0x2F0) == 0x12 && *(u16 *)(p + 0xCA) >= 0xB) {
+        *(u16 *)(p + 0xCA) = 3;
+        sfx_play(&D_800D3720, 0x6C, 0x7F, 0x64, p, 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_whip_update);
 
