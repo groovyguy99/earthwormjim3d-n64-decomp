@@ -85,7 +85,6 @@ extern M2C_UNK D_800C3094;
 extern M2C_UNK D_800C30A0;
 extern M2C_UNK D_800C30AC;
 extern M2C_UNK D_800C30F0;
-extern M2C_UNK D_800C33F8;
 extern M2C_UNK D_800C3440;
 extern M2C_UNK D_800C63C0;
 typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errno; u8 pad; } OSContPadL;
@@ -273,7 +272,38 @@ f32 rand_signed_float(void) {
     return (f32) (v - 0x80) / 128.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", mtxf_rotate_axis);
+typedef struct { f32 m[4][4]; } MtxFR;
+extern MtxFR D_800C33F8;
+f32 cos_deg_table(f32);
+f32 sin_deg_table(f32);
+void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
+    MtxFR id = D_800C33F8;
+    f32 c;
+    f32 s;
+    *out = id;
+    c = cos_deg_table(ang);
+    s = sin_deg_table(ang);
+    switch (axis) {
+    case 0:
+        out->m[1][2] = s;
+        out->m[1][1] = c;
+        out->m[2][2] = c;
+        out->m[2][1] = -s;
+        break;
+    case 1:
+        out->m[2][0] = s;
+        out->m[0][0] = c;
+        out->m[2][2] = c;
+        out->m[0][2] = -s;
+        break;
+    case 2:
+        out->m[0][1] = s;
+        out->m[0][0] = c;
+        out->m[1][1] = c;
+        out->m[1][0] = -s;
+        break;
+    }
+}
 
 s32 anim_is_finished(void *arg0) {
     s16 *p = M2C_FIELD(arg0, s16 **, 8);
