@@ -29,7 +29,7 @@ void snd_reloc_offsets();
 s32 snd_channel_start_sfx();
 extern s32 D_800CB1A4;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; } SndSub;
-typedef struct { s32 flags; s32 active; u8 pad0[0x28]; f32 pitch; u8 pad1[0x10]; s32 id; u8 pad2[0x2C]; SndSub *x74, *x78; u8 pad3[0x14]; f32 basePitch; u8 pad4[0xA]; s16 vol; u8 pad5[0x13C - 0xA0]; } SndVoice;
+typedef struct { s32 flags; s32 active; u8 pad0[0x28]; f32 pitch; u8 pad1[0x10]; s32 id; u8 pad2[0x2C]; SndSub *x74, *x78; s32 x7C; u8 pad3[0x10]; f32 basePitch; u8 pad4[0xA]; s16 vol; u8 pad5[0x13C - 0xA0]; } SndVoice;
 typedef struct {
     u8 pad0[0x34]; u8 *x34; u8 *x38; u8 pad1[0x70 - 0x3C]; f32 x70; u8 pad2[0xA2 - 0x74];
     u16 xA2; u16 xA4; u8 pad3[0xBC - 0xA6]; u8 xBC; u8 pad4[0xDB - 0xBD]; u8 depth; u8 pad5[4];
@@ -408,7 +408,7 @@ s32 snd_find_channel(s32 id) {
     v = D_800CB1AC;
     for (i = 0; i < D_800CB1A4; i++, v++) {
         if (v->id == id) {
-            return *(s32 *)v->pad3;
+            return v->x7C;
         }
     }
     return 0;
@@ -1135,7 +1135,30 @@ void *seqop_set_velocity(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_play_sfx);
+u8 *seqop_play_sfx(u8 *ch, u8 *cmd) {
+    SndVoice *v;
+    s32 id;
+    s32 i;
+    s32 n;
+    s32 k;
+    n = *cmd++;
+    if (n >= 0x80) {
+        n = ((n & 0x7F) << 8) + *cmd++;
+    }
+    k = ++*(s32 *)(ch + 0x48);
+    id = ((s32 (*)(void *, s32, s32, s32, s32))snd_channel_play_sfx)(*(void **)(ch + 0x78), n, *(s16 *)(ch + 0x9E), *(s16 *)(ch + 0xB0), k);
+    --*(s32 *)(ch + 0x48);
+    if (id != 0) {
+        i = 0;
+        for (v = D_800CB1AC; i < D_800CB1A4; i++, v++) {
+            if (v->id == id) {
+                v->id = *(s32 *)(ch + 0x44);
+                v->x7C = *(s32 *)(ch + 0x7C);
+            }
+        }
+    }
+    return cmd;
+}
 
 __asm__(".section .rodata\n.align 3\n.globl D_800C3AF0\nD_800C3AF0:\n.double 0.015625\n.double 0\n.section .text\n");
 extern const f64 D_800C3AF0;
