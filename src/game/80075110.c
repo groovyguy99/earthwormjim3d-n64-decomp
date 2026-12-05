@@ -60,7 +60,7 @@ M2C_UNK memset(); /* extern */
 s32 rand(u8, void *);                      /* extern */
 f64 sqrt(f64, s16, s16);                   /* extern */
 s32 obj_free_check(void *arg0, u16 arg1);            /* static */
-s32 obj_free(void *arg0, u16 arg1, u16 arg2, M2C_UNK, f32 *); /* static */
+s32 obj_free(void *arg0, u16 arg1, u16 arg2);
 void obj_collide_world(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
 void obj_face_velocity(s32 arg0, f32 *arg1, f32 *arg2); /* static */
 extern s32 D_800A6F08;
@@ -131,7 +131,24 @@ void obj_list_clear(void *arg0) {
     M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_list_update_a);
+typedef struct { u8 p0[0x54]; u16 x54; u8 x56; u8 p57[0xA8 - 0x57]; } OluObj;
+typedef struct { u8 p0[0xC80]; u16 count; u8 pC82[2]; OluObj objs[1]; } OluLvl;
+void obj_list_update_a(u16 minId, u8 limit) {
+    s32 i;
+    OluObj *o;
+
+    for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count; i++) {
+        o = &((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->objs[i];
+        if ((u8)obj_free_check(D_800AF154, (u16)i) && o->x56 != 0) {
+            if (o->x54 >= minId) {
+                obj_free(D_800AF154, (u16)i, 0);
+            }
+            if (limit >= ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count) {
+                break;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_list_update);
 
