@@ -2037,7 +2037,7 @@ block_38:
     return var_v0;
 }
 
-s32 player_clear_flags_a(void) {
+s32 player_health_sfx(void) {
     s32 var_v0;
     u32 temp_v1;
 
@@ -2061,7 +2061,7 @@ s32 player_clear_flags_a(void) {
     }
 }
 
-s32 player_clear_flags_b(void) {
+s32 player_weapon_sfx(void) {
     s32 var_v0;
     u16 temp_v0_3;
     void *temp_v0;

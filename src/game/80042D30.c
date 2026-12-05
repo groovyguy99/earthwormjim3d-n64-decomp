@@ -323,9 +323,34 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_spawn_debris);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_track_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", player_clear_flags_a);
+INCLUDE_ASM("asm/nonmatchings/game/80042D30", player_health_sfx);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", player_clear_flags_b);
+s32 player_weapon_sfx(void) {
+    u8 *w = *(u8 **)((u8 *)D_800AF148 + 0x48C);
+    if (w == NULL) {
+        return 0;
+    }
+    w = *(u8 **)(w + 4);
+    if (w == NULL) {
+        return 0;
+    }
+    switch (*(u16 *)(w + 0x9A)) {
+    case 0x63:
+        return 0x2817;
+    case 0x61:
+        return 0x2819;
+    case 0x62:
+        return 0x281B;
+    case 0x60:
+        return 0x281D;
+    case 0x66:
+        if (((u8 *)D_800AF148)[0x5B0] != 0) {
+            return 0x2878;
+        }
+        return 0x2885;
+    }
+    return 0;
+}
 
 void hud_init(void) {
     memset(&D_800E8430, 0, 0x1378);

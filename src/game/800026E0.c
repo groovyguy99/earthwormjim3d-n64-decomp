@@ -360,7 +360,22 @@ void obj_clear_child_flag(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_apply_knockback);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_sort_children);
+typedef struct { u8 p0[4]; void *x4; u8 a; u8 b; u8 pA; u8 depth; } BspN;
+void bsp_sort_children(BspN *n) {
+    u16 ka = bsp_node_key(n->a * 2);
+    s32 d;
+    u16 kb = bsp_node_key(n->b * 2);
+    if (ka < kb) {
+        d = bsp_node_key(n->a * 2);
+    } else {
+        d = bsp_node_key(n->b * 2);
+    }
+    if ((u8)(n->depth = d - 1) >= 7) {
+        n->depth = 6;
+    }
+    bsp_traverse_front(n->depth, n->a * 2, n->b * 2, n->x4);
+    bsp_traverse_back(n->depth, n->a * 2, n->b * 2, n->x4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_compare_children);
 
