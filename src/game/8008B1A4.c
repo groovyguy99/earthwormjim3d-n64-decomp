@@ -80,7 +80,7 @@ void snd_fade_pitch_step(s32 *arg0);                      /* static */
 f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
 void snd_bank_relocate();
 void snd_channel_reset();
-s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
+s32 snd_channel_play_sfx();
 s32 snd_start_sequence();
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
 extern s32 D_80000300;
@@ -1019,7 +1019,64 @@ s32 snd_channel_start_sfx(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     return *(s32 *)(arg0 + 0x44);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_play_sfx);
+typedef struct { s32 a; s32 b; } ScpsE;
+typedef struct { u8 p[0x10]; s32 x10; u8 p14[4]; ScpsE e[1]; } ScpsB;
+s32 snd_channel_play_sfx(ScpsB *bank, s32 id, s32 arg2, s32 arg3, s32 arg4) {
+    s32 i;
+    u8 *v;
+    u8 *best;
+    s32 pri;
+    s32 t;
+    s32 n;
+
+    if (arg4 == -1) {
+        arg4 = bank->e[id].b;
+    }
+    pri = arg4 + 1;
+    i = 4;
+    v = (u8 *)D_800CB1B0;
+    for (; i < D_800CB1A4; i++, v += 0x13C) {
+        if (*(s32 *)(v + 4) == 0) {
+            snd_channel_reset(v);
+            n = D_800CB1C0;
+            *(s16 *)(v + 0xA6) = id;
+            *(ScpsB **)(v + 0x78) = bank;
+            *(s16 *)(v + 0x9E) = arg2;
+            *(s16 *)(v + 0xB0) = arg3;
+            *(s32 *)(v + 0x48) = arg4;
+            *(s32 *)(v + 0x44) = n;
+            t = bank->x10;
+            D_800CB1C0 = n + 1;
+            if (t != 0) {
+                *(s32 *)(v + 0x7C) = t;
+            }
+            *(s32 *)(v + 4) = *(s32 *)(v + 0x80) = bank->e[id].a;
+            return *(s32 *)(v + 0x44);
+        }
+        if (*(s32 *)(v + 0x78) != 0 && *(s32 *)(v + 0x48) < pri) {
+            pri = *(s32 *)(v + 0x48);
+            best = v;
+        }
+    }
+    if (pri < arg4) {
+        snd_channel_reset(best);
+        n = D_800CB1C0;
+        *(s16 *)(best + 0xA6) = id;
+        *(ScpsB **)(best + 0x78) = bank;
+        *(s16 *)(best + 0x9E) = arg2;
+        *(s16 *)(best + 0xB0) = arg3;
+        *(s32 *)(best + 0x48) = arg4;
+        *(s32 *)(best + 0x44) = n;
+        t = bank->x10;
+        D_800CB1C0 = n + 1;
+        if (t != 0) {
+            *(s32 *)(best + 0x7C) = t;
+        }
+        *(s32 *)(best + 4) = *(s32 *)(best + 0x80) = bank->e[id].a;
+        return *(s32 *)(best + 0x44);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_start_sequence);
 
