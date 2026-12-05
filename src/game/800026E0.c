@@ -276,7 +276,19 @@ void ai_spawn_drop(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_spawn_projectile);
+typedef struct { f32 x, y, z; } V3P;
+void ai_spawn_projectile(u8 *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy, f32 oz, f32 vf, f32 vy, f32 vs) {
+    V3P vel;
+    V3P pos;
+    vel.y = vy;
+    vel.x = -*(f32 *)(o + 0x60) * vs + *(f32 *)(o + 0x40) * vf;
+    vel.z = -*(f32 *)(o + 0x68) * vs + *(f32 *)(o + 0x48) * vf;
+    pos = *(V3P *)(o + 0x70);
+    pos.y += oy;
+    pos.x += -*(f32 *)(o + 0x60) * oz + *(f32 *)(o + 0x40) * ox;
+    pos.z += -*(f32 *)(o + 0x68) * oz + *(f32 *)(o + 0x48) * ox;
+    ((void (*)(s32, u16, V3P *, s32, V3P *, s32))obj_spawn)(type, sub, &pos, a3, &vel, 0);
+}
 
 void ai_damage_player(u8 *arg0) {
     if (player_collect_item(D_800AF148, (s16)(*(u16 *)(*(u8 **)(arg0 + 0xB8) + 6) * -1)) & 0xFF) {
