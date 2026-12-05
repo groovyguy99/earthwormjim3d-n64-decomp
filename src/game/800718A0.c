@@ -131,7 +131,25 @@ s32 sfx_set_pitch_id(s32 arg0, s32 arg1) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_obj_stop);
+typedef struct { s32 id; s32 w[6]; } SfxQ;
+typedef struct { u8 p0[0xC]; s32 id; u8 p10[0x14]; u8 playing; u8 p25[3]; } SfxVc;
+typedef struct { SfxVc v[10]; u8 p190[0x39C]; u16 nq; u8 p52E[2]; SfxQ q[1]; } SfxMgrO;
+void sfx_obj_stop(SfxMgrO *m, s32 id) {
+    s32 i;
+    s32 j;
+    for (j = m->nq - 1; j >= 0; j--) {
+        if (m->q[j].id == id) {
+            m->nq--;
+            m->q[j] = m->q[m->nq];
+            j = 0;
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        if (m->v[i].id == id && m->v[i].playing) {
+            sfx_voice_stop((u8 *)m, i);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_obj_stop_all);
 

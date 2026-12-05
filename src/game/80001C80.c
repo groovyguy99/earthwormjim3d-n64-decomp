@@ -9,7 +9,7 @@ M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
 s32 osMotorInit(s32 *, M2C_UNK *, s32);           /* extern */
-void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
+void music_stream_select(s32 arg0);
 void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
 typedef struct { u32 start; s32 len; } StreamEnt;
