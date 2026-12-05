@@ -891,7 +891,34 @@ s32 seqop_glide_off(void *arg0, s32 arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", seqop_tempo);
+__asm__(".section .rodata\n.align 3\n.globl D_800C3AC0\nD_800C3AC0:\n.double 1\n.section .text\n");
+extern const f64 D_800C3AC0;
+u8 *seqop_tempo(u8 *ch, u8 *cmd) {
+    u8 n;
+    u8 v;
+
+    n = *cmd++;
+    if (n == 0) {
+        n = 1;
+    }
+    ch[0xBF] = n;
+    *(s32 *)(ch + 0x64) = 0x400 / n;
+    ch[0xC0] = *cmd++;
+    n = *cmd++;
+    ch[0xC6] = n;
+    v = *cmd++;
+    *(f32 *)(ch + 0x58) = D_800C3AC0 / (f32)n * (f32)(v - ch[0xC0]);
+    ch[0xC1] = v;
+    n = *cmd++;
+    ch[0xC7] = n;
+    v = *cmd++;
+    *(f32 *)(ch + 0x5C) = D_800C3AC0 / (f32)n * (f32)(v - ch[0xC1]);
+    ch[0xC2] = v;
+    n = *cmd++;
+    ch[0xC8] = n;
+    *(f32 *)(ch + 0x60) = D_800C3AC0 / (f32)n;
+    return cmd;
+}
 
 u8 *seqop_volume(u8 *ch, u8 *cmd) {
     s32 unused[1];
