@@ -86,7 +86,6 @@ s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
 void player_select_weapon(f32 *arg0, u8);                  /* static */
 s32 player_ledge_climb(u8 *p, void *pos);
 s32 player_set_state();
-s32 player_hang_move(f32 *arg0, f32 *arg1);            /* static */
 s32 player_set_anim(u8 *);
 s32 player_camera_update(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
 s32 player_pose_update(f32 arg0, f32 *arg1);             /* static */
@@ -566,7 +565,37 @@ s32 player_ledge_lerp(f32 *arg0, s32 arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_hang_move);
+typedef struct { f32 x, y, z; } V3H;
+s32 player_hang_move(u8 *p, V3H *n) {
+    f32 d;
+    if (!(p[0x2F4] & 1)) {
+        if (p[0x2F4] & 8) {
+            player_set_state(13, p);
+            player_get_state(0, p);
+            *(s32 *)(p + 0x2F0) = 8;
+        } else {
+            player_set_state(11, p);
+            *(s32 *)(p + 0x2F0) = 9;
+        }
+        p[0x2D0] = 0;
+        *(f32 *)(p + 0x2C0) = 0.0f;
+        *(f32 *)(p + 0x2D4) = 0.0f;
+        *(f32 *)(p + 0x2D8) = 0.0f;
+        *(f32 *)(p + 0x2DC) = 0.0f;
+        p[0x2F4] = (p[0x2F4] & 0xC7) | 1;
+        *(f32 *)(p + 0x2CC) = 1.0f;
+        d = n->x * *(f32 *)(p + 0x2A8) + n->z * *(f32 *)(p + 0x2B0);
+        if (*(f32 *)(p + 0x2DC) < d) {
+            *(V3H *)(p + 0x2A8) = *n;
+        } else {
+            *(f32 *)(p + 0x2A8) = -n->x;
+            *(f32 *)(p + 0x2AC) = n->y;
+            *(f32 *)(p + 0x2B0) = -n->z;
+        }
+        *(V3H *)(p + 0x2FC) = *(V3H *)(p + 0x2A8);
+    }
+    return 1;
+}
 
 s32 player_set_anim(u8 *p) {
     if (!(p[0x2F4] & 1)) {
