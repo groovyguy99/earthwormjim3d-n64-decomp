@@ -72,7 +72,7 @@ f32 cos_deg_table(f32);                             /* extern */
 M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32);  /* extern */
 f32 rand_float(s32, void *);                     /* extern */
 s32 rand_byte(f32, f32);                        /* extern */
-f32 rand_signed_float(f32, s32);                        /* extern */
+f32 rand_signed_float(void);
 s32 seg2d_intersect(f32 *, f32 *);                    /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
 M2C_UNK mtxf_mul(f32 *, void *, f32 *);        /* extern */

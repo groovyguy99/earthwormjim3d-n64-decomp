@@ -59,7 +59,7 @@ s32 obj_spawn(s32, s32, f32 *, f32, f32 *, s32); /* extern */
 M2C_UNK particles_spawn_sprite(M2C_UNK, M2C_UNK, M2C_UNK, void *, M2C_UNK *); /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(void *);                          /* extern */
-f32 rand_signed_float(f32, f32, void ***, u8);          /* extern */
+f32 rand_signed_float(void);
 M2C_UNK debug_printf(M2C_UNK *, u16, M2C_UNK *, s32, M2C_UNK); /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul_vec3s(s16 *, void *, s32);          /* extern */

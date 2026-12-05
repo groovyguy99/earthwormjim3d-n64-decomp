@@ -45,7 +45,7 @@ M2C_UNK sfx_play_random(M2C_UNK, f32 *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK vec3_from_angle(f32 *, f32, f32, f32, f32);   /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(s32, f32 *, f32 *, void *, f32 *); /* extern */
-f32 rand_signed_float(s32, f32, f32, void *, f32 *);    /* extern */
+f32 rand_signed_float(void);
 M2C_UNK mtxf_rotate_axis(f32, s32, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK mtxf_look_dir(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */

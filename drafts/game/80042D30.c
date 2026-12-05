@@ -36,7 +36,7 @@ f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_range(M2C_UNK);                         /* extern */
 s32 rand_byte(f32);                             /* extern */
-f32 rand_signed_float(f32);                             /* extern */
+f32 rand_signed_float(void);
 s32 str_format_number(s8 *, M2C_UNK *, s32 *, M2C_UNK); /* extern */
 M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);              /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */

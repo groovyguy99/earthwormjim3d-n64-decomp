@@ -37,7 +37,7 @@ f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(u8);                              /* extern */
-f32 rand_signed_float(f32);                             /* extern */
+f32 rand_signed_float(void);
 M2C_UNK vec3_normalize_sqrt(f32, f32, f32 *);             /* extern */
 M2C_UNK level_start();                            /* extern */
 M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
@@ -70,7 +70,7 @@ s32 player_ride_update(f32 *arg0);                       /* static */
 s32 player_ride_end(f32 *arg0);                       /* static */
 s32 player_get_state(s16 arg0, f32 *arg1);             /* static */
 s32 player_ride_nop(f32 *, f32 *);                    /* static */
-s32 player_set_state(u16 arg0, f32 *arg1, f32);        /* static */
+s32 player_set_state(u32, void *);
 void player_build_matrix(f32 *arg0, f32 *arg1, s32 arg2); /* static */
 s32 player_load_model(void **arg0, f32 *arg2, f32 *);   /* static */
 void player_ride_input(f32 *arg0);                      /* static */
@@ -3713,7 +3713,7 @@ s32 player_ride_nop(void) {
     return 1;
 }
 
-s32 player_set_state(u16 arg0, f32 *arg1) {
+s32 player_set_state(u32, void *);
     u16 temp_v1;
 
     if ((arg0 >= 0x2CU) || (*(&D_800BCDF1 + (arg0 * 0x18)) == 0)) {

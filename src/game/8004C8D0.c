@@ -20,7 +20,7 @@ extern f32 *D_800AF148;
 
 f32 player_get_anim_speed();
 
-s32 player_get_state();
+s32 player_get_state(s32, u8 *);
 
 s32 dialog_is_open();
 void player_start_slide(f32 *arg0);                      /* static */
@@ -64,7 +64,7 @@ f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(u8);                              /* extern */
-f32 rand_signed_float(f32);                             /* extern */
+f32 rand_signed_float(void);
 M2C_UNK vec3_normalize_sqrt(f32, f32, f32 *);             /* extern */
 M2C_UNK level_start();                            /* extern */
 M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
@@ -87,7 +87,7 @@ void player_select_weapon(f32 *arg0, u8);                  /* static */
 s32 player_ledge_climb(u8 *p, void *pos);
 s32 player_set_state();
 s32 player_hang_move(f32 *arg0, f32 *arg1);            /* static */
-s32 player_set_anim(f32 *arg0, f32 *);                /* static */
+s32 player_set_anim(u8 *);
 s32 player_camera_update(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
 s32 player_pose_update(f32 arg0, f32 *arg1);             /* static */
 void player_build_matrix(f32 *arg0, f32 *arg1, s32 arg2); /* static */
@@ -568,7 +568,34 @@ s32 player_ledge_lerp(f32 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_hang_move);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_set_anim);
+s32 player_set_anim(u8 *p) {
+    if (!(p[0x2F4] & 1)) {
+        if (!(p[0x2F4] & 2)) {
+            return 1;
+        }
+    }
+    p[0x2F4] &= 0xFC;
+    player_set_state(6, p);
+    player_get_state(14, p);
+    *(s32 *)(p + 0x2F0) = 2;
+    *(f32 *)(p + 0x2CC) = 0.0f;
+    D_800A87B0 = 0;
+    *(f32 *)(p + 0x2C0) = 0.0f;
+    *(f32 *)(p + 0x2D4) = 0.0f;
+    *(f32 *)(p + 0x2D8) = 0.0f;
+    *(f32 *)(p + 0x2DC) = 0.0f;
+    sfx_play_obj(&D_800D3720, 0x63, p, 1);
+    sfx_play_obj(&D_800D3720, 0x9D, p, 1);
+    if (*(s32 *)(p + 0x2F0) != 0x19) {
+        player_set_state(6, p);
+        *(s16 *)(p + 0x2F6) = 14;
+        player_get_state(6, p);
+        *(s32 *)(p + 0x2F0) = 2;
+        p[0x2D0] = 0;
+        *(f32 *)(p + 0x2CC) = 1.6f;
+    }
+    return 1;
+}
 
 f32 player_get_anim_speed(u8 *arg0) {
     return __builtin_fabsf(*(f32 *)(arg0 + 0x2D4)) + __builtin_fabsf(*(f32 *)(arg0 + 0x2DC));
@@ -656,7 +683,19 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_load_model);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ride_input);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_spawn_puff);
+typedef struct { f32 x, y, z; } V3S;
+void player_spawn_puff(f32 *p) {
+    V3S pos;
+    V3S vel;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        pos = *(V3S *)(p + 12);
+        vel.x = -p[0] * 0.1f + rand_signed_float() * 0.07f;
+        vel.y = 0.1f;
+        vel.z = -p[8] * 0.1f + rand_signed_float() * 0.07f;
+        *(s16 *)((u8 *)obj_spawn(0x8C0819, 30, &pos, 1.5f, &vel, 0) + 0x60) = 8;
+    }
+}
 
 void player_play_sfx_ex(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x27C) == 3) {
