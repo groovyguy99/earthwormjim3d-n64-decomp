@@ -188,9 +188,12 @@ extern void *D_800AF148;
 extern f32 **D_800AF154;
 extern M2C_UNK D_800AF1C0;
 extern M2C_UNK D_800BCD40;
-extern M2C_UNK D_800BCD54;
-extern M2C_UNK D_800BCD58;
-extern M2C_UNK D_800BCDF0;
+typedef struct { u8 anim; u8 len; u8 p2[22]; } PStateDef;
+extern PStateDef D_800BCDF0[];
+typedef struct { u32 dl; u32 dlAlt; u8 p8[20]; } AnimDL;
+extern AnimDL D_800BCD54[];
+typedef struct { u32 w0; u32 w1; } GfxW;
+#define GW(pkt, a, b) { GfxW *_g = (GfxW *)(pkt); _g->w0 = (a); _g->w1 = (b); }
 extern M2C_UNK D_800BCDF1;
 extern M2C_UNK D_800BCDF3;
 extern M2C_UNK D_800BCDF5;
@@ -234,7 +237,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", level_stream_dma);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_key_lerp);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_update);
+void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
+    GfxW *g = *gp;
+    if (seg != 0) {
+        GW(g++, 0x1020040, seg - 0x80000000);
+    }
+    GW(g++, 0xBC000C06, D_800BCD54[D_800BCDF0[state].anim].dlAlt);
+    if (((u8 *)D_800AF148)[0x5CD] != 0) {
+        GW(g++, 0x6000000, *(u32 *)((u8 *)D_800AF148 + 0x564));
+    } else {
+        GW(g++, 0x6000000, D_800BCD54[D_800BCDF0[state].anim].dl);
+    }
+    *gp = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_dma_load);
 
@@ -260,8 +275,6 @@ void hud_set_viewport(void)
   }
 }
 
-typedef struct { u32 w0; u32 w1; } GfxW;
-#define GW(pkt, a, b) { GfxW *_g = (GfxW *)(pkt); _g->w0 = (a); _g->w1 = (b); }
 void gfx_fill_screen(GfxW **gp, u16 color) {
     GfxW *g = *gp;
     GW(g++, 0xBA001402, 0x300000);

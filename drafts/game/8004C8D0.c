@@ -7,7 +7,7 @@ s32 dialog_is_open(u16);                             /* extern */
 void *model_table_lookup(u16);                           /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK anim_key_lerp(u16, u16);                    /* extern */
-M2C_UNK anim_stream_update(void **, f32 *, u16);         /* extern */
+M2C_UNK player_gfx_setup(void **, f32 *, u16);         /* extern */
 M2C_UNK anim_stream_advance(void **);                     /* extern */
 s32 obj_hit_handler(f32, void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK vec3_rotate_toward(M2C_UNK32, M2C_UNK32, M2C_UNK32, s32, s32, s32, f32 *, f32 *, s32); /* extern */
@@ -3888,7 +3888,7 @@ s32 player_draw(void **arg0, f32 *arg1, s32 arg2) {
         mtx_set_elem(temp_s0, 0xC, mtx_get_elem(temp_s0, 0xC) + D_800A6F08);
         mtx_set_elem(temp_s0, 0xD, mtx_get_elem(temp_s0, 0xD) + D_800A6F0C);
         mtx_set_elem(temp_s0, 0xE, mtx_get_elem(temp_s0, 0xE) + D_800A6F10);
-        anim_stream_update(arg0, temp_s0, M2C_FIELD(arg1, u16 *, 0xC8));
+        player_gfx_setup(arg0, temp_s0, M2C_FIELD(arg1, u16 *, 0xC8));
         if (cutscene_allows_input() & 0xFF) {
             trigger_check_camera(arg0, &sp28);
         }

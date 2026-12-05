@@ -533,7 +533,7 @@ void anim_key_lerp(s32 arg0, s32 arg1) {
     }
 }
 
-void anim_stream_update(void **arg0, s32 arg1, s32 arg2) {
+void player_gfx_setup(void **arg0, s32 arg1, s32 arg2) {
     s32 temp_a2;
     void *temp_a3;
     void *temp_v1;

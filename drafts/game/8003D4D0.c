@@ -46,7 +46,7 @@ void npc_list_update(s32 arg0) {
     }
 }
 
-s32 rumble_pattern_calc(s32 arg0) {
+s32 level_score_threshold(s32 arg0) {
     u32 temp_a0;
 
     temp_a0 = arg0 & 0xFF;
@@ -144,7 +144,7 @@ s32 rumble_play(void) {
 s32 rumble_play_pattern(s32 arg0) {
     s32 temp_s0;
 
-    temp_s0 = rumble_pattern_calc(arg0 & 0xFF);
+    temp_s0 = level_score_threshold(arg0 & 0xFF);
     return (temp_s0 - rumble_start(7, 0)) & 0xFFFF;
 }
 

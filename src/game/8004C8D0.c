@@ -34,7 +34,7 @@ M2C_UNK timer_set_seconds(M2C_UNK);                     /* extern */
 void *model_table_lookup(u16);                           /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK anim_key_lerp(u16, u16);                    /* extern */
-M2C_UNK anim_stream_update(void **, f32 *, u16);         /* extern */
+M2C_UNK player_gfx_setup(void **, f32 *, u16);         /* extern */
 M2C_UNK anim_stream_advance(void **);                     /* extern */
 s32 obj_hit_handler(f32, void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK vec3_rotate_toward(M2C_UNK32, M2C_UNK32, M2C_UNK32, s32, s32, s32, f32 *, f32 *, s32); /* extern */

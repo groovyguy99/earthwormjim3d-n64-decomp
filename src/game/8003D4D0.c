@@ -14,7 +14,26 @@ extern M2C_UNK D_800E9BD0;
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", npc_list_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", rumble_pattern_calc);
+s32 level_score_threshold(u8 n) {
+    switch (n) {
+    case 0: return 0;
+    case 1: return 60;
+    case 2: return 101;
+    case 3: return 131;
+    case 4: return 187;
+    case 5: return 239;
+    case 6: return 293;
+    case 7: return 361;
+    case 8: return 427;
+    case 9: return 483;
+    case 10: return 599;
+    case 11: return 701;
+    case 12: return 872;
+    case 13: return 950;
+    case 14: return 1000;
+    }
+    return 2000;
+}
 
 s32 value_to_tier(u32 v) {
     if (v < 60) return 0;
@@ -47,7 +66,7 @@ s32 rumble_play(void) {
 s32 rumble_play_pattern(s32 arg0) {
     s32 temp_s0;
 
-    temp_s0 = rumble_pattern_calc(arg0 & 0xFF);
+    temp_s0 = level_score_threshold(arg0 & 0xFF);
     return (temp_s0 - ((s32 (*)(s32, s32))rumble_start)(7, 0)) & 0xFFFF;
 }
 

@@ -29,7 +29,7 @@ M2C_UNK rumble_update();                            /* extern */
 u32 rumble_start(M2C_UNK, u16);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);    /* extern */
-s32 rumble_pattern_calc(s32);                             /* extern */
+s32 level_score_threshold(s32);                             /* extern */
 s8 *rumble_play();                                /* extern */
 s32 rumble_play_pattern(s32);                             /* extern */
 s32 rumble_play_short();                                /* extern */

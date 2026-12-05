@@ -19,7 +19,7 @@ M2C_UNK rumble_update();                            /* extern */
 u32 rumble_start(M2C_UNK, u16);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);    /* extern */
-s32 rumble_pattern_calc(s32);                             /* extern */
+s32 level_score_threshold(s32);                             /* extern */
 s8 *rumble_play();                                /* extern */
 s32 rumble_play_pattern(s32);                             /* extern */
 s32 rumble_play_short();                                /* extern */
@@ -5482,7 +5482,7 @@ void levobj_59_rumble_sign(void *arg0, s32 arg1, void *arg3, void *arg4) {
         temp_s0 = rumble_start(7, 0U);
         temp_s3 = temp_s4 & 0xFF;
         temp_v0_2 = var_s1 & 0xFF;
-        if (temp_s0 >= (u32) (rumble_pattern_calc(temp_s3) & 0xFFFF)) {
+        if (temp_s0 >= (u32) (level_score_threshold(temp_s3) & 0xFFFF)) {
             var_a0 = arg4 + 0x174;
             if (temp_v0_2 != 0) {
                 var_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
