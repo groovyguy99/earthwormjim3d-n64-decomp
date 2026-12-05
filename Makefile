@@ -58,6 +58,7 @@ clean:
 # units built with -g: KMC as 2.6 then does not fill delay slots
 NOREORDER := build/src/game/8008B1A4.o build/src/libultra/8008EB30.o build/src/libultra/8008EF50.o build/src/libultra/8008F6B0.o build/src/libultra/8008F110.o
 $(NOREORDER): KMCASFLAGS += -g
+build/src/game/8008B1A4.o: CFLAGS += -g
 # units whose .text does not start on a 16-byte boundary
 UNALIGNED := build/src/game/8008AA14.o build/src/game/8008B1A4.o
 # units followed by an unaligned unit: drop the assembler's 16-byte .text padding
