@@ -38,7 +38,7 @@ f32 vec3_normalize(f32 *, s32);                      /* extern */
 void snd_set_pitch(s32, f32);
 f64 sqrt(f64);                             /* extern */
 void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
-void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void bsp_traverse_back(u8, u16, u16, u32 *);
 extern void *D_800AF148;
 extern s32 D_800AF154;
 extern M2C_UNK D_800BD2D0;
@@ -438,4 +438,29 @@ INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_compare_children);
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_traverse_front);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_traverse_back);
+void bsp_traverse_back(u8 depth, u16 w, u16 h, u32 *p) {
+    u16 y;
+    u16 x;
+    u32 t;
+
+    if (depth == 0) {
+        return;
+    }
+    for (y = 0; y < h; y++) {
+        if (y & 1) {
+            for (x = 0; x < w / 4; x++) {
+                t = p[x * 2];
+                p[x * 2] = p[x * 2 + 1];
+                p[x * 2 + 1] = t;
+            }
+        }
+        p += w / 2;
+        if (w == 2) {
+            p += 2;
+        }
+        if (w == 1) {
+            p += 2;
+        }
+    }
+    bsp_traverse_back(depth - 1, w / 2, h / 2, p);
+}
