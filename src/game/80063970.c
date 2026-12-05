@@ -1076,7 +1076,23 @@ void trigact_0D_set_global(void) {
     D_800A6B60 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_0F_hud_message);
+typedef struct { u8 p0[8]; f32 kind; } TrigAct0F;
+void trigact_0F_hud_message(TrigAct0F *t) {
+    switch ((s32)t->kind) {
+    case 0: D_800E96E0 = 0x288A; break;
+    case 1: D_800E96E0 = 0x281F; break;
+    case 2: D_800E96E0 = 0x28A0; break;
+    case 3: D_800E96E0 = 0x2871; break;
+    case 4: D_800E96E0 = 0x2883; break;
+    case 5: D_800E96E0 = 0x240F; break;
+    case 6: D_800E96E0 = 0x2411; break;
+    case 7: D_800E96E0 = 0x2413; break;
+    case 8: D_800E96E0 = 0x2415; break;
+    case 9: D_800E96E0 = 0x2417; break;
+    case 10: D_800E96E0 = 0x288F; break;
+    }
+    ((void (*)(s32, s32, s32))hud_show_message)(7, 1, 0);
+}
 
 void trigact_0E_music_restore(void *arg0) {
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0xE) {

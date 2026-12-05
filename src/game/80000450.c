@@ -24,7 +24,8 @@ extern M2C_UNK D_800A55B8;
 extern u8 D_800A5CA0;
 extern M2C_UNK D_800A5CC4;
 extern M2C_UNK D_800A5FE0;
-extern M2C_UNK D_800A9414;
+typedef struct { u8 ev[130]; } CutSeq;
+extern CutSeq D_800A9414[];
 extern u8 D_800AF140;
 extern void *D_800AF148;
 extern void *D_800AF154;
@@ -314,7 +315,24 @@ INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_camera_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_apply_player_rot);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_has_event_a);
+typedef struct { s32 frames; s32 p4; } CutEvDef;
+extern CutEvDef D_800A5CC0[];
+
+s32 cutscene_has_event_a(void) {
+    s32 t = 0;
+    s32 i;
+    u32 total;
+    if (D_800AF140 == 0) {
+        total = 0;
+    } else {
+        for (i = 0; i < D_800D9C74; i++) {
+            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        }
+        t += D_800D9C64 - D_800D9C68;
+        total = t * 2;
+    }
+    return !((s32)((f32)total / 908.0f) < 57);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_has_event_b);
 
