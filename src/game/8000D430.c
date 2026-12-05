@@ -119,7 +119,33 @@ void vec3_dist_xz(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_raycast);
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_dist_curve_a);
+f32 camera_dist_curve_a(s32 n, u16 mode) {
+    f32 d = n * 8.0f + 20.0f;
+    f32 r;
+    if (d < 20.0f) {
+        d = 20.0f;
+    }
+    switch (mode) {
+    case 0:
+        if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+            r = 3.0f;
+        } else {
+            r = 0.0f;
+        }
+        break;
+    case 1:
+    case 3:
+        r = d / 2.0f;
+        break;
+    case 2:
+        r = d;
+        break;
+    default:
+        r = d;
+        break;
+    }
+    return (D_800E9C9C != 7) ? r / 2.0f : r;
+}
 
 f32 camera_dist_curve_b(s32 n, u16 mode) {
     f32 d = n * 20.0f + 40.0f;
