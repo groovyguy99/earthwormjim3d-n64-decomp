@@ -142,7 +142,35 @@ INCLUDE_ASM("asm/nonmatchings/game/80008960", objscript_load);
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_load_temp);
+typedef struct { u32 size; void *data; } AssetEnt;
+AssetEnt *asset_table_lookup(u16);
+void asset_type_info(s32, u32 *, u32 *);
+AssetEnt *asset_load_temp(u16 id) {
+    AssetEnt *e = ((AssetEnt *(*)(u16))asset_table_lookup)(id);
+    AssetEnt *n;
+    u32 start;
+    u32 end;
+    void *buf;
+    if (e->data != NULL) {
+        return e;
+    }
+    n = ((AssetEnt *(*)(u16))asset_table_lookup)(id + 1);
+    ((void (*)(s32, u32 *, u32 *))asset_type_info)((id & 0x7C00) * 2, &start, &end);
+    if (n->size != 0) {
+        end = start + n->size;
+    }
+    start += e->size;
+    buf = ((void *(*)(s32))heap_reserve_aligned)(end - start);
+    if (buf == NULL) {
+        e->data = (void *)0x80000000;
+        return e;
+    }
+    ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start, &D_800E0540);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
+    e->data = buf;
+    return e;
+}
 
 u16 **asset_load_persistent(s32 arg0) {
     u16 **temp_s0;
