@@ -194,7 +194,24 @@ s32 ai_can_see_self(u8 *obj) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_face_obj);
+s32 ai_face_obj(u8 *o, u8 *t, u8 flat) {
+    f32 d[3];
+    d[0] = *(f32 *)(t + 0x30) - *(f32 *)(o + 0x70);
+    if (flat) {
+        d[1] = 0.0f;
+    } else {
+        d[1] = (*(f32 *)(t + 0x34) + 4.0f) - (*(f32 *)(o + 0x74) + 3.0f);
+    }
+    d[2] = *(f32 *)(t + 0x38) - *(f32 *)(o + 0x78);
+    ((void (*)(f32 *))vec3_normalize)(d);
+    if ((*(u8 **)(o + 0x130))[0x8C] != 0) {
+        if (*(f32 *)(o + 0x8C) * d[0] + *(f32 *)(o + 0x90) * d[1] + *(f32 *)(o + 0x94) * d[2] > 0.7f) {
+            return 1;
+        }
+        return 0;
+    }
+    return *(f32 *)(o + 0x8C) * d[0] + *(f32 *)(o + 0x90) * d[1] + *(f32 *)(o + 0x94) * d[2] > 0.86f;
+}
 
 s32 obj_dir_to_obj(f32 *a, f32 *b, f32 *dist) {
     f32 d[3];
