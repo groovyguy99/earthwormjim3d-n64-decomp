@@ -434,7 +434,7 @@ void spline_eval_clamped(f32 *arg0) {
     }
 }
 
-void spline_tangent(s32 *arg0, s32 *arg1, s32 *arg2) {
+void color_clamp_rgb(s32 *arg0, s32 *arg1, s32 *arg2) {
     f32 temp_ft0;
     f32 var_ft1;
     f32 var_ft2;

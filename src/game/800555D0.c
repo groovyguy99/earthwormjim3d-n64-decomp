@@ -208,7 +208,32 @@ void spline_eval_wrap(f32 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_clamped);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_tangent);
+void color_clamp_rgb(s32 *r, s32 *g, s32 *b) {
+    f32 fr = *r;
+    f32 fg = *g;
+    f32 fb = *b;
+    f32 mx;
+    f32 s;
+    if (fr < 0.0f) fr = 0.0f;
+    if (fg < 0.0f) fg = 0.0f;
+    if (fb < 0.0f) fb = 0.0f;
+    if ((fg <= fr) & (fb <= fr)) {
+        mx = fr;
+    } else if ((fr <= fg) & (fb <= fg)) {
+        mx = fg;
+    } else {
+        mx = fb;
+    }
+    if (mx > 255.0f) {
+        s = 255.0f / mx;
+        fr = s * (fr + 0.5f);
+        fg = s * (fg + 0.5f);
+        fb = s * (fb + 0.5f);
+        *r = fr;
+        *g = fg;
+        *b = fb;
+    }
+}
 
 void spline_tangent_norm(s8 *out, f32 x, f32 y, f32 z) {
     f32 v[3];

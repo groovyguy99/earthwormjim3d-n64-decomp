@@ -151,7 +151,29 @@ void sfx_obj_stop(SfxMgrO *m, s32 id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_obj_stop_all);
+typedef struct { u8 p0[8]; s32 active; u8 pC[0x14]; s32 id; } SfxSl;
+typedef struct { SfxVc v[10]; u8 p190[0x60]; SfxSl s[20]; u8 p4A0[0x6C]; u16 nq; u8 p52E[2]; SfxQ q[1]; } SfxMgrA;
+void sfx_obj_stop_all(SfxMgrA *m, s32 id) {
+    s32 i;
+    s32 j;
+    for (j = m->nq - 1; j >= 0; j--) {
+        if (m->q[j].id == id) {
+            m->nq--;
+            m->q[j] = m->q[m->nq];
+            j = 0;
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        if (m->v[i].id == id) {
+            sfx_voice_stop((u8 *)m, i);
+        }
+    }
+    for (i = 0; i < 20; i++) {
+        if (m->s[i].active != 0 && m->s[i].id == id) {
+            ((void (*)(u8 *, s32))sfx_voice_index)((u8 *)m, i);
+        }
+    }
+}
 
 s32 sfx_set_flag(s32 *arg0, s32 arg1, s32 arg2) {
     s32 i = 0;
