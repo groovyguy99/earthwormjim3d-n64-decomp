@@ -202,7 +202,23 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_burst);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_trail);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_face_velocity);
+void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
+
+typedef struct { u8 p0[4]; f32 m[4][4]; f32 x; f32 y; } ObjFV;
+void obj_face_velocity(s32 id, f32 *from, f32 *to) {
+    f32 d[3];
+    u8 *o;
+    f32 s;
+    d[0] = from[0] - to[0];
+    d[1] = from[1] - to[1];
+    d[2] = from[2] - to[2];
+    o = obj_spawn((id << 21) | 0xC0478, 10, from, 1.0f, 0, 0);
+    ((void (*)(f32 *, f32 *))mtxf_look_dir)((f32 *)(o + 4), d);
+    s = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) * 1.2f;
+    *(f32 *)(o + 0x24) *= s;
+    *(f32 *)(o + 0x28) *= s;
+    *(f32 *)(o + 0x2C) *= s;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", particles_spawn_sprite);
 
