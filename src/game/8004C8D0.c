@@ -63,7 +63,7 @@ void *obj_spawn(M2C_UNK, M2C_UNK, f32 *, f32, f32 *, s32); /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
-s32 rand_byte(u8);                              /* extern */
+s32 rand_byte();
 f32 rand_signed_float(void);
 M2C_UNK vec3_normalize_sqrt(f32, f32, f32 *);             /* extern */
 M2C_UNK level_start();                            /* extern */
@@ -81,7 +81,7 @@ M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */
 s32 player_land(f32 *arg0);                       /* static */
 void player_start_double_jump(f32 *arg0);                      /* static */
-void player_play_voice(f32 *arg0);                      /* static */
+void player_play_voice();
 s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
 void player_select_weapon(f32 *arg0, u8);                  /* static */
 s32 player_ledge_climb(u8 *p, void *pos);
@@ -491,7 +491,36 @@ void player_state_stub_c(f32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_play_voice);
+void player_play_voice(u8 *p) {
+    if (D_800D3BE6 == 0 && !(*(s32 *)(p + 0xFC) < 20 && D_800D3BE5 == 1)) {
+        switch (rand_byte() & 7) {
+        case 0:
+            sfx_play_at(&D_800D3720, 0x6D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 1:
+            sfx_play_at(&D_800D3720, 0x6E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 2:
+            sfx_play_at(&D_800D3720, 0xAD, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 3:
+            sfx_play_at(&D_800D3720, 0xAE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 4:
+            sfx_play_at(&D_800D3720, 0xAF, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 5:
+            sfx_play_at(&D_800D3720, 0x7C, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 6:
+            sfx_play_at(&D_800D3720, 0xB0, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        case 7:
+            sfx_play_at(&D_800D3720, 0xB1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_drown);
 
