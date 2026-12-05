@@ -777,7 +777,94 @@ void snd_fade_pitch_step(s32 *arg0) {
     } while (c->x18 - c->xC < 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_semitone_ratio);
+__asm__(".section .rodata
+.align 3
+.globl D_800C3A48
+D_800C3A48:
+.double 0.693147180559944953
+.align 3
+.globl D_800C3A50
+D_800C3A50:
+.double 0.240226506959100999
+.align 3
+.globl D_800C3A58
+D_800C3A58:
+.double 0.055504108664821597
+.align 3
+.globl D_800C3A60
+D_800C3A60:
+.double 0.00961812910762848035
+.align 3
+.globl D_800C3A68
+D_800C3A68:
+.double 1
+.align 3
+.globl D_800C3A70
+D_800C3A70:
+.double 0.00133335581464283999
+.align 3
+.globl D_800C3A78
+D_800C3A78:
+.double 0.000154035303933816006
+.align 3
+.globl D_800C3A80
+D_800C3A80:
+.double 0.693147180559944953
+.align 3
+.globl D_800C3A88
+D_800C3A88:
+.double 0.240226506959100999
+.align 3
+.globl D_800C3A90
+D_800C3A90:
+.double 0.055504108664821597
+.align 3
+.globl D_800C3A98
+D_800C3A98:
+.double 0.00961812910762848035
+.align 3
+.globl D_800C3AA0
+D_800C3AA0:
+.double 1
+.align 3
+.globl D_800C3AA8
+D_800C3AA8:
+.double 0.00133335581464283999
+.align 3
+.globl D_800C3AB0
+D_800C3AB0:
+.double 0.000154035303933816006
+.section .text
+");
+extern const f64 D_800C3A48;
+extern const f64 D_800C3A50;
+extern const f64 D_800C3A58;
+extern const f64 D_800C3A60;
+extern const f64 D_800C3A68;
+extern const f64 D_800C3A70;
+extern const f64 D_800C3A78;
+extern const f64 D_800C3A80;
+extern const f64 D_800C3A88;
+extern const f64 D_800C3A90;
+extern const f64 D_800C3A98;
+extern const f64 D_800C3AA0;
+extern const f64 D_800C3AA8;
+extern const f64 D_800C3AB0;
+f32 snd_semitone_ratio(f32 x, u16 unused) {
+    f32 x2;
+
+    if (x == 0.0f) {
+        return 1.0f;
+    }
+    if (x > 0.0f) {
+        x2 = x * x;
+        return x * D_800C3A80 + D_800C3AA0 + x2 * D_800C3A88 + (x2 * x) * D_800C3A90 + (x2 * x2) * D_800C3A98 + (x2 * x2 * x) * D_800C3AA8 + (x2 * x2 * x2) * D_800C3AB0;
+    } else {
+        x = -x;
+        x2 = x * x;
+        return D_800C3A68 / (x * D_800C3A48 + D_800C3A68 + x2 * D_800C3A50 + (x2 * x) * D_800C3A58 + (x2 * x2) * D_800C3A60 + (x2 * x2 * x) * D_800C3A70 + (x2 * x2 * x2) * D_800C3A78);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_bank_relocate);
 
