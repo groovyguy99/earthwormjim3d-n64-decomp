@@ -43,14 +43,31 @@ extern f32 D_800E03EC;
 extern u8 D_800AF161;
 extern u8 D_800D3720;
 void *model_table_lookup(s32);                           /* extern */
-s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
-M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
-M2C_UNK guMtxF2L(M2C_UNK, s32);                /* extern */
+s32 mtx_get_elem(void *, s32);
+void mtx_set_elem(void *, s32, s32);
+void guMtxF2L(void *, void *);
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", obj_draw_model_simple);
+typedef struct { u32 w0; u32 w1; } GfxW;
+#define GW(pkt, a, b) { GfxW *_g = (GfxW *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+extern s32 D_800A6F08, D_800A6F0C, D_800A6F10;
+void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
+    GfxW *g;
+    u8 *e;
+    guMtxF2L(mf, m);
+    mtx_set_elem(m, 12, mtx_get_elem(m, 12) + D_800A6F08);
+    mtx_set_elem(m, 13, mtx_get_elem(m, 13) + D_800A6F0C);
+    mtx_set_elem(m, 14, mtx_get_elem(m, 14) + D_800A6F10);
+    g = *gp;
+    GW(g++, 0x1020040, (u32)m - 0x80000000);
+    e = *(u8 **)((u8 *)model_table_lookup(id) + 0xC);
+    if (e != NULL && *(u32 *)(e + 8) != 0) {
+        GW(g++, 0x6000000, *(u32 *)(e + 8));
+    }
+    *gp = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_check_camera);
 
