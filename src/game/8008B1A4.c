@@ -803,7 +803,57 @@ s32 snd_random(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_reset);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_find_free_channel);
+typedef struct { u8 p0[4]; s32 x4; u8 p8[0x40]; s32 x48; u8 p4C[0x28]; s32 x74; s32 x78; u8 p7C[4]; s32 x80; u8 p84[0x13C - 0x84]; } SffcV;
+s32 snd_find_free_channel(s32 *bank, s32 id) {
+    s32 i;
+    SffcV *v;
+    s32 bi;
+    s32 best;
+
+    if (id < 0) {
+        v = (SffcV *)D_800CB1AC;
+        for (i = 0; i < 4; i++, v++) {
+            if (v->x4 == 0) {
+                return i;
+            }
+        }
+    }
+    i = 4;
+    v = (SffcV *)D_800CB1B0;
+    for (; i < D_800CB1A4; i++, v++) {
+        if (v->x4 == 0) {
+            return i;
+        }
+    }
+    i = 4;
+    v = (SffcV *)D_800CB1B0;
+    best = 0x7FFFFFFF;
+    bi = 3;
+    for (; i < D_800CB1A4; i++, v++) {
+        if (v->x78 != 0 && v->x48 <= best) {
+            best = v->x48;
+            bi = i;
+        }
+    }
+    if (bi >= 4) {
+        return bi;
+    }
+    i = 4;
+    v = (SffcV *)D_800CB1B0;
+    for (; i < D_800CB1A4; i++) {
+        if (v->x78 == 0 && v->x74 != (s32)bank) {
+            return i;
+        }
+    }
+    i = 4;
+    v = (SffcV *)D_800CB1B0;
+    for (; i < D_800CB1A4; i++, v++) {
+        if (v->x74 == (s32)bank && ((s32 *)bank[3])[id] == v->x80) {
+            return i;
+        }
+    }
+    return id % (D_800CB1A4 - 4) + 4;
+}
 
 void snd_reloc_offsets(s32 *arg0, s32 arg1, s32 arg2) {
     s32 pad;
