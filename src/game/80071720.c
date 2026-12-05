@@ -31,4 +31,32 @@ s32 rle_read_byte(RleState *st) {
     return c;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80071720", rle_init);
+s32 rle_init(RleState *r, u8 *src, s32 len, u8 esc) {
+    s32 i;
+    if (r == NULL || src == NULL) {
+        return 0;
+    }
+    if (len == 0) {
+        return 0;
+    }
+    r->src = src;
+    r->run = 0;
+    r->val = 0;
+    r->esc = esc;
+    r->pos = 0;
+    r->len = len;
+    r->outLen = 0;
+    for (i = 0; i < len;) {
+        if (src[i] == esc) {
+            r->outLen += src[i + 1];
+            i += 3;
+        } else {
+            i++;
+            r->outLen++;
+        }
+    }
+    return 1;
+}
+__asm__(".text
+.word 0
+");
