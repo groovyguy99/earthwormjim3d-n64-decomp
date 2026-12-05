@@ -601,7 +601,34 @@ void snd_voice_start_stop(u8 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_vol);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_pitch);
+__asm__(".section .rodata\n.align 3\n.globl D_800C3A30\nD_800C3A30:\n.double 0.0833333333333333287\n.align 3\n.globl D_800C3A38\nD_800C3A38:\n.double 2\n.section .text\n");
+extern const f64 D_800C3A30;
+extern const f64 D_800C3A38;
+typedef struct { u8 p0[0x24]; f32 x24; f32 x28; f32 x2C; u8 p30[0x1C]; f32 x4C; f32 x50; u8 p54[0xAA - 0x54]; u16 xAA; u8 pAC[0xB8 - 0xAC]; u8 xB8; u8 pB9[2]; u8 xBB; } SupCh;
+void snd_channel_update_pitch(s32 *arg0, s32 idx, f32 bend) {
+    SupCh *ch = (SupCh *)arg0;
+    f32 p = ch->x2C;
+
+
+    if (ch->xB8 != 0) {
+        if (ch->xB8 < ch->xAA) {
+            ch->x50 = p;
+        } else {
+            p = ch->x4C + (p - ch->x4C) / ch->xB8 * ch->xAA;
+            ch->x50 = p;
+        }
+    }
+    p += bend + ch->x24;
+    if (p != ch->x28) {
+        ch->x28 = p;
+        p = ((f32 (*)(f32))snd_semitone_ratio)(p * D_800C3A30);
+        if (p > D_800C3A38) {
+            p = 2.0f;
+            ch->xBB = 0;
+        }
+        alSynSetPitch(&D_800E83A0, (u8 *)D_800CB1A8 + idx * 0x1C, p);
+    }
+}
 
 void snd_portamento_init(u8 *c) {
     u16 b2;
