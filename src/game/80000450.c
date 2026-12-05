@@ -369,7 +369,27 @@ INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_player);
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_level21);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_allows_input);
+static __inline__ s32 cut_count_j(void) {
+    s32 n = 0;
+    s32 i;
+    if (D_800AF140 == 0) {
+        return 0;
+    }
+    for (i = 0; i < D_800D9C74; i++) {
+        n += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+    }
+    n += D_800D9C64 - D_800D9C68;
+    return n * 2;
+}
+s32 cutscene_allows_input(void) {
+    if (*(u16 *)((u8 *)D_800AF154 + 0x168) != 0x15) {
+        return 1;
+    }
+    if ((u32)cut_count_j() / 908.0f > 392.0f) {
+        return ((u8 *)D_800AF148)[0x5B0];
+    }
+    return 1;
+}
 
 static __inline__ s32 cut_count_i(void) {
     s32 n = 0;
