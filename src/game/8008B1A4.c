@@ -628,7 +628,34 @@ void snd_vibrato_reset(s32 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xDA) = (s8) (M2C_FIELD(arg0, u8 *, 0xBD) & 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_vibrato_step);
+void snd_vibrato_step(s32 *arg0) {
+    u8 *ch = (u8 *)arg0;
+    u8 step = ch[0xD4];
+    u32 v;
+    do {
+        v = ch[0xD9] + step;
+        *(s32 *)(ch + 0x94) += 0x100;
+        if (v < 0x40) {
+            ch[0xD9] = v;
+        } else {
+            ch[0xD9] = v & 0x3F;
+            v >>= 6;
+            if (ch[0xDA] == 0) {
+                ch[0xBD] += v;
+                if (ch[0xBD] >= 0x80) {
+                    ch[0xBD] = 0x7F;
+                    ch[0xDA] = 1;
+                }
+            } else {
+                ch[0xBD] -= v;
+                if (ch[0xBD] >= 0x80 || ch[0xBD] == 0) {
+                    ch[0xBD] = 0;
+                    ch[0xDA] = 0;
+                }
+            }
+        }
+    } while (*(s32 *)(ch + 0x94) - *(s32 *)(ch + 0xC) < 0);
+}
 
 f32 snd_tremolo_step(s32 *arg0) {
     u8 temp_v0;
