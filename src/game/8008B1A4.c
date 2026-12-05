@@ -454,7 +454,24 @@ void snd_cmd_fx_change(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_set_seq_table);
+typedef struct { s32 off; s32 x4; } SeqTabEnt;
+typedef struct { s32 n; s32 x4; s32 x8; s32 flags; s32 x10; s32 x14; SeqTabEnt e[1]; } SeqTab;
+void snd_set_seq_table(void *arg0) {
+    s32 i;
+    SeqTab *t = arg0;
+    u8 *base = arg0;
+    if (!(t->flags & 1)) {
+        if (D_800CB1D8 == NULL) {
+            D_800CB1D8 = t;
+        }
+        t->flags = 1;
+        t->x10 = 0;
+        t->x14 = (s32)(base + t->x14);
+        for (i = 0; i < t->n; i++) {
+            t->e[i].off = (s32)(base + t->e[i].off);
+        }
+    }
+}
 
 s32 snd_get_field4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 4);
