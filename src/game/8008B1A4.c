@@ -90,7 +90,7 @@ extern s32 D_800AF204;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
 extern u8 D_800AF20D;
-extern M2C_UNK D_800AF210;
+extern void *D_800AF210[];
 extern s32 D_800AF2EC;
 extern M2C_UNK D_800B6E50;
 extern M2C_UNK D_800BB340;

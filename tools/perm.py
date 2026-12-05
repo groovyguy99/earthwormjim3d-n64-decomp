@@ -76,7 +76,7 @@ def main():
         mm = re.search(r"^[A-Za-z_][^;\n]*\b%s\s*\([^;]*\)\s*\{" % f, body, re.M)
         src_pre = body[:mm.start()] if mm else ""
         # names the manual file declares win over the draft header
-        mnames = set()
+        mnames = {f}  # the candidate defines the target itself; drop its draft prototype
         for dl in src_pre.splitlines():
             dl = re.sub(r"\{[^{}]*\}", "", dl)
             mnames |= set(re.findall(r"\b(\w+)\s*(?:\(|\[|;)", dl)[:1])
