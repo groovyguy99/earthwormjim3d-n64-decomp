@@ -171,7 +171,35 @@ void player_anim_idle(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_anim_idle_random);
+typedef struct { u8 p0[0xC8]; u16 state; u16 timer; } PlayerIR;
+typedef struct { u8 anim; u8 len; u8 p2[22]; } PStateDefI;
+extern PStateDefI D_800BCDF0[];
+
+void player_anim_idle_random(PlayerIR *p, u8 **pp) {
+    if (p->state != 0x24 || (*(s32 *)((u8 *)D_800AF154 + 0x250) & 1)) {
+        p->timer++;
+    }
+    if (p->timer >= D_800BCDF0[p->state].len) {
+        if (((s32 (*)(void))rand_byte)() & 0xF) {
+            p->state = 0x11;
+        } else {
+            p->state = 0x12;
+        }
+        p->timer = 0;
+    }
+    if (p->state == 0x11 && *(u16 *)(*pp + 0x13A) == 2) {
+        *(u16 *)(*pp + 0x13C) = p->timer;
+    } else {
+        char_anim_play_blend(*pp, 0, 20);
+        if ((*pp)[0x134] != 0) {
+            char_anim_play(2, *pp);
+        }
+    }
+    if (p->state == 3) {
+        p->state = 0x11;
+        p->timer = 0;
+    }
+}
 
 void player_anim_walk(s32 arg0) {
     char_anim_play(arg0 & 0xFFFF, **M2C_FIELD(D_800AF148, void ****, 0x48C));

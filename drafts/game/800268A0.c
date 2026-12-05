@@ -7,8 +7,8 @@ M2C_UNK asset_load_temp(u16);                         /* extern */
 M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
 s32 obj_anim_check_state(void *);                          /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK char_anim_play(s32, void *, void *, void *); /* extern */
-M2C_UNK char_anim_play_blend(void *, M2C_UNK, M2C_UNK, void **); /* extern */
+M2C_UNK char_anim_play();
+M2C_UNK char_anim_play_blend();
 M2C_UNK rumble_update();                            /* extern */
 s32 rumble_start(M2C_UNK, u16);                    /* extern */
 M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
