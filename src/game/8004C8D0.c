@@ -389,7 +389,44 @@ void player_bounce_input(f32 *arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_helicopter);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_take_hit);
+s32 player_take_hit(f32 *arg0, f32 arg1, f32 arg2) {
+    s32 temp_v0;
+    s32 var_v0;
+    s32 var_v1;
+
+    temp_v0 = M2C_FIELD(arg0, s32 *, 0x2F0);
+    if ((((temp_v0 == 0x15) | (temp_v0 == 0x18)) != 0) || (M2C_FIELD(arg0, u8 *, 0x2F4) & 3)) {
+        player_play_voice(arg0);
+        return 0;
+    }
+    if (!(player_set_state(0x15U, arg0) & 0xFF)) {
+        return 0;
+    }
+    var_v0 = 1;
+    if (arg1 == 0.0f) {
+        var_v0 = 0;
+    }
+    var_v1 = 1;
+    if (arg2 == 0.0f) {
+        var_v1 = 0;
+    }
+    if ((var_v0 | var_v1) != 0) {
+        M2C_FIELD(arg0, f32 *, 0x2AC) = 0.0f;
+        M2C_FIELD(arg0, f32 *, 0x2A8) = (f32) -arg1;
+        M2C_FIELD(arg0, f32 *, 0x2B0) = (f32) -arg2;
+        vec3_normalize((M2C_UNK *) ((u8 *)arg0 + 0x2A8));
+    }
+    M2C_FIELD(arg0, s32 *, 0x2F0) = 0x15;
+    M2C_FIELD(arg0, s16 *, 0xCA) = 0;
+    M2C_FIELD(arg0, f32 *, 0x2D4) = arg1;
+    M2C_FIELD(arg0, f32 *, 0x2D8) = 0.0f;
+    M2C_FIELD(arg0, f32 *, 0x2DC) = arg2;
+    M2C_FIELD(arg0, s8 *, 0x2D0) = 0;
+    M2C_FIELD(arg0, f32 *, 0x2CC) = 0.9f;
+    M2C_FIELD(arg0, u8 *, 0x2F4) = (u8) (M2C_FIELD(arg0, u8 *, 0x2F4) & 0xF7);
+    player_play_voice(arg0);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_hit_react);
 
