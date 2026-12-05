@@ -424,7 +424,38 @@ void checkpoint_clear(s8 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_update);
+typedef struct { u16 alpha; s16 timer; s16 hold; u8 p6[2]; u32 state; } FontFade;
+void font_update(FontFade *f) {
+    if (((u8 *)D_800AF154)[0x258] == 0) {
+        return;
+    }
+    switch (f->state) {
+    case 0:
+        break;
+    case 1:
+        f->timer++;
+        f->alpha += 10;
+        if (f->alpha >= 255) {
+            f->alpha = 255;
+            f->state = 2;
+        }
+        break;
+    case 2:
+        f->timer++;
+        if (f->timer >= f->hold) {
+            f->state = 3;
+        }
+        break;
+    case 3:
+        f->timer++;
+        f->alpha -= 10;
+        if (f->alpha < 11) {
+            f->alpha = 0;
+            f->state = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_string);
 
