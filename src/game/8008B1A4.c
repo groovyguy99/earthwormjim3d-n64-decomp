@@ -710,7 +710,45 @@ void snd_fade_vol_step(SChan *ch) {
     } while (ch->x14 - ch->xC < 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_fade_pitch_step);
+__asm__(".section .rodata
+.align 3
+.globl D_800C3A40
+D_800C3A40:
+.double 64
+.section .text
+");
+extern const f64 D_800C3A40;
+typedef struct { u8 p0[0xC]; s32 xC; u8 p10[8]; s32 x18; u8 p1C[8]; f32 x24; u8 p28[0xC]; u8 *x34; u8 p38[0x34]; f32 x6C; f32 x70; u8 p74[0x30]; u16 xA4; } FpsCh;
+void snd_fade_pitch_step(s32 *arg0) {
+    FpsCh *c = (FpsCh *)arg0;
+    u8 v;
+    s32 t;
+    f32 f;
+    do {
+        c->x18 += 0x100;
+        if (--c->xA4 == 0) {
+            v = *c->x34++;
+            if (v >= 0x80) {
+                f = (f32)(v & 0x7F) - D_800C3A40;
+                c->x70 = f;
+                c->x24 = f * c->x6C;
+                v = *c->x34++;
+                if (v >= 0x80) {
+                    t = (v & 0x7F) << 8;
+                    c->xA4 = t;
+                    c->xA4 = *c->x34++ + (t + 2);
+                } else {
+                    c->xA4 = v + 2;
+                }
+            } else {
+                f = (f32)v - D_800C3A40;
+                c->xA4 = 1;
+                c->x70 = f;
+                c->x24 = f * c->x6C;
+            }
+        }
+    } while (c->x18 - c->xC < 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_semitone_ratio);
 
