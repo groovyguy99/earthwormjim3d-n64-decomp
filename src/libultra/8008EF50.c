@@ -35,4 +35,35 @@ void amWaitFrame(void) {
     } while (*sp10 != 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008EF50", amSendTask);
+typedef struct { u32 type, flags; void *ucode_boot; u32 ucode_boot_size; void *ucode; u32 ucode_size; void *ucode_data; u32 ucode_data_size; void *dram_stack; u32 dram_stack_size; void *output_buff; void *output_buff_size; void *data_ptr; u32 data_size; void *yield_data_ptr; u32 yield_data_size; } OSTaskL;
+typedef struct { void *next; u32 state; u32 flags; void *fb; OSTaskL t; void *msgQ; void *msg; u64 startTime; u64 totalTime; } ScTaskL;
+typedef struct { void *data_ptr; u32 data_size; void *ucode; void *ucode_data; } AmTaskArg;
+void amSendTask(AmTaskArg *a)
+{
+  ScTaskL task;
+  int new_var;
+  u8 msg[0x20];
+  task.next = 0;
+  task.msg = msg;
+  task.flags = 2;
+  task.msgQ = (void *) (D_800CB3D4 + 0x30);
+  task.t.data_ptr = a->data_ptr;
+  new_var = a->data_size;
+  task.t.type = 2;
+  task.t.ucode_boot = &D_800A3E00;
+  task.t.ucode_boot_size = ((u8 *) (&D_800A3ED0)) - ((u8 *) (&D_800A3E00));
+  task.t.flags = 0;
+  task.t.data_size = new_var;
+  task.t.ucode = a->ucode;
+  task.t.ucode_data = a->ucode_data;
+  task.t.ucode_size = 0x1000;
+  task.t.ucode_data_size = 0x800;
+  task.t.dram_stack = 0;
+  task.t.dram_stack_size = 0;
+  task.t.output_buff = 0;
+  task.t.output_buff_size = 0;
+  task.t.yield_data_ptr = 0;
+  task.t.yield_data_size = 0;
+  osSendMesg(((s32 (*)(s32)) osScGetCmdQ)(D_800CB3D0), (s32 *) (&task), 1);
+  osRecvMesg(D_800CB3D4 + 0x30, 0, 1);
+}
