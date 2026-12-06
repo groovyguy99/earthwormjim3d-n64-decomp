@@ -230,7 +230,47 @@ void player_anim_jump(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_align_to_ground);
+void player_align_to_ground(f32 *m, u8 *p) {
+    f32 a[3];
+    f32 b[3];
+    f32 c[3];
+    f32 t;
+    u8 *cam;
+
+    cam = *(u8 **)((u8 *)D_800AF148 + 0x48C);
+    a[0] = *(f32 *)(cam + 0xDE4);
+    a[1] = 0.0f;
+    a[2] = *(f32 *)(*(u8 **)((u8 *)D_800AF148 + 0x48C) + 0xDEC);
+    c[2] = a[0];
+    c[1] = 0.0f;
+    c[0] = -a[2];
+    ((void (*)(f32 *))vec3_normalize)(c);
+    ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(b, c, a);
+    t = *(f32 *)(p + 0x28) * 6.0f;
+    if (p[0x35] != 0) {
+        t = 0.0f;
+    }
+    if (t > 0.5f) {
+        t = 0.5f;
+    }
+    if (t < -0.5f) {
+        t = -0.5f;
+    }
+    c[0] += t * b[0];
+    c[1] += t * b[1];
+    c[2] += t * b[2];
+    ((void (*)(f32 *))vec3_normalize)(c);
+    ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(b, c, a);
+    m[0] = a[0];
+    m[1] = a[1];
+    m[2] = a[2];
+    m[4] = b[0];
+    m[5] = b[1];
+    m[6] = b[2];
+    m[8] = c[0];
+    m[9] = c[1];
+    m[10] = c[2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_update);
 
