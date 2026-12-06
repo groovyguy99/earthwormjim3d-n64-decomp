@@ -478,7 +478,58 @@ void bsp_sort_children(BspN *n) {
     bsp_traverse_back(n->depth, n->a * 2, n->b * 2, n->x4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_compare_children);
+u32 bsp_compare_children(BspN *n)
+{
+  u16 ka = bsp_node_key(n->a * 2);
+  u16 kb = bsp_node_key(n->b * 2);
+  u8 depth;
+  u32 a;
+  u32 b;
+  u32 r;
+  u32 step;
+  u32 na;
+  u32 nb;
+  u32 w;
+  u32 h;
+  if (ka < kb)
+  {
+    depth = bsp_node_key(n->a * 2) - 1;
+  }
+  else
+  {
+    depth = bsp_node_key(n->b * 2) - 1;
+  }
+  na = n->a;
+  a = na * 2;
+  b = n->b * 2;
+  if (depth >= 7)
+  {
+    depth = 6;
+  }
+  w = ((u8) na) * 2;
+  h = ((u8) na) * 4;
+  r = w * h;
+  step = r;
+  while (depth != 0)
+  {
+    step >>= 2;
+    r += step;
+    depth--;
+    a >>= 1;
+    b >>= 1;
+    if (((u16) a) == 2)
+    {
+      r += ((u16) b) * 8;
+    }
+    if (((u16) a) == 1)
+    {
+      h = b;
+      r += h * 6;
+    }
+  }
+
+  return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_traverse_front);
 

@@ -14,7 +14,9 @@ void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
 typedef struct { u32 start; s32 len; } StreamEnt;
 extern StreamEnt D_800A5CC0[];
-typedef struct { u32 rem; s32 len; u32 start; u32 pos; u16 x6C; u16 vol; u8 active; } VssState;
+typedef struct { u32 rem; s32 len; u32 start; u32 pos; u16 x6C; u16 vol; u8 active; u8 p15; u16 x16; u16 x18; u8 p1A[2]; void *x1C; } VssState;
+typedef struct { u8 buf[0xCDC]; VssState st; } MsdBuf;
+extern MsdBuf msd_buf __asm__("D_800D8F80");
 extern u8 D_800A9414;
 extern s32 D_800A9CB8;
 extern u8 D_800A9CBE;
