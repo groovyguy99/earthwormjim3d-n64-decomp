@@ -552,7 +552,7 @@ void mtx_set_elem_f(MtxL *m, u32 i, f32 v) {
     mtx->m[2][i >> 1] = (mtx->m[2][i >> 1] & ~mask) | (fp & mask);
 }
 
-void mtx_set_elem(MtxL *mtx, u32 i, s32 v) {
+__inline__ void mtx_set_elem(MtxL *mtx, u32 i, s32 v) {
     s32 mask;
     s32 ip;
     s32 fp;
@@ -617,7 +617,11 @@ void mtx_set_translate_f(MtxL *m, f32 *v) {
     set_elem_f_i(m, 14, v[2]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_set_translate);
+void mtx_set_translate(MtxL *m, s32 *v) {
+    mtx_set_elem(m, 12, v[0]);
+    mtx_set_elem(m, 13, v[1]);
+    mtx_set_elem(m, 14, v[2]);
+}
 
 f32 vec3_dot(void *arg0, void *arg1) {
     return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) + (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) + (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
