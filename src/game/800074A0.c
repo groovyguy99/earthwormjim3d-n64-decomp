@@ -25,7 +25,7 @@ M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
 s32 dialog_handle_input(M2C_UNK *arg0);                   /* static */
-void dialog_layout_line(s32 arg0, void *, void *);       /* static */
+void dialog_layout_line();
 s32 dialog_advance_page();                                /* static */
 void *dialog_load_text();
 extern M2C_UNK D_6440B0;
@@ -172,7 +172,56 @@ void *dialog_get_color(void) {
     return &D_800A6800;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_layout_line);
+void dialog_layout_line(line) u8 line; {
+    u8 *src;
+    u8 *dst;
+    u8 *code;
+    u32 i;
+
+    src = (u8 *)D_800A6820 + (line * 42 + 0x80E);
+    dst = (u8 *)D_800A6820 + 0x896;
+    if (D_800A6820->b894 != 0) {
+        code = &D_800A6810;
+        if (D_800A6820->b895 != 0) {
+            code = &D_800A6818;
+        }
+    } else {
+        code = &D_800A6800;
+        if (D_800A6820->b895 != 0) {
+            code = &D_800A6808;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        *dst++ = *code++;
+    }
+    while (*(s8 *)src != 0) {
+        if ((u8)(*src - 8) >= 2) {
+            *dst++ = *src++;
+        } else {
+            if (*(s8 *)src == 8) {
+                D_800A6820->b895 ^= 1;
+            } else {
+                D_800A6820->b894 ^= 1;
+            }
+            if (D_800A6820->b894 != 0) {
+                code = &D_800A6810;
+                if (D_800A6820->b895 != 0) {
+                    code = &D_800A6818;
+                }
+            } else {
+                code = &D_800A6800;
+                if (D_800A6820->b895 != 0) {
+                    code = &D_800A6808;
+                }
+            }
+            for (i = 0; i < 4; i++) {
+                *dst++ = *code++;
+            }
+            src++;
+        }
+    }
+    *dst = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_wrap_text);
 
