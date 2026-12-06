@@ -134,7 +134,33 @@ void save_request_write(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
     D_800C4294 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", save_update);
+typedef struct { u16 enabled; u16 mode; u16 t; u16 dur; u16 on; u16 period; s16 a; s16 b; } SuRumble;
+extern SuRumble su_r __asm__("D_800C4290");
+void save_update(void) {
+    if (su_r.mode != 0 && su_r.enabled != 0) {
+        switch (su_r.mode) {
+        case 1:
+            __osMotorAccess(&D_800C42A0, 0);
+            if (su_r.t == su_r.dur) {
+                su_r.mode = 0;
+            }
+            break;
+        case 3:
+            D_800C4298 = D_800C429C + (D_800C429E - D_800C429C) * D_800C4294 / D_800C4296;
+        case 2:
+            if ((u16)D_800C4294 % D_800C429A < D_800C4298) {
+                __osMotorAccess(&D_800C42A0, 1);
+            } else {
+                __osMotorAccess(&D_800C42A0, 0);
+            }
+            if ((u16)D_800C4294 == (u16)D_800C4296) {
+                save_request_probe();
+            }
+            break;
+        }
+        su_r.t++;
+    }
+}
 
 void save_request_probe(void) {
     D_800C4292 = 1;
