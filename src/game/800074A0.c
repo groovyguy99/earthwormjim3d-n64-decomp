@@ -27,7 +27,7 @@ M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
 s32 dialog_handle_input(M2C_UNK *arg0);                   /* static */
 void dialog_layout_line(s32 arg0, void *, void *);       /* static */
 s32 dialog_advance_page();                                /* static */
-M2C_UNK *dialog_load_text(s32 arg0, void *, s8);       /* static */
+void *dialog_load_text();
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_800A61C0;
 extern u8 D_800A6800;
