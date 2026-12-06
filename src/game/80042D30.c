@@ -323,7 +323,23 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_spawn_debris);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_track_target);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", player_health_sfx);
+s32 player_health_sfx(void) {
+    u8 *pl = (u8 *)D_800AF148;
+    if (pl[0x5B0] != 0) {
+        return 0x2885;
+    }
+    switch (*(s32 *)(pl + 0xFC) / 25) {
+    case 0:
+        return 0x287E;
+    case 1:
+        return 0x287C;
+    case 2:
+        return 0x287A;
+    case 3:
+    case 4:
+        return 0x2878;
+    }
+}
 
 s32 player_weapon_sfx(void) {
     u8 *w = *(u8 **)((u8 *)D_800AF148 + 0x48C);
