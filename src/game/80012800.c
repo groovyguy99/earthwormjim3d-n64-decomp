@@ -289,7 +289,42 @@ void backdrop_clear(void) {
     D_800E0420 = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_load);
+typedef struct { s32 x, w, y, h; } BdlRect;
+typedef struct { u16 n; u16 ids[16]; u16 color; BdlRect r; u8 *tex[1]; } Bdl;
+extern Bdl *bdl_table[] __asm__("D_800A6D94");
+extern Bdl *bdl_cur __asm__("D_800E0420");
+s32 backdrop_load(s32 idx) {
+    s32 i;
+    u8 *h;
+    u8 *t;
+    BdlRect r;
+
+    bdl_cur = bdl_table[idx];
+    if (bdl_cur == NULL) {
+        return 0;
+    }
+    bdl_cur->color = ((((u8 *)D_800AF154)[0x304] << 8) & 0xF800) | ((((u8 *)D_800AF154)[0x305] << 3) & 0x7C0) | ((((u8 *)D_800AF154)[0x306] >> 2) & 0x3E) | 1;
+    for (i = 0; i < bdl_cur->n; i++) {
+        h = ((u8 *(*)(u16, s32))asset_load_persistent)(bdl_cur->ids[i], 0);
+        if (h == NULL) {
+            t = NULL;
+        } else {
+            r.y = 0;
+            r.x = 0;
+            r.w = h[8] * 2;
+            r.h = h[9] * 2;
+            t = h;
+        }
+        bdl_cur->tex[i] = t;
+        if (i == 0) {
+            bdl_cur->r = r;
+        } else if (r.w != bdl_cur->r.w || r.h != bdl_cur->r.h) {
+            ((void (*)(char *))debug_printf)("Backdrop tiles differ in size!");
+            return 0;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_layer);
 
