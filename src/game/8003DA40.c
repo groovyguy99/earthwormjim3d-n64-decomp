@@ -359,7 +359,19 @@ INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1E10);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_goto_checkpoint);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_close);
+extern u16 D_800E9EF8;
+s32 debug_menu_close(void) {
+    s32 one;
+    u16 v = D_800E9EF8;
+
+    D_800D9C7C = 1;
+    D_800D9C80 = 3;
+    D_800D9CF4 = v;
+    one = 1;
+    if (!rumble_start(one, v)) {
+        D_800D9CF4 = -1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", game_init);
 
