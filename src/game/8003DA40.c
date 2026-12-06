@@ -71,7 +71,33 @@ void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_check_camera);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_check_zone);
+typedef struct { u8 p0[0xC]; u16 frameSize; u8 pE[6]; u32 dl; u32 dlAlt; } TczAnim;
+typedef struct { u8 anim; u8 len; u8 p2[22]; } TczState;
+extern TczAnim D_800BCD40[];
+extern TczState D_800BCDF0[];
+extern u8 D_800BCF89;
+extern u8 D_800BD181;
+void trigger_eval_volume(void *, void *, void *, u32, s32, s32, s32, s32);
+void trigger_check_zone(void *a0, void *a1) {
+    u16 st = *(u16 *)((u8 *)D_800AF148 + 0x56C);
+    TczAnim *a = &D_800BCD40[D_800BCDF0[st].anim];
+    u32 base = *(u32 *)((u8 *)D_800AF148 + 0x560);
+    u8 *pl;
+
+    if (st != 0x11) {
+        base += a->frameSize * D_800BCF89 * 16;
+        if (st != 0x26) {
+            base += a->frameSize * D_800BD181 * 16;
+        }
+    }
+    pl = (u8 *)D_800AF148;
+    base += *(u16 *)(pl + 0x56E) * a->frameSize * 16;
+    if (pl[0x5CD] != 0 ? pl[0x5B0] == 0 : pl[0x5B0] == 1) {
+        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C), *(u16 *)((u8 *)D_800AF148 + 0x56E), 0, 0);
+    } else {
+        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C), *(u16 *)((u8 *)D_800AF148 + 0x56E), 1, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_eval_volume);
 
