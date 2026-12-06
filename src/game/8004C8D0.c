@@ -784,7 +784,41 @@ void player_start_slide(f32 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_stop_slide);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_grab);
+typedef union { f32 f; u16 h[2]; } PlgF;
+#define PLG_DIV8(x) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+typedef struct { f32 x, y, z; } PlgV;
+void player_ledge_grab(u8 *p, u8 *o) {
+    PlgV w;
+    PlgF v[3];
+    void *lvl;
+
+    p[0x328] = 0;
+    if (D_800BCEF9 != 0 && !(p[0x2F4] & 2) && D_800A87B0 >= 10
+        && *(s16 *)(*(u8 **)(o + 0x10) + 0xCA) == -1) {
+        v[0].f = (*(s16 *)(o + 0xB0) + *(s16 *)(o + 0xB6)) * 0.5f;
+        v[1].f = *(s16 *)(o + 0xB2);
+        v[2].f = (*(s16 *)(o + 0xB4) + *(s16 *)(o + 0xBA)) * 0.5f;
+        if (v[0].f != 0.0f) {
+            PLG_DIV8(v[0]);
+        }
+        if (v[1].f != 0.0f) {
+            PLG_DIV8(v[1]);
+        }
+        v[1].f -= 6.5f;
+        if (v[2].f != 0.0f) {
+            PLG_DIV8(v[2]);
+        }
+        lvl = D_800AF154;
+        *(f32 *)(p + 0x30) = v[0].f;
+        *(f32 *)(p + 0x34) = v[1].f;
+        *(f32 *)(p + 0x38) = v[2].f;
+        w.x = *(f32 *)(o + 0x70);
+        w.y = *(f32 *)(o + 0x74);
+        w.z = *(f32 *)(o + 0x78);
+        levobj_find_ledge(lvl, *(void **)(o + 0x10), -1);
+        player_ledge_climb(p, &w);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_hang);
 
