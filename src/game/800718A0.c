@@ -296,7 +296,56 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_doppler);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_obj);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_random);
+void sfx_update_random(u8 *m, u8 *pl) {
+    f32 pos[3];
+    u8 *o;
+    u8 f;
+
+    if (*(s32 *)(pl + 0xFC) < 20) {
+        f = m[0x4C5];
+        if (f == 1) {
+            switch (rand_byte() & 3) {
+            case 0:
+                if (sfx_play_at(m, 0x70, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    m[0x4C5] = 0;
+                }
+                break;
+            case 1:
+                if (sfx_play_at(m, 0x75, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    m[0x4C5] = 0;
+                }
+                break;
+            case 2:
+                if (sfx_play_at(m, 0x76, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    m[0x4C5] = 0;
+                }
+                break;
+            case 3:
+                if (sfx_play_at(m, 0x77, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    m[0x4C5] = 0;
+                }
+                break;
+            }
+        }
+    }
+    if (*(s32 *)(pl + 0xFC) >= 20) {
+        m[0x4C5] = 1;
+    }
+    f = m[0x4C6];
+    if (f == 1) {
+        if (sfx_play_at(m, 0x71, 0x7F, 100, &D_800E9BD0, 0, f)) {
+            m[0x4C6] = 0;
+        }
+    }
+    o = *(u8 **)(m + 0x4C8);
+    if (o != NULL) {
+        pos[0] = *(f32 *)(o + 0x70);
+        pos[1] = *(f32 *)(o + 0x74);
+        pos[2] = *(f32 *)(o + 0x78);
+        sfx_play_at(m, *(u16 *)((u8 *)&D_800BD31C + *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x60), 0x7F, 100, &D_800E9BD0, pos, 2);
+        *(u8 **)(m + 0x4C8) = NULL;
+    }
+}
 
 s32 sfx_stop_id(void *arg0) {
     s32 temp_a0;
