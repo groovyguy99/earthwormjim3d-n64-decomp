@@ -675,6 +675,61 @@ void music_switch_track(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_draw_debug);
+void music_draw_debug(u8 k, s32 id) {
+    u8 t;
+
+    switch (k) {
+    default:
+    case 0:
+        D_800D3C24 = 0xD5;
+        D_800D3C26 = 0x9B;
+        D_800D3C2A = 0;
+        D_800D3C27 = 10;
+        break;
+    case 1:
+        D_800D3C24 = 0xD6;
+        D_800D3C26 = 0x9B;
+        D_800D3C2A = 0;
+        D_800D3C27 = 20;
+        break;
+    case 2:
+        D_800D3C24 = 0xA1;
+        D_800D3C26 = 0x64;
+        D_800D3C2A = 1;
+        D_800D3C27 = 0;
+        break;
+    case 4:
+        D_800D3C24 = 0xEC;
+        D_800D3C26 = 0x9B;
+        D_800D3C2A = 0;
+        D_800D3C27 = 20;
+        break;
+    case 3:
+    case 5:
+        D_800D3C24 = 0x175;
+        D_800D3C26 = 0x64;
+        D_800D3C2A = 0;
+        D_800D3C27 = 20;
+        break;
+    }
+    if (((u8 *)&D_800A9F14)[D_800D3C24 * 24] != 0) {
+        if (id == -1) {
+            return;
+        }
+    }
+    {
+        t = D_800D3C27;
+        if (t == 0) {
+            D_800D3C00 = 0.0f;
+            D_800D3C08 = 0.0f;
+        } else {
+            D_800D3C08 = 0.0f;
+            D_800D3C10 = t >> 1;
+        }
+        D_800D3C28 = 1;
+        D_800D3C29 = 0;
+        D_800D3C20 = id;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_update_ambient);
