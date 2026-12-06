@@ -61,7 +61,7 @@ f32 rand_float();                                /* extern */
 s32 rand_byte(void *);                          /* extern */
 f32 rand_signed_float(void);
 M2C_UNK debug_printf(M2C_UNK *, u16, M2C_UNK *, s32, M2C_UNK); /* extern */
-M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK mtxf_mul();
 M2C_UNK mtxf_mul_vec3s(s16 *, void *, s32);          /* extern */
 f32 *heap_reserve(M2C_UNK, s32, M2C_UNK32);        /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);         /* extern */
@@ -128,7 +128,33 @@ extern M2C_UNK D_800E9F04;
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_status_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_spawn_dust);
+typedef struct { f32 m[4][4]; } PsdM;
+typedef struct { f32 x, y, z; } PsdV;
+typedef struct { PsdV p; u8 pC[0xC]; u8 *obj; u8 type; u8 skip; u8 p1E[2]; } PsdE;
+typedef struct { u8 p0[8]; u16 n; u8 pA[2]; PsdE e[1]; } PsdL;
+void player_spawn_dust(void) {
+    PsdM m;
+    PsdV pos;
+    PsdE *e;
+    s32 i;
+
+    m = *(PsdM *)&D_800E9B50;
+    m.m[3][2] = -m.m[3][2];
+    mtxf_mul(&m, &D_800E9B90, &m);
+    for (i = 0; i < (*(PsdL **)((u8 *)D_800AF148 + 0x48C))->n; i++) {
+        e = &(*(PsdL **)((u8 *)D_800AF148 + 0x48C))->e[i];
+        if (e->skip == 0) {
+            if (e->type == 0) {
+                particles_spawn_sprite(0x44, 0, 0xFF, e, &m);
+            } else if (e->type == 1) {
+                pos = e->p;
+                pos.x += *(f32 *)(e->obj + 0x70) * 6.0f;
+                pos.z += *(f32 *)(e->obj + 0x78) * 6.0f;
+                obj_spawn(0xCE40819, 1, &pos, rand_signed_float() * 0.5f + 3.3f, 0, 0);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_check_ground);
 
