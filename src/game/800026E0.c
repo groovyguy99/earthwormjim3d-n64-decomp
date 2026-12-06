@@ -143,7 +143,33 @@ f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_advance);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_turn_to_target);
+__asm__(".section .rodata\n.align 3\n.globl D_800BF6E0\nD_800BF6E0:\n.double -0.9\n.double 0\n.section .text\n");
+extern const f64 D_800BF6E0;
+f32 ai_turn_to_target(u8 **a, f32 speed) {
+    f32 v[3];
+    f32 dot;
+
+    v[0] = *(f32 *)((u8 *)a + 0x9C) - *(f32 *)(*a + 0x70);
+    v[2] = *(f32 *)((u8 *)a + 0xA4) - *(f32 *)(*a + 0x78);
+    v[1] = 0.0f;
+    dot = ((f32 (*)(f32 *))vec3_normalize)(v);
+    if (dot < 10.0f) {
+        speed *= dot * 0.1f;
+    }
+    dot = v[0] * *(f32 *)(*a + 0x8C) + v[2] * *(f32 *)(*a + 0x94);
+    if (dot < D_800BF6E0) {
+        v[0] = v[2] + speed * *(f32 *)(*a + 0x8C);
+        v[2] = v[0] + speed * *(f32 *)(*a + 0x94);
+    } else {
+        if (dot < 0.2f) {
+            speed *= 2.5f;
+        }
+        v[0] = v[0] + speed * *(f32 *)(*a + 0x8C);
+        v[2] = v[2] + speed * *(f32 *)(*a + 0x94);
+    }
+    ai_turn_toward_dir(v, *a);
+    return dot;
+}
 
 f32 ai_dist_to_target(u8 *ai) {
     f32 d[3];
