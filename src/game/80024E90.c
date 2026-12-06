@@ -184,9 +184,65 @@ CharShadow *char_shadow_alloc_a(u8 *owner) {
     return c;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_shadow_alloc_b);
+CharShadow *char_shadow_alloc_b(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8 *owner) {
+    CharShadow *c = heap_reserve_aligned(0x158);
+    s32 i;
+    c->mtx = D_800AF1C0;
+    c->fwd[1] = 0.0f;
+    c->fwd[0] = 1.0f;
+    c->fwd[2] = 1.0f;
+    vec3_normalize(c->fwd);
+    c->up[0] = 0.0f;
+    c->up[1] = 1.0f;
+    c->up[2] = 0.0f;
+    c->owner = owner;
+    c->f12C = 1.0f;
+    c->scale = 0.5f;
+    if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
+        for (i = 0; i < 14; i++) {
+            if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
+                c->anim = i;
+                i = 14;
+            }
+        }
+    } else {
+        c->anim = 2;
+    }
+    c->anim = 1;
+    c->mtx.m[12] = x;
+    c->mtx.m[14] = z;
+    return c;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_shadow_alloc_c);
+CharShadow *char_shadow_alloc_c(f32 x, f32 y, f32 z, u8 *owner) {
+    CharShadow *c = heap_reserve_aligned(0x158);
+    s32 i;
+    c->mtx = D_800AF1C0;
+    c->fwd[1] = 0.0f;
+    c->fwd[0] = 1.0f;
+    c->fwd[2] = 1.0f;
+    vec3_normalize(c->fwd);
+    c->up[0] = 0.0f;
+    c->up[1] = 1.0f;
+    c->up[2] = 0.0f;
+    c->owner = owner;
+    c->f12C = 1.0f;
+    c->scale = 0.5f;
+    if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
+        for (i = 0; i < 14; i++) {
+            if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
+                c->anim = i;
+                i = 14;
+            }
+        }
+    } else {
+        c->anim = 2;
+    }
+    c->mtx.m[12] = x;
+    c->mtx.m[13] = y;
+    c->mtx.m[14] = z;
+    return c;
+}
 
 void cheat_flags_clear(void) {
     D_800E022C = 1;
