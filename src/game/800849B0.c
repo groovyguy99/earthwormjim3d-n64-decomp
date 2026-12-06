@@ -552,7 +552,22 @@ void mtx_set_elem_f(MtxL *m, u32 i, f32 v) {
     mtx->m[2][i >> 1] = (mtx->m[2][i >> 1] & ~mask) | (fp & mask);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtx_set_elem);
+void mtx_set_elem(MtxL *mtx, u32 i, s32 v) {
+    s32 mask;
+    s32 ip;
+    s32 fp;
+    u32 odd;
+    s32 *p;
+
+    odd = i & 1;
+    mask = 0xFFFF0000;
+    if (odd) {
+        mask = 0xFFFF;
+    }
+    mtx->m[0][i >> 1] = (mtx->m[0][i >> 1] & ~mask) | (ip = v & 0xFFFF0000, odd ? (u32)ip >> 16 : ip);
+    fp = v & 0xFFFF;
+    mtx->m[2][i >> 1] = (mtx->m[2][i >> 1] & ~mask) | (!(i & 1) ? fp << 16 : fp);
+}
 
 void mtx_get_translate_f(u8 *arg0, f32 *arg1) {
     u8 pad[24];
