@@ -297,7 +297,42 @@ void debug_fire_weapon(void) {
     player_fire_weapon();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_set_checkpoint);
+u32 rumble_start(s32, u16);
+s32 rumble_play_short(void);
+char *rumble_play(void);
+void checkpoint_set(void *, void *, s32, s32, s32);
+void hud_show_message(s32, u8, u8);
+char *strcat(char *, const char *);
+extern s16 D_800D2794;
+extern char *D_800A6238[];
+extern char *D_800A63B8[];
+extern u8 D_800E8430[];
+void debug_set_checkpoint(void) {
+    char buf[0x100];
+    u8 *g;
+
+    *(s32 *)((u8 *)D_800AF154 + 0x260) += 20;
+    if (*(s32 *)((u8 *)D_800AF154 + 0x260) > 100) {
+        *(s32 *)((u8 *)D_800AF154 + 0x260) = 100;
+    }
+    g = D_800AF154;
+    if (rumble_start(2, *(u16 *)(g + 0x168)) < *(u32 *)(g + 0x260)) {
+        rumble_stop(2, *(u16 *)((u8 *)D_800AF154 + 0x168), *(s32 *)((u8 *)D_800AF154 + 0x260));
+        if (((u8 *)D_800AF154)[0x620] == 0) {
+            if (*(s32 *)((u8 *)D_800AF154 + 0x260) != 1) {
+                checkpoint_set(D_800E8430, D_800A6238[D_800D2794], 40, 160, 100);
+            }
+            ((u8 *)D_800AF154)[0x620] = 1;
+        }
+    }
+    if ((u8)rumble_play_short()) {
+        buf[0] = 0;
+        strcat(buf, D_800A63B8[D_800D2794]);
+        strcat(buf, rumble_play());
+        checkpoint_set(D_800E8430, buf, 60, 320, 150);
+    }
+    hud_show_message(0, 1, 0);
+}
 
 void debug_menu_back(void) {
     D_800AF161 = 0;
