@@ -158,7 +158,31 @@ s32 bsp_node_key(u16 m) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_table_lookup);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", model_table_lookup);
+void *model_table_lookup(u16 id) {
+    switch (id & 0xF800) {
+    case 0x0000:
+        return (u8 *)&D_800B1360 + (id & 0x7FF) * 16;
+    case 0x5800:
+        return (u8 *)&D_800B73B0 + (id & 0x7FF) * 16;
+    case 0x0800:
+        return (u8 *)&D_800B22E0 + (id & 0x7FF) * 16;
+    case 0x1000:
+        return (u8 *)&D_800B22F0 + (id & 0x7FF) * 16;
+    case 0x1800:
+        return (u8 *)&D_800B25D0 + (id & 0x7FF) * 16;
+    case 0x2000:
+        return (u8 *)&D_800B3790 + (id & 0x7FF) * 16;
+    case 0x2800:
+        return (u8 *)&D_800B57C0 + (id & 0x7FF) * 16;
+    case 0x3000:
+        return (u8 *)&D_800B6B10 + (id & 0x7FF) * 16;
+    case 0x3800:
+        return (u8 *)&D_800B6E30 + (id & 0x7FF) * 16;
+    case 0x4800:
+        return (u8 *)&D_800B6E50 + (id & 0x7FF) * 16;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_type_info);
 
