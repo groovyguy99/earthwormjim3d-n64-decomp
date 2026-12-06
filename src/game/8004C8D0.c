@@ -474,7 +474,36 @@ s32 player_take_hit(f32 *arg0, f32 arg1, f32 arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_hit_react);
+s32 player_hit_react(f32 *pf) {
+    u8 *p = (u8 *)pf;
+    u8 n;
+
+    if (*(s32 *)(p + 0x2F0) == 0x17 || *(u16 *)(p + 0xC8) == 0x21 || (u8)player_set_state(0x1E, p) == 0) {
+        return 0;
+    }
+    sfx_play(&D_800D3720, 0x74, 0x7F, 0x64, pf, 1);
+    switch (D_800A87C0) {
+    case 0:
+        sfx_play_at(&D_800D3720, 0x80, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        break;
+    case 1:
+        sfx_play_at(&D_800D3720, 0x81, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        break;
+    case 2:
+        sfx_play_at(&D_800D3720, 0x82, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        break;
+    }
+    n = (D_800A87C0 + 1) % 3;
+    *(s16 *)(p + 0xCA) = 0;
+    *(s32 *)(p + 0x2D4) = 0;
+    *(s32 *)(p + 0x2DC) = 0;
+    *(f32 *)(p + 0x2CC) = 1.0f;
+    D_800A87C0 = n;
+    *(s32 *)(p + 0x2F0) = 0x17;
+    p[0x2D0] = 0;
+    p[0x2F4] &= 0xF7;
+    return 1;
+}
 
 void player_state_stub_a(f32 *arg0) {
     M2C_FIELD(arg0, s32 *, 0x318) = 0x28;
