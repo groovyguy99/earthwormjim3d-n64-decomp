@@ -39,7 +39,7 @@ s32 strlen(M2C_UNK *);                       /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);        /* extern */
 s32 osRecvMesg(M2C_UNK *, s32 *, M2C_UNK);       /* extern */
-f64 ceil(f64, s32);                        /* extern */
+f64 ceil(f64);
 f64 floor(f64);                             /* extern */
 M2C_UNK itoa(s32, s8 *, M2C_UNK);          /* extern */
 M2C_UNK memset(u8 *, M2C_UNK, M2C_UNK);      /* extern */
@@ -236,9 +236,45 @@ INCLUDE_ASM("asm/nonmatchings/game/80081200", frame_timer_end);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C30F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", sin_deg_table);
+extern s16 sdt_tbl[] __asm__("D_800C30F0");
+f32 sin_deg_table(f32 rad) {
+    f32 deg;
+    u16 i;
+    u16 j;
+    f32 a;
+    f32 b;
+    f32 fr;
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", cos_deg_table);
+    deg = rad * 57.296f;
+    deg = deg - floor(deg / 360.0f) * 360.0;
+    i = floor(deg);
+    j = ceil(deg);
+    j %= 360;
+    a = sdt_tbl[i] / 32767.0f;
+    b = sdt_tbl[j] / 32767.0f;
+    fr = deg - i;
+    return a * (1.0f - fr) + b * fr;
+}
+
+f32 cos_deg_table(f32 rad) {
+    f32 deg;
+    u16 i;
+    u16 j;
+    f32 a;
+    f32 b;
+    f32 fr;
+
+    rad *= 57.296f;
+    deg = rad + 90.0f;
+    deg = deg - floor(deg / 360.0f) * 360.0;
+    i = floor(deg);
+    j = ceil(deg);
+    j %= 360;
+    a = sdt_tbl[i] / 32767.0f;
+    b = sdt_tbl[j] / 32767.0f;
+    fr = deg - i;
+    return a * (1.0f - fr) + b * fr;
+}
 
 f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
     f32 dx = a[3][0] - b[3][0];
