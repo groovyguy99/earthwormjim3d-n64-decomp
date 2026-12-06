@@ -84,7 +84,7 @@ s32 rand_byte();
 f32 rand_signed_float(void);
 s32 seg2d_intersect(f32 *, f32 *);                    /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
-M2C_UNK mtxf_mul(f32 *, void *, f32 *);        /* extern */
+M2C_UNK mtxf_mul();
 M2C_UNK mtx_mul_vec3();
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, s32, f32 *, void *, void *); /* extern */
@@ -93,7 +93,7 @@ M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32); /* extern */
 s32 rand();                                /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);  /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
-void levobj_38_camera_mtx(void *arg0, s16, void *, void *); /* static */
+void levobj_38_camera_mtx();
 extern M2C_UNK D_800A6238;
 extern M2C_UNK D_800A63B8;
 extern M2C_UNK D_800A63D0;
@@ -620,7 +620,36 @@ void levobj_36_camera_set(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_38_camera_mtx);
+typedef struct { s16 x, y, z; u16 f; s16 s, t; s8 nx, ny, nz; u8 a; } L38V;
+typedef struct { s16 x, y, z; u16 f; s16 s, t; u8 r, g, b, a; } L38D;
+typedef struct { u16 n; u8 p2[0xA]; L38V *vtx; } L38M;
+void levobj_38_camera_mtx(u8 *o) {
+    f32 v[3];
+    f32 m[4][4];
+    L38V *s;
+    L38D *d;
+    s32 n;
+
+    mtxf_mul(m, o + 0x70, &D_800E9C10);
+    s = (*(L38M **)(o + 8))->vtx;
+    n = (*(L38M **)(o + 8))->n & 0x3FF;
+    d = *(L38D **)(o + 0x18);
+    for (; n > 0; n--) {
+        v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];
+        v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];
+        v[2] = s->nx * m[0][2] + s->ny * m[1][2] + s->nz * m[2][2];
+        ((void (*)(f32 *))vec3_normalize)(v);
+        v[0] *= 512.0f;
+        v[1] *= 512.0f;
+        d->s = v[0];
+        d->t = v[1];
+        d->r = 0xFF;
+        d->g = 0xFF;
+        d->b = 0xFF;
+        s++;
+        d++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3B_model_draw);
 
