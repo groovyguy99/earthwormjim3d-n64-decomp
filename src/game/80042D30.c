@@ -30,7 +30,7 @@ M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
 M2C_UNK player_hit_react(f32 *);                       /* extern */
 M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 s32 player_is_invulnerable(f32 *);                           /* extern */
-M2C_UNK spline_eval_clamped(f32 *);                       /* extern */
+void spline_eval_clamped();
 M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32); /* extern */
 M2C_UNK rail_get_state(M2C_UNK);                     /* extern */
 s32 sfx_get_listener();                                /* extern */

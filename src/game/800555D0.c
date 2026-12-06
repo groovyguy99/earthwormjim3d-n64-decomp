@@ -201,7 +201,62 @@ extern M2C_UNK D_CACD00;
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_floor);
+f64 floor(f64);
+void spline_eval_floor(f32 h, f32 s, f32 v, f32 *r, f32 *g, f32 *b) {
+    f32 f;
+    f32 fr;
+    f32 p, q, t;
+    s32 i;
+
+    if (s == 0.0f) {
+        *b = v;
+        *g = v;
+        *r = v;
+        return;
+    }
+    if (h >= 360.0f) {
+        h = 0.0f;
+    }
+    h /= 60.0f;
+    f = floor(h);
+    fr = h - f;
+    p = v * (1.0f - s);
+    q = v * (1.0f - s * fr);
+    t = v * (1.0f - s * (1.0f - fr));
+    i = f;
+    switch (i) {
+    case 0:
+        *r = v;
+        *g = t;
+        *b = p;
+        break;
+    case 1:
+        *r = q;
+        *g = v;
+        *b = p;
+        break;
+    case 2:
+        *r = p;
+        *g = v;
+        *b = t;
+        break;
+    case 3:
+        *r = p;
+        *g = q;
+        *b = v;
+        break;
+    case 4:
+        *r = t;
+        *g = p;
+        *b = v;
+        break;
+    case 5:
+        *r = v;
+        *g = p;
+        *b = q;
+        break;
+    }
+}
 
 void spline_eval_wrap(f32 *arg0) {
     ((void (*)(f32, f32, f32, void *, void *, void *))spline_eval)(arg0[0], arg0[1], arg0[2], arg0 + 3, arg0 + 4, arg0 + 5);
