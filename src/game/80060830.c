@@ -20,7 +20,7 @@ M2C_UNK vec3_normalize(f32 *);                       /* extern */
 M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
 s32 levobj_find_ledge(void *arg0, void *arg1, u8 arg2, void *); /* static */
 void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
-void levobj_get_level_entry(void *arg0, void *arg1, f32 *arg2, s32); /* static */
+void levobj_get_level_entry();
 void trigger_fire(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
 extern M2C_UNK D_800A9F15;
 extern void *D_800AF148;
@@ -36,7 +36,23 @@ INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_find_ledge);
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_calc_bounds);
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_get_level_entry);
+typedef struct { u8 p0[0xA0]; f32 x, y, z; u8 pAC[4]; s16 bx0, by0, bz0, bx1, by1, bz1; s16 ox0, oy0, oz0, ox1, oy1, oz1; } LgleO;
+void levobj_get_level_entry(void *lvl, LgleO *o, f32 *pos) {
+    f32 d[3];
+
+    d[0] = pos[0] - o->x;
+    d[2] = pos[2] - o->z;
+    o->by0 = pos[1] + o->oy0;
+    o->by1 = pos[1] + o->oy1;
+    if (d[0] != 0.0f || d[2] != 0.0f) {
+        o->bx0 = pos[0] + o->ox0;
+        o->bx1 = pos[0] + o->ox1;
+        o->bz0 = pos[2] + o->oz0;
+        o->bz1 = pos[2] + o->oz1;
+        ((void (*)(void *, void *))level_unlink_slots)(lvl, o);
+        ((void (*)(void *, void *))level_table_find)(lvl, o);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", trigger_fire);
 
