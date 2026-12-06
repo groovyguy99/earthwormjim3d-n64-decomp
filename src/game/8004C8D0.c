@@ -784,7 +784,30 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_build_matrix);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_load_model);
+typedef struct { u8 p[0x16]; u16 id; } PlmE;
+typedef struct { u8 p0[0xF8]; PlmE e[(0x27C - 0xF8) / 0x18]; u8 p[0x27C - 0xF8 - ((0x27C - 0xF8) / 0x18) * 0x18]; s32 cur; } PlmP;
+#define GW(pkt, a, b) { PlmG *_g = (PlmG *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+typedef struct { u32 w0; u32 w1; } PlmG;
+typedef struct { u8 p0[8]; u32 dl; u32 seg; } PlmMdl;
+s32 player_load_model(void **arg0, f32 *arg1, f32 *arg2) {
+    u8 *p = (u8 *)arg2;
+    PlmG *g = *arg0;
+    PlmMdl *m;
+
+    if (*(s32 *)(p + 0x27C) != 4) {
+        GW(g++, 0x01020040, 0x80000080 + (u32)p);
+        m = *(PlmMdl **)((u8 *)model_table_lookup(((PlmP *)p)->e[((PlmP *)p)->cur].id) + 0xC);
+        model_load(((PlmP *)p)->e[((PlmP *)p)->cur].id, 0, 0);
+        if (m != NULL) {
+            if (m->dl != 0) {
+                GW(g++, 0xBC000C06, m->seg);
+                GW(g++, 0x06000000, m->dl);
+            }
+        }
+        *arg0 = g;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ride_input);
 
