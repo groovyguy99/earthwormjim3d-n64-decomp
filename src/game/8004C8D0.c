@@ -87,7 +87,7 @@ void player_select_weapon(f32 *arg0, u8);                  /* static */
 s32 player_ledge_climb(u8 *p, void *pos);
 s32 player_set_state();
 s32 player_set_anim(u8 *);
-s32 player_camera_update(M2C_UNK *arg0, f32 arg1, f32 arg2, void *arg3); /* static */
+s32 player_camera_update();
 s32 player_pose_update(f32 arg0, f32 *arg1);             /* static */
 void player_build_matrix(f32 *arg0, f32 *arg1, s32 arg2); /* static */
 s32 player_load_model(void **arg0, f32 *arg2, f32 *);   /* static */
@@ -224,7 +224,65 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_idle_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_check_ledge);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_camera_init);
+typedef struct { f32 m[16]; } PciM;
+typedef struct { f32 x, y, z; } PciV;
+s32 player_camera_init(u8 *p, u8 full) {
+    PciV v;
+    s32 k;
+    u8 *g;
+    u8 *pl;
+    f32 z;
+
+    *(PciM *)p = *(PciM *)&D_800AF1C0;
+    ((f32 *)D_800AF148)[12] = *(f32 *)((u8 *)D_800AF154 + 0x2EC);
+    ((f32 *)D_800AF148)[13] = *(f32 *)((u8 *)D_800AF154 + 0x2F0);
+    *(f32 *)((u8 *)D_800AF148 + 0x35C) = *(f32 *)((u8 *)D_800AF154 + 0x2F0);
+    ((f32 *)D_800AF148)[14] = *(f32 *)((u8 *)D_800AF154 + 0x2F4);
+    *(s32 *)(p + 0xFC) = 100;
+    if (full) {
+        *(s32 *)(p + 0x100) = 3;
+    }
+    g = D_800AF154;
+    pl = (u8 *)D_800AF148;
+    if (g != NULL) {
+        k = -(*(u16 *)(g + 0x168) == 7) & 5;
+    } else {
+        k = 0;
+    }
+    *(s32 *)(pl + 0x27C) = k;
+    if (k == 5) {
+        *(s32 *)(pl + 0x17C) = 6;
+    }
+    *(s32 *)((u8 *)D_800AF148 + 0x354) = 0;
+    z = 0.0f;
+    *(f32 *)(p + 0x42C) = z;
+    *(f32 *)(p + 0x428) = z;
+    *(f32 *)(p + 0x424) = z;
+    *(f32 *)(p + 0x2A8) = 1.0f;
+    *(f32 *)(p + 0x2AC) = z;
+    *(f32 *)(p + 0x2B0) = z;
+    *(f32 *)(p + 0x2B4) = z;
+    *(f32 *)(p + 0x2B8) = 1.0f;
+    *(f32 *)(p + 0x2BC) = z;
+    p[0x34C] = 0;
+    *(s32 *)(p + 0x350) = 0;
+    *(f32 *)(p + 0x358) = *(f32 *)(p + 0x30);
+    *(f32 *)(p + 0x35C) = *(f32 *)(p + 0x34);
+    *(f32 *)(p + 0x360) = *(f32 *)(p + 0x38);
+    v.x = z;
+    v.y = z;
+    v.z = 1.0f;
+    *(s32 *)(p + 0x2F0) = 0;
+    *(f32 *)(p + 0x2EC) = 5.0f;
+    player_camera_update(v, p);
+    *(s8 *)(p + 0x28C) = -1;
+    *(s8 *)(p + 0x28B) = -1;
+    *(s32 *)(p + 0xF4) = 0;
+    *(s32 *)(p + 0x314) = 0;
+    *(f32 *)(p + 0x2C4) = z;
+    *(s16 *)(p + 0x31C) = 9;
+    return 1;
+}
 
 typedef struct { u8 p0[0x104]; s32 timer; u16 x108; u16 max; u8 on; u8 p10D; u16 v[3]; u16 a; u16 b; u16 c; u16 d; } PSlotT;
 void player_table_init(u8 *p) {
