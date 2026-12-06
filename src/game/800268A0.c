@@ -315,7 +315,38 @@ f32 collision_plane_dist(f32 arg0, f32 arg1, void *arg2, void *arg3) {
     return ((((temp_ft2 * M2C_FIELD(arg3, f32 *, 0)) + (temp_ft3 * M2C_FIELD(arg3, f32 *, 4)) + (temp_ft1 * M2C_FIELD(arg3, f32 *, 8))) - (temp_ft2 * arg0)) - (temp_ft1 * arg1)) / temp_ft3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_stub);
+typedef struct { s16 a; s16 b; } S2;
+void collision_stub(S2 *out, S2 *in, s16 *ctl)
+{
+  int new_var;
+  s32 pad[2];
+  s32 m = 0xFFFF0000;
+  s16 *new_var2;
+  if (ctl[0] > 0)
+  {
+    *out = *in;
+    return;
+  }
+  if (ctl[0] < 0)
+  {
+    out->a = -in->a;
+    out->b = -in->b;
+    return;
+  }
+  new_var2 = ctl + 2;
+  new_var = (((*((s32 *) new_var2)) & m) >> 16) > 0;
+  m = new_var;
+  if (m)
+  {
+    out->a = in->b;
+    out->b = -((long long) in->a);
+  }
+  else
+  {
+    out->a = -in->b;
+    out->b = in->a;
+  }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1710);
 
