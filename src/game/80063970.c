@@ -764,7 +764,52 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B74);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_44_falling_block);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_45_door);
+typedef struct { u8 p0[2]; u16 open; u8 p4[4]; u16 anim; u8 pA[2]; u16 state; s16 flag; } L45D;
+typedef struct { u8 p0[4]; s32 type; } L45M;
+void levobj_45_door(u8 *o, u8 force, s32 a2) {
+    if ((*(L45D **)(o + 0x1C))->open == 0) {
+        *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) & ~4) | 2;
+    }
+    if ((*(L45D **)(o + 0x1C))->flag != -1 && (*(L45M **)(o + 8))->type == 4) {
+        if ((*(L45D **)(o + 0x1C))->open == 1 && ((force == 1) & (a2 != 0))) {
+            return;
+        }
+        if (force) {
+            (*(u8 **)((u8 *)D_800AF154 + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] = 1;
+        }
+        switch ((*(L45D **)(o + 0x1C))->state) {
+        case 0:
+            if ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 1) {
+                (*(L45D **)(o + 0x1C))->state = 1;
+                sfx_play(&D_800D3720, 0xD0, 0x7F, 0x64, NULL, 3);
+            }
+            (*(L45D **)(o + 0x1C))->anim = 0;
+            break;
+        case 1:
+            (*(L45D **)(o + 0x1C))->state = 2;
+            (*(L45D **)(o + 0x1C))->anim = 1;
+            break;
+        case 2:
+            (*(L45D **)(o + 0x1C))->state = 3;
+            (*(L45D **)(o + 0x1C))->anim = 1;
+            break;
+        case 3:
+            if ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 0) {
+                (*(L45D **)(o + 0x1C))->state = 4;
+            }
+            (*(L45D **)(o + 0x1C))->anim = 2;
+            break;
+        case 4:
+            (*(L45D **)(o + 0x1C))->state = 5;
+            (*(L45D **)(o + 0x1C))->anim = 3;
+            break;
+        case 5:
+            (*(L45D **)(o + 0x1C))->state = 0;
+            (*(L45D **)(o + 0x1C))->anim = 3;
+            break;
+        }
+    }
+}
 
 void levobj_48_lever(void *arg0, s32 arg1) {
     s16 temp_a1;
