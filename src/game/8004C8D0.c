@@ -453,7 +453,44 @@ void player_start_whip(u8 *p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_whip_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_whip_draw);
+s32 player_whip_draw(f32 *start, f32 *end)
+{
+  f32 *pl = D_800AF148;
+  f32 d[3];
+  f32 len;
+  f32 h;
+  f32 y;
+  if (((*((s32 *) (&pl[0x2F0 / 4]))) == 0x12) && ((*((u16 *) (((u8 *) pl) + 0xCA))) == 6))
+  {
+    h = 2.5f;
+    start[0] = pl[0x30 / 4];
+    y = pl[0x34 / 4] + h;
+    len = 15.9f;
+  }
+  else
+  {
+    if (((*((s32 *) (&pl[0x2F0 / 4]))) == 0x13) && ((*((u16 *) (((u8 *) pl) + 0xCA))) == 6))
+    {
+      h = 14.26f;
+      start[0] = pl[0x30 / 4];
+      y = pl[0x34 / 4] + h;
+    }
+    else
+    {
+      return 0;
+    }
+    len = 10.68f;
+  }
+  start[1] = y;
+  start[2] = pl[0x38 / 4];
+  d[0] = pl[0] * len;
+  d[1] = h;
+  d[2] = pl[2] * len;
+  end[0] = pl[0x30 / 4] + d[0];
+  end[1] = pl[0x34 / 4] + d[1];
+  end[2] = pl[0x38 / 4] + d[2];
+  return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_helicopter_update);
 

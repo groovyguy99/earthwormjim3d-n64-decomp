@@ -346,7 +346,34 @@ void path_stub(PathObj *p)
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_init_a);
+typedef struct { u8 p0[0xA]; s16 c; u8 pC[3]; u8 shade; } PiaVtx;
+typedef struct { u16 n; } PiaHdr;
+typedef struct { u8 p0[4]; u16 flags; } PiaMat;
+typedef struct { u8 p0[8]; PiaHdr *hdr; PiaMat *mat; u8 p10[8]; PiaVtx *vtx; u8 p1C[0xD0 - 0x1C]; } PiaEnt;
+typedef struct { u8 p0[8]; u16 n; u8 pA[2]; PiaEnt *e; } PiaLvl;
+void path_init_a(PiaLvl *l)
+{
+  u32 i;
+  u32 j;
+  PiaEnt *e;
+  u8 new_var;
+  s32 pad[1];
+  for (i = 0; i < l->n; i++)
+  {
+    e = &l->e[i];
+    if ((((e->vtx != 0) && (e->hdr != 0)) && (e->mat != 0)) && (e->mat->flags & 0x8000))
+    {
+      for (j = 0; j < (e->hdr->n & 0x3FF); j++)
+      {
+        new_var = (u8) (15 * (e->vtx[j].c >> 5));
+        new_var = new_var >> 1;
+        e->vtx[j].shade = new_var;
+      }
+
+    }
+  }
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_init_b);
 
@@ -475,7 +502,30 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_build);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_geo_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_finish);
+typedef struct { u16 p0; u16 t[6]; u16 rot; u16 p10; } LmfNode;
+typedef struct { u16 m[18]; } LmfRot;
+typedef struct { LmfNode *nodes; u8 p4[0x50]; LmfRot *rots; } LmfLvl;
+void level_mesh_finish(s32 *mtx, LmfLvl *l, u16 i)
+{
+  LmfRot *r = &l->rots[(&l->nodes[i])->rot >> 7];
+  LmfNode *n = &l->nodes[i];
+  mtx[0] = (r->m[0] << 16) | r->m[1];
+  mtx[1] = r->m[2] << 16;
+  mtx[2] = (r->m[3] << 16) | r->m[4];
+  mtx[3] = r->m[5] << 16;
+  mtx[4] = (r->m[6] << 16) | r->m[7];
+  mtx[5] = r->m[8] << 16;
+  mtx[6] = (n->t[0] << 16) | n->t[1];
+  mtx[7] = (n->t[2] << 16) | 1;
+  mtx[8] = (r->m[9] << 16) | r->m[10];
+  mtx[9] = r->m[11] << 16;
+  mtx[10] = (r->m[12] << 16) | r->m[13];
+  mtx[11] = r->m[14] << 16;
+  mtx[12] = (r->m[15] << 16) | r->m[16];
+  mtx[13] = r->m[17] << 16;
+  mtx[14] = (n->t[3] << 16) | n->t[4];
+  mtx[15] = n->t[5] << 16;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_lights);
 
