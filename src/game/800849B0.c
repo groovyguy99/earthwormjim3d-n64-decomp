@@ -314,7 +314,48 @@ void gfx_clear_framebuffer(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", vi_set_mode);
+void vi_set_mode(void) {
+    s32 m;
+
+    D_800AF140 = (u32)(D_80000300 - 1) < 2;
+    switch (D_80000300) {
+    case 0:
+        if (D_800AF146 != 0) {
+            osViSetMode(&D_800AFFB0);
+            if (D_800AF1B0 == 0) {
+                D_800AF1B0 = 1;
+                D_800DFE48 = D_800AFFE0;
+                D_800E9938 = D_800AFFDC;
+            }
+        } else {
+            osViSetMode(&D_800AFDD0);
+            if (D_800AF1B0 == 0) {
+                D_800AF1B0 = 1;
+                D_800DFE48 = D_800AFE00;
+                D_800E9938 = D_800AFDFC;
+            }
+            D_800AFE00 = 0x320258;
+            D_800AFDFC = 0x36B;
+            D_800AFE14 = 0x320258;
+            D_800AFE10 = 0x36B;
+        }
+        osViSetSpecialFeatures(0x42);
+        m = 1;
+        goto set;
+    case 1:
+        osViSetMode(D_800AF146 != 0 ? &D_800AFB50 : &D_800AF970);
+        osViSetSpecialFeatures(0x42);
+        D_800E0178 = 0;
+        break;
+    case 2:
+        osViSetMode(D_800AF146 != 0 ? &D_800B0410 : &D_800B0230);
+        osViSetSpecialFeatures(0x42);
+        m = 2;
+    set:
+        D_800E0178 = m;
+        break;
+    }
+}
 
 void idle_thread_main(s32 arg) {
     osCreateViManager(0xFE);

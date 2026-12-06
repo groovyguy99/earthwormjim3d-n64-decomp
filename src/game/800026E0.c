@@ -37,7 +37,7 @@ M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
 f32 vec3_normalize(f32 *, s32);                      /* extern */
 void snd_set_pitch(s32, f32);
 f64 sqrt(f64);                             /* extern */
-void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void bsp_traverse_front(u8, u16, u16, u16 *);
 void bsp_traverse_back(u8, u16, u16, u32 *);
 extern void *D_800AF148;
 extern s32 D_800AF154;
