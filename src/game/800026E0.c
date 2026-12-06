@@ -20,7 +20,7 @@ void sfx_play_3d(void *, s32, s32, s32, void *, f32 *, void *, s32);
 
 s32 dialog_is_open();                                /* extern */
 s32 bsp_node_key(s32);                             /* extern */
-s32 ai_anim_frame_reached(M2C_UNK);                         /* extern */
+s32 ai_anim_frame_reached();
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
 s32 player_collect_item(void *, s16);                     /* extern */
@@ -404,7 +404,41 @@ void ai_decay_timer(s32 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_attack_update);
+void ai_attack_update(u8 *o) {
+    f32 pos[3];
+    u16 a;
+
+    if (*(u16 *)(o + 0x13C) != 1 || !(u8)ai_anim_frame_reached(o, 1)) {
+        return;
+    }
+    a = *(u16 *)(o + 0x13A);
+    switch (a) {
+    case 2:
+        if (o[0x138] != 0) {
+            pos[0] = *(f32 *)(o + 0x70);
+            pos[1] = *(f32 *)(o + 0x74);
+            pos[2] = *(f32 *)(o + 0x78);
+            sfx_play_3d(D_800D3720, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[3], 0x7F, 0x64, D_800E9BD0, pos, o, a);
+        }
+        break;
+    case 3:
+        if (o[0x138] != 0) {
+            pos[0] = *(f32 *)(o + 0x70);
+            pos[1] = *(f32 *)(o + 0x74);
+            pos[2] = *(f32 *)(o + 0x78);
+            sfx_play_3d(D_800D3720, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[0], 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+        }
+        break;
+    case 5:
+        if (o[0x138] != 0) {
+            pos[0] = *(f32 *)(o + 0x70);
+            pos[1] = *(f32 *)(o + 0x74);
+            pos[2] = *(f32 *)(o + 0x78);
+            sfx_play_3d(D_800D3720, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[1], 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+        }
+        break;
+    }
+}
 
 typedef struct { f32 x, y, z; } AchpV;
 typedef struct { u8 b[10]; } AchpF;
