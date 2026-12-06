@@ -511,4 +511,62 @@ void sfx_set_fx_type(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_random);
+typedef struct { u8 p0[8]; s32 active; u8 pC[0xC]; s32 voice; s32 id; u8 p20[8]; } SprSl;
+typedef struct { f32 x, y, z; } SprV;
+void sfx_play_random(s32 id, f32 *o, u32 mode, u8 max) {
+    SprV tmp;
+    f32 *pos;
+    s32 snd;
+    s32 pitch;
+    u32 n;
+    s32 i;
+    SprSl *s;
+
+    pos = NULL;
+    if (id & 0x8000) {
+        snd = id & 0x7FFF;
+        pitch = 100;
+    } else {
+        snd = 0x83;
+        if (id == 2) {
+            snd = 0x117;
+        }
+        pitch = rand_range(10) + 95;
+    }
+    if (o != NULL) {
+        switch (mode) {
+        case 1:
+            pos = NULL;
+            break;
+        case 3:
+            tmp = *(SprV *)((u8 *)o + 0xA0);
+            pos = &tmp.x;
+            break;
+        case 2:
+            pos = (f32 *)((u8 *)o + 0x70);
+            break;
+        case 4:
+            pos = (f32 *)((u8 *)o + 0x34);
+            break;
+        default:
+            pos = NULL;
+            break;
+        }
+    }
+    if (max) {
+        n = 0;
+        for (i = 0; i < 12; i++) {
+            if (((SprSl *)&D_800D3720)[i].active != 0 && ((SprSl *)&D_800D3720)[i].id == snd) {
+                n += snd_count_voices_with_id(((SprSl *)&D_800D3720)[i].voice);
+            }
+        }
+        if (n >= max) {
+            return;
+        }
+    }
+    if (pos != NULL) {
+        sfx_play_3d(&D_800D3720, snd, 0x7F, pitch, &D_800E9BD0, pos, o, mode);
+    } else {
+        sfx_play(&D_800D3720, snd, 0x7F, pitch, o, mode);
+    }
+}
