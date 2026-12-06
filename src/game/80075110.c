@@ -150,7 +150,31 @@ void obj_list_update_a(u16 minId, u8 limit) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_list_update);
+void obj_list_update(void) {
+    u16 n;
+    s32 i;
+    OluObj *o;
+    u8 limit;
+
+    if (D_800AF168 / 0.05f <= 19.0f) {
+        n = 10;
+        while ((((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count > 25) & (n > 1)) {
+            limit = 25;
+            for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count; i++) {
+                o = &((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->objs[i];
+                if ((u8)obj_free_check(D_800AF154, (u16)i) && o->x56 != 0) {
+                    if (o->x54 >= n) {
+                        obj_free(D_800AF154, (u16)i, 0);
+                    }
+                    if (limit >= ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count) {
+                        break;
+                    }
+                }
+            }
+            n--;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn);
 
