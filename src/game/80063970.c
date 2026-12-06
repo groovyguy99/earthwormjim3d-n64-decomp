@@ -71,7 +71,7 @@ M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); 
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sfx_reset_fx(M2C_UNK);                     /* extern */
 M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
-void *obj_spawn(s32, u32, s16 *, f32, f32 *, s32, s32, s32); /* extern */
+void *obj_spawn();
 s32 obj_water_collide(f32, f32, M2C_UNK, f32 *);        /* extern */
 M2C_UNK obj_spawn_chunks(void *, s32);                 /* extern */
 M2C_UNK obj_spawn_burst(s16 *, M2C_UNK, s32, f32);    /* extern */
@@ -80,12 +80,12 @@ f32 sin_deg_table(f32, f32);                        /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32);  /* extern */
 f32 rand_float(s32, void *);                     /* extern */
-s32 rand_byte(f32, f32);                        /* extern */
+s32 rand_byte();
 f32 rand_signed_float(void);
 s32 seg2d_intersect(f32 *, f32 *);                    /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
 M2C_UNK mtxf_mul(f32 *, void *, f32 *);        /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *);        /* extern */
+M2C_UNK mtx_mul_vec3();
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, s32, f32 *, void *, void *); /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, f32, f32 *, M2C_UNK *, void *, void *); /* extern */
@@ -246,7 +246,26 @@ void levobj_play_sfx(o) LvObjS *o; {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_spawn_sparks);
+typedef union { f32 f; u16 h[2]; } LssF;
+#define LSS_DIV8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+typedef struct { s16 v[8]; } LssVtx;
+typedef struct { u16 n; u8 p2[0xA]; LssVtx *vtx; } LssMdl;
+void levobj_spawn_sparks(u8 *o) {
+    LssF p[3];
+    LssVtx v;
+
+    if (!(rand_byte() & 1)) {
+        v = (*(LssMdl **)(o + 8))->vtx[(rand() & 0x7FFF) % ((*(LssMdl **)(o + 8))->n & 0x3FF)];
+        p[0].f = v.v[0] * 1.2f;
+        p[1].f = v.v[1] * 1.2f;
+        p[2].f = v.v[2] * 1.2f;
+        mtx_mul_vec3(p, o + 0x70, p);
+        LSS_DIV8(p[0]);
+        LSS_DIV8(p[1]);
+        LSS_DIV8(p[2]);
+        ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x745008D, 10, p, 0.5f, 0, 0);
+    }
+}
 
 void levobj_nop(void) {
 }
