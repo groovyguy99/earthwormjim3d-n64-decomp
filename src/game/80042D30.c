@@ -16,7 +16,7 @@ M2C_UNK dialog_draw(void **);                     /* extern */
 void *asset_load_temp(u16, void *, s32, s32);         /* extern */
 void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
 s32 obj_anim_check_state(void *);                          /* extern */
-M2C_UNK obj_hit_handler(void **, s16, s32, M2C_UNK);  /* extern */
+M2C_UNK obj_hit_handler();
 M2C_UNK char_anim_play(M2C_UNK, s32);                /* extern */
 s32 player_hurt(M2C_UNK);                         /* extern */
 f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK);        /* extern */
@@ -43,7 +43,7 @@ f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_range(M2C_UNK);                         /* extern */
-s32 rand_byte(f32);                             /* extern */
+s32 rand_byte();
 f32 rand_signed_float(void);
 s32 str_format_number(s8 *, M2C_UNK *, s32 *, M2C_UNK); /* extern */
 M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);              /* extern */
@@ -51,7 +51,7 @@ M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
 M2C_UNK mtxf_rotate_y(void *, f64);                 /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 M2C_UNK heap_toggle_lock(M2C_UNK);                     /* extern */
-f32 vec3_normalize(f32 *, void *, f32 *, void *);    /* extern */
+f32 vec3_normalize();
 f32 sqrtf(f32, f32, f32);                   /* extern */
 s32 strlen(s8 *);                            /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
@@ -293,7 +293,31 @@ extern f32 D_800E9C38;
 extern s32 D_800E9D3C;
 extern s32 D_800E9FE0;
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_spawn_spark);
+typedef struct { s16 dmg; u8 p2[0x1E]; } PssW;
+#define pss_w ((PssW *)&D_800E7494)
+void projectile_spawn_spark(u8 **o, s16 w) {
+    f32 p[3];
+    f32 d[3];
+    f32 k;
+
+    d[0] = *(f32 *)((u8 *)D_800AF148 + 0x30) - *(f32 *)(*o + 0x70);
+    d[1] = *(f32 *)((u8 *)D_800AF148 + 0x34) - *(f32 *)(*o + 0x74);
+    d[2] = *(f32 *)((u8 *)D_800AF148 + 0x38) - *(f32 *)(*o + 0x78);
+    vec3_normalize(d);
+    p[0] = *(f32 *)(*o + 0x70) + rand_signed_float() * 0.9f;
+    p[1] = *(f32 *)(*o + 0x74) + (*(f32 *)((u8 *)o + 0x50) + *(f32 *)((u8 *)o + 0x54)) * 0.5f + rand_signed_float() * 0.9f;
+    p[2] = *(f32 *)(*o + 0x78) + rand_signed_float() * 0.9f;
+    k = *(f32 *)(*o + 0x124) * 0.7f;
+    p[0] += k * d[0];
+    p[1] += k * d[1];
+    p[2] += k * d[2];
+    if (rand_byte() & 1) {
+        obj_spawn(0x650471, 2, p, rand_signed_float() * 0.4f + 1.5f, 0, 0);
+    }
+    if (w >= 0) {
+        obj_hit_handler(o, (s16)-pss_w[w].dmg, w, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_update);
 
