@@ -577,7 +577,34 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_28);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_25);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_24);
+void enemy_ai_24(f32 **e, f32 **d) {
+    u8 *o;
+    u8 *dd = (u8 *)d;
+
+    ((u8 *)e[0])[0x138] = 0xFF;
+    *(s16 *)((u8 *)e + 0xA8) = 0xD;
+    ai_move_step(e[0], 0);
+    if (dd[0x12] != 0) {
+        ((void (*)(f32 *, s32, s32))char_anim_play_blend)(e[0], 1, 0);
+    } else {
+        ((void (*)(f32 *, s32, s32))char_anim_play_blend)(e[0], 0, 0);
+    }
+    if (*(s16 *)(dd + 0xA) >= 0 && (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(dd + 0xA)) != 0) {
+        char_anim_play(7, e[0]);
+    } else if (*(s16 *)(dd + 0xC) >= 0 && (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(dd + 0xC)) != 0) {
+        char_anim_play(8, e[0]);
+        o = (u8 *)e[0];
+        if (*(u16 *)(*(u8 **)(o + 0xD8) + 0x110E) == 0x54 && *(u16 *)(o + 0x13C) == 0) {
+            ((void (*)(u8 *, s32))ai_play_sfx)(o, 3);
+        }
+    } else if (*(s16 *)(dd + 0xE) >= 0 && (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(dd + 0xE)) != 0) {
+        char_anim_play(0xC, e[0]);
+    } else if (*(s16 *)(dd + 0x10) >= 0 && (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(dd + 0x10)) != 0) {
+        char_anim_play(0xD, e[0]);
+    } else {
+        char_anim_play(1, e[0]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_22);
 
