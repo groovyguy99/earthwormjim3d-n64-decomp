@@ -60,7 +60,7 @@ M2C_UNK memset(); /* extern */
 s32 rand(u8, void *);                      /* extern */
 f64 sqrt(f64, s16, s16);                   /* extern */
 s32 obj_free_check(void *arg0, u16 arg1);            /* static */
-s32 obj_free(void *arg0, u16 arg1, u16 arg2);
+s32 obj_free(void *arg0, u16 arg1, u8 arg2);
 void obj_collide_world(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
 void obj_face_velocity(s32 arg0, f32 *arg1, f32 *arg2); /* static */
 extern s32 D_800A6F08;

@@ -398,7 +398,77 @@ s32 player_clear_powerups(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_collect_item);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_die);
+s32 player_die(u8 *p, s16 delta)
+{
+  s16 n;
+  s32 k;
+  u8 *pl;
+  void *g;
+  if (p[0x32A] == 2)
+  {
+    p[0x32A] = 4;
+    return 0;
+  }
+  if ((u8) hud_stub())
+  {
+    level_start();
+    music_start_level(D_800E03E4);
+    return 1;
+  }
+  if ((D_800E022F != 0) && (delta < 0))
+  {
+    n = *((s16 *) (p + 0x102));
+  }
+  else
+  {
+    n = delta + (*((s32 *) (p + 0x100)));
+  }
+  if (n < 0)
+  {
+    pl = (u8 *) D_800AF148;
+    g = D_800AF154;
+    D_800E03E2 = 1;
+    D_800E03E8 = -1;
+    D_800E03E0 = 0;
+    D_800E03E4 = 0;
+    *((s32 *) (pl + 0xFC)) = 100;
+    *((s32 *) (pl + 0x100)) = 3;
+    if (g != 0)
+    {
+      k = (-((*((u16 *) (((u8 *) g) + 0x168))) == 7)) & 5;
+    }
+    else
+    {
+      k = 0;
+    }
+    *((s32 *) (pl + 0x27C)) = k;
+    if (k == 5)
+    {
+      *((s32 *) (pl + 0x17C)) = 6;
+    }
+    if (delta || pl)
+    {
+      *((s32 *) (((u8 *) D_800AF148) + 0x354)) = 0;
+      D_800E03FC = 12;
+      D_800E03FE = 1;
+      return 1;
+    }
+    else
+    {
+      *((s32 *) (((u8 *) D_800AF148) + 0x354)) = 0;
+      D_800E03FC = 12;
+      D_800E03FE = 1;
+      return 1;
+    }
+  }
+  if (delta < 0)
+  {
+    level_start();
+    music_start_level(D_800E03E4);
+  }
+  *((s32 *) (p + 0x100)) = n;
+  return 0;
+}
 
 s32 player_start_fall(f32 *p) {
     if (*(s32 *)((u8 *)p + 0x2F0) != 0x19) {

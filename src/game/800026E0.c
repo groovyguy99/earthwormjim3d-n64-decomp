@@ -406,9 +406,77 @@ void ai_decay_timer(s32 *p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_attack_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player);
+typedef struct { f32 x, y, z; } AchpV;
+typedef struct { u8 b[10]; } AchpF;
+typedef struct { u8 pad[0x120]; AchpF *frames; } AchpA;
+s32 achp_fire(s32, s32, f32 *, f32 *, s32, AchpV, s32) __asm__("projectile_fire");
+s32 ai_check_hit_player(u8 *o, u16 kind)
+{
+  u8 *f;
+  AchpA *a;
+  u8 *new_var;
+  u16 fr;
+  f32 v[3];
+  f32 d[3];
+  AchpV z;
+  if ((*(((u8 *) D_800AF148) + 0x2A3)) == 0)
+  {
+    new_var = *((u8 **) (o + 0xD8));
+    a = &((AchpA *) new_var)[*((u16 *) (o + 0x13A))];
+    f = a->frames[*((u16 *) (o + 0x13C))].b;
+    if (f[3] == 0)
+    {
+      return 0;
+    }
+    v[0] = (*((s16 *) (f + 4))) / 10.0f;
+    v[1] = (*((s16 *) (f + 6))) / 10.0f;
+    v[2] = (*((s16 *) (f + 8))) / 10.0f;
+    z.x = (z.y = (z.z = 0.0f));
+    ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(v, o + 0x40, v);
+    d[0] = (*((f32 *) (((u8 *) D_800AF148) + 0x30))) - v[0];
+    d[1] = ((*((f32 *) (((u8 *) D_800AF148) + 0x34))) + 5.0f) - v[1];
+    d[2] = (*((f32 *) (((u8 *) D_800AF148) + 0x38))) - v[2];
+    ((void (*)(f32 *)) vec3_normalize)(d);
+    achp_fire(-2, *((s16 *) ((*((u8 **) (o + 0x130))) + 0xBC)), v, d, kind, z, 0xFFFF);
+    return 1;
+  }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player_range);
+typedef struct { f32 x, y, z; } AchrV;
+typedef struct { u8 b[10]; } AchrF;
+typedef struct { u8 pad[0x120]; AchrF *frames; } AchrA;
+s32 achr_fire(s32, s32, f32 *, f32 *, s32, AchrV, s32) __asm__("projectile_fire");
+s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff)
+{
+  u8 *new_var;
+  u8 *f;
+  AchrA *a;
+  u16 fr;
+  f32 v[3];
+  f32 d[3];
+  AchrV z;
+  if ((*(((u8 *) D_800AF148) + 0x2A3)) == 0)
+  {
+    new_var = *((u8 **) (o + 0xD8));
+    a = &((AchrA *) new_var)[*((u16 *) (o + 0x13A))];
+    f = a->frames[*((u16 *) (o + 0x13C))].b;
+    if (f[3] == 0)
+    {
+      return 0;
+    }
+    v[0] = (*((s16 *) (f + 4))) / 10.0f;
+    v[1] = (*((s16 *) (f + 6))) / 10.0f;
+    v[2] = (*((s16 *) (f + 8))) / 10.0f;
+    z.x = (z.y = (z.z = 0.0f));
+    ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(v, o + 0x40, v);
+    d[0] = (*((f32 *) (((u8 *) D_800AF148) + 0x30))) - v[0];
+    d[1] = ((*((f32 *) (((u8 *) D_800AF148) + 0x34))) + yoff) - v[1];
+    d[2] = (*((f32 *) (((u8 *) D_800AF148) + 0x38))) - v[2];
+    ((void (*)(f32 *)) vec3_normalize)(d);
+    achr_fire(-2, *((s16 *) ((*((u8 **) (o + 0x130))) + 0xBC)), v, d, kind, z, 0xFFFF);
+    return 1;
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player_sphere);
 
