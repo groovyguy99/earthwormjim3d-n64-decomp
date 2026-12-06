@@ -229,7 +229,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_chunks);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_burst);
+void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
+void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
+    f32 v[3];
+    s32 i;
+
+    *(s16 *)((u8 *)obj_spawn(id1, 0x14, pos, 0.0f, 0, 0) + 0x5C) = scale * 10.0f;
+    for (i = 0; i < 9; i++) {
+        v[0] = rand_signed_float() * 0.5f * scale;
+        v[1] = (rand_signed_float() * 0.5f + 0.8f) * scale;
+        v[2] = rand_signed_float() * 0.5f * scale;
+        *(s16 *)((u8 *)obj_spawn(id2, 0x32, pos, (rand_signed_float() * 0.5f + 0.2f) * scale, (s32)v, 0) + 0x5C) = scale * 10.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_trail);
 
