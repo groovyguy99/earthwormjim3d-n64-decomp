@@ -253,7 +253,51 @@ void player_table_init(u8 *p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_handle_input);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_land);
+s32 player_land(f32 *pf) {
+    u8 *p = (u8 *)pf;
+    s32 st = *(s32 *)(p + 0x2F0);
+    u8 f;
+
+    if (st == 0x18) {
+        p[0x4DC] = 0;
+    } else {
+        if ((u32)(st - 1) < 2) {
+            return 0;
+        }
+        if (st != 8 && st != 6 && !(*(u32 *)(p + 0x2F4) & 0x18000000)) {
+            return 0;
+        }
+        ((void (*)(u8 *))player_play_sfx_ex)(p);
+        f = p[0x2F4];
+        if (f & 8) {
+            p[0x2F4] = (f ^ 8) | 0x20;
+            *(s16 *)(p + 0x31E) = 10;
+            *(s16 *)(p + 0x31C) = 0;
+            p[0x2D0] = 0;
+            *(f32 *)(p + 0x2CC) = 1.0f;
+            return 1;
+        }
+        if (f & 0x10) {
+            p[0x2F4] = (f ^ 0x10) | 0x20;
+            *(s16 *)(p + 0x31E) = 10;
+            *(s16 *)(p + 0x31C) = 0;
+            p[0x2D0] = 0;
+            *(f32 *)(p + 0x2CC) = 1.0f;
+            return 1;
+        }
+        if (f & 3) {
+            *(s32 *)(p + 0x2F0) = 7;
+            ((void (*)(s32, u8 *))player_set_state)(0x10, p);
+        } else {
+            *(s32 *)(p + 0x2F0) = 7;
+            ((void (*)(s32, u8 *))player_set_state)(0xA, p);
+            p[0x2D0] = 0;
+            *(f32 *)(p + 0x2CC) = 1.0f;
+        }
+        ((void (*)(s32, u8 *))player_get_state)(0, p);
+    }
+    return 1;
+}
 
 s32 player_set_weapon(f32 *pf, s16 amt, s32 unused) {
     PlayerW *p = (PlayerW *)pf;
