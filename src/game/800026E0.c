@@ -186,7 +186,25 @@ f32 ai_dist_to_target_xz(u8 *ai) {
     return __builtin_fsqrt(dx * dx + dz * dz);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_in_territory);
+s32 ai_in_territory(u8 **a) {
+    f32 v[3];
+    s32 r;
+
+    v[0] = *(f32 *)(*a + 0x70);
+    v[2] = *(f32 *)(*a + 0x78);
+    r = 0;
+    if ((v[0] < *(u16 *)(*a + 0xDC) + 7.0f && *(f32 *)(*a + 0xB0) < 0.0f) ||
+        (*(u16 *)(*a + 0xE0) - 7.0f < v[0] && 0.0f < *(f32 *)(*a + 0xB0))) {
+        *(f32 *)(*a + 0xB0) = -*(f32 *)(*a + 0xB0);
+        r = 1;
+    }
+    if ((v[2] < *(u16 *)(*a + 0xDE) + 7.0f && *(f32 *)(*a + 0xB8) < 0.0f) ||
+        (*(u16 *)(*a + 0xE2) - 7.0f < v[2] && 0.0f < *(f32 *)(*a + 0xB8))) {
+        *(f32 *)(*a + 0xB8) = -*(f32 *)(*a + 0xB8);
+        r = 1;
+    }
+    return r;
+}
 
 s32 ai_can_see_obj(u8 *obj, u8 *pos) {
     if (*(f32 *)(pos + 0x30) < *(u16 *)(obj + 0xDC)) {
