@@ -33,7 +33,7 @@ u8 ai_can_see_obj(f32 *, void *, void *, u16);       /* extern */
 s32 ai_can_see_self(f32 *);                           /* extern */
 f32 ai_manhattan_dist_to_obj(f32 *, void *);                   /* extern */
 s32 ai_move_toward_obj(f32 *, void *, f32);              /* extern */
-M2C_UNK ai_play_sfx_default(f32 *, M2C_UNK);              /* extern */
+M2C_UNK ai_play_sfx_default();
 M2C_UNK ai_play_sfx(f32 *, f32 *, M2C_UNK);       /* extern */
 M2C_UNK ai_play_sfx_once(f32 *, M2C_UNK);              /* extern */
 M2C_UNK ai_play_sfx_pitched(f32 *, M2C_UNK, f32);         /* extern */
@@ -98,12 +98,12 @@ M2C_UNK sfx_voice_index(M2C_UNK *, s8);               /* extern */
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
 M2C_UNK sfx_play_random(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
 void *obj_spawn(s32, s32, f32 *, f32, f32 *, s32); /* extern */
-M2C_UNK obj_collide_world(f32 *, f32, f32, f32, s32);   /* extern */
+M2C_UNK obj_collide_world(void *, f32, f32, f32, s32);
 M2C_UNK obj_spawn_gibs(f32 **, M2C_UNK);             /* extern */
 f32 sin_deg_table(f32);                             /* extern */
 f32 cos_deg_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
-s32 rand_byte(s32);                             /* extern */
+s32 rand_byte();
 f32 rand_signed_float(void);
 M2C_UNK mtxf_rotate_axis(f32, s32, void *, f32 *, f32 *); /* extern */
 M2C_UNK debug_printf();
@@ -119,7 +119,7 @@ M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UN
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
 M2C_UNK guMtxF2L(void *, void *);              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK memset(f32 *, f32 *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK memset();
 f64 sqrt(f64, f32, f32);                   /* extern */
 void enemy_ai_19(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_27(f32 **arg0, f32 **arg1);         /* static */
@@ -128,7 +128,7 @@ void enemy_ai_25(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_24(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_22(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_23(f32 **arg0, f32 **arg1);         /* static */
-void enemy_ai_20(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_20();
 void enemy_ai_31(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_12(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_10(f32 **arg0, f32 **arg1);         /* static */
@@ -645,7 +645,46 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_22);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_23);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_20);
+typedef struct { f32 m[4][4]; } Ea20M;
+typedef struct { u8 p0[0x10]; u8 hit; u8 p11[3]; Ea20M m; u8 p54[4]; } Ea20C;
+void enemy_ai_20(u8 **o, s32 a1) {
+    u8 *e = *o;
+    Ea20C c;
+    s32 r;
+    u8 *v;
+
+    if ((u8)((s32 (*)(void *, s32, s32, s32, s32, s32))flyer_ai_update)(o, 0x10, a1, 4, 4, 0)) {
+        if (*(u16 *)(*o + 0x13A) == 2 && ((*(u16 *)(e + 0x13C) == 0) | (*(u16 *)(e + 0x13C) == 8))) {
+            ai_play_sfx_default(e, 1);
+        }
+        if (*(u16 *)(e + 0x13A) == 3 && *(u16 *)(e + 0x13C) == 0x32) {
+            r = rand_byte() & 7;
+            if (r == 0) {
+                ai_play_sfx_default(e, 0x274);
+            } else if (r == 1) {
+                ai_play_sfx_default(e, 0x278);
+            }
+        }
+    }
+    if (((u8 *)o)[0x8C]) {
+        *(u16 *)((u8 *)o + 0xA8) &= ~1;
+        (*o)[0x138] = 0;
+    } else {
+        *(u16 *)((u8 *)o + 0xA8) |= 1;
+        if ((*o)[0x138] < 0xF6) {
+            (*o)[0x138] += 10;
+        } else {
+            (*o)[0x138] = 0xFF;
+        }
+        memset(&c, 0, sizeof(c));
+        c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+        obj_collide_world(&c, *(f32 *)(*o + 0x70), *(f32 *)(*o + 0x74), *(f32 *)(*o + 0x78), 0);
+        if (c.hit) {
+            v = obj_spawn(0x2500840, 1, NULL, 3.0f, NULL, 0);
+            *(Ea20M *)(v + 4) = c.m;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_31);
 
