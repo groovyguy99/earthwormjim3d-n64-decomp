@@ -121,4 +121,37 @@ void timer_start_countdown(void) {
     TMR->x1C = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_set_seconds);
+typedef struct { u8 active; u8 pad[3]; s16 x4; s16 x6; s32 x8; s32 xC; s32 x10; f32 x14; f32 x18; u8 x1C; u8 x1D; s16 x1E; } TimerS;
+#define TMS ((TimerS *)D_800A67F0)
+void timer_set_seconds(f32 s)
+{
+  s32 t;
+  s32 neg = -1;
+  ((TimerS *) D_800A67F0)->active = 0;
+  t = s * 20.0f;
+  if (((TimerS *) D_800A67F0)->active == 0)
+  {
+    ((TimerS *) D_800A67F0)->active = 1;
+    ((TimerS *) D_800A67F0)->x1C = 0;
+    ((TimerS *) D_800A67F0)->x1D = 0;
+    ((TimerS *) D_800A67F0)->x6 = 60;
+    t++;
+    t--;
+    ((TimerS *) D_800A67F0)->x8 = neg;
+    ((TimerS *) D_800A67F0)->xC = neg;
+    ((TimerS *) D_800A67F0)->x4 = 0;
+    ((TimerS *) D_800A67F0)->x10 = 0;
+    ((TimerS *) D_800A67F0)->x14 = t / 100.0f;
+    if (t < 61)
+    {
+      timer_set_mode(2);
+    }
+    else
+    {
+      ((TimerS *) D_800A67F0)->x4 = t - 60;
+      ((TimerS *) D_800A67F0)->x18 = ((u16) (t - 60)) / 100.0f;
+      timer_set_mode(1);
+    }
+  }
+  ((TimerS *) D_800A67F0)->x1D = 1;
+}

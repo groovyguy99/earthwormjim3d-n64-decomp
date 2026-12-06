@@ -56,7 +56,24 @@ extern M2C_UNK D_CACCF0;
 
 INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_play);
+void music_stream_play(u16 id)
+{
+  u8 *playing = &D_800A9CBE;
+  s32 h;
+  if (*playing)
+  {
+    *playing = 0;
+    snd_stop_sfx(D_800A9CB8, 0);
+  }
+  D_800E1A8E = id;
+  D_800E1A90 = 0;
+  ((void (*)(s32)) music_stream_select)(playing[(id * (h = 130)) - 0x8AA] - 1);
+  h = snd_play_sfx(0, 0, 0x7F, 1, -1);
+  D_800A9CB8 = h;
+  ((void (*)(s32, f32)) snd_set_pitch)(h, -12.0f);
+  *playing = 1;
+  D_800A5CB0 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_select);
 

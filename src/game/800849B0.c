@@ -433,7 +433,18 @@ void mtxf_look_dir(f32 m[4][4], Vec3LD *dir) {
     m[1][2] = up.z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_rotate_y);
+void mtxf_rotate_y(f32 m[4][4], s32 unused, f64 s, f64 c)
+{
+  double new_var;
+  new_var = -s;
+  m[1][2] = 0.0f;
+  m[2][1] = 0.0f;
+  m[2][0] = s;
+  m[0][0] = c;
+  m[2][2] = c;
+  m[0][2] = new_var;
+  m[1][1] = 1.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", mtxf_mul);
 

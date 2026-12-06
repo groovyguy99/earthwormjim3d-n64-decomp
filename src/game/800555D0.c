@@ -268,7 +268,26 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_project_point);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_stub);
+typedef struct { u8 p0[0xA]; s16 xA; u8 pC[3]; u8 xF; } PathEnt;
+typedef struct { u8 p0[4]; u16 flags; } PathInfo;
+typedef struct { u8 p0[8]; u16 *hdr; PathInfo *info; u8 p10[8]; PathEnt *ents; } PathObj;
+void path_stub(PathObj *p)
+{
+  u32 i;
+  u8 new_var;
+  s32 pad[2];
+  if ((((p->hdr != 0) && (p->info != 0)) && (p->info->flags & 0x8000)) && ((i = 0, (*p->hdr) & 0x3FF)))
+  {
+    do
+    {
+      new_var = (u8) ((p->ents[i].xA >> 5) * 15);
+      new_var = new_var >> 1;
+      p->ents[i].xF = new_var;
+      i++;
+    }
+    while (i < ((*p->hdr) & 0x3FF));
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow);
 
@@ -528,7 +547,26 @@ void music_fade_out(f32 v, u8 a) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_set_mix);
+void music_set_mix(f32 v, u8 a)
+{
+  f32 *cur = &D_800D3BEC;
+  u8 new_var;
+  new_var = a;
+  if ((!(((*cur) * 0.99f) < v)) || (!(v < ((*cur) * 1.11f))))
+  {
+    if (a == 0)
+    {
+      *cur = v;
+      D_800D3BF0 = v;
+    }
+    else
+    {
+      new_var = new_var >> 1;
+      D_800D3BF0 = v;
+      D_800D3C10 = new_var;
+    }
+  }
+}
 
 f32 music_get_fade(void) {
     return D_800D3BFC;
@@ -589,7 +627,36 @@ u8 music_resume(MusObjR *a, MusObjR *b) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_restore);
+void music_restore(s8 id, u8 a)
+{
+  s8 cur;
+  if (!(D_800A9CBE != 0))
+  {
+    cur = -1;
+  }
+  else
+  {
+    cur = D_800A9CBD;
+  }
+  if (id != cur)
+  {
+    D_800D3C11 = (long long) id;
+    if (a == 0)
+    {
+      D_800D3C00 = 0.0f;
+      D_800D3C08 = 0.0f;
+    }
+    else
+    {
+      D_800D3C08 = 0.0f;
+      cur = a >> 1;
+      if (1)
+      {
+        D_800D3C10 = cur;
+      }
+    }
+  }
+}
 
 void music_switch_track(void) {
     s8 *next = &D_800D3C11;
