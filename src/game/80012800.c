@@ -728,7 +728,70 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_15);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_attach_to_bone);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_hit_react);
+void obj_take_damage();
+void enemy_hit_react(f32 **e, s16 dmg, s16 type) {
+    u8 *o = (u8 *)*e;
+    u16 hp = *(u16 *)(o + 0x128);
+    s32 k;
+
+    if (hp < -dmg) {
+        dmg = -hp;
+    }
+    *(u16 *)(o + 0x128) = hp + dmg;
+    if (dmg < 0) {
+        enemy_knockback_update(e, type);
+    }
+    if (*(u16 *)((u8 *)*e + 0x128) != 0) {
+        return;
+    }
+    k = 1;
+    if (type == 3) {
+        k = 2;
+    }
+    switch (k) {
+    case 1:
+        if (((u8 *)e)[0x98] == 0) {
+            ((u8 *)e)[0x99] = k;
+            ((u8 *)e)[0x98] = 1;
+            ((u8 *)*e)[0x12A] = 1;
+        }
+        break;
+    case 2:
+        if (((u8 *)e)[0x98] == 0) {
+            ((u8 *)e)[0x99] = k;
+            ((u8 *)e)[0x98] = 1;
+            ((u8 *)*e)[0x12A] = 1;
+        }
+        break;
+    case 3:
+        if (((u8 *)e)[0x98] == 0) {
+            ((u8 *)e)[0x99] = k;
+            ((u8 *)e)[0x98] = 1;
+            ((u8 *)*e)[0x12A] = 1;
+        }
+        break;
+    case 4:
+        if (((u8 *)e)[0x98] == 0) {
+            ((u8 *)e)[0x99] = k;
+            ((u8 *)e)[0x98] = 1;
+            ((u8 *)*e)[0x12A] = 1;
+        }
+        break;
+    case 5:
+        obj_apply_impulse(e);
+        ((void (*)(void *))obj_take_damage)(*e);
+        obj_spawn_gibs(e, 2);
+        break;
+    case 6:
+        obj_apply_impulse(e);
+        ((void (*)(void *))obj_take_damage)(*e);
+        obj_spawn_gibs(e, 4);
+        break;
+    }
+    if (((s8 *)*e)[0x141] != -1) {
+        sfx_voice_index(&D_800D3720, ((s8 *)*e)[0x141]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_collide_move);
 
