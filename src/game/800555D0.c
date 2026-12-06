@@ -309,7 +309,44 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_get_state);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_check_end);
+typedef struct { s8 x, y, z; } RceV;
+typedef struct { f32 v[3]; } RceF;
+typedef struct { u8 p0[0x548]; struct { u8 c[4]; u8 c2[4]; s8 d[4]; u8 p[4]; } l[8]; } RceW;
+s32 rail_check_end(s32 idx, u8 r, u8 g, u8 b, f32 *dir, f32 *unused) {
+    RceV t;
+    f32 v[3];
+
+    if ((u8)idx >= 8) {
+        return 0;
+    }
+    idx = (u8)idx;
+    ((RceW *)D_800AF154)->l[idx].c[0] = r;
+    ((RceW *)D_800AF154)->l[idx].c[1] = g;
+    ((RceW *)D_800AF154)->l[idx].c[2] = b;
+    if (idx != 0) {
+        f32 x, y, z;
+        x = dir[0];
+        y = dir[1];
+        z = dir[2];
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+        ((void (*)(f32 *))vec3_normalize)(v);
+        v[0] *= 127.0f;
+        v[1] *= 127.0f;
+        v[2] *= 127.0f;
+        t.x = v[0];
+        t.y = v[1];
+        t.z = v[2];
+        ((RceW *)D_800AF154)->l[idx].d[0] = t.x;
+        ((RceW *)D_800AF154)->l[idx].d[1] = t.y;
+        ((RceW *)D_800AF154)->l[idx].d[2] = t.z;
+    }
+    ((RceW *)D_800AF154)->l[idx].c2[0] = r;
+    ((RceW *)D_800AF154)->l[idx].c2[1] = g;
+    ((RceW *)D_800AF154)->l[idx].c2[2] = b;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", segment_addr_resolve);
 
