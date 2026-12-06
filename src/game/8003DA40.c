@@ -69,7 +69,27 @@ void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
     *gp = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_check_camera);
+extern u8 D_800DFB18;
+typedef struct { u8 p0[0x18]; u32 dl; } TccAnim;
+typedef struct { u8 anim; u8 p1[23]; } TccState;
+extern TccState tcc_states[] __asm__("D_800BCDF0");
+extern u8 *tcc_pl __asm__("D_800AF148");
+extern u8 tcc_anims[] __asm__("D_800BCD40");
+void trigger_eval_volume(void *, void *, void *, u32, s32, s32, s32, s32);
+s32 cutscene_allows_camera(void);
+void trigger_check_camera(void *a0, void *a1) {
+    u8 *pl = tcc_pl;
+    u16 id = *(u16 *)(pl + 0xC8);
+    TccAnim *a = (TccAnim *)(tcc_anims + tcc_states[id].anim * 28);
+
+    if (pl[0x5CD] != 0) {
+        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, id, *(u16 *)(pl + 0xCA), pl[0x5B0] == 0, 0);
+    } else if (cutscene_allows_camera() && tcc_pl[0x5CC] == 0) {
+        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0], tcc_pl[0x5B0]);
+    } else {
+        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0], 0);
+    }
+}
 
 typedef struct { u8 p0[0xC]; u16 frameSize; u8 pE[6]; u32 dl; u32 dlAlt; } TczAnim;
 typedef struct { u8 anim; u8 len; u8 p2[22]; } TczState;
