@@ -37,7 +37,18 @@ f32 get_draw_distance(s32 arg0) {
     return var_fv0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800050F0", gfx_set_fill_border);
+void gfx_set_fill_border(Gfx **pg) {
+    Gfx *g = *pg;
+
+    if ((u16)gfx_get_letterbox()) {
+        gDPSetFillColor(g++, 0x00140014);
+        gDPFillRectangle(g++, 0, 0, D_800AF142 - 1, D_800AF144 - 1);
+    } else {
+        gDPSetFillColor(g++, 0xFFFCFFFC);
+        gDPFillRectangle(g++, 0, 0, D_800AF142 - 1, D_800AF144 - 1);
+    }
+    *pg = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800050F0", fog_draw_update);
 
