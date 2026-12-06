@@ -231,7 +231,45 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_at);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_3d);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_draw_debug);
+typedef struct { u8 p0[8]; s32 active; s32 id; u8 p10[8]; s32 voice; u8 p1C[4]; s32 x20; u8 playing; u8 p25[3]; } SddSl;
+s32 sfx_draw_debug(u8 *m) {
+    SddSl *e;
+    s32 n = 0;
+    s32 id;
+    s32 t;
+    s32 i;
+    s32 k;
+
+    for (k = 0; k < 12; k++) {
+        if (((SddSl *)m)[k].active != 0) {
+            if (snd_count_voices_with_id(((SddSl *)m)[k].voice) == 0) {
+                if (((SddSl *)m)[k].id != 0 && ((SddSl *)m)[k].playing != 0) {
+                    id = ((SddSl *)m)[k].id;
+                    for (t = ((SfxMgrO *)m)->nq - 1; t >= 0; t--) {
+                        if (((SfxMgrO *)m)->q[t].id == id) {
+                            ((SfxMgrO *)m)->nq--;
+                            ((SfxMgrO *)m)->q[t] = ((SfxMgrO *)m)->q[((SfxMgrO *)m)->nq];
+                            t = 0;
+                        }
+                    }
+                    for (i = 0; i < 10; i++) {
+                        if (((SfxMgrO *)m)->v[i].id == id && ((SfxMgrO *)m)->v[i].playing != 0) {
+                            sfx_voice_stop(m, i);
+                        }
+                    }
+                }
+                ((SddSl *)m)[k].active = 0;
+                ((SddSl *)m)[k].id = 0;
+                ((SddSl *)m)[k].voice = 0;
+                ((SddSl *)m)[k].x20 = -1;
+                ((SddSl *)m)[k].playing = 0;
+            } else {
+                n++;
+            }
+        }
+    }
+    return n;
+}
 
 void sfx_voice_index(u8 *arg0, s32 arg1) {
     u8 *p = arg0 + arg1 * 0x24;
