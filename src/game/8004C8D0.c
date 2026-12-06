@@ -492,7 +492,39 @@ s32 player_whip_draw(f32 *start, f32 *end)
   return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_helicopter_update);
+void player_helicopter_update(u8 *p) {
+    f32 v[3];
+
+    if (*(u16 *)(p + 0xCA) < 18) {
+        D_800A87BC = 0;
+    }
+    *(f32 *)(p + 0x2C0) -= 0.5f;
+    *(f32 *)(p + 0x2C8) = 0.5f;
+    if (*(f32 *)(p + 0x2C0) < 2.0f) {
+        *(f32 *)(p + 0x2C0) = 2.0f;
+    }
+    if (*(f32 *)(p + 0x2C8) < 2.0f) {
+        *(f32 *)(p + 0x2C8) = 2.0f;
+    }
+    if (*(u16 *)(p + 0xCA) == 22) {
+        if (++D_800A87BC < 2) {
+            *(u16 *)(p + 0xCA) = 17;
+        }
+    }
+    v[0] = *(f32 *)(p + 0x30) + *(f32 *)(p + 0x0) * 4.0f;
+    v[1] = *(f32 *)(p + 0x34) - 2.0f;
+    v[2] = *(f32 *)(p + 0x38) + *(f32 *)(p + 0x8) * 4.0f;
+    if ((D_800D40EC & 0x4000) && (u16)(*(u16 *)(p + 0xCA) - 18) < 5) {
+        *(u16 *)(p + 0xCA) = 23;
+    }
+    if (!(u8)((s32 (*)(f32 *, f32, s32, s32, s32, s32))collision_move_sphere)(v, 2.0f, 0, 0, 1, 0) && *(u16 *)(p + 0xCA) >= 19) {
+        *(u16 *)(p + 0xCA) = 23;
+        *(f32 *)(p + 0x2C0) = 0.0f;
+        *(f32 *)(p + 0x2C8) = 0.0f;
+        memset(p + 0x2D4, 0, 12);
+        player_end_jump(p);
+    }
+}
 
 void player_bounce_obj(f32 *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x2A8) = arg1;
