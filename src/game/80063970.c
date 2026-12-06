@@ -1085,7 +1085,24 @@ void trigact_0A_camera_reset(void *arg0) {
     D_800E9CAC = M2C_FIELD(arg0, f32 *, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_0B_camera_fov);
+#define FMUL8(v) if ((v) != 0.0f) { *(u16 *)&(v) = ((*(u16 *)&(v) & 0xFF80) + 0x180) | (*(u16 *)&(v) & 0x7F); }
+void trigact_0B_camera_fov(void) {
+    f32 pos[3];
+    f32 r;
+    f32 a;
+
+    if (*(u16 *)(*(u8 **)((u8 *)D_800AF154 + 0xC0) + 0xC80) < 25 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
+        a = rand_signed_float();
+        r = ((f32 (*)(void))rand_float)() * 100.0f + 20.0f;
+        FMUL8(r);
+        ((void (*)(f32 *, f32, f32, f32))view_frustum_setup)(pos, a, 1.0f, r);
+        FDIV8(pos[0]);
+        FDIV8(pos[1]);
+        FDIV8(pos[2]);
+        pos[1] += 3.0f;
+        ((void (*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x6D006C, 90, pos, 1.0f, 0, 0);
+    }
+}
 
 void trigact_0C_nop(void) {
 }
