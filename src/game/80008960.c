@@ -248,7 +248,37 @@ INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_assets);
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_sections);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", section_dma_load);
+typedef struct { u8 type; u8 count; u8 p2[0xA]; u32 rom; void *data; u8 p14[4]; } SdlSec;
+typedef struct { u8 p0[0xC]; u16 size; u8 pE[0xE]; } SdlType;
+extern SdlSec sdl_sections[] __asm__("D_800BCDF0");
+extern SdlType sdl_types[] __asm__("D_800BCD40");
+void section_dma_load(s32 idx) {
+    u32 size;
+    u32 sz3;
+    u8 *buf;
+    u32 rom;
+    u32 len;
+    u32 end;
+    u32 used;
+
+    size = sdl_types[sdl_sections[idx].type].size;
+    sz3 = size * 3;
+    buf = ((void *(*)(s32))heap_reserve_aligned)(sdl_sections[idx].count * sz3);
+    rom = sdl_sections[idx].rom * 3 + (u32)&D_650A60;
+    end = rom + sdl_sections[idx].count * size * 3;
+    end += end & 1;
+    len = end - rom;
+    used = (u32)(buf + len) - 0x80000000;
+    if (used > 0x3B5000) {
+        ((void (*)(void *))debug_printf)(&D_800C0124);
+    }
+    if (D_800A6830 < used) {
+        D_800A6830 = used;
+    }
+    ((void (*)(void *, s32))osInvalDCache)(buf, len);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, buf, len, &D_800E0540);
+    sdl_sections[idx].data = buf;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", section_dma_load_async);
 
