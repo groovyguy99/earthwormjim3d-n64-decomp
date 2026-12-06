@@ -188,11 +188,53 @@ INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_type_info);
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", objscript_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_load);
-
 typedef struct { u32 size; void *data; } AssetEnt;
 AssetEnt *asset_table_lookup(u16);
 void asset_type_info(s32, u32 *, u32 *);
+typedef struct { u32 size; void *data; u8 w; u8 h; u8 flags; } AlEnt;
+AlEnt *asset_load(u16 id, void *keep) {
+    AlEnt *e = ((AlEnt *(*)(u16))asset_table_lookup)(id);
+    AlEnt *n;
+    u32 start;
+    u32 end;
+    void *buf;
+    s32 f;
+
+    if (e->data != NULL) {
+        return e;
+    }
+    n = ((AlEnt *(*)(u16))asset_table_lookup)(id + 1);
+    ((void (*)(s32, u32 *, u32 *))asset_type_info)((id & 0x7C00) * 2, &start, &end);
+    if (n->size != 0) {
+        end = start + n->size;
+    }
+    start += e->size;
+    heap_select(1);
+    buf = ((void *(*)(s32))heap_reserve_aligned)(end - start);
+    heap_select(0);
+    if (buf != NULL) {
+        ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
+        ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start, &D_800E0540);
+        ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
+        f = (keep == NULL);
+        e->data = keep;
+        if (((e->flags >> 1) & 1) & f) {
+            if (e->h != e->w) goto rel;
+            e->data = ((void *(*)(s32))heap_reserve_aligned)(((s32 (*)(void *))bsp_compare_children)(e));
+            ((void (*)(void *, s32, void *, s32))asset_relocate)(buf, (e->w << 1) * (e->h << 1), &e->data, 1);
+            ((void (*)(void *))bsp_sort_children)(e);
+        } else {
+rel:
+            ((void (*)(void *, s32, void *, s32))asset_relocate)(buf, (e->w << 1) * (e->h << 1), &e->data, 1);
+        }
+        if (e->data != NULL) {
+            return e;
+        }
+    }
+    e->data = (void *)0x80000000;
+    return e;
+}
+
 AssetEnt *asset_load_temp(u16 id) {
     AssetEnt *e = ((AssetEnt *(*)(u16))asset_table_lookup)(id);
     AssetEnt *n;
@@ -223,7 +265,7 @@ AssetEnt *asset_load_temp(u16 id) {
 u16 **asset_load_persistent(s32 arg0) {
     u16 **temp_s0;
 
-    temp_s0 = asset_load(arg0 & 0xFFFF);
+    temp_s0 = ((u16 **(*)(s32))asset_load)(arg0 & 0xFFFF);
     heap_select(1);
     heap_clear();
     heap_select(0);
