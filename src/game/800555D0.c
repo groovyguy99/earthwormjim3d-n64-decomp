@@ -344,7 +344,42 @@ void path_stub(PathObj *p)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow);
+typedef struct { u8 p0[0xA]; s16 c; u8 r, g, b; u8 shade; } PfVtx;
+typedef struct { u16 n; } PfHdr;
+typedef struct { u8 p0[3]; u8 kind; u16 flags; } PfMat;
+typedef struct { u8 p0[8]; PfHdr *hdr; PfMat *mat; u8 p10[8]; PfVtx *vtx; u8 p1C[0x54]; u8 x70[1]; } PfEnt;
+void path_follow(PfEnt *e, s32 arg) {
+    u32 i;
+    u8 nv;
+
+    if (e->hdr == NULL) {
+        return;
+    }
+    if (e->mat != NULL) {
+        if ((e->mat->flags & 0x202) || e->mat->kind == 2) {
+            for (i = 0; i < (e->hdr->n & 0x3FF); i++) {
+                e->vtx[i].r = 0xFF;
+                e->vtx[i].g = 0xFF;
+                e->vtx[i].b = 0xFF;
+            }
+            return;
+        }
+        if (e->mat->flags & 0x8000) {
+            for (i = 0; i < (e->hdr->n & 0x3FF); i++) {
+                e->vtx[i].r = 0xFF;
+                e->vtx[i].g = 0xFF;
+                e->vtx[i].b = 0xFF;
+                nv = (u8)(15 * (e->vtx[i].c >> 5));
+                nv = nv >> 1;
+                e->vtx[i].shade = nv;
+            }
+            return;
+        }
+    }
+    for (i = 0; i < (e->hdr->n & 0x3FF); i++) {
+        path_follow_update(&e->vtx[i], e->x70, arg);
+    }
+}
 
 typedef struct { u8 p0[0xA]; s16 c; u8 pC[3]; u8 shade; } PiaVtx;
 typedef struct { u16 n; } PiaHdr;
