@@ -247,7 +247,23 @@ f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
     return __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", vec3_from_angle);
+typedef struct { f32 x, y, z; } VfaV;
+f32 cos_deg_table(f32);
+f32 sin_deg_table(f32);
+void vec3_from_angle(f32 m[4][4], f32 angle, VfaV a) {
+    f32 c = cos_deg_table(angle);
+    f32 s = sin_deg_table(angle);
+
+    m[0][0] = a.x * a.x + c * (1.0f - a.x * a.x);
+    m[0][1] = a.x * a.y * (1.0f - c) + a.z * s;
+    m[0][2] = a.z * a.x * (1.0f - c) - a.y * s;
+    m[1][0] = a.x * a.y * (1.0f - c) - a.z * s;
+    m[1][1] = a.y * a.y + c * (1.0f - a.y * a.y);
+    m[1][2] = a.y * a.z * (1.0f - c) + a.x * s;
+    m[2][0] = a.z * a.x * (1.0f - c) + a.y * s;
+    m[2][1] = a.y * a.z * (1.0f - c) - a.x * s;
+    m[2][2] = a.z * a.z + c * (1.0f - a.z * a.z);
+}
 
 f32 rand_float(void) {
     return (f32) (rand() & 0x7FFF) / 32767.0f;
