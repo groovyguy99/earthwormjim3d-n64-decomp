@@ -231,7 +231,7 @@ INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_at);
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_3d);
 
-typedef struct { u8 p0[8]; s32 active; s32 id; u8 p10[8]; s32 voice; u8 p1C[4]; s32 x20; u8 playing; u8 p25[3]; } SddSl;
+typedef struct { u8 p0[8]; s32 active; s32 id; u8 p10[8]; s32 voice; s32 x1C; s32 x20; u8 playing; u8 p25[3]; } SddSl;
 s32 sfx_draw_debug(u8 *m) {
     SddSl *e;
     s32 n = 0;
@@ -290,7 +290,56 @@ void sfx_stop_hazard(s32 arg0) {
     snd_stop_channel(3, arg0 & 0xFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_stop_all);
+s32 sfx_stop_all(u8 *m, u8 ch) {
+    s32 n;
+    s32 id;
+    s32 t;
+    s32 i;
+    s32 k;
+
+    sfx_reset_fx(0);
+    for (n = 0; n < 20; n++) {
+        u8 *p = m + n * 0x24;
+        if (*(s32 *)(p + 0x1F8) != 0) {
+            *(s32 *)(p + 0x1F8) = 0;
+            *(s32 *)(p + 0x210) = 0;
+            *(s32 *)(p + 0x20C) = 0;
+            *(u8 *)(p + 0x214) = 0;
+            *(s32 *)(p + 0x1F4) = 0;
+            *(s32 *)(m + 0x1F0) -= 1;
+        }
+    }
+    snd_stop_channel(3, ch);
+    for (k = 0; k < 12; k++) {
+        if (((SddSl *)m)[k].x1C == 0x19B) {
+            music_stop();
+        }
+        if (((SddSl *)m)[k].id != 0 && ((SddSl *)m)[k].playing != 0) {
+            id = ((SddSl *)m)[k].id;
+            for (t = ((SfxMgrO *)m)->nq - 1; t >= 0; t--) {
+                if (((SfxMgrO *)m)->q[t].id == id) {
+                    ((SfxMgrO *)m)->nq--;
+                    ((SfxMgrO *)m)->q[t] = ((SfxMgrO *)m)->q[((SfxMgrO *)m)->nq];
+                    t = 0;
+                }
+            }
+            for (i = 0; i < 10; i++) {
+                if (((SfxMgrO *)m)->v[i].id == id && ((SfxMgrO *)m)->v[i].playing != 0) {
+                    sfx_voice_stop(m, i);
+                }
+            }
+        }
+        ((SddSl *)m)[k].active = 0;
+        ((SddSl *)m)[k].id = 0;
+        ((SddSl *)m)[k].voice = 0;
+        ((SddSl *)m)[k].x20 = -1;
+        ((SddSl *)m)[k].playing = 0;
+    }
+    *(s32 *)(m + 0x50C) = 0;
+    ((SfxMgrO *)m)->nq = 0;
+    music_stop_sfx();
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_doppler);
 
