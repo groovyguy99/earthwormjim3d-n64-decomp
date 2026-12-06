@@ -5,7 +5,7 @@
 f32 sqrtf(f32);                   /* extern */
 
 s16 *heap_reserve(s32);
-
+void hud_draw_score(Gfx **, f32, f32, s32, s32, s8 *, ...);
 typedef struct { f32 a; f32 b; s16 c; s16 d; u8 e; u8 pad[3]; } HudLerpE;
 typedef struct { u8 pad[0x12B4]; HudLerpE e[12]; } HudLerpS;
 s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
@@ -64,7 +64,7 @@ void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16); /* static */
 void checkpoint_clear(s8 *arg0);                       /* static */
 s32 font_draw_string(void **arg0, void *arg1);         /* static */
 u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4); /* static */
-void hud_draw_score(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
+
 void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
 extern u16 D_800A6E42;
 extern u16 D_800A6F02;
@@ -578,6 +578,25 @@ u8 hex_char_to_int(u8 c) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_glyph);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_score);
+__asm__(".section .rodata\n.align 2\n.globl D_800C22C0\nD_800C22C0:\n.asciz \"@???%s\"\n.align 2\n.section .text\n");
+extern char hds_fmt[] __asm__("D_800C22C0");
+void hud_draw_score(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...) {
+    s8 buf[104];
+    s8 txt[104];
+    s8 *t;
+
+    ((s32 (*)(s8 *, s8 *, void *))str_format_number)(buf, fmt, __builtin_next_arg(fmt));
+    t = txt;
+    ((s32 (*)(s8 *, char *, s8 *))sprintf)(t, hds_fmt, buf);
+    gDPSetEnvColor((*gp)++, 0, 0, 0, 0x80);
+    if (sx & 0x8000) {
+        ((void (*)(Gfx **, f32, f32, s32, s32, s8 *))text_draw)(gp, x, y, sx + 6, sy + 3, t);
+    } else {
+        ((void (*)(Gfx **, f32, f32, s32, s32, s8 *))text_draw)(gp, x, y, sx + 3, sy + 3, t);
+    }
+    gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0, 0xFF);
+    ((void (*)(Gfx **, f32, f32, s32, s32, s8 *))text_draw)(gp, x, y, sx, sy, txt);
+    gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0xFF, 0xFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", text_draw);
