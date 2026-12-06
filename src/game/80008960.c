@@ -232,7 +232,53 @@ u16 **asset_load_persistent(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", model_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_relocate);
+void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
+    u16 *dst;
+    u16 v[2];
+
+    if (*pdst == NULL) {
+        dst = ((void *(*)(s32))heap_reserve_aligned)(n * 2);
+        if (dst == NULL) {
+            return;
+        }
+        *pdst = dst;
+    } else {
+        dst = *pdst;
+    }
+    while (n > 0) {
+        v[0] = *src++;
+        if (!(v[0] & 1)) {
+            if (v[0] == 0xF83E) {
+                v[0] = D_800A6B2E;
+            } else {
+                if ((u8)track) {
+                    D_800A6B2C = v[0];
+                }
+                v[0] |= 1;
+            }
+            ((void (*)(u16 *))segment_addr_resolve)(&v[0]);
+            n--;
+            *dst++ = v[0];
+        } else {
+            v[0] >>= 1;
+            v[1] = *src++;
+            if (v[1] == 0xF83E) {
+                v[1] = D_800A6B2E;
+            } else {
+                if ((u8)track) {
+                    D_800A6B2C = v[1];
+                }
+                v[1] |= 1;
+            }
+            ((void (*)(u16 *))segment_addr_resolve)(&v[1]);
+            while (v[0] != 0) {
+                *dst++ = v[1];
+                n--;
+                v[0]--;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_fixup);
 
