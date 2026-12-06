@@ -571,7 +571,39 @@ void player_play_voice(u8 *p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_drown);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_play_sfx);
+s32 player_play_sfx(f32 *pf, f32 dx, f32 spd, f32 dz) {
+    u8 *p = (u8 *)pf;
+
+    p[0x2F4] &= 0xC7;
+    ((void (*)(f32 *, f32, f32, f32))player_play_sfx_ex)(pf, dx, spd, dz);
+    if (!(p[0x2F4] & 3)) {
+        if (*(s32 *)(p + 0x2F0) != 0x18) {
+            player_set_state(0x14, p);
+            *(s16 *)(p + 0x2F6) = D_800BCFD1 - 1;
+            *(s32 *)(p + 0x2F0) = 1;
+            *(f32 *)(p + 0x2CC) = 0.6666667f;
+            if (p[0x328] == 1) {
+                *(f32 *)(p + 0x2D8) = spd * 1.5f * 0.4f;
+            } else {
+                *(f32 *)(p + 0x2D8) = spd * 1.5f;
+            }
+            p[0x328] = 1;
+            *(f32 *)(p + 0x424) += dx;
+            *(f32 *)(p + 0x42C) += dz;
+        }
+        if ((u8)rand_byte() > 0xF0) {
+            D_800D3BE6 = 1;
+        }
+    } else if ((u8)player_set_state(0x20, p) == 0) {
+        return 0;
+    }
+    if (*(s32 *)(p + 0xF4) != 4) {
+        player_play_voice(p);
+    }
+    p[0x2D0] = 0;
+    *(s16 *)(p + 0xCA) = 0;
+    return 1;
+}
 
 void player_check_bounds(u8 *p) {
     WSlotB *w = (WSlotB *)(p + (*(s32 *)(p + 0x27C) * 0x18 + 0x104));
