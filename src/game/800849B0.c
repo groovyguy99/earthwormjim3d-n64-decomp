@@ -370,7 +370,34 @@ void hud_counters_reset(void) {
     ((PlayerH *)D_800AF148)->w[0].ammo = 0xFA;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", player_state_clear);
+typedef struct {
+    u8 p0[0xF4]; s32 xF4; u8 pF8[0x286 - 0xF8]; s16 x286; u8 p288[2]; u8 x28A; u8 p28B[0x2A6 - 0x28B];
+    s16 x2A6; u8 p2A8[0x2D4 - 0x2A8]; f32 x2D4; f32 x2D8; f32 x2DC; u8 p2E0[0x10]; s32 x2F0; u8 x2F4;
+    u8 p2F5[0x318 - 0x2F5]; s32 x318; u8 p31C[0x338 - 0x31C]; f32 x338; u8 p33C[0x10]; u8 x34C; u8 p34D[3];
+    s32 x350; u8 p354[0x455 - 0x354]; u8 x455;
+} PscP;
+extern PscP *psc_pl __asm__("D_800AF148");
+void player_state_clear(void) {
+    PscP *a = psc_pl;
+    PscP *b;
+    PscP *c;
+    PscP *d;
+    a->x28A = 0;
+    b = psc_pl;
+    a->x2F0 = 0;
+    a->xF4 = 0;
+    a->x318 = 0;
+    a->x286 = 0;
+    b->x455 = 0;
+    c = psc_pl;
+    b->x2D4 = b->x2D8 = b->x2DC = 0.0f;
+    c->x34C = 0;
+    d = psc_pl;
+    c->x338 = 0.0f;
+    c->x2A6 = 0;
+    d->x2F4 &= ~3;
+    psc_pl->x350 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_start);
 
