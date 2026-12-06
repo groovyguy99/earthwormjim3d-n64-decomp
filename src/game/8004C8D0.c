@@ -833,9 +833,59 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_climb_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_swing_update);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8004C8D0", D_800C23E8);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_fly_update);
+s32 player_fly_update(u8 *o) {
+    f32 v[3] = { 0.0f, 0.0f, 0.0f };
+    u16 n;
+    f32 k;
+
+    if (*(u16 *)(o + 0xC8) != 0x13) {
+        return 0;
+    }
+    n = *(u16 *)(o + 0xCA);
+    k = 1.0f / 14.0f;
+    switch (n) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        v[2] = v[0] = n;
+        v[1] = 0.0f;
+        break;
+    case 8:
+        v[2] = v[0] = n;
+        v[1] = 1.0f;
+        break;
+    case 9:
+        v[2] = v[0] = n;
+        v[1] = 4.0f;
+        break;
+    case 10:
+        v[2] = v[0] = n;
+        v[1] = 7.0f;
+        break;
+    case 11:
+        v[2] = v[0] = n;
+        v[1] = 10.0f;
+        break;
+    case 12:
+        v[2] = v[0] = n;
+        v[1] = 12.0f;
+        break;
+    case 13:
+        v[2] = v[0] = n;
+        v[1] = 14.0f;
+        break;
+    }
+    *(f32 *)(o + 0x30) = D_800C62D8 + D_800C62F0 * k * v[0];
+    *(f32 *)(o + 0x34) = D_800C62DC + D_800C62F4 * k * v[1];
+    *(f32 *)(o + 0x38) = D_800C62E0 + D_800C62F8 * k * v[2];
+    return 0;
+}
 
 typedef struct { f32 x, y, z; } Vec3PL;
 s32 player_ledge_climb(u8 *p, void *vpos) {
