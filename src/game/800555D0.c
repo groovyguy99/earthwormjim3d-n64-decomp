@@ -55,7 +55,7 @@ M2C_UNK vec3_normalize_sqrt(void *);                      /* extern */
 M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);    /* extern */
 f32 mtx_get_elem_f(void *, M2C_UNK);                 /* extern */
 M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);             /* extern */
-M2C_UNK *heap_reserve(f32, f32, s32, s32);         /* extern */
+void *heap_reserve();
 s32 heap_reserve_aligned(s32);                             /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, s32);          /* extern */
 M2C_UNK vec3_normalize(f32 *, f32, f32 *, M2C_UNK);  /* extern */
@@ -372,7 +372,36 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_models);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_textures);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_alloc);
+typedef struct { s16 a; s16 b; s16 c; s16 d; } LmaIn;
+typedef struct { u16 c; u16 d; u16 a; u16 b; } LmaOut;
+typedef struct { s32 n0; s32 n1; u8 p8[8]; LmaOut *e; } LmaMesh;
+typedef struct { u8 p0[0x1C]; LmaMesh *mesh; } LmaLvl;
+typedef struct { u8 p0[8]; LmaLvl *lvl; } LmaCtx;
+u16 level_mesh_alloc(LmaCtx *ctx, LmaIn *in) {
+    u16 n = 0;
+    u16 i;
+
+    if (ctx->lvl->mesh != NULL) {
+        return 0;
+    }
+    ctx->lvl->mesh = heap_reserve(0x14);
+    while (in[n].a != 0 || in[n].b != 0) {
+        n++;
+    }
+    {
+        LmaMesh *m = ctx->lvl->mesh;
+        m->n1 = n;
+        m->n0 = n;
+    }
+    ctx->lvl->mesh->e = heap_reserve(n * 8);
+    for (i = 0; i < n; i++) {
+        ctx->lvl->mesh->e[i].a = in[i].a;
+        ctx->lvl->mesh->e[i].b = in[i].b;
+        ctx->lvl->mesh->e[i].c = in[i].c;
+        ctx->lvl->mesh->e[i].d = in[i].d;
+    }
+    return n + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_build_meshes);
 
