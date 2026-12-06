@@ -130,7 +130,31 @@ void color_table_get(u8 arg0, s8 *arg1, s32 arg2)
   arg1[2] = arg2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", bsp_node_key);
+s32 bsp_node_key(u16 m) {
+    switch (m) {
+    case 0:
+        return 0;
+    case 1:
+        return 0;
+    case 2:
+        return 1;
+    case 4:
+        return 2;
+    case 8:
+        return 3;
+    case 16:
+        return 4;
+    case 32:
+        return 5;
+    case 64:
+        return 6;
+    case 128:
+        return 7;
+    case 256:
+        return 8;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_table_lookup);
 
