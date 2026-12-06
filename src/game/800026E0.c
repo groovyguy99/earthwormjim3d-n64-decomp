@@ -270,7 +270,32 @@ f32 ai_manhattan_dist_to_obj(u8 *a, u8 *b) {
     return __builtin_fabs(*(f32 *)(b + 0x30) - *(f32 *)(a + 0x70)) + __builtin_fabs(*(f32 *)(b + 0x38) - *(f32 *)(a + 0x78)) + __builtin_fabs(*(f32 *)(b + 0x34) - *(f32 *)(a + 0x74));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_toward_obj);
+static __inline__ u8 amto_facing(u8 *o, f32 *d, f32 c) {
+    if (*(f32 *)(o + 0x8C) * d[0] + *(f32 *)(o + 0x90) * d[1] + *(f32 *)(o + 0x94) * d[2] > c) {
+        return 1;
+    }
+    return 0;
+}
+s32 ai_move_toward_obj(u8 *o, u8 *t, f32 r) {
+    f32 d[3];
+    u8 hit;
+
+    d[0] = *(f32 *)(t + 0x30) - *(f32 *)(o + 0x70);
+    d[1] = 0.0f;
+    d[2] = *(f32 *)(t + 0x38) - *(f32 *)(o + 0x78);
+    ((void (*)(f32 *))vec3_normalize)(d);
+    if (*(*(u8 **)(o + 0x130) + 0x8C) != 0) {
+        hit = amto_facing(o, d, 0.7f);
+    } else {
+        hit = amto_facing(o, d, 0.86f);
+    }
+    if (hit) {
+        if ((f32)(__builtin_fabs(*(f32 *)(t + 0x30) - *(f32 *)(o + 0x70)) + __builtin_fabs(*(f32 *)(t + 0x38) - *(f32 *)(o + 0x78)) + __builtin_fabs(*(f32 *)(t + 0x34) - *(f32 *)(o + 0x74))) < r + *(f32 *)(o + 0x124) + 4.0f) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void ai_play_sfx_default(u8 *o, s32 id) {
     f32 pos[3];
