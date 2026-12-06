@@ -14,6 +14,7 @@ void save_request_probe();                               /* static */
 extern u8 D_800A5CB0;
 typedef struct { u32 start; s32 len; } StreamEnt;
 extern StreamEnt D_800A5CC0[];
+typedef struct { u32 rem; s32 len; u32 start; u32 pos; u16 x6C; u16 vol; u8 active; } VssState;
 extern u8 D_800A9414;
 extern s32 D_800A9CB8;
 extern u8 D_800A9CBE;
@@ -75,11 +76,30 @@ void music_stream_play(u16 id)
   D_800A5CB0 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_select);
+extern VssState mss_state __asm__("D_800E1A78");
+void music_stream_select(s32 i) {
+    mss_state.len = D_800A5CC0[i].len;
+    mss_state.start = D_800A5CC0[i].start;
+    D_800A5CB0 = 1;
+    mss_state.x6C = 0;
+    mss_state.vol = 0x80;
+    mss_state.active = 1;
+    mss_state.pos = D_800A5CC0[i].start;
+    mss_state.rem = 0x0FFFFFFF;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_dma);
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", voice_stream_select);
+extern VssState vss_state __asm__("D_800D9C5C");
+void voice_stream_select(s32 i) {
+    vss_state.len = D_800A5CC0[i].len;
+    vss_state.start = D_800A5CC0[i].start;
+    vss_state.x6C = 0;
+    vss_state.vol = 0x80;
+    vss_state.active = 1;
+    vss_state.pos = D_800A5CC0[i].start;
+    vss_state.rem = 0x0FFFFFFF;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80001C80", stream_dma_callback);
 
