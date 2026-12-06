@@ -116,7 +116,34 @@ void dialog_show_text(s32 text, u8 a1, void *a2, s32 a3, s32 a4) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_show_timed);
+void dialog_show_timed(u16 id, u8 secs, void *a2, s32 a3, s32 a4) {
+    s8 i;
+    Dialog *d = D_800A6820;
+    if (d->b6 == 0) if (id < 0xAA) {
+        d->b9 = 1;
+        d->trig = a3;
+        d->w8F8 = a4;
+        d->cb = a2;
+        d->s2 = 0;
+        D_800A6820->b6 = 1;
+        D_800A6820->s0 = id;
+        D_800A6820->b7 = 0;
+        D_800A6820->b8 = 0;
+        D_800A6820->bD = 0;
+        D_800A6820->w900 = 0;
+        D_800A6820->s4 = 5;
+        D_800A6820->bC = 0;
+        D_800A6820->b894 = 0;
+        D_800A6820->b895 = 0;
+        D_800A6820->b908 = 0;
+        for (i = 0; i < 3; i++) {
+            D_800A6820->lines[i].active = 0;
+        }
+        sprintf(D_800A6820->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
+        *(f32 *)D_800A6820->p904 = *(f32 *)&D_800A6820->w900 = secs;
+        D_800A6820->bC = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_show_choice);
 
