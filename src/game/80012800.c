@@ -609,7 +609,38 @@ s32 obj_anim_set_state(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_anim_check_state);
+s32 obj_anim_check_state(u8 *o) {
+    u8 f = 0;
+    if (o[0x8C] != 0) {
+        f = *(s16 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0xCA) == -1;
+    }
+    switch (*(u16 *)(o + 0x9A)) {
+    case 5: case 27: case 39: case 80: case 81: case 82: case 84: case 86: case 87: case 88:
+    case 94: case 95: case 96: case 97: case 98: case 99: case 100: case 101: case 102: case 103: case 104: case 105:
+        return 1;
+    case 20: case 106:
+        if (*(u16 *)(o + 0xAA) == 7 || *(u16 *)(o + 0xAA) == 10) {
+            *(u16 *)(o + 0xA8) |= 8;
+            return 0;
+        }
+        if (f) {
+                *(u16 *)(o + 0xA8) |= 8;
+        } else {
+                *(u16 *)(o + 0xA8) &= ~8;
+        }
+        return f ^ 1;
+
+    case 25: case 85:
+        return 0;
+    default:
+        if (f) {
+                *(u16 *)(o + 0xA8) |= 8;
+        } else {
+                *(u16 *)(o + 0xA8) &= ~8;
+        }
+        return f ^ 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_hit_handler);
 
