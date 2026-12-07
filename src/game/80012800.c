@@ -149,7 +149,7 @@ void enemy_ai_30(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_11(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_14(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_15(f32 **arg0, f32 **arg1);         /* static */
-void enemy_attach_to_bone(f32 **arg0, f32 **);             /* static */
+void enemy_attach_to_bone();             /* static */
 void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2); /* static */
 s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
 void enemy_death(f32 **arg0, f32 *);              /* static */
@@ -765,7 +765,64 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_14);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_15);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_attach_to_bone);
+typedef struct { f32 m[4][4]; } EabM;
+void enemy_attach_to_bone(u8 *e) {
+    f32 pos[4];
+    f32 off[4];
+    EabM mtx;
+    f32 *chr;
+    s32 id;
+    u8 *o;
+
+    chr = *(f32 **)e;
+    if (*(u16 *)(e + 0xAA) == 0xB) {
+        *(u16 *)(e + 0xAA) = 7;
+        *(u16 *)(e + 0xA8) = 0x1D;
+    }
+    char_anim_play(2, chr);
+    ((void (*)(f32 *, s32, s32))char_anim_play_blend)(chr, 0, 0);
+    switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
+    case 1:
+    case 4:
+        id = 0x61;
+        off[0] = 2.0f;
+        off[1] = 0.0f;
+        off[2] = 0.0f;
+        break;
+    case 5:
+    case 8:
+        id = 0x62;
+        off[0] = 2.0f;
+        off[1] = 2.0f;
+        off[2] = 0.0f;
+        break;
+    case 9:
+    case 15:
+        id = 0x63;
+        off[0] = 2.0f;
+        off[1] = 0.0f;
+        off[2] = 0.0f;
+        break;
+    case 19:
+    default:
+        id = 0x64;
+        off[0] = 2.0f;
+        off[1] = 0.0f;
+        off[2] = 0.0f;
+        break;
+    }
+    obj_bone_get_pos(chr, pos, 0x146);
+    o = obj_spawn((id << 21) | 0x50018, 1, pos, 1.0f, 0, 0);
+    *(EabM *)(o + 4) = *(EabM *)(chr + 0x10);
+    mtx = *(EabM *)(chr + 0x10);
+    mtx.m[3][0] = 0.0f;
+    mtx.m[3][1] = 0.0f;
+    mtx.m[3][2] = 0.0f;
+    ((void (*)(f32 *, f32 *, EabM *))mtxf_mul_vec3_affine)(off, off, &mtx);
+    *(f32 *)(o + 0x34) = pos[0] + off[0];
+    *(f32 *)(o + 0x38) = pos[1] + off[1];
+    *(f32 *)(o + 0x3C) = pos[2] + off[2];
+}
 
 void obj_take_damage();
 void enemy_hit_react(f32 **e, s16 dmg, s16 type) {
