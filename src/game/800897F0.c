@@ -225,7 +225,57 @@ void heap_select(s32 arg0) {
     D_800AF204 = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_reserve);
+extern char D_800C399C_s[] __asm__("D_800C399C");
+void *heap_reserve(u32 n) {
+    u32 off;
+    u32 pad;
+    u32 *top;
+    s32 h;
+    u32 *e;
+
+    if (D_800AF20C) {
+        osSyncPrintf("Reserve %d\n", n);
+    }
+    h = D_800AF204;
+    if (h == 0) {
+        top = &D_800DFB00;
+        if (D_800DFB04 < *top + n) {
+            debug_printf(D_800C399C_s, h);
+            return NULL;
+        }
+        off = *top;
+        if ((pad = off & 3) != 0) {
+            n += 4 - pad;
+            off += 4 - pad;
+        }
+        memset((u8 *)&D_80165800 + *top, 0, n);
+        top[D_800AF204] += n;
+        D_800AF208 += n;
+        if (top[D_800AF204] > (&D_800E0528)[D_800AF204]) {
+            (&D_800E0528)[D_800AF204] = top[D_800AF204];
+        }
+        return (u8 *)&D_80165800 + off;
+    }
+    e = &D_800DFB04;
+    top = e - 1;
+    if (*e - n < e[-1]) {
+        debug_printf(D_800C399C_s, h);
+        return NULL;
+    }
+    off = top[h] - n;
+    if (off & 3) {
+        n += off & 3;
+        off -= off & 3;
+    }
+    off = (u32)((u8 *)&D_80165800 + off);
+    memset((void *)off, 0, n);
+    top[D_800AF204] -= n;
+    D_800AF208 += n;
+    if (D_800AF200 - top[D_800AF204] > (&D_800E0528)[D_800AF204]) {
+        (&D_800E0528)[D_800AF204] = D_800AF200 - top[D_800AF204];
+    }
+    return (void *)off;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800897F0", D_800C399C);
 
