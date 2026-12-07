@@ -921,7 +921,44 @@ void levobj_40_trigger_box(LvObj02 *o, u8 init, s32 a2, PlayerT40 *p, u8 *lvl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_42_collider);
+s32 levobj_collide_box();
+typedef struct { u16 type; u16 x; u16 z; u16 y; u16 cnt; u8 pA[4]; s16 trig; s16 flag; } L42D;
+void levobj_42_collider(u8 *o, s32 init, s32 a2, u8 *pl, u8 *lvl) {
+    L42D *d;
+    f32 s;
+    f32 v[3];
+    f32 w[3];
+    u8 *m;
+
+    {
+        s16 f = (*(L42D **)(o + 0x1C))->flag;
+        if (f >= 0 && (*(u8 **)(lvl + 0x178))[f * 8] == 1) return;
+    }
+    s = 1.0f;
+    if ((u8)((s32 (*)(u8 *))levobj_collide_box)(o)) {
+        if ((*(L42D **)(o + 0x1C))->trig >= 0) {
+            trigger_fire(lvl + 0x174, (*(L42D **)(o + 0x1C))->trig, 1, lvl);
+        }
+        s = 3.0f;
+    }
+    d = *(L42D **)(o + 0x1C);
+    if (d->type == 0x56) return;
+    (*(L42D **)(o + 0x1C))->cnt++;
+    if ((*(L42D **)(o + 0x1C))->cnt != 20) return;
+    v[0] = ((*(L42D **)(o + 0x1C))->x - 128.0f) / 4.0f;
+    v[1] = ((*(L42D **)(o + 0x1C))->y - 128.0f) / 4.0f;
+    v[2] = ((*(L42D **)(o + 0x1C))->z - 128.0f) / 4.0f;
+    if (*(u8 **)(o + 0x10) != NULL) {
+        v[0] = v[0] + (*(f32 *)(*(u8 **)(o + 0x10) + 0xBC) * *(f32 *)(o + 0x70) + *(f32 *)(*(u8 **)(o + 0x10) + 0xC0) * *(f32 *)(o + 0x80) + *(f32 *)(*(u8 **)(o + 0x10) + 0xC4) * *(f32 *)(o + 0x90)) / 8.0f;
+        v[1] = v[1] + (*(f32 *)(*(u8 **)(o + 0x10) + 0xBC) * *(f32 *)(o + 0x74) + *(f32 *)(*(u8 **)(o + 0x10) + 0xC0) * *(f32 *)(o + 0x84) + *(f32 *)(*(u8 **)(o + 0x10) + 0xC4) * *(f32 *)(o + 0x94)) / 8.0f;
+        v[2] = v[2] + (*(f32 *)(*(u8 **)(o + 0x10) + 0xBC) * *(f32 *)(o + 0x78) + *(f32 *)(*(u8 **)(o + 0x10) + 0xC0) * *(f32 *)(o + 0x88) + *(f32 *)(*(u8 **)(o + 0x10) + 0xC4) * *(f32 *)(o + 0x98)) / 8.0f;
+    }
+    w[0] = *(f32 *)(o + 0xA0) / 8.0f + v[0];
+    w[1] = *(f32 *)(o + 0xA4) / 8.0f + v[1];
+    w[2] = *(f32 *)(o + 0xA8) / 8.0f + v[2];
+    (*(L42D **)(o + 0x1C))->cnt = 0;
+    ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x0745008D, 10, w, s, 0, 0);
+}
 
 void levobj_43_timer_trigger(void *arg0) {
     s16 idx;
