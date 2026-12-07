@@ -141,7 +141,57 @@ f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     return 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_path_advance);
+typedef struct { u8 p0[5]; u8 a; u8 b; u8 p7[0x25]; } ApaE;
+typedef struct { f32 x, y, z; u8 pC[0x12]; u16 n1; u8 p20[2]; u16 n2; u8 p24[8]; u8 *l1; u8 *l2; u8 p34[4]; } ApaN;
+typedef struct { u8 p0[0x98]; ApaN *nodes; ApaE *edges; u8 pA0[0x2D]; u8 cnt; } ApaP;
+s32 ai_path_advance(u8 *o, u8 *a, u16 *st, u8 loop) {
+    u16 cur, nxt, old, dir;
+    u16 j;
+    u8 cnt;
+
+    if (a == NULL || *(ApaP **)(a + 0x10) == NULL) {
+        return 0;
+    }
+    cur = *st & 0x7FFF;
+    nxt = cur;
+    dir = *st & 0x8000;
+    cnt = (*(ApaP **)(a + 0x10))->cnt;
+    old = nxt;
+    if (cnt != 1) {
+        if (dir) {
+            if (nxt == 0) {
+                dir = 0;
+                nxt = 1;
+            } else {
+                nxt = cur - 1;
+            }
+        } else if (nxt == cnt - 1) {
+            if (loop) {
+                nxt = cnt - 2;
+                dir = 0x8000;
+            } else {
+                nxt = 0;
+            }
+        } else {
+            nxt = cur + 1;
+        }
+    }
+    *(f32 *)(o + 0x9C) = (*(ApaP **)(a + 0x10))->nodes[nxt].x / 8.0f;
+    *(f32 *)(o + 0xA0) = (*(ApaP **)(a + 0x10))->nodes[nxt].y / 8.0f;
+    *(f32 *)(o + 0xA4) = (*(ApaP **)(a + 0x10))->nodes[nxt].z / 8.0f;
+    *st = nxt | dir;
+    for (j = 0; j < (*(ApaP **)(a + 0x10))->nodes[old].n1; j++) {
+        if ((*(ApaP **)(a + 0x10))->edges[(*(ApaP **)(a + 0x10))->nodes[old].l1[j]].b == nxt) {
+            return 1;
+        }
+    }
+    for (j = 0; j < (*(ApaP **)(a + 0x10))->nodes[old].n2; j++) {
+        if ((*(ApaP **)(a + 0x10))->edges[(*(ApaP **)(a + 0x10))->nodes[old].l2[j]].a == nxt) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 __asm__(".section .rodata\n.align 3\n.globl D_800BF6E0\nD_800BF6E0:\n.double -0.9\n.double 0\n.section .text\n");
 extern const f64 D_800BF6E0;
