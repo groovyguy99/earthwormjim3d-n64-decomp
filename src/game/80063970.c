@@ -759,7 +759,56 @@ void levobj_4D_npc_talk_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     ((void (*)(s32, s32, s32, s32, s32))levobj_3D_npc_talk)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3F_sign);
+typedef struct { u8 b[5]; } L3fB5;
+#define L3F_ST (*(u8 **)(o + 0x1C))
+#define L3F_XA (*(u16 *)(L3F_ST + 0xA))
+#define L3F_SET(v) { L3F_XA = L3F_ST[0xB]; L3F_XA |= v; }
+void levobj_3F_sign(u8 *o, u8 flag) {
+    L3fB5 a = *(L3fB5 *)&D_800C2B28;
+    L3fB5 b = *(L3fB5 *)&D_800C2B30;
+
+    *(u16 *)(o + 0xC8) &= 0xFFF9;
+    *(u16 *)(L3F_ST + 0xC) = 0xA0;
+    if (flag != 0) {
+        return;
+    }
+    if (*(s32 *)(*(u8 **)(o + 8) + 4) == 0) {
+        return;
+    }
+    (*(u16 *)(L3F_ST + 8))++;
+    if (b.b[L3F_XA & 0xFF] < *(u16 *)(L3F_ST + 8)) {
+        L3F_XA &= 0xFF00;
+        L3F_XA |= L3F_XA >> 8;
+        *(u16 *)(L3F_ST + 8) = a.b[L3F_ST[0xB]];
+    }
+    {
+        u16 k = L3F_ST[0xB];
+        if (k == 1) {
+            L3F_XA = k; L3F_XA |= 0x200;
+        } else if (k == 2) {
+            L3F_XA = k; L3F_XA |= 0x300;
+        } else if (k == 3) {
+            L3F_XA = k; L3F_XA |= 0x100;
+        }
+    }
+    if ((*(u8 **)((u8 *)D_800AF154 + 0x178))[*(s32 *)((u8 *)D_800AF154 + 0x310) * 8] == 1) {
+        L3F_SET(0x400)
+        return;
+    }
+    {
+        s32 k2 = L3F_ST[0xB];
+        if (k2 == 1 || k2 == 2) goto A;
+        if (k2 == 3) goto A;
+        if (((u8 (*)(void))dialog_is_open)() == 1) {
+            L3F_SET(0x100)
+        }
+        return;
+    A:
+        if (((u8 (*)(void))dialog_is_open)() == 0) {
+            L3F_SET(0)
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2AA8);
 
