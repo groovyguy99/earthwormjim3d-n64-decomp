@@ -104,7 +104,87 @@ s32 sfx_is_playing_id(u8 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_find);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_release);
+typedef struct { u8 *obj; u8 *pos; s32 x8; s32 xC; s32 type; s32 x14; u8 x18; u8 x19; u16 x1A; } SvrQ;
+typedef struct { u8 p0[0x10]; s32 x10; u8 x14; u8 p15; u16 x16; u8 p18[4]; s32 x1C; s32 x20; u8 p24[4]; } SvrV;
+void sfx_voice_release(u8 *so, s32 unused, u8 *obj, u32 type) {
+    u8 *pos;
+    u8 found = 0;
+    u8 fl = 0;
+    s8 v;
+    s8 s;
+    s32 i;
+    SvrQ *q;
+    SvrV *vv;
+
+    switch (type) {
+    case 3:
+        s = obj[0xCE];
+        v = obj[0xCF];
+        pos = obj + 0xA0;
+        fl = 1;
+        ((s8 *)obj)[0xCE] = -1;
+        ((s8 *)obj)[0xCF] = -2;
+        break;
+    case 4:
+        pos = NULL;
+        s = obj[0xA6];
+        v = obj[0xA7];
+        ((s8 *)obj)[0xA6] = -1;
+        ((s8 *)obj)[0xA7] = -1;
+        break;
+    case 1:
+        pos = obj + 0x30;
+        s = obj[0x28B];
+        v = obj[0x28C];
+        ((s8 *)obj)[0x28B] = -1;
+        ((s8 *)obj)[0x28C] = -1;
+        break;
+    case 2:
+        s = obj[0x141];
+        v = obj[0x142];
+        pos = obj + 0x70;
+        ((s8 *)obj)[0x141] = -1;
+        ((s8 *)obj)[0x142] = -1;
+        break;
+    default:
+        pos = NULL;
+        v = -1;
+        s = -1;
+        break;
+    }
+    if (pos != NULL && *(u16 *)(so + 0x52C) < 30 && v >= 0) {
+        for (i = *(u16 *)(so + 0x52C) - 1; i >= 0; i--) {
+            if (((SvrQ *)(so + 0x530))[i].obj == obj) {
+                i = 0;
+                found = 1;
+            }
+        }
+        if (!found) {
+            q = (SvrQ *)(so + 0x530) + *(u16 *)(so + 0x52C);
+            (*(u16 *)(so + 0x52C))++;
+            vv = (SvrV *)so + v;
+            q->type = type;
+            q->obj = obj;
+            q->x19 = fl;
+            q->x14 = vv->x10;
+            q->x18 = vv->x14;
+            q->x1A = vv->x16;
+            q->x8 = vv->x1C;
+            q->xC = vv->x20;
+            q->pos = pos;
+        }
+    }
+    if ((u8)v < 10) {
+        sfx_voice_stop(so, v);
+    }
+    if ((u8)s < 20) {
+        if (((SfxOwner *)so)->e[s].x20 == 0) {
+            sfx_voice_index(so, s);
+        } else {
+            ((SfxOwner *)so)->e[s].x20 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_start);
 
