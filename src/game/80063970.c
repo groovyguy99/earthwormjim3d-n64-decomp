@@ -591,7 +591,61 @@ void levobj_2E_fader(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_2F_random_spawner);
+void levobj_2F_random_spawner(u8 *o, u8 flag) {
+    s32 d;
+    s32 i;
+    u16 cur;
+    u8 *st;
+
+    if (flag != 0) {
+        return;
+    }
+    d = (rand_byte() & 0xF) - 7;
+    st = *(u8 **)(o + 0x1C);
+    cur = *(u16 *)(st + 0xA);
+    if (cur + d >= 0x6F) {
+        d = -10;
+    }
+    if (cur + d < 0x5A) {
+        d = 10;
+    }
+    *(u16 *)(st + 0xA) = cur + d;
+    if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == 0) {
+        for (i = 0; i < (**(u16 **)(o + 8) & 0x3FF); i++) {
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xC] >= 0xEC) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xC] = 0xEB;
+            }
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xD] >= 0xEC) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xD] = 0xEB;
+            }
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xE] >= 0xEC) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xE] = 0xEB;
+            }
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xC] < 0x19) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xC] = 0x19;
+            }
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xD] < 0x19) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xD] = 0x19;
+            }
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xE] < 0x19) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xE] = 0x19;
+            }
+            (*(u8 **)(o + 0x18) + i * 0x10)[0xC] += d;
+            (*(u8 **)(o + 0x18) + i * 0x10)[0xD] += d;
+            (*(u8 **)(o + 0x18) + i * 0x10)[0xE] += d;
+        }
+        *(u16 *)(*(u8 **)(o + 0x1C) + 8) = 1;
+        *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 100;
+    } else {
+        for (i = 0; i < (**(u16 **)(o + 8) & 0x3FF); i++) {
+            if ((*(u8 **)(o + 0x18) + i * 0x10)[0xD] >= 0x33) {
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xC] += d;
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xD] += d;
+                (*(u8 **)(o + 0x18) + i * 0x10)[0xE] += d;
+            }
+        }
+    }
+}
 
 void levobj_30_nop(void) {
 }
