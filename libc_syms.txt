@@ -1,2 +1,4 @@
 /* names gcc emits on its own (builtin fallbacks) */
 gCutPos = 0x800D9C72;
+/* second name for the ROM address where the sfx bank ends and the audio table starts */
+audio_tbl_rom_start = 0xCA8770;

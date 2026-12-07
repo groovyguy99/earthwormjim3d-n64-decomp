@@ -376,7 +376,40 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_add);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_test_sphere);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_transform_tri);
+#define CTT_BUILD(M) \
+    memset(M, 0, 0x40); \
+    { f32 q = *(f32 *)(o + 0x20); \
+    s = 1.0f / (q * q); } \
+    (M)[0] = *(f32 *)(o + 0x70) * s; \
+    (M)[4] = *(f32 *)(o + 0x74) * s; \
+    (M)[8] = *(f32 *)(o + 0x78) * s; \
+    (M)[1] = *(f32 *)(o + 0x80) * s; \
+    (M)[5] = *(f32 *)(o + 0x84) * s; \
+    (M)[9] = *(f32 *)(o + 0x88) * s; \
+    (M)[2] = *(f32 *)(o + 0x90) * s; \
+    (M)[6] = *(f32 *)(o + 0x94) * s; \
+    (M)[10] = *(f32 *)(o + 0x98) * s; \
+    (M)[15] = 1.0f;
+void collision_transform_tri(u8 *o, f32 *m, f32 *out, f32 x, f32 y, f32 z) {
+    f32 t[16];
+    f32 s;
+
+    if (m == NULL) {
+        CTT_BUILD(t);
+        out[0] = x - *(f32 *)(o + 0xA0);
+        out[1] = y - *(f32 *)(o + 0xA4);
+        out[2] = z - *(f32 *)(o + 0xA8);
+        mtx_mul_vec3(out, t, out);
+    } else {
+        if (m[15] == 0.0f) {
+            CTT_BUILD(m);
+        }
+        out[0] = x - *(f32 *)(o + 0xA0);
+        out[1] = y - *(f32 *)(o + 0xA4);
+        out[2] = z - *(f32 *)(o + 0xA8);
+        mtx_mul_vec3(out, m, out);
+    }
+}
 
 typedef struct { f32 x, y, z; } CVec;
 typedef struct { u8 pad[0x1C]; u16 n; u16 pad1; s32 ids[50]; CVec pos[50]; s16 kinds[50]; u8 flags[50]; } CollList;
