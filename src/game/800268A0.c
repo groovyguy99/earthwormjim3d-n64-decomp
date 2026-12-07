@@ -548,7 +548,33 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_find_floor);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_step_up);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_check_trigger);
+typedef union { f32 f; u16 h[2]; } CctF;
+typedef struct CctN { u16 id; u16 pad; struct CctN *next; } CctN;
+typedef struct { CctN *head; u8 p[20]; } CctC;
+#define CCT_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+void collision_check_trigger(f32 x, f32 z) {
+    s32 cs, gx, gz;
+    CctN *n;
+    u8 *e;
+
+    CCT_MUL8(x);
+    CCT_MUL8(z);
+    cs = D_800E9DA4 * D_800E9DA6;
+    gx = (s32)x / cs;
+    gz = (s32)z / cs;
+    if (x < 0.0f || gx >= D_800E9DA8 || z < 0.0f || gz >= D_800E9DAA) {
+        return;
+    }
+    { CctC *c = (CctC *)D_800E9E4C; c += gx + gz * D_800E9DA8; n = c->head; }
+    for (; n != NULL; n = n->next) {
+        e = (u8 *)D_800E9D9C + n->id * 0xD0;
+        if ((e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= x && *(s16 *)(e + 0xB4) <= z
+            && x <= *(s16 *)(e + 0xB6) && z <= *(s16 *)(e + 0xBA)) {
+            levobj_15_breakable(e, 0, 0, 0, D_800AF154);
+            return;
+        }
+    }
+}
 
 typedef struct { u8 lvl; u8 idx; u8 p2[6]; s16 kind; } ChhD;
 void collision_handle_hazard(u8 *o) {
