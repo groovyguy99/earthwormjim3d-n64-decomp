@@ -174,7 +174,45 @@ s32 snd_play_sfx_simple(s32 arg0) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_play_sfx);
+typedef struct { s32 a; s32 b; } SpsE;
+typedef struct { u8 p[0x10]; void *x10; u8 p14[4]; SpsE e[1]; } SpsB;
+s32 snd_play_sfx(s32 id, s32 a1, s32 a2, s32 retrig, s32 a4) {
+    s32 r;
+    SpsB *bank;
+    s32 i;
+    s8 *v;
+
+    if (D_800CB1DC != NULL) {
+        bank = D_800CB1DC;
+        D_800CB1DC = NULL;
+    } else {
+        bank = D_800CB1D8;
+        if (bank == NULL) {
+            D_800CB1C8 = NULL;
+            return 0;
+        }
+    }
+    if (D_800CB1C8 == NULL) {
+        D_800CB1C8 = bank->x10;
+    }
+    if (retrig != 0) {
+        v = D_800CB1B0;
+        for (i = 4; i < D_800CB1A4; i++, v += 0x13C) {
+            if (*(u16 *)(v + 0xA6) == id && *(SpsB **)(v + 0x78) == bank) {
+                if (a4 == -1) {
+                    a4 = bank->e[id].b;
+                }
+                r = snd_channel_start_sfx(v, bank, id, a1, a2, a4);
+                D_800CB1C8 = NULL;
+                return r;
+            }
+        }
+    }
+    r = snd_channel_play_sfx(bank, id, a1, a2, a4);
+end:
+    D_800CB1C8 = NULL;
+    return r;
+}
 
 void snd_stop_channel(u32 mask, s32 fade) {
     s32 unused[1];
