@@ -1257,7 +1257,47 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_pose_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_tilt_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_head_track);
+typedef struct { u8 p0[0xC]; u16 n; u8 pE[0xA]; s16 (*pts)[8]; } PhtE;
+void player_head_track(f32 *m) {
+    PhtE *e;
+    s32 i;
+    s16 (*pts)[8];
+    PlgF v[3];
+
+    if (*(s32 *)((u8 *)D_800AF148 + 0x318) == 0 || D_800D9C7C != 0) {
+        return;
+    }
+    e = &((PhtE *)&D_800BCD40)[D_800BCDF0[*(u16 *)((u8 *)D_800AF148 + 0xC8)].p0];
+    pts = e->pts;
+    i = rand() % e->n;
+    v[0].f = pts[i][0];
+    v[1].f = pts[i][1];
+    v[2].f = pts[i][2];
+    mtx_mul_vec3(&v[0].f, m, &v[0].f);
+    if (v[0].f != 0.0f) {
+        PLG_DIV8(v[0]);
+    }
+    if (v[1].f != 0.0f) {
+        PLG_DIV8(v[1]);
+    }
+    if (v[2].f != 0.0f) {
+        PLG_DIV8(v[2]);
+    }
+    if (*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 0x17) {
+        switch (rand_byte() & 1) {
+        case 0:
+        case 1:
+            obj_spawn(0x9840019, 0x14, &v[0].f, 1.5f, NULL, 0);
+            break;
+        }
+    } else {
+        switch (rand_byte() & 1) {
+        case 1:
+            obj_spawn(0x840019, 0x14, &v[0].f, 1.5f, NULL, 0);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_footstep);
 
