@@ -49,7 +49,7 @@ M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
 s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);      /* extern */
 u64 __udivdi3(s32, u32, u64, u32);              /* extern */
 f32 __floatdisf(u64, u32, s32);                   /* extern */
-void rumble_load_pattern(u8 arg0);                        /* static */
+void rumble_load_pattern();
 extern M2C_UNK D_64FB90;
 extern s32 D_80000300;
 typedef struct { u64 t[20]; s32 tag[20]; u16 n; u8 pad[6]; u64 start; u8 active; u8 pad2[7]; } FTFrame;

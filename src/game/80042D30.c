@@ -500,7 +500,29 @@ s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
     return buf;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_reset);
+typedef struct { f32 a; f32 b; s16 d; s16 e; u8 c; u8 pad[3]; } HrE;
+s32 hud_reset(u8 *h)
+{
+  s32 i;
+  for (i = 0; i < 12; i++)
+  {
+    ((HrE *) (h + 0x12B4))[i].a = 1.0f;
+    ((HrE *) (h + 0x12B4))[i].b = 0.1f;
+    ((HrE *) (h + 0x12B4))[i].c = 0;
+    ((HrE *) (h + 0x12B4))[i].e = 0;
+    ((HrE *) (h + 0x12B4))[i].d = 0;
+  }
+
+  ((HrE *) (h + 0x12B4))[0].e = 60;
+  ((HrE *) (h + 0x12B4))[4].e = 60;
+  ((HrE *) (h + 0x12B4))[3].e = 60;
+  ((HrE *) (h + 0x12B4))[5].c = (((HrE *) (h + 0x12B4))[2].e = 1);
+  ((HrE *) (h + 0x12B4))[8].c = 1;
+  ((HrE *) (h + 0x12B4))[7].e = 1;
+  ((HrE *) (h + 0x12B4))[10].e = 1;
+  ((HrE *) (h + 0x12B4))[11].e = 1;
+  return 1;
+}
 
 void hud_draw_ammo(void **a0, u16 w, s16 x, s16 y) {
     u16 id;
