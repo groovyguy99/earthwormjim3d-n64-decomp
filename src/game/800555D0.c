@@ -762,7 +762,39 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_lights);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_models);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_textures);
+typedef struct { u8 a; u8 p; u16 id; } LltS;
+typedef struct { u16 id; u8 n; u8 f; LltS *s; } LltE;
+typedef struct { LltE *e; u8 pad[0x64]; } LltL;
+extern LltL llt_tab[] __asm__("D_800A8A28");
+typedef struct { u16 id; u16 pad; s32 a; } LltT;
+typedef struct { s32 id; s32 n; s32 x8; s32 xC; LltT *t; u8 f; u8 pad[3]; } LltO;
+typedef struct { s32 n; LltO *o; } LltR;
+
+void level_load_textures(LltR *r, s32 lvl) {
+    s32 i, j, n;
+    r->n = 0;
+    while (llt_tab[lvl].e[r->n].s != NULL) {
+        r->n++;
+    }
+    r->o = ((void *(*)(s32))heap_reserve)(r->n * 24);
+    for (i = 0; llt_tab[lvl].e[i].s != NULL; i++) {
+        r->o[i].id = llt_tab[lvl].e[i].id;
+        if (llt_tab[lvl].e[i].id == 0xFFFF) {
+            r->o[i].id = -1;
+        }
+        r->o[i].n = llt_tab[lvl].e[i].n;
+        r->o[i].f = llt_tab[lvl].e[i].f;
+        r->o[i].x8 = 0;
+        r->o[i].xC = 0;
+        n = r->o[i].n;
+        r->o[i].t = ((void *(*)(s32))heap_reserve)(n * 8);
+        for (j = 0; j < n; j++) {
+            r->o[i].t[j].id = llt_tab[lvl].e[i].s[j].id;
+            r->o[i].t[j].a = llt_tab[lvl].e[i].s[j].a;
+            ((void (*)(s32, s32))asset_load)(r->o[i].t[j].id, 0);
+        }
+    }
+}
 
 typedef struct { s16 a; s16 b; s16 c; s16 d; } LmaIn;
 typedef struct { u16 c; u16 d; u16 a; u16 b; } LmaOut;
