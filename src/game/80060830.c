@@ -21,7 +21,7 @@ M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
 s32 levobj_find_ledge();
 void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_get_level_entry();
-void trigger_fire(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
+void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
 extern M2C_UNK D_800A9F15;
 extern void *D_800AF148;
 extern void *D_800AF154;
@@ -54,7 +54,67 @@ void levobj_get_level_entry(void *lvl, LgleO *o, f32 *pos) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", trigger_fire);
+typedef struct { u8 on; u8 p[3]; f32 t; } TfT;
+typedef struct { u16 id; u16 pad; f32 t; } TfL;
+typedef struct { u8 p0[0xC]; u8 run; } TfA;
+typedef struct { u8 p0[4]; TfT *trig; u16 cnt; u16 pad; TfL *list; u8 p10[0xAC]; TfA **acts; u16 n2; u16 pad2; u16 *pend; } TfO;
+void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
+    TfO *o = oo;
+    u8 *pl = pp;
+    TfT *tr;
+    TfA *a;
+    s32 i;
+    u8 ok;
+
+    if (id < 0) return;
+    tr = &o->trig[id];
+    if (on == 1) {
+        if (tr->on != 0) return;
+        tr->on = 1;
+        if (tr->t != 0.0f) {
+            ok = 1;
+            for (i = 0; i < o->cnt; i++) {
+                if (o->list[i].id == id) ok = 0;
+            }
+            if (ok) {
+                o->list[o->cnt].id = id;
+                o->list[o->cnt++].t = *(f32 *)(pl + 0x23C) + tr->t;
+            }
+        }
+        a = o->acts[id];
+        if (a != NULL) {
+            if (a->run) {
+                ((void (*)(TfA *, s32))trigger_dispatch_action)(a, id);
+            } else {
+                o->pend[o->n2++] = id;
+            }
+        }
+    } else {
+        if (tr->on == 1) {
+            if (tr->t != 0.0f) {
+                for (i = 0; i < o->cnt; i++) {
+                    TfL *e = (TfL *)((i << 3) + (s32)o->list);
+                    if (e->id == id) {
+                        o->cnt--;
+                        *e = o->list[o->cnt];
+                        i = o->cnt;
+                    }
+                }
+            }
+            if (o->acts[id] != NULL && o->acts[id]->run == 0) {
+                for (i = 0; i < o->n2; i++) {
+                    u16 *e = (u16 *)((i << 1) + (s32)o->pend);
+                    if (id == *e) {
+                        o->n2--;
+                        *e = o->pend[o->n2];
+                        i = o->n2;
+                    }
+                }
+            }
+        }
+        tr->on = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", triggers_update);
 
