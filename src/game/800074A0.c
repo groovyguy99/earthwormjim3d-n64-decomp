@@ -24,7 +24,7 @@ s32 strlen(void *, s8, s32);                 /* extern */
 M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
-s32 dialog_handle_input(M2C_UNK *arg0);                   /* static */
+s32 dialog_handle_input(void *arg0);
 void dialog_layout_line();
 s32 dialog_advance_page();                                /* static */
 void *dialog_load_text();
@@ -192,7 +192,69 @@ s32 dialog_is_choice(void) {
     return var_v1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_handle_input);
+s32 dialog_handle_input(void *arg0) {
+    u8 *ctl = arg0;
+    Dialog *d;
+    f32 f;
+
+    if (D_800A6820->b6 != 0) {
+        if (D_800D9C7C != 0) {
+            return 0;
+        }
+        if (D_800A6820->bA != 0) {
+            s32 t = *(s32 *)((u8 *)D_800AF154 + 0x250);
+            s32 b = *(s32 *)(ctl + 0x14);
+            D_800A6824 = t;
+            if (!(b & 0x8000)) {
+                return 0;
+            }
+            dialog_can_advance();
+            if (*(s32 *)((u8 *)D_800AF148 + 0xF4) != 2) {
+                D_800D2790 = *(f32 *)((u8 *)D_800AF148 + 0x2C0) = 0.0f;
+                ((void (*)(s32))player_set_state)(0x2B);
+            }
+            return 1;
+        }
+    } else {
+        return 0;
+    }
+    {
+        if (*(s32 *)((u8 *)D_800AF148 + 0xF4) != 2) {
+            D_800D2790 = *(f32 *)((u8 *)D_800AF148 + 0x2C0) = 0.0f;
+            ((void (*)(s32))player_set_state)(0x2B);
+        }
+        d = D_800A6820;
+        if (d->bC != 0) {
+            f = *(f32 *)((u8 *)d + 0x904) - *(f32 *)((u8 *)D_800AF154 + 0x240);
+            *(f32 *)((u8 *)d + 0x904) = f;
+            if (f <= 0.0f) {
+                *(f32 *)((u8 *)d + 0x904) = *(f32 *)((u8 *)d + 0x900);
+                dialog_advance_page();
+                return 1;
+            }
+        } else if (*(s32 *)(ctl + 0x14) & 0x8000) {
+            if (d->b6 != 0 && (u16)d->s4 == 0) {
+                ((void (*)(s32))dialog_layout_line)(0);
+                ((void (*)(s32))dialog_layout_line)(1);
+                ((void (*)(s32))dialog_layout_line)(2);
+            }
+            dialog_advance_page();
+            D_800A6824 = *(s32 *)((u8 *)D_800AF154 + 0x250);
+        } else if (*(s32 *)(ctl + 0x14) & 0x4000) {
+            if (d->b7 != 0) {
+                if (d->trig >= 0) {
+                    trigger_fire((u8 *)D_800AF154 + 0x174, d->trig, 1, D_800AF154);
+                }
+                if (D_800A6820->cb != NULL) {
+                    *(s16 *)D_800A6820->cb = 1;
+                }
+                D_800A6820->b6 = 0;
+                D_800A6820->w8FC = *(s32 *)((u8 *)D_800AF154 + 0x250);
+            }
+        }
+        return 1;
+    }
+}
 
 void *dialog_get_color(void) {
     if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
