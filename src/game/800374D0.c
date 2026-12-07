@@ -22,7 +22,59 @@ extern M2C_UNK D_800D40F4;
 
 INCLUDE_ASM("asm/nonmatchings/game/800374D0", rumble_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/800374D0", rumble_update);
+typedef struct { s16 slot; u8 bank; u8 on; s32 t[22]; } RuSave;
+typedef struct { u8 *buf; u16 cap; u16 pos; u16 crc; } RuBw;
+extern u8 ru_61F6[] __asm__("D_800C61F6");
+extern u8 ru_620C[] __asm__("D_800C620C");
+extern u8 ru_61E0[] __asm__("D_800C61E0");
+extern u8 ru_6222[] __asm__("D_800C6222");
+extern u8 ru_62AA[] __asm__("D_800C62AA");
+extern u16 ru_61DC __asm__("D_800C61DC");
+extern u16 ru_61DE __asm__("D_800C61DE");
+extern u8 ru_62C0 __asm__("D_800C62C0");
+void rumble_update(void) {
+    s32 i;
+    RuBw bw;
+    u8 buf[0x80];
+    u8 *b;
+    s32 *q = (s32 *)&D_800C6180;
+
+    if (*(s16 *)q == -1) {
+        return;
+    }
+    memset((s16 *)buf, 0, 0x80);
+    bw.buf = buf;
+    bw.cap = 0x400;
+    bw.crc = 0;
+    bw.pos = 0;
+    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, D_800C6182, 1);
+    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61DE, 8);
+    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61DC, 4);
+    for (i = 0, q++; i < 22; i++) {
+        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, q[i], 20);
+    }
+    for (i = 0; i < 22; i++) {
+        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61F6[i], 4);
+    }
+    for (i = 0; i < 22; i++) {
+        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_62AA[i], 1);
+    }
+    for (i = 0; i < 22; i++) {
+        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_620C[i], 4);
+    }
+    for (i = 0; i < 22; i++) {
+        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61E0[i], 7);
+    }
+    for (i = 0; i < 0x88; i++) {
+        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_6222[i], 1);
+    }
+    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_62C0 != 0, 1);
+    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, bw.crc, 16);
+    for (i = 0, b = buf; i < 16; i++) {
+        ((void (*)(void *, s32, u8 *))osEepromWrite)(&D_800D40F4, (u8)(D_800C6181 * 16 + i), b);
+        b += 8;
+    }
+}
 
 extern u8 rs_61F6[] __asm__("D_800C61F6");
 extern u8 rs_620C[] __asm__("D_800C620C");
