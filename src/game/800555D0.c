@@ -483,7 +483,26 @@ void path_sample_a(u8 *out, u8 *in, f32 *mod, s32 arg3) {
     path_get_dir(out + 8, in + 8, arg3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_sample_b);
+void path_sample_b(u8 *out, u8 *in, f32 *mod, u8 flag) {
+    f32 c[6];
+    f32 *p = c;
+
+    c[0] = in[0] / 255.0f;
+    c[1] = in[1] / 255.0f;
+    c[2] = in[2] / 255.0f;
+    ((void (*)(f32, f32, f32, void *, void *, void *))spline_eval)(c[0], c[1], c[2], c + 3, c + 4, c + 5);
+    c[5] *= mod[5];
+    if (flag) {
+        c[4] *= mod[4];
+    }
+    spline_eval_clamped(p);
+    out[0] = (u32)(c[0] * 255.0f);
+    out[1] = (u32)(c[1] * 255.0f);
+    out[2] = (u32)(c[2] * 255.0f);
+    out[4] = out[0];
+    out[5] = out[1];
+    out[6] = out[2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_draw);
 
