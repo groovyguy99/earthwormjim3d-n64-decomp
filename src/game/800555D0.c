@@ -831,7 +831,52 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_build_meshes);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_objects_data);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_paths);
+typedef struct { u16 a; u8 b2, b3, b4, b5; f32 x8, xC, x10; f32 p[3]; u16 idx; u16 pad; } LlpE;
+typedef struct { u8 p0[0xC]; u8 *def; u8 p10[0x90]; f32 x, y, z; u8 pAC[0x24]; } LlpO;
+#define LLP_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+#define LLP_O (((LlpO *)*(u8 **)(l + 0xC))[i])
+#define LLP_P ((*(LlpE **)(l + 0x5DC))[k])
+void level_load_paths(l) u8 *l; {
+    s32 i;
+    s32 k;
+
+    *(LlpE **)(l + 0x5DC) = ((void *(*)(s32))heap_reserve)(*(u8 *)(l + 0x5C8) * 0x24);
+    k = 0;
+    for (i = 0; i < *(u16 *)(l + 8); i++) {
+        if (LLP_O.def != NULL && LLP_O.def[3] == 6) {
+            LLP_P.idx = i;
+            LLP_P.a = LLP_O.def[0x1E];
+            LLP_P.b2 = LLP_O.def[0x1B];
+            LLP_P.b3 = LLP_O.def[0x1C];
+            LLP_P.b4 = LLP_O.def[0x1D];
+            LLP_P.b5 = LLP_O.def[0x1F];
+            switch (LLP_O.def[0x20]) {
+                case 2:
+                    LLP_P.x8 = 1.0f;
+                    LLP_P.xC = 0.0f;
+                    LLP_P.x10 = 0.0f;
+                    break;
+                case 1:
+                    LLP_P.x8 = 0.0f;
+                    LLP_P.xC = 4.0f;
+                    LLP_P.x10 = 0.0f;
+                    break;
+                case 0:
+                    LLP_P.x8 = 0.0f;
+                    LLP_P.xC = 0.0f;
+                    LLP_P.x10 = 5.0f;
+                    break;
+            }
+            LLP_P.p[0] = LLP_O.x;
+            LLP_P.p[1] = LLP_O.y;
+            LLP_P.p[2] = LLP_O.z;
+            LLP_DIV8(LLP_P.p[0]);
+            LLP_DIV8(LLP_P.p[1]);
+            LLP_DIV8(LLP_P.p[2]);
+            k++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_chars);
 
