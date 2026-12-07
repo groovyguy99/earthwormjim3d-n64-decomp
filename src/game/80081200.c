@@ -44,7 +44,7 @@ f64 floor(f64);                             /* extern */
 M2C_UNK itoa(s32, s8 *, M2C_UNK);          /* extern */
 M2C_UNK memset(u8 *, M2C_UNK, M2C_UNK);      /* extern */
 s32 rand();                                /* extern */
-f64 sqrt(f64, f64);                        /* extern */
+f64 sqrt(f64);                        /* extern */
 M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
 s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);      /* extern */
 u64 __udivdi3(s32, u32, u64, u32);              /* extern */
@@ -392,7 +392,37 @@ s32 seg2d_intersect(f32 *a, f32 *b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", vec3_normalize_sqrt);
+void vec3_normalize_sqrt(f32 *m) {
+    f32 s, l, d, k;
+
+    s = __builtin_fsqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
+    d = m[0] * m[4] + m[1] * m[5] + m[2] * m[6];
+    m[4] -= m[0] * d;
+    m[5] -= m[1] * d;
+    m[6] -= m[2] * d;
+    l = __builtin_fsqrt(m[4] * m[4] + m[5] * m[5] + m[6] * m[6]);
+    if (l > 0.01f) {
+        
+        m[4] *= s / l;
+        m[5] *= s / l;
+        m[6] *= s / l;
+    }
+    d = m[0] * m[8] + m[1] * m[9] + m[2] * m[10];
+    m[8] -= m[0] * d;
+    m[9] -= m[1] * d;
+    m[10] -= m[2] * d;
+    d = m[4] * m[8] + m[5] * m[9] + m[6] * m[10];
+    m[8] -= m[4] * d;
+    m[9] -= m[5] * d;
+    m[10] -= m[6] * d;
+    l = __builtin_fsqrt(m[8] * m[8] + m[9] * m[9] + m[10] * m[10]);
+    if (l > 0.01f) {
+        
+        m[8] *= s / l;
+        m[9] *= s / l;
+        m[10] *= s / l;
+    }
+}
 
 u8 rumble_queue_next(void) {
     if (D_800AF100[D_800AF120].id == 0xFF) {
