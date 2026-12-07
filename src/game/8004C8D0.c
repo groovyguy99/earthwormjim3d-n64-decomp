@@ -1081,7 +1081,39 @@ void player_check_bounds(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_cycle_weapon);
+typedef struct { s32 ammo; u16 p4; u16 type; u8 has; u8 p9[0xF]; } PcwSlot;
+typedef struct { u8 pad[0x104]; PcwSlot w[13]; } PcwP;
+void player_cycle_weapon(u8 *p) {
+    s32 i = 0;
+    u16 t;
+
+    *(s32 *)((u8 *)D_800AF148 + 0x280) = *(s32 *)((u8 *)D_800AF148 + 0x27C);
+    ((void (*)(u8 *))player_play_sfx_ex)(p);
+    *(s32 *)(p + 0x27C) = (*(s32 *)(p + 0x27C) + 1) % 13;
+    if (D_800E022C != 0) {
+        ((PcwP *)p)->w[*(s32 *)(p + 0x27C)].ammo = 200;
+    }
+    while ((((PcwP *)p)->w[*(s32 *)(p + 0x27C)].has == 0 || ((PcwP *)p)->w[*(s32 *)(p + 0x27C)].ammo <= 0) && i < 13) {
+        *(s32 *)(p + 0x27C) = (*(s32 *)(p + 0x27C) + 1) % 13;
+        i++;
+    }
+    if (i == 13) {
+        *(s32 *)(p + 0x27C) = 0;
+    }
+    t = ((PcwSlot *)(p + 0x104))[*(s32 *)(p + 0x27C)].type;
+    if (t == 0xC || t == 0xF || t == 0xB || t == 0 || t == 0xA || t == 0xE) {
+        p[0x498] = 1;
+    } else {
+        p[0x498] = 0;
+    }
+    if (*(s32 *)(p + 0x2F0) == 0x18 && (p[0x490] == 2 || p[0x490] == 4)) {
+        p[0x490] = p[0x498] ? 2 : 4;
+    }
+    if (*(s32 *)((u8 *)D_800AF148 + 0x280) != *(s32 *)((u8 *)D_800AF148 + 0x27C)) {
+        D_800E9774 = 0;
+        D_800E9764 = 1.0f;
+    }
+}
 
 typedef struct { s32 ammo; u16 p4; u16 type; u8 has; u8 p9[0xF]; } PswSlot;
 typedef struct { u8 pad[0x104]; PswSlot w[13]; } PswP;
