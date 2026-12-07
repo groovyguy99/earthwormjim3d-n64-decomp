@@ -564,7 +564,34 @@ void rail_reset(void) {
     D_800E01AC = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_get_state);
+void rail_get_state(s32 s) {
+    u8 *ac = &D_800E01AC;
+    if (*ac != 0 && s == D_800E01B0) {
+        return;
+    }
+    switch ((u32)s) {
+    case 0:
+        *ac = 1;
+        D_800E01B0 = 0;
+        D_800E01B4 = 2;
+        break;
+    case 2:
+        *ac = 1;
+        D_800E01B0 = s;
+        D_800E01B4 = 2;
+        break;
+    case 1:
+        *ac = 1;
+        D_800E01B0 = s;
+        D_800E01B4 = 1;
+        break;
+    default:
+        D_800E01B0 = 1;
+        D_800E01AC = 0;
+        D_800E01B4 = 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_update);
 
