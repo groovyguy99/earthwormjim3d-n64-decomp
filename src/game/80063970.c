@@ -1222,7 +1222,57 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_32_rail_ride);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5E_message_trigger);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5F_swinging);
+typedef struct { f32 x, y, z; } L5fV;
+typedef struct { f32 m[16]; } L5fM;
+void levobj_5F_swinging(u8 *o, u8 flag, s32 unused, f32 *p) {
+    L5fV t;
+    f32 k0, k1;
+    u8 *d = *(u8 **)(o + 0x1C);
+
+    switch (*(u16 *)(d + 0xA)) {
+    case 0:
+        *(u16 *)(o + 0xC8) &= ~5;
+        *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 1;
+        break;
+    case 1:
+        if (flag) {
+            *(u16 *)(d + 0xA) = 2;
+        }
+        break;
+    case 2:
+        if (flag) {
+            break;
+        }
+        if (*((u8 *)D_800AF154 + 0x258)) {
+            levobj_play_sfx(o);
+            if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == *(s32 *)(*(u8 **)(o + 8) + 4) - 1) {
+                *(u16 *)(*(u8 **)(o + 0x1C) + 8) = 0x33;
+            }
+            if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == 0x28) {
+                sfx_play(&D_800D3720, 0x42, 0x7F, 0x64, p, 1);
+            }
+        }
+        ((u8 *)p)[0x2D0] = 0;
+        p[0x2CC / 4] = 2000.0f;
+        {
+            u16 f = *(u16 *)(*(u8 **)(o + 0x1C) + 8);
+            ((u8 *)p)[0xC0] = 1;
+            k0 = D_800A9D08;
+            *(u16 *)((u8 *)p + 0xCA) = f;
+        }
+        t = *(L5fV *)(p + 12);
+        k1 = D_800A9D0C;
+        t.x += p[0] * k0 + p[8] * k1;
+        t.z += p[2] * k0 + p[10] * k1;
+        p[12] -= (t.x - *(f32 *)(o + 0xA0) / 8.0f) * 0.5f;
+        p[14] -= (t.z - *(f32 *)(o + 0xA8) / 8.0f) * 0.5f;
+        t = *(L5fV *)(o + 0xA0);
+        *(L5fM *)(o + 0x70) = *(L5fM *)p;
+        *(L5fV *)(o + 0xA0) = t;
+        *(f32 *)(o + 0xA4) = (p[13] + D_800A9D10) * 8.0f;
+        break;
+    }
+}
 
 typedef struct { u8 p0[0x1C]; u16 *data; u8 p20[0xA8]; u16 flags; } TrigObj;
 void trigger_flag_check(TrigObj *o, s32 a1, u8 a2) {
