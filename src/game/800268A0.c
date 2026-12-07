@@ -162,7 +162,38 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_air);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_set_velocity);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_slide);
+typedef union { f32 f; u16 h[2]; } PmsF;
+typedef struct { s32 a, b, c; } PmsV;
+#define PMS_DIV8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+void player_move_slide(u8 *p, u8 *out) {
+    f32 v[3];
+    f32 d;
+    PmsF *q = (PmsF *)(p + 0x3C);
+
+    *(PmsV *)(p + 0x3C) = *(PmsV *)((u8 *)*(void **)(*(u8 **)(**(u8 ***)((u8 *)D_800AF148 + 0x48C) + 0xB8) + 0x2C) + 0xA0);
+    PMS_DIV8(q[0]);
+    PMS_DIV8(q[1]);
+    PMS_DIV8(q[2]);
+    v[0] = q[0].f - *(f32 *)(p + 0);
+    v[1] = 0.0f;
+    v[2] = q[2].f - *(f32 *)(p + 8);
+    d = ((f32 (*)(f32 *))vec3_normalize)(v);
+    if (*(s32 *)(*(u8 **)((u8 *)D_800AF148 + 0x48C) + 0xE70) == 3) {
+        if (d < 50.0f) {
+            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x18) + v[2] * *(f32 *)(p + 0x20);
+        } else {
+            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x20) - v[2] * *(f32 *)(p + 0x18);
+        }
+        *(f32 *)(out + 0xC) = -0.5f;
+    } else {
+        if (d < 60.0f) {
+            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x18) + v[2] * *(f32 *)(p + 0x20);
+        } else {
+            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x20) - v[2] * *(f32 *)(p + 0x18);
+        }
+        *(f32 *)(out + 0xC) = 0.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_ground);
 
