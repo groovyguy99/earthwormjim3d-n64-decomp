@@ -845,7 +845,32 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_02);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_knockback_init);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_knockback_update);
+void enemy_knockback_update(f32 **o, s16 type) {
+    if (type == 3) {
+        return;
+    }
+    switch (*(u16 *)((u8 *)o + 0x9A)) {
+    case 83:
+    case 93:
+        obj_spawn_debris(0, 5, 40, 0x0C250805, o[0][0x70 / 4], o[0][0x74 / 4], o[0][0x78 / 4], 1.0f);
+        obj_spawn_debris(0, 2, 40, 0x06450805, o[0][0x70 / 4], o[0][0x74 / 4] + 5.0f, o[0][0x78 / 4], 1.5f);
+        break;
+    case 5:
+        obj_spawn_debris(0, 5, 40, 0x05050805, o[0][0x70 / 4], o[0][0x74 / 4], o[0][0x78 / 4], 1.0f);
+        break;
+    case 31:
+        obj_spawn_debris(0, 2, 40, 0x06450805, o[0][0x70 / 4], o[0][0x74 / 4] + 5.0f, o[0][0x78 / 4], 1.5f);
+        break;
+    case 27:
+        obj_spawn_debris(0, 5, 40, 0x08650805, o[0][0x70 / 4], o[0][0x74 / 4], o[0][0x78 / 4], 1.0f);
+        break;
+    case 3:
+        obj_spawn_debris(0, 5, 40, 0x08650805, o[0][0x70 / 4], o[0][0x74 / 4] + 5.0f, o[0][0x78 / 4], 1.0f);
+        obj_spawn_debris(0, 2, 40, 0x06450805, o[0][0x70 / 4], o[0][0x74 / 4] + 5.0f, o[0][0x78 / 4], 1.5f);
+        break;
+    }
+    obj_apply_knockback(o[0], 0xFF, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_29);
 
