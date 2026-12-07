@@ -581,7 +581,33 @@ s32 player_input_allowed(u8 *o)
     return blocked ^ 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_anim_set_state);
+s32 obj_anim_set_state(u8 *o) {
+    s32 r;
+    switch (*(u16 *)(o + 0x9A)) {
+    case 5: case 24: case 26: case 27: case 49: case 67: case 71: case 76: case 79: case 91: case 93:
+        r = 0;
+        if (*(u16 *)(*(u8 **)o + 0x128) != 0 || *(u16 *)(o + 0xAA) == 11) {
+            r = 1;
+        }
+        return r;
+    case 73:
+        r = 0;
+        if (*(u16 *)(*(u8 **)o + 0x128) != 0 || *(u16 *)(o + 0xAA) == 11 || *(u16 *)(o + 0xAA) == 6) {
+            r = 1;
+        }
+        return r;
+    case 20: case 25: case 106:
+        return *(u16 *)(o + 0xAA) != 6;
+    case 3: case 6: case 7: case 31: case 78: case 83: case 89: case 90: case 92:
+        r = 0;
+        if (*(u16 *)(*(u8 **)o + 0x128) != 0 || *(u16 *)(o + 0xAA) == 11 || o[0x98] != 0) {
+            r = 1;
+        }
+        return r;
+    default:
+        return 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_anim_check_state);
 
