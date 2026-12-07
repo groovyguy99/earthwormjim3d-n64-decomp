@@ -20,7 +20,76 @@ extern M2C_UNK D_800C62AA;
 extern u8 D_800C62C0;
 extern M2C_UNK D_800D40F4;
 
-INCLUDE_ASM("asm/nonmatchings/game/800374D0", rumble_init);
+typedef struct { u8 *buf; u16 cap; u16 pos; u16 crc; } RiBw;
+typedef struct {
+    union { s16 slot; struct { u8 hi; u8 bank; } b; } u;
+    u8 on;
+    u8 x3;
+    s32 t[22];
+    u16 a;
+    u16 b;
+    u8 c[22];
+    u8 d[22];
+    u8 e[22];
+    u8 f[0x88];
+    u8 g[22];
+    u8 h;
+    u8 pad[3];
+} RiS;
+extern RiS ri_sv __asm__("D_800C6180");
+#define RI_GET(n) ((s32 (*)(RiBw *, s32))bitwriter_init)(&bw, n)
+void rumble_init(s16 id) {
+    s32 i;
+    RiBw bw;
+    u8 buf[0x80];
+    u8 *b;
+    u16 crc;
+
+    memset((s16 *)&ri_sv, 0, 0x144);
+    ri_sv.u.slot = id;
+    memset((s16 *)buf, 1, 0x80);
+    for (i = 0, b = buf; i < 16; i++) {
+        if (((s32 (*)(void *, s32, u8 *))osEepromRead)(&D_800D40F4, (u8)(ri_sv.u.b.bank * 16 + i), b) != 0) {
+            return;
+        }
+        b += 8;
+    }
+    bw.buf = buf;
+    bw.cap = 0x400;
+    bw.crc = 0;
+    bw.pos = 0;
+    if (RI_GET(1) == 0) {
+        return;
+    }
+    ri_sv.b = RI_GET(8);
+    ri_sv.a = RI_GET(4);
+    for (i = 0; i < 22; i++) {
+        ri_sv.t[i] = RI_GET(20);
+    }
+    for (i = 0; i < 22; i++) {
+        ri_sv.d[i] = RI_GET(4);
+    }
+    for (i = 0; i < 22; i++) {
+        ri_sv.g[i] = RI_GET(1);
+    }
+    for (i = 0; i < 22; i++) {
+        ri_sv.e[i] = RI_GET(4);
+    }
+    for (i = 0; i < 22; i++) {
+        ri_sv.c[i] = RI_GET(7);
+    }
+    for (i = 0; i < 0x88; i++) {
+        ri_sv.f[i] = RI_GET(1) != 0;
+    }
+    ri_sv.h = RI_GET(1) != 0;
+    crc = bw.crc;
+    if (crc != RI_GET(16)) {
+        memset((s16 *)&ri_sv, 0, 0x144);
+        ri_sv.u.slot = id;
+        return;
+    }
+    ri_sv.on = 1;
+}
 
 typedef struct { s16 slot; u8 bank; u8 on; s32 t[22]; } RuSave;
 typedef struct { u8 *buf; u16 cap; u16 pos; u16 crc; } RuBw;
