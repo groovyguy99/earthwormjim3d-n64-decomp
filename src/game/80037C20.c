@@ -155,7 +155,74 @@ f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_surface);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_edge);
+extern void *D_800AF148;
+extern u32 D_800D417C;
+s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
+    f32 d;
+    f32 ny;
+    f32 t;
+    f32 px;
+    f32 pz;
+    f32 w;
+    f32 r;
+
+    if (*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 24) {
+        f32 a = *(f32 *)((u8 *)D_800AF148 + 0x4D4);
+        if (a < -0.61086524f) {
+            return 1;
+        }
+        if (1.0471976f < a) {
+            return 1;
+        }
+    }
+    {
+        f32 ex = dx * n;
+        f32 x1 = x + ex;
+        f32 ez = dz * n;
+        f32 z1 = z + ez;
+        d = (x1 + *(f32 *)(c + 0x138)) * *(f32 *)(c + 0x150) + (z1 + *(f32 *)(c + 0x140)) * *(f32 *)(c + 0x170);
+        if (d < 0.0f) {
+            return 0;
+        }
+        if ((f32)D_800D417C < d) {
+            return 0;
+        }
+        dx = ex;
+        dz = ez;
+        x = x1;
+        z = z1;
+    }
+    t = *(f32 *)(c + 0x160);
+    ny = -*(f32 *)(c + 0x13C);
+    if (0.707f < t) {
+        return 1;
+    }
+    if (t < -0.707f) {
+        return 1;
+    }
+    px = x - dz;
+    pz = z + dx;
+    w = px * m[3] + ny * m[7] + pz * m[11] + m[15];
+    if (w != 0.0f) {
+        r = (px * m[0] + ny * m[4] + pz * m[8] + m[12]) / __builtin_fabs(w);
+    } else {
+        r = 0.0f;
+    }
+    if (r <= 1.0f) {
+    px = x + dz;
+    pz = z - dx;
+    w = px * m[3] + ny * m[7] + pz * m[11] + m[15];
+    if (w != 0.0f) {
+        r = (px * m[0] + ny * m[4] + pz * m[8] + m[12]) / __builtin_fabs(w);
+    } else {
+        r = 0.0f;
+    }
+        if (-1.0f <= r) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_ripples);
 
