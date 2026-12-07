@@ -449,7 +449,47 @@ INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_cache_reset);
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_assets);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_sections);
+typedef struct { s32 w[4]; } LlsE;
+typedef struct { u8 *base; u8 p4[8]; u16 n; u8 pE[0xA]; LlsE *src; } LlsT;
+extern LlsT lls_tab[] __asm__("D_800BCD40");
+
+void level_load_sections(u16 *arg) {
+    u32 k = D_800BCF88;
+    u32 total;
+    u32 i, j, m;
+    u32 hdr;
+    LlsE *p;
+
+    total = (D_800BCF89 + D_800BD181 + D_800BD169) * lls_tab[k].n;
+    *(LlsE **)((u8 *)D_800AF148 + 0x560) = ((LlsE *(*)(s32))heap_reserve_aligned)(total * 16);
+    for (i = 0, j = 0; i < total; i++) {
+        (*(LlsE **)((u8 *)D_800AF148 + 0x560))[i] = lls_tab[k].src[j];
+        j++;
+        if (j >= lls_tab[k].n) {
+            j = 0;
+        }
+    }
+    hdr = 0x03000000;
+    if (*((u8 *)D_800AF148 + 0x5B0) == 0) {
+        ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 10);
+    } else {
+        ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 1);
+    }
+    *(void **)((u8 *)D_800AF148 + 0x568) = heap_reserve(0x574);
+    p = *(LlsE **)((u8 *)D_800AF148 + 0x560);
+    for (m = 0; m < D_800BCF89; m++) {
+        ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x11, m, p);
+        p += lls_tab[k].n;
+    }
+    for (m = 0; m < D_800BD181; m++) {
+        ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x26, m, p);
+        p += lls_tab[k].n;
+    }
+    for (m = 0; m < D_800BD169; m++) {
+        ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x25, m, p);
+        p += lls_tab[k].n;
+    }
+}
 
 typedef struct { u8 type; u8 count; u8 p2[0xA]; u32 rom; void *data; u8 p14[4]; } SdlSec;
 typedef struct { u8 p0[0xC]; u16 size; u8 pE[0xE]; } SdlType;
