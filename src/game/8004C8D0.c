@@ -222,7 +222,50 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_respawn);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_idle_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_check_ledge);
+typedef struct PclN { u16 id; u16 pad; struct PclN *next; } PclN;
+typedef struct { PclN *head; u8 p[20]; } PclC;
+typedef struct { u8 *ents; u8 p4[4]; u16 cs; u16 cs2; u16 w; u16 h; } PclG;
+extern PclG pcl_g __asm__("D_800E9D9C");
+#define PCL_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+u8 *player_check_ledge(u8 *p) {
+    s32 id;
+    f32 x, z;
+    s32 gx, gz, c;
+    PclN *n;
+    u8 *e;
+    s32 go;
+
+    if ((id = *(u16 *)(p + 0x440)) != 0 || (id = *(u16 *)(p + 0x43E)) != 0) {
+        return *(u8 **)((u8 *)D_800AF154 + 0xC) + (id * 0xD0 - 0xD0);
+    }
+    if (*(s32 *)(p + 0x2F0) != 0) return NULL;
+    {
+    f32 tx = *(f32 *)(p + 0x30);
+    f32 tz = *(f32 *)(p + 0x38);
+    x = tx; z = tz;
+    }
+    PCL_MUL8(x);
+    PCL_MUL8(z);
+    c = pcl_g.cs * pcl_g.cs2;
+    gx = (s32)x / c;
+    gz = (s32)z / c;
+    if (gx < 0) return NULL;
+    if (gx >= pcl_g.w || gz < 0) return NULL;
+    if (gz >= pcl_g.h) return NULL;
+    { PclC *cc = (PclC *)D_800E9E4C; cc += gx + gz * pcl_g.w; n = cc->head; }
+    if (n != NULL) {
+    go = 1;
+    do {
+        e = pcl_g.ents + n->id * 0xD0;
+        if ((e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= x && *(s16 *)(e + 0xB4) <= z &&
+            x <= *(s16 *)(e + 0xB6) && z <= *(s16 *)(e + 0xBA)) {
+            return e;
+        }
+        n = n->next;
+    } while (n != NULL && go);
+    }
+    return NULL;
+}
 
 typedef struct { f32 m[16]; } PciM;
 typedef struct { f32 x, y, z; } PciV;
