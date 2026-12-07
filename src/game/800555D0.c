@@ -410,7 +410,54 @@ void path_init_a(PiaLvl *l)
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_init_b);
+typedef struct { u8 c[4]; u8 d[4]; s32 p8[2]; } PibL;
+typedef struct { u8 p0[0x4BC]; u8 n; u8 p4BD[3]; PibL src[8]; u8 n2; u8 p541[7]; PibL dst[8]; } PibW;
+void path_init_b(PibW *w) {
+    s32 i;
+    s32 c[3];
+    s32 pad[2];
+    s32 *p;
+    f32 r, g, b, m, s;
+
+    i = 0;
+    if ((w->n2 = w->n) != 0) {
+    p = c;
+    do {
+        w->dst[i] = w->src[i];
+        c[0] = w->dst[i].c[0] + 20;
+        c[1] = w->dst[i].c[1] + 20;
+        c[2] = w->dst[i].c[2] + 20;
+        r = c[0];
+        g = c[1];
+        b = c[2];
+        if (r < 0.0f) r = 0.0f;
+        if (g < 0.0f) g = 0.0f;
+        if (b < 0.0f) b = 0.0f;
+        if ((g <= r) & (b <= r)) {
+            m = r;
+        } else if ((r <= g) & (b <= g)) {
+            m = g;
+        } else {
+            m = b;
+        }
+        if (255.0f < m) {
+            s = 255.0f / m;
+            r = s * (r + 0.5f);
+            g = s * (g + 0.5f);
+            b = s * (b + 0.5f);
+            *p = r;
+            c[1] = g;
+            c[2] = b;
+        }
+        w->dst[i].c[0] = c[0];
+        w->dst[i].c[1] = c[1];
+        w->dst[i].c[2] = c[2];
+        w->dst[i].d[0] = c[0];
+        w->dst[i].d[1] = c[1];
+        w->dst[i].d[2] = c[2];
+    } while (++i < w->n2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_get_dir);
 
