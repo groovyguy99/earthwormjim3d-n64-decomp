@@ -28,7 +28,7 @@ f64 log10(f64);                             /* extern */
 f64 sqrt(f64, f32);                        /* extern */
 s32 sfx_play(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
 s32 sfx_play_3d(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
-void sfx_play_obj(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
+void sfx_play_obj();
 extern M2C_UNK D_800A9F00;
 extern M2C_UNK D_800A9F04;
 extern M2C_UNK D_800A9F08;
@@ -423,7 +423,68 @@ s32 sfx_stop_all(u8 *m, u8 ch) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_doppler);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_obj);
+typedef struct { u8 p0[0xC]; u8 *obj; u8 p10[0xC]; s32 id; u8 p20[8]; } SpoV;
+#define SPO_CLR(E) if (E.x4 != 0) { E.x4 = 0; E.x1C = 0; E.x18 = 0; E.x20 = 0; E.x0 = 0; so->count--; }
+void sfx_play_obj(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
+    s8 v;
+    SpoV *vp;
+    s8 s;
+    SfxEnt *e;
+
+    switch (type) {
+    case 3:
+        v = ((u8 *)arg2)[0xCF];
+        s = ((u8 *)arg2)[0xCE];
+        vp = (SpoV *)so + v;
+        if (vp->obj != (u8 *)arg2) return;
+        if (vp->id != id && id != -1) return;
+        ((s8 *)arg2)[0xCE] = -1;
+        ((s8 *)arg2)[0xCF] = -1;
+        break;
+    case 4:
+        v = ((u8 *)arg2)[0xA7];
+        s = ((u8 *)arg2)[0xA6];
+        vp = (SpoV *)so + v;
+        if (vp->obj != (u8 *)arg2) return;
+        if (vp->id != id) return;
+        ((s8 *)arg2)[0xA6] = -1;
+        ((s8 *)arg2)[0xA7] = -1;
+        break;
+    case 1:
+        v = ((u8 *)arg2)[0x28C];
+        s = ((u8 *)arg2)[0x28B];
+        vp = (SpoV *)so + v;
+        if (vp->obj != (u8 *)arg2) return;
+        if (vp->id != id) return;
+        ((s8 *)arg2)[0x28B] = -1;
+        ((s8 *)arg2)[0x28C] = -1;
+        break;
+    case 2:
+        v = ((u8 *)arg2)[0x142];
+        s = ((u8 *)arg2)[0x141];
+        vp = (SpoV *)so + v;
+        if (vp->obj != (u8 *)arg2) return;
+        if (vp->id != id) return;
+        ((s8 *)arg2)[0x141] = -1;
+        ((s8 *)arg2)[0x142] = -1;
+        break;
+    default:
+        s = -1;
+        v = -1;
+        break;
+    }
+    if ((u8)v < 10) {
+        sfx_voice_stop((u8 *)so, v);
+    }
+    if ((u8)s < 20) {
+        if (so->e[s].x20 == 0) {
+            SPO_CLR(so->e[s])
+        } else {
+            SPO_CLR(so->e[s])
+            so->e[s].x20 = 0;
+        }
+    }
+}
 
 void sfx_update_random(u8 *m, u8 *pl) {
     f32 pos[3];

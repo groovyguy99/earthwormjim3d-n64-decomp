@@ -144,7 +144,7 @@ void enemy_ai_18(u8 *o, u8 *arg1);         /* static */
 void enemy_ai_04(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_02(f32 **arg0, f32 **arg1);         /* static */
 void enemy_knockback_update(f32 **arg0, s16 arg1);           /* static */
-void enemy_ai_29(f32 **arg0, f32 **arg1);         /* static */
+void enemy_ai_29();
 void enemy_ai_30(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_11(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_14(f32 **arg0, f32 **arg1);         /* static */
