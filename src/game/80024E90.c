@@ -18,7 +18,7 @@ M2C_UNK osInvalDCache(void *, M2C_UNK);             /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-f64 sqrt(f64, void *, s32, u16);           /* extern */
+f64 sqrt(f64);           /* extern */
 void char_anim_load_all(s32 arg0);                       /* static */
 s32 char_anim_update_bones(void *arg0);                      /* static */
 extern M2C_UNK D_13D50;

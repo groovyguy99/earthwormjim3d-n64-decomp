@@ -120,7 +120,45 @@ void gfx_reset_model_mtx(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", pause_check_controller);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", gfx_draw_border);
+#define GDB_W(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (u32)(b); }
+extern u16 D_800AF142;
+extern u16 D_800AF144;
+extern s32 D_800A6F18;
+extern u16 *D_800D2968;
+extern u8 D_800AF146;
+extern u8 *D_800E7458;
+extern u8 D_800AF15E;
+extern Gfx D_800B1278[], D_800B11F0[], D_800B11C8[], D_800B11A0[];
+extern u8 D_1000000[];
+void gfx_set_fill_border(Gfx **);
+void gfx_draw_border(Gfx **gp) {
+    Gfx *g = *gp;
+    GDB_W(0xBC000006, 0);
+    GDB_W(0xBC000406, (u8 *)(D_800D2968 + D_800A6F18 * (D_800AF142 * D_800AF144)) - 0x80000000);
+    if (D_800AF146) {
+        GDB_W(0x06000000, D_800B1278);
+    } else {
+        GDB_W(0x06000000, D_800B11F0);
+    }
+    GDB_W(0xFE000000, D_800E7458 - 0x80000000);
+    GDB_W(0xBA001402, 0x300000);
+    GDB_W(0xB900031D, 0);
+    GDB_W(0xFF100000 | ((D_800AF142 - 1) & 0xFFF), D_800E7458 - 0x80000000);
+    gfx_set_fill_border(&g);
+    if (D_800AF146) {
+        GDB_W(0x06000000, D_800B11C8);
+    } else {
+        GDB_W(0x06000000, D_800B11A0);
+    }
+    GDB_W(0xB7000000, 0x1000);
+    if (D_800AF15E) {
+        GDB_W(0xBA000602, 0);
+    } else {
+        GDB_W(0xBA000602, 0xC0);
+    }
+    GDB_W(0xFF100000 | ((D_800AF142 - 1) & 0xFFF), D_1000000);
+    *gp = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_animated);
 

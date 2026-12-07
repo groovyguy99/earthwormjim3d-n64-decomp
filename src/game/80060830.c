@@ -18,7 +18,7 @@ M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
 M2C_UNK vec3_cross(f32 *, void *, f32 *);        /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
-s32 levobj_find_ledge(void *arg0, void *arg1, u8 arg2, void *); /* static */
+s32 levobj_find_ledge();
 void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_get_level_entry();
 void trigger_fire(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
