@@ -407,7 +407,51 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_07_bounce_pad);
 void levobj_0F_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_10_pickup_b);
+typedef struct { u8 p0[2]; u16 amt; u16 x4; u16 kind; u8 p8[2]; u16 cnt; u8 pC[2]; s16 sw; } L10D;
+typedef struct { u8 p0[0x1C]; L10D *d; u8 p20[4]; f32 sc; u8 p28[0x78]; f32 x, y, z; u8 pAC[0x1C]; u16 fl; } L10O;
+void levobj_10_pickup_b(L10O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    LssF p[3];
+    f32 v[3];
+    s32 i;
+
+    if (o->fl & 1) {
+        levobj_play_sfx(o);
+    }
+    if (init) {
+        o->fl &= 0xFFF8;
+        if (o->d->sw >= 0) {
+            (*(u8 **)(lvl + 0x178))[o->d->sw * 8] = 1;
+        }
+        obj_spawn_reward(o, 10);
+        player_collect_item(pl, -o->d->amt);
+        p[0].f = o->x;
+        p[1].f = o->y;
+        p[2].f = o->z;
+        LSS_DIV8(p[0]);
+        LSS_DIV8(p[1]);
+        LSS_DIV8(p[2]);
+        switch (o->d->kind) {
+        case 0:
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, p, o->sc * 0.25f, 0, 0);
+            break;
+        case 1:
+            for (i = 0; i < 10; i++) {
+                v[0] = rand_signed_float() * 2.0f;
+                v[1] = ((f32 (*)(void))rand_float)() * 2.0f;
+                v[2] = rand_signed_float() * 2.0f;
+                ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x05750015, 20, p, ((f32 (*)(void))rand_float)() * 2.0f, v, 0);
+            }
+            break;
+        }
+        if (o->d->x4 != 0) {
+            o->d->cnt = o->d->x4;
+        }
+    } else if (o->d->cnt != 0) {
+        if (--o->d->cnt == 0) {
+            o->fl |= 7;
+        }
+    }
+}
 
 void levobj_11_nop(void) {
 }
