@@ -57,7 +57,52 @@ void timer_set_mode(u32 mode) {
     D_800A67F4 = mode;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_update);
+void timer_update(void) {
+    TimerC *t = TMR;
+    s32 id;
+
+    if (t->active == 0) {
+        return;
+    }
+    { u8 *f = &D_800E9750; *f |= 1; }
+    id = t->x8;
+    if (id != -1) {
+        if ((*(u8 **)(D_800AF154 + 0x178))[id * 8] == 0) {
+            timer_stop();
+            return;
+        }
+    } else if (t->x1D != 0 && *(s32 *)((u8 *)D_800AF148 + 0x2F0) != 0x19) {
+        sfx_play(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
+        timer_stop();
+        return;
+    }
+    *(f32 *)&TMR->x10 += *(f32 *)(D_800AF154 + 0x240);
+    if ((u16)TMR->x4 != 0) {
+        if (*(f32 *)(D_800A67F0 + 0x18) < *(f32 *)&TMR->x10) {
+            TMR->x4 = 0;
+        }
+        return;
+    }
+    if ((u16)TMR->x6 != 0) {
+        timer_set_mode(2);
+        if (*(f32 *)&TMR->x10 > TMR->x14) {
+            TMR->x6 = 0;
+        }
+        return;
+    }
+    if (TMR->xC != -1) {
+        trigger_fire(D_800AF154 + 0x174, TMR->xC, 1, D_800AF154);
+        trigger_fire(D_800AF154 + 0x174, *(s16 *)(D_800A67F0 + 0xA), 0, D_800AF154);
+    }
+    if (TMR->x1C != 0) {
+        sfx_play(&D_800D3720, 0x5E, 0x7F, 0x64, NULL, 1);
+        ((void (*)(void *, f32, f32, f32, s32))player_drown)(D_800AF148, 0.0f, 4.0f, 0.0f, 1);
+    }
+    if (TMR->x1D != 0) {
+        sfx_play(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
+    }
+    timer_stop();
+}
 
 void timer_stop(void) {
     TimerC *t;
