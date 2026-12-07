@@ -440,7 +440,60 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_step_up);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_check_trigger);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_handle_hazard);
+typedef struct { u8 lvl; u8 idx; u8 p2[6]; s16 kind; } ChhD;
+void collision_handle_hazard(u8 *o) {
+    u8 *t;
+    u8 fade;
+    u16 cur;
+
+    cur = *(u16 *)((u8 *)D_800AF154 + 0x168);
+    if (cur != (*(ChhD **)(o + 0xC))->lvl) {
+        if (cur >= 2) {
+            if ((cur != 0x10) & (cur != 9)) {
+                if ((cur != 5) & (cur != 10)) {
+                    ((void (*)(void))level_get_hazard)();
+                    goto end;
+                }
+            }
+        }
+    }
+    {
+        fade = 0;
+        t = level_find_nth_type4_obj((*(ChhD **)(o + 0xC))->idx);
+        if ((*(ChhD **)(o + 0xC))->kind == 1) {
+            player_set_state(3, D_800AF148);
+            *(s32 *)((u8 *)D_800AF148 + 0x2F0) = 0;
+            D_800E03E0 = 0x1E;
+            camera_apply_shake(0x1E, 1, 0);
+            fade = 0x3C;
+            if (*(u16 *)((u8 *)D_800AF154 + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
+                sfx_stop_hazard(0x1E);
+            }
+            D_800E03D4 = *(f32 *)(o + 0x90);
+            D_800E03DC = *(f32 *)(o + 0x98);
+        } else {
+            if ((*(ChhD **)(o + 0xC))->kind != 4) {
+                fade = 0x1E;
+                camera_apply_shake(0xF, 3, 1);
+            }
+            D_800E03E0 = 0;
+            if (*(u16 *)((u8 *)D_800AF154 + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
+                sfx_stop_hazard(0xF);
+            }
+        }
+        if (t != NULL && *(u8 **)(t + 0xC) != NULL) {
+            fade = ((*(u8 **)(t + 0xC))[0x18] != 0xFF) ? fade : 0;
+        }
+        if (fade) {
+            ((void (*)(f32, s32))music_fade_out)(0.0f, fade);
+        }
+        D_800E03E2 = 1;
+        D_800E9CAC = 1.0f;
+    }
+end:
+    D_800E03E8 = (*(ChhD **)(o + 0xC))->idx;
+    D_800E03E4 = (*(ChhD **)(o + 0xC))->lvl;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1760);
 
