@@ -328,7 +328,67 @@ INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_objects);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", level_table_load);
+typedef struct { u32 w0; u32 w1; } LtlG;
+#define LTL_G(pkt, a, b) { LtlG *_g = (LtlG *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+void level_table_load(u16 *cmds, u32 *base, LtlG **out) {
+    u16 *p;
+    s32 n;
+    s32 vi;
+    u8 flag;
+    u32 seg;
+    LtlG *g;
+    u16 c;
+    u16 c0;
+    s32 k;
+    s32 m;
+
+    vi = 0;
+    p = cmds;
+    n = 0;
+    flag = 0;
+    seg = *base;
+    while ((c0 = *p) != 0xFFFF) {
+        p++;
+        switch (c0 & 0xC000) {
+        case 0:
+            break;
+        case 0x4000:
+            n++;
+            break;
+        case 0x8000:
+            n++;
+            break;
+        }
+    }
+    g = ((void *(*)(s32))heap_reserve_aligned)((n + 4) * 8);
+    p = cmds;
+    *out = g;
+    LTL_G(g++, 0xFCFFFFFF, 0xFFFF7DBE);
+    LTL_G(g++, 0xB900031D, 0x553038);
+    while ((c = *p) != 0xFFFF) {
+        p++;
+        switch (c & 0xC000) {
+        case 0:
+            if ((c & 0x3FFF) == 0x183B) {
+                flag = 1;
+            }
+            break;
+        case 0x8000:
+            vi = 0;
+            if (flag == 0) {
+                LTL_G(g++, 0xBF000000, ((c & 0xF00) << 9) | ((c & 0xF0) << 5) | ((c & 0xF) << 1));
+            }
+            break;
+        case 0x4000:
+            LTL_G(g++, 0x04000000 | (((vi * 2) & 0xFE) << 16) | (((((c & 0xF) + 1) << 10) | ((((c & 0xF) + 1) << 4) - 1)) & 0xFFFF), seg + (c & 0x3FF0) - 0x80000000);
+            m = vi + 1;
+            vi = m + (c & 0xF);
+            break;
+        }
+    }
+    LTL_G(g++, 0xFC127E24, 0xFFFFF3F9);
+    LTL_G(g++, 0xB8000000, 0);
+}
 
 void asset_free(void *arg0) {
     u8 *var_a0;
