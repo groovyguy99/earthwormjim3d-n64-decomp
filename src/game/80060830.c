@@ -58,7 +58,52 @@ INCLUDE_ASM("asm/nonmatchings/game/80060830", trigger_fire);
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", triggers_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", trigger_check_collide);
+typedef struct { s32 id; s32 n; u32 *type; s32 *ids; } TccT;
+typedef struct { u16 id; u16 pad; s32 fl; } TccS;
+typedef struct { u8 p0[0x14]; TccT *t; } TccA;
+typedef struct { u8 p0[0x174]; u8 x174[4]; u8 *tab; u8 p17C[0x10]; u16 cnt; u16 pad; TccS s[20]; } TccO;
+void trigger_check_collide(TccA *a, TccO *o, s32 id) {
+    s32 i;
+    s32 j;
+    u8 found;
+    u8 *e;
+
+    if (a->t != NULL && id == a->t->id) {
+        for (i = 0; i < a->t->n; i++) {
+            found = 0;
+            e = o->tab + a->t->ids[i] * 8;
+            if (a->t->type[i] >= 2 || *(f32 *)(e + 4) != 0.0f) {
+                for (j = 0; j < o->cnt; j++) {
+                    if (o->s[j].id == a->t->ids[i]) {
+                        o->s[j].fl &= 2;
+                        found = 1;
+                        j = o->cnt;
+                    }
+                }
+            }
+            if (!found && o->cnt < 20) {
+                o->s[o->cnt].id = a->t->ids[i];
+                o->s[o->cnt].fl = 0;
+                switch (a->t->type[i]) {
+                case 0:
+                    trigger_fire(o->x174, a->t->ids[i], 1, o);
+                    break;
+                case 1:
+                    trigger_fire(o->x174, a->t->ids[i], 0, o);
+                    break;
+                case 2:
+                    trigger_fire(o->x174, a->t->ids[i], e[0] != 1, o);
+                    break;
+                case 3:
+                    trigger_fire(o->x174, a->t->ids[i], 1, o);
+                    o->s[o->cnt].fl = 2;
+                    break;
+                }
+                o->cnt++;
+            }
+        }
+    }
+}
 
 void trigger_fire_player(void) {
     trigger_fire(D_800AF154 + 0x174, 0, 1, D_800AF154);
