@@ -392,7 +392,40 @@ INCLUDE_ASM("asm/nonmatchings/game/800849B0", player_spawn_at);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_restart);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", sched_init);
+typedef struct { s32 w[0x10]; } SciBlk;
+void sched_init(void) {
+    osCreateMesgQueue(&D_800E9A00, &D_800E1A98, 1);
+    osCreateMesgQueue(&D_800E0540, &D_800E99F8, 1);
+    osCreateMesgQueue(&D_800E0240, &D_800DFE4C, 0xC8);
+    *(SciBlk *)&D_800E97C0 = *(SciBlk *)&D_800AF170;
+    if (D_800AF146 != 0) {
+        switch (D_80000300) {
+        case 0:
+            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x16, 1);
+            break;
+        case 1:
+            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x8, 1);
+            break;
+        case 2:
+            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x24, 1);
+            break;
+        }
+    } else {
+        switch (D_80000300) {
+        case 0:
+            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x10, 1);
+            break;
+        case 1:
+            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x2, 1);
+            break;
+        case 2:
+            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x1E, 1);
+            break;
+        }
+    }
+    osScAddClient(&D_800DFB58, &D_800D4128, &D_800E0240);
+    D_800D27A0 = osScGetCmdQ(&D_800DFB58);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", game_thread_main);
 
