@@ -156,7 +156,38 @@ s32 bsp_node_key(u16 m) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_table_lookup);
+typedef struct { u8 b[12]; } AtlE;
+void *asset_table_lookup(u16 id) {
+    switch (id & 0x7C00) {
+    case 0x0:
+        return &((AtlE *)&D_800B7CE0)[id & 0x3FF];
+    case 0x2C00:
+        return &((AtlE *)&D_800BC4BC)[id & 0x3FF];
+    case 0x400:
+        return &((AtlE *)&D_800B81CC)[id & 0x3FF];
+    case 0x800:
+        return &((AtlE *)&D_800B81D8)[id & 0x3FF];
+    case 0xC00:
+        return &((AtlE *)&D_800B8E68)[id & 0x3FF];
+    case 0x1000:
+        return &((AtlE *)&D_800B948C)[id & 0x3FF];
+    case 0x1400:
+        return &((AtlE *)&D_800BA878)[id & 0x3FF];
+    case 0x1800:
+        return &((AtlE *)&D_800BADF4)[id & 0x3FF];
+    case 0x1C00:
+        return &((AtlE *)&D_800BB328)[id & 0x3FF];
+    case 0x2400:
+        return &((AtlE *)&D_800BB340)[id & 0x3FF];
+    case 0x2000:
+        return &((AtlE *)&D_800BB334)[id & 0x3FF];
+    case 0x2800:
+        return &((AtlE *)&D_800BBCD0)[id & 0x3FF];
+    case 0x3000:
+        return &((AtlE *)&D_800BD210)[id & 0x3FF];
+    }
+    return 0;
+}
 
 void *model_table_lookup(u16 id) {
     switch (id & 0xF800) {
@@ -189,7 +220,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_type_info);
 INCLUDE_ASM("asm/nonmatchings/game/80008960", objscript_load);
 
 typedef struct { u32 size; void *data; } AssetEnt;
-AssetEnt *asset_table_lookup(u16);
+void *asset_table_lookup(u16);
 void asset_type_info(s32, u32 *, u32 *);
 typedef struct { u32 size; void *data; u8 w; u8 h; u8 flags; } AlEnt;
 AlEnt *asset_load(u16 id, void *keep) {
