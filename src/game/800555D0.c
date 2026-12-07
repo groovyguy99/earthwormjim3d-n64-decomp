@@ -724,7 +724,46 @@ void music_stop(void) {
     snd_stop_sfx(D_800A9CB8, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_start_level);
+#define MSL_PLAY(n) { s32 t_ = n; if (D_800D3C1D != 0) { D_800A9CBC = t_; music_stream_play(t_); music_set_track((&D_800A93D0)[t_]); } }
+void music_start_level(u32 lvl) {
+    if (D_800D3C1D == 0) {
+        return;
+    }
+    D_800A9CBE = 0;
+    snd_stop_sfx(D_800A9CB8, 0);
+    switch (lvl) {
+    case 0:
+        break;
+    case 6:
+        MSL_PLAY(0x10);
+        break;
+    case 7:
+        MSL_PLAY(0);
+        break;
+    case 21:
+        MSL_PLAY(0xF);
+        music_reset();
+        music_fade_out(0.0f, 0);
+        break;
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        MSL_PLAY(2);
+        break;
+    case 14:
+        MSL_PLAY(3);
+        break;
+    case 2:
+    case 3:
+        MSL_PLAY(4);
+        break;
+    case 17:
+    case 18:
+        MSL_PLAY(6);
+        break;
+    }
+}
 
 s32 music_nop_a(void) {
     return 0;
