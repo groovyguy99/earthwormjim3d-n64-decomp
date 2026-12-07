@@ -377,7 +377,19 @@ INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1DF8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1E10);
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_goto_checkpoint);
+typedef struct { f32 x, y, z; } DgcV;
+extern f32 D_800E0234, D_800E0238, D_800E023C;
+extern u8 D_800AF15D;
+
+void debug_goto_checkpoint(void) {
+    u8 *pl = (u8 *)D_800AF148;
+    D_800E0234 = *(f32 *)(pl + 0x30);
+    D_800E0238 = *(f32 *)(pl + 0x34) + 0.3f;
+    D_800E023C = *(f32 *)(pl + 0x38);
+    D_800AF15D = 1;
+    D_800D9C7C = 0;
+    ((void (*)(void *, const char *, s32, s32, s32))checkpoint_set)(D_800E8430, "checkpoint", 60, 320, 150);
+}
 
 extern u16 D_800E9EF8;
 s32 debug_menu_close(void) {
