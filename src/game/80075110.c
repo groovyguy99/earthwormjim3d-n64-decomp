@@ -251,7 +251,34 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_attach_to_bone);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_chunks);
+void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
+#define OCS_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+void obj_spawn_chunks(u8 *o) {
+    f32 v[3];
+    s32 i;
+    s32 n;
+    f32 s;
+
+    for (i = 0; i < 50; i++) {
+        v[0] = (*(s16 *)(o + 0xB6) - *(s16 *)(o + 0xB0)) * ((u8)((s32 (*)(void))rand_byte)() * 0.003906f);
+        v[1] = (*(s16 *)(o + 0xB8) - *(s16 *)(o + 0xB2)) * ((u8)((s32 (*)(void))rand_byte)() * 0.003906f);
+        v[2] = (*(s16 *)(o + 0xBA) - *(s16 *)(o + 0xB4)) * ((u8)((s32 (*)(void))rand_byte)() * 0.003906f);
+        v[0] += *(s16 *)(o + 0xB0);
+        v[1] += *(s16 *)(o + 0xB2);
+        v[2] += *(s16 *)(o + 0xB4);
+        OCS_DIV8(v[0]);
+        OCS_DIV8(v[1]);
+        OCS_DIV8(v[2]);
+        if (((s32 (*)(void))rand_byte)() & 3) {
+            n = (u16)((((s32 (*)(void))rand_byte)() & 0x1F) + 20);
+            s = rand_float() + 1.0f;
+            ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x04440809, n, v, s, 0, 0);
+        } else {
+            s = rand_signed_float() * 0.5f + 1.5f;
+            ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x08AD0510, 20, v, s, 0, 0);
+        }
+    }
+}
 
 void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
 void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
