@@ -235,7 +235,42 @@ extern M2C_UNK D_E9AC8;
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", level_stream_dma);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_key_lerp);
+typedef struct { f32 scale; u8 pad[8]; f32 *out; u8 pad2[8]; } AklT;
+typedef struct { u8 x, y, z; } AklK;
+typedef struct { s16 x, y, z; u8 pad[10]; } AklV;
+typedef struct { u8 pad[0xC]; u16 n; u8 pad2[10]; AklV *v; } AklM;
+extern AklT akl_tbl[] __asm__("D_800BCDF8");
+extern AklK *akl_src __asm__("D_800C5B84");
+extern AklM *akl_dst __asm__("D_800C5B80");
+void anim_key_lerp(s32 idx, s32 k) {
+    u32 i;
+    u32 max0, min0, max2, min2;
+    AklK *s;
+
+    if (akl_tbl[idx].out[k * 2] == 0.0f) {
+        max0 = akl_src[0].x;
+        max2 = akl_src[0].z;
+        min0 = max0;
+        min2 = max2;
+        for (i = 0; i < akl_dst->n; i++) {
+            if (akl_src[i].x < min0) min0 = akl_src[i].x;
+            if (max0 < akl_src[i].x) max0 = akl_src[i].x;
+            if (akl_src[i].z < min2) min2 = akl_src[i].z;
+            if (max2 < akl_src[i].z) max2 = akl_src[i].z;
+            akl_dst->v[i].x = akl_src[i].x;
+            akl_dst->v[i].y = akl_src[i].y;
+            akl_dst->v[i].z = akl_src[i].z;
+        }
+        akl_tbl[idx].out[k * 2] = (f32)(u32)(max0 - min0) * akl_tbl[idx].scale * 8.0f * 0.04f;
+        akl_tbl[idx].out[k * 2 + 1] = (f32)(u32)(max2 - min2) * akl_tbl[idx].scale * 8.0f * 0.04f;
+    } else {
+        for (i = 0; i < akl_dst->n; i++) {
+            akl_dst->v[i].x = akl_src[i].x;
+            akl_dst->v[i].y = akl_src[i].y;
+            akl_dst->v[i].z = akl_src[i].z;
+        }
+    }
+}
 
 void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
     GfxW *g = *gp;
