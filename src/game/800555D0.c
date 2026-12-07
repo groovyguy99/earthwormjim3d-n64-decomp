@@ -736,7 +736,24 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_script);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_stub);
+typedef struct { u8 p0[0x14]; u16 cw; u16 ch; u16 nx; u16 nz; u8 p1C[0xBC - 0x1C]; u8 *cells; } LsLvl;
+void *level_stub(LsLvl *l, s32 xa, s32 za) {
+    s16 x = xa;
+    s16 z = za;
+    s32 cs;
+    s32 cx;
+    s32 cz;
+
+    if (x < 0 || z < 0) {
+        return NULL;
+    }
+    cs = (u16)(l->cw * l->ch);
+    x = x / cs;
+    z = z / cs;
+    if (x < l->nx && z < l->nz) {
+        return l->cells + (x + z * l->nx) * 24;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_dma_load);
 
