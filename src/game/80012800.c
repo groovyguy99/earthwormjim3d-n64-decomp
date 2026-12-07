@@ -644,7 +644,88 @@ s32 obj_anim_check_state(u8 *o) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_hit_handler);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_frame_reset);
+typedef struct { u8 p0[0xC]; s32 c; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; s32 x24; s32 x28; s32 x2C; } OfrD;
+void obj_frame_reset(u8 *o) {
+    switch (*(u16 *)(o + 0x9A)) {
+    case 87:
+        *(f32 *)(*(u8 **)o + 0x124) = 10.0f;
+        break;
+    case 77:
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+        obj_clear_child_flag((*(OfrD **)(o + 0xB8))->c);
+        break;
+    case 3:
+    case 7:
+    case 78:
+    case 89:
+        if (((u8 *)*(OfrD **)(o + 0xB8))[0x16] == 0) {
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x10);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->c);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x10);
+        } else {
+            (*(OfrD **)(o + 0xB8))->c = 0;
+            (*(OfrD **)(o + 0xB8))->x10 = 0;
+        }
+        break;
+    case 5:
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x18);
+        obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x18);
+        break;
+    case 79:
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+        obj_clear_child_flag((*(OfrD **)(o + 0xB8))->c);
+        break;
+    case 83:
+        if (((u8 *)*(OfrD **)(o + 0xB8))[0x16] == 0) {
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x10);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->c);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x10);
+        } else {
+            (*(OfrD **)(o + 0xB8))->c = 0;
+            (*(OfrD **)(o + 0xB8))->x10 = 0;
+        }
+        break;
+    case 31:
+        if (((u8 *)*(OfrD **)(o + 0xB8))[0x16] == 0) {
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x10);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->c);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x10);
+        } else {
+            (*(OfrD **)(o + 0xB8))->c = 0;
+            (*(OfrD **)(o + 0xB8))->x10 = 0;
+        }
+        *(s16 *)((u8 *)&D_800BD314 + *(s32 *)(*(u8 **)(*(u8 **)o + 0xD8) + 0x1120) * 0x60) = 0x265;
+        break;
+    case 90:
+        if (((u8 *)*(OfrD **)(o + 0xB8))[0x11] == 1) {
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x20);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x20);
+            obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x20);
+        } else if (((u8 *)*(OfrD **)(o + 0xB8))[0x11] == 2) {
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x20);
+            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x24);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x20);
+            obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x24);
+            obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x20);
+            obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x24);
+        }
+        break;
+    case 39:
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x14);
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x1C);
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x24);
+        obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x24);
+        break;
+    case 95:
+        ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x2C);
+        obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x2C);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_reset);
 
