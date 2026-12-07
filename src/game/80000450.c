@@ -328,7 +328,45 @@ INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF534);
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_camera_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_apply_player_rot);
+void cutscene_apply_player_rot(u8 **o) {
+    s32 t = 0;
+    s32 i;
+    u32 total;
+    s32 f;
+    f32 y;
+    s32 d;
+
+    if (D_800AF140 == 0) {
+        total = 0;
+    } else {
+        for (i = 0; i < D_800D9C74; i++) {
+            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        }
+        t += D_800D9C64 - D_800D9C68;
+        total = t * 2;
+    }
+    f = (f32)total / 908.0f;
+    d = f - 56;
+    if ((u32)(f - 282) < 38) {
+        *(u16 *)(*o + 0x13A) = 1;
+        if (d < 229) {
+            y = (d - 225.0f) / 4.0f;
+            y = 35.0f - y * 35.0f;
+        } else {
+            *(u16 *)(*o + 0x13C) = f - 285;
+            y = 0.0f;
+            if (*(u16 *)(*o + 0x13C) >= 38) {
+                *(u16 *)(*o + 0x13C) = 37;
+            }
+        }
+    } else {
+        y = 90.0f;
+    }
+    ((void (*)(f32, s32, void *))mtxf_rotate_axis)(1.5704999f, 1, *o + 0x40);
+    *(f32 *)(*o + 0x70) = D_800E0188;
+    *(f32 *)(*o + 0x74) = D_800E018C + y;
+    *(f32 *)(*o + 0x78) = D_800E0190;
+}
 
 
 s32 cutscene_has_event_a(void) {
