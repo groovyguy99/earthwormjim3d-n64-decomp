@@ -80,7 +80,7 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 s32 rand();                                /* extern */
 s32 player_land(f32 *arg0);                       /* static */
-void player_start_double_jump(f32 *arg0);                      /* static */
+void player_start_double_jump();
 void player_play_voice();
 s32 player_play_sfx(f32 *arg0, f32 arg1, f32 arg2, f32 arg3); /* static */
 void player_select_weapon(f32 *arg0, u8);                  /* static */
@@ -583,7 +583,57 @@ void player_end_jump(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_double_jump);
+typedef struct { s32 a, b, c; } PsdjV;
+void player_start_double_jump(u8 *p) {
+    s32 st;
+    u8 m;
+
+    if (*(s32 *)(p + 0x2F0) == 0x18) {
+
+        if (p[0x490] == 2 || p[0x490] == 3 || p[0x490] == 4) {
+            if (((u8 *)D_800AF148)[0x295] == 0) {
+                p[0x499] = 1;
+                p[0x490] = 3;
+            }
+        }
+        return;
+    }
+    if (p[0x295] != 0) {
+        return;
+    }
+    if (*(s32 *)(p + 0x2F0) == 0x15 && *(u16 *)(p + 0xCA) < 10) {
+        return;
+    }
+    if (*(s32 *)(p + 0x2F0) == 0x17) {
+        return;
+    }
+    if ((p[0x2F4] & 1) || (p[0x2F4] & 2)) {
+        sfx_play_loop(&D_800D3720, 0xBB, 0x32, 0x64, D_800AF148, 1);
+        ((void (*)(s32, u8 *))player_set_state)(0x1F, p);
+        p[0x2D0] = 0;
+        st = *(s32 *)(p + 0x2F0);
+        if (st == 6 || st == 8 || st == 7) {
+            if (*(f32 *)(p + 0x2FC) * *(f32 *)(p + 0x2A8) + *(f32 *)(p + 0x304) * *(f32 *)(p + 0x2B0) > 0.0f || (p[0x2F4] & 2)) {
+                *(PsdjV *)(p + 0x2A8) = *(PsdjV *)(p + 0x2FC);
+            } else {
+                *(f32 *)(p + 0x2A8) = -*(f32 *)(p + 0x2FC);
+                *(f32 *)(p + 0x2AC) = *(f32 *)(p + 0x300);
+                *(f32 *)(p + 0x2B0) = -*(f32 *)(p + 0x304);
+            }
+        }
+        *(s32 *)(p + 0x2F0) = 9;
+        p[0x2F4] &= 0xC7;
+    } else {
+        p[0x2D0] = 0;
+        *(f32 *)(p + 0x2CC) = 1.0f;
+        p[0x2F4] &= 0xC7;
+        *(PsdjV *)(p + 0x308) = *(PsdjV *)(p + 0x2A8);
+        *(f32 *)(p + 0x2C0) = 0.0f;
+        *(s32 *)(p + 0x2F0) = 0x11;
+        ((void (*)(s32, u8 *))player_set_state)(0x19, p);
+        player_get_state(0, p);
+    }
+}
 
 void player_start_crouch(f32 *arg0) {
     s32 temp_v1;
