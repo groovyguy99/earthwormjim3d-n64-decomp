@@ -354,7 +354,35 @@ f32 spline_length_step(void *arg0, void *arg1) {
     return var_fv0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_closest_point);
+typedef struct { s16 x, y, z; s16 f; s16 s, t; u8 n[3]; u8 a; } ScpVtx;
+typedef struct { s8 r, g, b, a; } ScpC;
+void spline_closest_point(ScpVtx *v, f32 m[4][4]) {
+    ScpVtx t;
+    ScpC c;
+    f32 n[3];
+    f32 nx, ny, nz;
+
+    t = *v;
+    v->x = t.x * m[0][0] + t.y * m[1][0] + t.z * m[2][0] + m[3][0];
+    v->y = t.x * m[0][1] + t.y * m[1][1] + t.z * m[2][1] + m[3][1];
+    v->z = t.x * m[0][2] + t.y * m[1][2] + t.z * m[2][2] + m[3][2];
+    nx = (s8)t.n[0] * m[0][0] + (s8)t.n[1] * m[1][0] + (s8)t.n[2] * m[2][0];
+    ny = (s8)t.n[0] * m[0][1] + (s8)t.n[1] * m[1][1] + (s8)t.n[2] * m[2][1];
+    nz = (s8)t.n[0] * m[0][2] + (s8)t.n[1] * m[1][2] + (s8)t.n[2] * m[2][2];
+    n[0] = nx;
+    n[1] = ny;
+    n[2] = nz;
+    ((void (*)(f32 *))vec3_normalize)(n);
+    n[0] *= 127.0f;
+    n[1] *= 127.0f;
+    n[2] *= 127.0f;
+    c.r = n[0];
+    c.g = n[1];
+    c.b = n[2];
+    v->n[0] = c.r;
+    v->n[1] = c.g;
+    v->n[2] = c.b;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow_update);
 
