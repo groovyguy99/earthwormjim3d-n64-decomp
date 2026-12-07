@@ -24,7 +24,61 @@ INCLUDE_ASM("asm/nonmatchings/game/800374D0", rumble_init);
 
 INCLUDE_ASM("asm/nonmatchings/game/800374D0", rumble_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800374D0", rumble_start);
+extern u8 rs_61F6[] __asm__("D_800C61F6");
+extern u8 rs_620C[] __asm__("D_800C620C");
+extern u8 rs_61E0[] __asm__("D_800C61E0");
+extern u8 rs_6222[] __asm__("D_800C6222");
+extern u8 rs_62AA[] __asm__("D_800C62AA");
+extern s32 rs_6184[] __asm__("D_800C6184");
+s32 rumble_start(u32 kind, u16 idx) {
+    u16 sum = 0;
+    s32 tot = 0;
+    u16 i;
+
+    if (D_800C6182 == 0 || D_800C6180 == -1) {
+        return 0;
+    }
+    switch (kind) {
+    case 0:
+        return rs_61F6[idx];
+    case 10:
+        return rs_62AA[idx];
+    case 12:
+        return D_800C62C0;
+    case 1:
+        return rs_620C[idx];
+    case 2:
+        return rs_61E0[idx];
+    case 3:
+        return rs_6222[idx];
+    case 4:
+        for (i = 0x38; i < 0x88; i++) {
+            sum += rs_6222[i];
+        }
+        return sum;
+    case 7:
+        for (i = 0; i < 0x16; i++) {
+            sum += rs_61E0[i];
+        }
+        return sum;
+    case 8:
+        return D_800C61DC;
+    case 9:
+        return D_800C61DE;
+    case 5:
+        for (i = 0; i < 0x16; i++) {
+            if (rs_620C[i]) {
+                tot += rs_6184[i];
+            }
+        }
+        return tot;
+    case 6:
+        return rs_6184[idx];
+    case 11:
+        return 1;
+    }
+    return 0;
+}
 
 void rumble_stop(s32 key, u16 i, s32 v) {
     s16 keep;
