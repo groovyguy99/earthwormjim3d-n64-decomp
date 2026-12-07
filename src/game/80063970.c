@@ -328,7 +328,34 @@ void levobj_09_stub(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0A_wobble);
+void levobj_0A_wobble(u8 *o) {
+    LssF p[3];
+    f32 vel[3];
+    s32 r;
+    f32 k;
+
+    r = rand_byte();
+    if (!(r & 1)) {
+        k = 0.003906f;
+        p[0].f = (*(s16 *)(o + 0xB6) - *(s16 *)(o + 0xB0)) * ((u8)r * k);
+        p[1].f = (*(s16 *)(o + 0xB8) - *(s16 *)(o + 0xB2)) * ((u8)rand_byte() * k);
+        p[2].f = (*(s16 *)(o + 0xBA) - *(s16 *)(o + 0xB4)) * ((u8)rand_byte() * k);
+        p[0].f += *(s16 *)(o + 0xB0);
+        p[1].f += *(s16 *)(o + 0xB2);
+        p[2].f += *(s16 *)(o + 0xB4);
+        LSS_DIV8(p[0]);
+        LSS_DIV8(p[1]);
+        LSS_DIV8(p[2]);
+        vel[0] = *(f32 *)(o + 0x70) * 4.0f;
+        vel[1] = *(f32 *)(o + 0x74) * 4.0f;
+        vel[2] = *(f32 *)(o + 0x78) * 4.0f;
+        if (__builtin_fabs(vel[1]) < 0.2f) {
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x7A40819, 10, p, 6.5f, vel, 0);
+        } else {
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x7840819, 10, p, 6.5f, vel, 0);
+        }
+    }
+}
 
 void levobj_check_weapon(s32 arg0)
 {
