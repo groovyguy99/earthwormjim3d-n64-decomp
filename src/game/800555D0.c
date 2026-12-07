@@ -634,7 +634,25 @@ s32 rail_check_end(s32 idx, u8 r, u8 g, u8 b, f32 *dir, f32 *unused) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", segment_addr_resolve);
+void segment_addr_resolve(u16 *c)
+{
+  u16 v;
+  s32 r;
+  s32 g;
+  s32 b;
+  if (D_80000300 == 1)
+  {
+    v = *c;
+    if (v & 1)
+    {
+      g = ((u8 *) (&D_800A87F0))[(v & 0xF800) >> 8] >> 3;
+      r = g;
+      g = ((u8 *) (&D_800A87F0))[(v & 0x7C0) >> 3] >> 3;
+      b = ((u8 *) (&D_800A87F0))[(v & 0x3E) << 2] >> 3;
+      *c = (((r << 11) | (g << 6)) | (b << 1)) | 1;
+    }
+  }
+}
 
 void segment_addr_a(u8 *arg0) {
     if (D_80000300 == 1) {

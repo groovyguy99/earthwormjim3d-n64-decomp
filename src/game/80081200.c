@@ -403,7 +403,25 @@ u8 rumble_queue_next(void) {
     return D_800AF100[D_800AF120 - 1].id;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", rumble_load_pattern);
+void rumble_load_pattern(id)
+u16 id;
+{
+  u32 new_var;
+  u32 rom;
+  u32 buf;
+  u32 off;
+  rom = ((u32 *) (&D_800AF104))[id * 2] + ((u32) (&D_64FB90));
+  new_var = rom;
+  buf = ((u32) (&D_800C63C0)) & (~0xF);
+  off = new_var;
+  rom &= ~0xF;
+  off -= rom;
+  ((void (*)(void *, s32)) osInvalDCache)((void *) buf, 0x410);
+  ((s32 (*)(void *, s32, s32, u32, void *, u32, void *)) osPiStartDma)(&D_800D6208, 0, 0, rom, (void *) buf, 0x410, &D_800E0540);
+  ((s32 (*)(void *, void *, s32)) osRecvMesg)(&D_800E0540, 0, 1);
+  D_800E8428 = buf + off;
+  *((s16 *) (((u8 *) D_800AF148) + 0x32C)) = 0;
+}
 
 s32 cont_init(u8 *c) {
     ContStat st[4];

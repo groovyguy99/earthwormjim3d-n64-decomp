@@ -378,7 +378,43 @@ INCLUDE_RODATA("asm/nonmatchings/game/800074A0", D_800C0060);
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_advance_page);
+s32 dialog_advance_page(void)
+{
+  Dialog *d = D_800A6820;
+  if (d->b6 == 0)
+  {
+    return 0;
+  }
+  if (((u16) d->s4) != 0)
+  {
+    return 1;
+  }
+  if (d->b9 != 0)
+  {
+    d->s4 = 5;
+    d->bD += 3;
+  }
+  else
+  {
+    if (d->trig >= 0)
+    {
+      trigger_fire(((u8 *) D_800AF154) + 0x174, d->trig, 1, D_800AF154);
+    }
+    if (D_800A6820->cb != 0)
+    {
+      *((s16 *) D_800A6820->cb) = 1;
+ do { } while (0);
+    }
+    D_800A6820->b6 = 0;
+    {
+      s32 *fl = &D_800D40EC;
+      *fl &= ~0x8000;
+    }
+    D_800A6820->w8FC = *((s32 *) (((u8 *) D_800AF154) + 0x250));
+  }
+  sfx_play(&D_800D3720, 0xC4, 0x7F, 0x64, 0, 0);
+  return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_load_text);
 
