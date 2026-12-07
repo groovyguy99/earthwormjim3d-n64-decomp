@@ -405,7 +405,44 @@ __asm__(".section .rodata\n.word 0x403F3F3F, 0x56455253, 0x494F4E20, 0x42203031,
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_player);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_level21);
+static __inline__ s32 cut_count_k(void) {
+    s32 n = 0;
+    s32 i;
+    if (D_800AF140 == 0) {
+        return 0;
+    }
+    for (i = 0; i < D_800D9C74; i++) {
+        n += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+    }
+    n += D_800D9C64 - D_800D9C68;
+    return n * 2;
+}
+void cutscene_update_level21(Gfx **gp) {
+    f32 f;
+    u8 a;
+    Gfx *g;
+
+    if (*(u16 *)((u8 *)D_800AF154 + 0x168) == 0x15) {
+        f = (u32)cut_count_k() / 908.0f;
+        if (f < 56.0f) {
+            a = 0;
+        } else if (f < 76.0f) {
+            a = (u32)((f - 76.0f) * 255.0f / 20.0f);
+        } else {
+            a = 255;
+        }
+        if (f > 392.0f) {
+            if (f > 411.0f) {
+                a = 0;
+            } else {
+                a = (u32)((412.0f - f) * 255.0f / 20.0f);
+            }
+        }
+        g = (*gp)++;
+        g->words.w0 = 0xFB000000;
+        g->words.w1 = a | 0xFFFFFF00;
+    }
+}
 
 static __inline__ s32 cut_count_j(void) {
     s32 n = 0;
