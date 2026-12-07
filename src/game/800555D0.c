@@ -779,7 +779,58 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_triggers);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_script);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_all);
+s32 level_load_models();
+void level_load_lights(), level_load_textures(), level_load_triggers(), level_build_meshes();
+void level_load_objects_data(), level_load_paths(), level_load_chars(), level_load_script();
+void level_load_all(s32 id, u8 *lv) {
+    s32 n, i, cnt;
+    u8 upd;
+    u16 r[3];
+
+    upd = 0;
+    *(s32 *)(lv + 0x108) = 0;
+    *(s32 *)(lv + 0x164) = 0;
+    *(s32 *)(lv + 0x4B4) |= 0x4000;
+    level_load_lights(lv, id);
+    n = level_load_models(lv, id);
+    *(void **)(lv + 0xC) = heap_reserve(n * 0xD0);
+    *(s32 *)(lv + 0x10) = heap_reserve_aligned(n << 6);
+    *(void **)(lv + 0x108) = heap_reserve(*(s32 *)(lv + 0x104) * 0xC0);
+    level_load_textures(lv, id);
+    level_load_triggers(lv, id);
+    level_build_meshes(lv, id);
+    level_load_objects_data(lv, id);
+    level_load_paths(lv, id);
+    *(void **)(lv + 0x170) = heap_reserve(*(s32 *)(lv + 0x16C) * 4);
+    *(s32 *)(lv + 0x16C) = 0;
+    for (i = 0; i < n; i++) {
+        if (*(s32 *)(*(u8 **)(lv + 0xC) + i * 0xD0 + 0x10) != 0) {
+            (*(u8 ***)(lv + 0x170))[(*(s32 *)(lv + 0x16C))++] = *(u8 **)(lv + 0xC) + i * 0xD0;
+        }
+    }
+    level_load_chars(lv, id);
+    level_load_script(lv, id);
+    r[0] = ((u8 *)&D_800A8A3C)[id * 0x68];
+    r[1] = ((u8 *)&D_800A8A3D)[id * 0x68];
+    r[2] = ((u8 *)&D_800A8A3E)[id * 0x68];
+    segment_addr_b(&r[0], &r[1], &r[2]);
+    lv[0x304] = r[0];
+    lv[0x305] = r[1];
+    lv[0x306] = r[2];
+    path_init_a(lv);
+    path_init_b(lv);
+    if (rumble_start(1, (u16)id) == 0 && *(s32 *)(lv + 0x61C) != 0) {
+        rumble_stop(1, (u16)id, *(s32 *)(lv + 0x61C));
+        upd = 1;
+    }
+    if (rumble_start(10, (u16)id) == 0) {
+        rumble_stop(10, (u16)id, 1);
+        upd = 1;
+    }
+    if (upd) {
+        rumble_update();
+    }
+}
 
 typedef struct { u8 p0[0x14]; u16 cw; u16 ch; u16 nx; u16 nz; u8 p1C[0xBC - 0x1C]; u8 *cells; } LsLvl;
 void *level_stub(LsLvl *l, s32 xa, s32 za) {
