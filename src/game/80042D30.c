@@ -460,7 +460,24 @@ s32 hud_clear_message(s32 i) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_counter);
+void hud_draw_counter(void *g, u8 *w, f32 t) {
+    f32 x, z, len, cx, cz;
+
+    ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, 0x8118, (s32)(t * 60.0f + 190.0f), 0x2891, 0xFF);
+    x = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE18) + D_800E9C00 / 8.0f) * 0.05f;
+    z = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE20) + D_800E9C08 / 8.0f) * 0.05f;
+    len = __builtin_fsqrt(x * x + z * z);
+    if (16.0f < len) {
+        x = x / len * 16.0f;
+        z = z / len * 16.0f;
+    }
+    cx = D_800E9C18;
+    cz = D_800E9C38;
+    len = __builtin_fsqrt(cx * cx + cz * cz);
+    cz /= len;
+    cx /= len;
+    ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, (s32)(x * cz - z * cx + 278.0f), (s32)(207.0f - (x * cx + z * cz)), 0x2893, 0xFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw);
 
