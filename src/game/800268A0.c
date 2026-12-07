@@ -370,7 +370,53 @@ void player_fire_weapon(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_hurt);
+typedef struct { u8 p0[0xE01]; u8 cnt; u8 p2; u8 busy; u8 p4[0x10]; u8 *def; u8 p18[0x38]; } PhuE;
+#define PH_PL ((u8 *)D_800AF148)
+#define PH_W (*(u8 **)(PH_PL + 0x48C))
+u8 player_hurt(s32 who) {
+    if (who == 0) {
+        PhuE *e = (PhuE *)PH_W;
+        if (e->cnt != 0) {
+            e->cnt += e->def[7] >> 1;
+            return 1;
+        }
+        if (e->busy != 0) {
+            return 0;
+        }
+        sfx_play(&D_800D3720, 0xD8, 0x7F, 100, D_800AF148, 1);
+    } else if ((u8)(PH_W[0xE4F] - 5) < 12) {
+        return 0;
+    }
+    if (who == 0) {
+        *(u16 *)(PH_PL + 0xC8) = 0x25;
+        *(u16 *)(PH_PL + 0xCA) = 0;
+        player_collect_item(D_800AF148, -*(u16 *)(*(u8 **)(*(u8 **)PH_W + 0xB8) + 0x22));
+        switch ((u8)(((u8 (*)(void))rand_byte)() % 6)) {
+        case 0: sfx_play_at(&D_800D3720, 0x87, 0x7F, 100, &D_800E9BD0, 0, 1); break;
+        case 1: sfx_play_at(&D_800D3720, 0xB0, 0x7F, 100, &D_800E9BD0, 0, 1); break;
+        case 2: sfx_play_at(&D_800D3720, 0x88, 0x7F, 100, &D_800E9BD0, 0, 1); break;
+        case 3: sfx_play_at(&D_800D3720, 0xC7, 0x7F, 100, &D_800E9BD0, 0, 1); break;
+        case 4: sfx_play_at(&D_800D3720, 0xB1, 0x7F, 100, &D_800E9BD0, 0, 1); break;
+        case 5: sfx_play_at(&D_800D3720, 0x81, 0x7F, 100, &D_800E9BD0, 0, 1); break;
+        }
+        *(s32 *)(PH_PL + 0x318) = 0;
+        if (*(s32 *)(PH_PL + 0xFC) == 0) {
+            sfx_obj_stop(&D_800D3720, D_800AF148);
+        }
+    } else {
+        ai_play_sfx(**(s32 **)(PH_W + 4), 1);
+        if (*(s32 **)(PH_W + 4) != 0) {
+            char_anim_play(5, **(s32 **)(PH_W + 4));
+        }
+    }
+    {
+        PhuE *e = &((PhuE *)PH_W)[0] + 0;
+        e = (PhuE *)(PH_W + who * 0x4C);
+        e->cnt += e->def[7];
+    }
+    return 1;
+}
+const s32 D_800C1708_pad[2] = { 0, 0 };
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_add);
 
