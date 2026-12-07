@@ -1064,7 +1064,47 @@ void levobj_49_button(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_60_rotating_platform);
+void levobj_60_rotating_platform(u8 *o) {
+    f32 v[3];
+    f32 m[4][4];
+    f32 p[3];
+    L38V *s;
+    L38D *d;
+    s32 n;
+    u8 *c;
+
+    mtxf_mul(m, o + 0x70, &D_800E9C10);
+    s = (*(L38M **)(o + 8))->vtx;
+    n = (*(L38M **)(o + 8))->n & 0x3FF;
+    d = *(L38D **)(o + 0x18);
+    for (; n > 0; n--) {
+        v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];
+        v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];
+        v[2] = s->nx * m[0][2] + s->ny * m[1][2] + s->nz * m[2][2];
+        ((void (*)(f32 *))vec3_normalize)(v);
+        v[0] *= 4096.0f;
+        v[1] *= 4096.0f;
+        d->s = v[0];
+        d->t = v[1];
+        s++;
+        d++;
+    }
+    p[0] = *(f32 *)(o + 0xA0) / 8.0f;
+    p[1] = *(f32 *)(o + 0xA4) / 8.0f;
+    p[2] = *(f32 *)(o + 0xA8) / 8.0f;
+    c = ((u8 *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x0D200018, 1, p, 1.0f, 0, 0);
+    if (c != NULL) {
+        *(f32 *)(c + 0x4) = *(f32 *)(o + 0x70);
+        *(f32 *)(c + 0x8) = *(f32 *)(o + 0x74);
+        *(f32 *)(c + 0xC) = *(f32 *)(o + 0x78);
+        *(f32 *)(c + 0x14) = *(f32 *)(o + 0x80);
+        *(f32 *)(c + 0x18) = *(f32 *)(o + 0x84);
+        *(f32 *)(c + 0x1C) = *(f32 *)(o + 0x88);
+        *(f32 *)(c + 0x24) = *(f32 *)(o + 0x90);
+        *(f32 *)(c + 0x28) = *(f32 *)(o + 0x94);
+        *(f32 *)(c + 0x2C) = *(f32 *)(o + 0x98);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4A_platform_path);
 
