@@ -438,7 +438,48 @@ u8 ai_get_attack_flags(u8 *o) {
     return a->frames[*(u16 *)(o + 0x13C) * 10 + 3];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_move_step);
+typedef struct { f32 x, y, z; u8 p[0x2C]; } AmsK;
+typedef struct { f32 m[16]; } AmsM;
+#define AMS_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+s32 ai_move_step(u8 *o, u8 snap) {
+    u8 *c;
+
+    if (*(u8 *)(*(u8 **)(o + 0x130) + 0x8C) == 0) {
+        return 0;
+    }
+    *(f32 *)(o + 0xB4) = 0.0f;
+    c = *(u8 **)(*(u8 **)(*(u8 **)(o + 0x130) + 0x90) + 0x10);
+    if (snap && c[0xCF] == c[0xCD] - 1) {
+        *(f32 *)(o + 0x70) = (*(AmsK **)(c + 0x98))[c[0xCF]].x / 8.0f;
+        *(f32 *)(o + 0x74) = (*(AmsK **)(c + 0x98))[c[0xCF]].y / 8.0f;
+        *(f32 *)(o + 0x78) = (*(AmsK **)(c + 0x98))[c[0xCF]].z / 8.0f;
+        *(f32 *)(o + 0xBC) = *(f32 *)(o + 0x70);
+        *(f32 *)(o + 0xC0) = *(f32 *)(o + 0x74);
+        *(f32 *)(o + 0xC4) = *(f32 *)(o + 0x78);
+        *(u8 *)(*(u8 **)(o + 0x130) + 0x8C) = 0;
+        return 0;
+    }
+    *(f32 *)(o + 0xB0) = *(f32 *)(c + 0x30) - *(f32 *)(o + 0x70) * 8.0f;
+    *(f32 *)(o + 0xB8) = *(f32 *)(c + 0x38) - *(f32 *)(o + 0x78) * 8.0f;
+    AMS_DIV8(*(f32 *)(o + 0xB0));
+    AMS_DIV8(*(f32 *)(o + 0xB8));
+    *(AmsM *)(o + 0x40) = *(AmsM *)(*(u8 **)(*(u8 **)(o + 0x130) + 0x90) + 0x70);
+    AMS_DIV8(*(f32 *)(o + 0x70));
+    AMS_DIV8(*(f32 *)(o + 0x74));
+    AMS_DIV8(*(f32 *)(o + 0x78));
+    if (*(u8 *)(*(u8 **)(*(u8 **)(*(u8 **)(o + 0x130) + 0x90) + 0x10) + 0xCC) & 2) {
+        *(f32 *)(o + 0x60) = -*(f32 *)(o + 0x60);
+        *(f32 *)(o + 0x64) = -*(f32 *)(o + 0x64);
+        *(f32 *)(o + 0x68) = -*(f32 *)(o + 0x68);
+        *(f32 *)(o + 0x40) = -*(f32 *)(o + 0x40);
+        *(f32 *)(o + 0x44) = -*(f32 *)(o + 0x44);
+        *(f32 *)(o + 0x48) = -*(f32 *)(o + 0x48);
+    }
+    *(f32 *)(o + 0x8C) = -*(f32 *)(o + 0x60);
+    *(f32 *)(o + 0x90) = -*(f32 *)(o + 0x64);
+    *(f32 *)(o + 0x94) = -*(f32 *)(o + 0x68);
+    return 1;
+}
 
 void ai_decay_timer(s32 *p) {
     s32 i = *p & 0xFFFFFF;
