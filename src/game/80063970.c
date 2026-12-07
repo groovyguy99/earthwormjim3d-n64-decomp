@@ -1337,7 +1337,56 @@ void levobj_61_proximity_b(LvObjP *o, u8 init, s32 a2, u8 *pl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5C_enemy_spawner);
+typedef struct { u8 p0[2]; u16 kind; u8 p4[4]; u16 st; u8 pA[4]; s16 trig; } L5cD;
+void levobj_5C_enemy_spawner(u8 *o, u8 init) {
+    LssF p[3];
+    f32 v[3];
+    s32 i;
+    s32 id;
+    s32 n;
+
+    if (init) return;
+    if ((*(L5cD **)(o + 0x1C))->st == 2) return;
+    if ((*(L5cD **)(o + 0x1C))->st == 0) {
+        *(u16 *)(o + 0xC8) |= 7;
+        (*(L5cD **)(o + 0x1C))->st++;
+    }
+    if (!(u8)((s32 (*)(u8 *))levobj_collide_box)(o)) return;
+    if ((*(L5cD **)(o + 0x1C))->trig >= 0) {
+        trigger_fire((u8 *)D_800AF154 + 0x174, (*(L5cD **)(o + 0x1C))->trig, 1, D_800AF154);
+    }
+    p[0].f = *(f32 *)(o + 0xA0);
+    p[1].f = *(f32 *)(o + 0xA4);
+    p[2].f = *(f32 *)(o + 0xA8);
+    LSS_DIV8(p[0]);
+    LSS_DIV8(p[1]);
+    LSS_DIV8(p[2]);
+    obj_spawn_reward(o, 10);
+    ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, *(f32 *)(o + 0x24) * 0.25f, 0, 0);
+    n = 6;
+    sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, 0, 3);
+    for (i = 0; i < n; i++) {
+        v[0] = ((f32 (*)(void))rand_signed_float)();
+        v[2] = ((f32 (*)(void))rand_signed_float)();
+        v[1] = ((f32 (*)(void))rand_signed_float)() + 2.0f;
+        switch ((*(L5cD **)(o + 0x1C))->kind) {
+        case 0:
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0C610809, (rand_byte() & 0x1F) + 20, p, 0.6f, v, 0);
+            break;
+        case 1:
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0C810809, (rand_byte() & 0x1F) + 20, p, 1.3f, v, 0);
+            break;
+        case 2:
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0C810809, (rand_byte() & 0x1F) + 20, p, 1.3f, v, 0);
+            break;
+        default:
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0C800809, (rand_byte() & 0x1F) + 20, p, 1.3f, v, 0);
+            break;
+        }
+    }
+    (*(L5cD **)(o + 0x1C))->st++;
+    *(u16 *)(o + 0xC8) &= ~7;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_32_rail_ride);
 
