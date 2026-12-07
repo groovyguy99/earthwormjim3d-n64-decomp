@@ -21,7 +21,7 @@ typedef struct { u8 pad[0x2C]; LTSlot slot[6]; } LTEnt;
 
 void segment_addr_c();
 
-extern void spline_eval();
+void spline_eval(f32, f32, f32, f32 *, f32 *, f32 *);
 M2C_UNK music_stream_init(M2C_UNK *);                   /* extern */
 M2C_UNK music_stream_play();
 s32 dialog_is_open(u8 *);                            /* extern */
@@ -199,7 +199,44 @@ extern M2C_UNK D_C95DD0;
 extern M2C_UNK D_CA8770;
 extern M2C_UNK D_CACD00;
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval);
+void spline_eval(f32 r, f32 g, f32 b, f32 *h, f32 *s, f32 *v) {
+    f32 max = 0.0f;
+    f32 min = max;
+    f32 d;
+
+    if ((r >= g) & (r >= b)) {
+        max = r;
+    } else if ((g >= r) & (g >= b)) {
+        max = g;
+    } else if ((b >= r) & (b >= g)) {
+        max = b;
+    }
+    if ((r <= g) & (r <= b)) {
+        min = r;
+    } else if ((g <= r) & (g <= b)) {
+        min = g;
+    } else if ((b <= r) & (b <= g)) {
+        min = b;
+    }
+    *v = max;
+    *s = (max != 0.0f) ? (max - min) / max : 0.0f;
+    if (*s == 0.0f) {
+        *h = 0.0f;
+        return;
+    }
+    d = max - min;
+    if (r == max) {
+        *h = (g - b) / d;
+    } else if (g == max) {
+        *h = (b - r) / d + 2.0f;
+    } else {
+        *h = (r - g) / d + 4.0f;
+    }
+    *h *= 60.0f;
+    if (*h < 0.0f) {
+        *h += 360.0f;
+    }
+}
 
 f64 floor(f64);
 void spline_eval_floor(f32 h, f32 s, f32 v, f32 *r, f32 *g, f32 *b) {
