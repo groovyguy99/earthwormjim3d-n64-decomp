@@ -150,7 +150,48 @@ INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_pivot_reduce);
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx3_invert_partial);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx_find_pivot);
+s32 mtx_find_pivot(f32 m[4][4], f32 *v, f32 *s, s32 *piv) {
+    s32 i;
+    s32 j;
+    f32 mx, mn, t;
+
+    *piv = -1;
+    if ((m[3][3] >= 0.0f ? m[3][3] : -m[3][3]) < 1e-8) {
+        mx = 0.0f;
+        for (i = 0; i < 4; i++) {
+            if (mx < m[i][3]) {
+                *piv = i;
+                mx = m[i][3];
+            } else if (m[i][3] < -mx) {
+                *piv = i;
+                mx = -m[i][3];
+            }
+        }
+        if (*piv < 0) {
+            return 0;
+        }
+        for (j = 0; j < 4; j++) {
+            t = m[3][j];
+            m[3][j] = m[*piv][j];
+            m[*piv][j] = t;
+        }
+    }
+    v[0] = -m[0][3];
+    v[1] = -m[1][3];
+    v[2] = -m[2][3];
+    *s = 1.0 / m[3][3];
+    m[0][3] = m[1][3] = m[2][3] = 0.0f;
+    m[3][3] = 1.0f;
+    m[3][0] *= *s;
+    m[3][1] *= *s;
+    m[3][2] *= *s;
+    for (i = 0; i < 3; i++) {
+        m[0][i] += v[0] * m[3][i];
+        m[1][i] += v[1] * m[3][i];
+        m[2][i] += v[2] * m[3][i];
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx4_invert);
 
