@@ -131,7 +131,55 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_init);
+typedef struct { void *next; void *cd; s32 (*h)(); } SniP;
+extern SniP sni_pl __asm__("D_800CB190");
+typedef struct { s16 pri; s16 bus; u8 pitch; } SniVc;
+void snd_init(s32 *c) {
+    s32 i;
+    SniVc vc;
+
+    { s32 x = c[0x10]; s32 y = c[0]; D_800D8F78 = x; D_800E1AA4 = y; }
+    D_800CB1A4 = c[1] + 4;
+    if (D_80000300 == 0) D_800CB1B4 = 50; else D_800CB1B4 = 60;
+    D_800CB1B8 = 1000000 / D_800CB1B4;
+    amHeapInit(c[4], c[5]);
+    amGetOutputRate(c[2]);
+    D_800CB1A8 = amMalloc((D_800CB1A4 - 4) * 0x1C);
+    D_800CB1AC = (SndVoice *)amMalloc(D_800CB1A4 * 0x13C);
+    D_800CB1B0 = (s8 *)D_800CB1AC + 0x4F0;
+    snd_cmdq_init(c[9]);
+    D_800CB1C8 = NULL;
+    D_800CB1CC = NULL;
+    if (c[6] != 0 && c[7] != 0) {
+        ((void (*)(s32, s32))snd_load_bank)(c[6], c[7]);
+    }
+    D_800CB1DC = NULL;
+    D_800CB1D8 = NULL;
+    if (c[8] != 0) {
+        snd_set_seq_table((void *)c[8]);
+    }
+    D_800CB1E0 = NULL;
+    D_800CB1D4 = 2;
+    amCreateAudioMgr(c, D_800CB1B4, 2);
+    snd_set_master_volume(3, 0x7FFF);
+    D_800CB1C0 = 1;
+    D_800CB1C4 = 0x12345678;
+    sni_pl.next = NULL;
+    sni_pl.h = snd_update;
+    sni_pl.cd = &sni_pl;
+    alEvtqNextEvent(&D_800E83A0, (void *)&sni_pl);
+    for (i = 0; i < D_800CB1A4; i++) {
+        ((u8 *)D_800CB1AC)[i * 0x13C + 0xC9] = 0;
+        ((void (*)(void *))snd_channel_reset)((u8 *)D_800CB1AC + i * 0x13C);
+        vc.pitch = 0;
+        vc.pri = c[3];
+        vc.bus = 0;
+        if (i >= 4) {
+            alSynAllocVoice(&D_800E83A0, (u8 *)D_800CB1A8 + (i - 4) * 0x1C, (s16 *)&vc);
+        }
+    }
+    amHeapUsed();
+}
 
 void snd_set_master_volume(s32 arg0, u16 arg1) {
     if (arg0 & 1) {
