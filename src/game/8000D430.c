@@ -188,7 +188,48 @@ s32 camera_dist_curve_c(s32 n, f32 v) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_collision);
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_build_view);
+void camera_build_view(s32 arg0, f32 *in, u8 *c) {
+    f32 sx, sy, v, co, si;
+    f32 d[3];
+    f32 k = 0.1f;
+    f32 dt;
+
+    sx = in[2] * k;
+    sy = -in[3] * k;
+    if (__builtin_fabs(sx) * 3.0 < __builtin_fabs(sy)) {
+        sx = 0.0f;
+    } else if (__builtin_fabs(sy) * 3.0 < __builtin_fabs(sx)) {
+        sy = 0.0f;
+    }
+    *(f32 *)(c + 0x4CC) += sy * 0.1f;
+    if (__builtin_fabs(*(f32 *)(c + 0x4CC)) >= __builtin_fabs(sy)) {
+        *(f32 *)(c + 0x4CC) = sy;
+    }
+    *(f32 *)(c + 0x4D0) += sx * 0.1f;
+    if (__builtin_fabs(*(f32 *)(c + 0x4D0)) >= __builtin_fabs(sx)) {
+        *(f32 *)(c + 0x4D0) = sx;
+    }
+    dt = D_800AF164;
+    *(f32 *)(c + 0x4D4) += *(f32 *)(c + 0x4CC) * dt;
+    *(f32 *)(c + 0x4D8) += *(f32 *)(c + 0x4D0) * dt;
+    v = *(f32 *)(c + 0x4D4);
+    if (1.1344640f < v) {
+        v = 1.1344640f;
+    } else if (v < -1.0471976f) {
+        v = -1.0471976f;
+    }
+    *(f32 *)(c + 0x4D4) = v;
+    co = cos_deg_table(*(f32 *)(c + 0x4D8));
+    si = ((f32 (*)(f32))sin_deg_table)(*(f32 *)(c + 0x4D8));
+    d[0] = co * *(f32 *)(c + 0x4A8) + si * *(f32 *)(c + 0x4B0);
+    d[1] = *(f32 *)(c + 0x4AC);
+    d[2] = -(si * *(f32 *)(c + 0x4A8)) + co * *(f32 *)(c + 0x4B0);
+    ((void (*)(f32 *))vec3_normalize)(d);
+    *(f32 *)(c + 0x4B4) = d[0];
+    *(f32 *)(c + 0x4B8) = tan(*(f32 *)(c + 0x4D4));
+    *(f32 *)(c + 0x4BC) = d[2];
+    ((void (*)(f32 *))vec3_normalize)((f32 *)(c + 0x4B4));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_compute_lookat);
 
