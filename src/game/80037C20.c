@@ -46,7 +46,64 @@ extern f32 D_800AF164;
 extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
 extern M2C_UNK D_800E9B10;
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_target);
+typedef struct { u8 anim; u8 len; u8 p2[22]; } CftSt;
+extern CftSt cft_st[] __asm__("D_800BCDF0");
+void camera_follow_target(u8 *p) {
+    s32 lim;
+
+    if (D_800E0534 > 0) {
+    switch (D_800E0534) {
+    case 1:
+        player_set_state(0x16, p);
+        break;
+    case 2:
+        break;
+    case 3:
+    case 4:
+        *(f32 *)(p + 0x34) -= 2.5f;
+        break;
+    }
+    } else {
+        *(s32 *)(p + 0xF4) = 0;
+        return;
+    }
+    if (*(s32 *)(p + 0xFC) != 0) {
+        *(s32 *)(p + 0xFC) = 0;
+    }
+    if (D_800A6EF8 != 0 && D_800E0534 != 3) {
+        D_800A6EF0 = 0;
+        *(u16 *)(p + 0xCA) = 0;
+        D_800A6EF8 = 0;
+    } else {
+        D_800A6EFC += D_800AF164;
+        if (D_800A6EFC > 1.0f) {
+            D_800A6EF0++;
+            if (D_800E0534 != 3 && D_800A6EF4 == 0) {
+                player_ride_start(p);
+            }
+            D_800A6EFC -= 1.0f;
+        }
+    }
+    if (!(*(u16 *)(p + 0xCA) < cft_st[*(u16 *)(p + 0xC8)].len - 1)) {
+        D_800A6EF4 = 1;
+    }
+    if (*(s32 *)(p + 0x100) == 0) {
+        lim = cft_st[*(u16 *)(p + 0xC8)].len + 100;
+    } else {
+        lim = cft_st[*(u16 *)(p + 0xC8)].len + 40;
+    }
+    if (lim < D_800A6EF0) {
+        p[0x2D0] = 1;
+        D_800E0534 = 0;
+        D_800A6EF0 = 0;
+        D_800A6EF4 = 0;
+        player_die(p, -1);
+        player_set_state(3, p);
+        *(s32 *)(p + 0x2F0) = 0;
+        D_800A6EF8 = 1;
+    }
+    player_ride_input(p);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_update);
 
