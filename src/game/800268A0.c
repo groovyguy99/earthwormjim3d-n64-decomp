@@ -72,7 +72,7 @@ M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
 f32 sqrtf(f32, f32, s32, s16, s16, void *); /* extern */
 M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);     /* extern */
 f64 sqrt(f64, void **);                    /* extern */
-s32 player_set_velocity(u8 arg0, s32 arg1, void ***arg2); /* static */
+s32 player_set_velocity(s32, u8);
 void player_get_anim_state(s16 arg0);                       /* static */
 void player_fire_weapon();                               /* static */
 f32 collision_test_sphere(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3, M2C_UNK); /* static */
@@ -160,7 +160,64 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_check_ground);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_air);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_set_velocity);
+typedef struct { f32 x, y, z; } PsvV;
+typedef struct { PsvV p; PsvV v; u8 *obj; u8 kind; u8 slot; u8 pad[2]; } PsvE;
+typedef struct { PsvV pos; u8 p0C[0x24]; u8 cnt; u8 c2; u8 p32[0x1A]; } PsvS;
+typedef struct { u8 p0[8]; u16 n; u16 pad; PsvE e[110]; PsvS s[1]; } PsvP;
+#define PSV_P (*(PsvP **)((u8 *)D_800AF148 + 0x48C))
+
+s32 player_set_velocity(s32 slot, u8 tag) {
+    s32 i;
+    s32 found = -1;
+    PsvE *e;
+    PsvV v;
+
+    for (i = 0; i < PSV_P->n; i++) {
+        PsvP *ps = PSV_P;
+        if (ps->e[i].slot == slot + 1 && ps->e[i].kind == tag) {
+            found = i;
+            i = ps->n;
+        }
+    }
+    if (found == -1) {
+        return 0;
+    }
+    e = &PSV_P->e[found];
+    e->slot = 0;
+    switch (e->kind) {
+        case 0:
+            PSV_P->s[slot].cnt--;
+            v = PSV_P->s[slot].pos;
+            v.y += 8.0f;
+            e->p = v;
+            v.x = ((f32 (*)(void))rand_signed_float)();
+            v.y = 3.0f;
+            v.z = ((f32 (*)(void))rand_signed_float)();
+            ((void (*)(PsvV *))vec3_normalize)(&v);
+            v.x *= 5.0f;
+            v.z *= 5.0f;
+            e->v = v;
+            e->slot = 3;
+            break;
+        case 1: {
+            u8 *pl = (u8 *)D_800AF148;
+            *(u16 *)(e->obj + 0xC8) |= 1;
+            (*(PsvP **)(pl + 0x48C))->s[slot].c2--;
+        }
+            break;
+        case 2:
+            *(u16 *)(e->obj + 0xC8) |= 1;
+            break;
+        case 4:
+            v = PSV_P->s[slot].pos;
+            v.y += 9.0f;
+            e->p = v;
+            e->v.y = 2.0f;
+            e->kind = 3;
+            break;
+    }
+    return 1;
+}
 
 typedef union { f32 f; u16 h[2]; } PmsF;
 typedef struct { s32 a, b, c; } PmsV;
