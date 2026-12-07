@@ -267,7 +267,38 @@ void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_trail);
+
+typedef struct { f32 v[3]; } OstV;
+void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
+    f32 d[3];
+    u8 *o;
+    f32 len;
+    f32 s;
+
+    d[0] = from[0] - to[0];
+    d[1] = from[1] - to[1];
+    d[2] = from[2] - to[2];
+    if (__builtin_fabs(d[0]) + __builtin_fabs(d[2]) < 0.5) {
+        return;
+    }
+    o = obj_spawn((id << 21) | 0xC04D0, (((s32 (*)(void))rand_byte)() & 0x1F) + 0x1E, from, 0.6f, 0, 0);
+    *(s16 *)(o + 0x54) = 0x14;
+    ((void (*)(f32 *, f32 *))mtxf_look_dir)((f32 *)(o + 4), d);
+    len = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    if (len < 5.0f) {
+        len = 5.0f;
+    }
+    s = len * 0.3f;
+    *(f32 *)(o + 0x24) *= s;
+    *(f32 *)(o + 0x28) *= s;
+    *(f32 *)(o + 0x2C) *= s;
+    d[0] /= len;
+    d[1] /= len;
+    d[2] /= len;
+    ((void (*)(f32 *, f32, OstV))vec3_from_angle)((f32 *)(o + 0x60), rand_signed_float(), *(OstV *)d);
+    ((void (*)(f32 *, f32 *, f32 *))mtxf_mul)((f32 *)(o + 4), (f32 *)(o + 0x60), (f32 *)(o + 4));
+    ((void (*)(f32 *, f32, OstV))vec3_from_angle)((f32 *)(o + 0x60), rand_signed_float() * 0.03f + 0.05f, *(OstV *)d);
+}
 
 void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
 
