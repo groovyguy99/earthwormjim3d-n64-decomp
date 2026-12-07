@@ -1145,9 +1145,44 @@ void levobj_60_rotating_platform(u8 *o) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4A_platform_path);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4B_npc_question);
+typedef struct { u16 type; u16 x2; u16 x4; u16 dist; u16 out; u16 idx; u16 c; s16 trig; s16 t2; } L4bD;
+#define L4B_D (*(L4bD **)(o + 0x1C))
+#define L4B_F(i) ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(i) * 8])
+void levobj_4B_npc_question(u8 *o, s32 init, s32 a2, u8 *pl) {
+    f32 v[3];
+    u16 tbl[18] = { 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3 };
+    f32 dist;
+    u16 n;
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C20);
+    if (L4B_D->trig < 0 || L4B_F(L4B_D->trig) == 1) {
+        if (L4B_D->dist == 0) {
+            L4B_D->dist = 30;
+        }
+        v[0] = *(f32 *)(o + 0xA0) / 8.0f - *(f32 *)(pl + 0x30);
+        v[1] = *(f32 *)(o + 0xA4) / 8.0f - *(f32 *)(pl + 0x34);
+        v[2] = *(f32 *)(o + 0xA8) / 8.0f - *(f32 *)(pl + 0x38);
+        dist = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+        dist = __builtin_fsqrt(dist);
+        if (dist <= L4B_D->dist) {
+            n = L4B_D->x2;
+            if (L4B_D->c == 1 && L4B_D->x4 != 0) {
+                n = L4B_D->x4;
+            }
+            if (L4B_D->type == 0x3D && L4B_D->c == 0) {
+                dialog_show((u16)(n - 1), (u8)L4B_D->c, &L4B_D->c, L4B_D->t2, -1);
+            } else {
+                dialog_show_choice((u16)(n - 1), *((u8 *)&L4B_D->c + 1), &L4B_D->c, L4B_D->t2, -1);
+            }
+        }
+        if ((L4B_D->t2 >= 0 && L4B_F(L4B_D->t2) == 1)
+            || ((u8 (*)(void))dialog_is_open)() != 0
+            || ++L4B_D->idx == 18) {
+            L4B_D->idx = 0;
+        }
+    }
+    L4B_D->out = tbl[L4B_D->idx];
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4C_swaying);
 
