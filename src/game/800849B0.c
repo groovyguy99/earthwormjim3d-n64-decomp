@@ -388,7 +388,81 @@ INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3808);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", player_spawn_at);
+typedef union { f32 f; u16 h[2]; } PsaF;
+typedef struct { PsaF x, y, z; } PsaV;
+#define PSA_DIV8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F); }
+#define PSA_CU ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)
+extern u8 psa_cam[] __asm__("D_800E9AC8");
+void player_spawn_at(u8 *s)
+{
+    PsaV p;
+    u8 *c;
+    u8 *pl;
+    f32 f, v;
+    s32 *cp;
+
+    if (s == NULL) return;
+    {
+    f32 x, y, z;
+    p.x.f = x = *(f32 *)(s + 0xA0);
+    p.y.f = y = *(f32 *)(s + 0xA4);
+    p.z.f = z = *(f32 *)(s + 0xA8);
+    if (x != 0.0f) p.x.h[0] = ((p.x.h[0] & 0xFF80) - 0x180) | (p.x.h[0] & 0x7F);
+    if (y != 0.0f) p.y.h[0] = ((p.y.h[0] & 0xFF80) - 0x180) | (p.y.h[0] & 0x7F);
+    if (z != 0.0f) p.z.h[0] = ((p.z.h[0] & 0xFF80) - 0x180) | (p.z.h[0] & 0x7F);
+    }
+    D_800E9CA0 = -1;
+    cp = &D_800E9CA4;
+    *cp = -1;
+    D_800E9CE8 = 0.0f;
+    ((void (*)(void *, s32))collision_find_floor)(&p, 1);
+    if (*(s32 *)s != 0) D_800E9C90 = *(s32 *)s + 2;
+    D_800E9C94 = 0;
+    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34), *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
+    D_800E9CAC = 1.0f;
+    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34), *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
+    pl = D_800AF148;
+    *(f32 *)(pl + 0x358) = *(f32 *)(s + 0xA0) / 8.0f;
+    *(f32 *)(pl + 0x35C) = *(f32 *)(pl + 0x34) = *(s16 *)(s + 0xB2) / 8 + 1.0f;
+    *(f32 *)(pl + 0x360) = *(f32 *)(s + 0xA8) / 8.0f;
+    ((void (*)(s32, void *))player_set_state)(3, pl);
+    c = *(u8 **)(s + 0xC);
+    if (c[0x18] != 0xFF) {
+        if (c[2] & 8) {
+            if ((s8)c[0x18] != music_pause()) {
+                s32 m = osSetIntMask(1);
+                music_stop();
+                music_play_level((*(u8 **)(s + 0xC))[0x18]);
+                osSetIntMask(m);
+            }
+            v = (*(u8 **)(s + 0xC))[0x19];
+            f = v == 0.0f ? 0.0f : v == 1.0f ? 1.0f : v == 2.0f ? 0.7f : v == 3.0f ? 0.4f : 0.0f;
+            ((void (*)(f32, s32))music_fade_in)(f, 0);
+            sfx_set_fx_type((*(u8 **)(s + 0xC))[0x1A]);
+        }
+        ((void (*)(f32, s32))music_fade_out)(1.0f, 25);
+    }
+    D_800E03E0 = 0;
+    if (*(u8 **)(s + 0xC) != NULL) {
+        s16 t = *(s16 *)(*(u8 **)(s + 0xC) + 8);
+        if (t != 1 && t != 16) {
+            if (t == 20) goto main;
+            if (t == 4) return;
+        } else goto main;
+    }
+    camera_apply_shake(15, 2, 1);
+    return;
+main:
+    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) == 16) D_800E03E0 = 30;
+    else D_800E03E0 = 15;
+    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) camera_apply_shake(D_800E03E0, 2, 0);
+    D_800E03D4 = -*(f32 *)(s + 0x90);
+    D_800E03DC = -*(f32 *)(s + 0x98);
+    ((u8 *)D_800AF148)[0x328] = 0;
+    *(f32 *)((u8 *)D_800AF148 + 0x2C8) = 2.0f;
+    *(s32 *)((u8 *)D_800AF148 + 0x2F0) = 0;
+    memset((u8 *)D_800AF148 + 0x430, 0, 12);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_restart);
 
