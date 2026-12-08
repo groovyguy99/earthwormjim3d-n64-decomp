@@ -1366,7 +1366,7 @@ s32 snd_find_free_channel(s32 *bank, s32 id) {
     return id % (D_800CB1A4 - 4) + 4;
 }
 
-void snd_reloc_offsets(s32 *arg0, s32 arg1, s32 arg2) {
+inline void snd_reloc_offsets(s32 *arg0, s32 arg1, s32 arg2) {
     s32 pad;
     s32 temp;
     s32 i;

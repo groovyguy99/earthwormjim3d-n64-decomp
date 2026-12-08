@@ -84,7 +84,7 @@ M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);                      /* extern */
 void *heap_reserve();
 s32 heap_reserve_aligned(s32);                                                               /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, s32);                                                    /* extern */
-M2C_UNK vec3_normalize(f32 *, f32, f32 *, M2C_UNK);                                          /* extern */
+f32 vec3_normalize(f32 *);
 M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *);                                      /* extern */
 M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);                                                  /* extern */
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                                                          /* extern */
