@@ -215,7 +215,33 @@ void *model_table_lookup(u16 id) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_type_info);
+extern u8 D_1C1E70_end;
+extern u8 D_3B38A0_end;
+extern u8 D_3B38A0_b;
+void asset_type_info(u32 type, u32 *ps, u32 *pe)
+{
+    u32 start, end;
+
+    switch (type) {
+    case 0: start = (u32)&D_11B3E0; end = (u32)&D_16B1C0; break;
+    case 0x5800: start = (u32)&D_16B1C0; end = (u32)&D_1C1E70; break;
+    case 0x800: start = (u32)&D_1C1E70; end = (u32)&D_1C1E70_end; break;
+    case 0x1000: start = (u32)&D_1C1E70; end = (u32)&D_206D20; break;
+    case 0x1800: start = (u32)&D_206D20; end = (u32)&D_268CF0; break;
+    case 0x2000: start = (u32)&D_268CF0; end = (u32)&D_34C600; break;
+    case 0x2800: start = (u32)&D_34C600; end = (u32)&D_3955E0; break;
+    case 0x3000: start = (u32)&D_3955E0; end = (u32)&D_3B38A0; break;
+    case 0x3800: start = (u32)&D_3B38A0; end = (u32)&D_3B38A0_end; break;
+    case 0x4000: start = (u32)&D_3B38A0_b; end = (u32)&D_3B38A0_end; break;
+    case 0x5000: start = (u32)&D_3B38A0; end = (u32)&D_4D3B90; break;
+    case 0x4800: start = (u32)&D_4D3B90; end = (u32)&D_5154B0; break;
+    case 1: start = (u32)&D_C4E90; end = (u32)&D_CD2F0; break;
+    case 2: start = (u32)&D_CD2F0; end = (u32)&D_E6C40; break;
+    default: end = 0; start = 0; break;
+    }
+    if (ps != NULL) *ps = start;
+    if (pe != NULL) *pe = end;
+}
 
 s32 objscript_load(u8 *buf, u32 type) {
     u32 start, end;
@@ -284,7 +310,7 @@ s32 objscript_load(u8 *buf, u32 type) {
 
 typedef struct { u32 size; void *data; } AssetEnt;
 void *asset_table_lookup(u16);
-void asset_type_info(s32, u32 *, u32 *);
+void asset_type_info(u32, u32 *, u32 *);
 typedef struct { u32 size; void *data; u8 w; u8 h; u8 flags; } AlEnt;
 AlEnt *asset_load(u16 id, void *keep) {
     AlEnt *e = ((AlEnt *(*)(u16))asset_table_lookup)(id);
