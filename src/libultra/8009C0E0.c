@@ -1,14 +1,14 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);          /* extern */
-M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK);      /* extern */
-M2C_UNK __rmonExecute(M2C_UNK *);                         /* extern */
-extern M2C_UNK D_800CDF60;
-extern M2C_UNK D_800CDF78;
-extern M2C_UNK *D_800D2798;
-extern M2C_UNK D_800E0560;
+void osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
+void osSetEventMesg(s32, OSMesgQueue *, OSMesg);
+s32 __rmonExecute(void *);
+extern OSMesgQueue D_800CDF60; /* rmon IO queue */
+extern OSMesg D_800CDF78;
+extern u8 *D_800D2798;   /* __osRdb_DbgRead_Buf */
+extern u8 D_800E0560[];  /* rmon debug command buffer */
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __osSetFpcCsr);
 
@@ -41,4 +41,20 @@ void __rmonIOputw(u32 word) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __rmonIOhandler);
+void __rmonIOhandler(void *arg) {
+    s32 countdown;
+    u8 messageBuf[8];
+
+    osCreateMesgQueue(&D_800CDF60, &D_800CDF78, 1);
+    osSetEventMesg(20, &D_800CDF60, (OSMesg)0); /* RDB debug read done */
+    D_800D2798 = D_800E0560;
+    for (;;) {
+        osRecvMesg(&D_800CDF60, NULL, 1);
+        __rmonExecute(D_800E0560);
+        D_800D2798 = D_800E0560;
+        countdown = 0;
+        while (countdown <= 0) {
+            countdown += __osRdbSend(messageBuf, 1, 11);
+        }
+    }
+}

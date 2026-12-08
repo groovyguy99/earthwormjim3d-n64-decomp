@@ -1,10 +1,35 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK __rmonSendHeader(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-extern M2C_UNK D_800B0CD0;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E720", __rmonExecute);
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 code;
+    /* 0x05 */ u8 type;
+    /* 0x06 */ s16 error;
+    /* 0x08 */ u8 rev;
+    /* 0x09 */ u8 method;
+    /* 0x0A */ u8 pad[2];
+} KKHeader;
+
+void __rmonSendHeader(KKHeader *, u32, s32);
+extern s32 (*D_800B0CD0[53])(KKHeader *); /* rmon command dispatch table */
+
+s32 __rmonExecute(KKHeader *request) {
+    s32 retval;
+    KKHeader reply;
+
+    if (request->code >= ARRAY_COUNT(D_800B0CD0)) {
+        return -1;
+    }
+    retval = D_800B0CD0[request->code](request);
+    if (retval < 0) {
+        reply.code = request->code;
+        reply.error = retval;
+        __rmonSendHeader(&reply, sizeof(reply), 1);
+    }
+    return retval;
+}
 
 s32 __rmonSetSingleStep(void) {
     return -1;
