@@ -367,7 +367,72 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", model_instance_build);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_model_setup);
+void backdrop_draw_tile();
+typedef struct { f32 m[4][4]; } OmsM;
+#define OMS_RA ((void (*)(f32, s32, void *))mtxf_rotate_axis)
+void obj_model_setup(GfxW **gp, u8 *o, u16 id, u16 id2, f32 sc, u8 shade)
+{
+    GfxW *g;
+    OmsM m;
+    OmsM r;
+
+    ((void *(*)(u16, s32))asset_load_persistent)(id, 0);
+    if (id2 != 0) {
+        if (id2 != 0xFFFF) {
+            void *h = ((void *(*)(u16, s32))asset_load_persistent)(id2, 0);
+            g = *gp;
+            GW(g++, 0xBA001301, 0);
+            GW(g++, 0xBA001402, 0x200000);
+            *gp = g;
+            backdrop_draw_tile(gp, h, 0, 0, 1);
+        }
+    } else {
+        GfxW *g2 = *gp;
+        GW(g2++, 0xBA001402, 0x300000);
+        GW(g2++, 0xF7000000, 0);
+        GW(g2++, 0xF6000000 | (((D_800AF142 - 1) & 0x3FF) << 14) | (((D_800AF144 - 1) & 0x3FF) << 2), 0);
+        *gp = g2;
+    }
+    g = *gp;
+    GW(g++, 0xBA001402, 0);
+    GW(g++, 0xB6000000, 0x20005);
+    GW(g++, 0xBA001301, 0x80000);
+    GW(g++, 0xB9000002, 0);
+    GW(g++, 0x1030040, (u32)&D_E9AC8);
+    if (o[0xCC]) {
+        model_instance_build(o, id);
+        o[0xCC] = 0;
+    }
+    if (o[0xD4]) {
+        m = *(OmsM *)&D_800AF1C0;
+        m.m[0][0] *= sc;
+        m.m[1][1] *= sc;
+        m.m[2][2] *= sc;
+        m.m[3][0] = *(u8 *)(*(u8 **)(o + 0x88) + 8) * sc;
+        m.m[3][1] = -((f32)*(u8 *)(*(u8 **)(o + 0x88) + 9) - 0.5f) * sc;
+        m.m[3][2] = -379.0f;
+        OMS_RA(*(f32 *)(o + 0xD0), 2, &r);
+        mtxf_mul((f32 *)(o + 0x8C), (f32 *)&m, (f32 *)&r);
+    } else {
+        OMS_RA(*(f32 *)(o + 0xD0), 2, o + 0x8C);
+        if (*(f32 *)(o + 0xD0) <= 0.0f) {
+            *(f32 *)(o + 0xBC) = 160.0f;
+            *(f32 *)(o + 0xC0) = sc + -119.5f;
+            *(f32 *)(o + 0xC4) = -379.0f;
+        } else {
+            *(f32 *)(o + 0xBC) = cos_deg_table(*(f32 *)(o + 0xD0)) * 320.0f + -160.0f;
+            *(f32 *)(o + 0xC0) = sc + -119.5f + sin_deg_table(*(f32 *)(o + 0xD0)) * 320.0f;
+            *(f32 *)(o + 0xC4) = -379.0f;
+        }
+    }
+    *(f32 *)(o + 0x8C) = -*(f32 *)(o + 0x8C);
+    *(f32 *)(o + 0x90) = -*(f32 *)(o + 0x90);
+    *(f32 *)(o + 0x94) = -*(f32 *)(o + 0x94);
+    guMtxF2L(o + 0x8C, o);
+    GW(g++, 0xFB000000, (shade << 24) | (shade << 16) | (shade << 8) | 0xFF);
+    GW(g++, 0x6000000, *(u32 *)(o + 0x84));
+    *gp = g;
+}
 
 void enemy_ai_dispatch(void *arg0) {
     f32 **temp_a0;
