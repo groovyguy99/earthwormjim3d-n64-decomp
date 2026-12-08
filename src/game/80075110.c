@@ -25,6 +25,7 @@ M2C_UNK obj_apply_impulse(s32);                         /* extern */
 s32 obj_push_from_player(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
 s32 obj_collide_update(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
+void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 s32 hud_clear_message(M2C_UNK);                         /* extern */
 M2C_UNK player_get_flag(f32 *, M2C_UNK);              /* extern */
 s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
@@ -198,7 +199,7 @@ void obj_spawn_at(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     v[0] = arg0[13];
     v[1] = arg0[14];
     v[2] = arg0[15];
-    obj_spawn(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
+    ((void *(*)(s32, s32, f32 *, s32, s32, s32))obj_spawn)(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2D90);
@@ -291,7 +292,7 @@ void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx)
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
-void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
+void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 #define OCS_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
 void obj_spawn_chunks(u8 *o) {
     f32 v[3];
@@ -320,7 +321,7 @@ void obj_spawn_chunks(u8 *o) {
     }
 }
 
-void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
+void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
     f32 v[3];
     s32 i;
@@ -330,7 +331,7 @@ void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
         v[0] = rand_signed_float() * 0.5f * scale;
         v[1] = (rand_signed_float() * 0.5f + 0.8f) * scale;
         v[2] = rand_signed_float() * 0.5f * scale;
-        *(s16 *)((u8 *)obj_spawn(id2, 0x32, pos, (rand_signed_float() * 0.5f + 0.2f) * scale, (s32)v, 0) + 0x5C) = scale * 10.0f;
+        *(s16 *)((u8 *)obj_spawn(id2, 0x32, pos, (rand_signed_float() * 0.5f + 0.2f) * scale, (void *)v, 0) + 0x5C) = scale * 10.0f;
     }
 }
 
@@ -367,7 +368,7 @@ void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
     ((void (*)(f32 *, f32, OstV))vec3_from_angle)((f32 *)(o + 0x60), rand_signed_float() * 0.03f + 0.05f, *(OstV *)d);
 }
 
-void *obj_spawn(s32, s32, f32 *, f32, s32, s32);
+void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 
 typedef struct { u8 p0[4]; f32 m[4][4]; f32 x; f32 y; } ObjFV;
 void obj_face_velocity(s32 id, f32 *from, f32 *to) {
