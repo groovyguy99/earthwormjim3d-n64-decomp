@@ -1,12 +1,138 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x000 */ u8 pad[0x20];
+    /* 0x020 */ u64 gregs[25]; /* at..t9 */
+    /* 0x0E8 */ u64 gp, sp, s8, ra, lo, hi;
+    /* 0x118 */ u32 sr, pc, cause, badvaddr;
+    /* 0x128 */ u32 rcp;
+    /* 0x12C */ u32 fpcsr;
+    /* 0x130 */ u64 fpregs[16];
+} RmonThread;
+
+RmonThread *__rmonFindThread(s32);
+
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 code;
+    /* 0x05 */ u8 type;
+    /* 0x06 */ s16 error;
+    /* 0x08 */ u8 rev;
+    /* 0x09 */ u8 method;
+    /* 0x0A */ u8 pad[2];
+} KKHeader;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+} KKObjectRequest;
+
+typedef struct {
+    KKHeader header;
+    s32 tid;
+    u32 fpregs[32];
+    u32 fpcsr;
+    u32 fir;
+} KKFPregsEvent;
+
+typedef struct {
+    KKHeader header;
+    s32 tid;
+    u32 gregs[37];
+} KKGregsRequest;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+} KKObjectEvent;
+
+typedef struct {
+    KKHeader header;
+    s32 tid;
+    u32 fpregs[32];
+    u32 fpcsr;
+} KKFPregsRequest;
+
+void __rmonSendHeader(KKHeader *, u32, s32);
+void __rmonCopyWords(u32 *, u32 *, u32);
+
 INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetGRegisters);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetGRegisters);
+s32 __rmonSetGRegisters(KKHeader *req) {
+    KKGregsRequest *request = (KKGregsRequest *)req;
+    KKObjectEvent reply;
+    RmonThread *tptr;
+    u64 *tcbregptr;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetFRegisters);
+    if (req->method != 0) {
+        return -2;
+    }
+    tptr = __rmonFindThread(request->tid);
+    if (tptr == NULL) {
+        return -2;
+    }
+    for (i = 1, tcbregptr = tptr->gregs; i < 26; i++, tcbregptr++) {
+        *tcbregptr = (s32)request->gregs[i];
+    }
+    for (i = 28, tcbregptr = &tptr->gp; i < 34; i++, tcbregptr++) {
+        *tcbregptr = (s32)request->gregs[i];
+    }
+    tptr->cause = request->gregs[34];
+    tptr->pc = request->gregs[35];
+    tptr->sr = request->gregs[36];
+    reply.object = request->tid;
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetFRegisters);
+s32 __rmonGetFRegisters(KKHeader *req) {
+    KKObjectRequest *request = (KKObjectRequest *)req;
+    KKFPregsEvent reply;
+    RmonThread *tptr;
+    volatile f32 f;
+
+    if (req->method != 0) {
+        return -2;
+    }
+    f = 0.0f;
+    tptr = __rmonFindThread(request->object);
+    if (tptr == NULL) {
+        return -2;
+    }
+    __rmonCopyWords(reply.fpregs, (u32 *)tptr->fpregs, 32);
+    reply.fpcsr = tptr->fpcsr;
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    reply.tid = request->object;
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
+
+s32 __rmonSetFRegisters(KKHeader *req) {
+    KKFPregsRequest *request = (KKFPregsRequest *)req;
+    KKObjectEvent reply;
+    RmonThread *tptr;
+    volatile f32 f;
+
+    if (req->method != 0) {
+        return -2;
+    }
+    f = 0.0f;
+    tptr = __rmonFindThread(request->tid);
+    if (tptr == NULL) {
+        return -2;
+    }
+    __rmonCopyWords((u32 *)tptr->fpregs, request->fpregs, 32);
+    tptr->fpcsr = request->fpcsr;
+    reply.object = request->tid;
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", rmonGetRcpRegister);
 
@@ -18,4 +144,26 @@ INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetVRegs);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetVRegs);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetRegisterContents);
+u32 rmonGetRcpRegister(s32);
+u32 __rmonGetRegisterContents(s32 method, s32 threadNumber, s32 regNumber) {
+    u32 *regPointer;
+    RmonThread *tptr;
+
+    if (method == 0) {
+        if (regNumber >= 1 && regNumber <= 25) {
+            regNumber -= 1;
+        } else if (regNumber >= 28 && regNumber <= 31) {
+            regNumber -= 3;
+        } else {
+            return 0;
+        }
+        tptr = __rmonFindThread(threadNumber);
+        if (tptr == NULL) {
+            return 0;
+        }
+        regPointer = (u32 *)tptr->gregs;
+        regPointer += regNumber;
+        return *regPointer;
+    }
+    return rmonGetRcpRegister(regNumber);
+}
