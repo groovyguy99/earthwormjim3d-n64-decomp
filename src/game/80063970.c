@@ -289,7 +289,61 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_15_breakable);
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_00_spinner);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_01_pickup);
+typedef struct { u8 p0[2]; u16 amt; u8 p4[4]; u16 st; u8 pA[4]; s16 sw; } L01D;
+typedef struct { u8 p0[0x10]; u8 *gfx; u8 p14[8]; L01D *d; u8 p20[0x80]; f32 x, y, z; u8 pAC[0x1C]; u16 fl; } L01O;
+#define L01_SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
+void levobj_01_pickup(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    LssF p[3];
+    u8 hit;
+    s16 sw;
+
+    if (o->gfx == NULL) return;
+    switch (o->d->st) {
+    case 0:
+        o->fl = (o->fl | 3) & 0xFFFB;
+        o->d->st++;
+    case 1:
+        sw = o->d->sw;
+        hit = 0;
+        if (sw >= 0) hit = (*(u8 **)(lvl + 0x178))[sw * 8] == 1;
+        if (hit) {
+            trigger_fire((u8 *)D_800AF154 + 0x174, sw, 0, D_800AF154);
+            o->fl &= 0xFFF8;
+            p[0].f = o->x;
+            p[1].f = o->y;
+            p[2].f = o->z;
+            LSS_DIV8(p[0]);
+            LSS_DIV8(p[1]);
+            LSS_DIV8(p[2]);
+            p[1].f -= 2.0f;
+            L01_SPAWN(0x08C904AC, 1, p, 15.0f, 0, 0);
+            o->d->st++;
+        } else if (init) {
+            o->fl &= 0xFFF8;
+            ((void (*)(void *, void *))sfx_obj_stop)(&D_800D3720, o);
+            p[0].f = o->x;
+            p[1].f = o->y;
+            p[2].f = o->z;
+            sfx_play_random(1, 0, 3, 0);
+            LSS_DIV8(p[0]);
+            LSS_DIV8(p[1]);
+            LSS_DIV8(p[2]);
+            p[1].f -= 2.0f;
+            L01_SPAWN(0x08C904AC, 2, p, 15.0f, 0, 0);
+            obj_spawn_reward(o, 10);
+            player_collect_item(pl, -o->d->amt);
+            ((void (*)(void *, f32, f32, f32))player_play_sfx)(pl, 0.0f, 3.0f, 0.0f);
+            o->d->st++;
+        }
+        break;
+    case 2:
+        if (o->gfx[0xCF] == 0) {
+            o->fl |= 3;
+            o->d->st = 1;
+        }
+        break;
+    }
+}
 
 void levobj_24_nop(void) {
 }
