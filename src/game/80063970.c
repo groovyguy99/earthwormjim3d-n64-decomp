@@ -1322,7 +1322,46 @@ void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_53_debris_emitter);
+#define L53_MUL8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+#define L53_DIV8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+void levobj_53_debris_emitter(u8 *o, u8 arg1) {
+    LssF v[3];
+    f32 r, w, d, t;
+    s16 idx;
+    s32 s;
+    if (arg1 != 0) return;
+    idx = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
+    if (idx >= 0 && (*(u8 **)((u8 *)D_800AF154 + 0x178))[idx * 8] != 1) return;
+    r = rand_signed_float() + 2.0f;
+    w = ((*(s16 **)(o + 8))[0x26 / 2] - (*(s16 **)(o + 8))[0x20 / 2]) / 8 + (r + r);
+    d = ((*(s16 **)(o + 8))[0x2A / 2] - (*(s16 **)(o + 8))[0x24 / 2]) / 8 + (r + r);
+    t = (((f32 (*)(void))rand_float)() * 2) * (w + d);
+    if (t < w) {
+        v[0].f = t;
+        v[2].f = d;
+    } else if (t < w + d) {
+        v[0].f = w;
+        v[2].f = d - (t - w);
+    } else if (t < w + w + d) {
+        v[2].f = 0.0f;
+        v[0].f = w - (t - (w + d));
+    } else {
+        v[0].f = 0.0f;
+        v[2].f = t - (w + w + d);
+    }
+    v[0].f += (*(s16 **)(o + 8))[0x20 / 2] / 8 - r;
+    v[2].f += (*(s16 **)(o + 8))[0x24 / 2] / 8 - r;
+    v[1].f = (*(s16 **)(o + 8))[0x22 / 2] / 8 + r;
+    L53_MUL8(v[0]);
+    L53_MUL8(v[1]);
+    L53_MUL8(v[2]);
+    mtx_mul_vec3(v, o + 0x70, v);
+    s = (rand_byte() & 1) ? 1 : -1;
+    L53_DIV8(v[0]);
+    L53_DIV8(v[1]);
+    L53_DIV8(v[2]);
+    *(s16 *)((u8 *)((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08AD04B0, 10, v, r, 0, 0) + 0x5C) = s;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_54_pickup_c);
 
