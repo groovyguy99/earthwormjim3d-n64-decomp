@@ -110,7 +110,55 @@ INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_update);
 void draw_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_model);
+typedef union { f32 f; u16 h[2]; } OdmF;
+typedef struct { f32 m[16]; } OdmM;
+#define ODM_MUL8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F); }
+void *model_table_lookup(s32);
+void model_load(s32, s32, s32);
+void guMtxF2L();
+f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z);
+f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z);
+void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, f32 rz)
+{
+    OdmM m;
+    OdmF p[3];
+    Gfx *g;
+    u8 *md;
+    f32 a, b;
+
+    if (mtx[15] == -1.0f) return;
+    {
+    f32 x = mtx[12], y = mtx[13], z = mtx[14];
+    p[0].f = x;
+    p[1].f = y;
+    p[2].f = z;
+    if (x != 0.0f) p[0].h[0] = ((p[0].h[0] & 0xFF80) + 0x180) | (p[0].h[0] & 0x7F);
+    if (y != 0.0f) p[1].h[0] = ((p[1].h[0] & 0xFF80) + 0x180) | (p[1].h[0] & 0x7F);
+    if (z != 0.0f) p[2].h[0] = ((p[2].h[0] & 0xFF80) + 0x180) | (p[2].h[0] & 0x7F);
+    }
+    if (mtx[13] < *(f32 *)(c + 0xA4) / 8.0f - 35.0f) return;
+    a = mtxf_project_y(vm, p[0].f + rx, p[1].f, p[2].f + rz);
+    b = mtxf_project_y(vm, p[0].f - rx, p[1].f, p[2].f - rz);
+    if ((a > 1.0f) & (b > 1.0f)) return;
+    if ((a < -1.0f) & (b < -1.0f)) return;
+    if (mtxf_project_x(vm, p[0].f + rz, p[1].f, p[2].f - rx) < -1.0f) return;
+    if (mtxf_project_x(vm, p[0].f - rz, p[1].f, p[2].f + rx) > 1.0f) return;
+    g = *gp;
+    m = *(OdmM *)mtx;
+    m.m[12] = p[0].f;
+    m.m[13] = p[1].f;
+    m.m[14] = p[2].f;
+    ((void (*)(void *, void *))guMtxF2L)(&m, out);
+    mtx_set_elem(out, 12, mtx_get_elem(out, 12) + D_800A6F08);
+    mtx_set_elem(out, 13, mtx_get_elem(out, 13) + D_800A6F0C);
+    mtx_set_elem(out, 14, mtx_get_elem(out, 14) + D_800A6F10);
+    D_800E1AA8[D_800A6F00++] = out;
+    md = model_table_lookup(0x4825);
+    if (*(void **)(md + 0xC) == NULL) model_load(0x4825, 0, 4);
+    { Gfx *_g = g++; _g->words.w0 = 0x1020040; _g->words.w1 = (u32)out - 0x80000000; }
+    { Gfx *_g = g++; _g->words.w0 = 0x6000000; _g->words.w1 = *(u32 *)(*(u8 **)(md + 0xC) + 8); }
+    *gp = g;
+}
 
 void obj_draw_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&D_800E9B10, 0));
