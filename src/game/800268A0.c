@@ -475,7 +475,54 @@ u8 player_hurt(s32 who) {
 }
 const s32 D_800C1708_pad[2] = { 0, 0 };
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_add);
+typedef union { f32 f; u16 h[2]; } CadF;
+typedef struct CadN { u16 id; u16 pad; struct CadN *next; } CadN;
+typedef struct { CadN *head; u8 p[20]; } CadC;
+#define CAD_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+#define CAD_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+f32 collision_add(f32 x, f32 z) {
+    s32 ids[50];
+    s32 n, i, gx, gz;
+    f32 inv;
+    CadN *l;
+    u8 *e;
+
+    CAD_MUL8(x);
+    CAD_MUL8(z);
+    inv = 1.0f / (f32)(D_800E9DA4 * D_800E9DA6);
+    gx = x * inv;
+    gz = z * inv;
+    if (gx < 0 || gx >= D_800E9DA8 || gz < 0 || gz >= D_800E9DAA) {
+        return -10000.0f;
+    }
+    n = 0;
+    { CadC *c = (CadC *)D_800E9E4C; c += gx + gz * D_800E9DA8; l = c->head; }
+    for (; l != NULL; l = l->next) {
+        e = (u8 *)D_800E9D9C + l->id * 0xD0;
+        if (*(s16 *)(e + 0xB0) <= x && *(s16 *)(e + 0xB4) <= z
+            && x <= *(s16 *)(e + 0xB6) && z <= *(s16 *)(e + 0xBA)) {
+            for (i = 0; i < n; i++) {
+                if (ids[i] == l->id) i = n + 1;
+            }
+            if (i <= n) {
+                if (n < 4) {
+                    ids[n++] = l->id;
+                } else {
+                    ((void (*)(void *))debug_printf)(&D_800C1710);
+                }
+            }
+        }
+    }
+    CAD_DIV8(x);
+    CAD_DIV8(z);
+    for (i = 0; i < n; i++) {
+        e = (u8 *)D_800E9D9C + ids[i] * 0xD0;
+        if (*(u16 **)(e + 0x1C) != NULL && (u16)(**(u16 **)(e + 0x1C) - 0x46) < 2) {
+            return *(f32 *)(e + 0xA4) / 8.0f;
+        }
+    }
+    return -10000.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_test_sphere);
 
