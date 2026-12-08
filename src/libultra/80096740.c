@@ -8,10 +8,10 @@ void *is_proutSyncPrintf(void *, const char *, u32);
 void *proutSyncPrintf(void *, const char *, u32);
 s32 _Printf(void *, void *, const char *, va_listX);
 u32 __osRdbSend(u8 *, u32, u32);
-extern s32 *D_800AF840;
-extern s32 *D_800AF844;
-extern s32 *D_800AF848;
-extern s32 D_800AF84C;
+extern volatile u32 *D_800AF840; /* IS-Viewer status */
+extern volatile u32 *D_800AF844; /* IS-Viewer data */
+extern volatile u32 *D_800AF848; /* IS-Viewer busy */
+extern s32 D_800AF84C; /* output column */
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80096740", is_proutSyncPrintf);
 

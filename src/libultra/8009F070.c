@@ -145,7 +145,30 @@ s32 __rmonSetFRegisters(KKHeader *req) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", rmonGetRcpRegister);
+u32 rmonGetRcpRegister(s32 regNumber) {
+    u32 inst;
+    u32 pcAddr;
+    u32 contents;
+
+    if (__rmonRCPrunning()) {
+        return 0;
+    }
+    D_800D21D0 = __rmonReadWordAt(0x04080000);
+    D_800D21D4 = __rmonReadWordAt(0x04001000);
+    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    pcAddr = 0x04080000; /* SP_PC; kept in a register to match */
+    /* step "sw $regNumber, 0($zero)" on the RSP, then read DMEM[0] */
+    inst = 0xAC000000;
+    inst = inst | ((regNumber & 0x1F) << 16);
+    __rmonWriteWordTo(0x04001000, inst);
+    __rmonWriteWordTo(0x04080000, 0);
+    __rmonStepRCP();
+    contents = __rmonReadWordAt(0x04000000);
+    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04001000, D_800D21D4);
+    __rmonWriteWordTo(pcAddr, D_800D21D0);
+    return contents;
+}
 
 typedef struct {
     KKHeader header;
