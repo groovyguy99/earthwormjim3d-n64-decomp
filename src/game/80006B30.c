@@ -21,7 +21,49 @@ extern u8 *D_800AF154;
 extern M2C_UNK D_800D3720;
 extern u8 D_800E9750;
 
-INCLUDE_ASM("asm/nonmatchings/game/80006B30", timer_draw);
+#define TD ((void (*)(s32, f32, f32, s16, s32, char *))text_draw)
+void timer_draw(a, x, y) s32 a; s16 x; s16 y;
+{
+    char buf[32];
+    f32 t, sc;
+    u16 m, s;
+    s32 d;
+
+    if (!TMR->active) return;
+    t = TMR->x14 - *(f32 *)&TMR->x10;
+    t *= 5.0f;
+    m = (u32)(t / 60.0f);
+    t -= (f32)m * 60.0f;
+    s = (u32)t;
+    if (TMR->x1C) {
+        { s32 n; s32 q = s; n = m * 60 + 1; sprintf(buf, "%d", q + n); }
+        d = 2 - s;
+        TD(a, d * 0.5f + 0.9f, 1.0f, x, (s16)y - d * 5, buf);
+        if ((u16)TMR->x1E != s) {
+            TMR->x1E = s;
+            switch (s) {
+            case 0: sfx_play(&D_800D3720, 0x5F, 0x7F, 0x64, 0, 1); break;
+            case 1: sfx_play(&D_800D3720, 0x60, 0x7F, 0x64, 0, 1); break;
+            case 2: sfx_play(&D_800D3720, 0x61, 0x7F, 0x64, 0, 1); break;
+            }
+        }
+    } else {
+        { s32 n; s32 q = s; n = m * 60 + 1; sprintf(buf, "%d", q + n); }
+        if (s >= 3) {
+            sc = 0.7f;
+        } else if (s == 2) {
+            sc = 1.2f;
+            y -= 5;
+        } else if (s == 1) {
+            sc = 1.4f;
+            y -= 10;
+        } else if (s == 0) {
+            sc = 1.7f;
+            y -= 15;
+        }
+        TD(a, sc, 1.0f, x, (s16)y, buf);
+    }
+}
 
 void timer_set_mode(u32 mode) {
     switch (mode) {
