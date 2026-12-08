@@ -1316,7 +1316,75 @@ void levobj_60_rotating_platform(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4A_platform_path);
+typedef struct { f32 x, y, z; } L4aV;
+extern L4aV l4a_pos[] __asm__("D_800C6310");
+extern L4aV l4a_vel[] __asm__("D_800C6328");
+extern L4aV l4a_dlt[] __asm__("D_800C6340");
+void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl)
+{
+    u16 id = *(u16 *)(*(u8 **)(o + 0x1C) + 4);
+    L4aV pos, vel, d, p;
+    s16 t;
+
+    if (!moving) {
+        pos.x = *(f32 *)(o + 0xA0) / 8.0f;
+        pos.y = *(f32 *)(o + 0xA4) / 8.0f;
+        pos.z = *(f32 *)(o + 0xA8) / 8.0f;
+        vel.x = (pos.x - l4a_pos[id].x) * D_800AF164;
+        vel.y = (pos.y - l4a_pos[id].y) * D_800AF164;
+        vel.z = (pos.z - l4a_pos[id].z) * D_800AF164;
+        if (__builtin_fabs(vel.x) > 0.05f || __builtin_fabs(vel.z) > 0.05f) {
+            *(u16 *)(o + 0xC8) |= 0x100;
+        } else {
+            *(u16 *)(o + 0xC8) &= ~0x100;
+            sfx_play_obj(&D_800D3720, 0x84, o, 3);
+        }
+        l4a_dlt[id].x = vel.x - l4a_vel[id].x;
+        l4a_dlt[id].y = vel.y - l4a_vel[id].y;
+        l4a_dlt[id].z = vel.z - l4a_vel[id].z;
+        l4a_pos[id] = pos;
+        l4a_vel[id] = vel;
+        pl[0x2A2] = 1;
+        if (vel.x + vel.y + vel.z > 0.0f) {
+            p.x = *(f32 *)(o + 0xA0);
+            p.y = *(f32 *)(o + 0xA4);
+            p.z = *(f32 *)(o + 0xA8);
+            sfx_play_3d(&D_800D3720, 0x84, 100, 100, &D_800E9BD0, (f32 *)&p, o, 3);
+        } else {
+            sfx_play_obj(&D_800D3720, 0x84, o, 3);
+        }
+    }
+    if (moving) {
+        f32 f = *(u16 *)(*(u8 **)(o + 0x1C) + 2) / -50.0f;
+        d.x = l4a_dlt[id].x * f;
+        d.y = l4a_dlt[id].y * f;
+        d.z = l4a_dlt[id].z * f;
+        *(f32 *)(pl + 0x430) += d.x;
+        *(f32 *)(pl + 0x434) += d.y;
+        *(f32 *)(pl + 0x438) += d.z;
+    }
+    t = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
+    if (t >= 0 && (*(u8 **)(lvl + 0x178))[t * 8] == 1) {
+        u8 *v;
+        trigger_fire(lvl + 0x174, t, 0, lvl);
+        v = *(u8 **)(o + 0x10);
+        {
+        f32 z = 0.0f;
+        *(f32 *)(v + 0xB8) = z;
+        *(f32 *)(v + 0xB4) = z;
+        *(f32 *)(v + 0xB0) = z;
+        v[0xD2] = 0;
+        *(s16 *)(v + 0xCA) = -1;
+        v[0xCF] = 0;
+        *(f32 *)(v + 0x8C) = z;
+        *(f32 *)(v + 0x80) = z;
+        *(f32 *)(v + 0x90) = z;
+        }
+        v[0xCC] |= 1;
+        o[0xCC] |= 8;
+    }
+    ((void (*)(u8 *, s32, s32, s32, s32))levobj_60_rotating_platform)(o, 0, 0, 0, 0);
+}
 
 typedef struct { u16 type; u16 x2; u16 x4; u16 dist; u16 out; u16 idx; u16 c; s16 trig; s16 t2; } L4bD;
 #define L4B_D (*(L4bD **)(o + 0x1C))
