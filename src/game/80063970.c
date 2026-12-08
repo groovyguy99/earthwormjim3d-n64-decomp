@@ -831,7 +831,70 @@ void levobj_2F_random_spawner(u8 *o, u8 flag) {
 void levobj_30_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_31_sky_object);
+typedef union { f32 f; u16 h[2]; } L31F;
+typedef struct { f32 v[3]; } L31V;
+typedef struct { u8 p[0x10A]; u16 st; u8 q[0x18-0x10C+0x100]; } L31Q;
+typedef struct { u8 p[0xFC]; struct { u8 p[0xE]; u16 st; u8 q[8]; } a[1]; } L31R;
+#define L31_DIV8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F); }
+#define L31N ((f32 (*)(f32 *))vec3_normalize)
+#define L31SP ((void (*)(u32, s32, L31F *, f32, void *, u16))obj_spawn)
+#define L31SC ((void (*)(void *))obj_spawn_chunks)
+#define L31_SETC(o, val) { s32 k_; for (k_ = 0; k_ < (**(u16 **)(o + 8) & 0x3FF); k_++) { \
+    (*(u8 **)(o + 0x18) + k_ * 16)[0xC] = val; \
+    (*(u8 **)(o + 0x18) + k_ * 16)[0xD] = val; \
+    (*(u8 **)(o + 0x18) + k_ * 16)[0xE] = val; } }
+void levobj_31_sky_object(u8 *o, u8 init, s32 a2, u8 *pl, void *lvl)
+{
+    L31F v[3];
+    L31V d;
+
+    u8 spawn = 0;
+
+    if (init) return;
+    if (!(*(u16 *)(o + 0xC8) & 1)) {
+        if (*(s16 *)(*(u8 **)(o + 0x1C) + 0xE) != -1) {
+            trigger_fire((u8 *)D_800AF154 + 0x174, *(s16 *)(*(u8 **)(o + 0x1C) + 0xE), 0, D_800AF154);
+        }
+        return;
+    }
+    if ((*(L31R *)pl).a[*(s32 *)(pl + 0x27C)].st == 3 && (pl[0x2F4] & 8)) {
+        v[0].f = *(f32 *)(o + 0xA0) / 8.0f - *(f32 *)(pl + 0x30);
+        v[1].f = *(f32 *)(o + 0xA4) / 8.0f - *(f32 *)(pl + 0x34);
+        v[2].f = *(f32 *)(o + 0xA8) / 8.0f - *(f32 *)(pl + 0x38);
+        if ((s32)L31N(&v[0].f) < 20) {
+            d = *(L31V *)(pl + 0x2A8);
+            L31N(d.v);
+            if (v[0].f * *(f32 *)(pl + 0x2A8) + v[2].f * *(f32 *)(pl + 0x2B0) > 0.7f) {
+                u8 *t = *(u8 **)(o + 0x1C);
+                if (*(u16 *)(t + 6) < *(u16 *)(t + 2)) {
+                    s32 c = 255.0f - (f32)*(u16 *)(t + 6) / (f32)*(u16 *)(t + 2) * 200.0f;
+                    L31_SETC(o, c);
+                    (*(u16 *)(*(u8 **)(o + 0x1C) + 6))++;
+                    spawn = 20;
+                    if (*(u16 *)(*(u8 **)(o + 0x1C) + 6) == *(u16 *)(*(u8 **)(o + 0x1C) + 2)) {
+                        *(u16 *)(*(u8 **)(o + 0x1C) + 6) = 0;
+                        *(u16 *)(o + 0xC8) &= 0xFFF8;
+                        L31SC(o);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    if (*(u16 *)(*(u8 **)(o + 0x1C) + 6) == 0) {
+        *(u16 *)(*(u8 **)(o + 0x1C) + 6) = 1;
+        L31_SETC(o, 255);
+    }
+    if (spawn) {
+        v[0].f = *(f32 *)(o + 0xA0) + rand_signed_float() * *(s16 *)(*(u8 **)(o + 8) + 0x20);
+        v[1].f = *(f32 *)(o + 0xA4) + *(s16 *)(*(u8 **)(o + 8) + 0x28);
+        v[2].f = *(f32 *)(o + 0xA8) + rand_signed_float() * *(s16 *)(*(u8 **)(o + 8) + 0x24);
+        L31_DIV8(v[0]);
+        L31_DIV8(v[1]);
+        L31_DIV8(v[2]);
+        L31SP(0xE40055, 30, v, 1.0f, 0, 0);
+    }
+}
 
 void levobj_33_nop(void) {
 }
