@@ -1473,7 +1473,63 @@ void levobj_53_debris_emitter(u8 *o, u8 arg1) {
     *(s16 *)((u8 *)((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08AD04B0, 10, v, r, 0, 0) + 0x5C) = s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_54_pickup_c);
+typedef struct { u16 x0, reset, amt, rad, x8, cnt, xC; s16 trig; } L54D;
+typedef struct { u8 p0[0x1C]; L54D *d; u8 p20[0x80]; f32 x, y, z; u8 pAC[0x1C]; u16 fl; } L54O;
+typedef struct { LssF v[3]; } L54V;
+void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl)
+{
+    LssF p[3];
+    L54V q;
+    f32 r;
+
+    if (init) return;
+    if (o->d->cnt != 0) {
+        levobj_play_sfx(o);
+        p[0].f = o->x;
+        p[1].f = o->y;
+        p[2].f = o->z;
+        if (lvl[0x258] != 0) {
+            o->d->cnt--;
+            q = *(L54V *)p;
+            if (!(o->d->cnt & 3)) {
+                sfx_play_3d(&D_800D3720, 0x11C, 0x46, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
+            }
+        }
+        if (o->d->cnt == 0) {
+            q = *(L54V *)p;
+            sfx_play_3d(&D_800D3720, 0x111, 0x64, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
+            LSS_DIV8(p[0]);
+            LSS_DIV8(p[1]);
+            LSS_DIV8(p[2]);
+            obj_spawn_reward(o, 10);
+            ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, 8.0f, 0, 0);
+            p[0].f -= *(f32 *)(pl + 0x30);
+            p[1].f -= *(f32 *)(pl + 0x34);
+            p[2].f -= *(f32 *)(pl + 0x38);
+            r = o->d->rad;
+            r = r * r;
+            if (p[0].f * p[0].f + p[1].f * p[1].f + p[2].f * p[2].f < r) {
+                if (player_collect_item(pl, -o->d->amt) & 0xFF) {
+                    ((void (*)(void *, f32, f32, f32))player_play_sfx)(pl, 0.0f, 3.0f, 0.0f);
+                }
+            }
+            if (o->d->trig >= 0) {
+                trigger_fire((u8 *)D_800AF154 + 0x174, o->d->trig, 1, D_800AF154);
+            }
+            o->fl = (o->fl & 0xFFF8) | 0x20;
+        }
+    } else if ((o->fl & 2) && (((s32 (*)(s32))trigger_get_flag)(0) & 0xFF)) {
+        r = o->d->rad;
+        r = r * r;
+        p[0].f = (o->x / 8.0f - *(f32 *)(pl + 0x30)) * (o->x / 8.0f - *(f32 *)(pl + 0x30));
+        if (r < p[0].f) return;
+        p[1].f = (o->y / 8.0f - *(f32 *)(pl + 0x34)) * (o->y / 8.0f - *(f32 *)(pl + 0x34)) + p[0].f;
+        if (r < p[1].f) return;
+        p[2].f = (o->z / 8.0f - *(f32 *)(pl + 0x38)) * (o->z / 8.0f - *(f32 *)(pl + 0x38)) + p[1].f;
+        if (r < p[2].f) return;
+        o->d->cnt = o->d->reset;
+    }
+}
 
 void levobj_55_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
     s16 id;
