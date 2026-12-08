@@ -475,7 +475,45 @@ s32 sfx_stop_all(u8 *m, u8 ch) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_doppler);
+typedef union { f32 f; u16 h[2]; } SudF;
+typedef struct { SudF v[3]; } SudV;
+#define SUD_DIV8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+void sfx_update_doppler(u8 *m, f32 *arg1) {
+    SudV l;
+    SudV s;
+    s32 i;
+    SvrQ *q;
+    if (m[0x4C4] == 1) {
+        l.v[0].f = -arg1[12];
+        SUD_DIV8(l.v[0]);
+        l.v[1].f = -arg1[13];
+        SUD_DIV8(l.v[1]);
+        l.v[2].f = -arg1[14];
+        SUD_DIV8(l.v[2]);
+    } else {
+        l = *(SudV *)((u8 *)D_800AF148 + 0x30);
+    }
+    for (i = *(u16 *)(m + 0x52C) - 1; i >= 0; i--) {
+        q = (SvrQ *)(m + 0x530) + i;
+        s.v[0].f = ((f32 *)q->pos)[0];
+        s.v[1].f = ((f32 *)q->pos)[1];
+        s.v[2].f = ((f32 *)q->pos)[2];
+        if (q->x19) {
+            SUD_DIV8(s.v[0]);
+            SUD_DIV8(s.v[1]);
+            SUD_DIV8(s.v[2]);
+        }
+        s.v[0].f = __builtin_fabsf(l.v[0].f - s.v[0].f);
+        s.v[1].f = __builtin_fabsf(l.v[1].f - s.v[1].f);
+        s.v[2].f = __builtin_fabsf(l.v[2].f - s.v[2].f);
+        if (q->x1A < s.v[0].f) continue;
+        if (q->x1A < s.v[1].f) continue;
+        if (q->x1A < s.v[2].f) continue;
+        if ((f32)__builtin_fsqrt((f64)(s.v[0].f * s.v[0].f + s.v[1].f * s.v[1].f + s.v[2].f * s.v[2].f)) < q->x1A * 0.9f) {
+            sfx_play_3d((void *)m, q->x8, 0x7F, 100, arg1, (f32 *)q->pos, (f32 *)q->obj, q->type);
+        }
+    }
+}
 
 typedef struct { u8 p0[0xC]; u8 *obj; u8 p10[0xC]; s32 id; u8 p20[8]; } SpoV;
 #define SPO_CLR(E) if (E.x4 != 0) { E.x4 = 0; E.x1C = 0; E.x18 = 0; E.x20 = 0; E.x0 = 0; so->count--; }
