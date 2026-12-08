@@ -33,7 +33,62 @@ INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", texanim_alloc);
 
 INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_calc_normals);
 
-INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_calc_edges);
+typedef struct { s16 x, y, z; u8 pad[6]; s8 n[3]; u8 pad2; } LceV;
+float sqrtf(float);
+void level_calc_edges(LceV *v, u32 *tris, u16 nv, u16 ntri)
+{
+    u16 i;
+    f32 e1[3], e2[3], n[3];
+    LceV *a, *b, *c;
+    u32 ia, ib, ic, w;
+    s32 nx, ny, nz;
+
+    for (i = 0; i < nv; i++) {
+        v[i].n[0] = 0;
+        v[i].n[1] = 0;
+        v[i].n[2] = 0;
+    }
+    for (i = 0; i < ntri; i++) {
+        w = tris[i];
+        ia = w >> 22;
+        ib = (w >> 12) & 0x3FF;
+        ic = (w >> 2) & 0x3FF;
+        if ((ia >= nv) | (ib >= nv) || ic >= nv) {
+            debug_printf("Oops\n");
+        }
+        b = (LceV *)((ib << 4) + (u32)v);
+        e1[0] = b->x - (a = (LceV *)((ia << 4) + (u32)v))->x;
+        e1[1] = b->y - a->y;
+        e1[2] = b->z - a->z;
+        c = (LceV *)((ic << 4) + (u32)v);
+        e2[0] = c->x - a->x;
+        e2[1] = c->y - a->y;
+        e2[2] = c->z - a->z;
+        vec3_cross(n, e1, e2);
+        vec3_normalize(n);
+        nx = n[0] * 10.0f;
+        ny = n[1] * 10.0f;
+        nz = n[2] * 10.0f;
+        a->n[0] += nx; a->n[1] += ny; a->n[2] += nz;
+        b->n[0] += nx; b->n[1] += ny; b->n[2] += nz;
+        c->n[0] += nx; c->n[1] += ny; c->n[2] += nz;
+    }
+    for (i = 0; i < nv; i++) {
+        LceV *p = (LceV *)((i << 4) + (u32)v);
+        s32 sq = p->n[0] * p->n[0] + p->n[1] * p->n[1] + p->n[2] * p->n[2];
+        f32 s = sq;
+        if (s == 0.0f) {
+            p->n[0] = 0;
+            p->n[1] = 0;
+            p->n[2] = 0;
+        } else {
+            s = 127.0f / sqrtf(s);
+            p->n[0] = p->n[0] * s;
+            p->n[1] = p->n[1] * s;
+            p->n[2] = p->n[2] * s;
+        }
+    }
+}
 
 typedef struct { u8 p0[2]; u8 flags; u8 type; } LvKInfo;
 typedef struct { u8 p0[0xC]; LvKInfo *info; u8 p10[0xC0]; } LvKObj;
