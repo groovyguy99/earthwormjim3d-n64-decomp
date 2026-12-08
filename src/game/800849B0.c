@@ -331,7 +331,7 @@ void boot_main(void) {
     osStartThread(&D_800C6DE0);
 }
 
-void gfx_clear_framebuffer(void) {
+inline void gfx_clear_framebuffer(void) {
     if (D_80000300 == 0) {
         memset(D_800D2968, 0, D_800AF142 * (D_800AF144 << 2));
         if (D_800AF146 != 0) {
@@ -410,7 +410,7 @@ void idle_thread_main(s32 arg) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", debug_menu_update);
 
-s32 return_zero(void) {
+inline s32 return_zero(void) {
     u8 pad[16];
 
     return 0;

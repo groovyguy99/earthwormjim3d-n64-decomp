@@ -198,7 +198,7 @@ void rumble_start_level(void *arg0) {
     }
 }
 
-void rumble_stub_a(void *arg0, s32 arg1) {
+inline void rumble_stub_a(void *arg0, s32 arg1) {
     s32 temp_a1;
     u16 temp_v0;
     u8 *temp_a0;
@@ -212,7 +212,7 @@ void rumble_stub_a(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, u16 *, 6) = (u16)(M2C_FIELD(arg0, u16 *, 6) + 1);
 }
 
-s32 rumble_stub_b(u8 *arg0) {
+inline s32 rumble_stub_b(u8 *arg0) {
     u16 n = *(u16 *)(arg0 + 6);
     s32 one = 1;
     *(u16 *)(arg0 + 6) = n + 1;

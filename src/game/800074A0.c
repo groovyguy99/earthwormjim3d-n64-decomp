@@ -77,7 +77,7 @@ extern M2C_UNK D_800E0540;
 extern M2C_UNK D_800E9A28;
 extern M2C_UNK D_800E9BD0;
 
-void hint_play_sfx(void) {
+inline void hint_play_sfx(void) {
     if ((D_800A6824 == 0) || ((u32)(D_800A6824 + 0x32) < (u32)M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
         sfx_play_at(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
@@ -286,7 +286,7 @@ s32 dialog_handle_input(void *arg0) {
     }
 }
 
-void *dialog_get_color(void) {
+inline void *dialog_get_color(void) {
     if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
         if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
             return &D_800A6818;
@@ -377,7 +377,7 @@ s32 dialog_is_open(void) {
     return var_v1;
 }
 
-u8 dialog_get_result(void) {
+inline u8 dialog_get_result(void) {
     return M2C_FIELD(D_800A6820, u8 *, 7);
 }
 

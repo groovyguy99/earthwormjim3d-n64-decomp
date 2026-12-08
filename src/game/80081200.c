@@ -155,7 +155,7 @@ extern f32 D_800E9C18;
 extern f32 D_800E9C30;
 extern f32 D_800E9C38;
 
-void prof_start(u32 id, s32 tag) {
+inline void prof_start(u32 id, s32 tag) {
     if (id < 11 && !D_800D3F98[id].active) {
         D_800D3F98[id].total = 0;
         D_800D3F98[id].active = 1;
@@ -164,7 +164,7 @@ void prof_start(u32 id, s32 tag) {
     }
 }
 
-f32 prof_get_ms(u32 id) {
+inline f32 prof_get_ms(u32 id) {
     f32 r = prof_update(id);
     if (id < 11) {
         if (D_800D3F98[id].total != 0) {
@@ -183,7 +183,7 @@ inline f32 prof_update(u32 id) {
     }
 }
 
-void prof_resume(u32 id) {
+inline void prof_resume(u32 id) {
     if (id < 11 && !D_800D3F98[id].active) {
         D_800D3F98[id].active = 1;
         D_800D3F98[id].start = osGetTime();
@@ -202,7 +202,7 @@ inline void str_indent(char *arg0, s32 arg1) {
     }
 }
 
-void prof_print(u32 id) {
+inline void prof_print(u32 id) {
     char line[256];
     char num[24];
 
@@ -229,7 +229,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C30A0);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C30AC);
 
-void prof_print_sync(u32 id) {
+inline void prof_print_sync(u32 id) {
     char line[256];
     char num[24];
 
@@ -244,26 +244,26 @@ void prof_print_sync(u32 id) {
     }
 }
 
-void prof_reset(s32 arg0, s32 arg1) {
+inline void prof_reset(s32 arg0, s32 arg1) {
     *(u64 *)((u8 *)&D_800D3F98 + (arg0 << 5) + 0x10) = 0;
     *((u8 *)&D_800D3F98 + (arg0 << 5)) = 0;
     *(s32 *)((u8 *)&D_800D3F98 + (arg0 << 5) + 0x18) = arg1;
 }
 
-void prof_begin(s32 arg0) {
+inline void prof_begin(s32 arg0) {
     *(u64 *)((u8 *)&D_800D3FA0 + (arg0 << 5)) = ((u64 (*)(void))osGetTime)();
 }
 
-void prof_end(s32 id) {
+inline void prof_end(s32 id) {
     u64 now = osGetTime();
     D_800D3F98[id].total += now - D_800D3F98[id].start;
 }
 
-void prof_clear_all(void) {
+inline void prof_clear_all(void) {
     memset(&D_800D3F98, 0, 0x140);
 }
 
-void prof_print_all(void) {
+inline void prof_print_all(void) {
     char line[256];
     char num[24];
     u64 now = osGetTime();
@@ -291,7 +291,7 @@ void prof_print_all(void) {
     }
 }
 
-void frame_timer_begin(void) {
+inline void frame_timer_begin(void) {
     if (D_800AEEE0.f[D_800AEEE0.cur].active == 0) {
         D_800AEEE0.f[D_800AEEE0.cur].active = 1;
         D_800AEEE0.f[D_800AEEE0.cur].n = 0;
@@ -312,7 +312,7 @@ void frame_timer_mark(s32 tag) {
     }
 }
 
-void frame_timer_swap(void) {
+inline void frame_timer_swap(void) {
     u16 *p = (u16 *)&D_800AEEE0;
     *((u8 *)&D_800AEFE8 + *p * 0x108) = 0;
     *p = 1 - *p;
@@ -451,7 +451,7 @@ f32 cos_deg_table(f32 rad) {
     return a * (1.0f - fr) + b * fr;
 }
 
-f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
+inline f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
     f32 dx = a[3][0] - b[3][0];
     f32 dy = a[3][1] - b[3][1];
     f32 dz = a[3][2] - b[3][2];
@@ -536,7 +536,7 @@ void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
     }
 }
 
-s32 anim_is_finished(void *arg0) {
+inline s32 anim_is_finished(void *arg0) {
     s16 *p = M2C_FIELD(arg0, s16 **, 8);
     if (p[0x20 / 2] == p[0x26 / 2] || p[0x22 / 2] == p[0x28 / 2] || p[0x24 / 2] == p[0x2A / 2]) {
         return 1;
@@ -544,7 +544,7 @@ s32 anim_is_finished(void *arg0) {
     return 0;
 }
 
-s32 is_field10_zero(void *arg0) {
+inline s32 is_field10_zero(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10) == 0;
 }
 

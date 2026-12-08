@@ -87,7 +87,7 @@ typedef struct {
     s16 x1C;
     u8 p1E[0x3BA];
 } RayHit;
-void camera_collide_point(Vec3CC *from, Vec3CC *to) {
+inline void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     RayHit hit;
     Vec3CC a;
     Vec3CC b;
@@ -170,7 +170,7 @@ void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_paths_load);
 
-void vec3_dist_xz(void *arg0, void *arg1) {
+inline void vec3_dist_xz(void *arg0, void *arg1) {
     f32 temp_fv1;
     f32 var_fs0;
     f32 var_fs1;
@@ -192,7 +192,7 @@ void vec3_dist_xz(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_raycast);
 
-f32 camera_dist_curve_a(s32 n, u16 mode) {
+inline f32 camera_dist_curve_a(s32 n, u16 mode) {
     f32 d = n * 8.0f + 20.0f;
     f32 r;
     if (d < 20.0f) {
@@ -220,7 +220,7 @@ f32 camera_dist_curve_a(s32 n, u16 mode) {
     return (D_800E9C9C != 7) ? r / 2.0f : r;
 }
 
-f32 camera_dist_curve_b(s32 n, u16 mode) {
+inline f32 camera_dist_curve_b(s32 n, u16 mode) {
     f32 d = n * 20.0f + 40.0f;
     if (d < 40.0f) {
         d = 40.0f;
@@ -238,7 +238,7 @@ f32 camera_dist_curve_b(s32 n, u16 mode) {
     }
 }
 
-s32 camera_dist_curve_c(s32 n, f32 v) {
+inline s32 camera_dist_curve_c(s32 n, f32 v) {
     f32 d = n * 20.0f + 40.0f;
     f32 a, b, c;
     if (d < 40.0f) {

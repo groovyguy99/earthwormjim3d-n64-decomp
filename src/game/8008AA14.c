@@ -122,7 +122,7 @@ INCLUDE_ASM("asm/nonmatchings/game/8008AA14", heap_contains);
 
 INCLUDE_ASM("asm/nonmatchings/game/8008AA14", anim_header_load);
 
-f32 mtx_project_y(f32 *m, f32 x, f32 y, f32 z) {
+inline f32 mtx_project_y(f32 *m, f32 x, f32 y, f32 z) {
     f32 rz;
     f32 ry;
     f32 rw;
@@ -139,7 +139,7 @@ f32 mtx_project_y(f32 *m, f32 x, f32 y, f32 z) {
     return 1.0f;
 }
 
-f32 mtx_project_x(f32 *m, f32 x, f32 y, f32 z) {
+inline f32 mtx_project_x(f32 *m, f32 x, f32 y, f32 z) {
     f32 rz;
     f32 ry;
     f32 rw;
@@ -156,7 +156,7 @@ f32 mtx_project_x(f32 *m, f32 x, f32 y, f32 z) {
     return 1.0f;
 }
 
-void vec3_cross_tmp(f32 *arg0, f32 *arg1, f32 *arg2) {
+inline void vec3_cross_tmp(f32 *arg0, f32 *arg1, f32 *arg2) {
     f32 v[3];
 
     v[0] = arg1[1] * arg2[2] - arg1[2] * arg2[1];

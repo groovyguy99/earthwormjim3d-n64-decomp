@@ -378,7 +378,7 @@ void gfx_fill_screen(GfxW **gp, u16 color) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_tile);
 
-void backdrop_clear(void) {
+inline void backdrop_clear(void) {
     D_800E0420 = NULL;
 }
 

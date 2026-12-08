@@ -1,6 +1,6 @@
 #include "common.h"
 
-s64 texanim_stub_a(s64 bits, u8 n) {
+inline s64 texanim_stub_a(s64 bits, u8 n) {
     s64 r = 0;
     s16 i;
     for (i = 0; i < n; i++) {
@@ -11,7 +11,7 @@ s64 texanim_stub_a(s64 bits, u8 n) {
     return r;
 }
 
-s32 texanim_stub_b(s32 *arg0) {
+inline s32 texanim_stub_b(s32 *arg0) {
     if (arg0 == NULL) {
         return 0;
     }

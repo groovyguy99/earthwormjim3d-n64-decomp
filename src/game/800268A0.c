@@ -375,7 +375,7 @@ void player_move_swim(s32 idx, s32 k) {
     }
 }
 
-void player_anim_idle(void) {
+inline void player_anim_idle(void) {
     void **temp_s0;
     u8 *temp_a1;
     void *temp_a0;
@@ -416,7 +416,7 @@ typedef struct {
 } PStateDefI;
 extern PStateDefI D_800BCDF0[];
 
-void player_anim_idle_random(PlayerIR *p, u8 **pp) {
+inline void player_anim_idle_random(PlayerIR *p, u8 **pp) {
     if (p->state != 0x24 || (*(s32 *)((u8 *)D_800AF154 + 0x250) & 1)) {
         p->timer++;
     }
@@ -442,7 +442,7 @@ void player_anim_idle_random(PlayerIR *p, u8 **pp) {
     }
 }
 
-void player_anim_walk(s32 arg0) {
+inline void player_anim_walk(s32 arg0) {
     char_anim_play(arg0 & 0xFFFF, **M2C_FIELD(D_800AF148, void ****, 0x48C));
     M2C_FIELD(**M2C_FIELD(D_800AF148, void ****, 0x48C), s16 *, 0x13C) = 0;
 }
@@ -452,7 +452,7 @@ void player_get_anim_state(s16 arg0) {
     M2C_FIELD(D_800AF148, s16 *, 0xCA) = 0;
 }
 
-void player_anim_run(void) {
+inline void player_anim_run(void) {
     void *temp_s0;
 
     temp_s0 = *M2C_FIELD(M2C_FIELD(D_800AF148, void **, 0x48C), void ***, 4);
@@ -531,7 +531,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x4C];
 } PGroup;
-void player_reset_state(s32 idx, u16 n) {
+inline void player_reset_state(s32 idx, u16 n) {
     s32 unused[1];
     s32 i;
     PEvt *e;
@@ -761,7 +761,7 @@ typedef struct {
     s16 kinds[50];
     u8 flags[50];
 } CollList;
-void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 z, u8 fl) {
+inline void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 z, u8 fl) {
     CVec *v;
     if (c != 0) {
         if (c->n >= 50) {
@@ -798,7 +798,7 @@ typedef struct {
     s16 a;
     s16 b;
 } S2;
-void collision_stub(S2 *out, S2 *in, s16 *ctl) {
+inline void collision_stub(S2 *out, S2 *in, s16 *ctl) {
     int new_var;
     s32 pad[2];
     s32 m = 0xFFFF0000;
@@ -866,7 +866,7 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
     }
-void collision_check_trigger(f32 x, f32 z) {
+inline void collision_check_trigger(f32 x, f32 z) {
     s32 cs, gx, gz;
     CctN *n;
     u8 *e;

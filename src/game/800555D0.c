@@ -268,7 +268,7 @@ void spline_eval(f32 r, f32 g, f32 b, f32 *h, f32 *s, f32 *v) {
 }
 
 f64 floor(f64);
-void spline_eval_floor(f32 h, f32 s, f32 v, f32 *r, f32 *g, f32 *b) {
+inline void spline_eval_floor(f32 h, f32 s, f32 v, f32 *r, f32 *g, f32 *b) {
     f32 f;
     f32 fr;
     f32 p, q, t;
@@ -324,14 +324,14 @@ void spline_eval_floor(f32 h, f32 s, f32 v, f32 *r, f32 *g, f32 *b) {
     }
 }
 
-void spline_eval_wrap(f32 *arg0) {
+inline void spline_eval_wrap(f32 *arg0) {
     ((void (*)(f32, f32, f32, void *, void *, void *))spline_eval)(arg0[0], arg0[1], arg0[2], arg0 + 3, arg0 + 4,
                                                                    arg0 + 5);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_clamped);
 
-void color_clamp_rgb(s32 *r, s32 *g, s32 *b) {
+inline void color_clamp_rgb(s32 *r, s32 *g, s32 *b) {
     f32 fr = *r;
     f32 fg = *g;
     f32 fb = *b;
@@ -378,7 +378,7 @@ inline void spline_tangent_norm(s8 *out, f32 x, f32 y, f32 z) {
     out[2] = v[2];
 }
 
-f32 spline_length_step(void *arg0, void *arg1) {
+inline f32 spline_length_step(void *arg0, void *arg1) {
     f32 var_fv0;
     f32 var_fv1;
 
@@ -452,7 +452,7 @@ typedef struct {
     u8 p10[8];
     PathEnt *ents;
 } PathObj;
-void path_stub(PathObj *p) {
+inline void path_stub(PathObj *p) {
     u32 i;
     u8 new_var;
     s32 pad[2];
@@ -489,7 +489,7 @@ typedef struct {
     u8 p1C[0x54];
     u8 x70[1];
 } PfEnt;
-void path_follow(PfEnt *e, s32 arg) {
+inline void path_follow(PfEnt *e, s32 arg) {
     u32 i;
     u8 nv;
 
@@ -663,7 +663,7 @@ void path_get_dir(PgdDir *out, PgdDir *in, f32 *m) {
 
 void spline_eval_clamped(f32 *);
 void path_get_dir();
-void path_sample_a(u8 *out, u8 *in, f32 *mod, s32 arg3) {
+inline void path_sample_a(u8 *out, u8 *in, f32 *mod, s32 arg3) {
     f32 c[6];
 
     c[0] = in[0] / 255.0f;
@@ -683,7 +683,7 @@ void path_sample_a(u8 *out, u8 *in, f32 *mod, s32 arg3) {
     path_get_dir(out + 8, in + 8, arg3);
 }
 
-void path_sample_b(u8 *out, u8 *in, f32 *mod, u8 flag) {
+inline void path_sample_b(u8 *out, u8 *in, f32 *mod, u8 flag) {
     f32 c[6];
     f32 *p = c;
 
@@ -1390,7 +1390,7 @@ typedef struct {
     u8 p1C[0xBC - 0x1C];
     u8 *cells;
 } LsLvl;
-void *level_stub(LsLvl *l, s32 xa, s32 za) {
+inline void *level_stub(LsLvl *l, s32 xa, s32 za) {
     s16 x = xa;
     s16 z = za;
     s32 cs;
@@ -1480,18 +1480,18 @@ void music_start_level(u32 lvl) {
     }
 }
 
-s32 music_nop_a(void) {
+inline s32 music_nop_a(void) {
     return 0;
 }
 
-void music_nop_b(void) {
+inline void music_nop_b(void) {
 }
 
-void music_set_volume(f32 arg0) {
+inline void music_set_volume(f32 arg0) {
     D_800D3BF8 = arg0;
 }
 
-f32 music_get_volume(void) {
+inline f32 music_get_volume(void) {
     return D_800D3BF8;
 }
 
@@ -1509,7 +1509,7 @@ void music_fade_in(f32 arg0, s32 arg1) {
     D_800D3C10 = new_var;
 }
 
-f32 music_set_fade(void) {
+inline f32 music_set_fade(void) {
     return D_800D3BFC;
 }
 
@@ -1525,7 +1525,7 @@ void music_fade_out(f32 v, u8 a) {
     }
 }
 
-void music_set_mix(f32 v, u8 a) {
+inline void music_set_mix(f32 v, u8 a) {
     f32 *cur = &D_800D3BEC;
     u8 new_var;
     new_var = a;
@@ -1541,7 +1541,7 @@ void music_set_mix(f32 v, u8 a) {
     }
 }
 
-f32 music_get_fade(void) {
+inline f32 music_get_fade(void) {
     return D_800D3BFC;
 }
 
@@ -1549,7 +1549,7 @@ void music_set_track(f32 arg0) {
     D_800D3BF4 = arg0;
 }
 
-f32 music_get_tempo(void) {
+inline f32 music_get_tempo(void) {
     return D_800D3C0C;
 }
 
@@ -1577,7 +1577,7 @@ s32 music_pause(void) {
     return -1;
 }
 
-u8 music_resume(MusObjR *a, MusObjR *b) {
+inline u8 music_resume(MusObjR *a, MusObjR *b) {
     u8 r = 0;
     if (a->def->type == 1) {
         r = 0x1E;

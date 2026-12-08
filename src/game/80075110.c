@@ -144,7 +144,7 @@ typedef struct {
     u8 pC82[2];
     OluObj objs[1];
 } OluLvl;
-void obj_list_update_a(u16 minId, u8 limit) {
+inline void obj_list_update_a(u16 minId, u8 limit) {
     s32 i;
     OluObj *o;
 
@@ -262,7 +262,7 @@ typedef struct {
     f32 v[3];
 } Vec3W;
 u8 obj_water_collide(s32, s32, s32, Vec3W *, f32 *);
-s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
+inline s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
     Vec3W pos;
     f32 h;
     if (obj_water_collide(a0, a1, a2, &pos, &h) != 0 && r->y < h) {
@@ -297,7 +297,7 @@ typedef struct {
     f32 x, y, z;
 } OabV;
 #define OAB_P(m) (*(u8 **)(*(u8 **)((m) + 0xC) + 0xC))
-void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
+inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     OabV v[2];
     OabV pos;
     OabV *p;
@@ -385,7 +385,7 @@ void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
 typedef struct {
     f32 v[3];
 } OstV;
-void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
+inline void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
     f32 d[3];
     u8 *o;
     f32 len;

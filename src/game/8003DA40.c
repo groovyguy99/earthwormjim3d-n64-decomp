@@ -69,7 +69,7 @@ typedef struct {
         _g->w1 = (b);                                                                                                  \
     }
 extern s32 D_800A6F08, D_800A6F0C, D_800A6F10;
-void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
+inline void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
     GfxW *g;
     u8 *e;
     guMtxF2L(mf, m);
@@ -190,7 +190,7 @@ s32 debug_menu_create(u8 *menu, s32 a1, s32 a2, ...) {
     return 1;
 }
 
-s32 text_measure_width(char *s, s32 x) {
+inline s32 text_measure_width(char *s, s32 x) {
     f32 w = (u32)strlen(s);
     return x - w / 2.0f * 24.0f;
 }
@@ -207,14 +207,14 @@ void level_get_hazard(void) {
     D_800D9CF4 = 0;
 }
 
-s32 menu_stub(s32 arg0) {
+inline s32 menu_stub(s32 arg0) {
     if (arg0 == 4 || arg0 == 8 || arg0 == 0xF || arg0 == 0x13 || arg0 == 0x14) {
         return 1;
     }
     return 0;
 }
 
-void level_reset_flags(void) {
+inline void level_reset_flags(void) {
     D_800E03E2 = 1;
     D_800E03E0 = 2;
     D_800E03E8 = -1;
@@ -227,12 +227,12 @@ INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_handle_input);
 
-s32 debug_get_flag(s32 arg0) {
+inline s32 debug_get_flag(s32 arg0) {
     D_800D9C7C = 0;
     return arg0;
 }
 
-s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
+inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     f32 temp_fv0;
 
     *arg2 *= 0.01f;
@@ -250,7 +250,7 @@ s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     return arg0;
 }
 
-s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
+inline s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
     sfx_set_master(&D_800D3720, *arg2);
     sfx_play(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
@@ -261,7 +261,7 @@ s32 debug_set_speed(s32 a) {
     return a;
 }
 
-s32 debug_restart_level(s32 arg0) {
+inline s32 debug_restart_level(s32 arg0) {
     level_start();
     return arg0;
 }
@@ -321,7 +321,7 @@ s32 debug_prev_level(void) {
     return 0;
 }
 
-s32 debug_flag_clear(s32 arg0) {
+inline s32 debug_flag_clear(s32 arg0) {
     D_800D9C7C = 0;
     return arg0;
 }
@@ -419,7 +419,7 @@ typedef struct {
 extern f32 D_800E0234, D_800E0238, D_800E023C;
 extern u8 D_800AF15D;
 
-void debug_goto_checkpoint(void) {
+inline void debug_goto_checkpoint(void) {
     u8 *pl = (u8 *)D_800AF148;
     D_800E0234 = *(f32 *)(pl + 0x30);
     D_800E0238 = *(f32 *)(pl + 0x34) + 0.3f;

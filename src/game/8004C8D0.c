@@ -732,7 +732,7 @@ void player_get_input_dir(u8 *p) {
     }
 }
 
-void player_stub(void *arg0) {
+inline void player_stub(void *arg0) {
     u16 temp_a1;
     u8 temp_v0;
     u8 var_v1;
@@ -944,7 +944,7 @@ void player_start_crouch(f32 *arg0) {
     }
 }
 
-void player_get_gravity(void *arg0) {
+inline void player_get_gravity(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x2D8) = 0.375f;
 }
 
@@ -1218,7 +1218,7 @@ s32 player_hit_react(f32 *pf) {
     return 1;
 }
 
-void player_state_stub_a(f32 *arg0) {
+inline void player_state_stub_a(f32 *arg0) {
     M2C_FIELD(arg0, s32 *, 0x318) = 0x28;
     if (M2C_FIELD(arg0, u16 *, 0xCA) == (*((u8 *)&D_800BCDF1 + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18)) - 1)) {
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
@@ -1228,7 +1228,7 @@ void player_state_stub_a(f32 *arg0) {
     }
 }
 
-void player_state_stub_b(f32 *arg0) {
+inline void player_state_stub_b(f32 *arg0) {
     if ((M2C_FIELD(arg0, u16 *, 0xCA) == 5) && (D_800D40E8 & 0x4000)) {
         M2C_FIELD(arg0, u16 *, 0xCA) = 4U;
         return;
@@ -1442,7 +1442,7 @@ void player_ledge_grab(u8 *p, u8 *o) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_hang);
 
-void player_state_stub_c(f32 *arg0) {
+inline void player_state_stub_c(f32 *arg0) {
     u16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u16 *, 0xCA);
@@ -1715,7 +1715,7 @@ s32 player_ledge_climb(u8 *p, void *vpos) {
     return 1;
 }
 
-s32 player_ledge_lerp(f32 *arg0, s32 arg1) {
+inline s32 player_ledge_lerp(f32 *arg0, s32 arg1) {
     ((s32 *)arg0)[0x2F8 / 4] = arg1;
     player_get_state(0, arg0);
     arg0[0x2C0 / 4] = 0.0f;

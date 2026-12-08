@@ -306,7 +306,7 @@ void snd_set_master_volume(s32 arg0, u16 arg1) {
     }
 }
 
-s32 snd_play_music(void) {
+inline s32 snd_play_music(void) {
     s32 temp_v0;
 
     temp_v0 = snd_start_sequence();
@@ -316,7 +316,7 @@ s32 snd_play_music(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_play_music_fade);
 
-s32 snd_play_sfx_simple(s32 arg0) {
+inline s32 snd_play_sfx_simple(s32 arg0) {
     s32 temp_v0;
     void *var_a0;
 
@@ -412,7 +412,7 @@ void snd_stop_channel(u32 mask, s32 fade) {
     }
 }
 
-s32 snd_stop_all(s32 flags) {
+inline s32 snd_stop_all(s32 flags) {
     SndVoice *v;
     s32 i;
     s32 n;
@@ -534,7 +534,7 @@ s32 snd_set_pitch(s32 id, f32 p) {
     return n;
 }
 
-s32 snd_pause_channel(s32 id, s32 v) {
+inline s32 snd_pause_channel(s32 id, s32 v) {
     s32 unused[1];
     SVoiceP *p;
     s32 i;
@@ -591,24 +591,24 @@ void snd_load_bank(void *arg0) {
     }
 }
 
-void *snd_get_seq_bank(void *arg0) {
+inline void *snd_get_seq_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1C8 = arg0;
     }
     return D_800CB1C8;
 }
 
-void snd_get_bank(void *arg0) {
+inline void snd_get_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1CC = arg0;
     }
 }
 
-void *snd_bank_loaded(void) {
+inline void *snd_bank_loaded(void) {
     return D_800CB1CC;
 }
 
-s32 snd_find_channel(s32 id) {
+inline s32 snd_find_channel(s32 id) {
     s32 unused[1];
     SndVoice *v;
     s32 i;
@@ -624,7 +624,7 @@ s32 snd_find_channel(s32 id) {
     return 0;
 }
 
-void snd_cmd_stop_all(s32 arg0) {
+inline void snd_cmd_stop_all(s32 arg0) {
     struct {
         u8 a;
         s32 b;
@@ -658,7 +658,7 @@ void snd_cmd_fx(s32 arg0) {
     snd_cmdq_push(&s);
 }
 
-void snd_cmd_fx_change(s32 arg0) {
+inline void snd_cmd_fx_change(s32 arg0) {
     struct {
         u8 a;
         s32 b;
@@ -706,35 +706,35 @@ void snd_set_seq_table(void *arg0) {
     }
 }
 
-s32 snd_get_field4(void *arg0) {
+inline s32 snd_get_field4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 4);
 }
 
-void snd_set_seq_table_ptr(void *arg0) {
+inline void snd_set_seq_table_ptr(void *arg0) {
     D_800CB1D8 = arg0;
 }
 
-void snd_set_sfx_table(void *arg0) {
+inline void snd_set_sfx_table(void *arg0) {
     D_800CB1DC = arg0;
 }
 
-void *snd_get_seq_table(void) {
+inline void *snd_get_seq_table(void) {
     return D_800CB1D8;
 }
 
-void snd_set_field10(void *arg0, s32 arg1) {
+inline void snd_set_field10(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg1;
 }
 
-s32 snd_get_field10(void *arg0) {
+inline s32 snd_get_field10(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10);
 }
 
-void snd_set_flag(s32 arg0) {
+inline void snd_set_flag(s32 arg0) {
     D_800AF2EC = arg0;
 }
 
-s32 snd_channel_set_vol(s32 id) {
+inline s32 snd_channel_set_vol(s32 id) {
     SndVoice *v;
     s32 i;
     SndSub *s;
@@ -753,7 +753,7 @@ s32 snd_channel_set_vol(s32 id) {
     return 0;
 }
 
-s32 snd_channel_set_pitch(s32 id) {
+inline s32 snd_channel_set_pitch(s32 id) {
     SndVoice *v;
     s32 i;
     if (id == 0) {
@@ -771,7 +771,7 @@ s32 snd_channel_set_pitch(s32 id) {
     return 0;
 }
 
-void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
+inline void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
     D_800CB1E0 = arg0;
 }
 

@@ -64,7 +64,7 @@ extern M2C_UNK D_CD2F0;
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_stream);
 
-s32 char_anim_clear_a(s32 arg0) {
+inline s32 char_anim_clear_a(s32 arg0) {
     if (arg0 != 0) {
         return 0;
     }
@@ -72,7 +72,7 @@ s32 char_anim_clear_a(s32 arg0) {
     return 1;
 }
 
-s32 char_anim_clear_b(s32 arg0) {
+inline s32 char_anim_clear_b(s32 arg0) {
     if (arg0 != 0) {
         return 0;
     }
@@ -187,7 +187,7 @@ s32 char_anim_update_bones(void *arg0) {
     return 1;
 }
 
-s32 char_anim_stub(u8 *o) {
+inline s32 char_anim_stub(u8 *o) {
     u16 f = *(u16 *)(o + 0x13C) + 1;
     AnimDefB *a = *(AnimDefB **)(o + 0xD8);
     a += *(u16 *)(o + 0x13A);
@@ -223,11 +223,11 @@ s32 char_anim_get_speed(f32 arg0, void *arg1) {
     return 1;
 }
 
-s32 char_anim_nop(void) {
+inline s32 char_anim_nop(void) {
     return 1;
 }
 
-s32 char_anim_lerp(void *arg0) {
+inline s32 char_anim_lerp(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xB0) =
         (f32)(((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) /
               6.0f);

@@ -111,7 +111,7 @@ void camera_follow_target(u8 *p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_update);
 
-void draw_nop(void) {
+inline void draw_nop(void) {
 }
 
 typedef union {

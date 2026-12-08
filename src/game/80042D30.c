@@ -361,7 +361,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_spawn_debris);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_track_target);
 
-s32 player_health_sfx(void) {
+inline s32 player_health_sfx(void) {
     u8 *pl = (u8 *)D_800AF148;
     if (pl[0x5B0] != 0) {
         return 0x2885;
@@ -379,7 +379,7 @@ s32 player_health_sfx(void) {
     }
 }
 
-s32 player_weapon_sfx(void) {
+inline s32 player_weapon_sfx(void) {
     u8 *w = *(u8 **)((u8 *)D_800AF148 + 0x48C);
     if (w == NULL) {
         return 0;
@@ -414,11 +414,11 @@ void hud_init(void) {
     heap_toggle_lock(1);
 }
 
-s32 hud_nop(void) {
+inline s32 hud_nop(void) {
     return 0;
 }
 
-void hud_lerp_init(HudLerpS *h) {
+inline void hud_lerp_init(HudLerpS *h) {
     s16 new_var;
     s32 i;
     for (i = 0; i < 12; i++) {
@@ -472,7 +472,7 @@ s32 hud_clear_message(s32 i) {
     return 0;
 }
 
-void hud_draw_counter(void *g, u8 *w, f32 t) {
+inline void hud_draw_counter(void *g, u8 *w, f32 t) {
     f32 x, z, len, cx, cz;
 
     ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, 0x8118, (s32)(t * 60.0f + 190.0f), 0x2891, 0xFF);
@@ -504,7 +504,7 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_load_icons);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_sprite);
 
-s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
+inline s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
     s16 *buf = heap_reserve(n * 2);
     s32 i;
     for (i = 0; i < n; i++) {
@@ -718,7 +718,7 @@ s32 font_char_width(u8 ch) {
     return 18;
 }
 
-u8 hex_char_to_int(u8 c) {
+inline u8 hex_char_to_int(u8 c) {
     if ((u8)(c - '0') < 10) {
         return c - '0';
     }

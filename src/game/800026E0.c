@@ -168,7 +168,7 @@ void ai_path_get_point_s16(u8 *ai, PathOwner *path, u16 *idx) {
     }
 }
 
-f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
+inline f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     void *temp_a1;
 
     if (arg1 != NULL) {
@@ -350,7 +350,7 @@ s32 ai_can_see_self(u8 *obj) {
     return 1;
 }
 
-s32 ai_face_obj(u8 *o, u8 *t, u8 flat) {
+inline s32 ai_face_obj(u8 *o, u8 *t, u8 flat) {
     f32 d[3];
     d[0] = *(f32 *)(t + 0x30) - *(f32 *)(o + 0x70);
     if (flat) {
@@ -665,7 +665,7 @@ typedef struct {
     AchrF *frames;
 } AchrA;
 s32 achr_fire(s32, s32, f32 *, f32 *, s32, AchrV, s32) __asm__("projectile_fire");
-s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
+inline s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
     u8 *new_var;
     u8 *f;
     AchrA *a;

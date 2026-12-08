@@ -800,7 +800,7 @@ typedef struct {
 } SdlType;
 extern SdlSec sdl_sections[] __asm__("D_800BCDF0");
 extern SdlType sdl_types[] __asm__("D_800BCD40");
-void section_dma_load(s32 idx) {
+inline void section_dma_load(s32 idx) {
     u32 size;
     u32 sz3;
     u8 *buf;

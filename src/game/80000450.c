@@ -380,7 +380,7 @@ void cutscene_apply_player_rot(u8 **o) {
     *(f32 *)(*o + 0x78) = D_800E0190;
 }
 
-s32 cutscene_has_event_a(void) {
+inline s32 cutscene_has_event_a(void) {
     s32 t = 0;
     s32 i;
     u32 total;

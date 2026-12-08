@@ -529,7 +529,7 @@ void levobj_0A_wobble(u8 *o) {
     }
 }
 
-void levobj_check_weapon(s32 arg0) {
+inline void levobj_check_weapon(s32 arg0) {
     s32 temp_v1;
     s32 *new_var;
     s32 temp_v1_2;
@@ -931,7 +931,7 @@ typedef struct {
     u8 pC[0x10];
     LvSwD *data;
 } LvSwObj;
-void levobj_activate_switch(LvSwObj *o, s32 a1, s32 a2, s32 a3, u8 *lvl) {
+inline void levobj_activate_switch(LvSwObj *o, s32 a1, s32 a2, s32 a3, u8 *lvl) {
     LvSwD *d = o->data;
     if (d->flag >= 0) {
         if ((*(u8 **)(lvl + 0x178))[d->flag * 8] == 1) {

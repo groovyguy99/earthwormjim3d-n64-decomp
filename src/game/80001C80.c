@@ -110,7 +110,7 @@ void music_stream_select(s32 i) {
 INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_dma);
 
 extern VssState vss_state __asm__("D_800D9C5C");
-void voice_stream_select(s32 i) {
+inline void voice_stream_select(s32 i) {
     vss_state.len = D_800A5CC0[i].len;
     vss_state.start = D_800A5CC0[i].start;
     vss_state.x6C = 0;
