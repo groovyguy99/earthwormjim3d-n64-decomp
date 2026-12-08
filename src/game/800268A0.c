@@ -254,7 +254,70 @@ void player_move_slide(u8 *p, u8 *out) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_ground);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_swim);
+typedef struct { u8 c, d, e, f; u8 pad[0x48]; } PmsE;
+typedef struct { u8 pad[0xDFC]; PmsE e[1]; } PmsB;
+typedef struct { u8 pad[0xC8]; u16 c8; } PmsO;
+#define PMS_B (*(u8 **)((u8 *)D_800AF148 + 0x48C))
+#define PMS_SFX ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)
+void player_move_swim(s32 idx, s32 k)
+{
+    u8 *s;
+    u8 st;
+
+    s = PMS_B + (k * 32 + 0xC);
+    ((PmsB *)PMS_B)->e[idx].f = 0;
+    st = s[0x1C];
+    if (st == 2 && ((PmsB *)PMS_B)->e[idx].e >= 2) return;
+    s[0x1D] = idx + 1;
+    switch (st) {
+    case 0:
+        if (idx == 0) {
+            player_collect_item(D_800AF148, *(s16 *)(*(u8 **)(**(u8 ***)((u8 *)D_800AF148 + 0x48C) + 0xB8) + 0x24));
+            PMS_SFX(&D_800D3720, 0xCC, 100, 100, 0, 3);
+            obj_spawn(0x7450071, 3, (f32 *)s, 3.0f, 0, 0);
+        }
+        ((PmsB *)PMS_B)->e[idx].c++;
+        break;
+    case 1:
+        if (idx == 0) {
+            u8 *pl = (u8 *)D_800AF148;
+            if (pl[0x5B0] ? !pl[0x5CD] : pl[0x5CD]) {
+                PMS_SFX(&D_800D3720, 0xE2, 100, 0x87, 0, 3);
+            } else {
+                PMS_SFX(&D_800D3720, 0xE2, 100, 100, 0, 3);
+            }
+        }
+        obj_spawn(0x7450071, 3, (f32 *)s, 10.0f, 0, 0);
+        (*(PmsO **)(s + 0x18))->c8 &= ~1;
+        ((PmsB *)PMS_B)->e[idx].d++;
+        break;
+    case 2:
+        obj_spawn(0x7450071, 3, (f32 *)s, 10.0f, 0, 0);
+        (*(PmsO **)(s + 0x18))->c8 &= ~1;
+        ((PmsB *)PMS_B)->e[idx].e++;
+        if (idx == 0) {
+            PMS_SFX(&D_800D3720, 0xC9, 0x7F, 0x9B, D_800AF148, 1);
+        }
+        break;
+    case 3:
+        if (idx == 0) {
+        sfx_play_random(2, 0, 4, 0);
+        player_get_anim_state(0x25);
+        obj_spawn(0x8C904AC, 1, (f32 *)s, 20.0f, 0, 0);
+        player_collect_item(D_800AF148, -10);
+        *(s32 *)((u8 *)D_800AF148 + 0x318) = 0;
+        PMS_B[0xE01] += *(u8 *)(*(u8 **)(PMS_B + 0xE14) + 7);
+        s[0x1C] = 4;
+        s[0x1D] = 2;
+        } else {
+            s[0x1D] = 0;
+        }
+        break;
+    case 4:
+    case 5:
+        break;
+    }
+}
 
 void player_anim_idle(void) {
     void **temp_s0;
