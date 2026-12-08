@@ -603,7 +603,51 @@ s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", ai_check_hit_player_sphere);
+typedef struct { f32 x, y, z; } AchV;
+typedef struct { u8 p0[3]; u8 on; s16 x, y, z; } AchB;
+u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff)
+{
+  f32 v[4];
+  f32 d[4];
+  AchV z;
+  u8 *new_var;
+  f32 off[3];
+  f32 dist;
+  f32 t;
+  u8 *pl;
+  AchB *b;
+  if (((u8 *) D_800AF148)[0x2A3] == 0)
+  {
+    u8 *s = (new_var = *((u8 **) (o + 0xD8))) + ((*((u16 *) (o + 0x13A))) * 0x124);
+    b = ((AchB *) (*((u8 **) (s + 0x120)))) + (*((u16 *) (o + 0x13C)));
+    if (b->on != 0)
+    {
+      v[0] = b->x / 10.0f;
+      v[1] = b->y / 10.0f;
+      v[2] = b->z / 10.0f;
+      off[0] = v[0] * (*((f32 *) (o + 0x40)));
+      off[2] = v[0] * (*((f32 *) (o + 0x48)));
+      z.x = (z.y = (z.z = 0.0f));
+      ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(v, o + 0x40, v);
+      pl = (u8 *) D_800AF148;
+      d[0] = (*((f32 *) (pl + 0x30))) - v[0];
+      d[1] = ((*((f32 *) (pl + 0x34))) + yoff) - v[1];
+      d[2] = (*((f32 *) (pl + 0x38))) - v[2];
+      dist = __builtin_fsqrt(((d[0] * d[0]) + (d[1] * d[1])) + (d[2] * d[2]));
+      t = dist / (*((f32 *) (((u8 *) (&D_800E748C)) + (type * 0x20))));
+      pl = (u8 *) D_800AF148;
+      d[0] += (*((f32 *) (pl + 0x2D4))) * t;
+      d[1] += (*((f32 *) (pl + 0x2D8))) * t;
+      d[2] += (*((f32 *) (pl + 0x2DC))) * t;
+      d[0] += off[0];
+      d[2] += off[2];
+      ((void (*)(f32 *)) vec3_normalize)(d);
+      ((void (*)(s32, s16, f32 *, f32 *, s32, AchV, s32)) projectile_fire)(-2, *((s16 *) ((*((u8 **) (o + 0x130))) + 0xBC)), v, d, type, z, 0xFFFF);
+      return 1;
+    }
+    return 0;
+  }
+}
 
 void ai_wander_random(void *arg0, f32 arg1) {
     f32 temp_fs0;
