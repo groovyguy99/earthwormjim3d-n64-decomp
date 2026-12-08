@@ -672,7 +672,78 @@ s32 snd_cmdq_push(s8 *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_update);
+#define SW(o, x) (*(s32 *)((u8 *)(o) + (x)))
+#define SB(o, x) (*(u8 *)((u8 *)(o) + (x)))
+s32 snd_update(void) {
+    u8 *o;
+    s32 i;
+    f32 p;
+    while (D_800CB1E4 != D_800CB1E8) {
+        snd_cmd_process((u8 *)D_800CB1F0 + D_800CB1E4 * 8);
+        if (++D_800CB1E4 == D_800CB1EC) {
+            D_800CB1E4 = 0;
+        }
+    }
+
+    for (i = -4, o = (u8 *)D_800CB1AC; i < D_800CB1A4 - 4; i++, o += 0x13C) {
+        if (SW(o, 4) == 0) continue;
+        if (SW(o, 0) & 1) continue;
+        if (SW(o, 8) != 0) {
+            snd_voice_start_stop(o, i);
+        }
+        SW(o, 0xC) += *(u16 *)(o + 0x9C);
+        if (*(u16 *)(o + 0x9A) != 0x7FFF) {
+            while (SW(o, 0x3C) - SW(o, 0xC) < 0) {
+                if (SW(o, 4) == 0) goto next;
+                snd_channel_note_on((s32 *)o, i);
+            }
+            if (SW(o, 4) == 0) continue;
+        }
+        if (SW(o, 0x38) != 0 && SW(o, 0x14) - SW(o, 0xC) < 0) {
+            snd_fade_vol_step(o);
+        }
+        if (SW(o, 0x34) != 0 && SW(o, 0x18) - SW(o, 0xC) < 0) {
+            snd_fade_pitch_step((s32 *)o);
+        }
+        if (SW(o, 0x10) != -1) {
+            if (--SW(o, 0x10) == -1) {
+                SW(o, 0x38) = 0;
+                SW(o, 0x34) = 0;
+                SW(o, 0x74) = 0;
+                SW(o, 0x78) = 0;
+                SW(o, 0x44) = 0;
+                SW(o, 0x8) = 0;
+                SW(o, 0x4) = 0;
+                if (SB(o, 0xC9) == 0) goto store;
+                SB(o, 0xC9) = 0;
+                alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + i * 0x1C);
+            }
+        }
+        if (SB(o, 0xC9) != 0) {
+            if (SB(o, 0xC3) != 0) {
+                snd_envelope_update((s32 *)o);
+            }
+            if (SB(o, 0xD4) != 0 && SW(o, 0x94) - SW(o, 0xC) < 0) {
+                snd_vibrato_step((s32 *)o);
+            }
+            p = *(f32 *)(o + 0x30);
+            if (SB(o, 0xD5) != 0) {
+                p += snd_lfo_sine(o);
+            }
+            if (SB(o, 0xCE) != 0) {
+                p += snd_tremolo_step((s32 *)o);
+            }
+            if (SW(o, 8) == 0) {
+                snd_channel_update_pitch((s32 *)o, i, p);
+                snd_channel_update_vol((s32 *)o, i);
+            }
+        }
+    store:
+        *(u16 *)(o + 0xAA) = (u32)(SW(o, 0xC) - SW(o, 0x40)) >> 8;
+    next:;
+    }
+    return D_800CB1B8;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_note_on);
 
