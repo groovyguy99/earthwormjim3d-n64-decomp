@@ -169,7 +169,53 @@ u32 __rmonGetBranchTarget(int method, int thread, char *addr) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonSetSingleStepBreak);
+static inline s32 rmonIsJump(u32 inst) {
+    switch (inst >> 26) {
+        case 0:
+            if ((((inst >> 5) & 0x7FFF) == 0 && (inst & 0x3F) == 8) ||
+                (((inst >> 16) & 0x1F) == 0 && (inst & 0x7FF) == 9)) {
+                return 1;
+            }
+            break;
+        case 2:
+        case 3:
+            return 1;
+    }
+    return 0;
+}
+
+static inline void rmonSetTempBreakpoint(u32 *addr1, u32 *addr2) {
+    D_800D2674 = *addr1;
+    *addr1 = 0x40D;
+    osWritebackDCache(addr1, 4);
+    osInvalICache(addr1, 4);
+    D_800D2670 = addr1;
+    if (addr2 != NULL) {
+        D_800D26F4 = *addr2;
+        *addr2 = 0x40D;
+        osWritebackDCache(addr2, 4);
+        osInvalICache(addr2, 4);
+        D_800D26F0 = addr2;
+    }
+}
+
+s32 __rmonSetSingleStepBreak(s32 thread, u32 *instptr) {
+    u32 branchTarget = __rmonGetBranchTarget(0, thread, (char *)instptr);
+    if (branchTarget & 3) {
+        rmonSetTempBreakpoint(instptr + 1, NULL);
+    } else if (branchTarget == ((u32)instptr)) {
+        return 0;
+    } else if (rmonIsJump(*instptr) || (branchTarget == ((u32)(instptr + 2)))) {
+        rmonSetTempBreakpoint((u32 *)branchTarget, NULL);
+    } else {
+        rmonSetTempBreakpoint((u32 *)branchTarget, instptr + 2);
+    }
+    if (instptr) { /* both arms identical; needed to match */
+        return 1;
+    } else {
+        return 1;
+    }
+}
 
 inline void __rmonInitBreakReply(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0xC) = 1;

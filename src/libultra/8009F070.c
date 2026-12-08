@@ -257,8 +257,65 @@ s32 __rmonSetSRegs(KKHeader *req) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetVRegs);
+s32 __osRdbSend(u8 *, u32, u32);
+void __rmonSendReply(KKHeader *, u32, s32);
+void __rmonSendData(u8 *, u32);
 
+typedef struct {
+    KKHeader header;
+    s32 tid;
+    u32 vregs[128];
+} KKCpVregsEvent;
+
+s32 __rmonGetVRegs(KKHeader *req) {
+    KKObjectRequest *request = (KKObjectRequest *)req;
+    KKCpVregsEvent reply;
+    u32 *dataSizePtr;
+    u32 dataSize;
+    s32 sent;
+    u32 inst;
+    s32 i;
+    if (__rmonRCPrunning()) {
+        return -4;
+    }
+    reply.tid = request->object;
+    reply.header.code = request->header.code;
+    dataSizePtr = &dataSize; /* taken early to match */
+    reply.header.error = 0;
+    reply.header.length = sizeof(reply);
+    dataSize = sizeof(reply);
+    sent = 0;
+    while (sent < 4) {
+        sent += __osRdbSend(((u8 *)dataSizePtr) + sent, 4 - sent, 8);
+    }
+
+    __rmonSendReply(&reply.header, 0x10, 1);
+    D_800D21D0 = __rmonReadWordAt(0x04080000);
+    D_800D21D4 = __rmonReadWordAt(0x04001000);
+    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    D_800D21DC = __rmonReadWordAt(0x04000004);
+    D_800D21E0 = __rmonReadWordAt(0x04000008);
+    D_800D21E4 = __rmonReadWordAt(0x0400000C);
+    for (i = 0; i < 32; i++) {
+        /* step "sqv $vi[0], 0($zero)" on the RSP to dump vector register i to DMEM */
+        inst = 0xE8000000;
+        inst |= (i & 0x1F) << 16;
+        inst &= 0xFFFF07FF;
+        inst |= 0x2000;
+        __rmonWriteWordTo(0x04001000, inst);
+        __rmonWriteWordTo(0x04080000, 0);
+        __rmonStepRCP();
+        __rmonSendData((u8 *)0x04000000, 16);
+    }
+
+    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04000004, D_800D21DC);
+    __rmonWriteWordTo(0x04000008, D_800D21E0);
+    __rmonWriteWordTo(0x0400000C, D_800D21E0); /* sic: restores word 2 into word 3 */
+    __rmonWriteWordTo(0x04001000, D_800D21D4);
+    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    return 0;
+}
 
 typedef struct {
     KKHeader header;

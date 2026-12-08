@@ -90,7 +90,44 @@ void __rmonCopyWords(s32 *arg0, s32 *arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonReadMem);
+s32 __rmonReadMem(KKHeader *req) {
+    u8 *blockStart;
+    s32 sent;
+    s32 dataSize;
+    KKReadRequest *request = (KKReadRequest *)req;
+    s32 *dataSizePtr;
+    KKBufferEvent *reply = (KKBufferEvent *)D_800E0428;
+    reply->header.code = request->header.code;
+    reply->object = request->object;
+    reply->header.error = 0;
+    if (request->addr == ((u32)(-1))) {
+        return -5;
+    }
+    if (request->nbytes > 1024) {
+        sent = -8; /* via a local to match */
+        return sent;
+    }
+    if (req->method == 1) {
+        if (((request->addr < 0x04001000) || ((request->addr + request->nbytes) > 0x04001FFF)) &&
+            ((request->addr < 0x04000000) || ((request->addr + request->nbytes) > 0x04000FFF))) {
+            return -5;
+        }
+    } else if (osVirtualToPhysical((void *)request->addr) == ((u32)(-1))) {
+        return -5;
+    }
+    blockStart = (u8 *)request->addr;
+    dataSizePtr = &dataSize; /* taken early to match */
+    reply->header.length = request->nbytes + (sizeof(KKBufferEvent));
+    dataSize = request->nbytes + (sizeof(KKBufferEvent));
+    sent = 0;
+    while (sent < ((s32)(sizeof(dataSize)))) {
+        sent += __osRdbSend(((u8 *)dataSizePtr) + sent, (sizeof(dataSize)) - sent, 8);
+    }
+
+    __rmonSendReply(&reply->header, sizeof(KKBufferEvent), 1);
+    __rmonSendData(blockStart, request->nbytes);
+    return 0;
+}
 
 typedef struct {
     KKHeader header;
@@ -117,7 +154,8 @@ s32 __rmonWriteMem(KKHeader *req) {
     if (request->writeHeader.nbytes > 1024) {
         return -8;
     }
-    if (request->writeHeader.addr >= 0x04000000 && request->writeHeader.addr + request->writeHeader.nbytes <= 0x04FFFFFF) {
+    if (request->writeHeader.addr >= 0x04000000 &&
+        request->writeHeader.addr + request->writeHeader.nbytes <= 0x04FFFFFF) {
         register s32 align;
         register u32 word;
 
