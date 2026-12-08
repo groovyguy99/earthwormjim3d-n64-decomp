@@ -93,7 +93,54 @@ void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     to->z = b.z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_update_orbit);
+typedef struct { f32 m[16]; } CuoM;
+typedef union { f32 f; u16 h[2]; } CuoF;
+#define CUO_MUL8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F); }
+void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z)
+{
+    CuoM m;
+    f32 s;
+
+    if (*(u32 *)(pad + 0x10) & 2) D_800A6B38 -= 0.004f;
+    if (*(u32 *)(pad + 0x10) & 1) D_800A6B38 += 0.004f;
+    if (*(u32 *)(pad + 0x10) & 8) D_800A6B40 += 0.004f;
+    if (*(u32 *)(pad + 0x10) & 4) D_800A6B40 -= 0.004f;
+    if ((*(u32 *)(pad + 0x10) & 0x800) && D_800A6B44 > 2.0f) D_800A6B44 -= 1.0f;
+    if (*(u32 *)(pad + 0x10) & 0x400) D_800A6B44 += 1.0f;
+    D_800A6B38 *= 0.91f;
+    D_800A6B40 *= 0.91f;
+    if (__builtin_fabs(D_800A6B38) > (f64)0.001f) {
+        f64 sd;
+        m = *(CuoM *)(o + 0x188);
+        sd = ((f32 (*)(f32))sin_deg_table)(D_800A6B38);
+        ((void (*)(void *, f64, f64))mtxf_rotate_y)(&m, sd, cos_deg_table(D_800A6B38));
+        ((void (*)(void *, void *, void *))mtxf_mul)(o + 0x148, &m, o + 0x148);
+    }
+    if (__builtin_fabs(D_800A6B40) > (f64)0.001f) {
+        f32 c;
+        s = ((f32 (*)(f32))sin_deg_table)(D_800A6B40);
+        c = cos_deg_table(D_800A6B40);
+        m = *(CuoM *)(o + 0x188);
+        m.m[5] = c;
+        m.m[10] = c;
+        m.m[9] = s;
+        m.m[6] = -s;
+        ((void (*)(void *, void *, void *))mtxf_mul)(o + 0x148, o + 0x148, &m);
+    }
+    {
+        f32 ax = *(f32 *)(o + 0x150);
+        f32 k = D_800A6B44;
+        f32 px = -x + ax * k;
+        f32 py = (-y + *(f32 *)(o + 0x160) * k) - D_800A6B3C;
+        f32 pz = -z + *(f32 *)(o + 0x170) * k;
+        *(f32 *)(o + 0x138) = px;
+        *(f32 *)(o + 0x13C) = py;
+        *(f32 *)(o + 0x140) = pz;
+    }
+    CUO_MUL8(*(CuoF *)(o + 0x138));
+    CUO_MUL8(*(CuoF *)(o + 0x13C));
+    CUO_MUL8(*(CuoF *)(o + 0x140));
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_paths_load);
 
