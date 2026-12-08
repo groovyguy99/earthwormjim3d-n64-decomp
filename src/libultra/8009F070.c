@@ -55,6 +55,14 @@ typedef struct {
 
 void __rmonSendHeader(KKHeader *, u32, s32);
 void __rmonCopyWords(u32 *, u32 *, u32);
+s32 __rmonRCPrunning(void);
+u32 __rmonReadWordAt(u32);
+void __rmonWriteWordTo(u32, u32);
+void __rmonStepRCP(void);
+
+extern u32 D_800D21D0; /* saved SP_PC */
+extern u32 D_800D21D4; /* saved IMEM word 0 */
+extern u32 D_800D21D8; /* saved DMEM word 0 */
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetGRegisters);
 
