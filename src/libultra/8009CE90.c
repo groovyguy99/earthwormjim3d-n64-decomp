@@ -1,12 +1,12 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 __osPfsSelectBank(void *, s32);                     /* extern */
-s32 __osContRamRead(void *, s32, u16, u8 *);             /* extern */
-s32 __osContRamWrite(s32, s32, u16, u8 *, s32);        /* extern */
-void bcopy(void *, void *, s32);         /* extern */
-s32 bcmp(void *, u8 *, M2C_UNK);           /* extern */
-s32 osGetCount();                                   /* extern */
+s32 __osPfsSelectBank(void *, s32);             /* extern */
+s32 __osContRamRead(void *, s32, u16, u8 *);    /* extern */
+s32 __osContRamWrite(s32, s32, u16, u8 *, s32); /* extern */
+void bcopy(void *, void *, s32);                /* extern */
+s32 bcmp(void *, u8 *, M2C_UNK);                /* extern */
+s32 osGetCount();                               /* extern */
 extern s32 __osPfsInodeCacheChannel;
 extern u8 __osPfsInodeCacheBank;
 extern u8 __osPfsInodeCache[];
@@ -65,7 +65,17 @@ static __inline__ void __osIdCheckSumI(u16 *ptr, u16 *csum, u16 *icsum) {
         *icsum += ~data;
     }
 }
-typedef struct { u32 repaired; u32 random; u64 serial_mid; u64 serial_low; u16 deviceid; u8 banks; u8 version; u16 checksum; u16 inverted_checksum; } OSPackIdL;
+typedef struct {
+    u32 repaired;
+    u32 random;
+    u64 serial_mid;
+    u64 serial_low;
+    u16 deviceid;
+    u8 banks;
+    u8 version;
+    u16 checksum;
+    u16 inverted_checksum;
+} OSPackIdL;
 s32 __osRepairPackId(OSPfsL *pfs, OSPackIdL *badid, OSPackIdL *newid) {
     s32 ret = 0;
     u8 temp[32];
@@ -299,9 +309,17 @@ static __inline__ u16 __osSumcalcI(u8 *ptr, s32 length) {
     }
     return sum;
 }
-typedef struct { u8 bank; u8 page; } InodeT;
-typedef union { InodeT inode_t; u16 ipage; } InodeUnit;
-typedef struct { InodeUnit inode_page[128]; } OSInodeL;
+typedef struct {
+    u8 bank;
+    u8 page;
+} InodeT;
+typedef union {
+    InodeT inode_t;
+    u16 ipage;
+} InodeUnit;
+typedef struct {
+    InodeUnit inode_page[128];
+} OSInodeL;
 s32 __osPfsRWInode(OSPfsL *pfs, OSInodeL *inode, u8 flag, u8 bank) {
     u8 sum;
     s32 j;

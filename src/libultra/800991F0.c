@@ -1,6 +1,18 @@
 #include "common.h"
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 addrh; u8 addrl; u8 data[32]; u8 datacrc; } RamFmt;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } PifRamL;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 addrh;
+    u8 addrl;
+    u8 data[32];
+    u8 datacrc;
+} RamFmt;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} PifRamL;
 extern PifRamL __osPfsPifRam;
 extern u8 __osContLastCmd;
 extern s32 __osPfsLastChannel;

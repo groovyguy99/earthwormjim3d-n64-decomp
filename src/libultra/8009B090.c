@@ -2,12 +2,13 @@
 
 #include "m2c_macros.h"
 
-extern const f64 D_800C3EE8, D_800C3EF0, D_800C3EF8, D_800C3F00, D_800C3F08, D_800C3F10, D_800C3F18, D_800C3F28, D_800C3F30;
+extern const f64 D_800C3EE8, D_800C3EF0, D_800C3EF8, D_800C3F00, D_800C3F08, D_800C3F10, D_800C3F18, D_800C3F28,
+    D_800C3F30;
 extern const f32 D_800C3F20;
-s32 __osRdbSend(M2C_UNK *, M2C_UNK, M2C_UNK);     /* extern */
+s32 __osRdbSend(M2C_UNK *, M2C_UNK, M2C_UNK);             /* extern */
 M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);          /* extern */
+M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK);      /* extern */
 extern s32 D_800B0AD0;
 extern f32 D_800C3ED0;
 extern M2C_UNK D_800CDF40;
@@ -17,6 +18,7 @@ extern s32 D_800E97A8;
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/8009B090", D_800C3ED0);
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -62,6 +64,7 @@ __asm__(
     ".double 0\n"
     ".section .text\n"
 );
+// clang-format on
 
 f32 cosf(f32 x) {
     f64 dx, xsq, poly, dn, result;
@@ -111,4 +114,6 @@ void __osRdbReceive(s32 arg0, s32 arg1) {
     osRecvMesg(&D_800CDF40, 0, 1);
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

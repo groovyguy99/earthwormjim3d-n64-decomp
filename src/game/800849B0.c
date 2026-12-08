@@ -6,127 +6,161 @@ extern char D_800C3914[];
 
 extern char D_800C391C[];
 
-typedef struct { s32 ammo; s32 x; s8 avail; u8 pad[0xF]; } WSlot;
-typedef struct { u8 pad[0x104]; WSlot w[13]; } PlayerH;
+typedef struct {
+    s32 ammo;
+    s32 x;
+    s8 avail;
+    u8 pad[0xF];
+} WSlot;
+typedef struct {
+    u8 pad[0x104];
+    WSlot w[13];
+} PlayerH;
 extern s16 D_800E85A2, D_800E85A0, D_800E859E;
 
 extern char D_800C3908[];
-M2C_UNK save_flush_inode();                            /* extern */
-M2C_UNK save_update();                            /* extern */
-s32 gfx_get_letterbox();                                /* extern */
-M2C_UNK camera_apply_shake(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK particles_reset();                            /* extern */
-M2C_UNK timer_stop();                            /* extern */
-M2C_UNK dialog_reset();                            /* extern */
-s32 dialog_is_open();                                /* extern */
-void *model_table_lookup(u16, void *);                   /* extern */
-void *asset_load_persistent(M2C_UNK, M2C_UNK);              /* extern */
-M2C_UNK asset_cache_reset(void *);                      /* extern */
-M2C_UNK level_load_assets(M2C_UNK, s16);                /* extern */
-M2C_UNK player_model_load();                            /* extern */
-M2C_UNK camera_init(M2C_UNK *);                   /* extern */
-M2C_UNK camera_paths_load(s16);                         /* extern */
-M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
-M2C_UNK hud_set_viewport();                            /* extern */
-M2C_UNK backdrop_load(s16);                         /* extern */
-M2C_UNK cheat_flags_init();                            /* extern */
-M2C_UNK collision_find_floor(s16 *, M2C_UNK);              /* extern */
-M2C_UNK rumble_init(M2C_UNK);                     /* extern */
-M2C_UNK rumble_update();                            /* extern */
-s32 rumble_start(M2C_UNK, M2C_UNK);                /* extern */
-M2C_UNK rumble_is_enabled();                            /* extern */
-M2C_UNK obj_hit_flash(void **, s32, s32, void *, void *); /* extern */
-M2C_UNK gfx_reset_model_mtx();                            /* extern */
+M2C_UNK save_flush_inode();                                               /* extern */
+M2C_UNK save_update();                                                    /* extern */
+s32 gfx_get_letterbox();                                                  /* extern */
+M2C_UNK camera_apply_shake(u16, M2C_UNK, M2C_UNK);                        /* extern */
+M2C_UNK particles_reset();                                                /* extern */
+M2C_UNK timer_stop();                                                     /* extern */
+M2C_UNK dialog_reset();                                                   /* extern */
+s32 dialog_is_open();                                                     /* extern */
+void *model_table_lookup(u16, void *);                                    /* extern */
+void *asset_load_persistent(M2C_UNK, M2C_UNK);                            /* extern */
+M2C_UNK asset_cache_reset(void *);                                        /* extern */
+M2C_UNK level_load_assets(M2C_UNK, s16);                                  /* extern */
+M2C_UNK player_model_load();                                              /* extern */
+M2C_UNK camera_init(M2C_UNK *);                                           /* extern */
+M2C_UNK camera_paths_load(s16);                                           /* extern */
+M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32);         /* extern */
+M2C_UNK hud_set_viewport();                                               /* extern */
+M2C_UNK backdrop_load(s16);                                               /* extern */
+M2C_UNK cheat_flags_init();                                               /* extern */
+M2C_UNK collision_find_floor(s16 *, M2C_UNK);                             /* extern */
+M2C_UNK rumble_init(M2C_UNK);                                             /* extern */
+M2C_UNK rumble_update();                                                  /* extern */
+s32 rumble_start(M2C_UNK, M2C_UNK);                                       /* extern */
+M2C_UNK rumble_is_enabled();                                              /* extern */
+M2C_UNK obj_hit_flash(void **, s32, s32, void *, void *);                 /* extern */
+M2C_UNK gfx_reset_model_mtx();                                            /* extern */
 M2C_UNK game_draw(M2C_UNK *, M2C_UNK *, s32 *, void *, M2C_UNK *, s32 *); /* extern */
-M2C_UNK game_update(void *, void *, M2C_UNK *);   /* extern */
-M2C_UNK game_check_restart();                            /* extern */
-M2C_UNK view_update_matrices(void *, s32 *);               /* extern */
-M2C_UNK rumble_stop_all(void *);                      /* extern */
-M2C_UNK rumble_start_level(void *);                      /* extern */
-M2C_UNK debug_menu_create(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *, s32, void *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, u8 *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32); /* extern */
-s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32); /* extern */
-M2C_UNK projectile_table_init();                            /* extern */
-M2C_UNK hud_init();                            /* extern */
-M2C_UNK hud_reset(s32 *, void *);               /* extern */
-M2C_UNK checkpoint_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK checkpoint_clear(M2C_UNK *);                   /* extern */
-M2C_UNK player_reset_lives(void *);                      /* extern */
-M2C_UNK player_camera_init(void *, M2C_UNK);             /* extern */
-M2C_UNK player_table_init(void *);                      /* extern */
-M2C_UNK player_clear_powerups(void *, M2C_UNK);             /* extern */
-M2C_UNK player_state_init(void *);                      /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK rail_reset();                            /* extern */
-M2C_UNK level_table_load_entry(s32 *);                       /* extern */
-M2C_UNK level_geo_init(void *);                      /* extern */
-M2C_UNK level_load_all(s16, s32 *);                  /* extern */
-M2C_UNK level_dma_load(s16);                         /* extern */
-M2C_UNK audio_boot();                            /* extern */
-M2C_UNK music_play_level(u8);                          /* extern */
-M2C_UNK music_stop();                            /* extern */
-M2C_UNK music_start_level(s16, s32, void *, void *);    /* extern */
-M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK music_set_track(M2C_UNK);                     /* extern */
-M2C_UNK music_update();                            /* extern */
-s8 music_pause();                                 /* extern */
-M2C_UNK levobj_get_level_entry(void *, s32, f32 *);          /* extern */
-M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
-M2C_UNK levobj_init_all(void *);                      /* extern */
-M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK sfx_reset_fx(M2C_UNK, void *);             /* extern */
-M2C_UNK sfx_set_fx_type(u8);                          /* extern */
-M2C_UNK obj_list_clear(s32 *);                       /* extern */
-s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK frame_timer_mark(s32);                         /* extern */
-M2C_UNK frame_timer_end();                            /* extern */
-s32 cont_init(void *);                          /* extern */
-M2C_UNK input_update(M2C_UNK *);                   /* extern */
-M2C_UNK heap_reset_level();                            /* extern */
-M2C_UNK heap_save_mark();                            /* extern */
-M2C_UNK heap_init();                            /* extern */
-M2C_UNK heap_select(M2C_UNK);                     /* extern */
-void *heap_reserve(s32, M2C_UNK *);                /* extern */
-s32 heap_reserve_aligned(M2C_UNK);                         /* extern */
-M2C_UNK heap_clear();                            /* extern */
-M2C_UNK heap_snapshot(u32);                         /* extern */
-M2C_UNK heap_print_usage(M2C_UNK *);                   /* extern */
-M2C_UNK heap_print_stats();                            /* extern */
-M2C_UNK anim_header_load(M2C_UNK *, s32, void *);      /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK vec3_normalize(f32 *);                       /* extern */
-M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
-s32 osSetIntMask(s32);                             /* extern */
-M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);      /* extern */
-M2C_UNK guMtxL2F(f32 *, M2C_UNK);              /* extern */
-M2C_UNK memcpy(s32, s32, s32);               /* extern */
+M2C_UNK game_update(void *, void *, M2C_UNK *);                           /* extern */
+M2C_UNK game_check_restart();                                             /* extern */
+M2C_UNK view_update_matrices(void *, s32 *);                              /* extern */
+M2C_UNK rumble_stop_all(void *);                                          /* extern */
+M2C_UNK rumble_start_level(void *);                                       /* extern */
+M2C_UNK debug_menu_create(
+    M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
+    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *,
+    s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *, s32, void *,
+    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32,
+    s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, s32, s32, s32,
+    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32,
+    M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32,
+    s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32,
+    s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32,
+    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32,
+    s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32,
+    s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
+    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32,
+    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
+    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32,
+    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32,
+    s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32,
+    M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *,
+    s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32,
+    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *,
+    s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, u8 *, s32, s32,
+    s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32,
+    s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *,
+    s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
+    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32,
+    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32); /* extern */
+s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32);                          /* extern */
+M2C_UNK projectile_table_init();                                              /* extern */
+M2C_UNK hud_init();                                                           /* extern */
+M2C_UNK hud_reset(s32 *, void *);                                             /* extern */
+M2C_UNK checkpoint_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32);              /* extern */
+M2C_UNK checkpoint_clear(M2C_UNK *);                                          /* extern */
+M2C_UNK player_reset_lives(void *);                                           /* extern */
+M2C_UNK player_camera_init(void *, M2C_UNK);                                  /* extern */
+M2C_UNK player_table_init(void *);                                            /* extern */
+M2C_UNK player_clear_powerups(void *, M2C_UNK);                               /* extern */
+M2C_UNK player_state_init(void *);                                            /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);                                    /* extern */
+M2C_UNK rail_reset();                                                         /* extern */
+M2C_UNK level_table_load_entry(s32 *);                                        /* extern */
+M2C_UNK level_geo_init(void *);                                               /* extern */
+M2C_UNK level_load_all(s16, s32 *);                                           /* extern */
+M2C_UNK level_dma_load(s16);                                                  /* extern */
+M2C_UNK audio_boot();                                                         /* extern */
+M2C_UNK music_play_level(u8);                                                 /* extern */
+M2C_UNK music_stop();                                                         /* extern */
+M2C_UNK music_start_level(s16, s32, void *, void *);                          /* extern */
+M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);                                      /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                     /* extern */
+M2C_UNK music_set_track(M2C_UNK);                                             /* extern */
+M2C_UNK music_update();                                                       /* extern */
+s8 music_pause();                                                             /* extern */
+M2C_UNK levobj_get_level_entry(void *, s32, f32 *);                           /* extern */
+M2C_UNK trigger_fire(void *, s16, u8, void *);                                /* extern */
+M2C_UNK levobj_init_all(void *);                                              /* extern */
+M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                     /* extern */
+M2C_UNK sfx_reset_fx(M2C_UNK, void *);                                        /* extern */
+M2C_UNK sfx_set_fx_type(u8);                                                  /* extern */
+M2C_UNK obj_list_clear(s32 *);                                                /* extern */
+s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);                  /* extern */
+M2C_UNK frame_timer_mark(s32);                                                /* extern */
+M2C_UNK frame_timer_end();                                                    /* extern */
+s32 cont_init(void *);                                                        /* extern */
+M2C_UNK input_update(M2C_UNK *);                                              /* extern */
+M2C_UNK heap_reset_level();                                                   /* extern */
+M2C_UNK heap_save_mark();                                                     /* extern */
+M2C_UNK heap_init();                                                          /* extern */
+M2C_UNK heap_select(M2C_UNK);                                                 /* extern */
+void *heap_reserve(s32, M2C_UNK *);                                           /* extern */
+s32 heap_reserve_aligned(M2C_UNK);                                            /* extern */
+M2C_UNK heap_clear();                                                         /* extern */
+M2C_UNK heap_snapshot(u32);                                                   /* extern */
+M2C_UNK heap_print_usage(M2C_UNK *);                                          /* extern */
+M2C_UNK heap_print_stats();                                                   /* extern */
+M2C_UNK anim_header_load(M2C_UNK *, s32, void *);                             /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                      /* extern */
+M2C_UNK vec3_normalize(f32 *);                                                /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);                                   /* extern */
+s32 osSetIntMask(s32);                                                        /* extern */
+M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK);            /* extern */
+M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);                                     /* extern */
+M2C_UNK guMtxL2F(f32 *, M2C_UNK);                                             /* extern */
+M2C_UNK memcpy(s32, s32, s32);                                                /* extern */
 M2C_UNK osSyncPrintf();
-M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, s16 **, M2C_UNK);  /* extern */
-M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK osCreateScheduler(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK osScAddClient(M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
-s32 osScGetCmdQ(M2C_UNK *);                       /* extern */
+M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK);                       /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, s16 **, M2C_UNK);                                 /* extern */
+M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK);                            /* extern */
+M2C_UNK osCreateScheduler(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK);              /* extern */
+M2C_UNK osScAddClient(M2C_UNK *, M2C_UNK *, M2C_UNK *);                         /* extern */
+s32 osScGetCmdQ(M2C_UNK *);                                                     /* extern */
 M2C_UNK osCreateThread(M2C_UNK *, M2C_UNK, void (*)(s32), s32, M2C_UNK *, s32); /* extern */
-M2C_UNK osSetThreadPri(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
-u64 osGetTime();                                /* extern */
-M2C_UNK osCreateViManager(M2C_UNK);                     /* extern */
-M2C_UNK osViSetEvent(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK osViSetMode(M2C_UNK *);                   /* extern */
-M2C_UNK osViSetSpecialFeatures(M2C_UNK);                     /* extern */
-M2C_UNK osViSwapBuffer(s32 *);                       /* extern */
-M2C_UNK osInitialize();                            /* extern */
-M2C_UNK memset(s32 *, M2C_UNK, s32);         /* extern */
-M2C_UNK srand(M2C_UNK);                     /* extern */
-M2C_UNK strcpy(s32, s32);                    /* extern */
-M2C_UNK __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);  /* extern */
-u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);      /* extern */
-void idle_thread_main(s32 arg0);                       /* static */
-void game_thread_main(s32 arg0);                       /* static */
-void player_state_clear();                               /* static */
-void level_start();                               /* static */
+M2C_UNK osSetThreadPri(M2C_UNK, M2C_UNK);                                       /* extern */
+M2C_UNK osStartThread(M2C_UNK *);                                               /* extern */
+u64 osGetTime();                                                                /* extern */
+M2C_UNK osCreateViManager(M2C_UNK);                                             /* extern */
+M2C_UNK osViSetEvent(M2C_UNK *, M2C_UNK, M2C_UNK);                              /* extern */
+M2C_UNK osViSetMode(M2C_UNK *);                                                 /* extern */
+M2C_UNK osViSetSpecialFeatures(M2C_UNK);                                        /* extern */
+M2C_UNK osViSwapBuffer(s32 *);                                                  /* extern */
+M2C_UNK osInitialize();                                                         /* extern */
+M2C_UNK memset(s32 *, M2C_UNK, s32);                                            /* extern */
+M2C_UNK srand(M2C_UNK);                                                         /* extern */
+M2C_UNK strcpy(s32, s32);                                                       /* extern */
+M2C_UNK __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);                                   /* extern */
+u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);                                      /* extern */
+void idle_thread_main(s32 arg0);                                                /* static */
+void game_thread_main(s32 arg0);                                                /* static */
+void player_state_clear();                                                      /* static */
+void level_start();                                                             /* static */
 extern s32 D_80000300;
 extern M2C_UNK D_8000031C;
 extern s32 D_80000320;
@@ -319,41 +353,41 @@ void vi_set_mode(void) {
 
     D_800AF140 = (u32)(D_80000300 - 1) < 2;
     switch (D_80000300) {
-    case 0:
-        if (D_800AF146 != 0) {
-            osViSetMode(&D_800AFFB0);
-            if (D_800AF1B0 == 0) {
-                D_800AF1B0 = 1;
-                D_800DFE48 = D_800AFFE0;
-                D_800E9938 = D_800AFFDC;
+        case 0:
+            if (D_800AF146 != 0) {
+                osViSetMode(&D_800AFFB0);
+                if (D_800AF1B0 == 0) {
+                    D_800AF1B0 = 1;
+                    D_800DFE48 = D_800AFFE0;
+                    D_800E9938 = D_800AFFDC;
+                }
+            } else {
+                osViSetMode(&D_800AFDD0);
+                if (D_800AF1B0 == 0) {
+                    D_800AF1B0 = 1;
+                    D_800DFE48 = D_800AFE00;
+                    D_800E9938 = D_800AFDFC;
+                }
+                D_800AFE00 = 0x320258;
+                D_800AFDFC = 0x36B;
+                D_800AFE14 = 0x320258;
+                D_800AFE10 = 0x36B;
             }
-        } else {
-            osViSetMode(&D_800AFDD0);
-            if (D_800AF1B0 == 0) {
-                D_800AF1B0 = 1;
-                D_800DFE48 = D_800AFE00;
-                D_800E9938 = D_800AFDFC;
-            }
-            D_800AFE00 = 0x320258;
-            D_800AFDFC = 0x36B;
-            D_800AFE14 = 0x320258;
-            D_800AFE10 = 0x36B;
-        }
-        osViSetSpecialFeatures(0x42);
-        m = 1;
-        goto set;
-    case 1:
-        osViSetMode(D_800AF146 != 0 ? &D_800AFB50 : &D_800AF970);
-        osViSetSpecialFeatures(0x42);
-        D_800E0178 = 0;
-        break;
-    case 2:
-        osViSetMode(D_800AF146 != 0 ? &D_800B0410 : &D_800B0230);
-        osViSetSpecialFeatures(0x42);
-        m = 2;
-    set:
-        D_800E0178 = m;
-        break;
+            osViSetSpecialFeatures(0x42);
+            m = 1;
+            goto set;
+        case 1:
+            osViSetMode(D_800AF146 != 0 ? &D_800AFB50 : &D_800AF970);
+            osViSetSpecialFeatures(0x42);
+            D_800E0178 = 0;
+            break;
+        case 2:
+            osViSetMode(D_800AF146 != 0 ? &D_800B0410 : &D_800B0230);
+            osViSetSpecialFeatures(0x42);
+            m = 2;
+        set:
+            D_800E0178 = m;
+            break;
     }
 }
 
@@ -388,39 +422,58 @@ INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3808);
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_load);
 
-typedef union { f32 f; u16 h[2]; } PsaF;
-typedef struct { PsaF x, y, z; } PsaV;
-#define PSA_DIV8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F); }
+typedef union {
+    f32 f;
+    u16 h[2];
+} PsaF;
+typedef struct {
+    PsaF x, y, z;
+} PsaV;
+#define PSA_DIV8(p)                                                                                                    \
+    if ((p).f != 0.0f) {                                                                                               \
+        (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
+    }
 #define PSA_CU ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)
 extern u8 psa_cam[] __asm__("D_800E9AC8");
-void player_spawn_at(u8 *s)
-{
+void player_spawn_at(u8 *s) {
     PsaV p;
     u8 *c;
     u8 *pl;
     f32 f, v;
     s32 *cp;
 
-    if (s == NULL) return;
+    if (s == NULL) {
+        return;
+    }
     {
-    f32 x, y, z;
-    p.x.f = x = *(f32 *)(s + 0xA0);
-    p.y.f = y = *(f32 *)(s + 0xA4);
-    p.z.f = z = *(f32 *)(s + 0xA8);
-    if (x != 0.0f) p.x.h[0] = ((p.x.h[0] & 0xFF80) - 0x180) | (p.x.h[0] & 0x7F);
-    if (y != 0.0f) p.y.h[0] = ((p.y.h[0] & 0xFF80) - 0x180) | (p.y.h[0] & 0x7F);
-    if (z != 0.0f) p.z.h[0] = ((p.z.h[0] & 0xFF80) - 0x180) | (p.z.h[0] & 0x7F);
+        f32 x, y, z;
+        p.x.f = x = *(f32 *)(s + 0xA0);
+        p.y.f = y = *(f32 *)(s + 0xA4);
+        p.z.f = z = *(f32 *)(s + 0xA8);
+        if (x != 0.0f) {
+            p.x.h[0] = ((p.x.h[0] & 0xFF80) - 0x180) | (p.x.h[0] & 0x7F);
+        }
+        if (y != 0.0f) {
+            p.y.h[0] = ((p.y.h[0] & 0xFF80) - 0x180) | (p.y.h[0] & 0x7F);
+        }
+        if (z != 0.0f) {
+            p.z.h[0] = ((p.z.h[0] & 0xFF80) - 0x180) | (p.z.h[0] & 0x7F);
+        }
     }
     D_800E9CA0 = -1;
     cp = &D_800E9CA4;
     *cp = -1;
     D_800E9CE8 = 0.0f;
     ((void (*)(void *, s32))collision_find_floor)(&p, 1);
-    if (*(s32 *)s != 0) D_800E9C90 = *(s32 *)s + 2;
+    if (*(s32 *)s != 0) {
+        D_800E9C90 = *(s32 *)s + 2;
+    }
     D_800E9C94 = 0;
-    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34), *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
+    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34),
+           *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
     D_800E9CAC = 1.0f;
-    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34), *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
+    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34),
+           *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
     pl = D_800AF148;
     *(f32 *)(pl + 0x358) = *(f32 *)(s + 0xA0) / 8.0f;
     *(f32 *)(pl + 0x35C) = *(f32 *)(pl + 0x34) = *(s16 *)(s + 0xB2) / 8 + 1.0f;
@@ -446,16 +499,27 @@ void player_spawn_at(u8 *s)
     if (*(u8 **)(s + 0xC) != NULL) {
         s16 t = *(s16 *)(*(u8 **)(s + 0xC) + 8);
         if (t != 1 && t != 16) {
-            if (t == 20) goto main;
-            if (t == 4) return;
-        } else goto main;
+            if (t == 20) {
+                goto main;
+            }
+            if (t == 4) {
+                return;
+            }
+        } else {
+            goto main;
+        }
     }
     camera_apply_shake(15, 2, 1);
     return;
 main:
-    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) == 16) D_800E03E0 = 30;
-    else D_800E03E0 = 15;
-    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) camera_apply_shake(D_800E03E0, 2, 0);
+    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) == 16) {
+        D_800E03E0 = 30;
+    } else {
+        D_800E03E0 = 15;
+    }
+    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) {
+        camera_apply_shake(D_800E03E0, 2, 0);
+    }
     D_800E03D4 = -*(f32 *)(s + 0x90);
     D_800E03DC = -*(f32 *)(s + 0x98);
     ((u8 *)D_800AF148)[0x328] = 0;
@@ -466,7 +530,9 @@ main:
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_restart);
 
-typedef struct { s32 w[0x10]; } SciBlk;
+typedef struct {
+    s32 w[0x10];
+} SciBlk;
 void sched_init(void) {
     osCreateMesgQueue(&D_800E9A00, &D_800E1A98, 1);
     osCreateMesgQueue(&D_800E0540, &D_800E99F8, 1);
@@ -474,27 +540,27 @@ void sched_init(void) {
     *(SciBlk *)&D_800E97C0 = *(SciBlk *)&D_800AF170;
     if (D_800AF146 != 0) {
         switch (D_80000300) {
-        case 0:
-            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x16, 1);
-            break;
-        case 1:
-            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x8, 1);
-            break;
-        case 2:
-            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x24, 1);
-            break;
+            case 0:
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x16, 1);
+                break;
+            case 1:
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x8, 1);
+                break;
+            case 2:
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x24, 1);
+                break;
         }
     } else {
         switch (D_80000300) {
-        case 0:
-            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x10, 1);
-            break;
-        case 1:
-            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x2, 1);
-            break;
-        case 2:
-            ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x1E, 1);
-            break;
+            case 0:
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x10, 1);
+                break;
+            case 1:
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x2, 1);
+                break;
+            case 2:
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x1E, 1);
+                break;
         }
     }
     osScAddClient(&D_800DFB58, &D_800D4128, &D_800E0240);
@@ -519,10 +585,31 @@ void hud_counters_reset(void) {
 }
 
 typedef struct {
-    u8 p0[0xF4]; s32 xF4; u8 pF8[0x286 - 0xF8]; s16 x286; u8 p288[2]; u8 x28A; u8 p28B[0x2A6 - 0x28B];
-    s16 x2A6; u8 p2A8[0x2D4 - 0x2A8]; f32 x2D4; f32 x2D8; f32 x2DC; u8 p2E0[0x10]; s32 x2F0; u8 x2F4;
-    u8 p2F5[0x318 - 0x2F5]; s32 x318; u8 p31C[0x338 - 0x31C]; f32 x338; u8 p33C[0x10]; u8 x34C; u8 p34D[3];
-    s32 x350; u8 p354[0x455 - 0x354]; u8 x455;
+    u8 p0[0xF4];
+    s32 xF4;
+    u8 pF8[0x286 - 0xF8];
+    s16 x286;
+    u8 p288[2];
+    u8 x28A;
+    u8 p28B[0x2A6 - 0x28B];
+    s16 x2A6;
+    u8 p2A8[0x2D4 - 0x2A8];
+    f32 x2D4;
+    f32 x2D8;
+    f32 x2DC;
+    u8 p2E0[0x10];
+    s32 x2F0;
+    u8 x2F4;
+    u8 p2F5[0x318 - 0x2F5];
+    s32 x318;
+    u8 p31C[0x338 - 0x31C];
+    f32 x338;
+    u8 p33C[0x10];
+    u8 x34C;
+    u8 p34D[3];
+    s32 x350;
+    u8 p354[0x455 - 0x354];
+    u8 x455;
 } PscP;
 extern PscP *psc_pl __asm__("D_800AF148");
 void player_state_clear(void) {
@@ -549,6 +636,7 @@ void player_state_clear(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_start);
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
@@ -558,6 +646,7 @@ __asm__(
     ".align 2\n"
     ".section .text\n"
 );
+// clang-format on
 
 extern char D_800C38E0[];
 void mtxf_to_mtx_checked(f32 *src, void *dst, char *file, s32 line) {
@@ -571,21 +660,22 @@ void mtxf_to_mtx_checked(f32 *src, void *dst, char *file, s32 line) {
     ((void (*)(f32 *, void *))guMtxF2L)(src, dst);
 }
 
-int mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4)
-{
-  f32 temp_fv1;
-  s8 *new_var;
-  *((s32 *) (((s8 *) arg0) + 8)) = 0;
-  *((s32 *) (((s8 *) arg0) + 0x20)) = 0;
-  temp_fv1 = (f32) arg4;
-  *((f32 *) (((s8 *) arg0) + 0x14)) = temp_fv1;
-  *((f32 *) (((s8 *) arg0) + 0x28)) = temp_fv1;
-  *((f32 *) (((s8 *) arg0) + 0x18)) = (f32) (-arg3);
-  *((f32 *) (new_var = ((s8 *) arg0) + 0x24)) = (f32) arg3;
-  *((f32 *) (((s8 *) arg0) + 0)) = 1.0f;
+int mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
+    f32 temp_fv1;
+    s8 *new_var;
+    *((s32 *)(((s8 *)arg0) + 8)) = 0;
+    *((s32 *)(((s8 *)arg0) + 0x20)) = 0;
+    temp_fv1 = (f32)arg4;
+    *((f32 *)(((s8 *)arg0) + 0x14)) = temp_fv1;
+    *((f32 *)(((s8 *)arg0) + 0x28)) = temp_fv1;
+    *((f32 *)(((s8 *)arg0) + 0x18)) = (f32)(-arg3);
+    *((f32 *)(new_var = ((s8 *)arg0) + 0x24)) = (f32)arg3;
+    *((f32 *)(((s8 *)arg0) + 0)) = 1.0f;
 }
 
-typedef struct { f32 x, y, z; } Vec3LD;
+typedef struct {
+    f32 x, y, z;
+} Vec3LD;
 void mtxf_look_dir(f32 m[4][4], Vec3LD *dir) {
     Vec3LD side;
     Vec3LD up;
@@ -608,22 +698,22 @@ void mtxf_look_dir(f32 m[4][4], Vec3LD *dir) {
     m[1][2] = up.z;
 }
 
-void mtxf_rotate_y(f32 m[4][4], s32 unused, f64 s, f64 c)
-{
-  double new_var;
-  new_var = -s;
-  m[1][2] = 0.0f;
-  m[2][1] = 0.0f;
-  m[2][0] = s;
-  m[0][0] = c;
-  m[2][2] = c;
-  m[0][2] = new_var;
-  m[1][1] = 1.0f;
+void mtxf_rotate_y(f32 m[4][4], s32 unused, f64 s, f64 c) {
+    double new_var;
+    new_var = -s;
+    m[1][2] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][0] = s;
+    m[0][0] = c;
+    m[2][2] = c;
+    m[0][2] = new_var;
+    m[1][1] = 1.0f;
 }
 
-typedef struct { f32 m[4][4]; } MmM;
-f32 *mtxf_mul(f32 d[4][4], f32 a[4][4], f32 b[4][4])
-{
+typedef struct {
+    f32 m[4][4];
+} MmM;
+f32 *mtxf_mul(f32 d[4][4], f32 a[4][4], f32 b[4][4]) {
     MmM t;
 
     t.m[0][0] = a[0][0] * b[0][0] + a[0][1] * b[1][0] + a[0][2] * b[2][0] + a[0][3] * b[3][0];
@@ -646,7 +736,9 @@ f32 *mtxf_mul(f32 d[4][4], f32 a[4][4], f32 b[4][4])
     return (f32 *)d;
 }
 
-typedef struct { f32 v[3]; } Vec3A;
+typedef struct {
+    f32 v[3];
+} Vec3A;
 void mtxf_mul_vec3_affine(Vec3A *out, f32 *in, f32 m[4][4]) {
     Vec3A r;
     r.v[0] = in[0] * m[0][0] + in[1] * m[1][0] + in[2] * m[2][0] + m[3][0];
@@ -699,7 +791,9 @@ s32 mtx_get_elem(s32 arg0, u32 arg1) {
     return var_v1 | var_v0;
 }
 
-typedef struct { s32 m[4][4]; } MtxL;
+typedef struct {
+    s32 m[4][4];
+} MtxL;
 void mtx_set_elem_f(MtxL *m, u32 i, f32 v) {
     MtxL *mtx = m;
     s32 mask;
@@ -743,22 +837,21 @@ __inline__ void mtx_set_elem(MtxL *mtx, u32 i, s32 v) {
 void mtx_get_translate_f(u8 *arg0, f32 *arg1) {
     u8 pad[24];
 
-    arg1[0] = (f32)*(s16 *)(arg0 + 0x18) + ((f32)*(u16 *)(arg0 + 0x38) / 65536.0f);
-    arg1[1] = (f32)*(s16 *)(arg0 + 0x1A) + ((f32)*(u16 *)(arg0 + 0x3A) / 65536.0f);
-    arg1[2] = (f32)*(s16 *)(arg0 + 0x1C) + ((f32)*(u16 *)(arg0 + 0x3C) / 65536.0f);
+    arg1[0] = (f32) * (s16 *)(arg0 + 0x18) + ((f32) * (u16 *)(arg0 + 0x38) / 65536.0f);
+    arg1[1] = (f32) * (s16 *)(arg0 + 0x1A) + ((f32) * (u16 *)(arg0 + 0x3A) / 65536.0f);
+    arg1[2] = (f32) * (s16 *)(arg0 + 0x1C) + ((f32) * (u16 *)(arg0 + 0x3C) / 65536.0f);
 }
 
-void mtx_get_translate(void *arg0, void *arg1)
-{
-  int new_var2;
-  int new_var3;
-  s8 *new_var;
-  new_var = ((s8 *) arg1) + 4;
-  new_var3 = (*((s32 *) (((s8 *) arg0) + 0x38))) & 0xFFFF0000;
-  *((s32 *) (((s8 *) arg1) + 0)) = (s32) (((*((s32 *) (((s8 *) arg0) + 0x18))) & 0xFFFF0000) | (((u32) new_var3) >> 0x10));
-  *((s32 *) new_var) = (s32) (((*((u16 *) (((s8 *) arg0) + 0x1A))) << 0x10) | (*((u16 *) (((s8 *) arg0) + 0x3A))));
-  new_var2 = (*((s32 *) (((s8 *) arg0) + 0x3C))) & 0xFFFF0000;
-  *((s32 *) (((s8 *) arg1) + 8)) = (s32) (((*((s32 *) (((s8 *) arg0) + 0x1C))) & 0xFFFF0000) | (((u32) new_var2) >> 0x10));
+void mtx_get_translate(void *arg0, void *arg1) {
+    int new_var2;
+    int new_var3;
+    s8 *new_var;
+    new_var = ((s8 *)arg1) + 4;
+    new_var3 = (*((s32 *)(((s8 *)arg0) + 0x38))) & 0xFFFF0000;
+    *((s32 *)(((s8 *)arg1) + 0)) = (s32)(((*((s32 *)(((s8 *)arg0) + 0x18))) & 0xFFFF0000) | (((u32)new_var3) >> 0x10));
+    *((s32 *)new_var) = (s32)(((*((u16 *)(((s8 *)arg0) + 0x1A))) << 0x10) | (*((u16 *)(((s8 *)arg0) + 0x3A))));
+    new_var2 = (*((s32 *)(((s8 *)arg0) + 0x3C))) & 0xFFFF0000;
+    *((s32 *)(((s8 *)arg1) + 8)) = (s32)(((*((s32 *)(((s8 *)arg0) + 0x1C))) & 0xFFFF0000) | (((u32)new_var2) >> 0x10));
 }
 
 static __inline__ void set_elem_f_i(MtxL *m, u32 i, f32 v) {
@@ -795,7 +888,9 @@ void mtx_set_translate(MtxL *m, s32 *v) {
 }
 
 f32 vec3_dot(void *arg0, void *arg1) {
-    return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) + (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) + (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
+    return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) +
+           (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) +
+           (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
 }
 
 s32 mtx_mul_fixed(void *arg0, void *arg1) {
@@ -819,10 +914,17 @@ s32 mtx_mul_fixed(void *arg0, void *arg1) {
     temp_a0 = M2C_FIELD(arg0, u32 *, 8);
     temp_v1 = M2C_FIELD(arg1, u32 *, 8);
     temp_a0_2 = temp_a0 & 0xFFFF;
-    return ((temp_t1 >> 0x10) * temp_v0) + ((s32) (temp_t1_2 * (temp_v0 & 0xFFFF)) >> 0x10) + (temp_t1_2 * (temp_v0 >> 0x10)) + (((temp_a3 >> 0x10) * temp_v0_2) + ((s32) (temp_a3_2 * (temp_v0_2 & 0xFFFF)) >> 0x10) + (temp_a3_2 * (temp_v0_2 >> 0x10))) + (((temp_a0 >> 0x10) * temp_v1) + ((s32) (temp_a0_2 * (temp_v1 & 0xFFFF)) >> 0x10) + (temp_a0_2 * (temp_v1 >> 0x10)));
+    return ((temp_t1 >> 0x10) * temp_v0) + ((s32)(temp_t1_2 * (temp_v0 & 0xFFFF)) >> 0x10) +
+           (temp_t1_2 * (temp_v0 >> 0x10)) +
+           (((temp_a3 >> 0x10) * temp_v0_2) + ((s32)(temp_a3_2 * (temp_v0_2 & 0xFFFF)) >> 0x10) +
+            (temp_a3_2 * (temp_v0_2 >> 0x10))) +
+           (((temp_a0 >> 0x10) * temp_v1) + ((s32)(temp_a0_2 * (temp_v1 & 0xFFFF)) >> 0x10) +
+            (temp_a0_2 * (temp_v1 >> 0x10)));
 }
 
-typedef struct { s16 x, y, z; } Vec3sM;
+typedef struct {
+    s16 x, y, z;
+} Vec3sM;
 void mtx_mul_vec3s(Vec3sM *out, void *mtx, Vec3sM *in) {
     Vec3sM r;
     f32 m[4][4];
@@ -843,6 +945,7 @@ void mtxf_mul_vec3s(Vec3sM *out, f32 m[4][4], Vec3sM *in) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3900);
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
@@ -852,6 +955,7 @@ __asm__(
     ".align 2\n"
     ".section .text\n"
 );
+// clang-format on
 
 void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
     s32 i, j;
@@ -867,6 +971,7 @@ void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3910);
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
@@ -876,6 +981,7 @@ __asm__(
     ".align 2\n"
     ".section .text\n"
 );
+// clang-format on
 
 void debug_print_mtxf(s32 tag, f32 *m) {
     s32 i, j;
@@ -888,6 +994,7 @@ void debug_print_mtxf(s32 tag, f32 *m) {
     }
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
@@ -900,6 +1007,7 @@ __asm__(
     ".align 2\n"
     ".section .text\n"
 );
+// clang-format on
 
 void debug_print_mtx(void *tag, void *m) {
     f32 f[4][4];
@@ -912,9 +1020,11 @@ void debug_print_mtx(void *tag, void *m) {
 }
 
 /* padding word present in the original after debug_print_mtx */
+// clang-format off
 __asm__(".section .text
 .word 0
 ");
+// clang-format on
 
 void mtx_mul_vec3f(f32 *out, void *mtx, f32 *in) {
     f32 mf[4][4];
@@ -937,9 +1047,11 @@ void mtx_mul_vec3f(f32 *out, void *mtx, f32 *in) {
     out[1] = r[1] / r[3];
     out[2] = r[2] / r[3];
 }
+// clang-format off
 __asm__(".text
 .word 0
 ");
+// clang-format on
 
 void mtx_mul_vec3f_rot(f32 *out, void *mtx, f32 *in) {
     f32 mf[4][4];
@@ -962,9 +1074,11 @@ void mtx_mul_vec3f_rot(f32 *out, void *mtx, f32 *in) {
     out[1] = r[1];
     out[2] = r[2];
 }
+// clang-format off
 __asm__(".text
 .word 0
 ");
+// clang-format on
 
 void mtxf_mul_vec3f_arr(f32 *out, f32 *m, f32 *in) {
     f32 r[4];
@@ -986,9 +1100,11 @@ void mtxf_mul_vec3f_arr(f32 *out, f32 *m, f32 *in) {
     out[2] = r[2] / r[3];
 }
 
+// clang-format off
 __asm__(".text
 .word 0
 ");
+// clang-format on
 void mtxf_mul_vec3f_rot_arr(f32 *out, f32 *m, f32 *in) {
     f32 r[4];
     f32 v[4];
@@ -1009,9 +1125,11 @@ void mtxf_mul_vec3f_rot_arr(f32 *out, f32 *m, f32 *in) {
     out[2] = r[2];
 }
 
+// clang-format off
 __asm__(".text
 .word 0
 ");
+// clang-format on
 void mtx_mul(void *dst, void *a, void *b) {
     f32 r[4][4];
     f32 ma[4][4];
@@ -1027,6 +1145,8 @@ void mtx_mul(void *dst, void *a, void *b) {
     }
     ((void (*)(f32 *, void *))guMtxF2L)((f32 *)r, dst);
 }
+// clang-format off
 __asm__(".text
 .word 0
 ");
+// clang-format on

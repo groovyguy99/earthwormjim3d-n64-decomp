@@ -2,68 +2,78 @@
 
 #include "m2c_macros.h"
 
-f32 sqrtf(f32);                   /* extern */
+f32 sqrtf(f32); /* extern */
 
 s16 *heap_reserve(s32);
 void hud_draw_score(Gfx **, f32, f32, s32, s32, s8 *, ...);
-typedef struct { f32 a; f32 b; s16 c; s16 d; u8 e; u8 pad[3]; } HudLerpE;
-typedef struct { u8 pad[0x12B4]; HudLerpE e[12]; } HudLerpS;
-s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
-M2C_UNK timer_draw(void **, M2C_UNK, s16);       /* extern */
-s32 dialog_is_choice(f32 *);                           /* extern */
-s32 dialog_is_open();                                /* extern */
-M2C_UNK dialog_draw(void **);                     /* extern */
-void *asset_load_temp(u16, void *, s32, s32);         /* extern */
-void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
-s32 obj_anim_check_state(void *);                          /* extern */
+typedef struct {
+    f32 a;
+    f32 b;
+    s16 c;
+    s16 d;
+    u8 e;
+    u8 pad[3];
+} HudLerpE;
+typedef struct {
+    u8 pad[0x12B4];
+    HudLerpE e[12];
+} HudLerpS;
+s32 obj_dir_to_obj(void *, void *, f32 *);    /* extern */
+M2C_UNK timer_draw(void **, M2C_UNK, s16);    /* extern */
+s32 dialog_is_choice(f32 *);                  /* extern */
+s32 dialog_is_open();                         /* extern */
+M2C_UNK dialog_draw(void **);                 /* extern */
+void *asset_load_temp(u16, void *, s32, s32); /* extern */
+void *asset_load_persistent(u16, M2C_UNK);    /* extern */
+s32 obj_anim_check_state(void *);             /* extern */
 M2C_UNK obj_hit_handler();
-M2C_UNK char_anim_play(M2C_UNK, s32);                /* extern */
-s32 player_hurt(M2C_UNK);                         /* extern */
-f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK);        /* extern */
+M2C_UNK char_anim_play(M2C_UNK, s32);                                       /* extern */
+s32 player_hurt(M2C_UNK);                                                   /* extern */
+f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK);                        /* extern */
 s32 collision_move_sphere(f32 *, f32, f32 *, s16 *, s32, void *, s32, s32); /* extern */
-void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK menu_draw_text(void **, void *, M2C_UNK *);  /* extern */
-M2C_UNK menu_draw(void **, void *, M2C_UNK *);  /* extern */
-s32 player_collect_item(f32 *, s16);                      /* extern */
-M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
-M2C_UNK player_hit_react(f32 *);                       /* extern */
-M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 player_is_invulnerable(f32 *);                           /* extern */
+void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32);                 /* extern */
+M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *);   /* extern */
+M2C_UNK menu_draw_text(void **, void *, M2C_UNK *);                         /* extern */
+M2C_UNK menu_draw(void **, void *, M2C_UNK *);                              /* extern */
+s32 player_collect_item(f32 *, s16);                                        /* extern */
+M2C_UNK player_take_hit(f32 *, f32, f32);                                   /* extern */
+M2C_UNK player_hit_react(f32 *);                                            /* extern */
+M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                  /* extern */
+s32 player_is_invulnerable(f32 *);                                          /* extern */
 void spline_eval_clamped();
-M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32); /* extern */
-M2C_UNK rail_get_state(M2C_UNK);                     /* extern */
-s32 sfx_get_listener();                                /* extern */
-M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, s32, s32, void *, s32); /* extern */
+M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32);                          /* extern */
+M2C_UNK rail_get_state(M2C_UNK);                                                       /* extern */
+s32 sfx_get_listener();                                                                /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, s32, s32, void *, s32);                           /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK); /* extern */
-void *obj_spawn(s32, u16, f32 *, f32, f32 *, s32); /* extern */
-M2C_UNK obj_spawn_at(void *, s32, M2C_UNK, M2C_UNK); /* extern */
-f32 sin_deg_table(f32);                             /* extern */
-f32 cos_deg_table(f32);                             /* extern */
-f32 rand_float();                                /* extern */
-s32 rand_range(M2C_UNK);                         /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK);                            /* extern */
+void *obj_spawn(s32, u16, f32 *, f32, f32 *, s32);                                     /* extern */
+M2C_UNK obj_spawn_at(void *, s32, M2C_UNK, M2C_UNK);                                   /* extern */
+f32 sin_deg_table(f32);                                                                /* extern */
+f32 cos_deg_table(f32);                                                                /* extern */
+f32 rand_float();                                                                      /* extern */
+s32 rand_range(M2C_UNK);                                                               /* extern */
 s32 rand_byte();
 f32 rand_signed_float(void);
 s32 str_format_number(s8 *, M2C_UNK *, s32 *, M2C_UNK); /* extern */
-M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);              /* extern */
-M2C_UNK mtxf_look_dir(void *, f32 *);               /* extern */
-M2C_UNK mtxf_rotate_y(void *, f64);                 /* extern */
-M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
-M2C_UNK heap_toggle_lock(M2C_UNK);                     /* extern */
+M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);                  /* extern */
+M2C_UNK mtxf_look_dir(void *, f32 *);                   /* extern */
+M2C_UNK mtxf_rotate_y(void *, f64);                     /* extern */
+M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);            /* extern */
+M2C_UNK heap_toggle_lock(M2C_UNK);                      /* extern */
 f32 vec3_normalize();
-f32 sqrtf(f32, f32, f32);                   /* extern */
-s32 strlen(s8 *);                            /* extern */
-M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32); /* extern */
-M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-f64 sqrt(f64, f32, f32 *);                 /* extern */
-void projectile_load_assets(void *arg0, u16 arg1);           /* static */
-void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4); /* static */
+f32 sqrtf(f32, f32, f32);                                                            /* extern */
+s32 strlen(s8 *);                                                                    /* extern */
+M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32);                                /* extern */
+M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                         /* extern */
+f64 sqrt(f64, f32, f32 *);                                                           /* extern */
+void projectile_load_assets(void *arg0, u16 arg1);                                   /* static */
+void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4);             /* static */
 void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
-void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16); /* static */
-void checkpoint_clear(s8 *arg0);                       /* static */
-s32 font_draw_string(void **arg0, void *arg1);         /* static */
-u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4); /* static */
+void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16);                            /* static */
+void checkpoint_clear(s8 *arg0);                                                     /* static */
+s32 font_draw_string(void **arg0, void *arg1);                                       /* static */
+u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4);              /* static */
 
 void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
 extern u16 D_800A6E42;
@@ -293,7 +303,10 @@ extern f32 D_800E9C38;
 extern s32 D_800E9D3C;
 extern s32 D_800E9FE0;
 
-typedef struct { s16 dmg; u8 p2[0x1E]; } PssW;
+typedef struct {
+    s16 dmg;
+    u8 p2[0x1E];
+} PssW;
 #define pss_w ((PssW *)&D_800E7494)
 void projectile_spawn_spark(u8 **o, s16 w) {
     f32 p[3];
@@ -305,7 +318,8 @@ void projectile_spawn_spark(u8 **o, s16 w) {
     d[2] = *(f32 *)((u8 *)D_800AF148 + 0x38) - *(f32 *)(*o + 0x78);
     vec3_normalize(d);
     p[0] = *(f32 *)(*o + 0x70) + rand_signed_float() * 0.9f;
-    p[1] = *(f32 *)(*o + 0x74) + (*(f32 *)((u8 *)o + 0x50) + *(f32 *)((u8 *)o + 0x54)) * 0.5f + rand_signed_float() * 0.9f;
+    p[1] =
+        *(f32 *)(*o + 0x74) + (*(f32 *)((u8 *)o + 0x50) + *(f32 *)((u8 *)o + 0x54)) * 0.5f + rand_signed_float() * 0.9f;
     p[2] = *(f32 *)(*o + 0x78) + rand_signed_float() * 0.9f;
     k = *(f32 *)(*o + 0x124) * 0.7f;
     p[0] += k * d[0];
@@ -353,15 +367,15 @@ s32 player_health_sfx(void) {
         return 0x2885;
     }
     switch (*(s32 *)(pl + 0xFC) / 25) {
-    case 0:
-        return 0x287E;
-    case 1:
-        return 0x287C;
-    case 2:
-        return 0x287A;
-    case 3:
-    case 4:
-        return 0x2878;
+        case 0:
+            return 0x287E;
+        case 1:
+            return 0x287C;
+        case 2:
+            return 0x287A;
+        case 3:
+        case 4:
+            return 0x2878;
     }
 }
 
@@ -375,19 +389,19 @@ s32 player_weapon_sfx(void) {
         return 0;
     }
     switch (*(u16 *)(w + 0x9A)) {
-    case 0x63:
-        return 0x2817;
-    case 0x61:
-        return 0x2819;
-    case 0x62:
-        return 0x281B;
-    case 0x60:
-        return 0x281D;
-    case 0x66:
-        if (((u8 *)D_800AF148)[0x5B0] != 0) {
-            return 0x2878;
-        }
-        return 0x2885;
+        case 0x63:
+            return 0x2817;
+        case 0x61:
+            return 0x2819;
+        case 0x62:
+            return 0x281B;
+        case 0x60:
+            return 0x281D;
+        case 0x66:
+            if (((u8 *)D_800AF148)[0x5B0] != 0) {
+                return 0x2878;
+            }
+            return 0x2885;
     }
     return 0;
 }
@@ -404,24 +418,22 @@ s32 hud_nop(void) {
     return 0;
 }
 
-void hud_lerp_init(HudLerpS *h)
-{
-  s16 new_var;
-  s32 i;
-  for (i = 0; i < 12; i++)
-  {
-    h->e[i].a = 1.0f;
-    h->e[i].b = 0.1f;
-    h->e[i].e = 0;
-    h->e[i].d = 0;
-    h->e[i].c = 0;
-  }
+void hud_lerp_init(HudLerpS *h) {
+    s16 new_var;
+    s32 i;
+    for (i = 0; i < 12; i++) {
+        h->e[i].a = 1.0f;
+        h->e[i].b = 0.1f;
+        h->e[i].e = 0;
+        h->e[i].d = 0;
+        h->e[i].c = 0;
+    }
 
-  h->e[0].d = 60;
-  h->e[4].d = 60;
-  new_var = (h->e[7].d = (h->e[2].d = 1));
-  h->e[3].d = 60;
-  h->e[8].e = (h->e[5].e = (h->e[11].d = (h->e[10].d = new_var)));
+    h->e[0].d = 60;
+    h->e[4].d = 60;
+    new_var = (h->e[7].d = (h->e[2].d = 1));
+    h->e[3].d = 60;
+    h->e[8].e = (h->e[5].e = (h->e[11].d = (h->e[10].d = new_var)));
 }
 
 void hud_show_message(s32 i, u8 a, u8 b) {
@@ -476,7 +488,8 @@ void hud_draw_counter(void *g, u8 *w, f32 t) {
     len = __builtin_fsqrt(cx * cx + cz * cz);
     cz /= len;
     cx /= len;
-    ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, (s32)(x * cz - z * cx + 278.0f), (s32)(207.0f - (x * cx + z * cz)), 0x2893, 0xFF);
+    ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, (s32)(x * cz - z * cx + 278.0f),
+                                                          (s32)(207.0f - (x * cx + z * cz)), 0x2893, 0xFF);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw);
@@ -500,43 +513,71 @@ s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
     return buf;
 }
 
-typedef struct { f32 a; f32 b; s16 d; s16 e; u8 c; u8 pad[3]; } HrE;
-s32 hud_reset(u8 *h)
-{
-  s32 i;
-  for (i = 0; i < 12; i++)
-  {
-    ((HrE *) (h + 0x12B4))[i].a = 1.0f;
-    ((HrE *) (h + 0x12B4))[i].b = 0.1f;
-    ((HrE *) (h + 0x12B4))[i].c = 0;
-    ((HrE *) (h + 0x12B4))[i].e = 0;
-    ((HrE *) (h + 0x12B4))[i].d = 0;
-  }
+typedef struct {
+    f32 a;
+    f32 b;
+    s16 d;
+    s16 e;
+    u8 c;
+    u8 pad[3];
+} HrE;
+s32 hud_reset(u8 *h) {
+    s32 i;
+    for (i = 0; i < 12; i++) {
+        ((HrE *)(h + 0x12B4))[i].a = 1.0f;
+        ((HrE *)(h + 0x12B4))[i].b = 0.1f;
+        ((HrE *)(h + 0x12B4))[i].c = 0;
+        ((HrE *)(h + 0x12B4))[i].e = 0;
+        ((HrE *)(h + 0x12B4))[i].d = 0;
+    }
 
-  ((HrE *) (h + 0x12B4))[0].e = 60;
-  ((HrE *) (h + 0x12B4))[4].e = 60;
-  ((HrE *) (h + 0x12B4))[3].e = 60;
-  ((HrE *) (h + 0x12B4))[5].c = (((HrE *) (h + 0x12B4))[2].e = 1);
-  ((HrE *) (h + 0x12B4))[8].c = 1;
-  ((HrE *) (h + 0x12B4))[7].e = 1;
-  ((HrE *) (h + 0x12B4))[10].e = 1;
-  ((HrE *) (h + 0x12B4))[11].e = 1;
-  return 1;
+    ((HrE *)(h + 0x12B4))[0].e = 60;
+    ((HrE *)(h + 0x12B4))[4].e = 60;
+    ((HrE *)(h + 0x12B4))[3].e = 60;
+    ((HrE *)(h + 0x12B4))[5].c = (((HrE *)(h + 0x12B4))[2].e = 1);
+    ((HrE *)(h + 0x12B4))[8].c = 1;
+    ((HrE *)(h + 0x12B4))[7].e = 1;
+    ((HrE *)(h + 0x12B4))[10].e = 1;
+    ((HrE *)(h + 0x12B4))[11].e = 1;
+    return 1;
 }
 
 void hud_draw_ammo(void **a0, u16 w, s16 x, s16 y) {
     u16 id;
     switch (w) {
-    case 2: id = 0x285D; break;
-    case 0: case 1: case 3: id = 0x285B; break;
-    case 4: id = 0x285F; break;
-    case 5: id = 0x2861; break;
-    case 6: id = 0x2863; break;
-    case 7: case 8: id = 0x2865; break;
-    case 9: id = 0x2867; break;
-    case 10: id = 0x2869; break;
-    case 11: id = 0x286B; break;
-    case 12: id = 0x286D; break;
+        case 2:
+            id = 0x285D;
+            break;
+        case 0:
+        case 1:
+        case 3:
+            id = 0x285B;
+            break;
+        case 4:
+            id = 0x285F;
+            break;
+        case 5:
+            id = 0x2861;
+            break;
+        case 6:
+            id = 0x2863;
+            break;
+        case 7:
+        case 8:
+            id = 0x2865;
+            break;
+        case 9:
+            id = 0x2867;
+            break;
+        case 10:
+            id = 0x2869;
+            break;
+        case 11:
+            id = 0x286B;
+            break;
+        case 12:
+            id = 0x286D;
+            break;
     }
     ((void (*)(void **, s16, s16, u16, s32))hud_draw_icon)(a0, x, y, id, 0xFF);
 }
@@ -604,36 +645,42 @@ void checkpoint_clear(s8 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
 }
 
-typedef struct { u16 alpha; s16 timer; s16 hold; u8 p6[2]; u32 state; } FontFade;
+typedef struct {
+    u16 alpha;
+    s16 timer;
+    s16 hold;
+    u8 p6[2];
+    u32 state;
+} FontFade;
 void font_update(FontFade *f) {
     if (((u8 *)D_800AF154)[0x258] == 0) {
         return;
     }
     switch (f->state) {
-    case 0:
-        break;
-    case 1:
-        f->timer++;
-        f->alpha += 10;
-        if (f->alpha >= 255) {
-            f->alpha = 255;
-            f->state = 2;
-        }
-        break;
-    case 2:
-        f->timer++;
-        if (f->timer >= f->hold) {
-            f->state = 3;
-        }
-        break;
-    case 3:
-        f->timer++;
-        f->alpha -= 10;
-        if (f->alpha < 11) {
-            f->alpha = 0;
-            f->state = 0;
-        }
-        break;
+        case 0:
+            break;
+        case 1:
+            f->timer++;
+            f->alpha += 10;
+            if (f->alpha >= 255) {
+                f->alpha = 255;
+                f->state = 2;
+            }
+            break;
+        case 2:
+            f->timer++;
+            if (f->timer >= f->hold) {
+                f->state = 3;
+            }
+            break;
+        case 3:
+            f->timer++;
+            f->alpha -= 10;
+            if (f->alpha < 11) {
+                f->alpha = 0;
+                f->state = 0;
+            }
+            break;
     }
 }
 
@@ -686,7 +733,9 @@ u8 hex_char_to_int(u8 c) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_glyph);
 
+// clang-format off
 __asm__(".section .rodata\n.align 2\n.globl D_800C22C0\nD_800C22C0:\n.asciz \"@???%s\"\n.align 2\n.section .text\n");
+// clang-format on
 extern char hds_fmt[] __asm__("D_800C22C0");
 void hud_draw_score(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...) {
     s8 buf[104];

@@ -30,4 +30,6 @@ s32 osAiSetFrequency(u32 frequency) {
 }
 
 /* trailing rodata padding present in the original object */
+// clang-format off
 __asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n");
+// clang-format on

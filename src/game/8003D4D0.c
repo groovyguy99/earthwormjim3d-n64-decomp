@@ -2,12 +2,17 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u8 *buf; u16 cap; u16 pos; u16 sum; } BitWriter;
+typedef struct {
+    u8 *buf;
+    u16 cap;
+    u16 pos;
+    u16 sum;
+} BitWriter;
 
-u8 rumble_start(M2C_UNK, s32);                     /* extern */
+u8 rumble_start(M2C_UNK, s32); /* extern */
 extern s16 D_800D2794;
 extern s32 D_800A5FE0[][6];
-M2C_UNK rumble_stop(M2C_UNK, s32, u8);            /* extern */
+M2C_UNK rumble_stop(M2C_UNK, s32, u8);                                      /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9BD0;
@@ -17,33 +22,33 @@ void level_play_intro_sfx(s32 arg0) {
 
     var_a1 = -1;
     switch (arg0) {
-    case 11:
-        var_a1 = 0xA7;
-        break;
-    case 12:
-        var_a1 = 0xA8;
-        break;
-    case 13:
-        var_a1 = 0xA4;
-        break;
-    case 14:
-        var_a1 = 0xAB;
-        break;
-    case 3:
-        var_a1 = 0xAC;
-        break;
-    case 18:
-        var_a1 = 0xA9;
-        break;
-    case 6:
-        var_a1 = 0xA6;
-        break;
-    case 2:
-        var_a1 = 0xA2;
-        break;
-    case 17:
-        var_a1 = 0xAA;
-        break;
+        case 11:
+            var_a1 = 0xA7;
+            break;
+        case 12:
+            var_a1 = 0xA8;
+            break;
+        case 13:
+            var_a1 = 0xA4;
+            break;
+        case 14:
+            var_a1 = 0xAB;
+            break;
+        case 3:
+            var_a1 = 0xAC;
+            break;
+        case 18:
+            var_a1 = 0xA9;
+            break;
+        case 6:
+            var_a1 = 0xA6;
+            break;
+        case 2:
+            var_a1 = 0xA2;
+            break;
+        case 17:
+            var_a1 = 0xAA;
+            break;
     }
     if (var_a1 > 0) {
         sfx_play_at(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
@@ -52,47 +57,90 @@ void level_play_intro_sfx(s32 arg0) {
 
 s32 level_score_threshold(u8 n) {
     switch (n) {
-    case 0: return 0;
-    case 1: return 60;
-    case 2: return 101;
-    case 3: return 131;
-    case 4: return 187;
-    case 5: return 239;
-    case 6: return 293;
-    case 7: return 361;
-    case 8: return 427;
-    case 9: return 483;
-    case 10: return 599;
-    case 11: return 701;
-    case 12: return 872;
-    case 13: return 950;
-    case 14: return 1000;
+        case 0:
+            return 0;
+        case 1:
+            return 60;
+        case 2:
+            return 101;
+        case 3:
+            return 131;
+        case 4:
+            return 187;
+        case 5:
+            return 239;
+        case 6:
+            return 293;
+        case 7:
+            return 361;
+        case 8:
+            return 427;
+        case 9:
+            return 483;
+        case 10:
+            return 599;
+        case 11:
+            return 701;
+        case 12:
+            return 872;
+        case 13:
+            return 950;
+        case 14:
+            return 1000;
     }
     return 2000;
 }
 
 s32 value_to_tier(u32 v) {
-    if (v < 60) return 0;
-    if (v < 101) return 1;
-    if (v < 131) return 2;
-    if (v < 187) return 3;
-    if (v < 239) return 4;
-    if (v < 293) return 5;
-    if (v < 361) return 6;
-    if (v < 427) return 7;
-    if (v < 483) return 8;
-    if (v < 599) return 9;
-    if (v < 701) return 10;
-    if (v < 827) return 11;
-    if (v < 950) return 12;
-    if (v < 1000) return 13;
+    if (v < 60) {
+        return 0;
+    }
+    if (v < 101) {
+        return 1;
+    }
+    if (v < 131) {
+        return 2;
+    }
+    if (v < 187) {
+        return 3;
+    }
+    if (v < 239) {
+        return 4;
+    }
+    if (v < 293) {
+        return 5;
+    }
+    if (v < 361) {
+        return 6;
+    }
+    if (v < 427) {
+        return 7;
+    }
+    if (v < 483) {
+        return 8;
+    }
+    if (v < 599) {
+        return 9;
+    }
+    if (v < 701) {
+        return 10;
+    }
+    if (v < 827) {
+        return 11;
+    }
+    if (v < 950) {
+        return 12;
+    }
+    if (v < 1000) {
+        return 13;
+    }
     return 14;
 }
 
 s32 rumble_play(void) {
     s32 slot = (u8)value_to_tier(((s32 (*)(s32, s32))rumble_start)(7, 0)) + 26;
     s32 *row;
-    s32 (*tbl)[6];
+    s32(*tbl)[6];
     s32 i;
     i = slot;
     row = D_800A5FE0[i];
@@ -161,7 +209,7 @@ void rumble_stub_a(void *arg0, s32 arg1) {
         temp_a0 = M2C_FIELD(arg0, s32 *, 0) + (temp_v0 >> 3);
         *temp_a0 |= temp_a1 << (temp_v0 & 7);
     }
-    M2C_FIELD(arg0, u16 *, 6) = (u16) (M2C_FIELD(arg0, u16 *, 6) + 1);
+    M2C_FIELD(arg0, u16 *, 6) = (u16)(M2C_FIELD(arg0, u16 *, 6) + 1);
 }
 
 s32 rumble_stub_b(u8 *arg0) {
@@ -171,40 +219,29 @@ s32 rumble_stub_b(u8 *arg0) {
     return (*(*(u8 **)arg0 + ((s32)((u16)(n + 1) - 1) >> 3)) & (one << (n & 7))) != 0;
 }
 
-s32 bitwriter_put(BitWriter *w, u32 val, s32 n)
-{
-  if (w->cap < (w->pos + ((u16) n)))
-  {
-    return 0;
-  }
-  if (((u16) n) < 16)
-  {
-    w->sum += val & (0xFFFF >> (16 - ((u16) n)));
-  }
-  else
-  {
-    w->sum += val;
-  }
-  while ((u16) n)
-  {
-    if (val & 1)
-    {
-      w->buf[w->pos >> 3] |= (val & 1) << (w->pos & 7);
+s32 bitwriter_put(BitWriter *w, u32 val, s32 n) {
+    if (w->cap < (w->pos + ((u16)n))) {
+        return 0;
     }
-    if (w->pos)
-    {
-      w->pos++;
-      val >>= 1;
-      n--;
+    if (((u16)n) < 16) {
+        w->sum += val & (0xFFFF >> (16 - ((u16)n)));
+    } else {
+        w->sum += val;
     }
-    else
-    {
-      w->pos++;
-      val >>= 1;
-      n--;
+    while ((u16)n) {
+        if (val & 1) {
+            w->buf[w->pos >> 3] |= (val & 1) << (w->pos & 7);
+        }
+        if (w->pos) {
+            w->pos++;
+            val >>= 1;
+            n--;
+        } else {
+            w->pos++;
+            val >>= 1;
+            n--;
+        }
     }
-  }
-
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", bitwriter_init);

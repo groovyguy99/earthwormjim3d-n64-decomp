@@ -15,4 +15,6 @@ s32 matherr(void) {
     return 0;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

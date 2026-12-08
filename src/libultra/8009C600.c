@@ -4,7 +4,8 @@ u8 __osContAddressCrc(u16 addr) {
     u32 ret = 0;
     u32 bit;
     u32 addr32;
-    bit = 0x400; addr32 = addr;
+    bit = 0x400;
+    addr32 = addr;
     for (; bit; bit /= 2) {
         ret <<= 1;
         if (addr32 & bit) {

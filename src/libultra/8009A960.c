@@ -16,30 +16,39 @@ typedef struct EpiHandle {
     u32 baseAddress;
 } EpiHandle;
 extern EpiHandle *D_800AF520[];
-#define WAIT_ON_IOBUSY(stat) \
-    stat = *(volatile u32 *)0xA4600010; \
-    while (stat & 3) stat = *(volatile u32 *)0xA4600010;
-#define EPI_SYNC(pihandle, stat, domain) \
-    WAIT_ON_IOBUSY(stat) \
-    domain = pihandle->domain; \
-    if (D_800AF520[domain]->type != pihandle->type) { \
-        EpiHandle *cHandle = D_800AF520[domain]; \
-        if (domain == 0) { \
-            if (cHandle->latency != pihandle->latency) *(volatile u32 *)0xA4600014 = pihandle->latency; \
-            if (cHandle->pageSize != pihandle->pageSize) *(volatile u32 *)0xA460001C = pihandle->pageSize; \
-            if (cHandle->relDuration != pihandle->relDuration) *(volatile u32 *)0xA4600020 = pihandle->relDuration; \
-            if (cHandle->pulse != pihandle->pulse) *(volatile u32 *)0xA4600018 = pihandle->pulse; \
-        } else { \
-            if (cHandle->latency != pihandle->latency) *(volatile u32 *)0xA4600024 = pihandle->latency; \
-            if (cHandle->pageSize != pihandle->pageSize) *(volatile u32 *)0xA460002C = pihandle->pageSize; \
-            if (cHandle->relDuration != pihandle->relDuration) *(volatile u32 *)0xA4600030 = pihandle->relDuration; \
-            if (cHandle->pulse != pihandle->pulse) *(volatile u32 *)0xA4600028 = pihandle->pulse; \
-        } \
-        cHandle->type = pihandle->type; \
-        cHandle->latency = pihandle->latency; \
-        cHandle->pageSize = pihandle->pageSize; \
-        cHandle->relDuration = pihandle->relDuration; \
-        cHandle->pulse = pihandle->pulse; \
+#define WAIT_ON_IOBUSY(stat)                                                                                           \
+    stat = *(volatile u32 *)0xA4600010;                                                                                \
+    while (stat & 3)                                                                                                   \
+        stat = *(volatile u32 *)0xA4600010;
+#define EPI_SYNC(pihandle, stat, domain)                                                                               \
+    WAIT_ON_IOBUSY(stat)                                                                                               \
+    domain = pihandle->domain;                                                                                         \
+    if (D_800AF520[domain]->type != pihandle->type) {                                                                  \
+        EpiHandle *cHandle = D_800AF520[domain];                                                                       \
+        if (domain == 0) {                                                                                             \
+            if (cHandle->latency != pihandle->latency)                                                                 \
+                *(volatile u32 *)0xA4600014 = pihandle->latency;                                                       \
+            if (cHandle->pageSize != pihandle->pageSize)                                                               \
+                *(volatile u32 *)0xA460001C = pihandle->pageSize;                                                      \
+            if (cHandle->relDuration != pihandle->relDuration)                                                         \
+                *(volatile u32 *)0xA4600020 = pihandle->relDuration;                                                   \
+            if (cHandle->pulse != pihandle->pulse)                                                                     \
+                *(volatile u32 *)0xA4600018 = pihandle->pulse;                                                         \
+        } else {                                                                                                       \
+            if (cHandle->latency != pihandle->latency)                                                                 \
+                *(volatile u32 *)0xA4600024 = pihandle->latency;                                                       \
+            if (cHandle->pageSize != pihandle->pageSize)                                                               \
+                *(volatile u32 *)0xA460002C = pihandle->pageSize;                                                      \
+            if (cHandle->relDuration != pihandle->relDuration)                                                         \
+                *(volatile u32 *)0xA4600030 = pihandle->relDuration;                                                   \
+            if (cHandle->pulse != pihandle->pulse)                                                                     \
+                *(volatile u32 *)0xA4600028 = pihandle->pulse;                                                         \
+        }                                                                                                              \
+        cHandle->type = pihandle->type;                                                                                \
+        cHandle->latency = pihandle->latency;                                                                          \
+        cHandle->pageSize = pihandle->pageSize;                                                                        \
+        cHandle->relDuration = pihandle->relDuration;                                                                  \
+        cHandle->pulse = pihandle->pulse;                                                                              \
     }
 extern s32 D_800AF500;
 extern s32 D_800AF508;
@@ -67,22 +76,17 @@ s32 __osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
     return 0;
 }
 
-s32 osPiGetCmdQueue(void)
-{
-  s32 var_v0;
-  var_v0 = 0;
-  if (D_800AF500 != 0)
-  {
-    if (D_800AF500 || var_v0)
-    {
-      var_v0 = D_800AF508;
+s32 osPiGetCmdQueue(void) {
+    s32 var_v0;
+    var_v0 = 0;
+    if (D_800AF500 != 0) {
+        if (D_800AF500 || var_v0) {
+            var_v0 = D_800AF508;
+        } else {
+            var_v0 = D_800AF508;
+        }
     }
-    else
-    {
-      var_v0 = D_800AF508;
-    }
-  }
-  return var_v0;
+    return var_v0;
 }
 
 s32 osEPiRawReadIo(EpiHandle *pihandle, u32 devAddr, u32 *data) {

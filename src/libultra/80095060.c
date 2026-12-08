@@ -1,6 +1,9 @@
 #include "common.h"
 
-typedef struct { u32 w0; u32 w1; } AlAcmd;
+typedef struct {
+    u32 w0;
+    u32 w1;
+} AlAcmd;
 typedef struct AlFilter {
     struct AlFilter *source;
     AlAcmd *(*handler)(void *, s16 *, s32, s32, AlAcmd *);
@@ -11,7 +14,11 @@ typedef struct AlParam {
     s32 delta;
     s16 type;
     s16 unity;
-    union { f32 f; s32 i; void *p; } data;
+    union {
+        f32 f;
+        s32 i;
+        void *p;
+    } data;
 } AlParam;
 typedef struct {
     u8 pad[0xC];

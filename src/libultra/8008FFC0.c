@@ -1,9 +1,22 @@
 #include "common.h"
-typedef struct { u32 ramarray[15]; u32 pifstatus; } EepPifRam2;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} EepPifRam2;
 extern EepPifRam2 D_800E0260;
 
-typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } ErFmt;
-typedef struct { u16 type; u8 status; u8 errno; } ErStatus;
+typedef struct {
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 address;
+    u8 data[8];
+} ErFmt;
+typedef struct {
+    u16 type;
+    u8 status;
+    u8 errno;
+} ErStatus;
 extern u8 __osContLastCmd;
 extern void __osSiGetAccess(void);
 extern void __osSiRelAccess(void);
@@ -62,7 +75,13 @@ s32 osEepromRead(void *mq, u8 address, u8 *buffer) {
     return ret;
 }
 
-typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } EepFmt2;
+typedef struct {
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 address;
+    u8 data[8];
+} EepFmt2;
 
 void __osPackEepReadData(u8 address) {
     u8 *ptr = (u8 *)&D_800E0260.ramarray;
@@ -81,8 +100,18 @@ void __osPackEepReadData(u8 address) {
     *ptr = 0xFE;
 }
 
-typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } EwFmt;
-typedef struct { u16 type; u8 status; u8 errno; } EwStatus;
+typedef struct {
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 address;
+    u8 data[8];
+} EwFmt;
+typedef struct {
+    u16 type;
+    u8 status;
+    u8 errno;
+} EwStatus;
 extern void __osPackEepWriteData(u8, u8 *);
 
 s32 osEepromWrite(void *mq, u8 address, u8 *buffer) {
@@ -128,8 +157,17 @@ s32 osEepromWrite(void *mq, u8 address, u8 *buffer) {
     return ret;
 }
 
-typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 address; u8 data[8]; } EepFmt;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } EepPifRam;
+typedef struct {
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 address;
+    u8 data[8];
+} EepFmt;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} EepPifRam;
 
 void __osPackEepWriteData(u8 address, u8 *buffer) {
     u8 *ptr = (u8 *)&D_800E0260.ramarray;
@@ -151,8 +189,21 @@ void __osPackEepWriteData(u8 address, u8 *buffer) {
     *ptr = 0xFE;
 }
 
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; u8 dummy1; } EsReqFmt;
-typedef struct { u16 type; u8 status; u8 errno; } EsStatus;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 typeh;
+    u8 typel;
+    u8 status;
+    u8 dummy1;
+} EsReqFmt;
+typedef struct {
+    u16 type;
+    u8 status;
+    u8 errno;
+} EsStatus;
 
 s32 __osEepStatus(void *mq, EsStatus *data) {
     s32 ret = 0;

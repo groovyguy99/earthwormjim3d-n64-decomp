@@ -2,9 +2,18 @@
 
 #include "m2c_macros.h"
 
-typedef struct { s16 fc; s16 fgain; union { s16 fccoef[16]; s64 force_aligned; } fcvec; void *fstate; s32 first; } LPFilt;
+typedef struct {
+    s16 fc;
+    s16 fgain;
+    union {
+        s16 fccoef[16];
+        s64 force_aligned;
+    } fcvec;
+    void *fstate;
+    s32 first;
+} LPFilt;
 extern const f64 D_800C3BC0;
-M2C_UNK alFilterNew(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK alFilterNew(M2C_UNK *, M2C_UNK *, M2C_UNK);      /* extern */
 void *alHeapDBAlloc(M2C_UNK, M2C_UNK, M2C_UNK, u8, s32); /* extern */
 extern M2C_UNK D_800AF560;
 extern M2C_UNK D_800AF5C8;
@@ -28,6 +37,7 @@ extern M2C_UNK alFxParamHdl;
 extern M2C_UNK alSavePull;
 extern M2C_UNK alSaveParam;
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -36,6 +46,7 @@ __asm__(
     ".double 16384\n"
     ".section .text\n"
 );
+// clang-format on
 
 void init_lpfilter(LPFilt *lp) {
     s32 i, temp;

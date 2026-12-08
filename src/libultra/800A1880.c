@@ -7,8 +7,8 @@ extern s64 D_800B0FC0[];
 extern f64 __math_error(s32, char *, f64, f64, f64);
 extern f64 frexp(f64, s32 *);
 
-s32 __fixdfdi(f64);                             /* extern */
-f64 __floatdidf(s32, u32, s32, u32);              /* extern */
+s32 __fixdfdi(f64);                  /* extern */
+f64 __floatdidf(s32, u32, s32, u32); /* extern */
 
 f64 __log_kernel(f64 x) {
     s64 y = 0;
@@ -42,7 +42,6 @@ f64 log(f64 x) {
     r = e * 0.693147180559945286 + r;
     return r;
 }
-
 
 f64 log10(f64 x) {
     return log(x) * 0.434294481903251817;

@@ -2,33 +2,33 @@
 
 #include "m2c_macros.h"
 
-s32 amFxMaxLength();                                /* static */
+s32 amFxMaxLength(); /* static */
 
-s32 amFxMaxSections();                                /* static */
+s32 amFxMaxSections(); /* static */
 
 void amFxNew(void *arg0, void *arg1, s32 arg2); /* static */
 
-s32 amFxInit(void *arg0, s16 arg1, void *arg2, s32 arg3); /* static */
-M2C_UNK init_lpfilter(s16 *, void *, s32);          /* extern */
-M2C_UNK alEnvmixerNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alLoadNew(M2C_UNK *, s32, s32);         /* extern */
-M2C_UNK alResampleNew(M2C_UNK *, s32);              /* extern */
-M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK alMainBusNew(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK alSaveNew(M2C_UNK *);                   /* extern */
-M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+s32 amFxInit(void *arg0, s16 arg1, void *arg2, s32 arg3);              /* static */
+M2C_UNK init_lpfilter(s16 *, void *, s32);                             /* extern */
+M2C_UNK alEnvmixerNew(M2C_UNK *, s32);                                 /* extern */
+M2C_UNK alLoadNew(M2C_UNK *, s32, s32);                                /* extern */
+M2C_UNK alResampleNew(M2C_UNK *, s32);                                 /* extern */
+M2C_UNK alAuxBusNew(M2C_UNK *, M2C_UNK *, s32);                        /* extern */
+M2C_UNK alMainBusNew(M2C_UNK *, M2C_UNK *, s32);                       /* extern */
+M2C_UNK alSaveNew(M2C_UNK *);                                          /* extern */
+M2C_UNK alLoadParam(M2C_UNK *, M2C_UNK, M2C_UNK);                      /* extern */
+M2C_UNK alAuxBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *);                  /* extern */
+M2C_UNK alEnvmixerParam(M2C_UNK *, M2C_UNK, M2C_UNK *);                /* extern */
 M2C_UNK alFilterNew(M2C_UNK, M2C_UNK (*)(s32, M2C_UNK, s32), M2C_UNK); /* extern */
-M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alFxParam(s32, M2C_UNK, s32);           /* extern */
-M2C_UNK alSaveParam(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK alLink(M2C_UNK *, void *);           /* extern */
-M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32); /* extern */
-void amSynNew(void *arg0, void *arg1);         /* static */
-void amFxSetType(s32 *arg0);                      /* static */
-void amSynGetCount(void *arg0);                     /* static */
+M2C_UNK alMainBusParam(M2C_UNK *, M2C_UNK, M2C_UNK *);                 /* extern */
+M2C_UNK alResampleParam(M2C_UNK *, M2C_UNK, M2C_UNK *);                /* extern */
+M2C_UNK alFxParam(s32, M2C_UNK, s32);                                  /* extern */
+M2C_UNK alSaveParam(M2C_UNK *, M2C_UNK, M2C_UNK *);                    /* extern */
+M2C_UNK alLink(M2C_UNK *, void *);                                     /* extern */
+M2C_UNK *alHeapDBAlloc(M2C_UNK, M2C_UNK, s32, s32, s32);               /* extern */
+void amSynNew(void *arg0, void *arg1);                                 /* static */
+void amFxSetType(s32 *arg0);                                           /* static */
+void amSynGetCount(void *arg0);                                        /* static */
 extern M2C_UNK D_800AF358;
 extern s32 D_800AF4E0;
 extern s32 *D_800AF4E4;

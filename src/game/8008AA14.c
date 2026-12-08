@@ -2,56 +2,58 @@
 
 #include "m2c_macros.h"
 
-typedef struct { f32 x, y, z; } ADF8Vec;
+typedef struct {
+    f32 x, y, z;
+} ADF8Vec;
 
-f32 snd_tremolo_step(s32 *arg0);                       /* static */
+f32 snd_tremolo_step(s32 *arg0); /* static */
 
 void snd_load_bank();
-void snd_cmdq_init(s32 arg0);                       /* static */
-M2C_UNK asset_free(M2C_UNK *);                   /* extern */
-M2C_UNK asset_free_temp(M2C_UNK *);                   /* extern */
-M2C_UNK player_model_load();                            /* extern */
-M2C_UNK backdrop_load(u16);                         /* extern */
-M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
-M2C_UNK amHeapInit(s32, s32);                    /* extern */
-s32 *amMalloc(s32);                            /* extern */
-M2C_UNK amHeapUsed();                            /* extern */
-M2C_UNK memmove(void *, s8 *, M2C_UNK);       /* extern */
-M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
-M2C_UNK amGetOutputRate(s32);                         /* extern */
-M2C_UNK amFxChange(s32);                         /* extern */
-M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
-M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
-M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
-f32 sqrtf(f32);                             /* extern */
-f32 sinf(f32);                             /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
-M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
-M2C_UNK osWritebackDCacheAll();                     /* extern */
-void heap_restore_mark();                               /* static */
-void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
-void snd_set_seq_table(void *arg0);                     /* static */
-s32 snd_update();                                /* static */
-void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
-void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
-void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void snd_portamento_init(s32 *arg0, void *);              /* static */
-void snd_envelope_update(s32 *arg0);                      /* static */
-void snd_vibrato_reset(s32 *arg0);                      /* static */
-void snd_vibrato_step(s32 *arg0);                      /* static */
-void snd_fade_vol_step(s32 *arg0);                      /* static */
-void snd_fade_pitch_step(s32 *arg0);                      /* static */
-f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
+void snd_cmdq_init(s32 arg0);                                 /* static */
+M2C_UNK asset_free(M2C_UNK *);                                /* extern */
+M2C_UNK asset_free_temp(M2C_UNK *);                           /* extern */
+M2C_UNK player_model_load();                                  /* extern */
+M2C_UNK backdrop_load(u16);                                   /* extern */
+M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);               /* extern */
+M2C_UNK amHeapInit(s32, s32);                                 /* extern */
+s32 *amMalloc(s32);                                           /* extern */
+M2C_UNK amHeapUsed();                                         /* extern */
+M2C_UNK memmove(void *, s8 *, M2C_UNK);                       /* extern */
+M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);               /* extern */
+M2C_UNK amGetOutputRate(s32);                                 /* extern */
+M2C_UNK amFxChange(s32);                                      /* extern */
+M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);                    /* extern */
+M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);            /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *);                   /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);               /* extern */
+M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);                /* extern */
+M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32);             /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);                  /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);                 /* extern */
+f32 sqrtf(f32);                                               /* extern */
+f32 sinf(f32);                                                /* extern */
+M2C_UNK osSyncPrintf(M2C_UNK *, s32);                         /* extern */
+M2C_UNK memset(void *, M2C_UNK, s32);                         /* extern */
+M2C_UNK osWritebackDCacheAll();                               /* extern */
+void heap_restore_mark();                                     /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);               /* static */
+void snd_set_seq_table(void *arg0);                           /* static */
+s32 snd_update();                                             /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);                /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);             /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2); /* static */
+void snd_portamento_init(s32 *arg0, void *);                  /* static */
+void snd_envelope_update(s32 *arg0);                          /* static */
+void snd_vibrato_reset(s32 *arg0);                            /* static */
+void snd_vibrato_step(s32 *arg0);                             /* static */
+void snd_fade_vol_step(s32 *arg0);                            /* static */
+void snd_fade_pitch_step(s32 *arg0);                          /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                        /* static */
 void snd_bank_relocate();
 void snd_channel_reset();
 s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
 s32 snd_start_sequence();
-void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -103,7 +105,14 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-void *heap_get_aligned_top(void) { u32 v = D_800DFB00; u32 r = v & 7; if (r != 0) { v += 8 - r; } return (u8 *)&D_80165800 + v; }
+void *heap_get_aligned_top(void) {
+    u32 v = D_800DFB00;
+    u32 r = v & 7;
+    if (r != 0) {
+        v += 8 - r;
+    }
+    return (u8 *)&D_80165800 + v;
+}
 
 void heap_set_ptr(s32 arg0) {
     D_800DFB00 = arg0 - (s32)&D_80165800;
@@ -197,4 +206,3 @@ f32 vec3_normalize(f32 *v) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/8008AA14", snd_read_varlen_float);
-

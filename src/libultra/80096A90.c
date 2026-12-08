@@ -12,4 +12,6 @@ void osCreateMesgQueue(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x14) = arg1;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

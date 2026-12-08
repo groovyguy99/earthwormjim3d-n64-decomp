@@ -1,20 +1,39 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK color_table_get(u8, u8 *);                    /* extern */
-M2C_UNK objscript_load(s32, M2C_UNK);                /* extern */
+M2C_UNK color_table_get(u8, u8 *);                                               /* extern */
+M2C_UNK objscript_load(s32, M2C_UNK);                                            /* extern */
 M2C_UNK level_load_objects(M2C_UNK, M2C_UNK, s32, s32 *, void *, s32, s32, s32); /* extern */
-M2C_UNK level_table_load(s32, s32 *, void *);          /* extern */
+M2C_UNK level_table_load(s32, s32 *, void *);                                    /* extern */
 M2C_UNK debug_printf();
-M2C_UNK heap_select(M2C_UNK);                     /* extern */
-s32 heap_reserve_aligned(s32, s32, s32);                   /* extern */
-M2C_UNK heap_clear();                            /* extern */
+M2C_UNK heap_select(M2C_UNK);                                                   /* extern */
+s32 heap_reserve_aligned(s32, s32, s32);                                        /* extern */
+M2C_UNK heap_clear();                                                           /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); /* extern */
-M2C_UNK osInvalDCache(s32, s32);                    /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK osInvalDCache(s32, s32);                                                /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                /* extern */
 extern u32 D_800A6830;
-typedef struct { u8 pad[8]; s16 x; s16 y; u8 r; u8 g; u8 b; u8 pad2; } CalE;
-typedef struct { s32 c0; s32 c4; s32 c8; s32 cc; u16 n; u8 pad[0x2E]; u8 x40[4]; CalE *e; u8 pad2[8]; u8 x50[0x10]; } CalT;
+typedef struct {
+    u8 pad[8];
+    s16 x;
+    s16 y;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 pad2;
+} CalE;
+typedef struct {
+    s32 c0;
+    s32 c4;
+    s32 c8;
+    s32 cc;
+    u16 n;
+    u8 pad[0x2E];
+    u8 x40[4];
+    CalE *e;
+    u8 pad2[8];
+    u8 x50[0x10];
+} CalT;
 extern CalT D_800BD2C0[];
 extern M2C_UNK D_800BD2C4;
 extern M2C_UNK D_800BD2C8;

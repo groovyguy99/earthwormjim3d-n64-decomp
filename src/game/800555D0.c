@@ -2,85 +2,111 @@
 
 #include "m2c_macros.h"
 
-typedef struct { s32 x, y, z; } V3i;
-typedef struct { V3i pos; s8 a, b, c; u8 d; f32 e; } AmmoInfo;
+typedef struct {
+    s32 x, y, z;
+} V3i;
+typedef struct {
+    V3i pos;
+    s8 a, b, c;
+    u8 d;
+    f32 e;
+} AmmoInfo;
 extern u16 D_800A87EA;
 extern AmmoInfo D_800DFDE4[];
 
-void music_switch_track();                               /* static */
+void music_switch_track(); /* static */
 
-f32 sqrtf(f32);               /* extern */
+f32 sqrtf(f32); /* extern */
 
 extern s8 D_800A9CBD;
 extern u8 D_800A9CBE;
-typedef struct { u8 pad[8]; s16 type; u8 pad2[0x18 - 0xA]; s8 x18; } MusDefR;
-typedef struct { u8 pad[0xC]; MusDefR *def; } MusObjR;
-typedef struct LTNode { struct LTNode *next; s32 x4; struct LTNode *prev; } LTNode;
-typedef struct { LTNode *a; LTNode *b; s32 c; } LTSlot;
-typedef struct { u8 pad[0x2C]; LTSlot slot[6]; } LTEnt;
+typedef struct {
+    u8 pad[8];
+    s16 type;
+    u8 pad2[0x18 - 0xA];
+    s8 x18;
+} MusDefR;
+typedef struct {
+    u8 pad[0xC];
+    MusDefR *def;
+} MusObjR;
+typedef struct LTNode {
+    struct LTNode *next;
+    s32 x4;
+    struct LTNode *prev;
+} LTNode;
+typedef struct {
+    LTNode *a;
+    LTNode *b;
+    s32 c;
+} LTSlot;
+typedef struct {
+    u8 pad[0x2C];
+    LTSlot slot[6];
+} LTEnt;
 
 void segment_addr_c();
 
 void spline_eval(f32, f32, f32, f32 *, f32 *, f32 *);
-M2C_UNK music_stream_init(M2C_UNK *);                   /* extern */
+M2C_UNK music_stream_init(M2C_UNK *); /* extern */
 M2C_UNK music_stream_play();
-s32 dialog_is_open(u8 *);                            /* extern */
-void *model_table_lookup(u16);                           /* extern */
-M2C_UNK asset_load(u16, M2C_UNK, u8 *);          /* extern */
-M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK obj_frame_reset(s32);                         /* extern */
-M2C_UNK char_anim_stream(M2C_UNK *, u16);              /* extern */
+s32 dialog_is_open(u8 *);                                    /* extern */
+void *model_table_lookup(u16);                               /* extern */
+M2C_UNK asset_load(u16, M2C_UNK, u8 *);                      /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                   /* extern */
+M2C_UNK obj_frame_reset(s32);                                /* extern */
+M2C_UNK char_anim_stream(M2C_UNK *, u16);                    /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
 void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
-M2C_UNK shadow_volume_build(void *, u16);                 /* extern */
-M2C_UNK rumble_update();                            /* extern */
-s32 rumble_start(M2C_UNK, s32);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, s32, s32);           /* extern */
-M2C_UNK rumble_start_level(void *);                      /* extern */
-s32 game_clear_state();                                /* extern */
-s32 texanim_set_a(s32, M2C_UNK);                    /* extern */
-s32 texanim_set_b(s32, s32);                        /* extern */
-void *texanim_build(void *, s32);                   /* extern */
-M2C_UNK texanim_alloc(void *, s32);                 /* extern */
-M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
-s32 rle_read_byte(M2C_UNK *);                       /* extern */
-M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
-s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
-M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32); /* extern */
-M2C_UNK sfx_play_obj(u8 *, u16, void *, M2C_UNK);  /* extern */
-M2C_UNK sfx_set_master(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK obj_collide_world(M2C_UNK *, f32, f32, f32, s32); /* extern */
-s32 rand_range(M2C_UNK);                         /* extern */
-M2C_UNK vec3_normalize_sqrt(void *);                      /* extern */
-M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);    /* extern */
-f32 mtx_get_elem_f(void *, M2C_UNK);                 /* extern */
-M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);             /* extern */
+M2C_UNK shadow_volume_build(void *, u16);                    /* extern */
+M2C_UNK rumble_update();                                     /* extern */
+s32 rumble_start(M2C_UNK, s32);                              /* extern */
+M2C_UNK rumble_stop(M2C_UNK, s32, s32);                      /* extern */
+M2C_UNK rumble_start_level(void *);                          /* extern */
+s32 game_clear_state();                                      /* extern */
+s32 texanim_set_a(s32, M2C_UNK);                             /* extern */
+s32 texanim_set_b(s32, s32);                                 /* extern */
+void *texanim_build(void *, s32);                            /* extern */
+M2C_UNK texanim_alloc(void *, s32);                          /* extern */
+M2C_UNK trigger_fire(void *, s16, u8, void *);               /* extern */
+s32 rle_read_byte(M2C_UNK *);                                /* extern */
+M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK);          /* extern */
+s32 sfx_set_flag(M2C_UNK *, void *, u16);                    /* extern */
+M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32);       /* extern */
+M2C_UNK sfx_play_obj(u8 *, u16, void *, M2C_UNK);            /* extern */
+M2C_UNK sfx_set_master(M2C_UNK *, M2C_UNK);                  /* extern */
+M2C_UNK obj_collide_world(M2C_UNK *, f32, f32, f32, s32);    /* extern */
+s32 rand_range(M2C_UNK);                                     /* extern */
+M2C_UNK vec3_normalize_sqrt(void *);                         /* extern */
+M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);              /* extern */
+f32 mtx_get_elem_f(void *, M2C_UNK);                         /* extern */
+M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);                      /* extern */
 void *heap_reserve();
-s32 heap_reserve_aligned(s32);                             /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, void *, s32);          /* extern */
-M2C_UNK vec3_normalize(f32 *, f32, f32 *, M2C_UNK);  /* extern */
-M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
-M2C_UNK snd_set_volume(s32, s32);                    /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
-M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
-f32 sqrtf(f32, f32, u8, f32);               /* extern */
-M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *); /* extern */
-M2C_UNK guMtxL2F(void *, s32, void *, M2C_UNK *); /* extern */
-s32 strlen(s32);                             /* extern */
-M2C_UNK memcpy(s32, s32, s32);               /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-f64 floor(f64);                             /* extern */
-M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-f64 sqrt(f64, u8, s32);                    /* extern */
-M2C_UNK strcpy(s32, s32);                    /* extern */
+s32 heap_reserve_aligned(s32);                                                               /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, void *, s32);                                                    /* extern */
+M2C_UNK vec3_normalize(f32 *, f32, f32 *, M2C_UNK);                                          /* extern */
+M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *);                                      /* extern */
+M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);                                                  /* extern */
+M2C_UNK snd_stop_sfx(s32, M2C_UNK);                                                          /* extern */
+M2C_UNK snd_set_volume(s32, s32);                                                            /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *);     /* extern */
+M2C_UNK osInvalDCache(M2C_UNK *, f32);                                                       /* extern */
+f32 sqrtf(f32, f32, u8, f32);                                                                /* extern */
+M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *);                                              /* extern */
+M2C_UNK guMtxL2F(void *, s32, void *, M2C_UNK *);                                            /* extern */
+s32 strlen(s32);                                                                             /* extern */
+M2C_UNK memcpy(s32, s32, s32);                                                               /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                             /* extern */
+f64 floor(f64);                                                                              /* extern */
+M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                                 /* extern */
+f64 sqrt(f64, u8, s32);                                                                      /* extern */
+M2C_UNK strcpy(s32, s32);                                                                    /* extern */
 s16 rail_update(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
-s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
+s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *);                   /* static */
 void music_fade_out(f32 arg0, u8 arg1);
-void music_set_track(f32 arg0);                       /* static */
-void music_reset();                               /* static */
-void music_update_ambient();                               /* static */
+void music_set_track(f32 arg0); /* static */
+void music_reset();             /* static */
+void music_update_ambient();    /* static */
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_7850D0;
@@ -107,7 +133,10 @@ extern M2C_UNK D_800A8A28;
 extern M2C_UNK D_800A8A2C;
 extern M2C_UNK D_800A8A30;
 extern M2C_UNK D_800A8A34;
-typedef struct { u8 *lights; u8 p4[0x64]; } LllLvl;
+typedef struct {
+    u8 *lights;
+    u8 p4[0x64];
+} LllLvl;
 extern LllLvl D_800A8A38[];
 extern M2C_UNK D_800A8A3C;
 extern M2C_UNK D_800A8A3D;
@@ -262,41 +291,42 @@ void spline_eval_floor(f32 h, f32 s, f32 v, f32 *r, f32 *g, f32 *b) {
     t = v * (1.0f - s * (1.0f - fr));
     i = f;
     switch (i) {
-    case 0:
-        *r = v;
-        *g = t;
-        *b = p;
-        break;
-    case 1:
-        *r = q;
-        *g = v;
-        *b = p;
-        break;
-    case 2:
-        *r = p;
-        *g = v;
-        *b = t;
-        break;
-    case 3:
-        *r = p;
-        *g = q;
-        *b = v;
-        break;
-    case 4:
-        *r = t;
-        *g = p;
-        *b = v;
-        break;
-    case 5:
-        *r = v;
-        *g = p;
-        *b = q;
-        break;
+        case 0:
+            *r = v;
+            *g = t;
+            *b = p;
+            break;
+        case 1:
+            *r = q;
+            *g = v;
+            *b = p;
+            break;
+        case 2:
+            *r = p;
+            *g = v;
+            *b = t;
+            break;
+        case 3:
+            *r = p;
+            *g = q;
+            *b = v;
+            break;
+        case 4:
+            *r = t;
+            *g = p;
+            *b = v;
+            break;
+        case 5:
+            *r = v;
+            *g = p;
+            *b = q;
+            break;
     }
 }
 
 void spline_eval_wrap(f32 *arg0) {
-    ((void (*)(f32, f32, f32, void *, void *, void *))spline_eval)(arg0[0], arg0[1], arg0[2], arg0 + 3, arg0 + 4, arg0 + 5);
+    ((void (*)(f32, f32, f32, void *, void *, void *))spline_eval)(arg0[0], arg0[1], arg0[2], arg0 + 3, arg0 + 4,
+                                                                   arg0 + 5);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_clamped);
@@ -307,9 +337,15 @@ void color_clamp_rgb(s32 *r, s32 *g, s32 *b) {
     f32 fb = *b;
     f32 mx;
     f32 s;
-    if (fr < 0.0f) fr = 0.0f;
-    if (fg < 0.0f) fg = 0.0f;
-    if (fb < 0.0f) fb = 0.0f;
+    if (fr < 0.0f) {
+        fr = 0.0f;
+    }
+    if (fg < 0.0f) {
+        fg = 0.0f;
+    }
+    if (fb < 0.0f) {
+        fb = 0.0f;
+    }
     if ((fg <= fr) & (fb <= fr)) {
         mx = fr;
     } else if ((fr <= fg) & (fb <= fg)) {
@@ -346,7 +382,10 @@ f32 spline_length_step(void *arg0, void *arg1) {
     f32 var_fv0;
     f32 var_fv1;
 
-    var_fv0 = (f32) (s16) (((s8) M2C_FIELD(arg0, u8 *, 0) * (s8) M2C_FIELD(arg1, u8 *, 0)) + ((s8) M2C_FIELD(arg0, u8 *, 1) * (s8) M2C_FIELD(arg1, u8 *, 1)) + ((s8) M2C_FIELD(arg0, u8 *, 2) * (s8) M2C_FIELD(arg1, u8 *, 2))) / 16384.0f;
+    var_fv0 = (f32)(s16)(((s8)M2C_FIELD(arg0, u8 *, 0) * (s8)M2C_FIELD(arg1, u8 *, 0)) +
+                         ((s8)M2C_FIELD(arg0, u8 *, 1) * (s8)M2C_FIELD(arg1, u8 *, 1)) +
+                         ((s8)M2C_FIELD(arg0, u8 *, 2) * (s8)M2C_FIELD(arg1, u8 *, 2))) /
+              16384.0f;
     var_fv1 = 1.0f;
     if ((var_fv0 > 1.0f) || (var_fv1 = -1.0f, (var_fv0 < -1.0f))) {
         var_fv0 = var_fv1;
@@ -354,8 +393,16 @@ f32 spline_length_step(void *arg0, void *arg1) {
     return var_fv0;
 }
 
-typedef struct { s16 x, y, z; s16 f; s16 s, t; u8 n[3]; u8 a; } ScpVtx;
-typedef struct { s8 r, g, b, a; } ScpC;
+typedef struct {
+    s16 x, y, z;
+    s16 f;
+    s16 s, t;
+    u8 n[3];
+    u8 a;
+} ScpVtx;
+typedef struct {
+    s8 r, g, b, a;
+} ScpC;
 void spline_closest_point(ScpVtx *v, f32 m[4][4]) {
     ScpVtx t;
     ScpC c;
@@ -388,31 +435,60 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_project_point);
 
-typedef struct { u8 p0[0xA]; s16 xA; u8 pC[3]; u8 xF; } PathEnt;
-typedef struct { u8 p0[4]; u16 flags; } PathInfo;
-typedef struct { u8 p0[8]; u16 *hdr; PathInfo *info; u8 p10[8]; PathEnt *ents; } PathObj;
-void path_stub(PathObj *p)
-{
-  u32 i;
-  u8 new_var;
-  s32 pad[2];
-  if ((((p->hdr != 0) && (p->info != 0)) && (p->info->flags & 0x8000)) && ((i = 0, (*p->hdr) & 0x3FF)))
-  {
-    do
-    {
-      new_var = (u8) ((p->ents[i].xA >> 5) * 15);
-      new_var = new_var >> 1;
-      p->ents[i].xF = new_var;
-      i++;
+typedef struct {
+    u8 p0[0xA];
+    s16 xA;
+    u8 pC[3];
+    u8 xF;
+} PathEnt;
+typedef struct {
+    u8 p0[4];
+    u16 flags;
+} PathInfo;
+typedef struct {
+    u8 p0[8];
+    u16 *hdr;
+    PathInfo *info;
+    u8 p10[8];
+    PathEnt *ents;
+} PathObj;
+void path_stub(PathObj *p) {
+    u32 i;
+    u8 new_var;
+    s32 pad[2];
+    if ((((p->hdr != 0) && (p->info != 0)) && (p->info->flags & 0x8000)) && ((i = 0, (*p->hdr) & 0x3FF))) {
+        do {
+            new_var = (u8)((p->ents[i].xA >> 5) * 15);
+            new_var = new_var >> 1;
+            p->ents[i].xF = new_var;
+            i++;
+        } while (i < ((*p->hdr) & 0x3FF));
     }
-    while (i < ((*p->hdr) & 0x3FF));
-  }
 }
 
-typedef struct { u8 p0[0xA]; s16 c; u8 r, g, b; u8 shade; } PfVtx;
-typedef struct { u16 n; } PfHdr;
-typedef struct { u8 p0[3]; u8 kind; u16 flags; } PfMat;
-typedef struct { u8 p0[8]; PfHdr *hdr; PfMat *mat; u8 p10[8]; PfVtx *vtx; u8 p1C[0x54]; u8 x70[1]; } PfEnt;
+typedef struct {
+    u8 p0[0xA];
+    s16 c;
+    u8 r, g, b;
+    u8 shade;
+} PfVtx;
+typedef struct {
+    u16 n;
+} PfHdr;
+typedef struct {
+    u8 p0[3];
+    u8 kind;
+    u16 flags;
+} PfMat;
+typedef struct {
+    u8 p0[8];
+    PfHdr *hdr;
+    PfMat *mat;
+    u8 p10[8];
+    PfVtx *vtx;
+    u8 p1C[0x54];
+    u8 x70[1];
+} PfEnt;
 void path_follow(PfEnt *e, s32 arg) {
     u32 i;
     u8 nv;
@@ -446,37 +522,65 @@ void path_follow(PfEnt *e, s32 arg) {
     }
 }
 
-typedef struct { u8 p0[0xA]; s16 c; u8 pC[3]; u8 shade; } PiaVtx;
-typedef struct { u16 n; } PiaHdr;
-typedef struct { u8 p0[4]; u16 flags; } PiaMat;
-typedef struct { u8 p0[8]; PiaHdr *hdr; PiaMat *mat; u8 p10[8]; PiaVtx *vtx; u8 p1C[0xD0 - 0x1C]; } PiaEnt;
-typedef struct { u8 p0[8]; u16 n; u8 pA[2]; PiaEnt *e; } PiaLvl;
-void path_init_a(PiaLvl *l)
-{
-  u32 i;
-  u32 j;
-  PiaEnt *e;
-  u8 new_var;
-  s32 pad[1];
-  for (i = 0; i < l->n; i++)
-  {
-    e = &l->e[i];
-    if ((((e->vtx != 0) && (e->hdr != 0)) && (e->mat != 0)) && (e->mat->flags & 0x8000))
-    {
-      for (j = 0; j < (e->hdr->n & 0x3FF); j++)
-      {
-        new_var = (u8) (15 * (e->vtx[j].c >> 5));
-        new_var = new_var >> 1;
-        e->vtx[j].shade = new_var;
-      }
-
+typedef struct {
+    u8 p0[0xA];
+    s16 c;
+    u8 pC[3];
+    u8 shade;
+} PiaVtx;
+typedef struct {
+    u16 n;
+} PiaHdr;
+typedef struct {
+    u8 p0[4];
+    u16 flags;
+} PiaMat;
+typedef struct {
+    u8 p0[8];
+    PiaHdr *hdr;
+    PiaMat *mat;
+    u8 p10[8];
+    PiaVtx *vtx;
+    u8 p1C[0xD0 - 0x1C];
+} PiaEnt;
+typedef struct {
+    u8 p0[8];
+    u16 n;
+    u8 pA[2];
+    PiaEnt *e;
+} PiaLvl;
+void path_init_a(PiaLvl *l) {
+    u32 i;
+    u32 j;
+    PiaEnt *e;
+    u8 new_var;
+    s32 pad[1];
+    for (i = 0; i < l->n; i++) {
+        e = &l->e[i];
+        if ((((e->vtx != 0) && (e->hdr != 0)) && (e->mat != 0)) && (e->mat->flags & 0x8000)) {
+            for (j = 0; j < (e->hdr->n & 0x3FF); j++) {
+                new_var = (u8)(15 * (e->vtx[j].c >> 5));
+                new_var = new_var >> 1;
+                e->vtx[j].shade = new_var;
+            }
+        }
     }
-  }
-
 }
 
-typedef struct { u8 c[4]; u8 d[4]; s32 p8[2]; } PibL;
-typedef struct { u8 p0[0x4BC]; u8 n; u8 p4BD[3]; PibL src[8]; u8 n2; u8 p541[7]; PibL dst[8]; } PibW;
+typedef struct {
+    u8 c[4];
+    u8 d[4];
+    s32 p8[2];
+} PibL;
+typedef struct {
+    u8 p0[0x4BC];
+    u8 n;
+    u8 p4BD[3];
+    PibL src[8];
+    u8 n2;
+    u8 p541[7];
+    PibL dst[8];
+} PibW;
 void path_init_b(PibW *w) {
     s32 i;
     s32 c[3];
@@ -486,41 +590,47 @@ void path_init_b(PibW *w) {
 
     i = 0;
     if ((w->n2 = w->n) != 0) {
-    p = c;
-    do {
-        w->dst[i] = w->src[i];
-        c[0] = w->dst[i].c[0] + 20;
-        c[1] = w->dst[i].c[1] + 20;
-        c[2] = w->dst[i].c[2] + 20;
-        r = c[0];
-        g = c[1];
-        b = c[2];
-        if (r < 0.0f) r = 0.0f;
-        if (g < 0.0f) g = 0.0f;
-        if (b < 0.0f) b = 0.0f;
-        if ((g <= r) & (b <= r)) {
-            m = r;
-        } else if ((r <= g) & (b <= g)) {
-            m = g;
-        } else {
-            m = b;
-        }
-        if (255.0f < m) {
-            s = 255.0f / m;
-            r = s * (r + 0.5f);
-            g = s * (g + 0.5f);
-            b = s * (b + 0.5f);
-            *p = r;
-            c[1] = g;
-            c[2] = b;
-        }
-        w->dst[i].c[0] = c[0];
-        w->dst[i].c[1] = c[1];
-        w->dst[i].c[2] = c[2];
-        w->dst[i].d[0] = c[0];
-        w->dst[i].d[1] = c[1];
-        w->dst[i].d[2] = c[2];
-    } while (++i < w->n2);
+        p = c;
+        do {
+            w->dst[i] = w->src[i];
+            c[0] = w->dst[i].c[0] + 20;
+            c[1] = w->dst[i].c[1] + 20;
+            c[2] = w->dst[i].c[2] + 20;
+            r = c[0];
+            g = c[1];
+            b = c[2];
+            if (r < 0.0f) {
+                r = 0.0f;
+            }
+            if (g < 0.0f) {
+                g = 0.0f;
+            }
+            if (b < 0.0f) {
+                b = 0.0f;
+            }
+            if ((g <= r) & (b <= r)) {
+                m = r;
+            } else if ((r <= g) & (b <= g)) {
+                m = g;
+            } else {
+                m = b;
+            }
+            if (255.0f < m) {
+                s = 255.0f / m;
+                r = s * (r + 0.5f);
+                g = s * (g + 0.5f);
+                b = s * (b + 0.5f);
+                *p = r;
+                c[1] = g;
+                c[2] = b;
+            }
+            w->dst[i].c[0] = c[0];
+            w->dst[i].c[1] = c[1];
+            w->dst[i].c[2] = c[2];
+            w->dst[i].d[0] = c[0];
+            w->dst[i].d[1] = c[1];
+            w->dst[i].d[2] = c[2];
+        } while (++i < w->n2);
     }
 }
 
@@ -586,19 +696,37 @@ void weapon_get_ammo_info(V3i *pos, s8 a, s8 b, s8 c, u8 d, f32 e) {
     }
 }
 
-typedef struct { u8 *obj; u16 idx; u8 c[3]; u8 step; } SkdE;
+typedef struct {
+    u8 *obj;
+    u16 idx;
+    u8 c[3];
+    u8 step;
+} SkdE;
 extern SkdE skd_tbl[] __asm__("D_800D2970");
 void sky_draw_layer(AmmoInfo *, u8, u8, u8, u8, f32);
-#define SKD_CH(k)     if (col[k] < skd_tbl[i].c[k]) {         col[k] += step;         if (skd_tbl[i].c[k] < col[k]) col[k] = skd_tbl[i].c[k];     } else if (skd_tbl[i].c[k] < col[k]) {         if (col[k] - step < skd_tbl[i].c[k]) col[k] = skd_tbl[i].c[k];         else col[k] -= step;     } else {         done++;     }
-void sky_draw(void)
-{
+#define SKD_CH(k)                                                                                                      \
+    if (col[k] < skd_tbl[i].c[k]) {                                                                                    \
+        col[k] += step;                                                                                                \
+        if (skd_tbl[i].c[k] < col[k])                                                                                  \
+            col[k] = skd_tbl[i].c[k];                                                                                  \
+    } else if (skd_tbl[i].c[k] < col[k]) {                                                                             \
+        if (col[k] - step < skd_tbl[i].c[k])                                                                           \
+            col[k] = skd_tbl[i].c[k];                                                                                  \
+        else                                                                                                           \
+            col[k] -= step;                                                                                            \
+    } else {                                                                                                           \
+        done++;                                                                                                        \
+    }
+void sky_draw(void) {
     s32 i;
     s32 done;
     u8 *col;
     s32 k;
 
     D_800A89F0 += D_800AF164;
-    if (D_800A89F0 < 1.0f) return;
+    if (D_800A89F0 < 1.0f) {
+        return;
+    }
     D_800A89F0 -= 1.0f;
     if (D_800A87E8 > 96.0) {
         D_800A87E4 -= 0.01f;
@@ -626,7 +754,8 @@ void sky_draw(void)
         }
     }
     for (i = 0; i < D_800A87EA; i++) {
-        sky_draw_layer(&D_800DFDE4[i], D_800DFDE4[i].a, D_800DFDE4[i].b, D_800DFDE4[i].c, D_800DFDE4[i].d, D_800DFDE4[i].e * D_800A87E4);
+        sky_draw_layer(&D_800DFDE4[i], D_800DFDE4[i].a, D_800DFDE4[i].b, D_800DFDE4[i].c, D_800DFDE4[i].d,
+                       D_800DFDE4[i].e * D_800A87E4);
     }
     D_800A87EA = 0;
 }
@@ -641,34 +770,46 @@ void rail_get_state(s32 s) {
         return;
     }
     switch ((u32)s) {
-    case 0:
-        *ac = 1;
-        D_800E01B0 = 0;
-        D_800E01B4 = 2;
-        break;
-    case 2:
-        *ac = 1;
-        D_800E01B0 = s;
-        D_800E01B4 = 2;
-        break;
-    case 1:
-        *ac = 1;
-        D_800E01B0 = s;
-        D_800E01B4 = 1;
-        break;
-    default:
-        D_800E01B0 = 1;
-        D_800E01AC = 0;
-        D_800E01B4 = 1;
-        break;
+        case 0:
+            *ac = 1;
+            D_800E01B0 = 0;
+            D_800E01B4 = 2;
+            break;
+        case 2:
+            *ac = 1;
+            D_800E01B0 = s;
+            D_800E01B4 = 2;
+            break;
+        case 1:
+            *ac = 1;
+            D_800E01B0 = s;
+            D_800E01B4 = 1;
+            break;
+        default:
+            D_800E01B0 = 1;
+            D_800E01AC = 0;
+            D_800E01B4 = 1;
+            break;
     }
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_update);
 
-typedef struct { s8 x, y, z; } RceV;
-typedef struct { f32 v[3]; } RceF;
-typedef struct { u8 p0[0x548]; struct { u8 c[4]; u8 c2[4]; s8 d[4]; u8 p[4]; } l[8]; } RceW;
+typedef struct {
+    s8 x, y, z;
+} RceV;
+typedef struct {
+    f32 v[3];
+} RceF;
+typedef struct {
+    u8 p0[0x548];
+    struct {
+        u8 c[4];
+        u8 c2[4];
+        s8 d[4];
+        u8 p[4];
+    } l[8];
+} RceW;
 s32 rail_check_end(s32 idx, u8 r, u8 g, u8 b, f32 *dir, f32 *unused) {
     RceV t;
     f32 v[3];
@@ -705,24 +846,21 @@ s32 rail_check_end(s32 idx, u8 r, u8 g, u8 b, f32 *dir, f32 *unused) {
     return 1;
 }
 
-void segment_addr_resolve(u16 *c)
-{
-  u16 v;
-  s32 r;
-  s32 g;
-  s32 b;
-  if (D_80000300 == 1)
-  {
-    v = *c;
-    if (v & 1)
-    {
-      g = ((u8 *) (&D_800A87F0))[(v & 0xF800) >> 8] >> 3;
-      r = g;
-      g = ((u8 *) (&D_800A87F0))[(v & 0x7C0) >> 3] >> 3;
-      b = ((u8 *) (&D_800A87F0))[(v & 0x3E) << 2] >> 3;
-      *c = (((r << 11) | (g << 6)) | (b << 1)) | 1;
+void segment_addr_resolve(u16 *c) {
+    u16 v;
+    s32 r;
+    s32 g;
+    s32 b;
+    if (D_80000300 == 1) {
+        v = *c;
+        if (v & 1) {
+            g = ((u8 *)(&D_800A87F0))[(v & 0xF800) >> 8] >> 3;
+            r = g;
+            g = ((u8 *)(&D_800A87F0))[(v & 0x7C0) >> 3] >> 3;
+            b = ((u8 *)(&D_800A87F0))[(v & 0x3E) << 2] >> 3;
+            *c = (((r << 11) | (g << 6)) | (b << 1)) | 1;
+        }
     }
-  }
 }
 
 void segment_addr_a(u8 *arg0) {
@@ -749,16 +887,46 @@ void segment_addr_c(u8 *arg0) {
     }
 }
 
-typedef struct LtfL { u16 id; struct LtfL *next; void *prev; } LtfL;
-typedef struct { LtfL *head; u8 p4[0x14]; } LtfP;
-typedef struct { u8 p0[0x14]; u16 cw; u16 ch; u16 nx; u16 nz; u8 p1C[0xA0]; LtfP *patches; } LtfG;
-typedef struct { u8 p0[0x28]; LtfL link[6]; u8 p70[0x40]; s16 xB0; s16 xB2; s16 xB4; s16 xB6; s16 xB8; s16 xBA; u8 pBC[0xC]; u16 flags; u16 id; } LtfO;
+typedef struct LtfL {
+    u16 id;
+    struct LtfL *next;
+    void *prev;
+} LtfL;
+typedef struct {
+    LtfL *head;
+    u8 p4[0x14];
+} LtfP;
+typedef struct {
+    u8 p0[0x14];
+    u16 cw;
+    u16 ch;
+    u16 nx;
+    u16 nz;
+    u8 p1C[0xA0];
+    LtfP *patches;
+} LtfG;
+typedef struct {
+    u8 p0[0x28];
+    LtfL link[6];
+    u8 p70[0x40];
+    s16 xB0;
+    s16 xB2;
+    s16 xB4;
+    s16 xB6;
+    s16 xB8;
+    s16 xBA;
+    u8 pBC[0xC];
+    u16 flags;
+    u16 id;
+} LtfO;
 void level_table_find(LtfG *g, LtfO *o) {
     s32 cell;
     s32 x0, x1, z, z0, z1, zs;
     u16 n;
     LtfP *p;
-    if (o->flags & 0x200) return;
+    if (o->flags & 0x200) {
+        return;
+    }
     cell = (u16)(g->cw * g->ch);
     x0 = o->xB0 / cell;
     z0 = o->xB4 / cell;
@@ -769,8 +937,16 @@ void level_table_find(LtfG *g, LtfO *o) {
         x0 = (o->xB0 + 1) / cell;
         z0 = (o->xB4 + 1) / cell;
     }
-    if (x1 < x0) { x0--; x1++; o->xB0 = o->xB0; }
-    if (z1 < z0) { z0--; z1++; o->xB4 = o->xB4; }
+    if (x1 < x0) {
+        x0--;
+        x1++;
+        o->xB0 = o->xB0;
+    }
+    if (z1 < z0) {
+        z0--;
+        z1++;
+        o->xB4 = o->xB4;
+    }
     x0 = (x0 < 0) ? 0 : ((x0 > g->nx - 1) ? g->nx - 1 : x0);
     z0 = (z0 < 0) ? 0 : ((z0 > g->nz - 1) ? g->nz - 1 : z0);
     x1 = (x1 < 0) ? 0 : ((x1 > g->nx - 1) ? g->nx - 1 : x1);
@@ -786,7 +962,9 @@ void level_table_find(LtfG *g, LtfO *o) {
             o->link[n].id = o->id;
             o->link[n].next = p->head;
             o->link[n].prev = p;
-            if (p->head != NULL) p->head->prev = &o->link[n].next;
+            if (p->head != NULL) {
+                p->head->prev = &o->link[n].next;
+            }
             p->head = &o->link[n];
             n++;
         }
@@ -818,42 +996,79 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_build);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_geo_init);
 
-typedef struct { u16 p0; u16 t[6]; u16 rot; u16 p10; } LmfNode;
-typedef struct { u16 m[18]; } LmfRot;
-typedef struct { LmfNode *nodes; u8 p4[0x50]; LmfRot *rots; } LmfLvl;
-void level_mesh_finish(s32 *mtx, LmfLvl *l, u16 i)
-{
-  LmfRot *r = &l->rots[(&l->nodes[i])->rot >> 7];
-  LmfNode *n = &l->nodes[i];
-  mtx[0] = (r->m[0] << 16) | r->m[1];
-  mtx[1] = r->m[2] << 16;
-  mtx[2] = (r->m[3] << 16) | r->m[4];
-  mtx[3] = r->m[5] << 16;
-  mtx[4] = (r->m[6] << 16) | r->m[7];
-  mtx[5] = r->m[8] << 16;
-  mtx[6] = (n->t[0] << 16) | n->t[1];
-  mtx[7] = (n->t[2] << 16) | 1;
-  mtx[8] = (r->m[9] << 16) | r->m[10];
-  mtx[9] = r->m[11] << 16;
-  mtx[10] = (r->m[12] << 16) | r->m[13];
-  mtx[11] = r->m[14] << 16;
-  mtx[12] = (r->m[15] << 16) | r->m[16];
-  mtx[13] = r->m[17] << 16;
-  mtx[14] = (n->t[3] << 16) | n->t[4];
-  mtx[15] = n->t[5] << 16;
+typedef struct {
+    u16 p0;
+    u16 t[6];
+    u16 rot;
+    u16 p10;
+} LmfNode;
+typedef struct {
+    u16 m[18];
+} LmfRot;
+typedef struct {
+    LmfNode *nodes;
+    u8 p4[0x50];
+    LmfRot *rots;
+} LmfLvl;
+void level_mesh_finish(s32 *mtx, LmfLvl *l, u16 i) {
+    LmfRot *r = &l->rots[(&l->nodes[i])->rot >> 7];
+    LmfNode *n = &l->nodes[i];
+    mtx[0] = (r->m[0] << 16) | r->m[1];
+    mtx[1] = r->m[2] << 16;
+    mtx[2] = (r->m[3] << 16) | r->m[4];
+    mtx[3] = r->m[5] << 16;
+    mtx[4] = (r->m[6] << 16) | r->m[7];
+    mtx[5] = r->m[8] << 16;
+    mtx[6] = (n->t[0] << 16) | n->t[1];
+    mtx[7] = (n->t[2] << 16) | 1;
+    mtx[8] = (r->m[9] << 16) | r->m[10];
+    mtx[9] = r->m[11] << 16;
+    mtx[10] = (r->m[12] << 16) | r->m[13];
+    mtx[11] = r->m[14] << 16;
+    mtx[12] = (r->m[15] << 16) | r->m[16];
+    mtx[13] = r->m[17] << 16;
+    mtx[14] = (n->t[3] << 16) | n->t[4];
+    mtx[15] = n->t[5] << 16;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_lights);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_models);
 
-typedef struct { u8 a; u8 p; u16 id; } LltS;
-typedef struct { u16 id; u8 n; u8 f; LltS *s; } LltE;
-typedef struct { LltE *e; u8 pad[0x64]; } LltL;
+typedef struct {
+    u8 a;
+    u8 p;
+    u16 id;
+} LltS;
+typedef struct {
+    u16 id;
+    u8 n;
+    u8 f;
+    LltS *s;
+} LltE;
+typedef struct {
+    LltE *e;
+    u8 pad[0x64];
+} LltL;
 extern LltL llt_tab[] __asm__("D_800A8A28");
-typedef struct { u16 id; u16 pad; s32 a; } LltT;
-typedef struct { s32 id; s32 n; s32 x8; s32 xC; LltT *t; u8 f; u8 pad[3]; } LltO;
-typedef struct { s32 n; LltO *o; } LltR;
+typedef struct {
+    u16 id;
+    u16 pad;
+    s32 a;
+} LltT;
+typedef struct {
+    s32 id;
+    s32 n;
+    s32 x8;
+    s32 xC;
+    LltT *t;
+    u8 f;
+    u8 pad[3];
+} LltO;
+typedef struct {
+    s32 n;
+    LltO *o;
+} LltR;
 
 void level_load_textures(LltR *r, s32 lvl) {
     s32 i, j, n;
@@ -881,11 +1096,32 @@ void level_load_textures(LltR *r, s32 lvl) {
     }
 }
 
-typedef struct { s16 a; s16 b; s16 c; s16 d; } LmaIn;
-typedef struct { u16 c; u16 d; u16 a; u16 b; } LmaOut;
-typedef struct { s32 n0; s32 n1; u8 p8[8]; LmaOut *e; } LmaMesh;
-typedef struct { u8 p0[0x1C]; LmaMesh *mesh; } LmaLvl;
-typedef struct { u8 p0[8]; LmaLvl *lvl; } LmaCtx;
+typedef struct {
+    s16 a;
+    s16 b;
+    s16 c;
+    s16 d;
+} LmaIn;
+typedef struct {
+    u16 c;
+    u16 d;
+    u16 a;
+    u16 b;
+} LmaOut;
+typedef struct {
+    s32 n0;
+    s32 n1;
+    u8 p8[8];
+    LmaOut *e;
+} LmaMesh;
+typedef struct {
+    u8 p0[0x1C];
+    LmaMesh *mesh;
+} LmaLvl;
+typedef struct {
+    u8 p0[8];
+    LmaLvl *lvl;
+} LmaCtx;
 u16 level_mesh_alloc(LmaCtx *ctx, LmaIn *in) {
     u16 n = 0;
     u16 i;
@@ -914,13 +1150,43 @@ u16 level_mesh_alloc(LmaCtx *ctx, LmaIn *in) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_build_meshes);
 
-typedef struct { u16 model; u8 p[0xE]; u8 col; u8 p11; } LodDef;
-typedef struct { LodDef *objs; u8 p4[0x44]; u8 *rle; u8 *pal; u8 p50[0x18]; } LodLvl;
+typedef struct {
+    u16 model;
+    u8 p[0xE];
+    u8 col;
+    u8 p11;
+} LodDef;
+typedef struct {
+    LodDef *objs;
+    u8 p4[0x44];
+    u8 *rle;
+    u8 *pal;
+    u8 p50[0x18];
+} LodLvl;
 extern LodLvl D_800A8A00_lod[] __asm__("D_800A8A00");
-typedef struct { u8 p[0xC]; u8 r, g, b, a; } LodVtx;
-typedef struct { u8 p0[8]; u16 *cnt; u8 pC[0xC]; LodVtx *verts; u8 p1C[0xAC]; u16 flags; u8 pCA[6]; } LodObj;
-typedef struct { u8 p[0xC]; u8 *data; u8 p10[0x1C]; u8 flags; } LodMdlI;
-typedef struct { u8 p[0xC]; LodMdlI *info; } LodMdl;
+typedef struct {
+    u8 p[0xC];
+    u8 r, g, b, a;
+} LodVtx;
+typedef struct {
+    u8 p0[8];
+    u16 *cnt;
+    u8 pC[0xC];
+    LodVtx *verts;
+    u8 p1C[0xAC];
+    u16 flags;
+    u8 pCA[6];
+} LodObj;
+typedef struct {
+    u8 p[0xC];
+    u8 *data;
+    u8 p10[0x1C];
+    u8 flags;
+} LodMdlI;
+typedef struct {
+    u8 p[0xC];
+    LodMdlI *info;
+} LodMdl;
 void level_load_objects_data(u8 *lv, s32 id) {
     s32 rle[6];
     s32 i;
@@ -966,12 +1232,30 @@ void level_load_objects_data(u8 *lv, s32 id) {
     }
 }
 
-typedef struct { u16 a; u8 b2, b3, b4, b5; f32 x8, xC, x10; f32 p[3]; u16 idx; u16 pad; } LlpE;
-typedef struct { u8 p0[0xC]; u8 *def; u8 p10[0x90]; f32 x, y, z; u8 pAC[0x24]; } LlpO;
-#define LLP_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+typedef struct {
+    u16 a;
+    u8 b2, b3, b4, b5;
+    f32 x8, xC, x10;
+    f32 p[3];
+    u16 idx;
+    u16 pad;
+} LlpE;
+typedef struct {
+    u8 p0[0xC];
+    u8 *def;
+    u8 p10[0x90];
+    f32 x, y, z;
+    u8 pAC[0x24];
+} LlpO;
+#define LLP_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
 #define LLP_O (((LlpO *)*(u8 **)(l + 0xC))[i])
 #define LLP_P ((*(LlpE **)(l + 0x5DC))[k])
-void level_load_paths(l) u8 *l; {
+void level_load_paths(l) u8 *l;
+{
     s32 i;
     s32 k;
 
@@ -1072,7 +1356,15 @@ void level_load_all(s32 id, u8 *lv) {
     }
 }
 
-typedef struct { u8 p0[0x14]; u16 cw; u16 ch; u16 nx; u16 nz; u8 p1C[0xBC - 0x1C]; u8 *cells; } LsLvl;
+typedef struct {
+    u8 p0[0x14];
+    u16 cw;
+    u16 ch;
+    u16 nx;
+    u16 nz;
+    u8 p1C[0xBC - 0x1C];
+    u8 *cells;
+} LsLvl;
 void *level_stub(LsLvl *l, s32 xa, s32 za) {
     s16 x = xa;
     s16 z = za;
@@ -1114,7 +1406,15 @@ void music_stop(void) {
     snd_stop_sfx(D_800A9CB8, 0);
 }
 
-#define MSL_PLAY(n) { s32 t_ = n; if (D_800D3C1D != 0) { D_800A9CBC = t_; music_stream_play(t_); music_set_track((&D_800A93D0)[t_]); } }
+#define MSL_PLAY(n)                                                                                                    \
+    {                                                                                                                  \
+        s32 t_ = n;                                                                                                    \
+        if (D_800D3C1D != 0) {                                                                                         \
+            D_800A9CBC = t_;                                                                                           \
+            music_stream_play(t_);                                                                                     \
+            music_set_track((&D_800A93D0)[t_]);                                                                        \
+        }                                                                                                              \
+    }
 void music_start_level(u32 lvl) {
     if (D_800D3C1D == 0) {
         return;
@@ -1122,36 +1422,36 @@ void music_start_level(u32 lvl) {
     D_800A9CBE = 0;
     snd_stop_sfx(D_800A9CB8, 0);
     switch (lvl) {
-    case 0:
-        break;
-    case 6:
-        MSL_PLAY(0x10);
-        break;
-    case 7:
-        MSL_PLAY(0);
-        break;
-    case 21:
-        MSL_PLAY(0xF);
-        music_reset();
-        music_fade_out(0.0f, 0);
-        break;
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-        MSL_PLAY(2);
-        break;
-    case 14:
-        MSL_PLAY(3);
-        break;
-    case 2:
-    case 3:
-        MSL_PLAY(4);
-        break;
-    case 17:
-    case 18:
-        MSL_PLAY(6);
-        break;
+        case 0:
+            break;
+        case 6:
+            MSL_PLAY(0x10);
+            break;
+        case 7:
+            MSL_PLAY(0);
+            break;
+        case 21:
+            MSL_PLAY(0xF);
+            music_reset();
+            music_fade_out(0.0f, 0);
+            break;
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            MSL_PLAY(2);
+            break;
+        case 14:
+            MSL_PLAY(3);
+            break;
+        case 2:
+        case 3:
+            MSL_PLAY(4);
+            break;
+        case 17:
+        case 18:
+            MSL_PLAY(6);
+            break;
     }
 }
 
@@ -1170,20 +1470,18 @@ f32 music_get_volume(void) {
     return D_800D3BF8;
 }
 
-void music_fade_in(f32 arg0, s32 arg1)
-{
-  u32 temp_a1;
-  u8 new_var;
-  temp_a1 = arg1 & 0xFF;
-  new_var = (u8) (temp_a1 >> 1);
-  if (temp_a1 == 0)
-  {
-    D_800D3BFC = arg0;
+void music_fade_in(f32 arg0, s32 arg1) {
+    u32 temp_a1;
+    u8 new_var;
+    temp_a1 = arg1 & 0xFF;
+    new_var = (u8)(temp_a1 >> 1);
+    if (temp_a1 == 0) {
+        D_800D3BFC = arg0;
+        D_800D3C04 = arg0;
+        return;
+    }
     D_800D3C04 = arg0;
-    return;
-  }
-  D_800D3C04 = arg0;
-  D_800D3C10 = new_var;
+    D_800D3C10 = new_var;
 }
 
 f32 music_set_fade(void) {
@@ -1202,25 +1500,20 @@ void music_fade_out(f32 v, u8 a) {
     }
 }
 
-void music_set_mix(f32 v, u8 a)
-{
-  f32 *cur = &D_800D3BEC;
-  u8 new_var;
-  new_var = a;
-  if ((!(((*cur) * 0.99f) < v)) || (!(v < ((*cur) * 1.11f))))
-  {
-    if (a == 0)
-    {
-      *cur = v;
-      D_800D3BF0 = v;
+void music_set_mix(f32 v, u8 a) {
+    f32 *cur = &D_800D3BEC;
+    u8 new_var;
+    new_var = a;
+    if ((!(((*cur) * 0.99f) < v)) || (!(v < ((*cur) * 1.11f)))) {
+        if (a == 0) {
+            *cur = v;
+            D_800D3BF0 = v;
+        } else {
+            new_var = new_var >> 1;
+            D_800D3BF0 = v;
+            D_800D3C10 = new_var;
+        }
     }
-    else
-    {
-      new_var = new_var >> 1;
-      D_800D3BF0 = v;
-      D_800D3C10 = new_var;
-    }
-  }
 }
 
 f32 music_get_fade(void) {
@@ -1282,35 +1575,26 @@ u8 music_resume(MusObjR *a, MusObjR *b) {
     return r;
 }
 
-void music_restore(s8 id, u8 a)
-{
-  s8 cur;
-  if (!(D_800A9CBE != 0))
-  {
-    cur = -1;
-  }
-  else
-  {
-    cur = D_800A9CBD;
-  }
-  if (id != cur)
-  {
-    D_800D3C11 = (long long) id;
-    if (a == 0)
-    {
-      D_800D3C00 = 0.0f;
-      D_800D3C08 = 0.0f;
+void music_restore(s8 id, u8 a) {
+    s8 cur;
+    if (!(D_800A9CBE != 0)) {
+        cur = -1;
+    } else {
+        cur = D_800A9CBD;
     }
-    else
-    {
-      D_800D3C08 = 0.0f;
-      cur = a >> 1;
-      if (1)
-      {
-        D_800D3C10 = cur;
-      }
+    if (id != cur) {
+        D_800D3C11 = (long long)id;
+        if (a == 0) {
+            D_800D3C00 = 0.0f;
+            D_800D3C08 = 0.0f;
+        } else {
+            D_800D3C08 = 0.0f;
+            cur = a >> 1;
+            if (1) {
+                D_800D3C10 = cur;
+            }
+        }
     }
-  }
 }
 
 void music_switch_track(void) {
@@ -1334,38 +1618,38 @@ void music_draw_debug(u8 k, s32 id) {
     u8 t;
 
     switch (k) {
-    default:
-    case 0:
-        D_800D3C24 = 0xD5;
-        D_800D3C26 = 0x9B;
-        D_800D3C2A = 0;
-        D_800D3C27 = 10;
-        break;
-    case 1:
-        D_800D3C24 = 0xD6;
-        D_800D3C26 = 0x9B;
-        D_800D3C2A = 0;
-        D_800D3C27 = 20;
-        break;
-    case 2:
-        D_800D3C24 = 0xA1;
-        D_800D3C26 = 0x64;
-        D_800D3C2A = 1;
-        D_800D3C27 = 0;
-        break;
-    case 4:
-        D_800D3C24 = 0xEC;
-        D_800D3C26 = 0x9B;
-        D_800D3C2A = 0;
-        D_800D3C27 = 20;
-        break;
-    case 3:
-    case 5:
-        D_800D3C24 = 0x175;
-        D_800D3C26 = 0x64;
-        D_800D3C2A = 0;
-        D_800D3C27 = 20;
-        break;
+        default:
+        case 0:
+            D_800D3C24 = 0xD5;
+            D_800D3C26 = 0x9B;
+            D_800D3C2A = 0;
+            D_800D3C27 = 10;
+            break;
+        case 1:
+            D_800D3C24 = 0xD6;
+            D_800D3C26 = 0x9B;
+            D_800D3C2A = 0;
+            D_800D3C27 = 20;
+            break;
+        case 2:
+            D_800D3C24 = 0xA1;
+            D_800D3C26 = 0x64;
+            D_800D3C2A = 1;
+            D_800D3C27 = 0;
+            break;
+        case 4:
+            D_800D3C24 = 0xEC;
+            D_800D3C26 = 0x9B;
+            D_800D3C2A = 0;
+            D_800D3C27 = 20;
+            break;
+        case 3:
+        case 5:
+            D_800D3C24 = 0x175;
+            D_800D3C26 = 0x64;
+            D_800D3C2A = 0;
+            D_800D3C27 = 20;
+            break;
     }
     if (((u8 *)&D_800A9F14)[D_800D3C24 * 24] != 0) {
         if (id == -1) {

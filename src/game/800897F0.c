@@ -3,59 +3,59 @@
 #include "m2c_macros.h"
 
 extern char D_800C39CC[];
-M2C_UNK asset_free(M2C_UNK *);                   /* extern */
-M2C_UNK asset_free_temp(M2C_UNK *);                   /* extern */
-M2C_UNK player_model_load();                            /* extern */
-M2C_UNK backdrop_load(u16);                         /* extern */
+M2C_UNK asset_free(M2C_UNK *);      /* extern */
+M2C_UNK asset_free_temp(M2C_UNK *); /* extern */
+M2C_UNK player_model_load();        /* extern */
+M2C_UNK backdrop_load(u16);         /* extern */
 M2C_UNK debug_printf();
-M2C_UNK amHeapInit(s32, s32);                    /* extern */
-s32 *amMalloc(s32);                            /* extern */
-M2C_UNK amHeapUsed();                            /* extern */
-M2C_UNK memmove(void *, s8 *, M2C_UNK);       /* extern */
-M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
-M2C_UNK amGetOutputRate(s32);                         /* extern */
-M2C_UNK amFxChange(s32);                         /* extern */
-M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
-M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
-M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
-f32 sqrtf(f32);                             /* extern */
-f32 sinf(f32);                             /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
-M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
-M2C_UNK osWritebackDCacheAll();                     /* extern */
-void heap_restore_mark();                               /* static */
-void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
-void snd_load_bank(void *arg0, s32);                /* static */
-void snd_cmd_stop(s32 arg0);                       /* static */
-void snd_set_seq_table(void *arg0);                     /* static */
-void snd_cmdq_init(s32 arg0);                       /* static */
-s32 snd_cmdq_push(s8 *arg0);                        /* static */
-s32 snd_update();                                /* static */
-void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
-void snd_voice_start_stop(s32 *arg0, s32 arg1);            /* static */
-void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
-void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void snd_portamento_init(s32 *arg0, void *);              /* static */
-void snd_envelope_update(s32 *arg0);                      /* static */
-void snd_vibrato_reset(s32 *arg0);                      /* static */
-void snd_vibrato_step(s32 *arg0);                      /* static */
-f32 snd_tremolo_step(s32 *arg0);                       /* static */
-f32 snd_lfo_sine(s32 *arg0);                       /* static */
-void snd_fade_vol_step(s32 *arg0);                      /* static */
-void snd_fade_pitch_step(s32 *arg0);                      /* static */
-f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
-void snd_bank_relocate(void *arg0, s32 arg1);           /* static */
-void snd_channel_reset(s8 *arg0, s32, s32);             /* static */
-void snd_reloc_offsets(s32 *arg0, void *arg1, s32 arg2); /* static */
+M2C_UNK amHeapInit(s32, s32);                                                            /* extern */
+s32 *amMalloc(s32);                                                                      /* extern */
+M2C_UNK amHeapUsed();                                                                    /* extern */
+M2C_UNK memmove(void *, s8 *, M2C_UNK);                                                  /* extern */
+M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);                                          /* extern */
+M2C_UNK amGetOutputRate(s32);                                                            /* extern */
+M2C_UNK amFxChange(s32);                                                                 /* extern */
+M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);                                               /* extern */
+M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);                                       /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *);                                              /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);                                          /* extern */
+M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);                                           /* extern */
+M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32);                                        /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);                                             /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);                                            /* extern */
+f32 sqrtf(f32);                                                                          /* extern */
+f32 sinf(f32);                                                                           /* extern */
+M2C_UNK osSyncPrintf(M2C_UNK *, s32);                                                    /* extern */
+M2C_UNK memset(void *, M2C_UNK, s32);                                                    /* extern */
+M2C_UNK osWritebackDCacheAll();                                                          /* extern */
+void heap_restore_mark();                                                                /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);                                          /* static */
+void snd_load_bank(void *arg0, s32);                                                     /* static */
+void snd_cmd_stop(s32 arg0);                                                             /* static */
+void snd_set_seq_table(void *arg0);                                                      /* static */
+void snd_cmdq_init(s32 arg0);                                                            /* static */
+s32 snd_cmdq_push(s8 *arg0);                                                             /* static */
+s32 snd_update();                                                                        /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);                                           /* static */
+void snd_voice_start_stop(s32 *arg0, s32 arg1);                                          /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);                                        /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);                            /* static */
+void snd_portamento_init(s32 *arg0, void *);                                             /* static */
+void snd_envelope_update(s32 *arg0);                                                     /* static */
+void snd_vibrato_reset(s32 *arg0);                                                       /* static */
+void snd_vibrato_step(s32 *arg0);                                                        /* static */
+f32 snd_tremolo_step(s32 *arg0);                                                         /* static */
+f32 snd_lfo_sine(s32 *arg0);                                                             /* static */
+void snd_fade_vol_step(s32 *arg0);                                                       /* static */
+void snd_fade_pitch_step(s32 *arg0);                                                     /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                                                   /* static */
+void snd_bank_relocate(void *arg0, s32 arg1);                                            /* static */
+void snd_channel_reset(s8 *arg0, s32, s32);                                              /* static */
+void snd_reloc_offsets(s32 *arg0, void *arg1, s32 arg2);                                 /* static */
 s32 snd_channel_start_sfx(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5); /* static */
-s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
-s32 snd_start_sequence(void *arg0);                      /* static */
-void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
+s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4);            /* static */
+s32 snd_start_sequence(void *arg0);                                                      /* static */
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);                                       /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -112,7 +112,8 @@ void mtx4_mul(f32 *dst, f32 *a, f32 *b) {
     s32 j;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            dst[i * 4 + j] = a[i * 4 + 0] * b[0 * 4 + j] + a[i * 4 + 1] * b[1 * 4 + j] + a[i * 4 + 2] * b[2 * 4 + j] + a[i * 4 + 3] * b[3 * 4 + j];
+            dst[i * 4 + j] = a[i * 4 + 0] * b[0 * 4 + j] + a[i * 4 + 1] * b[1 * 4 + j] + a[i * 4 + 2] * b[2 * 4 + j] +
+                             a[i * 4 + 3] * b[3 * 4 + j];
         }
     }
 }
@@ -161,9 +162,13 @@ s32 mtx_pivot_reduce(f32 a[3][3], f32 b[3][3], s32 p) {
         k = 1;
     }
     x = a[j][1];
-    if (x < 0.0f) x = -x;
+    if (x < 0.0f) {
+        x = -x;
+    }
     y = a[k][1];
-    if (y < 0.0f) y = -y;
+    if (y < 0.0f) {
+        y = -y;
+    }
     q = (y < x) ? j : k;
     if (q == j) {
         j = k;
@@ -214,11 +219,17 @@ s32 mtx3_invert_partial(f32 a[3][3], f32 b[3][3]) {
     b[0][1] = b[0][2] = b[1][0] = b[1][2] = b[2][0] = b[2][1] = 0.0f;
     b[0][0] = b[1][1] = b[2][2] = 1.0f;
     x = a[0][0];
-    if (x < 0.0f) x = -x;
+    if (x < 0.0f) {
+        x = -x;
+    }
     y = a[1][0];
-    if (y < 0.0f) y = -y;
+    if (y < 0.0f) {
+        y = -y;
+    }
     z = a[2][0];
-    if (z < 0.0f) z = -z;
+    if (z < 0.0f) {
+        z = -z;
+    }
     if (y < x) {
         p = (z < x) ? 0 : 2;
     } else {
@@ -287,8 +298,7 @@ s32 mtx_find_pivot(f32 m[4][4], f32 *v, f32 *s, s32 *piv) {
     return 1;
 }
 
-s32 mtx4_invert(f32 out[4][4], f32 in[4][4])
-{
+s32 mtx4_invert(f32 out[4][4], f32 in[4][4]) {
     f32 t[4][4];
     f32 m3[3][3];
     f32 inv[3][3];
@@ -310,9 +320,13 @@ s32 mtx4_invert(f32 out[4][4], f32 in[4][4])
     out[2][2] = 1.0f;
     out[3][3] = 1.0f;
     affine = 0;
-    if (t[0][3] == 0.0 && t[1][3] == 0.0 && t[2][3] == 0.0 && t[3][3] == 1.0) affine = 1;
+    if (t[0][3] == 0.0 && t[1][3] == 0.0 && t[2][3] == 0.0 && t[3][3] == 1.0) {
+        affine = 1;
+    }
     if (!affine) {
-        if (!mtx_find_pivot(t, v, &s, &piv)) return 0;
+        if (!mtx_find_pivot(t, v, &s, &piv)) {
+            return 0;
+        }
     }
     r[0] = t[3][0];
     r[1] = t[3][1];
@@ -322,7 +336,9 @@ s32 mtx4_invert(f32 out[4][4], f32 in[4][4])
             m3[i][j] = t[i][j];
         }
     }
-    if (!mtx3_invert_partial(m3, inv)) return 0;
+    if (!mtx3_invert_partial(m3, inv)) {
+        return 0;
+    }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
             out[i][j] = inv[i][j];
@@ -333,7 +349,9 @@ s32 mtx4_invert(f32 out[4][4], f32 in[4][4])
             out[3][i] -= r[j] * inv[j][i];
         }
     }
-    if (affine) return 1;
+    if (affine) {
+        return 1;
+    }
     for (i = 0; i < 4; i++) {
         out[i][3] = (out[i][3] + (v[0] * out[i][0] + v[1] * out[i][1] + v[2] * out[i][2])) * s;
     }
@@ -348,7 +366,7 @@ s32 mtx4_invert(f32 out[4][4], f32 in[4][4])
 }
 
 void heap_reset_level(void) {
-    if ((u32) (D_800DFB04 - D_800DFB00) < 0x4E20U) {
+    if ((u32)(D_800DFB04 - D_800DFB00) < 0x4E20U) {
         heap_restore_mark();
         asset_free(&D_800BBCD0);
         asset_free(&D_800BB340);
@@ -507,6 +525,7 @@ void heap_snapshot(void) {
     } while (i < 2);
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
@@ -516,11 +535,13 @@ __asm__(
     ".align 2\n"
     ".section .text\n"
 );
+// clang-format on
 
 void heap_print_usage(s32 arg0) {
     debug_printf(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
@@ -535,6 +556,7 @@ __asm__(
     ".word 0, 0\n"
     ".section .text\n"
 );
+// clang-format on
 
 extern char D_800C39D4[];
 extern char D_800C39F8[];

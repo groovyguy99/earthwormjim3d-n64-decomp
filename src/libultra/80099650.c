@@ -2,7 +2,13 @@
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80099650", osInitialize);
 
-typedef struct { u8 type; u8 latency; u8 pageSize; u8 relDuration; u8 pulse; } PiDomL;
+typedef struct {
+    u8 type;
+    u8 latency;
+    u8 pageSize;
+    u8 relDuration;
+    u8 pulse;
+} PiDomL;
 extern PiDomL __Dom1SpeedParam;
 extern PiDomL __Dom2SpeedParam;
 void __osPiDomainInit(void) {

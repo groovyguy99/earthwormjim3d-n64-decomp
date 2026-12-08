@@ -2,10 +2,8 @@
 
 #include "m2c_macros.h"
 
-
-
 void amBzero();
-M2C_UNK alHeapInit(s32 *, s32, s8);              /* extern */
+M2C_UNK alHeapInit(s32 *, s32, s8);                           /* extern */
 M2C_UNK alHeapDBAlloc(M2C_UNK, M2C_UNK, s32 *, M2C_UNK, s32); /* extern */
 extern s32 D_800CB200;
 extern s32 D_800CB204;

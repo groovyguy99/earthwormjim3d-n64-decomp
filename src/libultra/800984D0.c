@@ -1,8 +1,18 @@
 #include "common.h"
 
-typedef struct { u16 type; u8 pri; u8 status; void *retQueue; } VmMsgHdr;
-typedef struct { VmMsgHdr hdr; u8 pad[0x18 - 8]; } VmIoMsg;
-typedef struct { u8 pad[0x18]; } VmMQ;
+typedef struct {
+    u16 type;
+    u8 pri;
+    u8 status;
+    void *retQueue;
+} VmMsgHdr;
+typedef struct {
+    VmMsgHdr hdr;
+    u8 pad[0x18 - 8];
+} VmIoMsg;
+typedef struct {
+    u8 pad[0x18];
+} VmMQ;
 typedef struct {
     s32 active;
     void *thread;
@@ -72,8 +82,19 @@ void osCreateViManager(s32 pri) {
     }
 }
 
-typedef struct { u16 type; u16 retraceCount; u32 pad[3]; void *msgq; void *msg; } VmCtx;
-typedef struct { s32 active; void *thread; void *cmdQueue; void *evtQueue; } VmArgs;
+typedef struct {
+    u16 type;
+    u16 retraceCount;
+    u32 pad[3];
+    void *msgq;
+    void *msg;
+} VmCtx;
+typedef struct {
+    s32 active;
+    void *thread;
+    void *cmdQueue;
+    void *evtQueue;
+} VmArgs;
 extern u16 D_800CCC10;
 extern u32 D_800D8F7C;
 extern u32 D_800D27A8;

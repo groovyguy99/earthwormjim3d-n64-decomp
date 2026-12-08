@@ -7,4 +7,6 @@ s32 __osViGetCurrentContext(void) {
     return __osViCurr;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

@@ -2,13 +2,13 @@
 
 #include "m2c_macros.h"
 
-M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
+M2C_UNK __osSpRawReadIo(s32 *, s32 *);            /* extern */
 s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
-M2C_UNK __rmonSendReply(s32 *, M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK __rmonSendReply(s32 *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __rmonSendHeader();
-M2C_UNK __rmonSendData(u32, u32);                    /* extern */
-s32 __osSpRawWriteIo(u32, s32);                        /* extern */
-s32 osVirtualToPhysical(u32, u32, M2C_UNK);         /* extern */
+M2C_UNK __rmonSendData(u32, u32);           /* extern */
+s32 __osSpRawWriteIo(u32, s32);             /* extern */
+s32 osVirtualToPhysical(u32, u32, M2C_UNK); /* extern */
 extern s32 D_800E0428;
 extern u8 D_800E042C;
 extern s16 D_800E042E;
@@ -73,7 +73,16 @@ INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonReadMem);
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonWriteMem);
 
 s32 __rmonListProcesses(u8 *arg0) {
-    struct { s32 h; u8 b; u8 p; s16 c; s32 x8; s32 xC; s16 x10; s32 x14; } s;
+    struct {
+        s32 h;
+        u8 b;
+        u8 p;
+        s16 c;
+        s32 x8;
+        s32 xC;
+        s16 x10;
+        s32 x14;
+    } s;
     s.xC = 0;
     s.x10 = 1;
     s.x14 = (arg0[9] == 1) ? 0x3E9 : 0x3EA;
@@ -94,7 +103,16 @@ const char D_800C4138[] = "rmon";
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonGetExeName);
 
 s32 __rmonGetRegionCount(u8 *arg0) {
-    struct { s32 h; u8 b; u8 p; s16 c; s32 x8; s32 xC; s32 x10; s32 x14; } s;
+    struct {
+        s32 h;
+        u8 b;
+        u8 p;
+        s16 c;
+        s32 x8;
+        s32 xC;
+        s32 x10;
+        s32 x14;
+    } s;
     s.b = arg0[4];
     s.c = 0;
     s.xC = *(s32 *)(arg0 + 0xC);

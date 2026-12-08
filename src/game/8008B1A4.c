@@ -3,86 +3,185 @@
 #include "m2c_macros.h"
 
 void snd_fade_vol_step();
-typedef struct { u8 pad[0xC]; s32 xC; u8 p10[4]; s32 x14; u8 p18[0x20]; u8 *cmd; u8 p3C[0xA2 - 0x3C]; u16 wait; u8 pA4[0xBC - 0xA4]; u8 vol; } SChan;
+typedef struct {
+    u8 pad[0xC];
+    s32 xC;
+    u8 p10[4];
+    s32 x14;
+    u8 p18[0x20];
+    u8 *cmd;
+    u8 p3C[0xA2 - 0x3C];
+    u16 wait;
+    u8 pA4[0xBC - 0xA4];
+    u8 vol;
+} SChan;
 
-typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0x98 - 0x48]; s16 pause; s16 pad3; s16 vol; u8 pad4[0xA8 - 0x9E]; u16 basevol; u8 pad5[0x13C - 0xAA]; } SVoiceP;
+typedef struct {
+    u8 pad[0x44];
+    s32 id;
+    u8 pad2[0x98 - 0x48];
+    s16 pause;
+    s16 pad3;
+    s16 vol;
+    u8 pad4[0xA8 - 0x9E];
+    u16 basevol;
+    u8 pad5[0x13C - 0xAA];
+} SVoiceP;
 
-typedef struct { u8 pad[0x74]; s32 x74; u8 pad2[0x9C - 0x78]; s16 vol; u8 pad3[0xA8 - 0x9E]; s16 base; u8 pad4[0x13C - 0xAA]; } SVoiceV;
+typedef struct {
+    u8 pad[0x74];
+    s32 x74;
+    u8 pad2[0x9C - 0x78];
+    s16 vol;
+    u8 pad3[0xA8 - 0x9E];
+    s16 base;
+    u8 pad4[0x13C - 0xAA];
+} SVoiceV;
 extern s32 D_800CB1B4;
 
-typedef struct { u32 flags; u8 pad[0x0]; s32 x4; u8 pad1[8]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x58]; s32 x78; u8 pad4[0x13C - 0x7C]; } SVoiceC;
+typedef struct {
+    u32 flags;
+    u8 pad[0x0];
+    s32 x4;
+    u8 pad1[8];
+    s32 x10;
+    u8 pad2[8];
+    s32 x1C;
+    u8 pad3[0x58];
+    s32 x78;
+    u8 pad4[0x13C - 0x7C];
+} SVoiceC;
 
-typedef struct { u32 flags; u8 pad[0xC]; s32 x10; u8 pad2[8]; s32 x1C; u8 pad3[0x24]; s32 id; u8 pad4[0x13C - 0x48]; } SVoiceS;
+typedef struct {
+    u32 flags;
+    u8 pad[0xC];
+    s32 x10;
+    u8 pad2[8];
+    s32 x1C;
+    u8 pad3[0x24];
+    s32 id;
+    u8 pad4[0x13C - 0x48];
+} SVoiceS;
 
-typedef struct { u8 pad[0x44]; s32 id; u8 pad2[0xCB - 0x48]; s8 param; u8 dirty; u8 pad3[0x13C - 0xCD]; } SVoice;
+typedef struct {
+    u8 pad[0x44];
+    s32 id;
+    u8 pad2[0xCB - 0x48];
+    s8 param;
+    u8 dirty;
+    u8 pad3[0x13C - 0xCD];
+} SVoice;
 
 void snd_portamento_init();
 extern const f64 D_800C3AC8;
 extern const f64 D_800C3AD0;
 extern const f64 D_800C3AE8;
 
-void snd_cmd_stop(s32 arg0);                       /* static */
-s32 snd_cmdq_push(s8 *arg0);                        /* static */
+void snd_cmd_stop(s32 arg0); /* static */
+s32 snd_cmdq_push(s8 *arg0); /* static */
 void snd_voice_start_stop();
 f32 snd_lfo_sine();
 void snd_reloc_offsets();
 s32 snd_channel_start_sfx();
 extern s32 D_800CB1A4;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; } SndSub;
-typedef struct { s32 flags; s32 active; u8 pad0[0x28]; f32 pitch; u8 pad1[0x10]; s32 id; u8 pad2[0x2C]; SndSub *x74, *x78; s32 x7C; u8 pad3[0x10]; f32 basePitch; u8 pad4[0xA]; s16 vol; u8 pad5[0x13C - 0xA0]; } SndVoice;
 typedef struct {
-    u8 pad0[0x34]; u8 *x34; u8 *x38; u8 pad1[0x70 - 0x3C]; f32 x70; u8 pad2[0xA2 - 0x74];
-    u16 xA2; u16 xA4; u8 pad3[0xBC - 0xA6]; u8 xBC; u8 pad4[0xDB - 0xBD]; u8 depth; u8 pad5[4];
-    u8 *ret[4]; u8 *s38[4]; u8 *s34[4]; u16 sA2[4]; u16 sA4[4]; u8 cnt[4]; u8 sBC[4]; f32 s70[4];
+    s32 x0;
+    s32 x4;
+    s32 x8;
+    s32 xC;
+    s32 x10;
+    s32 x14;
+    s32 x18;
+    s32 x1C;
+    s32 x20;
+} SndSub;
+typedef struct {
+    s32 flags;
+    s32 active;
+    u8 pad0[0x28];
+    f32 pitch;
+    u8 pad1[0x10];
+    s32 id;
+    u8 pad2[0x2C];
+    SndSub *x74, *x78;
+    s32 x7C;
+    u8 pad3[0x10];
+    f32 basePitch;
+    u8 pad4[0xA];
+    s16 vol;
+    u8 pad5[0x13C - 0xA0];
+} SndVoice;
+typedef struct {
+    u8 pad0[0x34];
+    u8 *x34;
+    u8 *x38;
+    u8 pad1[0x70 - 0x3C];
+    f32 x70;
+    u8 pad2[0xA2 - 0x74];
+    u16 xA2;
+    u16 xA4;
+    u8 pad3[0xBC - 0xA6];
+    u8 xBC;
+    u8 pad4[0xDB - 0xBD];
+    u8 depth;
+    u8 pad5[4];
+    u8 *ret[4];
+    u8 *s38[4];
+    u8 *s34[4];
+    u16 sA2[4];
+    u16 sA4[4];
+    u8 cnt[4];
+    u8 sBC[4];
+    f32 s70[4];
 } SeqCh;
 extern SndVoice *D_800CB1AC;
 
-f32 snd_tremolo_step(s32 *arg0);                       /* static */
+f32 snd_tremolo_step(s32 *arg0); /* static */
 
 void snd_load_bank();
-void snd_cmdq_init(s32 arg0);                       /* static */
-M2C_UNK asset_free(M2C_UNK *);                   /* extern */
-M2C_UNK asset_free_temp(M2C_UNK *);                   /* extern */
-M2C_UNK player_model_load();                            /* extern */
-M2C_UNK backdrop_load(u16);                         /* extern */
-M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);    /* extern */
-M2C_UNK amHeapInit(s32, s32);                    /* extern */
-s32 *amMalloc(s32);                            /* extern */
-M2C_UNK amHeapUsed();                            /* extern */
-M2C_UNK memmove(void *, s8 *, M2C_UNK);       /* extern */
-M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);        /* extern */
-M2C_UNK amGetOutputRate(s32);                         /* extern */
-M2C_UNK amFxChange(s32);                         /* extern */
-M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
-M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
-M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
-f32 sqrtf(f32);                             /* extern */
-f32 sinf(f32);                             /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
-M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
-M2C_UNK osWritebackDCacheAll();                     /* extern */
-void heap_restore_mark();                               /* static */
-void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
-void snd_set_seq_table(void *arg0);                     /* static */
-s32 snd_update();                                /* static */
-void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
-void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
-void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void snd_envelope_update(s32 *arg0);                      /* static */
-void snd_vibrato_reset(s32 *arg0);                      /* static */
-void snd_vibrato_step(s32 *arg0);                      /* static */
-void snd_fade_pitch_step(s32 *arg0);                      /* static */
-f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
+void snd_cmdq_init(s32 arg0);                                 /* static */
+M2C_UNK asset_free(M2C_UNK *);                                /* extern */
+M2C_UNK asset_free_temp(M2C_UNK *);                           /* extern */
+M2C_UNK player_model_load();                                  /* extern */
+M2C_UNK backdrop_load(u16);                                   /* extern */
+M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);               /* extern */
+M2C_UNK amHeapInit(s32, s32);                                 /* extern */
+s32 *amMalloc(s32);                                           /* extern */
+M2C_UNK amHeapUsed();                                         /* extern */
+M2C_UNK memmove(void *, s8 *, M2C_UNK);                       /* extern */
+M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);               /* extern */
+M2C_UNK amGetOutputRate(s32);                                 /* extern */
+M2C_UNK amFxChange(s32);                                      /* extern */
+M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);                    /* extern */
+M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);            /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *);                   /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);               /* extern */
+M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);                /* extern */
+M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32);             /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);                  /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);                 /* extern */
+f32 sqrtf(f32);                                               /* extern */
+f32 sinf(f32);                                                /* extern */
+M2C_UNK osSyncPrintf(M2C_UNK *, s32);                         /* extern */
+M2C_UNK memset(void *, M2C_UNK, s32);                         /* extern */
+M2C_UNK osWritebackDCacheAll();                               /* extern */
+void heap_restore_mark();                                     /* static */
+void snd_set_master_volume(s32 arg0, u16 arg1);               /* static */
+void snd_set_seq_table(void *arg0);                           /* static */
+s32 snd_update();                                             /* static */
+void snd_channel_note_on(s32 *arg0, s32 arg1);                /* static */
+void snd_channel_update_vol(s32 *arg0, s32 arg1);             /* static */
+void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2); /* static */
+void snd_envelope_update(s32 *arg0);                          /* static */
+void snd_vibrato_reset(s32 *arg0);                            /* static */
+void snd_vibrato_step(s32 *arg0);                             /* static */
+void snd_fade_pitch_step(s32 *arg0);                          /* static */
+f32 snd_semitone_ratio(f32 arg0, u16);                        /* static */
 void snd_bank_relocate();
 void snd_channel_reset();
 s32 snd_channel_play_sfx();
 s32 snd_start_sequence();
-void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);   /* static */
+void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
 extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
@@ -131,16 +230,33 @@ extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
-typedef struct { void *next; void *cd; s32 (*h)(); } SniP;
+typedef struct {
+    void *next;
+    void *cd;
+    s32 (*h)();
+} SniP;
 extern SniP sni_pl __asm__("D_800CB190");
-typedef struct { s16 pri; s16 bus; u8 pitch; } SniVc;
+typedef struct {
+    s16 pri;
+    s16 bus;
+    u8 pitch;
+} SniVc;
 void snd_init(s32 *c) {
     s32 i;
     SniVc vc;
 
-    { s32 x = c[0x10]; s32 y = c[0]; D_800D8F78 = x; D_800E1AA4 = y; }
+    {
+        s32 x = c[0x10];
+        s32 y = c[0];
+        D_800D8F78 = x;
+        D_800E1AA4 = y;
+    }
     D_800CB1A4 = c[1] + 4;
-    if (D_80000300 == 0) D_800CB1B4 = 50; else D_800CB1B4 = 60;
+    if (D_80000300 == 0) {
+        D_800CB1B4 = 50;
+    } else {
+        D_800CB1B4 = 60;
+    }
     D_800CB1B8 = 1000000 / D_800CB1B4;
     amHeapInit(c[4], c[5]);
     amGetOutputRate(c[2]);
@@ -222,8 +338,16 @@ s32 snd_play_sfx_simple(s32 arg0) {
     return temp_v0;
 }
 
-typedef struct { s32 a; s32 b; } SpsE;
-typedef struct { u8 p[0x10]; void *x10; u8 p14[4]; SpsE e[1]; } SpsB;
+typedef struct {
+    s32 a;
+    s32 b;
+} SpsE;
+typedef struct {
+    u8 p[0x10];
+    void *x10;
+    u8 p14[4];
+    SpsE e[1];
+} SpsB;
 s32 snd_play_sfx(s32 id, s32 a1, s32 a2, s32 retrig, s32 a4) {
     s32 r;
     SpsB *bank;
@@ -501,7 +625,10 @@ s32 snd_find_channel(s32 id) {
 }
 
 void snd_cmd_stop_all(s32 arg0) {
-    struct { u8 a; s32 b; } s;
+    struct {
+        u8 a;
+        s32 b;
+    } s;
 
     s.b = arg0;
     s.a = 0;
@@ -509,7 +636,10 @@ void snd_cmd_stop_all(s32 arg0) {
 }
 
 void snd_cmd_stop(s32 arg0) {
-    struct { u8 a; s32 b; } s;
+    struct {
+        u8 a;
+        s32 b;
+    } s;
 
     s.b = arg0;
     s.a = 1;
@@ -517,7 +647,10 @@ void snd_cmd_stop(s32 arg0) {
 }
 
 void snd_cmd_fx(s32 arg0) {
-    struct { u8 a; s32 b; } s;
+    struct {
+        u8 a;
+        s32 b;
+    } s;
 
     s.b = arg0;
     D_800CB1D4 = arg0;
@@ -526,7 +659,10 @@ void snd_cmd_fx(s32 arg0) {
 }
 
 void snd_cmd_fx_change(s32 arg0) {
-    struct { u8 a; s32 b; } s;
+    struct {
+        u8 a;
+        s32 b;
+    } s;
     s32 ok = 1;
 
     if (arg0 == 0) {
@@ -540,8 +676,19 @@ void snd_cmd_fx_change(s32 arg0) {
     }
 }
 
-typedef struct { s32 off; s32 x4; } SeqTabEnt;
-typedef struct { s32 n; s32 x4; s32 x8; s32 flags; s32 x10; s32 x14; SeqTabEnt e[1]; } SeqTab;
+typedef struct {
+    s32 off;
+    s32 x4;
+} SeqTabEnt;
+typedef struct {
+    s32 n;
+    s32 x4;
+    s32 x8;
+    s32 flags;
+    s32 x10;
+    s32 x14;
+    SeqTabEnt e[1];
+} SeqTab;
 void snd_set_seq_table(void *arg0) {
     s32 i;
     SeqTab *t = arg0;
@@ -647,16 +794,16 @@ void snd_cmd_process(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 0);
-    switch (temp_v1) {                              /* irregular */
-    case 0:
-        snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 1);
-        return;
-    case 1:
-        snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 0);
-        return;
-    case 2:
-        amFxChange(M2C_FIELD(arg0, s32 *, 4));
-        return;
+    switch (temp_v1) { /* irregular */
+        case 0:
+            snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 1);
+            return;
+        case 1:
+            snd_stop_by_id(M2C_FIELD(arg0, s32 *, 4), -2, 0);
+            return;
+        case 2:
+            amFxChange(M2C_FIELD(arg0, s32 *, 4));
+            return;
     }
 }
 
@@ -686,18 +833,26 @@ s32 snd_update(void) {
     }
 
     for (i = -4, o = (u8 *)D_800CB1AC; i < D_800CB1A4 - 4; i++, o += 0x13C) {
-        if (SW(o, 4) == 0) continue;
-        if (SW(o, 0) & 1) continue;
+        if (SW(o, 4) == 0) {
+            continue;
+        }
+        if (SW(o, 0) & 1) {
+            continue;
+        }
         if (SW(o, 8) != 0) {
             snd_voice_start_stop(o, i);
         }
         SW(o, 0xC) += *(u16 *)(o + 0x9C);
         if (*(u16 *)(o + 0x9A) != 0x7FFF) {
             while (SW(o, 0x3C) - SW(o, 0xC) < 0) {
-                if (SW(o, 4) == 0) goto next;
+                if (SW(o, 4) == 0) {
+                    goto next;
+                }
                 snd_channel_note_on((s32 *)o, i);
             }
-            if (SW(o, 4) == 0) continue;
+            if (SW(o, 4) == 0) {
+                continue;
+            }
         }
         if (SW(o, 0x38) != 0 && SW(o, 0x14) - SW(o, 0xC) < 0) {
             snd_fade_vol_step(o);
@@ -714,7 +869,9 @@ s32 snd_update(void) {
                 SW(o, 0x44) = 0;
                 SW(o, 0x8) = 0;
                 SW(o, 0x4) = 0;
-                if (SB(o, 0xC9) == 0) goto store;
+                if (SB(o, 0xC9) == 0) {
+                    goto store;
+                }
                 SB(o, 0xC9) = 0;
                 alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + i * 0x1C);
             }
@@ -758,14 +915,29 @@ void snd_voice_start_stop(u8 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_update_vol);
 
+// clang-format off
 __asm__(".section .rodata\n.align 3\n.globl D_800C3A30\nD_800C3A30:\n.double 0.0833333333333333287\n.align 3\n.globl D_800C3A38\nD_800C3A38:\n.double 2\n.section .text\n");
+// clang-format on
 extern const f64 D_800C3A30;
 extern const f64 D_800C3A38;
-typedef struct { u8 p0[0x24]; f32 x24; f32 x28; f32 x2C; u8 p30[0x1C]; f32 x4C; f32 x50; u8 p54[0xAA - 0x54]; u16 xAA; u8 pAC[0xB8 - 0xAC]; u8 xB8; u8 pB9[2]; u8 xBB; } SupCh;
+typedef struct {
+    u8 p0[0x24];
+    f32 x24;
+    f32 x28;
+    f32 x2C;
+    u8 p30[0x1C];
+    f32 x4C;
+    f32 x50;
+    u8 p54[0xAA - 0x54];
+    u16 xAA;
+    u8 pAC[0xB8 - 0xAC];
+    u8 xB8;
+    u8 pB9[2];
+    u8 xBB;
+} SupCh;
 void snd_channel_update_pitch(s32 *arg0, s32 idx, f32 bend) {
     SupCh *ch = (SupCh *)arg0;
     f32 p = ch->x2C;
-
 
     if (ch->xB8 != 0) {
         if (ch->xB8 < ch->xAA) {
@@ -804,7 +976,31 @@ void snd_portamento_init(u8 *c) {
     c[0xC5] = c[0xBF];
 }
 
-typedef struct { u8 p0[0xC]; s32 xC; u8 p10[0x30]; s32 x40; u8 p44[0x10]; s32 x54; f32 x58; f32 x5C; f32 x60; s32 x64; u8 p68[0xBF - 0x68]; u8 xBF; u8 xC0; u8 xC1; u8 xC2; u8 xC3; u8 xC4; u8 xC5; u8 xC6; u8 xC7; u8 xC8; u8 pC9[4]; u8 xCD; } SeuCh;
+typedef struct {
+    u8 p0[0xC];
+    s32 xC;
+    u8 p10[0x30];
+    s32 x40;
+    u8 p44[0x10];
+    s32 x54;
+    f32 x58;
+    f32 x5C;
+    f32 x60;
+    s32 x64;
+    u8 p68[0xBF - 0x68];
+    u8 xBF;
+    u8 xC0;
+    u8 xC1;
+    u8 xC2;
+    u8 xC3;
+    u8 xC4;
+    u8 xC5;
+    u8 xC6;
+    u8 xC7;
+    u8 xC8;
+    u8 pC9[4];
+    u8 xCD;
+} SeuCh;
 void snd_envelope_update(s32 *arg0) {
     SeuCh *ch = (SeuCh *)arg0;
     s32 t;
@@ -816,42 +1012,42 @@ void snd_envelope_update(s32 *arg0) {
     }
     ch->xC5 = ch->xBF;
     switch (ch->xC3) {
-    case 1:
-        t = ((u32)(ch->xC - ch->x40) >> 8) * ch->x64 >> 10;
-        if (t < ch->xC6) {
-            ch->xC4 = ch->xC0 + (s32)(ch->x58 * t);
-        } else {
-            ch->xC3++;
-            ch->xC4 = ch->xC1;
-        }
-        break;
-    case 2:
-        t = (((u32)(ch->xC - ch->x40) >> 8) - ch->xC6) * ch->x64 >> 10;
-        if (t < ch->xC7) {
-            ch->xC4 = ch->xC1 + (s32)(ch->x5C * t);
-        } else {
-            ch->xC3++;
-            ch->xC4 = ch->xC2;
-        }
-        break;
-    case 3:
-        break;
-    case 4:
-        t = ((u32)(ch->xC - ch->x54) >> 8) * ch->x64 >> 10;
-        if (t < ch->xC8) {
-            ch->xC4 = ch->xCD - (s32)(ch->x60 * t * ch->xCD);
-        } else {
-            ch->xC3++;
-            ch->xC4 = 0;
-        }
-        break;
+        case 1:
+            t = ((u32)(ch->xC - ch->x40) >> 8) * ch->x64 >> 10;
+            if (t < ch->xC6) {
+                ch->xC4 = ch->xC0 + (s32)(ch->x58 * t);
+            } else {
+                ch->xC3++;
+                ch->xC4 = ch->xC1;
+            }
+            break;
+        case 2:
+            t = (((u32)(ch->xC - ch->x40) >> 8) - ch->xC6) * ch->x64 >> 10;
+            if (t < ch->xC7) {
+                ch->xC4 = ch->xC1 + (s32)(ch->x5C * t);
+            } else {
+                ch->xC3++;
+                ch->xC4 = ch->xC2;
+            }
+            break;
+        case 3:
+            break;
+        case 4:
+            t = ((u32)(ch->xC - ch->x54) >> 8) * ch->x64 >> 10;
+            if (t < ch->xC8) {
+                ch->xC4 = ch->xCD - (s32)(ch->x60 * t * ch->xCD);
+            } else {
+                ch->xC3++;
+                ch->xC4 = 0;
+            }
+            break;
     }
 }
 
 void snd_vibrato_reset(s32 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD9) = 0;
-    M2C_FIELD(arg0, s32 *, 0x94) = (s32) M2C_FIELD(arg0, s32 *, 0x40);
-    M2C_FIELD(arg0, s8 *, 0xDA) = (s8) (M2C_FIELD(arg0, u8 *, 0xBD) & 0x40);
+    M2C_FIELD(arg0, s32 *, 0x94) = (s32)M2C_FIELD(arg0, s32 *, 0x40);
+    M2C_FIELD(arg0, s8 *, 0xDA) = (s8)(M2C_FIELD(arg0, u8 *, 0xBD) & 0x40);
 }
 
 void snd_vibrato_step(s32 *arg0) {
@@ -890,14 +1086,14 @@ f32 snd_tremolo_step(s32 *arg0) {
     M2C_FIELD(arg0, u8 *, 0xD0) = temp_v0;
     if (!(temp_v0 & 0xFF)) {
         if (M2C_FIELD(arg0, s8 *, 0xD1) == 0) {
-            M2C_FIELD(arg0, s8 *, 0xD1) = (s8) M2C_FIELD(arg0, u8 *, 0xD8);
-            M2C_FIELD(arg0, u8 *, 0xD0) = (u8) M2C_FIELD(arg0, u8 *, 0xCE);
+            M2C_FIELD(arg0, s8 *, 0xD1) = (s8)M2C_FIELD(arg0, u8 *, 0xD8);
+            M2C_FIELD(arg0, u8 *, 0xD0) = (u8)M2C_FIELD(arg0, u8 *, 0xCE);
         } else {
             M2C_FIELD(arg0, s8 *, 0xD1) = 0;
-            M2C_FIELD(arg0, u8 *, 0xD0) = (u8) M2C_FIELD(arg0, u8 *, 0xCF);
+            M2C_FIELD(arg0, u8 *, 0xD0) = (u8)M2C_FIELD(arg0, u8 *, 0xCF);
         }
     }
-    return (f32) M2C_FIELD(arg0, s8 *, 0xD1);
+    return (f32)M2C_FIELD(arg0, s8 *, 0xD1);
 }
 
 f32 snd_lfo_sine(u8 *arg0) {
@@ -936,6 +1132,7 @@ void snd_fade_vol_step(SChan *ch) {
     } while (ch->x14 - ch->xC < 0);
 }
 
+// clang-format off
 __asm__(".section .rodata
 .align 3
 .globl D_800C3A40
@@ -943,8 +1140,22 @@ D_800C3A40:
 .double 64
 .section .text
 ");
+// clang-format on
 extern const f64 D_800C3A40;
-typedef struct { u8 p0[0xC]; s32 xC; u8 p10[8]; s32 x18; u8 p1C[8]; f32 x24; u8 p28[0xC]; u8 *x34; u8 p38[0x34]; f32 x6C; f32 x70; u8 p74[0x30]; u16 xA4; } FpsCh;
+typedef struct {
+    u8 p0[0xC];
+    s32 xC;
+    u8 p10[8];
+    s32 x18;
+    u8 p1C[8];
+    f32 x24;
+    u8 p28[0xC];
+    u8 *x34;
+    u8 p38[0x34];
+    f32 x6C;
+    f32 x70;
+    u8 p74[0x30];
+    u16 xA4; } FpsCh;
 void snd_fade_pitch_step(s32 *arg0) {
     FpsCh *c = (FpsCh *)arg0;
     u8 v;
@@ -976,6 +1187,7 @@ void snd_fade_pitch_step(s32 *arg0) {
     } while (c->x18 - c->xC < 0);
 }
 
+// clang-format off
 __asm__(".section .rodata
 .align 3
 .globl D_800C3A48
@@ -1035,6 +1247,7 @@ D_800C3AB0:
 .double 0.000154035303933816006
 .section .text
 ");
+// clang-format on
 extern const f64 D_800C3A48;
 extern const f64 D_800C3A50;
 extern const f64 D_800C3A58;
@@ -1057,11 +1270,13 @@ f32 snd_semitone_ratio(f32 x, u16 unused) {
     }
     if (x > 0.0f) {
         x2 = x * x;
-        return x * D_800C3A80 + D_800C3AA0 + x2 * D_800C3A88 + (x2 * x) * D_800C3A90 + (x2 * x2) * D_800C3A98 + (x2 * x2 * x) * D_800C3AA8 + (x2 * x2 * x2) * D_800C3AB0;
+        return x * D_800C3A80 + D_800C3AA0 + x2 * D_800C3A88 + (x2 * x) * D_800C3A90 + (x2 * x2) * D_800C3A98 +
+               (x2 * x2 * x) * D_800C3AA8 + (x2 * x2 * x2) * D_800C3AB0;
     } else {
         x = -x;
         x2 = x * x;
-        return D_800C3A68 / (x * D_800C3A48 + D_800C3A68 + x2 * D_800C3A50 + (x2 * x) * D_800C3A58 + (x2 * x2) * D_800C3A60 + (x2 * x2 * x) * D_800C3A70 + (x2 * x2 * x2) * D_800C3A78);
+        return D_800C3A68 / (x * D_800C3A48 + D_800C3A68 + x2 * D_800C3A50 + (x2 * x) * D_800C3A58 +
+                             (x2 * x2) * D_800C3A60 + (x2 * x2 * x) * D_800C3A70 + (x2 * x2 * x2) * D_800C3A78);
     }
 }
 
@@ -1084,12 +1299,22 @@ s32 snd_random(s32 arg0) {
             D_800CB1C4 = temp_a1 | 1;
         }
     } while (var_a2 < 8);
-    return (s32) ((f32) arg0 * (((f32) D_800CB1C4 / 65536.0f) / 65536.0f));
+    return (s32)((f32)arg0 * (((f32)D_800CB1C4 / 65536.0f) / 65536.0f));
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_reset);
 
-typedef struct { u8 p0[4]; s32 x4; u8 p8[0x40]; s32 x48; u8 p4C[0x28]; s32 x74; s32 x78; u8 p7C[4]; s32 x80; u8 p84[0x13C - 0x84]; } SffcV;
+typedef struct {
+    u8 p0[4];
+    s32 x4;
+    u8 p8[0x40];
+    s32 x48;
+    u8 p4C[0x28];
+    s32 x74;
+    s32 x78;
+    u8 p7C[4];
+    s32 x80;
+    u8 p84[0x13C - 0x84]; } SffcV;
 s32 snd_find_free_channel(s32 *bank, s32 id) {
     s32 i;
     SffcV *v;
@@ -1176,8 +1401,14 @@ s32 snd_channel_start_sfx(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     return *(s32 *)(arg0 + 0x44);
 }
 
-typedef struct { s32 a; s32 b; } ScpsE;
-typedef struct { u8 p[0x10]; s32 x10; u8 p14[4]; ScpsE e[1]; } ScpsB;
+typedef struct {
+    s32 a;
+    s32 b; } ScpsE;
+typedef struct {
+    u8 p[0x10];
+    s32 x10;
+    u8 p14[4];
+    ScpsE e[1]; } ScpsB;
 s32 snd_channel_play_sfx(ScpsB *bank, s32 id, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     u8 *v;
@@ -1284,7 +1515,9 @@ s32 seqop_glide_off(void *arg0, s32 arg1) {
     return arg1;
 }
 
+// clang-format off
 __asm__(".section .rodata\n.align 3\n.globl D_800C3AC0\nD_800C3AC0:\n.double 1\n.section .text\n");
+// clang-format on
 extern const f64 D_800C3AC0;
 u8 *seqop_tempo(u8 *ch, u8 *cmd) {
     u8 n;
@@ -1352,6 +1585,7 @@ u8 *seqop_wait_long(u8 *arg0, u8 *arg1) {
     return arg1;
 }
 
+// clang-format off
 __asm__(
     ".section .rodata
 "
@@ -1374,6 +1608,7 @@ __asm__(
     ".section .text
 "
 );
+// clang-format on
 
 u8 *seqop_vibrato(u8 *ch, u8 *cmd) {
     ch[0xB6] = *cmd++;
@@ -1383,7 +1618,9 @@ u8 *seqop_vibrato(u8 *ch, u8 *cmd) {
     return cmd + 1;
 }
 
+// clang-format off
 __asm__(".section .rodata\n.align 3\n.globl D_800C3AD8\nD_800C3AD8:\n.double 6.28318520000000014\n.align 3\n.globl D_800C3AE0\nD_800C3AE0:\n.double 50\n.section .text\n");
+// clang-format on
 extern const f64 D_800C3AD8;
 extern const f64 D_800C3AE0;
 
@@ -1392,7 +1629,7 @@ u8 *seqop_tremolo(u8 *ch, u8 *cmd) {
     f32 b;
     ch[0xB6] = *cmd++;
     *(volatile u8 *)(ch + 0xD5) = *cmd++;
-    a = D_800C3AD8 / (f32)*(volatile u8 *)(ch + 0xD5);
+    a = D_800C3AD8 / (f32) * (volatile u8 *)(ch + 0xD5);
     b = -(f32)*cmd / D_800C3AE0;
     *(f32 *)(ch + 0xDC) = a;
     *(f32 *)(ch + 0x20) = b;
@@ -1424,7 +1661,7 @@ s32 seqop_tie_on(void *arg0, s32 arg1) {
 }
 
 void *seqop_set_note(void *arg0, u8 *arg1) {
-    M2C_FIELD(arg0, u8 *, 0xB9) = (u8) *arg1;
+    M2C_FIELD(arg0, u8 *, 0xB9) = (u8)*arg1;
     return arg1 + 1;
 }
 
@@ -1433,6 +1670,7 @@ s32 seqop_legato(void *arg0, s32 arg1) {
     return arg1;
 }
 
+// clang-format off
 __asm__(
     ".section .rodata
 "
@@ -1447,6 +1685,7 @@ __asm__(
     ".section .text
 "
 );
+// clang-format on
 
 u8 *seqop_pitch_bend(u8 *ch, u8 *cmd) {
     s32 v = *cmd++;
@@ -1494,7 +1733,31 @@ u8 *seqop_loop_start(SeqCh *c, u8 *p) {
     return p;
 }
 
-typedef struct { u8 p0[0x24]; f32 x24; u8 p28[0xC]; s32 x34; s32 x38; u8 p3c[0x30]; f32 x6C; f32 x70; u8 p74[0x2E]; u16 xA2; u16 xA4; u8 pA6[0x16]; u8 xBC; u8 pBD[0x1E]; u8 xDB; u8 pDC[4]; u8 *xE0[4]; s32 xF0[4]; s32 x100[4]; u16 x110[4]; u16 x118[4]; u8 x120[4]; u8 x124[4]; f32 x128[4]; } SeqLoopCh;
+typedef struct {
+    u8 p0[0x24];
+    f32 x24;
+    u8 p28[0xC];
+    s32 x34;
+    s32 x38;
+    u8 p3c[0x30];
+    f32 x6C;
+    f32 x70;
+    u8 p74[0x2E];
+    u16 xA2;
+    u16 xA4;
+    u8 pA6[0x16];
+    u8 xBC;
+    u8 pBD[0x1E];
+    u8 xDB;
+    u8 pDC[4];
+    u8 *xE0[4];
+    s32 xF0[4];
+    s32 x100[4];
+    u16 x110[4];
+    u16 x118[4];
+    u8 x120[4];
+    u8 x124[4];
+    f32 x128[4]; } SeqLoopCh;
 u8 *seqop_loop_end(SeqLoopCh *ch, u8 *cmd) {
     s32 i = ch->xDB - 1;
     u8 n = ch->x120[i];
@@ -1547,7 +1810,7 @@ void *seqop_echo_level(void *arg0, u8 *arg1) {
 }
 
 void *seqop_set_pan(void *arg0, u8 *arg1) {
-    M2C_FIELD(arg0, s8 *, 0xBD) = (s8) ((u8) *arg1 >> 1);
+    M2C_FIELD(arg0, s8 *, 0xBD) = (s8)((u8)*arg1 >> 1);
     return arg1 + 1;
 }
 
@@ -1593,7 +1856,7 @@ u8 *seqop_jump(u8 *ch, u8 *cmd) {
 }
 
 void *seqop_set_instrument(void *arg0, u8 *arg1) {
-    M2C_FIELD(arg0, u8 *, 0xCA) = (u8) *arg1;
+    M2C_FIELD(arg0, u8 *, 0xCA) = (u8)*arg1;
     return arg1 + 1;
 }
 
@@ -1616,7 +1879,7 @@ u8 *seqop_random_pan(u8 *arg0, u8 *arg1) {
 }
 
 void *seqop_set_velocity(void *arg0, u8 *arg1) {
-    M2C_FIELD(arg0, u8 *, 0xBC) = (u8) *arg1;
+    M2C_FIELD(arg0, u8 *, 0xBC) = (u8)*arg1;
     return arg1 + 1;
 }
 
@@ -1631,7 +1894,8 @@ u8 *seqop_play_sfx(u8 *ch, u8 *cmd) {
         n = ((n & 0x7F) << 8) + *cmd++;
     }
     k = ++*(s32 *)(ch + 0x48);
-    id = ((s32 (*)(void *, s32, s32, s32, s32))snd_channel_play_sfx)(*(void **)(ch + 0x78), n, *(s16 *)(ch + 0x9E), *(s16 *)(ch + 0xB0), k);
+    id = ((s32 (*)(void *, s32, s32, s32, s32))snd_channel_play_sfx)(*(void **)(ch + 0x78), n, *(s16 *)(ch + 0x9E),
+                                                                     *(s16 *)(ch + 0xB0), k);
     --*(s32 *)(ch + 0x48);
     if (id != 0) {
         i = 0;
@@ -1645,7 +1909,9 @@ u8 *seqop_play_sfx(u8 *ch, u8 *cmd) {
     return cmd;
 }
 
+// clang-format off
 __asm__(".section .rodata\n.align 3\n.globl D_800C3AF0\nD_800C3AF0:\n.double 0.015625\n.double 0\n.section .text\n");
+// clang-format on
 extern const f64 D_800C3AF0;
 
 u8 *seqop_set_detune(u8 *ch, u8 *p) {
@@ -1656,7 +1922,7 @@ u8 *seqop_set_detune(u8 *ch, u8 *p) {
 }
 
 void *seqop_set_vibrato_rate(void *arg0, u8 *arg1) {
-    M2C_FIELD(arg0, u8 *, 0xD4) = (u8) *arg1;
+    M2C_FIELD(arg0, u8 *, 0xD4) = (u8)*arg1;
     return arg1 + 1;
 }
 
@@ -1686,4 +1952,6 @@ s32 seqop_end(void *arg0, s32 arg1) {
     return arg1;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

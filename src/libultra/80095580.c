@@ -2,15 +2,31 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u16 button; s8 stick_x; s8 stick_y; } ContReadFmt;
-typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errno; } ContPad;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } PifRam;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u16 button;
+    s8 stick_x;
+    s8 stick_y;
+} ContReadFmt;
+typedef struct {
+    u16 button;
+    s8 stick_x;
+    s8 stick_y;
+    u8 errno;
+} ContPad;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} PifRam;
 extern PifRam D_800D4130;
-M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK);       /* extern */
-s32 __osSiRawStartDma(M2C_UNK, s8 *);                   /* extern */
-M2C_UNK __osSiGetAccess();                            /* extern */
-M2C_UNK __osSiRelAccess();                            /* extern */
-void __osPackReadData();                               /* static */
+M2C_UNK osRecvMesg(s32, M2C_UNK, M2C_UNK); /* extern */
+s32 __osSiRawStartDma(M2C_UNK, s8 *);      /* extern */
+M2C_UNK __osSiGetAccess();                 /* extern */
+M2C_UNK __osSiRelAccess();                 /* extern */
+void __osPackReadData();                   /* static */
 extern s32 D_800D416C;
 extern u8 D_800E016C;
 extern u8 __osContLastCmd;

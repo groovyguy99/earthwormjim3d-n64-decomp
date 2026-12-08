@@ -8,9 +8,19 @@ INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_alloc_buffers);
 
 INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_find_silhouette);
 
-typedef struct { s16 a; s16 b; s16 v0; s16 v1; } SppE;
-typedef struct { s16 x, y, z; s16 pad[5]; } SppV;
-#define SPP_NEAR(p, q) (__builtin_fabs((p).x - (q).x) < 0.1f && __builtin_fabs((p).y - (q).y) < 0.1f && __builtin_fabs((p).z - (q).z) < 0.1f)
+typedef struct {
+    s16 a;
+    s16 b;
+    s16 v0;
+    s16 v1;
+} SppE;
+typedef struct {
+    s16 x, y, z;
+    s16 pad[5];
+} SppV;
+#define SPP_NEAR(p, q)                                                                                                 \
+    (__builtin_fabs((p).x - (q).x) < 0.1f && __builtin_fabs((p).y - (q).y) < 0.1f &&                                   \
+     __builtin_fabs((p).z - (q).z) < 0.1f)
 void shadow_project_points(SppV *v, SppE *e, s32 *n, s32 tri, s32 a, s32 b) {
     s32 i;
 

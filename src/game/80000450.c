@@ -1,18 +1,18 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32); /* extern */
-M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
-M2C_UNK music_play_level(M2C_UNK);                     /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK music_update();                            /* extern */
-s8 music_pause();                                 /* extern */
+M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);                         /* extern */
+M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32);    /* extern */
+M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *);     /* extern */
+M2C_UNK music_play_level(M2C_UNK);                                     /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);                     /* extern */
+M2C_UNK music_update();                                                /* extern */
+s8 music_pause();                                                      /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
-M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
-M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
-s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
+void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32);           /* extern */
+M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *);                 /* extern */
+M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);                           /* extern */
+s32 strcmp(M2C_UNK *, M2C_UNK *);                                      /* extern */
 extern M2C_UNK D_800A5300;
 extern u16 D_800A5398;
 extern u16 D_800A54D8;
@@ -24,10 +24,18 @@ extern M2C_UNK D_800A55B8;
 extern u8 D_800A5CA0;
 extern M2C_UNK D_800A5CC4;
 extern M2C_UNK D_800A5FE0;
-typedef struct { u8 ev[130]; } CutSeq;
-typedef struct { s32 frames; s32 p4; } CutEvDef;
+typedef struct {
+    u8 ev[130];
+} CutSeq;
+typedef struct {
+    s32 frames;
+    s32 p4;
+} CutEvDef;
 extern CutEvDef D_800A5CC0[];
-typedef struct { u16 seq; u16 count; } CutPos;
+typedef struct {
+    u16 seq;
+    u16 count;
+} CutPos;
 extern CutPos gCutPos; /* alias of D_800D9C72/D_800D9C74 */
 extern CutSeq D_800A9414[];
 extern u8 D_800AF140;
@@ -58,7 +66,11 @@ extern f32 D_800E9C28;
 extern f32 D_800E9C30;
 extern f32 D_800E9C34;
 extern f32 D_800E9C38;
-typedef struct { u16 t; u16 pad; f32 v; } Key;
+typedef struct {
+    u16 t;
+    u16 pad;
+    f32 v;
+} Key;
 
 f32 curve_eval_keyframes(f32 t, Key *k) {
     s32 i = 0;
@@ -368,7 +380,6 @@ void cutscene_apply_player_rot(u8 **o) {
     *(f32 *)(*o + 0x78) = D_800E0190;
 }
 
-
 s32 cutscene_has_event_a(void) {
     s32 t = 0;
     s32 i;
@@ -400,8 +411,9 @@ s32 cutscene_has_event_b(void) {
     }
     return !((s32)((f32)total / 908.0f) - 56 < 357);
 }
+// clang-format off
 __asm__(".section .rodata\n.word 0x403F3F3F, 0x56455253, 0x494F4E20, 0x42203031, 0x20353120, 0x4E363400\n.section .text\n");
-
+// clang-format on
 
 INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_player);
 

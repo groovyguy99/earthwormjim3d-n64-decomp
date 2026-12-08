@@ -5,7 +5,10 @@ typedef char *va_list;
 #define va_arg(v, l) (*(l *)(((v) = (char *)_VA_ALIGN(v, __alignof__(l)) + sizeof(l)) - sizeof(l)))
 
 typedef struct {
-    union { s64 ll; f64 ld; } v;
+    union {
+        s64 ll;
+        f64 ld;
+    } v;
     u8 *s;
     s32 n0;
     s32 nz0;
@@ -40,32 +43,32 @@ extern u8 D_800B0B04[];
 #define isdigit(x) ((x >= '0' && x <= '9'))
 #define LDSIGN(x) (((unsigned short *)&(x))[0] & 0x8000)
 
-#define ATOI(dst, src)                              \
-    for (dst = 0; isdigit(*src); ++src) {           \
-        if (dst < 999)                              \
-            dst = dst * 10 + *src - '0';            \
+#define ATOI(dst, src)                                                                                                 \
+    for (dst = 0; isdigit(*src); ++src) {                                                                              \
+        if (dst < 999)                                                                                                 \
+            dst = dst * 10 + *src - '0';                                                                               \
     }
 
-#define _PROUT(fmt, _size)                          \
-    if (_size > 0) {                                \
-        arg = (void *)pfn(arg, fmt, _size);         \
-        if (arg != 0)                               \
-            x.nchar += _size;                       \
-        else                                        \
-            return x.nchar;                         \
+#define _PROUT(fmt, _size)                                                                                             \
+    if (_size > 0) {                                                                                                   \
+        arg = (void *)pfn(arg, fmt, _size);                                                                            \
+        if (arg != 0)                                                                                                  \
+            x.nchar += _size;                                                                                          \
+        else                                                                                                           \
+            return x.nchar;                                                                                            \
     }
 
-#define _PAD(m, src, extracond)                     \
-    if (extracond && m > 0) {                       \
-        s32 i;                                      \
-        s32 j;                                      \
-        for (j = m; j > 0; j -= i) {                \
-            if ((u32)j <= 32)                        \
-                i = j;                             \
-            else                                    \
-                i = 32;                              \
-            _PROUT(src, i);                         \
-        }                                           \
+#define _PAD(m, src, extracond)                                                                                        \
+    if (extracond && m > 0) {                                                                                          \
+        s32 i;                                                                                                         \
+        s32 j;                                                                                                         \
+        for (j = m; j > 0; j -= i) {                                                                                   \
+            if ((u32)j <= 32)                                                                                          \
+                i = j;                                                                                                 \
+            else                                                                                                       \
+                i = 32;                                                                                                \
+            _PROUT(src, i);                                                                                            \
+        }                                                                                                              \
     }
 
 void _Putfld(_Pft *px, va_list *pap, u8 code, u8 *ac);

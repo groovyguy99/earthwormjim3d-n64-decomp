@@ -1,7 +1,13 @@
 #include "common.h"
 
 s32 __rmonSendFault(u8 *arg0) {
-    struct { s32 a; u8 b; s16 c; s32 pad; s32 d; } m;
+    struct {
+        s32 a;
+        u8 b;
+        s16 c;
+        s32 pad;
+        s32 d;
+    } m;
 
     m.b = arg0[4];
     m.c = 0;
@@ -18,7 +24,13 @@ void __rmonPanic(void) {
 }
 
 s32 __rmonSetComm(u8 *arg0) {
-    struct { s32 a; u8 b; s16 c; s32 pad; s32 d; } m;
+    struct {
+        s32 a;
+        u8 b;
+        s16 c;
+        s32 pad;
+        s32 d;
+    } m;
 
     m.b = arg0[4];
     m.d = 0;

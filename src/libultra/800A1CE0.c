@@ -4,16 +4,17 @@
 
 extern s64 D_800B0DC0[];
 
-s32 __fixdfdi(f64);                             /* extern */
-f64 __floatdidf(s32, u32, s32, u32);              /* extern */
+s32 __fixdfdi(f64);                  /* extern */
+f64 __floatdidf(s32, u32, s32, u32); /* extern */
 extern s32 D_800D2780;
 
-s32 rand(void)
-{
-  s32 temp_lo;
-  temp_lo = D_800D2780 * 0x41C64E6D;
-  D_800D2780 = temp_lo + 0x3039;
- do { return (((s32) (temp_lo + 0x303A)) >> 0x10) & 0x7FFF; } while (0);
+s32 rand(void) {
+    s32 temp_lo;
+    temp_lo = D_800D2780 * 0x41C64E6D;
+    D_800D2780 = temp_lo + 0x3039;
+    do {
+        return (((s32)(temp_lo + 0x303A)) >> 0x10) & 0x7FFF;
+    } while (0);
 }
 
 void srand(s32 arg0) {

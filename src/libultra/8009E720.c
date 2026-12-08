@@ -10,4 +10,6 @@ s32 __rmonSetSingleStep(void) {
     return -1;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

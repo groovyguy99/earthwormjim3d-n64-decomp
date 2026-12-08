@@ -1,7 +1,10 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-typedef struct { u32 type; u32 flags; } SpYTask;
+typedef struct {
+    u32 type;
+    u32 flags;
+} SpYTask;
 extern u32 __osSpGetStatus(void);
 
 u32 osSpTaskYielded(SpYTask *tp) {

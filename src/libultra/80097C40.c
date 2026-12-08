@@ -1,7 +1,14 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-typedef struct OSThreadX { struct OSThreadX *next; s32 priority; struct OSThreadX **queue; struct OSThreadX *tlnext; u16 state; u16 flags; } OSThreadX;
+typedef struct OSThreadX {
+    struct OSThreadX *next;
+    s32 priority;
+    struct OSThreadX **queue;
+    struct OSThreadX *tlnext;
+    u16 state;
+    u16 flags;
+} OSThreadX;
 extern OSThreadX *D_800AF890;
 extern OSThreadX *D_800AF888;
 u32 __osDisableInt(void);

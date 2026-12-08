@@ -1,23 +1,23 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *); /* extern */
-M2C_UNK enemy_death(void *);                      /* extern */
-M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
-M2C_UNK player_set_anim(void *, u8, u16);             /* extern */
-M2C_UNK level_table_find(void *, void *);              /* extern */
-M2C_UNK level_unlink_slots(void *, void *);              /* extern */
-M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
-M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
+M2C_UNK enemy_death(void *);                                                       /* extern */
+M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *);                           /* extern */
+M2C_UNK player_set_anim(void *, u8, u16);                                          /* extern */
+M2C_UNK level_table_find(void *, void *);                                          /* extern */
+M2C_UNK level_unlink_slots(void *, void *);                                        /* extern */
+M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);                             /* extern */
+M2C_UNK trigger_dispatch_action(void *, s32, u16 *);                               /* extern */
+M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32);                      /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK obj_collide_world(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
-M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
-M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
-M2C_UNK vec3_cross(f32 *, void *, f32 *);        /* extern */
-M2C_UNK vec3_normalize(f32 *);                       /* extern */
-M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK obj_collide_world(M2C_UNK32 *, f32, f32, f32, s32);                        /* extern */
+M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *);                    /* extern */
+M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *);                           /* extern */
+M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *);                      /* extern */
+M2C_UNK vec3_cross(f32 *, void *, f32 *);                                          /* extern */
+M2C_UNK vec3_normalize(f32 *);                                                     /* extern */
+M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK);                                     /* extern */
 s32 levobj_find_ledge();
 void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_get_level_entry();
@@ -36,7 +36,13 @@ INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_find_ledge);
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_calc_bounds);
 
-typedef struct { u8 p0[0xA0]; f32 x, y, z; u8 pAC[4]; s16 bx0, by0, bz0, bx1, by1, bz1; s16 ox0, oy0, oz0, ox1, oy1, oz1; } LgleO;
+typedef struct {
+    u8 p0[0xA0];
+    f32 x, y, z;
+    u8 pAC[4];
+    s16 bx0, by0, bz0, bx1, by1, bz1;
+    s16 ox0, oy0, oz0, ox1, oy1, oz1;
+} LgleO;
 void levobj_get_level_entry(void *lvl, LgleO *o, f32 *pos) {
     f32 d[3];
 
@@ -54,10 +60,32 @@ void levobj_get_level_entry(void *lvl, LgleO *o, f32 *pos) {
     }
 }
 
-typedef struct { u8 on; u8 p[3]; f32 t; } TfT;
-typedef struct { u16 id; u16 pad; f32 t; } TfL;
-typedef struct { u8 p0[0xC]; u8 run; } TfA;
-typedef struct { u8 p0[4]; TfT *trig; u16 cnt; u16 pad; TfL *list; u8 p10[0xAC]; TfA **acts; u16 n2; u16 pad2; u16 *pend; } TfO;
+typedef struct {
+    u8 on;
+    u8 p[3];
+    f32 t;
+} TfT;
+typedef struct {
+    u16 id;
+    u16 pad;
+    f32 t;
+} TfL;
+typedef struct {
+    u8 p0[0xC];
+    u8 run;
+} TfA;
+typedef struct {
+    u8 p0[4];
+    TfT *trig;
+    u16 cnt;
+    u16 pad;
+    TfL *list;
+    u8 p10[0xAC];
+    TfA **acts;
+    u16 n2;
+    u16 pad2;
+    u16 *pend;
+} TfO;
 void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
     TfO *o = oo;
     u8 *pl = pp;
@@ -66,15 +94,21 @@ void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
     s32 i;
     u8 ok;
 
-    if (id < 0) return;
+    if (id < 0) {
+        return;
+    }
     tr = &o->trig[id];
     if (on == 1) {
-        if (tr->on != 0) return;
+        if (tr->on != 0) {
+            return;
+        }
         tr->on = 1;
         if (tr->t != 0.0f) {
             ok = 1;
             for (i = 0; i < o->cnt; i++) {
-                if (o->list[i].id == id) ok = 0;
+                if (o->list[i].id == id) {
+                    ok = 0;
+                }
             }
             if (ok) {
                 o->list[o->cnt].id = id;
@@ -116,11 +150,47 @@ void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
     }
 }
 
-typedef struct { u8 on; u8 p[3]; f32 t; } TuT;
-typedef struct { u16 id; u16 pad; f32 t; } TuL;
-typedef struct { u16 id; u16 type; u16 n; u16 pad; u16 *ids; } TuC;
-typedef struct { s16 id; u16 pad; u32 fl; } TuP;
-typedef struct { u8 p0[0x174]; u8 x174[4]; TuT *tab; u16 ntm; u16 pad17E; TuL *tm; u16 ncond; u16 pad186; TuC *cond; u16 npend; u16 pad18E; TuP pend[20]; void **acts; u16 nact; u16 pad236; u16 *actids; f32 time; } TuO;
+typedef struct {
+    u8 on;
+    u8 p[3];
+    f32 t;
+} TuT;
+typedef struct {
+    u16 id;
+    u16 pad;
+    f32 t;
+} TuL;
+typedef struct {
+    u16 id;
+    u16 type;
+    u16 n;
+    u16 pad;
+    u16 *ids;
+} TuC;
+typedef struct {
+    s16 id;
+    u16 pad;
+    u32 fl;
+} TuP;
+typedef struct {
+    u8 p0[0x174];
+    u8 x174[4];
+    TuT *tab;
+    u16 ntm;
+    u16 pad17E;
+    TuL *tm;
+    u16 ncond;
+    u16 pad186;
+    TuC *cond;
+    u16 npend;
+    u16 pad18E;
+    TuP pend[20];
+    void **acts;
+    u16 nact;
+    u16 pad236;
+    u16 *actids;
+    f32 time;
+} TuO;
 
 void triggers_update(TuO *o) {
     s32 i;
@@ -139,29 +209,29 @@ void triggers_update(TuO *o) {
         s32 n = o->cond[i].n;
         u16 *ids = o->cond[i].ids;
         switch (o->cond[i].type) {
-        case 1:
-            on = 1;
-            for (j = 0; j < n; j++) {
-                if (o->tab[ids[j]].on == 0) {
-                    on = 0;
-                    j = n;
+            case 1:
+                on = 1;
+                for (j = 0; j < n; j++) {
+                    if (o->tab[ids[j]].on == 0) {
+                        on = 0;
+                        j = n;
+                    }
                 }
-            }
-            trigger_fire(o->x174, id, on, o);
-            break;
-        case 2:
-            on = 0;
-            for (j = 0; j < n; j++) {
-                if (o->tab[ids[j]].on == 1) {
-                    on = 1;
-                    j = n;
+                trigger_fire(o->x174, id, on, o);
+                break;
+            case 2:
+                on = 0;
+                for (j = 0; j < n; j++) {
+                    if (o->tab[ids[j]].on == 1) {
+                        on = 1;
+                        j = n;
+                    }
                 }
-            }
-            trigger_fire(o->x174, id, on, o);
-            break;
-        case 3:
-            trigger_fire(o->x174, id, o->tab[ids[0]].on != 1, o);
-            break;
+                trigger_fire(o->x174, id, on, o);
+                break;
+            case 3:
+                trigger_fire(o->x174, id, o->tab[ids[0]].on != 1, o);
+                break;
         }
     }
     for (i = 0; i < o->npend; i++) {
@@ -180,10 +250,30 @@ void triggers_update(TuO *o) {
     }
 }
 
-typedef struct { s32 id; s32 n; u32 *type; s32 *ids; } TccT;
-typedef struct { u16 id; u16 pad; s32 fl; } TccS;
-typedef struct { u8 p0[0x14]; TccT *t; } TccA;
-typedef struct { u8 p0[0x174]; u8 x174[4]; u8 *tab; u8 p17C[0x10]; u16 cnt; u16 pad; TccS s[20]; } TccO;
+typedef struct {
+    s32 id;
+    s32 n;
+    u32 *type;
+    s32 *ids;
+} TccT;
+typedef struct {
+    u16 id;
+    u16 pad;
+    s32 fl;
+} TccS;
+typedef struct {
+    u8 p0[0x14];
+    TccT *t;
+} TccA;
+typedef struct {
+    u8 p0[0x174];
+    u8 x174[4];
+    u8 *tab;
+    u8 p17C[0x10];
+    u16 cnt;
+    u16 pad;
+    TccS s[20];
+} TccO;
 void trigger_check_collide(TccA *a, TccO *o, s32 id) {
     s32 i;
     s32 j;
@@ -207,19 +297,19 @@ void trigger_check_collide(TccA *a, TccO *o, s32 id) {
                 o->s[o->cnt].id = a->t->ids[i];
                 o->s[o->cnt].fl = 0;
                 switch (a->t->type[i]) {
-                case 0:
-                    trigger_fire(o->x174, a->t->ids[i], 1, o);
-                    break;
-                case 1:
-                    trigger_fire(o->x174, a->t->ids[i], 0, o);
-                    break;
-                case 2:
-                    trigger_fire(o->x174, a->t->ids[i], e[0] != 1, o);
-                    break;
-                case 3:
-                    trigger_fire(o->x174, a->t->ids[i], 1, o);
-                    o->s[o->cnt].fl = 2;
-                    break;
+                    case 0:
+                        trigger_fire(o->x174, a->t->ids[i], 1, o);
+                        break;
+                    case 1:
+                        trigger_fire(o->x174, a->t->ids[i], 0, o);
+                        break;
+                    case 2:
+                        trigger_fire(o->x174, a->t->ids[i], e[0] != 1, o);
+                        break;
+                    case 3:
+                        trigger_fire(o->x174, a->t->ids[i], 1, o);
+                        o->s[o->cnt].fl = 2;
+                        break;
                 }
                 o->cnt++;
             }
@@ -239,8 +329,37 @@ s32 trigger_get_flag(s16 arg0) {
 }
 
 void levobj_update_all(void *, void *);
-typedef struct LvObjI { u8 p0[0x10]; struct LvObjI *link; u8 p14[0x6C]; f32 x80; u8 p84[8]; f32 x8C; f32 x90; u8 p94[0x1C]; f32 xB0; f32 xB4; f32 xB8; u8 pBC[0xE]; s16 xCA; u8 xCC; u8 pCD[2]; u8 xCF; u8 pD0[2]; u8 xD2; } LvObjI;
-typedef struct { u8 p0[0x16C]; u32 count; LvObjI **objs; u8 p174[0xC8]; s32 x23C; f32 x240; s32 x244; f32 x248; f32 x24C; } LvLevelI;
+typedef struct LvObjI {
+    u8 p0[0x10];
+    struct LvObjI *link;
+    u8 p14[0x6C];
+    f32 x80;
+    u8 p84[8];
+    f32 x8C;
+    f32 x90;
+    u8 p94[0x1C];
+    f32 xB0;
+    f32 xB4;
+    f32 xB8;
+    u8 pBC[0xE];
+    s16 xCA;
+    u8 xCC;
+    u8 pCD[2];
+    u8 xCF;
+    u8 pD0[2];
+    u8 xD2;
+} LvObjI;
+typedef struct {
+    u8 p0[0x16C];
+    u32 count;
+    LvObjI **objs;
+    u8 p174[0xC8];
+    s32 x23C;
+    f32 x240;
+    s32 x244;
+    f32 x248;
+    f32 x24C;
+} LvLevelI;
 void levobj_init_all(LvLevelI *lvl) {
     u32 i;
     LvObjI *o;

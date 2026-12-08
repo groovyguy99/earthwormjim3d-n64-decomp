@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 __osSpDeviceBusy();                             /* extern */
+s32 __osSpDeviceBusy(); /* extern */
 extern M2C_UNK D_A0000000;
 
 s32 __osSpRawWriteIo(u32 arg0, u32 arg1) {

@@ -5,19 +5,20 @@
 
 extern const f64 D_800C3C48, D_800C3C50, D_800C3C58;
 
-f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
-M2C_UNK __freeParam(void *, void *);              /* extern */
-M2C_UNK _freePVoice(s32, s32);                    /* extern */
-s32 osVirtualToPhysical(s32);                       /* extern */
+f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3);                                   /* static */
+M2C_UNK __freeParam(void *, void *);                                                   /* extern */
+M2C_UNK _freePVoice(s32, s32);                                                         /* extern */
+s32 osVirtualToPhysical(s32);                                                          /* extern */
 void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
 s16 _getRate(f64, f64, s32, u16 *);
 extern M2C_UNK D_800AF6F0;
 extern s32 D_800AF810;
 
-
 INCLUDE_ASM("asm/nonmatchings/libultra/80092880", alEnvmixerPull);
 
-typedef struct ALParam_s { struct ALParam_s *next; } ALParamL;
+typedef struct ALParam_s {
+    struct ALParam_s *next;
+} ALParamL;
 typedef struct {
     ALFilter filter;
     u8 pad14[0x1A - 0x14];
@@ -33,42 +34,43 @@ s32 alEnvmixerParam(void *filter, s32 paramID, void *param) {
     ALFilter *f = (ALFilter *)filter;
     ALEnvMixerL *e = (ALEnvMixerL *)filter;
     switch (paramID) {
-    case 3:
-        if (e->ctrlTail) {
-            e->ctrlTail->next = param;
-        } else {
-            e->ctrlList = param;
-        }
-        e->ctrlTail = param;
-        break;
-    case 4:
-        e->first = 1;
-        e->motion = 0;
-        e->volume = 1;
-        if (f->source) {
-            (*f->source->setParam)(f->source, 4, param);
-        }
-        break;
-    case 9:
-        e->motion = 1;
-        if (f->source) {
-            (*f->source->setParam)(f->source, 9, param);
-        }
-        break;
-    case 1:
-        f->source = (ALFilter *)param;
-        break;
-    default:
-        if (f->source) {
-            (*f->source->setParam)(f->source, paramID, param);
-        }
-        break;
+        case 3:
+            if (e->ctrlTail) {
+                e->ctrlTail->next = param;
+            } else {
+                e->ctrlList = param;
+            }
+            e->ctrlTail = param;
+            break;
+        case 4:
+            e->first = 1;
+            e->motion = 0;
+            e->volume = 1;
+            if (f->source) {
+                (*f->source->setParam)(f->source, 4, param);
+            }
+            break;
+        case 9:
+            e->motion = 1;
+            if (f->source) {
+                (*f->source->setParam)(f->source, 9, param);
+            }
+            break;
+        case 1:
+            f->source = (ALFilter *)param;
+            break;
+        default:
+            if (f->source) {
+                (*f->source->setParam)(f->source, paramID, param);
+            }
+            break;
     }
     return 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80092880", _pullSubFrame);
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -85,6 +87,7 @@ __asm__(
     ".double 0.5\n"
     ".section .text\n"
 );
+// clang-format on
 
 f64 _frexpf(f64 value, s32 *eptr) {
     f64 absvalue;
@@ -107,13 +110,14 @@ f64 _ldexpf(f64 arg0, s32 arg2) {
 
     var_fa0 = arg0;
     if (arg2 != 0) {
-        var_fa0 *= (f64) (1 << arg2);
+        var_fa0 *= (f64)(1 << arg2);
     }
     return var_fa0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/80092880", D_800C3C60);
 
+// clang-format off
 __asm__(
     ".section .rodata
 "
@@ -170,10 +174,14 @@ D_800C3CE8:
     ".section .text
 "
 );
+// clang-format on
 
 extern const f64 D_800C3C60[8];
-extern const f64 D_800C3CA0, D_800C3CA8, D_800C3CB0, D_800C3CB8, D_800C3CC0, D_800C3CC8, D_800C3CD0, D_800C3CD8, D_800C3CE0, D_800C3CE8;
-typedef struct { f64 t[8]; } LogTab;
+extern const f64 D_800C3CA0, D_800C3CA8, D_800C3CB0, D_800C3CB8, D_800C3CC0, D_800C3CC8, D_800C3CD0, D_800C3CD8,
+    D_800C3CE0, D_800C3CE8;
+typedef struct {
+    f64 t[8];
+} LogTab;
 static __inline__ f64 _frexpf_i(f64 value, s32 *eptr) {
     f64 absvalue;
     *eptr = 0;
@@ -248,7 +256,7 @@ f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3) {
     }
     var_ft0 = 1.0f;
     var_v1 = 0;
-    var_fv1 = ((f32) (arg2 << 0x10) + (f32) (arg3 & 0xFFFF)) / 65536.0f;
+    var_fv1 = ((f32)(arg2 << 0x10) + (f32)(arg3 & 0xFFFF)) / 65536.0f;
 loop_3:
     if (var_a1 & 1) {
         var_ft0 *= var_fv1;
@@ -275,4 +283,6 @@ void alFilterNew(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg3;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

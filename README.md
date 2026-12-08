@@ -18,6 +18,8 @@ docker run --rm -v "$PWD:/ewj3d" -w /ewj3d ewj3d-decomp bash -c "make setup && m
 
 Progress: `python3 tools/progress.py`.
 
+Formatting: sources follow `.clang-format`. Run `python3 tools/fence_asm.py <files>` first, which fences the old-style multi-line `asm()` rodata blocks so clang-format leaves them alone. Then run `clang-format -i <files>`, then `make check`. Sources use LF line endings, because GCC 2.7's preprocessor does not join a `\` continuation followed by CRLF.
+
 ---
 
 # ROM analysis (earlier phase)

@@ -2,8 +2,16 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u16 type; u8 pad[0xC]; s16 flag; } TrigDef;
-typedef struct { u8 pad[0x1C]; TrigDef *def; u8 pad2[0xD0 - 0x20]; } LvObj;
+typedef struct {
+    u16 type;
+    u8 pad[0xC];
+    s16 flag;
+} TrigDef;
+typedef struct {
+    u8 pad[0x1C];
+    TrigDef *def;
+    u8 pad2[0xD0 - 0x20];
+} LvObj;
 
 extern s16 D_800E03E0;
 extern s16 D_800E03FC;
@@ -31,18 +39,18 @@ extern s32 D_800A9CB8;
 
 extern s16 D_800D9CF4;
 extern f32 D_800E03F4;
-extern void * D_800AF154;
+extern void *D_800AF154;
 void rumble_update(void);
 void rumble_stop(s32, u16, s32);
 void rumble_stop_all(void *);
 void trigger_fire(void *, s16, s32, void *);
 s32 trigger_get_flag(s16);
-extern void * D_800AF148;
+extern void *D_800AF148;
 extern f32 D_800E03F0;
 extern f32 D_800E03EC;
 extern u8 D_800AF161;
 extern u8 D_800D3720;
-void *model_table_lookup(s32);                           /* extern */
+void *model_table_lookup(s32); /* extern */
 s32 mtx_get_elem(void *, s32);
 void mtx_set_elem(void *, s32, s32);
 void guMtxF2L(void *, void *);
@@ -50,8 +58,16 @@ extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
 
-typedef struct { u32 w0; u32 w1; } GfxW;
-#define GW(pkt, a, b) { GfxW *_g = (GfxW *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+typedef struct {
+    u32 w0;
+    u32 w1;
+} GfxW;
+#define GW(pkt, a, b)                                                                                                  \
+    {                                                                                                                  \
+        GfxW *_g = (GfxW *)(pkt);                                                                                      \
+        _g->w0 = (a);                                                                                                  \
+        _g->w1 = (b);                                                                                                  \
+    }
 extern s32 D_800A6F08, D_800A6F0C, D_800A6F10;
 void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
     GfxW *g;
@@ -70,8 +86,14 @@ void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
 }
 
 extern u8 D_800DFB18;
-typedef struct { u8 p0[0x18]; u32 dl; } TccAnim;
-typedef struct { u8 anim; u8 p1[23]; } TccState;
+typedef struct {
+    u8 p0[0x18];
+    u32 dl;
+} TccAnim;
+typedef struct {
+    u8 anim;
+    u8 p1[23];
+} TccState;
 extern TccState tcc_states[] __asm__("D_800BCDF0");
 extern u8 *tcc_pl __asm__("D_800AF148");
 extern u8 tcc_anims[] __asm__("D_800BCD40");
@@ -85,14 +107,26 @@ void trigger_check_camera(void *a0, void *a1) {
     if (pl[0x5CD] != 0) {
         trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, id, *(u16 *)(pl + 0xCA), pl[0x5B0] == 0, 0);
     } else if (cutscene_allows_camera() && tcc_pl[0x5CC] == 0) {
-        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0], tcc_pl[0x5B0]);
+        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
+                            tcc_pl[0x5B0]);
     } else {
-        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0], 0);
+        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
+                            0);
     }
 }
 
-typedef struct { u8 p0[0xC]; u16 frameSize; u8 pE[6]; u32 dl; u32 dlAlt; } TczAnim;
-typedef struct { u8 anim; u8 len; u8 p2[22]; } TczState;
+typedef struct {
+    u8 p0[0xC];
+    u16 frameSize;
+    u8 pE[6];
+    u32 dl;
+    u32 dlAlt;
+} TczAnim;
+typedef struct {
+    u8 anim;
+    u8 len;
+    u8 p2[22];
+} TczState;
 extern TczAnim D_800BCD40[];
 extern TczState D_800BCDF0[];
 extern u8 D_800BCF89;
@@ -113,9 +147,11 @@ void trigger_check_zone(void *a0, void *a1) {
     pl = (u8 *)D_800AF148;
     base += *(u16 *)(pl + 0x56E) * a->frameSize * 16;
     if (pl[0x5CD] != 0 ? pl[0x5B0] == 0 : pl[0x5B0] == 1) {
-        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C), *(u16 *)((u8 *)D_800AF148 + 0x56E), 0, 0);
+        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C),
+                            *(u16 *)((u8 *)D_800AF148 + 0x56E), 0, 0);
     } else {
-        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C), *(u16 *)((u8 *)D_800AF148 + 0x56E), 1, 0);
+        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C),
+                            *(u16 *)((u8 *)D_800AF148 + 0x56E), 1, 0);
     }
 }
 
@@ -137,10 +173,10 @@ void model_lookup_player(s32 arg0) {
             temp_v1 = temp_a0 + M2C_FIELD(temp_a2, s32 *, 0xC);
             *temp_v1 -= 0xD;
             temp_v1_2 = temp_a0 + M2C_FIELD(temp_a2, s32 *, 0xC);
-            M2C_FIELD(temp_v1_2, u16 *, 2) = (u16) (M2C_FIELD(temp_v1_2, u16 *, 2) - 0x1E);
+            M2C_FIELD(temp_v1_2, u16 *, 2) = (u16)(M2C_FIELD(temp_v1_2, u16 *, 2) - 0x1E);
             temp_a0_2 = temp_a0 + M2C_FIELD(temp_a2, s32 *, 0xC);
             var_a1 -= 1;
-            M2C_FIELD(temp_a0_2, u16 *, 4) = (u16) (M2C_FIELD(temp_a0_2, u16 *, 4) - 1);
+            M2C_FIELD(temp_a0_2, u16 *, 4) = (u16)(M2C_FIELD(temp_a0_2, u16 *, 4) - 1);
         } while (var_a1 >= 0);
     }
 }
@@ -210,7 +246,7 @@ s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     D_800D3BF8 = temp_fv0;
     D_800D3C0C = temp_fv0;
     music_update();
-    snd_set_volume(D_800A9CB8, (s32) (D_800D3C0C * 127.0f));
+    snd_set_volume(D_800A9CB8, (s32)(D_800D3C0C * 127.0f));
     return arg0;
 }
 
@@ -377,7 +413,9 @@ INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1DF8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1E10);
 
-typedef struct { f32 x, y, z; } DgcV;
+typedef struct {
+    f32 x, y, z;
+} DgcV;
 extern f32 D_800E0234, D_800E0238, D_800E023C;
 extern u8 D_800AF15D;
 

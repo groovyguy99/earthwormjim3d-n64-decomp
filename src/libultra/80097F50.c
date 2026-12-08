@@ -2,7 +2,14 @@
 
 #include "m2c_macros.h"
 typedef u64 OSTimeX;
-typedef struct OSTimerX { struct OSTimerX *next; struct OSTimerX *prev; OSTimeX interval; OSTimeX remaining; void *mq; void *msg; } OSTimerX;
+typedef struct OSTimerX {
+    struct OSTimerX *next;
+    struct OSTimerX *prev;
+    OSTimeX interval;
+    OSTimeX remaining;
+    void *mq;
+    void *msg;
+} OSTimerX;
 extern OSTimerX *D_800AF8A0;
 OSTimeX __osInsertTimer(OSTimerX *);
 void __osSetTimerIntr(OSTimeX);

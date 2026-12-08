@@ -2,31 +2,57 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u8 pad[0xE]; u8 active; u8 pad2[0x1B]; } DlgLine;
 typedef struct {
-    s16 s0; s16 s2; s16 s4; u8 b6; u8 b7; u8 b8; u8 b9; u8 bA; u8 pB; u8 bC; u8 bD; char text[0x7F2];
-    DlgLine lines[3]; u8 p87E[0xE]; void *cb; s32 trig; u8 b894; u8 b895; u8 p896[0x62]; s32 w8F8; s32 w8FC; s32 w900; u8 p904[4]; u8 b908;
+    u8 pad[0xE];
+    u8 active;
+    u8 pad2[0x1B];
+} DlgLine;
+typedef struct {
+    s16 s0;
+    s16 s2;
+    s16 s4;
+    u8 b6;
+    u8 b7;
+    u8 b8;
+    u8 b9;
+    u8 bA;
+    u8 pB;
+    u8 bC;
+    u8 bD;
+    char text[0x7F2];
+    DlgLine lines[3];
+    u8 p87E[0xE];
+    void *cb;
+    s32 trig;
+    u8 b894;
+    u8 b895;
+    u8 p896[0x62];
+    s32 w8F8;
+    s32 w8FC;
+    s32 w900;
+    u8 p904[4];
+    u8 b908;
 } Dialog;
 extern s32 D_800A6824;
 extern Dialog *D_800A6820;
 
-s32 dialog_can_advance();                                /* static */
+s32 dialog_can_advance(); /* static */
 M2C_UNK *dialog_set_text();
-M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *); /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
-M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32);                 /* extern */
+M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *);             /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *);                                      /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                             /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);               /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
-M2C_UNK osInvalDCache(s32, s32);                    /* extern */
-s32 strlen(void *, s8, s32);                 /* extern */
-M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
+M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *);    /* extern */
+M2C_UNK osInvalDCache(s32, s32);                                                /* extern */
+s32 strlen(void *, s8, s32);                                                    /* extern */
+M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *);                                  /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                /* extern */
+M2C_UNK strcpy(M2C_UNK *, s32);                                                 /* extern */
 s32 dialog_handle_input(void *arg0);
 void dialog_layout_line();
-s32 dialog_advance_page();                                /* static */
+s32 dialog_advance_page(); /* static */
 void *dialog_load_text();
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_800A61C0;
@@ -52,7 +78,7 @@ extern M2C_UNK D_800E9A28;
 extern M2C_UNK D_800E9BD0;
 
 void hint_play_sfx(void) {
-    if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {
+    if ((D_800A6824 == 0) || ((u32)(D_800A6824 + 0x32) < (u32)M2C_FIELD(D_800AF154, u32 *, 0x250))) {
         D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
         sfx_play_at(&D_800D3720, 0xCE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
@@ -65,27 +91,29 @@ void dialog_request_close(void) {
 void dialog_show(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
     s8 i;
     Dialog *d = D_800A6820;
-    if (d->b6 == 0) if (id < 0xAA) {
-        d->b9 = 1;
-        d->trig = a3;
-        d->w8F8 = a4;
-        d->cb = a2;
-        d->s2 = 0;
-        D_800A6820->b6 = 1;
-        D_800A6820->s0 = id;
-        D_800A6820->b7 = a1;
-        D_800A6820->b8 = 0;
-        D_800A6820->bD = 0;
-        D_800A6820->w900 = 0;
-        D_800A6820->s4 = 5;
-        D_800A6820->bC = 0;
-        D_800A6820->b894 = 0;
-        D_800A6820->b895 = 0;
-        D_800A6820->b908 = 0;
-        for (i = 0; i < 3; i++) {
-            D_800A6820->lines[i].active = 0;
+    if (d->b6 == 0) {
+        if (id < 0xAA) {
+            d->b9 = 1;
+            d->trig = a3;
+            d->w8F8 = a4;
+            d->cb = a2;
+            d->s2 = 0;
+            D_800A6820->b6 = 1;
+            D_800A6820->s0 = id;
+            D_800A6820->b7 = a1;
+            D_800A6820->b8 = 0;
+            D_800A6820->bD = 0;
+            D_800A6820->w900 = 0;
+            D_800A6820->s4 = 5;
+            D_800A6820->bC = 0;
+            D_800A6820->b894 = 0;
+            D_800A6820->b895 = 0;
+            D_800A6820->b908 = 0;
+            for (i = 0; i < 3; i++) {
+                D_800A6820->lines[i].active = 0;
+            }
+            sprintf(D_800A6820->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
         }
-        sprintf(D_800A6820->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
     }
 }
 
@@ -119,29 +147,31 @@ void dialog_show_text(s32 text, u8 a1, void *a2, s32 a3, s32 a4) {
 void dialog_show_timed(u16 id, u8 secs, void *a2, s32 a3, s32 a4) {
     s8 i;
     Dialog *d = D_800A6820;
-    if (d->b6 == 0) if (id < 0xAA) {
-        d->b9 = 1;
-        d->trig = a3;
-        d->w8F8 = a4;
-        d->cb = a2;
-        d->s2 = 0;
-        D_800A6820->b6 = 1;
-        D_800A6820->s0 = id;
-        D_800A6820->b7 = 0;
-        D_800A6820->b8 = 0;
-        D_800A6820->bD = 0;
-        D_800A6820->w900 = 0;
-        D_800A6820->s4 = 5;
-        D_800A6820->bC = 0;
-        D_800A6820->b894 = 0;
-        D_800A6820->b895 = 0;
-        D_800A6820->b908 = 0;
-        for (i = 0; i < 3; i++) {
-            D_800A6820->lines[i].active = 0;
+    if (d->b6 == 0) {
+        if (id < 0xAA) {
+            d->b9 = 1;
+            d->trig = a3;
+            d->w8F8 = a4;
+            d->cb = a2;
+            d->s2 = 0;
+            D_800A6820->b6 = 1;
+            D_800A6820->s0 = id;
+            D_800A6820->b7 = 0;
+            D_800A6820->b8 = 0;
+            D_800A6820->bD = 0;
+            D_800A6820->w900 = 0;
+            D_800A6820->s4 = 5;
+            D_800A6820->bC = 0;
+            D_800A6820->b894 = 0;
+            D_800A6820->b895 = 0;
+            D_800A6820->b908 = 0;
+            for (i = 0; i < 3; i++) {
+                D_800A6820->lines[i].active = 0;
+            }
+            sprintf(D_800A6820->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
+            *(f32 *)D_800A6820->p904 = *(f32 *)&D_800A6820->w900 = secs;
+            D_800A6820->bC = 1;
         }
-        sprintf(D_800A6820->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
-        *(f32 *)D_800A6820->p904 = *(f32 *)&D_800A6820->w900 = secs;
-        D_800A6820->bC = 1;
     }
 }
 
@@ -269,7 +299,8 @@ void *dialog_get_color(void) {
     return &D_800A6800;
 }
 
-void dialog_layout_line(line) u8 line; {
+void dialog_layout_line(line) u8 line;
+{
     u8 *src;
     u8 *dst;
     u8 *code;
@@ -367,7 +398,7 @@ s32 dialog_can_advance(void) {
         M2C_FIELD(D_800A6820, s8 *, 0xB) = 1;
         temp_a1 = M2C_FIELD(D_800A6820, s32 *, 0x8F8);
         if (temp_a1 >= 0) {
-            trigger_fire(D_800AF154 + 0x174, (s16) temp_a1, 1, D_800AF154);
+            trigger_fire(D_800AF154 + 0x174, (s16)temp_a1, 1, D_800AF154);
         }
         return 1;
     }
@@ -378,42 +409,35 @@ INCLUDE_RODATA("asm/nonmatchings/game/800074A0", D_800C0060);
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_draw);
 
-s32 dialog_advance_page(void)
-{
-  Dialog *d = D_800A6820;
-  if (d->b6 == 0)
-  {
-    return 0;
-  }
-  if (((u16) d->s4) != 0)
-  {
+s32 dialog_advance_page(void) {
+    Dialog *d = D_800A6820;
+    if (d->b6 == 0) {
+        return 0;
+    }
+    if (((u16)d->s4) != 0) {
+        return 1;
+    }
+    if (d->b9 != 0) {
+        d->s4 = 5;
+        d->bD += 3;
+    } else {
+        if (d->trig >= 0) {
+            trigger_fire(((u8 *)D_800AF154) + 0x174, d->trig, 1, D_800AF154);
+        }
+        if (D_800A6820->cb != 0) {
+            *((s16 *)D_800A6820->cb) = 1;
+            do {
+            } while (0);
+        }
+        D_800A6820->b6 = 0;
+        {
+            s32 *fl = &D_800D40EC;
+            *fl &= ~0x8000;
+        }
+        D_800A6820->w8FC = *((s32 *)(((u8 *)D_800AF154) + 0x250));
+    }
+    sfx_play(&D_800D3720, 0xC4, 0x7F, 0x64, 0, 0);
     return 1;
-  }
-  if (d->b9 != 0)
-  {
-    d->s4 = 5;
-    d->bD += 3;
-  }
-  else
-  {
-    if (d->trig >= 0)
-    {
-      trigger_fire(((u8 *) D_800AF154) + 0x174, d->trig, 1, D_800AF154);
-    }
-    if (D_800A6820->cb != 0)
-    {
-      *((s16 *) D_800A6820->cb) = 1;
- do { } while (0);
-    }
-    D_800A6820->b6 = 0;
-    {
-      s32 *fl = &D_800D40EC;
-      *fl &= ~0x8000;
-    }
-    D_800A6820->w8FC = *((s32 *) (((u8 *) D_800AF154) + 0x250));
-  }
-  sfx_play(&D_800D3720, 0xC4, 0x7F, 0x64, 0, 0);
-  return 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_load_text);
@@ -423,4 +447,6 @@ M2C_UNK *dialog_set_text(s32 arg0) {
     return &D_800D2F10;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

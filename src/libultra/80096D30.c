@@ -2,14 +2,31 @@
 
 #include "m2c_macros.h"
 
-typedef struct { void *messageQueue; void *message; } EvState;
+typedef struct {
+    void *messageQueue;
+    void *message;
+} EvState;
 extern EvState D_800E9940[];
 extern u32 D_800B0A6C;
 extern u32 D_800AF850;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
-typedef struct MqThread { struct MqThread *next; s32 priority; struct MqThread **queue; struct MqThread *tlnext; u16 state; u16 flags; } MqThread;
-typedef struct { MqThread *mtqueue; MqThread *fullqueue; s32 validCount; s32 first; s32 msgCount; void **msg; } MqQueue;
+typedef struct MqThread {
+    struct MqThread *next;
+    s32 priority;
+    struct MqThread **queue;
+    struct MqThread *tlnext;
+    u16 state;
+    u16 flags;
+} MqThread;
+typedef struct {
+    MqThread *mtqueue;
+    MqThread *fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    void **msg;
+} MqQueue;
 extern MqThread *D_800AF890;
 extern void __osEnqueueAndYield(MqThread **);
 extern MqThread *__osPopThread(MqThread **);

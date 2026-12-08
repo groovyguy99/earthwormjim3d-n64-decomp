@@ -1,8 +1,22 @@
 #include "common.h"
 
-typedef struct { u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; } ContReqShort;
-typedef struct { u16 type; u8 status; u8 errno; } PfsContStatus;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } PfsPifRam;
+typedef struct {
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 typeh;
+    u8 typel;
+    u8 status;
+} ContReqShort;
+typedef struct {
+    u16 type;
+    u8 status;
+    u8 errno;
+} PfsContStatus;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} PfsPifRam;
 extern PfsPifRam __osPfsPifRam;
 extern u8 __osContLastCmd;
 extern u8 D_800E016C;

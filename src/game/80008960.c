@@ -2,29 +2,32 @@
 
 #include "m2c_macros.h"
 
-typedef struct { s8 r, g, b; } ColorTE;
+typedef struct {
+    s8 r, g, b;
+} ColorTE;
 extern ColorTE D_800A6838[];
-M2C_UNK bsp_sort_children(u16 **);                      /* extern */
-s32 bsp_compare_children(u16 **);                          /* extern */
-M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
-M2C_UNK model_lookup_player(s32);                         /* extern */
-M2C_UNK segment_addr_resolve(u16 *);                       /* extern */
-M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);         /* extern */
-M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
-M2C_UNK heap_select(M2C_UNK);                     /* extern */
-M2C_UNK *heap_reserve(s32);                        /* extern */
-u16 *heap_reserve_aligned(s32, u16, u16 **, u16);          /* extern */
-M2C_UNK heap_clear();                            /* extern */
-s32 *heap_get_aligned_top();                               /* extern */
-M2C_UNK heap_set_ptr(s32 *);                       /* extern */
-s32 heap_contains(s32 *, M2C_UNK);                  /* extern */
+M2C_UNK bsp_sort_children(u16 **);                                                   /* extern */
+s32 bsp_compare_children(u16 **);                                                    /* extern */
+M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);                                   /* extern */
+M2C_UNK model_lookup_player(s32);                                                    /* extern */
+M2C_UNK segment_addr_resolve(u16 *);                                                 /* extern */
+M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);                                         /* extern */
+M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);                                     /* extern */
+M2C_UNK heap_select(M2C_UNK);                                                        /* extern */
+M2C_UNK *heap_reserve(s32);                                                          /* extern */
+u16 *heap_reserve_aligned(s32, u16, u16 **, u16);                                    /* extern */
+M2C_UNK heap_clear();                                                                /* extern */
+s32 *heap_get_aligned_top();                                                         /* extern */
+M2C_UNK heap_set_ptr(s32 *);                                                         /* extern */
+s32 heap_contains(s32 *, M2C_UNK);                                                   /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
-M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);       /* extern */
-M2C_UNK memcpy(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3); /* static */
-void level_load_objects(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg4, void *arg6, M2C_UNK *arg7, s32); /* static */
-void level_load_sections(u16 *arg0);                      /* static */
+M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);                                        /* extern */
+M2C_UNK memcpy(M2C_UNK *, void *, s32);                                              /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
+void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3);                      /* static */
+void level_load_objects(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg4, void *arg6, M2C_UNK *arg7,
+                        s32);        /* static */
+void level_load_sections(u16 *arg0); /* static */
 extern M2C_UNK D_11B3E0;
 extern M2C_UNK D_16B1C0;
 extern M2C_UNK D_1C1E70;
@@ -108,109 +111,106 @@ extern M2C_UNK D_C4E90;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
-void color_table_get(u8 arg0, s8 *arg1, s32 arg2)
-{
-  s32 r = D_800A6838[arg0].r;
-  s32 g = D_800A6838[arg0].g;
-  s8 new_var;
-  new_var = D_800A6838[arg0].b;
-  arg2 = new_var;
-  arg1[0] = r;
-  if (1)
-  {
-    if (D_800A6838)
-    {
-      arg1[1] = g;
+void color_table_get(u8 arg0, s8 *arg1, s32 arg2) {
+    s32 r = D_800A6838[arg0].r;
+    s32 g = D_800A6838[arg0].g;
+    s8 new_var;
+    new_var = D_800A6838[arg0].b;
+    arg2 = new_var;
+    arg1[0] = r;
+    if (1) {
+        if (D_800A6838) {
+            arg1[1] = g;
+        } else {
+            arg1[1] = g;
+        }
     }
-    else
-    {
-      arg1[1] = g;
-    }
-  }
-  arg1[2] = arg2;
+    arg1[2] = arg2;
 }
 
 s32 bsp_node_key(u16 m) {
     switch (m) {
-    case 0:
-        return 0;
-    case 1:
-        return 0;
-    case 2:
-        return 1;
-    case 4:
-        return 2;
-    case 8:
-        return 3;
-    case 16:
-        return 4;
-    case 32:
-        return 5;
-    case 64:
-        return 6;
-    case 128:
-        return 7;
-    case 256:
-        return 8;
+        case 0:
+            return 0;
+        case 1:
+            return 0;
+        case 2:
+            return 1;
+        case 4:
+            return 2;
+        case 8:
+            return 3;
+        case 16:
+            return 4;
+        case 32:
+            return 5;
+        case 64:
+            return 6;
+        case 128:
+            return 7;
+        case 256:
+            return 8;
     }
     return 0;
 }
 
-typedef struct { u8 b[12]; } AtlE;
+typedef struct {
+    u8 b[12];
+} AtlE;
 void *asset_table_lookup(u16 id) {
     switch (id & 0x7C00) {
-    case 0x0:
-        return &((AtlE *)&D_800B7CE0)[id & 0x3FF];
-    case 0x2C00:
-        return &((AtlE *)&D_800BC4BC)[id & 0x3FF];
-    case 0x400:
-        return &((AtlE *)&D_800B81CC)[id & 0x3FF];
-    case 0x800:
-        return &((AtlE *)&D_800B81D8)[id & 0x3FF];
-    case 0xC00:
-        return &((AtlE *)&D_800B8E68)[id & 0x3FF];
-    case 0x1000:
-        return &((AtlE *)&D_800B948C)[id & 0x3FF];
-    case 0x1400:
-        return &((AtlE *)&D_800BA878)[id & 0x3FF];
-    case 0x1800:
-        return &((AtlE *)&D_800BADF4)[id & 0x3FF];
-    case 0x1C00:
-        return &((AtlE *)&D_800BB328)[id & 0x3FF];
-    case 0x2400:
-        return &((AtlE *)&D_800BB340)[id & 0x3FF];
-    case 0x2000:
-        return &((AtlE *)&D_800BB334)[id & 0x3FF];
-    case 0x2800:
-        return &((AtlE *)&D_800BBCD0)[id & 0x3FF];
-    case 0x3000:
-        return &((AtlE *)&D_800BD210)[id & 0x3FF];
+        case 0x0:
+            return &((AtlE *)&D_800B7CE0)[id & 0x3FF];
+        case 0x2C00:
+            return &((AtlE *)&D_800BC4BC)[id & 0x3FF];
+        case 0x400:
+            return &((AtlE *)&D_800B81CC)[id & 0x3FF];
+        case 0x800:
+            return &((AtlE *)&D_800B81D8)[id & 0x3FF];
+        case 0xC00:
+            return &((AtlE *)&D_800B8E68)[id & 0x3FF];
+        case 0x1000:
+            return &((AtlE *)&D_800B948C)[id & 0x3FF];
+        case 0x1400:
+            return &((AtlE *)&D_800BA878)[id & 0x3FF];
+        case 0x1800:
+            return &((AtlE *)&D_800BADF4)[id & 0x3FF];
+        case 0x1C00:
+            return &((AtlE *)&D_800BB328)[id & 0x3FF];
+        case 0x2400:
+            return &((AtlE *)&D_800BB340)[id & 0x3FF];
+        case 0x2000:
+            return &((AtlE *)&D_800BB334)[id & 0x3FF];
+        case 0x2800:
+            return &((AtlE *)&D_800BBCD0)[id & 0x3FF];
+        case 0x3000:
+            return &((AtlE *)&D_800BD210)[id & 0x3FF];
     }
     return 0;
 }
 
 void *model_table_lookup(u16 id) {
     switch (id & 0xF800) {
-    case 0x0000:
-        return (u8 *)&D_800B1360 + (id & 0x7FF) * 16;
-    case 0x5800:
-        return (u8 *)&D_800B73B0 + (id & 0x7FF) * 16;
-    case 0x0800:
-        return (u8 *)&D_800B22E0 + (id & 0x7FF) * 16;
-    case 0x1000:
-        return (u8 *)&D_800B22F0 + (id & 0x7FF) * 16;
-    case 0x1800:
-        return (u8 *)&D_800B25D0 + (id & 0x7FF) * 16;
-    case 0x2000:
-        return (u8 *)&D_800B3790 + (id & 0x7FF) * 16;
-    case 0x2800:
-        return (u8 *)&D_800B57C0 + (id & 0x7FF) * 16;
-    case 0x3000:
-        return (u8 *)&D_800B6B10 + (id & 0x7FF) * 16;
-    case 0x3800:
-        return (u8 *)&D_800B6E30 + (id & 0x7FF) * 16;
-    case 0x4800:
-        return (u8 *)&D_800B6E50 + (id & 0x7FF) * 16;
+        case 0x0000:
+            return (u8 *)&D_800B1360 + (id & 0x7FF) * 16;
+        case 0x5800:
+            return (u8 *)&D_800B73B0 + (id & 0x7FF) * 16;
+        case 0x0800:
+            return (u8 *)&D_800B22E0 + (id & 0x7FF) * 16;
+        case 0x1000:
+            return (u8 *)&D_800B22F0 + (id & 0x7FF) * 16;
+        case 0x1800:
+            return (u8 *)&D_800B25D0 + (id & 0x7FF) * 16;
+        case 0x2000:
+            return (u8 *)&D_800B3790 + (id & 0x7FF) * 16;
+        case 0x2800:
+            return (u8 *)&D_800B57C0 + (id & 0x7FF) * 16;
+        case 0x3000:
+            return (u8 *)&D_800B6B10 + (id & 0x7FF) * 16;
+        case 0x3800:
+            return (u8 *)&D_800B6E30 + (id & 0x7FF) * 16;
+        case 0x4800:
+            return (u8 *)&D_800B6E50 + (id & 0x7FF) * 16;
     }
     return 0;
 }
@@ -218,29 +218,77 @@ void *model_table_lookup(u16 id) {
 extern u8 D_1C1E70_end;
 extern u8 D_3B38A0_end;
 extern u8 D_3B38A0_b;
-void asset_type_info(u32 type, u32 *ps, u32 *pe)
-{
+void asset_type_info(u32 type, u32 *ps, u32 *pe) {
     u32 start, end;
 
     switch (type) {
-    case 0: start = (u32)&D_11B3E0; end = (u32)&D_16B1C0; break;
-    case 0x5800: start = (u32)&D_16B1C0; end = (u32)&D_1C1E70; break;
-    case 0x800: start = (u32)&D_1C1E70; end = (u32)&D_1C1E70_end; break;
-    case 0x1000: start = (u32)&D_1C1E70; end = (u32)&D_206D20; break;
-    case 0x1800: start = (u32)&D_206D20; end = (u32)&D_268CF0; break;
-    case 0x2000: start = (u32)&D_268CF0; end = (u32)&D_34C600; break;
-    case 0x2800: start = (u32)&D_34C600; end = (u32)&D_3955E0; break;
-    case 0x3000: start = (u32)&D_3955E0; end = (u32)&D_3B38A0; break;
-    case 0x3800: start = (u32)&D_3B38A0; end = (u32)&D_3B38A0_end; break;
-    case 0x4000: start = (u32)&D_3B38A0_b; end = (u32)&D_3B38A0_end; break;
-    case 0x5000: start = (u32)&D_3B38A0; end = (u32)&D_4D3B90; break;
-    case 0x4800: start = (u32)&D_4D3B90; end = (u32)&D_5154B0; break;
-    case 1: start = (u32)&D_C4E90; end = (u32)&D_CD2F0; break;
-    case 2: start = (u32)&D_CD2F0; end = (u32)&D_E6C40; break;
-    default: end = 0; start = 0; break;
+        case 0:
+            start = (u32)&D_11B3E0;
+            end = (u32)&D_16B1C0;
+            break;
+        case 0x5800:
+            start = (u32)&D_16B1C0;
+            end = (u32)&D_1C1E70;
+            break;
+        case 0x800:
+            start = (u32)&D_1C1E70;
+            end = (u32)&D_1C1E70_end;
+            break;
+        case 0x1000:
+            start = (u32)&D_1C1E70;
+            end = (u32)&D_206D20;
+            break;
+        case 0x1800:
+            start = (u32)&D_206D20;
+            end = (u32)&D_268CF0;
+            break;
+        case 0x2000:
+            start = (u32)&D_268CF0;
+            end = (u32)&D_34C600;
+            break;
+        case 0x2800:
+            start = (u32)&D_34C600;
+            end = (u32)&D_3955E0;
+            break;
+        case 0x3000:
+            start = (u32)&D_3955E0;
+            end = (u32)&D_3B38A0;
+            break;
+        case 0x3800:
+            start = (u32)&D_3B38A0;
+            end = (u32)&D_3B38A0_end;
+            break;
+        case 0x4000:
+            start = (u32)&D_3B38A0_b;
+            end = (u32)&D_3B38A0_end;
+            break;
+        case 0x5000:
+            start = (u32)&D_3B38A0;
+            end = (u32)&D_4D3B90;
+            break;
+        case 0x4800:
+            start = (u32)&D_4D3B90;
+            end = (u32)&D_5154B0;
+            break;
+        case 1:
+            start = (u32)&D_C4E90;
+            end = (u32)&D_CD2F0;
+            break;
+        case 2:
+            start = (u32)&D_CD2F0;
+            end = (u32)&D_E6C40;
+            break;
+        default:
+            end = 0;
+            start = 0;
+            break;
     }
-    if (ps != NULL) *ps = start;
-    if (pe != NULL) *pe = end;
+    if (ps != NULL) {
+        *ps = start;
+    }
+    if (pe != NULL) {
+        *pe = end;
+    }
 }
 
 s32 objscript_load(u8 *buf, u32 type) {
@@ -248,51 +296,63 @@ s32 objscript_load(u8 *buf, u32 type) {
     s32 size;
     u32 top;
     switch (type) {
-    case 0:
-        ((void (*)(const char *))debug_printf)("Aggression objects\n");
-        start = (u32)&D_11B3E0; end = (u32)&D_16B1C0;
-        break;
-    case 0x5800:
-        ((void (*)(const char *))debug_printf)("Brain objects\n");
-        start = (u32)&D_16B1C0; end = (u32)&D_1C1E70;
-        break;
-    case 0x800:
-        ((void (*)(const char *))debug_printf)("Childhood objects\n");
-        start = (u32)&D_1C1E70; end = (u32)&D_1C1E70;
-        break;
-    case 0x1000:
-        start = (u32)&D_1C1E70; end = (u32)&D_206D20;
-        break;
-    case 0x1800:
-        ((void (*)(const char *))debug_printf)("Fantasy objects\n");
-        start = (u32)&D_206D20; end = (u32)&D_268CF0;
-        break;
-    case 0x2000:
-        ((void (*)(const char *))debug_printf)("Fear objects\n");
-        start = (u32)&D_268CF0; end = (u32)&D_34C600;
-        break;
-    case 0x2800:
-        ((void (*)(const char *))debug_printf)("Happiness objects\n");
-        start = (u32)&D_34C600; end = (u32)&D_3955E0;
-        break;
-    case 0x3000:
-        start = (u32)&D_3955E0; end = (u32)&D_3B38A0;
-        break;
-    case 0x3800:
-        ((void (*)(const char *))debug_printf)("Physical objects\n");
-        start = (u32)&D_3B38A0; end = (u32)&D_3B38A0;
-        break;
-    case 0x4800:
-        start = (u32)&D_4D3B90; end = (u32)&D_5154B0;
-        break;
-    case 1:
-        ((void (*)(const char *))debug_printf)("Jim textures and geometries\n");
-        start = (u32)&D_C4E90; end = (u32)&D_CD2F0;
-        break;
-    case 2:
-    default:
-        start = (u32)&D_CD2F0; end = (u32)&D_E6C40;
-        break;
+        case 0:
+            ((void (*)(const char *))debug_printf)("Aggression objects\n");
+            start = (u32)&D_11B3E0;
+            end = (u32)&D_16B1C0;
+            break;
+        case 0x5800:
+            ((void (*)(const char *))debug_printf)("Brain objects\n");
+            start = (u32)&D_16B1C0;
+            end = (u32)&D_1C1E70;
+            break;
+        case 0x800:
+            ((void (*)(const char *))debug_printf)("Childhood objects\n");
+            start = (u32)&D_1C1E70;
+            end = (u32)&D_1C1E70;
+            break;
+        case 0x1000:
+            start = (u32)&D_1C1E70;
+            end = (u32)&D_206D20;
+            break;
+        case 0x1800:
+            ((void (*)(const char *))debug_printf)("Fantasy objects\n");
+            start = (u32)&D_206D20;
+            end = (u32)&D_268CF0;
+            break;
+        case 0x2000:
+            ((void (*)(const char *))debug_printf)("Fear objects\n");
+            start = (u32)&D_268CF0;
+            end = (u32)&D_34C600;
+            break;
+        case 0x2800:
+            ((void (*)(const char *))debug_printf)("Happiness objects\n");
+            start = (u32)&D_34C600;
+            end = (u32)&D_3955E0;
+            break;
+        case 0x3000:
+            start = (u32)&D_3955E0;
+            end = (u32)&D_3B38A0;
+            break;
+        case 0x3800:
+            ((void (*)(const char *))debug_printf)("Physical objects\n");
+            start = (u32)&D_3B38A0;
+            end = (u32)&D_3B38A0;
+            break;
+        case 0x4800:
+            start = (u32)&D_4D3B90;
+            end = (u32)&D_5154B0;
+            break;
+        case 1:
+            ((void (*)(const char *))debug_printf)("Jim textures and geometries\n");
+            start = (u32)&D_C4E90;
+            end = (u32)&D_CD2F0;
+            break;
+        case 2:
+        default:
+            start = (u32)&D_CD2F0;
+            end = (u32)&D_E6C40;
+            break;
     }
     size = end - start;
     top = (u32)(buf + size) - 0x80000000;
@@ -303,17 +363,27 @@ s32 objscript_load(u8 *buf, u32 type) {
         D_800A6830 = top;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, size);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, size, &D_800E0540);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, size,
+                                                                        &D_800E0540);
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
     return size;
 }
 
-typedef struct { u32 size; void *data; } AssetEnt;
+typedef struct {
+    u32 size;
+    void *data;
+} AssetEnt;
 void *asset_table_lookup(u16);
 void asset_type_info(u32, u32 *, u32 *);
-typedef struct { u32 size; void *data; u8 w; u8 h; u8 flags; } AlEnt;
+typedef struct {
+    u32 size;
+    void *data;
+    u8 w;
+    u8 h;
+    u8 flags;
+} AlEnt;
 AlEnt *asset_load(u16 id, void *keep) {
-    AlEnt *e = ((AlEnt *(*)(u16))asset_table_lookup)(id);
+    AlEnt *e = ((AlEnt * (*)(u16)) asset_table_lookup)(id);
     AlEnt *n;
     u32 start;
     u32 end;
@@ -323,7 +393,7 @@ AlEnt *asset_load(u16 id, void *keep) {
     if (e->data != NULL) {
         return e;
     }
-    n = ((AlEnt *(*)(u16))asset_table_lookup)(id + 1);
+    n = ((AlEnt * (*)(u16)) asset_table_lookup)(id + 1);
     ((void (*)(s32, u32 *, u32 *))asset_type_info)((id & 0x7C00) * 2, &start, &end);
     if (n->size != 0) {
         end = start + n->size;
@@ -334,17 +404,20 @@ AlEnt *asset_load(u16 id, void *keep) {
     heap_select(0);
     if (buf != NULL) {
         ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
-        ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start, &D_800E0540);
+        ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start,
+                                                                            &D_800E0540);
         ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
         f = (keep == NULL);
         e->data = keep;
         if (((e->flags >> 1) & 1) & f) {
-            if (e->h != e->w) goto rel;
+            if (e->h != e->w) {
+                goto rel;
+            }
             e->data = ((void *(*)(s32))heap_reserve_aligned)(((s32 (*)(void *))bsp_compare_children)(e));
             ((void (*)(void *, s32, void *, s32))asset_relocate)(buf, (e->w << 1) * (e->h << 1), &e->data, 1);
             ((void (*)(void *))bsp_sort_children)(e);
         } else {
-rel:
+        rel:
             ((void (*)(void *, s32, void *, s32))asset_relocate)(buf, (e->w << 1) * (e->h << 1), &e->data, 1);
         }
         if (e->data != NULL) {
@@ -356,7 +429,7 @@ rel:
 }
 
 AssetEnt *asset_load_temp(u16 id) {
-    AssetEnt *e = ((AssetEnt *(*)(u16))asset_table_lookup)(id);
+    AssetEnt *e = ((AssetEnt * (*)(u16)) asset_table_lookup)(id);
     AssetEnt *n;
     u32 start;
     u32 end;
@@ -364,7 +437,7 @@ AssetEnt *asset_load_temp(u16 id) {
     if (e->data != NULL) {
         return e;
     }
-    n = ((AssetEnt *(*)(u16))asset_table_lookup)(id + 1);
+    n = ((AssetEnt * (*)(u16)) asset_table_lookup)(id + 1);
     ((void (*)(s32, u32 *, u32 *))asset_type_info)((id & 0x7C00) * 2, &start, &end);
     if (n->size != 0) {
         end = start + n->size;
@@ -376,7 +449,8 @@ AssetEnt *asset_load_temp(u16 id) {
         return e;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start, &D_800E0540);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start,
+                                                                        &D_800E0540);
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
     e->data = buf;
     return e;
@@ -385,7 +459,7 @@ AssetEnt *asset_load_temp(u16 id) {
 u16 **asset_load_persistent(s32 arg0) {
     u16 **temp_s0;
 
-    temp_s0 = ((u16 **(*)(s32))asset_load)(arg0 & 0xFFFF);
+    temp_s0 = ((u16 * *(*)(s32)) asset_load)(arg0 & 0xFFFF);
     heap_select(1);
     heap_clear();
     heap_select(0);
@@ -446,11 +520,18 @@ INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_fixup);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
 
-
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_objects);
 
-typedef struct { u32 w0; u32 w1; } LtlG;
-#define LTL_G(pkt, a, b) { LtlG *_g = (LtlG *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+typedef struct {
+    u32 w0;
+    u32 w1;
+} LtlG;
+#define LTL_G(pkt, a, b)                                                                                               \
+    {                                                                                                                  \
+        LtlG *_g = (LtlG *)(pkt);                                                                                      \
+        _g->w0 = (a);                                                                                                  \
+        _g->w1 = (b);                                                                                                  \
+    }
 void level_table_load(u16 *cmds, u32 *base, LtlG **out) {
     u16 *p;
     s32 n;
@@ -471,14 +552,14 @@ void level_table_load(u16 *cmds, u32 *base, LtlG **out) {
     while ((c0 = *p) != 0xFFFF) {
         p++;
         switch (c0 & 0xC000) {
-        case 0:
-            break;
-        case 0x4000:
-            n++;
-            break;
-        case 0x8000:
-            n++;
-            break;
+            case 0:
+                break;
+            case 0x4000:
+                n++;
+                break;
+            case 0x8000:
+                n++;
+                break;
         }
     }
     g = ((void *(*)(s32))heap_reserve_aligned)((n + 4) * 8);
@@ -489,22 +570,25 @@ void level_table_load(u16 *cmds, u32 *base, LtlG **out) {
     while ((c = *p) != 0xFFFF) {
         p++;
         switch (c & 0xC000) {
-        case 0:
-            if ((c & 0x3FFF) == 0x183B) {
-                flag = 1;
-            }
-            break;
-        case 0x8000:
-            vi = 0;
-            if (flag == 0) {
-                LTL_G(g++, 0xBF000000, ((c & 0xF00) << 9) | ((c & 0xF0) << 5) | ((c & 0xF) << 1));
-            }
-            break;
-        case 0x4000:
-            LTL_G(g++, 0x04000000 | (((vi * 2) & 0xFE) << 16) | (((((c & 0xF) + 1) << 10) | ((((c & 0xF) + 1) << 4) - 1)) & 0xFFFF), seg + (c & 0x3FF0) - 0x80000000);
-            m = vi + 1;
-            vi = m + (c & 0xF);
-            break;
+            case 0:
+                if ((c & 0x3FFF) == 0x183B) {
+                    flag = 1;
+                }
+                break;
+            case 0x8000:
+                vi = 0;
+                if (flag == 0) {
+                    LTL_G(g++, 0xBF000000, ((c & 0xF00) << 9) | ((c & 0xF0) << 5) | ((c & 0xF) << 1));
+                }
+                break;
+            case 0x4000:
+                LTL_G(g++,
+                      0x04000000 | (((vi * 2) & 0xFE) << 16) |
+                          (((((c & 0xF) + 1) << 10) | ((((c & 0xF) + 1) << 4) - 1)) & 0xFFFF),
+                      seg + (c & 0x3FF0) - 0x80000000);
+                m = vi + 1;
+                vi = m + (c & 0xF);
+                break;
         }
     }
     LTL_G(g++, 0xFC127E24, 0xFFFFF3F9);
@@ -535,8 +619,16 @@ void asset_free_temp(s32 *arg0) {
     }
 }
 
-typedef struct { u32 a; u32 p; u8 f; } AcrA;
-typedef struct { u32 k; u32 b, c; u32 p; } AcrB;
+typedef struct {
+    u32 a;
+    u32 p;
+    u8 f;
+} AcrA;
+typedef struct {
+    u32 k;
+    u32 b, c;
+    u32 p;
+} AcrB;
 extern AcrA acr_D_800B7CE0[] __asm__("D_800B7CE0");
 extern AcrA acr_D_800BC4BC[] __asm__("D_800BC4BC");
 extern AcrA acr_D_800B81CC[] __asm__("D_800B81CC");
@@ -561,41 +653,96 @@ extern AcrB acr_D_800B6B10[] __asm__("D_800B6B10");
 extern AcrB acr_D_800B6E30[] __asm__("D_800B6E30");
 extern AcrB acr_D_800B6E40[] __asm__("D_800B6E40");
 extern AcrB acr_D_800B6E50[] __asm__("D_800B6E50");
-void asset_cache_reset(void)
-{
+void asset_cache_reset(void) {
     AcrA *a;
     AcrB *b;
 
-    for (a = acr_D_800B7CE0; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BC4BC; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800B81CC; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800B81D8; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800B8E68; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800B948C; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BA878; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BADF4; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BB328; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BB334; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BBCD0; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BB340; a->f != 0; a++) a->p = 0;
-    for (a = acr_D_800BD210; a->f != 0; a++) a->p = 0;
-    for (b = acr_D_800B1360; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B73B0; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B22E0; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B22F0; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B25D0; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B3790; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B57C0; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B6B10; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B6E30; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B6E40; b->k != 0; b++) b->p = 0;
-    for (b = acr_D_800B6E50; b->k != 0; b++) b->p = 0;
+    for (a = acr_D_800B7CE0; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BC4BC; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800B81CC; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800B81D8; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800B8E68; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800B948C; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BA878; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BADF4; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BB328; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BB334; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BBCD0; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BB340; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (a = acr_D_800BD210; a->f != 0; a++) {
+        a->p = 0;
+    }
+    for (b = acr_D_800B1360; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B73B0; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B22E0; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B22F0; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B25D0; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B3790; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B57C0; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B6B10; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B6E30; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B6E40; b->k != 0; b++) {
+        b->p = 0;
+    }
+    for (b = acr_D_800B6E50; b->k != 0; b++) {
+        b->p = 0;
+    }
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_assets);
 
-typedef struct { s32 w[4]; } LlsE;
-typedef struct { u8 *base; u8 p4[8]; u16 n; u8 pE[0xA]; LlsE *src; } LlsT;
+typedef struct {
+    s32 w[4];
+} LlsE;
+typedef struct {
+    u8 *base;
+    u8 p4[8];
+    u16 n;
+    u8 pE[0xA];
+    LlsE *src;
+} LlsT;
 extern LlsT lls_tab[] __asm__("D_800BCD40");
 
 void level_load_sections(u16 *arg) {
@@ -606,7 +753,7 @@ void level_load_sections(u16 *arg) {
     LlsE *p;
 
     total = (D_800BCF89 + D_800BD181 + D_800BD169) * lls_tab[k].n;
-    *(LlsE **)((u8 *)D_800AF148 + 0x560) = ((LlsE *(*)(s32))heap_reserve_aligned)(total * 16);
+    *(LlsE **)((u8 *)D_800AF148 + 0x560) = ((LlsE * (*)(s32)) heap_reserve_aligned)(total * 16);
     for (i = 0, j = 0; i < total; i++) {
         (*(LlsE **)((u8 *)D_800AF148 + 0x560))[i] = lls_tab[k].src[j];
         j++;
@@ -616,9 +763,11 @@ void level_load_sections(u16 *arg) {
     }
     hdr = 0x03000000;
     if (*((u8 *)D_800AF148 + 0x5B0) == 0) {
-        ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 10);
+        ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
+            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 10);
     } else {
-        ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 1);
+        ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
+            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 1);
     }
     *(void **)((u8 *)D_800AF148 + 0x568) = heap_reserve(0x574);
     p = *(LlsE **)((u8 *)D_800AF148 + 0x560);
@@ -636,8 +785,19 @@ void level_load_sections(u16 *arg) {
     }
 }
 
-typedef struct { u8 type; u8 count; u8 p2[0xA]; u32 rom; void *data; u8 p14[4]; } SdlSec;
-typedef struct { u8 p0[0xC]; u16 size; u8 pE[0xE]; } SdlType;
+typedef struct {
+    u8 type;
+    u8 count;
+    u8 p2[0xA];
+    u32 rom;
+    void *data;
+    u8 p14[4];
+} SdlSec;
+typedef struct {
+    u8 p0[0xC];
+    u16 size;
+    u8 pE[0xE];
+} SdlType;
 extern SdlSec sdl_sections[] __asm__("D_800BCDF0");
 extern SdlType sdl_types[] __asm__("D_800BCD40");
 void section_dma_load(s32 idx) {
@@ -674,39 +834,32 @@ s32 return_zero_2(void) {
     return 0;
 }
 
-void player_model_load(void)
-{
-  s32 temp_s0;
-  s32 var_s0;
-  u32 var_s1;
-  u32 var_s1_2;
-  var_s1 = 0x4831;
-  if (((*((u8 *) (((s8 *) D_800AF148) + 0x5B0))) != 0) || (D_800E9EF8 == 0x14))
-  {
-    do
-    {
-      temp_s0 = var_s1 & 0xFFFF;
-      model_load(temp_s0, 0, 0);
-      model_lookup_player(temp_s0);
-      var_s1 += 1;
+void player_model_load(void) {
+    s32 temp_s0;
+    s32 var_s0;
+    u32 var_s1;
+    u32 var_s1_2;
+    var_s1 = 0x4831;
+    if (((*((u8 *)(((s8 *)D_800AF148) + 0x5B0))) != 0) || (D_800E9EF8 == 0x14)) {
+        do {
+            temp_s0 = var_s1 & 0xFFFF;
+            model_load(temp_s0, 0, 0);
+            model_lookup_player(temp_s0);
+            var_s1 += 1;
+        } while (var_s1 < 0x4833U);
+        model_load(0x4834, 0, 0);
+        model_lookup_player(0x4834);
+        model_load(0x4835, 0, 0);
+        model_lookup_player(0x4835);
     }
-    while (var_s1 < 0x4833U);
-    model_load(0x4834, 0, 0);
-    model_lookup_player(0x4834);
-    model_load(0x4835, 0, 0);
-    model_lookup_player(0x4835);
-  }
-  if (((*((u8 *) (((s8 *) D_800AF148) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14))
-  {
-    var_s1_2 = 0x4826;
-    var_s0 = 0x4826 & 0xFFFF;
-    do
-    {
-      var_s0 = var_s1_2 & 0xFFFF;
-      model_load(var_s0, 0, 0);
-      model_lookup_player(var_s0);
-      var_s1_2 += 1;
+    if (((*((u8 *)(((s8 *)D_800AF148) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14)) {
+        var_s1_2 = 0x4826;
+        var_s0 = 0x4826 & 0xFFFF;
+        do {
+            var_s0 = var_s1_2 & 0xFFFF;
+            model_load(var_s0, 0, 0);
+            model_lookup_player(var_s0);
+            var_s1_2 += 1;
+        } while (var_s1_2 < 0x482EU);
     }
-    while (var_s1_2 < 0x482EU);
-  }
 }

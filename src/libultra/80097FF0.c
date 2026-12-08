@@ -8,8 +8,16 @@ typedef struct TmTimer {
     void *mq;
     void *msg;
 } TmTimer;
-typedef struct { u16 *histo_base; u32 histo_size; u32 *text_start; u32 *text_end; } TmProf;
-typedef struct { u8 pad[0x11C]; u32 pc; } TmThread;
+typedef struct {
+    u16 *histo_base;
+    u32 histo_size;
+    u32 *text_start;
+    u32 *text_end;
+} TmProf;
+typedef struct {
+    u8 pad[0x11C];
+    u32 pc;
+} TmThread;
 extern TmTimer *D_800AF8A0;
 extern TmThread *D_800AF888;
 extern u32 D_800E1AA0;
@@ -110,9 +118,7 @@ u64 __osInsertTimer(TmTimer *t) {
     u64 tim;
     u32 savedMask;
     savedMask = __osDisableInt();
-    for (timep = D_800AF8A0->next, tim = t->value;
-         timep != D_800AF8A0 && tim > timep->value;
-         timep = timep->next) {
+    for (timep = D_800AF8A0->next, tim = t->value; timep != D_800AF8A0 && tim > timep->value; timep = timep->next) {
         tim -= timep->value;
     }
     t->value = tim;

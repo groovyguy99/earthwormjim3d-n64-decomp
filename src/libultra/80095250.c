@@ -2,7 +2,10 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u32 w0; u32 w1; } AlAcmd;
+typedef struct {
+    u32 w0;
+    u32 w1;
+} AlAcmd;
 typedef struct AlFilter {
     struct AlFilter *source;
     AlAcmd *(*handler)(void *, s16 *, s32, s32, AlAcmd *);
@@ -13,7 +16,11 @@ typedef struct AlParam {
     s32 delta;
     s16 type;
     s16 unity;
-    union { f32 f; s32 i; void *p; } data;
+    union {
+        f32 f;
+        s32 i;
+        void *p;
+    } data;
 } AlParam;
 typedef struct {
     u8 pad[0xC];
@@ -32,9 +39,9 @@ typedef struct {
     s32 paramSamples;
 } AlSynth;
 extern AlParam *__allocParam(void);
-M2C_UNK alFxNew(s32, M2C_UNK, M2C_UNK);       /* extern */
-M2C_UNK alMainBusParam(s32, M2C_UNK, s32);           /* extern */
-M2C_UNK alFxParam(s32, M2C_UNK, s32);           /* extern */
+M2C_UNK alFxNew(s32, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK alMainBusParam(s32, M2C_UNK, s32); /* extern */
+M2C_UNK alFxParam(s32, M2C_UNK, s32);      /* extern */
 
 void alSynSetPan(AlSynth *synth, AlVoice *v, u8 pan) {
     AlParam *update;
@@ -79,4 +86,6 @@ s32 alSynAllocFX(void *arg0, s16 arg1, M2C_UNK arg2, M2C_UNK arg3) {
     return M2C_FIELD(arg0, s32 *, 0x34) + temp_s0 + 0x20;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

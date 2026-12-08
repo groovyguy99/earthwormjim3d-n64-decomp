@@ -1,8 +1,22 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-typedef struct MqThread { struct MqThread *next; s32 priority; struct MqThread **queue; struct MqThread *tlnext; u16 state; u16 flags; } MqThread;
-typedef struct { MqThread *mtqueue; MqThread *fullqueue; s32 validCount; s32 first; s32 msgCount; void **msg; } MqQueue;
+typedef struct MqThread {
+    struct MqThread *next;
+    s32 priority;
+    struct MqThread **queue;
+    struct MqThread *tlnext;
+    u16 state;
+    u16 flags;
+} MqThread;
+typedef struct {
+    MqThread *mtqueue;
+    MqThread *fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    void **msg;
+} MqQueue;
 extern MqThread *D_800AF890;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);

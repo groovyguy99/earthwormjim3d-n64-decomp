@@ -1,10 +1,51 @@
 #include "common.h"
-typedef struct { u32 errStatus; void *dramAddr; void *C2Addr; u32 sectorSize; u32 C1ErrNum; u32 C1ErrSector[4]; } BlockInfoL;
-typedef struct { u32 cmdType; u16 transferMode; u16 blockNum; s32 sectorNum; u32 devAddr; u32 bmCtlShadow; u32 seqCtlShadow; BlockInfoL block[2]; } TranxInfoL;
-typedef struct PiHandleL { struct PiHandleL *next; u8 type, latency, pageSize, relDuration, pulse, domain; u32 baseAddress; u32 speed; TranxInfoL transferInfo; } PiHandleL;
-typedef struct { u16 type; u8 pri; u8 status; void *retQueue; } MesgHdrL;
-typedef struct { MesgHdrL hdr; void *dramAddr; u32 devAddr; u32 size; PiHandleL *piHandle; } IoMesgL;
-typedef struct { s32 active; void *thread; void *cmdQueue; void *evtQueue; void *acsQueue; s32 (*dma)(s32, u32, void *, u32); s32 (*edma)(PiHandleL *, s32, u32, void *, u32); } DevMgrL;
+typedef struct {
+    u32 errStatus;
+    void *dramAddr;
+    void *C2Addr;
+    u32 sectorSize;
+    u32 C1ErrNum;
+    u32 C1ErrSector[4];
+} BlockInfoL;
+typedef struct {
+    u32 cmdType;
+    u16 transferMode;
+    u16 blockNum;
+    s32 sectorNum;
+    u32 devAddr;
+    u32 bmCtlShadow;
+    u32 seqCtlShadow;
+    BlockInfoL block[2];
+} TranxInfoL;
+typedef struct PiHandleL {
+    struct PiHandleL *next;
+    u8 type, latency, pageSize, relDuration, pulse, domain;
+    u32 baseAddress;
+    u32 speed;
+    TranxInfoL transferInfo;
+} PiHandleL;
+typedef struct {
+    u16 type;
+    u8 pri;
+    u8 status;
+    void *retQueue;
+} MesgHdrL;
+typedef struct {
+    MesgHdrL hdr;
+    void *dramAddr;
+    u32 devAddr;
+    u32 size;
+    PiHandleL *piHandle;
+} IoMesgL;
+typedef struct {
+    s32 active;
+    void *thread;
+    void *cmdQueue;
+    void *evtQueue;
+    void *acsQueue;
+    s32 (*dma)(s32, u32, void *, u32);
+    s32 (*edma)(PiHandleL *, s32, u32, void *, u32);
+} DevMgrL;
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 extern void __osResetGlobalIntMask(u32);
@@ -70,29 +111,29 @@ void __osDevMgrMain(void *args) {
             }
         } else {
             switch (mb->hdr.type) {
-            case 11:
-                osRecvMesg(dm->acsQueue, &dummy, 1);
-                ret = dm->dma(0, mb->devAddr, mb->dramAddr, mb->size);
-                break;
-            case 12:
-                osRecvMesg(dm->acsQueue, &dummy, 1);
-                ret = dm->dma(1, mb->devAddr, mb->dramAddr, mb->size);
-                break;
-            case 15:
-                osRecvMesg(dm->acsQueue, &dummy, 1);
-                ret = dm->edma(mb->piHandle, 0, mb->devAddr, mb->dramAddr, mb->size);
-                break;
-            case 16:
-                osRecvMesg(dm->acsQueue, &dummy, 1);
-                ret = dm->edma(mb->piHandle, 1, mb->devAddr, mb->dramAddr, mb->size);
-                break;
-            case 10:
-                osSendMesg(mb->hdr.retQueue, mb, 0);
-                ret = -1;
-                break;
-            default:
-                ret = -1;
-                break;
+                case 11:
+                    osRecvMesg(dm->acsQueue, &dummy, 1);
+                    ret = dm->dma(0, mb->devAddr, mb->dramAddr, mb->size);
+                    break;
+                case 12:
+                    osRecvMesg(dm->acsQueue, &dummy, 1);
+                    ret = dm->dma(1, mb->devAddr, mb->dramAddr, mb->size);
+                    break;
+                case 15:
+                    osRecvMesg(dm->acsQueue, &dummy, 1);
+                    ret = dm->edma(mb->piHandle, 0, mb->devAddr, mb->dramAddr, mb->size);
+                    break;
+                case 16:
+                    osRecvMesg(dm->acsQueue, &dummy, 1);
+                    ret = dm->edma(mb->piHandle, 1, mb->devAddr, mb->dramAddr, mb->size);
+                    break;
+                case 10:
+                    osSendMesg(mb->hdr.retQueue, mb, 0);
+                    ret = -1;
+                    break;
+                default:
+                    ret = -1;
+                    break;
             }
             if (ret == 0) {
                 osRecvMesg(dm->evtQueue, &em, 1);

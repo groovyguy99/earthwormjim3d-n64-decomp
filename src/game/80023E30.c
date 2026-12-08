@@ -1,6 +1,8 @@
 #include "common.h"
 
-typedef struct { f32 x, y, z; } VrtV;
+typedef struct {
+    f32 x, y, z;
+} VrtV;
 void vec3_normalize();
 void vec3_cross();
 void vec3_rotate_toward(VrtV up, VrtV f, f32 *cur, f32 *m, s32 flip) {

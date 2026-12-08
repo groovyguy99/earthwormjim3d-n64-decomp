@@ -2,7 +2,10 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u32 w0; u32 w1; } AlAcmd;
+typedef struct {
+    u32 w0;
+    u32 w1;
+} AlAcmd;
 typedef struct AlFilter {
     struct AlFilter *source;
     AlAcmd *(*handler)(void *, s16 *, s32, s32, AlAcmd *);
@@ -13,7 +16,11 @@ typedef struct AlParam {
     s32 delta;
     s16 type;
     s16 unity;
-    union { f32 f; s32 i; void *p; } data;
+    union {
+        f32 f;
+        s32 i;
+        void *p;
+    } data;
 } AlParam;
 typedef struct {
     u8 pad[0xC];
@@ -32,9 +39,13 @@ typedef struct {
     s32 paramSamples;
 } AlSynth;
 extern AlParam *__allocParam(void);
-typedef struct { AlFilter filter; u8 pad[0x14 - sizeof(AlFilter)]; s32 dramout; } AlSave;
-M2C_UNK alSynNew();                            /* extern */
-M2C_UNK alSynDelete();                            /* extern */
+typedef struct {
+    AlFilter filter;
+    u8 pad[0x14 - sizeof(AlFilter)];
+    s32 dramout;
+} AlSave;
+M2C_UNK alSynNew();    /* extern */
+M2C_UNK alSynDelete(); /* extern */
 extern s32 D_800AF810;
 
 AlAcmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, AlAcmd *p) {
@@ -42,10 +53,26 @@ AlAcmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, AlAc
     AlSave *f = (AlSave *)filter;
     AlFilter *source = f->filter.source;
     ptr = (*source->handler)(source, outp, outCount, sampleOffset, p);
-    { AlAcmd *_a = ptr++; _a->w0 = 0x08000000; _a->w1 = (u16)(outCount << 1); }
-    { AlAcmd *_a = ptr++; _a->w0 = 0x0D000000; _a->w1 = 0x04400580; }
-    { AlAcmd *_a = ptr++; _a->w0 = 0x08000000; _a->w1 = (u16)(outCount << 2); }
-    { AlAcmd *_a = ptr++; _a->w0 = 0x06000000; _a->w1 = f->dramout; }
+    {
+        AlAcmd *_a = ptr++;
+        _a->w0 = 0x08000000;
+        _a->w1 = (u16)(outCount << 1);
+    }
+    {
+        AlAcmd *_a = ptr++;
+        _a->w0 = 0x0D000000;
+        _a->w1 = 0x04400580;
+    }
+    {
+        AlAcmd *_a = ptr++;
+        _a->w0 = 0x08000000;
+        _a->w1 = (u16)(outCount << 2);
+    }
+    {
+        AlAcmd *_a = ptr++;
+        _a->w0 = 0x06000000;
+        _a->w1 = f->dramout;
+    }
     return ptr;
 }
 
@@ -93,7 +120,7 @@ void alUnlink(void *arg0) {
 
     temp_v1 = M2C_FIELD(arg0, void **, 0);
     if (temp_v1 != NULL) {
-        M2C_FIELD(temp_v1, void ***, 4) = (void **) M2C_FIELD(arg0, void ***, 4);
+        M2C_FIELD(temp_v1, void ***, 4) = (void **)M2C_FIELD(arg0, void ***, 4);
     }
     temp_v1_2 = M2C_FIELD(arg0, void ***, 4);
     if (temp_v1_2 != NULL) {
@@ -101,4 +128,6 @@ void alUnlink(void *arg0) {
     }
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

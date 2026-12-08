@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK memcpy();                            /* extern */
+M2C_UNK memcpy();                                /* extern */
 s32 _Printf(s32 (*)(s32, s32), s32, s32, s32 *); /* extern */
 s32 proutSprintf();
 

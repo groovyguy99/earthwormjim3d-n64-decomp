@@ -2,7 +2,10 @@
 
 #include "m2c_macros.h"
 
-typedef struct AlLink { struct AlLink *next; struct AlLink *prev; } AlLink;
+typedef struct AlLink {
+    struct AlLink *next;
+    struct AlLink *prev;
+} AlLink;
 typedef struct AlFilter2 {
     struct AlFilter2 *source;
     void *handler;
@@ -13,8 +16,14 @@ typedef struct AlParam2 {
     s32 delta;
     s16 type;
     s16 unity;
-    union { f32 f; s32 i; } data;
-    union { f32 f; s32 i; } moredata;
+    union {
+        f32 f;
+        s32 i;
+    } data;
+    union {
+        f32 f;
+        s32 i;
+    } moredata;
 } AlParam2;
 struct AlVoice2;
 typedef struct AlPVoice2 {
@@ -34,7 +43,11 @@ typedef struct AlVoice2 {
     s16 fxBus;
     s16 unityPitch;
 } AlVoice2;
-typedef struct { s16 priority; s16 fxBus; u8 unityPitch; } AlVoiceConfig2;
+typedef struct {
+    s16 priority;
+    s16 fxBus;
+    u8 unityPitch;
+} AlVoiceConfig2;
 typedef struct {
     void *head;
     AlLink pFreeList;
@@ -47,7 +60,10 @@ extern void alUnlink(AlLink *);
 extern void alLink(AlLink *, AlLink *);
 extern s32 _allocatePVoice(AlSynth2 *, AlPVoice2 **, s16);
 
-typedef struct { u32 w0; u32 w1; } AlAcmd;
+typedef struct {
+    u32 w0;
+    u32 w1;
+} AlAcmd;
 typedef struct AlFilter {
     struct AlFilter *source;
     AlAcmd *(*handler)(void *, s16 *, s32, s32, AlAcmd *);
@@ -58,7 +74,11 @@ typedef struct AlParam {
     s32 delta;
     s16 type;
     s16 unity;
-    union { f32 f; s32 i; void *p; } data;
+    union {
+        f32 f;
+        s32 i;
+        void *p;
+    } data;
 } AlParam;
 typedef struct {
     u8 pad[0xC];
@@ -76,14 +96,14 @@ typedef struct {
     u8 pad[0x1C];
     s32 paramSamples;
 } AlSynth;
-s32 osSetIntMask(s32);                             /* extern */
+s32 osSetIntMask(s32); /* extern */
 
 void alEvtqNextEvent(void *arg0, void *arg1) {
     s32 temp_v0;
 
     temp_v0 = osSetIntMask(1);
-    M2C_FIELD(arg1, s32 *, 0x10) = (s32) M2C_FIELD(arg0, s32 *, 0x20);
-    M2C_FIELD(arg1, void **, 0) = (void *) M2C_FIELD(arg0, void **, 0);
+    M2C_FIELD(arg1, s32 *, 0x10) = (s32)M2C_FIELD(arg0, s32 *, 0x20);
+    M2C_FIELD(arg1, void **, 0) = (void *)M2C_FIELD(arg0, void **, 0);
     M2C_FIELD(arg0, void **, 0) = arg1;
     osSetIntMask(temp_v0);
 }

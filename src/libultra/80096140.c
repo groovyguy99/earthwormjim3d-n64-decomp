@@ -1,16 +1,18 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK __osRestoreInt(s32);                        /* extern */
-s32 __osDisableInt();                                /* extern */
+M2C_UNK __osRestoreInt(s32); /* extern */
+s32 __osDisableInt();        /* extern */
 extern s32 D_800AF830;
 extern u32 D_800D4174;
 extern u32 D_800DFB10;
 extern s32 D_800E9AC4;
 extern u32 D_800EADF4;
-extern const f64 D_800C3DD8, D_800C3DE0, D_800C3DE8, D_800C3DF0, D_800C3DF8, D_800C3E00, D_800C3E08, D_800C3E18, D_800C3E20;
+extern const f64 D_800C3DD8, D_800C3DE0, D_800C3DE8, D_800C3DF0, D_800C3DF8, D_800C3E00, D_800C3E08, D_800C3E18,
+    D_800C3E20;
 extern const f32 D_800C3E10, D_800C3ED0;
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -56,6 +58,7 @@ __asm__(
     ".double 0\n"
     ".section .text\n"
 );
+// clang-format on
 
 f32 sinf(f32 x) {
     f64 dx, xsq, poly, dn, result;

@@ -45,4 +45,6 @@ u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2) {
     return arg0;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

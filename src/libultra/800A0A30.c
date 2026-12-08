@@ -2,9 +2,15 @@
 
 #include "m2c_macros.h"
 
-typedef struct { s64 quot; s64 rem; } lldiv_t;
-s32 __divdi3(s32, u32, s32, u32);              /* extern */
-typedef struct { s32 q; s32 r; } A0A30Div;
+typedef struct {
+    s64 quot;
+    s64 rem;
+} lldiv_t;
+s32 __divdi3(s32, u32, s32, u32); /* extern */
+typedef struct {
+    s32 q;
+    s32 r;
+} A0A30Div;
 
 A0A30Div *ldiv(A0A30Div *ret, s32 arg1, s32 arg2) {
     A0A30Div d;

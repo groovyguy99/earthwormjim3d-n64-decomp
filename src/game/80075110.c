@@ -2,68 +2,68 @@
 
 #include "m2c_macros.h"
 M2C_UNK particle_add_sprite(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
-M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32); /* extern */
-void timer_set_mode(u32);                         /* extern */
-void *model_table_lookup(u16);                           /* extern */
-M2C_UNK asset_load_temp(u16);                         /* extern */
-void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
-M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
-s32 obj_anim_set_state(s32, void *);                     /* extern */
-s32 obj_hit_handler(s32, s16, s16, s32);              /* extern */
-s32 player_set_velocity(M2C_UNK, M2C_UNK);                /* extern */
-f32 collision_add(f32, f32);                        /* extern */
-f32 collision_test_sphere(f32, f32, f32 *, f32 *, f32 *, M2C_UNK); /* extern */
-M2C_UNK collision_transform_tri(f32 *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
-f32 collision_plane_dist(f32, f32, f32 *, f32 *);          /* extern */
-s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32); /* extern */
-s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
-f32 mtxf_project_x(M2C_UNK *, f32, f32, f32);        /* extern */
-f32 mtxf_project_y(M2C_UNK *, f32, f32, f32);        /* extern */
-M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
-M2C_UNK obj_apply_impulse(s32);                         /* extern */
-s32 obj_push_from_player(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
-s32 obj_collide_update(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
+M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32);                    /* extern */
+void timer_set_mode(u32);                                                           /* extern */
+void *model_table_lookup(u16);                                                      /* extern */
+M2C_UNK asset_load_temp(u16);                                                       /* extern */
+void *asset_load_persistent(u16, M2C_UNK, void *);                                  /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                                          /* extern */
+s32 obj_anim_set_state(s32, void *);                                                /* extern */
+s32 obj_hit_handler(s32, s16, s16, s32);                                            /* extern */
+s32 player_set_velocity(M2C_UNK, M2C_UNK);                                          /* extern */
+f32 collision_add(f32, f32);                                                        /* extern */
+f32 collision_test_sphere(f32, f32, f32 *, f32 *, f32 *, M2C_UNK);                  /* extern */
+M2C_UNK collision_transform_tri(f32 *, M2C_UNK *, f32 *, f32, f32, f32);            /* extern */
+f32 collision_plane_dist(f32, f32, f32 *, f32 *);                                   /* extern */
+s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, s16 *, s32, s32);                /* extern */
+s32 collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32);                   /* extern */
+M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, M2C_UNK, s32, s32, s32, s32);      /* extern */
+f32 mtxf_project_x(M2C_UNK *, f32, f32, f32);                                       /* extern */
+f32 mtxf_project_y(M2C_UNK *, f32, f32, f32);                                       /* extern */
+M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, f32, f32, f32, s32);       /* extern */
+M2C_UNK obj_apply_impulse(s32);                                                     /* extern */
+s32 obj_push_from_player(f32 *, f32 *, f32 *, void *, f32 *);                       /* extern */
+s32 obj_collide_update(f32 *, M2C_UNK);                                             /* extern */
+M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32);   /* extern */
 void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
-s32 hud_clear_message(M2C_UNK);                         /* extern */
-M2C_UNK player_get_flag(f32 *, M2C_UNK);              /* extern */
-s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
-M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
-M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);  /* extern */
-s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
-M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
-M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
-M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK sfx_obj_stop_a(M2C_UNK *, void *, void *);   /* extern */
-M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);            /* extern */
-M2C_UNK sfx_play(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, f32 *, f32 *, s32); /* extern */
+s32 hud_clear_message(M2C_UNK);                                                     /* extern */
+M2C_UNK player_get_flag(f32 *, M2C_UNK);                                            /* extern */
+s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *);                      /* extern */
+M2C_UNK player_take_hit(f32 *, f32, f32);                                           /* extern */
+M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);                                /* extern */
+s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *);                       /* extern */
+M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32);           /* extern */
+M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                                 /* extern */
+M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);                               /* extern */
+M2C_UNK sfx_obj_stop_a(M2C_UNK *, void *, void *);                                  /* extern */
+M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32);                                       /* extern */
+M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);                                         /* extern */
+M2C_UNK sfx_play(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, f32 *, f32 *, s32);        /* extern */
 M2C_UNK sfx_play_3d(s32, M2C_UNK *, M2C_UNK, s32, f32 *, f32 *, f32 *, f32 *, s32); /* extern */
-M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32, s32); /* extern */
-M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
-M2C_UNK sfx_play_random(M2C_UNK, f32 *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK vec3_from_angle(f32 *, f32, f32, f32, f32);   /* extern */
-f32 rand_float();                                /* extern */
-s32 rand_byte(s32, f32 *, f32 *, void *, f32 *); /* extern */
+M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, f32 *, s32, s32);         /* extern */
+M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK);                           /* extern */
+M2C_UNK sfx_play_random(M2C_UNK, f32 *, M2C_UNK, M2C_UNK);                          /* extern */
+M2C_UNK vec3_from_angle(f32 *, f32, f32, f32, f32);                                 /* extern */
+f32 rand_float();                                                                   /* extern */
+s32 rand_byte(s32, f32 *, f32 *, void *, f32 *);                                    /* extern */
 f32 rand_signed_float(void);
-M2C_UNK mtxf_rotate_axis(f32, s32, f32 *, f32 *, f32 *); /* extern */
-M2C_UNK mtxf_look_dir(f32 *, f32 *, f32 *, void *, f32 *); /* extern */
+M2C_UNK mtxf_rotate_axis(f32, s32, f32 *, f32 *, f32 *);    /* extern */
+M2C_UNK mtxf_look_dir(f32 *, f32 *, f32 *, void *, f32 *);  /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
-s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
-M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
-M2C_UNK mtx_mul_vec3(s32, f32 *, f32 *, f32 *, f32 *); /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
-f32 vec3_normalize(s32, f32 *, f32 *, void *, f32 *); /* extern */
-f32 sqrtf(f32);                             /* extern */
-M2C_UNK guMtxF2L(f32 *, void *);               /* extern */
-M2C_UNK memset(); /* extern */
-s32 rand(u8, void *);                      /* extern */
-f64 sqrt(f64, s16, s16);                   /* extern */
-s32 obj_free_check(void *arg0, u16 arg1);            /* static */
+s32 mtx_get_elem(void *, M2C_UNK);                          /* extern */
+M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);                 /* extern */
+M2C_UNK mtx_mul_vec3(s32, f32 *, f32 *, f32 *, f32 *);      /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *);            /* extern */
+f32 vec3_normalize(s32, f32 *, f32 *, void *, f32 *);       /* extern */
+f32 sqrtf(f32);                                             /* extern */
+M2C_UNK guMtxF2L(f32 *, void *);                            /* extern */
+M2C_UNK memset();                                           /* extern */
+s32 rand(u8, void *);                                       /* extern */
+f64 sqrt(f64, s16, s16);                                    /* extern */
+s32 obj_free_check(void *arg0, u16 arg1);                   /* static */
 s32 obj_free(void *arg0, u16 arg1, u8 arg2);
 void obj_collide_world(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
-void obj_face_velocity(s32 arg0, f32 *arg1, f32 *arg2); /* static */
+void obj_face_velocity(s32 arg0, f32 *arg1, f32 *arg2);                   /* static */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
@@ -132,8 +132,18 @@ void obj_list_clear(void *arg0) {
     M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
 }
 
-typedef struct { u8 p0[0x54]; u16 x54; u8 x56; u8 p57[0xA8 - 0x57]; } OluObj;
-typedef struct { u8 p0[0xC80]; u16 count; u8 pC82[2]; OluObj objs[1]; } OluLvl;
+typedef struct {
+    u8 p0[0x54];
+    u16 x54;
+    u8 x56;
+    u8 p57[0xA8 - 0x57];
+} OluObj;
+typedef struct {
+    u8 p0[0xC80];
+    u16 count;
+    u8 pC82[2];
+    OluObj objs[1];
+} OluLvl;
 void obj_list_update_a(u16 minId, u8 limit) {
     s32 i;
     OluObj *o;
@@ -179,14 +189,17 @@ void obj_list_update(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn);
 
-typedef struct { u8 p0[0xC0]; u8 *slots; } ObjOwnerF;
+typedef struct {
+    u8 p0[0xC0];
+    u8 *slots;
+} ObjOwnerF;
 s32 obj_free_check(void *arg0, u16 i) {
     ObjOwnerF *o = arg0;
     s32 off = i * 0xA8;
     switch ((((u32 *)(o->slots + 0xC84 + off))[0] & 0x3FC) >> 2) {
-    case 0x24:
-    case 0x3A:
-        return 0;
+        case 0x24:
+        case 0x3A:
+            return 0;
     }
     return 1;
 }
@@ -212,8 +225,17 @@ INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_update_all);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_draw_all);
 
-typedef struct { f32 m[4][4]; } OwdMtx;
-typedef struct { f32 y; u8 p4[0xC]; u8 hit; u8 p11[3]; OwdMtx m; f32 x54; } OwdCol;
+typedef struct {
+    f32 m[4][4];
+} OwdMtx;
+typedef struct {
+    f32 y;
+    u8 p4[0xC];
+    u8 hit;
+    u8 p11[3];
+    OwdMtx m;
+    f32 x54;
+} OwdCol;
 void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z) {
     OwdCol c;
 
@@ -230,8 +252,15 @@ void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_collide);
 
-typedef struct { f32 y; s32 x4; u8 p8[8]; u8 hit; } WaterRes;
-typedef struct { f32 v[3]; } Vec3W;
+typedef struct {
+    f32 y;
+    s32 x4;
+    u8 p8[8];
+    u8 hit;
+} WaterRes;
+typedef struct {
+    f32 v[3];
+} Vec3W;
 u8 obj_water_collide(s32, s32, s32, Vec3W *, f32 *);
 s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
     Vec3W pos;
@@ -248,14 +277,27 @@ s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_collide_world);
 
-#define OAB_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
-typedef struct { u8 b[16]; } OabB;
-typedef struct { s16 x, y, z, w; u8 pad[8]; } OabBn;
-typedef struct { u8 pad[0x6E0]; OabBn bn[2]; } OabSk;
-typedef struct { f32 x, y, z; } OabV;
+#define OAB_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+typedef struct {
+    u8 b[16];
+} OabB;
+typedef struct {
+    s16 x, y, z, w;
+    u8 pad[8];
+} OabBn;
+typedef struct {
+    u8 pad[0x6E0];
+    OabBn bn[2];
+} OabSk;
+typedef struct {
+    f32 x, y, z;
+} OabV;
 #define OAB_P(m) (*(u8 **)(*(u8 **)((m) + 0xC) + 0xC))
-void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx)
-{
+void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     OabV v[2];
     OabV pos;
     OabV *p;
@@ -293,7 +335,11 @@ void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx)
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
 void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
-#define OCS_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+#define OCS_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
 void obj_spawn_chunks(u8 *o) {
     f32 v[3];
     s32 i;
@@ -331,12 +377,14 @@ void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale) {
         v[0] = rand_signed_float() * 0.5f * scale;
         v[1] = (rand_signed_float() * 0.5f + 0.8f) * scale;
         v[2] = rand_signed_float() * 0.5f * scale;
-        *(s16 *)((u8 *)obj_spawn(id2, 0x32, pos, (rand_signed_float() * 0.5f + 0.2f) * scale, (void *)v, 0) + 0x5C) = scale * 10.0f;
+        *(s16 *)((u8 *)obj_spawn(id2, 0x32, pos, (rand_signed_float() * 0.5f + 0.2f) * scale, (void *)v, 0) + 0x5C) =
+            scale * 10.0f;
     }
 }
 
-
-typedef struct { f32 v[3]; } OstV;
+typedef struct {
+    f32 v[3];
+} OstV;
 void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
     f32 d[3];
     u8 *o;
@@ -370,7 +418,12 @@ void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
 
 void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 
-typedef struct { u8 p0[4]; f32 m[4][4]; f32 x; f32 y; } ObjFV;
+typedef struct {
+    u8 p0[4];
+    f32 m[4][4];
+    f32 x;
+    f32 y;
+} ObjFV;
 void obj_face_velocity(s32 id, f32 *from, f32 *to) {
     f32 d[3];
     u8 *o;

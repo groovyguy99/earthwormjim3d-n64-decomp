@@ -1,7 +1,10 @@
 #include "common.h"
 
 typedef struct {
-    union { s64 ll; f64 ld; } v;
+    union {
+        s64 ll;
+        f64 ld;
+    } v;
     u8 *s;
     s32 n0;
     s32 nz0;
@@ -16,7 +19,10 @@ typedef struct {
     u8 qual;
 } _Pft;
 
-typedef struct { s32 quot; s32 rem; } ldiv_t;
+typedef struct {
+    s32 quot;
+    s32 rem;
+} ldiv_t;
 extern ldiv_t ldiv(s32, s32);
 
 #define FLAGS_MINUS 4
@@ -28,7 +34,7 @@ extern ldiv_t ldiv(s32, s32);
 static s16 _Ldunscale(s16 *pex, f64 *px);
 static void _Genld(_Pft *px, u8 code, u8 *p, s16 nsig, s16 xexp);
 
-const f64 pows[] = { 10e0, 10e1, 10e3, 10e7, 10e15, 10e31, 10e63, 10e127, 10e255 };
+const f64 pows[] = {10e0, 10e1, 10e3, 10e7, 10e15, 10e31, 10e63, 10e127, 10e255};
 
 void _Ldtob(_Pft *px, u8 code) {
     u8 buff[BUFF_LEN];
@@ -240,7 +246,9 @@ static void _Genld(_Pft *px, u8 code, u8 *p, s16 nsig, s16 xexp) {
         }
     }
 }
+// clang-format off
 __asm__(".section .rodata
 .word 0,0,0
 .section .text
 ");
+// clang-format on

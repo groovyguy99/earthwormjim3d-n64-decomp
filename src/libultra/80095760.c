@@ -1,16 +1,42 @@
 #include "common.h"
 
-
-
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 typeh; u8 typel; u8 status; u8 dummy1; } ContReqFmt;
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u16 button; s8 stick_x; s8 stick_y; } ContReadFmt;
-typedef struct { u16 type; u8 status; u8 errno; } ContStatus;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } PifRam;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 typeh;
+    u8 typel;
+    u8 status;
+    u8 dummy1;
+} ContReqFmt;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u16 button;
+    s8 stick_x;
+    s8 stick_y;
+} ContReadFmt;
+typedef struct {
+    u16 type;
+    u8 status;
+    u8 errno;
+} ContStatus;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} PifRam;
 extern PifRam D_800D4130;
 extern u8 D_800E016C;
 
-typedef struct { u8 pad[0x18]; } CiMQ;
-typedef struct { u8 pad[0x20]; } CiTimer;
+typedef struct {
+    u8 pad[0x18];
+} CiMQ;
+typedef struct {
+    u8 pad[0x20];
+} CiTimer;
 extern s32 D_800AF820;
 extern u8 __osContLastCmd;
 extern CiMQ D_800EA3B8;

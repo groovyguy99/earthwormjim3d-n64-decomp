@@ -2,7 +2,7 @@
 
 #include "m2c_macros.h"
 #include "abi_audio.h"
-s32 osVirtualToPhysical(s32);                       /* extern */
+s32 osVirtualToPhysical(s32); /* extern */
 
 Acmd *alMainBusPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
@@ -20,20 +20,19 @@ Acmd *alMainBusPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acm
     return ptr;
 }
 
-s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2)
-{
-  s32 new_var;
-  s32 temp_v0;
-  new_var = *((s32 *) (((s8 *) arg0) + 0x1C));
-  if (arg1 == 2)
-  {
-    temp_v0 = *((s32 *) (((s8 *) arg0) + 0x14));
-    *((s32 *) (((s8 *) arg0) + 0x14)) = (s32) (temp_v0 + 1);
-    *((s32 *) ((temp_v0 * 4) + new_var)) = arg2;
-  }
-  return 0;
+s32 alMainBusParam(void *arg0, s32 arg1, s32 arg2) {
+    s32 new_var;
+    s32 temp_v0;
+    new_var = *((s32 *)(((s8 *)arg0) + 0x1C));
+    if (arg1 == 2) {
+        temp_v0 = *((s32 *)(((s8 *)arg0) + 0x14));
+        *((s32 *)(((s8 *)arg0) + 0x14)) = (s32)(temp_v0 + 1);
+        *((s32 *)((temp_v0 * 4) + new_var)) = arg2;
+    }
+    return 0;
 }
 
+// clang-format off
 __asm__(
     ".section .rodata
 "
@@ -45,6 +44,7 @@ D_800C3CF0:
     ".section .text
 "
 );
+// clang-format on
 
 typedef struct {
     ALFilter filter;
@@ -102,35 +102,35 @@ s32 alResampleParam(void *filter, s32 paramID, void *param) {
     ALLoadFilterL *a = (ALLoadFilterL *)filter;
     ALFilter *f = (ALFilter *)filter;
     switch (paramID) {
-    case 1:
-        f->source = (ALFilter *)param;
-        break;
-    case 4:
-        a->lastsam = 0;
-        a->first = 1;
-        a->motion = 0;
-        a->x1C = 0;
-        if (f->source) {
-            (*f->source->setParam)(f->source, 4, 0);
-        }
-        break;
-    case 9:
-        a->motion = 1;
-        if (f->source) {
-            (*f->source->setParam)(f->source, 9, 0);
-        }
-        break;
-    case 7:
-        a->table = param;
-        break;
-    case 8:
-        a->x1C = 1;
-        break;
-    default:
-        if (f->source) {
-            (*f->source->setParam)(f->source, paramID, param);
-        }
-        break;
+        case 1:
+            f->source = (ALFilter *)param;
+            break;
+        case 4:
+            a->lastsam = 0;
+            a->first = 1;
+            a->motion = 0;
+            a->x1C = 0;
+            if (f->source) {
+                (*f->source->setParam)(f->source, 4, 0);
+            }
+            break;
+        case 9:
+            a->motion = 1;
+            if (f->source) {
+                (*f->source->setParam)(f->source, 9, 0);
+            }
+            break;
+        case 7:
+            a->table = param;
+            break;
+        case 8:
+            a->x1C = 1;
+            break;
+        default:
+            if (f->source) {
+                (*f->source->setParam)(f->source, paramID, param);
+            }
+            break;
     }
     return 0;
 }

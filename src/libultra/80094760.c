@@ -14,8 +14,14 @@ extern f64 D_800C3D70;
 extern f64 D_800C3D78;
 extern void **D_800AF810;
 
-typedef struct ALParamS { struct ALParamS *next; u8 pad[0x18]; } ALParamS;
-typedef struct { void *next; void *prev; } ALLinkS;
+typedef struct ALParamS {
+    struct ALParamS *next;
+    u8 pad[0x18];
+} ALParamS;
+typedef struct {
+    void *next;
+    void *prev;
+} ALLinkS;
 typedef struct {
     void *head;
     ALLinkS pFreeList;
@@ -34,8 +40,24 @@ typedef struct {
     s32 outputRate;
     s32 maxOutSamples;
 } ALSynthS;
-typedef struct { s32 maxVVoices; s32 maxPVoices; s32 maxUpdates; s32 maxFXbusses; void *dmaproc; void *heap; s32 outputRate; u8 fxType; } ALSynConfigS;
-typedef struct { ALLinkS node; void *vvoice; void *channelKnob; u8 decoder[0x48]; u8 resampler[0x34]; u8 envmixer[0x50]; } PVoiceS;
+typedef struct {
+    s32 maxVVoices;
+    s32 maxPVoices;
+    s32 maxUpdates;
+    s32 maxFXbusses;
+    void *dmaproc;
+    void *heap;
+    s32 outputRate;
+    u8 fxType;
+} ALSynConfigS;
+typedef struct {
+    ALLinkS node;
+    void *vvoice;
+    void *channelKnob;
+    u8 decoder[0x48];
+    u8 resampler[0x34];
+    u8 envmixer[0x50];
+} PVoiceS;
 extern void *alHeapDBAlloc(u8 *, s32, void *, s32, s32);
 extern void alSaveNew(void *);
 extern void alAuxBusNew(void *, void *, s32);
@@ -114,7 +136,13 @@ void alSynNew(ALSynthS *drvr, ALSynConfigS *c) {
 }
 
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
-typedef struct ALPlayerL { struct ALPlayerL *next; void *clientData; s32 (*handler)(void *); s32 callTime; s32 samplesLeft; } ALPlayerL;
+typedef struct ALPlayerL {
+    struct ALPlayerL *next;
+    void *clientData;
+    s32 (*handler)(void *);
+    s32 callTime;
+    s32 samplesLeft;
+} ALPlayerL;
 typedef struct {
     ALPlayerL *head;
     u8 pad04[0x18];
@@ -138,8 +166,7 @@ Acmd *alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
         *cmdLen = 0;
         return cmdList;
     }
-    for (drvr->paramSamples = __nextSampleTime(drvr, (void *)&client);
-         drvr->paramSamples - drvr->curSamples < outLen;
+    for (drvr->paramSamples = __nextSampleTime(drvr, (void *)&client); drvr->paramSamples - drvr->curSamples < outLen;
          drvr->paramSamples = __nextSampleTime(drvr, (void *)&client)) {
         drvr->paramSamples &= ~0xF;
         client->samplesLeft += _timeToSamplesNoRound(drvr, (*client->handler)(client));
@@ -169,7 +196,7 @@ M2C_UNK *__allocParam(void) {
     var_v1 = NULL;
     if (temp_v0 != NULL) {
         var_v1 = temp_v0;
-        M2C_FIELD(D_800AF810, M2C_UNK **, 0x2C) = (M2C_UNK *) *var_v1;
+        M2C_FIELD(D_800AF810, M2C_UNK **, 0x2C) = (M2C_UNK *)*var_v1;
         *var_v1 = NULL;
     }
     return var_v1;
@@ -195,6 +222,7 @@ void _freePVoice(s32 arg0, M2C_UNK *arg1) {
     alLink(arg1, arg0 + 0x14);
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -207,11 +235,13 @@ __asm__(
     ".double 0.5\n"
     ".section .text\n"
 );
+// clang-format on
 
 s32 _timeToSamplesNoRound(s32 *arg0, s32 arg1) {
     return (s32)(f32)(((f64)((f32)arg1 * (f32)arg0[0x44 / 4]) / D_800C3D70) + D_800C3D78);
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -224,6 +254,7 @@ __asm__(
     ".double 0.5\n"
     ".section .text\n"
 );
+// clang-format on
 
 s32 _timeToSamples(s32 *arg0, s32 arg1) {
     return (s32)(f32)(((f64)((f32)arg1 * (f32)arg0[0x44 / 4]) / D_800C3D80) + D_800C3D88) & ~0xF;
@@ -248,4 +279,6 @@ s32 __nextSampleTime(void **arg0, void **arg1) {
     return M2C_FIELD(*arg1, s32 *, 0x10);
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

@@ -1,8 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK __osRestoreInt(s32, void *);                /* extern */
-s32 __osDisableInt();                                /* extern */
+M2C_UNK __osRestoreInt(s32, void *); /* extern */
+s32 __osDisableInt();                /* extern */
 extern void *__osViNext;
 
 void osViSetMode(s32 arg0) {
@@ -10,7 +10,7 @@ void osViSetMode(s32 arg0) {
     u8 *p = (u8 *)__osViNext;
     u8 *q;
     *(s32 *)(p + 8) = arg0;
-    q = *(u8 * volatile *)(p + 8);
+    q = *(u8 *volatile *)(p + 8);
     *(s16 *)p = 1;
     *(s32 *)(p + 0xC) = *(s32 *)(q + 4);
     ((void (*)(s32))__osRestoreInt)(mask);

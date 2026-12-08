@@ -2,9 +2,11 @@
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009D920", bcmp);
 
-
 typedef struct {
-    union { s64 ll; f64 ld; } v;
+    union {
+        s64 ll;
+        f64 ld;
+    } v;
     u8 *s;
     s32 n0;
     s32 nz0;
@@ -19,7 +21,10 @@ typedef struct {
     u8 qual;
 } _Pft;
 
-typedef struct { s64 quot; s64 rem; } lldiv_t;
+typedef struct {
+    s64 quot;
+    s64 rem;
+} lldiv_t;
 extern lldiv_t lldiv(s64, s64);
 extern void *memcpy(void *, const void *, u32);
 extern char D_800B0CA0[];

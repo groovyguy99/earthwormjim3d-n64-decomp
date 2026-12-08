@@ -1,6 +1,15 @@
 #include "common.h"
 
-typedef struct { u16 type; u8 pri; u8 status; void *hdr2; void *dramAddr; u32 devAddr; u32 size; void *piHandle; } EIoMsg;
+typedef struct {
+    u16 type;
+    u8 pri;
+    u8 status;
+    void *hdr2;
+    void *dramAddr;
+    u32 devAddr;
+    u32 size;
+    void *piHandle;
+} EIoMsg;
 extern s32 D_800AF500;
 extern void *osPiGetCmdQueue(void);
 extern s32 osJamMesg(void *, void *, s32);

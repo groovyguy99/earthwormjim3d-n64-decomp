@@ -104,7 +104,6 @@ s32 __rmonClearBreak(KKHeader *req) {
     return 0;
 }
 
-
 u32 __rmonGetBranchTarget(int method, int thread, char *addr) {
     int inst;
 

@@ -2,14 +2,14 @@
 
 #include "m2c_macros.h"
 
-extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
+extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern u8 D_800E03E2;
 extern u16 D_800E03E0;
 extern f32 D_800E9CAC;
 extern u16 gfx_get_letterbox(void);
 extern void level_restart(void *);
 
-extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
+extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern u16 D_800A6F00;
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
@@ -33,36 +33,40 @@ extern f32 D_800E9B94;
 extern f32 D_800E9C00;
 extern f32 D_800E9B64;
 extern f32 D_800E9BB4;
-M2C_UNK player_die(void *, M2C_UNK);             /* extern */
-M2C_UNK player_ride_start(void *);                      /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
-M2C_UNK player_ride_input(void *);                      /* extern */
+M2C_UNK player_die(void *, M2C_UNK);       /* extern */
+M2C_UNK player_ride_start(void *);         /* extern */
+M2C_UNK player_set_state(M2C_UNK, void *); /* extern */
+M2C_UNK player_ride_input(void *);         /* extern */
 extern s32 D_800E0534;
 extern s32 D_800A6EF0;
 extern u8 D_800A6EF4;
 extern s32 D_800A6EF8;
 extern f32 D_800A6EFC;
 extern f32 D_800AF164;
-extern M2C_UNK D_800BCDF1;                          /* unable to generate initializer: unknown type */
+extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern M2C_UNK D_800E9B10;
 
-typedef struct { u8 anim; u8 len; u8 p2[22]; } CftSt;
+typedef struct {
+    u8 anim;
+    u8 len;
+    u8 p2[22];
+} CftSt;
 extern CftSt cft_st[] __asm__("D_800BCDF0");
 void camera_follow_target(u8 *p) {
     s32 lim;
 
     if (D_800E0534 > 0) {
-    switch (D_800E0534) {
-    case 1:
-        player_set_state(0x16, p);
-        break;
-    case 2:
-        break;
-    case 3:
-    case 4:
-        *(f32 *)(p + 0x34) -= 2.5f;
-        break;
-    }
+        switch (D_800E0534) {
+            case 1:
+                player_set_state(0x16, p);
+                break;
+            case 2:
+                break;
+            case 3:
+            case 4:
+                *(f32 *)(p + 0x34) -= 2.5f;
+                break;
+        }
     } else {
         *(s32 *)(p + 0xF4) = 0;
         return;
@@ -110,39 +114,64 @@ INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_update);
 void draw_nop(void) {
 }
 
-typedef union { f32 f; u16 h[2]; } OdmF;
-typedef struct { f32 m[16]; } OdmM;
-#define ODM_MUL8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F); }
+typedef union {
+    f32 f;
+    u16 h[2];
+} OdmF;
+typedef struct {
+    f32 m[16];
+} OdmM;
+#define ODM_MUL8(p)                                                                                                    \
+    if ((p).f != 0.0f) {                                                                                               \
+        (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
+    }
 void *model_table_lookup(s32);
 void model_load(s32, s32, s32);
 void guMtxF2L();
 f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z);
 f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z);
-void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, f32 rz)
-{
+void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, f32 rz) {
     OdmM m;
     OdmF p[3];
     Gfx *g;
     u8 *md;
     f32 a, b;
 
-    if (mtx[15] == -1.0f) return;
-    {
-    f32 x = mtx[12], y = mtx[13], z = mtx[14];
-    p[0].f = x;
-    p[1].f = y;
-    p[2].f = z;
-    if (x != 0.0f) p[0].h[0] = ((p[0].h[0] & 0xFF80) + 0x180) | (p[0].h[0] & 0x7F);
-    if (y != 0.0f) p[1].h[0] = ((p[1].h[0] & 0xFF80) + 0x180) | (p[1].h[0] & 0x7F);
-    if (z != 0.0f) p[2].h[0] = ((p[2].h[0] & 0xFF80) + 0x180) | (p[2].h[0] & 0x7F);
+    if (mtx[15] == -1.0f) {
+        return;
     }
-    if (mtx[13] < *(f32 *)(c + 0xA4) / 8.0f - 35.0f) return;
+    {
+        f32 x = mtx[12], y = mtx[13], z = mtx[14];
+        p[0].f = x;
+        p[1].f = y;
+        p[2].f = z;
+        if (x != 0.0f) {
+            p[0].h[0] = ((p[0].h[0] & 0xFF80) + 0x180) | (p[0].h[0] & 0x7F);
+        }
+        if (y != 0.0f) {
+            p[1].h[0] = ((p[1].h[0] & 0xFF80) + 0x180) | (p[1].h[0] & 0x7F);
+        }
+        if (z != 0.0f) {
+            p[2].h[0] = ((p[2].h[0] & 0xFF80) + 0x180) | (p[2].h[0] & 0x7F);
+        }
+    }
+    if (mtx[13] < *(f32 *)(c + 0xA4) / 8.0f - 35.0f) {
+        return;
+    }
     a = mtxf_project_y(vm, p[0].f + rx, p[1].f, p[2].f + rz);
     b = mtxf_project_y(vm, p[0].f - rx, p[1].f, p[2].f - rz);
-    if ((a > 1.0f) & (b > 1.0f)) return;
-    if ((a < -1.0f) & (b < -1.0f)) return;
-    if (mtxf_project_x(vm, p[0].f + rz, p[1].f, p[2].f - rx) < -1.0f) return;
-    if (mtxf_project_x(vm, p[0].f - rz, p[1].f, p[2].f + rx) > 1.0f) return;
+    if ((a > 1.0f) & (b > 1.0f)) {
+        return;
+    }
+    if ((a < -1.0f) & (b < -1.0f)) {
+        return;
+    }
+    if (mtxf_project_x(vm, p[0].f + rz, p[1].f, p[2].f - rx) < -1.0f) {
+        return;
+    }
+    if (mtxf_project_x(vm, p[0].f - rz, p[1].f, p[2].f + rx) > 1.0f) {
+        return;
+    }
     g = *gp;
     m = *(OdmM *)mtx;
     m.m[12] = p[0].f;
@@ -154,9 +183,19 @@ void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, 
     mtx_set_elem(out, 14, mtx_get_elem(out, 14) + D_800A6F10);
     D_800E1AA8[D_800A6F00++] = out;
     md = model_table_lookup(0x4825);
-    if (*(void **)(md + 0xC) == NULL) model_load(0x4825, 0, 4);
-    { Gfx *_g = g++; _g->words.w0 = 0x1020040; _g->words.w1 = (u32)out - 0x80000000; }
-    { Gfx *_g = g++; _g->words.w0 = 0x6000000; _g->words.w1 = *(u32 *)(*(u8 **)(md + 0xC) + 8); }
+    if (*(void **)(md + 0xC) == NULL) {
+        model_load(0x4825, 0, 4);
+    }
+    {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x1020040;
+        _g->words.w1 = (u32)out - 0x80000000;
+    }
+    {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x6000000;
+        _g->words.w1 = *(u32 *)(*(u8 **)(md + 0xC) + 8);
+    }
     *gp = g;
 }
 
@@ -180,9 +219,12 @@ void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     temp_fv1 = arg3 + 1.0f;
     temp_ft3 = (arg1 * temp_fv1) / D_800E9B50;
     temp_ft2 = (arg2 * temp_fv1) / D_800E9B64;
-    M2C_FIELD(arg0, f32 *, 0) = (f32) (-D_800E9C00 + (D_800E9B90 * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
-    M2C_FIELD(arg0, f32 *, 4) = (f32) (-D_800E9C04 + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
-    M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
+    M2C_FIELD(arg0, f32 *, 0) =
+        (f32)(-D_800E9C00 + (D_800E9B90 * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
+    M2C_FIELD(arg0, f32 *, 4) =
+        (f32)(-D_800E9C04 + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
+    M2C_FIELD(arg0, f32 *, 8) =
+        (f32)(-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
 
 f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z) {
@@ -257,14 +299,14 @@ s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
         r = 0.0f;
     }
     if (r <= 1.0f) {
-    px = x + dz;
-    pz = z - dx;
-    w = px * m[3] + ny * m[7] + pz * m[11] + m[15];
-    if (w != 0.0f) {
-        r = (px * m[0] + ny * m[4] + pz * m[8] + m[12]) / __builtin_fabs(w);
-    } else {
-        r = 0.0f;
-    }
+        px = x + dz;
+        pz = z - dx;
+        w = px * m[3] + ny * m[7] + pz * m[11] + m[15];
+        if (w != 0.0f) {
+            r = (px * m[0] + ny * m[4] + pz * m[8] + m[12]) / __builtin_fabs(w);
+        } else {
+            r = 0.0f;
+        }
         if (-1.0f <= r) {
             return 1;
         }
@@ -292,7 +334,12 @@ void gfx_reset_model_mtx(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", pause_check_controller);
 
-#define GDB_W(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (u32)(b); }
+#define GDB_W(a, b)                                                                                                    \
+    {                                                                                                                  \
+        Gfx *_g = g++;                                                                                                 \
+        _g->words.w0 = (a);                                                                                            \
+        _g->words.w1 = (u32)(b);                                                                                       \
+    }
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern s32 D_800A6F18;
@@ -348,19 +395,23 @@ void game_check_restart(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_display_animating);
 
-#define VUM_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+#define VUM_MUL8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
+    }
 void mtxf_mul();
 void guMtxF2L();
-typedef struct { f32 m[4][4]; } VumM;
+typedef struct {
+    f32 m[4][4];
+} VumM;
 extern f32 vum_cx __asm__("D_800D279C");
 extern f32 vum_cy __asm__("D_800E9A98");
 extern f32 vum_cz __asm__("D_800D4188");
 
-
 extern VumM vum_a __asm__("D_800E9C10");
 extern VumM vum_b __asm__("D_800E9BD0");
-void view_update_matrices(u8 *cam, u8 *lv)
-{
+void view_update_matrices(u8 *cam, u8 *lv) {
     VumM m;
     VumM n;
     u8 fl;
@@ -395,7 +446,8 @@ void view_update_matrices(u8 *cam, u8 *lv)
     n.m[3][2] -= vum_cz;
     ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
     ((void (*)(void *, void *))guMtxF2L)(&m, &D_800E9B10);
-    ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&D_800E9B10 + 0x80, (u8 *)&D_800E9B10 + 0xC0, (u8 *)&D_800E9B10 + 0x100);
+    ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&D_800E9B10 + 0x80, (u8 *)&D_800E9B10 + 0xC0,
+                                                 (u8 *)&D_800E9B10 + 0x100);
     for (i = *(s32 *)(lv + 0x16C) - 1; i >= 0; i--) {
         u8 *p = (*(u8 ***)(lv + 0x170))[i];
         if ((*(*(u8 **)(p + 0x10) + 0xCC) & 1) || fl) {

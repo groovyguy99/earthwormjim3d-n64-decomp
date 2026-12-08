@@ -1,8 +1,24 @@
 #include "common.h"
 
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 addrh; u8 addrl; u8 data[32]; u8 datacrc; } RamReadFmt;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } MotPifRam;
-typedef struct { s32 status; void *queue; s32 channel; } MotPfs;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 addrh;
+    u8 addrl;
+    u8 data[32];
+    u8 datacrc;
+} RamReadFmt;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} MotPifRam;
+typedef struct {
+    s32 status;
+    void *queue;
+    s32 channel;
+} MotPfs;
 extern MotPifRam D_800CDE30[];
 extern u8 __osContLastCmd;
 extern void __osSiGetAccess(void);
@@ -44,7 +60,21 @@ s32 __osMotorAccess(MotPfs *pfs, s32 flag) {
     return ret;
 }
 
-typedef struct { s32 status; void *queue; s32 channel; u8 id[32]; u8 label[32]; s32 version; s32 dir_size; s32 inode_table; s32 minode_table; s32 dir_table; s32 inode_start_page; u8 banks; u8 activebank; } MotPfsFull;
+typedef struct {
+    s32 status;
+    void *queue;
+    s32 channel;
+    u8 id[32];
+    u8 label[32];
+    s32 version;
+    s32 dir_size;
+    s32 inode_table;
+    s32 minode_table;
+    s32 dir_table;
+    s32 inode_start_page;
+    u8 banks;
+    u8 activebank;
+} MotPfsFull;
 extern s32 __osPfsSelectBank(MotPfsFull *, u8);
 extern s32 __osContRamRead(void *, s32, u16, u8 *);
 extern u8 __osContAddressCrc(u16);

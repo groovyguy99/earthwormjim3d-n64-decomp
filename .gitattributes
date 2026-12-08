@@ -1,0 +1,2 @@
+src/**/*.c text eol=lf
+include/*.h text eol=lf

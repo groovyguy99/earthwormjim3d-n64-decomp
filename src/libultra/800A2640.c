@@ -1,6 +1,12 @@
 #include "common.h"
 
-struct exception { s32 type; char *name; f64 arg1; f64 arg2; f64 retval; };
+struct exception {
+    s32 type;
+    char *name;
+    f64 arg1;
+    f64 arg2;
+    f64 retval;
+};
 extern s32 matherr(struct exception *);
 extern s32 errno;
 f64 __math_error(s32 type, char *name, f64 a1, f64 a2, f64 ret) {

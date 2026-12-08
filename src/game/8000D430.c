@@ -1,27 +1,27 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-f32 collision_add(f32, f32);                        /* extern */
-f32 collision_test_sphere(f32, f32, M2C_UNK *, M2C_UNK *);  /* extern */
-M2C_UNK collision_ray_cast(f32 *, f32 *, f32, f32, f32, f32); /* extern */
-s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+f32 collision_add(f32, f32);                                            /* extern */
+f32 collision_test_sphere(f32, f32, M2C_UNK *, M2C_UNK *);              /* extern */
+M2C_UNK collision_ray_cast(f32 *, f32 *, f32, f32, f32, f32);           /* extern */
+s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);  /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
-f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *); /* extern */
-f32 cos_deg_table(f32);                             /* extern */
-s32 rand_byte(s32);                             /* extern */
-M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);              /* extern */
-M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
-s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
-M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
-s32 heap_reserve(s32);                             /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
-f32 vec3_normalize(f32 *, f32);                      /* extern */
-M2C_UNK guMtxF2L(M2C_UNK *, void *);           /* extern */
-M2C_UNK guMtxL2F(void *, void *);              /* extern */
+f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *);                    /* extern */
+f32 cos_deg_table(f32);                                                 /* extern */
+s32 rand_byte(s32);                                                     /* extern */
+M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);                                  /* extern */
+M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *);           /* extern */
+s32 mtx_get_elem(void *, M2C_UNK);                                      /* extern */
+M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);                             /* extern */
+s32 heap_reserve(s32);                                                  /* extern */
+M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                /* extern */
+f32 vec3_normalize(f32 *, f32);                                         /* extern */
+M2C_UNK guMtxF2L(M2C_UNK *, void *);                                    /* extern */
+M2C_UNK guMtxL2F(void *, void *);                                       /* extern */
 void guPerspective(void *, u16 *, f32, f32, f32, f32, f32);
-f64 ceil(f64);                             /* extern */
-M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
-f64 tan(f64);                             /* extern */
+f64 ceil(f64);                                  /* extern */
+M2C_UNK memset(void *, M2C_UNK, M2C_UNK);       /* extern */
+f64 tan(f64);                                   /* extern */
 f64 sqrt(f64, u8 *, s32, M2C_UNK *, M2C_UNK *); /* extern */
 extern u8 D_800A6B34;
 extern u8 D_800A6B35;
@@ -78,8 +78,15 @@ extern s32 D_800E9E4C;
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_init);
 
-typedef struct { f32 x, y, z; } Vec3CC;
-typedef struct { u8 p0[0x18]; u8 p0x[4]; s16 x1C; u8 p1E[0x3BA]; } RayHit;
+typedef struct {
+    f32 x, y, z;
+} Vec3CC;
+typedef struct {
+    u8 p0[0x18];
+    u8 p0x[4];
+    s16 x1C;
+    u8 p1E[0x3BA];
+} RayHit;
 void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     RayHit hit;
     Vec3CC a;
@@ -93,20 +100,39 @@ void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     to->z = b.z;
 }
 
-typedef struct { f32 m[16]; } CuoM;
-typedef union { f32 f; u16 h[2]; } CuoF;
-#define CUO_MUL8(p) if ((p).f != 0.0f) { (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F); }
-void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z)
-{
+typedef struct {
+    f32 m[16];
+} CuoM;
+typedef union {
+    f32 f;
+    u16 h[2];
+} CuoF;
+#define CUO_MUL8(p)                                                                                                    \
+    if ((p).f != 0.0f) {                                                                                               \
+        (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
+    }
+void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
     CuoM m;
     f32 s;
 
-    if (*(u32 *)(pad + 0x10) & 2) D_800A6B38 -= 0.004f;
-    if (*(u32 *)(pad + 0x10) & 1) D_800A6B38 += 0.004f;
-    if (*(u32 *)(pad + 0x10) & 8) D_800A6B40 += 0.004f;
-    if (*(u32 *)(pad + 0x10) & 4) D_800A6B40 -= 0.004f;
-    if ((*(u32 *)(pad + 0x10) & 0x800) && D_800A6B44 > 2.0f) D_800A6B44 -= 1.0f;
-    if (*(u32 *)(pad + 0x10) & 0x400) D_800A6B44 += 1.0f;
+    if (*(u32 *)(pad + 0x10) & 2) {
+        D_800A6B38 -= 0.004f;
+    }
+    if (*(u32 *)(pad + 0x10) & 1) {
+        D_800A6B38 += 0.004f;
+    }
+    if (*(u32 *)(pad + 0x10) & 8) {
+        D_800A6B40 += 0.004f;
+    }
+    if (*(u32 *)(pad + 0x10) & 4) {
+        D_800A6B40 -= 0.004f;
+    }
+    if ((*(u32 *)(pad + 0x10) & 0x800) && D_800A6B44 > 2.0f) {
+        D_800A6B44 -= 1.0f;
+    }
+    if (*(u32 *)(pad + 0x10) & 0x400) {
+        D_800A6B44 += 1.0f;
+    }
     D_800A6B38 *= 0.91f;
     D_800A6B40 *= 0.91f;
     if (__builtin_fabs(D_800A6B38) > (f64)0.001f) {
@@ -153,15 +179,15 @@ void vec3_dist_xz(void *arg0, void *arg1) {
 
     var_fs1 = M2C_FIELD(arg0, f32 *, 0) - M2C_FIELD(arg1, f32 *, 0);
     var_fs0 = M2C_FIELD(arg0, f32 *, 8) - M2C_FIELD(arg1, f32 *, 8);
-    temp_fa0 = (f64) ((var_fs1 * var_fs1) + (var_fs0 * var_fs0));
+    temp_fa0 = (f64)((var_fs1 * var_fs1) + (var_fs0 * var_fs0));
     var_fv1 = __builtin_fsqrt(temp_fa0);
-    temp_fv1 = (f32) var_fv1;
+    temp_fv1 = (f32)var_fv1;
     if (temp_fv1 != 0.0f) {
         var_fs1 /= temp_fv1;
         var_fs0 /= temp_fv1;
     }
-    M2C_FIELD(arg1, f32 *, 0) = (f32) (M2C_FIELD(arg1, f32 *, 0) + (var_fs1 * 8.0f));
-    M2C_FIELD(arg1, f32 *, 8) = (f32) (M2C_FIELD(arg1, f32 *, 8) + (var_fs0 * 8.0f));
+    M2C_FIELD(arg1, f32 *, 0) = (f32)(M2C_FIELD(arg1, f32 *, 0) + (var_fs1 * 8.0f));
+    M2C_FIELD(arg1, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) + (var_fs0 * 8.0f));
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_raycast);
@@ -173,23 +199,23 @@ f32 camera_dist_curve_a(s32 n, u16 mode) {
         d = 20.0f;
     }
     switch (mode) {
-    case 0:
-        if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
-            r = 3.0f;
-        } else {
-            r = 0.0f;
-        }
-        break;
-    case 1:
-    case 3:
-        r = d / 2.0f;
-        break;
-    case 2:
-        r = d;
-        break;
-    default:
-        r = d;
-        break;
+        case 0:
+            if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+                r = 3.0f;
+            } else {
+                r = 0.0f;
+            }
+            break;
+        case 1:
+        case 3:
+            r = d / 2.0f;
+            break;
+        case 2:
+            r = d;
+            break;
+        default:
+            r = d;
+            break;
     }
     return (D_800E9C9C != 7) ? r / 2.0f : r;
 }
@@ -200,15 +226,15 @@ f32 camera_dist_curve_b(s32 n, u16 mode) {
         d = 40.0f;
     }
     switch (mode) {
-    case 0:
-        return 40.0f;
-    case 1:
-    case 3:
-        return (d + 40.0f) / 2.0f;
-    case 2:
-        return d;
-    default:
-        return d;
+        case 0:
+            return 40.0f;
+        case 1:
+        case 3:
+            return (d + 40.0f) / 2.0f;
+        case 2:
+            return d;
+        default:
+            return d;
     }
 }
 
@@ -242,25 +268,27 @@ void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
         d = 20.0f;
     }
     switch (mode) {
-    case 0:
-        if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
-            r = 3.0f;
-        } else {
-            r = 0.0f;
-        }
-        break;
-    case 1:
-    case 3:
-        r = d / 2.0f;
-        break;
-    case 2:
-        r = d;
-        break;
-    default:
-        r = d;
-        break;
+        case 0:
+            if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+                r = 3.0f;
+            } else {
+                r = 0.0f;
+            }
+            break;
+        case 1:
+        case 3:
+            r = d / 2.0f;
+            break;
+        case 2:
+            r = d;
+            break;
+        default:
+            r = d;
+            break;
     }
-    if (D_800E9C9C != 7) r = r / 2.0f;
+    if (D_800E9C9C != 7) {
+        r = r / 2.0f;
+    }
     c[1] = r;
     if (len < 15.0f) {
         c[1] = 0.0f;

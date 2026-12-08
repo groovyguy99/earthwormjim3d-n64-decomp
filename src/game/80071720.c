@@ -1,6 +1,15 @@
 #include "common.h"
 
-typedef struct { u8 *src; s32 len; s32 outLen; u8 run; u8 val; u8 pE[2]; s32 pos; u8 esc; } RleState;
+typedef struct {
+    u8 *src;
+    s32 len;
+    s32 outLen;
+    u8 run;
+    u8 val;
+    u8 pE[2];
+    s32 pos;
+    u8 esc;
+} RleState;
 s32 rle_read_byte(RleState *st) {
     u8 c;
     if (st == NULL || st->src == NULL) {
@@ -57,6 +66,8 @@ s32 rle_init(RleState *r, u8 *src, s32 len, u8 esc) {
     }
     return 1;
 }
+// clang-format off
 __asm__(".text
 .word 0
 ");
+// clang-format on

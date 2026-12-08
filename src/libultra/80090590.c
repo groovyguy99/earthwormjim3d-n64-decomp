@@ -1,21 +1,21 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK __osRestoreInt(s32);                        /* extern */
-void __osDevMgrMain();                               /* extern */
-M2C_UNK __osPiCreateAccessQueue();                            /* extern */
-M2C_UNK __osPiGetAccess();                            /* extern */
-M2C_UNK __osPiRelAccess();                            /* extern */
-s32 __osRdbSend(M2C_UNK *, M2C_UNK, M2C_UNK);     /* extern */
-M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK __osRestoreInt(s32);                                                   /* extern */
+void __osDevMgrMain();                                                         /* extern */
+M2C_UNK __osPiCreateAccessQueue();                                             /* extern */
+M2C_UNK __osPiGetAccess();                                                     /* extern */
+M2C_UNK __osPiRelAccess();                                                     /* extern */
+s32 __osRdbSend(M2C_UNK *, M2C_UNK, M2C_UNK);                                  /* extern */
+M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK);                      /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                               /* extern */
+M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK);                           /* extern */
 M2C_UNK osCreateThread(M2C_UNK *, M2C_UNK, void (*)(), s32 *, M2C_UNK *, s32); /* extern */
-s32 osGetThreadPri(M2C_UNK);                         /* extern */
-M2C_UNK osSetThreadPri(M2C_UNK, s32);                /* extern */
-M2C_UNK osStartThread(M2C_UNK *);                   /* extern */
-s32 __osDisableInt();                                /* extern */
-void osReadHost();                               /* static */
+s32 osGetThreadPri(M2C_UNK);                                                   /* extern */
+M2C_UNK osSetThreadPri(M2C_UNK, s32);                                          /* extern */
+M2C_UNK osStartThread(M2C_UNK *);                                              /* extern */
+s32 __osDisableInt();                                                          /* extern */
+void osReadHost();                                                             /* static */
 extern s32 D_800AF500;
 extern M2C_UNK *D_800AF504;
 extern M2C_UNK *D_800AF508;
@@ -63,6 +63,8 @@ loop_1:
     goto loop_1;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/80090590", D_800C3B10);

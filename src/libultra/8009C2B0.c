@@ -28,7 +28,10 @@ extern s32 __osSpSetPc(u32);
 extern s32 __osSpRawStartDma(s32, u32, void *, u32);
 extern s32 __osSpDeviceBusy(void);
 
-#define _osVirtualToPhysical(ptr) if (ptr != 0) { ptr = (void *)osVirtualToPhysical(ptr); }
+#define _osVirtualToPhysical(ptr)                                                                                      \
+    if (ptr != 0) {                                                                                                    \
+        ptr = (void *)osVirtualToPhysical(ptr);                                                                        \
+    }
 
 static __inline__ SpLTask *_VirtualToPhysicalTask(SpLTask *intp) {
     SpLTask *tp = &D_800CDF80;
@@ -72,4 +75,6 @@ void osSpTaskStartGo(void) {
     __osSpSetStatus(0x125);
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

@@ -32,11 +32,8 @@ static __inline__ void guMtxF2L_i(float mf[4][4], s32 *m) {
     }
 }
 
-
-
-
-f32 sinf(f32);                             /* extern */
-f32 cosf(f32);                             /* extern */
+f32 sinf(f32); /* extern */
+f32 cosf(f32); /* extern */
 extern f64 D_800C3DC8;
 
 void guMtxF2L(float mf[4][4], s32 *m) {
@@ -94,6 +91,7 @@ void guMtxIdent(s32 *m) {
     guMtxF2L_i(mf, m);
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -110,6 +108,7 @@ __asm__(
     ".double 131072\n"
     ".section .text\n"
 );
+// clang-format on
 
 void guPerspectiveF(float mf[4][4], u16 *perspNorm, float fovy, float aspect, float near, float far, float scale) {
     float cot;
@@ -140,6 +139,7 @@ void guPerspectiveF(float mf[4][4], u16 *perspNorm, float fovy, float aspect, fl
     }
 }
 
+// clang-format off
 __asm__(
     ".section .rodata
 "
@@ -170,8 +170,10 @@ __asm__(
     ".section .text
 "
 );
+// clang-format on
 
-static __inline__ void guPerspectiveF_i(float mf[4][4], u16 *perspNorm, float fovy, float aspect, float near, float far, float scale) {
+static __inline__ void guPerspectiveF_i(float mf[4][4], u16 *perspNorm, float fovy, float aspect, float near, float far,
+                                        float scale) {
     float cot;
     s32 i, j;
     guMtxIdentF(mf);
@@ -198,17 +200,18 @@ static __inline__ void guPerspectiveF_i(float mf[4][4], u16 *perspNorm, float fo
             }
         }
     }
-    }
+}
 void guPerspective(s32 *m, u16 *perspNorm, float fovy, float aspect, float near, float far, float scale) {
     float mf[4][4];
     guPerspectiveF_i(mf, perspNorm, fovy, aspect, near, far, scale);
     guMtxF2L(mf, m);
 }
 
-
 /* sinf's P[0], which the original places in this unit's rodata */
+// clang-format off
 __asm__(".section .rodata
 .align 3
 .double 1
 .section .text
 ");
+// clang-format on

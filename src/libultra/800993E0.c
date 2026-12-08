@@ -1,6 +1,18 @@
 #include "common.h"
-typedef struct { u8 dummy; u8 txsize; u8 rxsize; u8 cmd; u8 addrh; u8 addrl; u8 data[32]; u8 datacrc; } RamFmt;
-typedef struct { u32 ramarray[15]; u32 pifstatus; } PifRamL;
+typedef struct {
+    u8 dummy;
+    u8 txsize;
+    u8 rxsize;
+    u8 cmd;
+    u8 addrh;
+    u8 addrl;
+    u8 data[32];
+    u8 datacrc;
+} RamFmt;
+typedef struct {
+    u32 ramarray[15];
+    u32 pifstatus;
+} PifRamL;
 extern PifRamL __osPfsPifRam;
 extern u8 __osContLastCmd;
 extern s32 __osPfsLastChannel;
@@ -64,6 +76,8 @@ s32 __osContRamWrite(void *mq, s32 channel, u16 address, u8 *buffer, s32 force) 
     __osSiRelAccess();
     return ret;
 }
+// clang-format off
 __asm__(".section .text
 .space 0x60
 ");
+// clang-format on

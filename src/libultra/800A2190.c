@@ -1,7 +1,15 @@
 #include "common.h"
 extern f64 __math_error(s32, char *, f64, f64, f64);
-typedef union { f64 d; struct { u32 hi, lo; } w; } DblU;
-typedef union { f32 f; u32 i; } FltU;
+typedef union {
+    f64 d;
+    struct {
+        u32 hi, lo;
+    } w;
+} DblU;
+typedef union {
+    f32 f;
+    u32 i;
+} FltU;
 f64 sqrt(f64 x) {
     DblU u;
     DblU y;

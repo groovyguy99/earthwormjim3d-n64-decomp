@@ -7,7 +7,16 @@ typedef struct AmDmaBuf {
     u32 startAddr;
     u8 *ptr;
 } AmDmaBuf;
-typedef struct { u16 type; u8 pri; u8 status; void *retQueue; void *dramAddr; u32 devAddr; u32 size; void *piHandle; } AmIoMsg;
+typedef struct {
+    u16 type;
+    u8 pri;
+    u8 status;
+    void *retQueue;
+    void *dramAddr;
+    u32 devAddr;
+    u32 size;
+    void *piHandle;
+} AmIoMsg;
 extern AmDmaBuf *D_800CB3E0;
 extern AmDmaBuf *D_800CB3E4;
 extern AmIoMsg *D_800CB3EC;
@@ -85,7 +94,11 @@ void *amDmaFrameReset(void) {
     return __amDmaCallback;
 }
 
-typedef struct { u8 pad[0xC]; u32 base; u32 ptr; } AmDmaSeg;
+typedef struct {
+    u8 pad[0xC];
+    u32 base;
+    u32 ptr;
+} AmDmaSeg;
 extern u32 D_800D9C50;
 extern u32 D_800D9C54;
 extern u32 stream_dma_callback(u16);

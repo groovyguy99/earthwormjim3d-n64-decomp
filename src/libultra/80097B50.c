@@ -62,4 +62,6 @@ s32 osGetThreadPri(void *arg0) {
     return M2C_FIELD(var_a0, s32 *, 4);
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

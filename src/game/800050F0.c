@@ -1,12 +1,12 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-void *model_table_lookup(u16);                           /* extern */
-M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
+void *model_table_lookup(u16);                                         /* extern */
+M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                             /* extern */
 M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *); /* extern */
-u16 gfx_get_letterbox();                                /* static */
+M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);                                 /* extern */
+M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern */
+u16 gfx_get_letterbox();                                               /* static */
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern void *D_800AF154;
@@ -50,13 +50,20 @@ void gfx_set_fill_border(Gfx **pg) {
     *pg = g;
 }
 
-typedef struct { f32 m[4][4]; } FduM;
-typedef struct { u32 w0, w1; } FduG;
-typedef struct { s32 v; } FduZ;
-typedef struct { u16 v; } FduH;
+typedef struct {
+    f32 m[4][4];
+} FduM;
+typedef struct {
+    u32 w0, w1;
+} FduG;
+typedef struct {
+    s32 v;
+} FduZ;
+typedef struct {
+    u16 v;
+} FduH;
 
-void fog_draw_update(FduG **gp)
-{
+void fog_draw_update(FduG **gp) {
     FduG *g;
     u8 *gl;
     f32 f, t;
@@ -66,43 +73,77 @@ void fog_draw_update(FduG **gp)
     if (gfx_get_letterbox()) {
         s32 *st = &D_800C43D0;
         if (*st != 2) {
-            if (++D_800C43D6 >= D_800C43D4) *st = 0;
+            if (++D_800C43D6 >= D_800C43D4) {
+                *st = 0;
+            }
         }
         g = *gp;
         gl = D_800AF154;
-        { FduG *_g = g++; _g->w0 = 0xEE000000; _g->w1 = 0x7FE00000; }
-        { FduG *_g = g++; _g->w0 = 0xFB000000; _g->w1 = (gl[0x304] << 24) | (gl[0x305] << 16) | (gl[0x306] << 8) | 0xFF; }
+        {
+            FduG *_g = g++;
+            _g->w0 = 0xEE000000;
+            _g->w1 = 0x7FE00000;
+        }
+        {
+            FduG *_g = g++;
+            _g->w0 = 0xFB000000;
+            _g->w1 = (gl[0x304] << 24) | (gl[0x305] << 16) | (gl[0x306] << 8) | 0xFF;
+        }
         ((FduZ *)&D_800C43C0)->v = 0;
         ((FduZ *)&D_800C43C4)->v = 0;
         if (((FduH *)&D_800C43D8)->v == 0x480F) {
             f = 100.0f;
         } else {
             f = 100.0f;
-            if (*(u16 *)(gl + 0x168) == 0) f = 175.0f;
+            if (*(u16 *)(gl + 0x168) == 0) {
+                f = 175.0f;
+            }
         }
         {
-        f32 *p = &D_800C43C8;
-        *p = -f;
-        mtxf_mul(p - 14, p - 30, p - 14);
-        m = *(FduM *)(p - 14);
+            f32 *p = &D_800C43C8;
+            *p = -f;
+            mtxf_mul(p - 14, p - 30, p - 14);
+            m = *(FduM *)(p - 14);
         }
         if (D_800C43D0 == 2) {
             t = (f32)D_800C43D6 / (f32)D_800C43D4;
         } else {
             t = (f32)(D_800C43D4 - D_800C43D6) / (f32)D_800C43D4;
         }
-        m.m[0][0] *= t; m.m[0][1] *= t; m.m[0][2] *= t;
-        m.m[1][0] *= t; m.m[1][1] *= t; m.m[1][2] *= t;
-        m.m[2][0] *= t; m.m[2][1] *= t; m.m[2][2] *= t;
+        m.m[0][0] *= t;
+        m.m[0][1] *= t;
+        m.m[0][2] *= t;
+        m.m[1][0] *= t;
+        m.m[1][1] *= t;
+        m.m[1][2] *= t;
+        m.m[2][0] *= t;
+        m.m[2][1] *= t;
+        m.m[2][2] *= t;
         ((void (*)(void *, void *))guMtxF2L)(&m, &D_800C4310);
         md = model_table_lookup(D_800C43D8);
-        if (*(void **)(md + 0xC) == NULL) model_load(D_800C43D8, 0, 9);
-        { FduG *_g = g++; _g->w0 = 0x1020040; _g->w1 = (u32)&D_C4310; }
-        { FduG *_g = g++; _g->w0 = 0x6000000; _g->w1 = *(u32 *)(*(u8 **)(md + 0xC) + 8); }
-        { FduG *_g = g++; _g->w0 = 0xB9000201; _g->w1 = 0; }
+        if (*(void **)(md + 0xC) == NULL) {
+            model_load(D_800C43D8, 0, 9);
+        }
+        {
+            FduG *_g = g++;
+            _g->w0 = 0x1020040;
+            _g->w1 = (u32)&D_C4310;
+        }
+        {
+            FduG *_g = g++;
+            _g->w0 = 0x6000000;
+            _g->w1 = *(u32 *)(*(u8 **)(md + 0xC) + 8);
+        }
+        {
+            FduG *_g = g++;
+            _g->w0 = 0xB9000201;
+            _g->w1 = 0;
+        }
         *gp = g;
         if (D_800C43D0 == 2) {
-            if (++D_800C43D6 >= D_800C43D4) D_800C43D0 = 0;
+            if (++D_800C43D6 >= D_800C43D4) {
+                D_800C43D0 = 0;
+            }
         }
     }
 }
@@ -113,96 +154,110 @@ u16 gfx_get_letterbox(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/800050F0", D_800BF6F0);
 
-typedef struct { f32 m[16]; } CasM;
+typedef struct {
+    f32 m[16];
+} CasM;
 void camera_apply_shake(u16 a0, s32 on, s32 mode) {
     CasM m = *(CasM *)&D_800BF6F0;
     if (on != 0) {
         switch (mode) {
-        case 0:
-            switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
-            case 10: case 11: case 13: case 14:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x4807;
-                break;
-            case 3:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
-                D_800C43D8 = 0x4801;
-                break;
-            case 0: case 1: case 2: case 4: case 5: case 6: case 7: case 8: case 9: case 12:
-            default:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
-                D_800C43D8 = 0x480B;
-                break;
-            }
-            break;
-        case 1:
-            switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
             case 0:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
-                D_800C43D8 = 0x480B;
+                switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
+                    case 10:
+                    case 11:
+                    case 13:
+                    case 14:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x4807;
+                        break;
+                    case 3:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
+                        D_800C43D8 = 0x4801;
+                        break;
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 12:
+                    default:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480B;
+                        break;
+                }
                 break;
             case 1:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
+                switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
+                    case 0:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480B;
+                        break;
+                    case 1:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 2:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 3:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 4:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 5:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 6:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 7:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 8:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 9:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 10:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 11:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 12:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 13:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    case 14:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                    default:
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        D_800C43D8 = 0x480F;
+                        break;
+                }
                 break;
-            case 2:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 3:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 4:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 5:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 6:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 7:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 8:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 9:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 10:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 11:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 12:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 13:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            case 14:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            default:
-                ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                D_800C43D8 = 0x480F;
-                break;
-            }
-            break;
         }
         *(CasM *)&D_800C4390 = m;
         D_800C43D4 = a0;

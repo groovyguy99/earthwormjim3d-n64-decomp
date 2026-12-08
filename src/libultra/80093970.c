@@ -3,7 +3,17 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u32 input; u32 output; u16 ffcoef; u16 fbcoef; u16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; } ALDelayR;
+typedef struct {
+    u32 input;
+    u32 output;
+    u16 ffcoef;
+    u16 fbcoef;
+    u16 gain;
+    f32 rsinc;
+    f32 rsval;
+    s32 rsdelta;
+    f32 rsgain;
+} ALDelayR;
 extern const f64 D_800C3D58, D_800C3D60, D_800C3D68;
 s32 osVirtualToPhysical(void *);
 extern void *D_800AF810;
@@ -12,10 +22,36 @@ Acmd *_saveBuffer();
 Acmd *_loadBuffer();
 Acmd *_loadOutputBuffer();
 Acmd *_filterBuffer();
-typedef struct { s16 fc; } ALLowPassP;
-typedef struct { u32 input; u32 output; s16 ffcoef; s16 fbcoef; s16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; ALLowPassP *lp; void *rs; } ALDelayP;
-typedef struct { ALFilter filter; s16 *base; s16 *input; s32 length; ALDelayP *delay; u8 section_count; } ALFxP;
-#define SWAP(in, out) { s16 t = out; out = in; in = t; }
+typedef struct {
+    s16 fc;
+} ALLowPassP;
+typedef struct {
+    u32 input;
+    u32 output;
+    s16 ffcoef;
+    s16 fbcoef;
+    s16 gain;
+    f32 rsinc;
+    f32 rsval;
+    s32 rsdelta;
+    f32 rsgain;
+    ALLowPassP *lp;
+    void *rs;
+} ALDelayP;
+typedef struct {
+    ALFilter filter;
+    s16 *base;
+    s16 *input;
+    s32 length;
+    ALDelayP *delay;
+    u8 section_count;
+} ALFxP;
+#define SWAP(in, out)                                                                                                  \
+    {                                                                                                                  \
+        s16 t = out;                                                                                                   \
+        out = in;                                                                                                      \
+        in = t;                                                                                                        \
+    }
 Acmd *alFxPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALFxP *r = (ALFxP *)filter;
@@ -79,9 +115,26 @@ s32 alFxParam(s32 *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-typedef struct { s16 fc; } ALLowPassH;
-typedef struct { u32 input; u32 output; s16 ffcoef; s16 fbcoef; s16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; ALLowPassH *lp; void *rs; } ALDelayH;
-typedef struct { u8 pad[0x20]; ALDelayH *delay; } ALFxH;
+typedef struct {
+    s16 fc;
+} ALLowPassH;
+typedef struct {
+    u32 input;
+    u32 output;
+    s16 ffcoef;
+    s16 fbcoef;
+    s16 gain;
+    f32 rsinc;
+    f32 rsval;
+    s32 rsdelta;
+    f32 rsgain;
+    ALLowPassH *lp;
+    void *rs;
+} ALDelayH;
+typedef struct {
+    u8 pad[0x20];
+    ALDelayH *delay;
+} ALFxH;
 extern void init_lpfilter(void *);
 s32 alFxParamHdl(void *filter, s32 paramID, void *param) {
     ALFxH *f = (ALFxH *)filter;
@@ -89,43 +142,69 @@ s32 alFxParamHdl(void *filter, s32 paramID, void *param) {
     s32 s = (paramID - 2) / 8;
     s32 val = *(s32 *)param;
     switch (p) {
-    case 0:
-        f->delay[s].input = (u32)val & 0xFFFFFFF8;
-        break;
-    case 1:
-        f->delay[s].output = (u32)val & 0xFFFFFFF8;
-        break;
-    case 3:
-        f->delay[s].ffcoef = (s16)val;
-        break;
-    case 2:
-        f->delay[s].fbcoef = (s16)val;
-        break;
-    case 4:
-        f->delay[s].gain = (s16)val;
-        break;
-    case 5:
-        f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / *(s32 *)((u8 *)D_800AF810 + 0x44);
-        break;
-    case 6:
-        f->delay[s].rsgain = (((f32)val) / 173123.404906676005) * (f->delay[s].output - f->delay[s].input);
-        break;
-    case 7:
-        if (f->delay[s].lp) {
-            f->delay[s].lp->fc = (s16)val;
-            init_lpfilter(f->delay[s].lp);
-        }
-        break;
+        case 0:
+            f->delay[s].input = (u32)val & 0xFFFFFFF8;
+            break;
+        case 1:
+            f->delay[s].output = (u32)val & 0xFFFFFFF8;
+            break;
+        case 3:
+            f->delay[s].ffcoef = (s16)val;
+            break;
+        case 2:
+            f->delay[s].fbcoef = (s16)val;
+            break;
+        case 4:
+            f->delay[s].gain = (s16)val;
+            break;
+        case 5:
+            f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / *(s32 *)((u8 *)D_800AF810 + 0x44);
+            break;
+        case 6:
+            f->delay[s].rsgain = (((f32)val) / 173123.404906676005) * (f->delay[s].output - f->delay[s].input);
+            break;
+        case 7:
+            if (f->delay[s].lp) {
+                f->delay[s].lp->fc = (s16)val;
+                init_lpfilter(f->delay[s].lp);
+            }
+            break;
     }
     return 0;
 }
 
-typedef struct { ALFilter filter; s16 *base; s16 *input; s32 length; } ALFxL;
+typedef struct {
+    ALFilter filter;
+    s16 *base;
+    s16 *input;
+    s32 length;
+} ALFxL;
 f32 _doModFunc(ALDelayR *, s32);
 Acmd *_loadBuffer(ALFxL *, s16 *, s32, s32, Acmd *);
-typedef struct { ALFilter filter; void *state; f32 ratio; s32 upitch; f32 delta; s32 first; } ALResamplerL;
-typedef struct { u32 input; u32 output; u16 ffcoef; u16 fbcoef; u16 gain; f32 rsinc; f32 rsval; s32 rsdelta; f32 rsgain; void *lp; ALResamplerL *rs; } ALDelayL;
+typedef struct {
+    ALFilter filter;
+    void *state;
+    f32 ratio;
+    s32 upitch;
+    f32 delta;
+    s32 first;
+} ALResamplerL;
+typedef struct {
+    u32 input;
+    u32 output;
+    u16 ffcoef;
+    u16 fbcoef;
+    u16 gain;
+    f32 rsinc;
+    f32 rsval;
+    s32 rsdelta;
+    f32 rsgain;
+    void *lp;
+    ALResamplerL *rs;
+} ALDelayL;
+// clang-format off
 __asm__(".section .rodata\n.align 3\n.globl D_800C3D50\nD_800C3D50:\n.double 1\n.section .text\n");
+// clang-format on
 extern const f64 D_800C3D50;
 Acmd *_loadOutputBuffer(ALFxL *r, ALDelayL *d, s32 buff, s32 incount, Acmd *p) {
     Acmd *ptr = p;
@@ -157,7 +236,6 @@ Acmd *_loadOutputBuffer(ALFxL *r, ALDelayL *d, s32 buff, s32 incount, Acmd *p) {
     }
     return ptr;
 }
-
 
 Acmd *_loadBuffer(ALFxL *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p) {
     Acmd *ptr = p;
@@ -207,7 +285,16 @@ Acmd *_saveBuffer(ALFxL *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p) {
     return ptr;
 }
 
-typedef struct { s16 fc; s16 fgain; union { s16 fccoef[16]; s64 force_aligned; } fcvec; void *fstate; s32 first; } ALLowPassL;
+typedef struct {
+    s16 fc;
+    s16 fgain;
+    union {
+        s16 fccoef[16];
+        s64 force_aligned;
+    } fcvec;
+    void *fstate;
+    s32 first;
+} ALLowPassL;
 Acmd *_filterBuffer(ALLowPassL *lp, s32 buff, s32 count, Acmd *p) {
     Acmd *ptr = p;
     aSetBuffer(ptr++, 0, buff, buff, count << 1);
@@ -217,6 +304,7 @@ Acmd *_filterBuffer(ALLowPassL *lp, s32 buff, s32 count, Acmd *p) {
     return ptr;
 }
 
+// clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 3\n"
@@ -233,6 +321,7 @@ __asm__(
     ".double 1\n"
     ".section .text\n"
 );
+// clang-format on
 
 f32 _doModFunc(ALDelayR *d, s32 count) {
     f32 val;

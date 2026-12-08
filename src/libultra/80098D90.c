@@ -1,8 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK __osRestoreInt(s32);                        /* extern */
-s32 __osDisableInt();                                /* extern */
+M2C_UNK __osRestoreInt(s32); /* extern */
+s32 __osDisableInt();        /* extern */
 extern u16 *__osViNext;
 
 void osViBlack(s32 arg0) {

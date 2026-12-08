@@ -2,25 +2,42 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u8 pad[0x11C]; u16 nframes; u16 p; u8 *frames; } AnimDefB;
+typedef struct {
+    u8 pad[0x11C];
+    u16 nframes;
+    u16 p;
+    u8 *frames;
+} AnimDefB;
 
-typedef struct { u8 pad[4]; u16 x4; u8 pad2[0x124 - 6]; } AiAnimE;
-typedef struct { u8 pad[0xD8]; AiAnimE *anims; u8 pad2[0x13A - 0xDC]; u16 cur; u16 frame; u8 pad3[2]; u8 count; } AiObjA;
-M2C_UNK char_anim_load();                            /* extern */
-M2C_UNK char_anim_dma_load(s32);                         /* extern */
-M2C_UNK char_anim_blend(s32, u16, u16, s32);          /* extern */
-M2C_UNK char_anim_display(void **, void *, f32, M2C_UNK); /* extern */
-s32 mtx_get_elem(void *, M2C_UNK);                 /* extern */
-M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);        /* extern */
-void *heap_reserve(s32, u8 *);                     /* extern */
+typedef struct {
+    u8 pad[4];
+    u16 x4;
+    u8 pad2[0x124 - 6];
+} AiAnimE;
+typedef struct {
+    u8 pad[0xD8];
+    AiAnimE *anims;
+    u8 pad2[0x13A - 0xDC];
+    u16 cur;
+    u16 frame;
+    u8 pad3[2];
+    u8 count;
+} AiObjA;
+M2C_UNK char_anim_load();                                                          /* extern */
+M2C_UNK char_anim_dma_load(s32);                                                   /* extern */
+M2C_UNK char_anim_blend(s32, u16, u16, s32);                                       /* extern */
+M2C_UNK char_anim_display(void **, void *, f32, M2C_UNK);                          /* extern */
+s32 mtx_get_elem(void *, M2C_UNK);                                                 /* extern */
+M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);                                        /* extern */
+void *heap_reserve(s32, u8 *);                                                     /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
-M2C_UNK osInvalDCache(void *, M2C_UNK);             /* extern */
-M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *); /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-f64 sqrt(f64);           /* extern */
-void char_anim_load_all(s32 arg0);                       /* static */
-s32 char_anim_update_bones(void *arg0);                      /* static */
+M2C_UNK osInvalDCache(void *, M2C_UNK);                                            /* extern */
+M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *);                          /* extern */
+M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                   /* extern */
+M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);                                         /* extern */
+f64 sqrt(f64);                                                                     /* extern */
+void char_anim_load_all(s32 arg0);                                                 /* static */
+s32 char_anim_update_bones(void *arg0);                                            /* static */
 extern M2C_UNK D_13D50;
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
@@ -70,105 +87,104 @@ void char_anim_load_all(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_draw);
 
-typedef struct { s16 x, y, z; s16 pad[5]; } CubRec;
-typedef struct { u16 n; u8 p[0x32]; CubRec *recs; u8 p2[0x28]; } CubRow;
-typedef struct { u8 p[0x18]; f32 f18; u8 p2[0x124 - 0x1C]; } CubAnim;
-typedef union { f32 f; u16 h[2]; } CubU;
+typedef struct {
+    s16 x, y, z;
+    s16 pad[5];
+} CubRec;
+typedef struct {
+    u16 n;
+    u8 p[0x32];
+    CubRec *recs;
+    u8 p2[0x28];
+} CubRow;
+typedef struct {
+    u8 p[0x18];
+    f32 f18;
+    u8 p2[0x124 - 0x1C];
+} CubAnim;
+typedef union {
+    f32 f;
+    u16 h[2];
+} CubU;
 extern CubRow D_800BD2D0_cub[] __asm__("D_800BD2D0");
-#define CUB_DIV8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
-s32 char_anim_update_bones(void *arg0)
-{
-  u8 *o = arg0;
-  f32 mx[3];
-  f32 mn[3];
-  CubU v[3];
-  u16 a = *((u16 *) (o + 0x13A));
-  u16 b = *((u16 *) (o + 0x13C));
-  f32 *new_var;
-  s32 i;
-  s32 row;
-  f32 d;
-  if ((*((f32 *) (o + 0x124))) == 0.0f)
-  {
-    char_anim_blend(*((s32 *) ((*((u8 **) (o + 0xD8))) + 0x1120)), a, b, *((s32 *) (o + 0x12C)));
-    row = *((s32 *) ((*((u8 **) (o + 0xD8))) + 0x1120));
-    for (i = 0; i < D_800BD2D0_cub[row].n; i++)
-    {
-      v[0].f = D_800BD2D0_cub[row].recs[i].x;
-      v[1].f = D_800BD2D0_cub[row].recs[i].y;
-      v[2].f = D_800BD2D0_cub[row].recs[i].z;
-      if (v[0].f != 0.0f)
-      {
-        u16 t_ = v[0].h[0];
-        v[0].h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
-      }
-      ;
-      if (v[1].f != 0.0f)
-      {
-        u16 t_ = v[1].h[0];
-        v[1].h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
-      }
-      ;
-      if (v[2].f != 0.0f)
-      {
-        u16 t_ = v[2].h[0];
-        v[2].h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
-      }
-      ;
-      if (i == 0)
-      {
-        mx[0] = v[0].f;
-        mx[1] = v[1].f;
-        mx[2] = v[2].f;
-        mn[0] = v[0].f;
-        mn[1] = v[1].f;
-        mn[2] = v[2].f;
-      }
-      else
-      {
-        if (mx[0] < v[0].f)
-        {
-          mx[0] = v[0].f;
-        }
-        if (mx[1] < v[1].f)
-        {
-          mx[1] = v[1].f;
-        }
-        if (mx[2] < v[2].f)
-        {
-          mx[2] = v[2].f;
-        }
-        if (v[0].f < mn[0])
-        {
-          mn[0] = v[0].f;
-        }
-        if (v[1].f < mn[1])
-        {
-          mn[1] = v[1].f;
-        }
-        if (v[2].f < mn[2])
-        {
-          mn[2] = v[2].f;
-        }
-      }
+#define CUB_DIV8(x)                                                                                                    \
+    if ((x).f != 0.0f) {                                                                                               \
+        u16 t_ = (x).h[0];                                                                                             \
+        (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
+s32 char_anim_update_bones(void *arg0) {
+    u8 *o = arg0;
+    f32 mx[3];
+    f32 mn[3];
+    CubU v[3];
+    u16 a = *((u16 *)(o + 0x13A));
+    u16 b = *((u16 *)(o + 0x13C));
+    f32 *new_var;
+    s32 i;
+    s32 row;
+    f32 d;
+    if ((*((f32 *)(o + 0x124))) == 0.0f) {
+        char_anim_blend(*((s32 *)((*((u8 **)(o + 0xD8))) + 0x1120)), a, b, *((s32 *)(o + 0x12C)));
+        row = *((s32 *)((*((u8 **)(o + 0xD8))) + 0x1120));
+        for (i = 0; i < D_800BD2D0_cub[row].n; i++) {
+            v[0].f = D_800BD2D0_cub[row].recs[i].x;
+            v[1].f = D_800BD2D0_cub[row].recs[i].y;
+            v[2].f = D_800BD2D0_cub[row].recs[i].z;
+            if (v[0].f != 0.0f) {
+                u16 t_ = v[0].h[0];
+                v[0].h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+            };
+            if (v[1].f != 0.0f) {
+                u16 t_ = v[1].h[0];
+                v[1].h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+            };
+            if (v[2].f != 0.0f) {
+                u16 t_ = v[2].h[0];
+                v[2].h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+            };
+            if (i == 0) {
+                mx[0] = v[0].f;
+                mx[1] = v[1].f;
+                mx[2] = v[2].f;
+                mn[0] = v[0].f;
+                mn[1] = v[1].f;
+                mn[2] = v[2].f;
+            } else {
+                if (mx[0] < v[0].f) {
+                    mx[0] = v[0].f;
+                }
+                if (mx[1] < v[1].f) {
+                    mx[1] = v[1].f;
+                }
+                if (mx[2] < v[2].f) {
+                    mx[2] = v[2].f;
+                }
+                if (v[0].f < mn[0]) {
+                    mn[0] = v[0].f;
+                }
+                if (v[1].f < mn[1]) {
+                    mn[1] = v[1].f;
+                }
+                if (v[2].f < mn[2]) {
+                    mn[2] = v[2].f;
+                }
+            }
+        }
 
-    d = mx[0] - mn[0];
-    if (d < (mx[2] - mn[2]))
-    {
-      d = mx[2] - mn[2];
+        d = mx[0] - mn[0];
+        if (d < (mx[2] - mn[2])) {
+            d = mx[2] - mn[2];
+        }
+        *((f32 *)(o + 0x124)) = d / 4.0f;
+        *((f32 *)((*((u8 **)(o + 0x130))) + 0x50)) = mn[1];
+        *((f32 *)((*((u8 **)(o + 0x130))) + 0x54)) = mx[1];
     }
-    *((f32 *) (o + 0x124)) = d / 4.0f;
-    *((f32 *) ((*((u8 **) (o + 0x130))) + 0x50)) = mn[1];
-    *((f32 *) ((*((u8 **) (o + 0x130))) + 0x54)) = mx[1];
-  }
-  {
-    CubAnim *an = *((CubAnim **) (o + 0xD8));
-    new_var = &an[a].f18;
-    *((f32 *) (o + 0xD4)) = *new_var;
-  }
-  ;
-  return 1;
+    {
+        CubAnim *an = *((CubAnim **)(o + 0xD8));
+        new_var = &an[a].f18;
+        *((f32 *)(o + 0xD4)) = *new_var;
+    };
+    return 1;
 }
 
 s32 char_anim_stub(u8 *o) {
@@ -212,18 +228,24 @@ s32 char_anim_nop(void) {
 }
 
 s32 char_anim_lerp(void *arg0) {
-    M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
-    M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB8) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
+    M2C_FIELD(arg0, f32 *, 0xB0) =
+        (f32)(((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) /
+              6.0f);
+    M2C_FIELD(arg0, f32 *, 0xB8) =
+        (f32)(((M2C_FIELD(arg0, f32 *, 0xB8) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4))) /
+              6.0f);
     return 1;
 }
 
 void char_anim_get_frame(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = arg1;
-    M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) * arg1);
-    M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
+    M2C_FIELD(arg0, f32 *, 0xB0) = (f32)(M2C_FIELD(arg0, f32 *, 0x80) * arg1);
+    M2C_FIELD(arg0, f32 *, 0xB8) = (f32)(M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
 }
 
-typedef struct { f32 x, y, z; } V3C;
+typedef struct {
+    f32 x, y, z;
+} V3C;
 void vec3_rotate_toward(V3C up, V3C fwd, f32 *dst, f32 *src, s32 n);
 void char_anim_align(u8 *o) {
     f32 *f = (f32 *)o;
@@ -245,16 +267,41 @@ s32 char_shadow_nop(void) {
     return 1;
 }
 
-typedef struct { u8 count; u8 p1[3]; s16 base; u8 p6[0xE]; u8 *data; } BoneEnt;
-typedef struct { u16 nrec; u8 p2[0x36]; BoneEnt *tbl; u8 p3C[0x24]; } BoneRow;
+typedef struct {
+    u8 count;
+    u8 p1[3];
+    s16 base;
+    u8 p6[0xE];
+    u8 *data;
+} BoneEnt;
+typedef struct {
+    u16 nrec;
+    u8 p2[0x36];
+    BoneEnt *tbl;
+    u8 p3C[0x24];
+} BoneRow;
 extern BoneRow D_800BD2D0[];
-typedef struct { f32 m[16]; } M16;
+typedef struct {
+    f32 m[16];
+} M16;
 extern M16 D_800AF1C0;
 void *heap_reserve_aligned(s32);
 void vec3_normalize(f32 *);
 typedef struct {
-    u8 p0[0x40]; M16 mtx; f32 fwd[3]; u8 p8C[0xC]; f32 up[3]; u8 pA4[8]; f32 scale; u8 pB0[0x28];
-    u8 *owner; u8 pDC[0x50]; f32 f12C; u8 p130[0xA]; u16 anim; u8 p13C[0x1C];
+    u8 p0[0x40];
+    M16 mtx;
+    f32 fwd[3];
+    u8 p8C[0xC];
+    f32 up[3];
+    u8 pA4[8];
+    f32 scale;
+    u8 pB0[0x28];
+    u8 *owner;
+    u8 pDC[0x50];
+    f32 f12C;
+    u8 p130[0xA];
+    u16 anim;
+    u8 p13C[0x1C];
 } CharShadow;
 CharShadow *char_shadow_alloc_a(u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
@@ -362,4 +409,6 @@ void cheat_flags_init(void) {
     D_800E0232 = 0;
 }
 
+// clang-format off
 asm(".balign 16");
+// clang-format on

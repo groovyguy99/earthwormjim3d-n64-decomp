@@ -2,58 +2,81 @@
 
 #include "m2c_macros.h"
 
-typedef struct { u16 type; u8 status; u8 err; } ContStat;
+typedef struct {
+    u16 type;
+    u8 status;
+    u8 err;
+} ContStat;
 
-f32 prof_update(u32 arg0);                        /* static */
+f32 prof_update(u32 arg0); /* static */
 
-typedef struct { u8 active; u8 pad[7]; u64 start; u64 total; s32 tag; u8 pad2[4]; } ProfSlot;
+typedef struct {
+    u8 active;
+    u8 pad[7];
+    u64 start;
+    u64 total;
+    s32 tag;
+    u8 pad2[4];
+} ProfSlot;
 extern ProfSlot D_800D3F98[];
 extern u64 osGetTime(void);
-s32 gfx_get_letterbox(void *);                          /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 dialog_handle_input(void *);                          /* extern */
-M2C_UNK player_handle_input(void *, s32 *, s32);          /* extern */
-M2C_UNK player_land(void *);                      /* extern */
-M2C_UNK player_get_input_dir(void *);                      /* extern */
-M2C_UNK player_aim_update(void *);                      /* extern */
-M2C_UNK player_start_jump(void *, s32);                 /* extern */
-M2C_UNK player_start_double_jump(void *);                      /* extern */
-M2C_UNK player_start_crouch(void *);                      /* extern */
-M2C_UNK player_start_whip(void *);                      /* extern */
-M2C_UNK player_bounce_input(void *, f32, f32);            /* extern */
-s32 player_start_helicopter(void *, M2C_UNK);                 /* extern */
-M2C_UNK player_cycle_weapon(void *);                      /* extern */
-M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32); /* extern */
-M2C_UNK debug_menu_update(s32);                         /* extern */
+s32 gfx_get_letterbox(void *);                                               /* extern */
+M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);                       /* extern */
+s32 dialog_handle_input(void *);                                             /* extern */
+M2C_UNK player_handle_input(void *, s32 *, s32);                             /* extern */
+M2C_UNK player_land(void *);                                                 /* extern */
+M2C_UNK player_get_input_dir(void *);                                        /* extern */
+M2C_UNK player_aim_update(void *);                                           /* extern */
+M2C_UNK player_start_jump(void *, s32);                                      /* extern */
+M2C_UNK player_start_double_jump(void *);                                    /* extern */
+M2C_UNK player_start_crouch(void *);                                         /* extern */
+M2C_UNK player_start_whip(void *);                                           /* extern */
+M2C_UNK player_bounce_input(void *, f32, f32);                               /* extern */
+s32 player_start_helicopter(void *, M2C_UNK);                                /* extern */
+M2C_UNK player_cycle_weapon(void *);                                         /* extern */
+M2C_UNK player_camera_update(f32, f32, f32, void *);                         /* extern */
+M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                    /* extern */
+M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                    /* extern */
+M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32);                        /* extern */
+M2C_UNK debug_menu_update(s32);                                              /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
-M2C_UNK osInvalDCache(s32, M2C_UNK);                /* extern */
-M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);   /* extern */
-M2C_UNK osContGetReadData(u8 *);                        /* extern */
-M2C_UNK osContInit(M2C_UNK *, u8 *, M2C_UNK *);  /* extern */
-M2C_UNK osContSetCh(s32);                         /* extern */
+M2C_UNK osInvalDCache(s32, M2C_UNK);                                         /* extern */
+M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);                      /* extern */
+M2C_UNK osContGetReadData(u8 *);                                             /* extern */
+M2C_UNK osContInit(M2C_UNK *, u8 *, M2C_UNK *);                              /* extern */
+M2C_UNK osContSetCh(s32);                                                    /* extern */
 f32 sqrtf(f32);
-s32 strlen(M2C_UNK *);                       /* extern */
+s32 strlen(M2C_UNK *);                           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);      /* extern */
 s32 osRecvMesg(M2C_UNK *, s32 *, M2C_UNK);       /* extern */
 f64 ceil(f64);
-f64 floor(f64);                             /* extern */
-M2C_UNK itoa(s32, s8 *, M2C_UNK);          /* extern */
-M2C_UNK memset(u8 *, M2C_UNK, M2C_UNK);      /* extern */
-s32 rand();                                /* extern */
-f64 sqrt(f64);                        /* extern */
-M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
-s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);      /* extern */
-u64 __udivdi3(s32, u32, u64, u32);              /* extern */
-f32 __floatdisf(u64, u32, s32);                   /* extern */
+f64 floor(f64);                           /* extern */
+M2C_UNK itoa(s32, s8 *, M2C_UNK);         /* extern */
+M2C_UNK memset(u8 *, M2C_UNK, M2C_UNK);   /* extern */
+s32 rand();                               /* extern */
+f64 sqrt(f64);                            /* extern */
+M2C_UNK strcat(M2C_UNK *, M2C_UNK *);     /* extern */
+s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK); /* extern */
+u64 __udivdi3(s32, u32, u64, u32);        /* extern */
+f32 __floatdisf(u64, u32, s32);           /* extern */
 void rumble_load_pattern();
 extern M2C_UNK D_64FB90;
 extern s32 D_80000300;
-typedef struct { u64 t[20]; s32 tag[20]; u16 n; u8 pad[6]; u64 start; u8 active; u8 pad2[7]; } FTFrame;
-typedef struct { u16 cur; u8 pad[6]; FTFrame f[2]; } FTState;
+typedef struct {
+    u64 t[20];
+    s32 tag[20];
+    u16 n;
+    u8 pad[6];
+    u64 start;
+    u8 active;
+    u8 pad2[7];
+} FTFrame;
+typedef struct {
+    u16 cur;
+    u8 pad[6];
+    FTFrame f[2];
+} FTState;
 extern FTState D_800AEEE0;
 extern M2C_UNK D_800AEF88;
 extern M2C_UNK D_800AEFD8;
@@ -62,7 +85,10 @@ extern M2C_UNK D_800AEFE4;
 extern M2C_UNK D_800AEFE8;
 extern f32 D_800AF0F8;
 extern s32 D_800AF0FC;
-typedef struct { u8 id; u8 pad[7]; } RumbleEnt;
+typedef struct {
+    u8 id;
+    u8 pad[7];
+} RumbleEnt;
 extern RumbleEnt D_800AF100[];
 extern M2C_UNK D_800AF104;
 extern u8 D_800AF120;
@@ -87,7 +113,13 @@ extern M2C_UNK D_800C30AC;
 extern M2C_UNK D_800C30F0;
 extern M2C_UNK D_800C3440;
 extern M2C_UNK D_800C63C0;
-typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errno; u8 pad; } OSContPadL;
+typedef struct {
+    u16 button;
+    s8 stick_x;
+    s8 stick_y;
+    u8 errno;
+    u8 pad;
+} OSContPadL;
 extern OSContPadL D_800C67D0[];
 extern u8 D_800C67E8;
 extern u8 D_800C67EE;
@@ -230,9 +262,13 @@ void frame_timer_swap(void) {
     *p = 1 - *p;
 }
 
-#define FTD_W(pkt, a, b) { Gfx *_g = (Gfx *)(pkt); _g->words.w0 = (a); _g->words.w1 = (u32)(b); }
-void frame_timer_draw(Gfx **gp)
-{
+#define FTD_W(pkt, a, b)                                                                                               \
+    {                                                                                                                  \
+        Gfx *_g = (Gfx *)(pkt);                                                                                        \
+        _g->words.w0 = (a);                                                                                            \
+        _g->words.w1 = (u32)(b);                                                                                       \
+    }
+void frame_timer_draw(Gfx **gp) {
     Gfx *g;
     s32 i;
     u32 b;
@@ -271,42 +307,43 @@ void frame_timer_draw(Gfx **gp)
                 x = (D_800AEEE0.f[buf].t[i] * 80) / 16666;
             }
             switch (c >> 24) {
-            case 0:
-                if (c == 0xFFFFFF) {
-                    lx = x + 40;
-                    rx = x + 41;
-                    y0 = 0xB9;
-                    y1 = 0xC3;
-                } else {
-                    if (alt) {
-                        y0 = 0xB5;
-                        y1 = 0xB8;
-                        alt = 0;
+                case 0:
+                    if (c == 0xFFFFFF) {
+                        lx = x + 40;
+                        rx = x + 41;
+                        y0 = 0xB9;
+                        y1 = 0xC3;
                     } else {
-                        y0 = 0xC4;
-                        y1 = 0xC7;
-                        alt = 1;
+                        if (alt) {
+                            y0 = 0xB5;
+                            y1 = 0xB8;
+                            alt = 0;
+                        } else {
+                            y0 = 0xC4;
+                            y1 = 0xC7;
+                            alt = 1;
+                        }
+                        lx = last;
+                        rx = x + 41;
+                        last = rx;
                     }
-                    lx = last;
+                    break;
+                case 1:
+                    y0 = 0xBE;
+                    y1 = 0xC3;
+                    lx = prev;
                     rx = x + 41;
-                    last = rx;
-                }
-                break;
-            case 1:
-                y0 = 0xBE;
-                y1 = 0xC3;
-                lx = prev;
-                rx = x + 41;
-                break;
-            case 2:
-                y0 = 0xB9;
-                y1 = 0xBE;
-                lx = prev;
-                rx = x + 41;
-                break;
+                    break;
+                case 2:
+                    y0 = 0xB9;
+                    y1 = 0xBE;
+                    lx = prev;
+                    rx = x + 41;
+                    break;
             }
             if (rx - lx > 0) {
-                FTD_W(g++, 0xF6000000 | ((rx & 0x3FF) << 14) | ((y1 & 0x3FF) << 2), ((lx & 0x3FF) << 14) | ((y0 & 0x3FF) << 2));
+                FTD_W(g++, 0xF6000000 | ((rx & 0x3FF) << 14) | ((y1 & 0x3FF) << 2),
+                      ((lx & 0x3FF) << 14) | ((y0 & 0x3FF) << 2));
             }
             prev = rx;
         }
@@ -365,7 +402,9 @@ f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
     return __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
 }
 
-typedef struct { f32 x, y, z; } VfaV;
+typedef struct {
+    f32 x, y, z;
+} VfaV;
 f32 cos_deg_table(f32);
 f32 sin_deg_table(f32);
 void vec3_from_angle(f32 m[4][4], f32 angle, VfaV a) {
@@ -384,7 +423,7 @@ void vec3_from_angle(f32 m[4][4], f32 angle, VfaV a) {
 }
 
 f32 rand_float(void) {
-    return (f32) (rand() & 0x7FFF) / 32767.0f;
+    return (f32)(rand() & 0x7FFF) / 32767.0f;
 }
 
 u32 rand_range(u32 n) {
@@ -403,10 +442,12 @@ f32 rand_signed_float(void) {
     if (v == 0x80) {
         return 1.0f;
     }
-    return (f32) (v - 0x80) / 128.0f;
+    return (f32)(v - 0x80) / 128.0f;
 }
 
-typedef struct { f32 m[4][4]; } MtxFR;
+typedef struct {
+    f32 m[4][4];
+} MtxFR;
 extern MtxFR D_800C33F8;
 f32 cos_deg_table(f32);
 f32 sin_deg_table(f32);
@@ -418,24 +459,24 @@ void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
     c = cos_deg_table(ang);
     s = sin_deg_table(ang);
     switch (axis) {
-    case 0:
-        out->m[1][2] = s;
-        out->m[1][1] = c;
-        out->m[2][2] = c;
-        out->m[2][1] = -s;
-        break;
-    case 1:
-        out->m[2][0] = s;
-        out->m[0][0] = c;
-        out->m[2][2] = c;
-        out->m[0][2] = -s;
-        break;
-    case 2:
-        out->m[0][1] = s;
-        out->m[0][0] = c;
-        out->m[1][1] = c;
-        out->m[1][0] = -s;
-        break;
+        case 0:
+            out->m[1][2] = s;
+            out->m[1][1] = c;
+            out->m[2][2] = c;
+            out->m[2][1] = -s;
+            break;
+        case 1:
+            out->m[2][0] = s;
+            out->m[0][0] = c;
+            out->m[2][2] = c;
+            out->m[0][2] = -s;
+            break;
+        case 2:
+            out->m[0][1] = s;
+            out->m[0][0] = c;
+            out->m[1][1] = c;
+            out->m[1][0] = -s;
+            break;
     }
 }
 
@@ -484,7 +525,7 @@ void vec3_normalize_sqrt(f32 *m) {
     m[6] -= m[2] * d;
     l = __builtin_fsqrt(m[4] * m[4] + m[5] * m[5] + m[6] * m[6]);
     if (l > 0.01f) {
-        
+
         m[4] *= s / l;
         m[5] *= s / l;
         m[6] *= s / l;
@@ -499,7 +540,7 @@ void vec3_normalize_sqrt(f32 *m) {
     m[10] -= m[6] * d;
     l = __builtin_fsqrt(m[8] * m[8] + m[9] * m[9] + m[10] * m[10]);
     if (l > 0.01f) {
-        
+
         m[8] *= s / l;
         m[9] *= s / l;
         m[10] *= s / l;
@@ -515,24 +556,24 @@ u8 rumble_queue_next(void) {
     return D_800AF100[D_800AF120 - 1].id;
 }
 
-void rumble_load_pattern(id)
-u16 id;
+void rumble_load_pattern(id) u16 id;
 {
-  u32 new_var;
-  u32 rom;
-  u32 buf;
-  u32 off;
-  rom = ((u32 *) (&D_800AF104))[id * 2] + ((u32) (&D_64FB90));
-  new_var = rom;
-  buf = ((u32) (&D_800C63C0)) & (~0xF);
-  off = new_var;
-  rom &= ~0xF;
-  off -= rom;
-  ((void (*)(void *, s32)) osInvalDCache)((void *) buf, 0x410);
-  ((s32 (*)(void *, s32, s32, u32, void *, u32, void *)) osPiStartDma)(&D_800D6208, 0, 0, rom, (void *) buf, 0x410, &D_800E0540);
-  ((s32 (*)(void *, void *, s32)) osRecvMesg)(&D_800E0540, 0, 1);
-  D_800E8428 = buf + off;
-  *((s16 *) (((u8 *) D_800AF148) + 0x32C)) = 0;
+    u32 new_var;
+    u32 rom;
+    u32 buf;
+    u32 off;
+    rom = ((u32 *)(&D_800AF104))[id * 2] + ((u32)(&D_64FB90));
+    new_var = rom;
+    buf = ((u32)(&D_800C63C0)) & (~0xF);
+    off = new_var;
+    rom &= ~0xF;
+    off -= rom;
+    ((void (*)(void *, s32))osInvalDCache)((void *)buf, 0x410);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, (void *)buf, 0x410,
+                                                                        &D_800E0540);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
+    D_800E8428 = buf + off;
+    *((s16 *)(((u8 *)D_800AF148) + 0x32C)) = 0;
 }
 
 s32 cont_init(u8 *c) {
@@ -550,7 +591,10 @@ s32 cont_init(u8 *c) {
     *(s32 *)(c + 0x18) = -1;
 }
 
-typedef struct { u8 pad[0x18]; s32 port; } ContCtx;
+typedef struct {
+    u8 pad[0x18];
+    s32 port;
+} ContCtx;
 void cont_read(ContCtx *c) {
     void *msg = NULL;
     s32 port;

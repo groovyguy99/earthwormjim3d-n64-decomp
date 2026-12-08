@@ -2,33 +2,41 @@
 
 #include "m2c_macros.h"
 
-typedef struct OSScClientX { struct OSScClientX *next; } OSScClientX;
-typedef struct { u8 pad[0x260]; OSScClientX *clientList; } OSSchedX;
+typedef struct OSScClientX {
+    struct OSScClientX *next;
+} OSScClientX;
+typedef struct {
+    u8 pad[0x260];
+    OSScClientX *clientList;
+} OSSchedX;
 u32 osSetIntMask(u32);
 
 void __scAppendList();
-M2C_UNK osCreateMesgQueue(void *, void *, M2C_UNK);     /* extern */
+M2C_UNK osCreateMesgQueue(void *, void *, M2C_UNK); /* extern */
 s32 osRecvMesg(void *, void *, s32);
 s32 osSendMesg(void *, void *, s32);
-M2C_UNK osSetEventMesg(M2C_UNK, void *, M2C_UNK);    /* extern */
+M2C_UNK osSetEventMesg(M2C_UNK, void *, M2C_UNK);                            /* extern */
 M2C_UNK osCreateThread(void *, M2C_UNK, void (*)(void *), void *, s32, s32); /* extern */
-M2C_UNK osStartThread(void *);                      /* extern */
+M2C_UNK osStartThread(void *);                                               /* extern */
 u64 osGetTime(void);
-s32 osViGetCurrentFramebuffer();                                /* extern */
-s32 osViGetNextFramebuffer();                                /* extern */
-M2C_UNK osCreateViManager(M2C_UNK);                     /* extern */
-M2C_UNK osViSetEvent(void *, M2C_UNK, u8);         /* extern */
-M2C_UNK osViSetMode(void *);                      /* extern */
-M2C_UNK osViSwapBuffer(s32);                         /* extern */
-M2C_UNK osViBlack(M2C_UNK);                     /* extern */
+s32 osViGetCurrentFramebuffer();           /* extern */
+s32 osViGetNextFramebuffer();              /* extern */
+M2C_UNK osCreateViManager(M2C_UNK);        /* extern */
+M2C_UNK osViSetEvent(void *, M2C_UNK, u8); /* extern */
+M2C_UNK osViSetMode(void *);               /* extern */
+M2C_UNK osViSwapBuffer(s32);               /* extern */
+M2C_UNK osViBlack(M2C_UNK);                /* extern */
 s32 osDpSetNextBuffer(void *, u64);
-M2C_UNK osSpTaskLoad(void *);                      /* extern */
-M2C_UNK osSpTaskStartGo(void *);                      /* extern */
-M2C_UNK osSpTaskYield(void *);                      /* extern */
-s32 osSpTaskYielded(void *);                          /* extern */
-M2C_UNK osWritebackDCacheAll();                     /* extern */
-void __scMain(void *arg0);                     /* static */
-typedef struct ScRtClient { struct ScRtClient *next; void *msgQ; } ScRtClient;
+M2C_UNK osSpTaskLoad(void *);    /* extern */
+M2C_UNK osSpTaskStartGo(void *); /* extern */
+M2C_UNK osSpTaskYield(void *);   /* extern */
+s32 osSpTaskYielded(void *);     /* extern */
+M2C_UNK osWritebackDCacheAll();  /* extern */
+void __scMain(void *arg0);       /* static */
+typedef struct ScRtClient {
+    struct ScRtClient *next;
+    void *msgQ;
+} ScRtClient;
 typedef struct {
     s16 retraceMsg;
     u8 pad0[0x76];
@@ -41,8 +49,8 @@ typedef struct {
     s32 doAudio;
 } ScRtSched;
 
-void __scHandleRetrace(ScRtSched *arg0);                     /* static */
-void __scYield(void *arg0);                     /* static */
+void __scHandleRetrace(ScRtSched *arg0); /* static */
+void __scYield(void *arg0);              /* static */
 extern s32 D_800AF864;
 extern s32 D_800AF868;
 extern s32 D_800AF86C;
@@ -66,7 +74,10 @@ typedef struct {
     void *curRDPTask;
     s32 frameCount;
 } ScCSched;
-typedef struct ScMClient { struct ScMClient *next; void *msgQ; } ScMClient;
+typedef struct ScMClient {
+    struct ScMClient *next;
+    void *msgQ;
+} ScMClient;
 typedef struct {
     u8 pad0[0x20];
     s16 prenmiMsg;
@@ -120,8 +131,16 @@ typedef struct {
     void *msg;
     u64 startTime;
 } ScExTask;
-typedef struct { u8 pad[0x274]; ScExTask *curRSPTask; ScExTask *curRDPTask; } ScExSched;
-typedef struct ScSTask { struct ScSTask *next; u32 state; u32 flags; } ScSTask;
+typedef struct {
+    u8 pad[0x274];
+    ScExTask *curRSPTask;
+    ScExTask *curRDPTask;
+} ScExSched;
+typedef struct ScSTask {
+    struct ScSTask *next;
+    u32 state;
+    u32 flags;
+} ScSTask;
 typedef struct {
     u8 pad[0x264];
     ScSTask *audioListHead;
@@ -176,7 +195,7 @@ void osScAddClient(void *arg0, void *arg1, s32 arg2) {
 
     temp_v0 = osSetIntMask(1);
     M2C_FIELD(arg1, s32 *, 4) = arg2;
-    M2C_FIELD(arg1, void **, 0) = (void *) M2C_FIELD(arg0, void **, 0x260);
+    M2C_FIELD(arg1, void **, 0) = (void *)M2C_FIELD(arg0, void **, 0x260);
     M2C_FIELD(arg0, void **, 0x260) = arg1;
     osSetIntMask(temp_v0);
 }
@@ -213,24 +232,23 @@ void __scMain(void *arg) {
     while (1) {
         osRecvMesg(&sc->interruptQ, &msg, 1);
         switch (msg) {
-        case 666:
-            __scHandleRetrace(sc);
-            break;
-        case 667:
-            __scHandleRSP(sc);
-            break;
-        case 668:
-            __scHandleRDP(sc);
-            break;
-        case 669:
-            for (client = sc->clientList; client != 0; client = client->next) {
-                osSendMesg(client->msgQ, &sc->prenmiMsg, 0);
-            }
-            break;
+            case 666:
+                __scHandleRetrace(sc);
+                break;
+            case 667:
+                __scHandleRSP(sc);
+                break;
+            case 668:
+                __scHandleRDP(sc);
+                break;
+            case 669:
+                for (client = sc->clientList; client != 0; client = client->next) {
+                    osSendMesg(client->msgQ, &sc->prenmiMsg, 0);
+                }
+                break;
         }
     }
 }
-
 
 void __scHandleRetrace(ScRtSched *sc) {
     void *rspTask;
@@ -350,7 +368,7 @@ void __scAppendList(void *arg0, M2C_UNK *arg1) {
         M2C_FIELD(arg0, M2C_UNK **, 0x270) = arg1;
     }
     M2C_FIELD(arg1, M2C_UNK **, 0) = NULL;
-    M2C_FIELD(arg1, s32 *, 4) = (s32) (M2C_FIELD(arg1, s32 *, 8) & 3);
+    M2C_FIELD(arg1, s32 *, 4) = (s32)(M2C_FIELD(arg1, s32 *, 8) & 3);
 }
 
 void __scExec(ScExSched *sc, ScExTask *sp, ScExTask *dp) {
@@ -380,7 +398,7 @@ void __scYield(void *arg0) {
 
     temp_a0 = M2C_FIELD(arg0, void **, 0x274);
     if (M2C_FIELD(temp_a0, s32 *, 0x10) == 1) {
-        M2C_FIELD(temp_a0, s32 *, 4) = (s32) (M2C_FIELD(temp_a0, s32 *, 4) | 0x10);
+        M2C_FIELD(temp_a0, s32 *, 4) = (s32)(M2C_FIELD(temp_a0, s32 *, 4) | 0x10);
         osSpTaskYield(temp_a0);
     }
 }
@@ -406,55 +424,55 @@ s32 __scSchedule(ScSSched *sc, ScSTask **sp, ScSTask **dp, s32 availRCP) {
     } else {
         if (__scTaskReady_i(gfx)) {
             switch (gfx->flags & 7) {
-            case 3:
-                if (gfx->state & 0x20) {
-                    if (avail & 2) {
-                        *sp = gfx;
-                        avail &= ~2;
-                        if (gfx->state & 1) {
+                case 3:
+                    if (gfx->state & 0x20) {
+                        if (avail & 2) {
+                            *sp = gfx;
+                            avail &= ~2;
+                            if (gfx->state & 1) {
+                                *dp = gfx;
+                                avail &= ~1;
+                            }
+                            sc->gfxListHead = sc->gfxListHead->next;
+                            if (sc->gfxListHead == NULL) {
+                                sc->gfxListTail = NULL;
+                            }
+                        }
+                    } else {
+                        if (avail == 3) {
+                            *sp = *dp = gfx;
+                            avail &= ~3;
+                            sc->gfxListHead = sc->gfxListHead->next;
+                            if (sc->gfxListHead == NULL) {
+                                sc->gfxListTail = NULL;
+                            }
+                        }
+                    }
+                    break;
+                case 7:
+                case 2:
+                case 6:
+                    if (gfx->state & 2) {
+                        if (avail & 2) {
+                            *sp = gfx;
+                            avail &= ~2;
+                        }
+                    } else if (gfx->state & 1) {
+                        if (avail & 1) {
                             *dp = gfx;
                             avail &= ~1;
-                        }
-                        sc->gfxListHead = sc->gfxListHead->next;
-                        if (sc->gfxListHead == NULL) {
-                            sc->gfxListTail = NULL;
-                        }
-                    }
-                } else {
-                    if (avail == 3) {
-                        *sp = *dp = gfx;
-                        avail &= ~3;
-                        sc->gfxListHead = sc->gfxListHead->next;
-                        if (sc->gfxListHead == NULL) {
-                            sc->gfxListTail = NULL;
+                            sc->gfxListHead = sc->gfxListHead->next;
+                            if (sc->gfxListHead == NULL) {
+                                sc->gfxListTail = NULL;
+                            }
                         }
                     }
-                }
-                break;
-            case 7:
-            case 2:
-            case 6:
-                if (gfx->state & 2) {
-                    if (avail & 2) {
-                        *sp = gfx;
-                        avail &= ~2;
-                    }
-                } else if (gfx->state & 1) {
-                    if (avail & 1) {
-                        *dp = gfx;
-                        avail &= ~1;
-                        sc->gfxListHead = sc->gfxListHead->next;
-                        if (sc->gfxListHead == NULL) {
-                            sc->gfxListTail = NULL;
-                        }
-                    }
-                }
-                break;
-            case 1:
-            case 4:
-            case 5:
-            default:
-                break;
+                    break;
+                case 1:
+                case 4:
+                case 5:
+                default:
+                    break;
             }
         }
     }

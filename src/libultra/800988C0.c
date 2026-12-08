@@ -1,8 +1,32 @@
 #include "common.h"
 
-typedef struct { u32 ctrl; u32 width; u32 burst; u32 vSync; u32 hSync; u32 leap; u32 hStart; u32 xScale; u32 vCurrent; } ViCommon;
-typedef struct { u8 type; ViCommon comRegs; u32 fld[2][7]; } ViMode;
-typedef struct { u16 state; u16 retraceCount; void *framep; ViMode *modep; u32 control; void *msgq; void *msg; u32 x[3]; u32 y[3]; } ViCtx;
+typedef struct {
+    u32 ctrl;
+    u32 width;
+    u32 burst;
+    u32 vSync;
+    u32 hSync;
+    u32 leap;
+    u32 hStart;
+    u32 xScale;
+    u32 vCurrent;
+} ViCommon;
+typedef struct {
+    u8 type;
+    ViCommon comRegs;
+    u32 fld[2][7];
+} ViMode;
+typedef struct {
+    u16 state;
+    u16 retraceCount;
+    void *framep;
+    ViMode *modep;
+    u32 control;
+    void *msgq;
+    void *msg;
+    u32 x[3];
+    u32 y[3];
+} ViCtx;
 extern ViCtx D_800B0B30[2];
 extern ViCtx *__osViCurr;
 extern ViCtx *__osViNext;

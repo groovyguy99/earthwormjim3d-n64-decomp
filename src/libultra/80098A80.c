@@ -1,10 +1,32 @@
 #include "common.h"
 
-typedef struct { u32 ctrl, width, burst, vSync, hSync, leap, hStart, xScale, vCurrent; } ViComRegsL;
-typedef struct { u32 origin, yScale, vStart, vBurst, vIntr; } ViFldRegsL;
-typedef struct { u8 type; ViComRegsL comRegs; ViFldRegsL fldRegs[2]; } OSViModeL;
-typedef struct { f32 factor; u16 offset; u32 scale; } ViScaleL;
-typedef struct { u16 state; u16 retraceCount; void *framep; OSViModeL *modep; u32 control; void *msgq; void *msg; ViScaleL x; ViScaleL y; } ViContextL;
+typedef struct {
+    u32 ctrl, width, burst, vSync, hSync, leap, hStart, xScale, vCurrent;
+} ViComRegsL;
+typedef struct {
+    u32 origin, yScale, vStart, vBurst, vIntr;
+} ViFldRegsL;
+typedef struct {
+    u8 type;
+    ViComRegsL comRegs;
+    ViFldRegsL fldRegs[2];
+} OSViModeL;
+typedef struct {
+    f32 factor;
+    u16 offset;
+    u32 scale;
+} ViScaleL;
+typedef struct {
+    u16 state;
+    u16 retraceCount;
+    void *framep;
+    OSViModeL *modep;
+    u32 control;
+    void *msgq;
+    void *msg;
+    ViScaleL x;
+    ViScaleL y;
+} ViContextL;
 extern ViContextL *__osViCurr;
 extern ViContextL *__osViNext;
 extern u32 __additional_scanline;
@@ -67,10 +89,12 @@ void __osViSwapContext(void) {
     *__osViNext = *__osViCurr;
 }
 
+// clang-format off
 __asm__(".section .rodata
 .word 0,0
 .section .text
 ");
+// clang-format on
 
 INCLUDE_RODATA("asm/nonmatchings/libultra/80098A80", D_800C3E60);
 
