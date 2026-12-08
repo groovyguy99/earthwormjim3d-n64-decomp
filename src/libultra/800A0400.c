@@ -28,4 +28,50 @@ void __rmonSendHeader(u8 *block, u32 blockSize, s32 type) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0400", __rmonSendData);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0400", rmonMain);
+extern volatile u32 D_800D21F0;
+extern u8 D_800D2661;
+extern u8 D_800D2660;
+extern s32 D_800B0DB0;
+extern s32 D_800D2664;
+extern u8 *D_800D2668;
+extern u8 D_800D2200[];
+extern OSMesgQueue D_800EADD8;
+void __rmonInit(void);
+void __rmonHitBreak(void);
+void __rmonHitSpBreak(void);
+void __rmonHitCpuFault(void);
+void rmonMain(void *arg) {
+    OSMesg work;
+
+    D_800D21F0 = 0;
+    D_800D2661 = 0;
+    D_800D2660 = 0;
+    __rmonInit();
+    D_800B0DB0 = 1;
+    D_800D2664 = 0;
+    D_800D2668 = D_800D2200;
+    for (;;) {
+        osRecvMesg(&D_800EADD8, &work, 1);
+        D_800D21F0 |= (u32)work;
+        if (D_800D21F0 & 2) {
+            D_800D21F0 &= ~2;
+            __rmonHitBreak();
+        }
+        if (D_800D21F0 & 4) {
+            D_800D21F0 &= ~4;
+            __rmonHitSpBreak();
+        }
+        if (D_800D21F0 & 8) {
+            D_800D21F0 &= ~8;
+            __rmonHitCpuFault();
+        }
+        if (D_800D21F0 & 0x10) {
+            D_800D21F0;
+            D_800D21F0 &= 0xEF;
+        }
+        if (D_800D21F0 & 0x20) {
+            D_800D21F0;
+            D_800D21F0 &= 0xDF;
+        }
+    }
+}
