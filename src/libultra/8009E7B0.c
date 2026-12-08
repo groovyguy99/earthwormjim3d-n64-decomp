@@ -2,13 +2,35 @@
 
 #include "m2c_macros.h"
 
-M2C_UNK __osSpRawReadIo(s32 *, s32 *);            /* extern */
-s32 __osRdbSend(void *, s32, M2C_UNK);            /* extern */
-M2C_UNK __rmonSendReply(s32 *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK __rmonSendHeader();
-M2C_UNK __rmonSendData(u32, u32);           /* extern */
-s32 __osSpRawWriteIo(u32, s32);             /* extern */
-s32 osVirtualToPhysical(u32, u32, M2C_UNK); /* extern */
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 code;
+    /* 0x05 */ u8 type;
+    /* 0x06 */ s16 error;
+    /* 0x08 */ u8 rev;
+    /* 0x09 */ u8 method;
+    /* 0x0A */ u8 pad[2];
+} KKHeader;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+    u32 addr;
+    u32 nbytes;
+} KKReadRequest;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+} KKBufferEvent; /* followed by the data */
+
+s32 __osSpRawReadIo(u32, void *);
+s32 __osSpRawWriteIo(u32, u32);
+s32 __osRdbSend(u8 *, u32, u32);
+void __rmonSendReply(KKHeader *, u32, s32);
+void __rmonSendHeader(void *, u32, s32);
+void __rmonSendData(u8 *, u32);
+u32 osVirtualToPhysical(void *);
 extern s32 D_800E0428;
 extern u8 D_800E042C;
 extern s16 D_800E042E;
@@ -39,13 +61,13 @@ extern s32 D_800E0490;
 extern s16 D_800E0494;
 extern s32 D_800E0498;
 
-void __rmonWriteWordTo(u32 arg0, s32 arg1) {
+inline void __rmonWriteWordTo(u32 arg0, s32 arg1) {
     do {
 
     } while (__osSpRawWriteIo(arg0, arg1) != 0);
 }
 
-s32 __rmonReadWordAt(s32 arg0) {
+inline s32 __rmonReadWordAt(s32 arg0) {
     s32 sp10;
     if ((u32)(arg0 + 0xFC000000) <= 0xFFFFFFU) {
         __osSpRawReadIo(arg0, &sp10);
@@ -54,7 +76,7 @@ s32 __rmonReadWordAt(s32 arg0) {
     return 0;
 }
 
-void __rmonMemcpy(u8 *arg0, u8 *arg1, s32 arg2) {
+inline void __rmonMemcpy(u8 *arg0, u8 *arg1, s32 arg2) {
     while (arg2-- != 0) {
         *arg0++ = *arg1++;
     }
@@ -70,7 +92,69 @@ void __rmonCopyWords(s32 *arg0, s32 *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonReadMem);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonWriteMem);
+typedef struct {
+    KKHeader header;
+    s32 object;
+    struct {
+        u32 addr;
+        u32 nbytes;
+    } writeHeader;
+    u8 buffer[1];
+} KKWriteRequest;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+} KKObjectEvent;
+
+s32 __rmonWriteMem(KKHeader *req) {
+    register KKWriteRequest *request = (KKWriteRequest *)req;
+    KKObjectEvent reply;
+
+    if (req->method == 0 && osVirtualToPhysical((void *)request->writeHeader.addr) == (u32)-1) {
+        return -5;
+    }
+    if (request->writeHeader.nbytes > 1024) {
+        return -8;
+    }
+    if (request->writeHeader.addr >= 0x04000000 && request->writeHeader.addr + request->writeHeader.nbytes <= 0x04FFFFFF) {
+        register s32 align;
+        register u32 word;
+
+        if ((align = request->writeHeader.addr & 3) != 0) {
+            if (request->writeHeader.nbytes != 1) {
+                return -5;
+            }
+            word = __rmonReadWordAt(request->writeHeader.addr & ~3);
+            if (align == 1) {
+                word = (word & ~0xFF0000) | (request->buffer[0] << 16);
+            } else if (align == 2) {
+                word = (word & ~0xFF00) | (request->buffer[0] << 8);
+            } else {
+                word = (word & ~0xFF) | request->buffer[0];
+            }
+            __rmonWriteWordTo(request->writeHeader.addr & ~3, word);
+        } else {
+            u32 wordCount = request->writeHeader.nbytes / 4;
+            u32 *wordPointer = (u32 *)request->buffer;
+
+            if (request->writeHeader.nbytes % 4 != 0) {
+                return -5;
+            }
+            while (--wordCount != (u32)-1) {
+                __rmonWriteWordTo(request->writeHeader.addr, *wordPointer++);
+                request->writeHeader.addr += 4;
+            }
+        }
+    } else {
+        __rmonMemcpy((u8 *)request->writeHeader.addr, request->buffer, request->writeHeader.nbytes);
+    }
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    reply.object = request->object;
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
 
 s32 __rmonListProcesses(u8 *arg0) {
     struct {
