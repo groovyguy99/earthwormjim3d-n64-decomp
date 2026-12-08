@@ -175,7 +175,7 @@ f32 prof_get_ms(u32 id) {
     return r;
 }
 
-f32 prof_update(u32 id) {
+inline f32 prof_update(u32 id) {
     u64 now = osGetTime();
     if (id < 11 && D_800D3F98[id].active) {
         D_800D3F98[id].active = 0;
@@ -190,7 +190,7 @@ void prof_resume(u32 id) {
     }
 }
 
-void str_indent(M2C_UNK *arg0, s32 arg1) {
+inline void str_indent(char *arg0, s32 arg1) {
     s32 var_s0;
 
     var_s0 = arg1;
@@ -202,7 +202,24 @@ void str_indent(M2C_UNK *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_print);
+void prof_print(u32 id) {
+    char line[256];
+    char num[24];
+
+    prof_update(id);
+    if (D_800D40E8 & 0x200) {
+        if (id < 11 && D_800D3F98[id].total != 0) {
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, D_800D3F98[id].tag);
+            str_indent(line, 25 - strlen(line));
+            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0,
+                                                           (D_800D3F98[id].total * 64) / 3000);
+            str_indent(line, 10 - strlen(num));
+            strcat(line, num);
+            ((void (*)(const char *, ...))debug_printf)((const char *)&D_800C30AC, line,
+                                                        1000000 / ((D_800D3F98[id].total * 64) / 3000));
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C3090);
 
@@ -212,7 +229,20 @@ INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C30A0);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C30AC);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_print_sync);
+void prof_print_sync(u32 id) {
+    char line[256];
+    char num[24];
+
+    prof_update(id);
+    if (D_800D3F98[id].total != 0) {
+        ((void (*)(char *, const char *, ...))sprintf)(line, "%s ", D_800D3F98[id].tag);
+        str_indent(line, 40 - strlen(line));
+        ((void (*)(char *, const char *, ...))sprintf)(num, "%llu ", (D_800D3F98[id].total * 64) / 3000);
+        str_indent(line, 10 - strlen(num));
+        strcat(line, num);
+        ((void (*)(const char *, ...))osSyncPrintf)("%s\n", line);
+    }
+}
 
 void prof_reset(s32 arg0, s32 arg1) {
     *(u64 *)((u8 *)&D_800D3F98 + (arg0 << 5) + 0x10) = 0;
@@ -233,7 +263,33 @@ void prof_clear_all(void) {
     memset(&D_800D3F98, 0, 0x140);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", prof_print_all);
+void prof_print_all(void) {
+    char line[256];
+    char num[24];
+    u64 now = osGetTime();
+    u64 us;
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (D_800D3F98[i].active == 1) {
+            D_800D3F98[i].active = 0;
+            D_800D3F98[i].total += now - D_800D3F98[i].start;
+        }
+        if (D_800D3F98[i].total != 0 && (D_800D40E8 & 0x200)) {
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, D_800D3F98[i].tag);
+            str_indent(line, 25 - strlen(line));
+            us = (D_800D3F98[i].total * 64) / 3000;
+            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0, us);
+            str_indent(line, 10 - strlen(num));
+            strcat(line, num);
+            ((void (*)(const char *, ...))debug_printf)((const char *)&D_800C30AC, line,
+                                                        1000000 / ((D_800D3F98[i].total * 64) / 3000));
+        }
+    }
+    if (D_800D40E8 & 0x200) {
+        ((void (*)(const char *, ...))debug_printf)("\n");
+    }
+}
 
 void frame_timer_begin(void) {
     if (D_800AEEE0.f[D_800AEEE0.cur].active == 0) {
