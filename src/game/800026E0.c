@@ -721,7 +721,20 @@ void obj_clear_child_flag(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_apply_knockback);
+void obj_apply_knockback(u8 *o, u8 r, u8 g, u8 b)
+{
+    f32 fr, fg, fb;
+
+    if (o[0x150] == 0) {
+        fr = r * 0.4f; fg = g * 0.4f; fb = b * 0.4f;
+        *(u32 *)(o + 0x144) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        fr = r * 0.4f; fg = g * 0.4f; fb = b * 0.4f;
+        *(u32 *)(o + 0x148) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        fr = r * 0.6f; fg = g * 0.6f; fb = b * 0.6f;
+        *(u32 *)(o + 0x14C) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        o[0x150] = 1;
+    }
+}
 
 typedef struct { u8 p0[4]; void *x4; u8 a; u8 b; u8 pA; u8 depth; } BspN;
 void bsp_sort_children(BspN *n) {
