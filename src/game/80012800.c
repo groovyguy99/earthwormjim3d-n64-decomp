@@ -152,7 +152,7 @@ void enemy_ai_15(f32 **arg0, f32 **arg1);         /* static */
 void enemy_attach_to_bone();             /* static */
 void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2); /* static */
 s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
-void enemy_death(f32 **arg0, f32 *);              /* static */
+void enemy_death();
 s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
@@ -1089,7 +1089,94 @@ void enemy_hit_react(f32 **e, s16 dmg, s16 type) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_collide_move);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_death);
+void enemy_knockback_init();
+void enemy_death(u8 *e) {
+    f32 p[3];
+    s32 snd;
+    s32 use;
+    u8 *o;
+
+    if (e[0x98] > 0x50 && e[0x99] == 4) {
+        if (e[0x98] >= 0x60) {
+            ((void (*)(void *, s32))obj_spawn_gibs)(e, 3);
+            *(s16 *)(*(u8 **)e + 0x128) = 0;
+        }
+        e[0x99] = 0;
+        e[0x98] = 0;
+        (*(u8 **)e)[0x12A] = 0;
+    }
+    if (e[0x99] == 1) {
+        switch (e[0x98]) {
+        case 2:
+            *(f32 *)(*(u8 **)e + 0x12C) = 1.2f;
+            break;
+        case 3:
+            *(f32 *)(*(u8 **)e + 0x12C) = 1.08f;
+            break;
+        case 4:
+            *(f32 *)(*(u8 **)e + 0x12C) = 0.65f;
+            break;
+        case 5:
+            *(f32 *)(*(u8 **)e + 0x12C) = 0.2f;
+            break;
+        }
+        if (e[0x98] >= 2) {
+            *(f32 *)(*(u8 **)e + 0x74) += (*(f32 *)(e + 0x54) - *(f32 *)(e + 0x50)) / 10.0f;
+        } else {
+            *(f32 *)(*(u8 **)e + 0x74) -= (*(f32 *)(e + 0x54) - *(f32 *)(e + 0x50)) / 10.0f;
+        }
+        if (e[0x98] >= 6) {
+            p[0] = *(f32 *)(*(u8 **)e + 0x70);
+            p[1] = *(f32 *)(*(u8 **)e + 0x74);
+            p[2] = *(f32 *)(*(u8 **)e + 0x78);
+            obj_spawn(0x7450071, 3, p, *(f32 *)(*(u8 **)e + 0x124), NULL, 0);
+            o = *(u8 **)e;
+            use = 1;
+            switch (*(u16 *)(*(u8 **)(o + 0xD8) + 0x110E)) {
+            case 27:
+                use = 0;
+            case 6: case 67: case 71: case 73: case 83: case 92: case 93:
+                snd = 0;
+                goto play;
+            case 3: case 5: case 7: case 26: case 31: case 78: case 89:
+                snd = 1;
+                goto play;
+            case 76:
+                snd = 0x81ED;
+            play:
+                sfx_play_random(snd, (s32)o & -use, 2, 0);
+                break;
+            case 106:
+            default:
+                break;
+            }
+            enemy_knockback_init(e);
+            e[0x99] = 0;
+            e[0x98] = 0;
+            (*(u8 **)e)[0x12A] = 0;
+            ((void (*)(void *))obj_take_damage)(*(u8 **)e);
+        }
+    }
+    if (e[0x98] > 0x14) {
+      if (e[0x99] >= 2) if (e[0x99] != 4) {
+        switch (e[0x99]) {
+        case 2:
+            ((void (*)(void *, s32))obj_spawn_gibs)(e, 0);
+            break;
+        case 3:
+            ((void (*)(void *, s32))obj_spawn_gibs)(e, 1);
+            break;
+        }
+        e[0x99] = 0;
+        e[0x98] = 0;
+        (*(u8 **)e)[0x12A] = 0;
+        ((void (*)(void *))obj_take_damage)(*(u8 **)e);
+      }
+    }
+    if (e[0x98] != 0) {
+        e[0x98]++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", npc_talk_update);
 
