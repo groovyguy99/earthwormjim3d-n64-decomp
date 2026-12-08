@@ -543,7 +543,52 @@ void hud_draw_ammo(void **a0, u16 w, s16 x, s16 y) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", checkpoint_format_name);
+#define CFN_OFF(ll) (s32)((160.0f - (f32)(((ll) >> 1) * 24) * 0.9f) + (f32)(((ll) >> 1) * 8))
+#define CFN_SP ((void (*)(char *, const char *, char *, s32))sprintf)
+#define CFN_SP3 ((void (*)(char *, const char *, char *))sprintf)
+void checkpoint_format_name(s32 a0, u8 *o, char *str) {
+    u32 i = 0;
+    u32 j = 0;
+    u32 ll = 0;
+    u32 wl = 0;
+    char *buf;
+    o[0x10C] = 0;
+    if (str[0] != 0) {
+        buf = (char *)(o + 0xC);
+        do {
+            if (str[i] == ' ') {
+                while (str[i + j + 1] != 0 && str[i + j + 1] != ' ') {
+                    j++;
+                    wl++;
+                }
+                if (ll + wl + 1 >= 21) {
+                    CFN_SP3(buf, "%s*", buf);
+                    *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
+                    ll = 0;
+                    o[0x10C]++;
+                } else {
+                    CFN_SP3(buf, "%s ", buf);
+                    ll++;
+                }
+                j = 0;
+                wl = 0;
+            } else if (str[i] == '@') {
+                CFN_SP3(buf, "%s*", buf);
+                *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
+                ll = 0;
+                j = 0;
+                wl = 0;
+                o[0x10C]++;
+            } else {
+                CFN_SP(buf, "%s%c", buf, str[i]);
+                ll++;
+            }
+            i++;
+        } while (str[i] != 0 && i < 45);
+    }
+    CFN_SP((char *)(o + 0xC), "%s%c", (char *)(o + 0xC), 0);
+    *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
+}
 
 void checkpoint_set(u8 *arg0, s32 arg1, s32 arg2) {
     checkpoint_clear(arg0 + 0x4C);
