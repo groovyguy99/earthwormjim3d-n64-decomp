@@ -26,7 +26,40 @@ void __rmonSendHeader(u8 *block, u32 blockSize, s32 type) {
     __rmonIOgetc();
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0400", __rmonSendData);
+s32 __osSpRawReadIo(u32, u32 *);
+void __rmonIOputw(u32);
+void __rmonMemcpy(u8 *, u8 *, u32);
+void __rmonSendData(u8 *block, u32 blockSize) {
+    s32 *blockPtr = (s32 *)block;
+    u32 wordCount = (blockSize + 3) / 4;
+    u32 data;
+    union {
+        u8 bufBytes[4];
+        u32 bufWord;
+    } buffer;
+
+    if (!((u32)block & 3)) {
+        while (--wordCount != (u32)-1) {
+            if ((u32)blockPtr >= 0x04000000 && (u32)blockPtr < 0x05000000) {
+                __osSpRawReadIo((u32)blockPtr, &data);
+                __rmonIOputw(data);
+            } else if (blockPtr) {
+                __rmonIOputw(*blockPtr);
+            } else {
+                /* Both branches send the same word; the split is needed to match. */
+                __rmonIOputw(*blockPtr);
+            }
+            blockPtr++;
+        }
+    } else {
+        while (--wordCount != (u32)-1) {
+            __rmonMemcpy(buffer.bufBytes, (u8 *)blockPtr, sizeof(buffer));
+            __rmonIOputw(buffer.bufWord);
+            blockPtr++;
+        }
+    }
+    __rmonIOgetc();
+}
 
 extern volatile u32 D_800D21F0;
 extern u8 D_800D2661;

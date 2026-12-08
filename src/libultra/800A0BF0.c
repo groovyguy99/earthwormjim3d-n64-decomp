@@ -28,8 +28,14 @@ typedef struct {
     KKHeader header;
     s32 object;
     s32 breakpoint;
-    s32 pad;
+    u32 instruction;
 } KKBkptEvent;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+    u32 *addr;
+} KKSetBkptRequest;
 
 extern BREAKINFO __rmonBreakpoints[16];    /* CPU; [0] is the temporary single-step break */
 extern BREAKINFO __rmonRcpBreakpoints[16]; /* RSP */
