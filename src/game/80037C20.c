@@ -300,7 +300,75 @@ void game_check_restart(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_display_animating);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", view_update_matrices);
+#define VUM_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+void mtxf_mul();
+void guMtxF2L();
+typedef struct { f32 m[4][4]; } VumM;
+extern f32 vum_cx __asm__("D_800D279C");
+extern f32 vum_cy __asm__("D_800E9A98");
+extern f32 vum_cz __asm__("D_800D4188");
+
+
+extern VumM vum_a __asm__("D_800E9C10");
+extern VumM vum_b __asm__("D_800E9BD0");
+void view_update_matrices(u8 *cam, u8 *lv)
+{
+    VumM m;
+    VumM n;
+    u8 fl;
+    s32 i;
+    u8 *o;
+
+    fl = (*(u32 *)(lv + 0x4B4) >> 14) & 1;
+    {
+        f32 x = -*(f32 *)(cam + 0x30);
+        f32 y = -*(f32 *)(cam + 0x34);
+        f32 z = -*(f32 *)(cam + 0x38);
+        vum_cx = x;
+        vum_cy = y;
+        vum_cz = z;
+    }
+    VUM_MUL8(vum_cx);
+    VUM_MUL8(vum_cy);
+    VUM_MUL8(vum_cz);
+    D_800A6F08 = vum_cx * 65536.0f;
+    D_800A6F0C = vum_cy * 65536.0f;
+    D_800A6F10 = vum_cz * 65536.0f;
+    m = vum_a;
+    m.m[0][0] = -m.m[0][0];
+    m.m[1][0] = -m.m[1][0];
+    m.m[2][0] = -m.m[2][0];
+    m.m[0][2] = -m.m[0][2];
+    m.m[1][2] = -m.m[1][2];
+    m.m[2][2] = -m.m[2][2];
+    n = vum_b;
+    n.m[3][0] -= vum_cx;
+    n.m[3][1] -= vum_cy;
+    n.m[3][2] -= vum_cz;
+    ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
+    ((void (*)(void *, void *))guMtxF2L)(&m, &D_800E9B10);
+    ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&D_800E9B10 + 0x80, (u8 *)&D_800E9B10 + 0xC0, (u8 *)&D_800E9B10 + 0x100);
+    for (i = *(s32 *)(lv + 0x16C) - 1; i >= 0; i--) {
+        u8 *p = (*(u8 ***)(lv + 0x170))[i];
+        if ((*(*(u8 **)(p + 0x10) + 0xCC) & 1) || fl) {
+            if (*(u16 **)(p + 0x1C) != 0 && **(u16 **)(p + 0x1C) == 0x34) {
+                *(f32 *)(p + 0xAC) = 1.0f;
+            }
+            *(*(u8 **)((*(u8 ***)(lv + 0x170))[i] + 0x10) + 0xCC) &= 0xFE;
+            o = (*(u8 ***)(lv + 0x170))[i];
+            ((void (*)(void *, void *))guMtxF2L)(o + 0x70, *(void **)(o + 4));
+        }
+    }
+    for (i = *(u16 *)(lv + 0x622) - 1; i >= 0; i--) {
+        o = (*(u8 ***)(lv + 0x624))[i];
+        if (*(u16 *)(o + 0xC8) & 0x4000) {
+            *(u16 *)(o + 0xC8) &= 0xBFFF;
+            *(f32 *)((*(u8 ***)(lv + 0x624))[i] + 0xAC) = 1.0f;
+            o = (*(u8 ***)(lv + 0x624))[i];
+            ((void (*)(void *, void *))guMtxF2L)(o + 0x70, *(void **)(o + 4));
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C19C0);
 
