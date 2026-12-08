@@ -706,7 +706,49 @@ void segment_addr_c(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_table_find);
+typedef struct LtfL { u16 id; struct LtfL *next; void *prev; } LtfL;
+typedef struct { LtfL *head; u8 p4[0x14]; } LtfP;
+typedef struct { u8 p0[0x14]; u16 cw; u16 ch; u16 nx; u16 nz; u8 p1C[0xA0]; LtfP *patches; } LtfG;
+typedef struct { u8 p0[0x28]; LtfL link[6]; u8 p70[0x40]; s16 xB0; s16 xB2; s16 xB4; s16 xB6; s16 xB8; s16 xBA; u8 pBC[0xC]; u16 flags; u16 id; } LtfO;
+void level_table_find(LtfG *g, LtfO *o) {
+    s32 cell;
+    s32 x0, x1, z, z0, z1, zs;
+    u16 n;
+    LtfP *p;
+    if (o->flags & 0x200) return;
+    cell = (u16)(g->cw * g->ch);
+    x0 = o->xB0 / cell;
+    z0 = o->xB4 / cell;
+    x1 = (o->xB6 - 1) / cell;
+    z1 = (o->xBA - 1) / cell;
+    n = 0;
+    if ((x1 - x0 + 1) * (z1 - z0 + 1) >= 7) {
+        x0 = (o->xB0 + 1) / cell;
+        z0 = (o->xB4 + 1) / cell;
+    }
+    if (x1 < x0) { x0--; x1++; o->xB0 = o->xB0; }
+    if (z1 < z0) { z0--; z1++; o->xB4 = o->xB4; }
+    x0 = (x0 < 0) ? 0 : ((x0 > g->nx - 1) ? g->nx - 1 : x0);
+    z0 = (z0 < 0) ? 0 : ((z0 > g->nz - 1) ? g->nz - 1 : z0);
+    x1 = (x1 < 0) ? 0 : ((x1 > g->nx - 1) ? g->nx - 1 : x1);
+    z1 = (z1 < 0) ? 0 : ((z1 > g->nz - 1) ? g->nz - 1 : z1);
+    zs = z0;
+    for (; x0 <= x1; x0++) {
+        for (z0 = zs; z0 <= z1; z0++) {
+            if (n >= 6) {
+                ((void (*)(const char *, s32, s32))debug_printf)("Line 98: Object %d covers > %d patches.\n", o->id, 6);
+                return;
+            }
+            p = &g->patches[x0 + z0 * g->nx];
+            o->link[n].id = o->id;
+            o->link[n].next = p->head;
+            o->link[n].prev = p;
+            if (p->head != NULL) p->head->prev = &o->link[n].next;
+            p->head = &o->link[n];
+            n++;
+        }
+    }
+}
 
 void level_unlink_slots(s32 arg0, LTEnt *e) {
     s32 i;
