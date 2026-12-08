@@ -50,7 +50,62 @@ void gfx_set_fill_border(Gfx **pg) {
     *pg = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800050F0", fog_draw_update);
+typedef struct { f32 m[4][4]; } FduM;
+typedef struct { u32 w0, w1; } FduG;
+typedef struct { s32 v; } FduZ;
+typedef struct { u16 v; } FduH;
+
+void fog_draw_update(FduG **gp)
+{
+    FduG *g;
+    u8 *gl;
+    f32 f, t;
+    FduM m;
+    u8 *md;
+
+    if (gfx_get_letterbox()) {
+        s32 *st = &D_800C43D0;
+        if (*st != 2) {
+            if (++D_800C43D6 >= D_800C43D4) *st = 0;
+        }
+        g = *gp;
+        gl = D_800AF154;
+        { FduG *_g = g++; _g->w0 = 0xEE000000; _g->w1 = 0x7FE00000; }
+        { FduG *_g = g++; _g->w0 = 0xFB000000; _g->w1 = (gl[0x304] << 24) | (gl[0x305] << 16) | (gl[0x306] << 8) | 0xFF; }
+        ((FduZ *)&D_800C43C0)->v = 0;
+        ((FduZ *)&D_800C43C4)->v = 0;
+        if (((FduH *)&D_800C43D8)->v == 0x480F) {
+            f = 100.0f;
+        } else {
+            f = 100.0f;
+            if (*(u16 *)(gl + 0x168) == 0) f = 175.0f;
+        }
+        {
+        f32 *p = &D_800C43C8;
+        *p = -f;
+        mtxf_mul(p - 14, p - 30, p - 14);
+        m = *(FduM *)(p - 14);
+        }
+        if (D_800C43D0 == 2) {
+            t = (f32)D_800C43D6 / (f32)D_800C43D4;
+        } else {
+            t = (f32)(D_800C43D4 - D_800C43D6) / (f32)D_800C43D4;
+        }
+        m.m[0][0] *= t; m.m[0][1] *= t; m.m[0][2] *= t;
+        m.m[1][0] *= t; m.m[1][1] *= t; m.m[1][2] *= t;
+        m.m[2][0] *= t; m.m[2][1] *= t; m.m[2][2] *= t;
+        ((void (*)(void *, void *))guMtxF2L)(&m, &D_800C4310);
+        md = model_table_lookup(D_800C43D8);
+        if (*(void **)(md + 0xC) == NULL) model_load(D_800C43D8, 0, 9);
+        { FduG *_g = g++; _g->w0 = 0x1020040; _g->w1 = (u32)&D_C4310; }
+        { FduG *_g = g++; _g->w0 = 0x6000000; _g->w1 = *(u32 *)(*(u8 **)(md + 0xC) + 8); }
+        { FduG *_g = g++; _g->w0 = 0xB9000201; _g->w1 = 0; }
+        *gp = g;
+        if (D_800C43D0 == 2) {
+            if (++D_800C43D6 >= D_800C43D4) D_800C43D0 = 0;
+        }
+    }
+}
 
 u16 gfx_get_letterbox(void) {
     return D_800C43D2;
