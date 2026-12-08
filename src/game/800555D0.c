@@ -586,7 +586,50 @@ void weapon_get_ammo_info(V3i *pos, s8 a, s8 b, s8 c, u8 d, f32 e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw);
+typedef struct { u8 *obj; u16 idx; u8 c[3]; u8 step; } SkdE;
+extern SkdE skd_tbl[] __asm__("D_800D2970");
+void sky_draw_layer(AmmoInfo *, u8, u8, u8, u8, f32);
+#define SKD_CH(k)     if (col[k] < skd_tbl[i].c[k]) {         col[k] += step;         if (skd_tbl[i].c[k] < col[k]) col[k] = skd_tbl[i].c[k];     } else if (skd_tbl[i].c[k] < col[k]) {         if (col[k] - step < skd_tbl[i].c[k]) col[k] = skd_tbl[i].c[k];         else col[k] -= step;     } else {         done++;     }
+void sky_draw(void)
+{
+    s32 i;
+    s32 done;
+    u8 *col;
+    s32 k;
+
+    D_800A89F0 += D_800AF164;
+    if (D_800A89F0 < 1.0f) return;
+    D_800A89F0 -= 1.0f;
+    if (D_800A87E8 > 96.0) {
+        D_800A87E4 -= 0.01f;
+    } else if (D_800A87E4 < 1.0f) {
+        D_800A87E4 += 0.01f;
+    }
+    for (i = 0; i < D_800A87E8; i++) {
+        u8 step = skd_tbl[i].step;
+        col = *(u8 **)(skd_tbl[i].obj + 0x18) + skd_tbl[i].idx * 16 + 0xC;
+        if (step == 0) {
+            col[0] = skd_tbl[i].c[0];
+            col[1] = skd_tbl[i].c[1];
+            col[2] = skd_tbl[i].c[2];
+            done = 3;
+        } else {
+            done = 0;
+            SKD_CH(0);
+            SKD_CH(1);
+            SKD_CH(2);
+        }
+        if (done == 3) {
+            D_800A87E8--;
+            skd_tbl[i] = skd_tbl[D_800A87E8];
+            i--;
+        }
+    }
+    for (i = 0; i < D_800A87EA; i++) {
+        sky_draw_layer(&D_800DFDE4[i], D_800DFDE4[i].a, D_800DFDE4[i].b, D_800DFDE4[i].c, D_800DFDE4[i].d, D_800DFDE4[i].e * D_800A87E4);
+    }
+    D_800A87EA = 0;
+}
 
 void rail_reset(void) {
     D_800E01AC = 0;
