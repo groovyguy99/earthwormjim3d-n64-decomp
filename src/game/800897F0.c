@@ -287,7 +287,65 @@ s32 mtx_find_pivot(f32 m[4][4], f32 *v, f32 *s, s32 *piv) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", mtx4_invert);
+s32 mtx4_invert(f32 out[4][4], f32 in[4][4])
+{
+    f32 t[4][4];
+    f32 m3[3][3];
+    f32 inv[3][3];
+    f32 v[4];
+    f32 r[3];
+    f32 s;
+    s32 piv;
+    s32 i, j;
+    s32 affine;
+
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            t[i][j] = in[i][j];
+            out[i][j] = 0.0f;
+        }
+    }
+    out[0][0] = 1.0f;
+    out[1][1] = 1.0f;
+    out[2][2] = 1.0f;
+    out[3][3] = 1.0f;
+    affine = 0;
+    if (t[0][3] == 0.0 && t[1][3] == 0.0 && t[2][3] == 0.0 && t[3][3] == 1.0) affine = 1;
+    if (!affine) {
+        if (!mtx_find_pivot(t, v, &s, &piv)) return 0;
+    }
+    r[0] = t[3][0];
+    r[1] = t[3][1];
+    r[2] = t[3][2];
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            m3[i][j] = t[i][j];
+        }
+    }
+    if (!mtx3_invert_partial(m3, inv)) return 0;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            out[i][j] = inv[i][j];
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            out[3][i] -= r[j] * inv[j][i];
+        }
+    }
+    if (affine) return 1;
+    for (i = 0; i < 4; i++) {
+        out[i][3] = (out[i][3] + (v[0] * out[i][0] + v[1] * out[i][1] + v[2] * out[i][2])) * s;
+    }
+    if (piv >= 0) {
+        for (i = 0; i < 4; i++) {
+            f32 x = out[i][3];
+            out[i][3] = out[i][piv];
+            out[i][piv] = x;
+        }
+    }
+    return 1;
+}
 
 void heap_reset_level(void) {
     if ((u32) (D_800DFB04 - D_800DFB00) < 0x4E20U) {
