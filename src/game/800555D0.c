@@ -364,7 +364,7 @@ void color_clamp_rgb(s32 *r, s32 *g, s32 *b) {
     }
 }
 
-void spline_tangent_norm(s8 *out, f32 x, f32 y, f32 z) {
+inline void spline_tangent_norm(s8 *out, f32 x, f32 y, f32 z) {
     f32 v[3];
     v[0] = x;
     v[1] = y;
@@ -634,7 +634,32 @@ void path_init_b(PibW *w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_get_dir);
+typedef struct {
+    u8 x, y, z;
+} PgdDir;
+
+void path_get_dir(PgdDir *out, PgdDir *in, f32 *m) {
+    s8 d[3];
+    f32 x, y, z;
+
+    if (in == NULL || out == NULL) {
+        return;
+    }
+    if (m != NULL) {
+        x = (s8)in->x;
+        y = (s8)in->y;
+        z = (s8)in->z;
+        spline_tangent_norm(d, x * m[0] + y * m[4] + z * m[8], x * m[1] + y * m[5] + z * m[9],
+                            x * m[2] + y * m[6] + z * m[10]);
+        out->x = d[0];
+        out->y = d[1];
+        out->z = d[2];
+    } else {
+        out->x = in->x;
+        out->y = in->y;
+        out->z = in->z;
+    }
+}
 
 void spline_eval_clamped(f32 *);
 void path_get_dir();
