@@ -315,7 +315,85 @@ void sfx_voice_release(u8 *so, s32 unused, u8 *obj, u32 type) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_start);
+typedef struct { s32 snd; u32 vol; s32 x8; s32 xC; s32 scr; u8 loop; u8 pad[3]; } SvsT;
+extern SvsT svs_tbl[] __asm__("D_800A9F00");
+typedef struct { s32 mode; u8 *obj; s32 vol; u8 b; u8 p; u16 h; s32 handle; s32 id; s32 tbl; u8 flag; u8 p2[3]; f32 f; s32 x24; } SvsV;
+typedef struct { u8 p[8]; SvsV v[12]; } SvsO;
+s32 sfx_voice_alloc();
+static inline s32 svs_free(void)
+{
+    s32 i;
+    for (i = 0; i < 10; i++) {
+        if (D_800D3728[i].x0 == 0 || D_800D3728[i].x4 == 0) return i;
+    }
+    return -1;
+}
+static inline u8 svs_claim(u8 *so, u8 *obj, s32 v, u32 mode, s32 id)
+{
+    s32 i;
+    if (svs_tbl[id].loop == 1 && obj != NULL) {
+        for (i = 0; i < 10; i++) {
+            if (((SvsO *)so)->v[i].obj == obj && ((SvsO *)so)->v[i].flag == 1) return 0;
+        }
+        ((SvsO *)so)->v[v].flag = 1;
+        switch (mode) {
+        case 3: obj[0xCF] = v; break;
+        case 4: obj[0xA7] = v; break;
+        case 1: obj[0x28C] = v; break;
+        case 2: obj[0x142] = v; break;
+        }
+    }
+    return 1;
+}
+s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b6, u16 h7, s32 id, f32 f9, u8 b10)
+{
+    u32 n;
+    s32 i, v;
+    f32 k = 0.2f;
+    SvsV *e;
+
+    if (id == 13 || so[0x4FC] == 0) return 0;
+    if (id == 0xED) pitch = 0x9B;
+    if (((u8 *)D_800AF148)[0x5B0] != 0 & pitch == 100) {
+        if (id == 0x87 || id == 0x107 || id == 0x15A || id == 0x273 || id == 0x15B || id == 4 ||
+            id == 0x13A || id == 0x126 || id == 0xA5 || id == 0xA3) pitch = 0x87;
+    }
+    n = 0;
+    for (i = 0; i < 12; i++) {
+        if (((SvsO *)so)->v[i].mode != 0 && ((SvsO *)so)->v[i].id == id) {
+            n += snd_count_voices_with_id(((SvsO *)so)->v[i].handle);
+        }
+    }
+    if (n >= 2) {
+        v = sfx_voice_alloc(so, 1, id);
+    } else {
+        v = svs_free();
+    }
+    if (v == -1) {
+        v = sfx_voice_alloc(so, 0, id);
+        if (v == -1) return 0;
+    }
+    e = &((SvsO *)so)->v[v];
+    if (!svs_claim(so, obj, v, mode, id)) return 0;
+    if (vol == 0) e->handle = 0;
+    else e->handle = snd_play_sfx(svs_tbl[id].snd, vol, pan, b10, -1);
+    if (e->handle != 0 || vol == 0) {
+        e->mode = mode;
+        e->obj = obj;
+        e->vol = vol;
+        e->b = b6;
+        e->h = h7;
+        e->id = id;
+        e->f = f9;
+        e->tbl = svs_tbl[id].snd;
+        e->x24 = *(s32 *)((u8 *)D_800AF154 + 0x25C);
+        if (e->handle != 0) {
+            if (pitch != 100) snd_set_pitch(e->handle, (pitch - 100) * k);
+            snd_set_channel_param(e->handle, D_80100768);
+        }
+    }
+    return e->handle;
+}
 
 void sfx_obj_stop_a(s32 *arg0, s32 arg1, s32 arg2) {
     s32 i;
