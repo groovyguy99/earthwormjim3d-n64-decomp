@@ -220,7 +220,68 @@ void player_reset_lives(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_respawn);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_idle_update);
+void player_idle_update(u8 *p) {
+    f32 c;
+    f32 s;
+    s16 a;
+    u8 t;
+
+    a = ((u8 *)D_800AF148)[0x34C];
+    t = -(*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 0x19);
+    if (a < t) {
+        a += 10;
+    }
+    if (a > t) {
+        a -= 10;
+    }
+    if (a < 256) {
+        if (a < 0) {
+            t = 0;
+        } else {
+            t = a;
+        }
+    } else {
+        t = 255;
+    }
+    ((u8 *)D_800AF148)[0x34C] = t;
+    if (*(s32 *)(p + 0x2F0) == 0x19) {
+        *(s32 *)((u8 *)D_800AF148 + 0x350) = *(s32 *)((u8 *)D_800AF154 + 0x250);
+        if (!(u8)((s32 (*)(void))timer_is_active)()) {
+            sfx_play(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
+            *(s32 *)(p + 0x2F0) = 0;
+            *(s32 *)(p + 0x2D8) = 0;
+            player_start_slide((f32 *)p);
+            return;
+        }
+        p[0x455] = 0;
+        if (*(u16 *)(p + 0xC8) == 0x23) {
+            if ((u8)rand_byte() < 2) {
+                sfx_play(&D_800D3720, 0x94, 0x7F, 0x64, D_800AF148, 1);
+            }
+            if (rand_float() > 0.99f && __builtin_fabs((f64)D_800A87B4) > 0.034906584769487381) {
+                D_800A87B2 = D_800A87B2 == 0;
+            }
+            if (D_800A87B2 != 0) {
+                if (D_800A87B4 < 0.034906585f) {
+                    D_800A87B4 += 0.00087266462f;
+                }
+            } else {
+                if (D_800A87B4 > -0.034906585f) {
+                    D_800A87B4 -= 0.00087266462f;
+                }
+            }
+            c = cos_deg_table(D_800A87B4);
+            s = sin_deg_table(D_800A87B4);
+            {
+                f32 x = *(f32 *)(p + 0x340);
+                *(f32 *)(p + 0x340) = x * c - *(f32 *)(p + 0x348) * s;
+                *(f32 *)(p + 0x348) = x * s + *(f32 *)(p + 0x348) * c;
+            }
+        } else if (*(u16 *)(p + 0xCA) >= 10) {
+            *(f32 *)(p + 0x34) += D_800AF164 * 0.3f;
+        }
+    }
+}
 
 typedef struct PclN { u16 id; u16 pad; struct PclN *next; } PclN;
 typedef struct { PclN *head; u8 p[20]; } PclC;
