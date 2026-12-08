@@ -230,7 +230,89 @@ void frame_timer_swap(void) {
     *p = 1 - *p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", frame_timer_draw);
+#define FTD_W(pkt, a, b) { Gfx *_g = (Gfx *)(pkt); _g->words.w0 = (a); _g->words.w1 = (u32)(b); }
+void frame_timer_draw(Gfx **gp)
+{
+    Gfx *g;
+    s32 i;
+    u32 b;
+    u16 buf;
+    u32 c;
+    s32 x;
+    s32 lx, rx, y0, y1;
+    s32 prev, last;
+    u8 alt;
+
+    alt = 1;
+    if (D_800AF15B != 0) {
+        g = *gp;
+        b = 1 - D_800AEEE0.cur;
+        FTD_W(g++, 0xE7000000, 0);
+        FTD_W(g++, 0xFCFFFFFF, 0xFFFDFAFD);
+        FTD_W(g++, 0xFA000000, 0xB0B0B080);
+        for (i = 0; i < 4; i++) {
+            FTD_W(g++, 0xF6000320 | (((i * 80 + 41) & 0x3FF) << 14), (((i * 80 + 39) & 0x3FF) << 14) | 0x2D0);
+        }
+        FTD_W(g++, 0xFA000000, 0x80);
+        FTD_W(g++, 0xF648830C, 0x000782E4);
+        buf = b;
+        if (D_800AEEE0.f[buf].n == 0 || D_800AEEE0.f[buf].active == 1) {
+            *gp = g;
+            return;
+        }
+        prev = 40;
+        last = 40;
+        for (i = 0; i < D_800AEEE0.f[buf].n; i++) {
+            c = D_800AEEE0.f[buf].tag[i];
+            FTD_W(g++, 0xFA000000, ((c >> 16) << 24) | (((c >> 8) & 0xFF) << 16) | ((c & 0xFF) << 8) | 0x80);
+            if (D_80000300 == 0) {
+                x = D_800AEEE0.f[buf].t[i] / 250;
+            } else {
+                x = (D_800AEEE0.f[buf].t[i] * 80) / 16666;
+            }
+            switch (c >> 24) {
+            case 0:
+                if (c == 0xFFFFFF) {
+                    lx = x + 40;
+                    rx = x + 41;
+                    y0 = 0xB9;
+                    y1 = 0xC3;
+                } else {
+                    if (alt) {
+                        y0 = 0xB5;
+                        y1 = 0xB8;
+                        alt = 0;
+                    } else {
+                        y0 = 0xC4;
+                        y1 = 0xC7;
+                        alt = 1;
+                    }
+                    lx = last;
+                    rx = x + 41;
+                    last = rx;
+                }
+                break;
+            case 1:
+                y0 = 0xBE;
+                y1 = 0xC3;
+                lx = prev;
+                rx = x + 41;
+                break;
+            case 2:
+                y0 = 0xB9;
+                y1 = 0xBE;
+                lx = prev;
+                rx = x + 41;
+                break;
+            }
+            if (rx - lx > 0) {
+                FTD_W(g++, 0xF6000000 | ((rx & 0x3FF) << 14) | ((y1 & 0x3FF) << 2), ((lx & 0x3FF) << 14) | ((y0 & 0x3FF) << 2));
+            }
+            prev = rx;
+        }
+        *gp = g;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80081200", frame_timer_end);
 
