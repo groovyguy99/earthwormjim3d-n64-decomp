@@ -186,7 +186,60 @@ s32 camera_dist_curve_c(s32 n, f32 v) {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_collision);
+void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
+    f32 h, hx, len, adj, r, d;
+    u8 b1[16], b2[8];
+    len = __builtin_fsqrt((f64)(c[0] * c[0] + c[2] * c[2]));
+    d = n * 8.0f + 20.0f;
+    if (d < 20.0f) {
+        d = 20.0f;
+    }
+    switch (mode) {
+    case 0:
+        if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+            r = 3.0f;
+        } else {
+            r = 0.0f;
+        }
+        break;
+    case 1:
+    case 3:
+        r = d / 2.0f;
+        break;
+    case 2:
+        r = d;
+        break;
+    default:
+        r = d;
+        break;
+    }
+    if (D_800E9C9C != 7) r = r / 2.0f;
+    c[1] = r;
+    if (len < 15.0f) {
+        c[1] = 0.0f;
+    } else if (len < 30.0f) {
+        c[1] = r * ((len - 15.0f) / 15.0f);
+    }
+    adj = 0.0f;
+    h = collision_test_sphere(x + c[0], z + c[2], b1, b2);
+    if (h == -10000.0f) {
+        h = collision_add(x + c[0], z + c[2]);
+    }
+    if (h != -10000.0f) {
+        if (y + c[1] < h) {
+            adj = (h - (y + c[1])) + 2.0f;
+        }
+    } else {
+        hx = y + 7.0f;
+        if (hx + c[1] < top) {
+            c[1] = top - hx;
+        }
+    }
+    c[1] += adj;
+    if (y + 7.0f + c[1] - top > 20.0f) {
+        c[1] -= adj;
+    }
+}
 
 void camera_build_view(s32 arg0, f32 *in, u8 *c) {
     f32 sx, sy, v, co, si;
