@@ -996,7 +996,111 @@ void player_bounce_input(f32 *arg0, s32 arg1, s32 arg2) {
     player_helicopter_update(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_start_helicopter);
+typedef struct { s32 a, b, c; } PshV3;
+s32 player_start_helicopter(u8 *p)
+{
+  s32 st;
+  s32 one;
+  f32 f;
+  if (D_800A87B0 < 10)
+  {
+    return;
+  }
+  if (p[0x295] != 0)
+  {
+    return 0;
+  }
+  if ((*((s32 *) (p + 0x2F0))) == 0x18)
+  {
+    u8 k = ((u8 *) D_800AF148)[0x490];
+    if ((k == 2) || (k == 4))
+    {
+      D_800E9CAC = 0;
+      *((PshV3 *) (p + 0x2A8)) = *((PshV3 *) (p + 0x4B4));
+      *((s32 *) (p + 0x2AC)) = 0;
+      vec3_normalize(p + 0x2A8);
+      *((s32 *) (p - -0x2F0)) = *((s32 *) (p + 0x494));
+      *((PshV3 *) (&D_800E9CC4)) = *((PshV3 *) (p + 0x4C0));
+      D_800E9D4C = 0x1D;
+    }
+  }
+  p[0x33C] = 0;
+  if ((*((s32 *) (p + 0x2F0))) == 0x10)
+  {
+    player_end_jump(p);
+  }
+  p[0x2F4] &= 0xCF;
+  st = *((s32 *) (p + 0x2F0));
+  one = 1;
+  if (((st == 0xC) || (p[0xC0] == one)) || ((*((u16 *) (p + 0xC8))) == 0x14))
+  {
+    goto fail;
+  }
+  if ((st == 0xF) || (st == 0x17))
+  {
+    return 0;
+  }
+  if ((st == 0x15) && ((*((u16 *) (p + 0xCA))) < 10))
+  {
+    return 0;
+  }
+  if ((*((s16 *) (p + 0x286))) > 0)
+  {
+    return 0;
+  }
+  if (st == one)
+  {
+    goto fail;
+  }
+  if ((st == 2) && ((*((u16 *) (p + 0xCA))) < 0x14))
+  {
+    return 0;
+  }
+  if (p[0x2F4] & 3)
+  {
+    player_set_anim(p);
+    fail:
+    return 0;
+
+  }
+  if (player_get_anim_speed(p) > 0.8f)
+  {
+    player_set_state(6, p);
+    *((u16 *) (p + 0x2F6)) = 0xE;
+    player_get_state(0, p);
+    *((s32 *) (p + 0x2F0)) = 1;
+    p[0x328] = 1;
+    *((f32 *) (p + 0x2CC)) = 0.53333336f;
+    *((f32 *) (p + 0x2D8)) = 4.8f;
+  }
+  else
+  {
+    *((f32 *) (p + 0x2D4)) = 0.0f;
+    *((f32 *) (p + 0x2DC)) = 0.0f;
+    *((u16 *) (p + 0x2F6)) = 0xE;
+    *((f32 *) (p + 0x2C0)) = 0.0f;
+    *((s32 *) (p + 0x2F0)) = 2;
+    *((f32 *) (p + 0x2CC)) = 0.53333336f;
+    player_get_state(0, p);
+    if ((*((u16 *) (p + 0xC8))) == 0x19)
+    {
+      sfx_play(&D_800D3720, 0x6A, 0x7F, 0x64, (f32 *) p, 1);
+      p[0x294] = 1;
+      *((f32 *) (p + 0x2D8)) = 5.7f;
+    }
+    else
+    {
+      p[0x294] = 0;
+      *((f32 *) (p + 0x2D8)) = 4.6499996f;
+    }
+    player_set_state(6, p);
+    p[0x328] = 1;
+    *((f32 *) (p + 0x34)) += D_800AF164 * 1.0125f;
+  }
+  p[0x2D0] = 0;
+  return 1;
+}
+
 
 s32 player_take_hit(f32 *arg0, f32 arg1, f32 arg2) {
     s32 temp_v0;
