@@ -63,6 +63,9 @@ void __rmonStepRCP(void);
 extern u32 D_800D21D0; /* saved SP_PC */
 extern u32 D_800D21D4; /* saved IMEM word 0 */
 extern u32 D_800D21D8; /* saved DMEM word 0 */
+extern u32 D_800D21DC; /* saved DMEM word 1 */
+extern u32 D_800D21E0; /* saved DMEM word 2 */
+extern u32 D_800D21E4; /* saved DMEM word 3 */
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetGRegisters);
 
@@ -189,11 +192,95 @@ s32 __rmonGetSRegs(KKHeader *req) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetSRegs);
+typedef struct {
+    KKHeader header;
+    s32 tid;
+    u32 sregs[40];
+} KKCpSregsRequest;
+
+s32 __rmonSetSRegs(KKHeader *req) {
+    KKCpSregsRequest *request = (KKCpSregsRequest *)req;
+    KKObjectEvent reply;
+    u32 inst;
+    s32 i;
+
+    if (__rmonRCPrunning()) {
+        return -4;
+    }
+    D_800D21D0 = __rmonReadWordAt(0x04080000);
+    D_800D21D4 = __rmonReadWordAt(0x04001000);
+    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    for (i = 0; i < 32; i++) {
+        /* step "lw $i, 0($zero)" on the RSP to load scalar register i from DMEM[0] */
+        __rmonWriteWordTo(0x04000000, request->sregs[i]);
+        inst = 0x8C000000;
+        inst = inst | ((i & 0x1F) << 16);
+        __rmonWriteWordTo(0x04001000, inst);
+        __rmonWriteWordTo(0x04080000, 0);
+        __rmonStepRCP();
+    }
+    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04001000, D_800D21D4);
+    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    __rmonWriteWordTo(0x04040004, request->sregs[32]);
+    __rmonWriteWordTo(0x04040000, request->sregs[33]);
+    __rmonWriteWordTo(0x04080000, request->sregs[35] & 0xFFF);
+    __rmonWriteWordTo(0x0404000C, request->sregs[36]);
+    __rmonWriteWordTo(0x04040010, request->sregs[37]);
+    reply.object = request->tid;
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetVRegs);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonSetVRegs);
+
+typedef struct {
+    KKHeader header;
+    s32 tid;
+    u32 vregs[128];
+} KKCpVregsRequest;
+
+s32 __rmonSetVRegs(KKHeader *req) {
+    KKCpVregsRequest *request = (KKCpVregsRequest *)req;
+    KKObjectEvent reply;
+    u32 inst;
+    s32 i;
+
+    if (__rmonRCPrunning()) {
+        return -4;
+    }
+    D_800D21D0 = __rmonReadWordAt(0x04080000);
+    D_800D21D4 = __rmonReadWordAt(0x04001000);
+    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    D_800D21DC = __rmonReadWordAt(0x04000004);
+    D_800D21E0 = __rmonReadWordAt(0x04000008);
+    D_800D21E4 = __rmonReadWordAt(0x0400000C);
+    for (i = 0; i < 32; i++) {
+        /* step "lqv $vi[0], 0($zero)" on the RSP to load vector register i from DMEM[0..15] */
+        __rmonCopyWords((u32 *)0x04000000, &request->vregs[i], 4);
+        inst = 0xC8000000;
+        inst |= (i & 0x1F) << 16;
+        inst &= 0xFFFF07FF;
+        inst |= 0x2000;
+        __rmonWriteWordTo(0x04001000, inst);
+        __rmonWriteWordTo(0x04080000, 0);
+        __rmonStepRCP();
+    }
+    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04000004, D_800D21DC);
+    __rmonWriteWordTo(0x04000008, D_800D21E0);
+    __rmonWriteWordTo(0x0400000C, D_800D21E0); /* sic: restores word 2 into word 3 */
+    __rmonWriteWordTo(0x04001000, D_800D21D4);
+    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    reply.object = request->tid;
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
 
 u32 rmonGetRcpRegister(s32);
 u32 __rmonGetRegisterContents(s32 method, s32 threadNumber, s32 regNumber) {
