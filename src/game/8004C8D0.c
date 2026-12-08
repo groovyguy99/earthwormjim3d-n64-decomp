@@ -1593,7 +1593,70 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_camera_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_pose_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_tilt_update);
+#define PTU_F(o) (*(f32 *)(p + (o)))
+#define PTU_BLEND(k) { PTU_F(0x2D4) += (PTU_F(0x2C8) * PTU_F(0x2A8) - PTU_F(0x2D4)) * (k); PTU_F(0x2DC) += (PTU_F(0x2C8) * PTU_F(0x2B0) - PTU_F(0x2DC)) * (k); }
+s32 player_tilt_update(u8 *p)
+{
+    s32 st;
+    u16 c8;
+    f32 d;
+    f32 lim;
+    u8 fl;
+
+    fl = p[0x2F4];
+    if (fl & 1) goto skip;
+    if (fl & 2) goto skip;
+    {
+        st = *(s32 *)(p + 0x2F0);
+        if ((st != 0xD) & (st != 0x19)) {
+            if (*(s32 *)(p + 0x290) == 0) {
+                if ((st != 0x16) & (st != 0xE)) {
+                    PTU_F(0x2D8) -= D_800AF164 * 0.3f * 2.25f;
+                } else {
+                    PTU_F(0x2D8) -= D_800AF164 * 0.3f * 2.25f * 0.4f;
+                }
+            }
+            lim = PTU_F(0x298);
+            if (0.0f < lim) {
+                if (PTU_F(0x2D8) < -lim) {
+                    PTU_F(0x2D8) = -lim;
+                }
+            }
+        }
+    }
+skip:
+    if (PTU_F(0x2C8) < PTU_F(0x2C0) && p[0x328] == 0) {
+        PTU_F(0x2C8) = PTU_F(0x2C8) + (PTU_F(0x2C0) - PTU_F(0x2C8)) * 0.3f;
+    } else {
+        PTU_F(0x2C8) = PTU_F(0x2C0);
+    }
+    if (*(s32 *)(p + 0x290) != 0) {
+        PTU_BLEND(0.5f);
+        return 1;
+    }
+    if (*(s32 *)(p + 0x2F0) == 0xC) return 1;
+    if (*(s32 *)(p + 0x2F0) == 0x15 && *(u16 *)(p + 0xCA) < 10) return 1;
+    if (*(s32 *)(p + 0x2F0) == 0x17) return 1;
+    if (*(s32 *)(p + 0x2F0) == 0x19) {
+        PTU_BLEND(0.05f);
+    } else if ((c8 = *(u16 *)(p + 0xC8)) == 3) {
+        PTU_BLEND(0.4f);
+    } else if (c8 == 5) {
+        PTU_BLEND(0.2f);
+    } else if (p[0x2F4] & 8) {
+        if (c8 == 6) {
+            PTU_BLEND(0.2f);
+        } else {
+            PTU_F(0x2D4) = 0.0f;
+            PTU_F(0x2DC) = 0.0f;
+        }
+    } else if (c8 == 6) {
+        PTU_BLEND(0.2f);
+    } else {
+        PTU_BLEND(0.6f);
+    }
+    return 1;
+}
 
 typedef struct { u8 p0[0xC]; u16 n; u8 pE[0xA]; s16 (*pts)[8]; } PhtE;
 void player_head_track(f32 *m) {
