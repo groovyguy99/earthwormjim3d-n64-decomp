@@ -216,7 +216,63 @@ extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 extern u8 D_800E9FE8;
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_collide_box);
+s32 levobj_collide_box(u8 *o)
+{
+  f32 a[4];
+  f32 b[4];
+  f32 p[4];
+  f32 q[4];
+  f32 m[16];
+  f32 sx[4];
+  f32 sz[4];
+  s16 *bx;
+  f32 zz;
+  short ret = 0;
+  if ((u8) player_whip_draw(a, b))
+  {
+    *((s32 *) (&m[15])) = 0;
+    zz = m[15];
+    collision_transform_tri(o, m, p, zz, zz, zz);
+    collision_transform_tri(o, m, p, a[0] * 8.0f, a[1] * 8.0f, a[2] * 8.0f);
+    collision_transform_tri(o, m, q, b[0] * 8.0f, b[1] * 8.0f, b[2] * 8.0f);
+    bx = *((s16 **) (o + 8));
+    if ((q[1] < bx[0x14]) && (bx[0x11] < q[1]))
+    {
+      sx[0] = p[0];
+      sz[0] = p[2];
+      sx[1] = q[0];
+      sz[1] = q[2];
+      sx[2] = bx[0x10];
+      sz[2] = bx[0x15];
+      ret = 1;
+      sx[3] = bx[0x13];
+      sz[3] = bx[0x15];
+      if (!((u8) seg2d_intersect(sx, sz)))
+      {
+        sx[2] = bx[0x10];
+        sz[2] = bx[0x12];
+        sx[3] = bx[0x13];
+        sz[3] = bx[0x12];
+        if (!((u8) seg2d_intersect(sx, sz)))
+        {
+          sx[2] = bx[0x10];
+          sz[2] = bx[0x15];
+          sx[3] = bx[0x10];
+          sz[3] = bx[0x12];
+          if (!((u8) seg2d_intersect(sx, sz)))
+          {
+            sx[2] = bx[0x13];
+            sz[2] = bx[0x15];
+            sx[3] = bx[0x13];
+            sz[3] = bx[0x12];
+            ret = ((u8) seg2d_intersect(sx, sz)) != 0;
+          }
+        }
+      }
+    }
+  }
+  return ret;
+}
 
 typedef struct { u16 x0; u16 period; u16 x4; u8 p6[2]; u16 count; } LvSfxD;
 typedef struct { u8 p0[4]; s32 period; } LvDefP;
