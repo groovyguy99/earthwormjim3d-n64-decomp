@@ -102,7 +102,136 @@ s32 sfx_is_playing_id(u8 *arg0, s32 arg1) {
     return sum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_find);
+typedef struct { s32 n; s32 id; s32 time; s32 a; s32 b; } SvfScr;
+typedef union { f32 f; u16 h[2]; } SvfF;
+typedef struct { f32 v[3]; } SvfV;
+typedef struct { s32 id; SvfScr *scr; u32 timer; SvfV pos; u32 mode; u8 *obj; u8 done; u8 loop; u8 pad[2]; } SvfE;
+typedef struct { u8 pad[0x1F0]; s32 count; SvfE e[20]; } SvfO;
+#define SVF_MUL8(x) if ((x).f != 0.0f) { u16 t_ = (x).h[0]; (x).h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+void sfx_voice_find(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8 loop)
+{
+  s32 freei = -1;
+  u32 maxt = 0;
+  s32 best = 0;
+  u32 cnt = 0;
+  s32 i;
+  u32 j;
+  u8 *new_var;
+  SvfScr *s;
+  SvfO *p;
+  SvfO *e;
+  s32 sid;
+  s32 sa;
+  s32 sb;
+  u8 *q;
+  for (j = 0, q = (u8 *) m; j < 20; j++, q += sizeof(SvfE))
+  {
+    if ((*((void **) (q + 0x1F8))) == 0)
+    {
+      freei = j;
+    }
+    new_var = q;
+    if ((obj != 0) && ((*((u8 **) (new_var + 0x210))) == obj))
+    {
+      return;
+    }
+    cnt += (*((s32 *) (new_var + 0x1F4))) == id;
+  }
+
+  if ((id == D_800ACB50) & (cnt >= 2))
+  {
+    return;
+  }
+  if (freei == (-1))
+  {
+    for (i = 0; i < 20; i++)
+    {
+      if (m->e[i].timer >= maxt)
+      {
+        maxt = m->e[i].timer;
+        best = i;
+      }
+    }
+
+    ((void (*)(SvfO *, s32)) sfx_voice_index)(m, best);
+    sfx_voice_find(m, id, arg2, pos, obj, mode, loop);
+    return;
+  }
+  m->count++;
+  m->e[freei].scr = (SvfScr *) (((u8 *) (&D_800ADBD8)) + (id * 100));
+  m->e[freei].timer = 0;
+  m->e[freei].id = id;
+  m->e[freei].loop = loop;
+  if (pos == 0)
+  {
+    m->e[freei].pos.v[0] = -1.0f;
+  }
+  else
+  {
+    m->e[freei].pos = *((SvfV *) pos);
+    if (mode == 3)
+    {
+      if (((SvfF *) pos)[0].f != 0.0f)
+      {
+        u16 t_ = ((SvfF *) pos)[0].h[0];
+        ((SvfF *) pos)[0].h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);
+      }
+      ;
+      if (((SvfF *) pos)[1].f != 0.0f)
+      {
+        u16 t_ = ((SvfF *) pos)[1].h[0];
+        ((SvfF *) pos)[1].h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);
+      }
+      ;
+      if (((SvfF *) pos)[2].f != 0.0f)
+      {
+        u16 t_ = ((SvfF *) pos)[2].h[0];
+        ((SvfF *) pos)[2].h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);
+      }
+      ;
+    }
+  }
+  m->e[freei].obj = obj;
+  m->e[freei].mode = mode;
+  switch (mode)
+  {
+    case 1:
+      obj[0x28B] = freei;
+      break;
+
+    case 3:
+      obj[0xCE] = freei;
+      break;
+
+    case 2:
+      obj[0x141] = freei;
+      break;
+
+    case 4:
+      obj[0xA6] = freei;
+      break;
+
+  }
+
+  e = (SvfO *) (((u8 *) m) + (freei * (sizeof(SvfE))));
+  s = e->e[0].scr;
+  sid = s->id;
+  sa = s->a;
+  sb = s->b;
+  if ((*(((u8 *) (&D_800A9F14)) + (sid * 24))) == 1)
+  {
+    e->e[0].done = 1;
+  }
+  if (pos == 0)
+  {
+    sfx_play((void *) m, sid, sa, sb, (f32 *) obj, mode);
+  }
+  else
+  {
+    new_var = pos;
+    sfx_play_3d((void *) m, sid, sa, sb, (f32 *) arg2, new_var, (f32 *) obj, mode);
+  }
+}
 
 typedef struct { u8 *obj; u8 *pos; s32 x8; s32 xC; s32 type; s32 x14; u8 x18; u8 x19; u16 x1A; } SvrQ;
 typedef struct { u8 p0[0x10]; s32 x10; u8 x14; u8 p15; u16 x16; u8 p18[4]; s32 x1C; s32 x20; u8 p24[4]; } SvrV;
