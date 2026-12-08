@@ -829,7 +829,57 @@ u16 level_mesh_alloc(LmaCtx *ctx, LmaIn *in) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_build_meshes);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_objects_data);
+typedef struct { u16 model; u8 p[0xE]; u8 col; u8 p11; } LodDef;
+typedef struct { LodDef *objs; u8 p4[0x44]; u8 *rle; u8 *pal; u8 p50[0x18]; } LodLvl;
+extern LodLvl D_800A8A00_lod[] __asm__("D_800A8A00");
+typedef struct { u8 p[0xC]; u8 r, g, b, a; } LodVtx;
+typedef struct { u8 p0[8]; u16 *cnt; u8 pC[0xC]; LodVtx *verts; u8 p1C[0xAC]; u16 flags; u8 pCA[6]; } LodObj;
+typedef struct { u8 p[0xC]; u8 *data; u8 p10[0x1C]; u8 flags; } LodMdlI;
+typedef struct { u8 p[0xC]; LodMdlI *info; } LodMdl;
+void level_load_objects_data(u8 *lv, s32 id) {
+    s32 rle[6];
+    s32 i;
+    s32 j;
+    LodObj *o;
+    LodMdl *m;
+    s32 n;
+    u16 cnt;
+
+    rle_init(rle, (s32)D_800A8A00_lod[id].rle, 0x7530, 0xFF);
+    for (i = 0; i < *(u16 *)(lv + 8); i++) {
+        o = &(*(LodObj **)(lv + 0xC))[i];
+        if (o->flags & 0x200) {
+            continue;
+        }
+        m = model_table_lookup(D_800A8A00_lod[id].objs[i].model);
+        cnt = *o->cnt & 0x3FF;
+        if (m->info->flags & 1) {
+            n = cnt * 16;
+            o->verts = (LodVtx *)heap_reserve_aligned(n);
+            memcpy((s32)o->verts, (s32)m->info->data, n);
+        } else {
+            o->verts = (LodVtx *)m->info->data;
+            m->info->flags |= 1;
+        }
+        if (D_800A8A00_lod[id].objs[i].col != 0xFF) {
+            for (j = 0; j < (*o->cnt & 0x3FF); j++) {
+                u8 col = D_800A8A00_lod[id].objs[i].col;
+                o->verts[j].r = D_800A8A00_lod[id].pal[col * 3];
+                o->verts[j].g = D_800A8A00_lod[id].pal[col * 3 + 1];
+                o->verts[j].b = D_800A8A00_lod[id].pal[col * 3 + 2];
+                segment_addr_a(&o->verts[j].r);
+            }
+        } else {
+            for (j = 0; j < (*o->cnt & 0x3FF); j++) {
+                u8 col = rle_read_byte(rle);
+                o->verts[j].r = D_800A8A00_lod[id].pal[col * 3];
+                o->verts[j].g = D_800A8A00_lod[id].pal[col * 3 + 1];
+                o->verts[j].b = D_800A8A00_lod[id].pal[col * 3 + 2];
+                segment_addr_a(&o->verts[j].r);
+            }
+        }
+    }
+}
 
 typedef struct { u16 a; u8 b2, b3, b4, b5; f32 x8, xC, x10; f32 p[3]; u16 idx; u16 pad; } LlpE;
 typedef struct { u8 p0[0xC]; u8 *def; u8 p10[0x90]; f32 x, y, z; u8 pAC[0x24]; } LlpO;
