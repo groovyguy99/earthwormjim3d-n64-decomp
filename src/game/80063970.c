@@ -1357,7 +1357,62 @@ void levobj_4B_npc_question(u8 *o, s32 init, s32 a2, u8 *pl) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4C_swaying);
+typedef struct { u8 p0[8]; u16 x8, cnt, xC; s16 trig; } L4cD;
+#define L4C_D (*(L4cD **)(o + 0x1C))
+void levobj_4C_swaying(u8 *o, u8 init, s32 a2, u8 *pl)
+{
+    f32 vel[3];
+    LssF p[3];
+    s32 r;
+    f32 k;
+    s16 trig;
+
+    *(u16 *)(o + 0xC8) &= 0xFFFA;
+    if (!init) {
+        r = rand_byte();
+        if (r & 1) {
+            k = 0.003906f;
+            p[0].f = (*(s16 *)(o + 0xB6) - *(s16 *)(o + 0xB0)) * ((u8)r * k);
+            p[1].f = (*(s16 *)(o + 0xB8) - *(s16 *)(o + 0xB2)) * ((u8)rand_byte() * k);
+            p[2].f = (*(s16 *)(o + 0xBA) - *(s16 *)(o + 0xB4)) * ((u8)rand_byte() * k);
+            p[0].f += *(s16 *)(o + 0xB0);
+            p[1].f += *(s16 *)(o + 0xB2);
+            p[2].f += *(s16 *)(o + 0xB4);
+            LSS_DIV8(p[0]);
+            LSS_DIV8(p[1]);
+            LSS_DIV8(p[2]);
+            vel[0] = 0.0f;
+            vel[2] = 0.0f;
+            vel[1] = 4.0f;
+            ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x7840819, 10, p, 6.5f, vel, 0);
+        }
+    }
+    if (!init || *(s32 *)(pl + 0x2F0) == 0x10 ||
+        ((trig = L4C_D->trig) >= 0 && (*(u8 **)((u8 *)D_800AF154 + 0x178))[trig * 8] == 0)) {
+        if (L4C_D->cnt != 0) {
+            L4C_D->cnt--;
+        } else {
+            pl[0xC0] = 0;
+            L4C_D->x8 = 0;
+        }
+    } else {
+        if (*(f32 *)(pl + 0x34) < (f32)(*(s16 *)(o + 0xB8) / 8) - 8.0f) {
+            *(f32 *)(pl + 0x430) -= (*(f32 *)(pl + 0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.2f;
+            *(f32 *)(pl + 0x438) -= (*(f32 *)(pl + 0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.2f;
+            pl[0xC0] = 1;
+            *(f32 *)(pl + 0x2D8) = 6.0f;
+        } else {
+            f32 t;
+            pl[0xC0] = 0;
+            t = *(f32 *)(pl + 0x2D8) - (*(f32 *)(pl + 0x34) - ((f32)(*(s16 *)(o + 0xB8) / 8) - 1.0f)) * 0.4f;
+            *(f32 *)(pl + 0x2D8) = t;
+            if (__builtin_fabs((f64)t) > 2.0) {
+                *(f32 *)(pl + 0x2D8) = t * 0.5f;
+            }
+        }
+        L4C_D->cnt = 4;
+    }
+}
 
 typedef struct { f32 m[4][4]; } MtxF4E;
 typedef struct { u8 p0[2]; u16 mode; u16 saved; u8 p6[4]; s16 xA; u8 pC[2]; s16 flag; u16 savedFlag; } LvSkyData;
