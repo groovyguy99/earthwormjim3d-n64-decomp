@@ -11,3 +11,5 @@ D_800CCDD0 = 0x800CCDD0;
 D_1C1E70_end = 0x1C1E70;
 D_3B38A0_end = 0x3B38A0;
 D_3B38A0_b = 0x3B38A0;
+__rmonBreakpoints = 0x800D2670; /* BREAKINFO[16]; [0] doubles as D_800D2670/D_800D2674 temp break */
+__rmonRcpBreakpoints = 0x800D26F8; /* BREAKINFO[16] */

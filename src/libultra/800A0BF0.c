@@ -3,6 +3,47 @@
 #include "m2c_macros.h"
 extern s32 D_A4040010;
 
+typedef struct {
+    u32 *breakAddress;
+    u32 oldInstruction;
+} BREAKINFO;
+
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 code;
+    /* 0x05 */ u8 type;
+    /* 0x06 */ s16 error;
+    /* 0x08 */ u8 rev;
+    /* 0x09 */ u8 method;
+    /* 0x0A */ u8 pad[2];
+} KKHeader;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+    s32 breakpoint;
+} KKClrBkptRequest;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+    s32 breakpoint;
+    s32 pad;
+} KKBkptEvent;
+
+extern BREAKINFO __rmonBreakpoints[16];    /* CPU; [0] is the temporary single-step break */
+extern BREAKINFO __rmonRcpBreakpoints[16]; /* RSP */
+/* Field views of __rmonBreakpoints[0] and the second temp break; scalar access is needed to match. */
+extern u32 *D_800D2670;
+extern u32 D_800D2674;
+extern u32 *D_800D26F0;
+extern u32 D_800D26F4;
+u32 __rmonReadWordAt(u32);
+void __rmonWriteWordTo(u32, u32);
+void __rmonSendHeader(void *, u32, s32);
+void osWritebackDCache(void *, s32);
+void osInvalICache(void *, s32);
+
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonRCPrunning);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonIdleRCP);
@@ -17,9 +58,111 @@ s32 __rmonListBreak(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonClearBreak);
+s32 __rmonClearBreak(KKHeader *req) {
+    KKClrBkptRequest *request = (KKClrBkptRequest *)req;
+    KKBkptEvent reply;
+    BREAKINFO *whichBreak;
+    u32 inst;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonGetBranchTarget);
+    if (request->breakpoint >= 16) {
+        return -2;
+    }
+    if (req->method == 1) {
+        whichBreak = &__rmonRcpBreakpoints[request->breakpoint];
+        if (whichBreak->breakAddress == NULL) {
+            return -2;
+        }
+        inst = __rmonReadWordAt((u32)whichBreak->breakAddress);
+        if ((inst & 0xFC00003F) == 0xD) {
+            __rmonWriteWordTo((u32)whichBreak->breakAddress, whichBreak->oldInstruction);
+        }
+    } else {
+        whichBreak = &__rmonBreakpoints[request->breakpoint];
+        if (whichBreak->breakAddress == NULL) {
+            return -2;
+        }
+        inst = *whichBreak->breakAddress;
+        if ((inst & 0xFC00003F) == 0xD) {
+            *whichBreak->breakAddress = whichBreak->oldInstruction;
+            osWritebackDCache(whichBreak->breakAddress, 4);
+            osInvalICache(whichBreak->breakAddress, 4);
+        }
+    }
+    whichBreak->breakAddress = NULL;
+
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    reply.object = request->object;
+    reply.breakpoint = request->breakpoint;
+    __rmonSendHeader(&reply, sizeof(reply), 1);
+    return 0;
+}
+
+
+u32 __rmonGetBranchTarget(int method, int thread, char *addr) {
+    int inst;
+
+    if (method == 1) {
+        inst = __rmonReadWordAt((u32)addr);
+    } else {
+        inst = *(u32 *)addr;
+    }
+
+    switch ((u32)inst >> 26) {
+        case 0:
+            if (((inst >> 5) & 0x7FFF) == 0 && (inst & 0x3F) == 8) {
+                return __rmonGetRegisterContents(method, thread, (inst >> 21) & 0x1F);
+            }
+            if (((inst >> 16) & 0x1F) == 0 && (inst & 0x7FF) == 9) {
+                return __rmonGetRegisterContents(method, thread, (inst >> 21) & 0x1F);
+            }
+            break;
+        case 1:
+            switch ((inst >> 16) & 0x1F) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 16:
+                case 17:
+                case 18:
+                case 19:
+                    return ((inst << 16) >> 14) + addr + 4;
+            }
+            break;
+        case 2:
+        case 3:
+            return ((u32)(inst << 6) >> 4) + (((int)(addr + 4) >> 28) << 28);
+        case 4:
+        case 5:
+        case 20:
+        case 21:
+            return ((inst << 16) >> 14) + addr + 4;
+        case 6:
+        case 7:
+        case 22:
+        case 23:
+            if (((inst >> 16) & 0x1F) == 0) {
+                return ((inst << 16) >> 14) + addr + 4;
+            }
+            break;
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+            if (((inst >> 21) & 0x1F) == 8) {
+                switch ((inst >> 16) & 0x1F) {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                        return ((inst << 16) >> 14) + addr + 4;
+                }
+            }
+            break;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonSetSingleStepBreak);
 
@@ -35,12 +178,6 @@ inline void __rmonInitBreakReply(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0) = 0x4C;
 }
 
-extern u32 *D_800D2670;
-extern u32 D_800D2674;
-extern u32 *D_800D26F0;
-extern u32 D_800D26F4;
-void osWritebackDCache(void *, s32);
-void osInvalICache(void *, s32);
 void __rmonStopUserThreads(s32);
 void __rmonCheckFaultedThreads(void);
 void __rmonHitBreak(void) {
@@ -69,10 +206,7 @@ void __rmonHitBreak(void) {
 }
 
 extern u8 D_800EADD0;
-u32 __rmonReadWordAt(u32);
-void __rmonWriteWordTo(u32, u32);
 s32 __rmonGetThreadStatus(s32, s32, void *);
-void __rmonSendHeader(void *, u32, s32);
 void __rmonHitSpBreak(void) {
     u8 reply[0x4C];
 
