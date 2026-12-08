@@ -364,7 +364,61 @@ void sfx_voice_index(u8 *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_ambient);
+typedef struct { s32 id, time, a, b; } SuaEv;
+typedef struct { s32 n; SuaEv ev[1]; } SuaScr;
+typedef struct { s32 x1F4; SuaScr *scr; u32 timer; f32 x200; s32 p204, p208; u32 mode; u8 *obj; u8 done; u8 loop; u8 p216[2]; } SuaE;
+typedef struct { u8 pad[0x1F0]; s32 count; SuaE e[20]; } SuaO;
+extern u8 D_800A9F14_t[][0x18] __asm__("D_800A9F14");
+void sfx_update_ambient(SuaO *own, s32 arg1) {
+    u32 i;
+    u32 j;
+    SuaEv ev;
+    f32 pos[3];
+    for (i = 0; i < 20; i++) {
+        if (own->e[i].scr == NULL) continue;
+        if (own->e[i].done == 1) continue;
+        own->e[i].timer++;
+        for (j = 0; j < own->e[i].scr->n; j++) {
+            ev = own->e[i].scr->ev[j];
+            if (ev.time == own->e[i].timer) {
+                if (D_800A9F14_t[ev.id][0] == 1) own->e[i].done = 1;
+                if (own->e[i].x200 == -1.0f) {
+                    sfx_play((void *)own, ev.id, ev.a, ev.b, (f32 *)own->e[i].obj, own->e[i].mode);
+                } else {
+                    switch (own->e[i].mode) {
+                    case 3: { u8 *ob = own->e[i].obj; pos[0] = *(f32 *)(ob + 0xA0); pos[1] = *(f32 *)(ob + 0xA4); pos[2] = *(f32 *)(ob + 0xA8); } break;
+                    case 4: { u8 *ob = own->e[i].obj; pos[0] = *(f32 *)(ob + 0x34); pos[1] = *(f32 *)(ob + 0x38); pos[2] = *(f32 *)(ob + 0x3C); } break;
+                    case 1: { u8 *ob = own->e[i].obj; pos[0] = *(f32 *)(ob + 0x30); pos[1] = *(f32 *)(ob + 0x34); pos[2] = *(f32 *)(ob + 0x38); } break;
+                    case 2: { u8 *ob = own->e[i].obj; pos[0] = *(f32 *)(ob + 0x70); pos[1] = *(f32 *)(ob + 0x74); pos[2] = *(f32 *)(ob + 0x78); } break;
+                    }
+                    sfx_play_3d((void *)own, ev.id, ev.a, ev.b, (f32 *)arg1, pos, (f32 *)own->e[i].obj, own->e[i].mode);
+                }
+                if (j == own->e[i].scr->n - 1 && own->e[i].done != 1) {
+                    if (own->e[i].loop) { own->e[i].timer = 0; break; }
+                    if (own->e[i].scr == NULL) break;
+                    own->e[i].scr = NULL;
+                    own->e[i].obj = NULL;
+                    own->e[i].mode = 0;
+                    own->e[i].done = 0;
+                    own->e[i].x1F4 = 0;
+                    own->count--;
+                    break;
+                }
+            } else if (own->e[i].scr->ev[own->e[i].scr->n - 1].time < own->e[i].timer) {
+                if (own->e[i].loop) { own->e[i].timer = 0; break; }
+                if (own->e[i].scr == NULL) break;
+                own->e[i].scr = NULL;
+                own->e[i].obj = NULL;
+                own->e[i].mode = 0;
+                own->e[i].done = 0;
+                own->e[i].x1F4 = 0;
+                own->count--;
+                break;
+            }
+        }
+    }
+}
+
 
 void sfx_stop_hazard(s32 arg0) {
     snd_stop_channel(3, arg0 & 0xFFFF);
