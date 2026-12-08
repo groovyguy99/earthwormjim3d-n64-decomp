@@ -512,7 +512,91 @@ void levobj_0E_float_bob(LvObjF *o, u8 init, s32 a2, u8 *pl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_07_bounce_pad);
+typedef struct { f32 x, y, z; } BpV3;
+typedef struct { u8 b[0xD0]; } BpE;
+#define O10 (*(u8 **)(o + 0x10))
+#define O1C (*(u8 **)(o + 0x1C))
+#define O8 (*(u8 **)(o + 0x8))
+#define F(p, n) (*(f32 *)((p) + (n)))
+#define H(p, n) (*(u16 *)((p) + (n)))
+#define SH(p, n) (*(s16 *)((p) + (n)))
+extern f64 D_800C2A98;
+extern f64 D_800C2AA0;
+void levobj_07_bounce_pad(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl)
+{
+    f32 v[4];
+    BpV3 tmp;
+    f32 pos, w, lo, hi, f, t;
+    u8 *q;
+    u8 d3;
+    u16 h, c;
+
+    if (O10 == NULL) return;
+    O10[0xCC] |= 8;
+    *(s32 *)(O10 + 0x90) = 0;
+    if (init && a2 != NULL && (h = H(a2, 0xE)) != 0 && (u8 *)&(*(BpE **)(lvl + 0xC))[h - 1] == o) {
+        collision_transform_tri(o, 0, v, F(pl, 0x30) * 8.0f, F(pl, 0x34) * 8.0f, F(pl, 0x38) * 8.0f);
+        d3 = O10[0xD3];
+        if ((d3 == 2 && F(o, 0x70) != 0.0f) || (d3 == 0 && F(o, 0x70) == 0.0f)) {
+            lo = SH(O8, 0x20);
+            hi = SH(O8, 0x26);
+            pos = v[0];
+        } else {
+            lo = SH(O8, 0x24);
+            hi = SH(O8, 0x2A);
+            pos = v[2];
+        }
+        if (pos < lo) pos = lo;
+        if (hi < pos) pos = hi;
+        w = __builtin_fabsf(hi);
+        if (w < __builtin_fabs(lo)) w = __builtin_fabs(lo);
+        if (__builtin_fabs(F(O10, 0x8C)) > 0.100000001490116119) {
+            if (F(pl, 0x2C0) < 0.1f) {
+                if (O10[0xD3] == 2) {
+                    F(pl, 0x430) -= F(O10, 0x8C) * 0.5f;
+                } else {
+                    F(pl, 0x438) += F(O10, 0x8C) * 0.5f;
+                }
+            }
+            if (__builtin_fabs(F(O10, 0x8C)) > 0.60000002384185791) {
+                if (O10[0xD3]) {
+                    player_bounce_obj(D_800AF148, -F(O10, 0x8C), 0.0f);
+                } else {
+                    player_bounce_obj(D_800AF148, 0.0f, F(O10, 0x8C));
+                }
+            }
+        }
+        q = O10;
+        t = -pos / (w + w) + 0.5f;
+        t *= F(*(u8 **)(q + 0x9C), 8);
+        if (H(O1C, 2)) {
+            F(q, 0x80) = (t - F(q, 0x84)) * 0.002f * (f32)H(O1C, 2);
+        } else {
+            F(q, 0x80) = (t - F(q, 0x84)) * 0.2f;
+        }
+        H(O1C, 8) = 0;
+        if (F(O10, 0x84) < t && H(O1C, 0xA) == 0) {
+            tmp.x = F(o, 0xA0);
+            tmp.y = F(o, 0xA4);
+            tmp.z = F(o, 0xA8);
+            H(O1C, 0xA) = 1;
+        } else if (t < F(O10, 0x84) && H(O1C, 0xA) == 1) {
+            tmp.x = F(o, 0xA0);
+            tmp.y = F(o, 0xA4);
+            tmp.z = F(o, 0xA8);
+            H(O1C, 0xA) = 0;
+        }
+    } else {
+        if (H(O1C, 8) == 6) {
+            u8 *r = O10;
+            t = F(*(u8 **)(r + 0x9C), 8) / 2.0f;
+            F(r, 0x84) += (t - F(r, 0x84)) * 0.04f;
+        } else {
+            H(O1C, 8)++;
+        }
+    }
+    O10[0xCC] |= 1;
+}
 
 void levobj_0F_nop(void) {
 }
