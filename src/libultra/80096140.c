@@ -1,13 +1,20 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK __osRestoreInt(s32); /* extern */
-s32 __osDisableInt();        /* extern */
-extern s32 D_800AF830;
-extern u32 D_800D4174;
-extern u32 D_800DFB10;
-extern s32 D_800E9AC4;
-extern u32 D_800EADF4;
+void __osRestoreInt(u32);
+u32 __osDisableInt(void);
+
+typedef struct {
+    unsigned type : 6;
+    unsigned length : 2;
+    u8 buf[3];
+} rdbPacket;
+
+extern u32 D_800AF830;        /* __osRdbWriteOK */
+extern u32 D_800D4174;        /* ring buffer write index */
+extern u32 D_800DFB10;        /* ring buffer size */
+extern rdbPacket *D_800E9AC4; /* ring buffer */
+extern u32 D_800EADF4;        /* packets queued in the ring */
 extern const f64 D_800C3DD8, D_800C3DE0, D_800C3DE8, D_800C3DF0, D_800C3DF8, D_800C3E00, D_800C3E08, D_800C3E18,
     D_800C3E20;
 extern const f32 D_800C3E10, D_800C3ED0;
@@ -97,4 +104,51 @@ f32 sinf(f32 x) {
     return D_800C3E10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096140", __osRdbSend);
+u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
+    rdbPacket pkt;
+    u32 len;
+    u32 i;
+    u32 mask;
+    u32 sent = 0;
+    s32 sendNow = 0;
+    u32 count = 0;
+
+    mask = __osDisableInt();
+    if (D_800AF830) {
+        D_800AF830 = 0;
+        pkt.type = type;
+        len = (size < 4) ? size : 3;
+        pkt.length = len;
+        for (i = 0; i < len; i++) {
+            pkt.buf[i] = buf[sent++];
+        }
+        size -= len;
+        count = len;
+        sendNow = 1;
+    }
+    while (size != 0) {
+        rdbPacket *p;
+
+        if (D_800EADF4 >= D_800DFB10) {
+            break;
+        }
+        len = (size < 4) ? size : 3;
+        p = &D_800E9AC4[D_800D4174];
+        p->type = type;
+        p->length = len;
+        for (i = 0; i < len; i++) {
+            p->buf[i] = buf[sent++];
+        }
+        if (++D_800D4174 >= D_800DFB10) {
+            D_800D4174 = 0;
+        }
+        D_800EADF4++;
+        size -= len;
+        count += len;
+    }
+    if (sendNow) {
+        *(u32 *)0xC0000000 = *(u32 *)&pkt;
+    }
+    __osRestoreInt(mask);
+    return count;
+}
