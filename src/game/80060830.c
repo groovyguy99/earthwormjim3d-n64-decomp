@@ -116,7 +116,69 @@ void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", triggers_update);
+typedef struct { u8 on; u8 p[3]; f32 t; } TuT;
+typedef struct { u16 id; u16 pad; f32 t; } TuL;
+typedef struct { u16 id; u16 type; u16 n; u16 pad; u16 *ids; } TuC;
+typedef struct { s16 id; u16 pad; u32 fl; } TuP;
+typedef struct { u8 p0[0x174]; u8 x174[4]; TuT *tab; u16 ntm; u16 pad17E; TuL *tm; u16 ncond; u16 pad186; TuC *cond; u16 npend; u16 pad18E; TuP pend[20]; void **acts; u16 nact; u16 pad236; u16 *actids; f32 time; } TuO;
+
+void triggers_update(TuO *o) {
+    s32 i;
+    s32 j;
+    u8 on;
+
+    for (i = 0; i < o->ntm; i++) {
+        if (o->tm[i].t <= o->time) {
+            o->tab[o->tm[i].id].on = 0;
+            o->tm[i] = o->tm[--o->ntm];
+            i--;
+        }
+    }
+    for (i = 0; i < o->ncond; i++) {
+        s32 id = o->cond[i].id;
+        s32 n = o->cond[i].n;
+        u16 *ids = o->cond[i].ids;
+        switch (o->cond[i].type) {
+        case 1:
+            on = 1;
+            for (j = 0; j < n; j++) {
+                if (o->tab[ids[j]].on == 0) {
+                    on = 0;
+                    j = n;
+                }
+            }
+            trigger_fire(o->x174, id, on, o);
+            break;
+        case 2:
+            on = 0;
+            for (j = 0; j < n; j++) {
+                if (o->tab[ids[j]].on == 1) {
+                    on = 1;
+                    j = n;
+                }
+            }
+            trigger_fire(o->x174, id, on, o);
+            break;
+        case 3:
+            trigger_fire(o->x174, id, o->tab[ids[0]].on != 1, o);
+            break;
+        }
+    }
+    for (i = 0; i < o->npend; i++) {
+        if (o->pend[i].fl & 1) {
+            if (o->pend[i].fl & 2) {
+                trigger_fire(o->x174, o->pend[i].id, 0, o);
+            }
+            o->pend[i] = o->pend[--o->npend];
+            i--;
+        } else {
+            o->pend[i].fl |= 1;
+        }
+    }
+    for (i = 0; i < o->nact; i++) {
+        ((void (*)(void *, s32))trigger_dispatch_action)(o->acts[o->actids[i]], o->actids[i]);
+    }
+}
 
 typedef struct { s32 id; s32 n; u32 *type; s32 *ids; } TccT;
 typedef struct { u16 id; u16 pad; s32 fl; } TccS;
