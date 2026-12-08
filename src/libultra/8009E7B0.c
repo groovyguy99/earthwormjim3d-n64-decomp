@@ -31,7 +31,7 @@ void __rmonSendReply(KKHeader *, u32, s32);
 void __rmonSendHeader(void *, u32, s32);
 void __rmonSendData(u8 *, u32);
 u32 osVirtualToPhysical(void *);
-extern s32 D_800E0428;
+extern u8 D_800E0428[]; /* rmon reply buffer */
 extern u8 D_800E042C;
 extern s16 D_800E042E;
 extern s32 D_800E0434;
@@ -184,7 +184,31 @@ s32 __rmonLoadProgram(void) {
 const char D_800C4130[] = "imem";
 const char D_800C4138[] = "rmon";
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonGetExeName);
+typedef struct {
+    KKHeader header;
+    s32 object;
+} KKObjectRequest;
+
+static inline void rmonStrcpy(char *dst, const char *src) {
+    while ((*dst++ = *src++) != '\0') {
+    }
+}
+
+s32 __rmonGetExeName(KKHeader *req) {
+    KKObjectRequest *request = (KKObjectRequest *)req;
+    KKBufferEvent *reply = (KKBufferEvent *)D_800E0428;
+
+    reply->header.code = request->header.code;
+    reply->header.error = 0;
+    reply->object = request->object;
+    if (req->method == 1) {
+        rmonStrcpy((char *)(reply + 1), D_800C4130);
+    } else {
+        rmonStrcpy((char *)(reply + 1), D_800C4138);
+    }
+    __rmonSendHeader(&reply->header, 0x18, 1);
+    return 0;
+}
 
 s32 __rmonGetRegionCount(u8 *arg0) {
     struct {
@@ -205,4 +229,63 @@ s32 __rmonGetRegionCount(u8 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonGetRegions);
+typedef struct {
+    u32 vaddr;
+    u32 size;
+    s16 flags; /* 1 = read, 2 = write, 4 = execute */
+    u32 paddr;
+} KKRegion;
+
+typedef struct {
+    KKHeader header;
+    s32 object;
+    s32 number;
+    KKRegion regions[1];
+} KKRegionEvent;
+
+s32 __rmonGetRegions(KKHeader *req) {
+    KKObjectRequest *request = (KKObjectRequest *)req;
+    KKRegionEvent *reply = (KKRegionEvent *)D_800E0428;
+    s32 numRegions;
+
+    numRegions = (req->method == 1) ? 2 : 6;
+    reply->header.length = numRegions * sizeof(reply->regions[0]) + sizeof(*reply);
+    reply->header.code = request->header.code;
+    reply->header.error = 0;
+    reply->object = request->object;
+    reply->number = numRegions;
+
+    reply->regions[1].vaddr = 0x04001000;
+    reply->regions[1].size = 0x1000;
+    reply->regions[1].flags = 1 | 2 | 4;
+    reply->regions[1].paddr = 0x04001000;
+
+    reply->regions[0].vaddr = 0x04000000;
+    reply->regions[0].size = 0x1000;
+    reply->regions[0].flags = 1 | 2;
+    reply->regions[0].paddr = 0x04000000;
+
+    if (numRegions > 2) {
+        reply->regions[2].vaddr = 0x88200000;
+        reply->regions[2].size = 0x6130;
+        reply->regions[2].flags = 1 | 4;
+        reply->regions[2].paddr = 0;
+
+        reply->regions[3].vaddr = 4;
+        reply->regions[3].size = 0x200000;
+        reply->regions[3].flags = 1 | 2;
+        reply->regions[3].paddr = 0;
+
+        reply->regions[4].vaddr = 0x04002000;
+        reply->regions[4].size = 0x800000;
+        reply->regions[4].flags = 1 | 2;
+        reply->regions[4].paddr = 0;
+
+        reply->regions[5].vaddr = 0x88206130;
+        reply->regions[5].size = 0x9000;
+        reply->regions[5].flags = 1 | 2;
+        reply->regions[5].paddr = 0;
+    }
+    __rmonSendHeader(&reply->header, reply->header.length, 1);
+    return 0;
+}
