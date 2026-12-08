@@ -509,7 +509,62 @@ void asset_free_temp(s32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_cache_reset);
+typedef struct { u32 a; u32 p; u8 f; } AcrA;
+typedef struct { u32 k; u32 b, c; u32 p; } AcrB;
+extern AcrA acr_D_800B7CE0[] __asm__("D_800B7CE0");
+extern AcrA acr_D_800BC4BC[] __asm__("D_800BC4BC");
+extern AcrA acr_D_800B81CC[] __asm__("D_800B81CC");
+extern AcrA acr_D_800B81D8[] __asm__("D_800B81D8");
+extern AcrA acr_D_800B8E68[] __asm__("D_800B8E68");
+extern AcrA acr_D_800B948C[] __asm__("D_800B948C");
+extern AcrA acr_D_800BA878[] __asm__("D_800BA878");
+extern AcrA acr_D_800BADF4[] __asm__("D_800BADF4");
+extern AcrA acr_D_800BB328[] __asm__("D_800BB328");
+extern AcrA acr_D_800BB334[] __asm__("D_800BB334");
+extern AcrA acr_D_800BBCD0[] __asm__("D_800BBCD0");
+extern AcrA acr_D_800BB340[] __asm__("D_800BB340");
+extern AcrA acr_D_800BD210[] __asm__("D_800BD210");
+extern AcrB acr_D_800B1360[] __asm__("D_800B1360");
+extern AcrB acr_D_800B73B0[] __asm__("D_800B73B0");
+extern AcrB acr_D_800B22E0[] __asm__("D_800B22E0");
+extern AcrB acr_D_800B22F0[] __asm__("D_800B22F0");
+extern AcrB acr_D_800B25D0[] __asm__("D_800B25D0");
+extern AcrB acr_D_800B3790[] __asm__("D_800B3790");
+extern AcrB acr_D_800B57C0[] __asm__("D_800B57C0");
+extern AcrB acr_D_800B6B10[] __asm__("D_800B6B10");
+extern AcrB acr_D_800B6E30[] __asm__("D_800B6E30");
+extern AcrB acr_D_800B6E40[] __asm__("D_800B6E40");
+extern AcrB acr_D_800B6E50[] __asm__("D_800B6E50");
+void asset_cache_reset(void)
+{
+    AcrA *a;
+    AcrB *b;
+
+    for (a = acr_D_800B7CE0; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BC4BC; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800B81CC; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800B81D8; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800B8E68; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800B948C; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BA878; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BADF4; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BB328; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BB334; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BBCD0; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BB340; a->f != 0; a++) a->p = 0;
+    for (a = acr_D_800BD210; a->f != 0; a++) a->p = 0;
+    for (b = acr_D_800B1360; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B73B0; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B22E0; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B22F0; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B25D0; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B3790; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B57C0; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B6B10; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B6E30; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B6E40; b->k != 0; b++) b->p = 0;
+    for (b = acr_D_800B6E50; b->k != 0; b++) b->p = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_assets);
 
