@@ -45,6 +45,7 @@ all: $(TARGET).z64
 setup:
 	$(PYTHON) tools/make_baserom.py
 	$(PYTHON) -m splat split $(BASENAME).yaml
+	bash tools/fix_gp64.sh
 
 check: $(TARGET).z64
 	@sha1sum -c $(BASENAME).sha1

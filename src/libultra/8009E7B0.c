@@ -87,6 +87,10 @@ s32 __rmonLoadProgram(void) {
     return -1;
 }
 
+/* rodata used by __rmonGetExeName (splat does not migrate it) */
+const char D_800C4130[] = "imem";
+const char D_800C4138[] = "rmon";
+
 INCLUDE_ASM("asm/nonmatchings/libultra/8009E7B0", __rmonGetExeName);
 
 s32 __rmonGetRegionCount(u8 *arg0) {

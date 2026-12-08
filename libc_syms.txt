@@ -5,3 +5,9 @@ audio_tbl_rom_start = 0xCA8770;
 asset_seg_4000_rom = 0x3B38A0;
 level_name_tbl = 0x800A5FE0;
 D_800BD2D0 = 0x800BD2D0;
+/* hand-added symbols (splat regenerates undefined_syms_auto.txt) */
+D_800A87BA = 0x800A87BA;
+D_800CCDD0 = 0x800CCDD0;
+D_1C1E70_end = 0x1C1E70;
+D_3B38A0_end = 0x3B38A0;
+D_3B38A0_b = 0x3B38A0;

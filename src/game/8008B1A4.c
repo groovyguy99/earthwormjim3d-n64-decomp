@@ -198,7 +198,7 @@ s32 snd_play_music(void) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_play_music_fade);
+INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_play_music_fade);
 
 s32 snd_play_sfx_simple(s32 arg0) {
     s32 temp_v0;
@@ -745,7 +745,7 @@ s32 snd_update(void) {
     return D_800CB1B8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_note_on);
+INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_note_on);
 
 void snd_voice_start_stop(u8 *arg0, s32 arg1) {
     if (arg0[0xC9] != 0) {
@@ -756,7 +756,7 @@ void snd_voice_start_stop(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 8) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_update_vol);
+INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_update_vol);
 
 __asm__(".section .rodata\n.align 3\n.globl D_800C3A30\nD_800C3A30:\n.double 0.0833333333333333287\n.align 3\n.globl D_800C3A38\nD_800C3A38:\n.double 2\n.section .text\n");
 extern const f64 D_800C3A30;
@@ -1065,7 +1065,7 @@ f32 snd_semitone_ratio(f32 x, u16 unused) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_bank_relocate);
+INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_bank_relocate);
 
 s32 snd_random(s32 arg0) {
     s32 temp_a1;
@@ -1087,7 +1087,7 @@ s32 snd_random(s32 arg0) {
     return (s32) ((f32) arg0 * (((f32) D_800CB1C4 / 65536.0f) / 65536.0f));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_channel_reset);
+INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_reset);
 
 typedef struct { u8 p0[4]; s32 x4; u8 p8[0x40]; s32 x48; u8 p4C[0x28]; s32 x74; s32 x78; u8 p7C[4]; s32 x80; u8 p84[0x13C - 0x84]; } SffcV;
 s32 snd_find_free_channel(s32 *bank, s32 id) {
@@ -1235,7 +1235,7 @@ s32 snd_channel_play_sfx(ScpsB *bank, s32 id, s32 arg2, s32 arg3, s32 arg4) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_start_sequence);
+INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_start_sequence);
 
 void snd_stop_by_id(s32 id, s32 mask, s32 bits) {
     SndVoice *v;

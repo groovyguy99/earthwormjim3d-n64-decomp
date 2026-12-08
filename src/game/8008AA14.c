@@ -109,9 +109,9 @@ void heap_set_ptr(s32 arg0) {
     D_800DFB00 = arg0 - (s32)&D_80165800;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", heap_contains);
+INCLUDE_ASM("asm/nonmatchings/game/8008AA14", heap_contains);
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", anim_header_load);
+INCLUDE_ASM("asm/nonmatchings/game/8008AA14", anim_header_load);
 
 f32 mtx_project_y(f32 *m, f32 x, f32 y, f32 z) {
     f32 rz;
@@ -196,5 +196,5 @@ f32 vec3_normalize(f32 *v) {
     return len;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800897F0", snd_read_varlen_float);
+INCLUDE_ASM("asm/nonmatchings/game/8008AA14", snd_read_varlen_float);
 

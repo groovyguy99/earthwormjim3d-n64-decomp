@@ -44,6 +44,7 @@ segments:
     start: 0x40
   - name: main
     type: code
+    subalign: null
     start: 0x1000
     vram: 0x80000400
     bss_size: 0x3C4E0
@@ -81,6 +82,8 @@ segments:
       - [0x81E00, c, game/80081200]
       - [0x855B0, c, game/800849B0]
       - [0x8A3F0, c, game/800897F0]
+      - [0x8B614, c, game/8008AA14]
+      - [0x8BDA4, c, game/8008B1A4]
       - [0x8F730, c, libultra/8008EB30]
       - [0x8F880, c, libultra/8008EC80]
       - [0x8FB50, c, libultra/8008EF50]
@@ -251,6 +254,8 @@ segments:
       - [0xC3C90, .rodata, game/80081200]
       - [0xC4090, .rodata, game/800849B0]
       - [0xC4530, .rodata, game/800897F0]
+      - [0xC4620, .rodata, game/8008AA14]
+      - [0xC4628, .rodata, game/8008B1A4]
       - [0xC4700, .rodata, libultra/8008F6B0]
       - [0xC4710, .rodata, libultra/80090590]
       - [0xC4790, .rodata, libultra/80090CF0]
