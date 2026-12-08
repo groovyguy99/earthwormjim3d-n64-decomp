@@ -247,7 +247,47 @@ s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_collide_world);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_attach_to_bone);
+#define OAB_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+typedef struct { u8 b[16]; } OabB;
+typedef struct { s16 x, y, z, w; u8 pad[8]; } OabBn;
+typedef struct { u8 pad[0x6E0]; OabBn bn[2]; } OabSk;
+typedef struct { f32 x, y, z; } OabV;
+#define OAB_P(m) (*(u8 **)(*(u8 **)((m) + 0xC) + 0xC))
+void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx)
+{
+    OabV v[2];
+    OabV pos;
+    OabV *p;
+    OabSk *b;
+    u8 *m;
+    s32 i;
+
+    b = *(OabSk **)((u8 *)&D_800BCD58 + ((u8 *)&D_800BCDF0)[*(u16 *)((u8 *)D_800AF148 + 0xC8) * 24] * 28);
+    for (i = 0; i < 2; i++) {
+        v[i].x = b->bn[i].x;
+        v[i].y = b->bn[i].y;
+        v[i].z = b->bn[i].z;
+        ((void (*)(f32 *, f32 *, f32 *))mtx_mul_vec3)(&v[i].x, mtx, &v[i].x);
+        OAB_DIV8(v[i].x);
+        OAB_DIV8(v[i].y);
+        OAB_DIV8(v[i].z);
+    }
+    m = model_table_lookup(model);
+    if (m != NULL && *(void **)(m + 0xC) != NULL) {
+        pos = *(OabV *)((u8 *)D_800AF148 + 0x30);
+        *(OabB *)(OAB_P(m) + 0x00) = *(OabB *)(OAB_P(m) + 0x20);
+        *(OabB *)(OAB_P(m) + 0x10) = *(OabB *)(OAB_P(m) + 0x30);
+        *(s16 *)(OAB_P(m) + 0x20) = (v[0].x - pos.x) * 8.0f;
+        *(s16 *)(OAB_P(m) + 0x22) = (v[0].y - pos.y) * 8.0f;
+        *(s16 *)(OAB_P(m) + 0x24) = (v[0].z - pos.z) * 8.0f;
+        *(s16 *)(OAB_P(m) + 0x30) = (v[1].x - pos.x) * 8.0f;
+        *(s16 *)(OAB_P(m) + 0x32) = (v[1].y - pos.y) * 8.0f;
+        *(s16 *)(OAB_P(m) + 0x34) = (v[1].z - pos.z) * 8.0f;
+        *(f32 *)(o + 0x34) = pos.x;
+        *(f32 *)(o + 0x38) = pos.y;
+        *(f32 *)(o + 0x3C) = pos.z;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
