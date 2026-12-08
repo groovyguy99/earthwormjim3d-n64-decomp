@@ -217,7 +217,70 @@ void *model_table_lookup(u16 id) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_type_info);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", objscript_load);
+s32 objscript_load(u8 *buf, u32 type) {
+    u32 start, end;
+    s32 size;
+    u32 top;
+    switch (type) {
+    case 0:
+        ((void (*)(const char *))debug_printf)("Aggression objects\n");
+        start = (u32)&D_11B3E0; end = (u32)&D_16B1C0;
+        break;
+    case 0x5800:
+        ((void (*)(const char *))debug_printf)("Brain objects\n");
+        start = (u32)&D_16B1C0; end = (u32)&D_1C1E70;
+        break;
+    case 0x800:
+        ((void (*)(const char *))debug_printf)("Childhood objects\n");
+        start = (u32)&D_1C1E70; end = (u32)&D_1C1E70;
+        break;
+    case 0x1000:
+        start = (u32)&D_1C1E70; end = (u32)&D_206D20;
+        break;
+    case 0x1800:
+        ((void (*)(const char *))debug_printf)("Fantasy objects\n");
+        start = (u32)&D_206D20; end = (u32)&D_268CF0;
+        break;
+    case 0x2000:
+        ((void (*)(const char *))debug_printf)("Fear objects\n");
+        start = (u32)&D_268CF0; end = (u32)&D_34C600;
+        break;
+    case 0x2800:
+        ((void (*)(const char *))debug_printf)("Happiness objects\n");
+        start = (u32)&D_34C600; end = (u32)&D_3955E0;
+        break;
+    case 0x3000:
+        start = (u32)&D_3955E0; end = (u32)&D_3B38A0;
+        break;
+    case 0x3800:
+        ((void (*)(const char *))debug_printf)("Physical objects\n");
+        start = (u32)&D_3B38A0; end = (u32)&D_3B38A0;
+        break;
+    case 0x4800:
+        start = (u32)&D_4D3B90; end = (u32)&D_5154B0;
+        break;
+    case 1:
+        ((void (*)(const char *))debug_printf)("Jim textures and geometries\n");
+        start = (u32)&D_C4E90; end = (u32)&D_CD2F0;
+        break;
+    case 2:
+    default:
+        start = (u32)&D_CD2F0; end = (u32)&D_E6C40;
+        break;
+    }
+    size = end - start;
+    top = (u32)(buf + size) - 0x80000000;
+    if (top > 0x3B5000) {
+        ((void (*)(void *))debug_printf)(&D_800C0124);
+    }
+    if (D_800A6830 < top) {
+        D_800A6830 = top;
+    }
+    ((void (*)(void *, s32))osInvalDCache)(buf, size);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, size, &D_800E0540);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
+    return size;
+}
 
 typedef struct { u32 size; void *data; } AssetEnt;
 void *asset_table_lookup(u16);
@@ -356,6 +419,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
 INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_fixup);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
+
 
 INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_objects);
 
