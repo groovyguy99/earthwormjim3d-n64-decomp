@@ -1,4 +1,26 @@
-# Earthworm Jim 3D USA ROM analysis
+# Earthworm Jim 3D (N64) decompilation
+
+A byte-matching decompilation of Earthworm Jim 3D (USA, NJME rev 0). `make check` rebuilds a ROM identical to the original (`ewj3d.sha1`). Functions not yet in C are still included as assembly with `INCLUDE_ASM`, so the build always matches.
+
+## Building
+
+You need Docker and your own copy of the ROM. The ROM is not included.
+
+1. Copy your dump into this folder as `baserom.z64`, `baserom.n64` or `baserom.v64`. Any byte order works; `make setup` converts it to big-endian `baserom.z64` and checks its SHA-256.
+2. Build the toolchain image once: `docker build -t ewj3d-decomp tools/docker`
+3. Run the build in the container:
+
+```sh
+docker run --rm -v "$PWD:/ewj3d" -w /ewj3d ewj3d-decomp bash -c "make setup && make -j8 check"
+```
+
+`make setup` normalizes the ROM, runs splat to extract assembly and assets, and patches three exception routines (`tools/fix_gp64.sh`). The compiler is KMC GCC 2.7.2 (`tools/compilers`) with `-O2`. After you re-run `make setup`, run `make clean`, because Make does not track the generated assembly.
+
+Progress: `python3 tools/progress.py`.
+
+---
+
+# ROM analysis (earlier phase)
 
 This workspace takes its input from `Documents\Earthworm Jim 3D (USA).n64`. The header identifies the dump as NJME, revision 0. Its first four bytes indicate 16-bit byte swapping. The tools normalize the input in memory. [Nintendo 64 ROM byte orders](https://n64dev.org/romformats.html)
 

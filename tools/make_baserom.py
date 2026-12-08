@@ -5,7 +5,9 @@ from pathlib import Path
 
 CANONICAL_SHA256 = "fb21478839ba3f73b200a6b305d3d888fc38bf841e85454d68e4e5c8987c9890"
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SRC = ROOT.parent / "Earthworm Jim 3D (USA).n64"
+CANDIDATES = [ROOT / n for n in ("baserom.z64", "baserom.n64", "baserom.v64")] + [
+    ROOT.parent / "Earthworm Jim 3D (USA).n64"
+]
 
 
 def normalize(data: bytes) -> bytes:
@@ -25,7 +27,12 @@ def normalize(data: bytes) -> bytes:
 
 
 def main() -> int:
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SRC
+    if len(sys.argv) > 1:
+        src = Path(sys.argv[1])
+    else:
+        src = next((p for p in CANDIDATES if p.exists()), None)
+        if src is None:
+            raise SystemExit("No ROM found: put it at baserom.z64/.n64/.v64 in the repo root")
     out = normalize(src.read_bytes())
     digest = hashlib.sha256(out).hexdigest()
     if digest != CANONICAL_SHA256:

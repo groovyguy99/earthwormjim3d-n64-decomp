@@ -15,3 +15,5 @@ assets/
 tools/pylib/
 astemp_*.s
 forclaude/
+baserom.n64
+baserom.v64
