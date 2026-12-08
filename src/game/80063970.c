@@ -820,7 +820,70 @@ void levobj_3C_face_camera(u8 *o) {
     *(f32 *)(o + 0x98) = -up[2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3D_npc_talk);
+typedef struct { u16 type; u16 x2; u16 x4; u16 dist; u16 st; u16 flag; u16 c; s16 trig; s16 t2; } L3dD;
+#define L3D (*(L3dD **)(o + 0x1C))
+#define L3D_F(i) ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(i) * 8])
+void levobj_3D_npc_talk(u8 *o, s32 init, s32 a2, u8 *pl) {
+    f32 v[3];
+    f32 d;
+    u16 n;
+    u8 lo;
+    u8 hi;
+    u8 ok;
+
+    ok = 0;
+    if (L3D->trig < 0 || L3D_F(L3D->trig) == 1 || L3D->type == 0x4D) {
+        ok = 1;
+    }
+    if (ok) {
+        lo = L3D->c;
+        hi = L3D->c >> 8;
+        if (L3D->st != 0) {
+            hi = 1;
+        }
+        if (L3D->type == 0x3D && L3D->st != 0) {
+            if (lo == 0) {
+                lo = 4;
+            } else if (lo >= 2) {
+                lo--;
+            }
+        }
+        if (L3D->t2 >= 0 && L3D_F(L3D->t2) == 0) {
+            L3D->st = 0;
+        }
+        if (L3D->type != 0x50) {
+            if (L3D->dist == 0) {
+                L3D->dist = 30;
+            }
+            v[0] = *(f32 *)(o + 0xA0) / 8.0f - *(f32 *)(pl + 0x30);
+            v[1] = *(f32 *)(o + 0xA4) / 8.0f - *(f32 *)(pl + 0x34);
+            v[2] = *(f32 *)(o + 0xA8) / 8.0f - *(f32 *)(pl + 0x38);
+            d = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+            d = __builtin_fsqrt(d);
+            if (L3D->dist < d) {
+                goto end;
+            }
+        }
+        n = L3D->x2;
+        if (L3D->type != 0x50) {
+            if (L3D->st == 1 && L3D->x4 != 0) {
+                n = L3D->x4;
+            }
+        }
+        if (L3D->type == 0x50) {
+            dialog_show_timed((u16)(n - 1), ((u8 *)L3D)[5], &L3D->st, L3D->t2, L3D->trig);
+        } else if (L3D->type == 0x3D && L3D->st == 0) {
+            dialog_show((u16)(n - 1), hi, &L3D->st, L3D->t2, -1);
+        } else if (L3D->type == 0x3D && lo != 1) {
+        } else {
+            if ((u8)dialog_show_choice((u16)(n - 1), hi, &L3D->st, L3D->t2, L3D->trig) && L3D->flag == 0) {
+                L3D->flag = 1;
+            }
+        }
+    end:
+        L3D->c = lo | (hi << 8);
+    }
+}
 
 void levobj_3E_npc_talk_a(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     ((void (*)(s32, s32, s32, s32, s32))levobj_3D_npc_talk)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
