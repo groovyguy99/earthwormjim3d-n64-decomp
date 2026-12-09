@@ -1,2 +1,10 @@
 src/**/*.c text eol=lf
 include/*.h text eol=lf
+*.sha1 text eol=lf
+Makefile text eol=lf
+*.mk text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.txt text eol=lf
+*.ld text eol=lf
+*.h text eol=lf
