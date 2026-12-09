@@ -368,7 +368,7 @@ void hud_set_viewport(void) {
     }
 }
 
-void gfx_fill_screen(GfxW **gp, u16 color) {
+inline void gfx_fill_screen(GfxW **gp, u16 color) {
     GfxW *g = *gp;
     GW(g++, 0xBA001402, 0x300000);
     GW(g++, 0xF7000000, (color << 16) | color);
