@@ -5,11 +5,11 @@
 
 extern const f64 D_800C3C48, D_800C3C50, D_800C3C58;
 
-f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3);                                   /* static */
-M2C_UNK __freeParam(void *, void *);                                                   /* extern */
-M2C_UNK _freePVoice(s32, s32);                                                         /* extern */
-s32 osVirtualToPhysical(s32);                                                          /* extern */
-void *_pullSubFrame(void *arg0, u16 *arg1, u16 *arg2, s32 arg3, s32 arg4, void *arg5); /* static */
+f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
+M2C_UNK __freeParam(void *, void *);                 /* extern */
+M2C_UNK _freePVoice(s32, s32);                       /* extern */
+s32 osVirtualToPhysical(s32);                        /* extern */
+Acmd *_pullSubFrame(void *, s16 *, s16 *, s32, s32, Acmd *);
 s16 _getRate(f64, f64, s32, u16 *);
 extern M2C_UNK D_800AF6F0;
 extern s32 D_800AF810;
@@ -68,7 +68,62 @@ s32 alEnvmixerParam(void *filter, s32 paramID, void *param) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80092880", _pullSubFrame);
+typedef struct {
+    ALFilter filter; /* 0x00 */
+    s16 *state;      /* 0x14 */
+    s16 pan;         /* 0x18 */
+    s16 volume;      /* 0x1A */
+    s16 cvolL;       /* 0x1C */
+    s16 cvolR;       /* 0x1E */
+    s16 dryamt;      /* 0x20 */
+    s16 wetamt;      /* 0x22 */
+    u16 lratl;       /* 0x24 */
+    s16 lratm;       /* 0x26 */
+    s16 ltgt;        /* 0x28 */
+    u16 rratl;       /* 0x2A */
+    s16 rratm;       /* 0x2C */
+    s16 rtgt;        /* 0x2E */
+    s32 delta;       /* 0x30 */
+    s32 segEnd;      /* 0x34 */
+    s32 first;       /* 0x38 */
+    void *ctrlList;  /* 0x3C */
+    void *ctrlTail;  /* 0x40 */
+    void **sources;  /* 0x44 */
+    s32 motion;      /* 0x48 */
+} ALEnvMixerP;
+
+extern s16 eqpower[] __asm__("D_800AF6F0");
+
+Acmd *_pullSubFrame(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+    Acmd *ptr = p;
+    ALEnvMixerP *e = (ALEnvMixerP *)filter;
+    ALFilter *source = e->filter.source;
+
+    if (e->motion != 1 || !outCount) {
+        return ptr;
+    }
+    ptr = (*source->handler)(source, inp, outCount, sampleOffset, p);
+    aSetBuffer(ptr++, 0, *inp, 0x440 + *outp, outCount << 1);
+    aSetBuffer(ptr++, 8, 0x580 + *outp, 0x6C0 + *outp, 0x800 + *outp);
+    if (e->first) {
+        e->first = 0;
+        e->ltgt = (e->volume * eqpower[e->pan]) >> 15;
+        e->lratm = _getRate((f64)e->cvolL, (f64)e->ltgt, e->segEnd, &e->lratl);
+        e->rtgt = (e->volume * eqpower[128 - e->pan - 1]) >> 15;
+        e->rratm = _getRate((f64)e->cvolR, (f64)e->rtgt, e->segEnd, &e->rratl);
+        aSetVolume(ptr++, 6, e->cvolL, 0, 0);
+        aSetVolume(ptr++, 4, e->cvolR, 0, 0);
+        aSetVolume(ptr++, 2, e->ltgt, e->lratm, e->lratl);
+        aSetVolume(ptr++, 0, e->rtgt, e->rratm, e->rratl);
+        aSetVolume(ptr++, 8, e->dryamt, 0, e->wetamt);
+        aEnvMixer(ptr++, 1 | 8, osVirtualToPhysical((s32)e->state));
+    } else {
+        aEnvMixer(ptr++, 8, osVirtualToPhysical((s32)e->state));
+    }
+    *inp += outCount << 1;
+    e->delta += outCount;
+    return ptr;
+}
 
 // clang-format off
 __asm__(
