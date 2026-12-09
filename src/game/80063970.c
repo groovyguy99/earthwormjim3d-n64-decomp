@@ -2397,7 +2397,128 @@ void levobj_5C_enemy_spawner(u8 *o, u8 init) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_32_rail_ride);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5E_message_trigger);
+typedef struct {
+    f32 v[3];
+} L5eVec;
+typedef struct {
+    u16 x0;
+    u16 need;   /* 0x02 */
+    u16 radius; /* 0x04 */
+    u16 quiet;  /* 0x06 */
+    u16 done;   /* 0x08 */
+    u16 shown;  /* 0x0A */
+    u8 pad0C[2];
+    s16 trig; /* 0x0E */
+    s16 x10;  /* 0x10 */
+} L5eData;
+
+void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
+    char buf[256];
+    f32 d[3];
+    f32 p[3];
+    f32 v[3];
+    f32 r2;
+    u8 in;
+    s32 rk = -1;
+    u16 need;
+    u16 have;
+
+    if (skip) {
+        return;
+    }
+    if ((*(L5eData **)(o + 0x1C))->trig == -1) {
+        return;
+    }
+    if ((*(L5eData **)(o + 0x1C))->radius == 0) {
+        r2 = 25.0f;
+    } else {
+        r2 = (*(L5eData **)(o + 0x1C))->radius * (*(L5eData **)(o + 0x1C))->radius;
+    }
+    p[0] = *(f32 *)(o + 0xA0) / 8.0f;
+    p[1] = *(f32 *)(o + 0xA4) / 8.0f;
+    p[2] = *(f32 *)(o + 0xA8) / 8.0f;
+    d[0] = p[0] - *(f32 *)(pl + 0x30);
+    d[1] = p[1] - *(f32 *)(pl + 0x34);
+    d[2] = p[2] - *(f32 *)(pl + 0x38);
+    in = (d[0] * d[0] + d[2] * d[2] < r2);
+    if (!in) {
+        (*(L5eData **)(o + 0x1C))->shown = 0;
+    }
+    if ((*(L5eData **)(o + 0x1C))->done == 1) {
+        if (!in) {
+            (*(L5eData **)(o + 0x1C))->done = 0;
+        }
+        return;
+    }
+    need = (*(L5eData **)(o + 0x1C))->need;
+    have = rumble_start(4, 0);
+    if (have >= need || D_800E0232 != 0) {
+        if (in) {
+            switch (need) {
+                case 1:
+                    rk = 1;
+                    break;
+                case 50:
+                    rk = 16;
+                    break;
+                case 13:
+                    rk = 5;
+                    break;
+                case 27:
+                    rk = 9;
+                    break;
+            }
+            if (rk != -1 && rumble_start(10, (u16)rk) == 0) {
+                if ((*(L5eData **)(o + 0x1C))->shown == 0) {
+                    (*(L5eData **)(o + 0x1C))->shown++;
+                    pl[0xC0] = 1;
+                    pl[0x2D0] = 0;
+                    *(s32 *)(pl + 0x2F0) = 0;
+                    pl[0x2F4] &= ~8;
+                    player_set_state(0x27, pl);
+                    *(u16 *)(pl + 0xCA) = 0;
+                }
+                if (*(u16 *)(pl + 0xCA) == 50) {
+                    sfx_play(&D_800D3720, 0x42, 0x7F, 0x64, pl, 1);
+                }
+                if (*(u16 *)(pl + 0xCA) > 50 && !(rand_byte() & 3)) {
+                    *(L5eVec *)p = *(L5eVec *)(pl + 0x30);
+                    p[1] += 9.0f;
+                    p[0] -= *(f32 *)(pl + 0x20) * 3.0f;
+                    p[2] -= *(f32 *)(pl + 0x28) * 3.0f;
+                    v[0] = -*(f32 *)(pl + 0x20) * 0.4f * ((f32 (*)(void))rand_float)();
+                    v[2] = -*(f32 *)(pl + 0x28) * 0.4f * ((f32 (*)(void))rand_float)();
+                    v[1] = 0.6f;
+                    ((void *(*)(u32, s32, f32 *, f32, void *, u16))obj_spawn)(0x090D010C, (rand_byte() & 7) + 0x19, p,
+                                                                              2.5f, v, 0);
+                }
+                player_set_state(0x27, pl);
+                if (*(u16 *)(pl + 0xCA) == 90) {
+                    *(u16 *)(pl + 0xCA) = 61;
+                    trigger_fire(lv + 0x174, (*(L5eData **)(o + 0x1C))->trig, 1, lv);
+                }
+                *(f32 *)(pl + 0x30) -= (*(f32 *)(pl + 0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.5f;
+                *(f32 *)(pl + 0x38) -= (*(f32 *)(pl + 0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.5f;
+                return;
+            }
+            trigger_fire(lv + 0x174, (*(L5eData **)(o + 0x1C))->trig, 1, lv);
+        }
+    } else {
+        if ((*(L5eData **)(o + 0x1C))->quiet == 0) {
+            if (in) {
+                if ((u16)(need - have) == 1) {
+                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[D_800D2794], need - have,
+                            ((s32 *)((u8 *)&D_800A6418 + 0x60))[D_800D2794]);
+                } else {
+                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[D_800D2794], need - have,
+                            ((s32 *)((u8 *)&D_800A6418 + 0x18))[D_800D2794]);
+                }
+                dialog_show_text(buf, 0, &(*(L5eData **)(o + 0x1C))->done, (*(L5eData **)(o + 0x1C))->x10, -1);
+            }
+        }
+        trigger_fire(lv + 0x174, (*(L5eData **)(o + 0x1C))->trig, 0, lv);
+    }
+}
 
 typedef struct {
     f32 x, y, z;
