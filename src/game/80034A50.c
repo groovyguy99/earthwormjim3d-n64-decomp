@@ -4,7 +4,89 @@ INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build);
 
 INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build_alt);
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_alloc_buffers);
+typedef struct {
+    s16 x0;
+    s16 x2;
+    u16 v0;
+    u16 v1;
+} SabEdge;
+
+typedef struct {
+    s32 count;
+    s32 pad4;
+    s32 nverts;
+    s16 (*verts)[2];
+    SabEdge *edges;
+} SabShadow;
+
+typedef struct {
+    s16 x, y, z;
+    u8 pad[0xA];
+} SabVtx;
+
+typedef struct {
+    u16 hdr;
+    u8 pad2[0xA];
+    SabVtx *verts;
+} SabMesh;
+
+#define SAB_REMAP(field)                                                                                               \
+    if (map[s->edges[i].field] == 0) {                                                                                 \
+        v = s->edges[i].field;                                                                                         \
+        switch (axis) {                                                                                                \
+            case 0:                                                                                                    \
+                s->verts[s->nverts][0] = (*(SabMesh **)(obj + 8))->verts[v].y;                                         \
+                s->verts[s->nverts][1] = (*(SabMesh **)(obj + 8))->verts[v].z;                                         \
+                break;                                                                                                 \
+            case 1:                                                                                                    \
+                s->verts[s->nverts][0] = (*(SabMesh **)(obj + 8))->verts[v].x;                                         \
+                s->verts[s->nverts][1] = (*(SabMesh **)(obj + 8))->verts[v].z;                                         \
+                break;                                                                                                 \
+            case 2:                                                                                                    \
+                s->verts[s->nverts][0] = (*(SabMesh **)(obj + 8))->verts[v].x;                                         \
+                s->verts[s->nverts][1] = (*(SabMesh **)(obj + 8))->verts[v].y;                                         \
+                break;                                                                                                 \
+        }                                                                                                              \
+        map[v] = s->nverts + 1;                                                                                        \
+        s->nverts++;                                                                                                   \
+    }                                                                                                                  \
+    s->edges[i].field = map[s->edges[i].field] - 1;
+
+void shadow_alloc_buffers(SabShadow *s, u8 *obj, s32 axis) {
+    s16 *map;
+    s32 i;
+    s32 v;
+    u16 a, b;
+
+    s->verts = heap_reserve((((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF) * 4);
+    s->nverts = 0;
+    map = heap_reserve((((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF) * 2);
+    for (i = 0; i < s->count; i++) {
+        if (s->edges[i].x0 == 0xFF && s->edges[i].x2 == 0) {
+            s->edges[i].x0 = 0x100;
+        }
+        if (s->edges[i].x2 == 0xFF && s->edges[i].x0 == 0) {
+            s->edges[i].x2 = 0x100;
+        }
+        if (s->edges[i].x0 == -0xFF && s->edges[i].x2 == 0) {
+            s->edges[i].x0 = -0x100;
+        }
+        if (s->edges[i].x2 == -0xFF && s->edges[i].x0 == 0) {
+            s->edges[i].x2 = -0x100;
+        }
+        SAB_REMAP(v0)
+        SAB_REMAP(v1)
+    }
+    heap_nop(map);
+    for (i = 0; i < s->count; i++) {
+        a = s->edges[i].v0;
+        b = s->edges[i].v1;
+        if (s->verts[a][1] > s->verts[b][1]) {
+            s->edges[i].v0 = b;
+            s->edges[i].v1 = a;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_find_silhouette);
 
