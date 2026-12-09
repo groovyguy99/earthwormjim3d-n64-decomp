@@ -140,6 +140,77 @@ void shadow_project_points(SppV *v, SppE *e, s32 *n, s32 tri, s32 a, s32 b) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_build_caps);
+typedef struct {
+    s16 a, b;
+} SbcPt;
+
+#define SBC_NEAR(p, q) (__builtin_fabs((f64)((p).a - (q).a)) < 0.1f && __builtin_fabs((f64)((p).b - (q).b)) < 0.1f)
+
+void shadow_build_caps(SabShadow *s, u8 *obj, s32 axis) {
+    u32 i;
+    s32 j;
+    SbcPt *pts;
+    u16 t;
+    u16 u;
+
+    pts = heap_reserve((((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF) * 4);
+    for (i = 0; i < (((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF); i++) {
+        switch (axis) {
+            case 0:
+                pts[i].a = (*(SabMesh **)(obj + 8))->verts[i].y;
+                pts[i].b = (*(SabMesh **)(obj + 8))->verts[i].z;
+                break;
+            case 1:
+                pts[i].a = (*(SabMesh **)(obj + 8))->verts[i].x;
+                pts[i].b = (*(SabMesh **)(obj + 8))->verts[i].z;
+                break;
+            case 2:
+                pts[i].a = (*(SabMesh **)(obj + 8))->verts[i].x;
+                pts[i].b = (*(SabMesh **)(obj + 8))->verts[i].y;
+                break;
+        }
+    }
+    for (i = 0; (s32)i < s->count; i++) {
+        t = s->edges[i].v1;
+        u = s->edges[i].v0;
+        if (t < u) {
+            s->edges[i].v0 = t;
+            s->edges[i].v1 = u;
+        }
+        for (j = 0; j < s->edges[i].v0; j++) {
+            if (SBC_NEAR(pts[s->edges[i].v0], pts[j])) {
+                s->edges[i].v0 = j;
+                j = s->count;
+            }
+        }
+        for (j = 0; j < s->edges[i].v1; j++) {
+            if (SBC_NEAR(pts[s->edges[i].v1], pts[j])) {
+                s->edges[i].v1 = j;
+                j = s->count;
+            }
+        }
+        t = s->edges[i].v0;
+        u = s->edges[i].v1;
+        if (u < t) {
+            s->edges[i].v1 = t;
+            s->edges[i].v0 = u;
+        }
+        if (s->edges[i].v0 == s->edges[i].v1 || (s->edges[i].x0 == 0 && s->edges[i].x2 == 0)) {
+            s->edges[i] = s->edges[s->count - 1];
+            i--;
+            s->count--;
+        } else {
+            for (j = 0; j < (s32)i; j++) {
+                if (s->edges[i].v0 == s->edges[j].v0 && s->edges[i].v1 == s->edges[j].v1 &&
+                    SBC_NEAR(*(SbcPt *)&s->edges[i], *(SbcPt *)&s->edges[j])) {
+                    s->edges[i] = s->edges[s->count - 1];
+                    i--;
+                    j = s->count--;
+                }
+            }
+        }
+    }
+    heap_nop(pts);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_build_mesh);
