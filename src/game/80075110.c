@@ -334,7 +334,6 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
 
-void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 #define OCS_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
