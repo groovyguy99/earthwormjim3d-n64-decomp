@@ -6,15 +6,200 @@
 extern const f64 D_800C3C48, D_800C3C50, D_800C3C58;
 
 f32 _getVol(f32 arg0, s32 arg1, s16 arg2, u16 arg3); /* static */
-M2C_UNK __freeParam(void *, void *);                 /* extern */
-M2C_UNK _freePVoice(s32, s32);                       /* extern */
-s32 osVirtualToPhysical(s32);                        /* extern */
+void __freeParam(void *);
+M2C_UNK _freePVoice(s32, s32); /* extern */
+s32 osVirtualToPhysical(s32);  /* extern */
 Acmd *_pullSubFrame(void *, s16 *, s16 *, s32, s32, Acmd *);
 s16 _getRate(f64, f64, s32, u16 *);
 extern M2C_UNK D_800AF6F0;
 extern s32 D_800AF810;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80092880", alEnvmixerPull);
+typedef struct EpParam_s {
+    struct EpParam_s *next;
+    s32 delta;
+    s16 type;
+    s16 unity;
+    union {
+        f32 f;
+        s32 i;
+        void *p;
+    } data;
+    union {
+        f32 f;
+        s32 i;
+    } moredata;
+} EpParam;
+
+typedef struct {
+    void *next;
+    s32 delta;
+    s16 type;
+    s16 unity;
+    f32 pitch;
+    s16 volume;
+    u8 pan;
+    u8 fxMix;
+    s32 samples;
+    void *wave;
+} EpStartAlt;
+
+typedef struct {
+    ALFilter filter;
+    s16 *state;
+    s16 pan;
+    s16 volume;
+    s16 cvolL;
+    s16 cvolR;
+    s16 dryamt;
+    s16 wetamt;
+    u16 lratl;
+    s16 lratm;
+    s16 ltgt;
+    u16 rratl;
+    s16 rratm;
+    s16 rtgt;
+    s32 delta;
+    s32 segEnd;
+    s32 first;
+    EpParam *ctrlList;
+    EpParam *ctrlTail;
+    void **sources;
+    s32 motion;
+} EpMixer;
+
+extern s16 ep_eqpower[] __asm__("D_800AF6F0");
+
+Acmd *alEnvmixerPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+    Acmd *ptr = p;
+    EpMixer *e = (EpMixer *)filter;
+    s16 inp;
+    s32 lastOffset;
+    s32 thisOffset = sampleOffset;
+    s32 samples;
+    s16 loutp = 0;
+    s32 fVol;
+    EpParam *thisParam;
+
+    inp = 0;
+    while (e->ctrlList != NULL) {
+        lastOffset = thisOffset;
+        thisOffset = e->ctrlList->delta;
+        samples = thisOffset - lastOffset;
+        if (samples > outCount) {
+            break;
+        }
+        switch (e->ctrlList->type) {
+            case 13: {
+                EpStartAlt *param = (EpStartAlt *)e->ctrlList;
+                ALFilter *f = (ALFilter *)e;
+                s32 tmp;
+
+                if (param->unity) {
+                    (*f->setParam)(f, 8, 0);
+                }
+                (*f->setParam)(f, 5, param->wave);
+                (*f->setParam)(f, 9, 0);
+                e->first = 1;
+                e->delta = 0;
+                e->segEnd = param->samples;
+                tmp = ((s32)param->volume * (s32)param->volume) >> 15;
+                e->volume = (s16)tmp;
+                e->pan = param->pan;
+                e->dryamt = ep_eqpower[param->fxMix];
+                e->wetamt = ep_eqpower[128 - param->fxMix - 1];
+                if (param->samples) {
+                    e->cvolL = 1;
+                    e->cvolR = 1;
+                } else {
+                    e->cvolL = (e->volume * ep_eqpower[e->pan]) >> 15;
+                    e->cvolR = (e->volume * ep_eqpower[128 - e->pan - 1]) >> 15;
+                }
+                if (f->source) {
+                    union {
+                        f32 f;
+                        s32 i;
+                    } data;
+
+                    data.f = param->pitch;
+                    (*f->source->setParam)(f->source, 7, (void *)data.i);
+                }
+            } break;
+            case 16:
+            case 12:
+            case 11:
+                ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
+                if (e->delta >= e->segEnd) {
+                    e->ltgt = (e->volume * ep_eqpower[e->pan]) >> 15;
+                    e->rtgt = (e->volume * ep_eqpower[128 - e->pan - 1]) >> 15;
+                    e->delta = e->segEnd;
+                    e->cvolL = e->ltgt;
+                    e->cvolR = e->rtgt;
+                } else {
+                    e->cvolL = _getVol(e->cvolL, e->delta, e->lratm, e->lratl);
+                    e->cvolR = _getVol(e->cvolR, e->delta, e->rratm, e->rratl);
+                }
+                if (e->cvolL == 0) {
+                    e->cvolL = 1;
+                }
+                if (e->cvolR == 0) {
+                    e->cvolR = 1;
+                }
+                if (e->ctrlList->type == 12) {
+                    e->pan = (s16)e->ctrlList->data.i;
+                }
+                if (e->ctrlList->type == 11) {
+                    e->delta = 0;
+                    fVol = e->ctrlList->data.i;
+                    e->volume = (s16)((fVol * fVol) >> 15);
+                    e->segEnd = e->ctrlList->moredata.i;
+                }
+                if (e->ctrlList->type == 16) {
+                    e->dryamt = ep_eqpower[e->ctrlList->data.i];
+                    e->wetamt = ep_eqpower[128 - e->ctrlList->data.i - 1];
+                }
+                e->first = 1;
+                break;
+            case 14: {
+                ALFilter *f = (ALFilter *)e;
+                EpParam *sp = e->ctrlList;
+
+                if (sp->unity) {
+                    (*f->setParam)(f, 8, 0);
+                }
+                (*f->setParam)(f, 5, sp->data.p);
+                (*f->setParam)(f, 9, 0);
+            } break;
+            case 15:
+                ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
+                (*e->filter.setParam)(&e->filter, 4, 0);
+                break;
+            case 0: {
+                void *drvr = (void *)D_800AF810;
+                EpParam *param = e->ctrlList;
+
+                *(s32 *)((u8 *)param->data.p + 0xD8) = 0;
+                _freePVoice((s32)drvr, (s32)param->data.p);
+            } break;
+            default:
+                ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
+                (*e->filter.setParam)(&e->filter, e->ctrlList->type, (void *)e->ctrlList->data.i);
+                break;
+        }
+        loutp += samples << 1;
+        outCount -= samples;
+        thisParam = e->ctrlList;
+        e->ctrlList = e->ctrlList->next;
+        if (e->ctrlList == NULL) {
+            e->ctrlTail = NULL;
+        }
+        __freeParam(thisParam);
+    }
+    ptr = _pullSubFrame(e, &inp, &loutp, outCount, sampleOffset, ptr);
+    if (e->delta > e->segEnd) {
+        e->delta = e->segEnd;
+    }
+    return ptr;
+}
 
 typedef struct ALParam_s {
     struct ALParam_s *next;
