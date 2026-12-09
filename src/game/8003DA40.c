@@ -181,7 +181,86 @@ void model_lookup_player(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", debug_menu_build_tree);
+void *heap_reserve(s32);
+char *strcpy(char *, const char *);
+extern s32 D_800D9C88;
+char *debug_menu_build_tree();
+#define DMBT_ARG(ap, t) (((t *)((ap) = (char *)(((s32)(ap) + 3) & ~3) + 4))[-1])
+
+typedef struct {
+    /* 0x00 */ char name[0x19];
+    /* 0x19 */ s8 key;
+    /* 0x1A */ u8 pad1A[2];
+    /* 0x1C */ u32 type;
+    /* 0x20 */ s32 a;
+    /* 0x24 */ s32 b;
+    /* 0x28 */ s32 c;
+    /* 0x2C */ s32 d;
+    /* 0x30 */ s32 e;
+} DmItem;
+
+typedef struct DmMenu {
+    /* 0x00 */ u32 count;
+    /* 0x04 */ char title[0x1C];
+    /* 0x20 */ DmItem *items;
+    /* 0x24 */ struct DmMenu *parent;
+} DmMenu;
+
+char *debug_menu_build_tree(parent, m, title, count, ap)
+    DmMenu *parent;
+    DmMenu *m;
+    char *title;
+    u32 count;
+    char *ap;
+{
+    u32 i;
+    char *s;
+
+    m->parent = parent;
+    m->count = count;
+    strcpy(m->title, title);
+    m->items = heap_reserve(count * sizeof(DmItem));
+    for (i = 0; i < m->count; i++) {
+        s = DMBT_ARG(ap, char *);
+        strcpy(m->items[i].name, s);
+        m->items[i].key = DMBT_ARG(ap, s32);
+        m->items[i].type = DMBT_ARG(ap, s32);
+        switch (m->items[i].type) {
+            case 0:
+                m->items[i].a = DMBT_ARG(ap, s32);
+                m->items[i].b = DMBT_ARG(ap, s32);
+                m->items[i].c = DMBT_ARG(ap, s32);
+                m->items[i].d = DMBT_ARG(ap, s32);
+                m->items[i].e = DMBT_ARG(ap, s32);
+                break;
+            case 1:
+                m->items[i].a = DMBT_ARG(ap, s32);
+                m->items[i].b = DMBT_ARG(ap, s32);
+                m->items[i].c = DMBT_ARG(ap, s32);
+                m->items[i].d = DMBT_ARG(ap, s32);
+                m->items[i].e = DMBT_ARG(ap, s32);
+                break;
+            case 2:
+                m->items[i].b = DMBT_ARG(ap, s32);
+                m->items[i].c = DMBT_ARG(ap, s32);
+                m->items[i].d = DMBT_ARG(ap, s32);
+                m->items[i].e = DMBT_ARG(ap, s32);
+                break;
+            case 3: {
+                u32 n;
+
+                s = DMBT_ARG(ap, char *);
+                n = DMBT_ARG(ap, u32);
+
+                m->items[i].a = (s32)heap_reserve(sizeof(DmMenu));
+                ap = debug_menu_build_tree(m, (DmMenu *)m->items[i].a, s, n, ap);
+                D_800D9C88 = 0;
+                break;
+            }
+        }
+    }
+    return ap;
+}
 
 s32 debug_menu_create(u8 *menu, s32 a1, s32 a2, ...) {
     void *ap = __builtin_next_arg(a2);
