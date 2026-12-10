@@ -72,8 +72,8 @@ void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4);        
 void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
 void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16);                            /* static */
 void checkpoint_clear(s8 *arg0);                                                     /* static */
-s32 font_draw_string(void **arg0, void *arg1);                                       /* static */
-u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4);              /* static */
+s32 font_draw_string(void **arg0, void *arg1); /* static */
+void font_draw_glyph(Gfx **, u8, s32, s32, f32);
 
 void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
 extern u16 D_800A6E42;
