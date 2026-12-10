@@ -145,7 +145,7 @@ f64 sqrt(f64, f32, f32);                  /* extern */
 void enemy_ai_19(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_27(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_28(f32 **arg0, f32 **arg1); /* static */
-void enemy_ai_25(f32 **arg0, f32 **arg1); /* static */
+void enemy_ai_25();
 void enemy_ai_24(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_22(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_23(f32 **arg0, f32 **arg1); /* static */
@@ -969,7 +969,125 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_27);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_28);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_25);
+typedef struct {
+    f32 x, y, z;
+} Ea25V;
+typedef struct {
+    u8 p0[0xA];
+    u8 type;
+    u8 spread;
+    u16 range;
+    u16 size;
+    u16 max;
+    u16 rate;
+    u8 p14[2];
+    s16 flag;
+} Ea25D;
+#define E25(o, t) (*(t *)(e + (o)))
+#define O25 (*(u8 **)e)
+void enemy_ai_25(u8 *e, Ea25D *d) {
+    Ea25V pos;
+    Ea25V dir;
+    f32 s;
+    f32 r;
+
+    ((void (*)(void *, s32))ai_move_step)(O25, 1);
+    if (d->flag == -1) {
+        E25(0xAA, u16) = 0x12;
+    } else if ((u8)((s32 (*)(s16))trigger_get_flag)(d->flag) == 1) {
+        E25(0xAA, u16) = 0x12;
+    } else {
+        E25(0xAA, u16) = 7;
+    }
+    E25(0xA8, u16) |= 8;
+    switch (E25(0xAA, u16)) {
+    case 0x12:
+        if (d->type == 7) {
+            pos = *(Ea25V *)(O25 + 0x70);
+            s = d->size / 32.0f;
+            *(s16 *)((u8 *)obj_spawn(0x098D0508, 0xF, &pos.x, 0.0f, 0, 0) + 0x5C) = s * 3.0f;
+        } else {
+            if (E25(0xAE, u16) == 0) {
+                E25(0xAE, u16) = 1;
+                E25(0xB0, u16) = 0;
+                E25(0xB2, u16) = 0x20;
+            }
+            if (E25(0xB2, u16) >= 0x20) {
+                E25(0xB2, u16) -= 0x20;
+            }
+            while (E25(0xB2, u16) < 0x20) {
+                if (d->max != 0 && E25(0xB0, u16) >= d->max) {
+                    break;
+                }
+                E25(0xB2, u16) += d->rate;
+                E25(0xB0, u16)++;
+                pos = *(Ea25V *)(O25 + 0x70);
+                if (d->type == 8) {
+                    r = rand_signed_float() * d->range;
+                    pos.x += r * *(f32 *)(O25 + 0x40);
+                    pos.y += r * *(f32 *)(O25 + 0x44);
+                    pos.z += r * *(f32 *)(O25 + 0x48);
+                    s = (d->size / 32.0f) * (((f32)d->range - __builtin_fabs(r)) / (f32)d->range);
+                    s += 1.0f;
+                } else {
+                    if (d->spread == 1) {
+                        pos.x += rand_signed_float() * d->range;
+                        pos.y += rand_signed_float() * d->range;
+                        pos.z += rand_signed_float() * d->range;
+                    }
+                    s = d->size / 32.0f;
+                }
+                switch (d->type) {
+                default:
+                case 0:
+                case 7:
+                    obj_spawn(0x08C904AC, 2, &pos.x, s, 0, 0);
+                    break;
+                case 1:
+                    obj_spawn(0x0D40001C, 0xA, &pos.x, s, 0, 0);
+                    break;
+                case 2:
+                    obj_spawn(0x08AD0510, 0xF, &pos.x, s, 0, 0);
+                    break;
+                case 3:
+                    *(s16 *)((u8 *)obj_spawn(0x08AD04B0, 0x14, &pos.x, s, 0, 0) + 0x5C) = 1;
+                    break;
+                case 4:
+                    obj_spawn(0x00E40001, 0xF, &pos.x, s, 0, 0);
+                    break;
+                case 5:
+                    dir.z = rand_signed_float();
+                    dir.x = rand_signed_float();
+                    dir.y = 0.0f;
+                    ((f32 (*)(Ea25V *))vec3_normalize)(&dir);
+                    dir.z /= 3.0f;
+                    dir.x /= 3.0f;
+                    obj_spawn(0x0A6D084D, 0x14, &pos.x, s, &dir.x, 0);
+                    break;
+                case 6:
+                    dir.z = rand_signed_float();
+                    dir.x = rand_signed_float();
+                    dir.y = 3.0f;
+                    obj_spawn(0x06450805, 0x14, &pos.x, s, &dir.x, 0);
+                    break;
+                case 8:
+                    *(s16 *)((u8 *)obj_spawn(0x098D0508, (((s32 (*)(void))rand_byte)() & 7) + 0xF, &pos.x, 0.0f, 0, 0) + 0x5C) = s * 3.0f;
+                    break;
+                }
+            }
+            if (E25(0xB0, u16) != d->max || E25(0xB0, u16) == 0) {
+                break;
+            }
+        }
+        if (d->flag != -1) {
+            ((void (*)(void *, s16, s32, void *))trigger_fire)((u8 *)D_800AF154 + 0x174, d->flag, 0, D_800AF154);
+        }
+        break;
+    case 7:
+        E25(0xAE, u16) = 0;
+        break;
+    }
+}
 
 void enemy_ai_24(f32 **e, f32 **d) {
     u8 *o;
