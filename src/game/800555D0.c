@@ -328,7 +328,9 @@ inline void spline_eval_wrap(f32 *arg0) {
                                                                    arg0 + 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", spline_eval_clamped);
+void spline_eval_clamped(f32 *c) {
+    spline_eval_floor(c[3], c[4], c[5], c, c + 1, c + 2);
+}
 
 inline void color_clamp_rgb(s32 *r, s32 *g, s32 *b) {
     f32 fr = *r;
