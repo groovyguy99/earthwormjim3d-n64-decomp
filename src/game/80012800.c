@@ -159,7 +159,7 @@ void enemy_ai_06();                                /* static */
 void enemy_ai_09(f32 **arg0, f32 **arg1);          /* static */
 void enemy_ai_03(f32 **arg0, f32 **arg1);          /* static */
 void enemy_ai_21(f32 **arg0, f32 **arg1);          /* static */
-void enemy_ai_26(f32 **arg0, f32 **arg1);          /* static */
+void enemy_ai_26(u8 *, u8 *);
 void enemy_ai_17(f32 **arg0, f32 **arg1);          /* static */
 void enemy_ai_18(u8 *o, u8 *arg1);                 /* static */
 void enemy_ai_04(f32 **arg0, f32 **arg1);          /* static */
@@ -1083,7 +1083,88 @@ void enemy_ai_16(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_21);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_26);
+typedef struct {
+    f32 x, y, z;
+} Ea26V;
+typedef struct {
+    u8 p0[3];
+    u8 fire;
+    s16 x;
+    s16 y;
+    s16 z;
+} Ea26Fp;
+void enemy_ai_26(u8 *e, u8 *d) {
+    u8 *o;
+    Ea26V up;
+    Ea26V dir;
+    Ea26V pos;
+    Ea26V src;
+    Ea26V aim;
+    Ea26V zero;
+    f32 c;
+    Ea26Fp *fp;
+    u8 *m;
+
+    o = *(u8 **)e;
+    if (*(u16 *)(e + 0xAA) == 0xB) {
+        *(f32 *)(d + 0x24) = *(f32 *)(o + 0x40);
+        *(f32 *)(d + 0x28) = *(f32 *)(o + 0x44);
+        *(f32 *)(d + 0x2C) = *(f32 *)(o + 0x48);
+    }
+    ((s32 (*)(void *, s32, void *, s32, s32, s32))flyer_ai_update)(e, 0x11, d, 0, 0, 1);
+    if (d[0x1E] != 0) {
+        up.x = 0.0f;
+        up.z = 0.0f;
+        up.y = 1.0f;
+        dir.x = *(f32 *)((u8 *)D_800AF148 + 0x30) - *(f32 *)(o + 0x70);
+        dir.y = 0.0f;
+        dir.z = *(f32 *)((u8 *)D_800AF148 + 0x38) - *(f32 *)(o + 0x78);
+        ((f32 (*)(Ea26V *))vec3_normalize)(&dir);
+        c = *(f32 *)(d + 0x24) * dir.z - *(f32 *)(d + 0x2C) * dir.x;
+        dir = *(Ea26V *)(d + 0x24);
+        if (c < -0.05f) {
+            dir.x += dir.z * 0.05f;
+            dir.z -= *(f32 *)(d + 0x24) * 0.05f;
+        } else if (c > 0.05f) {
+            dir.x -= dir.z * 0.05f;
+            dir.z += *(f32 *)(d + 0x24) * 0.05f;
+        }
+        ((f32 (*)(Ea26V *))vec3_normalize)(&dir);
+        *(Ea26V *)(d + 0x24) = dir;
+        ((void (*)(Ea26V, Ea26V, void *, void *, s32))vec3_rotate_toward)(up, dir, o + 0x98, o + 0x40, 2);
+    } else {
+        *(Ea26V *)(d + 0x24) = *(Ea26V *)(o + 0x80);
+    }
+    if (*(u16 *)(o + 0x13A) == 3 && *(u8 *)(o + 0x140) != *(u16 *)(o + 0x13C)) {
+        fp = (Ea26Fp *)(*(u8 **)(*(u8 **)(o + 0xD8) + 0x48C) + *(u16 *)(o + 0x13C) * 10);
+        if (fp->fire != 0) {
+            src.y = fp->y / 10.0f;
+            src.x = fp->x / 13.0f;
+            m = o + 0x40;
+            src.z = fp->z / 10.0f;
+            zero.x = zero.y = zero.z = 0.0f;
+            ((void (*)(Ea26V *, void *, Ea26V *))mtx_mul_vec3)(&src, m, &src);
+            aim.x = *(f32 *)((u8 *)D_800AF148 + 0x30) - *(f32 *)(o + 0x70);
+            aim.y = (*(f32 *)((u8 *)D_800AF148 + 0x34) + 4.0f) - src.y;
+            aim.z = *(f32 *)((u8 *)D_800AF148 + 0x38) - *(f32 *)(o + 0x78);
+            ((f32 (*)(Ea26V *))vec3_normalize)(&aim);
+            ((void (*)(s32, s32, Ea26V *, Ea26V *, s32, Ea26V, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
+            src.x = -(f32)fp->x / 13.0f;
+            src.y = fp->y / 10.0f;
+            src.z = fp->z / 10.0f;
+            ((void (*)(Ea26V *, void *, Ea26V *))mtx_mul_vec3)(&src, m, &src);
+            ((void (*)(s32, s32, Ea26V *, Ea26V *, s32, Ea26V, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
+            ((void (*)(u8 *, s32))ai_play_sfx)(o, 0);
+        }
+    }
+    pos = *(Ea26V *)(o + 0x70);
+    obj_spawn(0x02500840, 1, &pos.x, 2.0f, 0, 0);
+    if (*(u16 *)(e + 0xAA) != 8 &&
+        (*(u8 *)(e + 0x8C) == 0 || *(s16 *)(*(u8 **)(*(u8 **)(e + 0x90) + 0x10) + 0xCA) != -1)) {
+        pos.y += 2.0f;
+        obj_spawn(0x09250019, 1, &pos.x, rand_signed_float() + 4.0f, 0, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_17);
 
