@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK particle_add_sprite(f64, f32, u32, s32, s16, s16, s32, s32, f32, f32, s32); /* extern */
+void particle_add_sprite();
 M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32);                    /* extern */
 void timer_set_mode(u32);                                                           /* extern */
 void *model_table_lookup(u16);                                                      /* extern */
