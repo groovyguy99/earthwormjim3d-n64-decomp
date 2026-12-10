@@ -359,7 +359,139 @@ void camera_build_view(s32 arg0, f32 *in, u8 *c) {
     ((void (*)(f32 *))vec3_normalize)((f32 *)(c + 0x4B4));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_compute_lookat);
+typedef struct {
+    f32 x, y, z;
+} CclV;
+#define CF(o) (*(f32 *)(cam + (o)))
+#define PF(o) (*(f32 *)(p + (o)))
+#define CCL_MUL8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+static inline void camera_set_basis(u8 *cam) {
+    CclV side;
+    CclV up;
+    CclV v;
+
+    v = *(CclV *)(cam + 0x1F0);
+    ((f32 (*)(CclV *))vec3_normalize)(&v);
+    CF(0x150) = -v.x;
+    CF(0x160) = -v.y;
+    CF(0x170) = -v.z;
+    side.y = 0.0f;
+    side.x = v.z;
+    side.z = -v.x;
+    ((f32 (*)(CclV *))vec3_normalize)(&side);
+    CF(0x148) = -side.x;
+    CF(0x158) = -side.y;
+    CF(0x168) = -side.z;
+    ((void (*)(CclV *, CclV *, CclV *))vec3_cross)(&up, &side, &v);
+    CF(0x14C) = -up.x;
+    CF(0x15C) = -up.y;
+    CF(0x16C) = -up.z;
+}
+void camera_compute_lookat(u8 *cam, f32 *in, u8 *p) {
+    CclV pos;
+    CclV d;
+    f32 k;
+    f32 a;
+    u8 n;
+
+    pos.x = PF(0x30);
+    pos.y = PF(0x34) + 10.0f;
+    pos.z = PF(0x38);
+    CCL_MUL8(pos.x);
+    CCL_MUL8(pos.y);
+    CCL_MUL8(pos.z);
+    n = p[0x490];
+    switch (n) {
+    case 0:
+        if (p[0x499] != 0) {
+            pos.y -= 6.0f;
+        }
+        p[0x491]--;
+        d.x = pos.x - PF(0x49C);
+        d.y = pos.y - PF(0x4A0);
+        d.z = pos.z - PF(0x4A4);
+        {
+            f32 t = p[0x491] / 10.0f;
+            CF(0x138) = -(pos.x - t * d.x);
+            CF(0x13C) = -(pos.y - t * d.y);
+            CF(0x140) = -(pos.z - t * d.z);
+        }
+        *(CclV *)(cam + 0x1FC) = pos;
+        CF(0x1F0) = -d.x;
+        CF(0x1F4) = -d.y;
+        CF(0x1F8) = -d.z;
+        camera_set_basis(cam);
+        if (p[0x491] == 1) {
+            p[0x491] = 10;
+            PF(0x49C) = d.x;
+            PF(0x4A0) = d.y;
+            PF(0x4A4) = d.z;
+            ((f32 (*)(void *))vec3_normalize)(p + 0x49C);
+            p[0x490] = 1;
+            return;
+        }
+        return;
+    case 1:
+        if (p[0x499] != 0) {
+            pos.y -= 48.0f;
+        }
+        p[0x491]--;
+        k = (f32)p[0x491] / 10.0f;
+        a = (10.0f - (f32)p[0x491]) / 10.0f;
+        d.x = k * PF(0x49C) + a * PF(0x4B4);
+        d.y = k * PF(0x4A0) + a * PF(0x4B8);
+        d.z = k * PF(0x4A4) + a * PF(0x4BC);
+        ((f32 (*)(CclV *))vec3_normalize)(&d);
+        CF(0x138) = -pos.x;
+        CF(0x13C) = -pos.y;
+        CF(0x140) = -pos.z;
+        *(CclV *)(cam + 0x1FC) = pos;
+        CF(0x1F0) = -d.x;
+        CF(0x1F4) = -d.y;
+        CF(0x1F8) = -d.z;
+        camera_set_basis(cam);
+        if (p[0x491] == 1) {
+            p[0x491] = 0;
+            if (p[0x498] != 0) {
+                p[0x4DC] = 0;
+                p[0x490] = 2;
+            } else {
+                p[0x490] = 4;
+            }
+            if (p[0x499] != 0) {
+                p[0x491] = 7;
+                p[0x490] = 3;
+                return;
+            }
+        }
+        break;
+    case 2 ... 4:
+        if (p[0x490] == 3) {
+            if (p[0x491] < 7) {
+                p[0x491]++;
+            }
+        } else if (p[0x491] != 0) {
+            p[0x491]--;
+        }
+        pos.y -= p[0x491] * 8.0f;
+        ((void (*)(u8 *, f32 *, u8 *))camera_build_view)(cam, in, p);
+        CF(0x138) = -pos.x;
+        CF(0x13C) = -pos.y;
+        CF(0x140) = -pos.z;
+        CF(0x1FC) = pos.x + PF(0x4B4);
+        CF(0x200) = pos.y + PF(0x4B8);
+        CF(0x204) = pos.z + PF(0x4BC);
+        CF(0x1F0) = -PF(0x4B4);
+        CF(0x1F4) = -PF(0x4B8);
+        CF(0x1F8) = -PF(0x4BC);
+        camera_set_basis(cam);
+        break;
+    }
+}
+
 
 INCLUDE_RODATA("asm/nonmatchings/game/8000D430", D_800C01C0);
 
