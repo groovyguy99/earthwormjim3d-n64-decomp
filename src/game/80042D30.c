@@ -339,7 +339,103 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_fire);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_load_assets);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", weapon_update);
+void projectile_fire();
+typedef struct {
+    f32 x, y, z;
+} WuV;
+#define WU_SFX(id, vol) sfx_play(&D_800D3720, (id), 0x7F, (vol), p, 1)
+void weapon_update(u8 *p, f32 *pos, u8 *w) {
+    WuV d;
+    WuV t;
+    f32 c[6];
+    u16 tg;
+    u8 *e;
+    u8 *r;
+    u8 *o;
+
+    if (*(s32 *)(p + 0x2F0) == 0x18) {
+        d = *(WuV *)(p + 0x4B4);
+        goto norm;
+    }
+    if (*(s32 *)(p + 0x27C) != 0xC && (s16)(tg = *(s16 *)(p + 0x284)) != -1) {
+        if ((s16)tg > 0 && (tg & 0x1000)) {
+            e = *(u8 **)((u8 *)D_800AF154 + 0xC) + (tg & 0xFFF) * 0xD0;
+            d.x = (*(s16 *)(e + 0xB0) + *(s16 *)(e + 0xB6)) * 0.5f - pos[0];
+            d.y = (*(s16 *)(e + 0xB2) + *(s16 *)(e + 0xB8)) * 0.5f - pos[1];
+            d.z = (*(s16 *)(e + 0xB4) + *(s16 *)(e + 0xBA)) * 0.5f - pos[2];
+        } else {
+            r = *(u8 **)((u8 *)D_800AF154 + 0x108) + *(s16 *)(p + 0x284) * 0xC0;
+            o = *(u8 **)r;
+            d.x = *(f32 *)(o + 0x70) - pos[0];
+            d.y = (*(f32 *)(o + 0x74) + (*(f32 *)(r + 0x54) + *(f32 *)(r + 0x50)) * 0.5f) - pos[1];
+            d.z = *(f32 *)(o + 0x78) - pos[2];
+        }
+    norm:
+        vec3_normalize(&d);
+    } else {
+        d.x = ((f32 *)p)[0];
+        d.y = ((f32 *)p)[1];
+        d.z = ((f32 *)p)[2];
+    }
+    switch (*(s32 *)(p + 0x330)) {
+    case 3:
+        WU_SFX(0x19D, 0x64);
+        break;
+    case 5:
+        WU_SFX(0x17C, 0x64);
+        break;
+    case 11:
+        WU_SFX(0x155, 0x64);
+        break;
+    case 2:
+        WU_SFX(0xE0, 0x64);
+        break;
+    case 10:
+        WU_SFX(0x22B, 0x96);
+        break;
+    case 7:
+        WU_SFX(0x136, 0x64);
+        break;
+    case 9:
+        WU_SFX(0x265, rand_range(0x14) + 0x5A);
+        break;
+    case 12:
+        WU_SFX(0x105, 0x64);
+        break;
+    case 6:
+        WU_SFX(0xB2, 0x64);
+        break;
+    case 0:
+    case 1:
+    case 4:
+    case 8:
+        break;
+    }
+    t.x = pos[0] + d.x * 10.0f;
+    t.y = pos[1] + d.y * 10.0f;
+    t.z = pos[2] + d.z * 10.0f;
+    switch (*(s32 *)(p + 0x27C)) {
+    case 5:
+        rail_get_state(2);
+        break;
+    case 0:
+        weapon_get_ammo_info(&t.x, 0x64, 0x64, 0, 0, 20.0f);
+        rail_get_state(0);
+        break;
+    case 3:
+        c[4] = 1.0f;
+        c[5] = 1.0f;
+        c[3] = (u32)rand_range(0x28) + 35.0f;
+        spline_eval_clamped(c);
+        weapon_get_ammo_info(&t.x, (u32)(c[0] * 255.0f) & 0xFF, (u32)(c[1] * 255.0f) & 0xFF,
+                             (u32)(c[2] * 255.0f) & 0xFF, 0, 20.0f);
+        rail_get_state(1);
+        break;
+    }
+    ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(*(s16 *)(p + 0x284), -2, pos, &d,
+                                                                        *(u16 *)(w + 6), *(WuV *)(p + 0x2D4), 0xFFFF);
+    *(f32 *)((u8 *)D_800AF148 + 0x354) = *(f32 *)((u8 *)D_800AF154 + 0x23C);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_table_init);
 
