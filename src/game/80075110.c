@@ -261,7 +261,7 @@ typedef struct {
 typedef struct {
     f32 v[3];
 } Vec3W;
-u8 obj_water_collide(s32, s32, s32, Vec3W *, f32 *);
+u8 obj_water_collide();
 inline s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
     Vec3W pos;
     f32 h;
