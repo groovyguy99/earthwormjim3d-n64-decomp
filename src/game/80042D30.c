@@ -359,7 +359,103 @@ INCLUDE_RODATA("asm/nonmatchings/game/80042D30", D_800C2090);
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_spawn_debris);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_track_target);
+s32 obj_track_target(u8 *o, u8 *lv) {
+    f32 best = 10000.0f;
+    s32 bi = -1;
+    s32 i;
+    u8 *tgt = NULL;
+    s32 *mode = (s32 *)((u8 *)&D_800E7478 + (*(s32 *)(o + 0x27C) << 5));
+    f32 d;
+    f32 v[3];
+    u8 *e;
+    u8 *p;
+
+    for (i = 0; i < *(s32 *)(lv + 0x15C); i++) {
+        e = *(u8 **)(lv + 0x108) + *(s32 *)(lv + 0x10C + i * 4) * 0xC0;
+        if (!(*(u16 *)(e + 0xA8) & 8) && (*(u8 **)e)[0x135] != 0 && *(u16 *)(e + 0xAA) != 6 &&
+            (u8)obj_dir_to_obj(o, *(u8 **)e + 0x40, &d) && (u8)obj_anim_check_state(e) && d < best) {
+            best = d;
+            bi = i;
+            tgt = *(u8 **)e + 0x40;
+        }
+    }
+    if (bi != -1) {
+        *(s16 *)(o + 0x284) = *(s32 *)(lv + 0x10C + bi * 4);
+    } else {
+        *(s16 *)(o + 0x284) = -1;
+    }
+    if (bi == -1) {
+        for (i = 0; i < *(s32 *)(lv + 0x100); i++) {
+            p = *(u8 **)(lv + 0xC) + *(s32 *)(lv + 0xC4 + i * 4) * 0xD0 + 0x70;
+            if ((u8)obj_dir_to_obj(o, p, &d) && d < best) {
+                best = d;
+                bi = i;
+                tgt = p;
+            }
+        }
+        if (bi == -1) {
+            return 9;
+        }
+        *(s16 *)(o + 0x284) = *(s32 *)(lv + 0xC4 + bi * 4) | 0x1000;
+    }
+    if (*mode == 8) {
+        return 4;
+    }
+    v[0] = *(f32 *)(tgt + 0x30) - *(f32 *)(o + 0x30);
+    v[1] = (*(f32 *)(tgt + 0x34) + 3.0f) - (*(f32 *)(o + 0x34) + 4.0f);
+    v[2] = *(f32 *)(tgt + 0x38) - *(f32 *)(o + 0x38);
+    d = __builtin_fsqrt(v[0] * v[0] + v[2] * v[2]);
+    d = v[1] / d;
+    if (d > 11.43f) {
+        return 0;
+    }
+    if (d > 3.732f) {
+        return 1;
+    }
+    if (d > 2.146f) {
+        return 2;
+    }
+    if (d > 1.428f) {
+        return 3;
+    }
+    if (d > 1.0f) {
+        return 4;
+    }
+    if (d > 0.7f) {
+        return 5;
+    }
+    if (d > 0.466f) {
+        return 6;
+    }
+    if (d > 0.268f) {
+        return 7;
+    }
+    if (d > 0.087f) {
+        return 8;
+    }
+    if (d > -0.087f) {
+        return 9;
+    }
+    if (d > -0.268f) {
+        return 10;
+    }
+    if (d > -0.466f) {
+        return 11;
+    }
+    if (d > -0.7f) {
+        return 12;
+    }
+    if (d > -1.0f) {
+        return 13;
+    }
+    if (d > -1.428f) {
+        return 14;
+    }
+    if (d > -2.146f) {
+        return 15;
+    }
+    return d > -3.732f ? 16 : 17;
+}
 
 inline s32 player_health_sfx(void) {
     u8 *pl = (u8 *)D_800AF148;
