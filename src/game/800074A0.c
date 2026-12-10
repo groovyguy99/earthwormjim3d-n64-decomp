@@ -407,7 +407,100 @@ s32 dialog_can_advance(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/800074A0", D_800C0060);
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_draw);
+void dialog_wrap_text(u8);
+#define DDFR(ulx, uly, lrx, lry) DDW(0xF6000000 | (((lrx) & 0x3FF) << 14) | (((lry) & 0x3FF) << 2), (((ulx) & 0x3FF) << 14) | (((uly) & 0x3FF) << 2))
+#define DDW(a, b)                                                                                                      \
+    {                                                                                                                  \
+        Gfx *_g = g++;                                                                                                 \
+        _g->words.w0 = (a);                                                                                            \
+        _g->words.w1 = (b);                                                                                            \
+    }
+void dialog_draw(Gfx **gp) {
+    Gfx *g = *gp;
+    u8 s3 = D_800A6820->b895;
+    u8 s4 = D_800A6820->b894;
+    u32 h;
+    s32 a;
+    s32 x;
+
+    if (D_800A6820->b6 == 0 || D_800A6820->bA == 1) {
+        return;
+    }
+    if ((u16)D_800A6820->s2 == 0) {
+        sfx_play(&D_800D3720, 0xC2, 0x7F, 0x64, 0, 0);
+    }
+    DDW(0xFCFFFFFF, 0xFFFEFB7D);
+    DDW(0xFB000000, (u32)((u16)D_800A6820->s2 * 0.8) & 0xFF);
+    DDW(0xB9000201, 4);
+    DDW(0xEE000000, 0);
+    h = (u16)D_800A6820->s2 >> 1;
+    dialog_wrap_text(D_800A6820->bD);
+    if (D_800AF146) {
+        if (D_800A6820->b9) {
+            if ((s32)h > 40) {
+                a = 40;
+            } else {
+                a = h;
+            }
+            DDFR((0x9B - h) * 2, (0xB4 - a) * 2, (h + 0xA5) * 2, (a + 0xB4) * 2);
+        } else {
+            if ((s32)h > 32) {
+                a = 32;
+            } else {
+                a = h;
+            }
+            DDFR((0x9B - h) * 2, (0xAC - a) * 2, (h + 0xA5) * 2, (a + 0xAC) * 2);
+        }
+    } else {
+        if (D_800A6820->b9) {
+            if ((s32)h > 40) {
+                a = 40;
+            } else {
+                a = h;
+            }
+            DDFR(0x9B - h, 0xB4 - a, h + 0xA5, a + 0xB4);
+        } else {
+            if ((s32)h > 32) {
+                a = 32;
+            } else {
+                a = h;
+            }
+            DDFR(0x9B - h, 0xAC - a, h + 0xA5, a + 0xAC);
+        }
+    }
+    DDW(0xFB000000, 0xFFFFFFFF);
+    DDW(0xFC12D225, 0xFFA7FFFF);
+    if ((u16)D_800A6820->s2 < 250) {
+        D_800A6820->s2 += 25;
+        *gp = g;
+        return;
+    }
+    *gp = g;
+    dialog_layout_line(0);
+    x = 0x80A0;
+    if (D_800A6820->b908) {
+        x = 0x80C8;
+    }
+    ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.45f, 0.0f, x, 0x96, D_800A6820->p896);
+    dialog_layout_line(1);
+    ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.45f, 0.0f, x, 0xA5, D_800A6820->p896);
+    dialog_layout_line(2);
+    ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.45f, 0.0f, x, 0xB4, D_800A6820->p896);
+    if (D_800A6820->b9) {
+        ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.35f, 1.0f, 0xF0, 0xCD,
+                                                                 ((void **)&D_800A61C0)[D_800D2794]);
+    }
+    if (*(u16 *)&D_800A6820->s4 != 0) {
+        (*(u16 *)&D_800A6820->s4)--;
+    }
+    D_800A6820->b895 = s3;
+    D_800A6820->b894 = s4;
+    if (D_800A6820->b908) {
+        ((void (*)(Gfx **, s32, s32, s32, s32))hud_draw_icon)(gp, 0x28, 0x96, 0x2895, 0xFF);
+    }
+}
+__asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n");
+
 
 s32 dialog_advance_page(void) {
     Dialog *d = D_800A6820;
