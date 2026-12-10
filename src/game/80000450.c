@@ -415,7 +415,85 @@ s32 cutscene_has_event_b(void) {
 __asm__(".section .rodata\n.word 0x403F3F3F, 0x56455253, 0x494F4E20, 0x42203031, 0x20353120, 0x4E363400\n.section .text\n");
 // clang-format on
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_update_player);
+#define CUPW(pkt, a, b) { CupG *_g = (CupG *)(pkt); _g->w0 = (a); _g->w1 = (b); }
+typedef struct { u32 w0, w1; } CupG;
+void cutscene_update_player(CupG **gp) {
+    u8 *m;
+    s32 tmp;
+    s32 t = 0;
+    s32 i;
+    u32 total;
+    f32 s;
+    s32 a;
+    CupG *g;
+
+    if (D_800AF140 == 0) {
+        total = 0;
+    } else {
+        for (i = 0; i < D_800D9C74; i++) {
+            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        }
+        t += D_800D9C64 - D_800D9C68;
+        total = t * 2;
+    }
+    s = (f32)total / 908.0f;
+    if (s > 320.0f) {
+        D_800E96D0 = s * 0.1f;
+    } else {
+        D_800E96D0 = 0.0f;
+    }
+    if (s < 36.0f) {
+        a = 0;
+    } else if (s > 56.0f) {
+        a = 0xFF;
+    } else {
+        tmp = (u32)((s - 36.0f) * 255.0f / 20.0f);
+        a = tmp;
+    }
+    m = &D_800E96CC;
+    if (*m != 0) {
+        D_800E96D4 = 1;
+        D_800E9684 = 0;
+        D_800E9680 = 0;
+    }
+    if (s > 320.0f) {
+        ((void (*)(CupG **, u8 *, s32, s32, f32, s32))obj_model_setup)(gp, m - 0xCC, 0x2874, 0, 3.33f, 0xFF);
+    } else {
+        ((void (*)(CupG **, u8 *, s32, s32, f32, s32))obj_model_setup)(gp, m - 0xCC, 0x2873, 0, 2.0f, a & 0xFF);
+    }
+    CUPW((*gp)++, 0xB7000000, 0x21005);
+    if (s < 56.0f) {
+        if (s > 16.0f) {
+            ((void (*)(f32, s32))music_fade_out)(1.0f, 0x3C);
+        }
+        CUPW((*gp)++, 0xBA001301, 0);
+        CUPW((*gp)++, 0xB9000201, 4);
+        CUPW((*gp)++, 0xB900031D, 0x504AD8);
+        CUPW((*gp)++, 0xFB000000, (~a & 0xFF) | 0xFFFF0000);
+        if (D_800AF140 != 0) {
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.5f, 1.0f, 0x80A0, 0x23, "@???earthworm jim 3d developed by VIS-interactive plc.");
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.6f, 1.0f, 0x80A0, 0x41, "@???software engine [VIS interactive plc 1999.");
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.6f, 1.0f, 0x80A0, 0x5F, "@???product [Interplay productions ltd.");
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.6f, 1.0f, 0x80A0, 0x82, "@???earthworm jim and related characters [1999 shiny entertainment, inc");
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.5f, 1.0f, 0x80A0, 0xB4, "@???all rights reserved.");
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.5f, 1.0f, 0x80A0, 0xCD, "@???licensed by nintendo.");
+        } else {
+            ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.5f, 1.0f, 0x80A0, 0x5A, "This game is not designed for use on this system.");
+            if (music_pause() != 0x10) {
+                music_play_level(0x10);
+                ((void (*)(f32, s32))music_fade_out)(0.0f, 0);
+                ((void (*)(f32, s32))music_fade_out)(1.0f, 0x19);
+            }
+            music_update();
+        }
+    }
+    if (D_800AF140 != 0) {
+        CUPW((*gp)++, 0xBA001301, 0);
+        CUPW((*gp)++, 0xB9000201, 0);
+        CUPW((*gp)++, 0xB900031D, 0x504AD8);
+        CUPW((*gp)++, 0xFB000000, 0xFF0000FF);
+    }
+}
 
 static __inline__ s32 cut_count_k(void) {
     s32 n = 0;
