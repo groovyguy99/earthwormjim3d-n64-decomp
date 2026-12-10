@@ -1178,7 +1178,120 @@ void levobj_31_sky_object(u8 *o, u8 init, s32 a2, u8 *pl, void *lvl) {
 void levobj_33_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_37_camera_follow);
+typedef struct {
+    f32 x, y, z;
+} L37V;
+typedef struct {
+    f32 m[16];
+} L37M;
+#define L37P ((u8 *)D_800AF148)
+#define L37_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+void levobj_37_camera_follow(u8 *o, u8 init, s32 a2, u8 *pl) {
+    L37V d;
+    L37V q;
+    f32 y;
+    f32 len;
+    u8 *t;
+    u8 *p;
+    u16 type;
+    s32 f4;
+
+    if (init) {
+        return;
+    }
+    t = *(u8 **)(o + 0x1C);
+    *(u16 *)(o + 0xC8) &= 0xFFF9;
+    if (*(u16 *)(t + 2) == 2) {
+        cutscene_camera_update(o + 0x70, t);
+        return;
+    }
+    if (*(s16 *)(t + 0xE) < 0) {
+        *(u16 *)(t + 8) = 0;
+        return;
+    }
+    if (*(u8 *)(*(u8 **)((u8 *)D_800AF154 + 0x178) + *(s16 *)(t + 0xE) * 8) != 1) {
+        *(u16 *)(t + 8) = 0;
+        return;
+    }
+    L37P[0x2F4] &= 0xF7;
+    L37P[0x2D0] = 1;
+    *(s32 *)(L37P + 0x2F0) = 0;
+    if (*(u16 *)(*(u8 **)(o + 0x1C) + 2) == 1) {
+        y = *(f32 *)(o + 0xA4) / 8.0f;
+    } else {
+        y = ((f32 (*)(f32, f32, f32 *, s32))collision_test_sphere)(*(f32 *)(o + 0xA0) / 8.0f,
+                                                                  *(f32 *)(o + 0xA8) / 8.0f, &d.x, 0);
+    }
+    if (y < -500.0f) {
+        y = 0.0f;
+    }
+    p = L37P;
+    if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == 0 && *(u16 *)(*(u8 **)(o + 0x1C) + 6) == 1) {
+        *(L37M *)p = *(L37M *)(o + 0x70);
+        L37_DIV8(*(f32 *)(p + 0x30));
+        L37_DIV8(*(f32 *)(p + 0x34));
+        L37_DIV8(*(f32 *)(p + 0x38));
+        *(u16 *)(*(u8 **)(o + 0x1C) + 8) = 1;
+    }
+    d.x = (*(f32 *)(o + 0xA0) / 8.0f - *(f32 *)(p + 0x30)) * 0.5f;
+    d.y = (y - *(f32 *)(p + 0x34)) * 0.5f;
+    d.z = (*(f32 *)(o + 0xA8) / 8.0f - *(f32 *)(p + 0x38)) * 0.5f;
+    len = __builtin_fsqrt(d.x * d.x + d.z * d.z);
+    if (!(len > 0.2f)) {
+        *(f32 *)(L37P + 0x2D8) = d.y;
+        *(s32 *)(L37P + 0x290) = 2;
+        d.x = *(f32 *)(o + 0x90);
+        d.z = *(f32 *)(o + 0x98);
+        *(f32 *)(L37P + 0x2A8) = d.x;
+        *(f32 *)(L37P + 0x2B0) = d.z;
+        *(s32 *)(L37P + 0x2AC) = 0;
+        ((f32 (*)(void *))vec3_normalize)(L37P + 0x2A8);
+        ((s32 (*)(L37V, void *))player_camera_update)(d, L37P);
+        player_pose_update(0.0f, L37P);
+        return;
+    }
+    d.x /= len;
+    d.z /= len;
+    ((s32 (*)(L37V, void *))player_camera_update)(d, L37P);
+    type = *(u16 *)(*(u8 **)(o + 0x1C) + 2);
+    if (type == 1) {
+        q.x = *(f32 *)(p + 0x30);
+        q.y = *(f32 *)(p + 0x34);
+        q.z = *(f32 *)(p + 0x38);
+        if ((u8)((s32 (*)(f32 *, f32, s32, s32, s32, s32))collision_move_sphere)(&q.x, 1.0f, 0, 0, type, 0)) {
+            if (L37P[0x328] == type) {
+                player_state_update(L37P);
+            }
+        } else if (L37P[0x328] == 0) {
+            L37P[0x328] = 1;
+            player_get_state(0, L37P);
+        }
+    } else {
+        player_state_update(L37P);
+    }
+    if (L37P[0x328] != 0) {
+        player_set_state(6, L37P);
+        *(s16 *)(L37P + 0x2F6) = 0xE;
+        *(s32 *)(L37P + 0x2F0) = 1;
+        *(f32 *)(L37P + 0x2CC) = 1.2f;
+    }
+    *(f32 *)(L37P + 0x2D8) = d.y;
+    *(f32 *)(L37P + 0x2A8) = d.x;
+    *(f32 *)(L37P + 0x2B0) = d.z;
+    *(s32 *)(L37P + 0x2AC) = 0;
+    player_pose_update(len, L37P);
+    f4 = *(s32 *)(L37P + 0xF4);
+    *(s32 *)(L37P + 0x290) = 2;
+    if (f4 != 0) {
+        if (f4 == 2) {
+            player_set_state(0x11, pl);
+        }
+    }
+    *(L37V *)(L37P + 0x358) = *(L37V *)(L37P + 0x30);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_35_camera_ctrl);
 
