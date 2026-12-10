@@ -2446,7 +2446,115 @@ INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C58);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C5C);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_5A_npc_walker);
+typedef struct {
+    f32 x, y, z;
+} L5aV;
+void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
+    L5aV d;
+    L5aV p;
+    L5aV v;
+    L5aV r;
+    L5aV dir;
+    f32 pad[16];
+    f32 r2;
+    f32 t2;
+    f32 dist;
+    u8 *t;
+    s32 i;
+    s16 tr;
+
+    r2 = *(u16 *)(*(u8 **)(o + 0x1C) + 4) * *(u16 *)(*(u8 **)(o + 0x1C) + 4);
+    t2 = *(u16 *)(*(u8 **)(o + 0x1C) + 6) * *(u16 *)(*(u8 **)(o + 0x1C) + 6);
+    if (r2 == 0.0f) {
+        r2 = 2500.0f;
+    }
+    switch (*(u16 *)(*(u8 **)(o + 0x1C) + 0xA)) {
+    case 0:
+        *(u16 *)(*(u8 **)(o + 0x1C) + 0xC) = 0;
+        *(u16 *)(o + 0xC8) |= 7;
+        *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 3;
+        break;
+    case 3:
+        p.x = *(f32 *)(o + 0xA0) / 8.0f;
+        p.y = *(f32 *)(o + 0xA4) / 8.0f;
+        p.z = *(f32 *)(o + 0xA8) / 8.0f;
+        d.x = *(f32 *)(pl + 0x30) - p.x;
+        d.y = *(f32 *)(pl + 0x34) - p.y;
+        d.z = *(f32 *)(pl + 0x38) - p.z;
+        dist = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (dist < r2) {
+            if (dist < r2 * 0.5f) {
+                *(u16 *)(*(u8 **)(o + 0x1C) + 0xC) = 0xFF;
+            } else {
+                *(u16 *)(*(u8 **)(o + 0x1C) + 0xC) = (u32)(2.0f * (1.0f - dist / r2) * 255.0f);
+            }
+        } else {
+            *(u16 *)(*(u8 **)(o + 0x1C) + 0xC) = 0;
+            break;
+        }
+        levobj_play_sfx(o);
+        if (t2 == 0.0f) {
+            dir = d;
+            dir.y = 0.0f;
+            ((f32 (*)(L5aV *))vec3_normalize)(&dir);
+            if (__builtin_fabs(dir.x) > 0.01f || __builtin_fabs(dir.z) > 0.01f) {
+                ((void (*)(void *, L5aV *))mtxf_look_dir)(o + 0x70, &dir);
+                *(u16 *)(o + 0xC8) |= 0x4000;
+            }
+            if (init) {
+                ((void (*)(s32, s32, void *, s32, s32))dialog_show)((u16)(*(u16 *)(*(u8 **)(o + 0x1C) + 2) - 1), 0, NULL, -1, -1);
+                tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
+                if (tr >= 0) {
+                    trigger_fire((u8 *)D_800AF154 + 0x174, tr, 1, D_800AF154);
+                }
+                dialog_request_close();
+                *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 2;
+                v.x = -D_800E9C00 / 8.0f - p.x;
+                v.y = -D_800E9C04 / 8.0f - p.y + 7.0f;
+                v.z = -D_800E9C08 / 8.0f - p.z;
+                v.x *= 0.01f;
+                v.y *= 0.01f;
+                v.z *= 0.01f;
+                for (i = 0; i < 10; i++) {
+                    r.x = v.x + (((f32 (*)(void))rand_float)() * 0.2f - 0.1f);
+                    r.y = v.y + (((f32 (*)(void))rand_float)() * 0.2f - 0.1f);
+                    r.z = v.z + (((f32 (*)(void))rand_float)() * 0.2f - 0.1f);
+                    r.x *= 7.0f;
+                    r.y *= 7.0f;
+                    r.z *= 7.0f;
+                    ((void (*)(u32, s32, L5aV *, f32, L5aV *, s32))obj_spawn)(0x05050819, 10, &p, 1.0f, &r, 0);
+                }
+                ((void (*)(void *, s32, s32, s32, s32, s32))sfx_play)(&D_800D3720, 0x16E, 0x7F, 0x64, 0, 3);
+            }
+        } else if (dist < t2 && !(u8)((s32 (*)(void))dialog_is_open)()) {
+            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&D_800D3720, 3, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            t = *(u8 **)(o + 0x1C);
+            ((void (*)(s32, s32, void *, s32, s32))dialog_show)((u16)(*(u16 *)(t + 2) - 1), 0, t + 0xA, -1, -1);
+            tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
+            if (tr >= 0) {
+                trigger_fire((u8 *)D_800AF154 + 0x174, tr, 1, D_800AF154);
+            }
+            dialog_request_close();
+        }
+        break;
+    case 2:
+        *(u16 *)(o + 0xC8) &= 0xFFF8;
+        tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0x10);
+        if (tr >= 0) {
+            trigger_fire((u8 *)D_800AF154 + 0x174, tr, 1, D_800AF154);
+        }
+        *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 4;
+        break;
+    case 1:
+        levobj_play_sfx(o);
+        if (*(u16 *)(*(u8 **)(o + 0x1C) + 0xC) < 0xB) {
+            *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 2;
+        } else {
+            *(u16 *)(*(u8 **)(o + 0x1C) + 0xC) -= 10;
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 p0[6];
