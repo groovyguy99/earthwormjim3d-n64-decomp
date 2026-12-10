@@ -148,7 +148,7 @@ void enemy_ai_28(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_25();
 void enemy_ai_24(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_22(f32 **arg0, f32 **arg1); /* static */
-void enemy_ai_23(f32 **arg0, f32 **arg1); /* static */
+void enemy_ai_23();
 void enemy_ai_20();
 void enemy_ai_31(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_12(f32 **arg0, f32 **arg1); /* static */
@@ -1120,7 +1120,129 @@ void enemy_ai_24(f32 **e, f32 **d) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_22);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_23);
+typedef struct { f32 m[4][4]; } Ea23M;
+typedef struct { f32 x, y, z; } Ea23V;
+#define E23(off, t) (*(t *)((u8 *)o + (off)))
+void enemy_ai_23(u8 **o, u8 *d) {
+    u8 *e = *o;
+    Ea23V v;
+    u8 *pl;
+
+    ((void (*)(void *))char_anim_align)(e);
+    if ((u8)((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0)) {
+        if (*(u16 *)(*o + 0x13C) == 1 && *(u16 *)(*o + 0x13A) == 2) {
+            ai_play_sfx_default(*o, 0x256);
+        } else if (*(u16 *)(*o + 0x13C) == 10 && *(u16 *)(*o + 0x13A) == 5) {
+            ai_play_sfx_default(*o, 0x253);
+        } else if (*(u16 *)(*o + 0x13C) == 2 && *(u16 *)(*o + 0x13A) == 11) {
+            ai_play_sfx_default(*o, 0x253);
+        }
+    }
+    if (!(u8)((s32 (*)(void *, s32))ai_move_step)(e, 1)) {
+        enemy_collide_move(*o, (s32)D_800AF148, (s32)D_800AF154, 0);
+    }
+    if (!(u8)ai_player_is_vulnerable((f32 **)o)) {
+        ((void (*)(void *, s32))ai_set_state)(o, 0xE);
+    }
+    switch (E23(0xAA, u16)) {
+    case 11:
+        E23(0xAC, u16) = 0;
+        E23(0xAE, u16) = 0;
+        E23(0xB0, u16) = 0;
+        E23(0xB2, u16) = 0;
+        E23(0xB4, u16) = 0;
+        E23(0xB6, u16) = 0;
+        ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
+        pl = (u8 *)D_800AF148;
+        *(u16 *)(*o + 0x128) = *(u16 *)d;
+        if (pl[0x5B0] != 0) {
+            *(u16 *)(*o + 0x128) *= 2;
+        }
+        *(f32 *)(*o + 0x12C) = 1.0f;
+        (*o)[0x12A] = 0;
+        *(u16 *)(*o + 0x13C) = 0;
+        E23(0x98, u8) = 0;
+        (*o)[0x138] = 0xFF;
+        *(f32 *)(*o + 0x80) = -E23(0x24, f32);
+        *(f32 *)(*o + 0x84) = -E23(0x28, f32);
+        *(f32 *)(*o + 0x88) = -E23(0x2C, f32);
+        E23(0xA8, u16) = 3;
+        memset(*o + 0xB0, 0, 0xC);
+        if (E23(0x90, s32) == 0) {
+            *(Ea23M *)(*o + 0x40) = E23(4, Ea23M);
+        }
+        *(Ea23V *)(*o + 0xBC) = E23(0x34, Ea23V);
+        char_anim_play(2, *o);
+        ((void (*)(void *, s32))ai_set_state)(o, 0);
+        ((void (*)(void *, s32))ai_set_state)(o, 7);
+        char_anim_get_frame(e, 0.0f);
+        char_anim_play(0xB, e);
+        *(u16 *)(e + 0x13C) = 0;
+        e[0x134] = 0;
+        E23(0xB6, u16) = 0;
+        return;
+    case 0:
+        char_anim_play(2, e);
+        ai_target_player(o);
+        ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
+        char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
+        if (ai_manhattan_dist_to_obj((f32 *)e, D_800AF148) < 10.0f &&
+            (u8)player_collect_item(D_800AF148, *(u16 *)(d + 6) * -1)) {
+            v.x = *(f32 *)((u8 *)D_800AF148 + 0x30) - *(f32 *)(e + 0x70);
+            v.y = 0.0f;
+            v.z = *(f32 *)((u8 *)D_800AF148 + 0x38) - *(f32 *)(e + 0x78);
+            ((f32 (*)(Ea23V *))vec3_normalize)(&v);
+            player_take_hit(D_800AF148, 2.0f * v.x, 2.0f * v.z);
+            E23(0xAE, u16) = 0x14;
+            *(f32 *)(e + 0x80) = -*(f32 *)(e + 0x80);
+            *(f32 *)(e + 0x84) = -*(f32 *)(e + 0x84);
+            *(f32 *)(e + 0x88) = -*(f32 *)(e + 0x88);
+            ((void (*)(void *, s32))ai_set_state)(o, 5);
+        }
+        if (!(u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, D_800AF148)) {
+            ((void (*)(void *, s32))ai_set_state)(o, 0xE);
+        }
+        return;
+    case 5:
+        char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
+        if (--E23(0xAE, u16) == 0) {
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+        }
+        break;
+    case 7:
+        char_anim_get_frame(e, 0.0f);
+        char_anim_play(0xB, e);
+        if (*(u16 *)(e + 0x13C) == 1 && !(u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, D_800AF148)) {
+            *(u16 *)(e + 0x13C) = 0;
+        }
+        if (e[0x134] != 0) {
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+        }
+        break;
+    case 14:
+        char_anim_play(2, e);
+        ai_target_home((f32 **)o);
+        ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
+        char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
+        if (!(u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, D_800AF148)) {
+            if (ai_dist_to_target_xz((f32 **)o) < 10.0f) {
+                char_anim_play(0xB, e);
+                *(u16 *)(e + 0x13C) = 0;
+                ((void (*)(void *, s32))ai_set_state)(o, 7);
+            }
+        } else {
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+        }
+        break;
+    case 8:
+        char_anim_get_frame(e, 0.0f);
+        if (e[0x134] != 0) {
+            char_anim_play(2, e);
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+        }
+        break;
+    }
+}
 
 typedef struct {
     f32 m[4][4];
@@ -1307,7 +1429,133 @@ void enemy_ai_18(u8 *o, u8 *arg1) {
     ai_attack_update(chr);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_04);
+typedef struct { f32 x, y, z; } Ea04V;
+#define E04(off, t) (*(t *)((u8 *)o + (off)))
+void enemy_ai_04(u8 **o, u8 *d) {
+    u8 *e = *o;
+    Ea20C c;
+    u8 *v;
+    u8 a;
+    s32 al;
+    u8 *pl;
+
+    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
+    ai_attack_update(e);
+    if (!(u8)((s32 (*)(void *, s32))ai_move_step)(e, 1)) {
+        enemy_collide_move(*o, (s32)D_800AF148, (s32)D_800AF154, d[0xD] == 1);
+    } else {
+        E04(0xB0, u16) = 0x28;
+    }
+    if (++E04(0xAE, u16) >= 0x67) {
+        E04(0xAE, u16) = 0;
+    }
+    a = E04(0xAF, u8);
+    if (a < 0x33) {
+        al = 0xFF;
+    } else if (a < 0x3D) {
+        al = (0x3D - a) * 20 + 0x37;
+    } else if (a < 0x5B) {
+        al = 0x37;
+    } else if (a < 0x66) {
+        al = (a - 0x5B) * 20 + 0x37;
+    } else {
+        goto skip;
+    }
+    e[0x138] = al;
+skip:
+    if ((E04(0xAA, u16) == 0) | (E04(0xAA, u16) == 4) || E04(0xAA, u16) == 5) {
+        memset(&c, 0, sizeof(c));
+        c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+        obj_collide_world(&c, *(f32 *)(*o + 0x70), *(f32 *)(*o + 0x74), *(f32 *)(*o + 0x78), 0);
+        if (c.hit) {
+            v = obj_spawn(0x2500840, 1, NULL, 1.0f, NULL, 0);
+            *(Ea20M *)(v + 4) = c.m;
+        }
+    }
+    switch (E04(0xAA, u16)) {
+    case 11:
+        E04(0xAC, u16) = 0;
+        E04(0xAE, u16) = 0;
+        E04(0xB0, u16) = 0;
+        E04(0xB2, u16) = 0;
+        E04(0xB4, u16) = 0;
+        E04(0xB6, u16) = 0;
+        ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
+        pl = (u8 *)D_800AF148;
+        *(u16 *)(*o + 0x128) = *(u16 *)d;
+        if (pl[0x5B0] != 0) {
+            *(u16 *)(*o + 0x128) *= 2;
+        }
+        *(f32 *)(*o + 0x12C) = 1.0f;
+        (*o)[0x12A] = 0;
+        *(u16 *)(*o + 0x13C) = 0;
+        E04(0x98, u8) = 0;
+        (*o)[0x138] = 0xFF;
+        *(f32 *)(*o + 0x80) = -E04(0x24, f32);
+        *(f32 *)(*o + 0x84) = -E04(0x28, f32);
+        *(f32 *)(*o + 0x88) = -E04(0x2C, f32);
+        E04(0xA8, u16) = 3;
+        memset(*o + 0xB0, 0, 0xC);
+        if (E04(0x90, s32) == 0) {
+            *(Ea20M *)(*o + 0x40) = E04(4, Ea20M);
+        }
+        *(Ea04V *)(*o + 0xBC) = E04(0x34, Ea04V);
+        char_anim_play(2, *o);
+        ((void (*)(void *, s32))ai_set_state)(o, 0);
+        E04(0xAE, u16) = (u8)rand_byte();
+        E04(0xB0, u16) = 0x28;
+        return;
+    case 0:
+        if (E04(0xB0, u16) != 0) {
+            E04(0xB0, u16)--;
+            char_anim_play(2, e);
+            char_anim_get_frame(e, 0);
+            return;
+        }
+        ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
+        char_anim_play(2, e);
+        if (--E04(0xB6, u16) == 0xFFFF) {
+            if ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, D_800AF148)) {
+                ai_target_player(o);
+            } else {
+                ai_target_random(o);
+            }
+            E04(0xB6, u16) = 15;
+        }
+        ai_turn_to_target(o, 3.0f);
+        if ((u8)ai_move_toward_obj(e, D_800AF148, (f32) * (u16 *)(d + 4))) {
+            ((void (*)(void *, s32))ai_set_state)(o, 4);
+        }
+        return;
+    case 4:
+        char_anim_play(3, e);
+        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ai_target_player(o);
+        ai_turn_to_target(o, 1.0f);
+        if (e[0x134] != 0) {
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+        } else if ((u8)ai_get_attack_flags(e)) {
+            if ((u8)ai_move_toward_obj(e, D_800AF148, (f32) * (u16 *)(d + 4))) {
+                ai_damage_player(o);
+            }
+            ((void (*)(void *, s32))ai_set_state)(o, 5);
+            ai_target_random(o);
+            E04(0xB6, u16) = *(u16 *)(d + 0xA);
+        }
+        break;
+    case 5:
+        if (*(u16 *)(e + 0x13A) == 3 && e[0x134] != 0) {
+            char_anim_play(2, e);
+        }
+        ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
+        ai_turn_to_target(o, 3.0f);
+        if (--E04(0xB6, u16) == 0) {
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+        }
+        break;
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80012800", D_800C10E8);
 
