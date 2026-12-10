@@ -359,9 +359,99 @@ void levobj_nop(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_47_water);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_46_enemy_basic);
+typedef struct {
+    f32 x, y, z;
+} L46V;
+void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    u8 buf[0x10];
+    L46V v;
+    u8 *s;
+    s32 i;
+    s32 ph;
+    s32 d;
+    f32 dy;
+    f32 dg;
+    u8 *l;
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2930);
+    *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) & 0xFFFB) | 2;
+    l = lvl;
+    if (init) {
+        if ((u8)rand_byte() < 20) {
+            v = *(L46V *)(pl + 0x30);
+            v.x += rand_signed_float() * 3.0f;
+            v.z += rand_signed_float() * 3.0f;
+            v.y = ((f32)(*(s16 *)(o + 0xB8) / 8) + 0.2f) + ((f32 (*)(void))rand_float)();
+            s = ((u8 * (*)(u32, s32, L46V *, f32, void *, u16)) obj_spawn)(0x098D0458, 20, &v, 0.0f, 0, 0);
+            *(s16 *)(s + 0x5C) = (rand_byte() & 3) + 5;
+        }
+        if (*(u16 *)(pl + 0xC8) == 0 && !(u8)timer_is_active()) {
+            sfx_play_loop(&D_800D3720, 0x19, 0x32, 0x64, pl, 1);
+        } else {
+            sfx_play_obj(&D_800D3720, 0x19, pl, 1);
+        }
+    }
+    {
+    s32 tbl[8] = { 0, 1, 2, 1, 0, -1, -2, -1 };
+    u8 buf2[0x8];
+    if (!init) {
+        ph = (*(u32 *)(l + 0x250) >> 2) & 7;
+        for (i = 0; i < (**(u16 **)(o + 8) & 0x3FF); i++) {
+            d = tbl[(ph + (*(s16 *)(*(u8 **)(o + 0x18) + i * 16) >> 4)) & 7] * 2;
+            *(u16 *)(*(u8 **)(o + 0x18) + i * 16 + 8) += d;
+            *(u16 *)(*(u8 **)(o + 0x18) + i * 16 + 0xA) += d;
+        }
+    }
+    dy = *(f32 *)(o + 0xA4) / 8.0f - *(f32 *)(pl + 0x34);
+    if (init && pl[0x295] == 0) {
+        dg = *(f32 *)(o + 0xA4) / 8.0f -
+             ((f32 (*)(f32, f32, void *, void *))collision_test_sphere)(*(f32 *)(pl + 0x30), *(f32 *)(pl + 0x38), buf,
+                                                                       buf2);
+        if (pl[0x328] != 0) {
+            if (dy > 4.0f) {
+                sfx_play_loop(&D_800D3720, 0x9E, 0x64, 0x64, pl, 1);
+                *(f32 *)(pl + 0x34) = *(f32 *)(o + 0xA4) / 8.0f - 4.0f;
+                player_set_state(0, pl);
+                *(s32 *)(pl + 0x2F0) = 0;
+                pl[0x328] = 0;
+                *(f32 *)(pl + 0x298) = 7.0f / (f32) * (u16 *)(*(u8 **)(o + 0x1C) + 2);
+                if (dg > 2.0f) {
+                    pl[0x295] = 1;
+                    *(f32 *)(pl + 0x29C) = (f32) * (u16 *)(*(u8 **)(o + 0x1C) + 4) * 0.1f;
+                }
+            }
+        } else {
+            if ((u32)(*(s32 *)(pl + 0x2F0) - 0x10) < 2) {
+                player_end_jump(pl);
+            }
+            if ((u32)(*(s32 *)(pl + 0x2F0) - 1) < 2) {
+                player_set_state(0, pl);
+                *(s32 *)(pl + 0x2F0) = 0;
+            }
+            *(f32 *)(pl + 0x298) = 7.0f / (f32) * (u16 *)(*(u8 **)(o + 0x1C) + 2);
+            if (dg > 2.0f) {
+                pl[0x295] = 1;
+                *(f32 *)(pl + 0x29C) = (f32) * (u16 *)(*(u8 **)(o + 0x1C) + 4) * 0.1f;
+            }
+            if (dy > 6.5f) {
+                if (*(s32 *)(pl + 0xFC) < 11) {
+                    if (*(s32 *)(pl + 0x318) == 0 && *(u16 *)(pl + 0xC8) != 0x21) {
+                        *(s32 *)(pl + 0xFC) = 0;
+                        *(u16 *)(pl + 0xCA) = 0;
+                        pl[0x2D0] = 0;
+                        *(f32 *)(pl + 0x2CC) = 1.0f;
+                        player_set_state(0x21, pl);
+                        ((void (*)(void *))player_get_input_dir)(pl);
+                    }
+                } else if ((u8)player_collect_item(pl, -10)) {
+                    player_play_voice(pl);
+                }
+            }
+        }
+    }
+}
+}
+
+
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2950);
 
