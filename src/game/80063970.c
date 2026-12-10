@@ -576,7 +576,158 @@ void levobj_02_sfx_emitter(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_05_ammo_pickup);
+typedef struct {
+    f32 x, y, z;
+} L05V;
+typedef struct {
+    u8 p0[2];
+    u16 type;
+    u16 period;
+    u16 scale;
+    u16 blink;
+    u16 tick;
+} L05T;
+#define L05_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+#define L05SP ((u8 * (*)(u32, s32, L05V *, f32, L05V *, s32)) obj_spawn)
+#define L05S3 ((void (*)(void *, s32, s32, s32, void *, L05V *, void *, s32))sfx_play_3d)
+void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    L05V pos;
+    L05V vel;
+    f32 scale;
+    L05T *t;
+    u32 p;
+    u8 *s;
+
+    if (init) {
+        return;
+    }
+    ((L05T *)*(u8 **)(o + 0x1C))->tick++;
+    t = (L05T *)*(u8 **)(o + 0x1C);
+    if (t->blink == 1) {
+        p = t->period;
+        if (*(u32 *)(lvl + 0x250) % (p * 2) < p) {
+            t->blink = 0;
+            pos.x = *(f32 *)(o + 0xA0);
+            pos.y = *(f32 *)(o + 0xA4);
+            pos.z = *(f32 *)(o + 0xA8);
+            if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 8)) {
+                switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
+                case 2:
+                case 5:
+                    L05S3(&D_800D3720, 0x7E, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
+                    return;
+                case 0:
+                case 1:
+                case 3:
+                case 4:
+                    L05S3(&D_800D3720, 0x197, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
+                    return;
+                }
+            }
+        }
+        return;
+    } else {
+        p = t->period;
+        if (p != 0) {
+            if (p < *(u32 *)(lvl + 0x250) % (p * 2)) {
+                t->blink = 1;
+                if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 8)) {
+                    switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
+                    case 2:
+                    case 5:
+                        break;
+                    case 0:
+                    case 1:
+                    case 3:
+                    case 4:
+                        ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&D_800D3720, 0x19B, o, 3);
+                        break;
+                    }
+                }
+            }
+        } else if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 8)) {
+            pos.x = *(f32 *)(o + 0xA0);
+            pos.y = *(f32 *)(o + 0xA4);
+            pos.z = *(f32 *)(o + 0xA8);
+            switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
+            case 0:
+                L05S3(&D_800D3720, 0x199, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                break;
+            case 2:
+            case 5:
+                L05S3(&D_800D3720, 0x7F, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                break;
+            case 1:
+            case 3:
+            case 4:
+                L05S3(&D_800D3720, 0x19D, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                break;
+            }
+        }
+    }
+    if (((L05T *)*(u8 **)(o + 0x1C))->scale != 0) {
+        scale = ((L05T *)*(u8 **)(o + 0x1C))->scale * 0.1f;
+    } else {
+        scale = 1.0f;
+    }
+    vel.x = *(f32 *)(o + 0x80);
+    vel.y = *(f32 *)(o + 0x84);
+    vel.z = *(f32 *)(o + 0x88);
+    pos.x = *(f32 *)(o + 0xA0) + vel.x * *(s16 *)(*(u8 **)(o + 8) + 0x26);
+    pos.y = *(f32 *)(o + 0xA4) + vel.y * *(s16 *)(*(u8 **)(o + 8) + 0x28);
+    pos.z = *(f32 *)(o + 0xA8) + vel.z * *(s16 *)(*(u8 **)(o + 8) + 0x2A);
+    L05_DIV8(pos.x);
+    L05_DIV8(pos.y);
+    L05_DIV8(pos.z);
+    vel.x *= scale;
+    vel.y *= scale;
+    vel.z *= scale;
+    if ((((L05T *)*(u8 **)(o + 0x1C))->tick & 3) == 0) {
+        vel.x -= 0.1f;
+    } else if ((((L05T *)*(u8 **)(o + 0x1C))->tick & 3) == 1) {
+        vel.x += 0.1f;
+    }
+    vel.y += ((rand_byte() & 0xF) - 7) * 0.02f;
+    vel.z += ((rand_byte() & 0xF) - 7) * 0.02f;
+    if (scale < 1.0f) {
+        scale = 1.0f;
+    }
+    if (scale != 1.0f) {
+        scale *= 1.5f;
+    }
+    switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
+    case 1:
+        L05SP(0x08AD0510, 0x14, &pos, scale, &vel, 0);
+        break;
+    case 2:
+        L05SP(0xE40001, 0x14, &pos, scale, &vel, 0);
+        break;
+    case 0:
+    case 3:
+        L05SP(0x8C0401, 0x14, &pos, scale, &vel, 0);
+        break;
+    case 4:
+        vel.x *= 0.8f;
+        vel.y *= 0.8f;
+        vel.z *= 0.8f;
+        s = L05SP(0x02E50001, 0xA, &pos, scale * 0.5f, &vel, 0);
+        if (s != NULL) {
+            *(s16 *)(s + 0x60) = rand_byte() & 3;
+        }
+        break;
+    case 5:
+        L05SP(0xE40001, 0x14, &pos, scale, &vel, 0);
+        {
+            s32 g = 0xD2 - (rand_byte() & 0x3F);
+            ((void (*)(L05V *, s32, s32, s32, s32, f32))weapon_get_ammo_info)(&pos, 0xFF, g & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
+        }
+        break;
+    }
+}
+
 
 void levobj_17_nop(void) {
 }
