@@ -169,7 +169,7 @@ void heap_restore_mark();                                     /* static */
 void snd_set_master_volume(s32 arg0, u16 arg1);               /* static */
 void snd_set_seq_table(void *arg0);                           /* static */
 s32 snd_update();                                             /* static */
-void snd_channel_note_on(s32 *arg0, s32 arg1);                /* static */
+void snd_channel_note_on();
 void snd_channel_update_vol(s32 *arg0, s32 arg1);             /* static */
 void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2); /* static */
 void snd_envelope_update(s32 *arg0);                          /* static */
