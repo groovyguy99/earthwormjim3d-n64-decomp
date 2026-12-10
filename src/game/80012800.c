@@ -172,7 +172,8 @@ void enemy_ai_14(f32 **arg0, f32 **arg1);                   /* static */
 void enemy_ai_15(f32 **arg0, f32 **arg1);                   /* static */
 void enemy_attach_to_bone();                                /* static */
 void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2);       /* static */
-s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
+s32 enemy_collide_move(u8 *, s32, s32, u8);
+s32 obj_hit_handler();
 void enemy_death();
 s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
@@ -1323,7 +1324,99 @@ void enemy_hit_react(f32 **e, s16 dmg, s16 type) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_collide_move);
+typedef struct {
+    f32 x, y, z;
+} EcmV;
+typedef struct {
+    u8 p0[0x18];
+    s32 x18;
+    u16 n;
+    u8 p1E[2];
+    u8 *hits[50];
+    EcmV normals[50];
+    u8 p340[0x98];
+} EcmRes;
+#define EF(o) (*(f32 *)(o_ + (o)))
+s32 enemy_collide_move(u8 *o_, s32 arg1, s32 arg2, u8 arg3) {
+    EcmV a;
+    EcmV b;
+    EcmV p;
+    EcmV q;
+    f32 out[4];
+    EcmRes res;
+    s32 ret = 0;
+    s32 i;
+    f32 r;
+    EcmV *n;
+    u8 *hit;
+
+    if (*(u16 *)(*(u8 **)(o_ + 0x130) + 0xA8) & 2) {
+        EF(0xB4) -= 0.3f;
+    }
+    r = EF(0x124);
+    if (EF(0xB4) < -1.0f || EF(0xB4) < -r * 0.5f) {
+        EF(0xB4) += 0.3f;
+    }
+    a.x = EF(0x70);
+    a.y = EF(0x74);
+    a.z = EF(0x78);
+    b = *(EcmV *)(o_ + 0xBC);
+    a.y += r;
+    b.y += r;
+    ((void (*)(f32 *, f32 *, f32, u8 *, s32))collision_resolve_obj)(&a.x, &b.x, r, o_, 0);
+    res.x18 = 1;
+    ((void (*)(EcmRes *, f32 *, f32 *, f32, s32, s32, s32, s32))collision_sweep)(&res, &a.x, &b.x, r, 0, 1, 0, 0);
+    a.y -= r;
+    b.y -= r;
+    for (i = 0; i < res.n; i++) {
+        n = &res.normals[i];
+        hit = res.hits[i];
+        if (hit != NULL && *(u8 **)(hit + 0xC) != NULL) {
+            s16 t = *(s16 *)(*(u8 **)(hit + 0xC) + 8);
+            if ((t == 8) | (t == 0x12)) {
+                ((void (*)(void *, s32, s32, s32))obj_hit_handler)(*(void **)(o_ + 0x130), -400, 8, 0);
+            }
+        }
+        if (n->y > 0.8f) {
+            ret = 1;
+            if (EF(0xB4) < 0.0f) {
+                f32 k = r - 1.0f;
+                EF(0xB4) = 0.0f;
+                p.x = EF(0x70) + EF(0x8C) * k;
+                p.y = EF(0x74);
+                p.z = EF(0x78) + EF(0x94) * k;
+                q = p;
+                if (((f32 (*)(f32, f32, f32 *, s32))collision_test_sphere)(p.x, p.z, out, 0) < p.y - r &&
+                    !(u8)((s32 (*)(s32, f32 *, f32 *, f32, s32))collision_gather_tris)(0, &p.x, &q.x, 0.5f, 0)) {
+                    for (i = 0; i < 6; i++) {
+                        if ((u8)collision_move_slide(EF(0x70) + EF(0x8C) * (r + 1.0f), EF(0x74) - (f32)(i * 2),
+                                                     EF(0x78) + EF(0x94) * (r + 1.0f)) == 1) {
+                            i = 10;
+                        }
+                    }
+                    if (i < 10) {
+                        a = b;
+                    } else {
+                        EF(0xB4) = 1.0f;
+                    }
+                }
+            }
+        } else if (n->x * EF(0x8C) + n->z * EF(0x94) < -0.8f) {
+            if ((EF(0xB4) <= 0.0f) & (arg3 != 0)) {
+                if (!(u8)collision_move_slide(EF(0x70) + EF(0x8C) * (r + 1.0f), EF(0x74) + 13.0f,
+                                              EF(0x78) + EF(0x94) * (r + 1.0f))) {
+                    *(u16 *)(o_ + 0x13C) = 0;
+                    EF(0xB4) = rand_float() * 0.5f + 3.0f;
+                }
+            }
+        }
+    }
+    EF(0x70) = a.x;
+    EF(0x74) = a.y;
+    EF(0x78) = a.z;
+    *(EcmV *)(o_ + 0xBC) = a;
+    return ret;
+}
 
 void enemy_knockback_init();
 void enemy_death(u8 *e) {
