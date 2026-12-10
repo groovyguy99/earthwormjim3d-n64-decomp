@@ -840,18 +840,6 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_resolve_obj);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_gather_tris);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_move_slide);
-
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_sweep);
-
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_find_floor);
-
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_step_up);
-
-typedef union {
-    f32 f;
-    u16 h[2];
-} CctF;
 typedef struct CctN {
     u16 id;
     u16 pad;
@@ -866,6 +854,18 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
     }
+INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_move_slide);
+
+INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_sweep);
+
+INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_find_floor);
+
+INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_step_up);
+
+typedef union {
+    f32 f;
+    u16 h[2];
+} CctF;
 inline void collision_check_trigger(f32 x, f32 z) {
     s32 cs, gx, gz;
     CctN *n;
