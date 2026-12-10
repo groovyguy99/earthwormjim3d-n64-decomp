@@ -383,7 +383,221 @@ INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_animated);
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_draw);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_update);
+void camera_compute_lookat();
+void camera_follow_target();
+void camera_follow_update();
+void camera_update();
+void camera_update_mtx();
+void camera_update_orbit();
+void cont_read();
+void dialog_close_if_done();
+void dialog_is_open();
+void enemy_ai_dispatch();
+void enemy_death();
+void font_update();
+void frame_timer_mark();
+void input_update();
+void level_play_intro_sfx();
+void levobj_update_all();
+void mtxf_mul();
+void music_update();
+void npc_talk_update();
+void obj_hit_flash();
+void obj_update_all();
+void player_build_matrix();
+void player_check_bounds();
+void player_check_pause();
+void player_input_allowed();
+void player_pose_update();
+void player_status_update();
+void player_tick();
+void player_update();
+void sfx_update_3d();
+void sfx_update_ambient();
+void sfx_update_doppler();
+void sfx_update_random();
+void timer_update();
+void trigger_flag_check();
+void triggers_update();
+typedef struct {
+    f32 m[4][4];
+} GuM;
+extern GuM gu_a __asm__("D_800E9C10");
+extern GuM gu_b __asm__("D_800E9BD0");
+extern f32 gu_cx __asm__("D_800D279C");
+extern f32 gu_cy __asm__("D_800E9A98");
+extern f32 gu_cz __asm__("D_800D4188");
+extern u8 D_800AF140;
+typedef struct {
+    u8 p0[0x274];
+    s32 timer;
+} GuCam;
+extern GuCam gu_cam __asm__("D_800E9AC8");
+extern u8 D_800E9CB0;
+extern u8 D_800D40D8[];
+extern u8 D_800E9AC8[];
+extern f32 D_800D2790;
+extern u8 D_800DFB08;
+extern u8 D_800E847C[];
+typedef struct {
+    u8 p0[0xD0];
+} GuTrig;
+typedef struct {
+    u8 p0[0xC];
+    GuTrig *trigs;
+    u8 p10[0x324 - 0x10];
+    u16 tidx[(0x4B4 - 0x324) / 2];
+    u16 ntrig;
+} GuLv;
+extern s32 D_800D9C80;
+extern void *D_800AF154;
+extern u8 D_800D3720[];
+void game_update(u8 *pl, u8 *lv, void *cont) {
+    GuM m;
+    GuM n;
+    s32 i;
+    u8 *o;
+    f32 fx;
+    f32 fz;
+
+    if (D_800AF140 == 0) {
+        return;
+    }
+    if (!(u8)((s32 (*)(void))dialog_is_open)()) {
+        ((void (*)(void *))triggers_update)(lv);
+    }
+    ((u8 *)D_800AF148)[0x2A2] = 0;
+    if (*(s32 *)(pl + 0xF4) != 4) {
+        ((void (*)(void *, void *))levobj_update_all)(lv, pl);
+    }
+    ((void (*)(s32))frame_timer_mark)(0x014040FF);
+    ((void (*)(void *))camera_update_mtx)(D_800E9AC8);
+    ((void (*)(void))music_update)();
+    if (*(s32 *)(pl + 0xF4) == 4) {
+        ((void (*)(void *))camera_follow_target)(D_800AF148);
+        ((void (*)(void *, void *))camera_follow_update)(D_800E9AC8, D_800AF148);
+        ((void (*)(void *, void *, void *))mtxf_mul)(D_800E9AC8 + 0xC8, D_800E9AC8 + 0x108, D_800E9AC8 + 0x148);
+        ((u8 *)D_800AF148)[0x2F4] &= 0xC7;
+        return;
+    }
+    ((void (*)(void *))player_check_bounds)(pl);
+    ((void (*)(void *, void *, s32))player_build_matrix)(pl + 0x80, pl, 1);
+    if (*(s32 *)((u8 *)D_800AF154 + 0x250) == 2) {
+        ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)D_800AF154 + 0x168));
+    }
+    if (*(s32 *)((u8 *)D_800AF148 + 0x290) != 0 && ((u8 *)D_800AF148)[0x32A] == 2) {
+        ((void (*)(void *))cont_read)(cont);
+    } else {
+        ((void (*)(void *))input_update)(cont);
+    }
+    if (gu_cam.timer == 0) {
+        switch (*(s32 *)(pl + 0xF4)) {
+        case 0:
+        case 2:
+        if (D_800E9CB0 == 1) {
+            if (*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 0x18) {
+                ((void (*)(void *, void *, void *))camera_compute_lookat)(&gu_cam, D_800D40D8, D_800AF148);
+            } else {
+                ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)(
+                    &gu_cam, cont, *(f32 *)(pl + 0x30), *(f32 *)(pl + 0x34), *(f32 *)(pl + 0x38),
+                    *(f32 *)(pl + 0x2D4), *(f32 *)(pl + 0x2DC));
+            }
+        } else {
+            ((void (*)(void *, void *, f32, f32, f32))camera_update_orbit)(&gu_cam, cont, *(f32 *)(pl + 0x30),
+                                                                          *(f32 *)(pl + 0x34), *(f32 *)(pl + 0x38));
+        }
+    }
+    } else {
+        gu_cam.timer--;
+    }
+    ((void (*)(s32))frame_timer_mark)(0x02FFFF00);
+    m = gu_a;
+    m.m[0][0] = -m.m[0][0];
+    m.m[1][0] = -m.m[1][0];
+    m.m[2][0] = -m.m[2][0];
+    m.m[0][2] = -m.m[0][2];
+    m.m[1][2] = -m.m[1][2];
+    m.m[2][2] = -m.m[2][2];
+    n = gu_b;
+    n.m[3][0] -= gu_cx;
+    n.m[3][1] -= gu_cy;
+    n.m[3][2] -= gu_cz;
+    ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
+    ((void (*)(void))player_check_pause)();
+    if (*(s32 *)((u8 *)D_800AF148 + 0x290) == 0) {
+        switch (*(s32 *)(pl + 0xF4)) {
+        case 0:
+            if (gfx_get_letterbox() != 3) {
+                ((void (*)(f32, void *))player_pose_update)(D_800D2790 * 1.5f, D_800AF148);
+                ((void (*)(void *))player_tick)(pl);
+            }
+            break;
+        case 2:
+            ((void (*)(void *, void *, void *))player_update)(pl, cont, D_800E9AC8);
+            break;
+        }
+        ((u8 *)D_800AF148)[0x2A4] = ((u8 *)D_800AF148)[0x2A3] == 1;
+        ((u8 *)D_800AF148)[0x2A3] = 0;
+    } else {
+        ((u8 *)D_800AF148)[0x2A4] = ((u8 *)D_800AF148)[0x2A3] == 0;
+        ((u8 *)D_800AF148)[0x2A3] = 1;
+        (*(s32 *)((u8 *)D_800AF148 + 0x290))--;
+        ((void (*)(void *))player_tick)(D_800AF148);
+    }
+    ((void (*)(s32))frame_timer_mark)(0x01FF0000);
+    ((void (*)(void *))npc_talk_update)(D_800AF154);
+    if (*(s32 *)(lv + 0x15C) != 0) {
+        s32 j;
+        for (j = *(s32 *)(lv + 0x15C) - 1; j >= 0; j--) {
+            o = *(u8 **)(lv + 0x108) + *(s32 *)(lv + 0x10C + j * 4) * 0xC0;
+            if (!(u8)((s32 (*)(void *))player_input_allowed)(o)) {
+                continue;
+            }
+            if (*(u8 **)(o + 0x90) != NULL && (*(u16 *)(*(u8 **)(o + 0x90) + 0xC8) & 0x1000)) {
+                continue;
+            }
+            fx = *(f32 *)(*(u8 **)o + 0x70);
+            fz = *(f32 *)(*(u8 **)o + 0x78);
+            ((void (*)(void *))enemy_death)(o);
+            if (*(u8 *)(*(u8 **)o + 0x12A) == 0) {
+                ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(*(u8 **)o, *(s16 *)(lv + 0x10E + j * 4), pl,
+                                                                         lv);
+                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, lv + 0x14, lv);
+            } else if (o[0x8C] == 1) {
+                *(f32 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x90) += *(f32 *)(lv + 0x240);
+            }
+        }
+    }
+    ((void (*)(s32))frame_timer_mark)(0x0200FF00);
+    ((void (*)(void))dialog_close_if_done)();
+    D_800DFB08 = 0;
+    for (i = 0; i < ((GuLv *)lv)->ntrig; i++) {
+        u8 *t;
+        t = (u8 *)(((GuLv *)lv)->tidx[i] * 0xD0);
+        t += (u32)((GuLv *)lv)->trigs;
+        if (*(u32 *)(t + 0x1C) != 0) {
+            ((void (*)(void *, s32, s32))trigger_flag_check)(t, 0, 0);
+        }
+    }
+    if (*(s32 *)((u8 *)D_800AF148 + 0xF4) == 2) {
+        ((void (*)(void))player_status_update)();
+    }
+    ((void (*)(s32))frame_timer_mark)(0x01FF00FF);
+    ((void (*)(void *))obj_update_all)(lv);
+    ((void (*)(s32))frame_timer_mark)(0x0200FFFF);
+    ((void (*)(void))timer_update)();
+    ((void (*)(void *))font_update)(D_800E847C);
+    ((void (*)(void *, void *))sfx_update_ambient)(D_800D3720, &gu_b);
+    ((void (*)(void *, void *))sfx_update_3d)(D_800D3720, &gu_b);
+    ((void (*)(void *, void *))sfx_update_doppler)(D_800D3720, &gu_b);
+    ((void (*)(void *, void *))sfx_update_random)(D_800D3720, D_800AF148);
+    {
+        u16 *t = &D_800E03E0;
+        if (*t != 0 && D_800D9C80 != 5) {
+            (*t)--;
+        }
+    }
+}
 
 void game_check_restart(void) {
     u8 *p = &D_800E03E2;
