@@ -302,7 +302,117 @@ inline void level_reset_flags(void) {
     D_800D9C80 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw);
+typedef struct {
+    u8 p0[4];
+    s32 active;
+    DmMenu *menu;
+    s32 sel;
+    u8 p10[0x6C];
+    u32 marks[1];
+} MdState;
+typedef struct {
+    u8 p0[8];
+    f32 x;
+    f32 y;
+    u8 p10[4];
+    s32 buttons;
+} MdPad;
+extern u8 D_800A8580;
+#define MD_ITEM (&s->menu->items[s->sel])
+void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
+    u32 i;
+    s32 n;
+
+    if (s->active == 0) {
+    if (pad->y > 0.3f && D_800A8580 == 0) {
+        D_800A8580 = 1;
+        if (--s->sel < 0) {
+            s->sel = 0;
+        } else {
+            sfx_play(&D_800D3720, 0xBF, 0x7F, 0x64, 0, 0);
+        }
+    } else if (pad->y < -0.3f && D_800A8580 == 0) {
+        D_800A8580 = 1;
+        s->sel++;
+        n = s->menu->count - 1;
+        if (n < s->sel) {
+            s->sel = n;
+        } else {
+            sfx_play(&D_800D3720, 0xBF, 0x7F, 0x64, 0, 0);
+        }
+    } else {
+        if (__builtin_fabs(pad->y) < (f64)0.2f) {
+            D_800A8580 = 0;
+        }
+        if (pad->x < -0.5f && MD_ITEM->type == 0) {
+            *(f32 *)MD_ITEM->a -= 0.1f;
+            if (*(f32 *)MD_ITEM->a <= 0.0f) {
+                *(f32 *)MD_ITEM->a = 0.0f;
+            }
+            goto call;
+        } else if (pad->x > 0.5f && MD_ITEM->type == 0) {
+            f32 *v = (f32 *)MD_ITEM->a;
+            *v += 0.1f;
+            if (*v >= 1.0f) {
+                *v = 1.0f;
+            }
+        call:
+            if (MD_ITEM->b != 0) {
+                ((void (*)(s32, s32, s32))MD_ITEM->b)(MD_ITEM->c, MD_ITEM->d, MD_ITEM->a);
+            }
+        } else if (pad->buttons & 0x8000) {
+            pad->buttons &= ~0x8000;
+            if (*(u8 *)&MD_ITEM->key == 0) {
+                sfx_play(&D_800D3720, 0xC6, 0x7F, 0x64, 0, 0);
+            } else {
+                switch (MD_ITEM->type) {
+                case 0:
+                    break;
+                case 1:
+                    if (*(u8 *)MD_ITEM->a == 0) {
+                        *(u8 *)MD_ITEM->a = 1;
+                    } else {
+                        *(u8 *)MD_ITEM->a = 0;
+                    }
+                    if (MD_ITEM->b != 0) {
+                        ((void (*)(s32, s32, s32))MD_ITEM->b)(MD_ITEM->c, MD_ITEM->d, MD_ITEM->e);
+                    }
+                    sfx_play(&D_800D3720, 0xC0, 0x7F, 0x64, 0, 0);
+                    break;
+                case 2:
+                    if (MD_ITEM->b != 0) {
+                        ((void (*)(s32, s32, s32))MD_ITEM->b)(MD_ITEM->c, MD_ITEM->d, MD_ITEM->e);
+                    }
+                    break;
+                case 3:
+                    sfx_play(&D_800D3720, 0xBD, 0x7F, 0x64, 0, 0);
+                    for (i = 0; i < s->menu->count; i++) {
+                        s->marks[i] = 0;
+                    }
+                    s->menu = (DmMenu *)MD_ITEM->a;
+                    s->sel = 0;
+                    break;
+                }
+            }
+        } else if (pad->buttons & 0x5000) {
+            sfx_play(&D_800D3720, 0xBE, 0x7F, 0x64, 0, 0);
+            for (i = 0; i < s->menu->count; i++) {
+                s->marks[i] = 0;
+            }
+            if (s->menu->parent != NULL) {
+                s->menu = s->menu->parent;
+            } else {
+                D_800D9C7C = 0;
+            }
+            s->sel = 0;
+        }
+    }
+    menu_draw_item(arg0, s);
+    } else {
+        menu_handle_input(arg0, s);
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_handle_input);
 
