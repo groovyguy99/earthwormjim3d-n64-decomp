@@ -440,4 +440,94 @@ void obj_face_velocity(s32 id, f32 *from, f32 *to) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", particles_spawn_sprite);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_reward);
+typedef struct {
+    s16 x, y, z, w;
+    u8 pad[8];
+} OsrVtx;
+typedef struct {
+    u8 p0[2];
+    u16 count;
+    u8 p4[8];
+    OsrVtx *verts;
+    u8 p10[4];
+    u32 *tris;
+} OsrMesh;
+typedef struct {
+    f32 x, y, z;
+} OsrV;
+#define OSR_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+typedef struct { f32 f; } OsrF;
+void obj_spawn_reward(u8 *o, u16 n) {
+    OsrVtx vt;
+    OsrV a;
+    OsrV b;
+    OsrV c;
+    OsrV d;
+    u8 *e;
+    s32 t;
+    s32 i;
+
+    if (((OsrMesh *)*(u8 **)(o + 8))->count < n) {
+        n = ((OsrMesh *)*(u8 **)(o + 8))->count;
+    }
+    for (i = 0; i < n; i++) {
+        t = (((s32 (*)(void))rand)() & 0x7FFF) % (((OsrMesh *)*(u8 **)(o + 8))->count & 0x7FFF);
+        e = ((u8 *(*)(u32, s32, f32 *, f32, void *, u16))obj_spawn)(0x0CCC0004, 20, NULL, 1.0f, NULL, 0);
+        *(s16 *)(e + 0x54) = 10;
+        vt = ((OsrMesh *)*(u8 **)(o + 8))->verts[((OsrMesh *)*(u8 **)(o + 8))->tris[t] >> 22];
+        a.x = vt.x;
+        a.y = vt.y;
+        a.z = vt.z;
+        ((void (*)(OsrV *, u8 *, OsrV *))mtx_mul_vec3)(&a, o + 0x70, &a);
+        OSR_DIV8(a.x);
+        OSR_DIV8(a.y);
+        OSR_DIV8(a.z);
+        vt = ((OsrMesh *)*(u8 **)(o + 8))->verts[(((OsrMesh *)*(u8 **)(o + 8))->tris[t] >> 12) & 0x3FF];
+        b.x = vt.x;
+        b.y = vt.y;
+        b.z = vt.z;
+        ((void (*)(OsrV *, u8 *, OsrV *))mtx_mul_vec3)(&b, o + 0x70, &b);
+        OSR_DIV8(b.x);
+        OSR_DIV8(b.y);
+        OSR_DIV8(b.z);
+        vt = ((OsrMesh *)*(u8 **)(o + 8))->verts[(((OsrMesh *)*(u8 **)(o + 8))->tris[t] >> 2) & 0x3FF];
+        c.x = vt.x;
+        c.y = vt.y;
+        c.z = vt.z;
+        ((void (*)(OsrV *, u8 *, OsrV *))mtx_mul_vec3)(&c, o + 0x70, &c);
+        OSR_DIV8(c.x);
+        OSR_DIV8(c.y);
+        OSR_DIV8(c.z);
+        *(f32 *)(e + 0x34) = (b.x + c.x) * 0.5f;
+        *(f32 *)(e + 0x38) = (b.y + c.y) * 0.5f;
+        *(f32 *)(e + 0x3C) = (b.z + c.z) * 0.5f;
+        *(f32 *)(e + 0x04) = (c.x - a.x) * 0.5f;
+        *(f32 *)(e + 0x08) = (c.y - a.y) * 0.5f;
+        *(f32 *)(e + 0x0C) = (c.z - a.z) * 0.5f;
+        *(f32 *)(e + 0x14) = (b.x - a.x) * 0.5f;
+        *(f32 *)(e + 0x18) = (b.y - a.y) * 0.5f;
+        *(f32 *)(e + 0x1C) = (b.z - a.z) * 0.5f;
+        *(f32 *)(e + 0x24) = 0.0f;
+        *(f32 *)(e + 0x28) = 0.0f;
+        *(f32 *)(e + 0x2C) = 0.0f;
+        *(f32 *)(e + 0x44) = a.x - *(f32 *)(o + 0xA0) / 8.0f;
+        *(f32 *)(e + 0x48) = a.y - *(f32 *)(o + 0xA4) / 8.0f;
+        *(f32 *)(e + 0x4C) = a.z - *(f32 *)(o + 0xA8) / 8.0f;
+        ((f32 (*)(u8 *))vec3_normalize)(e + 0x44);
+        *(f32 *)(e + 0x44) *= 0.5f;
+        *(f32 *)(e + 0x4C) *= 0.5f;
+        *(f32 *)(e + 0x48) = *(f32 *)(e + 0x48) * 0.5f + 1.0f;
+        d.x = rand_signed_float();
+        d.y = rand_signed_float() + 1.0f;
+        d.z = rand_signed_float();
+        if (d.y == 0.0f) {
+            d.y = 0.1f;
+        }
+        ((f32 (*)(OsrV *))vec3_normalize)(&d);
+        ((void (*)(f32 *, f32, f32, f32, OsrF))vec3_from_angle)((f32 *)(e + 0x60), rand_signed_float() * 0.2f, d.x, d.y, *(OsrF *)&d.z);
+    }
+}
