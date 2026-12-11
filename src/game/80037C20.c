@@ -109,7 +109,163 @@ void camera_follow_target(u8 *p) {
     player_ride_input(p);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", camera_follow_update);
+void vec3_normalize();
+void vec3_cross();
+typedef struct {
+    f32 m[16];
+} CfuM;
+typedef struct {
+    f32 x, y, z;
+} CfuV;
+extern CfuM cfu_ident __asm__("D_800AF1C0");
+#define CFUF(o) (((f32 *)cam)[(o) / 4])
+#define CFU_MUL8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+void camera_follow_update(u8 *cam, u8 *pl) {
+    CfuV f;
+    CfuV s;
+    CfuV u;
+    CfuV p;
+    f32 k;
+
+    switch (D_800E0534) {
+    case 1:
+        *(CfuM *)pl = cfu_ident;
+        *(f32 *)(pl + 0x30) = 3.0f;
+        *(CfuM *)(cam + 0x108) = cfu_ident;
+        CFUF(0x138) = -30.0f;
+        CFUF(0x13C) = -15.0f;
+        CFUF(0x140) = 20.0f;
+        if (D_800A6EF0 < 10) {
+            k = 0.25f;
+        } else if (D_800A6EF0 < 16) {
+            k = (f32)(15 - D_800A6EF0) / 20.0f;
+        } else {
+            k = 0.0f;
+        }
+        CFUF(0x138) = CFUF(0x138) + k * CFUF(0x138);
+        CFUF(0x140) = CFUF(0x140) + k * CFUF(0x140);
+        CFU_MUL8(CFUF(0x138));
+        CFU_MUL8(CFUF(0x13C));
+        CFU_MUL8(CFUF(0x140));
+        f.x = *(f32 *)(pl + 0x30) + CFUF(0x138);
+        f.y = *(f32 *)(pl + 0x34) + CFUF(0x13C);
+        f.z = *(f32 *)(pl + 0x38) + CFUF(0x140);
+        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        s.y = 0.0f;
+        s.x = f.z;
+        s.z = -f.x;
+        ((f32 (*)(CfuV *))vec3_normalize)(&s);
+        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        CFUF(0x150) = f.x;
+        CFUF(0x160) = f.y;
+        CFUF(0x170) = f.z;
+        CFUF(0x14C) = u.x;
+        CFUF(0x15C) = u.y;
+        CFUF(0x16C) = u.z;
+        CFUF(0x148) = s.x;
+        CFUF(0x158) = s.y;
+        CFUF(0x168) = s.z;
+        CFUF(0x13C) -= 25.0f;
+        CFUF(0x140) -= -15.0f;
+        break;
+    case 2:
+        *(CfuM *)pl = cfu_ident;
+        *(CfuM *)(cam + 0x108) = cfu_ident;
+        CFUF(0x138) = -20.0f;
+        CFUF(0x13C) = -10.0f;
+        CFUF(0x140) = -20.0f;
+        CFU_MUL8(CFUF(0x138));
+        CFU_MUL8(CFUF(0x13C));
+        CFU_MUL8(CFUF(0x140));
+        f.x = *(f32 *)(pl + 0x30) + CFUF(0x138);
+        f.y = *(f32 *)(pl + 0x34) + CFUF(0x13C);
+        f.z = *(f32 *)(pl + 0x38) + CFUF(0x140);
+        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        s.y = 0.0f;
+        s.x = f.z;
+        s.z = -f.x;
+        ((f32 (*)(CfuV *))vec3_normalize)(&s);
+        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        CFUF(0x150) = f.x;
+        CFUF(0x160) = f.y;
+        CFUF(0x170) = f.z;
+        CFUF(0x14C) = u.x;
+        CFUF(0x15C) = u.y;
+        CFUF(0x16C) = u.z;
+        CFUF(0x148) = s.x;
+        CFUF(0x158) = s.y;
+        CFUF(0x168) = s.z;
+        CFUF(0x13C) -= 30.0f;
+        break;
+    case 3:
+        p.x = *(f32 *)(pl + 0x30);
+        p.y = *(f32 *)(pl + 0x34);
+        p.z = *(f32 *)(pl + 0x38);
+        CFU_MUL8(p.x);
+        CFU_MUL8(p.y);
+        CFU_MUL8(p.z);
+        f.x = p.x + CFUF(0x138);
+        f.y = p.y + CFUF(0x13C);
+        f.z = p.z + CFUF(0x140);
+        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        f.x = CFUF(0x150) * 0.8f + f.x * 0.2f;
+        f.y = CFUF(0x160) * 0.8f + f.y * 0.2f;
+        f.z = CFUF(0x170) * 0.8f + f.z * 0.2f;
+        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        s.y = 0.0f;
+        s.x = f.z;
+        s.z = -f.x;
+        ((f32 (*)(CfuV *))vec3_normalize)(&s);
+        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        CFUF(0x150) = f.x;
+        CFUF(0x160) = f.y;
+        CFUF(0x170) = f.z;
+        CFUF(0x14C) = u.x;
+        CFUF(0x15C) = u.y;
+        CFUF(0x16C) = u.z;
+        CFUF(0x148) = s.x;
+        CFUF(0x158) = s.y;
+        CFUF(0x168) = s.z;
+        break;
+    case 4:
+        p.x = *(f32 *)(pl + 0x30);
+        p.y = *(f32 *)(pl + 0x34);
+        p.z = *(f32 *)(pl + 0x38);
+        CFU_MUL8(p.x);
+        CFU_MUL8(p.y);
+        CFU_MUL8(p.z);
+        f.x = p.x + CFUF(0x138);
+        f.y = p.y + CFUF(0x13C);
+        f.z = p.z + CFUF(0x140);
+        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        f.x = CFUF(0x150) * 0.8f + f.x * 0.2f;
+        f.y = CFUF(0x160) * 0.8f + f.y * 0.2f;
+        f.z = CFUF(0x170) * 0.8f + f.z * 0.2f;
+        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        s.y = 0.0f;
+        s.x = f.z;
+        s.z = -f.x;
+        ((f32 (*)(CfuV *))vec3_normalize)(&s);
+        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        CFUF(0x150) = f.x;
+        CFUF(0x160) = f.y;
+        CFUF(0x170) = f.z;
+        CFUF(0x14C) = u.x;
+        CFUF(0x15C) = u.y;
+        CFUF(0x16C) = u.z;
+        CFUF(0x148) = s.x;
+        CFUF(0x158) = s.y;
+        CFUF(0x168) = s.z;
+        break;
+    }
+}
 
 inline void draw_nop(void) {
 }
