@@ -1937,7 +1937,173 @@ INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_footstep);
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_tick);
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ride_update);
+typedef struct {
+    f32 x, y, z;
+} PruV;
+#define PU8(o) (*(u8 *)(p + (o)))
+#define PS8(o) (*(s8 *)(p + (o)))
+#define PU16(o) (*(u16 *)(p + (o)))
+#define PS32(o) (*(s32 *)(p + (o)))
+#define PF(o) (*(f32 *)(p + (o)))
+s32 player_ride_update(arg0) f32 *arg0; {
+    u8 *p = (u8 *)arg0;
+    u16 anim = PU16(0xC8);
+    u16 f = PU16(0xCA);
+
+    if (PS32(0x2F0) == 0x17) {
+        if (f == 5) {
+            D_800C62D4 = 10;
+        }
+        if (f == 9) {
+            if (--D_800C62D4 != 0xFFFF) {
+                PU16(0xCA) = 7;
+            }
+        }
+    }
+    if (PS32(0x2F0) != 8) {
+        PU16(0xCA)++;
+    }
+    if (!(PU8(0x2F4) & 8)) {
+        PU16(0x31C)++;
+    }
+    if (PU16(0x31C) >= D_800BCDF0[PU16(0x31E)].len || (PS32(0x27C) == 4 && (PU8(0x2F4) & 0x20))) {
+        if (PU8(0x2F4) & 0x10) {
+            PU8(0x2F4) = (PU8(0x2F4) ^ 0x10) | 8;
+            PU16(0x31E) = 7;
+            PU16(0x31C) = 9;
+        }
+        if (PU8(0x2F4) & 0x20) {
+            PU8(0x2F4) ^= 0x20;
+            PS32(0x2F0) = 0;
+            player_set_state(3, p);
+            PU16(0x31C) = 9;
+        }
+    }
+    if (PS32(0xC8) == 0x10018) {
+        player_get_state(0, p);
+    } else if (PU16(0xC8) == 6 && PU16(0xCA) >= 0x13 && PU16(0x2F6) != 0) {
+        player_get_state(0xE, p);
+    }
+    if (PU16(0xC8) == 1) {
+        if (PU16(0xCA) == 0x1B) {
+            PU16(0xCA) = 0x13;
+        } else if (PU16(0xCA) == 0x10 && !(rand_byte() & 0x11)) {
+            PU16(0xCA) = 0x18;
+        }
+    }
+    if (PU16(0xCA) >= D_800BCDF0[anim].len) {
+        PU16(0xCA) = 0;
+        switch (PU16(0xC8)) {
+        case 34:
+            player_set_state(0x23, p);
+        case 1:
+            player_get_state(0, p);
+            break;
+        case 2:
+            player_set_state(1, p);
+            PS8(0x2D0) = 1;
+            PF(0x2CC) = 1.0f;
+            break;
+        case 3:
+            if (*(u16 *)((u8 *)D_800AF148 + 0x2A6) >= 500) {
+                player_set_state(0x17, p);
+                player_get_state(0, p);
+                PS8(0x2D0) = 0;
+                PF(0x2CC) = 2.0f;
+                break;
+            }
+        case 23:
+            player_set_state(3, p);
+            PU16(0xCA) = 4;
+            break;
+        case 20:
+            if (PS32(0x2F0) != 0x19) {
+                player_set_state(6, p);
+                PU16(0x2F6) = 0xE;
+                player_get_state(6, p);
+                PS32(0x2F0) = 2;
+                PS8(0x2D0) = 0;
+                PF(0x2CC) = 1.6f;
+            }
+            break;
+        case 26:
+            player_set_state(3, p);
+            PS8(0x2D0) = 0;
+            PF(0x2CC) = 1.0f;
+            break;
+        }
+        switch (PS32(0x2F0)) {
+        case 19:
+        case 20:
+            if (PS32(0x2F0) != 0x19) {
+                player_set_state(6, p);
+                PU16(0x2F6) = 0xE;
+                player_get_state(6, p);
+                PS32(0x2F0) = 2;
+                PS8(0x2D0) = 0;
+                PF(0x2CC) = 1.6f;
+            }
+            break;
+        case 1:
+            PS32(0x2F0) = 0;
+            player_set_state(1, p);
+            player_get_state(4, p);
+            break;
+        case 2:
+        case 3:
+        case 13:
+        case 18:
+            PS32(0x2F0) = 0;
+            PS32(0x2C4) = 0;
+            player_set_state(3, p);
+            player_get_state(4, p);
+            break;
+        case 5:
+            PS32(0x2F0) = 0;
+            PS32(0x2D4) = 0;
+            PS32(0x2DC) = 0;
+            PF(0x2A8) = -PF(0x2A8);
+            PF(0x2B0) = -PF(0x2B0);
+            player_set_state(1, p);
+            player_get_state(0xC, p);
+            break;
+        case 16:
+            player_end_jump(p);
+            break;
+        case 4:
+            PS32(0x2F0) = 0;
+            PS8(0x2D0) = 1;
+            PS32(0x2D4) = 0;
+            PS32(0x2DC) = 0;
+            player_set_state(3, p);
+            player_get_state(0xC, p);
+            break;
+        case 6:
+            PS32(0x2F0) = 8;
+            player_set_state((PU8(0x2F4) & 3) ? 0xD : 7, p);
+            player_get_state(9, p);
+            break;
+        case 7:
+            if (PU8(0x2F4) & 3) {
+                PS32(0x2F0) = (PU8(0x2F4) & 1) ? 9 : 10;
+                player_set_state(0xB, p);
+                if (PF(0x2FC) * PF(0x2A8) + PF(0x304) * PF(0x2B0) > 0.0f || (PU8(0x2F4) & 2)) {
+                    *(PruV *)(p + 0x2A8) = *(PruV *)(p + 0x2FC);
+                } else {
+                    PF(0x2A8) = -PF(0x2FC);
+                    PF(0x2AC) = PF(0x300);
+                    PF(0x2B0) = -PF(0x304);
+                }
+            } else {
+                PS32(0x2F0) = 0;
+                player_set_state(3, p);
+            }
+            break;
+        }
+    }
+    player_ride_input((f32 *)p);
+    return 1;
+}
 
 s32 player_ride_start(f32 *arg0) {
     u16 temp_v1;
