@@ -2103,9 +2103,163 @@ void levobj_43_timer_trigger(void *arg0) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B74);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_44_falling_block);
+#define L44D(o, t) (*(t *)(*(u8 **)(o_ + 0x1C) + (o)))
+#define L44_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
+    f32 p[3];
+    f32 vel[3];
+    f32 vx, vy, vz;
+    f32 q[3];
+    f32 d[3];
+    u8 tbl[4][10] = {
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 40, 80, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 40, 10, 40, 40, 0, 0, 0, 0, 0, 0 },
+        { 60, 10, 60, 10, 60, 60, 0, 0, 0, 0 },
+    };
+    u8 hit;
+    u16 ph;
+    u32 n;
+    u32 cnt;
+    s32 t;
+
+    hit = 0;
+    if (init) {
+        return;
+    }
+    if (L44D(4, u16) != 0) {
+        L44D(0xA, u16)++;
+        if (tbl[L44D(4, u16)][L44D(0xA, u16) >> 8] < (L44D(0xA, u16) & 0xFF)) {
+            L44D(0xA, u16) = (L44D(0xA, u16) & 0xFF00) + 0x100;
+            hit = 1;
+            if (tbl[L44D(4, u16)][L44D(0xA, u16) >> 8] == 0) {
+                L44D(0xA, u16) = 0;
+            }
+        }
+    }
+    if (L44D(8, u16) == 1) {
+        if (hit) {
+            L44D(8, u16) = 0;
+            p[0] = *(f32 *)(o_ + 0xA0);
+            p[1] = *(f32 *)(o_ + 0xA4);
+            p[2] = *(f32 *)(o_ + 0xA8);
+            switch (L44D(2, u16)) {
+            case 2:
+            case 5:
+                sfx_play_3d(&D_800D3720, 0x7E, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
+                break;
+            case 0:
+            case 1:
+            case 3:
+            case 4:
+                sfx_play_3d(&D_800D3720, 0x197, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
+                break;
+            }
+        }
+        return;
+    }
+    if (L44D(4, u16) != 0) {
+        if (hit) {
+            L44D(8, u16) = 1;
+            switch (L44D(2, u16)) {
+            case 0:
+                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                break;
+            case 1:
+                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                break;
+            case 2:
+                break;
+            case 3:
+                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                break;
+            case 4:
+                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                break;
+            case 5:
+                break;
+            }
+        }
+    } else if (*(u8 **)(o_ + 0xC) != NULL && (*(u16 *)(*(u8 **)(o_ + 0xC) + 4) & 8)) {
+        p[0] = *(f32 *)(o_ + 0xA0);
+        p[1] = *(f32 *)(o_ + 0xA4);
+        p[2] = *(f32 *)(o_ + 0xA8);
+        switch (L44D(2, u16)) {
+        case 0:
+            sfx_play_3d(&D_800D3720, 0x199, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            break;
+        case 2:
+        case 5:
+            sfx_play_3d(&D_800D3720, 0x7F, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            break;
+        case 1:
+        case 3:
+        case 4:
+            sfx_play_3d(&D_800D3720, 0x19D, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            break;
+        }
+    }
+    vel[0] = vx = *(f32 *)(o_ + 0x80);
+    vel[1] = vy = *(f32 *)(o_ + 0x84);
+    vel[2] = vz = *(f32 *)(o_ + 0x88);
+    p[0] = *(f32 *)(o_ + 0xA0) + vx * *(s16 *)(*(u8 **)(o_ + 8) + 0x26);
+    p[1] = *(f32 *)(o_ + 0xA4) + vy * *(s16 *)(*(u8 **)(o_ + 8) + 0x28);
+    p[2] = *(f32 *)(o_ + 0xA8) + vz * *(s16 *)(*(u8 **)(o_ + 8) + 0x2A);
+    L44_DIV8(p[0]);
+    L44_DIV8(p[1]);
+    L44_DIV8(p[2]);
+    q[0] = p[0] + vx * 20.0f;
+    q[1] = p[1] + vy * 20.0f;
+    q[2] = p[2] + vz * 20.0f;
+    d[0] = *(f32 *)(pl + 0x30) - q[0];
+    d[1] = *(f32 *)(pl + 0x34) + 4.0f - q[1];
+    d[2] = *(f32 *)(pl + 0x38) - q[2];
+    if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < 400.0f) {
+        D_800DFB08 = 1;
+    }
+    vel[0] = vx;
+    vel[1] = vy;
+    vel[2] = vz;
+    ph = L44D(0xA, u16) & 3;
+    if (ph == 0) {
+        vel[0] = vx - 0.1f;
+    } else if (ph == 1) {
+        vel[0] = vx + 0.1f;
+    }
+    vel[1] += ((rand_byte() & 0xF) - 7) * 0.02f;
+    vel[2] += ((rand_byte() & 0xF) - 7) * 0.02f;
+    n = (u16)(tbl[L44D(4, u16)][L44D(0xA, u16) >> 8] - (L44D(0xA, u16) & 0xFF));
+    cnt = 20;
+    if (n < 20) {
+        cnt = n >> 1;
+    }
+    t = cnt == 0;
+    if (t | hit) {
+        cnt = 1;
+    }
+    switch (L44D(2, u16)) {
+    case 0:
+        ((void (*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0x8C0401, cnt, p, 2.0f, vel, 0);
+        break;
+    case 1:
+        ((void (*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0x08AD0510, cnt, p, 2.0f, vel, 0);
+        break;
+    case 2:
+    case 5:
+        ((void (*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0xE40001, cnt, p, 2.0f, vel, 0);
+        break;
+    case 3:
+        ((void (*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0x8C0401, cnt, p, 2.0f, vel, 0);
+        break;
+    case 4:
+        ((void (*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0x02E40801, cnt, p, ph, vel, 0);
+        break;
+    }
+}
 
 typedef struct {
     u8 p0[2];
