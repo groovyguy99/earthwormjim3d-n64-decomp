@@ -82,17 +82,17 @@ f32 cos_deg_table(f32);                                                         
 f32 rand_float();                                                                              /* extern */
 s32 rand_byte();
 f32 rand_signed_float(void);
-M2C_UNK vec3_normalize_sqrt(f32, f32, f32 *);                           /* extern */
+void vec3_normalize_sqrt();
 M2C_UNK level_start();                                                  /* extern */
-M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
-s32 mtx_get_elem(f32 *, M2C_UNK);                                       /* extern */
-M2C_UNK mtx_set_elem(f32 *, M2C_UNK, s32);                              /* extern */
+void mtxf_mul_vec3_affine();
+s32 mtx_get_elem();
+void mtx_set_elem();
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);                              /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                /* extern */
+void vec3_cross();
 f32 vec3_normalize();
 M2C_UNK snd_stop_sfx(s32, M2C_UNK);                     /* extern */
 f32 sqrtf(f32);                                         /* extern */
-M2C_UNK guMtxF2L(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
+void guMtxF2L();
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);        /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);               /* extern */
 s32 rand();                                             /* extern */
@@ -106,7 +106,7 @@ s32 player_set_state();
 s32 player_set_anim(u8 *);
 s32 player_camera_update();
 s32 player_pose_update(f32 arg0, f32 *arg1);              /* static */
-void player_build_matrix(f32 *arg0, f32 *arg1, s32 arg2); /* static */
+void player_build_matrix(void *, u8 *, u8);
 s32 player_load_model(void **arg0, f32 *arg2, f32 *);     /* static */
 void player_ride_input(f32 *arg0);                        /* static */
 void player_spawn_puff(f32 *arg0);                        /* static */
