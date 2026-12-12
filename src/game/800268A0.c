@@ -69,15 +69,15 @@ M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
 f32 vec3_normalize(f32 *, void *);               /* extern */
 M2C_UNK snd_set_volume(s32, s32);                /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                 /* extern */
-f32 sqrtf(f32, f32, s32, s16, s16, void *);      /* extern */
+f32 sqrtf(f32);
 M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);         /* extern */
 f64 sqrt(f64, void **);                          /* extern */
 s32 player_set_velocity(s32, u8);
 void player_get_anim_state(s16 arg0);                                                                       /* static */
 void player_fire_weapon();                                                                                  /* static */
-f32 collision_test_sphere(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3, M2C_UNK);                               /* static */
+f32 collision_test_sphere(f32, f32, f32 *, u8 *);
 u8 collision_ray_cast(M2C_UNK *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);                    /* static */
-u8 collision_sweep(M2C_UNK *arg0, f32 *arg1, void **arg2, f32 arg3, s32 *arg4, u8 arg5, u8 *arg6, u8 arg7); /* static */
+u8 collision_gather_tris();
 extern u16 D_800A6E30;
 extern u8 D_800A6E40;
 extern u16 D_800A6E42;

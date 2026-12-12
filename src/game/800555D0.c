@@ -100,8 +100,8 @@ f64 floor(f64);                                                                 
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                                 /* extern */
 f64 sqrt(f64, u8, s32);                                                                      /* extern */
 M2C_UNK strcpy(s32, s32);                                                                    /* extern */
-s16 rail_update(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
-s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *);                   /* static */
+s32 rail_update();
+s32 rail_check_end(s32, u8, u8, u8, f32 *, f32 *);
 void music_fade_out(f32 arg0, u8 arg1);
 void music_set_track(f32 arg0); /* static */
 void music_reset();             /* static */

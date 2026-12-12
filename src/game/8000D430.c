@@ -4,7 +4,7 @@
 f32 collision_add(f32, f32);                                            /* extern */
 f32 collision_test_sphere(f32, f32, M2C_UNK *, M2C_UNK *);              /* extern */
 M2C_UNK collision_ray_cast(f32 *, f32 *, f32, f32, f32, f32);           /* extern */
-s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);  /* extern */
+s32 collision_move_sphere(f32 *, f32, s32, s32, s32, s32);
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
 f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *);                    /* extern */
 f32 cos_deg_table(f32);                                                 /* extern */
@@ -22,7 +22,7 @@ void guPerspective(void *, u16 *, f32, f32, f32, f32, f32);
 f64 ceil(f64);                                  /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);       /* extern */
 f64 tan(f64);                                   /* extern */
-f64 sqrt(f64, u8 *, s32, M2C_UNK *, M2C_UNK *); /* extern */
+f64 sqrt(f64);
 extern u8 D_800A6B34;
 extern u8 D_800A6B35;
 extern u16 D_800A6B36;
