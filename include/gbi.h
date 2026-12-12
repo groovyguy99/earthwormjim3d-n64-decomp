@@ -229,5 +229,100 @@ typedef union { Gwords words; long long int force_structure_alignment; } Gfx;
                        (lrs) << G_TEXTURE_IMAGE_FRAC, (lrt) << G_TEXTURE_IMAGE_FRAC)                             \
     }
 
+
+/* Block loads (SDK gbi.h encodings) */
+#define G_LOADBLOCK         0xF3
+#define G_TX_LDBLK_MAX_TXL  2047
+#define G_TX_DXT_FRAC       11
+#ifndef GBI_MIN
+#define GBI_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define GBI_MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+#define G_IM_SIZ_4b_BYTES       0
+#define G_IM_SIZ_8b_BYTES       1
+#define G_IM_SIZ_16b_BYTES      2
+#define G_IM_SIZ_32b_BYTES      4
+#define G_IM_SIZ_4b_LOAD_BLOCK  G_IM_SIZ_16b
+#define G_IM_SIZ_8b_LOAD_BLOCK  G_IM_SIZ_16b
+#define G_IM_SIZ_16b_LOAD_BLOCK G_IM_SIZ_16b
+#define G_IM_SIZ_32b_LOAD_BLOCK G_IM_SIZ_32b
+#define G_IM_SIZ_4b_SHIFT       2
+#define G_IM_SIZ_8b_SHIFT       1
+#define G_IM_SIZ_16b_SHIFT      0
+#define G_IM_SIZ_32b_SHIFT      0
+#define G_IM_SIZ_4b_INCR        3
+#define G_IM_SIZ_8b_INCR        1
+#define G_IM_SIZ_16b_INCR       0
+#define G_IM_SIZ_32b_INCR       0
+#define TXL2WORDS(txls, b_txl)  GBI_MAX(1, ((txls) * (b_txl) / 8))
+#define CALC_DXT(width, b_txl)  (((1 << G_TX_DXT_FRAC) + TXL2WORDS(width, b_txl) - 1) / TXL2WORDS(width, b_txl))
+#define TXL2WORDS_4b(txls)      GBI_MAX(1, ((txls) / 16))
+#define CALC_DXT_4b(width)      (((1 << G_TX_DXT_FRAC) + TXL2WORDS_4b(width) - 1) / TXL2WORDS_4b(width))
+
+#define gDPLoadBlock(pkt, tile, uls, ult, lrs, dxt)                                                           \
+    {                                                                                                         \
+        Gfx *_g = (Gfx *)(pkt);                                                                               \
+        _g->words.w0 = (_SHIFTL(G_LOADBLOCK, 24, 8) | _SHIFTL(uls, 12, 12) | _SHIFTL(ult, 0, 12));            \
+        _g->words.w1 = (_SHIFTL(tile, 24, 3) | _SHIFTL((GBI_MIN(lrs, G_TX_LDBLK_MAX_TXL)), 12, 12) |           \
+                        _SHIFTL(dxt, 0, 12));                                                                 \
+    }
+
+#define gDPLoadTextureBlock(pkt, timg, fmt, siz, width, height, pal, cms, cmt, masks, maskt, shifts, shiftt)  \
+    {                                                                                                         \
+        gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);                                              \
+        gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, 0, G_TX_LOADTILE, 0, cmt, maskt, shiftt, cms, masks, shifts); \
+        gDPLoadSync(pkt);                                                                                     \
+        gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, (((width) * (height) + siz##_INCR) >> siz##_SHIFT) - 1,        \
+                     CALC_DXT(width, siz##_BYTES));                                                           \
+        gDPPipeSync(pkt);                                                                                     \
+        gDPSetTile(pkt, fmt, siz, ((((width) * siz##_LINE_BYTES) + 7) >> 3), 0, G_TX_RENDERTILE, pal, cmt,    \
+                   maskt, shiftt, cms, masks, shifts);                                                        \
+        gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0, ((width) - 1) << G_TEXTURE_IMAGE_FRAC,                     \
+                       ((height) - 1) << G_TEXTURE_IMAGE_FRAC)                                                \
+    }
+
+#define gDPLoadMultiBlock(pkt, timg, tmem, rtile, fmt, siz, width, height, pal, cms, cmt, masks, maskt, shifts, \
+                          shiftt)                                                                             \
+    {                                                                                                         \
+        gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);                                              \
+        gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 0, cmt, maskt, shiftt, cms, masks,     \
+                   shifts);                                                                                   \
+        gDPLoadSync(pkt);                                                                                     \
+        gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, (((width) * (height) + siz##_INCR) >> siz##_SHIFT) - 1,        \
+                     CALC_DXT(width, siz##_BYTES));                                                           \
+        gDPPipeSync(pkt);                                                                                     \
+        gDPSetTile(pkt, fmt, siz, ((((width) * siz##_LINE_BYTES) + 7) >> 3), tmem, rtile, pal, cmt, maskt,    \
+                   shiftt, cms, masks, shifts);                                                               \
+        gDPSetTileSize(pkt, rtile, 0, 0, ((width) - 1) << G_TEXTURE_IMAGE_FRAC,                               \
+                       ((height) - 1) << G_TEXTURE_IMAGE_FRAC)                                                \
+    }
+
+#define gDPLoadMultiBlock_4b(pkt, timg, tmem, rtile, fmt, width, height, pal, cms, cmt, masks, maskt, shifts,  \
+                             shiftt)                                                                          \
+    {                                                                                                         \
+        gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);                                                  \
+        gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0, cmt, maskt, shiftt, cms, masks, shifts); \
+        gDPLoadSync(pkt);                                                                                     \
+        gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, (((width) * (height) + 3) >> 2) - 1, CALC_DXT_4b(width));      \
+        gDPPipeSync(pkt);                                                                                     \
+        gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width) >> 1) + 7) >> 3), tmem, rtile, pal, cmt, maskt, shiftt,  \
+                   cms, masks, shifts);                                                                       \
+        gDPSetTileSize(pkt, rtile, 0, 0, ((width) - 1) << G_TEXTURE_IMAGE_FRAC,                               \
+                       ((height) - 1) << G_TEXTURE_IMAGE_FRAC)                                                \
+    }
+
+#define gDPLoadTextureBlock_4b(pkt, timg, fmt, width, height, pal, cms, cmt, masks, maskt, shifts, shiftt)    \
+    {                                                                                                         \
+        gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);                                                  \
+        gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, cmt, maskt, shiftt, cms, masks, shifts);   \
+        gDPLoadSync(pkt);                                                                                     \
+        gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, (((width) * (height) + 3) >> 2) - 1, CALC_DXT_4b(width));      \
+        gDPPipeSync(pkt);                                                                                     \
+        gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width) >> 1) + 7) >> 3), 0, G_TX_RENDERTILE, pal, cmt, maskt,   \
+                   shiftt, cms, masks, shifts);                                                               \
+        gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0, ((width) - 1) << G_TEXTURE_IMAGE_FRAC,                     \
+                       ((height) - 1) << G_TEXTURE_IMAGE_FRAC)                                                \
+    }
+
 #endif
 

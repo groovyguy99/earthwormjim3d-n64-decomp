@@ -68,7 +68,7 @@ M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32);                           
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                         /* extern */
 f64 sqrt(f64, f32, f32 *);                                                           /* extern */
 void projectile_load_assets(void *arg0, u16 arg1);                                   /* static */
-void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4);             /* static */
+void hud_draw_icon(Gfx **, s32, s32, u16, u8);
 void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
 void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16);                            /* static */
 void checkpoint_clear(s8 *arg0);                                                     /* static */
@@ -690,7 +690,48 @@ s32 hud_stub(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_icon);
+void hud_draw_icon(Gfx **gp, s32 x, s32 y, u16 id, u8 alpha) {
+    Gfx *g;
+    u8 *a;
+    u8 *t;
+    s32 x4, y4, x2, y2;
+
+    if (D_800AF146 != 0) {
+        ((void (*)(Gfx **, s32, s32, s32, f32, s32))hud_draw_sprite)(gp, x, y, id, 1.0f, -1);
+        return;
+    }
+    g = *gp;
+    a = asset_load_persistent(id, 0);
+    if (a != NULL && *(s32 *)(a + 4) != 0) {
+        if (x & 0x8000) {
+            x -= a[8] | 0x8000;
+        }
+        x4 = x * 4;
+        y4 = y * 4;
+        x2 = x4 + a[8] * 8;
+        y2 = y4 + a[9] * 8;
+        gDPSetEnvColor(g++, 0xFF, 0xFF, 0xFF, alpha);
+        if (a[0xA] & 1) {
+            gDPWord(g++, 0xBA001402, 0x100000);
+            gDPWord(g++, 0xFCFFABFF, 0xFFFCFE38);
+            gDPLoadMultiBlock(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1),
+                              (a[9] << 1), 0, 0, 0, 0, 0, 0, 0);
+            t = ((void *(*)(u16))asset_load_temp)(id + 1);
+            gDPLoadMultiBlock_4b(g++, *(s32 *)(t + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, (t[8] << 1), (t[9] << 1), 0, 0,
+                                 0, 0, 0, 0, 0);
+            gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0,
+                                    ((a[9] << 1) - 1) << 5, 0x400, 0xFC00);
+            gDPWord(g++, 0xBA001402, 0);
+            gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
+        } else {
+            gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, 0, 0,
+                               (a[8] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+            gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0,
+                                    ((a[9] << 1) - 1) << 5, 0x400, 0xFC00);
+        }
+        *gp = g;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_load_icons);
 
