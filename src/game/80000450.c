@@ -338,7 +338,142 @@ INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF524);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF534);
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", cutscene_camera_update);
+extern f32 ccu_cam[16] __asm__("D_800E9C10");
+typedef struct {
+    f32 x, y, z;
+} CcuV;
+#define CCP(o, t) (*(t *)((u8 *)D_800AF148 + (o)))
+void cutscene_camera_update(u8 *obj) {
+    s32 t = 0;
+    s32 i;
+    u32 total;
+    f32 ft;
+    s32 fr;
+    f32 f;
+    f32 h;
+    f32 a;
+    f32 ang;
+    f32 b;
+    u8 *P;
+    u8 *o;
+    s32 vol;
+    f32 m[16];
+    f32 tmp[3];
+
+    D_800E0188 = *(f32 *)(obj + 0x30) / 8.0f;
+    D_800E018C = *(f32 *)(obj + 0x34) / 8.0f - 6.0f;
+    D_800E0190 = *(f32 *)(obj + 0x38) / 8.0f + 5.0f;
+    if (D_800AF140 == 0) {
+        total = 0;
+    } else {
+        for (i = 0; i < D_800D9C74; i++) {
+            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        }
+        t += D_800D9C64 - D_800D9C68;
+        total = t * 2;
+    }
+    ft = (f32)total / 908.0f - 56.0f;
+    P = D_800AF148;
+    fr = ft;
+    if (fr < 0) {
+        *(f32 *)(P + 0x34) = 200.0f;
+        return;
+    }
+    f = fr;
+    ((void (*)(f32, s32, void *))mtxf_rotate_axis)((-curve_eval_keyframes(f, (Key *)&D_800A5300) + 90.0f) * 0.01745f,
+                                                   1, P);
+    *(f32 *)(P + 0x30) = curve_eval_keyframes(f, (Key *)&D_800A54D8) + D_800E0188 - 2.5f;
+    *(f32 *)(P + 0x34) = curve_eval_keyframes(f, (Key *)&D_800A5578) + D_800E018C;
+    ((f32 *)P)[14] = -(curve_eval_keyframes(f, (Key *)&D_800A5398) - 22.0f) + D_800E0190;
+    CCP(0x2F4, u8) &= 0xF7;
+    CCP(0x2D0, u8) = 1;
+    CCP(0x2F0, s32) = 0;
+    CCP(0x290, s32) = 2;
+    CCP(0x358, CcuV) = CCP(0x30, CcuV);
+    if (fr < 0xC8) {
+        if ((u32)(fr - 0x40) < 0x30) {
+            CCP(0xC8, s16) = 0x29;
+            CCP(0xCA, s16) = (fr - 0x40) % 48;
+        } else {
+            CCP(0xC8, s16) = 0x28;
+            if (fr < 0x40) {
+                CCP(0xCA, s16) = fr % 16;
+            } else {
+                CCP(0xCA, s16) = (fr - 0x70) % 16;
+            }
+        }
+    }
+    if ((u32)(fr - 0xC5) < 0x22) {
+        if (fr < 0xC7) {
+            h = ((f32)fr - 196.0f) / 3.0f;
+            h = 20.0f - h * 20.0f;
+        } else {
+            h = 0.0f;
+            if (fr == 0xC8) {
+                h = 0.5f;
+            }
+        }
+        o = ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x0C000018, 1, tmp, 1.0f, 0, 0);
+        if (fr < 0xC8) {
+            ang = 0.0f;
+        } else {
+            ang = 0.0f;
+            ang -= (ft - 199.0f) * 9.0f;
+            ang *= 0.01745f;
+        }
+        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(ang, 1, o + 4);
+        *(f32 *)(o + 0x34) = D_800E0188;
+        *(f32 *)(o + 0x38) = D_800E018C + h + 3.5f;
+        *(f32 *)(o + 0x3C) = D_800E0190;
+    } else if ((u32)(fr - 0xAA) < 4) {
+        model_load(0x483E, 0, 0xB);
+    }
+    if (fr >= 0x108) {
+        if (D_800A5CA0 == 0) {
+            D_800A5CA0 = 1;
+            D_800E96CC = 1;
+        }
+        CCP(0xC8, s16) = 0x2A;
+        CCP(0xCA, s16) = (fr - 0x108) % 10;
+        a = ft - 264.0f;
+        b = a - 42.0f;
+        *(f32 *)(P + 0x30) = *(f32 *)(obj + 0x30) / 8.0f + b * ccu_cam[2];
+        *(f32 *)(P + 0x34) = *(f32 *)(obj + 0x34) / 8.0f + b * ccu_cam[6];
+        *(f32 *)(P + 0x38) = *(f32 *)(obj + 0x38) / 8.0f + b * ccu_cam[10];
+        *(f32 *)(P + 0x0) = -ccu_cam[2];
+        *(f32 *)(P + 0x4) = -ccu_cam[6];
+        *(f32 *)(P + 0x8) = -ccu_cam[10];
+        *(f32 *)(P + 0x10) = ccu_cam[1];
+        *(f32 *)(P + 0x14) = ccu_cam[5];
+        *(f32 *)(P + 0x18) = ccu_cam[9];
+        *(f32 *)(P + 0x20) = ccu_cam[0];
+        *(f32 *)(P + 0x24) = ccu_cam[4];
+        *(f32 *)(P + 0x28) = ccu_cam[8];
+        ((void (*)(f32, s32, f32 *))mtxf_rotate_axis)(a * 0.02f, 0, m);
+        ((void (*)(void *, f32 *, void *))mtxf_mul)(P, m, P);
+    } else {
+        D_800A5CA0 = 0;
+    }
+    vol = 100;
+    if (CCP(0x5B0, u8) != 0) {
+        vol = 135;
+    }
+    if (fr == 0xC7 || fr == 0xE5) {
+        sfx_play_loop(&D_800D3720, 0xB5, 100, 100, 0, 3);
+    }
+    if (fr == 0xC7) {
+        sfx_play_loop(&D_800D3720, 0xB9, 100, 100, 0, 3);
+    }
+    if (fr == 0xC8) {
+        sfx_play_loop(&D_800D3720, 0xB7, 100, vol, 0, 3);
+    }
+    if (fr == 0xE6) {
+        sfx_play_loop(&D_800D3720, 0xB8, 100, vol, 0, 3);
+    }
+    if (fr == 0xF5) {
+        sfx_play_loop(&D_800D3720, 0xB6, 100, 100, 0, 3);
+    }
+}
 
 void cutscene_apply_player_rot(u8 **o) {
     s32 t = 0;
