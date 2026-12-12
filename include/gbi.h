@@ -165,4 +165,69 @@ typedef union { Gwords words; long long int force_structure_alignment; } Gfx;
         gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((dsdx), 16, 16) | _SHIFTL((dtdy), 0, 16)));                         \
     }
 
+#define G_IM_SIZ_4b_LINE_BYTES  0
+#define G_IM_SIZ_8b_LINE_BYTES  1
+#define G_IM_SIZ_16b_LINE_BYTES 2
+#define G_IM_SIZ_32b_LINE_BYTES 2
+#define G_IM_SIZ_4b_TILE_BYTES  0
+#define G_IM_SIZ_8b_TILE_BYTES  1
+#define G_IM_SIZ_16b_TILE_BYTES 2
+#define G_IM_SIZ_32b_TILE_BYTES 2
+
+#define gDPWord(pkt, a, b)              \
+    {                                   \
+        Gfx *_g = (Gfx *)(pkt);         \
+        _g->words.w0 = (u32)(a);        \
+        _g->words.w1 = (u32)(b);        \
+    }
+
+#define gDPLoadTextureTile(pkt, timg, fmt, siz, width, height, uls, ult, lrs, lrt, pal, cms, cmt, masks, maskt,  \
+                           shifts, shiftt)                                                                      \
+    {                                                                                                           \
+        gDPSetTextureImage(pkt, fmt, siz, width, timg);                                                         \
+        gDPSetTile(pkt, fmt, siz, (((((lrs) - (uls) + 1) * siz##_TILE_BYTES) + 7) >> 3), 0, G_TX_LOADTILE, 0,   \
+                   cmt, maskt, shiftt, cms, masks, shifts);                                                     \
+        gDPLoadSync(pkt);                                                                                       \
+        gDPLoadTile(pkt, G_TX_LOADTILE, (uls) << G_TEXTURE_IMAGE_FRAC, (ult) << G_TEXTURE_IMAGE_FRAC,           \
+                    (lrs) << G_TEXTURE_IMAGE_FRAC, (lrt) << G_TEXTURE_IMAGE_FRAC);                              \
+        gDPPipeSync(pkt);                                                                                       \
+        gDPSetTile(pkt, fmt, siz, (((((lrs) - (uls) + 1) * siz##_LINE_BYTES) + 7) >> 3), 0, G_TX_RENDERTILE,    \
+                   pal, cmt, maskt, shiftt, cms, masks, shifts);                                                \
+        gDPSetTileSize(pkt, G_TX_RENDERTILE, (uls) << G_TEXTURE_IMAGE_FRAC, (ult) << G_TEXTURE_IMAGE_FRAC,      \
+                       (lrs) << G_TEXTURE_IMAGE_FRAC, (lrt) << G_TEXTURE_IMAGE_FRAC)                            \
+    }
+
+#define gDPLoadMultiTile(pkt, timg, tmem, rtile, fmt, siz, width, height, uls, ult, lrs, lrt, pal, cms, cmt,     \
+                         masks, maskt, shifts, shiftt)                                                          \
+    {                                                                                                           \
+        gDPSetTextureImage(pkt, fmt, siz, width, timg);                                                         \
+        gDPSetTile(pkt, fmt, siz, (((((lrs) - (uls) + 1) * siz##_TILE_BYTES) + 7) >> 3), tmem, G_TX_LOADTILE,   \
+                   0, cmt, maskt, shiftt, cms, masks, shifts);                                                  \
+        gDPLoadSync(pkt);                                                                                       \
+        gDPLoadTile(pkt, G_TX_LOADTILE, (uls) << G_TEXTURE_IMAGE_FRAC, (ult) << G_TEXTURE_IMAGE_FRAC,           \
+                    (lrs) << G_TEXTURE_IMAGE_FRAC, (lrt) << G_TEXTURE_IMAGE_FRAC);                              \
+        gDPPipeSync(pkt);                                                                                       \
+        gDPSetTile(pkt, fmt, siz, (((((lrs) - (uls) + 1) * siz##_LINE_BYTES) + 7) >> 3), tmem, rtile, pal, cmt, \
+                   maskt, shiftt, cms, masks, shifts);                                                          \
+        gDPSetTileSize(pkt, rtile, (uls) << G_TEXTURE_IMAGE_FRAC, (ult) << G_TEXTURE_IMAGE_FRAC,                \
+                       (lrs) << G_TEXTURE_IMAGE_FRAC, (lrt) << G_TEXTURE_IMAGE_FRAC)                            \
+    }
+
+#define gDPLoadMultiTile_4b(pkt, timg, tmem, rtile, fmt, width, height, uls, ult, lrs, lrt, pal, cms, cmt, masks, \
+                            maskt, shifts, shiftt)                                                               \
+    {                                                                                                            \
+        gDPSetTextureImage(pkt, fmt, G_IM_SIZ_8b, ((width) >> 1), timg);                                         \
+        gDPSetTile(pkt, fmt, G_IM_SIZ_8b, (((((lrs) - (uls) + 1) >> 1) + 7) >> 3), tmem, G_TX_LOADTILE, 0, cmt,  \
+                   maskt, shiftt, cms, masks, shifts);                                                           \
+        gDPLoadSync(pkt);                                                                                        \
+        gDPLoadTile(pkt, G_TX_LOADTILE, (uls) << (G_TEXTURE_IMAGE_FRAC - 1), (ult) << (G_TEXTURE_IMAGE_FRAC),     \
+                    (lrs) << (G_TEXTURE_IMAGE_FRAC - 1), (lrt) << (G_TEXTURE_IMAGE_FRAC));                       \
+        gDPPipeSync(pkt);                                                                                        \
+        gDPSetTile(pkt, fmt, G_IM_SIZ_4b, (((((lrs) - (uls) + 1) >> 1) + 7) >> 3), tmem, rtile, pal, cmt, maskt, \
+                   shiftt, cms, masks, shifts);                                                                  \
+        gDPSetTileSize(pkt, rtile, (uls) << G_TEXTURE_IMAGE_FRAC, (ult) << G_TEXTURE_IMAGE_FRAC,                 \
+                       (lrs) << G_TEXTURE_IMAGE_FRAC, (lrt) << G_TEXTURE_IMAGE_FRAC)                             \
+    }
+
 #endif
+
