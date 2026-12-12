@@ -61,8 +61,8 @@ M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);                                        
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                             /* extern */
 M2C_UNK music_restore(s32, M2C_UNK);                                                  /* extern */
 M2C_UNK music_draw_debug(s32);                                                        /* extern */
-s32 trigger_get_flag(s16, s32);                                                       /* extern */
-M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32, void *);                                 /* extern */
+s32 trigger_get_flag();
+void sfx_obj_stop();
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);             /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);                  /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
@@ -453,9 +453,176 @@ void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
 
 
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2950);
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_34_hazard);
+typedef struct {
+    f32 m[4][4];
+} L34M;
+#define L34D(off, t) (*(t *)(*(u8 **)(o + 0x1C) + (off)))
+#define L34O(off, t) (*(t *)(o + (off)))
+void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    L34M m;
+    f32 d2[3];
+    f32 pos[3];
+    f32 v[3];
+    u8 tbl[6] = { 12, 13, 13, 13, 13, 14 };
+    f32 kb[3];
+    f32 dist;
+    f32 r2;
+    f32 sp;
+    u8 hit;
+    u8 fp;
+    u16 s1;
+    u16 s3;
+    u16 s6;
+    u16 s7;
+    u16 t;
+    s16 flag;
+    u8 *dt;
+
+    hit = 0;
+    fp = 0;
+    L34O(0xC8, u16) &= 0xFFF9;
+    if (init) {
+        return;
+    }
+    pos[0] = L34O(0xA0, f32) / 8.0f;
+    pos[1] = L34O(0xA4, f32) / 8.0f;
+    pos[2] = L34O(0xA8, f32) / 8.0f;
+    d2[0] = (L34O(0xA0, f32) / 8.0f - *(f32 *)(pl + 0x30)) * (L34O(0xA0, f32) / 8.0f - *(f32 *)(pl + 0x30));
+    d2[1] = (L34O(0xA4, f32) / 8.0f - *(f32 *)(pl + 0x34)) * (L34O(0xA4, f32) / 8.0f - *(f32 *)(pl + 0x34));
+    d2[2] = (L34O(0xA8, f32) / 8.0f - *(f32 *)(pl + 0x38)) * (L34O(0xA8, f32) / 8.0f - *(f32 *)(pl + 0x38));
+    dt = *(u8 **)(o + 0x1C);
+    dist = d2[0] + d2[1] + d2[2];
+    r2 = (f32) * (u16 *)(dt + 6);
+    s6 = *(u16 *)(dt + 0xA) >> 8;
+    s1 = *(u16 *)(dt + 0xA) & 0xFF;
+    s3 = *(u16 *)(dt + 0xC) >> 8;
+    s7 = *(u16 *)(dt + 0xC) & 0xFF;
+    r2 = r2 * r2;
+    if (s1 == 0x18) {
+        sfx_play_loop(&D_800D3720, 0x226, 0x64, 0x64, NULL, 3);
+    }
+    switch (s3) {
+    case 0:
+        L34O(0xC8, u16) &= 0xFFFE;
+        if (r2 < dist) {
+            s3 = 3;
+        }
+        break;
+    case 3:
+        L34O(0xC8, u16) &= 0xFFFE;
+        flag = L34D(0x10, s16);
+        if (flag < 0 || *(u8 *)(*(s32 *)((u8 *)D_800AF154 + 0x178) + flag * 8) == 1) {
+            s3 = 1;
+            L34O(0xC8, u16) |= 1;
+        }
+        break;
+    case 2:
+        if (L34O(0xAC, s32) + 1 == *(s32 *)(lvl + 0x250)) {
+            if (++s1 >= 0x1C) {
+                s1 = 0x1A;
+            }
+            if (s1 >= 0x1A) {
+                if (--s6 == 0) {
+                    hit = 1;
+                } else {
+                    v[0] = 6.0f;
+                    v[1] = 36.0f;
+                    v[2] = 0.0f;
+                    mtx_mul_vec3(v, o + 0x70, v);
+                    sp = 3.7f;
+                    v[0] /= 8.0f;
+                    v[1] /= 8.0f;
+                    v[2] /= 8.0f;
+                    if (!(s1 & 1)) {
+                        sp = 4.0f;
+                    }
+                    ((void (*)(s32, s32, f32 *, f32, void *, s32))obj_spawn)(0x09250019, 1, v, sp, NULL, 0);
+                    if (L34O(0x10, s32) != 0) {
+                        sfx_play_loop(&D_800D3720, 0x1F2, 0x7F, 0x64, o, 3);
+                        fp = 1;
+                        L34O(0xC8, u16) |= 0x100;
+                    }
+                }
+            }
+            if (dist < 60.0f) {
+                hit = 1;
+            }
+        } else {
+            s1 = 0;
+            s3 = 0;
+        }
+        break;
+    case 1:
+        flag = L34D(0x10, s16);
+        if (flag >= 0 && *(u8 *)(*(s32 *)((u8 *)D_800AF154 + 0x178) + flag * 8) == 0) {
+            s3 = 4;
+        }
+        if (dist < r2) {
+            if (((u8 (*)(s32))trigger_get_flag)(0)) {
+                s3 = 2;
+                s6 = L34D(2, u16) + 6;
+            }
+            if (dist < 60.0f) {
+                hit = 1;
+            }
+        }
+        if (++s1 >= 0x14) {
+            s1 = 8;
+        }
+        break;
+    case 4:
+        if (--s1 == 0) {
+            s1 = 0;
+            s3 = 0;
+        }
+        break;
+    }
+    if (hit) {
+        sfx_play_random(0, NULL, 3, 2);
+        ((void (*)(s32, s32, f32 *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, pos, L34D(6, u16), NULL, 0);
+        s3 = 0;
+        s1 = 0;
+        if (dist < r2 && ((u8 (*)(u8 *, s16))player_collect_item)(pl, -L34D(4, u16))) {
+            kb[0] = *(f32 *)(pl + 0x30) - L34O(0xA0, f32) / 8.0f;
+            kb[1] = 0.0f;
+            kb[2] = *(f32 *)(pl + 0x38) - L34O(0xA8, f32) / 8.0f;
+            ((void (*)(f32 *))vec3_normalize)(kb);
+            player_take_hit(pl, 2.0f * kb[0], 2.0f * kb[2]);
+        }
+        flag = L34D(0xE, s16);
+        if (flag >= 0) {
+            trigger_fire((u8 *)D_800AF154 + 0x174, flag, 1, D_800AF154);
+        }
+        L34O(0xC8, u16) = (L34O(0xC8, u16) & 0xFFFE) | 0x20;
+    } else {
+        t = s7;
+        if (s1 < 8) {
+            t = 7 - s1;
+            L34D(8, s16) = 0;
+        } else if (s1 < 0x14) {
+            L34D(8, s16) = s1 - 8;
+        } else if (s1 < 0x1A) {
+            L34D(8, s16) = tbl[s1 - 20];
+        } else {
+            L34D(8, s16) = s1 - 0xB;
+        }
+        m = *(L34M *)(o + 0x70);
+        m.m[3][3] = 1.0f;
+        m.m[3][0] += D_800D279C;
+        m.m[3][1] += D_800E9A98 - t * 8.0f;
+        m.m[3][2] += D_800D4188;
+        s7 = t;
+        ((void (*)(L34M *, void *))guMtxF2L)(&m, *(void **)(o + 4));
+    }
+    L34D(0xA, u16) = s1 | (s6 << 8);
+    L34D(0xC, u16) = s7 | (s3 << 8);
+    L34O(0xAC, s32) = *(s32 *)(lvl + 0x250);
+    if (!fp) {
+        sfx_obj_stop(&D_800D3720, o);
+        L34O(0xC8, u16) &= 0xFEFF;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_41_level_exit);
 

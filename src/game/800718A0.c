@@ -40,7 +40,7 @@ s32 snd_cmd_fx(s32);                         /* extern */
 f64 log10(f64);                              /* extern */
 f64 sqrt(f64, f32);                          /* extern */
 s32 sfx_play();
-s32 sfx_play_3d(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
+s32 sfx_play_3d();
 void sfx_play_obj();
 extern M2C_UNK D_800A9F00;
 extern M2C_UNK D_800A9F04;
