@@ -144,7 +144,7 @@ M2C_UNK memset();
 f64 sqrt(f64);
 void enemy_ai_19(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_27();
-void enemy_ai_28(f32 **arg0, f32 **arg1); /* static */
+void enemy_ai_28();
 void enemy_ai_25();
 void enemy_ai_24(f32 **arg0, f32 **arg1); /* static */
 void enemy_ai_22(f32 **arg0, f32 **arg1); /* static */
