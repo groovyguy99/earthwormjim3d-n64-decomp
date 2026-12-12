@@ -55,7 +55,7 @@ f32 rand_float();                                                               
 s32 rand_range(M2C_UNK);                                                               /* extern */
 s32 rand_byte();
 f32 rand_signed_float(void);
-s32 str_format_number(s8 *, M2C_UNK *, s32 *, M2C_UNK); /* extern */
+s32 str_format_number(s8 *, s8 *, s32 *);
 M2C_UNK mtxf_rotate_x(M2C_UNK *, f64);                  /* extern */
 M2C_UNK mtxf_look_dir(void *, f32 *);                   /* extern */
 M2C_UNK mtxf_rotate_y(void *, f64);                     /* extern */
@@ -75,7 +75,7 @@ void checkpoint_clear(s8 *arg0);                                                
 s32 font_draw_string(void **arg0, void *arg1); /* static */
 void font_draw_glyph(Gfx **, u8, s32, s32, f32);
 
-void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
+void text_draw(Gfx **, f32, f32, s32, s32, s8 *, ...);
 extern u16 D_800A6E42;
 extern u16 D_800A6F02;
 extern u16 D_800A6F04;
@@ -939,12 +939,12 @@ void hud_draw_score(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...) {
     ((s32 (*)(s8 *, char *, s8 *))sprintf)(t, hds_fmt, buf);
     gDPSetEnvColor((*gp)++, 0, 0, 0, 0x80);
     if (sx & 0x8000) {
-        ((void (*)(Gfx **, f32, f32, s32, s32, s8 *))text_draw)(gp, x, y, sx + 6, sy + 3, t);
+        text_draw(gp, x, y, sx + 6, sy + 3, t);
     } else {
-        ((void (*)(Gfx **, f32, f32, s32, s32, s8 *))text_draw)(gp, x, y, sx + 3, sy + 3, t);
+        text_draw(gp, x, y, sx + 3, sy + 3, t);
     }
     gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0, 0xFF);
-    ((void (*)(Gfx **, f32, f32, s32, s32, s8 *))text_draw)(gp, x, y, sx, sy, txt);
+    text_draw(gp, x, y, sx, sy, txt);
     gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0xFF, 0xFF);
 }
 
