@@ -126,7 +126,154 @@ extern s32 D_800E9E4C;
 extern s32 D_800E9E98;
 extern M2C_UNK D_800E9F04;
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_status_update);
+typedef struct {
+    u16 a;
+    s8 b;
+    u8 pad;
+    s32 c;
+    s16 d;
+} PsuSt;
+extern PsuSt psu_st __asm__("D_800E03E0");
+extern f32 psu_f[] __asm__("D_800E9CAC");
+#define PSU_SFX ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)
+typedef struct {
+    f32 x, y, z;
+} PsuV;
+#define PSU_C (*(u8 **)((u8 *)D_800AF148 + 0x48C))
+#define PSU_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+#define PSU_MUL8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+void player_status_update(void) {
+    PsuV p;
+    u8 *e2;
+    PsuV q;
+    PsuV v;
+    u8 *c;
+    u8 *e;
+    u8 *s0;
+    u8 *m;
+    s32 i;
+    s32 j;
+    f32 t;
+    s32 n;
+    s32 cnt;
+
+    c = PSU_C;
+    if (c == NULL || *(s32 *)(c + 0xE70) != 3) {
+        return;
+    }
+    if (*(u16 *)((u8 *)D_800AF154 + 0x168) == 0x14) {
+        rumble_stop_all(D_800AF154, D_800AF154);
+        rumble_update();
+        for (i = 0; i < *(u16 *)((u8 *)D_800AF154 + 8); i++) {
+            e2 = *(u8 **)((u8 *)D_800AF154 + 0xC) + i * 0xD0;
+            if (*(u8 **)(e2 + 0xC) != NULL && (*(u16 *)(*(u8 **)(e2 + 0xC) + 2) & 0x1FF) == 4) {
+                psu_st.a = 0;
+                psu_f[0] = 1.0f;
+                psu_st.b = 1;
+                psu_st.d = (*(u8 **)(e2 + 0xC))[1];
+                psu_st.c = (*(u8 **)(e2 + 0xC))[0];
+            }
+        }
+        return;
+    }
+    for (i = 0; i < *(u16 *)(PSU_C + 8); i++) {
+        e = PSU_C + i * 32;
+        if (e[0x28] != 5) {
+            continue;
+        }
+        s0 = *(u8 **)(e + 0x24);
+        (*(u16 *)(PSU_C + 0xE76))++;
+        m = *(u8 **)(*(u8 **)(*(u8 **)PSU_C + 0xB8) + 0x2C);
+        p = *(PsuV *)(m + 0xA0);
+        PSU_DIV8(p.x);
+        PSU_DIV8(p.y);
+        PSU_DIV8(p.z);
+        p.y += 20.0f;
+        p.x += D_800E9C18 * 5.0f;
+        p.z += D_800E9C38 * 5.0f;
+        t = (f32)(*(u16 *)(PSU_C + 0xE76) % 40) / 40.0f;
+        t *= t;
+        p.x += (*(f32 *)(**(u8 ***)PSU_C + 0x70) - p.x) * t;
+        p.y += (*(f32 *)(**(u8 ***)PSU_C + 0x74) + 10.0f - p.y) * t;
+        p.z += (*(f32 *)(**(u8 ***)PSU_C + 0x78) - p.z) * t;
+        q = p;
+        PSU_MUL8(q.x);
+        PSU_MUL8(q.y);
+        PSU_MUL8(q.z);
+        levobj_get_level_entry(D_800AF154, s0, &q.x);
+        (*(u8 **)(s0 + 0x10))[0xCC] |= 1;
+        *(PsuV *)(s0 + 0xA0) = q;
+        if (*(u16 *)(PSU_C + 0xE76) == 0xC7) {
+            *(u16 *)(s0 + 0xC8) &= 0xFFFE;
+        }
+        if (*(u16 *)(PSU_C + 0xE76) == 0xDC) {
+            if (*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) >= 0 &&
+                !(u8)trigger_get_flag(*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE))) {
+                for (j = 0; j < 5; j++) {
+                    trigger_fire((u8 *)D_800AF154 + 0x174, *(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) + j, 1, D_800AF154);
+                }
+                ((void (*)(void *))rumble_stop_all)(D_800AF154);
+                rumble_stop(0, *(u16 *)((u8 *)D_800AF154 + 0x168),
+                            rumble_start(0, *(u16 *)((u8 *)D_800AF154 + 0x168)) + 5);
+                rumble_update();
+            }
+            debug_menu_close(0, 0, 0);
+            D_800D9C80 = 4;
+        }
+        if (*(u16 *)(PSU_C + 0xE76) % 40 == 5) {
+            PSU_SFX(&D_800D3720, 0xEA, 0x7F, 0x64, D_800AF148, 1);
+            switch (*(u16 *)(PSU_C + 0xE76) / 40) {
+            case 0:
+                sfx_play_at(&D_800D3720, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                break;
+            case 1:
+                sfx_play_at(&D_800D3720, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                break;
+            case 2:
+                sfx_play_at(&D_800D3720, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                break;
+            case 3:
+                sfx_play_at(&D_800D3720, 0x91, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                break;
+            case 4:
+                sfx_play_at(&D_800D3720, 0x92, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                break;
+            }
+        }
+        if (*(u16 *)(PSU_C + 0xE76) % 40 == 0x27) {
+            switch (*(u16 *)(PSU_C + 0xE76) / 40) {
+            case 0:
+                PSU_SFX(&D_800D3720, 0xE9, 0x7F, 0x64, D_800AF148, 1);
+                break;
+            case 1:
+                PSU_SFX(&D_800D3720, 0xE9, 0x7F, 0x6E, D_800AF148, 1);
+                break;
+            case 2:
+                PSU_SFX(&D_800D3720, 0xE9, 0x7F, 0x5F, D_800AF148, 1);
+                break;
+            case 3:
+                PSU_SFX(&D_800D3720, 0xE9, 0x7F, 0x69, D_800AF148, 1);
+                break;
+            case 4:
+                PSU_SFX(&D_800D3720, 0xE9, 0x7F, 0x5A, D_800AF148, 1);
+                break;
+            }
+            for (j = 0; j < 20; j++) {
+                v.x = rand_signed_float();
+                v.y = rand_float() + 1.0f;
+                v.z = rand_signed_float();
+                cnt = (u16)((((s32 (*)(void))rand_byte)() & 0xF) + 0x28);
+                obj_spawn(0x074104B9, cnt, &p.x, rand_float() * 3.0f + 1.0f, &v.x, 0);
+            }
+        }
+    }
+}
 
 typedef struct {
     f32 m[4][4];
