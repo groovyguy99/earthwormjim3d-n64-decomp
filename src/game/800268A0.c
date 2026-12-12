@@ -9,7 +9,7 @@ M2C_UNK ai_play_sfx(s32, M2C_UNK);                                              
 M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);                                          /* extern */
 M2C_UNK dialog_handle_input(void *);                                                            /* extern */
 M2C_UNK asset_load_temp(u16);                                                                   /* extern */
-M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);                                          /* extern */
+void *asset_load_persistent();
 s32 obj_anim_check_state(void *);                                                               /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK rumble_update();                                                                        /* extern */
@@ -49,8 +49,8 @@ M2C_UNK trigger_flag_check(void *, M2C_UNK *, M2C_UNK);                         
 s32 sfx_set_pitch_id(void **, M2C_UNK);                                                         /* extern */
 M2C_UNK sfx_obj_stop(M2C_UNK *, void **);                                                       /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32);                          /* extern */
-M2C_UNK sfx_play(M2C_UNK *, u16, s32, M2C_UNK, void **, s32);                                   /* extern */
-M2C_UNK sfx_play_3d(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK32 *, void *, s32); /* extern */
+void *sfx_play();
+void *sfx_play_3d();
 M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);                 /* extern */
 M2C_UNK sfx_stop_hazard(M2C_UNK);                                                               /* extern */
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void **, M2C_UNK);                                     /* extern */
@@ -63,14 +63,14 @@ f32 rand_signed_float(void);
 M2C_UNK debug_printf(M2C_UNK *, u16, M2C_UNK *, s32, M2C_UNK); /* extern */
 M2C_UNK mtxf_mul();
 M2C_UNK mtxf_mul_vec3s(s16 *, void *, s32);      /* extern */
-f32 *heap_reserve(M2C_UNK, s32, M2C_UNK32);      /* extern */
+void *heap_reserve();
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);       /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
 f32 vec3_normalize(f32 *, void *);               /* extern */
 M2C_UNK snd_set_volume(s32, s32);                /* extern */
 M2C_UNK snd_set_pitch(s32, f32);                 /* extern */
 f32 sqrtf(f32);
-M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);         /* extern */
+void *memset(void *, s32, s32);
 f64 sqrt(f64, void **);                          /* extern */
 s32 player_set_velocity(s32, u8);
 void player_get_anim_state(s16 arg0);                                                                       /* static */
