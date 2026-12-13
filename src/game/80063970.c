@@ -87,7 +87,7 @@ M2C_UNK mtxf_mul();
 M2C_UNK mtx_mul_vec3();
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                            /* extern */
 f32 vec3_normalize(f32 *, s32, f32 *, void *, void *);              /* extern */
-M2C_UNK guMtxF2L(M2C_UNK *, f32, f32 *, M2C_UNK *, void *, void *); /* extern */
+void guMtxF2L();
 M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32);                    /* extern */
 s32 rand();                                                         /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);                           /* extern */
