@@ -2162,7 +2162,112 @@ s32 player_set_state(u32 s, PlayerS *p) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_draw);
+typedef struct {
+    f32 m[4][4];
+} PdM;
+typedef union {
+    f32 f;
+    u16 h[2];
+} PdF;
+typedef struct {
+    f32 x, y, z;
+} PdV;
+typedef struct {
+    s16 p0;
+    s16 x;
+    s16 y;
+    s16 z;
+    f32 scale;
+    u8 pC[8];
+    f32 *tab;
+} PdDef;
+extern PdDef pd_tbl[] __asm__("D_800BCDF0");
+#define PD_MUL8(p)                                                                                                     \
+    if ((p).f != 0.0f) {                                                                                               \
+        (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
+    }
+#define PDP ((u8 *)D_800AF148)
+typedef union {
+    f32 f[16];
+    PdF u[16];
+} PdU;
+#define PD_PLACE(st, dst) { \
+    s = pd_tbl[st].scale; \
+    PD_MUL8(*(PdF *)&s); \
+    m.f[0] *= s; \
+    m.f[4] *= s; \
+    m.f[8] *= s; \
+    m.f[1] *= s; \
+    m.f[5] *= s; \
+    m.f[9] *= s; \
+    m.f[2] *= s; \
+    m.f[6] *= s; \
+    m.f[10] *= s; \
+    PD_MUL8(m.u[12]); \
+    PD_MUL8(m.u[13]); \
+    PD_MUL8(m.u[14]); \
+    tx = -pd_tbl[st].x; \
+    ty = -pd_tbl[st].y; \
+    tz = -pd_tbl[st].z; \
+    m.f[12] += (f32)tx * m.f[0] + (f32)ty * m.f[4] + (f32)tz * m.f[8]; \
+    m.f[13] += (f32)tx * m.f[1] + (f32)ty * m.f[5] + (f32)tz * m.f[9]; \
+    m.f[14] += (f32)tx * m.f[2] + (f32)ty * m.f[6] + (f32)tz * m.f[10]; \
+    guMtxF2L(&m, dst); \
+    mtx_set_elem(dst, 0xC, mtx_get_elem(dst, 0xC) + D_800A6F08); \
+    mtx_set_elem(dst, 0xD, mtx_get_elem(dst, 0xD) + D_800A6F0C); \
+    mtx_set_elem(dst, 0xE, mtx_get_elem(dst, 0xE) + D_800A6F10); \
+}
+s32 player_draw(void **gp, u8 *o, s32 wait) {
+    PdU m;
+    PdM save;
+    PdV up;
+    f32 s;
+    s32 tx, ty, tz;
+    s32 k;
+
+    if (*(s32 *)(PDP + 0x2F0) == 0x18 && PDP[0x2A3] == 0) {
+        k = PDP[0x490];
+        if ((u32)(k - 2) < 2 || ((k & 0xFF) == 4) | ((k & 0xFF) == 1)) {
+            return 1;
+        }
+    }
+    if (*(s32 *)(PDP + 0x2F0) == 0x19) {
+        save = *(PdM *)o;
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        ((void (*)(PdV, PdV, void *, u8 *, s32))vec3_rotate_toward)(up, *(PdV *)(PDP + 0x340), PDP + 0x2B4, o, 0);
+    }
+    if (*(u16 *)(o + 0xC8) == 0x1B) {
+        s = 1.0f;
+    }
+    if (wait & 0xFF) {
+        osRecvMesg(&D_800E0540, NULL, 1);
+    }
+    anim_key_lerp(*(u16 *)(o + 0xC8), *(u16 *)(o + 0xCA));
+    m = *(PdU *)o;
+    PD_PLACE(*(u16 *)(o + 0xC8), o + 0x40);
+    player_gfx_setup(gp, (f32 *)(o + 0x40), *(u16 *)(o + 0xC8));
+    if (cutscene_allows_input() & 0xFF) {
+        trigger_check_camera(gp, (f32 *)&m);
+    }
+    player_head_track((f32 *)&m);
+    if (PDP[0x5CC] != 0) {
+        m = *(PdU *)(PDP + 0x570);
+        PD_PLACE(*(u16 *)(PDP + 0x56C), PDP + 0x4E0);
+        anim_stream_advance(gp);
+        trigger_check_zone(gp, (f32 *)&m);
+    }
+    *(f32 *)(PDP + 0x458) = pd_tbl[*(u16 *)(o + 0xC8)].tab[*(u16 *)(o + 0xCA) * 2];
+    *(f32 *)(PDP + 0x45C) = pd_tbl[*(u16 *)(o + 0xC8)].tab[*(u16 *)(o + 0xCA) * 2 + 1];
+    if (((u32)(*(s32 *)(PDP + 0x2F0) - 7) < 2 || (*(u32 *)(PDP + 0x2F4) & 0x38000000)) && *(s32 *)(PDP + 0xF4) != 4) {
+        player_load_model(gp, (f32 *)&m, (f32 *)o);
+    }
+    if (*(s32 *)(PDP + 0x2F0) == 0x19) {
+        *(PdM *)o = save;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_build_matrix);
 
