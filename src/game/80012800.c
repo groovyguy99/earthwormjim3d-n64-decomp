@@ -349,7 +349,59 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_dma_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_advance);
+typedef struct { u8 p0[0xC]; u16 frameSize; u8 pE[6]; u32 dl; u32 dlAlt; } AnimInfo;
+void anim_stream_advance(GfxW **gp)
+{
+  u8 *pl;
+  u16 st = *((u16 *) (((u8 *) D_800AF148) + 0x56C));
+  AnimInfo *a = &((AnimInfo *) (&D_800BCD40))[D_800BCDF0[st].anim];
+  u32 base = *((u32 *) (((u8 *) D_800AF148) + 0x560));
+  GfxW *g;
+  u8 *new_var;
+  if (st != 0x11)
+  {
+    base += (a->frameSize * D_800BCF89) * 16;
+    if (st != 0x26)
+    {
+      base += (a->frameSize * D_800BD181) * 16;
+    }
+  }
+  g = *gp;
+  pl = (u8 *) D_800AF148;
+  base += ((*((u16 *) (pl + 0x56E))) * a->frameSize) * 16;
+  {
+    GfxW *_g = (GfxW *) (g++);
+    _g->w0 = 0x1020040;
+    _g->w1 = ((u32) pl) + 0x800004E0;
+  }
+  new_var = &D_800BCF88;
+  ;
+  {
+    GfxW *_g = (GfxW *) (g++);
+    _g->w0 = 0xBC000C06;
+    _g->w1 = base;
+  }
+  ;
+  if (pl[0x5CD] == 0)
+  {
+    {
+      GfxW *_g = (GfxW *) (g++);
+      _g->w0 = 0x6000000;
+      _g->w1 = *((u32 *) (pl + 0x564));
+    }
+    ;
+  }
+  else
+  {
+    {
+      GfxW *_g = (GfxW *) (g++);
+      _g->w0 = 0x6000000;
+      _g->w1 = ((AnimInfo *) (&D_800BCD40))[*new_var].dl;
+    }
+    ;
+  }
+  *gp = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", sky_setup);
 
