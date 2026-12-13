@@ -29,7 +29,7 @@ M2C_UNK dialog_reset();                                                   /* ext
 s32 dialog_is_open();                                                     /* extern */
 void *model_table_lookup(u16, void *);                                    /* extern */
 void *asset_load_persistent(M2C_UNK, M2C_UNK);                            /* extern */
-M2C_UNK asset_cache_reset(void *);                                        /* extern */
+void asset_cache_reset(void);
 M2C_UNK level_load_assets(M2C_UNK, s16);                                  /* extern */
 M2C_UNK player_model_load();                                              /* extern */
 M2C_UNK camera_init(M2C_UNK *);                                           /* extern */
