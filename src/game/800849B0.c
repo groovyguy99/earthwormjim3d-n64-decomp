@@ -30,13 +30,13 @@ s32 dialog_is_open();                                                     /* ext
 void *model_table_lookup(u16, void *);                                    /* extern */
 void *asset_load_persistent(M2C_UNK, M2C_UNK);                            /* extern */
 void asset_cache_reset(void);
-M2C_UNK level_load_assets(M2C_UNK, s16);                                  /* extern */
+void level_load_assets();
 M2C_UNK player_model_load();                                              /* extern */
 M2C_UNK camera_init(M2C_UNK *);                                           /* extern */
-M2C_UNK camera_paths_load(s16);                                           /* extern */
+void camera_paths_load();
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32);         /* extern */
 M2C_UNK hud_set_viewport();                                               /* extern */
-M2C_UNK backdrop_load(s16);                                               /* extern */
+void backdrop_load();
 M2C_UNK cheat_flags_init();                                               /* extern */
 M2C_UNK collision_find_floor(s16 *, M2C_UNK);                             /* extern */
 M2C_UNK rumble_init(M2C_UNK);                                             /* extern */
@@ -93,12 +93,12 @@ M2C_UNK player_set_state(M2C_UNK, void *);                                    /*
 M2C_UNK rail_reset();                                                         /* extern */
 M2C_UNK level_table_load_entry(s32 *);                                        /* extern */
 M2C_UNK level_geo_init(void *);                                               /* extern */
-M2C_UNK level_load_all(s16, s32 *);                                           /* extern */
-M2C_UNK level_dma_load(s16);                                                  /* extern */
+void level_load_all();
+void level_dma_load();
 M2C_UNK audio_boot();                                                         /* extern */
 M2C_UNK music_play_level(u8);                                                 /* extern */
 M2C_UNK music_stop();                                                         /* extern */
-M2C_UNK music_start_level(s16, s32, void *, void *);                          /* extern */
+void music_start_level();
 M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);                                      /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK music_set_track(M2C_UNK);                                             /* extern */
@@ -123,7 +123,7 @@ M2C_UNK heap_select(M2C_UNK);                                                 /*
 void *heap_reserve(s32, M2C_UNK *);                                           /* extern */
 s32 heap_reserve_aligned(M2C_UNK);                                            /* extern */
 M2C_UNK heap_clear();                                                         /* extern */
-M2C_UNK heap_snapshot(u32);                                                   /* extern */
+void heap_snapshot();
 M2C_UNK heap_print_usage(M2C_UNK *);                                          /* extern */
 M2C_UNK heap_print_stats();                                                   /* extern */
 M2C_UNK anim_header_load(M2C_UNK *, s32, void *);                             /* extern */
@@ -155,7 +155,7 @@ M2C_UNK osInitialize();                                                         
 M2C_UNK memset(s32 *, M2C_UNK, s32);                                            /* extern */
 M2C_UNK srand(M2C_UNK);                                                         /* extern */
 M2C_UNK strcpy(s32, s32);                                                       /* extern */
-M2C_UNK __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);                                   /* extern */
+s32 __cmpdi2(s64, s64);
 u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);                                      /* extern */
 void idle_thread_main(s32 arg0);                                                /* static */
 void game_thread_main(s32 arg0);                                                /* static */
@@ -420,7 +420,172 @@ INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3804);
 
 INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3808);
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_load);
+typedef struct {
+    s32 b[0x10];
+} LlM;
+extern s32 ll_cp[][12] __asm__("D_800A6FF4");
+typedef struct {
+    u8 b[0x280];
+} LlRow;
+typedef struct {
+    s32 a;
+    s32 b;
+} LlCp;
+#define LLP ((u8 *)D_800AF148)
+#define LLL ((u8 *)D_800AF154)
+s32 level_load(s32 lv) {
+    u8 *a;
+    u64 t;
+    u32 i;
+    u32 off;
+    u32 j;
+    s32 o2;
+    void *sp;
+    u8 *pp;
+    u8 *p0;
+    u8 *p3;
+    u8 *l3;
+    u8 *l0;
+    u8 *p1;
+    u8 *p2;
+    u8 *ll;
+
+    t = (osGetTime() * 64) / 3000;
+    __cmpdi2(t, 0);
+    srand(0);
+    LLP[0x5CD] = 0;
+    LLL[0x258] = 0;
+    l0 = LLL;
+    p0 = LLP;
+    D_800AF164 = 0.5f;
+    D_800AF168 = 0.5f;
+    *(s32 *)(l0 + 0x240) = 0;
+    *(s32 *)(l0 + 0x23C) = 0;
+    *(s32 *)(l0 + 0x24C) = 0;
+    *(s32 *)(l0 + 0x244) = 0;
+    *(s32 *)(l0 + 0x248) = 0;
+    *(s32 *)(l0 + 0x254) = 0;
+    *(s32 *)(l0 + 0x250) = 0;
+    *(s32 *)(p0 + 0x48C) = 0;
+    rumble_stop_all(D_800AF154);
+    rumble_update();
+    rail_reset();
+    dialog_reset();
+    timer_stop();
+    D_800AF15D = 0;
+    sfx_stop_all(&D_800D3720, 0);
+    checkpoint_clear(&D_800E847C);
+    heap_clear();
+    if (LLP[0x32A] != 2) {
+        memset(D_800D2968, 0, (D_800AF142 * 4) * D_800AF144);
+        memset(D_800D2968, 0, (D_800AF142 * 2) * D_800AF144 * 2);
+    } else {
+        a = asset_load_persistent(0x289C, 0);
+        for (i = 0; i < 240; i++) {
+            *(LlRow *)((u8 *)D_800D2968 + i * 0x280) = ((LlRow *)*(u8 **)(a + 4))[0xEF - i];
+            *(LlRow *)((u8 *)D_800D2968 + i * 0x280 + 0x25800) = ((LlRow *)*(u8 **)(a + 4))[0xEF - i];
+        }
+    }
+    debug_printf("\n************** Decompressing Map %d *************\n\n", lv);
+    heap_clear();
+    memset(&D_800E9D90, 0, 0x628);
+    D_800A6F00 = 0;
+    p1 = LLP;
+    p1[0xC0] = 0;
+    p2 = LLP;
+    *(s32 *)(p1 + 0x104) = 0xFA;
+    *(s16 *)(p2 + 0x43C) = 0;
+    *(s32 *)(p2 + 0x320) = 0;
+    asset_cache_reset();
+    D_800E9EF8 = lv;
+    player_reset_lives(D_800AF148);
+    level_dma_load(lv);
+    for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
+        *(s32 *)((u8 *)&D_800BD304 + o2) = 0;
+    }
+    D_800E9EEC = 0;
+    heap_snapshot();
+    D_803B4FAC = heap_reserve_aligned(0xEA60);
+    heap_print_usage("Character scratch         :");
+    heap_snapshot();
+    if (lv != 0x14) {
+        level_load_assets(0, lv);
+        LLP[0x5CC] = 0;
+    } else {
+        level_load_assets(1, 0x14);
+        LLP[0x5CC] = 1;
+        *(LlM *)(LLP + 0x570) = *(LlM *)LLP;
+        *(s16 *)(LLP + 0x56C) = 0x11;
+        *(s16 *)(LLP + 0x56E) = 0;
+    }
+    heap_print_usage("Decompress Jim            :");
+    heap_snapshot();
+    player_table_init(D_800AF148);
+    heap_print_usage("Init guns/Set vertex data :");
+    heap_snapshot();
+    anim_header_load(&D_800E9DA4, ((s32 *)((u8 *)&D_800A8A04 + lv * 0x68))[0], (u8 *)&D_800A8A00 + lv * 0x68);
+    heap_print_usage("Initialise Terrain        :");
+    level_load_all(lv, (u8 *)&D_800E9DA4 - 0x14);
+    p3 = LLP;
+    l3 = LLL;
+    *(f32 *)(p3 + 0x30) = D_800EA07C;
+    *(f32 *)(p3 + 0x34) = D_800EA080;
+    *(f32 *)(p3 + 0x35C) = *(f32 *)(l3 + 0x2F0);
+    *(f32 *)(p3 + 0x38) = D_800EA084;
+    heap_snapshot();
+    level_table_load_entry((u8 *)&D_800E9DA4 - 0x14);
+    obj_list_clear((u8 *)&D_800E9DA4 - 0x14);
+    *(s16 *)((u8 *)D_800E9E50 + 0xC80) = 0;
+    projectile_table_init();
+    camera_init(&D_800E9AC8);
+    camera_paths_load(lv);
+    hud_reset(&D_800E8430, D_800AF148);
+    if (D_800D2794 != -1) {
+        debug_menu_update();
+    }
+    levobj_init_all(D_800AF154);
+    level_geo_init(D_800AF154);
+    heap_print_stats();
+    sp = ((void *(*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
+    D_800A87E8 = 0;
+    D_800A87EA = 0;
+    pp = LLP;
+    ll = LLL;
+    *(void **)(pp + 0x450) = sp;
+    *(s16 *)(pp + 0x43C) = 0;
+    *(s16 *)(pp + 0x440) = 0;
+    *(s16 *)(pp + 0x43E) = 0;
+    ll[0x620] = 0;
+    sfx_reset_fx(0, ll);
+    music_start_level(lv);
+    rumble_start_level(D_800AF154);
+    switch (D_800D2794) {
+    case 0:
+        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
+        break;
+    case 1:
+        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
+        break;
+    case 2:
+        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
+        break;
+    case 3:
+        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
+        break;
+    case 4:
+        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
+        break;
+    case 5:
+        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
+        break;
+    }
+    particles_reset();
+    heap_save_mark();
+    player_model_load();
+    backdrop_load(lv);
+    D_800AF162 = 1;
+    return 0;
+}
 
 typedef union {
     f32 f;
