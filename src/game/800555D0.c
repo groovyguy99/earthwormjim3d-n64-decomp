@@ -729,7 +729,7 @@ typedef struct {
     u8 step;
 } SkdE;
 extern SkdE skd_tbl[] __asm__("D_800D2970");
-void sky_draw_layer(AmmoInfo *, u8, u8, u8, u8, f32);
+void sky_draw_layer(void *, u8, u8, u8, u8, f32);
 #define SKD_CH(k)                                                                                                      \
     if (col[k] < skd_tbl[i].c[k]) {                                                                                    \
         col[k] += step;                                                                                                \
