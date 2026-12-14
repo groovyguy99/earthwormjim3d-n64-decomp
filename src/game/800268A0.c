@@ -76,7 +76,7 @@ s32 player_set_velocity(s32, u8);
 void player_get_anim_state(s16 arg0);                                                                       /* static */
 void player_fire_weapon();                                                                                  /* static */
 f32 collision_test_sphere(f32, f32, f32 *, u8 *);
-u8 collision_ray_cast(M2C_UNK *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);                    /* static */
+u8 collision_ray_cast(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 u8 collision_gather_tris();
 extern u16 D_800A6E30;
 extern u8 D_800A6E40;

@@ -62,11 +62,11 @@ M2C_UNK mtxf_rotate_y(void *, f64);                     /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);            /* extern */
 M2C_UNK heap_toggle_lock(M2C_UNK);                      /* extern */
 f32 vec3_normalize();
-f32 sqrtf(f32, f32, f32);                                                            /* extern */
+f32 sqrtf(f32); /* extern */
 s32 strlen(s8 *);                                                                    /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, s32, s32);                                /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                         /* extern */
-f64 sqrt(f64, f32, f32 *);                                                           /* extern */
+f64 sqrt(f64); /* extern */
 void projectile_load_assets(void *arg0, u16 arg1);                                   /* static */
 void hud_draw_icon(Gfx **, s32, s32, u16, u8);
 void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
