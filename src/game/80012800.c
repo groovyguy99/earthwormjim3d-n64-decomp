@@ -175,7 +175,7 @@ void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2);       /* static */
 s32 enemy_collide_move(u8 *, s32, s32, u8);
 s32 obj_hit_handler();
 void enemy_death();
-s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
+u8 flyer_ai_update(u8 **, s32, u8 *, s32, u8, u8);
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
 extern u8 D_800A6B60;

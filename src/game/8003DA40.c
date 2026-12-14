@@ -97,7 +97,7 @@ typedef struct {
 extern TccState tcc_states[] __asm__("D_800BCDF0");
 extern u8 *tcc_pl __asm__("D_800AF148");
 extern u8 tcc_anims[] __asm__("D_800BCD40");
-void trigger_eval_volume(void *, void *, void *, u32, s32, s32, s32, s32);
+void trigger_eval_volume();
 s32 cutscene_allows_camera(void);
 void trigger_check_camera(void *a0, void *a1) {
     u8 *pl = tcc_pl;
@@ -131,7 +131,7 @@ extern TczAnim D_800BCD40[];
 extern TczState D_800BCDF0[];
 extern u8 D_800BCF89;
 extern u8 D_800BD181;
-void trigger_eval_volume(void *, void *, void *, u32, s32, s32, s32, s32);
+void trigger_eval_volume();
 void trigger_check_zone(void *a0, void *a1) {
     u16 st = *(u16 *)((u8 *)D_800AF148 + 0x56C);
     TczAnim *a = &D_800BCD40[D_800BCDF0[st].anim];
@@ -414,7 +414,225 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_handle_input);
+typedef struct {
+    u8 open;
+    u8 p1[3];
+    s32 mode;
+    u8 p8[0x70];
+    s16 sel;
+} MhiState;
+typedef struct {
+    u8 p0[8];
+    f32 x;
+    f32 y;
+    u8 p10[4];
+    s32 buttons;
+} MhiPad;
+typedef struct {
+    char *s;
+    s32 pad;
+} MhiStr;
+typedef struct {
+    s16 a;
+    s8 b;
+    u8 p3;
+    s32 c;
+    s16 d;
+} MhiWarp;
+u32 rumble_start(s32, u16);
+char *rumble_play(void);
+extern s16 D_800D2794;
+extern f32 mhi_scale[] __asm__("D_800E9CAC");
+extern s16 D_800A6B36;
+extern u8 D_800E03FF;
+extern char *mhi_t0[] __asm__("D_800A6FF0");
+extern char *mhi_t1[] __asm__("D_800A6FF8");
+extern char *mhi_t2[] __asm__("D_800A7000");
+extern char *mhi_t3[] __asm__("D_800A7008");
+extern char *mhi_t4[] __asm__("D_800A7010");
+extern char *mhi_t5[] __asm__("D_800A7018");
+extern u8 D_800A8A44[];
+extern char *D_800A6130[];
+extern char *D_800A6160[];
+extern char *D_800A6448[];
+extern char *D_800A66D0[];
+extern u8 D_800A8581;
+extern MhiWarp mhi_warp __asm__("D_800E03E0");
+void hud_draw_icon(void *, s32, s32, u16, u8);
+void hud_draw_sprite(void *, s32, s32, s32, f32, s32);
+void music_fade_out(f32, s32);
+#define text_draw ((void (*)(void *, f32, f32, s32, s32, ...))text_draw)
+s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
+    u8 left;
+    u8 right;
+    s32 i;
+    u16 j;
+    s32 dir;
+    u8 *obj;
+    u8 *def;
+    char *str;
+    u8 big;
+    s32 unused[2];
+
+    left = 1;
+    right = 0;
+    if (s->mode != 5) {
+        if (pad->buttons & 0x9000) {
+            if (s->mode == 4) {
+                for (i = 0; i < *(u16 *)((u8 *)D_800AF154 + 8); i++) {
+                    obj = *(u8 **)((u8 *)D_800AF154 + 0xC) + i * 0xD0;
+                    def = *(u8 **)(obj + 0xC);
+                    if (def != NULL && (*(u16 *)(def + 2) & 0x1FF) == 4) {
+                        mhi_warp.a = 0;
+                        mhi_scale[0] = 1.0f;
+                        mhi_warp.b = 1;
+                        mhi_warp.d = (*(u8 **)(obj + 0xC))[1];
+                        mhi_warp.c = (*(u8 **)(obj + 0xC))[0];
+                    }
+                }
+            }
+            if (s->mode != 0) {
+                music_fade_out(1.0f, 30);
+            }
+            s->open = 0;
+            s->mode = 0;
+        }
+        if (pad->x > -0.5f && pad->x < 0.5f) {
+            D_800A8581 = 1;
+        }
+        if (s->sel == -1) {
+            left = 0;
+        }
+        for (j = s->sel + 1; j < 22; j++) {
+            if (rumble_start(1, j)) {
+                break;
+            }
+        }
+        if (j < 22) {
+            right = 1;
+        }
+        if (D_800A8581 != 0) {
+            if (pad->x < -0.5f || pad->x > 0.5f) {
+                D_800A8581 = 0;
+                dir = 1;
+                if (pad->x < -0.5f) {
+                    dir = -1;
+                }
+                dir &= -(((left == 0) & (dir == -1)) == 0);
+                if (!right && dir == 1) {
+                    dir = 0;
+                }
+                do {
+                    s->sel += dir;
+                    if (s->sel < -1) {
+                        s->sel = 21;
+                    }
+                    if (s->sel >= 22) {
+                        s->sel = -1;
+                    }
+                } while (s->sel != -1 && rumble_start(1, s->sel) == 0);
+            }
+        }
+        if (pad->x > 0.5f && D_800A8581 != 0) {
+            D_800A8581 = 0;
+            s->sel++;
+            if (s->sel >= 22) {
+                s->sel = -1;
+            }
+        }
+        if (left) {
+            hud_draw_icon(gp, 15, 15, 0x2802, 0xFF);
+        }
+        if (right) {
+            hud_draw_icon(gp, 0x113, 15, 0x2804, 0xFF);
+        }
+    }
+    switch (s->mode) {
+    case 1:
+    case 2:
+        break;
+    case 3:
+    case 4:
+        if (s->sel == -1) {
+            text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", D_800A6130[D_800D2794]);
+            hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
+            text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, "@66f%d", rumble_start(4, 0));
+            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)D_800AF154 + 0x25C) & 7);
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "@66f%d", rumble_start(7, 0));
+            hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
+            text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "@66f%d", rumble_start(5, 0));
+            text_draw(gp, 0.63f, 1.0f, 0x14, 0x91, D_800A6448[D_800D2794]);
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0xAD, "%s%s", "@66f", rumble_play());
+            return 1;
+        }
+        switch (D_800D2794) {
+        case 0:
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t0[D_800A8A44[s->sel * 0x68] * 12]);
+            break;
+        case 1:
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t1[D_800A8A44[s->sel * 0x68] * 12]);
+            break;
+        case 2:
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t2[D_800A8A44[s->sel * 0x68] * 12]);
+            break;
+        case 3:
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t3[D_800A8A44[s->sel * 0x68] * 12]);
+            break;
+        case 4:
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t4[D_800A8A44[s->sel * 0x68] * 12]);
+            break;
+        case 5:
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t5[D_800A8A44[s->sel * 0x68] * 12]);
+            break;
+        }
+        if (s->sel == 4 || s->sel == 8 || s->sel == 0xF || s->sel == 0x13 || s->sel == 0x14) {
+            big = 1;
+        } else {
+            big = 0;
+        }
+        if (big) {
+            hud_draw_icon(gp, 0x80A0, 0x46, 0x28A6, 0xFF);
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, D_800A6160[D_800D2794], rumble_start(0, s->sel),
+                      rumble_start(1, s->sel));
+            return 1;
+        }
+        hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
+        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, D_800A6160[D_800D2794], rumble_start(0, s->sel),
+                  rumble_start(1, s->sel));
+        if (s->sel != 0) {
+            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)D_800AF154 + 0x25C) & 7);
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "%d", rumble_start(2, s->sel));
+        }
+        hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
+        text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "%d", rumble_start(6, s->sel));
+        return 1;
+    case 5:
+        text_draw(gp, 0.8f, 0.0f, 0x80A0, 0x3C, D_800A66D0[D_800D2794]);
+        text_draw(gp, 0.63f, s->sel == 0 ? 1.0f : 0.0f, 0x80A0, 0x82, D_800A66D0[D_800D2794 + 6]);
+        text_draw(gp, 0.63f, s->sel == 1 ? 1.0f : 0.0f, 0x80A0, 0xAA, D_800A66D0[D_800D2794 + 12]);
+        if (pad->y > -0.5f && pad->y < 0.5f) {
+            D_800A8581 = 1;
+        }
+        if (pad->y < -0.5f && s->sel == 0 && D_800A8581 != 0) {
+            s->sel = 1;
+            D_800A8581 = 0;
+        }
+        if (pad->y > 0.5f && s->sel == 1 && D_800A8581 != 0) {
+            D_800A8581 = 0;
+            s->sel = 0;
+        }
+        if (pad->buttons & 0x8000) {
+            D_800A6B36 = 0x14;
+            s->open = 0;
+            *(s32 *)((u8 *)s + 4) = 0;
+            D_800E03E2 = 1;
+            D_800E03FF = *(s16 *)((u8 *)s + 0x78) == 0;
+        }
+        return 1;
+    }
+    return 1;
+}
+#undef text_draw
 
 inline s32 debug_get_flag(s32 arg0) {
     D_800D9C7C = 0;
@@ -596,11 +814,8 @@ void debug_give_health(void) {
     sfx_stop_obj(&D_800D3720);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1DF0);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1DF8);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1E10);
 
 typedef struct {
     f32 x, y, z;
