@@ -173,7 +173,7 @@ void enemy_ai_15(f32 **arg0, f32 **arg1);                   /* static */
 void enemy_attach_to_bone();                                /* static */
 void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2);       /* static */
 s32 enemy_collide_move(u8 *, s32, s32, u8);
-s32 obj_hit_handler();
+s32 obj_hit_handler(f32 **, s16, s16, s32);
 void enemy_death();
 u8 flyer_ai_update(u8 **, s32, u8 *, s32, u8, u8);
 extern M2C_UNK D_650A60;
