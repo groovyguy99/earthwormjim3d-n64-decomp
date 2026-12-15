@@ -537,7 +537,612 @@ void gfx_draw_border(Gfx **gp) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_animated);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", game_draw);
+typedef struct {
+    f32 m[4][4];
+} GdM;
+typedef struct GdCell {
+    struct GdOL *objs;
+    struct GdRL *rips;
+    u8 p8[0xC];
+    s16 region;
+    u8 p16[2];
+} GdCell;
+typedef struct GdOL {
+    u16 id;
+    struct GdOL *next;
+} GdOL;
+typedef struct GdRL {
+    s32 id;
+    struct GdRL *next;
+} GdRL;
+extern u8 D_800E951C;
+extern s32 D_800E9520_a[] __asm__("D_800E9520");
+extern s32 D_800E9D3C;
+extern f32 D_800E95F8;
+extern void *D_800E95A8;
+extern void *D_800E95AC;
+extern u8 D_800E95F4;
+extern u8 D_800E95FC;
+extern u8 *D_803B4FAC;
+extern u8 D_800E9528[];
+extern u8 D_800D9C7C;
+extern u16 D_800A6F02;
+extern u16 D_800A6F04;
+extern Gfx D_800A6F60[];
+extern Gfx D_800A6F28[];
+extern u8 *D_800A6490[];
+extern s16 D_800D2794;
+extern u8 D_800E8430[];
+extern u8 D_800E847C[];
+extern u8 D_800D3720[];
+extern void *D_800AF154;
+extern GdM D_800E9B50_m __asm__("D_800E9B50");
+extern GdM D_800E9B90_m __asm__("D_800E9B90");
+void sky_draw();
+void level_stream_dma();
+void char_anim_set_debug();
+void pause_check_controller();
+void backdrop_draw();
+void mtxf_mul();
+void fog_draw_update();
+void cutscene_update_player();
+void *asset_table_lookup();
+void asset_load_persistent();
+void music_draw_debug();
+void sfx_play();
+void obj_model_setup(Gfx **g, u8 *a, s32 id, s32 b, f32 s, s32 al);
+void checkpoint_set();
+void font_update();
+void font_draw_string();
+void frame_timer_mark();
+void cutscene_update_level21();
+void path_draw();
+void player_draw();
+void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z);
+void asset_stream_update();
+u8 water_draw_ripples(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
+s32 obj_anim_check_state();
+u8 water_draw_surface(f32 *m, u8 *o, u8 *cam, f32 dx, f32 dz);
+void debug_printf();
+void trigger_flag_draw();
+void player_spawn_dust();
+void obj_draw_animated();
+void char_draw();
+void particle_add_simple();
+void particle_add_colored();
+void particle_add();
+void particles_spawn_sprite();
+void obj_draw_all();
+void particles_draw();
+void particles_reset();
+void hud_draw_all();
+void sfx_draw_debug();
+void frame_timer_draw();
+void *memset();
+#define GD_X(a, b) { g->words.w0 = (a); g->words.w1 = (u32)(b); g++; }
+#define GD_W(a, b)                                                                                                     \
+    {                                                                                                                  \
+        Gfx *_g = g++; \
+        _g->words.w0 = (a); \
+        _g->words.w1 = (u32)(b);                                                                                       \
+    }
+typedef struct { s32 w[0x200]; } SW;
+typedef struct { u16 h[0x400]; } SH;
+typedef struct { f32 f[0x200]; } SF;
+typedef struct { u8 xb[0x800]; } SB;
+typedef struct { void *xp[0x200]; } SP;
+#define AW(p, o) (((SW *)(p))->w[(o) / 4])
+#define AU(p, o) (*(u32 *)&((SW *)(p))->w[(o) / 4])
+#define AH(p, o) (((SH *)(p))->h[(o) / 2])
+#define AF(p, o) (((SF *)(p))->f[(o) / 4])
+#define AP(p, o) (*(u8 **)&((SP *)(p))->xp[(o) / 4])
+#define AQ(p, o) (*(u16 **)&((SP *)(p))->xp[(o) / 4])
+#define AS(p, o) (*(s32 **)&((SP *)(p))->xp[(o) / 4])
+#define AB(p, o) (((SB *)(p))->xb[o])
+#define LV_W(o) (((SW *)lv)->w[(o) / 4])
+#define LV_H(o) (((SH *)lv)->h[(o) / 2])
+#define CM_F(o) (((SF *)cam)->f[(o) / 4])
+#define PL_W(o) (((SW *)pl)->w[(o) / 4])
+#define GP ((u8 *)D_800AF148)
+#define GL ((u8 *)D_800AF154)
+#define OB(id) ((u8 *)(LV_W(0xC) + (id) * 0xD0))
+#define GD_CORNER(sx, sy)                                                                                              \
+    {                                                                                                                  \
+        f32 d = D_800D417C;                                                                                            \
+        f32 e = d + 1.0f;                                                                                              \
+        f32 x = sx e / D_800E9B50;                                                                                     \
+        f32 y = sy e / D_800E9B64;                                                                                     \
+        v[0] = -D_800E9C00 + D_800E9B90 * x + D_800E9B94 * y + D_800E9B98 * d;                                         \
+        v[1] = -D_800E9C04 + D_800E9BA0 * x + D_800E9BA4 * y + D_800E9BA8 * d;                                         \
+        v[2] = -D_800E9C08 + D_800E9BB0 * x + D_800E9BB4 * y + D_800E9BB8 * d;                                         \
+        if (v[0] < bb[0][0]) {                                                                                            \
+            bb[0][0] = v[0];                                                                                              \
+        }                                                                                                              \
+        if (v[1] < bb[0][1]) {                                                                                            \
+            bb[0][1] = v[1];                                                                                              \
+        }                                                                                                              \
+        if (v[2] < bb[0][2]) {                                                                                            \
+            bb[0][2] = v[2];                                                                                              \
+        }                                                                                                              \
+        if (bb[1][0] < v[0]) {                                                                                            \
+            bb[1][0] = v[0];                                                                                              \
+        }                                                                                                              \
+        if (bb[1][1] < v[1]) {                                                                                            \
+            bb[1][1] = v[1];                                                                                              \
+        }                                                                                                              \
+        if (bb[1][2] < v[2]) {                                                                                            \
+            bb[1][2] = v[2];                                                                                              \
+        }                                                                                                              \
+    }
+void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
+    f32 bb[2][3];
+    f32 v[3];
+    GdM m;
+    u16 vis[200];
+    Gfx *g;
+    u8 first;
+    f32 dz, dx;
+    s16 x1, z0;
+    s16 cs;
+    u16 rad;
+    s16 cur;
+    s32 mask;
+
+    s16 x0, z1;
+    s16 x, z;
+    s16 cx, cz;
+    u16 nvis;
+    u8 bd;
+    s32 i;
+    s32 j;
+    s32 k;
+    f32 gw, gh;
+    f32 r;
+    s32 a;
+    u8 *o;
+
+    first = 0;
+    sky_draw();
+    nvis = 0;
+    if (D_800E951C == 0) {
+        level_stream_dma(AH(pl, 0xC8), AH(pl, 0xCA), 1);
+    }
+    char_anim_set_debug();
+    LV_W(0x15C) = 0;
+    g = gfx;
+    gfx_draw_border(&g);
+    GD_X(0xBA001402, 0x300000);
+    if ((u32)(D_800E9520_a[0] - 7) >= 2) {
+        if ((LV_W(0x250) < 5U && LV_H(0x168) == 0) || (LV_W(0x4B4) & 0x4000)) {
+            pause_check_controller(&g, gfx, arg1);
+            LV_W(0x4B4) &= ~0x4000;
+            return;
+        }
+        backdrop_draw(&g, pl, 0);
+        GD_W(0xBA001402, 0);
+        GD_W(0xB7000000, 0x21005);
+        GD_W(0xBA001301, 0x80000);
+        GD_W(0xB9000002, 0);
+        mtxf_mul(&m, cam + 0xC8, cam + 0x88);
+        *(GdM *)(cam + 0x234) = m;
+        dz = sqrtf(CM_F(0xD0) * CM_F(0xD0) + CM_F(0xF0) * CM_F(0xF0));
+        if (dz != 0.0f) {
+            dx = CM_F(0xD0) / dz;
+            dz = CM_F(0xF0) / dz;
+        } else {
+            dz = 0.0f;
+            dx = 1.0f;
+        }
+        GD_X(0xBC00000E, AH(cam, 0x40));
+        cs = LV_H(0x16) * (LV_H(0x14) >> 3);
+        if (D_800E03E0 == 0 && D_800E9D3C == 0) {
+            x0 = AF(GP, 0x30) / cs;
+            z0 = AF(GP, 0x38) / cs;
+        } else {
+            x0 = -(CM_F(0x138) / 8.0f) / cs;
+            z0 = -(CM_F(0x140) / 8.0f) / cs;
+        }
+        cs <<= 3;
+        if (x0 >= 0 && z0 >= 0 && x0 < LV_H(0x18) && z0 < LV_H(0x1A)) {
+            cur = ((GdCell *)LV_W(0xBC))[x0 + z0 * LV_H(0x18)].region;
+            if (cur == -1) {
+                cur = 0;
+                mask = -1;
+            } else {
+                mask = ((s32 *)(lv + 0x1C))[cur];
+            }
+        } else {
+            cur = 0;
+            mask = -1;
+        }
+        if (AW(GP, 0xF4) == 2) {
+            D_800D417C = 8000;
+        } else {
+            D_800D417C = 5600;
+        }
+        {
+            f32 ex = CM_F(0x138);
+            f32 ez = CM_F(0x140);
+            bb[1][1] = 0.0f;
+            bb[0][1] = 0.0f;
+            bb[0][0] = bb[1][0] = -ex;
+            bb[0][2] = bb[1][2] = -ez;
+        }
+        GD_CORNER(-, -);
+        GD_CORNER(-, +);
+        GD_CORNER(+, -);
+        GD_CORNER(+, +);
+        gw = cs * LV_H(0x18) - 1;
+        gh = cs * LV_H(0x1A) - 1;
+        if (bb[1][0] < 0.0f) {
+            bb[1][0] = 0.0f;
+        }
+        if (bb[1][2] < 0.0f) {
+            bb[1][2] = 0.0f;
+        }
+        if (gw < bb[0][0]) {
+            bb[0][0] = gw;
+        }
+        if (gh < bb[0][2]) {
+            bb[0][2] = gh;
+        }
+        if (bb[0][0] < 0.0f) {
+            bb[0][0] = 0.0f;
+        }
+        if (bb[0][2] < 0.0f) {
+            bb[0][2] = 0.0f;
+        }
+        if (gw < bb[1][0]) {
+            bb[1][0] = gw;
+        }
+        if (gh < bb[1][2]) {
+            bb[1][2] = gh;
+        }
+        x0 = bb[0][0] / cs;
+        x1 = bb[1][0] / cs;
+        z0 = bb[0][2] / cs;
+        z1 = bb[1][2] / cs;
+        rad = sqrtf(cs * cs * 2) / 2.0f;
+        GD_W(0x01030040, cam - 0x80000000);
+        bd = gfx_get_letterbox();
+        fog_draw_update(&g);
+        if (bd) {
+            backdrop_draw(&g, pl, 1);
+        }
+        if ((u32)(D_800E9520_a[0] - 1) < 2) {
+            cutscene_update_player(&g);
+        }
+        if (PL_W(0xF4) == 4 && D_800E0534 < 3) {
+            D_800E95F8 = D_800A6EF0 * 0.05f;
+            if (D_800A6EF0 == 0) {
+                u8 *b;
+                D_800E95A8 = 0;
+                D_800E95AC = 0;
+                D_800E95F4 = 1;
+                D_800E95FC = 1;
+                memset(D_803B4FAC, 0, 60000);
+                b = D_803B4FAC;
+                D_800E95A8 = b;
+                b += 0xA00;
+                D_800E95AC = b;
+                b += 0x9780;
+                *(s32 *)((u8 *)asset_table_lookup(0x2897) + 4) = 0;
+                asset_load_persistent(0x2897, b);
+                music_draw_debug(0, -1);
+                if (AB(GP, 0x5B0) != 0) {
+                    sfx_play(D_800D3720, 0xB4, 0x64, 0x87, 0, 3);
+                } else {
+                    sfx_play(D_800D3720, 0xB4, 0x64, 0x64, 0, 3);
+                }
+            }
+            obj_model_setup(&g, D_800E9528, 0x2897, 0, 6.66f, 0xFF);
+            GD_W(0xB7000000, 0x21005);
+        }
+        GD_W(0x01010040, cam + 0x80000048);
+        if (PL_W(0xF4) == 4 && D_800E0534 < 3) {
+            s32 alpha;
+            GD_W(0xB7000000, 0x21005);
+            if (D_800A6EF0 < 3) {
+            switch (D_800A6EF0) {
+                case 0:
+                    alpha = 0xFF;
+                    break;
+                case 1:
+                    alpha = 0xA0;
+                    break;
+                case 2:
+                    alpha = 0x50;
+                    break;
+            }
+            GD_W(0xB900031D, 0x504AD8);
+            GD_W(0xFCFFFFFF, 0xFFFEFB7D);
+            GD_W(0xFB000000, alpha | ~0xFF);
+            GD_W(0xB9000201, 4);
+            GD_W(0xEE000000, 0);
+            GD_W(0xF6000000 | ((D_800AF142 & 0x3FF) << 14) | ((D_800AF144 & 0x3FF) << 2), 0);
+            }
+            if (PL_W(0x100) == 0 && D_800A6EF0 >= 0x32) {
+                if (D_800A6EF0 == 0x32) {
+                    checkpoint_set(D_800E8430, D_800A6490[D_800D2794], 0x3C, 0x140, 0x96);
+                }
+                font_update(D_800E847C);
+                GD_W(0xBA001301, 0);
+                GD_W(0xB9000201, 4);
+                GD_W(0xFC12D225, 0xFFA7FFFF);
+                GD_W(0xB900031D, 0x504AD8);
+                GD_W(0xFA000000, 0xFF);
+                GD_W(0xEE000000, 0);
+                font_draw_string(&g, D_800E847C);
+            }
+        }
+        frame_timer_mark(0x014040FF);
+        GD_W(0xFC127E24, 0xFFFFF3F9);
+        GD_W(0xB900031D, 0x553038);
+        cutscene_update_level21(&g);
+        path_draw(&g, lv);
+        AF(lv, 0x5CC) = 9999.0f;
+        if (gfx_get_letterbox() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
+            player_draw(&g, pl, 0);
+        }
+        if (PL_W(0xF4) != 4 || D_800E0534 >= 3) {
+            if (D_800D9C7C == 0) {
+                obj_water_draw(*(u8 **)(GP + 0x450), AF(GP, 0x30), AF(GP, 0x34), AF(GP, 0x38));
+                if (AW(GP, 0x2F0) == 0x18) {
+                    u8 k = AB(GP, 0x490);
+                    if ((u8)(k - 2) < 2 || (k == 4 || k == 1)) {
+                        AF(GP, 0x34) -= 1.0f;
+                    }
+                }
+                if (D_800D9C7C == 0) {
+                    asset_stream_update();
+                }
+            }
+            frame_timer_mark(0x02FFFF00);
+            D_800A6F14 = 1;
+            GD_W(0xB900031D, 0x552038);
+            GD_W(0xB6000000, 0x20000);
+            LV_H(0x4B4) = 0;
+            for (x = x0; x <= x1; x++) {
+                for (z = z0; z <= z1; z++) {
+                    GdCell *c = &((GdCell *)LV_W(0xBC))[x + z * LV_H(0x18)];
+                    GdOL *ob;
+                    GdRL *rp;
+                    cx = x * cs + (cs >> 1);
+                    cz = z * cs + (cs >> 1);
+                    if (c->region == -1) {
+                        continue;
+                    }
+                    if (cur != c->region && !(mask & (1 << c->region))) {
+                        continue;
+                    }
+                    if (!(u8)water_draw_edge((f32 *)&m, cam, (f32)cx, (f32)cz, dx, dz, rad)) {
+                        continue;
+                    }
+                    ob = c->objs;
+                    for (rp = c->rips; rp != NULL; rp = rp->next) {
+                        for (j = 0; j < LV_W(0x15C); j++) {
+                            if (((s32 *)(lv + 0x10C))[j] == rp->id) {
+                                j = LV_W(0x15C) + 1;
+                            }
+                        }
+                        if (j == LV_W(0x15C)) {
+                            if (water_draw_ripples((f32 *)&m, LV_W(0x108) + rp->id * 0xC0, cam, dx, dz) &&
+                                (u8)obj_anim_check_state(LV_W(0x108) + rp->id * 0xC0)) {
+                                (*(u8 **)(LV_W(0x108) + rp->id * 0xC0))[0x135] = 1;
+                                if (LV_W(0x15C) < 20) {
+                                    ((s32 *)(lv + 0x10C))[LV_W(0x15C)++] = rp->id;
+                                }
+                            } else {
+                                u8 *e;
+                                (*(u8 **)(LV_W(0x108) + rp->id * 0xC0))[0x135] = 0;
+                                if (LV_W(0x15C) < 20) {
+                                    e = *(u8 **)(LV_W(0x108) + rp->id * 0xC0);
+                                    if (__builtin_fabs(AF(e, 0x74) - AF(GP, 0x34)) < 90.0 ||
+                                        AH(e, 0x128) == 0) {
+                                        ((s32 *)(lv + 0x10C))[LV_W(0x15C)++] = rp->id;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    for (; ob != NULL; ob = ob->next) {
+                        o = OB(ob->id);
+                        if (AB(o, 0xCC) & 2) {
+                            continue;
+                        }
+                        if (AH(o, 0xC8) & 1) {
+                            if (water_draw_surface((f32 *)&m, o, cam, dx, dz) ||
+                                (*(u8 **)(o + 0x1C) != NULL && *(s32 *)(*(u8 **)(o + 0x1C) + 0x14) != 0 &&
+                                 (AH(o, 0xC8) & 2))) {
+                                if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 2)) {
+                                    obj_draw_billboard(o);
+                                }
+                                if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 8)) {
+                                    if (AW(GL, 0x100) < 15) {
+                                        ((s32 *)(GL + 0xC4))[(AW(GL, 0x100))++] = ob->id;
+                                    }
+                                }
+                                if (nvis < 200) {
+                                    vis[nvis++] = ob->id;
+                                    AB(o, 0xCC) |= 0xA;
+                                } else {
+                                    debug_printf("Too many objects on screen.\n");
+                                }
+                                if (*(u8 **)(o + 0x1C) != NULL) {
+                                    if (AH(o, 0xC8) & 0x400) {
+                                        trigger_flag_draw(o, 0, 0);
+                                    } else {
+                                        ((u16 *)(lv + 0x324))[LV_H(0x4B4)++] = ob->id;
+                                    }
+                                }
+                            } else if (*(u8 **)(o + 0x1C) != NULL && AH(AQ(o, 0x1C), 0) == 0x41) {
+                                ((u16 *)(lv + 0x324))[LV_H(0x4B4)++] = ob->id;
+                            }
+                        } else {
+                            if (AW(o, 0x10) != 0 && water_draw_surface((f32 *)&m, o, cam, dx, dz)) {
+                                AB(o, 0xCC) |= 8;
+                            }
+                            if (*(u8 **)(o + 0x1C) != NULL && water_draw_surface((f32 *)&m, o, cam, dx, dz)) {
+                                ((u16 *)(lv + 0x324))[LV_H(0x4B4)++] = ob->id;
+                                AB(o, 0xCC) |= 2;
+                            }
+                        }
+                    }
+                }
+            }
+            frame_timer_mark(0x01FF0000);
+            D_800A6F02 = nvis;
+            D_800A6F04 = 0;
+            first = 0;
+            if (AW(GP, 0xF4) == 2 && AW(GP, 0x48C) != 0) {
+                player_spawn_dust(D_800AF148);
+            }
+            for (i = 0; i < nvis; i++) {
+                u8 *p = (u8 *)((vis[i] * 0xD0) + LV_W(0xC));
+                if (*(u16 **)(p + 0x1C) == NULL || AH(AQ(p, 0x1C), 0) != 0x37) {
+                    obj_draw_animated(&g, p, lv, &first, vis[i]);
+                } else {
+                    AB(p, 0xCC) &= 0xFD;
+                }
+            }
+            frame_timer_mark(0x0200FF00);
+            if (LV_W(0x15C) != 0) {
+                GD_W(0xB7000000, 0x20000);
+                GD_W(0xBC000002, 0x80000080);
+                GD_W(0x03860010, &D_800A6F60[0]);
+                GD_W(0x03880010, &D_800A6F60[2]);
+                GD_W(0x038A0010, &D_800A6F60[4]);
+                GD_W(0x038C0010, &D_800A6F60[-1]);
+                for (k = 0; k < LV_W(0x15C); k++) {
+                    u8 *e = (u8 *)(LV_W(0x108) + ((s32 *)(lv + 0x10C))[k] * 0xC0);
+                    if ((*(u8 **)e)[0x135] != 0) {
+                        u8 *f = *(u8 **)(e + 0x90);
+                        u8 *h;
+                        if (f != NULL) {
+                            AB(f, 0xCC) |= 8;
+                        }
+                        h = *(u8 **)e;
+                        if (AB(h, 0x138) != 0) {
+                            if (AB(h, 0x138) == 0xFF) {
+                                char_draw(&g, h);
+                            } else {
+                                particle_add_simple(h, h);
+                            }
+                        }
+                    }
+                }
+                GD_W(0xBC000002, 0x80000080);
+                GD_W(0x03860010, &D_800A6F28[0]);
+                GD_W(0x03880010, &D_800A6F28[2]);
+                GD_W(0x038A0010, &D_800A6F28[4]);
+                GD_W(0x038C0010, &D_800A6F28[-1]);
+                GD_W(0xB6000000, 0x20000);
+            }
+            frame_timer_mark(0x01FF00FF);
+            if (first != 0) {
+                GdM pm;
+                pm = D_800E9B50_m;
+                pm.m[3][2] = -pm.m[3][2];
+                mtxf_mul(&pm, &D_800E9B90_m, &pm);
+                for (i = 0; i < nvis; i++) {
+                    u8 *t;
+                    u8 *md;
+                    o = OB(vis[i]);
+                    if ((*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0xC800)) ||
+                        (*(u16 **)(o + 0x1C) != NULL && AH(AQ(o, 0x1C), 0) == 0x32) || (*(u16 **)(o + 0x1C) != NULL && AH(AQ(o, 0x1C), 0) == 0x5A) ||
+                        (**(u16 **)(o + 8) & 0x2000)) {
+                        md = *(u8 **)(o + 8);
+                        if (md != NULL && AW(md, 0x10) != 0 && (t = *(u8 **)(o + 0x1C)) != NULL) {
+                            if (AH(t, 0) == 0x3F || AH(t, 0) == 0x5A) {
+                                if (AH(t, 0xC) != 0) {
+                                    particle_add_colored(o, AH(t, 8), AH(t, 0xC));
+                                }
+                            } else {
+                                particle_add_colored(o, AH(t, 8), 0x80);
+                            }
+                        } else {
+                            s32 kind = 0;
+                            s32 col;
+                            if (*(u8 **)(o + 0xC) != NULL) {
+                                u16 fl = *(u16 *)(*(u8 **)(o + 0xC) + 4);
+                                if (fl & 0x4000) {
+                                    kind = 1;
+                                } else if (fl & 0x8000) {
+                                    kind = 2;
+                                }
+                            }
+                            if (md != NULL && AW(md, 8) != 0) {
+                                u8 *tt = *(u8 **)(o + 0x1C);
+if (tt != NULL && (AH(tt, 0) == 0x60 || AH(tt, 0) == 0x4A)) { particle_add(AW(o, 4), AW(o, 0x18), AW(md, 8), o + 0x70, 0xD0, kind); }
+else if (tt != NULL && (AH(tt, 0) == 0x41 || AH(tt, 0) == 0x32)) { particle_add(AW(o, 4), AW(o, 0x18), AW(md, 8), o + 0x70, AH(tt, 8), kind); }
+else { particle_add(AW(o, 4), AW(o, 0x18), AW(md, 8), o + 0x70, 0x80, kind); }
+                            }
+                        }
+                    } else if (AP(o, 0x1C) != NULL &&
+                               (AW(AP(o, 0x1C), 0) == 0xB0021 || AW(AP(o, 0x1C), 0) == 0xB001A || AW(AP(o, 0x1C), 0) == 0xB0002)) {
+                        u8 *q;
+                        s32 id, cl;
+                        f32 sc[3];
+                        sc[0] = AF(o, 0xA0);
+                        if (sc[0] != 0.0f) {
+                            ((u16 *)&sc[0])[0] = ((((u16 *)&sc[0])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[0])[0] & 0x7F);
+                        }
+                        sc[1] = AF(o, 0xA4);
+                        if (sc[1] != 0.0f) {
+                            ((u16 *)&sc[1])[0] = ((((u16 *)&sc[1])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[1])[0] & 0x7F);
+                        }
+                        sc[2] = AF(o, 0xA8);
+                        if (sc[2] != 0.0f) {
+                            ((u16 *)&sc[2])[0] = ((((u16 *)&sc[2])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[2])[0] & 0x7F);
+                        }
+                        q = *(u8 **)(o + 0x1C);
+                        if (AH(q, 2) == 0x21) {
+                            particles_spawn_sprite(0x44, q[9] & 7, AB(GP, 0x34C), sc, &pm);
+                        } else {
+                            particles_spawn_sprite(0x3E, q[9] & 7, 0xFF, sc, &pm);
+                        }
+                    }
+                }
+            }
+            frame_timer_mark(0x0200FFFF);
+            obj_draw_all(&g, lv);
+            frame_timer_mark(0x014040FF);
+            particles_draw(&g);
+            particles_reset();
+            frame_timer_mark(0x02FFFF00);
+            first = 1;
+            for (i = 0; i < LV_H(0x4B4); i++) {
+                o = OB(((u16 *)(lv + 0x324))[i]);
+                AB(o, 0xCC) &= 0xFD;
+                if (*(u8 **)(*(u8 **)(o + 0x1C) + 0x14) != NULL && (AH(o, 0xC8) & 2)) {
+                    s32 *w;
+                    if (first != 0) {
+                        first = 0;
+                        GD_W(0xE7000000, 0);
+                        GD_W(0xFB000000, 0xB0);
+                    }
+                    w = *(s32 **)(*(u8 **)(o + 0x1C) + 0x14);
+                    obj_draw_model(&g, o, (f32 *)w[0], (void *)w[1], m.m, dx, dz);
+                }
+            }
+            if (first == 0) {
+                GD_W(0xB900031D, 0x553038);
+                GD_W(0xFC127E24, 0xFFFFF3F9);
+                GD_W(0xFB000000, -1);
+            }
+        }
+        hud_draw_all(&g, arg5, pl);
+        sfx_draw_debug(D_800D3720);
+        frame_timer_mark(0x01FF0000);
+        AB(pl, 0x2F4) &= 0xBF;
+        AB(lv, 0x611) = 0;
+        AB(lv, 0x610) = 0;
+        frame_timer_draw(&g);
+        pause_check_controller(&g, gfx, arg1);
+        return;
+    }
+    pause_check_controller(&g, gfx, arg1);
+}
 
 void camera_compute_lookat();
 void camera_follow_target();
