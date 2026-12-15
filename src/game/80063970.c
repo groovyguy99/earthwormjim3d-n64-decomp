@@ -8,7 +8,7 @@ extern void levobj_42_collider();
 
 extern void levobj_3D_npc_talk();
 
-extern void levobj_0B_level_controller();
+void levobj_0B_level_controller(u8 *, u8, s32, u8 *, u8 *);
 M2C_UNK cutscene_camera_update(void *, M2C_UNK *);                        /* extern */
 s32 timer_is_active();                                                    /* extern */
 M2C_UNK timer_start(s32, s16, s16);                                       /* extern */
