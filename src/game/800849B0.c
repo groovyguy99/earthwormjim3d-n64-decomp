@@ -51,33 +51,7 @@ M2C_UNK game_check_restart();                                             /* ext
 M2C_UNK view_update_matrices(void *, s32 *);                              /* extern */
 M2C_UNK rumble_stop_all(void *);                                          /* extern */
 M2C_UNK rumble_start_level(void *);                                       /* extern */
-M2C_UNK debug_menu_create(
-    M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
-    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *,
-    s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *, s32, void *,
-    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32,
-    s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, s32, s32, s32,
-    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32,
-    M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32,
-    s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32,
-    s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32,
-    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32,
-    s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32,
-    s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
-    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32,
-    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
-    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32,
-    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32,
-    s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32,
-    M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *,
-    s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32,
-    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *,
-    s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, u8 *, s32, s32,
-    s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32,
-    s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *,
-    s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32,
-    M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32,
-    M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32); /* extern */
+s32 debug_menu_create(void *, ...); /* extern */
 s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 M2C_UNK projectile_table_init();                                              /* extern */
 M2C_UNK hud_init();                                                           /* extern */
@@ -154,7 +128,7 @@ M2C_UNK osViSwapBuffer(s32 *);                                                  
 M2C_UNK osInitialize();                                                         /* extern */
 M2C_UNK memset(s32 *, M2C_UNK, s32);                                            /* extern */
 M2C_UNK srand(M2C_UNK);                                                         /* extern */
-M2C_UNK strcpy(s32, s32);                                                       /* extern */
+char *strcpy(char *, const char *);
 s32 __cmpdi2(s64, s64);
 u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);                                      /* extern */
 void idle_thread_main(s32 arg0);                                                /* static */
@@ -168,15 +142,15 @@ extern s32 D_80000324;
 extern M2C_UNK D_800A5FE0;
 extern M2C_UNK D_800A6834;
 extern s16 D_800A6F00;
-extern M2C_UNK D_800A6FF0;
+extern char *D_800A6FF0[];
 extern M2C_UNK D_800A6FF4;
-extern M2C_UNK D_800A6FF8;
+extern char *D_800A6FF8[];
 extern M2C_UNK D_800A6FFC;
-extern M2C_UNK D_800A7000;
+extern char *D_800A7000[];
 extern M2C_UNK D_800A7004;
 extern M2C_UNK D_800A700C;
 extern M2C_UNK D_800A7014;
-extern M2C_UNK D_800A7018;
+extern char *D_800A7018[];
 extern M2C_UNK D_800A701C;
 extern s16 D_800A87E8;
 extern s16 D_800A87EA;

@@ -69,7 +69,7 @@ M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                    
 f64 sqrt(f64); /* extern */
 void projectile_load_assets(void *arg0, u16 arg1);                                   /* static */
 void hud_draw_icon(Gfx **, s32, s32, u16, u8);
-void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
+void hud_draw_sprite(Gfx **, s32, s32, s32, f32, s32);
 void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16);                            /* static */
 void checkpoint_clear(s8 *arg0);                                                     /* static */
 s32 font_draw_string(void **arg0, void *arg1); /* static */
