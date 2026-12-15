@@ -80,7 +80,6 @@ void player_get_anim_state(s16 arg0);                                           
 void player_fire_weapon();                                                                                  /* static */
 f32 collision_test_sphere(f32, f32, f32 *, u8 *);
 u8 collision_ray_cast(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-u8 collision_gather_tris();
 extern u16 D_800A6E30;
 extern u8 D_800A6E40;
 extern u16 D_800A6E42;
@@ -1106,4 +1105,588 @@ end:
 
 INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1760);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", obj_physics_update);
+#define OP(o, t) (*(t *)((u8 *)pl + (o)))
+#define OPF(o) OP(o, f32)
+#define OPU8(f)                                                                                                        \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+#define OPD8(f)                                                                                                        \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+typedef struct {
+    u8 pad[0xC];
+    u16 c;
+    u16 e;
+    u8 pad2[4];
+    f32 ly;
+    s32 z;
+    u16 n;
+    u16 pad1;
+    u8 *objs[50];
+    CVec pos[50];
+    s16 kinds[50];
+    u8 flags[50];
+} OpuCL;
+void collision_resolve_obj();
+void collision_sweep();
+void collision_step_up();
+void collision_move_slide();
+void collision_move_sphere();
+void collision_find_floor();
+#define CRO ((void *(*)(CVec *, void *, f32, s32, s32))collision_resolve_obj)
+#define CSW ((u8(*)(OpuCL *, CVec *, void *, f32, void *, s32, u8 *, s32))collision_sweep)
+#define CMS ((u8(*)(f32, f32, f32))collision_move_slide)
+#define CMSP ((u8(*)(CVec *, f32, s32, void *, s32, s32))collision_move_sphere)
+#define CFF ((void (*)(CVec *, s32))collision_find_floor)
+#define PSA ((void (*)(void **))player_set_anim)
+s32 obj_physics_update(void **pl, f32 *nrm) {
+    CVec p;
+    CVec vel;
+    OpuCL cl;
+    CVec push;
+    CVec lp;
+    f32 m[16];
+    u8 haz;
+    u8 r;
+    f32 top;
+    f32 ly;
+    u8 *hang;
+    u8 trig;
+    u8 open;
+    u8 land;
+    u8 fall;
+    f32 dy;
+    f32 ox;
+    f32 oz;
+    s32 cnt;
+    s32 i;
+    u8 *o;
+    u8 *e;
+
+    push = *(CVec *)&D_800C1760;
+    OP(0x295, s8) = 0;
+    p.x = OPF(0x30);
+    hang = NULL;
+    trig = 0;
+    p.y = OPF(0x34);
+    open = 0;
+    land = 0;
+    p.z = OPF(0x38);
+    if (D_800E03E0 != 0) {
+        OP(0x329, s8) = 0;
+        OPF(0x2D8) = 0.0f;
+        OPF(0x34) = OPF(0x35C);
+        OPF(0x358) = p.x;
+        OPF(0x360) = p.z;
+        CFF(&p, 0);
+        nrm[0] = nrm[2] = 0.0f;
+        nrm[1] = 1.0f;
+        return 1;
+    }
+    OP(0x2E0, CVec) = OP(0x2D4, CVec);
+    if (OP(0x43C, u16) != 0) {
+        u8 *t = *(u8 **)((u8 *)D_800AF154 + 0xC) + (OP(0x43C, u16) * 0xD0 - 0xD0);
+        u8 *s = *(u8 **)(t + 0x10);
+        if (s != NULL && s[0xD3] == 1 &&
+            (*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14) != 0.0f ||
+             (*(s16 *)(s + 0xCA) >= 0 &&
+              (*(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 0x14) !=
+                   0.0f ||
+               *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38 + 0x14) !=
+                   0.0f)))) {
+            f32 sc;
+            OPU8(p.x);
+            OPU8(p.y);
+            OPU8(p.z);
+            memset(m, 0, 0x40);
+            sc = 1.0f / (*(f32 *)(t + 0x20) * *(f32 *)(t + 0x20));
+            m[0] = (*(f32 **)(t + 0x10))[0] * sc;
+            m[4] = (*(f32 **)(t + 0x10))[1] * sc;
+            m[8] = (*(f32 **)(t + 0x10))[2] * sc;
+            m[1] = (*(f32 **)(t + 0x10))[4] * sc;
+            m[5] = (*(f32 **)(t + 0x10))[5] * sc;
+            m[9] = (*(f32 **)(t + 0x10))[6] * sc;
+            m[2] = (*(f32 **)(t + 0x10))[8] * sc;
+            m[6] = (*(f32 **)(t + 0x10))[9] * sc;
+            m[10] = (*(f32 **)(t + 0x10))[10] * sc;
+            m[15] = 1.0f;
+            lp.x = p.x - *(f32 *)(t + 0xA0);
+            lp.y = p.y - *(f32 *)(t + 0xA4);
+            lp.z = p.z - *(f32 *)(t + 0xA8);
+            mtx_mul_vec3((f32 *)&lp, m, (f32 *)&lp);
+            mtx_mul_vec3((f32 *)&p, (f32 *)(t + 0x70), (f32 *)&lp);
+            if (!(s[0xCC] & 4)) {
+                sc = __builtin_fabsf(*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14));
+                lp.x = p.x - *(f32 *)(t + 0xA0);
+                lp.z = p.z - *(f32 *)(t + 0xA8);
+                if (__builtin_fabs(lp.x) + __builtin_fabs(lp.z) > 8.0) {
+                    p.x += lp.x * sc * 0.5f;
+                    p.z += lp.z * sc * 0.5f;
+                    OPF(0x424) = lp.x * sc / 8.0f;
+                    OPF(0x42C) = lp.z * sc / 8.0f;
+                }
+            }
+            OPD8(p.x);
+            OPD8(p.y);
+            OPD8(p.z);
+        }
+    }
+    if (nrm != NULL) {
+        nrm[0] = nrm[2] = 0.0f;
+        nrm[1] = 1.0f;
+    }
+    switch (OP(0x320, u32)) {
+        case 0:
+            break;
+        case 1:
+            p.z -= (p.z - OPF(0x324)) * 0.1f;
+            break;
+        case 2:
+            p.x -= (p.x - OPF(0x324)) * 0.1f;
+            break;
+    }
+    ox = p.x += OPF(0x444);
+    oz = p.z += OPF(0x44C);
+    dy = 4.0f;
+    vel = OP(0x2D4, CVec);
+    if (OP(0x2F0, s32) == 9) {
+        dy = 4.65f;
+    }
+    p.y += dy;
+    OPF(0x35C) += dy;
+    {
+    u8 *o = (u8 *)CRO(&p, (u8 *)pl + 0x358, 4.0f, 0, 1);
+    if (o != NULL) {
+        if (o[0x98] != 0) {
+            if ((o[0x99] == 2) | (o[0x99] == 4)) {
+                o[0x98] = 100;
+            }
+        }
+        if (D_800E0230 != 0) {
+            obj_hit_handler(o, -300, 8, 0);
+        } else if (OP(0x2F4, u8) & 1) {
+            PSA(pl);
+            OPF(0x30) = OPF(0x358);
+            OPF(0x34) = OPF(0x35C);
+            OPF(0x38) = OPF(0x360);
+        }
+    }
+    }
+    cl.z = 0;
+    r = CSW(&cl, &p, (u8 *)pl + 0x358, 4.0f, NULL, 1, &haz, 1);
+    OP(0x454, u8) = r;
+    if (cl.n != 0) {
+        collision_step_up(&p, pl);
+    }
+    OPF(0x298) = 0.0f;
+    if (r == 1 && haz == 0) {
+        OP(0x320, s32) = 0;
+    }
+    OP(0x43C, u16) = 0;
+    OP(0x440, u16) = 0;
+    OP(0x43E, u16) = 0;
+    OPF(0x444) = OPF(0x44C) = 0.0f;
+    p.y -= dy;
+    OP(0x358, CVec).y -= dy;
+    cl.c = cl.e = 0;
+    D_800A6E40 = D_800A6E40 == 0;
+    if (((struct { u8 pad[0x2F0]; s32 v; } *)pl)->v != 0xC) {
+        OPF(0x428) = 0.0f;
+        OPF(0x424) *= 0.8f;
+        OPF(0x42C) *= 0.8f;
+    }
+    if (cl.n != 0) {
+        OP(0x455, u8) = 0;
+        if (haz == 7) {
+            haz = 0;
+        }
+    } else if (haz == 7) {
+        if (OPF(0x2D8) > 0.0f) {
+            OP(0x455, s8) = -30;
+        } else {
+            OP(0x455, u8)++;
+        }
+        if (OP(0x455, s8) < 100) {
+            haz = 0;
+        }
+    }
+    if (OP(0x2F0, s32) != 0xC) {
+        OPF(0x430) *= 0.8f;
+        OPF(0x438) *= 0.8f;
+        OPF(0x434) *= 0.8f;
+    }
+    OP(0x30, CVec).x = p.x;
+    OP(0x30, CVec).y = p.y;
+    OP(0x30, CVec).z = p.z;
+    if (D_800A6EE8 != 0) {
+        D_800A6EE8--;
+    }
+    if (OPF(0x2D8) > 0.0f && CMS(p.x, p.y + 11.0f, p.z)) {
+        OPF(0x2D8) = 0.0f;
+    }
+    OP(0x329, s8) = 0;
+    cnt = 0;
+    if (cl.n != 0) {
+        land = 1;
+    }
+    fall = 0;
+    for (i = 0; i < cl.n; i++) {
+        CVec *n = &cl.pos[i];
+        s32 c0 = cnt;
+        o = cl.objs[i];
+        if (n->y > 0.6f && OPF(0x2D8) < 0.0f) {
+            land = 0;
+            OP(0x2D4, CVec).y = 0.0f;
+            if (D_800A6EE8 == 0) {
+                fall = 1;
+            }
+            *(CVec *)nrm = *n;
+            if (o != NULL) {
+                if (cl.n == 1) {
+                    if (__builtin_fabs(ox - p.x) + __builtin_fabs(oz - p.z) < 0.2f) {
+                        OPF(0x444) = ox - p.x;
+                        OPF(0x44C) = oz - p.z;
+                    }
+                }
+                if (*(s32 *)o != 0) {
+                    D_800E9C90 = (void *)(*(s32 *)o + 2);
+                    trig = 1;
+                }
+                trigger_check_collide(o, D_800AF154, 2);
+                if (*(void **)(o + 0x10) != NULL) {
+                    OP(0x43C, u16) = cl.kinds[i];
+                    cl.c = cl.kinds[i];
+                }
+                cl.e = cl.kinds[i];
+                OP(0x43E, u16) = cl.kinds[i];
+            } else {
+                open = 1;
+            }
+        } else {
+            if ((n->y < -0.5f) & (o != NULL)) {
+                if ((f32)(*(s16 *)(o + 0xB2) / 8) > p.y + 4.0f && OP(0x328, u8) != 0) {
+                    OPF(0x2D8) = 0.0f;
+                    goto setpush;
+                }
+            }
+            land &= -(s32)(cl.flags[i] != 2) & 0xFF;
+            if ((n->x != 0.0f || n->y != 0.0f || n->z != 0.0f) &&
+                (cl.objs[i] == NULL || (*(u16 *)(cl.objs[i] + 0xC8) & 4))) {
+            setpush:
+                push = *n;
+            }
+        }
+        if (o != NULL) {
+            u8 *k;
+            trigger_check_collide(o, D_800AF154, 1);
+            if (*(s32 *)(o + 0x1C) != 0) {
+                trigger_flag_check(o, &cl, 1);
+            }
+            k = *(u8 **)(o + 0xC);
+            if (k != NULL) {
+                switch (k[3]) {
+                    case 2:
+                    case 6:
+                        cnt++;
+                        break;
+                    case 0:
+                        switch (*(s16 *)(*(u8 **)(o + 0xC) + 8)) {
+                            case 3:
+                                break;
+                            case 8:
+                                haz = 7;
+                                break;
+                            case 6:
+                                player_set_state(3, pl);
+                                OP(0xC0, s8) = 1;
+                                OPF(0x30) -= (OPF(0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.1f;
+                                OPF(0x38) -= (OPF(0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.1f;
+                                break;
+                            case 7: {
+                                f32 d = *(f32 *)(o + 0x70) * OPF(0x2D4) + *(f32 *)(o + 0x78) * OPF(0x2DC);
+                                cnt++;
+                                if (d > 0.0f) {
+                                    if (__builtin_fabs(*(f32 *)(o + 0x70)) > 0.1f) {
+                                        OP(0x320, s32) = 1;
+                                    } else {
+                                        OP(0x320, s32) = 2;
+                                    }
+                                } else if (d < 0.0f) {
+                                    OP(0x320, s32) = 0;
+                                }
+                                switch (OP(0x320, u32)) {
+                                    case 0:
+                                        break;
+                                    case 1:
+                                        OPF(0x324) = *(f32 *)(o + 0xA8);
+                                        OPD8(OPF(0x324));
+                                        break;
+                                    case 2:
+                                        OPF(0x324) = *(f32 *)(o + 0xA0);
+                                        OPD8(OPF(0x324));
+                                        break;
+                                }
+                                break;
+                            }
+                            case 0x11:
+                                cnt++;
+                                if (__builtin_fabs(*(f32 *)(o + 0x70)) > 0.1f) {
+                                    OP(0x320, s32) = 1;
+                                } else {
+                                    OP(0x320, s32) = 2;
+                                }
+                                switch (OP(0x320, u32)) {
+                                                                        case 1:
+                                        OPF(0x324) = *(f32 *)(o + 0xA8);
+                                        OPD8(OPF(0x324));
+                                        break;
+                                    case 2:
+                                        OPF(0x324) = *(f32 *)(o + 0xA0);
+                                        OPD8(OPF(0x324));
+                                        break;
+                                }
+                                break;
+                            case 0xB: {
+                                f32 d = *(f32 *)(o + 0x70) * OPF(0x2D4) + *(f32 *)(o + 0x78) * OPF(0x2DC);
+                                cnt++;
+                                if (d > 0.0f) {
+                                    OP(0x320, s32) = 3;
+                                } else if (d < 0.0f) {
+                                    OP(0x320, s32) = 0;
+                                }
+                                break;
+                            }
+                            case 0xE:
+                                cnt++;
+                                OP(0x320, s32) = 3;
+                                break;
+                            case 0xF:
+                                cnt++;
+                                OP(0x320, s32) = 0;
+                                break;
+                            case 0xC: {
+                                f64 ax = __builtin_fabs(OPF(0x2D4));
+                                f64 az = __builtin_fabs(OPF(0x2DC));
+                                cnt++;
+                                OP(0x320, s32) = 3;
+                                if (az < ax) {
+                                    if (ax > 0.2f) {
+                                        OPF(0x324) = *(f32 *)(o + 0xA8);
+                                        OPD8(OPF(0x324));
+                                        OPF(0x438) -= (OPF(0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.02f;
+                                    }
+                                } else if (az > 0.2f) {
+                                    OPF(0x324) = *(f32 *)(o + 0xA0);
+                                    OPD8(OPF(0x324));
+                                    OPF(0x430) -= (OPF(0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.02f;
+                                }
+                                break;
+                            }
+                            case 0x13:
+                                OP(0x440, u16) = cl.kinds[i];
+                                break;
+                        }
+                        if (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x80) {
+                            if (p.y + 4.0f < (f32)(*(s16 *)(o + 0xB2) / 8)) {
+                                if (*(s32 *)o != 0) {
+                                    D_800E9C90 = (void *)(*(s32 *)o + 2);
+                                    trig = 1;
+                                }
+                                player_ledge_grab(pl, o);
+                                OP(0x43C, u16) = cl.kinds[i];
+                                OP(0x43E, u16) = cl.kinds[i];
+                            }
+                        }
+                        {
+                            u16 fl = *(u16 *)(*(u8 **)(o + 0xC) + 4);
+                            if (fl & 1) {
+                                cnt += cnt == c0;
+                            }
+                            if (fl & 4) {
+                                OP(0x43E, u16) = cl.kinds[i];
+                                cnt++;
+                                if (p.y + 3.0f < (f32) * (s16 *)(o + 0xB2)) {
+                                    if (*(s32 *)o != 0) {
+                                        D_800E9C90 = (void *)(*(s32 *)o + 2);
+                                        trig = 1;
+                                    }
+                                    if (OP(0x2F0, s32) != 9) {
+                                        hang = o;
+                                    }
+                                }
+                            }
+                        }
+                        {
+                            u8 h = (*(u8 **)(o + 0xC))[0x18];
+                            if (h != 0 && OP(0x318, s32) == 0) {
+                                haz = h;
+                            }
+                        }
+                        break;
+                    case 5: {
+                        f32 iw = 1.0f / *(f32 *)(o + 0x20);
+                        f32 cx = *(f32 *)(o + 0xA0) / 8.0f;
+                        f32 cy = *(f32 *)(o + 0xA4) / 8.0f;
+                        f32 f;
+                        iw = iw * iw;
+                        f = *(f32 *)(o + 0x70) * iw * (p.x - cx) + *(f32 *)(o + 0x74) * iw * (p.y - cy) +
+                            *(f32 *)(o + 0x78) * iw * (p.z - *(f32 *)(o + 0xA8) / 8.0f);
+                        f = (f - (f32)(*(s16 *)(*(u8 **)(o + 8) + 0x20) / 8)) /
+                            (f32)((*(s16 *)(*(u8 **)(o + 8) + 0x26) - *(s16 *)(*(u8 **)(o + 8) + 0x20)) / 8);
+                        f = (f * (f32)(*(s16 *)(*(u8 **)(o + 0xC) + 0xA) - *(s16 *)(*(u8 **)(o + 0xC) + 8)) +
+                             (f32) * (s16 *)(*(u8 **)(o + 0xC) + 8)) /
+                            100.0f;
+                        OPF(0x430) += *(f32 *)(o + 0x70) * f;
+                        if (*(f32 *)(o + 0x74) > 0.0f) {
+                            if (OPF(0x2D8) == 0.0f) {
+                                OPF(0x34) += 1.125f;
+                            }
+                            ((void (*)(void **))player_start_slide)(pl);
+                        }
+                        OPF(0x2D8) += *(f32 *)(o + 0x74) * f * 2.25f;
+                        OPF(0x438) += *(f32 *)(o + 0x78) * f;
+                        if (__builtin_fabs(OPF(0x430)) > 3.0) {
+                            OPF(0x430) *= 0.8f;
+                        }
+                        if (__builtin_fabs(OPF(0x438)) > 3.0) {
+                            OPF(0x438) *= 0.8f;
+                        }
+                        break;
+                    }
+                    case 4:
+                        if (!((*(u8 **)(o + 0xC))[2] & 1) && D_800E03E2 == 0) {
+                            collision_handle_hazard(o);
+                        }
+                        break;
+                }
+            }
+            if ((*(u16 *)(o + 0xC8) & 4) && !(o[0xCC] & 1)) {
+                f32 d = n->x * OPF(0x2A8) + n->z * OPF(0x2B0);
+                if (d < -0.99f) {
+                    OP(0x329, s8) = 1;
+                }
+                if (d < -0.6f) {
+                    top = *(s16 *)(o + 0xB8);
+                    OPD8(top);
+                    if (top - 9.0f < p.y && p.y < top - 0.5f) {
+                        player_swing_update(pl, o, n);
+                    }
+                }
+                if ((OP(0x2F0, s32) == 0x10) & (d < -0.8f)) {
+                    player_end_jump(pl);
+                }
+            }
+            e = *(u8 **)(o + 0x10);
+            if (e != NULL && (e[0xCC] & 8)) {
+                s32 st = OP(0x2F0, s32);
+                u8 *s;
+                CVec dv;
+                if ((u32)(st - 1) >= 2 && ((st != 4) & (st != 0xD)) && st != 5 &&
+                    p.y + 10.0f < (f32) * (s16 *)(o + 0xB8)) {
+                    OP(0x329, s8) = 0;
+                }
+                s = *(u8 **)(o + 0x10);
+                dv = *(CVec *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38);
+                dv.x -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38);
+                dv.y -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 4);
+                dv.z -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 8);
+                ((void (*)(CVec *))vec3_normalize)(&dv);
+                *(f32 *)(s + 0x80) += (dv.x * vel.x + dv.y * vel.y + dv.z * vel.z) * 0.003f;
+            }
+        }
+        if (cl.flags[i] == 3 && (o == NULL || *(u8 **)(o + 0xC) == NULL || !(*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x1000))) {
+            ly = cl.ly;
+            OPD8(ly);
+            if (ly - 9.0f < p.y && p.y < ly + 0.5f && OPF(0x2D8) < 0.0f) {
+                CVec dv;
+                dv = OP(0x2A8, CVec);
+                dv.y = 0.0f;
+                ((void (*)(CVec *))vec3_normalize)(&dv);
+                if (n->x * dv.x + n->z * dv.z < -0.6f) {
+                    player_climb_update(pl, *(s32 *)&ly, n);
+                }
+            }
+        }
+    }
+    if (fall != 0 && haz != 7 && D_800DFDE0 == 1) {
+        player_state_update(pl);
+        player_start_land(pl);
+    }
+    if (haz != 0 && (OP(0x318, s32) == 0 || ((haz == 3) | (haz == 7)))) {
+        switch (haz) {
+            case 2:
+                player_collect_item(pl, -100);
+                break;
+            case 1:
+            case 3:
+                if (((u8(*)(void **, s16))player_collect_item)(pl, -25)) {
+                    ((void (*)(void **, f32, f32, f32, s32))player_drown)(pl, 0.0f, 1.8f, 0.0f, 0);
+                }
+                break;
+            case 4:
+                if (((u8(*)(void **, s16))player_collect_item)(pl, -10)) {
+                    ((void (*)(void **, f32, f32, f32))player_play_sfx)(pl, 0.0f, 4.0f, 0.0f);
+                }
+                break;
+            case 7:
+                if (*(s32 *)((u8 *)D_800AF148 + 0xF4) != 2) {
+                    player_set_state(6, pl);
+                    OP(0x2F6, s16) = 0xE;
+                    player_get_state(0xE, pl);
+                }
+                D_800E0534 = 3;
+                sfx_play_at(&D_800D3720, 0x7A, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                *(s32 *)((u8 *)D_800AF148 + 0xF4) = 4;
+                break;
+        }
+    }
+    if (land != 0 && (push.x != 0.0f || push.z != 0.0f) && OP(0x2F0, s32) != 0xD) {
+        if (push.y > 0.0f) {
+            if (OP(0xC8, u16) >= 2) if (OP(0xC8, u16) != 4) {
+                D_800A6EE8 = 0xA;
+                player_start_fall(pl, (f32 *)&push);
+                OPF(0x2D4) *= 0.7f;
+                OPF(0x2DC) *= 0.7f;
+            }
+            OPF(0x430) += push.x * 0.2f;
+            OPF(0x438) += push.z * 0.2f;
+        }
+    } else if (D_800A6EE8 == 0) {
+        player_start_land(pl);
+    }
+    if ((OP(0x2F4, u8) & 1) && (cnt < cl.n || cl.n == 0)) {
+        PSA(pl);
+        OPF(0x30) = OPF(0x358);
+        OPF(0x34) = OPF(0x35C);
+        OPF(0x38) = OPF(0x360);
+    } else if (hang != NULL && cnt == cl.n) {
+        OPF(0x358) = OPF(0x30);
+        OPF(0x35C) = OPF(0x34);
+        OPF(0x360) = OPF(0x38);
+        player_ledge_hang(pl, hang);
+        p.x = OPF(0x30);
+        p.y = OPF(0x34) + 4.0f;
+        p.z = OPF(0x38);
+        if (CMSP(&p, 4.0f, 0, NULL, 1, 0)) {
+            PSA(pl);
+            OPF(0x30) = OPF(0x358);
+            OPF(0x34) = OPF(0x35C);
+            OPF(0x38) = OPF(0x360);
+        }
+        p.y -= 4.0f;
+    }
+    if (open == 0) {
+        OP(0x454, u8) = 0;
+    }
+    D_800E9C98 = 0;
+    CFF(&p, (!trig && open) || OPF(0x298) > 0.0f);
+    if (OPF(0x2D8) + OPF(0x428) <= -6.0f) {
+        OPF(0x2D8) = -6.0f - OPF(0x428);
+    }
+    OPF(0x358) = OPF(0x30);
+    OPF(0x35C) = OPF(0x34);
+    OPF(0x360) = OPF(0x38);
+    return cl.n != 0;
+}
