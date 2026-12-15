@@ -335,7 +335,266 @@ void projectile_spawn_spark(u8 **o, s16 w) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_fire);
+typedef struct {
+    s32 kind;
+    s32 id;
+    u16 life;
+    u8 pA[0xA];
+    f32 speed;
+    u8 p18[8];
+} PfType;
+typedef struct {
+    f32 x, y, z;
+} PfV3;
+#define PL ((u8 *)D_800AF148)
+#define ENT(i) (*(u8 **)((u8 *)D_800AF154 + 0x108) + ((s32 *)((u8 *)D_800AF154 + 0x10C))[i] * 0xC0)
+void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add, u16 snd) {
+    f32 v[3];
+    f32 d[3];
+    f32 q[3];
+    f32 r[3];
+    f32 sc;
+    PfType *t;
+    u8 *o;
+    u8 *o2;
+    s32 j;
+    s32 i;
+
+    sc = 1.0f;
+    t = (PfType *)((u8 *)&D_800E7478 + (type << 5));
+    switch (t->kind) {
+        case 0:
+            if (owner == -2) {
+                f32 k;
+                d[0] = *(f32 *)(PL + 0x30) - pos[0] + rand_signed_float() * 3.0f;
+                d[1] = *(f32 *)(PL + 0x34) + 5.0f - pos[1] + rand_signed_float() * 3.0f;
+                d[2] = *(f32 *)(PL + 0x38) - pos[2] + rand_signed_float() * 3.0f;
+                k = (f32)__builtin_fsqrt((f64)(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])) / t->speed;
+                d[0] += *(f32 *)(PL + 0x2D4) * k;
+                d[2] += *(f32 *)(PL + 0x2DC) * k;
+                vec3_normalize(d);
+                *(PfV3 *)dir = *(PfV3 *)d;
+            }
+            if (type == 0x18) {
+                sc = 3.0f;
+            }
+            if (type != 2) {
+                if (type == 0) {
+                    sc = 1.0f;
+                    obj_spawn(0x07450071, 3, pos, 5.0f, NULL, 0);
+                }
+            } else {
+                sc = 0.01f;
+            }
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            if (type == 0xC) {
+                sc = 2.0f;
+            } else if (type == 5) {
+                sc = 0.5f;
+            }
+            if (t->id == -1) {
+                break;
+            }
+            o = obj_spawn(t->id, t->life == 0 ? 0 : t->life + (rand_byte() & 0x1F), pos, sc, v, owner);
+            projectile_load_assets(o, snd);
+            *(u16 *)(o + 0x5A) = type;
+            *(u16 *)(o + 0x5C) = tag;
+            if (type == 0xC) {
+                for (i = 0; i < 2; i++) {
+                    v[0] = dir[0] * 0.3f + rand_signed_float() * 0.4f;
+                    v[1] = dir[1] * 0.3f + rand_signed_float() * 0.4f + 0.4f;
+                    v[2] = dir[2] * 0.3f + rand_signed_float() * 0.4f;
+                    obj_spawn(0x6D006C, (rand_byte() & 0xF) + 0x1E, pos, 0.75f, v, 0);
+                }
+            } else if (type == 0xE) {
+                *(PfV3 *)q = *(PfV3 *)pos;
+                q[0] += dir[0] * 2.5f;
+                q[1] += dir[1] * 2.5f;
+                q[2] += dir[2] * 2.5f;
+                mtxf_look_dir((u8 *)obj_spawn(0x0CE40418, 1, q, rand_signed_float() * 0.6f + 2.5f, NULL, 0) + 4, dir);
+                *(PfV3 *)v = *(PfV3 *)dir;
+                v[1] = 0.2f;
+                v[0] *= 0.3f;
+                v[2] *= 0.3f;
+                o2 = obj_spawn(0x08AD04B0, 0x14, pos, 3.0f, v, 0);
+                if (o2 != NULL) {
+                    *(u16 *)(o2 + 0x5C) = 1;
+                }
+            }
+            break;
+        case 1:
+            if (!(D_800A8594 & 3)) {
+                *(PfV3 *)d = *(PfV3 *)pos;
+                d[0] -= dir[0] * 1.5f;
+                d[1] -= dir[1] * 1.5f;
+                d[2] -= dir[2] * 1.5f;
+                v[0] = rand_signed_float() * 0.3f;
+                v[2] = rand_signed_float() * 0.3f;
+                v[1] = rand_signed_float() * 0.3f + 0.7f;
+                obj_spawn(0x04050805, 0x1E, d, 0.5f, v, -1);
+            }
+            D_800A8594++;
+            *(PfV3 *)q = *(PfV3 *)pos;
+            q[0] += dir[0] * 2.5f;
+            q[1] += dir[1] * 2.5f;
+            q[2] += dir[2] * 2.5f;
+            mtxf_look_dir((u8 *)obj_spawn(0x0CE40418, 1, q, rand_signed_float() * 0.6f + 2.5f, NULL, 0) + 4, dir);
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            if ((s16)tag == -2) {
+                if (owner != -1 && !(owner & 0x1000)) {
+                    projectile_update(pos, v, *(u8 **)((u8 *)D_800AF154 + 0x108) + owner * 0xC0, (s16)type);
+                } else {
+                    projectile_update(pos, v, NULL, 0);
+                }
+                break;
+            }
+            o = obj_spawn(0x200094, t->life, pos, sc, v, owner);
+            if (o == NULL) {
+                break;
+            }
+            projectile_load_assets(o, snd);
+            *(u16 *)(o + 0x5A) = type;
+            *(u16 *)(o + 0x5C) = tag;
+            break;
+        case 2:
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            v[2] += ((rand_byte() & 0xF) - 7) * 0.02f;
+            v[1] += ((rand_byte() & 0xF) - 7) * 0.02f;
+            v[0] += ((rand_byte() & 0xF) - 7) * 0.02f;
+            if (t->id != -1) {
+                pos[1] -= 0.4f;
+                o = obj_spawn(t->id, t->life, pos, sc, v, owner);
+                projectile_load_assets(o, snd);
+                *(u16 *)(o + 0x5A) = type;
+                *(u16 *)(o + 0x5C) = tag;
+            }
+            for (j = 0; j < *(s32 *)((u8 *)D_800AF154 + 0x15C); j++) {
+                q[0] = *(f32 *)(*(u8 **)ENT(j) + 0x70) - *(f32 *)(PL + 0x30);
+                q[1] = *(f32 *)(*(u8 **)ENT(j) + 0x74) - *(f32 *)(PL + 0x34);
+                q[2] = *(f32 *)(*(u8 **)ENT(j) + 0x78) - *(f32 *)(PL + 0x38);
+                if (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] < 324.0f) {
+                    vec3_normalize(q);
+                    if (q[0] * *(f32 *)(PL + 0) + q[2] * *(f32 *)(PL + 8) > 0.9f) {
+                        char_anim_play(5, *(s32 *)ENT(j));
+                        obj_hit_handler(ENT(j), -0xA, (s16)type, 0);
+                    }
+                }
+            }
+            break;
+        case 8:
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            v[0] += add.x;
+            v[1] += add.y;
+            v[2] += add.z;
+            v[1] += 1.8f;
+            if (t->id != -1) {
+                o = obj_spawn(t->id, t->life, pos, 1.5f, v, owner);
+                projectile_load_assets(o, snd);
+                *(u16 *)(o + 0x5A) = type;
+            }
+            break;
+        case 3:
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            if (owner == -2) {
+                f32 dx = pos[0] - *(f32 *)(PL + 0x30);
+                f32 dz = pos[2] - *(f32 *)(PL + 0x38);
+                f32 k = (f32)__builtin_fsqrt((f64)(dx * dx + dz * dz)) / 22.0f;
+                v[0] *= k;
+                v[2] *= k;
+            }
+            v[0] += add.x;
+            v[1] += add.y;
+            v[2] += add.z;
+            v[1] += 1.8f;
+            if (t->id != -1) {
+                o = obj_spawn(t->id, t->life, pos, 1.5f, v, owner);
+                projectile_load_assets(o, snd);
+                *(u16 *)(o + 0x5A) = type;
+                *(u16 *)(o + 0x5C) = tag;
+            }
+            break;
+        case 4:
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            v[0] += add.x;
+            v[1] += add.y;
+            v[2] += add.z;
+            v[1] += 1.8f;
+            if (t->id != -1) {
+                for (i = 0; i < 5; i++) {
+                    o = obj_spawn(t->id, t->life, pos, rand_signed_float() * 0.4f + 1.0f, v, owner);
+                    v[1] += rand_signed_float() * 0.1f;
+                    projectile_load_assets(o, snd);
+                    *(u16 *)(o + 0x5A) = type;
+                    *(u16 *)(o + 0x5C) = tag;
+                }
+            }
+            break;
+        case 6:
+            if (type == 0xF) {
+                sc = 2.5f;
+                for (i = 0; i < 10; i++) {
+                    v[0] = dir[0] * 0.3f + rand_signed_float() * 0.4f;
+                    v[1] = dir[1] * 0.3f + rand_signed_float() * 0.4f + 0.4f;
+                    v[2] = dir[2] * 0.3f + rand_signed_float() * 0.4f;
+                    obj_spawn((((rand_byte() & 3) + 0x46) << 0x15) | 0x500C1, (rand_byte() & 0xF) + 0x1E, pos, 1.5f, v, 0);
+                }
+            } else {
+                *(PfV3 *)r = *(PfV3 *)pos;
+                r[0] += dir[0] * 2.5f;
+                r[1] += dir[1] * 2.5f;
+                r[2] += dir[2] * 2.5f;
+                mtxf_look_dir((u8 *)obj_spawn(0x0CE40418, 1, r, rand_signed_float() * 0.6f + 2.5f, NULL, 0) + 4, dir);
+            }
+            *(PfV3 *)v = *(PfV3 *)dir;
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            if (t->id != -1) {
+                o = obj_spawn(t->id, t->life, pos, sc, v, owner);
+                *(u16 *)(o + 0x5A) = type;
+                *(u16 *)(o + 0x5C) = tag;
+            }
+            break;
+        case 7:
+            *(PfV3 *)v = *(PfV3 *)dir;
+            if (type == 0xA) {
+                sc = 2.0f;
+            }
+            v[0] *= t->speed;
+            v[1] *= t->speed;
+            v[2] *= t->speed;
+            if (type == 0xA) {
+                v[0] *= 0.5f;
+                v[1] *= 0.5f;
+                v[2] *= 0.5f;
+            }
+            if (t->id != -1) {
+                o = obj_spawn(t->id, t->life == 0 ? 0 : t->life + (rand_byte() & 0x1F), pos, sc, v, owner);
+                projectile_load_assets(o, snd);
+                *(u16 *)(o + 0x5A) = type;
+                *(u16 *)(o + 0x5C) = tag;
+            }
+            break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_load_assets);
 
