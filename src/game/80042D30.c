@@ -812,7 +812,7 @@ s32 obj_track_target(u8 *o, u8 *lv) {
     return d > -3.732f ? 16 : 17;
 }
 
-inline s32 player_health_sfx(void) {
+inline u16 player_health_sfx(void) {
     u8 *pl = (u8 *)D_800AF148;
     if (pl[0x5B0] != 0) {
         return 0x2885;
@@ -830,16 +830,15 @@ inline s32 player_health_sfx(void) {
     }
 }
 
-inline s32 player_weapon_sfx(void) {
+inline u16 player_weapon_sfx(void) {
     u8 *w = *(u8 **)((u8 *)D_800AF148 + 0x48C);
     if (w == NULL) {
         return 0;
     }
-    w = *(u8 **)(w + 4);
-    if (w == NULL) {
+    if (*(u8 **)(w + 4) == NULL) {
         return 0;
     }
-    switch (*(u16 *)(w + 0x9A)) {
+    switch (*(u16 *)(*(u8 **)(w + 4) + 0x9A)) {
         case 0x63:
             return 0x2817;
         case 0x61:
@@ -943,7 +942,150 @@ inline void hud_draw_counter(void *g, u8 *w, f32 t) {
                                                           (s32)(207.0f - (x * cx + z * cz)), 0x2893, 0xFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw);
+#define HPL ((u8 *)D_800AF148)
+#define HG ((u8 *)D_800AF154)
+#define HWC (*(u8 **)(w + 0x48C))
+void hud_draw(Gfx **g, HudLerpS *h, u8 *w) {
+    s32 i;
+    f32 t;
+    u8 show;
+    HudLerpE *e;
+    s32 o;
+    s32 k;
+
+    for (i = 0; i < 0xC; i++) {
+        e = &h->e[i];
+        show = 0;
+        if (e->e & 2) {
+            show = (e->e >> 2) & 1;
+        } else if (e->e & 1) {
+            show = 1;
+            e->c++;
+        }
+        if (show && *(u16 *)&e->d != 0 && *(u16 *)&e->c >= *(u16 *)&e->d) {
+            e->e &= 0xFE;
+        }
+        e->e &= 0xFD;
+        if (show) {
+            if (e->a > 0.0f) {
+                e->a -= e->b;
+                if (e->a < 0.0f) {
+                    e->a = 0.0f;
+                }
+            }
+        } else {
+            if (e->a < 1.0f) {
+                e->a += e->b;
+                if (e->a > 1.0f) {
+                    e->a = 1.0f;
+                }
+            }
+        }
+        if (e->a < 1.0f) {
+            t = e->a * e->a;
+            switch (i) {
+                case 10: {
+                    s32 y;
+                    if (*(s32 *)(w + 0xF4) == 2) {
+                        Gfx *p = *g;
+                        *g = p + 1;
+                        p->words.w0 = 0xFB000000;
+                        p->words.w1 = -1;
+                        hud_draw_sprite((void **)g, 0x1E, (s32)((t * 40.0f + 183.0f) - 5.0f), 0x2815, 1.0f, -1);
+                        y = (s32)((t * 40.0f + 215.0f) - 5.0f);
+                        text_draw(g, 0.63f, 1.0f, 0x8028, y, "x%d", HWC[0xDFE]);
+                        hud_draw_sprite((void **)g, 0x8118, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2489, 0.9f,
+                                        *(s32 *)(HG + 0x25C) & 7);
+                        text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", HWC[0xDFC]);
+                    } else {
+                        hud_draw_ammo((void **)g, *(u16 *)(HPL + 0x27E), 0x1E, (s32)((t * 40.0f + 183.0f) - 5.0f));
+                        y = (s32)((t * 40.0f + 215.0f) - 5.0f);
+                        text_draw(g, 0.63f, 1.0f, 0x8028, y, "x%d", (o = *(s32 *)(w + 0x27C) * 0x18, *(s32 *)(w + o + 0x104)));
+                        hud_draw_sprite((void **)g, 0x8118, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2487, 0.9f,
+                                        *(s32 *)(HG + 0x25C) & 7);
+                        text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", *(s32 *)(HG + 0x260));
+                    }
+                    hud_draw_sprite((void **)g, 0x8078, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2404, 0.9f,
+                                    *(s32 *)(HG + 0x25C) & 7);
+                    text_draw(g, 0.63f, 1.0f, 0x8078, (s32)((t * 40.0f + 215.0f) - 5.0f), "%d%%", *(s32 *)(w + 0xFC));
+                    hud_draw_icon(g, 0x80C8, (s32)((t * 40.0f + 175.0f) - 5.0f), player_health_sfx(), 0xFF);
+                    text_draw(g, 0.63f, 1.0f, 0x80C8, (s32)((t * 40.0f + 215.0f) - 5.0f), "x%d", *(s32 *)(w + 0x100));
+                    break;
+                }
+                case 0:
+                    hud_draw_icon(g, 0xBE, (s32)(18.0f - t * 50.0f), 0x2888, 0xFF);
+                    hud_draw_score(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", *(s32 *)(HG + 0x260),
+                                   *(s32 *)(HG + 0x264));
+                    break;
+                case 1:
+                    hud_draw_icon(g, 0xBE, (s32)(18.0f - t * 50.0f), 0x2889, 0xFF);
+                    hud_draw_score(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", *(s32 *)(HG + 0x260),
+                                   *(s32 *)(HG + 0x264));
+                    break;
+                case 11: {
+                    if (HPL[0x5CD] != 0) {
+                        hud_draw_icon(g, 0x8116, (s32)(25.0f - t * 60.0f), player_health_sfx(), 0xFF);
+                    } else {
+                        hud_draw_icon(g, 0x8028, (s32)(25.0f - t * 60.0f), player_health_sfx(), 0xFF);
+                    }
+                    hud_draw_score(g, 0.7f, 1.0f, 0x8028, (s32)(58.0f - t * 60.0f), "%d", HWC[0xDFC]);
+                    hud_draw_score(g, 0.7f, 1.0f, 0x3C, (s32)(30.0f - t * 40.0f), "%d%%%%", *(s32 *)(w + 0xFC));
+                    k = player_weapon_sfx();
+                    if (k != 0) {
+                        if (HPL[0x5CD] != 0) {
+                            hud_draw_icon(g, 0x8028, (s32)(25.0f - t * 60.0f), k, 0xFF);
+                        } else {
+                            hud_draw_icon(g, 0x8116, (s32)(25.0f - t * 60.0f), k, 0xFF);
+                        }
+                        hud_draw_score(g, 0.7f, 1.0f, 0x8116, (s32)(58.0f - t * 60.0f), "%d", HWC[0xE48]);
+                    }
+                    for (k = 0; k < HWC[0xDFE]; k++) {
+                        hud_draw_sprite((void **)g, k * 0xF + 0x1E, (s32)(t * 40.0f + 200.0f), 0x2815, 1.0f, -1);
+                    }
+                    for (k = 0; k < HWC[0xDFD]; k++) {
+                        hud_draw_sprite((void **)g, k * 0xF + 0x1E, 0xAA, 0x28A4, 1.0f, -1);
+                    }
+                    for (k = 0; k < HWC[0xE4A]; k++) {
+                        hud_draw_sprite((void **)g, 0xF5, k * 0xF + 0x1E, 0x2815, 0.6f, -1);
+                    }
+                    hud_draw_counter(g, w, t);
+                    break;
+                }
+                case 2:
+                    hud_draw_icon(g, 0x32, 0x2F, 0x2880, (u32)(255.0f - t * 255.0f));
+                    break;
+                case 3:
+                    hud_draw_icon(g, (s32)(22.0f - t * 80.0f), 0x16, player_health_sfx(), 0xFF);
+                    break;
+                case 4:
+                    hud_draw_score(g, 0.63f, 1.0f, 0x3C, (s32)(22.0f - t * 60.0f), "x%d", *(s32 *)(w + 0x100));
+                    if (!(*(u32 *)(HPL + 0x318) & 1)) {
+                        hud_draw_score(g, *(u32 *)(HPL + 0x318) * 0.01f + 0.63f, 1.0f, 0x3C, (s32)(38.0f - t * 60.0f),
+                                       "%d%%%%", *(s32 *)(w + 0xFC));
+                    }
+                    break;
+                case 5:
+                    hud_draw_score(g, 0.63f, 1.0f, 0x47, (s32)(t * 40.0f + 197.0f), "x%d",
+                                   (o = *(s32 *)(w + 0x27C) * 0x18, *(s32 *)(w + o + 0x104)));
+                    break;
+                case 6:
+                    timer_draw((void **)g, 0x9B, (s32)(20.0f - t * 30.0f));
+                    break;
+                case 7:
+                    if (*(s16 *)((u8 *)h + 0x12B0) > 0) {
+                        hud_draw_icon(g, (s32)(t * 60.0f + 250.0f), 0xB4, *(s16 *)((u8 *)h + 0x12B0), 0xFF);
+                    }
+                    break;
+                case 8:
+                    hud_draw_ammo((void **)g, *(u16 *)(HPL + 0x27E), (s32)(27.0f - t * 50.0f), 0xBE);
+                    break;
+                case 9:
+                    hud_draw_ammo((void **)g, *(u16 *)(HPL + 0x282), 0x1B, (s32)(t * 50.0f + 190.0f));
+                    break;
+            }
+        }
+    }
+}
 
 s32 hud_stub(void) {
     return 0;

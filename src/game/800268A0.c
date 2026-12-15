@@ -19,7 +19,10 @@ M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *);                           
 M2C_UNK rumble_stop_all(void *, void *);                                                        /* extern */
 M2C_UNK level_get_hazard(s32, M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
-M2C_UNK projectile_fire(s16, s16, f32 *, f32 *, s32, f32, f32, f32, s32);                       /* extern */
+typedef struct {
+    f32 x, y, z;
+} PuV;
+M2C_UNK projectile_fire(s16, s16, f32 *, f32 *, s32, PuV, s32);                       /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
 s32 player_collect_item(void **, s16);                                                          /* extern */
 M2C_UNK player_start_fall(void **, f32 *);                                                      /* extern */
