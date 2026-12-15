@@ -3,8 +3,8 @@
 #include "m2c_macros.h"
 M2C_UNK char_draw(void **, s32);                               /* extern */
 M2C_UNK obj_display_animating(void **, s32, u8);               /* extern */
-M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *);  /* extern */
-M2C_UNK qsort(M2C_UNK *, u16, M2C_UNK, s32 (*)(f32 *, f32 *)); /* extern */
+void mtxf_mul(void *, void *, void *);
+void qsort(void *, u16, s32, s32 (*)(f32 *, f32 *)); /* extern */
 extern M2C_UNK D_800A6F58;
 extern M2C_UNK D_800A6F60;
 extern M2C_UNK D_800AED24;
