@@ -67,7 +67,37 @@ extern u32 D_800D21DC; /* saved DMEM word 1 */
 extern u32 D_800D21E0; /* saved DMEM word 2 */
 extern u32 D_800D21E4; /* saved DMEM word 3 */
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009F070", __rmonGetGRegisters);
+s32 __rmonGetGRegisters(KKHeader *req) {
+    register KKObjectRequest *request = (KKObjectRequest *)req;
+    KKGregsRequest reply;
+
+    reply.tid = request->object;
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    if (request->header.method == 0) {
+        RmonThread *tptr = __rmonFindThread(request->object);
+        u64 *tcbregptr;
+        register s32 i;
+
+        if (tptr == NULL) {
+            return -2;
+        }
+        for (i = 1, tcbregptr = tptr->gregs; i < 26; i++, tcbregptr++) {
+            reply.gregs[i] = *tcbregptr;
+        }
+        for (i = 28, tcbregptr = &tptr->gp; i < 34; i++, tcbregptr++) {
+            reply.gregs[i] = *tcbregptr;
+        }
+        reply.gregs[34] = tptr->cause;
+        reply.gregs[35] = tptr->pc;
+        reply.gregs[36] = tptr->sr;
+        reply.gregs[0] = 0;
+    } else {
+        return -2;
+    }
+    __rmonSendHeader(&reply.header, sizeof(reply), 1);
+    return 0;
+}
 
 s32 __rmonSetGRegisters(KKHeader *req) {
     KKGregsRequest *request = (KKGregsRequest *)req;
