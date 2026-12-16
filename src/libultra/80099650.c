@@ -1,6 +1,107 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80099650", osInitialize);
+typedef struct { u32 i1, i2, i3, i4; } OsiVec;
+extern OsiVec __osException_v[] __asm__("__osException");
+extern u32 D_80099A60[];
+extern u64 D_800B0A60;
+extern s32 D_800B0A68;
+extern u32 D_800D27B4;
+extern s32 D_80000300;
+extern s32 D_8000030C;
+extern u8 D_8000031C[];
+u32 __osGetSR(void);
+void __osSetSR(u32);
+void __osSetFpcCsr(u32);
+s32 __osSiRawReadIo(u32, u32 *);
+s32 __osSiRawWriteIo(u32, u32);
+void osWritebackDCache(void *, s32);
+void osInvalICache(void *, s32);
+void __osPiDomainInit(void);
+void osUnmapTLBAll(void);
+void osMapTLBRdb(void);
+u32 __osGetCause(void);
+void bzero(void *, s32);
+
+void osInitialize(void) {
+    u32 pifdata;
+
+    __osSetSR(__osGetSR() | 0x20000000);
+    __osSetFpcCsr(0x01000800);
+    while (__osSiRawReadIo(0x1FC007FC, &pifdata)) {
+    }
+    while (__osSiRawWriteIo(0x1FC007FC, pifdata | 8)) {
+    }
+    *(OsiVec *)0x80000000 = *__osException_v;
+    *(OsiVec *)0x80000080 = *__osException_v;
+    *(OsiVec *)0x80000100 = *__osException_v;
+    *(OsiVec *)0x80000180 = *__osException_v;
+    osWritebackDCache((void *)0x80000000, 0x190);
+    osInvalICache((void *)0x80000000, 0x190);
+    __osPiDomainInit();
+    osUnmapTLBAll();
+    osMapTLBRdb();
+    D_800B0A60 = D_800B0A60 * 3 / 4;
+    if (D_8000030C == 0) {
+        bzero(D_8000031C, 0x40);
+    }
+    if (D_80000300 == 0) {
+        D_800B0A68 = 0x2F5B2D2;
+    } else if (D_80000300 == 2) {
+        D_800B0A68 = 0x2E6025C;
+    } else {
+        D_800B0A68 = 0x2E6D354;
+    }
+    if (__osGetCause() & 0x1000) {
+        while (1) {
+        }
+    }
+    *(vu32 *)0xA4500008 = 1;
+    *(vu32 *)0xA4500010 = 0x3FFF;
+    *(vu32 *)0xA4500014 = 0xF;
+    if (!D_800D27B4) {
+        int (*fnc)();
+        unsigned int *src;
+        unsigned int *dst;
+        unsigned int monadr;
+        volatile unsigned int *mon;
+        volatile unsigned int *stat;
+
+        stat = (unsigned *)0xBFF08004;
+        mon = (unsigned *)0xBFF00000;
+        if (*mon != 0x4B4D4300) {
+            return;
+        }
+        src = D_80099A60;
+        dst = (unsigned *)0x80000180;
+        *dst++ = *src++;
+        *dst++ = *src++;
+        *dst++ = *src++;
+        src += 2;
+        dst += 2;
+        *dst++ = *src++;
+        *dst++ = *src++;
+        *dst++ = *src++;
+        osWritebackDCache((void *)0x80000180, 0x24);
+        osInvalICache((void *)0x80000180, 0x24);
+        D_800D27B4 = 1;
+        if ((*stat & 0x10) == 0) {
+            monadr = *(mon + 1);
+            if (monadr != 0xBFF00000) {
+                unsigned int *src;
+                unsigned int *dst = (unsigned int *)(monadr | 0x20000000);
+                unsigned int ct = 0x2000 / 4;
+
+                src = (unsigned int *)0xBFF00000;
+                while (ct != 0) {
+                    *dst++ = *src++;
+                    ct--;
+                }
+            }
+            fnc = (int (*)())(monadr + 8);
+            fnc(0x4B4D4300, 0);
+        }
+    }
+}
 
 typedef struct {
     u8 type;
