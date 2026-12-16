@@ -245,7 +245,33 @@ void player_reset_lives(void *arg0) {
     M2C_FIELD(D_800AF148, s32 *, 0x354) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_respawn);
+typedef struct { u8 p0[0x1C]; s32 *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } PrsObj;
+typedef struct { f32 v[3]; } PrsV;
+typedef struct { u16 n; u16 pad; PrsObj *objs; } PrsList;
+extern PrsList prs_list __asm__("D_800E9D98");
+void player_respawn(u8 *p, f32 t) {
+    u16 i;
+
+    if (*(s32 *)(p + 0x2F0) == 0x19) {
+        return;
+    }
+    *(s32 *)((u8 *)D_800AF148 + 0x350) = *(s32 *)((u8 *)D_800AF154 + 0x250);
+    ((void (*)(f32))timer_set_seconds)(t);
+    ((void (*)(s32, u8 *))player_set_state)(0x22, p);
+    *(s32 *)((u8 *)D_800AF154 + 0x268) = 0;
+    for (i = 0; i < prs_list.n; i++) {
+
+        if (prs_list.objs[i].d != NULL && *prs_list.objs[i].d == 0xB0021) {
+            prs_list.objs[i].flags |= 3;
+        }
+    }
+    { f32 *pl = D_800AF148; *(s32 *)(p + 0x2D8) = 0; sfx_play(&D_800D3720, 0x93, 0x7F, 0x64, pl, 1); }
+    sfx_play_at(&D_800D3720, 0x97, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+    *(s32 *)(p + 0x2F0) = 0x19;
+    p[0x2D0] = 0;
+    *(f32 *)(p + 0x2CC) = 1.0f;
+    *(PrsV *)(p + 0x340) = *(PrsV *)(p + 0x2A8);
+}
 
 void player_idle_update(u8 *p) {
     f32 c;
