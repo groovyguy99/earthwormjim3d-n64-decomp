@@ -766,7 +766,48 @@ void ai_path_random_point(u8 *ai, PathOwner *path) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_index);
+typedef struct {
+    u8 n;
+    u8 pad;
+    u8 pad2[2];
+    s16 base;
+    u8 pad3[0xE];
+    u8 *data;
+} BgiT;
+typedef struct {
+    u8 pad[0x10];
+    u16 n;
+    u8 pad2[0x36];
+    BgiT *b;
+    u8 pad3[0x14];
+} BgiC;
+extern BgiC D_800BD2C0_b[] __asm__("D_800BD2C0");
+s32 obj_bone_get_index(u8 *o, u16 frame, u16 idx) {
+    s32 id = *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120);
+    BgiT *bb = D_800BD2C0_b[id].b;
+    BgiT *b = (BgiT *)(idx * 0x18 + (s32)bb);
+    u8 *data = b->data;
+    s32 sel = -1;
+    s32 best;
+    s32 i;
+    u16 n;
+    u8 *d;
+
+    if (data == NULL || frame >= b->n) {
+        return 0;
+    }
+    n = D_800BD2C0_b[id].n;
+    d = data + n * frame * 3;
+    for (i = 0; i < n; i++) {
+        s32 v = d[i * 3 + 1] - b->base;
+        if ((best < v) | (sel == -1)) {
+            best = v;
+            sel = i;
+        }
+
+    }
+    return sel & 0xFFFF;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_pos);
 

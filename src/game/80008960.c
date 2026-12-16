@@ -25,8 +25,8 @@ M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);                                   
 M2C_UNK memcpy(M2C_UNK *, void *, s32);                                              /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
 void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3);                      /* static */
-void level_load_objects(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg4, void *arg6, M2C_UNK *arg7,
-                        s32);        /* static */
+struct LloO_s;
+void level_load_objects(u16 *, u16, u16 *, u16 **, Gfx **, s32, struct LloO_s *, s32);
 void level_load_sections(u16 *arg0); /* static */
 extern M2C_UNK D_11B3E0;
 extern M2C_UNK D_16B1C0;
