@@ -34,7 +34,24 @@ INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_update_all);
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_find_ledge);
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_calc_bounds);
+typedef struct { f32 pos[3]; u8 pC[0x2C]; } SplinePt;
+typedef struct { u8 p0[5]; u8 a; u8 b; u8 p7[0xD]; f32 t0[3]; f32 t1[3]; } SplineSeg;
+typedef struct { u8 p0[0x98]; SplinePt *pts; } SplineOwner;
+void levobj_calc_bounds(f32 *out, void *o_, void *s_, f32 t)
+{
+  SplineOwner *o = o_;
+  SplineSeg *s = s_;
+  f32 t2 = t * t;
+  f32 t3 = t2 * t;
+  f32 h00 = ((2.0f * t3) - (3.0f * t2)) + 1.0f;
+  f32 h01 = ((-2.0f) * t3) + (3.0f * t2);
+  f32 h10 = (t3 - (t2 * 2.0f)) + t;
+  f32 h11 = t3 - t2;
+  out[0] = (((h00 * o->pts[s->a].pos[0]) + (h01 * o->pts[s->b].pos[0])) + (h10 * s->t0[0])) + (h11 * s->t1[0]);
+  out[1] = (((h00 * o->pts[s->a].pos[1]) + (h01 * o->pts[s->b].pos[1])) + (h10 * s->t0[1])) + (h11 * s->t1[1]);
+  h00 = h00 * o->pts[s->a].pos[2];
+  out[2] = ((h00 + (h01 * o->pts[s->b].pos[2])) + (h10 * s->t0[2])) + (h11 * s->t1[2]);
+}
 
 typedef struct {
     u8 p0[0xA0];
