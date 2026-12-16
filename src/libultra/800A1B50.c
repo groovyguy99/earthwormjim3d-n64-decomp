@@ -22,4 +22,38 @@ void __qsort_swap(s32 arg0, u8 *arg1, u8 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A1B50", qsort);
+void qsort(u8 *b, u32 n, u32 size, s32 (*cmp)(const void *, const void *)) {
+    u32 gap;
+    u32 step;
+    u8 *end;
+    u8 *p;
+    u8 *q;
+    u32 t;
+
+    if (n < 2) {
+        return;
+    }
+    if (n == 2) {
+        if (cmp(b, b + size) > 0) {
+            __qsort_swap(size, b, b + size);
+        }
+        return;
+    }
+    for (gap = 1; gap < n; gap = gap * 2 + 1) {
+    }
+    end = b + n * size;
+    gap >>= 1;
+    if (gap != 0) {
+        do {
+        step = gap * size;
+        for (p = b + step; p < end; p += size) {
+            for (q = p - step; q >= b && q < end; q -= step) {
+                if (cmp(q, q + step) <= 0) {
+                    break;
+                }
+                __qsort_swap(size, q, q + step);
+            }
+        }
+        } while ((t = gap >> 1) != 0 ? (gap = t, 1) : 0);
+    }
+}
