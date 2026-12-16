@@ -769,9 +769,9 @@ void ai_path_random_point(u8 *ai, PathOwner *path) {
 typedef struct {
     u8 n;
     u8 pad;
-    u8 pad2[2];
-    s16 base;
-    u8 pad3[0xE];
+    s16 v[3];
+    f32 scale;
+    u8 pad3[8];
     u8 *data;
 } BgiT;
 typedef struct {
@@ -799,7 +799,7 @@ s32 obj_bone_get_index(u8 *o, u16 frame, u16 idx) {
     n = D_800BD2C0_b[id].n;
     d = data + n * frame * 3;
     for (i = 0; i < n; i++) {
-        s32 v = d[i * 3 + 1] - b->base;
+        s32 v = d[i * 3 + 1] - b->v[1];
         if ((best < v) | (sel == -1)) {
             best = v;
             sel = i;

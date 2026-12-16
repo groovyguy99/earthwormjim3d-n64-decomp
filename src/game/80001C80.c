@@ -76,7 +76,32 @@ extern M2C_UNK D_800E9A00;
 extern M2C_UNK D_800EA3D0;
 extern M2C_UNK D_CACCF0;
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_init);
+typedef struct { s32 x0; s32 x4; u8 b8; u8 p9[3]; struct { s32 x0; s32 x4; } *xC; } MsiObj;
+typedef struct { u8 p0[0x2C]; MsiObj **objs; } MsiCfg;
+void music_stream_init(MsiCfg *cfg) {
+    s32 k = 0;
+    s32 j;
+    s32 i;
+    s32 *p;
+
+    for (j = 0; j < 0x30; j++) {
+        for (i = 0; i < 16; i++) {
+            ((s16 *)&D_800EA3D0)[k++] = (j * 24 + 64) * (i - 7);
+        }
+    }
+    msd_buf.st.x1C = msd_buf.buf + 0x10;
+    (*cfg->objs)->b8 = 1;
+    (*cfg->objs)->xC->x4 = 300;
+    (*cfg->objs)->x4 = 10000;
+    p = &(*cfg->objs)->x0;
+    D_800D9C50 = *p;
+    D_800D9C54 = 800;
+    D_800D9C5C = 0x0FFFFFFF;
+    D_800A9CBE = 0;
+    D_800D9C72 = 0;
+    D_800D9C74 = 0;
+    music_stream_select(D_800A9414 - 1);
+}
 
 void music_stream_play(u16 id) {
     u8 *playing = &D_800A9CBE;
