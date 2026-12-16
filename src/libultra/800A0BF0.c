@@ -58,7 +58,55 @@ INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonStepRCP);
 
 INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonRunRCP);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonSetBreak);
+s32 __rmonSetBreak(KKHeader *req) {
+    register KKSetBkptRequest *request = (KKSetBkptRequest *)req;
+    register BREAKINFO *breakBase;
+    register BREAKINFO *whichBreak;
+    register BREAKINFO *lastBreak;
+    KKBkptEvent reply;
+
+    if (req->method == 1) {
+        breakBase = __rmonRcpBreakpoints;
+        whichBreak = &__rmonRcpBreakpoints[1];
+        lastBreak = &__rmonRcpBreakpoints[16];
+    } else {
+        breakBase = __rmonBreakpoints;
+        whichBreak = &__rmonBreakpoints[1];
+        lastBreak = &__rmonBreakpoints[16];
+    }
+    for (; whichBreak < lastBreak; whichBreak++) {
+        if (whichBreak->breakAddress != NULL) {
+            if (whichBreak->breakAddress == request->addr) {
+                break;
+            }
+            continue;
+        } else {
+            break;
+        }
+    }
+    if (whichBreak == lastBreak) {
+        return -10;
+    }
+    if (whichBreak->breakAddress == NULL) {
+        if (req->method == 1) {
+            whichBreak->oldInstruction = __rmonReadWordAt((u32)request->addr);
+            __rmonWriteWordTo((u32)request->addr, ((((whichBreak - breakBase) + 16) & 0xFFFFF) << 6) | 0xD);
+        } else {
+            whichBreak->oldInstruction = *request->addr;
+            *request->addr = ((((whichBreak - breakBase) + 16) & 0xFFFFF) << 6) | 0xD;
+            osWritebackDCache(request->addr, 4);
+            osInvalICache(request->addr, 4);
+        }
+        whichBreak->breakAddress = request->addr;
+    }
+    reply.header.code = request->header.code;
+    reply.header.error = 0;
+    reply.object = request->object;
+    reply.breakpoint = whichBreak - breakBase;
+    reply.instruction = whichBreak->oldInstruction;
+    __rmonSendHeader(&reply, sizeof(reply), 1);
+    return 0;
+}
 
 s32 __rmonListBreak(void) {
     return -1;
