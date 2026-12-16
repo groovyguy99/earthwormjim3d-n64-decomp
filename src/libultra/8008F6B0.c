@@ -189,7 +189,85 @@ void amFxNew(void *arg0, void *arg1, s32 arg2) {
     amFxSetType(M2C_FIELD(arg1, s32 **, 0x20));
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008F6B0", amFxSetType);
+typedef struct {
+    u32 input;
+    u32 output;
+    s16 ffcoef;
+    s16 fbcoef;
+    s16 gain;
+    f32 rsinc;
+    f32 rsval;
+    s32 rsdelta;
+    f32 rsgain;
+    struct AfLp *lp;
+    struct AfRs *rs;
+} AfDelay;
+typedef struct AfLp { s16 fc; u8 pad[0x26]; void *fstate; } AfLp;
+typedef struct AfRs { u8 pad[0x14]; void *state; u8 pad2[8]; f32 delta; s32 first; } AfRs;
+typedef struct {
+    u8 pad[0x14];
+    s16 *base;
+    s16 *input;
+    u32 length;
+    AfDelay *delay;
+    u8 section_count;
+} AfFx;
+typedef struct { void *delay; void *base; void *rs; void *rss; void *lp; void *lps; } AfPre;
+extern AfPre afp __asm__("D_800E9AAC");
+#define CONVERT 173123.404906676
+#define RANGE 2.0
+#define LENGTH (d->output - d->input)
+
+void amFxSetType(s32 *param) {
+    u16 i, j;
+    AfFx *r = (AfFx *)(*(u8 **)((u8 *)D_800E9A9C + 0x34) + 0x20);
+    AfDelay *d;
+
+    j = 0;
+    r->section_count = param[j++];
+    r->length = param[j++];
+    r->delay = (AfDelay *)afp.delay;
+    r->base = (s16 *)afp.base;
+    r->input = r->base;
+
+    for (i = 0; i < r->length; i++) {
+        r->base[i] = 0;
+    }
+
+    for (i = 0; i < r->section_count; i++) {
+        d = &r->delay[i];
+        d->input = param[j++];
+        d->output = param[j++];
+        d->fbcoef = param[j++];
+        d->ffcoef = param[j++];
+        d->gain = param[j++];
+
+        if (param[j]) {
+            d->rsinc = ((((f32)param[j++]) / 1000) * RANGE) / *(s32 *)((u8 *)D_800E9A9C + 0x44);
+            d->rsgain = (((f32)param[j++]) / CONVERT) * LENGTH;
+            d->rsval = 1.0;
+            d->rsdelta = 0;
+            d->rs = (AfRs *)afp.rs;
+            d->rs->state = afp.rss;
+            d->rs->delta = 0.0;
+            d->rs->first = 1;
+        } else {
+            d->rs = 0;
+            j++;
+            j++;
+        }
+
+        if (param[j]) {
+            d->lp = (AfLp *)afp.lp;
+            d->lp->fstate = afp.lps;
+            d->lp->fc = param[j++];
+            init_lpfilter(d->lp);
+        } else {
+            d->lp = 0;
+            j++;
+        }
+    }
+}
 
 void amSynGetCount(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x1C) = 6;
