@@ -43,7 +43,77 @@ s32 texanim_set_b(u32 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", texanim_build);
 
-INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", texanim_alloc);
+void *heap_reserve(s32);
+typedef struct { u32 w0; u32 w1; } TaaSrc;
+typedef struct { u8 x0; u8 x1; u8 x2; u8 type; u16 x4; s16 x6; u16 x8; u16 xA; u16 xC; u16 xE; u8 p10[8]; u8 x18; u8 x19; u8 x1A; u8 x1B; u8 x1C; u8 x1D; u8 x1E; u8 x1F; u8 x20; u8 p21; } TaaA;
+void texanim_alloc(u8 *o, TaaSrc *s) {
+    TaaA *a;
+    *(u16 *)(o + 0xC8) = 7;
+    if (s == NULL || (s->w0 == 0 && s->w1 == 0)) {
+        *(TaaA **)(o + 0xC) = NULL;
+        return;
+    }
+    if (*(TaaA **)(o + 0xC) == NULL) {
+        *(TaaA **)(o + 0xC) = heap_reserve(0x22);
+    }
+    a = *(TaaA **)(o + 0xC);
+    switch (s->w0 >> 29) {
+    case 0:
+        a->type = 0;
+        a->x4 = s->w0 >> 13;
+        if ((a->x6 = (s->w0 >> 4) & 0x1FF) == 0x1FF) a->x6 = -1;
+        { u32 h = (s->w0 & 0xF) << 4; a->x8 = (s->w1 >> 28) | h; }
+        a->xA = (s->w1 >> 20) & 0xFF;
+        a->xE = (s->w1 >> 8) & 0xFFF;
+        a->x1A = (s->w1 >> 5) & 7;
+        switch ((s->w1 >> 1) & 0xF) {
+        case 0: a->x18 = 0; break;
+        case 1: a->x18 = 1; break;
+        case 2: a->x18 = 2; break;
+        case 3: a->x18 = 3; break;
+        case 4: a->x18 = 4; break;
+        case 5: a->x18 = 5; break;
+        case 6: a->x18 = 6; break;
+        }
+        if (s->w1 & 1) a->x19 = 0;
+        else a->x19 = 1;
+        break;
+    case 1:
+        a->type = 0;
+        break;
+    case 2:
+        a->type = 2;
+        a->x4 = s->w0 >> 13;
+        { u32 h = (s->w0 & 0x1F) << 3; a->xA = (s->w1 >> 29) | h; }
+        a->x8 = (s->w0 >> 5) & 0xFF;
+        a->xC = (s->w1 >> 21) & 0xFF;
+        break;
+    case 5:
+        a->type = 6;
+        a->x1B = s->w0 >> 21;
+        a->x1C = s->w0 >> 13;
+        a->x1D = s->w0 >> 5;
+        { u32 h = (s->w0 & 0x1F) << 3; a->x1E = ((s->w1 >> 29) | h) * 2 + 1; }
+        a->x1F = s->w1 >> 13;
+        a->x20 = (s->w1 >> 11) & 3;
+        break;
+    case 3:
+        a->type = 5;
+        if ((a->x6 = (s->w0 >> 20) & 0x1FF) == 0x1FF) a->x6 = -1;
+        a->x8 = (s->w0 >> 12) & 0xFF;
+        a->xA = (s->w0 >> 4) & 0xFF;
+        break;
+    case 4:
+        a->type = 4;
+        a->x2 |= (s->w0 >> 28) & 1;
+        a->x0 = s->w0 >> 20;
+        a->x1 = s->w0 >> 12;
+        if ((a->x2 & 1) && (s->w0 & 0x800)) a->x2 |= 2;
+        a->x8 = (s->w0 >> 3) & 0xFF;
+        break;
+    }
+    if (a->x4 & 1) *(u16 *)(o + 0xC8) &= ~6;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_calc_normals);
 
