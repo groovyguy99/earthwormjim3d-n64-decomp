@@ -2216,7 +2216,110 @@ void enemy_ai_08(u8 **o, u8 *d) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_06);
+typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
+#define AAU ((void (*)(void *))ai_attack_update)
+#define CAA ((void (*)(void *))char_anim_align)
+#define ASS ((void (*)(void *, s32))ai_set_state)
+#define ATT ((void (*)(void *, f32))ai_turn_to_target)
+#define CAPB ((s32 (*)(void *, s32, s32))char_anim_play_blend)
+#define CAGF ((void (*)(void *, s32))char_anim_get_frame)
+#define ACHP ((s32 (*)(void *, s32))ai_check_hit_player)
+#define APS ((void (*)(void *, s32))ai_play_sfx)
+#define CAP ((void (*)(s32, void *))char_anim_play)
+#define ATP ((void (*)(void *))ai_target_player)
+typedef struct { f32 m[16]; } E06M;
+typedef struct { f32 v[3]; } E06V;
+#define E06C (*(u8 **)o)
+void enemy_ai_06(u8 *o, u8 *d)
+{
+    u8 *c = *(u8 **)o;
+    s32 r;
+
+    if (*(u16 *)(c + 0x13A) != 3) AAU(c);
+    CAA(c);
+    switch (*(u16 *)(o + 0xAA)) {
+    case 11:
+        *(s16 *)(o + 0xAC) = 0;
+        *(s16 *)(o + 0xAE) = 0;
+        *(s16 *)(o + 0xB0) = 0;
+        *(s16 *)(o + 0xB2) = 0;
+        *(s16 *)(o + 0xB4) = 0;
+        *(s16 *)(o + 0xB6) = 0;
+        ((ErZ *)E06C)->spdA4 = *(u16 *)(d + 2) / 128.0f;
+        ((ErZ *)E06C)->hp128 = *(u16 *)d;
+        if (((u8 *)D_800AF148)[0x5B0]) ((ErZ *)E06C)->hp128 <<= 1;
+        *(f32 *)(E06C + 0x12C) = 1.0f;
+        E06C[0x12A] = 0;
+        *(u16 *)(E06C + 0x13C) = 0;
+        o[0x98] = 0;
+        E06C[0x138] = 0xFF;
+        *(f32 *)(E06C + 0x80) = -*(f32 *)(o + 0x24);
+        *(f32 *)(E06C + 0x84) = -*(f32 *)(o + 0x28);
+        *(f32 *)(E06C + 0x88) = -*(f32 *)(o + 0x2C);
+        *(u16 *)(o + 0xA8) = 3;
+        ((void (*)(void *, s32, s32))memset)(E06C + 0xB0, 0, 0xC);
+        if (*(void **)(o + 0x90) == NULL) {
+            *(E06M *)(E06C + 0x40) = *(E06M *)(o + 4);
+        }
+        *(E06V *)(E06C + 0xBC) = *(E06V *)(o + 0x34);
+        CAP(2, E06C);
+        ASS(o, 0);
+        ASS(o, 8);
+        break;
+    case 8:
+        CAP(1, c);
+        CAPB(c, 0, 0);
+        CAGF(c, 0);
+        ATP(o);
+        ATT(o, 1.0f);
+        if (((u8 (*)(void *, void *))ai_can_see_obj)(c, D_800AF148)) {
+            CAP(0xB, c);
+            ASS(o, 5);
+        }
+        break;
+    case 5:
+        ATP(o);
+        ATT(o, 1.0f);
+        if (*(u16 *)(o + 0xAE) == 0) {
+            if (((u8 (*)(void *, void *))ai_can_see_obj)(c, D_800AF148)) {
+                CAP(0xB, c);
+                ASS(o, 4);
+                *(u16 *)(o + 0xAE) = *(u16 *)(d + 0xA);
+            } else {
+                ASS(o, 8);
+            }
+        } else {
+            *(u16 *)(o + 0xAE) -= 1;
+            CAP(1, c);
+            CAPB(c, 0, 0);
+        }
+        break;
+    case 4:
+        ATP(o);
+        ATT(o, 1.0f);
+        if (*(u16 *)(c + 0x13A) == 0xB) {
+            CAPB(c, 0, 0);
+            if (c[0x134]) CAP(3, c);
+        } else {
+            r = CAPB(c, 0, 0);
+            if (c[0x134]) {
+                CAP(0xB, c);
+                *(u16 *)(c + 0x13C) = *(u16 *)(*(u8 **)(c + 0xD8) + 0xDA8) - 1;
+                ASS(o, 5);
+            }
+            if ((u8)r && (u8)ACHP(c, 6)) APS(c, 0);
+        }
+        break;
+    case 6:
+        CAP(5, c);
+        CAPB(c, 0, 0);
+        if (c[0x134]) {
+            *(u16 *)(o + 0xAE) = 0;
+            ASS(o, 8);
+        }
+        break;
+    }
+}
 
 typedef struct { f32 x, y, z; } Ea09V;
 typedef struct { f32 m[4][4]; } Ea09M;
