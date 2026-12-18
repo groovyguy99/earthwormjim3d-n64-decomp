@@ -913,7 +913,31 @@ void snd_voice_start_stop(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 8) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_update_vol);
+typedef struct { u8 p0[0x10]; s32 x10; u8 p14[8]; u32 x1C; u8 p20[0x58]; s32 x78; u8 p7C[0x22]; s16 x9E; u16 xA0; u8 pA2[0xE]; s16 xB0; u8 pB2[9]; u8 xBB; u8 xBC; u8 xBD; u8 xBE; u8 pBF[5]; u8 xC4; } SuvCh;
+void snd_channel_update_vol(s32 *arg0, s32 idx) {
+    SuvCh *ch = (SuvCh *)arg0;
+    u32 v;
+    u32 pan;
+
+    v = (u32)(ch->xBC * ch->xC4 * ch->xBB * ch->x9E) >> 13;
+    if (v > 0x7FFF) {
+        v = 0x7FFF;
+    }
+    v = v * (ch->x78 == 0 ? D_800CB1BE : D_800CB1BC);
+    v >>= 15;
+    if (ch->x10 != -1) {
+        v = v * ch->x10 / ch->x1C;
+    }
+    if (v != ch->xA0) {
+        ch->xA0 = v;
+        alSynSetVol(&D_800E83A0, (u8 *)D_800CB1A8 + idx * 0x1C, v, D_800CB1B8);
+    }
+    v = (ch->xBD * ch->xB0 >> 7) & 0x7F;
+    if (v != ch->xBE) {
+        ch->xBE = v;
+        alSynSetFXMix(&D_800E83A0, (u8 *)D_800CB1A8 + idx * 0x1C, v);
+    }
+}
 
 // clang-format off
 __asm__(".section .rodata\n.align 3\n.globl D_800C3A30\nD_800C3A30:\n.double 0.0833333333333333287\n.align 3\n.globl D_800C3A38\nD_800C3A38:\n.double 2\n.section .text\n");
