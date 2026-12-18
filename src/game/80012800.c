@@ -3258,7 +3258,71 @@ void enemy_knockback_update(f32 **o, s16 type) {
     obj_apply_knockback(o[0], 0xFF, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_29);
+typedef struct { s32 w[16]; } E29M;
+typedef struct { s32 x, y, z; } E29V;
+#define E29C (*(u8 **)o)
+void enemy_ai_29(u8 *o, u16 *cfg) {
+    u8 *chr = *(u8 **)o;
+    u8 hit = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(chr, 0, 0);
+
+    ((void (*)(void *))char_anim_align)(chr);
+    switch (*(u16 *)(o + 0xAA)) {
+    case 11:
+        *(u16 *)(o + 0xAC) = 0;
+        *(u16 *)(o + 0xAE) = 0;
+        *(u16 *)(o + 0xB0) = 0;
+        *(u16 *)(o + 0xB2) = 0;
+        *(u16 *)(o + 0xB4) = 0;
+        *(u16 *)(o + 0xB6) = 0;
+        ((ErZ *)E29C)->spdA4 = (f32)cfg[1] / 128.0f;
+        ((ErZ *)E29C)->hp128 = cfg[0];
+        if (*((u8 *)D_800AF148 + 0x5B0)) {
+            ((ErZ *)E29C)->hp128 *= 2;
+        }
+        *(f32 *)(E29C + 0x12C) = 1.0f;
+        E29C[0x12A] = 0;
+        *(u16 *)(E29C + 0x13C) = 0;
+        o[0x98] = 0;
+        E29C[0x138] = 0xFF;
+        *(f32 *)(E29C + 0x80) = -*(f32 *)(o + 0x24);
+        *(f32 *)(E29C + 0x84) = -*(f32 *)(o + 0x28);
+        *(f32 *)(E29C + 0x88) = -*(f32 *)(o + 0x2C);
+        *(u16 *)(o + 0xA8) = 3;
+        memset(E29C + 0xB0, 0, 0xC);
+        if (*(s32 *)(o + 0x90) == 0) {
+            *(E29M *)(E29C + 0x40) = *(E29M *)(o + 4);
+        }
+        *(E29V *)(E29C + 0xBC) = *(E29V *)(o + 0x34);
+        char_anim_play(2, E29C);
+        ((void (*)(void *, s32))ai_set_state)(o, 0);
+        char_anim_get_frame(chr, 0);
+        char_anim_play(1, E29C);
+        *(u16 *)(o + 0xA8) |= 8;
+        break;
+    case 0:
+        if (((u8 (*)(void *, void *))ai_can_see_obj)(chr, D_800AF148)) {
+            if (!((*(u16 *)(o + 0xB6))++ < cfg[5])) {
+                ((void (*)(void *, s32))ai_set_state)(o, 4);
+            }
+        }
+        ai_target_player(o);
+        ai_turn_to_target(o, 3.0f);
+        break;
+    case 4:
+        ai_target_player(o);
+        ai_turn_to_target(o, 3.0f);
+        char_anim_play(3, E29C);
+        if (chr[0x134]) {
+            char_anim_play(1, E29C);
+            ((void (*)(void *, s32))ai_set_state)(o, 0);
+            *(u16 *)(o + 0xB6) = 0;
+        }
+        if (hit) {
+            ai_check_hit_player(chr, 0x14);
+        }
+        break;
+    }
+}
 
 #define E30(off, t) (*(t *)((u8 *)o + (off)))
 #define E30F(off) (*(f32 *)(e + (off)))
