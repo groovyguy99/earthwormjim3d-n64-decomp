@@ -3573,7 +3573,40 @@ void trigact_13_music_debug(void *arg0) {
     music_draw_debug((s32)M2C_FIELD(arg0, f32 *, 8) & 0xFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_14_timer);
+typedef struct { u16 type; u8 p2[6]; s16 state; u8 pA[2]; s16 mode; s16 on; s16 off; } T14D;
+typedef struct { u8 p0[0x1C]; T14D *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } T14O;
+extern T14O *t14_objs __asm__("D_800E9D9C");
+typedef struct { u8 p0[0xC]; T14O *objs; } T14L;
+extern T14L *t14_lvl __asm__("D_800AF154");
+void trigact_14_timer(f32 *arg) {
+    u16 i;
+    u8 *lvl;
+
+    for (i = 0; i < D_800E9D98; i++) {
+        if (t14_objs[i].d != NULL && t14_objs[i].d->type == 0x41) {
+            if (arg[2] == 0.0f) {
+                lvl = D_800AF154;
+                if ((*(T14O **)(lvl + 0xC))[i].d->on >= 0) {
+                    trigger_fire(lvl + 0x174, (*(T14O **)(lvl + 0xC))[i].d->on, 0, lvl);
+                }
+                *(s16 *)((u8 *)t14_lvl->objs[i].d + 8) = 0;
+                { u8 *q = (u8 *)t14_objs[i].d; q += 0xC; lvl = q; *(s16 *)lvl = 3; }
+                t14_objs[i].flags &= ~4;
+            } else {
+                lvl = D_800AF154;
+                if ((*(T14O **)(lvl + 0xC))[i].d->on >= 0) {
+                    trigger_fire(lvl + 0x174, (*(T14O **)(lvl + 0xC))[i].d->on, 1, lvl);
+                    lvl = D_800AF154;
+                }
+                if ((*(T14O **)(lvl + 0xC))[i].d->off >= 0) {
+                    trigger_fire(lvl + 0x174, (*(T14O **)(lvl + 0xC))[i].d->off, 0, lvl);
+                }
+                *(s16 *)((u8 *)t14_lvl->objs[i].d + 8) = 0xFF;
+                t14_objs[i].flags |= 4;
+            }
+        }
+    }
+}
 
 void trigact_15_rumble_stop(void) {
     D_800E951C = 1;
