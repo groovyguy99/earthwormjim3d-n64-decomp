@@ -4046,6 +4046,54 @@ void enemy_death(u8 *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", npc_talk_update);
+typedef struct { u8 t; u8 p[3]; u8 *o; } NtuE;
+typedef struct { u8 p0[0x26C]; s32 pad; u16 n; u16 pad2; NtuE e[1]; } NtuL;
+typedef struct { f32 m[16]; } NtuM;
+#define NTU_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+void npc_talk_update(u8 *l) {
+    s32 i;
+
+    for (i = 0; i < *(u16 *)(l + 0x270); i++) {
+        u8 *o = ((NtuL *)l)->e[i].o;
+        u8 busy = 0;
+        if (((u8 (*)(void))dialog_is_open)()) {
+            { s32 m = *(u16 *)(o + 0xA8) & 4; busy = m == 0; }
+        }
+        if (((u8 *)D_800AF148)[0xC0] != 0 && *(u16 *)(o + 0x9A) != 0x4C) {
+            busy = 1;
+        }
+        { u8 go = busy ^ 1; if (--((NtuL *)l)->e[i].t == 0xFF && go) {
+            u8 ok;
+            s16 f = *(s16 *)(*(u8 **)(o + 0xB8) + 8);
+            ok = 1;
+            if (f >= 0) {
+                ok = (*(u8 **)(l + 0x178))[f * 8] != 0;
+            }
+            if (ok) {
+                ((void (*)(void *, s32))ai_set_state)(o, 11);
+                if (*(u8 **)(o + 0x90) != NULL) {
+                    f32 v[3];
+                    o[0x8C] = 1;
+                    *(s32 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x8C) = 0;
+                    *(u8 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0xCF) = 0;
+                    *(s16 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0xCA) = -1;
+                    v[0] = *(f32 *)(o + 0x34);
+                    v[1] = *(f32 *)(o + 0x38);
+                    v[2] = *(f32 *)(o + 0x3C);
+                    *(NtuM *)(*(u8 **)(o + 0x90) + 0x70) = *(NtuM *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x40);
+                    ((void (*)(void *, void *, f32 *))levobj_get_level_entry)(D_800AF154, *(u8 **)(o + 0x90), v);
+                    *(NtuM *)(*(u8 **)(o + 0x90) + 0x70) = *(NtuM *)(o + 4);
+                    NTU_MUL8(*(f32 *)(*(u8 **)(o + 0x90) + 0xA0));
+                    NTU_MUL8(*(f32 *)(*(u8 **)(o + 0x90) + 0xA4));
+                    NTU_MUL8(*(f32 *)(*(u8 **)(o + 0x90) + 0xA8));
+                }
+                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, *(f32 *)(*(u8 **)o + 0x70), *(f32 *)(*(u8 **)o + 0x78), l + 0x14, l);
+            }
+            ((NtuL *)l)->e[i] = ((NtuL *)l)->e[*(u16 *)(l + 0x270) - 1];
+            i--;
+            (*(u16 *)(l + 0x270))--;
+        } }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", flyer_ai_update);
