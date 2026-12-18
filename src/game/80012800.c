@@ -1006,7 +1006,237 @@ void enemy_reset(u8 *e, u16 *def) {
     ((void (*)(void *, s32))ai_set_state)(e, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_19);
+typedef struct { f32 x, y, z; } Ea19V;
+typedef struct { f32 m[4][4]; } Ea19M;
+#define E19(off, t) (*(t *)((u8 *)o + (off)))
+void enemy_ai_19(u8 **o, u8 *d)
+{
+  u8 *e;
+  s32 id;
+  s32 k;
+  s32 s2;
+  s32 i;
+  f32 sc;
+  u16 n;
+  u8 *p;
+  u8 *pl;
+  Ea19V pos;
+  Ea19V dir;
+  f32 t;
+  f32 u;
+  f32 c;
+  f32 v;
+  id = 0x0A210005;
+  if ((*((u16 *) ((*((u8 **) ((*o) + 0xD8))) + 0x110E))) == 0x6A)
+  {
+    id = 0x08610005;
+  }
+  ((void (*)(void *, s32, s32)) char_anim_play_blend)(*o, 0, 0);
+  if ((*((u16 *) (((u8 *) o) + 0xAE))) != 0)
+  {
+    s2 = ((*((s32 *) (((u8 *) D_800AF154) + 0x250))) - (*((u16 *) (d + 0x12)))) % ((*((u16 *) (d + 0xE))) + (*((u16 *) (d + 0x10))));
+    if ((((*((s16 *) (d + 0x16))) != (-1)) && ((((s32 (*)(s32)) trigger_get_flag)(*((s16 *) (d + 0x16))) & 0xFF) == 1)) && ((*((u16 *) (d + 0xE))) < s2))
+    {
+      *((u16 *) (((u8 *) o) + 0xAE)) = 0;
+    }
+    else
+    {
+      *((u16 *) (((u8 *) o) + 0xAA)) = 7;
+      return;
+    }
+  }
+  if ((*((u16 *) (((u8 *) o) + 0xAA))) != 11)
+  {
+    if ((*((u16 *) ((*o) + 0x128))) == 0)
+    {
+      *((u16 *) (((u8 *) o) + 0xAA)) = 10;
+    }
+    else
+    {
+      n = *((u16 *) (d + 0xE));
+      s2 = ((*((s32 *) (((u8 *) D_800AF154) + 0x250))) - (*((u16 *) (d + 0x12)))) % (n + (*((u16 *) (d + 0x10))));
+      if ((s2 < n) & (s2 >= 0))
+      {
+        *((u16 *) (((u8 *) o) + 0xAA)) = 1;
+      }
+      else
+      {
+        *((u16 *) (((u8 *) o) + 0xAA)) = 7;
+        s2 -= n;
+        if (((*((s16 *) (d + 0x16))) != (-1)) && (!(((s32 (*)(s32)) trigger_get_flag)(*((s16 *) (d + 0x16))) & 0xFF)))
+        {
+          *((u16 *) (((u8 *) o) + 0xAE)) = 1;
+        }
+      }
+    }
+  }
+  sc = ((f32) (*((u16 *) (d + 0x18)))) / 32.0f;
+  if (sc == 0.0f)
+  {
+    sc = 1.0f;
+  }
+  switch (*((u16 *) (((u8 *) o) + 0xAA)))
+  {
+    case 11:
+      *((u16 *) (((u8 *) o) + 0xAC)) = 0;
+      *((u16 *) (((u8 *) o) + 0xAE)) = 0;
+      *((u16 *) (((u8 *) o) + 0xB0)) = 0;
+      *((u16 *) (((u8 *) o) + 0xB2)) = 0;
+      *((u16 *) (((u8 *) o) + 0xB4)) = 0;
+      *((u16 *) (((u8 *) o) + 0xB6)) = 0;
+      ((ErZ *) (*o))->spdA4 = ((f32) (*((u16 *) (d + 2)))) / 128.0f;
+      ((ErZ *) (*o))->hp128 = *((u16 *) d);
+      if (((u8 *) D_800AF148)[0x5B0] != 0)
+    {
+      ((ErZ *) (*o))->hp128 *= 2;
+    }
+      *((f32 *) ((*o) + 0x12C)) = 1.0f;
+      (*o)[0x12A] = 0;
+      *((u16 *) ((*o) + 0x13C)) = 0;
+      *((u8 *) (((u8 *) o) + 0x98)) = 0;
+      (*o)[0x138] = 0xFF;
+      *((f32 *) ((*o) + 0x80)) = -(*((f32 *) (((u8 *) o) + 0x24)));
+      *((f32 *) ((*o) + 0x84)) = -(*((f32 *) (((u8 *) o) + 0x28)));
+      *((f32 *) ((*o) + 0x88)) = -(*((f32 *) (((u8 *) o) + 0x2C)));
+      *((u16 *) (((u8 *) o) + 0xA8)) = 3;
+      memset((*o) + 0xB0, 0, 0xC);
+      if ((*((s32 *) (((u8 *) o) + 0x90))) == 0)
+    {
+      *((Ea19M *) ((*o) + 0x40)) = *((Ea19M *) (((u8 *) o) + 4));
+    }
+      *((Ea19V *) ((*o) + 0xBC)) = *((Ea19V *) (((u8 *) o) + 0x34));
+      char_anim_play(2, (f32 *) (*o));
+      ((void (*)(void *, s32)) ai_set_state)(o, 0);
+      char_anim_play(2, (f32 *) (*o));
+      *((u16 *) (((u8 *) o) + 0xA8)) &= 0xFFFE;
+      *((f32 *) ((*o) + 0x12C)) = sc;
+      return;
+
+    case 1:
+      k = *((u16 *) (d + 0xE));
+      pos = *((Ea19V *) (((u8 *) o) + 0x34));
+      t = (((f32) s2) + 1.0f) / ((f32) k);
+      pos.x += (-(*((f32 *) (((u8 *) o) + 0x24)))) * (((((f32) (*((u16 *) (d + 0xC)))) / 32.0f) + 2.0f) * t);
+      pos.z += (-(*((f32 *) (((u8 *) o) + 0x2C)))) * (((((f32) (*((u16 *) (d + 0xC)))) / 32.0f) + 2.0f) * t);
+      u = (t + t) - 1.0f;
+      c = (u * u) * u;
+      v = -c;
+      if (v > 0.0f)
+    {
+      v = c;
+    }
+      pos.y += (v + 1.0f) * (((f32) (*((u16 *) (d + 0xA)))) / 32.0f);
+      if (s2 != 0)
+    {
+      dir.x = pos.x - (*((f32 *) ((*o) + 0x70)));
+      dir.y = pos.y - (*((f32 *) ((*o) + 0x74)));
+      dir.z = pos.z - (*((f32 *) ((*o) + 0x78)));
+      if ((((f32) (*((u16 *) (d + 0xC)))) / 32.0f) < 3.0f)
+      {
+        dir.y = 2.0f;
+      }
+    }
+    else
+    {
+      dir.x = pos.x - (*((f32 *) (((u8 *) o) + 0x34)));
+      dir.y = pos.y - (*((f32 *) (((u8 *) o) + 0x38)));
+      dir.z = pos.z - (*((f32 *) (((u8 *) o) + 0x3C)));
+    }
+      ((void (*)(void *, f32 *)) mtxf_look_dir)((*o) + 0x40, &dir.x);
+      *((Ea19V *) ((*o) + 0x70)) = pos;
+      e = *o;
+      if (((*((u16 *) (e + 0x13A))) != 2) && ((*((u16 *) (e + 0x13C))) == 7))
+    {
+      char_anim_play(2, (f32 *) e);
+      pos.x -= *((f32 *) (((u8 *) D_800AF148) + 0x30));
+      pos.y -= *((f32 *) (((u8 *) D_800AF148) + 0x34));
+      pos.z -= *((f32 *) (((u8 *) D_800AF148) + 0x38));
+      if (((((pos.x * pos.x) + (pos.y * pos.y)) + (pos.z * pos.z)) < 49.0f) && ((*((u16 *) (((u8 *) D_800AF148) + 0xC8))) != 0x1F))
+      {
+        ai_damage_player((f32 **) o);
+      }
+    }
+    else
+    {
+      pl = (u8 *) D_800AF148;
+      if ((!(pl[0x2F4] & 1)) && ((*((s32 *) (pl + 0x2F0))) != 0x11))
+      {
+        pos.x -= *((f32 *) (pl + 0x30));
+        pos.y -= *((f32 *) (pl + 0x34));
+        pos.z -= *((f32 *) (pl + 0x38));
+        v = ((pos.x * pos.x) + (pos.y * pos.y)) + (pos.z * pos.z);
+        if (v < ((sc * 49.0f) * sc))
+        {
+          ai_damage_player((f32 **) o);
+        }
+      }
+    }
+      if (s2 == (((*((u16 *) (d + 0xE))) >> 1) - 8))
+    {
+      char_anim_play(3, (f32 *) (*o));
+    }
+      if (s2 == (((*((u16 *) (d + 0xE))) >> 1) + 8))
+    {
+      ((void (*)(void *, s32)) ai_play_sfx)(*o, 0);
+    }
+      if (s2 == ((*((u16 *) (d + 0xE))) - 2))
+    {
+      pos = *((Ea19V *) ((*o) + 0x70));
+      pos.y = (*((f32 *) (((u8 *) o) + 0x38))) + 5.0f;
+      for (i = 0; i < 4; i++)
+      {
+        dir.x = rand_signed_float();
+        dir.z = rand_signed_float();
+        dir.y = (rand_signed_float() * 0.4f) + 1.2f;
+        p = obj_spawn(id, 0x14, &pos.x, 2.5f, &dir.x, 0);
+        if (p != 0)
+        {
+          *((s16 *) (p + 0x60)) = rand_byte() & 3;
+        }
+      }
+
+      ((void (*)(void *, s32)) ai_play_sfx)(*o, 5);
+    }
+      return;
+
+    case 7:
+      if (s2 == ((*((u16 *) (d + 0x10))) - 2))
+    {
+      pos = *((Ea19V *) (((u8 *) o) + 0x34));
+      pos.y = (*((f32 *) (((u8 *) o) + 0x38))) + 5.0f;
+      ((void (*)(void *, s32)) ai_play_sfx)(*o, 3);
+      for (i = 0; i < 3; i++)
+      {
+        dir.x = rand_signed_float();
+        dir.z = rand_signed_float();
+        dir.y = (rand_signed_float() * 0.2f) + 0.8f;
+        p = obj_spawn(id, 0xF, &pos.x, 2.5f, &dir.x, 0);
+        if (p != 0)
+        {
+          *((s16 *) (p + 0x60)) = rand_byte() & 3;
+        }
+      }
+
+    }
+      return;
+
+    case 10:
+      n = *((u16 *) (d + 0xE));
+      s2 = ((*((s32 *) (((u8 *) D_800AF154) + 0x250))) - (*((u16 *) (d + 0x12)))) % (n + (*((u16 *) (d + 0x10))));
+      if (s2 == n)
+    {
+      (*((u16 *) (((u8 *) o) + 0xB6)))++;
+    }
+      if (((*((u16 *) (((u8 *) o) + 0xB6))) == (*((u16 *) (d + 0x14)))) && ((*((u16 *) (((u8 *) o) + 0xB6))) != 0))
+    {
+      *((u16 *) (((u8 *) o) + 0xB6)) = 0;
+      *((u16 *) ((*o) + 0x128)) = *((u16 *) d);
+    }
+      return;
+
+  }
+
+}
 
 void enemy_ai_32(f32 **arg0) {
     M2C_FIELD(*arg0, u8 *, 0x138) = 0xFF;
