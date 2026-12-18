@@ -1959,7 +1959,37 @@ void player_head_track(f32 *m) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_footstep);
+__asm__(".section .rodata\n.align 3\n.globl D_800C24A8\nD_800C24A8:\n.double 0.1\n.section .text\n");
+extern const f64 D_800C24A8;
+typedef struct { u8 p0[0x34]; f32 y; u8 p38[0x92]; u16 cA; } PfsP;
+void player_footstep(u8 *p) {
+    f32 v[3];
+    u8 *o;
+
+    if (*(u16 *)(p + 0xC8) != 0x21) {
+        return;
+    }
+    if (*(u16 *)(p + 0xCA) < 4) {
+        D_800C62D0 = 0.0f;
+    } else {
+        sfx_play_at(&D_800D3720, 0x148, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        D_800C62D0 += D_800AF164;
+        ((PfsP *)p)->y -= D_800AF164 * D_800C24A8;
+        if (((PfsP *)p)->cA == 7) {
+            ((PfsP *)p)->cA = 4;
+        }
+    }
+    if (D_800C62D0 >= 50.0f) {
+        player_die(p, -1);
+    }
+    if (D_800C62D0 <= 40.0f && (s32)D_800C62D0 % 20 == 0) {
+        v[0] = *(f32 *)(p + 0x30);
+        v[1] = ((f32 (*)(f32, f32))collision_add)(*(f32 *)(p + 0x30), *(f32 *)(p + 0x38)) + 1.0f;
+        v[2] = *(f32 *)(p + 0x38);
+        o = obj_spawn(0x98D0458, 0x14, v, 0, 0, 0);
+        *(s16 *)(o + 0x5C) = (rand_byte() & 3) + 5;
+    }
+}
 
 #define PTF(o) (*(f32 *)(p + (o)))
 #define PTW(o) (*(s32 *)(p + (o)))
