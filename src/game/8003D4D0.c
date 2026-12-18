@@ -244,4 +244,24 @@ s32 bitwriter_put(BitWriter *w, u32 val, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003D4D0", bitwriter_init);
+static inline u8 bw_get(BitWriter *w) {
+    s32 one = 1;
+    s32 p = w->pos++;
+    if (w->buf[(w->pos - 1) >> 3] & (one << (p & 7))) {
+        return 1;
+    }
+    return 0;
+}
+s32 bitwriter_init(BitWriter *w, s32 n)
+{
+    s32 v = 0;
+    s32 i = 0;
+    while ((u16)n) {
+        v |= bw_get(w) << i;
+        n--;
+        i++;
+    }
+    w->sum += v;
+    return v;
+}
+__asm__(".text\n.word 0\n");
