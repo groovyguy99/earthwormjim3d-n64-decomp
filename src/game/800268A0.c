@@ -1007,7 +1007,41 @@ INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_move_slide);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_sweep);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_find_floor);
+typedef struct { void *a; void *b; void *c; } CffG;
+typedef struct { u16 x0, x1, z0, z1; } CffF;
+typedef struct { s16 id; u8 x0, z0, x1, z1; } CffT;
+typedef struct { void *head; void *p4; CffF **fl; CffT **tr; u16 ntr; u16 nfl; u8 p14[4]; } CffC;
+extern CffG cff_g __asm__("D_800E9C90");
+void collision_find_floor(f32 *pos, u8 fl) {
+    s32 cs = D_800E9DA6 * (D_800E9DA4 >> 3);
+    f32 c = cs;
+    f32 s = D_800E9DA4 >> 3;
+    s32 gx = pos[0] / c;
+    s32 gz = pos[2] / c;
+    s32 sx = pos[0] / s;
+    s32 sz = pos[2] / s;
+    CffC *cell;
+    s32 i;
+
+    if (gx >= 0 && (gx < D_800E9DA8 && gz >= 0) && gz < D_800E9DAA) {
+        cell = &((CffC *)D_800E9E4C)[gx + gz * D_800E9DA8];
+        if (fl) {
+            for (i = 0; i < cell->nfl; i++) {
+                CffF *f = cell->fl[i];
+                if (f->x0 < pos[0] && f->z0 < pos[2] && pos[0] < f->x1 && pos[2] < f->z1) {
+                    cff_g.a = f + 1;
+                    cff_g.c = f;
+                }
+            }
+        }
+        for (i = 0; i < cell->ntr; i++) {
+            CffT *t = cell->tr[i];
+            s32 in = 0;
+            if (t->x0 <= sx && t->z0 <= sz && sx < t->x1) { in = sz < t->z1; }
+            trigger_fire(&D_800E9F04, t->id, in, (u8 *)&D_800E9F04 - 0x174);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_step_up);
 
