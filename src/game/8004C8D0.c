@@ -1661,7 +1661,47 @@ void player_select_weapon(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_climb_update);
+typedef struct { f32 x, y, z; } PcuV;
+extern PcuV pcu_a __asm__("D_800C62D8");
+extern PcuV pcu_b __asm__("D_800C62E4");
+extern PcuV pcu_d __asm__("D_800C62F0");
+void player_climb_update(u8 *p, f32 y, f32 *n) {
+    s32 st = *(s32 *)(p + 0x2F0);
+    PcuV v;
+    f32 h;
+
+    if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
+    if (*((u8 *)D_800AF148 + 0x2F4) & 0x38) return;
+    *(f32 *)(p + 0x2A8) = -n[0];
+    *(f32 *)(p + 0x2B0) = -n[2];
+    *(f32 *)(p + 0x2AC) = 0.0f;
+    vec3_normalize(p + 0x2A8);
+    pcu_a.x = *(f32 *)(p + 0x30) + *(f32 *)(p + 0x2A8) * 3.0f;
+    pcu_a.y = y - 4.0f;
+    pcu_a.z = *(f32 *)(p + 0x38) + *(f32 *)(p + 0x2B0) * 3.0f;
+    pcu_b.x = *(f32 *)(p + 0x30) + *(f32 *)(p + 0x2A8) * 5.0f;
+    pcu_b.y = y + 0.25f;
+    pcu_b.z = *(f32 *)(p + 0x38) + *(f32 *)(p + 0x2B0) * 5.0f;
+    pcu_d.x = pcu_b.x - pcu_a.x;
+    pcu_d.y = pcu_b.y - pcu_a.y;
+    pcu_d.z = pcu_b.z - pcu_a.z;
+    v = pcu_b;
+    v.y += 6.0f;
+    if ((u8)((s32 (*)(PcuV *, f32, s32, s32, s32, s32))collision_move_sphere)(&v, 4.0f, 0, 0, 1, 0)) return;
+    h = ((f32 (*)(f32, f32, PcuV *, s32))collision_test_sphere)(v.x, v.z, &v, 0) - 1.0f;
+    if (h < y && y - 4.0f < h) {
+        pcu_a.y = h - 4.0f;
+        pcu_b.y = h + 0.25f;
+    }
+    if ((u8)((s32 (*)(s32, u8 *))player_set_state)(0x13, p)) {
+        *(s32 *)(p + 0x2F0) = 13;
+        player_get_state(0, p);
+        *(f32 *)(p + 0x2D8) = 0.0f;
+        *(u8 *)(p + 0x2D0) = 0;
+        *(f32 *)(p + 0x2C0) = 0.0f;
+        *(f32 *)(p + 0x2CC) = 1.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_swing_update);
 
