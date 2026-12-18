@@ -98,7 +98,40 @@ INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_dma_load);
 
 INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_blend);
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_eval);
+typedef struct { u8 on; u8 p1; s16 ox; s16 oy; s16 oz; u8 p8[0xC]; u8 *data; } CaeE;
+typedef struct { s16 v[6]; s32 w; } CaeV;
+typedef struct { u8 p0[0x10]; u16 n; u8 p12[0x32]; CaeV *base; CaeE *e; u8 p4C[0x14]; } CaeT;
+extern CaeT cae_t[] __asm__("D_800BD2C0");
+void char_anim_eval(s32 id, s32 anim, u32 frame, f32 t, f32 scale, CaeV *out) {
+    u8 *d;
+    u8 *s;
+    s32 i;
+    u16 n;
+    f32 k, f;
+
+    if ((d = cae_t[id].e[anim].data) != NULL && frame < cae_t[id].e[anim].on) {
+    n = cae_t[id].n;
+    s = d + n * frame * 3;
+    if (t >= 1.0f) {
+        for (i = n - 1; i >= 0; i--) {
+            out[i] = cae_t[id].base[i];
+            out[i].v[0] = s[i * 3 + 0] - (u16)cae_t[id].e[anim].ox;
+            out[i].v[1] = s[i * 3 + 1] - (u16)cae_t[id].e[anim].oy;
+            out[i].v[2] = s[i * 3 + 2] - (u16)cae_t[id].e[anim].oz;
+        }
+    } else if (t < 1.0f) {
+        t = 1.0f - t;
+        scale *= 0.8f;
+        for (i = n - 1; i >= 0; i--) {
+            out[i] = cae_t[id].base[i];
+            out[i].v[1] = s[i * 3 + 1] - (u16)cae_t[id].e[anim].oy;
+            f = out[i].v[1] / scale * t - t + 1.0f;
+            out[i].v[0] = (s[i * 3 + 0] - cae_t[id].e[anim].ox) * f;
+            out[i].v[2] = (s[i * 3 + 2] - cae_t[id].e[anim].oz) * f;
+        }
+    }
+    }
+}
 
 void char_anim_set_debug(void) {
     D_800D4178 = 0;
