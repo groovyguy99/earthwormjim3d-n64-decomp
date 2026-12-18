@@ -37,7 +37,7 @@ if pad:
 open(p, "w").write(s)
 PADEOF
 (cd $R && $R/tools/compilers/binutils-2.6/as -EB -mips3 -G 0 __ASFLAGS__ -o $T/a.o $T/a.s)
-DEFS=$(mips-linux-gnu-nm -u $T/a.o | awk '{print $2}' | sed -nE 's/^((D|func|jtbl)_([0-9A-F]{6,8}))$/--defsym=\1=0x\3/p')
+DEFS=$(mips-linux-gnu-nm -u $T/a.o | awk '{print $2}' | sed -nE 's/^((D|func|jtbl)_([0-9A-F]{4,8}))$/--defsym=\1=0x\3/p')
 DEFS="$DEFS $(mips-linux-gnu-nm -u $T/a.o | awk 'NR==FNR{if($2=="="){v=$3;sub(/;.*/,"",v);a[$1]=v};next} ($2 in a){print "--defsym=" $2 "=" a[$2]}' $R/symbol_addrs.txt -)"
 mips-linux-gnu-ld -EB -Ttext __VADDR__ -e 0 --no-check-sections -o $T/a.elf $T/a.o $DEFS
 mips-linux-gnu-objcopy -O binary -j .text $T/a.elf $T/a.bin

@@ -472,7 +472,88 @@ s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_ripples);
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_hit_flash);
+typedef struct OhfN { s32 x0; struct OhfN *next; struct OhfN **pprev; } OhfN;
+typedef struct { s32 x0; OhfN *head; u8 p8[0x10]; } OhfC;
+typedef struct { u16 w, h, nx, nz; u8 p8[0xA0]; OhfC *cells; } OhfG;
+typedef struct { u8 *a; u8 p4[0x54]; OhfN n[4]; } OhfO;
+void obj_take_damage();
+u8 obj_anim_set_state();
+void obj_hit_flash(OhfO *o, s32 a1, s32 a2, OhfG *g)
+{
+  f32 x;
+  f32 z;
+  f32 r;
+  s32 x0;
+  s32 x1;
+  s32 z0;
+  s32 z1;
+  s32 i;
+  s32 j;
+  s32 k;
+  OhfN *n;
+  OhfO *q;
+  i = g->w * g->h;
+  i >>= 3;
+  x = *((f32 *) (o->a + 0x70));
+  r = *((f32 *) (o->a + 0x124));
+  z = *((f32 *) (o->a + 0x78));
+  x0 = (x - r) / i;
+  x1 = (x + r) / i;
+  z0 = (z - r) / i;
+  z1 = (z + r) / i;
+  q = o;
+  for (k = 0; k < 4; k++)
+  {
+    if (o->n[k].pprev != 0)
+    {
+      *o->n[k].pprev = o->n[k].next;
+      if (o->n[k].next != 0)
+      {
+        o->n[k].next->pprev = o->n[k].pprev;
+      }
+      o->n[k].pprev = 0;
+    }
+    q = (OhfO *) (((u8 *) q) + 12);
+  }
+
+  if (__builtin_fabs(*((f32 *) (o->a + 0x74))) > 3000.0)
+  {
+    obj_take_damage(o->a);
+    return;
+  }
+  k = 0;
+  if ((x0 < 0) || (z0 < 0))
+  {
+    return;
+  }
+  if ((x1 < g->nx) && (z1 < g->nz))
+  {
+    if (!obj_anim_set_state(*((void **) (o->a + 0x130))))
+    {
+      obj_take_damage(o->a);
+      return;
+    }
+    j = z0;
+    for (; x0 <= x1; x0++)
+    {
+      for (; z0 <= z1; z0++)
+      {
+        i = x0 + (z0 * g->nx);
+        o->n[k].next = g->cells[i].head;
+        o->n[k].pprev = &g->cells[i].head;
+        if (o->n[k].next != 0)
+        {
+          o->n[k].next->pprev = &o->n[k].next;
+        }
+        g->cells[i].head = &o->n[k];
+        k++;
+      }
+
+      z0 = j;
+    }
+
+  }
+}
 
 void gfx_reset_model_mtx(void) {
     void **p;
