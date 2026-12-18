@@ -4070,7 +4070,76 @@ void enemy_ai_14(u8 **o, u8 *d) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_15);
+typedef struct { s32 w[16]; } E15M;
+typedef struct { f32 x, y, z; } E15V;
+typedef struct { u8 pad[4]; u16 x4; u8 pad2[0x124 - 6]; } E15A;
+#define E15C (*(u8 **)o)
+#define o ((u8 *)o_)
+#define d ((u16 *)d_)
+void enemy_ai_15(f32 **o_, f32 **d_) {
+    u8 *g;
+    E15C[0x138] = 0xFF;
+    *(u16 *)(o + 0xA8) = 0x19;
+    if (*(u16 *)(o + 0xAA) == 0xB) {
+        *(u16 *)(o + 0xAC) = 0;
+        *(u16 *)(o + 0xAE) = 0;
+        *(u16 *)(o + 0xB0) = 0;
+        *(u16 *)(o + 0xB2) = 0;
+        *(u16 *)(o + 0xB4) = 0;
+        *(u16 *)(o + 0xB6) = 0;
+        ((ErZ *)E15C)->spdA4 = d[1] / 128.0f;
+        ((ErZ *)E15C)->hp128 = d[0];
+        if (((u8 *)D_800AF148)[0x5B0] != 0) {
+            ((ErZ *)E15C)->hp128 *= 2;
+        }
+        *(f32 *)(E15C + 0x12C) = 1.0f;
+        E15C[0x12A] = 0;
+        *(u16 *)(E15C + 0x13C) = 0;
+        o[0x98] = 0;
+        E15C[0x138] = 0xFF;
+        *(f32 *)(E15C + 0x80) = -*(f32 *)(o + 0x24);
+        *(f32 *)(E15C + 0x84) = -*(f32 *)(o + 0x28);
+        *(f32 *)(E15C + 0x88) = -*(f32 *)(o + 0x2C);
+        *(u16 *)(o + 0xA8) = 3;
+        ((void (*)(void *, s32, s32))memset)(E15C + 0xB0, 0, 0xC);
+        if (*(s32 *)(o + 0x90) == 0) {
+            *(E15M *)(E15C + 0x40) = *(E15M *)(o + 4);
+        }
+        *(E15V *)(E15C + 0xBC) = *(E15V *)(o + 0x34);
+        ((void (*)(s32, void *))char_anim_play)(2, E15C);
+        ((void (*)(void *, s32))ai_set_state)(o, 0);
+        *(u16 *)(o + 0xAA) = 7;
+        *(u16 *)(o + 0xAE) = 0;
+    }
+    if (o[0x98] == 0 && *(u16 *)(E15C + 0x128) != 0) {
+        ((void (*)(void *, s32))ai_move_step)(E15C, 1);
+        ((void (*)(void *, s32, s32))char_anim_play_blend)(E15C, 0, 0);
+        if (((s16 *)d)[6] >= 0 && (u8)((s32 (*)(s32))trigger_get_flag)(((s16 *)d)[6])) {
+            *(u16 *)(E15C + 0x128) = 0;
+            ((void (*)(void *, s32))ai_set_state)(o, 0x13);
+            o[0x99] = 1;
+            o[0x98] = 1;
+            E15C[0x12A] = 1;
+            {
+                u8 *c = E15C;
+                { E15A *a = *(E15A **)(c + 0xD8); a += *(u16 *)(c + 0x13A); *(u16 *)(c + 0x13C) = a->x4 - 1; }
+            }
+            ((void (*)(void *))enemy_death)(o);
+            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&D_800D3720, 0xD4, 0x7F, 100, &D_800E9BD0, 0, 1);
+            ((void (*)(void *, s32))ai_play_sfx)(E15C, 1);
+        } else if (((s16 *)d)[5] >= 0 && (u8)((s32 (*)(s32))trigger_get_flag)(((s16 *)d)[5])) {
+            ((void (*)(s32, void *))char_anim_play)(2, E15C);
+            if (*(u16 *)(o + 0xAE) == 0) {
+                ((void (*)(void *, s32))ai_play_sfx)(E15C, 1);
+                *(u16 *)(o + 0xAE) = 1;
+            }
+        } else {
+            ((void (*)(s32, void *))char_anim_play)(1, E15C);
+        }
+    }
+}
+#undef o
+#undef d
 
 typedef struct {
     f32 m[4][4];
