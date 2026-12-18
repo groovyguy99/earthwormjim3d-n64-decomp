@@ -1325,7 +1325,65 @@ void level_load_paths(l) u8 *l;
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_chars);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_triggers);
+typedef struct { u8 p0[0x34]; u32 *trg; u8 p38[0x30]; } LltRow;
+extern LltRow D_800A8A00_llt[] __asm__("D_800A8A00");
+typedef struct { u16 type; u16 a; u16 b; u16 c; u16 x8; u16 xA; u8 pC[2]; s16 d; s16 e; u8 p12[2]; s32 x14; } LlgT;
+typedef struct { u8 p0[8]; u8 *def; u8 *gfx; u8 p10[0xC]; LlgT *trg; u8 p20[0xB0]; } LlgO;
+void level_load_triggers(u8 *lvl, s32 idx) {
+    u32 *tbl = D_800A8A00_llt[idx].trg;
+    u16 i;
+    u32 *e;
+    u16 n;
+    LlgT *t;
+    LlgO *o;
+
+    for (i = 0; (tbl[i * 2] & 0xFFF00000) != 0xFFF00000; i++) {
+        e = (u32 *)(i * 2 * sizeof(u32) + (u32)tbl);
+        n = e[0] >> 20;
+        if (((e[0] >> 12) & 0xFF) - 1 == 0x5D) {
+            o = &(*(LlgO **)(lvl + 0xC))[n];
+            o->gfx = ((void *(*)(s32))heap_reserve)(0x22);
+            o->gfx[3] = 4;
+            o->gfx[0x18] = e[0] >> 4;
+            { u8 *g = o->gfx; u32 h = (e[0] & 0xF) << 4; g[0x19] = (e[1] >> 28) | h; }
+            o->gfx[0x1A] = e[1] >> 20;
+            o->gfx[2] = 8;
+            continue;
+        }
+        t = NULL;
+        if ((*(LlgO **)(lvl + 0xC))[n].trg == NULL) {
+            t = ((void *(*)(s32))heap_reserve)(0x18);
+            (*(LlgO **)(lvl + 0xC))[n].trg = t;
+            t->type = ((e[0] >> 12) & 0xFF) - 1;
+            t->a = (e[0] >> 4) & 0xFF;
+            { u32 h = (e[0] & 0xF) << 4; t->b = (e[1] >> 28) | h; }
+            t->c = (e[1] >> 20) & 0xFF;
+            t->d = (e[1] >> 11) & 0x1FF;
+            if (t->d == 0x1FF) t->d = -1;
+            t->e = (e[1] >> 2) & 0x1FF;
+            if (t->e == 0x1FF) t->e = -1;
+            t->x8 = 0;
+            t->xA = 0;
+            t->x14 = 0;
+        }
+        if ((*(LlgO **)(lvl + 0xC))[n].def != NULL && *(void **)((*(LlgO **)(lvl + 0xC))[n].def + 0x10) != NULL
+            && (*(LlgO **)(lvl + 0xC))[n].trg == NULL) {
+            (*(LlgO **)(lvl + 0xC))[n].trg = ((void *(*)(s32))heap_reserve)(0x18);
+            (*(LlgO **)(lvl + 0xC))[n].trg->type = 2;
+            (*(LlgO **)(lvl + 0xC))[n].trg->a = 1;
+            (*(LlgO **)(lvl + 0xC))[n].trg->b = 0;
+            (*(LlgO **)(lvl + 0xC))[n].trg->c = 0;
+            (*(LlgO **)(lvl + 0xC))[n].trg->d = -1;
+            (*(LlgO **)(lvl + 0xC))[n].trg->e = -1;
+        }
+        if (t != NULL && t->type == 0x2C) {
+            if ((*(LlgO **)(lvl + 0xC))[n].gfx == NULL) {
+                (*(LlgO **)(lvl + 0xC))[n].gfx = ((void *(*)(s32))heap_reserve)(0x22);
+            }
+            *(u16 *)((*(LlgO **)(lvl + 0xC))[n].gfx + 4) |= 0x200;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_script);
 
