@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
 
 void enemy_ai_00();
 typedef struct {
@@ -2094,7 +2095,71 @@ void enemy_ai_10(u8 **o, u8 *d) {
     EO10(0x48) = -cr.z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_07);
+typedef struct { f32 m[16]; } E07M;
+typedef struct { s32 a, b, c; } E07V;
+void enemy_ai_07(o, d) u8 *o; u16 *d; {
+    u8 *c = *(u8 **)o;
+
+    ((void (*)(void *, s32, s32))char_anim_play_blend)(c, 0, 20);
+    ai_move_step((f32 *)c, 0);
+    switch (*(u16 *)(o + 0xAA)) {
+    case 11:
+        *(s16 *)(o + 0xAC) = 0;
+        *(s16 *)(o + 0xAE) = 0;
+        *(s16 *)(o + 0xB0) = 0;
+        *(s16 *)(o + 0xB2) = 0;
+        *(s16 *)(o + 0xB4) = 0;
+        *(s16 *)(o + 0xB6) = 0;
+        {
+            (*(ErZ **)o)->spdA4 = (f32)d[1] / 128.0f;
+            (*(ErZ **)o)->hp128 = d[0];
+            if (((u8 *)D_800AF148)[0x5B0] != 0) {
+                (*(ErZ **)o)->hp128 *= 2;
+            }
+        }
+        *(f32 *)(*(u8 **)o + 0x12C) = 1.0f;
+        *(u8 *)(*(u8 **)o + 0x12A) = 0;
+        *(s16 *)(*(u8 **)o + 0x13C) = 0;
+        o[0x98] = 0;
+        *(u8 *)(*(u8 **)o + 0x138) = 0xFF;
+        *(f32 *)(*(u8 **)o + 0x80) = -*(f32 *)(o + 0x24);
+        *(f32 *)(*(u8 **)o + 0x84) = -*(f32 *)(o + 0x28);
+        *(f32 *)(*(u8 **)o + 0x88) = -*(f32 *)(o + 0x2C);
+        *(s16 *)(o + 0xA8) = 3;
+        memset(*(u8 **)o + 0xB0, 0, 0xC);
+        if (*(s32 *)(o + 0x90) == 0) {
+            *(E07M *)(*(u8 **)o + 0x40) = *(E07M *)(o + 4);
+        }
+        *(E07V *)(*(u8 **)o + 0xBC) = *(E07V *)(o + 0x34);
+        char_anim_play(2, *(f32 **)o);
+        ((void (*)(void *, s32))ai_set_state)(o, 0);
+        break;
+    case 0: {
+        u8 *pl = D_800AF148;
+        f32 dx = *(f32 *)(pl + 0x30) - *(f32 *)(c + 0x70);
+        f32 dz = *(f32 *)(pl + 0x38) - *(f32 *)(c + 0x78);
+        f32 r = *(f32 *)(*(u8 **)o + 0x124) + 4.0f + 1.0f;
+        if (dx * dx + dz * dz < r * r) {
+            ai_damage_player((f32 **)o);
+            char_anim_play(3, (f32 *)c);
+        }
+        if (*(u16 *)(c + 0x13A) != 3 || c[0x134] != 0) {
+            if (*(u8 **)(d + 6) == NULL) {
+                break;
+            }
+            char_anim_play(*(u16 *)(*(u8 **)(d + 6) + 0xAA) == 8 ? 2 : 5, (f32 *)c);
+        }
+        if (*(u8 **)(d + 6) != NULL && *(u16 *)(*(u8 **)(d + 6) + 0xAA) == 8) {
+            u8 *e = **(u8 ***)(d + 6);
+            if (*(u16 *)(e + 0x13A) != 11) {
+                *(u16 *)(e + 0x13A) = *(u16 *)(c + 0x13A);
+                *(u16 *)(**(u8 ***)(d + 6) + 0x13C) = *(u16 *)(c + 0x13C);
+            }
+        }
+        break;
+    }
+    }
+}
 
 typedef struct { f32 m[4][4]; } Ea08M;
 typedef struct { f32 x, y, z; } Ea08V;
@@ -2216,7 +2281,6 @@ void enemy_ai_08(u8 **o, u8 *d) {
     }
 }
 
-typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
 #define AAU ((void (*)(void *))ai_attack_update)
 #define CAA ((void (*)(void *))char_anim_align)
 #define ASS ((void (*)(void *, s32))ai_set_state)
