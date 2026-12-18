@@ -106,7 +106,48 @@ s32 sfx_get_listener(void) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_voice_alloc);
+typedef struct { s32 v; u8 p[0x24]; } SvaW;
+typedef struct { u8 v; u8 p[0x27]; } SvaB;
+extern SvaW sva_id[] __asm__("D_800D373C");
+extern SvaB sva_active[] __asm__("D_800D3744");
+extern SvaW sva_start[] __asm__("D_800D374C");
+s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
+    s32 r;
+
+    if (filter & 1) {
+        s32 best = -1;
+        u32 age = 0;
+        s32 i;
+        for (i = 0; i < 10; i++) {
+            if (sva_active[i].v != 0) continue;
+            if (id != -1 && id != sva_id[i].v) continue;
+            if (sva_id[i].v != 0x42) {
+                u32 d = *(u32 *)((u8 *)D_800AF154 + 0x25C) - sva_start[i].v;
+                if (age < d) {
+                    age = d;
+                    best = i;
+                }
+            }
+        }
+        r = best;
+    } else {
+        s32 best = -1;
+        u32 age = 0;
+        s32 i;
+        for (i = 0; i < 10; i++) {
+            if (sva_active[i].v == 0 && sva_id[i].v != 0x42) {
+                u32 d = *(u32 *)((u8 *)D_800AF154 + 0x25C) - sva_start[i].v;
+                if (age < d) {
+                    age = d;
+                    best = i;
+                }
+            }
+        }
+        r = best;
+    }
+    sfx_voice_stop(base, r);
+    return r;
+}
 
 s32 sfx_is_playing_id(u8 *arg0, s32 arg1) {
     s32 sum = 0;
