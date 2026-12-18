@@ -1703,7 +1703,47 @@ void player_climb_update(u8 *p, f32 y, f32 *n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_swing_update);
+#define PSU_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+typedef struct { f32 x, y, z; } PsuV;
+extern PsuV pcu_a2 __asm__("D_800C62D8");
+extern PsuV pcu_b2 __asm__("D_800C62E4");
+extern PsuV pcu_d2 __asm__("D_800C62F0");
+s32 player_swing_update(u8 *p, u8 *o, f32 *n) {
+    s32 st = *(s32 *)(p + 0x2F0);
+    f32 ty;
+    PsuV v;
+
+    if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
+    if (*((u8 *)D_800AF148 + 0x2F4) & 0x38) return;
+    if (*(u8 **)(o + 0xC) == NULL) return 0;
+    if (!(*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x1000)) return 0;
+    ty = *(s16 *)(o + 0xB8);
+    PSU_DIV8(ty);
+    pcu_a2.x = *(f32 *)(p + 0x30) + *(f32 *)(p + 0x2A8) * 3.0f;
+    pcu_a2.y = ty - 4.0f;
+    pcu_a2.z = *(f32 *)(p + 0x38) + *(f32 *)(p + 0x2B0) * 3.0f;
+    pcu_b2.x = *(f32 *)(p + 0x30) + *(f32 *)(p + 0x2A8) * 5.0f;
+    pcu_b2.y = ty + 0.25f;
+    pcu_b2.z = *(f32 *)(p + 0x38) + *(f32 *)(p + 0x2B0) * 5.0f;
+    pcu_d2.x = pcu_b2.x - pcu_a2.x;
+    pcu_d2.y = pcu_b2.y - pcu_a2.y;
+    pcu_d2.z = pcu_b2.z - pcu_a2.z;
+    v = pcu_b2;
+    v.y += 4.0f;
+    if ((u8)((s32 (*)(PsuV *, f32, s32, s32, s32, s32))collision_move_sphere)(&v, 4.0f, 0, 0, 1, 0)) return 0;
+    if (!(u8)((s32 (*)(s32, u8 *))player_set_state)(0x13, p)) return 0;
+    *(f32 *)(p + 0x2A8) = -n[0];
+    *(f32 *)(p + 0x2B0) = -n[2];
+    *(f32 *)(p + 0x2AC) = 0.0f;
+    vec3_normalize(p + 0x2A8);
+    *(s32 *)(p + 0x2F0) = 13;
+    player_get_state(0, p);
+    *(f32 *)(p + 0x2D8) = 0.0f;
+    *(u8 *)(p + 0x2D0) = 0;
+    *(f32 *)(p + 0x2C0) = 0.0f;
+    *(f32 *)(p + 0x2CC) = 1.0f;
+    return 1;
+}
 
 s32 player_fly_update(u8 *o) {
     f32 v[3] = {0.0f, 0.0f, 0.0f};
