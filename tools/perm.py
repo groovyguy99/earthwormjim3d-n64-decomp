@@ -39,6 +39,7 @@ PADEOF
 (cd $R && $R/tools/compilers/binutils-2.6/as -EB -mips3 -G 0 __ASFLAGS__ -o $T/a.o $T/a.s)
 DEFS=$(mips-linux-gnu-nm -u $T/a.o | awk '{print $2}' | sed -nE 's/^((D|func|jtbl)_([0-9A-F]{4,8}))$/--defsym=\1=0x\3/p')
 DEFS="$DEFS $(mips-linux-gnu-nm -u $T/a.o | awk 'NR==FNR{if($2=="="){v=$3;sub(/;.*/,"",v);a[$1]=v};next} ($2 in a){print "--defsym=" $2 "=" a[$2]}' $R/symbol_addrs.txt -)"
+DEFS="$DEFS $(cat $R/libc_syms.txt $R/undefined_syms_auto.txt $R/undefined_funcs_auto.txt 2>/dev/null | tr -d ";" | awk 'NR==FNR{if($2=="=")a[$1]=$3;next} ($2 in a){print "--defsym=" $2 "=" a[$2]}' - <(mips-linux-gnu-nm -u $T/a.o))"
 mips-linux-gnu-ld -EB -Ttext __VADDR__ -e 0 --no-check-sections -o $T/a.elf $T/a.o $DEFS
 mips-linux-gnu-objcopy -O binary -j .text $T/a.elf $T/a.bin
 python3 - "$T/a.bin" "$OUT" <<'EOF'

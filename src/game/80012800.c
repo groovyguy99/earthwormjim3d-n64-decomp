@@ -965,7 +965,45 @@ void obj_frame_reset(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_reset);
+typedef struct { u32 w[16]; } ErBlk;
+typedef struct { u32 w[3]; } ErV3;
+typedef struct {
+    u8 p0[0x40]; ErBlk m; u8 p80[0];
+} ErDummy;
+typedef struct {
+    u8 p0[0x40]; ErBlk m40; f32 v80, v84, v88; u8 p8C[0x18]; f32 spdA4; u8 pA8[8]; u8 bB0[0xC]; ErV3 vBC; u8 pC8[0x60];
+    u16 hp128; u8 st12A; u8 p12B; f32 sc12C; u8 p130[8]; u8 a138; u8 p139[3]; s16 f13C;
+} ErC;
+void enemy_reset(u8 *e, u16 *def) {
+    ErC *c;
+    *(s16 *)(e + 0xAC) = 0;
+    *(s16 *)(e + 0xAE) = 0;
+    *(s16 *)(e + 0xB0) = 0;
+    *(s16 *)(e + 0xB2) = 0;
+    *(s16 *)(e + 0xB4) = 0;
+    *(s16 *)(e + 0xB6) = 0;
+    (*(ErC **)e)->spdA4 = def[1] / 128.0f;
+    (*(ErC **)e)->hp128 = def[0];
+    if (((u8 *)D_800AF148)[0x5B0] != 0) {
+        (*(ErC **)e)->hp128 *= 2;
+    }
+    (*(ErC **)e)->sc12C = 1.0f;
+    (*(ErC **)e)->st12A = 0;
+    (*(ErC **)e)->f13C = 0;
+    e[0x98] = 0;
+    (*(ErC **)e)->a138 = 0xFF;
+    (*(ErC **)e)->v80 = -*(f32 *)(e + 0x24);
+    (*(ErC **)e)->v84 = -*(f32 *)(e + 0x28);
+    (*(ErC **)e)->v88 = -*(f32 *)(e + 0x2C);
+    *(s16 *)(e + 0xA8) = 3;
+    ((void (*)(void *, s32, s32))memset)((*(ErC **)e)->bB0, 0, 12);
+    if (*(s32 *)(e + 0x90) == 0) {
+        (*(ErC **)e)->m40 = *(ErBlk *)(e + 4);
+    }
+    (*(ErC **)e)->vBC = *(ErV3 *)(e + 0x34);
+    ((void (*)(s32, void *))char_anim_play)(2, *(void **)e);
+    ((void (*)(void *, s32))ai_set_state)(e, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_19);
 
