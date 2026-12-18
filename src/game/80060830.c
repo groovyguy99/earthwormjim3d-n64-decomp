@@ -32,7 +32,87 @@ extern M2C_UNK D_800E9BD0;
 
 INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_update_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80060830", levobj_find_ledge);
+typedef struct { s32 id; u8 x4; u8 p5[3]; f32 x8; u8 pC[0x20]; } LflN;
+typedef struct { u8 p0[0x10]; f32 x10; u8 p14[8]; s32 n0; s32 n1; u8 p24[8]; u8 *l0; u8 *l1; u8 p34[4]; } LflS;
+typedef struct { u8 p0[0x90]; f32 y; u8 p94[4]; LflS *segs; LflN *nodes; u8 pA0[0x2A]; s16 cur; u8 fl; u8 pCD[2]; u8 si; u8 x0; u8 pD1; u8 dir; u8 pD3; s16 x4; } LflO;
+s32 levobj_find_ledge(u8 *lv, LflO *o, s32 seg) {
+    s32 id = -1;
+    u32 pass;
+    s32 cnt;
+    u8 *list;
+    u8 *p;
+    LflN *n;
+    f32 y, d;
+
+    o->fl &= ~0x10;
+    for (pass = 0; pass < 2; pass++) {
+        if (o->dir == 1) {
+            list = o->segs[o->si].l1;
+            cnt = o->segs[o->si].n1;
+        } else {
+            list = o->segs[o->si].l0;
+            cnt = o->segs[o->si].n0;
+        }
+        if (cnt != 0) {
+            LflN *nodes = o->nodes;
+            u32 i = 0;
+            do {
+                p = &list[i];
+                n = (LflN *)(*p * sizeof(LflN) + (u32)nodes);
+                id = n->id;
+                if (id != -1) {
+                    u8 x = n->x4;
+                    if ((*(u8 **)(lv + 0x178))[id * 8] == 1) {
+                        u8 m = x ^ 1;
+                        if (m != 0) goto body;
+                        goto next;
+                    } else if (x == 0) {
+                        goto next;
+                    }
+                }
+            body:
+                if (o->cur >= 0 && seg != -1) {
+                    y = *(f32 *)(lv + 0x23C);
+                    d = y - (o->y + o->nodes[o->cur].x8 + o->segs[seg].x10);
+                    o->y = y - d;
+                    d = *(f32 *)(lv + 0x23C) - o->nodes[o->cur].x8;
+                    if (o->y < d) {
+                        o->y = d;
+                    }
+                } else {
+                    o->y = *(f32 *)(lv + 0x23C);
+                }
+                o->cur = *p;
+                return 1;
+            next:
+                i++;
+            } while (i < cnt);
+        }
+        if (o->x0 != 0) {
+            if (o->x0 == 1) {
+                o->si = 0;
+            }
+            pass = 2;
+            o->fl |= 0x10;
+            if (cnt == 1) {
+                if (o->nodes[list[0]].x4 != 0) {
+                    o->fl |= 0x50;
+                } else {
+                    o->fl &= ~0x40;
+                }
+                o->x4 = id;
+            } else {
+                o->x4 = -1;
+            }
+        } else if (o->dir == 1) {
+            o->dir = 0;
+        } else {
+            o->dir = 1;
+        }
+    }
+    o->cur = -1;
+    return 0;
+}
 
 typedef struct { f32 pos[3]; u8 pC[0x2C]; } SplinePt;
 typedef struct { u8 p0[5]; u8 a; u8 b; u8 p7[0xD]; f32 t0[3]; f32 t1[3]; } SplineSeg;

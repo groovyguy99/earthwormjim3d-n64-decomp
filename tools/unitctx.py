@@ -3,6 +3,7 @@ import re, glob
 def _strip_defs(txt):
     """Turn top-level function definitions into prototypes; drop INCLUDE_ASM and .text asm pads."""
     txt = re.sub(r'^\s*INCLUDE_(ASM|RODATA)\([^)]*\);?\s*$', '', txt, flags=re.M)
+    txt = re.sub(r"\\\n", " ", txt)
     txt = re.sub(r'__asm__\(\s*"\.text[^;]*?\);', '', txt, flags=re.S)
     out = []
     i = 0
@@ -20,6 +21,10 @@ def _strip_defs(txt):
         if txt.startswith('/*', i):
             j = txt.find('*/', i + 2)
             i = n if j < 0 else j + 2
+            continue
+        if c == "#" and (i == 0 or txt[i - 1] == "\n"):
+            j = txt.find("\n", i)
+            i = n if j < 0 else j
             continue
         if txt.startswith('//', i):
             j = txt.find('\n', i)
