@@ -809,7 +809,29 @@ s32 obj_bone_get_index(u8 *o, u16 frame, u16 idx) {
     return sel & 0xFFFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", obj_bone_get_pos);
+typedef struct { u8 pad[0x11C]; u16 nf; u8 pad2[2]; u16 *fr; } BgpA;
+#define BGP_B ((BgiT *)(*(u16 *)(o + 0x13A) * 0x18 + (s32)D_800BD2C0_b[id].b))
+void obj_bone_get_pos(u8 *o, f32 *out, u16 idx)
+{
+  BgpA *an;
+  s32 id;
+  u16 new_var;
+  u8 *e;
+  f32 sc;
+  an = &((BgpA *) (*((u8 **) (o + 0xD8))))[*((u16 *) (o + 0x13A))];
+  id = *((s32 *) ((*((u8 **) (o + 0xD8))) + 0x1120));
+  new_var = an->nf;
+  if ((((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data != 0) && ((*((u16 *) (o + 0x13C))) < new_var))
+  {
+    new_var = an->fr[(*((u16 *) (o + 0x13C))) * 5];
+    e = ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data + ((D_800BD2C0_b[id].n * new_var) * 3);
+    sc = ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->scale;
+    out[0] = (e[(idx * 3) + 0] - ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[0]) * sc;
+    out[1] = (e[(idx * 3) + 1] - ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[1]) * sc;
+    out[2] = (e[(idx * 3) + 2] - ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[2]) * sc;
+    ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(out, o + 0x40, out);
+  }
+}
 
 u8 num_get_digit(u16 v, u16 base, u16 idx) {
     u8 done = 0;
