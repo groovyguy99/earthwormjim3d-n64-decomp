@@ -1519,7 +1519,78 @@ void player_play_voice(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_drown);
+typedef struct {
+    u8 p0[0xC8]; u16 anim; u16 frame; u8 pCC[0x2C0 - 0xCC];
+    f32 x2C0; u8 p2C4[4]; f32 x2C8; f32 x2CC; u8 x2D0; u8 p2D1[7]; f32 x2D8; u8 p2DC[0x14];
+    s32 st; u8 fl; u8 p2F5; u16 t; u8 p2F8[0x20]; s32 x318; u8 p31C[0xC]; u8 x328; u8 p329[0x13]; u8 x33C;
+    u8 p33D[0x424 - 0x33D]; f32 vx; u8 p428[4]; f32 vz;
+} PdrP;
+s32 player_drown(PdrP *p, f32 dx, f32 dy, f32 dz, u8 quiet)
+{
+  u8 f;
+  int new_var;
+  memset(((u8 *) p) + 0x2D4, 0, 0xC);
+  f = p->fl;
+  p->x2C0 = (p->x2C8 = 0.0f);
+  if (!(f & 1))
+  {
+    if (!(f & 2))
+    {
+      if (!quiet)
+      {
+        p->x318 = 10;
+      }
+      if (!((u8 (*)(s32, PdrP *)) player_set_state)(0x18, p))
+      {
+        return 0;
+      }
+      p->fl &= 0xC7;
+      new_var = D_800BCDF0[p->anim].len - 1;
+      p->st = 0x16;
+      p->x2CC = 1.3333334f;
+      p->x2D8 = dy * 1.5f;
+      p->x2D0 = 0;
+      p->frame = 0;
+      p->x33C = 0;
+      p->x328 = 0;
+      p->t = new_var;
+      p->vx += dx;
+      p->vz += dz;
+    }
+  }
+  if (quiet)
+  {
+    p->st = 0xE;
+    if ((++D_800A87C4) >= 3)
+    {
+      switch (rand_byte() & 7)
+      {
+        case 0:
+          sfx_play_at((u8 *) (&D_800D3720), 0x9A, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          break;
+
+        case 1:
+          sfx_play_at((u8 *) (&D_800D3720), 0x99, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          break;
+
+        case 2:
+          sfx_play_at((u8 *) (&D_800D3720), 0x9B, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          break;
+
+        default:
+          return 1;
+
+      }
+
+      D_800A87C4 = 0;
+    }
+  }
+  else
+  {
+    player_play_voice(p);
+  }
+  return 1;
+}
 
 s32 player_play_sfx(f32 *pf, f32 dx, f32 spd, f32 dz) {
     u8 *p = (u8 *)pf;
