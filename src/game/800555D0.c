@@ -1020,7 +1020,143 @@ void level_table_load_entry(u8 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_build);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_geo_init);
+typedef struct { f32 m[4][4]; } LgiM;
+typedef struct { LgiM *m0; void *m4; s32 f8; u8 fC; } LgiX;
+typedef struct { u16 type; u16 sub; u16 p4; u16 f6; u8 p8[0xC]; LgiX *x; } LgiD;
+typedef struct { u8 p0[4]; s32 f4; u8 p8[8]; u8 f10; u8 p11[3]; LgiM m; u8 pad[4]; } LgiC;
+typedef struct { u8 p0[8]; u16 cnt; u8 pA[2]; u8 *objs; } LgiL;
+#define D (*(LgiD **)(o + 0x1C))
+typedef struct { u16 e:9; u16 m:7; } LgiB;
+#define LGI_EXP(f) if ((f) != 0.0f) { u16 *h = (u16 *)&(f); u16 v = *h; u16 e = (v & 0xFF80) + (3 << 7); *h = e | (v & 0x7F); }
+void level_geo_init(void)
+{
+  float new_var;
+  LgiC c;
+  s32 i;
+  u8 *o;
+  for (i = 0; i < ((LgiL *) D_800AF154)->cnt; i++)
+  {
+    o = ((LgiL *) D_800AF154)->objs + (i * 0xD0);
+    if ((*((LgiD **) (o + 0x1C))) == 0)
+    {
+      continue;
+    }
+    switch ((*((LgiD **) (o + 0x1C)))->type)
+    {
+      case 11:
+        if ((*((LgiD **) (o + 0x1C)))->sub == 0x21)
+      {
+        break;
+      }
+
+      case 44:
+
+      case 50:
+        new_var = 8.0f;
+        memset(&c, 0, 0x58);
+        c.m.m[0][0] = (c.m.m[1][1] = (c.m.m[2][2] = (c.m.m[3][3] = 1.0f)));
+        ((void (*)(LgiC *, f32, f32, f32, s32)) obj_collide_world)(&c, (*((f32 *) (o + 0xA0))) / 8.0f, ((*((f32 *) (o + 0xA4))) / 8.0f) - 1.5f, (*((f32 *) (o + 0xA8))) / new_var, 0);
+        if (c.f10)
+      {
+        c.m.m[0][0] *= 0.8f;
+        c.m.m[0][1] *= 0.8f;
+        c.m.m[0][2] *= 0.8f;
+        c.m.m[1][0] *= 0.8f;
+        c.m.m[1][1] *= 0.8f;
+        c.m.m[1][2] *= 0.8f;
+        c.m.m[2][0] *= 0.8f;
+        c.m.m[2][1] *= 0.8f;
+        c.m.m[2][2] *= 0.8f;
+        (*((LgiD **) (o + 0x1C)))->x = ((void *(*)(s32)) heap_reserve)(0x10);
+        (*((LgiD **) (o + 0x1C)))->x->fC = (*((LgiD **) (o + 0x1C)))->sub == 0x25;
+        (*((LgiD **) (o + 0x1C)))->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
+        (*((LgiD **) (o + 0x1C)))->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
+        *(*((LgiD **) (o + 0x1C)))->x->m0 = c.m;
+        (*((LgiD **) (o + 0x1C)))->x->f8 = c.f4;
+      }
+      else
+      {
+        if ((*((s32 *) (o + 0x10))) == 0)
+        {
+          goto skip;
+        }
+        (*((LgiD **) (o + 0x1C)))->x = ((void *(*)(s32)) heap_reserve)(0x10);
+        (*((LgiD **) (o + 0x1C)))->x->fC = (*((LgiD **) (o + 0x1C)))->sub == 0x25;
+        (*((LgiD **) (o + 0x1C)))->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
+        (*((LgiD **) (o + 0x1C)))->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
+        c.m = *((LgiM *) (&D_800AF1C0));
+        *(*((LgiD **) (o + 0x1C)))->x->m0 = *((LgiM *) (&D_800AF1C0));
+      }
+        if (c.m.m[3][0] != 0.0f)
+      {
+        u16 *h = (u16 *) (&c.m.m[3][0]);
+        u16 v = *h;
+        u16 e = (v & 0xFF80) + (3 << 7);
+        *h = e | (v & 0x7F);
+      }
+        ;
+        if (c.m.m[3][1] != 0.0f)
+      {
+        u16 *h = (u16 *) (&c.m.m[3][1]);
+        u16 v = *h;
+        u16 e = (v & 0xFF80) + (3 << 7);
+        *h = e | (v & 0x7F);
+      }
+        ;
+        if (c.m.m[3][2] != 0.0f)
+      {
+        u16 *h = (u16 *) (&c.m.m[3][2]);
+        u16 v = *h;
+        u16 e = (v & 0xFF80) + (3 << 7);
+        *h = e | (v & 0x7F);
+      }
+        ;
+        ((void (*)(LgiM *, void *)) guMtxF2L)(&c.m, (*((LgiD **) (o + 0x1C)))->x->m4);
+        skip:
+      if ((*((LgiD **) (o + 0x1C)))->sub == 0x25)
+      {
+        (*((LgiD **) (o + 0x1C)))->sub = 0x1A;
+      }
+
+        break;
+
+      case 55:
+        if ((*((LgiD **) (o + 0x1C)))->sub != 2)
+      {
+        *((u16 *) (o + 0xC8)) |= 0x100;
+      }
+        break;
+
+      case 1:
+
+      case 40:
+
+      case 51:
+
+      case 53:
+
+      case 54:
+
+      case 79:
+        *((u16 *) (o + 0xC8)) |= 0x100;
+        break;
+
+      case 94:
+        if ((*((LgiD **) (o + 0x1C)))->f6)
+      {
+        *((u16 *) (o + 0xC8)) |= 0x100;
+      }
+        break;
+
+      case 71:
+        *((u16 *) (o + 0xC8)) |= 0x400;
+        break;
+
+    }
+
+  }
+
+}
 
 typedef struct {
     u16 p0;
