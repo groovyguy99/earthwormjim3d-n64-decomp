@@ -404,7 +404,48 @@ void anim_stream_advance(GfxW **gp)
   *gp = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", sky_setup);
+typedef struct { s16 x, y; u8 p4[12]; } SkyV;
+void sky_setup(SkyV *v, u16 id) {
+    u16 tx, ty;
+    u16 nx, ny;
+    u8 *a;
+    f32 t;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 k;
+    f32 fx0, fx1, fy0, fy1;
+
+    a = asset_table_lookup(id);
+    tx = 32;
+    ty = 64;
+    while ((a[8] * 2) / tx * tx != a[8] * 2) {
+        tx -= 4;
+    }
+    while ((a[9] * 2) / ty * ty != a[9] * 2) {
+        ty -= 2;
+    }
+    nx = (a[8] * 2) / tx;
+    ny = (a[9] * 2) / ty;
+    t = (f32)*(u32 *)((u8 *)D_800AF154 + 0x25C) / 10.0f;
+    for (i = 0; i < ny * nx; i++) {
+        x = (i % nx) * tx;
+        k = (i / nx) * ty + 1;
+        y = a[9] * 2 - k;
+        fx0 = x;
+        fy0 = y;
+        v[i * 4 + 0].x = fx0 + sin_deg_table(t + fx0 / 5.0f) * 5.0f;
+        v[i * 4 + 0].y = fy0 + sin_deg_table(t + fy0 / 6.0f) * 6.0f;
+        fx1 = x + tx;
+        v[i * 4 + 1].x = fx1 + sin_deg_table(t + fx1 / 5.0f) * 5.0f;
+        v[i * 4 + 1].y = fy0 + sin_deg_table(t + fy0 / 6.0f) * 6.0f;
+        v[i * 4 + 2].x = fx1 + sin_deg_table(t + fx1 / 5.0f) * 5.0f;
+        fy1 = y - ty;
+        v[i * 4 + 2].y = fy1 + sin_deg_table(t + fy1 / 6.0f) * 6.0f;
+        v[i * 4 + 3].x = fx0 + sin_deg_table(t + fx0 / 5.0f) * 5.0f;
+        v[i * 4 + 3].y = fy1 + sin_deg_table(t + fy1 / 6.0f) * 6.0f;
+    }
+}
 
 void hud_set_viewport(void) {
     if (D_800AF146 == 0) {

@@ -1249,7 +1249,7 @@ typedef struct {
     s16 kinds[50];
     u8 flags[50];
 } OpuCL;
-void collision_resolve_obj();
+void *collision_resolve_obj(f32 *, void *, f32, s32, u8);
 void collision_sweep();
 void collision_step_up();
 void collision_move_slide();
