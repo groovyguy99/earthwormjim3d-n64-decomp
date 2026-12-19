@@ -679,7 +679,144 @@ s32 sfx_play_loop(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play);
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_3d);
+typedef struct { u8 p[0x1C]; s32 x1C; u8 q[8]; } Sp3S;
+static inline Sp3S *sp3s(Sp3S *a, s32 i) { Sp3S *b = &a[i]; return b; }
+typedef struct {
+    f32 x, y, z;
+} Sp3V;
+typedef struct {
+    s32 w[7];
+} Sp3E;
+#define SP3_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+#define SP3T(id, off, t) (*(t *)((u8 *)svs_tbl + (id) * 0x18 + (off)))
+s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *obj, u32 mode)
+{
+  Sp3V l;
+  Sp3V d;
+  u32 new_var;
+  Sp3V m;
+  Sp3V p;
+  f32 dist;
+  u32 vol;
+  s32 tv;
+  f32 pan;
+  s32 ip;
+  s32 i;
+  u8 *e;
+  u8 *t;
+  s32 r;
+  s32 pitch = pitch_;
+  s32 lp;
+  vol = 0x7F;
+  p = *((Sp3V *) pos);
+  if (mode == 3)
+  {
+    if (p.x != 0.0f)
+    {
+      *((u16 *) (&p.x)) = (((*((u16 *) (&p.x))) & 0xFF80) - 0x180) | ((*((u16 *) (&p.x))) & 0x7F);
+    }
+    ;
+    if (p.y != 0.0f)
+    {
+      *((u16 *) (&p.y)) = (((*((u16 *) (&p.y))) & 0xFF80) - 0x180) | ((*((u16 *) (&p.y))) & 0x7F);
+    }
+    ;
+    if (p.z != 0.0f)
+    {
+      *((u16 *) (&p.z)) = (((*((u16 *) (&p.z))) & 0xFF80) - 0x180) | ((*((u16 *) (&p.z))) & 0x7F);
+    }
+    ;
+  }
+  m.x = mat[12];
+  if (m.x != 0.0f)
+  {
+    *((u16 *) (&m.x)) = (((*((u16 *) (&m.x))) & 0xFF80) - 0x180) | ((*((u16 *) (&m.x))) & 0x7F);
+  }
+  ;
+  m.y = mat[13];
+  if (m.y != 0.0f)
+  {
+    *((u16 *) (&m.y)) = (((*((u16 *) (&m.y))) & 0xFF80) - 0x180) | ((*((u16 *) (&m.y))) & 0x7F);
+  }
+  ;
+  m.z = mat[14];
+  if (m.z != 0.0f)
+  {
+    *((u16 *) (&m.z)) = (((*((u16 *) (&m.z))) & 0xFF80) - 0x180) | ((*((u16 *) (&m.z))) & 0x7F);
+  }
+  ;
+  if (so[0x4C4] == 1)
+  {
+    l.x = p.x + m.x;
+    l.y = p.y + m.y;
+    l.z = p.z + m.z;
+    d = l;
+  }
+  else
+  {
+    l.x = p.x - ((f32 *) D_800AF148)[12];
+    l.y = p.y - ((f32 *) D_800AF148)[13];
+    l.z = p.z - ((f32 *) D_800AF148)[14];
+    d.x = p.x + m.x;
+    d.y = p.y + m.y;
+    d.z = p.z + m.z;
+  }
+  dist = __builtin_fsqrt(((l.x * l.x) + (l.y * l.y)) + (l.z * l.z));
+  if (!(((f32) ((u32) svs_tbl[id].x8)) < dist) || !((*((u8 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0x15))) == 0) || ((r = svs_tbl[id].loop) != 0))
+  {
+  if (svs_tbl[id].scr != (-1))
+  {
+    return ((s32 (*)()) sfx_voice_find)(so, svs_tbl[id].scr, mat, pos, obj, mode, svs_tbl[id].loop);
+  }
+  i = (*((u16 *) (so + 0x52C))) - 1;
+  if (i >= 0)
+  {
+  e = (u8 *)((i * 0x1C) + (s32)so);
+  do
+  {
+    if ((*((u8 **) (e + 0x530))) == obj)
+    {
+      t = (u8 *)(((--(*((u16 *) (so + 0x52C)))) * 0x1C) + (s32)so);
+      *((Sp3E *) (e + 0x530)) = *((Sp3E *) (t + 0x530));
+      e = so;
+      i = 0;
+    }
+  i--; e -= 0x1C;
+  } while (i >= 0);
+  }
+
+  if (mode == 3)
+  {
+    if ((((s8) obj[0xCF]) >= 0) && (id != sp3s((Sp3S *)so, (s8) obj[0xCF])->x1C))
+    {
+      sfx_play_obj(so, -1, obj, 3);
+    }
+  }
+  vec3_normalize(&d.x);
+  pan = -((d.x * (-D_800E9C10)) + (d.z * (-D_800E9C30)));
+  if ((*((u8 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0x15))) == 0)
+  {
+    tv = vol * (1.0f - (dist / ((u32) svs_tbl[id].x8)));
+    vol = tv & ((~tv) >> 31);
+  }
+  ip = ((pan + 1.0f) / 2.0f) * 255.0f;
+  new_var = svs_tbl[id].vol;
+  { u32 nv = (vol / 127.0f) * new_var; vol = nv; }
+  if ((vol != 0) || ((r = svs_tbl[id].loop) != 0))
+  {
+    lp = sfx_voice_start(so, mode, obj, vol, ip, pitch, 1, *((u16 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0xA)), id, dist, 0);
+    if ((vol == 0) && (svs_tbl[id].loop != 0))
+    {
+      sfx_voice_release(so, id, obj, mode);
+    }
+    r = lp;
+  }
+  }
+  return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_at);
 
