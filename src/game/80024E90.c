@@ -251,7 +251,44 @@ s32 char_anim_play(s32 id, CharObj *c)
   return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", ai_turn_toward_dir);
+void vec3_normalize(f32 *);
+__asm__(".section .rodata\n.align 3\n.globl D_800C1670\nD_800C1670:\n.double -0.95\n.globl D_800C1678\nD_800C1678:\n.double 0\n.section .text\n");
+extern const f64 D_800C1670;
+typedef struct { f32 v[3]; } AttdV;
+s32 ai_turn_toward_dir(f32 *dir, u8 *o)
+{
+  f32 a[3];
+  f32 b[3];
+  f32 *v;
+  float new_var2;
+  int new_var;
+  if (((dir[0] == 0.0f) && (dir[1] == 0.0f)) && (dir[2] == 0.0f))
+  {
+    return 0;
+  }
+  a[0] = *((f32 *) (o + 0xB0));
+  a[1] = 0.0f;
+  new_var = 0xB8;
+  a[2] = *((f32 *) (o + new_var));
+  ((s32 (*)(void *)) vec3_normalize)(a);
+  *((AttdV *) b) = *((AttdV *) dir);
+  ((s32 (*)(void *)) vec3_normalize)(b);
+  *((AttdV *) (o + 0x8C)) = *((AttdV *) b);
+  v = (f32 *) (o + 0x80);
+  if (((b[0] * a[0]) + (b[2] * a[2])) < D_800C1670)
+  {
+    v[0] = b[0];
+    v[2] = b[2];
+  }
+  else
+  {
+    v[0] += (new_var2 = b[0] / 2.0f);
+    new_var = 1;
+    v[new_var] += b[new_var] / 2.0f;
+    v[2] = (new_var2 = v[2] + (b[2] / 2.0f));
+  }
+  return ((s32 (*)(void *)) vec3_normalize)(v);
+}
 
 s32 char_anim_get_speed(f32 arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xA4) = arg0;
