@@ -706,7 +706,21 @@ void obj_apply_impulse(u8 **obj) {
     obj_spawn(0x07E10075, 0, pos, 3.5f, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_push_from_player);
+s32 obj_push_from_player(u8 *o) {
+    f32 r;
+    f32 d;
+
+    d = __builtin_fabsf(*(f32 *)(o + 0x34) - D_800AF148[0x30 / 4]);
+    if (*(s32 *)&D_800AF148[0x2F0 / 4] != 0x10) {
+        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (D_800AF148[0x34 / 4] + 4.0f));
+        r = 5.0f;
+    } else {
+        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (D_800AF148[0x34 / 4] + 2.0f));
+        r = 2.0f;
+    }
+    d += __builtin_fabsf(*(f32 *)(o + 0x3C) - D_800AF148[0x38 / 4]);
+    return d < r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_collide_update);
 
