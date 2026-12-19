@@ -677,7 +677,124 @@ s32 sfx_play_loop(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play);
+static inline SvrV *spv(SvrV *a, s32 i) { SvrV *b = &a[i]; return b; }
+typedef struct { s32 x0; u32 vol; s32 x8; s32 xC; s32 scr; u8 loop; u8 pad[3]; } SfpT;
+extern SfpT sfp_tbl[] __asm__("D_800A9F00");
+static inline void sfp_slots(u8 *obj, u32 mode, s32 *pv, s32 *ps)
+{
+    s32 v = -1, s = -1;
+
+    if (obj != NULL) {
+        switch (mode) {
+        case 3:
+            v = ((s8 *)obj)[0xCF];
+            s = ((s8 *)obj)[0xCE];
+            ((s8 *)obj)[0xCE] = -1;
+            ((s8 *)obj)[0xCF] = -1;
+            break;
+        case 4:
+            v = ((s8 *)obj)[0xA7];
+            s = ((s8 *)obj)[0xA6];
+            ((s8 *)obj)[0xA6] = -1;
+            ((s8 *)obj)[0xA7] = -1;
+            break;
+        case 1:
+            v = ((s8 *)obj)[0x28C];
+            s = ((s8 *)obj)[0x28B];
+            ((s8 *)obj)[0x28B] = -1;
+            ((s8 *)obj)[0x28C] = -1;
+            break;
+        case 2:
+            v = ((s8 *)obj)[0x142];
+            s = ((s8 *)obj)[0x141];
+            ((s8 *)obj)[0x141] = -1;
+            ((s8 *)obj)[0x142] = -1;
+            break;
+        default:
+            v = -1;
+            s = -1;
+            break;
+        }
+    }
+    if (pv != NULL) *pv = v;
+    *ps = s;
+}
+#define SFP_UNQUEUE(so, obj) { \
+    s32 i_; \
+    for (i_ = *(u16 *)(so + 0x52C) - 1; i_ >= 0; i_--) { \
+        if (((SvrQ *)(so + 0x530))[i_].obj == obj) { \
+            (*(u16 *)(so + 0x52C))--; \
+            ((SvrQ *)(so + 0x530))[i_] = ((SvrQ *)(so + 0x530))[*(u16 *)(so + 0x52C)]; \
+            i_ = 0; \
+        } \
+    } }
+s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
+{
+  float new_var;
+  unsigned long new_var2;
+  s32 v;
+  s32 s;
+  if (sfp_tbl[id].scr != (-1))
+  {
+    sfx_voice_find(so, sfp_tbl[id].scr, 0, 0, obj, mode, sfp_tbl[id].loop);
+    return;
+  }
+  if (mode != 1)
+  {
+    sfp_slots(obj, mode, &v, &s);
+    if (v >= 0)
+    {
+      if (spv((SvrV *) so, v)->x1C == id)
+      {
+        return;
+      }
+      {
+        s32 i_;
+        for (i_ = (*((u16 *) (so + 0x52C))) - 1; i_ >= 0; i_--)
+        {
+          if (((SvrQ *) (so + 0x530))[i_].obj == obj)
+          {
+            (*((u16 *) (so + 0x52C)))--;
+            ((SvrQ *) (so + 0x530))[i_] = ((SvrQ *) (so + 0x530))[*((u16 *) (so + 0x52C))];
+            i_ = 0;
+          }
+        }
+
+      }
+      ;
+      sfx_voice_stop(so, v);
+    }
+    else
+      if (v == (-2))
+    {
+      {
+        s32 i_;
+        for (i_ = (*((u16 *) (so + 0x52C))) - 1; i_ >= 0; i_--)
+        {
+          if (((SvrQ *) (so + 0x530))[i_].obj == obj)
+          {
+            (*((u16 *) (so + 0x52C)))--;
+            ((SvrQ *) (so + 0x530))[i_] = ((SvrQ *) (so + 0x530))[*((u16 *) (so + 0x52C))];
+            i_ = 0;
+          }
+        }
+
+      }
+      ;
+    }
+    if (s >= 0)
+    {
+      sfx_voice_index(so, s);
+    }
+  }
+  new_var2 = sfp_tbl[id].vol;
+  { u32 nv = (((f32) vol) / (new_var = 127.0f)) * ((f32) new_var2); vol = nv; }
+  if ((vol == 0) && (sfp_tbl[id].loop == 0))
+  {
+    return;
+  }
+  sfx_voice_start(so, mode, obj, vol, 0x80, pitch, 0, 100, id, 0, 0);
+}
 
 typedef struct { u8 p[0x1C]; s32 x1C; u8 q[8]; } Sp3S;
 static inline Sp3S *sp3s(Sp3S *a, s32 i) { Sp3S *b = &a[i]; return b; }
