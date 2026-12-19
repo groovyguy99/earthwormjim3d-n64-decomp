@@ -533,7 +533,38 @@ s32 dialog_advance_page(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_load_text);
+void *dialog_load_text(id) u16 id; {
+    u8 *buf;
+    u32 rom;
+    u32 off;
+    u32 len;
+    u32 end;
+    u32 t;
+
+    buf = (u8 *)((u32)&D_800E9A28 & ~0xF);
+    rom = id * 24 + (u32)&D_6440B0;
+    end = rom + 24;
+    t = rom;
+    rom &= ~0xF;
+    off = t - rom;
+    end = (end + 0x10) & ~0xF;
+    len = end - rom;
+    ((void (*)(void *, s32))osInvalDCache)(buf, len);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, buf, len, &D_800E0540);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
+    {
+        u32 *p = (u32 *)(buf + off);
+        rom = p[D_800D2794] + (u32)&D_6440B0;
+    }
+    buf = (u8 *)((u32)&D_800D2F20 & ~0xF);
+    t = rom;
+    rom &= ~0xF;
+    off = t - rom;
+    ((void (*)(void *, s32))osInvalDCache)(buf, 0x800);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, buf, 0x800, &D_800E0540);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
+    return buf + off;
+}
 
 M2C_UNK *dialog_set_text(s32 arg0) {
     strcpy(&D_800D2F10, arg0);
