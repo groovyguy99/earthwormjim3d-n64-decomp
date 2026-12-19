@@ -717,7 +717,142 @@ void cont_read(ContCtx *c) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", cont_read_replay);
+typedef struct { u16 btn; s8 x; s8 y; u8 err; u8 p5; } CrrPad;
+typedef struct { s32 x, y; f32 fx, fy; s32 held; s32 press; s32 port; } CrrCtx;
+typedef struct { s32 v[8]; } CrrDirs;
+extern CrrPad crr_rep __asm__("D_800C67E8");
+extern CrrPad crr_pads[] __asm__("D_800C67EE");
+extern CrrDirs crr_dirs __asm__("D_800C3440");
+void cont_read_replay(CrrCtx *c) {
+    CrrDirs dirs;
+    void *msg;
+    CrrPad *p;
+    u8 rep;
+    u8 k;
+
+    msg = NULL;
+    dirs = crr_dirs;
+    rep = 0;
+    if (*((u8 *)D_800AF148 + 0x32A) == 2 && D_800D9C7C == 0) {
+        rep = D_800E951C == 0;
+    }
+    k = 0;
+    if (c->port >= 0) {
+        crr_pads[c->port].x = 0x7F;
+        ((s32 (*)(void *))osContStartReadData)(&D_800D40F4);
+        if (osRecvMesg(&D_800D40F4, (s32 *)&msg, 1) == 0) {
+            ((void (*)(void *))osContGetReadData)(crr_pads);
+        }
+        if (crr_pads[c->port].x == 0x7F) {
+            memset((u8 *)crr_pads, 0, 0x18);
+        }
+        p = &crr_pads[c->port];
+    }
+    if (rep) {
+        if (c->port >= 0 && p->btn != 0 && *(u16 *)((u8 *)D_800AF148 + 0x32C) >= 0x1F) {
+            ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
+            sfx_stop_all(&D_800D3720, 0xF);
+            camera_apply_shake(0xF, 3, 1);
+            *((u8 *)D_800AF148 + 0x32A) = 8;
+        }
+        p = &crr_rep;
+        memset((u8 *)p, 0, 6);
+        k = ((u8 *)D_800E8428)[*(u16 *)((u8 *)D_800AF148 + 0x32C)];
+        if (k == 0xFF) {
+            *((u8 *)D_800AF148 + 0x32A) = 4;
+            camera_apply_shake(0xF, 3, 1);
+            k = 0;
+        } else {
+            if (!(u16)gfx_get_letterbox(D_800AF148) && ((u8 *)D_800E8428)[*(u16 *)((u8 *)D_800AF148 + 0x32C) + 0xF] == 0xFF) {
+                camera_apply_shake(0xF, 3, 1);
+            }
+            if (k & 7) {
+                p->btn |= dirs.v[k & 7];
+            }
+            if (k & 0x80) {
+                p->btn |= 0x8000;
+            }
+        }
+        if (*((u8 *)D_800AF148 + 0x32A) != 4) {
+            (*(u16 *)((u8 *)D_800AF148 + 0x32C))++;
+        }
+    }
+    if ((u8)(p->x + 4) >= 9) {
+        c->x = p->x;
+        D_800AF124 = 0;
+    } else {
+        c->x = 0;
+    }
+    if ((u8)(p->y + 4) >= 9) {
+        c->y = p->y;
+        D_800AF124 = 0;
+    } else {
+        c->y = 0;
+    }
+    c->fx = c->x / 50.0f;
+    c->fy = c->y / 50.0f;
+    if (c->fx > 1.0f) {
+        c->fx = 1.0f;
+    }
+    if (c->fx < -1.0f) {
+        c->fx = -1.0f;
+    }
+    if (c->fy > 1.0f) {
+        c->fy = 1.0f;
+    }
+    if (c->fy < -1.0f) {
+        c->fy = -1.0f;
+    }
+    c->press = p->btn & ~c->held;
+    c->held = p->btn;
+    if (rep) {
+        c->fx = 0.0f;
+        c->fy = 0.0f;
+        if (k & 8) {
+            c->fx = -1.0f;
+        }
+        if (k & 0x10) {
+            c->fx = 1.0f;
+        }
+        if (k & 0x20) {
+            c->fy = 1.0f;
+        }
+        if (k & 0x40) {
+            c->fy = -1.0f;
+        }
+    }
+    if (D_800AF141 == 0) {
+        if (D_800AF124 != 0 && D_800AF124 != c->held && c->held != 0) {
+            if (D_800AF124 == 8 && c->held == 1) {
+                D_800AF124 = c->held;
+            } else if (D_800AF124 == 1) {
+                if (c->held == 4) {
+                    D_800AF124 = c->held;
+                } else {
+                    D_800AF124 = 0;
+                }
+            } else if (D_800AF124 == 4) {
+                if (c->held == 2) {
+                    D_800AF124 = c->held;
+                } else {
+                    D_800AF124 = 0;
+                }
+            } else if (D_800AF124 == 2) {
+                if (c->held == 8) {
+                    D_800AF161 = 1;
+                    ((void (*)(void))debug_menu_update)();
+                }
+                D_800AF124 = 0;
+            }
+        } else if (D_800AF124 == 0 && c->held != 0) {
+            if (c->held == 8) {
+                D_800AF124 = c->held;
+            } else {
+                D_800AF124 = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C33F8);
 
