@@ -274,7 +274,79 @@ inline s32 text_measure_width(char *s, s32 x) {
     return x - w / 2.0f * 24.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", menu_draw_item);
+extern s16 D_800D2794;
+typedef struct { u8 on; u8 p1[7]; DmMenu *m; s32 sel; u8 p10[0x6C]; f32 hl[1]; } MdiS;
+extern char *mdi_on[] __asm__("D_800A6100");
+extern char *mdi_off[] __asm__("D_800A6118");
+extern u16 mdi_h __asm__("D_800D9C8E");
+s32 sprintf(char *, const char *, ...);
+s32 menu_draw_item(void **gp, MdiS *s) {
+    struct { u16 x, y; } xy;
+    char buf[0x40];
+    u32 i;
+    s32 w;
+    s32 n;
+    f32 sc;
+    f32 t;
+
+    if (s->on == 0) {
+        return 0;
+    }
+    w = strlen(s->m->title);
+    for (i = 0; i < s->m->count; i++) {
+        if (s->hl[i] > 0.1f) {
+            s->hl[i] -= 0.1f;
+        } else {
+            s->hl[i] = 0.0f;
+        }
+        n = strlen(s->m->items[i].name);
+        if (s->m->items[i].type == 1) {
+            n += 5;
+        }
+        if (w < n) {
+            w = n;
+        }
+    }
+    sc = 12.0f / (f32)w;
+    s->hl[s->sel] = 1.0f;
+    if (sc > 0.8f) {
+        sc = 0.8f;
+    }
+    if (s->m->count >= 6) {
+        t = 5.0f / (f32)s->m->count;
+        if (t < sc) {
+            sc = t;
+        }
+    }
+    ((void (*)(void *, f32, f32, s32, s32, char *))text_draw)(gp, sc * 1.3f, 0.0f, 0x80A0, (mdi_h >> 2) - 0x28, s->m->title);
+    xy.y = 120.0f - sc * 13.0f * (f32)s->m->count;
+    xy.x = 0x28;
+    for (i = 0; i < s->m->count; i++) {
+        sprintf(buf, "@???%s", s->m->items[i].name);
+        if ((u8)s->m->items[i].key == 1) {
+            u8 c = (u32)(s->hl[i] * 127.0f);
+            Gfx *g = *gp;
+            *gp = g + 1;
+            g->words.w0 = 0xFB000000;
+            g->words.w1 = ((u8)(c + 0x80) << 24) | ((u8)(c + 0x80) << 16) | 0xFF;
+        } else {
+            Gfx *g = *gp;
+            *gp = g + 1;
+            g->words.w0 = 0xFB000000;
+            g->words.w1 = 0x7F7F00FF;
+        }
+        if (s->m->items[i].type == 1) {
+            strcat(buf, "   ");
+            if (*(u8 *)s->m->items[i].a != 0) {
+                strcat(buf, mdi_on[D_800D2794]);
+            } else {
+                strcat(buf, mdi_off[D_800D2794]);
+            }
+        }
+        ((void (*)(void *, f32, f32, s32, s32, char *))text_draw)(gp, sc * 0.9f + s->hl[i] * 0.1f, s->hl[i], 0x80A0, (f32)xy.y + sc * 26.0f * (f32)i, buf);
+    }
+    return 1;
+}
 
 void menu_draw_text(s32 arg0, s32 arg1) {
     text_draw(arg0, 0.7f, 1.0f, 0x80A0, 0x46, arg1 + 0x14);
