@@ -261,7 +261,50 @@ void char_anim_align(u8 *o) {
     vec3_rotate_toward(up, *(V3C *)(o + 0x80), (f32 *)(o + 0x98), (f32 *)(o + 0x40), 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_play_blend);
+typedef struct { u8 p0[0x11C]; u16 nframes; u8 p11E[6]; } CapbE;
+typedef struct { u8 p0[0xA8]; f32 acc; f32 step; f32 vx, vy, vz; u8 pBC[0x1C]; CapbE *anims; u8 pDC[0x58]; u8 done; u8 p135[5]; u16 cur; u16 frame; u8 p13E[2]; u8 prev; } CapbO;
+static inline CapbE *capb_def(CapbE *a, s32 i) { CapbE *b = &a[i]; return b; }
+u8 char_anim_play_blend(CapbO *o, u8 move, u16 n) {
+    f32 step;
+    f32 inv;
+    f32 t;
+    u16 adv;
+    f32 q;
+
+    if (n == 0) {
+        n = *(u16 *)((u8 *)capb_def(o->anims, o->cur) + 0x124);
+    }
+    step = o->step;
+    if (step == 0.0f) {
+        move = 0;
+    }
+    o->done = 0;
+    o->prev = o->frame;
+    if (move) {
+        o->acc += (f32)__builtin_fsqrt(o->vx * o->vx + o->vz * o->vz) * D_800AF164;
+        q = o->acc / step;
+        adv = q;
+        o->acc -= adv * step;
+    } else {
+        inv = 1.0f / n;
+        t = 0.04f;
+        t = D_800AF164 * t;
+        o->acc += t;
+        q = o->acc / inv;
+        adv = q;
+        o->acc -= adv * inv;
+    }
+    {
+        u16 nf;
+        o->frame += adv;
+        nf = capb_def(o->anims, o->cur)->nframes;
+        if (o->frame >= nf) {
+            o->done = 1;
+        }
+        o->frame %= nf;
+    }
+    return adv != 0;
+}
 
 s32 char_shadow_nop(void) {
     return 1;
