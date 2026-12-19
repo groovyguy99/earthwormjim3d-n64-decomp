@@ -351,7 +351,61 @@ void dialog_layout_line(line) u8 line;
     *dst = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800074A0", dialog_wrap_text);
+typedef struct { u8 p0[9]; u8 more; u8 pA[4]; char text[0x800]; char lines[3][42]; } DwtDlg;
+#define LN(r, c) ((char *)D_800A6820 + (r) * 42 + (c))[0x80E]
+void dialog_wrap_text(u8 start)
+{
+  s8 l;
+  u16 i;
+  char *new_var3;
+  DwtDlg *new_var2;
+  u16 len;
+  u8 new_var;
+  u8 line;
+  u8 col;
+  char *new_var4;
+  u8 row;
+  for (l = 0; l < 3; l++)
+  {
+    i = 0;
+    for (i = 0; i < 32; i++)
+    {
+      new_var4 = ((char *) D_800A6820) + (l * 42);
+      (new_var4 + i)[0x80E] = 0;
+    }
+
+  }
+
+  len = ((u32 (*)(char *)) strlen)((*((DwtDlg *) D_800A6820)).text);
+  line = 0;
+  col = 0;
+  for (i = 0; i < len; i++)
+  {
+    new_var = start;
+    if ((line >= new_var) && (line <= (start + 2)))
+    {
+      row = line - new_var;
+      new_var2 = (DwtDlg *) D_800A6820;
+      ((((char *) D_800A6820) - (-(row * 42))) + (col++))[0x80E] = new_var2->text[i];
+      if (((DwtDlg *) D_800A6820)->text[i] == '\n')
+      {
+        line++;
+        col--;
+        new_var3 = ((char *) D_800A6820) + (row * 42);
+        (new_var3 + col)[0x80E] = 0;
+        col = 0;
+      }
+    }
+    else
+      if (((DwtDlg *) D_800A6820)->text[i] == '\n')
+    {
+      line++;
+      col = 0;
+    }
+  }
+
+  ((DwtDlg *) D_800A6820)->more = line > (start + 2);
+}
 
 void dialog_reset(void) {
     s8 i;

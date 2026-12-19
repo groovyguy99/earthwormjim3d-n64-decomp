@@ -348,7 +348,61 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
     *gp = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", anim_stream_dma_load);
+typedef struct { u8 p0[0xC]; u16 nverts; u8 pE[0xE]; } AsdlAnim;
+typedef struct { u8 p0[0xC]; s32 base; u8 p10[8]; } AsdlSt;
+typedef struct { s16 x, y, z; s16 pad[5]; } AsdlV;
+extern AsdlAnim asdl_anims[] __asm__("D_800BCD40");
+extern AsdlSt asdl_st[] __asm__("D_800BCDF0");
+void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
+{
+  u8 *buf;
+  u32 rom;
+  short odd;
+  s32 len;
+  u8 *src;
+  s32 i;
+  s32 n;
+  s32 new_var;
+  u32 r;
+  AsdlAnim *a;
+  AsdlAnim *b;
+  buf = *((u8 **) (((u8 *) D_800AF148) + 0x568));
+  r = ((u32) buf) & 0xF;
+  if (r != 0)
+  {
+    buf += 0x10 - r;
+  }
+  a = &asdl_anims[D_800BCDF0[state].anim];
+  n = a->nverts;
+  rom = (((*((s32 *) (((u8 *) (&D_800BCDFC)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&D_650A60));
+  D_800C5B80 = a;
+  odd = 0;
+  if (rom & 1)
+  {
+    rom--;
+    odd = 1;
+  }
+  len = (rom + (n * 3)) + odd;
+  len += len & 1;
+  len -= rom;
+  new_var = len;
+  ((void (*)(void *, s32)) osInvalDCache)(buf, new_var);
+  ((void (*)(void *, s32, s32, u32, void *, s32, void *)) osPiStartDma)(&D_800D6208, 0, 0, rom, buf, new_var, &D_800E0540);
+  src = buf + odd;
+  if (src != 0)
+  {
+    ((void (*)(void *, s32, s32)) osRecvMesg)(&D_800E0540, 0, 1);
+    b = D_800C5B80;
+    for (i = 0; i < b->nverts; i++)
+    {
+      out[(i * 8) + 0] = src[(i * 3) + 0];
+      out[(i * 8) + 1] = src[(i * 3) + 1];
+      new_var = i;
+      out[(new_var * 8) + 2] = src[(new_var * 3) + 2];
+    }
+
+  }
+}
 
 typedef struct { u8 p0[0xC]; u16 frameSize; u8 pE[6]; u32 dl; u32 dlAlt; } AnimInfo;
 void anim_stream_advance(GfxW **gp)
