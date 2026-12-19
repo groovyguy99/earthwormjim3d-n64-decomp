@@ -1043,7 +1043,93 @@ void collision_find_floor(f32 *pos, u8 fl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_step_up);
+void collision_move_sphere();
+#define CSU_MS ((u8(*)(f32 *, f32, s32, void *, s32, s32))collision_move_sphere)
+extern u16 csu_st[] __asm__("D_800A6EE4");
+void collision_step_up(f32 *pos, u8 *pl) {
+    f32 p[3];
+    f32 acc[3];
+    f32 d[3];
+    s32 i;
+    u8 hit;
+    u8 found;
+    s32 idx;
+    u8 *obj;
+    f32 len;
+    u16 v;
+
+    p[0] = pos[0];
+    p[1] = pos[1] - 4.0f - 0.7f;
+    p[2] = pos[2];
+    hit = CSU_MS(p, 1.0f, 0, NULL, 1, 0);
+    idx = *(u16 *)(pl + 0x43E);
+    D_800DFDE0 = hit;
+    found = 0;
+    if (idx != 0) {
+        obj = *(u8 **)((u8 *)D_800AF154 + 0xC) + (idx * 0xD0 - 0xD0);
+    } else {
+        obj = NULL;
+    }
+    if (D_800DFDE0 == 0 || (obj != NULL && *(u8 **)(obj + 0xC) != NULL && *(s16 *)(*(u8 **)(obj + 0xC) + 8) == 0xA)) {
+        acc[0] = acc[2] = 0.0f;
+        for (i = 0; i < 4; i++) {
+            d[0] = d[2] = 0.0f;
+            switch (i) {
+            case 0:
+                d[0] = 1.0f;
+                break;
+            case 1:
+                d[2] = 1.0f;
+                break;
+            case 2:
+                d[0] = -1.01f;
+                break;
+            case 3:
+                d[2] = -1.01f;
+                break;
+            }
+            p[0] = pos[0] + d[0] * 3.5f;
+            p[1] = pos[1] - 4.0f - 0.2f;
+            p[2] = pos[2] + d[2] * 3.5f;
+            hit = CSU_MS(p, 0.2f, 0, NULL, 1, 0);
+            if ((D_800DFDE0 == 1) & (hit == 0)) {
+                acc[0] -= d[0] + d[0];
+                acc[2] -= d[2] + d[2];
+                found = 1;
+                i = 4;
+            } else if (hit != 0 && D_800DFDE0 == 0) {
+                acc[0] += d[0];
+                acc[2] += d[2];
+                found = 1;
+            }
+        }
+        if (found) {
+            if (csu_st[1] == 0) {
+                if (D_800DFDE0 == 1 || (p[0] = pos[0] - acc[0] * 4.5f,
+                    p[1] = pos[1] - 4.0f - 2.5f,
+                    p[2] = pos[2] - acc[2] * 4.5f,
+                    !CSU_MS(p, 0.2f, 0, NULL, 1, 0))) {
+                    v = 2;
+                } else {
+                    v = 1;
+                }
+                csu_st[1] = v;
+            }
+            len = (f32)__builtin_fsqrt(acc[0] * acc[0] + acc[2] * acc[2]) * 3.0f;
+            acc[0] /= len;
+            acc[2] /= len;
+            if (!(acc[0] * *(f32 *)(pl + 0x2D4) + acc[2] * *(f32 *)(pl + 0x2DC) > 0.05f)) {
+                if (csu_st[1] == 2 && *(f32 *)(pl + 0x298) == 0.0f) {
+                    ((void (*)(u8 *))player_start_slide)(pl);
+                }
+                *(f32 *)(pl + 0x430) -= acc[0];
+                *(f32 *)(pl + 0x438) -= acc[2];
+            }
+            return;
+        }
+    }
+    csu_st[1] = 0;
+}
 
 typedef union {
     f32 f;
