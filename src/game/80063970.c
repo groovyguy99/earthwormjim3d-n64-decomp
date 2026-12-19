@@ -2912,7 +2912,80 @@ void levobj_58_level_flag(LvObjFade *o, u8 init, s32 a2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_59_rumble_sign);
+typedef struct { char *s[6]; } L59Row;
+typedef struct {
+    u16 x0;
+    u16 need;
+    u16 radius;
+    u16 quiet;
+    u16 done;
+    u16 shown;
+    u8 pad0C[2];
+    s16 trig;
+    s16 x10;
+} L59Data;
+extern L59Row l59_rows[] __asm__("D_800A5FE0");
+#define L59S(k) (l59_rows[(k) + 42].s[D_800D2794])
+void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
+    char buf[256];
+    char num[8];
+    f32 d[3];
+    f32 p[3];
+    f32 r2;
+    u8 in;
+    u16 need;
+    u32 have;
+
+    if (skip) {
+        return;
+    }
+    if ((*(L59Data **)(o + 0x1C))->trig == -1) {
+        return;
+    }
+    if ((*(L59Data **)(o + 0x1C))->radius == 0) {
+        r2 = 225.0f;
+    } else {
+        r2 = (*(L59Data **)(o + 0x1C))->radius * (*(L59Data **)(o + 0x1C))->radius;
+    }
+    p[0] = *(f32 *)(o + 0xA0) / 8.0f;
+    p[1] = *(f32 *)(o + 0xA4) / 8.0f;
+    p[2] = *(f32 *)(o + 0xA8) / 8.0f;
+    d[0] = p[0] - *(f32 *)(pl + 0x30);
+    d[1] = p[1] - *(f32 *)(pl + 0x34);
+    d[2] = p[2] - *(f32 *)(pl + 0x38);
+    in = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < r2);
+    if ((*(L59Data **)(o + 0x1C))->done == 1) {
+        if (!in) {
+            (*(L59Data **)(o + 0x1C))->done = 0;
+        }
+        return;
+    }
+    need = (*(L59Data **)(o + 0x1C))->need;
+    have = rumble_start(7, 0);
+    if (have >= (u16)level_score_threshold((u8)need)) {
+        if (in) {
+            trigger_fire(lv + 0x174, (*(L59Data **)(o + 0x1C))->trig, 1, lv);
+        }
+    } else {
+        if (in) {
+            buf[0] = 0;
+            strcat(buf, L59S(0));
+            strcat(buf, &D_800C2C58);
+            strcat(buf, l59_rows[need + 26].s[D_800D2794]);
+            strcat(buf, &D_800C2C58);
+            strcat(buf, L59S(1));
+            ((void (*)(char *, void *, s32))sprintf)(num, &D_800C2C5C, (u16)rumble_play_pattern((u8)need));
+            strcat(buf, num);
+            if ((u16)rumble_play_pattern((u8)need) == 1) {
+                strcat(buf, L59S(37));
+            } else {
+                strcat(buf, L59S(2));
+            }
+            dialog_show_text(buf, 0, &(*(L59Data **)(o + 0x1C))->done, (*(L59Data **)(o + 0x1C))->x10, -1);
+        }
+        trigger_fire(lv + 0x174, (*(L59Data **)(o + 0x1C))->trig, 0, lv);
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C58);
 
