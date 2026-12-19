@@ -1252,7 +1252,7 @@ typedef struct {
 void *collision_resolve_obj(f32 *, void *, f32, s32, u8);
 void collision_sweep();
 void collision_step_up();
-void collision_move_slide();
+s32 collision_move_slide(f32, f32, f32);
 void collision_move_sphere();
 void collision_find_floor();
 #define CRO ((void *(*)(CVec *, void *, f32, s32, s32))collision_resolve_obj)
