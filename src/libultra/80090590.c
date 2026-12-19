@@ -41,7 +41,53 @@ extern M2C_UNK __osPiRawStartDma;
 
 INCLUDE_ASM("asm/nonmatchings/libultra/80090590", osSetIntMask);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80090590", osCreatePiManager);
+extern u8 D_800CB5E0[];
+typedef struct {
+    s32 active;
+    void *thread;
+    void *cmdQueue;
+    void *evtQueue;
+    void *acsQueue;
+    void *dma;
+    void *edma;
+} OcpDevMgr;
+extern OcpDevMgr ocp_devmgr __asm__("D_800AF500");
+void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
+    u32 savedMask;
+    s32 oldPri;
+    s32 myPri;
+
+    if (!ocp_devmgr.active) {
+    osCreateMesgQueue(cmdQ, cmdBuf, cmdMsgCnt);
+    osCreateMesgQueue(&D_800CCBD0, &D_800CCBE8, 1);
+    if (!D_800AF540) {
+        __osPiCreateAccessQueue();
+    }
+    osSetEventMesg(8, &D_800CCBD0, 0x22222222);
+    oldPri = -1;
+    myPri = osGetThreadPri(0);
+    if (myPri < pri) {
+        oldPri = myPri;
+        osSetThreadPri(0, pri);
+    }
+    savedMask = __osDisableInt();
+    ocp_devmgr.active = 1;
+    ocp_devmgr.thread = &D_800CB430;
+    ocp_devmgr.cmdQueue = cmdQ;
+    ocp_devmgr.evtQueue = &D_800CCBD0;
+    ocp_devmgr.acsQueue = &D_800E0328;
+    ocp_devmgr.dma = &__osPiRawStartDma;
+    ocp_devmgr.edma = &__osEPiRawStartDma;
+    osCreateThread(&D_800CB430, 0, __osDevMgrMain, (s32 *)&ocp_devmgr, D_800CB5E0 + 0x1000, pri);
+    osStartThread(&D_800CB430);
+    osCreateThread(&D_800CC5E0, 0, osReadHost, NULL, &D_800CCB90, pri - 1);
+    osStartThread(&D_800CC5E0);
+    __osRestoreInt(savedMask);
+    if (oldPri != -1) {
+        osSetThreadPri(0, oldPri);
+    }
+    }
+}
 
 void osReadHost(void) {
     M2C_UNK sp10;
