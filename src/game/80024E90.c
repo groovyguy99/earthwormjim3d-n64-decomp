@@ -214,7 +214,42 @@ s32 ai_anim_frame_reached(AiObjA *o, u16 arg1) {
     return (o->count < hi) & (lo >= hi);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_play);
+typedef struct { u8 p0[4]; u16 valid; u8 p6[0x12]; f32 speed; u8 p1C[0x100]; u16 len; u8 p11E[6]; } CharAnimDef;
+typedef struct { u8 p0[0xA8]; s32 timer; u8 pAC[0x28]; f32 speed; CharAnimDef *anims; u8 pDC[0x58]; u8 b134; u8 p135[5]; u16 cur; u16 frame; } CharObj;
+static inline CharAnimDef *cap_def(CharAnimDef *a, s32 i) { CharAnimDef *b = &a[i]; return b; }
+s32 char_anim_play(s32 id, CharObj *c)
+{
+  u16 i;
+  CharAnimDef *a;
+  if (c == 0)
+  {
+    return 0;
+  }
+  if (c->cur == id)
+  {
+    return 1;
+  }
+  a = c->anims;
+  if (cap_def(a, id)->valid == 0)
+  {
+    if (cap_def(a, c->cur)->valid != 0)
+    {
+      return 0;
+    }
+    for (i = 0; i < 14; i++)
+    {
+ do { if (cap_def(a, i)->valid != 0) { c->cur = i; if (c->frame >= cap_def(c->anims, i)->len) { c->frame = 0; } return 0; } } while (0);
+    }
+
+    return 0;
+  }
+  c->cur = id;
+  c->frame = 0;
+  c->b134 = 0;
+  c->speed = cap_def(c->anims, id)->speed;
+  c->timer = 0;
+  return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024E90", ai_turn_toward_dir);
 
