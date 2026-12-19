@@ -1808,7 +1808,136 @@ void enemy_ai_24(f32 **e, f32 **d) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", enemy_ai_22);
+#define AAU ((void (*)(void *))ai_attack_update)
+#define CAA ((void (*)(void *))char_anim_align)
+#define ASS ((void (*)(void *, s32))ai_set_state)
+#define ATT ((void (*)(void *, f32))ai_turn_to_target)
+#define CAPB ((s32 (*)(void *, s32, s32))char_anim_play_blend)
+#define CAGF ((void (*)(void *, s32))char_anim_get_frame)
+#define ACHP ((s32 (*)(void *, s32))ai_check_hit_player)
+#define APS ((void (*)(void *, s32))ai_play_sfx)
+#define CAP ((void (*)(s32, void *))char_anim_play)
+#define ATP ((void (*)(void *))ai_target_player)
+#define AAFR ((u8 (*)(void *, s32))ai_anim_frame_reached)
+#define APSO ((void (*)(void *, s32))ai_play_sfx_once)
+#define APSL ((void (*)(void *, s32))ai_play_sfx_loop)
+#define AHPS ((u8 (*)(void *, s32, s32))ai_check_hit_player_sphere)
+typedef struct { f32 m[16]; } E22M;
+typedef struct { f32 v[3]; } E22V;
+#define E22C (*(u8 **)o)
+void enemy_ai_22(f32 **o_, f32 **d_)
+{
+  u8 *o = (u8 *) o_;
+  u8 *d = (u8 *) d_;
+  u8 *c = *((u8 **) o);
+  s16 t;
+  ((void (*)(void *)) char_anim_align)(c);
+  ((s32 (*)(void *, s32, s32)) char_anim_play_blend)(c, 0, 0);
+  switch (*((u16 *) (o + 0xAA)))
+  {
+    case 11:
+      *((s16 *) (o + 0xAC)) = 0;
+      *((s16 *) (o + 0xAE)) = 0;
+      *((s16 *) (o + 0xB0)) = 0;
+      *((s16 *) (o + 0xB2)) = 0;
+      *((s16 *) (o + 0xB4)) = 0;
+      *((s16 *) (o + 0xB6)) = 0;
+    {
+      f32 f = (*((u16 *) (d + 2))) / 128.0f;
+      ((ErZ *) (*((u8 **) o)))->spdA4 = f;
+      ((ErZ *) (*((u8 **) o)))->hp128 = *((u16 *) d);
+      if (((u8 *) D_800AF148)[0x5B0])
+      {
+        ((ErZ *) (*((u8 **) o)))->hp128 <<= 1;
+      }
+    }
+      *((f32 *) ((*((u8 **) o)) + 0x12C)) = 1.0f;
+      (*((u8 **) o))[0x12A] = 0;
+      *((u16 *) ((*((u8 **) o)) + 0x13C)) = 0;
+      o[0x98] = 0;
+      (*((u8 **) o))[0x138] = 0xFF;
+      *((f32 *) ((*((u8 **) o)) + 0x80)) = -(*((f32 *) (o + 0x24)));
+      *((f32 *) ((*((u8 **) o)) + 0x84)) = -(*((f32 *) (o + 0x28)));
+      *((f32 *) ((*((u8 **) o)) + 0x88)) = -(*((f32 *) (o + 0x2C)));
+      *((u16 *) (o + 0xA8)) = 3;
+      ((void (*)(void *, s32, s32)) memset)((*((u8 **) o)) + 0xB0, 0, 0xC);
+      if ((*((void **) (o + 0x90))) == 0)
+    {
+      *((E22M *) ((*((u8 **) o)) + 0x40)) = *((E22M *) (o + 4));
+    }
+      *((E22V *) ((*((u8 **) o)) + 0xBC)) = *((E22V *) (o + 0x34));
+      ((void (*)(s32, void *)) char_anim_play)(2, *((u8 **) o));
+      ((void (*)(void *, s32)) ai_set_state)(o, 0);
+      *((u16 *) (o + 0xAE)) = *((u16 *) (d + 0xA));
+      ((void (*)(void *, s32)) ai_set_state)(o, 7);
+      break;
+
+    case 7:
+      ((void (*)(s32, void *)) char_anim_play)(0xB, c);
+      if (((u8 (*)(void *, s32)) ai_anim_frame_reached)(c, 1))
+    {
+      if ((--(*((u16 *) (o + 0xAE)))) != 0)
+      {
+        *((u16 *) (c + 0x13C)) = 0;
+      }
+      else
+      {
+ t = *((s16 *) (d + 0xE)); if (t >= 0) { if ((*((u8 **) (((u8 *) D_800AF154) + 0x178)))[t * 8] == 1) { ((void (*)(void *, s32)) ai_play_sfx_once)(*((u8 **) o), 3); ((void (*)(void *, s32)) ai_set_state)(o, 0x12); } else { *((u16 *) (c + 0x13C)) = 0; *((u16 *) (o + 0xAE)) = 1; } } else ((void (*)(void *, s32)) ai_set_state)(o, 0x12);
+      }
+    }
+      break;
+
+    case 18:
+      ((void (*)(s32, void *)) char_anim_play)(0xB, c);
+      if (((u8 (*)(void *, s32)) ai_anim_frame_reached)(c, 9))
+    {
+      ((void (*)(s32, void *)) char_anim_play)(3, c);
+      ((void (*)(void *, s32)) ai_set_state)(o, 4);
+      *((u16 *) (o + 0xAE)) = *((u16 *) (d + 0xC));
+      if ((rand_byte() & 3) == 1)
+      {
+        ((void (*)(void *, s32)) ai_play_sfx_once)(*((u8 **) o), 4);
+      }
+    }
+      break;
+
+    case 4:
+      if (((u8 (*)(void *, s32)) ai_anim_frame_reached)(c, 0xB))
+    {
+      if ((--(*((u16 *) (o + 0xAE)))) != 0)
+      {
+        *((u16 *) (c + 0x13C)) = 5;
+      }
+    }
+      if (((u8 (*)(void *, s32, s32)) ai_check_hit_player_sphere)(c, 0x13, 0))
+    {
+      ((void (*)(void *, s32)) ai_play_sfx_loop)(c, 0x119);
+    }
+      if (c[0x134])
+    {
+      ((void (*)(s32, void *)) char_anim_play)(0xB, c);
+      ((void (*)(void *, s32)) ai_set_state)(o, 0xE);
+      *((u16 *) (c + 0x13C)) = 9;
+    }
+      break;
+
+    case 14:
+      if (c[0x134])
+    {
+      ((void (*)(s32, void *)) char_anim_play)(0xB, c);
+      ((void (*)(void *, s32)) ai_set_state)(o, 7);
+      *((u16 *) (o + 0xAE)) = *((u16 *) (d + 0xA));
+    }
+      break;
+
+  }
+
+  end:
+  ((void (*)(void *, s32)) char_anim_get_frame)(c, 0);
+
+  ((void (*)(void *)) ai_target_player)(o);
+  ((void (*)(void *, f32)) ai_turn_to_target)(o, 1.0f);
+}
 
 typedef struct { f32 m[4][4]; } Ea23M;
 typedef struct { f32 x, y, z; } Ea23V;
