@@ -118,7 +118,17 @@ void heap_set_ptr(s32 arg0) {
     D_800DFB00 = arg0 - (s32)&D_80165800;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008AA14", heap_contains);
+s32 heap_contains(u32 p) {
+    register u32 lo asm("a1") = D_800DFB00;
+    register u32 b asm("v1") = (u32)&D_80165800;
+    register u32 c asm("v1");
+    u32 off = p - b;
+    c = lo < off;
+    if (c) {
+        return D_800DFB04 >= off;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8008AA14", anim_header_load);
 
