@@ -1490,7 +1490,51 @@ s32 snd_channel_play_sfx(ScpsB *bank, s32 id, s32 arg2, s32 arg3, s32 arg4) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_start_sequence);
+typedef struct { u8 p0[4]; s32 n; u8 p8[4]; s32 *trk; s32 *loop; s32 *vol; u8 p18[0xC]; s32 start; s32 init; } SssSeq;
+static inline void sss_rel(s32 *arg0, s32 arg1, s32 arg2) { s32 i; s32 *p; s32 b; s32 t; b = arg1; i = 0; if (i < arg2) { p = arg0; do { t = *p; i++; if (t != 0) *p = t + b; p++; } while (i < arg2); } }
+s32 snd_start_sequence(u8 *seq)
+{
+  s32 *new_var;
+  SssSeq *s = (SssSeq *) seq;
+  s32 n = s->n;
+  s32 id;
+  s32 i;
+  u8 *ch;
+  if (s->init == 0)
+  {
+    s->init = 1;
+    sss_rel((s32 *) (&s->trk), (s32) s, 7);
+    sss_rel(s->trk, (s32) seq, n);
+    sss_rel(s->loop, (s32) seq, n);
+    sss_rel(s->vol, (s32) seq, n);
+  }
+  id = D_800CB1C0++;
+  ch = ((u8 *) D_800CB1AC) + (((s32 (*)(void *, s32)) snd_find_free_channel)(s, -1) * 0x13C);
+  ((void (*)(void *)) snd_channel_reset)(ch);
+  ch[0xD2] = 1;
+  *((SssSeq **) (ch + 0x74)) = s;
+  *((u32 *) ch) |= 3;
+  *((s32 *) (ch + 4)) = (*((s32 *) (ch + 0x80)) = s->start);
+  *((s32 *) (ch + 0x44)) = id;
+  for (i = 0; i < n; i++)
+  {
+    if (s->trk[i] != 0)
+    {
+      ch = ((u8 *) D_800CB1AC) + (((s32 (*)(void *, s32)) snd_find_free_channel)(s, i) * 0x13C);
+      ((void (*)(void *)) snd_channel_reset)(ch);
+      ch[0xD2] = 1;
+      *((SssSeq **) (ch + 0x74)) = s;
+      *((u32 *) ch) |= 1;
+      *((s32 *) (ch + 0x38)) = (*((s32 *) (ch + 0x8C)) = s->loop[i]);
+      *((s32 *) (ch + 0x34)) = (*((s32 *) (ch + 0x88)) = s->vol[i]);
+      *((s32 *) (ch + 4)) = (*((s32 *) (ch + 0x80)) = s->trk[i]);
+      *((s32 *) (ch + 0x44)) = id;
+    }
+  }
+
+  D_800CB1C8 = 0;
+  return id;
+}
 
 void snd_stop_by_id(s32 id, s32 mask, s32 bits) {
     SndVoice *v;
