@@ -314,7 +314,119 @@ inline s32 snd_play_music(void) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_play_music_fade);
+typedef struct { u8 p0[4]; u8 *x4; u8 p8[4]; s32 xC; u8 p10[0x24]; s32 x34; s32 x38; s32 x3C; s32 x40; s32 x44; u8 p48[0x2C]; s32 x74; u8 p78[0x22]; u16 x9A; u8 p9C[0xE]; u16 xAA; u16 xAC; u8 pAE[9]; u8 xB7; u8 pB8[3]; u8 xBB; u8 pBC[0x16]; u8 xD2; u8 xD3; u8 pD4[0x13C - 0xD4]; } SpmfV;
+typedef u8 *(*SpmfOp)(SpmfV *, u8 *);
+extern SpmfOp D_800AF210_ops[] __asm__("D_800AF210");
+s32 snd_play_music_fade(s32 arg0, s32 arg1)
+{
+  s32 seq;
+  s32 i;
+  SpmfV *v;
+  u8 *p;
+  u8 c;
+  s32 n;
+  u8 *q;
+  u8 *r;
+  seq = snd_start_sequence();
+  v = (SpmfV *) D_800CB1AC;
+  for (i = 0; i < D_800CB1A4; i++, v++)
+  {
+    if (((v->x44 != seq) || (v->x74 != arg0)) || (v->x4 == 0))
+    {
+      continue;
+    }
+    loop:
+    p = v->x4;
+
+    q = p;
+    c = *q;
+    if (c >= 0x80)
+    {
+      if ((c == 0xAB) && (p[1] == arg1))
+      {
+        goto done;
+      }
+      v->x4 = D_800AF210_ops[c & 0x7F](v, p + 1);
+    }
+    else
+    {
+      v->x4 = q + 1;
+      if (v->xD2 != 0)
+      {
+        v->x4 = q + 2;
+        { u8 d = q[1];
+        v->xBB = d;
+        if (d >= 0x80)
+        {
+          v->xBB = d & 0x7F;
+          v->xD2 = 0;
+          v->xD3 = v->xBB;
+        }
+        }
+      }
+      else
+      {
+        v->xBB = v->xD3;
+      }
+      if ((v->xAC != 0) && (v->xB7 == 0))
+      {
+        v->x9A = v->xAC;
+      }
+      else
+      {
+        v->xB7 = 0;
+        r = v->x4++;
+        c = *r;
+        if (c < 0x80)
+        {
+          v->x9A = c;
+        }
+        else
+        {
+          v->x4 = r + 2;
+          v->x9A = r[1] + ((c & 0x7F) << 8);
+        }
+      }
+      v->xC += v->x9A << 8;
+    }
+    if (v->x4 != 0)
+    {
+      goto loop;
+    }
+    done:
+    v->x3C = v->xC;
+
+    p = v->x4;
+    if (p != 0)
+    {
+      n = p[2];
+      q = p + 3;
+      if (n >= 0x80)
+      {
+        n &= 0x7F;
+        n <<= 8;
+        n |= p[3];
+        q = p + 4;
+      }
+      v->xAA = 0;
+      v->x9A = n;
+      v->x4 = q;
+      v->xC -= n << 8;
+    }
+    v->x40 = v->xC;
+    if (v->x38 != 0)
+    {
+      snd_fade_vol_step(v);
+    }
+    if (v->x34 != 0)
+    {
+      snd_fade_pitch_step(v);
+    }
+  }
+
+  snd_cmd_stop(seq);
+  return seq;
+}
 
 inline s32 snd_play_sfx_simple(s32 arg0) {
     s32 temp_v0;
