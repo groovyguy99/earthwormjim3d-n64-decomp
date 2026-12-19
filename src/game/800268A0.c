@@ -1003,7 +1003,85 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
     }
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_move_slide);
+typedef union { f32 f; u16 h[2]; } CmsF;
+#define CMS_M8(x) \
+    if ((x).f != 0.0f) { \
+        u16 t_ = (x).h[0]; \
+        (x).h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); \
+    }
+#define CMS_M8(x) \
+    if ((x) != 0.0f) { \
+        u16 t_ = *(u16 *)&(x); \
+        *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); \
+    }
+typedef struct CmsN { u16 id; u8 p2[2]; struct CmsN *next; } CmsN;
+typedef struct { CmsN *list; u8 p4[0x14]; } CmsC;
+typedef struct { u8 p0[0x18]; u8 *tris; } CmsM;
+typedef struct { u8 p0[8]; CmsM *m; u8 pC[0x10]; u16 *d; f32 sc; u8 p24[0x4C]; f32 ax, ay, az; u8 p7C[4]; f32 bx, by, bz; u8 p8C[4]; f32 cx, cy, cz; u8 p9C[4]; f32 px, py, pz; u8 pAC[4]; s16 x0, y0, z0, x1, y1, z1; u8 pBC[0xC]; u16 fl; u8 pCA[2]; u8 cfl; u8 pCD[3]; } CmsO;
+static inline CmsC *cms_cell(CmsC *a, s32 i) { CmsC *b = &a[i]; return b; }
+s32 collision_tri_test(void *, void *, f32, f32, f32, u8 *, s32);
+s32 collision_move_slide(f32 x, f32 y, f32 z) {
+    f32 g[4];
+    f32 p[3];
+    f32 m[4][4];
+    u8 f = 3;
+    f32 s;
+    CmsN *n;
+    CmsO *o;
+
+    if ((x < 0.0f) | (z < 0.0f)) {
+        return 0;
+    }
+    if (y < collision_test_sphere(x, z, g, NULL)) {
+        return 1;
+    }
+    CMS_M8(x);
+    CMS_M8(y);
+    CMS_M8(z);
+    s = D_800E9DA4 * D_800E9DA6;
+    if (s * D_800E9DA8 < x) {
+        return 0;
+    }
+    if (s * D_800E9DAA < z) {
+        return 0;
+    }
+    memset(m, 0, 0x40);
+    s = 1.0f / s;
+    n = cms_cell((CmsC *)D_800E9E4C, (s32)(x * s) + (s32)(z * s) * D_800E9DA8)->list;
+    while (n != NULL) {
+        o = &((CmsO *)D_800E9D9C)[n->id];
+        if (!(o->cfl & 1) && o->x0 <= x && o->z0 <= z && x <= o->x1 && z <= o->z1 && o->y0 <= y && y <= o->y1) {
+            s = 1.0f / o->sc;
+            if ((o->fl & 4) && !(o->d != NULL && *o->d == 0xB)) {
+                m[0][0] = o->ax * s * s;
+                m[1][0] = o->ay * s * s;
+                m[2][0] = o->az * s * s;
+                m[0][1] = o->bx * s * s;
+                m[1][1] = o->by * s * s;
+                m[2][1] = o->bz * s * s;
+                m[0][2] = o->cx * s * s;
+                m[1][2] = o->cy * s * s;
+                m[2][2] = o->cz * s * s;
+                p[0] = x - o->px;
+                p[1] = y - o->py;
+                p[2] = z - o->pz;
+                mtx_mul_vec3(p, (f32 *)m, p);
+                f = 3;
+                if ((u8)collision_tri_test(o, o->m->tris, p[1], p[2], 0.1f, &f, 0)) {
+                    f = 3;
+                    if ((u8)collision_tri_test(o, o->m->tris + 0x14, p[0], p[2], 0.1f, &f, 1)) {
+                        f = 3;
+                        if ((u8)collision_tri_test(o, o->m->tris + 0x28, p[0], p[1], 0.1f, &f, 2)) {
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+        n = n->next;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_sweep);
 
