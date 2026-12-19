@@ -1981,7 +1981,161 @@ s32 player_state_init(f32 *arg0) {
     return player_get_state(0, arg0) & 0xFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_camera_update);
+#define PF(o) (*(f32 *)(p + (o)))
+s32 player_camera_update(PciV v, u8 *p)
+{
+  f32 d[3];
+  f32 len;
+  f32 a;
+  f32 c;
+  f32 dot;
+  f32 rate;
+  s32 st;
+  f32 b0;
+  s16 c8;
+  if (D_800E03E0 != 0)
+  {
+    vec3_normalize(&v);
+    *((PciV *) (p + 0x2A8)) = v;
+    *((f32 *) (p + 0x338)) = *((f32 *) (p + 0x34));
+    return 1;
+  }
+  if (((*((s32 *) (p + 0x2F0))) == 0x15) && ((*((u16 *) (p + 0xCA))) < 10))
+  {
+    return 1;
+  }
+  st = *((s32 *) (p + 0x2F0));
+  if (((u32) (st - 0x17)) < 2)
+  {
+    return 1;
+  }
+  c8 = *((u16 *) (p + 0xC8));
+  if (((u16) (c8 - 0x1F)) < 2)
+  {
+    return 1;
+  }
+  if (((u16) c8) == 0x21)
+  {
+    return 1;
+  }
+  if (st == 0xC)
+  {
+    if (v.x || (&v))
+    {
+      *((f32 *) (p + 0x2D4)) = (*((f32 *) (p + 0x2DC)) = 0.0f);
+    }
+    else
+    {
+      *((f32 *) (p + 0x2D4)) = (*((f32 *) (p + 0x2DC)) = 0.0f);
+    }
+  }
+  st = *((s32 *) (p + 0x2F0));
+  if ((st == 5) | (st == 10))
+  {
+    return 1;
+  }
+  if (st == 0xB)
+  {
+    return 1;
+  }
+  if ((st == 0x12) && ((*((u16 *) (p + 0xCA))) >= 8))
+  {
+    return 1;
+  }
+  if ((st == 0x13) && ((*((u16 *) (p + 0xCA))) >= 8))
+  {
+    return 1;
+  }
+  if ((st == 0x10) && ((*((u16 *) (p + 0xCA))) >= 6))
+  {
+    return 1;
+  }
+  if (st == 0xD)
+  {
+    return 1;
+  }
+  if ((st == 2) && ((*((u16 *) (p + 0xCA))) >= 15))
+  {
+    *((s32 *) (p + 0x2C0)) = 0;
+    return 1;
+  }
+  if (((v.x == 0.0f) && (v.y == 0.0f)) && (v.z == 0.0f))
+  {
+    return 0;
+  }
+  len = vec3_normalize(&v);
+  dot = (v.x * (*((f32 *) (p + 0x2A8)))) + (v.z * (*((f32 *) (p + 0x2B0))));
+  a = *((f32 *) (p + 0x2A8));
+  c = *((f32 *) (p + 0x2B0));
+  if (dot < (-0.8))
+  {
+    if ((*((s32 *) (p + 0x2F0))) == 9)
+    {
+      *((f32 *) (p + 0x2FC)) = -(*((f32 *) (p + 0x2FC)));
+      *((f32 *) (p + 0x304)) = -(*((f32 *) (p + 0x304)));
+      *((PciV *) (p + 0x2A8)) = *((PciV *) (p + 0x2FC));
+      return 1;
+    }
+    if (len < 0.2f)
+    {
+      *((f32 *) (p + 0x2A8)) = (a * 0.99619f) - (c * 0.087155f);
+      *((f32 *) (p + 0x2B0)) = (a * 0.087155f) + ((*((f32 *) (p + 0x2B0))) * 0.99619f);
+    }
+    else
+    {
+      *((f32 *) (p + 0x2A8)) = (a * 0.707107f) - (c * 0.707107f);
+      *((f32 *) (p + 0x2B0)) = (a * 0.707107f) + ((*((f32 *) (p + 0x2B0))) * 0.707107f);
+    }
+    return 1;
+  }
+  if ((*((s32 *) (p + 0x2F0))) == 9)
+  {
+    if (dot < 0.0f)
+    {
+      *((f32 *) (p + 0x2FC)) = -(*((f32 *) (p + 0x2FC)));
+      *((f32 *) (p + 0x304)) = -(*((f32 *) (p + 0x304)));
+      *((PciV *) (p + 0x2A8)) = *((PciV *) (p + 0x2FC));
+    }
+    return 1;
+  }
+  if (((*((u16 *) (p + 0xC8))) == 3) && (2 <= ((u32) ((*((s32 *) (p + 0x320))) - 1))))
+  {
+    *((f32 *) (p + 0x2A8)) = a + ((v.x - a) * 0.1f);
+    b0 = *((f32 *) (p + 0x2B0));
+    *((f32 *) (p + 0x2B0)) = (*((f32 *) (p + 0x2B0))) + ((v.z - b0) * 0.1f);
+    vec3_normalize(p + 0x2A8);
+    return 1;
+  }
+  else
+  {
+    rate = 0.8f;
+    if ((*((s32 *) (p + 0x2F0))) == 0)
+    {
+      rate = 0.5f;
+    }
+    if (*(((u8 *) D_800AF148) + 0xC0))
+    {
+      rate = 10.0f;
+    }
+    if ((*((u16 *) (p + 0xC8))) == 1)
+    {
+      d[1] = 1.0f;
+      d[0] = v.x - (*((f32 *) (p + 0x2A8)));
+      d[2] = v.z - (*((f32 *) (p + 0x2B0)));
+      *((f32 *) (p + 0x2B4)) += d[0] * 0.2f;
+      *((f32 *) (p + 0x2B8)) += d[1] * 0.2f;
+      *((f32 *) (p + 0x2BC)) += d[2] * 0.2f;
+      vec3_normalize(p + 0x2B4);
+    }
+    *((f32 *) (p + 0x2A8)) += v.x * rate;
+    *((f32 *) (p + 0x2AC)) += v.y * rate;
+    ;
+    ;
+  }
+  *((f32 *) (p + 0x2B0)) = (*((f32 *) (p + 0x2B0))) + (v.z * rate);
+  vec3_normalize(p + 0x2A8);
+  return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_pose_update);
 
