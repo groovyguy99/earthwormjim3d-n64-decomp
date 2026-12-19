@@ -1057,7 +1057,38 @@ void level_mesh_finish(s32 *mtx, LmfLvl *l, u16 i) {
     mtx[15] = n->t[5] << 16;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_lights);
+void level_load_lights(u8 *lv, s32 level) {
+    s8 n = 0;
+    s32 i;
+    s32 k = 0;
+
+    for (i = 0; i < 8; i++) {
+        u8 *e = (u8 *)(i * 7 + (s32)D_800A8A38[level].lights);
+        if (e[0] != 0 || i == 0) {
+            if (e[0] != 0) {
+                (lv + k * 16)[0x4C0] = D_800A8A38[level].lights[i * 7 + 1];
+                (lv + k * 16)[0x4C1] = D_800A8A38[level].lights[i * 7 + 2];
+                (lv + k * 16)[0x4C2] = D_800A8A38[level].lights[i * 7 + 3];
+                (lv + k * 16)[0x4C4] = D_800A8A38[level].lights[i * 7 + 1];
+                (lv + k * 16)[0x4C5] = D_800A8A38[level].lights[i * 7 + 2];
+                (lv + k * 16)[0x4C6] = D_800A8A38[level].lights[i * 7 + 3];
+            } else {
+                (lv + k * 16)[0x4C0] = 0;
+                (lv + k * 16)[0x4C1] = 0;
+                (lv + k * 16)[0x4C2] = 0;
+                (lv + k * 16)[0x4C4] = 0;
+                (lv + k * 16)[0x4C5] = 0;
+                (lv + k * 16)[0x4C6] = 0;
+            }
+            (lv + k * 16)[0x4C8] = -D_800A8A38[level].lights[i * 7 + 4];
+            (lv + k * 16)[0x4C9] = -D_800A8A38[level].lights[i * 7 + 5];
+            n++;
+            (lv + k * 16)[0x4CA] = -D_800A8A38[level].lights[i * 7 + 6];
+            k++;
+        }
+    }
+    lv[0x4BC] = n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_models);
 
