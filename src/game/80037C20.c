@@ -616,7 +616,68 @@ void gfx_draw_border(Gfx **gp) {
     *gp = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_draw_animated);
+extern u16 oda_tris __asm__("D_800A6F04");
+extern u8 oda_lt1[] __asm__("D_800A6FD8");
+extern u8 oda_lt2[] __asm__("D_800A6F28");
+void obj_display_animating();
+typedef struct { u8 p0[2]; u16 n; u8 p4[4]; u32 dl; u8 pC[4]; s32 anim; } OdaMdl;
+typedef struct { u8 p0[4]; u16 fl; } OdaCl;
+typedef struct { u16 type; u8 p2[7]; u8 frame; } OdaDt;
+typedef struct { u8 p0[4]; void *mtx; OdaMdl *m; OdaCl *c; u8 p10[8]; u32 vtx; OdaDt *d; u8 p20[0xAC]; u8 fl; } OdaOb;
+#define ODM_W(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (u32)(b); }
+void obj_draw_animated(Gfx **gp, OdaOb *o, void *lv, s8 *out, s32 vis) {
+    Gfx *g = *gp;
+    OdaMdl *m;
+    u8 lit;
+
+    D_800E1AA8[D_800A6F00++] = o->mtx;
+    mtx_set_elem(o->mtx, 12, mtx_get_elem(o->mtx, 12) + D_800A6F08);
+    mtx_set_elem(o->mtx, 13, mtx_get_elem(o->mtx, 13) + D_800A6F0C);
+    mtx_set_elem(o->mtx, 14, mtx_get_elem(o->mtx, 14) + D_800A6F10);
+    if (o->c != NULL && (o->c->fl & 0xC800)) {
+        goto skip;
+    }
+    if (o->d != NULL) {
+        if (o->d->type == 0x32) goto skip;
+        if (o->d->type == 0x5A) goto skip;
+        if (*(u32 *)o->d == 0xB0021) goto skip;
+        if (*(u32 *)o->d == 0xB001A) goto skip;
+        if (*(u32 *)o->d == 0xB0002) goto skip;
+    }
+    if (*(u16 *)o->m & 0x2000) {
+    skip:
+        o->fl &= 0xFD;
+        *out = 1;
+        return;
+    }
+    ODM_W(0x01020040, (u32)o->mtx - 0x80000000);
+    m = o->m;
+    lit = 0;
+    if (o->c != NULL) {
+        lit = (o->c->fl & 0x202) != 0;
+    }
+    if (lit) {
+        ODM_W(0xBC000002, 0x80000040);
+        ODM_W(0x03860010, oda_lt1);
+        ODM_W(0x03880010, oda_lt1 - 8);
+    }
+    if (m != NULL && m->anim != 0 && o->d != NULL) {
+        obj_display_animating(&g, o, o->d->frame);
+    } else if (m != NULL && m->dl != 0) {
+        oda_tris += m->n & 0x7FFF;
+        ODM_W(0xBC000C06, o->vtx);
+        ODM_W(0x06000000, m->dl);
+    }
+    if (lit) {
+        ODM_W(0xBC000002, 0x80000080);
+        ODM_W(0x03860010, oda_lt2);
+        ODM_W(0x03880010, oda_lt2 + 0x10);
+        ODM_W(0x038A0010, oda_lt2 + 0x20);
+        ODM_W(0x038C0010, oda_lt2 - 8);
+    }
+    o->fl &= 0xFD;
+    *gp = g;
+}
 
 typedef struct {
     f32 m[4][4];
