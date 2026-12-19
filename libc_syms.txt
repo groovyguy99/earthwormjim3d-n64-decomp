@@ -15,3 +15,5 @@ __rmonBreakpoints = 0x800D2670; /* BREAKINFO[16]; [0] doubles as D_800D2670/D_80
 __rmonRcpBreakpoints = 0x800D26F8; /* BREAKINFO[16] */
 __rmonIOstack = 0x800CE190; /* u64[0x800]: rmon IO thread stack (ends at D_800D2190) */
 D_800D8F80 = 0x800D8F80;
+D_800A8581 = 0x800A8581;
+D_800A6E32 = 0x800A6E32;
