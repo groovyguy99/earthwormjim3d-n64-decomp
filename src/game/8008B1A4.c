@@ -1326,7 +1326,62 @@ s32 snd_random(s32 arg0) {
     return (s32)((f32)arg0 * (((f32)D_800CB1C4 / 65536.0f) / 65536.0f));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_channel_reset);
+typedef struct {
+    u8 p0[4]; s32 x4; u8 p8[8]; s32 x10; u8 p14[0x14]; f32 x28; u8 p2C[0x2C];
+    f32 x58; f32 x5C; f32 x60; u8 p64[8]; f32 x6C; u8 p70[0xC]; void *x7C; u8 p80[0x18];
+    u16 x98; u16 x9A; u16 x9C; u16 x9E; u16 xA0; u16 xA2; u16 xA4; u8 pA6[2]; u16 xA8; u8 pAA[6]; u16 xB0; u8 pB2[0xA];
+    u8 xBC, xBD, xBE, xBF, xC0, xC1, xC2, xC3, xC4, xC5, xC6, xC7, xC8, xC9, xCA, xCB, xCC; u8 pCD[6]; u8 xD3;
+} ScrCh;
+void snd_channel_reset(p)
+u8 *p;
+{
+  ScrCh *ch = (ScrCh *) p;
+  u32 i;
+  register s32 t asm("a0");
+  void *b;
+  u8 keep;
+  keep = ch->xC9;
+  ch->x4 = 0;
+  for (i = 0; i <= (0x13C - 1); i++)
+  {
+    *(p++) = 0;
+  }
+
+  ch->xCC = 0xFF;
+  ch->xBE = 0xFF;
+  t = 0x6000 / D_800CB1B4;
+  ch->xD3 = 0x7F;
+  ch->xBC = 0x7F;
+  ch->xC1 = 0x7F;
+  ch->xC7 = 0xFF;
+  ch->xBD = 0x40;
+  ch->xBF = 1;
+  ch->xC2 = 0x7F;
+  ch->xC6 = 1;
+  ch->xC8 = 0xF;
+  ch->xA0 = 0xFFFF;
+  ch->x9A = 1;
+  ch->xA2 = 1;
+  ch->xA4 = 1;
+  ch->x10 = -1;
+  ch->x9E = 0x80;
+  ch->xB0 = 0x80;
+  ch->x98 = 0x80;
+  ch->x28 = 99.9f;
+  ch->x6C = 0.03125f;
+  ch->x58 = 1.0f;
+  ch->x5C = 0.003921569f;
+  ch->x60 = 0.06666667f;
+  ch->xA8 = t;
+  ch->x9C = t;
+  b = D_800CB1C8;
+  if (b == 0)
+  {
+    b = D_800CB1CC;
+  }
+  ch->x7C = b;
+  ch->xC9 = keep;
+}
 
 typedef struct {
     u8 p0[4];
