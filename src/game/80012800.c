@@ -793,7 +793,178 @@ void enemy_ai_dispatch(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_take_damage);
+#define OTD_D (*(u8 **)(*(u8 **)(o + 0x130) + 0xB8))
+#define OTD_G ((u8 *)D_800AF154)
+typedef struct { u8 amt; u8 p1[3]; u8 *obj; } OtdE;
+typedef struct { u8 p0[0x270]; u16 n; u8 p272[2]; OtdE e[15]; } OtdG;
+void obj_take_damage(u8 *o)
+{
+  u8 r;
+  u8 hit;
+  u8 amt;
+  s32 i;
+  s16 f;
+  hit = 0;
+  switch (*((u16 *) ((*((u8 **) (o + 0xD8))) + 0x110E)))
+  {
+    case 83:
+      r = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0x16] == 1;
+      amt = 10;
+      break;
+
+    case 3:
+
+    case 6:
+
+    case 7:
+
+    case 27:
+
+    case 39:
+
+    case 49:
+
+    case 71:
+
+    case 76:
+
+    case 77:
+
+    case 78:
+
+    case 79:
+
+    case 85:
+
+    case 89:
+
+    case 91:
+
+    case 92:
+
+    case 93:
+      r = 0;
+      break;
+
+    case 26:
+      r = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0xC] == 1;
+      amt = 10;
+      break;
+
+    case 90:
+      r = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0x10] == 1;
+      amt = 10;
+      break;
+
+    case 31:
+      r = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0x22] == 1;
+      amt = 10;
+      break;
+
+    case 67:
+      r = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0xC] == 1;
+      amt = 10;
+      break;
+
+    case 73:
+      r = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0xE] == 1;
+      amt = 10;
+      break;
+
+    case 5:
+      r = 1;
+      if ((*((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 0x1C))) >= 0)
+    {
+      trigger_fire(D_800AF154 + 0x5D, *((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 0x1C)), 1, D_800AF154);
+    }
+      amt = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0x15];
+      break;
+
+    case 25:
+      r = 0;
+      if ((*((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 0x12))) != (-1))
+    {
+      r = ((u8) ((s32 (*)(s16)) trigger_get_flag)(*((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 0x12)))) == 1;
+    }
+      amt = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0x15];
+      break;
+
+    case 24:
+      r = 0;
+      if ((*((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 0xC))) != (-1))
+    {
+      r = ((u8) ((s32 (*)(s16)) trigger_get_flag)(*((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 0xC)))) == 1;
+    }
+      amt = 10;
+      break;
+
+    case 20:
+
+    case 106:
+      amt = (*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)))[0x15];
+      r = amt != 0;
+      break;
+
+    default:
+      r = 1;
+      amt = 10;
+      break;
+
+  }
+
+  if (r)
+  {
+    f = *((s16 *) ((*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8))) + 8));
+    if (f < 0)
+    {
+      hit = 1;
+    }
+    else
+      if ((*((u8 **) (((u8 *) D_800AF154) + 0x178)))[f * 8] == 1)
+    {
+      hit = 1;
+    }
+  }
+  else
+  {
+    ai_spawn_drop(*((u8 **) ((*((u8 **) (o + 0x130))) + 0xB8)));
+    return;
+  }
+  {
+    u8 *g;
+    u16 n;
+    g = (u8 *) D_800AF154;
+    n = *((u16 *) (g + 0x270));
+    if ((n >= 15) || (hit != 1))
+    {
+      return;
+    }
+    {
+      for (i = 0; i < n; i++)
+      {
+        if (((OtdG *) g)->e[i].obj == (*((u8 **) (o + 0x130))))
+        {
+          if (o)
+          {
+            hit = 0;
+            i = *((u16 *) (g + 0x270));
+          }
+          else
+          {
+            hit = 0;
+            i = *((u16 *) (g + 0x270));
+          }
+        }
+      }
+
+      if (hit)
+      {
+        ((OtdG *) ((u8 *) D_800AF154))->e[((OtdG *) ((u8 *) D_800AF154))->n].amt = amt;
+        ((OtdG *) ((u8 *) D_800AF154))->e[((OtdG *) ((u8 *) D_800AF154))->n++].obj = *((u8 **) (o + 0x130));
+      }
+    }
+  }
+}
 
 s32 player_input_allowed(u8 *o) {
     s16 blocked = 0;
