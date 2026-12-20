@@ -1230,7 +1230,212 @@ void hud_draw_ammo(void **a0, u16 w, s16 x, s16 y) {
     ((void (*)(void **, s16, s16, u16, s32))hud_draw_icon)(a0, x, y, id, 0xFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_all);
+typedef struct { u16 v; } HdaF;
+extern u16 hda_fade[] __asm__("D_800D9C8E");
+#define D_800D9C8E (hda_fade[0])
+void hud_load_icons(Gfx **, s32, s32, s32, s32);
+typedef struct { s16 x; s16 y; u8 fl; u8 pad[11]; } HdaEl;
+extern HdaEl hda_el[] __asm__("D_800E96EC");
+#define HEL(i) hda_el[i].x
+#define HFL(i) hda_el[i].fl
+#define HRESET(i)                                                                                                      \
+    HEL(i) = 0;                                                                                                        \
+    HFL(i) = (HFL(i) | 2) & 0xFB
+#define GW(pkt, a, b)                                                                                                       \
+    {                                                                                                                  \
+        Gfx *_g = (Gfx *)(pkt);                                                                                        \
+        _g->words.w0 = (a);                                                                                            \
+        _g->words.w1 = (b);                                                                                            \
+    }
+#define HW(a, b)                                                                                                       \
+    {                                                                                                                  \
+        Gfx *g_ = *gp;                                                                                                 \
+        *gp = g_ + 1;                                                                                                  \
+        g_->words.w0 = (a);                                                                                            \
+        g_->words.w1 = (b);                                                                                            \
+    }
+u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
+    Gfx *g;
+    u8 *m;
+    HdaF *p;
+    u8 r;
+    u16 t;
+    s32 a;
+    s32 v;
+    u8 al;
+
+    if (*(s32 *)(pl + 0xF4) != 4) {
+    g = *gp;
+    GW(g++, 0xE7000000, 0);
+    GW(g++, 0xBA001301, 0);
+    GW(g++, 0xB9000201, 4);
+    GW(g++, 0xFC12D225, 0xFFA7FFFF);
+    GW(g++, 0xB900031D, 0x504AD8);
+    GW(g++, 0xFA000000, 0xFF);
+    GW(g++, 0xEE000000, 0);
+    *gp = g;
+    if (D_800D9C7C != 0 || D_800D9C8D != 0) {
+        GW(g++, 0xF7000000, 0);
+        GW(g++, 0xFC327E64, 0xFFFFFBFD);
+        GW(g++, 0xFB000000, (u8)(D_800D9C8E * 0.6));
+        GW(g++, 0xB9000201, 4);
+        GW(g++, 0xEE000000, 0);
+        p = (HdaF *)hda_fade;
+        a = p->v >> 1;
+        GW(g++, 0xF6000000 | (((a + 0xC3) & 0x3FF) << 14) | (((a + 0x73) & 0x3FF) << 2), (((0x7D - a) & 0x3FF) << 14) | (((0x7D - a) & 0x3FF) << 2));
+        GW(g++, 0xFB000000, (u8)p->v);
+        GW(g++, 0xFC12D225, 0xFFA7FFFF);
+        if (p->v == 0) {
+            sfx_play(&D_800D3720, 0xC2, 0x7F, 0x64, NULL, 0);
+        }
+        if (p->v < 0xFA) {
+            p->v += 0x19;
+        }
+        *gp = g;
+        m = (u8 *)p - 0x12;
+        if (*m != 0) {
+            menu_draw(gp, m, &D_800D40D8);
+            if (D_800E03E2 != 0) {
+                return D_800E03E2;
+            }
+        } else {
+            menu_draw_text(gp, m, &D_800D40D8);
+        }
+        HEL(11) = 0;
+        HEL(2) = 0;
+        HEL(5) = 0;
+        HEL(8) = 0;
+        HEL(4) = 0;
+        HEL(3) = 0;
+        HEL(0) = 0;
+        HFL(11) = (HFL(11) | 2) & 0xFB;
+        HFL(2) = (HFL(2) | 2) & 0xFB;
+        HFL(5) = (HFL(5) | 2) & 0xFB;
+        HFL(8) = (HFL(8) | 2) & 0xFB;
+        HFL(4) = (HFL(4) | 2) & 0xFB;
+        HFL(3) = (HFL(3) | 2) & 0xFB;
+        HFL(0) = (HFL(0) | 2) & 0xFB;
+        if (D_800D9C80 == 0) {
+            HEL(10) = 0;
+            HFL(10) |= 6;
+        }
+    } else {
+        D_800D9C8E = 0;
+    }
+    r = ((u8 *)D_800AF148)[0x32A];
+    if (r != 1) {
+        if (*(s32 *)(st + 0x10F0) == 6) {
+            if (D_800E0D70 == 0) {
+                text_draw(gp, 0.8f, 1.0f, 0x80A0, 0xBE, "press start");
+            }
+            if (*(u16 *)(st + 0x10F6) < 300) {
+                if (D_800E0D60 != 0 || D_800AF141 != 3) {
+                    HW(0xB9000201, 4);
+                    HW(0xEE000000, 0);
+                    t = *(u16 *)(st + 0x10F6);
+                    v = t < 0xFA ? 0xFF : ~((t - 0xFA) * 5) & 0xFF;
+                    hud_load_icons(gp, 0x3E, 0x28, 0x2881, v);
+                } else {
+                    HW(0xB9000201, 4);
+                    HW(0xEE000000, 0);
+                    t = *(u16 *)(st + 0x10F6);
+                    v = t < 0x1A ? (u8)(t * 10) : t < 0xFA ? 0xFF : (u8)~((t - 0xFA) * 5);
+                    hud_load_icons(gp, 0x3E, 0x28, 0x2881, v);
+                }
+                HW(0xFCFF9BFF, 0xFF36FF7F);
+                GW((*gp)++, 0xFB000000, ((t = *(u16 *)(st + 0x10F6)) < 0x1A ? (u8)(t * 10) : t < 0xFA ? 0xFF : (u8)~((t - 0xFA) * 5)) | 0xFAC80000);
+                font_draw_glyph(gp, 0x5D, 0xC3, 0x78, 0.75f);
+                return;
+            }
+            return;
+        }
+        return 6;
+    }
+    if (*(s32 *)((u8 *)D_800AF148 + 0xF4) != 2) {
+        if (*(s32 *)((u8 *)D_800AF148 + 0xFC) < 0x14) {
+            HEL(3) = 0;
+            HEL(4) = 0;
+            HFL(3) |= 1;
+            HFL(4) |= 1;
+        }
+        if ((((s32 (*)(void))dialog_is_choice)() & 0xFF) && ((u8 *)D_800AF148)[0x32A] == r) {
+            HEL(2) = 0;
+            HEL(3) = 0;
+            HFL(2) |= 1;
+            HFL(3) |= 1;
+        }
+        if ((dialog_is_open() & 0xFF) && D_800D9C7C == 0 && D_800D9C8D == 0) {
+            HEL(5) = 0;
+            HEL(8) = 0;
+            HFL(5) = (HFL(5) | 2) & 0xFB;
+            HFL(8) = (HFL(8) | 2) & 0xFB;
+        }
+    }
+    hud_draw(gp, (HudLerpS *)st, (u8 *)pl);
+    dialog_draw(gp);
+    if (D_800AF158 != 0) {
+        text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &D_800DFAEC);
+    }
+    if (D_800AF159 != 0) {
+        sprintf(&D_800E0400, "%d.%d.%d \n", (s32)(D_800AF148[0xC] + 0.5f), (s32)(D_800AF148[0xD] + 0.5f),
+                (s32)(D_800AF148[0xE] + 0.5f));
+        text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &D_800E0400);
+    }
+    if (D_800AF160 != 0) {
+        u32 n = (u32)(D_800DFB04 - D_800DFB00) >> 10;
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x73, "%d of %d", n, 0x93D);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", D_800D6EA0);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", D_800A6F02);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", D_800A6F04);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", D_800A6E42);
+        text_draw(gp, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", D_800D3C4C);
+        text_draw(gp, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", sfx_get_listener());
+    }
+    D_800A6E42 = 0;
+    if (((u8 *)D_800AF148)[0x32A] != 1 && !(dialog_is_open() & 0xFF)) {
+        t = D_800E0D70;
+        v = ((D_800E9FE0 * 2) & 0x1F) - 0xF;
+        if (v < 0) {
+            v = -v;
+        }
+        v = v * v;
+        if (t == 0) {
+            text_draw(gp, 0.75f, 1.0f, 0x80A0, (s32)((f32)v * 0.1f + 180.0f), "press start");
+        }
+    }
+    r = st[0x12B2];
+    if (r != 0) {
+        st[0x12B2] = 0;
+        return r;
+    }
+    {
+        if (*(s32 *)(pl + 0xF4) != 4 && *(s8 *)(st + 0x58) != 0) {
+            g = *gp;
+            GW(g++, 0xFB000000, 0xFFFF00FF);
+            *gp = g;
+            font_draw_string(gp, st + 0x4C);
+            g = *gp;
+            GW(g++, 0xFB000000, -1);
+            *gp = g;
+        }
+        if (*(s32 *)(pl + 0x2F0) == 0x18 && D_800E9D3C == 0) {
+            if (pl[0x490] == 2) {
+                hud_draw_icon(gp, 0x96, 0x71, 0x2899, 0xFF);
+            }
+            if (pl[0x498] == 0) {
+                HEL(5) = 0;
+                HEL(8) = 0;
+                HFL(5) = (HFL(5) | 2) & 0xFB;
+                HFL(8) = (HFL(8) | 2) & 0xFB;
+            }
+        }
+        g = *gp;
+        GW(g++, 0xBA001301, 0x80000);
+        *gp = g;
+        return 1;
+    }
+    }
+}
 
 #define CFN_OFF(ll) (s32)((160.0f - (f32)(((ll) >> 1) * 24) * 0.9f) + (f32)(((ll) >> 1) * 8))
 #define CFN_SP ((void (*)(char *, const char *, char *, s32))sprintf)
