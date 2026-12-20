@@ -597,7 +597,46 @@ inline s32 is_field10_zero(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10) == 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", str_format_number);
+s32 str_format_number(s8 *out, s8 *fmt, s8 *ap) {
+    s32 j = 0;
+    s8 buf[24];
+    s32 n = 0;
+    s32 i;
+    s8 *s;
+    s8 *t;
+
+    if (fmt[0] != 0) {
+        do {
+            if (fmt[j] == '%') {
+                switch (fmt[j + 1]) {
+                case 's':
+                    t = *(s8 **)&(((s8 **)(ap = (s8 *)((((s32)ap + 3) & -4) + 4)))[-1]);
+                    if (*t != 0) {
+                        i = 0;
+                        do {
+                            out[n++] = t[i++];
+                        } while (t[i] != 0);
+                    }
+                    break;
+                case 'd':
+                    itoa(*(s32 *)&(((s8 **)(ap = (s8 *)((((s32)ap + 3) & -4) + 4)))[-1]), buf, 10);
+                    for (i = 0; buf[i] != 0;) {
+                        out[n++] = buf[i++];
+                    }
+                    break;
+                default:
+                    out[n++] = fmt[j + 1];
+                    break;
+                }
+                j += 2;
+            } else {
+                out[n++] = fmt[j++];
+            }
+        } while (fmt[j] != 0);
+    }
+    out[n] = 0;
+    return n;
+}
 
 s32 seg2d_intersect(f32 *a, f32 *b) {
     f32 denom;
