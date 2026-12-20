@@ -1148,7 +1148,79 @@ void hud_draw_icon(Gfx **gp, s32 x, s32 y, u16 id, u8 alpha) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_load_icons);
+void hud_load_icons(gp, x, y, id, alpha)
+Gfx **gp;
+s32 x;
+s32 y;
+s32 id;
+u8 alpha;
+{
+    Gfx *g;
+    u8 *a;
+    u8 *t;
+    s32 W, H;
+    s32 col, sx, row, rh, sy, cw;
+
+    g = *gp;
+    a = asset_load_persistent(id & 0xFFFF, 0);
+    if (a[0xA] & 1) {
+        t = ((void *(*)(u16))asset_load_temp)(id + 1);
+    }
+    if (a != NULL && *(s32 *)(a + 4) != 0) {
+        col = 0;
+        if (x & 0x8000) {
+            x -= a[8] | 0x8000;
+        }
+        sx = x;
+        { u8 w8;
+        u8 h8;
+        Gfx *e = g++;
+        rh = 32;
+        w8 = a[8]; h8 = a[9];
+        row = 0;
+        e->words.w0 = 0xFB000000; e->words.w1 = alpha | ~0xFF;
+        H = h8 * 2;
+        sy = y + H;
+        W = w8 * 2; }
+        {
+            while (row < H) {
+                cw = 32;
+                if (W < col + 32) {
+                    cw = W - col;
+                }
+                if (a[0xA] & 1) {
+                    gDPWord(g++, 0xBA001402, 0x100000);
+                    gDPWord(g++, 0xFCFFABFF, 0xFFFCFE38);
+                    gDPLoadMultiTile(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, a[8] * 2, 0,
+                                     col, row, col + cw - 1, row + rh - 1, 0, 0, 0, 0, 0, 0, 0);
+                    gDPLoadMultiTile_4b(g++, *(s32 *)(t + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, t[8] * 2, 0,
+                                        col, row, col + cw - 1, row + rh - 1, 0, 0, 0, 0, 0, 0, 0);
+                    gSPScisTextureRectangle(g++, sx * 4, (sy - rh) * 4, (sx + cw) * 4, sy * 4, 0, col << 5,
+                                            (row + rh - 1) << 5, 0x400, 0xFC00);
+                    gDPWord(g++, 0xBA001402, 0);
+                    gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
+                } else {
+                    gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, a[8] * 2, 0,
+                                       col, row, col + cw - 1, row + rh - 1, 0, 0, 0, 0, 0, 0, 0);
+                    gSPScisTextureRectangle(g++, sx * 4, (sy - rh) * 4, (sx + cw) * 4, sy * 4, 0, col << 5,
+                                            (row + rh - 1) << 5, 0x400, 0xFC00);
+                }
+                col += cw;
+                sx += cw;
+                if (col >= W) {
+                    col = 0;
+                    sx = x;
+                    row += rh;
+                    sy -= rh;
+                    if (H < row + rh) {
+                        rh = H - row;
+                    }
+                }
+            }
+        }
+        *gp = g;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_sprite);
 
@@ -1233,7 +1305,6 @@ void hud_draw_ammo(void **a0, u16 w, s16 x, s16 y) {
 typedef struct { u16 v; } HdaF;
 extern u16 hda_fade[] __asm__("D_800D9C8E");
 #define D_800D9C8E (hda_fade[0])
-void hud_load_icons(Gfx **, s32, s32, s32, s32);
 typedef struct { s16 x; s16 y; u8 fl; u8 pad[11]; } HdaEl;
 extern HdaEl hda_el[] __asm__("D_800E96EC");
 #define HEL(i) hda_el[i].x
