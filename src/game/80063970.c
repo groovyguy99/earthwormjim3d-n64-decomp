@@ -3486,7 +3486,105 @@ void trigact_05_fade(void *arg0) {
 void trigact_06_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", trigact_07_camera_shake);
+#define TA7_L(o) (*(u8 *)((u8 *)D_800AF154 + (o)))
+void trigact_07_camera_shake(void *arg0) {
+    register u8 r asm("s1"); register u8 g asm("s4"); register u8 b asm("s2");
+    u8 hit;
+    s32 type;
+
+    type = M2C_FIELD(arg0, f32 *, 8);
+    hit = 0;
+    switch (type) {
+    case 0:
+        if (D_800A9E9C < 10) {
+            if (rand_byte() & 1) {
+                TA7_L(0x610) = 1;
+                hit = 1;
+                g = 0xFF;
+                r = 0xFF;
+                b = 0xFF;
+            }
+            if (D_800A9E9C == 9) {
+                sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
+            }
+        }
+        if (D_800A9E9C == 0) {
+            D_800A9E9C = ((rand_byte() & 0xFF) + 30) * 2;
+        }
+        D_800A9E9C--;
+        break;
+    case 1:
+        hit = 1;
+        TA7_L(0x611) = hit;
+        b = 0;
+        g = 0;
+        r = 0;
+        switch ((*(u32 *)((u8 *)D_800AF154 + 0x250) >> 3) & 3) {
+        case 1:
+            g = 0xFF;
+            break;
+        case 2:
+            b = 0xFF;
+            break;
+        case 3:
+            b = 0xFF;
+        case 0:
+            r = 0xFF;
+            break;
+        }
+        break;
+    case 2:
+        if (D_800A9E9C < 6) {
+            if (rand_byte() & 1) {
+                TA7_L(0x610) = 1;
+                hit = 1;
+                g = 0x80;
+                r = 0x80;
+                b = 0xFF;
+            }
+            if (D_800A9E9C == 9) {
+                sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
+            }
+        }
+        if (D_800A9E9C == 0) {
+            D_800A9E9C = (rand_byte() & 0xFF) + 20;
+        }
+        D_800A9E9C--;
+        break;
+    case 3:
+        if (D_800A9E9C < 11) {
+            if (rand_byte() & 1) {
+                hit = 1;
+                g = 0xFF;
+                r = 0xFF;
+                b = 0xFF;
+                TA7_L(0x610) = hit;
+            }
+            if (D_800A9E9C == 9) {
+                sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, NULL, type);
+            }
+            if (D_800A9E9C < 8) {
+                D_800E9CF0 = 5;
+            }
+        }
+        if (D_800A9E9C == 0) {
+            D_800A9E9C = (rand_byte() & 0xFF) + 30;
+        }
+        D_800A9E9C--;
+        break;
+    }
+    { if (hit) {
+        TA7_L(0x5F0) = r;
+        TA7_L(0x5F1) = g;
+        TA7_L(0x5F2) = b;
+        TA7_L(0x5F4) = r;
+        TA7_L(0x5F5) = g;
+        TA7_L(0x5F6) = b;
+        TA7_L(0x5F8) = (s32)(-D_800E9C18 * 127.0f);
+        TA7_L(0x5F9) = (s32)(-D_800E9C28 * 127.0f);
+        TA7_L(0x5FA) = (s32)(-D_800E9C38 * 127.0f);
+    }
+}}
 
 #define MFI(a, b) ((void (*)(f32, s32))music_fade_in)(a, b)
 typedef struct {
