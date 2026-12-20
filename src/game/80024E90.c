@@ -26,13 +26,13 @@ typedef struct {
 M2C_UNK char_anim_load();                                                          /* extern */
 M2C_UNK char_anim_dma_load(s32);                                                   /* extern */
 M2C_UNK char_anim_blend(s32, u16, u16, s32);                                       /* extern */
-M2C_UNK char_anim_display(void **, void *, f32, M2C_UNK);                          /* extern */
+void char_anim_display(Gfx **, void *, f32, s32);
 s32 mtx_get_elem(void *, M2C_UNK);                                                 /* extern */
 M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);                                        /* extern */
 void *heap_reserve(s32, u8 *);                                                     /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(void *, M2C_UNK);                                            /* extern */
-M2C_UNK guMtxF2L(f32, f32, f32 *, void *, void *, f32 *);                          /* extern */
+void guMtxF2L(float mf[4][4], void *m);
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                   /* extern */
 M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);                                         /* extern */
 f64 sqrt(f64);                                                                     /* extern */
@@ -85,7 +85,159 @@ void char_anim_load_all(s32 arg0) {
     char_anim_dma_load(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_draw);
+extern void *D_800BD308[];
+#define GW(a, b) { Gfx *_g = (*gp)++; _g->words.w0 = (a); _g->words.w1 = (b); }
+#define MUL8(f) if ((f) != 0.0f) { u16 _h = *(u16 *)&(f); *(u16 *)&(f) = ((_h & 0xFF80) + 0x180) | (_h & 0x7F); }
+typedef struct { f32 m[4][4]; } CdMtx;
+s32 char_draw(Gfx **gp, u8 *o) {
+    CdMtx mf;
+    f32 sc;
+    f32 base;
+    u8 *e;
+    s32 t;
+    u8 c;
+    u8 d;
+    u8 k;
+    s16 r;
+    s32 m;
+    s16 gc;
+    s16 bc;
+    s32 col;
+    u8 fl;
+    s32 hit;
+
+    hit = 0;
+    if (o == NULL) {
+        return 0;
+    }
+    char_anim_update_bones(o);
+    c = o[0x150];
+    fl = 0;
+    if (c != 0) switch (c) {
+    case 1:
+        GW(0xBC00000A, *(s32 *)(o + 0x144));
+        GW(0xBC00040A, *(s32 *)(o + 0x144));
+        GW(0xBC00200A, *(s32 *)(o + 0x148));
+        GW(0xBC00240A, *(s32 *)(o + 0x148));
+        GW(0xBC00400A, *(s32 *)(o + 0x14C));
+        GW(0xBC00440A, *(s32 *)(o + 0x14C));
+        fl = 1;
+        if (((u8 *)D_800AF154)[0x258] != 0) {
+            o[0x150]++;
+        }
+        break;
+    case 2:
+        GW(0xBC00000A, *(s32 *)(o + 0x144));
+        GW(0xBC00040A, *(s32 *)(o + 0x144));
+        GW(0xBC00200A, *(s32 *)(o + 0x148));
+        GW(0xBC00240A, *(s32 *)(o + 0x148));
+        GW(0xBC00400A, *(s32 *)(o + 0x14C));
+        GW(0xBC00440A, *(s32 *)(o + 0x14C));
+        fl = 1;
+        if (((u8 *)D_800AF154)[0x258] != 0) {
+            o[0x150]++;
+        }
+        break;
+    case 3:
+        if (((u8 *)D_800AF154)[0x258] != 0) {
+            o[0x150] = c + 1;
+        }
+        break;
+    case 4:
+        if (((u8 *)D_800AF154)[0x258] != 0) {
+            o[0x150] = 0;
+        }
+        break;
+    }
+    e = *(u8 **)(o + 0x130);
+    d = e[0x98];
+    if (d != 0) {
+        if (e[0x99] == 2 || e[0x99] == 3 || e[0x99] == 4) {
+            fl = 1;
+            if (d >= 0xFB) {
+                e[0x98] = 0xFA;
+            }
+            for (t = 3; t > 0; t--) {
+                switch (t) {
+                case 2:
+                    r = 100; gc = 100; bc = 100;
+                    break;
+                case 1:
+                default:
+                    r = 100; gc = 100; bc = 100;
+                    break;
+                case 3:
+                    r = 150; gc = 150; bc = 150;
+                    break;
+                }
+                m = (*(u8 **)(o + 0x130))[0x98] * 5;
+                k = (*(u8 **)(o + 0x130))[0x99];
+                r -= m;
+                if (r < 0) r = 0;
+                if (k != 3) {
+                    gc -= m;
+                    if (gc < 0) gc = 0;
+                }
+                if (k != 4) {
+                    bc -= m;
+                    if (bc < 0) bc = 0;
+                }
+                col = (r << 24) | ((gc & 0xFF) << 16) | ((bc & 0xFF) << 8);
+                switch (t) {
+                case 1:
+                    GW(0xBC00000A, col);
+                    GW(0xBC00040A, col);
+                    break;
+                case 2:
+                    GW(0xBC00200A, col);
+                    GW(0xBC00240A, col);
+                    break;
+                case 3:
+                    GW(0xBC00400A, col);
+                    GW(0xBC00440A, col);
+                    break;
+                }
+            }
+        } else if (e[0x99] == 1) {
+            if (*(u16 *)(*(u8 **)(o + 0xD8) + 0x110E) != 0x43) {
+                if (d < 3) {
+                    hit = 1;
+                }
+            }
+        }
+    }
+    mf = *(CdMtx *)(o + 0x40);
+    sc = *(f32 *)((u8 *)D_800BD308[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x18] + *(u16 *)(o + 0x13A) * 0x18 + 8);
+    MUL8(sc);
+    base = sc;
+    sc = base * *(f32 *)(o + 0x12C);
+    mf.m[0][0] *= sc;
+    mf.m[1][0] *= sc;
+    mf.m[2][0] *= sc;
+    mf.m[0][1] *= sc;
+    mf.m[1][1] *= sc;
+    mf.m[2][1] *= sc;
+    mf.m[0][2] *= sc;
+    mf.m[1][2] *= sc;
+    mf.m[2][2] *= sc;
+    MUL8(mf.m[3][0]);
+    MUL8(mf.m[3][1]);
+    MUL8(mf.m[3][2]);
+    guMtxF2L(mf.m, o);
+    mtx_set_elem(o, 0xC, mtx_get_elem(o, 0xC) + D_800A6F08);
+    mtx_set_elem(o, 0xD, mtx_get_elem(o, 0xD) + D_800A6F0C);
+    mtx_set_elem(o, 0xE, mtx_get_elem(o, 0xE) + D_800A6F10);
+    char_anim_display(gp, o, (*(f32 *)(*(u8 **)(o + 0x130) + 0x54) * 8.0f) / base, hit);
+    if (fl) {
+        GW(0xBC00000A, 0x64646400);
+        GW(0xBC00040A, 0x64646400);
+        GW(0xBC00200A, 0x64646400);
+        GW(0xBC00240A, 0x64646400);
+        GW(0xBC00400A, 0x96969600);
+        GW(0xBC00440A, 0x96969600);
+    }
+    return 1;
+}
 
 typedef struct {
     s16 x, y, z;
