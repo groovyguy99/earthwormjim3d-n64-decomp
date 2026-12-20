@@ -321,7 +321,51 @@ void player_spawn_dust(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_check_ground);
+void collision_sweep();
+typedef struct { u8 pad[0x18]; s32 z18; u16 n; u16 pad1E; u8 *hits[0xEE]; } PcgRes;
+typedef struct { s32 x, y, z; } PcgV;
+void player_check_ground(u8 *p)
+{
+  PcgRes r;
+  u8 *new_var;
+  PcgV v;
+  s32 i;
+  u8 *t;
+  u8 *d;
+  u8 *h;
+  int new_var2;
+  v = *((PcgV *) ((*((u8 **) (p + 0x48C))) + 0xDCC));
+  r.z18 = 0;
+  ((void (*)(PcgRes *, PcgV *, u8 *, f32, s32, s32, s32, s32)) collision_sweep)(&r, &v, p + 0x358, 4.0f, 0, 0, 0, 0);
+  h = &D_800E03E2;
+  for (i = 0; i < r.n; i++)
+  {
+    new_var2 = 4;
+    t = r.hits[i];
+    new_var = h;
+    if ((((((t != 0) && ((d = *((u8 **) (t + 0xC))) != 0)) && (d[3] == new_var2)) && (D_800A6E30 == 0)) && (!(d[2] & 1))) && (new_var[0] == 0))
+    {
+      do
+      {
+        do
+        {
+          D_800A6E30 = 50;
+          ((void (*)(void)) level_get_hazard)();
+          *((s16 *) (new_var + 6)) = (*((u8 **) (t + 0xC)))[1];
+        }
+        while (0);
+        *((s32 *) (new_var + 2)) = (*((u8 **) (t + 0xC)))[0];
+        return;
+      }
+      while (0);
+    }
+  }
+
+  if (D_800A6E30 != 0)
+  {
+    D_800A6E30--;
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_air);
 
