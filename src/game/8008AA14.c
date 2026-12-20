@@ -130,7 +130,37 @@ s32 heap_contains(u32 p) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008AA14", anim_header_load);
+typedef struct { u8 p0[0x14]; s16 x14; u8 p16[2]; } AhlEnt;
+typedef struct { u16 x0; u16 x2; u16 n; u16 m; u32 w[32]; u8 p88[0x20]; AhlEnt *ents; } AhlHdr;
+void anim_header_load(AhlHdr *h, u16 *src)
+{
+  s32 i;
+  u32 v;
+  u16 new_var;
+  h->x0 = (src[0] >> 8) * 8;
+  h->x2 = ((u8 *) src)[1];
+  h->n = src[1] >> 8;
+  { s32 sz = ((u8 *) src)[3]; h->m = sz; sz *= 0x18; h->ents = heap_reserve_aligned(h->n * sz); }
+  for (i = 0; i < 32; i++)
+  {
+    h->w[i] = src[(i * 2) + 2] | (src[(i * 2) + 3] << 16);
+  }
+
+  src += 0x42;
+  for (i = 0; i < (h->n * h->m); i++)
+  {
+    v = src[i];
+    if (v == 0)
+    {
+      h->ents[i].x14 = -1;
+    }
+    else
+    {
+      h->ents[i].x14 = v - 1;
+    }
+  }
+
+}
 
 inline f32 mtx_project_y(f32 *m, f32 x, f32 y, f32 z) {
     f32 rz;
