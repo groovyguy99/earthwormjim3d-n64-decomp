@@ -629,7 +629,212 @@ INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_41_level_exit);
 void levobj_19_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_15_breakable);
+typedef struct {
+    f32 x, y, z;
+} L15V;
+void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
+{
+  f32 p[3];
+  L15V d;
+  L15V f;
+  L15V q;
+  u8 *e;
+  u8 *od;
+  s32 i;
+  s32 id;
+  register s32 r asm("v0");
+  s32 snd;
+  u16 *new_var3;
+  u8 *new_var2;
+  f32 *vp;
+  float new_var;
+  s16 tr;
+  if (((*((s32 *) (o_ + 0xC8))) & 0x50000) == 0x40000)
+  {
+    (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 0xC)))++;
+    if ((*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 0xC))) == 7)
+    {
+      *((u16 *) (o_ + 0xC8)) &= 0xFFF8;
+    }
+  }
+  if (((init == 0) | (a2 != 0)) != 0U)
+  {
+    if (!((*((u16 *) (o_ + 0xC8))) & 1))
+    {
+      return;
+    }
+    if ((*((u16 *) ((pl - (-((*((s32 *) (pl + 0x27C))) * 0x18))) + 0x10A))) != 3)
+    {
+      return;
+    }
+    if (!(pl[0x2F4] & 8))
+    {
+      return;
+    }
+    p[0] = ((*((f32 *) (o_ + 0xA0))) / 8.0f) - (*((f32 *) (pl + 0x30)));
+    p[1] = ((*((f32 *) (o_ + 0xA4))) / 8.0f) - (*((f32 *) (pl + 0x34)));
+    p[2] = ((*((f32 *) (o_ + 0xA8))) / 8.0f) - (*((f32 *) (pl + 0x38)));
+    if (((f32 (*)(f32 *)) vec3_normalize)(p) < 20.0f)
+    {
+      f = *((L15V *) (pl + 0x2A8));
+      ((f32 (*)(L15V *)) vec3_normalize)(&f);
+      if ((new_var = (p[0] * (*((f32 *) (pl + 0x2A8)))) + (p[2] * (*((f32 *) (pl + 0x2B0))))) > 0.7f)
+      {
+        (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 8)))++;
+        if ((*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 8))) >= (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 2))))
+        {
+          ((void (*)(u8 *)) obj_spawn_chunks)(o_);
+          tr = *((s16 *) ((*((u8 **) (o_ + 0x1C))) + 0xE));
+          if (tr != (-1))
+          {
+            trigger_fire(((u8 *) D_800AF154) + 0x174, tr, 1, D_800AF154);
+          }
+          *((u16 *) (o_ + 0xC8)) &= 0xFFF8;
+        }
+      }
+    }
+    return;
+  }
+  od = *((u8 **) (o_ + 0x1C));
+  if (((*((u16 *) (od + 0xA))) == (*((u16 *) (od + 4)))) || (((*((u16 *) (od + 4))) == 0x45) && ((*((u16 *) (od + 0xA))) != 2)))
+  {
+    *((u16 *) (od + 8)) += *((u16 *) (((u8 *) (&D_800E7494)) + (((*(new_var3 = (u16 *) ((pl + ((*((s32 *) (pl + 0x27C))) * 0x18)) + 0x10A))) << 2) << 3)));
+    new_var2 = *((u8 **) (o_ + 0x1C));
+    if ((*((u16 *) (new_var2 + 8))) >= (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 2))))
+    {
+      tr = *((s16 *) ((*((u8 **) (o_ + 0x1C))) + 0xE));
+      if (tr != (-1))
+      {
+        trigger_fire(((u8 *) D_800AF154) + 0x174, tr, 1, D_800AF154);
+      }
+      ((void (*)(u8 *, s32)) obj_spawn_reward)(o_, 0xA);
+      p[0] = *((f32 *) (o_ + 0xA0));
+      p[1] = *((f32 *) (o_ + 0xA4));
+      p[2] = *((f32 *) (o_ + 0xA8));
+      q = *((L15V *) p);
+      if (p[0] != 0.0f)
+      {
+        *((u16 *) (&p[0])) = (((*((u16 *) (&p[0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&p[0]))) & 0x7F);
+      }
+      ;
+      if (p[1] != 0.0f)
+      {
+        *((u16 *) (&p[1])) = (((*((u16 *) (&p[1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&p[1]))) & 0x7F);
+      }
+      ;
+      if (p[2] != 0.0f)
+      {
+        *((u16 *) (&p[2])) = (((*((u16 *) (&p[2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&p[2]))) & 0x7F);
+      }
+      ;
+      switch (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 6)))
+      {
+        case 11:
+          sfx_play_random(0x80D9, 0, 3, 0);
+          sfx_play_random(2, o_, 3, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
+          ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32)) obj_spawn_debris)(0, 5, 0x3C, 0x03010804, p[0], p[1], p[2], 2.0f);
+          break;
+
+        case 1:
+          sfx_play_random(0x814A, 0, 3, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
+          ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32)) obj_spawn_debris)(0, 5, 0x3C, 0x03050804, p[0], p[1], p[2], 1.0f);
+          break;
+
+        case 6:
+
+        case 7:
+
+        case 8:
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x07E10075, 0, p, 3.5f, 0, 0);
+
+        case 2:
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
+          d.x = p[0] - (*((f32 *) (pl + 0x30)));
+          d.y = p[1] - (*((f32 *) (pl + 0x34)));
+          d.z = p[2] - (*((f32 *) (pl + 0x38)));
+          sfx_play_random(0x8114, o_, 3, 0);
+          break;
+
+        case 3:
+
+        case 4:
+
+        case 12:
+          sfx_play_random(1, o_, 3, 0);
+          break;
+
+        case 5:
+          return;
+
+        default:
+          sfx_play_random(1, o_, 3, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
+          break;
+
+      }
+
+      if (((u32) ((*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 6))) - 9)) < 2)
+      {
+        i = 0;
+        vp = (f32 *) (&d);
+        do
+        {
+          d.x = rand_signed_float();
+          d.z = rand_signed_float();
+          d.y = rand_signed_float() + 1.5f;
+          if ((*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 6))) == 9)
+          {
+            if (vec3_normalize)
+            {
+              r = rand_byte();
+              id = 0x0A200000;
+            }
+            else
+            {
+              r = rand_byte();
+              id = 0x0A200000;
+            }
+          }
+          else
+          {
+            r = rand_byte();
+            id = 0x0A800000;
+          }
+          e = ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(id | 0x804, (r & 0x1F) + 0x1E, p, 1.0f, vp, 0);
+          if (e != 0)
+          {
+            d.x = rand_signed_float();
+            d.y = rand_signed_float();
+            d.z = rand_signed_float();
+            if (d.y == 0.0f)
+            {
+              d.y = 0.1f;
+            }
+            ((f32 (*)(L15V *)) vec3_normalize)(&d);
+            ((void (*)(u8 *, f32, L15V)) vec3_from_angle)(e + 0x60, rand_signed_float() * 0.2f, d);
+          }
+          i++;
+        }
+        while (i < 10);
+        if ((*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 6))) == 10)
+        {
+          sfx_play_random(0x8085, 0, 3, 0);
+        }
+        else
+        {
+          sfx_play_random(0, 0, 3, 0);
+        }
+      }
+      *((u16 *) (o_ + 0xC8)) &= 0xFFFE;
+      if ((*((u8 **) (o_ + 0x10))) != 0)
+      {
+        (*((u8 **) (o_ + 0x10)))[0xCC] |= 1;
+      }
+    }
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_00_spinner);
 
