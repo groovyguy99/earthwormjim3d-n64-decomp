@@ -3,10 +3,13 @@
 Goal: **byte-matching** decompilation of Earthworm Jim 3D (USA, NJME rev 0) in clean, readable C
 that rebuilds the identical ROM. Build instructions are in `README.md`.
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 - `make check` → `build/ewj3d.z64: OK`.
-- `python3 tools/progress.py`: 1,176 / 1,330 functions in C (154 left: game 855/967 → 112 left,
-  libultra 321/363 → 42 left, hand-asm style). 58.9% of bytes.
+- `python3 tools/progress.py`: 1,224 / 1,330 functions (game 862/967 → 105 left, libultra 362/363 →
+  only amDmaNew left). 61.7% of bytes.
+- Handwritten SDK asm (osInvalDCache/ICache, exceptasm, TLB, interrupt, get/set cop0 regs, bzero, bcopy,
+  bcmp, rmonrcp, KMC libgcc DI helpers) is now `hasm` subsegments in `ewj3d.yaml` (splat writes
+  asm/libultra/*.s; Makefile assembles them). These were never C in the original SDK.
 - Handover: work/tried.txt has per-function notes (latest attempt + best draft path + remaining diff);
   work/permfix.sh FN applies best permuter output with draft header; work/realdiff.sh counts real diffs;
   permuter queues work/q, q2, q3, q4 (drop FN.c in; logs in work/qN/log).
