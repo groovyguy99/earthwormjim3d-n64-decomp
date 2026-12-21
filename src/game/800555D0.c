@@ -1787,7 +1787,115 @@ void level_load_paths(l) u8 *l;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_chars);
+typedef struct {
+    u8 b[8];
+} LlcB8;
+
+typedef struct {
+    s32 idx;
+    void *next;
+    void *prev;
+} LlcLink;
+
+typedef struct {
+    /* 0x00 */ u8 *chr;
+    /* 0x04 */ u8 pad4[0x20];
+    /* 0x24 */ f32 dir[3];
+    /* 0x30 */ u8 pad30[4];
+    /* 0x34 */ f32 pos[3];
+    /* 0x40 */ u8 pad40[4];
+    /* 0x44 */ u16 id;
+    /* 0x46 */ LlcB8 b46;
+    /* 0x4E */ u8 pad4E[0xA];
+    /* 0x58 */ LlcLink link[4];
+    /* 0x88 */ u8 pad88[0x10];
+    /* 0x98 */ u8 x98;
+    /* 0x99 */ u8 pad99;
+    /* 0x9A */ u16 x9A;
+    /* 0x9C */ u8 pad9C[0xE];
+    /* 0xAA */ u16 xAA;
+    /* 0xAC */ u8 padAC[0x10];
+    /* 0xBC */ u16 xBC;
+    /* 0xBE */ u8 padBE[2];
+} LlcObj;
+
+#define LLC_O (*(LlcObj **)(lv + 0x108))
+#define LLC_G(x, z) (*(u8 **)(lv + 0xBC) + ((x) + (z) * *(u16 *)(lv + 0x18)) * 0x18)
+void level_load_chars(lv)
+    u8 *lv;
+{
+    u32 i;
+    u32 j;
+    u8 *anim;
+    u8 *c;
+    LlcObj *o;
+    s32 k;
+    s32 x, z;
+    s32 cell;
+    s32 l;
+    s32 off;
+
+    *(void **)(lv + 0x164) = NULL;
+    for (i = 0; i < *(u32 *)(lv + 0x104); i++) {
+        if (LLC_O[i].chr == NULL) {
+            anim = ((void *(*)(s32))heap_reserve)(0x1124);
+            char_anim_stream(anim, LLC_O[i].id);
+            *(void **)(anim + 0x10FC) = *(void **)(lv + 0x164);
+            *(void **)(lv + 0x164) = anim;
+            for (j = 0; j < *(u32 *)(lv + 0x104); j++) {
+                if (LLC_O[i].id == LLC_O[j].id) {
+                    c = ((void *(*)(f32, f32, f32, void *))char_shadow_alloc_c)(LLC_O[j].pos[0], LLC_O[j].pos[1], LLC_O[j].pos[2], anim);
+                    *(LlcObj **)(c + 0x130) = &LLC_O[j];
+                    LLC_O[j].chr = c;
+                    c[0x138] = 0xFF;
+                    *(f32 *)(c + 0xAC) = *(f32 *)(*(u8 **)(c + 0xD8) + 0x1104);
+                    *(LlcB8 *)(c + 0xDC) = LLC_O[j].b46;
+                    *(s32 *)(c + 0x124) = 0;
+                    *(f32 *)(c + 0xBC) = LLC_O[j].pos[0];
+                    *(f32 *)(c + 0xC0) = LLC_O[j].pos[1] + 5.0f;
+                    *(f32 *)(c + 0xC4) = LLC_O[j].pos[2];
+                    *(f32 *)(LLC_O[j].chr + 0x80) = -LLC_O[j].dir[0];
+                    *(f32 *)(LLC_O[j].chr + 0x84) = -LLC_O[j].dir[1];
+                    *(f32 *)(LLC_O[j].chr + 0x88) = -LLC_O[j].dir[2];
+                    LLC_O[j].x98 = 0;
+                    ((s8 *)c)[0x142] = -1;
+                    ((s8 *)c)[0x141] = -1;
+                }
+            }
+        }
+        LLC_O[i].x9A = *(u16 *)(*(u8 **)(LLC_O[i].chr + 0xD8) + 0x110E);
+        obj_frame_reset((s32)&LLC_O[i]);
+        LLC_O[i].xBC = i;
+        LLC_O[i].xAA = 11;
+    }
+    for (j = 0; j < *(u32 *)(lv + 0x104); j++) {
+        o = &LLC_O[j];
+        char_anim_update_bones(o->chr);
+        for (l = 3; l >= 0; l--) {
+            o->link[l].idx = j;
+        }
+        cell = *(u16 *)(lv + 0x14) * *(u16 *)(lv + 0x16);
+        cell >>= 3;
+        l = 0;
+        for (x = (o->pos[0] - *(f32 *)(o->chr + 0x124)) / (f32)cell;
+             x <= (s32)((o->pos[0] + *(f32 *)(o->chr + 0x124)) / (f32)cell); x++) {
+            for (z = (o->pos[2] - *(f32 *)(o->chr + 0x124)) / (f32)cell;
+                 z <= (s32)((o->pos[2] + *(f32 *)(o->chr + 0x124)) / (f32)cell); z++) {
+                if (x < 0 || z < 0 || *(u16 *)(lv + 0x18) < x || *(u16 *)(lv + 0x1A) < z) {
+                    ((void (*)(const char *, ...))debug_printf)("Enemy %d outside terrain", j);
+                }
+                off = x + z * *(u16 *)(lv + 0x18);
+                o->link[l].next = *(void **)(*(u8 **)(lv + 0xBC) + off * 0x18 + 4);
+                o->link[l].prev = *(u8 **)(lv + 0xBC) + off * 0x18 + 4;
+                if (o->link[l].next != NULL) {
+                    *(void **)((u8 *)o->link[l].next + 8) = &o->link[l].next;
+                }
+                *(void **)(*(u8 **)(lv + 0xBC) + off * 0x18 + 4) = &o->link[l];
+                l++;
+            }
+        }
+    }
+}
 
 typedef struct { u8 p0[0x34]; u32 *trg; u8 p38[0x30]; } LltRow;
 extern LltRow D_800A8A00_llt[] __asm__("D_800A8A00");
