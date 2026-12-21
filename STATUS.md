@@ -5,8 +5,11 @@ that rebuilds the identical ROM. Build instructions are in `README.md`.
 
 ## Current state (2026-12-21)
 - `make check` → `build/ewj3d.z64: OK`.
-- `python3 tools/progress.py`: 1,224 / 1,330 functions (game 862/967 → 105 left, libultra 362/363 →
-  only amDmaNew left). 61.7% of bytes.
+- `python3 tools/progress.py`: 1,233 / 1,330 functions (game 871/967 → 96 left, libultra 362/363 →
+  only amDmaNew left). 63.2% of bytes.
+- Technique notes: `register T x asm("reg")` pins (block-scoped temps work best) fix most
+  regalloc-only diffs; then run the permuter on the pinned draft. work/realdiff.sh fixed to not treat
+  $f2x regs as hex and to ignore addiu reloc-immediate noise.
 - Handwritten SDK asm (osInvalDCache/ICache, exceptasm, TLB, interrupt, get/set cop0 regs, bzero, bcopy,
   bcmp, rmonrcp, KMC libgcc DI helpers) is now `hasm` subsegments in `ewj3d.yaml` (splat writes
   asm/libultra/*.s; Makefile assembles them). These were never C in the original SDK.

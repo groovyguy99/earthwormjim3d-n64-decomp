@@ -819,7 +819,143 @@ void rail_get_state(s32 s) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", rail_update);
+typedef struct { s32 w[6]; } RuArg;
+typedef struct { u8 p0[4]; f32 dur; u8 p8[0x14]; } RuDummy;
+typedef struct { u8 x, y, z; } RuDir;
+typedef struct { f32 v[3]; } RuV;
+#define RU_DIV8(f)                                                                                                     \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+s32 rail_check_end_(s32, u8, u8, u8, f32 *);
+s32 rail_update(RuArg arg, u8 *pl, u8 *lv) {
+    RuDir in;
+    RuDir out;
+    f32 c[6];
+    f32 dir[3];
+    f32 pos[3];
+    f32 v[3];
+    s32 n;
+    s32 i;
+    s32 cnt;
+    u8 t;
+    u8 *ac;
+    u8 *e;
+    u8 *o;
+    f32 r;
+    f32 d2;
+    f32 dist;
+    f32 k;
+    f32 q;
+    f32 s;
+
+    n = 1;
+    ac = &D_800E01AC;
+    if (*ac != 0) {
+        in.x = 0x7F;
+        in.y = 0;
+        in.z = 0;
+        path_get_dir(&out, &in, pl);
+        t = --D_800E01B4;
+        if (t == 0) {
+            *ac = 0;
+        }
+        switch ((u32)D_800E01B0) {
+        case 2:
+            if (t != 1) {
+                lv[0x560] = out.x;
+                lv[0x561] = out.y;
+                lv[0x562] = out.z;
+                n = 2;
+                lv[0x558] = 0;
+                lv[0x559] = 0;
+                lv[0x55A] = 0xFF;
+                lv[0x55C] = 0;
+                lv[0x55D] = 0;
+                lv[0x55E] = 0xFF;
+            }
+            break;
+        case 0:
+            if (t != 1) {
+                lv[0x560] = out.x;
+                lv[0x561] = out.y;
+                lv[0x562] = out.z;
+                n = 2;
+                lv[0x558] = 0xFF;
+                lv[0x559] = 0xFF;
+                lv[0x55A] = 0;
+                lv[0x55C] = 0xFF;
+                lv[0x55D] = 0xFF;
+                lv[0x55E] = 0;
+            }
+            break;
+        case 1:
+            c[4] = 0.75f;
+            c[5] = 0.75f;
+            c[3] = (u32)rand_range(0x3C) + 20.0f;
+            spline_eval_clamped(c);
+            lv[0x560] = out.x;
+            lv[0x561] = out.y;
+            lv[0x562] = out.z;
+            lv[0x558] = c[0] * 255.0f;
+            lv[0x559] = c[1] * 255.0f;
+            lv[0x55A] = c[2] * 255.0f;
+            n++;
+            lv[0x55C] = lv[0x558];
+            lv[0x55D] = lv[0x559];
+            lv[0x55E] = lv[0x55A];
+            break;
+        }
+    }
+    *(RuV *)pos = *(RuV *)(pl + 0x30);
+    pos[1] += 5.0f;
+    ((s32 (*)(s32, u8, u8, u8, f32 *))rail_check_end)(0, lv[0x4C0], lv[0x4C1], lv[0x4C2], NULL);
+    i = 1;
+    if (i < lv[0x4BC]) {
+        do {
+            u8 a, b, c2;
+            dir[0] = -(s8)lv[i * 16 + 0x4C8];
+            dir[1] = -(s8)lv[i * 16 + 0x4C9];
+            dir[2] = -(s8)lv[i * 16 + 0x4CA];
+            a = lv[i * 16 + 0x4C0];
+            b = lv[i * 16 + 0x4C1];
+            c2 = lv[i * 16 + 0x4C2];
+            { u32 rr = (u8)((s32 (*)(s32, u8, u8, u8, f32 *))rail_check_end)((u8)n, a, b, c2, dir); n += (rr != 0); }
+            i++;
+        } while (i < lv[0x4BC]);
+    }
+    cnt = lv[0x5C8];
+    for (i = 0; i < cnt; i++) {
+        e = (u8 *)(i * 0x24 + (u32)*(u8 **)(lv + 0x5DC));
+        { register u8 *g asm("a0") = D_800AF154; r = e[5]; *(RuV *)v = *(RuV *)(*(u8 **)(g + 0xC) + *(u16 *)(e + 0x20) * 0xD0 + 0xA0); }
+        RU_DIV8(v[0]);
+        RU_DIV8(v[1]);
+        RU_DIV8(v[2]);
+        dir[0] = v[0] - pos[0];
+        dir[1] = v[1] - pos[1];
+        dir[2] = v[2] - pos[2];
+        if (r < __builtin_fabs(dir[0]) || r < __builtin_fabs(dir[1]) || r < __builtin_fabs(dir[2])) {
+            continue;
+        }
+        d2 = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
+        if (d2 < r * r) {
+            dist = sqrtf(d2);
+            e = (u8 *)(i * 0x24 + (u32)*(u8 **)(lv + 0x5DC));
+            d2 = 0.0f;
+            k = (r - dist) / r;
+            if (*(f32 *)(e + 0x10) > 0.0f) {
+                d2 = k * k;
+            }
+            s = *(f32 *)(e + 8) + *(f32 *)(e + 0xC) * k + *(f32 *)(e + 0x10) * d2;
+            s = (s > 1.0f) ? 1.0f : s;
+            if (s > 0.0f) {
+                { u32 rr = (u8)((s32 (*)(s32, u8, u8, u8, f32 *))rail_check_end)((u8)n, (u8)(u32)(e[2] * s), (u8)(u32)((*(u8 **)(lv + 0x5DC) + i * 0x24)[3] * s),
+                                        (u8)(u32)((*(u8 **)(lv + 0x5DC) + i * 0x24)[4] * s), dir); n += (rr != 0); }
+            }
+        }
+    }
+    return n;
+}
 
 typedef struct {
     s8 x, y, z;
