@@ -1127,7 +1127,147 @@ s32 collision_move_slide(f32 x, f32 y, f32 z) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_sweep);
+void collision_gather_tris();
+#define fabs __builtin_fabs
+u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide) {
+    CVec n;
+    CVec t;
+    u8 k;
+    f32 lo, hi;
+    f32 m0, m1;
+    u8 hit;
+    register f32 h asm("$f26");
+    f32 ox, oz;
+    f32 ax, az, bx, bz;
+    f32 mx, mz;
+    f32 half;
+    f32 lim;
+    f32 mag;
+    f32 inv;
+    f32 d;
+    s32 i;
+
+    hit = 0;
+    c->n = 0;
+    if (outk != NULL) {
+        *outk = 0;
+    }
+    if (down) {
+        a->y -= r;
+        k = 0;
+        b->y -= r;
+        if (((u8 (*)(CollList *, CVec *, CVec, f32))collision_ray_cast)(c, a, *b, r)) {
+            hit = 1;
+        }
+        a->y += r;
+        b->y += r;
+        if (wide) {
+            m0 = r * 0.6f;
+            m1 = r * 0.4f;
+            h = collision_test_sphere(a->x - m0, a->z - m1, &n.x, &k);
+            ox = -r * 0.3f;
+            oz = -r * 0.2f;
+            lo = collision_test_sphere(a->x + m0, a->z - m1, &t.x, &k);
+            if (h < lo) {
+                h = lo;
+                n = t;
+                ox = -ox;
+            }
+            lo = collision_test_sphere(a->x, a->z + m0, &t.x, &k);
+            if (h < lo) {
+                h = lo;
+                n = t;
+                oz = m1;
+                ox = 0.0f;
+            }
+        } else {
+            oz = 0.0f;
+            ox = 0.0f;
+            h = collision_test_sphere(a->x, a->z, &n.x, &k);
+        }
+        if (a->y - r < h) {
+            hit = 1;
+            if (outk != NULL) {
+                *outk = k;
+            }
+            if (a->y - r + 2.8f < h) {
+                lo = collision_test_sphere(b->x + ox, b->z + oz, &n.x, &k);
+                i = 0;
+                if (lo < a->y - r + 2.8f) {
+                    lim = 0.7f;
+                    bx = b->x + ox;
+                    bz = b->z + oz;
+                    half = 0.5f;
+                    ax = a->x + ox;
+                    az = a->z + oz;
+                    while (n.y > lim && i < 6) {
+                        mx = (bx + ax) * half;
+                        mz = (bz + az) * half;
+                        i++;
+                        if (collision_test_sphere(mx, mz, &n.x, &k) < a->y - r + 2.8f) {
+                            bx = mx;
+                            bz = mz;
+                        } else {
+                            ax = mx;
+                            az = mz;
+                        }
+                    }
+                    if (i == 6) {
+                        n.x = b->x - a->x;
+                        n.y = 0.0f;
+                        n.z = b->z - a->z;
+                    }
+                } else {
+                    a->x = b->x;
+                    h = lo;
+                    a->z = b->z;
+                }
+            }
+            if (n.y < 0.7f) {
+                t = n;
+                mag = sqrtf(t.x * t.x + t.z * t.z);
+                if (fabs(mag) != 0.0) {
+                    mag = 1.0f / mag;
+                    t.x *= mag;
+                    t.z *= mag;
+                    d = (b->x - a->x) * t.x + (b->z - a->z) * t.z;
+                    if (d < 0.0f) {
+                        d = -d;
+                    }
+                    a->x += t.x * d;
+                    a->z += t.z * d;
+                    h = collision_test_sphere(a->x + ox, a->z + oz, &t.x, NULL);
+                    if (a->y - r < h) {
+                        if (h - 1.0f < a->y - r) {
+                            { register f32 yy asm("$f0") = h + r; a->y = yy; }
+                        } else {
+                            a->x = b->x;
+                            a->z = b->z;
+                            mag = collision_test_sphere(a->x, a->z, &t.x, NULL);
+                            if (a->y - r < mag) {
+                                a->y = mag + r;
+                            }
+                        }
+                    }
+                }
+            } else {
+                { register f32 yy asm("$f0") = h + r; a->y = yy; }
+            }
+            collision_overflow_warn(c, 0, 0, n.x, n.y, n.z, 0);
+        } else if (k == 7) {
+            if (outk != NULL) {
+                *outk = k;
+            }
+        }
+    }
+    i = 0;
+    while (((u8 (*)(s32, CVec *, CVec *, f32, CollList *))collision_gather_tris)(tris, a, b, r, c) && ++i < 6) {
+    }
+    if (i >= 6) {
+        *a = *b;
+    }
+    return hit;
+}
 
 typedef struct { void *a; void *b; void *c; } CffG;
 typedef struct { u16 x0, x1, z0, z1; } CffF;
