@@ -115,7 +115,74 @@ void texanim_alloc(u8 *o, TaaSrc *s) {
     if (a->x4 & 1) *(u16 *)(o + 0xC8) &= ~6;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8005F3E0", level_calc_normals);
+typedef struct {
+    s16 x, y, z;
+    u8 p6[6];
+    s8 nx, ny, nz;
+    u8 pF;
+} LcnVtx;
+
+typedef struct {
+    u16 nv;
+    u16 nt;
+    u8 p4[8];
+    LcnVtx *v;
+    u8 p10[4];
+    u32 *tri;
+} LcnMesh;
+
+void level_calc_normals(LcnMesh *m) {
+    f32 a[3];
+    f32 b[3];
+    f32 n[3];
+    u32 i;
+    u32 nv = m->nv & 0x3FF;
+    u32 nt = m->nt & 0x7FFF;
+    LcnVtx *v = m->v;
+    u32 *t = m->tri;
+    u32 *p;
+    register LcnVtx *v0 asm("s0");
+    register LcnVtx *v1 asm("s2");
+    register LcnVtx *v2 asm("s1");
+    s8 x, y, z;
+    register s32 q asm("v1");
+    register u32 w asm("a0");
+
+    for (i = 0; i < nv; i++) {
+        v[i].nz = 0;
+        v[i].ny = 0;
+        v[i].nx = 0;
+    }
+    for (i = 0; i < nt; i++) {
+        w = t[i];
+        v0 = (LcnVtx *)(w >> 22);
+        v1 = (LcnVtx *)(((w >> 8) & 0x3FF0) + (u32)v);
+        q = v1->x;
+        v0 = (LcnVtx *)((u32)v0 * 16 + (u32)v);
+        a[0] = q - v0->x;
+        a[1] = v1->y - v0->y;
+        w <<= 2;
+        v2 = (LcnVtx *)((w & 0x3FF0) + (u32)v);
+        a[2] = v1->z - v0->z;
+        b[0] = v2->x - v0->x;
+        b[1] = v2->y - v0->y;
+        b[2] = v2->z - v0->z;
+        vec3_cross(n, a, b);
+        vec3_normalize(n);
+        x = n[0] * 127.0f;
+        y = n[1] * 127.0f;
+        z = n[2] * 127.0f;
+        v0->nx = x;
+        v0->ny = y;
+        v0->nz = z;
+        v1->nx = x;
+        v1->ny = y;
+        v1->nz = z;
+        v2->nx = x;
+        v2->ny = y;
+        v2->nz = z;
+    }
+}
 
 typedef struct {
     s16 x, y, z;
