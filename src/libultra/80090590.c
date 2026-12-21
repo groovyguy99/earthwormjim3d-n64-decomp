@@ -39,8 +39,6 @@ extern s32 D_A430000C;
 extern M2C_UNK __osEPiRawStartDma;
 extern M2C_UNK __osPiRawStartDma;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80090590", osSetIntMask);
-
 extern u8 D_800CB5E0[];
 typedef struct {
     s32 active;

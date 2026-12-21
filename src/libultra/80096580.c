@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80096580", bzero);
-
 u8 *strchr(u8 *arg0, s32 arg1) {
     u8 c = arg1;
     while (*arg0 != c) {

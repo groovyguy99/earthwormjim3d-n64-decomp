@@ -50,14 +50,6 @@ void __rmonSendHeader(void *, u32, s32);
 void osWritebackDCache(void *, s32);
 void osInvalICache(void *, s32);
 
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonRCPrunning);
-
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonIdleRCP);
-
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonStepRCP);
-
-INCLUDE_ASM("asm/nonmatchings/libultra/800A0BF0", __rmonRunRCP);
-
 s32 __rmonSetBreak(KKHeader *req) {
     register KKSetBkptRequest *request = (KKSetBkptRequest *)req;
     register BREAKINFO *breakBase;

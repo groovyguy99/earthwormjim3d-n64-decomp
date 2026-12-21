@@ -133,4 +133,3 @@ u64 __osInsertTimer(TmTimer *t) {
     return tim;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libultra/80097FF0", __osProbeTLB);

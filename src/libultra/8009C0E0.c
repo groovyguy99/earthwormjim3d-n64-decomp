@@ -10,10 +10,6 @@ extern OSMesg D_800CDF78;
 extern u8 *D_800D2798;   /* __osRdb_DbgRead_Buf */
 extern u8 D_800E0560[];  /* rmon debug command buffer */
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __osSetFpcCsr);
-
-INCLUDE_ASM("asm/nonmatchings/libultra/8009C0E0", __osSetSR);
-
 extern s32 __osRdbSend(u8 *, u32, s32);
 
 void __rmonIOflush(u8 *buf) {

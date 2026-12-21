@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8009D920", bcmp);
-
 typedef struct {
     union {
         s64 ll;

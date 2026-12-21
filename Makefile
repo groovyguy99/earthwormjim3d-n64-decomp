@@ -32,7 +32,8 @@ LDFLAGS   := -T $(BASENAME).ld -T undefined_syms_auto.txt -T undefined_funcs_aut
 
 C_FILES   := $(shell find src -name '*.c' 2>/dev/null)
 S_FILES   := $(shell find asm -maxdepth 1 -name '*.s' 2>/dev/null) \
-             $(shell find asm/data -name '*.s' 2>/dev/null)
+             $(shell find asm/data -name '*.s' 2>/dev/null) \
+             $(shell find asm/libultra -name '*.s' 2>/dev/null)
 BIN_FILES := $(shell find assets -name '*.bin' 2>/dev/null)
 -include flags.mk
 -include build/flags_override.mk
