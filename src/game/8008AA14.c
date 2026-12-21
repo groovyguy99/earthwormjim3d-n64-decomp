@@ -244,5 +244,3 @@ f32 vec3_normalize(f32 *v) {
     v[2] = z * inv;
     return len;
 }
-
-INCLUDE_ASM("asm/nonmatchings/game/8008AA14", snd_read_varlen_float);

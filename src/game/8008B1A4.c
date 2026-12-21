@@ -2,6 +2,45 @@
 
 #include "m2c_macros.h"
 
+u8 *snd_read_varlen_float(u8 *ch, u8 *cmd) {
+    u8 *e;
+    s32 n;
+    u8 v;
+    s32 s;
+
+    n = *cmd++;
+    if (n & 0x80) {
+        n &= 0x7F;
+        n <<= 8;
+        n |= *cmd++;
+    }
+    s = n * 7 + (s32)*(u8 **)(*(u8 **)(ch + 0x74) + 0x18);
+    n = *(u8 *)s;
+    e = (u8 *)s;
+    s = 0;
+    if (n == 0) {
+        n = 1;
+    }
+    ch[0xBF] = n;
+    *(s32 *)(ch + 0x64) = 0x400 / n;
+    ch[0xC0] = e[1];
+    n = e[2];
+    ch[0xC6] = n;
+    v = e[3];
+    *(f32 *)(ch + 0x58) = 1.0 / (f32)n * (f32)(v - ch[0xC0]);
+    ch[0xC1] = v;
+    n = e[4];
+    ch[0xC7] = n;
+    v = e[5];
+    *(f32 *)(ch + 0x5C) = 1.0 / (f32)n * (f32)(v - ch[0xC1]);
+    ch[0xC2] = v;
+    n = e[6];
+    ch[0xC8] = n;
+    *(f32 *)(ch + 0x60) = 1.0 / (f32)n;
+    return cmd;
+}
+
+
 void snd_fade_vol_step();
 typedef struct {
     u8 pad[0xC];
