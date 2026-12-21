@@ -1341,7 +1341,304 @@ u16 level_mesh_alloc(LmaCtx *ctx, LmaIn *in) {
     return n + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_build_meshes);
+typedef struct {
+    u16 id;
+    u8 p2[0xC];
+    u16 flags;
+    u8 p10[2];
+} LbmObj;
+typedef struct {
+    s32 w[16];
+} LbmM40;
+typedef struct {
+    u16 w[32];
+} LbmH40;
+typedef struct {
+    u16 a;
+    u16 b;
+    u16 c;
+    u16 d;
+    LbmH40 m;
+} LbmB8;
+typedef struct {
+    LbmObj *objs;
+    u8 p4[8];
+    u8 *ta;
+    u8 p10[0x48];
+    u8 *t58;
+    u8 *t5C;
+    LbmB8 *t60;
+    u8 *t64;
+} LbmLvl;
+extern LbmLvl lbm_lvl[] __asm__("D_800A8A00");
+void level_mesh_build(void *, s32, s32, void *);
+
+#define LBM_FIX(fp)                                                                                                    \
+    if (*(f32 *)(fp) != 0.0f) {                                                                                        \
+        u16 h_ = *(u16 *)(fp);                                                                                         \
+        *(u16 *)(fp) = ((h_ & 0xFF80) - 0x180) | (h_ & 0x7F);                                                          \
+    }
+void level_build_meshes(u8 *lv, s32 id) {
+    s32 mtx[16];
+    s32 ntex;
+    s32 nb8;
+    u16 nanim;
+    u16 nalloc;
+    s32 k;
+    s32 i;
+    s32 n;
+    u8 *e;
+    u8 *d;
+    u8 *x;
+    u8 *r;
+    u16 t;
+    s32 ty;
+    s32 tt;
+    u8 b;
+
+    ntex = 0;
+    k = 0;
+    lv[0x5C8] = 0;
+    i = 0;
+    nb8 = 0;
+    nanim = 0;
+    nalloc = 0;
+    while (lbm_lvl[id].objs[i].id != 0xFFFF) {
+        {
+            e = *(u8 **)(lv + 0xC) + i * 0xD0;
+            *(u16 *)(e + 0xC8) = 7;
+            *(u16 *)(e + 0xCA) = i;
+            if (((&lbm_lvl[id].objs[i]))->flags & 0x10) {
+                b = lbm_lvl[id].t58[nanim];
+                if (b == 0xFF) {
+                    *(u16 *)(e + 0xC8) = 0x207;
+                } else {
+                    texanim_alloc(e, (s32)(lbm_lvl[id].t5C + b * 8));
+                }
+                nanim++;
+            }
+            level_mesh_finish(mtx, (LmfLvl *)&lbm_lvl[id], i);
+            *(LbmM40 *)(*(u8 **)(lv + 0x10) + i * 0x40) = *(LbmM40 *)mtx;
+            ((void (*)(void *, void *))guMtxL2F)(e + 0x70, *(void **)(e + 4) = *(u8 **)(lv + 0x10) + i * 0x40);
+            vec3_normalize_sqrt(e + 0x70);
+            e[0xCC] = ((&lbm_lvl[id].objs[i]))->flags % 128;
+            if (((&lbm_lvl[id].objs[i]))->flags & 4) {
+                *(void **)(e + 0x10) = texanim_build((&lbm_lvl[id].objs[i]), (s32)(lbm_lvl[id].ta + ntex * 0x1C));
+                ntex++;
+                (*(s32 *)(lv + 0x16C))++;
+            }
+            if (*(u8 **)(e + 0x10) != NULL) {
+                *(LbmM40 *)(*(u8 **)(e + 0x10) + 0x40) = *(LbmM40 *)(e + 0x70);
+            }
+            tt = lbm_lvl[id].objs[i].id;
+            if ((u32)(tt - 0x3017) < 2 || ((tt & 0xFFFF) == 0x3019 | (tt & 0xFFFF) == 0x3009)) {
+                *(u16 *)(e + 0xC8) &= 0xFFFE;
+            }
+            ((s8 *)e)[0xCE] = -1;
+            ((s8 *)e)[0xCF] = -1;
+            d = *(u8 **)(e + 0xC);
+            if (d != NULL) {
+                ty = *(u16 *)(d + 8);
+                if ((u32)(ty - 6) < 2 || (u32)(ty - 0xB) < 2 || ((s16)ty == 0x11 | (s16)ty == 8) || (s16)ty == 9) {
+                    *(u16 *)(e + 0xC8) &= 0xFFFA;
+                }
+                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0xD) {
+                    *(u16 *)(e + 0xC8) |= 0x800;
+                }
+                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x15) {
+                    *(u16 *)(e + 0xC8) |= 0x2000;
+                }
+                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x17) {
+                    *(u16 *)(e + 0xC8) |= 0x8000;
+                }
+                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x13) {
+                    *(u16 *)(e + 0xC8) = 2;
+                }
+                if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 0xC000) {
+                    *(u16 *)(e + 0xC8) &= 0xFFF9;
+                }
+                d = *(u8 **)(e + 0xC);
+                if (d[3] == 0 && *(s16 *)(d + 8) == 3) {
+                    *(s32 *)(lv + 0x4B4) |= 0x8000;
+                }
+                if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 4) {
+                    *(u16 *)(e + 0xC8) &= 0xFFFB;
+                }
+                if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 0x80) {
+                    *(u16 *)(e + 0xC8) &= 0xFFFB;
+                }
+                if ((*(u8 **)(e + 0xC))[3] == 5) {
+                    *(u16 *)(e + 0xC8) &= 0xFFFA;
+                }
+                if ((*(u8 **)(e + 0xC))[3] == 2) {
+                    *(u16 *)(e + 0xC8) |= 3;
+                    if (*(u8 **)(e + 0x1C) == NULL) {
+                        *(void **)(e + 0x1C) = heap_reserve(0x18);
+                    }
+                    *(u16 *)(*(u8 **)(e + 0x1C) + 0) = 0xB;
+                    *(u16 *)(*(u8 **)(e + 0x1C) + 2) = *(u16 *)(*(u8 **)(e + 0xC) + 8);
+                    *(u16 *)(*(u8 **)(e + 0x1C) + 4) = *(u16 *)(*(u8 **)(e + 0xC) + 0xA);
+                    *(u16 *)(*(u8 **)(e + 0x1C) + 6) = *(u16 *)(*(u8 **)(e + 0xC) + 0xC);
+                    { u8 *y = *(u8 **)(e + 0x1C);
+                    *(s16 *)(y + 0x10) = -1;
+                    *(s16 *)(y + 0xE) = -1; }
+                    *(u16 *)(e + 0xC8) &= 0xFFFB;
+                    t = *(u16 *)(*(u8 **)(e + 0x1C) + 2);
+                    if ((t == 0x1A | t == 0x1E) || t == 0x25) {
+                        (*(s32 *)(lv + 0x264))++;
+                    } else if (t == 0x17) {
+                        *(s32 *)(lv + 0x4B4) |= 0x8000;
+                    } else if (t == 0x21) {
+                        (*(s32 *)(lv + 0x26C))++;
+                    }
+                }
+                if ((*(u8 **)(e + 0xC))[3] == 4) {
+                    if (((&lbm_lvl[id].objs[i]))->id != 0x3004) {
+                        *(u16 *)(e + 0xC8) &= 0xFFFA;
+                    } else {
+                        *(u16 *)(e + 0xC8) &= 0xFFFB;
+                    }
+                    if (D_800E03E8 != -2 ? ((*(u8 **)(e + 0xC))[2] & 2) : (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x16)) {
+                        *(f32 *)(lv + 0x2EC) = *(f32 *)(e + 0xA0) / 8.0f;
+                        *(f32 *)(lv + 0x2F0) = *(f32 *)(e + 0xA4) / 8.0f;
+                        *(f32 *)(lv + 0x2F4) = *(f32 *)(e + 0xA8) / 8.0f;
+                        D_800E03D0 = e;
+                        *(f32 *)(lv + 0x2F8) = -*(f32 *)(e + 0x90);
+                        *(f32 *)(lv + 0x2FC) = -*(f32 *)(e + 0x94);
+                        *(f32 *)(lv + 0x300) = -*(f32 *)(e + 0x98);
+                    }
+                }
+                if ((*(u8 **)(e + 0xC))[3] == 6) {
+                    *(u16 *)(e + 0xC8) &= 0xFFF8;
+                    lv[0x5C8]++;
+                }
+            }
+            if (!(*(u16 *)(e + 0xC8) & 0x200)) {
+                *(void **)(e + 8) =
+                    *(void **)((u8 *)model_table_lookup(((&lbm_lvl[id].objs[i]))->id) + 0xC);
+                level_mesh_build(e, id, i, *(u8 **)(lv + 0x10) + i * 0x40);
+                x = *(u8 **)(e + 0x1C);
+                if (x != NULL) {
+                    t = *(u16 *)x;
+                    if ((t == 0x32 | t == 0x38) || (t == 0x4A | t == 0x60) ||
+                        (t == 0xB && *(u16 *)(x + 2) == 0x1F) || (t == 0xB && *(u16 *)(x + 2) == 0xE)) {
+                        (*(u8 **)(e + 8))[0x2C] |= 1;
+                    }
+                    if (*(u16 *)x == 0x41) {
+                        d = *(u8 **)(e + 0xC);
+                        if (d != NULL) {
+                            if (*(u16 *)(x + 4) == 0) {
+                                *(u16 *)(d + 4) |= 0x3000;
+                            } else if (*(u16 *)(x + 4) == 2) {
+                                *(u16 *)(x + 4) = 0;
+                            }
+                        }
+                    }
+                    if (*(u16 *)x == 0x3F) {
+                        d = *(u8 **)(e + 0xC);
+                        if (d != NULL) {
+                            *(u16 *)(d + 4) |= 0x2000;
+                        }
+                    }
+                    if (*(u16 *)x == 0x32 && *(s16 *)(x + 0xE) != -1) {
+                        (*(s32 *)(lv + 0x61C))++;
+                    }
+                }
+                if (e[0xCC] & 1) {
+                    nalloc += level_mesh_alloc((void *)e, (void *)lbm_lvl[id].t64 + nalloc * 8);
+                } else {
+                    shadow_volume_build(e, ((&lbm_lvl[id].objs[i]))->id);
+                }
+                if (!(*(u16 *)(e + 0xC8) & 0x200)) {
+                    goto sw;
+                }
+            }
+            {
+                LbmB8 *s;
+                *(void **)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0xB8) = heap_reserve(0x40);
+                s = &lbm_lvl[id].t60[nb8++];
+                **(LbmH40 **)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0xB8) = s->m;
+                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x46) = s->a;
+                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x4A) = s->b;
+                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x48) = s->c;
+                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x4C) = s->d;
+                *(LbmM40 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 4) = *(LbmM40 *)(e + 0x70);
+                LBM_FIX((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x34);
+                LBM_FIX((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x38);
+                LBM_FIX((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x3C);
+                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x44) = ((&lbm_lvl[id].objs[i]))->id;
+                *(f32 *)(e + 0x20) = 1.0f;
+                if (*(u8 **)(e + 0x10) != NULL) {
+                    *(s8 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x8C) = 1;
+                    *(u8 **)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x90) = e;
+                    *(u8 **)(*(u8 **)(e + 0x10) + 0xA0) = (*(u8 **)(lv + 0x108) + k * 0xC0);
+                    *(u16 *)(e + 0xC8) &= 0xFFF8;
+                }
+                if (*(u16 *)(k * 0xC0 + *(u8 **)(lv + 0x108) + 0x44) == 0x1E & id != 0x14) {
+                    *(s32 *)(lv + 0x61C) += 4;
+                }
+                k++;
+            }
+        sw:
+            if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0xB) {
+                switch (*(u16 *)(*(u8 **)(e + 0x1C) + 2)) {
+                case 4:
+                    t = 0x3028;
+                    goto load;
+                case 5:
+                    t = 0x3008;
+                    goto load;
+                case 6:
+                    t = 0x3000;
+                    goto load;
+                case 7:
+                    t = 0x3010;
+                    goto load;
+                case 8:
+                    t = 0x301B;
+                    goto load;
+                case 9:
+                    t = 0x3025;
+                    goto load;
+                case 10:
+                    t = 0x300E;
+                    goto load;
+                case 12:
+                    t = 0x3029;
+                    goto load;
+                case 13:
+                    t = 0x3011;
+                    goto load;
+                case 14:
+                    t = 0x300C;
+                    goto load;
+                case 15:
+                    t = 0x3013;
+                load:
+                    model_load(t, 0, 0);
+                    break;
+                case 18:
+                    break;
+                }
+            }
+            if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
+                (*(u16 *)(lv + 0x622))++;
+            }
+            i++;
+        }
+    }
+    n = 0;
+    *(void **)(lv + 0x624) = heap_reserve(*(u16 *)(lv + 0x622) * 4);
+    for (i = 0; i < *(u16 *)(lv + 8); i++) {
+        e = *(u8 **)(lv + 0xC) + i * 0xD0;
+        if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
+            (*(u8 ***)(lv + 0x624))[n++] = e;
+        }
+    }
+    e = (u8 *)D_800AF148;
+    e += game_clear_state() * 0x18;
+    model_load(*(u16 *)(e + 0x10E), 0, 0);
+}
 
 typedef struct {
     u16 model;
