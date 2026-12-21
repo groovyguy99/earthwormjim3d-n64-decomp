@@ -321,7 +321,19 @@ void player_spawn_dust(void) {
     }
 }
 
-void collision_sweep();
+typedef struct {
+    f32 x, y, z;
+} CVec;
+typedef struct {
+    u8 pad[0x1C];
+    u16 n;
+    u16 pad1;
+    s32 ids[50];
+    CVec pos[50];
+    s16 kinds[50];
+    u8 flags[50];
+} CollList;
+u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
 typedef struct { u8 pad[0x18]; s32 z18; u16 n; u16 pad1E; u8 *hits[0xEE]; } PcgRes;
 typedef struct { s32 x, y, z; } PcgV;
 void player_check_ground(u8 *p)
@@ -942,18 +954,6 @@ void collision_transform_tri(u8 *o, f32 *m, f32 *out, f32 x, f32 y, f32 z) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} CVec;
-typedef struct {
-    u8 pad[0x1C];
-    u16 n;
-    u16 pad1;
-    s32 ids[50];
-    CVec pos[50];
-    s16 kinds[50];
-    u8 flags[50];
-} CollList;
 inline void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 z, u8 fl) {
     CVec *v;
     if (c != 0) {
@@ -1372,7 +1372,7 @@ typedef struct {
     u8 flags[50];
 } OpuCL;
 void *collision_resolve_obj(f32 *, void *, f32, s32, u8);
-void collision_sweep();
+u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
 void collision_step_up();
 s32 collision_move_slide(f32, f32, f32);
 void collision_move_sphere();
