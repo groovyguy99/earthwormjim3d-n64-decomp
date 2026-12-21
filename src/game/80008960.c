@@ -731,7 +731,152 @@ void asset_cache_reset(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_assets);
+typedef struct {
+    s32 off;
+    u16 *pix;
+    u8 w;
+    u8 h;
+    u8 pad[2];
+} LlaTex;
+
+typedef struct {
+    s16 pad0[4];
+    s16 x;
+    s16 y;
+    ColorTE c;
+    u8 padF;
+} LlaVtx;
+
+typedef struct {
+    s32 objs;
+    s32 verts;
+    s32 cols;
+    u16 n;
+    u8 padE[6];
+    s32 x14;
+    LlaVtx *v;
+} LlaSet;
+
+extern LlaTex lla_tex[] __asm__("D_800BD210");
+extern LlaSet lla_sets[] __asm__("D_800BCD40");
+
+typedef struct {
+    u8 pad0;
+    u8 n;
+    u8 pad2[0x12];
+    void *p;
+} LlaEnt;
+extern LlaEnt lla_ents[] __asm__("D_800BCDF0");
+
+void level_load_assets(u8 sections, s32 level) {
+    u8 *buf;
+    s32 i;
+    u32 j;
+    u32 k;
+    s32 n;
+    u16 *src;
+    u16 *dst;
+    u16 run;
+    u16 px;
+    s32 dmy;
+    s32 seg = 0x03000000;
+    s8 *vp;
+    u8 *cp;
+    ColorTE c;
+    s32 mode;
+    s32 off;
+    LlaTex *t;
+
+    heap_select(1);
+    buf = (u8 *)((void *(*)(s32))heap_reserve_aligned)((u8 *)&D_CD2F0 - (u8 *)&D_C4E90);
+    heap_select(0);
+    objscript_load(buf, 1);
+    for (i = 0; lla_tex[i].off != 0; i++) {
+        s32 w2 = lla_tex[i].w * 2;
+        s32 h2 = lla_tex[i].h * 2;
+        u16 **pp;
+        src = (u16 *)(lla_tex[i].off + (u32)buf);
+        pp = &lla_tex[i].pix;
+        n = w2 * h2;
+        if (*pp != NULL) {
+            dst = *pp;
+        } else {
+            dst = (u16 *)((void *(*)(s32))heap_reserve_aligned)(n * 2);
+            if (dst == NULL) {
+                continue;
+            }
+            *pp = dst;
+        }
+        while (n > 0) {
+            run = *src++;
+            if (!(run & 1)) {
+                if (run == 0xF83E) {
+                    run = D_800A6B2E;
+                } else {
+                    D_800A6B2C = run;
+                    run |= 1;
+                }
+                segment_addr_resolve(&run);
+                n--;
+                *dst++ = run;
+            } else {
+                run >>= 1;
+                px = *src++;
+                if (px == 0xF83E) {
+                    px = D_800A6B2E;
+                } else {
+                    D_800A6B2C = px;
+                    px |= 1;
+                }
+                segment_addr_resolve(&px);
+                while (run != 0) {
+                    *dst++ = px;
+                    n--;
+                    run--;
+                }
+            }
+        }
+    }
+    (void)&dmy;
+    for (j = 0; j < 6; j++) {
+        if ((j != 4 || level == 0x15) && (j != 2 || level == 0)) {
+            lla_sets[j].v = (LlaVtx *)((void *(*)(s32))heap_reserve_aligned)(lla_sets[j].n * 0x10);
+            vp = (s8 *)(lla_sets[j].verts + (u32)buf);
+            cp = (u8 *)(lla_sets[j].cols + (u32)buf);
+            for (k = 0; k < lla_sets[j].n; k++) {
+                LlaVtx *v = &lla_sets[j].v[k];
+                v->x = vp[k * 2] << 6;
+                v->y = vp[k * 2 + 1] << 6;
+                c = D_800A6838[cp[k]];
+                v->c.r = c.r;
+                v->c.g = c.g;
+                v->c.b = c.b;
+            }
+            if (level == 0x15) {
+                if (*(u8 *)((u8 *)D_800AF148 + 0x5B0)) {
+                    level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 0xC);
+                } else {
+                    level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 3);
+                }
+            } else {
+                if (*(u8 *)((u8 *)D_800AF148 + 0x5B0)) {
+                    level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 0xA);
+                } else {
+                    level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 1);
+                }
+            }
+        }
+    }
+    if (sections) {
+        level_load_sections((u16 *)buf);
+    }
+    heap_select(1);
+    heap_clear();
+    heap_select(0);
+    for (i = 0; i < 0x2C; i++) {
+        lla_ents[i].p = ((void *(*)(s32))heap_reserve)(lla_ents[i].n * 8);
+    }
+}
 
 typedef struct {
     s32 w[4];
