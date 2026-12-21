@@ -88,7 +88,138 @@ void shadow_alloc_buffers(SabShadow *s, u8 *obj, s32 axis) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_find_silhouette);
+void vec3_cross();
+void debug_printf();
+typedef struct {
+    s16 x, y, z;
+    s16 pad[5];
+} SfsV;
+typedef struct {
+    s16 a, b;
+} SfsP;
+typedef struct {
+    SfsP n;
+    s16 a, b;
+} SfsE;
+#define SFS_EQ(p, q) ((p)->x == (q)->x && (p)->y == (q)->y && (p)->z == (q)->z)
+void shadow_find_silhouette(s32 *list, u8 *mdl, s32 a, s32 b, s32 tri, s32 axis) {
+    SfsP pa, pb, pc;
+    SfsP n;
+    f32 c3[3];
+    f32 e1[3];
+    f32 e2[3];
+    SfsV *v;
+    u32 *tp;
+    s32 c;
+    s32 nx, ny;
+    f32 inv;
+    register f32 d asm("$f4");
+    register f32 l asm("$f2");
+
+    v = *(SfsV **)(*(u8 **)(mdl + 8) + 0xC);
+    if (list[0] >= list[1]) {
+        debug_printf("Too many silhouette edges.");
+        return;
+    }
+    tp = (u32 *)(*(u8 **)(*(u8 **)(mdl + 8) + 0x14) + tri * 4);
+    if (SFS_EQ(&v[a], &v[*tp >> 22])) {
+        if (!SFS_EQ(&v[b], &v[(*tp >> 12) & 0x3FF])) {
+            c = *tp >> 12;
+            c &= 0x3FF;
+        } else {
+            c = *tp >> 2;
+            c &= 0x3FF;
+        }
+    } else if (SFS_EQ(&v[a], &v[(*tp >> 12) & 0x3FF])) {
+        if (SFS_EQ(&v[b], &v[*tp >> 22])) {
+            c = *tp >> 2;
+            c &= 0x3FF;
+        } else {
+            c = *tp >> 22;
+        }
+    } else {
+        if (SFS_EQ(&v[b], &v[*tp >> 22])) {
+            c = *tp >> 12;
+            c &= 0x3FF;
+        } else {
+            c = *tp >> 22;
+        }
+    }
+    switch (axis) {
+    case 0:
+        pa.a = v[a].y;
+        pa.b = v[a].z;
+        pb.a = v[b].y;
+        pb.b = v[b].z;
+        pc.a = v[c].y;
+        pc.b = v[c].z;
+        break;
+    case 1:
+        pa.a = v[a].x;
+        pa.b = v[a].z;
+        pb.a = v[b].x;
+        pb.b = v[b].z;
+        pc.a = v[c].x;
+        pc.b = v[c].z;
+        break;
+    case 2:
+        pa.a = v[a].x;
+        pa.b = v[a].y;
+        pb.a = v[b].x;
+        pb.b = v[b].y;
+        pc.a = v[c].x;
+        pc.b = v[c].y;
+        break;
+    }
+    ((SfsE *)list[4])[list[0]].a = a;
+    ((SfsE *)list[4])[list[0]].b = b;
+    n.a = pb.b - pa.b;
+    n.b = pa.a - pb.a;
+    if ((f32)n.a != 0.0f || (f32)n.b != 0.0f) {
+        l = sqrtf((f32)(n.a * n.a + n.b * n.b));
+        { register f32 k asm("$f0") = 256.0f; inv = k / l; }
+        nx = (s32)(inv * (f32)n.a);
+        ny = (s32)(inv * (f32)n.b);
+        n.a = nx;
+        n.b = ny;
+        d = (f32)((s16)nx * (pc.a - pa.a) + (s16)ny * (pc.b - pa.b));
+        if (d > 0.01f) {
+            n.a = -nx;
+            n.b = -ny;
+        } else if (d > -0.01f) {
+            e1[0] = (f32)(v[(*tp >> 12) & 0x3FF].x - v[*tp >> 22].x);
+            e1[1] = (f32)(v[(*tp >> 12) & 0x3FF].y - v[*tp >> 22].y);
+            e1[2] = (f32)(v[(*tp >> 12) & 0x3FF].z - v[*tp >> 22].z);
+            e2[0] = (f32)(v[(*tp >> 2) & 0x3FF].x - v[*tp >> 22].x);
+            e2[1] = (f32)(v[(*tp >> 2) & 0x3FF].y - v[*tp >> 22].y);
+            e2[2] = (f32)(v[(*tp >> 2) & 0x3FF].z - v[*tp >> 22].z);
+            vec3_cross(c3, e1, e2);
+            switch (axis) {
+            case 0:
+                c3[0] = c3[1] * 0.001f;
+                c3[1] = c3[2] * 0.001f;
+                break;
+            case 1:
+                c3[0] = c3[0] * 0.001f;
+                c3[1] = c3[2] * 0.001f;
+                break;
+            case 2:
+                c3[0] = c3[0] * 0.001f;
+                c3[1] = c3[1] * 0.001f;
+                break;
+            }
+            inv = sqrtf(c3[0] * c3[0] + c3[1] * c3[1]);
+            if (inv > 0.1f) {
+                inv = 256.0f / inv;
+                c3[0] *= inv;
+                c3[1] *= inv;
+            }
+            n.a = c3[0];
+            n.b = c3[1];
+        }
+        ((SfsE *)list[4])[list[0]++].n = n;
+    }
+}
 
 typedef struct {
     s16 a;
