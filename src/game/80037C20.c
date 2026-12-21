@@ -470,7 +470,66 @@ s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_ripples);
+typedef union { f32 f; u16 h[2]; } WdrF;
+#define WDR_MUL8(x) \
+    if ((x).f != 0.0f) { \
+        u16 t_ = (x).h[0]; \
+        (x).h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); \
+    }
+static inline f32 wdr_proj(f32 *m, f32 x, f32 y, f32 z) {
+    f32 r;
+    f32 w = x * m[3] + y * m[7] + z * m[11] + m[15];
+    if (w != 0.0f) {
+        r = (x * m[0] + y * m[4] + z * m[8] + m[12]) / __builtin_fabs(w);
+    } else {
+        r = 0.0f;
+    }
+    return r;
+}
+u8 water_draw_ripples(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
+    u8 *volatile *o = (u8 *volatile *)e;
+    WdrF t[5];
+
+    {
+        f32 a = sx * *(f32 *)(*o + 0x124);
+        f32 b = sz * *(f32 *)(*o + 0x124);
+        t[0].f = a;
+        t[1].f = b;
+    }
+    WDR_MUL8(t[0]);
+    WDR_MUL8(t[1]);
+    {
+        f32 x = *(f32 *)(*o + 0x70);
+        f32 y = *(f32 *)(*o + 0x74);
+        f32 z = *(f32 *)(*o + 0x78);
+        t[2].f = x;
+        t[3].f = y;
+        t[4].f = z;
+    }
+    WDR_MUL8(t[2]);
+    WDR_MUL8(t[3]);
+    WDR_MUL8(t[4]);
+    {
+        f32 d = (t[2].f + t[0].f + *(f32 *)(c + 0x138)) * *(f32 *)(c + 0x150) +
+                (t[4].f + t[1].f + *(f32 *)(c + 0x140)) * *(f32 *)(c + 0x170) +
+                (t[3].f + *(f32 *)(c + 0x13C)) * *(f32 *)(c + 0x160);
+        if (d < 0.0f) {
+            return 0;
+        }
+        if ((f32)D_800D417C < d) {
+            return 0;
+        }
+    }
+    if (wdr_proj(m, t[2].f + t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x50) * 8.0f, t[4].f - t[0].f + t[1].f) < -1.0f &&
+        wdr_proj(m, t[2].f + t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x54) * 8.0f, t[4].f - t[0].f + t[1].f) < -1.0f) {
+        return 0;
+    }
+    if (wdr_proj(m, t[2].f - t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x50) * 8.0f, t[4].f + t[0].f + t[1].f) > 1.0f &&
+        wdr_proj(m, t[2].f - t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x54) * 8.0f, t[4].f + t[0].f + t[1].f) > 1.0f) {
+        return 0;
+    }
+    return 1;
+}
 
 typedef struct OhfN { s32 x0; struct OhfN *next; struct OhfN **pprev; } OhfN;
 typedef struct { s32 x0; OhfN *head; u8 p8[0x10]; } OhfC;
