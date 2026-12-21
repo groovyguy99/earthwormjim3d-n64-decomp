@@ -137,4 +137,39 @@ void char_anim_set_debug(void) {
     D_800D4178 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_display);
+typedef struct { u16 nv; u8 p2[0x2E]; u32 dl0; u8 p34[0xC]; u32 dl1; u8 p44[0x1C]; } CadDef;
+extern CadDef cad_defs[] __asm__("D_800BD2D0");
+typedef struct { u32 w0, w1; } CadG;
+typedef struct { u8 p0[0x120]; u16 *fr; } CadA;
+void char_anim_display(CadG **gp, u8 *o, f32 frame, u8 alt) {
+    u8 *p = *(u8 **)(o + 0xD8);
+    u16 a = *(u16 *)(o + 0x13A);
+    s32 i = *(u16 *)(o + 0x13C);
+    f32 sc;
+    s32 type = *(s32 *)(p + 0x1120);
+    CadA *q = (CadA *)p + a;
+    u16 fr = q->fr[i * 5];
+    s32 end;
+    CadG *g;
+
+    sc = *(f32 *)(o + 0x12C) * *(f32 *)(o + 0x12C);
+    end = D_800D4178 + cad_defs[type].nv * 16;
+    if (end <= 0xEA5F) {
+        g = *gp;
+        if (o != NULL) {
+            { CadG *_g = g++; _g->w0 = 0x01020040; _g->w1 = (u32)o - 0x80000000; }
+        }
+        char_anim_eval(type, a, fr, sc, frame, (CaeV *)(D_803B4FAC + D_800D4178));
+        { CadG *_g = g++; _g->w0 = 0xBC000C06; _g->w1 = D_803B4FAC + D_800D4178; }
+        D_800D4178 = end;
+        { CadG *_g = g++; _g->w0 = 0xFB000000; _g->w1 = o[0x138] | ~0xFF; }
+        if (alt) {
+            { CadG *_g = g++; _g->w0 = 0x06000000; _g->w1 = cad_defs[type].dl1; }
+        } else {
+            { CadG *_g = g++; _g->w0 = 0x06000000; _g->w1 = cad_defs[type].dl0; }
+        }
+        *gp = g;
+    } else {
+        debug_printf("CHAR_ANIM_DisplayCharacter:  Out of character scratch memory.");
+    }
+}
