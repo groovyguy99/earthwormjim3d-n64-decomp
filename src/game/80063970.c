@@ -624,7 +624,91 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_41_level_exit);
+typedef struct { u8 on; u8 pad[7]; } L41T;
+typedef struct { u16 p0; u16 x2; u16 x4; u16 p6; u16 x8; u16 xA; u16 xC; s16 xE; s16 x10; } L41D;
+#define D41 (*(L41D **)(o + 0x1C))
+void levobj_41_level_exit(u8 *o, u8 init) {
+    s32 a, b;
+    u8 trig;
+    s32 base;
+    u8 flag = 0;
+    register L41T *tbl asm("a0");
+    register u8 *gl asm("a3");
+
+    if (init) {
+        if (D41->xC != 0) {
+            D41->x8 = 0x40;
+            *(u16 *)(o + 0xC8) &= ~4;
+            (*(L41D **)(o + 0x1C))->xC |= 0x8000;
+        }
+        return;
+    }
+    base = 0;
+    if ((*(L41D **)(o + 0x1C))->x2 != 0) {
+        flag = 1;
+    } else {
+        base = 0x40;
+    }
+    a = D41->xE;
+    b = D41->x10;
+    if (a == -1) {
+        D41->x8 = base;
+        if (flag) {
+            *(u16 *)(o + 0xC8) &= ~1;
+        }
+    } else {
+        gl = D_800AF154;
+        tbl = *(L41T **)(gl + 0x178);
+        trig = tbl[a].on == 1;
+        if ((tbl[b].on ^ 1) == 0) {
+            ((void (*)(void *, s16, s32))trigger_fire)((u8 *)D_800AF154 + 0x174, a, 0);
+            trig = 0;
+        }
+        if (!trig) {
+            if ((base | 0x14) < D41->x8) {
+                if (D41->xA != 0) {
+                    if (--D41->xA & 1) {
+                        (*(L41D **)(o + 0x1C))->x8 = 0xB0;
+                    } else {
+                        (*(L41D **)(o + 0x1C))->x8 = 0xFF;
+                    }
+                } else {
+                    D41->x8 -= 0x14;
+                }
+            } else {
+                D41->x8 = base;
+                if (flag) {
+                    *(u16 *)(o + 0xC8) &= ~1;
+                }
+            }
+        }
+        if (trig) {
+            if (D41->x4 != 0) {
+                D41->xA = 0;
+            } else {
+                D41->xA = 9;
+            }
+            if (D41->x8 < 0xFF) {
+                D41->x8 += 10;
+            }
+            if (D41->x8 >= 0x100) {
+                D41->x8 = 0xFF;
+            }
+            if (flag) {
+                *(u16 *)(o + 0xC8) |= 1;
+            }
+        }
+        if ((trig != 0 | D41->x8 >= 0xB0) && !(D41->xC & 0x8000)) {
+            if (D41->xC != 0) {
+                D41->xC--;
+            }
+            *(u16 *)(o + 0xC8) |= 5;
+            return;
+        }
+        (*(L41D **)(o + 0x1C))->xC = 2;
+    }
+    *(u16 *)(o + 0xC8) &= ~4;
+}
 
 void levobj_19_nop(void) {
 }
