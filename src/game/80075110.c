@@ -204,7 +204,41 @@ s32 obj_free_check(void *arg0, u16 i) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_free);
+typedef struct { u32 w0; u8 p4[0x58]; s16 x5C; u8 p5E[0x4A]; } OfSlot;
+typedef struct { u8 p[0xC80]; u16 n; u16 pad; OfSlot s[1]; } OfPool;
+typedef struct { u8 p[0xAE]; u16 cnt; u8 pB0[0x10]; } OfLv;
+s32 obj_free(void *arg0, u16 i, s32 force) {
+    ObjOwnerF *o = arg0;
+    OfSlot *e;
+    u8 ok;
+
+    force &= 0xFF;
+
+    if (force == 0) {
+        u32 off = i * sizeof(OfSlot);
+        switch ((((OfSlot *)(off + (u32)((OfPool *)o->slots)->s))->w0 & 0x3FC) >> 2) {
+            case 0x24:
+            case 0x3A:
+                ok = 0;
+                break;
+            default:
+                ok = 1;
+                break;
+        }
+        if (ok == 0) {
+            return 0;
+        }
+    }
+    e = &((OfPool *)o->slots)->s[i];
+    if (((e->w0 & 0x3FC) >> 2) == 0x32) {
+        OfLv *lv = &((OfLv *)*(u8 **)((u8 *)D_800AF154 + 0x108))[e->x5C];
+        lv->cnt--;
+    }
+    sfx_obj_stop(&D_800D3720, e, force);
+    { register OfPool *p asm("a2") = (OfPool *)o->slots; sfx_obj_stop_a(&D_800D3720, &p->s[p->n], &p->s[i]); }
+    ((OfPool *)o->slots)->s[i] = ((OfPool *)o->slots)->s[--((OfPool *)o->slots)->n];
+    return 1;
+}
 
 void obj_spawn_at(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 v[3];
