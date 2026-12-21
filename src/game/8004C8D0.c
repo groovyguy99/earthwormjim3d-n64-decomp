@@ -998,7 +998,99 @@ void player_start_whip(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_whip_update);
+extern u8 pwu_flag __asm__("D_800A87BA");
+typedef struct { u8 p0[0x50]; f32 y0, y1; } PwuO;
+typedef struct { u8 p0[0x70]; f32 x, y, z; u8 p7C[0x5C]; u8 *def; u8 pDC[0x48]; f32 rad; } PwuD;
+typedef struct { u8 pad[0xCA]; u16 xCA; } PwuP;
+void player_whip_update(f32 *p)
+{
+  f32 pos[3];
+  f32 d1[3];
+  f32 d2[3];
+  register f32 fwd asm("$f4");
+  register f32 up asm("$f2");
+  s32 i;
+  u8 *o;
+  f32 y;
+  f32 r2;
+  if (((PwuP *) p)->xCA < 6)
+  {
+    pwu_flag = 0;
+    if (((PwuP *) p)->xCA < 6)
+    {
+      goto skip;
+    }
+  }
+  if (pwu_flag == 0)
+  {
+    {
+      s32 st = *((s32 *) (((u8 *) D_800AF148) + 0x2F0));
+      pwu_flag = 1;
+      if (st == 0x13)
+      {
+        {
+          register f32 pr asm("$f2") = p[0];
+          register f32 sm asm("$f0");
+          fwd = 10.68f;
+          pr = pr * fwd;
+          sm = p[0x30 / 4] + pr;
+          pos[0] = sm;
+        }
+        up = 14.26f;
+      }
+      else
+      {
+        {
+          register f32 pr asm("$f2") = p[0];
+          register f32 sm asm("$f0");
+          fwd = 15.9f;
+          pr = pr * fwd;
+          sm = p[0x30 / 4] + pr;
+          pos[0] = sm;
+        }
+        up = 2.5f;
+      }
+    }
+    pos[1] = p[0x34 / 4] + up;
+    {
+      register f32 pr asm("$f2") = p[2] * fwd;
+      register f32 sm asm("$f0") = p[0x38 / 4] + pr;
+ do { } while (0);
+      pos[2] = sm;
+    }
+    obj_spawn(0x0D080114, 5, pos, 1.0f, 0, 0);
+    for (i = 0; i < (*((s32 *) (((u8 *) D_800AF154) + 0x15C))); i++)
+    {
+      o = (*((u8 **) (((u8 *) D_800AF154) + 0x108))) + (((s32 *) (((u8 *) D_800AF154) + 0x10C))[i] * 0xC0);
+      if ((((*((PwuD **) o))->y + ((PwuO *) o)->y1) > (D_800AF148[0x34 / 4] + 2.5f)) && (((*((PwuD **) o))->y + ((PwuO *) o)->y0) < (D_800AF148[0x34 / 4] + 2.5f)))
+      {
+        r2 = (*((PwuD **) o))->rad;
+        d1[0] = (*((PwuD **) o))->x - (D_800AF148[0x30 / 4] + (D_800AF148[0] * 17.9f));
+        r2 *= 3.0f;
+        d1[2] = (*((PwuD **) o))->z - (D_800AF148[0x38 / 4] + (D_800AF148[2] * 17.9f));
+        d2[0] = (*((PwuD **) o))->x - (D_800AF148[0x30 / 4] + (D_800AF148[0] * 7.8999996f));
+        r2 = r2 * r2;
+        d2[2] = (*((PwuD **) o))->z - (D_800AF148[0x38 / 4] + (D_800AF148[2] * 7.8999996f));
+        if (((((d1[0] * d1[0]) + (d1[2] * d1[2])) < r2) || (((d2[0] * d2[0]) + (d2[2] * d2[2])) < r2)) && ((u8) ((s32 (*)(void *, s32, s32, s32)) obj_hit_handler)(o, -100, 7, 0)))
+        {
+          obj_spawn_debris((s32) ((*((PwuD **) o))->def + 0x1115), 2, 0x14, 2, (*((PwuD **) o))->x, (*((PwuD **) o))->y + ((((PwuO *) o)->y0 + ((PwuO *) o)->y1) * 0.5f), (*((PwuD **) o))->z, 0.4f);
+          obj_spawn_debris(0, 0xA, 0x1E, 0xF5084D, (*((PwuD **) o))->x, (*((PwuD **) o))->y + ((((PwuO *) o)->y0 + ((PwuO *) o)->y1) * 0.5f), (*((PwuD **) o))->z, 0.3f);
+        }
+      }
+    }
+
+  }
+  skip:
+  if ((((PwuP *) p)->xCA == 7) && ((*(((u8 *) p) + 0x33D)) != 0))
+  {
+    ((void (*)(s32, f32 *)) player_set_state)(0x1B, p);
+    *((s32 *) (((u8 *) p) + 0x2F0)) = 0x12;
+    *(((s8 *) p) + 0x2D0) = 0;
+    *(((u8 *) p) + 0x33D) = 0;
+    *((f32 *) (((u8 *) p) + 0x2CC)) = 1.0f;
+  }
+
+}
 
 s32 player_whip_draw(f32 *start, f32 *end) {
     f32 *pl = D_800AF148;
