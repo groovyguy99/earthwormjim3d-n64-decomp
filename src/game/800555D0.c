@@ -705,7 +705,175 @@ inline void path_sample_b(u8 *out, u8 *in, f32 *mod, u8 flag) {
     out[6] = out[2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_draw);
+void path_project_point();
+typedef struct { f32 c[3]; f32 h[3]; } PdS;
+#define PD_W(G, A, B) { Gfx *_g = G++; _g->words.w0 = (A); _g->words.w1 = (u32)(B); }
+#define PD_LIGHTS2(G) \
+    PD_W(G, 0xBC000002, 0x80000060); \
+    PD_W(G, 0x3860010, (u8 *)&D_800A6F98); \
+    PD_W(G, 0x3880010, (u8 *)&D_800A6F98 + 0x10); \
+    PD_W(G, 0x38A0010, (u8 *)&D_800A6F98 - 8); \
+    PD_W(G, 0xBC000002, 0x80000060);
+void path_draw(Gfx **gp, u8 *lv)
+{
+  Gfx *g = *gp;
+  u8 *pl = D_800AF148;
+  s32 n;
+  s32 i;
+  PdS s;
+  f32 pos[3];
+  u8 c[3];
+  if (((*((s32 *) (pl + 0xF4))) == 4) && (D_800E0534 < 3))
+  {
+    goto def;
+  }
+  if (D_800A87E0 == 0)
+  {
+    def:
+    {
+      Gfx *_g = g++;
+      _g->words.w0 = 0xBC000002;
+      _g->words.w1 = (u32) 0x80000060;
+    }
+
+    ;
+    {
+      Gfx *_g = g++;
+      _g->words.w0 = 0x3860010;
+      _g->words.w1 = (u32) ((u8 *) (&D_800A6F98));
+    }
+    ;
+    {
+      Gfx *_g = g++;
+      _g->words.w0 = 0x3880010;
+      _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) + 0x10);
+    }
+    ;
+    {
+      Gfx *_g = g++;
+      _g->words.w0 = 0x38A0010;
+      _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) - 8);
+    }
+    ;
+    { Gfx *_g; asm("":"=r"(_g):"0"(g)); _g->words.w0 = 0xBC000002;
+      _g->words.w1 = (u32) 0x80000060;
+asm("":"=r"(g):"0"(g)); goto last; }
+    ;
+    ;
+  }
+  else
+    if (lv[0x5C8] == 0)
+  {
+    if (lv[0x610])
+    {
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0xBC000002;
+        _g->words.w1 = (u32) 0x80000040;
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x3860010;
+        _g->words.w1 = (u32) ((u8 *) (&D_800A6FC0));
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x3880010;
+        _g->words.w1 = (u32) (((u8 *) (&D_800A6FC0)) - 8);
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x3860010;
+        _g->words.w1 = (u32) (lv + 0x5E0);
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0xBC000002;
+        _g->words.w1 = (u32) 0x80000040;
+      }
+      ;
+    }
+    else
+    {
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0xBC000002;
+        _g->words.w1 = (u32) 0x80000060;
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x3860010;
+        _g->words.w1 = (u32) ((u8 *) (&D_800A6F98));
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x3880010;
+        _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) + 0x10);
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0x38A0010;
+        _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) - 8);
+      }
+      ;
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = 0xBC000002;
+        _g->words.w1 = (u32) 0x80000060;
+      }
+      ;
+      ;
+    }
+    *gp = g; asm("");
+    return;
+  }
+  else
+  {
+    pos[0] = *((f32 *) (pl + 0x30));
+    pos[1] = (*((f32 *) (pl + 0x34))) + 5.0f;
+    pos[2] = *((f32 *) (pl + 0x38));
+    ((void (*)(u8 *, u8 *, u8 *, f32 *, u8 *)) path_project_point)(&c[0], &c[1], &c[2], pos, lv);
+    s.c[0] = c[0] / 255.0f;
+    s.c[1] = c[2] / 255.0f;
+    s.c[2] = c[1] / 255.0f;
+    spline_eval(s.c[0], s.c[1], s.c[2], &s.h[0], &s.h[1], &s.h[2]);
+    n = ((s32 (*)(PdS, void *, u8 *)) rail_update)(s, D_800AF148, lv);
+    D_800A87EC = n;
+    segment_addr_c(lv + 0x548);
+    segment_addr_c(lv + 0x54C);
+    {
+      Gfx *_g = g++;
+      _g->words.w0 = ((((n * 2) + 0x84) & 0xFF) << 16) | 0x3000010;
+      _g->words.w1 = (u32) (lv + 0x548);
+    }
+    ;
+    for (i = 1; i < n; i++)
+    {
+      segment_addr_c((lv + 0x548) + (i * 16));
+      segment_addr_c(((lv + 0x548) + (i * 16)) + 4);
+      {
+        Gfx *_g = g++;
+        _g->words.w0 = ((((i * 2) + 0x84) & 0xFF) << 16) | 0x3000010;
+        _g->words.w1 = (u32) ((lv + 0x548) + (i * 16));
+      }
+      ;
+    }
+
+    { Gfx *_g; asm("":"=r"(_g):"0"(g));  asm(""::"r"(_g));_g->words.w0 = 0xBC000002;
+      _g->words.w1 = (u32) ((n * 32) + 0x80000000);
+ }
+ last: g++;
+    ;
+  }
+  *gp = g;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_layer);
 
