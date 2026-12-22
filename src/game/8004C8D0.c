@@ -1823,7 +1823,48 @@ void player_ledge_grab(u8 *p, u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ledge_hang);
+void player_ledge_hang(u8 *p, u8 *o) {
+    PlgV d;
+    PlgF v[3];
+    register f32 inv asm("$f6");
+    register f32 t asm("$f4");
+    register f32 dx asm("$f8");
+    register f32 dz asm("$f10");
+
+    p[0x328] = 0;
+    if (D_800BCEF9 != 0 && !(p[0x2F4] & 1) && D_800A87B0 >= 10) {
+        v[0].f = (*(s16 *)(o + 0xB0) + *(s16 *)(o + 0xB6)) * 0.5f;
+        v[1].f = *(s16 *)(o + 0xB2);
+        v[2].f = (*(s16 *)(o + 0xB4) + *(s16 *)(o + 0xBA)) * 0.5f;
+        if (v[0].f != 0.0f) {
+            PLG_DIV8(v[0]);
+        }
+        if (v[1].f != 0.0f) {
+            PLG_DIV8(v[1]);
+        }
+        { register f32 y asm("$f2") = v[1].f; y -= 6.65f; v[1].f = y; }
+        if (v[2].f != 0.0f) {
+            PLG_DIV8(v[2]);
+        }
+        *(f32 *)(p + 0x34) = v[1].f;
+        { register f32 a_ asm("$f2") = *(f32 *)(p + 0x30); register f32 b_ asm("$f0") = v[0].f; d.x = dx = a_ - b_; }
+        { register f32 a_ asm("$f2") = *(f32 *)(p + 0x38); register f32 b_ asm("$f0") = v[2].f; d.z = dz = a_ - b_; }
+        { register f32 one asm("$f0") = 1.0f; register f32 s asm("$f4") = *(f32 *)(o + 0x20); inv = one / s; }
+        if (*(f32 *)(o + 0x74) != 0.0f) {
+            { register f32 u asm("$f0"); t = dx * *(f32 *)(o + 0x90); u = *(f32 *)(o + 0x98); u = dz * u; t += u; t *= inv; t = -t; }
+            *(f32 *)(p + 0x30) += t * *(f32 *)(o + 0x90) * inv;
+            *(f32 *)(p + 0x38) += t * *(f32 *)(o + 0x98) * inv;
+        } else {
+            { register f32 u asm("$f0"); t = dx * *(f32 *)(o + 0x70); u = *(f32 *)(o + 0x78); u = dz * u; t += u; t *= inv; t = -t; }
+            *(f32 *)(p + 0x30) += t * *(f32 *)(o + 0x70) * inv;
+            *(f32 *)(p + 0x38) += t * *(f32 *)(o + 0x78) * inv;
+        }
+        d.x = *(f32 *)(o + 0x80) * inv;
+        d.y = *(f32 *)(o + 0x84) * inv;
+        d.z = *(f32 *)(o + 0x88) * inv;
+        player_hang_move(p, (void *)&d);
+    }
+}
 
 inline void player_state_stub_c(f32 *arg0) {
     u16 temp_v1;
