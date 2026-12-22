@@ -740,7 +740,129 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", model_instance_build);
+typedef struct { s16 x, y, z; u16 f; s16 s, t; u8 r, g, b, a; } MibV;
+typedef struct { u8 p0[4]; u8 *pix; u8 w; u8 h; } MibT;
+typedef struct { u8 p0[0x80]; MibV *v; Gfx *dl; MibT *t; } MibO;
+#define MGW(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (b); }
+void model_instance_build(MibO *o, u16 id) {
+    register u16 tw asm("$18"); register u16 th asm("$17");
+    register u16 nx asm("$21"); register u16 ny asm("$22");
+    s32 tw3; s32 th4;
+    register s32 i asm("$13"); register s32 n asm("$6");
+    register s32 nx3 asm("$7");
+    u32 g;
+    s32 pad[8];
+
+    o->t = asset_table_lookup(id);
+    tw = 0x20;
+    th = 0x40;
+    while ((o->t->w * 2) / tw * tw != o->t->w * 2) {
+        tw -= 4;
+    }
+    while ((o->t->h * 2) / th * th != o->t->h * 2) {
+        th -= 2;
+    }
+    tw3 = tw;
+    {
+    register s32 q1 asm("$3"); register s32 q2 asm("$2"); register MibV *z asm("$4");
+    q1 = (o->t->w * 2) / tw3;
+    th4 = th;
+    q2 = (o->t->h * 2) / th4;
+    nx = q1; ny = q2;
+    z = o->v;
+    if (z == NULL) {
+        o->v = heap_reserve_aligned(0xA00);
+    }
+    }
+    if (o->dl == NULL) {
+        o->dl = heap_reserve_aligned(0x12F0);
+    }
+    g = (u32)o->dl;
+    {
+        register u32 *p0 asm("$2"); u32 *p1; u32 *p2; register u32 *p3 asm("$5");
+        register u32 c0 asm("$7"); register u32 c1 asm("$6"); register u32 c2 asm("$8"); register u32 c3 asm("$9"); register u32 c4 asm("$11"); register u32 c5 asm("$10");
+        c0 = 0xBB000001; c1 = 0x80008000; c2 = 0x01020040; c3 = 0xFC12FE25; c4 = 0xB900031D; c5 = 0x0F0A4000;
+        i = 0;
+        ny &= 0xFFFF;
+        p0 = (u32 *)g; g += 8; p1 = (u32 *)g; g += 8; p2 = (u32 *)g; g += 8; p3 = (u32 *)g; g += 8;
+        p0[0] = c0; nx3 = nx; p0[1] = c1;
+        {
+        register u32 q asm("$2");
+        q = 0x80000000; asm("":"=r"(q):"0"(q)); n = nx3 * ny; q = (u32)o - q; (*(s32 *)&pad[7]) = ny;
+        p1[1] = q; q = -0x202; p1[0] = c2; p2[0] = c3; p2[1] = q; p3[0] = c4; p3[1] = c5;
+        }
+    }
+    if (n > 0) {
+        register s32 tws asm("$18"); register s32 ths asm("$17");
+        register s32 sh asm("$22"); register s32 sw asm("$21"); register s32 k40 asm("$23"); register s32 kff asm("$11");
+        register s32 tw9 asm("$25"); register s32 th7 asm("$15"); register s32 f5 asm("$19"); register s32 lim asm("$20");
+        register s32 nx6 asm("$14"); s32 n8; u32 *gp;
+        sh = ths << 6; sw = tws << 6; k40 = 0x40; asm volatile(""); kff = 0xFF; asm volatile("");
+        tw9 = tw3; asm("":"=r"(tw9):"0"(tw9));
+        {
+        register s32 a asm("$2"); register s32 b asm("$3"); register s32 c asm("$4"); register s32 nyr asm("$24");
+        a = tw9 * 2 + 7; a = (a >> 3) & 0x1FF; a <<= 9; b = 0xF5100000; f5 = a | b; asm(""::"r"(f5));
+        th7 = th4; asm("":"=r"(th7):"0"(th7));
+        b = tw9 - 1; b = ((b * 4) & 0xFFF) << 12;
+        c = th7 - 1; c = c * 4; asm("":"=r"(c):"0"(c)); c = c & 0xFFF;
+        a = 0x07000000; a = c | a; a = b | a; b = b | c; asm(""::"r"(b));
+        n8 = n; asm volatile(""); nyr = (*(s32 *)&pad[7]); gp = (u32 *)(g - 4); nx6 = nx3; (*(s32 *)&pad[1]) = a; (*(s32 *)&pad[3]) = b; a = nyr - 1; lim = nx6 * a;
+        }
+        do {
+            register MibV *v asm("$6"); register s32 x asm("$10"); register s32 y asm("$4"); register s32 h asm("$5");
+            {
+            register MibT *t asm("$2"); register s32 r asm("$2"); register MibV *vb asm("$3");
+            y = i / nx6; r = i % nx6; x = r * tw9; t = o->t; vb = o->v; y = y * th7; h = t->h;
+            r = i << 6; v = (MibV *)((s32)vb + r);
+            }
+            v[0].s = 0; v[0].t = sh; v[1].s = sw; v[1].t = sh; v[2].s = sw; v[2].t = 0; v[3].s = 0; v[3].t = 0;
+            h = h * 2; y = y + 1; y = h - y;
+            {
+            register s32 r asm("$2");
+            r = tws + x; v[1].x = r; v[2].x = r;
+            r = y - ths; v[2].y = r; v[3].y = r;
+            r = i < lim;
+            v[0].x = x; v[0].y = y; v[1].y = y; v[3].x = x;
+            if (r == 0) {
+                register u16 m asm("$2"); register u16 k asm("$3");
+                m = v[2].y; k = v[3].y; v[2].t = k40; v[3].t = k40; m++; k++; v[2].y = m; v[3].y = k;
+            }
+            }
+            {
+            register u32 r asm("$2");
+            gp += 2;
+            r = 0x0400103F;
+            v[0].b = kff; v[0].g = kff; v[0].r = kff;
+            v[1].b = kff; v[1].g = kff; v[1].r = kff;
+            v[2].b = kff; v[2].g = kff; v[2].r = kff;
+            v[3].b = kff; v[3].g = kff; v[3].r = kff;
+            gp[-1] = r; gp[0] = (u32)v;
+            }
+            {
+            register u32 r asm("$2"); register s32 b asm("$3"); register u32 k1 asm("$5"); register u32 k2 asm("$6"); register u32 k3 asm("$7"); register u32 k0 asm("$8");
+            r = o->t->w; asm(""); gp += 2; b = 0xFD100000; r = r * 2; r = r - 1; r &= 0xFFF; r |= b; gp[-1] = r;
+            b = (s32)o->t; asm("":"=r"(b):"0"(b)); r = ((MibT *)b)->w;
+            asm(""); k1 = 0x07080000; asm("":"=r"(k1):"0"(k1));
+            y = y - th7; r = r * 2; y = y * (s32)r; asm volatile(""); k1 |= 0x200; 
+            k2 = 0x80200; g += 0x48; k0 = 0xB1000206; k3 = 0x20000; asm("":"=r"(k3):"0"(k3));
+            b = (s32)((MibT *)b)->pix; r = 0x80000000; asm("":"=r"(r):"0"(r)); y = y + x; y = y * 2; b = b + y; b = b - r;
+            gp[0] = b;
+            gp += 2; gp[-1] = f5; gp[0] = k1;
+            gp += 2; r = 0xE6000000; gp[-1] = r; gp[0] = 0;
+            gp += 2; r = 0xF4000000; gp[-1] = r; { register s32 q asm("$24"); q = (*(s32 *)&pad[1]); gp[0] = q; }
+            k3 |= 0x406; gp += 2; r = 0xE7000000; gp[-1] = r; gp[0] = 0;
+            gp += 2; gp[-1] = f5; gp[0] = k2;
+            gp += 2; r = 0xF2000000; gp[-1] = r; { register s32 q asm("$24"); q = (*(s32 *)&pad[3]); gp[0] = q; }
+            i++;
+            gp += 2; gp[-1] = k0; gp[0] = k3;
+            }
+        } while (i < n8);
+    }
+    {
+        register u32 *p asm("$3");
+        p = (u32 *)g; asm("":"=r"(p):"0"(p)); p[0] = 0xB8000000; p[1] = 0;
+    }
+}
 
 typedef struct {
     f32 m[4][4];
