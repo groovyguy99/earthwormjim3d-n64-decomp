@@ -1975,7 +1975,185 @@ inline u8 hex_char_to_int(u8 c) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_glyph);
+typedef struct {
+    u8 p0[4];
+    u32 addr;
+    u8 w;
+    u8 h;
+} FdgTex;
+extern u16 fdg_map[] __asm__("D_800A85A0");
+void font_draw_glyph(Gfx **gp, u8 ch, s32 x, s32 y, f32 scale) {
+    Gfx *g;
+    u16 code;
+    s32 accent;
+    s32 idx;
+    FdgTex *tex;
+    s32 x4;
+    s32 y4;
+    s32 x2;
+    s32 y2;
+    s32 dsdx;
+    u16 dtdy;
+    register s32 i asm("$19");
+    s32 t;
+    u8 sz;
+    register s32 uls asm("$9"); s32 ult; register s32 lrs asm("$5"); s32 lrt;
+
+    i = x;
+    if (D_800AF146 != 0 && D_800A87A0 == 0) {
+        {
+        register Gfx **a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 one asm("$2"); register f32 ss asm("$f0");
+        a0 = gp; asm(""); one = 1; asm(""); a1 = ch; asm(""); ss = scale + scale; asm(""); a2 = i << 1; asm(""); a3 = y * 2; asm("");
+        D_800A87A0 = one; asm("");
+        ((void (*)(Gfx **, s32, s32, s32, f32))font_draw_glyph)(a0, a1, a2, a3, ss);
+        }
+        D_800A87A0 = 0;
+        return;
+    }
+    code = fdg_map[ch];
+    accent = code & 0x380;
+    if ((code & 0xFC7F) == 0) {
+        return;
+    }
+    g = *gp;
+    idx = (code & 0xFC7F) - 1;
+    if (scale == 0.45f) {
+        sz = 10;
+        tex = ((FdgTex * (*)(s32))asset_load_temp)(0x2822);
+        scale = 1.0f;
+    } else {
+        sz = 24;
+        tex = ((FdgTex * (*)(s32))asset_load_temp)(0x2824);
+    }
+    if (tex == NULL || tex->addr == 0) {
+        return;
+    }
+    y += ((accent != 0) & ((u16)idx != 0x14));
+    y4 = y * 4;
+    x4 = i * 4;
+    x2 = x4 + (u16)(sz * scale) * 4;
+    { register s32 q asm("$2"); q = (u16)(sz * scale) * 4; y2 = y4 + q; }
+    t = (u32)((1.0f / scale) * 1024.0f);
+    dtdy = -t;
+    dsdx = t;
+    for (i = 0; (accent == 0) ? (i < 1) : (i < 2); i++) {
+        if (i == 1) {
+            y4 -= 0x14;
+            y2 -= 0x14;
+            switch ((u16)accent) {
+            case 0x80:
+                idx = 0x15;
+                break;
+            case 0x100:
+                idx = 0x16;
+                break;
+            case 0x180:
+                idx = 0x17;
+                break;
+            case 0x200:
+                idx = 0x18;
+                break;
+            case 0x280:
+                idx = 0x19;
+                break;
+            case 0x300:
+                idx = 0x1A;
+                break;
+            }
+        }
+        {
+        u32 k;
+        register s32 v0 asm("$2");
+        register s32 v1 asm("$3");
+        register s32 a0 asm("$4");
+        register s32 a1 asm("$5");
+        register s32 a2 asm("$6");
+        register s32 a3 asm("$7");
+        register s32 t0 asm("$8");
+        register s32 t1 asm("$9");
+        register Gfx *g0 asm("$4");
+        register Gfx *g1 asm("$10");
+        register Gfx *g2 asm("$6");
+        register Gfx *g3 asm("$11");
+        register Gfx *g4 asm("$12");
+        register Gfx *g5 asm("$13");
+        register Gfx *g6 asm("$14");
+        register Gfx *g7 asm("$16");
+        register Gfx *g8 asm("$25");
+        g0 = g++; asm("");
+        g1 = g++; asm("");
+        a1 = 0x07080200; asm("");
+        g2 = g++; asm("");
+        g3 = g++; asm("");
+        g4 = g++; asm("");
+        g5 = g++; asm("");
+        k = 0x80200; asm("");
+        g6 = g++; asm("");
+        v0 = tex->w; asm("");
+        g7 = g++; asm("");
+        t0 = tex->h; asm("");
+        v1 = 0xFD880000; asm("");
+        v0 = v0 - 1; v0 = v0 & 0xFFF; v0 = v0 | v1; asm("");
+        g0->words.w0 = v0; asm("");
+        asm("":"=r"(a3):"0"(sz)); asm("");
+        t1 = idx & 7; asm("");
+        g8 = g; asm("");
+        t1 = t1 * a3; asm("");
+        g = g + 1; asm("");
+        v1 = tex->addr; asm("");
+        v0 = 0x80000000; asm("");
+        t0 = t0 << 1; asm("");
+        v1 = v1 - v0; asm("");
+        g0->words.w1 = v1; asm("");
+        v1 = (u16)idx; v1 = (u32)v1 >> 3; asm("");
+        v0 = 0xF5880000; asm("");
+        v1 = v1 * a3; asm("");
+        g1->words.w1 = a1; asm("");
+        a1 = t1 - 1; asm(""); a1 = a1 + a3; asm("":"=r"(a1):"0"(a1)); asm("");
+        a0 = a1 - t1; a0 = a0 + 1; a0 = a0 >> 1; a0 = a0 + 7; a0 = a0 >> 3; a0 = a0 & 0x1FF; a0 = a0 << 9; asm("");
+        v0 = a0 | v0; asm("");
+        g1->words.w0 = v0; asm("");
+        v0 = 0xE6000000; asm("");
+        t0 = t0 - v1; t0 = t0 - a3; asm("");
+        v1 = t1 << 13; asm("");
+        g2->words.w0 = v0; asm("");
+        g2->words.w1 = 0; asm("");
+        a2 = t0 << 2; asm("":"=r"(a2):"0"(a2)); a2 = a2 & 0xFFF; asm("");
+        v0 = 0xF4000000; asm("");
+        v0 = a2 | v0; asm("");
+        v1 = v1 | v0; asm("");
+        g3->words.w0 = v1; asm("");
+        v1 = a1 << 1; asm("":"=r"(v1):"0"(v1)); v1 = v1 & 0xFFF; v1 = v1 << 12; asm("");
+        asm("":"=r"(t0):"0"(t0)); t0 = t0 - 1; asm("":"=r"(t0):"0"(t0)); t0 = t0 + a3; asm("");
+        a3 = t0 << 2; asm("":"=r"(a3):"0"(a3)); a3 = a3 & 0xFFF; asm("");
+        v0 = 0x07000000; asm("");
+        v0 = a3 | v0; asm("");
+        v1 = v1 | v0; asm("");
+        v0 = 0xE7000000; asm("");
+        g3->words.w1 = v1; asm("");
+        g4->words.w0 = v0; asm("");
+        v0 = 0xF5800000; asm("");
+        a0 = a0 | v0; asm("");
+        v1 = t1 << 14; asm("");
+        v0 = 0xF2000000; asm("");
+        a2 = a2 | v0; asm("");
+        v1 = v1 | a2; asm("");
+        a1 = a1 << 2; asm("":"=r"(a1):"0"(a1)); a1 = a1 & 0xFFF; a1 = a1 << 12; a1 = a1 | a3; asm("");
+        g4->words.w1 = 0; asm("");
+        g5->words.w0 = a0; asm("");
+        g5->words.w1 = k; asm("");
+        g6->words.w0 = v1; asm("");
+        g6->words.w1 = a1; asm("");
+        g7->words.w0 = (_SHIFTL(G_TEXRECT, 24, 8) | _SHIFTL(GBI_MAX((s16)(x2), 0), 12, 12) | _SHIFTL(GBI_MAX((s16)(y2), 0), 0, 12));
+        g7->words.w1 = (_SHIFTL(GBI_MAX((s16)(x4), 0), 12, 12) | _SHIFTL(GBI_MAX((s16)(y4), 0), 0, 12));
+        gImmp1(g8, G_RDPHALF_1,
+               (_SHIFTL(((t1 << 5) - (((s16)(x4) < 0) ? (((s16)(dsdx) < 0) ? (GBI_MAX((((s16)(x4) * (s16)(dsdx)) >> 7), 0)) : (GBI_MIN((((s16)(x4) * (s16)(dsdx)) >> 7), 0))) : 0)), 16, 16) |
+                _SHIFTL(((t0 << 5) - (((y4) < 0) ? (((s16)(dtdy) < 0) ? (GBI_MAX((((s16)(y4) * (s16)(dtdy)) >> 7), 0)) : (GBI_MIN((((s16)(y4) * (s16)(dtdy)) >> 7), 0))) : 0)), 0, 16)));
+        gImmp1(g++, G_RDPHALF_2, (_SHIFTL((dsdx), 16, 16) | _SHIFTL((dtdy), 0, 16)));
+        }
+    }
+    *gp = g;
+}
 
 // clang-format off
 __asm__(".section .rodata\n.align 2\n.globl D_800C22C0\nD_800C22C0:\n.asciz \"@???%s\"\n.align 2\n.section .text\n");
