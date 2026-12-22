@@ -2414,4 +2414,179 @@ void hud_draw_score(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...) {
     gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0xFF, 0xFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", text_draw);
+extern s32 td_mode[] __asm__("D_800E9520");
+static inline u8 td_hex(u8 c) {
+    if ((u8)(c - '0') < 10) {
+        return c - '0';
+    }
+    if ((u8)(c - 'a') < 6) {
+        return c - 'a' + 10;
+    }
+    if ((u8)(c - 'A') < 6) {
+        return c - 'A' + 10;
+    }
+    return 0;
+}
+void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...) {
+    s8 raw[304];
+    s8 txt[256];
+    Gfx *g;
+    s32 n;
+    register s32 i asm("$18");
+    s32 j;
+    s32 k;
+    register s32 end asm("$21");
+    s32 len;
+    s32 cy;
+    register s32 xo asm("$20");
+    s8 *src;
+    s8 *dst;
+    s8 c;
+    s8 ch;
+    s32 i3;
+    f32 x0;
+    f32 lineH;
+    register s32 w asm("$20");
+    f32 f;
+    u8 r, gg, b;
+    u8 col;
+    u8 wavy;
+
+    i = 0;
+    col = 1;
+    wavy = 1;
+    if (wave == 0.0f) {
+        wavy = 0;
+    }
+    {
+        register u32 t0 asm("$8"); register u32 a3 asm("$7"); register s8 *a0 asm("$4"); register s8 *a1 asm("$5"); register s32 *a2 asm("$6"); register u32 *v1 asm("$3");
+        t0 = 0xFCFF9BFF; a3 = 0xFF360000; asm volatile(""::"r"(t0),"r"(a3));
+        asm volatile(""::"r"(gp));
+        a3 |= 0xFF7F; asm volatile(""::"r"(a3));
+        a0 = raw; asm volatile(""::"r"(a0)); v1 = (u32 *)*gp; a1 = fmt; a2 = (s32 *)(&fmt + 1);
+        g = (Gfx *)(v1 + 2); v1[0] = t0; v1[1] = a3;
+        n = str_format_number(a0, a1, a2);
+    }
+    if (n >= 0) {
+        {
+        register s8 *sr asm("$4"); register s32 kat asm("$16"); register u8 *kd asm("$15"); register s32 k1 asm("$14"); register s8 *r1 asm("$7"); register s32 ki asm("$13"); register s8 *r2 asm("$9"); register s32 km asm("$12"); register s32 kk asm("$11"); register s32 kq asm("$10");
+        kat = '@'; kd = (u8 *)&td_mode[0]; k1 = 1; asm volatile(""); r1 = raw + 1; ki = 'i'; r2 = raw + 2; km = 'm'; asm volatile(""); kk = 75; asm("":"=r"(kk):"0"(kk)); kq = '?';
+        asm volatile("");
+        sr = raw;
+        j = 0;
+        do {
+            ch = *sr;
+            if (ch != kat) {
+    if (*(u8 *)((u8 *)D_800AF148 + 0x5B0) != 0 && *(s32 *)kd != k1 && (ch == 'J' || ch == 'j') &&
+                           r1[i] == ki && r2[i] == km) {
+                    txt[j++] = kk;
+                    sr++;
+                    i++;
+                } else {
+                    txt[j++] = *sr++;
+                    i++;
+                }
+            } else {
+                if (r1[i] == kq) {
+                    col = 0;
+                    sr += 4;
+                    i += 4;
+                } else if (r1[i] == ch) {
+                    txt[j++] = ch;
+                    sr += 2;
+                    i += 2;
+                } else {
+                    sr += 4;
+                    i += 4;
+                }
+            }
+        } while (i <= n);
+        }
+    }
+    len = strlen(txt);
+    if (col) {
+        gDPWord(g++, 0xFB000000, 0xFFFF00FF);
+    }
+    lineH = (f32)((f64)(scale * 22.0f) * 1.2);
+    cy = y;
+    i = 0;
+    k = 0;
+    if (txt[0] != 0) {
+        do {
+            end = (s32)((f32)i + 16.0f / scale);
+            if (len < end) {
+                end = len;
+            } else {
+                if (i < end) {
+                    register s8 *tp asm("$3");
+                    tp = (s8 *)(end + (s32)txt);
+                    do {
+                        if (*tp == ' ') goto wd;
+                        end--;
+                        tp--;
+                    } while (i < end);
+                }
+                if (txt[end] != ' ') {
+                    end = (s32)((f32)i + 16.0f / scale);
+                }
+            }
+            wd:
+            if (x & 0x8000) {
+                x0 = 0.0f;
+                { register s32 m8 asm("$2"); m8 = -0x8000; asm(""::"r"(m8)); xo = x + m8; }
+                if (i < end) { j = i; do {
+                    x0 += font_char_width(txt[j]) * scale;
+                    j++;
+                } while (j < end); }
+                x0 = (320.0f - x0) / 2.0f - 160.0f + (f32)xo;
+            } else {
+                x0 = (f32)x;
+            }
+            if (i < end) { i3 = i * 3; asm("":"=r"(i3):"0"(i3)); do {
+                if (raw[k] != '@') {
+                    w = font_char_width(txt[i]);
+                    if (wavy) {
+                        f = (f32)((s16 *)&D_800A85B4)[(u32)(i3 + txt[0] + *(u32 *)((u8 *)D_800AF154 + 0x25C)) % 22] * 0.018f *
+                            wave;
+                        font_draw_glyph(&g, txt[i], (s32)(x0 - (f32)(22 - w) * 0.5f * scale),
+                                        (s32)((f32)cy - f * scale * 2.0f), ({ asm("":"=f"(f):"0"(f)); f * scale + scale; }));
+                    } else {
+                        font_draw_glyph(&g, txt[i], (s32)(x0 - (f32)(22 - w) * 0.5f * scale), cy, scale);
+                    }
+                    i3 += 3;
+                    x0 += w * scale;
+                    asm volatile(""::"f"(x0));
+                    i++;
+                } else {
+                    k++;
+                    c = raw[k];
+                    if (c == '?') {
+                        k += 3;
+                        continue;
+                    }
+                    if (c != '@') {
+                        k++;
+                        r = td_hex(c) * 0x11;
+                        gg = td_hex(raw[k++]) * 0x11;
+                        b = td_hex(raw[k++]) * 0x11;
+                        gDPWord(g++, 0xFB000000, (r << 24) | (gg << 16) | (b << 8) | 0xFF);
+                        continue;
+                    }
+                }
+                k++;
+            } while (i < end); }
+            i = end;
+            k++;
+            if (txt[i] == ' ') {
+                i++;
+                k++;
+            }
+            cy = (s32)((f32)cy + lineH);
+        } while (txt[i] != 0);
+    }
+    if (col) {
+        gDPWord(g++, 0xFB000000, 0xFFFFFFFF);
+    }
+    gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
+    *gp = g;
+}
