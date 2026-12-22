@@ -333,7 +333,118 @@ void projectile_spawn_spark(u8 **o, s16 w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_update);
+typedef struct {
+    f32 x, y, z;
+} PuV;
+#define PU_SPAWN ((u8 * (*)(u32, s32, PuV *, f32, PuV *, s32)) obj_spawn)
+void projectile_update(f32 *from, f32 *dir, u8 **tgt, s16 w) {
+    PuV pos;
+    PuV step;
+    PuV n;
+    PuV r;
+    PuV sp;
+    s32 cnt;
+    s32 i;
+    s32 k;
+    f32 dist;
+    f32 dx;
+    f32 dz;
+    u8 *o;
+
+    step = *(PuV *)dir;
+    vec3_normalize(&step);
+    n = step;
+    step.x *= 8.0f;
+    step.y *= 8.0f;
+    step.z *= 8.0f;
+    step.x += rand_signed_float() * 0.4f;
+    step.y += rand_signed_float() * 0.4f;
+    i = 0;
+    step.z += rand_signed_float() * 0.4f;
+    pos = *(PuV *)from;
+    cnt = 5; asm(""::"r"(from),"r"(from),"r"(from));
+    if (tgt != NULL) {
+        cnt = 10;
+    }
+    for (cnt++; cnt > 0;) {
+        i++;
+        if (tgt != NULL) {
+            dx = pos.x - *(f32 *)(*tgt + 0x70);
+            dz = pos.z - *(f32 *)(*tgt + 0x78);
+            if (__builtin_fabs(dx * dx + dz * dz) < 36.0) {
+                projectile_spawn_spark(tgt, w);
+                dist = i * 8.0f;
+                if (!(D_800A8591++ & 1)) {
+                    sp.x = from[0];
+                sp.y = from[1];
+                sp.z = from[2];
+                    o = PU_SPAWN(0x0820049C, 5, &sp, 1.0f, NULL, 0);
+                    mtxf_look_dir(o + 4, &step);
+                        *(f32 *)(o + 0x24) *= 2.0f * dist;
+                    *(f32 *)(o + 0x28) *= 2.0f * dist;
+                    *(f32 *)(o + 0x2C) *= 2.0f * dist;
+                }
+                return;
+            }
+        }
+        if (((u8 (*)(PuV *, f32, s32, s16 *, s32, s32))collision_move_sphere)(&pos, 4.0f, 1, &w, 1, 2)) {
+            n.x = -n.x;
+            n.y = -n.y;
+            n.z = -n.z;
+            for (k = 0; k < 6; k++) {
+                asm("");
+                r = n;
+                r.x += rand_signed_float() * 0.8f;
+                r.y += rand_signed_float() + 0.5f;
+                r.z += rand_signed_float() * 0.8f;
+                PU_SPAWN(0x092D0405, 10, &pos, 0.5f, &r, 0);
+            }
+            switch (++D_800A8592) {
+            case 0:
+                sfx_play_3d(&D_800D3720, 0x67, 0x7F, 0x64, &D_800E9BD0, &pos.x, 0, 4);
+                break;
+            case 1:
+                sfx_play_3d(&D_800D3720, 0x68, 0x7F, 0x64, &D_800E9BD0, &pos.x, 0, 4);
+                break;
+            case 2:
+                sfx_play_3d(&D_800D3720, 0x69, 0x7F, 0x64, &D_800E9BD0, &pos.x, 0, 4);
+                D_800A8592 = 0;
+                break;
+            }
+            dist = i * 8.0f;
+            if (!(D_800A8591++ & 1)) {
+                sp.x = from[0];
+                sp.y = from[1];
+                sp.z = from[2];
+                o = PU_SPAWN(0x0820049C, 5, &sp, 1.0f, NULL, 0);
+                mtxf_look_dir(o + 4, &step);
+                *(f32 *)(o + 0x24) *= 2.0f * dist;
+                *(f32 *)(o + 0x28) *= 2.0f * dist;
+                *(f32 *)(o + 0x2C) *= 2.0f * dist;
+            }
+            return;
+        }
+        cnt--;
+        pos.x += step.x;
+        pos.y += step.y;
+        pos.z += step.z;
+    }
+    { register s32 v asm("$3"); { register f32 a asm("$f6"); register f32 b asm("$f4"); register f32 c asm("$f2"); register f32 t asm("$f0");  register s32 j asm("$2");
+    a = pos.x; t = step.x; b = pos.y; a -= t; t = step.y; c = pos.z; b -= t; t = step.z; 
+    v = D_800A8591;  c -= t; j = v + 1; D_800A8591 = j;  pos.z = c;  c = 8.0f; asm(""); j = i - 1; v &= 1; asm("":"=r"(v):"0"(v));  pos.x = a; asm(""); t = (f32)j;  pos.y = b;  dist = t * c; }
+    if (!v) {
+        sp.x = from[0];
+                sp.y = from[1];
+                sp.z = from[2];
+        asm("":"=r"(v):"0"(v));
+        o = PU_SPAWN(0x0828049C, 0x14, &sp, 1.0f, NULL, 0);
+        *(s16 *)(o + 0x54) = 0xF;
+        mtxf_look_dir(o + 4, &step);
+        *(f32 *)(o + 0x24) *= 2.0f * dist;
+        *(f32 *)(o + 0x28) *= 2.0f * dist;
+        *(f32 *)(o + 0x2C) *= 2.0f * dist;
+    } }
+}
 
 typedef struct {
     s32 kind;
