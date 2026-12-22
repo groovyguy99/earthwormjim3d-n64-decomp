@@ -514,7 +514,92 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn_gibs);
+typedef struct { f32 v[3]; } OsgV;
+typedef struct { u8 n; u8 p1; s16 x; s16 y; s16 z; f32 scale; u8 pC[8]; u8 *verts; } OsgEnt;
+typedef struct { OsgEnt *ents; u8 p4[0x5C]; } OsgModel;
+typedef struct { u16 count; u8 p2[0x5E]; } OsgCount;
+extern OsgModel osg_models[] __asm__("D_800BD308");
+extern OsgCount osg_counts[] __asm__("D_800BD2D0");
+void obj_spawn_gibs(u8 **arg0, u32 type) {
+    f32 v[3];
+    f32 dir[3];
+    u8 *o;
+    register s32 anim asm("$16");
+    s32 m;
+    OsgEnt *e;
+    u8 *verts; u8 *vb;
+    f32 scale;
+    f32 f;
+    s32 i;
+    u16 cnt;
+
+    o = *arg0;
+    anim = *(u16 *)(o + 0x13A);
+    m = *(u16 *)(*(u8 **)(o + 0xD8) + 0x1122);
+    {
+    register OsgEnt *q asm("$3"); register s32 k asm("$2"); register u32 h asm("$3"); register u32 l asm("$2");
+    q = osg_models[m].ents; 
+    k = anim * 24; e = (OsgEnt *)(k + (s32)q);
+    verts = e->verts; 
+    h = *(u16 *)(o + 0x13C); 
+    if (verts == NULL) {
+        return;
+    }
+    l = e->n;
+    if (h >= l) {
+        return;
+    }
+    }
+    cnt = osg_counts[m].count;
+    scale = e->scale;
+    *(OsgV *)dir = *(OsgV *)(o + 0x70);
+    dir[0] -= D_800AF148[12];
+    { register f32 a asm("$f2"); register f32 c asm("$f0"); a = dir[1]; c = D_800AF148[13]; a = a - c; dir[1] = a; }
+    dir[2] -= D_800AF148[14];
+    vb = verts + cnt * anim * 3;
+    ((void (*)(f32 *))vec3_normalize)(dir);
+    for (i = 0; i < 50; i++) {
+        {
+        register u8 * p asm("$5");register s32 k asm("$3");register s32 c asm("$4");register OsgEnt * q asm("$2");register OsgEnt * q3 asm("$3");
+        p = (u8 *)((u16)(((s32 (*)(void))rand)() % osg_counts[m].count) * 3 + (s32)vb);
+        q = osg_models[m].ents; asm(""); c = p[0]; asm(""); k = anim << 1; k = k + anim; k = k << 3; asm(""); q = (OsgEnt *)(k + (s32)q); v[0] = ((f32)c - (f32)q->x) * scale; asm("");
+        q = osg_models[m].ents; asm(""); c = p[1]; asm(""); q = (OsgEnt *)(k + (s32)q); v[1] = ((f32)c - (f32)q->y) * scale; asm("");
+        q = osg_models[m].ents; asm(""); c = p[2]; asm(""); q3 = (OsgEnt *)(k + (s32)q); v[2] = ((f32)c - (f32)q3->z) * scale; asm("");
+        }
+        f = (((s32 (*)(void))rand)() % 255) / 125.0f;
+        ((void (*)(f32 *, u8 *, f32 *))mtx_mul_vec3)(v, *arg0 + 0x40, v);
+        if (f < 0.2f) {
+            f = 0.2f;
+        }
+        if (f > 1.5f) {
+            f = 1.5f;
+        }
+        asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");
+        switch (type) {
+        case 0:
+            if (((s32 (*)(void))rand_byte)() & 3) {
+                ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x04440809, (((s32 (*)(void))rand_byte)() & 0x1F) + 20, v, f * 0.8f, 0, 0);
+            } else {
+                ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x08AD0510, 20, v, rand_signed_float() * 0.5f + 1.5f, 0, 0);
+            }
+            break;
+        case 1:
+            break;
+        case 2:
+            dir[0] = rand_signed_float() * 0.3f;
+            dir[2] = rand_signed_float() * 0.3f;
+            dir[1] = -0.4f;
+            ((void *(*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0x2D0015, (((s32 (*)(void))rand_byte)() & 0x1F) + 20, v, f * 0.8f, dir, 0);
+            break;
+        case 3:
+            ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0xB40409, (((s32 (*)(void))rand_byte)() & 0x1F) + 20, v, f * 0.8f, 0, 0);
+            break;
+        case 4:
+            ((void *(*)(s32, s32, f32 *, f32, f32 *, s32))obj_spawn)(0xA40819, (((s32 (*)(void))rand_byte)() & 0x1F) + 20, v, f * 1.2f, dir, 0);
+            break;
+        }
+    }
+}
 
 #define OCS_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
