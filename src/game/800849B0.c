@@ -196,8 +196,6 @@ extern s32 D_800AFFF4;
 extern M2C_UNK D_800B0230;
 extern M2C_UNK D_800B0410;
 extern M2C_UNK D_800BD304;
-extern s32 D_800C3804;
-extern s8 D_800C3808;
 extern M2C_UNK D_800C3900;
 extern M2C_UNK D_800C3910;
 extern M2C_UNK D_800C6DE0;
@@ -382,7 +380,125 @@ void idle_thread_main(s32 arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", debug_menu_update);
+typedef struct {
+    char s[21];
+} Dmu21 __attribute__((aligned(4)));
+typedef struct {
+    char s[5];
+} Dmu5 __attribute__((aligned(4)));
+typedef struct {
+    char name[0x19];
+    s8 key;
+    u8 pad1A[2];
+    u32 type;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+    s32 e;
+} DmuItem;
+typedef struct DmuMenu {
+    u32 count;
+    char title[0x1C];
+    DmuItem *items;
+    struct DmuMenu *parent;
+} DmuMenu;
+#define DM_S(k) (((char **)&D_800A5FE0)[(k) * 6 + D_800D2794])
+extern char *DmT[][12] __asm__("D_800A6FF0");
+typedef struct { s32 v; s32 pad[25]; } DmL;
+extern DmL DmLT[] __asm__("D_800A8A04");
+void debug_menu_update(void)
+{
+  s32 lv;
+  s32 cnt;
+  s32 rem;
+  s32 j;
+  s32 more;
+  DmuMenu *m;
+  u8 *p;
+  if (D_800AF161 != 0)
+  {
+    debug_menu_create(&D_800D9C7C, "main menu", 5, "level menus", 1, 3, "levels menu", 1, "hub", 1, 2, &debug_next_level, 0, 0, 0, "game progress", 1, 2, &debug_menu_close, 0, 0, 0, "tools menu", 1, 3, "tools menu", 5, "audio tools", 1, 3, "audio tools", 8, "music", 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, "sfx", 1, 1, ((u8 *) (&D_800D3C1D)) - 1, &debug_give_health, 0, 0, 0, "no dsp", 1, 2, &debug_toggle_fps, 0, 0, 0, "small room dsp", 1, 2, &debug_toggle_fps, 1, 0, 0, "big room dsp", 1, 2, &debug_toggle_fps, 2, 0, 0, "chorus dsp", 1, 2, &debug_toggle_fps, 3, 0, 0, "flange dsp", 1, 2, &debug_toggle_fps, 4, 0, 0, "echo dsp", 1, 2, &debug_toggle_fps, 5, 0, 0, "music volumes", 1, 3, "music volumes", 4, "volumes 0-2", 1, 3, "music volumes", 5, "  level 0    ", 1, 2, &debug_set_speed, 0, 0, 0, "  level 0.5  ", 1, 2, &debug_set_speed, 5, 0, 0, "  level 1    ", 1, 2, &debug_set_speed, 0xA, 0, 0, "  level 1.5  ", 1, 2, &debug_set_speed, 0xF, 0, 0, "  level 2    ", 1, 2, &debug_set_speed, 0x14, 0, 0, "volumes 2.5-4.5", 1, 3, "music volumes", 5, "  level 2.5  ", 1, 2, &debug_set_speed, 0x19, 0, 0, "  level 3    ", 1, 2, &debug_set_speed, 0x1E, 0, 0, "  level 3.5  ", 1, 2, &debug_set_speed, 0x23, 0, 0, "  level 4    ", 1, 2, &debug_set_speed, 0x28, 0, 0, "  level 4.5  ", 1, 2, &debug_set_speed, 0x2D, 0, 0, "volumes 5-7  ", 1, 3, "music volumes", 5, "  level 5    ", 1, 2, &debug_set_speed, 0x32, 0, 0, "  level 5.5  ", 1, 2, &debug_set_speed, 0x37, 0, 0, "  level 6    ", 1, 2, &debug_set_speed, 0x3C, 0, 0, "  level 6.5  ", 1, 2, &debug_set_speed, 0x41, 0, 0, "  level 7    ", 1, 2, &debug_set_speed, 0x46, 0, 0, "volumes 7.5-10", 1, 3, "music volumes", 6, "  level 7.5  ", 1, 2, &debug_set_speed, 0x4B, 0, 0, "  level 8    ", 1, 2, &debug_set_speed, 0x50, 0, 0, "  level 8.5  ", 1, 2, &debug_set_speed, 0x55, 0, 0, "  level 9    ", 1, 2, &debug_set_speed, 0x5A, 0, 0, "  level 9.5  ", 1, 2, &debug_set_speed, 0x5F, 0, 0, "  level 10   ", 1, 2, &debug_set_speed, 0x64, 0, 0, "video tools", 1, 3, "video tools", 3, "gamma", 1, 1, &D_800AF15F, 0, 0, 0, 0, "aliasing", 1, 1, &D_800A6834, 0, 0, 0, 0, "dithering", 1, 1, &D_800AF15E, 0, 0, 0, 0, "debug tools", 1, 3, "VERSION B 01 51 N64", 5, "realcam", 1, 1, &D_800E9CB0, 0, 0, 0, 0, "timer", 1, 1, &D_800AF15B, 0, 0, 0, 0, "fps", 1, 1, &D_800AF158, 0, 0, 0, 0, "heap monitor", 1, 1, &D_800AF160, 0, 0, 0, 0, "compensate", 1, 1, &D_800AF15C, 0, 0, 0, 0, "qa tools", 1, 3, "qa tools", 2, "freezeframe", 1, 1, &D_800AF15A, 0, 0, 0, 0, "coords", 1, 1, &D_800AF159, 0, 0, 0, 0, "cheats", 1, 3, "cheats", 8, "health", 1, 1, &D_800E022E, 0, 0, 0, 0, "lives", 1, 1, ((u8 *) (&D_800E022E)) + 1, 0, 0, 0, 0, "ammo", 1, 1, ((u8 *) (&D_800E022E)) - 2, 0, 0, 0, 0, "guns", 1, 1, ((u8 *) (&D_800E022E)) - 1, 0, 0, 0, 0, "20 extra marbles", 1, 2, &debug_set_checkpoint, 0, 0, 0, "collect an udder", 1, 2, &debug_toggle_rumble, 0, 0, 0, "brain cut-scene", 1, 1, ((u8 *) (&D_800E022E)) + 4, 0, 0, 0, 0, "kill boss", 1, 2, &debug_fire_weapon, 0, 0, 0, "disable menu", 1, 2, &debug_menu_back, 0, 0, 0);
+  }
+  else
+  {
+    debug_menu_create(&D_800D9C7C, ((char **) (&D_800A5FE0))[(0 * 6) + D_800D2794], 5, ((char **) (&D_800A5FE0))[(1 * 6) + D_800D2794], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(2 * 6) + D_800D2794], 1, 3, ((char **) (&D_800A5FE0))[(48 * 6) + D_800D2794], 2, ((char **) (&D_800A5FE0))[(5 * 6) + D_800D2794], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + D_800D2794], 1, 2, &debug_prev_level, 0, 0, 0, ((char **) (&D_800A5FE0))[(3 * 6) + D_800D2794], 1, 3, ((char **) (&D_800A5FE0))[(4 * 6) + D_800D2794], 2, ((char **) (&D_800A5FE0))[(5 * 6) + D_800D2794], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + D_800D2794], 1, 2, &debug_stop_sound, 0, 0, 0, ((char **) (&D_800A5FE0))[(7 * 6) + D_800D2794], 1, 2, &debug_menu_close, 0, 0, 0, ((char **) (&D_800A5FE0))[(8 * 6) + D_800D2794], 1, 3, ((char **) (&D_800A5FE0))[(9 * 6) + D_800D2794], 2, ((char **) (&D_800A5FE0))[(10 * 6) + D_800D2794], 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, ((char **) (&D_800A5FE0))[(11 * 6) + D_800D2794], 1, 1, &D_800AF147, &debug_nop, 0, 0, 0);
+  }
+  if (D_800AF161 != 0)
+  {
+    lv = 0;
+    while (DmLT[lv].v != 0)
+    {
+      lv++;
+    }
+
+    m = (DmuMenu *) ((DmuMenu *) D_800D9C84)->items->a;
+    rem = lv;
+    lv = 0;
+    while (rem > 0)
+    {
+      cnt = rem;
+      if (rem >= 6)
+      {
+        cnt = 5;
+      }
+      rem -= cnt;
+      more = rem != 0;
+      m->count = cnt + more;
+      *((Dmu21 *) m->title) = *((Dmu21 *) "   choose a level   ");
+      m->items = ((void *(*)(s32)) heap_reserve)(m->count * 0x34);
+      if (cnt > 0)
+      {
+        { s32 k; k = lv * 2; asm("":"=r"(k):"0"(k)); k = (k + lv) * 4; k = (k + lv) * 8; p = (u8 *)(k + (s32)&D_800A8A44); }
+        j = more * 0x34;
+        do
+        {
+          switch (D_800D2794)
+          {
+            case 0:
+              strcpy(((char *) m->items) + j, DmT[*p][0]);
+              break;
+
+            case 1:
+              strcpy(((char *) m->items) + j, DmT[*p][2]);
+              break;
+
+            case 2:
+              strcpy(((char *) m->items) + j, DmT[*p][4]);
+              break;
+
+            case 5:
+              strcpy(((char *) m->items) + j, DmT[*p][10]);
+              break;
+
+          }
+
+          ((DmuItem *) (j + (s32) m->items))->type = 2;
+          ((DmuItem *) (j + (s32) m->items))->key = 1;
+          ((DmuItem *) (j + (s32) m->items))->b = (s32) (&debug_next_level);
+          ((DmuItem *) (j + (s32) m->items))->c = lv;
+          cnt--;
+          ((DmuItem *) (j + (s32) m->items))->d = 0;
+          p += 0x68;
+          lv++;
+          ((DmuItem *) (j + (s32) m->items))->e = 0;
+          j += 0x34;
+        }
+        while (cnt > 0);
+      }
+      if (rem > 0)
+      {
+        *((Dmu5 *) m->items->name) = *((Dmu5 *) "next");
+        m->items->type = 3;
+        m->items->key = 1;
+        m->items->a = (s32) ((void *(*)(s32)) heap_reserve)(0x28);
+        ((DmuMenu *) m->items->a)->parent = m;
+        m = (DmuMenu *) m->items->a;
+      }
+    }
+
+  }
+}
 
 inline s32 return_zero(void) {
     u8 pad[16];
@@ -390,9 +506,7 @@ inline s32 return_zero(void) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3804);
 
-INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3808);
 
 typedef struct {
     s32 b[0x10];
