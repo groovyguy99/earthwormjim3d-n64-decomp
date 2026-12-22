@@ -1406,7 +1406,131 @@ void level_table_load_entry(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_mesh_build);
+typedef struct {
+    s16 x, y, z;
+} LmbV;
+#define fabs __builtin_fabs
+#define LMB_MAX(a, b) ((a) < (b) ? (b) : (a))
+#define LMBS(o) (*(s16 *)(obj + (o)))
+void level_mesh_build(void *obj_, s32 a1, s32 a2, void *mtx_) {
+    u8 *obj = obj_;
+    s32 mtx = (s32)mtx_;
+    s16 v[3];
+    f32 p[3];
+    u8 *m;
+    u8 *g;
+    u8 *par;
+    u32 w;
+    s32 i;
+    register s32 n asm("$4");
+    s32 k;
+    u32 hm;
+    u8 any;
+    register f32 len asm("$f8");
+    f32 dx;
+    f32 dz;
+    f32 dy;
+    f32 r;
+    f32 t;
+    s32 pad[2];
+
+#define LMM (*(u8 **)(obj + 4))
+    { u32 z; z = (*(u32 *)(LMM + 0x38) >> 16) > 0xFFF3;  hm = 0xFFFF0000; if (z) {
+        *(u32 *)(LMM + 0x38) &= 0xFFFF;
+        *(s32 *)(LMM + 0x18) += 0x10000;
+    } }
+    asm(""::"r"(hm),"r"(hm),"r"(hm),"r"(hm));
+    if ((*(u32 *)(LMM + 0x38) & 0xFFFF) > 0xFFF3) {
+        *(u32 *)(LMM + 0x38) &= hm;
+        *(s32 *)(LMM + 0x18) += 1;
+    }
+    if (((*(u32 *)(LMM + 0x3C) & hm) >> 16) > 0xFFF3) {
+        *(u32 *)(LMM + 0x3C) &= 0xFFFF;
+        *(s32 *)(LMM + 0x1C) += 0x10000;
+    }
+    g = *(u8 **)(obj + 8);
+    for (i = 0; i < (*(u16 *)g & 0x3FF); i++) {
+        mtx_mul_vec3s(v, mtx, *(s32 *)(g + 0xC) + i * 0x10);
+        if (i == 0) {
+            *(LmbV *)(obj + 0xB0) = *(LmbV *)v;
+            *(LmbV *)(obj + 0xB6) = *(LmbV *)v;
+        } else {
+            if (v[0] < LMBS(0xB0)) {
+                LMBS(0xB0) = v[0];
+            }
+            if (v[1] < LMBS(0xB2)) {
+                LMBS(0xB2) = v[1];
+            }
+            if (v[2] < LMBS(0xB4)) {
+                LMBS(0xB4) = v[2];
+            }
+            if (LMBS(0xB6) < v[0]) {
+                LMBS(0xB6) = v[0];
+            }
+            if (LMBS(0xB8) < v[1]) {
+                LMBS(0xB8) = v[1];
+            }
+            if (LMBS(0xBA) < v[2]) {
+                LMBS(0xBA) = v[2];
+            }
+        }
+    }
+    p[0] = mtx_get_elem_f(*(u8 **)(obj + 4), 0);
+    p[1] = mtx_get_elem_f(*(u8 **)(obj + 4), 1);
+    p[2] = mtx_get_elem_f(*(u8 **)(obj + 4), 2);
+    { f32 l2 = sqrtf(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); asm("":"=f"(l2):"0"(l2)); len = l2; }
+    if (len == 0.0f) {
+        len = 1.0f;
+    }
+    *(f32 *)(obj + 0x20) = len;
+    if (*(u8 **)(obj + 0x10) != NULL) {
+        mtx_mul_vec3(p, obj + 0x70, *(u8 **)(obj + 0x10) + 0xBC);
+    } else {
+        p[0] = *(f32 *)(obj + 0xA0);
+        p[1] = *(f32 *)(obj + 0xA4);
+        p[2] = *(f32 *)(obj + 0xA8);
+    }
+    { f32 d1; d1 = fabs(LMBS(0xB0) - p[0]);
+    if (d1 < fabs(LMBS(0xB6) - p[0])) {
+        d1 = fabs(LMBS(0xB6) - p[0]);
+    }
+    dz = fabs(LMBS(0xB4) - p[2]);
+    if (dz < fabs(LMBS(0xBA) - p[2])) {
+        dz = fabs(LMBS(0xBA) - p[2]);
+    }
+    *(f32 *)(obj + 0x24) = __builtin_fsqrt(d1 * d1 + dz * dz); }
+    if (*(u8 **)(obj + 0x10) != NULL) {
+        { u8 *q = *(u8 **)(obj + 0x10); n = q[0xCD]; asm("":"=r"(n):"0"(n)); any = 0; for (i = 0; i < n; i++) { asm("":"=r"(par):"0"(q)); 
+            if (*(f32 *)(*(u8 **)(par + 0x98) + i * 0x38 + 0x14) != 0.0f) {
+                any = 1;
+                i = par[0xCD];
+            }
+        } }
+        if (*(u8 **)(obj + 0x10) != NULL) if (any) {
+            dx = LMB_MAX(fabs(p[0] - LMBS(0xB0)), fabs(p[0] - LMBS(0xB6)));
+            dy = LMB_MAX(fabs(p[1] - LMBS(0xB2)), fabs(p[1] - LMBS(0xB8)));
+            dz = LMB_MAX(fabs(p[2] - LMBS(0xB4)), fabs(p[2] - LMBS(0xBA)));
+            asm(""::"f"(dx),"f"(dx));
+            r = __builtin_fsqrt(dx * dx + dy * dy + dz * dz);
+            t = p[0] - r;
+            k = t < 0.0f ? 0 : t;
+            LMBS(0xB0) = k;
+            t = p[2] - r;
+            k = t < 0.0f ? 0 : t;
+            LMBS(0xB4) = k;
+            LMBS(0xB6) = p[0] + r;
+            LMBS(0xBA) = p[2] + r;
+            LMBS(0xB2) = p[1] - r;
+            LMBS(0xB8) = p[1] + r;
+        }
+    }
+    LMBS(0xBC) = LMBS(0xB0) - p[0];
+    LMBS(0xBE) = LMBS(0xB2) - p[1];
+    LMBS(0xC0) = LMBS(0xB4) - p[2];
+    LMBS(0xC2) = LMBS(0xB6) - p[0];
+    LMBS(0xC4) = LMBS(0xB8) - p[1];
+    LMBS(0xC6) = LMBS(0xBA) - p[2];
+}
 
 typedef struct { f32 m[4][4]; } LgiM;
 typedef struct { LgiM *m0; void *m4; s32 f8; u8 fC; } LgiX;
