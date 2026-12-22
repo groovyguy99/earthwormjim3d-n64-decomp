@@ -729,7 +729,133 @@ void gfx_reset_model_mtx(void) {
     D_800A6F00 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", pause_check_controller);
+extern u8 pcc_no_ctrl __asm__("D_800E0D70");
+extern s32 pcc_mode __asm__("D_800E9520");
+extern s32 pcc_maxgfx __asm__("D_800A6FE8");
+extern u8 pcc_boot[] __asm__("D_800A3E00");
+extern u8 pcc_ucode[] __asm__("D_800A3ED0");
+extern u8 pcc_udata[] __asm__("D_800BE5A0");
+extern u8 pcc_stack[] __asm__("D_800EA9D0");
+extern u8 pcc_out[] __asm__("D_800EAE00");
+extern u8 pcc_outend[] __asm__("D_800FE740");
+extern u8 pcc_yield[] __asm__("D_800E77A7");
+extern u8 pcc_mq[] __asm__("D_800E0240");
+extern s16 pcc_msg __asm__("D_800E9918");
+extern u8 pcc_zbuf[] __asm__("D_800D9D20");
+extern u8 pcc_cam[] __asm__("D_800E9AC8");
+extern void *pcc_schedq __asm__("D_800D27A0");
+extern u16 D_800AF142;
+extern u16 D_800AF144;
+extern s32 D_800A6F18;
+extern u16 *D_800D2968;
+extern void *D_800AF154;
+void osWritebackDCache(void *, s32);
+void text_draw();
+s32 osSendMesg(void *, void *, s32);
+typedef struct {
+    u32 type, flags;
+    u8 *ucode_boot;
+    u32 ucode_boot_size;
+    u8 *ucode;
+    u32 ucode_size;
+    u8 *ucode_data;
+    u32 ucode_data_size;
+    u8 *dram_stack;
+    u32 dram_stack_size;
+    u8 *output_buff;
+    u8 *output_buff_size;
+    void *data_ptr;
+    u32 data_size;
+    void *yield_data_ptr;
+    u32 yield_data_size;
+} PccTask;
+typedef struct {
+    void *next;
+    u32 state;
+    u32 flags;
+    void *framebuffer;
+    PccTask list;
+    void *msgQ;
+    s16 *msg;
+} PccScTask;
+typedef struct { u8 p0[0x168]; u16 level; u8 p16A[0xE6]; u32 timer; u8 p254[8]; s32 frames; u8 p260[0x254]; s32 flags; } PccGl;
+void pause_check_controller(void **gp, u32 *start, PccScTask *sc) {
+    PccTask *t = &sc->list;
+    Gfx *g = *gp;
+    s32 n;
+
+    ((PccGl *)D_800AF154)->frames++;
+    if (pcc_no_ctrl != 0) {
+        if (((PccGl *)D_800AF154)->level == 0x15) {
+            if (((PccGl *)D_800AF154)->timer < 0x47) {
+                goto skip;
+            }
+            if ((u32)pcc_mode < 2) {
+                goto draw;
+            }
+            goto skip;
+        } else if (((PccGl *)D_800AF154)->flags & 0x4000) {
+            goto skip;
+        }
+    draw:
+        {
+            Gfx *_g = g++; _g->words.w0 = 0xBA001301; _g->words.w1 = 0;
+        }
+        {
+            Gfx *_g = g++; _g->words.w0 = 0xFC12D225; _g->words.w1 = 0xFFA7FFFF;
+        }
+        {
+            Gfx *_g = g++; _g->words.w0 = 0xB900031D; _g->words.w1 = 0x504AD8;
+        }
+        ((void (*)(void *, f32, f32, s32, s32, char *))text_draw)(&g, 0.8f, 1.0f, 0x80A0, 0xBE, "no controller");
+    }
+skip:
+    {
+        Gfx *_g = g++; _g->words.w0 = 0xE9000000; _g->words.w1 = 0;
+    }
+    {
+        Gfx *_g = g++; _g->words.w0 = 0xB8000000; _g->words.w1 = 0;
+    }
+    n = ((u8 *)g - (u8 *)start) >> 3;
+    if (pcc_maxgfx < n) {
+        pcc_maxgfx = n;
+    }
+    { u8 *a0; s32 a1; register u32 v asm("$2"); register u32 w asm("$3");
+    a0 = pcc_zbuf; asm("":"=r"(a0):"0"(a0));
+    a1 = 0x5DC0; asm("":"=r"(a1):"0"(a1)); asm("");
+    v = 1; asm("");
+    *gp = g; asm("");
+    t->type = v; asm("");
+    v = 2; asm("");
+    w = (u32)pcc_boot; asm("");
+    t->flags = v; asm("");
+    v = (u32)pcc_ucode; asm(""); v -= w; asm(""); t->ucode_boot_size = v; asm("");
+    v = (u32)pcc_ucode; asm(""); t->ucode = (u8 *)v; asm("");
+    v = (u32)pcc_udata; asm(""); t->ucode_data = (u8 *)v; asm("");
+    v = (u32)pcc_out; asm(""); t->output_buff = (u8 *)v; asm("");
+    v = (u32)pcc_outend; asm(""); t->output_buff_size = (u8 *)v; asm("");
+    v = 0x800; asm(""); t->ucode_data_size = v; asm("");
+    v = (u32)pcc_stack; asm(""); t->dram_stack = (u8 *)v; asm("");
+    v = 0x400; asm("");
+    t->data_ptr = start; asm(""); t->ucode_boot = (u8 *)w; asm(""); t->dram_stack_size = v; asm("");
+    w = (u32)g; asm("");
+    v = (u32)pcc_yield; asm("");
+    { s32 ww; s32 hh; s32 bi;
+    ww = D_800AF142; asm(""); hh = D_800AF144; asm(""); v >>= 4; asm(""); bi = D_800A6F18; asm(""); ww = ww * hh; asm("");
+    v <<= 4; asm(""); t->yield_data_ptr = (void *)v; asm(""); v = 0xC00; asm(""); t->yield_data_size = v; asm("");
+    w -= (u32)start; asm(""); w = (s32)w >> 3; asm(""); w <<= 3; asm(""); t->data_size = w; asm("");
+    w = (u32)D_800D2968; asm(""); bi = bi * ww; asm("");
+    v = 0x63; asm(""); sc->flags = v; asm("");
+    v = (u32)pcc_mq; asm("");
+    sc->msgQ = (void *)v; sc->next = 0;
+    { s16 *m = &pcc_msg; *m = 2; sc->msg = m; }
+    sc->framebuffer = (u16 *)w + bi;
+    }
+    osWritebackDCache(a0, a1); }
+    osWritebackDCache(pcc_cam, 0x288);
+    osSendMesg(pcc_schedq, sc, 1);
+    D_800A6F18 ^= 1;
+}
 
 #define GDB_W(a, b)                                                                                                    \
     {                                                                                                                  \
