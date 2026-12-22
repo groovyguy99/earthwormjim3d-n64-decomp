@@ -229,7 +229,133 @@ inline void vec3_dist_xz(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) + (var_fs0 * 8.0f));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_raycast);
+s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
+    Vec3CC d;
+    Vec3CC step;
+    Vec3CC cur;
+    Vec3CC prev;
+    f32 len;
+    u16 n;
+    u16 i;
+    f32 dx, dz, l;
+    u8 h2;
+
+    if (*(s32 *)((u8 *)D_800AF148 + 0xF4) == 2) {
+        camera_collide_point(from, pos);
+        return 1;
+    }
+    d.x = pos->x - from->x;
+    d.y = pos->y - from->y;
+    d.z = pos->z - from->z;
+    len = __builtin_fsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    n = ceil(len / 4.0f);
+    if (n == 0) {
+        if (hit != NULL) {
+            *hit = 1;
+        }
+        return 1;
+    }
+    if (n == 1) {
+        cur = *pos;
+    } else {
+        step.x = d.x / len * 4.0f;
+        step.y = d.y / len * 4.0f;
+        step.z = d.z / len * 4.0f;
+        cur.x = from->x + step.x;
+        cur.y = from->y + step.y;
+        cur.z = from->z + step.z;
+    }
+    prev.x = from->x;
+    prev.y = from->y;
+    prev.z = from->z; asm("");
+    i = 1;
+    while (!(u8)collision_move_sphere(&cur.x, 2.0f, 0, 0, 0, 3) && i <= n) {
+        prev = cur;
+        i++; asm(""::"r"(from)); asm(""::"r"(i),"r"(i),"r"(i));
+        if (i == n) {
+            cur = *pos;
+        } else if (n != 1) {
+            cur.x += step.x;
+            cur.y += step.y;
+            cur.z += step.z;
+        }
+    }
+    if (tgt != NULL) {
+        dx = tgt->x - prev.x;
+        dz = tgt->z - prev.z;
+        l = __builtin_fsqrt(dx * dx + dz * dz);
+        if (l != 0.0f) {
+            dx /= l;
+            dz /= l;
+        }
+        prev.x += dx * 8.0f;
+        prev.z += dz * 8.0f;
+    }
+    if (hit != NULL) {
+        if (i == n + 1) {
+            *hit = 1;
+        } else {
+            *hit = 0;
+            if (retry) {
+                Vec3CC q;
+                Vec3CC dir;
+                f32 s;
+
+                q = *pos;
+                camera_raycast(&q, tgt, NULL, 0, NULL);
+                dx = tgt->x - q.x;
+                dz = tgt->z - q.z;
+                l = __builtin_fsqrt(dx * dx + dz * dz);
+                if (l != 0.0f) {
+                    dx /= l;
+                    dz /= l;
+                }
+                q.x += dx * 8.0f;
+                q.z += dz * 8.0f;
+                s = __builtin_fsqrt((q.x - tgt->x) * (q.x - tgt->x) + (q.y - tgt->y) * (q.y - tgt->y) +
+                                    (q.z - tgt->z) * (q.z - tgt->z));
+                if (s > 15.0f) {
+                    camera_raycast(&q, &prev, &h2, 0, NULL);
+                    if (h2 == 0) {
+                        dir.x = pos->x - tgt->x;
+                        dir.y = pos->y - tgt->y;
+                        dir.z = pos->z - tgt->z;
+                        s = __builtin_fsqrt((prev.x - tgt->x) * (prev.x - tgt->x) +
+                                            (prev.y - tgt->y) * (prev.y - tgt->y) +
+                                            (prev.z - tgt->z) * (prev.z - tgt->z));
+                        ((void (*)(Vec3CC *))vec3_normalize)(&dir);
+                        s = s / 2.0f;
+                        if (s < 15.0f) {
+                            s = 15.0f;
+                        }
+                        dir.x *= s;
+                        dir.y *= s;
+                        dir.z *= s;
+                        q.x = dir.x + tgt->x;
+                        q.y = dir.y + tgt->y;
+                        q.z = dir.z + tgt->z;
+                        camera_raycast(&q, &prev, &h2, 0, NULL);
+                        if (h2 == 0) {
+                            goto snd;
+                        }
+                    }
+                    *pos = q;
+                    return 1;
+                }
+            snd:
+                sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+                goto restore;
+            }
+        }
+    }
+    if (i != 1) {
+        *pos = prev;
+        return 1;
+    }
+restore:
+    *pos = *from;
+    return 0;
+}
 
 inline f32 camera_dist_curve_a(s32 n, u16 mode) {
     f32 d = n * 8.0f + 20.0f;
