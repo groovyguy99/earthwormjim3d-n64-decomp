@@ -709,7 +709,91 @@ INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_layer);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_clouds);
+typedef struct { f32 v[3]; } SdcV;
+typedef struct SdcN { u16 id; u16 pad; struct SdcN *next; } SdcN;
+typedef struct { SdcN *head; u8 p[20]; } SdcC;
+typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; SdcC *cells; } SdcG;
+extern SdcG sdc_g __asm__("D_800E9D9C");
+#define SDC_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
+#define SDC_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
+void sky_draw_clouds(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
+    s32 ids[50];
+    f32 v[3];
+    f32 w[3];
+    f32 inv;
+    s32 x0, z0, x1, z1, gx, gz;
+    s32 n, i, k;
+    SdcN *l;
+    SdcC **cp;
+    u8 *e;
+    u8 *t;
+
+    SDC_MUL8(p[0]);
+    SDC_MUL8(p[1]);
+    SDC_MUL8(p[2]);
+    SDC_MUL8(rad);
+    inv = 1.0f / (f32)(sdc_g.cs * sdc_g.cs2);
+    x0 = p[0] - rad;
+    x0 = x0 * inv;
+    z0 = p[2] - rad;
+    z0 = z0 * inv;
+    x1 = p[0] + rad;
+    x1 = (s32)(x1 * inv) + 1;
+    z1 = p[2] + rad;
+    z1 = (s32)(z1 * inv) + 1;
+    if (x1 > sdc_g.w || z1 > sdc_g.h || x0 < 0 || z0 < 0) {
+    } else {
+        n = 0;
+        for (gx = x0; gx < x1; gx++) {
+            for (gz = z0, cp = &sdc_g.cells; gz < z1; gz++) {
+                { register SdcC *cell asm("a0") = &(*cp)[gx + gz * ((u16 *)cp)[-82]]; l = cell->head; }
+                while (l != NULL) {
+                    { s32 id = l->id; asm("":"=m"(l->id)); e = sdc_g.objs + id * 0xD0; }
+                    t = *(u8 **)(e + 0xC);
+                    if ((t == NULL || !(*(u16 *)(t + 4) & 0x800)) && *(s16 *)(e + 0xB0) <= p[0] + rad && *(s16 *)(e + 0xB4) <= p[2] + rad &&
+                        *(s16 *)(e + 0xB2) <= p[1] + rad && p[0] - rad <= *(s16 *)(e + 0xB6) && p[2] - rad <= *(s16 *)(e + 0xBA) &&
+                        p[1] - rad <= *(s16 *)(e + 0xB8) &&
+                        (*(u16 **)(e + 0x1C) == NULL || (**(u16 **)(e + 0x1C) != 0x31 & **(u16 **)(e + 0x1C) != 0x4E))) {
+                        for (i = 0; i < n; i++) {
+                            if (ids[i] == l->id) {
+                                i = n + 1;
+                            }
+                        }
+                        if (i <= n) {
+                            if (n < 50) {
+                                ids[n++] = l->id;
+                            }
+                        }
+                    }
+                    l = l->next;
+                }
+            }
+        }
+        rad *= rad;
+        for (i = 0; i < n; i++) {
+            e = sdc_g.objs + ids[i] * 0xD0;
+            if ((*(u16 *)(e + 0xC8) & 1) && *(s32 *)(e + 0x18) != 0) {
+                for (k = 0; k < (**(u16 **)(e + 8) & 0x3FF); k++) {
+                    v[0] = *(s16 *)(*(u8 **)(e + 0x18) + k * 16);
+                    v[1] = *(s16 *)(*(u8 **)(e + 0x18) + k * 16 + 2);
+                    v[2] = *(s16 *)(*(u8 **)(e + 0x18) + k * 16 + 4);
+                    *(SdcV *)w = *(SdcV *)v;
+                    v[0] = w[0] * *(f32 *)(e + 0x70) + w[1] * *(f32 *)(e + 0x80) + w[2] * *(f32 *)(e + 0x90) + *(f32 *)(e + 0xA0);
+                    v[1] = w[0] * *(f32 *)(e + 0x74) + w[1] * *(f32 *)(e + 0x84) + w[2] * *(f32 *)(e + 0x94) + *(f32 *)(e + 0xA4);
+                    v[2] = w[0] * *(f32 *)(e + 0x78) + w[1] * *(f32 *)(e + 0x88) + w[2] * *(f32 *)(e + 0x98) + *(f32 *)(e + 0xA8);
+                    if ((v[0] - p[0]) * (v[0] - p[0]) + (v[1] - p[1]) * (v[1] - p[1]) + (v[2] - p[2]) * (v[2] - p[2]) <= rad) {
+                        *(s8 *)(*(u8 **)(e + 0x18) + k * 16 + 0xC) = r;
+                        *(s8 *)(*(u8 **)(e + 0x18) + k * 16 + 0xD) = g;
+                        *(s8 *)(*(u8 **)(e + 0x18) + k * 16 + 0xE) = b;
+                    }
+                }
+            }
+        }
+    }
+    SDC_DIV8(p[0]);
+    SDC_DIV8(p[1]);
+    SDC_DIV8(p[2]);
+}
 
 void weapon_get_ammo_info(V3i *pos, s8 a, s8 b, s8 c, u8 d, f32 e) {
     if (D_800A87EA < 5) {
