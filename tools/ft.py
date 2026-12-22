@@ -14,6 +14,8 @@ CC = f"{ROOT}/tools/compilers/gcc-2.7.2"
 CFL = ("-G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin -I/ewj3d/include -I/ewj3d/src -D_LANGUAGE_C "
        "-D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -DINCLUDE_ASM_USE_MACRO_INC=1 -O2").split()
 
+ROM = open("baserom.z64", "rb").read()
+
 
 def syms():
     c = "/tmp/ft_syms.txt"
@@ -44,7 +46,7 @@ def target(fn):
 def disasm(ws, a0):
     p = tempfile.mktemp()
     open(p, "wb").write(b"".join(struct.pack(">I", w) for w in ws))
-    o = subprocess.run(["mips-linux-gnu-objdump", "-D", "-b", "binary", "-m", "mips:4300", "-EB", "--no-show-raw-insn",
+    o = subprocess.run(["mips-linux-gnu-objdump", "-D", "-z", "-b", "binary", "-m", "mips:4300", "-EB", "--no-show-raw-insn",
                         "-M", "gpr-names=32", f"--adjust-vma={a0:#x}", p], capture_output=True, text=True).stdout
     os.unlink(p)
     return [l.split("\t", 1)[1].replace("\t", " ") for l in o.splitlines() if re.match(r"\s*[0-9a-f]+:\t", l)]
@@ -70,6 +72,8 @@ def elf_func(path, fn, sy, a0):
     wild = set()
     unk = set()
     hi = []
+    rohi = {}
+    tw = TGT[1]
     for s in sh:
         if s[1] in (9, 4) and s[7] == ti:
             es = 8 if s[1] == 9 else 12
@@ -94,6 +98,17 @@ def elf_func(path, fn, sy, a0):
                 elif ty in (5, 6):
                     if nm not in sy or (shn and info & 15 == 3) or nm.startswith("."):
                         wild.add(k)
+                        sx = lambda v: (v & 0xFFFF) - ((v & 0x8000) << 1)
+                        if ty == 5: rohi[r[1] >> 8] = k
+                        op = ws[k] >> 26
+                        if ty == 6 and op in (0x31, 0x35) and 0 < shn < len(sh) and len(ws) == len(tw) and r[1] >> 8 in rohi:
+                            hk = rohi[r[1] >> 8]
+                            oo = ((ws[hk] & 0xFFFF) << 16) + sx(ws[k]) + (val if info & 15 != 3 else 0)
+                            ta = ((tw[hk] & 0xFFFF) << 16) + sx(tw[k])
+                            ln = 8 if op == 0x35 else 4
+                            x = d[sh[shn][4] + oo:sh[shn][4] + oo + ln]
+                            y = ROM[ta - 0x7FFFF400:ta - 0x7FFFF400 + ln]
+                            if tw[hk] >> 26 == 15 and x != y: unk.add(f"RODATA@{k*4:x}:{x.hex()}!={y.hex()}")
                         if not nm.startswith(".") and nm: unk.add(nm)
                         continue
                     if ty == 5:

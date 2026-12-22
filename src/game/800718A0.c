@@ -935,7 +935,106 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_play_at);
+typedef struct {
+    f32 x, y, z;
+} SpaV;
+#define SPA_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+typedef struct {
+    f32 *track;
+    s32 x4;
+    s32 vol;
+    s8 once;
+    u8 pd;
+    s16 range;
+    s32 handle;
+    s32 id;
+    s32 snd;
+    u8 p1C[4];
+    f32 dist;
+    s32 x24;
+} SpaE;
+s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) {
+    SpaV d;
+    SpaV dir;
+    SpaV off;
+    f32 dist;
+    s32 pan;
+    SpaE *e;
+    f32 pf;
+    f32 lg;
+    f32 la;
+
+    if (snd_count_voices_with_id(*(s32 *)(so + 0x1D0)) != 0) {
+        return 0;
+    }
+    if (so[0x4FC] == 0) {
+        return 0;
+    }
+    off.x = *(f32 *)(ref + 0x30);
+    SPA_DIV8(off.x);
+    off.y = *(f32 *)(ref + 0x34);
+    SPA_DIV8(off.y);
+    off.z = *(f32 *)(ref + 0x38);
+    SPA_DIV8(off.z);
+    if (pos != NULL) {
+        if (so[0x4C4] == 1) {
+            d.x = pos[0] + off.x;
+            d.y = pos[1] + off.y;
+            d.z = pos[2] + off.z;
+            dir = d;
+        } else {
+            d.x = pos[0] - ((f32 *)D_800AF148)[0x30 / 4];
+            d.y = pos[1] - ((f32 *)D_800AF148)[0x34 / 4];
+            d.z = pos[2] - ((f32 *)D_800AF148)[0x38 / 4];
+            dir.x = pos[0] + off.x;
+            dir.y = pos[1] + off.y;
+            dir.z = pos[2] + off.z;
+        }
+        dist = __builtin_fsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        if ((f32)(u32)svs_tbl[id].x8 < dist) {
+            return svs_tbl[id].x8;
+        }
+        vec3_normalize((f32 *)&dir);
+        pf = -(dir.x * -D_800E9C10 + dir.z * -D_800E9C30);
+        {
+            s32 t = (f32)vol * (1.0f - dist / (f32)(u32)svs_tbl[id].x8);
+            vol = t & (~t >> 31);
+        }
+        pan = ((pf + 1.0f) / 2.0f) * 255.0f;
+    } else {
+        pan = 0x80;
+    }
+    if (svs_tbl[id].pad[0] != 0) {
+        vol = svs_tbl[id].vol;
+    } else {
+        la = (f32)vol / 127.0f * (f32)svs_tbl[id].vol;
+        vol = la;
+        if (vol == 0) {
+            return 0;
+        }
+        { f32 w = (f32)vol / 14.11f; register f32 u asm("$f0") = w + 1.0f; lg = (f32)log10(u) * 127.0f; asm(""::"f"(lg):"$f2","$f4","$f6","$f8","$f10"); vol = lg; }
+    }
+    e = (SpaE *)(so + 0x1C0);
+    e->handle = snd_play_sfx(svs_tbl[id].snd, vol, pan, 0, -1);
+    if (e->handle != 0) {
+        e->track = track;
+        e->x4 = 0;
+        e->vol = vol;
+        e->once = svs_tbl[id].pad[0] == 0;
+        e->range = svs_tbl[id].x8;
+        e->id = id;
+        e->dist = dist;
+        e->snd = svs_tbl[id].snd;
+        e->x24 = *(s32 *)((u8 *)D_800AF154 + 0x25C);
+        if (((u8 *)D_800AF148)[0x5B0] != 0) {
+            snd_set_pitch(e->handle, 7.0f);
+        }
+    }
+    return e->handle;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_3d);
 
