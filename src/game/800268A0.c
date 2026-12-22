@@ -1974,7 +1974,83 @@ out:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_resolve_obj);
+typedef struct CroN { s32 idx; struct CroN *next; } CroN;
+typedef struct { u8 *c; u8 pad[0x4C]; f32 lo; f32 hi; u8 pad2[0x50]; u16 flags; u8 pad3[0x16]; } CroO;
+typedef struct { u32 x0; CroN *list; u8 pad[0x10]; } CroC;
+extern CroO *cro_objs __asm__("D_800E9E98");
+extern CroC *cro_cells __asm__("D_800E9E4C");
+extern u16 cro_w __asm__("D_800E9DA4");
+extern u16 cro_h __asm__("D_800E9DA6");
+extern u16 cro_nx __asm__("D_800E9DA8");
+extern u16 cro_nz __asm__("D_800E9DAA");
+void *collision_resolve_obj(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
+{
+    CroO *hit = NULL;
+    register s32 x0 asm("$7");
+    s32 z0, x1, z1, x, z;
+    CroC *cell;
+    CroN *n;
+    CroO *o;
+    u8 *c;
+    f32 dx, dz, d, k;
+    register s32 nx asm("$6"); register s32 nz asm("$5");
+    register u16 *pw asm("$4");
+
+    if (pos == NULL) return NULL;
+    { register f32 px asm("$f0"); register f32 pz asm("$f2"); px = pos[0]; pz = pos[2];
+    { f32 fx = px - r; asm volatile(""::"f"(fx),"f"(pz)); asm("":"=r"(pw):"0"(&cro_w)); x0 = fx; }
+    z0 = pz - r;
+    x1 = px + r;
+    z1 = pz + r; }
+
+    d = 1.0f / (f32)((s32)(*pw * cro_h) / 8);
+    x0 = x0 * d;
+    z0 = z0 * d;
+    x1 = x1 * d;
+    z1 = z1 * d;
+    if (x0 < 0) x0 = 0;
+    if (z0 < 0) z0 = 0;
+    if (x1 < 0) x1 = 0;
+    if (z1 < 0) z1 = 0;
+    nx = cro_nx;
+    if (x1 >= nx) x1 = nx - 1;
+    nz = cro_nz;
+    if (z1 >= nz) z1 = nz - 1;
+    if (x0 >= nx) x0 = nx - 1;
+    if (z0 >= nz) z0 = nz - 1;
+    for (x = x0; x <= x1; x++) {
+        for (z = z0; z <= z1; z++) {
+            cell = &cro_cells[x + z * cro_nx];
+            if (cell == NULL) continue;
+            for (n = cell->list; n != NULL; n = n->next) {
+                o = &cro_objs[n->idx];
+                c = o->c;
+                c = o->c;
+                if ((c != (u8 *)excl || any) && (o->flags & 1) && c[0x138] && (u8)obj_anim_check_state(o)) {
+                dx = pos[0] - *(f32 *)(o->c + 0x70);
+                dz = pos[2] - *(f32 *)(o->c + 0x78);
+                if (pos[1] + r > *(f32 *)(o->c + 0x74) + o->lo && pos[1] - r < *(f32 *)(o->c + 0x74) + o->hi) {
+                    d = dx * dx + dz * dz;
+                    if (d < (*(f32 *)(o->c + 0x124) + r) * (*(f32 *)(o->c + 0x124) + r)) {
+                        d = __builtin_fsqrt(d);
+                        hit = o;
+                        if (d != 0.0f) {
+                            dx /= d;
+                            dz /= d;
+                            k = *(f32 *)(hit->c + 0x124) + r - d;
+                            dx *= k;
+                            dz *= k;
+                            pos[0] += dx * 0.5f;
+                            pos[2] += dz * 0.5f;
+                        }
+                    }
+                }
+                }
+            }
+        }
+    }
+    return hit;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_gather_tris);
 
