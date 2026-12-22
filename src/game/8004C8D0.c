@@ -782,7 +782,73 @@ inline void player_stub(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_aim_update);
+typedef struct { f32 x, y, z; } PauV;
+void player_aim_update(u8 *p)
+{
+  register u8 *pl asm("t0");
+  float new_var;
+  u8 f;
+  u16 c;
+  s32 g;
+  f = ((*((s32 *) (p + 0x2F4))) & 0x3000000) ? 1 : 0;
+  pl = (u8 *) D_800AF148;
+  if ((*((s32 *) (pl + 0x2F0))) == 0x18)
+  {
+    return;
+  }
+  if ((*((u16 *) (((u8 *) D_800AF154) + 0x168))) == 11)
+  {
+    goto play;
+  }
+  g = f | (s32)(D_800E9D3C > 0);
+  if (g)
+  {
+    play:
+    { register void *a asm("a0"); register s32 b asm("a1"); register s32 c asm("a2"); register s32 d asm("a3"); register s32 e asm("v0"); a = &D_800D3720; b = 0xB3; c = 0x7F; d = 0x50; asm(""::"r"(a),"r"(b),"r"(c),"r"(d)); e = 1; asm(""::"r"(e)); sfx_play_loop(a, b, c, d, (f32 *) pl, e); }
+
+    return;
+  }
+  c = *((u16 *) (p + 0xC8));
+  if (((c != 3) && (c != 0x17)) && (c != 0x19))
+  {
+    return;
+  }
+  if ((*((s32 *) (p + 0x2F0))) == 0x10)
+  {
+    return;
+  }
+  *((f32 *) (p + 0x49C)) = -D_800E9C00;
+  *((f32 *) (p + 0x4A0)) = -D_800E9C04;
+  new_var = -D_800E9C08;
+  *((s32 *) (p + 0x494)) = *((s32 *) (p + 0x2F0));
+  p[0x499] = (*((s32 *) (p + 0x2F0))) == 0x11;
+  *((s32 *) (p + 0x2F0)) = 0x18;
+  *((f32 *) (p + 0x4A4)) = new_var;
+  *((PauV *) (p + 0x4B4)) = *((PauV *) (p + 0x2A8));
+  *((PauV *) (p + 0x4A8)) = *((PauV *) (p + 0x2A8));
+  *((f32 *) (p + 0x4AC)) = 0.0f;
+  vec3_normalize(p + 0x4A8);
+  *((f32 *) (p + 0x4CC)) = 0.0f;
+  *((f32 *) (p + 0x4D0)) = 0.0f;
+  *((f32 *) (p + 0x4D4)) = 0.0f;
+  *((f32 *) (p + 0x4D8)) = 0.0f;
+  p[0x490] = 0;
+  p[0x491] = 10;
+  *((PauV *) (p + 0x4C0)) = *((PauV *) (&D_800E9CC4));
+  c = *((u16 *) ((p + ((*((s32 *) (p + 0x27C))) * 0x18)) + 0x10A));
+  if ((((((c == 0xC) || (c == 0xF)) || (c == 0xB)) || (c == 0)) || (c == 0xA)) || (c == 0xE))
+  {
+    p[0x498] = 1;
+  }
+  else
+  {
+    p[0x498] = 0;
+  }
+  if (((*((s32 *) (p + 0x2F0))) == 0x18) && ((p[0x490] == 2) || (p[0x490] == 4)))
+  {
+    p[0x490] = (p[0x498]) ? (2) : (4);
+  }
+}
 
 typedef struct {
     s32 a, b, c;
