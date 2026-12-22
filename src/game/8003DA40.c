@@ -155,7 +155,234 @@ void trigger_check_zone(void *a0, void *a1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", trigger_eval_volume);
+typedef struct {
+    f32 x, y, z;
+} TevV;
+typedef struct {
+    f32 m[4][4];
+} TevM;
+typedef struct {
+    s16 x, y, z;
+    u8 p6[0xA];
+} TevS;
+typedef struct { s16 a, b; } TevE;
+typedef struct { s16 id; TevE e[140]; s16 pad; } TevT;
+extern TevT D_800A7500_[] __asm__("D_800A7500");
+extern TevT D_800A7500_b[] __asm__("D_800A7500+0");
+#define mtx_mul_vec3(a,b,c) ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3_)(a,b,c)
+void mtx_mul_vec3_(f32 *, void *, f32 *) __asm__("mtx_mul_vec3");
+void vec3_cross(f32 *, f32 *, f32 *);
+void vec3_normalize(f32 *);
+#define PL ((u8 *)D_800AF148)
+#define PF(off) (*(f32 *)(PL + (off)))
+void trigger_eval_volume(gp, mtx, out, vtx, a4i, a5i, a6, a7)
+GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
+{
+    TevV pts[4];
+    TevV side;
+    TevV up;
+    TevV fwd;
+    TevV in;
+    TevV t;
+    TevM mf;
+    TevV dir;
+    TevV e;
+    TevV cr;
+    TevS *s;
+    TevV *p;
+    s32 i, j;
+    s32 un;
+    u8 found;
+    s32 id;
+    s16 *tb;
+    s16 *k;
+    f32 dot;
+    GfxW *g;
+    u8 *m;
+
+    found = 0;
+    for (i = 0; i < 3; i++) {
+        in.x = ((TevS *)vtx)[i].x;
+        in.y = ((TevS *)vtx)[i].y;
+        in.z = ((TevS *)vtx)[i].z;
+        mtx_mul_vec3(&pts[i].x, mtx, &in.x);
+    }
+    in.x = *(s16 *)(vtx + 0xAC0);
+    in.y = *(s16 *)(vtx + 0xAC2);
+    in.z = *(s16 *)(vtx + 0xAC4);
+    mtx_mul_vec3(&pts[3].x, mtx, &in.x);
+    up.x = (pts[0].x - pts[1].x) * 0.5f + pts[1].x - pts[2].x;
+    up.y = (pts[0].y - pts[1].y) * 0.5f + pts[1].y - pts[2].y;
+    up.z = (pts[0].z - pts[1].z) * 0.5f + pts[1].z - pts[2].z;
+    fwd.x = pts[1].x - pts[0].x;
+    fwd.y = pts[1].y - pts[0].y;
+    fwd.z = pts[1].z - pts[0].z;
+    vec3_normalize(&fwd.x);
+    vec3_normalize(&up.x);
+    vec3_cross(&side.x, &up.x, &fwd.x);
+    vec3_normalize(&side.x);
+    vec3_cross(&fwd.x, &side.x, &up.x);
+    vec3_normalize(&fwd.x);
+    t.x = (pts[1].x - pts[0].x) * 0.5f + pts[0].x;
+    t.y = (pts[1].y - pts[0].y) * 0.5f + pts[0].y;
+    t.z = (pts[1].z - pts[0].z) * 0.5f + pts[0].z;
+    t.x = (t.x - pts[2].x) * 0.5f + pts[2].x;
+    t.y = (t.y - pts[2].y) * 0.5f + pts[2].y;
+    t.z = (t.z - pts[2].z) * 0.5f + pts[2].z;
+    t.x += up.x * 1.5f;
+    t.y += up.y * 1.5f;
+    t.z += up.z * 1.5f;
+    t.x += side.x * 4.0f;
+    t.y += side.y * 4.0f;
+    t.z += side.z * 4.0f;
+    mf.m[0][0] = side.x * 0.25f;
+    mf.m[0][1] = side.y * 0.25f;
+    mf.m[0][2] = side.z * 0.25f;
+    mf.m[1][0] = up.x * 0.25f;
+    mf.m[1][1] = up.y * 0.25f;
+    mf.m[1][2] = up.z * 0.25f;
+    mf.m[2][0] = fwd.x * 0.25f;
+    mf.m[2][1] = fwd.y * 0.25f;
+    mf.m[2][2] = fwd.z * 0.25f;
+    mf.m[0][3] = mf.m[1][3] = mf.m[2][3] = 0.0f;
+    mf.m[3][3] = 1.0f;
+    mf.m[3][0] = t.x;
+    mf.m[3][1] = t.y;
+    mf.m[3][2] = t.z;
+    id = 0;
+    if ((D_800A7500_[0].id != -1) & !found) {
+        register TevT *q asm("$7");
+        register TevT *r asm("$8");
+        s32 aa;
+        s32 bb;
+        aa = a4i;
+        bb = a5i;
+        q = D_800A7500_b;
+        r = q;
+        do {
+            if (q->id == aa) {
+                register s32 v asm("$5");
+                register s16 *k asm("$4");
+                register s16 *en asm("$6");
+                v = r->e[0].a;
+                k = (s16 *)r->e;
+                while ((v != -1) & !found) {
+                    en = k;
+                    k += 2;
+                    if (v == bb) {
+                        id = en[1];
+                        found = 1;
+                    }
+                    asm("":"=r"(k):"0"(k));
+                    v = *k;
+                }
+            }
+            q++;
+            r++;
+        } while ((q->id != -1) & !found);
+    }
+    if (a6 == 0) {
+        switch (id) {
+        case 0:
+            id = 0x4826;
+            break;
+        case 1:
+            id = 0x4827;
+            break;
+        case 2:
+            id = 0x4828;
+            break;
+        case 3:
+            id = 0x4829;
+            break;
+        case 4:
+            id = 0x482A;
+            break;
+        case 5:
+            id = 0x482B;
+            break;
+        case 6:
+            id = 0x482C;
+            break;
+        case 7:
+            id = 0x482D;
+            break;
+        }
+    } else {
+        switch (id) {
+        case 0:
+        case 4:
+            id = 0x4831;
+            break;
+        case 1:
+        case 2:
+        case 5:
+        case 6:
+            id = 0x4832;
+            break;
+        case 3:
+        case 7:
+            id = 0x4833;
+            break;
+        }
+    }
+    model_table_lookup(id & 0xFFFF);
+    obj_draw_model_simple(gp, &mf.m[0][0], out, id);
+    if (a6 != 0) {
+        obj_draw_model_simple(gp, &mf.m[0][0], out, 0x4834);
+    }
+    if (a7 != 0) {
+        mf = *(TevM *)PL;
+        mf.m[3][0] = pts[3].x;
+        mf.m[3][1] = pts[3].y;
+        mf.m[3][2] = pts[3].z;
+        PF(0x5B4) += PF(0x5C0);
+        PF(0x5B8) += PF(0x5C4);
+        PF(0x5BC) += PF(0x5C8);
+        dir.x = PF(0x5B4) - pts[3].x;
+        dir.y = PF(0x5B8) - pts[3].y;
+        dir.z = PF(0x5BC) - pts[3].z;
+        vec3_normalize(&dir.x);
+        e.x = pts[3].x + dir.x * 5.0f;
+        e.y = pts[3].y + dir.y * 5.0f;
+        e.z = pts[3].z + dir.z * 5.0f;
+        PF(0x5C0) += (e.x - PF(0x5B4)) * 0.1f;
+        PF(0x5C4) += (e.y - PF(0x5B8)) * 0.1f - 0.5f;
+        PF(0x5C8) += (e.z - PF(0x5BC)) * 0.1f;
+        *(TevV *)(PL + 0x5B4) = e;
+        mf.m[1][0] = -dir.x * 0.25f;
+        mf.m[1][1] = -dir.y * 0.25f;
+        mf.m[1][2] = -dir.z * 0.25f;
+        e.x = mf.m[0][0];
+        e.y = mf.m[0][1];
+        e.z = mf.m[0][2];
+        dot = dir.x * mf.m[0][0] + dir.y * mf.m[0][1] + dir.z * mf.m[0][2];
+        e.x = e.x - dot * dir.x;
+        e.y = e.y - dot * dir.y;
+        e.z = e.z - dot * dir.z;
+        mf.m[0][0] = -e.x * 0.25f;
+        mf.m[0][1] = -e.y * 0.25f;
+        mf.m[0][2] = -e.z * 0.25f;
+        vec3_cross(&cr.x, &e.x, &dir.x);
+        mf.m[2][0] = cr.x * 0.25f;
+        mf.m[2][1] = cr.y * 0.25f;
+        mf.m[2][2] = cr.z * 0.25f;
+        mf.m[3][0] -= dir.x * 8.0f;
+        mf.m[3][1] -= dir.y * 8.0f;
+        mf.m[3][2] -= dir.z * 8.0f;
+        guMtxF2L(&mf, PL + 0x520);
+        mtx_set_elem(PL + 0x520, 12, mtx_get_elem(PL + 0x520, 12) + D_800A6F08);
+        mtx_set_elem(PL + 0x520, 13, mtx_get_elem(PL + 0x520, 13) + D_800A6F0C);
+        mtx_set_elem(PL + 0x520, 14, mtx_get_elem(PL + 0x520, 14) + D_800A6F10);
+        g = *gp;
+        GW(g++, 0x1020040, (u32)(PL + 0x520) - 0x80000000);
+        m = *(u8 **)((u8 *)model_table_lookup(0x4835) + 0xC);
+        if (m != NULL && *(u32 *)(m + 8) != 0) {
+            GW(g++, 0x6000000, *(u32 *)(m + 8));
+        }
+        *gp = g;
+    }
+}
 
 void model_lookup_player(s32 arg0) {
     s32 temp_a0;
