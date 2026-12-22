@@ -710,4 +710,46 @@ s32 cutscene_allows_camera(void) {
     return (u32)cut_count_i() / 908.0f > 320.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80000450", credits_layout_text);
+typedef struct { f32 x; u16 h; u16 id; char *s; } CltLine;
+typedef struct { char *s[6]; } CltStr;
+extern CltLine clt_lines[] __asm__("D_800A55B0");
+extern CltStr clt_strs[] __asm__("D_800A5FE0");
+#define CL(o) ((CltLine *)((u8 *)clt_lines + (o)))
+s32 credits_layout_text(void *ctx, u16 scroll) {
+    s16 y;
+    s32 half; s32 h;
+    u32 off;
+    char *s;
+    CltStr *strs;
+
+     y = 240; asm(""::"r"(y),"r"(y));half = scroll >> 1; asm("":"=r"(half):"0"(half)); h = (u16)half; if (y < h + 240) {
+        strs = clt_strs;
+        off = 0;
+    loop:
+        if (CL(off)->x == 0.0f) {
+            goto end;
+        }
+        if (y > h - 30) {
+            if (CL(off)->s != NULL) {
+                s = CL(off)->s;
+            } else {
+                h = CL(off)->id; if (h == 0) {
+                    goto end;
+                }
+                { s32 l = D_800D2794; s = strs[h].s[l]; }
+            }
+            if (strcmp(s, &D_800BEDA0) == 0) {
+                return 1;
+            }
+            ((void (*)(void *, f32, f32, s32, s32, char *))text_draw)(ctx, CL(off)->x, 1.0f, 0x80A0, y - half, s);
+        }
+        y += CL(off)->h;
+        off += sizeof(CltLine);
+        h = (u16)half; if (y < h + 240) {
+            goto loop;
+        }
+    }
+end:
+    asm("");
+    return 0;
+}
