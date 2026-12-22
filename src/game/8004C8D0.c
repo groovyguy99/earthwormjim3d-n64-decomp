@@ -3482,7 +3482,152 @@ s32 player_draw(void **gp, u8 *o, s32 wait) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_build_matrix);
+typedef struct {
+    f32 m[16];
+} PbmM;
+typedef struct {
+    f32 x, y, z;
+} PbmV;
+extern f32 pbm_scale[] __asm__("D_800BCDF8");
+extern s16 pbm_off[] __asm__("D_800BCDF2");
+typedef struct { u16 p0; s16 x, y, z; f32 k; s32 pad[3]; } PbmC;
+extern PbmC pc[] __asm__("D_800BCDF0");
+typedef struct { u16 p0; s16 o[3]; f32 k; s32 pad[3]; } PbmD;
+extern PbmD pd[] __asm__("D_800BCDF0");
+extern s32 pbm_add[3] __asm__("D_800A6F08");
+#define PBM_MUL8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        *(u16 *)&(x) = ((*(u16 *)&(x) & 0xFF80) + 0x180) | (*(u16 *)&(x) & 0x7F);                                      \
+    }
+void player_build_matrix(void *out, u8 *pl, u8 flag)
+{
+  f32 p[3][3];
+  f32 f[3];
+  f32 s[3];
+  f32 u[3];
+  f32 t[3];
+  f32 o[3];
+  PbmM r;
+  PbmM m;
+  f32 k;
+  s32 dx;
+  s32 dy;
+  s32 dz;
+  u8 *e;
+  s32 row;
+  if (flag)
+  {
+    m = *((PbmM *) pl);
+  }
+  else
+  {
+    m = *((PbmM *) pl);
+  }
+  k = pc[(*((u16 *) (pl + 0xC8)))].k;
+  if (k != 0.0f)
+  {
+    *((u16 *) (&k)) = (((*((u16 *) (&k))) & 0xFF80) + 0x180) | ((*((u16 *) (&k))) & 0x7F);
+  }
+  ;
+  m.m[0] *= k;
+  m.m[4] *= k;
+  m.m[8] *= k;
+  m.m[1] *= k;
+  m.m[5] *= k;
+  m.m[9] *= k;
+  m.m[2] *= k;
+  m.m[6] *= k;
+  m.m[10] *= k;
+  if (m.m[12] != 0.0f)
+  {
+    *((u16 *) (&m.m[12])) = (((*((u16 *) (&m.m[12]))) & 0xFF80) + 0x180) | ((*((u16 *) (&m.m[12]))) & 0x7F);
+  }
+  ;
+  if (m.m[13] != 0.0f)
+  {
+    *((u16 *) (&m.m[13])) = (((*((u16 *) (&m.m[13]))) & 0xFF80) + 0x180) | ((*((u16 *) (&m.m[13]))) & 0x7F);
+  }
+  ;
+  if (m.m[14] != 0.0f)
+  {
+    *((u16 *) (&m.m[14])) = (((*((u16 *) (&m.m[14]))) & 0xFF80) + 0x180) | ((*((u16 *) (&m.m[14]))) & 0x7F);
+  }
+  ;
+  dx = -pc[(*((u16 *) (pl + 0xC8)))].x;
+  dy = -pc[(*((u16 *) (pl + 0xC8)))].y;
+  dz = -pc[(*((u16 *) (pl + 0xC8)))].z;
+  m.m[12] += ((((f32) dx) * m.m[0]) + (((f32) dy) * m.m[4])) + (((f32) dz) * m.m[8]);
+  m.m[13] += ((((f32) dx) * m.m[1]) + (((f32) dy) * m.m[5])) + (((f32) dz) * m.m[9]);
+  m.m[14] += ((((f32) dx) * m.m[2]) + (((f32) dy) * m.m[6])) + (((f32) dz) * m.m[10]);
+  if ((*(((u8 *) D_800AF148) + 0x2F4)) & 8)
+  {
+    row = *((u16 *) (((u8 *) D_800AF148) + 0x31E));
+  }
+  else
+  {
+    row = *((u16 *) (pl + 0xC8));
+  }
+  { PhtE *q = &((PhtE *)&D_800BCD40)[D_800BCDF0[row].p0]; asm("":"=r"(q):"0"(q)); e = (u8 *)q->pts; }
+  t[0] = *((s16 *) (e + 0x40));
+  t[1] = *((s16 *) (e + 0x42));
+  t[2] = *((s16 *) (e + 0x44));
+  mtxf_mul_vec3_affine(p[0], t, &m);
+  t[0] = *((s16 *) (e + 0x60));
+  t[1] = *((s16 *) (e + 0x62));
+  t[2] = *((s16 *) (e + 0x64));
+  mtxf_mul_vec3_affine(p[1], t, &m);
+  t[0] = *((s16 *) (e + 0x50));
+  t[1] = *((s16 *) (e + 0x52));
+  t[2] = *((s16 *) (e + 0x54));
+  mtxf_mul_vec3_affine(p[2], t, &m);
+  s[0] = p[1][0] - p[0][0];
+  s[1] = p[1][1] - p[0][1];
+  s[2] = p[1][2] - p[0][2];
+  f[0] = p[2][0] - p[1][0];
+  f[1] = p[2][1] - p[1][1];
+  f[2] = p[2][2] - p[1][2];
+  vec3_normalize(f);
+  vec3_normalize(s);
+  vec3_cross(u, f, s);
+  r.m[0] = f[0];
+  r.m[1] = f[1];
+  r.m[2] = f[2];
+  r.m[4] = -u[0];
+  r.m[5] = -u[1];
+  r.m[6] = -u[2];
+  r.m[8] = s[0];
+  r.m[9] = s[1];
+  r.m[10] = s[2];
+  vec3_normalize_sqrt(&r);
+  r.m[3] = (r.m[7] = (r.m[11] = 0.0f));
+  r.m[15] = 1.0f;
+  dy = (*((s32 *) (pl + 0x27C))) * 0x18;
+  o[0] = *((s16 *) ((pl + dy) + 0x110));
+  dy = (*((s32 *) (pl + 0x27C))) * 0x18;
+  o[1] = *((s16 *) ((pl + dy) + 0x112));
+  dz = (*((s32 *) (pl + 0x27C))) * 0x18;
+  o[2] = *((s16 *) ((pl + dz) + 0x114));
+  o[0] += 7.0f;
+  o[1] += 2.0f;
+  r.m[12] = ((((p[0][0] + p[1][0]) * 0.5f) + (r.m[0] * o[0])) + (r.m[8] * o[2])) + (r.m[4] * o[1]);
+  r.m[13] = ((((p[0][1] + p[1][1]) * 0.5f) + (r.m[1] * o[0])) + (r.m[9] * o[2])) + (r.m[5] * o[1]);
+  r.m[14] = ((((p[0][2] + p[1][2]) * 0.5f) + (r.m[2] * o[0])) + (r.m[10] * o[2])) + (r.m[6] * o[1]);
+  if (flag)
+  {
+    *((PbmM *) (pl + 0x23C)) = r;
+  }
+  else
+  {
+    *((PbmM *) (pl + 0x23C)) = r;
+  }
+  if (out != 0)
+  {
+    guMtxF2L(&r, out);
+    mtx_set_elem(out, 0xC, mtx_get_elem(out, 0xC) + pbm_add[0]);
+    mtx_set_elem(out, 0xD, mtx_get_elem(out, 0xD) + pbm_add[1]);
+    mtx_set_elem(out, 0xE, mtx_get_elem(out, 0xE) + pbm_add[2]);
+  }
+}
 
 typedef struct {
     u8 p[0x16];

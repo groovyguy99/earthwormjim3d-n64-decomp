@@ -166,6 +166,12 @@ def norm(x):
     return re.sub(r"^(b\w*|j)( .*?)0x[0-9a-f]+$", r"\1\2L", x)
 
 
+def fr(td, cd):
+    g = lambda d: next((x.split(",")[-1].split()[0] for x in d if x.startswith("addiu sp,sp,-")), "0")
+    a, b = g(td), g(cd)
+    return "" if a == b else f"frame {a}/{b} "
+
+
 def main():
     global SY, TGT
     ap = argparse.ArgumentParser()
@@ -203,7 +209,7 @@ def main():
         B2 = [y if (y := re.sub(r"-?(0x)?[0-9a-f]+(\(|$)", r"~\2", x)) in wildset and ("(" in x or x.startswith(("lui", "addiu"))) and re.search(r"0x80[0-9a-f]{2}$|\(|,-?\d+$|~", x) else x for x in B]
         op = difflib.SequenceMatcher(None, A2, B2, autojunk=False).get_opcodes()
         n = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in op if t != "equal")
-        return (n, c, f"{len(tw)} vs {len(ws)} " + (" UNK " + " ".join(sorted(unk)) if unk else ""), (op, td, cd))
+        return (n, c, f"{len(tw)} vs {len(ws)} " + fr(td, cd) + (" UNK " + " ".join(sorted(unk)) if unk else ""), (op, td, cd))
     with ThreadPoolExecutor(a.j) as ex:
         res = list(ex.map(one, a.c))
     for n, c, e, _ in (res if len(res) < 60 else sorted(res, key=lambda r: r[0])[:40]):
