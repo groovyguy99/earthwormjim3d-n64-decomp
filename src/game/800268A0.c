@@ -2169,7 +2169,333 @@ s32 collision_tri_test(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 a
   return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_edge_test);
+typedef struct {
+    s16 x, z;
+} CetN;
+typedef struct {
+    CetN n;
+    u16 a, b;
+} CetE;
+typedef struct {
+    s32 n;
+    u8 p4[8];
+    CetN *v;
+    CetE *e;
+} CetS;
+void collision_edge_test(CetS *s, f32 *px, f32 *pz, f32 tx, f32 tz, f32 r, CetN *out, u8 *hit, s32 axis)
+{
+  CetN nn;
+  CetN en;
+  CetN res;
+  u8 any;
+  f32 ox;
+  f32 oz;
+  s32 done;
+  s32 c8;
+  s32 i;
+  u8 have;
+  s32 iter;
+  register f32 r2 asm("$f26");
+  u16 va;
+  u16 vb;
+  CetE *e;
+  CetN *a;
+  CetN *b;
+  f32 x;
+  f32 z;
+  f32 dx;
+  f32 dz;
+  f32 ex;
+  f32 ez;
+  f32 d;
+  f32 pen;
+  f32 len;
+  f32 k;
+  u8 mode;
+  s32 t0;
+  s32 t1;
+  any = 0;
+  have = 0;
+  ox = *px;
+  iter = 0;
+  r2 = r * r;
+  oz = *pz;
+  *hit = 0;
+  res.x = 0;
+  res.z = 0;
+  do
+  {
+    done = 1;
+    for (i = 0; i < s->n; i++)
+    {
+      { register s32 q asm("$2"); q = i * 8; e = (CetE *)(q + (s32)s->e); }
+      va = e->a;
+      a = &s->v[va];
+      x = *px;
+      {
+      register s32 h asm("$2"); register s32 h1 asm("$3");
+      h = a->x; dx = h - x; h = e->n.x; z = *pz; h1 = a->z; ex = h; dz = h1 - z; h = e->n.z; ez = h;
+      }
+      vb = e->b;
+      b = &s->v[vb];
+      if ((__builtin_fabs((dx * ex) + (dz * ez)) * 0.00390625) < (r - 0.008f))
+      {
+        { f32 q = (tx - x) * ex; f32 r = (tz - z) * ez; d = q + r; asm("":"=f"(d):"0"(d)); d *= 0.00390625f; }
+        mode = 0; any = 1;
+        en = e->n;
+        if (d < 0.0f)
+        {
+          d = -d;
+          en.x = -en.x;
+          en.z = -en.z;
+        }
+        if (({ register f32 q asm("$f2"); register f32 w asm("$f4"); register f32 y asm("$f0"); q = a->x; q = q - tx; y = en.x; w = q * y; (w + ((a->z - tz) * en.z)) * 0.00390625f; }) <= 0.0f)
+        {
+          if ((((dx * (a->x - b->x)) + (dz * (a->z - b->z))) > 0.0f) && ((((b->x - (*px)) * (b->x - a->x)) + ((b->z - (*pz)) * (b->z - a->z))) > 0.0f))
+          {
+            mode = 1;
+          }
+          if (mode != 0)
+          {
+            if (mode == 1)
+            {
+              nn.x = en.x;
+              nn.z = en.z;
+              if (!have)
+              {
+                res = nn;
+                have = 1;
+              }
+              else
+                if (axis == 0)
+              {
+                t0 = nn.x << 16;
+                t1 = res.x;
+                t0 = t0 >> 16;
+                if (t0 < 0)
+                {
+                  t0 = -t0;
+                }
+                if (t1 < 0)
+                {
+                  t1 = -t1;
+                }
+                if (t0 >= t1)
+                {
+                  res.x = nn.x;
+                }
+              }
+              else
+              {
+                t0 = nn.z << 16;
+                t1 = res.z;
+                t0 = t0 >> 16;
+                if (t0 < 0)
+                {
+                  t0 = -t0;
+                }
+                if (t1 < 0)
+                {
+                  t1 = -t1;
+                }
+                if (t0 >= t1)
+                {
+                  res.z = nn.z;
+                }
+              }
+            }
+            else
+            {
+              nn.x = tx - s->v[va].x;
+              nn.z = tz - s->v[va].z;
+              len = __builtin_sqrtf((nn.x * nn.x) + (nn.z * nn.z));
+              k = 256.0f / len;
+              nn.x = nn.x * k;
+              nn.z = nn.z * k;
+              if (!have)
+              {
+                res = nn;
+                have = 1;
+              }
+              else
+                if (axis == 0)
+              {
+                t0 = nn.x << 16;
+                t1 = res.x;
+                t0 = t0 >> 16;
+                if (t0 < 0)
+                {
+                  t0 = -t0;
+                }
+                if (t1 < 0)
+                {
+                  t1 = -t1;
+                }
+                if (t0 >= t1)
+                {
+                  res.x = nn.x;
+                }
+              }
+              else
+              {
+                t0 = nn.z << 16;
+                t1 = res.z;
+                t0 = t0 >> 16;
+                if (t0 < 0)
+                {
+                  t0 = -t0;
+                }
+                if (t1 < 0)
+                {
+                  t1 = -t1;
+                }
+                if (t0 >= t1)
+                {
+                  res.z = nn.z;
+                }
+              }
+            }
+            { f32 x; CetN *a;
+            { register s32 q asm("$2"); q = s->e[i].a * 4; a = (CetN *)(q + (s32)s->v); }
+            x = *px;
+            pen = (((((a->x - x) * nn.x) * 0.00390625f) + (((a->z - (*pz)) * nn.z) * 0.00390625f)) + r) + 0.16f;
+            if (pen > 0.0f)
+            {
+              if (pen <= (d + 0.4f))
+              {
+                *px = x + (pen * (nn.x * 0.00390625f));
+                *pz += pen * (nn.z * 0.00390625f);
+              }
+              else
+                if (mode == 2)
+              {
+                *px = tx;
+                *pz = tz;
+              }
+              done = 0;
+              iter++;
+            }
+            }
+          }
+        }
+        if (mode == 0)
+        {
+          { f32 x, z; register f32 dx asm("$f2"); register f32 dz asm("$f0"); CetN *a, *b;
+          { register s32 q asm("$2"); q = va * 4; a = (CetN *)(q + (s32)s->v); }
+          x = *px;
+          z = *pz;
+          dx = a->x - x;
+          dz = a->z - z;
+          if (((dx * dx) + (dz * dz)) < r2)
+          {
+            mode = 2;
+          }
+          else
+          {
+            { register s32 q asm("$3"); q = vb * 4; b = (CetN *)(q + (s32)s->v); }
+            dx = b->x - x;
+            dz = b->z - z;
+            if (((dx * dx) + (dz * dz)) < r2)
+            {
+              mode = 2;
+              va = vb;
+            }
+          }
+          }
+          if (mode != 0)
+          {
+            *hit = 2;
+            nn.x = tx - s->v[va].x;
+            nn.z = tz - s->v[va].z;
+            len = __builtin_sqrtf((nn.x * nn.x) + (nn.z * nn.z));
+            k = 256.0f / len;
+            { f32 x; CetN *a; register s32 nx asm("$3"); register s32 nz asm("$5"); register f32 fx asm("$f2"); register f32 fz asm("$f0"); fx = nn.x; fx = fx * k; fz = nn.z; fz = fz * k; nx = fx; nz = fz; nn.x = nx; nn.z = nz;
+            { register s32 q asm("$4"); s32 w; w = va * 4; q = (s32)s->v; a = (CetN *)(w + q); }
+            x = *px;
+            pen = (((((a->x - x) * nn.x) * 0.00390625f) + (((a->z - (*pz)) * nn.z) * 0.00390625f)) + r) + 0.001f;
+            if (pen > 0.0f)
+            {
+              *px = x + ((pen * nn.x) * 0.00390625f);
+              done = 0;
+              iter++;
+              *pz += (pen * nn.z) * 0.00390625f;
+            }
+            }
+            if (!have)
+            {
+              res = nn;
+              have = 1;
+            }
+            else
+              if (axis == 0)
+            {
+              { s16 sv; sv = nn.x; t0 = sv; asm("":"=r"(t0):"0"(t0));
+              t1 = res.x;
+              if (t0 < 0)
+              {
+                t0 = -t0;
+              }
+              if (t1 < 0)
+              {
+                t1 = -t1;
+              }
+              if (t0 >= t1)
+              {
+                res.x = sv;
+              } }
+            }
+            else
+            {
+              { s16 sv; sv = nn.z; t0 = sv; asm("":"=r"(t0):"0"(t0));
+              t1 = res.z;
+              if (t0 < 0)
+              {
+                t0 = -t0;
+              }
+              if (t1 < 0)
+              {
+                t1 = -t1;
+              }
+              if (t0 >= t1)
+              {
+                res.z = sv;
+              } }
+            }
+          }
+        }
+        else
+        {
+          *hit = 1;
+        }
+      }
+    }
+
+  }
+  while (({ s32 q; q = done ^ 1; asm("":"=r"(q):"0"(q)); c8 = iter < 8; q & c8; }));
+  if ((c8 ^ 1) | (any ^ 1))
+  {
+    out->x = ox - (*px);
+    out->z = oz - (*pz);
+    { register f32 q asm("$f2"); q = __builtin_sqrtf((out->x * out->x) + (out->z * out->z));
+    asm("":"=f"(q):"0"(q)); r2 = q; }
+    if (r2 > 0.01f)
+    {
+      r2 = 256.0f / r2;
+      out->x = out->x * r2;
+      out->z = out->z * r2;
+    }
+    else
+    {
+      out->x = 0x100;
+      out->z = 0;
+    }
+    *px = tx;
+    *pz = tz;
+    return;
+  }
+  out->x = *(u16 *)&res.x; asm volatile("");
+  out->z = *(u16 *)&res.z;
+}
 
 u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode) {
     s32 ids[50];
