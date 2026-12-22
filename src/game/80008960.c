@@ -619,7 +619,62 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", asset_fixup);
+typedef struct { u8 p0[4]; s32 img; u8 w, h; u8 pA; u8 levels; } AfT;
+typedef struct { u32 w0, w1; } AfG;
+#define AFG(a, b) { AfG *_g = g++; _g->w0 = (a); _g->w1 = (b); }
+static inline s32 af_log2(u16 v) {
+    switch (v) {
+    case 0: return 0;
+    case 1: return 0;
+    case 2: return 1;
+    case 4: return 2;
+    case 8: return 3;
+    case 16: return 4;
+    case 32: return 5;
+    case 64: return 6;
+    case 128: return 7;
+    case 256: return 8;
+    default: return 0;
+    }
+}
+void asset_fixup(AfG **gp, AfT *t) {
+    AfG *g;
+    u16 w, h, sz, tot, i;
+    s32 n;
+
+i = 0; asm("":"=r"(i):"0"(i)); g = *gp; { u32 c1 = 0xBB000001, c2 = 0x80008000; asm("":"=m"(t->w):"r"(c1),"r"(c2)); w = t->w * 2; h = t->h * 2; asm("":"=r"(tot):"0"(i),"r"(c1),"r"(c2));
+    AFG(((t->levels & 7) << 11) | c1, c2); }
+    sz = w * h;
+    { s32 k1 = t->levels + 1; if (k1 != 0) { s32 n1; s32 one, two; two = 2; one = 1; n1 = k1; do {
+        i++;
+        tot += sz;
+        sz >>= 2;
+        if (w == two) tot += h * 4;
+        if (w == one) tot += h * 6;
+        w >>= 1;
+        h >>= 1;
+    } while (i < n1); } }
+    { s32 w2, h2; { register s32 a0 asm("$3") = t->w; register s32 b0 asm("$4") = t->h; w2 = a0 << 1; w = w2; h2 = b0 << 1; h = h2; }
+    AFG(0xFD100000, t->img - 0x80000000);
+    AFG(0xF5100000, 0x07000000);
+    AFG(0xE6000000, 0);
+    { AfG *_g = g++; _g->w0 = 0xF3000000; n = tot - 1; if (n >= 0x800) n = 0x7FF; _g->w1 = ((n & 0xFFF) << 12) | 0x07000000; }
+    AFG(0xE7000000, 0);
+    i = 0;
+    tot = 0;
+    sz = w2 * h2 * 2; }
+    for (; i < t->levels + 1;) {
+        AFG(0xF5100000 | ((((w * 2 + 7) >> 3) & 0x1FF) << 9) | ((tot >> 3) & 0x1FF),
+            ((i & 7) << 24) | (af_log2(w) << 14) | ((i & 0xF) << 10) | (af_log2(h) << 4) | (i & 0xF));
+        AFG(0xF2000000, ((i & 7) << 24) | ((((w - 1) * 4) & 0xFFF) << 12) | (((h - 1) * 4) & 0xFFF));
+        tot += sz;
+        if (w == 2) tot += h * 8;
+        i++;
+        if (w == 1) tot += h * 6;
+        asm(""::"r"(g),"r"(g),"r"(g),"r"(g),"r"(g),"r"(g),"r"(g),"r"(g),"r"(g));asm(""::"r"(tot),"r"(tot));h >>= 1; w >>= 1; sz >>= 2;
+    }
+    *gp = g;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
 
