@@ -272,7 +272,184 @@ extern f32 D_800E9C38;
 extern f32 D_800E9CAC;
 extern M2C_UNK D_E9AC8;
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", level_stream_dma);
+typedef struct { u8 p0[0xC]; u16 n; u8 pE[2]; u16 m; u8 p12[0xA]; } LsdA;
+typedef struct { u8 anim; u8 nfr; u8 p2; u8 d3; u8 p4; u8 d5; u8 p6; u8 d7; u8 p8[4]; s32 base; u8 p10[8]; } LsdSt;
+typedef struct { s8 x, y, z; } LsdV;
+extern LsdA lsd_anims[] __asm__("D_800BCD40");
+extern LsdSt lsd_st[] __asm__("D_800BCDF0");
+#define LSD_PL ((u8 *)D_800AF148)
+#define LSD_WARN "!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n"
+void level_stream_dma(u32 id, u32 fr_, u8 wait) {
+    register u32 fr asm("$23") = fr_;
+    u8 c1[3];
+    u8 c2[3];
+    s8 d[3];
+    u8 b1[0x578];
+    u8 b2[0x578];
+    u8 *buf1;
+    u8 *buf2;
+    u32 r;
+    u32 rom;
+    s32 odd;
+    s32 off;
+    s32 off2;
+    s32 len;
+    u32 end;
+    u32 e;
+    u32 lim;
+    u8 *src1;
+    u8 *src2;
+    s32 i;
+    s32 n;
+    s32 k;
+    u32 pid;
+    register u32 pfr asm("$4");
+    LsdA *a;
+    u8 *dst;
+    u8 *buf;
+
+    k = 3;
+    { register u32 q asm("$2"); q = (u32)&D_800C5B8C; asm(""::"r"(q)); buf1 = b1; buf2 = b2; r = q & 0xF; }
+    D_800C5B88 = (void *)&D_800C5B8C;
+    if (r != 0) {
+        D_800C5B88 = (void *)((u8 *)&D_800C5B8C + 0x10 - r);
+    }
+    r = (u32)buf1 & 0xF;
+    if (r != 0) {
+        { u8 *z = &b1[0x10]; asm("":"=r"(z):"0"(z)); buf1 = z - r; }
+    }
+    r = (u32)buf2 & 0xF;
+    if (r != 0) {
+        { u8 *z = &b2[0x10]; asm("":"=r"(z):"0"(z)); buf2 = z - r; }
+    }
+    if (fr >= lsd_st[id].nfr) {
+        return;
+    }
+    if ((*(s32 *)(LSD_PL + 0x2F4) & 0x38000000) && (u32)(*(s32 *)(LSD_PL + 0x2F0) - 1) < 2) {
+        src1 = buf1;
+        pid = *(u16 *)(LSD_PL + 0x31E);
+        pfr = *(u16 *)(LSD_PL + 0x31C);
+        { register s32 fn asm("$4"); a = &lsd_anims[lsd_st[pid].anim];
+        fn = a->n * pfr;
+        D_800C5B80 = a;
+        rom = (lsd_st[pid].base + fn) * 3 + (u32)&D_650A60;
+        { register void *w asm("$2"); w = D_800C5B88; D_800C5B84 = w; } }
+        odd = 0;
+        src2 = buf2;
+        if (rom & 1) {
+            rom--;
+            odd = 1;
+        }
+        lim = 0x3B5000;
+        e = rom + a->m * 3;
+        asm("":"=r"(off):"0"(odd));
+        e += off;
+        e += e & 1;
+        len = e - rom;
+        end = (u32)(src1 + len) - 0x80000000;
+        if (end > lim) {
+            debug_printf(LSD_WARN);
+        }
+        if (D_800A6830 < end) {
+            D_800A6830 = end;
+        }
+        osInvalDCache(src1, len);
+        osPiStartDma(&D_800D6208, 0, 0, rom, src1, len, &D_800E0540);
+        osRecvMesg(&D_800E0540, 0, 1);
+        src1 += off;
+        c1[0] = src1[9];
+        c1[1] = src1[10];
+        c1[2] = src1[11];
+        { register s32 n asm("$5");
+        { LsdA *a; register s32 fn asm("$4");
+        a = &lsd_anims[lsd_st[id].anim];
+        n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
+        rom = (lsd_st[id].base + fn) * 3 + (u32)&D_650A60;
+        D_800C5B80 = a; }
+        odd = 0;
+        if (rom & 1) {
+            rom--;
+            odd = 1;
+        }
+        { register s32 y asm("$2"); y = n * 2; y = y + n; e = rom + y; }
+        }
+        asm("":"=r"(off2):"0"(odd));
+        e += off2;
+        e += e & 1;
+        { s32 len; u32 end; 
+        len = e - rom;
+        if (lim < (u32)(src2 + len) - 0x80000000) {
+            debug_printf(LSD_WARN);
+        }
+        end = (u32)(src1 + len) - 0x80000000;
+        if (D_800A6830 < end) {
+            D_800A6830 = end;
+        }
+        osInvalDCache(src2, len);
+        osPiStartDma(&D_800D6208, 0, 0, rom, src2, len, &D_800E0540);
+        }
+        if (wait) {
+            osRecvMesg(&D_800E0540, 0, 1);
+        }
+        src2 += off2;
+        dst = (u8 *)&((LsdV *)src2)[k];
+        c2[0] = dst[0];
+        c2[1] = dst[1];
+        c2[2] = dst[2];
+        d[0] = (c2[0] - lsd_st[id].d3) - (c1[0] - lsd_st[pid].d3);
+        d[1] = (c2[1] - lsd_st[id].d5) - (c1[1] - lsd_st[pid].d5);
+        d[2] = (c2[2] - lsd_st[id].d7) - (c1[2] - lsd_st[pid].d7);
+        for (i = 0; i < ((LsdA *)D_800C5B80)->m; i++) {
+            ((LsdV *)D_800C5B84)[i] = ((LsdV *)src1)[i];
+            ((LsdV *)D_800C5B84)[i].x += d[0];
+            ((LsdV *)D_800C5B84)[i].y += d[1];
+            ((LsdV *)D_800C5B84)[i].z += d[2];
+        }
+        for (i = ((LsdA *)D_800C5B80)->m; i < ((LsdA *)D_800C5B80)->n; i++) {
+            ((LsdV *)D_800C5B84)[i] = ((LsdV *)src2)[i];
+        }
+        return;
+    }
+    if (*(s32 *)(LSD_PL + 0x2F4) & 0x38000000) {
+        id = *(u16 *)(LSD_PL + 0x31E);
+        fr = *(u16 *)(LSD_PL + 0x31C);
+    }
+    { register s32 n asm("$7"); register u32 rom asm("$17"); register u32 e asm("$5"); register s32 len asm("$18"); register u32 end asm("$16"); register s32 off asm("$20"); register s32 odd asm("$6"); register OSMesgQueue *mq asm("$16"); register u8 *buf asm("$19"); LsdA *a; register s32 fn asm("$5");
+    a = &lsd_anims[lsd_st[id].anim];
+    n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
+    buf = D_800C5B88;
+    D_800C5B80 = a;
+    { register s32 x asm("$3"); register s32 y asm("$2"); x = lsd_st[id].base; x = x + fn; y = x * 2; y = y + x; asm(""); x = (s32)&D_650A60; rom = y + x; }
+    odd = 0;
+    if (rom & 1) {
+        rom--;
+        odd = 1;
+    }
+    { register s32 y asm("$2"); y = n * 2; y = y + n; e = rom + y; }
+    asm("":"=r"(off):"0"(odd));
+    e += off;
+    e += e & 1;
+    { register u32 lm asm("$3"); lm = 0x3B5000; len = e - rom; { register u32 q asm("$4"); register u32 z asm("$2"); q = (u32)(buf + len); z = 0x80000000; end = q - z; }
+    if (lm < end) {
+        debug_printf(LSD_WARN);
+    } }
+    if (D_800A6830 < end) {
+        D_800A6830 = end;
+    }
+    osInvalDCache(buf, len);
+    { register void *a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register u32 a3 asm("$7");
+    a0 = &D_800D6208; a1 = 0; a2 = 0; a3 = rom; asm volatile(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3)); mq = (OSMesgQueue *)&D_800E0540;
+    ((s32 (*)(void *, s32, s32, u32, u8 *, s32, OSMesgQueue *))osPiStartDma)(a0, a1, a2, a3, buf, len, mq); }
+    buf += off;
+    D_800C5B84 = buf;
+    if (buf != NULL) {
+        asm("");
+        if (wait) {
+            osRecvMesg(mq, 0, 1);
+        }
+    }
+    }
+}
 
 typedef struct {
     f32 scale;
