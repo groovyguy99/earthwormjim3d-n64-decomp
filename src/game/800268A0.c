@@ -3457,7 +3457,281 @@ void *collision_resolve_obj(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
     return hit;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_gather_tris);
+typedef struct {
+    u16 id;
+    s8 a[3];
+    u8 f;
+} CgtE;
+typedef struct {
+    s32 n;
+    CgtE e[10];
+} CgtL;
+#define CGT_TRI ((u8 (*)(u8 *, u8 *, f32, f32, f32, s8 *, s32))collision_tri_test)
+#define CGT_EDGE ((void (*)(u8 *, f32 *, f32 *, f32, f32, f32, s16 *, u8 *, s32))collision_edge_test)
+typedef struct {
+    u16 sx, sz, w, h;
+    u8 pad[0xA0];
+    CadC *cells;
+} CgtG;
+#define CG (*(CgtG *)&D_800E9DA4)
+typedef struct { f32 x, y, z; } V3;
+u8 collision_gather_tris(CgtL *cl, V3 *a, V3 *b, f32 r, CollList *out) {
+    CgtG *g;
+    s32 ids[50];
+    f32 v[3];
+    f32 w[3];
+    f32 nrm[3];
+    f32 m[16];
+    s16 h[2];
+    s8 k;
+    u8 fl;
+    s32 gx0, gz0, gx1, gz1;
+    s32 gx, gz;
+    s32 n, i, j;
+    f32 inv, pad;
+    CadN *l;
+    u8 *e;
+    u8 ret;
+    s32 slot;
+    f32 rr;
+    u8 *tri;
+    s8 *kp;
+
+    ret = 0;
+    CAD_MUL8(a->x);
+    CAD_MUL8(a->y);
+    CAD_MUL8(a->z);
+    CAD_MUL8(b->x);
+    CAD_MUL8(b->y);
+    CAD_MUL8(b->z);
+    CAD_MUL8(r);
+    memset(m, 0, 0x40);
+    g = &CG;
+    inv = 1.0f / (f32)(g->sx * CG.sz);
+    {
+        f32 z = a->z;
+        f32 x = a->x;
+        gx0 = x - r - 1.0f;
+        gz0 = z - r - 1.0f;
+        gx1 = x + r + 1.0f;
+        gz1 = z + r + 1.0f;
+        gx0 *= inv;
+        gz0 *= inv;
+        gx1 = (s32)(gx1 * inv) + 1;
+        gz1 = (s32)(gz1 * inv) + 1;
+    }
+    if (gx1 > CG.w || gz1 > CG.h || gx0 < 0 || gz0 < 0) {
+        CAD_DIV8(a->x);
+        CAD_DIV8(a->y);
+        CAD_DIV8(a->z);
+        CAD_DIV8(b->x);
+        CAD_DIV8(b->y);
+        CAD_DIV8(b->z);
+        return 0;
+    }
+    n = 0;
+    pad = r + 1.6f;
+    for (gx = gx0; gx < gx1; gx++) {
+        for (gz = gz0; gz < gz1; gz++) {
+            CadC *c = *(CadC **)((u8 *)&CG + 0xA8);
+            c = &c[gx + gz * CG.w];
+            for (l = c->head; l != NULL; l = l->next) {
+                e = (u8 *)D_800E9D9C + l->id * 0xD0;
+                if (!(e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= a->x + pad && *(s16 *)(e + 0xB4) <= a->z + pad &&
+                    a->x - pad <= *(s16 *)(e + 0xB6) && a->z - pad <= *(s16 *)(e + 0xBA) &&
+                    *(s16 *)(e + 0xB2) <= a->y + pad && a->y - pad <= *(s16 *)(e + 0xB8)) {
+                    for (i = 0; i < n; i++) {
+                        if (ids[i] == l->id) {
+                            i = n + 1;
+                        }
+                    }
+                    if (i <= n) {
+                        if (n < 50) {
+                            ids[n] = l->id;
+                            n++;
+                        } else {
+                            ((void (*)(void *))debug_printf)(&D_800C1710);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (D_800A6E40 != 0) {
+        i = 0;
+    } else {
+        i = n - 1;
+    }
+    while (D_800A6E40 ? i < n : i >= 0) {
+        s32 *p = (s32 *)(i * 4 + (s32)ids);
+        s32 id = *p;
+        u8 **ep = (u8 **)&D_800E9D9C;
+        e = *ep + id * 0xD0;
+        if (*(u8 **)(e + 0xC) != NULL && (*(u8 **)(e + 0xC))[3] == 4) {
+            if (D_800A6E40 != 0) {
+                if (i < n - 1) {
+                    p[0] = p[1];
+                    p[1] = id;
+                    e = *ep + p[0] * 0xD0;
+                }
+            } else if (i > 0) {
+                p[0] = p[-1];
+                p[-1] = id;
+                e = *ep + p[0] * 0xD0;
+            }
+        }
+        if (!(*(u16 *)(e + 0xC8) & 2) && (*(s32 *)(e + 0x14) == 0 || (*(u16 *)(e + 0xC8) & 0x20))) {
+            goto next;
+        }
+        if (*(u16 *)(e + 0xC8) & 0x800) {
+            if (out != NULL && *(s32 *)((u8 *)out + 0x18) == 2) goto next;
+        }
+        if ((*(u16 *)(e + 0xC8) & 0x2000) && (out == NULL || *(s32 *)((u8 *)out + 0x18) != 3)) {
+            goto next;
+        }
+        if (*(u16 *)(e + 0xC8) & 0x8000) {
+            if (out != NULL && *(s32 *)((u8 *)out + 0x18) == 3) goto next;
+        }
+        {
+            inv = 1.0f / *(f32 *)(e + 0x20);
+            slot = -1;
+            pad = inv * inv;
+            if (cl != NULL) {
+                for (gx = 0; gx < cl->n; gx++) {
+                    if (ids[i] == cl->e[gx].id) {
+                        slot = gx;
+                        gx = cl->n;
+                    }
+                }
+                if (slot == -1 && cl->n < 10) {
+                    slot = cl->n++;
+                    cl->e[slot].id = ids[i];
+                    cl->e[slot].a[2] = 3;
+                    cl->e[slot].a[1] = 3;
+                    cl->e[slot].a[0] = 3;
+                }
+            }
+            if ((*(u8 **)(e + 0x10) == NULL) & (cl != NULL)) {
+                cl->e[slot].f = 1;
+            }
+            m[0] = *(f32 *)(e + 0x70) * pad;
+            m[4] = *(f32 *)(e + 0x74) * pad;
+            m[8] = *(f32 *)(e + 0x78) * pad;
+            m[1] = *(f32 *)(e + 0x80) * pad;
+            m[5] = *(f32 *)(e + 0x84) * pad;
+            m[9] = *(f32 *)(e + 0x88) * pad;
+            m[2] = *(f32 *)(e + 0x90) * pad;
+            m[6] = *(f32 *)(e + 0x94) * pad;
+            m[10] = *(f32 *)(e + 0x98) * pad;
+            v[0] = a->x - *(f32 *)(e + 0xA0);
+            v[1] = a->y - *(f32 *)(e + 0xA4);
+            v[2] = a->z - *(f32 *)(e + 0xA8);
+            mtx_mul_vec3(v, m, v);
+            rr = r * inv;
+            if (cl == NULL) {
+                kp = &k;
+                k = 3;
+            } else {
+                kp = &cl->e[slot].a[0];
+            }
+            if (CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18), v[1], v[2], rr, kp, 0)) {
+                if (cl == NULL) {
+                    kp = &k;
+                    k = 3;
+                } else {
+                    kp = &cl->e[slot].a[1];
+                }
+                if (CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14, v[0], v[2], rr, kp, 1)) {
+                    if (cl == NULL) {
+                        kp = &k;
+                        k = 3;
+                    } else {
+                        kp = &cl->e[slot].a[2];
+                    }
+                    if (CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28, v[0], v[1], rr, kp, 2)) {
+                        u8 *x;
+                        if ((*(u8 **)(e + 0x10) != NULL) & (cl != NULL)) {
+                            cl->e[slot].f = 1;
+                        }
+                        x = *(u8 **)(e + 0x10);
+                        if (x != NULL) {
+                            m[0] = *(f32 *)(x + 0) * pad;
+                            m[4] = *(f32 *)(*(u8 **)(e + 0x10) + 4) * pad;
+                            m[8] = *(f32 *)(*(u8 **)(e + 0x10) + 8) * pad;
+                            m[1] = *(f32 *)(*(u8 **)(e + 0x10) + 0x10) * pad;
+                            m[5] = *(f32 *)(*(u8 **)(e + 0x10) + 0x14) * pad;
+                            m[9] = *(f32 *)(*(u8 **)(e + 0x10) + 0x18) * pad;
+                            m[2] = *(f32 *)(*(u8 **)(e + 0x10) + 0x20) * pad;
+                            m[6] = *(f32 *)(*(u8 **)(e + 0x10) + 0x24) * pad;
+                            m[10] = *(f32 *)(*(u8 **)(e + 0x10) + 0x28) * pad;
+                            w[0] = b->x - *(f32 *)(*(u8 **)(e + 0x10) + 0x30);
+                            w[1] = b->y - *(f32 *)(*(u8 **)(e + 0x10) + 0x34);
+                            w[2] = b->z - *(f32 *)(*(u8 **)(e + 0x10) + 0x38);
+                        } else {
+                            w[0] = b->x - *(f32 *)(e + 0xA0);
+                            w[1] = b->y - *(f32 *)(e + 0xA4);
+                            w[2] = b->z - *(f32 *)(e + 0xA8);
+                        }
+                        mtx_mul_vec3(w, m, w);
+                        if (*(u16 *)(e + 0xC8) & 4) {
+                            if (!CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18), w[1], w[2], (k = 3, rr), &k, 0)) {
+                                CGT_EDGE(*(u8 **)(*(u8 **)(e + 8) + 0x18), &v[1], &v[2], w[1], w[2], rr, h, &fl, 0);
+                                nrm[0] = (*(f32 *)(e + 0x80) * h[0] + *(f32 *)(e + 0x90) * h[1]) * 0.00390625f;
+                                nrm[1] = (*(f32 *)(e + 0x84) * h[0] + *(f32 *)(e + 0x94) * h[1]) * 0.00390625f;
+                                nrm[2] = (*(f32 *)(e + 0x88) * h[0] + *(f32 *)(e + 0x98) * h[1]) * 0.00390625f;
+                            } else if (!CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28, w[0], w[1], (k = 3, rr), &k, 2)) {
+                                CGT_EDGE(*(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28, &v[0], &v[1], w[0], w[1], rr, h, &fl, 1);
+                                nrm[0] = (*(f32 *)(e + 0x70) * h[0] + *(f32 *)(e + 0x80) * h[1]) * 0.00390625f;
+                                nrm[1] = (*(f32 *)(e + 0x74) * h[0] + *(f32 *)(e + 0x84) * h[1]) * 0.00390625f;
+                                nrm[2] = (*(f32 *)(e + 0x78) * h[0] + *(f32 *)(e + 0x88) * h[1]) * 0.00390625f;
+                            } else if (!CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14, w[0], w[2], (k = 3, rr), &k, 1)) {
+                                CGT_EDGE(*(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14, &v[0], &v[2], w[0], w[2], rr, h, &fl, 0);
+                                nrm[0] = (*(f32 *)(e + 0x70) * h[0] + *(f32 *)(e + 0x90) * h[1]) * 0.00390625f;
+                                nrm[1] = (*(f32 *)(e + 0x74) * h[0] + *(f32 *)(e + 0x94) * h[1]) * 0.00390625f;
+                                nrm[2] = (*(f32 *)(e + 0x78) * h[0] + *(f32 *)(e + 0x98) * h[1]) * 0.00390625f;
+                            } else {
+                                *(V3 *)v = *(V3 *)w;
+                                nrm[0] = nrm[2] = 0.0f;
+                                nrm[1] = 1.0f / inv;
+                            }
+                            nrm[0] *= inv;
+                            nrm[1] *= inv;
+                            nrm[2] *= inv;
+                            collision_overflow_warn(out, (s32)e, ids[i] + 1, nrm[0], nrm[1], nrm[2], fl);
+                            mtx_mul_vec3((f32 *)a, (f32 *)(e + 0x70), v);
+                            ret = 1;
+                        } else {
+                            collision_overflow_warn(out, (s32)e, ids[i] + 1, 0.0f, 0.0f, 0.0f, 0);
+                        }
+                    }
+                }
+            }
+        }
+    next:
+        if (D_800A6E40 != 0) {
+            i++;
+        } else {
+            i--;
+        }
+    }
+    if (cl != NULL) {
+        for (i = 0; i < cl->n; i++) {
+            if (cl->e[i].f == 0) {
+                cl->e[i] = cl->e[cl->n--];
+                i--;
+            } else {
+                cl->e[i].f = 0;
+            }
+        }
+    }
+    CAD_DIV8(a->x);
+    CAD_DIV8(a->y);
+    CAD_DIV8(a->z);
+    CAD_DIV8(b->x);
+    CAD_DIV8(b->y);
+    CAD_DIV8(b->z);
+    return ret;
+}
 
 typedef struct CctN {
     u16 id;
@@ -3553,7 +3827,6 @@ s32 collision_move_slide(f32 x, f32 y, f32 z) {
     return 0;
 }
 
-void collision_gather_tris();
 #define fabs __builtin_fabs
 u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide) {
     CVec n;
