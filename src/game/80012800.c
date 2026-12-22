@@ -648,7 +648,97 @@ s32 backdrop_load(s32 idx) {
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_layer);
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw);
+s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
+    GfxW *g;
+    u8 negx;
+    u8 negz;
+    f32 x, z, t, sw, r, r2, r3, r5, t1;
+    f64 a;
+    s32 y;
+    negx = 0;
+    negz = 0;
+    g = *gp;
+
+    if ((*(s32 *)(cam + 0xF4) == 4 && D_800E0534 < 3) || ((u16)((s32 (*)(void))gfx_get_letterbox)() && !force)) {
+        {
+        register s32 rv asm("$2"); register GfxW *p1 asm("$4"); register u32 c1 asm("$6"); register u32 w asm("$5"); register GfxW *p2 asm("$7"); register u32 h asm("$3");
+        p1 = g++; c1 = 0x10001; asm(""::"r"(c1)); w = D_800AF142; p2 = g; asm(""::"r"(p2)); h = 0xF7000000; p1->w0 = h; h = D_800AF144; g++; rv = 1; asm(""::"r"(rv),"r"(g)); p1->w1 = c1;
+        { register u32 hc asm("$4"); hc = 0xF6000000; p2->w1 = 0; w = ((w - 1) & 0x3FF) << 14; h = ((h - 1) & 0x3FF) << 2; h |= hc; w |= h; p2->w0 = w; }
+        *gp = g;
+        return rv;
+        }
+    } else {
+    *gp = g;
+    if (bdl_cur == NULL || D_800A6B60 == 1) {
+        if (D_800D9C7C == 0 && D_800D9C8D == 0) {
+            D_800A6B60 = 0;
+        }
+        if (!force) {
+        {
+        register GfxW *q asm("$6"); register GfxW *p1 asm("$7"); register GfxW *p2 asm("$9"); register GfxW *p3 asm("$10");
+        register u32 c0 asm("$8"); register u8 *lv asm("$2"); register u32 r_ asm("$3"); register u32 g_ asm("$5"); register u32 b_ asm("$4");
+        q = *gp; c0 = 0xBA001402; lv = (u8 *)D_800AF154; p1 = q++; p2 = q++; asm(""::"r"(p2),"r"(q)); r_ = lv[0x304]; g_ = lv[0x305]; b_ = lv[0x306]; p3 = q; asm(""::"r"(p3));
+        { register u32 k asm("$2"); k = 0x300000; p1->w1 = k; k = 0xF7000000; p1->w0 = c0; p2->w0 = k; }
+        r_ = (r_ << 8) & 0xF800; g_ = (g_ << 3) & 0x7C0; r_ |= g_; b_ = (b_ >> 2) & 0x3E; b_ |= r_; b_ |= 1;
+        { register u32 w asm("$3"); register u32 h asm("$2"); register u32 hc asm("$4"); w = D_800AF142; h = b_ << 16; h |= b_; p2->w1 = h; h = D_800AF144; q++; hc = 0xF6000000; p3->w1 = 0;
+        w = ((w - 1) & 0x3FF) << 14; h = ((h - 1) & 0x3FF) << 2; h |= hc; w |= h; p3->w0 = w; *gp = q; }
+        }
+        }
+        return 0;
+    }
+    y = -D_800E9C28 * 400.0f + ((s16)*(u16 *)((u8 *)bdl_cur + 8) >> 1) - 60.0f;
+    x = D_800E9C18;
+    z = D_800E9C38;
+    if (x < 0.0f) {
+        negx = 1;
+        x = -x;
+    }
+    if (z < 0.0f) {
+        negz = 1;
+        z = -z;
+    }
+    if (z == 0.0f) {
+        a = 0.25;
+    } else {
+        sw = 0.0f;
+        if (z < x) {
+            sw = x;
+            x = z;
+            z = sw;
+            sw = 1.0f;
+        }
+        if (z == 0.0f) {
+            a = 0.25;
+        } else {
+            r = x / z;
+            r2 = r * r;
+            r3 = r2 * r;
+            r5 = r3 * r2;
+            t1 = r - r3 / 3.0f + r5 / 5.0f;
+            a = (t1 + (t1 - r5 * r2 / 7.0f)) * 0.5f * 0.15915494f;
+        }
+        if (sw != 0.0f) {
+            a = 0.25 - a;
+        }
+    }
+    if (negz) {
+        a = 0.5 - a;
+    }
+    if (negx) {
+        a = 1.0 - a;
+    }
+    if (*(u16 *)((u8 *)D_800AF154 + 0x168) == 3) {
+        a += (f32)(*(u32 *)((u8 *)D_800AF154 + 0x250) & 0x7FF) / 2047.0f;
+        if (a > 1.0) {
+            a -= 1.0;
+        }
+    }
+    backdrop_draw_layer(gp, ({ register f64 m asm("$f0"); m = *(s32 *)((u8 *)bdl_cur + 0x28); m = a * m; m = m * *(u16 *)((u8 *)bdl_cur + 4); (s32)m; }),
+                        y, force);
+        g = *gp;
+        { register s32 rv asm("$2"); register GfxW *p1 asm("$4"); register u32 c asm("$3"); rv = 1; asm(""::"r"(rv)); c = 0xE7000000; p1 = g++; p1->w0 = c; p1->w1 = 0; *gp = g; return rv; }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", model_instance_build);
 
