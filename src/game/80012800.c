@@ -1709,7 +1709,713 @@ s32 obj_anim_check_state(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", obj_hit_handler);
+#define HO(off, t) (((struct { t f; } *)((u8 *)o + (off)))->f)
+#define HE (*o)
+#define HEF(off, t) (((struct { t f; } *)((u8 *)*o + (off)))->f)
+#define HD (*(u8 **)((u8 *)o + 0xB8))
+#define HG ((u8 *)D_800AF154)
+#define HAIS(x, s) ((void (*)(void *, s32))ai_set_state)(x, s)
+#define HMTX(x) ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.2f, 1, x)
+typedef struct {
+    f32 x, y, z;
+} OhV;
+typedef struct { u8 p[0xCC8]; struct { OhV v; u8 pad[0xA8 - 12]; } b[1]; } OhA;
+#define HB(i) ((*(OhA **)(HG + 0xC0))->b[i].v)
+s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
+{
+  OhV p;
+  OhV q;
+  if (!((u8) obj_anim_check_state(o)))
+  {
+    goto zero;
+  }
+  switch HO(0x9A, u16)
+  {
+    case 0x5D:
+      ai_play_sfx_once(*o, 1);
+      enemy_hit_react(o, dmg, type);
+      return 1;
+
+    case 0x27:
+      if (((type == 7) && (HO(0xAA, u16) == 0)) && (HO(0xAE, u16) != 2))
+    {
+      if (!((u8) sfx_clear_flag(&D_800D3720, *o)))
+      {
+        ((void (*)(f32 *, s32)) ai_play_sfx)(*o, 1);
+      }
+      *(f32 *)(HD + 0x2C) = HEF(0x74, f32);
+      HEF(0xB4, f32) = 2.6f;
+      HAIS(o, 1);
+      return 1;
+    }
+      if ((type == 0x14) && (HO(0xAA, u16) != 0x13))
+    {
+      HAIS(o, 0x13);
+      HO(0xB6, s16) = 0;
+      goto one;
+    }
+      goto zero;
+
+    case 0x19:
+
+    case 0x4D:
+
+    case 0x50:
+
+    case 0x51:
+
+    case 0x52:
+
+    case 0x54:
+
+    case 0x55:
+
+    case 0x56:
+
+    case 0x57:
+
+    case 0x58:
+
+    case 0x5C:
+
+    case 0x5E:
+
+    case 0x64:
+
+    case 0x65:
+
+    case 0x68:
+
+    case 0x69:
+      goto zero;
+
+    case 0x5B:
+      if (type == 10)
+    {
+      q = HB(idx);
+      if (((HEF(0x60, f32) * q.x) + (HEF(0x68, f32) * q.z)) < (-0.4f))
+      {
+        HEF(0x128, u16) = 0;
+        obj_spawn(0x08C904AC, 3, (f32 *) (((u8 *) (*o)) + 0x70), 10.0f, 0, 0);
+        return 1;
+      }
+      HB(idx).x = -(HB(idx).x);
+      HB(idx).y = -(HB(idx).y);
+      {
+        f32 nz = -HB(idx).z;
+        asm(""::"f"(nz));
+        HB(idx).z = nz;
+      }
+      goto zero;
+    }
+      goto zero;
+
+    case 0x59:
+    {
+      s16 t;
+      if (type != 7)
+    {
+      s32 c;
+      if (type == 0x11)
+      {
+        goto zero;
+      }
+      c = ++(*(u16 *)(HD + 0x30));
+      if (type == 0xB)
+      {
+        if (c <= 0)
+        {
+          return 1;
+        }
+      }
+      else
+        if (c < 5)
+      {
+        return 1;
+      }
+      if (HO(0xAA, u16) != 8)
+      {
+        HAIS(o, 8);
+      }
+      HO(0xB6, s16) = 0;
+      *(u16 *)(HD + 0x30) = 0;
+      goto one;
+    }
+      if (HO(0xAA, u16) == 8)
+    {
+      enemy_hit_react(o, -300, 7);
+      t = *(s16 *)(HD + 0x20);
+      if (t != (-1))
+      {
+        p = HEF(0x70, OhV);
+        p.y += 4.0f;
+        ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
+      }
+      sfx_obj_stop(&D_800D3720, *o);
+      HO(0xAA, u16) = 6;
+      goto one;
+    }
+      return 1;
+    }
+
+    case 0x31:
+      if (type == 0xF)
+    {
+      f32 **x = *((f32 ***) (HD + 0xC));
+      if (x == 0)
+      {
+        return 1;
+      }
+      if ((*((u16 *) (((u8 *) x) + 0xAA))) == 8)
+      {
+        HAIS(x, 0);
+        *((s16 *) (((u8 *) x) + 0xAE)) = 0x14;
+        goto one;
+      }
+      return 1;
+    }
+      goto zero;
+
+    case 0x4F:
+      if (type == 0xF)
+    {
+      if (HEF(0x13A, u16) == 0xB)
+      {
+        goto zero;
+      }
+      if (HO(0xAA, u16) == 8)
+      {
+        HAIS(o, 0);
+        HO(0xAE, u16) = 0x14;
+        goto one;
+      }
+      if (HO(0xAE, u16) == 0)
+      {
+        HAIS(o, 6);
+        return 1;
+      }
+      return 1;
+    }
+      goto zero;
+
+    case 0x14:
+
+    case 0x6A:
+    {
+      u16 h;
+      h = HEF(0x128, u16);
+      if (h != 0)
+      {
+        if (h < 0xB)
+        {
+          f32 sc;
+          p = HEF(0x70, OhV);
+          obj_spawn(0x08C904AC, 2, &p.x, 5.0f, 0, 0);
+          sc = 2.0f;
+          if (HO(0x9A, u16) == 0x6A)
+          {
+            sc = 1.0f;
+          }
+          obj_spawn_debris(0, 4, 0x28, 0x06450805, p.x, p.y + 8.0f, p.z, sc);
+          HEF(0x128, u16) = 0;
+        }
+        else
+        {
+          HEF(0x128, u16) = h - 10;
+        }
+      }
+      return 1;
+    }
+
+    case 0x4C:
+      if (type == 5)
+    {
+      if (idx != 2)
+      {
+        HAIS(o, 4);
+        HEF(0x13C, u16) = 0;
+        goto one;
+      }
+      HAIS(o, 10);
+      return 1;
+    }
+      goto zero;
+
+    case 0x43:
+      if (HO(0xAE, u16) < 0x33)
+    {
+      s32 i;
+      if (type == 5)
+      {
+        goto zero;
+      }
+      i = 0;
+      do
+      {
+        f32 f;
+        i++;
+        p.x = HEF(0x70, f32) + (rand_signed_float() * 5.0f);
+        p.y = HEF(0x74, f32) + 6.0f;
+        p.z = HEF(0x78, f32) + (rand_signed_float() * 5.0f);
+        f = rand_signed_float() * 0.8f;
+        q.y = 0.8f;
+        q.x = f;
+        q.z = rand_signed_float() * 0.8f;
+        obj_spawn(0x6D006C, 0x50, &p.x, (rand_signed_float() * 0.2f) + 0.8f, &q.x, 0);
+      }
+      while (i < 3);
+            enemy_hit_react(o, dmg, type);
+      goto one;
+    }
+      goto zero;
+
+    case 0x4E:
+    {
+      s32 s;
+    {
+      u16 aa;
+      aa = HO(0xAA, u16);
+      if ((aa != 10) & (aa != 6))
+    {
+      if ((*(s32 *)(HD + 0x24)) == 0)
+      {
+        s = 10;
+        if (type == 0)
+        {
+          s = 300;
+        }
+        if (type == 7)
+        {
+          s = 50;
+        }
+        if (s < HEF(0x128, u16))
+        {
+          obj_apply_knockback(*o, 0xFF, 0, 0);
+          HEF(0x128, u16) -= s;
+        }
+        else
+        {
+          HEF(0x128, u16) = 0;
+        }
+        if (HEF(0x128, u16) == 0)
+        {
+          if (HO(0xAA, u16) != 6)
+          {
+            s32 f;
+            f32 *e;
+            HAIS(o, 6);
+            p.x = HEF(0x70, f32);
+            p.y = HEF(0x74, f32) + 5.0f;
+            p.z = HEF(0x78, f32);
+            obj_spawn(0x08C904AC, 1, &p.x, 35.0f, 0, 0);
+            obj_spawn_debris(0, 6, 0x28, 0x08650805, p.x, p.y, p.z, 1.0f);
+            obj_spawn_debris(0, 6, 0x28, 0x06450805, p.x, p.y + 8.0f, p.z, 1.0f);
+            f = 1;
+            e = *o;
+            switch (*((u16 *) ((*((u8 **) (((u8 *) e) + 0xD8))) + 0x110E)))
+            {
+              case 0x1B:
+                f = 0;
+
+              case 0x6:
+
+              case 0x43:
+
+              case 0x47:
+
+              case 0x49:
+
+              case 0x53:
+
+              case 0x5C:
+
+              case 0x5D:
+                sfx_play_random(0, ((s32) e) & (-f), 2, 0);
+                break;
+
+              case 0x3:
+
+              case 0x5:
+
+              case 0x7:
+
+              case 0x1A:
+
+              case 0x1F:
+
+              case 0x4E:
+
+              case 0x59:
+                sfx_play_random(1, ((s32) e) & (-f), 2, 0);
+                break;
+
+              case 0x4C:
+                sfx_play_random(0x81ED, ((s32) e) & (-f), 2, 0);
+                break;
+
+              case 0x6A:
+                break;
+
+            }
+
+          }
+          HEF(0x128, s16) = 10;
+          *(s32 *)(HD + 0x24) = (*(s32 *)(HG + 0x250)) + 0xFA;
+          goto one;
+        }
+        return 1;
+      }
+    }
+      goto zero;
+    }
+    }
+
+    case 0x1F:
+    {
+      u16 aa;
+    {
+      aa = HO(0xAA, u16);
+      dmg = -1;
+      if ((type == 0xE) | (type == 7))
+      {
+        dmg = -0x43;
+      }
+      if ((aa != 10) & (aa != 6))
+      {
+        u16 h;
+        if (rand_byte() & 1)
+        {
+          ai_play_sfx_once(*o, 1);
+        }
+        else
+        {
+          ai_play_sfx_once(*o, 5);
+        }
+        enemy_knockback_update(o, type);
+        h = HEF(0x128, u16);
+        if (((u16) (-dmg)) < h)
+        {
+          HEF(0x128, u16) = h + dmg;
+        }
+        else
+        {
+          HEF(0x128, u16) = 0;
+        }
+        if (HEF(0x128, u16) == 0)
+        {
+          s32 t = *(u16 *)(HD + 0x20);
+          if ((s16)t != (-1))
+          {
+            s32 id;
+            p = HEF(0x70, OhV);
+            p.y += 4.0f;
+            switch ((s32) (*((f32 *) ((*((u8 **) ((*(s32 *)(HG + 0x230)) + ((s16)t * 4)))) + 8))))
+            {
+              case 5:
+                id = 0x0AA10000;
+                goto spawn;
+
+              case 6:
+                id = 0x0AC10000;
+                goto spawn;
+
+              case 7:
+                id = 0x0AE10000;
+                goto spawn;
+
+              case 8:
+                id = 0x0B010000;
+                goto spawn;
+
+              case 9:
+                id = 0x0B210000;
+                spawn:
+              obj_spawn(id | 0xCE9, 0, &p.x, 4.0f, 0, (s16)t);
+
+                break;
+
+            }
+
+          }
+          HAIS(o, 6);
+          HEF(0x128, u16) = 10;
+          *(s32 *)(HD + 0x24) = *(s32 *)(HG + 0x250);
+          goto one;
+        }
+        return 1;
+      }
+      goto zero;
+    }
+    }
+
+    case 0x47:
+      if (type == 0xF)
+    {
+      enemy_hit_react(o, dmg, 0xF);
+      HAIS(o, 6);
+      return 1;
+    }
+      goto zero;
+
+    case 0x49:
+      if (HEF(0x128, u16) != 0)
+    {
+      enemy_hit_react(o, dmg, type);
+      if (HEF(0x128, u16) == 0)
+      {
+        obj_apply_impulse(o);
+        HAIS(o, 6);
+        return 1;
+      }
+      return 1;
+    }
+      return 1;
+
+    case 0x1B:
+      if (HEF(0x128, u16) != 0)
+    {
+      if ((HO(0xAA, u16) == 4) || ((HEF(0x13A, u16) == 0xB) && (((u32) (HEF(0x13C, u16) - 3)) < 10)))
+      {
+        if (type == 0xE)
+        {
+          dmg = -0x43;
+        }
+        enemy_hit_react(o, dmg, type);
+        if (HEF(0x128, u16) != 0)
+        {
+          ai_play_sfx_once(*o, 1);
+          return 1;
+        }
+        sfx_play_random(0x8261, 0, 3, 0);
+        return 1;
+      }
+      return 1;
+    }
+      return 1;
+
+    case 0x5:
+      if (type == 0)
+    {
+      dmg = -100;
+    }
+      enemy_hit_react(o, dmg, type);
+      if (HEF(0x128, u16) == 0)
+    {
+      sfx_obj_stop_all(&D_800D3720, *o);
+      return 1;
+    }
+      ai_play_sfx_once(*o, 1);
+      return 1;
+
+    case 0x18:
+      if (type == 7)
+    {
+      q.x = HEF(0x70, f32) - (*((f32 *) (((u8 *) D_800AF148) + 0x30)));
+      q.y = 0.0f;
+      q.z = HEF(0x78, f32) - (*((f32 *) (((u8 *) D_800AF148) + 0x38)));
+      if (((HEF(0x60, f32) * q.x) + (HEF(0x68, f32) * q.z)) < (-0.8f))
+      {
+        HAIS(o, 6);
+        return 1;
+      }
+    }
+      HAIS(o, 10);
+      goto one;
+
+    case 0x53:
+    {
+      s16 t;
+    {
+      s16 s;
+    {
+      u16 aa;
+      aa = HO(0xAA, u16);
+      if ((aa != 10) & (aa != 6))
+    {
+      u16 h;
+      s = 10;
+      ai_play_sfx_once(*o, 1);
+      enemy_knockback_update(o, type);
+      if (type == 10)
+      {
+        s = 0x6E;
+      }
+      else
+        if ((type == 0xB) | (type == 7))
+      {
+        s = 0x43;
+      }
+      h = HEF(0x128, u16);
+      if (s < h)
+      {
+        HEF(0x128, u16) = h - s;
+        goto one;
+      }
+      aa = HO(0xAA, u16);
+      if ((aa != 6) & (aa != 0x13))
+      {
+        HO(0x98, s8) = 0;
+        HAIS(o, 6);
+        *(s32 *)(HD + 0x24) = *(s32 *)(HG + 0x250);
+        t = *(s16 *)(HD + 0x20);
+        if (t != (-1))
+        {
+          p = HEF(0x70, OhV);
+          p.y += 4.0f;
+          ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
+          return 1;
+        }
+        return 1;
+      }
+      return 1;
+    }
+      if (aa == 10)
+    {
+      HB(idx).x = -(HB(idx).x);
+      HB(idx).y = -(HB(idx).y);
+      HB(idx).z = -(HB(idx).z);
+      goto zero;
+    }
+      goto zero;
+    }
+    }
+    }
+
+    case 0x3:
+    {
+      u16 aa;
+      aa = HO(0xAA, u16);
+      if ((aa != 10) & (aa != 6))
+    {
+      if ((*(s32 *)(HD + 0x24)) == 0)
+      {
+        s16 d = -dmg;
+        if (type == 4)
+        {
+          HAIS(o, 10);
+          zero:
+          return 0;
+        }
+        if (type == 0xC)
+        {
+          d = 0x43;
+        }
+        if (d < HEF(0x128, u16))
+        {
+          ai_play_sfx_once(*o, 1);
+          enemy_knockback_update(o, type);
+          HEF(0x128, u16) -= d;
+        }
+        else
+        {
+          HEF(0x128, u16) = 0;
+        }
+        if (HEF(0x128, u16) == 0)
+        {
+          if (HO(0xAA, u16) != 6)
+          {
+            ai_play_sfx_once(*o, 2);
+            HAIS(o, 6);
+          }
+          HEF(0x128, s16) = 100;
+          *(s32 *)(HD + 0x24) = (*(s32 *)(HG + 0x250)) + 0xFA;
+          goto one;
+        }
+        return 1;
+      }
+    }
+      goto zero;
+    }
+
+    case 0x7:
+    {
+      u16 aa;
+      aa = HO(0xAA, u16);
+      if ((aa != 10) & (aa != 6))
+    {
+      if (type == 4)
+      {
+        p = HEF(0x70, OhV);
+        sfx_play_3d(&D_800D3720, 0x13D, 0x64, 0x64, &D_800E9BD0, &p.x, *o, 2);
+        ai_spawn_drop(HD);
+        HAIS(o, 6);
+        *(s32 *)(HD + 0x24) = *(s32 *)(HG + 0x250);
+        return 1;
+      }
+      if ((type == 0xC) | (type == 0xF))
+      {
+        u8 *dd;
+        HAIS(o, 10);
+        dd = HD;
+        *((u16 *) (dd + 0x1C)) = *((u16 *) (dd + 0x14));
+        return 0;
+      }
+    }
+      goto zero;
+    }
+
+    case 0x1A:
+      if ((type == 7) && (HEF(0x13A, u16) == 5))
+    {
+      enemy_hit_react(o, -1000, 7);
+      return 1;
+    }
+      char_anim_play(5, *o);
+      HAIS(o, 8);
+      return 1;
+
+    case 0x6:
+    {
+      s32 d = dmg;
+      if (HEF(0x128, u16) < (-d))
+    {
+      if (HO(0xAA, u16) != 6)
+      {
+        ai_play_sfx_once(*o, 1);
+        HAIS(o, 6);
+        return 1;
+      }
+      return 1;
+    }
+      ai_play_sfx_once(*o, 1);
+      enemy_hit_react(o, d, type);
+      return 1;
+    }
+
+    case 0x5A:
+      if ((*(u8 *)(HD + 0x11)) != 2)
+    {
+      if (type == 0xE)
+      {
+        dmg = -0x43;
+      }
+      if ((((s16) HEF(0x128, u16)) + dmg) <= 0)
+      {
+        if (HO(0xAA, u16) != 6)
+        {
+          HAIS(o, 6);
+          p.x = HEF(0x70, f32);
+          p.y = HEF(0x74, f32);
+          p.z = HEF(0x78, f32);
+          obj_spawn(0x08C904AC, 1, &p.x, 35.0f, 0, 0);
+          return 1;
+        }
+        return 1;
+      }
+      enemy_hit_react(o, dmg, type);
+      return 1;
+    }
+      goto zero;
+
+    default:
+      enemy_hit_react(o, dmg, type);
+      return 1;
+
+  }
+
+  one:
+  return 1;
+}
 
 typedef struct {
     u8 p0[0xC];
