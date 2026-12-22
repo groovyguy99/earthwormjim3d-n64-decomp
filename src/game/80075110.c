@@ -187,7 +187,155 @@ void obj_list_update(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_spawn);
+typedef struct {
+    f32 m[4][4];
+} SpMtx;
+
+typedef struct {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ SpMtx mtx;
+    /* 0x44 */ s32 vel[3];
+    /* 0x50 */ s32 x50;
+    /* 0x54 */ s16 x54;
+    /* 0x56 */ u8 x56;
+    /* 0x58 */ s16 x58; s16 p5A;
+    /* 0x5C */ s16 x5C;
+    /* 0x60 */ union {
+        SpMtx mtx;
+        struct {
+            s16 frame;
+            s16 frames;
+        } anim;
+    } u;
+    /* 0xA0 */ f32 scale;
+    /* 0xA4 */ u16 owner;
+    /* 0xA6 */ s8 xA6;
+    /* 0xA7 */ s8 xA7;
+} SpObj;
+
+typedef struct {
+    u8 p0[0xC80];
+    u16 count;
+    u8 pC82[2];
+    SpObj objs[1];
+} SpLvl;
+
+typedef struct { s32 a, b, c; } OspV3;
+void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_)
+{
+  u16 arg1 = arg1_; u16 owner = owner_;
+  f32 scale = scale_;
+  SpMtx m = *(SpMtx *)&D_800C2D90;
+  SpLvl *lvl;
+  SpObj *o;
+  s32 i;
+  s32 j;
+  u16 n;
+  u8 *hdr;
+  s32 k; u16 t; s32 nn;
+  if (scale == 0.0f)
+  {
+    scale = 1.0f;
+  }
+  lvl = *((SpLvl **) (((u8 *) D_800AF154) + 0xC0));
+  if (lvl == 0)
+  {
+    return 0;
+  }
+  t = lvl->count; nn = t;
+  if (nn == 50)
+  {
+    i = D_800AEEC8 + 1;
+    if (i >= 50)
+    {
+      i = 1;
+    }
+    while (i != D_800AEEC8)
+    {
+      j = i;
+      o = &lvl->objs[j];
+      i = j + 1;
+      if (i >= 50)
+      {
+        i = 1;
+      }
+      if (((o->flags & 0x40000) >> 18) == 1)
+      {
+        i = D_800AEEC8;
+      }
+    }
+
+    if ((++D_800AEEC8) == 50)
+    {
+      D_800AEEC8 = 1;
+    }
+    while (!((u8) obj_free(D_800AF154, (u16) j, 0)))
+    {
+      j++;
+      if (j >= 50)
+      {
+        j = 1;
+      }
+    }
+
+    {
+      register u8 *g asm("a1") = D_800AF154;
+      register SpLvl *L asm("a0") = *((SpLvl **) (g + 0xC0));
+      n = L->count;
+      L->count = n + 1;
+      o = &(*((SpLvl **) (g + 0xC0)))->objs[n];
+    }
+  }
+  else
+  {
+    lvl->count = t + 1;
+    o = &(*((SpLvl **) (((u8 *) D_800AF154) + 0xC0)))->objs[nn];
+  }
+  o->flags = type;
+  if (!(type & 3))
+  {
+    o->u.mtx = m;
+    o->scale = scale;
+  }
+  else
+  {
+    k = (type >> 19) & 0xFFC;
+    ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&D_800AED24)) + k)), 0);
+    if ((*((u16 *) (((u8 *) (&D_800AED26)) + k))) != 0)
+    {
+      asset_load_temp(*((u16 *) (((u8 *) (&D_800AED26)) + k)));
+    }
+    hdr = (u8 *) ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&D_800AED24)) + k)), 0);
+    n = (hdr[8] * 2) / (hdr[9] * 2);
+    o->u.anim.frame = 0;
+    o->scale = scale;
+    o->u.anim.frames = n;
+  }
+  if (pos != 0)
+  {
+    m.m[3][0] = pos[0];
+    m.m[3][1] = pos[1];
+    m.m[3][2] = pos[2];
+  }
+  if (vel != 0)
+  {
+    *((OspV3 *) o->vel) = *((OspV3 *) vel);
+  }
+  else
+  {
+    memset(o->vel, 0, sizeof(o->vel));
+  }
+  o->mtx = m;
+  o->x58 = arg1;
+  o->x54 = 0;
+  o->x5C = 0;
+  o->x50 = 0;
+  o->owner = owner;
+  o->x56 = 0;
+  o->xA6 = -1;
+  o->xA7 = -1;
+  return o;
+}
 
 typedef struct {
     u8 p0[0xC0];
