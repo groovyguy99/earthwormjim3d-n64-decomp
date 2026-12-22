@@ -177,7 +177,195 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build_alt);
+#define fabs __builtin_fabs
+typedef struct {
+    s16 nx;
+    s16 nz;
+    u16 v0;
+    u16 v1;
+} SvaEdge;
+typedef struct {
+    s32 count;
+    s32 nidx;
+    s32 nverts;
+    void *verts;
+    SvaEdge *edges;
+} SvaShadow;
+typedef struct {
+    s16 x, y, z;
+    u8 pad[0xA];
+} SvaVtx;
+typedef struct {
+    f32 x, y, z, w;
+} SvaV;
+#define SVA_MESH (*(u8 **)((u8 *)obj + 8))
+void shadow_volume_build_alt(void *obj)
+{
+  SvaShadow s;
+  SvaV e1;
+  SvaV e2;
+  SvaV n;
+  SvaVtx *vt;
+  SvaVtx *p;
+  SvaVtx *q;
+  SvaVtx *a;
+  SvaVtx *b;
+  SvaEdge *ed;
+  SvaEdge *ed2;
+  SvaEdge *eb;
+  u32 *tri;
+  s32 i;
+  u32 j;
+  u32 w;
+  s32 v1;
+  register s32 v2 asm("$8");
+  register s32 v0 asm("$3");
+  register s32 t1 asm("$9");
+  s32 t2;
+  f32 mx;
+  f32 mz;
+  s32 y1;
+  s32 y2;
+  s32 nf;
+  SvaShadow *hd;
+  heap_select(0);
+  if ((*((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C))) != 0)
+  {
+    return;
+  }
+  *((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C)) = heap_reserve(0x14);
+  heap_select(1);
+  s.count = 0;
+  nf = (*((u16 *) ((*((u8 **) (((u8 *) obj) + 8))) + 2))) & 0x7FFF;
+  s.nidx = nf * 6;
+  s.nverts = (*((u16 *) (*((u8 **) (((u8 *) obj) + 8))))) & 0x3FF;
+  s.edges = heap_reserve(nf * 0x30);
+  shadow_build_mesh(obj, 0, &s, 0, 1);
+  vt = *((SvaVtx **) ((*((u8 **) (((u8 *) obj) + 8))) + 0xC));
+  for (i = 0; i < s.count; i++)
+  {
+    for (j = 0; j < ((*((u16 *) ((*((u8 **) (((u8 *) obj) + 8))) + 2))) & 0x7FFF); j++)
+    {
+      tri = (*((u32 **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x14))) + j;
+      e1.x = vt[((*tri) >> 12) & 0x3FF].x - vt[(*tri) >> 22].x;
+      e1.y = vt[((*tri) >> 12) & 0x3FF].y - vt[(*tri) >> 22].y;
+      e1.z = vt[((*tri) >> 12) & 0x3FF].z - vt[(*tri) >> 22].z;
+      e2.x = vt[((*tri) >> 2) & 0x3FF].x - vt[(*tri) >> 22].x;
+      e2.y = vt[((*tri) >> 2) & 0x3FF].y - vt[(*tri) >> 22].y;
+      e2.z = vt[((*tri) >> 2) & 0x3FF].z - vt[(*tri) >> 22].z;
+      vec3_cross(&n, &e1, &e2);
+      vec3_normalize(&n);
+      if (__builtin_fabs(n.y) > 0.1f)
+      {
+        continue;
+      }
+      if (__builtin_fabs((n.x * s.edges[i].nx) + (n.z * s.edges[i].nz)) < 0.9f)
+      {
+        continue;
+      }
+      w = *tri;
+{ s32 ya, yb; { register u32 k asm("$2"); k = w >> 2; asm("":"=r"(k):"0"(k)); v2 = k & 0x3FF; }
+{ register SvaVtx *pa asm("$3") = (SvaVtx *)(v2 * 16 + (s32)vt); { register u32 k asm("$2"); asm(""::"r"(pa):"$2"); k = w >> 12; asm("":"=r"(k):"0"(k)); t2 = k & 0x3FF; }
+{ SvaVtx *pb = (SvaVtx *)(t2 * 16 + (s32)vt); asm("":"=r"(pa):"0"(pa),"r"(pb)); ya = pa->y; yb = pb->y; }
+}
+{ s32 lt = ya < yb; asm("":"=r"(w):"0"(w),"r"(lt)); v0 = w >> 22; if (lt)
+      {
+        asm("":"=r"(v0):"0"(v0)); t1 = t2;
+        if (vt[v0].y < ya)
+        {
+          if (tri || vt[((*tri) >> 12) & 0x3FF].y)
+          {
+            t2 = v2;
+          }
+          else
+          {
+            t2 = v2;
+          }
+        }
+        else
+        {
+          t2 = v0;
+        }
+      }
+      else
+      {
+        asm("":"=r"(v0):"0"(v0)); t1 = v2;
+        if (vt[v0].y >= yb)
+        {
+          t2 = v0;
+        }
+      }
+} }
+      if ((__builtin_fabs(vt[t1].x - vt[t2].x) < 0.05f) && (__builtin_fabs(vt[t1].z - vt[t2].z) < 0.05f))
+      {
+        continue;
+      }
+      p = &vt[t1];
+      q = &vt[t2];
+      e1.x = p->x;
+      e1.y = p->y;
+      e1.z = p->z;
+      e2.x = q->x;
+      e2.y = q->y;
+      e2.z = q->z;
+      ed = (SvaEdge *)(i * 8 + (s32)s.edges);
+      a = (SvaVtx *)(ed->v0 * 16 + (s32)vt);
+      if ((e1.y < a->y) || (e2.y < a->y))
+      {
+        continue;
+      }
+      b = (SvaVtx *)(ed->v1 * 16 + (s32)vt);
+      if ((e1.y < b->y) || (e2.y < b->y))
+      {
+        continue;
+      }
+      if (__builtin_fabs((n.x * (e1.x - a->x)) + (n.z * (e1.z - a->z))) > 0.01f)
+      {
+        continue;
+      }
+      if (__builtin_fabs((n.x * (e2.x - b->x)) + (n.z * (e2.z - b->z))) > 0.01f)
+      {
+        continue;
+      }
+      mx = (a->x + b->x) * 0.5f;
+      mz = (a->z + b->z) * 0.5f;
+      if ((((mx - e1.x) * (mx - e2.x)) + ((mz - e1.z) * (mz - e2.z))) > 0.0f)
+      {
+        continue;
+      }
+      ed->v0 = t1;
+      s.edges[i].v1 = t2;
+      s.edges[i].nx = n.x * 256.0f;
+      s.edges[i].nz = n.z * 256.0f;
+    }
+
+  }
+
+  for (i = 0; i < s.count; i++)
+  {
+    for (j = 0; j < i; j++)
+    {
+      ed2 = (SvaEdge *)(i * 8 + (s32)s.edges);
+      eb = (SvaEdge *)(j * 8 + (s32)s.edges);
+      if (((ed2->v0 == eb->v0) && (ed2->v1 == eb->v1)) || ((ed2->v1 == eb->v0) && (ed2->v0 == eb->v1)))
+      {
+        s.edges[i] = s.edges[--s.count];
+        j = i--;
+      }
+    }
+
+  }
+
+  heap_select(0);
+  hd = *((SvaShadow **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C));
+  hd->count = (hd->nidx = s.count);
+  ((SvaShadow *) (*((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C))))->edges = heap_reserve(s.count * 8);
+  memcpy(((SvaShadow *) (*((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C))))->edges, s.edges, s.count * 8);
+  heap_select(1);
+  heap_clear();
+  heap_nop(s.edges);
+  heap_select(0);
+}
 
 typedef struct {
     s16 x0;
