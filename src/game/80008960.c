@@ -466,7 +466,110 @@ u16 **asset_load_persistent(s32 arg0) {
     return temp_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", model_load);
+typedef struct { u16 f0; u16 p2; u32 f4; void *f8; void *fC; void **f10; } MlC;
+typedef struct { u32 f0; u32 f4; u16 f8; u16 pA; MlC *c; } MlE;
+typedef struct { u16 n; u16 cnt; u32 off; } MlT;
+#define LLO ((void (*)(void *, u16, void *, void *, void *, MlE *, MlC *, s32))level_load_objects)
+#define HRA ((void *(*)(s32))heap_reserve_aligned)
+#define INV ((void (*)(void *, s32))osInvalDCache)
+#define DMA ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)
+#define RCV ((s32 (*)(void *, void *, s32))osRecvMesg)
+#define HR ((void *(*)(s32))heap_reserve)
+void *model_load(u16 id, s32 unused, u16 flags)
+{
+    MlE *e, *n;
+    u32 start, end;
+    u8 *buf, *data;
+    MlC *c;
+    u8 *p;
+    void *ret;
+
+    e = model_table_lookup(id);
+    if (e->c != 0) return 0;
+    n = model_table_lookup(id + 1);
+    asset_type_info(id & 0xF800, &start, &end);
+    if (n->f0 != 0) {
+        end = start + n->f4;
+    } else {
+        end = start + *(u32 *)asset_table_lookup((id & 0xF800) >> 1);
+    }
+    start += e->f4;
+    heap_select(1);
+    buf = HRA(end - start);
+    heap_select(0);
+    if (buf != 0) {
+        data = buf + (e->f0 - e->f4);
+        p = buf;
+        INV(buf, end - start);
+        DMA(&D_800D6208, 0, 0, start, buf, end - start, &D_800E0540);
+        RCV(&D_800E0540, 0, 1);
+        c = HR(0x30);
+        e->c = c;
+        if (c != 0) {
+            if (e->f8 & 0x8000) {
+                u16 cnt, nn;
+                u32 off, rs, sz, a, b, skip; register u32 b1 asm("$17");
+                s32 dsz;
+                u8 *b2;
+                s32 i = (e->f8 & 0x3FF) * 8;
+                nn = *(u16 *)((u8 *)&D_800BCCC2 + i); cnt = *(u16 *)((u8 *)&D_800BCCC0 + i); off = *(u32 *)((u8 *)&D_800BCCC4 + i);
+                if ((flags & 0xF) == 6) {
+                    LLO(buf, nn, data, &c->fC, &c->f8, e, e->c, (flags & 0xF0) | 5);
+                } else {
+                    LLO(buf, nn, data, &c->fC, &c->f8, e, e->c, (flags & 0xF0) | 2);
+                }
+                dsz = nn * 6;
+                { void *cc = e->c; asm(""::"r"(cc)); ret = ((typeof(e->c))cc)->f8; }
+                a = off + (u32)&D_E6C40;
+                { s32 t = a; asm("":"=r"(t):"0"(t)); skip = t; }
+                { register u32 m asm("$3") = dsz * cnt; b1 = a + m; }
+                a &= ~7;
+                { register u32 t asm("$2") = b1 + 8; b = t & ~7; }
+                skip -= a; heap_select(1); asm volatile(""::"r"(skip)); b -= a; asm (""::"r"(a),"r"(a),"r"(a),"r"(a),"r"(a),"r"(a),"r"(a),"r"(a),"r"(a));
+                b2 = HRA(b);
+                heap_select(0);
+                INV(b2, b);
+                { register void *g asm("$4"); register s32 y asm("$5"); register s32 w asm("$6"); register u32 x asm("$7"); void *q; g = &D_800D6208; y = 0; w = 0; x = a; asm volatile(""::"r"(x),"r"(g),"r"(y),"r"(w)); q = &D_800E0540; asm volatile(""::"r"(q)); DMA(g, y, w, x, b2, b, q); }
+                RCV(&D_800E0540, 0, 1);
+                e->c->f10 = HR(cnt * 4);
+                dsz = dsz * (cnt - 1);
+                e->c->f10[0] = HR(dsz);
+                memcpy(e->c->f10[0], b2 + skip, dsz);
+                heap_select(1);
+                heap_clear();
+                heap_select(0);
+                e->c->f4 = cnt;
+                goto done;
+            }
+            if ((u16)(id - 0x4826) < 8 || (u16)(id - 0x4831) < 2 || id == 0x4834 || id == 0x4835) {
+                LLO(p, e->f8, data, &e->c->fC, &e->c->f8, e, e->c, (flags & 0xF0) | 1);
+                goto ok;
+            }
+            LLO(buf, e->f8, data, &c->fC, &c->f8, e, e->c, flags);
+            if (e->c->fC != 0) goto ok;
+        }
+        heap_select(1);
+        heap_clear();
+        heap_select(0);
+    }
+    {
+        MlC *d = ((MlE *)model_table_lookup(0x3017))->c;
+        e->c = d;
+        return d->f8;
+    }
+ok:
+    {
+        MlC *d = e->c;
+        ret = d->f8;
+        if (d->f0 & 0x2000) e->f8 |= 0x2000;
+    }
+    if (0) e->f8 |= 0x2000;
+done:
+    heap_select(1);
+    heap_clear();
+    heap_select(0);
+    return ret;
+}
 
 void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
     u16 *dst;
