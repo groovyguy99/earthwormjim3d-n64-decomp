@@ -856,7 +856,243 @@ s32 obj_push_from_player(u8 *o) {
     return d < r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_collide_update);
+typedef struct { f32 x, y, z; } OV3;
+#define V3C(d, src) (*(OV3 *)(d) = *(OV3 *)(src))
+#define OPL ((u8 *)D_800AF148)
+#define OLV ((u8 *)D_800AF154)
+#define OF(o, x) (*(f32 *)((u8 *)(o) + (x)))
+#define CMS ((s32 (*)(f32 *, f32, void *, void *, s32, s32))collision_move_sphere)
+#define CRO ((void **(*)(f32 *, s32, s32, s32, s32))collision_resolve_obj)
+#define CTS ((f32 (*)(f32, f32, f32 *, s32))collision_test_sphere)
+s32 obj_collide_update(u8 *o) {
+    f32 p[3];
+    f32 vel[3];
+    f32 a[3];
+    f32 b[3];
+    f32 dir[3];
+    f32 d[3];
+    f32 e[3];
+    f32 v[3];
+    f32 m[3];
+    s32 cl[0xF6];
+    f32 nrm[3];
+    f32 q[3];
+    f32 sv[3];
+    f32 t3[3];
+    void **hit;
+    u8 *s;
+    u8 ret;
+    f32 len;
+    f32 len2;
+    f32 seg;
+    f32 t;
+    f32 dist;
+    u32 i;
+    s32 j;
+    u32 k;
+    u8 vol;
+    f32 rr;
+    f32 dd;
+
+    p[0] = OF(o, 0x34) - OF(o, 0x44);
+    p[1] = OF(o, 0x38) - OF(o, 0x48);
+    p[2] = OF(o, 0x3C) - OF(o, 0x4C);
+    ret = 0;
+    { register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 *sp asm("$29"); 
+    if (*(s16 *)(o + 0x5C) >= 0) { { register u8 *lv asm("$2"); lv = OLV; asm volatile(""::"r"(lv)); a2 = 0x3F800000; asm volatile(""::"r"(a2)); { register s32 bb asm("$3"); register s32 ix asm("$2"); bb = *(s32 *)(lv + 0x108); ix = *(s16 *)(o + 0x5C) * 0xC0; asm volatile(""::"r"(ix),"r"(bb)); sp[4] = 0; asm volatile(""::"m"(sp[4])); a3 = *(s32 *)(ix + bb); asm volatile(""::"r"(a3)); a1 = 0; asm volatile(""::"r"(a1)); a0 = (s32)p; asm(""::"r"(a0)); } } }
+    else { a0 = (s32)p; a2 = 0x3F800000; a1 = 0; a3 = 0; sp[4] = 0; asm(""::"r"(a3)); }
+    hit = ((void **(*)(s32, s32, s32, s32))collision_resolve_obj)(a0, a1, a2, a3); }
+    if (hit != NULL) {
+        ret = 1;
+        if (*(s32 *)(OPL + 0xF4) == 2) {
+            player_hurt(1);
+        } else if (*(s32 *)o == 0x0D410864) {
+            if (OF(*hit, 0x12C) == 1.0f) {
+                v[0] = OF(*hit, 0x70);
+                v[1] = OF(*hit, 0x74) + 0.0f;
+                v[2] = OF(*hit, 0x78);
+                {
+                    u8 *ns = obj_spawn(0x38, 0, v, 0.01f, NULL, 0);
+                    { u8 *lv; lv = OLV; i = 0; if (*(u32 *)(lv + 0x104) != 0) { do { if (hit == (void **)(*(u8 **)(lv + 0x108) + (u16)i * 0xC0)) { *(s16 *)(ns + 0x5C) = i; } lv = OLV; i++; } while ((u16)i < *(u32 *)(lv + 0x104)); } }
+                }
+            }
+        } else {
+            obj_hit_handler(hit, (s16)-pss_w[*(u16 *)(o + 0x5A)].dmg, (s16)*(u16 *)(o + 0x5A), 0);
+        }
+    }
+    if (!ret) {
+        len = OF(o, 0x44) * OF(o, 0x44) + OF(o, 0x48) * OF(o, 0x48) + OF(o, 0x4C) * OF(o, 0x4C); v[0] = OF(o, 0x44);
+        v[1] = OF(o, 0x48);
+        v[2] = OF(o, 0x4C);
+        p[0] = OF(o, 0x34) - v[0];
+        p[1] = OF(o, 0x38) - v[1];
+        p[2] = OF(o, 0x3C) - v[2];
+        
+        if (len <= 0.25f) {
+            ret = CMS(p, 0.5f, (void *)1, o + 0x5A, 1, 2);
+            goto chk;
+        } else {
+            m[0] = p[0] + OF(o, 0x44) / 2.0f;
+            m[1] = p[1] + OF(o, 0x48) / 2.0f;
+            m[2] = p[2] + OF(o, 0x4C) / 2.0f;
+            len = __builtin_fsqrt(len);
+            ret = CMS(m, len / 2.0f, NULL, o + 0x5A, 1, 2);
+            if (ret) {
+                v[0] /= len;
+                v[1] /= len;
+                v[2] /= len;
+                ret = CMS(p, 0.5f, (void *)1, o + 0x5A, 1, 2);
+                while ((len > 1.0f) & !ret) {
+                    len -= 1.0f;
+                    p[0] += v[0];
+                    p[1] += v[1];
+                    p[2] += v[2];
+                    ret = CMS(p, 0.5f, (void *)1, o + 0x5A, 1, 2);
+                }
+            chk:
+                if (ret) {
+                    OF(o, 0x34) = p[0] + v[0];
+                    OF(o, 0x38) = p[1] + v[1];
+                    OF(o, 0x3C) = p[2] + v[2];
+                }
+            }
+        }
+    }
+    if (*(s16 *)(o + 0xA4) == -2 && !(player_is_invulnerable(D_800AF148) & 0xFF)) {
+        b[0] = OF(o, 0x34);
+        b[1] = OF(o, 0x38);
+        b[2] = OF(o, 0x3C);
+        a[0] = b[0] - (OF(o, 0x44) - OF(OPL, 0x2D4)) * D_800AF164;
+        a[1] = b[1] - (OF(o, 0x48) - OF(OPL, 0x2D8)) * D_800AF164;
+        a[2] = b[2] - (OF(o, 0x4C) - OF(OPL, 0x2DC)) * D_800AF164;
+        dir[0] = b[0] - a[0];
+        dir[1] = b[1] - a[1];
+        dir[2] = b[2] - a[2];
+        seg = ((f32 (*)(f32 *))vec3_normalize)(dir);
+        d[0] = OF(OPL, 0x30) - a[0];
+        d[1] = (OF(OPL, 0x34) + 4.0f) - a[1];
+        d[2] = OF(OPL, 0x38) - a[2];
+        t = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
+        if ((t >= 0.0f) & (t <= seg)) {
+            e[0] = OF(OPL, 0x30) - (a[0] + t * dir[0]);
+            e[1] = (OF(OPL, 0x34) + 4.0f) - (a[1] + t * dir[1]);
+            e[2] = OF(OPL, 0x38) - (a[2] + t * dir[2]);
+            dist = __builtin_fsqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+        } else {
+            dist = __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            if (dist < 20.0f) {
+                f32 d2;
+                d[0] = OF(OPL, 0x30) - b[0];
+                d[1] = (OF(OPL, 0x34) + 4.0f) - b[1];
+                d[2] = OF(OPL, 0x38) - b[2];
+                d2 = __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                if (d2 < dist) {
+                    dist = d2;
+                }
+            }
+        }
+        if (dist < 6.0f) {
+            if (*(s32 *)(OPL + 0xF4) == 2) {
+                ret = player_hurt(0);
+            } else {
+                if (player_collect_item(D_800AF148, -pss_w[*(u16 *)(o + 0x5A)].dmg) & 0xFF) {
+                    k = (*(u32 *)o & 0x3FC) >> 2;
+                    if (k == 0x2D) {
+                        player_hit_react(D_800AF148);
+                    } else if (k == 0x33) {
+                        player_take_hit(D_800AF148, OF(o, 0x44), OF(o, 0x4C));
+                    } else if (*(s32 *)(OPL + 0xF4) != 2) {
+                        ((void (*)(void *, f32, f32, f32))player_play_sfx)(D_800AF148, 0.0f, 4.5f, 0.0f);
+                    }
+                }
+                ret = 1;
+            }
+        }
+    }
+    if (ret) {
+        V3C(v, p);
+        OF(o, 0x34) -= OF(o, 0x44);
+        OF(o, 0x38) -= OF(o, 0x48);
+        OF(o, 0x3C) -= OF(o, 0x4C);
+        switch ((*(u32 *)o & 0x3FC) >> 2) {
+        case 0:
+            break;
+        case 47:
+            V3C(p, o + 0x34);
+            j = 0;
+            do {
+                j++;
+                vel[0] = -OF(o, 0x44) * 0.1f + rand_signed_float() * 0.8f;
+                vel[1] = -OF(o, 0x48) * 0.1f + rand_signed_float() * 0.8f + 0.8f;
+                vel[2] = -OF(o, 0x4C) * 0.1f + rand_signed_float() * 0.8f;
+                obj_spawn(0x094D00C5, (rand_byte() & 0xF) + 0x1E, p, 3.5f, vel, 0);
+            } while (j < 7);
+            break;
+        case 3:
+        case 4:
+            {
+            register u32 mk asm("$8"); u32 y;
+            mk = 0x7FE00000; y = (*(u32 *)o & mk) >> 21; if (y == 0x50) goto hitc; if (y < 0x51) goto dflt; if (y != 0x5E) goto dflt;
+            hitc:
+                V3C(p, o + 0x34);
+                rr = 1.0f;
+                k = (*(u32 *)o & mk) >> 21;
+                if (k == 0x50) {
+                    s = obj_spawn(0x080C00E1, 0x14, p, 4.5f, NULL, 0);
+                } else if (k == 0x5E) {
+                    s = obj_spawn(0x0BEC00E1, 0x14, p, 4.5f, NULL, 0);
+                }
+                V3C(sv, s + 0x34);
+                t3[0] = sv[0] - OF(OPL, 0x30);
+                t3[1] = sv[1] - OF(OPL, 0x34);
+                t3[2] = sv[2] - OF(OPL, 0x38);
+                dd = sqrtf(t3[0] * t3[0] + t3[1] * t3[1] + t3[2] * t3[2]);
+                vol = 0x3F;
+                if (!(dd > 100.0f)) {
+                    vol = (127.0f - dd) * 0.5f + 63.0f;
+                }
+                sfx_play(&D_800D3720, 0x138, vol, 0x64, s, 4);
+                *(u16 *)((u8 *)cl + 0x1C) = 0;
+                *(u16 *)((u8 *)cl + 0xE) = 0;
+                if (hit == NULL) {
+                    V3C(q, v);
+                    { register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 *sp asm("$29"); register s32 w asm("$2"); a0 = 0; a1 = (s32)q; a3 = 0x3F800000; asm(""::"r"(a0),"r"(a1),"r"(a3)); a2 = (s32)p; asm(""::"r"(a2)); w = (s32)cl; asm(""::"r"(w)); sp[4] = w; ((void (*)(s32, s32, s32, s32))collision_gather_tris)(a0, a1, a2, a3); }
+                }
+                if (*(u16 *)((u8 *)cl + 0x1C) != 0) {
+                    V3C(nrm, (u8 *)cl + 0xE8);
+                }
+                { register f32 q1 asm("$f6"); register f32 tt asm("$f4");
+                if ((!(CTS(v[0], v[2] + rr * 0.8f, nrm, 0) > v[1] - rr) &&
+                     !(CTS(v[0] - rr * 0.6f, v[2] - rr * 0.4f, nrm, 0) > v[1] - rr) &&
+                     !(CTS(v[0] + rr * 0.6f, v[2] - rr * 0.4f, nrm, 0) > v[1] - rr)) ||
+                    (tt = CTS(q[0], q[2], nrm, 0), q1 = q[1], q1 + rr < tt) || tt < ({ register f32 df asm("$f0"); df = q1 - rr; asm(""::"f"(q1),"f"(df)); df; })) {
+                    nrm[0] = -OF(o, 0x44);
+                    nrm[1] = -OF(o, 0x48);
+                    nrm[2] = -OF(o, 0x4C);
+                }
+                }
+                mtxf_look_dir(s + 4, nrm);
+                goto brk2;
+            dflt:
+                { register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 *sp asm("$29"); a0 = (s32)o; a1 = 0x08C90000; asm(""::"r"(a0),"r"(a1)); a3 = 0x41200000; asm(""::"r"(a3)); a1 = a1 | 0x4AC; asm(""::"r"(a1)); a2 = 2; ((void (*)(s32, s32, s32, s32))obj_spawn_at)(a0, a1, a2, a3); }
+                sfx_play_random(1, s, 4, 0);
+            brk2:;
+            }
+            break;
+        case 37:
+            j = 0;
+            do {
+                j++;
+                sv[0] = -OF(o, 0x44) * 0.25f + rand_signed_float() * 0.8f;
+                sv[1] = -OF(o, 0x48) * 0.25f + rand_signed_float() + 0.5f;
+                sv[2] = -OF(o, 0x4C) * 0.25f + rand_signed_float() * 0.8f;
+                obj_spawn(0x092D0405, 0xA, p, 0.5f, sv, 0);
+            } while (j < 6);
+            break;
+        }
+    }
+    return ret;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/80042D30", D_800C2090);
 
