@@ -3093,7 +3093,151 @@ s32 player_load_model(void **arg0, f32 *arg1, f32 *arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_ride_input);
+extern u8 D_800A87CF;
+#define PRI_CF D_800A87CF
+void player_ride_input(f32 *pf) {
+    u8 *p = (u8 *)pf;
+    u16 st;
+    u16 fr;
+    register s32 vol asm("s4");
+    u8 r;
+    u8 *l;
+
+    st = *(u16 *)(p + 0xC8);
+    fr = *(u16 *)(p + 0xCA);
+    r = 0;
+    vol = 0x7F;
+    l = player_check_ledge(p);
+    if (p[0x295] == 0) {
+        if (l != NULL && (l = *(u8 **)(l + 0xC)) != NULL) {
+            switch (l[0x1A]) {
+            case 0:
+                D_800D3C30 = 1;
+                D_800D3C34 = 2;
+                break;
+            case 1:
+                D_800D3C30 = 0x181;
+                D_800D3C34 = 0x182;
+                break;
+            case 2:
+                D_800D3C30 = 0x10A;
+                if (D_800A87D0 == 0) {
+                    D_800D3C34 = 0x79;
+                } else {
+                    D_800D3C34 = 0x10B;
+                    D_800A87D0--;
+                }
+                break;
+            case 3:
+                D_800D3C30 = 7;
+                D_800D3C34 = 8;
+                break;
+            case 4:
+                D_800D3C30 = 9;
+                D_800D3C34 = 0xA;
+                break;
+            case 5:
+                D_800D3C30 = 0x121;
+                D_800D3C34 = 0x122;
+                break;
+            case 6:
+                D_800D3C30 = 0x146;
+                D_800D3C34 = 0x147;
+                break;
+            }
+        } else {
+            D_800D3C30 = 1;
+            D_800D3C34 = 2;
+        }
+    } else {
+        D_800D3C30 = 9;
+        D_800D3C34 = 0xA;
+    }
+    switch (st) {
+    case 23:
+        if (fr == 10) {
+            sfx_play_loop(&D_800D3720, 0x5C, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        if (fr == 0x27) {
+            sfx_play_loop(&D_800D3720, 0x5D, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        break;
+    case 9:
+        if ((PRI_CF == 0) & (fr == 1)) PRI_CF++; else if ((PRI_CF == 6) & (fr == 1)) {
+            PRI_CF++;
+        }
+        break;
+    case 10:
+        if (PRI_CF == 9) {
+            PRI_CF = 0;
+        } else if (fr == 1) {
+            PRI_CF++;
+        }
+        D_800D3908 = -1;
+        D_800D390C = -1;
+        break;
+    case 0:
+        if (fr == 5) {
+            sfx_play(&D_800D3720, D_800D3C30, vol, 0x64, (f32 *)p, 1);
+        }
+        if (fr == 0x11) {
+            sfx_play(&D_800D3720, D_800D3C34, vol, 0x64, (f32 *)p, 1);
+            if (D_800D3C34 == 0x79) {
+                D_800A87D0 = 200;
+            }
+        }
+        if (fr == 5 || fr == 0x11) {
+            asm(""); r = 1;
+        }
+        break;
+    case 1:
+        if (fr == 5) {
+            { register void *a asm("a0"); register s32 b asm("a1"); register s32 c asm("a2"); register s32 d asm("a3"); a = &D_800D3720; b = D_800D3C30; c = vol; asm(""::"r"(a),"r"(b),"r"(c)); d = 0x64; sfx_play(a, b, c, d, (f32 *)p, 1); }
+            r = 1;
+        }
+        if (fr == 0x11 || fr == 0x19) {
+            sfx_play(&D_800D3720, D_800D3C34, vol, 0x64, (f32 *)p, 1);
+            r = 1;
+            if (D_800D3C34 == 0x79) {
+                D_800A87D0 = 200;
+            }
+        }
+        break;
+    case 22:
+        if (fr == 0) {
+            music_stop_sfx();
+            sfx_play_at(&D_800D3720, 0x77, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        }
+        break;
+    case 12:
+        if (fr == 9) {
+            sfx_play(&D_800D3720, 0x62, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        if (fr == 0xF) {
+            sfx_play(&D_800D3720, 0x62, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        break;
+    case 6:
+        if (fr == 1) {
+            sfx_play(&D_800D3720, 0x7B, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        break;
+    case 4:
+        if (fr == 4) {
+            sfx_play(&D_800D3720, 0x72, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        if (fr == 0x10) {
+            sfx_play(&D_800D3720, 0x73, 0x7F, 0x64, (f32 *)p, 1);
+        }
+        if (fr == 4 || fr == 0x10) {
+            asm(""); r = 1;
+        }
+        break;
+    }
+    if (r) {
+        rumble_stop(6, *(u16 *)((u8 *)D_800AF154 + 0x168), rumble_start(6, *(u16 *)((u8 *)D_800AF154 + 0x168)) + 1);
+    }
+}
 
 typedef struct {
     f32 x, y, z;
