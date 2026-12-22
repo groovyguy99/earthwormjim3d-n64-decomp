@@ -136,7 +136,52 @@ void char_anim_dma_load(s32 id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_blend);
+typedef struct { u8 on; u8 p1; s16 ox; s16 oy; s16 oz; f32 sc; u8 pC[8]; u8 *data; } CabE;
+typedef struct { s16 v[6]; s32 w; } CabV;
+typedef struct { u8 p0[0x10]; u16 n; u8 p12[0x32]; CabV *out; CabE *e; u8 p4C[0x14]; } CabT;
+extern CabT cab_t[] __asm__("D_800BD2C0");
+void char_anim_blend(s32 id, s32 anim, u32 frame, f32 t) {
+    u8 *d;
+    u8 *s;
+    u32 i;
+    f32 f;
+    f32 k;
+    register f32 q asm("$f4");
+    f32 k2;
+    register s32 io asm("$4");
+
+    if ((d = cab_t[id].e[anim].data) != NULL && frame < cab_t[id].e[anim].on) {
+        f = cab_t[id].e[anim].sc;
+        s = d + cab_t[id].n * frame * 3;
+        if (f != 0.0f) {
+            u16 h = *(u16 *)&f;
+            *(u16 *)&f = ((h & 0xFF80) + 0x180) | (h & 0x7F);
+        }
+        if (t == 1.0f) {
+            for (i = 0; i < cab_t[id].n; i++) {
+                { register s32 v asm("$2"); register s32 p asm("$3"); f32 w; w = (s[i * 3 + 0] - cab_t[id].e[anim].ox) * f; p = (s32)cab_t[id].out; io = i * 16; p = io + p; v = (s32)w; ((CabV *)p)->v[0] = v; }
+                cab_t[id].out[i].v[1] = (s[i * 3 + 1] - cab_t[id].e[anim].oy) * f;
+                { register s32 v asm("$2"); f32 w; w = (s[i * 3 + 2] - cab_t[id].e[anim].oz) * f; io = io + (s32)cab_t[id].out; v = (s32)w; ((CabV *)io)->v[2] = v; }
+            }
+        } else if (t < 1.0f) {
+            for (i = 0; i < cab_t[id].n; i++) {
+                k = f * t;
+                { register f32 z asm("$f0"); z = s[i * 3 + 1] - cab_t[id].e[anim].oy; q = k * 0.01f * z; }
+                { register s32 v asm("$2"); register s32 p asm("$3"); f32 w; w = (s[i * 3 + 0] - cab_t[id].e[anim].ox) * q; p = (s32)cab_t[id].out; io = i * 16; p = io + p; v = (s32)w; ((CabV *)p)->v[0] = v; }
+                cab_t[id].out[i].v[1] = (s[i * 3 + 1] - cab_t[id].e[anim].oy) * k;
+                { register s32 v asm("$2"); f32 w; w = (s[i * 3 + 2] - cab_t[id].e[anim].oz) * q; io = io + (s32)cab_t[id].out; v = (s32)w; ((CabV *)io)->v[2] = v; }
+            }
+        } else if (t > 1.0f) {
+            { f32 k4; f32 k6; k4 = f * t;
+            for (i = 0; i < cab_t[id].n; i++) {
+                { register s32 v asm("$2"); register s32 p asm("$3"); f32 w; w = (s[i * 3 + 0] - cab_t[id].e[anim].ox) * k4; p = (s32)cab_t[id].out; io = i * 16; p = io + p; v = (s32)w; ((CabV *)p)->v[0] = v; }
+                asm("":"=f"(k6):"0"(k4));
+                cab_t[id].out[i].v[1] = (s[i * 3 + 1] - cab_t[id].e[anim].oy) * k6;
+                { register s32 v asm("$2"); f32 w; w = (s[i * 3 + 2] - cab_t[id].e[anim].oz) * k4; io = io + (s32)cab_t[id].out; v = (s32)w; ((CabV *)io)->v[2] = v; }
+            } }
+        }
+    }
+}
 
 typedef struct { u8 on; u8 p1; s16 ox; s16 oy; s16 oz; u8 p8[0xC]; u8 *data; } CaeE;
 typedef struct { s16 v[6]; s32 w; } CaeV;
