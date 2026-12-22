@@ -1866,7 +1866,278 @@ f32 collision_add(f32 x, f32 z) {
     return -10000.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_test_sphere);
+typedef struct CtsN {
+    u16 id;
+    u8 p2[2];
+    struct CtsN *next;
+} CtsN;
+typedef struct {
+    CtsN *head;
+    u8 p[20];
+} CtsC;
+typedef struct {
+    u16 id;
+    u16 tri;
+    f32 n[3];
+} CtsK;
+typedef struct {
+    s16 x, y, z;
+    u8 p6[0xA];
+} CtsV;
+typedef struct {
+    s16 a, b;
+} CtsP;
+typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; CtsC *cells; } CtsG;
+extern CtsG cts_g __asm__("D_800E9D9C");
+typedef struct { f32 x, y, z; } CtsVec;
+extern CtsK cts_cache[10] __asm__("D_800A6E44");
+f32 collision_plane_dist(f32, f32, void *, void *);
+#define CTS_MUL8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
+    }
+#define CTS_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
+{
+  int new_var;
+  f32 pt[3];
+  f32 e1[3];
+  f32 e2[3];
+  f32 n[3];
+  f32 best[3];
+  CtsP d0;
+  CtsP d1;
+  CtsP d2;
+  f32 h;
+  f32 bh;
+  register f32 zf asm("$f6");
+  f32 r;
+  CtsN *l;
+  u8 *e;
+  u8 found;
+  s32 i;
+  s32 t;
+  s16 bt;
+  CtsG *g;
+  s32 cs;
+  s32 gx;
+  register f32 fx asm("$f4"); register f32 fz asm("$f2");
+  s32 gz;
+  u8 *m;
+  register u32 w asm("$3");
+  register u8 *vb asm("$7");
+  CtsV *v0;
+  CtsV *v1;
+  bh = -10000.0f; zf = 0.0f;
+  if (x != zf)
+  {
+    u16 t_ = *((u16 *) (&x));
+    *((u16 *) (&x)) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);
+  }
+  ;
+  if (z != zf)
+  {
+    u16 t_ = *((u16 *) (&z));
+    *((u16 *) (&z)) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);
+  }
+  ;
+  { register u16 *gp_ asm("$6"); gp_ = &((CtsG *)&cts_g)->cs; asm("":"=r"(gp_):"0"(gp_)); g = (CtsG *) gp_; }
+  cs = ((u16 *) g)[0] * D_800E9DA6;
+  fx = x; 
+  gx = ((s32) fx) / cs;
+  fz = z; 
+  nrm[2] = zf; nrm[0] = zf; nrm[1] = 1.0f;
+  gz = ((s32) fz) / cs;
+  if (fx < zf) goto fail;
+  if (gx >= D_800E9DA8) goto fail;
+  if (fz < zf) goto fail;
+  if (gz >= D_800E9DAA) goto fail;
+  {
+    CtsC *cc = (CtsC *) D_800E9E4C;
+    cc += gx + (gz * D_800E9DA8);
+    l = cc->head;
+  }
+  found = 0;
+  if (l != 0) { register u8 *ob asm("$5"); ob = *(u8 **)((u8 *) g - 8);  do
+  {
+    e = ob + (l->id * 0xD0);
+    if (((((e[0xCC] & 1) && ((*((s16 *) (e + 0xB0))) <= fx)) && ((*((s16 *) (e + 0xB4))) <= fz)) && (fx <= (*((s16 *) (e + 0xB6))))) && (fz <= (*((s16 *) (e + 0xBA)))))
+    {
+      found = 1;
+    }
+    else
+    {
+      l = l->next;
+    }
+  } while (({ register s32 c1 asm("$2"); register s32 c2 asm("$3"); c1 = l != 0; c2 = found ^ 1; c1 & c2; }));
+  }
+
+  if (!found)
+  {
+    goto fail;
+  }
+  if (((kind != 0) && ((*((u8 **) (e + 0xC))) != 0)) && ((*((u8 **) (e + 0xC)))[0x18] != 0))
+  {
+    *kind = (*((u8 **) (e + 0xC)))[0x18];
+  }
+  {
+    register f32 dx asm("$f4"); register f32 dz asm("$f6"); register f32 a_ asm("$f8"); register f32 c_ asm("$f2"); register f32 k asm("$f0");
+    dx = x; k = *((f32 *) (e + 0xA0)); dx = dx - k;
+    a_ = *((f32 *) (e + 0x70)); dz = z; k = *((f32 *) (e + 0xA8)); a_ = dx * a_; dz = dz - k;
+    k = *((f32 *) (e + 0x90)); dx = dx * k; c_ = *((f32 *) (e + 0x78)); c_ = dz * c_; k = *((f32 *) (e + 0x98)); dz = dz * k;
+    a_ = a_ + c_; dx = dx + dz;
+    x = a_; z = dx;
+  }
+  for (i = 0; i < 10; i++)
+  {
+    if (cts_cache[i].id == (*((u16 *) (e + 0xCA))))
+    {
+      m = *((u8 **) (e + 8));
+      w = *(u32 *) (m + 0x14); w = w + cts_cache[i].tri * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
+      v0 = (CtsV *) (vb + ((w >> 22) * 0x10));
+      v1 = (CtsV *) (vb + ((w >> 8) & 0x3FF0));  
+      w = w << 2; w = w & 0x3FF0; vb = vb + w; asm("":"=r"(vb):"0"(vb));
+      d0.a = x - v0->x;
+      d0.b = z - v0->z;
+      d1.a = x - v1->x;
+      d1.b = z - v1->z;
+      d2.a = x - ((CtsV *) vb)->x;
+      d2.b = z - ((CtsV *) vb)->z;
+      if (((((f32) ((d0.a * d1.b) - (d0.b * d1.a))) <= 0.0f) && (((f32) ((d1.a * d2.b) - (d1.b * d2.a))) <= 0.0f)) && (((f32) ((d2.a * d0.b) - (d2.b * d0.a))) <= 0.0f))
+      {
+        pt[0] = v0->x;
+        pt[1] = v0->y;
+        pt[2] = v0->z;
+        r = collision_plane_dist(x, z, cts_cache[i].n, pt);
+        { register f32 ya asm("$f8"); ya = (*((f32 *) (e + 0xA4)));
+        nrm[0] = (cts_cache[i].n[0] * (*((f32 *) (e + 0x70)))) + (cts_cache[i].n[2] * (*((f32 *) (e + 0x90))));
+        nrm[2] = (cts_cache[i].n[0] * (*((f32 *) (e + 0x78)))) + (cts_cache[i].n[2] * (*((f32 *) (e + 0x98))));
+        h = r + ya; }
+        nrm[1] = cts_cache[i].n[1];
+        if (h != 0.0f)
+        {
+          u16 t_ = *((u16 *) (&h));
+          *((u16 *) (&h)) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+        }
+        ;
+        return h + 0.1f;
+      }
+    }
+  }
+
+  found = 0;
+  { register s32 v_ asm("$2"); register s32 c_ asm("$3"); v_ = *(s32 *) (e + 8); asm(""::"r"(v_)); c_ = D_800A6E42; v_ = *(u16 *) (v_ + 2); c_++; D_800A6E42 = c_; t = (v_ & 0x7FFF) - 1; }
+  for (; t >= 0; t--)
+  {
+    m = *((u8 **) (e + 8));
+    w = *(u32 *) (m + 0x14); w = w + t * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
+    v0 = (CtsV *) (vb + ((w >> 22) * 0x10));
+    v1 = (CtsV *) (vb + ((w >> 8) & 0x3FF0));  
+    w = w << 2; w = w & 0x3FF0; vb = vb + w; asm("":"=r"(vb):"0"(vb));
+    d0.a = x - v0->x;
+    d0.b = z - v0->z;
+    d1.a = x - v1->x;
+    d1.b = z - v1->z;
+    d2.a = x - ((CtsV *) vb)->x;
+    d2.b = z - ((CtsV *) vb)->z;
+    if (((((f32) ((d0.a * d1.b) - (d0.b * d1.a))) <= 0.0f) && (((f32) ((d1.a * d2.b) - (d1.b * d2.a))) <= 0.0f)) && (((f32) ((d2.a * d0.b) - (d2.b * d0.a))) <= 0.0f))
+    {
+      e1[0] = v1->x - v0->x;
+      e1[1] = v1->y - v0->y;
+      e1[2] = v1->z - v0->z;
+      if (e1[0] != 0.0f)
+      {
+        u16 t_ = *((u16 *) (&e1[0]));
+        *((u16 *) (&e1[0])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+      }
+      ;
+      if (e1[1] != 0.0f)
+      {
+        u16 t_ = *((u16 *) (&e1[1]));
+        *((u16 *) (&e1[1])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+      }
+      ;
+      if (e1[2] != 0.0f)
+      {
+        u16 t_ = *((u16 *) (&e1[2]));
+        *((u16 *) (&e1[2])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+      }
+      ;
+      e2[0] = ((CtsV *) vb)->x - v0->x;
+      e2[1] = ((CtsV *) vb)->y - v0->y;
+      e2[2] = ((CtsV *) vb)->z - v0->z;
+      if (e2[0] != 0.0f)
+      {
+        u16 t_ = *((u16 *) (&e2[0]));
+        *((u16 *) (&e2[0])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+      }
+      ;
+      if (e2[1] != 0.0f)
+      {
+        u16 t_ = *((u16 *) (&e2[1]));
+        *((u16 *) (&e2[1])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+      }
+      ;
+      if (e2[2] != 0.0f)
+      {
+        u16 t_ = *((u16 *) (&e2[2]));
+        *((u16 *) (&e2[2])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+      }
+      ;
+      { register f32 *p2 asm("$6"); register f32 *p1 asm("$5"); register f32 *p0 asm("$4"); p0 = n; asm(""::"r"(p0)); p2 = e2; asm(""::"r"(p2)); p1 = e1; ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(p0, p1, p2); }
+      ((void (*)(f32 *))vec3_normalize)(n);
+      if (n[1] > 0.0f)
+      {
+        pt[0] = v0->x;
+        pt[1] = v0->y;
+        pt[2] = v0->z;
+        h = collision_plane_dist(x, z, n, pt) + (*((f32 *) (e + 0xA4)));
+        new_var = bh < h;
+        if (new_var | (found ^ 1))
+        {
+          *(CtsVec *) best = *(CtsVec *) n;
+          { register f32 a4 asm("$f4"); register f32 a2 asm("$f2"); register f32 a6 asm("$f6"); register f32 a0 asm("$f0");
+          a4 = n[0]; pt[0] = a4;
+          a2 = *((f32 *) (e + 0x70)); a2 = a4 * a2; a6 = n[2]; a0 = *((f32 *) (e + 0x90)); a0 = a6 * a0; a2 = a2 + a0; n[0] = a2;
+          a0 = *((f32 *) (e + 0x78)); a4 = a4 * a0; a0 = *((f32 *) (e + 0x98)); a6 = a6 * a0; a4 = a4 + a6; n[2] = a4; }
+          *(CtsVec *) nrm = *(CtsVec *) n;
+          found = 1;
+          bt = t;
+          bh = h;
+        }
+      }
+    }
+  }
+
+  if (!found)
+  {
+    fail:
+    if (kind != 0)
+    {
+      *kind = 7;
+    }
+    return -10000.0f;
+  }
+  cts_cache[D_800A6EE4].id = *((u16 *) (e + 0xCA));
+  cts_cache[D_800A6EE4].tri = bt;
+  *(CtsVec *) cts_cache[D_800A6EE4].n = *(CtsVec *) best;
+  if ((++D_800A6EE4) == 10)
+  {
+    D_800A6EE4 = 0;
+  }
+  if (bh != 0.0f)
+  {
+    u16 t_ = *((u16 *) (&bh));
+    *((u16 *) (&bh)) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+  }
+  ;
+  return bh + 0.1f;
+}
 
 #define CTT_BUILD(M)                                                                                                   \
     memset(M, 0, 0x40);                                                                                                \
