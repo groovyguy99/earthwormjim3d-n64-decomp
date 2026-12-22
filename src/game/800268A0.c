@@ -1523,7 +1523,226 @@ s32 collision_tri_test(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 a
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_edge_test);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_move_sphere);
+u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode) {
+    s32 ids[50];
+    s32 ids2[4];
+    f32 lp[3];
+    f32 m[4][4];
+    S2 en;
+    s16 va[4];
+    s16 vb[4];
+    u8 axis;
+    s32 n, n2, i, k, gx, gz, gx0, gz0, gx1, gz1;
+    u8 hit;
+    CadN *l;
+    u8 *e;
+    u8 *gb;
+    u8 *tp;
+    u8 *gc;
+    u8 *ed;
+    u8 *ee;
+    s32 vt;
+    u16 f;
+    f32 s, rs;
+    f32 dx, dz, ex, ez, ta, tb, rr;
+    s16 *v;
+    u16 *t;
+
+    n2 = 0;
+    hit = 0;
+    axis = 3;
+    if (ground && (collision_test_sphere(pos[0], pos[2] + r * 0.8f, lp, NULL) > pos[1] - r ||
+                   collision_test_sphere(pos[0] - r * 0.6f, pos[2] - r * 0.4f, lp, NULL) > pos[1] - r ||
+                   collision_test_sphere(pos[0] + r * 0.6f, pos[2] - r * 0.4f, lp, NULL) > pos[1] - r)) {
+        return 1;
+    }
+    CAD_MUL8(pos[0]);
+    CAD_MUL8(pos[1]);
+    CAD_MUL8(pos[2]);
+    CAD_MUL8(r);
+    memset(m, 0, 0x40);
+    gb = (u8 *)&D_800E9DA4;
+    s = 1.0f / (f32)(*(u16 *)gb * D_800E9DA6);
+    gx0 = pos[0] - r;
+    gz0 = pos[2] - r;
+    gx1 = pos[0] + r;
+    gz1 = pos[2] + r;
+    gx0 = gx0 * s;
+    gz0 = gz0 * s;
+    gx1 = (s32)(gx1 * s) + 1;
+    gz1 = (s32)(gz1 * s) + 1;
+    if (gx1 > D_800E9DA8 || gz1 > D_800E9DAA || gx0 < 0 || gz0 < 0) {
+        goto out;
+    }
+    {
+        n = 0;
+        if (gx0 < gx1) {
+        gc = gb + 0xA8;
+        do {
+            for (gz = gz0; gz < gz1; gz++) {
+                {
+                    CadC *c = *(CadC **)gc;
+                    c += gx0 + gz * *(u16 *)(gc - 0xA4);
+                    l = c->head;
+                }
+                for (; l != NULL; l = l->next) {
+                    e = (u8 *)D_800E9D9C + l->id * 0xD0;
+                    if (!(e[0xCC] & 1)) {
+                        if (*(s16 *)(e + 0xB0) <= pos[0] + r && *(s16 *)(e + 0xB4) <= pos[2] + r &&
+                            *(s16 *)(e + 0xB2) <= pos[1] + r && pos[0] - r <= *(s16 *)(e + 0xB6) &&
+                            pos[2] - r <= *(s16 *)(e + 0xBA) && pos[1] - r <= *(s16 *)(e + 0xB8)) {
+                            for (i = 0; i < n; i++) {
+                                if (ids[i] == l->id) {
+                                    i = n + 1;
+                                }
+                            }
+                            if (i <= n) {
+                                if (n < 50) {
+                                    ids[n++] = l->id;
+                                } else {
+                                    ((void (*)(void *))debug_printf)(&D_800C1710);
+                                }
+                            }
+                        }
+                    } else {
+                        if (*(s16 *)(e + 0xB0) <= pos[0] + r && *(s16 *)(e + 0xB4) <= pos[2] + r &&
+                            pos[0] - r <= *(s16 *)(e + 0xB6) && pos[2] - r <= *(s16 *)(e + 0xBA)) {
+                            for (i = 0; i < n2; i++) {
+                                if (ids2[i] == l->id) {
+                                    i = n2 + 1;
+                                }
+                            }
+                            if (i <= n2) {
+                                ids2[n2++] = l->id;
+                            }
+                        }
+                    }
+                }
+            }
+        } while (++gx0 < gx1);
+        }
+        for (i = 0; i < n; i++) {
+            e = (u8 *)D_800E9D9C + ids[i] * 0xD0;
+            f = *(u16 *)(e + 0xC8);
+            if (f & 4) {
+                if ((!(f & 0x800) || mode != 2) && (!(f & 0x2000) || mode == 3) && (!(f & 0x8000) || mode != 3)) {
+                    s = 1.0f / *(f32 *)(e + 0x20);
+                    m[0][0] = *(f32 *)(e + 0x70) * s * s;
+                    m[1][0] = *(f32 *)(e + 0x74) * s * s;
+                    m[2][0] = *(f32 *)(e + 0x78) * s * s;
+                    m[0][1] = *(f32 *)(e + 0x80) * s * s;
+                    m[1][1] = *(f32 *)(e + 0x84) * s * s;
+                    m[2][1] = *(f32 *)(e + 0x88) * s * s;
+                    m[0][2] = *(f32 *)(e + 0x90) * s * s;
+                    m[1][2] = *(f32 *)(e + 0x94) * s * s;
+                    m[2][2] = *(f32 *)(e + 0x98) * s * s;
+                    lp[0] = pos[0] - *(f32 *)(e + 0xA0);
+                    lp[1] = pos[1] - *(f32 *)(e + 0xA4);
+                    lp[2] = pos[2] - *(f32 *)(e + 0xA8);
+                    mtx_mul_vec3(lp, (f32 *)m, lp);
+                    rs = r * s;
+                    tp = *(u8 **)(e + 8);
+                    axis = 3;
+                    if (collision_tri_test(e, *(u8 **)(tp + 0x18), lp[1], lp[2], rs, &axis, 0) & 0xFF) {
+                        tp = *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14;
+                        axis = 3;
+                        if (collision_tri_test(e, tp, lp[0], lp[2], rs, &axis, 1) &
+                            0xFF) {
+                            tp = *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28;
+                            axis = 3;
+                            if (collision_tri_test(e, tp, lp[0], lp[1], rs, &axis,
+                                                   2) &
+                                0xFF) {
+                                if (trig) {
+                                    trigger_check_collide(e, D_800AF154, 0);
+                                    t = *(u16 **)(e + 0x1C);
+                                    if (t != NULL && (*t == 0x15 || *t == 0x45 || *t == 0x58) && id != NULL &&
+                                        *id != -1) {
+                                        ((s16 *)t)[5] = *id;
+                                        trigger_flag_check(e, NULL, 1);
+                                    }
+                                }
+                                if (mode != 2) {
+                                    { CAD_DIV8(pos[0]); CAD_DIV8(pos[1]); CAD_DIV8(pos[2]); return 1; }
+                                }
+                                hit = 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (hit) {
+            { CAD_DIV8(pos[0]); CAD_DIV8(pos[1]); CAD_DIV8(pos[2]); return 1; }
+        }
+        if (n2 != 0) for (i = 0; i < n2; i++) {
+            e = (u8 *)D_800E9D9C + ids2[i] * 0xD0;
+            ed = *(u8 **)(*(u8 **)(e + 8) + 0x1C);
+            vt = *(s32 *)(*(u8 **)(e + 8) + 0xC);
+            if (D_800A6E40 != 0) {
+                k = 0;
+            } else {
+                k = *(s32 *)ed - 1;
+            }
+            while (D_800A6E40 != 0 ? k < *(s32 *)ed : k >= 0) {
+                mtxf_mul_vec3s(va, e + 0x70, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 4) * 0x10);
+                dx = va[0] - pos[0];
+                dz = va[2] - pos[2];
+                ee = (u8 *)(k * 8) + *(s32 *)(ed + 0x10);
+                {
+                    s32 *ctl = *(s32 **)(e + 4);
+                    s32 c0 = (ctl[0] & -0x10000) >> 16;
+                    if (c0 > 0) {
+                        en = *(S2 *)ee;
+                    } else if (c0 < 0) {
+                        en.a = -((S2 *)ee)->a;
+                        en.b = -((S2 *)ee)->b;
+                    } else if (((ctl[1] & -0x10000) >> 16) > 0) {
+                        en.a = ((S2 *)ee)->b;
+                        en.b = -((S2 *)ee)->a;
+                    } else {
+                        en.a = -((S2 *)ee)->b;
+                        en.b = ((S2 *)ee)->a;
+                    }
+                }
+                if ((en.a != 0 || en.b != 0) &&
+                    __builtin_fabs(dx * en.a + dz * en.b) * 0.00390625 < r - 0.008f) {
+                    mtxf_mul_vec3s(vb, e + 0x70, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 6) * 0x10);
+{ f32 p, q; p = va[0] - vb[0]; { f32 r = p; p = dx * r; } q = va[2] - vb[2]; { f32 r = q; q = dz * r; } ta = p + q; }
+                    ex = vb[0] - pos[0];
+                    ez = vb[2] - pos[2];
+{ f32 p, q; p = vb[0] - va[0]; { f32 r = p; p = ex * r; } q = vb[2] - va[2]; { f32 r = q; q = ez * r; } tb = p + q; }
+                    if ((ta > 0.0f) & (tb > 0.0f)) {
+                        ta = (ta * vb[1] + tb * va[1]) / (ta + tb); if (pos[1] < ta) {
+                            { CAD_DIV8(pos[0]); CAD_DIV8(pos[1]); CAD_DIV8(pos[2]); return 1; }
+                        }
+                    } else {
+                        rr = r * r;
+                        v = NULL;
+                        if (dx * dx + dz * dz < rr) {
+                            v = va;
+                        } else if (ex * ex + ez * ez < rr) {
+                            v = vb;
+                        }
+                        if (v != NULL && pos[1] < v[1]) {
+                            { CAD_DIV8(pos[0]); CAD_DIV8(pos[1]); CAD_DIV8(pos[2]); return 1; }
+                        }
+                    }
+                }
+                if (D_800A6E40 != 0) {
+                    k++;
+                } else {
+                    k--;
+                }
+            }
+        }
+    }
+out:
+    CAD_DIV8(pos[0]);
+    CAD_DIV8(pos[1]);
+    CAD_DIV8(pos[2]);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_resolve_obj);
 
@@ -1801,7 +2020,6 @@ void collision_find_floor(f32 *pos, u8 fl) {
     }
 }
 
-void collision_move_sphere();
 #define CSU_MS ((u8(*)(f32 *, f32, s32, void *, s32, s32))collision_move_sphere)
 extern u16 csu_st[] __asm__("D_800A6EE4");
 void collision_step_up(f32 *pos, u8 *pl) {
@@ -2011,7 +2229,6 @@ void *collision_resolve_obj(f32 *, void *, f32, s32, u8);
 u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
 void collision_step_up();
 s32 collision_move_slide(f32, f32, f32);
-void collision_move_sphere();
 void collision_find_floor();
 #define CRO ((void *(*)(CVec *, void *, f32, s32, s32))collision_resolve_obj)
 #define CSW ((u8(*)(OpuCL *, CVec *, void *, f32, void *, s32, u8 *, s32))collision_sweep)
