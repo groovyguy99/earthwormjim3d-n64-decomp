@@ -525,7 +525,76 @@ inline void gfx_fill_screen(GfxW **gp, u16 color) {
     *gp = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_tile);
+void backdrop_draw_tile(GfxW **gp, u8 *tex, s32 x, s32 y, u8 copy) {
+    s32 y0;
+    s16 dsdx;
+    s16 dtdy;
+    s16 sh;
+    GfxW *g;
+    s32 col;
+    s32 row;
+    s32 tw;
+    s32 th;
+
+
+    if (D_800AF146 != 0) {
+        dsdx = 0x200;
+        dtdy = -0x200;
+        sh = 3;
+    } else {
+        dsdx = 0x400;
+        dtdy = -0x400;
+        sh = 2;
+    }
+    g = *gp;
+    y0 = y;
+    for (col = 0; col < tex[8] * 2; col += 32) {
+        for (row = 0; row < tex[9] * 2; row += 64) {
+            th = 64;
+            tw = 32;
+            if (tex[9] * 2 - row < 64) {
+                th = tex[9] * 2 - row;
+            }
+            if (tex[8] * 2 - col < 32) {
+                tw = tex[8] * 2 - col;
+            }
+            if (x > -tw && y > -th && x < D_800AF142 && y < D_800AF144) {
+                gDPLoadTextureTile(g++, *(s32 *)(tex + 4) + ((tex[9] * 2 - row - th) * (tex[8] + tex[8]) + col) * 2 - 0x80000000,
+                                   G_IM_FMT_RGBA, G_IM_SIZ_16b, tex[8] * 2, 0, 0, 0, tw - 1, th - 1, 0, G_TX_CLAMP,
+                                   G_TX_CLAMP, 0, 0, 0, 0);
+                if (x >= 0 && y >= 0 && x <= D_800AF142 - 32 && y <= D_800AF144 - 64) {
+                    if (copy) {
+                        gSPTextureRectangle(g++, x << sh, y << sh, (x + tw) << 2, (y + th) << 2, 0, 0, (th - 1) << 5,
+                                            (dsdx << 2), dtdy);
+                    } else {
+                        gSPTextureRectangle(g++, x << sh, y << sh, (x + tw) << 2, (y + th) << 2, 0, 0, (th - 1) << 5,
+                                            dsdx, dtdy);
+                    }
+                } else if (x < 0) {
+                    if (copy) {
+                        gSPScisTextureRectangle(g++, 0, y << sh, (x + tw) << 2, (y + th) << 2, 0, -x << 5,
+                                                (th - 1) << 5, (dsdx << 2), dtdy);
+                    } else {
+                        gSPScisTextureRectangle(g++, 0, y << sh, (x + tw) << 2, (y + th) << 2, 0, -x << 5,
+                                                (th - 1) << 5, dsdx, dtdy);
+                    }
+                } else {
+                    if (copy) {
+                        gSPScisTextureRectangle(g++, x << sh, y << sh, (x + tw) << 2, (y + th) << 2, 0, 0,
+                                                (th - 1) << 5, (dsdx << 2), dtdy);
+                    } else {
+                        gSPScisTextureRectangle(g++, x << sh, y << sh, (x + tw) << 2, (y + th) << 2, 0, 0,
+                                                (th - 1) << 5, dsdx, dtdy);
+                    }
+                }
+            }
+            y += th;
+        }
+        x += 32;
+        y = y0;
+    }
+    *gp = g;
+}
 
 inline void backdrop_clear(void) {
     D_800E0420 = NULL;
@@ -583,7 +652,6 @@ INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/80012800", model_instance_build);
 
-void backdrop_draw_tile();
 typedef struct {
     f32 m[4][4];
 } OmsM;
