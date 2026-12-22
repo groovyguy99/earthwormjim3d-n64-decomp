@@ -1512,7 +1512,16 @@ void player_start_slide(f32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_stop_slide);
+s32 player_stop_slide(u8 *p) {
+    if (*(s32 *)(p + 0x2F0) != 0) {
+        return 0;
+    }
+    if (((f32 (*)(void))player_get_anim_speed)() > 0.2f) {
+        if (p) return 0; else return 0;
+    }
+{register s32 z asm("a0") = 0; asm(""::"r"(z)); *(s32 *)(p + 0x2F0) = 3; *(s16 *)(p + 0x2F6) = 30; player_get_state(z, p);}
+    return 1;
+}
 
 typedef union {
     f32 f;

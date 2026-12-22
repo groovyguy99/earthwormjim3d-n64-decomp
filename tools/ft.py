@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 CC = f"{ROOT}/tools/compilers/gcc-2.7.2"
-CFL = ("-G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin -Iinclude -Isrc -D_LANGUAGE_C "
+CFL = ("-G 0 -mips3 -mgp32 -mfp32 -nostdinc -fno-builtin -I/ewj3d/include -I/ewj3d/src -D_LANGUAGE_C "
        "-D_MIPS_SZLONG=32 -DF3DEX_GBI_2 -DINCLUDE_ASM_USE_MACRO_INC=1 -O2").split()
 
 
@@ -123,17 +123,15 @@ def build(fn, cand, dump):
         open(f"{T}/a.c", "w").write(pre + '\n#line 1 "cand.c"\n' + b)
         g = ["-g"] if "8008B1A4" in srcs[0] else []
         r = subprocess.run([f"{CC}/gcc", "-B", CC + "/"] + CFL + g + (["-da"] if dump else []) + ["-S", "-o", f"{T}/a.s", f"{T}/a.c"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, cwd=T)
         err = [l for l in r.stderr.splitlines() if "warning" not in l and re.search(r":\d+:", l)]
         if r.returncode:
             return None, "\n".join(err[:4]) or r.stderr[:300]
         if dump:
             os.makedirs(f"work/dump/{fn}", exist_ok=True)
-            for f in glob.glob(f"{T}/a*") + glob.glob("a.c.*"):
+            for f in glob.glob(f"{T}/a*"):
                 x = os.path.basename(f)
                 shutil.copy(f, f"work/dump/{fn}/{x}")
-            for f in glob.glob("a.c.*"):
-                os.unlink(f)
         subprocess.run(["python3", "tools/asmfix.py", f"{T}/a.s"])
         subprocess.run(["python3", "tools/kmcprep.py", f"{T}/a.s", f"{T}/k.s"])
         r = subprocess.run(["tools/compilers/binutils-2.6/as", "-EB", "-mips3", "-G", "0"] + g + ["-o", f"{T}/a.o", f"{T}/k.s"], capture_output=True, text=True)
