@@ -1326,7 +1326,200 @@ INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1728);
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_ray_cast);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_tri_test);
+typedef struct {
+    s16 nx;
+    s16 nz;
+    u16 v0;
+    u16 v1;
+} CttEdge;
+typedef struct {
+    s32 count;
+    s32 pad4;
+    s32 nverts;
+    s16 (*verts)[2];
+    CttEdge *edges;
+} CttShadow;
+typedef struct {
+    s16 x, y, z;
+    u8 pad[0xA];
+} CttVtx;
+#define CTT_M (*(u8 **)(obj + 8))
+s32 collision_tri_test(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 axis_)
+{
+  u8 *obj = obj_;
+  CttShadow *s = s_;
+  f32 p0[4];
+  f32 p1[4];
+  f32 p2[4];
+  s32 i;
+  u32 j;
+  f32 dx;
+  f32 dz;
+  f32 rr;
+  s32 ax; s32 axis; s32 nv;
+  s32 az;
+  s32 bx;
+  s32 bz;
+  CttEdge *e;
+  s16 *av;
+  s16 *bv;
+  CttVtx *vt;
+  u32 *tri;
+  nv = s->nverts; axis = *(volatile s32 *)&axis_;
+  rr = r * r;
+  for (i = 0; i < s->nverts; i++)
+  {
+    if ((((s->verts[i][0] - x) * (s->verts[i][0] - x)) + ((s->verts[i][1] - z) * (s->verts[i][1] - z))) < rr)
+    {
+      *out = 1;
+      return 1;
+    }
+  }
+
+  for (i = 0; i < s->count; i++)
+  {
+    e = &s->edges[i];
+    av = s->verts[e->v0];
+    dx = av[0] - x;
+    dz = av[1] - z;
+    bv = s->verts[e->v1];
+    if ((__builtin_fabs((dx * e->nx) + (dz * e->nz)) * 0.00390625) < (r - 0.008f))
+    {
+      if ((0.0f < ((dx * (av[0] - bv[0])) + (dz * (av[1] - bv[1])))) && (0.0f < (((bv[0] - x) * (bv[0] - av[0])) + ((bv[1] - z) * (bv[1] - av[1])))))
+      {
+        *out = 1;
+        return 1;
+      }
+    }
+  }
+
+  if ((*out) == 0)
+  {
+    return 1;
+  }
+  if ((*((u16 *) ((*((u8 **) (obj + 8))) + 2))) & 0x8000)
+  {
+    switch (axis)
+    {
+      case 0:
+        if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x22))) < x)
+      {
+        if (x < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))))
+        {
+          if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x24))) < z)
+          {
+            if (z < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))))
+            {
+              return 1;
+            }
+          }
+        }
+      }
+        return 0;
+
+      case 1:
+        if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x20))) < x)
+      {
+        if (x < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))))
+        {
+          if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x24))) < z)
+          {
+            if (z < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))))
+            {
+              return 1;
+            }
+          }
+        }
+      }
+        return 0;
+
+      case 2:
+        if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x20))) < x)
+      {
+        if (x < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))))
+        {
+          if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x22))) < z)
+          {
+            if (z < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))))
+            {
+              return 1;
+            }
+          }
+        }
+      }
+        return 0;
+
+    }
+
+  }
+  for (i = 0; (u32)i < ((*((u16 *) ((*((u8 **) (obj + 8))) + 2))) & 0x7FFF); i++)
+  {
+    tri = (*((u32 **) ((*((u8 **) (obj + 8))) + 0x14))) + i;
+    vt = *((CttVtx **) ((*((u8 **) (obj + 8))) + 0xC));
+    switch (axis)
+    {
+      case 0:
+        p0[0] = x - vt[(*tri) >> 22].y;
+        p0[1] = z - vt[(*tri) >> 22].z;
+        p1[0] = x - vt[((*tri) >> 12) & 0x3FF].y;
+        p1[1] = z - vt[((*tri) >> 12) & 0x3FF].z;
+        p2[0] = x - vt[((*tri) >> 2) & 0x3FF].y;
+        p2[1] = z - vt[((*tri) >> 2) & 0x3FF].z;
+        break;
+
+      case 1:
+        p0[0] = x - vt[(*tri) >> 22].x;
+        p0[1] = z - vt[(*tri) >> 22].z;
+        p1[0] = x - vt[((*tri) >> 12) & 0x3FF].x;
+        p1[1] = z - vt[((*tri) >> 12) & 0x3FF].z;
+        p2[0] = x - vt[((*tri) >> 2) & 0x3FF].x;
+        p2[1] = z - vt[((*tri) >> 2) & 0x3FF].z;
+        break;
+
+      case 2:
+        p0[0] = x - vt[(*tri) >> 22].x;
+        p0[1] = z - vt[(*tri) >> 22].y;
+        p1[0] = x - vt[((*tri) >> 12) & 0x3FF].x;
+        p1[1] = z - vt[((*tri) >> 12) & 0x3FF].y;
+        p2[0] = x - vt[((*tri) >> 2) & 0x3FF].x;
+        p2[1] = z - vt[((*tri) >> 2) & 0x3FF].y;
+        break;
+
+    }
+
+    if (((p0[0] * p1[1]) - (p0[1] * p1[0])) <= 0.0f)
+    {
+      if ((((p1[0] * p2[1]) - (p1[1] * p2[0])) <= 0.0f) && (((p2[0] * p0[1]) - (p2[1] * p0[0])) <= 0.0f))
+      {
+        if ((p0[0] != p1[0]) || (p0[1] != p1[1]))
+        {
+          if (i)
+          {
+            *out = 0;
+            return 1;
+          }
+          else
+          {
+            *out = 0;
+            return 1;
+          }
+        }
+      }
+    }
+    else
+      if ((((p1[0] * p2[1]) - (p1[1] * p2[0])) >= 0.0f) && (((p2[0] * p0[1]) - (p2[1] * p0[0])) >= 0.0f))
+    {
+      if ((p0[0] != p1[0]) || (p0[1] != p1[1]))
+      {
+        *out = 0;
+        return 1;
+      }
+    }
+  }
+
+  *out = 2;
+  return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_edge_test);
 
