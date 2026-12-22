@@ -985,7 +985,181 @@ void sched_init(void) {
     D_800D27A0 = osScGetCmdQ(&D_800DFB58);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", game_thread_main);
+extern s32 gtm_cnt[2] __asm__("D_8000031C");
+typedef struct { u8 a; u8 pad[11]; s32 c; } GtmSt;
+#define GFILL() \
+        memset(D_800D2968, 0, ({ s32 w = D_800AF144 * 4; D_800AF142 * w; })); \
+        if (D_800AF146 != 0) { \
+            D_800AFFE0 = D_800DFE48; \
+            D_800AFFDC = D_800E9938; \
+            D_800AFFF4 = D_800DFE48; \
+            D_800AFFF0 = D_800E9938; \
+        } else { \
+            D_800AFE00 = D_800DFE48; \
+            D_800AFDFC = D_800E9938; \
+            D_800AFE14 = D_800DFE48; \
+            D_800AFE10 = D_800E9938; \
+        }
+#define GCLR(c) { register s32 ca asm("$2"); register s32 cb asm("$3"); ca = (c)[1]; cb = D_80000300; ca = ca + 1; (c)[1] = ca; if (cb == 0) { asm("":"=r"(cb)); GFILL() } }
+#define GSWAP(c, d) (c)[0]++; if (!((d) & 0xFF)) GCLR(c)
+void game_thread_main(s32 arg) {
+    s16 *msg;
+    s16 t;
+    register void *p asm("$16");
+    register s32 drew asm("$22");
+    register u32 idle asm("$21");
+    void *n;
+    register u8 *st asm("$16");
+    register s32 *nmi asm("$20");
+    register u8 *ev asm("$23");
+    register s32 one asm("$19");
+    register u8 *hud asm("$17");
+    register u8 *cam asm("$18");
+    register s32 *cl;
+    u8 *st2;
+    u32 m;
+    register s32 *q asm("$16");
+    void **lp;
+    void *gi;
+
+    msg = NULL;
+    osCreateMesgQueue(&D_800E0194, &D_800E0D64, 1);
+    osViSetEvent(&D_800E0194, 0, 1);
+    osCreateMesgQueue(&D_800D40F4, (u8 *)&D_800D40F4 + 0x30, 1);
+    osSetEventMesg(5, &D_800D40F4, 5);
+    sched_init();
+    audio_boot();
+    osViSetSpecialFeatures(2);
+    D_800D2794 = 0;
+    camera_apply_shake(0, 0, 0);
+    if (cont_init((u8 *)&D_800D40F4 - 0x1C) < 0) {
+        D_800E0D70 = 1;
+    } else {
+        D_800E0D70 = 0;
+    }
+    rumble_init(3);
+    ((u8 *)D_800AF148)[0x5CE] = rumble_start(0xC, 0) != 0;
+restart:
+    {
+        { register u8 *pl asm("$3"); pl = (u8 *)D_800AF148; { register s32 pv asm("$2"); pv = pl[0x5CE]; asm("":"=r"(pv):"0"(pv)); pl[0x5B0] = pv; } }
+        rumble_is_enabled();
+        save_flush_inode();
+        one = 1; hud = (u8 *)&D_800E8430;
+        memset(hud, 0, 0x1378);
+        st = (u8 *)&D_800D9C7C; asm("":"=r"(st):"0"(st));
+        D_800E951C = one;
+        st[0] = 0;
+        D_800D9C80 = 0;
+        ((u8 *)&D_800AF1B0)[1] = 0;
+        idle = 0;
+        heap_init();
+        heap_select(0);
+        drew = 0;
+        hud_set_viewport();
+        player_camera_init(D_800AF148, 1);
+        st2 = st;
+        cheat_flags_init();
+        vi_set_mode();
+        hud_reset(hud, D_800AF148);
+        asset_cache_reset();
+        cam = (u8 *)&D_800E9AC8;
+        camera_init(cam);
+        dialog_reset();
+        timer_stop();
+        nmi = gtm_cnt; asm(""::"r"(nmi));
+        player_state_init(D_800AF148);
+        hud_init();
+        q = (s32 *)((u8 *)&D_800E9D90 + 0x4B4);
+        asm("":"=r"(q):"0"(q));
+        ev = (u8 *)&D_800E03FC;
+        { register s32 qv asm("$3"); register u8 *pl asm("$4"); qv = *q; pl = (u8 *)D_800AF148; qv |= 0x4000; *q = qv; pl[0x32A] = one; }
+        p = (u8 *)q - 0x4B4;
+        view_update_matrices(D_800AF148, p);
+        game_draw(&D_800D9D20, &D_800E97B0, p, D_800AF148, cam, hud);
+        while (1) {
+            if (D_800E03FE != 0) {
+                GSWAP(nmi, drew) { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0)); ((u8 *)&D_800AF1B0)[1] = t0; }
+                D_800E03FE = 0;
+            }
+            { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0));
+            if (*(u16 *)ev == t0) {
+                memset(ev - 0x30, 0, 0x34);
+                sfx_stop_all(&D_800D3720, 0);
+                goto restart;
+            }
+            idle++;
+            m = -(st2[0] == 0);
+            idle &= m;
+            if (((u8 *)D_800AF148)[0x32A] == t0 && ((D_800D40EC >> 12) & 1 & (idle >= 0x1A)) &&
+                st2[0x11] == 0 && D_800E951C == 0 && !(dialog_is_open() & 0xFF) &&
+                *(u16 *)(ev - 0x1C) == 0 && !(gfx_get_letterbox() & 0xFFFF)) {
+                { register void **lq asm("$4"); u8 *l0; register void *nx asm("$2"); l0 = *(u8 **)&D_800D9C84; ((GtmSt *)st2)->c = 0; ((GtmSt *)st2)->a = 1; 
+                if ((nx = *(void **)(l0 + 0x24)) != NULL) { lq = (void **)&D_800D9C84; asm("":"=r"(lq):"0"(lq)); do {
+                    
+                    *lq = nx;
+                } while (({ l0 = *(u8 **)&D_800D9C84; nx = *(void **)(l0 + 0x24); nx; }) != NULL); } }
+            }
+            }
+            osRecvMesg(&D_800E0240, &msg, 1);
+            t = *msg;
+            { register s32 t0 asm("$8");
+            if (t == 2) goto c2;
+            if (t < 3) { t0 = 1; asm("":"=r"(t0):"0"(t0)); if (t == t0) goto c1; goto cd; }
+            if (t == 3) goto cd;
+            if (t == 4) goto c4;
+            goto cd; }
+            {
+            c1:
+                save_update();
+                if (*(u16 *)ev != 0) {
+                    (*(u16 *)ev)--;
+                }
+                continue;
+            c2:
+                    drew = 0;
+                    heap_reset_level();
+                    frame_timer_end();
+                    gfx_reset_model_mtx();
+                    if (((u8 *)&D_800AF1B0)[1] != 0) {
+                        register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = D_80000300; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
+                    } else {
+                        if (((u8 *)&D_800D9C7C)[0] != 0 || D_800E951C != 0) {
+                            input_update(&D_800D40D8);
+                        }
+                        ;
+                    if (game_init(&D_800E9520, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
+                            drew = 1;
+                            game_check_restart();
+                            p = &D_800E9D90; view_update_matrices(D_800AF148, p);
+                            frame_timer_mark(0xFF0000);
+                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = D_800AF148; a2 = p; v0 = (s32)&D_800E9AC8; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&D_800E9520; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
+                            frame_timer_mark(0xFF00);
+                            if ((D_800D9C8D == 0 && D_800E951C == 0 && ((u8 *)&D_800D9C7C)[0] == 0 &&
+                                 (D_800AF15A == 0 || (D_800D40EC & 0x100))) ||
+                                *(s32 *)((u8 *)D_800AF148 + 0xF4) == 4) {
+                                if (D_800AF162 != 0) {
+                                    D_800AF162 = 0;
+                                    continue;
+                                }
+                                game_update(D_800AF148, D_800AF154, &D_800D40D8);
+                            } else if (D_800D9C8D != 0 || D_800AF15A != 0) {
+                                input_update(&D_800D40D8);
+                            }
+                            frame_timer_mark(0xFF00FF);
+                        }
+                    }
+                continue;
+            c4:
+                ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
+                snd_stop_channel(3, 0x19);
+                GSWAP(nmi, drew) ((u8 *)&D_800AF1B0)[1] = 1;
+                continue;
+            }
+            cd:
+            ((u8 *)&D_800AF1B0)[1] = 0;
+        }
+    }
+}
 
 void hud_counters_reset(void) {
     s32 i;
