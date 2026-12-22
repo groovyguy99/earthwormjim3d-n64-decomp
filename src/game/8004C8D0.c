@@ -513,7 +513,197 @@ void player_table_init(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_handle_input);
+typedef struct { f32 x, y, z; } PhiV;
+typedef struct {
+    s32 ammo;
+    u8 p4[2];
+    u16 type;
+    u8 p8[0x10];
+} PhiW;
+typedef struct {
+    u8 p0[2];
+    u16 n;
+    u16 x4;
+    u8 p6[0x1A];
+} PhiT;
+extern PhiT phi_tbl[] __asm__("D_800E7480");
+#define PHI_SLOT2(p) ((PhiW *)(*(s32 *)((p) + 0x27C) * 0x18 + 0x104 + (p)))
+#define PHI_SLOT(p) ((PhiW *)((p) + (*(s32 *)((p) + 0x27C) * 0x18 + 0x104)))
+typedef struct { u8 p[0x104]; PhiW w[1]; } PhiP;
+#define PHI_S(p) (((PhiP *)(p))->w[*(s32 *)((p) + 0x27C)])
+#define PHI_Q(p) (*(s32 *)({ s32 j_ = *(s32 *)((p) + 0x27C) * 0x18; (p) + j_ + 0x104; }))
+s32 player_handle_input(u8 *p, s32 *fired, u8 held) {
+    PhiW *w;
+    PhiW *w2;
+    u16 v1;
+    u16 n;
+    s32 k;
+    s32 st;
+    u8 f;
+    u8 g;
+    s16 v;
+
+    if ((*(u16 *)(p + 0xC8) == 0x21) | (*(u16 *)(p + 0xC8) == 0x1F)) {
+        *fired = 1;
+        return 0;
+    }
+    w = PHI_SLOT(p);
+    if (*(s32 *)(p + 0x2F0) == 0x18) {
+        if (p[0x490] == 2 && p[0x498] != 0) {
+        switch (p[0x4DC]) {
+        case 0:
+            p[0x4DC] = 1;
+            D_800A87B8 = 0;
+            return 1;
+        case 1:
+            *(s16 *)(p + 0x284) = -1;
+            if (w->ammo == 0) {
+                *fired = 1;
+                return 1;
+            }
+            v1 = phi_tbl[w->type].x4;
+            n = phi_tbl[w->type].n;
+            if (v1 != 0) {
+                *fired = 1;
+            }
+            if (((D_800A87B8 == v1) | (n == 0)) && w->ammo > 0) {
+                *fired = 1;
+                p[0x32E] = 1;
+                *(s32 *)(p + 0x330) = *(s32 *)(p + 0x27C);
+                ((s32 (*)(u8 *, s32))player_set_weapon)(p, -1);
+            }
+            if (++D_800A87B8 < n + 1) {
+                return 1;
+            }
+            D_800A87B8 = 0;
+            return 1;
+        }
+        } else {
+            *fired = 1;
+            return 1;
+        }
+    }
+    asm(""::"r"(w));
+    if ((u32)(*(u16 *)(p + 0xC8) - 0x14) < 2) {
+        *fired = 1;
+        return 0;
+    }
+    if (D_800BCEC9 == 0) {
+        return 0;
+    }
+    if (!held) {
+        D_800A87B8 = 0;
+    }
+    st = *(s32 *)(p + 0x2F0);
+    if (st == 8 || ((g = p[0x2F4]) & 8)) {
+        if (*(s32 *)(p + 0x27C) == 0 && *(s32 *)(p + 0x104) > 0 &&
+            *(f32 *)((u8 *)D_800AF154 + 0x24C) + 0.02f < *(f32 *)((u8 *)D_800AF154 + 0x244)) {
+            { register void *a0 asm("a0"); register s32 a1 asm("a1"); register s32 a2 asm("a2"); register s32 a3 asm("a3"); register s32 e asm("v0"); a1 = 0x66; a0 = &D_800D3720; e = 5; asm(""::"r"(e)); a2 = 0x7F; a3 = 0xA5; asm(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(e)); sfx_play(a0, a1, a2, a3, p, e); }
+            *(f32 *)((u8 *)D_800AF154 + 0x24C) = *(f32 *)((u8 *)D_800AF154 + 0x244);
+        }
+        v = obj_track_target(p, D_800AF154);
+        if (p[0x2F4] & 8) {
+            *(s16 *)(p + 0x31C) = v;
+        } else {
+            player_get_state((u16)v, p);
+        }
+        v1 = phi_tbl[w->type].x4;
+        n = phi_tbl[w->type].n;
+        if (v1 != 0) {
+            *fired = 1;
+        }
+        if (((D_800A87B8 == v1) | (n == 0)) && PHI_S(p).ammo > 0) {
+            p[0x32E] = 1;
+            *(s32 *)(p + 0x330) = k = *(s32 *)(p + 0x27C);
+            p[0x2F4] |= 0x40;
+            ((s32 (*)(u8 *, s32, s32))player_set_weapon)(p, -1, k);
+            *fired = 1;
+        }
+        if (D_800A87B8 == 0) {
+            f = p[0x2F4];
+            if (f & 3) {
+                player_set_state(0xE, p);
+            } else if (f & 8) {
+                if (w->type != 2) {
+                    *(s16 *)(p + 0x31E) = 8;
+                    if (*(u16 *)(p + 0xC8) != 6) {
+                        player_set_state(8, p);
+                    }
+                }
+            } else if (w->type != 2) {
+                player_set_state(8, p);
+            }
+        }
+        if (++D_800A87B8 < n + 1 && D_800A87B8 < 3) {
+            return 1;
+        }
+        f = p[0x2F4];
+        if (f & 3) {
+            player_set_state(0xD, p);
+        } else if (!(f & 8) || (*(s16 *)(p + 0x31E) = 7, *(u16 *)(p + 0xC8) != 6)) {
+            player_set_state(7, p);
+            player_get_state(9, p);
+        }
+        if (D_800A87B8 < n + 1) {
+            return 1;
+        }
+        { s32 am = PHI_S(p).ammo;
+        D_800A87B8 = 0;
+        if (am == 0) {
+            player_land(p);
+        }
+        }
+        return 1;
+    }
+    asm("":"=m"(*(s32 *)(p + 0x27C)));
+    if (PHI_S(p).ammo == 0) {
+        *fired = 1;
+        if (*(s32 *)(p + 0x2F0) != 7) {
+            player_select_weapon(p);
+        }
+        return 0;
+    }
+    if (g & 0x10) {
+        return 0;
+    }
+    if (((st != 0) & (st != 9)) && ((st != 7) & (st != 2)) && ((st != 1) & (st != 0xA)) && st != 6) {
+        *fired = 1;
+        return 0;
+    }
+    if (*(s32 *)(p + 0x2F0) == 0) {
+        *(f32 *)(p + 0x2D4) = 0.0f;
+        *(f32 *)(p + 0x2DC) = 0.0f;
+        *(f32 *)(p + 0x2CC) = 0.0f;
+        *(f32 *)(p + 0x2C4) = 0.0f;
+        *(f32 *)(p + 0x2C0) = 0.0f;
+    }
+    if (p[0x2F4] & 3) {
+        *(f32 *)(p + 0x2D4) = 0.0f;
+        *(f32 *)(p + 0x2DC) = 0.0f;
+        *(f32 *)(p + 0x2CC) = 0.0f;
+        *(f32 *)(p + 0x2C4) = 0.0f;
+        *(f32 *)(p + 0x2C0) = 0.0f;
+        if (*(s32 *)(p + 0x2F0) == 0) {
+            *(PhiV *)(p + 0x2FC) = *(PhiV *)(p + 0x2A8);
+        }
+        *(s32 *)(p + 0x2F0) = 6;
+        if (*(u16 *)(p + 0xC8) != 0xF) {
+            player_set_state(0xF, p);
+            player_get_state(0, p);
+        }
+    } else {
+        p[0x2F4] |= 0x10;
+        *(s16 *)(p + 0x31E) = 9;
+        *(s16 *)(p + 0x31C) = 0;
+        p[0x2D0] = 0;
+        *(f32 *)(p + 0x2CC) = 1.0f;
+        if (*(u16 *)(p + 0xC8) != 6) {
+            player_set_state(9, p);
+        }
+    }
+    D_800A87B8 = 0;
+    return 1;
+}
 
 s32 player_land(f32 *pf) {
     u8 *p = (u8 *)pf;
