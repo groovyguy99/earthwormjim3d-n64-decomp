@@ -94,7 +94,47 @@ void char_anim_load(s32 id) {
     heap_select(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_dma_load);
+typedef struct { u8 on; u8 p1[0xB]; s32 rom; u8 cnt; u8 p11[3]; void *data; } CadE;
+typedef struct { u8 p0[8]; s32 c8; s32 pC; u16 n; u8 p12[0x36]; CadE *e; u8 p4C[0x14]; } CadT;
+extern CadT CT[] __asm__("D_800BD2C0");
+void char_anim_dma_load(s32 id) {
+    register s32 a asm("s2");
+    u32 n;
+    u8 i;
+    register u8 *buf asm("s4");
+    u8 *rom;
+    register s32 b asm("s1");
+    register u8 *e2 asm("a1");
+    register u8 *end asm("s3");
+    s32 n3;
+    CadE e;
+
+    a = CT[id].n;
+    buf = (u8 *)((s32 (*)(s32))heap_reserve_aligned)(0x150);
+    rom = (u8 *)CT[id].c8 + (s32)&D_CD2F0;
+    CT[id].e = (CadE *)buf;
+    { register s32 aa asm("$4") = (s32)buf; register s32 bb asm("$5"); asm(""::"r"(aa)); b = 0x150; asm("":"=r"(b):"0"(b)); bb = b; asm(""::"r"(bb)); osInvalDCache(aa, bb); }
+    osPiStartDma((void *)&D_800D6208, 0, 0, rom, (s32)buf, b, (void *)&D_800E0540);
+    osRecvMesg((void *)&D_800E0540, 0, 1);
+    n = a & 0xFFFF;
+    n3 = n * 3;
+    for (i = 0; i < 14; i++) {
+        e = CT[id].e[i];
+        if (CT[id].e[i].on == 0) continue;
+        buf = (u8 *)((s32 (*)(s32))heap_reserve_aligned)(CT[id].e[i].cnt * n3);
+        { register s32 t asm("$2") = CT[id].e[i].rom * 3; register s32 q asm("$3") = (s32)&D_B22090; rom = (u8 *)t + q; }
+        { register u32 t asm("$2") = CT[id].e[i].cnt * n * 3; e2 = rom + t; t = (s32)e2 & 1; e2 += t; }
+        a = e2 - rom;
+        end = buf + a;
+        asm("":"=r"(end):"0"(end)); { register u32 k asm("$2"); k = 0x80000000; asm("":"=r"(k):"0"(k),"r"(end)); b = (u32)end - k; }
+        if ((u32)b > 0x400000) debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n");
+        if (D_800A6830 < (u32)b) D_800A6830 = (u32)end;
+        osInvalDCache((s32)buf, a);
+        osPiStartDma((void *)&D_800D6208, 0, 0, rom, (s32)buf, a, (void *)&D_800E0540);
+        osRecvMesg((void *)&D_800E0540, 0, 1);
+        CT[id].e[i].data = buf;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80024090", char_anim_blend);
 
