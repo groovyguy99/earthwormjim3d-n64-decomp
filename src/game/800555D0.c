@@ -1446,7 +1446,64 @@ void level_load_lights(u8 *lv, s32 level) {
     lv[0x4BC] = n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_models);
+typedef struct { u8 *objs; u8 p4[0x54]; u8 *aidx; s32 abase; u8 p60[8]; } LlmLv;
+extern LlmLv llm_lv[] __asm__("D_800A8A00");
+typedef struct {
+    u16 id;
+    u8 pad2[0xC];
+    u16 flags;
+    u8 pad10[2];
+} LlmObj;
+
+s32 level_load_models(u8 *lv_, s32 level) {
+    register u8 *lv asm("s4") = lv_;
+    s32 n;
+    register s32 j asm("s6");
+    s32 skip;
+    s32 anim;
+    LlmObj *o;
+    u16 id;
+
+
+    *(s32 *)(lv + 0x104) = 0;
+    *(s32 *)(lv + 0x16C) = 0;
+    *(s16 *)(lv + 0x622) = 0;
+    n = 0;
+    j = 0;
+    if (*(u16 *)llm_lv[level].objs != 0xFFFF) {
+        do {
+            o = &((LlmObj *)llm_lv[level].objs)[n];
+            skip = 0;
+            if (o->flags & 0x10) {
+                if ((llm_lv[level].aidx)[j] == 0xFF) {
+                    skip = 1;
+                } else {
+                    anim = llm_lv[level].abase + (llm_lv[level].aidx)[j] * 8;
+                }
+                j++;
+            } else {
+                anim = 0;
+            }
+            if (!(u8)skip) {
+                if ((u8)texanim_set_b(anim, skip)) {
+                    model_load(o->id, 0, 7);
+                } else if (((u8 (*)(s32))texanim_set_a)(anim) ||
+                           (id = o->id, id == 0x200F || id == 0x202A || id == 0x301F || id == 0x3030 ||
+                            id == 0x209D || id == 0x209A || id == 0x20A2 || id == 0x20A0 || id == 0x209F ||
+                            id == 0x20A1 || id == 0x209B || id == 0x209E || id == 0x209C || id == 0x21F6)) {
+                    model_load(o->id, 0, 6);
+                } else {
+                    model_load(o->id, 0, 0);
+                }
+            } else {
+                (*(s32 *)(lv + 0x104))++;
+            }
+            asm(""::"r"(n)); n++;
+        } while (((LlmObj *)llm_lv[level].objs)[n].id != 0xFFFF);
+    }
+    *(s16 *)(lv + 8) = n;
+    return n;
+}
 
 typedef struct {
     u8 a;
