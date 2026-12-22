@@ -1,6 +1,181 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build);
+typedef struct {
+    s32 count;
+    s32 pad4;
+    s32 nverts;
+    void *verts;
+    void *edges;
+} SvbSh;
+void heap_select(s32);
+void *heap_reserve_aligned(s32);
+void heap_clear(void);
+void shadow_build_mesh(void *, void *, void *, void *, u8);
+void shadow_alloc_buffers();
+void *memcpy(void *, const void *, u32);
+extern void *D_800AF154;
+#define SVM(o, t) (*(t *)(*(u8 **)(obj + 8) + (o)))
+#define SVD (SVM(0x18, SvbSh *)[i])
+#define SVO(o, t) (((t *)obj)[(o) / sizeof(t)])
+void shadow_volume_build(u8 *obj, s16 a1, void *a2)
+{
+  SvbSh sh[3];
+  u8 *m;
+  s16 *v;
+  s16 *e;
+  s32 i;
+  u8 flag;
+  s32 n;
+  f32 t;
+  f32 c;
+  f32 ext;
+  f32 lim;
+  s32 lo;
+  flag = 0;
+  if ((*((u8 **) (obj + 0xC))) != 0)
+  {
+    flag = ((*((u16 *) ((*((u8 **) (obj + 0xC))) + 4))) & 0x3000) != 0;
+  }
+  if (((*((u8 **) (obj + 0x1C))) != 0) && ((*(*((u16 **) (obj + 0x1C)))) == 0xB))
+  {
+    flag = 1;
+  }
+  if (!flag)
+  {
+    if ((*((void **) ((*((u8 **) (obj + 8))) + 0x18))) == 0)
+    {
+      heap_select(1);
+      for (i = 0; i < 3; i++)
+      {
+        sh[i].count = 0;
+        n = (*((u16 *) ((*((u8 **) (obj + 8))) + 2))) & 0x7FFF;
+        sh[i].pad4 = n * 6;
+        sh[i].edges = heap_reserve_aligned(n * 0x30);
+      }
+
+      shadow_build_mesh(obj, &sh[0], &sh[1], &sh[2], 0);
+      heap_select(0);
+      *((void **) ((*((u8 **) (obj + 8))) + 0x18)) = heap_reserve_aligned(0x3C);
+      for (i = 0; i < 3; i++)
+      {
+        shadow_alloc_buffers(&sh[i], obj, i);
+        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].count = ((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].pad4 = sh[i].count);
+        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].nverts = sh[i].nverts;
+        if (ext && ext)
+        {
+        }
+        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts = heap_reserve_aligned(sh[i].nverts * 4);
+        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges = heap_reserve_aligned(sh[i].count * 8);
+        memcpy((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges, sh[i].edges, sh[i].count * 8);
+        memcpy((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts, sh[i].verts, sh[i].nverts * 4);
+      }
+
+      heap_select(1);
+      heap_clear();
+      heap_select(0);
+    }
+    return;
+  }
+  if (((*((u8 **) (obj + 0x1C))) != 0) && ((*(*((u16 **) (obj + 0x1C)))) == 0xB))
+  {
+    ext = (*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))) - (*((s16 *) ((*((u8 **) (obj + 8))) + 0x22)));
+    t = (*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))) - (*((s16 *) ((*((u8 **) (obj + 8))) + 0x20)));
+    ext = (ext < t) ? (t) : (ext);
+{ register f32 u asm("$f2") = (*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))) - (*((s16 *) ((*((u8 **) (obj + 8))) + 0x24))); f32 r = ext; if (ext < u) r = u; ext = r; }
+    if ((*((void **) ((*((u8 **) (obj + 8))) + 0x18))) == 0)
+    {
+      ext *= 0.4f;
+      c = ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))) + (*((s16 *) ((*((u8 **) (obj + 8))) + 0x20)))) * 0.5f;
+      *((s16 *) ((*((u8 **) (obj + 8))) + 0x26)) = c + ext;
+      *((s16 *) ((*((u8 **) (obj + 8))) + 0x20)) = c - ext;
+      c = ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))) + (*((s16 *) ((*((u8 **) (obj + 8))) + 0x22)))) * 0.5f;
+      *((s16 *) ((*((u8 **) (obj + 8))) + 0x28)) = c + ext;
+      *((s16 *) ((*((u8 **) (obj + 8))) + 0x22)) = c - ext;
+      c = ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))) + (*((s16 *) ((*((u8 **) (obj + 8))) + 0x24)))) * 0.5f;
+      *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)) = c + ext;
+      *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)) = c - ext;
+    }
+    lo = (*((u16 *) (((u8 *) D_800AF154) + 0x14))) * (*((u16 *) (((u8 *) D_800AF154) + 0x16)));
+    ext *= ((f32 *) obj)[0x20 / (sizeof(f32))];
+    c = (((s16 *) obj)[0xB6 / (sizeof(s16))] + ((s16 *) obj)[0xB0 / (sizeof(s16))]) * 0.5f;
+    lim = lo * (*((u16 *) (((u8 *) D_800AF154) + 0x18)));
+    { s16 q; if (lim < (c + ext)) q = lim; else q = c + ext; ((s16 *) obj)[0xB6 / (sizeof(s16))] = q; }
+    if ((c - ext) < 0.0f)
+    {
+      ((s16 *) obj)[0xB0 / (sizeof(s16))] = 0;
+    }
+    else
+    {
+      ((s16 *) obj)[0xB0 / (sizeof(s16))] = c - ext;
+    }
+    c = (((s16 *) obj)[0xB8 / (sizeof(s16))] + ((s16 *) obj)[0xB2 / (sizeof(s16))]) * 0.5f;
+    ((s16 *) obj)[0xB8 / (sizeof(s16))] = c + ext;
+    ((s16 *) obj)[0xB2 / (sizeof(s16))] = c - ext;
+    c = (((s16 *) obj)[0xBA / (sizeof(s16))] + ((s16 *) obj)[0xB4 / (sizeof(s16))]) * 0.5f;
+    lim = lo * (*((u16 *) (((u8 *) D_800AF154) + 0x1A)));
+    { s16 q; if (lim < (c + ext)) q = lim; else q = c + ext; ((s16 *) obj)[0xBA / (sizeof(s16))] = q; }
+    if ((c - ext) < 0.0f)
+    {
+      ((s16 *) obj)[0xB4 / (sizeof(s16))] = 0;
+    }
+    else
+    {
+      ((s16 *) obj)[0xB4 / (sizeof(s16))] = c - ext;
+    }
+  }
+  if ((*((void **) ((*((u8 **) (obj + 8))) + 0x18))) == 0)
+  {
+    *((u16 *) ((*((u8 **) (obj + 8))) + 2)) |= 0x8000;
+    *((void **) ((*((u8 **) (obj + 8))) + 0x18)) = heap_reserve_aligned(0x3C);
+    for (i = 0; i < 3; i++)
+    {
+      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].count = ((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].pad4 = 4);
+      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].nverts = 4;
+      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts = heap_reserve_aligned(0x10);
+      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges = heap_reserve_aligned(0x20);
+      v = (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts;
+      e = (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges;
+      switch (i)
+      {
+        case 0:
+          v[0] = (v[2] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x22)));
+          v[4] = (v[6] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x28)));
+          v[1] = (v[5] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)));
+          v[3] = (v[7] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)));
+          break;
+
+        case 1:
+          v[0] = (v[2] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x20)));
+          v[4] = (v[6] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x26)));
+          v[1] = (v[5] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)));
+          v[3] = (v[7] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)));
+          break;
+
+        case 2:
+          v[0] = (v[2] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x20)));
+          v[4] = (v[6] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x26)));
+          v[1] = (v[5] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x22)));
+          v[3] = (v[7] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x28)));
+          break;
+
+      }
+
+      e[2] = 0;
+      e[3] = 1;
+      e[0] = -0x100;
+      e[6] = 0;
+      e[7] = 2;
+      e[5] = -0x100;
+      e[10] = 1;
+      e[11] = 3;
+      e[9] = 0x100;
+      e[14] = 2;
+      e[15] = 3;
+      e[12] = 0x100;
+    }
+
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_volume_build_alt);
 
