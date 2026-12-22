@@ -432,7 +432,135 @@ void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z) {
     *(f32 *)(obj + 0x38) = c.y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_water_collide);
+#define OWC_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+typedef struct {
+    f32 x, y, z;
+} OwcV;
+typedef struct {
+    s16 x, z;
+} OwcS;
+u8 obj_water_collide(u8 *o, f32 x, f32 z, f32 *out, f32 *h)
+{
+  OwcS q0;
+  OwcS q1;
+  OwcS q2;
+  OwcV e0;
+  OwcV e1;
+  OwcV n;
+  OwcV n2;
+  OwcV p;
+  f32 dx;
+  f32 dz;
+  s32 i;
+  u32 w;
+  u8 *vt;
+  s16 *v0;
+  s16 *v1;
+  s16 *v2;
+  f32 d;
+  s32 go;
+  register s32 found asm("$23");
+  s32 one;
+  s32 pad[2];
+  f32 zf;
+  OwcV *pn;
+  if ((((x < (*((s16 *) (o + 0xB0)))) || ((*((s16 *) (o + 0xB6))) < x)) || (z < (*((s16 *) (o + 0xB4))))) || ((*((s16 *) (o + 0xBA))) < z))
+  {
+    return 0;
+  }
+  dx = x - (*((f32 *) (o + 0xA0)));
+  dz = z - (*((f32 *) (o + 0xA8)));
+  x = (dx * (*((f32 *) (o + 0x70)))) + (dz * (*((f32 *) (o + 0x78))));
+  i = ((*((u16 *) ((*((u8 **) (o + 8))) + 2))) & 0x7FFF) - 1;
+  z = (dx * (*((f32 *) (o + 0x90)))) + (dz * (*((f32 *) (o + 0x98))));
+  if (i >= 0) { zf = 0.0f; asm("":"=f"(zf):"0"(zf)); pn = &n; found = 0; one = 1; do {
+    { u8 *q = *(u8 **)(o + 8); s32 j = i << 2; u8 *t = *(u8 **)(q + 0x14); w = *(u32 *)(t + j); }
+    vt = *((u8 **) ((*((u8 **) (o + 8))) + 0xC));
+    v0 = (s16 *) (vt + ((w >> 22) * 0x10));
+    q0.x = x - v0[0];
+    q0.z = z - v0[2];
+    v1 = (s16 *) (vt + ((w >> 8) & 0x3FF0));
+    q1.x = x - v1[0];
+    go = 2;
+    v2 = (s16 *) (vt + ((w << go) & 0x3FF0));
+    q1.z = z - v1[go];
+    q2.x = x - v2[0];
+    q2.z = z - v2[2];
+    if (((((f32) ((q0.x * q1.z) - (q0.z * q1.x))) <= zf) && (((f32) ((q1.x * q2.z) - (q1.z * q2.x))) <= zf)) && (((f32) ((q2.x * q0.z) - (q2.z * q0.x))) <= zf))
+    {
+      e0.x = v1[0] - v0[0];
+      e0.y = v1[1] - v0[1];
+      e0.z = v1[2] - v0[2];
+      if (e0.x != zf)
+      {
+        *((u16 *) (&e0.x)) = (((*((u16 *) (&e0.x))) & 0xFF80) - 0x180) | ((*((u16 *) (&e0.x))) & 0x7F);
+      }
+      ;
+      if (e0.y != zf)
+      {
+        *((u16 *) (&e0.y)) = (((*((u16 *) (&e0.y))) & 0xFF80) - 0x180) | ((*((u16 *) (&e0.y))) & 0x7F);
+      }
+      ;
+      if (e0.z != zf)
+      {
+        *((u16 *) (&e0.z)) = (((*((u16 *) (&e0.z))) & 0xFF80) - 0x180) | ((*((u16 *) (&e0.z))) & 0x7F);
+      }
+      ;
+      e1.x = v2[0] - v0[0];
+      e1.y = v2[1] - v0[1];
+      e1.z = v2[2] - v0[2];
+      if (e1.x != zf)
+      {
+        *((u16 *) (&e1.x)) = (((*((u16 *) (&e1.x))) & 0xFF80) - 0x180) | ((*((u16 *) (&e1.x))) & 0x7F);
+      }
+      ;
+      if (e1.y != zf)
+      {
+        *((u16 *) (&e1.y)) = (((*((u16 *) (&e1.y))) & 0xFF80) - 0x180) | ((*((u16 *) (&e1.y))) & 0x7F);
+      }
+      ;
+      if (e1.z != zf)
+      {
+        *((u16 *) (&e1.z)) = (((*((u16 *) (&e1.z))) & 0xFF80) - 0x180) | ((*((u16 *) (&e1.z))) & 0x7F);
+      }
+      ;
+      ((void (*)(OwcV *, OwcV *, OwcV *)) vec3_cross)(pn, &e0, &e1);
+      ((f32 (*)(OwcV *)) vec3_normalize)(pn);
+      if (n.y > zf)
+      {
+        asm("");
+
+        p.x = v0[0];
+        p.y = v0[1];
+        p.z = v0[2];
+        d = ((f32 (*)(f32, f32, OwcV *, OwcV *)) collision_plane_dist)(x, z, pn, &p) + (*((f32 *) (o + 0xA4)));
+        if (found)
+        {
+          goto nxt;
+        }
+        n2 = n;
+        p.x = n.x;
+        n.x = (p.x * (*((f32 *) (o + 0x70)))) + (n.z * (*((f32 *) (o + 0x90))));
+        n.z = (p.x * (*((f32 *) (o + 0x78)))) + (n.z * (*((f32 *) (o + 0x98))));
+        if (out != 0)
+        {
+          *((OwcV *) out) = n;
+        }
+        if (h != 0)
+        {
+          *h = d;
+        }
+        return 1;
+      }
+    }
+    nxt: i--;
+  } while ((((u32)~i >> 31) & one) != 0); }
+
+  return 0;
+}
 
 typedef struct {
     f32 y;
