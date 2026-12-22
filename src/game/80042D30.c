@@ -749,7 +749,95 @@ INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_collide_update);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80042D30", D_800C2090);
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", obj_spawn_debris);
+typedef struct { f32 m[16]; } OsdMtx;
+void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f32 scale)
+{
+  s32 cw;
+  register u32 n asm("s7") = n_;
+  f32 pos[3];
+  f32 vel[3];
+  u32 i = 0;
+  OsdMtx m = *(OsdMtx *)&D_800C2090;
+  u32 j;
+  u32 f;
+  u8 rot;
+  u8 *o;
+  pos[0] = x;
+  pos[1] = y;
+  pos[2] = z;
+  for (; i < 5; i++)
+  {
+    u8 c;
+    u32 v;
+    u32 k;
+    { s32 z = 0;
+    if (ids == 0) goto none;
+      c = ids[i];
+      cw = c;
+      if (cw == 0xFF)
+      {
+        return;
+      }
+      goto handle;
+    none:
+      f = flags; i = 5; rot = (flags & 3) == 0;
+      if (z) goto handle;
+      goto spawn;
+    }
+    handle:
+      if (c & 0x80)
+      {
+        rot = 1;
+        k = 0x80400;
+        v = (c & 0x7F) << 21;
+      }
+      else
+      {
+        rot = 0;
+        k = 0x90001;
+        v = cw << 21;
+      }
+      if (c)
+      {
+        f = (flags << 2) | (v | k);
+      }
+      else
+      {
+        f = (flags << 2) | (v | k);
+      }
+    spawn:
+    for (j = 0; j < n; j++)
+    {
+      vel[2] = rand_signed_float();
+      vel[0] = rand_signed_float();
+      vel[1] = rand_signed_float() + 1.0f;
+      o = obj_spawn(f, a2, pos, scale * ((rand_float() * 0.2f) + 0.9f), vel, 0);
+      if (rot)
+      {
+        f32 ang;
+        f64 s;
+        f64 c;
+        o += 0x60;
+        s = rand_signed_float() * (f64)0.2f;
+        ang = s;
+        c = cos_deg_table(ang);
+        s = sin_deg_table(ang);
+        ((void (*)(void *, f64, f64)) mtxf_rotate_y)(o, s, c);
+        ((void (*)(void *, f64, f64)) mtxf_rotate_x)(&m, s, c);
+        mtxf_mul(o, &m, o);
+      }
+      else
+      {
+        *((u16 *) (o + 0x60)) = ((u8) rand_byte()) % (*((u16 *) (o + 0x62)));
+      }
+    }
+
+
+  }
+
+}
+
+__asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n"); /* zero padding after the 0.2 constant in the original */
 
 s32 obj_track_target(u8 *o, u8 *lv) {
     f32 best = 10000.0f;
