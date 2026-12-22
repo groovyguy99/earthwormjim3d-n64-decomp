@@ -2689,7 +2689,42 @@ inline f32 music_get_tempo(void) {
     return D_800D3C0C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", music_update);
+void music_update(void) {
+    f32 n;
+    register f32 f asm("$f0");
+    u8 *cnt;
+    f32 *vol;
+
+    music_update_ambient();
+    music_switch_track();
+    cnt = &D_800D3C10;
+    if (*cnt != 0) {
+        n = *cnt;
+        (*cnt)--;
+        D_800D3C00 += (D_800D3C08 - D_800D3C00) / n;
+        D_800D3BFC += (D_800D3C04 - D_800D3BFC) / n;
+        D_800D3BEC += (D_800D3BF0 - D_800D3BEC) / n;
+    } else {
+        D_800D3C08 = D_800D3C00;
+        D_800D3C04 = D_800D3BFC;
+        D_800D3BF0 = D_800D3BEC;
+    }
+{ f32 *q; f32 one; f = D_800D3BF4 * D_800D3BF8 * D_800D3BFC * D_800D3C00; one = 1.0f; { register f32 *w asm("$2") = &D_800D3C0C; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
+    if ((*((u8 *)D_800AF148 + 0x2A3) != 0 && *(u16 *)((u8 *)D_800AF154 + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
+        music_set_mix(0.0f, 20);
+    } else {
+        music_set_mix(1.0f, 20);
+    }
+    if (D_800D3C14 != 0.0f) {
+        D_800D3C0C = D_800D3C14;
+    }
+    if (D_800D3BEC != 1.0f && D_800D3C0C > 0.4f) {
+        D_800D3C0C = (D_800D3C0C - 0.4f) * D_800D3BEC + 0.4f;
+    }
+    if (D_800A9CBE != 0) {
+        snd_set_volume(D_800A9CB8, (s32)(D_800D3C0C * 127.0f));
+    }
+}
 
 void music_reset(void) {
     D_800D3C10 = 0;
