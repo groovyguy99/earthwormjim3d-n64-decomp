@@ -344,4 +344,108 @@ void shadow_build_caps(SabShadow *s, u8 *obj, s32 axis) {
     heap_nop(pts);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80034A50", shadow_build_mesh);
+void vec3_cross();
+void shadow_find_silhouette();
+void heap_nop();
+typedef struct {
+    s16 fa;
+    s16 fb;
+    s16 v0;
+    s16 v1;
+} SbmE;
+typedef struct {
+    f32 x[3];
+} SbmN;
+typedef struct {
+    s16 p[3];
+    u8 pad[0xA];
+} SbmVt;
+#define SBM_MESH (*(u8 **)((u8 *)obj + 8))
+#define SBM_NF (*(u16 *)(SBM_MESH + 2) & 0x7FFF)
+#define SBM_VT (*(SbmVt **)(SBM_MESH + 0xC))
+#define SBM_SIL(dst, f, ax) ((void (*)(void *, void *, s32, s32, s32, s32))shadow_find_silhouette)(dst, obj, e->v0, e->v1, f, ax)
+#define SBM_TEST(dst, k, ax)                                                                                           \
+    if ((nrm[e->fa].x[k] < 0.0f && nrm[e->fb].x[k] >= 0.0f) || flat ||                                                \
+        (nrm[e->fa].x[k] <= 0.0f && nrm[e->fb].x[k] > 0.0f)) {                                                        \
+        SBM_SIL(dst, e->fa, ax);                                                                                       \
+    }                                                                                                                  \
+    if ((nrm[e->fb].x[k] < 0.0f && nrm[e->fa].x[k] >= 0.0f) || flat ||                                                \
+        (nrm[e->fb].x[k] <= 0.0f && nrm[e->fa].x[k] > 0.0f)) {                                                        \
+        SBM_SIL(dst, e->fb, ax);                                                                                       \
+    }
+void shadow_build_mesh(void *obj, void *sx, void *sy, void *sz, u8 noy) {
+    SbmE *e;
+    u32 w;
+    s32 n;
+    SbmN *np;
+    SbmE *edges;
+    u32 i;
+    SbmN *nrm;
+    u32 a, b, c;
+    f32 e1[3];
+    f32 e2[3];
+    u8 flat;
+
+    edges = heap_reserve(SBM_NF * 0x30);
+nrm = heap_reserve(SBM_NF * 0xC); i = 0; { u8 *q = SBM_MESH; u32 cn = *(u16 *)(q + 2) & 0x7FFF; asm("":"=m"(n):"r"(nrm),"r"(cn)); n = 0; if (i < cn) do {
+        { s32 j = i << 2; u8 *t = *(u8 **)(q + 0x14); w = *(u32 *)(t + j); }
+        a = w >> 12;
+        a &= 0x3FF;
+        b = w >> 2;
+        b &= 0x3FF;
+        c = w >> 22;
+        if ((c != a) & (c != b) && a != b) {
+            ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(*(SbmVt **)(q + 0xC), edges, &n, i, c, a);
+            ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(SBM_VT, edges, &n, i, a, b);
+            ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(SBM_VT, edges, &n, i, b, c);
+            e1[0] = SBM_VT[a].p[0] - SBM_VT[c].p[0];
+            e1[1] = SBM_VT[a].p[1] - SBM_VT[c].p[1];
+            e1[2] = SBM_VT[a].p[2] - SBM_VT[c].p[2];
+            e2[0] = SBM_VT[b].p[0] - SBM_VT[c].p[0];
+            e2[1] = SBM_VT[b].p[1] - SBM_VT[c].p[1];
+            e2[2] = SBM_VT[b].p[2] - SBM_VT[c].p[2];
+            ((void (*)(void *, f32 *, f32 *))vec3_cross)(&nrm[i], e1, e2);
+        }
+    i++; q = SBM_MESH; } while (i < (*(u16 *)(q + 2) & 0x7FFF)); }
+    for (i = 0; (s32)i < n; i++) {
+        e = &edges[i];
+        if (e->fb != -1) {
+            flat = 0;
+            if (__builtin_fabs(nrm[e->fa].x[0] + nrm[e->fb].x[0]) < 0.1f &&
+                __builtin_fabs(nrm[e->fa].x[1] + nrm[e->fb].x[1]) < 0.1f &&
+                __builtin_fabs(nrm[e->fa].x[2] + nrm[e->fb].x[2]) < 0.1f) {
+                flat = 1;
+            }
+            if (sx != NULL) {
+                SBM_TEST(sx, 0, 0);
+            }
+            if (sy != NULL) {
+                SBM_TEST(sy, 1, 1);
+            }
+            if (sz != NULL) {
+                SBM_TEST(sz, 2, 2);
+            }
+        } else {
+            if (sx != NULL) {
+                SBM_SIL(sx, e->fa, 0);
+            }
+            if (sy != NULL) {
+                SBM_SIL(sy, e->fa, 1);
+            }
+            if (sz != NULL) {
+                SBM_SIL(sz, e->fa, 2);
+            }
+        }
+    }
+    heap_nop(nrm);
+    heap_nop(edges);
+    if (sx != NULL) {
+        ((void (*)(void *, void *, s32))shadow_build_caps)(sx, obj, 0);
+    }
+    if ((sy != NULL) & (noy == 0)) {
+        ((void (*)(void *, void *, s32))shadow_build_caps)(sy, obj, 1);
+    }
+    if (sz != NULL) {
+        ((void (*)(void *, void *, s32))shadow_build_caps)(sz, obj, 2);
+    }
+}
