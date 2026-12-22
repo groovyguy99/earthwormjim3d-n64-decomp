@@ -132,7 +132,29 @@ void music_stream_select(s32 i) {
     mss_state.rem = 0x0FFFFFFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80001C80", music_stream_dma);
+extern u8 msd_rom[] __asm__("D_CACCF0");
+void music_stream_dma(u32 off)
+{
+  u32 n;
+  u32 a;
+  u32 end;
+  u32 new_var;
+  register u32 r asm("$2"); 
+  asm("":::"$16");
+  a = off & ~1; asm(""::"r"(a)); r = (u32)msd_rom; asm("":"=r"(r):"0"(r)); off = new_var = a + r;
+  n = 0x800;
+  if ((msd_buf.st.pos + msd_buf.st.len) < (a + 0x800))
+  {
+    n = (msd_buf.st.pos + msd_buf.st.len) - a;
+    n += n & 1;
+  }
+  n += 0x20;
+  new_var = n;
+  ((void (*)(void *, s32)) osInvalDCache)(msd_buf.buf, new_var);
+  ((s32 (*)(void *, s32, s32, u32, void *, u32, void *)) osPiStartDma)(&D_800E745C, 0, 0, off, msd_buf.buf, new_var, &D_800E9A00);
+  ((s32 (*)(void *, void *, s32)) osRecvMesg)(&D_800E9A00, 0, 1);
+  msd_buf.st.rem = a;
+}
 
 extern VssState vss_state __asm__("D_800D9C5C");
 inline void voice_stream_select(s32 i) {
