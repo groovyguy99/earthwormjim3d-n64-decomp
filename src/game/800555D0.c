@@ -2732,7 +2732,149 @@ inline void *level_stub(LsLvl *l, s32 xa, s32 za) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_dma_load);
+typedef struct {
+    s32 objs, x04, x08, x0C, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40, x44, x48, x4C, x50, x54, x58, x5C, x60, x64;
+} LdlLv;
+extern LdlLv ldl_lv[] __asm__("D_800A8A00");
+extern s32 ldl_base __asm__("D_800A93C0");
+extern s32 ldl_cur __asm__("D_800A93C4");
+
+void level_dma_load(s32 lv_) {
+    register s32 lv asm("$18") = lv_;
+    s32 rom;
+    s32 pad[4];
+    register s32 ix asm("$24");
+    s32 size;
+    s32 buf;
+    s32 d;
+    s32 i;
+    s32 k;
+    register s32 t asm("$6");
+
+    if (ldl_cur != -1) {
+        ldl_lv[ldl_cur].objs -= ldl_base;
+        ldl_lv[ldl_cur].x04 -= ldl_base;
+        ldl_lv[ldl_cur].x0C -= ldl_base;
+        if (ldl_lv[ldl_cur].x10 != 0) {
+            ldl_lv[ldl_cur].x10 -= ldl_base;
+        }
+        if (ldl_lv[ldl_cur].x14 != 0) {
+            ldl_lv[ldl_cur].x14 -= ldl_base;
+        }
+        if (ldl_lv[ldl_cur].x18 != 0) {
+            ldl_lv[ldl_cur].x18 -= ldl_base;
+        }
+        ldl_lv[ldl_cur].x1C -= ldl_base;
+        ldl_lv[ldl_cur].x20 -= ldl_base;
+        ldl_lv[ldl_cur].x24 -= ldl_base;
+        ldl_lv[ldl_cur].x28 -= ldl_base;
+        ldl_lv[ldl_cur].x2C -= ldl_base;
+        ldl_lv[ldl_cur].x30 -= ldl_base;
+        ldl_lv[ldl_cur].x34 -= ldl_base;
+        ldl_lv[ldl_cur].x48 -= ldl_base;
+        ldl_lv[ldl_cur].x4C -= ldl_base;
+        ldl_lv[ldl_cur].x50 -= ldl_base;
+        ldl_lv[ldl_cur].x38 -= ldl_base;
+        ldl_lv[ldl_cur].x54 -= ldl_base;
+        ldl_lv[ldl_cur].x58 -= ldl_base;
+        ldl_lv[ldl_cur].x5C -= ldl_base;
+        ldl_lv[ldl_cur].x60 -= ldl_base;
+        ldl_lv[ldl_cur].x64 -= ldl_base;
+        if (ldl_lv[ldl_cur].x40 != 0) {
+            ldl_lv[ldl_cur].x40 -= ldl_base;
+        }
+    }
+    rom = ldl_lv[lv].objs + (s32)&D_5154B0;
+    size = ldl_lv[lv + 1].objs;
+    if (size == 0) {
+        size = (s32)&D_6440B0;
+        size = size - rom;
+    } else {
+        size = size + (s32)&D_5154B0;
+        size = size - rom;
+    }
+    buf = ((s32 (*)(s32))heap_reserve)(size);
+    ((void (*)(void *, s32))osInvalDCache)((void *)buf, size);
+    { register s32 a3 asm("$7"); register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 *sp asm("$29"); register s32 *q asm("$16"); a0 = (s32)&D_800D6208; asm(""::"r"(a0)); a1 = 0; a2 = 0; asm(""::"r"(a1),"r"(a2)); sp[5] = size; asm(""::"m"(sp[5])); q = (s32 *)&D_800E0540; asm("":"=r"(a3):"0"(rom),"r"(q)); sp[4] = buf; asm(""::"m"(sp[4])); sp[6] = (s32)q; ((s32 (*)(s32, s32, s32, s32))osPiStartDma)(a0, a1, a2, a3); }
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
+    { register s32 z asm("$2"); z = lv << 1; z = z + lv; z = z << 2; z = z + lv; ix = z << 3; }
+    d = ((LdlLv *)((s32)ldl_lv + ix))->objs; asm("":"=r"(d):"0"(d)); d = buf - d;
+    ((LdlLv *)((s32)ldl_lv + ix))->objs += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x04 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x0C += d;
+    if (((LdlLv *)((s32)ldl_lv + ix))->x10 != 0) {
+        ((LdlLv *)((s32)ldl_lv + ix))->x10 += d;
+    }
+    if (((LdlLv *)((s32)ldl_lv + ix))->x14 != 0) {
+        ((LdlLv *)((s32)ldl_lv + ix))->x14 += d;
+    }
+    if (((LdlLv *)((s32)ldl_lv + ix))->x18 != 0) {
+        ((LdlLv *)((s32)ldl_lv + ix))->x18 += d;
+    }
+    ((LdlLv *)((s32)ldl_lv + ix))->x1C += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x20 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x24 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x28 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x2C += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x30 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x34 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x38 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x48 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x4C += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x50 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x54 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x58 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x5C += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x60 += d;
+    ((LdlLv *)((s32)ldl_lv + ix))->x64 += d;
+    if (((LdlLv *)((s32)ldl_lv + ix))->x40 != 0) {
+        ((LdlLv *)((s32)ldl_lv + ix))->x40 += d;
+    }
+    if (*(u16 *)((LdlLv *)((s32)ldl_lv + ix))->objs != 0xFFFF) {
+        register s32 q asm("$6"); register s32 i asm("$5"); register s32 k asm("$4"); register s32 m asm("$7");
+        q = ix; asm("":"=r"(q):"0"(q)); asm("":"=r"(q):"0"(q));
+        m = 0xFFFF; asm("":"=r"(m):"0"(m));
+        i = 0;
+        k = 0;
+        do {
+            if (*(u16 *)(i + ((LdlLv *)((s32)ldl_lv + q))->objs + 0xE) & 4) {
+                s32 *e;
+                { register s32 z asm("$3"); z = ((LdlLv *)((s32)ldl_lv + q))->x0C; z = k + z; ((s32 *)z)[5] += d; }
+                { register s32 z asm("$3"); z = ((LdlLv *)((s32)ldl_lv + q))->x0C; z = k + z; ((s32 *)z)[6] += d; }
+                k += 0x1C;
+            }
+            i += 0x12;
+        } while (*(u16 *)(i + ((LdlLv *)((s32)ldl_lv + q))->objs) != m);
+    }
+    t = lv << 1;
+    k = 0;
+    if ((*(s32 *)((s32)&ldl_lv[0].x40 + ((((t + lv) << 2) + lv) << 3))) != 0) {
+        i = 0;
+    l2:
+        {
+            s32 *e = (s32 *)(i + (*(s32 *)((s32)&ldl_lv[0].x40 + ((((t + lv) << 2) + lv) << 3))));
+            if (*e != 0) {
+                *e += d;
+            }
+        }
+        i += 4;
+        k++;
+        { register s32 z asm("$3"); z = *(s32 *)(i + (*(s32 *)((s32)&ldl_lv[0].x40 + ((((t + lv) << 2) + lv) << 3)))); z = z != 0; z = z | (k == 0); if (z) goto l2; }
+        asm(""); t = lv << 1;
+    }
+    if (*(s32 *)((*(s32 *)((s32)&ldl_lv[0].x28 + ((((t + lv) << 2) + lv) << 3))) + 4) != 0) {
+        i = 0;
+    l3:
+        {
+            s32 *e = (s32 *)(i + (*(s32 *)((s32)&ldl_lv[0].x28 + ((((t + lv) << 2) + lv) << 3))));
+            e[1] += d;
+        }
+        i += 8;
+        if (*(s32 *)(i + (*(s32 *)((s32)&ldl_lv[0].x28 + ((((t + lv) << 2) + lv) << 3))) + 4) != 0) goto l3;
+    }
+    ldl_cur = lv;
+    ldl_base = d;
+}
 
 extern M2C_UNK audio_tbl_rom_start;
 typedef struct {
