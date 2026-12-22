@@ -2164,7 +2164,64 @@ void font_update(FontFade *f) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", font_draw_string);
+extern u8 D_800A85A0_f[] __asm__("D_800A85A0");
+extern u8 D_800A85A1_f[] __asm__("D_800A85A1");
+extern u8 D_800A85A2_f[] __asm__("D_800A85A2");
+#define FDS_W(a, b) { Gfx *_g = (Gfx *)g; g = (Gfx *)g + 1; _g->words.w0 = (a); _g->words.w1 = (b); }
+static inline s32 fdJit(s32 n) {
+    return ((s16 *)&D_800A85B4)[n % 22] + 0x50;
+}
+s32 font_draw_string(void **gp, void *arg1)
+{
+    u8 *o = arg1;
+    void *g;
+    s8 i = 0;
+    s8 col = 0;
+    s8 line = 0;
+    s8 c6;
+    s32 ox;
+    s32 x, y;
+    f32 sc;
+    s32 k;
+    s8 *cp;
+    s32 alpha;
+
+    if (D_800D9C7C == 0 && *(s32 *)(o + 8) != 0) {
+        g = *gp;
+        FDS_W(0xFCFF9BFF, 0xFF36FF7F);
+        ox = *(s16 *)(o + 0x10E);
+        while (((s8 *)o + i)[0xC] != 0) {
+            c6 = (((s8 *)o)[0xC] + i) % 6;
+            cp = (s8 *)o + i;
+            if (cp[0xC] == '*') {
+                line++;
+                ox = *(s16 *)(o + 0x10E + line * 2);
+                col = 0;
+                i++;
+            } else {
+                k = *(s16 *)(o + 2);
+                sc = ((s16 *)&D_800A85B4)[(i * 3 + k) % 22] * 0.03f + 0.80999994f;
+                y = (line << 5) + fdJit(i * 4 + k);
+                {
+                    Gfx *_g = (Gfx *)g;
+                    g = (Gfx *)g + 1;
+                    _g->words.w0 = 0xFB000000;
+                    alpha = *(u16 *)o >> 1;
+                    _g->words.w1 = (u8)alpha;
+                }
+                x = (ox + (f32)(col * 24) * 0.9f) - (f32)(col * 8);
+                font_draw_glyph(&g, (u8)cp[0xC], x + 4, y + 4, sc);
+                i++;
+                col++;
+                FDS_W(0xFB000000, (D_800A85A0_f[c6 * 3] << 24) | (D_800A85A1_f[c6 * 3] << 16) | (D_800A85A2_f[c6 * 3] << 8) | o[1]);
+                font_draw_glyph(&g, (u8)cp[0xC], x, y, sc);
+            }
+        }
+        FDS_W(0xFC12D225, 0xFFA7FFFF);
+        *gp = g;
+        return 1;
+    }
+}
 
 s32 font_char_width(u8 ch) {
     u8 c = ch;

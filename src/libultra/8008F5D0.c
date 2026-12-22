@@ -5,7 +5,15 @@ extern u32 D_800CB420;
 extern u32 D_800CB424;
 extern u32 D_800CB42C;
 
-INCLUDE_ASM("asm/nonmatchings/libultra/8008F5D0", amDmaNew);
+s32 amDmaNew(u32 base, u32 num, u32 den, u32 count) {
+    base = (base * num + den - 1) / den;
+    base = ((base >> 4) + 1) << 4;
+    D_800CB420 = base;
+    D_800CB424 = base - 0x10;
+    D_800CB42C = base * count / 100;
+    count = D_800CB42C + 0x10;
+    return base + count;
+}
 
 u32 __clearAudioDMA(u32 addr) {
     u32 r;
