@@ -920,7 +920,121 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_00_spinner);
+#define O10 (*(u8 **)(o + 0x10))
+#define O1C (*(u8 **)(o + 0x1C))
+#define O8 (*(u8 **)(o + 0x8))
+#define F(p, n) (*(f32 *)((p) + (n)))
+#define H(p, n) (*(u16 *)((p) + (n)))
+#define SH(p, n) (*(s16 *)((p) + (n)))
+typedef struct { f32 m[12]; } L00M;
+void levobj_00_spinner(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
+    LssF p[3];
+    LssF q[3];
+    f32 vel[3];
+    f32 a, b;
+    u16 n; s32 nn;
+    f32 v;
+
+    if (H(O1C, 8) != 0) {
+        levobj_play_sfx(o);
+    }
+    n = H(O1C, 0xA);
+    nn = n; asm("":"=r"(nn):"0"(nn));
+    if (nn != 0) {
+        if ((u32)(n - 3) < 16) {
+            u16 m = nn - 3;
+            a = (m & 0xF8) * 0.002f + 0.93f;
+            if (m & 4) {
+                a = 1.0f / a;
+            }
+        } else {
+            a = 1.0f;
+        }
+        if (n < 17) {
+            b = (n - 1 & 0xF8) * 0.002f + 0.93f;
+            if (n - 1 & 4) {
+                b = 1.0f / b;
+            }
+        } else {
+            b = 1.0f;
+        }
+        F(o, 0x70) *= a;
+        F(o, 0x80) *= a;
+        F(o, 0x90) *= a;
+        F(o, 0x74) *= a;
+        F(o, 0x84) *= a;
+        F(o, 0x94) *= a;
+        F(o, 0x78) *= b;
+        F(o, 0x88) *= b;
+        F(o, 0x98) *= b;
+        H(O1C, 0xA)++;
+        if (H(O1C, 0xA) == 0x16) {
+            *(L00M *)(o + 0x70) = *(L00M *)(O10 + 0x40);
+            H(O1C, 0xA) = 0;
+        }
+    }
+    if (init != 0) if (a2 != NULL) {
+        if (H(a2, 0xE) != 0 && *(u8 **)(lvl + 0xC) + (H(a2, 0xE) * 0xD0 - 0xD0) == o) {
+            p[0].f = F(o, 0xA0);
+            p[1].f = F(o, 0xA4);
+            p[2].f = F(o, 0xA8);
+            LSS_DIV8(p[0]);
+            LSS_DIV8(p[1]);
+            LSS_DIV8(p[2]);
+            if (H(O1C, 0xA) == 0 && O10 != NULL && H(O1C, 6) == 0xA) {
+                H(O1C, 0xA) = 1;
+            }
+            H(a2, 0xE) = 0;
+            if (H(O1C, 4) != 0) {
+                F(pl, 0x2D8) = (f32)H(O1C, 2) / 100.0f * 2.5f;
+                F(pl, 0x34) += 0.5f;
+                player_set_state(6, pl);
+            } else {
+                F(pl, 0x2D8) = -F(pl, 0x2E4) * ((f32)H(O1C, 2) / 100.0f);
+                F(pl, 0x34) += 0.5f;
+                player_set_state(6, pl);
+            }
+            SH(pl, 0x2F6) = 0xE;
+            { s32 t; asm("":"=r"(t):"0"(2)); *(s32 *)(pl + 0x2F0) = t; }
+            if (H(O1C, 6) != 0) {
+                q[0].f = F(o, 0xA0);
+                q[1].f = F(o, 0xA4);
+                q[2].f = F(o, 0xA8);
+                LSS_DIV8(q[0]);
+                LSS_DIV8(q[1]);
+                LSS_DIV8(q[2]);
+                { s32 k = H(O1C, 6); if (k == 2) goto c2; if (k < 3) { if (k == 1) goto c1; } goto ce; }
+                switch (0) {
+                c1:
+                    vel[0] = rand_signed_float();
+                    vel[1] = 1.0f;
+                    vel[2] = rand_signed_float();
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(4, 0x28, q, 1.0f, vel, 0);
+                    vel[0] = rand_signed_float();
+                    vel[1] = 1.0f;
+                    vel[2] = rand_signed_float();
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(4, 0x28, q, 1.0f, vel, 0);
+                    break;
+                c2:
+                    vel[0] = rand_signed_float();
+                    vel[1] = 1.0f;
+                    vel[2] = rand_signed_float();
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x600004, 0x28, q, 1.0f, vel, 0);
+                    vel[0] = rand_signed_float();
+                    vel[1] = 1.0f;
+                    vel[2] = rand_signed_float();
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x600004, 0x28, q, 1.0f, vel, 0);
+                    break;
+                }
+                ce:;
+            }
+            if (*(s32 *)(O8 + 4) != 0) {
+                H(O1C, 8) = 0;
+                levobj_play_sfx(o);
+            }
+        }
+    }
+}
 
 typedef struct {
     u8 p0[2];
