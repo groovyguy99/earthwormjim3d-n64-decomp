@@ -705,7 +705,74 @@ void obj_face_velocity(s32 id, f32 *from, f32 *to) {
     *(f32 *)(o + 0x2C) *= s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", particles_spawn_sprite);
+typedef struct { s16 vs[4]; s16 vt[4]; } PspVp;
+typedef struct { u16 a; u16 b; } PspId;
+extern PspId psp_ids[] __asm__("D_800AED24");
+extern PspVp psp_vp[2] __asm__("D_800B1180");
+typedef struct { u8 p0[4]; s32 x4; u8 p8; u8 x9; u8 pA[2]; } PspAtl;
+void particles_spawn_sprite(u16 id, u8 fr, u8 a2, f32 *pos, f32 *m) {
+    PspAtl *t;
+    f32 x, y, z, w, d, sx, sy, r;
+    f32 csx, csy, ctx;
+    s16 cty;
+
+    t = &((PspAtl *)&D_800BB340)[psp_ids[id].a & 0x3FF];
+    if (t == NULL || t->x4 == 0) {
+        ((void *(*)(u16, s32))asset_load_persistent)(psp_ids[id].a, 0);
+        if (psp_ids[id].b != 0) {
+            asset_load_temp(psp_ids[id].b);
+        }
+        t = &((PspAtl *)&D_800BB340)[psp_ids[id].a & 0x3FF];
+    }
+    if (t != NULL && t->x4 != 0) {
+        x = pos[0] * 8.0f;
+        y = pos[1] * 8.0f;
+        z = pos[2] * 8.0f;
+        asm("");
+        asm(""::"f"(y),"f"(y));
+        w = x * m[3] + y * m[7] + z * m[11] + m[15];
+        if ((w > 0.1f) | (w < -0.1f)) {
+            w = 1.0f / w;
+            sx = x * m[0] + y * m[4] + z * m[8] + m[12];
+            d = x * m[2] + y * m[6] + z * m[10] + m[14];
+            sy = x * m[1] + y * m[5] + z * m[9] + m[13];
+            d *= w;
+            sx *= w;
+            sy *= w;
+            if ((d > 0.01f) & (d < 1.0f)) {
+                register f32 ex asm("$f16"); register f32 ey asm("$f14");
+                {
+                register f64 vsx asm("$f10"); register f64 vsy asm("$f8"); register f64 vtx asm("$f12"); register f64 vy asm("$f6"); register f32 k asm("$f0"); register f32 c asm("$f4"); register f64 px asm("$f4"); register f64 py asm("$f2"); register f64 rr asm("$f0"); s32 vty;
+asm(""::"f"(sx),"f"(sx),"f"(sx),"f"(sx));asm(""::"f"(sy),"f"(sy),"f"(sy));
+                if (D_800AF146 != 0) {
+                    vsx = psp_vp[1].vs[0]; vsx /= 4.0; 
+                    vtx = psp_vp[1].vt[0]; vtx /= 4.0; 
+                    vsy = psp_vp[1].vs[1]; vsy /= 4.0; 
+                    k = D_800E9B50;  c = 16.0f;  vty = psp_vp[1].vt[1]; 
+                    k = k * c; vy = vty; vy /= 4.0; k = k * w;
+                    px = sx * vsx; rr = __builtin_fabs(k * vsx); py = sy * vsy; px += vtx; py += vy;
+                } else {
+                    vsx = psp_vp[0].vs[0]; vsx /= 4.0; 
+                    vtx = psp_vp[0].vt[0]; vtx /= 4.0; 
+                    vsy = psp_vp[0].vs[1]; vsy /= 4.0; 
+                    k = D_800E9B50;  c = 16.0f;  vty = psp_vp[0].vt[1]; 
+                    k = k * c; vy = vty; vy /= 4.0; k = k * w;
+                    px = sx * vsx; rr = __builtin_fabs(k * vsx); py = sy * vsy; px += vtx; py += vy;
+                }
+                r = rr; ex = px; asm(""); ey = py;
+                }
+                { register f32 lim asm("$f0"); lim = 2000.0f; if (r < lim) { register f32 zz asm("$f2"); zz = 0.0f; if (r + ex > zz) {
+                    register f32 W asm("$f6"); register f32 g asm("$f2"); f32 q2; s32 pad[6]; f32 lo; f32 hi; register f32 q asm("$f4"); W = D_800AF142;
+                    if (ex - r < W && (q = ey + r) > zz) {
+                        if (((g = ey - r) < (f32)D_800AF144) & (r >= 1.0f)) {
+                            { register s32 *sp asm("$29"); register f32 p asm("$f2"); register f32 h asm("$f0"); register s32 v asm("$2"); register f32 lo asm("$f4"); register f32 qq asm("$f0"); register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2_ asm("$6"); register s32 a3 asm("$7"); register s32 hh asm("$3"); a1 = fr; asm volatile(""::"r"(a1)); hh = t->x9; sp[4] = (s32)g * 4; sp[5] = (s32)q * 4; asm("":::"memory"); h = 0.5f; p = (f32)(t->x9 * 2); p = p * h; p = p / r; asm volatile(""::"f"(p)); hh = hh * 2; a1 = a1 * hh; asm(""::"r"(a1)); qq = W - ex; asm(""::"f"(W),"f"(ex),"f"(qq)); asm("");a0 = id; asm(""::"r"(a0)); lo = qq - r; asm(""::"f"(lo)); *(f32 *)&sp[7] = d; asm(""::"m"(sp[7])); v = a2; sp[8] = v; asm(""::"m"(sp[8])); qq = qq + r; asm(""::"f"(qq)); a1 = a1 & 0xFFFE; *(f32 *)&sp[6] = p; a2_ = (s32)lo; a3 = (s32)qq; asm("":"=r"(a2_),"=r"(a3):"0"(a2_),"1"(a3)); a2_ = a2_ << 2; a3 = a3 << 2; ((void (*)(s32, s32, s32, s32))particle_add_sprite)(a0, a1, a2_, a3); }
+                        }
+                    }
+                } } }
+            }
+        }
+    }
+}
 
 typedef struct {
     s16 x, y, z, w;
