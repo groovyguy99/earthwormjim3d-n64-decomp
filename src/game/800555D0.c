@@ -2486,7 +2486,67 @@ inline void *level_stub(LsLvl *l, s32 xa, s32 za) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_dma_load);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", audio_boot);
+extern M2C_UNK audio_tbl_rom_start;
+typedef struct {
+    s32 a0; s32 a4; void *a8; s32 aC; void *a10; s32 a14; void *a18; void *a1C; void *a20;
+    s32 a24; s32 a28; s32 a2C; s32 a30; s32 a34; s32 a38; s32 a3C; s32 a40;
+} AbCfg;
+void audio_boot(void)
+{
+  int new_var;
+  AbCfg c; s32 n; s32 m; void *x, *y;
+  u32 dst;
+  u32 r;
+  u8 *rs;
+  u8 *re;
+  rs = (u8 *) (&D_C95DD0);
+  re = (u8 *) (&D_CA8770);
+  dst = (u32) (&D_801241C0);
+  r = dst & 0x1F;
+  if (r != 0)
+  {
+    dst = dst + (0x20 - r);
+  }
+  D_800EADF0 = (void *) dst;
+  ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
+  ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&D_800D6208, 0, 0, rs, (void *) dst, re - rs, &D_800E0540);
+  osRecvMesg(&D_800E0540, 0, 1);
+  rs = (u8 *) (&audio_tbl_rom_start);
+  re = (u8 *) (&D_CACD00);
+  new_var = 0x10;
+  dst = (u32) (&D_800E1E68);
+  dst = (dst + new_var) - (dst & 0xF);
+  D_800E1A9C = (void *) dst;
+  ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
+  ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&D_800D6208, 0, 0, rs, (void *) dst, re - rs, &D_800E0540);
+  osRecvMesg(&D_800E0540, 0, 1);
+  n = 0x20000; asm("":"=r"(n):"0"(n)); x = D_800EADF0; y = D_800E1A9C; asm("":"=r"(n):"0"(n),"r"(x),"r"(y)); n |= 0x3A50;
+  c.a0 = 0;
+  c.a4 = 0xC;
+  c.a8 = &D_800DFB58;
+  c.aC = 0xC;
+  c.a10 = &D_80100770;
+  c.a14 = n; m = n;
+  c.a18 = x;
+  c.a1C = &D_7850D0;
+  c.a20 = y;
+  c.a24 = 0x40;
+  c.a28 = 0x100;
+  c.a2C = 0xAC44;
+  c.a30 = 0x1000;
+  c.a34 = 1;
+  c.a38 = 0x20;
+  c.a3C = 0x600;
+  c.a40 = 0;
+  ((void (*)(void *, s32, void *, void *)) snd_init)(&c, m, x, y);
+  music_reset();
+  ((void (*)(void *, f32)) sfx_set_master)(&D_800D3720, 1.0f);
+  D_800D3BE5 = 1;
+  D_800D3BE6 = 0;
+  D_800D3C1D = 1;
+  D_800D3C1C = 1;
+  music_stream_init(D_800EADF0);
+}
 
 void music_play_level(s32 arg0) {
     if (D_800D3C1D != 0) {
