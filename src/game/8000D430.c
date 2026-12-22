@@ -207,7 +207,70 @@ void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
     CUO_MUL8(*(CuoF *)(o + 0x140));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_paths_load);
+typedef struct { u16 x0, x1, z0, z1; u8 pad[0xE]; } CplR;
+typedef struct { s16 id; u8 pad[0xE]; } CplP;
+typedef struct { CplR *rects; CplP *paths; u8 pad[0x60]; } CplT;
+typedef struct { u8 pad[8]; CplR **list; u8 pad2[6]; u16 n; u8 pad3[4]; } CplC;
+typedef struct { CplP *p; u8 pad[0xCC]; } CplO;
+extern CplT cpl_tbl[] __asm__("D_800A8A10");
+typedef struct { CplO *o; } CplS;
+extern CplS cpl_objs_s __asm__("D_800E9D9C");
+extern CplO *cpl_objs __asm__("D_800E9D9C");
+extern u16 cpl_w __asm__("D_800E9DA4");
+extern u16 cpl_h __asm__("D_800E9DA6");
+extern u16 cpl_nx __asm__("D_800E9DA8");
+extern u16 cpl_nz __asm__("D_800E9DAA");
+extern CplC *cpl_cells __asm__("D_800E9E4C");
+void camera_paths_load(s32 lvl)
+{
+    s32 k;
+    s32 cs0;
+    u16 i, j;
+    s32 n;
+    CplC *c;
+
+    {
+    s32 l2 = lvl * 2; s32 z; CplP *pp; 
+    z = l2 + lvl; z = z << 2; z = z + lvl; z = z << 3;
+    pp = ((CplT *)((u8 *)cpl_tbl + z))->paths;
+    if (pp != NULL && pp->id != -1) {
+        s32 kk = 0;
+        do {
+            s32 o; CplP *p; s32 id;
+            { register s32 q asm("$2"); q = l2; q = q + lvl; q = q << 2; q = q + lvl; o = q << 3; }
+            p = (CplP *)(kk + (s32)((CplT *)((u8 *)cpl_tbl + o))->paths);
+            id = p->id;
+            if (id < *(u16 *)((u8 *)D_800AF154 + 8)) {
+                ((CplO *)(id * 208 + (s32)cpl_objs_s.o))->p = p;
+            }
+            kk += 16;
+            if (((CplP *)(kk + (s32)((CplT *)((u8 *)cpl_tbl + o))->paths))->id == -1) break;
+        } while (1);
+    }
+    }
+    { CplR *rr; cs0 = cpl_h * cpl_w; rr = cpl_tbl[lvl].rects; cs0 = (u16)cs0 >> 3; asm(""::"r"(cs0),"r"(cs0));
+#define cs ((u16)cs0)
+    if (rr == NULL) return; }
+    for (i = 0; i < cpl_nz; i++) {
+        for (j = 0; j < cpl_nx; j++) {
+            n = 0;
+            for (k = 0; cpl_tbl[lvl].rects[k].x1 != 0; k++) {
+                CplR *r = &cpl_tbl[lvl].rects[k];
+                if (r->x0 < (j + 1) * cs && j * cs < r->x1 && r->z0 < (i + 1) * cs && i * cs < r->z1) n++;
+            }
+            c = &cpl_cells[j + i * cpl_nx];
+            c->list = heap_reserve(n * 4);
+            c->n = n;
+            n = 0;
+            for (k = 0; cpl_tbl[lvl].rects[k].x1 != 0; k++) {
+                CplR *r = &cpl_tbl[lvl].rects[k];
+                if (r->x0 < (j + 1) * cs && j * cs < r->x1 && r->z0 < (i + 1) * cs && i * cs < r->z1) {
+                    c->list[n++] = r;
+                }
+            }
+        }
+    }
+}
 
 inline void vec3_dist_xz(void *arg0, void *arg1) {
     f32 temp_fv1;
