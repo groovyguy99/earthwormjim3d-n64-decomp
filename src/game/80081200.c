@@ -897,4 +897,274 @@ INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C33F8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/80081200", D_800C3440);
 
-INCLUDE_ASM("asm/nonmatchings/game/80081200", input_update);
+typedef struct { f32 f; } IuF;
+#define LBM_FIX(fp)                                                                                                    \
+    if (((IuF *)(fp))->f != 0.0f) {                                                                                        \
+        u16 h_ = *(u16 *)(fp);                                                                                         \
+        *(u16 *)(fp) = ((h_ & 0xFF80) - 0x180) | (h_ & 0x7F);                                                          \
+    }
+#define PL ((u8 *)D_800AF148)
+#define PLW(o) (*(s32 *)(PL + (o)))
+#define FABS(x) __builtin_fabs(x)
+typedef struct { f32 x, y, z; } IuV;
+typedef struct { u8 p0[0x1C]; u16 *id; u8 p20[0x70]; IuV dir; u8 p9C[4]; IuV pos; u8 pAC[0x24]; } IuO;
+typedef struct { u8 p0[8]; u16 n; u8 pA[2]; IuO *o; } IuL;
+typedef struct { s32 n; u8 p4[0x14]; } IuWe;
+typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
+#define PF(o) (((IuF *)(PL + (o)))->f)
+#define PV3(o) (*(IuV *)(PL + (o)))
+#define LV ((IuL *)D_800AF154)
+#define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_helicopter)(p, f)
+#define PCAM(v, p) ((s32 (*)(IuV, u8 *))player_camera_update)(v, p)
+void input_update(u8 *a) {
+    IuV v;
+    f32 m;
+    f32 ax, ay;
+    u8 s1;
+    u8 fl;
+    u8 s2;
+    u8 r;
+    s32 c8;
+    s32 k;
+    s32 n;
+    s32 i;
+
+    s1 = 0;
+    if (((u8 *)D_800AF154)[0x258] != 0) {
+        D_800AF130++;
+    }
+    if (D_800D9C7C != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || D_800D2790 != 0.0f || PL[0x32A] == 2) {
+        D_800AF130 = 0;
+    }
+    fl = 0;
+    if (PL[0x32A] == 2 && D_800D9C7C == 0) {
+        fl = D_800E951C == 0;
+    }
+    if (fl | ((u32)~*(s32 *)(a + 0x18) >> 31)) {
+        cont_read_replay(a);
+    }
+    if (PL[0x2A3] != 0 || D_800E951C != 0 || D_800D9C7C != 0) {
+        return;
+    }
+    if (PL[0xC0] != 0) {
+        v.x = -D_800E9B98;
+        v.y = 0.0f;
+        v.z = -D_800E9BB8;
+        D_800D2790 = 0.0f;
+        PCAM(v, PL);
+        return;
+    }
+    if (dialog_handle_input(a) & 0xFF) {
+        return;
+    }
+    if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && D_800E03E0 == 0 && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
+        if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && ((IuW *)PL)->w[PLW(0x27C)].n > 0) {
+            D_800AF128 = 0;
+        }
+        if ((*(u32 *)(a + 0x10) & 0x2000) || D_800AF128 == 0) {
+            player_handle_input(PL, &D_800AF128, (*(u32 *)(a + 0x10) >> 13) & 1);
+        } else {
+            player_land(PL);
+        }
+    }
+    s2 = 0;
+    if (PLW(0x2F0) == 8 || (PL[0x2F4] & 8)) {
+        s2 = 1;
+    }
+    if (D_800E03E0 == 0) {
+        v.x = D_800E9C10 * *(f32 *)(a + 8) + D_800E9C18 * *(f32 *)(a + 0xC);
+        v.y = 0.0f;
+        v.z = D_800E9C30 * *(f32 *)(a + 8) + D_800E9C38 * *(f32 *)(a + 0xC);
+        m = ({ f64 p = FABS(*(f32 *)(a + 8)); f64 q = FABS(*(f32 *)(a + 0xC)); q < p ? p : q; });
+        switch ((u32)PLW(0x320)) {
+        case 0:
+            break;
+        case 1:
+            if (FABS(*(f32 *)(a + 8)) < 0.1f) {
+                m = 0.0f;
+                if (*(f32 *)(a + 0xC) > 0.5f) {
+                    v.x = 0.0f;
+                    v.z = 1.0f;
+                } else if (*(f32 *)(a + 0xC) < -0.5f) {
+                    v.x = 0.0f;
+                    v.z = -1.0f;
+                } else {
+                    v.z = 0.0f;
+                }
+            } else {
+                v.z = 0.0f;
+            }
+            break;
+        case 2:
+            if (FABS(*(f32 *)(a + 8)) < 0.1f) {
+                m = 0.0f;
+                if (*(f32 *)(a + 0xC) > 0.5f) {
+                    v.z = 0.0f;
+                    v.x = 1.0f;
+                } else if (*(f32 *)(a + 0xC) < -0.5f) {
+                    v.z = 0.0f;
+                    v.x = -1.0f;
+                } else {
+                    v.x = 0.0f;
+                }
+            } else {
+                v.x = 0.0f;
+            }
+            break;
+        case 3:
+            if (!(PL[0x2F4] & 8)) {
+                if (FABS(v.z) > FABS(v.x)) {
+                    v.x = 0.0f;
+                    if (FABS(v.z) < 0.1f) {
+                        m = 0.0f;
+                    }
+                } else {
+                    v.z = 0.0f;
+                    if (FABS(v.x) < 0.1f) {
+                        m = 0.0f;
+                    }
+                }
+            }
+            break;
+        }
+        m = m < 0.8f ? m : m < 0.9f ? m * 1.1f : m * 1.2f;
+        if (PLW(0x2F0) != 0xC) {
+            D_800D2790 = m;
+            PCAM(v, PL);
+        } else {
+            PCAM(PV3(0x430), PL);
+            D_800D2790 = 0.0f;
+        }
+    } else {
+        if (D_800E03E0 >= 0x15 || D_800E03E2 == 0) {
+            f32 t = PF(0x2C0);
+            D_800D2790 = 0.64f;
+            PF(0x2C8) = t;
+        } else {
+            D_800D2790 = 0.0f;
+        }
+        PCAM(*(IuV *)&D_800E03D4, PL);
+    }
+    s1 = 0;
+    if ((PLW(0x2F0) == 2) & (PLW(0x2F0) == 1)) {
+        s1 = (PLW(0x2F4) & 0x38000000) == 0;
+    }
+    if ((*(u32 *)(a + 0x10) & 0x10) && (((*(u32 *)(a + 0x14) & 8) != 0) & !s2) && s1 == 0) {
+        player_aim_update(PL);
+    } else if (PLW(0x2F0) == 0x18) {
+        if ((PL[0x490] == 2 | PL[0x490] == 4) && (*(u32 *)(a + 0x14) & 0xB)) {
+            player_get_input_dir(PL);
+            *(u32 *)(a + 0x10) = *(u32 *)(a + 0x14);
+            *(u32 *)(a + 0x14) = 0;
+        }
+    }
+    if (D_800E03E0 == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && D_800D9C7C == 0) {
+        if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
+            player_start_whip(PL);
+        }
+        if ((*(u32 *)(a + 0x14) & 0x4000) && (PLW(0x2F0) != 0x10 & PLW(0x2F0) != 0x18)) {
+            if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0 || *(u16 *)(PL + 0xC8) == 1) {
+                if (D_800D2790 > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
+                    PV3(0x308) = PV3(0x2A8);
+                    k = PLW(0x320);
+                    if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && FABS(*(f32 *)(PL + 0x20)) < 0.5)) {
+                        player_start_jump(PL, k);
+                    }
+                } else {
+                    player_start_double_jump(PL);
+                }
+            }
+        } else if (*(u32 *)(a + 0x10) & 0x4000) {
+            if (PLW(0x2F0) == 0x18) {
+                player_start_double_jump(PL);
+            }
+        }
+        if (PLW(0x2F0) == 0x11 && D_800D2790 > 0.95f) {
+            player_bounce_input(PL, v.x, v.z);
+        }
+        if (PLW(0x2F0) == 0x14) {
+            D_800AF12C = 0;
+        }
+        if ((*(u32 *)(a + 0x14) & 0x8000) && (PLW(0x2F0) != 0xB & PLW(0x2F0) != 0x13)) {
+            player_start_crouch(PL);
+            c8 = *(u16 *)(PL + 0xC8);
+            if (c8 == 1) {
+                if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
+                    r = HELI(PL, 3.2f);
+                    D_800AF128 = c8;
+                } else {
+                    r = 0;
+                }
+            } else if (PLW(0x2F0) != 0x14 && (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0)) {
+                r = HELI(PL, 3.4f);
+                D_800AF128 = 1;
+            } else {
+                r = 0;
+            }
+            if (r == 0) {
+                D_800AF12C = 1;
+            }
+        } else if (D_800AF12C != 0 && PLW(0x2F0) != 0x14) {
+            c8 = *(u16 *)(PL + 0xC8);
+            if (c8 == ({ s32 one = 1; asm("":"=r"(one):"0"(one)); one; })) {
+                if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
+                    r = HELI(PL, 3.2f);
+                    D_800AF128 = c8;
+                } else {
+                    r = 0;
+                }
+            } else if (c8 != 6 ? (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) : (*(u16 *)(PL + 0x43E) != 0)) {
+                r = HELI(PL, 3.4f);
+                D_800AF128 = 1;
+            } else {
+                r = 0;
+            }
+            D_800AF12C++;
+            if (r == 1 || D_800AF12C == 3) {
+                D_800AF12C = 0;
+            }
+        }
+        if ((D_800D40EC & 0x10) && D_800E022D != 0) {
+            player_cycle_weapon(PL);
+            if (PLW(0x27C) == 0xD) {
+                PLW(0x27C) = 0;
+            }
+        }
+        if (D_800AF161 != 0) {
+            if (D_800AF15A != 0 && (D_800D40EC & 0x200)) {
+                D_800AF15A = 0;
+            }
+            if (D_800AF161 != 0 && (D_800D40EC & 0x20)) {
+                n = 0;
+                for (i = 0; i < LV->n; i++) {
+                    if (LV->o[i].id != NULL && *LV->o[i].id == 0xF) {
+                        if (n == D_800C6808) {
+                            asm("":"=m"(LV->o));
+                            PF(0x30) = LV->o[i].pos.x;
+                            PF(0x34) = LV->o[i].pos.y;
+                            PF(0x38) = LV->o[i].pos.z;
+                            D_800C6808 = n + 1;
+                            LBM_FIX(PL + 0x30);
+                            LBM_FIX(PL + 0x34);
+                            LBM_FIX(PL + 0x38);
+                            PF(0x30) -= LV->o[i].dir.x * 8.0f;
+                            PF(0x34) -= LV->o[i].dir.y * 8.0f;
+                            PF(0x38) -= LV->o[i].dir.z * 8.0f;
+                            PF(0x358) = PF(0x30);
+                            PF(0x35C) = PF(0x34);
+                            PF(0x360) = PF(0x38);
+                            i = LV->n;
+                            n = -1;
+                        } else {
+                            n++;
+                        }
+                    }
+                }
+                if (n != -1) {
+                    D_800C6808 = 0;
+                }
+            }
+        }
+    }
+}
+__asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n"); /* zero padding after the 0.5 constant in the original */
