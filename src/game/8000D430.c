@@ -76,7 +76,46 @@ extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_init);
+typedef struct { f32 m[4][4]; } CinM;
+typedef struct { f32 v[3]; } CinV;
+void camera_init(u8 *o) {
+    f32 tmp[4][4];
+
+    memset(o + 0x188, 0, 0x40);
+    *(f32 *)(o + 0x188) = *(f32 *)(o + 0x19C) = *(f32 *)(o + 0x1B0) = *(f32 *)(o + 0x1C4) = 1.0f;
+    *(CinM *)(o + 0x148) = *(CinM *)(o + 0x188);
+    *(CinM *)(o + 0x108) = *(CinM *)(o + 0x148);
+    *(f32 *)(o + 0x148) = -*(f32 *)(o + 0x148);
+    *(f32 *)(o + 0x158) = -*(f32 *)(o + 0x158);
+    *(f32 *)(o + 0x168) = -*(f32 *)(o + 0x168);
+    *(f32 *)(o + 0x150) = -*(f32 *)(o + 0x150);
+    *(f32 *)(o + 0x160) = -*(f32 *)(o + 0x160);
+    *(f32 *)(o + 0x170) = -*(f32 *)(o + 0x170);
+    o[0x1E8] = 1;
+    *(f32 *)(o + 0x1F0) = 0.0f;
+    *(f32 *)(o + 0x1F4) = 24.615f;
+    *(f32 *)(o + 0x1F8) = -43.52f;
+    *(CinV *)(o + 0x1FC) = *(CinV *)(o + 0x1F0);
+    {
+    f32 a = 50.0f, b = 0.001f, c = 1.0f; f32 fov;
+asm("":"=m"(D_800A6B34):"f"(a),"f"(b),"f"(c)); fov = D_800A6B34;
+    *(s32 *)(o + 0x1C8) = 0;
+    *(f32 *)(o + 0x1EC) = a;
+    *(f32 *)(o + 0x1E4) = b;
+    *(f32 *)(o + 0x230) = c;
+    guPerspective(o, (u16 *)(o + 0x40), fov, 1.3333334f, 10.0f, 7200.0f, c);
+    }
+    guMtxL2F(o + 0x88, o);
+    mtx_set_elem(o, 0, -mtx_get_elem(o, 0));
+    ((void (*)(void *, void *, void *))mtxf_mul)(tmp, &D_800E9BD0, (u8 *)&D_800E9BD0 + 0x40);
+    guMtxF2L((M2C_UNK *)tmp, o + 0x48);
+    *(s32 *)(o + 0x218) = 0;
+    *(s32 *)(o + 0x21C) = 0;
+    D_800C5B6C = 0;
+    D_800E9D4E = 0;
+    D_800E9D4C = 0;
+    D_800C5B70 = 30.0f;
+}
 
 typedef struct {
     f32 x, y, z;
