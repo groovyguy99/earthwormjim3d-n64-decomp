@@ -1036,7 +1036,116 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
     return e->handle;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800718A0", sfx_update_3d);
+typedef struct {
+    u8 p0[8];
+    u32 type;
+    u8 *obj;
+    u8 p10[4];
+    u8 x14;
+    u8 p15;
+    u16 range;
+    s32 handle;
+    s32 snd;
+    u8 p20[4];
+    u8 x24;
+    u8 p25[3];
+} Su3S;
+typedef struct {
+    u8 p0[4];
+    u32 vol;
+    u32 range;
+    u8 pC[0xC];
+} Su3T;
+extern Su3T su3_tbl[] __asm__("D_800A9F00");
+typedef struct {
+    f32 x, y, z;
+} Su3V;
+#define SU3_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+void sfx_update_3d(u8 *so, u8 *lis) {
+    register Su3S *s asm("$16");
+    Su3V pos;
+    Su3V d;
+    Su3V dir;
+    Su3V l;
+    f32 dist;
+    s32 pan;
+    f32 *cam = &D_800E9C10;
+
+    s = (Su3S *)so;
+    do {
+        u8 *ob; u32 ty;
+        if (s->x24 == 0) continue;
+        ty = s->type; if (ty == 0) continue;
+        ob = s->obj; if (ob == NULL) continue;
+        if (s->x14 == 0) continue;
+        switch (ty) {
+        case 3:
+            pos.x = *(f32 *)(ob + 0xA0);
+            pos.y = *(f32 *)(ob + 0xA4);
+            pos.z = *(f32 *)(ob + 0xA8);
+            SU3_DIV8(pos.x);
+            SU3_DIV8(pos.y);
+            SU3_DIV8(pos.z);
+            break;
+        case 4:
+            pos.x = *(f32 *)(ob + 0x34);
+            pos.y = *(f32 *)(ob + 0x38);
+            pos.z = *(f32 *)(ob + 0x3C);
+            break;
+        case 1:
+            pos.x = *(f32 *)(ob + 0x30);
+            pos.y = *(f32 *)(ob + 0x34);
+            pos.z = *(f32 *)(ob + 0x38);
+            break;
+        case 2:
+            pos.x = *(f32 *)(ob + 0x70);
+            pos.y = *(f32 *)(ob + 0x74);
+            pos.z = *(f32 *)(ob + 0x78);
+            break;
+        }
+        l.x = *(f32 *)(lis + 0x30);
+        SU3_DIV8(l.x);
+        l.y = *(f32 *)(lis + 0x34);
+        SU3_DIV8(l.y);
+        l.z = *(f32 *)(lis + 0x38);
+        SU3_DIV8(l.z);
+        if (({ register s32 q asm("$3"); register s32 one asm("$2"); q = so[0x4C4]; one = 1; asm("":"=r"(one):"0"(one)); q == one; })) {
+            d.y = pos.y + l.y;
+            d.x = pos.x + l.x;
+            d.z = pos.z + l.z;
+            dir = d;
+        } else {
+            d.x = pos.x - *(f32 *)((u8 *)D_800AF148 + 0x30);
+            d.y = pos.y - *(f32 *)((u8 *)D_800AF148 + 0x34);
+            d.z = pos.z - *(f32 *)((u8 *)D_800AF148 + 0x38);
+            dir.x = pos.x + l.x;
+            dir.y = pos.y + l.y;
+            dir.z = pos.z + l.z;
+        }
+        dist = __builtin_fsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        if ((f32)s->range < dist) {
+            sfx_voice_release(so, s->snd, s->obj, s->type);
+            continue;
+        }
+        vec3_normalize(&dir.x);
+        {
+            register f32 a asm("$f4"); register f32 w asm("$f2"); s32 v; s32 r;
+            { register f32 z asm("$f2"); register f32 c asm("$f0"); c = -cam[0]; a = dir.x; a = a * c; c = -cam[8]; z = dir.z; z = z * c; a = a + z; }
+            r = su3_tbl[s->snd].range;
+            a = -a; w = dist / (f32)(u32)r;
+            a = a + 1.0f; a = a / 2.0f; w = 1.0f - w; w = w * 127.0f; a = a * 255.0f;
+            v = w; v &= ~v >> 31;
+            pan = a;
+            { u32 vl = su3_tbl[s->snd].vol; snd_set_volume(s->handle, (u32)((f32)(u32)v / 127.0f * (f32)vl)); }
+        }
+        snd_set_pan(s->handle, pan);
+        *(f32 *)((u8 *)s + 0x28) = dist;
+    } while (++s < (Su3S *)so + 10);
+}
 
 typedef struct {
     u8 p0[8];
