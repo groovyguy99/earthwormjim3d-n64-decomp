@@ -62,7 +62,90 @@ extern s8 D_800E0232;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_CD2F0;
 
-INCLUDE_ASM("asm/nonmatchings/game/80024E90", char_anim_stream);
+void *heap_reserve_aligned(s32);
+typedef struct { u8 b0; u8 p1; u16 h2, h4, h6; f32 f8; u8 pC[4]; u8 b10, b11; u16 h12; u8 p14[4]; } CasE;
+typedef struct { u16 h0; u8 b2, b3; u16 h4, h6, h8; } CasF;
+typedef struct { u8 q0[4]; u16 x4; u8 q6[12]; u16 x12, x14, x16; f32 x18; u8 q1C[0x100]; u16 x11C; u8 q11E[2]; CasF *x120; } CasP0;
+typedef struct { CasP0 p[14]; } CasO;
+#define CAS_T(T, sym, idx) (*(T *)((u8 *)&sym + (idx) * 0x60))
+#define CAS_S(i) ((u8 *)c + (i) * 0x124)
+typedef struct { u8 p0[2]; u8 b2; u8 p3; f32 f4, f8; u16 hC; u8 bE; u8 pF; u16 a[5], a2[5], a3[5]; u8 p2E[0x0A]; CasE *e; u8 p3C[0x24]; } CasT;
+extern CasT cas_tbl[] __asm__("D_800BD2D0");
+s32 char_anim_stream(u8 *c, s32 idx)
+{
+    u16 i, k, k2;
+    u8 raw[32];
+    u8 *bufp;
+    u32 base;
+    u8 *buf;
+    u8 *s;
+    CasE *e;
+    s32 io;
+
+    if (c == NULL) return 0;
+    char_anim_load_all(idx);
+    {
+    register s32 z asm("$4"); register u32 b3 asm("$3"); register u32 b2 asm("$2"); u32 q;
+    b3 = (u32)&D_CD2F0;
+    b2 = idx * 0x60;
+    asm("":"=r"(b2):"0"(b2));
+    bufp = raw + 0x10;
+    io = b2;
+    b2 = (u32)&D_13D50;
+    *(s32 *)(c + 0x1120) = idx;
+    z = (*(CasT *)((u8 *)cas_tbl + io)).bE;
+    b3 += b2;
+    b2 = 0xE;
+    base = b3;
+    *(u16 *)c = b2;
+    *(u16 *)(c + 0x110E) = z;
+    }
+    for (i = 0; i < 14; i++) {
+        ((CasO *)c)->p[i].x4 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b0;
+        ((CasO *)c)->p[i].x12 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].h2;
+        ((CasO *)c)->p[i].x14 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].h4;
+        ((CasO *)c)->p[i].x16 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].h6;
+        ((CasO *)c)->p[i].x18 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].f8;
+        ((CasO *)c)->p[i].x11C = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b10;
+        *(u16 *)((u8 *)&((CasO *)c)->p[i] + 0x124) = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b11;
+        if (((CasO *)c)->p[i].x11C != 0) {
+            ((CasO *)c)->p[i].x120 = (CasF *)heap_reserve_aligned(((CasO *)c)->p[i].x11C * 10);
+            for (k = 0; k < ((CasO *)c)->p[i].x11C; k++) {
+                u32 rom;
+                s32 sz = 16;
+                void *mq;
+                buf = raw; buf = bufp - ((u32)buf & 0xF);
+                rom = base + ((*(CasT *)((u8 *)cas_tbl + io)).e[i].h12 + k) * 10;
+                osInvalDCache(buf, 16);
+                mq = &D_800E0540;
+                osPiStartDma(&D_800D6208, 0, 0, rom, buf, sz, mq);
+                osRecvMesg(mq, 0, 1);
+                ((CasO *)c)->p[i].x120[k].h0 = ((CasF *)buf)->h0;
+                ((CasO *)c)->p[i].x120[k].b2 = ((CasF *)buf)->b2;
+                ((CasO *)c)->p[i].x120[k].b3 = ((CasF *)buf)->b3;
+                ((CasO *)c)->p[i].x120[k].h4 = ((CasF *)buf)->h4;
+                ((CasO *)c)->p[i].x120[k].h6 = ((CasF *)buf)->h6;
+                ((CasO *)c)->p[i].x120[k].h8 = ((CasF *)buf)->h8;
+            }
+        } else {
+            ((CasO *)c)->p[i].x120 = ((CasF *(*)(s32))heap_reserve)(((CasO *)c)->p[i].x4 * 10);
+            ((CasO *)c)->p[i].x11C = ((CasO *)c)->p[i].x4;
+            for (k2 = 0; k2 < ((CasO *)c)->p[i].x4; k2++) {
+                ((CasO *)c)->p[i].x120[k2].h0 = k2;
+            }
+        }
+    }
+    *(f32 *)(c + 0x1104) = cas_tbl[idx].f4;
+    *(f32 *)(c + 0x1108) = cas_tbl[idx].f8;
+    *(u16 *)(c + 0x110C) = cas_tbl[idx].hC;
+    *(u16 *)(c + 0x1100) = cas_tbl[idx].b2;
+    for (i = 0; i < 5; i++) {
+        ((u8 *)((s32)c + i))[0x1110] = cas_tbl[idx].a[i];
+        ((u8 *)((s32)c + i))[0x1115] = cas_tbl[idx].a2[i];
+        ((u8 *)((s32)c + i))[0x111A] = cas_tbl[idx].a3[i];
+    }
+    return 1;
+}
 
 inline s32 char_anim_clear_a(s32 arg0) {
     if (arg0 != 0) {
