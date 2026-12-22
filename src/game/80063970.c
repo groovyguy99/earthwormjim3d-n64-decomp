@@ -3533,7 +3533,221 @@ void levobj_4E_sky_model(LvObj4E *o, u8 init, s32 a2, s32 a3, s32 lvl) {
     ((void (*)(MtxF4E *, void *))guMtxF2L)(&m, o->mtx);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_4F_moving_platform);
+typedef struct {
+    f32 x, y, z;
+} MpV;
+#define MPP (*(u8 **)(o + 0x10))
+#define MPD (*(u8 **)(o + 0x1C))
+#define MPPT(i, off) (*(f32 *)(*(u8 **)(MPP + 0x98) + (i) * 0x38 + (off)))
+#define MPSG(i, off) (*(f32 *)(*(u8 **)(MPP + 0x9C) + (i) * 0x2C + (off)))
+#define NRM(v) ((void (*)(f32 *))vec3_normalize)(v)
+extern f32 MC[] __asm__("D_800E9C00");
+extern MpV D_800E9CB8_mp __asm__("D_800E9CB8");
+extern f32 mp_c4 __asm__("D_800E9CC4");
+extern f32 mp_c8 __asm__("D_800E9CC4+4");
+extern f32 mp_cc __asm__("D_800E9CC4+8");
+extern MpV D_800E9CC4_mp __asm__("D_800E9CC4");
+void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
+    MpV up;
+    MpV cr;
+    MpV dir;
+    u8 fired;
+    u16 n;
+    u16 i;
+    f32 d0;
+    f32 d1;
+    f32 dx;
+    f32 dz;
+    f32 dist;
+    f32 s;
+    register f32 cx asm("$f12"); register f32 cy asm("$f10"); register f32 cz asm("$f8");
+    f32 tx, ty, tz;
+    s16 id;
+    register f32 *c asm("$18");
+
+    if (MPP == NULL) {
+        return;
+    }
+    MPP[0xCC] |= 0xA;
+    if (init) {
+        return;
+    }
+    *(u16 *)(o + 0xC8) &= 0xFFF8;
+    fired = 0;
+    if (*(u16 *)(MPD + 6) != 0) {
+        id = *(s16 *)(MPD + 0x10);
+        if (id >= 0 && *(u8 *)(id * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1) {
+            fired = 1;
+            trigger_fire((u8 *)D_800AF154 + 0x174, *(s16 *)(MPD + 0xE), 1, D_800AF154);
+        }
+    }
+    id = *(s16 *)(MPD + 0xE);
+    if (id < 0 || *(u8 *)(id * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) != 1) {
+        *(u16 *)(MPD + 0xA) = 0;
+        if (*(u16 *)(MPD + 8) == 0) {
+            return;
+        }
+        (*(u16 *)(MPD + 8))--;
+        D_800E9CAC = 1.0f - (f32) * (u16 *)(MPD + 8) * 0.1f * (f32) * (u16 *)(MPD + 8) * 0.1f;
+    } else {
+        if (D_800D40EC & 3) {
+            sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+        }
+        D_800E9D4E = 0;
+        *(u16 *)(MPD + 8) = 1;
+        if (*(u16 *)(MPD + 0xA) == 0) {
+            *(u16 *)(MPD + 0xA) = 1;
+            D_800E9CAC = 0.0f;
+            { register u16 n6 asm("$18"); n6 = *(u16 *)(MPD + 6);
+            if (n6 != 0) {
+                if (fired) {
+                    D_800E9CAC = 1.0f;
+                    MPP[0xCF] = MPP[0xCD] - 2;
+                    *(s16 *)(MPP + 0xCA) = MPP[0xCE] - 1;
+                    *(f32 *)(MPP + 0x90) = 0.0f;
+                    for (i = 0; i < MPP[0xCE] - 1; i++) {
+                        *(f32 *)(MPP + 0x90) += MPSG(i, 8);
+                    }
+                    *(f32 *)(MPP + 0x84) = *(f32 *)(MPP + 0x90) * 2.0f + MPSG(MPP[0xCE], -0x24);
+                    *(f32 *)(o + 0xA0) = MPPT(MPP[0xCD], -0x38);
+                    *(f32 *)(o + 0xA4) = MPPT(MPP[0xCD], -0x34);
+                    { f32 t = MPPT(MPP[0xCD], -0x30); D_800C6366 = 1; *(f32 *)(o + 0xA8) = t; }
+                } else {
+                    MPP[0xCF] = 0;
+                    *(s16 *)(MPP + 0xCA) = 0;
+                    *(f32 *)(MPP + 0x90) = 0.0f;
+                    *(f32 *)(MPP + 0x84) = MPSG(0, 8);
+                    *(f32 *)(o + 0xA0) = MPPT(0, 0x38);
+                    *(f32 *)(o + 0xA4) = MPPT(0, 0x3C);
+                    { f32 t = MPPT(0, 0x40); asm(""); D_800C6366 = 1; *(f32 *)(o + 0xA8) = t; }
+                }
+            } else {
+                dx = *(f32 *)(p + 0x30) - MPPT(0, 0x38) / 8.0f;
+                dz = *(f32 *)(p + 0x38) - MPPT(0, 0x40) / 8.0f;
+                d0 = __builtin_fsqrt(dx * dx + dz * dz);
+                dx = *(f32 *)(p + 0x30) - MPPT(MPP[0xCD], -0x70) / 8.0f;
+                dz = *(f32 *)(p + 0x38) - MPPT(MPP[0xCD], -0x68) / 8.0f;
+                d1 = __builtin_fsqrt(dx * dx + dz * dz);
+                if (d0 < d1) {
+                    MPP[0xCF] = 0;
+                    *(s16 *)(MPP + 0xCA) = 0;
+                    *(f32 *)(MPP + 0x90) = 0.0f;
+                    *(f32 *)(MPP + 0x84) = MPSG(0, 8);
+                    *(f32 *)(o + 0xA0) = MPPT(0, 0x38);
+                    *(f32 *)(o + 0xA4) = MPPT(0, 0x3C);
+                    { f32 t = MPPT(0, 0x40); asm(""); D_800C6366 = 1; *(f32 *)(o + 0xA8) = t; }
+                } else {
+                    MPP[0xCF] = MPP[0xCD] - 3;
+                    *(s16 *)(MPP + 0xCA) = MPP[0xCE] - 2;
+                    *(f32 *)(MPP + 0x90) = 0.0f;
+                    for (i = 0; i < MPP[0xCE] - 2; i++) {
+                        *(f32 *)(MPP + 0x90) += MPSG(i, 8);
+                    }
+                    *(f32 *)(MPP + 0x84) = *(f32 *)(MPP + 0x90) * 2.0f + MPSG(MPP[0xCE], -0x50);
+                    *(f32 *)(o + 0xA0) = MPPT(MPP[0xCD], -0x38);
+                    *(f32 *)(o + 0xA4) = MPPT(MPP[0xCD], -0x34);
+                    { f32 t = MPPT(MPP[0xCD], -0x30); D_800C6366 = 0; *(f32 *)(o + 0xA8) = t; }
+                }
+            }
+            }
+        }
+    }
+    dx = *(f32 *)(p + 0x30) - *(f32 *)(o + 0xA0) / 8.0f;
+    dz = *(f32 *)(p + 0x38) - *(f32 *)(o + 0xA8) / 8.0f;
+    { register f32 dq asm("$f2"); dq = __builtin_fsqrt(dx * dx + dz * dz);
+    dist = dq - (f32) * (u16 *)(MPD + 4); }
+    if (__builtin_fabs(dist) < 5.0) {
+        *(f32 *)(MPP + 0x80) *= 0.95f;
+    } else if (D_800C6366 != 0) {
+        *(f32 *)(MPP + 0x80) += dist * 0.0005f;
+    } else {
+        *(f32 *)(MPP + 0x80) -= dist * 0.0005f;
+    }
+    c = &D_800E9CAC; asm("":"=r"(c):"0"(c));
+    if (*c < 1.0f) {
+        *c += 0.025f;
+    }
+    D_800E9D3C = 2;
+    {
+    register f32 k asm("$f4"); register f32 v asm("$f0"); register f32 w asm("$f2");
+    v = *(f32 *)(o + 0xA0); w = c[0 - 0x2B]; v = -v; v = v - w; k = *c; v = v * k; cx = w + v; c[0 - 0x2B] = cx;
+    v = *(f32 *)(o + 0xA4); w = c[1 - 0x2B]; v = -v; v = v - w; v = v * k; cy = w + v; c[1 - 0x2B] = cy;
+    v = *(f32 *)(o + 0xA8); w = c[2 - 0x2B]; v = -v; v = v - w; v = v * k; cz = w + v; c[2 - 0x2B] = cz;
+    {
+    register f32 X asm("$f6"); register f32 Y asm("$f2"); register f32 Z asm("$f0");
+    v = *(f32 *)(p + 0x30); X = v * 8.0f; D_800E9D40 = X;
+    v = *(f32 *)(p + 0x34); v = v + 7.0f; Y = v * 8.0f; D_800E9D44 = Y;
+    v = *(f32 *)(p + 0x38); Z = v * 8.0f;
+    s = k + k;
+    D_800E9D48 = Z;
+    if (s > 1.0f) s = 1.0f;
+    k = -X; k = k - cx; Y = -Y; Y = Y - cy; Z = -Z; Z = Z - cz;
+    dir.x = k; dir.y = Y; dir.z = Z;
+    }
+    }
+    NRM(&dir.x);
+    dir.x = -D_800E9C18 + (dir.x + D_800E9C18) * s;
+    dir.y = -D_800E9C28 + (dir.y + D_800E9C28) * s;
+    dir.z = -D_800E9C38 + (dir.z + D_800E9C38) * s;
+    NRM(&dir.x);
+    {
+    register f32 a asm("$f4"); register f32 bb asm("$f2"); register f32 cc asm("$f0");
+    a = dir.x; bb = dir.y; cc = dir.z;
+    a = -a; up.y = 0.0f; bb = -bb; up.x = cc; cc = -cc;
+    D_800E9C18 = a; D_800E9C28 = bb; D_800E9C38 = cc; up.z = a;
+    }
+    NRM(&up.x);
+    D_800E9C10 = -up.x;
+    D_800E9C20 = -up.y;
+    D_800E9C30 = -up.z;
+    vec3_cross(&cr.x, &up.x, &dir.x);
+    D_800E9C14 = -cr.x;
+    D_800E9C24 = -cr.y;
+    D_800E9C34 = -cr.z;
+    if (*(u16 *)(MPD + 8) == 0) {
+        register f32 X asm("$f10"); register f32 Y asm("$f8"); register f32 Z asm("$f12");
+        register f32 x asm("$f4"); register f32 y asm("$f2"); register f32 z asm("$f6");
+        register s32 e8 asm("$2"); register s8 *q asm("$3");
+        e8 = 8;
+        X = c[0 - 0x2B]; x = X / 8.0f;
+        Y = c[1 - 0x2B]; y = Y / 8.0f;
+        Z = c[2 - 0x2B]; z = Z / 8.0f;
+        {
+        register f32 k30 asm("$f0"); register f32 k02 asm("$f14");
+        k30 = 30.0f; k02 = 0.02f;
+        q = (s8 *)&D_800C6358; asm("":"=r"(q):"0"(q));
+        *(s8 **)&D_800E9C90 = q;
+        *q = e8;
+        D_800C635C = 0;
+        D_800C635A = 0;
+        D_800E9CE0 = 0;
+        D_800E9CE4 = 0;
+        D_800E9CB4 = k30;
+        y = y + 7.0f;
+        *c = k02;
+        }
+        D_800E9CD0 = x;
+        D_800E9CD8 = z;
+        D_800E9CD4 = y;
+        {
+        register f32 t asm("$f0"); register f32 t2 asm("$f2"); register s32 w asm("$3"); register s32 w2 asm("$2");
+        t = *(f32 *)(p + 0x30); x = -x; x = x - t; mp_c4 = x; 
+        t = *(f32 *)(p + 0x34); y = -y; y = y - t; Y = -Y; X = -X; Z = -Z; Y = Y - 7.0f;
+        w = (s32)X; asm volatile(""); mp_c8 = y; 
+        t = *(f32 *)(p + 0x38); z = -z; D_800C635A = w; 
+        asm("":"=f"(Z):"0"(Z),"m"(D_800C635A));
+        w2 = (s32)Z; z = z - t; D_800C635E = w2; w2 = (s32)Y; D_800C635C = w2;
+        mp_cc = z; asm volatile("");
+        }
+        {
+        register s32 *A asm("$5"); register s32 *B asm("$4"); register s32 v0 asm("$2"); register s32 v1 asm("$3");
+        A = (s32 *)&D_800E9CC4_mp; B = (s32 *)&D_800E9CB8_mp; asm("":"=r"(A),"=r"(B):"0"(A),"1"(B));
+        v0 = A[0]; v1 = A[1]; B[0] = v0; B[1] = v1; v0 = A[2]; B[2] = v0;
+        }
+        asm volatile("");
+        D_800E9D4C = 0x1E;
+    }
+}
 
 typedef struct {
     u8 p0[4];
