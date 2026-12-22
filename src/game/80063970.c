@@ -2300,7 +2300,249 @@ void levobj_38_camera_mtx(u8 *o) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_3B_model_draw);
+typedef struct {
+    s16 w[4][16];
+} L3bW;
+typedef struct {
+    f32 m[16];
+} L3bM;
+typedef struct {
+    f32 dim[4];
+    f32 scl[4];
+    f32 off[4];
+    s16 inc[4];
+    s16 dec[4];
+    u16 ctr[4];
+    s16 nfr[4];
+    s16 max[4];
+    u16 cur[4];
+    s16 amp[3][4];
+    u16 dir[4];
+    u16 flag[4];
+    L3bM mtx;
+    u16 type[4];
+    u16 frm[4];
+    L3bW wave;
+} L3bS;
+#define L3ST (*(u8 **)(o + 0x1C))
+void levobj_3B_model_draw(u8 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+    L3bS s;
+    u16 i;
+    f32 f;
+    u16 t;
+
+    s.wave = *(L3bW *)&D_800C2AA8;
+    if ((u8)init != 0) {
+        return;
+    }
+    if (*(s16 *)(L3ST + 0xE) >= 0 && (*(u8 **)(lvl + 0x178))[*(s16 *)(L3ST + 0xE) * 8] == 0) {
+        return;
+    }
+    switch (*(u16 *)(L3ST + 2)) {
+    case 0:
+        s.amp[2][0] = -2;
+        s.inc[0] = 2;
+        s.dec[0] = 7;
+        s.max[0] = 0x10;
+        s.type[0] = 1;
+        s.nfr[0] = 1;
+        s.ctr[0] = 0;
+        s.amp[1][0] = 8;
+        s.inc[1] = 2;
+        s.dec[1] = 7;
+        s.max[1] = 0x10;
+        s.type[1] = 1;
+        s.nfr[1] = 1;
+        s.ctr[1] = 0;
+        s.amp[0][0] = 8;
+        s.inc[2] = 2;
+        s.dec[2] = 7;
+        s.max[2] = 0x10;
+        s.type[2] = 1;
+        s.nfr[2] = 1;
+        break;
+    case 1:
+        s.amp[0][0] = 4;
+        s.amp[1][0] = 4;
+        s.inc[0] = 1;
+        s.dec[0] = 1;
+        s.max[0] = 0xF;
+        s.type[0] = 2;
+        s.nfr[0] = 1;
+        s.ctr[0] = 0;
+        s.inc[1] = 1;
+        s.dec[1] = 1;
+        s.max[1] = 0xF;
+        s.type[1] = 3;
+        s.nfr[1] = 1;
+        s.ctr[1] = 1;
+        s.amp[2][0] = 0; asm("");
+        s.inc[2] = 1;
+        s.dec[2] = 1;
+        s.max[2] = 0xF;
+        s.type[2] = 2;
+        s.nfr[2] = 1;
+        goto out1;
+    case 2:
+        { register s32 one asm("$3"); register s32 fif asm("$4"); register s32 two asm("$5"); register s32 fo asm("$2");
+        fo = 4; asm(""); one = 1; asm(""); fif = 0xF; asm(""); two = 2; asm("");
+        s.amp[0][0] = fo;
+        s.amp[1][0] = 8;
+        s.type[1] = 3;
+        s.inc[0] = one;
+        s.dec[0] = one;
+        s.max[0] = fif;
+        s.type[0] = two;
+        s.nfr[0] = one;
+        s.ctr[0] = 0;
+        s.inc[1] = one;
+        s.dec[1] = one;
+        s.max[1] = fif;
+        s.nfr[1] = one;
+        s.ctr[1] = one;
+        s.amp[2][0] = -4;
+        s.inc[2] = one;
+        s.dec[2] = one;
+        s.max[2] = fif;
+        s.type[2] = two;
+        s.nfr[2] = one;
+        break; }
+    default:
+        { register s32 sx asm("$4"); register s32 mx asm("$8"); register s32 two asm("$7"); register s32 one asm("$3"); register s32 fif asm("$6"); register s32 fo asm("$5"); register s32 me asm("$2");
+        sx = 0x10; asm("":"=r"(sx):"0"(sx)); mx = -0x10; asm(""); two = 2; asm(""); one = 1; asm(""); fif = 0xF; asm(""); fo = 4; asm(""); me = -8; asm("");
+        s.amp[1][0] = me;
+        s.amp[1][1] = me;
+        s.amp[1][2] = me;
+        s.amp[0][0] = sx;
+        s.amp[0][1] = sx;
+        s.amp[0][2] = sx;
+        s.amp[0][3] = mx;
+        s.inc[0] = two;
+        s.dec[0] = one;
+        s.max[0] = fif;
+        s.type[0] = one;
+        s.nfr[0] = fo;
+        s.ctr[0] = 0;
+        s.amp[1][3] = 0x20;
+        s.inc[1] = two;
+        s.dec[1] = one;
+        s.max[1] = fif;
+        s.type[1] = one;
+        s.nfr[1] = fo;
+        s.ctr[1] = one;
+        s.amp[2][0] = sx;
+        s.amp[2][1] = sx;
+        s.amp[2][2] = sx;
+        s.amp[2][3] = mx;
+        s.inc[2] = two;
+        s.dec[2] = one;
+        s.max[2] = fif;
+        s.type[2] = one;
+        s.nfr[2] = fo;
+        break; }
+    }
+    asm("");
+out1:
+    s.ctr[2] = 0;
+    if (!(*(u16 *)(L3ST + 0xA) & 0x1000)) {
+        *(u16 *)(L3ST + 8) = 0;
+        *(u16 *)(L3ST + 0xA) = 0x1000;
+        *(u16 *)(L3ST + 0xC) = 0;
+    }
+    s.cur[0] = *(u16 *)(L3ST + 8) >> 8;
+    s.cur[1] = L3ST[9];
+    s.cur[2] = L3ST[0xB];
+    s.dir[0] = *(u16 *)(L3ST + 0xA) & 0x8000;
+    s.dir[1] = *(u16 *)(L3ST + 0xA) & 0x4000;
+    { u16 h; register u8 *q asm("$2") = L3ST; i = 0; asm(""::"r"(i),"r"(q)); h = *(u16 *)(q + 0xA); asm("");
+    s.flag[0] = 0;
+    s.flag[1] = 0;
+    s.flag[2] = 0;
+    s.dir[2] = h & 0x2000; }
+    for (; i < 3; i++) {
+        if (s.dir[i] == 0) {
+            t = s.cur[i] + s.inc[i]; s.cur[i] = t;
+            if ((s16)t >= s.max[i]) {
+                s.dir[i] = 1;
+                s.cur[i] = t - s.inc[i];
+                if (*(s16 *)(L3ST + 0xE) >= 0) {
+                    (*(u8 **)(lvl + 0x178))[*(s16 *)(L3ST + 0xE) * 8] = 0;
+                    s.cur[i] = 0;
+                    s.dir[i] = 0;
+                }
+            }
+        } else if (t = s.cur[i] - s.dec[i], s.cur[i] = t, (s16)t < 0) {
+            s.flag[i] = 1;
+            s.dir[i] = 0;
+            s.cur[i] = t + s.dec[i];
+        }
+    }
+    s.dim[0] = *(s16 *)(*(u8 **)(o + 8) + 0x26) - *(s16 *)(*(u8 **)(o + 8) + 0x20);
+    s.dim[1] = *(s16 *)(*(u8 **)(o + 8) + 0x28) - *(s16 *)(*(u8 **)(o + 8) + 0x22);
+    s.dim[2] = *(s16 *)(*(u8 **)(o + 8) + 0x2A) - *(s16 *)(*(u8 **)(o + 8) + 0x24);
+    for (i = 0; i < 3; i++) {
+        s.frm[i] = (*(u16 *)(L3ST + 0xC) >> ((2 - i) * 4)) & 0xF;
+    }
+    for (i = 0; i < 3; i++) {
+        f = (f32)(s.amp[i][s.frm[i]] * s.wave.w[s.type[i]][(s16)s.cur[i]]) / 8192.0f + 1.0f;
+        s.scl[i] = f;
+        if (s.ctr[i] != 0) {
+            s.off[i] = (1.0f - f) * s.dim[i] / 2.0f;
+        } else {
+            s.off[i] = 0.0f;
+        }
+    }
+    if (*(u8 **)(o + 0x10) != NULL) {
+        s.mtx = *(L3bM *)(*(u8 **)(o + 0x10) + 0x40);
+        s.mtx.m[12] -= s.off[0];
+        s.mtx.m[13] -= s.off[1];
+        s.mtx.m[14] -= s.off[2];
+    } else {
+        s.mtx = *(L3bM *)(o + 0x70);
+        s.mtx.m[12] += D_800D279C - s.off[0];
+        s.mtx.m[13] += D_800E9A98 - s.off[1];
+        s.mtx.m[14] += D_800D4188 - s.off[2];
+    }
+    s.mtx.m[0] *= s.scl[0];
+    s.mtx.m[4] *= s.scl[0];
+    s.mtx.m[8] *= s.scl[0];
+    s.mtx.m[1] *= s.scl[1];
+    s.mtx.m[5] *= s.scl[1];
+    s.mtx.m[9] *= s.scl[1];
+    s.mtx.m[2] *= s.scl[2];
+    s.mtx.m[6] *= s.scl[2];
+    s.mtx.m[10] *= s.scl[2];
+    if (*(u8 **)(o + 0x10) != NULL) {
+        (*(u8 **)(o + 0x10))[0xCC] |= 1;
+        *(L3bM *)(o + 0x70) = s.mtx;
+    } else {
+        guMtxF2L(&s.mtx, *(void **)(o + 4));
+    }
+    for (i = 0; i < 3; i++) {
+        if (s.flag[i] != 0) {
+            if (++s.frm[i] >= (u16)s.nfr[i]) {
+                s.frm[i] = 0;
+            }
+        }
+    }
+    *(u16 *)(L3ST + 0xC) = 0;
+    for (i = 0; i < 3; i++) {
+        *(u16 *)(L3ST + 0xC) |= s.frm[i] << ((2 - i) * 4);
+    }
+    *(u16 *)(L3ST + 8) = s.cur[0] << 8;
+    *(u16 *)(L3ST + 8) |= s.cur[1];
+    *(u16 *)(L3ST + 0xA) = s.cur[2];
+    *(u16 *)(L3ST + 0xA) |= 0x1000;
+    if (s.dir[0] != 0) {
+        *(u16 *)(L3ST + 0xA) |= 0x8000;
+    }
+    if (s.dir[1] != 0) {
+        *(u16 *)(L3ST + 0xA) |= 0x4000;
+    }
+    if (s.dir[2] != 0) {
+        *(u16 *)(L3ST + 0xA) |= 0x2000;
+    }
+}
 
 void levobj_3A_health_pickup(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
     LvSfxData *d;
