@@ -503,7 +503,425 @@ void player_move_slide(u8 *p, u8 *out) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", player_move_ground);
+#define RB() ((s32 (*)(void))rand_byte)()
+#define OSP ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32))obj_spawn)
+#define PMG_C (*(u8 **)((u8 *)D_800AF148 + 0x48C))
+#define PMG_G ((u8 *)D_800AF154)
+#define PMG_LV (*(u8 **)(PMG_G + 0xC0))
+#define PMG_DIV8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+typedef struct {
+    f32 pos[3];
+    f32 pad0C[3];
+    f32 dir[3];
+    f32 pad24[3];
+    u8 b30;
+    u8 b31;
+    u8 b32;
+    u8 b33;
+    u8 pad34;
+    u8 b35;
+    u8 b36;
+    s8 b37;
+    u8 b38;
+    u8 pad39;
+    u16 h3A;
+    f32 tgt[3];
+} PmgA;
+typedef struct { u8 b[0x20]; } PmgN;
+typedef struct {
+    u16 a0;
+    s16 a2;
+    u16 a4;
+    u16 a6;
+    u16 a8;
+    u16 aA;
+    u16 aC;
+    u16 aE;
+    u16 a10;
+} PmgP;
+typedef struct { u8 pad[0xA4]; s16 sA4; } PmgO;
+void player_move_ground(PmgA *a, f32 *out)
+{
+  f32 d[3];
+  PuV z;
+  f32 p[3];
+  f32 v[3];
+  f32 q[3];
+  f32 best;
+  f32 dist;
+  f32 cr;
+  s32 e70;
+  PmgP *prm;
+  u16 type;
+  u8 act;
+  void *pc;
+  u8 c;
+  s32 h;
+  s32 sel;
+  s32 i;
+  e70 = *((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70));
+  prm = *((PmgP **) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE6C));
+  type = *((u16 *) ((*((u8 **) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 4))) + 0x9A));
+  act = e70 != 0;
+  sel = -1;
+  if (act & 0xFF)
+  {
+    u8 *t = *((u8 **) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) D_800AF148) + 0x48C))))) + 0xB8))) + 0x2C));
+    *((PuV *) a->tgt) = *((PuV *) (t + 0xA0));
+    if (a->tgt[0] != 0.0f)
+    {
+      *((u16 *) (&a->tgt[0])) = (((*((u16 *) (&a->tgt[0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&a->tgt[0]))) & 0x7F);
+    }
+    ;
+    if (a->tgt[1] != 0.0f)
+    {
+      *((u16 *) (&a->tgt[1])) = (((*((u16 *) (&a->tgt[1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&a->tgt[1]))) & 0x7F);
+    }
+    ;
+    if (a->tgt[2] != 0.0f)
+    {
+      *((u16 *) (&a->tgt[2])) = (((*((u16 *) (&a->tgt[2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&a->tgt[2]))) & 0x7F);
+    }
+    ;
+  }
+  else
+    if (((*(((u8 *) D_800AF148) + 0x5CD)) != 0) && (!((*((s32 *) (((u8 *) D_800AF154) + 0x250))) & 0xF)))
+  {
+    player_set_velocity(1, 0);
+  }
+  c = a->b33;
+  if ((c == 0) & (!act))
+  {
+    a->b33 = 10;
+    for (i = 0; i < (*((u16 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 8))); i++)
+    {
+      u8 *n = (u8 *) (&((PmgN *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xC))[i]);
+ do { if (((n[0x1D] == 0) && (n[0x1C] < 3)) && ((n[0x1C] != 2) || (a->b32 < prm->a0))) { f32 s; d[0] = (*((f32 *) (n + 0))) - a->pos[0]; d[2] = (*((f32 *) (n + 8))) - a->pos[2]; dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2])); s = dist + (n[0x1C] * (prm->a2 / 128.0f)); if ((sel == (-1)) | (s < best)) { d[0] /= dist; d[2] /= dist; s += (1.0f - ((d[0] * a->dir[0]) + (d[2] * a->dir[2]))) * (prm->a4 / 16.0f); if ((sel == (-1)) | (s < best)) { best = s; sel = i; } } } } while (0);
+    }
+
+    if ((a->b32 != 0) && ((*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFC)) != 0))
+    {
+      f32 s;
+      d[0] = (*((f32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDCC))) - a->pos[0];
+      d[2] = (*((f32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDD4))) - a->pos[2];
+      dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2]));
+      s = dist * (prm->a6 / 128.0f);
+      if ((sel == (-1)) | (s < best))
+      {
+        register f32 dx asm("$f4"); register f32 dz asm("$f2"); dx = d[0]; dx /= dist; dz = d[2]; dz /= dist; d[0] = dx; d[2] = dz; s += (1.0f - ((dx * a->dir[0]) + (dz * a->dir[2]))) * (prm->a8 / 16.0f);
+        if ((sel == (-1)) | (s < best))
+        {
+          sel = -2;
+        }
+      }
+    }
+    if (sel == (-2))
+    {
+      *((PuV *) a->tgt) = *((PuV *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDCC));
+      a->b33 = 4;
+    }
+    else
+      if (sel != (-1))
+    {
+      u8 *n = (*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + (sel << 5);
+      *((PuV *) a->tgt) = *((PuV *) (n + 0xC));
+    }
+  }
+  else
+  {
+    a->b33 = c - 1;
+  }
+  d[0] = a->tgt[0] - a->pos[0];
+  d[1] = 0.0f;
+  d[2] = a->tgt[2] - a->pos[2];
+  dist = ((f32 (*)(f32 *)) vec3_normalize)(d);
+  cr = (d[0] * a->dir[2]) - (d[2] * a->dir[0]);
+  out[2] = cr;
+  if (act & 0xFF)
+  {
+    s32 st = *((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70));
+    if (st == 1)
+    {
+      if (((s32 (*)(void)) rand_byte)() & 1)
+      {
+        v[0] = (v[2] = 0.0f);
+        v[1] = (rand_float() * 0.8f) + 0.2f;
+        *((PuV *) q) = *((PuV *) a->pos);
+        q[0] += rand_signed_float() * 4.0f;
+        q[2] += rand_signed_float() * 4.0f;
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08AD04B0, (((s32 (*)(void)) rand_byte)() & 0x1F) + 5, q, (rand_float() * 3.0f) + 4.0f, v, 0);
+      }
+    }
+    if ((st == 1) && ((*((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70))) == st))
+    {
+      if (dist < 10.0f)
+      {
+        *((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70)) = 2;
+        sfx_play(&D_800D3720, *((u16 *) (((u8 *) (&D_800BD318)) + ((*((s32 *) ((*((u8 **) ((*(*((u8 ***) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 4)))) + 0xD8))) + 0x1120))) * 0x60))), 0x64, 0x64, 0, 3);
+      }
+      if (dist > 80.0f)
+      {
+        out[3] = 1.0f;
+      }
+      else
+      {
+        out[3] = -1.0f;
+      }
+      out[2] = out[2] + ((((u32) ((*((s32 *) (((u8 *) D_800AF154) + 0x250))) & 0x1F)) / 63.0f) - 0.25f);
+      a->b35 = 0;
+    }
+    else
+    {
+      if ((!((*((s32 *) (((u8 *) D_800AF154) + 0x250))) & 3)) && ((*((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70))) != 3))
+      {
+        a->b35++;
+        if (((s32 (*)(void)) rand_byte)() & 1)
+        {
+          *((PuV *) d) = *((PuV *) a->pos);
+          d[0] += rand_signed_float() * 15.0f;
+          d[1] += rand_signed_float() * 15.0f;
+          d[2] += rand_float() * 30.0f;
+          ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 1, d, 20.0f, 0, 0);
+          sfx_play_random(1, 0, 3, 0);
+        }
+      }
+      if (a->b35 == 0x28)
+      {
+        trigger_fire((M2C_UNK *) (((u8 *) D_800AF154) + 0x174), *((s16 *) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) D_800AF148) + 0x48C))))) + 0xB8))) + 0x28)), 1, D_800AF154);
+        ((void (*)(f32, s32)) music_fade_out)(0.0f, 0x14);
+        if ((*((u16 *) (((u8 *) D_800AF154) + 0x168))) != 0x14)
+        {
+          sfx_play_obj(&D_800D3720, 0xD7, (void **) D_800AF148, 1);
+          sfx_play(&D_800D3720, 0xE8, 0x7F, 0x9B, D_800AF148, 1);
+        }
+      }
+      if ((a->b35 >= 0x3D) && ((*((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70))) != 3))
+      {
+        *((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70)) = 3;
+        *((s16 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE76)) = 0;
+      }
+      out[2] = -1.0f;
+    }
+  }
+  else
+  {
+    out[3] = (2.0 * (1.0 - __builtin_fabs(cr))) - 1.0;
+    if (a->b30 < 10)
+    {
+      if (out[3] > (-0.2f))
+      {
+        out[3] = -0.2f;
+      }
+      if (((s32 (*)(void)) rand_byte)() & 1)
+      {
+        v[0] = (v[2] = 0.0f);
+        v[1] = (rand_float() * 0.8f) + 0.2f;
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08AD04B0, (((s32 (*)(void)) rand_byte)() & 0x1F) + 5, a->pos, (2.0f * rand_float()) + 3.0f, v, 0);
+      }
+    }
+  }
+  if (((prm->aA / 128.0f) < __builtin_fabs(out[2])) & (dist < 40.0f))
+  {
+    out[3] = -1.0f;
+  }
+  if ((((*((s32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE70))) == 0) && (a->b31 != 0)) && (a->b36 == 0))
+  {
+    if ((__builtin_fabs(out[2]) < 0.1f) & (dist > 100.0f))
+    {
+      a->b36 = 0x14;
+      player_set_velocity(1, 1);
+    }
+  }
+  if ((((a->b38 == 0) & (!act)) && (a->b30 >= 6)) && ((*((*((u8 **) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 4))) + 0x8C)) == 0))
+  {
+    switch (type)
+    {
+      case 0x61:
+        if ((__builtin_fabs(out[2]) < 0.1f) & (dist > 70.0f))
+      {
+        sfx_play(&D_800D3720, 0x1B4, 0x64, 0x64, 0, 3);
+        a->b38 = 0xC8;
+        a->pos[1] += 10.0f;
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x07450071, 3, a->pos, 20.0f, 0, 0);
+        *((PuV *) a->pos) = *((PuV *) a->tgt);
+        a->pos[1] += 10.0f;
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x07450071, 3, a->pos, 20.0f, 0, 0);
+      }
+        break;
+
+      case 0x62:
+      {
+        u8 *o = *(*((u8 ***) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 4)));
+        if ((*((u16 *) (o + 0x13A))) != 3)
+        {
+          player_anim_jump(3);
+        }
+        else
+          if ((*((u16 *) (o + 0x13C))) == 9)
+        {
+          a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x64;
+          player_set_velocity(1, 4);
+        }
+        break;
+      }
+
+      case 0x63:
+
+      case 0x66:
+      {
+        s32 k;
+        for (k = 0; k < (*((u16 *) ((*((u8 **) (((u8 *) D_800AF154) + 0xC0))) + 0xC80))); k++)
+        {
+          u8 *o = (*((u8 **) (((u8 *) D_800AF154) + 0xC0))) + ((k * 0xA8) + 0xC84);
+          if (((*((s32 *) o)) == 0x100) && ((*((s16 *) (o + 0x5C))) == (-2)))
+          {
+            dist = rand_float() * 25.0f;
+            if ((__builtin_fabs((*((f32 *) (o + 0x34))) - a->pos[0]) < dist) && (__builtin_fabs((*((f32 *) (o + 0x3C))) - a->pos[2]) < dist))
+            {
+              a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x46;
+              if (type == 0x66)
+              {
+                *((s16 *) (((u8 *) D_800AF148) + 0x56C)) = 0x26;
+                *((s16 *) (((u8 *) D_800AF148) + 0x56E)) = 0;
+                a->b37 = 0xC;
+                a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x5A;
+              }
+              else
+              {
+                player_anim_jump(9);
+                a->b37 = 0x14;
+              }
+              k = *((u16 *) ((*((u8 **) (((u8 *) D_800AF154) + 0xC0))) + 0xC80));
+            }
+          }
+        }
+
+        break;
+      }
+
+    }
+
+  }
+  else
+  {
+    a->b38--;
+  }
+  if ((*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE74)) != 0)
+  {
+    (*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE74))--;
+    if ((*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE74)) == 0x30)
+    {
+      i = 0;
+      do
+      {
+        i++;
+        d[0] = rand_signed_float();
+        d[1] = rand_float() + 1.0f;
+        d[2] = rand_signed_float();
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x074104B9, (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x1E, (f32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDCC), (rand_float() * 3.0f) + 1.0f, d, 0);
+      }
+      while (i < 10);
+      i = *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFC);
+      *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFC) = *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE48);
+      *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE48) = i;
+      i = *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFE);
+      *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFE) = *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE4A);
+      *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE4A) = i;
+      i = *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFD);
+      *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFD) = *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE49);
+      *((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE49) = i;
+      for (i = 0; i < (*((u16 *) ((*((u8 **) (((u8 *) D_800AF154) + 0xC0))) + 0xC80))); i++)
+      {
+        u8 *o = (*((u8 **) (((u8 *) D_800AF154) + 0xC0))) + ((i * 0xA8) + 0xC84);
+        if (((*((s32 *) o)) == 0x100) && ((*((s16 *) (o + 0x5C))) == (-2)))
+        {
+          if ((*((s16 *) (o + 0xA4))) == (-2))
+          {
+            ((PmgO *) o)->sA4 = *((u16 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE68));
+          }
+          else
+          {
+            ((PmgO *) o)->sA4 = -2;
+          }
+        }
+      }
+
+      for (i = 0; i < (*((u16 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 8))); i++)
+      {
+        u8 *n = (*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + (i << 5);
+        if (n[0x29] == 1)
+        {
+          n[0x29] = 2;
+        }
+        else
+          if (n[0x29] == 2)
+        {
+          n[0x29] = 1;
+        }
+      }
+
+    }
+    if ((*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE74)) >= 0x30)
+    {
+      *(((u8 *) D_800AF148) + 0x5CD) ^= 1;
+    }
+  }
+  h = a->h3A != 0;
+  if (act | h)
+  {
+    a->h3A--;
+    return;
+  }
+  if ((((a->b32 != 0) && ((*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDFC)) != 0)) && (a->b35 == 0)) && ((*(((u8 *) D_800AF148) + 0x5CD)) == 0))
+  {
+    d[0] = (*((f32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDCC))) - a->pos[0];
+    d[2] = (*((f32 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xDD4))) - a->pos[2];
+    dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2]));
+    if (((prm->aC / 16.0f) < dist) && (dist < (prm->aE / 16.0f)))
+    {
+      register f32 dx asm("$f4"); register f32 dz asm("$f2"); 
+      dx = d[0]; dx /= dist; dz = d[2]; dz /= dist; d[0] = dx; d[2] = dz;
+      dx = dx * a->dir[0]; dz = dz * a->dir[2]; dx = dx + dz;
+      if (dx > 0.5f)
+      {
+        u16 id;
+        u32 vol;
+        *((PuV *) p) = *((PuV *) a->pos);
+        p[1] += 8.0f;
+        memset(&z, 0, 0xC);
+        if (type == 0x61)
+        {
+          projectile_fire(-2, *((s16 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE68)), p, a->dir, 0x18, z, 0xFFFF);
+          if (dist > 50.0f)
+          {
+            dist = 50.0f;
+          }
+          vol = 127.0f - (dist * 0.3f);
+          sfx_play(&D_800D3720, 0x1B1, vol, 0x64, D_800AF148, 1);
+        }
+        else
+        {
+          projectile_fire(-2, *((s16 *) ((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE68)), p, a->dir, 0x17, z, 0xFFFF);
+          if (dist > 150.0f)
+          {
+            dist = 150.0f;
+          }
+          vol = 127.0f - (dist * 0.2f);
+          sfx_play(&D_800D3720, 0xE0, vol, 0x64, D_800AF148, 1);
+        }
+        (*((*((u8 **) (((u8 *) D_800AF148) + 0x48C))) + 0xE4A))--;
+        a->h3A = prm->a10;
+        if (type != 0x62)
+        {
+          player_anim_jump(3);
+        }
+      }
+    }
+  }
+}
 
 typedef struct {
     u8 c, d, e, f;
