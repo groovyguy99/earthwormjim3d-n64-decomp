@@ -357,7 +357,101 @@ void levobj_spawn_sparks(u8 *o) {
 void levobj_nop(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_47_water);
+typedef struct {
+    f32 x, y, z;
+} L47V;
+#define L47T ((s16 *)&D_800A9CC0)
+void levobj_47_water(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    L47V p;
+    L47V v;
+    f32 wy;
+    f32 x;
+    f32 z;
+    s32 ph;
+    s32 i;
+    s32 k;
+    s32 j;
+    u8 *s;
+
+    if (init) {
+        return;
+    }
+    *(u16 *)(o + 0xC8) &= 0xFFFB;
+    ph = (*(u32 *)(lvl + 0x250) >> 1) & 0x1F;
+    if (*(s32 *)(pl + 0xF4) != 2) {
+        x = *(f32 *)(pl + 0x30) * 8.0f;
+        if (*(s16 *)(o + 0xB0) < x && x < *(s16 *)(o + 0xB6)) {
+            z = *(f32 *)(pl + 0x38) * 8.0f;
+            if (*(s16 *)(o + 0xB4) < z && z < *(s16 *)(o + 0xBA) &&
+                (u8)((s32 (*)(u8 *, f32, f32, s32, f32 *))obj_water_collide)(o, x, z, 0, &wy) &&
+                *(f32 *)(pl + 0x34) * 8.0f < wy + 10.0f) {
+                player_collect_item(pl, -*(u16 *)(*(u8 **)(o + 0x1C) + 2));
+                switch (*(u16 *)(*(u8 **)(o + 0x1C) + 4)) {
+                case 0:
+                    ((void (*)(u8 *, f32, f32, f32, s32))player_drown)(pl, 0.0f, 2.2f, 0.0f, 0);
+                    break;
+                case 1:
+                    ((void (*)(u8 *, f32, f32, f32, s32))player_drown)(pl, 0.0f, 1.8f, 0.0f, 0);
+                    p = *(L47V *)(pl + 0x30);
+                    for (k = 0; k < 4; k++) {
+                        v.x = rand_signed_float();
+                        v.z = rand_signed_float();
+                        v.y = rand_signed_float() * 0.4f + 1.2f;
+                        s = ((u8 * (*)(u32, s32, L47V *, f32, L47V *, s32)) obj_spawn)(0x0A210005, 0x14, &p, 1.5f, &v, 0);
+                        if (s != NULL) {
+                            *(s16 *)(s + 0x60) = rand_byte() & 3;
+                        }
+                    }
+                    break;
+                case 2:
+                    ((void (*)(u8 *, f32, f32, f32, s32))player_drown)(pl, 0.0f, 3.2f, 0.0f, 0);
+                    break;
+                }
+            }
+        }
+    }
+    switch (*(u16 *)(*(u8 **)(o + 0x1C) + 4)) {
+    case 0:
+        for (i = 0; i < (**(u16 **)(o + 8) & 0x3FF); i++) {
+            s16 *w; register s16 *vt asm("$4");
+            vt = (s16 *)(i * 16 + (s32)*(u8 **)(o + 0x18));
+            j = (ph + ((vt[0] + (s32)*(f32 *)(o + 0xA0)) >> 4)) & 0x1F;
+            w = &L47T[j];
+            vt[1] = *w + *(s16 *)(*(u8 **)(o + 8) + 0x22);
+            vt = (s16 *)(i * 16 + (s32)*(u8 **)(o + 0x18));
+            *(s16 *)(vt + 4) = (*(s16 *)(vt + 4) & ~0x1FF) | ((*(u16 *)w + 0x17) * 4);
+            vt = (s16 *)(i * 16 + (s32)*(u8 **)(o + 0x18));
+            *(s16 *)(vt + 5) = (*(s16 *)(vt + 5) & ~0x1FF) | ((((u16 *)L47T)[(j + 8) & 0x1F] + 0x17) * 4);
+            k = *w * 2 + 0x5A;
+            ((u8 *)(*(u8 **)(o + 0x18) + i * 16))[0xC] = k;
+            ((u8 *)(*(u8 **)(o + 0x18) + i * 16))[0xD] = k;
+            ((u8 *)(*(u8 **)(o + 0x18) + i * 16))[0xE] = k;
+        }
+        break;
+    case 1:
+    case 2:
+        for (i = 0; i < (**(u16 **)(o + 8) & 0x3FF); i++) {
+            register s16 *vt asm("$4");
+            vt = (s16 *)(i * 16 + (s32)*(u8 **)(o + 0x18));
+            j = vt[0] * *(f32 *)(o + 0x70) + vt[2] * *(f32 *)(o + 0x90);
+            j = (ph + ((j + (s32)*(f32 *)(o + 0xA0)) >> 4)) & 0x1F;
+            vt[1] = L47T[j] + *(s16 *)(*(u8 **)(o + 8) + 0x22);
+        }
+        break;
+    case 4:
+    case 6:
+        for (i = 0; i < (**(u16 **)(o + 8) & 0x3FF); i++) {
+            register s16 *vt asm("$4");
+            vt = (s16 *)(i * 16 + (s32)*(u8 **)(o + 0x18));
+            j = vt[0] * *(f32 *)(o + 0x70) + vt[2] * *(f32 *)(o + 0x90);
+            j = (ph + ((j + (s32)*(f32 *)(o + 0xA0)) >> 4)) & 0x1F;
+            vt[1] = *(s16 *)(*(u8 **)(o + 8) + 0x22) + (L47T[j] >> 1) + 0xB;
+        }
+        break;
+    case 7:
+        break;
+    }
+}
 
 typedef struct {
     f32 x, y, z;
