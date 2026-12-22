@@ -1452,7 +1452,337 @@ inline void levobj_check_weapon(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_0B_level_controller);
+#define WCHK(N) { \
+    { register u8 *p_ asm("$4"); register s32 w_ asm("$3"); register s32 q_ asm("$2"); \
+      p_ = L0PL; w_ = *(s32 *)(p_ + 0x27C); \
+      if (w_ != 0) {  if (w_ != (N)) { q_ = w_ * 2; q_ = q_ + w_; q_ = q_ * 8; q_ = (s32)p_ + q_; *(s32 *)(q_ + 0x104) = 0; } } } \
+    { register u8 *p_ asm("$2"); register s32 w_ asm("$3"); register s32 r_ asm("$4"); \
+      p_ = ((struct { u8 *p; } *)&D_800AF148)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_;  r_ = *(volatile s32 *)(p_ + 0x280); w_ = (N);  *(s32 *)(p_ + 0x27C) = w_; \
+      if (r_ != w_) { D_800E9774 = 0; D_800E9764 = 1.0f; } } }
+#define WCHK0(N) { \
+    { register u8 *p_ asm("$4"); register s32 w_ asm("$3"); register s32 q_ asm("$2"); \
+      p_ = L0PL; w_ = *(s32 *)(p_ + 0x27C); \
+      if (w_ != 0) {  if (w_ != (N)) { q_ = w_ * 2; q_ = q_ + w_; q_ = q_ * 8; q_ = (s32)p_ + q_; *(s32 *)(q_ + 0x104) = 0; } } } \
+    { register u8 *p_ asm("$2"); register s32 w_ asm("$3"); register s32 r_ asm("$4"); \
+      p_ = ((struct { u8 *p; } *)&D_800AF148)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_; w_ = *(volatile s32 *)(p_ + 0x280); *(s32 *)(p_ + 0x27C) = 0; \
+      if (w_ != 0) { D_800E9774 = 0; D_800E9764 = 1.0f; } } }
+#define L0D (*(u8 **)(o + 0x1C))
+#define L0T (*(u16 *)(L0D + 2))
+#define L0PL ((u8 *)D_800AF148)
+#define L0G ((u8 *)D_800AF154)
+#define L0SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
+void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+    LssF p[3];
+    f32 q[3];
+    s8 buf[256];
+    u16 t;
+    u8 *d;
+    s32 w;
+    u32 v;
+
+    if (init && D_800DFB08 == 0) {
+        if (!(*(u16 *)(o + 0xC8) & 2)) {
+            goto tail;
+        }
+        { register s32 h asm("$3"); h = L0T; if (h == 0x22 && *(f32 *)(o + 0xA4) / 8.0f - 5.0f < *(f32 *)(pl + 0x34)) {
+            return;
+        }
+        if (h == 0x21 && *(s32 *)(pl + 0x2F0) != 0x19) {
+            return;
+        } } 
+        { register s32 tt asm("$4"); tt = *(u16 *)(*(u8 *volatile *)(o + 0x1C) + 2); t = tt; }
+        D_800E017C = 1;
+        if (t != 0x19) {
+            if ((t == 0x1A) | (t == 0x21)) {
+                sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, o, 3);
+            } else {
+                sfx_play(&D_800D3720, 0xC9, 0x7F, 0xA5, o, 3);
+            }
+            p[0].f = *(f32 *)(o + 0xA0) / 8.0f;
+            p[1].f = *(f32 *)(o + 0xA4) / 8.0f;
+            p[2].f = *(f32 *)(o + 0xA8) / 8.0f;
+            L0SPAWN(0x07450071, 3, p, 3.0f, 0, 0);
+        }
+        *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) & 0xFFF8) | 0x20;
+        switch (L0T) {
+            case 0x1D:
+                player_die(D_800AF148, 1);
+                sfx_play_at(&D_800D3720, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                hud_show_message(3, 1, 0);
+                hud_show_message(4, 1, 0);
+                break;
+            case 2:
+                player_collect_item(D_800AF148, 1);
+                break;
+            case 0:
+                player_collect_item(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 0x22:
+                player_respawn(D_800AF148, *(u16 *)(L0D + 4));
+                break;
+            case 0x1E:
+                if (D_800A9D00 == 4) {
+                    sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                    D_800A9D00 = 0;
+                } else {
+                    sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, o, 3);
+                }
+                { register u8 *g_ asm("$2"); register s32 c_ asm("$3"); register s32 k_ asm("$4"); g_ = L0G; asm(""::"r"(g_)); c_ = D_800A9D00; k_ = *(s32 *)(g_ + 0x260); c_ = c_ + 1; D_800A9D00 = c_; k_ = k_ + 1; *(s32 *)(g_ + 0x260) = k_; }
+                break;
+            case 0x1A: {
+                u8 *g;
+                player_collect_item(D_800AF148, 1);
+                if (D_800A9D00 == 4) {
+                    sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                    D_800A9D00 = 0;
+                } else {
+                    sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, o, 3);
+                }
+                g = L0G;
+                *(s32 *)(g + 0x260) += 1;
+                if (rumble_start(2, *(u16 *)(lvl + 0x168)) < *(u32 *)(g + 0x260)) {
+                    rumble_stop(2, *(u16 *)(lvl + 0x168), *(s32 *)(L0G + 0x260));
+                    if (lvl[0x620] == 0) {
+                        if (*(s32 *)(L0G + 0x260) != 1) {
+                            checkpoint_set(&D_800E8430, ((s8 **)&D_800A6238)[D_800D2794], 0x28, 0xA0, 0x64);
+                        }
+                        lvl[0x620] = 1;
+                    }
+                    if ((u8)rumble_play_short()) {
+                        buf[0] = 0;
+                        strcat(buf, ((s8 **)&D_800A63B8)[D_800D2794]);
+                        strcat(buf, rumble_play());
+                        checkpoint_set(&D_800E8430, buf, 0x3C, 0x140, 0x96);
+                    }
+                }
+                if (*(s32 *)(L0G + 0x260) == 0x64) {
+                    checkpoint_set(&D_800E8430, ((s8 **)&D_800A64A8)[D_800D2794], 0x3C, 0x140, 0x96);
+                }
+                D_800A9D00++;
+                hud_show_message(0, 1, 0);
+                break;
+            }
+            case 0x21:
+                if (*(s32 *)(L0PL + 0x2F0) == 0x19) {
+                    *(s32 *)(L0G + 0x268) += 1;
+                }
+                break;
+            case 3:
+                timer_start_countdown();
+                break;
+            case 4:
+                WCHK0(0);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                if (!(rand_byte() & 5)) {
+                    sfx_play_at(&D_800D3720, 0x1E0, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                } else {
+                    sfx_play_at(&D_800D3720, 0x1DF, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                }
+                break;
+            case 5:
+                WCHK(1);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 1:
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 6:
+                WCHK(2);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                sfx_play_at(&D_800D3720, 0x208, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                break;
+            case 7:
+                WCHK(3);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 8:
+                WCHK(5);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 9:
+                WCHK(6);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                sfx_play_at(&D_800D3720, 0x174, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                break;
+            case 10:
+                sfx_play_at(&D_800D3720, 0x135, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                WCHK(7);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 11:
+                WCHK(8);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 12:
+                WCHK(9);
+                sfx_play_at(&D_800D3720, 0x266, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 13:
+                WCHK(10);
+                player_set_weapon(D_800AF148, 6);
+                sfx_play_at(&D_800D3720, 0x22C, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                break;
+            case 14:
+                WCHK(11);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                sfx_play_at(&D_800D3720, 0x152, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                break;
+            case 15:
+                sfx_play_at(&D_800D3720, 0x104, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                WCHK(12);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 0x12:
+                WCHK(4);
+                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                break;
+            case 0x1C:
+                D_800E9410 = *(s16 *)(L0D + 4);
+                break;
+            case 0x20: {
+                u8 *n;
+                sfx_play_at(&D_800D3720, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                { register f32 a_ asm("$f0"); register f32 b_ asm("$f2"); register f32 c_ asm("$f4"); register f32 d_ asm("$f6");
+                a_ = D_800E9C00 / 8.0f; b_ = D_800E9C08 / 8.0f; c_ = D_800E9C10 * 6.0f; d_ = D_800E9C30 * 6.0f;
+                a_ = -a_; a_ = a_ + c_; b_ = -b_; b_ = b_ + d_; q[0] = a_; q[1] = *(f32 *)(pl + 0x34); q[2] = b_; }
+                n = L0SPAWN(0x0B6104FC, (*(u16 *)(L0D + 4) * 0x14) & 0xFFFC, q, 1.5f, 0, 0);
+                *(s16 *)(n + 0x5C) = 0;
+                sfx_play_3d(&D_800D3720, 0xBC, 0x7F, 0x64, &D_800E9BD0, q, n, 4);
+                break;
+            }
+        }
+        { register u8 *d asm("$4"); d = L0D;
+        if (*(u16 *)(d + 6) != 0) {
+            v = *(u32 *)(lvl + 0x250) + *(u16 *)(d + 6);
+            *(u16 *)(d + 0xA) = v;
+            *(s16 *)(L0D + 0xC) = v >> 16;
+        } }
+    } else {
+        d = L0D;
+        t = *(u16 *)(d + 2);
+        if ((t == 0x1F) | (t == 0xE)) {
+            levobj_38_camera_mtx(o, init, a2, pl, lvl);
+        } else if ((t == 0x1A) | (t == 2) || t == 0x21) {
+            u16 c = *(u16 *)(o + 0xC8);
+            if (c & 2) {
+                if (lvl[0x258] != 0) {
+                    *(u16 *)(d + 8) += 1;
+                }
+            } else if (t == 0x21 && L0PL[0x34C] == 0) {
+                *(u16 *)(o + 0xC8) = c | 3;
+            }
+        } else if (t == 0 && (*(u16 *)(o + 0xC8) & 2)) {
+            *(u16 *)(o + 0xC8) &= 0xFFFE;
+            p[0].f = *(f32 *)(o + 0xA0);
+            LSS_DIV8(p[0]);
+            p[1].f = *(f32 *)(o + 0xA4);
+            LSS_DIV8(p[1]);
+            p[2].f = *(f32 *)(o + 0xA8);
+            LSS_DIV8(p[2]);
+            *(s16 *)((u8 *)L0SPAWN(0x07E11419, 1, p, 2.4f, 0, 0) + 0x60) = *(u32 *)(lvl + 0x250) & 7;
+        } else {
+            t = L0T;
+            if (t == 0x1E) {
+                if (*(u16 *)(L0D + 0xA) == 2) {
+                    levobj_play_sfx(o);
+                    *(u16 *)(L0D + 0xA) = 0;
+                }
+                *(u16 *)(L0D + 0xA) += 1;
+            } else if (*(u16 *)(o + 0xC8) & 2) {
+                if (t != 0x22) {
+                    levobj_spawn_sparks(o);
+                }
+                levobj_play_sfx(o);
+            }
+        }
+    }
+tail:
+    { s32 t2; t2 = L0T; asm("":"=r"(t2):"0"(t2));
+    if ((u32)(t2 - 5) < 0x12) {
+        if (*(u16 *)(L0D + 6) != 0 && !(*(u16 *)(o + 0xC8) & 1)) {
+            t = t2;
+            w = -1;
+            if (t == 4) {
+                w = 0;
+            }
+            if (t == 5) {
+                w = 1;
+            }
+            if (t == 6) {
+                w = 2;
+            }
+            if (t == 7) {
+                w = 3;
+            }
+            if (t == 8) {
+                w = 5;
+            }
+            if (t == 9) {
+                w = 6;
+            }
+            if (t == 10) {
+                w = 7;
+            }
+            if (t == 11) {
+                w = 8;
+            }
+            if (t == 12) {
+                w = 9;
+            }
+            if (t == 13) {
+                w = 10;
+            }
+            t = L0T;
+            if (t == 14) {
+                w = 11;
+            }
+            if (t == 15) {
+                w = 12;
+            }
+            if (t == 0x12) {
+                w = 4;
+            }
+            if (w == 11) {
+                if (*(s32 *)(L0PL + 0x27C) != w) {
+                    goto reset;
+                }
+            } else if (w >= 0) {
+                if (({ register s32 a_ asm("$2"); register s32 i_ asm("$3"); a_ = (s32)L0PL; i_ = w * 0x18; a_ = a_ + i_; *(s32 *)(a_ + 0x104); }) != 0) {
+                    return;
+                }
+                goto reset;
+            }
+        }
+    } else if ((u16)t2 == 0x22) {
+        if (!(*(u16 *)(o + 0xC8) & 1)) {
+            if (*(u32 *)(L0G + 0x250) == *(s32 *)(L0PL + 0x350) + 0x16) {
+                p[0].f = *(f32 *)(o + 0xA0) / 8.0f;
+                p[1].f = *(f32 *)(o + 0xA4) / 8.0f;
+                p[2].f = *(f32 *)(o + 0xA8) / 8.0f;
+                L0SPAWN(0x07450071, 3, p, 3.0f, 0, 0);
+            }
+            if (*(u32 *)(L0G + 0x250) >= (u32)(*(s32 *)(L0PL + 0x350) + 0x19)) {
+                goto reset;
+            }
+        }
+    } else if (*(u16 *)(L0D + 6) != 0 && (*(u16 *)(L0D + 0xA) != 0 || *(u16 *)(L0D + 0xC) != 0)) {
+        v = *(u16 *)(L0D + 0xC); v = (v << 16) | *(u16 *)(L0D + 0xA);
+        if (v - 3 < *(u32 *)(lvl + 0x250)) {
+            p[0].f = *(f32 *)(o + 0xA0) / 8.0f;
+            p[1].f = *(f32 *)(o + 0xA4) / 8.0f;
+            p[2].f = *(f32 *)(o + 0xA8) / 8.0f;
+            L0SPAWN(0x07450071, 3, p, 3.0f, 0, 0);
+        }
+        if (v < *(u32 *)(lvl + 0x250)) {
+        reset:
+            *(u16 *)(o + 0xC8) |= 3;
+            *(u16 *)(L0D + 0xA) = 0;
+            *(s16 *)(L0D + 0xC) = 0;
+        }
+    }
+}
+}
 
 void levobj_0C_nop(void) {
 }
