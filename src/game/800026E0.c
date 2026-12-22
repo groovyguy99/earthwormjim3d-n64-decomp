@@ -971,7 +971,58 @@ u32 bsp_compare_children(BspN *n) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800026E0", bsp_traverse_front);
+void bsp_traverse_front(u8 depth, u16 w, u16 h, u16 *p_)
+{
+  u16 *d;
+  u16 y;
+  u16 x;
+  u16 a;
+  register u16 b asm("$8");
+  u16 c;
+  u16 e;
+  register u16 *q asm("$3");
+  u16 *p;
+  u32 r;
+  u32 g;
+  u32 bl;
+  int new_var;
+  if (depth == 0)
+  {
+    return;
+  }
+  p = p_;
+  d = p + (w * h);
+  for (y = 0; y < (h / 2); y++)
+  {
+    for (x = 0; x < (w / 2); x++)
+    {
+a = p[0]; b = p[1]; { register s32 t asm("$3"); asm(""::"r"(a),"r"(b):"$3"); t = w << 1; asm("":"=r"(t):"0"(t)); q = (u16 *)(t + (s32)p); asm("":"=r"(q):"0"(q)); } p += 2; c = q[0]; e = q[1]; new_var = (a >> 11) + (b >> 11);
+      r = (new_var + (c >> 11)) + (e >> 11);
+      r >>= 2;
+      g = ((((a & 0x7C0) >> 6) + ((b & 0x7C0) >> 6)) + ((c & 0x7C0) >> 6)) + ((e & 0x7C0) >> 6);
+      g >>= 2;
+      bl = ((((a & 0x3E) >> 1) + ((b & 0x3E) >> 1)) + ((c & 0x3E) >> 1)) + ((e & 0x3E) >> 1);
+      bl >>= 2;
+      *(d++) = ((r << 11) | (g << 6)) | (bl << 1);
+    }
+
+    p += w;
+    if (w == 4)
+    {
+      d += 4;
+    }
+    if (w == 2)
+    {
+      p += 4;
+    }
+    if (w == 1)
+    {
+      p += 3;
+    }
+  }
+
+  bsp_traverse_front(depth - 1, w / 2, h / 2, p);
+}
 
 void bsp_traverse_back(u8 depth, u16 w, u16 h, u32 *p) {
     u16 y;
