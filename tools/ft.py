@@ -166,11 +166,39 @@ def norm(x):
     return re.sub(r"^(b\w*|j)( .*?)0x[0-9a-f]+$", r"\1\2L", x)
 
 
+def blind(x):
+    x = re.sub(r"-?\d+\(sp\)", "S(sp)", x)
+    x = re.sub(r"\$f\d+", "F", x)
+    return re.sub(r"\b(zero|at|v[01]|a[0-3]|t\d|s[0-8]|k[01]|gp|fp|ra)\b", "R", x)
+
+
 def fr(td, cd):
     g = lambda d: next((x.split(",")[-1].split()[0] for x in d if x.startswith("addiu sp,sp,-")), "0")
     a, b = g(td), g(cd)
     return "" if a == b else f"frame {a}/{b} "
 
+
+def lcs_ops(a, b):
+    """minimal line diff (true LCS) as difflib-style opcodes; repeated macro blocks mislead SequenceMatcher"""
+    n, m = len(a), len(b)
+    L = [None] * (n + 1); L[n] = [0] * (m + 1)
+    for i in range(n - 1, -1, -1):
+        nx = L[i + 1]; cur = [0] * (m + 1); x = a[i]; r = 0
+        for j in range(m - 1, -1, -1):
+            if x == b[j]: r = nx[j + 1] + 1
+            elif nx[j] > r: r = nx[j]
+            cur[j] = r
+        L[i] = cur
+    ops = []; i = j = 0
+    while i < n or j < m:
+        i0, j0 = i, j
+        while i < n and j < m and a[i] == b[j]: i += 1; j += 1
+        if i > i0: ops.append(('equal', i0, i, j0, j)); continue
+        while (i < n or j < m) and not (i < n and j < m and a[i] == b[j]):
+            if j >= m or (i < n and L[i + 1][j] >= L[i][j + 1]): i += 1
+            else: j += 1
+        ops.append(('replace' if i > i0 and j > j0 else 'delete' if i > i0 else 'insert', i0, i, j0, j))
+    return ops
 
 def main():
     global SY, TGT
@@ -179,6 +207,7 @@ def main():
     ap.add_argument("-v", action="store_true"); ap.add_argument("-x", type=int, default=0)
     ap.add_argument("-d", action="store_true"); ap.add_argument("-j", type=int, default=16)
     ap.add_argument("-a", action="store_true", help="full side-by-side")
+    ap.add_argument("-o", action="store_true", help="register-blind alignment (find missing/extra instructions)")
     a = ap.parse_args()
     SY = syms(); TGT = target(a.fn)
     a0, tw = TGT
@@ -207,7 +236,9 @@ def main():
         wildset = {B[k] for k in wild if k < len(B)}
         A2 = [y if (y := re.sub(r"-?(0x)?[0-9a-f]+(\(|$)", r"~\2", x)) in wildset and ("(" in x or x.startswith(("lui", "addiu"))) and re.search(r"0x80[0-9a-f]{2}$|\(|,-?\d+$", x) else x for x in A]
         B2 = [y if (y := re.sub(r"-?(0x)?[0-9a-f]+(\(|$)", r"~\2", x)) in wildset and ("(" in x or x.startswith(("lui", "addiu"))) and re.search(r"0x80[0-9a-f]{2}$|\(|,-?\d+$|~", x) else x for x in B]
-        op = difflib.SequenceMatcher(None, A2, B2, autojunk=False).get_opcodes()
+        if a.o:  # register-blind: opcode + immediates only, stack offsets masked
+            A2 = [blind(x) for x in A2]; B2 = [blind(x) for x in B2]
+        op = lcs_ops(A2, B2) if a.o else difflib.SequenceMatcher(None, A2, B2, autojunk=False).get_opcodes()
         n = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in op if t != "equal")
         return (n, c, f"{len(tw)} vs {len(ws)} " + fr(td, cd) + (" UNK " + " ".join(sorted(unk)) if unk else ""), (op, td, cd))
     with ThreadPoolExecutor(a.j) as ex:

@@ -678,7 +678,455 @@ i = 0; asm("":"=r"(i):"0"(i)); g = *gp; { u32 c1 = 0xBB000001, c2 = 0x80008000; 
 
 INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", level_load_objects);
+#include "../work/t/gbif.h"
+typedef struct { s16 ob[3]; u16 flag; s16 tc[2]; u8 cn[4]; } Vtx_t;
+typedef union { Vtx_t v; long long force_structure_alignment; } Vtx;
+typedef struct { u16 x, y, z, f; s16 s, t; u8 r, g, b, a; } LloV;
+typedef struct { s32 w0, w1; } LloS;
+typedef struct { u8 pad[4]; u32 img; u8 w, h, fl; } LloT;
+typedef struct LloO_s { u16 fl, n; u8 pad[8]; LloV *v; u8 pad2[4]; u32 *tri; u8 pad3[8]; s16 mn[3], mx[3]; } LloO;
+#define LLO_GW(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (b); }
+static inline u8 LLO_LOG2(u8 x) {
+    switch (x << 1) {
+        case 0: return 0;
+        case 1: return 0;
+        case 2: return 1;
+        case 4: return 2;
+        case 8: return 3;
+        case 16: return 4;
+        case 32: return 5;
+        case 64: return 6;
+        case 128: return 7;
+        case 256: return 8;
+    }
+    return 0;
+}
+void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 unused, LloO *o, s32 mode_) {
+    u16 vmap[16];
+    Gfx *g;
+    u16 r, gg, b;
+    u8 scale;
+    u16 mode16;
+    LloV *verts;
+    u8 *vbase;
+    u16 vi;
+    u8 notex;
+    u8 first;
+    u8 ta, tb, tc;
+    u8 pend;
+    s32 mode;
+#define isRgb (((u16)mode == 1) | ((u16)mode == 10))
+#define isLit (((u16)mode == 3) | ((u16)mode == 12))
+#define isAlt (((u16)mode == 10) | ((u16)mode == 12))
+#define not4 ((u16)mode != 4)
+#define is4 ((u16)mode == 4)
+    u16 *p;
+    u16 id, raw, raw1;
+    s32 k;
+    u8 two, det, dirty;
+    LloT *tex;
+    LloT *pal;
+    s32 w;
+    s32 cnt2;
+    s32 i;
+
+    pend = 0;
+    scale = (cnt >> 14) & 1;
+    cnt &= 0x3FF;
+    mode16 = mode_;
+    if (src != NULL) {
+        asm(""::"r"(mode_));
+        verts = (LloV *)((u16 *(*)(s32))heap_reserve_aligned)(cnt * 0x10);
+        *out = (u16 *)verts;
+        if (verts == NULL) {
+            return;
+        }
+        {
+            LloV *v = verts;
+            LloS *s = (LloS *)src;
+            ColorTE c;
+            for (i = 0; i < cnt; i++) {
+                c = D_800A6838[*(u8 *)&((LloS *)src)[i]];
+                verts[i].r = c.r;
+                verts[i].g = c.g;
+                verts[i].b = c.b;
+                verts[i].x = (s32)(((LloS *)src)[i].w0 << 8) >> 20;
+                verts[i].y = (s32)(((LloS *)src)[i].w0 << 20) >> 20;
+                verts[i].z = ((LloS *)src)[i].w1 >> 20;
+                if (scale) {
+                    verts[i].x *= 4;
+                    verts[i].y *= 4;
+                    verts[i].z *= 4;
+                }
+                verts[i].f = 0;
+                verts[i].s = ((s32)(((LloS *)src)[i].w1 << 12) >> 22) << 6;
+                verts[i].t = ((s32)(((LloS *)src)[i].w1 << 22) >> 22) << 6;
+                if (verts[i].s == 0x400 || verts[i].s == 0x800) {
+                    verts[i].s -= 0x3C;
+                } else if (verts[i].s == 0) {
+                    verts[i].s += 0x3C;
+                }
+                if (verts[i].t == 0x400 || verts[i].t == 0x800) {
+                    verts[i].t -= 0x3C;
+                } else if (verts[i].t == 0) {
+                    verts[i].t += 0x3C;
+                }
+                verts[i].a = 0xFF;
+                if ((mode_ & 0xF) == 3 || (mode_ & 0xF) == 0xC || (u16)(mode_ & 0xF) == 0xB) {
+                    verts[i].r = verts[i].g = verts[i].b = 0xFF;
+                }
+                if ((u16)(mode_ & 0xF) == 9) {
+                    verts[i].r = verts[i].g = verts[i].b = 0;
+                }
+            }
+        }
+    } else {
+        verts = (LloV *)*out;
+    }
+    mode = mode16 & 0xF;
+    vi = 0;
+    if ((((mode16 & 0xF) == 2) | ((mode16 & 0xF) == 5))) {
+        vbase = (u8 *)0x03000000;
+    } else if (((((mode16 & 0xF) == 1) | ((mode16 & 0xF) == 10)) || (((mode16 & 0xF) == 3) | ((mode16 & 0xF) == 12)) || (((mode16 & 0xF) == 11) | ((mode16 & 0xF) == 9)) || (mode16 & 0xF) == 4)) {
+        vbase = (u8 *)verts;
+    } else {
+        vbase = (u8 *)0x03000000;
+    }
+    k = 0;
+    p = ids;
+    while ((raw1 = *p) != 0xFFFF) {
+        id = raw1;
+        p++;
+        if (id & 0xC000) {
+            k += (id & 0xC000) == 0x8000;
+        } else {
+            if (((mode16 & 0xF) == 10) | ((mode16 & 0xF) == 12)) {
+                if (id == 0x3002) {
+                    id = 0x246C;
+                } else if (id == 0x3003) {
+                    id = 0x246D;
+                } else if (id == 0x3000) {
+                    id = 0x2470;
+                }
+            }
+            if ((((id & 0x3FFF) != 0x1864) & ((id & 0x3FFF) != 0x1813)) && (((LloT *)asset_load(id & 0x3FFF, NULL))->fl & 1)) {
+                asset_load_temp(id + 1);
+            }
+        }
+    }
+    det = 0;
+    two = 0;
+    if (o != NULL) {
+        o->tri = (u32 *)heap_reserve(k * 4);
+        if (o->tri == NULL) {
+            *out = NULL;
+            return;
+        }
+        o->n = k;
+        o->fl = cnt;
+        o->v = verts;
+    }
+    dirty = 0;
+    g = (Gfx *)heap_get_aligned_top();
+    *gout = g;
+    p = ids;
+    notex = 0;
+    k = 0;
+    LLO_GW(0xBB000001, 0x80008000);
+    LLO_GW(0xBA001301, 0x00080000);
+    switch (mode16 & 0xF) {
+        case 1:
+        case 10:
+            if (D_800A6834) {
+                LLO_GW(0xFC127E24, 0xFFFFF3F9);
+                LLO_GW(0xB900031D, 0x552078);
+            } else {
+                LLO_GW(0xFC127E24, 0xFFFFF3F9);
+                LLO_GW(0xB900031D, 0x552230);
+            }
+            LLO_GW(0xBA000C02, 0x3000);
+            break;
+        case 9:
+            LLO_GW(0xFCFFFFFF, 0xFFFEFF7F);
+            LLO_GW(0xB900031D, 0x552220);
+            LLO_GW(0xB9000201, 4);
+            break;
+        case 11:
+            LLO_GW(0xFC125224, 0xFFA7FFFF);
+            LLO_GW(0xB900031D, 0x443078);
+            LLO_GW(0xBA000C02, 0x3000);
+            break;
+        case 8:
+            LLO_GW(0xFC125224, 0xFFA7FFFF);
+            LLO_GW(0xB900031D, 0x505078);
+            LLO_GW(0xBA000C02, 0x3000);
+            break;
+        case 3:
+        case 5:
+        case 6:
+        case 12:
+            LLO_GW(0xFC125224, 0xFFA7FFFF);
+            LLO_GW(0xB900031D, 0x504070);
+            LLO_GW(0xBA000C02, 0x3000);
+            break;
+        case 7:
+            LLO_GW(0xFC121824, 0xFF33FFFF);
+            LLO_GW(0xB900031D, 0x504DD8);
+            break;
+        case 4:
+            LLO_GW(0xFC125224, 0xFFA7FFFF);
+            LLO_GW(0xB900031D, 0x504DD8);
+            LLO_GW(0xBA000C02, 0x3000);
+            break;
+        default:
+            LLO_GW(0xFC127E24, 0xFFFFF3F9);
+            LLO_GW(0xB900031D, 0x553038);
+            LLO_GW(0xBA000C02, 0x3000);
+            break;
+    }
+    first = 1;
+#define mode m
+
+    while ((raw = *p) != 0xFFFF) {
+            s32 m = mode16 & 0xF;
+            s32 kind = raw & 0xC000;
+            id = raw;
+            p++;
+            if (pend && kind != 0x8000) {
+                pend = 0;
+                gSP1Triangle(g++, ta, tb, tc, 0);
+            }
+            switch (kind) {
+                case 0:
+                    if (isAlt) {
+                        if (raw == 0x3002) {
+                            id = 0x246C;
+                        } else if (raw == 0x3003) {
+                            id = 0x246D;
+                        } else if (raw == 0x3000) {
+                            id = 0x2470;
+                        }
+                    }
+                    if (!first) {
+                        if (isRgb) {
+                            LLO_GW(0xBA000C02, 0x3000);
+                        } else {
+                            LLO_GW(0xBA000C02, 0x3000);
+                        }
+                        cnt2 = isLit;
+                    }
+                    first = 1;
+                    if ((((id & 0x3FFF) == 0x183B) | ((id & 0x3FFF) == 0x1425)) || (((id & 0x3FFF) == 0xD) | ((id & 0x3FFF) == 0x183B)) || (id & 0x3FFF) == 0x183B) {
+                        notex = 1;
+                        break;
+                    }
+                    tex = asset_table_lookup(id);
+                    notex = 0;
+                    if (tex->fl & 1) {
+                        if (o != NULL) {
+                            o->fl |= 0x2000;
+                        }
+                        if (!two) {
+                            LLO_GW(0xBA001402, 0x00100000);
+                            if (isLit || (u16)mode == 4) {
+                                LLO_GW(0xFC122BFF, 0xFFFFFE38);
+                            } else {
+                                LLO_GW(0xFC1229FF, 0xFFFFFE38);
+                            }
+                            if (((u16)mode != 7) & not4) {
+                                LLO_GW(0xB900031D, 0x5049D8);
+                            }
+                            two = 1;
+                        }
+                        gDPLoadTextureBlock(g++, tex->img - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, tex->w << 1, tex->h << 1, 0, 0, 0,
+                                            LLO_LOG2(tex->w), LLO_LOG2(tex->h), 0, 0);
+                        pal = asset_load_temp(id + 1);
+                        gDPLoadMultiBlock_4b(g++, pal->img - 0x80000000, 0x190, 1, G_IM_FMT_I, pal->w << 1, pal->h << 1, 0, 0, 0,
+                                             LLO_LOG2(pal->w), LLO_LOG2(pal->h), 0, 0);
+                    } else if ((tex->fl & 2) && tex->w == tex->h) {
+                        if (!det) {
+                            LLO_GW(0xBA001402, 0x00100000);
+                            LLO_GW(0xB900031D, 0x0C192078);
+                            LLO_GW(0xFC26A004, 0x1FFC93F8);
+                            LLO_GW(0xBA001102, 0);
+                            LLO_GW(0xBA001001, 0x10000);
+                            det = 1;
+                        }
+                        asset_fixup(&g, tex);
+                    } else {
+                        if (det) {
+                            LLO_GW(0xBB000001, 0x80008000);
+                            LLO_GW(0xBA001001, 0);
+                            two = 1;
+                            det = 0;
+                        }
+                        if (two) {
+                            LLO_GW(0xBA001402, 0);
+                            dirty = 1;
+                            two = 0;
+                        }
+                        if (dirty) {
+                            if (isRgb) {
+                                if (D_800A6834) { LLO_GW(0xFC127E24, 0xFFFFF3F9); LLO_GW(0xB900031D, 0x552078); } else { LLO_GW(0xFC127E24, 0xFFFFF3F9); LLO_GW(0xB900031D, 0x552230); }
+                            } else if (isLit || (u32)(mode - 5) < 2) {
+                                LLO_GW(0xFC125224, 0xFFA7FFFF);
+                                LLO_GW(0xB900031D, 0x504070);
+                            } else {
+                                if ((u16)mode == 7) {
+                                        LLO_GW(0xFC121824, 0xFF33FFFF);
+                                } else if ((u16)mode == 11) {
+                                        LLO_GW(0xFC125224, 0xFFA7FFFF);
+                                        LLO_GW(0xB900031D, 0x443078);
+                                } else if ((u16)mode == 4) {
+                                        LLO_GW(0xFC125224, 0xFFA7FFFF);
+                                } else if ((u16)mode == 8) {
+                                        LLO_GW(0xFC125224, 0xFFA7FFFF);
+                                        LLO_GW(0xB900031D, 0x505078);
+                                } else {
+                                        LLO_GW(0xFC127E24, 0xFFFFF3F9);
+                                        LLO_GW(0xB900031D, 0x553038);
+                                }
+                            }
+                            dirty = 0;
+                        }
+                        if (tex != NULL && tex->img != 0) {
+                            gDPLoadTextureBlock(g++, tex->img - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, tex->w << 1, tex->h << 1, 0, 0, 0,
+                                                LLO_LOG2(tex->w), LLO_LOG2(tex->h), 0, 0);
+                        }
+                    }
+                    break;
+                case 0x8000:
+                    vi = 0;
+                    if (!notex) {
+                        if (pend) {
+                            pend = 0;
+                            gSP2Triangles(g++, ta, tb, tc, 0, (id & 0xF00) >> 8, (id & 0xF0) >> 4, id & 0xF, 0);
+                        } else {
+                            ta = (id & 0xF00) >> 8;
+                            tb = (id & 0xF0) >> 4;
+                            tc = id & 0xF;
+                            pend = 1;
+                        }
+                    }
+                    if (o != NULL) {
+                        o->tri[k] = (o->tri[k] & 0x3FFFFF) | (vmap[(id & 0xF00) >> 8] << 22);
+                        o->tri[k] = (o->tri[k] & 0xFFC00FFF) | ((vmap[(id & 0xF0) >> 4] & 0x3FF) << 12);
+                        o->tri[k] = (o->tri[k] & ~0xFFC) | ((vmap[id & 0xF] & 0x3FF) << 2);
+                        k++;
+                    }
+                    break;
+                case 0x4000: {
+                    s32 j;
+                    gSPVertex(g++, (u32)&((Vtx *)vbase)[(id & 0x3FF0) >> 4] - 0x80000000, (id & 0xF) + 1, vi);
+                    for (cnt2 = 0; cnt2 < (id & 0xF) + 1; cnt2++) {
+                        vmap[cnt2 + vi] = ((id & 0x3FF0) >> 4) + cnt2;
+                    }
+                    vi += 1 + (id & 0xF);
+                    break;
+                }
+                case 0xC000:
+                    if (!dirty) {
+                        if (det) {
+                            LLO_GW(0xBB000001, 0x80008000);
+                            LLO_GW(0xBA001001, 0);
+                            two = 1;
+                            det = 0;
+                        }
+                        if (two) {
+                            LLO_GW(0xBA001402, 0);
+                            two = 0;
+                        }
+                        if (isRgb) {
+                            if (D_800A6834) {
+                                LLO_GW(0xFC327E64, 0xFFFFF9FC);
+                                LLO_GW(0xB900031D, 0x552078);
+                            } else {
+                                LLO_GW(0xB900031D, 0x552230);
+                                LLO_GW(0xFC327E64, 0xFFFFF9FC);
+                            }
+                        } else if (isLit || (((u16)mode == 5) | ((u16)mode == 8)) || (u16)mode == 6) {
+                            LLO_GW(0xB900031D, 0x504070);
+                            LLO_GW(0xFC327E64, 0xFFFFFBFD);
+                        } else if (is4 | ((u16)mode == 7)) {
+                            LLO_GW(0xFC327E64, 0xFFFFFBFD);
+                        } else {
+                            if ((u16)mode == 11) {
+                                LLO_GW(0xB900031D, 0x443078);
+                                LLO_GW(0xFC327E64, 0xFFFFFBFD);
+                            } else if ((u16)mode != 9) {
+                                LLO_GW(0xB900031D, 0x552038);
+                                LLO_GW(0xFC327E64, 0xFFFFF9FC);
+                            }
+                        }
+                    }
+                    dirty = 1;
+                    r = (id & 0xF00) >> 4;
+                    gg = id & 0xF0;
+                    b = (id & 0xF) * 16;
+                    notex = 0;
+                    if (isAlt) {
+                        if (((r == 0xF0) & (gg == 0xF0)) && b == 0xF0) {
+                            r = 0xFF;
+                            gg = 0x99;
+                            b = 0xD1;
+                        } else if (((r == 0xC0) & (gg == 0)) && b == 0) {
+                            r = 0xFF;
+                            gg = 0x2E;
+                            b = 0xFF;
+                        } else if (((r == 0x10) & (gg == 0x10)) && b == 0xA0) {
+                            r = 0x79;
+                            gg = 0;
+                            b = 0xAE;
+                        }
+                    }
+                    segment_addr_b(&r, &gg, &b);
+                    gDPSetPrimColor(g++, 0, 0, r, gg, b, 0xFF);
+                    break;
+            }
+    }
+#undef mode
+    if (pend) {
+        gSP1Triangle(g++, ta, tb, tc, 0);
+    }
+    if (dirty || (mode16 & 0xF) == 1 || (mode16 & 0xF) == 10) {
+        LLO_GW(0xFC127E24, 0xFFFFF3F9);
+        LLO_GW(0xB900031D, 0x553038);
+    }
+    if (!first) {
+        LLO_GW(0xBA000C02, 0x3000);
+    }
+    if (det) {
+        LLO_GW(0xBB000001, 0x80008000);
+        LLO_GW(0xBA001001, 0);
+        two = 1;
+    }
+    if (two) {
+        LLO_GW(0xBA001402, 0);
+    }
+    gSPEndDisplayList(g++);
+    if (!((u8 (*)(Gfx *))heap_contains)(g)) {
+        *out = NULL;
+        return;
+    }
+    heap_set_ptr(g);
+    if (o != NULL) {
+        LloV *v;
+        o->mn[0] = o->mx[0] = verts->x;
+        o->mn[1] = o->mx[1] = verts->y;
+        o->mn[2] = o->mx[2] = verts->z;
+        for (i = 0; i < cnt; i++) {
+            LloV *v;
+            s32 t;
+            v = &verts[i];
+            if (((Vtx *)v)->v.ob[0] < o->mn[0]) o->mn[0] = ((Vtx *)v)->v.ob[0];
+            if (((Vtx *)v)->v.ob[1] < o->mn[1]) o->mn[1] = ((Vtx *)v)->v.ob[1];
+            if (((Vtx *)v)->v.ob[2] < o->mn[2]) o->mn[2] = ((Vtx *)v)->v.ob[2];
+            if (o->mx[0] < ((Vtx *)v)->v.ob[0]) o->mx[0] = ((Vtx *)v)->v.ob[0];
+            if (o->mx[1] < ((Vtx *)v)->v.ob[1]) o->mx[1] = ((Vtx *)v)->v.ob[1];
+            if (o->mx[2] < ((Vtx *)v)->v.ob[2]) o->mx[2] = ((Vtx *)v)->v.ob[2];
+        }
+    }
+}
 
 typedef struct {
     u32 w0;
