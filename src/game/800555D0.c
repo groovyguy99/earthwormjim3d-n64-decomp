@@ -434,7 +434,131 @@ void spline_closest_point(ScpVtx *v, f32 m[4][4]) {
 
 INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow_update);
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_project_point);
+typedef struct {
+    s16 a;
+    u8 r, g, b, rad;
+    f32 x8, xC, x10;
+    f32 p[3];
+    u16 idx;
+    u16 pad;
+} PppL;
+void path_project_point(u8 *ro, u8 *bo, u8 *go, f32 *pos, u8 *lv) {
+    f32 v[3];
+    s32 c[3];
+    s32 i;
+    register s32 n asm("$19");
+    f32 dx, dy, dz;
+    register f32 d asm("$f2");
+    f32 rad;
+    register f32 t asm("$f2");
+    register f32 q asm("$f12");
+    f32 s;
+    register f32 k asm("$f4");
+    register f32 r asm("$f8");
+    register f32 g asm("$f6");
+    register f32 b asm("$f10");
+    register f32 m asm("$f0");
+    PppL *l;
+    f32 z;
+
+    c[0] = 0;
+    c[1] = 0;
+    c[2] = 0;
+    if (D_800AF15F != 0) {
+        c[0] = 0x28;
+        c[1] = 0x28;
+        c[2] = 0x28;
+    } else {
+        c[0] = 0;
+        c[1] = 0;
+        c[2] = 0;
+    }
+    c[0] += lv[0x4C0];
+    c[1] += lv[0x4C1];
+    c[2] += lv[0x4C2];
+    n = lv[0x4BC];
+    for (i = 1; i < n; i++) {
+        c[0] = c[0] + lv[0x4C0 + i * 16] * 0.1f;
+        c[1] = c[1] + lv[0x4C1 + i * 16] * 0.1f;
+        c[2] = c[2] + lv[0x4C2 + i * 16] * 0.1f;
+    }
+    n = lv[0x5C8];
+    i = 0;
+    if (i < n) {
+    z = 0.0f;
+    do {
+        rad = (*(PppL **)(lv + 0x5DC))[i].rad;
+        v[0] = pos[0];
+        v[1] = pos[1];
+        v[2] = pos[2];
+        dx = (*(PppL **)(lv + 0x5DC))[i].p[0] - v[0];
+        dy = (*(PppL **)(lv + 0x5DC))[i].p[1] - v[1];
+        dz = (*(PppL **)(lv + 0x5DC))[i].p[2] - v[2];
+        d = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (d < rad) {
+            q = z;
+            l = (PppL *)(i * 36 + (s32)*(PppL **)(lv + 0x5DC));
+            { register f32 y asm("$f0"); y = rad - d; t = y / rad; }
+            if (l->x10 > z) {
+                q = t * t;
+            }
+            { register f32 y asm("$f4"); register f32 a asm("$f0"); y = l->x10 * q; a = l->xC * t; t = l->x8; t += a; s = t + y; }
+            if (s > z) {
+                s *= l->a / 255.0f;
+                {
+                    register PppL *e asm("$4");
+                    register s32 w asm("$3");
+                    register f32 k asm("$f0");
+                    asm("":::"memory");
+                    k = l->r * s;
+                    e = (PppL *)(i * 36 + (s32)*(PppL **)(lv + 0x5DC));
+                    w = c[0]; w += (s32)k; c[0] = w;
+                    k = e->g * s;
+                    e = (PppL *)(i * 36 + (s32)*(PppL **)(lv + 0x5DC));
+                    w = c[1]; w += (s32)k; c[1] = w;
+                    c[2] += (s32)(e->b * s);
+                }
+            }
+        }
+        i++;
+    } while (i < n);
+    }
+    r = c[0];
+    g = c[1];
+    b = c[2];
+    if (r < 0.0f) {
+        r = 0.0f;
+    }
+    if (g < 0.0f) {
+        g = 0.0f;
+    }
+    if (b < 0.0f) {
+        b = 0.0f;
+    }
+    if (g <= r && b <= r) {
+        m = r;
+    } else if (r <= g && b <= g) {
+        m = g;
+    } else {
+        m = b;
+    }
+    k = 255.0f;
+    if (m > k) {
+        register f32 h asm("$f0");
+        register f32 u asm("$f2");
+        k = k / m;
+        h = 0.5f;
+        u = r + h; r = k * u;
+        u = g + h; g = k * u;
+        h = b + h; b = k * h;
+        c[0] = r;
+        c[1] = g;
+        c[2] = b;
+    }
+    *ro = c[0];
+    *go = c[1];
+    *bo = c[2];
+}
 
 typedef struct {
     u8 p0[0xA];
