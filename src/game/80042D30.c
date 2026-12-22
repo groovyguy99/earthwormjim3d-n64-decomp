@@ -596,7 +596,30 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", projectile_load_assets);
+void projectile_load_assets(void *op, u16 id) {
+    u32 *o = op;
+    u32 w;
+    u8 *hdr;
+    s16 r;
+
+    if (id != 0xFF && id != 0xFFFF) {
+        w = *o;
+        if (id & 0x80) {
+            { u32 m = 0x7FFFC; asm("":"=r"(m):"0"(m)); *o = (m & w) | ((id & 0x7F) << 21); }
+        } else if ((w & 3) == 0) {
+            if (((u16 *)&D_800AED26)[id * 2] != 0) {
+                ((void (*)(u16))asset_load_temp)(((u16 *)&D_800AED26)[id * 2]);
+            }
+            hdr = asset_load_persistent(((u16 *)&D_800AED24)[id * 2], 0);
+            r = (hdr[8] * 2) / (hdr[9] * 2);
+            ((s16 *)o)[0x30] = 0;
+            *o = 1 | (w & 0x3FC) | (w & 0xFC00) | 0x10000 | (w & 0x40000) | (id << 21);
+            ((s16 *)o)[0x31] = r;
+        } else {
+            *o = 1 | (w & 0x3FC) | (w & 0xFC00) | (w & 0x30000) | (w & 0x40000) | (id << 21);
+        }
+    }
+}
 
 void projectile_fire();
 typedef struct {
