@@ -405,7 +405,288 @@ INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2DE4);
 
 INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_update_all);
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_draw_all);
+typedef struct { f32 m[4][4]; } OdaM;
+typedef struct {
+    u32 b31 : 1;
+    u32 spr : 10;
+    u32 amode : 2;
+    u32 cull : 1;
+    u32 pad : 16;
+    u32 kind : 2;
+} OdaF;
+typedef struct {
+    OdaF f;
+    OdaM m;
+    u8 pad44[0x10];
+    u16 t54;
+    u8 culled;
+    u8 pad57;
+    u16 t58;
+    u8 pad5A[3];
+    u8 a5D;
+    u8 pad5E[2];
+    u16 frame;
+    u8 pad62[0x3E];
+    f32 scale;
+    u8 padA4[4];
+} OdaE;
+typedef struct { s16 vscale[4]; s16 vtrans[4]; } OdaVp;
+extern u16 OdaMdl[] asm("D_800AEC50");
+extern u16 OdaTex[] asm("D_800AED24");
+extern u16 OdaTex2[] asm("D_800AED26");
+extern u8 OdaTI[] asm("D_800BB340");
+extern OdaVp OdaVp0 asm("D_800B1180");
+extern OdaVp OdaVp1 asm("D_800B1190");
+extern OdaM OdaView asm("D_800E9B50");
+extern OdaM OdaProj asm("D_800E9B90");
+extern f32 OdaPM[] asm("D_800E9CFC");
+#define ODA_LV (*(u8 **)((u8 *)arg1 + 0xC0))
+#define ODA_N (*(u16 *)(ODA_LV + 0xC80))
+#define ODA_MUL8(f)                                                                                                    \
+    if ((f) != 0.0f) {                                                                                                 \
+        *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
+    }
+#define ODA_ALPHA(e)                                                                                                   \
+    switch ((*(u32 *)(e) >> 19) & 3) {                                                                                \
+        case 2:                                                                                                        \
+            a = 0x80;                                                                                                  \
+            break;                                                                                                     \
+        case 0:                                                                                                        \
+            a = 0xFF;                                                                                                  \
+            break;                                                                                                     \
+        case 1:                                                                                                        \
+            a = 255.0f - ((f32)(e)->t54 / (f32)(e)->t58) * 255.0f;                                                     \
+            break;                                                                                                     \
+        case 3:                                                                                                        \
+            a = (e)->a5D;                                                                                              \
+            break;                                                                                                     \
+    }
+#define ODA_PROJ(vp)                                                                                                   \
+    { f32 q = OdaView.m[0][0] * e->scale * 8.0f * w; \
+    p[0] = sx * ((vp).vscale[0] / 4.0) + (vp).vtrans[0] / 4.0; \
+    r = __builtin_fabs(q * ((vp).vscale[0] / 4.0)); \
+    p[1] = sy * ((vp).vscale[1] / 4.0) + (vp).vtrans[1] / 4.0; }
+void obj_draw_all(Gfx **arg0, void *arg1) {
+    OdaM m;
+    OdaM v;
+    f32 p[3];
+    Gfx *g;
+    u8 a;
+    u32 area;
+    s32 i;
+    s32 pass;
+    s32 last;
+    u8 any;
+    u8 xlu;
+    u8 opq;
+    u8 cur;
+    OdaE *e;
+    u32 spr;
+    f32 sx, sy;
+
+    area = 0;
+    any = 0;
+    xlu = 0;
+    opq = 0;
+    g = *arg0;
+    gDPWord(g++, 0xE7000000, 0);
+    gDPWord(g++, 0xB900031D, 0x553038);
+    gDPWord(g++, 0xFC127E24, 0xFFFFF3F9);
+    gDPWord(g++, 0xB6000000, 0x20000);
+    cur = 0xFF;
+    if (ODA_LV == NULL) {
+        return;
+    }
+    for (i = 0; i < ODA_N; i++) {
+        u32 w;
+        e = (OdaE *)(ODA_LV + 0xC84 + i * 0xA8);
+        w = *(u32 *)e;
+        if ((w & 3) == 0) {
+            spr = (w << 1) >> 22;
+            if (spr == 0x12) {
+                gDPWord(g++, 0xE7000000, 0);
+                cur = 0xB0;
+                a = 0xB0;
+                gDPWord(g++, 0xFB000000, 0xB0);
+            } else {
+                ODA_ALPHA(e);
+            }
+            if (cur != a) {
+                cur = a;
+            }
+            if ((spr != 0x6A) & (a != 0)) {
+                m = e->m;
+                ODA_MUL8(m.m[3][0]);
+                ODA_MUL8(m.m[3][1]);
+                ODA_MUL8(m.m[3][2]);
+                if (({ u32 cu = (*(u32 *)e >> 18) & 1; cu; }) == 1) {
+                    sy = mtxf_project_y(OdaPM, m.m[3][0], m.m[3][1], m.m[3][2]);
+                    if ((sy < -1.2f) | (sy > 1.2f)) {
+                        e->culled = 1;
+                    } else {
+                        sx = mtxf_project_x(OdaPM, m.m[3][0], m.m[3][1], m.m[3][2]);
+                        if ((sx < -1.2f) | (sx > 1.2f)) {
+                            e->culled = 1;
+                        }
+                    }
+                    if (e->culled != 0) {
+                        continue;
+                    }
+                }
+                {
+                    void *md;
+                    u16 *mi;
+                    if (e->scale != 1.0f) {
+                        m.m[0][0] *= e->scale;
+                        m.m[0][1] *= e->scale;
+                        m.m[0][2] *= e->scale;
+                        m.m[1][0] *= e->scale;
+                        m.m[1][1] *= e->scale;
+                        m.m[1][2] *= e->scale;
+                        m.m[2][0] *= e->scale;
+                        m.m[2][1] *= e->scale;
+                        m.m[2][2] *= e->scale;
+                    }
+                    guMtxF2L((f32 *)&m, ODA_LV + i * 0x40);
+                    mtx_set_elem(ODA_LV + i * 0x40, 0xC, mtx_get_elem(ODA_LV + i * 0x40, 0xC) + D_800A6F08);
+                    mtx_set_elem(ODA_LV + i * 0x40, 0xD, mtx_get_elem(ODA_LV + i * 0x40, 0xD) + D_800A6F0C);
+                    mtx_set_elem(ODA_LV + i * 0x40, 0xE, mtx_get_elem(ODA_LV + i * 0x40, 0xE) + D_800A6F10);
+                    mi = &OdaMdl[spr];
+                    md = model_table_lookup(*mi);
+                    if (*(void **)((u8 *)md + 0xC) == NULL) {
+                        if (spr == 0x12) {
+                            model_load(OdaMdl[0x12], 0, 4);
+                        } else {
+                            model_load(*mi, 0, 3);
+                        }
+                    }
+                    if (((a != 0xFF) & (spr != 0x12)) || (*(u16 *)((u8 *)md + 8) & 0x2000)) {
+                        particle_add_billboard(ODA_LV + i * 0x40, *(s32 *)(*(u8 **)((u8 *)md + 0xC) + 8), m.m[3][0],
+                                               m.m[3][1], m.m[3][2], a);
+                    } else {
+                        gDPWord(g++, 0xFB000000, a);
+                        gDPWord(g++, 0x01020040, (s32)(ODA_LV + i * 0x40) - 0x80000000);
+                        gDPWord(g++, 0x06000000, *(s32 *)(*(u8 **)((u8 *)md + 0xC) + 8));
+                    }
+                }
+            }
+            if (spr == 0x12) {
+                gDPWord(g++, 0xB900031D, 0x553038);
+                gDPWord(g++, 0xFC127E24, 0xFFFFF3F9);
+            }
+        } else {
+            any = 1;
+            if (OdaTex2[((w >> 21) & 0x3FF) * 2] != 0) {
+                xlu = 1;
+            } else {
+                opq = 1;
+            }
+        }
+    }
+    gDPWord(g++, 0xE7000000, 0);
+    if (any == 0) {
+        { Gfx *w_ = g; asm("":"=r"(w_):"0"(w_)); gDPWord(w_, 0xFB000000, -1); }
+    } else {
+        gDPWord(g++, 0xBA001301, 0);
+        gDPWord(g++, 0xB9000201, 4);
+        gDPWord(g++, 0xFB000000, -1);
+        pass = opq ^ 1;
+        last = xlu;
+        v = OdaView;
+        v.m[3][2] = -v.m[3][2];
+        ((void (*)(OdaM *, OdaM *, OdaM *))mtxf_mul)(&v, &OdaProj, &v);
+        for (; pass <= last; pass++) {
+            if (pass == 0) {
+                gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
+                gDPWord(g++, 0xB900031D, 0x504AD8);
+            }
+            for (i = 0; i < ODA_N; i++) {
+                u32 w;
+                e = (OdaE *)(ODA_LV + 0xC84 + i * 0xA8);
+                w = *(u32 *)e;
+                if ((w & 3) == 1 && ((pass == 0 && OdaTex2[((w >> 21) & 0x3FF) * 2] == 0) ||
+                                     (pass == 1 && OdaTex2[((w >> 21) & 0x3FF) * 2] != 0))) {
+                    u8 *t;
+                    s32 vis;
+                    u32 sp = (*(u32 *)e << 1) >> 22;
+                    t = OdaTI + (OdaTex[sp * 2] & 0x3FF) * 0xC;
+                    vis = 1;
+                    if (t != NULL && *(s32 *)(t + 4) != 0) {
+                        u16 s;
+                        f32 w;
+                        s = t[9] * 2;
+                        s = s * e->frame;
+                        m = e->m;
+                        p[0] = m.m[3][0];
+                        p[1] = m.m[3][1];
+                        p[2] = m.m[3][2];
+                        ODA_MUL8(p[0]);
+                        ODA_MUL8(p[1]);
+                        ODA_MUL8(p[2]);
+                        w = p[0] * v.m[0][3] + p[1] * v.m[1][3] + p[2] * v.m[2][3] + v.m[3][3];
+                        if ((w > 0.1f) | (w < -0.1f)) {
+                            f32 z;
+                            sx = (p[0] * v.m[0][0] + p[1] * v.m[1][0] + p[2] * v.m[2][0] + v.m[3][0]);
+                            z = (p[0] * v.m[0][2] + p[1] * v.m[1][2] + p[2] * v.m[2][2] + v.m[3][2]);
+                            sy = (p[0] * v.m[0][1] + p[1] * v.m[1][1] + p[2] * v.m[2][1] + v.m[3][1]);
+                            w = 1.0f / w;
+                            sx = sx * w;
+                            z = z * w;
+                            sy = sy * w;
+                            if ((z > 0.01f) & (z < 1.0f)) {
+                                f32 r;
+                                if (D_800AF146 != 0) {
+                                    ODA_PROJ(OdaVp1);
+                                } else {
+                                    ODA_PROJ(OdaVp0);
+                                }
+                                if (r < 2000.0f && r + p[0] > 0.0f && p[0] - r < (f32)D_800AF142 && p[1] + r > 0.0f &&
+                                    ((p[1] - r < (f32)D_800AF144) & (r >= 1.0f))) {
+                                    area = area + r * r;
+                                    if (area > 40000) {
+                                        area = area - r * r;
+                                    } else {
+                                        s32 x0, x1, y0, y1;
+                                        f32 sc; s32 w9;
+                                        vis = 0;
+                                        ODA_ALPHA(e);
+                                        if (cur != a) {
+                                            if (pass == 0) {
+                                                gDPWord(g++, 0xFB000000, a | ~0xFF);
+                                            }
+                                            cur = a;
+                                        }
+                                        { register f32 q0 asm("$f0");register f32 q1 asm("$f2"); q1 = p[1]; q0 = q1 - r; q1 = q1 + r; y0 = q0; y0 *= 4; asm(""); { s32 h = D_800AF142; register f32 d asm("$f4");register f32 q asm("$f0");register f32 a0 asm("$f6");register f32 a1 asm("$f4"); d = p[0]; y1 = q1; asm("":"=r"(h):"0"(h),"r"(y1)); q = (f32)h - d; y1 *= 4; a0 = q - r; a1 = q + r; w9 = t[9] * 2; p[0] = q; x0 = a0; x0 *= 4;  x1 = a1; x1 *= 4; } }
+                                        sc = ((f32)w9 * 0.5f) / r;
+                                        if (pass == 0) {
+asm(""::"r"(x0),"r"(x1));
+                                            gDPWord(g++, 0xEE000000, (u32)(z * 32736.0f) << 16);
+                                            gDPLoadTextureTile(g++, *(s32 *)(t + 4) - 0x80000000, G_IM_FMT_RGBA,
+                                                               G_IM_SIZ_16b, (t[8] << 1), 0, s, 0, s + (t[9] << 1) - 1,
+                                                               (t[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                                            gSPScisTextureRectangle(g++, x0, y0, x1, y1, 0, ((s << 5) - 0x10) & 0xFFFF,
+                                                                    ((t[9] << 6) - 0x30) & 0xFFFF, sc * 1024.0f, -sc * 1024.0f);
+                                        } else {
+                                            ((void (*)(s16, u16, s32, s32, s32, s32, f32, f32, u8))particle_add_sprite)(sp, s, x0, x1, y0, y1, sc, z, a);
+goto spr_done;
+                                        }
+spr_done:;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (vis == 1 && ({ u32 cu = (*(u32 *)e >> 18) & 1; cu; }) == 1) {
+                        e->culled = 1;
+                    }
+                }
+            }
+        }
+        { Gfx *x_ = g++; register Gfx *y_ asm("$5"); y_ = g; asm("":"=r"(y_):"0"(y_)); gDPWord(x_, 0xFB000000, -1); gDPWord(y_, 0xBA001301, 0x80000); }
+    }
+    g++;
+    *arg0 = g;
+}
 
 typedef struct {
     f32 m[4][4];
