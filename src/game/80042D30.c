@@ -1444,7 +1444,105 @@ u8 alpha;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80042D30", hud_draw_sprite);
+#define STR2(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy, ds2)                                 \
+    {                                                                                                        \
+        Gfx *_g = (Gfx *)(pkt);                                                                              \
+        _g->words.w0 = (_SHIFTL(G_TEXRECT, 24, 8) | _SHIFTL(GBI_MAX((s16)(xh), 0), 12, 12) |                 \
+                        _SHIFTL(GBI_MAX((s16)(yh), 0), 0, 12));                                              \
+        _g->words.w1 = (_SHIFTL((tile), 24, 3) | _SHIFTL(GBI_MAX((s16)(xl), 0), 12, 12) |                    \
+                        _SHIFTL(GBI_MAX((s16)(yl), 0), 0, 12));                                              \
+        gImmp1(pkt, G_RDPHALF_1,                                                                             \
+               (_SHIFTL(((s) - (((s16)(xl) < 0)                                                              \
+                                    ? (((s16)(dsdx) < 0) ? (GBI_MAX((((s16)(xl) * (s16)(dsdx)) >> 7), 0))    \
+                                                         : (GBI_MIN((((s16)(xl) * (s16)(dsdx)) >> 7), 0)))   \
+                                    : 0)),                                                                   \
+                        16, 16) |                                                                            \
+                _SHIFTL(((t) - (((yl) < 0) ? (((s16)(dtdy) < 0) ? (GBI_MAX((((s16)(yl) * (s16)(dtdy)) >> 7), 0)) \
+                                                                : (GBI_MIN((((s16)(yl) * (s16)(dtdy)) >> 7), 0))) \
+                                           : 0)),                                                            \
+                        0, 16)));                                                                            \
+        gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((ds2), 16, 16) | _SHIFTL((dtdy), 0, 16)));                         \
+    }
+void hud_draw_sprite(Gfx **gp, s32 x, s32 y, s32 id_, f32 scale, s32 frame) {
+    Gfx *g;
+    u8 *a;
+    u8 *m;
+    s32 x4, y4, x2, y2;
+    u16 uls;
+    u32 d;
+    u32 d2;
+    s32 dx;
+    s32 dy;
+    s32 fr;
+    s32 id;
+
+    g = *gp;
+    asm("":"=r"(id):"0"(id_));
+    a = asset_load_persistent((u16)id, 0);
+    fr = frame; asm("":"=r"(fr):"0"(fr));
+    if (a != NULL && *(s32 *)(a + 4) != 0) {
+        if (x & 0x8000) {
+            x -= 0x8000;
+            {
+                register f32 f asm("$f2"); f = (f32)(s32)(f32)((s16)frame == -1 ? a[8] : a[9]); f = f * scale;
+                x = (f32)x - f;
+            }
+        }
+        x4 = x * 4;
+        y4 = y * 4;
+        x2 = x4 + (u16)(u32)((f32)(((s16)fr == -1 ? a[8] : a[9]) * 2) * scale) * 4;
+        y2 = y4 + (u16)(u32)((f32)((a[9] << 1)) * scale) * 4;
+        if (D_800AF146 != 0) {
+            x4 *= 2;
+            y4 *= 2;
+            x2 *= 2;
+            y2 *= 2;
+            scale *= 2.0f;
+        }
+        if (a[0xA] & 1) {
+            gDPWord(g++, 0xBA001402, 0x100000);
+            gDPWord(g++, 0xFC12ABFF, 0xFFFFFE38);
+            if ((s16)fr == -1) {
+                gDPLoadMultiBlock(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1),
+                                  (a[9] << 1), 0, 0, 0, 0, 0, 0, 0);
+            } else {
+                uls = (s16)fr * ((a[9] << 1));
+                gDPLoadMultiTile(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, uls,
+                                 0, uls + (a[9] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+            }
+            m = ((void *(*)(u16))asset_load_temp)(id + 1);
+            d = (1.0f / scale) * 1024.0f;
+            asm("":"=r"(dx):"0"(d));
+            dy = -d;
+            if ((s16)fr == -1) {
+                gDPLoadMultiBlock_4b(g++, *(s32 *)(m + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, (m[8] << 1), (m[9] << 1), 0, 0,
+                                     0, 0, 0, 0, 0);
+                gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0, (a[9] << 6) - 0x20, dx, dy);
+            } else {
+                gDPLoadMultiTile_4b(g++, *(s32 *)(m + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, (m[8] << 1), 0, uls, 0,
+                                    uls + (m[9] << 1) - 1, (m[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                STR2(g++, x4, y4, x2, y2, 0, ((uls << 5) - 0x10) & 0xFFFF, (a[9] << 6) - 0x20, d, dy, dx);
+            }
+            gDPWord(g++, 0xBA001402, 0);
+            gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
+        } else {
+            d2 = (1.0f / scale) * 1024.0f;
+            asm("":"=r"(dx):"0"(d2));
+            dy = -d2;
+            if ((s16)fr == -1) {
+                gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, 0, 0,
+                                   (a[8] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                STR2(g++, x4, y4, x2, y2, 0, 0, (a[9] << 6) - 0x20, d2, dy, dx);
+            } else {
+                uls = (s16)fr * ((a[9] << 1));
+                gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, uls, 0,
+                                   uls + (a[9] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                STR2(g++, x4, y4, x2, y2, 0, ((uls << 5) - 0x10) & 0xFFFF, (a[9] << 6) - 0x20, d2, dy, dx);
+            }
+        }
+        *gp = g;
+    }
+}
 
 inline s16 *hud_alloc(s32 arg0, s16 base, s32 n) {
     s16 *buf = heap_reserve(n * 2);
