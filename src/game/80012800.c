@@ -823,7 +823,123 @@ s32 backdrop_load(s32 idx) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", backdrop_draw_layer);
+#define BDL ((u8 *)bdl_cur)
+#define BDL_W (*(s32 *)(BDL + 0x28))
+#define BDL_H (*(s32 *)(BDL + 0x30))
+void backdrop_draw_layer(GfxW **gp, s32 x, s32 y, u8 flag) {
+    s32 pad[2];
+    GfxW *g = *gp;
+    s32 sx;
+    s32 sy;
+    s32 col;
+    s32 ty;
+    s32 sx0;
+    s32 col0;
+    register s32 oy asm("$2");
+    u16 total;
+    u8 t;
+
+    if (bdl_cur == NULL) {
+        return;
+    }
+    total = BDL_W * *(u16 *)(BDL + 4);
+    while (x < 0) {
+        x += (u16)total;
+    }
+    x %= (u16)total;
+    asm volatile("");
+    {
+    register s32 h asm("$7") = BDL_H; register s32 ny asm("$2"); register s32 r asm("$8"); register s32 r1 asm("$3"); s32 rx;
+    ty = y / h;
+    r = y % h;
+    asm volatile("");
+    col = x / BDL_W;
+    r1 = x % BDL_W;
+    asm volatile("");
+    ty -= (u32)y >> 31;
+    rx = r1;
+    if (ty < 0) {
+        ny = -y; r1 = ny % h; oy = h - r1;
+    } else {
+        asm volatile("");
+        oy = r;
+    }
+    sy = -oy;
+    GW(g++, 0xBA001301, 0);
+    sx = -rx;
+    }
+    if (flag) {
+        GW(g++, 0xBA001301, 0);
+        GW(g++, 0xB9000201, 4);
+        GW(g++, 0xFC12D225, 0xFFA7FFFF);
+        GW(g++, 0xB900031D, 0x504AD8);
+        GW(g++, 0xEE000000, 0x320000);
+        GW(g++, 0xFB000000, -1);
+    }
+    sx0 = sx;
+    col0 = col;
+    if (sy < D_800AF144) {
+    s32 fl; u32 kba; u32 k30; u32 kf7; u32 kf6;
+    fl = flag;  kba = 0xBA001402;  k30 = 0x300000;  kf7 = 0xF7000000;  kf6 = 0xF6000000; 
+    do {
+        if (sx < D_800AF142) {
+        s32 nf; register s32 m1 asm("$21"); register s32 m2 asm("$20");
+        m1 = ~sy; m1 >>= 31; asm("":"=r"(sy):"0"(sy)); m2 = ~sy; m2 >>= 31;
+        nf = fl == 0;
+        do {
+            u8 *bb;
+            if (ty < 0 || ty >= *(u16 *)((bb = BDL) + 6)) {
+if (!fl) {
+ register s32 x0 asm("$9"); register s32 y0 asm("$10"); register GfxW *gg asm("$6"); register s32 H asm("$4"); register s32 W asm("$5"); register s32 x1 asm("$5"); register s32 y1 asm("$7"); register s32 c asm("$8"); register s32 m asm("$3"); register u8 *q asm("$2");
+ m = ~sx; q = BDL; gg = g; m >>= 31; x0 = sx & m;  H = *(s32 *)(q + 0x30); W = *(s32 *)(q + 0x28); y1 = sy + H;
+ {register s32 lx asm("$4"); lx = D_800AF142; c = *(u16 *)(q + 0x22); x1 = sx + W; y0 = sy & m1; if (lx < x1) x1 = lx; }
+ {register s32 ly asm("$3"); ly = D_800AF144; if (ly < y1) y1 = ly; }
+ { register GfxW *a_ asm("$2"); register GfxW *b_ asm("$3"); register GfxW *d_ asm("$4");
+ a_ = gg; asm("":"=r"(a_):"0"(a_)); gg++; b_ = gg; asm("":"=r"(b_):"0"(b_)); gg++; d_ = gg; asm("":"=r"(d_):"0"(d_)); gg++;
+ a_->w0 = kba; a_->w1 = k30;
+ { register u32 C asm("$2"); C = c << 16; C |= c; b_->w0 = kf7; b_->w1 = C; } }
+ { register s32 P asm("$3"); register s32 Q asm("$2"); register GfxW *e_ asm("$4"); asm volatile("");
+ P = x1 - 1; P &= 0x3FF; P <<= 14;  Q = y1 - 1; Q &= 0x3FF; Q <<= 2; Q |= kf6; P |= Q; e_->w0 = P;
+ P = x0 & 0x3FF; P <<= 14; Q = y0 & 0x3FF; Q <<= 2; P |= Q; e_->w1 = P; g = gg; }
+}
+            } else {
+                register s32 t asm("$4");
+                t = *(bb + (col + ty * *(u16 *)(bb + 4)) + 0xA); asm("":"=r"(t):"0"(t));
+                if (t == 0) {
+if (!fl) {
+ register s32 x0 asm("$9"); register s32 y0 asm("$10"); register GfxW *gg asm("$6"); register s32 H asm("$3"); register s32 W asm("$4"); register s32 x1 asm("$7"); register s32 y1 asm("$8"); register s32 c asm("$5"); register s32 m asm("$2"); register u8 *q asm("$5");
+ q = bb; m = ~sx; gg = g; H = *(s32 *)(q + 0x30); W = *(s32 *)(q + 0x28); m >>= 31;
+ {register s32 lx asm("$3"); c = *(u16 *)(q + 0x22); x0 = sx & m; y1 = sy + H;  lx = D_800AF142; x1 = sx + W; y0 = sy & m2; if (lx < x1) x1 = lx; }
+ {register s32 ly asm("$3"); ly = D_800AF144; if (ly < y1) y1 = ly; }
+ { register GfxW *a_ asm("$2"); register GfxW *b_ asm("$3"); register GfxW *d_ asm("$4");
+ a_ = gg; asm("":"=r"(a_):"0"(a_)); gg++; b_ = gg; asm("":"=r"(b_):"0"(b_)); gg++; d_ = gg; asm("":"=r"(d_):"0"(d_)); gg++;
+ a_->w0 = kba; a_->w1 = k30;
+ { register u32 C asm("$2"); C = c << 16; C |= c; b_->w0 = kf7; b_->w1 = C; } }
+ { register s32 P asm("$3"); register s32 Q asm("$2"); register GfxW *e_ asm("$4"); asm volatile("");
+ P = x1 - 1; P &= 0x3FF; P <<= 14;  Q = y1 - 1; Q &= 0x3FF; Q <<= 2; Q |= kf6; P |= Q; e_->w0 = P;
+ P = x0 & 0x3FF; P <<= 14; Q = y0 & 0x3FF; Q <<= 2; P |= Q; e_->w1 = P; g = gg; }
+}
+                } else {
+                    if (!fl) {
+                        GW(g++, kba, 0x200000);
+                    }
+                    { register GfxW *w asm("$3"); register u8 *cb asm("$5"); register s32 a2_ asm("$6"); register s32 a3_ asm("$7"); register GfxW **a0_ asm("$4"); register s32 k asm("$2");
+                    w = g;  cb = BDL; a2_ = sx;  g = w + 1; w->w0 = 0xE7000000; asm volatile(""); k = t * 4; cb = cb + k; asm volatile(""); w->w1 = 0;  { register s32 *sp asm("$29"); sp[4] = nf; asm volatile(""); cb = *(u8 **)(cb + 0x30); a3_ = sy; a0_ = &g; ((void (*)(GfxW **, void *, s32, s32))backdrop_draw_tile)(a0_, cb, a2_, a3_); }}
+                }
+            }
+            sx += BDL_W; col = (col + 1) % *(u16 *)(BDL + 4);
+        } while (sx < D_800AF142);
+        }
+        sx = sx0;
+        sy += BDL_H; ty++; col = col0;
+    } while (sy < D_800AF144);
+    }
+    GW(g++, 0xBA001301, 0x80000);
+    if (flag) {
+        GW(g++, 0xB9000201, 0);
+    }
+    *gp = g;
+}
 
 s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     GfxW *g;
