@@ -1052,7 +1052,156 @@ void player_state_clear(void) {
     psc_pl->x350 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800849B0", level_start);
+typedef struct { s32 w[16]; } LsM;
+typedef struct { u16 *ids; u8 p4[0x64]; } LsLvl;
+extern LsLvl ls_lvl[] __asm__("D_800A8A00");
+extern LsM ls_cam_src __asm__("D_800AF1C0");
+extern LsM ls_cam_dst __asm__("D_800E9C10");
+#define LSF(T, p, o) (((struct { u8 pad[o]; T f; } *)(p))->f)
+typedef struct { u8 p[0x104]; struct { s32 x; s32 w; u8 y; u8 q[15]; } a[13]; } LsS;
+void level_start(void) {
+    f32 v[3];
+    u32 i;
+    s32 j;
+    u8 *e;
+    u8 *o;
+    u16 t;
+    s32 n;
+    s32 dst;
+
+    rumble_update();
+    sfx_stop_all(&D_800D3720, 0);
+    obj_list_clear(&D_800E9D90);
+    LSF(s32, LLP, 0x450) = ((s32 (*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
+    memset((s32 *)(LLP + 0x424), 0, 0xC);
+    memset((s32 *)(LLP + 0x430), 0, 0xC);
+    { u8 *q = LLP;
+    LSF(u8, q, 0xC0) = 0;
+    LSF(s16, q, 0x43C) = 0;
+    LSF(s16, q, 0x43E) = 0; }
+    { u8 *q = LLP;
+    LSF(u8, q, 0x2F4) &= 0xFC;
+    LSF(s32, q, 0x320) = 0; }
+    { u8 *l = LLL;
+    LSF(s16, l, 0x17C) = 0;
+    LSF(s16, l, 0x18C) = 0;
+    LSF(s32, l, 0x23C) = 0;
+    LSF(s32, l, 0x250) = 0;
+    for (i = 0; i < LSF(u16, l, 8); i++) {
+        if (*(u8 **)(LSF(u8 *, l, 0xC) + i * 0xD0 + 0x1C) != NULL) {
+            *(s16 *)(*(u8 **)(LSF(u8 *, l, 0xC) + i * 0xD0 + 0x1C) + 8) = 0;
+            *(s16 *)(*(u8 **)(LSF(u8 *, l, 0xC) + i * 0xD0 + 0x1C) + 0xA) = 0;
+            *(s16 *)(*(u8 **)(LSF(u8 *, l, 0xC) + i * 0xD0 + 0x1C) + 0xC) = 0;
+        }
+    }
+    }
+    for (i = 0; i < LSF(u32, LLL, 0x16C); i++) {
+        e = *(u8 **)((LSF(u8 **, LLL, 0x170))[i] + 0x10);
+        LSF(u8, e, 0xD2) = 0;
+        LSF(u8, e, 0xCF) = 0;
+        LSF(s16, e, 0xCA) = -1;
+        LSF(f32, e, 0x90) = LSF(f32, e, 0x80) = LSF(f32, e, 0x8C) = 0.0f;
+        v[0] = LSF(f32, e, 0x70);
+        v[1] = LSF(f32, e, 0x74);
+        v[2] = LSF(f32, e, 0x78);
+        levobj_get_level_entry(LLL, (s32)(LSF(u8 **, LLL, 0x170))[i], v);
+        { u8 *d = (LSF(u8 **, LLL, 0x170))[i];
+        *(LsM *)e = *(LsM *)(e + 0x40);
+        *(LsM *)(d + 0x70) = *(LsM *)e; }
+    }
+    LSF(s32, LLL, 0x260) = 0;
+    LSF(s32, LLL, 0x268) = 0;
+    LSF(s32, LLP, 0x2F0) = 0;
+    LSF(s32, LLP, 0xF4) = 0;
+    LSF(s32, LLP, 0x318) = 0;
+    LSF(s16, LLP, 0x286) = 0;
+    LSF(u8, LLP, 0x28A) = 0;
+    LSF(s32, LLP, 0x2DC) = 0;
+    LSF(s32, LLP, 0x2D8) = 0;
+    LSF(s32, LLP, 0x2D4) = 0;
+    LSF(u8, LLP, 0x455) = 0;
+    LSF(s32, LLP, 0x338) = 0;
+    LSF(s16, LLP, 0x2A6) = 0;
+    LSF(u8, LLP, 0x34C) = 0;
+    LSF(u8, LLP, 0x2F4) &= 0xFC;
+    LSF(s32, LLP, 0x350) = 0;
+    LSF(f32, LLP, 0x38) = LSF(f32, LLL, 0x2F4);
+    LSF(f32, LLP, 0x30) = LSF(f32, LLL, 0x2EC);
+    LSF(f32, LLP, 0x34) = LSF(f32, LLL, 0x2F0);
+    LSF(f32, LLP, 0x2A8) = LSF(f32, LLL, 0x2F8);
+    LSF(f32, LLP, 0x2AC) = LSF(f32, LLL, 0x2FC);
+    LSF(f32, LLP, 0x2B0) = LSF(f32, LLL, 0x300);
+    if (D_800AF15D != 0) {
+        *(f32 *)(LLP + 0x30) = D_800E0234;
+        *(f32 *)(LLP + 0x34) = D_800E0238;
+        *(f32 *)(LLP + 0x38) = D_800E023C;
+        checkpoint_set(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
+        if (0) {
+            checkpoint_set(&D_800E8430, "", 0, 0, 0);
+        }
+    }
+    ls_cam_dst = ls_cam_src;
+    D_800E9C24 = 0.8704f;
+    D_800E9C28 = -0.4923f;
+    D_800E9C34 = 0.4923f;
+    D_800E9C38 = 0.8704f;
+    player_spawn_at(D_800E03D0);
+    player_clear_powerups(LLP, 0x64);
+    D_800E85A2 = 0;
+    D_800E85A0 = 0;
+    D_800E859E = 0;
+    LSF(s32, LLP, 0x314) = 0;
+    player_reset_lives(LLP);
+    for (j = 0; j < 13; j++) {
+        ((LsS *)LLP)->a[j].x = 0;
+        ((LsS *)LLP)->a[j].y = 1;
+    }
+    LSF(s32, LLP, 0x104) = 0xFA;
+    for (i = 0; i < LSF(u16, LLL, 8); i++) {
+        o = LSF(u8 *, LLL, 0xC) + i * 0xD0;
+        if (*(u16 **)(o + 0x1C) != NULL) {
+            if (**(u16 **)(o + 0x1C) == 0xB) {
+                LSF(u16, o, 0xC8) |= 3;
+            }
+            t = **(u16 **)(o + 0x1C);
+            if (t == 0x15 || t == 0x2C || t == 0x1C || t == 0x1E || t == 0x31 || t == 0x4E || t == 0x34 || t == 1) {
+                LSF(u16, o, 0xC8) |= 7;
+                t = **(u16 **)(o + 0x1C);
+                if (t == 0x31 || t == 0x4E) {
+                    (*(s16 **)(o + 0x1C))[3] = 0;
+                    n = **(u16 **)(o + 8) & 0x3FF;
+                    dst = LSF(s32, o, 0x18);
+                    memcpy(dst,
+                           *(s32 *)(*(u8 **)((u8 *)((void *(*)(u16))model_table_lookup)(ls_lvl[LSF(u16, LLL, 0x168)].ids[LSF(u16, o, 0xCA) * 9]) + 0xC) + 0xC),
+                           n * 16);
+                }
+            }
+        }
+    }
+    for (i = 0; i < LSF(u32, LLL, 0x104); i++) {
+        *(s16 *)(LSF(u8 *, LLL, 0x108) + i * 0xC0 + 0xAA) = 0xB;
+        {
+        u8 *e2 = LSF(u8 *, LLL, 0x108) + i * 0xC0;
+        u8 *o2 = *(u8 **)e2;
+        obj_hit_flash((void **)e2, LSF(s32, o2, 0x70), LSF(s32, o2, 0x78), LLL + 0x14, LLL);
+        }
+    }
+    for (i = 0; i < LSF(u32, LLL, 0x104); i++) {
+        *(s16 *)(LSF(u8 *, LLL, 0x108) + i * 0xC0 + 0xAA) = 0xB;
+    }
+    LSF(s16, LLL, 0x270) = 0;
+    for (i = 0x88; i < LSF(u16, LLL, 0x174); i++) {
+        trigger_fire(LLL + 0x174, i, 0, LLL);
+        trigger_fire(LLL + 0x174, i, (LSF(u8 *, LLL, 0x178))[i * 8 + 1], LLL);
+    }
+    levobj_init_all(LLL);
+    ((void (*)(f32, s32))music_fade_in)(1.0f, 0);
+    ((void (*)(f32, s32))music_fade_out)(1.0f, 0);
+    ((void (*)(f32))music_set_track)(1.0f);
+    music_update();
+    sfx_reset_fx(0);
+    timer_stop();
+}
 
 // clang-format off
 __asm__(
