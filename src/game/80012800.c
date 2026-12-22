@@ -5139,4 +5139,294 @@ void npc_talk_update(u8 *l) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80012800", flyer_ai_update);
+typedef struct {
+    f32 x, y, z;
+} FauV;
+#define F(off, t) (*(t *)((u8 *)o + (off)))
+#define FSPD ((f32) * (u16 *)(d + 2) / 128.0f)
+#define FSET(s) ((void (*)(void *, s32))ai_set_state)(o, s)
+#define FFRM(v) ((void (*)(void *, f32))char_anim_get_frame)(e, v)
+#define FSPEED(v) ((void (*)(f32, void *))char_anim_get_speed)(v, e)
+#define FTURN(v) ((void (*)(void *, f32))ai_turn_to_target)(o, v)
+#define FDIST() ((f32 (*)(void *))ai_dist_to_target)(o)
+#define FPLAY(n) char_anim_play(n, (f32 *)e)
+u8 flyer_ai_update(u8 **o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
+    s32 a1 = id;
+    s32 a3 = frame;
+    u8 *d = data;
+    u8 *e;
+    s32 go;
+    u8 nb;
+    u8 see;
+    u8 bl;
+    u8 mv;
+    u8 first;
+    s32 cnt;
+    u16 dig;
+    s32 sv;
+    u8 hit;
+    s32 x;
+    s32 t;
+    u8 *pl;
+
+    go = 0;
+    bl = 0;
+    first = 0;
+    nb = a5;
+    e = *o;
+    if (F(0xAA, u16) == 6 && (u32)(*(s32 *)(d + 0x24) + 0x6E) < *(u32 *)((u8 *)D_800AF154 + 0x250)) {
+        *(u16 *)(e + 0x128) = 0;
+        F(0x98, u8) = 0;
+        return bl;
+    }
+    if (F(0x98, u8) != 0) {
+        return bl;
+    }
+    if (*(u16 *)(e + 0x13A) == 2 && F(0x9A, u16) != 0x4E) {
+        bl = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 1, 0);
+    } else {
+        bl = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
+    }
+    mv = ai_move_step((f32 *)e, 1);
+    if (mv && F(0xAA, u16) != 11) {
+        return bl;
+    }
+    if (*(u16 *)(e + 0x13A) != 3) {
+        ((void (*)(void *))ai_attack_update)(e);
+    }
+    ((void (*)(void *))char_anim_align)(e);
+    if (!mv) {
+        enemy_collide_move(*o, (s32)D_800AF148, (s32)D_800AF154, 0);
+    }
+    see = ((s32 (*)(void *, void *))ai_can_see_obj)(e, D_800AF148);
+    switch (F(0xAA, u16)) {
+    case 11:
+        F(0xAC, u16) = 0;
+        F(0xAE, u16) = 0;
+        F(0xB0, u16) = 0;
+        F(0xB2, u16) = 0;
+        F(0xB4, u16) = 0;
+        F(0xB6, u16) = 0;
+        ((f32 *)*o)[0xA4 / 4] = FSPD;
+        pl = (u8 *)D_800AF148;
+        *(u16 *)(*o + 0x128) = *(u16 *)d;
+        if (pl[0x5B0] != 0) {
+            *(u16 *)(*o + 0x128) *= 2;
+        }
+        *(f32 *)(*o + 0x12C) = 1.0f;
+        (*o)[0x12A] = 0;
+        *(u16 *)(*o + 0x13C) = 0;
+        F(0x98, u8) = 0;
+        (*o)[0x138] = 0xFF;
+        *(f32 *)(*o + 0x80) = -F(0x24, f32);
+        *(f32 *)(*o + 0x84) = -F(0x28, f32);
+        *(f32 *)(*o + 0x88) = -F(0x2C, f32);
+        F(0xA8, u16) = 3;
+        memset(*o + 0xB0, 0, 0xC);
+        if (F(0x90, s32) == 0) {
+            *(Ea20M *)(*o + 0x40) = F(4, Ea20M);
+        }
+        *(FauV *)(*o + 0xBC) = F(0x34, FauV);
+        char_anim_play(2, (f32 *)*o);
+        FSET(0);
+        if (d[0x16] == 0) {
+            ((void (*)(void *, void *, void *))ai_path_get_point)(o, *(void **)(d + 0xC), (u8 *)o + 0xAE);
+        } else {
+            F(0x9C, f32) = *(f32 *)(*o + 0x70);
+            F(0xA0, f32) = *(f32 *)(*o + 0x74);
+            F(0xA4, f32) = *(f32 *)(*o + 0x78);
+        }
+        if (num_get_digit(*(u16 *)(d + 0x18), 5, 0)) {
+            F(0xB2, u16) = 1;
+            F(0xB4, u16) = 0;
+        } else {
+            F(0xB2, u16) = 0;
+        }
+        FSET(0x11);
+        d[0x1E] = 0;
+        *(s32 *)(d + 0x24) = 0;
+        d[0x1F] = d[0x16];
+        break;
+    case 17:
+        if (d[0x1F] != 0) {
+            FPLAY(1);
+            FFRM(0.0f);
+            go = 1;
+        } else {
+            FPLAY(2);
+            if (F(0x9A, u16) == 0x4E) {
+                if (*(u16 *)(e + 0x13A) == 2 && (u32)(*(u16 *)(e + 0x13C) - 4) < 2) {
+                    FFRM(FSPD * 3.0f);
+                } else {
+                    FFRM(0.0f);
+                }
+            } else {
+                FSPEED(FSPD);
+            }
+        }
+        FTURN(1.0f);
+        if (FDIST() < 10.0f) {
+            go = 1;
+        }
+        break;
+    case 20:
+        if (*(u16 *)(e + 0x13A) != 3 || e[0x134] != 0) {
+            FPLAY(2);
+        }
+        FSPEED(FSPD);
+        FTURN(1.0f);
+        if (FDIST() < 10.0f) {
+            go = 1;
+        }
+        if (F(0xB6, u16) != 0 && --F(0xB6, u16) == 0) {
+            FPLAY(3);
+        }
+        break;
+    case 10:
+        FPLAY(4);
+        FFRM(0.0f);
+        if (*(u16 *)(d + 0x1C) != 0) {
+            (*(u16 *)(d + 0x1C))--;
+        }
+        if (*(u16 *)(e + 0x13C) == a4 + 1 && *(u16 *)(d + 0x1C) != 0) {
+            *(u16 *)(e + 0x13C) = (u8)a3;
+        }
+        if (e[0x134] != 0) {
+            go = 1;
+        }
+        break;
+    case 4:
+        FPLAY(3);
+        FFRM(0.0f);
+        ((void (*)(void *))ai_target_player)(o);
+        FTURN(0.2f);
+        if ((bl != 0) & (nb == 0)) {
+            if (((u8 *)D_800AF148)[0x2F4] & 3) {
+                hit = ((s32 (*)(void *, u16, f32))ai_check_hit_player_sphere)(e, a1, 0.0f);
+            } else {
+                hit = ((s32 (*)(void *, u16))ai_check_hit_player)(e, a1);
+            }
+            if (hit) {
+                ((void (*)(void *, s32))ai_play_sfx)(e, 0);
+            }
+        }
+        if (e[0x134] != 0) {
+            go = 1;
+        }
+        break;
+    case 7:
+        FPLAY(1);
+        FSPEED(0.0f);
+        if (*(u16 *)(d + 0x1C) == 0 || --*(u16 *)(d + 0x1C) == 0) {
+            go = 1;
+        }
+        break;
+    case 6:
+        if (F(0x9A, u16) != 0x1F || (*(u8 **)((u8 *)o + 0xB8))[0x22] == 0) {
+            ((void (*)(void *))ai_spawn_drop)(*(void **)(*(u8 **)(e + 0x130) + 0xB8));
+        }
+        FPLAY(6);
+        FFRM(0.0f);
+        if (e[0x134] != 0) {
+            *(u16 *)(e + 0x128) = 0;
+            FSET(0x13);
+            F(0x99, u8) = 1;
+            F(0x98, u8) = 1;
+            (*o)[0x12A] = 1;
+            {u8 *an = *(u8 **)(e + 0xD8); an += *(u16 *)(e + 0x13A) * 0x124; *(u16 *)(e + 0x13C) = *(u16 *)(an + 0x11C) - 1;}
+            ((void (*)(void *))enemy_death)(o);
+        }
+        return bl;
+    case 8:
+        FPLAY(5);
+        FSPEED(0.0f);
+        if (bl && e[0x134] != 0) {
+            *(u16 *)(e + 0x13C) = 0x13;
+        }
+        if (F(0xB6, u16)++ == *(u16 *)(d + 0x14)) {
+            FPLAY(2);
+            go = 1;
+        }
+        break;
+    }
+    if (d[0x1E] != see && F(0xAA, u16) != 8) {
+        go = 1;
+        F(0xB4, u16) = 10;
+        first = 1;
+    }
+    cnt = 2;
+    t = 1;
+    while (go && t) {
+        {
+            if (see) {
+                dig = *(u16 *)(d + 0x1A);
+            } else {
+                dig = *(u16 *)(d + 0x18);
+            }
+            F(0xB2, u16) = num_get_digit(dig, 5, ++F(0xB4, u16));
+            if (F(0xB2, u16) == 0) {
+                F(0xB4, u16) = 0;
+                F(0xB2, u16) = num_get_digit(dig, 5, 0);
+            }
+            if (nb && F(0xB2, u16) == 3) {
+                F(0xB2, u16) = 5;
+            }
+            switch (F(0xB2, u16)) {
+            case 1:
+            case 5:
+                go = 0;
+                if (see) {
+                    if (first) {
+                        ((void (*)(void *, void *, void *))ai_path_get_point)(o, *(void **)(d + 0x10), (u8 *)o + 0xB0);
+                    } else {
+                        { register void *q asm("a1") = *(void **)(d + 16); register void *p asm("a2") = (u8 *)o + 176; sv = F(176,u16); ((void (*)(void *, void *, void *, s32))ai_path_advance)(o, q, p, 1); }
+                        if (*(u8 **)(d + 0x10) != NULL && *(u8 **)(*(u8 **)(d + 0x10) + 0x10) != NULL &&
+                            (*(u8 **)(*(u8 **)(d + 0x10) + 0x10))[0xD0] == 2 && (F(0xB0, u16) & 0x8000)) {
+                            go = 1;
+                            F(0xB0, u16) = sv;
+                            d[0x1F] = 1;
+                        }
+                    }
+                } else if (first) {
+                    ((void (*)(void *, void *, void *))ai_path_get_point)(o, *(void **)(d + 0xC), (u8 *)o + 0xAE);
+                } else {
+                    { register void *q asm("a1") = *(void **)(d + 12); register void *p asm("a2") = (u8 *)o + 174; sv = F(174,u16); ((void (*)(void *, void *, void *, s32))ai_path_advance)(o, q, p, 1); }
+                    if (*(u8 **)(d + 0xC) != NULL && *(u8 **)(*(u8 **)(d + 0xC) + 0x10) != NULL &&
+                        (*(u8 **)(*(u8 **)(d + 0xC) + 0x10))[0xD0] == 2 && (F(0xAE, u16) & 0x8000)) {
+                        go = 1;
+                        F(0xAE, u16) = sv;
+                        d[0x1F] = 1;
+                    }
+                }
+                if (F(0xB2, u16) == 1) {
+                    FSET(0x11);
+                } else {
+                    FSET(0x14);
+                    F(0xB6, u16) = (rand_byte() & 0xF) + 0xF;
+                }
+                FPLAY(d[0x1F] ? 1 : 2);
+                break;
+            case 2:
+                go = 0;
+                FSET(4);
+                FPLAY(3);
+                break;
+            case 3:
+                FSET(0xA);
+                FPLAY(4);
+                *(u16 *)(d + 0x1C) = *(u16 *)(d + 0x14);
+                go = 0;
+                break;
+            case 4:
+                go = 0;
+                FSET(7);
+                FPLAY(1);
+                *(u16 *)(d + 0x1C) = (rand_byte() & 0xF) + 0xA;
+                break;
+            }
+            t = (u8)--cnt != 0;
+        }
+    }
+    d[0x1E] = see;
+    return bl;
+}

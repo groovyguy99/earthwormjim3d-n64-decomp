@@ -10,6 +10,6 @@ if (-not $NoCheck) {
     }
 }
 git add -A
-git commit -q -m "$msg`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -q -m "$msg`n`nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git push -q origin master 2>&1 | Out-Null
 git log --oneline -1
