@@ -2880,7 +2880,192 @@ void level_load_triggers(u8 *lvl, s32 idx) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", level_load_script);
+typedef struct {
+    u16 b15 : 1;
+    u16 b14 : 1;
+    u16 v : 8;
+    u16 cnt : 4;
+    u16 b1 : 1;
+    u16 b0 : 1;
+    u16 c15 : 1;
+    u16 c : 7;
+    u16 r : 8;
+} LlsE;
+typedef struct {
+    u8 p0[0x1C];
+    LlsE *scr;
+    u16 *ids;
+    u8 *str;
+    u8 p28[4];
+    u32 *anim;
+    u8 *box;
+    u8 p34[0x34];
+} LlsLvl;
+extern LlsLvl D_800A8A00_lls[] __asm__("D_800A8A00");
+typedef struct {
+    u8 b0;
+    u8 b1;
+    u8 p2[2];
+    f32 f4;
+} LlsTrg;
+typedef struct {
+    s16 idx;
+    s16 kind;
+    s16 n;
+    u8 p6[2];
+    u16 *ids;
+} LlsGrp;
+typedef struct {
+    char *name;
+    s16 a;
+    u8 p6[2];
+    f32 f;
+    u8 b;
+    u8 pD[3];
+} LlsStr;
+typedef struct {
+    s32 a;
+    s32 n;
+    s32 *b;
+    s32 *c;
+} LlsAnm;
+void level_load_script(u8 *lv, s32 id) {
+    s32 i;
+    s32 n;
+    s32 na;
+    s32 ng;
+    s32 nstr;
+    u16 k;
+    s32 j;
+    s32 go;
+    s32 so;
+    LlsE *e;
+    u16 f;
+    u16 m;
+    LlsAnm *an;
+    u16 r;
+    u16 c;
+    s32 cs;
+    s32 nb;
+    u8 *b;
+    u8 *cell;
+
+    {
+    register s32 n0 asm("$16"); register s32 n2 asm("$18");
+    n0 = 0;
+    n2 = 0;
+    nstr = 0;
+    asm(""::"m"(*(u16 *)D_800A8A00_lls[id].scr));
+    for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
+        if (D_800A8A00_lls[id].scr[i].b14) {
+            n0++;
+        }
+        n2 += D_800A8A00_lls[id].scr[i].cnt != 0;
+    }
+    *(s16 *)(lv + 0x174) = i;
+    *(LlsTrg **)(lv + 0x178) = heap_reserve(i * 8);
+    *(s16 *)(lv + 0x17C) = 0;
+    *(void **)(lv + 0x180) = heap_reserve(n0 * 8);
+    *(s16 *)(lv + 0x184) = n2;
+    *(LlsGrp **)(lv + 0x188) = heap_reserve(n2 * 0xC);
+    *(LlsStr ***)(lv + 0x230) = heap_reserve(i * 4);
+    }
+    ng = 0;
+    k = 0;
+    for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
+        e = &D_800A8A00_lls[id].scr[i];
+        (*(LlsTrg **)(lv + 0x178))[i].b1 = e->b15;
+        if (e->b14) {
+            (*(LlsTrg **)(lv + 0x178))[i].f4 = (f32)(e->v) / 100.0f;
+        }
+        if (e->cnt) {
+            (*(LlsGrp **)(lv + 0x188))[ng].idx = i;
+            (*(LlsGrp **)(lv + 0x188))[ng].kind = e->b1 ? 1 : 2;
+            (*(LlsGrp **)(lv + 0x188))[ng].ids = heap_reserve(e->cnt * 2);
+            (*(LlsGrp **)(lv + 0x188))[ng].n = e->cnt;
+            {
+            s32 j;
+            for (j = 0; j < e->cnt; j++) {
+                (*(LlsGrp **)(lv + 0x188))[ng].ids[j] = D_800A8A00_lls[id].ids[k++];
+            }
+            }
+            ng++;
+        }
+        if (e->b0) {
+            (*(LlsStr ***)(lv + 0x230))[i] = heap_reserve(0x10);
+            (*(LlsStr ***)(lv + 0x230))[i]->a = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
+            (*(LlsStr ***)(lv + 0x230))[i]->f = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
+            (*(LlsStr ***)(lv + 0x230))[i]->b = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
+            (*(LlsStr ***)(lv + 0x230))[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
+            strcpy((s32)(*(LlsStr ***)(lv + 0x230))[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
+            nstr++;
+        } else {
+            (*(LlsStr ***)(lv + 0x230))[i] = NULL;
+        }
+        {
+        register u32 w asm("$4"); register u32 q asm("$2"); register u8 *g asm("$3");
+        w = *(u16 *)((u8 *)e + 2);
+        if (w & 0x8000) {
+            q = w >> 6; asm volatile(""::"r"(q)); g = (u8 *)D_800AF154; q &= 0x1FC; q = q + (u32)g; *(s32 *)(q + 0x30C) = i;
+        }
+        }
+        asm volatile("");
+    }
+    *(void **)(lv + 0x238) = heap_reserve(nstr * 2);
+    for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
+        trigger_fire(lv + 0x174, i, (*(LlsTrg **)(lv + 0x178))[i].b1, lv);
+    }
+    rumble_start_level(lv);
+    {
+    register s32 j asm("$18");
+    i = 0;
+    while ((D_800A8A00_lls[id].anim[i] & 0xFFF00000) != 0xFFF00000) {
+        m = D_800A8A00_lls[id].anim[i] >> 20;
+        *(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14) = heap_reserve(0x10);
+        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->a = (D_800A8A00_lls[id].anim[i] >> 9) & 3;
+        j = 0;
+        while ((D_800A8A00_lls[id].anim[i + j] >> 20) == m) {
+            j++;
+        }
+        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->n = j;
+        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->b = heap_reserve(j * 4);
+        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->c = heap_reserve(j * 4);
+        j = 0;
+        while ((D_800A8A00_lls[id].anim[i] >> 20) == m) {
+            (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->b[j] = (D_800A8A00_lls[id].anim[i] >> 6) & 7;
+            (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->c[j] = (D_800A8A00_lls[id].anim[i] >> 11) & 0x1FF;
+            j++;
+            i++;
+        }
+    }
+    }
+    if (D_800A8A00_lls[id].box != NULL) {
+        cs = *(u16 *)(lv + 0x16);
+        for (r = 0; r < *(u16 *)(lv + 0x1A); r++) {
+            for (c = 0; c < *(u16 *)(lv + 0x18); c++) {
+                nb = 0;
+                for (j = 0; D_800A8A00_lls[id].box[j * 6 + 4] != 0; j++) {
+                    b = &D_800A8A00_lls[id].box[j * 6];
+                    if (b[2] < (c + 1) * cs && c * cs < b[4] && b[3] < (r + 1) * cs) {
+                        nb += r * cs < b[5];
+                    }
+                }
+                cell = *(u8 **)(lv + 0xBC) + (c + r * *(u16 *)(lv + 0x18)) * 0x18;
+                if (nb != 0) {
+                    *(u8 ***)(cell + 0xC) = heap_reserve(nb * 4);
+                }
+                *(s16 *)(cell + 0x10) = nb;
+                nb = 0;
+                for (j = 0; D_800A8A00_lls[id].box[j * 6 + 4] != 0; j++) {
+                    b = &D_800A8A00_lls[id].box[j * 6];
+                    if (b[2] < (c + 1) * cs && c * cs < b[4] && b[3] < (r + 1) * cs && r * cs < b[5]) {
+                        (*(u8 ***)(cell + 0xC))[nb++] = b;
+                    }
+                }
+            }
+        }
+    }
+}
 
 s32 level_load_models();
 void level_load_lights(), level_load_textures(), level_load_triggers(), level_build_meshes();
