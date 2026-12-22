@@ -1229,7 +1229,147 @@ asm("":"=r"(g):"0"(g)); goto last; }
   *gp = g;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", sky_draw_layer);
+typedef struct SdlN {
+    u16 id;
+    u16 pad;
+    struct SdlN *next;
+} SdlN;
+typedef struct {
+    SdlN *head;
+    u8 p[20];
+} SdlC;
+typedef struct {
+    u8 *o;
+    u16 idx;
+    u8 r, g, b, a;
+    u8 pad[2];
+} SdlL;
+extern SdlL sdl_list[] __asm__("D_800D2970");
+extern u16 sdl_g[] __asm__("D_800E9DA4");
+extern SdlC *sdl_grid __asm__("D_800E9E4C");
+#define SDL_MUL8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
+    }
+#define SDL_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+typedef struct { f32 x, y, z; } SdlV;
+typedef struct { u8 b[0xD0]; } SdlO;
+typedef struct { s16 ob[6]; u8 cn[4]; } SdlVtx;
+#define SDL_V(i) ((*(SdlVtx **)(e + 0x18))[i])
+#define SDL_ADD(c, v) if (SDL_V(k).cn[c] + v >= 0x100) { SDL_V(k).cn[c] = 0xFF; } else { SDL_V(k).cn[c] += v; }
+#define SDL_GRID (*(SdlC **)((u8 *)sdl_g + 0xA8))
+#define SDL_OBJS (*(u8 **)((u8 *)sdl_g - 8))
+void sky_draw_layer(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
+    s32 ids[50];
+    SdlV w;
+    SdlV t;
+    s32 n, i, j, k;
+    s32 x, z, x0, z0, x1, z1;
+    f32 inv;
+    SdlN *l;
+    u8 *e;
+    s32 cnt;
+    u8 dup;
+
+    if (D_800A87E8 >= 0x78) {
+        return;
+    }
+    SDL_MUL8(p[0]);
+    SDL_MUL8(p[1]);
+    SDL_MUL8(p[2]);
+    SDL_MUL8(rad);
+    inv = 1.0f / (f32)(sdl_g[0] * sdl_g[1]);
+    x0 = (s32)(p[0] - rad);
+    x0 = (s32)((f32)x0 * inv);
+    z0 = (s32)(p[2] - rad);
+    z0 = (s32)((f32)z0 * inv);
+    x1 = (s32)(p[0] + rad);
+    x1 = (s32)((f32)x1 * inv) + 1;
+    z1 = (s32)(p[2] + rad);
+    z1 = (s32)((f32)z1 * inv) + 1;
+    if (x1 > sdl_g[2]) goto out;
+    if ((z1 > sdl_g[3]) | (x0 < 0)) goto out;
+    if (z0 < 0) goto out;
+    n = 0;
+    for (j = x0; j < x1; j++) {
+        for (z = z0; z < z1; z++) {
+            { register SdlC *g asm("$4"); g = SDL_GRID; g = &g[j + z * sdl_g[2]]; l = g->head; } for (; l != NULL; l = l->next) {
+                e = (u8 *)&((SdlO *)SDL_OBJS)[l->id]; asm("":"=m"(l->id));
+                if (*(u8 **)(e + 0xC) != NULL && (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 0x800)) {
+                    continue;
+                }
+                if (*(s16 *)(e + 0xB0) <= p[0] + rad && *(s16 *)(e + 0xB4) <= p[2] + rad &&
+                    *(s16 *)(e + 0xB2) <= p[1] + rad && p[0] - rad <= *(s16 *)(e + 0xB6) &&
+                    p[2] - rad <= *(s16 *)(e + 0xBA) && p[1] - rad <= *(s16 *)(e + 0xB8) &&
+                    (*(u16 **)(e + 0x1C) == NULL ||
+                     ((**(u16 **)(e + 0x1C) != 0x31) & (**(u16 **)(e + 0x1C) != 0x4E)))) {
+                    for (i = 0; i < n; i++) {
+                        if (ids[i] == l->id) {
+                            i = n + 1;
+                        }
+                    }
+                    if (i <= n) {
+                        if (n < 0x32) {
+                            ids[n] = l->id;
+                            n++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    cnt = D_800A87E8;
+    rad *= rad;
+    for (i = 0; i < n; i++) {
+        e = (u8 *)&((SdlO *)SDL_OBJS)[ids[i]];
+        if ((*(u16 *)(e + 0xC8) & 1) && *(u8 **)(e + 0x18) != NULL) {
+            for (k = 0; k < (**(u16 **)(e + 8) & 0x3FF); k++) {
+                dup = 0;
+                for (j = 0; j < cnt; j++) {
+                    if (e == sdl_list[j].o && k == sdl_list[j].idx) {
+                        dup = 1;
+                        j = cnt;
+                    }
+                }
+                if (!dup) {
+                    w.x = SDL_V(k).ob[0];
+                    w.y = SDL_V(k).ob[1];
+                    w.z = SDL_V(k).ob[2];
+                    t = w;
+                    w.x = t.x * *(f32 *)(e + 0x70) + t.y * *(f32 *)(e + 0x80) + t.z * *(f32 *)(e + 0x90) + *(f32 *)(e + 0xA0);
+                    w.y = t.x * *(f32 *)(e + 0x74) + t.y * *(f32 *)(e + 0x84) + t.z * *(f32 *)(e + 0x94) + *(f32 *)(e + 0xA4);
+                    w.z = t.x * *(f32 *)(e + 0x78) + t.y * *(f32 *)(e + 0x88) + t.z * *(f32 *)(e + 0x98) + *(f32 *)(e + 0xA8);
+                    if ((w.x - p[0]) * (w.x - p[0]) + (w.y - p[1]) * (w.y - p[1]) + (w.z - p[2]) * (w.z - p[2]) <= rad) {
+                        sdl_list[D_800A87E8].o = e;
+                        sdl_list[D_800A87E8].idx = k;
+                        sdl_list[D_800A87E8].r = SDL_V(k).cn[0];
+                        sdl_list[D_800A87E8].g = SDL_V(k).cn[1];
+                        sdl_list[D_800A87E8].b = SDL_V(k).cn[2];
+                        sdl_list[D_800A87E8++].a = a4;
+                        SDL_ADD(0, r)
+                        SDL_ADD(1, g)
+                        SDL_ADD(2, b)
+                        if (D_800A87E8 >= 0x78) {
+                            SDL_DIV8(p[0]);
+                            SDL_DIV8(p[1]);
+                            SDL_DIV8(p[2]);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+out:
+    SDL_DIV8(p[0]);
+    SDL_DIV8(p[1]);
+    SDL_DIV8(p[2]);
+}
 
 typedef struct { f32 v[3]; } SdcV;
 typedef struct SdcN { u16 id; u16 pad; struct SdcN *next; } SdcN;
@@ -1335,7 +1475,6 @@ typedef struct {
     u8 step;
 } SkdE;
 extern SkdE skd_tbl[] __asm__("D_800D2970");
-void sky_draw_layer(void *, u8, u8, u8, u8, f32);
 #define SKD_CH(k)                                                                                                      \
     if (col[k] < skd_tbl[i].c[k]) {                                                                                    \
         col[k] += step;                                                                                                \
