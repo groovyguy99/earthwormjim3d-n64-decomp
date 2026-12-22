@@ -721,9 +721,795 @@ void camera_compute_lookat(u8 *cam, f32 *in, u8 *p) {
 }
 
 
-INCLUDE_RODATA("asm/nonmatchings/game/8000D430", D_800C01C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/8000D430", camera_update);
+typedef struct {
+    u8 type;
+    u8 p1;
+    u16 h2, h4, h6, h8, hA, hC;
+} CuScr;
+typedef struct {
+    u8 p0[0x138];
+    CuoF pos[3];
+    u8 p144[4];
+    f32 m[3][4];
+    u8 p178[0x1C8 - 0x178];
+    CuScr *cur, *prev;
+    u8 p1D0[4];
+    u32 mode;
+    s32 f1D8, f1DC, f1E0;
+    f32 f1E4;
+    u8 p1E8[4];
+    f32 dist;
+    Vec3CC eye;
+    Vec3CC tgt;
+    CuoF fix[3];
+    s32 f214;
+    f32 f218, f21C, f220;
+    s32 f224, f228;
+    f32 f22C;
+    u8 p230[0x284 - 0x230];
+    u16 f284;
+    u8 f286;
+} CuObj;
+typedef struct {
+    f32 v[11];
+} CuTab;
+extern u16 cuM0 __asm__("D_800A6B48");
+extern u16 cuM1 __asm__("D_800A6B48+0x2");
+extern Vec3CC cuP __asm__("D_800C5B48");
+extern Vec3CC cuQ __asm__("D_800C5B54");
+extern Vec3CC cuR __asm__("D_800C5B60");
+extern Vec3CC cuL __asm__("D_800C5B3C");
+#define PLF(o) (*(f32 *)(D_800AF148 + (o)))
+#define PLW(o) (*(s32 *)(D_800AF148 + (o)))
+#define PLH(o) (*(u16 *)(D_800AF148 + (o)))
+#define PLB(o) (D_800AF148[o])
+#define PLT (*(u8 **)(D_800AF148 + 0x48C))
+#define CUO_DIV8(p)                                                                                                    \
+    if ((p).f != 0.0f) {                                                                                               \
+        (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
+    }
+#define DIV8S(x)                                                                                                       \
+    if ((x) != 0.0f) {                                                                                                 \
+        *(u16 *)&(x) = ((*(u16 *)&(x) & 0xFF80) - 0x180) | (*(u16 *)&(x) & 0x7F);                                      \
+    }
+#define SQF(e) ((f32)__builtin_fsqrt((f64)(e)))
+#define NORM(v) ((f32 (*)(Vec3CC *))vec3_normalize)(v)
+#define RND(n) ((((s32 (*)(void))rand_byte)() & 0xFF) % (n) - ((n) >> 1))
+static inline s32 cu_curve_c(s32 n, f32 v) {
+    f32 d = n * 20.0f + 40.0f;
+    f32 a, b, c;
+    if (d < 40.0f) {
+        d = 40.0f;
+    }
+    a = __builtin_fabsf(v - 40.0f);
+    b = __builtin_fabsf(v - (d + 40.0f) / 2.0f);
+    c = __builtin_fabsf(v - d);
+    if (a < b) {
+        if (a < c) {
+            return 0;
+        }
+    } else if (b < c) {
+        return 1;
+    }
+    return 2;
+}
+static inline f32 cu_curve_a(s32 n, u16 mode) {
+    f32 d = n * 8.0f + 20.0f;
+    f32 r;
+    if (d < 20.0f) {
+        d = 20.0f;
+    }
+    switch (mode) {
+        case 0:
+            if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+                r = 3.0f;
+            } else {
+                r = 0.0f;
+            }
+            break;
+        case 1:
+        case 3:
+            r = d / 2.0f;
+            break;
+        case 2:
+            r = d;
+            break;
+        default:
+            r = d;
+            break;
+    }
+    if (D_800E9C9C == 7) {
+        return r;
+    }
+    return r / 2.0f;
+}
+
+void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
+    Vec3CC right, up, dir, np, d, a, b, t;
+    u8 changed = 0;
+    u8 rot = 0;
+    u8 scr = 0;
+    u8 moved = 0;
+    f32 tab[] = { 1.0f, 0.98f, 0.94f, 0.88f, 0.8f, 0.7f, 0.58f, 0.44f, 0.28f, 0.1f, 0.02f };
+    u8 hit;
+    s32 mode;
+    f32 q0, q1, q2, w0, w1, w2;
+    f32 fb;
+    f32 ta, tc, td, te, tf, tg, th, ti;
+    f32 r, r2, len, k, fx, fz, nx, nz;
+
+    o->f286 = 0;
+    if (o->prev != NULL) {
+        if (o->cur != NULL) {
+            if ((o->prev->type != 7) & (o->prev->type != 9)) {
+                if ((o->cur->type == 7) | (o->cur->type == 9)) {
+                    scr = 1;
+                    o->f284 = 0x1E;
+                }
+            }
+        }
+    } else if (o->cur != NULL) {
+        if ((o->cur->type == 7) | (o->cur->type == 9)) {
+            scr = 1;
+        }
+    }
+    if (D_800A6B4E != 0) {
+        D_800A6B4E--;
+    }
+    if (D_800E03E0 != 0 && D_800E03E2 == 1) {
+        D_800A6B36 = 0x14;
+    } else if (D_800A6B36 != 0) {
+        D_800A6B36--;
+    }
+    if (o->cur != NULL) {
+        mode = o->cur->type;
+        if (mode == 1) {
+            mode = 0;
+            if (o->tgt.x != 0.0f || o->cur != o->prev) {
+                if (f > 0.0f) {
+                    mode = 3;
+                } else if (f < 0.0f) {
+                    mode = 4;
+                }
+            }
+        }
+        if (mode == 2) {
+            mode = 0;
+            if (o->tgt.z != 0.0f || o->cur != o->prev) {
+                if (e > 0.0f) {
+                    mode = 5;
+                } else if (e < 0.0f) {
+                    mode = 6;
+                }
+            }
+        }
+        if ((D_800D40EC & 8) && !(D_800D40E8 & 0x10)) {
+            if ((mode == 7) | (mode == 9)) {
+                r2 = SQF((cuP.x - x) * (cuP.x - x) + (cuP.z - z) * (cuP.z - z));
+                if (r2 >= 22.5f) {
+                    D_800A6B4C = 0;
+                    D_800A6B52 = 10;
+                    cuM0 = (cuM0 + 1) & 3;
+                }
+                o->dist = camera_dist_curve_b(o->f1DC, cuM0);
+                D_800A6B4E = 0x14;
+            } else {
+                D_800A6B52 = 10;
+                cuM0 = (cuM0 + 1) & 3;
+                o->f1E4 = 0.2f;
+            }
+        }
+        if ((mode == 7) | (mode == 9)) {
+            if (D_800A6B4C != 0) {
+                D_800A6B4C--;
+                if (D_800A6B4C == 0) {
+                    cuM0 = cuM1;
+                    o->dist = camera_dist_curve_b(o->f1DC, cuM0);
+                    D_800A6B4E = 0x14;
+                    D_800A6B52 = 10;
+                }
+            }
+            if (PLB(0xC0) == 0 && D_800A6B36 == 0) {
+                u8 *q;
+                if ((D_800D40E8 & 0x10) || PLW(0xF4) == 2) {
+                    
+                    o->tgt.x /= o->dist;
+                    
+                    o->tgt.z /= o->dist;
+                    q = D_800AF148;asm("":"=r"(q):"0"(q));
+                    if (*(s32 *)(q + 0xF4) == 2) {
+                        o->tgt.x -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDD8) / 3.0f;
+                        o->tgt.z -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDE0) / 3.0f;
+                    } else {
+                        o->tgt.x -= PLF(0);
+                        o->tgt.z -= PLF(8);
+                    }
+                    moved = 1;
+                } else if (D_800D40EC & 2) {
+                    ta = o->tgt.x;
+                    o->tgt.x = ta * 0.707106f + o->tgt.z * 0.707106f;
+                    o->tgt.z = -ta * 0.707106f + o->tgt.z * 0.707106f;
+                    D_800A6B52 = 8;
+                    moved = 1;
+                    rot = 1;
+                } else if (D_800D40EC & 1) {
+                    ta = o->tgt.x;
+                    o->tgt.x = ta * 0.707106f - o->tgt.z * 0.707106f;
+                    o->tgt.z = ta * 0.707106f + o->tgt.z * 0.707106f;
+                    D_800A6B52 = 8;
+                    moved = 1;
+                    rot = 1;
+                }
+            }
+            if (rot) {
+                if (__builtin_fabs(o->tgt.x) < __builtin_fabs(o->tgt.z)) {
+                    tc = __builtin_fabs(o->tgt.x) / __builtin_fabs(o->tgt.z);
+                } else {
+                    tc = __builtin_fabs(o->tgt.z) / __builtin_fabs(o->tgt.x);
+                }
+                if (tc < 0.4142) {
+                    if (__builtin_fabs(o->tgt.x) < __builtin_fabs(o->tgt.z)) {
+                        o->tgt.x = 0.0f;
+                    } else {
+                        o->tgt.z = 0.0f;
+                    }
+                } else {
+                    if ((o->tgt.x < 0.0f && o->tgt.z > 0.0f) || (o->tgt.x > 0.0f && o->tgt.z < 0.0f)) {
+                        o->tgt.x = -o->tgt.z;
+                    } else {
+                        o->tgt.x = o->tgt.z;
+                    }
+                }
+            }
+            if (o->f284 == 0x1E) {
+                scr = 1;
+                D_800C5B70 = 30.0f;
+            }
+            if (o->f284 != 0) {
+                o->f284--;
+            }
+            if (scr) {
+                r = SQF(o->tgt.x * o->tgt.x + o->tgt.z * o->tgt.z);
+                cuP.x = o->tgt.x + x;
+                cuP.y = o->tgt.y + y + 7.0f;
+                cuP.z = o->tgt.z + z;
+                cuQ = o->tgt;
+                cuR = cuQ;
+                cuM1 = cuM0;
+                cuM0 = cu_curve_c(o->cur->h4, r);
+                D_800A6B4C = 0x14;
+            } else if (D_800E03E0 == 0 || D_800E03E2 != 1) {
+                r = SQF(o->tgt.x * o->tgt.x + o->tgt.z * o->tgt.z);
+                if (r != 0.0f) {
+                    o->tgt.x /= r;
+                    o->tgt.z /= r;
+                }
+                o->tgt.x *= o->dist;
+                o->tgt.z *= o->dist;
+                o->tgt.y = cu_curve_a(o->f1DC, cuM0);
+                r = SQF(cuQ.x * cuQ.x + cuQ.z * cuQ.z);
+                if (moved) {
+                    cuQ = o->tgt;
+                    camera_collision((f32 *)&cuQ, x, y, z, cuP.y, cuM0, o->f1DC);
+                    a = cuP;
+                    b.x = x + cuQ.x;
+                    b.y = y + 7.0f + cuQ.y;
+                    b.z = z + cuQ.z;
+                    t.x = x;
+                    t.y = y + 7.0f;
+                    t.z = z;
+                    camera_raycast(&b, &a, &hit, 1, &t);
+                    if (hit == 0) {
+                        if (SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z)) > o->dist + 5.0f && D_800A6B4E == 0) {
+                            a.x = x;
+                            a.y = y + 7.0f;
+                            a.z = z;
+                            b.x = x + cuQ.x;
+                            b.y = y + 7.0f + cuQ.y;
+                            b.z = z + cuQ.z;
+                            if ((u8)camera_raycast(&b, &a, &hit, 0, NULL)) {
+                                if (hit == 0) {
+                                    vec3_dist_xz(&a, &b);
+                                }
+                                r2 = SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z));
+                                cuQ.x = b.x - x;
+                                cuQ.y = b.y - (y + 7.0f);
+                                cuQ.z = b.z - z;
+                            }
+                        } else {
+                            cuQ.x = b.x - x;
+                            cuQ.y = b.y - (y + 7.0f);
+                            cuQ.z = b.z - z;
+                        }
+                    }
+                } else if (__builtin_fabs(r - o->dist) > 0.1f && __builtin_fabs(r) > 0.001f) {
+                    { f32 ex = cuQ.x / r, ez = cuQ.z / r;
+                    {
+                    f32 l;
+                    l = SQF((cuP.x - x) * (cuP.x - x) + (cuP.z - z) * (cuP.z - z));
+                    if (__builtin_fabs(l) > 0.001f) {
+                        fx = (cuP.x - x) / l;
+                        fz = (cuP.z - z) / l;
+                    }
+                    }
+                    if (fx * ex + fz * ez > 0.95f) {
+                        a.x = x + cuQ.x;
+                        a.y = y + 7.0f + cuQ.y;
+                        a.z = z + cuQ.z;
+                        b.x = x + cuQ.x / r * o->dist;
+                        b.y = y + 7.0f + cuQ.y;
+                        b.z = z + cuQ.z / r * o->dist;
+                        camera_raycast(&b, &a, &hit, 0, NULL);
+                        if (hit == 0) {
+                            vec3_dist_xz(&a, &b);
+                        }
+                        if (SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z)) > 15.0f) {
+                            cuQ.x = b.x - x;
+                            cuQ.y = b.y - (y + 7.0f);
+                            cuQ.z = b.z - z;
+                        }
+                    } }
+                }
+                r2 = SQF((cuP.x - x) * (cuP.x - x) + (cuP.z - z) * (cuP.z - z));
+                if (r2 < 15.0f) {
+                    o->f286 = 1;
+                }
+                camera_collision((f32 *)&cuQ, x, y, z, cuP.y, cuM0, o->f1DC);
+                d.x = x + cuQ.x - cuP.x;
+                d.y = y + cuQ.y + 7.0f - cuP.y;
+                d.z = z + cuQ.z - cuP.z;
+                len = SQF(d.x * d.x + d.y * d.y + d.z * d.z);
+                D_800A6B54 = tab[D_800A6B52];
+                if (__builtin_fabs(r2 * 0.1f) > 0.001f) {
+                    td = len / (r2 * 0.1f);
+                    if (td < 5.0f) {
+                        td /= 5.0f;
+                        if (td < D_800A6B54) {
+                            D_800A6B54 = td;
+                        }
+                    }
+                }
+                if (D_800A6B54 > 1.0f) {
+                    D_800A6B54 = 1.0f;
+                } else if (D_800A6B54 < 0.0f) {
+                    D_800A6B54 = 0.0f;
+                }
+                if (D_800A6B52 != 0) {
+                    D_800A6B52--;
+                }
+                te = r2 * 0.1f;
+                if (te < len) {
+                    NORM(&d);
+                    d.x *= te;
+                    d.y *= te;
+                    d.z *= te;
+                }
+                d.x *= D_800A6B54 * D_800AF164;
+                d.y *= D_800A6B54 * D_800AF164;
+                d.z *= D_800A6B54 * D_800AF164;
+                a = cuP;
+                b.x = cuP.x + d.x;
+                b.y = cuP.y + d.y;
+                b.z = cuP.z + d.z;
+                camera_raycast(&b, &a, &hit, 0, NULL);
+                np = b;
+                if ((PLW(0xF4) == 2) & (len > 100.0f)) {
+                    hit = 0;
+                    D_800A6B4E = 0;
+                }
+                if (hit == 0) {
+                    a = b;
+                    b.y = cuP.y + d.y;
+                    camera_raycast(&b, &a, NULL, 0, NULL);
+                    np = b;
+                    if (o->dist + 5.0f < r2 && D_800A6B4E == 0) {
+                        a.x = x;
+                        a.y = y + 7.0f;
+                        a.z = z;
+                        b.x = x + cuQ.x;
+                        b.z = z + cuQ.z;
+                        b.y = y + 7.0f + cuQ.y;
+                        if ((u8)camera_raycast(&b, &a, &hit, 0, NULL)) {
+                            if ((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z) > 225.0f) {
+                                np = b;
+                                if (hit == 0) {
+                                    vec3_dist_xz(&a, &np);
+                                }
+                            }
+                        }
+                    } else {
+                        cuQ.x = np.x - x;
+                        cuQ.y = np.y - y - 7.0f;
+                        cuQ.z = np.z - z;
+                    }
+                }
+                if (np.y - (y + 7.0f) - cu_curve_a(o->f1DC, cuM0) > 20.0f && D_800A6B4E == 0 &&
+                    PLF(0x2C0) == 0.0f) {
+                    D_800A6B50--;
+                    if (D_800A6B50 == 0) {
+                        a.x = x;
+                        a.y = y + 7.0f;
+                        a.z = z;
+                        b.x = x - cuQ.x;
+                        b.y = a.y + cu_curve_a(o->f1DC, cuM0);
+                        b.z = a.z - cuQ.z;
+                        if ((u8)camera_raycast(&b, &a, NULL, 0, NULL)) {
+                            if ((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z) > 100.0f) {
+                                np = b;
+                                cuQ.x = b.x - x;
+                                cuQ.y = b.y - (y + 7.0f);
+                                cuQ.z = b.z - z;
+                                o->pos[1].f = -(np.y * 8.0f);
+                                dir.x = cuQ.x;
+                                dir.y = cuQ.y;
+                                dir.z = cuQ.z;
+                                NORM(&dir);
+                                o->m[0][2] = -dir.x;
+                                o->m[1][2] = -dir.y;
+                                o->m[2][2] = -dir.z;
+                            }
+                        }
+                        D_800A6B50 = 0x14;
+                    }
+                } else {
+                    D_800A6B50 = 0x14;
+                }
+                if (o->f286 != 0) {
+                    if (SQF((np.x - x) * (np.x - x) + (np.z - z) * (np.z - z)) < r2) {
+                        np.x = cuP.x;
+                        np.z = cuP.z;
+                        cuQ.x = cuP.x - x;
+                        cuQ.z = cuP.z - z;
+                    }
+                }
+                o->tgt.z = np.z - z;
+                o->tgt.y = np.y - y - 7.0f;
+                o->tgt.x = np.x - x;
+                cuP = np;
+            } else {
+                o->tgt.x = cuP.x - x;
+                o->tgt.y = cuP.y - y - 7.0f;
+                o->tgt.z = cuP.z - z;
+            }
+        } else {
+            if (D_800D40EC & 3) {
+                ((void (*)())sfx_play_loop)(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+            }
+            o->f214 = 0;
+        }
+        if (o->cur->h8 != o->f224) {
+            o->f224 = o->cur->h8;
+            changed = 1;
+        }
+        if (((mode != 8) & (mode != 14)) && mode != 15) {
+            if ((mode == 7) | (mode == 9)) {
+                o->f1E0 = 5;
+            } else if (o->cur->h6 != o->f1E0) {
+                o->f1E0 = o->cur->h6;
+                changed = 1;
+            }
+            if (o->cur->h4 != 0 && o->f1DC != o->cur->h4) {
+                if ((mode == 7) | (mode == 9)) {
+                    o->dist = camera_dist_curve_b(o->cur->h4, cuM0);
+                } else if (o->cur->h4 == 1) {
+                    o->dist = 30.0f;
+                } else {
+                    o->dist = o->cur->h4 * 25.0f;
+                }
+                changed = 1;
+                D_800A6B4E = 0x14;
+                o->f1DC = o->cur->h4;
+            }
+            if (o->cur->h2 != 0 && o->cur->h2 != o->f1D8) {
+                if ((o->cur->type != 7) & (o->cur->type != 9)) {
+                    if (o->cur->h2 == 5) {
+                        o->tgt.y = 10.0f;
+                    } else {
+                        o->tgt.y = o->cur->h2 * 20.0f - 20.0f;
+                    }
+                }
+                changed = 1;
+                o->f1D8 = o->cur->h2;
+                o->f1E4 = 0.005f;
+            }
+        } else {
+            if (o->cur->hA != o->f1E0) {
+                o->f1E0 = o->cur->hA;
+                changed = 1;
+            }
+        }
+        if (mode != o->mode) {
+            changed = 1;
+            o->mode = mode;
+            o->f1E4 = 0.005f;
+        }
+        if (mode == 15) {
+                o->f1DC = 0;
+                o->f1E0 = o->cur->hA;
+                if (o->cur != o->prev) {
+                    o->f1E4 = 0.05f;
+                }
+                o->fix[0].f = -(s16)o->cur->h2;
+                o->fix[1].f = -(s16)o->cur->h4;
+                o->fix[2].f = -(s16)o->cur->h6;
+                CUO_DIV8(o->fix[0]);
+                CUO_DIV8(o->fix[1]);
+                CUO_DIV8(o->fix[2]);
+                o->tgt.x = -o->fix[0].f - x;
+                o->tgt.y = -o->fix[1].f - y;
+                o->tgt.z = -o->fix[2].f - z;
+                tg = NORM(&o->tgt);
+                if (o->cur->hC == 1) {
+                    tf = 30.0f;
+                } else {
+                    tf = o->cur->hC * 25.0f;
+                }
+                if (tg < tf) {
+                    tf = tg;
+                }
+                o->dist = tf;
+                o->tgt.x *= o->dist;
+                o->tgt.y *= o->dist;
+                o->tgt.z *= o->dist;
+        } else if (mode == 8) {
+                o->f1DC = 0;
+                o->f1D8 = 0;
+                o->dist = 30.0f;
+                q0 = -*(s16 *)&o->cur->h2;
+                q1 = -*(s16 *)&o->cur->h4;
+                q2 = -*(s16 *)&o->cur->h6;
+                DIV8S(q0);
+                DIV8S(q1);
+                DIV8S(q2);
+                if (o->fix[0].f != q0 || o->fix[2].f != q2 || o->fix[1].f != q1) {
+                    o->f1E4 = 0.05f;
+                    o->fix[0].f = q0;
+                    o->fix[1].f = q1;
+                    o->fix[2].f = q2;
+                }
+                o->tgt.x = -o->fix[0].f - x;
+                o->tgt.y = -o->fix[1].f - y;
+                o->tgt.z = -o->fix[2].f - z;
+        } else if (mode == 14) {
+                o->f1DC = 0;
+                o->f1D8 = 0;
+                o->dist = 30.0f;
+                w0 = -*(s16 *)&o->cur->h2;
+                w1 = -*(s16 *)&o->cur->h6;
+                DIV8S(w0);
+                DIV8S(w1);
+                if (o->fix[0].f != w0 || o->fix[2].f != w1) {
+                    w2 = -*(s16 *)&o->cur->h4;
+                    DIV8S(w2);
+                    o->fix[0].f = w0;
+                    o->f1E4 = 0.05f;
+                    o->fix[1].f = w2;
+                    o->fix[2].f = w1;
+                }
+                o->tgt.x = o->fix[0].f;
+                o->tgt.y = o->fix[1].f;
+                o->tgt.z = o->fix[2].f;
+        } else {
+                ((void (*)())memset)(o->fix, 0, 0xC);
+        }
+        if (changed) {
+            r = o->dist;
+            switch (o->mode) {
+                case 0:
+                    r = SQF(o->tgt.x * o->tgt.x + o->tgt.z * o->tgt.z);
+                    o->tgt.x /= r;
+                    o->tgt.z /= r;
+                    o->tgt.x *= o->dist;
+                    o->tgt.z *= o->dist;
+                    break;
+                case 3:
+                    o->tgt.x = 0.0f;
+                    o->tgt.z = -r;
+                    break;
+                case 4:
+                    o->tgt.x = 0.0f;
+                    o->tgt.z = r;
+                    break;
+                case 5:
+                    o->tgt.x = -r;
+                    o->tgt.z = 0.0f;
+                    break;
+                case 6:
+                    o->tgt.x = r;
+                    o->tgt.z = 0.0f;
+                    break;
+                case 10: {
+                    f32 h = -__builtin_fsqrt((f64)(r * r * 0.5f));
+                    o->tgt.x = h;
+                    o->tgt.z = h;
+                    break;
+                }
+                case 11: {
+                    f32 h = __builtin_fsqrt((f64)(r * r * 0.5f));
+                    o->tgt.x = h;
+                    o->tgt.z = -h;
+                    break;
+                }
+                case 12: {
+                    f32 h = -__builtin_fsqrt((f64)(r * r * 0.5f));
+                    o->tgt.x = h;
+                    o->tgt.z = -h;
+                    break;
+                }
+                case 13: {
+                    f32 h = __builtin_fsqrt((f64)(r * r * 0.5f));
+                    o->tgt.x = h;
+                    o->tgt.z = h;
+                    break;
+                }
+            }
+        }
+        o->prev = o->cur;
+    }
+    if (PLH(0xC8) == 0x13) {
+        o->tgt.x = cuL.x * 0.75f + o->tgt.x * 0.25f;
+        o->tgt.y = cuL.y * 0.75f + o->tgt.y * 0.25f;
+        o->tgt.z = cuL.z * 0.75f + o->tgt.z * 0.25f;
+    }
+    if (D_800E03E0 != 0 && D_800E03E2 == 0) {
+        D_800A6B58 = 0x14;
+    } else if (D_800A6B58 != 0) {
+        D_800A6B58--;
+    }
+    if ((o->mode == 7) | (o->mode == 9)) {
+        if (o->f284 == 0) {
+            o->eye = o->tgt;
+        } else {
+            o->f1E4 = 1.0f - o->f284 / 30.0f;
+            o->eye.x += (o->tgt.x - o->eye.x) * o->f1E4 * D_800AF164;
+            o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * D_800AF164;
+            o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * D_800AF164;
+        }
+    } else if ((cuM0 & 1) && ((o->mode != 7) & (o->mode != 9)) && D_800A6B58 == 0) {
+        o->eye.x += (o->tgt.x * 0.5f - o->eye.x) * o->f1E4 * D_800AF164;
+        o->eye.y += (o->tgt.y * 0.5f - o->eye.y) * o->f1E4 * D_800AF164;
+        o->eye.z += (o->tgt.z * 0.5f - o->eye.z) * o->f1E4 * D_800AF164;
+    } else {
+        o->eye.x += (o->tgt.x - o->eye.x) * o->f1E4 * D_800AF164;
+        o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * D_800AF164;
+        o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * D_800AF164;
+    }
+    if (o->f1E4 < 1.0f) {
+        o->f1E4 += (D_800D2790 * 0.0f + 0.02f) * D_800AF164;
+    }
+    if (o->f1E4 > 0.6f) {
+        o->f1E4 = 1.0f;
+    }
+    dir = o->eye;
+    dir.y -= o->f220;
+    if (D_800C5B70 < 30.0f) {
+        D_800C5B70 += D_800AF164;
+    } else {
+        D_800C5B70 = 30.0f;
+    }
+    if (PLB(0x328) != 0 && PLF(0x2D8) > 0.5f && PLB(0x294) == 0 && PLH(0xC8) != 0x14) {
+        D_800C5B70 = 0.0f;
+    }
+    if (PLW(0x2F0) == 0x14 && D_800C5B70 < 8.0f) {
+        D_800C5B70 = 0.0f;
+    }
+    if (D_800C5B30 == 1 && PLB(0x328) == 0 && D_800C5B70 < 8.0f) {
+        D_800C5B70 = 8.0f;
+    }
+    if (D_800C5B70 > 30.0f) {
+        k = 1.0f;
+    } else if (D_800C5B70 < 8.0f) {
+        k = 0.0f;
+    } else {
+        k = (D_800C5B70 - 8.0f) / 22.0f;
+    }
+    {
+    f32 m;
+    if (((o->mode != 7) & (o->mode != 9)) && (cuM0 & 1)) {
+        r = SQF(o->tgt.x * o->tgt.x * 0.25f + o->tgt.z * o->tgt.z * 0.25f);
+    } else {
+        r = SQF(o->tgt.x * o->tgt.x + o->tgt.z * o->tgt.z);
+    }
+    if (r > 60.0f) {
+        m = 0.0f;
+    } else if (r < 35.0f) {
+        m = 1.0f;
+    } else {
+        m = 1.0f - (r - 35.0f) / 25.0f;
+    }
+    if (k < m) {
+        fb = m;
+    } else {
+        fb = k;
+    }
+    }
+    dir.x -= o->f218;
+    dir.z -= o->f21C;
+    NORM(&dir);
+    if (D_800C5B30 == 0 && PLB(0x328) == 1) {
+        D_800C5B34 = dir.y;
+        D_800C5B38 = -y - o->eye.y - 7.0f;
+    }
+    D_800C5B30 = PLB(0x328);
+    {
+        if (fb == 0.0f) {
+            f32 q = o->m[1][2];
+            f32 p = (D_800C5B34 + q) * 0.1f;
+            q = -q;
+            k = p + q;
+        } else {
+            f32 p = o->m[1][2];
+            f32 q = (dir.y + p) * fb;
+            p = -p;
+            k = p + q;
+        }
+    }
+    {
+        Vec3CC v;
+        f32 p, q;
+        nx = k * k;
+        v = dir;
+        p = dir.x * dir.x;
+        q = dir.z * dir.z;
+        if (nx == 1.0f) {
+            v.y = k;
+        } else {
+            v.y = k * (SQF(p + q) / SQF(1.0f - nx));
+        }
+        dir = v;
+    }
+    o->f22C *= 0.9f;
+    dir.x += dir.z * o->f22C;
+    dir.z -= dir.x * o->f22C;
+    NORM(&dir);
+    o->m[0][2] = -dir.x;
+    o->m[1][2] = -dir.y;
+    o->m[2][2] = -dir.z;
+    right.x = dir.z;
+    right.y = 0.0f;
+    right.z = -dir.x;
+    NORM(&right);
+    o->m[0][0] = -right.x;
+    o->m[1][0] = -right.y;
+    o->m[2][0] = -right.z;
+    ((void (*)())vec3_cross)(&up, &right, &dir);
+    o->m[0][1] = -up.x;
+    o->m[1][1] = -up.y;
+    o->m[2][1] = -up.z;
+    th = r / 6.0f;
+    o->f218 += (PLF(0) * th - o->f218) * 0.05f;
+    o->f21C += (PLF(8) * th - o->f21C) * 0.05f;
+    if (o->f224 != 0) {
+        ti = (o->dist - 40.0f) / 8.0f;
+        if (ti < 0.0f) {
+            ti = 0.0f;
+        }
+        o->f220 += ((o->f224 - 3.5f) * ti - o->f220) * 0.05f;
+    } else {
+        o->f220 -= o->f220 * 0.05f;
+    }
+    o->pos[0].f = -x - o->eye.x;
+    o->pos[2].f = -z - o->eye.z;
+    o->pos[1].f /= 8.0f;
+    if (fb == 0.0f) {
+        o->pos[1].f += (D_800C5B38 - o->pos[1].f) * 0.1f;
+    } else {
+        o->pos[1].f += (-y - o->eye.y - 7.0f - o->pos[1].f) * fb;
+    }
+    if (o->f228 != 0) {
+        o->pos[0].f += RND(o->f228) * 0.4f;
+        o->pos[1].f += RND(o->f228) * 0.4f;
+        o->pos[2].f += RND(o->f228) * 0.4f;
+        o->f228 = 0;
+    }
+    CUO_MUL8(o->pos[0]);
+    CUO_MUL8(o->pos[1]);
+    CUO_MUL8(o->pos[2]);
+    cuL.x = o->tgt.x;
+    cuL.y = o->tgt.y;
+    cuL.z = o->tgt.z;
+}
 
 void camera_update_mtx(u8 *c) {
     if (D_800A6B34 != D_800A6B35 && D_800E9CB0 != 0) {
