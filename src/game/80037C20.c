@@ -399,7 +399,108 @@ f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z) {
     return (x * m[0][1] + y * m[1][1] + z * m[2][1] + m[3][1]) / __builtin_fabs(w);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", water_draw_surface);
+extern void *D_800AF148;
+extern u32 D_800D417C;
+static inline f32 wds_px(f32 *m, f32 x, f32 y, f32 z) {
+    f32 w = x * m[3] + y * m[7] + z * m[11] + m[15];
+    f32 r;
+    if (w != 0.0f) {
+        r = (x * m[0] + y * m[4] + z * m[8] + m[12]) / __builtin_fabs(w);
+    } else {
+        r = 0.0f;
+    }
+    return r;
+}
+static inline f32 wds_py(f32 *m, f32 x, f32 y, f32 z) {
+    f32 w = x * m[3] + y * m[7] + z * m[11] + m[15];
+    f32 r;
+    if (w != 0.0f) {
+        r = (x * m[1] + y * m[5] + z * m[9] + m[13]) / __builtin_fabs(w);
+    } else {
+        r = 0.0f;
+    }
+    return r;
+}
+u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
+{
+  f32 cx;
+  f32 cz;
+  f32 ox;
+  f32 oz;
+  f32 yc;
+  f32 d;
+  s32 lb;
+  u8 *cc;
+  register f32 kx asm("$f18");
+  register f32 pz asm("$f16");
+  register f32 g asm("$f0");
+  register f32 a asm("$f8");
+  register f32 h asm("$f2");
+  f32 d2;
+  register f32 ss asm("$f2");
+  register f32 hf asm("$f6");
+  register f32 t asm("$f2");
+  if ((*((s32 *) (((u8 *) D_800AF148) + 0x2F0))) == 24)
+  {
+    f32 a = *((f32 *) (((u8 *) D_800AF148) + 0x4D4));
+    if (a < (-0.61086524f))
+    {
+      return 1;
+    }
+    if (1.0471976f < a)
+    {
+      return 1;
+    }
+  }
+  else
+  {
+    f32 t = *((f32 *) (c + 0x160));
+    if (0.707f < t)
+    {
+      return 1;
+    }
+    if (t < (-0.707f))
+    {
+      return 1;
+    }
+  }
+  ss = (*((f32 *) (o + 0x24))); hf = 0.5f; ox = x * ss;
+  cx = (((f32) ((*((s16 *) (o + 0xB0))) + (*((s16 *) (o + 0xB6))))) * hf) + ox;
+  yc = ((((f32) ((*((s16 *) (o + 0xB2))) + (*((s16 *) (o + 0xB8))))) * hf) + ({ lb = *(s16 *)(o + 0xBA);  oz = z * ss; asm(""::"r"(lb),"f"(oz):"$f2"); t = *(f32 *)(c + 0x13C); t; })) * (*((f32 *) (c + 0x160)));
+  cz = (((f32) ((*((s16 *) (o + 0xB4))) + (lb))) * hf) + oz;
+  a = (cx - ox) + *(f32 *)(c + 0x138);
+  g = yc + a * ({ kx = *(f32 *)(c + 0x150); kx; });
+  h = (cz - oz) + ({ pz = *(f32 *)(c + 0x140); pz; }); h *= *(f32 *)(c + 0x170);
+  h = g + h;
+  if (((f32) D_800D417C) < h)
+  {
+    return 0;
+  }
+  g = cx + ox; a = g + *(f32 *)(c + 0x138);
+  g = a * *(f32 *)(c + 0x150); h = cz + oz; h += *(f32 *)(c + 0x140); h *= *(f32 *)(c + 0x170); g = yc + g;
+  g = g + h;
+  if (g < 0.0f)
+  {
+    return 0;
+  }
+  if ((wds_px(m, (cx + oz) + ox, *((s16 *) (o + 0xB2)), (cz - ox) + oz) < (-1.0f)) && (wds_px(m, (cx + oz) + ox, *((s16 *) (o + 0xB8)), (cz - ox) + oz) < (-1.0f)))
+  {
+    return 0;
+  }
+  if ((wds_px(m, (cx - oz) + ox, *((s16 *) (o + 0xB2)), (cz + ox) + oz) > 1.0f) && (wds_px(m, (cx - oz) + ox, *((s16 *) (o + 0xB8)), (cz + ox) + oz) > 1.0f))
+  {
+    return 0;
+  }
+  if ((wds_py(m, (cx - ox) - ox, *((s16 *) (o + 0xB2)), (cz - oz) - oz) > 1.0f) && (wds_py(m, cx, *((s16 *) (o + 0xB2)), cz) > 1.0f))
+  {
+    return 0;
+  }
+  if ((wds_py(m, cx, *((s16 *) (o + 0xB8)), cz) < (-1.0f)) && (wds_py(m, (cx - ox) - ox, *((s16 *) (o + 0xB8)), (cz - oz) - oz) < (-1.0f)))
+  {
+    return 0;
+  }
+  return 1;
+}
 
 extern void *D_800AF148;
 extern u32 D_800D417C;
