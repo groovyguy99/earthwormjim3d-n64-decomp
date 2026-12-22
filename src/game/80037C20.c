@@ -1796,7 +1796,62 @@ void game_check_restart(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80037C20", obj_display_animating);
+extern s32 D_800D4178;
+typedef struct { s16 x, y, z; u16 f; s32 tc; s32 cn; } OdaV;
+typedef struct { u16 n; u8 p2[2]; u32 nframes; u32 dl; u8 pC[4]; s16 **anim; } OdaH;
+typedef struct { u8 p0[8]; OdaH *h; u8 pC[0xC]; OdaV *v; } OdaO;
+typedef struct { u32 w0, w1; } OdaG;
+void obj_display_animating(OdaG **gp, OdaO *o, s32 frame_) {
+    u8 frame = frame_;
+    OdaH *h = o->h;
+    s32 c = h->n & 0x3FF;
+    s32 end = D_800D4178 + (u16)c * 16;
+    s32 n;
+    OdaG *g3;
+    OdaG *g;
+    OdaG *g2;
+    OdaV *s;
+    OdaV *d;
+    s16 *a; s32 m; register s16 **an asm("$2");
+    u8 f;
+
+    if (end <= 0xEA5F) {
+        g = *gp;
+        s = o->v;
+        f = frame < h->nframes ? frame : 0;
+        d = (OdaV *)(D_803B4FAC + D_800D4178);
+        if (f == 0) {
+            n = c; asm("":"=r"(n):"0"(n));
+            if (n != 0) do {
+                *(s32 *)&d->x = *(s32 *)&s->x;
+                d->z = s->z;
+                d->cn = s->cn;
+                d->tc = s->tc;
+                d++; s++; n--;
+            } while ((u16)n != 0);
+        } else {
+            m = (u16)c * (f - 1); asm(""::"r"(m)); an = h->anim; n = c; asm("":"=r"(n):"0"(n)); a = *an; asm(""::"r"(c),"r"(a)); a += m * 3;
+            if (n != 0) do {
+                d->x = a[0];
+                d->y = a[1];
+                d->z = a[2];
+                d->cn = s->cn;
+                d->tc = s->tc;
+                d++; s++; a += 3; n--;
+            } while ((u16)n != 0);
+        }
+        g2 = g++;
+        g2->w0 = 0xBC000C06;
+        g2->w1 = (u32)(D_803B4FAC + D_800D4178);
+        g3 = g++;
+        g3->w0 = 0x06000000;
+        g3->w1 = h->dl;
+        D_800D4178 = end;
+        *gp = g;
+    } else {
+        debug_printf("DISP_DisplayAnimatingObject:  Out of animated object scratch memory.");
+    }
+}
 
 #define VUM_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
