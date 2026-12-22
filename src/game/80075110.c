@@ -562,30 +562,330 @@ u8 obj_water_collide(u8 *o, f32 x, f32 z, f32 *out, f32 *h)
   return 0;
 }
 
-typedef struct {
-    f32 y;
-    s32 x4;
-    u8 p8[8];
-    u8 hit;
-} WaterRes;
-typedef struct {
-    f32 v[3];
-} Vec3W;
 u8 obj_water_collide();
-inline s32 obj_water_test(s32 a0, s32 a1, s32 a2, Vec3W *out, WaterRes *r) {
-    Vec3W pos;
-    f32 h;
-    if (obj_water_collide(a0, a1, a2, &pos, &h) != 0 && r->y < h) {
+typedef struct { f32 v[3]; } OcwV3;
+typedef struct { f32 h; u8 *e; s32 axis; s16 ea, eb; u8 hit; } OcwR0;
+inline u8 obj_water_test(u8 *e, f32 x, f32 z, OcwV3 *out, OcwR0 *r) {
+    OcwV3 pos;
+    f32 h[2];
+    if (((u8 (*)(u8 *, f32, f32, f32 *, f32 *))obj_water_collide)(e, x, z, (f32 *)&pos, h) && r->h < h[0]) {
         r->hit = 1;
-        r->x4 = 0;
-        r->y = h;
+        r->h = h[0];
+        r->e = NULL;
         *out = pos;
         return 1;
     }
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80075110", obj_collide_world);
+typedef struct { s16 a, b; } OcwS2;
+#define CTS ((f32(*)(f32, f32, f32 *, u8 *))collision_test_sphere)
+#define MMV ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)
+#define VN ((void (*)(f32 *))vec3_normalize)
+#define VC ((void (*)(f32 *, f32 *, f32 *))vec3_cross)
+#define CTT ((void (*)(u8 *, void *, f32 *, f32, f32, f32))collision_transform_tri)
+typedef struct CadN {
+    u16 id;
+    u16 pad;
+    struct CadN *next;
+} CadN;
+typedef struct {
+    CadN *head;
+    u8 p[20];
+} CadC;
+typedef struct {
+    f32 h;
+    u8 *e;
+    s32 axis;
+    s16 ea, eb;
+    u8 hit;
+    u8 pad[0x58 - 0x11];
+} OcwR;
+#define OCW_MUL8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
+    }
+#define OCW_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+#define oc ((OwdCol *)outf)
+void obj_collide_world(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
+    OcwR res;
+    OcwR cur;
+    OcwR best;
+    f32 p1[4];
+    f32 p2[4];
+    f32 p[4];
+    f32 dbg[4];
+    f32 tm[4][4];
+    s16 a[4];
+    s16 b[4];
+    f32 nr[4];
+    f32 t[4];
+    f32 n[4];
+    f32 bn[4];
+    u8 surf[8];
+    u8 hitflag;
+    CadN *node;
+    u8 *e;
+    u8 found;
+    s32 axis, s2;
+    u8 *tbl;
+    s32 eo;
+    s32 cs;
+    f32 fcs;
+    s32 gx, gz;
+    f32 X, Y;
+    f32 k2;
+
+    y += 0.5f;
+    surf[0] = 0;
+    res.h = CTS(x, z, n, surf) - 0.1f;
+    found = 0;
+    hitflag = 0;
+    OCW_MUL8(res.h);
+    OCW_MUL8(x);
+    OCW_MUL8(y);
+    OCW_MUL8(z);
+    if (surf[0] != 7) {
+        hitflag = 1;
+    }
+    cs = D_800E9DA4 * D_800E9DA6;
+    res.e = NULL;
+    fcs = cs;
+    gx = x / fcs;
+    gz = z / fcs;
+    if (gx < 0 || (gx >= D_800E9DA8) | (gz < 0) || gz >= D_800E9DAA) return;
+    {
+        register s32 q1 asm("$3"); register s32 q2 asm("$2"); register CadC *cp asm("$4");
+        q1 = (s32)z / cs; asm(""::"r"(q1));
+        q2 = (s32)x / cs;
+        q1 = q1 * D_800E9DA8; cp = (CadC *)D_800E9E4C; q2 = q2 + q1; q1 = q2 * 2; q1 = q1 + q2; q1 = q1 * 8; cp = (CadC *)((s32)cp + q1);
+        asm("":"=r"(cp):"0"(cp));
+        node = cp->head;
+        if (node != NULL) {
+            do {
+                best.hit = 0;
+                e = (u8 *)D_800E9D9C + node->id * 0xD0;
+                node = node->next;
+                if (!(e[0xCC] & 1) && !(z < *(s16 *)(e + 0xB4)) && !(*(s16 *)(e + 0xBA) < z) &&
+                    !(x < *(s16 *)(e + 0xB0)) && !(*(s16 *)(e + 0xB6) < x) && !(y < *(s16 *)(e + 0xB2)) &&
+                    ((*(u16 *)(e + 0xC8) & 4) ||
+                     (*(u16 **)(e + 0x1C) != NULL && (u32)(**(u16 **)(e + 0x1C) - 0x46) < 2))) {
+                    if (*(u16 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x47) {
+                        if (obj_water_test(e, x, z, (OcwV3 *)n, (OcwR0 *)&res)) {
+                            hitflag = 1;
+                        }
+                    } else {
+                        ((s32 *)tm)[15] = 0;
+                        CTT(e, tm, p1, x, y, z);
+                        axis = 0;
+                        CTT(e, tm, p2, x, *(s16 *)(e + 0xB2) - 2.4f, z);
+                        for (; (axis < 3) & !found; axis++) {
+                                cur.hit = 0;
+                                cur.h = res.h;
+                                if (axis == 0) {
+                                    a[0] = p1[1];
+                                    a[1] = p1[2];
+                                    b[0] = p2[1];
+                                    b[1] = p2[2];
+                                } else if (axis == 1) {
+                                    a[0] = p1[0];
+                                    a[1] = p1[2];
+                                    b[0] = p2[0];
+                                    b[1] = p2[2];
+                                } else {
+                                    a[0] = p1[0];
+                                    a[1] = p1[1];
+                                    b[0] = p2[0];
+                                    b[1] = p2[1];
+                                }
+                                if (a[0] != b[0] || a[1] != b[1]) {
+                                    nr[0] = b[1] - a[1];
+                                    nr[1] = a[0] - b[0];
+                                    k2 = 1.0f / (f32)__builtin_fsqrt(nr[0] * nr[0] + nr[1] * nr[1]);
+                                    nr[0] *= k2;
+                                    nr[1] *= k2;
+                                    for (s2 = 0; (s2 < *(s32 *)(axis * 0x14 + *(s32 *)(*(u8 **)(e + 8) + 0x18))) & !found; s2++) {
+                                        u8 *tb = axis * 0x14 + *(s32 *)(*(u8 **)(e + 8) + 0x18);
+                                        u8 *ed = (u8 *)((s2 * 8) + *(s32 *)(tb + 0x10));
+                                        s32 vv = (s32)*(s16 **)(tb + 0xC);
+                                        s16 *va = (s16 *)(vv + *(u16 *)(ed + 4) * 4); s16 ax = va[0];
+                                        s16 ay = va[1];
+                                        s16 *vb = (s16 *)(vv + *(u16 *)(ed + 6) * 4); s16 bx = vb[0];
+                                        s16 by = vb[1];
+                                        s32 dy, dx, dd_;
+                                        if (!(((ax - a[0]) * nr[0] + (ay - a[1]) * nr[1]) *
+                                                  ((bx - a[0]) * nr[0] + (by - a[1]) * nr[1]) >=
+                                              0.0f)) {
+                                            { register s32 q0 asm("$4"); register s32 q1 asm("$5");
+ q0 = a[0] - ax; asm("":"=r"(q0):"0"(q0)); dy = by - ay; q0 = q0 * dy; q1 = a[1] - ay; asm("":"=r"(q1):"0"(q1)); dx = ax - bx; q1 = q1 * dx; dd_ = q0 + q1; }
+                                            if (!((f32)((dd_) *
+                                                        ((b[0] - ax) * dy + (b[1] - ay) * dx)) >= 0.0f)) {
+                                                f32 k1, c1, c2; register f32 Y asm("$f2");
+                                                if (a[0] == b[0]) {
+                                                    k2 = (f32)(ay - by) / (f32)dx;
+                                                    X = a[0];
+                                                    { register f32 pp asm("$f4"); register f32 u asm("$f2"); register f32 w asm("$f0");  w = (f32)ay - k2 * ax; pp = k2 * X; Y = pp + w; }
+                                                } else if (ax == bx) {
+                                                    k1 = (f32)(a[1] - b[1]) / (f32)(a[0] - b[0]);
+                                                    c1 = (f32)a[1] - k1 * a[0];
+                                                    X = ax;
+                                                    { register f32 pp asm("$f4"); register f32 u asm("$f2"); register f32 w asm("$f0"); register f32 yy asm("$f2"); pp = k1 * X; Y = pp + c1; }
+                                                } else {
+                                                    k1 = (f32)(a[1] - b[1]) / (f32)(a[0] - b[0]);
+                                                    k2 = (f32)(ay - by) / (f32)dx;
+                                                    c1 = (f32)a[1] - k1 * a[0];
+                                                    { register f32 z asm("$f0"); z = (f32)ay - k2 * ax; Y = z - c1; X = Y / (k1 - k2); z = k1 * X; Y = z + c1; }
+                                                }
+                                                if (axis == 0) {
+                                                    p[1] = X;
+                                                    p[2] = Y;
+                                                    p[0] = p1[0];
+                                                } else if (axis == 1) {
+                                                    p[0] = X;
+                                                    p[2] = Y;
+                                                    p[1] = p1[1];
+                                                } else {
+                                                    p[0] = X;
+                                                    p[1] = Y;
+                                                    p[2] = p1[2];
+                                                }
+                                                MMV(p, e + 0x70, p);
+                                                if (p[1] > cur.h && p[1] < y + 1.0f) {
+                                                    cur.h = p[1];
+                                                    cur.hit = 1;
+                                                    if (y <= p[1]) {
+                                                        found = 1;
+                                                    }
+                                                    cur.axis = axis;
+                                                    *(OcwS2 *)&cur.ea = *(OcwS2 *)((s2 * 8) + *(s32 *)(axis * 0x14 + *(s32 *)(*(u8 **)(e + 8) + 0x18) + 0x10));
+                                                    cur.e = e;
+                                                }
+                                            }
+                                        }
+                                    }
+                                if (cur.hit) {
+                                    if (*(u16 *)((u8 *)D_800AF148 + 0x43E)) {
+                                        if (!best.hit || cur.h > best.h) {
+                                            best = cur;
+                                        }
+                                    } else {
+                                        if (!best.hit || cur.h < best.h) {
+                                            best = cur;
+                                        }
+                                    }
+                                    best.hit = 1;
+                                }
+                                }
+                        }
+                        if (best.hit == 1 && best.h > res.h) {
+                            dbg[0] = x;
+                            dbg[1] = best.h;
+                            dbg[2] = z;
+                            OCW_DIV8(dbg[0]);
+                            OCW_DIV8(dbg[1]);
+                            OCW_DIV8(dbg[2]);
+                            res = best;
+                        }
+                    }
+                }
+            } while ((node != NULL) & !found);
+        }
+    }
+    if (res.e != NULL) {
+        f32 m[4][4];
+        hitflag = 1;
+        *(OwdMtx *)m = *(OwdMtx *)(res.e + 0x70);
+        m[3][0] = 0;
+        m[3][1] = 0;
+        m[3][2] = 0;
+        if (res.axis == 0) {
+            n[0] = 0.0f;
+            n[1] = res.ea;
+            n[2] = res.eb;
+        } else if (res.axis == 1) {
+            n[1] = 0.0f;
+            n[0] = res.ea;
+            n[2] = res.eb;
+        } else {
+            n[2] = 0.0f;
+            n[0] = res.ea;
+            n[1] = res.eb;
+        }
+        MMV(n, m, n);
+    }
+    if (!hitflag) {
+        oc->hit = 0;
+        return;
+    }
+    VN(n);
+    if (player) {
+        f32 dd;
+        t[0] = *(f32 *)((u8 *)D_800AF148 + 0);
+        t[1] = *(f32 *)((u8 *)D_800AF148 + 4);
+        t[2] = *(f32 *)((u8 *)D_800AF148 + 8);
+        dd = t[0] * n[0] + t[1] * n[1] + t[2] * n[2];
+        t[0] -= n[0] * dd;
+        t[1] -= n[1] * dd;
+        t[2] -= n[2] * dd;
+    } else {
+        t[1] = -n[1] * n[0];
+        t[2] = -n[2] * n[0];
+        t[0] = 1.0f - n[0] * n[0];
+    }
+    VN(t);
+    VC(bn, t, n);
+    VN(bn);
+    if (player) {
+        oc->m.m[0][0] = t[0] * *(f32 *)((u8 *)D_800AF148 + 0x458);
+        oc->m.m[0][1] = t[1] * *(f32 *)((u8 *)D_800AF148 + 0x458);
+        oc->m.m[0][2] = t[2] * *(f32 *)((u8 *)D_800AF148 + 0x458);
+        oc->m.m[1][0] = n[0];
+        oc->m.m[1][1] = n[1];
+        oc->m.m[1][2] = n[2];
+        oc->m.m[2][0] = bn[0] * *(f32 *)((u8 *)D_800AF148 + 0x45C);
+        oc->m.m[2][1] = bn[1] * *(f32 *)((u8 *)D_800AF148 + 0x45C);
+        oc->m.m[2][2] = bn[2] * *(f32 *)((u8 *)D_800AF148 + 0x45C);
+    } else {
+        oc->m.m[0][0] = t[0];
+        oc->m.m[0][1] = t[1];
+        oc->m.m[0][2] = t[2];
+        oc->m.m[1][0] = n[0];
+        oc->m.m[1][1] = n[1];
+        oc->m.m[1][2] = n[2];
+        oc->m.m[2][0] = bn[0];
+        oc->m.m[2][1] = bn[1];
+        oc->m.m[2][2] = bn[2];
+    }
+    oc->y = res.h;
+    OCW_DIV8(x);
+    OCW_DIV8(oc->y);
+    OCW_DIV8(z);
+    oc->m.m[3][0] = x;
+    oc->m.m[3][1] = oc->y;
+    oc->m.m[3][2] = z;
+    if (player) {
+        f32 d;
+        d = y - res.h;
+        OCW_DIV8(d);
+        if (d > 10.0f || d < 0.0f) {
+            oc->x54 = 0.375f;
+        } else {
+            oc->x54 = (1.0f - d / 20.0f) * 0.75f;
+        }
+    } else {
+        OCW_DIV8(y);
+        if (!(oc->y < y)) goto zero;
+    }
+    oc->hit = hitflag;
+    return;
+zero:
+    oc->hit = 0;
+}
 
 #define OAB_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
