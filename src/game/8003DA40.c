@@ -1146,34 +1146,640 @@ s32 debug_menu_close(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8003DA40", game_init);
+typedef struct { u8 p0[0x80]; s32 sky; s32 sky2; u8 p88[0xCC - 0x88]; u8 on; f32 ang; u8 lit; } GiObj;
+typedef struct { u32 state; u16 slot; u16 timer; GiObj obj[2]; s16 sel; u8 ready; } GiS;
+typedef struct { u32 w0, w1; } GiW;
+extern GiS giG __asm__("D_800E9520");
+extern char *giNames[] __asm__("D_800A61D8");
+extern char *giNew[] __asm__("D_800A6208");
+extern char *giLoc[] __asm__("D_800A6448");
+typedef struct { s32 t[6]; } GiT6;
+extern GiT6 giTxt[] __asm__("D_800A5FE0");
+extern u16 giTick[] __asm__("D_800A8580");
+extern u16 giTick1 __asm__("D_800A8580+0x2");
+extern u8 giSnd[] __asm__("D_800D3720");
+extern u8 *giPl __asm__("D_800AF148");
+extern u8 *giGm __asm__("D_800AF154");
+extern u16 giW_ __asm__("D_800AF142"), giH_ __asm__("D_800AF144");
+extern s16 giLang __asm__("D_800D2794");
+extern s8 giD3C1D __asm__("D_800D3C1D");
+extern f32 giSX __asm__("D_800D40E0"), giSY __asm__("D_800D40E4");
+typedef struct { s32 b; } GiB;
+extern GiB giBtnS __asm__("D_800D40EC");
+#define giBtn giBtnS.b
+extern s32 giSpawn __asm__("D_800E03D0");
+extern s16 giE0 __asm__("D_800E03E0"), giFC __asm__("D_800E03FC");
+extern s8 giE2 __asm__("D_800E03E2"), giFE __asm__("D_800E03FE"), giD60 __asm__("D_800E0D60");
+extern u8 giRun __asm__("D_800E951C");
+u8 *giAsset(s32, s32) __asm__("asset_load_persistent");
+void giTile(GiW **, u8 *, s32, s32, u8) __asm__("backdrop_draw_tile");
+f32 giCos(f32) __asm__("cos_deg_table");
+u8 giCredits(GiW **, u16) __asm__("credits_layout_text");
+u32 giEvents(void) __asm__("cutscene_count_events");
+u8 giEventB(void) __asm__("cutscene_has_event_b");
+void giFill(GiW **, u16) __asm__("gfx_fill_screen");
+u16 giLbox(void) __asm__("gfx_get_letterbox");
+void giBorder(GiW **) __asm__("gfx_draw_border");
+void giIcon(GiW **, s32, s32, s32, u8) __asm__("hud_draw_icon");
+void giScore(GiW **, f32, f32, s32, s32, char *, ...) __asm__("hud_draw_score");
+void giSprite(GiW **, s32, s32, s32, f32, s32) __asm__("hud_draw_sprite");
+void giLoad(GiW **, s32, s32, u16, u8) __asm__("hud_load_icons");
+u8 giLevel(s32) __asm__("level_load");
+void giFade(f32, u8) __asm__("music_fade_out");
+s8 giMusic(void) __asm__("music_pause");
+void giPlay(s32) __asm__("music_play_level");
+void giStart(u32) __asm__("music_start_level");
+void giModel(GiW **, GiObj *, u16, u16, f32, u8) __asm__("obj_model_setup");
+void giPause(GiW **, void *, void *) __asm__("pause_check_controller");
+s32 giCam(u8 *, u8) __asm__("player_camera_init");
+void giState(u8 *) __asm__("player_state_init");
+void giSpawnAt(s32) __asm__("player_spawn_at");
+void giRInit(u16) __asm__("rumble_init");
+u8 giRNext(void) __asm__("rumble_queue_next");
+s32 giRStart(u32, u16) __asm__("rumble_start");
+void giRStop(s32, u16, s32) __asm__("rumble_stop");
+char *giRPlay(void) __asm__("rumble_play");
+void giSky(s32, u16) __asm__("sky_setup");
+void giStop(u32, s32) __asm__("snd_stop_channel");
+void giText(GiW **, f32, f32, s32, s32, s32) __asm__("text_draw");
+void giSfx(u8 *, s32, s32, s32, s32, s32) __asm__("sfx_play");
+void giV1(void) __asm__("music_reset"); void giV2(void) __asm__("music_update"); void giV3(void) __asm__("heap_clear");
+void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("fog_reset"); void giV6(void) __asm__("rumble_update");
+void giV7(void) __asm__("hud_counters_reset"); void giV8(void) __asm__("player_state_clear");
+#define GW(a, b) { GiW *g_ = g; g = g_ + 1; g_->w0 = (a); g_->w1 = (b); }
+#define BEEP(id) giSfx(giSnd, id, 0x7F, 0x64, 0, 0)
+#define HI(n) (arg0->sel == (n) ? 1.0f : 0.0f)
+#define FADEIN (arg0->timer < 0x32 ? arg0->timer * 5 : 0xFF)
+#define SLOTICON(s) ((s) != 3 ? (s) * 2 + 0x280B : 0x2813)
+#define TEXMODE GW(0xBA001402, 0) GW(0xBA001301, 0) GW(0xFC12D225, 0xFFA7FFFF) GW(0xB900031D, 0x504AD8)
+#define FLASH(c) GW(0xB900031D, 0x504AD8) GW(0xFCFFFFFF, 0xFFFEFB7D) GW(0xFB000000, c) GW(0xB9000201, 4) GW(0xEE000000, 0) \
+    GW(({ u32 w_ = (giW_ & 0x3FF) << 14; u32 h_ = ((giH_ & 0x3FF) << 2) | 0xF6000000; w_ | h_; }), 0)
+#define UPDOWN() \
+    if (arg0->ready != 0) { \
+        if (giSY < -0.5f && arg0->sel == 0) { BEEP(0xBF); arg0->ready = 0; arg0->sel = 1; } \
+        if (arg0->ready != 0 && giSY > 0.5f && arg0->sel == 1) { BEEP(0xBF); arg0->ready = 0; arg0->sel = 0; } \
+    }
+u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
+    GiW *g;
+    u8 start = 0;
+    u8 fade = 0;
+    u8 load = 0;
+    u8 boot = 0;
+    u8 al;
+    s32 id = 0;
+    f32 sc;
+    f32 y;
+    f32 sc2;
+    u8 done;
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E48);
+    if (giRun == 0 && (arg0->state != 6) & (arg0->state != 1)) {
+        return 1;
+    }
+    if (giPl[0x32A] == 8) {
+        if (giLbox() == 0) {
+            fade = 0;
+        }
+    }
+    if ((arg0->state != 6) & (arg0->state != 1)) {
+        g = arg1;
+        giBorder(&g);
+    } else {
+        fade = 1;
+    }
+    if (arg0->timer > 0x4000) {
+        arg0->timer = 0x1000;
+    }
+    if (arg0->state == 0) {
+        giFill(&g, 0);
+        TEXMODE
+    } else if (arg0->state == 17 || arg0->state == 18) {
+        if (arg0->timer == 0) {
+            giG.obj[0].on = 1;
+            giG.obj[0].ang = 0.0f;
+        }
+        giG.obj[0].lit = 1;
+        giG.obj[0].ang += 0.02f;
+        giModel(&g, &giG.obj[0], 0x2874, 0, 3.33f, 0xFF);
+        giSky(giG.obj[0].sky, 0x2874);
+        GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
+    } else if (arg0->state >= 7 && arg0->state <= 10) {
+        if (arg0->timer == 0) {
+            giG.obj[0].on = 1;
+        }
+        giG.obj[0].lit = 1;
+        giG.obj[0].ang = (f32)*(u32 *)(giGm + 0x25C) * 0.02f;
+        giModel(&g, &giG.obj[0], 0x2874, 0, 3.33f, 0xFF);
+        giSky(giG.obj[0].sky, 0x2874);
+        GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
+    } else if ((arg0->state >= 11 && arg0->state <= 13) || (arg0->state >= 14 && arg0->state <= 16)) {
+        GW(0xBA001301, 0) GW(0xBA001402, 0x200000)
+        switch (arg0->state) {
+        case 11: giTile(&g, giAsset(0x2875, 0), 0, 0, 1); break;
+        case 12: giTile(&g, giAsset(0x2876, 0), 0, 0, 1); break;
+        case 13: giTile(&g, giAsset(0x2877, 0), 0, 0, 1); break;
+        case 14: giTile(&g, giAsset(0x288C, 0), 0, 0, 1); break;
+        case 15: giTile(&g, giAsset(0x288D, 0), 0, 0, 1); break;
+        case 16: giTile(&g, giAsset(0x288E, 0), 0, 0, 1); break;
+        }
+        TEXMODE
+    }
+    switch (arg0->state) {
+    case 17:
+        if (giMusic() != 6) {
+            giV1();
+            giPlay(6);
+        }
+        giV2();
+        giPl[0x32A] = 1;
+        if (giCredits(&g, arg0->timer)) {
+            arg0->timer = 0;
+            arg0->state++;
+        }
+        break;
+    case 18:
+        {
+            s32 t = arg0->timer;
+            al = (u16)t < 0x7E ? t * 2 : (u16)t < 0x36B ? 0xFF : (0xE8 - t) * 2;
+        }
+        GW(0xFB000000, al | 0xFFFF0000)
+        giText(&g, 2.0f, 1.0f, 0x80A0, 0x64, (s32)"@\x3F\x3F\x3Fthe end");
+        if (arg0->timer == 0x3E8) {
+            giFC = 0xC;
+            giFE = 1;
+        }
+        break;
+    case 0:
+        if (arg0->timer == 0) {
+            giG.obj[1].on = 1;
+            giD3C1D = 1;
+            giLevel(0x15);
+            giV1();
+            giStart(0x15);
+        }
+        giPl[0x32A] = 1;
+        boot = 1;
+        arg0->timer = 0;
+        arg0->state++;
+        break;
+    case 1:
+        if (giEventB() || (giBtn != 0 && arg0->timer > 0x2B)) {
+            arg0->timer = 0;
+            arg0->state++;
+            if (giBtn != 0) {
+                arg0->state = 5;
+                giStop(3, 0x14);
+            }
+            arg0->obj[0].on = 1;
+            arg0->obj[0].lit = 0;
+            giRun = 1;
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        if (arg0->timer < 0x50) {
+            if (arg0->timer < 0x14) {
+                f32 d = arg0->timer / 20.0f;
+                d = d * d;
+                sc = 250.0f - d * 250.0f;
+            } else {
+                sc = 0.0f;
+            }
+            if (arg0->timer < 0x14) {
+                arg0->obj[0].ang = -0.7f;
+            } else {
+                f32 c = giCos((f32)arg0->timer * 0.3f);
+                f32 k = (f32)(0x50 - arg0->timer) / 60.0f;
+                arg0->obj[0].ang = -c * k * k * 0.5f;
+                if (arg0->timer == 0x19) {
+                    switch (arg0->state) {
+                    case 2: giSfx(giSnd, 0x234, 0x7F, 0x64, 0, 1); break;
+                    case 3: giSfx(giSnd, 0x234, 0x7F, 0x64, 0, 1); break;
+                    case 4: giSfx(giSnd, 0xB5, 0x7F, 0x64, 0, 1); break;
+                    }
+                }
+                if (arg0->timer == 0x14) {
+                    if (arg0->state == 3) {
+                        giSfx(giSnd, 0xBA, 0x7F, 0x64, 0, 1);
+                    } else {
+                        giSfx(giSnd, 0xB9, 0x7F, 0x64, 0, 1);
+                    }
+                }
+            }
+            done = 0;
+            if (arg0->state == 3) {
+                arg0->obj[0].ang = -arg0->obj[0].ang;
+            }
+        } else {
+            sc = 300.0f;
+            done = 1;
+            arg0->obj[0].ang = 0.0f;
+        }
+        switch (arg0->state) {
+        case 2:
+            if (done) {
+                giModel(&g, &arg0->obj[0], 0x289B, 0x289B, sc, 0xFF);
+            } else {
+                f32 a = (f32)giEvents() / 908.0f * 0.1f;
+                giG.obj[1].ang = a;
+                giModel(&g, &giG.obj[1], 0x2874, 0, 3.33f, 0xFF);
+                giModel(&g, &arg0->obj[0], 0x289B, 0xFFFF, sc, 0xFF);
+            }
+            break;
+        case 3:
+            if (done) {
+                giModel(&g, &arg0->obj[0], 0x289F, 0x289F, sc, 0xFF);
+            } else {
+                giModel(&g, &arg0->obj[0], 0x289F, 0x289B, sc, 0xFF);
+            }
+            break;
+        case 4:
+            if (done) {
+                giModel(&g, &arg0->obj[0], 0x289C, 0x289C, sc, 0xFF);
+            } else {
+                giModel(&g, &arg0->obj[0], 0x289C, 0x289F, sc, 0xFF);
+            }
+            break;
+        }
+        if (arg0->timer > 0x50) {
+            arg0->timer = 0;
+            arg0->obj[0].on = 1;
+            arg0->state++;
+        }
+        break;
+    case 5:
+        GW(0xBA001301, 0) GW(0xBA001402, 0x200000)
+        giTile(&g, giAsset(0x289C, 0), 0, 0, 1);
+        TEXMODE
+        if (arg0->timer > 10) {
+            load = 1;
+            arg0->state = 6;
+            giD60 = 1;
+        }
+        break;
+    case 6:
+        if (giPl[0x32A] == 8 && giLbox() == 0) {
+            giD60 = 0;
+            giV3();
+            giV4();
+            arg0->sel = 0;
+            arg0->timer = 0;
+            if (giPl[0x5CE] != 0) {
+                arg0->slot = 3;
+            } else {
+                arg0->slot = 0;
+            }
+            if (giLang == -1) {
+                arg0->state = 7;
+            } else {
+                arg0->state = 8;
+            }
+            giRun = 1;
+            giPl[0x32A] = 1;
+            arg0->obj[0].on = 1;
+            arg0->obj[0].sky = 0;
+            arg0->obj[0].sky2 = 0;
+            *(s32 *)(giGm + 0x178) = 0;
+        }
+        if (giPl[0x32A] == 4) {
+            giD60 = 0;
+            load = 1;
+            giV5();
+        }
+        break;
+    case 7:
+        giScore(&g, 0.8f, HI(0), 0x80C8, 0x28, "english");
+        giScore(&g, 0.8f, HI(1), 0x80C8, 0x3C, "fran\200ais");
+        giScore(&g, 0.8f, HI(2), 0x80C8, 0x50, "de\201tsch");
+        giScore(&g, 0.8f, HI(3), 0x80C8, 0x64, "spanish");
+        giScore(&g, 0.8f, HI(4), 0x80C8, 0x78, "italian");
+        giScore(&g, 0.8f, HI(5), 0x80C8, 0x8C, "j\214bber-j\205bber");
+        if (giBtn & 0x8000) {
+            arg0->timer = 0;
+            arg0->state = 8;
+            giLang = arg0->sel;
+        }
+        giLoad(&g, 0x28, 0x8C, 0x28A2, FADEIN);
+        switch (arg0->sel) {
+        case 0: id = 0x2851; break;
+        case 1: id = 0x2831; break;
+        case 2: id = 0x2829; break;
+        case 3: id = 0x2849; break;
+        case 4: id = 0x2839; break;
+        case 5: id = 0x2841; break;
+        }
+        giIcon(&g, 0x51, 0x91, id | ((arg0->timer >> 1) & 6), FADEIN);
+        if (giSY > -0.5f && giSY < 0.5f) {
+            arg0->ready = 1;
+        }
+        if (arg0->ready != 0) {
+            if (giSY > 0.5f && arg0->sel > 0) {
+                BEEP(0xBF);
+                arg0->ready = 0;
+                arg0->sel--;
+            }
+            if (arg0->ready != 0 && giSY < -0.5f && arg0->sel < 5) {
+                BEEP(0xBF);
+                arg0->ready = 0;
+                arg0->sel++;
+            }
+        }
+        break;
+    case 8:
+    case 9:
+    case 10:
+        if (giMusic() != 15) {
+            giV1();
+            giPlay(15);
+        }
+        giFade(1.0f, 15);
+        giV2();
+        if (arg0->timer == 1) {
+            giRInit(arg0->slot);
+        }
+        if (arg0->sel != arg0->slot && arg0->timer < 15) {
+            giLoad(&g, 0x80, 0xA, SLOTICON(arg0->slot), arg0->timer * 10 + 0x64);
+            giLoad(&g, 0x80, 0xA, SLOTICON(arg0->sel), 0xFF - arg0->timer * 10);
+        } else {
+            giLoad(&g, 0x80, 0xA, SLOTICON(arg0->slot), 0xFF);
+        }
+        if (giRStart(11, 0) == 0) {
+            giScore(&g, 1.0f, 1.0f, 0x80A0, 0x7D, giNew[giLang]);
+        } else {
+            giIcon(&g, 0x8046, 0x6E, 0x28A6, 0xFF);
+            giScore(&g, 0.63f, 1.0f, 0x8046, 0x8E, "%d", giRStart(4, 0));
+            giSprite(&g, 0x80A0, 0x6E, 0x2487, 0.9f, (*(u32 *)(giGm + 0x25C) & 0xF) >> 1);
+            giScore(&g, 0.63f, 1.0f, 0x80A0, 0x8E, "%d", giRStart(7, 0));
+            giIcon(&g, 0x80FA, 0x6E, 0x2859, 0xFF);
+            giScore(&g, 0.63f, 1.0f, 0x80FA, 0x8E, "%d", giRStart(5, 0));
+            giScore(&g, 0.63f, 1.0f, 0x14, 0xAF, giLoc[giLang]);
+            giScore(&g, 0.63f, 1.0f, 0x80A0, 0xCB, giRPlay());
+        }
+        if (giSX > -0.5f && giSX < 0.5f && giSY > -0.5f && giSY < 0.5f) {
+            arg0->ready = 1;
+        }
+        switch (arg0->state) {
+        case 8:
+            if (arg0->timer > 0x19 && arg0->ready != 0) {
+                if (giSX < -0.5f && arg0->slot != 0) {
+                    BEEP(0xBF);
+                    arg0->ready = 0;
+                    arg0->timer = 0;
+                    arg0->sel = arg0->slot;
+                    arg0->slot--;
+                }
+                if (arg0->ready != 0 && giSX > 0.5f && (arg0->slot < 2 || (giPl[0x5CE] != 0 && arg0->slot < 3))) {
+                    BEEP(0xBF);
+                    arg0->ready = 0;
+                    arg0->timer = 0;
+                    arg0->sel = arg0->slot;
+                    arg0->slot++;
+                }
+            }
+            giScore(&g, 0.8f, 1.0f, 0x80A0, 0x46, giNames[giLang]);
+            id = __builtin_abs((arg0->timer & 0xF) - 7);
+            id = id * id;
+            if (arg0->slot != 0) {
+                giIcon(&g, 90.0f - (f32)id * 0.1f, 0x14, 0x2802, 0xFF);
+            }
+            if (({ s32 a_, b_; if (giPl[0x5CE] != 0) { a_ = arg0->slot; b_ = 3; } else { a_ = arg0->slot; b_ = 2; } a_ != b_; })) {
+                giIcon(&g, (f32)id * 0.1f + 200.0f, 0x14, 0x2804, 0xFF);
+            }
+            if ((giBtn & 0x8000) && arg0->timer > 15) {
+                if (arg0->slot == 3) {
+                    giPl[0x5B0] = 1;
+                } else {
+                    giPl[0x5B0] = 0;
+                }
+                BEEP(0xBD);
+                arg0->sel = 0;
+                if (giRStart(11, 0) == 0) {
+                    giRStop(11, 0, 1);
+                    arg0->state = 11;
+                    arg0->timer = 0;
+                } else {
+                    arg0->state = 9;
+                }
+            }
+            break;
+        case 9:
+            giScore(&g, 0.6f, HI(0), 0x80A0, 0x46, "play");
+            giScore(&g, 0.6f, HI(1), 0x80A0, 0x55, "erase");
+            UPDOWN()
+            if (giBtn & 0x4000) {
+                BEEP(0xBE);
+                arg0->state = 8;
+                arg0->sel = 0;
+            } else if (giBtn & 0x8000) {
+                BEEP(0xBD);
+                if (arg0->sel == 0) {
+                    start = 1;
+                    arg0->timer = 0;
+                } else {
+                    arg0->state = 10;
+                    arg0->sel = 0;
+                }
+            }
+            break;
+        case 10:
+            giScore(&g, 0.6f, HI(0), 0x80A0, 0x46, "don't erase");
+            giScore(&g, 0.6f, HI(1), 0x80A0, 0x55, "really erase");
+            UPDOWN()
+            if (giBtn & 0x8000) {
+                if (arg0->sel == 1) {
+                    BEEP(0xBD);
+                    giRStop(11, 0, 0);
+                    giV6();
+                    arg0->state = 8;
+                } else {
+                    BEEP(0xBE);
+                    arg0->state = 8;
+                }
+            }
+            break;
+        }
+        break;
+    case 11:
+    case 12:
+    case 13:
+        y = 180.0f;
+        sc2 = 0.5f;
+        id = 0;
+        switch ((arg0->state - 11) * 4 + (u16)(arg0->timer / 20)) {
+        case 0: id = 0x50; break;
+        case 1: id = 0x51; break;
+        case 2: id = 0x52; break;
+        case 3:
+        case 6:
+            arg0->timer = 0;
+            arg0->state++;
+            break;
+        case 9: start = 1; break;
+        case 4: y = 20.0f; id = 0x53; break;
+        case 5: y = 20.0f; id = 0x54; break;
+        case 8: id = 0x55; y = 20.0f; sc2 = 0.7f; break;
+        }
+        if (id != 0 || arg0->state == 13) {
+            al = arg0->timer % 20;
+            if (al < 10) {
+                al = al * 25;
+                giTick1 = 0;
+            } else if (al < 11) {
+                al = 0xFF;
+            } else {
+                al = (20 - al) * 25;
+            }
+            if (arg0->state == 13) {
+                GW(0xFB000000, 0xFF)
+            } else {
+                GW(0xFB000000, al >> 1)
+            }
+            if (arg0->state == 12) {
+                giText(&g, sc2, 0.0f, 0x1F, y + 1.0f, giTxt[id].t[giLang]);
+            } else {
+                giText(&g, sc2, 0.0f, 0x80A2, y + 1.0f, giTxt[id].t[giLang]);
+            }
+            if (arg0->state == 13) {
+                GW(0xFB000000, 0xB400FF)
+            } else {
+                GW(0xFB000000, al | 0xFFAF0000)
+            }
+            if (arg0->state == 12) {
+                giText(&g, sc2, 0.0f, 0x1E, y, giTxt[id].t[giLang]);
+            } else {
+                giText(&g, sc2, 0.0f, 0x80A0, y, giTxt[id].t[giLang]);
+            }
+            GW(0xFB000000, -1)
+        }
+        if (arg0->timer < 4) {
+            switch (arg0->timer) {
+            case 0:
+                arg0->timer++;
+            case 1:
+                al = 0xFF;
+                BEEP(0xEB);
+                break;
+            case 2:
+                al = 0xD0;
+                break;
+            case 3:
+                al = 0x80;
+                break;
+            }
+            FLASH(al | 0xFFFFFF00)
+        }
+        if (arg0->state == 13) {
+            if (al != 0xFF) {
+                al = 0xFF - al;
+                FLASH(al)
+                if (arg0->timer == 0x13) {
+                    giStop(3, 0x14);
+                }
+            }
+        }
+        giTick1++;
+        if (arg0->timer % 20 == 10 && !(giBtn & 0x8000) && giTick1 < 300) {
+            arg0->timer--;
+        }
+        break;
+    case 14:
+    case 15:
+    case 16:
+        if (arg0->timer < 4) {
+            switch (arg0->timer) {
+            case 0:
+                arg0->timer++;
+            case 1:
+                al = 0xFF;
+                BEEP(0xEB);
+                break;
+            case 2:
+                al = 0xA0;
+                break;
+            case 3:
+                al = 0x50;
+                break;
+            }
+            FLASH(al | 0xFFFFFF00)
+        }
+        if (arg0->timer > 0x9F) {
+            arg0->timer = 0;
+            arg0->state++;
+        }
+        break;
+    }
+    arg0->timer++;
+    if (!fade) {
+        giPause(&g, arg1, arg2);
+    }
+    if (start) {
+        giPl[0x32A] = 1;
+        giLevel(arg3);
+        giSpawnAt(giSpawn);
+        giV7();
+        giV8();
+        giBtn = 0;
+        giRun = 0;
+        giE2 = 0;
+        giE0 = 0;
+        giStart(arg3);
+    }
+    if (load) {
+        u8 lv;
+        arg0->timer = 0;
+        lv = giRNext();
+        giPl[0x32A] = 2;
+        if (giLevel(lv)) {
+            giV3();
+            giV4();
+            arg0->sel = 0;
+            arg0->timer = 0;
+            if (giLang == -1) {
+                arg0->state = 7;
+            } else {
+                arg0->state = 8;
+            }
+            giRun = 1;
+            giPl[0x32A] = 1;
+            giV5();
+            arg0->obj[0].on = 1;
+            arg0->obj[0].sky = 0;
+            *(s32 *)(giGm + 0x178) = 0;
+            arg0->obj[0].sky2 = 0;
+            return;
+        }
+        giCam(giPl, 1);
+        giState(giPl);
+        giSpawnAt(giSpawn);
+        giV7();
+        giV8();
+        giBtn = 0;
+        giRun = 0;
+        giStart(lv);
+    }
+    if (boot) {
+        giPl[0x32A] = 0x10;
+        giCam(giPl, 1);
+        giState(giPl);
+        giV7();
+        giV8();
+        giBtn = 0;
+        giRun = 0;
+    }
+    return fade;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E54);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E5C);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E64);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E6C);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E7C);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E84);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E8C);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1E98);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1EA8);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1EB0);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1EC8);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", D_800C1F18);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1F20);
 
-INCLUDE_RODATA("asm/nonmatchings/game/8003DA40", jtbl_800C1F38);
+
