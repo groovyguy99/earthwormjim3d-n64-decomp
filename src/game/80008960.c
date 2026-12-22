@@ -973,7 +973,41 @@ inline void section_dma_load(s32 idx) {
     sdl_sections[idx].data = buf;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80008960", section_dma_load_async);
+u8 *section_dma_load_async(u8 *dst, s32 idx, s32 n) {
+    s32 odd = 0;
+    u32 rom;
+    u32 size;
+    u32 len;
+    u32 end;
+    u32 used;
+    s32 off;
+    u8 *p;
+
+    if (dst == NULL) {
+        return NULL;
+    }
+    size = sdl_types[sdl_sections[idx].type].size;
+    rom = (sdl_sections[idx].rom + n * size) * 3 + (u32)&D_650A60;
+    
+    p = dst;
+    if (rom & 1) {
+        rom--;
+        odd = 1;
+    }
+asm("":"=r"(p):"0"(p));    end = rom + size * 3; off = odd; odd = 0; end += off;
+    end += end & 1;
+    len = end - rom;
+    {u32 lim = 0x3B5000; asm(""::"r"(lim)); p += len; used = (u32)p - 0x80000000; }
+    if (used > 0x3B5000) {
+        ((void (*)(void *))debug_printf)(&D_800C0124);
+    }
+    if (D_800A6830 < used) {
+        D_800A6830 = used;
+    }
+    ((void (*)(void *, s32))osInvalDCache)(dst, len);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, dst, len, &D_800E0540);
+    return dst + off;
+}
 
 s32 return_zero_2(void) {
     return 0;

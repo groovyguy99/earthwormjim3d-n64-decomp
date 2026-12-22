@@ -82,7 +82,10 @@ def elf_func(path, fn, sy, a0):
                 k = o // 4
                 if ty == 4:
                     if info & 15 == 3 or shn == ti:
-                        tgt = a0 - off + ((ws[k] & 0x3FFFFFF) << 2) + (val if info & 15 != 3 else 0)
+                        ad = ((ws[k] & 0x3FFFFFF) << 2) + (val if info & 15 != 3 else 0)
+                        # earlier INCLUDE_ASMs are missing from a.o, so go through the callee's name
+                        cn = next((q[0] for q in S if q[4] == ti and q[1] == ad and q[3] & 15 == 2), None)
+                        tgt = sy[cn] if cn in sy and not off <= ad < off + sz else a0 - off + ad
                     elif nm in sy:
                         tgt = sy[nm] + ((ws[k] & 0x3FFFFFF) << 2)
                     else:
