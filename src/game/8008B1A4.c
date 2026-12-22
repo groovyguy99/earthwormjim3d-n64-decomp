@@ -1623,7 +1623,61 @@ f32 snd_semitone_ratio(f32 x, u16 unused) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8008B1A4", snd_bank_relocate);
+__asm__(".section .rodata\n.align 3\n.globl D_800C3AB8\nD_800C3AB8:\n.double 100\n.section .text\n");
+extern const f64 D_800C3AB8;
+typedef struct { s32 x0; u8 p4[4]; u8 x8; u8 x9; u8 pA[2]; s32 xC; s32 x10; } SbrEnt;
+typedef struct { u8 p0[0x10]; s32 x10; u8 p14[0xC]; s32 x20; u8 *x24; u8 *x28; SbrEnt **x2C; } SbrBank;
+void snd_bank_relocate(bank, off)
+u8 *bank;
+s32 off;
+{
+  SbrBank *b = (SbrBank *) bank;
+  s32 i;
+  s32 c;
+  volatile f32 *f;
+  SbrEnt *e;
+  unsigned int new_var;
+  s32 unused[2];
+  { register s32 h asm("$2"); register s32 m asm("$3");
+  h = b->x10;
+  asm("");
+  if (h < 0) return;
+  m = 0x80000000; 
+  { register s32 a0 asm("$4"); register SbrBank *a1 asm("$5"); register s32 a2 asm("$6"); a0 = (s32)&b->x24; a1 = b; a2 = 3; asm("":"=r"(h):"0"(h),"r"(a0),"r"(a1),"r"(a2)); h = h | m; b->x10 = h; ((void (*)(s32, SbrBank *, s32))snd_reloc_offsets)(a0, a1, a2); } }
+  snd_reloc_offsets(b->x2C, b, b->x20);
+  for (i = 0; i < b->x20; i++)
+  {
+    f = &((volatile f32 *) b->x28)[i];
+    c = *((u8 *) f);
+    c = (c & 0x80) ? ((c & 0xFF) - 0x100) : (c & ((unsigned long long) 0xFF));
+    { register f32 q asm("$f2"); register f64 dd asm("$f0"); q = (f32) c; dd = q; dd = dd / D_800C3AB8; *f = dd; }
+    { register s32 w asm("$2"); register s32 v asm("$3"); w = b->x24[i] - 0x30; v = w; w = w & 0x80; asm("":"=r"(w):"0"(w));
+    { register s32 o asm("$2"); f32 t; if (w) { o = v & 0xFF; asm("":"=r"(o):"0"(o)); o = o - 0x100; } else o = v & 0xFF; { register f32 t2 asm("$f2"); t2 = (f32) o; asm(""::"f"(t2):"memory"); *f = *f + t2; } } }
+    { register SbrEnt *e asm("$4"); e = b->x2C[i];
+    if (e->x9 == 0)
+    {
+      new_var = (s32) bank;
+      { register s32 a asm("$3"); a = e->x0;
+      if ((a & 0xFF000000) != 0xFF000000)
+      {
+        a = a + off; e->x0 = a;
+      } }
+      b->x2C[i]->x9 = 1;
+      { register SbrEnt *e asm("$3"); e = b->x2C[i];
+      if (e->xC != 0)
+      {
+        e->xC += new_var;
+      }
+      e = b->x2C[i];
+      if (e->x8 == 0)
+      {
+        e->x10 += (s32) bank;
+      } }
+    } }
+  }
+
+  osWritebackDCacheAll();
+}
 
 s32 snd_random(s32 arg0) {
     s32 temp_a1;
