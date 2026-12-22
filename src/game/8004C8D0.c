@@ -2535,7 +2535,212 @@ s32 player_camera_update(PciV v, u8 *p)
   return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/8004C8D0", player_pose_update);
+#define p ((u8 *)pf)
+#define XW(o) (*(s32 *)(p + (o)))
+#define XH(o) (*(u16 *)(p + (o)))
+#define XF(o) (*(f32 *)(p + (o)))
+s32 player_pose_update(f32 spd, f32 *pf) {
+    u32 st;
+    f32 v;
+
+    if (spd < 0.0f) {
+        spd = 0.0f;
+    }
+    if (spd > 2.0f) {
+        spd = 2.0f;
+    }
+    st = XW(0x2F0);
+    if (st - 0x17 < 2) {
+        spd = 0.0f;
+    }
+    if (st == 0x19) {
+        XF(0x2C0) = spd * 0.5f;
+        return 0x19;
+    }
+    if (p[0x295] != 0) {
+        if (XF(0x29C) < spd) {
+            spd = XF(0x29C);
+        }
+    } else {
+        sfx_play_obj(&D_800D3720, 0x19, pf, 1);
+    }
+    if ((XH(0xC8) == 0x21) | (XH(0xC8) == 0x1A)) {
+        XF(0x2C0) = 0.0f;
+        goto ret1;
+    }
+    if (XH(0xC8) == 0x27) {
+        XF(0x2C0) = 0.0f;
+        goto ret1;
+    }
+    if (p[0x2F4] & 0x20) {
+        if (spd <= 0.2f) {
+            XF(0x2C0) = 0.0f;
+            goto ret1;
+        }
+        p[0x2F4] &= 0xDF;
+    }
+    if (p[0x2F4] & 0x10) {
+        return 1;
+    }
+    if ((p[0x2F4] & 8) && !((u32)(XW(0x2F0) - 1) < 2)) {
+        return 1;
+    }
+    switch (XW(0x2F0)) {
+    case 18:
+        if ((XH(0xCA) < 7) | (spd < 1.0f)) {
+            XF(0x2C0) = 0.0f;
+            goto ret1;
+        }
+        goto def;
+    case 21:
+        if (XH(0xCA) >= 10) goto def;
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 15:
+    case 16:
+    case 23:
+    case 24:
+    ret1:
+        asm("");
+        return 1;
+    case 2:
+        if (XH(0xCA) >= 0x14) {
+            if (spd < 0.2f) {
+                XF(0x2C0) = spd;
+                goto ret1;
+            }
+            goto def;
+        }
+        if (XH(0xCA) < 2) {
+            XW(0x2C0) = 0;
+            goto ret1;
+        }
+    case 1:
+    case 3:
+    case 19:
+    case 20:
+        asm("");
+        XF(0x2C0) = spd;
+        goto ret1;
+    case 7:
+        { u8 f = p[0x2F4];
+        if (!(f & 1)) {
+            if (!(f & 2)) {
+                if (spd <= 0.2f) {
+                    XF(0x2C0) = 0.0f;
+                    goto ret1;
+                }
+                goto def;
+            }
+            return 1;
+        }
+        }
+        return 1;
+    case 9:
+        { f32 t9;
+        if ((u32)(XH(0xC8) - 0x1F) < 2) {
+    case 17:
+            XW(0x2C0) = 0;
+            goto ret1;
+        }
+        if (spd > 0.3) {
+            XF(0x2C0) = spd * 0.45f;
+            player_set_state(0xC, pf);
+            p[0x2D0] = 1;
+            t9 = 0.6f;
+        } else {
+            XF(0x2C0) = 0.0f;
+            XF(0x2CC) = 0.0f;
+            player_set_state(0xB, pf);
+            p[0x2D0] = 0;
+            t9 = 1.0f;
+        }
+        XF(0x2CC) = t9;
+        goto ret1;
+        }
+    case 14:
+    case 22:
+        XF(0x2C0) = spd * 0.8f;
+        return 1;
+    case 0:
+    default:
+    def:
+        if (*(s16 *)(p + 0x286) <= 0) {
+            XF(0x2C0) = spd;
+            if (spd == 0.0f && XH(0xC8) == 1 && XH(0xF8) >= 0x1F) {
+                XW(0x2F0) = 4;
+                p[0x2D0] = 0;
+                XF(0x2C0) = 0.0f;
+                XF(0x2CC) = 1.0f;
+                player_set_state(5, pf);
+                player_spawn_puff(pf);
+                player_get_state(0, pf);
+                return 1;
+            }
+            if (spd <= 0.0f || (spd <= 0.2f && XH(0xC8) == 3)) {
+                if (XH(0xC8) != 0x17) {
+                    if ((u8)((s32 (*)(void))dialog_is_open)()) player_set_state(0x2B, pf); else player_set_state(3, pf);
+                    p[0x2D0] = 0;
+                    XW(0x2C0) = 0;
+                    XW(0x2F0) = 0;
+                    XF(0x2CC) = 1.0f;
+                }
+            } else if (spd <= 0.3f || (spd <= 0.5f && XH(0xC8) == 4)) {
+                XW(0x2F0) = 0;
+                if (p[0x329] != 0) {
+                    player_set_state(3, pf);
+                    XF(0x2CC) = 1.0f;
+                    p[0x2D0] = 0;
+                } else {
+                    player_set_state(4, pf);
+                    XF(0x2CC) = 0.25f;
+                    p[0x2D0] = 1;
+                }
+            } else if (spd <= 0.8f || (spd <= 1.0f && XH(0xC8) == 0)) {
+                XW(0x2F0) = 0;
+                if (p[0x329] != 0) {
+                    player_set_state(3, pf);
+                    XF(0x2CC) = 1.0f;
+                    p[0x2D0] = 0;
+                } else {
+                    player_set_state(0, pf);
+                    XF(0x2CC) = 0.4f;
+                    p[0x2D0] = 1;
+                }
+            } else {
+                XW(0x2F0) = 0;
+                if (p[0x329] != 0) {
+                    player_set_state(3, pf);
+                    XF(0x2CC) = 1.0f;
+                    p[0x2D0] = 0;
+                    } else if (XH(0xC8) != 2) {
+                    if ((XH(0xC8) == 3) | (XH(0xC8) == 0)) {
+                        player_set_state(2, pf);
+                        XF(0x2CC) = 1.0f;
+                        p[0x2D0] = 0;
+                        XH(0xCA) = 0;
+                    } else {
+                        player_set_state(1, pf);
+                        XF(0x2CC) = 1.0f;
+                        p[0x2D0] = 1;
+                    }
+                    }
+            }
+            return 1;
+        }
+        return 1;
+    }
+}
+#undef p
+#undef XW
+#undef XH
+#undef XF
 
 #define PTU_F(o) (*(f32 *)(p + (o)))
 #define PTU_BLEND(k)                                                                                                   \
