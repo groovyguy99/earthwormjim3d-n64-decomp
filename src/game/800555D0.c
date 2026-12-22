@@ -432,7 +432,237 @@ void spline_closest_point(ScpVtx *v, f32 m[4][4]) {
     v->n[2] = c.b;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/800555D0", path_follow_update);
+typedef struct {
+    s16 x, y, z;
+    u8 p6[6];
+    s8 n[3];
+} PfuVtx;
+typedef struct {
+    u8 c[4];
+    u8 p4[4];
+    s8 dir[3];
+    u8 pB[5];
+} PfuDl;
+typedef struct {
+    s16 a;
+    u8 r, g, b;
+    u8 rad;
+    u8 p6[2];
+    f32 k0, k1, k2;
+    f32 x, y, z;
+    u8 p20[4];
+} PfuPl;
+typedef struct {
+    u8 p0[0x4BC];
+    u8 n;
+    u8 p4BD[3];
+    PfuDl dl[8];
+} PfuW;
+#define PFU_DIV8(x)                                                                                                    \
+    if ((x) != 0.0f) {                                                                                                 \
+        u16 t_ = *(u16 *)&(x);                                                                                         \
+        *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
+    }
+void path_follow_update(PfuVtx *v, f32 *m, u8 *w)
+{
+  f32 pos[3];
+  s8 nrm[3];
+  s8 ln[3];
+  f32 lp[3];
+  f32 d[3];
+  s32 c[3];
+  s32 i;
+  s32 n;
+  PfuDl *dl;
+  f32 dot;
+  s32 sx;
+  s32 sy;
+  s32 sz;
+  f32 fx;
+  f32 fy;
+  f32 fz;
+  register f32 nx asm("$f24");
+  register f32 ny asm("$f22");
+  register f32 nz asm("$f20");
+  f32 dx;
+  f32 dy;
+  f32 dz;
+  register f32 rad asm("$f30");
+  f32 t;
+  f32 t2;
+  f32 k;
+  register f32 r asm("$f8");
+  register f32 g asm("$f6");
+  register f32 b asm("$f10");
+  register f32 mx asm("$f0");
+  f32 k127;
+  pos[0] = (((v->x * m[0]) + (v->y * m[4])) + (v->z * m[8])) + m[12];
+  pos[1] = (((v->x * m[1]) + (v->y * m[5])) + (v->z * m[9])) + m[13];
+  pos[2] = (((v->x * m[2]) + (v->y * m[6])) + (v->z * m[10])) + m[14];
+  c[0] = 0;
+  c[1] = 0;
+  c[2] = 0;
+  {
+    register f32 ax asm("$f2"); register f32 xx asm("$f14"); register f32 xy asm("$f4"); register f32 ay asm("$f16"); register f32 yx asm("$f18"); register f32 yy asm("$f6"); register f32 az asm("$f10"); register f32 zx asm("$f12"); register f32 zy asm("$f8");
+    ax = v->n[0]; xx = m[0]; xx = ax * xx; xy = m[1]; xy = ax * xy; ax = ax * m[2];
+    ay = v->n[1]; yx = m[4]; yx = ay * yx; yy = m[5]; yy = ay * yy; ay = ay * m[6];
+    az = v->n[2]; zx = m[8]; zx = az * zx; xx = xx + yx; zy = m[9]; xy = xy + yy; zy = az * zy; ax = ax + ay;
+    nx = xx + zx; az = az * m[10]; ny = xy + zy; nz = ax + az;
+    d[0] = nx; d[1] = ny; d[2] = nz;
+  }
+  ((void (*)(f32 *)) vec3_normalize)(d);
+  d[0] *= 127.0f;
+  d[1] *= 127.0f;
+  d[2] *= 127.0f;
+  nrm[0] = d[0];
+  nrm[1] = d[1];
+  nrm[2] = d[2];
+  if (D_800AF15F != 0)
+  {
+    c[0] = 0x28;
+    c[1] = 0x28;
+    c[2] = 0x28;
+  }
+  else
+  {
+    c[0] = 0;
+    c[1] = 0;
+    c[2] = 0;
+  }
+  c[0] += w[0x4C0];
+  c[1] += w[0x4C1];
+  c[2] += w[0x4C2];
+  n = w[0x4BC];
+  for (i = 1; i < n; i++)
+  {
+    sx = ((PfuW *) w)->dl[i].dir[0];
+    sy = ((PfuW *) w)->dl[i].dir[1];
+    sz = ((PfuW *) w)->dl[i].dir[2];
+    d[0] = sx;
+    d[1] = sy;
+    d[2] = sz;
+    ((void (*)(f32 *)) vec3_normalize)(d);
+    d[0] *= 127.0f;
+    d[1] *= 127.0f;
+    d[2] *= 127.0f;
+    ln[0] = d[0];
+    ln[1] = d[1];
+    ln[2] = d[2];
+    { register f32 dt asm("$f2");
+    { register f32 vv asm("$f0"); vv = ((s16) (((ln[0] * nrm[0]) + (ln[1] * nrm[1])) + (ln[2] * nrm[2]))); dt = 16384.0f; dt = vv / dt; }
+    if (dt > 1.0f)
+    {
+      dt = 1.0f;
+    }
+    else
+      if (dt < (-1.0f))
+    {
+      dt = -1.0f;
+    }
+    { register f32 dk asm("$f4"); dk = dt;
+    if (dk > 0.0f)
+    {
+      c[0] = c[0] + (((PfuW *) w)->dl[i].c[0] * dk);
+      c[1] = c[1] + (((PfuW *) w)->dl[i].c[1] * dk);
+      c[2] = c[2] + (((PfuW *) w)->dl[i].c[2] * dk);
+    } } }
+  }
+
+  n = w[0x5C8];
+  i = 0;
+  if (i < n) { k127 = 127.0f; asm("":"=r"(k127):"0"(k127)); do
+  {
+    { PfuPl *bp = *(PfuPl *volatile *)(w + 0x5DC); f32 a0_ = pos[0]; f32 a1_ = pos[1]; f32 a2_ = pos[2]; rad = bp[i].rad; lp[0] = a0_; lp[1] = a1_; lp[2] = a2_; }
+    if (lp[0] != 0.0f)
+    {
+      u16 t_ = *((u16 *) (&lp[0]));
+      *((u16 *) (&lp[0])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+    }
+    ;
+    if (lp[1] != 0.0f)
+    {
+      u16 t_ = *((u16 *) (&lp[1]));
+      *((u16 *) (&lp[1])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+    }
+    ;
+    if (lp[2] != 0.0f)
+    {
+      u16 t_ = *((u16 *) (&lp[2]));
+      *((u16 *) (&lp[2])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
+    }
+    ;
+    dx = (*((PfuPl **) (w + 0x5DC)))[i].x - lp[0];
+    dy = (*((PfuPl **) (w + 0x5DC)))[i].y - lp[1];
+    dz = (*((PfuPl **) (w + 0x5DC)))[i].z - lp[2];
+    t2 = ((dx * dx) + (dy * dy)) + (dz * dz);
+    t = __builtin_sqrtf(t2);
+    t2 = 0.0f;
+    if (t < rad)
+    {
+      t = (rad - t) / rad;
+      if ((*((PfuPl **) (w + 0x5DC)))[i].k2 > 0.0f)
+      {
+        t2 = t * t;
+      }
+      d[0] = dx;
+      d[1] = dy;
+      d[2] = dz;
+      ((void (*)(f32 *)) vec3_normalize)(d);
+      { register f32 e asm("$f18"); e = k127;  d[0] *= e; d[1] *= e; d[2] *= e; }
+      ln[0] = d[0];
+      ln[1] = d[1];
+      ln[2] = d[2];
+      dot = ((s16) (((ln[0] * nrm[0]) + (ln[1] * nrm[1])) + (ln[2] * nrm[2]))) / 16384.0f;
+      { register f32 o asm("$f0"); o = 1.0f; if (o < dot) dot = o; else { o = -1.0f; asm("":"=f"(o):"0"(o)); if (dot < o) dot = o; } }
+      { register f32 kk asm("$f4"); register PfuPl *p0 asm("$3"); { register f32 x4 asm("$f4"); register f32 x2 asm("$f2"); register f32 x0 asm("$f0"); { register s32 bb asm("$2"); bb = *(s32 *)(w + 0x5DC); p0 = (PfuPl *)(i * 36 + bb); asm("":"=r"(p0):"0"(p0)); } x4 = p0->k1; x4 = x4 * t; x2 = p0->k2; x0 = p0->k0; x2 = x2 * t2; x0 = x0 + x4; x0 = x0 + x2; kk = x0 * dot; }
+      if (kk > 0.0f)
+      {
+        kk *= p0->a / 255.0f;
+        { register f32 q asm("$f0"); register PfuPl *p asm("$4"); register s32 cc asm("$3"); q = p0->r * kk;
+        p = *(PfuPl *volatile *)(w + 0x5DC); cc = c[0]; p = (PfuPl *)(i * 36 + (s32)p); cc = cc + (s32)q; c[0] = cc; q = p->g * kk;
+        p = *(PfuPl **)(w + 0x5DC); cc = c[1]; p = (PfuPl *)(i * 36 + (s32)p); cc = cc + (s32)q; c[1] = cc; q = p->b * kk;
+        c[2] = c[2] + (s32) q; }
+      } }
+    }
+  } while (++i < n); }
+
+  r = c[0];
+  g = c[1];
+  b = c[2];
+  if (r < 0.0f)
+  {
+    r = 0.0f;
+  }
+  if (g < 0.0f)
+  {
+    g = 0.0f;
+  }
+  if (b < 0.0f)
+  {
+    b = 0.0f;
+  }
+  if ((g <= r) & (b <= r))
+  {
+    mx = r;
+  }
+  else
+    if ((r <= g) & (b <= g))
+  {
+    mx = g;
+  }
+  else
+  {
+    mx = b;
+  }
+  {
+    { register f32 kq asm("$f4"); register f32 h asm("$f0"); register f32 u asm("$f2");
+    kq = 255.0f; if (kq < mx) { kq = kq / mx; h = 0.5f; u = r + h; r = kq * u; u = g + h; g = kq * u; h = b + h; b = kq * h;
+    c[0] = r; c[1] = g; c[2] = b; } }
+  }
+  v->n[0] = c[0];
+  v->n[1] = c[1];
+  v->n[2] = c[2];
+}
 
 typedef struct {
     s16 a;
