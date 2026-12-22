@@ -4029,7 +4029,293 @@ void levobj_5C_enemy_spawner(u8 *o, u8 init) {
     *(u16 *)(o + 0xC8) &= ~7;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/80063970", levobj_32_rail_ride);
+typedef struct { f32 m[4][4]; } LrrMtx;
+typedef struct { f32 x, y, z; } LrrV3;
+typedef struct {
+    s16 p0;
+    u16 snd;
+    u8 p4[4];
+    s16 alpha;
+    u16 st;
+    u16 cnt;
+    s16 trig;
+} LrrD;
+typedef struct {
+    s16 x, y, z;
+    s16 f;
+    s16 s, t;
+    s8 n[3];
+    u8 a;
+} LrrV;
+#define LRR_D(o) (*(LrrD **)((o) + 0x1C))
+#define LRR_ENVMAP(o)                                                                                                  \
+    if (*(L38D **)((o) + 0x18) == NULL) return; else {                                                                             \
+        L38V *s;                                                                                                       \
+        L38D *d;                                                                                                       \
+        s32 n;                                                                                                         \
+        mtxf_mul(m, (o) + 0x70, &D_800E9C10);                                                                          \
+        { L38M *h = *(L38M **)((o) + 8); register s32 r asm("$3") = h->n; asm("");                                              \
+        d = *(L38D **)((o) + 0x18); asm("");                                                                           \
+        s = h->vtx; asm("");                                                                                           \
+        n = r & 0x3FF; }                                                                                               \
+        for (; n > 0; n--) {                                                                                           \
+            v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];                                                \
+            v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];                                                \
+            v[2] = s->nx * m[0][2] + s->ny * m[1][2] + s->nz * m[2][2];                                                \
+            ((void (*)(f32 *))vec3_normalize)(v);                                                                      \
+            v[0] *= 512.0f;                                                                                            \
+            v[1] *= 512.0f;                                                                                            \
+            asm(""::"r"(n),"r"(n),"r"(n)); d->s = v[0];                                                                                               \
+            d->t = v[1];                                                                                               \
+            s++;                                                                                                       \
+            d++;                                                                                                       \
+        }                                                                                                              \
+    }
+#define VEL3 ((f32 *)&D_800C6374)
+void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
+    LrrV tv;
+    LssF p[3];
+    f32 dir[3];
+    f32 side[3];
+    f32 up[3];
+    f32 v[3];
+    f32 m[4][4];
+    register s32 i asm("$17");
+    s32 sfx;
+    s32 vol;
+    s32 kind;
+
+    switch (LRR_D(o)->st) {
+        case 0:
+            if (LRR_D(o)->trig >= 0 &&
+                *(u8 *)(LRR_D(o)->trig * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1) {
+                *(u16 *)(o + 0xC8) = 1;
+                LRR_D(o)->st = 5;
+                LRR_D(o)->alpha = 0xA0;
+                for (i = 0; i < ((*(L38M **)(o + 8))->n & 0x3FF); i++) {
+                    (*(L38D **)(o + 0x18))[i].r = 0x8C;
+                    (*(L38D **)(o + 0x18))[i].g = 0x8C;
+                    (*(L38D **)(o + 0x18))[i].b = 0x8C;
+                    (*(L38D **)(o + 0x18))[i].a = 0xA0;
+                    (*(L38D **)(o + 0x18))[i].s = 0;
+                    (*(L38D **)(o + 0x18))[i].t = 0;
+                }
+                return;
+            }
+            LRR_D(o)->alpha = 0xFF;
+            *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) | 3) & ~4;
+            LRR_D(o)->st = 1;
+            for (i = 0; i < ((*(L38M **)(o + 8))->n & 0x3FF); i++) {
+                ((void (*)(LrrV *, void *))spline_closest_point)(&tv, o + 0x70);
+                ((void (*)(LrrV *, void *))spline_closest_point)(&tv, &D_800E9C10);
+                (*(L38D **)(o + 0x18))[i].s = tv.n[0] << 2;
+                (*(L38D **)(o + 0x18))[i].t = tv.n[1] << 2;
+                (*(L38D **)(o + 0x18))[i].r = 0xFF;
+                (*(L38D **)(o + 0x18))[i].g = 0xFF;
+                (*(L38D **)(o + 0x18))[i].b = 0xFF;
+            }
+            return;
+        case 1:
+            LRR_ENVMAP(o);
+            levobj_spawn_sparks(o);
+            if (init) {
+                switch (D_800A9D04) {
+                    case 0:
+                        sfx_play_at(&D_800D3720, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        break;
+                    case 1:
+                        sfx_play_at(&D_800D3720, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        break;
+                    case 2:
+                        sfx_play_at(&D_800D3720, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        break;
+                    case 3:
+                        sfx_play_at(&D_800D3720, 0x90, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        break;
+                    case 4:
+                        sfx_play_at(&D_800D3720, 0x91, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        break;
+                    case 5:
+                        sfx_play_at(&D_800D3720, 0x92, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        break;
+                }
+                if (++D_800A9D04 == 6) {
+                    D_800A9D04 = 0;
+                }
+                *(u16 *)(o + 0xC8) |= 0x100;
+                ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
+                sfx_play(&D_800D3720, 0x43, 0x7F, 0x64, NULL, 3);
+                if (*(s32 *)((u8 *)D_800AF148 + 0xF4) != 2) {
+                    player_set_state(0x1A, pl);
+                }
+                pl[0x2D0] = 0;
+                *(s16 *)(pl + 0xCA) = 1;
+                *(f32 *)(pl + 0x2CC) = 1.0f;
+                *(LrrV3 *)p = *(LrrV3 *)(o + 0xA0);
+                D_800C6380 = 0.0f;
+                ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0745008D, 0x14, p, 6.0f, NULL, 0);
+                { LrrD *q = LRR_D(o); register f32 k70 asm("$f0"); register f32 kz asm("$f2"); asm volatile(""::"r"(q)); k70 = 70.0f; kz = -0.0f; asm(""::"f"(k70),"f"(kz),"r"(q)); q->st = 2; asm("");
+                { u8 *q = (u8 *)&D_800C6368; asm("":"=r"(q):"0"(q)); asm(""); VEL3[0] = 0.0f; }
+                VEL3[1] = 0.0f;
+                VEL3[2] = 0.0f;
+                D_800C6384 = k70;
+                D_800C6388 = kz; }
+                *(LrrV3 *)&D_800C6368 = *(LrrV3 *)(o + 0xA0);
+                *(LrrV3 *)&D_800C638C = *(LrrV3 *)&D_800C6368;
+                if (LRR_D(o)->snd == 0) {
+                    LRR_D(o)->cnt = 0x4F;
+                    return;
+                }
+                sfx_play(&D_800D3720, 0x44, 0x7F, 0x64, NULL, 3);
+            }
+            return;
+        case 2:
+            if (init) return;
+            {
+                pl[0x2D0] = 0;
+                pl[0x2F4] &= 0xF7;
+                { u8 *q = (u8 *)D_800AF148; asm("");
+                *(s32 *)(pl + 0x2F0) = 0;
+                if (*(s32 *)(q + 0xF4) != 2) {
+                    player_set_state(0x1A, pl);
+                } }
+                pl[0xC0] = 1;
+                if (LRR_D(o)->snd != 0) {
+                    *(LrrV3 *)p = *(LrrV3 *)(pl + 0x30);
+                    *(f32 *)(pl + 0x30) -= (p[0].f - ((f32 *)&D_800C6368)[0] / 8.0f) * 0.5f;
+                    *(f32 *)(pl + 0x38) -= (p[2].f - D_800C6370 / 8.0f) * 0.5f;
+                }
+            }
+            {
+                f32 s, c;
+                *(LrrV3 *)p = *(LrrV3 *)(o + 0xA0);
+                D_800C6380 += (LRR_D(o)->cnt * 0.015f + 0.8f) * 0.3490656f;
+                D_800C6384 -= 0.5f;
+                if (D_800C6384 < 0.0f) {
+                    D_800C6384 = 0.0f;
+                } else {
+                    D_800C6388 += 0.18f;
+                }
+                s = D_800C6384 * ((f32 (*)(f32))sin_deg_table)(D_800C6380);
+                c = D_800C6384 * cos_deg_table(D_800C6380);
+                *(LrrMtx *)(o + 0x70) = *(LrrMtx *)pl;
+                { register f32 t asm("$f4"); register f32 a asm("$f6"); register f32 b asm("$f2"); register f32 y asm("$f0"); register f32 k asm("$f8"); register f32 c_ asm("$f0") = c;
+                t = D_800C6388; asm(""); a = p[0].f; asm(""); k = 8.0f; asm(""::"f"(k)); b = p[2].f; asm(""); a += s; asm(""::"f"(a)); t *= k; asm(""::"f"(t)); b += c_; asm(""::"f"(b)); y = p[1].f; y += t; asm(""::"f"(y));
+                p[0].f = a; p[2].f = b; p[1].f = y; }
+                *(LrrV3 *)(o + 0xA0) = *(LrrV3 *)p;
+            }
+            if (({ register f32 z asm("$f0") = D_800C6384; z; }) > 0.0f) {
+                f32 *vel = &D_800C6374;
+                dir[0] = p[0].f - ((f32 *)&D_800C638C)[0];
+                dir[1] = -(p[1].f - D_800C6390) * 8.0f;
+                dir[2] = p[2].f - D_800C6394;
+                dir[0] += *vel * 0.75f;
+                dir[2] += D_800C637C * 0.75f;
+                dir[1] += D_800C6378 * 0.75f;
+                ((void (*)(f32 *))vec3_normalize)(dir);
+                side[1] = 0.0f;
+                *vel = dir[0];
+                D_800C6378 = dir[1];
+                D_800C637C = dir[2];
+                side[0] = dir[2];
+                dir[1] = -dir[1];
+                side[2] = -dir[0];
+                ((void (*)(f32 *))vec3_normalize)(side);
+                ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(up, dir, side);
+                *(f32 *)(o + 0x70) = up[0];
+                *(f32 *)(o + 0x74) = up[1];
+                *(f32 *)(o + 0x78) = up[2];
+                *(f32 *)(o + 0x80) = dir[0];
+                *(f32 *)(o + 0x84) = dir[1];
+                *(f32 *)(o + 0x88) = dir[2];
+                *(f32 *)(o + 0x90) = side[0];
+                *(f32 *)(o + 0x94) = side[1];
+                *(f32 *)(o + 0x98) = side[2];
+                dir[0] = -dir[0]; dir[1] = -dir[1]; dir[2] = -dir[2];
+                LSS_DIV8(p[0]);
+                LSS_DIV8(p[1]);
+                LSS_DIV8(p[2]);
+            } else {
+                dir[0] = 0.0f;
+                dir[2] = 0.0f;
+                dir[1] = -1.0f;
+            }
+            *(LrrV3 *)&D_800C638C = *(LrrV3 *)(o + 0xA0);
+            p[0].f += (rand_byte() & 3) - 1.5f;
+            { register f32 a asm("$f4"); register f32 c asm("$f2"); register f32 z asm("$f10"); register f32 y asm("$f8"); register f32 e asm("$f0"); register f32 h asm("$f6"); register f32 o1 asm("$f0");
+            e = (rand_byte() & 3) - 1.5f; a = dir[0]; asm(""); a += a; asm(""::"f"(a)); c = dir[2]; asm(""); c += c; asm(""::"f"(c)); z = p[2].f; asm(""); y = p[1].f; asm(""); z += e; asm(""::"f"(z));
+            o1 = 1.0f; y -= o1; asm(""::"f"(y)); e = dir[1]; asm(""); h = 0.5f; asm(""::"f"(h)); asm("":"=f"(e):"0"(e)); e += e; asm volatile(""::"f"(e));
+            dir[0] = a; asm(""); dir[2] = c; asm(""); h = e + h; asm(""::"f"(h)); p[2].f = z; asm(""); p[1].f = y; asm(""); dir[1] = e; asm(""::"m"(dir[1])); dir[1] = h; }
+            switch (rand_byte() & 3) {
+                case 0:
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08C504B9, 0xA, p, 3.0f, dir, 0);
+                    break;
+                case 1:
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08E504B9, 0xA, p, 3.0f, dir, 0);
+                    break;
+                case 2:
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x090504B9, 0xA, p, 3.0f, dir, 0);
+                    break;
+                case 3:
+                    ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x092504B9, 0xA, p, 3.0f, dir, 0);
+                    break;
+            }
+            LRR_ENVMAP(o);
+            if (*((u8 *)D_800AF154 + 0x258) != 0) {
+                LRR_D(o)->cnt++;
+                if (LRR_D(o)->cnt == 0x50) {
+                    *(u16 *)(o + 0xC8) &= ~7;
+                    p[0].f = *(f32 *)(pl + 0x30);
+                    p[1].f = *(f32 *)(o + 0xA4);
+                    LSS_DIV8(p[1]);
+                    p[2].f = *(f32 *)(pl + 0x38);
+                    { register s32 k ; for (k = 0; k < 0x2D; k++) {
+                        dir[0] = ((f32 (*)(void))rand_signed_float)();
+                        dir[1] = ((f32 (*)(void))rand_float)() + 1.0f;
+                        dir[2] = ((f32 (*)(void))rand_signed_float)();
+                        switch (rand_byte() & 3) {
+                            case 0:
+                                ((void *(*)(s32, u16, void *, f32, void *, s32))obj_spawn)(0x08C104B9, (rand_byte() & 0xF) + 0x32, p, ((f32 (*)(void))rand_float)() * 3.0f + 1.0f, dir, 0);
+                                break;
+                            case 1:
+                                ((void *(*)(s32, u16, void *, f32, void *, s32))obj_spawn)(0x08E104B9, (rand_byte() & 0xF) + 0x32, p, ((f32 (*)(void))rand_float)() * 3.0f + 1.0f, dir, 0);
+                                break;
+                            case 2:
+                                ((void *(*)(s32, u16, void *, f32, void *, s32))obj_spawn)(0x090104B9, (rand_byte() & 0xF) + 0x32, p, ((f32 (*)(void))rand_float)() * 3.0f + 1.0f, dir, 0);
+                                break;
+                            case 3:
+                                ((void *(*)(s32, u16, void *, f32, void *, s32))obj_spawn)(0x092104B9, (rand_byte() & 0xF) + 0x32, p, ((f32 (*)(void))rand_float)() * 3.0f + 1.0f, dir, 0);
+                                break;
+                        }
+                    }
+                    }
+                    LRR_D(o)->st = 3;
+                    LRR_D(o)->cnt = 0;
+                    sfx_play(&D_800D3720, 0x83, 0x7F, 0x64, NULL, 3);
+                    sfx_play(&D_800D3720, 0x45, 0x7F, 0xA5, NULL, 3);
+                    return;
+                }
+            }
+            return;
+        case 3:
+            if (++LRR_D(o)->cnt == 0x51) {
+                LRR_D(o)->st = 4;
+                if (LRR_D(o)->trig >= 0) {
+                    trigger_fire((u8 *)D_800AF154 + 0x174, LRR_D(o)->trig, 1, D_800AF154);
+                }
+                rumble_stop(0, *(u16 *)(a4 + 0x168), rumble_start(0, *(u16 *)(a4 + 0x168)) + 1);
+                rumble_stop_all(D_800AF154);
+                rumble_update();
+            }
+            return;
+        case 4:
+            pl[0xC0] = 0;
+            debug_menu_close(0, 0, 0);
+            LRR_D(o)->st = 5;
+            *(u16 *)(o + 0xC8) &= ~0x100;
+            return;
+    }
+}
 
 typedef struct {
     f32 v[3];
