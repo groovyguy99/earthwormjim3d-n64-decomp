@@ -1972,7 +1972,211 @@ INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1710);
 
 INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1728);
 
-INCLUDE_ASM("asm/nonmatchings/game/800268A0", collision_ray_cast);
+typedef struct {
+    u16 cs0;
+    u16 cs1;
+    u16 w;
+    u16 h;
+    u8 pad[0xA0];
+    CadC *cells;
+} CrcG;
+extern CrcG crc_g __asm__("D_800E9DA4");
+typedef struct {
+    S2 n;
+    u16 v0;
+    u16 v1;
+} CrcE;
+typedef struct {
+    s32 cnt;
+    u8 p4[0xC];
+    CrcE *e;
+} CrcL;
+u8 collision_ray_cast(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
+    s32 ids[4];
+    s16 p0[3];
+    s16 p1[3];
+    S2 nv;
+    f32 r2;
+    u8 ret;
+    f32 inv;
+    s32 gx0, gz0, gx1, gz1;
+    s32 gx, gz;
+    s32 n, i, j;
+    CadN *l;
+    u8 *e;
+    CrcL *el;
+    s32 verts;
+    f32 dx, dz, ex, ez;
+    f32 t0, t1;
+    f32 nx, nz, k, d;
+    CollList *cl = clv;
+    CrcG *g;
+    register s32 a0 asm("$5"); s32 a2;
+    register f32 px asm("$f14");
+
+    ret = 0;
+    CAD_MUL8(p[0]);
+    CAD_MUL8(p[1]);
+    CAD_MUL8(p[2]);
+    CAD_MUL8(x);
+    CAD_MUL8(y);
+    CAD_MUL8(z);
+    r += 0.3f;
+    CAD_MUL8(r);
+    g = &crc_g;
+    inv = 1.0f / (f32)(g->cs0 * D_800E9DA6);
+    gx0 = p[0] - r; gx0 = gx0 * inv;
+    gz0 = p[2] - r; gz0 = gz0 * inv;
+    gx1 = p[0] + r; gx1 = (s32)(gx1 * inv) + 1;
+    gz1 = p[2] + r; gz1 = (s32)(gz1 * inv) + 1;
+    if (g->w < gx1) goto none;
+    if ((g->h < gz1) | (gx0 < 0)) goto none;
+    if (gz0 < 0) goto none;
+    n = 0;
+    {
+    CadC **cp;
+    for (gx = gx0; gx < gx1; gx++) {
+        for (gz = gz0, cp = &g->cells; gz < gz1; gz++) {
+                l = ({ register CadC *cell asm("$4") = &(*cp)[gx + gz * ((u16 *)cp)[-82]]; cell->head; });
+                for (; l != NULL; l = l->next) {
+                    e = (u8 *)D_800E9D9C + l->id * 0xD0;
+                    if ((e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= p[0] + r && *(s16 *)(e + 0xB4) <= p[2] + r &&
+                        p[0] - r <= *(s16 *)(e + 0xB6) && p[2] - r <= *(s16 *)(e + 0xBA)) {
+                        for (i = 0; i < n; i++) {
+                            if (ids[i] == l->id) {
+                                i = n + 1;
+                            }
+                        }
+                        if (i <= n) {
+                            if (n < 4) {
+                                ids[n++] = l->id;
+                            } else {
+                                ((void (*)(void *))debug_printf)(&D_800C1710);
+                            }
+                        }
+                    }
+                }
+        }
+    }
+    }
+    r2 = r * r;
+    if (n == 0) {
+none:
+        CAD_DIV8(p[0]);
+        CAD_DIV8(p[1]);
+        CAD_DIV8(p[2]);
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        e = (u8 *)D_800E9D9C + ids[i] * 0xD0;
+        el = *(CrcL **)(*(u8 **)(e + 8) + 0x1C);
+        verts = *(s32 *)(*(u8 **)(e + 8) + 0xC);
+        if (D_800A6E40 != 0) {
+            j = 0;
+        } else {
+            j = el->cnt - 1;
+        }
+        while (D_800A6E40 != 0 ? j < el->cnt : j >= 0) {
+            {
+            register s32 eo asm("$16");
+            eo = j * 8;
+            mtxf_mul_vec3s(p0, e + 0x70, verts + ((CrcE *)(eo + (s32)el->e))->v0 * 0x10);
+            dx = p0[0] - p[0];
+            dz = p0[2] - p[2];
+            {
+                s32 *c = *(s32 **)(e + 4);
+                S2 *in;
+                s32 t;
+                eo = eo + (s32)el->e; in = (S2 *)eo;
+                t = (s32)(c[0] & 0xFFFF0000) >> 16;
+                if (t > 0) {
+                    nv = *in;
+                } else if (t < 0) {
+                    nv.a = -in->a;
+                    nv.b = -in->b;
+                } else if (((s32)(c[1] & 0xFFFF0000) >> 16) > 0) {
+                    nv.a = in->b;
+                    nv.b = -in->a;
+                } else {
+                    nv.a = -in->b;
+                    nv.b = in->a;
+                }
+            }
+            }
+            if (__builtin_fabs(dx * nv.a + dz * nv.b) * 0.00390625 < r - 0.008f) {
+                mtxf_mul_vec3s(p1, e + 0x70, verts + el->e[j].v1 * 0x10);
+                {
+                register s32 b0 asm("$3"); register s32 b2 asm("$4");
+                register f32 u asm("$f8"); register f32 w asm("$f6"); register f32 q asm("$f4"); register f32 h asm("$f0"); register f32 pz asm("$f2");
+                a0 = p0[0]; asm volatile(""); b0 = p1[0]; u = a0 - b0; u = dx * u;
+                asm("":"=m"(p0[2]):"m"(p0[2]),"f"(u)); a2 = p0[2]; asm volatile(""); b2 = p1[2]; px = p[0]; w = a2 - b2; w = dz * w;
+                h = b0; ex = h - px;
+                pz = p[2]; b0 = b0 - a0; q = b0; q = ex * q;
+                h = b2; ez = h - pz; b2 = b2 - a2; h = b2; h = ez * h;
+                t0 = u + w; t1 = q + h;
+                }
+                if ((t0 > 0.0f) & (t1 > 0.0f)) {
+                    t0 = (t0 * p1[1] + t1 * p0[1]) / (t0 + t1);
+                    if (p[1] + 22.4f < t0 && (y + 22.4f < p0[1] || y + 22.4f < p1[1])) {
+                        nx = nv.a;
+                        nz = nv.b;
+                        if ((a0 - x) * nx + (a2 - z) * nz > 0.0f) {
+                            nx = -nx;
+                            nz = -nz;
+                        }
+                        {
+                        register f32 d asm("$f4"); register f32 q asm("$f4"); register f32 a asm("$f2"); register f32 h asm("$f0"); register f32 rr asm("$f6");
+                        a = dx * nx; h = dz * nz; d = a + h; a = r; h = 0.8f; d = d * 0.00390625f; rr = a + h; d = d + rr;
+                        if (a < d) {
+                            a = dx * -nx; h = dz * -nz; d = a + h; d = d * 0.00390625f; d = d + rr;
+                            a = d * nx; q = d * nz; a = a * 0.00390625f; q = q * 0.00390625f; a = px + a; h = p[2]; h = h + q; p[0] = a; p[2] = h;
+                        } else if (d > 0.0f) {
+                            h = d * nx; q = d * nz; h = h * 0.00390625f; q = q * 0.00390625f; h = px + h; a = p[2]; a = a + q; p[0] = h; p[2] = a;
+                        }
+                        }
+                        collision_overflow_warn(cl, (s32)((u8 *)D_800E9D9C + ids[i] * 0xD0), ids[i] + 1,
+                                                nx * 0.00390625f, 0.0f, nz * 0.00390625f, 3);
+                        *(f32 *)((u8 *)cl + 0x14) = t0;
+                        ret = 1;
+                    }
+                } else {
+                    s16 *c = NULL;
+                    if (dx * dx + dz * dz < r2) {
+                        c = p0;
+                    } else if (ex * ex + ez * ez < r2) {
+                        c = p1;
+                    }
+                    if (c != NULL && p[1] + 22.4f < c[1]) {
+                        nx = x - c[0];
+                        nz = z - c[2];
+                        {
+                        register f32 kk asm("$f4"); register f32 dd asm("$f4"); register f32 a asm("$f2"); register f32 h asm("$f0"); register f32 x0 asm("$f6"); register f32 z0 asm("$f4");
+                        a = sqrtf(nx * nx + nz * nz); h = 1.0f; kk = h / a;
+                        nx *= kk;
+                        nz *= kk;
+ a = (c[0] - p[0]) * nx; a = a + (c[2] - p[2]) * nz; a = a + r; h = 0.001f; dd = a + h;
+                        if (dd > 0.0f) {
+                            p[0] += dd * nx; p[2] += dd * nz;
+                        }
+                        }
+                        collision_overflow_warn(cl, (s32)((u8 *)D_800E9D9C + ids[i] * 0xD0), ids[i] + 1, nx, 0.0f, nz, 3);
+                        ret = 1;
+                        *(f32 *)((u8 *)cl + 0x14) = c[1];
+                    }
+                }
+            }
+            if (D_800A6E40 != 0) {
+                j++;
+            } else {
+                j--;
+            }
+        }
+    }
+    CAD_DIV8(p[0]);
+    CAD_DIV8(p[1]);
+    CAD_DIV8(p[2]);
+    return ret;
+}
 
 typedef struct {
     s16 nx;
