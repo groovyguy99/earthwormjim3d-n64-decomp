@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -9,11 +10,6 @@ typedef struct {
     u8 pad[0xC];
     s16 flag;
 } TrigDef;
-typedef struct {
-    u8 pad[0x1C];
-    TrigDef *def;
-    u8 pad2[0xD0 - 0x20];
-} LvObj;
 
 extern s16 gLevelExitTimer;
 extern s16 gDeathTimer;
@@ -1039,11 +1035,11 @@ void menu_resume(void) {
 s32 menu_collect_udder(void) {
     LevelState *lv = gCurLevel;
     s32 i;
-    LvObj *o;
+    LevelObj *o;
     for (i = 0; i < lv->objCount; i++) {
-        o = &(*(LvObj **)&lv->objs)[i];
-        if (o->def != NULL && o->def->type == 0x32 && o->def->flag > 0 && !(trigger_get_flag(o->def->flag) & 0xFF)) {
-            trigger_fire((u8 *)gCurLevel + 0x174, o->def->flag, 1, gCurLevel);
+        o = &(*(LevelObj **)&lv->objs)[i];
+        if (((TrigDef *)o->script) != NULL && ((TrigDef *)o->script)->type == 0x32 && ((TrigDef *)o->script)->flag > 0 && !(trigger_get_flag(((TrigDef *)o->script)->flag) & 0xFF)) {
+            trigger_fire((u8 *)gCurLevel + 0x174, ((TrigDef *)o->script)->flag, 1, gCurLevel);
             save_set(0, gCurLevel->id, save_get(0, gCurLevel->id) + 1);
             save_store_level_flags(gCurLevel);
             save_write();

@@ -26,7 +26,7 @@ typedef struct {
     /* 0x188 */ u8 *groups;  /* 12 bytes each */
     u8 pad18C[0xA4];
     /* 0x230 */ u8 *actions;  /* one action pointer per switch, or NULL */
-    u8 pad234[0x4];
+    /* 0x234 */ u16 queuedActionCount;
     /* 0x238 */ u8 *actionQueue;  /* u16 indices of queued actions */
     /* 0x23C */ f32 time;
     /* 0x240 */ f32 timeStep;

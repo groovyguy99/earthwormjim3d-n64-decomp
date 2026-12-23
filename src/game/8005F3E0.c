@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 
 inline s64 bits_reverse(s64 bits, u8 n) {
     s64 r = 0;
@@ -489,27 +490,22 @@ typedef struct {
     u8 type;
 } LvKInfo;
 typedef struct {
-    u8 p0[0xC];
-    LvKInfo *info;
-    u8 p10[0xC0];
-} LvKObj;
-typedef struct {
     u8 p0[8];
     u16 count;
     u8 pA[2];
-    LvKObj *objs;
+    LevelObj *objs;
 } LvKList;
 extern LvKList *gCurLevel;
-static __inline__ int lvobj_has_info(LvKObj *arg0) {
-    return arg0->info != 0;
+static __inline__ int lvobj_has_info(LevelObj *arg0) {
+    return ((LvKInfo *)arg0->props) != 0;
 }
 
-LvKObj *level_find_nth_type4_obj(u16 n) {
+LevelObj *level_find_nth_type4_obj(u16 n) {
     s32 k = 0;
     s32 i;
     for (i = 0; i < gCurLevel->count; i++) {
-        LvKObj *o = &gCurLevel->objs[i];
-        if ((lvobj_has_info(o) && (o->info->type == 4)) && (o->info->flags & 1)) {
+        LevelObj *o = &gCurLevel->objs[i];
+        if ((lvobj_has_info(o) && (((LvKInfo *)o->props)->type == 4)) && (((LvKInfo *)o->props)->flags & 1)) {
             if (((u16)(k++)) == n) {
                 if (o) {
                     return o;

@@ -1240,7 +1240,6 @@ void player_start_whip(Player *p) {
 extern u8 pwu_flag __asm__("D_800A87BA");
 typedef struct { u8 p0[0x50]; f32 y0, y1; } PwuO;
 typedef struct { u8 p0[0x70]; f32 x, y, z; u8 p7C[0x5C]; u8 *def; u8 pDC[0x48]; f32 rad; } PwuD;
-typedef struct { u8 pad[0xCA]; u16 xCA; } PwuP;
 void player_whip_update(Player *p)
 {
   f32 pos[3];
@@ -1252,10 +1251,10 @@ void player_whip_update(Player *p)
   u8 *o;
   f32 y;
   f32 r2;
-  if (((PwuP *) p)->xCA < 6)
+  if (((Player *) p)->animFrame < 6)
   {
     pwu_flag = 0;
-    if (((PwuP *) p)->xCA < 6)
+    if (((Player *) p)->animFrame < 6)
     {
       goto skip;
     }
@@ -1320,7 +1319,7 @@ void player_whip_update(Player *p)
 
   }
   skip:
-  if ((((PwuP *) p)->xCA == 7) && ((*(((u8 *) p) + 0x33D)) != 0))
+  if ((((Player *) p)->animFrame == 7) && ((*(((u8 *) p) + 0x33D)) != 0))
   {
     ((void (*)(s32, f32 *)) player_set_anim)(0x1B, p);
     p->state = 0x12;
@@ -2860,7 +2859,6 @@ void player_spawn_damage_sparks(f32 *m) {
 
 __asm__(".section .rodata\n.align 3\n.globl gDeathSinkSpeed\ngDeathSinkSpeed:\n.double 0.1\n.section .text\n");
 extern const f64 gDeathSinkSpeed;
-typedef struct { u8 p0[0x34]; f32 y; u8 p38[0x92]; u16 cA; } PfsP;
 void player_update_death(Player *p) {
     f32 v[3];
     u8 *o;
@@ -2873,9 +2871,9 @@ void player_update_death(Player *p) {
     } else {
         sfx_play_voice_line(&gSfxPlayer, 0x148, 0x7F, 0x64, &gCameraMatrix, 0, 1);
         gPlayerDeathTimer += gTimeScale;
-        ((PfsP *)p)->y -= gTimeScale * gDeathSinkSpeed;
-        if (((PfsP *)p)->cA == 7) {
-            ((PfsP *)p)->cA = 4;
+        ((Player *)p)->mtx[3][1] -= gTimeScale * gDeathSinkSpeed;
+        if (((Player *)p)->animFrame == 7) {
+            ((Player *)p)->animFrame = 4;
         }
     }
     if (gPlayerDeathTimer >= 50.0f) {
@@ -3339,28 +3337,23 @@ s32 player_nop(void) {
     return 1;
 }
 
-typedef struct {
-    u8 p0[0xC8];
-    u16 state;
-    u16 timer;
-} PlayerS;
-s32 player_set_anim(u32 s, PlayerS *p) {
+s32 player_set_anim(u32 s, Player *p) {
     u32 three = 3;
     if (s >= 44 || gPlayerStateAnims[s].len == 0) {
         return 0;
     }
-    if (p->state != s) {
+    if (p->anim != s) {
         if (s == three) {
-            if (p->state == 1) {
-                p->timer = 0;
+            if (p->anim == 1) {
+                p->animFrame = 0;
             } else {
-                p->timer = 4;
+                p->animFrame = 4;
             }
         }
     }
-    p->state = s;
-    if (!(p->timer < gPlayerStateAnims[(u16)s].len)) {
-        p->timer = 0;
+    p->anim = s;
+    if (!(p->animFrame < gPlayerStateAnims[(u16)s].len)) {
+        p->animFrame = 0;
     }
     return 1;
 }

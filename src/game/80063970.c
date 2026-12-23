@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mover.h"
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
@@ -272,40 +273,27 @@ typedef struct {
     u8 p0[0xE];
     u16 id;
 } LvSndP;
-typedef struct {
-    u8 p0[8];
-    LvDefP *def;
-    LvSndP *snd;
-    u8 p10[0xC];
-    LvSfxD *data;
-    u8 p20[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pAC[0x1C];
-    u16 flags;
-} LvObjS;
-void levobj_advance_anim_frame(o) LvObjS *o;
+void levobj_advance_anim_frame(o) LevelObj *o;
 {
     f32 pos[3];
-    if (o->def->period != 0) {
-        if (o->data->count == 1) {
-            if (o->snd != NULL && o->snd->id != 0) {
-                pos[0] = o->x;
-                pos[1] = o->y;
-                pos[2] = o->z;
-                sfx_play_3d(&gSfxPlayer, o->snd->id, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
+    if (((LvDefP *)o->model)->period != 0) {
+        if (((LvSfxD *)o->script)->count == 1) {
+            if (((LvSndP *)o->props) != NULL && ((LvSndP *)o->props)->id != 0) {
+                pos[0] = o->mtx[3][0];
+                pos[1] = o->mtx[3][1];
+                pos[2] = o->mtx[3][2];
+                sfx_play_3d(&gSfxPlayer, ((LvSndP *)o->props)->id, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
             }
-            if (o->data->count == 1 && o->data->period == 0x1D && (o->flags & 1)) {
-                pos[0] = o->x;
-                pos[1] = o->y;
-                pos[2] = o->z;
+            if (((LvSfxD *)o->script)->count == 1 && ((LvSfxD *)o->script)->period == 0x1D && (o->flags & 1)) {
+                pos[0] = o->mtx[3][0];
+                pos[1] = o->mtx[3][1];
+                pos[2] = o->mtx[3][2];
                 sfx_play_3d(&gSfxPlayer, 0xCF, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
             }
         }
-        o->data->count++;
-        if (o->data->count == o->def->period + 1) {
-            o->data->count = 0;
+        ((LvSfxD *)o->script)->count++;
+        if (((LvSfxD *)o->script)->count == ((LvDefP *)o->model)->period + 1) {
+            ((LvSfxD *)o->script)->count = 0;
         }
     }
 }
@@ -1128,53 +1116,43 @@ typedef struct {
     u8 pA[4];
     s16 sw;
 } L01D;
-typedef struct {
-    u8 p0[0x10];
-    u8 *gfx;
-    u8 p14[8];
-    L01D *d;
-    u8 p20[0x80];
-    f32 x, y, z;
-    u8 pAC[0x1C];
-    u16 fl;
-} L01O;
 #define L01_SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
-void levobj_01_mine(L01O *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
+void levobj_01_mine(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
     LssF p[3];
     u8 hit;
     s16 sw;
 
-    if (o->gfx == NULL) {
+    if (o->mover == NULL) {
         return;
     }
-    switch (o->d->st) {
+    switch (((L01D *)o->script)->st) {
         case 0:
-            o->fl = (o->fl | 3) & 0xFFFB;
-            o->d->st++;
+            o->flags = (o->flags | 3) & 0xFFFB;
+            ((L01D *)o->script)->st++;
         case 1:
-            sw = o->d->sw;
+            sw = ((L01D *)o->script)->sw;
             hit = 0;
             if (sw >= 0) {
                 hit = lvl->switches[sw * 8] == 1;
             }
             if (hit) {
                 trigger_fire((u8 *)gCurLevel + 0x174, sw, 0, gCurLevel);
-                o->fl &= 0xFFF8;
-                p[0].f = o->x;
-                p[1].f = o->y;
-                p[2].f = o->z;
+                o->flags &= 0xFFF8;
+                p[0].f = o->mtx[3][0];
+                p[1].f = o->mtx[3][1];
+                p[2].f = o->mtx[3][2];
                 LSS_DIV8(p[0]);
                 LSS_DIV8(p[1]);
                 LSS_DIV8(p[2]);
                 p[1].f -= 2.0f;
                 L01_SPAWN(0x08C904AC, 1, p, 15.0f, 0, 0);
-                o->d->st++;
+                ((L01D *)o->script)->st++;
             } else if (touching) {
-                o->fl &= 0xFFF8;
+                o->flags &= 0xFFF8;
                 ((void (*)(void *, void *))sfx_stop_owner)(&gSfxPlayer, o);
-                p[0].f = o->x;
-                p[1].f = o->y;
-                p[2].f = o->z;
+                p[0].f = o->mtx[3][0];
+                p[1].f = o->mtx[3][1];
+                p[2].f = o->mtx[3][2];
                 sfx_play_varied(1, 0, 3, 0);
                 LSS_DIV8(p[0]);
                 LSS_DIV8(p[1]);
@@ -1182,15 +1160,15 @@ void levobj_01_mine(L01O *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
                 p[1].f -= 2.0f;
                 L01_SPAWN(0x08C904AC, 2, p, 15.0f, 0, 0);
                 obj_spawn_vertex_sparkles(o, 10);
-                player_add_health(pl, -o->d->amt);
+                player_add_health(pl, -((L01D *)o->script)->amt);
                 ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 3.0f, 0.0f);
-                o->d->st++;
+                ((L01D *)o->script)->st++;
             }
             break;
         case 2:
-            if (o->gfx[0xCF] == 0) {
-                o->fl |= 3;
-                o->d->st = 1;
+            if (o->mover[0xCF] == 0) {
+                o->flags |= 3;
+                ((L01D *)o->script)->st = 1;
             }
             break;
     }
@@ -1209,19 +1187,15 @@ typedef struct {
     u8 pC[2];
     s16 flag;
 } LvSfxData;
-typedef struct {
-    u8 pad[0x1C];
-    LvSfxData *data;
-} LvObj02;
-void levobj_02_flag_anim(LvObj02 *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
+void levobj_02_flag_anim(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
     LvSfxData *d;
     s16 flag;
     if (touching == 0) {
-        d = o->data;
+        d = ((LvSfxData *)o->script);
         flag = d->flag;
         if (flag == -1 || *(u8 *)(flag * 8 + lvl->switches) == 1) {
             d->count++;
-            d = o->data;
+            d = ((LvSfxData *)o->script);
             if (d->count >= d->period + 1) {
                 d->count = 0;
                 levobj_advance_anim_frame(o, d);
@@ -1777,33 +1751,19 @@ tail:
 void levobj_0C_nop(void) {
 }
 
-typedef struct {
-    u8 p0[0x80];
-    f32 alpha;
-    u8 p84[0x48];
-    u8 flags;
-} LvGfx;
-typedef struct {
-    u8 p0[0x10];
-    LvGfx *gfx;
-    u8 p14[0x8C];
-    f32 x;
-    f32 y;
-    f32 z;
-} LvObjF;
-void levobj_0E_proximity_fade(LvObjF *o, u8 touching, s32 a2, Player *pl) {
+void levobj_0E_proximity_fade(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     f32 dx;
     f32 dz;
-    o->gfx->flags |= 8;
-    dx = pl->mtx[3][0] - o->x / 8.0f;
-    dz = pl->mtx[3][2] - o->z / 8.0f;
+    ((LevelMover *)o->mover)->flags |= 8;
+    dx = pl->mtx[3][0] - o->mtx[3][0] / 8.0f;
+    dz = pl->mtx[3][2] - o->mtx[3][2] / 8.0f;
     dx = dx * dx + dz * dz;
     if (dx < 1600.0f) {
-        o->gfx->alpha += (1600.0f - dx) * 0.00002f;
+        ((LevelMover *)o->mover)->vel += (1600.0f - dx) * 0.00002f;
     } else {
-        o->gfx->alpha -= 0.002f;
-        if (o->gfx->alpha < 0.0f) {
-            o->gfx->alpha = 0.0f;
+        ((LevelMover *)o->mover)->vel -= 0.002f;
+        if (((LevelMover *)o->mover)->vel < 0.0f) {
+            ((LevelMover *)o->mover)->vel = 0.0f;
         }
     }
 }
@@ -1916,40 +1876,30 @@ typedef struct {
     u8 pC[2];
     s16 sw;
 } L10D;
-typedef struct {
-    u8 p0[0x1C];
-    L10D *d;
-    u8 p20[4];
-    f32 sc;
-    u8 p28[0x78];
-    f32 x, y, z;
-    u8 pAC[0x1C];
-    u16 fl;
-} L10O;
-void levobj_10_respawning_mine(L10O *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
+void levobj_10_respawning_mine(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
     LssF p[3];
     f32 v[3];
     s32 i;
 
-    if (o->fl & 1) {
+    if (o->flags & 1) {
         levobj_advance_anim_frame(o);
     }
     if (touching) {
-        o->fl &= 0xFFF8;
-        if (o->d->sw >= 0) {
-            lvl->switches[o->d->sw * 8] = 1;
+        o->flags &= 0xFFF8;
+        if (((L10D *)o->script)->sw >= 0) {
+            lvl->switches[((L10D *)o->script)->sw * 8] = 1;
         }
         obj_spawn_vertex_sparkles(o, 10);
-        player_add_health(pl, -o->d->amt);
-        p[0].f = o->x;
-        p[1].f = o->y;
-        p[2].f = o->z;
+        player_add_health(pl, -((L10D *)o->script)->amt);
+        p[0].f = o->mtx[3][0];
+        p[1].f = o->mtx[3][1];
+        p[2].f = o->mtx[3][2];
         LSS_DIV8(p[0]);
         LSS_DIV8(p[1]);
         LSS_DIV8(p[2]);
-        switch (o->d->kind) {
+        switch (((L10D *)o->script)->kind) {
             case 0:
-                ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, p, o->sc * 0.25f, 0, 0);
+                ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, p, o->unk24 * 0.25f, 0, 0);
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
@@ -1961,12 +1911,12 @@ void levobj_10_respawning_mine(L10O *o, u8 touching, s32 a2, u8 *pl, LevelState 
                 }
                 break;
         }
-        if (o->d->x4 != 0) {
-            o->d->cnt = o->d->x4;
+        if (((L10D *)o->script)->x4 != 0) {
+            ((L10D *)o->script)->cnt = ((L10D *)o->script)->x4;
         }
-    } else if (o->d->cnt != 0) {
-        if (--o->d->cnt == 0) {
-            o->fl |= 7;
+    } else if (((L10D *)o->script)->cnt != 0) {
+        if (--((L10D *)o->script)->cnt == 0) {
+            o->flags |= 7;
         }
     }
 }
@@ -1992,16 +1942,8 @@ typedef struct {
     f32 scale;
 } LvScaleBase;
 typedef struct {
-    u8 p0[0x84];
-    f32 scale;
-    u8 p88[8];
-    s32 x90;
-    u8 p94[8];
-    LvScaleBase *base;
-} LvScaleModel;
-typedef struct {
     u8 p0[0x10];
-    LvScaleModel *model;
+    LevelMover *model;
     u8 p14[8];
     LvScaleData *data;
 } LvObj16;
@@ -2012,15 +1954,11 @@ typedef struct {
 typedef struct {
     u8 b[0xD0];
 } LvObjSlot;
-typedef struct {
-    u8 p0[0xC];
-    LvObjSlot *objs;
-} LvList16;
-void levobj_16_step_platform(LvObj16 *o, u8 touching, LvStandP *p, s32 a3, LvList16 *lvl) {
+void levobj_16_step_platform(LvObj16 *o, u8 touching, LvStandP *p, s32 a3, LevelState *lvl) {
     f32 t;
     u16 cnt, per;
     if (o->model != NULL) {
-        o->model->x90 = 0;
+        (*(s32 *)&o->model->startTime) = 0;
         if (o->data->timer != 0) {
             o->data->timer++;
             cnt = o->data->timer;
@@ -2038,11 +1976,11 @@ void levobj_16_step_platform(LvObj16 *o, u8 touching, LvStandP *p, s32 a3, LvLis
             } else {
                 t = 1.0f - 2.0f * ((1.0f - t) * (1.0f - t));
             }
-            o->model->scale = o->model->base->scale * t;
+            o->model->time = ((LvScaleBase *)o->model->links)->scale * t;
             return;
         }
-        o->model->scale = 0.0f;
-        if (!touching || p == NULL || p->standing == 0 || &lvl->objs[p->standing - 1] != (LvObjSlot *)o) {
+        o->model->time = 0.0f;
+        if (!touching || p == NULL || p->standing == 0 || &((LvObjSlot *)lvl->objs)[p->standing - 1] != (LvObjSlot *)o) {
             if (o->data->cool != 0) {
                 o->data->cool--;
             }
@@ -2091,43 +2029,27 @@ typedef struct {
     u8 p4[0xA];
     s16 flag;
 } LvSpawnData;
-typedef struct {
-    u8 p0[0x1C];
-    LvSpawnData *data;
-    u8 p20[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pAC[6];
-    s16 yi;
-    u8 pB4[0x14];
-    u16 flags;
-} LvObj1F;
-typedef struct {
-    u8 p0[0x178];
-    u8 *trig;
-} LvList1F;
 #define FDIV8(v)                                                                                                       \
     if ((v) != 0.0f) {                                                                                                 \
         *(u16 *)&(v) = ((*(u16 *)&(v) & 0xFF80) - 0x180) | (*(u16 *)&(v) & 0x7F);                                      \
     }
-void levobj_1F_flag_explosion(LvObj1F *o, u8 touching, s32 a2, s32 a3, LvList1F *lvl) {
+void levobj_1F_flag_explosion(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
     f32 pos[3];
-    if (o->data->flag >= 0) {
+    if (((LvSpawnData *)o->script)->flag >= 0) {
         o->flags &= 0xFFF8;
-        if (lvl->trig[o->data->flag * 8] == 1) {
-            pos[0] = o->x;
-            pos[1] = o->yi + 0.1f;
-            pos[2] = o->z;
+        if (lvl->switches[((LvSpawnData *)o->script)->flag * 8] == 1) {
+            pos[0] = o->mtx[3][0];
+            pos[1] = o->worldMinY + 0.1f;
+            pos[2] = o->mtx[3][2];
             FDIV8(pos[0]);
             FDIV8(pos[1]);
             FDIV8(pos[2]);
-            if (o->data->scale != 0) {
-                ((void (*)(f32 *, s32, s32, f32))obj_spawn_burst)(pos, 0x03650458, 0x0505045D, o->data->scale * 0.1f);
+            if (((LvSpawnData *)o->script)->scale != 0) {
+                ((void (*)(f32 *, s32, s32, f32))obj_spawn_burst)(pos, 0x03650458, 0x0505045D, ((LvSpawnData *)o->script)->scale * 0.1f);
             } else {
                 ((void (*)(f32 *, s32, s32, f32))obj_spawn_burst)(pos, 0x03650458, 0x0505045D, 1.0f);
             }
-            lvl->trig[o->data->flag * 8] = 0;
+            lvl->switches[((LvSpawnData *)o->script)->flag * 8] = 0;
         }
     }
 }
@@ -2148,31 +2070,25 @@ typedef struct {
     u8 p0[4];
     s32 nframes;
 } LvSwAnim;
-typedef struct {
-    u8 p0[8];
-    LvSwAnim *anim;
-    u8 pC[0x10];
-    LvSwD *data;
-} LvSwObj;
-inline void levobj_activate_switch(LvSwObj *o, s32 a1, s32 a2, s32 a3, LevelState *lvl) {
-    LvSwD *d = o->data;
+inline void levobj_activate_switch(LevelObj *o, s32 a1, s32 a2, s32 a3, LevelState *lvl) {
+    LvSwD *d = ((LvSwD *)o->script);
     if (d->flag >= 0) {
         if (lvl->switches[d->flag * 8] == 1) {
-            if (d->frame == o->anim->nframes - 1) {
+            if (d->frame == ((LvSwAnim *)o->model)->nframes - 1) {
                 trigger_fire((u8 *)lvl + 0x174, d->flag, 0, lvl);
-                o->data->frame = 0;
+                ((LvSwD *)o->script)->frame = 0;
                 levobj_advance_anim_frame(o);
             } else {
                 levobj_advance_anim_frame(o);
             }
-        } else if (d->frame != o->anim->nframes - 1) {
+        } else if (d->frame != ((LvSwAnim *)o->model)->nframes - 1) {
             levobj_advance_anim_frame(o);
         }
     }
 }
 
-void levobj_21_quake_zone(LvObj02 *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
-    LvSfxData *d = o->data;
+void levobj_21_quake_zone(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
+    LvSfxData *d = ((LvSfxData *)o->script);
     if (d->flag >= 0) {
         if (*(u8 *)(d->flag * 8 + lvl->switches) == 1) {
             gCameraShake = d->period;
@@ -2192,10 +2108,10 @@ void levobj_23_nop(void) {
 void levobj_26_nop(void) {
 }
 
-void levobj_28_random_flag(LvObj02 *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
+void levobj_28_random_flag(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
     u8 *f;
-    if (touching == 0 && o->data->flag >= 0 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
-        f = (u8 *)((o->data->flag << 3) + *(s32 *)&lvl->switches);
+    if (touching == 0 && ((LvSfxData *)o->script)->flag >= 0 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
+        f = (u8 *)((((LvSfxData *)o->script)->flag << 3) + *(s32 *)&lvl->switches);
         if (*f == 1) {
             *f = 0;
         } else {
@@ -2226,7 +2142,7 @@ typedef struct {
     u16 hp;
     u8 pAC[0x14];
 } LvEnt;
-void levobj_2E_kill_count_switch(LvObj02 *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
+void levobj_2E_kill_count_switch(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
     s32 i;
     s32 cnt = 0;
     LvSfxData *d;
@@ -2238,7 +2154,7 @@ void levobj_2E_kill_count_switch(LvObj02 *o, u8 touching, s32 a2, s32 a3, LevelS
             cnt += e->hp == 0;
         }
     }
-    d = o->data;
+    d = ((LvSfxData *)o->script);
     flag = d->flag;
     if (flag >= 0) {
         if (cnt >= d->period) {
@@ -2956,18 +2872,18 @@ out1:
     }
 }
 
-void levobj_3A_hurt_bounce(LvObj02 *o, u8 touching, s32 a2, Player *pl) {
+void levobj_3A_hurt_bounce(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     LvSfxData *d;
     *(u16 *)((u8 *)o + 0xC8) &= ~4;
     if (touching) {
         if ((u32)(pl->state - 0x10) >= 2) {
-            if ((u8)player_add_health(pl, -o->data->period)) {
+            if ((u8)player_add_health(pl, -((LvSfxData *)o->script)->period)) {
                 ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 2.0f, 0.0f);
             }
         }
     } else {
-        o->data->count++;
-        d = o->data;
+        ((LvSfxData *)o->script)->count++;
+        d = ((LvSfxData *)o->script);
         if (d->count >= d->x4 + 1) {
             d->count = 0;
             levobj_advance_anim_frame(o);
@@ -3166,10 +3082,10 @@ typedef struct {
     u8 x[0x27C - 0x104 - 13 * 0x18];
     s32 cur;
 } PlayerT40;
-void levobj_40_weapon_check(LvObj02 *o, u8 touching, s32 a2, PlayerT40 *p, u8 *lvl) {
+void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, PlayerT40 *p, u8 *lvl) {
     s32 w = 0;
-    if (o->data->flag >= 0) {
-        switch (o->data->period) {
+    if (((LvSfxData *)o->script)->flag >= 0) {
+        switch (((LvSfxData *)o->script)->period) {
             case 4:
                 w = 0;
                 break;
@@ -3212,14 +3128,14 @@ void levobj_40_weapon_check(LvObj02 *o, u8 touching, s32 a2, PlayerT40 *p, u8 *l
         }
         if (w == 11) {
             if (p->cur != w) {
-                trigger_fire(lvl + 0x174, o->data->flag, 1, lvl);
+                trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 1, lvl);
             } else {
-                trigger_fire(lvl + 0x174, o->data->flag, 0, lvl);
+                trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 0, lvl);
             }
         } else if (p->w[w].owned == 0 || p->cur != w) {
-            trigger_fire(lvl + 0x174, o->data->flag, 1, lvl);
+            trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 1, lvl);
         } else {
-            trigger_fire(lvl + 0x174, o->data->flag, 0, lvl);
+            trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 0, lvl);
         }
     }
 }
@@ -4078,34 +3994,26 @@ typedef struct {
     u16 phase;
     u16 dir;
 } LvCloudData;
-typedef struct {
-    u8 pad[0x1C];
-    LvCloudData *data;
-    u8 p20[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-} LvObjC;
-void levobj_51_pulsing_light(LvObjC *o, u8 touching) {
+void levobj_51_pulsing_light(LevelObj *o, u8 touching) {
     f32 pos[3];
     s32 r;
     s32 g;
     s32 b;
     LvCloudData *d;
     if (touching == 0) {
-        if (o->data->phase == 11) {
+        if (((LvCloudData *)o->script)->phase == 11) {
             r = 0xFF;
         } else {
-            r = o->data->phase * 17 + 0x50;
+            r = ((LvCloudData *)o->script)->phase * 17 + 0x50;
         }
-        if (o->data->phase == 11) {
+        if (((LvCloudData *)o->script)->phase == 11) {
             g = 0;
         } else {
-            g = 0x50 - o->data->phase * 7;
+            g = 0x50 - ((LvCloudData *)o->script)->phase * 7;
         }
         b = g;
         if (D_800E9FE8) {
-            d = o->data;
+            d = ((LvCloudData *)o->script);
             if (d->dir == 1) {
                 if (d->phase == 0) {
                     d->dir = 0;
@@ -4118,10 +4026,10 @@ void levobj_51_pulsing_light(LvObjC *o, u8 touching) {
                 d->phase++;
             }
         }
-        pos[0] = o->x / 8.0f;
-        pos[1] = o->y / 8.0f;
-        pos[2] = o->z / 8.0f;
-        ((void (*)(f32 *, u8, u8, u8, f32))vtx_paint_sphere)(pos, r, g, b, o->data->size);
+        pos[0] = o->mtx[3][0] / 8.0f;
+        pos[1] = o->mtx[3][1] / 8.0f;
+        pos[2] = o->mtx[3][2] / 8.0f;
+        ((void (*)(f32 *, u8, u8, u8, f32))vtx_paint_sphere)(pos, r, g, b, ((LvCloudData *)o->script)->size);
     }
 }
 
@@ -4189,17 +4097,9 @@ typedef struct {
     s16 trig;
 } L54D;
 typedef struct {
-    u8 p0[0x1C];
-    L54D *d;
-    u8 p20[0x80];
-    f32 x, y, z;
-    u8 pAC[0x1C];
-    u16 fl;
-} L54O;
-typedef struct {
     LssF v[3];
 } L54V;
-void levobj_54_time_bomb(L54O *o, u8 touching, s32 a2, Player *pl, LevelState *lvl) {
+void levobj_54_time_bomb(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *lvl) {
     LssF p[3];
     L54V q;
     f32 r;
@@ -4207,19 +4107,19 @@ void levobj_54_time_bomb(L54O *o, u8 touching, s32 a2, Player *pl, LevelState *l
     if (touching) {
         return;
     }
-    if (o->d->cnt != 0) {
+    if (((L54D *)o->script)->cnt != 0) {
         levobj_advance_anim_frame(o);
-        p[0].f = o->x;
-        p[1].f = o->y;
-        p[2].f = o->z;
+        p[0].f = o->mtx[3][0];
+        p[1].f = o->mtx[3][1];
+        p[2].f = o->mtx[3][2];
         if (lvl->animFrameStep != 0) {
-            o->d->cnt--;
+            ((L54D *)o->script)->cnt--;
             q = *(L54V *)p;
-            if (!(o->d->cnt & 3)) {
+            if (!(((L54D *)o->script)->cnt & 3)) {
                 sfx_play_3d(&gSfxPlayer, 0x11C, 0x46, 0x64, &gCameraMatrix, (f32 *)&q, o, 3);
             }
         }
-        if (o->d->cnt == 0) {
+        if (((L54D *)o->script)->cnt == 0) {
             q = *(L54V *)p;
             sfx_play_3d(&gSfxPlayer, 0x111, 0x64, 0x64, &gCameraMatrix, (f32 *)&q, o, 3);
             LSS_DIV8(p[0]);
@@ -4230,34 +4130,34 @@ void levobj_54_time_bomb(L54O *o, u8 touching, s32 a2, Player *pl, LevelState *l
             p[0].f -= pl->mtx[3][0];
             p[1].f -= pl->mtx[3][1];
             p[2].f -= pl->mtx[3][2];
-            r = o->d->rad;
+            r = ((L54D *)o->script)->rad;
             r = r * r;
             if (p[0].f * p[0].f + p[1].f * p[1].f + p[2].f * p[2].f < r) {
-                if (player_add_health(pl, -o->d->amt) & 0xFF) {
+                if (player_add_health(pl, -((L54D *)o->script)->amt) & 0xFF) {
                     ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 3.0f, 0.0f);
                 }
             }
-            if (o->d->trig >= 0) {
-                trigger_fire((u8 *)gCurLevel + 0x174, o->d->trig, 1, gCurLevel);
+            if (((L54D *)o->script)->trig >= 0) {
+                trigger_fire((u8 *)gCurLevel + 0x174, ((L54D *)o->script)->trig, 1, gCurLevel);
             }
-            o->fl = (o->fl & 0xFFF8) | 0x20;
+            o->flags = (o->flags & 0xFFF8) | 0x20;
         }
-    } else if ((o->fl & 2) && (((s32 (*)(s32))trigger_get_flag)(0) & 0xFF)) {
-        r = o->d->rad;
+    } else if ((o->flags & 2) && (((s32 (*)(s32))trigger_get_flag)(0) & 0xFF)) {
+        r = ((L54D *)o->script)->rad;
         r = r * r;
-        p[0].f = (o->x / 8.0f - pl->mtx[3][0]) * (o->x / 8.0f - pl->mtx[3][0]);
+        p[0].f = (o->mtx[3][0] / 8.0f - pl->mtx[3][0]) * (o->mtx[3][0] / 8.0f - pl->mtx[3][0]);
         if (r < p[0].f) {
             return;
         }
-        p[1].f = (o->y / 8.0f - pl->mtx[3][1]) * (o->y / 8.0f - pl->mtx[3][1]) + p[0].f;
+        p[1].f = (o->mtx[3][1] / 8.0f - pl->mtx[3][1]) * (o->mtx[3][1] / 8.0f - pl->mtx[3][1]) + p[0].f;
         if (r < p[1].f) {
             return;
         }
-        p[2].f = (o->z / 8.0f - pl->mtx[3][2]) * (o->z / 8.0f - pl->mtx[3][2]) + p[1].f;
+        p[2].f = (o->mtx[3][2] / 8.0f - pl->mtx[3][2]) * (o->mtx[3][2] / 8.0f - pl->mtx[3][2]) + p[1].f;
         if (r < p[2].f) {
             return;
         }
-        o->d->cnt = o->d->reset;
+        ((L54D *)o->script)->cnt = ((L54D *)o->script)->reset;
     }
 }
 
@@ -4291,32 +4191,27 @@ typedef struct {
     u8 g;
     u8 b;
 } LvColor;
-typedef struct {
-    u8 pad[0x18];
-    LvColor *col;
-    LvFadeData *data;
-} LvObjFade;
-void levobj_58_fade_to_red(LvObjFade *o, u8 touching, s32 a2) {
+void levobj_58_fade_to_red(LevelObj *o, u8 touching, s32 a2) {
     LvFadeData *d;
-    s16 flag = o->data->flag;
+    s16 flag = ((LvFadeData *)o->script)->flag;
     if (flag != -1 && ((touching == 1) & (a2 != 0)) == 0) {
         if (touching) {
             *(u8 *)((flag << 3) + *(s32 *)&gCurLevel->switches) = 1;
         }
-        d = o->data;
+        d = ((LvFadeData *)o->script);
         if (*(u8 *)((d->flag << 3) + *(s32 *)&gCurLevel->switches) == 1) {
             d->fade += 10;
-            if (o->data->fade >= 0x100) {
-                o->data->fade = 0xFF;
+            if (((LvFadeData *)o->script)->fade >= 0x100) {
+                ((LvFadeData *)o->script)->fade = 0xFF;
             }
         } else if (d->fade >= 0x1F) {
             d->fade -= 0x1E;
         } else {
             d->fade = 0;
         }
-        o->col->r = 0xFF;
-        o->col->g = 0xFF - *((u8 *)o->data + 9);
-        o->col->b = 0xFF - *((u8 *)o->data + 9);
+        ((LvColor *)o->vtx)->r = 0xFF;
+        ((LvColor *)o->vtx)->g = 0xFF - *((u8 *)((LvFadeData *)o->script) + 9);
+        ((LvColor *)o->vtx)->b = 0xFF - *((u8 *)((LvFadeData *)o->script) + 9);
     }
 }
 
@@ -4517,32 +4412,24 @@ typedef struct {
     s16 flag2;
     s16 flag;
 } LvProxData;
-typedef struct {
-    u8 pad[0x1C];
-    LvProxData *data;
-    u8 p20[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-} LvObjX;
-void levobj_5B_proximity_a(LvObjX *o, u8 touching, s32 a2, Player *p) {
+void levobj_5B_proximity_a(LevelObj *o, u8 touching, s32 a2, Player *p) {
     f32 d[3];
     f32 dist;
     s16 f;
-    if (o->data->radius == 0) {
-        o->data->radius = 30;
+    if (((LvProxData *)o->script)->radius == 0) {
+        ((LvProxData *)o->script)->radius = 30;
     }
-    d[0] = o->x / 8.0f - p->mtx[3][0];
-    d[1] = o->y / 8.0f - p->mtx[3][1];
-    d[2] = o->z / 8.0f - p->mtx[3][2];
+    d[0] = o->mtx[3][0] / 8.0f - p->mtx[3][0];
+    d[1] = o->mtx[3][1] / 8.0f - p->mtx[3][1];
+    d[2] = o->mtx[3][2] / 8.0f - p->mtx[3][2];
     dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
     dist = __builtin_fsqrt(dist);
-    if (!(o->data->radius < dist)) {
-        f = o->data->flag;
+    if (!(((LvProxData *)o->script)->radius < dist)) {
+        f = ((LvProxData *)o->script)->flag;
         if (f >= 0) {
-            if (o->data->fired == 0) {
+            if (((LvProxData *)o->script)->fired == 0) {
                 trigger_fire((u8 *)gCurLevel + 0x174, f, 1, gCurLevel);
-                o->data->fired = 1;
+                ((LvProxData *)o->script)->fired = 1;
             } else if (gButtonsPressed & 0x8000) {
                 trigger_fire((u8 *)gCurLevel + 0x174, f, 1, gCurLevel);
             } else {
@@ -4550,7 +4437,7 @@ void levobj_5B_proximity_a(LvObjX *o, u8 touching, s32 a2, Player *p) {
             }
         }
         if (gButtonsPressed & 0x8000) {
-            trigger_fire((u8 *)gCurLevel + 0x174, o->data->flag2, 1, gCurLevel);
+            trigger_fire((u8 *)gCurLevel + 0x174, ((LvProxData *)o->script)->flag2, 1, gCurLevel);
         }
     }
 }
@@ -4561,28 +4448,20 @@ typedef struct {
     u8 p8[8];
     s16 trig;
 } LvProxDataA;
-typedef struct {
-    u8 pad[0x1C];
-    LvProxDataA *data;
-    u8 p20[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-} LvObjP;
-void levobj_61_proximity_b(LvObjP *o, u8 touching, s32 a2, Player *pl) {
+void levobj_61_proximity_b(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     f32 d[3];
     f32 dist;
     LvProxDataA *p;
     s16 t;
-    if (o->data->radius == 0) {
-        o->data->radius = 30;
+    if (((LvProxDataA *)o->script)->radius == 0) {
+        ((LvProxDataA *)o->script)->radius = 30;
     }
-    d[0] = o->x / 8.0f - pl->mtx[3][0];
-    d[1] = o->y / 8.0f - pl->mtx[3][1];
-    d[2] = o->z / 8.0f - pl->mtx[3][2];
+    d[0] = o->mtx[3][0] / 8.0f - pl->mtx[3][0];
+    d[1] = o->mtx[3][1] / 8.0f - pl->mtx[3][1];
+    d[2] = o->mtx[3][2] / 8.0f - pl->mtx[3][2];
     dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
     dist = __builtin_fsqrt(dist);
-    p = o->data;
+    p = ((LvProxDataA *)o->script);
     if (!(p->radius < dist)) {
         t = p->trig;
         if (t >= 0) {
@@ -5126,31 +5005,25 @@ void levobj_5F_swinging(LevelObj *o, u8 flag, s32 unused, Player *p) {
     }
 }
 
-typedef struct {
-    u8 p0[0x1C];
-    u16 *data;
-    u8 p20[0xA8];
-    u16 flags;
-} TrigObj;
-void levobj_run(TrigObj *o, s32 a1, u8 a2) {
+void levobj_run(LevelObj *o, s32 a1, u8 a2) {
     if ((o->flags & 0x100) && !a2) {
         return;
     }
     if ((o->flags & 0x400) && !a2) {
         return;
     }
-    ((void (**)(TrigObj *, u8, s32, void *, void *))&gLevObjFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+    ((void (**)(LevelObj *, u8, s32, void *, void *))&gLevObjFuncs)[*((u16 *)o->script)](o, a2, a1, gPlayer, gCurLevel);
 }
 
-void levobj_run_early(TrigObj *o, s32 a1, u8 a2) {
+void levobj_run_early(LevelObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x100) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&gLevObjFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(LevelObj *, u8, s32, void *, void *))&gLevObjFuncs)[*((u16 *)o->script)](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
-void levobj_run_on_draw(TrigObj *o, s32 a1, u8 a2) {
+void levobj_run_on_draw(LevelObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x400) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&gLevObjFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(LevelObj *, u8, s32, void *, void *))&gLevObjFuncs)[*((u16 *)o->script)](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
@@ -5497,24 +5370,14 @@ void trigger_dispatch_action(TrigAct *t) {
 void levobj_13_nop(void) {
 }
 
-typedef struct {
-    u8 p0[0x70];
-    f32 vx;
-    f32 vy;
-    f32 vz;
-    u8 p7C[0x24];
-    f32 x;
-    f32 y;
-    f32 z;
-} LvObjE;
-void levobj_39_glow(LvObjE *o) {
+void levobj_39_glow(LevelObj *o) {
     f32 pos[3];
     f32 dir[3];
-    pos[0] = o->x / 8.0f;
-    pos[1] = o->y / 8.0f + 2.5f;
-    pos[2] = o->z / 8.0f;
-    pos[0] += o->vx * 2.3f;
-    pos[2] += o->vz * 2.3f;
+    pos[0] = o->mtx[3][0] / 8.0f;
+    pos[1] = o->mtx[3][1] / 8.0f + 2.5f;
+    pos[2] = o->mtx[3][2] / 8.0f;
+    pos[0] += o->mtx[0][0] * 2.3f;
+    pos[2] += o->mtx[0][2] * 2.3f;
     dir[0] = -gCameraNegX / 8.0f - pos[0];
     dir[1] = -gCameraNegY / 8.0f - pos[1];
     dir[2] = -gCameraNegZ / 8.0f - pos[2];

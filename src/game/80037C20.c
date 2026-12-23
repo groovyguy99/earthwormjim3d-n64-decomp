@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -1791,11 +1792,10 @@ void game_check_restart(void) {
 extern s32 gAnimBufferPos;
 typedef struct { s16 x, y, z; u16 f; s32 tc; s32 cn; } OdaV;
 typedef struct { u16 n; u8 p2[2]; u32 nframes; u32 dl; u8 pC[4]; s16 **anim; } OdaH;
-typedef struct { u8 p0[8]; OdaH *h; u8 pC[0xC]; OdaV *v; } OdaO;
 typedef struct { u32 w0, w1; } OdaG;
-void obj_display_animating(OdaG **gp, OdaO *o, s32 frame_) {
+void obj_display_animating(OdaG **gp, LevelObj *o, s32 frame_) {
     u8 frame = frame_;
-    OdaH *h = o->h;
+    OdaH *h = ((OdaH *)o->model);
     s32 c = h->n & 0x3FF;
     s32 end = gAnimBufferPos + (u16)c * 16;
     s32 n;
@@ -1809,7 +1809,7 @@ void obj_display_animating(OdaG **gp, OdaO *o, s32 frame_) {
 
     if (end <= 0xEA5F) {
         g = *gp;
-        s = o->v;
+        s = ((OdaV *)o->vtx);
         f = frame < h->nframes ? frame : 0;
         d = (OdaV *)(gAnimBuffer + gAnimBufferPos);
         if (f == 0) {

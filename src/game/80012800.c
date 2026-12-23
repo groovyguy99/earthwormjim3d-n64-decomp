@@ -1,4 +1,6 @@
 #include "common.h"
+#include "mover.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -6,18 +8,6 @@
 typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
 
 void enemy_ai_00();
-typedef struct {
-    u8 pad[0xCD];
-    u8 nframes;
-    u8 pad2;
-    u8 frame;
-} Ea00Anim;
-typedef struct {
-    u8 pad[0x10];
-    Ea00Anim *anim;
-    u8 pad2[0xB4];
-    u16 flags;
-} Ea00Mdl;
 typedef struct {
     u8 pad[0x138];
     u8 x138;
@@ -27,7 +17,7 @@ typedef struct {
     u8 pad[0x88];
     u8 x8C;
     u8 pad2[3];
-    Ea00Mdl *mdl;
+    LevelObj *mdl;
     u8 pad3[0x16];
     u16 state;
 } Ea00Obj;
@@ -2806,8 +2796,8 @@ void enemy_ai_00(Ea00Obj *o) {
         o->mdl->flags |= 0x1000;
     }
     if (o->x8C != 0) {
-        Ea00Anim *a = o->mdl->anim;
-        if (a->frame == a->nframes - 1) {
+        LevelMover *a = ((LevelMover *)o->mdl->mover);
+        if (a->node == a->nodeCount - 1) {
             o->x8C = 0;
         }
         if (o->state == 11) {

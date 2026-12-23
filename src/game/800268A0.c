@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -1210,40 +1211,35 @@ inline void bossfight_update_boss_anim(void) {
 }
 
 typedef struct {
-    u8 p0[0xC8];
-    u16 state;
-    u16 timer;
-} PlayerIR;
-typedef struct {
     u8 anim;
     u8 len;
     u8 p2[22];
 } PStateDefI;
 extern PStateDefI gPlayerStateAnims[];
 
-inline void player_anim_idle_random(PlayerIR *p, u8 **pp) {
-    if (p->state != 0x24 || (gCurLevel->frameCount & 1)) {
-        p->timer++;
+inline void player_anim_idle_random(Player *p, u8 **pp) {
+    if (p->anim != 0x24 || (gCurLevel->frameCount & 1)) {
+        p->animFrame++;
     }
-    if (p->timer >= gPlayerStateAnims[p->state].len) {
+    if (p->animFrame >= gPlayerStateAnims[p->anim].len) {
         if (((s32 (*)(void))rand_byte)() & 0xF) {
-            p->state = 0x11;
+            p->anim = 0x11;
         } else {
-            p->state = 0x12;
+            p->anim = 0x12;
         }
-        p->timer = 0;
+        p->animFrame = 0;
     }
-    if (p->state == 0x11 && *(u16 *)(*pp + 0x13A) == 2) {
-        *(u16 *)(*pp + 0x13C) = p->timer;
+    if (p->anim == 0x11 && *(u16 *)(*pp + 0x13A) == 2) {
+        *(u16 *)(*pp + 0x13C) = p->animFrame;
     } else {
         char_anim_play_blend(*pp, 0, 20);
         if ((*pp)[0x134] != 0) {
             char_anim_play(2, *pp);
         }
     }
-    if (p->state == 3) {
-        p->state = 0x11;
-        p->timer = 0;
+    if (p->anim == 3) {
+        p->anim = 0x11;
+        p->animFrame = 0;
     }
 }
 
@@ -3757,7 +3753,6 @@ typedef union { f32 f; u16 h[2]; } CmsF;
 typedef struct CmsN { u16 id; u8 p2[2]; struct CmsN *next; } CmsN;
 typedef struct { CmsN *list; u8 p4[0x14]; } CmsC;
 typedef struct { u8 p0[0x18]; u8 *tris; } CmsM;
-typedef struct { u8 p0[8]; CmsM *m; u8 pC[0x10]; u16 *d; f32 sc; u8 p24[0x4C]; f32 ax, ay, az; u8 p7C[4]; f32 bx, by, bz; u8 p8C[4]; f32 cx, cy, cz; u8 p9C[4]; f32 px, py, pz; u8 pAC[4]; s16 x0, y0, z0, x1, y1, z1; u8 pBC[0xC]; u16 fl; u8 pCA[2]; u8 cfl; u8 pCD[3]; } CmsO;
 static inline CmsC *cms_cell(CmsC *a, s32 i) { CmsC *b = &a[i]; return b; }
 s32 collision_circle_in_shape(void *, void *, f32, f32, f32, u8 *, s32);
 s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
@@ -3767,7 +3762,7 @@ s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
     u8 f = 3;
     f32 s;
     CmsN *n;
-    CmsO *o;
+    LevelObj *o;
 
     if ((x < 0.0f) | (z < 0.0f)) {
         return 0;
@@ -3789,29 +3784,29 @@ s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
     s = 1.0f / s;
     n = cms_cell((CmsC *)gCollisionCells, (s32)(x * s) + (s32)(z * s) * gCollisionGridWidth)->list;
     while (n != NULL) {
-        o = &((CmsO *)gCollisionObjs)[n->id];
-        if (!(o->cfl & 1) && o->x0 <= x && o->z0 <= z && x <= o->x1 && z <= o->z1 && o->y0 <= y && y <= o->y1) {
-            s = 1.0f / o->sc;
-            if ((o->fl & 4) && !(o->d != NULL && *o->d == 0xB)) {
-                m[0][0] = o->ax * s * s;
-                m[1][0] = o->ay * s * s;
-                m[2][0] = o->az * s * s;
-                m[0][1] = o->bx * s * s;
-                m[1][1] = o->by * s * s;
-                m[2][1] = o->bz * s * s;
-                m[0][2] = o->cx * s * s;
-                m[1][2] = o->cy * s * s;
-                m[2][2] = o->cz * s * s;
-                p[0] = x - o->px;
-                p[1] = y - o->py;
-                p[2] = z - o->pz;
+        o = &((LevelObj *)gCollisionObjs)[n->id];
+        if (!(o->flagsCC & 1) && o->worldMinX <= x && o->worldMinZ <= z && x <= o->worldMaxX && z <= o->worldMaxZ && o->worldMinY <= y && y <= o->worldMaxY) {
+            s = 1.0f / o->scale;
+            if ((o->flags & 4) && !(((u16 *)o->script) != NULL && *((u16 *)o->script) == 0xB)) {
+                m[0][0] = o->mtx[0][0] * s * s;
+                m[1][0] = o->mtx[0][1] * s * s;
+                m[2][0] = o->mtx[0][2] * s * s;
+                m[0][1] = o->mtx[1][0] * s * s;
+                m[1][1] = o->mtx[1][1] * s * s;
+                m[2][1] = o->mtx[1][2] * s * s;
+                m[0][2] = o->mtx[2][0] * s * s;
+                m[1][2] = o->mtx[2][1] * s * s;
+                m[2][2] = o->mtx[2][2] * s * s;
+                p[0] = x - o->mtx[3][0];
+                p[1] = y - o->mtx[3][1];
+                p[2] = z - o->mtx[3][2];
                 mtx_mul_vec3(p, (f32 *)m, p);
                 f = 3;
-                if ((u8)collision_circle_in_shape(o, o->m->tris, p[1], p[2], 0.1f, &f, 0)) {
+                if ((u8)collision_circle_in_shape(o, ((CmsM *)o->model)->tris, p[1], p[2], 0.1f, &f, 0)) {
                     f = 3;
-                    if ((u8)collision_circle_in_shape(o, o->m->tris + 0x14, p[0], p[2], 0.1f, &f, 1)) {
+                    if ((u8)collision_circle_in_shape(o, ((CmsM *)o->model)->tris + 0x14, p[0], p[2], 0.1f, &f, 1)) {
                         f = 3;
-                        if ((u8)collision_circle_in_shape(o, o->m->tris + 0x28, p[0], p[1], 0.1f, &f, 2)) {
+                        if ((u8)collision_circle_in_shape(o, ((CmsM *)o->model)->tris + 0x28, p[0], p[1], 0.1f, &f, 2)) {
                             return 1;
                         }
                     }

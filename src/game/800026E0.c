@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mover.h"
 #include "level.h"
 #include "player.h"
 
@@ -31,14 +32,8 @@ typedef struct {
     u8 pad[0x2C];
 } PathPt;
 typedef struct {
-    u8 pad[0x98];
-    PathPt *pts;
-    u8 pad2[0x31];
-    u8 count;
-} PathData;
-typedef struct {
     u8 pad[0x10];
-    PathData *data;
+    LevelMover *data;
 } PathOwner;
 
 extern u8 gSfxPlayer[];
@@ -158,9 +153,9 @@ void ai_path_get_point_s16(u8 *ai, PathOwner *path, u16 *idx) {
     s32 i;
     if (path != 0 && path->data != 0) {
         i = *idx & 0x7FFF;
-        *(f32 *)(ai + 0x9C) = path->data->pts[i].x / 8.0f;
-        *(f32 *)(ai + 0xA0) = path->data->pts[i].y / 8.0f;
-        *(f32 *)(ai + 0xA4) = path->data->pts[i].z / 8.0f;
+        *(f32 *)(ai + 0x9C) = ((PathPt *)path->data->nodes)[i].x / 8.0f;
+        *(f32 *)(ai + 0xA0) = ((PathPt *)path->data->nodes)[i].y / 8.0f;
+        *(f32 *)(ai + 0xA4) = ((PathPt *)path->data->nodes)[i].z / 8.0f;
     }
 }
 
@@ -755,10 +750,10 @@ void ai_wander_random(void *arg0, f32 arg1) {
 void ai_path_random_point(u8 *ai, PathOwner *path) {
     u32 i;
     if (path != 0 && path->data != 0) {
-        i = (u8)rand_byte() % path->data->count;
-        *(f32 *)(ai + 0x9C) = path->data->pts[i].x / 8.0f;
-        *(f32 *)(ai + 0xA0) = path->data->pts[i].y / 8.0f;
-        *(f32 *)(ai + 0xA4) = path->data->pts[i].z / 8.0f;
+        i = (u8)rand_byte() % path->data->nodeCount;
+        *(f32 *)(ai + 0x9C) = ((PathPt *)path->data->nodes)[i].x / 8.0f;
+        *(f32 *)(ai + 0xA0) = ((PathPt *)path->data->nodes)[i].y / 8.0f;
+        *(f32 *)(ai + 0xA4) = ((PathPt *)path->data->nodes)[i].z / 8.0f;
     }
 }
 

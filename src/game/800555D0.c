@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -756,24 +757,17 @@ typedef struct {
     u8 p0[4];
     u16 flags;
 } PathInfo;
-typedef struct {
-    u8 p0[8];
-    u16 *hdr;
-    PathInfo *info;
-    u8 p10[8];
-    PathEnt *ents;
-} PathObj;
-inline void obj_init_vtx_shade(PathObj *p) {
+inline void obj_init_vtx_shade(LevelObj *p) {
     u32 i;
     u8 new_var;
     s32 pad[2];
-    if ((((p->hdr != 0) && (p->info != 0)) && (p->info->flags & 0x8000)) && ((i = 0, (*p->hdr) & 0x3FF))) {
+    if ((((((u16 *)p->model) != 0) && (((PathInfo *)p->props) != 0)) && (((PathInfo *)p->props)->flags & 0x8000)) && ((i = 0, (*((u16 *)p->model)) & 0x3FF))) {
         do {
-            new_var = (u8)((p->ents[i].xA >> 5) * 15);
+            new_var = (u8)((((PathEnt *)p->vtx)[i].xA >> 5) * 15);
             new_var = new_var >> 1;
-            p->ents[i].xF = new_var;
+            ((PathEnt *)p->vtx)[i].xF = new_var;
             i++;
-        } while (i < ((*p->hdr) & 0x3FF));
+        } while (i < ((*((u16 *)p->model)) & 0x3FF));
     }
 }
 
@@ -2676,15 +2670,6 @@ typedef struct {
     u8 r, g, b, a;
 } LodVtx;
 typedef struct {
-    u8 p0[8];
-    u16 *cnt;
-    u8 pC[0xC];
-    LodVtx *verts;
-    u8 p1C[0xAC];
-    u16 flags;
-    u8 pCA[6];
-} LodObj;
-typedef struct {
     u8 p[0xC];
     u8 *data;
     u8 p10[0x1C];
@@ -2698,42 +2683,42 @@ void level_load_objects_data(LevelState *lv, s32 id) {
     s32 rle[6];
     s32 i;
     s32 j;
-    LodObj *o;
+    LevelObj *o;
     LodMdl *m;
     s32 n;
     u16 cnt;
 
     rle_init(rle, (s32)D_800A8A00_lod[id].rle, 0x7530, 0xFF);
     for (i = 0; i < lv->objCount; i++) {
-        o = &(*(LodObj **)&lv->objs)[i];
+        o = &(*(LevelObj **)&lv->objs)[i];
         if (o->flags & 0x200) {
             continue;
         }
         m = model_table_lookup(D_800A8A00_lod[id].objs[i].model);
-        cnt = *o->cnt & 0x3FF;
+        cnt = *((u16 *)o->model) & 0x3FF;
         if (m->info->flags & 1) {
             n = cnt * 16;
-            o->verts = (LodVtx *)heap_reserve_aligned(n);
-            memcpy((s32)o->verts, (s32)m->info->data, n);
+            *(LodVtx **)&o->vtx = (LodVtx *)heap_reserve_aligned(n);
+            memcpy((s32)((LodVtx *)o->vtx), (s32)m->info->data, n);
         } else {
-            o->verts = (LodVtx *)m->info->data;
+            *(LodVtx **)&o->vtx = (LodVtx *)m->info->data;
             m->info->flags |= 1;
         }
         if (D_800A8A00_lod[id].objs[i].col != 0xFF) {
-            for (j = 0; j < (*o->cnt & 0x3FF); j++) {
+            for (j = 0; j < (*((u16 *)o->model) & 0x3FF); j++) {
                 u8 col = D_800A8A00_lod[id].objs[i].col;
-                o->verts[j].r = D_800A8A00_lod[id].pal[col * 3];
-                o->verts[j].g = D_800A8A00_lod[id].pal[col * 3 + 1];
-                o->verts[j].b = D_800A8A00_lod[id].pal[col * 3 + 2];
-                gamma_correct_rgb8(&o->verts[j].r);
+                ((LodVtx *)o->vtx)[j].r = D_800A8A00_lod[id].pal[col * 3];
+                ((LodVtx *)o->vtx)[j].g = D_800A8A00_lod[id].pal[col * 3 + 1];
+                ((LodVtx *)o->vtx)[j].b = D_800A8A00_lod[id].pal[col * 3 + 2];
+                gamma_correct_rgb8(&((LodVtx *)o->vtx)[j].r);
             }
         } else {
-            for (j = 0; j < (*o->cnt & 0x3FF); j++) {
+            for (j = 0; j < (*((u16 *)o->model) & 0x3FF); j++) {
                 u8 col = rle_read_byte(rle);
-                o->verts[j].r = D_800A8A00_lod[id].pal[col * 3];
-                o->verts[j].g = D_800A8A00_lod[id].pal[col * 3 + 1];
-                o->verts[j].b = D_800A8A00_lod[id].pal[col * 3 + 2];
-                gamma_correct_rgb8(&o->verts[j].r);
+                ((LodVtx *)o->vtx)[j].r = D_800A8A00_lod[id].pal[col * 3];
+                ((LodVtx *)o->vtx)[j].g = D_800A8A00_lod[id].pal[col * 3 + 1];
+                ((LodVtx *)o->vtx)[j].b = D_800A8A00_lod[id].pal[col * 3 + 2];
+                gamma_correct_rgb8(&((LodVtx *)o->vtx)[j].r);
             }
         }
     }
