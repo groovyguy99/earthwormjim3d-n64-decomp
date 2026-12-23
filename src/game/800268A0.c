@@ -1626,7 +1626,7 @@ s32 bossfight_init(u8 **obj, u8 init)
     }
 
     *(s32 *)&gPlayer->bossFight->bossPad = 0;
-    gPlayer->bossFight->racers[0].settings = (BossRacerSettings *)(((u8 *) obj[0x2E]) + 0xA);
+    gPlayer->bossFight->racers[0].settings = (BossRacerSettings *)((u8 *)((Enemy *)obj)->params + 0xA);
     gPlayer->bossFight->racers[0].itemCount = 0;
     n = gPlayer->bossFight->racers[0].settings->startItems;
     { s32 j; for (j = 0; j < n; j++)
@@ -1675,17 +1675,17 @@ s32 bossfight_init(u8 **obj, u8 init)
   gPlayer->bossFight->racers[1].isBoss = 1;
   gPlayer->bossFight->bossPad = heap_reserve(0x50);
   gPlayer->bossFight->bossPad->stickX = -1.0f;
-  { u8 *pp; Player *p0 = (Player *)((u8 *)gPlayer); asm("":"=r"(p0):"0"(p0));for (i = 0; i < gCurLevel->enemyCount; i++)
+  { Player *pp; Player *p0 = gPlayer; asm("":"=r"(p0):"0"(p0));for (i = 0; i < gCurLevel->enemyCount; i++)
   { asm("":"=r"(pp):"0"(p0));
-    if (((u8 **) &gCurLevel->enemies[i]) == (*((u8 ***) ((*((u8 **) (((u8 *) pp) + 0x48C))) + 4))))
+    if (&gCurLevel->enemies[i] == pp->bossFight->boss)
     {
-      *((s16 *) ((*((u8 **) (pp + 0x48C))) + 0xE68)) = i;
+      pp->bossFight->bossIndex = i;
     }
   }
   }
 
-  gPlayer->bossFight->racers[1].settings = (BossRacerSettings *)(((u8 *) obj[0x2E]) + 0xA);
-  gPlayer->bossFight->aiSettings = (BossAiSettings *)(((u8 *) obj[0x2E]) + 0x22);
+  gPlayer->bossFight->racers[1].settings = (BossRacerSettings *)((u8 *)((Enemy *)obj)->params + 0xA);
+  gPlayer->bossFight->aiSettings = (BossAiSettings *)((u8 *)((Enemy *)obj)->params + 0x22);
   gPlayer->bossFight->racers[1].itemCount = 0;
   n = gPlayer->bossFight->racers[1].settings->startItems;
   { s32 j2; for (j2 = 0; j2 < n; j2++)
@@ -1704,7 +1704,7 @@ s32 bossfight_init(u8 **obj, u8 init)
   gPlayer->bossFight->racers[1].dropCount = 0;
   gPlayer->bossFight->racers[1].shotCount = 0;
   gPlayer->bossFight->racers[1].spinTimer = 0;
-  if ((*((u16 *) (((u8 *) obj) + 0x9A))) == 0x62)
+  if (((Enemy *)obj)->charType == 0x62)
   {
     for (i = 0; i < 3; i++)
     {
@@ -1924,7 +1924,7 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   s32 gx;
   register f32 fx asm("$f4"); register f32 fz asm("$f2");
   s32 gz;
-  u8 *m;
+  Model *m;
   register u32 w asm("$3");
   register u8 *vb asm("$7");
   ModelVtx *v0;
@@ -1994,7 +1994,7 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
     if (cts_cache[i].id == e->index)
     {
       m = e->model;
-      w = *(u32 *) (m + 0x14); w = w + cts_cache[i].tri * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
+      w = (u32)m->tris; w = w + cts_cache[i].tri * 4; w = *(u32 *) w; vb = (u8 *)m->verts;
       v0 = (ModelVtx *) (vb + ((w >> 22) * 0x10));
       v1 = (ModelVtx *) (vb + ((w >> 8) & 0x3FF0));  
       w = w << 2; w = w & 0x3FF0; vb = vb + w; asm("":"=r"(vb):"0"(vb));
@@ -2031,7 +2031,7 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   for (; t >= 0; t--)
   {
     m = e->model;
-    w = *(u32 *) (m + 0x14); w = w + t * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
+    w = (u32)m->tris; w = w + t * 4; w = *(u32 *) w; vb = (u8 *)m->verts;
     v0 = (ModelVtx *) (vb + ((w >> 22) * 0x10));
     v1 = (ModelVtx *) (vb + ((w >> 8) & 0x3FF0));  
     w = w << 2; w = w & 0x3FF0; vb = vb + w; asm("":"=r"(vb):"0"(vb));
@@ -3061,7 +3061,7 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                     rs = r * s;
                     tp = e->model;
                     axis = 3;
-                    if (collision_circle_in_shape(e, *(u8 **)(tp + 0x18), lp[1], lp[2], rs, &axis, 0) & 0xFF) {
+                    if (collision_circle_in_shape(e, ((Model *)tp)->outlines, lp[1], lp[2], rs, &axis, 0) & 0xFF) {
                         tp = (u8 *)&e->model->outlines[1];
                         axis = 3;
                         if (collision_circle_in_shape(e, tp, lp[0], lp[2], rs, &axis, 1) &
@@ -3100,10 +3100,10 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
             if (gCollisionReverse != 0) {
                 k = 0;
             } else {
-                k = *(s32 *)ed - 1;
+                k = ((ModelOutline *)ed)->count - 1;
             }
-            while (gCollisionReverse != 0 ? k < *(s32 *)ed : k >= 0) {
-                mtxf_mul_vec3s(va, e->mtx, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 4) * 0x10);
+            while (gCollisionReverse != 0 ? k < ((ModelOutline *)ed)->count : k >= 0) {
+                mtxf_mul_vec3s(va, e->mtx, vt + ((ModelOutline *)ed)->edges[k].v0 * 0x10);
                 dx = va[0] - pos[0];
                 dz = va[2] - pos[2];
                 ee = (u8 *)(k * 8) + *(s32 *)(ed + 0x10);
@@ -3125,7 +3125,7 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                 }
                 if ((en.a != 0 || en.b != 0) &&
                     __builtin_fabs(dx * en.a + dz * en.b) * 0.00390625 < r - 0.008f) {
-                    mtxf_mul_vec3s(vb, e->mtx, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 6) * 0x10);
+                    mtxf_mul_vec3s(vb, e->mtx, vt + ((ModelOutline *)ed)->edges[k].v1 * 0x10);
 { f32 p, q; p = va[0] - vb[0]; { f32 r = p; p = dx * r; } q = va[2] - vb[2]; { f32 r = q; q = dz * r; } ta = p + q; }
                     ex = vb[0] - pos[0];
                     ez = vb[2] - pos[2];

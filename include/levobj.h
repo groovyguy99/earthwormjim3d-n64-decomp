@@ -56,7 +56,7 @@ typedef struct LevelObj {
     /* 0x018 */ ModelVtx *vtx;  /* own copy of the vertices */
     /* 0x01C */ LevelObjScript *script;
     /* 0x020 */ f32 scale;
-    /* 0x024 */ f32 unk24;
+    /* 0x024 */ f32 radiusXZ;  /* horizontal radius of the bounds */
     /* 0x028 */ LevelGridLink gridLinks[6];
     /* 0x070 */ f32 mtx[4][4];
     /* 0x0B0 */ s16 worldMinX;  /* world bounds are in eighths of a unit */

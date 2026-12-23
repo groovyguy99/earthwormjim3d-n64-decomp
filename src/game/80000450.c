@@ -3,6 +3,7 @@
 #include "level.h"
 #include "player.h"
 #include "hud.h"
+#include "objpool.h"
 
 extern HudState gHudState;
 
@@ -324,7 +325,7 @@ const char str_robbie_graham[] = "Robbie Graham";
 const char str_kirk_ewing[] = "Kirk Ewing";
 
 extern f32 ccu_cam[16] __asm__("gCameraRightX");
-void cutscene_camera_update(u8 *obj) {
+void cutscene_camera_update(f32 (*obj)[4]) {
     s32 t = 0;
     s32 i;
     u32 total;
@@ -336,14 +337,14 @@ void cutscene_camera_update(u8 *obj) {
     f32 ang;
     f32 b;
     Player *P;
-    u8 *o;
+    SpawnedObj *o;
     s32 vol;
     f32 m[16];
     f32 tmp[3];
 
-    gCutscenePlayerX = *(f32 *)(obj + 0x30) / 8.0f;
-    gCutscenePlayerY = *(f32 *)(obj + 0x34) / 8.0f - 6.0f;
-    gCutscenePlayerZ = *(f32 *)(obj + 0x38) / 8.0f + 5.0f;
+    gCutscenePlayerX = SCALAR(obj[3][0]) / 8.0f;
+    gCutscenePlayerY = SCALAR(obj[3][1]) / 8.0f - 6.0f;
+    gCutscenePlayerZ = SCALAR(obj[3][2]) / 8.0f + 5.0f;
     if (gIsNtsc == 0) {
         total = 0;
     } else {
@@ -402,10 +403,10 @@ void cutscene_camera_update(u8 *obj) {
             ang -= (ft - 199.0f) * 9.0f;
             ang *= 0.01745f;
         }
-        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(ang, 1, o + 4);
-        *(f32 *)(o + 0x34) = gCutscenePlayerX;
-        *(f32 *)(o + 0x38) = gCutscenePlayerY + h + 3.5f;
-        *(f32 *)(o + 0x3C) = gCutscenePlayerZ;
+        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(ang, 1, o->mtx);
+        SCALAR(o->mtx[3][0]) = gCutscenePlayerX;
+        SCALAR(o->mtx[3][1]) = gCutscenePlayerY + h + 3.5f;
+        SCALAR(o->mtx[3][2]) = gCutscenePlayerZ;
     } else if ((u32)(fr - 0xAA) < 4) {
         model_load(0x483E, 0, 0xB);
     }
@@ -418,9 +419,9 @@ void cutscene_camera_update(u8 *obj) {
         (*(s16 *)&gPlayer->animFrame) = (fr - 0x108) % 10;
         a = ft - 264.0f;
         b = a - 42.0f;
-        P->mtx[3][0] = *(f32 *)(obj + 0x30) / 8.0f + b * ccu_cam[2];
-        P->mtx[3][1] = *(f32 *)(obj + 0x34) / 8.0f + b * ccu_cam[6];
-        P->mtx[3][2] = *(f32 *)(obj + 0x38) / 8.0f + b * ccu_cam[10];
+        P->mtx[3][0] = SCALAR(obj[3][0]) / 8.0f + b * ccu_cam[2];
+        P->mtx[3][1] = SCALAR(obj[3][1]) / 8.0f + b * ccu_cam[6];
+        P->mtx[3][2] = SCALAR(obj[3][2]) / 8.0f + b * ccu_cam[10];
         P->mtx[0][0] = -ccu_cam[2];
         P->mtx[0][1] = -ccu_cam[6];
         P->mtx[0][2] = -ccu_cam[10];

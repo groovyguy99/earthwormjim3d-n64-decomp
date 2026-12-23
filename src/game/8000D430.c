@@ -4,6 +4,8 @@
 #include "level_assets.h"
 #include "level.h"
 #include "player.h"
+#include "controller.h"
+#include "bossfight.h"
 
 #include "m2c_macros.h"
 f32 collision_get_liquid_y(f32, f32);                                            /* extern */
@@ -141,26 +143,26 @@ typedef union {
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
     }
-void camera_update_orbit(Camera *o, u8 *pad, f32 x, f32 y, f32 z) {
+void camera_update_orbit(Camera *o, ControllerState *pad, f32 x, f32 y, f32 z) {
     CuoM m;
     f32 s;
 
-    if (*(u32 *)(pad + 0x10) & 2) {
+    if (pad->held & 2) {
         gCameraOrbitYaw -= 0.004f;
     }
-    if (*(u32 *)(pad + 0x10) & 1) {
+    if (pad->held & 1) {
         gCameraOrbitYaw += 0.004f;
     }
-    if (*(u32 *)(pad + 0x10) & 8) {
+    if (pad->held & 8) {
         gCameraOrbitPitch += 0.004f;
     }
-    if (*(u32 *)(pad + 0x10) & 4) {
+    if (pad->held & 4) {
         gCameraOrbitPitch -= 0.004f;
     }
-    if ((*(u32 *)(pad + 0x10) & 0x800) && gCameraOrbitDist > 2.0f) {
+    if ((pad->held & 0x800) && gCameraOrbitDist > 2.0f) {
         gCameraOrbitDist -= 1.0f;
     }
-    if (*(u32 *)(pad + 0x10) & 0x400) {
+    if (pad->held & 0x400) {
         gCameraOrbitDist += 1.0f;
     }
     gCameraOrbitYaw *= 0.91f;
@@ -886,16 +888,16 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 }
             }
             if ((gPlayer->controlLocked) == 0 && gCameraExit1Timer == 0) {
-                u8 *q;
+                Player *q;
                 if ((gButtonsHeld & 0x10) || gPlayer->mode == 2) {
                     
                     o->tgt.x /= o->dist;
                     
                     o->tgt.z /= o->dist;
                     q = gPlayer;asm("":"=r"(q):"0"(q));
-                    if (*(s32 *)(q + 0xF4) == 2) {
-                        o->tgt.x -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDD8) / 3.0f;
-                        o->tgt.z -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDE0) / 3.0f;
+                    if (q->mode == 2) {
+                        o->tgt.x -= q->bossFight->racers[0].vel.x / 3.0f;
+                        o->tgt.z -= q->bossFight->racers[0].vel.z / 3.0f;
                     } else {
                         o->tgt.x -= gPlayer->mtx[0][0];
                         o->tgt.z -= gPlayer->mtx[0][2];

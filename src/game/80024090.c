@@ -1,5 +1,6 @@
 #include "common.h"
 #include "char_anim.h"
+#include "character.h"
 
 #include "m2c_macros.h"
 M2C_UNK color_table_get(u8, u8 *);                                               /* extern */
@@ -184,19 +185,17 @@ void char_anim_reset_buffer(void) {
 }
 
 typedef struct { u32 w0, w1; } CadG;
-typedef struct { u8 p0[0x120]; u16 *fr; } CadA;
-void char_anim_display(CadG **gp, u8 *o, f32 frame, u8 alt) {
-    u8 *p = *(u8 **)(o + 0xD8);
-    u16 a = *(u16 *)(o + 0x13A);
-    s32 i = *(u16 *)(o + 0x13C);
+void char_anim_display(CadG **gp, Character *o, f32 frame, u8 alt) {
+    CharAnimSet *p = o->animSet;
+    u16 a = o->anim;
+    s32 i = o->frame;
     f32 sc;
-    s32 type = *(s32 *)(p + 0x1120);
-    CadA *q = (CadA *)p + a;
-    u16 fr = q->fr[i * 5];
+    s32 type = p->charIndex;
+    u16 fr = p->anims[a].frames[i].key;
     s32 end;
     CadG *g;
 
-    sc = *(f32 *)(o + 0x12C) * *(f32 *)(o + 0x12C);
+    sc = o->scale * o->scale;
     end = gAnimBufferPos + gCharAnimTable[type].numVerts * 16;
     if (end <= 0xEA5F) {
         g = *gp;
@@ -206,7 +205,7 @@ void char_anim_display(CadG **gp, u8 *o, f32 frame, u8 alt) {
         char_anim_eval(type, a, fr, sc, frame, (CharVtx *)(gAnimBuffer + gAnimBufferPos));
         { CadG *_g = g++; _g->w0 = 0xBC000C06; _g->w1 = gAnimBuffer + gAnimBufferPos; }
         gAnimBufferPos = end;
-        { CadG *_g = g++; _g->w0 = 0xFB000000; _g->w1 = o[0x138] | ~0xFF; }
+        { CadG *_g = g++; _g->w0 = 0xFB000000; _g->w1 = o->alpha | ~0xFF; }
         if (alt) {
             { CadG *_g = g++; _g->w0 = 0x06000000; _g->w1 = (u32)gCharAnimTable[type].dlAlt; }
         } else {

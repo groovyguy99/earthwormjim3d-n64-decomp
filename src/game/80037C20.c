@@ -462,7 +462,7 @@ u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *c, f32 x, f32 z)
       return 1;
     }
   }
-  ss = o->unk24; hf = 0.5f; ox = x * ss;
+  ss = o->radiusXZ; hf = 0.5f; ox = x * ss;
   cx = (((f32) (o->worldMinX + o->worldMaxX)) * hf) + ox;
   yc = ((((f32) (o->worldMinY + o->worldMaxY)) * hf) + ({ lb = o->worldMaxZ;  oz = z * ss; asm(""::"r"(lb),"f"(oz):"$f2"); t = c->posMtx[3][1]; t; })) * c->rotMtx[1][2];
   cz = (((f32) (o->worldMinZ + (lb))) * hf) + oz;

@@ -845,13 +845,13 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
         case 11:
           sfx_play_varied(0x80D9, 0, 3, 0);
           sfx_play_varied(2, o_, 3, 0);
-          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->unk24 * 0.25f, 0, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->radiusXZ * 0.25f, 0, 0);
           ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32)) obj_spawn_debris)(0, 5, 0x3C, 0x03010804, p[0], p[1], p[2], 2.0f);
           break;
 
         case 1:
           sfx_play_varied(0x814A, 0, 3, 0);
-          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->unk24 * 0.25f, 0, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->radiusXZ * 0.25f, 0, 0);
           ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32)) obj_spawn_debris)(0, 5, 0x3C, 0x03050804, p[0], p[1], p[2], 1.0f);
           break;
 
@@ -863,7 +863,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
           ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x07E10075, 0, p, 3.5f, 0, 0);
 
         case 2:
-          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->unk24 * 0.25f, 0, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->radiusXZ * 0.25f, 0, 0);
           d.x = p[0] - pl->mtx[3][0];
           d.y = p[1] - pl->mtx[3][1];
           d.z = p[2] - pl->mtx[3][2];
@@ -883,7 +883,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
 
         default:
           sfx_play_varied(1, o_, 3, 0);
-          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->unk24 * 0.25f, 0, 0);
+          ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, o_->radiusXZ * 0.25f, 0, 0);
           break;
 
       }
@@ -953,7 +953,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
 #define O1C (*(u8 **)(o + 0x1C))
 #define O8 (*(u8 **)(o + 0x8))
 typedef struct { f32 m[12]; } L00M;
-void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *lvl) {
+void levobj_00_bouncer(LevelObj *o, u8 touching, CollisionList *hits, Player *pl, LevelState *lvl) {
     LssF p[3];
     LssF q[3];
     f32 vel[3];
@@ -999,8 +999,8 @@ void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState 
             (o->script->bouncer.frame) = 0;
         }
     }
-    if (touching != 0) if (a2 != NULL) {
-        if ((*(u16 *)((a2) + 0xE)) != 0 && &lvl->objs[(*(u16 *)((a2) + 0xE)) - 1] == o) {
+    if (touching != 0) if (hits != NULL) {
+        if (hits->standingObj != 0 && &lvl->objs[hits->standingObj - 1] == o) {
             p[0].f = o->mtx[3][0];
             p[1].f = o->mtx[3][1];
             p[2].f = o->mtx[3][2];
@@ -1010,7 +1010,7 @@ void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState 
             if ((o->script->bouncer.frame) == 0 && o->mover != NULL && (o->script->bouncer.kind) == 0xA) {
                 (o->script->bouncer.frame) = 1;
             }
-            (*(u16 *)((a2) + 0xE)) = 0;
+            hits->standingObj = 0;
             if ((o->script->bouncer.speed) != 0) {
                 pl->vel.y = (f32)(o->script->bouncer.strength) / 100.0f * 2.5f;
                 pl->mtx[3][1] += 0.5f;
@@ -1700,7 +1700,7 @@ typedef struct {
 #define O10 (*(u8 **)(o + 0x10))
 #define O1C (*(u8 **)(o + 0x1C))
 #define O8 (*(u8 **)(o + 0x8))
-void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *lvl) {
+void levobj_07_seesaw(LevelObj *o, u8 touching, CollisionList *hits, Player *pl, LevelState *lvl) {
     f32 v[4];
     Vec3f tmp;
     f32 pos, w, lo, hi, f, t;
@@ -1713,7 +1713,7 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
     }
     o->mover->flags |= 8;
     *(s32 *)&o->mover->startTime = 0;
-    if (touching && a2 != NULL && (h = (*(u16 *)((a2) + 0xE))) != 0 && (u8 *)&*(BpE *)&lvl->objs[h - 1].drawData == o) {
+    if (touching && hits != NULL && (h = hits->standingObj) != 0 && (u8 *)&*(BpE *)&lvl->objs[h - 1].drawData == o) {
         collision_world_to_obj(o, 0, v, pl->mtx[3][0] * 8.0f, pl->mtx[3][1] * 8.0f, pl->mtx[3][2] * 8.0f);
         d3 = o->mover->axis;
         if ((d3 == 2 && o->mtx[0][0] != 0.0f) || (d3 == 0 && o->mtx[0][0] == 0.0f)) {
@@ -1809,7 +1809,7 @@ void levobj_10_respawning_mine(LevelObj *o, u8 touching, s32 a2, Player *pl, Lev
         LSS_DIV8(p[2]);
         switch (o->script->mine.kind) {
             case 0:
-                ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, p, o->unk24 * 0.25f, 0, 0);
+                ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, p, o->radiusXZ * 0.25f, 0, 0);
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
@@ -4233,7 +4233,7 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
     LSS_DIV8(p[1]);
     LSS_DIV8(p[2]);
     obj_spawn_vertex_sparkles(o, 10);
-    ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, o->unk24 * 0.25f, 0, 0);
+    ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, o->radiusXZ * 0.25f, 0, 0);
     n = 6;
     sfx_play(&gSfxPlayer, 0x111, 0x7F, 0x32, 0, 3);
     for (i = 0; i < n; i++) {

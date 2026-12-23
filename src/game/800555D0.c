@@ -1848,7 +1848,7 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     if (dz < fabs(SCALAR(obj->worldMaxZ) - p[2])) {
         dz = fabs(SCALAR(obj->worldMaxZ) - p[2]);
     }
-    obj->unk24 = __builtin_fsqrt(d1 * d1 + dz * dz); }
+    obj->radiusXZ = __builtin_fsqrt(d1 * d1 + dz * dz); }
     if (*(u8 * *)&obj->mover != NULL) {
         { u8 *q = *(u8 * *)&obj->mover; n = q[0xCD]; asm("":"=r"(n):"0"(n)); any = 0; for (i = 0; i < n; i++) { asm("":"=r"(par):"0"(q)); 
             if (*(f32 *)(*(u8 **)(par + 0x98) + i * 0x38 + 0x14) != 0.0f) {
@@ -2068,8 +2068,8 @@ void level_load_lights(LevelState *lv, s32 level) {
 }
 
 
-s32 level_load_models(u8 *lv_, s32 level) {
-    register u8 *lv asm("s4") = lv_;
+s32 level_load_models(LevelState *lv_, s32 level) {
+    register LevelState *lv asm("s4") = lv_;
     s32 n;
     register s32 j asm("s6");
     s32 skip;
@@ -2078,9 +2078,9 @@ s32 level_load_models(u8 *lv_, s32 level) {
     u16 id;
 
 
-    *(s32 *)(lv + 0x104) = 0;
-    *(s32 *)(lv + 0x16C) = 0;
-    *(s16 *)(lv + 0x622) = 0;
+    lv->enemyCount = 0;
+    lv->drawListCount = 0;
+    lv->kind5ACount = 0;
     n = 0;
     j = 0;
     if (gLevelAssetTable[level].objects->model != 0xFFFF) {
@@ -2109,12 +2109,12 @@ s32 level_load_models(u8 *lv_, s32 level) {
                     model_load(o->model, 0, 0);
                 }
             } else {
-                (*(s32 *)(lv + 0x104))++;
+                (lv->enemyCount)++;
             }
             asm(""::"r"(n)); n++;
         } while (gLevelAssetTable[level].objects[n].model != 0xFFFF);
     }
-    *(s16 *)(lv + 8) = n;
+    lv->objCount = n;
     return n;
 }
 
