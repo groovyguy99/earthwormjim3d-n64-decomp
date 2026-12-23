@@ -1,6 +1,21 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+#include "vi_mode.h"
+/* table entries under their SDK names */
+extern OSViMode osViModeNtscLan1 __asm__("osViModeTable+0xA0");
+extern OSViMode osViModeNtscHpn1 __asm__("osViModeTable+0x280");
+extern OSViMode osViModeMpalLan1 __asm__("osViModeTable+0x960");
+extern OSViMode osViModeMpalHpn1 __asm__("osViModeTable+0xB40");
+/* osViModeTable[OS_VI_PAL_*].fldRegs[n] fields; separate symbols because the address code differs otherwise */
+extern u32 gViPalLan1YScale0 __asm__("osViModeTable+0x52C");
+extern u32 gViPalLan1VStart0 __asm__("osViModeTable+0x530");
+extern u32 gViPalLan1YScale1 __asm__("osViModeTable+0x540");
+extern u32 gViPalLan1VStart1 __asm__("osViModeTable+0x544");
+extern u32 gViPalHpn1YScale0 __asm__("osViModeTable+0x70C");
+extern u32 gViPalHpn1VStart0 __asm__("osViModeTable+0x710");
+extern u32 gViPalHpn1YScale1 __asm__("osViModeTable+0x720");
+extern u32 gViPalHpn1VStart1 __asm__("osViModeTable+0x724");
 
 extern char D_800C3914[];
 
@@ -170,20 +185,6 @@ extern f32 gFrameTimeScale;
 extern M2C_UNK gGfxTaskTemplate;
 extern u8 gViModeSaved;
 extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK osViModeNtscLan1;
-extern M2C_UNK osViModeNtscHpn1;
-extern M2C_UNK osViModePalLan1;
-extern s32 D_800AFDFC;
-extern s32 D_800AFE00;
-extern s32 D_800AFE10;
-extern s32 D_800AFE14;
-extern M2C_UNK osViModePalHpn1;
-extern s32 D_800AFFDC;
-extern s32 D_800AFFE0;
-extern s32 D_800AFFF0;
-extern s32 D_800AFFF4;
-extern M2C_UNK osViModeMpalLan1;
-extern M2C_UNK osViModeMpalHpn1;
 extern M2C_UNK gCharVertexPtrs __asm__("gCharAnimTable+0x44");
 extern M2C_UNK D_800C3900;
 extern M2C_UNK D_800C3910;
@@ -295,16 +296,16 @@ inline void gfx_clear_framebuffer(void) {
     if (osTvType == 0) {
         memset(gFramebuffers, 0, gScreenWidth * (gScreenHeight << 2));
         if (gHiRes != 0) {
-            D_800AFFE0 = gViSavedVStart;
-            D_800AFFDC = gViSavedYScale;
-            D_800AFFF4 = gViSavedVStart;
-            D_800AFFF0 = gViSavedYScale;
+            gViPalHpn1VStart0 = gViSavedVStart;
+            gViPalHpn1YScale0 = gViSavedYScale;
+            gViPalHpn1VStart1 = gViSavedVStart;
+            gViPalHpn1YScale1 = gViSavedYScale;
             return;
         }
-        D_800AFE00 = gViSavedVStart;
-        D_800AFDFC = gViSavedYScale;
-        D_800AFE14 = gViSavedVStart;
-        D_800AFE10 = gViSavedYScale;
+        gViPalLan1VStart0 = gViSavedVStart;
+        gViPalLan1YScale0 = gViSavedYScale;
+        gViPalLan1VStart1 = gViSavedVStart;
+        gViPalLan1YScale1 = gViSavedYScale;
     }
 }
 
@@ -315,23 +316,23 @@ void vi_set_mode(void) {
     switch (osTvType) {
         case 0:
             if (gHiRes != 0) {
-                osViSetMode(&osViModePalHpn1);
+                osViSetMode(&osViModeTable[OS_VI_PAL_HPN1]);
                 if (gViModeSaved == 0) {
                     gViModeSaved = 1;
-                    gViSavedVStart = D_800AFFE0;
-                    gViSavedYScale = D_800AFFDC;
+                    gViSavedVStart = gViPalHpn1VStart0;
+                    gViSavedYScale = gViPalHpn1YScale0;
                 }
             } else {
-                osViSetMode(&osViModePalLan1);
+                osViSetMode(&osViModeTable[OS_VI_PAL_LAN1]);
                 if (gViModeSaved == 0) {
                     gViModeSaved = 1;
-                    gViSavedVStart = D_800AFE00;
-                    gViSavedYScale = D_800AFDFC;
+                    gViSavedVStart = gViPalLan1VStart0;
+                    gViSavedYScale = gViPalLan1YScale0;
                 }
-                D_800AFE00 = 0x320258;
-                D_800AFDFC = 0x36B;
-                D_800AFE14 = 0x320258;
-                D_800AFE10 = 0x36B;
+                gViPalLan1VStart0 = 0x320258;
+                gViPalLan1YScale0 = 0x36B;
+                gViPalLan1VStart1 = 0x320258;
+                gViPalLan1YScale1 = 0x36B;
             }
             osViSetSpecialFeatures(0x42);
             m = 1;
@@ -977,15 +978,15 @@ typedef struct { u8 a; u8 pad[11]; s32 c; } GtmSt;
 #define GFILL() \
         memset(gFramebuffers, 0, ({ s32 w = gScreenHeight * 4; gScreenWidth * w; })); \
         if (gHiRes != 0) { \
-            D_800AFFE0 = gViSavedVStart; \
-            D_800AFFDC = gViSavedYScale; \
-            D_800AFFF4 = gViSavedVStart; \
-            D_800AFFF0 = gViSavedYScale; \
+            gViPalHpn1VStart0 = gViSavedVStart; \
+            gViPalHpn1YScale0 = gViSavedYScale; \
+            gViPalHpn1VStart1 = gViSavedVStart; \
+            gViPalHpn1YScale1 = gViSavedYScale; \
         } else { \
-            D_800AFE00 = gViSavedVStart; \
-            D_800AFDFC = gViSavedYScale; \
-            D_800AFE14 = gViSavedVStart; \
-            D_800AFE10 = gViSavedYScale; \
+            gViPalLan1VStart0 = gViSavedVStart; \
+            gViPalLan1YScale0 = gViSavedYScale; \
+            gViPalLan1VStart1 = gViSavedVStart; \
+            gViPalLan1YScale1 = gViSavedYScale; \
         }
 #define GCLR(c) { register s32 ca asm("$2"); register s32 cb asm("$3"); ca = (c)[1]; cb = osTvType; ca = ca + 1; (c)[1] = ca; if (cb == 0) { asm("":"=r"(cb)); GFILL() } }
 #define GSWAP(c, d) (c)[0]++; if (!((d) & 0xFF)) GCLR(c)
