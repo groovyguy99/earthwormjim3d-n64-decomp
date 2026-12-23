@@ -76,7 +76,6 @@ extern u16 gDebugPolyCount;
 extern u8 gBeamStepCounter;
 extern u8 gBeamSfxIndex;
 extern s32 gShotCounter;
-extern M2C_UNK gFontColors;
 extern M2C_UNK gTextJitterTable;
 extern u8 gFontHiResPass;
 extern M2C_UNK gParticleTexIds;
@@ -1101,7 +1100,7 @@ s32 projectile_check_hit(SpawnedObj *o) {
     return ret;
 }
 
-const u32 rodata_800C2090[] __asm__("kDebrisIdentity") = {
+const u32 kDebrisIdentity_data[] __asm__("kDebrisIdentity") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
 };
@@ -2154,9 +2153,9 @@ void hud_banner_update(HudBanner *f) {
     }
 }
 
-extern u8 D_800A85A0_f[] __asm__("gFontColors");
-extern u8 D_800A85A1_f[] __asm__("gFontColorsG");
-extern u8 D_800A85A2_f[] __asm__("gFontColorsB");
+extern u8 sFontColorsR[] __asm__("gFontColors");
+extern u8 sFontColorsG[] __asm__("gFontColorsG");
+extern u8 sFontColorsB[] __asm__("gFontColorsB");
 #define FDS_W(a, b) { Gfx *_g = (Gfx *)g; g = (Gfx *)g + 1; _g->words.w0 = (a); _g->words.w1 = (b); }
 static inline s32 fdJit(s32 n) {
     return ((s16 *)&gTextJitterTable)[n % 22] + 0x50;
@@ -2202,7 +2201,7 @@ s32 hud_banner_draw(void **gp, HudBanner *o)
                 font_draw_glyph(&g, (u8)cp[0xC], x + 4, y + 4, sc);
                 i++;
                 col++;
-                FDS_W(0xFB000000, (D_800A85A0_f[c6 * 3] << 24) | (D_800A85A1_f[c6 * 3] << 16) | (D_800A85A2_f[c6 * 3] << 8) | ((u8 *)&o->alpha)[1]);
+                FDS_W(0xFB000000, (sFontColorsR[c6 * 3] << 24) | (sFontColorsG[c6 * 3] << 16) | (sFontColorsB[c6 * 3] << 8) | ((u8 *)&o->alpha)[1]);
                 font_draw_glyph(&g, (u8)cp[0xC], x, y, sc);
             }
         }

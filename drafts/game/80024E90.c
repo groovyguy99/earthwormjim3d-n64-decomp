@@ -18,7 +18,7 @@ M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 f64 sqrt(f64, void *, s32, u16);           /* extern */
 void char_anim_load_all(s32 arg0);                       /* static */
 s32 char_anim_update_bones(void *arg0);                      /* static */
-extern M2C_UNK D_13D50;
+extern M2C_UNK romCharAnimFramesOffset;
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
@@ -43,7 +43,7 @@ extern s8 gCheatInvincible;
 extern s8 gCheatMarbleChecks;
 extern s8 gCheatBrainCutscene;
 extern M2C_UNK D_800E0540;
-extern M2C_UNK D_CD2F0;
+extern M2C_UNK romCharAnims;
 
 s32 char_anim_stream(void *arg0, s32 arg1) {
     M2C_UNK sp20;
@@ -81,7 +81,7 @@ s32 char_anim_stream(void *arg0, s32 arg1) {
     temp_v0 = sp44 * 0x60;
     sp4C = &sp30;
     M2C_FIELD(arg0, s32 *, 0x1120) = sp44;
-    sp54 = &D_CD2F0 + &D_13D50;
+    sp54 = &romCharAnims + &romCharAnimFramesOffset;
     M2C_FIELD(arg0, s16 *, 0) = 0xE;
     M2C_FIELD(arg0, s16 *, 0x110E) = (s16) *(&D_800BD2DE + temp_v0);
     var_a0 = 0 & 0xFFFF;

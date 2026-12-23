@@ -104,9 +104,9 @@ void music_fade_out(f32 arg0, u8 arg1);
 void music_set_track_volume(f32 arg0); /* static */
 void music_reset();             /* static */
 void music_update_ambient();    /* static */
-extern M2C_UNK D_5154B0;
-extern M2C_UNK D_6440B0;
-extern M2C_UNK D_7850D0;
+extern M2C_UNK romLevels;
+extern M2C_UNK romText;
+extern M2C_UNK romMusicWaveBank;
 extern s32 osTvType;
 extern M2C_UNK gPlayerLightDirs __asm__("gPlayerLights+0x8");
 extern M2C_UNK gFlatLightDirs __asm__("gFlatLights+0x8");
@@ -159,16 +159,15 @@ extern void *gSpawnPoint;
 extern s16 gNextLevelEntry;
 extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK *gMusicWaveTable;
-extern M2C_UNK gMusicWaveTableBuf;
+extern M2C_UNK *gMusicFxBank;
+extern M2C_UNK gMusicFxBankBuf;
 extern s32 gCollisionObjs;
-extern M2C_UNK gCollisionCellSize;
-extern M2C_UNK *gMusicSampleHeap;
-extern M2C_UNK gAudioThreadStackTop;
-extern M2C_UNK gMusicSampleHeapBuf;
-extern M2C_UNK D_C95DD0;
-extern M2C_UNK D_CA8770;
-extern M2C_UNK D_CACD00;
+extern M2C_UNK *gMusicPtrBank;
+extern M2C_UNK gMusConfigHeap;
+extern M2C_UNK gMusicPtrBankBuf;
+extern M2C_UNK romMusicPtrBank;
+extern M2C_UNK romMusicPtrBankEnd;
+extern M2C_UNK romMusicFxBankEnd;
 
 void color_rgb_to_hsv(f32 r, f32 g, f32 b, f32 *h, f32 *s, f32 *v) {
     f32 max = 0.0f;
@@ -2988,13 +2987,13 @@ void level_dma_load(s32 lv_) {
             ldl_lv[ldl_cur].unk40 -= ldl_base;
         }
     }
-    rom = ldl_lv[lv].objects + (s32)&D_5154B0;
+    rom = ldl_lv[lv].objects + (s32)&romLevels;
     size = ldl_lv[lv + 1].objects;
     if (size == 0) {
-        size = (s32)&D_6440B0;
+        size = (s32)&romText;
         size = size - rom;
     } else {
-        size = size + (s32)&D_5154B0;
+        size = size + (s32)&romLevels;
         size = size - rom;
     }
     buf = ((s32 (*)(s32))heap_reserve)(size);
@@ -3080,7 +3079,7 @@ void level_dma_load(s32 lv_) {
     ldl_base = d;
 }
 
-extern M2C_UNK audio_tbl_rom_start;
+extern M2C_UNK romMusicFxBank;
 typedef struct {
     s32 a0; s32 a4; void *a8; s32 aC; void *a10; s32 a14; void *a18; void *a1C; void *a20;
     s32 a24; s32 a28; s32 a2C; s32 a30; s32 a34; s32 a38; s32 a3C; s32 a40;
@@ -3093,36 +3092,36 @@ void audio_boot(void)
   u32 r;
   u8 *rs;
   u8 *re;
-  rs = (u8 *) (&D_C95DD0);
-  re = (u8 *) (&D_CA8770);
-  dst = (u32) (&gMusicSampleHeapBuf);
+  rs = (u8 *) (&romMusicPtrBank);
+  re = (u8 *) (&romMusicPtrBankEnd);
+  dst = (u32) (&gMusicPtrBankBuf);
   r = dst & 0x1F;
   if (r != 0)
   {
     dst = dst + (0x20 - r);
   }
-  gMusicSampleHeap = (void *) dst;
+  gMusicPtrBank = (void *) dst;
   ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
   ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&gPiDmaIoMesg, 0, 0, rs, (void *) dst, re - rs, &gPiDmaQueue);
   osRecvMesg(&gPiDmaQueue, 0, 1);
-  rs = (u8 *) (&audio_tbl_rom_start);
-  re = (u8 *) (&D_CACD00);
+  rs = (u8 *) (&romMusicFxBank);
+  re = (u8 *) (&romMusicFxBankEnd);
   new_var = 0x10;
-  dst = (u32) (&gMusicWaveTableBuf);
+  dst = (u32) (&gMusicFxBankBuf);
   dst = (dst + new_var) - (dst & 0xF);
-  gMusicWaveTable = (void *) dst;
+  gMusicFxBank = (void *) dst;
   ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
   ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&gPiDmaIoMesg, 0, 0, rs, (void *) dst, re - rs, &gPiDmaQueue);
   osRecvMesg(&gPiDmaQueue, 0, 1);
-  n = 0x20000; asm("":"=r"(n):"0"(n)); x = gMusicSampleHeap; y = gMusicWaveTable; asm("":"=r"(n):"0"(n),"r"(x),"r"(y)); n |= 0x3A50;
+  n = 0x20000; asm("":"=r"(n):"0"(n)); x = gMusicPtrBank; y = gMusicFxBank; asm("":"=r"(n):"0"(n),"r"(x),"r"(y)); n |= 0x3A50;
   c.a0 = 0;
   c.a4 = 0xC;
   c.a8 = &gScheduler;
   c.aC = 0xC;
-  c.a10 = &gAudioThreadStackTop;
+  c.a10 = &gMusConfigHeap;
   c.a14 = n; m = n;
   c.a18 = x;
-  c.a1C = &D_7850D0;
+  c.a1C = &romMusicWaveBank;
   c.a20 = y;
   c.a24 = 0x40;
   c.a28 = 0x100;
@@ -3139,7 +3138,7 @@ void audio_boot(void)
   gHurtVoiceMuted = 0;
   gMusicEnabled = 1;
   gSfxEnabled = 1;
-  music_stream_init(gMusicSampleHeap);
+  music_stream_init(gMusicPtrBank);
 }
 
 void music_play_level(s32 arg0) {

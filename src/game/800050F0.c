@@ -22,7 +22,7 @@ extern u16 gScreenWipeState;
 extern u16 gWipeLength;
 extern u16 gWipeTimer;
 extern u16 gWipeModelId;
-extern M2C_UNK D_C4310;
+extern M2C_UNK physWipeMtx;
 
 void screen_wipe_reset(void) {
     gWipeState = 0;
@@ -127,7 +127,7 @@ void screen_wipe_draw(FduG **gp) {
         {
             FduG *_g = g++;
             _g->w0 = 0x1020040;
-            _g->w1 = (u32)&D_C4310;
+            _g->w1 = (u32)&physWipeMtx;
         }
         {
             FduG *_g = g++;
@@ -152,7 +152,7 @@ u16 screen_wipe_get_state(void) {
     return gScreenWipeState;
 }
 
-const u32 rodata_800BF6F0[] __asm__("kWipeStartMatrix") = {
+const u32 kWipeStartMatrix_data[] __asm__("kWipeStartMatrix") = {
     0xBECCCCCD, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3ECCCCCD, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0xBECCCCCD, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
 };

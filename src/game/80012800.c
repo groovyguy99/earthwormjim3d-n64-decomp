@@ -166,7 +166,7 @@ s32 enemy_collide_move(Character *, s32, s32, u8);
 s32 obj_hit_handler(Enemy *, s16, s16, s32);
 void enemy_update_death();
 u8 flyer_ai_update(Enemy *, s32, EnemyFlyerParams *, s32, u8, u8);
-extern M2C_UNK D_650A60;
+extern M2C_UNK romPlayerVertices;
 extern u32 gHeapLoadPeak;
 extern u8 gBackdropDisabled;
 extern M2C_UNK gBackdropLevel3;
@@ -178,7 +178,6 @@ extern M2C_UNK gBackdropLevel15;
 extern M2C_UNK gBackdropLevel8;
 extern M2C_UNK gBackdropLevel20;
 extern M2C_UNK gBackdropLevel4;
-extern M2C_UNK gBackdropTable;
 extern M2C_UNK *gBackdropPtr3 __asm__("gBackdropTable+0xC");
 extern M2C_UNK *gBackdropPtr4 __asm__("gBackdropTable+0x10");
 extern M2C_UNK *gBackdropPtr6 __asm__("gBackdropTable+0x18");
@@ -246,7 +245,7 @@ extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
 extern f32 gCameraForwardZ;
 extern f32 gCameraBlend;
-extern M2C_UNK D_E9AC8;
+extern M2C_UNK physCameraMtx;
 
 typedef struct { u8 p0[0xC]; u16 n; u8 pE[2]; u16 m; u8 p12[0xA]; } LsdA;
 typedef struct { u8 anim; u8 nfr; u8 p2; u8 d3; u8 p4; u8 d5; u8 p6; u8 d7; u8 p8[4]; s32 base; u8 p10[8]; } LsdSt;
@@ -308,7 +307,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         { register s32 fn asm("$4"); a = &lsd_anims[lsd_st[pid].anim];
         fn = a->n * pfr;
         gPlayerVtxInfo = a;
-        rom = (lsd_st[pid].base + fn) * 3 + (u32)&D_650A60;
+        rom = (lsd_st[pid].base + fn) * 3 + (u32)&romPlayerVertices;
         { register void *w asm("$2"); w = gPlayerVtxAligned; gPlayerVtxCur = w; } }
         odd = 0;
         src2 = buf2;
@@ -340,7 +339,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         { LsdA *a; register s32 fn asm("$4");
         a = &lsd_anims[lsd_st[id].anim];
         n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
-        rom = (lsd_st[id].base + fn) * 3 + (u32)&D_650A60;
+        rom = (lsd_st[id].base + fn) * 3 + (u32)&romPlayerVertices;
         gPlayerVtxInfo = a; }
         odd = 0;
         if (rom & 1) {
@@ -395,7 +394,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
     buf = gPlayerVtxAligned;
     gPlayerVtxInfo = a;
-    { register s32 x asm("$3"); register s32 y asm("$2"); x = lsd_st[id].base; x = x + fn; y = x * 2; y = y + x; asm(""); x = (s32)&D_650A60; rom = y + x; }
+    { register s32 x asm("$3"); register s32 y asm("$2"); x = lsd_st[id].base; x = x + fn; y = x * 2; y = y + x; asm(""); x = (s32)&romPlayerVertices; rom = y + x; }
     odd = 0;
     if (rom & 1) {
         rom--;
@@ -524,7 +523,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   }
   a = &asdl_anims[gPlayerStateAnims[state].anim];
   n = a->nverts;
-  rom = (((*((s32 *) (((u8 *) (&gPlayerStateFrameOffsets)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&D_650A60));
+  rom = (((*((s32 *) (((u8 *) (&gPlayerStateFrameOffsets)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&romPlayerVertices));
   gPlayerVtxInfo = a;
   odd = 0;
   if (rom & 1)
@@ -1145,7 +1144,7 @@ void frontend_model_draw(GfxW **gp, FrontendModel *o, u16 id, u16 id2, f32 sc, u
     GW(g++, 0xB6000000, 0x20005);
     GW(g++, 0xBA001301, 0x80000);
     GW(g++, 0xB9000002, 0);
-    GW(g++, 0x1030040, (u32)&D_E9AC8);
+    GW(g++, 0x1030040, (u32)&physCameraMtx);
     if (o->reload) {
         frontend_model_build(o, id);
         o->reload = 0;

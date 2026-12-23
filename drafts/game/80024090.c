@@ -26,9 +26,9 @@ extern s32 D_800D4178;
 extern M2C_UNK D_800D6208;
 extern M2C_UNK D_800E0540;
 extern s32 D_803B4FAC;
-extern M2C_UNK D_B22090;
-extern M2C_UNK D_CD2F0;
-extern M2C_UNK D_E6C40;
+extern M2C_UNK romCharVertices;
+extern M2C_UNK romCharAnims;
+extern M2C_UNK romPlayerAnimSections;
 
 void char_anim_load(s32 arg0) {
     u8 sp20;
@@ -46,7 +46,7 @@ void char_anim_load(s32 arg0) {
     temp_s0 = arg0 * 0x60;
     if (*(&D_800BD304 + temp_s0) == 0) {
         heap_select(1);
-        temp_s6 = heap_reserve_aligned(&D_E6C40 - &D_CD2F0);
+        temp_s6 = heap_reserve_aligned(&romPlayerAnimSections - &romCharAnims);
         heap_select(0);
         objscript_load(temp_s6, 2);
         var_s2 = 0;
@@ -110,7 +110,7 @@ void char_anim_dma_load(s32 arg0) {
     temp_v0 = heap_reserve_aligned(0x150);
     var_s7 = 0;
     *(&D_800BD308 + temp_s0) = temp_v0;
-    temp_s0_2 = *(&D_800BD2C8 + temp_s0) + &D_CD2F0;
+    temp_s0_2 = *(&D_800BD2C8 + temp_s0) + &romCharAnims;
     osInvalDCache(temp_v0, 0x150);
     osPiStartDma(&D_800D6208, 0, 0, temp_s0_2, temp_v0, 0x150, &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
@@ -124,7 +124,7 @@ void char_anim_dma_load(s32 arg0) {
         if (M2C_FIELD(temp_v1_2, u8 *, 0) != 0) {
             temp_v0_2 = heap_reserve_aligned(M2C_FIELD(temp_v1_2, u8 *, 0x10) * sp3C, M2C_FIELD(temp_v1, s32 *, 8), M2C_FIELD(temp_v1, s32 *, 0xC));
             temp_v1_3 = temp_s5 + *(&D_800BD308 + temp_s0);
-            temp_s0_3 = (M2C_FIELD(temp_v1_3, s32 *, 0xC) * 3) + &D_B22090;
+            temp_s0_3 = (M2C_FIELD(temp_v1_3, s32 *, 0xC) * 3) + &romCharVertices;
             temp_a1 = temp_s0_3 + (M2C_FIELD(temp_v1_3, u8 *, 0x10) * temp_fp * 3);
             temp_a1_2 = temp_a1 + ((s32) temp_a1 & 1);
             temp_s2_2 = temp_a1_2 - temp_s0_3;

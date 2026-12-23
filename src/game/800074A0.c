@@ -26,7 +26,7 @@ s32 dialog_handle_input(void *arg0);
 void dialog_layout_line();
 s32 dialog_advance_page(); /* static */
 void *dialog_load_text();
-extern M2C_UNK D_6440B0;
+extern M2C_UNK romText;
 extern M2C_UNK gTextMore;
 extern u8 gDialogColor0;
 extern u8 gDialogColor1;
@@ -427,8 +427,8 @@ s32 dialog_accept_prompt(void) {
     return 0;
 }
 
-const char rodata_800C0060[] __asm__("strDialogFormat") = "%s";
-const char rodata_800C0060_empty[] = "";
+const char strDialogFormat_data[] __asm__("strDialogFormat") = "%s";
+const char strDialogFormat_pad[] = "";
 
 void dialog_wrap_text(u8);
 #define DDFR(ulx, uly, lrx, lry) DDW(0xF6000000 | (((lrx) & 0x3FF) << 14) | (((lry) & 0x3FF) << 2), (((ulx) & 0x3FF) << 14) | (((uly) & 0x3FF) << 2))
@@ -565,7 +565,7 @@ void *dialog_load_text(id) u16 id; {
     u32 t;
 
     buf = (u8 *)((u32)&gDialogTextBufA & ~0xF);
-    rom = id * 24 + (u32)&D_6440B0;
+    rom = id * 24 + (u32)&romText;
     end = rom + 24;
     t = rom;
     rom &= ~0xF;
@@ -577,7 +577,7 @@ void *dialog_load_text(id) u16 id; {
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, NULL, 1);
     {
         u32 *p = (u32 *)(buf + off);
-        rom = p[gLanguage] + (u32)&D_6440B0;
+        rom = p[gLanguage] + (u32)&romText;
     }
     buf = (u8 *)((u32)&gDialogTextBufB & ~0xF);
     t = rom;

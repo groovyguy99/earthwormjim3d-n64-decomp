@@ -25,7 +25,6 @@ extern u16 gCutsceneKeysZ;
 extern u16 gCutsceneKeysX;
 extern u16 gCutsceneKeysY;
 extern u8 gCutLogoReloadDone;
-extern M2C_UNK gTextTable;
 typedef struct {
     u8 ev[130];
 } CutSeq;
@@ -82,7 +81,7 @@ s32 cutscene_get_time(void) {
     return n * 2;
 }
 
-const char rodata_800BEDA0[] __asm__("str_end") = "**end**";
+const char str_end_data[] __asm__("str_end") = "**end**";
 
 const char str_presented_in_worm_o_rama[] = "presented in worm'o'rama";
 

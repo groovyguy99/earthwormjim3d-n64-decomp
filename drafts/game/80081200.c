@@ -43,7 +43,7 @@ u64 __udivdi3(s32, u32, u64, u32);              /* extern */
 f32 __floatdisf(u64, u32, s32);                   /* extern */
 f32 prof_update(u32 arg0);                        /* static */
 void replay_load(u8 arg0);                        /* static */
-extern M2C_UNK D_64FB90;
+extern M2C_UNK romReplays;
 extern s32 D_80000300;
 extern u16 D_800AEEE0;
 extern M2C_UNK D_800AEF88;
@@ -1254,7 +1254,7 @@ void replay_load(u8 arg0) {
     void *temp_s0;
 
     temp_s1 = (s32) &gReplayBuffer & ~0xF;
-    temp_s0 = *(&gReplayRomTable + ((arg0 & 0xFFFF) * 8)) + &D_64FB90;
+    temp_s0 = *(&gReplayRomTable + ((arg0 & 0xFFFF) * 8)) + &romReplays;
     temp_s0_2 = (s32) temp_s0 & ~0xF;
     temp_s3 = temp_s0 - temp_s0_2;
     osInvalDCache(temp_s1, 0x410);

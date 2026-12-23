@@ -970,8 +970,8 @@ extern Gfx gSceneLightDirs[] __asm__("gSceneLights+0x8");
 extern u8 *gTextGameOver[];
 extern s16 gLanguage;
 extern u8 gSfxPlayer[];
-extern GdM D_800E9B50_m __asm__("gProjMatrix");
-extern GdM D_800E9B90_m __asm__("gCameraViewMatrix");
+extern GdM sProjMatrix __asm__("gProjMatrix");
+extern GdM sCameraViewMatrix __asm__("gCameraViewMatrix");
 void dyn_lights_update();
 void level_stream_dma();
 void char_anim_reset_buffer();
@@ -1435,9 +1435,9 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             frame_timer_mark(0x01FF00FF);
             if (first != 0) {
                 GdM pm;
-                pm = D_800E9B50_m;
+                pm = sProjMatrix;
                 pm.m[3][2] = -pm.m[3][2];
-                mtxf_mul(&pm, &D_800E9B90_m, &pm);
+                mtxf_mul(&pm, &sCameraViewMatrix, &pm);
                 for (i = 0; i < nvis; i++) {
                     ScriptCommon *t;
                     Model *md;
@@ -1978,4 +1978,4 @@ const char str_frenchshort[] = "FrenchShort";
 const u32 kDrawRodataPad[] = { 0x00000000 };
 
 const char str_brain[] = "Brain";
-const char D_800C1CCC_empty[] = "";
+const char strDrawEmpty[] = "";

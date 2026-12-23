@@ -151,7 +151,6 @@ void game_thread_main(s32 arg0);                                                
 void player_state_clear();                                                      /* static */
 void level_start();                                                             /* static */
 extern s32 osTvType;
-extern M2C_UNK osAppNMIBuffer;
 extern s32 gNmiBootCount;
 extern M2C_UNK gTextTable;
 extern M2C_UNK gVideoAntialias;
@@ -179,7 +178,6 @@ extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
 extern M2C_UNK gGfxTaskTemplate;
 extern u8 gViModeSaved;
-extern M2C_UNK gIdentityMatrix;
 extern M2C_UNK strMtxTitle;
 extern M2C_UNK strMtxNewline;
 extern M2C_UNK gIdleThread;
@@ -232,7 +230,6 @@ extern s32 gViSavedYScale;
 extern M2C_UNK gPiDmaMesgBuf;
 extern M2C_UNK gStreamDmaQueue;
 extern M2C_UNK gCamera;
-extern M2C_UNK gCameraRightX;
 extern f32 gCameraUpY;
 extern f32 gCameraForwardY;
 extern f32 gCameraUpZ;
@@ -1655,7 +1652,7 @@ void mtxf_mul_vec3s(Vec3sM *out, f32 m[4][4], Vec3sM *in) {
     *out = r;
 }
 
-const char rodata_800C3900[] __asm__("strMtxTitle") = "\n%s:\n";
+const char strMtxTitle_data[] __asm__("strMtxTitle") = "\n%s:\n";
 
 // clang-format off
 __asm__(
@@ -1681,7 +1678,7 @@ void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
     }
 }
 
-const char rodata_800C3910[] __asm__("strMtxNewline") = "\n";
+const char strMtxNewline_data[] __asm__("strMtxNewline") = "\n";
 
 // clang-format off
 __asm__(

@@ -1,15 +1,15 @@
 /* names gcc emits on its own (builtin fallbacks) */
 gCutPos = 0x800D9C72;
 /* second name for the ROM address where the sfx bank ends and the audio table starts */
-audio_tbl_rom_start = 0xCA8770;
+romMusicFxBank = 0xCA8770;
 asset_seg_4000_rom = 0x3B38A0;
 level_name_tbl = 0x800A5FE0;
 /* hand-added symbols (splat regenerates undefined_syms_auto.txt) */
 gWhipCracked = 0x800A87BA;
 viThreadStack = 0x800CCDD0;
-D_1C1E70_end = 0x1C1E70;
-D_3B38A0_end = 0x3B38A0;
-D_3B38A0_b = 0x3B38A0;
+romChildhoodObjectsEnd = 0x1C1E70;
+romPhysicalObjectsEnd = 0x3B38A0;
+romObjects4000 = 0x3B38A0;
 __rmonBreakpoints = 0x800D2670; /* BREAKINFO[16]; [0] doubles as rmonTempBreakAddr1/rmonTempBreakInstr1 temp break */
 __rmonRcpBreakpoints = 0x800D26F8; /* BREAKINFO[16] */
 __rmonIOstack = 0x800CE190; /* u64[0x800]: rmon IO thread stack (ends at rmonPiBuf) */
@@ -18,3 +18,29 @@ gMenuStickCentered = 0x800A8581;
 gBossFightWasPaused = 0x800A6E32;
 /* second byte of the short at gPrevAnimMode */
 gFootstepCycle = 0x800A87CF;
+/* ROM addresses of the asset files (phys*: physical addresses of matrices in RAM) */
+romCharAnimFramesOffset = 0x13D50;
+physWipeMtx = 0xC4310;
+physCameraMtx = 0xE9AC8;
+romPlayerModel = 0xC4E90;
+romCharAnims = 0xCD2F0;
+romPlayerAnimSections = 0xE6C40;
+romAggressionObjects = 0x11B3E0;
+romBrainObjects = 0x16B1C0;
+romChildhoodObjects = 0x1C1E70;
+romFantasyObjects = 0x206D20;
+romFearObjects = 0x268CF0;
+romHappinessObjects = 0x34C600;
+romObjects3000 = 0x3955E0;
+romPhysicalObjects = 0x3B38A0;
+romObjects4800 = 0x4D3B90;
+romLevels = 0x5154B0;
+romText = 0x6440B0;
+romReplays = 0x64FB90;
+romPlayerVertices = 0x650A60;
+romMusicWaveBank = 0x7850D0;
+romCharVertices = 0xB22090;
+romMusicPtrBank = 0xC95DD0;
+romMusicPtrBankEnd = 0xCA8770;
+romMusicFxBankEnd = 0xCACD00;
+romMusicStreams = 0xCACCF0;

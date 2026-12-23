@@ -18,7 +18,7 @@ s32 dialog_accept_prompt();                                /* static */
 s32 dialog_advance_page();                                /* static */
 M2C_UNK *dialog_load_text(s32 arg0, void *, s8);       /* static */
 M2C_UNK *dialog_set_text(s32 arg0, void *, s8);       /* static */
-extern M2C_UNK D_6440B0;
+extern M2C_UNK romText;
 extern M2C_UNK gTextMore;
 extern u8 gDialogColor0;
 extern u8 gDialogColor1;
@@ -689,14 +689,14 @@ M2C_UNK *dialog_load_text(s32 arg0) {
     void *temp_s4_3;
 
     temp_s5_2 = (s32) &gDialogTextBufA & ~0xF;
-    temp_s4 = ((arg0 & 0xFFFF) * 0x18) + &D_6440B0;
+    temp_s4 = ((arg0 & 0xFFFF) * 0x18) + &romText;
     temp_s4_2 = (s32) temp_s4 & ~0xF;
     temp_s0 = ((s32) (temp_s4 + 0x18 + 0x10) & ~0xF) - temp_s4_2;
     osInvalDCache(temp_s5_2, temp_s0);
     osPiStartDma(&D_800D6208, 0, 0, temp_s4_2, temp_s5_2, temp_s0, &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     temp_s5 = (s32) &gDialogTextBufB & ~0xF;
-    temp_s4_3 = *((D_800D2794 * 4) + (temp_s5_2 + (temp_s4 - temp_s4_2))) + &D_6440B0;
+    temp_s4_3 = *((D_800D2794 * 4) + (temp_s5_2 + (temp_s4 - temp_s4_2))) + &romText;
     temp_s4_4 = (s32) temp_s4_3 & ~0xF;
     temp_s6 = temp_s4_3 - temp_s4_4;
     osInvalDCache(temp_s5, 0x800);

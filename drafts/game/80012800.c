@@ -145,7 +145,7 @@ void enemy_apply_damage(f32 **arg0, s16 arg1, s16 arg2); /* static */
 s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
 void enemy_update_death(f32 **arg0, f32 *);              /* static */
 s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
-extern M2C_UNK D_650A60;
+extern M2C_UNK romPlayerVertices;
 extern u32 gHeapLoadPeak;
 extern u8 gBackdropDisabled;
 extern M2C_UNK gBackdropLevel3;
@@ -219,7 +219,7 @@ extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
 extern f32 gCameraForwardZ;
 extern f32 gCameraBlend;
-extern M2C_UNK D_E9AC8;
+extern M2C_UNK physCameraMtx;
 
 void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
     u8 sp20;
@@ -318,7 +318,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 var_a2 = 0;
                 gPlayerVtxInfo = temp_a1;
                 gPlayerVtxCur = gPlayerVtxAligned;
-                var_s1 = ((*(&gPlayerStateFrameOffsets + temp_fp) + (M2C_FIELD(temp_a1, u16 *, 0xC) * M2C_FIELD(D_800AF148, u16 *, 0x31C))) * 3) + &D_650A60;
+                var_s1 = ((*(&gPlayerStateFrameOffsets + temp_fp) + (M2C_FIELD(temp_a1, u16 *, 0xC) * M2C_FIELD(D_800AF148, u16 *, 0x31C))) * 3) + &romPlayerVertices;
                 if ((s32) var_s1 & 1) {
                     var_s1 -= 1;
                     var_a2 = 1;
@@ -344,7 +344,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 temp_v0 = (*(&D_800BCDF0 + temp_s6) * 0x1C) + &D_800BCD40;
                 temp_a1_4 = M2C_FIELD(temp_v0, u16 *, 0xC);
                 gPlayerVtxInfo = temp_v0;
-                var_s1_2 = ((*(&gPlayerStateFrameOffsets + temp_s6) + (var_s7 * temp_a1_4)) * 3) + &D_650A60;
+                var_s1_2 = ((*(&gPlayerStateFrameOffsets + temp_s6) + (var_s7 * temp_a1_4)) * 3) + &romPlayerVertices;
                 var_a2_2 = 0;
                 if ((s32) var_s1_2 & 1) {
                     var_s1_2 -= 1;
@@ -423,7 +423,7 @@ block_31:
             temp_a3_2 = M2C_FIELD(temp_v0_6, u16 *, 0xC);
             temp_s3_2 = gPlayerVtxAligned;
             gPlayerVtxInfo = temp_v0_6;
-            var_s1_3 = ((*(&gPlayerStateFrameOffsets + temp_a0_4) + (var_s7 * temp_a3_2)) * 3) + &D_650A60;
+            var_s1_3 = ((*(&gPlayerStateFrameOffsets + temp_a0_4) + (var_s7 * temp_a3_2)) * 3) + &romPlayerVertices;
             var_a2_3 = 0;
             if ((s32) var_s1_3 & 1) {
                 var_s1_3 -= 1;
@@ -587,7 +587,7 @@ void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
     temp_v0 = (*(&D_800BCDF0 + temp_a0) * 0x1C) + &D_800BCD40;
     temp_a2 = M2C_FIELD(temp_v0, u16 *, 0xC);
     gPlayerVtxInfo = temp_v0;
-    var_s2 = ((*(&gPlayerStateFrameOffsets + temp_a0) + (arg1 * temp_a2)) * 3) + &D_650A60;
+    var_s2 = ((*(&gPlayerStateFrameOffsets + temp_a0) + (arg1 * temp_a2)) * 3) + &romPlayerVertices;
     var_s1 = 0;
     if ((s32) var_s2 & 1) {
         var_s2 -= 1;
@@ -1766,7 +1766,7 @@ void frontend_model_draw(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg
     M2C_FIELD(temp_s1_5, s32 *, 8) = 0xB9000002;
     M2C_FIELD(temp_s1_6, s32 *, 4) = 0;
     M2C_FIELD(temp_s1_6, s32 *, 8) = 0x01030040;
-    M2C_FIELD(temp_s1_7, M2C_UNK **, 4) = &D_E9AC8;
+    M2C_FIELD(temp_s1_7, M2C_UNK **, 4) = &physCameraMtx;
     temp_s1_8 = temp_s1_7 + 8;
     if (M2C_FIELD(arg1, u8 *, 0xCC) != 0) {
         frontend_model_build(arg1, arg2 & 0xFFFF, 0xBA001402, 0xBA001301);

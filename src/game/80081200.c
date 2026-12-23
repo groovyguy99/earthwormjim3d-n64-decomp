@@ -69,7 +69,7 @@ s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK); /* extern */
 u64 __udivdi3(s32, u32, u64, u32);        /* extern */
 f32 __floatdisf(u64, u32, s32);           /* extern */
 void replay_load();
-extern M2C_UNK D_64FB90;
+extern M2C_UNK romReplays;
 extern s32 osTvType;
 typedef struct {
     u64 t[20];
@@ -212,13 +212,13 @@ inline void prof_print(u32 id) {
     }
 }
 
-const char rodata_800C3090[] __asm__("strTimerSpace") = " ";
+const char strTimerSpace_data[] __asm__("strTimerSpace") = " ";
 
-const char rodata_800C3094[] __asm__("str_timer") = "Timer %s :";
+const char str_timer_data[] __asm__("str_timer") = "Timer %s :";
 
-const char rodata_800C30A0[] __asm__("strTimerFormat") = "%llu us ";
+const char strTimerFormat_data[] __asm__("strTimerFormat") = "%llu us ";
 
-const char rodata_800C30AC[] __asm__("str_1_sec") = "%s(1/%llu sec)\n";
+const char str_1_sec_data[] __asm__("str_1_sec") = "%s(1/%llu sec)\n";
 
 inline void prof_print_sync(u32 id) {
     char line[256];
@@ -449,7 +449,7 @@ void frame_timer_end(void) {
     }
 }
 
-const s16 rodata_800C30F0[] __asm__("kSinTable") = {
+const s16 kSinTable_data[] __asm__("kSinTable") = {
     0, 571, 1143, 1714, 2285, 2855, 3425, 3993,
     4560, 5125, 5689, 6252, 6812, 7370, 7927, 8480,
     9031, 9580, 10125, 10667, 11206, 11742, 12274, 12803,
@@ -740,7 +740,7 @@ void replay_load(id) u16 id;
     u32 rom;
     u32 buf;
     u32 off;
-    rom = ((u32 *)(&gReplayRomTable))[id * 2] + ((u32)(&D_64FB90));
+    rom = ((u32 *)(&gReplayRomTable))[id * 2] + ((u32)(&romReplays));
     new_var = rom;
     buf = ((u32)(&gReplayBuffer)) & (~0xF);
     off = new_var;
@@ -922,13 +922,13 @@ void cont_read(ControllerState *c) {
     }
 }
 
-const u32 rodata_800C33F8[] __asm__("kAxisIdentity") = {
+const u32 kAxisIdentity_data[] __asm__("kAxisIdentity") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
     0x00000000, 0x00000000,
 };
 
-const u32 rodata_800C3440[] __asm__("kReplayButtonMasks") = { 0x0000600F, 0x00000008, 0x00000002, 0x00000001, 0x00000004, 0x00002000, 0x00004000, 0x0000FFFF };
+const u32 kReplayButtonMasks_data[] __asm__("kReplayButtonMasks") = { 0x0000600F, 0x00000008, 0x00000002, 0x00000001, 0x00000004, 0x00002000, 0x00004000, 0x0000FFFF };
 
 typedef struct { f32 f; } IuF;
 #define LBM_FIX(fp)                                                                                                    \

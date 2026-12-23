@@ -37,7 +37,6 @@ extern f32 gCameraOrbitYaw;
 extern f32 gCameraHeadOffset;
 extern f32 gCameraOrbitPitch;
 extern f32 gCameraOrbitDist;
-extern M2C_UNK gCameraZoomLevel;
 extern u16 gCameraZoomRestoreTimer;
 extern u16 gCameraZoomTimer;
 extern u16 gCameraBlockedTimer;

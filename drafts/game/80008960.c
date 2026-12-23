@@ -21,17 +21,17 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3); /* static */
 void level_load_objects(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg4, void *arg6, M2C_UNK *arg7, s32); /* static */
 void level_load_sections(u16 *arg0);                      /* static */
-extern M2C_UNK D_11B3E0;
-extern M2C_UNK D_16B1C0;
-extern M2C_UNK D_1C1E70;
-extern M2C_UNK D_206D20;
-extern M2C_UNK D_268CF0;
-extern M2C_UNK D_34C600;
-extern M2C_UNK D_3955E0;
-extern M2C_UNK D_3B38A0;
-extern M2C_UNK D_4D3B90;
-extern M2C_UNK D_5154B0;
-extern M2C_UNK D_650A60;
+extern M2C_UNK romAggressionObjects;
+extern M2C_UNK romBrainObjects;
+extern M2C_UNK romChildhoodObjects;
+extern M2C_UNK romFantasyObjects;
+extern M2C_UNK romFearObjects;
+extern M2C_UNK romHappinessObjects;
+extern M2C_UNK romObjects3000;
+extern M2C_UNK romPhysicalObjects;
+extern M2C_UNK romObjects4800;
+extern M2C_UNK romLevels;
+extern M2C_UNK romPlayerVertices;
 extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern M2C_UNK gColorTable;
@@ -101,9 +101,9 @@ extern M2C_UNK D_800C0124;
 extern M2C_UNK D_800D6208;
 extern M2C_UNK D_800E0540;
 extern u16 D_800E9EF8;
-extern M2C_UNK D_C4E90;
-extern M2C_UNK D_CD2F0;
-extern M2C_UNK D_E6C40;
+extern M2C_UNK romPlayerModel;
+extern M2C_UNK romCharAnims;
+extern M2C_UNK romPlayerAnimSections;
 
 void color_table_get(s32 arg0, void *arg1) {
     s32 temp_v0;
@@ -310,34 +310,34 @@ void asset_type_info(u32 arg0, M2C_UNK **arg1, M2C_UNK **arg2) {
                             if (arg0 != 0x800) {
                                 goto block_43;
                             }
-                            var_v1 = &D_1C1E70;
-                            var_v0 = &D_1C1E70;
+                            var_v1 = &romChildhoodObjects;
+                            var_v0 = &romChildhoodObjects;
                         } else {
                             var_v0 = NULL;
                             if (arg0 != 0x1800) {
                                 goto block_43;
                             }
-                            var_v1 = &D_206D20;
-                            var_v0 = &D_268CF0;
+                            var_v1 = &romFantasyObjects;
+                            var_v0 = &romFearObjects;
                         }
                     } else {
-                        var_v1 = &D_1C1E70;
-                        var_v0 = &D_206D20;
+                        var_v1 = &romChildhoodObjects;
+                        var_v0 = &romFantasyObjects;
                     }
                 } else if (arg0 != 0) {
                     var_v0 = NULL;
                     if (arg0 != 1) {
                         goto block_43;
                     }
-                    var_v1 = &D_C4E90;
-                    var_v0 = &D_CD2F0;
+                    var_v1 = &romPlayerModel;
+                    var_v0 = &romCharAnims;
                 } else {
-                    var_v1 = &D_11B3E0;
-                    var_v0 = &D_16B1C0;
+                    var_v1 = &romAggressionObjects;
+                    var_v0 = &romBrainObjects;
                 }
             } else {
-                var_v1 = &D_CD2F0;
-                var_v0 = &D_E6C40;
+                var_v1 = &romCharAnims;
+                var_v0 = &romPlayerAnimSections;
             }
         } else if (arg0 != 0x4000) {
             if (arg0 < 0x4001U) {
@@ -347,19 +347,19 @@ void asset_type_info(u32 arg0, M2C_UNK **arg1, M2C_UNK **arg2) {
                         if (arg0 != 0x2800) {
                             goto block_43;
                         }
-                        var_v1 = &D_34C600;
-                        var_v0 = &D_3955E0;
+                        var_v1 = &romHappinessObjects;
+                        var_v0 = &romObjects3000;
                     } else {
                         var_v0 = NULL;
                         if (arg0 != 0x3800) {
                             goto block_43;
                         }
-                        var_v1 = &D_3B38A0;
-                        var_v0 = &D_3B38A0;
+                        var_v1 = &romPhysicalObjects;
+                        var_v0 = &romPhysicalObjects;
                     }
                 } else {
-                    var_v1 = &D_3955E0;
-                    var_v0 = &D_3B38A0;
+                    var_v1 = &romObjects3000;
+                    var_v0 = &romPhysicalObjects;
                 }
             } else if (arg0 != 0x5000) {
                 if (arg0 < 0x5001U) {
@@ -367,29 +367,29 @@ void asset_type_info(u32 arg0, M2C_UNK **arg1, M2C_UNK **arg2) {
                     if (arg0 != 0x4800) {
                         goto block_43;
                     }
-                    var_v1 = &D_4D3B90;
-                    var_v0 = &D_5154B0;
+                    var_v1 = &romObjects4800;
+                    var_v0 = &romLevels;
                 } else {
                     var_v0 = NULL;
                     if (arg0 != 0x5800) {
 block_43:
                         var_v1 = NULL;
                     } else {
-                        var_v1 = &D_16B1C0;
-                        var_v0 = &D_1C1E70;
+                        var_v1 = &romBrainObjects;
+                        var_v0 = &romChildhoodObjects;
                     }
                 }
             } else {
-                var_v1 = &D_3B38A0;
-                var_v0 = &D_4D3B90;
+                var_v1 = &romPhysicalObjects;
+                var_v0 = &romObjects4800;
             }
         } else {
-            var_v1 = &D_3B38A0;
-            var_v0 = &D_3B38A0;
+            var_v1 = &romPhysicalObjects;
+            var_v0 = &romPhysicalObjects;
         }
     } else {
-        var_v1 = &D_268CF0;
-        var_v0 = &D_34C600;
+        var_v1 = &romFearObjects;
+        var_v0 = &romHappinessObjects;
     }
     if (arg1 != NULL) {
         *arg1 = var_v1;
@@ -408,59 +408,59 @@ s32 objscript_load(u16 *arg0, u32 arg1) {
     switch (arg1) {                                 /* irregular */
     case 0x0:
         debug_printf("Aggression objects\n");
-        var_s1 = &D_11B3E0;
-        var_a1 = &D_16B1C0;
+        var_s1 = &romAggressionObjects;
+        var_a1 = &romBrainObjects;
         break;
     case 0x5800:
         debug_printf("Brain objects\n");
-        var_s1 = &D_16B1C0;
-        var_a1 = &D_1C1E70;
+        var_s1 = &romBrainObjects;
+        var_a1 = &romChildhoodObjects;
         break;
     case 0x800:
         debug_printf("Childhood objects\n");
-        var_s1 = &D_1C1E70;
-        var_a1 = &D_1C1E70;
+        var_s1 = &romChildhoodObjects;
+        var_a1 = &romChildhoodObjects;
         break;
     case 0x1000:
-        var_s1 = &D_1C1E70;
-        var_a1 = &D_206D20;
+        var_s1 = &romChildhoodObjects;
+        var_a1 = &romFantasyObjects;
         break;
     case 0x1800:
         debug_printf("Fantasy objects\n");
-        var_s1 = &D_206D20;
-        var_a1 = &D_268CF0;
+        var_s1 = &romFantasyObjects;
+        var_a1 = &romFearObjects;
         break;
     case 0x2000:
         debug_printf("Fear objects\n");
-        var_s1 = &D_268CF0;
-        var_a1 = &D_34C600;
+        var_s1 = &romFearObjects;
+        var_a1 = &romHappinessObjects;
         break;
     case 0x2800:
         debug_printf("Happiness objects\n");
-        var_s1 = &D_34C600;
-        var_a1 = &D_3955E0;
+        var_s1 = &romHappinessObjects;
+        var_a1 = &romObjects3000;
         break;
     case 0x3000:
-        var_s1 = &D_3955E0;
-        var_a1 = &D_3B38A0;
+        var_s1 = &romObjects3000;
+        var_a1 = &romPhysicalObjects;
         break;
     case 0x3800:
         debug_printf("Physical objects\n");
-        var_s1 = &D_3B38A0;
-        var_a1 = &D_3B38A0;
+        var_s1 = &romPhysicalObjects;
+        var_a1 = &romPhysicalObjects;
         break;
     case 0x4800:
-        var_s1 = &D_4D3B90;
-        var_a1 = &D_5154B0;
+        var_s1 = &romObjects4800;
+        var_a1 = &romLevels;
         break;
     case 0x1:
         debug_printf("Jim textures and geometries\n");
-        var_s1 = &D_C4E90;
-        var_a1 = &D_CD2F0;
+        var_s1 = &romPlayerModel;
+        var_a1 = &romCharAnims;
         break;
     default:
-        var_s1 = &D_CD2F0;
-        var_a1 = &D_E6C40;
+        var_s1 = &romCharAnims;
+        var_a1 = &romPlayerAnimSections;
         break;
     }
     temp_s2 = var_a1 - var_s1;
@@ -638,7 +638,7 @@ s32 model_load(s32 arg0, s32 arg2) {
                     level_load_objects(temp_s1_2, temp_s0_2, temp_s2, (u16 **) var_a3, M2C_FIELD(temp_v0_2, M2C_UNK **, 0xC), (void *) var_v0_2);
                     temp_s2_2 = temp_s0_2 * 6;
                     temp_s5_2 = temp_s5 & 0xFFFF;
-                    temp_s0_3 = temp_s3 + &D_E6C40;
+                    temp_s0_3 = temp_s3 + &romPlayerAnimSections;
                     var_s7 = M2C_FIELD(M2C_FIELD(temp_v0_2, M2C_UNK **, 0xC), s32 *, 8);
                     temp_s0_4 = (s32) temp_s0_3 & ~7;
                     heap_select(1);
@@ -2908,7 +2908,7 @@ void level_load_assets(u8 arg0, s32 arg1) {
     sp3F = arg0;
     sp30 = (u16 *)0x03000000;
     heap_select(1);
-    temp_s6 = heap_reserve_aligned(&D_CD2F0 - &D_C4E90);
+    temp_s6 = heap_reserve_aligned(&romCharAnims - &romPlayerModel);
     heap_select(0);
     objscript_load(temp_s6, 1U);
     var_s4 = 0;
@@ -3125,7 +3125,7 @@ void section_dma_load(s32 arg0) {
     temp_s0 = *(&D_800BCD4C + (*(&D_800BCDF0 + temp_s4) * 0x1C));
     temp_v0 = heap_reserve_aligned(*(&gPlayerAnimFrameCounts + temp_s4) * (temp_s0 * 3));
     temp_lo = *(&gPlayerAnimFrameCounts + temp_s4) * temp_s0;
-    temp_s3 = (*(&gPlayerStateFrameOffsets + temp_s4) * 3) + &D_650A60;
+    temp_s3 = (*(&gPlayerStateFrameOffsets + temp_s4) * 3) + &romPlayerVertices;
     temp_v1 = temp_s3 + (temp_lo * 3);
     temp_s1 = (temp_v1 + ((s32) temp_v1 & 1)) - temp_s3;
     temp_s0_2 = (temp_v0 + temp_s1) - 0x80000000;
@@ -3156,7 +3156,7 @@ void *section_dma_load_async(u16 *arg0, s32 arg1, s32 arg2) {
     }
     temp_v1 = arg1 * 0x18;
     temp_a1 = *(&D_800BCD4C + (*(&D_800BCDF0 + temp_v1) * 0x1C));
-    var_s2 = ((*(&gPlayerStateFrameOffsets + temp_v1) + (arg2 * temp_a1)) * 3) + &D_650A60;
+    var_s2 = ((*(&gPlayerStateFrameOffsets + temp_v1) + (arg2 * temp_a1)) * 3) + &romPlayerVertices;
     if ((s32) var_s2 & 1) {
         var_s2 -= 1;
         var_a3 = 1;

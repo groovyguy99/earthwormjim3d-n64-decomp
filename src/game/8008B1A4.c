@@ -216,7 +216,7 @@ inline s32 MusStartSong(void) {
 
 typedef struct { u8 p0[4]; u8 *x4; u8 p8[4]; s32 xC; u8 p10[0x24]; s32 x34; s32 x38; s32 x3C; s32 x40; s32 x44; u8 p48[0x2C]; s32 x74; u8 p78[0x22]; u16 x9A; u8 p9C[0xE]; u16 xAA; u16 xAC; u8 pAE[9]; u8 xB7; u8 pB8[3]; u8 xBB; u8 pBC[0x16]; u8 xD2; u8 xD3; u8 pD4[0x13C - 0xD4]; } SpmfV;
 typedef u8 *(*SpmfOp)(SpmfV *, u8 *);
-extern SpmfOp D_800AF210_ops[] __asm__("gMusCommandTable");
+extern SpmfOp sMusCommands[] __asm__("gMusCommandTable");
 s32 MusStartSongFromMarker(s32 arg0, s32 arg1)
 {
   s32 seq;
@@ -246,7 +246,7 @@ s32 MusStartSongFromMarker(s32 arg0, s32 arg1)
       {
         goto done;
       }
-      v->cmd = D_800AF210_ops[c & 0x7F](v, p + 1);
+      v->cmd = sMusCommands[c & 0x7F](v, p + 1);
     }
     else
     {

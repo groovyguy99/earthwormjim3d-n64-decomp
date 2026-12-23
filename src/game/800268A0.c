@@ -90,7 +90,6 @@ u8 collision_push_from_walls(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4
 extern u16 gExitPromptTimer;
 extern u8 gCollisionReverse;
 extern u16 gDebugCollisionCount;
-extern M2C_UNK gFloorCache;
 extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern u16 gBossRewardModelIds;
@@ -1796,7 +1795,7 @@ u8 bossfight_hit_racer(s32 who) {
     gPlayer->bossFight->racers[who].spinTimer += gPlayer->bossFight->racers[who].settings->spinTime;
     return 1;
 }
-const s32 D_800C1708_pad[2] = {0, 0};
+const s32 kCollisionListPad[2] = {0, 0};
 
 typedef struct CadN {
     u16 id;
@@ -2234,9 +2233,9 @@ inline void collision_edge_normal(S2 *out, S2 *in, s16 *ctl) {
     }
 }
 
-const char rodata_800C1710[] __asm__("str_max_collides_reached") = "Max Collides Reached!";
+const char str_max_collides_reached_data[] __asm__("str_max_collides_reached") = "Max Collides Reached!";
 
-const char rodata_800C1728[] __asm__("str_too_many_collisions") = "Too many collisions...";
+const char str_too_many_collisions_data[] __asm__("str_too_many_collisions") = "Too many collisions...";
 
 typedef struct {
     u16 cs0;
@@ -3951,7 +3950,7 @@ end:
     gNextLevel = SCALAR(o->props)->destLevel;
 }
 
-const u32 rodata_800C1760[] __asm__("kZeroVec") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
+const u32 kZeroVec_data[] __asm__("kZeroVec") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
 
 #define OPF(o) (*(f32 *)((u8 *)pl + o))
 #define OPU8(f)                                                                                                        \

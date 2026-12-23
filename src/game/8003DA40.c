@@ -162,8 +162,8 @@ typedef struct {
 } TevS;
 typedef struct { s16 a, b; } TevE;
 typedef struct { s16 id; TevE e[140]; s16 pad; } TevT;
-extern TevT D_800A7500_[] __asm__("gPlayerAttachmentFrames");
-extern TevT D_800A7500_b[] __asm__("gPlayerAttachmentFrames+0");
+extern TevT gAttachmentFrameRows[] __asm__("gPlayerAttachmentFrames");
+extern TevT gAttachmentFrameRowsB[] __asm__("gPlayerAttachmentFrames+0");
 #define mtx_mul_vec3(a,b,c) ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3_)(a,b,c)
 void mtx_mul_vec3_(f32 *, void *, f32 *) __asm__("mtx_mul_vec3");
 void vec3_cross(f32 *, f32 *, f32 *);
@@ -244,14 +244,14 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
     mf.m[3][1] = t.y;
     mf.m[3][2] = t.z;
     id = 0;
-    if ((D_800A7500_[0].id != -1) & !found) {
+    if ((gAttachmentFrameRows[0].id != -1) & !found) {
         register TevT *q asm("$7");
         register TevT *r asm("$8");
         s32 aa;
         s32 bb;
         aa = a4i;
         bb = a5i;
-        q = D_800A7500_b;
+        q = gAttachmentFrameRowsB;
         r = q;
         do {
             if (q->id == aa) {

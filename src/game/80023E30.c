@@ -49,4 +49,4 @@ void vec3_rotate_toward(Vec3f up, Vec3f f, f32 *cur, f32 *m, s32 flip) {
     m[11] = 0.0f;
     m[15] = 1.0f;
 }
-const f64 D_800C15E8_pad = 0.0;
+const f64 kEnemyMathPad = 0.0;

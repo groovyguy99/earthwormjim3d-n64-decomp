@@ -65,7 +65,6 @@ extern u8 gHeapLocked;
 extern M2C_UNK gModelTable9;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK gTextureTable10;
-extern M2C_UNK str_out_of_memory_on_heap;
 extern u32 gHeapSavedLow;
 extern u32 gHeapSavedHigh;
 extern M2C_UNK (*gSndCallback)(s32, u8);
@@ -366,7 +365,7 @@ void heap_select(s32 arg0) {
     gActiveHeap = arg0;
 }
 
-extern char D_800C399C_s[] __asm__("str_out_of_memory_on_heap");
+extern char sOutOfMemoryText[] __asm__("str_out_of_memory_on_heap");
 void *heap_reserve(u32 n) {
     u32 off;
     u32 pad;
@@ -381,7 +380,7 @@ void *heap_reserve(u32 n) {
     if (h == 0) {
         top = &gHeapTops;
         if (gHeapTopHigh < *top + n) {
-            debug_printf(D_800C399C_s, h);
+            debug_printf(sOutOfMemoryText, h);
             return NULL;
         }
         off = *top;
@@ -400,7 +399,7 @@ void *heap_reserve(u32 n) {
     e = &gHeapTopHigh;
     top = e - 1;
     if (*e - n < e[-1]) {
-        debug_printf(D_800C399C_s, h);
+        debug_printf(sOutOfMemoryText, h);
         return NULL;
     }
     off = top[h] - n;
@@ -418,7 +417,7 @@ void *heap_reserve(u32 n) {
     return (void *)off;
 }
 
-const char rodata_800C399C[] __asm__("str_out_of_memory_on_heap") = "Out of memory on heap %d\n";
+const char str_out_of_memory_on_heap_data[] __asm__("str_out_of_memory_on_heap") = "Out of memory on heap %d\n";
 
 void *heap_reserve_aligned(u32 n) {
     u32 off;
@@ -434,7 +433,7 @@ void *heap_reserve_aligned(u32 n) {
     if (h == 0) {
         top = &gHeapTops;
         if (gHeapTopHigh < *top + n) {
-            debug_printf(D_800C399C_s, h);
+            debug_printf(sOutOfMemoryText, h);
             return NULL;
         }
         off = *top;
@@ -453,7 +452,7 @@ void *heap_reserve_aligned(u32 n) {
     e = &gHeapTopHigh;
     top = e - 1;
     if (*e - n < e[-1]) {
-        debug_printf(D_800C399C_s, h);
+        debug_printf(sOutOfMemoryText, h);
         return NULL;
     }
     off = top[h] - n;

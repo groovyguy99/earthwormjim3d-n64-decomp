@@ -2891,16 +2891,16 @@ void levobj_3F_sign(LevelObj *o, u8 flag) {
     }
 }
 
-const u32 rodata_800C2AA8[] __asm__("kPulseWaveTable") = {
+const u32 kPulseWaveTable_data[] __asm__("kPulseWaveTable") = {
     0x00000010, 0x00200030, 0x00400050, 0x00600070, 0x00800090, 0x00A000B0, 0x00C000D0, 0x00E000F0,
     0x00000002, 0x0006000E, 0x00190028, 0x00410064, 0x009C00BF, 0x00D800E7, 0x00F200FA, 0x00FE0100,
     0x00000000, 0x00C000E6, 0x00C00000, 0x0073009A, 0x00730000, 0x00660080, 0x00660000, 0x00000000,
     0x000000DA, 0x011A00DA, 0x00000080, 0x009A0080, 0x00000026, 0x00400026, 0x00000000, 0x00000000,
 };
 
-const u32 rodata_800C2B28[] __asm__("kSignFrameStart") = { 0x00100000, 0x20000000 };
+const u32 kSignFrameStart_data[] __asm__("kSignFrameStart") = { 0x00100000, 0x20000000 };
 
-const u32 rodata_800C2B30[] __asm__("kSignFrameEnd") = { 0x0F1F1F1F, 0x2F000000 };
+const u32 kSignFrameEnd_data[] __asm__("kSignFrameEnd") = { 0x0F1F1F1F, 0x2F000000 };
 
 void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, Player *p, LevelState *lvl) {
     s32 w = 0;
@@ -3549,11 +3549,11 @@ void levobj_4E_weapon3_breakable_pulse(LevelObj *o, u8 touching, s32 a2, s32 a3,
 #define MPP (*(u8 **)(o + 0x10))
 #define MPD (*(u8 **)(o + 0x1C))
 #define NRM(v) ((void (*)(f32 *))vec3_normalize)(v)
-extern Vec3f D_800E9CB8_mp __asm__("gCameraDirX");
+extern Vec3f sCameraDir __asm__("gCameraDirX");
 extern f32 mp_c4 __asm__("gCameraLookAt");
 extern f32 mp_c8 __asm__("gCameraLookAt+4");
 extern f32 mp_cc __asm__("gCameraLookAt+8");
-extern Vec3f D_800E9CC4_mp __asm__("gCameraLookAt");
+extern Vec3f sCameraLookAt __asm__("gCameraLookAt");
 void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
     Vec3f up;
     Vec3f cr;
@@ -3748,7 +3748,7 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
         }
         {
         register s32 *A asm("$5"); register s32 *B asm("$4"); register s32 v0 asm("$2"); register s32 v1 asm("$3");
-        A = (s32 *)&D_800E9CC4_mp; B = (s32 *)&D_800E9CB8_mp; asm("":"=r"(A),"=r"(B):"0"(A),"1"(B));
+        A = (s32 *)&sCameraLookAt; B = (s32 *)&sCameraDir; asm("":"=r"(A),"=r"(B):"0"(A),"1"(B));
         v0 = A[0]; v1 = A[1]; B[0] = v0; B[1] = v1; v0 = A[2]; B[2] = v0;
         }
         asm volatile("");
@@ -4036,9 +4036,9 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelStat
     }
 }
 
-const u32 rodata_800C2C58[] __asm__("strSignBackspace") = { 0x08000000 };
+const u32 strSignBackspace_data[] __asm__("strSignBackspace") = { 0x08000000 };
 
-const u32 rodata_800C2C5C[] __asm__("strSignCountFormat") = { 0x08256408, 0x20000000, 0x00000000 };
+const u32 strSignCountFormat_data[] __asm__("strSignCountFormat") = { 0x08256408, 0x20000000, 0x00000000 };
 
 void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     Vec3f d;
@@ -4858,7 +4858,7 @@ void trigact_08_music_fade_in(TriggerAction *action) {
     }
 }
 
-const u32 rodata_800C2CA8[] __asm__("strNeedMoreFormat") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
+const u32 strNeedMoreFormat_data[] __asm__("strNeedMoreFormat") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
 
 void trigact_09_sfx_fx(TriggerAction *action) {
     s32 m;

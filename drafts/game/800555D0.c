@@ -61,9 +61,9 @@ void music_set_track_volume(f32 arg0);                       /* static */
 void music_reset();                               /* static */
 void music_switch_track();                               /* static */
 void music_update_ambient();                               /* static */
-extern M2C_UNK D_5154B0;
-extern M2C_UNK D_6440B0;
-extern M2C_UNK D_7850D0;
+extern M2C_UNK romLevels;
+extern M2C_UNK romText;
+extern M2C_UNK romMusicWaveBank;
 extern s32 D_80000300;
 extern M2C_UNK D_800A6F98;
 extern M2C_UNK D_800A6FC0;
@@ -168,19 +168,19 @@ extern void *D_800E03D0;
 extern s16 D_800E03E8;
 extern s32 gDeathCause;
 extern M2C_UNK D_800E0540;
-extern M2C_UNK *gMusicWaveTable;
-extern M2C_UNK gMusicWaveTableBuf;
+extern M2C_UNK *gMusicFxBank;
+extern M2C_UNK gMusicFxBankBuf;
 extern s32 gCollisionObjs;
 extern M2C_UNK gCollisionCellSize;
 extern u16 gCollisionCellScale;
 extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
-extern M2C_UNK *gMusicSampleHeap;
-extern M2C_UNK gAudioThreadStackTop;
-extern M2C_UNK gMusicSampleHeapBuf;
-extern M2C_UNK D_C95DD0;
-extern M2C_UNK D_CA8770;
-extern M2C_UNK D_CACD00;
+extern M2C_UNK *gMusicPtrBank;
+extern M2C_UNK gMusConfigHeap;
+extern M2C_UNK gMusicPtrBankBuf;
+extern M2C_UNK romMusicPtrBank;
+extern M2C_UNK romMusicPtrBankEnd;
+extern M2C_UNK romMusicFxBankEnd;
 
 void color_rgb_to_hsv(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
     f32 temp_fv1;
@@ -4454,11 +4454,11 @@ void level_dma_load(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     temp_s0 = *(&D_800A8A00 + ((arg0 + 1) * 0x68));
-    temp_s3 = *(&D_800A8A00 + (arg0 * 0x68)) + &D_5154B0;
+    temp_s3 = *(&D_800A8A00 + (arg0 * 0x68)) + &romLevels;
     if (temp_s0 == 0) {
-        var_s0 = &D_6440B0 - temp_s3;
+        var_s0 = &romText - temp_s3;
     } else {
-        var_s0 = (temp_s0 + &D_5154B0) - temp_s3;
+        var_s0 = (temp_s0 + &romLevels) - temp_s3;
     }
     temp_v0_2 = heap_reserve(M2C_BITWISE(f32, var_s0), M2C_BITWISE(f32, var_a1), var_a2, var_a3);
     osInvalDCache(temp_v0_2, M2C_BITWISE(f32, var_s0));
@@ -4573,25 +4573,25 @@ void audio_boot(void) {
     s32 temp_s1;
     s32 temp_v1;
 
-    var_s3 = &gMusicSampleHeapBuf;
-    temp_v1 = (s32) &gMusicSampleHeapBuf & 0x1F;
+    var_s3 = &gMusicPtrBankBuf;
+    temp_v1 = (s32) &gMusicPtrBankBuf & 0x1F;
     if (temp_v1 != 0) {
-        var_s3 = (&gMusicSampleHeapBuf + 0x20) - temp_v1;
+        var_s3 = (&gMusicPtrBankBuf + 0x20) - temp_v1;
     }
-    temp_s0 = &D_CA8770 - &D_C95DD0;
-    gMusicSampleHeap = (M2C_UNK *) var_s3;
+    temp_s0 = &romMusicPtrBankEnd - &romMusicPtrBank;
+    gMusicPtrBank = (M2C_UNK *) var_s3;
     osInvalDCache((M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0));
-    osPiStartDma(&D_800D6208, 0, 0, &D_C95DD0, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, &romMusicPtrBank, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
-    temp_s3 = (&gMusicWaveTableBuf + 0x10) - ((s32) &gMusicWaveTableBuf & 0xF);
-    temp_s1 = &D_CACD00 - &D_CA8770;
-    gMusicWaveTable = temp_s3;
+    temp_s3 = (&gMusicFxBankBuf + 0x10) - ((s32) &gMusicFxBankBuf & 0xF);
+    temp_s1 = &romMusicFxBankEnd - &romMusicPtrBankEnd;
+    gMusicFxBank = temp_s3;
     osInvalDCache(temp_s3, M2C_BITWISE(f32, temp_s1));
-    osPiStartDma(&D_800D6208, 0, 0, &D_CA8770, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
+    osPiStartDma(&D_800D6208, 0, 0, &romMusicPtrBankEnd, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     sp28 = &D_800DFB58;
-    sp30 = &gAudioThreadStackTop;
-    sp3C = &D_7850D0;
+    sp30 = &gMusConfigHeap;
+    sp3C = &romMusicWaveBank;
     sp44 = 0x40;
     sp48 = 0x100;
     sp4C = 0xAC44;
@@ -4604,16 +4604,16 @@ void audio_boot(void) {
     sp34 = 0x23A50;
     sp5C = 0x600;
     sp60 = 0;
-    sp38 = gMusicSampleHeap;
-    sp40 = gMusicWaveTable;
-    MusInitialize(&sp20, 0x23A50, gMusicSampleHeap, gMusicWaveTable);
+    sp38 = gMusicPtrBank;
+    sp40 = gMusicFxBank;
+    MusInitialize(&sp20, 0x23A50, gMusicPtrBank, gMusicFxBank);
     music_reset();
     sfx_set_volume(&D_800D3720, 0x3F800000);
     gLowHealthLineReady = 1;
     gHurtVoiceMuted = 0;
     gMusicEnabled = 1;
     gSfxEnabled = 1;
-    music_stream_init(gMusicSampleHeap);
+    music_stream_init(gMusicPtrBank);
 }
 
 void music_play_level(s16 arg0) {

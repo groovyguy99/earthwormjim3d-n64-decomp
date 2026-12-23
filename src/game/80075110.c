@@ -76,7 +76,6 @@ void obj_spawn_streak(s32 arg0, f32 *arg1, f32 *arg2);                   /* stat
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
-extern M2C_UNK gParticleModelIds;
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK gParticleTexIdsB;
 extern s32 gObjNextSlot;
@@ -381,14 +380,14 @@ void obj_spawn_at(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     ((void *(*)(s32, s32, f32 *, s32, s32, s32))obj_spawn)(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
 }
 
-const u32 rodata_800C2D90[] __asm__("kSpawnIdentity") = {
+const u32 kSpawnIdentity_data[] __asm__("kSpawnIdentity") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
 };
 
-const u32 rodata_800C2DD0[] __asm__("kSwingAngleTable") = { 0x00000000, 0x3D4CCCCD, 0x3E19999A, 0x3E4CCCCD, 0x3EB33333 };
+const u32 kSwingAngleTable_data[] __asm__("kSwingAngleTable") = { 0x00000000, 0x3D4CCCCD, 0x3E19999A, 0x3E4CCCCD, 0x3EB33333 };
 
-const u32 rodata_800C2DE4[] __asm__("kUprightMatrix") = {
+const u32 kUprightMatrix_data[] __asm__("kUprightMatrix") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000,
     0x00000000, 0xBF800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
     0x00000000,

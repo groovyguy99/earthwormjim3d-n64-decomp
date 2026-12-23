@@ -62,7 +62,7 @@ extern u16 gMusicStreamUnk800E1A90;
 extern M2C_UNK gStreamDmaIoMesg;
 extern M2C_UNK gStreamDmaQueue;
 extern M2C_UNK gAdpcmDeltaTable;
-extern M2C_UNK D_CACCF0;
+extern M2C_UNK romMusicStreams;
 
 typedef struct { s32 x0; s32 x4; u8 b8; u8 p9[3]; struct { s32 x0; s32 x4; } *xC; } MsiObj;
 typedef struct { u8 p0[0x2C]; MsiObj **objs; } MsiCfg;
@@ -120,7 +120,7 @@ void music_stream_select(s32 i) {
     mss_state.rem = 0x0FFFFFFF;
 }
 
-extern u8 msd_rom[] __asm__("D_CACCF0");
+extern u8 msd_rom[] __asm__("romMusicStreams");
 void music_stream_dma(u32 off)
 {
   u32 n;
@@ -161,7 +161,7 @@ static inline void sdc_dma(void) {
     u32 rom; u32 e; register u8 *bf asm("$17");
     a = msd_buf.st.start;
     a -= a & 1;
-    rom = a + (u32)&D_CACCF0;
+    rom = a + (u32)&romMusicStreams;
     {
     register u32 e asm("$4"); register u32 l asm("$3"); register u32 lim asm("$2");
     e = msd_buf.st.pos; l = msd_buf.st.len; asm(""::"r"(rom)); lim = a + 0x800; asm(""); e = e + l;

@@ -21,7 +21,7 @@ extern u16 gScreenWipeState;
 extern u16 D_800C43D4;
 extern u16 D_800C43D6;
 extern u16 gWipeModelId;
-extern M2C_UNK D_C4310;
+extern M2C_UNK physWipeMtx;
 
 void screen_wipe_reset(void) {
     D_800C43D0 = 0;
@@ -144,7 +144,7 @@ void screen_wipe_draw(void **arg0) {
         temp_s2_4 = temp_s2_3 + 8;
         temp_s2_5 = temp_s2_4 + 8;
         M2C_FIELD(temp_s2_2, s32 *, 8) = 0x01020040;
-        M2C_FIELD(temp_s2_3, M2C_UNK **, 4) = &D_C4310;
+        M2C_FIELD(temp_s2_3, M2C_UNK **, 4) = &physWipeMtx;
         M2C_FIELD(temp_s2_3, s32 *, 8) = 0x06000000;
         M2C_FIELD(temp_s2_4, s32 *, 4) = (s32) M2C_FIELD(M2C_FIELD(temp_v0_2, void **, 0xC), s32 *, 8);
         M2C_FIELD(temp_s2_4, s32 *, 8) = 0xB9000201;
