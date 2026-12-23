@@ -2,6 +2,9 @@
 #include "vec3f.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);                         /* extern */
@@ -47,11 +50,6 @@ extern u16 gCutsceneEvent;
 extern f32 gCutscenePlayerX;
 extern f32 gCutscenePlayerY;
 extern f32 gCutscenePlayerZ;
-extern s32 gCutLogoModelData;
-extern s32 gCutLogoDl;
-extern u8 gCutLogoReload;
-extern f32 gCutLogoAngle;
-extern s8 gCutLogoCentered;
 extern f32 gCameraRightX;
 typedef struct {
     u16 t;
@@ -414,7 +412,7 @@ void cutscene_camera_update(u8 *obj) {
     if (fr >= 0x108) {
         if (gCutLogoReloadDone == 0) {
             gCutLogoReloadDone = 1;
-            gCutLogoReload = 1;
+            gHudState.frontend.models[1].reload = 1;
         }
         (*(s16 *)&gPlayer->anim) = 0x2A;
         (*(s16 *)&gPlayer->animFrame) = (fr - 0x108) % 10;
@@ -556,9 +554,9 @@ void cutscene_update_player(CupG **gp) {
     }
     s = (f32)total / 908.0f;
     if (s > 320.0f) {
-        gCutLogoAngle = s * 0.1f;
+        gHudState.frontend.models[1].angle = s * 0.1f;
     } else {
-        gCutLogoAngle = 0.0f;
+        gHudState.frontend.models[1].angle = 0.0f;
     }
     if (s < 36.0f) {
         a = 0;
@@ -568,11 +566,11 @@ void cutscene_update_player(CupG **gp) {
         tmp = (u32)((s - 36.0f) * 255.0f / 20.0f);
         a = tmp;
     }
-    m = &gCutLogoReload;
+    m = &gHudState.frontend.models[1].reload;
     if (*m != 0) {
-        gCutLogoCentered = 1;
-        gCutLogoDl = 0;
-        gCutLogoModelData = 0;
+        gHudState.frontend.models[1].centered = 1;
+        gHudState.frontend.models[1].dl = 0;
+        gHudState.frontend.models[1].verts = 0;
     }
     if (s > 320.0f) {
         ((void (*)(CupG **, u8 *, s32, s32, f32, s32))frontend_model_draw)(gp, m - 0xCC, 0x2874, 0, 3.33f, 0xFF);

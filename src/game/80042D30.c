@@ -2465,7 +2465,6 @@ void hud_draw_text_shadowed(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...
     gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0xFF, 0xFF);
 }
 
-extern s32 td_mode[] __asm__("gFrontendState");
 static inline u8 td_hex(u8 c) {
     if ((u8)(c - '0') < 10) {
         return c - '0';
@@ -2521,7 +2520,7 @@ void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...) {
     if (n >= 0) {
         {
         register s8 *sr asm("$4"); register s32 kat asm("$16"); register u8 *kd asm("$15"); register s32 k1 asm("$14"); register s8 *r1 asm("$7"); register s32 ki asm("$13"); register s8 *r2 asm("$9"); register s32 km asm("$12"); register s32 kk asm("$11"); register s32 kq asm("$10");
-        kat = '@'; kd = (u8 *)&td_mode[0]; k1 = 1; asm volatile(""); r1 = raw + 1; ki = 'i'; r2 = raw + 2; km = 'm'; asm volatile(""); kk = 75; asm("":"=r"(kk):"0"(kk)); kq = '?';
+        kat = '@'; kd = (u8 *)&gHudState.frontend.state; k1 = 1; asm volatile(""); r1 = raw + 1; ki = 'i'; r2 = raw + 2; km = 'm'; asm volatile(""); kk = 75; asm("":"=r"(kk):"0"(kk)); kq = '?';
         asm volatile("");
         sr = raw;
         j = 0;

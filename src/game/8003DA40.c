@@ -6,8 +6,10 @@
 #include "player.h"
 #include "frontend_model.h"
 #include "hud.h"
+#include "hud.h"
 
 extern HudState gHudState;
+
 
 #include "m2c_macros.h"
 
@@ -1130,9 +1132,7 @@ s32 menu_show_progress(void) {
     }
 }
 
-typedef struct { u32 state; u16 slot; u16 timer; FrontendModel obj[2]; s16 sel; u8 ready; } GiS;
 typedef struct { u32 w0, w1; } GiW;
-extern GiS giG __asm__("gFrontendState");
 extern char *giNames[] __asm__("gTextPickGame");
 extern char *giNew[] __asm__("gTextEmpty");
 extern char *giLoc[] __asm__("gTextAsSmartAs");
@@ -1152,7 +1152,6 @@ extern GiB giBtnS __asm__("gButtonsPressed");
 extern s32 giSpawn __asm__("gSpawnPoint");
 extern s16 giE0 __asm__("gLevelExitTimer"), giFC __asm__("gDeathTimer");
 extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __asm__("D_800E0D60");
-extern u8 giRun __asm__("gFrontendActive");
 u8 *giAsset(s32, s32) __asm__("asset_load_persistent");
 void giTile(GiW **, u8 *, s32, s32, u8) __asm__("backdrop_draw_tile");
 f32 giCos(f32) __asm__("cos_table");
@@ -1190,7 +1189,7 @@ void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("screen_wi
 void giV7(void) __asm__("player_reset_inventory"); void giV8(void) __asm__("player_state_clear");
 #define GW(a, b) { GiW *g_ = g; g = g_ + 1; g_->w0 = (a); g_->w1 = (b); }
 #define BEEP(id) giSfx(giSnd, id, 0x7F, 0x64, 0, 0)
-#define HI(n) (arg0->sel == (n) ? 1.0f : 0.0f)
+#define HI(n) (arg0->selection == (n) ? 1.0f : 0.0f)
 #define FADEIN (arg0->timer < 0x32 ? arg0->timer * 5 : 0xFF)
 #define SLOTICON(s) ((s) != 3 ? (s) * 2 + 0x280B : 0x2813)
 #define TEXMODE GW(0xBA001402, 0) GW(0xBA001301, 0) GW(0xFC12D225, 0xFFA7FFFF) GW(0xB900031D, 0x504AD8)
@@ -1198,10 +1197,10 @@ void giV7(void) __asm__("player_reset_inventory"); void giV8(void) __asm__("play
     GW(({ u32 w_ = (giW_ & 0x3FF) << 14; u32 h_ = ((giH_ & 0x3FF) << 2) | 0xF6000000; w_ | h_; }), 0)
 #define UPDOWN() \
     if (arg0->ready != 0) { \
-        if (giSY < -0.5f && arg0->sel == 0) { BEEP(0xBF); arg0->ready = 0; arg0->sel = 1; } \
-        if (arg0->ready != 0 && giSY > 0.5f && arg0->sel == 1) { BEEP(0xBF); arg0->ready = 0; arg0->sel = 0; } \
+        if (giSY < -0.5f && arg0->selection == 0) { BEEP(0xBF); arg0->ready = 0; arg0->selection = 1; } \
+        if (arg0->ready != 0 && giSY > 0.5f && arg0->selection == 1) { BEEP(0xBF); arg0->ready = 0; arg0->selection = 0; } \
     }
-u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
+u8 game_init(FrontendState *arg0, GiW *arg1, void *arg2, s32 arg3) {
     GiW *g;
     u8 start = 0;
     u8 fade = 0;
@@ -1214,7 +1213,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
     f32 sc2;
     u8 done;
 
-    if (giRun == 0 && (arg0->state != 6) & (arg0->state != 1)) {
+    if (gHudState.frontendActive == 0 && (arg0->state != 6) & (arg0->state != 1)) {
         return 1;
     }
     if (giPl[0x32A] == 8) {
@@ -1236,22 +1235,22 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         TEXMODE
     } else if (arg0->state == 17 || arg0->state == 18) {
         if (arg0->timer == 0) {
-            giG.obj[0].reload = 1;
-            giG.obj[0].angle = 0.0f;
+            gHudState.frontend.models[0].reload = 1;
+            gHudState.frontend.models[0].angle = 0.0f;
         }
-        giG.obj[0].centered = 1;
-        giG.obj[0].angle += 0.02f;
-        giModel(&g, &giG.obj[0], 0x2874, 0, 3.33f, 0xFF);
-        giSky((s32)giG.obj[0].verts, 0x2874);
+        gHudState.frontend.models[0].centered = 1;
+        gHudState.frontend.models[0].angle += 0.02f;
+        giModel(&g, &gHudState.frontend.models[0], 0x2874, 0, 3.33f, 0xFF);
+        giSky((s32)gHudState.frontend.models[0].verts, 0x2874);
         GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
     } else if (arg0->state >= 7 && arg0->state <= 10) {
         if (arg0->timer == 0) {
-            giG.obj[0].reload = 1;
+            gHudState.frontend.models[0].reload = 1;
         }
-        giG.obj[0].centered = 1;
-        giG.obj[0].angle = (f32)*(u32 *)(giGm + 0x25C) * 0.02f;
-        giModel(&g, &giG.obj[0], 0x2874, 0, 3.33f, 0xFF);
-        giSky((s32)giG.obj[0].verts, 0x2874);
+        gHudState.frontend.models[0].centered = 1;
+        gHudState.frontend.models[0].angle = (f32)*(u32 *)(giGm + 0x25C) * 0.02f;
+        giModel(&g, &gHudState.frontend.models[0], 0x2874, 0, 3.33f, 0xFF);
+        giSky((s32)gHudState.frontend.models[0].verts, 0x2874);
         GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
     } else if ((arg0->state >= 11 && arg0->state <= 13) || (arg0->state >= 14 && arg0->state <= 16)) {
         GW(0xBA001301, 0) GW(0xBA001402, 0x200000)
@@ -1292,7 +1291,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         break;
     case 0:
         if (arg0->timer == 0) {
-            giG.obj[1].reload = 1;
+            gHudState.frontend.models[1].reload = 1;
             giD3C1D = 1;
             giLevel(0x15);
             giV1();
@@ -1311,9 +1310,9 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                 arg0->state = 5;
                 giStop(3, 0x14);
             }
-            arg0->obj[0].reload = 1;
-            arg0->obj[0].centered = 0;
-            giRun = 1;
+            arg0->models[0].reload = 1;
+            arg0->models[0].centered = 0;
+            gHudState.frontendActive = 1;
         }
         break;
     case 2:
@@ -1328,11 +1327,11 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                 sc = 0.0f;
             }
             if (arg0->timer < 0x14) {
-                arg0->obj[0].angle = -0.7f;
+                arg0->models[0].angle = -0.7f;
             } else {
                 f32 c = giCos((f32)arg0->timer * 0.3f);
                 f32 k = (f32)(0x50 - arg0->timer) / 60.0f;
-                arg0->obj[0].angle = -c * k * k * 0.5f;
+                arg0->models[0].angle = -c * k * k * 0.5f;
                 if (arg0->timer == 0x19) {
                     switch (arg0->state) {
                     case 2: giSfx(giSnd, 0x234, 0x7F, 0x64, 0, 1); break;
@@ -1350,42 +1349,42 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             }
             done = 0;
             if (arg0->state == 3) {
-                arg0->obj[0].angle = -arg0->obj[0].angle;
+                arg0->models[0].angle = -arg0->models[0].angle;
             }
         } else {
             sc = 300.0f;
             done = 1;
-            arg0->obj[0].angle = 0.0f;
+            arg0->models[0].angle = 0.0f;
         }
         switch (arg0->state) {
         case 2:
             if (done) {
-                giModel(&g, &arg0->obj[0], 0x289B, 0x289B, sc, 0xFF);
+                giModel(&g, &arg0->models[0], 0x289B, 0x289B, sc, 0xFF);
             } else {
                 f32 a = (f32)giEvents() / 908.0f * 0.1f;
-                giG.obj[1].angle = a;
-                giModel(&g, &giG.obj[1], 0x2874, 0, 3.33f, 0xFF);
-                giModel(&g, &arg0->obj[0], 0x289B, 0xFFFF, sc, 0xFF);
+                gHudState.frontend.models[1].angle = a;
+                giModel(&g, &gHudState.frontend.models[1], 0x2874, 0, 3.33f, 0xFF);
+                giModel(&g, &arg0->models[0], 0x289B, 0xFFFF, sc, 0xFF);
             }
             break;
         case 3:
             if (done) {
-                giModel(&g, &arg0->obj[0], 0x289F, 0x289F, sc, 0xFF);
+                giModel(&g, &arg0->models[0], 0x289F, 0x289F, sc, 0xFF);
             } else {
-                giModel(&g, &arg0->obj[0], 0x289F, 0x289B, sc, 0xFF);
+                giModel(&g, &arg0->models[0], 0x289F, 0x289B, sc, 0xFF);
             }
             break;
         case 4:
             if (done) {
-                giModel(&g, &arg0->obj[0], 0x289C, 0x289C, sc, 0xFF);
+                giModel(&g, &arg0->models[0], 0x289C, 0x289C, sc, 0xFF);
             } else {
-                giModel(&g, &arg0->obj[0], 0x289C, 0x289F, sc, 0xFF);
+                giModel(&g, &arg0->models[0], 0x289C, 0x289F, sc, 0xFF);
             }
             break;
         }
         if (arg0->timer > 0x50) {
             arg0->timer = 0;
-            arg0->obj[0].reload = 1;
+            arg0->models[0].reload = 1;
             arg0->state++;
         }
         break;
@@ -1404,7 +1403,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             giD60 = 0;
             giV3();
             giV4();
-            arg0->sel = 0;
+            arg0->selection = 0;
             arg0->timer = 0;
             if (giPl[0x5CE] != 0) {
                 arg0->slot = 3;
@@ -1416,11 +1415,11 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             } else {
                 arg0->state = 8;
             }
-            giRun = 1;
+            gHudState.frontendActive = 1;
             giPl[0x32A] = 1;
-            arg0->obj[0].reload = 1;
-            arg0->obj[0].verts = 0;
-            arg0->obj[0].dl = 0;
+            arg0->models[0].reload = 1;
+            arg0->models[0].verts = 0;
+            arg0->models[0].dl = 0;
             *(s32 *)(giGm + 0x178) = 0;
         }
         if (giPl[0x32A] == 4) {
@@ -1439,10 +1438,10 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         if (giBtn & 0x8000) {
             arg0->timer = 0;
             arg0->state = 8;
-            giLang = arg0->sel;
+            giLang = arg0->selection;
         }
         giLoad(&g, 0x28, 0x8C, 0x28A2, FADEIN);
-        switch (arg0->sel) {
+        switch (arg0->selection) {
         case 0: id = 0x2851; break;
         case 1: id = 0x2831; break;
         case 2: id = 0x2829; break;
@@ -1455,15 +1454,15 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             arg0->ready = 1;
         }
         if (arg0->ready != 0) {
-            if (giSY > 0.5f && arg0->sel > 0) {
+            if (giSY > 0.5f && arg0->selection > 0) {
                 BEEP(0xBF);
                 arg0->ready = 0;
-                arg0->sel--;
+                arg0->selection--;
             }
-            if (arg0->ready != 0 && giSY < -0.5f && arg0->sel < 5) {
+            if (arg0->ready != 0 && giSY < -0.5f && arg0->selection < 5) {
                 BEEP(0xBF);
                 arg0->ready = 0;
-                arg0->sel++;
+                arg0->selection++;
             }
         }
         break;
@@ -1479,9 +1478,9 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         if (arg0->timer == 1) {
             giRInit(arg0->slot);
         }
-        if (arg0->sel != arg0->slot && arg0->timer < 15) {
+        if (arg0->selection != arg0->slot && arg0->timer < 15) {
             giLoad(&g, 0x80, 0xA, SLOTICON(arg0->slot), arg0->timer * 10 + 0x64);
-            giLoad(&g, 0x80, 0xA, SLOTICON(arg0->sel), 0xFF - arg0->timer * 10);
+            giLoad(&g, 0x80, 0xA, SLOTICON(arg0->selection), 0xFF - arg0->timer * 10);
         } else {
             giLoad(&g, 0x80, 0xA, SLOTICON(arg0->slot), 0xFF);
         }
@@ -1507,14 +1506,14 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                     BEEP(0xBF);
                     arg0->ready = 0;
                     arg0->timer = 0;
-                    arg0->sel = arg0->slot;
+                    arg0->selection = arg0->slot;
                     arg0->slot--;
                 }
                 if (arg0->ready != 0 && giSX > 0.5f && (arg0->slot < 2 || (giPl[0x5CE] != 0 && arg0->slot < 3))) {
                     BEEP(0xBF);
                     arg0->ready = 0;
                     arg0->timer = 0;
-                    arg0->sel = arg0->slot;
+                    arg0->selection = arg0->slot;
                     arg0->slot++;
                 }
             }
@@ -1534,7 +1533,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                     giPl[0x5B0] = 0;
                 }
                 BEEP(0xBD);
-                arg0->sel = 0;
+                arg0->selection = 0;
                 if (giRStart(11, 0) == 0) {
                     giRStop(11, 0, 1);
                     arg0->state = 11;
@@ -1551,15 +1550,15 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             if (giBtn & 0x4000) {
                 BEEP(0xBE);
                 arg0->state = 8;
-                arg0->sel = 0;
+                arg0->selection = 0;
             } else if (giBtn & 0x8000) {
                 BEEP(0xBD);
-                if (arg0->sel == 0) {
+                if (arg0->selection == 0) {
                     start = 1;
                     arg0->timer = 0;
                 } else {
                     arg0->state = 10;
-                    arg0->sel = 0;
+                    arg0->selection = 0;
                 }
             }
             break;
@@ -1568,7 +1567,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             giScore(&g, 0.6f, HI(1), 0x80A0, 0x55, "really erase");
             UPDOWN()
             if (giBtn & 0x8000) {
-                if (arg0->sel == 1) {
+                if (arg0->selection == 1) {
                     BEEP(0xBD);
                     giRStop(11, 0, 0);
                     giV6();
@@ -1701,7 +1700,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         giV7();
         giV8();
         giBtn = 0;
-        giRun = 0;
+        gHudState.frontendActive = 0;
         giE2 = 0;
         giE0 = 0;
         giStart(arg3);
@@ -1714,20 +1713,20 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         if (giLevel(lv)) {
             giV3();
             giV4();
-            arg0->sel = 0;
+            arg0->selection = 0;
             arg0->timer = 0;
             if (giLang == -1) {
                 arg0->state = 7;
             } else {
                 arg0->state = 8;
             }
-            giRun = 1;
+            gHudState.frontendActive = 1;
             giPl[0x32A] = 1;
             giV5();
-            arg0->obj[0].reload = 1;
-            arg0->obj[0].verts = 0;
+            arg0->models[0].reload = 1;
+            arg0->models[0].verts = 0;
             *(s32 *)(giGm + 0x178) = 0;
-            arg0->obj[0].dl = 0;
+            arg0->models[0].dl = 0;
             return;
         }
         giCam(giPl, 1);
@@ -1736,7 +1735,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         giV7();
         giV8();
         giBtn = 0;
-        giRun = 0;
+        gHudState.frontendActive = 0;
         giStart(lv);
     }
     if (boot) {
@@ -1746,7 +1745,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         giV7();
         giV8();
         giBtn = 0;
-        giRun = 0;
+        gHudState.frontendActive = 0;
     }
     return fade;
 }

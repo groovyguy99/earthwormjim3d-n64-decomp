@@ -4,6 +4,9 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 extern u8 gLevelExitKind;
@@ -724,7 +727,6 @@ void gfx_reset_model_mtx(void) {
 }
 
 extern u8 pcc_no_ctrl __asm__("gNoController");
-extern s32 pcc_mode __asm__("gFrontendState");
 extern s32 pcc_maxgfx __asm__("gMaxGfxUsed");
 extern u8 pcc_boot[] __asm__("rspbootTextStart");
 extern u8 pcc_ucode[] __asm__("rspbootTextEnd");
@@ -783,7 +785,7 @@ void pause_check_controller(void **gp, u32 *start, PccScTask *sc) {
             if (*(u32 *)&gCurLevel->frameCount < 0x47) {
                 goto skip;
             }
-            if ((u32)pcc_mode < 2) {
+            if ((u32)gHudState.frontend.state < 2) {
                 goto draw;
             }
             goto skip;
@@ -972,16 +974,8 @@ typedef struct GdRL {
     s32 id;
     struct GdRL *next;
 } GdRL;
-extern u8 gFrontendActive;
-extern s32 D_800E9520_a[] __asm__("gFrontendState");
 extern s32 gCameraScripted;
-extern f32 gFrontendModelAngle;
-extern void *gFrontendModelData;
-extern void *gFrontendModelDl;
-extern u8 gFrontendModelReload;
-extern u8 gFrontendModelCentered;
 extern u8 *gAnimBuffer;
-extern u8 gFrontendModel[];
 extern u8 gMenuActive;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
@@ -989,8 +983,6 @@ extern Gfx gParticleLightDirs[] __asm__("gParticleLights+0x8");
 extern Gfx gSceneLightDirs[] __asm__("gSceneLights+0x8");
 extern u8 *gTextGameOver[];
 extern s16 gLanguage;
-extern u8 gHudState[];
-extern u8 gHudBanner[];
 extern u8 gSfxPlayer[];
 extern GdM D_800E9B50_m __asm__("gProjMatrix");
 extern GdM D_800E9B90_m __asm__("gCameraViewMatrix");
@@ -1120,7 +1112,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
     first = 0;
     dyn_lights_update();
     nvis = 0;
-    if (gFrontendActive == 0) {
+    if (gHudState.frontendActive == 0) {
         level_stream_dma(((SH *)pl)->h[0xC8 / 2], ((SH *)pl)->h[0xCA / 2], 1);
     }
     char_anim_reset_buffer();
@@ -1128,7 +1120,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
     g = gfx;
     gfx_draw_border(&g);
     GD_X(0xBA001402, 0x300000);
-    if ((u32)(D_800E9520_a[0] - 7) >= 2) {
+    if ((u32)(gHudState.frontend.state - 7) >= 2) {
         if ((((SW *)lv)->w[0x250 / 4] < 5U && ((SH *)lv)->h[0x168 / 2] == 0) || (((SW *)lv)->w[0x4B4 / 4] & 0x4000)) {
             pause_check_controller(&g, gfx, arg1);
             ((SW *)lv)->w[0x4B4 / 4] &= ~0x4000;
@@ -1225,22 +1217,22 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
         if (bd) {
             backdrop_draw(&g, pl, 1);
         }
-        if ((u32)(D_800E9520_a[0] - 1) < 2) {
+        if ((u32)(gHudState.frontend.state - 1) < 2) {
             cutscene_update_player(&g);
         }
         if (((SW *)pl)->w[0xF4 / 4] == 4 && gDeathCause < 3) {
-            gFrontendModelAngle = gDeathCameraFrame * 0.05f;
+            gHudState.frontend.models[0].angle = gDeathCameraFrame * 0.05f;
             if (gDeathCameraFrame == 0) {
                 u8 *b;
-                gFrontendModelData = 0;
-                gFrontendModelDl = 0;
-                gFrontendModelReload = 1;
-                gFrontendModelCentered = 1;
+                gHudState.frontend.models[0].verts = 0;
+                gHudState.frontend.models[0].dl = 0;
+                gHudState.frontend.models[0].reload = 1;
+                gHudState.frontend.models[0].centered = 1;
                 memset(gAnimBuffer, 0, 60000);
                 b = gAnimBuffer;
-                gFrontendModelData = b;
+                gHudState.frontend.models[0].verts = b;
                 b += 0xA00;
-                gFrontendModelDl = b;
+                gHudState.frontend.models[0].dl = b;
                 b += 0x9780;
                 *(s32 *)((u8 *)asset_table_lookup(0x2897) + 4) = 0;
                 asset_load_persistent(0x2897, b);
@@ -1251,7 +1243,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                     sfx_play(gSfxPlayer, 0xB4, 0x64, 0x64, 0, 3);
                 }
             }
-            frontend_model_draw(&g, gFrontendModel, 0x2897, 0, 6.66f, 0xFF);
+            frontend_model_draw(&g, &gHudState.frontend.models[0], 0x2897, 0, 6.66f, 0xFF);
             GD_W(0xB7000000, 0x21005);
         }
         GD_W(0x01010040, &cam[3314018].projMtx[14]);
@@ -1279,16 +1271,16 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             }
             if (((SW *)pl)->w[0x100 / 4] == 0 && gDeathCameraFrame >= 0x32) {
                 if (gDeathCameraFrame == 0x32) {
-                    hud_banner_set(gHudState, gTextGameOver[gLanguage], 0x3C, 0x140, 0x96);
+                    hud_banner_set(&gHudState, gTextGameOver[gLanguage], 0x3C, 0x140, 0x96);
                 }
-                hud_banner_update(gHudBanner);
+                hud_banner_update(&gHudState.banner);
                 GD_W(0xBA001301, 0);
                 GD_W(0xB9000201, 4);
                 GD_W(0xFC12D225, 0xFFA7FFFF);
                 GD_W(0xB900031D, 0x504AD8);
                 GD_W(0xFA000000, 0xFF);
                 GD_W(0xEE000000, 0);
-                hud_banner_draw(&g, gHudBanner);
+                hud_banner_draw(&g, &gHudState.banner);
             }
         }
         frame_timer_mark(0x014040FF);
@@ -1615,7 +1607,6 @@ extern u8 gControllerState[];
 extern u8 gCamera[];
 extern f32 gStickMagnitude;
 extern u8 gTimedJetTouching;
-extern u8 gHudBanner[];
 typedef struct {
     u8 p0[0xD0];
 } GuTrig;
@@ -1762,7 +1753,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
     ((void (*)(void *))obj_update_all)(lv);
     ((void (*)(s32))frame_timer_mark)(0x0200FFFF);
     ((void (*)(void))timer_update)();
-    ((void (*)(void *))hud_banner_update)(gHudBanner);
+    ((void (*)(void *))hud_banner_update)(&gHudState.banner);
     ((void (*)(void *, void *))sfx_scripts_update)(gSfxPlayer, &gu_b);
     ((void (*)(void *, void *))sfx_update_3d)(gSfxPlayer, &gu_b);
     ((void (*)(void *, void *))sfx_queue_update)(gSfxPlayer, &gu_b);

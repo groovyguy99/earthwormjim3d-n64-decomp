@@ -4,6 +4,9 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 
@@ -138,8 +141,6 @@ extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern M2C_UNK gPiDmaQueue;
 extern s32 gReplayData;
-extern u8 gFrontendActive;
-extern s32 gFrontendState;
 extern f32 gCameraViewMatrix02;
 extern f32 gCameraViewMatrix22;
 extern f32 gCameraRightX;
@@ -803,7 +804,7 @@ void cont_read(ControllerState *c) {
     dirs = crr_dirs;
     rep = 0;
     if (gPlayer->demoState == 2 && gMenuActive == 0) {
-        rep = gFrontendActive == 0;
+        rep = gHudState.frontendActive == 0;
     }
     k = 0;
     if (c->port >= 0) {
@@ -960,17 +961,17 @@ void input_update(ControllerState *a) {
     if (gCurLevel->animFrameStep != 0) {
         gIdleInputCount++;
     }
-    if (gMenuActive != 0 || gFrontendActive != 0 || a->held != 0 || gStickMagnitude != 0.0f || gPlayer->demoState == 2) {
+    if (gMenuActive != 0 || gHudState.frontendActive != 0 || a->held != 0 || gStickMagnitude != 0.0f || gPlayer->demoState == 2) {
         gIdleInputCount = 0;
     }
     fl = 0;
     if (gPlayer->demoState == 2 && gMenuActive == 0) {
-        fl = gFrontendActive == 0;
+        fl = gHudState.frontendActive == 0;
     }
     if (fl | ((u32)~a->port >> 31)) {
         cont_read(a);
     }
-    if (gPlayer->inputBlocked != 0 || gFrontendActive != 0 || gMenuActive != 0) {
+    if (gPlayer->inputBlocked != 0 || gHudState.frontendActive != 0 || gMenuActive != 0) {
         return;
     }
     if (gPlayer->controlLocked != 0) {
@@ -1085,7 +1086,7 @@ void input_update(ControllerState *a) {
             a->pressed = 0;
         }
     }
-    if (gLevelExitTimer == 0 && (u32)(gFrontendState - 7) >= 2 && gPlayer->mode == 0 && gMenuActive == 0) {
+    if (gLevelExitTimer == 0 && (u32)(gHudState.frontend.state - 7) >= 2 && gPlayer->mode == 0 && gMenuActive == 0) {
         if ((a->pressed & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
             player_start_whip(PL);
         }
