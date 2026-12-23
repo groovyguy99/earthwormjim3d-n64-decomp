@@ -52,108 +52,35 @@ extern u8 str_good_bad_elderly[];
 extern u8 str_the_good_the_bad_and_the_elderly[];
 extern u8 str_violent_death_valley[];
 
-void *D_800A6FF0 = str_brain;
+char *gLevelNames[][12] = {
+    { str_brain, D_800C1CC8, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_yabber, D_800C1CC8 },
+    { str_mansion_lobby, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_dobson, str_jabber },
+    { str_poultrygeist_too, str_poultrygeist_too, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_psycrow, str_psycrow, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_fatty_roswell, str_fatty_roswell, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_poultrygeist_2, str_poultrygeist, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_nibble, str_jabber },
+    { str_mansion_exterior, str_fear, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_nacka, str_jabber },
+    { str_poultrygeist_too, str_poultrygeist_ii_theyre_back, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_lord_of_the_fries, str_lord_of_the_fries, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_hungry_tonite, str_are_you_hungry_tonite, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_monkey_for_a_head, str_professor_monkey_for_a_head, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_death_wormed_up, str_death_wormed_up, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_final_boogie, str_disco_inferno, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_aggression_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_agg_boss, str_hamburger_hill, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_bob_and_no_4, str_bob_and_number_four, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_final_boss, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_barn_to_be_wild, str_barn_to_be_wild, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_bse_combat_b, str_agg_level_2, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_coop_d_etat, str_coop_d_etat, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_happiness_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_fantasy_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, str_jabber },
+    { str_fear_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_good_bad_elderly, str_the_good_the_bad_and_the_elderly, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
+    { str_violent_death_valley, str_violent_death_valley, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
 
-void *D_800A6FF4 = D_800C1CC8;
-
-void *D_800A6FF8 = str_frenchshort;
-
-void *D_800A6FFC = str_frenchlong;
-
-void *D_800A7000 = str_germanshort;
-
-void *D_800A7004 = str_germanlong;
-
-void *D_800A7008 = str_spanishshort;
-
-void *D_800A700C = D_800C1CC8;
-
-void *D_800A7010 = str_italianshort;
-
-void *D_800A7014 = D_800C1CC8;
-
-void *D_800A7018 = str_yabber;
-
-void *D_800A701C[] = {
-    D_800C1CC8, str_mansion_lobby, D_800C1CC8, str_frenchshort,
-    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
-    D_800C1CC8, str_italianshort, D_800C1CC8, str_dobson,
-    str_jabber, str_poultrygeist_too, str_poultrygeist_too, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_psycrow, str_psycrow, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_fatty_roswell, str_fatty_roswell, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_poultrygeist_2, str_poultrygeist, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_nibble,
-    str_jabber, str_mansion_exterior, str_fear, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_nacka,
-    str_jabber, str_poultrygeist_too, str_poultrygeist_ii_theyre_back, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_lord_of_the_fries, str_lord_of_the_fries, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_hungry_tonite, str_are_you_hungry_tonite, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_monkey_for_a_head, str_professor_monkey_for_a_head, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_death_wormed_up, str_death_wormed_up, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_final_boogie, str_disco_inferno, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_aggression_hub, D_800C1CC8, str_frenchshort,
-    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
-    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
-    D_800C1CC8, str_agg_boss, str_hamburger_hill, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_bob_and_no_4, str_bob_and_number_four, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_final_boss, D_800C1CC8, str_frenchshort,
-    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
-    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
-    D_800C1CC8, str_barn_to_be_wild, str_barn_to_be_wild, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_bse_combat_b, str_agg_level_2, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_coop_d_etat, str_coop_d_etat, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_happiness_hub, D_800C1CC8, str_frenchshort,
-    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
-    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
-    D_800C1CC8, str_fantasy_hub, D_800C1CC8, str_frenchshort,
-    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
-    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
-    str_jabber, str_fear_hub, D_800C1CC8, str_frenchshort,
-    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
-    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
-    D_800C1CC8, str_good_bad_elderly, str_the_good_the_bad_and_the_elderly, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber, str_violent_death_valley, str_violent_death_valley, str_frenchshort,
-    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
-    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
-    str_jabber,
 };
 
 s16 D_800A7500[] = {

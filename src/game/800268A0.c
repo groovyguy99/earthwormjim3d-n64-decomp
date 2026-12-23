@@ -91,8 +91,8 @@ extern u16 D_800AEE36;
 extern void **gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
-extern M2C_UNK gPlayerAnimFrameCounts;
-extern M2C_UNK D_800BD318;
+extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
+extern M2C_UNK gCharSfx2 __asm__("gCharAnimTable+0x58");
 extern M2C_UNK str_max_collides_reached;
 extern M2C_UNK str_too_many_collisions;
 extern M2C_UNK D_800C1760;
@@ -842,7 +842,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
       if (dist < 10.0f)
       {
         *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70)) = 2;
-        sfx_play(&gSfxPlayer, *((u16 *) (((u8 *) (&D_800BD318)) + ((*((s32 *) ((*((u8 **) ((*(*((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)))) + 0xD8))) + 0x1120))) * 0x60))), 0x64, 0x64, 0, 3);
+        sfx_play(&gSfxPlayer, *((u16 *) (((u8 *) (&gCharSfx2)) + ((*((s32 *) ((*((u8 **) ((*(*((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)))) + 0xD8))) + 0x1120))) * 0x60))), 0x64, 0x64, 0, 3);
       }
       if (dist > 80.0f)
       {

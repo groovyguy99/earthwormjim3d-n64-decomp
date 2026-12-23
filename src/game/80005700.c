@@ -5,8 +5,8 @@ M2C_UNK char_draw(void **, s32);                               /* extern */
 M2C_UNK obj_display_animating(void **, s32, u8);               /* extern */
 void mtxf_mul(void *, void *, void *);
 void qsort(void *, u16, s32, s32 (*)(f32 *, f32 *)); /* extern */
-extern M2C_UNK D_800A6F58;
-extern M2C_UNK D_800A6F60;
+extern M2C_UNK gParticleLights;
+extern M2C_UNK gParticleLightDirs __asm__("gParticleLights+0x8");
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern M2C_UNK gTextureAtlas;
@@ -170,7 +170,7 @@ void particles_draw(Gfx **gp)
   u8 *t;
   s32 ltg, qg;
   lit = 0;
-  ltg = (s32)&D_800A6F60; qg = (s32)&D_800A6F58; 
+  ltg = (s32)&gParticleLightDirs; qg = (s32)&gParticleLights; 
   xlu = 0;
   if (gParticleCount == 0)
   {

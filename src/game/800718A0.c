@@ -42,13 +42,12 @@ f64 sqrt(f64, f32);                          /* extern */
 s32 sfx_play();
 s32 sfx_play_3d();
 void sfx_stop_obj_id();
-extern M2C_UNK D_800A9F00;
-extern M2C_UNK gSfxTable;
-extern s32 D_800ACB50;
+extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
+extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
 extern M2C_UNK gSfxScripts;
 extern void *gPlayer;
 extern void *gCurLevel;
-extern M2C_UNK D_800BD31C;
+extern M2C_UNK gCharSfx4 __asm__("gCharAnimTable+0x5C");
 extern s32 gSfxFxType;
 extern M2C_UNK gSfxPlayer;
 typedef struct {
@@ -216,7 +215,7 @@ void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8
         cnt += (*((s32 *)(new_var + 0x1F4))) == id;
     }
 
-    if ((id == D_800ACB50) & (cnt >= 2)) {
+    if ((id == gSfx471Sound) & (cnt >= 2)) {
         return;
     }
     if (freei == (-1)) {
@@ -402,7 +401,7 @@ typedef struct {
     u8 loop;
     u8 pad[3];
 } SvsT;
-extern SvsT svs_tbl[] __asm__("D_800A9F00");
+extern SvsT svs_tbl[] __asm__("gSfxDefs");
 typedef struct {
     s32 mode;
     u8 *obj;
@@ -674,7 +673,7 @@ s32 sfx_play_if_idle(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
 
 static inline SvrV *spv(SvrV *a, s32 i) { SvrV *b = &a[i]; return b; }
 typedef struct { s32 x0; u32 vol; s32 x8; s32 xC; s32 scr; u8 loop; u8 pad[3]; } SfpT;
-extern SfpT sfp_tbl[] __asm__("D_800A9F00");
+extern SfpT sfp_tbl[] __asm__("gSfxDefs");
 static inline void sfp_slots(u8 *obj, u32 mode, s32 *pv, s32 *ps)
 {
     s32 v = -1, s = -1;
@@ -1051,7 +1050,7 @@ typedef struct {
     u32 range;
     u8 pC[0xC];
 } Su3T;
-extern Su3T su3_tbl[] __asm__("D_800A9F00");
+extern Su3T su3_tbl[] __asm__("gSfxDefs");
 typedef struct {
     f32 x, y, z;
 } Su3V;
@@ -1229,7 +1228,7 @@ typedef struct {
     s32 count;
     SuaE e[20];
 } SuaO;
-extern u8 D_800A9F14_t[][0x18] __asm__("gSfxTable");
+extern u8 D_800A9F14_t[][0x18] __asm__("gSfxDefs+0x14");
 void sfx_scripts_update(SuaO *own, s32 arg1) {
     u32 i;
     u32 j;
@@ -1566,7 +1565,7 @@ void sfx_update_low_health_voice(u8 *m, u8 *pl) {
         pos[0] = *(f32 *)(o + 0x70);
         pos[1] = *(f32 *)(o + 0x74);
         pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_voice_line(m, *(u16 *)((u8 *)&D_800BD31C + *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x60), 0x7F, 100,
+        sfx_play_voice_line(m, *(u16 *)((u8 *)&gCharSfx4 + *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x60), 0x7F, 100,
                     &gCameraMatrix, pos, 2);
         *(u8 **)(m + 0x4C8) = NULL;
     }

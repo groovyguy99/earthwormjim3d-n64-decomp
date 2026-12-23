@@ -17,7 +17,6 @@ extern M2C_UNK gCutsceneKeysYaw;
 extern u16 gCutsceneKeysZ;
 extern u16 gCutsceneKeysX;
 extern u16 gCutsceneKeysY;
-extern M2C_UNK D_800A55B0;
 extern u8 D_800A5CA0;
 extern M2C_UNK gTextTable;
 typedef struct {
@@ -699,7 +698,7 @@ s32 cutscene_allows_camera(void) {
 
 typedef struct { f32 x; u16 h; u16 id; char *s; } CltLine;
 typedef struct { char *s[6]; } CltStr;
-extern CltLine clt_lines[] __asm__("D_800A55B0");
+extern CltLine clt_lines[] __asm__("gCreditLines");
 extern CltStr clt_strs[] __asm__("gTextTable");
 #define CL(o) ((CltLine *)((u8 *)clt_lines + (o)))
 s32 credits_layout_text(void *ctx, u16 scroll) {

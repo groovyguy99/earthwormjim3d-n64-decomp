@@ -161,7 +161,7 @@ void char_anim_load_all(s32 arg0) {
     char_anim_dma_load(arg0);
 }
 
-extern void *D_800BD308[];
+extern void *gCharAnimPtrs[] __asm__("gCharAnimTable+0x48");
 #define GW(a, b) { Gfx *_g = (*gp)++; _g->words.w0 = (a); _g->words.w1 = (b); }
 #define MUL8(f) if ((f) != 0.0f) { u16 _h = *(u16 *)&(f); *(u16 *)&(f) = ((_h & 0xFF80) + 0x180) | (_h & 0x7F); }
 typedef struct { f32 m[4][4]; } CdMtx;
@@ -283,7 +283,7 @@ s32 char_draw(Gfx **gp, u8 *o) {
         }
     }
     mf = *(CdMtx *)(o + 0x40);
-    sc = *(f32 *)((u8 *)D_800BD308[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x18] + *(u16 *)(o + 0x13A) * 0x18 + 8);
+    sc = *(f32 *)((u8 *)gCharAnimPtrs[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x18] + *(u16 *)(o + 0x13A) * 0x18 + 8);
     MUL8(sc);
     base = sc;
     sc = base * *(f32 *)(o + 0x12C);

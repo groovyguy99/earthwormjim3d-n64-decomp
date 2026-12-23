@@ -83,10 +83,9 @@ extern f32 gFrameTimeScale;
 extern s16 gViewportLowRes;
 extern s16 gViewportHiRes;
 extern M2C_UNK gTextureAtlas;
-extern M2C_UNK D_800BCD58;
+extern M2C_UNK gAnimVertices __asm__("gAnimInfo+0x18");
 extern M2C_UNK gPlayerStateAnims;
 extern M2C_UNK gCharShadowTable;
-extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
@@ -2982,7 +2981,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     u8 *m;
     s32 i;
 
-    b = *(OabSk **)((u8 *)&D_800BCD58 + ((u8 *)&gPlayerStateAnims)[*(u16 *)((u8 *)gPlayer + 0xC8) * 24] * 28);
+    b = *(OabSk **)((u8 *)&gAnimVertices + ((u8 *)&gPlayerStateAnims)[*(u16 *)((u8 *)gPlayer + 0xC8) * 24] * 28);
     for (i = 0; i < 2; i++) {
         v[i].x = b->bn[i].x;
         v[i].y = b->bn[i].y;
@@ -3013,7 +3012,7 @@ typedef struct { f32 v[3]; } OsgV;
 typedef struct { u8 n; u8 p1; s16 x; s16 y; s16 z; f32 scale; u8 pC[8]; u8 *verts; } OsgEnt;
 typedef struct { OsgEnt *ents; u8 p4[0x5C]; } OsgModel;
 typedef struct { u16 count; u8 p2[0x5E]; } OsgCount;
-extern OsgModel osg_models[] __asm__("D_800BD308");
+extern OsgModel osg_models[] __asm__("gCharAnimTable+0x48");
 extern OsgCount osg_counts[] __asm__("gCharShadowTable");
 void obj_spawn_gibs(u8 **arg0, u32 type) {
     f32 v[3];

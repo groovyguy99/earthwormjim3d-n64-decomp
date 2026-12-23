@@ -135,7 +135,7 @@ typedef struct {
     u8 p2[22];
 } PStateDef;
 extern PStateDef gPlayerStateAnims[];
-extern M2C_UNK gPlayerAnimFrameCounts;
+extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
 extern u8 D_800BCEC9;
 extern u8 D_800BCEF9;
 extern u8 D_800BCFD1;

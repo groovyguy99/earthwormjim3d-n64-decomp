@@ -4,7 +4,6 @@ gCutPos = 0x800D9C72;
 audio_tbl_rom_start = 0xCA8770;
 asset_seg_4000_rom = 0x3B38A0;
 level_name_tbl = 0x800A5FE0;
-gCharShadowTable = 0x800BD2D0;
 /* hand-added symbols (splat regenerates undefined_syms_auto.txt) */
 D_800A87BA = 0x800A87BA;
 viThreadStack = 0x800CCDD0;

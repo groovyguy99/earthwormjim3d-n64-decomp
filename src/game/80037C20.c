@@ -1,15 +1,11 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-
-extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
 extern u8 gLevelExitKind;
 extern u16 gLevelExitTimer;
 extern f32 gCameraBlend;
 extern u16 screen_wipe_get_state(void);
 extern void player_return_to_spawn(void *);
-
-extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
 extern u16 gDrawnMtxCount;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
@@ -43,7 +39,6 @@ extern u8 gDeathAnimDone;
 extern s32 gDeathCameraStart;
 extern f32 gDeathCameraTimer;
 extern f32 gTimeScale;
-extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
 extern M2C_UNK gViewMatrix;
 
 typedef struct {
@@ -903,8 +898,8 @@ void gfx_draw_border(Gfx **gp) {
 }
 
 extern u16 oda_tris __asm__("gDebugPolyCount");
-extern u8 oda_lt1[] __asm__("D_800A6FD8");
-extern u8 oda_lt2[] __asm__("D_800A6F28");
+extern u8 oda_lt1[] __asm__("gDarkLights+0x8");
+extern u8 oda_lt2[] __asm__("gSceneLights+0x8");
 void obj_display_animating();
 typedef struct { u8 p0[2]; u16 n; u8 p4[4]; u32 dl; u8 pC[4]; s32 anim; } OdaMdl;
 typedef struct { u8 p0[4]; u16 fl; } OdaCl;
@@ -996,8 +991,8 @@ extern u8 D_800E9528[];
 extern u8 gMenuActive;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
-extern Gfx D_800A6F60[];
-extern Gfx D_800A6F28[];
+extern Gfx gParticleLightDirs[] __asm__("gParticleLights+0x8");
+extern Gfx gSceneLightDirs[] __asm__("gSceneLights+0x8");
 extern u8 *gTextGameOver[];
 extern s16 gLanguage;
 extern u8 gHudState[];
@@ -1437,10 +1432,10 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             if (LV_W(0x15C) != 0) {
                 GD_W(0xB7000000, 0x20000);
                 GD_W(0xBC000002, 0x80000080);
-                GD_W(0x03860010, &D_800A6F60[0]);
-                GD_W(0x03880010, &D_800A6F60[2]);
-                GD_W(0x038A0010, &D_800A6F60[4]);
-                GD_W(0x038C0010, &D_800A6F60[-1]);
+                GD_W(0x03860010, &gParticleLightDirs[0]);
+                GD_W(0x03880010, &gParticleLightDirs[2]);
+                GD_W(0x038A0010, &gParticleLightDirs[4]);
+                GD_W(0x038C0010, &gParticleLightDirs[-1]);
                 for (k = 0; k < LV_W(0x15C); k++) {
                     u8 *e = (u8 *)(LV_W(0x108) + ((s32 *)(lv + 0x10C))[k] * 0xC0);
                     if ((*(u8 **)e)[0x135] != 0) {
@@ -1460,10 +1455,10 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                     }
                 }
                 GD_W(0xBC000002, 0x80000080);
-                GD_W(0x03860010, &D_800A6F28[0]);
-                GD_W(0x03880010, &D_800A6F28[2]);
-                GD_W(0x038A0010, &D_800A6F28[4]);
-                GD_W(0x038C0010, &D_800A6F28[-1]);
+                GD_W(0x03860010, &gSceneLightDirs[0]);
+                GD_W(0x03880010, &gSceneLightDirs[2]);
+                GD_W(0x038A0010, &gSceneLightDirs[4]);
+                GD_W(0x038C0010, &gSceneLightDirs[-1]);
                 GD_W(0xB6000000, 0x20000);
             }
             frame_timer_mark(0x01FF00FF);

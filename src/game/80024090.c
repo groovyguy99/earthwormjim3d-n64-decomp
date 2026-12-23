@@ -36,7 +36,7 @@ typedef struct {
 } CalT;
 extern CalT gCharAnimTable[];
 extern M2C_UNK gCharShadowTable;
-extern s32 D_800BDC84;
+extern s32 gChar26VtxOffset __asm__("gCharAnimTable+0x9C4");
 extern s32 gAnimBufferPos;
 extern M2C_UNK gPiDmaIoMesg;
 extern M2C_UNK gPiDmaQueue;
@@ -45,7 +45,7 @@ extern M2C_UNK D_B22090;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
-extern u8 D_800BDCC0[];
+extern u8 gChar26Gfx[] __asm__("gCharAnimTable+0xA00");
 void char_anim_load(s32 id) {
     s32 base;
     u32 i;
@@ -77,7 +77,7 @@ void char_anim_load(s32 id) {
     }
     hdr[0] = 0x3000000;
     if (id == 26) {
-        level_load_objects(0, 0, D_800BDC84 + base, hdr, D_800BDCC0, 0, 0, 11);
+        level_load_objects(0, 0, gChar26VtxOffset + base, hdr, gChar26Gfx, 0, 0, 11);
     } else {
         level_load_objects(0, 0, gCharAnimTable[id].c4 + base, hdr, gCharAnimTable[id].x40, 0, 0, 8);
     }

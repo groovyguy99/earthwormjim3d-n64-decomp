@@ -78,7 +78,7 @@ typedef struct {
     FTFrame f[2];
 } FTState;
 extern FTState gFrameTimer;
-extern M2C_UNK D_800AEFE8;
+extern M2C_UNK gFrameTimerActive __asm__("gFrameTimer+0x108");
 extern f32 gFpsTimeSum;
 extern s32 gFpsFrameCount;
 typedef struct {
@@ -303,7 +303,7 @@ void frame_timer_mark(s32 tag) {
 
 inline void frame_timer_swap(void) {
     u16 *p = (u16 *)&gFrameTimer;
-    *((u8 *)&D_800AEFE8 + *p * 0x108) = 0;
+    *((u8 *)&gFrameTimerActive + *p * 0x108) = 0;
     *p = 1 - *p;
 }
 

@@ -190,17 +190,17 @@ extern M2C_UNK gBackdropLevel8;
 extern M2C_UNK gBackdropLevel20;
 extern M2C_UNK gBackdropLevel4;
 extern M2C_UNK gBackdropTable;
-extern M2C_UNK *D_800A6DA0;
-extern M2C_UNK *D_800A6DA4;
-extern M2C_UNK *D_800A6DAC;
-extern M2C_UNK *D_800A6DB4;
-extern M2C_UNK *D_800A6DC0;
-extern M2C_UNK *D_800A6DC8;
-extern M2C_UNK *D_800A6DD0;
-extern M2C_UNK *D_800A6DD8;
-extern M2C_UNK *D_800A6DDC;
-extern M2C_UNK *D_800A6DE0;
-extern M2C_UNK *D_800A6DE4;
+extern M2C_UNK *gBackdropPtr3 __asm__("gBackdropTable+0xC");
+extern M2C_UNK *gBackdropPtr4 __asm__("gBackdropTable+0x10");
+extern M2C_UNK *gBackdropPtr6 __asm__("gBackdropTable+0x18");
+extern M2C_UNK *gBackdropPtr8 __asm__("gBackdropTable+0x20");
+extern M2C_UNK *gBackdropPtr11 __asm__("gBackdropTable+0x2C");
+extern M2C_UNK *gBackdropPtr13 __asm__("gBackdropTable+0x34");
+extern M2C_UNK *gBackdropPtr15 __asm__("gBackdropTable+0x3C");
+extern M2C_UNK *gBackdropPtr17 __asm__("gBackdropTable+0x44");
+extern M2C_UNK *gBackdropPtr18 __asm__("gBackdropTable+0x48");
+extern M2C_UNK *gBackdropPtr19 __asm__("gBackdropTable+0x4C");
+extern M2C_UNK *gBackdropPtr20 __asm__("gBackdropTable+0x50");
 extern u8 D_800A6E20;
 extern u8 D_800A6E21;
 extern u16 D_800A6E22;
@@ -222,7 +222,7 @@ typedef struct {
     u32 dlAlt;
     u8 p8[20];
 } AnimDL;
-extern AnimDL D_800BCD54[];
+extern AnimDL gAnimDisplayLists[] __asm__("gAnimInfo+0x14");
 typedef struct {
     u32 w0;
     u32 w1;
@@ -233,12 +233,11 @@ typedef struct {
         _g->w0 = (a);                                                                                                  \
         _g->w1 = (b);                                                                                                  \
     }
-extern M2C_UNK D_800BCDF8;
-extern M2C_UNK gPlayerStateFrameOffsets;
-extern u8 D_800BCF88;
+extern M2C_UNK gPlayerStateFrameOffsets __asm__("gPlayerStateAnims+0xC");
+extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
 extern u8 D_800BCF89;
 extern u8 D_800BD181;
-extern M2C_UNK gCharSfxSets;
+extern M2C_UNK gCharSfxSets __asm__("gCharAnimTable+0x54");
 extern void *gPlayerVtxInfo;
 extern M2C_UNK *gPlayerVtxCur;
 extern M2C_UNK *gPlayerVtxAligned;
@@ -462,7 +461,7 @@ typedef struct {
     u8 pad2[10];
     AklV *v;
 } AklM;
-extern AklT akl_tbl[] __asm__("D_800BCDF8");
+extern AklT akl_tbl[] __asm__("gPlayerStateAnims+0x8");
 extern AklK *akl_src __asm__("gPlayerVtxCur");
 extern AklM *akl_dst __asm__("gPlayerVtxInfo");
 void anim_key_lerp(s32 idx, s32 k) {
@@ -508,11 +507,11 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
     if (seg != 0) {
         GW(g++, 0x1020040, seg - 0x80000000);
     }
-    GW(g++, 0xBC000C06, D_800BCD54[gPlayerStateAnims[state].anim].dlAlt);
+    GW(g++, 0xBC000C06, gAnimDisplayLists[gPlayerStateAnims[state].anim].dlAlt);
     if (((u8 *)gPlayer)[0x5CD] != 0) {
         GW(g++, 0x6000000, *(u32 *)((u8 *)gPlayer + 0x564));
     } else {
-        GW(g++, 0x6000000, D_800BCD54[gPlayerStateAnims[state].anim].dl);
+        GW(g++, 0x6000000, gAnimDisplayLists[gPlayerStateAnims[state].anim].dl);
     }
     *gp = g;
 }
@@ -597,7 +596,7 @@ void anim_stream_advance(GfxW **gp)
     _g->w0 = 0x1020040;
     _g->w1 = ((u32) pl) + 0x800004E0;
   }
-  new_var = &D_800BCF88;
+  new_var = &gPlayerState17Anim;
   ;
   {
     GfxW *_g = (GfxW *) (g++);
@@ -671,17 +670,17 @@ void sky_setup(SkyV *v, u16 id) {
 
 void backdrop_init_table(void) {
     if (gHiRes == 0) {
-        D_800A6DC0 = &gBackdropLevel11;
-        D_800A6DC8 = &gBackdropLevel13;
-        D_800A6DA0 = &gBackdropLevel3;
-        D_800A6DAC = &gBackdropLevel6;
-        D_800A6DDC = &gBackdropLevel17;
-        D_800A6DD0 = &gBackdropLevel15;
-        D_800A6DB4 = &gBackdropLevel8;
-        D_800A6DE4 = &gBackdropLevel20;
-        D_800A6DD8 = &gBackdropLevel17;
-        D_800A6DE0 = &gBackdropLevel17;
-        D_800A6DA4 = &gBackdropLevel4;
+        gBackdropPtr11 = &gBackdropLevel11;
+        gBackdropPtr13 = &gBackdropLevel13;
+        gBackdropPtr3 = &gBackdropLevel3;
+        gBackdropPtr6 = &gBackdropLevel6;
+        gBackdropPtr18 = &gBackdropLevel17;
+        gBackdropPtr15 = &gBackdropLevel15;
+        gBackdropPtr8 = &gBackdropLevel8;
+        gBackdropPtr20 = &gBackdropLevel20;
+        gBackdropPtr17 = &gBackdropLevel17;
+        gBackdropPtr19 = &gBackdropLevel17;
+        gBackdropPtr4 = &gBackdropLevel4;
     }
 }
 

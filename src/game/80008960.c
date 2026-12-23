@@ -67,12 +67,12 @@ extern M2C_UNK gTextureTable8;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK gTextureTable10;
 extern M2C_UNK gTextureTable11;
-extern M2C_UNK D_800BCCC0;
-extern M2C_UNK D_800BCCC2;
-extern M2C_UNK D_800BCCC4;
+extern M2C_UNK gPlayerAnimSections;
+extern M2C_UNK gPlayerAnimSectionN __asm__("gPlayerAnimSections+0x2");
+extern M2C_UNK gPlayerAnimSectionOffset __asm__("gPlayerAnimSections+0x4");
 extern M2C_UNK gAnimInfo;
 extern M2C_UNK gPlayerStateAnims;
-extern u8 D_800BCF88;
+extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
 extern u8 D_800BCF89;
 extern u8 D_800BD169;
 extern u8 D_800BD181;
@@ -486,7 +486,7 @@ void *model_load(u16 id, s32 unused, u16 flags)
                 s32 dsz;
                 u8 *b2;
                 s32 i = (e->f8 & 0x3FF) * 8;
-                nn = *(u16 *)((u8 *)&D_800BCCC2 + i); cnt = *(u16 *)((u8 *)&D_800BCCC0 + i); off = *(u32 *)((u8 *)&D_800BCCC4 + i);
+                nn = *(u16 *)((u8 *)&gPlayerAnimSectionN + i); cnt = *(u16 *)((u8 *)&gPlayerAnimSections + i); off = *(u32 *)((u8 *)&gPlayerAnimSectionOffset + i);
                 if ((flags & 0xF) == 6) {
                     LLO(buf, nn, data, &c->fC, &c->f8, e, e->c, (flags & 0xF0) | 5);
                 } else {
@@ -1472,7 +1472,7 @@ typedef struct {
 extern LlsT lls_tab[] __asm__("gAnimInfo");
 
 void level_load_sections(u16 *arg) {
-    u32 k = D_800BCF88;
+    u32 k = gPlayerState17Anim;
     u32 total;
     u32 i, j, m;
     u32 hdr;

@@ -110,8 +110,8 @@ extern M2C_UNK D_5154B0;
 extern M2C_UNK D_6440B0;
 extern M2C_UNK D_7850D0;
 extern s32 osTvType;
-extern M2C_UNK D_800A6F98;
-extern M2C_UNK D_800A6FC0;
+extern M2C_UNK gPlayerLightDirs __asm__("gPlayerLights+0x8");
+extern M2C_UNK gFlatLightDirs __asm__("gFlatLights+0x8");
 extern u8 gPlayerLightingOn;
 extern f32 gDynLightScale;
 extern u16 gLitVtxCount;
@@ -119,14 +119,12 @@ extern s16 gPlayerLightCount;
 extern M2C_UNK gGammaTable;
 extern M2C_UNK gGammaTableAlt;
 extern f32 gDynLightTimer;
-extern M2C_UNK D_800A8A00;
-extern M2C_UNK D_800A8A28;
 typedef struct {
     u8 *lights;
     u8 p4[0x64];
 } LllLvl;
-extern LllLvl gLevelTable[];
-extern M2C_UNK D_800A8A3C;
+extern LllLvl gLevelTable[] __asm__("gLevelAssetTable+0x38");
+extern M2C_UNK gLevelFogColors __asm__("gLevelAssetTable+0x3C");
 extern M2C_UNK D_800A8A3D;
 extern M2C_UNK D_800A8A3E;
 extern s32 gLevelAssetBase;
@@ -134,7 +132,7 @@ extern s32 gLevelAssetCurrent;
 extern f32 gLevelTracks;
 extern s32 gStreamHandle;
 extern s16 gMusicLevel;
-extern M2C_UNK gSfxTable;
+extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
 extern void *gPlayer;
 extern void *gCurLevel;
 extern u8 gVideoGamma;
@@ -1022,9 +1020,9 @@ typedef struct { f32 c[3]; f32 h[3]; } PdS;
 #define PD_W(G, A, B) { Gfx *_g = G++; _g->words.w0 = (A); _g->words.w1 = (u32)(B); }
 #define PD_LIGHTS2(G) \
     PD_W(G, 0xBC000002, 0x80000060); \
-    PD_W(G, 0x3860010, (u8 *)&D_800A6F98); \
-    PD_W(G, 0x3880010, (u8 *)&D_800A6F98 + 0x10); \
-    PD_W(G, 0x38A0010, (u8 *)&D_800A6F98 - 8); \
+    PD_W(G, 0x3860010, (u8 *)&gPlayerLightDirs); \
+    PD_W(G, 0x3880010, (u8 *)&gPlayerLightDirs + 0x10); \
+    PD_W(G, 0x38A0010, (u8 *)&gPlayerLightDirs - 8); \
     PD_W(G, 0xBC000002, 0x80000060);
 void gfx_set_lights(Gfx **gp, u8 *lv)
 {
@@ -1052,19 +1050,19 @@ void gfx_set_lights(Gfx **gp, u8 *lv)
     {
       Gfx *_g = g++;
       _g->words.w0 = 0x3860010;
-      _g->words.w1 = (u32) ((u8 *) (&D_800A6F98));
+      _g->words.w1 = (u32) ((u8 *) (&gPlayerLightDirs));
     }
     ;
     {
       Gfx *_g = g++;
       _g->words.w0 = 0x3880010;
-      _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) + 0x10);
+      _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) + 0x10);
     }
     ;
     {
       Gfx *_g = g++;
       _g->words.w0 = 0x38A0010;
-      _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) - 8);
+      _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) - 8);
     }
     ;
     { Gfx *_g; asm("":"=r"(_g):"0"(g)); _g->words.w0 = 0xBC000002;
@@ -1087,13 +1085,13 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) ((u8 *) (&D_800A6FC0));
+        _g->words.w1 = (u32) ((u8 *) (&gFlatLightDirs));
       }
       ;
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3880010;
-        _g->words.w1 = (u32) (((u8 *) (&D_800A6FC0)) - 8);
+        _g->words.w1 = (u32) (((u8 *) (&gFlatLightDirs)) - 8);
       }
       ;
       {
@@ -1120,19 +1118,19 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) ((u8 *) (&D_800A6F98));
+        _g->words.w1 = (u32) ((u8 *) (&gPlayerLightDirs));
       }
       ;
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3880010;
-        _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) + 0x10);
+        _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) + 0x10);
       }
       ;
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x38A0010;
-        _g->words.w1 = (u32) (((u8 *) (&D_800A6F98)) - 8);
+        _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) - 8);
       }
       ;
       {
@@ -2189,7 +2187,7 @@ void level_load_lights(u8 *lv, s32 level) {
 }
 
 typedef struct { u8 *objs; u8 p4[0x54]; u8 *aidx; s32 abase; u8 p60[8]; } LlmLv;
-extern LlmLv llm_lv[] __asm__("D_800A8A00");
+extern LlmLv llm_lv[] __asm__("gLevelAssetTable");
 typedef struct {
     u16 id;
     u8 pad2[0xC];
@@ -2262,7 +2260,7 @@ typedef struct {
     LltE *e;
     u8 pad[0x64];
 } LltL;
-extern LltL llt_tab[] __asm__("D_800A8A28");
+extern LltL llt_tab[] __asm__("gLevelAssetTable+0x28");
 typedef struct {
     u16 id;
     u16 pad;
@@ -2389,7 +2387,7 @@ typedef struct {
     LbmB8 *t60;
     u8 *t64;
 } LbmLvl;
-extern LbmLvl lbm_lvl[] __asm__("D_800A8A00");
+extern LbmLvl lbm_lvl[] __asm__("gLevelAssetTable");
 void obj_update_bounds(void *, s32, s32, void *);
 
 #define LBM_FIX(fp)                                                                                                    \
@@ -2672,7 +2670,7 @@ typedef struct {
     u8 *pal;
     u8 p50[0x18];
 } LodLvl;
-extern LodLvl D_800A8A00_lod[] __asm__("D_800A8A00");
+extern LodLvl D_800A8A00_lod[] __asm__("gLevelAssetTable");
 typedef struct {
     u8 p[0xC];
     u8 r, g, b, a;
@@ -2917,7 +2915,7 @@ void level_load_chars(lv)
 }
 
 typedef struct { u8 p0[0x34]; u32 *trg; u8 p38[0x30]; } LltRow;
-extern LltRow D_800A8A00_llt[] __asm__("D_800A8A00");
+extern LltRow D_800A8A00_llt[] __asm__("gLevelAssetTable");
 typedef struct { u16 type; u16 a; u16 b; u16 c; u16 x8; u16 xA; u8 pC[2]; s16 d; s16 e; u8 p12[2]; s32 x14; } LlgT;
 typedef struct { u8 p0[8]; u8 *def; u8 *gfx; u8 p10[0xC]; LlgT *trg; u8 p20[0xB0]; } LlgO;
 void level_load_triggers(u8 *lvl, s32 idx) {
@@ -2997,7 +2995,7 @@ typedef struct {
     u8 *box;
     u8 p34[0x34];
 } LlsLvl;
-extern LlsLvl D_800A8A00_lls[] __asm__("D_800A8A00");
+extern LlsLvl D_800A8A00_lls[] __asm__("gLevelAssetTable");
 typedef struct {
     u8 b0;
     u8 b1;
@@ -3194,7 +3192,7 @@ void level_load_all(s32 id, u8 *lv) {
     }
     level_load_chars(lv, id);
     level_load_script(lv, id);
-    r[0] = ((u8 *)&D_800A8A3C)[id * 0x68];
+    r[0] = ((u8 *)&gLevelFogColors)[id * 0x68];
     r[1] = ((u8 *)&D_800A8A3D)[id * 0x68];
     r[2] = ((u8 *)&D_800A8A3E)[id * 0x68];
     gamma_correct_rgb16(&r[0], &r[1], &r[2]);
@@ -3246,7 +3244,7 @@ inline void *level_grid_get_cell(LsLvl *l, s32 xa, s32 za) {
 typedef struct {
     s32 objs, x04, x08, x0C, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40, x44, x48, x4C, x50, x54, x58, x5C, x60, x64;
 } LdlLv;
-extern LdlLv ldl_lv[] __asm__("D_800A8A00");
+extern LdlLv ldl_lv[] __asm__("gLevelAssetTable");
 extern s32 ldl_base __asm__("gLevelAssetBase");
 extern s32 ldl_cur __asm__("gLevelAssetCurrent");
 

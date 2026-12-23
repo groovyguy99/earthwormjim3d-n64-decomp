@@ -141,13 +141,11 @@ extern s32 D_80000324;
 extern M2C_UNK gTextTable;
 extern M2C_UNK gVideoAntialias;
 extern s16 gDrawnMtxCount;
-extern char *D_800A6FF0[];
-extern M2C_UNK D_800A6FF4;
 extern s16 gLitVtxCount;
 extern s16 gDynLightCount;
-extern M2C_UNK D_800A8A00;
-extern s32 D_800A8A04;
-extern M2C_UNK gLevelNameIds;
+extern M2C_UNK gLevelAssetTable;
+extern s32 gLevelCollisionOffsets __asm__("gLevelAssetTable+0x4");
+extern M2C_UNK gLevelNameIds __asm__("gLevelAssetTable+0x44");
 extern s8 gIsNtsc;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
@@ -186,7 +184,7 @@ extern s32 D_800AFFF0;
 extern s32 D_800AFFF4;
 extern M2C_UNK osViModeMpalLan1;
 extern M2C_UNK osViModeMpalHpn1;
-extern M2C_UNK D_800BD304;
+extern M2C_UNK gCharVertexPtrs __asm__("gCharAnimTable+0x44");
 extern M2C_UNK D_800C3900;
 extern M2C_UNK D_800C3910;
 extern M2C_UNK gIdleThread;
@@ -394,9 +392,9 @@ typedef struct DmuMenu {
     struct DmuMenu *parent;
 } DmuMenu;
 #define DM_S(k) (((char **)&gTextTable)[(k) * 6 + gLanguage])
-extern char *DmT[][12] __asm__("D_800A6FF0");
+extern char *DmT[][12] __asm__("gLevelNames");
 typedef struct { s32 v; s32 pad[25]; } DmL;
-extern DmL DmLT[] __asm__("D_800A8A04");
+extern DmL DmLT[] __asm__("gLevelAssetTable+0x4");
 void menu_build_all(void)
 {
   s32 lv;
@@ -501,7 +499,7 @@ inline s32 return_zero(void) {
 typedef struct {
     s32 b[0x10];
 } LlM;
-extern s32 ll_cp[][12] __asm__("D_800A6FF4");
+extern s32 ll_cp[][12] __asm__("gLevelNames+0x4");
 typedef struct {
     u8 b[0x280];
 } LlRow;
@@ -579,7 +577,7 @@ s32 level_load(s32 lv) {
     player_reset_weapon(gPlayer);
     level_dma_load(lv);
     for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
-        *(s32 *)((u8 *)&D_800BD304 + o2) = 0;
+        *(s32 *)((u8 *)&gCharVertexPtrs + o2) = 0;
     }
     D_800E9EEC = 0;
     heap_snapshot();
@@ -601,7 +599,7 @@ s32 level_load(s32 lv) {
     player_init_weapons(gPlayer);
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
-    anim_header_load(&gCollisionCellSize, ((s32 *)((u8 *)&D_800A8A04 + lv * 0x68))[0], (u8 *)&D_800A8A00 + lv * 0x68);
+    anim_header_load(&gCollisionCellSize, ((s32 *)((u8 *)&gLevelCollisionOffsets + lv * 0x68))[0], (u8 *)&gLevelAssetTable + lv * 0x68);
     heap_print_usage("Initialise Terrain        :");
     level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
     p3 = LLP;
@@ -1217,7 +1215,7 @@ void player_state_clear(void) {
 
 typedef struct { s32 w[16]; } LsM;
 typedef struct { u16 *ids; u8 p4[0x64]; } LsLvl;
-extern LsLvl ls_lvl[] __asm__("D_800A8A00");
+extern LsLvl ls_lvl[] __asm__("gLevelAssetTable");
 extern LsM ls_cam_src __asm__("gIdentityMatrix");
 extern LsM ls_cam_dst __asm__("gCameraRightX");
 #define LSF(T, p, o) (((struct { u8 pad[o]; T f; } *)(p))->f)

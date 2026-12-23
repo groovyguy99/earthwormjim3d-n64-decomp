@@ -68,31 +68,10 @@ u32 gBackdropLevel4[] = {
     0x00000000, 0x00000000,
 };
 
-s32 gBackdropTable[] = { 0, 0, 0 };
-
-s32 D_800A6DA0 = 0;
-
-s32 D_800A6DA4[] = { 0, 0 };
-
-s32 D_800A6DAC[] = { 0, 0 };
-
-s32 D_800A6DB4[] = { 0, 0, 0 };
-
-s32 D_800A6DC0[] = { 0, 0 };
-
-s32 D_800A6DC8[] = { 0, 0 };
-
-s32 D_800A6DD0[] = { 0, 0 };
-
-s32 D_800A6DD8 = 0;
-
-s32 D_800A6DDC = 0;
-
-s32 D_800A6DE0 = 0;
-
-s32 D_800A6DE4[] = {
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0,
+void *gBackdropTable[] = {
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL,
 };
 
 u8 D_800A6E20[] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };

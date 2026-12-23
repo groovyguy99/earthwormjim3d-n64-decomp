@@ -69,7 +69,7 @@ extern s32 gCurLevel;
 typedef struct {
     u16 ids[0x30];
 } SfxSet;
-extern SfxSet gCharSfxSets[];
+extern SfxSet gCharSfxSets[] __asm__("gCharAnimTable+0x54");
 extern M2C_UNK D_800E748C;
 
 s32 ai_player_is_vulnerable(void) {
