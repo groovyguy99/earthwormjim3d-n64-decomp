@@ -416,4 +416,4 @@ u8 gCutSequences[] = {
 
 s32 gStreamHandle = 0;
 
-u8 D_800A9CBC[] = { 0x00, 0x00, 0x00, 0x00 };
+u8 gMusicLevel[] = { 0x00, 0x00, 0x00, 0x00 };

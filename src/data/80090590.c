@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 D_800AF500 = 0;
+s32 __osPiDevMgr = 0;
 
 s32 D_800AF504 = 0;
 

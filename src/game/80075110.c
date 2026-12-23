@@ -69,7 +69,7 @@ extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
 extern M2C_UNK D_800AEC50;
 extern u16 D_800AEC74;
-extern M2C_UNK D_800AED24;
+extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern s32 D_800AEEC8;
 extern f32 D_800AEECC;
@@ -300,12 +300,12 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   else
   {
     k = (type >> 19) & 0xFFC;
-    ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&D_800AED24)) + k)), 0);
+    ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&gParticleTexIds)) + k)), 0);
     if ((*((u16 *) (((u8 *) (&D_800AED26)) + k))) != 0)
     {
       asset_load_temp(*((u16 *) (((u8 *) (&D_800AED26)) + k)));
     }
-    hdr = (u8 *) ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&D_800AED24)) + k)), 0);
+    hdr = (u8 *) ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&gParticleTexIds)) + k)), 0);
     n = (hdr[8] * 2) / (hdr[9] * 2);
     o->u.anim.frame = 0;
     o->scale = scale;
@@ -2236,7 +2236,7 @@ typedef struct {
 } OdaE;
 typedef struct { s16 vscale[4]; s16 vtrans[4]; } OdaVp;
 extern u16 OdaMdl[] asm("D_800AEC50");
-extern u16 OdaTex[] asm("D_800AED24");
+extern u16 OdaTex[] asm("gParticleTexIds");
 extern u16 OdaTex2[] asm("D_800AED26");
 extern u8 OdaTI[] asm("gTextureAtlas");
 extern OdaVp OdaVp0 asm("D_800B1180");
@@ -3220,7 +3220,7 @@ void obj_face_velocity(s32 id, f32 *from, f32 *to) {
 
 typedef struct { s16 vs[4]; s16 vt[4]; } PspVp;
 typedef struct { u16 a; u16 b; } PspId;
-extern PspId psp_ids[] __asm__("D_800AED24");
+extern PspId psp_ids[] __asm__("gParticleTexIds");
 extern PspVp psp_vp[2] __asm__("D_800B1180");
 typedef struct { u8 p0[4]; s32 x4; u8 p8; u8 x9; u8 pA[2]; } PspAtl;
 void particles_spawn_sprite(u16 id, u8 fr, u8 a2, f32 *pos, f32 *m) {

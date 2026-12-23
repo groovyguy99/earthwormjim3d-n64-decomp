@@ -63,8 +63,8 @@ void __rmonStepRCP(void);
 extern u32 savedSpPc; /* saved SP_PC */
 extern u32 savedImem0; /* saved IMEM word 0 */
 extern u32 savedDmem0; /* saved DMEM word 0 */
-extern u32 D_800D21DC; /* saved DMEM word 1 */
-extern u32 D_800D21E0; /* saved DMEM word 2 */
+extern u32 savedDmem1; /* saved DMEM word 1 */
+extern u32 savedDmem2; /* saved DMEM word 2 */
 extern u32 D_800D21E4; /* saved DMEM word 3 */
 
 s32 __rmonGetGRegisters(KKHeader *req) {
@@ -323,8 +323,8 @@ s32 __rmonGetVRegs(KKHeader *req) {
     savedSpPc = __rmonReadWordAt(0x04080000);
     savedImem0 = __rmonReadWordAt(0x04001000);
     savedDmem0 = __rmonReadWordAt(0x04000000);
-    D_800D21DC = __rmonReadWordAt(0x04000004);
-    D_800D21E0 = __rmonReadWordAt(0x04000008);
+    savedDmem1 = __rmonReadWordAt(0x04000004);
+    savedDmem2 = __rmonReadWordAt(0x04000008);
     D_800D21E4 = __rmonReadWordAt(0x0400000C);
     for (i = 0; i < 32; i++) {
         /* step "sqv $vi[0], 0($zero)" on the RSP to dump vector register i to DMEM */
@@ -339,9 +339,9 @@ s32 __rmonGetVRegs(KKHeader *req) {
     }
 
     __rmonWriteWordTo(0x04000000, savedDmem0);
-    __rmonWriteWordTo(0x04000004, D_800D21DC);
-    __rmonWriteWordTo(0x04000008, D_800D21E0);
-    __rmonWriteWordTo(0x0400000C, D_800D21E0); /* sic: restores word 2 into word 3 */
+    __rmonWriteWordTo(0x04000004, savedDmem1);
+    __rmonWriteWordTo(0x04000008, savedDmem2);
+    __rmonWriteWordTo(0x0400000C, savedDmem2); /* sic: restores word 2 into word 3 */
     __rmonWriteWordTo(0x04001000, savedImem0);
     __rmonWriteWordTo(0x04080000, savedSpPc);
     return 0;
@@ -365,8 +365,8 @@ s32 __rmonSetVRegs(KKHeader *req) {
     savedSpPc = __rmonReadWordAt(0x04080000);
     savedImem0 = __rmonReadWordAt(0x04001000);
     savedDmem0 = __rmonReadWordAt(0x04000000);
-    D_800D21DC = __rmonReadWordAt(0x04000004);
-    D_800D21E0 = __rmonReadWordAt(0x04000008);
+    savedDmem1 = __rmonReadWordAt(0x04000004);
+    savedDmem2 = __rmonReadWordAt(0x04000008);
     D_800D21E4 = __rmonReadWordAt(0x0400000C);
     for (i = 0; i < 32; i++) {
         /* step "lqv $vi[0], 0($zero)" on the RSP to load vector register i from DMEM[0..15] */
@@ -380,9 +380,9 @@ s32 __rmonSetVRegs(KKHeader *req) {
         __rmonStepRCP();
     }
     __rmonWriteWordTo(0x04000000, savedDmem0);
-    __rmonWriteWordTo(0x04000004, D_800D21DC);
-    __rmonWriteWordTo(0x04000008, D_800D21E0);
-    __rmonWriteWordTo(0x0400000C, D_800D21E0); /* sic: restores word 2 into word 3 */
+    __rmonWriteWordTo(0x04000004, savedDmem1);
+    __rmonWriteWordTo(0x04000008, savedDmem2);
+    __rmonWriteWordTo(0x0400000C, savedDmem2); /* sic: restores word 2 into word 3 */
     __rmonWriteWordTo(0x04001000, savedImem0);
     __rmonWriteWordTo(0x04080000, savedSpPc);
     reply.object = request->tid;

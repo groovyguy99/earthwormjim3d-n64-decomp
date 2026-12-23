@@ -62,13 +62,13 @@ extern u32 gHeapEnd;
 extern s32 gActiveHeap;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
-extern u8 D_800AF20D;
+extern u8 gHeapLocked;
 extern M2C_UNK D_800AF210;
 extern s32 D_800AF2EC;
 extern M2C_UNK D_800B6E50;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
-extern M2C_UNK D_800C399C;
+extern M2C_UNK str_out_of_memory_on_heap;
 extern u32 D_800CB180;
 extern u32 D_800CB184;
 extern s32 D_800CB190;
@@ -85,14 +85,14 @@ extern u16 D_800CB1BE;
 extern s32 gSndNextHandle;
 extern s32 gSndRandomSeed;
 extern void *gSndCurBank;
-extern void *D_800CB1CC;
+extern void *gSndBank;
 extern s32 D_800CB1D0;
 extern s32 D_800CB1D4;
 extern void *gSndSeqTable;
 extern void *D_800CB1DC;
-extern M2C_UNK (*D_800CB1E0)(s32, u8);
-extern s32 D_800CB1E4;
-extern s32 D_800CB1E8;
+extern M2C_UNK (*gSndCallback)(s32, u8);
+extern s32 gSndCmdRead;
+extern s32 gSndCmdWrite;
 extern s32 D_800CB1EC;
 extern s32 *D_800CB1F0;
 extern u32 D_800D27A4;
@@ -395,7 +395,7 @@ void heap_select(s32 arg0) {
     gActiveHeap = arg0;
 }
 
-extern char D_800C399C_s[] __asm__("D_800C399C");
+extern char D_800C399C_s[] __asm__("str_out_of_memory_on_heap");
 void *heap_reserve(u32 n) {
     u32 off;
     u32 pad;
@@ -447,7 +447,7 @@ void *heap_reserve(u32 n) {
     return (void *)off;
 }
 
-const char rodata_800C399C[] __asm__("D_800C399C") = "Out of memory on heap %d\n";
+const char rodata_800C399C[] __asm__("str_out_of_memory_on_heap") = "Out of memory on heap %d\n";
 
 void *heap_reserve_aligned(u32 n) {
     u32 off;
@@ -572,13 +572,13 @@ void heap_set_top(s32 i, u8 *p) {
 
 void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
-        if (D_800AF20D == 0) {
-            D_800AF20D = 1;
+        if (gHeapLocked == 0) {
+            gHeapLocked = 1;
             D_800CB180 = gHeapTops;
             D_800CB184 = gHeapTopHigh;
         }
-    } else if (D_800AF20D != 0) {
-        D_800AF20D = 0;
+    } else if (gHeapLocked != 0) {
+        gHeapLocked = 0;
         gHeapTops = D_800CB180;
         gHeapTopHigh = D_800CB184;
     }

@@ -54,8 +54,8 @@ void __osRdbWriteBuffer(u8 *buf, u32 len) {
     }
 }
 
-extern u32 D_800B0AC0; /* numChars */
-extern u8 D_800CDF30[]; /* buffer */
+extern u32 rdbPutCount; /* numChars */
+extern u8 rdbPutBuf[]; /* buffer */
 extern u8 *__osRunningThread;
 
 static inline u32 string_to_u32(u8 *s) {
@@ -74,15 +74,15 @@ void __osRdbPutChar(rdbPacketK packet) {
     u8 *addr;
 
     for (i = 0; i < 3; i++) {
-        D_800CDF30[D_800B0AC0++] = packet.buf[i];
+        rdbPutBuf[rdbPutCount++] = packet.buf[i];
     }
-    if (D_800CDF30[0] == 2) {
+    if (rdbPutBuf[0] == 2) {
         __osRdbWriteBuffer(__osRunningThread + 0x20, 0x190);
-        D_800B0AC0 = 0;
-    } else if (D_800B0AC0 >= 9 && D_800CDF30[0] == 1) {
-        addr = (u8 *)string_to_u32(&D_800CDF30[1]);
-        length = string_to_u32(&D_800CDF30[5]);
+        rdbPutCount = 0;
+    } else if (rdbPutCount >= 9 && rdbPutBuf[0] == 1) {
+        addr = (u8 *)string_to_u32(&rdbPutBuf[1]);
+        length = string_to_u32(&rdbPutBuf[5]);
         __osRdbWriteBuffer(addr, length);
-        D_800B0AC0 = 0;
+        rdbPutCount = 0;
     }
 }

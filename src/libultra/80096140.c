@@ -11,7 +11,7 @@ typedef struct {
 } rdbPacket;
 
 extern u32 D_800AF830;        /* __osRdbWriteOK */
-extern u32 D_800D4174;        /* ring buffer write index */
+extern u32 rdbWriteIndex;        /* ring buffer write index */
 extern u32 D_800DFB10;        /* ring buffer size */
 extern rdbPacket *D_800E9AC4; /* ring buffer */
 extern u32 D_800EADF4;        /* packets queued in the ring */
@@ -133,14 +133,14 @@ u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
             break;
         }
         len = (size < 4) ? size : 3;
-        p = &D_800E9AC4[D_800D4174];
+        p = &D_800E9AC4[rdbWriteIndex];
         p->type = type;
         p->length = len;
         for (i = 0; i < len; i++) {
             p->buf[i] = buf[sent++];
         }
-        if (++D_800D4174 >= D_800DFB10) {
-            D_800D4174 = 0;
+        if (++rdbWriteIndex >= D_800DFB10) {
+            rdbWriteIndex = 0;
         }
         D_800EADF4++;
         size -= len;

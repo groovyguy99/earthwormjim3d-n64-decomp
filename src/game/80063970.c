@@ -4345,7 +4345,7 @@ typedef struct {
     s16 trig;
     s16 x10;
 } L59Data;
-extern L59Row l59_rows[] __asm__("D_800A5FE0");
+extern L59Row l59_rows[] __asm__("gTextTable");
 #define L59S(k) (l59_rows[(k) + 42].s[gLanguage])
 void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     char buf[256];

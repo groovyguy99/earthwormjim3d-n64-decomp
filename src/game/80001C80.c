@@ -71,8 +71,8 @@ extern u16 D_800E1A8A;
 extern u8 D_800E1A8C;
 extern u16 D_800E1A8E;
 extern u16 D_800E1A90;
-extern M2C_UNK D_800E745C;
-extern M2C_UNK D_800E9A00;
+extern M2C_UNK gStreamDmaIoMesg;
+extern M2C_UNK gStreamDmaQueue;
 extern M2C_UNK D_800EA3D0;
 extern M2C_UNK D_CACCF0;
 
@@ -151,8 +151,8 @@ void music_stream_dma(u32 off)
   n += 0x20;
   new_var = n;
   ((void (*)(void *, s32)) osInvalDCache)(msd_buf.buf, new_var);
-  ((s32 (*)(void *, s32, s32, u32, void *, u32, void *)) osPiStartDma)(&D_800E745C, 0, 0, off, msd_buf.buf, new_var, &D_800E9A00);
-  ((s32 (*)(void *, void *, s32)) osRecvMesg)(&D_800E9A00, 0, 1);
+  ((s32 (*)(void *, s32, s32, u32, void *, u32, void *)) osPiStartDma)(&gStreamDmaIoMesg, 0, 0, off, msd_buf.buf, new_var, &gStreamDmaQueue);
+  ((s32 (*)(void *, void *, s32)) osRecvMesg)(&gStreamDmaQueue, 0, 1);
   msd_buf.st.rem = a;
 }
 
@@ -186,10 +186,10 @@ static inline void sdc_dma(void) {
     { register u8 *a0 asm("$4"); bf = msd_buf.buf; a0 = bf; asm(""::"r"(a0)); c += 0x20; osInvalDCache(a0, c); }
     {
     register M2C_UNK *mq asm("$16"); register void *a3 asm("$7"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register M2C_UNK *a0 asm("$4"); register s32 *sp asm("$29");
-    a0 = &D_800E745C; asm(""); a1 = 0; asm(""); a2 = 0; asm(""::"r"(a0),"r"(a1),"r"(a2)); sp[5] = c; asm(""); mq = &D_800E9A00; asm(""::"r"(mq)); a3 = (void *)rom; asm(""); sp[4] = (s32)bf; asm(""); sp[6] = (s32)mq;
+    a0 = &gStreamDmaIoMesg; asm(""); a1 = 0; asm(""); a2 = 0; asm(""::"r"(a0),"r"(a1),"r"(a2)); sp[5] = c; asm(""); mq = &gStreamDmaQueue; asm(""::"r"(mq)); a3 = (void *)rom; asm(""); sp[4] = (s32)bf; asm(""); sp[6] = (s32)mq;
     ((void (*)(M2C_UNK *, s32, s32, void *))osPiStartDma)(a0, a1, a2, a3);
     }
-    osRecvMesg(&D_800E9A00, 0, 1);
+    osRecvMesg(&gStreamDmaQueue, 0, 1);
     msd_buf.st.rem = a;
 }
 s16 *stream_dma_callback(u16 n) {

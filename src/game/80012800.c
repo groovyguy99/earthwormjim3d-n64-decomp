@@ -255,8 +255,8 @@ extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gPiDmaIoMesg;
 extern u8 D_800D9C7C;
 extern u8 D_800D9C8D;
-extern f32 D_800E03D4;
-extern f32 D_800E03DC;
+extern f32 gHazardPosX;
+extern f32 gHazardPosZ;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern s32 gNextLevel;
@@ -5910,8 +5910,8 @@ void enemy_ai_30(u8 **o, u8 *d) {
                     *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
                     gLevelExitTimer = 0x1E;
                     camera_apply_shake(0x1E, 1, 0);
-                    D_800E03D4 = *(f32 *)(*(u8 **)(d + 0x24) + 0x90);
-                    D_800E03DC = *(f32 *)(*(u8 **)(d + 0x24) + 0x98);
+                    gHazardPosX = *(f32 *)(*(u8 **)(d + 0x24) + 0x90);
+                    gHazardPosZ = *(f32 *)(*(u8 **)(d + 0x24) + 0x98);
                 } else {
                     if (k != 4) {
                         camera_apply_shake(0xF, 3, 1);

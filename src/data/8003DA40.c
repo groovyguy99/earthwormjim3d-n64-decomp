@@ -1,159 +1,159 @@
 #include "common.h"
 
-extern u8 D_800C1CCC[];
+extern u8 str_brain[];
 extern u8 D_800C1CC8[];
-extern u8 D_800C1CBC[];
-extern u8 D_800C1CB0[];
-extern u8 D_800C1CA4[];
-extern u8 D_800C1C98[];
-extern u8 D_800C1C88[];
-extern u8 D_800C1C78[];
-extern u8 D_800C1C70[];
-extern u8 D_800C1C60[];
-extern u8 D_800C1C58[];
-extern u8 D_800C1C50[];
-extern u8 D_800C1C3C[];
-extern u8 D_800C1C30[];
-extern u8 D_800C1C24[];
-extern u8 D_800C1C1C[];
-extern u8 D_800C1C14[];
-extern u8 D_800C1C04[];
-extern u8 D_800C1BF4[];
-extern u8 D_800C1BE4[];
-extern u8 D_800C1BDC[];
-extern u8 D_800C1BC8[];
-extern u8 D_800C1BC0[];
-extern u8 D_800C1BB8[];
-extern u8 D_800C1B9C[];
-extern u8 D_800C1B88[];
-extern u8 D_800C1B78[];
-extern u8 D_800C1B60[];
-extern u8 D_800C1B4C[];
-extern u8 D_800C1B30[];
-extern u8 D_800C1B20[];
-extern u8 D_800C1B10[];
-extern u8 D_800C1AEC[];
-extern u8 D_800C1ADC[];
-extern u8 D_800C1ACC[];
-extern u8 D_800C1ABC[];
-extern u8 D_800C1AB0[];
-extern u8 D_800C1AA0[];
-extern u8 D_800C1A90[];
-extern u8 D_800C1A7C[];
-extern u8 D_800C1A70[];
-extern u8 D_800C1A60[];
-extern u8 D_800C1A50[];
-extern u8 D_800C1A44[];
-extern u8 D_800C1A38[];
-extern u8 D_800C1A28[];
-extern u8 D_800C1A1C[];
-extern u8 D_800C1A10[];
-extern u8 D_800C19FC[];
-extern u8 D_800C19D8[];
-extern u8 D_800C19C0[];
+extern u8 str_frenchshort[];
+extern u8 str_frenchlong[];
+extern u8 str_germanshort[];
+extern u8 str_germanlong[];
+extern u8 str_spanishshort[];
+extern u8 str_italianshort[];
+extern u8 str_yabber[];
+extern u8 str_mansion_lobby[];
+extern u8 str_dobson[];
+extern u8 str_jabber[];
+extern u8 str_poultrygeist_too[];
+extern u8 str_spanishlong[];
+extern u8 str_italianlong[];
+extern u8 str_jibber_2[];
+extern u8 str_psycrow[];
+extern u8 str_fatty_roswell[];
+extern u8 str_poultrygeist_2[];
+extern u8 str_poultrygeist[];
+extern u8 str_nibble[];
+extern u8 str_mansion_exterior[];
+extern u8 str_fear[];
+extern u8 str_nacka[];
+extern u8 str_poultrygeist_ii_theyre_back[];
+extern u8 str_lord_of_the_fries[];
+extern u8 str_hungry_tonite[];
+extern u8 str_are_you_hungry_tonite[];
+extern u8 str_monkey_for_a_head[];
+extern u8 str_professor_monkey_for_a_head[];
+extern u8 str_death_wormed_up[];
+extern u8 str_boogie_nights[];
+extern u8 str_boogie_nights_of_the_living_dead[];
+extern u8 str_final_boogie[];
+extern u8 str_disco_inferno[];
+extern u8 str_aggression_hub[];
+extern u8 str_agg_boss[];
+extern u8 str_hamburger_hill[];
+extern u8 str_bob_and_no_4[];
+extern u8 str_bob_and_number_four[];
+extern u8 str_final_boss[];
+extern u8 str_barn_to_be_wild[];
+extern u8 str_bse_combat_b[];
+extern u8 str_agg_level_2[];
+extern u8 str_coop_d_etat[];
+extern u8 str_happiness_hub[];
+extern u8 str_fantasy_hub[];
+extern u8 str_fear_hub[];
+extern u8 str_good_bad_elderly[];
+extern u8 str_the_good_the_bad_and_the_elderly[];
+extern u8 str_violent_death_valley[];
 
-void *D_800A6FF0 = D_800C1CCC;
+void *D_800A6FF0 = str_brain;
 
 void *D_800A6FF4 = D_800C1CC8;
 
-void *D_800A6FF8 = D_800C1CBC;
+void *D_800A6FF8 = str_frenchshort;
 
-void *D_800A6FFC = D_800C1CB0;
+void *D_800A6FFC = str_frenchlong;
 
-void *D_800A7000 = D_800C1CA4;
+void *D_800A7000 = str_germanshort;
 
-void *D_800A7004 = D_800C1C98;
+void *D_800A7004 = str_germanlong;
 
-void *D_800A7008 = D_800C1C88;
+void *D_800A7008 = str_spanishshort;
 
 void *D_800A700C = D_800C1CC8;
 
-void *D_800A7010 = D_800C1C78;
+void *D_800A7010 = str_italianshort;
 
 void *D_800A7014 = D_800C1CC8;
 
-void *D_800A7018 = D_800C1C70;
+void *D_800A7018 = str_yabber;
 
 void *D_800A701C[] = {
-    D_800C1CC8, D_800C1C60, D_800C1CC8, D_800C1CBC,
-    D_800C1CC8, D_800C1CA4, D_800C1CC8, D_800C1C88,
-    D_800C1CC8, D_800C1C78, D_800C1CC8, D_800C1C58,
-    D_800C1C50, D_800C1C3C, D_800C1C3C, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1C14, D_800C1C14, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1C04, D_800C1C04, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1BF4, D_800C1BE4, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1BDC,
-    D_800C1C50, D_800C1BC8, D_800C1BC0, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1BB8,
-    D_800C1C50, D_800C1C3C, D_800C1B9C, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1B88, D_800C1B88, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1B78, D_800C1B60, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1B4C, D_800C1B30, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1B20, D_800C1B20, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1B10, D_800C1AEC, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1B10, D_800C1AEC, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1ADC, D_800C1ACC, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1ABC, D_800C1CC8, D_800C1CBC,
-    D_800C1CC8, D_800C1CA4, D_800C1CC8, D_800C1C88,
-    D_800C1CC8, D_800C1C78, D_800C1CC8, D_800C1C1C,
-    D_800C1CC8, D_800C1AB0, D_800C1AA0, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1A90, D_800C1A7C, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1A70, D_800C1CC8, D_800C1CBC,
-    D_800C1CC8, D_800C1CA4, D_800C1CC8, D_800C1C88,
-    D_800C1CC8, D_800C1C78, D_800C1CC8, D_800C1C1C,
-    D_800C1CC8, D_800C1A60, D_800C1A60, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1A50, D_800C1A44, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1A38, D_800C1A38, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C1A28, D_800C1CC8, D_800C1CBC,
-    D_800C1CC8, D_800C1CA4, D_800C1CC8, D_800C1C88,
-    D_800C1CC8, D_800C1C78, D_800C1CC8, D_800C1C1C,
-    D_800C1CC8, D_800C1A1C, D_800C1CC8, D_800C1CBC,
-    D_800C1CC8, D_800C1CA4, D_800C1CC8, D_800C1C88,
-    D_800C1CC8, D_800C1C78, D_800C1CC8, D_800C1C1C,
-    D_800C1C50, D_800C1A10, D_800C1CC8, D_800C1CBC,
-    D_800C1CC8, D_800C1CA4, D_800C1CC8, D_800C1C88,
-    D_800C1CC8, D_800C1C78, D_800C1CC8, D_800C1C1C,
-    D_800C1CC8, D_800C19FC, D_800C19D8, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50, D_800C19C0, D_800C19C0, D_800C1CBC,
-    D_800C1CB0, D_800C1CA4, D_800C1C98, D_800C1C88,
-    D_800C1C30, D_800C1C78, D_800C1C24, D_800C1C1C,
-    D_800C1C50,
+    D_800C1CC8, str_mansion_lobby, D_800C1CC8, str_frenchshort,
+    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
+    D_800C1CC8, str_italianshort, D_800C1CC8, str_dobson,
+    str_jabber, str_poultrygeist_too, str_poultrygeist_too, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_psycrow, str_psycrow, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_fatty_roswell, str_fatty_roswell, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_poultrygeist_2, str_poultrygeist, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_nibble,
+    str_jabber, str_mansion_exterior, str_fear, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_nacka,
+    str_jabber, str_poultrygeist_too, str_poultrygeist_ii_theyre_back, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_lord_of_the_fries, str_lord_of_the_fries, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_hungry_tonite, str_are_you_hungry_tonite, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_monkey_for_a_head, str_professor_monkey_for_a_head, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_death_wormed_up, str_death_wormed_up, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_final_boogie, str_disco_inferno, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_aggression_hub, D_800C1CC8, str_frenchshort,
+    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
+    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
+    D_800C1CC8, str_agg_boss, str_hamburger_hill, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_bob_and_no_4, str_bob_and_number_four, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_final_boss, D_800C1CC8, str_frenchshort,
+    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
+    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
+    D_800C1CC8, str_barn_to_be_wild, str_barn_to_be_wild, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_bse_combat_b, str_agg_level_2, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_coop_d_etat, str_coop_d_etat, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_happiness_hub, D_800C1CC8, str_frenchshort,
+    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
+    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
+    D_800C1CC8, str_fantasy_hub, D_800C1CC8, str_frenchshort,
+    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
+    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
+    str_jabber, str_fear_hub, D_800C1CC8, str_frenchshort,
+    D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort,
+    D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2,
+    D_800C1CC8, str_good_bad_elderly, str_the_good_the_bad_and_the_elderly, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber, str_violent_death_valley, str_violent_death_valley, str_frenchshort,
+    str_frenchlong, str_germanshort, str_germanlong, str_spanishshort,
+    str_spanishlong, str_italianshort, str_italianlong, str_jibber_2,
+    str_jabber,
 };
 
 s16 D_800A7500[] = {

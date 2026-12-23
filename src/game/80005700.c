@@ -7,7 +7,7 @@ void mtxf_mul(void *, void *, void *);
 void qsort(void *, u16, s32, s32 (*)(f32 *, f32 *)); /* extern */
 extern M2C_UNK D_800A6F58;
 extern M2C_UNK D_800A6F60;
-extern M2C_UNK D_800AED24;
+extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern M2C_UNK gTextureAtlas;
 extern void *gParticles;
@@ -279,7 +279,7 @@ void particles_draw(Gfx **gp)
           xlu = 1;
         }
         PK(0xFB000000, (((PdT2 *) p)->a | (~0xFF)));
-        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&D_800AED24))[((PdT2 *) p)->spr * 2] & 0x3FF) * 0xC);
+        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIds))[((PdT2 *) p)->spr * 2] & 0x3FF) * 0xC);
         PK(0xEE000000, (((u32) (((PdT2 *) p)->z * 32736.0f)) << 16));
         {
           {
@@ -452,240 +452,240 @@ void particles_draw(Gfx **gp)
 
 __asm__(".section .rodata\n.align 3\n.text\n");
 
-const char D_800BF7E0[] = "@?\??now the battle is in Jim's mind!";
+const char str_now_the_battle_is_in_jim_s_mind[] = "@?\??now the battle is in Jim's mind!";
 
-const char D_800BF808[] = "@?\??They are powerless to help. The nurse, searching for a sign, Shakes his head.";
+const char str_they_are_powerless_to_help_the[] = "@?\??They are powerless to help. The nurse, searching for a sign, Shakes his head.";
 
-const char D_800BF85C[] = "@?\??At his bedside, close family and celebrity buddies fear the worst.";
+const char str_at_his_bedside_close_family_and[] = "@?\??At his bedside, close family and celebrity buddies fear the worst.";
 
-const char D_800BF8A4[] = "@?\??Things look pretty bad, Only a miracle can save our boy now...";
+const char str_things_look_pretty_bad_only_a[] = "@?\??Things look pretty bad, Only a miracle can save our boy now...";
 
-const char D_800BF8E8[] = "@?\??This latest cow bashing has turned his brain to worm-mush!";
+const char str_this_latest_cow_bashing_has[] = "@?\??This latest cow bashing has turned his brain to worm-mush!";
 
-const char D_800BF928[] = "@?\??You join us in county hospital, where our hero is in bad shape!";
+const char str_you_join_us_in_county_hospital[] = "@?\??You join us in county hospital, where our hero is in bad shape!";
 
-const char D_800BF96C[] = "more marble.";
+const char str_more_marble[] = "more marble.";
 
-const char D_800BF97C[] = "more marble to raise iq.";
+const char str_more_marble_to_raise_iq[] = "more marble to raise iq.";
 
-const char D_800BF998[] = "find";
+const char str_find[] = "find";
 
-const char D_800BF9A0[] = "yes - I WANT TO LEAVE";
+const char str_yes_i_want_to_leave[] = "yes - I WANT TO LEAVE";
 
-const char D_800BF9B8[] = "no - LET ME KEEP PLAYING I WANT MORE MARBLES";
+const char str_no_let_me_keep_playing_i_want[] = "no - LET ME KEEP PLAYING I WANT MORE MARBLES";
 
-const char D_800BF9E8[] = "are you @f33sure@ff0 you want to leave?";
+const char str_are_you_f33sure_ff0_you_want_to[] = "are you @f33sure@ff0 you want to leave?";
 
-const char D_800BFA10[] = "Test Assistance by Gearhead Studios";
+const char str_test_assistance_by_gearhead[] = "Test Assistance by Gearhead Studios";
 
-const char D_800BFA34[] = "Rockstar Production Team";
+const char str_rockstar_production_team[] = "Rockstar Production Team";
 
-const char D_800BFA50[] = "Interplay Production Team";
+const char str_interplay_production_team[] = "Interplay Production Team";
 
-const char D_800BFA6C[] = "Other Groovy People";
+const char str_other_groovy_people[] = "Other Groovy People";
 
-const char D_800BFA80[] = "Paid to like the game";
+const char str_paid_to_like_the_game[] = "Paid to like the game";
 
-const char D_800BFA98[] = "Maternal Influence";
+const char str_maternal_influence[] = "Maternal Influence";
 
-const char D_800BFAAC[] = "VIS Toffs";
+const char str_vis_toffs[] = "VIS Toffs";
 
-const char D_800BFAB8[] = "Minions of Darkness";
+const char str_minions_of_darkness[] = "Minions of Darkness";
 
-const char D_800BFACC[] = "Executive of Fear";
+const char str_executive_of_fear[] = "Executive of Fear";
 
-const char D_800BFAE0[] = "Glamour Boys";
+const char str_glamour_boys[] = "Glamour Boys";
 
-const char D_800BFAF0[] = "Mr Fix its";
+const char str_mr_fix_its[] = "Mr Fix its";
 
-const char D_800BFAFC[] = "Crash test dummies";
+const char str_crash_test_dummies[] = "Crash test dummies";
 
-const char D_800BFB10[] = "Throat Talent";
+const char str_throat_talent[] = "Throat Talent";
 
-const char D_800BFB20[] = "Extra Strings and things";
+const char str_extra_strings_and_things[] = "Extra Strings and things";
 
-const char D_800BFB3C[] = "Groovy Tunes";
+const char str_groovy_tunes[] = "Groovy Tunes";
 
-const char D_800BFB4C[] = "Crashes, bangs, whoops and tweeps";
+const char str_crashes_bangs_whoops_and_tweeps[] = "Crashes, bangs, whoops and tweeps";
 
-const char D_800BFB70[] = "Crazy Ideas, sticky tape and elastic bands";
+const char str_crazy_ideas_sticky_tape_and[] = "Crazy Ideas, sticky tape and elastic bands";
 
-const char D_800BFB9C[] = "weirdo pictures";
+const char str_weirdo_pictures[] = "weirdo pictures";
 
-const char D_800BFBAC[] = "codey nonsense";
+const char str_codey_nonsense[] = "codey nonsense";
 
-const char D_800BFBBC[] = "chicken wrangler";
+const char str_chicken_wrangler[] = "chicken wrangler";
 
-const char D_800BFBD0[] = "head farmer";
+const char str_head_farmer[] = "head farmer";
 
-const char D_800BFBDC[] = "jibber";
+const char str_jibber[] = "jibber";
 
-const char D_800BFBE4[] = "earthworm jim 3d";
+const char str_earthworm_jim_3d[] = "earthworm jim 3d";
 
-const char D_800BFBF8[] = "all marbles found!";
+const char str_all_marbles_found[] = "all marbles found!";
 
-const char D_800BFC0C[] = "game over";
+const char str_game_over[] = "game over";
 
-const char D_800BFC18[] = "more udder in jibber";
+const char str_more_udder_in_jibber[] = "more udder in jibber";
 
-const char D_800BFC30[] = "more udder";
+const char str_more_udder[] = "more udder";
 
-const char D_800BFC3C[] = "save and quit?";
+const char str_save_and_quit[] = "save and quit?";
 
-const char D_800BFC4C[] = "you are as smart as...";
+const char str_you_are_as_smart_as[] = "you are as smart as...";
 
-const char D_800BFC64[] = "you're as smart as...";
+const char str_you_re_as_smart_as[] = "you're as smart as...";
 
-const char D_800BFC7C[] = "more udders in jibber";
+const char str_more_udders_in_jibber[] = "more udders in jibber";
 
-const char D_800BFC94[] = "more udders";
+const char str_more_udders[] = "more udders";
 
-const char D_800BFCA0[] = "You need to collect";
+const char str_you_need_to_collect[] = "You need to collect";
 
-const char D_800BFCB4[] = "more marbles.";
+const char str_more_marbles[] = "more marbles.";
 
-const char D_800BFCC4[] = "\nthis door will not open.\n\nGo find ";
+const char str_this_door_will_not_open_go_find[] = "\nthis door will not open.\n\nGo find ";
 
-const char D_800BFCE8[] = "Until you're as clever as\n";
+const char str_until_you_re_as_clever_as[] = "Until you're as clever as\n";
 
-const char D_800BFD04[] = "You have reached IQ level: ";
+const char str_you_have_reached_iq_level[] = "You have reached IQ level: ";
 
-const char D_800BFD20[] = "You're as smart as ";
+const char str_you_re_as_smart_as_2[] = "You're as smart as ";
 
-const char D_800BFD34[] = "a smart superhero!";
+const char str_a_smart_superhero[] = "a smart superhero!";
 
-const char D_800BFD48[] = "you'll ever be!";
+const char str_you_ll_ever_be[] = "you'll ever be!";
 
-const char D_800BFD58[] = "a shiny button";
+const char str_a_shiny_button[] = "a shiny button";
 
-const char D_800BFD68[] = "flossing";
+const char str_flossing[] = "flossing";
 
-const char D_800BFD74[] = "sher's plastic sturgeon";
+const char str_sher_s_plastic_sturgeon[] = "sher's plastic sturgeon";
 
-const char D_800BFD8C[] = "a fur-covered trout";
+const char str_a_fur_covered_trout[] = "a fur-covered trout";
 
-const char D_800BFDA0[] = "your cousin billy";
+const char str_your_cousin_billy[] = "your cousin billy";
 
-const char D_800BFDB4[] = "nut-log";
+const char str_nut_log[] = "nut-log";
 
-const char D_800BFDBC[] = "my pet hamster";
+const char str_my_pet_hamster[] = "my pet hamster";
 
-const char D_800BFDCC[] = "a chat-show host";
+const char str_a_chat_show_host[] = "a chat-show host";
 
-const char D_800BFDE0[] = "a spleen";
+const char str_a_spleen[] = "a spleen";
 
-const char D_800BFDEC[] = "goat's spleen";
+const char str_goat_s_spleen[] = "goat's spleen";
 
-const char D_800BFDFC[] = "gorgonzola";
+const char str_gorgonzola[] = "gorgonzola";
 
-const char D_800BFE08[] = "most accountants";
+const char str_most_accountants[] = "most accountants";
 
 const char D_800BFE1C[] = ", ";
 
-const char D_800BFE20[] = "a waffle";
+const char str_a_waffle[] = "a waffle";
 
-const char D_800BFE2C[] = "pond-scum";
+const char str_pond_scum[] = "pond-scum";
 
-const char D_800BFE38[] = "spoon!";
+const char str_spoon[] = "spoon!";
 
-const char D_800BFE40[] = "marble record broken!";
+const char str_marble_record_broken[] = "marble record broken!";
 
 const char D_800BFE58[] = "iq";
 
-const char D_800BFE5C[] = "cracker";
+const char str_cracker[] = "cracker";
 
-const char D_800BFE64[] = "empty";
+const char str_empty[] = "empty";
 
-const char D_800BFE6C[] = "fish %d";
+const char str_fish[] = "fish %d";
 
-const char D_800BFE74[] = "game %d";
+const char str_game[] = "game %d";
 
-const char D_800BFE7C[] = "drop dead";
+const char str_drop_dead[] = "drop dead";
 
-const char D_800BFE88[] = "pick a game";
+const char str_pick_a_game[] = "pick a game";
 
-const char D_800BFE94[] = "spoon...";
+const char str_spoon_2[] = "spoon...";
 
-const char D_800BFEA0[] = "more...";
+const char str_more[] = "more...";
 
-const char D_800BFEA8[] = "elderberry";
+const char str_elderberry[] = "elderberry";
 
-const char D_800BFEB4[] = "press a to continue";
+const char str_press_a_to_continue[] = "press a to continue";
 
-const char D_800BFEC8[] = "picasso";
+const char str_picasso[] = "picasso";
 
-const char D_800BFED0[] = "footsteps";
+const char str_footsteps[] = "footsteps";
 
-const char D_800BFEDC[] = "shiny";
+const char str_shiny[] = "shiny";
 
-const char D_800BFEE4[] = "marbles";
+const char str_marbles[] = "marbles";
 
 const char D_800BFEEC[] = "%d of %d";
 
-const char D_800BFEF8[] = "fire-baby";
+const char str_fire_baby[] = "fire-baby";
 
-const char D_800BFF04[] = "udders";
+const char str_udders[] = "udders";
 
-const char D_800BFF0C[] = "blip";
+const char str_blip[] = "blip";
 
-const char D_800BFF14[] = "game progress";
+const char str_game_progress[] = "game progress";
 
-const char D_800BFF24[] = "off";
+const char str_off[] = "off";
 
 const char D_800BFF28[] = "on";
 
-const char D_800BFF2C[] = "ouch";
+const char str_ouch[] = "ouch";
 
-const char D_800BFF34[] = "smell";
+const char str_smell[] = "smell";
 
-const char D_800BFF3C[] = "loon";
+const char str_loon[] = "loon";
 
-const char D_800BFF44[] = "tunes";
+const char str_tunes[] = "tunes";
 
-const char D_800BFF4C[] = "plink";
+const char str_plink[] = "plink";
 
-const char D_800BFF54[] = "stuff";
+const char str_stuff[] = "stuff";
 
-const char D_800BFF5C[] = "gobble-gobble";
+const char str_gobble_gobble[] = "gobble-gobble";
 
-const char D_800BFF6C[] = "other random stuff";
+const char str_other_random_stuff[] = "other random stuff";
 
-const char D_800BFF80[] = "pleasure";
+const char str_pleasure[] = "pleasure";
 
-const char D_800BFF8C[] = "how am i doing, doc?";
+const char str_how_am_i_doing_doc[] = "how am i doing, doc?";
 
 const char D_800BFFA4[] = " 1 ";
 
-const char D_800BFFA8[] = "yes yes yes";
+const char str_yes_yes_yes[] = "yes yes yes";
 
 const char D_800BFFB4[] = " 0 ";
 
-const char D_800BFFB8[] = "no dont go";
+const char str_no_dont_go[] = "no dont go";
 
-const char D_800BFFC4[] = "batter";
+const char str_batter[] = "batter";
 
-const char D_800BFFCC[] = "really quit?";
+const char str_really_quit[] = "really quit?";
 
-const char D_800BFFDC[] = "brian";
+const char str_brian[] = "brian";
 
-const char D_800BFFE4[] = "i want to end it all";
+const char str_i_want_to_end_it_all[] = "i want to end it all";
 
 const u32 D_800BFFFC[] = { 0x62726169 };
 
 const char D_800C0000[] = "n";
 
-const char D_800C0004[] = "save and goto brain";
+const char str_save_and_goto_brain[] = "save and goto brain";
 
-const char D_800C0018[] = "return";
+const char str_return[] = "return";
 
-const char D_800C0020[] = "italian";
+const char str_italian[] = "italian";
 
-const char D_800C0028[] = "spanish";
+const char str_spanish[] = "spanish";
 
-const char D_800C0030[] = "german";
+const char str_german[] = "german";
 
-const char D_800C0038[] = "french";
+const char str_french[] = "french";
 
-const char D_800C0040[] = "ooops! let me go back!";
+const char str_ooops_let_me_go_back[] = "ooops! let me go back!";
 
 const u32 D_800C0058[] = { 0x00000000 };

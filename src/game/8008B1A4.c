@@ -227,13 +227,13 @@ extern u32 gHeapEnd;
 extern s32 gActiveHeap;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
-extern u8 D_800AF20D;
+extern u8 gHeapLocked;
 extern void *D_800AF210[];
 extern s32 D_800AF2EC;
 extern M2C_UNK D_800B6E50;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
-extern M2C_UNK D_800C399C;
+extern M2C_UNK str_out_of_memory_on_heap;
 extern u32 D_800CB180;
 extern u32 D_800CB184;
 extern s32 D_800CB190;
@@ -247,14 +247,14 @@ extern u16 D_800CB1BE;
 extern s32 gSndNextHandle;
 extern s32 gSndRandomSeed;
 extern void *gSndCurBank;
-extern void *D_800CB1CC;
+extern void *gSndBank;
 extern s32 D_800CB1D0;
 extern s32 D_800CB1D4;
 extern void *gSndSeqTable;
 extern void *D_800CB1DC;
-extern M2C_UNK (*D_800CB1E0)(s32, u8);
-extern s32 D_800CB1E4;
-extern s32 D_800CB1E8;
+extern M2C_UNK (*gSndCallback)(s32, u8);
+extern s32 gSndCmdRead;
+extern s32 gSndCmdWrite;
 extern s32 D_800CB1EC;
 extern s32 *D_800CB1F0;
 extern u32 D_800D27A4;
@@ -304,7 +304,7 @@ void snd_init(s32 *c) {
     gSfxVoices = (s8 *)gSndVoices + 0x4F0;
     snd_cmdq_init(c[9]);
     gSndCurBank = NULL;
-    D_800CB1CC = NULL;
+    gSndBank = NULL;
     if (c[6] != 0 && c[7] != 0) {
         ((void (*)(s32, s32))snd_load_bank)(c[6], c[7]);
     }
@@ -313,7 +313,7 @@ void snd_init(s32 *c) {
     if (c[8] != 0) {
         snd_set_seq_table((void *)c[8]);
     }
-    D_800CB1E0 = NULL;
+    gSndCallback = NULL;
     D_800CB1D4 = 2;
     amCreateAudioMgr(c, gSndTickRate, 2);
     snd_set_master_volume(3, 0x7FFF);
@@ -737,8 +737,8 @@ s32 snd_set_channel_param(s32 id, s32 v) {
 
 void snd_load_bank(void *arg0) {
     snd_bank_relocate();
-    if (D_800CB1CC == NULL) {
-        D_800CB1CC = arg0;
+    if (gSndBank == NULL) {
+        gSndBank = arg0;
     }
 }
 
@@ -751,12 +751,12 @@ inline void *snd_get_seq_bank(void *arg0) {
 
 inline void snd_get_bank(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
-        D_800CB1CC = arg0;
+        gSndBank = arg0;
     }
 }
 
 inline void *snd_bank_loaded(void) {
-    return D_800CB1CC;
+    return gSndBank;
 }
 
 inline s32 snd_find_channel(s32 id) {
@@ -923,7 +923,7 @@ inline s32 snd_channel_set_pitch(s32 id) {
 }
 
 inline void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
-    D_800CB1E0 = arg0;
+    gSndCallback = arg0;
 }
 
 void snd_cmdq_init(s32 arg0) {
@@ -937,8 +937,8 @@ void snd_cmdq_init(s32 arg0) {
     }
     D_800CB1F0 = amMalloc(var_s0 * 8);
     D_800CB1EC = var_s0;
-    D_800CB1E8 = 0;
-    D_800CB1E4 = 0;
+    gSndCmdWrite = 0;
+    gSndCmdRead = 0;
 }
 
 void snd_cmd_process(void *arg0) {
@@ -961,12 +961,12 @@ void snd_cmd_process(void *arg0) {
 s32 snd_cmdq_push(s8 *arg0) {
     s32 next;
 
-    next = (D_800CB1E8 + 1) % D_800CB1EC;
-    if (next == D_800CB1E4) {
+    next = (gSndCmdWrite + 1) % D_800CB1EC;
+    if (next == gSndCmdRead) {
         return 0;
     }
-    memmove((u8 *)D_800CB1F0 + D_800CB1E8 * 8, arg0, 8);
-    D_800CB1E8 = next;
+    memmove((u8 *)D_800CB1F0 + gSndCmdWrite * 8, arg0, 8);
+    gSndCmdWrite = next;
     return 1;
 }
 
@@ -976,10 +976,10 @@ s32 snd_update(void) {
     u8 *o;
     s32 i;
     f32 p;
-    while (D_800CB1E4 != D_800CB1E8) {
-        snd_cmd_process((u8 *)D_800CB1F0 + D_800CB1E4 * 8);
-        if (++D_800CB1E4 == D_800CB1EC) {
-            D_800CB1E4 = 0;
+    while (gSndCmdRead != gSndCmdWrite) {
+        snd_cmd_process((u8 *)D_800CB1F0 + gSndCmdRead * 8);
+        if (++gSndCmdRead == D_800CB1EC) {
+            gSndCmdRead = 0;
         }
     }
 
@@ -1750,7 +1750,7 @@ u8 *p;
   b = gSndCurBank;
   if (b == 0)
   {
-    b = D_800CB1CC;
+    b = gSndBank;
   }
   ch->x7C = b;
   ch->xC9 = keep;
@@ -2437,8 +2437,8 @@ u8 *seqop_callback(s32 *ch, u8 *cmd) {
     if (v & 0x80) {
         v = ((v & 0x7F) << 8) | *cmd++;
     }
-    if ((ch[0] & 3) == 2 && D_800CB1E0 != NULL) {
-        D_800CB1E0(ch[0x11], a);
+    if ((ch[0] & 3) == 2 && gSndCallback != NULL) {
+        gSndCallback(ch[0x11], a);
     }
     return cmd;
 }

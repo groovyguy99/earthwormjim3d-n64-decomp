@@ -98,7 +98,7 @@ typedef struct {
 extern u16 viRetraceCounter;
 extern u32 D_800D8F7C;
 extern u32 __osBaseCounter;
-extern u64 D_800E0180;
+extern u64 __osCurrentTime;
 extern VmCtx *__osViGetCurrentContext(void);
 extern void __osViSwapContext(void);
 extern void __osTimerInterrupt(void);
@@ -136,13 +136,13 @@ void viMgrMain(void *arg) {
                 D_800D8F7C++;
                 if (first) {
                     count = osGetCount();
-                    D_800E0180 = count;
+                    __osCurrentTime = count;
                     first = 0;
                 }
                 count = __osBaseCounter;
                 __osBaseCounter = osGetCount();
                 count = __osBaseCounter - count;
-                D_800E0180 = D_800E0180 + count;
+                __osCurrentTime = __osCurrentTime + count;
                 break;
             case 14:
                 __osTimerInterrupt();

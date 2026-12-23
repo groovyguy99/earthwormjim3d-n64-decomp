@@ -1,153 +1,153 @@
 #include "common.h"
 
-extern u8 D_800BF534[];
-extern u8 D_800BF524[];
-extern u8 D_800BF518[];
-extern u8 D_800BF504[];
-extern u8 D_800BF4E8[];
-extern u8 D_800BF4D8[];
-extern u8 D_800BF4BC[];
-extern u8 D_800BF4A8[];
-extern u8 D_800BF498[];
-extern u8 D_800BF484[];
-extern u8 D_800BF470[];
-extern u8 D_800BF460[];
-extern u8 D_800BF450[];
-extern u8 D_800BF444[];
-extern u8 D_800BF434[];
-extern u8 D_800BF428[];
-extern u8 D_800BF420[];
-extern u8 D_800BF414[];
-extern u8 D_800BF404[];
-extern u8 D_800BF3F0[];
-extern u8 D_800BF3D4[];
-extern u8 D_800BF3C8[];
-extern u8 D_800BF3BC[];
-extern u8 D_800BF3A0[];
-extern u8 D_800BF390[];
-extern u8 D_800BF380[];
-extern u8 D_800BF374[];
-extern u8 D_800BF364[];
-extern u8 D_800BF354[];
-extern u8 D_800BF338[];
-extern u8 D_800BF324[];
-extern u8 D_800BF314[];
-extern u8 D_800BF308[];
-extern u8 D_800BF2EC[];
-extern u8 D_800BF2DC[];
-extern u8 D_800BF2CC[];
-extern u8 D_800BF2C0[];
-extern u8 D_800BF2B0[];
-extern u8 D_800BF294[];
-extern u8 D_800BF288[];
-extern u8 D_800BF27C[];
-extern u8 D_800BF264[];
-extern u8 D_800BF258[];
-extern u8 D_800BF240[];
-extern u8 D_800BF230[];
-extern u8 D_800BF220[];
-extern u8 D_800BF210[];
-extern u8 D_800BF1F0[];
-extern u8 D_800BF1E4[];
-extern u8 D_800BF1D4[];
-extern u8 D_800BF1C4[];
-extern u8 D_800BF1B8[];
-extern u8 D_800BF1A8[];
-extern u8 D_800BF198[];
-extern u8 D_800BF188[];
-extern u8 D_800BF178[];
-extern u8 D_800BF16C[];
-extern u8 D_800BF160[];
-extern u8 D_800BF150[];
-extern u8 D_800BF140[];
-extern u8 D_800BF130[];
-extern u8 D_800BF120[];
-extern u8 D_800BF110[];
-extern u8 D_800BF100[];
-extern u8 D_800BF0EC[];
-extern u8 D_800BF0E0[];
-extern u8 D_800BF0D0[];
-extern u8 D_800BF0B8[];
-extern u8 D_800BF0A4[];
-extern u8 D_800BF088[];
-extern u8 D_800BF078[];
-extern u8 D_800BF060[];
-extern u8 D_800BF050[];
-extern u8 D_800BF044[];
-extern u8 D_800BF038[];
-extern u8 D_800BF02C[];
-extern u8 D_800BF01C[];
-extern u8 D_800BF00C[];
-extern u8 D_800BF000[];
-extern u8 D_800BEFF4[];
-extern u8 D_800BEFE4[];
-extern u8 D_800BEFD4[];
-extern u8 D_800BEFC8[];
-extern u8 D_800BEFC0[];
-extern u8 D_800BEFB8[];
-extern u8 D_800BEFB4[];
-extern u8 D_800BEFA4[];
-extern u8 D_800BEF90[];
-extern u8 D_800BEF84[];
-extern u8 D_800BEF70[];
-extern u8 D_800BEF5C[];
-extern u8 D_800BEF4C[];
-extern u8 D_800BEF3C[];
-extern u8 D_800BEF34[];
-extern u8 D_800BEF28[];
-extern u8 D_800BEF1C[];
-extern u8 D_800BEF0C[];
-extern u8 D_800BEEFC[];
-extern u8 D_800BEEF0[];
-extern u8 D_800BEEE0[];
-extern u8 D_800BEED0[];
-extern u8 D_800BEEC0[];
-extern u8 D_800BEEB0[];
-extern u8 D_800BEEA4[];
-extern u8 D_800BEE94[];
-extern u8 D_800BEE80[];
-extern u8 D_800BEE74[];
-extern u8 D_800BEE68[];
-extern u8 D_800BEE54[];
-extern u8 D_800BEE40[];
-extern u8 D_800BEE34[];
-extern u8 D_800BEE28[];
-extern u8 D_800BEE18[];
-extern u8 D_800BEE08[];
-extern u8 D_800BEDF8[];
-extern u8 D_800BEDEC[];
-extern u8 D_800BEDE0[];
-extern u8 D_800BEDD4[];
-extern u8 D_800BEDC4[];
-extern u8 D_800BEDA8[];
-extern u8 D_800BEDA0[];
+extern u8 str_kirk_ewing[];
+extern u8 str_robbie_graham[];
+extern u8 str_lead_beard[];
+extern u8 str_dr_jonny_dobson[];
+extern u8 str_consultante_de_la_france[];
+extern u8 str_chris_mullender[];
+extern u8 str_consultant_heart_specialist[];
+extern u8 str_dr_richard_reavy[];
+extern u8 str_waldo_docherty[];
+extern u8 str_dr_kenny_mitchell[];
+extern u8 str_graham_templeton[];
+extern u8 str_dr_gary_ushaw[];
+extern u8 str_lead_northener[];
+extern u8 str_paul_munro[];
+extern u8 str_made_worm_move[];
+extern u8 str_mike_jones[];
+extern u8 str_pencils[];
+extern u8 str_dave_hill[];
+extern u8 str_leanne_adams[];
+extern u8 str_mark_lard_estell[];
+extern u8 str_steve_the_janitor_ianetta[];
+extern u8 str_jim_mcleish[];
+extern u8 str_brian_smith[];
+extern u8 str_chief_crustacean_wrangler[];
+extern u8 str_chris_darling[];
+extern u8 str_lead_anxiety[];
+extern u8 str_peter_shea[];
+extern u8 str_hayden_duvall[];
+extern u8 str_ralph_fulton[];
+extern u8 str_stephen_kit_kat_hewitt[];
+extern u8 str_eric_spod_holmes[];
+extern u8 str_brian_roberts[];
+extern u8 str_dave_savage[];
+extern u8 str_michael_bomber_traquair[];
+extern u8 str_pump_meister[];
+extern u8 str_stewart_clark[];
+extern u8 str_lee_banyard[];
+extern u8 str_allan_mcglone[];
+extern u8 str_ged_grimes_jack_s_hoose[];
+extern u8 str_accordion[];
+extern u8 str_john_huband[];
+extern u8 str_guitar_mandolin_dobro[];
+extern u8 str_chris_marra[];
+extern u8 str_guitar_vocoder_vocal[];
+extern u8 str_gregor_philp[];
+extern u8 str_trumpet_solos[];
+extern u8 str_ryan_quigley[];
+extern u8 str_dan_the_worm_castellanetta[];
+extern u8 str_eric_meyers[];
+extern u8 str_ronnie_golden[];
+extern u8 str_norman_mccallum[];
+extern u8 str_lead_heid[];
+extern u8 str_roland_smalley[];
+extern u8 str_matthew_bett[];
+extern u8 str_martin_connor[];
+extern u8 str_malcolm_fraser[];
+extern u8 str_chris_peck[];
+extern u8 str_craig_smith[];
+extern u8 str_philip_stephens[];
+extern u8 str_brian_cotter[];
+extern u8 str_jonathan_crilly[];
+extern u8 str_freek_leemhuis[];
+extern u8 str_david_keningale[];
+extern u8 str_neil_pollock[];
+extern u8 str_scott_s_m_maxwell[];
+extern u8 str_dave_lee[];
+extern u8 str_russell_murray[];
+extern u8 str_chief_executive_officer[];
+extern u8 str_chris_van_der_kuyl[];
+extern u8 str_chief_operations_officer[];
+extern u8 str_peter_baillie[];
+extern u8 str_chief_financial_officer[];
+extern u8 str_tony_robison[];
+extern u8 str_vp_software[];
+extern u8 str_paddy_burns[];
+extern u8 str_vp_creative[];
+extern u8 str_vp_development[];
+extern u8 str_scott_maxwell[];
+extern u8 str_head_of_art[];
+extern u8 str_jamie_bryan[];
+extern u8 str_head_of_audio[];
+extern u8 str_office_manager[];
+extern u8 str_roni_percy[];
+extern u8 str_marjacq[];
+extern u8 str_bastion[];
+extern u8 str_tvi[];
+extern u8 str_tony_bickley[];
+extern u8 str_pauline_boniface[];
+extern u8 str_nick_dey[];
+extern u8 str_alasdair_macauley[];
+extern u8 str_dunfermline_high[];
+extern u8 str_vikki_mccluskey[];
+extern u8 str_louise_baillie[];
+extern u8 str_chink[];
+extern u8 str_brian_gomez[];
+extern u8 str_brian_fargo[];
+extern u8 str_peter_bilotta[];
+extern u8 str_www_vis_plc_com[];
+extern u8 str_v_p_of_p_d[];
+extern u8 str_trish_wright[];
+extern u8 str_senior_producer[];
+extern u8 str_matt_findley[];
+extern u8 str_art_director[];
+extern u8 str_rob_nesler[];
+extern u8 str_diarmid_clarke[];
+extern u8 str_assistant_producer[];
+extern u8 str_nana_penemo[];
+extern u8 str_sam_houser[];
+extern u8 str_jeronimo_barrera[];
+extern u8 str_david_nottingham[];
+extern u8 str_kevin_gill[];
+extern u8 str_jamie_king[];
+extern u8 str_jennifer_kolbe[];
+extern u8 str_director_of_qa[];
+extern u8 str_scott_d_shust[];
+extern u8 str_layne_burd[];
+extern u8 str_rich_lewis[];
+extern u8 str_aaron_rigby[];
+extern u8 str_carolyn_wahl[];
+extern u8 str_presented_in_worm_o_rama[];
+extern u8 str_end[];
 extern u8 D_800C0058[];
-extern u8 D_800C0040[];
-extern u8 D_800C0038[];
-extern u8 D_800C0030[];
-extern u8 D_800C0028[];
-extern u8 D_800C0020[];
-extern u8 D_800C0018[];
-extern u8 D_800C0004[];
+extern u8 str_ooops_let_me_go_back[];
+extern u8 str_french[];
+extern u8 str_german[];
+extern u8 str_spanish[];
+extern u8 str_italian[];
+extern u8 str_return[];
+extern u8 str_save_and_goto_brain[];
 extern u8 D_800BFFFC[];
-extern u8 D_800BFFE4[];
-extern u8 D_800BFFDC[];
-extern u8 D_800BFFCC[];
-extern u8 D_800BFFC4[];
-extern u8 D_800BFFB8[];
+extern u8 str_i_want_to_end_it_all[];
+extern u8 str_brian[];
+extern u8 str_really_quit[];
+extern u8 str_batter[];
+extern u8 str_no_dont_go[];
 extern u8 D_800BFFB4[];
-extern u8 D_800BFFA8[];
+extern u8 str_yes_yes_yes[];
 extern u8 D_800BFFA4[];
-extern u8 D_800BFF8C[];
-extern u8 D_800BFF80[];
-extern u8 D_800BFF6C[];
-extern u8 D_800BFF5C[];
-extern u8 D_800BFF54[];
-extern u8 D_800BFF4C[];
-extern u8 D_800BFF44[];
-extern u8 D_800BFF3C[];
-extern u8 D_800BFF34[];
-extern u8 D_800BFF2C[];
+extern u8 str_how_am_i_doing_doc[];
+extern u8 str_pleasure[];
+extern u8 str_other_random_stuff[];
+extern u8 str_gobble_gobble[];
+extern u8 str_stuff[];
+extern u8 str_plink[];
+extern u8 str_tunes[];
+extern u8 str_loon[];
+extern u8 str_smell[];
+extern u8 str_ouch[];
 
 u32 D_800A5300[] = {
     0x00000000, 0x00000000, 0x00840000, 0x00000000, 0x00870000, 0xC21D3333, 0x008C0000, 0xC21D3333,
@@ -191,115 +191,115 @@ s16 D_800A55B6 = 52;
 
 u32 D_800A55B8[] = {
     0x00000000, 0x3F4CCCCD, 0x001E0035, 0x00000000,
-    0x3F19999A, 0x00280000, (u32)D_800BF534, 0x3F4CCCCD,
+    0x3F19999A, 0x00280000, (u32)str_kirk_ewing, 0x3F4CCCCD,
     0x001E0036, 0x00000000, 0x3F19999A, 0x003C0000,
-    (u32)D_800BF524, 0x3F4CCCCD, 0x001E0037, 0x00000000,
-    0x3F333333, 0x00190000, (u32)D_800BF518, 0x3F19999A,
-    0x00280000, (u32)D_800BF504, 0x3F333333, 0x00280000,
-    (u32)D_800BF4E8, 0x3F19999A, 0x00280000, (u32)D_800BF4D8,
-    0x3F333333, 0x00280000, (u32)D_800BF4BC, 0x3F19999A,
-    0x00280000, (u32)D_800BF4A8, 0x3F19999A, 0x00140000,
-    (u32)D_800BF498, 0x3F19999A, 0x00140000, (u32)D_800BF484,
-    0x3F19999A, 0x00140000, (u32)D_800BF470, 0x3F19999A,
-    0x003C0000, (u32)D_800BF460, 0x3F4CCCCD, 0x001E0038,
-    0x00000000, 0x3F333333, 0x00190000, (u32)D_800BF450,
-    0x3F19999A, 0x00280000, (u32)D_800BF444, 0x3F333333,
-    0x00190000, (u32)D_800BF434, 0x3F19999A, 0x00280000,
-    (u32)D_800BF428, 0x3F333333, 0x00190000, (u32)D_800BF420,
-    0x3F19999A, 0x00280000, (u32)D_800BF414, 0x3F19999A,
-    0x00140000, (u32)D_800BF404, 0x3F19999A, 0x00140000,
-    (u32)D_800BF3F0, 0x3F19999A, 0x00280000, (u32)D_800BF3D4,
-    0x3F19999A, 0x00140000, (u32)D_800BF3C8, 0x3F19999A,
-    0x00280000, (u32)D_800BF3BC, 0x3F333333, 0x00280000,
-    (u32)D_800BF3A0, 0x3F19999A, 0x003C0000, (u32)D_800BF390,
+    (u32)str_robbie_graham, 0x3F4CCCCD, 0x001E0037, 0x00000000,
+    0x3F333333, 0x00190000, (u32)str_lead_beard, 0x3F19999A,
+    0x00280000, (u32)str_dr_jonny_dobson, 0x3F333333, 0x00280000,
+    (u32)str_consultante_de_la_france, 0x3F19999A, 0x00280000, (u32)str_chris_mullender,
+    0x3F333333, 0x00280000, (u32)str_consultant_heart_specialist, 0x3F19999A,
+    0x00280000, (u32)str_dr_richard_reavy, 0x3F19999A, 0x00140000,
+    (u32)str_waldo_docherty, 0x3F19999A, 0x00140000, (u32)str_dr_kenny_mitchell,
+    0x3F19999A, 0x00140000, (u32)str_graham_templeton, 0x3F19999A,
+    0x003C0000, (u32)str_dr_gary_ushaw, 0x3F4CCCCD, 0x001E0038,
+    0x00000000, 0x3F333333, 0x00190000, (u32)str_lead_northener,
+    0x3F19999A, 0x00280000, (u32)str_paul_munro, 0x3F333333,
+    0x00190000, (u32)str_made_worm_move, 0x3F19999A, 0x00280000,
+    (u32)str_mike_jones, 0x3F333333, 0x00190000, (u32)str_pencils,
+    0x3F19999A, 0x00280000, (u32)str_dave_hill, 0x3F19999A,
+    0x00140000, (u32)str_leanne_adams, 0x3F19999A, 0x00140000,
+    (u32)str_mark_lard_estell, 0x3F19999A, 0x00280000, (u32)str_steve_the_janitor_ianetta,
+    0x3F19999A, 0x00140000, (u32)str_jim_mcleish, 0x3F19999A,
+    0x00280000, (u32)str_brian_smith, 0x3F333333, 0x00280000,
+    (u32)str_chief_crustacean_wrangler, 0x3F19999A, 0x003C0000, (u32)str_chris_darling,
     0x3F333333, 0x003C0039, 0x00000000, 0x3F333333,
-    0x00190000, (u32)D_800BF380, 0x3F19999A, 0x00280000,
-    (u32)D_800BF374, 0x3F19999A, 0x00140000, (u32)D_800BF364,
-    0x3F19999A, 0x00140000, (u32)D_800BF354, 0x3F19999A,
-    0x00140000, (u32)D_800BF338, 0x3F19999A, 0x00140000,
-    (u32)D_800BF324, 0x3F19999A, 0x00140000, (u32)D_800BF314,
-    0x3F19999A, 0x00140000, (u32)D_800BF308, 0x3F19999A,
-    0x003C0000, (u32)D_800BF2EC, 0x3F4CCCCD, 0x0032003A,
-    0x00000000, 0x3F333333, 0x00190000, (u32)D_800BF2DC,
-    0x3F19999A, 0x00280000, (u32)D_800BF2CC, 0x3F19999A,
-    0x00140000, (u32)D_800BF2C0, 0x3F19999A, 0x003C0000,
-    (u32)D_800BF2B0, 0x3F4CCCCD, 0x001E003B, 0x00000000,
-    0x3F19999A, 0x003C0000, (u32)D_800BF294, 0x3F4CCCCD,
+    0x00190000, (u32)str_lead_anxiety, 0x3F19999A, 0x00280000,
+    (u32)str_peter_shea, 0x3F19999A, 0x00140000, (u32)str_hayden_duvall,
+    0x3F19999A, 0x00140000, (u32)str_ralph_fulton, 0x3F19999A,
+    0x00140000, (u32)str_stephen_kit_kat_hewitt, 0x3F19999A, 0x00140000,
+    (u32)str_eric_spod_holmes, 0x3F19999A, 0x00140000, (u32)str_brian_roberts,
+    0x3F19999A, 0x00140000, (u32)str_dave_savage, 0x3F19999A,
+    0x003C0000, (u32)str_michael_bomber_traquair, 0x3F4CCCCD, 0x0032003A,
+    0x00000000, 0x3F333333, 0x00190000, (u32)str_pump_meister,
+    0x3F19999A, 0x00280000, (u32)str_stewart_clark, 0x3F19999A,
+    0x00140000, (u32)str_lee_banyard, 0x3F19999A, 0x003C0000,
+    (u32)str_allan_mcglone, 0x3F4CCCCD, 0x001E003B, 0x00000000,
+    0x3F19999A, 0x003C0000, (u32)str_ged_grimes_jack_s_hoose, 0x3F4CCCCD,
     0x0032003C, 0x00000000, 0x3F333333, 0x00190000,
-    (u32)D_800BF288, 0x3F19999A, 0x00280000, (u32)D_800BF27C,
-    0x3F333333, 0x00190000, (u32)D_800BF264, 0x3F19999A,
-    0x00280000, (u32)D_800BF258, 0x3F333333, 0x00190000,
-    (u32)D_800BF240, 0x3F19999A, 0x00280000, (u32)D_800BF230,
-    0x3F333333, 0x00190000, (u32)D_800BF220, 0x3F19999A,
-    0x003C0000, (u32)D_800BF210, 0x3F4CCCCD, 0x001E003D,
-    0x00000000, 0x3F19999A, 0x00280000, (u32)D_800BF1F0,
-    0x3F19999A, 0x00140000, (u32)D_800BF1E4, 0x3F19999A,
-    0x00140000, (u32)D_800BF1D4, 0x3F19999A, 0x00140000,
-    (u32)D_800BF1C4, 0x3F19999A, 0x003C0000, (u32)D_800BF2CC,
+    (u32)str_accordion, 0x3F19999A, 0x00280000, (u32)str_john_huband,
+    0x3F333333, 0x00190000, (u32)str_guitar_mandolin_dobro, 0x3F19999A,
+    0x00280000, (u32)str_chris_marra, 0x3F333333, 0x00190000,
+    (u32)str_guitar_vocoder_vocal, 0x3F19999A, 0x00280000, (u32)str_gregor_philp,
+    0x3F333333, 0x00190000, (u32)str_trumpet_solos, 0x3F19999A,
+    0x003C0000, (u32)str_ryan_quigley, 0x3F4CCCCD, 0x001E003D,
+    0x00000000, 0x3F19999A, 0x00280000, (u32)str_dan_the_worm_castellanetta,
+    0x3F19999A, 0x00140000, (u32)str_eric_meyers, 0x3F19999A,
+    0x00140000, (u32)str_ronnie_golden, 0x3F19999A, 0x00140000,
+    (u32)str_norman_mccallum, 0x3F19999A, 0x003C0000, (u32)str_stewart_clark,
     0x3F4CCCCD, 0x001E003E, 0x00000000, 0x3F333333,
-    0x00190000, (u32)D_800BF1B8, 0x3F19999A, 0x00280000,
-    (u32)D_800BF1A8, 0x3F19999A, 0x00140000, (u32)D_800BF198,
-    0x3F19999A, 0x00140000, (u32)D_800BF188, 0x3F19999A,
-    0x00140000, (u32)D_800BF178, 0x3F19999A, 0x00140000,
-    (u32)D_800BF16C, 0x3F19999A, 0x00140000, (u32)D_800BF160,
-    0x3F19999A, 0x003C0000, (u32)D_800BF150, 0x3F4CCCCD,
+    0x00190000, (u32)str_lead_heid, 0x3F19999A, 0x00280000,
+    (u32)str_roland_smalley, 0x3F19999A, 0x00140000, (u32)str_matthew_bett,
+    0x3F19999A, 0x00140000, (u32)str_martin_connor, 0x3F19999A,
+    0x00140000, (u32)str_malcolm_fraser, 0x3F19999A, 0x00140000,
+    (u32)str_chris_peck, 0x3F19999A, 0x00140000, (u32)str_craig_smith,
+    0x3F19999A, 0x003C0000, (u32)str_philip_stephens, 0x3F4CCCCD,
     0x001E003F, 0x00000000, 0x3F19999A, 0x00140000,
-    (u32)D_800BF140, 0x3F19999A, 0x00140000, (u32)D_800BF130,
-    0x3F19999A, 0x003C0000, (u32)D_800BF120, 0x3F4CCCCD,
+    (u32)str_brian_cotter, 0x3F19999A, 0x00140000, (u32)str_jonathan_crilly,
+    0x3F19999A, 0x003C0000, (u32)str_freek_leemhuis, 0x3F4CCCCD,
     0x001E0040, 0x00000000, 0x3F19999A, 0x00140000,
-    (u32)D_800BF110, 0x3F19999A, 0x003C0000, (u32)D_800BF100,
+    (u32)str_david_keningale, 0x3F19999A, 0x003C0000, (u32)str_neil_pollock,
     0x3F4CCCCD, 0x001E0041, 0x00000000, 0x3F19999A,
-    0x003C0000, (u32)D_800BF0EC, 0x3F4CCCCD, 0x001E0042,
-    0x00000000, 0x3F19999A, 0x00140000, (u32)D_800BF0E0,
-    0x3F19999A, 0x003C0000, (u32)D_800BF0D0, 0x3F4CCCCD,
+    0x003C0000, (u32)str_scott_s_m_maxwell, 0x3F4CCCCD, 0x001E0042,
+    0x00000000, 0x3F19999A, 0x00140000, (u32)str_dave_lee,
+    0x3F19999A, 0x003C0000, (u32)str_russell_murray, 0x3F4CCCCD,
     0x001E0043, 0x00000000, 0x3F333333, 0x00280000,
-    (u32)D_800BF0B8, 0x3F19999A, 0x00280000, (u32)D_800BF0A4,
-    0x3F333333, 0x00280000, (u32)D_800BF088, 0x3F19999A,
-    0x00280000, (u32)D_800BF078, 0x3F333333, 0x00280000,
-    (u32)D_800BF060, 0x3F19999A, 0x00280000, (u32)D_800BF050,
-    0x3F333333, 0x00190000, (u32)D_800BF044, 0x3F19999A,
-    0x00280000, (u32)D_800BF038, 0x3F333333, 0x00190000,
-    (u32)D_800BF02C, 0x3F19999A, 0x00280000, (u32)D_800BF534,
-    0x3F333333, 0x00190000, (u32)D_800BF01C, 0x3F19999A,
-    0x00280000, (u32)D_800BF00C, 0x3F333333, 0x00190000,
-    (u32)D_800BF000, 0x3F19999A, 0x00280000, (u32)D_800BEFF4,
-    0x3F333333, 0x00190000, (u32)D_800BEFE4, 0x3F19999A,
-    0x00280000, (u32)D_800BF2CC, 0x3F333333, 0x00190000,
-    (u32)D_800BEFD4, 0x3F19999A, 0x003C0000, (u32)D_800BEFC8,
+    (u32)str_chief_executive_officer, 0x3F19999A, 0x00280000, (u32)str_chris_van_der_kuyl,
+    0x3F333333, 0x00280000, (u32)str_chief_operations_officer, 0x3F19999A,
+    0x00280000, (u32)str_peter_baillie, 0x3F333333, 0x00280000,
+    (u32)str_chief_financial_officer, 0x3F19999A, 0x00280000, (u32)str_tony_robison,
+    0x3F333333, 0x00190000, (u32)str_vp_software, 0x3F19999A,
+    0x00280000, (u32)str_paddy_burns, 0x3F333333, 0x00190000,
+    (u32)str_vp_creative, 0x3F19999A, 0x00280000, (u32)str_kirk_ewing,
+    0x3F333333, 0x00190000, (u32)str_vp_development, 0x3F19999A,
+    0x00280000, (u32)str_scott_maxwell, 0x3F333333, 0x00190000,
+    (u32)str_head_of_art, 0x3F19999A, 0x00280000, (u32)str_jamie_bryan,
+    0x3F333333, 0x00190000, (u32)str_head_of_audio, 0x3F19999A,
+    0x00280000, (u32)str_stewart_clark, 0x3F333333, 0x00190000,
+    (u32)str_office_manager, 0x3F19999A, 0x003C0000, (u32)str_roni_percy,
     0x3F4CCCCD, 0x001E0044, 0x00000000, 0x3F19999A,
-    0x003C0000, (u32)D_800BEFC0, 0x3F4CCCCD, 0x00320045,
-    0x00000000, 0x3F19999A, 0x00140000, (u32)D_800BEFB8,
-    0x3F19999A, 0x003C0000, (u32)D_800BEFB4, 0x3F4CCCCD,
+    0x003C0000, (u32)str_marjacq, 0x3F4CCCCD, 0x00320045,
+    0x00000000, 0x3F19999A, 0x00140000, (u32)str_bastion,
+    0x3F19999A, 0x003C0000, (u32)str_tvi, 0x3F4CCCCD,
     0x001E0046, 0x00000000, 0x3F19999A, 0x00140000,
-    (u32)D_800BEFA4, 0x3F19999A, 0x00140000, (u32)D_800BEF90,
-    0x3F19999A, 0x00140000, (u32)D_800BEF84, 0x3F19999A,
-    0x00140000, (u32)D_800BEF70, 0x3F19999A, 0x00140000,
-    (u32)D_800BEF5C, 0x3F19999A, 0x00140000, (u32)D_800BEF4C,
-    0x3F19999A, 0x00140000, (u32)D_800BEF3C, 0x3F19999A,
-    0x00140000, (u32)D_800BEF34, 0x3F19999A, 0x00140000,
-    (u32)D_800BEF28, 0x3F19999A, 0x00140000, (u32)D_800BEF1C,
-    0x3F19999A, 0x003C0000, (u32)D_800BEF0C, 0x3F4CCCCD,
-    0x003C0000, (u32)D_800BEEFC, 0x3F4CCCCD, 0x00320047,
-    0x00000000, 0x3F333333, 0x00190000, (u32)D_800BEEF0,
-    0x3F19999A, 0x00280000, (u32)D_800BEEE0, 0x3F333333,
-    0x00190000, (u32)D_800BEED0, 0x3F19999A, 0x00280000,
-    (u32)D_800BEEC0, 0x3F333333, 0x00190000, (u32)D_800BEEB0,
-    0x3F19999A, 0x00280000, (u32)D_800BEEA4, 0x3F333333,
-    0x00190000, (u32)D_800BEED0, 0x3F19999A, 0x00280000,
-    (u32)D_800BEE94, 0x3F333333, 0x00190000, (u32)D_800BEE80,
-    0x3F19999A, 0x003C0000, (u32)D_800BEE74, 0x3F4CCCCD,
+    (u32)str_tony_bickley, 0x3F19999A, 0x00140000, (u32)str_pauline_boniface,
+    0x3F19999A, 0x00140000, (u32)str_nick_dey, 0x3F19999A,
+    0x00140000, (u32)str_alasdair_macauley, 0x3F19999A, 0x00140000,
+    (u32)str_dunfermline_high, 0x3F19999A, 0x00140000, (u32)str_vikki_mccluskey,
+    0x3F19999A, 0x00140000, (u32)str_louise_baillie, 0x3F19999A,
+    0x00140000, (u32)str_chink, 0x3F19999A, 0x00140000,
+    (u32)str_brian_gomez, 0x3F19999A, 0x00140000, (u32)str_brian_fargo,
+    0x3F19999A, 0x003C0000, (u32)str_peter_bilotta, 0x3F4CCCCD,
+    0x003C0000, (u32)str_www_vis_plc_com, 0x3F4CCCCD, 0x00320047,
+    0x00000000, 0x3F333333, 0x00190000, (u32)str_v_p_of_p_d,
+    0x3F19999A, 0x00280000, (u32)str_trish_wright, 0x3F333333,
+    0x00190000, (u32)str_senior_producer, 0x3F19999A, 0x00280000,
+    (u32)str_matt_findley, 0x3F333333, 0x00190000, (u32)str_art_director,
+    0x3F19999A, 0x00280000, (u32)str_rob_nesler, 0x3F333333,
+    0x00190000, (u32)str_senior_producer, 0x3F19999A, 0x00280000,
+    (u32)str_diarmid_clarke, 0x3F333333, 0x00190000, (u32)str_assistant_producer,
+    0x3F19999A, 0x003C0000, (u32)str_nana_penemo, 0x3F4CCCCD,
     0x00320048, 0x00000000, 0x3F19999A, 0x00140000,
-    (u32)D_800BEE68, 0x3F19999A, 0x00140000, (u32)D_800BEE54,
-    0x3F19999A, 0x00140000, (u32)D_800BEE40, 0x3F19999A,
-    0x00140000, (u32)D_800BEE34, 0x3F19999A, 0x00140000,
-    (u32)D_800BEE28, 0x3F19999A, 0x003C0000, (u32)D_800BEE18,
+    (u32)str_sam_houser, 0x3F19999A, 0x00140000, (u32)str_jeronimo_barrera,
+    0x3F19999A, 0x00140000, (u32)str_david_nottingham, 0x3F19999A,
+    0x00140000, (u32)str_kevin_gill, 0x3F19999A, 0x00140000,
+    (u32)str_jamie_king, 0x3F19999A, 0x003C0000, (u32)str_jennifer_kolbe,
     0x3F4CCCCD, 0x00320049, 0x00000000, 0x3F333333,
-    0x00190000, (u32)D_800BEE08, 0x3F19999A, 0x00280000,
-    (u32)D_800BEDF8, 0x3F19999A, 0x00140000, (u32)D_800BEDEC,
-    0x3F19999A, 0x00140000, (u32)D_800BEDE0, 0x3F19999A,
-    0x00140000, (u32)D_800BEDD4, 0x3F19999A, 0x00500000,
-    (u32)D_800BEDC4, 0x3F19999A, 0x01F40000, (u32)D_800BEDA8,
-    0x3F19999A, 0x01F40000, (u32)D_800BEDA0, 0x00000000,
+    0x00190000, (u32)str_director_of_qa, 0x3F19999A, 0x00280000,
+    (u32)str_scott_d_shust, 0x3F19999A, 0x00140000, (u32)str_layne_burd,
+    0x3F19999A, 0x00140000, (u32)str_rich_lewis, 0x3F19999A,
+    0x00140000, (u32)str_aaron_rigby, 0x3F19999A, 0x00500000,
+    (u32)str_carolyn_wahl, 0x3F19999A, 0x01F40000, (u32)str_presented_in_worm_o_rama,
+    0x3F19999A, 0x01F40000, (u32)str_end, 0x00000000,
     0x00000000, 0x00000000,
 };
 
@@ -337,23 +337,23 @@ u32 D_800A5CC4[] = {
     0x000169E1, 0x002C7F31, 0x0000DA23, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
 };
 
-void *D_800A5FE0[] = {
+void *gTextTable[] = {
     D_800C0058, D_800C0058, D_800C0058, D_800C0058,
-    D_800C0058, D_800C0058, D_800C0040, D_800C0038,
-    D_800C0030, D_800C0028, D_800C0020, D_800C0018,
-    D_800C0004, D_800C0038, D_800C0030, D_800C0028,
-    D_800C0020, D_800BFFFC, D_800BFFE4, D_800C0038,
-    D_800C0030, D_800C0028, D_800C0020, D_800BFFDC,
-    D_800BFFCC, D_800C0038, D_800C0030, D_800C0028,
-    D_800C0020, D_800BFFC4, D_800BFFB8, D_800C0038,
-    D_800C0030, D_800C0028, D_800C0020, D_800BFFB4,
-    D_800BFFA8, D_800C0038, D_800C0030, D_800C0028,
-    D_800C0020, D_800BFFA4, D_800BFF8C, D_800C0038,
-    D_800C0030, D_800C0028, D_800C0020, D_800BFF80,
-    D_800BFF6C, D_800C0038, D_800C0030, D_800C0028,
-    D_800C0020, D_800BFF5C, D_800BFF54, D_800C0038,
-    D_800C0030, D_800C0028, D_800C0020, D_800BFF4C,
-    D_800BFF44, D_800C0038, D_800C0030, D_800C0028,
-    D_800C0020, D_800BFF3C, D_800BFF34, D_800C0038,
-    D_800C0030, D_800C0028, D_800C0020, D_800BFF2C,
+    D_800C0058, D_800C0058, str_ooops_let_me_go_back, str_french,
+    str_german, str_spanish, str_italian, str_return,
+    str_save_and_goto_brain, str_french, str_german, str_spanish,
+    str_italian, D_800BFFFC, str_i_want_to_end_it_all, str_french,
+    str_german, str_spanish, str_italian, str_brian,
+    str_really_quit, str_french, str_german, str_spanish,
+    str_italian, str_batter, str_no_dont_go, str_french,
+    str_german, str_spanish, str_italian, D_800BFFB4,
+    str_yes_yes_yes, str_french, str_german, str_spanish,
+    str_italian, D_800BFFA4, str_how_am_i_doing_doc, str_french,
+    str_german, str_spanish, str_italian, str_pleasure,
+    str_other_random_stuff, str_french, str_german, str_spanish,
+    str_italian, str_gobble_gobble, str_stuff, str_french,
+    str_german, str_spanish, str_italian, str_plink,
+    str_tunes, str_french, str_german, str_spanish,
+    str_italian, str_loon, str_smell, str_french,
+    str_german, str_spanish, str_italian, str_ouch,
 };

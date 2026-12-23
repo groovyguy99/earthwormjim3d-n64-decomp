@@ -6,7 +6,7 @@ extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
 extern u32 osGetCount(void);
 extern u32 __osBaseCounter;
-extern u64 D_800E0180;
+extern u64 __osCurrentTime;
 
 u64 osGetTime(void) {
     u32 tmptime;
@@ -16,7 +16,7 @@ u64 osGetTime(void) {
     saveMask = __osDisableInt();
     tmptime = osGetCount();
     elapseCount = tmptime - __osBaseCounter;
-    currentCount = D_800E0180;
+    currentCount = __osCurrentTime;
     __osRestoreInt(saveMask);
     return currentCount + elapseCount;
 }

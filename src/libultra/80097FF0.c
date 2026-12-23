@@ -34,11 +34,11 @@ void __osSetTimerIntr(u64);
 u64 __osInsertTimer(TmTimer *);
 extern s32 __osBaseCounter;
 extern s32 D_800D8F7C;
-extern s32 D_800E0180;
+extern s32 __osCurrentTime;
 
 void __osTimerServicesInit(void) {
     u8 *p;
-    *(u64 *)&D_800E0180 = 0;
+    *(u64 *)&__osCurrentTime = 0;
     __osBaseCounter = 0;
     D_800D8F7C = 0;
     p = (u8 *)__osTimerList;

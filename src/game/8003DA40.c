@@ -32,7 +32,7 @@ extern f32 gMusicMixTarget;
 extern f32 gMusicMix;
 extern f32 gMusicFadeIn;
 extern f32 D_800D3BF4;
-extern f32 D_800D3BF8;
+extern f32 gMusicVolume;
 extern f32 D_800D3C0C;
 extern s8 D_800D3C10;
 extern s32 gStreamHandle;
@@ -949,7 +949,7 @@ inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     D_800D3BF4 = 1.0f;
     temp_fv0 = *arg2;
     D_800D3C10 = 0;
-    D_800D3BF8 = temp_fv0;
+    gMusicVolume = temp_fv0;
     D_800D3C0C = temp_fv0;
     music_update();
     snd_set_volume(gStreamHandle, (s32)(D_800D3C0C * 127.0f));
@@ -1132,10 +1132,10 @@ inline void debug_goto_checkpoint(void) {
     ((void (*)(void *, const char *, s32, s32, s32))checkpoint_set)(gHudState, "checkpoint", 60, 320, 150);
 }
 
-extern u16 D_800E9EF8;
+extern u16 gCurLevelId;
 s32 debug_menu_close(void) {
     s32 one;
-    u16 v = D_800E9EF8;
+    u16 v = gCurLevelId;
 
     D_800D9C7C = 1;
     D_800D9C80 = 3;
@@ -1154,7 +1154,7 @@ extern char *giNames[] __asm__("D_800A61D8");
 extern char *giNew[] __asm__("D_800A6208");
 extern char *giLoc[] __asm__("D_800A6448");
 typedef struct { s32 t[6]; } GiT6;
-extern GiT6 giTxt[] __asm__("D_800A5FE0");
+extern GiT6 giTxt[] __asm__("gTextTable");
 extern u16 giTick[] __asm__("D_800A8580");
 extern u16 giTick1 __asm__("D_800A8580+0x2");
 extern u8 giSnd[] __asm__("gSfxPlayer");
@@ -1167,7 +1167,7 @@ extern f32 giSX __asm__("D_800D40E0"), giSY __asm__("D_800D40E4");
 typedef struct { s32 b; } GiB;
 extern GiB giBtnS __asm__("gButtonsPressed");
 #define giBtn giBtnS.b
-extern s32 giSpawn __asm__("D_800E03D0");
+extern s32 giSpawn __asm__("gSpawnPoint");
 extern s16 giE0 __asm__("gLevelExitTimer"), giFC __asm__("gDeathTimer");
 extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __asm__("D_800E0D60");
 extern u8 giRun __asm__("D_800E951C");

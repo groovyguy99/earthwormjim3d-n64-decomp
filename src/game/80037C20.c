@@ -1928,105 +1928,105 @@ void view_update_matrices(u8 *cam, u8 *lv) {
     }
 }
 
-const char D_800C19C0[] = "Violent Death Valley";
+const char str_violent_death_valley[] = "Violent Death Valley";
 
-const char D_800C19D8[] = "The Good The Bad And The Elderly";
+const char str_the_good_the_bad_and_the_elderly[] = "The Good The Bad And The Elderly";
 
-const char D_800C19FC[] = "Good, Bad, Elderly";
+const char str_good_bad_elderly[] = "Good, Bad, Elderly";
 
-const char D_800C1A10[] = "Fear Hub";
+const char str_fear_hub[] = "Fear Hub";
 
-const char D_800C1A1C[] = "Fantasy Hub";
+const char str_fantasy_hub[] = "Fantasy Hub";
 
-const char D_800C1A28[] = "Happiness Hub";
+const char str_happiness_hub[] = "Happiness Hub";
 
-const char D_800C1A38[] = "Coop D'Etat";
+const char str_coop_d_etat[] = "Coop D'Etat";
 
-const char D_800C1A44[] = "Agg Level 2";
+const char str_agg_level_2[] = "Agg Level 2";
 
-const char D_800C1A50[] = "BSE Combat B";
+const char str_bse_combat_b[] = "BSE Combat B";
 
-const char D_800C1A60[] = "Barn To Be Wild";
+const char str_barn_to_be_wild[] = "Barn To Be Wild";
 
-const char D_800C1A70[] = "Final Boss";
+const char str_final_boss[] = "Final Boss";
 
-const char D_800C1A7C[] = "Bob and Number Four";
+const char str_bob_and_number_four[] = "Bob and Number Four";
 
-const char D_800C1A90[] = "Bob and No.4";
+const char str_bob_and_no_4[] = "Bob and No.4";
 
-const char D_800C1AA0[] = "Hamburger Hill";
+const char str_hamburger_hill[] = "Hamburger Hill";
 
-const char D_800C1AB0[] = "Agg Boss";
+const char str_agg_boss[] = "Agg Boss";
 
-const char D_800C1ABC[] = "Aggression Hub";
+const char str_aggression_hub[] = "Aggression Hub";
 
-const char D_800C1ACC[] = "Disco Inferno";
+const char str_disco_inferno[] = "Disco Inferno";
 
-const char D_800C1ADC[] = "Final Boogie";
+const char str_final_boogie[] = "Final Boogie";
 
-const char D_800C1AEC[] = "Boogie Nights of the living dead";
+const char str_boogie_nights_of_the_living_dead[] = "Boogie Nights of the living dead";
 
-const char D_800C1B10[] = "Boogie Nights";
+const char str_boogie_nights[] = "Boogie Nights";
 
-const char D_800C1B20[] = "Death Wormed Up";
+const char str_death_wormed_up[] = "Death Wormed Up";
 
-const char D_800C1B30[] = "Professor Monkey for a Head";
+const char str_professor_monkey_for_a_head[] = "Professor Monkey for a Head";
 
-const char D_800C1B4C[] = "Monkey for a Head";
+const char str_monkey_for_a_head[] = "Monkey for a Head";
 
-const char D_800C1B60[] = "Are You Hungry Tonite?";
+const char str_are_you_hungry_tonite[] = "Are You Hungry Tonite?";
 
-const char D_800C1B78[] = "Hungry Tonite?";
+const char str_hungry_tonite[] = "Hungry Tonite?";
 
-const char D_800C1B88[] = "Lord of the Fries";
+const char str_lord_of_the_fries[] = "Lord of the Fries";
 
-const char D_800C1B9C[] = "Poultrygeist II theyre back";
+const char str_poultrygeist_ii_theyre_back[] = "Poultrygeist II theyre back";
 
-const char D_800C1BB8[] = "nacka";
+const char str_nacka[] = "nacka";
 
-const char D_800C1BC0[] = "fear";
+const char str_fear[] = "fear";
 
-const char D_800C1BC8[] = "Mansion Exterior";
+const char str_mansion_exterior[] = "Mansion Exterior";
 
-const char D_800C1BDC[] = "nibble";
+const char str_nibble[] = "nibble";
 
-const char D_800C1BE4[] = "Poultrygeist ";
+const char str_poultrygeist[] = "Poultrygeist ";
 
-const char D_800C1BF4[] = "Poultrygeist";
+const char str_poultrygeist_2[] = "Poultrygeist";
 
-const char D_800C1C04[] = "Fatty Roswell";
+const char str_fatty_roswell[] = "Fatty Roswell";
 
-const char D_800C1C14[] = "Psycrow";
+const char str_psycrow[] = "Psycrow";
 
-const char D_800C1C1C[] = "Jibber";
+const char str_jibber_2[] = "Jibber";
 
-const char D_800C1C24[] = "ItalianLong";
+const char str_italianlong[] = "ItalianLong";
 
-const char D_800C1C30[] = "SpanishLong";
+const char str_spanishlong[] = "SpanishLong";
 
-const char D_800C1C3C[] = "Poultrygeist Too";
+const char str_poultrygeist_too[] = "Poultrygeist Too";
 
-const char D_800C1C50[] = "Jabber";
+const char str_jabber[] = "Jabber";
 
-const char D_800C1C58[] = "dobson";
+const char str_dobson[] = "dobson";
 
-const char D_800C1C60[] = "Mansion Lobby";
+const char str_mansion_lobby[] = "Mansion Lobby";
 
-const char D_800C1C70[] = "Yabber";
+const char str_yabber[] = "Yabber";
 
-const char D_800C1C78[] = "ItalianShort";
+const char str_italianshort[] = "ItalianShort";
 
-const char D_800C1C88[] = "SpanishShort";
+const char str_spanishshort[] = "SpanishShort";
 
-const char D_800C1C98[] = "GermanLong";
+const char str_germanlong[] = "GermanLong";
 
-const char D_800C1CA4[] = "GermanShort";
+const char str_germanshort[] = "GermanShort";
 
-const char D_800C1CB0[] = "FrenchLong";
+const char str_frenchlong[] = "FrenchLong";
 
-const char D_800C1CBC[] = "FrenchShort";
+const char str_frenchshort[] = "FrenchShort";
 
 const u32 D_800C1CC8[] = { 0x00000000 };
 
-const char D_800C1CCC[] = "Brain";
+const char str_brain[] = "Brain";
 const char D_800C1CCC_empty[] = "";

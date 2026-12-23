@@ -296,7 +296,7 @@ void __rmonHitBreak(void) {
     __rmonCheckFaultedThreads();
 }
 
-extern u8 D_800EADD0;
+extern u8 rspAtBreakpoint;
 s32 __rmonGetThreadStatus(s32, s32, void *);
 void __rmonHitSpBreak(void) {
     u8 reply[0x4C];
@@ -305,7 +305,7 @@ void __rmonHitSpBreak(void) {
     __rmonGetThreadStatus(1, 1000, reply);
     __rmonInitBreakReply(reply);
     __rmonSendHeader(reply, 0x4C, 2);
-    D_800EADD0 = 1;
+    rspAtBreakpoint = 1;
 }
 
 void __rmonHitCpuFault(void) {

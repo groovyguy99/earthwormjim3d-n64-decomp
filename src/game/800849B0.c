@@ -139,7 +139,7 @@ extern s32 osTvType;
 extern M2C_UNK D_8000031C;
 extern s32 D_80000320;
 extern s32 D_80000324;
-extern M2C_UNK D_800A5FE0;
+extern M2C_UNK gTextTable;
 extern M2C_UNK D_800A6834;
 extern s16 D_800A6F00;
 extern char *D_800A6FF0[];
@@ -227,9 +227,9 @@ extern f32 D_800E0234;
 extern f32 D_800E0238;
 extern f32 D_800E023C;
 extern M2C_UNK D_800E0240;
-extern void *D_800E03D0;
-extern f32 D_800E03D4;
-extern f32 D_800E03DC;
+extern void *gSpawnPoint;
+extern f32 gHazardPosX;
+extern f32 gHazardPosZ;
 extern u16 gLevelExitTimer;
 extern s32 gNextLevel;
 extern M2C_UNK gDeathTimer;
@@ -250,7 +250,7 @@ extern M2C_UNK D_800E97B0;
 extern M2C_UNK D_800E97C0;
 extern s32 D_800E9938;
 extern M2C_UNK D_800E99F8;
-extern M2C_UNK D_800E9A00;
+extern M2C_UNK gStreamDmaQueue;
 extern M2C_UNK gCamera;
 extern M2C_UNK D_800E9C10;
 extern f32 D_800E9C24;
@@ -268,12 +268,12 @@ extern s32 D_800E9D90;
 extern M2C_UNK D_800E9DA4;
 extern void *D_800E9E50;
 extern s32 D_800E9EEC;
-extern s16 D_800E9EF8;
+extern s16 gCurLevelId;
 extern f32 D_800EA07C;
 extern f32 D_800EA080;
 extern f32 D_800EA084;
 extern s32 D_800EA244;
-extern M2C_UNK D_80100758;
+extern M2C_UNK gSchedStackTop;
 extern s32 gAnimBuffer;
 extern s32 D_803B5000;
 extern M2C_UNK debug_set_speed;
@@ -403,7 +403,7 @@ typedef struct DmuMenu {
     DmuItem *items;
     struct DmuMenu *parent;
 } DmuMenu;
-#define DM_S(k) (((char **)&D_800A5FE0)[(k) * 6 + gLanguage])
+#define DM_S(k) (((char **)&gTextTable)[(k) * 6 + gLanguage])
 extern char *DmT[][12] __asm__("D_800A6FF0");
 typedef struct { s32 v; s32 pad[25]; } DmL;
 extern DmL DmLT[] __asm__("D_800A8A04");
@@ -422,7 +422,7 @@ void debug_menu_update(void)
   }
   else
   {
-    debug_menu_create(&D_800D9C7C, ((char **) (&D_800A5FE0))[(0 * 6) + gLanguage], 5, ((char **) (&D_800A5FE0))[(1 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(2 * 6) + gLanguage], 1, 3, ((char **) (&D_800A5FE0))[(48 * 6) + gLanguage], 2, ((char **) (&D_800A5FE0))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + gLanguage], 1, 2, &debug_prev_level, 0, 0, 0, ((char **) (&D_800A5FE0))[(3 * 6) + gLanguage], 1, 3, ((char **) (&D_800A5FE0))[(4 * 6) + gLanguage], 2, ((char **) (&D_800A5FE0))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + gLanguage], 1, 2, &debug_stop_sound, 0, 0, 0, ((char **) (&D_800A5FE0))[(7 * 6) + gLanguage], 1, 2, &debug_menu_close, 0, 0, 0, ((char **) (&D_800A5FE0))[(8 * 6) + gLanguage], 1, 3, ((char **) (&D_800A5FE0))[(9 * 6) + gLanguage], 2, ((char **) (&D_800A5FE0))[(10 * 6) + gLanguage], 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, ((char **) (&D_800A5FE0))[(11 * 6) + gLanguage], 1, 1, &D_800AF147, &debug_nop, 0, 0, 0);
+    debug_menu_create(&D_800D9C7C, ((char **) (&gTextTable))[(0 * 6) + gLanguage], 5, ((char **) (&gTextTable))[(1 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&gTextTable))[(2 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(48 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &debug_prev_level, 0, 0, 0, ((char **) (&gTextTable))[(3 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(4 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &debug_stop_sound, 0, 0, 0, ((char **) (&gTextTable))[(7 * 6) + gLanguage], 1, 2, &debug_menu_close, 0, 0, 0, ((char **) (&gTextTable))[(8 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(9 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(10 * 6) + gLanguage], 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, ((char **) (&gTextTable))[(11 * 6) + gLanguage], 1, 1, &D_800AF147, &debug_nop, 0, 0, 0);
   }
   if (gReplayActive != 0)
   {
@@ -585,7 +585,7 @@ s32 level_load(s32 lv) {
     *(s16 *)(p2 + 0x43C) = 0;
     *(s32 *)(p2 + 0x320) = 0;
     asset_cache_reset();
-    D_800E9EF8 = lv;
+    gCurLevelId = lv;
     player_reset_lives(gPlayer);
     level_dma_load(lv);
     for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
@@ -773,8 +773,8 @@ main:
     if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) {
         camera_apply_shake(gLevelExitTimer, 2, 0);
     }
-    D_800E03D4 = -*(f32 *)(s + 0x90);
-    D_800E03DC = -*(f32 *)(s + 0x98);
+    gHazardPosX = -*(f32 *)(s + 0x90);
+    gHazardPosZ = -*(f32 *)(s + 0x98);
     ((u8 *)gPlayer)[0x328] = 0;
     *(f32 *)((u8 *)gPlayer + 0x2C8) = 2.0f;
     *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
@@ -820,7 +820,7 @@ void level_restart(u8 *arg0)
     u8 *f = &D_800E03FF;
     if ((*f) != 0)
     {
-      s = D_800E03D0;
+      s = gSpawnPoint;
       *f = 0;
       *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
       if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
@@ -856,7 +856,7 @@ void level_restart(u8 *arg0)
     i = 0;
     if ((*((s16 *) (arg0 + 0x1C))) < 0)
     {
-      s = D_800E03D0;
+      s = gSpawnPoint;
       level_start();
       *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
       if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
@@ -932,7 +932,7 @@ void level_restart(u8 *arg0)
 
     if (!same)
     {
-      D_800E03D0 = s;
+      gSpawnPoint = s;
     }
     if (s != 0)
     {
@@ -952,32 +952,32 @@ typedef struct {
     s32 w[0x10];
 } SciBlk;
 void sched_init(void) {
-    osCreateMesgQueue(&D_800E9A00, &D_800E1A98, 1);
+    osCreateMesgQueue(&gStreamDmaQueue, &D_800E1A98, 1);
     osCreateMesgQueue(&gPiDmaQueue, &D_800E99F8, 1);
     osCreateMesgQueue(&D_800E0240, &D_800DFE4C, 0xC8);
     *(SciBlk *)&D_800E97C0 = *(SciBlk *)&D_800AF170;
     if (D_800AF146 != 0) {
         switch (osTvType) {
             case 0:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x16, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x16, 1);
                 break;
             case 1:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x8, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x8, 1);
                 break;
             case 2:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x24, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x24, 1);
                 break;
         }
     } else {
         switch (osTvType) {
             case 0:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x10, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x10, 1);
                 break;
             case 1:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x2, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x2, 1);
                 break;
             case 2:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x1E, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x1E, 1);
                 break;
         }
     }
@@ -1319,7 +1319,7 @@ void level_start(void) {
     D_800E9C28 = -0.4923f;
     D_800E9C34 = 0.4923f;
     D_800E9C38 = 0.8704f;
-    player_spawn_at(D_800E03D0);
+    player_spawn_at(gSpawnPoint);
     player_clear_powerups(LLP, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;

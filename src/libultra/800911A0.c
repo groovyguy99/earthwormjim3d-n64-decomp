@@ -10,14 +10,14 @@ typedef struct {
     u32 size;
     void *piHandle;
 } EIoMsg;
-extern s32 D_800AF500;
+extern s32 __osPiDevMgr;
 extern void *osPiGetCmdQueue(void);
 extern s32 osJamMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 
 s32 osPiStartDma(EIoMsg *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2) {
     register s32 ret;
-    if (!D_800AF500) {
+    if (!__osPiDevMgr) {
         return -1;
     }
     if (direction == 0) {

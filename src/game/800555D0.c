@@ -159,7 +159,7 @@ extern f32 D_800A93E8;
 extern f32 D_800A940C;
 extern f32 D_800A9410;
 extern s32 gStreamHandle;
-extern s16 D_800A9CBC;
+extern s16 gMusicLevel;
 extern M2C_UNK D_800A9F14;
 extern void *gPlayer;
 extern void *gCurLevel;
@@ -179,7 +179,7 @@ extern s8 D_800D3BE6;
 extern f32 gMusicMix;
 extern f32 gMusicMixTarget;
 extern f32 D_800D3BF4;
-extern f32 D_800D3BF8;
+extern f32 gMusicVolume;
 extern f32 gMusicFadeIn;
 extern f32 gMusicFade;
 extern f32 gMusicFadeInTarget;
@@ -208,8 +208,8 @@ extern M2C_UNK D_800DFDF3;
 extern M2C_UNK D_800DFDF4;
 extern u8 D_800E01AC;
 extern s32 D_800E01B0;
-extern u8 D_800E01B4;
-extern void *D_800E03D0;
+extern u8 gRailTimer;
+extern void *gSpawnPoint;
 extern s16 gNextLevelEntry;
 extern s32 D_800E0534;
 extern M2C_UNK gPiDmaQueue;
@@ -1544,22 +1544,22 @@ void rail_get_state(s32 s) {
         case 0:
             *ac = 1;
             D_800E01B0 = 0;
-            D_800E01B4 = 2;
+            gRailTimer = 2;
             break;
         case 2:
             *ac = 1;
             D_800E01B0 = s;
-            D_800E01B4 = 2;
+            gRailTimer = 2;
             break;
         case 1:
             *ac = 1;
             D_800E01B0 = s;
-            D_800E01B4 = 1;
+            gRailTimer = 1;
             break;
         default:
             D_800E01B0 = 1;
             D_800E01AC = 0;
-            D_800E01B4 = 1;
+            gRailTimer = 1;
             break;
     }
 }
@@ -1601,7 +1601,7 @@ s32 rail_update(RuArg arg, u8 *pl, u8 *lv) {
         in.y = 0;
         in.z = 0;
         path_get_dir(&out, &in, pl);
-        t = --D_800E01B4;
+        t = --gRailTimer;
         if (t == 0) {
             *ac = 0;
         }
@@ -2564,7 +2564,7 @@ void level_build_meshes(u8 *lv, s32 id) {
                         *(f32 *)(lv + 0x2EC) = *(f32 *)(e + 0xA0) / 8.0f;
                         *(f32 *)(lv + 0x2F0) = *(f32 *)(e + 0xA4) / 8.0f;
                         *(f32 *)(lv + 0x2F4) = *(f32 *)(e + 0xA8) / 8.0f;
-                        D_800E03D0 = e;
+                        gSpawnPoint = e;
                         *(f32 *)(lv + 0x2F8) = -*(f32 *)(e + 0x90);
                         *(f32 *)(lv + 0x2FC) = -*(f32 *)(e + 0x94);
                         *(f32 *)(lv + 0x300) = -*(f32 *)(e + 0x98);
@@ -3494,7 +3494,7 @@ void audio_boot(void)
 
 void music_play_level(s32 arg0) {
     if (D_800D3C1D != 0) {
-        D_800A9CBC = arg0;
+        gMusicLevel = arg0;
         music_stream_play();
         music_set_track((&D_800A93D0)[arg0]);
     }
@@ -3515,7 +3515,7 @@ void music_stop(void) {
     {                                                                                                                  \
         s32 t_ = n;                                                                                                    \
         if (D_800D3C1D != 0) {                                                                                         \
-            D_800A9CBC = t_;                                                                                           \
+            gMusicLevel = t_;                                                                                           \
             music_stream_play(t_);                                                                                     \
             music_set_track((&D_800A93D0)[t_]);                                                                        \
         }                                                                                                              \
@@ -3568,11 +3568,11 @@ inline void music_nop_b(void) {
 }
 
 inline void music_set_volume(f32 arg0) {
-    D_800D3BF8 = arg0;
+    gMusicVolume = arg0;
 }
 
 inline f32 music_get_volume(void) {
-    return D_800D3BF8;
+    return gMusicVolume;
 }
 
 void music_fade_in(f32 arg0, s32 arg1) {
@@ -3653,7 +3653,7 @@ void music_update(void) {
         gMusicFadeInTarget = gMusicFadeIn;
         gMusicMixTarget = gMusicMix;
     }
-{ f32 *q; f32 one; f = D_800D3BF4 * D_800D3BF8 * gMusicFadeIn * gMusicFade; one = 1.0f; { register f32 *w asm("$2") = &D_800D3C0C; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
+{ f32 *q; f32 one; f = D_800D3BF4 * gMusicVolume * gMusicFadeIn * gMusicFade; one = 1.0f; { register f32 *w asm("$2") = &D_800D3C0C; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
     if ((*((u8 *)gPlayer + 0x2A3) != 0 && *(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
         music_set_mix(0.0f, 20);
     } else {
@@ -3675,7 +3675,7 @@ void music_reset(void) {
     D_800D3C14 = 0.0f;
     D_800D3C11 = -1;
     D_800D3BF4 = 1.0f;
-    D_800D3BF8 = 1.0f;
+    gMusicVolume = 1.0f;
     gMusicFadeIn = 1.0f;
     gMusicFade = 1.0f;
     gMusicMix = 1.0f;
@@ -3745,7 +3745,7 @@ void music_switch_track(void) {
         snd_stop_sfx(gStreamHandle, 0);
         t = *next;
         if (D_800D3C1D != 0) {
-            D_800A9CBC = t;
+            gMusicLevel = t;
             ((void (*)(s32))music_stream_play)(t);
             music_set_track((&D_800A93D0)[t]);
         }
@@ -3837,7 +3837,7 @@ void music_update_ambient(void) {
         x = D_800A9CBE ? *(u8 *)&D_800A9CBD : -1;
         t = (s8)x;
         if (D_800D3C1D != 0) {
-            D_800A9CBC = t;
+            gMusicLevel = t;
             music_stream_play(t);
             music_set_track((&D_800A93D0)[t]);
         }

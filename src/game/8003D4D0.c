@@ -11,7 +11,7 @@ typedef struct {
 
 u8 rumble_start(M2C_UNK, s32); /* extern */
 extern s16 gLanguage;
-extern s32 D_800A5FE0[][6];
+extern s32 gTextTable[][6];
 M2C_UNK rumble_stop(M2C_UNK, s32, u8);                                      /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK gSfxPlayer;
@@ -143,8 +143,8 @@ s32 rumble_play(void) {
     s32(*tbl)[6];
     s32 i;
     i = slot;
-    row = D_800A5FE0[i];
-    tbl = D_800A5FE0;
+    row = gTextTable[i];
+    tbl = gTextTable;
     return tbl[i][gLanguage];
 }
 s32 rumble_play_pattern(s32 arg0) {

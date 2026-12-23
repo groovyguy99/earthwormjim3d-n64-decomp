@@ -24,7 +24,8 @@ for line in open(sys.argv[1]):
         print('skip, name in use:', old, new, words.get(new, [])[:3])
     else:
         ren[old] = new
-pat = re.compile(r'\bD_[0-9A-F]{8}\b')
+# '\\nD_X:' inside an asm string has no word boundary before the D
+pat = re.compile(r'(?:(?<=\\n)|(?<!\w))D_[0-9A-F]{8}\b')
 for f, t in text.items():
     n = pat.sub(lambda m: ren.get(m[0], m[0]), t)
     if n != t:

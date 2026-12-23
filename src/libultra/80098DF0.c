@@ -19,7 +19,7 @@ typedef struct {
     void *queue;
     s32 channel;
 } MotPfs;
-extern MotPifRam D_800CDE30[];
+extern MotPifRam osMotorPifRam[];
 extern u8 __osContLastCmd;
 extern void __osSiGetAccess(void);
 extern void __osSiRelAccess(void);
@@ -29,20 +29,20 @@ extern s32 osRecvMesg(void *, void **, s32);
 s32 __osMotorAccess(MotPfs *pfs, s32 flag) {
     s32 i;
     s32 ret;
-    u8 *ptr = (u8 *)&D_800CDE30[pfs->channel];
+    u8 *ptr = (u8 *)&osMotorPifRam[pfs->channel];
     if (!(pfs->status & 8)) {
         return 5;
     }
     __osSiGetAccess();
-    D_800CDE30[pfs->channel].pifstatus = 1;
+    osMotorPifRam[pfs->channel].pifstatus = 1;
     ptr += pfs->channel;
     for (i = 0; i < 32; i++) {
         ((RamReadFmt *)ptr)->data[i] = flag;
     }
     __osContLastCmd = 0xFE;
-    __osSiRawStartDma(1, &D_800CDE30[pfs->channel]);
+    __osSiRawStartDma(1, &osMotorPifRam[pfs->channel]);
     osRecvMesg(pfs->queue, 0, 1);
-    ret = __osSiRawStartDma(0, &D_800CDE30[pfs->channel]);
+    ret = __osSiRawStartDma(0, &osMotorPifRam[pfs->channel]);
     osRecvMesg(pfs->queue, 0, 1);
     ret = ((RamReadFmt *)ptr)->rxsize & 0xC0;
     if (!ret) {
@@ -139,7 +139,7 @@ s32 osMotorInit(void *mq, MotPfsFull *pfs, s32 channel) {
         return 11;
     }
     if (!(pfs->status & 8)) {
-        _MakeMotorData(channel, &D_800CDE30[channel]);
+        _MakeMotorData(channel, &osMotorPifRam[channel]);
     }
     pfs->status = 8;
     return 0;

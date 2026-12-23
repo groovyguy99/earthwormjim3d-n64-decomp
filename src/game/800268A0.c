@@ -97,15 +97,15 @@ extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK D_800BCDF1;
 extern M2C_UNK D_800BD318;
-extern M2C_UNK D_800C1710;
-extern M2C_UNK D_800C1728;
+extern M2C_UNK str_max_collides_reached;
+extern M2C_UNK str_too_many_collisions;
 extern M2C_UNK D_800C1760;
 extern M2C_UNK gSfxPlayer;
 extern s32 D_800D9C80;
 extern u8 D_800DFDE0;
 extern u8 D_800E0230;
-extern f32 D_800E03D4;
-extern f32 D_800E03DC;
+extern f32 gHazardPosX;
+extern f32 gHazardPosZ;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern s32 gNextLevel;
@@ -2036,7 +2036,7 @@ f32 collision_add(f32 x, f32 z) {
                 if (n < 4) {
                     ids[n++] = l->id;
                 } else {
-                    ((void (*)(void *))debug_printf)(&D_800C1710);
+                    ((void (*)(void *))debug_printf)(&str_max_collides_reached);
                 }
             }
         }
@@ -2366,7 +2366,7 @@ inline void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y,
     CVec *v;
     if (c != 0) {
         if (c->n >= 50) {
-            ((void (*)(void *))debug_printf)(&D_800C1728);
+            ((void (*)(void *))debug_printf)(&str_too_many_collisions);
             return;
         }
         c->ids[c->n] = id;
@@ -2425,9 +2425,9 @@ inline void collision_stub(S2 *out, S2 *in, s16 *ctl) {
     }
 }
 
-const char rodata_800C1710[] __asm__("D_800C1710") = "Max Collides Reached!";
+const char rodata_800C1710[] __asm__("str_max_collides_reached") = "Max Collides Reached!";
 
-const char rodata_800C1728[] __asm__("D_800C1728") = "Too many collisions...";
+const char rodata_800C1728[] __asm__("str_too_many_collisions") = "Too many collisions...";
 
 typedef struct {
     u16 cs0;
@@ -2508,7 +2508,7 @@ u8 collision_ray_cast(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
                             if (n < 4) {
                                 ids[n++] = l->id;
                             } else {
-                                ((void (*)(void *))debug_printf)(&D_800C1710);
+                                ((void (*)(void *))debug_printf)(&str_max_collides_reached);
                             }
                         }
                     }
@@ -3235,7 +3235,7 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                                 if (n < 50) {
                                     ids[n++] = l->id;
                                 } else {
-                                    ((void (*)(void *))debug_printf)(&D_800C1710);
+                                    ((void (*)(void *))debug_printf)(&str_max_collides_reached);
                                 }
                             }
                         }
@@ -3550,7 +3550,7 @@ u8 collision_gather_tris(CgtL *cl, V3 *a, V3 *b, f32 r, CollList *out) {
                             ids[n] = l->id;
                             n++;
                         } else {
-                            ((void (*)(void *))debug_printf)(&D_800C1710);
+                            ((void (*)(void *))debug_printf)(&str_max_collides_reached);
                         }
                     }
                 }
@@ -4157,8 +4157,8 @@ void collision_handle_hazard(u8 *o) {
             if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
                 sfx_stop_hazard(0x1E);
             }
-            D_800E03D4 = *(f32 *)(o + 0x90);
-            D_800E03DC = *(f32 *)(o + 0x98);
+            gHazardPosX = *(f32 *)(o + 0x90);
+            gHazardPosZ = *(f32 *)(o + 0x98);
         } else {
             if ((*(ChhD **)(o + 0xC))->kind != 4) {
                 fade = 0x1E;

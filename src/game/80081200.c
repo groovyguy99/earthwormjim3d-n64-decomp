@@ -107,9 +107,9 @@ extern u8 gReplayActive;
 extern f32 gTimeScale;
 extern f32 D_800AF168;
 extern M2C_UNK D_800C3090;
-extern M2C_UNK D_800C3094;
+extern M2C_UNK str_timer;
 extern M2C_UNK D_800C30A0;
-extern M2C_UNK D_800C30AC;
+extern M2C_UNK str_1_sec;
 extern M2C_UNK D_800C30F0;
 extern M2C_UNK D_800C3440;
 extern M2C_UNK D_800C63C0;
@@ -139,9 +139,9 @@ extern M2C_UNK gPiDmaIoMesg;
 extern u8 D_800D9C7C;
 extern M2C_UNK D_800DFAEC;
 extern u8 D_800E022D;
-extern f32 D_800E03D4;
-extern f32 D_800E03D8;
-extern f32 D_800E03DC;
+extern f32 gHazardPosX;
+extern f32 gHazardPosY;
+extern f32 gHazardPosZ;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern M2C_UNK gPiDmaQueue;
@@ -209,13 +209,13 @@ inline void prof_print(u32 id) {
     prof_update(id);
     if (gButtonsHeld & 0x200) {
         if (id < 11 && gProfSlots[id].total != 0) {
-            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, gProfSlots[id].tag);
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&str_timer, gProfSlots[id].tag);
             str_indent(line, 25 - strlen(line));
             ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0,
                                                            (gProfSlots[id].total * 64) / 3000);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
-            ((void (*)(const char *, ...))debug_printf)((const char *)&D_800C30AC, line,
+            ((void (*)(const char *, ...))debug_printf)((const char *)&str_1_sec, line,
                                                         1000000 / ((gProfSlots[id].total * 64) / 3000));
         }
     }
@@ -223,11 +223,11 @@ inline void prof_print(u32 id) {
 
 const char rodata_800C3090[] __asm__("D_800C3090") = " ";
 
-const char rodata_800C3094[] __asm__("D_800C3094") = "Timer %s :";
+const char rodata_800C3094[] __asm__("str_timer") = "Timer %s :";
 
 const char rodata_800C30A0[] __asm__("D_800C30A0") = "%llu us ";
 
-const char rodata_800C30AC[] __asm__("D_800C30AC") = "%s(1/%llu sec)\n";
+const char rodata_800C30AC[] __asm__("str_1_sec") = "%s(1/%llu sec)\n";
 
 inline void prof_print_sync(u32 id) {
     char line[256];
@@ -276,13 +276,13 @@ inline void prof_print_all(void) {
             gProfSlots[i].total += now - gProfSlots[i].start;
         }
         if (gProfSlots[i].total != 0 && (gButtonsHeld & 0x200)) {
-            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, gProfSlots[i].tag);
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&str_timer, gProfSlots[i].tag);
             str_indent(line, 25 - strlen(line));
             us = (gProfSlots[i].total * 64) / 3000;
             ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0, us);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
-            ((void (*)(const char *, ...))debug_printf)((const char *)&D_800C30AC, line,
+            ((void (*)(const char *, ...))debug_printf)((const char *)&str_1_sec, line,
                                                         1000000 / ((gProfSlots[i].total * 64) / 3000));
         }
     }
@@ -1093,7 +1093,7 @@ void input_update(u8 *a) {
         } else {
             gStickMagnitude = 0.0f;
         }
-        PCAM(*(IuV *)&D_800E03D4, PL);
+        PCAM(*(IuV *)&gHazardPosX, PL);
     }
     s1 = 0;
     if ((PLW(0x2F0) == 2) & (PLW(0x2F0) == 1)) {

@@ -103,10 +103,10 @@ extern s32 D_800BD210;
 extern M2C_UNK D_800BD214;
 extern u8 D_800BD218;
 extern M2C_UNK D_800BD219;
-extern M2C_UNK D_800C0124;
+extern M2C_UNK str_warning_ram_data_has_overrun;
 extern M2C_UNK gPiDmaIoMesg;
 extern M2C_UNK gPiDmaQueue;
-extern u16 D_800E9EF8;
+extern u16 gCurLevelId;
 extern M2C_UNK D_C4E90;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
@@ -357,7 +357,7 @@ s32 objscript_load(u8 *buf, u32 type) {
     size = end - start;
     top = (u32)(buf + size) - 0x80000000;
     if (top > 0x3B5000) {
-        ((void (*)(void *))debug_printf)(&D_800C0124);
+        ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
     }
     if (D_800A6830 < top) {
         D_800A6830 = top;
@@ -676,7 +676,7 @@ i = 0; asm("":"=r"(i):"0"(i)); g = *gp; { u32 c1 = 0xBB000001, c2 = 0x80008000; 
     *gp = g;
 }
 
-const char rodata_800C0124[] __asm__("D_800C0124") = "!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n";
+const char rodata_800C0124[] __asm__("str_warning_ram_data_has_overrun") = "!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n";
 const char rodata_800C0124_empty[] = "";
 
 #include "gbi_redef.h"
@@ -1570,7 +1570,7 @@ inline void section_dma_load(s32 idx) {
     len = end - rom;
     used = (u32)(buf + len) - 0x80000000;
     if (used > 0x3B5000) {
-        ((void (*)(void *))debug_printf)(&D_800C0124);
+        ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
     }
     if (D_800A6830 < used) {
         D_800A6830 = used;
@@ -1606,7 +1606,7 @@ asm("":"=r"(p):"0"(p));    end = rom + size * 3; off = odd; odd = 0; end += off;
     len = end - rom;
     {u32 lim = 0x3B5000; asm(""::"r"(lim)); p += len; used = (u32)p - 0x80000000; }
     if (used > 0x3B5000) {
-        ((void (*)(void *))debug_printf)(&D_800C0124);
+        ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
     }
     if (D_800A6830 < used) {
         D_800A6830 = used;
@@ -1626,7 +1626,7 @@ void player_model_load(void) {
     u32 var_s1;
     u32 var_s1_2;
     var_s1 = 0x4831;
-    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) != 0) || (D_800E9EF8 == 0x14)) {
+    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) != 0) || (gCurLevelId == 0x14)) {
         do {
             temp_s0 = var_s1 & 0xFFFF;
             model_load(temp_s0, 0, 0);
@@ -1638,7 +1638,7 @@ void player_model_load(void) {
         model_load(0x4835, 0, 0);
         model_lookup_player(0x4835);
     }
-    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14)) {
+    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) == 0) || (gCurLevelId == 0x14)) {
         var_s1_2 = 0x4826;
         var_s0 = 0x4826 & 0xFFFF;
         do {

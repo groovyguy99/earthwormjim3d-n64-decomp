@@ -87,7 +87,7 @@ extern M2C_UNK D_800A85A1;
 extern M2C_UNK D_800A85A2;
 extern M2C_UNK D_800A85B4;
 extern u8 D_800A87A0;
-extern M2C_UNK D_800AED24;
+extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern u8 D_800AF141;
 extern u8 D_800AF146;
@@ -721,7 +721,7 @@ void projectile_load_assets(void *op, u16 id) {
             if (((u16 *)&D_800AED26)[id * 2] != 0) {
                 ((void (*)(u16))asset_load_temp)(((u16 *)&D_800AED26)[id * 2]);
             }
-            hdr = asset_load_persistent(((u16 *)&D_800AED24)[id * 2], 0);
+            hdr = asset_load_persistent(((u16 *)&gParticleTexIds)[id * 2], 0);
             r = (hdr[8] * 2) / (hdr[9] * 2);
             ((s16 *)o)[0x30] = 0;
             *o = 1 | (w & 0x3FC) | (w & 0xFC00) | 0x10000 | (w & 0x40000) | (id << 21);

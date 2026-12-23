@@ -16,14 +16,14 @@ M2C_UNK osSetThreadPri(M2C_UNK, s32);                                          /
 M2C_UNK osStartThread(M2C_UNK *);                                              /* extern */
 s32 __osDisableInt();                                                          /* extern */
 void osReadHost();                                                             /* static */
-extern s32 D_800AF500;
+extern s32 __osPiDevMgr;
 extern M2C_UNK *D_800AF504;
 extern M2C_UNK *D_800AF508;
 extern M2C_UNK *D_800AF50C;
 extern M2C_UNK *D_800AF510;
 extern M2C_UNK *D_800AF514;
 extern M2C_UNK *D_800AF518;
-extern s32 D_800AF540;
+extern s32 __osPiAccessQueueEnabled;
 extern u32 D_800B0A70;
 extern M2C_UNK D_800C3B10;
 extern M2C_UNK D_800CB430;
@@ -49,7 +49,7 @@ typedef struct {
     void *dma;
     void *edma;
 } OcpDevMgr;
-extern OcpDevMgr ocp_devmgr __asm__("D_800AF500");
+extern OcpDevMgr ocp_devmgr __asm__("__osPiDevMgr");
 void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
     u32 savedMask;
     s32 oldPri;
@@ -58,7 +58,7 @@ void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
     if (!ocp_devmgr.active) {
     osCreateMesgQueue(cmdQ, cmdBuf, cmdMsgCnt);
     osCreateMesgQueue(&D_800CCBD0, &D_800CCBE8, 1);
-    if (!D_800AF540) {
+    if (!__osPiAccessQueueEnabled) {
         __osPiCreateAccessQueue();
     }
     osSetEventMesg(8, &D_800CCBD0, 0x22222222);

@@ -15,8 +15,8 @@ void __rmonRunRCP(void);
 u32 __rmonGetBranchTarget(s32, s32, u32);
 s32 __rmonSetSingleStepBreak(s32, u32);
 void __rmonInitBreakReply(void *);
-extern u8 D_800E0428[]; /* rmon reply buffer */
-extern u8 D_800EADD0;   /* RSP stopped at a breakpoint */
+extern u8 rmonReplyBuf[]; /* rmon reply buffer */
+extern u8 rspAtBreakpoint;   /* RSP stopped at a breakpoint */
 
 typedef struct RmonOSThread {
     /* 0x00 */ struct RmonOSThread *next;
@@ -111,7 +111,7 @@ typedef struct {
 
 s32 __rmonListThreads(KKHeader *req) {
     register KKObjectRequest *request = (KKObjectRequest *)req;
-    register KKObjsEvent *reply = (KKObjsEvent *)D_800E0428;
+    register KKObjsEvent *reply = (KKObjsEvent *)rmonReplyBuf;
 
     reply->object = (request->object == -1) ? 1002 : request->object;
     if (req->method == 1) {
@@ -180,7 +180,7 @@ s32 __rmonGetThreadStatus(s32 method, s32 id, KKStatusEvent *reply) {
             if ((inst & 0xFC00003F) == 0xD) {
                 inst = 0xD;
             }
-            if (D_800EADD0) {
+            if (rspAtBreakpoint) {
                 reply->status.why = 2;
                 reply->status.info.major = 2;
                 reply->status.info.minor = 4;
@@ -352,9 +352,9 @@ s32 __rmonRunThread(KKHeader *req) {
                     __rmonStepRCP();
                 }
                 __rmonStepRCP();
-                D_800EADD0 = 1;
+                rspAtBreakpoint = 1;
             } else {
-                D_800EADD0 = 0;
+                rspAtBreakpoint = 0;
                 __rmonRunRCP();
             }
             reply.header.code = request->header.code;

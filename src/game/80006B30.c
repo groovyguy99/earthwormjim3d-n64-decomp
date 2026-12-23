@@ -28,7 +28,7 @@ M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);                      /* extern *
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
-extern s32 D_800A67F4;
+extern s32 gTimerMode;
 extern void *gPlayer;
 extern u8 *gCurLevel;
 extern M2C_UNK gSfxPlayer;
@@ -101,7 +101,7 @@ s16 y;
 void timer_set_mode(u32 mode) {
     switch (mode) {
         case 0:
-            switch (D_800A67F4) {
+            switch (gTimerMode) {
                 case 1:
                     sfx_play_obj(&gSfxPlayer, 0xCA, gPlayer, 1);
                     break;
@@ -111,7 +111,7 @@ void timer_set_mode(u32 mode) {
             }
             break;
         case 1:
-            switch (D_800A67F4) {
+            switch (gTimerMode) {
                 case 2:
                     sfx_play_obj(&gSfxPlayer, 0xCB, gPlayer, 1);
                 case 0:
@@ -120,7 +120,7 @@ void timer_set_mode(u32 mode) {
             }
             break;
         case 2:
-            switch (D_800A67F4) {
+            switch (gTimerMode) {
                 case 1:
                     sfx_play_obj(&gSfxPlayer, 0xCA, gPlayer, 1);
                 case 0:
@@ -129,7 +129,7 @@ void timer_set_mode(u32 mode) {
             }
             break;
     }
-    D_800A67F4 = mode;
+    gTimerMode = mode;
 }
 
 void timer_update(void) {

@@ -33,7 +33,7 @@ extern M2C_UNK D_800AF358;
 extern s32 D_800AF4E0;
 extern s32 *D_800AF4E4;
 extern void *alGlobals;
-extern void *D_800E9A9C;
+extern void *gAmGlobals;
 extern M2C_UNK *D_800E9AAC;
 extern M2C_UNK *D_800E9AB0;
 extern M2C_UNK *D_800E9AB4;
@@ -47,7 +47,7 @@ void amSynInit(void *arg0, void *arg1) {
     if (alGlobals == NULL) {
         alGlobals = arg0;
         amSynGetCount(arg1);
-        D_800E9A9C = alGlobals;
+        gAmGlobals = alGlobals;
         amSynNew(alGlobals, arg1);
     }
 }
@@ -220,7 +220,7 @@ extern AfPre afp __asm__("D_800E9AAC");
 
 void amFxSetType(s32 *param) {
     u16 i, j;
-    AfFx *r = (AfFx *)(*(u8 **)((u8 *)D_800E9A9C + 0x34) + 0x20);
+    AfFx *r = (AfFx *)(*(u8 **)((u8 *)gAmGlobals + 0x34) + 0x20);
     AfDelay *d;
 
     j = 0;
@@ -243,7 +243,7 @@ void amFxSetType(s32 *param) {
         d->gain = param[j++];
 
         if (param[j]) {
-            d->rsinc = ((((f32)param[j++]) / 1000) * RANGE) / *(s32 *)((u8 *)D_800E9A9C + 0x44);
+            d->rsinc = ((((f32)param[j++]) / 1000) * RANGE) / *(s32 *)((u8 *)gAmGlobals + 0x44);
             d->rsgain = (((f32)param[j++]) / CONVERT) * LENGTH;
             d->rsval = 1.0;
             d->rsdelta = 0;
@@ -302,7 +302,7 @@ s32 amFxChange(s32 arg0) {
         return 1;
     }
     amFxSetType((&D_800AF4E4)[arg0]);
-    t = M2C_FIELD(D_800E9A9C, s32 *, 0x34);
+    t = M2C_FIELD(gAmGlobals, s32 *, 0x34);
     alFxParam(t + 0x20, 1, t);
     return 0;
 }

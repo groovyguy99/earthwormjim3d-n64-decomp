@@ -50,7 +50,7 @@ extern EpiHandle *__osCurrentHandle[];
         cHandle->relDuration = pihandle->relDuration;                                                                  \
         cHandle->pulse = pihandle->pulse;                                                                              \
     }
-extern s32 D_800AF500;
+extern s32 __osPiDevMgr;
 extern s32 D_800AF508;
 extern M2C_UNK D_A0000000;
 extern s32 D_A4600000;
@@ -79,8 +79,8 @@ s32 __osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
 s32 osPiGetCmdQueue(void) {
     s32 var_v0;
     var_v0 = 0;
-    if (D_800AF500 != 0) {
-        if (D_800AF500 || var_v0) {
+    if (__osPiDevMgr != 0) {
+        if (__osPiDevMgr || var_v0) {
             var_v0 = D_800AF508;
         } else {
             var_v0 = D_800AF508;

@@ -31,7 +31,7 @@ void __rmonSendReply(KKHeader *, u32, s32);
 void __rmonSendHeader(void *, u32, s32);
 void __rmonSendData(u8 *, u32);
 u32 osVirtualToPhysical(void *);
-extern u8 D_800E0428[]; /* rmon reply buffer */
+extern u8 rmonReplyBuf[]; /* rmon reply buffer */
 extern u8 D_800E042C;
 extern s16 D_800E042E;
 extern s32 D_800E0434;
@@ -96,7 +96,7 @@ s32 __rmonReadMem(KKHeader *req) {
     s32 dataSize;
     KKReadRequest *request = (KKReadRequest *)req;
     s32 *dataSizePtr;
-    KKBufferEvent *reply = (KKBufferEvent *)D_800E0428;
+    KKBufferEvent *reply = (KKBufferEvent *)rmonReplyBuf;
     reply->header.code = request->header.code;
     reply->object = request->object;
     reply->header.error = 0;
@@ -219,8 +219,8 @@ s32 __rmonLoadProgram(void) {
 }
 
 /* rodata used by __rmonGetExeName (splat does not migrate it) */
-const char D_800C4130[] = "imem";
-const char D_800C4138[] = "rmon";
+const char str_imem[] = "imem";
+const char str_rmon[] = "rmon";
 
 typedef struct {
     KKHeader header;
@@ -234,15 +234,15 @@ static inline void rmonStrcpy(char *dst, const char *src) {
 
 s32 __rmonGetExeName(KKHeader *req) {
     KKObjectRequest *request = (KKObjectRequest *)req;
-    KKBufferEvent *reply = (KKBufferEvent *)D_800E0428;
+    KKBufferEvent *reply = (KKBufferEvent *)rmonReplyBuf;
 
     reply->header.code = request->header.code;
     reply->header.error = 0;
     reply->object = request->object;
     if (req->method == 1) {
-        rmonStrcpy((char *)(reply + 1), D_800C4130);
+        rmonStrcpy((char *)(reply + 1), str_imem);
     } else {
-        rmonStrcpy((char *)(reply + 1), D_800C4138);
+        rmonStrcpy((char *)(reply + 1), str_rmon);
     }
     __rmonSendHeader(&reply->header, 0x18, 1);
     return 0;
@@ -283,7 +283,7 @@ typedef struct {
 
 s32 __rmonGetRegions(KKHeader *req) {
     KKObjectRequest *request = (KKObjectRequest *)req;
-    KKRegionEvent *reply = (KKRegionEvent *)D_800E0428;
+    KKRegionEvent *reply = (KKRegionEvent *)rmonReplyBuf;
     s32 numRegions;
 
     numRegions = (req->method == 1) ? 2 : 6;
