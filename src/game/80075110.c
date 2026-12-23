@@ -110,9 +110,9 @@ extern u16 gCollisionGridWidth;
 extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
 
-void obj_list_clear(void *arg0) {
+void obj_list_clear(LevelState *lv) {
     memset(&gObjListBuf, NULL, 0x2D58);
-    M2C_FIELD(arg0, f32 **, 0xC0) = &gObjListBuf;
+    lv->objPool = (SpawnedObjPool *)&gObjListBuf;
 }
 
 typedef struct {

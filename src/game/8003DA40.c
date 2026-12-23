@@ -1000,7 +1000,7 @@ s32 menu_set_sfx_fx(s32 arg0) {
 
 s32 menu_goto_brain(void) {
     gMenuActive = 0;
-    if (M2C_FIELD(gCurLevel, u16 *, 0x168) == 0) {
+    if (SCALAR(gCurLevel->id) == 0) {
         return 0;
     }
     gLevelExitKind = 1;
@@ -1009,7 +1009,7 @@ s32 menu_goto_brain(void) {
     D_800E03F4 = 25.0f;
     D_800E03F0 = 25.0f;
     D_800E03EC = 25.0f;
-    if (M2C_FIELD(gCurLevel, u16 *, 0x168) == 0) {
+    if (SCALAR(gCurLevel->id) == 0) {
         level_start();
     }
     gLevelExitTimer = 0;

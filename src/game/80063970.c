@@ -2544,9 +2544,9 @@ void levobj_36_camera_set(LevelObj *arg0, s32 arg1) {
         idx = M2C_FIELD(arg0->script, s16 *, 0xE);
         if ((idx >= 0) && (gCurLevel->triggers.switches[idx].on == 1)) {
             gCameraScripted = 2;
-            gCameraTargetX = M2C_FIELD(arg0, f32 *, 0xA0);
-            gCameraTargetY = M2C_FIELD(arg0, f32 *, 0xA4);
-            gCameraTargetZ = M2C_FIELD(arg0, f32 *, 0xA8);
+            gCameraTargetX = SCALAR(arg0->mtx[3][0]);
+            gCameraTargetY = SCALAR(arg0->mtx[3][1]);
+            gCameraTargetZ = SCALAR(arg0->mtx[3][2]);
         }
     }
 }
@@ -3388,44 +3388,53 @@ void levobj_45_door(LevelObj *o, u8 force, s32 a2) {
     }
 }
 
+typedef struct {
+    s16 type;
+    u8 pad2[6];
+    /* 0x08 */ u16 frame;
+    u8 padA[4];
+    /* 0x0E */ s16 switchId;
+    /* 0x10 */ s16 switchId2;
+} LvFlagAnim;
+
 void levobj_48_flag_anim_a(LevelObj *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 var_a2;
     u32 var_a3;
-    void *temp_a0;
-    void *temp_v0;
-    void *temp_v1;
-    void *temp_v1_2;
+    LvFlagAnim *temp_a0;
+    LvFlagAnim *temp_v0;
+    LvFlagAnim *temp_v1;
+    LvFlagAnim *temp_v1_2;
 
     var_a2 = 0;
     var_a3 = 0xF;
     if (!(arg1 & 0xFF)) {
-        temp_a1 = M2C_FIELD(arg0->script, s16 *, 0xE);
+        temp_a1 = ((LvFlagAnim *)arg0->script)->switchId;
         if (temp_a1 >= 0) {
             if (gCurLevel->triggers.switches[temp_a1].on == 1) {
                 var_a2 = 0x10;
                 var_a3 = 0x21;
             }
         }
-        temp_a1_2 = M2C_FIELD(arg0->script, s16 *, 0x10);
+        temp_a1_2 = ((LvFlagAnim *)arg0->script)->switchId2;
         if ((temp_a1_2 >= 0) && (gCurLevel->triggers.switches[temp_a1_2].on == 1)) {
             var_a2 = 0x22;
             var_a3 = 0x33;
         }
         temp_v0 = arg0->script;
-        M2C_FIELD(temp_v0, u16 *, 8) = (u16)(M2C_FIELD(temp_v0, u16 *, 8) + 1);
+        temp_v0->frame = temp_v0->frame + 1;
         temp_v1 = arg0->script;
-        if ((u16)M2C_FIELD(temp_v1, u16 *, 8) < var_a2) {
-            M2C_FIELD(temp_v1, u16 *, 8) = var_a2;
+        if (temp_v1->frame < var_a2) {
+            temp_v1->frame = var_a2;
         }
         temp_v1_2 = arg0->script;
-        if (var_a3 < (u16)M2C_FIELD(temp_v1_2, u16 *, 8)) {
-            M2C_FIELD(temp_v1_2, u16 *, 8) = var_a2;
+        if (var_a3 < temp_v1_2->frame) {
+            temp_v1_2->frame = var_a2;
         }
         temp_a0 = arg0->script;
-        if ((u16)M2C_FIELD(temp_a0, u16 *, 8) >= (u32)(M2C_FIELD(arg0->model, s32 *, 4) + 1)) {
-            M2C_FIELD(temp_a0, u16 *, 8) = var_a2;
+        if (temp_a0->frame >= (u32)(M2C_FIELD(arg0->model, s32 *, 4) + 1)) {
+            temp_a0->frame = var_a2;
         }
     }
 }
@@ -3436,33 +3445,33 @@ void levobj_49_flag_anim_b(LevelObj *arg0, s32 arg1) {
     u16 temp_v0;
     u16 var_a2;
     u32 var_a3;
-    void *temp_a0;
-    void *temp_v1;
+    LvFlagAnim *temp_a0;
+    LvFlagAnim *temp_v1;
 
     var_a2 = 0xD;
     var_a3 = 0xD;
     if (!(arg1 & 0xFF)) {
-        temp_a1 = M2C_FIELD(arg0->script, s16 *, 0xE);
+        temp_a1 = ((LvFlagAnim *)arg0->script)->switchId;
         if (temp_a1 >= 0) {
             if (gCurLevel->triggers.switches[temp_a1].on == 1) {
                 var_a2 = 0;
                 var_a3 = 0x11;
             }
         }
-        temp_a1_2 = M2C_FIELD(arg0->script, s16 *, 0x10);
+        temp_a1_2 = ((LvFlagAnim *)arg0->script)->switchId2;
         if ((temp_a1_2 >= 0) && (gCurLevel->triggers.switches[temp_a1_2].on == 1)) {
             var_a2 = 0x12;
             var_a3 = 0x1C;
         }
         temp_v1 = arg0->script;
-        temp_v0 = M2C_FIELD(temp_v1, u16 *, 8) + 1;
-        M2C_FIELD(temp_v1, u16 *, 8) = temp_v0;
+        temp_v0 = temp_v1->frame + 1;
+        temp_v1->frame = temp_v0;
         if (var_a3 < (u32)(temp_v0 & 0xFFFF)) {
-            M2C_FIELD(arg0->script, u16 *, 8) = var_a2;
+            ((LvFlagAnim *)arg0->script)->frame = var_a2;
         }
         temp_a0 = arg0->script;
-        if ((u16)M2C_FIELD(temp_a0, u16 *, 8) < var_a2) {
-            M2C_FIELD(temp_a0, u16 *, 8) = var_a2;
+        if (temp_a0->frame < var_a2) {
+            temp_a0->frame = var_a2;
         }
     }
 }
@@ -3983,9 +3992,14 @@ void levobj_51_pulsing_light(LevelObj *o, u8 touching) {
     }
 }
 
+typedef struct {
+    s16 type;
+    /* 0x02 */ u16 damage;
+} LvDamageData;
+
 void levobj_52_touch_damage(LevelObj *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
-        player_add_health(gPlayer, (s16)((s32)M2C_FIELD(arg0->script, u16 *, 2) * -1));
+        player_add_health(gPlayer, (s16)(((LvDamageData *)arg0->script)->damage * -1));
     }
 }
 
@@ -5336,11 +5350,11 @@ void levobj_57_damage_zone(LevelObj *arg0, s32 arg1, s32 arg2, Player *arg3) {
     f32 var_ft1;
 
     if ((arg1 & 0xFF) &&
-        (player_add_health(arg3, (s16)((s32)M2C_FIELD(arg0->script, u16 *, 2) * -1)) & 0xFF)) {
+        (player_add_health(arg3, (s16)(((LvDamageData *)arg0->script)->damage * -1)) & 0xFF)) {
         var_ft1 = arg0->mtx[2][0];
         var_ft0 = arg0->mtx[2][2];
-        if (((var_ft1 * (arg0->mtx[3][0] - M2C_FIELD(arg3, f32 *, 0x30))) +
-             (var_ft0 * (arg0->mtx[3][2] - M2C_FIELD(arg3, f32 *, 0x38)))) > 0.0f) {
+        if (((var_ft1 * (arg0->mtx[3][0] - arg3->mtx[3][0])) +
+             (var_ft0 * (arg0->mtx[3][2] - arg3->mtx[3][2]))) > 0.0f) {
             var_ft1 = -var_ft1;
             var_ft0 = -var_ft0;
         }

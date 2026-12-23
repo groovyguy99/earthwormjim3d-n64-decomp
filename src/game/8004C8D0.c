@@ -933,21 +933,21 @@ inline void player_update_aim_mode(Player *arg0) {
     u8 temp_v0;
     u8 var_v1;
 
-    temp_a1 = M2C_FIELD(((M2C_FIELD(arg0, s32 *, 0x27C) * 0x18) + ((void *)arg0)), u16 *, 0x10A);
+    temp_a1 = (arg0->curWeapon + arg0->weapons)->type;
     if ((((temp_a1 == 0xC) | (temp_a1 == 0xF)) != 0) || (((temp_a1 == 0xB) | (temp_a1 == 0)) != 0) ||
         (((temp_a1 == 0xA) | (temp_a1 == 0xE)) != 0)) {
-        M2C_FIELD(arg0, u8 *, 0x498) = 1U;
+        arg0->aimCanFire = 1U;
     } else {
-        M2C_FIELD(arg0, u8 *, 0x498) = 0U;
+        arg0->aimCanFire = 0U;
     }
-    if (M2C_FIELD(arg0, s32 *, 0x2F0) == 0x18) {
-        temp_v0 = M2C_FIELD(arg0, u8 *, 0x490);
+    if (arg0->state == 0x18) {
+        temp_v0 = arg0->aimPhase;
         if (((temp_v0 == 2) | (temp_v0 == 4)) != 0) {
             var_v1 = 4;
-            if (M2C_FIELD(arg0, u8 *, 0x498) != 0) {
+            if (arg0->aimCanFire != 0) {
                 var_v1 = 2;
             }
-            M2C_FIELD(arg0, u8 *, 0x490) = var_v1;
+            arg0->aimPhase = var_v1;
         }
     }
 }

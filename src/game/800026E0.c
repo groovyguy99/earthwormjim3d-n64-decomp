@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "vec3f.h"
 #include "enemy.h"
 #include "mover.h"
@@ -28,11 +29,6 @@ typedef struct {
 
 extern u16 gObjectMaxIndex;
 extern u8 *gCollisionObjs;
-
-typedef struct {
-    u8 pad[0x10];
-    LevelMover *data;
-} PathOwner;
 
 extern u8 gSfxPlayer[];
 extern u8 gCameraMatrix[];
@@ -131,39 +127,37 @@ void ai_target_random(Enemy *o) {
     o->target.z = rz * (o->chr->territoryMaxZ - o->chr->territoryMinZ) + o->chr->territoryMinZ;
 }
 
-void ai_path_get_point(Enemy *arg0, void *arg1, s16 *arg2) {
-    void *temp_v0;
+void ai_path_get_point(Enemy *ai, LevelObj *path, s16 *idx) {
+    LevelMover *mover;
 
-    if (arg1 != NULL) {
-        temp_v0 = M2C_FIELD(arg1, void **, 0x10);
-        if (temp_v0 != NULL) {
-            M2C_FIELD(arg0, f32 *, 0x9C) = (f32)(*M2C_FIELD(temp_v0, f32 **, 0x98) / 8.0f);
-            M2C_FIELD(arg0, f32 *, 0xA0) =
-                (f32)(M2C_FIELD(M2C_FIELD(M2C_FIELD(arg1, void **, 0x10), f32 **, 0x98), f32 *, 4) / 8.0f);
-            M2C_FIELD(arg0, f32 *, 0xA4) =
-                (f32)(M2C_FIELD(M2C_FIELD(M2C_FIELD(arg1, void **, 0x10), f32 **, 0x98), f32 *, 8) / 8.0f);
-            *arg2 = 0;
+    if (path != NULL) {
+        mover = path->mover;
+        if (mover != NULL) {
+            ai->target.x = mover->nodes->pos.x / 8.0f;
+            ai->target.y = path->mover->nodes->pos.y / 8.0f;
+            ai->target.z = path->mover->nodes->pos.z / 8.0f;
+            *idx = 0;
         }
     }
 }
 
-void ai_path_get_point_s16(Enemy *ai, PathOwner *path, u16 *idx) {
+void ai_path_get_point_s16(Enemy *ai, LevelObj *path, u16 *idx) {
     s32 i;
-    if (path != 0 && path->data != 0) {
+    if (path != 0 && path->mover != 0) {
         i = *idx & 0x7FFF;
-        ai->target.x = path->data->nodes[i].pos.x / 8.0f;
-        ai->target.y = path->data->nodes[i].pos.y / 8.0f;
-        ai->target.z = path->data->nodes[i].pos.z / 8.0f;
+        ai->target.x = path->mover->nodes[i].pos.x / 8.0f;
+        ai->target.y = path->mover->nodes[i].pos.y / 8.0f;
+        ai->target.z = path->mover->nodes[i].pos.z / 8.0f;
     }
 }
 
-inline f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
-    void *temp_a1;
+inline f32 ai_path_get_length(s32 argU, LevelObj *path, u16 *idx) {
+    LevelMover *mover;
 
-    if (arg1 != NULL) {
-        temp_a1 = M2C_FIELD(arg1, void **, 0x10);
-        if (temp_a1 != NULL) {
-            return M2C_FIELD((((*arg2 & 0x7FFF) * 0x38) + M2C_FIELD(temp_a1, s32 *, 0x98)), f32 *, 0x10);
+    if (path != NULL) {
+        mover = path->mover;
+        if (mover != NULL) {
+            return mover->nodes[*idx & 0x7FFF].wait;
         }
     }
     return 0.0f;
@@ -709,13 +703,13 @@ void ai_wander_random(Enemy *arg0, f32 arg1) {
         (f32)(arg0->chr->mtx[3][2] + (sin_table(temp_fs0) * arg1));
 }
 
-void ai_path_random_point(Enemy *ai, PathOwner *path) {
+void ai_path_random_point(Enemy *ai, LevelObj *path) {
     u32 i;
-    if (path != 0 && path->data != 0) {
-        i = (u8)rand_byte() % path->data->nodeCount;
-        ai->target.x = path->data->nodes[i].pos.x / 8.0f;
-        ai->target.y = path->data->nodes[i].pos.y / 8.0f;
-        ai->target.z = path->data->nodes[i].pos.z / 8.0f;
+    if (path != 0 && path->mover != 0) {
+        i = (u8)rand_byte() % path->mover->nodeCount;
+        ai->target.x = path->mover->nodes[i].pos.x / 8.0f;
+        ai->target.y = path->mover->nodes[i].pos.y / 8.0f;
+        ai->target.z = path->mover->nodes[i].pos.z / 8.0f;
     }
 }
 
@@ -818,19 +812,19 @@ u8 num_get_digit(u16 v, u16 base, u16 idx) {
     return 0;
 }
 
-void obj_clear_flag_c8(void *arg0) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s16 *, 0xC8) = 0;
+void obj_clear_flag_c8(LevelObj *obj) {
+    if (obj != NULL) {
+        obj->flags = 0;
     }
 }
 
-void obj_clear_child_flag(void *arg0) {
-    void *temp_a0;
+void obj_clear_child_flag(LevelObj *obj) {
+    LevelMover *mover;
 
-    if (arg0 != NULL) {
-        temp_a0 = M2C_FIELD(arg0, void **, 0x10);
-        if (temp_a0 != NULL) {
-            M2C_FIELD(temp_a0, u8 *, 0xCC) = (u8)(M2C_FIELD(temp_a0, u8 *, 0xCC) & 0xDF);
+    if (obj != NULL) {
+        mover = obj->mover;
+        if (mover != NULL) {
+            mover->flags &= 0xDF;
         }
     }
 }

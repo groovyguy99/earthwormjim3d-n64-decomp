@@ -330,13 +330,13 @@ inline void vec3_normalize_s8(s8 *out, f32 x, f32 y, f32 z) {
     out[2] = v[2];
 }
 
-inline f32 vec3_dot_s8(void *arg0, void *arg1) {
+inline f32 vec3_dot_s8(s8 *a, s8 *b) {
     f32 var_fv0;
     f32 var_fv1;
 
-    var_fv0 = (f32)(s16)(((s8)M2C_FIELD(arg0, u8 *, 0) * (s8)M2C_FIELD(arg1, u8 *, 0)) +
-                         ((s8)M2C_FIELD(arg0, u8 *, 1) * (s8)M2C_FIELD(arg1, u8 *, 1)) +
-                         ((s8)M2C_FIELD(arg0, u8 *, 2) * (s8)M2C_FIELD(arg1, u8 *, 2))) /
+    var_fv0 = (f32)(s16)((a[0] * b[0]) +
+                         (a[1] * b[1]) +
+                         (a[2] * b[2])) /
               16384.0f;
     var_fv1 = 1.0f;
     if ((var_fv0 > 1.0f) || (var_fv1 = -1.0f, (var_fv0 < -1.0f))) {

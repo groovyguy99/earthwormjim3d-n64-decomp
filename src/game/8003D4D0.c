@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 
 #include "m2c_macros.h"
 
@@ -180,19 +181,19 @@ void save_store_level_flags(u8 *arg0) {
     }
 }
 
-void save_restore_level_flags(void *arg0) {
+void save_restore_level_flags(LevelState *lv) {
     s32 temp_a0;
     s32 var_s0;
     u8 temp_v0;
 
-    if (arg0 != NULL) {
+    if (lv != NULL) {
         var_s0 = 0;
-        if (M2C_FIELD(arg0, s32 *, 0x178) != 0) {
+        if (lv->triggers.switches != NULL) {
             do {
                 temp_v0 = save_get(3, var_s0 & 0xFFFF);
                 temp_a0 = var_s0 * 8;
                 var_s0 += 1;
-                *(u8 *)(temp_a0 + M2C_FIELD(arg0, s32 *, 0x178)) = temp_v0;
+                *(u8 *)(temp_a0 + (s32)lv->triggers.switches) = temp_v0;
             } while (var_s0 < 0x88);
         }
     }

@@ -77,4 +77,8 @@ typedef s64 M2C_UNK64;
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
 
+/* Reads or writes a struct field as a plain value. GCC 2.7.2 orders struct accesses
+ * and plain pointer accesses differently, and some original code used the latter. */
+#define SCALAR(field) (*(__typeof__(field) *)(void *)&(field))
+
 #endif

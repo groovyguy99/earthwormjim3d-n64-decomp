@@ -258,15 +258,15 @@ void camera_paths_load(s32 lvl)
     }
 }
 
-inline void vec3_move_toward_xz(void *arg0, void *arg1) {
+inline void vec3_move_toward_xz(Vec3f *to, Vec3f *pos) {
     f32 temp_fv1;
     f32 var_fs0;
     f32 var_fs1;
     f64 temp_fa0;
     f64 var_fv1;
 
-    var_fs1 = M2C_FIELD(arg0, f32 *, 0) - M2C_FIELD(arg1, f32 *, 0);
-    var_fs0 = M2C_FIELD(arg0, f32 *, 8) - M2C_FIELD(arg1, f32 *, 8);
+    var_fs1 = to->x - pos->x;
+    var_fs0 = to->z - pos->z;
     temp_fa0 = (f64)((var_fs1 * var_fs1) + (var_fs0 * var_fs0));
     var_fv1 = __builtin_fsqrt(temp_fa0);
     temp_fv1 = (f32)var_fv1;
@@ -274,8 +274,8 @@ inline void vec3_move_toward_xz(void *arg0, void *arg1) {
         var_fs1 /= temp_fv1;
         var_fs0 /= temp_fv1;
     }
-    M2C_FIELD(arg1, f32 *, 0) = (f32)(M2C_FIELD(arg1, f32 *, 0) + (var_fs1 * 8.0f));
-    M2C_FIELD(arg1, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) + (var_fs0 * 8.0f));
+    pos->x = pos->x + (var_fs1 * 8.0f);
+    pos->z = pos->z + (var_fs0 * 8.0f);
 }
 
 s32 camera_raycast(Vec3f *pos, Vec3f *from, u8 *hit, u8 retry, Vec3f *tgt) {

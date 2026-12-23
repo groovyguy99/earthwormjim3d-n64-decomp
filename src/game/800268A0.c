@@ -1079,12 +1079,12 @@ void bossfight_collect_item(s32 idx, s32 k) {
 }
 
 inline void bossfight_update_boss_anim(void) {
-    void **temp_s0;
+    Enemy *temp_s0;
     u8 *temp_a1;
-    void *temp_a0;
+    Character *temp_a0;
     Character *temp_a1_2;
 
-    temp_s0 = M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
+    temp_s0 = gPlayer->bossFight->boss;
     temp_a1 = gPlayer->bossDrawMtx;
     if ((gPlayer->bossAnim != 0x24) || (gCurLevel->frameCount & 1)) {
         gPlayer->bossAnimFrame = (u16)(gPlayer->bossAnimFrame + 1);
@@ -1094,15 +1094,15 @@ inline void bossfight_update_boss_anim(void) {
         M2C_FIELD(temp_a1, u16 *, 0x8E) = 0U;
     }
     if (M2C_FIELD(temp_a1, u16 *, 0x8C) == 0x11) {
-        temp_a0 = *temp_s0;
-        if (M2C_FIELD(temp_a0, u16 *, 0x13A) == 2) {
-            M2C_FIELD(temp_a0, u16 *, 0x13C) = M2C_FIELD(temp_a1, u16 *, 0x8E);
+        temp_a0 = temp_s0->chr;
+        if (temp_a0->anim == 2) {
+            temp_a0->frame = M2C_FIELD(temp_a1, u16 *, 0x8E);
             return;
         }
     }
-    char_anim_play_blend(*temp_s0, 0, 0x14);
-    temp_a1_2 = *temp_s0;
-    if (M2C_FIELD(temp_a1_2, u8 *, 0x134) != 0) {
+    char_anim_play_blend(temp_s0->chr, 0, 0x14);
+    temp_a1_2 = temp_s0->chr;
+    if (temp_a1_2->animDone != 0) {
         char_anim_play(2, temp_a1_2);
     }
 }
@@ -1141,8 +1141,8 @@ inline void player_anim_idle_random(Player *p, u8 **pp) {
 }
 
 inline void bossfight_set_player_char_anim(s32 arg0) {
-    char_anim_play(arg0 & 0xFFFF, **M2C_FIELD(gPlayer, void ****, 0x48C));
-    M2C_FIELD(**M2C_FIELD(gPlayer, void ****, 0x48C), s16 *, 0x13C) = 0;
+    char_anim_play(arg0 & 0xFFFF, gPlayer->bossFight->player->chr);
+    gPlayer->bossFight->player->chr->frame = 0;
 }
 
 void player_set_anim_raw(s16 arg0) {
@@ -1153,19 +1153,19 @@ void player_set_anim_raw(s16 arg0) {
 inline void bossfight_blend_boss_anim(void) {
     Character *temp_s0;
 
-    temp_s0 = *M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
+    temp_s0 = gPlayer->bossFight->boss->chr;
     char_anim_play_blend(temp_s0, 0, 0x14);
-    if ((M2C_FIELD(temp_s0, u16 *, 0x13A) != 2) && (M2C_FIELD(temp_s0, u8 *, 0x134) != 0)) {
+    if ((temp_s0->anim != 2) && (temp_s0->animDone != 0)) {
         char_anim_play(2, temp_s0);
     }
 }
 
 void bossfight_set_boss_anim(s32 arg0) {
-    void **temp_a1;
+    Enemy *temp_a1;
 
-    temp_a1 = M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
+    temp_a1 = gPlayer->bossFight->boss;
     if (temp_a1 != NULL) {
-        char_anim_play(arg0 & 0xFFFF, *temp_a1);
+        char_anim_play(arg0 & 0xFFFF, temp_a1->chr);
     }
 }
 
@@ -1750,18 +1750,17 @@ s32 bossfight_init(u8 **obj, u8 init)
 }
 
 void boss_defeat(void) {
-    void *temp_a1;
+    BossFight *temp_a1;
 
-    if (M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), s32 *, 0xE70) == 0) {
+    if (gPlayer->bossFight->state == 0) {
         sfx_play(&gSfxPlayer, 0x124U, 0x7F, 0x64, gPlayer, 1);
-        temp_a1 = M2C_FIELD(gPlayer, void **, 0x48C);
-        if (M2C_FIELD(M2C_FIELD(*M2C_FIELD(temp_a1, void ***, 0), void **, 0xD8), u16 *, 0x110E) == 0x60) {
-            sfx_play_if_idle(&gSfxPlayer, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
+        temp_a1 = gPlayer->bossFight;
+        if (temp_a1->player->chr->animSet->charType == 0x60) {
+            sfx_play_if_idle(&gSfxPlayer, 0x158, 0x7F, 0x64, temp_a1->boss->chr, 2U);
         }
-        M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), s32 *, 0xE70) = 1;
+        gPlayer->bossFight->state = 1;
         trigger_fire(&gCurLevel->triggers,
-                     M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void **, 0), void **, 0xB8),
-                               s16 *, 0x26),
+                     *(s16 *)((u8 *)gPlayer->bossFight->player->params + 0x26),
                      1, gCurLevel);
         *(s8 *)&gPlayer->characterSwapped = 0;
     }
@@ -1916,7 +1915,7 @@ typedef struct {
 typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; CtsC *cells; } CtsG;
 extern CtsG cts_g __asm__("gCollisionObjs");
 extern CtsK cts_cache[10] __asm__("gFloorCache");
-f32 plane_get_y(f32, f32, void *, void *);
+f32 plane_get_y(f32, f32, Vec3f *, Vec3f *);
 #define CTS_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
@@ -2219,16 +2218,16 @@ inline void collision_list_add(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 
     }
 }
 
-f32 plane_get_y(f32 arg0, f32 arg1, void *arg2, void *arg3) {
+f32 plane_get_y(f32 arg0, f32 arg1, Vec3f *normal, Vec3f *point) {
     f32 temp_ft1;
     f32 temp_ft2;
     f32 temp_ft3;
 
-    temp_ft2 = M2C_FIELD(arg2, f32 *, 0);
-    temp_ft3 = M2C_FIELD(arg2, f32 *, 4);
-    temp_ft1 = M2C_FIELD(arg2, f32 *, 8);
-    return ((((temp_ft2 * M2C_FIELD(arg3, f32 *, 0)) + (temp_ft3 * M2C_FIELD(arg3, f32 *, 4)) +
-              (temp_ft1 * M2C_FIELD(arg3, f32 *, 8))) -
+    temp_ft2 = normal->x;
+    temp_ft3 = normal->y;
+    temp_ft1 = normal->z;
+    return ((((temp_ft2 * point->x) + (temp_ft3 * point->y) +
+              (temp_ft1 * point->z)) -
              (temp_ft2 * arg0)) -
             (temp_ft1 * arg1)) /
            temp_ft3;

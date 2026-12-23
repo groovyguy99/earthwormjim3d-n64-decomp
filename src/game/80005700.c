@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
+#include "particle.h"
 M2C_UNK char_draw(void **, s32);                               /* extern */
 M2C_UNK obj_display_animating(void **, s32, u8);               /* extern */
 void mtxf_mul(void *, void *, void *);
@@ -10,7 +11,7 @@ extern M2C_UNK gParticleLightDirs __asm__("gParticleLights+0x8");
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK gParticleTexIdsB;
 extern M2C_UNK gTextureAtlas;
-extern void *gParticles;
+extern Particle gParticles[];
 extern M2C_UNK gParticleType;
 extern u16 gParticleCount;
 extern M2C_UNK gProjMatrix;
@@ -20,23 +21,23 @@ void particles_reset(void) {
     gParticleCount = 0;
 }
 
-void particle_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5) {
-    s32 temp_v0;
-    u32 temp_v1;
-    u8 *temp_v0_2;
+void particle_add(s32 mtx, s32 segment, s32 dl, s32 worldMtx, u16 alpha, s32 mode) {
+    s32 ofs;
+    u32 n;
+    Particle *p;
 
-    temp_v1 = gParticleCount & 0xFFFF;
-    if (temp_v1 < 0x64U) {
-        temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&gParticleType + temp_v0) = 3;
+    n = gParticleCount & 0xFFFF;
+    if (n < PARTICLE_MAX) {
+        ofs = n * sizeof(Particle);
+        *(s32 *)((u8 *)&gParticleType + ofs) = PARTICLE_MODEL;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
-        M2C_FIELD(temp_v0_2, s32 *, 4) = arg0;
-        M2C_FIELD(temp_v0_2, s32 *, 8) = arg1;
-        M2C_FIELD(temp_v0_2, s32 *, 0xC) = arg2;
-        M2C_FIELD(temp_v0_2, s32 *, 0) = arg3;
-        M2C_FIELD(temp_v0_2, s8 *, 0x10) = (s8)arg4;
-        M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg5;
+        p = (Particle *)(ofs + (u8 *)&gParticles);
+        p->u.model.mtx = mtx;
+        p->u.model.segment = segment;
+        p->u.model.dl = dl;
+        p->u.model.worldMtx = worldMtx;
+        p->u.model.alpha = alpha;
+        p->u.model.mode = mode;
     }
 }
 
@@ -49,67 +50,67 @@ void particle_add_simple(s32 arg0) {
         temp_v0 = temp_a1 * 9;
         *(&gParticleType + temp_v0) = 0;
         gParticleCount += 1;
-        *(&gParticles + temp_v0) = arg0;
+        *((s32 *)gParticles + temp_v0) = arg0;
     }
 }
 
-void particle_add_sprite(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, u8 arg8) {
-    s32 temp_v0;
-    u32 temp_v1;
-    void *temp_v0_2;
+void particle_add_sprite(s16 sprite, s16 s, s32 x0, s32 x1, s32 y0, s32 y1, f32 scale, f32 z, u8 alpha) {
+    s32 ofs;
+    u32 n;
+    Particle *p;
 
-    temp_v1 = gParticleCount & 0xFFFF;
-    if (temp_v1 < 0x64U) {
-        temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&gParticleType + temp_v0) = 2;
+    n = gParticleCount & 0xFFFF;
+    if (n < PARTICLE_MAX) {
+        ofs = n * sizeof(Particle);
+        *(s32 *)((u8 *)&gParticleType + ofs) = PARTICLE_SPRITE;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
-        M2C_FIELD(temp_v0_2, s32 *, 0) = arg2;
-        M2C_FIELD(temp_v0_2, s32 *, 4) = arg3;
-        M2C_FIELD(temp_v0_2, s32 *, 8) = arg4;
-        M2C_FIELD(temp_v0_2, s32 *, 0xC) = arg5;
-        M2C_FIELD(temp_v0_2, s16 *, 0x10) = arg0;
-        M2C_FIELD(temp_v0_2, s16 *, 0x12) = arg1;
-        M2C_FIELD(temp_v0_2, f32 *, 0x18) = arg6;
-        M2C_FIELD(temp_v0_2, f32 *, 0x14) = arg7;
-        M2C_FIELD(temp_v0_2, u8 *, 0x1C) = arg8;
+        p = (Particle *)(ofs + (u8 *)&gParticles);
+        p->u.sprite.x0 = x0;
+        p->u.sprite.x1 = x1;
+        p->u.sprite.y0 = y0;
+        p->u.sprite.y1 = y1;
+        p->u.sprite.sprite = sprite;
+        p->u.sprite.s = s;
+        p->u.sprite.scale = scale;
+        p->u.sprite.z = z;
+        p->u.sprite.alpha = alpha;
     }
 }
 
-void particle_add_colored(s32 arg0, s8 arg1, s8 arg2) {
-    s32 temp_v0;
-    u32 temp_v1;
-    u8 *temp_v0_2;
+void particle_add_colored(s32 obj, s8 anim, s8 alpha) {
+    s32 ofs;
+    u32 n;
+    Particle *p;
 
-    temp_v1 = gParticleCount & 0xFFFF;
-    if (temp_v1 < 0x64U) {
-        temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&gParticleType + temp_v0) = 4;
+    n = gParticleCount & 0xFFFF;
+    if (n < PARTICLE_MAX) {
+        ofs = n * sizeof(Particle);
+        *(s32 *)((u8 *)&gParticleType + ofs) = PARTICLE_OBJECT;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
-        M2C_FIELD(temp_v0_2, s32 *, 0) = arg0;
-        M2C_FIELD(temp_v0_2, s8 *, 4) = arg1;
-        M2C_FIELD(temp_v0_2, s8 *, 5) = arg2;
+        p = (Particle *)(ofs + (u8 *)&gParticles);
+        p->u.object.obj = obj;
+        p->u.object.anim = anim;
+        p->u.object.alpha = alpha;
     }
 }
 
-void particle_add_billboard(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u16 arg5) {
-    s32 temp_v0;
-    u32 temp_v1;
-    void *temp_v0_2;
+void particle_add_billboard(s32 mtx, s32 dl, f32 x, f32 y, f32 z, u16 alpha) {
+    s32 ofs;
+    u32 n;
+    Particle *p;
 
-    temp_v1 = gParticleCount & 0xFFFF;
-    if (temp_v1 < 0x64U) {
-        temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&gParticleType + temp_v0) = 1;
+    n = gParticleCount & 0xFFFF;
+    if (n < PARTICLE_MAX) {
+        ofs = n * sizeof(Particle);
+        *(s32 *)((u8 *)&gParticleType + ofs) = PARTICLE_BILLBOARD;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
-        M2C_FIELD(temp_v0_2, f32 *, 0xC) = arg2;
-        M2C_FIELD(temp_v0_2, f32 *, 0x10) = arg3;
-        M2C_FIELD(temp_v0_2, f32 *, 0x14) = arg4;
-        M2C_FIELD(temp_v0_2, s32 *, 4) = arg0;
-        M2C_FIELD(temp_v0_2, s32 *, 8) = arg1;
-        M2C_FIELD(temp_v0_2, s8 *, 0x18) = (s8)arg5;
+        p = (Particle *)(ofs + (u8 *)&gParticles);
+        p->u.billboard.x = x;
+        p->u.billboard.y = y;
+        p->u.billboard.z = z;
+        p->u.billboard.mtx = mtx;
+        p->u.billboard.dl = dl;
+        p->u.billboard.alpha = (s8)alpha;
     }
 }
 
@@ -136,26 +137,17 @@ typedef struct {
     f32 z;
     u16 idx;
 } PdSort;
-typedef struct { u8 *obj; s32 pad[7]; s32 type; } PdT0;
-typedef struct { s32 pad0; s32 mtx; s32 dl; f32 x, y, z; u8 a; u8 pad19[7]; s32 type; } PdT1;
-typedef struct { s32 x0, x1, y0, y1; u16 spr; u16 s; f32 z; f32 scale; u8 a; u8 pad1D[3]; s32 type; } PdT2;
-typedef struct { u8 *obj; s32 mtx; s32 seg; s32 dl; s8 a; u8 pad11[3]; s32 mode; s32 pad18[2]; s32 type; } PdT3;
-typedef struct { u8 *obj; s8 b4; u8 a; u8 pad6[2]; s32 pad8[6]; s32 type; } PdT4;
-extern PdT0 P0[] asm("gParticles");
-extern PdT1 P1[] asm("gParticles");
-extern PdT2 P2[] asm("gParticles");
-extern PdT3 P3[] asm("gParticles");
-extern PdT4 P4[] asm("gParticles");
 
-typedef struct {
-    s32 w[8];
-    s32 type;
-} PdItem;
 #define PD_RESET(g)                        \
     gDPWord(g++, 0xBA001301, 0x80000);     \
     gDPWord(g++, 0xBA001402, 0);           \
     gDPWord(g++, 0xB9000201, 0)
 #define PK(a, b) { Gfx *_g = (Gfx *) (g++); _g->words.w0 = (u32) (a); _g->words.w1 = (u32) (b); }
+/* one alias per kind of particle: with a single name GCC shares the array address */
+extern Particle P0[] asm("gParticles");
+extern Particle P1[] asm("gParticles");
+extern Particle P2[] asm("gParticles");
+
 void particles_draw(Gfx **gp)
 {
   f32 m[4][4];
@@ -190,26 +182,26 @@ void particles_draw(Gfx **gp)
     s[i].idx = i;
     switch (P0[i].type)
     {
-      case 0:
-        o = P0[i].obj;
+      case PARTICLE_CHARACTER:
+        o = (u8 *) P0[i].u.character.chr;
         s[i].z = particle_view_depth(m, (*((f32 *) (o + 0x70))) * 8.0f, (*((f32 *) (o + 0x74))) * 8.0f, (*((f32 *) (o + 0x78))) * 8.0f);
         break;
 
-      case 1:
-        s[i].z = particle_view_depth(m, P1[i].x, P1[i].y, P1[i].z);
+      case PARTICLE_BILLBOARD:
+        s[i].z = particle_view_depth(m, P1[i].u.billboard.x, P1[i].u.billboard.y, P1[i].u.billboard.z);
         break;
 
-      case 2:
-        s[i].z = P2[i].z;
+      case PARTICLE_SPRITE:
+        s[i].z = P2[i].u.sprite.z;
         break;
 
-      case 3:
-        o = P0[i].obj;
+      case PARTICLE_MODEL:
+        o = (u8 *) P0[i].u.model.worldMtx;
         s[i].z = particle_view_depth(m, *((f32 *) (o + 0x30)), *((f32 *) (o + 0x34)), *((f32 *) (o + 0x38)));
         break;
 
-      case 4:
-        o = P0[i].obj;
+      case PARTICLE_OBJECT:
+        o = (u8 *) P0[i].u.object.obj;
         s[i].z = particle_view_depth(m, *((f32 *) (o + 0xA0)), *((f32 *) (o + 0xA4)), *((f32 *) (o + 0xA8)));
         break;
 
@@ -221,9 +213,9 @@ void particles_draw(Gfx **gp)
   for (i = 0; i < gParticleCount; i++)
   {
     p = ((u8 *) (&gParticles)) + (s[i].idx * 0x24);
-    switch (*((s32 *) (p + 0x20)))
+    switch (((Particle *) p)->type)
     {
-      case 0:
+      case PARTICLE_CHARACTER:
         if (xlu)
       {
         PK(0xBA001301, 0x80000);
@@ -244,7 +236,7 @@ void particles_draw(Gfx **gp)
         char_draw((void **) (&g), *((s32 *) p));
         break;
 
-      case 1:
+      case PARTICLE_BILLBOARD:
         if (xlu)
       {
         PK(0xBA001301, 0x80000);
@@ -262,10 +254,9 @@ void particles_draw(Gfx **gp)
       { register u32 *b asm("$4"); register u32 v asm("$2"); register u32 w asm("$3"); b = (u32 *)g; v = (u32)(b + 2); *(Gfx *volatile *)&g = (Gfx *)v; v = 0xFB000000; b[0] = v; w = p[0x18]; v = 0x01020040; b[2] = v; v = -256; w |= v; b[1] = w; w = *(u32 *)(p + 4); v = 0x06000000; b[4] = v; w -= 0x80000000; b[3] = w; w = *(u32 *)(p + 8); v = (u32)(b + 4); *(Gfx *volatile *)&g = (Gfx *)v; v = (u32)(b + 6); *(Gfx *volatile *)&g = (Gfx *)v; b[5] = w; }
         break;
 
-      case 2:
+      case PARTICLE_SPRITE:
       {
         u8 *t2;
-        PdT2 *q;
         if (!xlu)
         {
           PK(0xBA001301, 0);
@@ -275,9 +266,9 @@ void particles_draw(Gfx **gp)
           PK(0xB900031D, 0x5049D8);
           xlu = 1;
         }
-        PK(0xFB000000, (((PdT2 *) p)->a | (~0xFF)));
-        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIds))[((PdT2 *) p)->spr * 2] & 0x3FF) * 0xC);
-        PK(0xEE000000, (((u32) (((PdT2 *) p)->z * 32736.0f)) << 16));
+        PK(0xFB000000, (((Particle *) p)->u.sprite.alpha | (~0xFF)));
+        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIds))[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
+        PK(0xEE000000, (((u32) (((Particle *) p)->u.sprite.z * 32736.0f)) << 16));
         {
           {
             Gfx *_g = (Gfx *) (g++);
@@ -286,7 +277,7 @@ void particles_draw(Gfx **gp)
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 2) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((PdT2 *) p)->s + (t[9] << 1)) - 1) - ((PdT2 *) p)->s) + 1) * 2) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0) & ((0x01 << 9) - 1)) << 0));
+            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 2) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((Particle *) p)->u.sprite.s + (t[9] << 1)) - 1) - ((Particle *) p)->u.sprite.s) + 1) * 2) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0) & ((0x01 << 9) - 1)) << 0));
             _g->words.w1 = ((((((((u32) ((((u32) 7) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 20))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 18))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 14))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 10))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 8))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 4))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 0));
           }
           {
@@ -296,8 +287,8 @@ void particles_draw(Gfx **gp)
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((u32) ((((u32) 0xF4) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((PdT2 *) p)->s << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
-            _g->words.w1 = (((u32) ((((u32) 7) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((PdT2 *) p)->s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w0 = (((u32) ((((u32) 0xF4) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((Particle *) p)->u.sprite.s << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w1 = (((u32) ((((u32) 7) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((Particle *) p)->u.sprite.s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
           {
             Gfx *_g = (Gfx *) (g++);
@@ -306,16 +297,16 @@ void particles_draw(Gfx **gp)
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 2) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((PdT2 *) p)->s + (t[9] << 1)) - 1) - ((PdT2 *) p)->s) + 1) * 2) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0) & ((0x01 << 9) - 1)) << 0));
+            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 2) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((Particle *) p)->u.sprite.s + (t[9] << 1)) - 1) - ((Particle *) p)->u.sprite.s) + 1) * 2) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0) & ((0x01 << 9) - 1)) << 0));
             _g->words.w1 = ((((((((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 20))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 18))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 14))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 10))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 8))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 4))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 0));
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((u32) ((((u32) 0xF2) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((PdT2 *) p)->s << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
-            _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((PdT2 *) p)->s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w0 = (((u32) ((((u32) 0xF2) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((Particle *) p)->u.sprite.s << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((Particle *) p)->u.sprite.s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
         }
-        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIdsB))[((PdT2 *) p)->spr * 2] & 0x3FF) * 0xC);
+        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIdsB))[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
         {
           {
             Gfx *_g = (Gfx *) (g++);
@@ -324,7 +315,7 @@ void particles_draw(Gfx **gp)
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 4) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 1) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((PdT2 *) p)->s + (t2[9] << 1)) - 1) - ((PdT2 *) p)->s) + 1) >> 1) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0x190) & ((0x01 << 9) - 1)) << 0));
+            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 4) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 1) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((Particle *) p)->u.sprite.s + (t2[9] << 1)) - 1) - ((Particle *) p)->u.sprite.s) + 1) >> 1) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0x190) & ((0x01 << 9) - 1)) << 0));
             _g->words.w1 = ((((((((u32) ((((u32) 7) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 20))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 18))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 14))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 10))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 8))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 4))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 0));
           }
           {
@@ -334,8 +325,8 @@ void particles_draw(Gfx **gp)
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((u32) ((((u32) 0xF4) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((PdT2 *) p)->s << (2 - 1))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
-            _g->words.w1 = (((u32) ((((u32) 7) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((PdT2 *) p)->s + (t2[9] << 1)) - 1) << (2 - 1))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t2[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w0 = (((u32) ((((u32) 0xF4) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((Particle *) p)->u.sprite.s << (2 - 1))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w1 = (((u32) ((((u32) 7) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((Particle *) p)->u.sprite.s + (t2[9] << 1)) - 1) << (2 - 1))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t2[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
           {
             Gfx *_g = (Gfx *) (g++);
@@ -344,36 +335,36 @@ void particles_draw(Gfx **gp)
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 4) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 0) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((PdT2 *) p)->s + (t2[9] << 1)) - 1) - ((PdT2 *) p)->s) + 1) >> 1) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0x190) & ((0x01 << 9) - 1)) << 0));
+            _g->words.w0 = (((((u32) ((((u32) 0xF5) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) 4) & ((0x01 << 3) - 1)) << 21))) | ((u32) ((((u32) 0) & ((0x01 << 2) - 1)) << 19))) | ((u32) ((((u32) (((((((((Particle *) p)->u.sprite.s + (t2[9] << 1)) - 1) - ((Particle *) p)->u.sprite.s) + 1) >> 1) + 7) >> 3)) & ((0x01 << 9) - 1)) << 9))) | ((u32) ((((u32) 0x190) & ((0x01 << 9) - 1)) << 0));
             _g->words.w1 = ((((((((u32) ((((u32) 1) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 20))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 18))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 14))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 10))) | ((u32) ((((u32) 0x2) & ((0x01 << 2) - 1)) << 8))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 4))) | ((u32) ((((u32) 0) & ((0x01 << 4) - 1)) << 0));
           }
           {
             Gfx *_g = (Gfx *) (g++);
-            _g->words.w0 = (((u32) ((((u32) 0xF2) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((PdT2 *) p)->s << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
-            _g->words.w1 = (((u32) ((((u32) 1) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((PdT2 *) p)->s + (t2[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t2[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w0 = (((u32) ((((u32) 0xF2) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) (((Particle *) p)->u.sprite.s << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (0 << 2)) & ((0x01 << 12) - 1)) << 0));
+            _g->words.w1 = (((u32) ((((u32) 1) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((Particle *) p)->u.sprite.s + (t2[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t2[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
         }
         {
           Gfx *_g = (Gfx *) (g++);
-          _g->words.w0 = (((u32) ((((u32) 0xE4) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) ((((s16) ((PdT2 *) p)->x1) > 0) ? ((s16) ((PdT2 *) p)->x1) : (0))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) ((((s16) ((PdT2 *) p)->y1) > 0) ? ((s16) ((PdT2 *) p)->y1) : (0))) & ((0x01 << 12) - 1)) << 0));
-          _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) ((((s16) ((PdT2 *) p)->x0) > 0) ? ((s16) ((PdT2 *) p)->x0) : (0))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) ((((s16) ((PdT2 *) p)->y0) > 0) ? ((s16) ((PdT2 *) p)->y0) : (0))) & ((0x01 << 12) - 1)) << 0));
+          _g->words.w0 = (((u32) ((((u32) 0xE4) & ((0x01 << 8) - 1)) << 24)) | ((u32) ((((u32) ((((s16) ((Particle *) p)->u.sprite.x1) > 0) ? ((s16) ((Particle *) p)->u.sprite.x1) : (0))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) ((((s16) ((Particle *) p)->u.sprite.y1) > 0) ? ((s16) ((Particle *) p)->u.sprite.y1) : (0))) & ((0x01 << 12) - 1)) << 0));
+          _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) ((((s16) ((Particle *) p)->u.sprite.x0) > 0) ? ((s16) ((Particle *) p)->u.sprite.x0) : (0))) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) ((((s16) ((Particle *) p)->u.sprite.y0) > 0) ? ((s16) ((Particle *) p)->u.sprite.y0) : (0))) & ((0x01 << 12) - 1)) << 0));
           {
             Gfx *_g = (Gfx *) (g++);
             _g->words.w0 = (u32) ((((u32) 0xB4) & ((0x01 << 8) - 1)) << 24);
-            _g->words.w1 = (unsigned int) (((u32) ((((u32) ((((((PdT2 *) p)->s << 5) - 0x10) & 0xFFFF) - ((((s16) ((PdT2 *) p)->x0) < 0) ? ((((s16) (((PdT2 *) p)->scale * 1024.0f)) < 0) ? ((((((s16) ((PdT2 *) p)->x0) * ((s16) (((PdT2 *) p)->scale * 1024.0f))) >> 7) > 0) ? ((((s16) ((PdT2 *) p)->x0) * ((s16) (((PdT2 *) p)->scale * 1024.0f))) >> 7) : (0)) : ((((((s16) ((PdT2 *) p)->x0) * ((s16) (((PdT2 *) p)->scale * 1024.0f))) >> 7) < 0) ? ((((s16) ((PdT2 *) p)->x0) * ((s16) (((PdT2 *) p)->scale * 1024.0f))) >> 7) : (0))) : (0)))) & ((0x01 << 16) - 1)) << 16)) | ((u32) ((((u32) ((((t[9] << 6) - 0x30) & 0xFFFF) - ((((PdT2 *) p)->y0 < 0) ? ((((s16) ((-((PdT2 *) p)->scale) * 1024.0f)) < 0) ? ((((((s16) ((PdT2 *) p)->y0) * ((s16) ((-((PdT2 *) p)->scale) * 1024.0f))) >> 7) > 0) ? ((((s16) ((PdT2 *) p)->y0) * ((s16) ((-((PdT2 *) p)->scale) * 1024.0f))) >> 7) : (0)) : ((((((s16) ((PdT2 *) p)->y0) * ((s16) ((-((PdT2 *) p)->scale) * 1024.0f))) >> 7) < 0) ? ((((s16) ((PdT2 *) p)->y0) * ((s16) ((-((PdT2 *) p)->scale) * 1024.0f))) >> 7) : (0))) : (0)))) & ((0x01 << 16) - 1)) << 0)));
+            _g->words.w1 = (unsigned int) (((u32) ((((u32) ((((((Particle *) p)->u.sprite.s << 5) - 0x10) & 0xFFFF) - ((((s16) ((Particle *) p)->u.sprite.x0) < 0) ? ((((s16) (((Particle *) p)->u.sprite.scale * 1024.0f)) < 0) ? ((((((s16) ((Particle *) p)->u.sprite.x0) * ((s16) (((Particle *) p)->u.sprite.scale * 1024.0f))) >> 7) > 0) ? ((((s16) ((Particle *) p)->u.sprite.x0) * ((s16) (((Particle *) p)->u.sprite.scale * 1024.0f))) >> 7) : (0)) : ((((((s16) ((Particle *) p)->u.sprite.x0) * ((s16) (((Particle *) p)->u.sprite.scale * 1024.0f))) >> 7) < 0) ? ((((s16) ((Particle *) p)->u.sprite.x0) * ((s16) (((Particle *) p)->u.sprite.scale * 1024.0f))) >> 7) : (0))) : (0)))) & ((0x01 << 16) - 1)) << 16)) | ((u32) ((((u32) ((((t[9] << 6) - 0x30) & 0xFFFF) - ((((Particle *) p)->u.sprite.y0 < 0) ? ((((s16) ((-((Particle *) p)->u.sprite.scale) * 1024.0f)) < 0) ? ((((((s16) ((Particle *) p)->u.sprite.y0) * ((s16) ((-((Particle *) p)->u.sprite.scale) * 1024.0f))) >> 7) > 0) ? ((((s16) ((Particle *) p)->u.sprite.y0) * ((s16) ((-((Particle *) p)->u.sprite.scale) * 1024.0f))) >> 7) : (0)) : ((((((s16) ((Particle *) p)->u.sprite.y0) * ((s16) ((-((Particle *) p)->u.sprite.scale) * 1024.0f))) >> 7) < 0) ? ((((s16) ((Particle *) p)->u.sprite.y0) * ((s16) ((-((Particle *) p)->u.sprite.scale) * 1024.0f))) >> 7) : (0))) : (0)))) & ((0x01 << 16) - 1)) << 0)));
           }
           {
             Gfx *_g = (Gfx *) (g++);
             _g->words.w0 = (u32) ((((u32) 0xB3) & ((0x01 << 8) - 1)) << 24);
-            _g->words.w1 = (unsigned int) (((u32) ((((u32) (((PdT2 *) p)->scale * 1024.0f)) & ((0x01 << 16) - 1)) << 16)) | ((u32) ((((u32) ((-((PdT2 *) p)->scale) * 1024.0f)) & ((0x01 << 16) - 1)) << 0)));
+            _g->words.w1 = (unsigned int) (((u32) ((((u32) (((Particle *) p)->u.sprite.scale * 1024.0f)) & ((0x01 << 16) - 1)) << 16)) | ((u32) ((((u32) ((-((Particle *) p)->u.sprite.scale) * 1024.0f)) & ((0x01 << 16) - 1)) << 0)));
           }
         }
         break;
       }
 
-      case 3:
+      case PARTICLE_MODEL:
       {
-        s32 mode = *((s32 *) (p + 0x14));
+        s32 mode = ((Particle *) p)->u.model.mode;
         if (xlu)
         {
           register u32 *b asm("$4"); register s32 w asm("$3"); register u32 v asm("$2");
@@ -386,7 +377,7 @@ void particles_draw(Gfx **gp)
           PK(0xFC127E24, 0xFFFFF3F9);
           xlu = 0;
         }
-        switch (*((s32 *) (p + 0x14)))
+        switch (((Particle *) p)->u.model.mode)
         {
           case 1:
           PK(0xB900031D, 0x504DD8);
@@ -408,7 +399,7 @@ void particles_draw(Gfx **gp)
         break;
       }
 
-      case 4:
+      case PARTICLE_OBJECT:
         if (xlu)
       {
         PK(0xBA001301, 0x80000);

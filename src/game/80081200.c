@@ -619,8 +619,8 @@ void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
     }
 }
 
-inline s32 obj_is_flat(void *arg0) {
-    s16 *p = M2C_FIELD(arg0, s16 **, 8);
+inline s32 obj_is_flat(LevelObj *obj) {
+    s16 *p = (s16 *)obj->model;
     if (p[0x20 / 2] == p[0x26 / 2] || p[0x22 / 2] == p[0x28 / 2] || p[0x24 / 2] == p[0x2A / 2]) {
         return 1;
     }

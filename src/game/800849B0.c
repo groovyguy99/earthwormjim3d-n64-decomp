@@ -1495,16 +1495,16 @@ s32 mtx_get_elem(s32 arg0, u32 arg1) {
     s32 var_a2;
     s32 var_v1;
     u32 var_v0;
-    void *temp_v0;
+    s32 *temp_v0;
 
     temp_a3 = arg1 & 1;
     var_a2 = 0xFFFF0000;
     if (temp_a3 != 0) {
         var_a2 = 0xFFFF;
     }
-    temp_v0 = ((arg1 >> 1) * 4) + arg0;
-    var_v1 = M2C_FIELD(temp_v0, s32 *, 0) & var_a2;
-    var_v0 = M2C_FIELD(temp_v0, s32 *, 0x20) & var_a2;
+    temp_v0 = (s32 *)(((arg1 >> 1) * 4) + arg0);
+    var_v1 = temp_v0[0] & var_a2;
+    var_v0 = temp_v0[8] & var_a2;
     if (temp_a3 != 0) {
         var_v1 <<= 0x10;
     } else {
@@ -1609,13 +1609,13 @@ void mtx_set_translate(MtxL *m, s32 *v) {
     mtx_set_elem(m, 14, v[2]);
 }
 
-f32 vec3_dot(void *arg0, void *arg1) {
-    return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) +
-           (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) +
-           (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
+f32 vec3_dot(Vec3f *a, Vec3f *b) {
+    return (a->x * b->x) +
+           (a->y * b->y) +
+           (a->z * b->z);
 }
 
-s32 vec3_dot_fixed(void *arg0, void *arg1) {
+s32 vec3_dot_fixed(u32 *a, u32 *b) {
     u8 pad[40];
     s32 temp_a0_2;
     s32 temp_a3_2;
@@ -1627,14 +1627,14 @@ s32 vec3_dot_fixed(void *arg0, void *arg1) {
     u32 temp_v0_2;
     u32 temp_v1;
 
-    temp_t1 = M2C_FIELD(arg0, u32 *, 0);
-    temp_v0 = M2C_FIELD(arg1, u32 *, 0);
+    temp_t1 = a[0];
+    temp_v0 = b[0];
     temp_t1_2 = temp_t1 & 0xFFFF;
-    temp_a3 = M2C_FIELD(arg0, u32 *, 4);
-    temp_v0_2 = M2C_FIELD(arg1, u32 *, 4);
+    temp_a3 = a[1];
+    temp_v0_2 = b[1];
     temp_a3_2 = temp_a3 & 0xFFFF;
-    temp_a0 = M2C_FIELD(arg0, u32 *, 8);
-    temp_v1 = M2C_FIELD(arg1, u32 *, 8);
+    temp_a0 = a[2];
+    temp_v1 = b[2];
     temp_a0_2 = temp_a0 & 0xFFFF;
     return ((temp_t1 >> 0x10) * temp_v0) + ((s32)(temp_t1_2 * (temp_v0 & 0xFFFF)) >> 0x10) +
            (temp_t1_2 * (temp_v0 >> 0x10)) +

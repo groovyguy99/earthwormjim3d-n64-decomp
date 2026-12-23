@@ -351,19 +351,19 @@ void obj_draw_model(Gfx **gp, Camera *c, f32 *mtx, void *out, f32 (*vm)[4], f32 
     *gp = g;
 }
 
-void mtx_set_billboard(void *arg0) {
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&gViewMatrix, 0));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&gViewMatrix, 1));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&gViewMatrix, 2));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 1, -mtx_get_elem(&gViewMatrix, 4));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 5, mtx_get_elem(&gViewMatrix, 5));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 9, -mtx_get_elem(&gViewMatrix, 6));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 2, -mtx_get_elem(&gViewMatrix, 8));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 6, mtx_get_elem(&gViewMatrix, 9));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&gViewMatrix, 0xA));
+void mtx_set_billboard(LevelObj *obj) {
+    mtx_set_elem(obj->drawMtx, 0, -mtx_get_elem(&gViewMatrix, 0));
+    mtx_set_elem(obj->drawMtx, 4, mtx_get_elem(&gViewMatrix, 1));
+    mtx_set_elem(obj->drawMtx, 8, -mtx_get_elem(&gViewMatrix, 2));
+    mtx_set_elem(obj->drawMtx, 1, -mtx_get_elem(&gViewMatrix, 4));
+    mtx_set_elem(obj->drawMtx, 5, mtx_get_elem(&gViewMatrix, 5));
+    mtx_set_elem(obj->drawMtx, 9, -mtx_get_elem(&gViewMatrix, 6));
+    mtx_set_elem(obj->drawMtx, 2, -mtx_get_elem(&gViewMatrix, 8));
+    mtx_set_elem(obj->drawMtx, 6, mtx_get_elem(&gViewMatrix, 9));
+    mtx_set_elem(obj->drawMtx, 0xA, -mtx_get_elem(&gViewMatrix, 0xA));
 }
 
-void view_unproject_point(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void view_unproject_point(Vec3f *out, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 temp_ft3;
     f32 temp_fv1;
@@ -371,11 +371,11 @@ void view_unproject_point(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     temp_fv1 = arg3 + 1.0f;
     temp_ft3 = (arg1 * temp_fv1) / gProjMatrix;
     temp_ft2 = (arg2 * temp_fv1) / gProjMatrix11;
-    M2C_FIELD(arg0, f32 *, 0) =
+    SCALAR(out->x) =
         (f32)(-gCameraNegX + (gCameraViewMatrix * temp_ft3) + (gCameraViewMatrix01 * temp_ft2) + (gCameraViewMatrix02 * arg3));
-    M2C_FIELD(arg0, f32 *, 4) =
+    SCALAR(out->y) =
         (f32)(-gCameraNegY + (gCameraViewMatrix10 * temp_ft3) + (gCameraViewMatrix11 * temp_ft2) + (gCameraViewMatrix12 * arg3));
-    M2C_FIELD(arg0, f32 *, 8) =
+    SCALAR(out->z) =
         (f32)(-gCameraNegZ + (gCameraViewMatrix20 * temp_ft3) + (gCameraViewMatrix21 * temp_ft2) + (gCameraViewMatrix22 * arg3));
 }
 
