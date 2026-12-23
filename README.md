@@ -1,6 +1,6 @@
 # Earthworm Jim 3D (N64) decompilation
 
-A byte-matching decompilation of Earthworm Jim 3D (USA, NJME rev 0). `make check` rebuilds a ROM identical to the original (`ewj3d.sha1`). Functions not yet in C are still included as assembly with `INCLUDE_ASM`, so the build always matches.
+A byte-matching decompilation of Earthworm Jim 3D (USA, NJME rev 0). `make check` rebuilds a ROM identical to the original (`ewj3d.sha1`). Every compiled function and all initialized data are C. The only assembly left is the SDK's handwritten code (cache, TLB, interrupt and exception routines, `bcopy`/`bzero`/`bcmp`, KMC libgcc helpers), which was never C.
 
 ## Building
 

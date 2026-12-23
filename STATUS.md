@@ -3,10 +3,15 @@
 Goal: **byte-matching** decompilation of Earthworm Jim 3D (USA, NJME rev 0) in clean, readable C
 that rebuilds the identical ROM. Build instructions are in `README.md`.
 
-## Current state (2026-12-21)
-- `make check` → `build/ewj3d.z64: OK`.
-- `python3 tools/progress.py`: 1,233 / 1,330 functions (game 871/967 → 96 left, libultra 362/363 →
-  only amDmaNew left). 63.2% of bytes.
+## Current state (2026-12-23)
+- `make check` -> `build/ewj3d.z64: OK`, also from a fresh clone after `make setup`.
+- `python3 tools/progress.py`: 1,330 / 1,330 functions, 100% of bytes. No `INCLUDE_ASM` left.
+- Rodata is C (`tools/rodata2c.py`), except three tables in `src/libultra/80098A80.c` that belong to the
+  handwritten exception code.
+- Initialized data is C in `src/data/`, one file per source unit. Unit boundaries were inferred from which
+  unit references each symbol, so some are guesses. `data_aliases.txt` defines symbols inside larger arrays.
+- Still open: about 1,600 data symbols have only `D_XXXXXXXX` names, and many matched functions use raw
+  offsets, casts or register pins that could be cleaned up.
 - Technique notes: `register T x asm("reg")` pins (block-scoped temps work best) fix most
   regalloc-only diffs; then run the permuter on the pinned draft. work/realdiff.sh fixed to not treat
   $f2x regs as hex and to ignore addiu reloc-immediate noise.
@@ -35,6 +40,8 @@ that rebuilds the identical ROM. Build instructions are in `README.md`.
 - Every match is committed only after a full `make check`.
 
 ## History
+- 2026-12-23: last function (`projectile_table_init`) matched; rodata and main data converted to C;
+  fresh-clone build fixed again (a header was included from the ignored `work/` folder).
 - 2026-12-01: compiler identified (KMC GCC 2.7.2 beat EGCS 72 vs 43 exact draft matches).
 - 2026-12-08: fresh-clone build fixed (missing yaml units, hand symbols, `type:data`, split
   `__rmonSetComm` out of `__rmonPanic`, rmon rodata strings, gp64 fix in `make setup`).

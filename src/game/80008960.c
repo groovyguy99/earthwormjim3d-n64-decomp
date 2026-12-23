@@ -676,7 +676,8 @@ i = 0; asm("":"=r"(i):"0"(i)); g = *gp; { u32 c1 = 0xBB000001, c2 = 0x80008000; 
     *gp = g;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
+const char rodata_800C0124[] __asm__("D_800C0124") = "!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n";
+const char rodata_800C0124_empty[] = "";
 
 #include "gbi_redef.h"
 typedef struct { s16 ob[3]; u16 flag; s16 tc[2]; u8 cn[4]; } Vtx_t;

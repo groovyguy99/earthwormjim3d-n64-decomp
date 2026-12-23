@@ -459,7 +459,8 @@ s32 dialog_can_advance(void) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800074A0", D_800C0060);
+const char rodata_800C0060[] __asm__("D_800C0060") = "%s";
+const char rodata_800C0060_empty[] = "";
 
 void dialog_wrap_text(u8);
 #define DDFR(ulx, uly, lrx, lry) DDW(0xF6000000 | (((lrx) & 0x3FF) << 14) | (((lry) & 0x3FF) << 2), (((ulx) & 0x3FF) << 14) | (((uly) & 0x3FF) << 2))

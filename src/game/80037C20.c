@@ -2028,4 +2028,5 @@ const char D_800C1CBC[] = "FrenchShort";
 
 const u32 D_800C1CC8[] = { 0x00000000 };
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1CCC);
+const char D_800C1CCC[] = "Brain";
+const char D_800C1CCC_empty[] = "";

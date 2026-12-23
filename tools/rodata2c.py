@@ -33,14 +33,18 @@ def convert(folder, name, src):
     cname = ("rodata" + name[1:]) if label else name
     strings = re.findall(r"\.asciz ", body)
     if strings:
-        if len(strings) != 1:
+        pair = len(strings) == 2 and re.search(r'\.asciz ""\s', body)
+        if len(strings) != 1 and not pair:
             return None
         raw = bytes.fromhex("".join(re.findall(r"/\* ((?:[0-9A-F]{2})+) \*/", body)))
+        if pair:
+            raw = raw[:-4]
         text = raw.rstrip(b"\0")
         if b"\0" in text:
             return None
         size = "" if (len(text) + 4) // 4 * 4 >= len(raw) else str(len(raw))
-        return 'const char %s[%s]%s = "%s";' % (cname, size, label, cstr(text))
+        return 'const char %s[%s]%s = "%s";' % (cname, size, label, cstr(text)) + (
+            '\nconst char %s_empty[] = "";' % cname if pair else "")
     items = re.findall(r"\.(word|float|double|short|half|byte) +(\S+)", body)
     if not items or len(items) != len(re.findall(r"^\s*/\* [0-9A-F]+ [0-9A-F]{8}", body, re.M)):
         return None
