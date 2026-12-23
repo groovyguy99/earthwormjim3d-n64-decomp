@@ -9,22 +9,22 @@
 #include "m2c_macros.h"
 #include "sfx.h"
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
-M2C_UNK enemy_update_death(void *);                                                       /* extern */
+void enemy_update_death(Enemy *e);
 M2C_UNK enemy_update_grid_links(void *, f32, f32, void *, void *);                           /* extern */
-M2C_UNK player_release_hang(void *, u8, u16);                                          /* extern */
-M2C_UNK level_grid_insert_obj(void *, void *);                                          /* extern */
-M2C_UNK level_grid_remove_obj(void *, void *);                                        /* extern */
-M2C_UNK levobj_run_early(void *, M2C_UNK, M2C_UNK);                             /* extern */
-M2C_UNK trigger_dispatch_action(void *, s32, u16 *);                               /* extern */
-M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32);                      /* extern */
-M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK shadow_find_ground(M2C_UNK32 *, f32, f32, f32, s32);                        /* extern */
-M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *);                    /* extern */
-M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *);                           /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *);                      /* extern */
-M2C_UNK vec3_cross(f32 *, void *, f32 *);                                          /* extern */
-M2C_UNK vec3_normalize(f32 *);                                                     /* extern */
-M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK);                                     /* extern */
+s32 player_release_hang(Player *p);
+void level_grid_insert_obj(LevelState *g, LevelObj *o);
+void level_grid_remove_obj(s32 arg0, LevelObj *e);
+void levobj_run_early(LevelObj *o, s32 a1, u8 a2);
+void trigger_dispatch_action(TriggerAction *t);
+s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode);
+s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *obj, u32 mode);
+void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player);
+void mtxf_rotate_axis(f32 ang, s32 axis, void *out);
+f32 *mtxf_mul(Player *d[4][4], f32 a[4][4], f32 b[4][4]);
+Vec3f *mtx_mul_vec3(Vec3f *arg0, f32 *m, Vec3f *v);
+f32 *vec3_cross(f32 *arg0, f32 *arg1, f32 *arg2);
+f32 vec3_normalize(f32 *v);
+void *memset(void *s, s32 c, u32 n);
 s32 levobj_find_ledge();
 void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_update_bounds();

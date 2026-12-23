@@ -4,31 +4,16 @@
 #include "m2c_macros.h"
 
 extern char strHeapUsage[];
-M2C_UNK asset_free(M2C_UNK *);      /* extern */
-M2C_UNK asset_free_temp(M2C_UNK *); /* extern */
-M2C_UNK player_model_load();        /* extern */
-M2C_UNK backdrop_load(u16);         /* extern */
-M2C_UNK debug_printf();
-M2C_UNK amHeapInit(s32, s32);                                                            /* extern */
+void asset_free(void *arg0);
+void asset_free_temp(s32 *arg0);
+void player_model_load(void);
+s32 backdrop_load(s32 idx);
+void debug_printf(s32 arg0, ...);
 s32 *amMalloc(s32);                                                                      /* extern */
-M2C_UNK amHeapUsed();                                                                    /* extern */
-M2C_UNK memmove(void *, s8 *, M2C_UNK);                                                  /* extern */
-M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);                                          /* extern */
-M2C_UNK amGetOutputRate(s32);                                                            /* extern */
-M2C_UNK amFxChange(s32);                                                                 /* extern */
-M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);                                               /* extern */
-M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);                                       /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *);                                              /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *, s32);                                          /* extern */
-M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);                                           /* extern */
-M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32);                                        /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, s32);                                             /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, u8);                                            /* extern */
 f32 sqrtf(f32);                                                                          /* extern */
 f32 sinf(f32);                                                                           /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, s32);                                                    /* extern */
-M2C_UNK memset(void *, M2C_UNK, s32);                                                    /* extern */
-M2C_UNK osWritebackDCacheAll();                                                          /* extern */
+void osSyncPrintf(const char *fmt, ...);
+void *memset(void *s, s32 c, u32 n);
 void heap_restore_mark();                                                                /* static */
 void MusSetMasterVolume(s32 arg0, u16 arg1);                                          /* static */
 void MusPtrBankInitialize(void *arg0, s32);                                                     /* static */

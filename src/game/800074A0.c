@@ -10,19 +10,19 @@
 extern s32 gHintLastTime;
 
 s32 dialog_accept_prompt(); /* static */
-M2C_UNK *dialog_set_text();
-M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32);                 /* extern */
-M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *);             /* extern */
-M2C_UNK player_set_anim(M2C_UNK, void *);                                      /* extern */
-M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                             /* extern */
-M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);               /* extern */
-M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *);    /* extern */
+M2C_UNK *dialog_set_text(s32 arg0);
+void hud_draw_icon(Gfx **gp, s32 x, s32 y, u16 id, u8 alpha);
+void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...);
+s32 player_set_anim(u32 s, Player *p);
+void trigger_fire(void *oo, s16 id, u8 on, void *pp);
+s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode);
+s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track);
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 M2C_UNK osInvalDCache(s32, s32);                                                /* extern */
 s32 strlen(void *, s8, s32);                                                    /* extern */
-M2C_UNK sprintf(void *, M2C_UNK *, M2C_UNK *);                                  /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                /* extern */
-M2C_UNK strcpy(M2C_UNK *, s32);                                                 /* extern */
+s32 sprintf(u8 *arg0, s32 arg1, ...);
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
+char *strcpy(char *dst, const char *src);
 s32 dialog_handle_input(void *arg0);
 void dialog_layout_line();
 s32 dialog_advance_page(); /* static */

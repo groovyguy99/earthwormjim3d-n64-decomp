@@ -10,25 +10,25 @@
 #include "m2c_macros.h"
 #include "sfx.h"
 f32 collision_get_liquid_y(f32, f32);                                            /* extern */
-f32 collision_get_floor(f32, f32, M2C_UNK *, M2C_UNK *);              /* extern */
-M2C_UNK collision_push_from_walls(f32 *, f32 *, f32, f32, f32, f32);           /* extern */
+f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind);
+u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r);
 s32 collision_sphere_hits(f32 *, f32, s32, s32, s32, s32);
-M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
-f32 sin_table(f32, s32, s32, void *, M2C_UNK *);                    /* extern */
+s32 sfx_play_if_idle(SfxPlayer *player, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5);
+f32 sin_table(f32 rad);
 f32 cos_table(f32);                                                 /* extern */
 s32 rand_byte(s32);                                                     /* extern */
-M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);                                  /* extern */
-M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *);           /* extern */
-s32 mtx_get_elem(void *, M2C_UNK);                                      /* extern */
+void mtxf_rotate_y(f32 m[4][4], s32 unused, f64 s, f64 c);
+f32 *mtxf_mul(Player *d[4][4], f32 a[4][4], f32 b[4][4]);
+s32 mtx_get_elem(s32 arg0, u32 arg1);
 M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);                             /* extern */
 s32 heap_reserve(s32);                                                  /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                /* extern */
+f32 *vec3_cross(f32 *arg0, f32 *arg1, f32 *arg2);
 f32 vec3_normalize(f32 *, f32);                                         /* extern */
-M2C_UNK guMtxF2L(M2C_UNK *, void *);                                    /* extern */
-M2C_UNK guMtxL2F(void *, void *);                                       /* extern */
+void guMtxF2L(float mf[4][4], s32 *m);
+void guMtxL2F(float mf[4][4], s32 *m);
 void guPerspective(void *, u16 *, f32, f32, f32, f32, f32);
 f64 ceil(f64);                                  /* extern */
-M2C_UNK memset(void *, M2C_UNK, M2C_UNK);       /* extern */
+void *memset(void *s, s32 c, u32 n);
 f64 tan(f64);                                   /* extern */
 f64 sqrt(f64);
 extern u8 gCameraFov;

@@ -13,12 +13,12 @@ void timer_stop(); /* static */
 
 void timer_set_mode(u32);
 
-M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *);           /* extern */
-M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32);        /* extern */
-M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);                      /* extern */
-M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
-M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
+void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...);
+s32 player_drown(Player *p, f32 dx, f32 dy, f32 dz, u8 quiet);
+void trigger_fire(void *oo, s16 id, u8 on, void *pp);
+s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode);
+void sfx_stop_obj_id(SfxPlayer *so, s32 id, f32 *arg2, u32 type);
+s32 sprintf(u8 *arg0, s32 arg1, ...);
 extern s32 gTimerMode;
 extern SfxPlayer gSfxPlayer;
 

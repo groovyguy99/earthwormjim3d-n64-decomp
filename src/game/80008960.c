@@ -7,24 +7,24 @@ typedef struct {
     s8 r, g, b;
 } ColorTE;
 extern ColorTE gColorTable[];
-M2C_UNK texture_build_mipmaps(u16 **);                                                   /* extern */
+void texture_build_mipmaps(void *n);
 s32 texture_mipmap_size(u16 **);                                                    /* extern */
-M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);                                   /* extern */
-M2C_UNK model_offset_vertices(s32);                                                    /* extern */
-M2C_UNK gamma_correct_rgba5551(u16 *);                                                 /* extern */
-M2C_UNK gamma_correct_rgb16(u16 *, u16 *, u16 *);                                         /* extern */
-M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);                                     /* extern */
-M2C_UNK heap_select(M2C_UNK);                                                        /* extern */
-M2C_UNK *heap_reserve(s32);                                                          /* extern */
+void anim_stream_dma_load(s32 state, s32 frame, s16 *out);
+void model_offset_vertices(s32 id);
+void gamma_correct_rgba5551(u16 *c);
+void gamma_correct_rgb16(u16 *arg0, u16 *arg1, u16 *arg2);
+void debug_printf(s32 arg0, ...);
+void heap_select(s32 arg0);
+void *heap_reserve(u32 n);
 u16 *heap_reserve_aligned(s32, u16, u16 **, u16);                                    /* extern */
-M2C_UNK heap_clear();                                                                /* extern */
+void heap_clear(void);
 s32 *heap_get_aligned_top();                                                         /* extern */
-M2C_UNK heap_set_ptr(s32 *);                                                         /* extern */
-s32 heap_contains(s32 *, M2C_UNK);                                                   /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, u16 *, s32, M2C_UNK *); /* extern */
+void heap_set_ptr(s32 arg0);
+s32 heap_contains(u32 p);
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 M2C_UNK osInvalDCache(u16 *, s32, M2C_UNK *);                                        /* extern */
-M2C_UNK memcpy(M2C_UNK *, void *, s32);                                              /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
+u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2);
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
 void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3);                      /* static */
 struct LloO_s;
 void level_load_objects(u16 *, u16, u16 *, u16 **, Gfx **, s32, struct LloO_s *, s32);

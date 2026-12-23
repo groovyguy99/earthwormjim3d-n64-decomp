@@ -4,16 +4,16 @@
 
 #include "m2c_macros.h"
 M2C_UNK color_table_get(u8, u8 *);                                               /* extern */
-M2C_UNK objscript_load(s32, M2C_UNK);                                            /* extern */
-M2C_UNK level_load_objects(M2C_UNK, M2C_UNK, s32, s32 *, void *, s32, s32, s32); /* extern */
-M2C_UNK level_table_load(s32, s32 *, void *);                                    /* extern */
-M2C_UNK debug_printf();
-M2C_UNK heap_select(M2C_UNK);                                                   /* extern */
+s32 objscript_load(u8 *buf, u32 type);
+void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 unused, void *o, s32 mode_);
+void level_table_load(u16 *cmds, u32 *base, void **out);
+void debug_printf(s32 arg0, ...);
+void heap_select(s32 arg0);
 s32 heap_reserve_aligned(s32, s32, s32);                                        /* extern */
-M2C_UNK heap_clear();                                                           /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); /* extern */
+void heap_clear(void);
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 M2C_UNK osInvalDCache(s32, s32);                                                /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                /* extern */
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
 extern u32 gHeapLoadPeak;
 /* row 26 of gCharAnimTable */
 extern s32 gChar26DlOffset __asm__("gCharAnimTable+0x9C4");

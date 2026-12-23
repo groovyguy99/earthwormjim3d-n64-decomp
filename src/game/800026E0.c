@@ -28,19 +28,19 @@ void sfx_play_3d(void *, s32, s32, s32, void *, f32 *, void *, s32);
 s32 dialog_is_open();  /* extern */
 s32 texture_log2(s32); /* extern */
 s32 ai_anim_frame_reached();
-M2C_UNK ai_turn_toward_dir(f32 *, void *);                                                      /* extern */
-M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
+s32 ai_turn_toward_dir(f32 *dir, Character *o);
+void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add, u16 snd);
 s32 player_add_health(void *, s16);                                                           /* extern */
-M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                     /* extern */
-M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);                                                   /* extern */
+s32 player_hurt_bounce(f32 *pf, f32 dx, f32 spd, f32 dz);
+void trigger_fire(void *oo, s16 id, u8 on, void *pp);
 s32 sfx_get_obj_handle(void *, u16);                                                              /* extern */
-s32 sfx_obj_is_playing_id(M2C_UNK *, void *, u16);                                                       /* extern */
-M2C_UNK obj_spawn(f32, M2C_UNK, s32, f32 *, f32 *, s32);                                        /* extern */
+s32 sfx_obj_is_playing_id(void *player, void *obj, s32 id);
+void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_);
 f32 sin_table(f32);                                                                         /* extern */
 f32 cos_table(f32);                                                                         /* extern */
 f32 rand_float();                                                                               /* extern */
 s32 rand_byte();                                                                                /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);                                                /* extern */
+Vec3f *mtx_mul_vec3(Vec3f *arg0, f32 *m, Vec3f *v);
 f32 vec3_normalize(f32 *, s32);                                                                 /* extern */
 void MusHandleSetFreqOffset(s32, f32);
 f64 sqrt(f64); /* extern */

@@ -3,10 +3,10 @@
 
 #include "m2c_macros.h"
 void *model_table_lookup(u16);                                         /* extern */
-M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                             /* extern */
-M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);                                 /* extern */
-M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern */
+void *model_load(u16 id, s32 unused, u16 flags);
+void mtxf_rotate_axis(f32 ang, s32 axis, void *out);
+f32 *mtxf_mul(void *d[4][4], f32 a[4][4], f32 b[4][4]);
+void guMtxF2L(float mf[4][4], s32 *m);
 u16 screen_wipe_get_state();                                               /* static */
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;

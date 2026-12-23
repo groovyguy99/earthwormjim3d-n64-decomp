@@ -1,14 +1,14 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-s32 MusStartEffect2(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32);                        /* extern */
-M2C_UNK MusHandleStop(s32, M2C_UNK);                                               /* extern */
-M2C_UNK MusHandleSetFreqOffset(s32, M2C_UNK);                                              /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
+s32 MusStartEffect2(s32 id, s32 a1, s32 a2, s32 retrig, s32 a4);
+s32 MusHandleStop(s32 id, s32 fade);
+s32 MusHandleSetFreqOffset(s32 id, f32 p);
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 void osInvalDCache(void *, s32);
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);     /* extern */
-s32 osMotorInit(s32 *, M2C_UNK *, s32);          /* extern */
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
+s32 __osMotorAccess(void *pfs, s32 flag);
+s32 osMotorInit(void *mq, void *pfs, s32 channel);
 void music_stream_select(s32 arg0);
 void rumble_motor_stop(); /* static */
 extern u8 gMusicStreamRestart;

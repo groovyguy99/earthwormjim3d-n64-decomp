@@ -30,43 +30,42 @@ typedef struct {
 extern ProfSlot gProfSlots[];
 extern u64 osGetTime(void);
 s32 screen_wipe_get_state(void *);                                               /* extern */
-M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                       /* extern */
+void screen_wipe_start(u16 a0, s32 on, s32 mode);
 s32 dialog_handle_input(void *);                                             /* extern */
-M2C_UNK player_update_fire(void *, s32 *, s32);                             /* extern */
-M2C_UNK player_stop_fire(void *);                                                 /* extern */
-M2C_UNK player_end_aim(void *);                                        /* extern */
-M2C_UNK player_aim_update(void *);                                           /* extern */
+s32 player_update_fire(Player *p, s32 *fired, u8 held);
+s32 player_stop_fire(f32 *pf);
+void player_end_aim(Player *p);
+void player_aim_update(Player *p);
 M2C_UNK player_start_b_move(void *, s32);                                      /* extern */
-M2C_UNK player_start_b_stand(void *);                                    /* extern */
-M2C_UNK player_start_glide(void *);                                         /* extern */
-M2C_UNK player_start_whip(void *);                                           /* extern */
+void player_start_b_stand(Player *p);
+void player_start_glide(Player *arg0);
+void player_start_whip(Player *p);
 M2C_UNK player_bounce_input(void *, f32, f32);                               /* extern */
-s32 player_start_jump(void *, M2C_UNK);                                /* extern */
-M2C_UNK player_cycle_weapon(void *);                                         /* extern */
-M2C_UNK player_camera_update(f32, f32, f32, void *);                         /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                    /* extern */
-M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                    /* extern */
-M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32);                        /* extern */
-M2C_UNK menu_build_all(s32);                                              /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
+s32 player_start_jump(Player *p);
+void player_cycle_weapon(Player *p);
+s32 player_camera_update(Vec3f v, Player *p);
+void music_fade_out(f32 v, u8 a);
+s32 sfx_stop_all(u8 *m, u8 ch);
+void debug_printf(s32 arg0, ...);
+void menu_build_all(void);
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 M2C_UNK osInvalDCache(s32, M2C_UNK);                                         /* extern */
-M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);                      /* extern */
-M2C_UNK osContGetReadData(u8 *);                                             /* extern */
-M2C_UNK osContInit(M2C_UNK *, u8 *, M2C_UNK *);                              /* extern */
-M2C_UNK osContSetCh(s32);                                                    /* extern */
+s32 osContStartReadData(s32 arg0);
+void osContGetReadData(void *data);
+s32 osContInit(void *mq, u8 *bitpattern, void *data);
+s32 osContSetCh(u8 ch);
 f32 sqrtf(f32);
-s32 strlen(M2C_UNK *);                           /* extern */
-M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32, u32); /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, M2C_UNK *);      /* extern */
-s32 osRecvMesg(M2C_UNK *, s32 *, M2C_UNK);       /* extern */
+s32 strlen(u8 *arg0);
+s32 sprintf(u8 *arg0, s32 arg1, ...);
+void osSyncPrintf(const char *fmt, ...);
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
 f64 ceil(f64);
 f64 floor(f64);                           /* extern */
-M2C_UNK itoa(s32, s8 *, M2C_UNK);         /* extern */
-M2C_UNK memset(u8 *, M2C_UNK, M2C_UNK);   /* extern */
+char *itoa(s32 val, char *buf, s32 base);
+void *memset(void *s, s32 c, u32 n);
 s32 rand();                               /* extern */
 f64 sqrt(f64);                            /* extern */
-M2C_UNK strcat(M2C_UNK *, M2C_UNK *);     /* extern */
-s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK); /* extern */
+char *strcat(char *dst, const char *src);
 u64 __udivdi3(s32, u32, u64, u32);        /* extern */
 f32 __floatdisf(u64, u32, s32);           /* extern */
 void replay_load();

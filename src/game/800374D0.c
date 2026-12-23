@@ -1,11 +1,11 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK bitstream_write(s16 **, u8, M2C_UNK);   /* extern */
-u16 bitstream_read(s16 **, M2C_UNK);          /* extern */
-s32 osEepromRead(M2C_UNK *, s32, s16 *);      /* extern */
-M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *); /* extern */
-M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);      /* extern */
+s32 bitstream_write(void *w, u32 val, s32 n);
+s32 bitstream_read(void *w, s32 n);
+s32 osEepromRead(void *mq, u8 address, u8 *buffer);
+s32 osEepromWrite(void *mq, u8 address, u8 *buffer);
+void *memset(void *s, s32 c, u32 n);
 extern s16 gSaveData;
 extern u8 gSaveBank;
 extern u8 gSaveValid;

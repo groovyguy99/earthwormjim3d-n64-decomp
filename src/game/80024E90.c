@@ -8,17 +8,17 @@
 
 
 M2C_UNK char_anim_load();                                                          /* extern */
-M2C_UNK char_anim_dma_load(s32);                                                   /* extern */
+void char_anim_dma_load(s32 id);
 M2C_UNK char_anim_blend(s32, u16, u16, s32);                                       /* extern */
 void char_anim_display(Gfx **, void *, f32, s32);
-s32 mtx_get_elem(void *, M2C_UNK);                                                 /* extern */
+s32 mtx_get_elem(s32 arg0, u32 arg1);
 M2C_UNK mtx_set_elem(void *, M2C_UNK, s32);                                        /* extern */
 void *heap_reserve(s32, u8 *);                                                     /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, void *, s32, M2C_UNK *); /* extern */
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 M2C_UNK osInvalDCache(void *, M2C_UNK);                                            /* extern */
 void guMtxF2L(float mf[4][4], void *m);
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                   /* extern */
-M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);                                         /* extern */
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
+void *memset(void *s, s32 c, u32 n);
 f64 sqrt(f64);                                                                     /* extern */
 void char_anim_load_all(s32 arg0);                                                 /* static */
 s32 char_anim_update_bones(Character *arg0);                                            /* static */

@@ -9,18 +9,18 @@ extern HudState gHudState;
 
 #include "m2c_macros.h"
 #include "sfx.h"
-M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);                         /* extern */
-M2C_UNK frontend_model_draw(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32);    /* extern */
-M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *);     /* extern */
-M2C_UNK music_play_level(M2C_UNK);                                     /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);                     /* extern */
-M2C_UNK music_update();                                                /* extern */
+void *model_load(u16 id, s32 unused, u16 flags);
+void frontend_model_draw(void **gp, FrontendModel *o, u16 id, u16 id2, f32 sc, u8 shade);
+void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...);
+void music_play_level(s32 arg0);
+void music_fade_out(f32 v, u8 a);
+void music_update(void);
 s8 music_get_current_track();                                                      /* extern */
-M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32);           /* extern */
-M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *);                 /* extern */
-M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);                           /* extern */
-s32 strcmp(M2C_UNK *, M2C_UNK *);                                      /* extern */
+s32 sfx_play_if_idle(SfxPlayer *player, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5);
+void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_);
+void mtxf_rotate_axis(f32 ang, s32 axis, void *out);
+f32 *mtxf_mul(Player *d[4][4], f32 a[4][4], f32 b[4][4]);
+s32 strcmp(const char *a, const char *b);
 extern u8 gCutsceneKeysYaw[];
 extern u16 gCutsceneKeysZ;
 extern u16 gCutsceneKeysX;

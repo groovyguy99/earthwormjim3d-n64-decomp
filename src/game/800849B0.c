@@ -36,118 +36,117 @@ extern char strMtxRow[];
 extern s16 gHudUnk172, gHudUnk170, gHudUnk16E;
 
 extern char strMtxCellFixed[];
-M2C_UNK rumble_motor_init();                                               /* extern */
-M2C_UNK rumble_update();                                                    /* extern */
+void rumble_motor_init(void);
+void rumble_update(void);
 s32 screen_wipe_get_state();                                                  /* extern */
-M2C_UNK screen_wipe_start(u16, M2C_UNK, M2C_UNK);                        /* extern */
-M2C_UNK particles_reset();                                                /* extern */
-M2C_UNK timer_stop();                                                     /* extern */
-M2C_UNK dialog_reset();                                                   /* extern */
+void screen_wipe_start(u16 a0, s32 on, s32 mode);
+void particles_reset(void);
+void timer_stop(void);
+void dialog_reset(void);
 s32 dialog_is_open();                                                     /* extern */
 void *model_table_lookup(u16, void *);                                    /* extern */
 void *asset_load_persistent(M2C_UNK, M2C_UNK);                            /* extern */
 void asset_cache_reset(void);
 void level_load_assets();
-M2C_UNK player_model_load();                                              /* extern */
-M2C_UNK camera_init(M2C_UNK *);                                           /* extern */
+void player_model_load(void);
+void camera_init(Camera *o);
 void camera_paths_load();
-M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32);         /* extern */
-M2C_UNK backdrop_init_table();                                               /* extern */
+void camera_update(void *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f);
+void backdrop_init_table(void);
 void backdrop_load();
-M2C_UNK cheats_disable_all();                                               /* extern */
-M2C_UNK collision_update_zones(s16 *, M2C_UNK);                             /* extern */
-M2C_UNK save_load(M2C_UNK);                                             /* extern */
-M2C_UNK save_write();                                                  /* extern */
-s32 save_get(M2C_UNK, M2C_UNK);                                       /* extern */
+void cheats_disable_all(void);
+void collision_update_zones(f32 *pos, u8 fl);
+void save_load(s16 id);
+void save_write(void);
+s32 save_get(u32 kind, u16 idx);
 M2C_UNK save_disable();                                              /* extern */
 M2C_UNK enemy_update_grid_links(void **, s32, s32, void *, void *);                 /* extern */
-M2C_UNK gfx_reset_model_mtx();                                            /* extern */
-M2C_UNK game_draw(M2C_UNK *, M2C_UNK *, s32 *, void *, M2C_UNK *, s32 *); /* extern */
-M2C_UNK game_update(void *, void *, M2C_UNK *);                           /* extern */
-M2C_UNK game_check_restart();                                             /* extern */
-M2C_UNK view_update_matrices(void *, s32 *);                              /* extern */
-M2C_UNK save_store_level_flags(void *);                                          /* extern */
-M2C_UNK save_restore_level_flags(void *);                                       /* extern */
+void gfx_reset_model_mtx(void);
+void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 arg5);
+void game_update(Player *pl, LevelState *lv, void *cont);
+void game_check_restart(void);
+void view_update_matrices(Player *pl, LevelState *lv);
+void save_store_level_flags(u8 *arg0);
+void save_restore_level_flags(LevelState *lv);
 s32 menu_create(void *, ...); /* extern */
-s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32);                          /* extern */
+u8 game_init(FrontendState *arg0, void *arg1, void *arg2, s32 arg3);
 M2C_UNK projectile_table_init();                                              /* extern */
-M2C_UNK hud_init();                                                           /* extern */
+void hud_init(void);
 M2C_UNK hud_reset(s32 *, void *);                                             /* extern */
 M2C_UNK hud_banner_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32);              /* extern */
-M2C_UNK hud_banner_clear(M2C_UNK *);                                          /* extern */
-M2C_UNK player_reset_weapon(void *);                                           /* extern */
-M2C_UNK player_reset(void *, M2C_UNK);                                  /* extern */
-M2C_UNK player_init_weapons(void *);                                            /* extern */
-M2C_UNK player_set_health(void *, M2C_UNK);                               /* extern */
-M2C_UNK player_stand(void *);                                            /* extern */
-M2C_UNK player_set_anim(M2C_UNK, void *);                                    /* extern */
-M2C_UNK flash_light_reset();                                                         /* extern */
-M2C_UNK level_grid_insert_all(s32 *);                                        /* extern */
+void hud_banner_clear(HudBanner *banner);
+void player_reset_weapon(Player *arg0);
+s32 player_reset(Player *p, u8 full);
+void player_init_weapons(Player *p);
+s32 player_set_health(Player *arg0, s32 arg1);
+s32 player_stand(Player *arg0);
+s32 player_set_anim(u32 s, Player *p);
+void flash_light_reset(void);
+void level_grid_insert_all(LevelState *arg0);
 M2C_UNK level_geo_init(void *);                                               /* extern */
 void level_load_all();
 void level_dma_load();
-M2C_UNK audio_boot();                                                         /* extern */
-M2C_UNK music_play_level(u8);                                                 /* extern */
-M2C_UNK music_stop();                                                         /* extern */
+void audio_boot(void);
+void music_play_level(s32 arg0);
+void music_stop(void);
 void music_start_level();
-M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);                                      /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                     /* extern */
-M2C_UNK music_set_track_volume(M2C_UNK);                                             /* extern */
-M2C_UNK music_update();                                                       /* extern */
+void music_fade_in(f32 arg0, s32 arg1);
+void music_fade_out(f32 v, u8 a);
+void music_set_track_volume(f32 arg0);
+void music_update(void);
 s8 music_get_current_track();                                                             /* extern */
-M2C_UNK levobj_update_bounds(void *, s32, f32 *);                           /* extern */
-M2C_UNK trigger_fire(void *, s16, u8, void *);                                /* extern */
-M2C_UNK levobj_init_all(void *);                                              /* extern */
-M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                     /* extern */
+void levobj_update_bounds(LevelState *lvl, LevelObj *o, f32 *pos);
+void trigger_fire(void *oo, s16 id, u8 on, void *pp);
+void levobj_init_all(LevelState *lvl);
+s32 sfx_stop_all(u8 *m, u8 ch);
 void sfx_set_fx();
-M2C_UNK sfx_set_fx_option(u8);                                                  /* extern */
-M2C_UNK obj_list_clear(s32 *);                                                /* extern */
-s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);                  /* extern */
-M2C_UNK frame_timer_mark(s32);                                                /* extern */
-M2C_UNK frame_timer_end();                                                    /* extern */
+void sfx_set_fx_option(s32 arg0);
+void obj_list_clear(LevelState *lv);
+void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_);
+void frame_timer_mark(s32 tag);
+void frame_timer_end(void);
 s32 cont_init(void *);                                                        /* extern */
-M2C_UNK input_update(M2C_UNK *);                                              /* extern */
-M2C_UNK heap_reset_level();                                                   /* extern */
-M2C_UNK heap_save_mark();                                                     /* extern */
-M2C_UNK heap_init();                                                          /* extern */
-M2C_UNK heap_select(M2C_UNK);                                                 /* extern */
-void *heap_reserve(s32, M2C_UNK *);                                           /* extern */
-s32 heap_reserve_aligned(M2C_UNK);                                            /* extern */
-M2C_UNK heap_clear();                                                         /* extern */
+void input_update(ControllerState *a);
+void heap_reset_level(void);
+void heap_save_mark(void);
+void heap_init(void);
+void heap_select(s32 arg0);
+void *heap_reserve(u32 n);
+void *heap_reserve_aligned(u32 n);
+void heap_clear(void);
 void heap_snapshot();
-M2C_UNK heap_print_usage(M2C_UNK *);                                          /* extern */
-M2C_UNK heap_print_stats();                                                   /* extern */
+void heap_print_usage(s32 arg0);
+void heap_print_stats(void);
 M2C_UNK anim_header_load(M2C_UNK *, s32, void *);                             /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                      /* extern */
-M2C_UNK vec3_normalize(f32 *);                                                /* extern */
-M2C_UNK MusStop(M2C_UNK, M2C_UNK);                                   /* extern */
+f32 *vec3_cross(f32 *arg0, f32 *arg1, f32 *arg2);
+f32 vec3_normalize(f32 *v);
+void MusStop(u32 mask, s32 fade);
 s32 osSetIntMask(s32);                                                        /* extern */
-M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK);            /* extern */
-M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);                                     /* extern */
-M2C_UNK guMtxL2F(f32 *, M2C_UNK);                                             /* extern */
-M2C_UNK memcpy(s32, s32, s32);                                                /* extern */
-M2C_UNK osSyncPrintf();
-M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK);                       /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, s16 **, M2C_UNK);                                 /* extern */
-M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK);                            /* extern */
-M2C_UNK osCreateScheduler(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK);              /* extern */
-M2C_UNK osScAddClient(M2C_UNK *, M2C_UNK *, M2C_UNK *);                         /* extern */
-s32 osScGetCmdQ(M2C_UNK *);                                                     /* extern */
-M2C_UNK osCreateThread(M2C_UNK *, M2C_UNK, void (*)(s32), s32, M2C_UNK *, s32); /* extern */
-M2C_UNK osSetThreadPri(M2C_UNK, M2C_UNK);                                       /* extern */
-M2C_UNK osStartThread(M2C_UNK *);                                               /* extern */
+void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt);
+void guMtxF2L(float mf[4][4], s32 *m);
+void guMtxL2F(float mf[4][4], s32 *m);
+u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2);
+void osSyncPrintf(const char *fmt, ...);
+void osCreateMesgQueue(void *arg0, s32 arg1, s32 arg2);
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
+void osSetEventMesg(s32 event, void *mq, void *msg);
+void osCreateScheduler(void *sc, void *stack, s32 priority, u8 mode, u8 numFields);
+void osScAddClient(void *arg0, void *arg1, s32 arg2);
+s32 osScGetCmdQ(s32 arg0);
+void osCreateThread(void *t, s32 id, void (*entry)(void *), void *arg, void *sp, s32 p);
+void osSetThreadPri(void *t, s32 pri);
+void osStartThread(void *t);
 u64 osGetTime();                                                                /* extern */
-M2C_UNK osCreateViManager(M2C_UNK);                                             /* extern */
-M2C_UNK osViSetEvent(M2C_UNK *, M2C_UNK, M2C_UNK);                              /* extern */
-M2C_UNK osViSetMode(M2C_UNK *);                                                 /* extern */
-M2C_UNK osViSetSpecialFeatures(M2C_UNK);                                        /* extern */
-M2C_UNK osViSwapBuffer(s32 *);                                                  /* extern */
-M2C_UNK osInitialize();                                                         /* extern */
-M2C_UNK memset(s32 *, M2C_UNK, s32);                                            /* extern */
-M2C_UNK srand(M2C_UNK);                                                         /* extern */
+void osCreateViManager(s32 pri);
+void osViSetEvent(s32 arg0, s32 arg1, s16 arg2);
+void osViSetMode(s32 arg0);
+void osViSetSpecialFeatures(u32 func);
+void osViSwapBuffer(s32 arg0);
+void osInitialize(void);
+void *memset(void *s, s32 c, u32 n);
+void srand(s32 arg0);
 char *strcpy(char *, const char *);
 s32 __cmpdi2(s64, s64);
-u64 __udivdi3(s32, s32, M2C_UNK, M2C_UNK);                                      /* extern */
 void idle_thread_main(s32 arg0);                                                /* static */
 void game_thread_main(s32 arg0);                                                /* static */
 void player_state_clear();                                                      /* static */

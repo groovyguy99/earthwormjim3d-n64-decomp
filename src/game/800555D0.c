@@ -46,58 +46,58 @@ typedef struct LTNode {
 void gamma_correct_rgb8_alt();
 
 void color_rgb_to_hsv(f32, f32, f32, f32 *, f32 *, f32 *);
-M2C_UNK music_stream_init(M2C_UNK *); /* extern */
+void music_stream_init(void *cfg);
 M2C_UNK music_stream_play();
 s32 dialog_is_open(u8 *);                                    /* extern */
 void *model_table_lookup(u16);                               /* extern */
-M2C_UNK asset_load(u16, M2C_UNK, u8 *);                      /* extern */
-M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                   /* extern */
-M2C_UNK enemy_resolve_params(s32);                                /* extern */
-M2C_UNK char_anim_stream(M2C_UNK *, u16);                    /* extern */
-M2C_UNK char_anim_update_bones(void *);                      /* extern */
-void *char_create_at(f32, f32, void *, s32, M2C_UNK *); /* extern */
+void *asset_load(u16 id, void *keep);
+void *model_load(u16 id, s32 unused, u16 flags);
+void enemy_resolve_params(Enemy *o);
+s32 char_anim_stream(CharAnimSet *c, s32 idx);
+s32 char_anim_update_bones(Character *arg0);
+Character *char_create_at(f32 x, f32 y, f32 z, CharAnimSet *animSet);
 M2C_UNK shadow_volume_build(void *, u16);                    /* extern */
-M2C_UNK save_write();                                     /* extern */
-s32 save_get(M2C_UNK, s32);                              /* extern */
-M2C_UNK save_set(M2C_UNK, s32, s32);                      /* extern */
-M2C_UNK save_restore_level_flags(void *);                          /* extern */
+void save_write(void);
+s32 save_get(u32 kind, u16 idx);
+void save_set(s32 key, u16 i, s32 v);
+void save_restore_level_flags(LevelState *lv);
 s32 level_get_start_weapon();                                      /* extern */
-s32 levobj_props_has_flag800(s32, M2C_UNK);                             /* extern */
+s32 levobj_props_has_flag800(s32 *arg0);
 s32 levobj_props_has_flagC000(s32, s32);                                 /* extern */
 void *mover_create(void *, s32);                            /* extern */
-M2C_UNK levobj_load_props(void *, s32);                          /* extern */
-M2C_UNK trigger_fire(void *, s16, u8, void *);               /* extern */
-s32 rle_read_byte(M2C_UNK *);                                /* extern */
-M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK);          /* extern */
-s32 sfx_obj_is_playing_id(M2C_UNK *, void *, u16);                    /* extern */
-M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32);       /* extern */
-M2C_UNK sfx_stop_obj_id(u8 *, u16, void *, M2C_UNK);            /* extern */
-M2C_UNK sfx_set_volume(M2C_UNK *, M2C_UNK);                  /* extern */
-M2C_UNK shadow_find_ground(M2C_UNK *, f32, f32, f32, s32);    /* extern */
-s32 rand_range(M2C_UNK);                                     /* extern */
-M2C_UNK mtxf_orthogonalize(void *);                         /* extern */
-M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);              /* extern */
-f32 mtx_get_elem_f(void *, M2C_UNK);                         /* extern */
-M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);                      /* extern */
+void levobj_load_props(LevelObj *o, void *s);
+void trigger_fire(void *oo, s16 id, u8 on, void *pp);
+s32 rle_read_byte(void *st);
+s32 rle_init(void *r, u8 *src, s32 len, u8 esc);
+s32 sfx_obj_is_playing_id(SfxPlayer *player, void *obj, s32 id);
+s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode);
+void sfx_stop_obj_id(SfxPlayer *so, s32 id, f32 *arg2, u32 type);
+void sfx_set_volume(void *arg0, f32 arg1);
+void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player);
+u32 rand_range(u32 n);
+void mtxf_orthogonalize(f32 *m);
+void debug_printf(s32 arg0, ...);
+f32 mtx_get_elem_f(u32 *m, u32 i);
+void mtx_mul_vec3s(void *out, void *mtx, void *in);
 void *heap_reserve();
 s32 heap_reserve_aligned(s32);                                                               /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, void *, s32);                                                    /* extern */
+Vec3f *mtx_mul_vec3(Vec3f *arg0, f32 *m, Vec3f *v);
 f32 vec3_normalize(f32 *);
-M2C_UNK MusInitialize(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *);                                      /* extern */
-M2C_UNK MusStop(M2C_UNK, M2C_UNK);                                                  /* extern */
-M2C_UNK MusHandleStop(s32, M2C_UNK);                                                          /* extern */
+void MusInitialize(s32 *c);
+void MusStop(u32 mask, s32 fade);
+s32 MusHandleStop(s32 id, s32 fade);
 M2C_UNK MusHandleSetVolume(s32, s32);                                                            /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *);     /* extern */
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 M2C_UNK osInvalDCache(M2C_UNK *, f32);                                                       /* extern */
-M2C_UNK guMtxF2L(f32 *, s32, f32 *, M2C_UNK *);                                              /* extern */
-M2C_UNK guMtxL2F(void *, s32, void *, M2C_UNK *);                                            /* extern */
+void guMtxF2L(float mf[4][4], s32 *m);
+void guMtxL2F(float mf[4][4], s32 *m);
 s32 strlen(s32);                                                                             /* extern */
-M2C_UNK memcpy(s32, s32, s32);                                                               /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                             /* extern */
+u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2);
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
 f64 floor(f64);                                                                              /* extern */
-M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK);                                                 /* extern */
+void *memset(void *s, s32 c, u32 n);
 f64 sqrt(f64, u8, s32);                                                                      /* extern */
-M2C_UNK strcpy(s32, s32);                                                                    /* extern */
+char *strcpy(char *dst, const char *src);
 s32 lights_update();
 s32 level_set_light(s32, u8, u8, u8, f32 *, f32 *);
 void music_fade_out(f32 arg0, u8 arg1);

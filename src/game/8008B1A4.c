@@ -63,30 +63,23 @@ f32 snd_wobble_step(SndChannel *arg0); /* static */
 
 void MusPtrBankInitialize();
 void snd_cmdq_init(s32 arg0);                                 /* static */
-M2C_UNK asset_free(M2C_UNK *);                                /* extern */
-M2C_UNK asset_free_temp(M2C_UNK *);                           /* extern */
-M2C_UNK player_model_load();                                  /* extern */
-M2C_UNK backdrop_load(u16);                                   /* extern */
-M2C_UNK debug_printf(M2C_UNK *, s32, u32, u32);               /* extern */
-M2C_UNK amHeapInit(s32, s32);                                 /* extern */
+void amHeapInit(s32 arg0, s32 arg1);
 s32 *amMalloc(s32);                                           /* extern */
-M2C_UNK amHeapUsed();                                         /* extern */
-M2C_UNK memmove(void *, s8 *, M2C_UNK);                       /* extern */
-M2C_UNK amCreateAudioMgr(void *, s32, M2C_UNK);               /* extern */
-M2C_UNK amGetOutputRate(s32);                                 /* extern */
-M2C_UNK amFxChange(s32);                                      /* extern */
-M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);                    /* extern */
-M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);            /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *);                   /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *, s32);               /* extern */
-M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);                /* extern */
-M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32);             /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, s32);                  /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, u8);                 /* extern */
+s32 amHeapUsed(void);
+void memmove(u8 *dst, u8 *src, s32 n);
+void amCreateAudioMgr(void *c, s32 arg1, u8 fx);
+void amGetOutputRate(s32 arg0);
+s32 amFxChange(s32 arg0);
+void alEvtqNextEvent(void *arg0, void *arg1);
+s32 alSynAllocVoice(void *drvr, void *voice, void *vc);
+void alSynStopVoice(void *synth, void *v);
+void alSynStartVoice(void *synth, void *v, s32 t);
+void alSynSetPitch(void *synth, void *v, f32 pitch);
+void alSynSetVol(void *arg0, void *arg1, s16 arg2, M2C_UNK arg3);
+void alSynSetFXMix(void *synth, void *v, u8 pan);
+void alSynSetPan(void *synth, void *v, u8 fxmix);
 f32 sqrtf(f32);                                               /* extern */
 f32 sinf(f32);                                                /* extern */
-M2C_UNK osSyncPrintf(M2C_UNK *, s32);                         /* extern */
-M2C_UNK memset(void *, M2C_UNK, s32);                         /* extern */
 M2C_UNK osWritebackDCacheAll();                               /* extern */
 void heap_restore_mark();                                     /* static */
 void MusSetMasterVolume(s32 arg0, u16 arg1);               /* static */

@@ -38,10 +38,10 @@ extern f32 gCameraViewMatrix01;
 extern f32 gCameraNegX;
 extern f32 gProjMatrix11;
 extern f32 gCameraViewMatrix21;
-M2C_UNK player_add_lives(void *, M2C_UNK);       /* extern */
-M2C_UNK player_advance_anim_frame(void *);         /* extern */
-M2C_UNK player_set_anim(M2C_UNK, void *); /* extern */
-M2C_UNK player_update_footstep_sfx(void *);         /* extern */
+s32 player_add_lives(Player *p, s16 delta);
+s32 player_advance_anim_frame(Player *arg0);
+s32 player_set_anim(u32 s, Player *p);
+void player_update_footstep_sfx(f32 *pf);
 extern s32 gDeathCause;
 extern s32 gDeathCameraFrame;
 extern u8 gDeathAnimDone;

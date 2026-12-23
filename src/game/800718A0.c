@@ -11,21 +11,21 @@
 void sfx_set_fx(s32 arg0); /* static */
 
 void sfx_script_stop();
-M2C_UNK music_stop_sfx();                    /* extern */
-M2C_UNK music_stop();                        /* extern */
-M2C_UNK music_start_level(s32);              /* extern */
-s32 rand_range(M2C_UNK);                     /* extern */
+void music_stop_sfx(void);
+void music_stop(void);
+void music_start_level(u32 lvl);
+u32 rand_range(u32 n);
 s32 rand_byte();                             /* extern */
-M2C_UNK vec3_normalize(f32 *);               /* extern */
+f32 vec3_normalize(f32 *v);
 M2C_UNK MusSetMasterVolume(M2C_UNK, s32); /* extern */
 s32 MusStartEffect2(s32, s32, s32, u8, s32);    /* extern */
-M2C_UNK MusStop(M2C_UNK, s32);      /* extern */
-M2C_UNK MusHandleStop(s32, M2C_UNK);          /* extern */
+void MusStop(u32 mask, s32 fade);
+s32 MusHandleStop(s32 id, s32 fade);
 s32 MusHandleAsk(s32);           /* extern */
 M2C_UNK MusHandleSetVolume(s32, s32);            /* extern */
 M2C_UNK MusHandleSetPan(s32, s32);               /* extern */
-M2C_UNK MusHandleSetFreqOffset(s32, f32);             /* extern */
-M2C_UNK MusHandleSetReverb(s32, u16);     /* extern */
+s32 MusHandleSetFreqOffset(s32 id, f32 p);
+s32 MusHandleSetReverb(s32 id, s32 v);
 s32 MusSetFxType(s32);                         /* extern */
 f64 log10(f64);                              /* extern */
 f64 sqrt(f64, f32);                          /* extern */

@@ -22,87 +22,86 @@ extern void levobj_3D_npc_talk();
 void levobj_0B_pickup(LevelObj *, u8, s32, Player *, LevelState *);
 M2C_UNK cutscene_camera_update(void *, M2C_UNK *);                        /* extern */
 s32 timer_is_active();                                                    /* extern */
-M2C_UNK timer_start(s32, s16, s16);                                       /* extern */
-M2C_UNK timer_start_countdown();                                          /* extern */
-M2C_UNK dialog_show_icon();                                           /* extern */
-M2C_UNK dialog_show(s32, u32, void *, s16, s32);                          /* extern */
-M2C_UNK dialog_show_text(s8 *, M2C_UNK, void *, s16, s32);                /* extern */
-M2C_UNK dialog_show_timed(s32, u8, void *, s16, s32);                     /* extern */
+void timer_start(s32 ticks, s32 watchSwitch, s32 fireSwitch);
+void timer_start_countdown(void);
+void dialog_show_icon(void);
+void dialog_show(u16 id, u8 a1, void *a2, s32 a3, s32 a4);
+void dialog_show_text(s32 text, u8 a1, void *a2, s32 a3, s32 a4);
+void dialog_show_timed(u16 id, u8 secs, void *a2, s32 a3, s32 a4);
 s32 dialog_show_prompt(s32, u32, void *, s16, s32);                       /* extern */
-s32 dialog_is_open(u8, void *, M2C_UNK *, M2C_UNK *);                     /* extern */
+s32 dialog_is_open(void);
 s8 *dialog_load_text(s32);                                                /* extern */
-f32 collision_get_floor(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
-M2C_UNK collision_world_to_obj(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
-s32 collision_sphere_hits(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);    /* extern */
-M2C_UNK save_load(M2C_UNK);                                             /* extern */
-M2C_UNK save_write();                                                  /* extern */
-u32 save_get(M2C_UNK, u16);                                           /* extern */
-M2C_UNK save_set(M2C_UNK, u16, s32);                                   /* extern */
-M2C_UNK view_unproject_point(f32 *, f32, M2C_UNK, s32);                     /* extern */
+f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind);
+void collision_world_to_obj(LevelObj *o, f32 *m, BossFight *out, f32 x, f32 y, f32 z);
+u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode);
+void save_load(s16 id);
+void save_write(void);
+s32 save_get(u32 kind, u16 idx);
+void save_set(s32 key, u16 i, s32 v);
+void view_unproject_point(Vec3f *out, f32 arg1, f32 arg2, f32 arg3);
 s32 rank_get_marbles(s32);                                           /* extern */
 s8 *save_get_rank_text();                                                        /* extern */
 s32 save_get_rank_shortfall(s32);                                             /* extern */
 s32 save_rank_just_reached();                                                  /* extern */
-M2C_UNK save_store_level_flags(void *);                                          /* extern */
+void save_store_level_flags(u8 *arg0);
 M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
-M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32);       /* extern */
-M2C_UNK hud_show_element(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
+void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f32 scale);
+void hud_show_element(s32 i, u8 a, u8 b);
 M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32);           /* extern */
-M2C_UNK player_respawn(void *, f32);                                      /* extern */
+void player_respawn(Player *p, f32 t);
 M2C_UNK player_add_ammo(void *, s16);                                   /* extern */
 s32 player_add_health(void *, s16);
-M2C_UNK player_add_lives(void *, M2C_UNK);                                                  /* extern */
+s32 player_add_lives(Player *p, s16 delta);
 M2C_UNK player_end_aim(void *, void *);                                         /* extern */
-M2C_UNK player_end_b_move(void *);                                                      /* extern */
+void player_end_b_move(Player *p);
 s32 player_whip_draw(f32 *, f32 *);                                                   /* extern */
 M2C_UNK player_bounce_obj(void *, f32, f32);                                          /* extern */
-M2C_UNK player_start_knockback(void *, f32, f32);                                            /* extern */
-M2C_UNK player_land(void *);                                                  /* extern */
-M2C_UNK player_play_hurt_voice(void *);                                                    /* extern */
-M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32);                         /* extern */
-M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                           /* extern */
-M2C_UNK player_camera_update(f32, f32, f32, void *);                                  /* extern */
-M2C_UNK player_set_move_speed(f32, void *);                                              /* extern */
-M2C_UNK player_set_anim_frame(M2C_UNK, void *);                                            /* extern */
-M2C_UNK player_set_anim(M2C_UNK, void *);                                            /* extern */
-M2C_UNK vtx_transform(M2C_UNK *, f32 *);                                       /* extern */
-M2C_UNK vtx_paint_sphere(f32 *, s32, s32, s32, f32);                                   /* extern */
-M2C_UNK dyn_light_add(s16 *, M2C_UNK, s32, s32, s32, f32);                     /* extern */
-M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);                                              /* extern */
-M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                             /* extern */
+s32 player_start_knockback(Player *arg0, f32 arg1, f32 arg2);
+s32 player_land(Player *p);
+void player_play_hurt_voice(Player *p);
+s32 player_drown(Player *p, f32 dx, f32 dy, f32 dz, u8 quiet);
+s32 player_hurt_bounce(f32 *pf, f32 dx, f32 spd, f32 dz);
+s32 player_camera_update(Vec3f v, Player *p);
+s32 player_set_move_speed(f32 spd, Player *p);
+s32 player_set_anim_frame(s32 arg0, u8 *arg1);
+s32 player_set_anim(u32 s, Player *p);
+void vtx_transform(void *v, f32 m[4][4]);
+void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad);
+void dyn_light_add(void *pos, s8 a, s8 b, s8 c, u8 d, f32 e);
+void music_fade_in(f32 arg0, s32 arg1);
+void music_fade_out(f32 v, u8 a);
 M2C_UNK music_restore(s32, M2C_UNK);                                                  /* extern */
 M2C_UNK music_set_ambient(s32);                                                        /* extern */
 s32 trigger_get_flag();
 void sfx_stop_owner();
-M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);             /* extern */
-M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);                  /* extern */
-M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
-M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);       /* extern */
-M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);                            /* extern */
-M2C_UNK sfx_set_fx(M2C_UNK);                                                        /* extern */
-M2C_UNK sfx_play_varied(M2C_UNK, void *, M2C_UNK, M2C_UNK);                           /* extern */
+s32 sfx_play_if_idle(SfxPlayer *player, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5);
+s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode);
+s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *obj, u32 mode);
+s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track);
+void sfx_stop_obj_id(SfxPlayer *so, s32 id, f32 *arg2, u32 type);
+void sfx_set_fx(s32 arg0);
+void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max);
 void *obj_spawn();
-s32 obj_get_tri_height(f32, f32, M2C_UNK, f32 *);     /* extern */
-M2C_UNK obj_spawn_chunks(void *, s32);               /* extern */
-M2C_UNK obj_spawn_burst(s16 *, M2C_UNK, s32, f32);   /* extern */
-M2C_UNK obj_spawn_vertex_sparkles(void *, M2C_UNK);           /* extern */
+u8 obj_get_tri_height(LevelObj *o, f32 x, f32 z, f32 *out, f32 *h);
+void obj_spawn_chunks(LevelObj *o);
+void obj_spawn_burst(f32 *pos, s32 id1, s32 id2, f32 scale);
+void obj_spawn_vertex_sparkles(LevelObj *o, u16 n);
 f32 sin_table(f32, f32);                         /* extern */
 f32 cos_table(f32);                              /* extern */
-M2C_UNK mtxf_rotate_about_axis(void *, f32, f32, f32, f32); /* extern */
+void mtxf_rotate_about_axis(f32 m[4][4], f32 angle, Vec3f a);
 f32 rand_float(s32, void *);                         /* extern */
 s32 rand_byte();
 f32 rand_signed_float(void);
 s32 seg2d_intersect(f32 *, f32 *);    /* extern */
-M2C_UNK mtxf_look_dir(void *, f32 *); /* extern */
-M2C_UNK mtxf_mul();
-M2C_UNK mtx_mul_vec3();
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                            /* extern */
+void mtxf_look_dir(f32 m[4][4], Vec3f *dir);
+f32 *mtxf_mul(Player *d[4][4], f32 a[4][4], f32 b[4][4]);
+Vec3f *mtx_mul_vec3(Vec3f *arg0, f32 *m, Vec3f *v);
+f32 *vec3_cross(f32 *arg0, f32 *arg1, f32 *arg2);
 f32 vec3_normalize(f32 *, s32, f32 *, void *, void *);              /* extern */
 void guMtxF2L();
-M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32);                    /* extern */
+s32 sprintf(u8 *arg0, s32 arg1, ...);
 s32 rand();                                                         /* extern */
-f64 sqrt(f64, void *, void *, M2C_UNK *);                           /* extern */
-M2C_UNK strcat(s8 *, s8 *);                                         /* extern */
+char *strcat(char *dst, const char *src);
 void levobj_38_env_map();
 extern char *gTextMarbleRecord[];
 extern char *gTextIqLevel[];

@@ -11,11 +11,11 @@ typedef struct {
     u16 sum;
 } BitWriter;
 
-u8 save_get(M2C_UNK, s32); /* extern */
+s32 save_get(u32 kind, u16 idx);
 extern s16 gLanguage;
 extern s32 gTextTable[][6];
-M2C_UNK save_set(M2C_UNK, s32, u8);                                      /* extern */
-M2C_UNK sfx_play_voice_line(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+void save_set(s32 key, u16 i, s32 v);
+s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track);
 extern SfxPlayer gSfxPlayer;
 extern f32 gCameraMatrix[4][4];
 

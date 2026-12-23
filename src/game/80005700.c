@@ -4,8 +4,8 @@
 #include "m2c_macros.h"
 #include "particle.h"
 #include "levobj.h"
-M2C_UNK char_draw(void **, s32);                               /* extern */
-M2C_UNK obj_display_animating(void **, s32, u8);               /* extern */
+s32 char_draw(Gfx **gp, Character *o);
+void obj_display_animating(void **gp, LevelObj *o, s32 frame_);
 void mtxf_mul(void *, void *, void *);
 void qsort(void *, u16, s32, s32 (*)(f32 *, f32 *)); /* extern */
 extern u8 gParticleLights[];

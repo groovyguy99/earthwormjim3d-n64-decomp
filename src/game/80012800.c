@@ -29,109 +29,109 @@ void enemy_ai_01();
 void enemy_ai_05();
 M2C_UNK cutscene_apply_player_rot();                      /* extern */
 s32 ai_player_is_vulnerable(f32 **);                      /* extern */
-M2C_UNK ai_target_home(f32 **);                           /* extern */
-M2C_UNK ai_target_player(f32 **);                         /* extern */
-M2C_UNK ai_target_away_from_player(f32 **);               /* extern */
-M2C_UNK ai_target_zone_lerp(f32 **, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK ai_target_random(f32 **);                         /* extern */
-M2C_UNK ai_path_get_point(f32 **, void *, f32 **);        /* extern */
-M2C_UNK ai_path_get_point_s16(f32 **, void *, f32 **);    /* extern */
-M2C_UNK ai_path_advance(f32 **, void *, f32 **, M2C_UNK); /* extern */
-M2C_UNK ai_turn_to_target(f32 **, f32);                   /* extern */
+void ai_target_home(Enemy *arg0);
+void ai_target_player(Enemy *arg0);
+void ai_target_away_from_player(Enemy *arg0);
+void ai_target_zone_lerp(Enemy *a, f32 tx, f32 tz);
+void ai_target_random(Enemy *o);
+void ai_path_get_point(Enemy *ai, LevelObj *path, s16 *idx);
+void ai_path_get_point_s16(Enemy *ai, LevelObj *path, u16 *idx);
+s32 ai_path_advance(Enemy *o, LevelObj *a, u16 *st, u8 loop);
+f32 ai_turn_to_target(Enemy *a, f32 speed);
 f32 ai_dist_to_target(f32 **);                            /* extern */
 f32 ai_dist_to_target_xz(f32 **);                         /* extern */
-M2C_UNK ai_in_territory(f32 **, f32);                     /* extern */
+s32 ai_in_territory(Enemy *a);
 u8 ai_can_see_obj(f32 *, void *, void *, u16);            /* extern */
 s32 ai_can_see_self(f32 *);                               /* extern */
 f32 ai_manhattan_dist_to_obj(f32 *, void *);              /* extern */
 s32 ai_move_toward_obj(f32 *, void *, f32);               /* extern */
-M2C_UNK ai_play_sfx_id();
-M2C_UNK ai_play_sfx(f32 *, f32 *, M2C_UNK);                                                      /* extern */
-M2C_UNK ai_play_sfx_once(f32 *, M2C_UNK);                                                        /* extern */
-M2C_UNK ai_play_sfx_pitched(f32 *, M2C_UNK, f32);                                                /* extern */
-M2C_UNK ai_play_sfx_unowned(f32 *, M2C_UNK);                                                        /* extern */
-M2C_UNK ai_set_state(f32 **, M2C_UNK, s16, f32);                                                 /* extern */
-M2C_UNK enemy_fire_defeat_switch(void *);                                                                   /* extern */
-M2C_UNK ai_spawn_projectile(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32, M2C_UNK, f32); /* extern */
-M2C_UNK ai_damage_player(f32 **);                                                                /* extern */
+void ai_play_sfx_id(Character *o, s32 id);
+void ai_play_sfx(Character *o, s32 n);
+void ai_play_sfx_once(Character *o, s32 n);
+void ai_play_sfx_pitched(Character *o, s32 n, f32 pitch);
+void ai_play_sfx_unowned(Character *o, s32 id);
+void ai_set_state(Enemy *arg0, s16 arg1);
+void enemy_fire_defeat_switch(EnemyParams *arg0);
+void ai_spawn_projectile(Character *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy, f32 oz, f32 vf, f32 vy, f32 vs);
+void ai_damage_player(Enemy *arg0);
 s32 ai_get_attack_flags(f32 *);                                                                  /* extern */
-s32 ai_move_step(f32 *, M2C_UNK);                                                                /* extern */
-M2C_UNK ai_resolve_obj_index(void *);                                                                  /* extern */
-M2C_UNK ai_play_anim_sfx(f32 *);                                                                 /* extern */
+s32 ai_move_step(Character *o, u8 snap);
+void ai_resolve_obj_index(s32 *p);
+void ai_play_anim_sfx(Character *o);
 s32 ai_check_hit_player(f32 *, s32);                                                             /* extern */
-s32 ai_check_hit_player_sphere(f32 *, s32, M2C_UNK);                                             /* extern */
-M2C_UNK ai_wander_random(f32 **, M2C_UNK);                                                       /* extern */
-M2C_UNK ai_path_random_point(f32 **, s32);                                                       /* extern */
-u16 obj_bone_get_index(f32 *, M2C_UNK, M2C_UNK);                                                 /* extern */
-M2C_UNK obj_bone_get_pos(f32 *, f32 *, u16);                                                     /* extern */
+u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff);
+void ai_wander_random(Enemy *arg0, f32 arg1);
+void ai_path_random_point(Enemy *ai, LevelObj *path);
+s32 obj_bone_get_index(Character *o, u16 frame, u16 idx);
+void obj_bone_get_pos(Character *o, f32 *out, u16 idx);
 u16 num_get_digit(u16, M2C_UNK, s32);                                                            /* extern */
-M2C_UNK obj_clear_flag_c8(LevelObj *);                                                                  /* extern */
-M2C_UNK obj_clear_child_flag(LevelObj *);                                                               /* extern */
-M2C_UNK obj_set_tint(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                                   /* extern */
-s32 screen_wipe_get_state(M2C_UNK *);                                                                /* extern */
-M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                                           /* extern */
+void obj_clear_flag_c8(LevelObj *obj);
+void obj_clear_child_flag(LevelObj *obj);
+void obj_set_tint(Character *o, u8 r, u8 g, u8 b);
+u16 screen_wipe_get_state(void);
+void screen_wipe_start(u16 a0, s32 on, s32 mode);
 s32 dialog_is_open(f32 **);                                                                      /* extern */
 void *asset_table_lookup(s32);                                                                   /* extern */
-void *asset_load_persistent(u16, M2C_UNK, void *);                                               /* extern */
-M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, void *, s32);       /* extern */
-s32 ai_anim_frame_reached(f32 *, M2C_UNK);                                                       /* extern */
-M2C_UNK char_anim_play(M2C_UNK, f32 *);                                                          /* extern */
-M2C_UNK ai_turn_toward_dir(f32 *, f32 *, f32 *);                                                 /* extern */
-M2C_UNK char_set_speed(f32, f32 *, f32 *);                                                  /* extern */
-M2C_UNK char_set_velocity(f32 *, f32);                                                         /* extern */
-M2C_UNK char_move(f32 *, M2C_UNK *);                                                       /* extern */
-s32 char_anim_play_blend(f32 *, M2C_UNK, M2C_UNK, f32 *);                                        /* extern */
-s32 bossfight_init(f32 **, M2C_UNK);                                                                /* extern */
-f32 collision_get_floor(f32, f32, f32 *, M2C_UNK *, M2C_UNK);                                  /* extern */
-M2C_UNK collision_push_from_enemy(f32 *, f32 *, f32, f32 *, s32);                                    /* extern */
-s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32);                                  /* extern */
+u16 **asset_load_persistent(s32 arg0);
+void vec3_rotate_toward(Vec3f up, Vec3f f, f32 *cur, f32 *m, s32 flip);
+s32 ai_anim_frame_reached(Character *o, u16 arg1);
+s32 char_anim_play(s32 id, Character *c);
+s32 ai_turn_toward_dir(f32 *dir, Character *o);
+s32 char_set_speed(f32 arg0, Character *arg1);
+void char_set_velocity(Character *arg0, f32 arg1);
+void char_move(Character *o);
+u8 char_anim_play_blend(Character *o, u8 move, u16 n);
+s32 bossfight_init(u8 **obj, u8 init);
+f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind);
+void *collision_push_from_enemy(f32 *pos, void *unused, f32 r, s32 excl, u8 any);
+u8 collision_gather_tris(void *cl, Vec3f *a, Vec3f *b, f32 r, CollisionList *out);
 s32 collision_point_is_solid(f32, f32, f32);                                                         /* extern */
-M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32);                       /* extern */
+u8 collision_sweep(CollisionList *c, Vec3f *a, Vec3f *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
 M2C_UNK enemy_update_grid_links(f32 **, f32, f32, f32 **, f32 **);                                         /* extern */
-M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32);  /* extern */
-M2C_UNK enemy_spawn_explosion(f32 **);                                                               /* extern */
-M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32);                    /* extern */
-M2C_UNK hud_show_element(M2C_UNK, M2C_UNK, M2C_UNK);                                             /* extern */
+void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add, u16 snd);
+void enemy_spawn_explosion(Enemy *obj);
+void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f32 scale);
+void hud_show_element(s32 i, u8 a, u8 b);
 s32 player_add_health(void *, s16);                                                            /* extern */
-M2C_UNK player_start_knockback(void *, f32, f32);                                                       /* extern */
-M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                      /* extern */
-M2C_UNK player_set_anim(M2C_UNK, void *);                                                       /* extern */
-M2C_UNK levobj_update_bounds(f32 **, void *, f32 *, void *);                                   /* extern */
-M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **);                                              /* extern */
+s32 player_start_knockback(Player *arg0, f32 arg1, f32 arg2);
+s32 player_hurt_bounce(f32 *pf, f32 dx, f32 spd, f32 dz);
+s32 player_set_anim(u32 s, Player *p);
+void levobj_update_bounds(LevelState *lvl, LevelObj *o, f32 *pos);
+void trigger_fire(void *oo, s16 id, u8 on, void *pp);
 s32 trigger_get_flag(s16, u16);                                                                  /* extern */
-s32 sfx_count_id(M2C_UNK *, M2C_UNK);                                                       /* extern */
-s32 sfx_get_obj_handle(f32 *, M2C_UNK);                                                            /* extern */
-M2C_UNK sfx_stop_owner(M2C_UNK *, f32 *);                                                          /* extern */
-M2C_UNK sfx_stop_owner_all(M2C_UNK *, f32 *);                                                      /* extern */
-s32 sfx_obj_is_playing(M2C_UNK *, f32 *);                                                            /* extern */
-s16 sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, f32 *, s32);                 /* extern */
-M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);                  /* extern */
-M2C_UNK sfx_script_stop(M2C_UNK *, s8);                                                          /* extern */
-M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK);                                        /* extern */
-M2C_UNK sfx_play_varied(M2C_UNK, s32, M2C_UNK, M2C_UNK);                                         /* extern */
+s32 sfx_count_id(u8 *arg0, s32 arg1);
+s32 sfx_get_obj_handle(void *obj, s32 id);
+void sfx_stop_owner(SfxPlayer *m, s32 id);
+void sfx_stop_owner_all(SfxPlayer *m, s32 id);
+s32 sfx_obj_is_playing(SfxPlayer *player, void *obj);
+s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *obj, u32 mode);
+s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track);
+void sfx_script_stop(u8 *arg0, s32 arg1);
+void sfx_stop_obj_id(SfxPlayer *so, s32 id, f32 *arg2, u32 type);
+void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max);
 void *obj_spawn(s32, s32, f32 *, f32, f32 *, s32);                                               /* extern */
-M2C_UNK shadow_find_ground(void *, f32, f32, f32, s32);
-M2C_UNK obj_spawn_gibs(f32 **, M2C_UNK); /* extern */
+void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player);
+void obj_spawn_gibs(u8 **arg0, u32 type);
 f32 sin_table(f32);                  /* extern */
 f32 cos_table(f32);                  /* extern */
 f32 rand_float();                        /* extern */
 s32 rand_byte();
 f32 rand_signed_float(void);
-M2C_UNK mtxf_rotate_axis(f32, s32, void *, f32 *, f32 *); /* extern */
-M2C_UNK debug_printf();
-M2C_UNK mtxf_look_dir(M2C_UNK, M2C_UNK, f32 *, f32 *);                                /* extern */
-M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);                                                /* extern */
-M2C_UNK mtxf_mul_vec3_affine(f32 *, f32 *, M2C_UNK *, M2C_UNK *);                     /* extern */
-void *heap_reserve_aligned(M2C_UNK);                                                  /* extern */
-M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);                                       /* extern */
-M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                              /* extern */
+void mtxf_rotate_axis(f32 ang, s32 axis, void *out);
+void debug_printf(s32 arg0, ...);
+void mtxf_look_dir(f32 m[4][4], Vec3f *dir);
+f32 *mtxf_mul(Player *d[4][4], f32 a[4][4], f32 b[4][4]);
+void mtxf_mul_vec3_affine(void *out, f32 *in, f32 m[4][4]);
+void *heap_reserve_aligned(u32 n);
+Vec3f *mtx_mul_vec3(Vec3f *arg0, f32 *m, Vec3f *v);
+f32 *vec3_cross(f32 *arg0, f32 *arg1, f32 *arg2);
 f32 vec3_normalize(f32 *, f32);                                                       /* extern */
-M2C_UNK MusHandleSetFreqOffset(s32, f32);                                                      /* extern */
-M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
+s32 MusHandleSetFreqOffset(s32 id, f32 p);
+s32 osPiStartDma(void *mb, s32 pri, s32 direction, u32 devAddr, void *dramAddr, u32 size, void *hdr2);
 void osInvalDCache(void *, s32);
-M2C_UNK guMtxF2L(void *, void *);                                                     /* extern */
-M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                      /* extern */
-M2C_UNK memset();
+void guMtxF2L(float mf[4][4], s32 *m);
+s32 osRecvMesg(void *mq, void **msg, s32 flags);
+void *memset(void *s, s32 c, u32 n);
 f64 sqrt(f64);
 void enemy_ai_19(Enemy *, Enemy19Params *);
 void enemy_ai_27();
