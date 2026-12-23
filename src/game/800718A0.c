@@ -32,7 +32,6 @@ s32 sfx_play();
 s32 sfx_play_3d();
 void sfx_stop_obj_id();
 extern SfxDef gSfxDefs[];
-extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
 extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
 extern SfxScript gSfxScripts[];
 extern M2C_UNK gCharSfx4 __asm__("gCharAnimTable+0x5C");
@@ -83,11 +82,6 @@ s32 sfx_count_active(void) {
     return n;
 }
 
-typedef struct { s32 v; u8 p[0x24]; } SvaW;
-typedef struct { u8 v; u8 p[0x27]; } SvaB;
-extern SvaW sva_id[] __asm__("gSfxSlotId");
-extern SvaB sva_active[] __asm__("D_800D3744");
-extern SvaW sva_start[] __asm__("D_800D374C");
 s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
     s32 r;
 
@@ -96,10 +90,10 @@ s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
         u32 age = 0;
         s32 i;
         for (i = 0; i < 10; i++) {
-            if (sva_active[i].v != 0) continue;
-            if (id != -1 && id != sva_id[i].v) continue;
-            if (sva_id[i].v != 0x42) {
-                u32 d = gCurLevel->ticks - sva_start[i].v;
+            if (gSfxSlots[i].looping != 0) continue;
+            if (id != -1 && id != gSfxSlots[i].id) continue;
+            if (gSfxSlots[i].id != 0x42) {
+                u32 d = gCurLevel->ticks - gSfxSlots[i].startTick;
                 if (age < d) {
                     age = d;
                     best = i;
@@ -112,8 +106,8 @@ s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
         u32 age = 0;
         s32 i;
         for (i = 0; i < 10; i++) {
-            if (sva_active[i].v == 0 && sva_id[i].v != 0x42) {
-                u32 d = gCurLevel->ticks - sva_start[i].v;
+            if (gSfxSlots[i].looping == 0 && gSfxSlots[i].id != 0x42) {
+                u32 d = gCurLevel->ticks - gSfxSlots[i].startTick;
                 if (age < d) {
                     age = d;
                     best = i;
@@ -425,26 +419,24 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     return e->handle;
 }
 
-void sfx_replace_obj(s32 *arg0, s32 arg1, s32 arg2) {
+void sfx_replace_obj(SfxPlayer *player, void *oldObj, void *newObj) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (arg0[i * 10 + 3] == arg1) {
-            arg0[i * 10 + 3] = arg2;
+        if (player->voices[i].obj == oldObj) {
+            player->voices[i].obj = newObj;
         }
     }
 }
 
-s32 sfx_get_obj_handle(s32 arg0, s32 arg1) {
-    s32 n = 0;
-    s32 off = 0;
-    do {
-        if (*(s32 *)((u8 *)&gSfxSlotObj + off) == arg0 && *(s32 *)((u8 *)&gSfxSlotId + off) == arg1) {
-            return *(s32 *)((u8 *)&gSfxSlotHandle + off);
+s32 sfx_get_obj_handle(void *obj, s32 id) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (gSfxSlots[i].obj == obj && gSfxSlots[i].id == id) {
+            return gSfxSlots[i].handle;
         }
-        n++;
-        off += 0x28;
-    } while (n < 10);
+    }
     return -1;
 }
 
@@ -487,12 +479,12 @@ void sfx_stop_owner_all(SfxPlayer *m, s32 id) {
     }
 }
 
-s32 sfx_obj_is_playing_id(s32 *arg0, s32 arg1, s32 arg2) {
+s32 sfx_obj_is_playing_id(SfxPlayer *player, void *obj, s32 id) {
     s32 i = 0;
     s32 r;
 
     do {
-        if (arg0[i * 10 + 3] == arg1 && arg0[i * 10 + 7] == arg2) {
+        if (player->voices[i].obj == obj && player->voices[i].id == id) {
             return 1;
         }
         i++;
@@ -500,44 +492,34 @@ s32 sfx_obj_is_playing_id(s32 *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-s32 sfx_obj_is_playing(void *arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 var_v1;
-    void *var_a0;
+s32 sfx_obj_is_playing(SfxPlayer *player, void *obj) {
+    s32 r;
+    s32 i = 0;
 
-    var_a0 = arg0;
-    var_v1 = 0;
-loop_1:
-    if (M2C_FIELD(var_a0, s32 *, 0xC) != arg1) {
-        var_v1 += 1;
-        temp_v0 = var_v1 < 0xA;
-        var_a0 += 0x28;
-        if (temp_v0 == 0) {
-            return temp_v0;
+    /* steps the player pointer by one voice at a time */
+loop:
+    if (player->voices[0].obj != obj) {
+        i += 1;
+        r = i < 10;
+        player = (SfxPlayer *)((SfxVoice *)player + 1);
+        if (r == 0) {
+            return r;
         }
-        goto loop_1;
+        goto loop;
     }
     return 1;
 }
 
-typedef struct {
-    u8 p0[8];
-    s32 active;
-    u8 pC[0xC];
-    s32 handle;
-    s32 id;
-    u8 p20[8];
-} SfxSlotL;
-s32 sfx_play_if_idle(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
+s32 sfx_play_if_idle(SfxPlayer *player, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
     s32 n = 0;
     s32 i;
     for (i = 0; i < 12; i++) {
-        if (slots[i].active && slots[i].id == id) {
-            n += MusHandleAsk(slots[i].handle);
+        if (player->voices[i].ownerType && player->voices[i].id == id) {
+            n += MusHandleAsk(player->voices[i].handle);
         }
     }
     if (n == 0) {
-        return sfx_play((void *)slots, id, a2, a3, a4, a5);
+        return sfx_play((void *)player, id, a2, a3, a4, a5);
     }
     return 0;
 }
@@ -658,9 +640,6 @@ s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
   sfx_voice_start(so, mode, obj, vol, 0x80, pitch, 0, 100, id, 0, 0);
 }
 
-typedef struct {
-    s32 w[7];
-} Sp3E;
 #define SP3_DIV8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -750,10 +729,10 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   e = (u8 *)((i * 0x1C) + (s32)so);
   do
   {
-    if ((*((u8 **) (e + 0x530))) == obj)
+    if ((u8 *)((SfxPlayer *)e)->queue[0].obj == obj)
     {
       t = (u8 *)(((--((SfxPlayer *)so)->queueCount) * 0x1C) + (s32)so);
-      *((Sp3E *) (e + 0x530)) = *((Sp3E *) (t + 0x530));
+      ((SfxPlayer *)e)->queue[0] = ((SfxPlayer *)t)->queue[0];
       e = so;
       i = 0;
     }
@@ -1040,7 +1019,6 @@ void sfx_script_stop(u8 *arg0, s32 arg1) {
     }
 }
 
-extern u8 D_800A9F14_t[][0x18] __asm__("gSfxDefs+0x14");
 void sfx_scripts_update(SfxPlayer *own, s32 arg1) {
     u32 i;
     u32 j;
@@ -1057,7 +1035,7 @@ void sfx_scripts_update(SfxPlayer *own, s32 arg1) {
         for (j = 0; j < own->scripts[i].script->count; j++) {
             ev = own->scripts[i].script->events[j];
             if (ev.time == own->scripts[i].timer) {
-                if (D_800A9F14_t[ev.id][0] == 1) {
+                if (gSfxDefs[ev.id].loop == 1) {
                     own->scripts[i].done = 1;
                 }
                 if (own->scripts[i].pos.v[0] == -1.0f) {

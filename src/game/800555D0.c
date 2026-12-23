@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sfx.h"
 #include "ground_hit.h"
 #include "vec3f.h"
 #include "level_assets.h"
@@ -3506,7 +3507,7 @@ void music_update_ambient(void) {
     f32 one;
     s32 t;
 
-    if (((u8 *)&gSfxPlayer)[0x508] == 0) {
+    if (SCALAR(((SfxPlayer *)&gSfxPlayer)->ambientActive) == 0) {
         return;
     }
     if (gAmbientStarted == 0) {
