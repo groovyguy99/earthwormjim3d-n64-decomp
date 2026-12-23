@@ -2705,17 +2705,17 @@ s32 player_set_move_speed(f32 spd, f32 *pf) {
 
 #define PTU_BLEND(k)                                                                                                   \
     {                                                                                                                  \
-        (*(f32 *)(p + 0x2D4)) += ((*(f32 *)(p + 0x2C8)) * (*(f32 *)(p + 0x2A8)) - (*(f32 *)(p + 0x2D4))) * (k);                                            \
-        (*(f32 *)(p + 0x2DC)) += ((*(f32 *)(p + 0x2C8)) * (*(f32 *)(p + 0x2B0)) - (*(f32 *)(p + 0x2DC))) * (k);                                            \
+        p->vel.x += (p->speed * p->moveDir.x - p->vel.x) * (k);                                            \
+        p->vel.z += (p->speed * p->moveDir.z - p->vel.z) * (k);                                            \
     }
-s32 player_update_velocity(u8 *p) {
+s32 player_update_velocity(Player *p) {
     s32 st;
     u16 c8;
     f32 d;
     f32 lim;
     u8 fl;
 
-    fl = p[0x2F4];
+    fl = p->flags;
     if (fl & 1) {
         goto skip;
     }
@@ -2723,54 +2723,54 @@ s32 player_update_velocity(u8 *p) {
         goto skip;
     }
     {
-        st = *(s32 *)(p + 0x2F0);
+        st = p->state;
         if ((st != 0xD) & (st != 0x19)) {
-            if (*(s32 *)(p + 0x290) == 0) {
+            if (p->cameraRideTimer == 0) {
                 if ((st != 0x16) & (st != 0xE)) {
-                    (*(f32 *)(p + 0x2D8)) -= gTimeScale * 0.3f * 2.25f;
+                    p->vel.y -= gTimeScale * 0.3f * 2.25f;
                 } else {
-                    (*(f32 *)(p + 0x2D8)) -= gTimeScale * 0.3f * 2.25f * 0.4f;
+                    p->vel.y -= gTimeScale * 0.3f * 2.25f * 0.4f;
                 }
             }
-            lim = (*(f32 *)(p + 0x298));
+            lim = p->maxFallSpeed;
             if (0.0f < lim) {
-                if ((*(f32 *)(p + 0x2D8)) < -lim) {
-                    (*(f32 *)(p + 0x2D8)) = -lim;
+                if (p->vel.y < -lim) {
+                    p->vel.y = -lim;
                 }
             }
         }
     }
 skip:
-    if ((*(f32 *)(p + 0x2C8)) < (*(f32 *)(p + 0x2C0)) && p[0x328] == 0) {
-        (*(f32 *)(p + 0x2C8)) = (*(f32 *)(p + 0x2C8)) + ((*(f32 *)(p + 0x2C0)) - (*(f32 *)(p + 0x2C8))) * 0.3f;
+    if (p->speed < p->targetSpeed && p->airborne == 0) {
+        p->speed = p->speed + (p->targetSpeed - p->speed) * 0.3f;
     } else {
-        (*(f32 *)(p + 0x2C8)) = (*(f32 *)(p + 0x2C0));
+        p->speed = p->targetSpeed;
     }
-    if (*(s32 *)(p + 0x290) != 0) {
+    if (p->cameraRideTimer != 0) {
         PTU_BLEND(0.5f);
         return 1;
     }
-    if (*(s32 *)(p + 0x2F0) == 0xC) {
+    if (p->state == 0xC) {
         return 1;
     }
-    if (*(s32 *)(p + 0x2F0) == 0x15 && *(u16 *)(p + 0xCA) < 10) {
+    if (p->state == 0x15 && p->animFrame < 10) {
         return 1;
     }
-    if (*(s32 *)(p + 0x2F0) == 0x17) {
+    if (p->state == 0x17) {
         return 1;
     }
-    if (*(s32 *)(p + 0x2F0) == 0x19) {
+    if (p->state == 0x19) {
         PTU_BLEND(0.05f);
-    } else if ((c8 = *(u16 *)(p + 0xC8)) == 3) {
+    } else if ((c8 = p->anim) == 3) {
         PTU_BLEND(0.4f);
     } else if (c8 == 5) {
         PTU_BLEND(0.2f);
-    } else if (p[0x2F4] & 8) {
+    } else if (p->flags & 8) {
         if (c8 == 6) {
             PTU_BLEND(0.2f);
         } else {
-            (*(f32 *)(p + 0x2D4)) = 0.0f;
-            (*(f32 *)(p + 0x2DC)) = 0.0f;
+            p->vel.x = 0.0f;
+            p->vel.z = 0.0f;
         }
     } else if (c8 == 6) {
         PTU_BLEND(0.2f);

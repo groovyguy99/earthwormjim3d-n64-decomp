@@ -1193,7 +1193,7 @@ extern u16 sdl_g[] __asm__("gCollisionCellSize");
     }
 typedef struct { u8 b[0xD0]; } SdlO;
 typedef struct { s16 ob[6]; u8 cn[4]; } SdlVtx;
-#define SDL_V(i) ((*(SdlVtx **)(e + 0x18))[i])
+#define SDL_V(i) ((*(SdlVtx * *)&e->vtx)[i])
 #define SDL_ADD(c, v) if (SDL_V(k).cn[c] + v >= 0x100) { SDL_V(k).cn[c] = 0xFF; } else { SDL_V(k).cn[c] += v; }
 #define SDL_GRID (*(SdlC **)((u8 *)sdl_g + 0xA8))
 #define SDL_OBJS (*(u8 **)((u8 *)sdl_g - 8))
@@ -1205,7 +1205,7 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
     s32 x, z, x0, z0, x1, z1;
     f32 inv;
     SdlN *l;
-    u8 *e;
+    LevelObj *e;
     s32 cnt;
     u8 dup;
 
@@ -1233,14 +1233,14 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
         for (z = z0; z < z1; z++) {
             { register SdlC *g asm("$4"); g = SDL_GRID; g = &g[j + z * sdl_g[2]]; l = g->head; } for (; l != NULL; l = l->next) {
                 e = (u8 *)&((SdlO *)SDL_OBJS)[l->id]; asm("":"=m"(l->id));
-                if (*(u8 **)(e + 0xC) != NULL && (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 0x800)) {
+                if (*(u8 * *)&e->props != NULL && (*(u16 *)(*(u8 * *)&e->props + 4) & 0x800)) {
                     continue;
                 }
-                if (*(s16 *)(e + 0xB0) <= p[0] + rad && *(s16 *)(e + 0xB4) <= p[2] + rad &&
-                    *(s16 *)(e + 0xB2) <= p[1] + rad && p[0] - rad <= *(s16 *)(e + 0xB6) &&
-                    p[2] - rad <= *(s16 *)(e + 0xBA) && p[1] - rad <= *(s16 *)(e + 0xB8) &&
-                    (*(u16 **)(e + 0x1C) == NULL ||
-                     ((**(u16 **)(e + 0x1C) != 0x31) & (**(u16 **)(e + 0x1C) != 0x4E)))) {
+                if (e->worldMinX <= p[0] + rad && e->worldMinZ <= p[2] + rad &&
+                    e->worldMinY <= p[1] + rad && p[0] - rad <= e->worldMaxX &&
+                    p[2] - rad <= e->worldMaxZ && p[1] - rad <= e->worldMaxY &&
+                    (*(u16 * *)&e->script == NULL ||
+                     ((**(u16 * *)&e->script != 0x31) & (**(u16 * *)&e->script != 0x4E)))) {
                     for (i = 0; i < n; i++) {
                         if (ids[i] == l->id) {
                             i = n + 1;
@@ -1260,8 +1260,8 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
     rad *= rad;
     for (i = 0; i < n; i++) {
         e = (u8 *)&((SdlO *)SDL_OBJS)[ids[i]];
-        if ((*(u16 *)(e + 0xC8) & 1) && *(u8 **)(e + 0x18) != NULL) {
-            for (k = 0; k < (**(u16 **)(e + 8) & 0x3FF); k++) {
+        if ((e->flags & 1) && e->vtx != NULL) {
+            for (k = 0; k < (**(u16 * *)&e->model & 0x3FF); k++) {
                 dup = 0;
                 for (j = 0; j < cnt; j++) {
                     if (e == sdl_list[j].o && k == sdl_list[j].idx) {
@@ -1274,9 +1274,9 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
                     w.y = SDL_V(k).ob[1];
                     w.z = SDL_V(k).ob[2];
                     t = w;
-                    w.x = t.x * *(f32 *)(e + 0x70) + t.y * *(f32 *)(e + 0x80) + t.z * *(f32 *)(e + 0x90) + *(f32 *)(e + 0xA0);
-                    w.y = t.x * *(f32 *)(e + 0x74) + t.y * *(f32 *)(e + 0x84) + t.z * *(f32 *)(e + 0x94) + *(f32 *)(e + 0xA4);
-                    w.z = t.x * *(f32 *)(e + 0x78) + t.y * *(f32 *)(e + 0x88) + t.z * *(f32 *)(e + 0x98) + *(f32 *)(e + 0xA8);
+                    w.x = t.x * e->mtx[0][0] + t.y * e->mtx[1][0] + t.z * e->mtx[2][0] + e->mtx[3][0];
+                    w.y = t.x * e->mtx[0][1] + t.y * e->mtx[1][1] + t.z * e->mtx[2][1] + e->mtx[3][1];
+                    w.z = t.x * e->mtx[0][2] + t.y * e->mtx[1][2] + t.z * e->mtx[2][2] + e->mtx[3][2];
                     if ((w.x - p[0]) * (w.x - p[0]) + (w.y - p[1]) * (w.y - p[1]) + (w.z - p[2]) * (w.z - p[2]) <= rad) {
                         sdl_list[gLitVtxCount].o = e;
                         sdl_list[gLitVtxCount].idx = k;
@@ -1818,9 +1818,9 @@ typedef struct {
 } LmbV;
 #define fabs __builtin_fabs
 #define LMB_MAX(a, b) ((a) < (b) ? (b) : (a))
-#define LMBS(o) (*(s16 *)(obj + (o)))
+#define LMBS(o) (*(s16 *)((u8 *)obj + (o)))
 void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
-    u8 *obj = obj_;
+    LevelObj *obj = (LevelObj *)obj_;
     s32 mtx = (s32)mtx_;
     s16 v[3];
     f32 p[3];
@@ -1841,7 +1841,7 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     f32 t;
     s32 pad[2];
 
-#define LMM (*(u8 **)(obj + 4))
+#define LMM (*(u8 * *)&obj->drawMtx)
     { u32 z; z = (*(u32 *)(LMM + 0x38) >> 16) > 0xFFF3;  hm = 0xFFFF0000; if (z) {
         *(u32 *)(LMM + 0x38) &= 0xFFFF;
         *(s32 *)(LMM + 0x18) += 0x10000;
@@ -1855,12 +1855,12 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
         *(u32 *)(LMM + 0x3C) &= 0xFFFF;
         *(s32 *)(LMM + 0x1C) += 0x10000;
     }
-    g = *(u8 **)(obj + 8);
+    g = obj->model;
     for (i = 0; i < (*(u16 *)g & 0x3FF); i++) {
         mtx_mul_vec3s(v, mtx, *(s32 *)(g + 0xC) + i * 0x10);
         if (i == 0) {
-            *(LmbV *)(obj + 0xB0) = *(LmbV *)v;
-            *(LmbV *)(obj + 0xB6) = *(LmbV *)v;
+            *(LmbV *)&obj->worldMinX = *(LmbV *)v;
+            *(LmbV *)&obj->worldMaxX = *(LmbV *)v;
         } else {
             if (v[0] < LMBS(0xB0)) {
                 LMBS(0xB0) = v[0];
@@ -1882,20 +1882,20 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
             }
         }
     }
-    p[0] = mtx_get_elem_f(*(u8 **)(obj + 4), 0);
-    p[1] = mtx_get_elem_f(*(u8 **)(obj + 4), 1);
-    p[2] = mtx_get_elem_f(*(u8 **)(obj + 4), 2);
+    p[0] = mtx_get_elem_f(*(u8 * *)&obj->drawMtx, 0);
+    p[1] = mtx_get_elem_f(*(u8 * *)&obj->drawMtx, 1);
+    p[2] = mtx_get_elem_f(*(u8 * *)&obj->drawMtx, 2);
     { f32 l2 = sqrtf(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); asm("":"=f"(l2):"0"(l2)); len = l2; }
     if (len == 0.0f) {
         len = 1.0f;
     }
-    *(f32 *)(obj + 0x20) = len;
-    if (*(u8 **)(obj + 0x10) != NULL) {
-        mtx_mul_vec3(p, obj + 0x70, *(u8 **)(obj + 0x10) + 0xBC);
+    obj->scale = len;
+    if (*(u8 * *)&obj->mover != NULL) {
+        mtx_mul_vec3(p, (u8 *)obj + 0x70, *(u8 * *)&obj->mover + 0xBC);
     } else {
-        p[0] = *(f32 *)(obj + 0xA0);
-        p[1] = *(f32 *)(obj + 0xA4);
-        p[2] = *(f32 *)(obj + 0xA8);
+        p[0] = obj->mtx[3][0];
+        p[1] = obj->mtx[3][1];
+        p[2] = obj->mtx[3][2];
     }
     { f32 d1; d1 = fabs(LMBS(0xB0) - p[0]);
     if (d1 < fabs(LMBS(0xB6) - p[0])) {
@@ -1905,15 +1905,15 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     if (dz < fabs(LMBS(0xBA) - p[2])) {
         dz = fabs(LMBS(0xBA) - p[2]);
     }
-    *(f32 *)(obj + 0x24) = __builtin_fsqrt(d1 * d1 + dz * dz); }
-    if (*(u8 **)(obj + 0x10) != NULL) {
-        { u8 *q = *(u8 **)(obj + 0x10); n = q[0xCD]; asm("":"=r"(n):"0"(n)); any = 0; for (i = 0; i < n; i++) { asm("":"=r"(par):"0"(q)); 
+    obj->unk24 = __builtin_fsqrt(d1 * d1 + dz * dz); }
+    if (*(u8 * *)&obj->mover != NULL) {
+        { u8 *q = *(u8 * *)&obj->mover; n = q[0xCD]; asm("":"=r"(n):"0"(n)); any = 0; for (i = 0; i < n; i++) { asm("":"=r"(par):"0"(q)); 
             if (*(f32 *)(*(u8 **)(par + 0x98) + i * 0x38 + 0x14) != 0.0f) {
                 any = 1;
                 i = par[0xCD];
             }
         } }
-        if (*(u8 **)(obj + 0x10) != NULL) if (any) {
+        if (*(u8 * *)&obj->mover != NULL) if (any) {
             dx = LMB_MAX(fabs(p[0] - LMBS(0xB0)), fabs(p[0] - LMBS(0xB6)));
             dy = LMB_MAX(fabs(p[1] - LMBS(0xB2)), fabs(p[1] - LMBS(0xB8)));
             dz = LMB_MAX(fabs(p[2] - LMBS(0xB4)), fabs(p[2] - LMBS(0xBA)));

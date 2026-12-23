@@ -577,27 +577,27 @@ void camera_build_view(s32 arg0, f32 *in, Player *c) {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-static inline void camera_set_basis(u8 *cam) {
+static inline void camera_set_basis(Camera *cam) {
     Vec3f side;
     Vec3f up;
     Vec3f v;
 
-    v = *(Vec3f *)(cam + 0x1F0);
+    v = cam->dir;
     ((f32 (*)(Vec3f *))vec3_normalize)(&v);
-    (*(f32 *)(cam + 0x150)) = -v.x;
-    (*(f32 *)(cam + 0x160)) = -v.y;
-    (*(f32 *)(cam + 0x170)) = -v.z;
+    cam->rotMtx[0][2] = -v.x;
+    cam->rotMtx[1][2] = -v.y;
+    cam->rotMtx[2][2] = -v.z;
     side.y = 0.0f;
     side.x = v.z;
     side.z = -v.x;
     ((f32 (*)(Vec3f *))vec3_normalize)(&side);
-    (*(f32 *)(cam + 0x148)) = -side.x;
-    (*(f32 *)(cam + 0x158)) = -side.y;
-    (*(f32 *)(cam + 0x168)) = -side.z;
+    cam->rotMtx[0][0] = -side.x;
+    cam->rotMtx[1][0] = -side.y;
+    cam->rotMtx[2][0] = -side.z;
     ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&up, &side, &v);
-    (*(f32 *)(cam + 0x14C)) = -up.x;
-    (*(f32 *)(cam + 0x15C)) = -up.y;
-    (*(f32 *)(cam + 0x16C)) = -up.z;
+    cam->rotMtx[0][1] = -up.x;
+    cam->rotMtx[1][1] = -up.y;
+    cam->rotMtx[2][1] = -up.z;
 }
 void camera_compute_lookat(Camera *cam, f32 *in, Player *p) {
     Vec3f pos;

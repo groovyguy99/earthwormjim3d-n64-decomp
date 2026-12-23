@@ -416,7 +416,7 @@ static inline f32 wds_py(f32 *m, f32 x, f32 y, f32 z) {
     }
     return r;
 }
-u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
+u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *c, f32 x, f32 z)
 {
   f32 cx;
   f32 cz;
@@ -449,7 +449,7 @@ u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
   }
   else
   {
-    f32 t = *((f32 *) (c + 0x160));
+    f32 t = *((f32 *) ((u8 *)c + 0x160));
     if (0.707f < t)
     {
       return 1;
@@ -459,38 +459,38 @@ u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
       return 1;
     }
   }
-  ss = (*((f32 *) (o + 0x24))); hf = 0.5f; ox = x * ss;
-  cx = (((f32) ((*((s16 *) (o + 0xB0))) + (*((s16 *) (o + 0xB6))))) * hf) + ox;
-  yc = ((((f32) ((*((s16 *) (o + 0xB2))) + (*((s16 *) (o + 0xB8))))) * hf) + ({ lb = *(s16 *)(o + 0xBA);  oz = z * ss; asm(""::"r"(lb),"f"(oz):"$f2"); t = *(f32 *)(c + 0x13C); t; })) * (*((f32 *) (c + 0x160)));
-  cz = (((f32) ((*((s16 *) (o + 0xB4))) + (lb))) * hf) + oz;
-  a = (cx - ox) + *(f32 *)(c + 0x138);
-  g = yc + a * ({ kx = *(f32 *)(c + 0x150); kx; });
-  h = (cz - oz) + ({ pz = *(f32 *)(c + 0x140); pz; }); h *= *(f32 *)(c + 0x170);
+  ss = (*((f32 *) ((u8 *)o + 0x24))); hf = 0.5f; ox = x * ss;
+  cx = (((f32) ((*((s16 *) ((u8 *)o + 0xB0))) + (*((s16 *) ((u8 *)o + 0xB6))))) * hf) + ox;
+  yc = ((((f32) ((*((s16 *) ((u8 *)o + 0xB2))) + (*((s16 *) ((u8 *)o + 0xB8))))) * hf) + ({ lb = o->worldMaxZ;  oz = z * ss; asm(""::"r"(lb),"f"(oz):"$f2"); t = c->posMtx[3][1]; t; })) * (*((f32 *) ((u8 *)c + 0x160)));
+  cz = (((f32) ((*((s16 *) ((u8 *)o + 0xB4))) + (lb))) * hf) + oz;
+  a = (cx - ox) + c->posMtx[3][0];
+  g = yc + a * ({ kx = c->rotMtx[0][2]; kx; });
+  h = (cz - oz) + ({ pz = c->posMtx[3][2]; pz; }); h *= c->rotMtx[2][2];
   h = g + h;
   if (((f32) gFarDistance) < h)
   {
     return 0;
   }
-  g = cx + ox; a = g + *(f32 *)(c + 0x138);
-  g = a * *(f32 *)(c + 0x150); h = cz + oz; h += *(f32 *)(c + 0x140); h *= *(f32 *)(c + 0x170); g = yc + g;
+  g = cx + ox; a = g + c->posMtx[3][0];
+  g = a * c->rotMtx[0][2]; h = cz + oz; h += c->posMtx[3][2]; h *= c->rotMtx[2][2]; g = yc + g;
   g = g + h;
   if (g < 0.0f)
   {
     return 0;
   }
-  if ((wds_px(m, (cx + oz) + ox, *((s16 *) (o + 0xB2)), (cz - ox) + oz) < (-1.0f)) && (wds_px(m, (cx + oz) + ox, *((s16 *) (o + 0xB8)), (cz - ox) + oz) < (-1.0f)))
+  if ((wds_px(m, (cx + oz) + ox, *((s16 *) ((u8 *)o + 0xB2)), (cz - ox) + oz) < (-1.0f)) && (wds_px(m, (cx + oz) + ox, *((s16 *) ((u8 *)o + 0xB8)), (cz - ox) + oz) < (-1.0f)))
   {
     return 0;
   }
-  if ((wds_px(m, (cx - oz) + ox, *((s16 *) (o + 0xB2)), (cz + ox) + oz) > 1.0f) && (wds_px(m, (cx - oz) + ox, *((s16 *) (o + 0xB8)), (cz + ox) + oz) > 1.0f))
+  if ((wds_px(m, (cx - oz) + ox, *((s16 *) ((u8 *)o + 0xB2)), (cz + ox) + oz) > 1.0f) && (wds_px(m, (cx - oz) + ox, *((s16 *) ((u8 *)o + 0xB8)), (cz + ox) + oz) > 1.0f))
   {
     return 0;
   }
-  if ((wds_py(m, (cx - ox) - ox, *((s16 *) (o + 0xB2)), (cz - oz) - oz) > 1.0f) && (wds_py(m, cx, *((s16 *) (o + 0xB2)), cz) > 1.0f))
+  if ((wds_py(m, (cx - ox) - ox, *((s16 *) ((u8 *)o + 0xB2)), (cz - oz) - oz) > 1.0f) && (wds_py(m, cx, *((s16 *) ((u8 *)o + 0xB2)), cz) > 1.0f))
   {
     return 0;
   }
-  if ((wds_py(m, cx, *((s16 *) (o + 0xB8)), cz) < (-1.0f)) && (wds_py(m, (cx - ox) - ox, *((s16 *) (o + 0xB8)), (cz - oz) - oz) < (-1.0f)))
+  if ((wds_py(m, cx, *((s16 *) ((u8 *)o + 0xB8)), cz) < (-1.0f)) && (wds_py(m, (cx - ox) - ox, *((s16 *) ((u8 *)o + 0xB8)), (cz - oz) - oz) < (-1.0f)))
   {
     return 0;
   }
@@ -1022,7 +1022,7 @@ void obj_place_shadow(u8 *obj, f32 x, f32 y, f32 z);
 void asset_stream_update();
 u8 char_is_on_screen(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
 s32 obj_anim_check_state();
-u8 obj_is_on_screen(f32 *m, u8 *o, u8 *cam, f32 dx, f32 dz);
+u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *cam, f32 dx, f32 dz);
 void debug_printf();
 void levobj_run_on_draw();
 void bossfight_draw_items();

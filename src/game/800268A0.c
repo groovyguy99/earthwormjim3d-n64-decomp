@@ -2167,36 +2167,36 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
 #define CTT_BUILD(M)                                                                                                   \
     memset(M, 0, 0x40);                                                                                                \
     {                                                                                                                  \
-        f32 q = *(f32 *)(o + 0x20);                                                                                    \
+        f32 q = o->scale;                                                                                    \
         s = 1.0f / (q * q);                                                                                            \
     }                                                                                                                  \
-    (M)[0] = *(f32 *)(o + 0x70) * s;                                                                                   \
-    (M)[4] = *(f32 *)(o + 0x74) * s;                                                                                   \
-    (M)[8] = *(f32 *)(o + 0x78) * s;                                                                                   \
-    (M)[1] = *(f32 *)(o + 0x80) * s;                                                                                   \
-    (M)[5] = *(f32 *)(o + 0x84) * s;                                                                                   \
-    (M)[9] = *(f32 *)(o + 0x88) * s;                                                                                   \
-    (M)[2] = *(f32 *)(o + 0x90) * s;                                                                                   \
-    (M)[6] = *(f32 *)(o + 0x94) * s;                                                                                   \
-    (M)[10] = *(f32 *)(o + 0x98) * s;                                                                                  \
+    (M)[0] = o->mtx[0][0] * s;                                                                                   \
+    (M)[4] = o->mtx[0][1] * s;                                                                                   \
+    (M)[8] = o->mtx[0][2] * s;                                                                                   \
+    (M)[1] = o->mtx[1][0] * s;                                                                                   \
+    (M)[5] = o->mtx[1][1] * s;                                                                                   \
+    (M)[9] = o->mtx[1][2] * s;                                                                                   \
+    (M)[2] = o->mtx[2][0] * s;                                                                                   \
+    (M)[6] = o->mtx[2][1] * s;                                                                                   \
+    (M)[10] = o->mtx[2][2] * s;                                                                                  \
     (M)[15] = 1.0f;
-void collision_world_to_obj(u8 *o, f32 *m, BossFight *out, f32 x, f32 y, f32 z) {
+void collision_world_to_obj(LevelObj *o, f32 *m, BossFight *out, f32 x, f32 y, f32 z) {
     f32 t[16];
     f32 s;
 
     if (m == NULL) {
         CTT_BUILD(t);
-        *(f32 *)&out->player = x - *(f32 *)(o + 0xA0);
-        *(f32 *)&out->boss = y - *(f32 *)(o + 0xA4);
-        *(f32 *)&out->itemCount = z - *(f32 *)(o + 0xA8);
+        *(f32 *)&out->player = x - o->mtx[3][0];
+        *(f32 *)&out->boss = y - o->mtx[3][1];
+        *(f32 *)&out->itemCount = z - o->mtx[3][2];
         mtx_mul_vec3(out, t, out);
     } else {
         if (m[15] == 0.0f) {
             CTT_BUILD(m);
         }
-        *(f32 *)&out->player = x - *(f32 *)(o + 0xA0);
-        *(f32 *)&out->boss = y - *(f32 *)(o + 0xA4);
-        *(f32 *)&out->itemCount = z - *(f32 *)(o + 0xA8);
+        *(f32 *)&out->player = x - o->mtx[3][0];
+        *(f32 *)&out->boss = y - o->mtx[3][1];
+        *(f32 *)&out->itemCount = z - o->mtx[3][2];
         mtx_mul_vec3(out, m, out);
     }
 }
