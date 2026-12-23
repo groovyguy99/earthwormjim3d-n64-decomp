@@ -135,7 +135,7 @@ void idle_thread_main(s32 arg0);                                                
 void game_thread_main(s32 arg0);                                                /* static */
 void player_state_clear();                                                      /* static */
 void level_start();                                                             /* static */
-extern s32 D_80000300;
+extern s32 osTvType;
 extern M2C_UNK D_8000031C;
 extern s32 D_80000320;
 extern s32 D_80000324;
@@ -152,7 +152,7 @@ extern M2C_UNK D_800A700C;
 extern M2C_UNK D_800A7014;
 extern char *D_800A7018[];
 extern M2C_UNK D_800A701C;
-extern s16 D_800A87E8;
+extern s16 gSkyLayerCount;
 extern s16 D_800A87EA;
 extern M2C_UNK D_800A8A00;
 extern s32 D_800A8A04;
@@ -235,7 +235,7 @@ extern s32 gNextLevel;
 extern M2C_UNK gDeathTimer;
 extern u8 gDeathFlag;
 extern u8 D_800E03FF;
-extern M2C_UNK D_800E0540;
+extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK D_800E0D64;
 extern s8 D_800E0D70;
 extern M2C_UNK D_800E1A98;
@@ -274,7 +274,7 @@ extern f32 D_800EA080;
 extern f32 D_800EA084;
 extern s32 D_800EA244;
 extern M2C_UNK D_80100758;
-extern s32 D_803B4FAC;
+extern s32 gAnimBuffer;
 extern s32 D_803B5000;
 extern M2C_UNK debug_set_speed;
 extern M2C_UNK debug_stop_sound;
@@ -304,7 +304,7 @@ void boot_main(void) {
 }
 
 inline void gfx_clear_framebuffer(void) {
-    if (D_80000300 == 0) {
+    if (osTvType == 0) {
         memset(gFramebuffers, 0, gScreenWidth * (gScreenHeight << 2));
         if (D_800AF146 != 0) {
             D_800AFFE0 = D_800DFE48;
@@ -323,8 +323,8 @@ inline void gfx_clear_framebuffer(void) {
 void vi_set_mode(void) {
     s32 m;
 
-    D_800AF140 = (u32)(D_80000300 - 1) < 2;
-    switch (D_80000300) {
+    D_800AF140 = (u32)(osTvType - 1) < 2;
+    switch (osTvType) {
         case 0:
             if (D_800AF146 != 0) {
                 osViSetMode(&D_800AFFB0);
@@ -593,7 +593,7 @@ s32 level_load(s32 lv) {
     }
     D_800E9EEC = 0;
     heap_snapshot();
-    D_803B4FAC = heap_reserve_aligned(0xEA60);
+    gAnimBuffer = heap_reserve_aligned(0xEA60);
     heap_print_usage("Character scratch         :");
     heap_snapshot();
     if (lv != 0x14) {
@@ -635,7 +635,7 @@ s32 level_load(s32 lv) {
     level_geo_init(gCurLevel);
     heap_print_stats();
     sp = ((void *(*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
-    D_800A87E8 = 0;
+    gSkyLayerCount = 0;
     D_800A87EA = 0;
     pp = LLP;
     ll = LLL;
@@ -953,11 +953,11 @@ typedef struct {
 } SciBlk;
 void sched_init(void) {
     osCreateMesgQueue(&D_800E9A00, &D_800E1A98, 1);
-    osCreateMesgQueue(&D_800E0540, &D_800E99F8, 1);
+    osCreateMesgQueue(&gPiDmaQueue, &D_800E99F8, 1);
     osCreateMesgQueue(&D_800E0240, &D_800DFE4C, 0xC8);
     *(SciBlk *)&D_800E97C0 = *(SciBlk *)&D_800AF170;
     if (D_800AF146 != 0) {
-        switch (D_80000300) {
+        switch (osTvType) {
             case 0:
                 ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x16, 1);
                 break;
@@ -969,7 +969,7 @@ void sched_init(void) {
                 break;
         }
     } else {
-        switch (D_80000300) {
+        switch (osTvType) {
             case 0:
                 ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x10, 1);
                 break;
@@ -1000,7 +1000,7 @@ typedef struct { u8 a; u8 pad[11]; s32 c; } GtmSt;
             D_800AFE14 = D_800DFE48; \
             D_800AFE10 = D_800E9938; \
         }
-#define GCLR(c) { register s32 ca asm("$2"); register s32 cb asm("$3"); ca = (c)[1]; cb = D_80000300; ca = ca + 1; (c)[1] = ca; if (cb == 0) { asm("":"=r"(cb)); GFILL() } }
+#define GCLR(c) { register s32 ca asm("$2"); register s32 cb asm("$3"); ca = (c)[1]; cb = osTvType; ca = ca + 1; (c)[1] = ca; if (cb == 0) { asm("":"=r"(cb)); GFILL() } }
 #define GSWAP(c, d) (c)[0]++; if (!((d) & 0xFF)) GCLR(c)
 void game_thread_main(s32 arg) {
     s16 *msg;
@@ -1121,7 +1121,7 @@ restart:
                     frame_timer_end();
                     gfx_reset_model_mtx();
                     if (((u8 *)&D_800AF1B0)[1] != 0) {
-                        register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = D_80000300; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
+                        register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = osTvType; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
                     } else {
                         if (((u8 *)&D_800D9C7C)[0] != 0 || D_800E951C != 0) {
                             input_update(&gControllerState);

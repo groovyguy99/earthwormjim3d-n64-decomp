@@ -62,7 +62,7 @@ u64 __udivdi3(s32, u32, u64, u32);        /* extern */
 f32 __floatdisf(u64, u32, s32);           /* extern */
 void rumble_load_pattern();
 extern M2C_UNK D_64FB90;
-extern s32 D_80000300;
+extern s32 osTvType;
 typedef struct {
     u64 t[20];
     s32 tag[20];
@@ -77,7 +77,7 @@ typedef struct {
     u8 pad[6];
     FTFrame f[2];
 } FTState;
-extern FTState D_800AEEE0;
+extern FTState gFrameTimer;
 extern M2C_UNK D_800AEF88;
 extern M2C_UNK D_800AEFD8;
 extern M2C_UNK D_800AEFE0;
@@ -125,7 +125,7 @@ extern u8 gReplayPad;
 extern u8 gContPadsReplay;
 extern M2C_UNK D_800C67F0;
 extern s32 D_800C6808;
-extern f32 D_800D2790;
+extern f32 gStickMagnitude;
 extern M2C_UNK gSfxPlayer;
 extern s32 D_800D3FA0;
 extern u32 D_800D3FA4;
@@ -135,7 +135,7 @@ extern M2C_UNK *D_800D3FB0;
 extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
 extern M2C_UNK gSiMesgQueue;
-extern M2C_UNK D_800D6208;
+extern M2C_UNK gPiDmaIoMesg;
 extern u8 D_800D9C7C;
 extern M2C_UNK D_800DFAEC;
 extern u8 D_800E022D;
@@ -144,7 +144,7 @@ extern f32 D_800E03D8;
 extern f32 D_800E03DC;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
-extern M2C_UNK D_800E0540;
+extern M2C_UNK gPiDmaQueue;
 extern s32 gReplayData;
 extern u8 D_800E951C;
 extern s32 D_800E9520;
@@ -292,10 +292,10 @@ inline void prof_print_all(void) {
 }
 
 inline void frame_timer_begin(void) {
-    if (D_800AEEE0.f[D_800AEEE0.cur].active == 0) {
-        D_800AEEE0.f[D_800AEEE0.cur].active = 1;
-        D_800AEEE0.f[D_800AEEE0.cur].n = 0;
-        D_800AEEE0.f[D_800AEEE0.cur].start = osGetTime();
+    if (gFrameTimer.f[gFrameTimer.cur].active == 0) {
+        gFrameTimer.f[gFrameTimer.cur].active = 1;
+        gFrameTimer.f[gFrameTimer.cur].n = 0;
+        gFrameTimer.f[gFrameTimer.cur].start = osGetTime();
     }
 }
 
@@ -303,17 +303,17 @@ void frame_timer_mark(s32 tag) {
     u16 i;
     u16 n;
     u64 now;
-    if (D_800AEEE0.f[D_800AEEE0.cur].n != 20) {
-        D_800AEEE0.f[D_800AEEE0.cur].tag[D_800AEEE0.f[D_800AEEE0.cur].n] = tag;
+    if (gFrameTimer.f[gFrameTimer.cur].n != 20) {
+        gFrameTimer.f[gFrameTimer.cur].tag[gFrameTimer.f[gFrameTimer.cur].n] = tag;
         now = osGetTime();
-        i = D_800AEEE0.cur;
-        n = D_800AEEE0.f[i].n++;
-        D_800AEEE0.f[i].t[n] = ((now - D_800AEEE0.f[D_800AEEE0.cur].start) * 64) / 3000;
+        i = gFrameTimer.cur;
+        n = gFrameTimer.f[i].n++;
+        gFrameTimer.f[i].t[n] = ((now - gFrameTimer.f[gFrameTimer.cur].start) * 64) / 3000;
     }
 }
 
 inline void frame_timer_swap(void) {
-    u16 *p = (u16 *)&D_800AEEE0;
+    u16 *p = (u16 *)&gFrameTimer;
     *((u8 *)&D_800AEFE8 + *p * 0x108) = 0;
     *p = 1 - *p;
 }
@@ -338,7 +338,7 @@ void frame_timer_draw(Gfx **gp) {
     alt = 1;
     if (D_800AF15B != 0) {
         g = *gp;
-        b = 1 - D_800AEEE0.cur;
+        b = 1 - gFrameTimer.cur;
         FTD_W(g++, 0xE7000000, 0);
         FTD_W(g++, 0xFCFFFFFF, 0xFFFDFAFD);
         FTD_W(g++, 0xFA000000, 0xB0B0B080);
@@ -348,19 +348,19 @@ void frame_timer_draw(Gfx **gp) {
         FTD_W(g++, 0xFA000000, 0x80);
         FTD_W(g++, 0xF648830C, 0x000782E4);
         buf = b;
-        if (D_800AEEE0.f[buf].n == 0 || D_800AEEE0.f[buf].active == 1) {
+        if (gFrameTimer.f[buf].n == 0 || gFrameTimer.f[buf].active == 1) {
             *gp = g;
             return;
         }
         prev = 40;
         last = 40;
-        for (i = 0; i < D_800AEEE0.f[buf].n; i++) {
-            c = D_800AEEE0.f[buf].tag[i];
+        for (i = 0; i < gFrameTimer.f[buf].n; i++) {
+            c = gFrameTimer.f[buf].tag[i];
             FTD_W(g++, 0xFA000000, ((c >> 16) << 24) | (((c >> 8) & 0xFF) << 16) | ((c & 0xFF) << 8) | 0x80);
-            if (D_80000300 == 0) {
-                x = D_800AEEE0.f[buf].t[i] / 250;
+            if (osTvType == 0) {
+                x = gFrameTimer.f[buf].t[i] / 250;
             } else {
-                x = (D_800AEEE0.f[buf].t[i] * 80) / 16666;
+                x = (gFrameTimer.f[buf].t[i] * 80) / 16666;
             }
             switch (c >> 24) {
                 case 0:
@@ -759,9 +759,9 @@ void rumble_load_pattern(id) u16 id;
     rom &= ~0xF;
     off -= rom;
     ((void (*)(void *, s32))osInvalDCache)((void *)buf, 0x410);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, (void *)buf, 0x410,
-                                                                        &D_800E0540);
-    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, rom, (void *)buf, 0x410,
+                                                                        &gPiDmaQueue);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, 0, 1);
     gReplayData = buf + off;
     *((s16 *)(((u8 *)gPlayer) + 0x32C)) = 0;
 }
@@ -983,7 +983,7 @@ void input_update(u8 *a) {
     if (((u8 *)gCurLevel)[0x258] != 0) {
         D_800AF130++;
     }
-    if (D_800D9C7C != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || D_800D2790 != 0.0f || PL[0x32A] == 2) {
+    if (D_800D9C7C != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
         D_800AF130 = 0;
     }
     fl = 0;
@@ -1000,7 +1000,7 @@ void input_update(u8 *a) {
         v.x = -D_800E9B98;
         v.y = 0.0f;
         v.z = -D_800E9BB8;
-        D_800D2790 = 0.0f;
+        gStickMagnitude = 0.0f;
         PCAM(v, PL);
         return;
     }
@@ -1079,19 +1079,19 @@ void input_update(u8 *a) {
         }
         m = m < 0.8f ? m : m < 0.9f ? m * 1.1f : m * 1.2f;
         if (PLW(0x2F0) != 0xC) {
-            D_800D2790 = m;
+            gStickMagnitude = m;
             PCAM(v, PL);
         } else {
             PCAM(PV3(0x430), PL);
-            D_800D2790 = 0.0f;
+            gStickMagnitude = 0.0f;
         }
     } else {
         if (gLevelExitTimer >= 0x15 || gLevelExitKind == 0) {
             f32 t = PF(0x2C0);
-            D_800D2790 = 0.64f;
+            gStickMagnitude = 0.64f;
             PF(0x2C8) = t;
         } else {
-            D_800D2790 = 0.0f;
+            gStickMagnitude = 0.0f;
         }
         PCAM(*(IuV *)&D_800E03D4, PL);
     }
@@ -1114,7 +1114,7 @@ void input_update(u8 *a) {
         }
         if ((*(u32 *)(a + 0x14) & 0x4000) && (PLW(0x2F0) != 0x10 & PLW(0x2F0) != 0x18)) {
             if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0 || *(u16 *)(PL + 0xC8) == 1) {
-                if (D_800D2790 > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
+                if (gStickMagnitude > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
                     PV3(0x308) = PV3(0x2A8);
                     k = PLW(0x320);
                     if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && FABS(*(f32 *)(PL + 0x20)) < 0.5)) {
@@ -1129,7 +1129,7 @@ void input_update(u8 *a) {
                 player_start_double_jump(PL);
             }
         }
-        if (PLW(0x2F0) == 0x11 && D_800D2790 > 0.95f) {
+        if (PLW(0x2F0) == 0x11 && gStickMagnitude > 0.95f) {
             player_bounce_input(PL, v.x, v.z);
         }
         if (PLW(0x2F0) == 0x14) {

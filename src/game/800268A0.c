@@ -81,7 +81,7 @@ void player_fire_weapon();                                                      
 f32 collision_test_sphere(f32, f32, f32 *, u8 *);
 u8 collision_ray_cast(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern u16 D_800A6E30;
-extern u8 D_800A6E40;
+extern u8 gCollisionReverse;
 extern u16 D_800A6E42;
 extern M2C_UNK D_800A6E44;
 extern M2C_UNK D_800A6E48;
@@ -113,7 +113,7 @@ extern s16 gNextLevelEntry;
 extern s32 D_800E0534;
 extern M2C_UNK D_800E9B50;
 extern M2C_UNK D_800E9B90;
-extern M2C_UNK D_800E9BD0;
+extern M2C_UNK gCameraMatrix;
 extern f32 D_800E9C18;
 extern f32 D_800E9C38;
 extern void *D_800E9C90;
@@ -122,9 +122,9 @@ extern f32 D_800E9CAC;
 extern s32 D_800E9D9C;
 extern u16 D_800E9DA4;
 extern u16 D_800E9DA6;
-extern u16 D_800E9DA8;
-extern u16 D_800E9DAA;
-extern s32 D_800E9E4C;
+extern u16 gCollisionGridWidth;
+extern u16 gCollisionGridDepth;
+extern s32 gCollisionCells;
 extern s32 D_800E9E98;
 extern M2C_UNK D_800E9F04;
 
@@ -232,19 +232,19 @@ void player_status_update(void) {
             PSU_SFX(&gSfxPlayer, 0xEA, 0x7F, 0x64, gPlayer, 1);
             switch (*(u16 *)(PSU_C + 0xE76) / 40) {
             case 0:
-                sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 1:
-                sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 2:
-                sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 3:
-                sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 4:
-                sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             }
         }
@@ -1223,13 +1223,13 @@ typedef struct {
     u8 len;
     u8 p2[22];
 } PStateDefI;
-extern PStateDefI D_800BCDF0[];
+extern PStateDefI gPlayerStateAnims[];
 
 inline void player_anim_idle_random(PlayerIR *p, u8 **pp) {
     if (p->state != 0x24 || (*(s32 *)((u8 *)gCurLevel + 0x250) & 1)) {
         p->timer++;
     }
-    if (p->timer >= D_800BCDF0[p->state].len) {
+    if (p->timer >= gPlayerStateAnims[p->state].len) {
         if (((s32 (*)(void))rand_byte)() & 0xF) {
             p->state = 0x11;
         } else {
@@ -1431,16 +1431,16 @@ void player_update(u8 *pl, u8 *in) {
             if (!(PRB() & 3)) {
                 switch (PRB() & 3) {
                     case 0:
-                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                     case 1:
-                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                     case 2:
-                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                     case 3:
-                        sfx_play_at(&gSfxPlayer, 0x9B, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                        sfx_play_at(&gSfxPlayer, 0x9B, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                 }
             }
@@ -1827,7 +1827,7 @@ s32 player_init(u8 **obj, u8 init)
     v[0] = *((f32 *) ((*obj) + 0x70));
     v[1] = *((f32 *) ((*obj) + 0x74));
     v[2] = *((f32 *) ((*obj) + 0x78));
-    sfx_play_3d(&gSfxPlayer, 0x1B3, 0x7F, 0x82, &D_800E9BD0, v, *obj, 2);
+    sfx_play_3d(&gSfxPlayer, 0x1B3, 0x7F, 0x82, &gCameraMatrix, v, *obj, 2);
   }
   *((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)) = obj;
   *((PiV *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE18)) = *((PiV *) ((*obj) + 0x70));
@@ -1943,22 +1943,22 @@ u8 player_hurt(s32 who) {
         player_collect_item(gPlayer, -*(u16 *)(*(u8 **)(*(u8 **)PH_W + 0xB8) + 0x22));
         switch ((u8)(((u8 (*)(void))rand_byte)() % 6)) {
             case 0:
-                sfx_play_at(&gSfxPlayer, 0x87, 0x7F, 100, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x87, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 1:
-                sfx_play_at(&gSfxPlayer, 0xB0, 0x7F, 100, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xB0, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 2:
-                sfx_play_at(&gSfxPlayer, 0x88, 0x7F, 100, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x88, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 3:
-                sfx_play_at(&gSfxPlayer, 0xC7, 0x7F, 100, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xC7, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 4:
-                sfx_play_at(&gSfxPlayer, 0xB1, 0x7F, 100, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xB1, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 5:
-                sfx_play_at(&gSfxPlayer, 0x81, 0x7F, 100, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x81, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
         }
         *(s32 *)(PH_PL + 0x318) = 0;
@@ -2015,13 +2015,13 @@ f32 collision_add(f32 x, f32 z) {
     inv = 1.0f / (f32)(D_800E9DA4 * D_800E9DA6);
     gx = x * inv;
     gz = z * inv;
-    if (gx < 0 || gx >= D_800E9DA8 || gz < 0 || gz >= D_800E9DAA) {
+    if (gx < 0 || gx >= gCollisionGridWidth || gz < 0 || gz >= gCollisionGridDepth) {
         return -10000.0f;
     }
     n = 0;
     {
-        CadC *c = (CadC *)D_800E9E4C;
-        c += gx + gz * D_800E9DA8;
+        CadC *c = (CadC *)gCollisionCells;
+        c += gx + gz * gCollisionGridWidth;
         l = c->head;
     }
     for (; l != NULL; l = l->next) {
@@ -2140,12 +2140,12 @@ f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
   nrm[2] = zf; nrm[0] = zf; nrm[1] = 1.0f;
   gz = ((s32) fz) / cs;
   if (fx < zf) goto fail;
-  if (gx >= D_800E9DA8) goto fail;
+  if (gx >= gCollisionGridWidth) goto fail;
   if (fz < zf) goto fail;
-  if (gz >= D_800E9DAA) goto fail;
+  if (gz >= gCollisionGridDepth) goto fail;
   {
-    CtsC *cc = (CtsC *) D_800E9E4C;
-    cc += gx + (gz * D_800E9DA8);
+    CtsC *cc = (CtsC *) gCollisionCells;
+    cc += gx + (gz * gCollisionGridWidth);
     l = cc->head;
   }
   found = 0;
@@ -2528,12 +2528,12 @@ none:
         e = (u8 *)D_800E9D9C + ids[i] * 0xD0;
         el = *(CrcL **)(*(u8 **)(e + 8) + 0x1C);
         verts = *(s32 *)(*(u8 **)(e + 8) + 0xC);
-        if (D_800A6E40 != 0) {
+        if (gCollisionReverse != 0) {
             j = 0;
         } else {
             j = el->cnt - 1;
         }
-        while (D_800A6E40 != 0 ? j < el->cnt : j >= 0) {
+        while (gCollisionReverse != 0 ? j < el->cnt : j >= 0) {
             {
             register s32 eo asm("$16");
             eo = j * 8;
@@ -2622,7 +2622,7 @@ none:
                     }
                 }
             }
-            if (D_800A6E40 != 0) {
+            if (gCollisionReverse != 0) {
                 j++;
             } else {
                 j--;
@@ -3206,7 +3206,7 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
     gz0 = gz0 * s;
     gx1 = (s32)(gx1 * s) + 1;
     gz1 = (s32)(gz1 * s) + 1;
-    if (gx1 > D_800E9DA8 || gz1 > D_800E9DAA || gx0 < 0 || gz0 < 0) {
+    if (gx1 > gCollisionGridWidth || gz1 > gCollisionGridDepth || gx0 < 0 || gz0 < 0) {
         goto out;
     }
     {
@@ -3314,12 +3314,12 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
             e = (u8 *)D_800E9D9C + ids2[i] * 0xD0;
             ed = *(u8 **)(*(u8 **)(e + 8) + 0x1C);
             vt = *(s32 *)(*(u8 **)(e + 8) + 0xC);
-            if (D_800A6E40 != 0) {
+            if (gCollisionReverse != 0) {
                 k = 0;
             } else {
                 k = *(s32 *)ed - 1;
             }
-            while (D_800A6E40 != 0 ? k < *(s32 *)ed : k >= 0) {
+            while (gCollisionReverse != 0 ? k < *(s32 *)ed : k >= 0) {
                 mtxf_mul_vec3s(va, e + 0x70, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 4) * 0x10);
                 dx = va[0] - pos[0];
                 dz = va[2] - pos[2];
@@ -3364,7 +3364,7 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                         }
                     }
                 }
-                if (D_800A6E40 != 0) {
+                if (gCollisionReverse != 0) {
                     k++;
                 } else {
                     k--;
@@ -3383,11 +3383,11 @@ typedef struct CroN { s32 idx; struct CroN *next; } CroN;
 typedef struct { u8 *c; u8 pad[0x4C]; f32 lo; f32 hi; u8 pad2[0x50]; u16 flags; u8 pad3[0x16]; } CroO;
 typedef struct { u32 x0; CroN *list; u8 pad[0x10]; } CroC;
 extern CroO *cro_objs __asm__("D_800E9E98");
-extern CroC *cro_cells __asm__("D_800E9E4C");
+extern CroC *cro_cells __asm__("gCollisionCells");
 extern u16 cro_w __asm__("D_800E9DA4");
 extern u16 cro_h __asm__("D_800E9DA6");
-extern u16 cro_nx __asm__("D_800E9DA8");
-extern u16 cro_nz __asm__("D_800E9DAA");
+extern u16 cro_nx __asm__("gCollisionGridWidth");
+extern u16 cro_nz __asm__("gCollisionGridDepth");
 void *collision_resolve_obj(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
 {
     CroO *hit = NULL;
@@ -3557,18 +3557,18 @@ u8 collision_gather_tris(CgtL *cl, V3 *a, V3 *b, f32 r, CollList *out) {
             }
         }
     }
-    if (D_800A6E40 != 0) {
+    if (gCollisionReverse != 0) {
         i = 0;
     } else {
         i = n - 1;
     }
-    while (D_800A6E40 ? i < n : i >= 0) {
+    while (gCollisionReverse ? i < n : i >= 0) {
         s32 *p = (s32 *)(i * 4 + (s32)ids);
         s32 id = *p;
         u8 **ep = (u8 **)&D_800E9D9C;
         e = *ep + id * 0xD0;
         if (*(u8 **)(e + 0xC) != NULL && (*(u8 **)(e + 0xC))[3] == 4) {
-            if (D_800A6E40 != 0) {
+            if (gCollisionReverse != 0) {
                 if (i < n - 1) {
                     p[0] = p[1];
                     p[1] = id;
@@ -3708,7 +3708,7 @@ u8 collision_gather_tris(CgtL *cl, V3 *a, V3 *b, f32 r, CollList *out) {
             }
         }
     next:
-        if (D_800A6E40 != 0) {
+        if (gCollisionReverse != 0) {
             i++;
         } else {
             i--;
@@ -3783,15 +3783,15 @@ s32 collision_move_slide(f32 x, f32 y, f32 z) {
     CMS_M8(y);
     CMS_M8(z);
     s = D_800E9DA4 * D_800E9DA6;
-    if (s * D_800E9DA8 < x) {
+    if (s * gCollisionGridWidth < x) {
         return 0;
     }
-    if (s * D_800E9DAA < z) {
+    if (s * gCollisionGridDepth < z) {
         return 0;
     }
     memset(m, 0, 0x40);
     s = 1.0f / s;
-    n = cms_cell((CmsC *)D_800E9E4C, (s32)(x * s) + (s32)(z * s) * D_800E9DA8)->list;
+    n = cms_cell((CmsC *)gCollisionCells, (s32)(x * s) + (s32)(z * s) * gCollisionGridWidth)->list;
     while (n != NULL) {
         o = &((CmsO *)D_800E9D9C)[n->id];
         if (!(o->cfl & 1) && o->x0 <= x && o->z0 <= z && x <= o->x1 && z <= o->z1 && o->y0 <= y && y <= o->y1) {
@@ -3984,8 +3984,8 @@ void collision_find_floor(f32 *pos, u8 fl) {
     CffC *cell;
     s32 i;
 
-    if (gx >= 0 && (gx < D_800E9DA8 && gz >= 0) && gz < D_800E9DAA) {
-        cell = &((CffC *)D_800E9E4C)[gx + gz * D_800E9DA8];
+    if (gx >= 0 && (gx < gCollisionGridWidth && gz >= 0) && gz < gCollisionGridDepth) {
+        cell = &((CffC *)gCollisionCells)[gx + gz * gCollisionGridWidth];
         if (fl) {
             for (i = 0; i < cell->nfl; i++) {
                 CffF *f = cell->fl[i];
@@ -4105,12 +4105,12 @@ inline void collision_check_trigger(f32 x, f32 z) {
     cs = D_800E9DA4 * D_800E9DA6;
     gx = (s32)x / cs;
     gz = (s32)z / cs;
-    if (x < 0.0f || gx >= D_800E9DA8 || z < 0.0f || gz >= D_800E9DAA) {
+    if (x < 0.0f || gx >= gCollisionGridWidth || z < 0.0f || gz >= gCollisionGridDepth) {
         return;
     }
     {
-        CctC *c = (CctC *)D_800E9E4C;
-        c += gx + gz * D_800E9DA8;
+        CctC *c = (CctC *)gCollisionCells;
+        c += gx + gz * gCollisionGridWidth;
         n = c->head;
     }
     for (; n != NULL; n = n->next) {
@@ -4370,7 +4370,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
     p.y -= dy;
     OP(0x358, CVec).y -= dy;
     cl.c = cl.e = 0;
-    D_800A6E40 = D_800A6E40 == 0;
+    gCollisionReverse = gCollisionReverse == 0;
     if (((struct { u8 pad[0x2F0]; s32 v; } *)pl)->v != 0xC) {
         OPF(0x428) = 0.0f;
         OPF(0x424) *= 0.8f;
@@ -4716,7 +4716,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                     player_get_state(0xE, pl);
                 }
                 D_800E0534 = 3;
-                sfx_play_at(&gSfxPlayer, 0x7A, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x7A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 *(s32 *)((u8 *)gPlayer + 0xF4) = 4;
                 break;
         }

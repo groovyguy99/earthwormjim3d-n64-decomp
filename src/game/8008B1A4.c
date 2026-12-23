@@ -76,7 +76,7 @@ typedef struct {
     s16 base;
     u8 pad4[0x13C - 0xAA];
 } SVoiceV;
-extern s32 D_800CB1B4;
+extern s32 gSndTickRate;
 
 typedef struct {
     u32 flags;
@@ -221,9 +221,9 @@ void snd_channel_reset();
 s32 snd_channel_play_sfx();
 s32 snd_start_sequence();
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
-extern s32 D_80000300;
+extern s32 osTvType;
 extern void *gCurLevel;
-extern u32 D_800AF200;
+extern u32 gHeapEnd;
 extern s32 gActiveHeap;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
@@ -239,9 +239,9 @@ extern u32 D_800CB184;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
-extern s32 *D_800CB1A8;
-extern s8 *D_800CB1B0;
-extern s32 D_800CB1B8;
+extern s32 *gSynthVoices;
+extern s8 *gSfxVoices;
+extern s32 gSndUsPerTick;
 extern u16 D_800CB1BC;
 extern u16 D_800CB1BE;
 extern s32 gSndNextHandle;
@@ -250,7 +250,7 @@ extern void *gSndCurBank;
 extern void *D_800CB1CC;
 extern s32 D_800CB1D0;
 extern s32 D_800CB1D4;
-extern void *D_800CB1D8;
+extern void *gSndSeqTable;
 extern void *D_800CB1DC;
 extern M2C_UNK (*D_800CB1E0)(s32, u8);
 extern s32 D_800CB1E4;
@@ -262,12 +262,12 @@ extern u32 D_800D4180;
 extern s32 D_800D4184;
 extern s32 D_800D8F78;
 extern u32 gHeapTops;
-extern u32 D_800DFB04;
-extern u32 D_800E0528;
+extern u32 gHeapTopHigh;
+extern u32 gHeapPeak;
 extern u32 D_800E052C;
 extern s32 D_800E1AA4;
-extern M2C_UNK D_800E83A0;
-extern M2C_UNK D_80165800;
+extern M2C_UNK gSynth;
+extern M2C_UNK gHeapBase;
 
 typedef struct {
     void *next;
@@ -291,17 +291,17 @@ void snd_init(s32 *c) {
         D_800E1AA4 = y;
     }
     gSndVoiceCount = c[1] + 4;
-    if (D_80000300 == 0) {
-        D_800CB1B4 = 50;
+    if (osTvType == 0) {
+        gSndTickRate = 50;
     } else {
-        D_800CB1B4 = 60;
+        gSndTickRate = 60;
     }
-    D_800CB1B8 = 1000000 / D_800CB1B4;
+    gSndUsPerTick = 1000000 / gSndTickRate;
     amHeapInit(c[4], c[5]);
     amGetOutputRate(c[2]);
-    D_800CB1A8 = amMalloc((gSndVoiceCount - 4) * 0x1C);
+    gSynthVoices = amMalloc((gSndVoiceCount - 4) * 0x1C);
     gSndVoices = (SndVoice *)amMalloc(gSndVoiceCount * 0x13C);
-    D_800CB1B0 = (s8 *)gSndVoices + 0x4F0;
+    gSfxVoices = (s8 *)gSndVoices + 0x4F0;
     snd_cmdq_init(c[9]);
     gSndCurBank = NULL;
     D_800CB1CC = NULL;
@@ -309,20 +309,20 @@ void snd_init(s32 *c) {
         ((void (*)(s32, s32))snd_load_bank)(c[6], c[7]);
     }
     D_800CB1DC = NULL;
-    D_800CB1D8 = NULL;
+    gSndSeqTable = NULL;
     if (c[8] != 0) {
         snd_set_seq_table((void *)c[8]);
     }
     D_800CB1E0 = NULL;
     D_800CB1D4 = 2;
-    amCreateAudioMgr(c, D_800CB1B4, 2);
+    amCreateAudioMgr(c, gSndTickRate, 2);
     snd_set_master_volume(3, 0x7FFF);
     gSndNextHandle = 1;
     gSndRandomSeed = 0x12345678;
     sni_pl.next = NULL;
     sni_pl.h = snd_update;
     sni_pl.cd = &sni_pl;
-    alEvtqNextEvent(&D_800E83A0, (void *)&sni_pl);
+    alEvtqNextEvent(&gSynth, (void *)&sni_pl);
     for (i = 0; i < gSndVoiceCount; i++) {
         ((u8 *)gSndVoices)[i * 0x13C + 0xC9] = 0;
         ((void (*)(void *))snd_channel_reset)((u8 *)gSndVoices + i * 0x13C);
@@ -330,7 +330,7 @@ void snd_init(s32 *c) {
         vc.pri = c[3];
         vc.bus = 0;
         if (i >= 4) {
-            alSynAllocVoice(&D_800E83A0, (u8 *)D_800CB1A8 + (i - 4) * 0x1C, (s16 *)&vc);
+            alSynAllocVoice(&gSynth, (u8 *)gSynthVoices + (i - 4) * 0x1C, (s16 *)&vc);
         }
     }
     amHeapUsed();
@@ -473,7 +473,7 @@ inline s32 snd_play_sfx_simple(s32 arg0) {
 
     var_a0 = D_800CB1DC;
     if (var_a0 == NULL) {
-        var_a0 = D_800CB1D8;
+        var_a0 = gSndSeqTable;
         if (var_a0 == NULL) {
             gSndCurBank = NULL;
             return 0;
@@ -509,7 +509,7 @@ s32 snd_play_sfx(s32 id, s32 a1, s32 a2, s32 retrig, s32 a4) {
         bank = D_800CB1DC;
         D_800CB1DC = NULL;
     } else {
-        bank = D_800CB1D8;
+        bank = gSndSeqTable;
         if (bank == NULL) {
             gSndCurBank = NULL;
             return 0;
@@ -519,7 +519,7 @@ s32 snd_play_sfx(s32 id, s32 a1, s32 a2, s32 retrig, s32 a4) {
         gSndCurBank = bank->x10;
     }
     if (retrig != 0) {
-        v = D_800CB1B0;
+        v = gSfxVoices;
         for (i = 4; i < gSndVoiceCount; i++, v += 0x13C) {
             if (*(u16 *)(v + 0xA6) == id && *(SpsB **)(v + 0x78) == bank) {
                 if (a4 == -1) {
@@ -845,8 +845,8 @@ void snd_set_seq_table(void *arg0) {
     SeqTab *t = arg0;
     u8 *base = arg0;
     if (!(t->flags & 1)) {
-        if (D_800CB1D8 == NULL) {
-            D_800CB1D8 = t;
+        if (gSndSeqTable == NULL) {
+            gSndSeqTable = t;
         }
         t->flags = 1;
         t->x10 = 0;
@@ -862,7 +862,7 @@ inline s32 snd_get_field4(void *arg0) {
 }
 
 inline void snd_set_seq_table_ptr(void *arg0) {
-    D_800CB1D8 = arg0;
+    gSndSeqTable = arg0;
 }
 
 inline void snd_set_sfx_table(void *arg0) {
@@ -870,7 +870,7 @@ inline void snd_set_sfx_table(void *arg0) {
 }
 
 inline void *snd_get_seq_table(void) {
-    return D_800CB1D8;
+    return gSndSeqTable;
 }
 
 inline void snd_set_field10(void *arg0, s32 arg1) {
@@ -1024,7 +1024,7 @@ s32 snd_update(void) {
                     goto store;
                 }
                 SB(o, 0xC9) = 0;
-                alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + i * 0x1C);
+                alSynStartVoice(&gSynth, (u8 *)gSynthVoices + i * 0x1C);
             }
         }
         if (SB(o, 0xC9) != 0) {
@@ -1050,7 +1050,7 @@ s32 snd_update(void) {
         *(u16 *)(o + 0xAA) = (u32)(SW(o, 0xC) - SW(o, 0x40)) >> 8;
     next:;
     }
-    return D_800CB1B8;
+    return gSndUsPerTick;
 }
 
 typedef u8 *(*ScnOp)(u8 *, u8 *);
@@ -1182,9 +1182,9 @@ void snd_channel_note_on(u8 *c, s32 ch) {
         if (CB(0xD7) == 0) {
             CW(8) = (*(s32 **)(kp + 0x2C))[w];
             if (CB(0xC9) != 0 && CH(0xA0) != 0) {
-                { register s32 vv asm("$7"); register s32 zz asm("$6"); register void *aa asm("$4"); zz = 0; asm(""::"r"(zz)); vv = *(s32 *)&D_800CB1B8; asm("");
-                aa = &D_800E83A0; asm("":"=r"(aa):"0"(aa));
-                ((void (*)(void *, void *, s32, s32))alSynSetVol)(aa, ({ register s32 y asm("$5") = ch * 8; asm(""); y -= ch; y *= 4; y = (s32)D_800CB1A8 + y; CH(0xA0) = 0; y; }), zz, vv); }
+                { register s32 vv asm("$7"); register s32 zz asm("$6"); register void *aa asm("$4"); zz = 0; asm(""::"r"(zz)); vv = *(s32 *)&gSndUsPerTick; asm("");
+                aa = &gSynth; asm("":"=r"(aa):"0"(aa));
+                ((void (*)(void *, void *, s32, s32))alSynSetVol)(aa, ({ register s32 y asm("$5") = ch * 8; asm(""); y -= ch; y *= 4; y = (s32)gSynthVoices + y; CH(0xA0) = 0; y; }), zz, vv); }
             } else {
                 snd_voice_start_stop(c, ch);
             }
@@ -1208,7 +1208,7 @@ void snd_channel_note_on(u8 *c, s32 ch) {
         if (v != CB(0xCC)) {
             n = CB(0xCB);
             CB(0xCC) = v;
-            alSynSetPan(&D_800E83A0, (u8 *)D_800CB1A8 + ch * 0x1C, (u8)(n + (((0x80 - n) * v) >> 7)));
+            alSynSetPan(&gSynth, (u8 *)gSynthVoices + ch * 0x1C, (u8)(n + (((0x80 - n) * v) >> 7)));
         }
     } else if (CB(0xC3) < 4) {
         CB(0xC3) = 4;
@@ -1218,17 +1218,17 @@ void snd_channel_note_on(u8 *c, s32 ch) {
     }
     } else if (CB(0xC9) != 0) {
         CB(0xC9) = 0;
-        alSynSetVol(&D_800E83A0, (u8 *)D_800CB1A8 + ch * 0x1C, 0, D_800CB1B8);
-        alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + ch * 0x1C);
+        alSynSetVol(&gSynth, (u8 *)gSynthVoices + ch * 0x1C, 0, gSndUsPerTick);
+        alSynStartVoice(&gSynth, (u8 *)gSynthVoices + ch * 0x1C);
     }
 }
 
 void snd_voice_start_stop(u8 *arg0, s32 arg1) {
     if (arg0[0xC9] != 0) {
-        alSynStartVoice(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C);
+        alSynStartVoice(&gSynth, (u8 *)gSynthVoices + arg1 * 0x1C);
     }
     arg0[0xC9] = 1;
-    alSynStopVoice(&D_800E83A0, (u8 *)D_800CB1A8 + arg1 * 0x1C, *(s32 *)(arg0 + 8));
+    alSynStopVoice(&gSynth, (u8 *)gSynthVoices + arg1 * 0x1C, *(s32 *)(arg0 + 8));
     *(s32 *)(arg0 + 8) = 0;
 }
 
@@ -1249,12 +1249,12 @@ void snd_channel_update_vol(s32 *arg0, s32 idx) {
     }
     if (v != ch->xA0) {
         ch->xA0 = v;
-        alSynSetVol(&D_800E83A0, (u8 *)D_800CB1A8 + idx * 0x1C, v, D_800CB1B8);
+        alSynSetVol(&gSynth, (u8 *)gSynthVoices + idx * 0x1C, v, gSndUsPerTick);
     }
     v = (ch->xBD * ch->xB0 >> 7) & 0x7F;
     if (v != ch->xBE) {
         ch->xBE = v;
-        alSynSetFXMix(&D_800E83A0, (u8 *)D_800CB1A8 + idx * 0x1C, v);
+        alSynSetFXMix(&gSynth, (u8 *)gSynthVoices + idx * 0x1C, v);
     }
 }
 
@@ -1298,7 +1298,7 @@ void snd_channel_update_pitch(s32 *arg0, s32 idx, f32 bend) {
             p = 2.0f;
             ch->xBB = 0;
         }
-        alSynSetPitch(&D_800E83A0, (u8 *)D_800CB1A8 + idx * 0x1C, p);
+        alSynSetPitch(&gSynth, (u8 *)gSynthVoices + idx * 0x1C, p);
     }
 }
 
@@ -1722,7 +1722,7 @@ u8 *p;
 
   ch->xCC = 0xFF;
   ch->xBE = 0xFF;
-  t = 0x6000 / D_800CB1B4;
+  t = 0x6000 / gSndTickRate;
   ch->xD3 = 0x7F;
   ch->xBC = 0x7F;
   ch->xC1 = 0x7F;
@@ -1782,14 +1782,14 @@ s32 snd_find_free_channel(s32 *bank, s32 id) {
         }
     }
     i = 4;
-    v = (SffcV *)D_800CB1B0;
+    v = (SffcV *)gSfxVoices;
     for (; i < gSndVoiceCount; i++, v++) {
         if (v->x4 == 0) {
             return i;
         }
     }
     i = 4;
-    v = (SffcV *)D_800CB1B0;
+    v = (SffcV *)gSfxVoices;
     best = 0x7FFFFFFF;
     bi = 3;
     for (; i < gSndVoiceCount; i++, v++) {
@@ -1802,14 +1802,14 @@ s32 snd_find_free_channel(s32 *bank, s32 id) {
         return bi;
     }
     i = 4;
-    v = (SffcV *)D_800CB1B0;
+    v = (SffcV *)gSfxVoices;
     for (; i < gSndVoiceCount; i++) {
         if (v->x78 == 0 && v->x74 != (s32)bank) {
             return i;
         }
     }
     i = 4;
-    v = (SffcV *)D_800CB1B0;
+    v = (SffcV *)gSfxVoices;
     for (; i < gSndVoiceCount; i++, v++) {
         if (v->x74 == (s32)bank && ((s32 *)bank[3])[id] == v->x80) {
             return i;
@@ -1874,7 +1874,7 @@ s32 snd_channel_play_sfx(ScpsB *bank, s32 id, s32 arg2, s32 arg3, s32 arg4) {
     }
     pri = arg4 + 1;
     i = 4;
-    v = (u8 *)D_800CB1B0;
+    v = (u8 *)gSfxVoices;
     for (; i < gSndVoiceCount; i++, v += 0x13C) {
         if (*(s32 *)(v + 4) == 0) {
             snd_channel_reset(v);
@@ -2044,7 +2044,7 @@ u8 *seqop_tempo(u8 *ch, u8 *cmd) {
 
 u8 *seqop_volume(u8 *ch, u8 *cmd) {
     s32 unused[1];
-    s32 v = ((*cmd++ * 0x6000) / 120) / D_800CB1B4;
+    s32 v = ((*cmd++ * 0x6000) / 120) / gSndTickRate;
     s32 scaled = (v * *(s16 *)(ch + 0x98)) >> 7;
     s32 i;
     s32 n;

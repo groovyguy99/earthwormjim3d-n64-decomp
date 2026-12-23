@@ -40,7 +40,7 @@ typedef struct {
 } PathOwner;
 
 extern u8 gSfxPlayer[];
-extern u8 D_800E9BD0[];
+extern u8 gCameraMatrix[];
 void sfx_play_3d(void *, s32, s32, s32, void *, f32 *, void *, s32);
 
 s32 dialog_is_open();  /* extern */
@@ -71,7 +71,7 @@ extern M2C_UNK D_800BD308;
 typedef struct {
     u16 ids[0x30];
 } SfxSet;
-extern SfxSet D_800BD314[];
+extern SfxSet gCharSfxSets[];
 extern M2C_UNK D_800BD316;
 extern M2C_UNK D_800BD31A;
 extern M2C_UNK D_800E748C;
@@ -419,7 +419,7 @@ void ai_play_sfx_default(u8 *o, s32 id) {
         pos[0] = *(f32 *)(o + 0x70);
         pos[1] = *(f32 *)(o + 0x74);
         pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+        sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, o, 2);
     }
 }
 
@@ -429,7 +429,7 @@ void ai_play_sfx(u8 *o, s32 n) {
         pos[0] = *(f32 *)(o + 0x70);
         pos[1] = *(f32 *)(o + 0x74);
         pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_3d(gSfxPlayer, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, D_800E9BD0, pos,
+        sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
                     o, 2);
     }
 }
@@ -437,23 +437,23 @@ void ai_play_sfx(u8 *o, s32 n) {
 void ai_play_sfx_once(u8 *o, s32 n) {
     f32 pos[3];
     if (o[0x138] != 0 &&
-        !(sfx_set_flag(gSfxPlayer, o, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n]) & 0xFF)) {
+        !(sfx_set_flag(gSfxPlayer, o, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n]) & 0xFF)) {
         pos[0] = *(f32 *)(o + 0x70);
         pos[1] = *(f32 *)(o + 0x74);
         pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_3d(gSfxPlayer, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, D_800E9BD0, pos,
+        sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
                     o, 2);
     }
 }
 
 void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
     f32 pos[3];
-    s32 id = D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n];
+    s32 id = gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n];
     s32 ch;
     pos[0] = *(f32 *)(o + 0x70);
     pos[1] = *(f32 *)(o + 0x74);
     pos[2] = *(f32 *)(o + 0x78);
-    sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, D_800E9BD0, pos, o, 2);
+    sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, o, 2);
     ch = sfx_set_pitch_id(o, id);
     if (ch >= 0) {
         snd_set_pitch(ch, pitch);
@@ -465,7 +465,7 @@ void ai_play_sfx_loop(u8 *o, s32 id) {
     pos[0] = *(f32 *)(o + 0x70);
     pos[1] = *(f32 *)(o + 0x74);
     pos[2] = *(f32 *)(o + 0x78);
-    sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, D_800E9BD0, pos, NULL, 0);
+    sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, NULL, 0);
 }
 
 void ai_set_state(void *arg0, s16 arg1) {
@@ -589,8 +589,8 @@ void ai_attack_update(u8 *o) {
                 pos[0] = *(f32 *)(o + 0x70);
                 pos[1] = *(f32 *)(o + 0x74);
                 pos[2] = *(f32 *)(o + 0x78);
-                sfx_play_3d(gSfxPlayer, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[3], 0x7F, 0x64,
-                            D_800E9BD0, pos, o, a);
+                sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[3], 0x7F, 0x64,
+                            gCameraMatrix, pos, o, a);
             }
             break;
         case 3:
@@ -598,8 +598,8 @@ void ai_attack_update(u8 *o) {
                 pos[0] = *(f32 *)(o + 0x70);
                 pos[1] = *(f32 *)(o + 0x74);
                 pos[2] = *(f32 *)(o + 0x78);
-                sfx_play_3d(gSfxPlayer, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[0], 0x7F, 0x64,
-                            D_800E9BD0, pos, o, 2);
+                sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[0], 0x7F, 0x64,
+                            gCameraMatrix, pos, o, 2);
             }
             break;
         case 5:
@@ -607,8 +607,8 @@ void ai_attack_update(u8 *o) {
                 pos[0] = *(f32 *)(o + 0x70);
                 pos[1] = *(f32 *)(o + 0x74);
                 pos[2] = *(f32 *)(o + 0x78);
-                sfx_play_3d(gSfxPlayer, D_800BD314[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[1], 0x7F, 0x64,
-                            D_800E9BD0, pos, o, 2);
+                sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[1], 0x7F, 0x64,
+                            gCameraMatrix, pos, o, 2);
             }
             break;
     }

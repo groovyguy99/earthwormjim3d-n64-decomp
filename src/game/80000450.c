@@ -36,7 +36,7 @@ typedef struct {
     u16 seq;
     u16 count;
 } CutPos;
-extern CutPos gCutPos; /* alias of D_800D9C72/D_800D9C74 */
+extern CutPos gCutPos; /* alias of gCutsceneSeq/gCutsceneEvent */
 extern CutSeq gCutSequences[];
 extern u8 D_800AF140;
 extern void *gPlayer;
@@ -45,10 +45,10 @@ extern M2C_UNK D_800BEDA0;
 extern f64 D_800BF558;
 extern s16 gLanguage;
 extern M2C_UNK gSfxPlayer;
-extern s32 D_800D9C64;
-extern s32 D_800D9C68;
-extern u16 D_800D9C72;
-extern u16 D_800D9C74;
+extern s32 gCutsceneTime;
+extern s32 gCutsceneStartTime;
+extern u16 gCutsceneSeq;
+extern u16 gCutsceneEvent;
 extern f32 D_800E0188;
 extern f32 D_800E018C;
 extern f32 D_800E0190;
@@ -92,7 +92,7 @@ s32 cutscene_count_events(void) {
     for (i = 0; i < gCutPos.count; i++) {
         n += gCutEventDefs[gCutSequences[gCutPos.seq].ev[i] - 1].p4;
     }
-    n += D_800D9C64 - D_800D9C68;
+    n += gCutsceneTime - gCutsceneStartTime;
     return n * 2;
 }
 
@@ -366,10 +366,10 @@ void cutscene_camera_update(u8 *obj) {
     if (D_800AF140 == 0) {
         total = 0;
     } else {
-        for (i = 0; i < D_800D9C74; i++) {
-            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+        for (i = 0; i < gCutsceneEvent; i++) {
+            t += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
         }
-        t += D_800D9C64 - D_800D9C68;
+        t += gCutsceneTime - gCutsceneStartTime;
         total = t * 2;
     }
     ft = (f32)total / 908.0f - 56.0f;
@@ -486,10 +486,10 @@ void cutscene_apply_player_rot(u8 **o) {
     if (D_800AF140 == 0) {
         total = 0;
     } else {
-        for (i = 0; i < D_800D9C74; i++) {
-            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+        for (i = 0; i < gCutsceneEvent; i++) {
+            t += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
         }
-        t += D_800D9C64 - D_800D9C68;
+        t += gCutsceneTime - gCutsceneStartTime;
         total = t * 2;
     }
     f = (f32)total / 908.0f;
@@ -522,10 +522,10 @@ inline s32 cutscene_has_event_a(void) {
     if (D_800AF140 == 0) {
         total = 0;
     } else {
-        for (i = 0; i < D_800D9C74; i++) {
-            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+        for (i = 0; i < gCutsceneEvent; i++) {
+            t += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
         }
-        t += D_800D9C64 - D_800D9C68;
+        t += gCutsceneTime - gCutsceneStartTime;
         total = t * 2;
     }
     return !((s32)((f32)total / 908.0f) < 57);
@@ -538,10 +538,10 @@ s32 cutscene_has_event_b(void) {
     if (D_800AF140 == 0) {
         total = 0;
     } else {
-        for (i = 0; i < D_800D9C74; i++) {
-            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+        for (i = 0; i < gCutsceneEvent; i++) {
+            t += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
         }
-        t += D_800D9C64 - D_800D9C68;
+        t += gCutsceneTime - gCutsceneStartTime;
         total = t * 2;
     }
     return !((s32)((f32)total / 908.0f) - 56 < 357);
@@ -565,10 +565,10 @@ void cutscene_update_player(CupG **gp) {
     if (D_800AF140 == 0) {
         total = 0;
     } else {
-        for (i = 0; i < D_800D9C74; i++) {
-            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+        for (i = 0; i < gCutsceneEvent; i++) {
+            t += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
         }
-        t += D_800D9C64 - D_800D9C68;
+        t += gCutsceneTime - gCutsceneStartTime;
         total = t * 2;
     }
     s = (f32)total / 908.0f;
@@ -636,10 +636,10 @@ static __inline__ s32 cut_count_k(void) {
     if (D_800AF140 == 0) {
         return 0;
     }
-    for (i = 0; i < D_800D9C74; i++) {
-        n += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+    for (i = 0; i < gCutsceneEvent; i++) {
+        n += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
     }
-    n += D_800D9C64 - D_800D9C68;
+    n += gCutsceneTime - gCutsceneStartTime;
     return n * 2;
 }
 void cutscene_update_level21(Gfx **gp) {
@@ -675,10 +675,10 @@ static __inline__ s32 cut_count_j(void) {
     if (D_800AF140 == 0) {
         return 0;
     }
-    for (i = 0; i < D_800D9C74; i++) {
-        n += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+    for (i = 0; i < gCutsceneEvent; i++) {
+        n += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
     }
-    n += D_800D9C64 - D_800D9C68;
+    n += gCutsceneTime - gCutsceneStartTime;
     return n * 2;
 }
 s32 cutscene_allows_input(void) {
@@ -697,10 +697,10 @@ static __inline__ s32 cut_count_i(void) {
     if (D_800AF140 == 0) {
         return 0;
     }
-    for (i = 0; i < D_800D9C74; i++) {
-        n += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
+    for (i = 0; i < gCutsceneEvent; i++) {
+        n += gCutEventDefs[gCutSequences[gCutsceneSeq].ev[i] - 1].p4;
     }
-    n += D_800D9C64 - D_800D9C68;
+    n += gCutsceneTime - gCutsceneStartTime;
     return n * 2;
 }
 s32 cutscene_allows_camera(void) {

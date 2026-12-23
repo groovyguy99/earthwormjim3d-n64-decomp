@@ -60,9 +60,9 @@ u32 __rmonReadWordAt(u32);
 void __rmonWriteWordTo(u32, u32);
 void __rmonStepRCP(void);
 
-extern u32 D_800D21D0; /* saved SP_PC */
-extern u32 D_800D21D4; /* saved IMEM word 0 */
-extern u32 D_800D21D8; /* saved DMEM word 0 */
+extern u32 savedSpPc; /* saved SP_PC */
+extern u32 savedImem0; /* saved IMEM word 0 */
+extern u32 savedDmem0; /* saved DMEM word 0 */
 extern u32 D_800D21DC; /* saved DMEM word 1 */
 extern u32 D_800D21E0; /* saved DMEM word 2 */
 extern u32 D_800D21E4; /* saved DMEM word 3 */
@@ -183,9 +183,9 @@ u32 rmonGetRcpRegister(s32 regNumber) {
     if (__rmonRCPrunning()) {
         return 0;
     }
-    D_800D21D0 = __rmonReadWordAt(0x04080000);
-    D_800D21D4 = __rmonReadWordAt(0x04001000);
-    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    savedSpPc = __rmonReadWordAt(0x04080000);
+    savedImem0 = __rmonReadWordAt(0x04001000);
+    savedDmem0 = __rmonReadWordAt(0x04000000);
     pcAddr = 0x04080000; /* SP_PC; kept in a register to match */
     /* step "sw $regNumber, 0($zero)" on the RSP, then read DMEM[0] */
     inst = 0xAC000000;
@@ -194,9 +194,9 @@ u32 rmonGetRcpRegister(s32 regNumber) {
     __rmonWriteWordTo(0x04080000, 0);
     __rmonStepRCP();
     contents = __rmonReadWordAt(0x04000000);
-    __rmonWriteWordTo(0x04000000, D_800D21D8);
-    __rmonWriteWordTo(0x04001000, D_800D21D4);
-    __rmonWriteWordTo(pcAddr, D_800D21D0);
+    __rmonWriteWordTo(0x04000000, savedDmem0);
+    __rmonWriteWordTo(0x04001000, savedImem0);
+    __rmonWriteWordTo(pcAddr, savedSpPc);
     return contents;
 }
 
@@ -218,9 +218,9 @@ s32 __rmonGetSRegs(KKHeader *req) {
     reply.tid = request->object;
     reply.header.code = request->header.code;
     reply.header.error = 0;
-    D_800D21D0 = __rmonReadWordAt(0x04080000);
-    D_800D21D4 = __rmonReadWordAt(0x04001000);
-    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    savedSpPc = __rmonReadWordAt(0x04080000);
+    savedImem0 = __rmonReadWordAt(0x04001000);
+    savedDmem0 = __rmonReadWordAt(0x04000000);
     for (i = 0; i < 32; i++) {
         /* step "sw $i, 0($zero)" on the RSP to dump scalar register i to DMEM[0] */
         inst = 0xAC000000;
@@ -230,9 +230,9 @@ s32 __rmonGetSRegs(KKHeader *req) {
         __rmonStepRCP();
         reply.sregs[i] = __rmonReadWordAt(0x04000000);
     }
-    __rmonWriteWordTo(0x04000000, D_800D21D8);
-    __rmonWriteWordTo(0x04001000, D_800D21D4);
-    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    __rmonWriteWordTo(0x04000000, savedDmem0);
+    __rmonWriteWordTo(0x04001000, savedImem0);
+    __rmonWriteWordTo(0x04080000, savedSpPc);
     reply.sregs[32] = __rmonReadWordAt(0x04040004);
     reply.sregs[33] = __rmonReadWordAt(0x04040000);
     reply.sregs[34] = __rmonReadWordAt(0x04040008);
@@ -260,9 +260,9 @@ s32 __rmonSetSRegs(KKHeader *req) {
     if (__rmonRCPrunning()) {
         return -4;
     }
-    D_800D21D0 = __rmonReadWordAt(0x04080000);
-    D_800D21D4 = __rmonReadWordAt(0x04001000);
-    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    savedSpPc = __rmonReadWordAt(0x04080000);
+    savedImem0 = __rmonReadWordAt(0x04001000);
+    savedDmem0 = __rmonReadWordAt(0x04000000);
     for (i = 0; i < 32; i++) {
         /* step "lw $i, 0($zero)" on the RSP to load scalar register i from DMEM[0] */
         __rmonWriteWordTo(0x04000000, request->sregs[i]);
@@ -272,9 +272,9 @@ s32 __rmonSetSRegs(KKHeader *req) {
         __rmonWriteWordTo(0x04080000, 0);
         __rmonStepRCP();
     }
-    __rmonWriteWordTo(0x04000000, D_800D21D8);
-    __rmonWriteWordTo(0x04001000, D_800D21D4);
-    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    __rmonWriteWordTo(0x04000000, savedDmem0);
+    __rmonWriteWordTo(0x04001000, savedImem0);
+    __rmonWriteWordTo(0x04080000, savedSpPc);
     __rmonWriteWordTo(0x04040004, request->sregs[32]);
     __rmonWriteWordTo(0x04040000, request->sregs[33]);
     __rmonWriteWordTo(0x04080000, request->sregs[35] & 0xFFF);
@@ -320,9 +320,9 @@ s32 __rmonGetVRegs(KKHeader *req) {
     }
 
     __rmonSendReply(&reply.header, 0x10, 1);
-    D_800D21D0 = __rmonReadWordAt(0x04080000);
-    D_800D21D4 = __rmonReadWordAt(0x04001000);
-    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    savedSpPc = __rmonReadWordAt(0x04080000);
+    savedImem0 = __rmonReadWordAt(0x04001000);
+    savedDmem0 = __rmonReadWordAt(0x04000000);
     D_800D21DC = __rmonReadWordAt(0x04000004);
     D_800D21E0 = __rmonReadWordAt(0x04000008);
     D_800D21E4 = __rmonReadWordAt(0x0400000C);
@@ -338,12 +338,12 @@ s32 __rmonGetVRegs(KKHeader *req) {
         __rmonSendData((u8 *)0x04000000, 16);
     }
 
-    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04000000, savedDmem0);
     __rmonWriteWordTo(0x04000004, D_800D21DC);
     __rmonWriteWordTo(0x04000008, D_800D21E0);
     __rmonWriteWordTo(0x0400000C, D_800D21E0); /* sic: restores word 2 into word 3 */
-    __rmonWriteWordTo(0x04001000, D_800D21D4);
-    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    __rmonWriteWordTo(0x04001000, savedImem0);
+    __rmonWriteWordTo(0x04080000, savedSpPc);
     return 0;
 }
 
@@ -362,9 +362,9 @@ s32 __rmonSetVRegs(KKHeader *req) {
     if (__rmonRCPrunning()) {
         return -4;
     }
-    D_800D21D0 = __rmonReadWordAt(0x04080000);
-    D_800D21D4 = __rmonReadWordAt(0x04001000);
-    D_800D21D8 = __rmonReadWordAt(0x04000000);
+    savedSpPc = __rmonReadWordAt(0x04080000);
+    savedImem0 = __rmonReadWordAt(0x04001000);
+    savedDmem0 = __rmonReadWordAt(0x04000000);
     D_800D21DC = __rmonReadWordAt(0x04000004);
     D_800D21E0 = __rmonReadWordAt(0x04000008);
     D_800D21E4 = __rmonReadWordAt(0x0400000C);
@@ -379,12 +379,12 @@ s32 __rmonSetVRegs(KKHeader *req) {
         __rmonWriteWordTo(0x04080000, 0);
         __rmonStepRCP();
     }
-    __rmonWriteWordTo(0x04000000, D_800D21D8);
+    __rmonWriteWordTo(0x04000000, savedDmem0);
     __rmonWriteWordTo(0x04000004, D_800D21DC);
     __rmonWriteWordTo(0x04000008, D_800D21E0);
     __rmonWriteWordTo(0x0400000C, D_800D21E0); /* sic: restores word 2 into word 3 */
-    __rmonWriteWordTo(0x04001000, D_800D21D4);
-    __rmonWriteWordTo(0x04080000, D_800D21D0);
+    __rmonWriteWordTo(0x04001000, savedImem0);
+    __rmonWriteWordTo(0x04080000, savedSpPc);
     reply.object = request->tid;
     reply.header.code = request->header.code;
     reply.header.error = 0;

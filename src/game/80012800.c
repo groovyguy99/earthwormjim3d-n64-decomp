@@ -210,13 +210,13 @@ extern u8 D_800AF146;
 extern void *gPlayer;
 extern f32 **gCurLevel;
 extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK D_800BCD40;
+extern M2C_UNK gAnimInfo;
 typedef struct {
     u8 anim;
     u8 len;
     u8 p2[22];
 } PStateDef;
-extern PStateDef D_800BCDF0[];
+extern PStateDef gPlayerStateAnims[];
 typedef struct {
     u32 dl;
     u32 dlAlt;
@@ -243,7 +243,7 @@ extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
 extern u8 D_800BCF89;
 extern u8 D_800BD181;
-extern M2C_UNK D_800BD314;
+extern M2C_UNK gCharSfxSets;
 extern M2C_UNK D_800C10E8;
 extern M2C_UNK D_800C10F4;
 extern M2C_UNK D_800C1100;
@@ -252,7 +252,7 @@ extern M2C_UNK *D_800C5B84;
 extern M2C_UNK *D_800C5B88;
 extern M2C_UNK D_800C5B8C;
 extern M2C_UNK gSfxPlayer;
-extern M2C_UNK D_800D6208;
+extern M2C_UNK gPiDmaIoMesg;
 extern u8 D_800D9C7C;
 extern u8 D_800D9C8D;
 extern f32 D_800E03D4;
@@ -263,9 +263,9 @@ extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
 extern void *D_800E0420;
 extern s32 D_800E0534;
-extern M2C_UNK D_800E0540;
+extern M2C_UNK gPiDmaQueue;
 extern s16 D_800E96E0;
-extern M2C_UNK D_800E9BD0;
+extern M2C_UNK gCameraMatrix;
 extern f32 D_800E9C18;
 extern f32 D_800E9C28;
 extern f32 D_800E9C38;
@@ -275,8 +275,8 @@ extern M2C_UNK D_E9AC8;
 typedef struct { u8 p0[0xC]; u16 n; u8 pE[2]; u16 m; u8 p12[0xA]; } LsdA;
 typedef struct { u8 anim; u8 nfr; u8 p2; u8 d3; u8 p4; u8 d5; u8 p6; u8 d7; u8 p8[4]; s32 base; u8 p10[8]; } LsdSt;
 typedef struct { s8 x, y, z; } LsdV;
-extern LsdA lsd_anims[] __asm__("D_800BCD40");
-extern LsdSt lsd_st[] __asm__("D_800BCDF0");
+extern LsdA lsd_anims[] __asm__("gAnimInfo");
+extern LsdSt lsd_st[] __asm__("gPlayerStateAnims");
 #define LSD_PL ((u8 *)gPlayer)
 #define LSD_WARN "!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n"
 void level_stream_dma(u32 id, u32 fr_, u8 wait) {
@@ -354,8 +354,8 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
             D_800A6830 = end;
         }
         osInvalDCache(src1, len);
-        osPiStartDma(&D_800D6208, 0, 0, rom, src1, len, &D_800E0540);
-        osRecvMesg(&D_800E0540, 0, 1);
+        osPiStartDma(&gPiDmaIoMesg, 0, 0, rom, src1, len, &gPiDmaQueue);
+        osRecvMesg(&gPiDmaQueue, 0, 1);
         src1 += off;
         c1[0] = src1[9];
         c1[1] = src1[10];
@@ -386,10 +386,10 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
             D_800A6830 = end;
         }
         osInvalDCache(src2, len);
-        osPiStartDma(&D_800D6208, 0, 0, rom, src2, len, &D_800E0540);
+        osPiStartDma(&gPiDmaIoMesg, 0, 0, rom, src2, len, &gPiDmaQueue);
         }
         if (wait) {
-            osRecvMesg(&D_800E0540, 0, 1);
+            osRecvMesg(&gPiDmaQueue, 0, 1);
         }
         src2 += off2;
         dst = (u8 *)&((LsdV *)src2)[k];
@@ -438,7 +438,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     }
     osInvalDCache(buf, len);
     { register void *a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register u32 a3 asm("$7");
-    a0 = &D_800D6208; a1 = 0; a2 = 0; a3 = rom; asm volatile(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3)); mq = (OSMesgQueue *)&D_800E0540;
+    a0 = &gPiDmaIoMesg; a1 = 0; a2 = 0; a3 = rom; asm volatile(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3)); mq = (OSMesgQueue *)&gPiDmaQueue;
     ((s32 (*)(void *, s32, s32, u32, u8 *, s32, OSMesgQueue *))osPiStartDma)(a0, a1, a2, a3, buf, len, mq); }
     buf += off;
     D_800C5B84 = buf;
@@ -516,11 +516,11 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
     if (seg != 0) {
         GW(g++, 0x1020040, seg - 0x80000000);
     }
-    GW(g++, 0xBC000C06, D_800BCD54[D_800BCDF0[state].anim].dlAlt);
+    GW(g++, 0xBC000C06, D_800BCD54[gPlayerStateAnims[state].anim].dlAlt);
     if (((u8 *)gPlayer)[0x5CD] != 0) {
         GW(g++, 0x6000000, *(u32 *)((u8 *)gPlayer + 0x564));
     } else {
-        GW(g++, 0x6000000, D_800BCD54[D_800BCDF0[state].anim].dl);
+        GW(g++, 0x6000000, D_800BCD54[gPlayerStateAnims[state].anim].dl);
     }
     *gp = g;
 }
@@ -528,8 +528,8 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
 typedef struct { u8 p0[0xC]; u16 nverts; u8 pE[0xE]; } AsdlAnim;
 typedef struct { u8 p0[0xC]; s32 base; u8 p10[8]; } AsdlSt;
 typedef struct { s16 x, y, z; s16 pad[5]; } AsdlV;
-extern AsdlAnim asdl_anims[] __asm__("D_800BCD40");
-extern AsdlSt asdl_st[] __asm__("D_800BCDF0");
+extern AsdlAnim asdl_anims[] __asm__("gAnimInfo");
+extern AsdlSt asdl_st[] __asm__("gPlayerStateAnims");
 void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
 {
   u8 *buf;
@@ -549,7 +549,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   {
     buf += 0x10 - r;
   }
-  a = &asdl_anims[D_800BCDF0[state].anim];
+  a = &asdl_anims[gPlayerStateAnims[state].anim];
   n = a->nverts;
   rom = (((*((s32 *) (((u8 *) (&D_800BCDFC)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&D_650A60));
   D_800C5B80 = a;
@@ -564,11 +564,11 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   len -= rom;
   new_var = len;
   ((void (*)(void *, s32)) osInvalDCache)(buf, new_var);
-  ((void (*)(void *, s32, s32, u32, void *, s32, void *)) osPiStartDma)(&D_800D6208, 0, 0, rom, buf, new_var, &D_800E0540);
+  ((void (*)(void *, s32, s32, u32, void *, s32, void *)) osPiStartDma)(&gPiDmaIoMesg, 0, 0, rom, buf, new_var, &gPiDmaQueue);
   src = buf + odd;
   if (src != 0)
   {
-    ((void (*)(void *, s32, s32)) osRecvMesg)(&D_800E0540, 0, 1);
+    ((void (*)(void *, s32, s32)) osRecvMesg)(&gPiDmaQueue, 0, 1);
     b = D_800C5B80;
     for (i = 0; i < b->nverts; i++)
     {
@@ -586,7 +586,7 @@ void anim_stream_advance(GfxW **gp)
 {
   u8 *pl;
   u16 st = *((u16 *) (((u8 *) gPlayer) + 0x56C));
-  AnimInfo *a = &((AnimInfo *) (&D_800BCD40))[D_800BCDF0[st].anim];
+  AnimInfo *a = &((AnimInfo *) (&gAnimInfo))[gPlayerStateAnims[st].anim];
   u32 base = *((u32 *) (((u8 *) gPlayer) + 0x560));
   GfxW *g;
   u8 *new_var;
@@ -628,7 +628,7 @@ void anim_stream_advance(GfxW **gp)
     {
       GfxW *_g = (GfxW *) (g++);
       _g->w0 = 0x6000000;
-      _g->w1 = ((AnimInfo *) (&D_800BCD40))[*new_var].dl;
+      _g->w1 = ((AnimInfo *) (&gAnimInfo))[*new_var].dl;
     }
     ;
   }
@@ -2336,7 +2336,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       if (type == 4)
       {
         p = HEF(0x70, OhV);
-        sfx_play_3d(&gSfxPlayer, 0x13D, 0x64, 0x64, &D_800E9BD0, &p.x, *o, 2);
+        sfx_play_3d(&gSfxPlayer, 0x13D, 0x64, 0x64, &gCameraMatrix, &p.x, *o, 2);
         ai_spawn_drop(HD);
         HAIS(o, 6);
         *(s32 *)(HD + 0x24) = *(s32 *)(HG + 0x250);
@@ -2481,7 +2481,7 @@ void obj_frame_reset(u8 *o) {
                 (*(OfrD **)(o + 0xB8))->c = 0;
                 (*(OfrD **)(o + 0xB8))->x10 = 0;
             }
-            *(s16 *)((u8 *)&D_800BD314 + *(s32 *)(*(u8 **)(*(u8 **)o + 0xD8) + 0x1120) * 0x60) = 0x265;
+            *(s16 *)((u8 *)&gCharSfxSets + *(s32 *)(*(u8 **)(*(u8 **)o + 0xD8) + 0x1120) * 0x60) = 0x265;
             break;
         case 90:
             if (((u8 *)*(OfrD **)(o + 0xB8))[0x11] == 1) {
@@ -2883,7 +2883,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
         E27(0xAE, u16) = 0;
         *(Ea27V *)pos = *(Ea27V *)(e + 0x70);
         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(&gSfxPlayer, 0x258, 0x64, 0x64,
-                                                                                &D_800E9BD0, pos, e, 2);
+                                                                                &gCameraMatrix, pos, e, 2);
         *(f32 *)(d + 0x2C) = 0.0f;
         *(f32 *)(d + 0x30) = 0.0f;
         break;
@@ -4647,7 +4647,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
         E03(0xB4, u16) = 0;
         pos = *(Ea03V *)(e + 0x70);
         E03(0xB0, s16) = ((s16 (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(
-            &gSfxPlayer, 0x1F0, 0x64, 0x64, &D_800E9BD0, &pos.x, e, 2);
+            &gSfxPlayer, 0x1F0, 0x64, 0x64, &gCameraMatrix, &pos.x, e, 2);
         break;
     case 0:
         a = rand_float() * 5.0f - 2.5f;
@@ -5450,7 +5450,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
     case 10:
         if ((E02(0xB0, u16) == 0) & (pd < 10.0f) && pd < E02(0xB2, u16) / 5.0f) {
             ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(&gSfxPlayer, 0x103, 0x64, 0x64,
-                                                                                    &D_800E9BD0, &pos.x, e, 2);
+                                                                                    &gCameraMatrix, &pos.x, e, 2);
             char_anim_play(3, (f32 *)e);
             E02(0xB0, u16) = 1;
         }
@@ -5480,7 +5480,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
                 } while (s == E02(0xAE, u16));
                 E02(0xAE, u16) = s;
                 ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(&gSfxPlayer, s, 0x64, 0x64,
-                                                                                        &D_800E9BD0, &pos.x, e, 2);
+                                                                                        &gCameraMatrix, &pos.x, e, 2);
             }
         }
         if (tdist < 50.0f && *(u8 **)(d + 0xC) != NULL) {
@@ -6034,7 +6034,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
         *(f32 *)(e + 0x124) = 7.0f;
         pos = *(Ea11V *)(e + 0x70);
         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(&gSfxPlayer, 0x25E, 0x64, 0x64,
-                                                                                &D_800E9BD0, &pos.x, e, 2);
+                                                                                &gCameraMatrix, &pos.x, e, 2);
         break;
     case 0:
         E11(0xB0, u16) = 9;
@@ -6062,7 +6062,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
                         D_800A6E20 == 0) {
                         pos = *(Ea11V *)(e + 0x70);
                         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(
-                            &gSfxPlayer, 0x25D, 0x64, 0x64, &D_800E9BD0, &pos.x, NULL, 0);
+                            &gSfxPlayer, 0x25D, 0x64, 0x64, &gCameraMatrix, &pos.x, NULL, 0);
                         E11(0xB2, u16) = 30;
                         ((void (*)(void *, s32))ai_set_state)(o, 4);
                         D_800A6E20 = 1;
@@ -6377,7 +6377,7 @@ void enemy_ai_15(f32 **o_, f32 **d_) {
                 { E15A *a = *(E15A **)(c + 0xD8); a += *(u16 *)(c + 0x13A); *(u16 *)(c + 0x13C) = a->x4 - 1; }
             }
             ((void (*)(void *))enemy_death)(o);
-            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 0xD4, 0x7F, 100, &D_800E9BD0, 0, 1);
+            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 0xD4, 0x7F, 100, &gCameraMatrix, 0, 1);
             ((void (*)(void *, s32))ai_play_sfx)(E15C, 1);
         } else if (((s16 *)d)[5] >= 0 && (u8)((s32 (*)(s32))trigger_get_flag)(((s16 *)d)[5])) {
             ((void (*)(s32, void *))char_anim_play)(2, E15C);

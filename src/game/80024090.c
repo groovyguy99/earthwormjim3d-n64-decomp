@@ -44,10 +44,10 @@ extern M2C_UNK D_800BD304;
 extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800BD310;
 extern s32 D_800BDC84;
-extern s32 D_800D4178;
-extern M2C_UNK D_800D6208;
-extern M2C_UNK D_800E0540;
-extern s32 D_803B4FAC;
+extern s32 gAnimBufferPos;
+extern M2C_UNK gPiDmaIoMesg;
+extern M2C_UNK gPiDmaQueue;
+extern s32 gAnimBuffer;
 extern M2C_UNK D_B22090;
 extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
@@ -114,8 +114,8 @@ void char_anim_dma_load(s32 id) {
     rom = (u8 *)CT[id].c8 + (s32)&D_CD2F0;
     CT[id].e = (CadE *)buf;
     { register s32 aa asm("$4") = (s32)buf; register s32 bb asm("$5"); asm(""::"r"(aa)); b = 0x150; asm("":"=r"(b):"0"(b)); bb = b; asm(""::"r"(bb)); osInvalDCache(aa, bb); }
-    osPiStartDma((void *)&D_800D6208, 0, 0, rom, (s32)buf, b, (void *)&D_800E0540);
-    osRecvMesg((void *)&D_800E0540, 0, 1);
+    osPiStartDma((void *)&gPiDmaIoMesg, 0, 0, rom, (s32)buf, b, (void *)&gPiDmaQueue);
+    osRecvMesg((void *)&gPiDmaQueue, 0, 1);
     n = a & 0xFFFF;
     n3 = n * 3;
     for (i = 0; i < 14; i++) {
@@ -130,8 +130,8 @@ void char_anim_dma_load(s32 id) {
         if ((u32)b > 0x400000) debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n");
         if (D_800A6830 < (u32)b) D_800A6830 = (u32)end;
         osInvalDCache((s32)buf, a);
-        osPiStartDma((void *)&D_800D6208, 0, 0, rom, (s32)buf, a, (void *)&D_800E0540);
-        osRecvMesg((void *)&D_800E0540, 0, 1);
+        osPiStartDma((void *)&gPiDmaIoMesg, 0, 0, rom, (s32)buf, a, (void *)&gPiDmaQueue);
+        osRecvMesg((void *)&gPiDmaQueue, 0, 1);
         CT[id].e[i].data = buf;
     }
 }
@@ -219,7 +219,7 @@ void char_anim_eval(s32 id, s32 anim, u32 frame, f32 t, f32 scale, CaeV *out) {
 }
 
 void char_anim_set_debug(void) {
-    D_800D4178 = 0;
+    gAnimBufferPos = 0;
 }
 
 typedef struct { u16 nv; u8 p2[0x2E]; u32 dl0; u8 p34[0xC]; u32 dl1; u8 p44[0x1C]; } CadDef;
@@ -238,15 +238,15 @@ void char_anim_display(CadG **gp, u8 *o, f32 frame, u8 alt) {
     CadG *g;
 
     sc = *(f32 *)(o + 0x12C) * *(f32 *)(o + 0x12C);
-    end = D_800D4178 + cad_defs[type].nv * 16;
+    end = gAnimBufferPos + cad_defs[type].nv * 16;
     if (end <= 0xEA5F) {
         g = *gp;
         if (o != NULL) {
             { CadG *_g = g++; _g->w0 = 0x01020040; _g->w1 = (u32)o - 0x80000000; }
         }
-        char_anim_eval(type, a, fr, sc, frame, (CaeV *)(D_803B4FAC + D_800D4178));
-        { CadG *_g = g++; _g->w0 = 0xBC000C06; _g->w1 = D_803B4FAC + D_800D4178; }
-        D_800D4178 = end;
+        char_anim_eval(type, a, fr, sc, frame, (CaeV *)(gAnimBuffer + gAnimBufferPos));
+        { CadG *_g = g++; _g->w0 = 0xBC000C06; _g->w1 = gAnimBuffer + gAnimBufferPos; }
+        gAnimBufferPos = end;
         { CadG *_g = g++; _g->w0 = 0xFB000000; _g->w1 = o[0x138] | ~0xFF; }
         if (alt) {
             { CadG *_g = g++; _g->w0 = 0x06000000; _g->w1 = cad_defs[type].dl1; }

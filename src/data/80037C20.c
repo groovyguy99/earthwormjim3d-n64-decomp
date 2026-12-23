@@ -14,11 +14,11 @@ s16 D_800A6F02 = 0;
 
 s16 D_800A6F04[] = { 0, 0 };
 
-s32 D_800A6F08 = 0;
+s32 gWorldOffsetX = 0;
 
-s32 D_800A6F0C = 0;
+s32 gWorldOffsetY = 0;
 
-s32 D_800A6F10 = 0;
+s32 gWorldOffsetZ = 0;
 
 u8 D_800A6F14[] = { 0x00, 0x00, 0x00, 0x00 };
 

@@ -110,9 +110,9 @@ void player_build_matrix(void *, u8 *, u8);
 s32 player_load_model(void **arg0, f32 *arg2, f32 *);     /* static */
 void player_ride_input(f32 *arg0);                        /* static */
 void player_spawn_puff(f32 *arg0);                        /* static */
-extern s32 D_800A6F08;
-extern s32 D_800A6F0C;
-extern s32 D_800A6F10;
+extern s32 gWorldOffsetX;
+extern s32 gWorldOffsetY;
+extern s32 gWorldOffsetZ;
 extern s8 D_800A8590;
 extern u16 D_800A87B0;
 extern u8 D_800A87B2;
@@ -128,13 +128,13 @@ extern u8 D_800AF147;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK D_800BCD40;
+extern M2C_UNK gAnimInfo;
 typedef struct {
     u8 p0;
     u8 len;
     u8 p2[22];
 } PStateDef;
-extern PStateDef D_800BCDF0[];
+extern PStateDef gPlayerStateAnims[];
 extern M2C_UNK D_800BCDF1;
 extern M2C_UNK D_800BCDF2;
 extern M2C_UNK D_800BCDF4;
@@ -188,15 +188,15 @@ extern s16 gNextLevelEntry;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
 extern s32 D_800E0534;
-extern M2C_UNK D_800E0540;
+extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK D_800E7482;
 extern M2C_UNK D_800E7484;
 extern f32 gWeaponDisplayScale;
 extern s32 gWeaponDisplayTimer;
-extern M2C_UNK D_800E9BD0;
-extern f32 D_800E9C00;
-extern f32 D_800E9C04;
-extern f32 D_800E9C08;
+extern M2C_UNK gCameraMatrix;
+extern f32 gCameraNegX;
+extern f32 gCameraNegY;
+extern f32 gCameraNegZ;
 extern M2C_UNK *D_800E9C18;
 extern f32 D_800E9C38;
 extern s32 D_800E9CAC;
@@ -208,9 +208,9 @@ extern u16 D_800E9D98;
 extern s32 D_800E9D9C;
 extern M2C_UNK D_800E9DA4;
 extern u16 D_800E9DA6;
-extern u16 D_800E9DA8;
-extern u16 D_800E9DAA;
-extern s32 D_800E9E4C;
+extern u16 gCollisionGridWidth;
+extern u16 gCollisionGridDepth;
+extern s32 gCollisionCells;
 
 void player_check_pause(void) {
     if ((M2C_FIELD(gPlayer, u8 *, 0x2A3) != 0) || (dialog_is_open() & 0xFF) ||
@@ -266,7 +266,7 @@ void player_respawn(u8 *p, f32 t) {
         }
     }
     { f32 *pl = gPlayer; *(s32 *)(p + 0x2D8) = 0; sfx_play(&gSfxPlayer, 0x93, 0x7F, 0x64, pl, 1); }
-    sfx_play_at(&gSfxPlayer, 0x97, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+    sfx_play_at(&gSfxPlayer, 0x97, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     *(s32 *)(p + 0x2F0) = 0x19;
     p[0x2D0] = 0;
     *(f32 *)(p + 0x2CC) = 1.0f;
@@ -394,7 +394,7 @@ u8 *player_check_ledge(u8 *p) {
         return NULL;
     }
     {
-        PclC *cc = (PclC *)D_800E9E4C;
+        PclC *cc = (PclC *)gCollisionCells;
         cc += gx + gz * pcl_g.w;
         n = cc->head;
     }
@@ -1007,9 +1007,9 @@ void player_aim_update(u8 *p)
   {
     return;
   }
-  *((f32 *) (p + 0x49C)) = -D_800E9C00;
-  *((f32 *) (p + 0x4A0)) = -D_800E9C04;
-  new_var = -D_800E9C08;
+  *((f32 *) (p + 0x49C)) = -gCameraNegX;
+  *((f32 *) (p + 0x4A0)) = -gCameraNegY;
+  new_var = -gCameraNegZ;
   *((s32 *) (p + 0x494)) = *((s32 *) (p + 0x2F0));
   p[0x499] = (*((s32 *) (p + 0x2F0))) == 0x11;
   *((s32 *) (p + 0x2F0)) = 0x18;
@@ -1571,13 +1571,13 @@ s32 player_hit_react(f32 *pf) {
     sfx_play(&gSfxPlayer, 0x74, 0x7F, 0x64, pf, 1);
     switch (D_800A87C0) {
         case 0:
-            sfx_play_at(&gSfxPlayer, 0x80, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x80, 0x7F, 0x64, &gCameraMatrix, 0, 1);
             break;
         case 1:
-            sfx_play_at(&gSfxPlayer, 0x81, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x81, 0x7F, 0x64, &gCameraMatrix, 0, 1);
             break;
         case 2:
-            sfx_play_at(&gSfxPlayer, 0x82, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x82, 0x7F, 0x64, &gCameraMatrix, 0, 1);
             break;
     }
     n = (D_800A87C0 + 1) % 3;
@@ -1898,28 +1898,28 @@ void player_play_voice(u8 *p) {
     if (D_800D3BE6 == 0 && !(*(s32 *)(p + 0xFC) < 20 && D_800D3BE5 == 1)) {
         switch (rand_byte() & 7) {
             case 0:
-                sfx_play_at(&gSfxPlayer, 0x6D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x6D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 1:
-                sfx_play_at(&gSfxPlayer, 0x6E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x6E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 2:
-                sfx_play_at(&gSfxPlayer, 0xAD, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xAD, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 3:
-                sfx_play_at(&gSfxPlayer, 0xAE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xAE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 4:
-                sfx_play_at(&gSfxPlayer, 0xAF, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xAF, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 5:
-                sfx_play_at(&gSfxPlayer, 0x7C, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x7C, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 6:
-                sfx_play_at(&gSfxPlayer, 0xB0, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xB0, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 7:
-                sfx_play_at(&gSfxPlayer, 0xB1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xB1, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
         }
     }
@@ -1951,7 +1951,7 @@ s32 player_drown(PdrP *p, f32 dx, f32 dy, f32 dz, u8 quiet)
         return 0;
       }
       p->fl &= 0xC7;
-      new_var = D_800BCDF0[p->anim].len - 1;
+      new_var = gPlayerStateAnims[p->anim].len - 1;
       p->st = 0x16;
       p->x2CC = 1.3333334f;
       p->x2D8 = dy * 1.5f;
@@ -1972,15 +1972,15 @@ s32 player_drown(PdrP *p, f32 dx, f32 dy, f32 dz, u8 quiet)
       switch (rand_byte() & 7)
       {
         case 0:
-          sfx_play_at((u8 *) (&gSfxPlayer), 0x9A, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          sfx_play_at((u8 *) (&gSfxPlayer), 0x9A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
           break;
 
         case 1:
-          sfx_play_at((u8 *) (&gSfxPlayer), 0x99, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          sfx_play_at((u8 *) (&gSfxPlayer), 0x99, 0x7F, 0x64, &gCameraMatrix, 0, 1);
           break;
 
         case 2:
-          sfx_play_at((u8 *) (&gSfxPlayer), 0x9B, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          sfx_play_at((u8 *) (&gSfxPlayer), 0x9B, 0x7F, 0x64, &gCameraMatrix, 0, 1);
           break;
 
         default:
@@ -2843,7 +2843,7 @@ void player_head_track(f32 *m) {
     if (*(s32 *)((u8 *)gPlayer + 0x318) == 0 || D_800D9C7C != 0) {
         return;
     }
-    e = &((PhtE *)&D_800BCD40)[D_800BCDF0[*(u16 *)((u8 *)gPlayer + 0xC8)].p0];
+    e = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[*(u16 *)((u8 *)gPlayer + 0xC8)].p0];
     pts = e->pts;
     i = rand() % e->n;
     v[0].f = pts[i][0];
@@ -2888,7 +2888,7 @@ void player_footstep(u8 *p) {
     if (*(u16 *)(p + 0xCA) < 4) {
         D_800C62D0 = 0.0f;
     } else {
-        sfx_play_at(&gSfxPlayer, 0x148, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        sfx_play_at(&gSfxPlayer, 0x148, 0x7F, 0x64, &gCameraMatrix, 0, 1);
         D_800C62D0 += gTimeScale;
         ((PfsP *)p)->y -= gTimeScale * D_800C24A8;
         if (((PfsP *)p)->cA == 7) {
@@ -3187,7 +3187,7 @@ s32 player_ride_update(arg0) f32 *arg0; {
     if (!(PU8(0x2F4) & 8)) {
         PU16(0x31C)++;
     }
-    if (PU16(0x31C) >= D_800BCDF0[PU16(0x31E)].len || (PS32(0x27C) == 4 && (PU8(0x2F4) & 0x20))) {
+    if (PU16(0x31C) >= gPlayerStateAnims[PU16(0x31E)].len || (PS32(0x27C) == 4 && (PU8(0x2F4) & 0x20))) {
         if (PU8(0x2F4) & 0x10) {
             PU8(0x2F4) = (PU8(0x2F4) ^ 0x10) | 8;
             PU16(0x31E) = 7;
@@ -3212,7 +3212,7 @@ s32 player_ride_update(arg0) f32 *arg0; {
             PU16(0xCA) = 0x18;
         }
     }
-    if (PU16(0xCA) >= D_800BCDF0[anim].len) {
+    if (PU16(0xCA) >= gPlayerStateAnims[anim].len) {
         PU16(0xCA) = 0;
         switch (PU16(0xC8)) {
         case 34:
@@ -3364,7 +3364,7 @@ typedef struct {
 } PlayerS;
 s32 player_set_state(u32 s, PlayerS *p) {
     u32 three = 3;
-    if (s >= 44 || D_800BCDF0[s].len == 0) {
+    if (s >= 44 || gPlayerStateAnims[s].len == 0) {
         return 0;
     }
     if (p->state != s) {
@@ -3377,7 +3377,7 @@ s32 player_set_state(u32 s, PlayerS *p) {
         }
     }
     p->state = s;
-    if (!(p->timer < D_800BCDF0[(u16)s].len)) {
+    if (!(p->timer < gPlayerStateAnims[(u16)s].len)) {
         p->timer = 0;
     }
     return 1;
@@ -3402,7 +3402,7 @@ typedef struct {
     u8 pC[8];
     f32 *tab;
 } PdDef;
-extern PdDef pd_tbl[] __asm__("D_800BCDF0");
+extern PdDef pd_tbl[] __asm__("gPlayerStateAnims");
 #define PD_MUL8(p)                                                                                                     \
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
@@ -3434,9 +3434,9 @@ typedef union {
     m.f[13] += (f32)tx * m.f[1] + (f32)ty * m.f[5] + (f32)tz * m.f[9]; \
     m.f[14] += (f32)tx * m.f[2] + (f32)ty * m.f[6] + (f32)tz * m.f[10]; \
     guMtxF2L(&m, dst); \
-    mtx_set_elem(dst, 0xC, mtx_get_elem(dst, 0xC) + D_800A6F08); \
-    mtx_set_elem(dst, 0xD, mtx_get_elem(dst, 0xD) + D_800A6F0C); \
-    mtx_set_elem(dst, 0xE, mtx_get_elem(dst, 0xE) + D_800A6F10); \
+    mtx_set_elem(dst, 0xC, mtx_get_elem(dst, 0xC) + gWorldOffsetX); \
+    mtx_set_elem(dst, 0xD, mtx_get_elem(dst, 0xD) + gWorldOffsetY); \
+    mtx_set_elem(dst, 0xE, mtx_get_elem(dst, 0xE) + gWorldOffsetZ); \
 }
 s32 player_draw(void **gp, u8 *o, s32 wait) {
     PdU m;
@@ -3463,7 +3463,7 @@ s32 player_draw(void **gp, u8 *o, s32 wait) {
         s = 1.0f;
     }
     if (wait & 0xFF) {
-        osRecvMesg(&D_800E0540, NULL, 1);
+        osRecvMesg(&gPiDmaQueue, NULL, 1);
     }
     anim_key_lerp(*(u16 *)(o + 0xC8), *(u16 *)(o + 0xCA));
     m = *(PdU *)o;
@@ -3499,10 +3499,10 @@ typedef struct {
 extern f32 pbm_scale[] __asm__("D_800BCDF8");
 extern s16 pbm_off[] __asm__("D_800BCDF2");
 typedef struct { u16 p0; s16 x, y, z; f32 k; s32 pad[3]; } PbmC;
-extern PbmC pc[] __asm__("D_800BCDF0");
+extern PbmC pc[] __asm__("gPlayerStateAnims");
 typedef struct { u16 p0; s16 o[3]; f32 k; s32 pad[3]; } PbmD;
-extern PbmD pd[] __asm__("D_800BCDF0");
-extern s32 pbm_add[3] __asm__("D_800A6F08");
+extern PbmD pd[] __asm__("gPlayerStateAnims");
+extern s32 pbm_add[3] __asm__("gWorldOffsetX");
 #define PBM_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         *(u16 *)&(x) = ((*(u16 *)&(x) & 0xFF80) + 0x180) | (*(u16 *)&(x) & 0x7F);                                      \
@@ -3575,7 +3575,7 @@ void player_build_matrix(void *out, u8 *pl, u8 flag)
   {
     row = *((u16 *) (pl + 0xC8));
   }
-  { PhtE *q = &((PhtE *)&D_800BCD40)[D_800BCDF0[row].p0]; asm("":"=r"(q):"0"(q)); e = (u8 *)q->pts; }
+  { PhtE *q = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[row].p0]; asm("":"=r"(q):"0"(q)); e = (u8 *)q->pts; }
   t[0] = *((s16 *) (e + 0x40));
   t[1] = *((s16 *) (e + 0x42));
   t[2] = *((s16 *) (e + 0x44));
@@ -3795,7 +3795,7 @@ void player_ride_input(f32 *pf) {
     case 22:
         if (fr == 0) {
             music_stop_sfx();
-            sfx_play_at(&gSfxPlayer, 0x77, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x77, 0x7F, 0x64, &gCameraMatrix, 0, 1);
         }
         break;
     case 12:

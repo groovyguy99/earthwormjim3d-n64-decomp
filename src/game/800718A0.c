@@ -54,7 +54,7 @@ extern M2C_UNK D_800ADBD8;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK D_800BD31C;
-extern s32 D_800C63A0;
+extern s32 gSfxFxType;
 extern M2C_UNK gSfxPlayer;
 typedef struct {
     s32 x0;
@@ -67,10 +67,10 @@ extern M2C_UNK D_800D3738;
 extern s32 D_800D373C;
 extern M2C_UNK D_800D3744;
 extern M2C_UNK D_800D374C;
-extern f32 D_800E9BD0;
+extern f32 gCameraMatrix;
 extern f32 D_800E9C10;
 extern f32 D_800E9C30;
-extern u16 D_80100768;
+extern u16 gSfxFxValue;
 
 void sfx_voice_stop(u8 *base, s32 idx) {
     u8 *v = base + idx * 0x28;
@@ -521,7 +521,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
             if (pitch != 100) {
                 snd_set_pitch(e->handle, (pitch - 100) * k);
             }
-            snd_set_channel_param(e->handle, D_80100768);
+            snd_set_channel_param(e->handle, gSfxFxValue);
         }
     }
     return e->handle;
@@ -1535,22 +1535,22 @@ void sfx_update_random(u8 *m, u8 *pl) {
         if (f == 1) {
             switch (rand_byte() & 3) {
                 case 0:
-                    if (sfx_play_at(m, 0x70, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    if (sfx_play_at(m, 0x70, 0x7F, 100, &gCameraMatrix, 0, f)) {
                         m[0x4C5] = 0;
                     }
                     break;
                 case 1:
-                    if (sfx_play_at(m, 0x75, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    if (sfx_play_at(m, 0x75, 0x7F, 100, &gCameraMatrix, 0, f)) {
                         m[0x4C5] = 0;
                     }
                     break;
                 case 2:
-                    if (sfx_play_at(m, 0x76, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    if (sfx_play_at(m, 0x76, 0x7F, 100, &gCameraMatrix, 0, f)) {
                         m[0x4C5] = 0;
                     }
                     break;
                 case 3:
-                    if (sfx_play_at(m, 0x77, 0x7F, 100, &D_800E9BD0, 0, f)) {
+                    if (sfx_play_at(m, 0x77, 0x7F, 100, &gCameraMatrix, 0, f)) {
                         m[0x4C5] = 0;
                     }
                     break;
@@ -1562,7 +1562,7 @@ void sfx_update_random(u8 *m, u8 *pl) {
     }
     f = m[0x4C6];
     if (f == 1) {
-        if (sfx_play_at(m, 0x71, 0x7F, 100, &D_800E9BD0, 0, f)) {
+        if (sfx_play_at(m, 0x71, 0x7F, 100, &gCameraMatrix, 0, f)) {
             m[0x4C6] = 0;
         }
     }
@@ -1572,7 +1572,7 @@ void sfx_update_random(u8 *m, u8 *pl) {
         pos[1] = *(f32 *)(o + 0x74);
         pos[2] = *(f32 *)(o + 0x78);
         sfx_play_at(m, *(u16 *)((u8 *)&D_800BD31C + *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x60), 0x7F, 100,
-                    &D_800E9BD0, pos, 2);
+                    &gCameraMatrix, pos, 2);
         *(u8 **)(m + 0x4C8) = NULL;
     }
 }
@@ -1637,17 +1637,17 @@ void sfx_restart_music(void *arg0, s32 arg1) {
 }
 
 void sfx_reset_fx(s32 arg0) {
-    if (arg0 != D_800C63A0) {
-        D_800C63A0 = arg0;
+    if (arg0 != gSfxFxType) {
+        gSfxFxType = arg0;
         switch (arg0) {
             case 0:
-                D_80100768 = 0;
+                gSfxFxValue = 0;
                 break;
             case 5:
-                D_80100768 = 0x32;
+                gSfxFxValue = 0x32;
                 break;
             default:
-                D_80100768 = 0x7F;
+                gSfxFxValue = 0x7F;
                 break;
         }
         while (snd_cmd_fx(arg0) == 0) {
@@ -1677,9 +1677,9 @@ void sfx_set_fx_type(s32 arg0) {
     switch (temp_a0) {
         case 0:
         case 1:
-            if (D_800C63A0 != 0) {
-                D_800C63A0 = 0;
-                D_80100768 = 0;
+            if (gSfxFxType != 0) {
+                gSfxFxType = 0;
+                gSfxFxValue = 0;
                 do {
 
                 } while (snd_cmd_fx(0) == 0);
@@ -1687,9 +1687,9 @@ void sfx_set_fx_type(s32 arg0) {
             }
             return;
         case 2:
-            if (D_800C63A0 != 1) {
-                D_800C63A0 = 1;
-                D_80100768 = 0x7F;
+            if (gSfxFxType != 1) {
+                gSfxFxType = 1;
+                gSfxFxValue = 0x7F;
                 do {
 
                 } while (snd_cmd_fx(1) == 0);
@@ -1697,9 +1697,9 @@ void sfx_set_fx_type(s32 arg0) {
             }
             break;
         case 4:
-            if (D_800C63A0 != 3) {
-                D_800C63A0 = 3;
-                D_80100768 = 0x7F;
+            if (gSfxFxType != 3) {
+                gSfxFxType = 3;
+                gSfxFxValue = 0x7F;
                 do {
 
                 } while (snd_cmd_fx(3) == 0);
@@ -1707,9 +1707,9 @@ void sfx_set_fx_type(s32 arg0) {
             }
             break;
         case 5:
-            if (D_800C63A0 != 4) {
-                D_800C63A0 = 4;
-                D_80100768 = 0x7F;
+            if (gSfxFxType != 4) {
+                gSfxFxType = 4;
+                gSfxFxValue = 0x7F;
                 do {
 
                 } while (snd_cmd_fx(4) == 0);
@@ -1717,9 +1717,9 @@ void sfx_set_fx_type(s32 arg0) {
             }
             break;
         case 6:
-            if (D_800C63A0 != 5) {
-                D_800C63A0 = 5;
-                D_80100768 = 0x32;
+            if (gSfxFxType != 5) {
+                gSfxFxType = 5;
+                gSfxFxValue = 0x32;
                 do {
 
                 } while (snd_cmd_fx(5) == 0);
@@ -1727,9 +1727,9 @@ void sfx_set_fx_type(s32 arg0) {
             }
             break;
         default:
-            if (D_800C63A0 != 2) {
-                D_800C63A0 = 2;
-                D_80100768 = 0x7F;
+            if (gSfxFxType != 2) {
+                gSfxFxType = 2;
+                gSfxFxValue = 0x7F;
                 do {
 
                 } while (snd_cmd_fx(2) == 0);
@@ -1801,7 +1801,7 @@ void sfx_play_random(s32 id, f32 *o, u32 mode, u8 max) {
         }
     }
     if (pos != NULL) {
-        sfx_play_3d(&gSfxPlayer, snd, 0x7F, pitch, &D_800E9BD0, pos, o, mode);
+        sfx_play_3d(&gSfxPlayer, snd, 0x7F, pitch, &gCameraMatrix, pos, o, mode);
     } else {
         sfx_play(&gSfxPlayer, snd, 0x7F, pitch, o, mode);
     }

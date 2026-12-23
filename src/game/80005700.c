@@ -10,7 +10,7 @@ extern M2C_UNK D_800A6F60;
 extern M2C_UNK D_800AED24;
 extern M2C_UNK D_800AED26;
 extern M2C_UNK gTextureAtlas;
-extern void *D_800C43E0;
+extern void *gParticles;
 extern M2C_UNK D_800C43EC;
 extern M2C_UNK D_800C43F0;
 extern M2C_UNK D_800C43F4;
@@ -33,7 +33,7 @@ void particle_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5) {
         temp_v0 = temp_v1 * 0x24;
         *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 3;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&D_800C43E0;
+        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, s32 *, 4) = arg0;
         M2C_FIELD(temp_v0_2, s32 *, 8) = arg1;
         M2C_FIELD(temp_v0_2, s32 *, 0xC) = arg2;
@@ -52,7 +52,7 @@ void particle_add_simple(s32 arg0) {
         temp_v0 = temp_a1 * 9;
         *(&D_800C4400 + temp_v0) = 0;
         gParticleCount += 1;
-        *(&D_800C43E0 + temp_v0) = arg0;
+        *(&gParticles + temp_v0) = arg0;
     }
 }
 
@@ -66,7 +66,7 @@ void particle_add_sprite(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
         temp_v0 = temp_v1 * 0x24;
         *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 2;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&D_800C43E0;
+        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, s32 *, 0) = arg2;
         M2C_FIELD(temp_v0_2, s32 *, 4) = arg3;
         M2C_FIELD(temp_v0_2, s32 *, 8) = arg4;
@@ -89,7 +89,7 @@ void particle_add_colored(s32 arg0, s8 arg1, s8 arg2) {
         temp_v0 = temp_v1 * 0x24;
         *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 4;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&D_800C43E0;
+        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, s32 *, 0) = arg0;
         M2C_FIELD(temp_v0_2, s8 *, 4) = arg1;
         M2C_FIELD(temp_v0_2, s8 *, 5) = arg2;
@@ -106,7 +106,7 @@ void particle_add_billboard(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u1
         temp_v0 = temp_v1 * 0x24;
         *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 1;
         gParticleCount += 1;
-        temp_v0_2 = temp_v0 + (u8 *)&D_800C43E0;
+        temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, f32 *, 0xC) = arg2;
         M2C_FIELD(temp_v0_2, f32 *, 0x10) = arg3;
         M2C_FIELD(temp_v0_2, f32 *, 0x14) = arg4;
@@ -144,11 +144,11 @@ typedef struct { s32 pad0; s32 mtx; s32 dl; f32 x, y, z; u8 a; u8 pad19[7]; s32 
 typedef struct { s32 x0, x1, y0, y1; u16 spr; u16 s; f32 z; f32 scale; u8 a; u8 pad1D[3]; s32 type; } PdT2;
 typedef struct { u8 *obj; s32 mtx; s32 seg; s32 dl; s8 a; u8 pad11[3]; s32 mode; s32 pad18[2]; s32 type; } PdT3;
 typedef struct { u8 *obj; s8 b4; u8 a; u8 pad6[2]; s32 pad8[6]; s32 type; } PdT4;
-extern PdT0 P0[] asm("D_800C43E0");
-extern PdT1 P1[] asm("D_800C43E0");
-extern PdT2 P2[] asm("D_800C43E0");
-extern PdT3 P3[] asm("D_800C43E0");
-extern PdT4 P4[] asm("D_800C43E0");
+extern PdT0 P0[] asm("gParticles");
+extern PdT1 P1[] asm("gParticles");
+extern PdT2 P2[] asm("gParticles");
+extern PdT3 P3[] asm("gParticles");
+extern PdT4 P4[] asm("gParticles");
 
 typedef struct {
     s32 w[8];
@@ -187,7 +187,7 @@ void particles_draw(Gfx **gp)
   PK(0xBA001402, 0);
   PK(0xB6000000, 0x20000);
   PK(0xB9000201, 0);
-  p = (u8 *) (&D_800C43E0);
+  p = (u8 *) (&gParticles);
   for (i = 0; i < gParticleCount; i++)
   {
     s[i].idx = i;
@@ -223,7 +223,7 @@ void particles_draw(Gfx **gp)
   qsort(s, gParticleCount, 8, particle_depth_cmp);
   for (i = 0; i < gParticleCount; i++)
   {
-    p = ((u8 *) (&D_800C43E0)) + (s[i].idx * 0x24);
+    p = ((u8 *) (&gParticles)) + (s[i].idx * 0x24);
     switch (*((s32 *) (p + 0x20)))
     {
       case 0:

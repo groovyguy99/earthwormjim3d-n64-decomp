@@ -17,8 +17,8 @@ typedef struct {
     u32 size;
     void *piHandle;
 } AmIoMsg;
-extern AmDmaBuf *D_800CB3E0;
-extern AmDmaBuf *D_800CB3E4;
+extern AmDmaBuf *gAmDmaUsed;
+extern AmDmaBuf *gAmDmaFree;
 extern AmIoMsg *D_800CB3EC;
 extern u32 D_800CB3F4;
 extern s32 D_800CB3F8;
@@ -28,7 +28,7 @@ extern void *D_800D8F78;
 extern u32 D_800E1AA4;
 extern s32 osRecvMesg(void *, void **, s32);
 extern s32 osEPiStartDma(void *, AmIoMsg *, s32);
-extern AmDmaBuf *D_800CB3E8;
+extern AmDmaBuf *gAmDmaBufs;
 extern void **D_800CB3F0;
 extern void *osCartRomInit(void);
 extern void *amMalloc(s32);
@@ -41,20 +41,20 @@ void *amDmaInit(s32 n, s32 size) {
     D_800CB414 = osCartRomInit();
     D_800CB3EC = amMalloc(n * 2 * sizeof(AmIoMsg));
     D_800CB3F0 = amMalloc(n * 2 * sizeof(void *));
-    D_800CB3E8 = amMalloc(n * sizeof(AmDmaBuf));
-    amBzero(D_800CB3E8, 0, n * sizeof(AmDmaBuf));
+    gAmDmaBufs = amMalloc(n * sizeof(AmDmaBuf));
+    amBzero(gAmDmaBufs, 0, n * sizeof(AmDmaBuf));
     for (i = 0; i < n - 1; i++) {
-        D_800CB3E8[i].next = &D_800CB3E8[i] + 1;
-        D_800CB3E8[i].next->prev = &D_800CB3E8[i];
-        D_800CB3E8[i].ptr = amMalloc(size);
-        D_800CB3E8[i].startAddr = -1;
+        gAmDmaBufs[i].next = &gAmDmaBufs[i] + 1;
+        gAmDmaBufs[i].next->prev = &gAmDmaBufs[i];
+        gAmDmaBufs[i].ptr = amMalloc(size);
+        gAmDmaBufs[i].startAddr = -1;
     }
-    D_800CB3E8[i].ptr = amMalloc(size);
-    D_800CB3E8[i].startAddr = -1;
+    gAmDmaBufs[i].ptr = amMalloc(size);
+    gAmDmaBufs[i].startAddr = -1;
     D_800CB3F4 = size;
     D_800CB3F8 = 0;
-    D_800CB3E0 = 0;
-    D_800CB3E4 = D_800CB3E8;
+    gAmDmaUsed = 0;
+    gAmDmaFree = gAmDmaBufs;
     osCreateMesgQueue(D_800CB3FC, D_800CB3F0, n * 2);
     return amDmaFrameReset;
 }
@@ -66,7 +66,7 @@ void __amHandleDoneMsg(void) {
     for (; D_800CB3F8 != 0; D_800CB3F8--) {
         osRecvMesg(D_800CB3FC, &msg, 0);
     }
-    p = D_800CB3E0;
+    p = gAmDmaUsed;
     while (p != 0) {
         if (--p->lastFrame == 0) {
             n = p->next;
@@ -76,11 +76,11 @@ void __amHandleDoneMsg(void) {
             if (p->prev != 0) {
                 p->prev->next = p->next;
             } else {
-                D_800CB3E0 = p->next;
+                gAmDmaUsed = p->next;
             }
             p->prev = 0;
-            p->next = D_800CB3E4;
-            D_800CB3E4 = p;
+            p->next = gAmDmaFree;
+            gAmDmaFree = p;
             p = n;
         } else {
             p = p->next;
@@ -139,7 +139,7 @@ void *amDmaRead(u32 addr, s32 len) {
         }
         handle = D_800CB414;
     }
-    s = D_800CB3E0;
+    s = gAmDmaUsed;
     lastDmaPtr = 0;
     end = addr + len;
     while (s != 0) {
@@ -153,11 +153,11 @@ void *amDmaRead(u32 addr, s32 len) {
         lastDmaPtr = s;
         s = s->next;
     }
-    dmaPtr = D_800CB3E4;
+    dmaPtr = gAmDmaFree;
     if (dmaPtr == 0) {
-        return D_800CB3E0;
+        return gAmDmaUsed;
     }
-    D_800CB3E4 = dmaPtr->next;
+    gAmDmaFree = dmaPtr->next;
     if (lastDmaPtr != 0) {
         t = lastDmaPtr->next;
         dmaPtr->next = t;
@@ -168,11 +168,11 @@ void *amDmaRead(u32 addr, s32 len) {
         lastDmaPtr->next = dmaPtr;
     } else {
         dmaPtr->prev = 0;
-        dmaPtr->next = D_800CB3E0;
-        if (D_800CB3E0 != 0) {
-            D_800CB3E0->prev = dmaPtr;
+        dmaPtr->next = gAmDmaUsed;
+        if (gAmDmaUsed != 0) {
+            gAmDmaUsed->prev = dmaPtr;
         }
-        D_800CB3E0 = dmaPtr;
+        gAmDmaUsed = dmaPtr;
     }
     dmaPtr->startAddr = addr & ~1;
     dmaPtr->lastFrame = 2;

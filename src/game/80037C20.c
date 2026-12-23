@@ -11,9 +11,9 @@ extern void level_restart(void *);
 
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern u16 D_800A6F00;
-extern s32 D_800A6F08;
-extern s32 D_800A6F0C;
-extern s32 D_800A6F10;
+extern s32 gWorldOffsetX;
+extern s32 gWorldOffsetY;
+extern s32 gWorldOffsetZ;
 extern u8 D_800A6F14;
 extern void *D_800E1AA8[];
 extern s32 mtx_get_elem(void *, s32);
@@ -23,14 +23,14 @@ extern f32 D_800E9B50;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB0;
 extern f32 D_800E9BB8;
-extern f32 D_800E9C04;
+extern f32 gCameraNegY;
 extern f32 D_800E9BA4;
 extern f32 D_800E9BA8;
-extern f32 D_800E9C08;
+extern f32 gCameraNegZ;
 extern f32 D_800E9B90;
 extern f32 D_800E9BA0;
 extern f32 D_800E9B94;
-extern f32 D_800E9C00;
+extern f32 gCameraNegX;
 extern f32 D_800E9B64;
 extern f32 D_800E9BB4;
 M2C_UNK player_die(void *, M2C_UNK);       /* extern */
@@ -51,7 +51,7 @@ typedef struct {
     u8 len;
     u8 p2[22];
 } CftSt;
-extern CftSt cft_st[] __asm__("D_800BCDF0");
+extern CftSt cft_st[] __asm__("gPlayerStateAnims");
 void camera_follow_target(u8 *p) {
     s32 lim;
 
@@ -334,9 +334,9 @@ void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, 
     m.m[13] = p[1].f;
     m.m[14] = p[2].f;
     ((void (*)(void *, void *))guMtxF2L)(&m, out);
-    mtx_set_elem(out, 12, mtx_get_elem(out, 12) + D_800A6F08);
-    mtx_set_elem(out, 13, mtx_get_elem(out, 13) + D_800A6F0C);
-    mtx_set_elem(out, 14, mtx_get_elem(out, 14) + D_800A6F10);
+    mtx_set_elem(out, 12, mtx_get_elem(out, 12) + gWorldOffsetX);
+    mtx_set_elem(out, 13, mtx_get_elem(out, 13) + gWorldOffsetY);
+    mtx_set_elem(out, 14, mtx_get_elem(out, 14) + gWorldOffsetZ);
     D_800E1AA8[D_800A6F00++] = out;
     md = model_table_lookup(0x4825);
     if (*(void **)(md + 0xC) == NULL) {
@@ -376,11 +376,11 @@ void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     temp_ft3 = (arg1 * temp_fv1) / D_800E9B50;
     temp_ft2 = (arg2 * temp_fv1) / D_800E9B64;
     M2C_FIELD(arg0, f32 *, 0) =
-        (f32)(-D_800E9C00 + (D_800E9B90 * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
+        (f32)(-gCameraNegX + (D_800E9B90 * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
     M2C_FIELD(arg0, f32 *, 4) =
-        (f32)(-D_800E9C04 + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
+        (f32)(-gCameraNegY + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
     M2C_FIELD(arg0, f32 *, 8) =
-        (f32)(-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
+        (f32)(-gCameraNegZ + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
 
 f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z) {
@@ -400,7 +400,7 @@ f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z) {
 }
 
 extern void *gPlayer;
-extern u32 D_800D417C;
+extern u32 gFarDistance;
 static inline f32 wds_px(f32 *m, f32 x, f32 y, f32 z) {
     f32 w = x * m[3] + y * m[7] + z * m[11] + m[15];
     f32 r;
@@ -472,7 +472,7 @@ u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
   g = yc + a * ({ kx = *(f32 *)(c + 0x150); kx; });
   h = (cz - oz) + ({ pz = *(f32 *)(c + 0x140); pz; }); h *= *(f32 *)(c + 0x170);
   h = g + h;
-  if (((f32) D_800D417C) < h)
+  if (((f32) gFarDistance) < h)
   {
     return 0;
   }
@@ -503,7 +503,7 @@ u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
 }
 
 extern void *gPlayer;
-extern u32 D_800D417C;
+extern u32 gFarDistance;
 s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 d;
     f32 ny;
@@ -531,7 +531,7 @@ s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
         if (d < 0.0f) {
             return 0;
         }
-        if ((f32)D_800D417C < d) {
+        if ((f32)gFarDistance < d) {
             return 0;
         }
         dx = ex;
@@ -617,7 +617,7 @@ u8 water_draw_ripples(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
         if (d < 0.0f) {
             return 0;
         }
-        if ((f32)D_800D417C < d) {
+        if ((f32)gFarDistance < d) {
             return 0;
         }
     }
@@ -721,9 +721,9 @@ void gfx_reset_model_mtx(void) {
 
     for (i = 0; i < D_800A6F00; i++) {
         p = &D_800E1AA8[i];
-        mtx_set_elem(*p, 0xC, mtx_get_elem(*p, 0xC) - D_800A6F08);
-        mtx_set_elem(*p, 0xD, mtx_get_elem(*p, 0xD) - D_800A6F0C);
-        mtx_set_elem(*p, 0xE, mtx_get_elem(*p, 0xE) - D_800A6F10);
+        mtx_set_elem(*p, 0xC, mtx_get_elem(*p, 0xC) - gWorldOffsetX);
+        mtx_set_elem(*p, 0xD, mtx_get_elem(*p, 0xD) - gWorldOffsetY);
+        mtx_set_elem(*p, 0xE, mtx_get_elem(*p, 0xE) - gWorldOffsetZ);
     }
     D_800A6F14 = 0;
     D_800A6F00 = 0;
@@ -917,9 +917,9 @@ void obj_draw_animated(Gfx **gp, OdaOb *o, void *lv, s8 *out, s32 vis) {
     u8 lit;
 
     D_800E1AA8[D_800A6F00++] = o->mtx;
-    mtx_set_elem(o->mtx, 12, mtx_get_elem(o->mtx, 12) + D_800A6F08);
-    mtx_set_elem(o->mtx, 13, mtx_get_elem(o->mtx, 13) + D_800A6F0C);
-    mtx_set_elem(o->mtx, 14, mtx_get_elem(o->mtx, 14) + D_800A6F10);
+    mtx_set_elem(o->mtx, 12, mtx_get_elem(o->mtx, 12) + gWorldOffsetX);
+    mtx_set_elem(o->mtx, 13, mtx_get_elem(o->mtx, 13) + gWorldOffsetY);
+    mtx_set_elem(o->mtx, 14, mtx_get_elem(o->mtx, 14) + gWorldOffsetZ);
     if (o->c != NULL && (o->c->fl & 0xC800)) {
         goto skip;
     }
@@ -991,7 +991,7 @@ extern void *D_800E95A8;
 extern void *D_800E95AC;
 extern u8 D_800E95F4;
 extern u8 D_800E95FC;
-extern u8 *D_803B4FAC;
+extern u8 *gAnimBuffer;
 extern u8 D_800E9528[];
 extern u8 D_800D9C7C;
 extern u16 D_800A6F02;
@@ -1076,13 +1076,13 @@ typedef struct { void *xp[0x200]; } SP;
 #define OB(id) ((u8 *)(LV_W(0xC) + (id) * 0xD0))
 #define GD_CORNER(sx, sy)                                                                                              \
     {                                                                                                                  \
-        f32 d = D_800D417C;                                                                                            \
+        f32 d = gFarDistance;                                                                                            \
         f32 e = d + 1.0f;                                                                                              \
         f32 x = sx e / D_800E9B50;                                                                                     \
         f32 y = sy e / D_800E9B64;                                                                                     \
-        v[0] = -D_800E9C00 + D_800E9B90 * x + D_800E9B94 * y + D_800E9B98 * d;                                         \
-        v[1] = -D_800E9C04 + D_800E9BA0 * x + D_800E9BA4 * y + D_800E9BA8 * d;                                         \
-        v[2] = -D_800E9C08 + D_800E9BB0 * x + D_800E9BB4 * y + D_800E9BB8 * d;                                         \
+        v[0] = -gCameraNegX + D_800E9B90 * x + D_800E9B94 * y + D_800E9B98 * d;                                         \
+        v[1] = -gCameraNegY + D_800E9BA0 * x + D_800E9BA4 * y + D_800E9BA8 * d;                                         \
+        v[2] = -gCameraNegZ + D_800E9BB0 * x + D_800E9BB4 * y + D_800E9BB8 * d;                                         \
         if (v[0] < bb[0][0]) {                                                                                            \
             bb[0][0] = v[0];                                                                                              \
         }                                                                                                              \
@@ -1184,9 +1184,9 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             mask = -1;
         }
         if (AW(GP, 0xF4) == 2) {
-            D_800D417C = 8000;
+            gFarDistance = 8000;
         } else {
-            D_800D417C = 5600;
+            gFarDistance = 5600;
         }
         {
             f32 ex = CM_F(0x138);
@@ -1248,8 +1248,8 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                 D_800E95AC = 0;
                 D_800E95F4 = 1;
                 D_800E95FC = 1;
-                memset(D_803B4FAC, 0, 60000);
-                b = D_803B4FAC;
+                memset(gAnimBuffer, 0, 60000);
+                b = gAnimBuffer;
                 D_800E95A8 = b;
                 b += 0xA00;
                 D_800E95AC = b;
@@ -1612,7 +1612,7 @@ typedef struct {
     f32 m[4][4];
 } GuM;
 extern GuM gu_a __asm__("D_800E9C10");
-extern GuM gu_b __asm__("D_800E9BD0");
+extern GuM gu_b __asm__("gCameraMatrix");
 extern f32 gu_cx __asm__("D_800D279C");
 extern f32 gu_cy __asm__("D_800E9A98");
 extern f32 gu_cz __asm__("D_800D4188");
@@ -1625,7 +1625,7 @@ extern GuCam gu_cam __asm__("gCamera");
 extern u8 D_800E9CB0;
 extern u8 gControllerState[];
 extern u8 gCamera[];
-extern f32 D_800D2790;
+extern f32 gStickMagnitude;
 extern u8 D_800DFB08;
 extern u8 D_800E847C[];
 typedef struct {
@@ -1717,7 +1717,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         switch (*(s32 *)(pl + 0xF4)) {
         case 0:
             if (gfx_get_letterbox() != 3) {
-                ((void (*)(f32, void *))player_pose_update)(D_800D2790 * 1.5f, gPlayer);
+                ((void (*)(f32, void *))player_pose_update)(gStickMagnitude * 1.5f, gPlayer);
                 ((void (*)(void *))player_tick)(pl);
             }
             break;
@@ -1796,7 +1796,7 @@ void game_check_restart(void) {
     }
 }
 
-extern s32 D_800D4178;
+extern s32 gAnimBufferPos;
 typedef struct { s16 x, y, z; u16 f; s32 tc; s32 cn; } OdaV;
 typedef struct { u16 n; u8 p2[2]; u32 nframes; u32 dl; u8 pC[4]; s16 **anim; } OdaH;
 typedef struct { u8 p0[8]; OdaH *h; u8 pC[0xC]; OdaV *v; } OdaO;
@@ -1805,7 +1805,7 @@ void obj_display_animating(OdaG **gp, OdaO *o, s32 frame_) {
     u8 frame = frame_;
     OdaH *h = o->h;
     s32 c = h->n & 0x3FF;
-    s32 end = D_800D4178 + (u16)c * 16;
+    s32 end = gAnimBufferPos + (u16)c * 16;
     s32 n;
     OdaG *g3;
     OdaG *g;
@@ -1819,7 +1819,7 @@ void obj_display_animating(OdaG **gp, OdaO *o, s32 frame_) {
         g = *gp;
         s = o->v;
         f = frame < h->nframes ? frame : 0;
-        d = (OdaV *)(D_803B4FAC + D_800D4178);
+        d = (OdaV *)(gAnimBuffer + gAnimBufferPos);
         if (f == 0) {
             n = c; asm("":"=r"(n):"0"(n));
             if (n != 0) do {
@@ -1842,11 +1842,11 @@ void obj_display_animating(OdaG **gp, OdaO *o, s32 frame_) {
         }
         g2 = g++;
         g2->w0 = 0xBC000C06;
-        g2->w1 = (u32)(D_803B4FAC + D_800D4178);
+        g2->w1 = (u32)(gAnimBuffer + gAnimBufferPos);
         g3 = g++;
         g3->w0 = 0x06000000;
         g3->w1 = h->dl;
-        D_800D4178 = end;
+        gAnimBufferPos = end;
         *gp = g;
     } else {
         debug_printf("DISP_DisplayAnimatingObject:  Out of animated object scratch memory.");
@@ -1868,7 +1868,7 @@ extern f32 vum_cy __asm__("D_800E9A98");
 extern f32 vum_cz __asm__("D_800D4188");
 
 extern VumM vum_a __asm__("D_800E9C10");
-extern VumM vum_b __asm__("D_800E9BD0");
+extern VumM vum_b __asm__("gCameraMatrix");
 void view_update_matrices(u8 *cam, u8 *lv) {
     VumM m;
     VumM n;
@@ -1888,9 +1888,9 @@ void view_update_matrices(u8 *cam, u8 *lv) {
     VUM_MUL8(vum_cx);
     VUM_MUL8(vum_cy);
     VUM_MUL8(vum_cz);
-    D_800A6F08 = vum_cx * 65536.0f;
-    D_800A6F0C = vum_cy * 65536.0f;
-    D_800A6F10 = vum_cz * 65536.0f;
+    gWorldOffsetX = vum_cx * 65536.0f;
+    gWorldOffsetY = vum_cy * 65536.0f;
+    gWorldOffsetZ = vum_cz * 65536.0f;
     m = vum_a;
     m.m[0][0] = -m.m[0][0];
     m.m[1][0] = -m.m[1][0];

@@ -18,8 +18,8 @@ typedef struct {
     u8 x1D;
     s16 x1E;
 } TimerC;
-extern u8 *D_800A67F0;
-#define TMR ((TimerC *)D_800A67F0)
+extern u8 *gTimer;
+#define TMR ((TimerC *)gTimer)
 void timer_set_mode(u32);
 
 M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *);           /* extern */
@@ -156,7 +156,7 @@ void timer_update(void) {
     }
     *(f32 *)&TMR->x10 += *(f32 *)(gCurLevel + 0x240);
     if ((u16)TMR->x4 != 0) {
-        if (*(f32 *)(D_800A67F0 + 0x18) < *(f32 *)&TMR->x10) {
+        if (*(f32 *)(gTimer + 0x18) < *(f32 *)&TMR->x10) {
             TMR->x4 = 0;
         }
         return;
@@ -170,7 +170,7 @@ void timer_update(void) {
     }
     if (TMR->xC != -1) {
         trigger_fire(gCurLevel + 0x174, TMR->xC, 1, gCurLevel);
-        trigger_fire(gCurLevel + 0x174, *(s16 *)(D_800A67F0 + 0xA), 0, gCurLevel);
+        trigger_fire(gCurLevel + 0x174, *(s16 *)(gTimer + 0xA), 0, gCurLevel);
     }
     if (TMR->x1C != 0) {
         sfx_play(&gSfxPlayer, 0x5E, 0x7F, 0x64, NULL, 1);
@@ -197,30 +197,30 @@ void timer_stop(void) {
 }
 
 u8 timer_is_active(void) {
-    return *D_800A67F0;
+    return *gTimer;
 }
 
 void timer_start(s32 arg0, s32 arg1, s32 arg2) {
     s16 temp_v0;
     s32 var_a0;
 
-    if (M2C_FIELD(D_800A67F0, u8 *, 0) == 0) {
-        M2C_FIELD(D_800A67F0, u8 *, 0) = 1;
-        M2C_FIELD(D_800A67F0, s8 *, 0x1C) = 0;
-        M2C_FIELD(D_800A67F0, s8 *, 0x1D) = 0;
-        M2C_FIELD(D_800A67F0, s16 *, 6) = 0x3C;
-        M2C_FIELD(D_800A67F0, s32 *, 8) = arg1;
-        M2C_FIELD(D_800A67F0, s32 *, 0xC) = arg2;
-        M2C_FIELD(D_800A67F0, s16 *, 4) = 0;
-        M2C_FIELD(D_800A67F0, s32 *, 0x10) = 0;
-        M2C_FIELD(D_800A67F0, f32 *, 0x14) = (f32)((f32)arg0 / 100.0f);
+    if (M2C_FIELD(gTimer, u8 *, 0) == 0) {
+        M2C_FIELD(gTimer, u8 *, 0) = 1;
+        M2C_FIELD(gTimer, s8 *, 0x1C) = 0;
+        M2C_FIELD(gTimer, s8 *, 0x1D) = 0;
+        M2C_FIELD(gTimer, s16 *, 6) = 0x3C;
+        M2C_FIELD(gTimer, s32 *, 8) = arg1;
+        M2C_FIELD(gTimer, s32 *, 0xC) = arg2;
+        M2C_FIELD(gTimer, s16 *, 4) = 0;
+        M2C_FIELD(gTimer, s32 *, 0x10) = 0;
+        M2C_FIELD(gTimer, f32 *, 0x14) = (f32)((f32)arg0 / 100.0f);
         if (arg0 < 0x3D) {
             var_a0 = 2;
         } else {
             temp_v0 = arg0 - 0x3C;
             var_a0 = 1;
-            M2C_FIELD(D_800A67F0, s16 *, 4) = temp_v0;
-            M2C_FIELD(D_800A67F0, f32 *, 0x18) = (f32)((f32)(temp_v0 & 0xFFFF) / 100.0f);
+            M2C_FIELD(gTimer, s16 *, 4) = temp_v0;
+            M2C_FIELD(gTimer, f32 *, 0x18) = (f32)((f32)(temp_v0 & 0xFFFF) / 100.0f);
         }
         ((void (*)(s32))timer_set_mode)(var_a0);
     }
@@ -258,31 +258,31 @@ typedef struct {
     u8 x1D;
     s16 x1E;
 } TimerS;
-#define TMS ((TimerS *)D_800A67F0)
+#define TMS ((TimerS *)gTimer)
 void timer_set_seconds(f32 s) {
     s32 t;
     s32 neg = -1;
-    ((TimerS *)D_800A67F0)->active = 0;
+    ((TimerS *)gTimer)->active = 0;
     t = s * 20.0f;
-    if (((TimerS *)D_800A67F0)->active == 0) {
-        ((TimerS *)D_800A67F0)->active = 1;
-        ((TimerS *)D_800A67F0)->x1C = 0;
-        ((TimerS *)D_800A67F0)->x1D = 0;
-        ((TimerS *)D_800A67F0)->x6 = 60;
+    if (((TimerS *)gTimer)->active == 0) {
+        ((TimerS *)gTimer)->active = 1;
+        ((TimerS *)gTimer)->x1C = 0;
+        ((TimerS *)gTimer)->x1D = 0;
+        ((TimerS *)gTimer)->x6 = 60;
         t++;
         t--;
-        ((TimerS *)D_800A67F0)->x8 = neg;
-        ((TimerS *)D_800A67F0)->xC = neg;
-        ((TimerS *)D_800A67F0)->x4 = 0;
-        ((TimerS *)D_800A67F0)->x10 = 0;
-        ((TimerS *)D_800A67F0)->x14 = t / 100.0f;
+        ((TimerS *)gTimer)->x8 = neg;
+        ((TimerS *)gTimer)->xC = neg;
+        ((TimerS *)gTimer)->x4 = 0;
+        ((TimerS *)gTimer)->x10 = 0;
+        ((TimerS *)gTimer)->x14 = t / 100.0f;
         if (t < 61) {
             timer_set_mode(2);
         } else {
-            ((TimerS *)D_800A67F0)->x4 = t - 60;
-            ((TimerS *)D_800A67F0)->x18 = ((u16)(t - 60)) / 100.0f;
+            ((TimerS *)gTimer)->x4 = t - 60;
+            ((TimerS *)gTimer)->x18 = ((u16)(t - 60)) / 100.0f;
             timer_set_mode(1);
         }
     }
-    ((TimerS *)D_800A67F0)->x1D = 1;
+    ((TimerS *)gTimer)->x1D = 1;
 }

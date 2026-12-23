@@ -28,14 +28,14 @@ extern s32 D_800D9C80;
 void text_draw(s32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
 extern f32 gMusicFade;
-extern f32 D_800D3BF0;
-extern f32 D_800D3BEC;
-extern f32 D_800D3BFC;
+extern f32 gMusicMixTarget;
+extern f32 gMusicMix;
+extern f32 gMusicFadeIn;
 extern f32 D_800D3BF4;
 extern f32 D_800D3BF8;
 extern f32 D_800D3C0C;
 extern s8 D_800D3C10;
-extern s32 D_800A9CB8;
+extern s32 gStreamHandle;
 
 extern s16 D_800D9CF4;
 extern f32 D_800E03F4;
@@ -54,9 +54,9 @@ void *model_table_lookup(s32); /* extern */
 s32 mtx_get_elem(void *, s32);
 void mtx_set_elem(void *, s32, s32);
 void guMtxF2L(void *, void *);
-extern s32 D_800A6F08;
-extern s32 D_800A6F0C;
-extern s32 D_800A6F10;
+extern s32 gWorldOffsetX;
+extern s32 gWorldOffsetY;
+extern s32 gWorldOffsetZ;
 
 typedef struct {
     u32 w0;
@@ -68,14 +68,14 @@ typedef struct {
         _g->w0 = (a);                                                                                                  \
         _g->w1 = (b);                                                                                                  \
     }
-extern s32 D_800A6F08, D_800A6F0C, D_800A6F10;
+extern s32 gWorldOffsetX, gWorldOffsetY, gWorldOffsetZ;
 inline void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
     GfxW *g;
     u8 *e;
     guMtxF2L(mf, m);
-    mtx_set_elem(m, 12, mtx_get_elem(m, 12) + D_800A6F08);
-    mtx_set_elem(m, 13, mtx_get_elem(m, 13) + D_800A6F0C);
-    mtx_set_elem(m, 14, mtx_get_elem(m, 14) + D_800A6F10);
+    mtx_set_elem(m, 12, mtx_get_elem(m, 12) + gWorldOffsetX);
+    mtx_set_elem(m, 13, mtx_get_elem(m, 13) + gWorldOffsetY);
+    mtx_set_elem(m, 14, mtx_get_elem(m, 14) + gWorldOffsetZ);
     g = *gp;
     GW(g++, 0x1020040, (u32)m - 0x80000000);
     e = *(u8 **)((u8 *)model_table_lookup(id) + 0xC);
@@ -94,9 +94,9 @@ typedef struct {
     u8 anim;
     u8 p1[23];
 } TccState;
-extern TccState tcc_states[] __asm__("D_800BCDF0");
+extern TccState tcc_states[] __asm__("gPlayerStateAnims");
 extern u8 *tcc_pl __asm__("gPlayer");
-extern u8 tcc_anims[] __asm__("D_800BCD40");
+extern u8 tcc_anims[] __asm__("gAnimInfo");
 void trigger_eval_volume();
 s32 cutscene_allows_camera(void);
 void trigger_check_camera(void *a0, void *a1) {
@@ -127,14 +127,14 @@ typedef struct {
     u8 len;
     u8 p2[22];
 } TczState;
-extern TczAnim D_800BCD40[];
-extern TczState D_800BCDF0[];
+extern TczAnim gAnimInfo[];
+extern TczState gPlayerStateAnims[];
 extern u8 D_800BCF89;
 extern u8 D_800BD181;
 void trigger_eval_volume();
 void trigger_check_zone(void *a0, void *a1) {
     u16 st = *(u16 *)((u8 *)gPlayer + 0x56C);
-    TczAnim *a = &D_800BCD40[D_800BCDF0[st].anim];
+    TczAnim *a = &gAnimInfo[gPlayerStateAnims[st].anim];
     u32 base = *(u32 *)((u8 *)gPlayer + 0x560);
     u8 *pl;
 
@@ -371,9 +371,9 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
         mf.m[3][1] -= dir.y * 8.0f;
         mf.m[3][2] -= dir.z * 8.0f;
         guMtxF2L(&mf, PL + 0x520);
-        mtx_set_elem(PL + 0x520, 12, mtx_get_elem(PL + 0x520, 12) + D_800A6F08);
-        mtx_set_elem(PL + 0x520, 13, mtx_get_elem(PL + 0x520, 13) + D_800A6F0C);
-        mtx_set_elem(PL + 0x520, 14, mtx_get_elem(PL + 0x520, 14) + D_800A6F10);
+        mtx_set_elem(PL + 0x520, 12, mtx_get_elem(PL + 0x520, 12) + gWorldOffsetX);
+        mtx_set_elem(PL + 0x520, 13, mtx_get_elem(PL + 0x520, 13) + gWorldOffsetY);
+        mtx_set_elem(PL + 0x520, 14, mtx_get_elem(PL + 0x520, 14) + gWorldOffsetZ);
         g = *gp;
         GW(g++, 0x1020040, (u32)(PL + 0x520) - 0x80000000);
         m = *(u8 **)((u8 *)model_table_lookup(0x4835) + 0xC);
@@ -755,7 +755,7 @@ extern char *D_800A6130[];
 extern char *D_800A6160[];
 extern char *D_800A6448[];
 extern char *D_800A66D0[];
-extern u8 D_800A8581;
+extern u8 gMenuStickCentered;
 extern MhiWarp mhi_warp __asm__("gLevelExitTimer");
 void hud_draw_icon(void *, s32, s32, u16, u8);
 void hud_draw_sprite(void *, s32, s32, s32, f32, s32);
@@ -797,7 +797,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             s->mode = 0;
         }
         if (pad->x > -0.5f && pad->x < 0.5f) {
-            D_800A8581 = 1;
+            gMenuStickCentered = 1;
         }
         if (s->sel == -1) {
             left = 0;
@@ -810,9 +810,9 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         if (j < 22) {
             right = 1;
         }
-        if (D_800A8581 != 0) {
+        if (gMenuStickCentered != 0) {
             if (pad->x < -0.5f || pad->x > 0.5f) {
-                D_800A8581 = 0;
+                gMenuStickCentered = 0;
                 dir = 1;
                 if (pad->x < -0.5f) {
                     dir = -1;
@@ -832,8 +832,8 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
                 } while (s->sel != -1 && rumble_start(1, s->sel) == 0);
             }
         }
-        if (pad->x > 0.5f && D_800A8581 != 0) {
-            D_800A8581 = 0;
+        if (pad->x > 0.5f && gMenuStickCentered != 0) {
+            gMenuStickCentered = 0;
             s->sel++;
             if (s->sel >= 22) {
                 s->sel = -1;
@@ -910,14 +910,14 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         text_draw(gp, 0.63f, s->sel == 0 ? 1.0f : 0.0f, 0x80A0, 0x82, D_800A66D0[gLanguage + 6]);
         text_draw(gp, 0.63f, s->sel == 1 ? 1.0f : 0.0f, 0x80A0, 0xAA, D_800A66D0[gLanguage + 12]);
         if (pad->y > -0.5f && pad->y < 0.5f) {
-            D_800A8581 = 1;
+            gMenuStickCentered = 1;
         }
-        if (pad->y < -0.5f && s->sel == 0 && D_800A8581 != 0) {
+        if (pad->y < -0.5f && s->sel == 0 && gMenuStickCentered != 0) {
             s->sel = 1;
-            D_800A8581 = 0;
+            gMenuStickCentered = 0;
         }
-        if (pad->y > 0.5f && s->sel == 1 && D_800A8581 != 0) {
-            D_800A8581 = 0;
+        if (pad->y > 0.5f && s->sel == 1 && gMenuStickCentered != 0) {
+            gMenuStickCentered = 0;
             s->sel = 0;
         }
         if (pad->buttons & 0x8000) {
@@ -943,16 +943,16 @@ inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
 
     *arg2 *= 0.01f;
     gMusicFade = 1.0f;
-    D_800D3BF0 = 1.0f;
-    D_800D3BEC = 1.0f;
-    D_800D3BFC = 1.0f;
+    gMusicMixTarget = 1.0f;
+    gMusicMix = 1.0f;
+    gMusicFadeIn = 1.0f;
     D_800D3BF4 = 1.0f;
     temp_fv0 = *arg2;
     D_800D3C10 = 0;
     D_800D3BF8 = temp_fv0;
     D_800D3C0C = temp_fv0;
     music_update();
-    snd_set_volume(D_800A9CB8, (s32)(D_800D3C0C * 127.0f));
+    snd_set_volume(gStreamHandle, (s32)(D_800D3C0C * 127.0f));
     return arg0;
 }
 

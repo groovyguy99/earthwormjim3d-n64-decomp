@@ -177,10 +177,10 @@ extern s8 D_800E96E2;
 extern f32 gWeaponDisplayScale;
 extern s32 gWeaponDisplayTimer;
 extern f32 D_800E9A98;
-extern M2C_UNK D_800E9BD0;
-extern f32 D_800E9C00;
-extern f32 D_800E9C04;
-extern f32 D_800E9C08;
+extern M2C_UNK gCameraMatrix;
+extern f32 gCameraNegX;
+extern f32 gCameraNegY;
+extern f32 gCameraNegZ;
 extern f32 D_800E9C10;
 extern f32 D_800E9C14;
 extern f32 D_800E9C18;
@@ -206,9 +206,9 @@ extern s32 D_800E9CE0;
 extern s32 D_800E9CE4;
 extern s32 D_800E9CF0;
 extern s32 D_800E9D3C;
-extern f32 D_800E9D40;
-extern f32 D_800E9D44;
-extern f32 D_800E9D48;
+extern f32 gCameraTargetX;
+extern f32 gCameraTargetY;
+extern f32 gCameraTargetZ;
 extern s16 D_800E9D4C;
 extern s8 D_800E9D4E;
 extern u16 D_800E9D98;
@@ -304,13 +304,13 @@ void levobj_play_sfx(o) LvObjS *o;
                 pos[0] = o->x;
                 pos[1] = o->y;
                 pos[2] = o->z;
-                sfx_play_3d(&gSfxPlayer, o->snd->id, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
+                sfx_play_3d(&gSfxPlayer, o->snd->id, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
             }
             if (o->data->count == 1 && o->data->period == 0x1D && (o->flags & 1)) {
                 pos[0] = o->x;
                 pos[1] = o->y;
                 pos[2] = o->z;
-                sfx_play_3d(&gSfxPlayer, 0xCF, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
+                sfx_play_3d(&gSfxPlayer, 0xCF, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
             }
         }
         o->data->count++;
@@ -1281,13 +1281,13 @@ void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
                 case 2:
                 case 5:
-                    L05S3(&gSfxPlayer, 0x7E, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
+                    L05S3(&gSfxPlayer, 0x7E, 0x64, 0x64, &gCameraMatrix, &pos, o, 3);
                     return;
                 case 0:
                 case 1:
                 case 3:
                 case 4:
-                    L05S3(&gSfxPlayer, 0x197, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
+                    L05S3(&gSfxPlayer, 0x197, 0x64, 0x64, &gCameraMatrix, &pos, o, 3);
                     return;
                 }
             }
@@ -1318,16 +1318,16 @@ void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             pos.z = *(f32 *)(o + 0xA8);
             switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
             case 0:
-                L05S3(&gSfxPlayer, 0x199, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                L05S3(&gSfxPlayer, 0x199, 0x3C, 0x64, &gCameraMatrix, &pos, o, 3);
                 break;
             case 2:
             case 5:
-                L05S3(&gSfxPlayer, 0x7F, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                L05S3(&gSfxPlayer, 0x7F, 0x3C, 0x64, &gCameraMatrix, &pos, o, 3);
                 break;
             case 1:
             case 3:
             case 4:
-                L05S3(&gSfxPlayer, 0x19D, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                L05S3(&gSfxPlayer, 0x19D, 0x3C, 0x64, &gCameraMatrix, &pos, o, 3);
                 break;
             }
         }
@@ -1507,7 +1507,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         switch (L0T) {
             case 0x1D:
                 player_die(gPlayer, 1);
-                sfx_play_at(&gSfxPlayer, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x89, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 hud_show_message(3, 1, 0);
                 hud_show_message(4, 1, 0);
                 break;
@@ -1522,7 +1522,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 0x1E:
                 if (D_800A9D00 == 4) {
-                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
                     D_800A9D00 = 0;
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
@@ -1533,7 +1533,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 u8 *g;
                 player_collect_item(gPlayer, 1);
                 if (D_800A9D00 == 4) {
-                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
                     D_800A9D00 = 0;
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
@@ -1574,9 +1574,9 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 WCHK0(0);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 if (!(rand_byte() & 5)) {
-                    sfx_play_at(&gSfxPlayer, 0x1E0, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&gSfxPlayer, 0x1E0, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 } else {
-                    sfx_play_at(&gSfxPlayer, 0x1DF, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&gSfxPlayer, 0x1DF, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 }
                 break;
             case 5:
@@ -1589,7 +1589,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             case 6:
                 WCHK(2);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
-                sfx_play_at(&gSfxPlayer, 0x208, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x208, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 7:
                 WCHK(3);
@@ -1602,10 +1602,10 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             case 9:
                 WCHK(6);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
-                sfx_play_at(&gSfxPlayer, 0x174, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x174, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 10:
-                sfx_play_at(&gSfxPlayer, 0x135, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x135, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 WCHK(7);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
@@ -1615,21 +1615,21 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 12:
                 WCHK(9);
-                sfx_play_at(&gSfxPlayer, 0x266, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x266, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 13:
                 WCHK(10);
                 player_set_weapon(gPlayer, 6);
-                sfx_play_at(&gSfxPlayer, 0x22C, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x22C, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 14:
                 WCHK(11);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
-                sfx_play_at(&gSfxPlayer, 0x152, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x152, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 15:
-                sfx_play_at(&gSfxPlayer, 0x104, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x104, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 WCHK(12);
                 player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
@@ -1642,13 +1642,13 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 0x20: {
                 u8 *n;
-                sfx_play_at(&gSfxPlayer, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x17B, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 { register f32 a_ asm("$f0"); register f32 b_ asm("$f2"); register f32 c_ asm("$f4"); register f32 d_ asm("$f6");
-                a_ = D_800E9C00 / 8.0f; b_ = D_800E9C08 / 8.0f; c_ = D_800E9C10 * 6.0f; d_ = D_800E9C30 * 6.0f;
+                a_ = gCameraNegX / 8.0f; b_ = gCameraNegZ / 8.0f; c_ = D_800E9C10 * 6.0f; d_ = D_800E9C30 * 6.0f;
                 a_ = -a_; a_ = a_ + c_; b_ = -b_; b_ = b_ + d_; q[0] = a_; q[1] = *(f32 *)(pl + 0x34); q[2] = b_; }
                 n = L0SPAWN(0x0B6104FC, (*(u16 *)(L0D + 4) * 0x14) & 0xFFFC, q, 1.5f, 0, 0);
                 *(s16 *)(n + 0x5C) = 0;
-                sfx_play_3d(&gSfxPlayer, 0xBC, 0x7F, 0x64, &D_800E9BD0, q, n, 4);
+                sfx_play_3d(&gSfxPlayer, 0xBC, 0x7F, 0x64, &gCameraMatrix, q, n, 4);
                 break;
             }
         }
@@ -2587,39 +2587,39 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         player_pose_update(0.0f, gPlayer);
         *(s32 *)((u8 *)gPlayer + 0x290) = 2;
     }
-    p = &D_800E9C00;
+    p = &gCameraNegX;
     *p += (-L35O(0xA0, f32) - *p) * D_800E9CAC;
-    D_800E9C04 += (-L35O(0xA4, f32) - D_800E9C04) * D_800E9CAC;
-    D_800E9C08 += (-L35O(0xA8, f32) - D_800E9C08) * D_800E9CAC;
+    gCameraNegY += (-L35O(0xA4, f32) - gCameraNegY) * D_800E9CAC;
+    gCameraNegZ += (-L35O(0xA8, f32) - gCameraNegZ) * D_800E9CAC;
     switch (L35D(2, u16)) {
     case 0:
         break;
     case 1:
-        D_800E9D40 = *(f32 *)(pl + 0x30) * 8.0f;
-        D_800E9D44 = (*(f32 *)(pl + 0x34) + 7.0f) * 8.0f;
-        D_800E9D48 = *(f32 *)(pl + 0x38) * 8.0f;
+        gCameraTargetX = *(f32 *)(pl + 0x30) * 8.0f;
+        gCameraTargetY = (*(f32 *)(pl + 0x34) + 7.0f) * 8.0f;
+        gCameraTargetZ = *(f32 *)(pl + 0x38) * 8.0f;
         break;
     case 2:
         if (*(u8 **)(o_ + 0x10) != NULL && (*(u8 **)(o_ + 0x10))[0xCC] & 2) {
-            D_800E9D40 = L35O(0xA0, f32) + L35O(0x70, f32) * 4.0f;
-            D_800E9D44 = L35O(0xA4, f32) + L35O(0x74, f32) * 4.0f;
-            D_800E9D48 = L35O(0xA8, f32) + L35O(0x78, f32) * 4.0f;
+            gCameraTargetX = L35O(0xA0, f32) + L35O(0x70, f32) * 4.0f;
+            gCameraTargetY = L35O(0xA4, f32) + L35O(0x74, f32) * 4.0f;
+            gCameraTargetZ = L35O(0xA8, f32) + L35O(0x78, f32) * 4.0f;
         } else {
-            D_800E9D40 = L35O(0xA0, f32) + L35O(0x90, f32) * 4.0f;
-            D_800E9D44 = L35O(0xA4, f32) + L35O(0x94, f32) * 4.0f;
-            D_800E9D48 = L35O(0xA8, f32) + L35O(0x98, f32) * 4.0f;
+            gCameraTargetX = L35O(0xA0, f32) + L35O(0x90, f32) * 4.0f;
+            gCameraTargetY = L35O(0xA4, f32) + L35O(0x94, f32) * 4.0f;
+            gCameraTargetZ = L35O(0xA8, f32) + L35O(0x98, f32) * 4.0f;
         }
         break;
     }
     if (lerp) {
-        f[0] = -(D_800E9D40 * (1.0f - D_800E9CAC) + *(f32 *)(pl + 0x30) * 8.0f * D_800E9CAC) - D_800E9C00;
-        f[1] = -(D_800E9D44 * (1.0f - D_800E9CAC) + (*(f32 *)(pl + 0x34) + 7.0f) * 8.0f * D_800E9CAC) - D_800E9C04;
-        f[2] = -(D_800E9D48 * (1.0f - D_800E9CAC) + *(f32 *)(pl + 0x38) * 8.0f * D_800E9CAC) - D_800E9C08;
+        f[0] = -(gCameraTargetX * (1.0f - D_800E9CAC) + *(f32 *)(pl + 0x30) * 8.0f * D_800E9CAC) - gCameraNegX;
+        f[1] = -(gCameraTargetY * (1.0f - D_800E9CAC) + (*(f32 *)(pl + 0x34) + 7.0f) * 8.0f * D_800E9CAC) - gCameraNegY;
+        f[2] = -(gCameraTargetZ * (1.0f - D_800E9CAC) + *(f32 *)(pl + 0x38) * 8.0f * D_800E9CAC) - gCameraNegZ;
     } else {
         k = 1.0f - D_800E9CAC;
-        f[0] = -D_800E9D40 - D_800E9C00;
-        f[1] = -D_800E9D44 - D_800E9C04;
-        f[2] = -D_800E9D48 - D_800E9C08;
+        f[0] = -gCameraTargetX - gCameraNegX;
+        f[1] = -gCameraTargetY - gCameraNegY;
+        f[2] = -gCameraTargetZ - gCameraNegZ;
         f[0] = D_800E9CAC * f[0] + k * *(f32 *)&D_800E9CB8;
         f[1] = D_800E9CAC * f[1] + k * D_800E9CBC;
         f[2] = D_800E9CAC * f[2] + k * D_800E9CC0;
@@ -2649,13 +2649,13 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         D_800E9CE4 = 0;
         D_800E9CB4 = 30.0f;
         D_800E9CAC = 0.02f;
-        D_800E9CD0 = D_800E9C00 / 8.0f;
-        D_800E9CD8 = D_800E9C08 / 8.0f;
-        D_800E9CD4 = D_800E9C04 / 8.0f + 7.0f;
+        D_800E9CD0 = gCameraNegX / 8.0f;
+        D_800E9CD8 = gCameraNegZ / 8.0f;
+        D_800E9CD4 = gCameraNegY / 8.0f + 7.0f;
 { f32 y2; f32 z2, zz; register f32 X asm("$f12"); register f32 Z asm("$f10"); f32 Y; register s32 i asm("$3"); s32 i2, i3;
  l35_cc4f = -D_800E9CD0 - *(f32 *)(pl + 0x30);
  y2 = -D_800E9CD4 - *(f32 *)(pl + 0x34);
- Y = -D_800E9C04; X = -D_800E9C00; Z = -D_800E9C08; Y = Y - 7.0f; 
+ Y = -gCameraNegY; X = -gCameraNegX; Z = -gCameraNegZ; Y = Y - 7.0f; 
  i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -D_800E9CD8; zz = *(f32 *)(pl + 0x38);
  D_800C6302 = i;  i2 = (s32)Z; asm(""); z2 = z2 - zz; asm(""); D_800C6306 = i2; asm(""); i3 = (s32)Y; D_800C6304 = i3; asm(""); D_800E9CCC = z2; asm(""); }
         l35_cb8 = l35_cc4;
@@ -2671,9 +2671,9 @@ void levobj_36_camera_set(void *arg0, s32 arg1) {
         idx = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if ((idx >= 0) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1)) {
             D_800E9D3C = 2;
-            D_800E9D40 = M2C_FIELD(arg0, f32 *, 0xA0);
-            D_800E9D44 = M2C_FIELD(arg0, f32 *, 0xA4);
-            D_800E9D48 = M2C_FIELD(arg0, f32 *, 0xA8);
+            gCameraTargetX = M2C_FIELD(arg0, f32 *, 0xA0);
+            gCameraTargetY = M2C_FIELD(arg0, f32 *, 0xA4);
+            gCameraTargetZ = M2C_FIELD(arg0, f32 *, 0xA8);
         }
     }
 }
@@ -3357,13 +3357,13 @@ void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
             switch (L44D(2, u16)) {
             case 2:
             case 5:
-                sfx_play_3d(&gSfxPlayer, 0x7E, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
+                sfx_play_3d(&gSfxPlayer, 0x7E, 0x64, 0x64, &gCameraMatrix, p, o_, 3);
                 break;
             case 0:
             case 1:
             case 3:
             case 4:
-                sfx_play_3d(&gSfxPlayer, 0x197, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
+                sfx_play_3d(&gSfxPlayer, 0x197, 0x64, 0x64, &gCameraMatrix, p, o_, 3);
                 break;
             }
         }
@@ -3397,16 +3397,16 @@ void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
         p[2] = *(f32 *)(o_ + 0xA8);
         switch (L44D(2, u16)) {
         case 0:
-            sfx_play_3d(&gSfxPlayer, 0x199, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            sfx_play_3d(&gSfxPlayer, 0x199, 0x3C, 0x64, &gCameraMatrix, p, o_, 3);
             break;
         case 2:
         case 5:
-            sfx_play_3d(&gSfxPlayer, 0x7F, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            sfx_play_3d(&gSfxPlayer, 0x7F, 0x3C, 0x64, &gCameraMatrix, p, o_, 3);
             break;
         case 1:
         case 3:
         case 4:
-            sfx_play_3d(&gSfxPlayer, 0x19D, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            sfx_play_3d(&gSfxPlayer, 0x19D, 0x3C, 0x64, &gCameraMatrix, p, o_, 3);
             break;
         }
     }
@@ -3681,7 +3681,7 @@ void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl) {
             p.x = *(f32 *)(o + 0xA0);
             p.y = *(f32 *)(o + 0xA4);
             p.z = *(f32 *)(o + 0xA8);
-            sfx_play_3d(&gSfxPlayer, 0x84, 100, 100, &D_800E9BD0, (f32 *)&p, o, 3);
+            sfx_play_3d(&gSfxPlayer, 0x84, 100, 100, &gCameraMatrix, (f32 *)&p, o, 3);
         } else {
             sfx_play_obj(&gSfxPlayer, 0x84, o, 3);
         }
@@ -3876,7 +3876,7 @@ typedef struct {
 #define MPPT(i, off) (*(f32 *)(*(u8 **)(MPP + 0x98) + (i) * 0x38 + (off)))
 #define MPSG(i, off) (*(f32 *)(*(u8 **)(MPP + 0x9C) + (i) * 0x2C + (off)))
 #define NRM(v) ((void (*)(f32 *))vec3_normalize)(v)
-extern f32 MC[] __asm__("D_800E9C00");
+extern f32 MC[] __asm__("gCameraNegX");
 extern MpV D_800E9CB8_mp __asm__("D_800E9CB8");
 extern f32 mp_c4 __asm__("D_800E9CC4");
 extern f32 mp_c8 __asm__("D_800E9CC4+4");
@@ -4010,11 +4010,11 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
     v = *(f32 *)(o + 0xA8); w = c[2 - 0x2B]; v = -v; v = v - w; v = v * k; cz = w + v; c[2 - 0x2B] = cz;
     {
     register f32 X asm("$f6"); register f32 Y asm("$f2"); register f32 Z asm("$f0");
-    v = *(f32 *)(p + 0x30); X = v * 8.0f; D_800E9D40 = X;
-    v = *(f32 *)(p + 0x34); v = v + 7.0f; Y = v * 8.0f; D_800E9D44 = Y;
+    v = *(f32 *)(p + 0x30); X = v * 8.0f; gCameraTargetX = X;
+    v = *(f32 *)(p + 0x34); v = v + 7.0f; Y = v * 8.0f; gCameraTargetY = Y;
     v = *(f32 *)(p + 0x38); Z = v * 8.0f;
     s = k + k;
-    D_800E9D48 = Z;
+    gCameraTargetZ = Z;
     if (s > 1.0f) s = 1.0f;
     k = -X; k = k - cx; Y = -Y; Y = Y - cy; Z = -Z; Z = Z - cz;
     dir.x = k; dir.y = Y; dir.z = Z;
@@ -4229,12 +4229,12 @@ void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             o->d->cnt--;
             q = *(L54V *)p;
             if (!(o->d->cnt & 3)) {
-                sfx_play_3d(&gSfxPlayer, 0x11C, 0x46, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
+                sfx_play_3d(&gSfxPlayer, 0x11C, 0x46, 0x64, &gCameraMatrix, (f32 *)&q, o, 3);
             }
         }
         if (o->d->cnt == 0) {
             q = *(L54V *)p;
-            sfx_play_3d(&gSfxPlayer, 0x111, 0x64, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
+            sfx_play_3d(&gSfxPlayer, 0x111, 0x64, 0x64, &gCameraMatrix, (f32 *)&q, o, 3);
             LSS_DIV8(p[0]);
             LSS_DIV8(p[1]);
             LSS_DIV8(p[2]);
@@ -4475,9 +4475,9 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
                 }
                 dialog_request_close();
                 *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 2;
-                v.x = -D_800E9C00 / 8.0f - p.x;
-                v.y = -D_800E9C04 / 8.0f - p.y + 7.0f;
-                v.z = -D_800E9C08 / 8.0f - p.z;
+                v.x = -gCameraNegX / 8.0f - p.x;
+                v.y = -gCameraNegY / 8.0f - p.y + 7.0f;
+                v.z = -gCameraNegZ / 8.0f - p.z;
                 v.x *= 0.01f;
                 v.y *= 0.01f;
                 v.z *= 0.01f;
@@ -4493,7 +4493,7 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
                 ((void (*)(void *, s32, s32, s32, s32, s32))sfx_play)(&gSfxPlayer, 0x16E, 0x7F, 0x64, 0, 3);
             }
         } else if (dist < t2 && !(u8)((s32 (*)(void))dialog_is_open)()) {
-            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 3, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 3, 0x7F, 0x64, &gCameraMatrix, 0, 1);
             t = *(u8 **)(o + 0x1C);
             ((void (*)(s32, s32, void *, s32, s32))dialog_show)((u16)(*(u16 *)(t + 2) - 1), 0, t + 0xA, -1, -1);
             tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
@@ -4764,22 +4764,22 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             if (init) {
                 switch (D_800A9D04) {
                     case 0:
-                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 1:
-                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 2:
-                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 3:
-                        sfx_play_at(&gSfxPlayer, 0x90, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x90, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 4:
-                        sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 5:
-                        sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                 }
                 if (++D_800A9D04 == 6) {
@@ -5528,9 +5528,9 @@ void levobj_39_particle_emitter(LvObjE *o) {
     pos[2] = o->z / 8.0f;
     pos[0] += o->vx * 2.3f;
     pos[2] += o->vz * 2.3f;
-    dir[0] = -D_800E9C00 / 8.0f - pos[0];
-    dir[1] = -D_800E9C04 / 8.0f - pos[1];
-    dir[2] = -D_800E9C08 / 8.0f - pos[2];
+    dir[0] = -gCameraNegX / 8.0f - pos[0];
+    dir[1] = -gCameraNegY / 8.0f - pos[1];
+    dir[2] = -gCameraNegZ / 8.0f - pos[2];
     ((void (*)(f32 *))vec3_normalize)(dir);
     pos[0] += dir[0] * 20.0f;
     pos[1] += dir[1] * 20.0f;

@@ -84,13 +84,13 @@ extern u8 D_800BC4C4;
 extern M2C_UNK D_800BCCC0;
 extern M2C_UNK D_800BCCC2;
 extern M2C_UNK D_800BCCC4;
-extern M2C_UNK D_800BCD40;
+extern M2C_UNK gAnimInfo;
 extern M2C_UNK D_800BCD44;
 extern M2C_UNK D_800BCD48;
 extern M2C_UNK D_800BCD4C;
 extern M2C_UNK D_800BCD54;
 extern M2C_UNK D_800BCD58;
-extern M2C_UNK D_800BCDF0;
+extern M2C_UNK gPlayerStateAnims;
 extern M2C_UNK D_800BCDF1;
 extern M2C_UNK D_800BCDFC;
 extern M2C_UNK D_800BCE00;
@@ -104,8 +104,8 @@ extern M2C_UNK D_800BD214;
 extern u8 D_800BD218;
 extern M2C_UNK D_800BD219;
 extern M2C_UNK D_800C0124;
-extern M2C_UNK D_800D6208;
-extern M2C_UNK D_800E0540;
+extern M2C_UNK gPiDmaIoMesg;
+extern M2C_UNK gPiDmaQueue;
 extern u16 D_800E9EF8;
 extern M2C_UNK D_C4E90;
 extern M2C_UNK D_CD2F0;
@@ -363,9 +363,9 @@ s32 objscript_load(u8 *buf, u32 type) {
         D_800A6830 = top;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, size);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, size,
-                                                                        &D_800E0540);
-    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, start, buf, size,
+                                                                        &gPiDmaQueue);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, 0, 1);
     return size;
 }
 
@@ -404,9 +404,9 @@ AlEnt *asset_load(u16 id, void *keep) {
     heap_select(0);
     if (buf != NULL) {
         ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
-        ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start,
-                                                                            &D_800E0540);
-        ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
+        ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, start, buf, end - start,
+                                                                            &gPiDmaQueue);
+        ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, NULL, 1);
         f = (keep == NULL);
         e->data = keep;
         if (((e->flags >> 1) & 1) & f) {
@@ -449,9 +449,9 @@ AssetEnt *asset_load_temp(u16 id) {
         return e;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, start, buf, end - start,
-                                                                        &D_800E0540);
-    ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, NULL, 1);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, start, buf, end - start,
+                                                                        &gPiDmaQueue);
+    ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, NULL, 1);
     e->data = buf;
     return e;
 }
@@ -501,8 +501,8 @@ void *model_load(u16 id, s32 unused, u16 flags)
         data = buf + (e->f0 - e->f4);
         p = buf;
         INV(buf, end - start);
-        DMA(&D_800D6208, 0, 0, start, buf, end - start, &D_800E0540);
-        RCV(&D_800E0540, 0, 1);
+        DMA(&gPiDmaIoMesg, 0, 0, start, buf, end - start, &gPiDmaQueue);
+        RCV(&gPiDmaQueue, 0, 1);
         c = HR(0x30);
         e->c = c;
         if (c != 0) {
@@ -529,8 +529,8 @@ void *model_load(u16 id, s32 unused, u16 flags)
                 b2 = HRA(b);
                 heap_select(0);
                 INV(b2, b);
-                { register void *g asm("$4"); register s32 y asm("$5"); register s32 w asm("$6"); register u32 x asm("$7"); void *q; g = &D_800D6208; y = 0; w = 0; x = a; asm volatile(""::"r"(x),"r"(g),"r"(y),"r"(w)); q = &D_800E0540; asm volatile(""::"r"(q)); DMA(g, y, w, x, b2, b, q); }
-                RCV(&D_800E0540, 0, 1);
+                { register void *g asm("$4"); register s32 y asm("$5"); register s32 w asm("$6"); register u32 x asm("$7"); void *q; g = &gPiDmaIoMesg; y = 0; w = 0; x = a; asm volatile(""::"r"(x),"r"(g),"r"(y),"r"(w)); q = &gPiDmaQueue; asm volatile(""::"r"(q)); DMA(g, y, w, x, b2, b, q); }
+                RCV(&gPiDmaQueue, 0, 1);
                 e->c->f10 = HR(cnt * 4);
                 dsz = dsz * (cnt - 1);
                 e->c->f10[0] = HR(dsz);
@@ -1365,7 +1365,7 @@ typedef struct {
 } LlaSet;
 
 extern LlaTex lla_tex[] __asm__("D_800BD210");
-extern LlaSet lla_sets[] __asm__("D_800BCD40");
+extern LlaSet lla_sets[] __asm__("gAnimInfo");
 
 typedef struct {
     u8 pad0;
@@ -1373,7 +1373,7 @@ typedef struct {
     u8 pad2[0x12];
     void *p;
 } LlaEnt;
-extern LlaEnt lla_ents[] __asm__("D_800BCDF0");
+extern LlaEnt lla_ents[] __asm__("gPlayerStateAnims");
 
 void level_load_assets(u8 sections, s32 level) {
     u8 *buf;
@@ -1495,7 +1495,7 @@ typedef struct {
     u8 pE[0xA];
     LlsE *src;
 } LlsT;
-extern LlsT lls_tab[] __asm__("D_800BCD40");
+extern LlsT lls_tab[] __asm__("gAnimInfo");
 
 void level_load_sections(u16 *arg) {
     u32 k = D_800BCF88;
@@ -1550,8 +1550,8 @@ typedef struct {
     u16 size;
     u8 pE[0xE];
 } SdlType;
-extern SdlSec sdl_sections[] __asm__("D_800BCDF0");
-extern SdlType sdl_types[] __asm__("D_800BCD40");
+extern SdlSec sdl_sections[] __asm__("gPlayerStateAnims");
+extern SdlType sdl_types[] __asm__("gAnimInfo");
 inline void section_dma_load(s32 idx) {
     u32 size;
     u32 sz3;
@@ -1576,7 +1576,7 @@ inline void section_dma_load(s32 idx) {
         D_800A6830 = used;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, len);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, buf, len, &D_800E0540);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, rom, buf, len, &gPiDmaQueue);
     sdl_sections[idx].data = buf;
 }
 
@@ -1612,7 +1612,7 @@ asm("":"=r"(p):"0"(p));    end = rom + size * 3; off = odd; odd = 0; end += off;
         D_800A6830 = used;
     }
     ((void (*)(void *, s32))osInvalDCache)(dst, len);
-    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, dst, len, &D_800E0540);
+    ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, rom, dst, len, &gPiDmaQueue);
     return dst + off;
 }
 

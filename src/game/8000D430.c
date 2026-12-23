@@ -58,13 +58,13 @@ extern f32 D_800C5B5C;
 extern M2C_UNK D_800C5B60;
 extern s8 D_800C5B6C;
 extern f32 D_800C5B70;
-extern f32 D_800D2790;
+extern f32 gStickMagnitude;
 extern M2C_UNK gSfxPlayer;
 extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
-extern M2C_UNK D_800E9BD0;
+extern M2C_UNK gCameraMatrix;
 extern s32 D_800E9C9C;
 extern u8 D_800E9CB0;
 extern s16 D_800E9D4C;
@@ -72,9 +72,9 @@ extern s8 D_800E9D4E;
 extern s32 D_800E9D9C;
 extern u16 D_800E9DA4;
 extern u16 D_800E9DA6;
-extern u16 D_800E9DA8;
-extern u16 D_800E9DAA;
-extern s32 D_800E9E4C;
+extern u16 gCollisionGridWidth;
+extern u16 gCollisionGridDepth;
+extern s32 gCollisionCells;
 
 typedef struct { f32 m[4][4]; } CinM;
 typedef struct { f32 v[3]; } CinV;
@@ -107,7 +107,7 @@ asm("":"=m"(gCameraFov):"f"(a),"f"(b),"f"(c)); fov = gCameraFov;
     }
     guMtxL2F(o + 0x88, o);
     mtx_set_elem(o, 0, -mtx_get_elem(o, 0));
-    ((void (*)(void *, void *, void *))mtxf_mul)(tmp, &D_800E9BD0, (u8 *)&D_800E9BD0 + 0x40);
+    ((void (*)(void *, void *, void *))mtxf_mul)(tmp, &gCameraMatrix, (u8 *)&gCameraMatrix + 0x40);
     guMtxF2L((M2C_UNK *)tmp, o + 0x48);
     *(s32 *)(o + 0x218) = 0;
     *(s32 *)(o + 0x21C) = 0;
@@ -218,9 +218,9 @@ extern CplS cpl_objs_s __asm__("D_800E9D9C");
 extern CplO *cpl_objs __asm__("D_800E9D9C");
 extern u16 cpl_w __asm__("D_800E9DA4");
 extern u16 cpl_h __asm__("D_800E9DA6");
-extern u16 cpl_nx __asm__("D_800E9DA8");
-extern u16 cpl_nz __asm__("D_800E9DAA");
-extern CplC *cpl_cells __asm__("D_800E9E4C");
+extern u16 cpl_nx __asm__("gCollisionGridWidth");
+extern u16 cpl_nz __asm__("gCollisionGridDepth");
+extern CplC *cpl_cells __asm__("gCollisionCells");
 void camera_paths_load(s32 lvl)
 {
     s32 k;
@@ -1376,7 +1376,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
         o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * gTimeScale;
     }
     if (o->f1E4 < 1.0f) {
-        o->f1E4 += (D_800D2790 * 0.0f + 0.02f) * gTimeScale;
+        o->f1E4 += (gStickMagnitude * 0.0f + 0.02f) * gTimeScale;
     }
     if (o->f1E4 > 0.6f) {
         o->f1E4 = 1.0f;

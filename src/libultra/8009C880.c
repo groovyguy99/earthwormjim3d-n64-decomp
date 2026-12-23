@@ -32,7 +32,7 @@ extern ViCtx *__osViCurr;
 extern ViCtx *__osViNext;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
-extern u32 D_80000300;
+extern u32 osTvType;
 extern ViMode viModeA __asm__("D_800B0BA0");
 extern ViMode viModeB __asm__("D_800B0BF0");
 extern ViMode viModeC __asm__("D_800B0C40");
@@ -47,9 +47,9 @@ void __osViInit(void) {
     __osViCurr->retraceCount = 1;
     __osViNext->framep = (void *)0x80000000;
     __osViCurr->framep = (void *)0x80000000;
-    if (D_80000300 == 0) {
+    if (osTvType == 0) {
         __osViNext->modep = &viModeB;
-    } else if (D_80000300 == 2) {
+    } else if (osTvType == 2) {
         __osViNext->modep = &viModeC;
     } else {
         __osViNext->modep = &viModeA;

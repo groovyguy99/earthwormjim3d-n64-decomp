@@ -46,7 +46,7 @@ extern void seqop_fx_change();
 extern void seqop_callback();
 extern void seqop_end();
 
-u32 D_800AF200 = 0x0024F7AC;
+u32 gHeapEnd = 0x0024F7AC;
 
 s32 gActiveHeap = 0;
 

@@ -54,9 +54,9 @@ void snd_channel_reset();
 s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
 s32 snd_start_sequence();
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
-extern s32 D_80000300;
+extern s32 osTvType;
 extern void *gCurLevel;
-extern u32 D_800AF200;
+extern u32 gHeapEnd;
 extern s32 gActiveHeap;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
@@ -73,11 +73,11 @@ extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
 extern s32 gSndVoiceCount;
-extern s32 *D_800CB1A8;
+extern s32 *gSynthVoices;
 extern s32 *gSndVoices;
-extern s8 *D_800CB1B0;
-extern s32 D_800CB1B4;
-extern s32 D_800CB1B8;
+extern s8 *gSfxVoices;
+extern s32 gSndTickRate;
+extern s32 gSndUsPerTick;
 extern u16 D_800CB1BC;
 extern u16 D_800CB1BE;
 extern s32 gSndNextHandle;
@@ -86,7 +86,7 @@ extern void *gSndCurBank;
 extern void *D_800CB1CC;
 extern s32 D_800CB1D0;
 extern s32 D_800CB1D4;
-extern void *D_800CB1D8;
+extern void *gSndSeqTable;
 extern void *D_800CB1DC;
 extern M2C_UNK (*D_800CB1E0)(s32, u8);
 extern s32 D_800CB1E4;
@@ -98,12 +98,12 @@ extern u32 D_800D4180;
 extern s32 D_800D4184;
 extern s32 D_800D8F78;
 extern u32 gHeapTops;
-extern u32 D_800DFB04;
-extern u32 D_800E0528;
+extern u32 gHeapTopHigh;
+extern u32 gHeapPeak;
 extern u32 D_800E052C;
 extern s32 D_800E1AA4;
-extern M2C_UNK D_800E83A0;
-extern M2C_UNK D_80165800;
+extern M2C_UNK gSynth;
+extern M2C_UNK gHeapBase;
 
 void *heap_get_aligned_top(void) {
     u32 v = gHeapTops;
@@ -111,21 +111,21 @@ void *heap_get_aligned_top(void) {
     if (r != 0) {
         v += 8 - r;
     }
-    return (u8 *)&D_80165800 + v;
+    return (u8 *)&gHeapBase + v;
 }
 
 void heap_set_ptr(s32 arg0) {
-    gHeapTops = arg0 - (s32)&D_80165800;
+    gHeapTops = arg0 - (s32)&gHeapBase;
 }
 
 s32 heap_contains(u32 p) {
     register u32 lo asm("a1") = gHeapTops;
-    register u32 b asm("v1") = (u32)&D_80165800;
+    register u32 b asm("v1") = (u32)&gHeapBase;
     register u32 c asm("v1");
     u32 off = p - b;
     c = lo < off;
     if (c) {
-        return D_800DFB04 >= off;
+        return gHeapTopHigh >= off;
     }
     return 1;
 }

@@ -108,7 +108,7 @@ extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9C8E;
 extern M2C_UNK D_800DFAEC;
 extern s32 gHeapTops;
-extern s32 D_800DFB04;
+extern s32 gHeapTopHigh;
 extern u8 gLevelExitKind;
 extern M2C_UNK D_800E0400;
 extern u8 D_800E0D60;
@@ -280,7 +280,7 @@ extern s8 D_800E951C;
 extern s32 D_800E9520;
 extern s16 D_800E9526;
 extern s16 D_800E96EC[][8];
-extern u8 D_800E96F0[][0x10];
+extern u8 gHudMessages[][0x10];
 extern s16 D_800E970C;
 extern u8 D_800E9710;
 extern s16 D_800E971C;
@@ -295,9 +295,9 @@ extern s16 D_800E978C;
 extern u8 D_800E9790;
 extern s16 D_800E979C;
 extern u8 D_800E97A0;
-extern M2C_UNK D_800E9BD0;
-extern f32 D_800E9C00;
-extern f32 D_800E9C08;
+extern M2C_UNK gCameraMatrix;
+extern f32 gCameraNegX;
+extern f32 gCameraNegZ;
 extern f32 D_800E9C18;
 extern f32 D_800E9C38;
 extern s32 D_800E9D3C;
@@ -401,13 +401,13 @@ void projectile_update(f32 *from, f32 *dir, u8 **tgt, s16 w) {
             }
             switch (++D_800A8592) {
             case 0:
-                sfx_play_3d(&gSfxPlayer, 0x67, 0x7F, 0x64, &D_800E9BD0, &pos.x, 0, 4);
+                sfx_play_3d(&gSfxPlayer, 0x67, 0x7F, 0x64, &gCameraMatrix, &pos.x, 0, 4);
                 break;
             case 1:
-                sfx_play_3d(&gSfxPlayer, 0x68, 0x7F, 0x64, &D_800E9BD0, &pos.x, 0, 4);
+                sfx_play_3d(&gSfxPlayer, 0x68, 0x7F, 0x64, &gCameraMatrix, &pos.x, 0, 4);
                 break;
             case 2:
-                sfx_play_3d(&gSfxPlayer, 0x69, 0x7F, 0x64, &D_800E9BD0, &pos.x, 0, 4);
+                sfx_play_3d(&gSfxPlayer, 0x69, 0x7F, 0x64, &gCameraMatrix, &pos.x, 0, 4);
                 D_800A8592 = 0;
                 break;
             }
@@ -1600,23 +1600,23 @@ inline void hud_lerp_init(HudLerpS *h) {
 void hud_show_message(s32 i, u8 a, u8 b) {
     u8 f;
     if (b) {
-        f = D_800E96F0[i][0];
-        D_800E96F0[i][0] = f | 2;
+        f = gHudMessages[i][0];
+        gHudMessages[i][0] = f | 2;
         if (a) {
-            D_800E96F0[i][0] = f | 6;
+            gHudMessages[i][0] = f | 6;
         } else {
-            D_800E96F0[i][0] = (f | 2) & 0xFB;
+            gHudMessages[i][0] = (f | 2) & 0xFB;
         }
     } else if (a) {
-        D_800E96F0[i][0] |= 1;
+        gHudMessages[i][0] |= 1;
     } else {
-        D_800E96F0[i][0] &= 0xFE;
+        gHudMessages[i][0] &= 0xFE;
     }
     D_800E96EC[i][0] = 0;
 }
 
 s32 hud_clear_message(s32 i) {
-    u8 f = ((u8 *)&D_800E96F0)[i * 16];
+    u8 f = ((u8 *)&gHudMessages)[i * 16];
     s32 r;
 
     if (f & 2) {
@@ -1637,8 +1637,8 @@ inline void hud_draw_counter(void *g, u8 *w, f32 t) {
     f32 x, z, len, cx, cz;
 
     ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, 0x8118, (s32)(t * 60.0f + 190.0f), 0x2891, 0xFF);
-    x = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE18) + D_800E9C00 / 8.0f) * 0.05f;
-    z = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE20) + D_800E9C08 / 8.0f) * 0.05f;
+    x = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE18) + gCameraNegX / 8.0f) * 0.05f;
+    z = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE20) + gCameraNegZ / 8.0f) * 0.05f;
     len = __builtin_fsqrt(x * x + z * z);
     if (16.0f < len) {
         x = x / len * 16.0f;
@@ -2248,7 +2248,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
         text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &D_800E0400);
     }
     if (D_800AF160 != 0) {
-        u32 n = (u32)(D_800DFB04 - gHeapTops) >> 10;
+        u32 n = (u32)(gHeapTopHigh - gHeapTops) >> 10;
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x73, "%d of %d", n, 0x93D);
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", D_800D6EA0);
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", D_800A6F02);

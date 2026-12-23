@@ -28,7 +28,7 @@ extern void *gCurLevel;
 extern s32 D_800D27B0;
 extern M2C_UNK gSfxPlayer;
 extern s32 D_800E0174;
-extern M2C_UNK D_800E9BD0;
+extern M2C_UNK gCameraMatrix;
 
 typedef struct { f32 x, y, z; } LuV;
 typedef struct { f32 m[4][4]; } LuM;
@@ -100,7 +100,7 @@ typedef struct {
     } else {                                                                                                           \
         ps;                                                                                                            \
     }
-#define LU_SFX3(id, p) ((void (*)(void *, u16, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&gSfxPlayer, id, 0x7F, 0x64, &D_800E9BD0, p, OB, 3)
+#define LU_SFX3(id, p) ((void (*)(void *, u16, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&gSfxPlayer, id, 0x7F, 0x64, &gCameraMatrix, p, OB, 3)
 #define LU_LERP                                                                                                        \
     pos = k->pts[k->segs[k->cur].a].pos;                                                                               \
     pos2 = k->pts[k->segs[k->cur].b].pos;                                                                              \

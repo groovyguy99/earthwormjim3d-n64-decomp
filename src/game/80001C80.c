@@ -37,7 +37,7 @@ typedef struct {
 } MsdBuf;
 extern MsdBuf msd_buf __asm__("D_800D8F80");
 extern u8 gCutSequences;
-extern s32 D_800A9CB8;
+extern s32 gStreamHandle;
 extern u8 D_800A9CBE;
 extern s16 D_800C4290;
 extern u16 D_800C4292;
@@ -54,13 +54,13 @@ extern s32 D_800D9C54;
 extern u16 D_800D9C58;
 extern u32 D_800D9C5C;
 extern s32 D_800D9C60;
-extern u32 D_800D9C64;
-extern u32 D_800D9C68;
+extern u32 gCutsceneTime;
+extern u32 gCutsceneStartTime;
 extern u16 D_800D9C6C;
 extern u16 D_800D9C6E;
 extern u8 D_800D9C70;
-extern u16 D_800D9C72;
-extern u16 D_800D9C74;
+extern u16 gCutsceneSeq;
+extern u16 gCutsceneEvent;
 extern M2C_UNK *D_800D9C78;
 extern u32 D_800E1A78;
 extern s32 D_800E1A7C;
@@ -98,8 +98,8 @@ void music_stream_init(MsiCfg *cfg) {
     D_800D9C54 = 800;
     D_800D9C5C = 0x0FFFFFFF;
     D_800A9CBE = 0;
-    D_800D9C72 = 0;
-    D_800D9C74 = 0;
+    gCutsceneSeq = 0;
+    gCutsceneEvent = 0;
     music_stream_select(gCutSequences - 1);
 }
 
@@ -108,13 +108,13 @@ void music_stream_play(u16 id) {
     s32 h;
     if (*playing) {
         *playing = 0;
-        snd_stop_sfx(D_800A9CB8, 0);
+        snd_stop_sfx(gStreamHandle, 0);
     }
     D_800E1A8E = id;
     D_800E1A90 = 0;
     ((void (*)(s32))music_stream_select)(playing[(id * (h = 130)) - 0x8AA] - 1);
     h = snd_play_sfx(0, 0, 0x7F, 1, -1);
-    D_800A9CB8 = h;
+    gStreamHandle = h;
     ((void (*)(s32, f32))snd_set_pitch)(h, -12.0f);
     *playing = 1;
     D_800A5CB0 = 1;
@@ -223,7 +223,7 @@ s16 *stream_dma_callback(u16 n) {
     if (msd_buf.st.start + (n >> 1) + 5 > msd_buf.st.rem + 0x800 || msd_buf.st.start < msd_buf.st.rem) {
         sdc_dma();
     }
-    base = (u8 *)&D_800D9C64; asm("":"=r"(base):"0"(base));
+    base = (u8 *)&gCutsceneTime; asm("":"=r"(base):"0"(base));
     {
     register s32 v asm("$2"); register s32 q asm("$3");
     idx = *(u32 *)base; asm(""); q = D_800D9C5C; asm(""); v = D_800D9C58; asm("");

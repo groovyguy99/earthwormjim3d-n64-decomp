@@ -29,7 +29,7 @@ extern AcamBuf *acam_bufs __asm__("D_800CB3C4");
 extern void *acam_cmd __asm__("D_800CB3C8");
 extern void *acam_stack __asm__("D_800CB3C0");
 extern u8 acam_thread[] __asm__("D_800CB210");
-extern u8 D_800E83A0[];
+extern u8 gSynth[];
 void *amDmaInit(s32, s32);
 void *amMalloc(s32);
 s32 *amGetHeap(void);
@@ -52,7 +52,7 @@ void amCreateAudioMgr(AcamCfg *c, s32 arg1, u8 fx) {
     s.fxType = fx;
     s.outputRate = osAiSetFrequency(c->freq);
     s.heap = amGetHeap();
-    amSynInit(D_800E83A0, &s);
+    amSynInit(gSynth, &s);
     n = amDmaNew(c->dmaBuf, s.outputRate, arg1, 30);
     acam_cmd = amMalloc(c->cmdLen * 8);
     acam_bufs = amMalloc(sizeof(AcamBuf) * 3);

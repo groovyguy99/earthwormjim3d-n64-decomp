@@ -64,9 +64,9 @@ s32 obj_free_check(void *arg0, u16 arg1);                   /* static */
 s32 obj_free(void *arg0, u16 arg1, s32 arg2);
 void obj_collide_world(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
 void obj_face_velocity(s32 arg0, f32 *arg1, f32 *arg2);                   /* static */
-extern s32 D_800A6F08;
-extern s32 D_800A6F0C;
-extern s32 D_800A6F10;
+extern s32 gWorldOffsetX;
+extern s32 gWorldOffsetY;
+extern s32 gWorldOffsetZ;
 extern M2C_UNK D_800AEC50;
 extern u16 D_800AEC74;
 extern M2C_UNK D_800AED24;
@@ -91,7 +91,7 @@ extern s16 D_800B1198;
 extern s16 D_800B119A;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BCD58;
-extern M2C_UNK D_800BCDF0;
+extern M2C_UNK gPlayerStateAnims;
 extern M2C_UNK D_800BD2D0;
 extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800C2D90;
@@ -105,10 +105,10 @@ extern M2C_UNK D_800E7490;
 extern M2C_UNK D_800E7494;
 extern f32 D_800E9B50;
 extern f32 D_800E9B90;
-extern f32 D_800E9BD0;
-extern f32 D_800E9C00;
-extern f32 D_800E9C04;
-extern f32 D_800E9C08;
+extern f32 gCameraMatrix;
+extern f32 gCameraNegX;
+extern f32 gCameraNegY;
+extern f32 gCameraNegZ;
 extern f32 D_800E9C10;
 extern f32 D_800E9C14;
 extern f32 D_800E9C18;
@@ -123,9 +123,9 @@ extern M2C_UNK D_800E9CFC;
 extern s32 D_800E9D9C;
 extern u16 D_800E9DA4;
 extern u16 D_800E9DA6;
-extern u16 D_800E9DA8;
-extern u16 D_800E9DAA;
-extern s32 D_800E9E4C;
+extern u16 gCollisionGridWidth;
+extern u16 gCollisionGridDepth;
+extern s32 gCollisionCells;
 
 void obj_list_clear(void *arg0) {
     memset(&D_800D6220, NULL, 0x2D58);
@@ -466,7 +466,7 @@ typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define F_STOPALL(o) ((void (*)(void *, void *))sfx_obj_stop_all)(&gSfxPlayer, o)
 #define F_TIMER(n) ((void (*)(s32))timer_set_mode)(n)
 #define F_PUSH(o) ((u8 (*)(OuO *))obj_push_from_player)(o)
-#define F_SFXAT(id) ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, id, 0x7F, 0x64, &D_800E9BD0, 0, 1)
+#define F_SFXAT(id) ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, id, 0x7F, 0x64, &gCameraMatrix, 0, 1)
 extern u8 OUCNT asm("D_800AEED0");
 extern u8 OUCNT1 asm("D_800AEED0+1");
 #define OCAM (*(SpMtx *)&D_800E9C10).m
@@ -1520,7 +1520,7 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                         s5A8.z = OPOS(o).z;
                         F_SPAWN(0x08C904AC, 1, &s5A8, 20.0f, NULL, 0);
                     } else {
-                        F_SFX3(0x213, 0x64, 0x64, &D_800E9BD0, &OPOS(o), o, 4);
+                        F_SFX3(0x213, 0x64, 0x64, &gCameraMatrix, &OPOS(o), o, 4);
                         F_DEBRIS(0, 0x14, 0x14, 0x0C450805, 1.5f);
                     }
                     if (o->owner == -2) {
@@ -1602,7 +1602,7 @@ o->vel.x = 2.0f * (a * 0.2f); o->vel.y = b * 0.2f + 0.1f; o->vel.z = 2.0f * (c *
                 OUSCALE(o->vel, sp);
                 if (F_HIT(o, 9) && o->x54 >= 3) {
                     s628 = OPOS(o);
-                    F_SFX3(0x212, 0x64, 0x64, &D_800E9BD0, &s628, o, 4);
+                    F_SFX3(0x212, 0x64, 0x64, &gCameraMatrix, &s628, o, 4);
                     kill = 1;
                 }
                 F_LOOK(&o->mtx, &o->vel);
@@ -1860,7 +1860,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 ((void (*)(void *, f32, OuV))vec3_from_angle)(&o->mtx, o->x54 * 0.5f, s678);
                 if (F_HIT(o, 0) && o->x54 >= 3) {
                     sA60 = OPOS(o);
-                    F_SFX3(0x212, 0x64, 0x64, &D_800E9BD0, &sA60, o, 4);
+                    F_SFX3(0x212, 0x64, 0x64, &gCameraMatrix, &sA60, o, 4);
                     kill = 1;
                 }
                 break;
@@ -2015,9 +2015,9 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 }
                 break;
             case 0xA:
-                OPOS(o).x = -(*(OuV *)&D_800E9C00).x;
-                OPOS(o).y = -(*(OuV *)&D_800E9C00).y;
-                OPOS(o).z = -(*(OuV *)&D_800E9C00).z;
+                OPOS(o).x = -(*(OuV *)&gCameraNegX).x;
+                OPOS(o).y = -(*(OuV *)&gCameraNegX).y;
+                OPOS(o).z = -(*(OuV *)&gCameraNegX).z;
                 break;
             case 0xE: {
                 u8 *md;
@@ -2029,7 +2029,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 if (*(f32 *)(md + 0x12C) <= 0.01f) {
                     *(s16 *)(md + 0x128) = 0;
                     F_SPAWN(0x07450071, 3, &v2, 9.0f, NULL, 0);
-                    F_SFX3(0x230, 0x64, 0x64, &D_800E9BD0, &v2, o, 4);
+                    F_SFX3(0x230, 0x64, 0x64, &gCameraMatrix, &v2, o, 4);
                     kill = 1;
                     ((void (*)(OuE *))obj_apply_impulse)(&lv->en[o->x5C]);
                 } else {
@@ -2151,7 +2151,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 F_MUL(&o->u.mtx, &o->u.mtx, &sB00);
                 F_MUL(&o->mtx, &o->u.mtx, &o->mtx);
                 if (o->x54 == 1) {
-                    F_SFX3(0x153, 0x64, 0x64, &D_800E9BD0, &v1, o, 4);
+                    F_SFX3(0x153, 0x64, 0x64, &gCameraMatrix, &v1, o, 4);
                 } else if (o->x54 >= 2) {
                     *(OuO **)((u8 *)&D_800D372C + o->xA7 * 0x28) = o;
                 }
@@ -2352,9 +2352,9 @@ void obj_draw_all(Gfx **arg0, void *arg1) {
                         m.m[2][2] *= e->scale;
                     }
                     guMtxF2L((f32 *)&m, ODA_LV + i * 0x40);
-                    mtx_set_elem(ODA_LV + i * 0x40, 0xC, mtx_get_elem(ODA_LV + i * 0x40, 0xC) + D_800A6F08);
-                    mtx_set_elem(ODA_LV + i * 0x40, 0xD, mtx_get_elem(ODA_LV + i * 0x40, 0xD) + D_800A6F0C);
-                    mtx_set_elem(ODA_LV + i * 0x40, 0xE, mtx_get_elem(ODA_LV + i * 0x40, 0xE) + D_800A6F10);
+                    mtx_set_elem(ODA_LV + i * 0x40, 0xC, mtx_get_elem(ODA_LV + i * 0x40, 0xC) + gWorldOffsetX);
+                    mtx_set_elem(ODA_LV + i * 0x40, 0xD, mtx_get_elem(ODA_LV + i * 0x40, 0xD) + gWorldOffsetY);
+                    mtx_set_elem(ODA_LV + i * 0x40, 0xE, mtx_get_elem(ODA_LV + i * 0x40, 0xE) + gWorldOffsetZ);
                     mi = &OdaMdl[spr];
                     md = model_table_lookup(*mi);
                     if (*(void **)((u8 *)md + 0xC) == NULL) {
@@ -2743,12 +2743,12 @@ void obj_collide_world(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     fcs = cs;
     gx = x / fcs;
     gz = z / fcs;
-    if (gx < 0 || (gx >= D_800E9DA8) | (gz < 0) || gz >= D_800E9DAA) return;
+    if (gx < 0 || (gx >= gCollisionGridWidth) | (gz < 0) || gz >= gCollisionGridDepth) return;
     {
         register s32 q1 asm("$3"); register s32 q2 asm("$2"); register CadC *cp asm("$4");
         q1 = (s32)z / cs; asm(""::"r"(q1));
         q2 = (s32)x / cs;
-        q1 = q1 * D_800E9DA8; cp = (CadC *)D_800E9E4C; q2 = q2 + q1; q1 = q2 * 2; q1 = q1 + q2; q1 = q1 * 8; cp = (CadC *)((s32)cp + q1);
+        q1 = q1 * gCollisionGridWidth; cp = (CadC *)gCollisionCells; q2 = q2 + q1; q1 = q2 * 2; q1 = q1 + q2; q1 = q1 * 8; cp = (CadC *)((s32)cp + q1);
         asm("":"=r"(cp):"0"(cp));
         node = cp->head;
         if (node != NULL) {
@@ -3000,7 +3000,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     u8 *m;
     s32 i;
 
-    b = *(OabSk **)((u8 *)&D_800BCD58 + ((u8 *)&D_800BCDF0)[*(u16 *)((u8 *)gPlayer + 0xC8) * 24] * 28);
+    b = *(OabSk **)((u8 *)&D_800BCD58 + ((u8 *)&gPlayerStateAnims)[*(u16 *)((u8 *)gPlayer + 0xC8) * 24] * 28);
     for (i = 0; i < 2; i++) {
         v[i].x = b->bn[i].x;
         v[i].y = b->bn[i].y;

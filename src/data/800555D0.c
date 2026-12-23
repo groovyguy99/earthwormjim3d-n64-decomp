@@ -4,7 +4,7 @@ u8 D_800A87E0[] = { 0x01, 0x00, 0x00, 0x00 };
 
 f32 D_800A87E4 = 1.0f;
 
-s16 D_800A87E8 = 0;
+s16 gSkyLayerCount = 0;
 
 s16 D_800A87EA = 0;
 
@@ -76,7 +76,7 @@ s32 D_800A8A30 = 46588;
 
 s32 D_800A8A34 = 46920;
 
-s32 D_800A8A38 = 47648;
+s32 gLevelTable = 47648;
 
 u8 D_800A8A3C[] = { 0x00, 0x00, 0x00, 0x00 };
 
@@ -414,6 +414,6 @@ u8 gCutSequences[] = {
     0x00, 0x00, 0x00, 0x00,
 };
 
-s32 D_800A9CB8 = 0;
+s32 gStreamHandle = 0;
 
 u8 D_800A9CBC[] = { 0x00, 0x00, 0x00, 0x00 };

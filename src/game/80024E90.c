@@ -39,9 +39,9 @@ f64 sqrt(f64);                                                                  
 void char_anim_load_all(s32 arg0);                                                 /* static */
 s32 char_anim_update_bones(void *arg0);                                            /* static */
 extern M2C_UNK D_13D50;
-extern s32 D_800A6F08;
-extern s32 D_800A6F0C;
-extern s32 D_800A6F10;
+extern s32 gWorldOffsetX;
+extern s32 gWorldOffsetY;
+extern s32 gWorldOffsetZ;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK D_800BD2D2;
@@ -51,7 +51,7 @@ extern M2C_UNK D_800BD2DC;
 extern M2C_UNK D_800BD2DE;
 extern M2C_UNK D_800BD2E0;
 extern M2C_UNK D_800BD304;
-extern M2C_UNK D_800D6208;
+extern M2C_UNK gPiDmaIoMesg;
 extern s8 D_800E022C;
 extern s8 D_800E022D;
 extern s8 D_800E022E;
@@ -59,7 +59,7 @@ extern s8 D_800E022F;
 extern s8 D_800E0230;
 extern s8 D_800E0231;
 extern s8 D_800E0232;
-extern M2C_UNK D_800E0540;
+extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK D_CD2F0;
 
 void *heap_reserve_aligned(s32);
@@ -117,8 +117,8 @@ s32 char_anim_stream(u8 *c, s32 idx)
                 buf = raw; buf = bufp - ((u32)buf & 0xF);
                 rom = base + ((*(CasT *)((u8 *)cas_tbl + io)).e[i].h12 + k) * 10;
                 osInvalDCache(buf, 16);
-                mq = &D_800E0540;
-                osPiStartDma(&D_800D6208, 0, 0, rom, buf, sz, mq);
+                mq = &gPiDmaQueue;
+                osPiStartDma(&gPiDmaIoMesg, 0, 0, rom, buf, sz, mq);
                 osRecvMesg(mq, 0, 1);
                 ((CasO *)c)->p[i].x120[k].h0 = ((CasF *)buf)->h0;
                 ((CasO *)c)->p[i].x120[k].b2 = ((CasF *)buf)->b2;
@@ -307,9 +307,9 @@ s32 char_draw(Gfx **gp, u8 *o) {
     MUL8(mf.m[3][1]);
     MUL8(mf.m[3][2]);
     guMtxF2L(mf.m, o);
-    mtx_set_elem(o, 0xC, mtx_get_elem(o, 0xC) + D_800A6F08);
-    mtx_set_elem(o, 0xD, mtx_get_elem(o, 0xD) + D_800A6F0C);
-    mtx_set_elem(o, 0xE, mtx_get_elem(o, 0xE) + D_800A6F10);
+    mtx_set_elem(o, 0xC, mtx_get_elem(o, 0xC) + gWorldOffsetX);
+    mtx_set_elem(o, 0xD, mtx_get_elem(o, 0xD) + gWorldOffsetY);
+    mtx_set_elem(o, 0xE, mtx_get_elem(o, 0xE) + gWorldOffsetZ);
     char_anim_display(gp, o, (*(f32 *)(*(u8 **)(o + 0x130) + 0x54) * 8.0f) / base, hit);
     if (fl) {
         GW(0xBC00000A, 0x64646400);
