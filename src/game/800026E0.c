@@ -1,4 +1,5 @@
 #include "common.h"
+#include "weapon_type.h"
 #include "char_anim.h"
 #include "levobj.h"
 #include "vec3f.h"
@@ -48,7 +49,6 @@ void texture_swizzle_mips(u8, u16, u16, u32 *);
 typedef struct {
     u16 ids[0x30];
 } SfxSet;
-extern M2C_UNK gWeaponTypeSpeed;
 
 s32 ai_player_is_vulnerable(void) {
     s32 var_v0;
@@ -643,7 +643,7 @@ u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
             d[1] = (pl->mtx[3][1] + yoff) - v[1];
             d[2] = pl->mtx[3][2] - v[2];
             dist = __builtin_fsqrt(((d[0] * d[0]) + (d[1] * d[1])) + (d[2] * d[2]));
-            t = dist / (*((f32 *)(((u8 *)(&gWeaponTypeSpeed)) + (type * 0x20))));
+            t = dist / gWeaponTypes[type].speed;
             pl = gPlayer;
             d[0] += pl->vel.x * t;
             d[1] += pl->vel.y * t;

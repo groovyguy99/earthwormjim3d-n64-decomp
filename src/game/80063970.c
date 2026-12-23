@@ -1,4 +1,5 @@
 #include "common.h"
+#include "weapon_type.h"
 #include "collision.h"
 #include "vec3f.h"
 #include "mover.h"
@@ -154,7 +155,6 @@ extern u8 gCheatMarbleChecks;
 extern u8 gCheatBrainCutscene;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
-extern M2C_UNK gWeaponTypeDamage;
 extern M2C_UNK gHudState;
 extern u16 D_800E9410;
 extern s8 gFrontendActive;
@@ -767,7 +767,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
   s32 id;
   register s32 r asm("v0");
   s32 snd;
-  u16 *new_var3;
+  s32 weapon;
   ScriptBreakable *new_var2;
   f32 *vp;
   float new_var;
@@ -821,7 +821,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
   od = &o_->script->breakable;
   if (((od->hitBy) == (od->weaponType)) || (((od->weaponType) == 0x45) && ((od->hitBy) != 2)))
   {
-    od->damage += *((u16 *) (((u8 *) (&gWeaponTypeDamage)) + (((*(new_var3 = (u16 *) (((u8 *)pl + (pl->curWeapon * 0x18)) + 0x10A))) << 2) << 3)));
+    od->damage += (u16)gWeaponTypes[pl->weapons[pl->curWeapon].type].damage;
     new_var2 = &o_->script->breakable;
     if ((new_var2->damage) >= (o_->script->breakable.strength))
     {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "weapon_type.h"
 #include "char_anim.h"
 #include "ground_hit.h"
 #include "objpool.h"
@@ -98,7 +99,6 @@ extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gSfxSlotObj;
 extern f32 gObjListBuf;
 extern f32 gObjMaxCoord;
-extern M2C_UNK gWeaponTypeTurnRate;
 extern f32 gProjMatrix;
 extern f32 gCameraViewMatrix;
 extern f32 gCameraMatrix;
@@ -481,9 +481,7 @@ typedef struct { f32 f[5]; } OuT5;
 #define OUTGT (**(u8 ***)*(u8 ****)(PL + 0x48C))
 typedef struct { s32 cnt; u8 p[0x14]; } OuCt;
 typedef struct { u8 p[0x104]; OuCt ct[8]; } OuPl;
-typedef struct { f32 turn; u16 dmg; u8 p[26]; } OuTn;
-extern OuTn ouTn[] asm("gWeaponTypeTurnRate");
-#define OUTURN(o) ouTn[(o)->x5A].turn
+#define OUTURN(o) gWeaponTypes[(o)->x5A].turnRate
 #define OUDOT(a, b) ((a).x * (b).x + (a).y * (b).y + (a).z * (b).z)
 #define OUHOMED(o) ((o)->owner != -1 && ((o)->owner < 0 || !((o)->owner & 0x1000)))
 #define OUSCALE(v, k) (v).x *= (k); (v).y *= (k); (v).z *= (k)
@@ -700,7 +698,7 @@ void obj_update_all(OuL *lv) {
                 if ((big != 0) | (OSPR == 0x5F)) {
                     s32 h = F_RESOLVE(&s490, 0, 1.0f);
                     if (h != 0) {
-                        if (F_OHIT(h, -((s16 *)&gWeaponTypeTurnRate)[o->x5A * 16 + 2], o->x5A, OIDX)) {
+                        if (F_OHIT(h, -gWeaponTypes[o->x5A].damage, o->x5A, OIDX)) {
                             kill = 1;
                         }
                     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "weapon_type.h"
 #include "vec3f.h"
 #include "enemy.h"
 #include "level.h"
@@ -115,8 +116,6 @@ extern u8 gLevelExitKind;
 extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
 extern u8 gNoController;
-extern M2C_UNK gWeaponTypes;
-extern s16 gWeaponTypeDamage;
 extern M2C_UNK gHudState;
 extern s8 gFrontendActive;
 extern s32 gFrontendState;
@@ -131,11 +130,6 @@ extern f32 gCameraForwardZ;
 extern s32 gCameraScripted;
 extern s32 gLevelFrameCount;
 
-typedef struct {
-    s16 dmg;
-    u8 p2[0x1E];
-} PssW;
-#define pss_w ((PssW *)&gWeaponTypeDamage)
 void enemy_hit_by_beam(Enemy *o, s16 w) {
     f32 p[3];
     f32 d[3];
@@ -157,7 +151,7 @@ void enemy_hit_by_beam(Enemy *o, s16 w) {
         obj_spawn(0x650471, 2, p, rand_signed_float() * 0.4f + 1.5f, 0, 0);
     }
     if (w >= 0) {
-        obj_hit_handler(o, (s16)-pss_w[w].dmg, w, 0);
+        obj_hit_handler(o, (s16)-gWeaponTypes[w].damage, w, 0);
     }
 }
 
@@ -271,14 +265,6 @@ void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
     } }
 }
 
-typedef struct {
-    s32 kind;
-    s32 id;
-    u16 life;
-    u8 pA[0xA];
-    f32 speed;
-    u8 p18[8];
-} PfType;
 #define PL ((u8 *)gPlayer)
 #define ENT(i) (*(u8 **)((u8 *)gCurLevel + 0x108) + ((s32 *)((u8 *)gCurLevel + 0x10C))[i] * 0xC0)
 void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add, u16 snd) {
@@ -287,14 +273,14 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
     f32 q[3];
     f32 r[3];
     f32 sc;
-    PfType *t;
+    WeaponType *t;
     SpawnedObj *o;
     u8 *o2;
     s32 j;
     s32 i;
 
     sc = 1.0f;
-    t = (PfType *)((u8 *)&gWeaponTypes + (type << 5));
+    t = &gWeaponTypes[type];
     switch (t->kind) {
         case 0:
             if (owner == -2) {
@@ -328,10 +314,10 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
             } else if (type == 5) {
                 sc = 0.5f;
             }
-            if (t->id == -1) {
+            if (t->objId == -1) {
                 break;
             }
-            o = obj_spawn(t->id, t->life == 0 ? 0 : t->life + (rand_byte() & 0x1F), pos, sc, v, owner);
+            o = obj_spawn(t->objId, t->life == 0 ? 0 : t->life + (rand_byte() & 0x1F), pos, sc, v, owner);
             obj_set_particle_tex(o, snd);
             o->weaponType = type;
             *(u16 *)&o->state = tag;
@@ -403,9 +389,9 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
             v[2] += ((rand_byte() & 0xF) - 7) * 0.02f;
             v[1] += ((rand_byte() & 0xF) - 7) * 0.02f;
             v[0] += ((rand_byte() & 0xF) - 7) * 0.02f;
-            if (t->id != -1) {
+            if (t->objId != -1) {
                 pos[1] -= 0.4f;
-                o = obj_spawn(t->id, t->life, pos, sc, v, owner);
+                o = obj_spawn(t->objId, t->life, pos, sc, v, owner);
                 obj_set_particle_tex(o, snd);
                 o->weaponType = type;
                 *(u16 *)&o->state = tag;
@@ -432,8 +418,8 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
             v[1] += add.y;
             v[2] += add.z;
             v[1] += 1.8f;
-            if (t->id != -1) {
-                o = obj_spawn(t->id, t->life, pos, 1.5f, v, owner);
+            if (t->objId != -1) {
+                o = obj_spawn(t->objId, t->life, pos, 1.5f, v, owner);
                 obj_set_particle_tex(o, snd);
                 o->weaponType = type;
             }
@@ -454,8 +440,8 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
             v[1] += add.y;
             v[2] += add.z;
             v[1] += 1.8f;
-            if (t->id != -1) {
-                o = obj_spawn(t->id, t->life, pos, 1.5f, v, owner);
+            if (t->objId != -1) {
+                o = obj_spawn(t->objId, t->life, pos, 1.5f, v, owner);
                 obj_set_particle_tex(o, snd);
                 o->weaponType = type;
                 *(u16 *)&o->state = tag;
@@ -470,9 +456,9 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
             v[1] += add.y;
             v[2] += add.z;
             v[1] += 1.8f;
-            if (t->id != -1) {
+            if (t->objId != -1) {
                 for (i = 0; i < 5; i++) {
-                    o = obj_spawn(t->id, t->life, pos, rand_signed_float() * 0.4f + 1.0f, v, owner);
+                    o = obj_spawn(t->objId, t->life, pos, rand_signed_float() * 0.4f + 1.0f, v, owner);
                     v[1] += rand_signed_float() * 0.1f;
                     obj_set_particle_tex(o, snd);
                     o->weaponType = type;
@@ -500,8 +486,8 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
-            if (t->id != -1) {
-                o = obj_spawn(t->id, t->life, pos, sc, v, owner);
+            if (t->objId != -1) {
+                o = obj_spawn(t->objId, t->life, pos, sc, v, owner);
                 o->weaponType = type;
                 *(u16 *)&o->state = tag;
             }
@@ -519,8 +505,8 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add
                 v[1] *= 0.5f;
                 v[2] *= 0.5f;
             }
-            if (t->id != -1) {
-                o = obj_spawn(t->id, t->life == 0 ? 0 : t->life + (rand_byte() & 0x1F), pos, sc, v, owner);
+            if (t->objId != -1) {
+                o = obj_spawn(t->objId, t->life == 0 ? 0 : t->life + (rand_byte() & 0x1F), pos, sc, v, owner);
                 obj_set_particle_tex(o, snd);
                 o->weaponType = type;
                 *(u16 *)&o->state = tag;
@@ -649,22 +635,8 @@ void player_fire_weapon(Player *p, f32 *pos, u8 *w) {
     gPlayer->ammoRegenTime = gCurLevel->time;
 }
 
-typedef struct {
-    s32 type;
-    s32 id;
-    s16 a;
-    s16 b;
-    s16 c;
-    s16 p0;
-    f32 f0;
-    f32 f1;
-    f32 f2;
-    s16 n;
-    s16 p1;
-} PtiDef;
-extern PtiDef pti_tbl[] __asm__("gWeaponTypes");
 void projectile_table_init(void) {
-    PtiDef *p;
+    WeaponType *p;
     register f32 c10_0f asm("$f2");
     register f32 c0_1f asm("$f8");
     register f32 c0_7f asm("$f6");
@@ -689,202 +661,202 @@ void projectile_table_init(void) {
     c0_5f = 0.5f;
     c25_0f = 25.0f;
     c4_0f = 4.0f;
-    p = pti_tbl;
+    p = gWeaponTypes;
     asm("":"=r"(p):"0"(p));
-    p->type = 0;
+    p->kind = 0;
     p += 24;
-    pti_tbl[0].id = 0xC;
-    pti_tbl[0].a = 0x3C;
-    pti_tbl[0].n = 0x190;
-    pti_tbl[0].b = 0x14;
-    pti_tbl[0].c = 0;
-    pti_tbl[0].f0 = c10_0f;
-    pti_tbl[0].f1 = c0_1f;
-    pti_tbl[0].f2 = c0_7f;
-    p->type = 0;
+    gWeaponTypes[0].objId = 0xC;
+    gWeaponTypes[0].life = 0x3C;
+    gWeaponTypes[0].damage = 0x190;
+    gWeaponTypes[0].fireInterval = 0x14;
+    gWeaponTypes[0].fireDelay = 0;
+    gWeaponTypes[0].unk10 = c10_0f;
+    gWeaponTypes[0].speed = c0_1f;
+    gWeaponTypes[0].turnRate = c0_7f;
+    p->kind = 0;
     p += -1;
-    pti_tbl[24].id = 0x0BC00100;
-    pti_tbl[24].a = 0x5A;
-    pti_tbl[24].f0 = c10_0f;
-    pti_tbl[24].f1 = c5_5f;
-    pti_tbl[24].f2 = 0.3f;
-    pti_tbl[24].n = 0xA;
-    pti_tbl[24].b = 0x14;
-    pti_tbl[24].c = 0;
-    p->type = 0;
+    gWeaponTypes[24].objId = 0x0BC00100;
+    gWeaponTypes[24].life = 0x5A;
+    gWeaponTypes[24].unk10 = c10_0f;
+    gWeaponTypes[24].speed = c5_5f;
+    gWeaponTypes[24].turnRate = 0.3f;
+    gWeaponTypes[24].damage = 0xA;
+    gWeaponTypes[24].fireInterval = 0x14;
+    gWeaponTypes[24].fireDelay = 0;
+    p->kind = 0;
     p += -11;
-    pti_tbl[23].id = 0x100;
-    pti_tbl[23].a = 0x5A;
-    pti_tbl[23].f0 = c10_0f;
-    pti_tbl[23].f1 = c5_5f;
-    pti_tbl[23].f2 = 0.3f;
-    pti_tbl[23].n = 0xA;
-    pti_tbl[23].b = 0x14;
-    pti_tbl[23].c = 0;
-    p->type = 0;
+    gWeaponTypes[23].objId = 0x100;
+    gWeaponTypes[23].life = 0x5A;
+    gWeaponTypes[23].unk10 = c10_0f;
+    gWeaponTypes[23].speed = c5_5f;
+    gWeaponTypes[23].turnRate = 0.3f;
+    gWeaponTypes[23].damage = 0xA;
+    gWeaponTypes[23].fireInterval = 0x14;
+    gWeaponTypes[23].fireDelay = 0;
+    p->kind = 0;
     p += -11;
-    pti_tbl[12].id = 0x0A01040D;
-    pti_tbl[12].a = 0x3C;
-    pti_tbl[12].f0 = c10_0f;
-    pti_tbl[12].f1 = c0_1f;
-    pti_tbl[12].f2 = c0_7f;
-    pti_tbl[12].n = 0x190;
-    pti_tbl[12].b = 0x14;
-    pti_tbl[12].c = 0;
-    p->type = 1;
+    gWeaponTypes[12].objId = 0x0A01040D;
+    gWeaponTypes[12].life = 0x3C;
+    gWeaponTypes[12].unk10 = c10_0f;
+    gWeaponTypes[12].speed = c0_1f;
+    gWeaponTypes[12].turnRate = c0_7f;
+    gWeaponTypes[12].damage = 0x190;
+    gWeaponTypes[12].fireInterval = 0x14;
+    gWeaponTypes[12].fireDelay = 0;
+    p->kind = 1;
     p += 9;
-    pti_tbl[1].a = 0x50;
-    pti_tbl[1].f0 = c100_0f;
-    pti_tbl[1].f1 = c3_5f;
-    pti_tbl[1].n = 0xF;
-    pti_tbl[1].b = 2;
-    pti_tbl[1].c = 0;
-    p->type = 7;
+    gWeaponTypes[1].life = 0x50;
+    gWeaponTypes[1].unk10 = c100_0f;
+    gWeaponTypes[1].speed = c3_5f;
+    gWeaponTypes[1].damage = 0xF;
+    gWeaponTypes[1].fireInterval = 2;
+    gWeaponTypes[1].fireDelay = 0;
+    p->kind = 7;
     p += 1;
-    pti_tbl[10].id = 0x0BE000EC;
-    pti_tbl[10].f0 = c100_0f;
-    pti_tbl[10].a = 0x64;
-    pti_tbl[10].f1 = c3_5f;
-    pti_tbl[10].n = 0x14;
-    pti_tbl[10].b = 6;
-    pti_tbl[10].c = 0;
-    p->type = 0;
+    gWeaponTypes[10].objId = 0x0BE000EC;
+    gWeaponTypes[10].unk10 = c100_0f;
+    gWeaponTypes[10].life = 0x64;
+    gWeaponTypes[10].speed = c3_5f;
+    gWeaponTypes[10].damage = 0x14;
+    gWeaponTypes[10].fireInterval = 6;
+    gWeaponTypes[10].fireDelay = 0;
+    p->kind = 0;
     p += 2;
-    pti_tbl[11].id = 0x0BC1040D;
-    pti_tbl[11].a = 0x3C;
-    pti_tbl[11].f0 = c10_0f;
-    pti_tbl[11].f1 = c0_1f;
-    pti_tbl[11].f2 = c0_7f;
-    pti_tbl[11].n = 0x190;
-    pti_tbl[11].b = 0x14;
-    pti_tbl[11].c = 0;
-    *p = pti_tbl[1];
-    p[1].type = 0;
-    pti_tbl[14].a = 0x5A;
-    pti_tbl[14].f0 = c10_0f;
-    pti_tbl[14].f1 = c5_0f;
-    pti_tbl[14].id = 0x0B41040C;
-    pti_tbl[14].f2 = c0_7f;
-    pti_tbl[14].n = 0x190;
-    pti_tbl[14].b = 0x14;
-    pti_tbl[14].c = 0;
+    gWeaponTypes[11].objId = 0x0BC1040D;
+    gWeaponTypes[11].life = 0x3C;
+    gWeaponTypes[11].unk10 = c10_0f;
+    gWeaponTypes[11].speed = c0_1f;
+    gWeaponTypes[11].turnRate = c0_7f;
+    gWeaponTypes[11].damage = 0x190;
+    gWeaponTypes[11].fireInterval = 0x14;
+    gWeaponTypes[11].fireDelay = 0;
+    *p = gWeaponTypes[1];
+    p[1].kind = 0;
+    gWeaponTypes[14].life = 0x5A;
+    gWeaponTypes[14].unk10 = c10_0f;
+    gWeaponTypes[14].speed = c5_0f;
+    gWeaponTypes[14].objId = 0x0B41040C;
+    gWeaponTypes[14].turnRate = c0_7f;
+    gWeaponTypes[14].damage = 0x190;
+    gWeaponTypes[14].fireInterval = 0x14;
+    gWeaponTypes[14].fireDelay = 0;
     p[6] = p[1];
     asm("":"=r"(p):"0"(p));
-    p[6].type = 7;
-    pti_tbl[19].id = 0x0D010495;
-    pti_tbl[19].n = 0xA;
-    pti_tbl[19].f1 = 7.0f;
-    p[3].type = 6;
-    pti_tbl[16].id = 0x0B410494;
-    pti_tbl[16].f0 = c100_0f;
-    pti_tbl[16].a = 0x4B;
-    pti_tbl[16].f1 = c5_0f;
-    pti_tbl[16].n = 0xF;
-    pti_tbl[16].b = 0x14;
-    pti_tbl[16].c = 0;
-    p[2].type = 6;
-    pti_tbl[15].id = 0x084000BC;
-    pti_tbl[15].f0 = c100_0f;
-    pti_tbl[15].a = 0x32;
-    pti_tbl[15].f1 = c3_5f;
-    pti_tbl[15].n = 0xF;
-    pti_tbl[15].b = 5;
-    p[-11].type = 0;
-    pti_tbl[2].a = 0x1E;
-    pti_tbl[2].b = 1;
-    pti_tbl[2].id = 0x2D0015;
-    pti_tbl[2].f0 = 0;
-    pti_tbl[2].f1 = c0_1f;
-    pti_tbl[2].n = 0;
-    pti_tbl[2].c = 0;
-    p[-10].type = 2;
-    pti_tbl[3].id = 0xE40055;
-    pti_tbl[3].a = 0x10;
-    pti_tbl[3].f0 = 0;
-    pti_tbl[3].f1 = c1_0f;
-    pti_tbl[3].n = 0;
-    pti_tbl[3].b = 0;
-    pti_tbl[3].c = 0;
-    p[-9].type = 0;
-    pti_tbl[4].id = 0x01010C90;
-    pti_tbl[4].a = 0;
-    pti_tbl[4].f0 = c10_0f;
-    pti_tbl[4].f1 = c6_0f;
-    pti_tbl[4].f2 = c0_1f;
-    pti_tbl[4].n = 0x258;
-    pti_tbl[4].b = 0xA;
-    pti_tbl[4].c = 0;
-    p[9].type = 8;
-    pti_tbl[22].id = 0x0AA104F8;
-    pti_tbl[22].a = 0x3C;
-    pti_tbl[22].f0 = c10_0f;
-    pti_tbl[22].f1 = c6_0f;
-    pti_tbl[22].f2 = c0_5f;
-    pti_tbl[22].n = 0x258;
-    pti_tbl[22].b = 0xA;
-    pti_tbl[22].c = 0;
-    p[-8].type = 0;
-    pti_tbl[5].id = 0x06E000A0;
-    pti_tbl[5].a = 0xA0;
-    pti_tbl[5].f0 = c10_0f;
-    pti_tbl[5].f1 = c0_1f;
-    pti_tbl[5].f2 = c0_7f;
-    pti_tbl[5].n = 0xA;
-    pti_tbl[5].b = 5;
-    pti_tbl[5].c = 0;
-    p[-7].type = 0;
-    pti_tbl[6].id = 0x0D400884;
-    pti_tbl[6].a = 0x64;
-    pti_tbl[6].f0 = c25_0f;
-    pti_tbl[6].f1 = c5_5f;
-    pti_tbl[6].n = 0xA;
-    pti_tbl[6].b = 0xA;
-    pti_tbl[6].c = 0;
-    p[8].type = 7;
-    pti_tbl[21].id = 0x0A4000F0;
-    pti_tbl[21].f0 = c100_0f;
-    pti_tbl[21].a = 0x4B;
-    pti_tbl[21].f1 = c3_5f;
-    pti_tbl[21].n = 5;
-    pti_tbl[21].b = 0x14;
-    pti_tbl[21].c = 0;
-    p[-4].type = 0;
-    pti_tbl[9].id = 0x092104B4;
-    pti_tbl[9].a = 0x3C;
-    pti_tbl[9].f0 = c10_0f;
-    pti_tbl[9].f1 = c4_0f;
-    pti_tbl[9].f2 = c0_7f;
-    pti_tbl[9].n = 0xA;
-    pti_tbl[9].b = 0x14;
-    pti_tbl[9].c = 0;
-    p[4].type = 0;
-    pti_tbl[17].id = 0x08E000CC;
-    pti_tbl[17].a = 0x3C;
-    pti_tbl[17].f0 = c10_0f;
-    pti_tbl[17].f1 = c4_0f;
-    pti_tbl[17].f2 = c0_7f;
-    pti_tbl[17].n = 5;
-    pti_tbl[17].b = 0x14;
-    pti_tbl[17].c = 0;
-    p[5].type = 6;
-    pti_tbl[18].f0 = c100_0f;
-    pti_tbl[18].a = 0x4B;
-    pti_tbl[18].f1 = c3_5f;
-    pti_tbl[18].n = 5;
-    pti_tbl[18].b = 0x14;
-    pti_tbl[18].c = 0;
-    pti_tbl[18].id = 0x200094;
-    p[7].type = 7;
-    pti_tbl[20].f0 = c100_0f;
-    pti_tbl[20].a = 0x32;
-    pti_tbl[20].f1 = c3_5f;
-    pti_tbl[20].id = 0x09E000EC;
-    pti_tbl[20].n = 5;
-    pti_tbl[20].b = 3;
-    pti_tbl[20].c = 0;
+    p[6].kind = 7;
+    gWeaponTypes[19].objId = 0x0D010495;
+    gWeaponTypes[19].damage = 0xA;
+    gWeaponTypes[19].speed = 7.0f;
+    p[3].kind = 6;
+    gWeaponTypes[16].objId = 0x0B410494;
+    gWeaponTypes[16].unk10 = c100_0f;
+    gWeaponTypes[16].life = 0x4B;
+    gWeaponTypes[16].speed = c5_0f;
+    gWeaponTypes[16].damage = 0xF;
+    gWeaponTypes[16].fireInterval = 0x14;
+    gWeaponTypes[16].fireDelay = 0;
+    p[2].kind = 6;
+    gWeaponTypes[15].objId = 0x084000BC;
+    gWeaponTypes[15].unk10 = c100_0f;
+    gWeaponTypes[15].life = 0x32;
+    gWeaponTypes[15].speed = c3_5f;
+    gWeaponTypes[15].damage = 0xF;
+    gWeaponTypes[15].fireInterval = 5;
+    p[-11].kind = 0;
+    gWeaponTypes[2].life = 0x1E;
+    gWeaponTypes[2].fireInterval = 1;
+    gWeaponTypes[2].objId = 0x2D0015;
+    gWeaponTypes[2].unk10 = 0;
+    gWeaponTypes[2].speed = c0_1f;
+    gWeaponTypes[2].damage = 0;
+    gWeaponTypes[2].fireDelay = 0;
+    p[-10].kind = 2;
+    gWeaponTypes[3].objId = 0xE40055;
+    gWeaponTypes[3].life = 0x10;
+    gWeaponTypes[3].unk10 = 0;
+    gWeaponTypes[3].speed = c1_0f;
+    gWeaponTypes[3].damage = 0;
+    gWeaponTypes[3].fireInterval = 0;
+    gWeaponTypes[3].fireDelay = 0;
+    p[-9].kind = 0;
+    gWeaponTypes[4].objId = 0x01010C90;
+    gWeaponTypes[4].life = 0;
+    gWeaponTypes[4].unk10 = c10_0f;
+    gWeaponTypes[4].speed = c6_0f;
+    gWeaponTypes[4].turnRate = c0_1f;
+    gWeaponTypes[4].damage = 0x258;
+    gWeaponTypes[4].fireInterval = 0xA;
+    gWeaponTypes[4].fireDelay = 0;
+    p[9].kind = 8;
+    gWeaponTypes[22].objId = 0x0AA104F8;
+    gWeaponTypes[22].life = 0x3C;
+    gWeaponTypes[22].unk10 = c10_0f;
+    gWeaponTypes[22].speed = c6_0f;
+    gWeaponTypes[22].turnRate = c0_5f;
+    gWeaponTypes[22].damage = 0x258;
+    gWeaponTypes[22].fireInterval = 0xA;
+    gWeaponTypes[22].fireDelay = 0;
+    p[-8].kind = 0;
+    gWeaponTypes[5].objId = 0x06E000A0;
+    gWeaponTypes[5].life = 0xA0;
+    gWeaponTypes[5].unk10 = c10_0f;
+    gWeaponTypes[5].speed = c0_1f;
+    gWeaponTypes[5].turnRate = c0_7f;
+    gWeaponTypes[5].damage = 0xA;
+    gWeaponTypes[5].fireInterval = 5;
+    gWeaponTypes[5].fireDelay = 0;
+    p[-7].kind = 0;
+    gWeaponTypes[6].objId = 0x0D400884;
+    gWeaponTypes[6].life = 0x64;
+    gWeaponTypes[6].unk10 = c25_0f;
+    gWeaponTypes[6].speed = c5_5f;
+    gWeaponTypes[6].damage = 0xA;
+    gWeaponTypes[6].fireInterval = 0xA;
+    gWeaponTypes[6].fireDelay = 0;
+    p[8].kind = 7;
+    gWeaponTypes[21].objId = 0x0A4000F0;
+    gWeaponTypes[21].unk10 = c100_0f;
+    gWeaponTypes[21].life = 0x4B;
+    gWeaponTypes[21].speed = c3_5f;
+    gWeaponTypes[21].damage = 5;
+    gWeaponTypes[21].fireInterval = 0x14;
+    gWeaponTypes[21].fireDelay = 0;
+    p[-4].kind = 0;
+    gWeaponTypes[9].objId = 0x092104B4;
+    gWeaponTypes[9].life = 0x3C;
+    gWeaponTypes[9].unk10 = c10_0f;
+    gWeaponTypes[9].speed = c4_0f;
+    gWeaponTypes[9].turnRate = c0_7f;
+    gWeaponTypes[9].damage = 0xA;
+    gWeaponTypes[9].fireInterval = 0x14;
+    gWeaponTypes[9].fireDelay = 0;
+    p[4].kind = 0;
+    gWeaponTypes[17].objId = 0x08E000CC;
+    gWeaponTypes[17].life = 0x3C;
+    gWeaponTypes[17].unk10 = c10_0f;
+    gWeaponTypes[17].speed = c4_0f;
+    gWeaponTypes[17].turnRate = c0_7f;
+    gWeaponTypes[17].damage = 5;
+    gWeaponTypes[17].fireInterval = 0x14;
+    gWeaponTypes[17].fireDelay = 0;
+    p[5].kind = 6;
+    gWeaponTypes[18].unk10 = c100_0f;
+    gWeaponTypes[18].life = 0x4B;
+    gWeaponTypes[18].speed = c3_5f;
+    gWeaponTypes[18].damage = 5;
+    gWeaponTypes[18].fireInterval = 0x14;
+    gWeaponTypes[18].fireDelay = 0;
+    gWeaponTypes[18].objId = 0x200094;
+    p[7].kind = 7;
+    gWeaponTypes[20].unk10 = c100_0f;
+    gWeaponTypes[20].life = 0x32;
+    gWeaponTypes[20].speed = c3_5f;
+    gWeaponTypes[20].objId = 0x09E000EC;
+    gWeaponTypes[20].damage = 5;
+    gWeaponTypes[20].fireInterval = 3;
+    gWeaponTypes[20].fireDelay = 0;
     p[-6] = p[-4];
-    p[-6].type = 5;
-    pti_tbl[7].n = 0x64;
+    p[-6].kind = 5;
+    gWeaponTypes[7].damage = 0x64;
 }
 
 void enemy_spawn_explosion(Enemy *obj) {
@@ -970,7 +942,7 @@ s32 projectile_check_hit(SpawnedObj *o) {
                 }
             }
         } else {
-            obj_hit_handler(hit, (s16)-pss_w[o->weaponType].dmg, (s16)o->weaponType, 0);
+            obj_hit_handler(hit, (s16)-gWeaponTypes[o->weaponType].damage, (s16)o->weaponType, 0);
         }
     }
     if (!ret) {
@@ -1048,7 +1020,7 @@ s32 projectile_check_hit(SpawnedObj *o) {
             if (gPlayer->mode == 2) {
                 ret = bossfight_hit_racer(0);
             } else {
-                if (player_add_health(gPlayer, -pss_w[o->weaponType].dmg) & 0xFF) {
+                if (player_add_health(gPlayer, -gWeaponTypes[o->weaponType].damage) & 0xFF) {
                     k = (o->flags & 0x3FC) >> 2;
                     if (k == 0x2D) {
                         player_hit_react(gPlayer);
@@ -1247,7 +1219,7 @@ s32 player_find_target(Player *o, LevelState *lv) {
     s32 bi = -1;
     s32 i;
     u8 *tgt = NULL;
-    s32 *mode = (s32 *)((u8 *)&gWeaponTypes + (o->curWeapon << 5));
+    s32 *mode = &gWeaponTypes[o->curWeapon].kind;
     f32 d;
     f32 v[3];
     Enemy *e;
