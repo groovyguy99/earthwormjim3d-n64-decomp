@@ -2764,13 +2764,12 @@ void level_load_chars(lv)
     }
 }
 
-typedef struct { u16 type; u16 a; u16 b; u16 c; u16 x8; u16 xA; u8 pC[2]; s16 d; s16 e; u8 p12[2]; s32 x14; } LlgT;
 void level_load_triggers(LevelState *lvl, s32 idx) {
     u32 *tbl = gLevelAssetTable[idx].scripts;
     u16 i;
     u32 *e;
     u16 n;
-    LlgT *t;
+    ScriptCommon *t;
     LevelObj *o;
 
     for (i = 0; (tbl[i * 2] & 0xFFF00000) != 0xFFF00000; i++) {
@@ -2789,22 +2788,22 @@ void level_load_triggers(LevelState *lvl, s32 idx) {
         t = NULL;
         if (lvl->objs[n].script == NULL) {
             t = ((void *(*)(s32))heap_reserve)(0x18);
-            ((u8 *)lvl->objs[n].script) = (u8 *)t;
+            lvl->objs[n].script = (LevelObjScript *)t;
             t->type = ((e[0] >> 12) & 0xFF) - 1;
             t->a = (e[0] >> 4) & 0xFF;
             { u32 h = (e[0] & 0xF) << 4; t->b = (e[1] >> 28) | h; }
             t->c = (e[1] >> 20) & 0xFF;
-            t->d = (e[1] >> 11) & 0x1FF;
-            if (t->d == 0x1FF) t->d = -1;
-            t->e = (e[1] >> 2) & 0x1FF;
-            if (t->e == 0x1FF) t->e = -1;
-            t->x8 = 0;
-            t->xA = 0;
-            t->x14 = 0;
+            t->switchId = (e[1] >> 11) & 0x1FF;
+            if (t->switchId == 0x1FF) t->switchId = -1;
+            t->switchId2 = (e[1] >> 2) & 0x1FF;
+            if (t->switchId2 == 0x1FF) t->switchId2 = -1;
+            t->frame = 0;
+            t->counter = 0;
+            t->shadow = 0;
         }
         if (lvl->objs[n].model != NULL && *(void **)(lvl->objs[n].model + 0x10) != NULL
             && lvl->objs[n].script == NULL) {
-            ((u8 *)lvl->objs[n].script) = ((void *(*)(s32))heap_reserve)(0x18);
+            lvl->objs[n].script = ((void *(*)(s32))heap_reserve)(0x18);
             lvl->objs[n].script->type = 2;
             lvl->objs[n].script->common.a = 1;
             lvl->objs[n].script->common.b = 0;

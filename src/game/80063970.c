@@ -1596,11 +1596,11 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
                 break;
             }
         }
-        { register u8 *d asm("$4"); d = L0D;
-        if (*(u16 *)(d + 6) != 0) {
-            v = *(u32 *)&lvl->frameCount + *(u16 *)(d + 6);
-            *(u16 *)(d + 0xA) = v;
-            *(s16 *)(L0D + 0xC) = v >> 16;
+        { register ScriptPickup *d asm("$4"); d = &o->script->pickup;
+        if (d->respawnDelay != 0) {
+            v = *(u32 *)&lvl->frameCount + d->respawnDelay;
+            d->respawnLow = v;
+            o->script->pickup.respawnHigh = v >> 16;
         } }
     } else {
         d = L0D;
@@ -1628,11 +1628,11 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
         } else {
             t = L0T;
             if (t == 0x1E) {
-                if (*(u16 *)(L0D + 0xA) == 2) {
+                if (o->script->pickup.respawnLow == 2) {
                     levobj_advance_anim_frame(o);
-                    *(u16 *)(L0D + 0xA) = 0;
+                    o->script->pickup.respawnLow = 0;
                 }
-                *(u16 *)(L0D + 0xA) += 1;
+                o->script->pickup.respawnLow += 1;
             } else if (o->flags & 2) {
                 if (t != 0x22) {
                     levobj_spawn_sparks(o);
@@ -1644,7 +1644,7 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
 tail:
     { s32 t2; t2 = L0T; asm("":"=r"(t2):"0"(t2));
     if ((u32)(t2 - 5) < 0x12) {
-        if (*(u16 *)(L0D + 6) != 0 && !(o->flags & 1)) {
+        if (o->script->pickup.respawnDelay != 0 && !(o->flags & 1)) {
             t = t2;
             w = -1;
             if (t == 4) {
@@ -1710,8 +1710,8 @@ tail:
                 goto reset;
             }
         }
-    } else if (*(u16 *)(L0D + 6) != 0 && (*(u16 *)(L0D + 0xA) != 0 || *(u16 *)(L0D + 0xC) != 0)) {
-        v = *(u16 *)(L0D + 0xC); v = (v << 16) | *(u16 *)(L0D + 0xA);
+    } else if (o->script->pickup.respawnDelay != 0 && (o->script->pickup.respawnLow != 0 || o->script->pickup.respawnHigh != 0)) {
+        v = o->script->pickup.respawnHigh; v = (v << 16) | o->script->pickup.respawnLow;
         if (v - 3 < *(u32 *)&lvl->frameCount) {
             p[0].f = o->mtx[3][0] / 8.0f;
             p[1].f = o->mtx[3][1] / 8.0f;
@@ -1721,8 +1721,8 @@ tail:
         if (v < *(u32 *)&lvl->frameCount) {
         reset:
             o->flags |= 3;
-            *(u16 *)(L0D + 0xA) = 0;
-            *(s16 *)(L0D + 0xC) = 0;
+            o->script->pickup.respawnLow = 0;
+            o->script->pickup.respawnHigh = 0;
         }
     }
 }
@@ -2981,18 +2981,18 @@ void levobj_3F_sign(LevelObj *o, u8 flag) {
     L3fB5 b = *(L3fB5 *)&D_800C2B30;
 
     o->flags &= 0xFFF9;
-    *(u16 *)(L3F_ST + 0xC) = 0xA0;
+    o->script->sign.alpha = 0xA0;
     if (flag != 0) {
         return;
     }
     if (*(s32 *)(o->model + 4) == 0) {
         return;
     }
-    (*(u16 *)(L3F_ST + 8))++;
-    if (b.b[L3F_XA & 0xFF] < *(u16 *)(L3F_ST + 8)) {
+    (o->script->sign.counter)++;
+    if (b.b[L3F_XA & 0xFF] < o->script->sign.counter) {
         L3F_XA &= 0xFF00;
         L3F_XA |= L3F_XA >> 8;
-        *(u16 *)(L3F_ST + 8) = a.b[L3F_ST[0xB]];
+        o->script->sign.counter = a.b[L3F_ST[0xB]];
     }
     {
         u16 k = L3F_ST[0xB];
@@ -4501,30 +4501,20 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
 
 typedef struct { f32 m[4][4]; } LrrMtx;
 typedef struct {
-    s16 p0;
-    u16 snd;
-    u8 p4[4];
-    s16 alpha;
-    u16 st;
-    u16 cnt;
-    s16 trig;
-} LrrD;
-typedef struct {
     s16 x, y, z;
     s16 f;
     s16 s, t;
     s8 n[3];
     u8 a;
 } LrrV;
-#define LRR_D(o) (*(LrrD **)((o) + 0x1C))
 #define LRR_ENVMAP(o)                                                                                                  \
-    if (*(L38D **)((o) + 0x18) == NULL) return; else {                                                                             \
+    if (*(L38D **)&(o)->vtx == NULL) return; else {                                                                             \
         L38V *s;                                                                                                       \
         L38D *d;                                                                                                       \
         s32 n;                                                                                                         \
-        mtxf_mul(m, (o) + 0x70, &gCameraRightX);                                                                          \
-        { L38M *h = *(L38M **)((o) + 8); register s32 r asm("$3") = h->n; asm("");                                              \
-        d = *(L38D **)((o) + 0x18); asm("");                                                                           \
+        mtxf_mul(m, (o)->mtx, &gCameraRightX);                                                                          \
+        { L38M *h = *(L38M **)&(o)->model; register s32 r asm("$3") = h->n; asm("");                                              \
+        d = *(L38D **)&(o)->vtx; asm("");                                                                           \
         s = h->vtx; asm("");                                                                                           \
         n = r & 0x3FF; }                                                                                               \
         for (; n > 0; n--) {                                                                                           \
@@ -4541,7 +4531,7 @@ typedef struct {
         }                                                                                                              \
     }
 #define VEL3 ((f32 *)&gUdderVelX)
-void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *a4) {
+void levobj_32_golden_udder(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *a4) {
     LrrV tv;
     LssF p[3];
     f32 dir[3];
@@ -4554,34 +4544,34 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
     s32 vol;
     s32 kind;
 
-    switch (LRR_D(o)->st) {
+    switch (o->script->udder.state) {
         case 0:
-            if (LRR_D(o)->trig >= 0 &&
-                gCurLevel->triggers.switches[LRR_D(o)->trig].on == 1) {
-                *(u16 *)(o + 0xC8) = 1;
-                LRR_D(o)->st = 5;
-                LRR_D(o)->alpha = 0xA0;
-                for (i = 0; i < ((*(L38M **)(o + 8))->n & 0x3FF); i++) {
-                    (*(L38D **)(o + 0x18))[i].r = 0x8C;
-                    (*(L38D **)(o + 0x18))[i].g = 0x8C;
-                    (*(L38D **)(o + 0x18))[i].b = 0x8C;
-                    (*(L38D **)(o + 0x18))[i].a = 0xA0;
-                    (*(L38D **)(o + 0x18))[i].s = 0;
-                    (*(L38D **)(o + 0x18))[i].t = 0;
+            if (o->script->udder.switchId >= 0 &&
+                gCurLevel->triggers.switches[o->script->udder.switchId].on == 1) {
+                o->flags = 1;
+                o->script->udder.state = 5;
+                o->script->udder.alpha = 0xA0;
+                for (i = 0; i < ((*(L38M **)&o->model)->n & 0x3FF); i++) {
+                    (*(L38D **)&o->vtx)[i].r = 0x8C;
+                    (*(L38D **)&o->vtx)[i].g = 0x8C;
+                    (*(L38D **)&o->vtx)[i].b = 0x8C;
+                    (*(L38D **)&o->vtx)[i].a = 0xA0;
+                    (*(L38D **)&o->vtx)[i].s = 0;
+                    (*(L38D **)&o->vtx)[i].t = 0;
                 }
                 return;
             }
-            LRR_D(o)->alpha = 0xFF;
-            *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) | 3) & ~4;
-            LRR_D(o)->st = 1;
-            for (i = 0; i < ((*(L38M **)(o + 8))->n & 0x3FF); i++) {
-                ((void (*)(LrrV *, void *))vtx_transform)(&tv, o + 0x70);
+            o->script->udder.alpha = 0xFF;
+            o->flags = (o->flags | 3) & ~4;
+            o->script->udder.state = 1;
+            for (i = 0; i < ((*(L38M **)&o->model)->n & 0x3FF); i++) {
+                ((void (*)(LrrV *, void *))vtx_transform)(&tv, o->mtx);
                 ((void (*)(LrrV *, void *))vtx_transform)(&tv, &gCameraRightX);
-                (*(L38D **)(o + 0x18))[i].s = tv.n[0] << 2;
-                (*(L38D **)(o + 0x18))[i].t = tv.n[1] << 2;
-                (*(L38D **)(o + 0x18))[i].r = 0xFF;
-                (*(L38D **)(o + 0x18))[i].g = 0xFF;
-                (*(L38D **)(o + 0x18))[i].b = 0xFF;
+                (*(L38D **)&o->vtx)[i].s = tv.n[0] << 2;
+                (*(L38D **)&o->vtx)[i].t = tv.n[1] << 2;
+                (*(L38D **)&o->vtx)[i].r = 0xFF;
+                (*(L38D **)&o->vtx)[i].g = 0xFF;
+                (*(L38D **)&o->vtx)[i].b = 0xFF;
             }
             return;
         case 1:
@@ -4611,7 +4601,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 if (++gUdderSfxStep == 6) {
                     gUdderSfxStep = 0;
                 }
-                *(u16 *)(o + 0xC8) |= 0x100;
+                o->flags |= 0x100;
                 ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
                 sfx_play(&gSfxPlayer, 0x43, 0x7F, 0x64, NULL, 3);
                 if (gPlayer->mode != 2) {
@@ -4620,19 +4610,19 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 pl->animLoop = 0;
                 *(s16 *)&pl->animFrame = 1;
                 pl->animSpeed = 1.0f;
-                *(Vec3f *)p = *(Vec3f *)(o + 0xA0);
+                *(Vec3f *)p = *(Vec3f *)o->mtx[3];
                 gUdderAngle = 0.0f;
                 ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0745008D, 0x14, p, 6.0f, NULL, 0);
-                { LrrD *q = LRR_D(o); register f32 k70 asm("$f0"); register f32 kz asm("$f2"); asm volatile(""::"r"(q)); k70 = 70.0f; kz = -0.0f; asm(""::"f"(k70),"f"(kz),"r"(q)); q->st = 2; asm("");
+                { ScriptUdder *q = &o->script->udder; register f32 k70 asm("$f0"); register f32 kz asm("$f2"); asm volatile(""::"r"(q)); k70 = 70.0f; kz = -0.0f; asm(""::"f"(k70),"f"(kz),"r"(q)); q->state = 2; asm("");
                 { u8 *q = (u8 *)&gUdderCenter; asm("":"=r"(q):"0"(q)); asm(""); VEL3[0] = 0.0f; }
                 VEL3[1] = 0.0f;
                 VEL3[2] = 0.0f;
                 gUdderRadius = k70;
                 gUdderRiseY = kz; }
-                *(Vec3f *)&gUdderCenter = *(Vec3f *)(o + 0xA0);
+                *(Vec3f *)&gUdderCenter = *(Vec3f *)o->mtx[3];
                 *(Vec3f *)&gUdderPrevX = *(Vec3f *)&gUdderCenter;
-                if (LRR_D(o)->snd == 0) {
-                    LRR_D(o)->cnt = 0x4F;
+                if (o->script->udder.number == 0) {
+                    o->script->udder.counter = 0x4F;
                     return;
                 }
                 sfx_play(&gSfxPlayer, 0x44, 0x7F, 0x64, NULL, 3);
@@ -4649,7 +4639,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                     player_set_anim(0x1A, pl);
                 } }
                 pl->controlLocked = 1;
-                if (LRR_D(o)->snd != 0) {
+                if (o->script->udder.number != 0) {
                     *(Vec3f *)p = *(Vec3f *)&pl->mtx[3][0];
                     SCALAR(pl->mtx[3][0]) -= (p[0].f - ((f32 *)&gUdderCenter)[0] / 8.0f) * 0.5f;
                     pl->mtx[3][2] -= (p[2].f - gUdderCenterZ / 8.0f) * 0.5f;
@@ -4657,8 +4647,8 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
             }
             {
                 f32 s, c;
-                *(Vec3f *)p = *(Vec3f *)(o + 0xA0);
-                gUdderAngle += (LRR_D(o)->cnt * 0.015f + 0.8f) * 0.3490656f;
+                *(Vec3f *)p = *(Vec3f *)o->mtx[3];
+                gUdderAngle += (o->script->udder.counter * 0.015f + 0.8f) * 0.3490656f;
                 gUdderRadius -= 0.5f;
                 if (gUdderRadius < 0.0f) {
                     gUdderRadius = 0.0f;
@@ -4667,11 +4657,11 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 }
                 s = gUdderRadius * ((f32 (*)(f32))sin_table)(gUdderAngle);
                 c = gUdderRadius * cos_table(gUdderAngle);
-                *(LrrMtx *)(o + 0x70) = *(LrrMtx *)&pl->mtx[0][0];
+                *(LrrMtx *)o->mtx = *(LrrMtx *)&pl->mtx[0][0];
                 { register f32 t asm("$f4"); register f32 a asm("$f6"); register f32 b asm("$f2"); register f32 y asm("$f0"); register f32 k asm("$f8"); register f32 c_ asm("$f0") = c;
                 t = gUdderRiseY; asm(""); a = p[0].f; asm(""); k = 8.0f; asm(""::"f"(k)); b = p[2].f; asm(""); a += s; asm(""::"f"(a)); t *= k; asm(""::"f"(t)); b += c_; asm(""::"f"(b)); y = p[1].f; y += t; asm(""::"f"(y));
                 p[0].f = a; p[2].f = b; p[1].f = y; }
-                *(Vec3f *)(o + 0xA0) = *(Vec3f *)p;
+                *(Vec3f *)o->mtx[3] = *(Vec3f *)p;
             }
             if (({ register f32 z asm("$f0") = gUdderRadius; z; }) > 0.0f) {
                 f32 *vel = &gUdderVelX;
@@ -4691,15 +4681,15 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 side[2] = -dir[0];
                 ((void (*)(f32 *))vec3_normalize)(side);
                 ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(up, dir, side);
-                *(f32 *)(o + 0x70) = up[0];
-                *(f32 *)(o + 0x74) = up[1];
-                *(f32 *)(o + 0x78) = up[2];
-                *(f32 *)(o + 0x80) = dir[0];
-                *(f32 *)(o + 0x84) = dir[1];
-                *(f32 *)(o + 0x88) = dir[2];
-                *(f32 *)(o + 0x90) = side[0];
-                *(f32 *)(o + 0x94) = side[1];
-                *(f32 *)(o + 0x98) = side[2];
+                o->mtx[0][0] = up[0];
+                o->mtx[0][1] = up[1];
+                o->mtx[0][2] = up[2];
+                o->mtx[1][0] = dir[0];
+                o->mtx[1][1] = dir[1];
+                o->mtx[1][2] = dir[2];
+                o->mtx[2][0] = side[0];
+                o->mtx[2][1] = side[1];
+                o->mtx[2][2] = side[2];
                 dir[0] = -dir[0]; dir[1] = -dir[1]; dir[2] = -dir[2];
                 LSS_DIV8(p[0]);
                 LSS_DIV8(p[1]);
@@ -4709,7 +4699,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 dir[2] = 0.0f;
                 dir[1] = -1.0f;
             }
-            *(Vec3f *)&gUdderPrevX = *(Vec3f *)(o + 0xA0);
+            *(Vec3f *)&gUdderPrevX = *(Vec3f *)o->mtx[3];
             p[0].f += (rand_byte() & 3) - 1.5f;
             { register f32 a asm("$f4"); register f32 c asm("$f2"); register f32 z asm("$f10"); register f32 y asm("$f8"); register f32 e asm("$f0"); register f32 h asm("$f6"); register f32 o1 asm("$f0");
             e = (rand_byte() & 3) - 1.5f; a = dir[0]; asm(""); a += a; asm(""::"f"(a)); c = dir[2]; asm(""); c += c; asm(""::"f"(c)); z = p[2].f; asm(""); y = p[1].f; asm(""); z += e; asm(""::"f"(z));
@@ -4731,11 +4721,11 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
             }
             LRR_ENVMAP(o);
             if (gCurLevel->animFrameStep != 0) {
-                LRR_D(o)->cnt++;
-                if (LRR_D(o)->cnt == 0x50) {
-                    *(u16 *)(o + 0xC8) &= ~7;
+                o->script->udder.counter++;
+                if (o->script->udder.counter == 0x50) {
+                    o->flags &= ~7;
                     p[0].f = pl->mtx[3][0];
-                    p[1].f = *(f32 *)(o + 0xA4);
+                    p[1].f = o->mtx[3][1];
                     LSS_DIV8(p[1]);
                     p[2].f = pl->mtx[3][2];
                     { register s32 k ; for (k = 0; k < 0x2D; k++) {
@@ -4758,8 +4748,8 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                         }
                     }
                     }
-                    LRR_D(o)->st = 3;
-                    LRR_D(o)->cnt = 0;
+                    o->script->udder.state = 3;
+                    o->script->udder.counter = 0;
                     sfx_play(&gSfxPlayer, 0x83, 0x7F, 0x64, NULL, 3);
                     sfx_play(&gSfxPlayer, 0x45, 0x7F, 0xA5, NULL, 3);
                     return;
@@ -4767,10 +4757,10 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
             }
             return;
         case 3:
-            if (++LRR_D(o)->cnt == 0x51) {
-                LRR_D(o)->st = 4;
-                if (LRR_D(o)->trig >= 0) {
-                    trigger_fire(&gCurLevel->triggers, LRR_D(o)->trig, 1, gCurLevel);
+            if (++o->script->udder.counter == 0x51) {
+                o->script->udder.state = 4;
+                if (o->script->udder.switchId >= 0) {
+                    trigger_fire(&gCurLevel->triggers, o->script->udder.switchId, 1, gCurLevel);
                 }
                 save_set(0, a4->id, save_get(0, a4->id) + 1);
                 save_store_level_flags(gCurLevel);
@@ -4780,8 +4770,8 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
         case 4:
             pl->controlLocked = 0;
             menu_show_progress(0, 0, 0);
-            LRR_D(o)->st = 5;
-            *(u16 *)(o + 0xC8) &= ~0x100;
+            o->script->udder.state = 5;
+            o->flags &= ~0x100;
             return;
     }
 }

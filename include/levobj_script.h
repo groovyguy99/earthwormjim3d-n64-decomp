@@ -157,10 +157,10 @@ typedef struct {
     /* 0x00 */ u16 type;
     /* 0x02 */ u16 kind;
     /* 0x04 */ s16 amount;  /* or the respawn point number */
-    /* 0x06 */ s16 arg6;
-    /* 0x08 */ u16 state;
-    /* 0x0A */ u16 timer;
-    /* 0x0C */ u16 arg12;
+    /* 0x06 */ u16 respawnDelay;  /* frames until it comes back, 0 for never */
+    /* 0x08 */ u16 frame;  /* animation frame */
+    /* 0x0A */ u16 respawnLow;  /* level frame at which it comes back, low half; also a step counter */
+    /* 0x0C */ u16 respawnHigh;
     /* 0x0E */ s16 switchId;
 } ScriptPickup;
 
