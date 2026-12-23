@@ -90,7 +90,7 @@ s32 _allocatePVoice(void **arg0, void **arg1, s16 arg2) {
     return var_v0;
 }
 
-void alSynStartVoice(void *arg0, void *arg1) {
+void alSynStopVoice(void *arg0, void *arg1) {
     void *temp_a0;
     void *temp_v0;
 

@@ -2,7 +2,7 @@
 
 void *__allocParam();                              /* extern */
 
-void alSynStopVoice(void *arg0, void *arg1, s32 arg2) {
+void alSynStartVoice(void *arg0, void *arg1, s32 arg2) {
     void *temp_a0;
     void *temp_v0;
 

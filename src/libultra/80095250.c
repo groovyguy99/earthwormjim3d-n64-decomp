@@ -43,7 +43,7 @@ M2C_UNK alFxNew(s32, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK alMainBusParam(s32, M2C_UNK, s32); /* extern */
 M2C_UNK alFxParam(s32, M2C_UNK, s32);      /* extern */
 
-void alSynSetPan(AlSynth *synth, AlVoice *v, u8 pan) {
+void alSynSetFXMix(AlSynth *synth, AlVoice *v, u8 pan) {
     AlParam *update;
     if (v->pvoice) {
         update = __allocParam();
@@ -60,7 +60,7 @@ void alSynSetPan(AlSynth *synth, AlVoice *v, u8 pan) {
     }
 }
 
-void alSynSetFXMix(AlSynth *synth, AlVoice *v, u8 fxmix) {
+void alSynSetPan(AlSynth *synth, AlVoice *v, u8 fxmix) {
     AlParam *update;
     if (v->pvoice) {
         update = __allocParam();

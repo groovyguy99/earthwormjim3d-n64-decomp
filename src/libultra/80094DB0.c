@@ -172,7 +172,7 @@ s32 _allocatePVoice(AlSynth2 *drvr, AlPVoice2 **pvoice, s16 priority) {
     return stolen;
 }
 
-void alSynStartVoice(AlSynth *synth, AlVoice *v) {
+void alSynStopVoice(AlSynth *synth, AlVoice *v) {
     AlParam *update;
     if (v->pvoice) {
         update = __allocParam();

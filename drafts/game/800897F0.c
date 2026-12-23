@@ -14,12 +14,12 @@ M2C_UNK amGetOutputRate(s32);                         /* extern */
 M2C_UNK amFxChange(s32);                         /* extern */
 M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);            /* extern */
 M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);    /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *);           /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *);           /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);      /* extern */
 M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32); /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);      /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);       /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, s32);      /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, u8);       /* extern */
 f32 sqrtf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
@@ -1955,7 +1955,7 @@ block_15:
                         M2C_FIELD(var_s0, s32 *, -0xA6) = 0;
                         if (M2C_FIELD(var_s0, u8 *, 0x1F) != 0) {
                             M2C_FIELD(var_s0, u8 *, 0x1F) = 0U;
-                            alSynStartVoice(&D_800E83A0, D_800CB1A8 + var_s3);
+                            alSynStopVoice(&D_800E83A0, D_800CB1A8 + var_s3);
                             goto block_25;
                         }
                     } else {
@@ -2174,7 +2174,7 @@ block_23:
             if (temp_v1_6 != M2C_FIELD(arg0, u8 *, 0xCC)) {
                 temp_a2_2 = M2C_FIELD(arg0, u8 *, 0xCB);
                 M2C_FIELD(arg0, u8 *, 0xCC) = temp_a1;
-                alSynSetPan(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), (temp_a2_2 + ((s32) ((0x80 - temp_a2_2) * temp_v1_6) >> 7)) & 0xFF);
+                alSynSetFXMix(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), (temp_a2_2 + ((s32) ((0x80 - temp_a2_2) * temp_v1_6) >> 7)) & 0xFF);
             }
         } else if ((u8) M2C_FIELD(arg0, u8 *, 0xC3) < 4U) {
             M2C_FIELD(arg0, u8 *, 0xC3) = 4U;
@@ -2188,17 +2188,17 @@ block_53:
             M2C_FIELD(arg0, u8 *, 0xC9) = 0U;
             temp_s0 = arg1 * 0x1C;
             alSynSetVol(&D_800E83A0, D_800CB1A8 + temp_s0, 0, D_800CB1B8);
-            alSynStartVoice(&D_800E83A0, D_800CB1A8 + temp_s0);
+            alSynStopVoice(&D_800E83A0, D_800CB1A8 + temp_s0);
         }
     }
 }
 
 void snd_voice_start_stop(s32 *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0xC9) != 0) {
-        alSynStartVoice(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C));
+        alSynStopVoice(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C));
     }
     M2C_FIELD(arg0, u8 *, 0xC9) = 1U;
-    alSynStopVoice(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), M2C_FIELD(arg0, s32 *, 8));
+    alSynStartVoice(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), M2C_FIELD(arg0, s32 *, 8));
     M2C_FIELD(arg0, s32 *, 8) = 0;
 }
 
@@ -2230,7 +2230,7 @@ void snd_channel_update_vol(s32 *arg0, s32 arg1) {
     temp_a1 = ((s32) (M2C_FIELD(arg0, u8 *, 0xBD) * M2C_FIELD(arg0, s16 *, 0xB0)) >> 7) & 0x7F;
     if (temp_a1 != M2C_FIELD(arg0, u8 *, 0xBE)) {
         M2C_FIELD(arg0, u8 *, 0xBE) = temp_a1;
-        alSynSetFXMix(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), temp_a1);
+        alSynSetPan(&D_800E83A0, D_800CB1A8 + (arg1 * 0x1C), temp_a1);
     }
 }
 

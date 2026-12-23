@@ -18,12 +18,12 @@ M2C_UNK amGetOutputRate(s32);                                                   
 M2C_UNK amFxChange(s32);                                                                 /* extern */
 M2C_UNK alEvtqNextEvent(M2C_UNK *, s32 *);                                               /* extern */
 M2C_UNK alSynAllocVoice(M2C_UNK *, void *, s16 *);                                       /* extern */
-M2C_UNK alSynStartVoice(M2C_UNK *, void *);                                              /* extern */
-M2C_UNK alSynStopVoice(M2C_UNK *, void *, s32);                                          /* extern */
+M2C_UNK alSynStopVoice(M2C_UNK *, void *);                                              /* extern */
+M2C_UNK alSynStartVoice(M2C_UNK *, void *, s32);                                          /* extern */
 M2C_UNK alSynSetPitch(M2C_UNK *, void *, f32);                                           /* extern */
 M2C_UNK alSynSetVol(M2C_UNK *, void *, s16, s32);                                        /* extern */
-M2C_UNK alSynSetPan(M2C_UNK *, void *, s32);                                             /* extern */
-M2C_UNK alSynSetFXMix(M2C_UNK *, void *, u8);                                            /* extern */
+M2C_UNK alSynSetFXMix(M2C_UNK *, void *, s32);                                             /* extern */
+M2C_UNK alSynSetPan(M2C_UNK *, void *, u8);                                            /* extern */
 f32 sqrtf(f32);                                                                          /* extern */
 f32 sinf(f32);                                                                           /* extern */
 M2C_UNK osSyncPrintf(M2C_UNK *, s32);                                                    /* extern */

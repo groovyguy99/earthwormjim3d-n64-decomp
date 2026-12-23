@@ -38,7 +38,7 @@ typedef struct {
 } AlSynth;
 extern AlParam *__allocParam(void);
 
-void alSynStopVoice(AlSynth *synth, AlVoice *v, s32 t) {
+void alSynStartVoice(AlSynth *synth, AlVoice *v, s32 t) {
     AlParam *update;
     if (v->pvoice) {
         update = __allocParam();

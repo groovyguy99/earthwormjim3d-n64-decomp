@@ -5,7 +5,7 @@ M2C_UNK alMainBusParam(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK alFxParam(s32, M2C_UNK, s32);           /* extern */
 void *__allocParam();                              /* extern */
 
-void alSynSetPan(void *arg0, void *arg1, s32 arg2) {
+void alSynSetFXMix(void *arg0, void *arg1, s32 arg2) {
     s32 var_s0;
     void *temp_a0;
     void *temp_v0;
@@ -27,7 +27,7 @@ void alSynSetPan(void *arg0, void *arg1, s32 arg2) {
     }
 }
 
-void alSynSetFXMix(void *arg0, void *arg1, s32 arg2) {
+void alSynSetPan(void *arg0, void *arg1, s32 arg2) {
     void *temp_a0;
     void *temp_v0;
 
