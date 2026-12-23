@@ -1,11 +1,11 @@
 #include "common.h"
 
 extern u8 D_800C6810[];
-extern u8 D_800E9D90[];
+extern u8 gLevelState[];
 extern u8 D_800EAA50[];
 extern u8 D_800DFAE0[];
 
-u8 D_800AF140 = 0x01;
+u8 gIsNtsc = 0x01;
 
 u8 D_800AF141 = 0x02;
 
@@ -13,7 +13,7 @@ s16 gScreenWidth = 0;
 
 s16 gScreenHeight = 0;
 
-u8 D_800AF146 = 0x00;
+u8 gHiRes = 0x00;
 
 u8 D_800AF147 = 0x00;
 
@@ -21,7 +21,7 @@ void *gPlayer[] = { D_800C6810, 0 };
 
 s32 D_800AF150 = 0;
 
-void *gCurLevel = D_800E9D90;
+void *gCurLevel = gLevelState;
 
 u8 gShowFps = 0x00;
 

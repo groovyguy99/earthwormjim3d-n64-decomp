@@ -60,7 +60,7 @@ extern u8 D_800A6800;
 extern u8 D_800A6808;
 extern u8 D_800A6810;
 extern u8 D_800A6818;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK D_800C0060;
@@ -490,7 +490,7 @@ void dialog_draw(Gfx **gp) {
     DDW(0xEE000000, 0);
     h = (u16)gDialog->s2 >> 1;
     dialog_wrap_text(gDialog->bD);
-    if (D_800AF146) {
+    if (gHiRes) {
         if (gDialog->b9) {
             if ((s32)h > 40) {
                 a = 40;

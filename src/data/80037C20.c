@@ -8,11 +8,11 @@ s32 D_800A6EF8 = 1;
 
 s32 D_800A6EFC = 0;
 
-s16 D_800A6F00 = 0;
+s16 gDrawnMtxCount = 0;
 
-s16 D_800A6F02 = 0;
+s16 gDebugObjCount = 0;
 
-s16 D_800A6F04[] = { 0, 0 };
+s16 gDebugPolyCount[] = { 0, 0 };
 
 s32 gWorldOffsetX = 0;
 

@@ -17,7 +17,7 @@ extern s32 D_800C43C0;
 extern s32 D_800C43C4;
 extern f32 D_800C43C8;
 extern s32 D_800C43D0;
-extern u16 D_800C43D2;
+extern u16 gScreenWipeState;
 extern u16 D_800C43D4;
 extern u16 D_800C43D6;
 extern u16 gWipeModelId;
@@ -161,7 +161,7 @@ void fog_draw_update(void **arg0) {
 }
 
 u16 screen_wipe_get_state(void) {
-    return D_800C43D2;
+    return gScreenWipeState;
 }
 
 void screen_wipe_start(u16 arg0, s32 arg1, s32 arg2) {

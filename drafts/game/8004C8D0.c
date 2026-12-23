@@ -139,7 +139,7 @@ extern u8 gMenuActive;
 extern u8 gCheatAmmo;
 extern u8 gCheatHealth;
 extern u8 gCheatLives;
-extern u8 D_800E0230;
+extern u8 gCheatInvincible;
 extern u16 D_800E03E0;
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
@@ -156,8 +156,8 @@ extern M2C_UNK D_800E9BD0;
 extern f32 D_800E9C00;
 extern f32 D_800E9C04;
 extern f32 D_800E9C08;
-extern M2C_UNK *D_800E9C18;
-extern f32 D_800E9C38;
+extern M2C_UNK *gCameraForwardX;
+extern f32 gCameraForwardZ;
 extern s32 D_800E9CAC;
 extern M2C_UNK D_800E9CC4;
 extern s32 D_800E9D3C;
@@ -840,7 +840,7 @@ block_16:
                     var_v0 = 0;
                     if (!((M2C_FIELD(arg0, s32 *, 0x318) != 0) & ((u32) var_s1 >> 0x1F))) {
                         if (D_800E03E0 == 0) {
-                            if ((var_s1 < 0) && ((D_800E0230 != 0) || (gCheatHealth != 0))) {
+                            if ((var_s1 < 0) && ((gCheatInvincible != 0) || (gCheatHealth != 0))) {
                                 M2C_FIELD(arg0, s32 *, 0x318) = 0x28;
                                 return 1;
                             }
@@ -3238,8 +3238,8 @@ s32 player_tick(f32 *arg0) {
         sp60 = ((var_fv0 + M2C_FIELD(arg0, f32 *, 0x438)) * D_800AF164) + M2C_FIELD(arg0, f32 *, 0x42C);
         if ((D_800E9D4E != 0) && !(M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 2)) {
             sp6C = 0;
-            sp68 = D_800E9C18;
-            sp70 = D_800E9C38;
+            sp68 = gCameraForwardX;
+            sp70 = gCameraForwardZ;
             vec3_normalize(&sp68);
             temp_fv1_3 = (sp58 * M2C_BITWISE(f32, sp68)) + (sp60 * sp70);
             if (temp_fv1_3 < 0.0f) {

@@ -39,14 +39,14 @@ extern M2C_UNK D_3B38A0;
 extern M2C_UNK D_4D3B90;
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
-extern u32 D_800A6830;
+extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
 extern s32 D_800A6B2C;
 extern u16 D_800A6B2E;
 extern void *gPlayer;
-extern s32 D_800B1360;
+extern s32 gModelTable;
 extern s32 D_800B22E0;
 extern s32 D_800B22F0;
 extern s32 D_800B25D0;
@@ -92,7 +92,7 @@ extern M2C_UNK D_800BCD54;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK gPlayerStateAnims;
 extern M2C_UNK D_800BCDF1;
-extern M2C_UNK D_800BCDFC;
+extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE00;
 extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
@@ -192,7 +192,7 @@ void *asset_table_lookup(u16 id) {
 void *model_table_lookup(u16 id) {
     switch (id & 0xF800) {
         case 0x0000:
-            return (u8 *)&D_800B1360 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable + (id & 0x7FF) * 16;
         case 0x5800:
             return (u8 *)&D_800B73B0 + (id & 0x7FF) * 16;
         case 0x0800:
@@ -359,8 +359,8 @@ s32 objscript_load(u8 *buf, u32 type) {
     if (top > 0x3B5000) {
         ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
     }
-    if (D_800A6830 < top) {
-        D_800A6830 = top;
+    if (gHeapLoadPeak < top) {
+        gHeapLoadPeak = top;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, size);
     ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, start, buf, size,
@@ -1249,7 +1249,7 @@ extern AcrA acr_D_800BB334[] __asm__("D_800BB334");
 extern AcrA acr_D_800BBCD0[] __asm__("D_800BBCD0");
 extern AcrA acr_D_800BB340[] __asm__("gTextureAtlas");
 extern AcrA acr_D_800BD210[] __asm__("D_800BD210");
-extern AcrB acr_D_800B1360[] __asm__("D_800B1360");
+extern AcrB acr_D_800B1360[] __asm__("gModelTable");
 extern AcrB acr_D_800B73B0[] __asm__("D_800B73B0");
 extern AcrB acr_D_800B22E0[] __asm__("D_800B22E0");
 extern AcrB acr_D_800B22F0[] __asm__("D_800B22F0");
@@ -1572,8 +1572,8 @@ inline void section_dma_load(s32 idx) {
     if (used > 0x3B5000) {
         ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
     }
-    if (D_800A6830 < used) {
-        D_800A6830 = used;
+    if (gHeapLoadPeak < used) {
+        gHeapLoadPeak = used;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, len);
     ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, rom, buf, len, &gPiDmaQueue);
@@ -1608,8 +1608,8 @@ asm("":"=r"(p):"0"(p));    end = rom + size * 3; off = odd; odd = 0; end += off;
     if (used > 0x3B5000) {
         ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
     }
-    if (D_800A6830 < used) {
-        D_800A6830 = used;
+    if (gHeapLoadPeak < used) {
+        gHeapLoadPeak = used;
     }
     ((void (*)(void *, s32))osInvalDCache)(dst, len);
     ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, rom, dst, len, &gPiDmaQueue);

@@ -26,7 +26,7 @@ extern u8 D_800A6810;
 extern u8 D_800A6818;
 extern void *D_800A6820;
 extern u32 D_800A6824;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern M2C_UNK D_800C0060;
@@ -565,7 +565,7 @@ void dialog_draw(void **arg0) {
         temp_s1 = (u16) M2C_FIELD(D_800A6820, u16 *, 2) >> 1;
         dialog_wrap_text(M2C_FIELD(D_800A6820, u8 *, 0xD), var_a1, temp_s0_2);
         temp_s0_5 = temp_s0_4 + 8;
-        if (D_800AF146 != 0) {
+        if (gHiRes != 0) {
             if (M2C_FIELD(D_800A6820, u8 *, 9) != 0) {
                 var_a2 = temp_s1;
                 if ((s32) temp_s1 >= 0x29) {

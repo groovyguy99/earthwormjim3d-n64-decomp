@@ -83,19 +83,19 @@ extern M2C_UNK D_800AEFD8;
 extern M2C_UNK D_800AEFE0;
 extern M2C_UNK D_800AEFE4;
 extern M2C_UNK D_800AEFE8;
-extern f32 D_800AF0F8;
-extern s32 D_800AF0FC;
+extern f32 gFpsTimeSum;
+extern s32 gFpsFrameCount;
 typedef struct {
     u8 id;
     u8 pad[7];
 } RumbleEnt;
-extern RumbleEnt D_800AF100[];
+extern RumbleEnt gReplayTable[];
 extern M2C_UNK D_800AF104;
-extern u8 D_800AF120;
+extern u8 gReplayIndex;
 extern s32 D_800AF124;
 extern s32 D_800AF128;
 extern s32 D_800AF12C;
-extern s32 D_800AF130;
+extern s32 gIdleInputCount;
 extern u8 D_800AF141;
 extern void *gPlayer;
 extern void *gCurLevel;
@@ -137,7 +137,7 @@ extern s32 gButtonsPressed;
 extern M2C_UNK gSiMesgQueue;
 extern M2C_UNK gPiDmaIoMesg;
 extern u8 gMenuActive;
-extern M2C_UNK D_800DFAEC;
+extern M2C_UNK gFpsText;
 extern u8 gCheatGuns;
 extern f32 gHazardPosX;
 extern f32 gHazardPosY;
@@ -150,10 +150,10 @@ extern u8 D_800E951C;
 extern s32 D_800E9520;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB8;
-extern f32 D_800E9C10;
-extern f32 D_800E9C18;
-extern f32 D_800E9C30;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightZ;
+extern f32 gCameraForwardZ;
 
 inline void prof_start(u32 id, s32 tag) {
     if (id < 11 && !gProfSlots[id].active) {
@@ -447,12 +447,12 @@ void frame_timer_end(void) {
     prof_start(0, (s32) "Frame timer");
     if (gShowFps != 0) {
         if (dt != -1.0f) {
-            D_800AF0F8 += dt;
-            if (++D_800AF0FC == k) {
-                D_800AF0F8 /= k;
-                ((void (*)(void *, const char *, ...))sprintf)(&D_800DFAEC, "%d FPS", (u8)(u32)floor(1.0f / D_800AF0F8 + 0.5f));
-                D_800AF0F8 = 0.0f;
-                D_800AF0FC = 0;
+            gFpsTimeSum += dt;
+            if (++gFpsFrameCount == k) {
+                gFpsTimeSum /= k;
+                ((void (*)(void *, const char *, ...))sprintf)(&gFpsText, "%d FPS", (u8)(u32)floor(1.0f / gFpsTimeSum + 0.5f));
+                gFpsTimeSum = 0.0f;
+                gFpsFrameCount = 0;
             }
         }
     }
@@ -738,12 +738,12 @@ void vec3_normalize_sqrt(f32 *m) {
 }
 
 u8 replay_load_next(void) {
-    if (D_800AF100[D_800AF120].id == 0xFF) {
-        D_800AF120 = 0;
+    if (gReplayTable[gReplayIndex].id == 0xFF) {
+        gReplayIndex = 0;
     }
-    replay_load(D_800AF120);
-    D_800AF120++;
-    return D_800AF100[D_800AF120 - 1].id;
+    replay_load(gReplayIndex);
+    gReplayIndex++;
+    return gReplayTable[gReplayIndex - 1].id;
 }
 
 void replay_load(id) u16 id;
@@ -981,10 +981,10 @@ void input_update(u8 *a) {
 
     s1 = 0;
     if (((u8 *)gCurLevel)[0x258] != 0) {
-        D_800AF130++;
+        gIdleInputCount++;
     }
     if (gMenuActive != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
-        D_800AF130 = 0;
+        gIdleInputCount = 0;
     }
     fl = 0;
     if (PL[0x32A] == 2 && gMenuActive == 0) {
@@ -1022,9 +1022,9 @@ void input_update(u8 *a) {
         s2 = 1;
     }
     if (gLevelExitTimer == 0) {
-        v.x = D_800E9C10 * *(f32 *)(a + 8) + D_800E9C18 * *(f32 *)(a + 0xC);
+        v.x = gCameraRightX * *(f32 *)(a + 8) + gCameraForwardX * *(f32 *)(a + 0xC);
         v.y = 0.0f;
-        v.z = D_800E9C30 * *(f32 *)(a + 8) + D_800E9C38 * *(f32 *)(a + 0xC);
+        v.z = gCameraRightZ * *(f32 *)(a + 8) + gCameraForwardZ * *(f32 *)(a + 0xC);
         m = ({ f64 p = FABS(*(f32 *)(a + 8)); f64 q = FABS(*(f32 *)(a + 0xC)); q < p ? p : q; });
         switch ((u32)PLW(0x320)) {
         case 0:

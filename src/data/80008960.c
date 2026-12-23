@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 D_800A6830 = 0;
+s32 gHeapLoadPeak = 0;
 
 u8 gVideoAntialias[] = { 0x01, 0x00, 0x00, 0x00 };
 

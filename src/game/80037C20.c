@@ -10,16 +10,16 @@ extern u16 screen_wipe_get_state(void);
 extern void level_restart(void *);
 
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
-extern u16 D_800A6F00;
+extern u16 gDrawnMtxCount;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
 extern u8 D_800A6F14;
-extern void *D_800E1AA8[];
+extern void *gDrawnMtxs[];
 extern s32 mtx_get_elem(void *, s32);
 extern void mtx_set_elem(void *, s32, s32);
 
-extern f32 D_800E9B50;
+extern f32 gProjMatrix;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB0;
 extern f32 D_800E9BB8;
@@ -27,7 +27,7 @@ extern f32 gCameraNegY;
 extern f32 D_800E9BA4;
 extern f32 D_800E9BA8;
 extern f32 gCameraNegZ;
-extern f32 D_800E9B90;
+extern f32 gCameraViewMatrix;
 extern f32 D_800E9BA0;
 extern f32 D_800E9B94;
 extern f32 gCameraNegX;
@@ -337,7 +337,7 @@ void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, 
     mtx_set_elem(out, 12, mtx_get_elem(out, 12) + gWorldOffsetX);
     mtx_set_elem(out, 13, mtx_get_elem(out, 13) + gWorldOffsetY);
     mtx_set_elem(out, 14, mtx_get_elem(out, 14) + gWorldOffsetZ);
-    D_800E1AA8[D_800A6F00++] = out;
+    gDrawnMtxs[gDrawnMtxCount++] = out;
     md = model_table_lookup(0x4825);
     if (*(void **)(md + 0xC) == NULL) {
         model_load(0x4825, 0, 4);
@@ -373,10 +373,10 @@ void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_fv1;
 
     temp_fv1 = arg3 + 1.0f;
-    temp_ft3 = (arg1 * temp_fv1) / D_800E9B50;
+    temp_ft3 = (arg1 * temp_fv1) / gProjMatrix;
     temp_ft2 = (arg2 * temp_fv1) / D_800E9B64;
     M2C_FIELD(arg0, f32 *, 0) =
-        (f32)(-gCameraNegX + (D_800E9B90 * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
+        (f32)(-gCameraNegX + (gCameraViewMatrix * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
     M2C_FIELD(arg0, f32 *, 4) =
         (f32)(-gCameraNegY + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
     M2C_FIELD(arg0, f32 *, 8) =
@@ -719,17 +719,17 @@ void gfx_reset_model_mtx(void) {
     void **p;
     s32 i;
 
-    for (i = 0; i < D_800A6F00; i++) {
-        p = &D_800E1AA8[i];
+    for (i = 0; i < gDrawnMtxCount; i++) {
+        p = &gDrawnMtxs[i];
         mtx_set_elem(*p, 0xC, mtx_get_elem(*p, 0xC) - gWorldOffsetX);
         mtx_set_elem(*p, 0xD, mtx_get_elem(*p, 0xD) - gWorldOffsetY);
         mtx_set_elem(*p, 0xE, mtx_get_elem(*p, 0xE) - gWorldOffsetZ);
     }
     D_800A6F14 = 0;
-    D_800A6F00 = 0;
+    gDrawnMtxCount = 0;
 }
 
-extern u8 pcc_no_ctrl __asm__("D_800E0D70");
+extern u8 pcc_no_ctrl __asm__("gNoController");
 extern s32 pcc_mode __asm__("D_800E9520");
 extern s32 pcc_maxgfx __asm__("D_800A6FE8");
 extern u8 pcc_boot[] __asm__("D_800A3E00");
@@ -739,11 +739,11 @@ extern u8 pcc_stack[] __asm__("D_800EA9D0");
 extern u8 pcc_out[] __asm__("D_800EAE00");
 extern u8 pcc_outend[] __asm__("__osSiAccessQueue");
 extern u8 pcc_yield[] __asm__("D_800E77A7");
-extern u8 pcc_mq[] __asm__("D_800E0240");
+extern u8 pcc_mq[] __asm__("gSchedClientQueue");
 extern s16 pcc_msg __asm__("D_800E9918");
 extern u8 pcc_zbuf[] __asm__("D_800D9D20");
 extern u8 pcc_cam[] __asm__("gCamera");
-extern void *pcc_schedq __asm__("D_800D27A0");
+extern void *pcc_schedq __asm__("gSchedCmdQueue");
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern s32 gFramebufferIndex;
@@ -867,7 +867,7 @@ extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern s32 gFramebufferIndex;
 extern u16 *gFramebuffers;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern u8 *D_800E7458;
 extern u8 gVideoDither;
 extern Gfx D_800B1278[], D_800B11F0[], D_800B11C8[], D_800B11A0[];
@@ -877,7 +877,7 @@ void gfx_draw_border(Gfx **gp) {
     Gfx *g = *gp;
     GDB_W(0xBC000006, 0);
     GDB_W(0xBC000406, (u8 *)(gFramebuffers + gFramebufferIndex * (gScreenWidth * gScreenHeight)) - 0x80000000);
-    if (D_800AF146) {
+    if (gHiRes) {
         GDB_W(0x06000000, D_800B1278);
     } else {
         GDB_W(0x06000000, D_800B11F0);
@@ -887,7 +887,7 @@ void gfx_draw_border(Gfx **gp) {
     GDB_W(0xB900031D, 0);
     GDB_W(0xFF100000 | ((gScreenWidth - 1) & 0xFFF), D_800E7458 - 0x80000000);
     gfx_set_fill_border(&g);
-    if (D_800AF146) {
+    if (gHiRes) {
         GDB_W(0x06000000, D_800B11C8);
     } else {
         GDB_W(0x06000000, D_800B11A0);
@@ -902,7 +902,7 @@ void gfx_draw_border(Gfx **gp) {
     *gp = g;
 }
 
-extern u16 oda_tris __asm__("D_800A6F04");
+extern u16 oda_tris __asm__("gDebugPolyCount");
 extern u8 oda_lt1[] __asm__("D_800A6FD8");
 extern u8 oda_lt2[] __asm__("D_800A6F28");
 void obj_display_animating();
@@ -916,7 +916,7 @@ void obj_draw_animated(Gfx **gp, OdaOb *o, void *lv, s8 *out, s32 vis) {
     OdaMdl *m;
     u8 lit;
 
-    D_800E1AA8[D_800A6F00++] = o->mtx;
+    gDrawnMtxs[gDrawnMtxCount++] = o->mtx;
     mtx_set_elem(o->mtx, 12, mtx_get_elem(o->mtx, 12) + gWorldOffsetX);
     mtx_set_elem(o->mtx, 13, mtx_get_elem(o->mtx, 13) + gWorldOffsetY);
     mtx_set_elem(o->mtx, 14, mtx_get_elem(o->mtx, 14) + gWorldOffsetZ);
@@ -994,18 +994,18 @@ extern u8 D_800E95FC;
 extern u8 *gAnimBuffer;
 extern u8 D_800E9528[];
 extern u8 gMenuActive;
-extern u16 D_800A6F02;
-extern u16 D_800A6F04;
+extern u16 gDebugObjCount;
+extern u16 gDebugPolyCount;
 extern Gfx D_800A6F60[];
 extern Gfx D_800A6F28[];
 extern u8 *D_800A6490[];
 extern s16 gLanguage;
 extern u8 gHudState[];
-extern u8 D_800E847C[];
+extern u8 gHudBanner[];
 extern u8 gSfxPlayer[];
 extern void *gCurLevel;
-extern GdM D_800E9B50_m __asm__("D_800E9B50");
-extern GdM D_800E9B90_m __asm__("D_800E9B90");
+extern GdM D_800E9B50_m __asm__("gProjMatrix");
+extern GdM D_800E9B90_m __asm__("gCameraViewMatrix");
 void sky_draw();
 void level_stream_dma();
 void char_anim_set_debug();
@@ -1078,9 +1078,9 @@ typedef struct { void *xp[0x200]; } SP;
     {                                                                                                                  \
         f32 d = gFarDistance;                                                                                            \
         f32 e = d + 1.0f;                                                                                              \
-        f32 x = sx e / D_800E9B50;                                                                                     \
+        f32 x = sx e / gProjMatrix;                                                                                     \
         f32 y = sy e / D_800E9B64;                                                                                     \
-        v[0] = -gCameraNegX + D_800E9B90 * x + D_800E9B94 * y + D_800E9B98 * d;                                         \
+        v[0] = -gCameraNegX + gCameraViewMatrix * x + D_800E9B94 * y + D_800E9B98 * d;                                         \
         v[1] = -gCameraNegY + D_800E9BA0 * x + D_800E9BA4 * y + D_800E9BA8 * d;                                         \
         v[2] = -gCameraNegZ + D_800E9BB0 * x + D_800E9BB4 * y + D_800E9BB8 * d;                                         \
         if (v[0] < bb[0][0]) {                                                                                            \
@@ -1293,14 +1293,14 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                 if (D_800A6EF0 == 0x32) {
                     hud_banner_set(gHudState, D_800A6490[gLanguage], 0x3C, 0x140, 0x96);
                 }
-                font_update(D_800E847C);
+                font_update(gHudBanner);
                 GD_W(0xBA001301, 0);
                 GD_W(0xB9000201, 4);
                 GD_W(0xFC12D225, 0xFFA7FFFF);
                 GD_W(0xB900031D, 0x504AD8);
                 GD_W(0xFA000000, 0xFF);
                 GD_W(0xEE000000, 0);
-                font_draw_string(&g, D_800E847C);
+                font_draw_string(&g, gHudBanner);
             }
         }
         frame_timer_mark(0x014040FF);
@@ -1419,8 +1419,8 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                 }
             }
             frame_timer_mark(0x01FF0000);
-            D_800A6F02 = nvis;
-            D_800A6F04 = 0;
+            gDebugObjCount = nvis;
+            gDebugPolyCount = 0;
             first = 0;
             if (AW(GP, 0xF4) == 2 && AW(GP, 0x48C) != 0) {
                 player_spawn_dust(gPlayer);
@@ -1611,12 +1611,12 @@ void triggers_update();
 typedef struct {
     f32 m[4][4];
 } GuM;
-extern GuM gu_a __asm__("D_800E9C10");
+extern GuM gu_a __asm__("gCameraRightX");
 extern GuM gu_b __asm__("gCameraMatrix");
 extern f32 gu_cx __asm__("D_800D279C");
 extern f32 gu_cy __asm__("D_800E9A98");
 extern f32 gu_cz __asm__("D_800D4188");
-extern u8 D_800AF140;
+extern u8 gIsNtsc;
 typedef struct {
     u8 p0[0x274];
     s32 timer;
@@ -1627,7 +1627,7 @@ extern u8 gControllerState[];
 extern u8 gCamera[];
 extern f32 gStickMagnitude;
 extern u8 D_800DFB08;
-extern u8 D_800E847C[];
+extern u8 gHudBanner[];
 typedef struct {
     u8 p0[0xD0];
 } GuTrig;
@@ -1649,7 +1649,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     f32 fx;
     f32 fz;
 
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         return;
     }
     if (!(u8)((s32 (*)(void))dialog_is_open)()) {
@@ -1775,7 +1775,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     ((void (*)(void *))obj_update_all)(lv);
     ((void (*)(s32))frame_timer_mark)(0x0200FFFF);
     ((void (*)(void))timer_update)();
-    ((void (*)(void *))font_update)(D_800E847C);
+    ((void (*)(void *))font_update)(gHudBanner);
     ((void (*)(void *, void *))sfx_update_ambient)(gSfxPlayer, &gu_b);
     ((void (*)(void *, void *))sfx_update_3d)(gSfxPlayer, &gu_b);
     ((void (*)(void *, void *))sfx_update_doppler)(gSfxPlayer, &gu_b);
@@ -1867,7 +1867,7 @@ extern f32 vum_cx __asm__("D_800D279C");
 extern f32 vum_cy __asm__("D_800E9A98");
 extern f32 vum_cz __asm__("D_800D4188");
 
-extern VumM vum_a __asm__("D_800E9C10");
+extern VumM vum_a __asm__("gCameraRightX");
 extern VumM vum_b __asm__("gCameraMatrix");
 void view_update_matrices(u8 *cam, u8 *lv) {
     VumM m;

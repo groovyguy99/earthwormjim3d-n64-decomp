@@ -76,7 +76,7 @@ extern f32 D_800AEECC;
 extern M2C_UNK D_800AEED0;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern f32 *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
@@ -92,32 +92,32 @@ extern s16 D_800B119A;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK gPlayerStateAnims;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK D_800D372C;
-extern f32 D_800D6220;
+extern f32 gObjListBuf;
 extern f32 D_800DFAFC;
 extern M2C_UNK D_800E7490;
 extern M2C_UNK D_800E7494;
-extern f32 D_800E9B50;
-extern f32 D_800E9B90;
+extern f32 gProjMatrix;
+extern f32 gCameraViewMatrix;
 extern f32 gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
 extern f32 gCameraNegZ;
-extern f32 D_800E9C10;
-extern f32 D_800E9C14;
-extern f32 D_800E9C18;
-extern f32 D_800E9C20;
-extern f32 D_800E9C24;
-extern f32 D_800E9C28;
-extern f32 D_800E9C30;
-extern f32 D_800E9C34;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraUpX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightY;
+extern f32 gCameraUpY;
+extern f32 gCameraForwardY;
+extern f32 gCameraRightZ;
+extern f32 gCameraUpZ;
+extern f32 gCameraForwardZ;
 extern s32 D_800E9CF0;
 extern M2C_UNK D_800E9CFC;
 extern s32 D_800E9D9C;
@@ -128,8 +128,8 @@ extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
 
 void obj_list_clear(void *arg0) {
-    memset(&D_800D6220, NULL, 0x2D58);
-    M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
+    memset(&gObjListBuf, NULL, 0x2D58);
+    M2C_FIELD(arg0, f32 **, 0xC0) = &gObjListBuf;
 }
 
 typedef struct {
@@ -469,7 +469,7 @@ typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define F_SFXAT(id) ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, id, 0x7F, 0x64, &gCameraMatrix, 0, 1)
 extern u8 OUCNT asm("D_800AEED0");
 extern u8 OUCNT1 asm("D_800AEED0+1");
-#define OCAM (*(SpMtx *)&D_800E9C10).m
+#define OCAM (*(SpMtx *)&gCameraRightX).m
 typedef struct { f32 f[5]; } OuT5;
 #define OUHOME(v, d, k)                                                                                                \
     if (((v) > 0.0f && (d) < 0.0f) || ((v) < 0.0f && (d) > 0.0f)) {                                                    \
@@ -795,13 +795,13 @@ v2.z = OPOS(o).z;
                     }
                 } else {
                     if (o->x5C == 0 && o->vel.y > 0.0f && o->vel.y < 0.3f) {
-                        F_SFX3(0x257, 0x7F, 0x64, &D_800E9B90, &v2, o, 4);
+                        F_SFX3(0x257, 0x7F, 0x64, &gCameraViewMatrix, &v2, o, 4);
                     }
                     o->vel.y -= 0.3f;
                     gy = F_SPHERE(OPOS(o).x, OPOS(o).z, gnd, NULL);
                     if (OPOS(o).y - 3.0f < gy) {
                         o->x5C++;
-                        F_SFX3(0x259, 0x7F, 0x64, &D_800E9B90, &v2, o, 4);
+                        F_SFX3(0x259, 0x7F, 0x64, &gCameraViewMatrix, &v2, o, 4);
                         if (o->x5C < 3) {
                             OPOS(o).y = gy + 3.0f;
                             o->vel.y *= -0.4f;
@@ -1895,7 +1895,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 gy = F_SPHERE(OPOS(o).x, OPOS(o).z, gnd, 0);
                 if (OPOS(o).y - 4.0f < gy) {
                     if (o->vel.y < -0.5f) {
-                        F_SFX3(0x8A, 0x7F, 0x64, &D_800E9B90, &v2, o, 4);
+                        F_SFX3(0x8A, 0x7F, 0x64, &gCameraViewMatrix, &v2, o, 4);
                     }
                     OPOS(o).y = gy + 4.0f;
                     gy = F_NORM(&o->vel);
@@ -1958,7 +1958,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 sA70.y = OPOS(o).y + ((F_RB() & 0xF) - 7) * 0.4f;
                 sA70.z = OPOS(o).z + ((F_RB() & 0xF) - 7) * 0.4f;
                 if (o->x54 == 1) {
-                    F_SFX3(0x83, 0x7F, (u32)(F_RSF() * 40.0f + 100.0f), &D_800E9B90, &sA70, o, 4);
+                    F_SFX3(0x83, 0x7F, (u32)(F_RSF() * 40.0f + 100.0f), &gCameraViewMatrix, &sA70, o, 4);
                     F_GLOW(&sA70, 0xFF, 0xFF, 0xFF, 0xA, 10.0f);
                 }
                 F_SPAWN(0x650471, 0x14, &sA70, (F_RF() + 4.0f) * o->scale, NULL, 0);
@@ -2241,8 +2241,8 @@ extern u16 OdaTex2[] asm("D_800AED26");
 extern u8 OdaTI[] asm("gTextureAtlas");
 extern OdaVp OdaVp0 asm("D_800B1180");
 extern OdaVp OdaVp1 asm("D_800B1190");
-extern OdaM OdaView asm("D_800E9B50");
-extern OdaM OdaProj asm("D_800E9B90");
+extern OdaM OdaView asm("gProjMatrix");
+extern OdaM OdaProj asm("gCameraViewMatrix");
 extern f32 OdaPM[] asm("D_800E9CFC");
 #define ODA_LV (*(u8 **)((u8 *)arg1 + 0xC0))
 #define ODA_N (*(u16 *)(ODA_LV + 0xC80))
@@ -2439,7 +2439,7 @@ void obj_draw_all(Gfx **arg0, void *arg1) {
                             sy = sy * w;
                             if ((z > 0.01f) & (z < 1.0f)) {
                                 f32 r;
-                                if (D_800AF146 != 0) {
+                                if (gHiRes != 0) {
                                     ODA_PROJ(OdaVp1);
                                 } else {
                                     ODA_PROJ(OdaVp0);
@@ -3032,7 +3032,7 @@ typedef struct { u8 n; u8 p1; s16 x; s16 y; s16 z; f32 scale; u8 pC[8]; u8 *vert
 typedef struct { OsgEnt *ents; u8 p4[0x5C]; } OsgModel;
 typedef struct { u16 count; u8 p2[0x5E]; } OsgCount;
 extern OsgModel osg_models[] __asm__("D_800BD308");
-extern OsgCount osg_counts[] __asm__("D_800BD2D0");
+extern OsgCount osg_counts[] __asm__("gCharShadowTable");
 void obj_spawn_gibs(u8 **arg0, u32 type) {
     f32 v[3];
     f32 dir[3];
@@ -3257,18 +3257,18 @@ void particles_spawn_sprite(u16 id, u8 fr, u8 a2, f32 *pos, f32 *m) {
                 {
                 register f64 vsx asm("$f10"); register f64 vsy asm("$f8"); register f64 vtx asm("$f12"); register f64 vy asm("$f6"); register f32 k asm("$f0"); register f32 c asm("$f4"); register f64 px asm("$f4"); register f64 py asm("$f2"); register f64 rr asm("$f0"); s32 vty;
 asm(""::"f"(sx),"f"(sx),"f"(sx),"f"(sx));asm(""::"f"(sy),"f"(sy),"f"(sy));
-                if (D_800AF146 != 0) {
+                if (gHiRes != 0) {
                     vsx = psp_vp[1].vs[0]; vsx /= 4.0; 
                     vtx = psp_vp[1].vt[0]; vtx /= 4.0; 
                     vsy = psp_vp[1].vs[1]; vsy /= 4.0; 
-                    k = D_800E9B50;  c = 16.0f;  vty = psp_vp[1].vt[1]; 
+                    k = gProjMatrix;  c = 16.0f;  vty = psp_vp[1].vt[1]; 
                     k = k * c; vy = vty; vy /= 4.0; k = k * w;
                     px = sx * vsx; rr = __builtin_fabs(k * vsx); py = sy * vsy; px += vtx; py += vy;
                 } else {
                     vsx = psp_vp[0].vs[0]; vsx /= 4.0; 
                     vtx = psp_vp[0].vt[0]; vtx /= 4.0; 
                     vsy = psp_vp[0].vs[1]; vsy /= 4.0; 
-                    k = D_800E9B50;  c = 16.0f;  vty = psp_vp[0].vt[1]; 
+                    k = gProjMatrix;  c = 16.0f;  vty = psp_vp[0].vt[1]; 
                     k = k * c; vy = vty; vy /= 4.0; k = k * w;
                     px = sx * vsx; rr = __builtin_fabs(k * vsx); py = sy * vsy; px += vtx; py += vy;
                 }

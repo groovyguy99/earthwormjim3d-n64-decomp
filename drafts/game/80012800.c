@@ -146,7 +146,7 @@ s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
 void enemy_death(f32 **arg0, f32 *);              /* static */
 s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
-extern u32 D_800A6830;
+extern u32 gHeapLoadPeak;
 extern u8 D_800A6B60;
 extern M2C_UNK D_800A6B64;
 extern M2C_UNK D_800A6B9C;
@@ -174,7 +174,7 @@ extern u8 D_800A6E21;
 extern u16 D_800A6E22;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern void *D_800AF148;
 extern f32 **D_800AF154;
 extern M2C_UNK D_800AF1C0;
@@ -187,7 +187,7 @@ extern M2C_UNK D_800BCDF3;
 extern M2C_UNK D_800BCDF5;
 extern M2C_UNK D_800BCDF7;
 extern M2C_UNK D_800BCDF8;
-extern M2C_UNK D_800BCDFC;
+extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
 extern u8 D_800BCF89;
@@ -215,9 +215,9 @@ extern s32 D_800E0534;
 extern M2C_UNK D_800E0540;
 extern s16 D_800E96E0;
 extern M2C_UNK D_800E9BD0;
-extern f32 D_800E9C18;
-extern f32 D_800E9C28;
-extern f32 D_800E9C38;
+extern f32 gCameraForwardX;
+extern f32 gCameraForwardY;
+extern f32 gCameraForwardZ;
 extern f32 D_800E9CAC;
 extern M2C_UNK D_E9AC8;
 
@@ -318,7 +318,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 var_a2 = 0;
                 D_800C5B80 = temp_a1;
                 D_800C5B84 = D_800C5B88;
-                var_s1 = ((*(&D_800BCDFC + temp_fp) + (M2C_FIELD(temp_a1, u16 *, 0xC) * M2C_FIELD(D_800AF148, u16 *, 0x31C))) * 3) + &D_650A60;
+                var_s1 = ((*(&gPlayerStateFrameOffsets + temp_fp) + (M2C_FIELD(temp_a1, u16 *, 0xC) * M2C_FIELD(D_800AF148, u16 *, 0x31C))) * 3) + &D_650A60;
                 if ((s32) var_s1 & 1) {
                     var_s1 -= 1;
                     var_a2 = 1;
@@ -331,8 +331,8 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 if (temp_s0 > 0x3B5000U) {
                     debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_3, var_a2, var_a3);
                 }
-                if ((u32) D_800A6830 < temp_s0) {
-                    D_800A6830 = temp_s0;
+                if ((u32) gHeapLoadPeak < temp_s0) {
+                    gHeapLoadPeak = temp_s0;
                 }
                 osInvalDCache(var_t0, temp_s2);
                 osPiStartDma(&D_800D6208, 0, 0, var_s1, var_t0, temp_s2, &D_800E0540);
@@ -344,7 +344,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 temp_v0 = (*(&D_800BCDF0 + temp_s6) * 0x1C) + &D_800BCD40;
                 temp_a1_4 = M2C_FIELD(temp_v0, u16 *, 0xC);
                 D_800C5B80 = temp_v0;
-                var_s1_2 = ((*(&D_800BCDFC + temp_s6) + (var_s7 * temp_a1_4)) * 3) + &D_650A60;
+                var_s1_2 = ((*(&gPlayerStateFrameOffsets + temp_s6) + (var_s7 * temp_a1_4)) * 3) + &D_650A60;
                 var_a2_2 = 0;
                 if ((s32) var_s1_2 & 1) {
                     var_s1_2 -= 1;
@@ -357,8 +357,8 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                     debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_6, var_a2_2);
                 }
                 temp_v1_4 = (temp_s3 + temp_s0_2) - 0x80000000;
-                if ((u32) D_800A6830 < temp_v1_4) {
-                    D_800A6830 = temp_v1_4;
+                if ((u32) gHeapLoadPeak < temp_v1_4) {
+                    gHeapLoadPeak = temp_v1_4;
                 }
                 osInvalDCache(var_t1, temp_s0_2);
                 osPiStartDma(&D_800D6208, 0, 0, var_s1_2, var_t1, temp_s0_2, &D_800E0540);
@@ -423,7 +423,7 @@ block_31:
             temp_a3_2 = M2C_FIELD(temp_v0_6, u16 *, 0xC);
             temp_s3_2 = D_800C5B88;
             D_800C5B80 = temp_v0_6;
-            var_s1_3 = ((*(&D_800BCDFC + temp_a0_4) + (var_s7 * temp_a3_2)) * 3) + &D_650A60;
+            var_s1_3 = ((*(&gPlayerStateFrameOffsets + temp_a0_4) + (var_s7 * temp_a3_2)) * 3) + &D_650A60;
             var_a2_3 = 0;
             if ((s32) var_s1_3 & 1) {
                 var_s1_3 -= 1;
@@ -436,8 +436,8 @@ block_31:
             if (temp_s0_3 > 0x3B5000U) {
                 debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_9, var_a2_3, temp_a3_2);
             }
-            if ((u32) D_800A6830 < temp_s0_3) {
-                D_800A6830 = temp_s0_3;
+            if ((u32) gHeapLoadPeak < temp_s0_3) {
+                gHeapLoadPeak = temp_s0_3;
             }
             osInvalDCache(temp_s3_2, temp_s2_2);
             osPiStartDma(&D_800D6208, 0, 0, var_s1_3, temp_s3_2, temp_s2_2, &D_800E0540);
@@ -587,7 +587,7 @@ void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
     temp_v0 = (*(&D_800BCDF0 + temp_a0) * 0x1C) + &D_800BCD40;
     temp_a2 = M2C_FIELD(temp_v0, u16 *, 0xC);
     D_800C5B80 = temp_v0;
-    var_s2 = ((*(&D_800BCDFC + temp_a0) + (arg1 * temp_a2)) * 3) + &D_650A60;
+    var_s2 = ((*(&gPlayerStateFrameOffsets + temp_a0) + (arg1 * temp_a2)) * 3) + &D_650A60;
     var_s1 = 0;
     if ((s32) var_s2 & 1) {
         var_s2 -= 1;
@@ -743,7 +743,7 @@ loop_3:
 }
 
 void hud_set_viewport(void) {
-    if (D_800AF146 == 0) {
+    if (gHiRes == 0) {
         D_800A6DC0 = &D_800A6BD4;
         D_800A6DC8 = &D_800A6C0C;
         D_800A6DA0 = &D_800A6B64;
@@ -879,7 +879,7 @@ void backdrop_draw_tile(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4)
     sp4 = arg0;
     var_t7 = arg2;
     var_t3 = arg3;
-    if (D_800AF146 != 0) {
+    if (gHiRes != 0) {
         sp16 = 0x200;
         var_t8 = -0x200U;
         var_v1 = 3;
@@ -1447,8 +1447,8 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
             *temp_s1 = temp_a2_3 + 8;
             return 0;
         }
-        var_ft1 = D_800E9C18;
-        var_ft0 = D_800E9C38;
+        var_ft1 = gCameraForwardX;
+        var_ft0 = gCameraForwardZ;
         if (var_ft1 < 0.0f) {
             var_s4 = 1;
             var_ft1 = -var_ft1;
@@ -1500,7 +1500,7 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
                 var_ft1_2 -= 1.0;
             }
         }
-        backdrop_draw_layer(temp_s1, (s32) (var_ft1_2 * (f64) M2C_FIELD(D_800E0420, s32 *, 0x28) * (f64) M2C_FIELD(D_800E0420, u16 *, 4)), (s32) (((-D_800E9C28 * 400.0f) + (f32) ((s32) (M2C_FIELD(D_800E0420, u16 *, 8) << 0x10) >> 0x11)) - 60.0f), arg2 & 0xFF);
+        backdrop_draw_layer(temp_s1, (s32) (var_ft1_2 * (f64) M2C_FIELD(D_800E0420, s32 *, 0x28) * (f64) M2C_FIELD(D_800E0420, u16 *, 4)), (s32) (((-gCameraForwardY * 400.0f) + (f32) ((s32) (M2C_FIELD(D_800E0420, u16 *, 8) << 0x10) >> 0x11)) - 60.0f), arg2 & 0xFF);
         temp_s0_2 = *temp_s1;
         var_s0 = temp_s0_2 + 8;
         M2C_FIELD(temp_s0_2, M2C_UNK **, 0) = (M2C_UNK *)0xE7000000;

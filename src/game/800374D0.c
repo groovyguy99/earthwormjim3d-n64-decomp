@@ -6,17 +6,17 @@ u16 bitwriter_init(s16 **, M2C_UNK);          /* extern */
 s32 osEepromRead(M2C_UNK *, s32, s16 *);      /* extern */
 M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *); /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);      /* extern */
-extern s16 D_800C6180;
-extern u8 D_800C6181;
-extern u8 D_800C6182;
-extern M2C_UNK D_800C6184;
+extern s16 gSaveData;
+extern u8 gSaveBank;
+extern u8 gSaveValid;
+extern M2C_UNK gSaveTimes;
 extern u16 D_800C61DC;
 extern u16 D_800C61DE;
 extern M2C_UNK gSaveMarbles;
 extern M2C_UNK gSaveUdders;
 extern M2C_UNK gSaveLevelDone;
 extern M2C_UNK gSaveFlags;
-extern M2C_UNK D_800C62AA;
+extern M2C_UNK gSaveLevelVisited;
 extern u8 D_800C62C0;
 extern M2C_UNK gSiMesgQueue;
 
@@ -47,7 +47,7 @@ typedef struct {
     u8 h;
     u8 pad[3];
 } RiS;
-extern RiS ri_sv __asm__("D_800C6180");
+extern RiS ri_sv __asm__("gSaveData");
 #define RI_GET(n) ((s32 (*)(RiBw *, s32))bitwriter_init)(&bw, n)
 void save_load(s16 id) {
     s32 i;
@@ -118,7 +118,7 @@ extern u8 ru_61F6[] __asm__("gSaveUdders");
 extern u8 ru_620C[] __asm__("gSaveLevelDone");
 extern u8 ru_61E0[] __asm__("gSaveMarbles");
 extern u8 ru_6222[] __asm__("gSaveFlags");
-extern u8 ru_62AA[] __asm__("D_800C62AA");
+extern u8 ru_62AA[] __asm__("gSaveLevelVisited");
 extern u16 ru_61DC __asm__("D_800C61DC");
 extern u16 ru_61DE __asm__("D_800C61DE");
 extern u8 ru_62C0 __asm__("D_800C62C0");
@@ -127,7 +127,7 @@ void save_write(void) {
     RuBw bw;
     u8 buf[0x80];
     u8 *b;
-    s32 *q = (s32 *)&D_800C6180;
+    s32 *q = (s32 *)&gSaveData;
 
     if (*(s16 *)q == -1) {
         return;
@@ -137,7 +137,7 @@ void save_write(void) {
     bw.cap = 0x400;
     bw.crc = 0;
     bw.pos = 0;
-    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, D_800C6182, 1);
+    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, gSaveValid, 1);
     ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61DE, 8);
     ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61DC, 4);
     for (i = 0, q++; i < 22; i++) {
@@ -161,7 +161,7 @@ void save_write(void) {
     ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_62C0 != 0, 1);
     ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, bw.crc, 16);
     for (i = 0, b = buf; i < 16; i++) {
-        ((void (*)(void *, s32, u8 *))osEepromWrite)(&gSiMesgQueue, (u8)(D_800C6181 * 16 + i), b);
+        ((void (*)(void *, s32, u8 *))osEepromWrite)(&gSiMesgQueue, (u8)(gSaveBank * 16 + i), b);
         b += 8;
     }
 }
@@ -170,14 +170,14 @@ extern u8 rs_61F6[] __asm__("gSaveUdders");
 extern u8 rs_620C[] __asm__("gSaveLevelDone");
 extern u8 rs_61E0[] __asm__("gSaveMarbles");
 extern u8 rs_6222[] __asm__("gSaveFlags");
-extern u8 rs_62AA[] __asm__("D_800C62AA");
-extern s32 rs_6184[] __asm__("D_800C6184");
+extern u8 rs_62AA[] __asm__("gSaveLevelVisited");
+extern s32 rs_6184[] __asm__("gSaveTimes");
 s32 save_get(u32 kind, u16 idx) {
     u16 sum = 0;
     s32 tot = 0;
     u16 i;
 
-    if (D_800C6182 == 0 || D_800C6180 == -1) {
+    if (gSaveValid == 0 || gSaveData == -1) {
         return 0;
     }
     switch (kind) {
@@ -226,10 +226,10 @@ void save_set(s32 key, u16 i, s32 v) {
     s16 keep;
     s16 *p;
 
-    if (D_800C6182 == 0 && key != 11) {
+    if (gSaveValid == 0 && key != 11) {
         return;
     }
-    if (D_800C6180 == -1) {
+    if (gSaveData == -1) {
         return;
     }
     switch (key) {
@@ -240,7 +240,7 @@ void save_set(s32 key, u16 i, s32 v) {
             D_800C62C0 = v != 0;
             break;
         case 10:
-            ((u8 *)&D_800C62AA)[i] = v;
+            ((u8 *)&gSaveLevelVisited)[i] = v;
             break;
         case 0:
             ((u8 *)&gSaveUdders)[i] = v;
@@ -252,7 +252,7 @@ void save_set(s32 key, u16 i, s32 v) {
             ((u8 *)&gSaveFlags)[i] = v;
             break;
         case 6:
-            ((s32 *)&D_800C6184)[i] = v;
+            ((s32 *)&gSaveTimes)[i] = v;
             break;
         case 8:
             D_800C61DC = v;
@@ -261,21 +261,21 @@ void save_set(s32 key, u16 i, s32 v) {
             D_800C61DE = v;
             break;
         case 11:
-            p = &D_800C6180;
+            p = &gSaveData;
             keep = *p;
             if (v == 0) {
                 memset(p, 0, 0x144);
-            } else if (D_800C6182 == 0) {
+            } else if (gSaveValid == 0) {
                 memset(p, 0, 0x144);
-                D_800C6182 = 1;
+                gSaveValid = 1;
             }
-            D_800C6180 = keep;
+            gSaveData = keep;
             break;
     }
 }
 
 void save_disable(void) {
-    D_800C6180 = -1;
+    gSaveData = -1;
 }
 
 // clang-format off

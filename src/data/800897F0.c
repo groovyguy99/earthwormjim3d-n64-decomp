@@ -50,9 +50,9 @@ u32 gHeapEnd = 0x0024F7AC;
 
 s32 gActiveHeap = 0;
 
-s32 D_800AF208 = 0;
+s32 gHeapReserved = 0;
 
-u8 D_800AF20C[] = { 0x00, 0x00, 0x00, 0x00 };
+u8 gHeapReserveEnabled[] = { 0x00, 0x00, 0x00, 0x00 };
 
 void *D_800AF210[] = {
     seqop_reset, seqop_skip_varlen, seqop_glide_on, seqop_glide_off,

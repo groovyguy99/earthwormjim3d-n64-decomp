@@ -60,8 +60,8 @@ extern s32 osTvType;
 extern void *gCurLevel;
 extern u32 gHeapEnd;
 extern s32 gActiveHeap;
-extern s32 D_800AF208;
-extern u8 D_800AF20C;
+extern s32 gHeapReserved;
+extern u8 gHeapReserveEnabled;
 extern u8 gHeapLocked;
 extern M2C_UNK D_800AF210;
 extern s32 D_800AF2EC;
@@ -69,8 +69,8 @@ extern M2C_UNK D_800B6E50;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
 extern M2C_UNK str_out_of_memory_on_heap;
-extern u32 D_800CB180;
-extern u32 D_800CB184;
+extern u32 gHeapSavedLow;
+extern u32 gHeapSavedHigh;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
@@ -93,16 +93,16 @@ extern void *D_800CB1DC;
 extern M2C_UNK (*gSndCallback)(s32, u8);
 extern s32 gSndCmdRead;
 extern s32 gSndCmdWrite;
-extern s32 D_800CB1EC;
-extern s32 *D_800CB1F0;
-extern u32 D_800D27A4;
-extern u32 D_800D4180;
-extern s32 D_800D4184;
+extern s32 gSndCmdBufSize;
+extern s32 *gSndCmdBuf;
+extern u32 gHeapMark;
+extern u32 gHeapSnapshot;
+extern s32 gHeapSnapshotHigh;
 extern s32 D_800D8F78;
 extern u32 gHeapTops;
 extern u32 gHeapTopHigh;
 extern u32 gHeapPeak;
-extern u32 D_800E052C;
+extern u32 gHeapPeakHigh;
 extern s32 D_800E1AA4;
 extern M2C_UNK gSynth;
 extern M2C_UNK gHeapBase;
@@ -377,17 +377,17 @@ void heap_reset_level(void) {
 }
 
 void heap_save_mark(void) {
-    D_800D27A4 = gHeapTops;
+    gHeapMark = gHeapTops;
 }
 
 void heap_restore_mark(void) {
-    gHeapTops = D_800D27A4;
+    gHeapTops = gHeapMark;
 }
 
 void heap_init(void) {
     gHeapTops = 0;
     gHeapPeak = 0;
-    D_800E052C = 0;
+    gHeapPeakHigh = 0;
     gHeapTopHigh = gHeapEnd;
 }
 
@@ -403,7 +403,7 @@ void *heap_reserve(u32 n) {
     s32 h;
     u32 *e;
 
-    if (D_800AF20C) {
+    if (gHeapReserveEnabled) {
         osSyncPrintf("Reserve %d\n", n);
     }
     h = gActiveHeap;
@@ -420,7 +420,7 @@ void *heap_reserve(u32 n) {
         }
         memset((u8 *)&gHeapBase + *top, 0, n);
         top[gActiveHeap] += n;
-        D_800AF208 += n;
+        gHeapReserved += n;
         if (top[gActiveHeap] > (&gHeapPeak)[gActiveHeap]) {
             (&gHeapPeak)[gActiveHeap] = top[gActiveHeap];
         }
@@ -440,7 +440,7 @@ void *heap_reserve(u32 n) {
     off = (u32)((u8 *)&gHeapBase + off);
     memset((void *)off, 0, n);
     top[gActiveHeap] -= n;
-    D_800AF208 += n;
+    gHeapReserved += n;
     if (gHeapEnd - top[gActiveHeap] > (&gHeapPeak)[gActiveHeap]) {
         (&gHeapPeak)[gActiveHeap] = gHeapEnd - top[gActiveHeap];
     }
@@ -456,7 +456,7 @@ void *heap_reserve_aligned(u32 n) {
     s32 h;
     u32 *e;
 
-    if (D_800AF20C) {
+    if (gHeapReserveEnabled) {
         osSyncPrintf("Reserve aligned %d\n", n);
     }
     h = gActiveHeap;
@@ -473,7 +473,7 @@ void *heap_reserve_aligned(u32 n) {
         }
         memset((u8 *)&gHeapBase + *top, 0, n);
         top[gActiveHeap] += n;
-        D_800AF208 += n;
+        gHeapReserved += n;
         if (top[gActiveHeap] > (&gHeapPeak)[gActiveHeap]) {
             (&gHeapPeak)[gActiveHeap] = top[gActiveHeap];
         }
@@ -493,7 +493,7 @@ void *heap_reserve_aligned(u32 n) {
     off = (u32)((u8 *)&gHeapBase + off);
     memset((void *)off, 0, n);
     top[gActiveHeap] -= n;
-    D_800AF208 += n;
+    gHeapReserved += n;
     if (gHeapEnd - top[gActiveHeap] > (&gHeapPeak)[gActiveHeap]) {
         (&gHeapPeak)[gActiveHeap] = gHeapEnd - top[gActiveHeap];
     }
@@ -517,7 +517,7 @@ void heap_snapshot(void) {
     u32 *src;
 
     i = 0;
-    dst = &D_800D4180;
+    dst = &gHeapSnapshot;
     src = &gHeapTops;
     do {
         *dst++ = *src++;
@@ -538,7 +538,7 @@ __asm__(
 // clang-format on
 
 void heap_print_usage(s32 arg0) {
-    debug_printf(D_800C39CC, arg0, (gHeapTops - D_800D4180) + (D_800D4184 - gHeapTopHigh));
+    debug_printf(D_800C39CC, arg0, (gHeapTops - gHeapSnapshot) + (gHeapSnapshotHigh - gHeapTopHigh));
 }
 
 // clang-format off
@@ -563,7 +563,7 @@ extern char D_800C39F8[];
 
 void heap_print_stats(void) {
     debug_printf(D_800C39D4, 0, gHeapTops, gHeapPeak);
-    debug_printf(D_800C39F8, 1, gHeapEnd - gHeapTopHigh, D_800E052C);
+    debug_printf(D_800C39F8, 1, gHeapEnd - gHeapTopHigh, gHeapPeakHigh);
 }
 
 void heap_set_top(s32 i, u8 *p) {
@@ -574,12 +574,12 @@ void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
         if (gHeapLocked == 0) {
             gHeapLocked = 1;
-            D_800CB180 = gHeapTops;
-            D_800CB184 = gHeapTopHigh;
+            gHeapSavedLow = gHeapTops;
+            gHeapSavedHigh = gHeapTopHigh;
         }
     } else if (gHeapLocked != 0) {
         gHeapLocked = 0;
-        gHeapTops = D_800CB180;
-        gHeapTopHigh = D_800CB184;
+        gHeapTops = gHeapSavedLow;
+        gHeapTopHigh = gHeapSavedHigh;
     }
 }

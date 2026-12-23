@@ -180,7 +180,7 @@ extern s32 gButtonsPressed;
 extern u8 gMenuActive;
 extern u8 gCheatHealth;
 extern u8 gCheatLives;
-extern u8 D_800E0230;
+extern u8 gCheatInvincible;
 extern u16 gLevelExitTimer;
 extern s8 gLevelExitKind;
 extern s32 gNextLevel;
@@ -197,8 +197,8 @@ extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
 extern f32 gCameraNegZ;
-extern M2C_UNK *D_800E9C18;
-extern f32 D_800E9C38;
+extern M2C_UNK *gCameraForwardX;
+extern f32 gCameraForwardZ;
 extern s32 D_800E9CAC;
 extern M2C_UNK D_800E9CC4;
 extern s32 D_800E9D3C;
@@ -830,7 +830,7 @@ s32 player_collect_item(u8 *p, s16 amt) {
     if (gLevelExitTimer != 0) {
         return 0;
     }
-    if (amt < 0 && (D_800E0230 != 0 || gCheatHealth != 0)) {
+    if (amt < 0 && (gCheatInvincible != 0 || gCheatHealth != 0)) {
         *(s32 *)(p + 0x318) = 40;
         return 1;
     }
@@ -2970,8 +2970,8 @@ s32 player_tick(u8 *p) {
         if (D_800E9D4E != 0 && !(((u8 *)gPlayer)[0x2F4] & 2)) {
             f32 d;
             sl[1] = 0.0f;
-            sl[0] = *(f32 *)&D_800E9C18;
-            sl[2] = D_800E9C38;
+            sl[0] = *(f32 *)&gCameraForwardX;
+            sl[2] = gCameraForwardZ;
             vec3_normalize(sl);
             d = v[0] * sl[0] + v[2] * sl[2];
             if (d < 0.0f) {

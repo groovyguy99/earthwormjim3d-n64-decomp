@@ -18,7 +18,7 @@ extern s32 D_800C43C0;
 extern s32 D_800C43C4;
 extern f32 D_800C43C8;
 extern s32 gWipeState;
-extern u16 D_800C43D2;
+extern u16 gScreenWipeState;
 extern u16 gWipeLength;
 extern u16 gWipeTimer;
 extern u16 gWipeModelId;
@@ -149,7 +149,7 @@ void fog_draw_update(FduG **gp) {
 }
 
 u16 screen_wipe_get_state(void) {
-    return D_800C43D2;
+    return gScreenWipeState;
 }
 
 const u32 rodata_800BF6F0[] __asm__("D_800BF6F0") = {

@@ -11,12 +11,12 @@ M2C_UNK heap_clear();                            /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-extern u32 D_800A6830;
+extern u32 gHeapLoadPeak;
 extern M2C_UNK D_800BD2C0;
 extern M2C_UNK D_800BD2C4;
 extern M2C_UNK D_800BD2C8;
 extern M2C_UNK D_800BD2CC;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD300;
 extern M2C_UNK D_800BD304;
 extern M2C_UNK D_800BD308;
@@ -50,8 +50,8 @@ void char_anim_load(s32 arg0) {
         heap_select(0);
         objscript_load(temp_s6, 2);
         var_s2 = 0;
-        *(&D_800BD304 + temp_s0) = heap_reserve_aligned(*(&D_800BD2D0 + temp_s0) * 0x10);
-        if (*(&D_800BD2D0 + temp_s0) != 0) {
+        *(&D_800BD304 + temp_s0) = heap_reserve_aligned(*(&gCharShadowTable + temp_s0) * 0x10);
+        if (*(&gCharShadowTable + temp_s0) != 0) {
             var_s1 = *(&D_800BD2C0 + temp_s0) + temp_s6;
             var_s3 = *(&D_800BD2CC + temp_s0) + temp_s6;
             do {
@@ -65,7 +65,7 @@ void char_anim_load(s32 arg0) {
                 M2C_FIELD(temp_s0_2, s16 *, 0xA) = (s16) ((s32) (M2C_FIELD(var_s1, u8 *, 1) << 0x18) >> 0x12);
                 var_s2 += 1;
                 var_s1 += 2;
-            } while (var_s2 < (u16) *(&D_800BD2D0 + temp_s0));
+            } while (var_s2 < (u16) *(&gCharShadowTable + temp_s0));
         }
         sp28 = 0x03000000;
         if (arg0 == 0x1A) {
@@ -106,7 +106,7 @@ void char_anim_dma_load(s32 arg0) {
     void *temp_v1_3;
 
     temp_s0 = arg0 * 0x60;
-    temp_s2 = *(&D_800BD2D0 + temp_s0);
+    temp_s2 = *(&gCharShadowTable + temp_s0);
     temp_v0 = heap_reserve_aligned(0x150);
     var_s7 = 0;
     *(&D_800BD308 + temp_s0) = temp_v0;
@@ -133,8 +133,8 @@ void char_anim_dma_load(s32 arg0) {
             if (temp_s1 > 0x400000U) {
                 debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n", temp_a1_2);
             }
-            if ((u32) D_800A6830 < temp_s1) {
-                D_800A6830 = temp_s3;
+            if ((u32) gHeapLoadPeak < temp_s1) {
+                gHeapLoadPeak = temp_s3;
             }
             osInvalDCache(temp_v0_2, temp_s2_2);
             osPiStartDma(&D_800D6208, 0, 0, temp_s0_3, temp_v0_2, temp_s2_2, &D_800E0540);
@@ -176,14 +176,14 @@ void char_anim_blend(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
     if ((temp_t0 != 0) && (arg2 < (u8) M2C_FIELD(temp_a1, u8 *, 0))) {
         temp_fv1 = M2C_FIELD(temp_a1, f32 *, 8);
         sp0 = temp_fv1;
-        temp_a1_2 = temp_t0 + (*(&D_800BD2D0 + temp_a3) * arg2 * 3);
+        temp_a1_2 = temp_t0 + (*(&gCharShadowTable + temp_a3) * arg2 * 3);
         if (temp_fv1 != 0.0f) {
             temp_v1 = M2C_BITWISE(u16, sp0);
             sp0 = ((temp_v1 & 0xFF80) + 0x180) | (temp_v1 & 0x7F);
         }
         if (arg3 == 1.0f) {
             var_t0 = 0;
-            if (*(&D_800BD2D0 + temp_a3) != 0) {
+            if (*(&gCharShadowTable + temp_a3) != 0) {
                 var_a3 = temp_a1_2;
                 do {
                     temp_a0_2 = var_t0 * 0x10;
@@ -192,11 +192,11 @@ void char_anim_blend(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
                     M2C_FIELD((temp_a0_2 + *(&D_800BD304 + temp_a3)), s16 *, 4) = (s16) (s32) ((f32) (M2C_FIELD(var_a3, u8 *, 2) - M2C_FIELD((temp_a0 + *(&D_800BD308 + temp_a3)), s16 *, 6)) * M2C_BITWISE(f32, sp0));
                     var_t0 += 1;
                     var_a3 += 3;
-                } while (var_t0 < (u16) *(&D_800BD2D0 + temp_a3));
+                } while (var_t0 < (u16) *(&gCharShadowTable + temp_a3));
             }
         } else if (arg3 < 1.0f) {
             var_t0_2 = 0;
-            if (*(&D_800BD2D0 + temp_a3) != 0) {
+            if (*(&gCharShadowTable + temp_a3) != 0) {
                 temp_ft1 = M2C_BITWISE(f32, sp0) * arg3;
                 var_a3_2 = temp_a1_2;
                 do {
@@ -208,13 +208,13 @@ void char_anim_blend(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
                     M2C_FIELD((temp_a0_4 + *(&D_800BD304 + temp_a3)), s16 *, 4) = (s16) (s32) ((f32) (M2C_FIELD(var_a3_2, u8 *, 2) - M2C_FIELD((temp_a0 + *(&D_800BD308 + temp_a3)), s16 *, 6)) * temp_ft0);
                     var_t0_2 += 1;
                     var_a3_2 += 3;
-                } while (var_t0_2 < (u16) *(&D_800BD2D0 + temp_a3));
+                } while (var_t0_2 < (u16) *(&gCharShadowTable + temp_a3));
             }
         } else {
             var_t0_3 = 0;
             if (arg3 > 1.0f) {
                 temp_ft0_2 = M2C_BITWISE(f32, sp0) * arg3;
-                if (*(&D_800BD2D0 + temp_a3) != 0) {
+                if (*(&gCharShadowTable + temp_a3) != 0) {
                     var_a3_3 = temp_a1_2;
                     do {
                         temp_a0_5 = var_t0_3 * 0x10;
@@ -223,7 +223,7 @@ void char_anim_blend(s32 arg0, s32 arg1, u32 arg2, f32 arg3) {
                         M2C_FIELD((temp_a0_5 + *(&D_800BD304 + temp_a3)), s16 *, 4) = (s16) (s32) ((f32) (M2C_FIELD(var_a3_3, u8 *, 2) - M2C_FIELD((temp_a0 + *(&D_800BD308 + temp_a3)), s16 *, 6)) * temp_ft0_2);
                         var_t0_3 += 1;
                         var_a3_3 += 3;
-                    } while (var_t0_3 < (u16) *(&D_800BD2D0 + temp_a3));
+                    } while (var_t0_3 < (u16) *(&gCharShadowTable + temp_a3));
                 }
             }
         }
@@ -256,7 +256,7 @@ void char_anim_eval(s32 arg0, u16 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5) 
     temp_v0 = temp_a1 + *(&D_800BD308 + temp_a3);
     temp_t0 = M2C_FIELD(temp_v0, s32 *, 0x14);
     if ((temp_t0 != 0) && (arg2 < (u8) M2C_FIELD(temp_v0, u8 *, 0))) {
-        temp_a0 = *(&D_800BD2D0 + temp_a3);
+        temp_a0 = *(&gCharShadowTable + temp_a3);
         temp_v1 = temp_t0 + (temp_a0 * arg2 * 3);
         if (arg3 >= 1.0f) {
             var_t1 = temp_a0 - 1;
@@ -331,7 +331,7 @@ void char_anim_display(void **arg0, void *arg1, f32 arg2, s32 arg3) {
     temp_a3 = M2C_FIELD(temp_v1, s32 *, 0x1120);
     temp_a2 = *((M2C_FIELD(arg1, u16 *, 0x13C) * 0xA) + M2C_FIELD((temp_v1 + (temp_a1 * 0x124)), s32 *, 0x120));
     temp_s2 = temp_a3 * 0x60;
-    temp_s3 = D_800D4178 + (*(&D_800BD2D0 + temp_s2) * 0x10);
+    temp_s3 = D_800D4178 + (*(&gCharShadowTable + temp_s2) * 0x10);
     if (temp_s3 <= 0xEA5F) {
         var_s0 = *arg0;
         temp_v1_2 = var_s0;

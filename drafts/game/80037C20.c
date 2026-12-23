@@ -299,8 +299,8 @@ f32 mtxf_project_y(s32, f32, s32, f32);              /* extern */
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 M2C_UNK guMtxF2L(M2C_UNK *, s32, void *, M2C_UNK *); /* extern */
-extern M2C_UNK D_800E1AA8;
-static u16 D_800A6F00 = 0;
+extern M2C_UNK gDrawnMtxs;
+static u16 gDrawnMtxCount = 0;
 static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
@@ -393,9 +393,9 @@ void obj_draw_model(void **arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32
                         mtx_set_elem(arg3, 0xC, mtx_get_elem(arg3, 0xC) + D_800A6F08);
                         mtx_set_elem(arg3, 0xD, mtx_get_elem(arg3, 0xD) + D_800A6F0C);
                         mtx_set_elem(arg3, 0xE, mtx_get_elem(arg3, 0xE) + D_800A6F10);
-                        temp_v0 = D_800A6F00 * 4;
-                        D_800A6F00 += 1;
-                        *(&D_800E1AA8 + temp_v0) = arg3;
+                        temp_v0 = gDrawnMtxCount * 4;
+                        gDrawnMtxCount += 1;
+                        *(&gDrawnMtxs + temp_v0) = arg3;
                         temp_v0_2 = model_table_lookup(0x4825);
                         if (M2C_FIELD(temp_v0_2, void **, 0xC) == NULL) {
                             model_load(0x4825, 0, 4);
@@ -429,9 +429,9 @@ void obj_draw_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&D_800E9B10, 0xA));
 }
 
-extern f32 D_800E9B50;
+extern f32 gProjMatrix;
 extern f32 D_800E9B64;
-extern f32 D_800E9B90;
+extern f32 gCameraViewMatrix;
 extern f32 D_800E9B94;
 extern f32 D_800E9B98;
 extern f32 D_800E9BA0;
@@ -450,9 +450,9 @@ void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_fv1;
 
     temp_fv1 = arg3 + 1.0f;
-    temp_ft3 = (arg1 * temp_fv1) / D_800E9B50;
+    temp_ft3 = (arg1 * temp_fv1) / gProjMatrix;
     temp_ft2 = (arg2 * temp_fv1) / D_800E9B64;
-    M2C_FIELD(arg0, f32 *, 0) = (f32) (-D_800E9C00 + (D_800E9B90 * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
+    M2C_FIELD(arg0, f32 *, 0) = (f32) (-D_800E9C00 + (gCameraViewMatrix * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
     M2C_FIELD(arg0, f32 *, 4) = (f32) (-D_800E9C04 + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
     M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
 }
@@ -985,8 +985,8 @@ void obj_hit_flash(void **arg0, void *arg3) {
 
 s32 mtx_get_elem(s32, M2C_UNK);                    /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
-extern s32 D_800E1AA8;
-static u16 D_800A6F00 = 0;
+extern s32 gDrawnMtxs;
+static u16 gDrawnMtxCount = 0;
 static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
@@ -997,33 +997,33 @@ void gfx_reset_model_mtx(void) {
     s32 var_s1;
 
     var_s1 = 0;
-    if ((s32) D_800A6F00 > 0) {
-        var_s0 = &D_800E1AA8;
+    if ((s32) gDrawnMtxCount > 0) {
+        var_s0 = &gDrawnMtxs;
         do {
             mtx_set_elem(*var_s0, 0xC, mtx_get_elem(*var_s0, 0xC) - D_800A6F08);
             mtx_set_elem(*var_s0, 0xD, mtx_get_elem(*var_s0, 0xD) - D_800A6F0C);
             mtx_set_elem(*var_s0, 0xE, mtx_get_elem(*var_s0, 0xE) - D_800A6F10);
             var_s1 += 1;
             var_s0 += 4;
-        } while (var_s1 < (s32) D_800A6F00);
+        } while (var_s1 < (s32) gDrawnMtxCount);
     }
     D_800A6F14 = 0;
-    D_800A6F00 = 0;
+    gDrawnMtxCount = 0;
 }
 
 M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
 M2C_UNK osSendMesg(s32, void *, M2C_UNK);        /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK, s16 *, s32); /* extern */
-extern s32 D_800D27A0;
+extern s32 gSchedCmdQueue;
 extern s32 D_800D2968;
 extern M2C_UNK D_800D9D20;
-extern M2C_UNK D_800E0240;
-extern u8 D_800E0D70;
+extern M2C_UNK gSchedClientQueue;
+extern u8 gNoController;
 extern M2C_UNK D_800E77A7;
 extern u32 D_800E9520;
 extern s16 D_800E9918;
 extern M2C_UNK D_800E9AC8;
-extern M2C_UNK D_800E9D90;
+extern M2C_UNK gLevelState;
 extern M2C_UNK D_800EA9D0;
 extern M2C_UNK D_800EAE00;
 extern M2C_UNK D_800FE740;
@@ -1033,7 +1033,7 @@ static s32 D_800A6F18[4] = { 0, 0, 0x64646400, 0x64646400 };
 static s32 D_800A6FE8 = 0;
 static u16 D_800AF142 = 0;
 static u16 D_800AF144 = 0;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+static M2C_UNK *D_800AF154 = &gLevelState;
 static M2C_UNK D_800BE5A0;                          /* unable to generate initializer: unknown type */
 
 void pause_check_controller(void **arg0, s32 arg1, void *arg2) {
@@ -1048,7 +1048,7 @@ void pause_check_controller(void **arg0, s32 arg1, void *arg2) {
     temp_s0 = arg2 + 0x10;
     sp18 = *arg0;
     M2C_FIELD(D_800AF154, s32 *, 0x25C) = (s32) (M2C_FIELD(D_800AF154, s32 *, 0x25C) + 1);
-    if (D_800E0D70 != 0) {
+    if (gNoController != 0) {
         if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0x15) {
             if ((u32) M2C_FIELD(D_800AF154, u32 *, 0x250) >= 0x47U) {
                 if ((u32) D_800E9520 >= 2U) {
@@ -1101,7 +1101,7 @@ block_6:
     M2C_FIELD(temp_s0, s32 *, 0x3C) = 0xC00;
     M2C_FIELD(temp_s0, s32 *, 0x34) = (s32) (((s32) (sp18 - arg1) >> 3) * 8);
     M2C_FIELD(arg2, s32 *, 8) = 0x63;
-    M2C_FIELD(arg2, M2C_UNK **, 0x50) = &D_800E0240;
+    M2C_FIELD(arg2, M2C_UNK **, 0x50) = &gSchedClientQueue;
     M2C_FIELD(arg2, s32 *, 0) = 0;
     D_800E9918 = 2;
     M2C_FIELD(arg2, s16 **, 0x54) = &D_800E9918;
@@ -1109,7 +1109,7 @@ block_6:
     M2C_FIELD(arg2, s32 *, 0xC) = (s32) (D_800D2968 + temp_a3);
     osWritebackDCache(&D_800D9D20, 0x5DC0, &D_800E9918, temp_a3);
     osWritebackDCache(&D_800E9AC8, 0x288);
-    osSendMesg(D_800D27A0, arg2, 1);
+    osSendMesg(gSchedCmdQueue, arg2, 1);
     *D_800A6F18 ^= 1;
 }
 
@@ -1120,7 +1120,7 @@ extern s32 D_800E7458;
 static s32 D_800A6F18[4] = { 0, 0, 0x64646400, 0x64646400 };
 static u16 D_800AF142 = 0;
 static u16 D_800AF144 = 0;
-static u8 D_800AF146 = 0;
+static u8 gHiRes = 0;
 static u8 gVideoDither = 1;
 static M2C_UNK D_800B11A0;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800B11C8;                          /* unable to generate initializer: unknown type */
@@ -1145,7 +1145,7 @@ void gfx_draw_border(void **arg0) {
     sp10 = temp_a3 + 0x10;
     M2C_FIELD(temp_a3, s32 *, 8) = 0xBC000406;
     M2C_FIELD(temp_a3, s32 *, 0xC) = (s32) ((D_800D2968 + (*D_800A6F18 * (D_800AF142 * D_800AF144) * 2)) - 0x80000000);
-    if (D_800AF146 != 0) {
+    if (gHiRes != 0) {
         sp10 = temp_a3 + 0x18;
         M2C_FIELD(temp_a3, s32 *, 0x10) = 0x06000000;
         M2C_FIELD(temp_a3, M2C_UNK **, 0x14) = &D_800B1278;
@@ -1169,7 +1169,7 @@ void gfx_draw_border(void **arg0) {
     M2C_FIELD(temp_v1, s32 *, 0x18) = (s32) (((D_800AF142 - 1) & 0xFFF) | 0xFF100000);
     M2C_FIELD(temp_v1, s32 *, 0x1C) = temp_a1;
     gfx_set_fill_border(&sp10, temp_a1, 0xBA001402, 0xB900031D);
-    if (D_800AF146 != 0) {
+    if (gHiRes != 0) {
         temp_v1_2 = sp10;
         sp10 = temp_v1_2 + 8;
         M2C_FIELD(temp_v1_2, s32 *, 0) = 0x06000000;
@@ -1204,9 +1204,9 @@ void gfx_draw_border(void **arg0) {
 M2C_UNK obj_display_animating(void **, void *, u8, void *); /* extern */
 s32 mtx_get_elem(s32, M2C_UNK, void *);            /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
-extern M2C_UNK D_800E1AA8;
-static u16 D_800A6F00 = 0;
-static u16 D_800A6F04 = 0;
+extern M2C_UNK gDrawnMtxs;
+static u16 gDrawnMtxCount = 0;
+static u16 gDebugPolyCount = 0;
 static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
@@ -1230,9 +1230,9 @@ void obj_draw_animated(void **arg0, void *arg1, s8 *arg3) {
     void *temp_v1_4;
 
     temp_a2 = *arg0;
-    *(&D_800E1AA8 + (D_800A6F00 * 4)) = M2C_FIELD(arg1, s32 *, 4);
+    *(&gDrawnMtxs + (gDrawnMtxCount * 4)) = M2C_FIELD(arg1, s32 *, 4);
     sp10 = temp_a2;
-    D_800A6F00 += 1;
+    gDrawnMtxCount += 1;
     mtx_set_elem(M2C_FIELD(arg1, s32 *, 4), 0xC, mtx_get_elem(M2C_FIELD(arg1, s32 *, 4), 0xC, temp_a2) + D_800A6F08);
     mtx_set_elem(M2C_FIELD(arg1, s32 *, 4), 0xD, mtx_get_elem(M2C_FIELD(arg1, s32 *, 4), 0xD) + D_800A6F0C);
     mtx_set_elem(M2C_FIELD(arg1, s32 *, 4), 0xE, mtx_get_elem(M2C_FIELD(arg1, s32 *, 4), 0xE) + D_800A6F10);
@@ -1276,7 +1276,7 @@ void obj_draw_animated(void **arg0, void *arg1, s8 *arg3) {
                     M2C_FIELD(temp_v1_4, s32 *, 0) = 0xBC000C06;
                     M2C_FIELD(temp_v1_4, s32 *, 8) = 0x06000000;
                     M2C_FIELD(temp_v1_4, s32 *, 4) = (s32) M2C_FIELD(arg1, s32 *, 0x18);
-                    D_800A6F04 += M2C_FIELD(temp_t0, u16 *, 2) & 0x7FFF;
+                    gDebugPolyCount += M2C_FIELD(temp_t0, u16 *, 2) & 0x7FFF;
                     sp10 = temp_v1_4 + 8;
                     sp10 = temp_v1_4 + 0x10;
                     M2C_FIELD(temp_v1_4, s32 *, 0xC) = (s32) M2C_FIELD(temp_t0, s32 *, 8);
@@ -1355,17 +1355,17 @@ extern f32 D_800D4188;
 extern s32 gMenuMode;
 extern s8 D_800DFB08;
 extern u16 D_800E03E0;
-extern M2C_UNK D_800E847C;
+extern M2C_UNK gHudBanner;
 extern f32 D_800E9A98;
 extern M2C_UNK D_800E9AC8;
 extern M2C_UNK D_800E9BD0;
-extern M2C_UNK D_800E9C10;
+extern M2C_UNK gCameraRightX;
 extern u8 gRealCam;
 extern s32 D_800E9D3C;
-extern M2C_UNK D_800E9D90;
-static u8 D_800AF140 = 1;
+extern M2C_UNK gLevelState;
+static u8 gIsNtsc = 1;
 static M2C_UNK *D_800AF148 = &D_800C6810;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
     f32 sp20;
@@ -1398,7 +1398,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
     void *var_s1;
     void *var_s1_2;
 
-    if (D_800AF140 != 0) {
+    if (gIsNtsc != 0) {
         if (!(dialog_is_open() & 0xFF)) {
             triggers_update(arg1);
         }
@@ -1442,7 +1442,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         }
         frame_timer_mark(0x02FFFF00);
         var_a3 = &sp20;
-        var_a2 = &D_800E9C10;
+        var_a2 = &gCameraRightX;
         do {
             M2C_FIELD(var_a3, f32 *, 0) = M2C_FIELD(var_a2, f32 *, 0);
             M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -1450,7 +1450,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
             var_a2 += 0x10;
             var_a3 += 0x10;
-        } while (var_a2 != (&D_800E9C10 + 0x40));
+        } while (var_a2 != (&gCameraRightX + 0x40));
         var_a3_2 = &sp60;
         var_a2_2 = &D_800E9BD0;
         sp20 = -sp20;
@@ -1558,7 +1558,7 @@ block_52:
         obj_update_all(arg1);
         frame_timer_mark(0x0200FFFF);
         timer_update();
-        font_update(&D_800E847C);
+        font_update(&gHudBanner);
         sfx_update_ambient(&D_800D3720, &D_800E9BD0);
         sfx_update_3d(&D_800D3720, &D_800E9BD0);
         sfx_update_doppler(&D_800D3720, &D_800E9BD0);
@@ -1676,7 +1676,7 @@ extern f32 D_800D4188;
 extern f32 D_800E9A98;
 extern M2C_UNK D_800E9B10;
 extern M2C_UNK D_800E9BD0;
-extern M2C_UNK D_800E9C10;
+extern M2C_UNK gCameraRightX;
 static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
@@ -1731,7 +1731,7 @@ void view_update_matrices(void *arg0, void *arg1) {
         D_800D4188 = (s16) (((temp_v1_3 & 0xFF80) + 0x180) | (temp_v1_3 & 0x7F));
     }
     var_a3 = &sp10;
-    var_a2 = &D_800E9C10;
+    var_a2 = &gCameraRightX;
     D_800A6F08 = (s32) (D_800D279C * 65536.0f);
     D_800A6F0C = (s32) (D_800E9A98 * 65536.0f);
     D_800A6F10 = (s32) (D_800D4188 * 65536.0f);
@@ -1742,7 +1742,7 @@ void view_update_matrices(void *arg0, void *arg1) {
         M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
         var_a2 += 0x10;
         var_a3 += 0x10;
-    } while (var_a2 != (&D_800E9C10 + 0x40));
+    } while (var_a2 != (&gCameraRightX + 0x40));
     var_a3_2 = &sp50;
     var_a2_2 = &D_800E9BD0;
     sp10 = -sp10;

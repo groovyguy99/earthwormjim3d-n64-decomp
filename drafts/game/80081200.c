@@ -51,15 +51,15 @@ extern M2C_UNK D_800AEFD8;
 extern M2C_UNK D_800AEFE0;
 extern M2C_UNK D_800AEFE4;
 extern M2C_UNK D_800AEFE8;
-extern f32 D_800AF0F8;
-extern s32 D_800AF0FC;
-extern M2C_UNK D_800AF100;
+extern f32 gFpsTimeSum;
+extern s32 gFpsFrameCount;
+extern M2C_UNK gReplayTable;
 extern M2C_UNK D_800AF104;
-extern u8 D_800AF120;
+extern u8 gReplayIndex;
 extern s32 D_800AF124;
 extern s32 D_800AF128;
 extern s32 D_800AF12C;
-extern s32 D_800AF130;
+extern s32 gIdleInputCount;
 extern u8 D_800AF141;
 extern void *D_800AF148;
 extern void *D_800AF154;
@@ -96,7 +96,7 @@ extern s32 D_800D40EC;
 extern M2C_UNK D_800D40F4;
 extern M2C_UNK D_800D6208;
 extern u8 gMenuActive;
-extern M2C_UNK D_800DFAEC;
+extern M2C_UNK gFpsText;
 extern u8 gCheatGuns;
 extern f32 D_800E03D4;
 extern f32 D_800E03D8;
@@ -109,10 +109,10 @@ extern u8 D_800E951C;
 extern s32 D_800E9520;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB8;
-extern f32 D_800E9C10;
-extern f32 D_800E9C18;
-extern f32 D_800E9C30;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightZ;
+extern f32 gCameraForwardZ;
 
 void prof_start(u32 arg0, s32 arg1) {
     s32 temp_ret;
@@ -759,22 +759,22 @@ block_15:
         D_800D3FA4 = (u32) (u64) temp_ret_3;
     }
     if ((gShowFps != 0) && (var_fs0 != -1.0f)) {
-        temp_fv1 = D_800AF0F8 + var_fs0;
-        temp_v0_3 = D_800AF0FC + 1;
-        D_800AF0FC = temp_v0_3;
-        D_800AF0F8 = temp_fv1;
+        temp_fv1 = gFpsTimeSum + var_fs0;
+        temp_v0_3 = gFpsFrameCount + 1;
+        gFpsFrameCount = temp_v0_3;
+        gFpsTimeSum = temp_fv1;
         if (temp_v0_3 == 0xA) {
             temp_fv0_3 = temp_fv1 / (f32) 0xA;
-            D_800AF0F8 = temp_fv0_3;
+            gFpsTimeSum = temp_fv0_3;
             temp_fv0_4 = floor((f64) ((1.0f / temp_fv0_3) + 0.5f));
             if (temp_fv0_4 >= 2147483648.0) {
                 var_a2 = (s32) (temp_fv0_4 - 2147483648.0) | 0x80000000;
             } else {
                 var_a2 = (s32) temp_fv0_4;
             }
-            sprintf(&D_800DFAEC, "%d FPS", var_a2 & 0xFF);
-            D_800AF0F8 = 0.0f;
-            D_800AF0FC = 0;
+            sprintf(&gFpsText, "%d FPS", var_a2 & 0xFF);
+            gFpsTimeSum = 0.0f;
+            gFpsFrameCount = 0;
         }
     }
 }
@@ -1238,13 +1238,13 @@ void vec3_normalize_sqrt(void *arg0) {
 u8 replay_load_next(void) {
     u8 temp_v0;
 
-    if (*(&D_800AF100 + (D_800AF120 * 8)) == 0xFF) {
-        D_800AF120 = 0;
+    if (*(&gReplayTable + (gReplayIndex * 8)) == 0xFF) {
+        gReplayIndex = 0;
     }
-    replay_load(D_800AF120);
-    temp_v0 = D_800AF120 + 1;
-    D_800AF120 = temp_v0;
-    return *(&D_800AF100 + (((temp_v0 & 0xFF) - 1) * 8));
+    replay_load(gReplayIndex);
+    temp_v0 = gReplayIndex + 1;
+    gReplayIndex = temp_v0;
+    return *(&gReplayTable + (((temp_v0 & 0xFF) - 1) * 8));
 }
 
 void replay_load(u8 arg0) {
@@ -1524,10 +1524,10 @@ void input_update(void *arg0) {
     u8 temp_v0;
 
     if (M2C_FIELD(D_800AF154, u8 *, 0x258) != 0) {
-        D_800AF130 += 1;
+        gIdleInputCount += 1;
     }
     if ((gMenuActive != 0) || (D_800E951C != 0) || (M2C_FIELD(arg0, u32 *, 0x10) != 0) || (D_800D2790 != 0.0f) || (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2)) {
-        D_800AF130 = 0;
+        gIdleInputCount = 0;
     }
     var_a0 = 0;
     if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2) && (gMenuActive == 0)) {
@@ -1573,10 +1573,10 @@ void input_update(void *arg0) {
                 var_a2 = D_800E03DC;
                 goto block_83;
             }
-            temp_ft3 = (D_800E9C10 * M2C_FIELD(arg0, f32 *, 8)) + (D_800E9C18 * M2C_FIELD(arg0, f32 *, 0xC));
+            temp_ft3 = (gCameraRightX * M2C_FIELD(arg0, f32 *, 8)) + (gCameraForwardX * M2C_FIELD(arg0, f32 *, 0xC));
             sp14 = 0.0f;
             sp10 = temp_ft3;
-            temp_ft0 = (D_800E9C30 * M2C_FIELD(arg0, f32 *, 8)) + (D_800E9C38 * M2C_FIELD(arg0, f32 *, 0xC));
+            temp_ft0 = (gCameraRightZ * M2C_FIELD(arg0, f32 *, 8)) + (gCameraForwardZ * M2C_FIELD(arg0, f32 *, 0xC));
             sp18 = temp_ft0;
             temp_ft2 = M2C_FIELD(arg0, f32 *, 0xC);
             temp_fv1 = fabs((f64) M2C_FIELD(arg0, f32 *, 8));

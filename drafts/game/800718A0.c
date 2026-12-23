@@ -28,7 +28,7 @@ extern M2C_UNK D_800A9F04;
 extern M2C_UNK D_800A9F08;
 extern M2C_UNK D_800A9F0A;
 extern M2C_UNK D_800A9F10;
-extern M2C_UNK D_800A9F14;
+extern M2C_UNK gSfxTable;
 extern M2C_UNK D_800A9F15;
 extern s32 D_800ACB50;
 extern M2C_UNK D_800ADBD8;
@@ -44,8 +44,8 @@ extern s32 D_800D373C;
 extern M2C_UNK D_800D3744;
 extern M2C_UNK D_800D374C;
 extern f32 D_800E9BD0;
-extern f32 D_800E9C10;
-extern f32 D_800E9C30;
+extern f32 gCameraRightX;
+extern f32 gCameraRightZ;
 extern u16 D_80100768;
 
 void sfx_voice_stop(s8 arg0, s8 arg1) {
@@ -296,7 +296,7 @@ block_36:
                 temp_a1 = M2C_FIELD(temp_v1_5, s32 *, 4);
                 temp_a2_2 = M2C_FIELD(temp_v1_5, s32 *, 0xC);
                 temp_a3 = M2C_FIELD(temp_v1_5, s32 *, 0x10);
-                if (*(&D_800A9F14 + (temp_a1 * 0x18)) == 1) {
+                if (*(&gSfxTable + (temp_a1 * 0x18)) == 1) {
                     M2C_FIELD(temp_t0, s8 *, 0x214) = 1;
                 }
                 if (arg3 == NULL) {
@@ -485,7 +485,7 @@ loop_20:
         if ((var_a1 != -1) || (var_a1 = sfx_voice_alloc((s32) arg0, 0, arg8), var_v1_2 = var_a1 * 4, (var_a1 != -1))) {
             temp_s0 = arg0 + (((var_v1_2 + var_a1) * 8) + 8);
             var_a0_2 = 0;
-            if ((*(&D_800A9F14 + (arg8 * 0x18)) == 1) & (arg2 != NULL)) {
+            if ((*(&gSfxTable + (arg8 * 0x18)) == 1) & (arg2 != NULL)) {
                 var_v1_3 = arg0;
 loop_32:
                 var_a0_2 += 1;
@@ -786,7 +786,7 @@ void sfx_play(M2C_UNK *arg0, s32 arg1, s32 arg2, M2C_UNK *arg3, f32 *arg4, f32 *
     temp_a1 = *(&D_800A9F10 + temp_v1);
     temp_s5 = var_a3;
     if (temp_a1 != (M2C_UNK *)-1) {
-        sfx_voice_find(temp_a1, 0, NULL, arg4, arg5, (u32) *(&D_800A9F14 + temp_v1));
+        sfx_voice_find(temp_a1, 0, NULL, arg4, arg5, (u32) *(&gSfxTable + temp_v1));
         return;
     }
     var_v1 = -1;
@@ -907,7 +907,7 @@ block_36:
         } else {
             var_s3 = (s32) temp_fv1;
         }
-        if ((var_s3 != 0) || (*(&D_800A9F14 + (arg1 * 0x18)) != 0)) {
+        if ((var_s3 != 0) || (*(&gSfxTable + (arg1 * 0x18)) != 0)) {
             sfx_voice_start(arg0, (u32) arg5, arg4, var_s3, 0x80, (s32) temp_s5, 0U, 0x64U, arg1, 0.0f, 0U);
         }
     }
@@ -1037,7 +1037,7 @@ s32 sfx_play_3d(M2C_UNK *arg0, s32 arg1, s32 arg3, f32 *arg4, f32 *arg5, f32 *ar
     if ((f32) var_ft0 < temp_fs0) {
         var_v0_3 = arg1 * 2;
         if (*(&D_800A9F15 + temp_v1_8) == 0) {
-            var_v0 = *(&D_800A9F14 + temp_v1_8);
+            var_v0 = *(&gSfxTable + temp_v1_8);
             if (var_v0 != 0) {
                 var_v0_3 = arg1 * 2;
                 goto block_24;
@@ -1050,7 +1050,7 @@ block_24:
     temp_v1 = (var_v0_3 + arg1) * 8;
     temp_a1 = *(&D_800A9F10 + temp_v1);
     if (temp_a1 != -1) {
-        return sfx_voice_find(arg0, temp_a1, arg4, arg5, arg6, arg7, (s32) *(&D_800A9F14 + temp_v1));
+        return sfx_voice_find(arg0, temp_a1, arg4, arg5, arg6, arg7, (s32) *(&gSfxTable + temp_v1));
     }
     var_t0 = M2C_FIELD(arg0, u16 *, 0x52C) - 1;
     if (var_t0 >= 0) {
@@ -1110,10 +1110,10 @@ block_24:
     } else {
         var_s4_2 = (s32) temp_fv1_2;
     }
-    if ((var_s4_2 != 0) || (var_v0 = *(&D_800A9F14 + (arg1 * 0x18)), (var_v0 != 0))) {
+    if ((var_s4_2 != 0) || (var_v0 = *(&gSfxTable + (arg1 * 0x18)), (var_v0 != 0))) {
         temp_s0 = arg1 * 0x18;
-        temp_s3 = sfx_voice_start(arg0, arg7, arg6, var_s4_2, (s32) (((-((sp40 * -D_800E9C10) + (sp48 * -D_800E9C30)) + 1.0f) / 2.0f) * 255.0f), arg3, 1U, (u16) (s32) *(&D_800A9F0A + temp_s0), arg1, temp_fs0, 0U);
-        if ((var_s4_2 == 0) && (*(&D_800A9F14 + temp_s0) != 0)) {
+        temp_s3 = sfx_voice_start(arg0, arg7, arg6, var_s4_2, (s32) (((-((sp40 * -gCameraRightX) + (sp48 * -gCameraRightZ)) + 1.0f) / 2.0f) * 255.0f), arg3, 1U, (u16) (s32) *(&D_800A9F0A + temp_s0), arg1, temp_fs0, 0U);
+        if ((var_s4_2 == 0) && (*(&gSfxTable + temp_s0) != 0)) {
             sfx_voice_release(arg0, (void *) arg1, (u32) arg6, arg7);
         }
         var_v0 = (u8) temp_s3;
@@ -1232,7 +1232,7 @@ s32 sfx_play_at(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *arg6
                 }
                 temp_fv0_4 = (s32) ((f32) var_fv1_2 * (1.0f - (var_fs0 / (f32) var_ft0)));
                 var_s0 = temp_fv0_4 & ((s32) ~temp_fv0_4 >> 0x1F);
-                var_s3 = (s32) (((-((sp28 * -D_800E9C10) + (sp30 * -D_800E9C30)) + 1.0f) / 2.0f) * 255.0f);
+                var_s3 = (s32) (((-((sp28 * -gCameraRightX) + (sp30 * -gCameraRightZ)) + 1.0f) / 2.0f) * 255.0f);
                 var_v0_3 = arg1 * 2;
                 goto block_25;
             }
@@ -1438,7 +1438,7 @@ void sfx_update_3d(M2C_UNK *arg0, void *arg1) {
                 temp_fv0_5 = (s32) ((1.0f - (temp_fs0 / (f32) var_fv1)) * 127.0f);
                 temp_v1_9 = temp_fv0_5 & ((s32) ~temp_fv0_5 >> 0x1F);
                 var_ft1 = (f64) temp_v1_9;
-                temp_s1 = (s32) (((-((sp30 * -M2C_FIELD(&D_800E9C10, f32 *, 0)) + (sp38 * -M2C_FIELD(&D_800E9C10, f32 *, 0x20))) + 1.0f) / 2.0f) * 255.0f);
+                temp_s1 = (s32) (((-((sp30 * -M2C_FIELD(&gCameraRightX, f32 *, 0)) + (sp38 * -M2C_FIELD(&gCameraRightX, f32 *, 0x20))) + 1.0f) / 2.0f) * 255.0f);
                 temp_v0_2 = *(&D_800A9F04 + temp_a0);
                 if (temp_v1_9 < 0) {
                     var_ft1 += 4294967296.0;
@@ -1579,7 +1579,7 @@ loop_5:
                 sp2C = M2C_FIELD(temp_v0, s32 *, 0x10);
                 temp_a0 = M2C_FIELD(var_s0, u32 *, 0x1FC);
                 if (sp24 == temp_a0) {
-                    if (*(&D_800A9F14 + (sp20 * 0x18)) == 1) {
+                    if (*(&gSfxTable + (sp20 * 0x18)) == 1) {
                         M2C_FIELD(var_s0, u8 *, 0x214) = 1U;
                     }
                     if (M2C_FIELD(var_s0, f32 *, 0x200) == -1.0f) {

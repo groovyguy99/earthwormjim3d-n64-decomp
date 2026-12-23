@@ -3346,7 +3346,7 @@ extern f32 D_800D3BF4;
 extern f32 D_800D3BF8;
 extern f32 D_800D3BFC;
 extern f32 D_800D3C00;
-extern f32 D_800D3C0C;
+extern f32 gMusicOutVolume;
 extern s8 D_800D3C10;
 static s32 D_800A9CB8 = 0;
 
@@ -3362,9 +3362,9 @@ s32 menu_apply_music_volume(s32 arg0, f32 *arg2) {
     temp_fv0 = *arg2;
     D_800D3C10 = 0;
     D_800D3BF8 = temp_fv0;
-    D_800D3C0C = temp_fv0;
+    gMusicOutVolume = temp_fv0;
     music_update();
-    snd_set_volume(D_800A9CB8, (s32) (D_800D3C0C * 127.0f));
+    snd_set_volume(D_800A9CB8, (s32) (gMusicOutVolume * 127.0f));
     return arg0;
 }
 
@@ -3378,10 +3378,10 @@ s32 menu_apply_sfx_volume(s32 arg0, s32 *arg2) {
     return arg0;
 }
 
-extern f32 D_800D3C14;
+extern f32 gMusicVolumeOverride;
 
 void menu_set_music_volume(s32 arg0) {
-    D_800D3C14 = (f32) arg0 * 0.01f;
+    gMusicVolumeOverride = (f32) arg0 * 0.01f;
 }
 
 M2C_UNK level_start();                            /* extern */
@@ -3413,9 +3413,9 @@ extern s16 D_800E03E8;
 extern f32 D_800E03EC;
 extern f32 D_800E03F0;
 extern f32 D_800E03F4;
-extern M2C_UNK D_800E9D90;
+extern M2C_UNK gLevelState;
 static M2C_UNK *D_800AF148 = &D_800C6810;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 s32 menu_goto_level(s32 arg0) {
     s16 var_v0;
@@ -3461,9 +3461,9 @@ extern s16 D_800E03E8;
 extern f32 D_800E03EC;
 extern f32 D_800E03F0;
 extern f32 D_800E03F4;
-extern M2C_UNK D_800E9D90;
+extern M2C_UNK gLevelState;
 static M2C_UNK *D_800AF148 = &D_800C6810;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 s32 menu_goto_brain(void) {
     gMenuActive = 0;
@@ -3507,8 +3507,8 @@ M2C_UNK save_store_level_flags(M2C_UNK *);                   /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, M2C_UNK *); /* extern */
 s32 trigger_get_flag(s16);                             /* extern */
 extern s8 gMenuActive;
-extern M2C_UNK D_800E9D90;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+extern M2C_UNK gLevelState;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 s32 menu_collect_udder(void) {
     M2C_UNK *temp_v1;
@@ -3587,7 +3587,7 @@ extern s8 D_800C0030;
 extern s8 D_800C0038;
 extern s16 D_800D2794;
 extern M2C_UNK D_800E8430;
-extern M2C_UNK D_800E9D90;
+extern M2C_UNK gLevelState;
 static s8 *gTextMarbleRecord[0x60] = {
     &D_800BFE40,
     &D_800C0038,
@@ -3694,7 +3694,7 @@ static s8 *gTextIqLevel[6] = {
     &D_800C0020,
     &D_800BFD04,
 };
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 void menu_give_marbles(void) {
     s8 sp18;
@@ -3737,8 +3737,8 @@ void menu_disable_debug(void) {
 
 M2C_UNK sfx_restart_music(M2C_UNK *, u16);              /* extern */
 extern M2C_UNK D_800D3720;
-extern M2C_UNK D_800E9D90;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+extern M2C_UNK gLevelState;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 void menu_music_toggled(void) {
     sfx_restart_music(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));

@@ -47,7 +47,7 @@ extern M2C_UNK D_800A9F04;
 extern M2C_UNK D_800A9F08;
 extern M2C_UNK D_800A9F0A;
 extern M2C_UNK D_800A9F10;
-extern M2C_UNK D_800A9F14;
+extern M2C_UNK gSfxTable;
 extern M2C_UNK D_800A9F15;
 extern s32 D_800ACB50;
 extern M2C_UNK D_800ADBD8;
@@ -68,8 +68,8 @@ extern s32 D_800D373C;
 extern M2C_UNK D_800D3744;
 extern M2C_UNK D_800D374C;
 extern f32 gCameraMatrix;
-extern f32 D_800E9C10;
-extern f32 D_800E9C30;
+extern f32 gCameraRightX;
+extern f32 gCameraRightZ;
 extern u16 gSfxFxValue;
 
 void sfx_voice_stop(u8 *base, s32 idx) {
@@ -285,7 +285,7 @@ void sfx_voice_find(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8 l
     sid = s->id;
     sa = s->a;
     sb = s->b;
-    if ((*(((u8 *)(&D_800A9F14)) + (sid * 24))) == 1) {
+    if ((*(((u8 *)(&gSfxTable)) + (sid * 24))) == 1) {
         e->e[0].done = 1;
     }
     if (pos == 0) {
@@ -913,7 +913,7 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
     }
   }
   vec3_normalize(&d.x);
-  pan = -((d.x * (-D_800E9C10)) + (d.z * (-D_800E9C30)));
+  pan = -((d.x * (-gCameraRightX)) + (d.z * (-gCameraRightZ)));
   if ((*((u8 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0x15))) == 0)
   {
     tv = vol * (1.0f - (dist / ((u32) svs_tbl[id].x8)));
@@ -998,7 +998,7 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
             return svs_tbl[id].x8;
         }
         vec3_normalize((f32 *)&dir);
-        pf = -(dir.x * -D_800E9C10 + dir.z * -D_800E9C30);
+        pf = -(dir.x * -gCameraRightX + dir.z * -gCameraRightZ);
         {
             s32 t = (f32)vol * (1.0f - dist / (f32)(u32)svs_tbl[id].x8);
             vol = t & (~t >> 31);
@@ -1073,7 +1073,7 @@ void sfx_update_3d(u8 *so, u8 *lis) {
     Su3V l;
     f32 dist;
     s32 pan;
-    f32 *cam = &D_800E9C10;
+    f32 *cam = &gCameraRightX;
 
     s = (Su3S *)so;
     do {
@@ -1234,7 +1234,7 @@ typedef struct {
     s32 count;
     SuaE e[20];
 } SuaO;
-extern u8 D_800A9F14_t[][0x18] __asm__("D_800A9F14");
+extern u8 D_800A9F14_t[][0x18] __asm__("gSfxTable");
 void sfx_update_ambient(SuaO *own, s32 arg1) {
     u32 i;
     u32 j;

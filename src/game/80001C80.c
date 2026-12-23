@@ -38,9 +38,9 @@ typedef struct {
 extern MsdBuf msd_buf __asm__("D_800D8F80");
 extern u8 gCutSequences;
 extern s32 gStreamHandle;
-extern u8 D_800A9CBE;
+extern u8 gStreamPlaying;
 extern s16 gRumblePresent;
-extern u16 D_800C4292;
+extern u16 gRumbleMode;
 extern s16 gRumbleTime;
 extern s16 gRumbleDuration;
 extern u16 gRumbleLevel;
@@ -97,14 +97,14 @@ void music_stream_init(MsiCfg *cfg) {
     gStreamBuffer = *p;
     gStreamBufferSize = 800;
     D_800D9C5C = 0x0FFFFFFF;
-    D_800A9CBE = 0;
+    gStreamPlaying = 0;
     gCutsceneSeq = 0;
     gCutsceneEvent = 0;
     music_stream_select(gCutSequences - 1);
 }
 
 void music_stream_play(u16 id) {
-    u8 *playing = &D_800A9CBE;
+    u8 *playing = &gStreamPlaying;
     s32 h;
     if (*playing) {
         *playing = 0;
@@ -314,12 +314,12 @@ void rumble_motor_init(void) {
             return;
         }
         gRumblePresent = 1;
-        D_800C4292 = 0;
+        gRumbleMode = 0;
     }
 }
 
 void rumble_start_pulse(s16 arg0, u16 arg1, u16 arg2) {
-    D_800C4292 = 2;
+    gRumbleMode = 2;
     gRumbleDuration = arg0;
     gRumblePeriod = arg1;
     gRumbleLevel = arg2;
@@ -327,7 +327,7 @@ void rumble_start_pulse(s16 arg0, u16 arg1, u16 arg2) {
 }
 
 void rumble_start_ramp(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
-    D_800C4292 = 3;
+    gRumbleMode = 3;
     gRumbleDuration = arg0;
     gRumblePeriod = arg1;
     gRumbleStart = arg2;
@@ -373,7 +373,7 @@ void rumble_update(void) {
 }
 
 void rumble_motor_stop(void) {
-    D_800C4292 = 1;
+    gRumbleMode = 1;
     gRumbleDuration = 3;
     gRumbleTime = 0;
 }

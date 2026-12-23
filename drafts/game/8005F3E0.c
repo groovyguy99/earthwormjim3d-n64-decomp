@@ -517,8 +517,8 @@ void level_calc_normals(void *arg0) {
 
 /* m2c failed on level_calc_edges:  */
 
-extern M2C_UNK D_800E9D90;
-static M2C_UNK *D_800AF154 = &D_800E9D90;
+extern M2C_UNK gLevelState;
+static M2C_UNK *D_800AF154 = &gLevelState;
 
 void *level_find_nth_type4_obj(s32 arg0) {
     s32 var_a2;

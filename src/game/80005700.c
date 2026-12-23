@@ -16,8 +16,8 @@ extern M2C_UNK D_800C43F0;
 extern M2C_UNK D_800C43F4;
 extern M2C_UNK D_800C4400;
 extern u16 gParticleCount;
-extern M2C_UNK D_800E9B50;
-extern M2C_UNK D_800E9B90;
+extern M2C_UNK gProjMatrix;
+extern M2C_UNK gCameraViewMatrix;
 
 void particles_reset(void) {
     gParticleCount = 0;
@@ -179,9 +179,9 @@ void particles_draw(Gfx **gp)
   {
     return;
   }
-  *((Mtx44 *) m) = *((Mtx44 *) (&D_800E9B50));
+  *((Mtx44 *) m) = *((Mtx44 *) (&gProjMatrix));
   m[3][2] = -m[3][2];
-  mtxf_mul(m, &D_800E9B90, m);
+  mtxf_mul(m, &gCameraViewMatrix, m);
   g = *gp;
   PK(0xBA001301, 0x80000);
   PK(0xBA001402, 0);

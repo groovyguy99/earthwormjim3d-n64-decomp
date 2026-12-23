@@ -12,7 +12,7 @@ M2C_UNK heap_clear();                                                           
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, s32);                                                /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                /* extern */
-extern u32 D_800A6830;
+extern u32 gHeapLoadPeak;
 typedef struct {
     u8 pad[8];
     s16 x;
@@ -38,7 +38,7 @@ extern CalT D_800BD2C0[];
 extern M2C_UNK D_800BD2C4;
 extern M2C_UNK D_800BD2C8;
 extern M2C_UNK D_800BD2CC;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD300;
 extern M2C_UNK D_800BD304;
 extern M2C_UNK D_800BD308;
@@ -128,7 +128,7 @@ void char_anim_dma_load(s32 id) {
         end = buf + a;
         asm("":"=r"(end):"0"(end)); { register u32 k asm("$2"); k = 0x80000000; asm("":"=r"(k):"0"(k),"r"(end)); b = (u32)end - k; }
         if ((u32)b > 0x400000) debug_printf("!!!!!!!!!!!!! WARNING! RAM DATA HAS OVERRUN! !!!!!!!!!!!!!!!!\n");
-        if (D_800A6830 < (u32)b) D_800A6830 = (u32)end;
+        if (gHeapLoadPeak < (u32)b) gHeapLoadPeak = (u32)end;
         osInvalDCache((s32)buf, a);
         osPiStartDma((void *)&gPiDmaIoMesg, 0, 0, rom, (s32)buf, a, (void *)&gPiDmaQueue);
         osRecvMesg((void *)&gPiDmaQueue, 0, 1);
@@ -223,7 +223,7 @@ void char_anim_set_debug(void) {
 }
 
 typedef struct { u16 nv; u8 p2[0x2E]; u32 dl0; u8 p34[0xC]; u32 dl1; u8 p44[0x1C]; } CadDef;
-extern CadDef cad_defs[] __asm__("D_800BD2D0");
+extern CadDef cad_defs[] __asm__("gCharShadowTable");
 typedef struct { u32 w0, w1; } CadG;
 typedef struct { u8 p0[0x120]; u16 *fr; } CadA;
 void char_anim_display(CadG **gp, u8 *o, f32 frame, u8 alt) {

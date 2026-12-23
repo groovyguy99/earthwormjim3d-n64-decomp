@@ -38,7 +38,7 @@ typedef struct {
 } CutPos;
 extern CutPos gCutPos; /* alias of gCutsceneSeq/gCutsceneEvent */
 extern CutSeq gCutSequences[];
-extern u8 D_800AF140;
+extern u8 gIsNtsc;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK str_end;
@@ -57,15 +57,15 @@ extern s32 D_800E9684;
 extern u8 D_800E96CC;
 extern f32 D_800E96D0;
 extern s8 D_800E96D4;
-extern f32 D_800E9C10;
-extern f32 D_800E9C14;
-extern f32 D_800E9C18;
-extern f32 D_800E9C20;
-extern f32 D_800E9C24;
-extern f32 D_800E9C28;
-extern f32 D_800E9C30;
-extern f32 D_800E9C34;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraUpX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightY;
+extern f32 gCameraUpY;
+extern f32 gCameraForwardY;
+extern f32 gCameraRightZ;
+extern f32 gCameraUpZ;
+extern f32 gCameraForwardZ;
 typedef struct {
     u16 t;
     u16 pad;
@@ -86,7 +86,7 @@ f32 curve_eval_keyframes(f32 t, Key *k) {
 s32 cutscene_count_events(void) {
     s32 n = 0;
     s32 i;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         return 0;
     }
     for (i = 0; i < gCutPos.count; i++) {
@@ -338,7 +338,7 @@ const char str_robbie_graham[] = "Robbie Graham";
 
 const char str_kirk_ewing[] = "Kirk Ewing";
 
-extern f32 ccu_cam[16] __asm__("D_800E9C10");
+extern f32 ccu_cam[16] __asm__("gCameraRightX");
 typedef struct {
     f32 x, y, z;
 } CcuV;
@@ -363,7 +363,7 @@ void cutscene_camera_update(u8 *obj) {
     gCutscenePlayerX = *(f32 *)(obj + 0x30) / 8.0f;
     gCutscenePlayerY = *(f32 *)(obj + 0x34) / 8.0f - 6.0f;
     gCutscenePlayerZ = *(f32 *)(obj + 0x38) / 8.0f + 5.0f;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         total = 0;
     } else {
         for (i = 0; i < gCutsceneEvent; i++) {
@@ -483,7 +483,7 @@ void cutscene_apply_player_rot(u8 **o) {
     f32 y;
     s32 d;
 
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         total = 0;
     } else {
         for (i = 0; i < gCutsceneEvent; i++) {
@@ -519,7 +519,7 @@ inline s32 cutscene_has_event_a(void) {
     s32 t = 0;
     s32 i;
     u32 total;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         total = 0;
     } else {
         for (i = 0; i < gCutsceneEvent; i++) {
@@ -535,7 +535,7 @@ s32 cutscene_has_event_b(void) {
     s32 t = 0;
     s32 i;
     u32 total;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         total = 0;
     } else {
         for (i = 0; i < gCutsceneEvent; i++) {
@@ -562,7 +562,7 @@ void cutscene_update_player(CupG **gp) {
     s32 a;
     CupG *g;
 
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         total = 0;
     } else {
         for (i = 0; i < gCutsceneEvent; i++) {
@@ -605,7 +605,7 @@ void cutscene_update_player(CupG **gp) {
         CUPW((*gp)++, 0xB9000201, 4);
         CUPW((*gp)++, 0xB900031D, 0x504AD8);
         CUPW((*gp)++, 0xFB000000, (~a & 0xFF) | 0xFFFF0000);
-        if (D_800AF140 != 0) {
+        if (gIsNtsc != 0) {
             ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.5f, 1.0f, 0x80A0, 0x23, "@???earthworm jim 3d developed by VIS-interactive plc.");
             ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.6f, 1.0f, 0x80A0, 0x41, "@???software engine [VIS interactive plc 1999.");
             ((void (*)(CupG **, f32, f32, s32, s32, char *))text_draw)(gp, 0.6f, 1.0f, 0x80A0, 0x5F, "@???product [Interplay productions ltd.");
@@ -622,7 +622,7 @@ void cutscene_update_player(CupG **gp) {
             music_update();
         }
     }
-    if (D_800AF140 != 0) {
+    if (gIsNtsc != 0) {
         CUPW((*gp)++, 0xBA001301, 0);
         CUPW((*gp)++, 0xB9000201, 0);
         CUPW((*gp)++, 0xB900031D, 0x504AD8);
@@ -633,7 +633,7 @@ void cutscene_update_player(CupG **gp) {
 static __inline__ s32 cut_count_k(void) {
     s32 n = 0;
     s32 i;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         return 0;
     }
     for (i = 0; i < gCutsceneEvent; i++) {
@@ -672,7 +672,7 @@ void cutscene_update_level21(Gfx **gp) {
 static __inline__ s32 cut_count_j(void) {
     s32 n = 0;
     s32 i;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         return 0;
     }
     for (i = 0; i < gCutsceneEvent; i++) {
@@ -694,7 +694,7 @@ s32 cutscene_allows_input(void) {
 static __inline__ s32 cut_count_i(void) {
     s32 n = 0;
     s32 i;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         return 0;
     }
     for (i = 0; i < gCutsceneEvent; i++) {

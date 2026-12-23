@@ -15,9 +15,9 @@ extern M2C_UNK D_800A5CC0;
 extern M2C_UNK D_800A5CC4;
 extern u8 D_800A9414;
 extern s32 D_800A9CB8;
-extern u8 D_800A9CBE;
+extern u8 gStreamPlaying;
 extern s16 D_800C4290;
-extern u16 D_800C4292;
+extern u16 gRumbleMode;
 extern s16 D_800C4294;
 extern s16 D_800C4296;
 extern u16 D_800C4298;
@@ -87,7 +87,7 @@ loop_2:
     temp_a1 = **M2C_FIELD(arg0, s32 ***, 0x2C);
     D_800D9C54 = 0x320;
     D_800D9C5C = 0x0FFFFFFF;
-    D_800A9CBE = 0;
+    gStreamPlaying = 0;
     D_800D9C72 = 0;
     D_800D9C74 = 0;
     D_800D9C50 = temp_a1;
@@ -97,17 +97,17 @@ loop_2:
 void music_stream_play(u16 arg0) {
     s32 temp_v0;
 
-    if (D_800A9CBE != 0) {
-        D_800A9CBE = 0;
+    if (gStreamPlaying != 0) {
+        gStreamPlaying = 0;
         snd_stop_sfx(D_800A9CB8, 0);
     }
     D_800E1A8E = arg0;
     D_800E1A90 = 0;
-    music_stream_select(M2C_FIELD((&D_800A9CBE + ((arg0 & 0xFFFF) * 0x82)), u8 *, -0x8AA) - 1);
+    music_stream_select(M2C_FIELD((&gStreamPlaying + ((arg0 & 0xFFFF) * 0x82)), u8 *, -0x8AA) - 1);
     temp_v0 = snd_play_sfx(0, 0, 0x7F, 1, -1);
     D_800A9CB8 = temp_v0;
     snd_set_pitch(temp_v0, 0xC1400000);
-    D_800A9CBE = 1;
+    gStreamPlaying = 1;
     D_800A5CB0 = 1;
 }
 
@@ -307,12 +307,12 @@ void rumble_motor_init(void) {
             return;
         }
         D_800C4290 = 1;
-        D_800C4292 = 0;
+        gRumbleMode = 0;
     }
 }
 
 void rumble_start_pulse(s16 arg0, u16 arg1, u16 arg2) {
-    D_800C4292 = 2;
+    gRumbleMode = 2;
     D_800C4296 = arg0;
     D_800C429A = arg1;
     D_800C4298 = arg2;
@@ -320,7 +320,7 @@ void rumble_start_pulse(s16 arg0, u16 arg1, u16 arg2) {
 }
 
 void rumble_start_ramp(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
-    D_800C4292 = 3;
+    gRumbleMode = 3;
     D_800C4296 = arg0;
     D_800C429A = arg1;
     D_800C429C = arg2;
@@ -331,12 +331,12 @@ void rumble_start_ramp(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
 void rumble_update(void) {
     M2C_UNK var_a1;
 
-    if ((M2C_FIELD(&D_800C4292, u16 *, 0) != 0) && (M2C_FIELD(&D_800C4292, u16 *, -2) != 0)) {
-        switch (M2C_FIELD(&D_800C4292, u16 *, 0)) { /* irregular */
+    if ((M2C_FIELD(&gRumbleMode, u16 *, 0) != 0) && (M2C_FIELD(&gRumbleMode, u16 *, -2) != 0)) {
+        switch (M2C_FIELD(&gRumbleMode, u16 *, 0)) { /* irregular */
         case 1:
             __osMotorAccess(&D_800C42A0, 0);
-            if (M2C_FIELD(&D_800C4292, u16 *, 2) == M2C_FIELD(&D_800C4292, u16 *, 4)) {
-                M2C_FIELD(&D_800C4292, u16 *, 0) = 0;
+            if (M2C_FIELD(&gRumbleMode, u16 *, 2) == M2C_FIELD(&gRumbleMode, u16 *, 4)) {
+                M2C_FIELD(&gRumbleMode, u16 *, 0) = 0;
             }
             break;
         case 3:
@@ -360,7 +360,7 @@ void rumble_update(void) {
 }
 
 void rumble_motor_stop(void) {
-    D_800C4292 = 1;
+    gRumbleMode = 1;
     D_800C4296 = 3;
     D_800C4294 = 0;
 }

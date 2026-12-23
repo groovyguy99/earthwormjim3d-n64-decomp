@@ -97,9 +97,9 @@ extern u32 D_800A9D04;
 extern f32 D_800A9D08;
 extern f32 D_800A9D0C;
 extern f32 D_800A9D10;
-extern M2C_UNK D_800A9D14;
+extern M2C_UNK gTriggerFlagFuncs;
 extern s32 D_800A9E9C;
-extern M2C_UNK D_800A9EA0;
+extern M2C_UNK gTriggerActionFuncs;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
@@ -173,15 +173,15 @@ extern M2C_UNK D_800E9BD0;
 extern f32 D_800E9C00;
 extern f32 D_800E9C04;
 extern f32 D_800E9C08;
-extern f32 D_800E9C10;
-extern f32 D_800E9C14;
-extern f32 D_800E9C18;
-extern f32 D_800E9C20;
-extern f32 D_800E9C24;
-extern f32 D_800E9C28;
-extern f32 D_800E9C30;
-extern f32 D_800E9C34;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraUpX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightY;
+extern f32 gCameraUpY;
+extern f32 gCameraForwardY;
+extern f32 gCameraRightZ;
+extern f32 gCameraUpZ;
+extern f32 gCameraForwardZ;
 extern s8 *D_800E9C90;
 extern f32 D_800E9CAC;
 extern f32 D_800E9CB4;
@@ -2047,8 +2047,8 @@ block_107:
                     break;
                 case 32:
                     sfx_play_at(&D_800D3720, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
-                    sp30 = -(D_800E9C00 / 8.0f) + (D_800E9C10 * 6.0f);
-                    sp38 = -(D_800E9C08 / 8.0f) + (D_800E9C30 * 6.0f);
+                    sp30 = -(D_800E9C00 / 8.0f) + (gCameraRightX * 6.0f);
+                    sp38 = -(D_800E9C08 / 8.0f) + (gCameraRightZ * 6.0f);
                     sp34 = M2C_FIELD(arg3, f32 *, 0x34);
                     temp_v0 = obj_spawn(0x0B6104FC, ((u16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4) * 0x14) & 0xFFFC, (s16 *) &sp30, 1.5f, NULL, 0);
                     M2C_FIELD(temp_v0, s16 *, 0x5C) = 0;
@@ -3162,18 +3162,18 @@ block_28:
             temp_ft0_2 = -sp30;
             sp14 = 0.0f;
             sp10 = sp38;
-            D_800E9C18 = temp_ft0_2;
-            D_800E9C28 = -sp34;
-            D_800E9C38 = -sp38;
+            gCameraForwardX = temp_ft0_2;
+            gCameraForwardY = -sp34;
+            gCameraForwardZ = -sp38;
             sp18 = temp_ft0_2;
             vec3_normalize(&sp10);
-            D_800E9C10 = -sp10;
-            D_800E9C20 = -sp14;
-            D_800E9C30 = -sp18;
+            gCameraRightX = -sp10;
+            gCameraRightY = -sp14;
+            gCameraRightZ = -sp18;
             vec3_cross(&sp20, &sp10, &sp30);
-            D_800E9C14 = -sp20;
-            D_800E9C24 = -sp24;
-            D_800E9C34 = -sp28;
+            gCameraUpX = -sp20;
+            gCameraUpY = -sp24;
+            gCameraUpZ = -sp28;
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) == 0) {
                 temp_ft1 = D_800E9C00 / 8.0f;
                 temp_ft0_3 = D_800E9C08 / 8.0f;
@@ -3230,7 +3230,7 @@ void levobj_38_camera_mtx(void *arg0) {
     void *var_s0;
     void *var_s1;
 
-    mtxf_mul(&sp20, arg0 + 0x70, &D_800E9C10);
+    mtxf_mul(&sp20, arg0 + 0x70, &gCameraRightX);
     temp_v1 = M2C_FIELD(arg0, void **, 8);
     var_s2 = M2C_FIELD(temp_v1, u16 *, 0) & 0x3FF;
     if (var_s2 > 0) {
@@ -3686,9 +3686,9 @@ void levobj_3C_face_camera(void *arg0) {
 
     sp20 = M2C_FIELD(arg0, f32 *, 0x80);
     sp24 = M2C_FIELD(arg0, f32 *, 0x84);
-    sp44 = D_800E9C28;
-    sp48 = D_800E9C38;
-    sp40 = D_800E9C18;
+    sp44 = gCameraForwardY;
+    sp48 = gCameraForwardZ;
+    sp40 = gCameraForwardX;
     sp28 = M2C_FIELD(arg0, f32 *, 0x88);
     vec3_cross(&sp10, &sp20, &sp40);
     vec3_normalize(&sp10);
@@ -4447,7 +4447,7 @@ void levobj_60_rotating_platform(void *arg0) {
     void *var_s0;
     void *var_s2;
 
-    mtxf_mul(&sp28, arg0 + 0x70, &D_800E9C10);
+    mtxf_mul(&sp28, arg0 + 0x70, &gCameraRightX);
     temp_v1 = M2C_FIELD(arg0, void **, 8);
     var_s3 = M2C_FIELD(temp_v1, u16 *, 0) & 0x3FF;
     if (var_s3 > 0) {
@@ -5054,25 +5054,25 @@ block_30:
                 sp3C = -temp_fv1_4 - temp_ft3;
                 sp40 = -temp_fv0_5 - temp_ft2;
                 vec3_normalize(M2C_BITWISE(f32 *, temp_fa0_4), 0x3F800000, &sp38);
-                sp38 = -D_800E9C18 + ((sp38 + D_800E9C18) * var_fs0);
-                sp3C = -D_800E9C28 + ((sp3C + D_800E9C28) * var_fs0);
-                sp40 = -D_800E9C38 + ((sp40 + D_800E9C38) * var_fs0);
+                sp38 = -gCameraForwardX + ((sp38 + gCameraForwardX) * var_fs0);
+                sp3C = -gCameraForwardY + ((sp3C + gCameraForwardY) * var_fs0);
+                sp40 = -gCameraForwardZ + ((sp40 + gCameraForwardZ) * var_fs0);
                 vec3_normalize(&sp38);
                 temp_ft0_2 = -sp38;
                 sp1C = 0.0f;
                 sp18 = sp40;
-                D_800E9C18 = temp_ft0_2;
-                D_800E9C28 = -sp3C;
-                D_800E9C38 = -sp40;
+                gCameraForwardX = temp_ft0_2;
+                gCameraForwardY = -sp3C;
+                gCameraForwardZ = -sp40;
                 sp20 = temp_ft0_2;
                 vec3_normalize(&sp18);
-                D_800E9C10 = -sp18;
-                D_800E9C20 = -sp1C;
-                D_800E9C30 = -sp20;
+                gCameraRightX = -sp18;
+                gCameraRightY = -sp1C;
+                gCameraRightZ = -sp20;
                 vec3_cross(&sp28, &sp18, &sp38);
-                D_800E9C14 = -sp28;
-                D_800E9C24 = -sp2C;
-                D_800E9C34 = -sp30;
+                gCameraUpX = -sp28;
+                gCameraUpY = -sp2C;
+                gCameraUpZ = -sp30;
                 if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) == 0) {
                     temp_ft0_3 = M2C_FIELD(&D_800E9CAC, f32 *, -0xAC) / 8.0f;
                     temp_ft1_2 = M2C_FIELD(&D_800E9CAC, f32 *, -0xA4) / 8.0f;
@@ -5955,7 +5955,7 @@ loop_6:
             if ((M2C_FIELD(M2C_FIELD(arg0, void **, 8), u16 *, 0) & 0x3FF) > 0) {
                 do {
                     spline_closest_point(&sp20, arg0 + 0x70);
-                    spline_closest_point(&sp20, &D_800E9C10);
+                    spline_closest_point(&sp20, &gCameraRightX);
                     temp_a0_2 = var_s1_2 * 0x10;
                     M2C_FIELD((temp_a0_2 + M2C_FIELD(arg0, s32 *, 0x18)), s16 *, 8) = (s16) ((s32) (sp2C << 0x18) >> 0x16);
                     M2C_FIELD((temp_a0_2 + M2C_FIELD(arg0, s32 *, 0x18)), s16 *, 0xA) = (s16) ((s32) (sp2D << 0x18) >> 0x16);
@@ -5972,7 +5972,7 @@ loop_6:
         break;
     case 1:                                         /* switch 1 */
         if (M2C_FIELD(arg0, s32 *, 0x18) != 0) {
-            mtxf_mul(&sp80, arg0 + 0x70, &D_800E9C10);
+            mtxf_mul(&sp80, arg0 + 0x70, &gCameraRightX);
             temp_v0 = M2C_FIELD(arg0, void **, 8);
             var_s1_3 = M2C_FIELD(temp_v0, u16 *, 0) & 0x3FF;
             if (var_s1_3 > 0) {
@@ -6199,7 +6199,7 @@ block_64:
                 obj_spawn(var_a0 | 0x4B9, 0xAU, (s16 *) &sp30, 3.0f, &sp40, 0);
             }
             if (M2C_FIELD(arg0, s32 *, 0x18) != 0) {
-                mtxf_mul(&sp80, arg0 + 0x70, &D_800E9C10);
+                mtxf_mul(&sp80, arg0 + 0x70, &gCameraRightX);
                 temp_v0_3 = M2C_FIELD(arg0, void **, 8);
                 var_s1_4 = M2C_FIELD(temp_v0_3, u16 *, 0) & 0x3FF;
                 if (var_s1_4 > 0) {
@@ -6552,19 +6552,19 @@ void trigger_flag_check(void *arg0, M2C_UNK arg1, s32 arg2) {
     temp_a1 = arg2 & 0xFF;
     temp_v1 = temp_a1 == 0;
     if (!((temp_a3 >> 8) & 1 & temp_v1) && !((temp_a3 >> 0xA) & 1 & temp_v1)) {
-        *(&D_800A9D14 + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(temp_a1, arg1, D_800AF148, D_800AF154);
+        *(&gTriggerFlagFuncs + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(temp_a1, arg1, D_800AF148, D_800AF154);
     }
 }
 
 void trigger_flag_update(void *arg0, M2C_UNK arg1, s32 arg2) {
     if (M2C_FIELD(arg0, u16 *, 0xC8) & 0x100) {
-        *(&D_800A9D14 + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(arg2 & 0xFF, arg1, D_800AF148, D_800AF154);
+        *(&gTriggerFlagFuncs + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(arg2 & 0xFF, arg1, D_800AF148, D_800AF154);
     }
 }
 
 void trigger_flag_draw(void *arg0, M2C_UNK arg1, s32 arg2) {
     if (M2C_FIELD(arg0, u16 *, 0xC8) & 0x400) {
-        *(&D_800A9D14 + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(arg2 & 0xFF, arg1, D_800AF148, D_800AF154);
+        *(&gTriggerFlagFuncs + (*M2C_FIELD(arg0, u16 **, 0x1C) * 4))(arg2 & 0xFF, arg1, D_800AF148, D_800AF154);
     }
 }
 
@@ -6707,9 +6707,9 @@ block_44:
         M2C_FIELD(D_800AF154, s8 *, 0x5F4) = var_s1;
         M2C_FIELD(D_800AF154, s8 *, 0x5F5) = var_s4;
         M2C_FIELD(D_800AF154, s8 *, 0x5F6) = var_s2;
-        M2C_FIELD(D_800AF154, s8 *, 0x5F8) = (s8) (s32) (-D_800E9C18 * 127.0f);
-        M2C_FIELD(D_800AF154, s8 *, 0x5F9) = (s8) (s32) (-D_800E9C28 * 127.0f);
-        M2C_FIELD(D_800AF154, s8 *, 0x5FA) = (s8) (s32) (-D_800E9C38 * 127.0f);
+        M2C_FIELD(D_800AF154, s8 *, 0x5F8) = (s8) (s32) (-gCameraForwardX * 127.0f);
+        M2C_FIELD(D_800AF154, s8 *, 0x5F9) = (s8) (s32) (-gCameraForwardY * 127.0f);
+        M2C_FIELD(D_800AF154, s8 *, 0x5FA) = (s8) (s32) (-gCameraForwardZ * 127.0f);
     }
 }
 
@@ -6961,7 +6961,7 @@ void trigact_15_rumble_stop(void) {
 }
 
 void trigger_dispatch_action(void *arg0) {
-    *(&D_800A9EA0 + (M2C_FIELD(arg0, u16 *, 4) * 4))();
+    *(&gTriggerActionFuncs + (M2C_FIELD(arg0, u16 *, 4) * 4))();
 }
 
 void levobj_39_particle_emitter(void *arg0) {

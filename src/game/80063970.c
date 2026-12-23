@@ -105,9 +105,9 @@ extern u32 D_800A9D04;
 extern f32 D_800A9D08;
 extern f32 D_800A9D0C;
 extern f32 D_800A9D10;
-extern M2C_UNK D_800A9D14;
+extern M2C_UNK gTriggerFlagFuncs;
 extern s32 D_800A9E9C;
-extern M2C_UNK D_800A9EA0;
+extern M2C_UNK gTriggerActionFuncs;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
@@ -181,15 +181,15 @@ extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
 extern f32 gCameraNegZ;
-extern f32 D_800E9C10;
-extern f32 D_800E9C14;
-extern f32 D_800E9C18;
-extern f32 D_800E9C20;
-extern f32 D_800E9C24;
-extern f32 D_800E9C28;
-extern f32 D_800E9C30;
-extern f32 D_800E9C34;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraUpX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightY;
+extern f32 gCameraUpY;
+extern f32 gCameraForwardY;
+extern f32 gCameraRightZ;
+extern f32 gCameraUpZ;
+extern f32 gCameraForwardZ;
 extern s8 *D_800E9C90;
 extern f32 D_800E9CAC;
 extern f32 D_800E9CB4;
@@ -1644,7 +1644,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 u8 *n;
                 sfx_play_at(&gSfxPlayer, 0x17B, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 { register f32 a_ asm("$f0"); register f32 b_ asm("$f2"); register f32 c_ asm("$f4"); register f32 d_ asm("$f6");
-                a_ = gCameraNegX / 8.0f; b_ = gCameraNegZ / 8.0f; c_ = D_800E9C10 * 6.0f; d_ = D_800E9C30 * 6.0f;
+                a_ = gCameraNegX / 8.0f; b_ = gCameraNegZ / 8.0f; c_ = gCameraRightX * 6.0f; d_ = gCameraRightZ * 6.0f;
                 a_ = -a_; a_ = a_ + c_; b_ = -b_; b_ = b_ + d_; q[0] = a_; q[1] = *(f32 *)(pl + 0x34); q[2] = b_; }
                 n = L0SPAWN(0x0B6104FC, (*(u16 *)(L0D + 4) * 0x14) & 0xFFFC, q, 1.5f, 0, 0);
                 *(s16 *)(n + 0x5C) = 0;
@@ -2625,20 +2625,20 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         f[2] = D_800E9CAC * f[2] + k * D_800E9CC0;
     }
     ((void (*)(f32 *))vec3_normalize)(f);
-    D_800E9C18 = -f[0];
-    D_800E9C28 = -f[1];
-    D_800E9C38 = -f[2];
+    gCameraForwardX = -f[0];
+    gCameraForwardY = -f[1];
+    gCameraForwardZ = -f[2];
     s[1] = 0.0f;
     s[0] = f[2];
     s[2] = -f[0];
     ((void (*)(f32 *))vec3_normalize)(s);
-    D_800E9C10 = -s[0];
-    D_800E9C20 = -s[1];
-    D_800E9C30 = -s[2];
+    gCameraRightX = -s[0];
+    gCameraRightY = -s[1];
+    gCameraRightZ = -s[2];
     vec3_cross(u, s, f);
-    D_800E9C14 = -u[0];
-    D_800E9C24 = -u[1];
-    D_800E9C34 = -u[2];
+    gCameraUpX = -u[0];
+    gCameraUpY = -u[1];
+    gCameraUpZ = -u[2];
     if (L35D(8, u16) == 0) {
         q = &D_800C6300;
         D_800E9C90 = q;
@@ -2703,7 +2703,7 @@ void levobj_38_camera_mtx(u8 *o) {
     L38D *d;
     s32 n;
 
-    mtxf_mul(m, o + 0x70, &D_800E9C10);
+    mtxf_mul(m, o + 0x70, &gCameraRightX);
     s = (*(L38M **)(o + 8))->vtx;
     n = (*(L38M **)(o + 8))->n & 0x3FF;
     d = *(L38D **)(o + 0x18);
@@ -2995,9 +2995,9 @@ void levobj_3C_face_camera(u8 *o) {
     fwd[0] = *(f32 *)(o + 0x80);
     fwd[1] = *(f32 *)(o + 0x84);
     fwd[2] = *(f32 *)(o + 0x88);
-    cam[0] = D_800E9C18;
-    cam[1] = D_800E9C28;
-    cam[2] = D_800E9C38;
+    cam[0] = gCameraForwardX;
+    cam[1] = gCameraForwardY;
+    cam[2] = gCameraForwardZ;
     ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(side, fwd, cam);
     ((void (*)(f32 *))vec3_normalize)(side);
     ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(up, fwd, side);
@@ -3614,7 +3614,7 @@ void levobj_60_rotating_platform(u8 *o) {
     s32 n;
     u8 *c;
 
-    mtxf_mul(m, o + 0x70, &D_800E9C10);
+    mtxf_mul(m, o + 0x70, &gCameraRightX);
     s = (*(L38M **)(o + 8))->vtx;
     n = (*(L38M **)(o + 8))->n & 0x3FF;
     d = *(L38D **)(o + 0x18);
@@ -4021,24 +4021,24 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
     }
     }
     NRM(&dir.x);
-    dir.x = -D_800E9C18 + (dir.x + D_800E9C18) * s;
-    dir.y = -D_800E9C28 + (dir.y + D_800E9C28) * s;
-    dir.z = -D_800E9C38 + (dir.z + D_800E9C38) * s;
+    dir.x = -gCameraForwardX + (dir.x + gCameraForwardX) * s;
+    dir.y = -gCameraForwardY + (dir.y + gCameraForwardY) * s;
+    dir.z = -gCameraForwardZ + (dir.z + gCameraForwardZ) * s;
     NRM(&dir.x);
     {
     register f32 a asm("$f4"); register f32 bb asm("$f2"); register f32 cc asm("$f0");
     a = dir.x; bb = dir.y; cc = dir.z;
     a = -a; up.y = 0.0f; bb = -bb; up.x = cc; cc = -cc;
-    D_800E9C18 = a; D_800E9C28 = bb; D_800E9C38 = cc; up.z = a;
+    gCameraForwardX = a; gCameraForwardY = bb; gCameraForwardZ = cc; up.z = a;
     }
     NRM(&up.x);
-    D_800E9C10 = -up.x;
-    D_800E9C20 = -up.y;
-    D_800E9C30 = -up.z;
+    gCameraRightX = -up.x;
+    gCameraRightY = -up.y;
+    gCameraRightZ = -up.z;
     vec3_cross(&cr.x, &up.x, &dir.x);
-    D_800E9C14 = -cr.x;
-    D_800E9C24 = -cr.y;
-    D_800E9C34 = -cr.z;
+    gCameraUpX = -cr.x;
+    gCameraUpY = -cr.y;
+    gCameraUpZ = -cr.z;
     if (*(u16 *)(MPD + 8) == 0) {
         register f32 X asm("$f10"); register f32 Y asm("$f8"); register f32 Z asm("$f12");
         register f32 x asm("$f4"); register f32 y asm("$f2"); register f32 z asm("$f6");
@@ -4696,7 +4696,7 @@ typedef struct {
         L38V *s;                                                                                                       \
         L38D *d;                                                                                                       \
         s32 n;                                                                                                         \
-        mtxf_mul(m, (o) + 0x70, &D_800E9C10);                                                                          \
+        mtxf_mul(m, (o) + 0x70, &gCameraRightX);                                                                          \
         { L38M *h = *(L38M **)((o) + 8); register s32 r asm("$3") = h->n; asm("");                                              \
         d = *(L38D **)((o) + 0x18); asm("");                                                                           \
         s = h->vtx; asm("");                                                                                           \
@@ -4750,7 +4750,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             LRR_D(o)->st = 1;
             for (i = 0; i < ((*(L38M **)(o + 8))->n & 0x3FF); i++) {
                 ((void (*)(LrrV *, void *))spline_closest_point)(&tv, o + 0x70);
-                ((void (*)(LrrV *, void *))spline_closest_point)(&tv, &D_800E9C10);
+                ((void (*)(LrrV *, void *))spline_closest_point)(&tv, &gCameraRightX);
                 (*(L38D **)(o + 0x18))[i].s = tv.n[0] << 2;
                 (*(L38D **)(o + 0x18))[i].t = tv.n[1] << 2;
                 (*(L38D **)(o + 0x18))[i].r = 0xFF;
@@ -5152,18 +5152,18 @@ void trigger_flag_check(TrigObj *o, s32 a1, u8 a2) {
     if ((o->flags & 0x400) && !a2) {
         return;
     }
-    ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+    ((void (**)(TrigObj *, u8, s32, void *, void *))&gTriggerFlagFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
 }
 
 void trigger_flag_update(TrigObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x100) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&gTriggerFlagFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
 void trigger_flag_draw(TrigObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x400) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&gTriggerFlagFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
@@ -5287,9 +5287,9 @@ void trigact_07_camera_shake(void *arg0) {
         TA7_L(0x5F4) = r;
         TA7_L(0x5F5) = g;
         TA7_L(0x5F6) = b;
-        TA7_L(0x5F8) = (s32)(-D_800E9C18 * 127.0f);
-        TA7_L(0x5F9) = (s32)(-D_800E9C28 * 127.0f);
-        TA7_L(0x5FA) = (s32)(-D_800E9C38 * 127.0f);
+        TA7_L(0x5F8) = (s32)(-gCameraForwardX * 127.0f);
+        TA7_L(0x5F9) = (s32)(-gCameraForwardY * 127.0f);
+        TA7_L(0x5FA) = (s32)(-gCameraForwardZ * 127.0f);
     }
 }}
 
@@ -5504,7 +5504,7 @@ typedef struct {
     u16 action;
 } TrigAct;
 void trigger_dispatch_action(TrigAct *t) {
-    ((void (**)(TrigAct *))&D_800A9EA0)[t->action](t);
+    ((void (**)(TrigAct *))&gTriggerActionFuncs)[t->action](t);
 }
 
 void levobj_13_nop(void) {

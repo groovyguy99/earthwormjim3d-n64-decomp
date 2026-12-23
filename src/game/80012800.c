@@ -178,7 +178,7 @@ s32 obj_hit_handler(f32 **, s16, s16, s32);
 void enemy_death();
 u8 flyer_ai_update(u8 **, s32, u8 *, s32, u8, u8);
 extern M2C_UNK D_650A60;
-extern u32 D_800A6830;
+extern u32 gHeapLoadPeak;
 extern u8 D_800A6B60;
 extern M2C_UNK D_800A6B64;
 extern M2C_UNK D_800A6B9C;
@@ -206,7 +206,7 @@ extern u8 D_800A6E21;
 extern u16 D_800A6E22;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern void *gPlayer;
 extern f32 **gCurLevel;
 extern M2C_UNK gIdentityMatrix;
@@ -238,7 +238,7 @@ extern M2C_UNK D_800BCDF3;
 extern M2C_UNK D_800BCDF5;
 extern M2C_UNK D_800BCDF7;
 extern M2C_UNK D_800BCDF8;
-extern M2C_UNK D_800BCDFC;
+extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
 extern u8 D_800BCF89;
@@ -266,9 +266,9 @@ extern s32 D_800E0534;
 extern M2C_UNK gPiDmaQueue;
 extern s16 D_800E96E0;
 extern M2C_UNK gCameraMatrix;
-extern f32 D_800E9C18;
-extern f32 D_800E9C28;
-extern f32 D_800E9C38;
+extern f32 gCameraForwardX;
+extern f32 gCameraForwardY;
+extern f32 gCameraForwardZ;
 extern f32 D_800E9CAC;
 extern M2C_UNK D_E9AC8;
 
@@ -350,8 +350,8 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         if (end > lim) {
             debug_printf(LSD_WARN);
         }
-        if (D_800A6830 < end) {
-            D_800A6830 = end;
+        if (gHeapLoadPeak < end) {
+            gHeapLoadPeak = end;
         }
         osInvalDCache(src1, len);
         osPiStartDma(&gPiDmaIoMesg, 0, 0, rom, src1, len, &gPiDmaQueue);
@@ -382,8 +382,8 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
             debug_printf(LSD_WARN);
         }
         end = (u32)(src1 + len) - 0x80000000;
-        if (D_800A6830 < end) {
-            D_800A6830 = end;
+        if (gHeapLoadPeak < end) {
+            gHeapLoadPeak = end;
         }
         osInvalDCache(src2, len);
         osPiStartDma(&gPiDmaIoMesg, 0, 0, rom, src2, len, &gPiDmaQueue);
@@ -433,8 +433,8 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     if (lm < end) {
         debug_printf(LSD_WARN);
     } }
-    if (D_800A6830 < end) {
-        D_800A6830 = end;
+    if (gHeapLoadPeak < end) {
+        gHeapLoadPeak = end;
     }
     osInvalDCache(buf, len);
     { register void *a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register u32 a3 asm("$7");
@@ -551,7 +551,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   }
   a = &asdl_anims[gPlayerStateAnims[state].anim];
   n = a->nverts;
-  rom = (((*((s32 *) (((u8 *) (&D_800BCDFC)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&D_650A60));
+  rom = (((*((s32 *) (((u8 *) (&gPlayerStateFrameOffsets)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&D_650A60));
   D_800C5B80 = a;
   odd = 0;
   if (rom & 1)
@@ -679,7 +679,7 @@ void sky_setup(SkyV *v, u16 id) {
 }
 
 void hud_set_viewport(void) {
-    if (D_800AF146 == 0) {
+    if (gHiRes == 0) {
         D_800A6DC0 = &D_800A6BD4;
         D_800A6DC8 = &D_800A6C0C;
         D_800A6DA0 = &D_800A6B64;
@@ -714,7 +714,7 @@ void backdrop_draw_tile(GfxW **gp, u8 *tex, s32 x, s32 y, u8 copy) {
     s32 th;
 
 
-    if (D_800AF146 != 0) {
+    if (gHiRes != 0) {
         dsdx = 0x200;
         dtdy = -0x200;
         sh = 3;
@@ -979,9 +979,9 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
         }
         return 0;
     }
-    y = -D_800E9C28 * 400.0f + ((s16)*(u16 *)((u8 *)bdl_cur + 8) >> 1) - 60.0f;
-    x = D_800E9C18;
-    z = D_800E9C38;
+    y = -gCameraForwardY * 400.0f + ((s16)*(u16 *)((u8 *)bdl_cur + 8) >> 1) - 60.0f;
+    x = gCameraForwardX;
+    z = gCameraForwardZ;
     if (x < 0.0f) {
         negx = 1;
         x = -x;

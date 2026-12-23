@@ -16,7 +16,7 @@ typedef struct {
 extern s16 gLevelExitTimer;
 extern s16 gDeathTimer;
 extern u8 gDeathFlag;
-extern f32 D_800D3C14;
+extern f32 gMusicVolumeOverride;
 void level_start(void);
 void player_reset_lives(void *);
 extern s8 gLevelExitKind;
@@ -33,7 +33,7 @@ extern f32 gMusicMix;
 extern f32 gMusicFadeIn;
 extern f32 D_800D3BF4;
 extern f32 gMusicVolume;
-extern f32 D_800D3C0C;
+extern f32 gMusicOutVolume;
 extern s8 D_800D3C10;
 extern s32 gStreamHandle;
 
@@ -950,9 +950,9 @@ inline s32 menu_apply_music_volume(s32 arg0, s32 arg1, f32 *arg2) {
     temp_fv0 = *arg2;
     D_800D3C10 = 0;
     gMusicVolume = temp_fv0;
-    D_800D3C0C = temp_fv0;
+    gMusicOutVolume = temp_fv0;
     music_update();
-    snd_set_volume(gStreamHandle, (s32)(D_800D3C0C * 127.0f));
+    snd_set_volume(gStreamHandle, (s32)(gMusicOutVolume * 127.0f));
     return arg0;
 }
 
@@ -963,7 +963,7 @@ inline s32 menu_apply_sfx_volume(s32 arg0, s32 arg1, s32 *arg2) {
 }
 
 s32 menu_set_music_volume(s32 a) {
-    D_800D3C14 = a * 0.01f;
+    gMusicVolumeOverride = a * 0.01f;
     return a;
 }
 

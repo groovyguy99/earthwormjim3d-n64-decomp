@@ -66,7 +66,7 @@ void bsp_traverse_front(u8, u16, u16, u16 *);
 void bsp_traverse_back(u8, u16, u16, u32 *);
 extern void *gPlayer;
 extern s32 gCurLevel;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD308;
 typedef struct {
     u16 ids[0x30];

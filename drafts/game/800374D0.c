@@ -5,17 +5,17 @@ u16 bitwriter_init(s16 **, M2C_UNK);                 /* extern */
 s32 osEepromRead(M2C_UNK *, s32, s16 *);           /* extern */
 M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *);       /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
-extern s16 D_800C6180;
-extern u8 D_800C6181;
-extern u8 D_800C6182;
-extern M2C_UNK D_800C6184;
+extern s16 gSaveData;
+extern u8 gSaveBank;
+extern u8 gSaveValid;
+extern M2C_UNK gSaveTimes;
 extern u16 D_800C61DC;
 extern u16 D_800C61DE;
 extern M2C_UNK gSaveMarbles;
 extern M2C_UNK gSaveUdders;
 extern M2C_UNK gSaveLevelDone;
 extern M2C_UNK gSaveFlags;
-extern M2C_UNK D_800C62AA;
+extern M2C_UNK gSaveLevelVisited;
 extern u8 D_800C62C0;
 extern M2C_UNK D_800D40F4;
 
@@ -35,14 +35,14 @@ void save_load(s16 arg0) {
     s32 var_s1_7;
     u16 *var_s0_2;
 
-    memset(&D_800C6180, 0, 0x144);
-    D_800C6180 = arg0;
+    memset(&gSaveData, 0, 0x144);
+    gSaveData = arg0;
     var_s0 = &sp20;
     memset(var_s0, 1, 0x80);
     var_s1 = 0;
 loop_1:
     var_s1 += 1;
-    if (osEepromRead(&D_800D40F4, ((D_800C6181 * 0x10) + var_s1) & 0xFF, var_s0) == 0) {
+    if (osEepromRead(&D_800D40F4, ((gSaveBank * 0x10) + var_s1) & 0xFF, var_s0) == 0) {
         var_s0 += 8;
         if (var_s1 >= 0x10) {
             sp10 = &sp20;
@@ -66,7 +66,7 @@ loop_1:
                 } while (var_s1_3 < 0x16);
                 var_s1_4 = 0;
                 do {
-                    *(&D_800C62AA + var_s1_4) = bitwriter_init(&sp10, 1);
+                    *(&gSaveLevelVisited + var_s1_4) = bitwriter_init(&sp10, 1);
                     var_s1_4 += 1;
                 } while (var_s1_4 < 0x16);
                 var_s1_5 = 0;
@@ -90,7 +90,7 @@ loop_1:
                     M2C_FIELD(&D_800C62C0, s16 *, -0x140) = arg0;
                     return;
                 }
-                D_800C6182 = 1;
+                gSaveValid = 1;
             }
         } else {
             goto loop_1;
@@ -121,15 +121,15 @@ void save_write(void) {
     u8 temp_a1_5;
     u8 temp_a1_6;
 
-    if (D_800C6180 != -1) {
+    if (gSaveData != -1) {
         memset(&sp20, 0, 0x80);
         var_s1 = 0;
-        var_s2 = &D_800C6180 + 4;
+        var_s2 = &gSaveData + 4;
         sp10 = &sp20;
         sp14 = 0x400;
         sp18 = 0;
         sp16 = 0;
-        bitwriter_put(&sp10, D_800C6182, 1);
+        bitwriter_put(&sp10, gSaveValid, 1);
         bitwriter_put(&sp10, (u8) D_800C61DE, 8);
         bitwriter_put(&sp10, (u8) D_800C61DC, 4);
         do {
@@ -146,7 +146,7 @@ void save_write(void) {
         } while (var_s1_2 < 0x16);
         var_s1_3 = 0;
         do {
-            temp_a1_3 = *(&D_800C62AA + var_s1_3);
+            temp_a1_3 = *(&gSaveLevelVisited + var_s1_3);
             var_s1_3 += 1;
             bitwriter_put(&sp10, temp_a1_3, 1);
         } while (var_s1_3 < 0x16);
@@ -175,7 +175,7 @@ void save_write(void) {
         do {
             temp_a2 = var_s0;
             var_s0 += 8;
-            osEepromWrite(&D_800D40F4, ((D_800C6181 * 0x10) + var_s1_7) & 0xFF, temp_a2);
+            osEepromWrite(&D_800D40F4, ((gSaveBank * 0x10) + var_s1_7) & 0xFF, temp_a2);
             var_s1_7 += 1;
         } while (var_s1_7 < 0x10);
     }
@@ -193,12 +193,12 @@ u8 save_get(u32 arg0, s32 arg1) {
 
     var_a2 = 0;
     var_a3 = 0;
-    if ((D_800C6182 != 0) && (D_800C6180 != -1)) {
+    if ((gSaveValid != 0) && (gSaveData != -1)) {
         switch (arg0) {
         case 0:
             return *(&gSaveUdders + (arg1 & 0xFFFF));
         case 10:
-            return *(&D_800C62AA + (arg1 & 0xFFFF));
+            return *(&gSaveLevelVisited + (arg1 & 0xFFFF));
         case 12:
             return D_800C62C0;
         case 1:
@@ -234,14 +234,14 @@ u8 save_get(u32 arg0, s32 arg1) {
             var_a0 = 0 & 0xFFFF;
             do {
                 if (*(&gSaveLevelDone + var_a0) != 0) {
-                    var_a3 += *((var_a0 * 4) + &D_800C6184);
+                    var_a3 += *((var_a0 * 4) + &gSaveTimes);
                 }
                 var_v1_3 += 1;
                 var_a0 = var_v1_3 & 0xFFFF;
             } while ((u32) (var_v1_3 & 0xFFFF) < 0x16U);
             return var_a3;
         case 6:
-            return (u8) *(&D_800C6184 + ((arg1 & 0xFFFF) * 4));
+            return (u8) *(&gSaveTimes + ((arg1 & 0xFFFF) * 4));
         case 11:
             return 1U;
         }
@@ -254,7 +254,7 @@ u8 save_get(u32 arg0, s32 arg1) {
 void save_set(u32 arg0, s32 arg1, s8 arg2) {
     u16 temp_s0;
 
-    if (!((D_800C6182 == 0) & (arg0 != 0xB)) && (D_800C6180 != -1)) {
+    if (!((gSaveValid == 0) & (arg0 != 0xB)) && (gSaveData != -1)) {
         switch (arg0) {
         case 1:
             *(&gSaveLevelDone + (arg1 & 0xFFFF)) = arg2;
@@ -263,7 +263,7 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
             D_800C62C0 = arg2 != 0;
             return;
         case 10:
-            *(&D_800C62AA + (arg1 & 0xFFFF)) = arg2;
+            *(&gSaveLevelVisited + (arg1 & 0xFFFF)) = arg2;
             return;
         case 0:
             *(&gSaveUdders + (arg1 & 0xFFFF)) = arg2;
@@ -275,7 +275,7 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
             *(&gSaveFlags + (arg1 & 0xFFFF)) = arg2;
             return;
         case 6:
-            *(&D_800C6184 + ((arg1 & 0xFFFF) * 4)) = (s32) arg2;
+            *(&gSaveTimes + ((arg1 & 0xFFFF) * 4)) = (s32) arg2;
             return;
         case 8:
             D_800C61DC = (u16) arg2;
@@ -284,14 +284,14 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
             D_800C61DE = (u16) arg2;
             return;
         case 11:
-            temp_s0 = (u16) D_800C6180;
+            temp_s0 = (u16) gSaveData;
             if (arg2 == 0) {
-                memset(&D_800C6180, 0, 0x144);
-            } else if (D_800C6182 == 0) {
-                memset(&D_800C6180, 0, 0x144);
-                D_800C6182 = 1;
+                memset(&gSaveData, 0, 0x144);
+            } else if (gSaveValid == 0) {
+                memset(&gSaveData, 0, 0x144);
+                gSaveValid = 1;
             }
-            D_800C6180 = (s16) temp_s0;
+            gSaveData = (s16) temp_s0;
             break;
         }
     } else {
@@ -300,5 +300,5 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
 }
 
 void save_disable(void) {
-    D_800C6180 = -1;
+    gSaveData = -1;
 }

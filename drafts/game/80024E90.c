@@ -25,7 +25,7 @@ extern s32 D_800A6F10;
 extern void *D_800AF154;
 extern f32 D_800AF164;
 extern M2C_UNK D_800AF1C0;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD2D2;
 extern M2C_UNK D_800BD2D4;
 extern M2C_UNK D_800BD2D8;
@@ -39,7 +39,7 @@ extern s8 gCheatAmmo;
 extern s8 gCheatGuns;
 extern s8 gCheatHealth;
 extern s8 gCheatLives;
-extern s8 D_800E0230;
+extern s8 gCheatInvincible;
 extern s8 D_800E0231;
 extern s8 gCheatBrainCutscene;
 extern M2C_UNK D_800E0540;
@@ -499,7 +499,7 @@ s32 char_anim_update_bones(void *arg0) {
         temp_a2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120);
         var_a0 = temp_a2 * 2;
         var_a1 = 0;
-        if ((s32) *(&D_800BD2D0 + (temp_a2 * 0x60)) > 0) {
+        if ((s32) *(&gCharShadowTable + (temp_a2 * 0x60)) > 0) {
             do {
                 temp_a0 = (var_a0 + temp_a2) << 5;
                 temp_v1 = var_a1 * 0x10;
@@ -550,7 +550,7 @@ s32 char_anim_update_bones(void *arg0) {
                 }
                 var_a0 = temp_a2 * 2;
                 var_a1 += 1;
-            } while (var_a1 < (s32) *(&D_800BD2D0 + (temp_a2 * 0x60)));
+            } while (var_a1 < (s32) *(&gCharShadowTable + (temp_a2 * 0x60)));
         }
         var_ft0 = sp10 - sp20;
         temp_fv1_2 = sp18 - sp28;
@@ -951,7 +951,7 @@ void cheats_enable_all(void) {
     gCheatGuns = 1;
     gCheatHealth = 1;
     gCheatLives = 1;
-    D_800E0230 = 1;
+    gCheatInvincible = 1;
     D_800E0231 = 1;
 }
 
@@ -960,7 +960,7 @@ void cheats_disable_all(void) {
     gCheatGuns = 0;
     gCheatHealth = 0;
     gCheatLives = 0;
-    D_800E0230 = 0;
+    gCheatInvincible = 0;
     D_800E0231 = 0;
     gCheatBrainCutscene = 0;
 }

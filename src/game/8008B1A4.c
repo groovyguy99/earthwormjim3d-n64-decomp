@@ -225,8 +225,8 @@ extern s32 osTvType;
 extern void *gCurLevel;
 extern u32 gHeapEnd;
 extern s32 gActiveHeap;
-extern s32 D_800AF208;
-extern u8 D_800AF20C;
+extern s32 gHeapReserved;
+extern u8 gHeapReserveEnabled;
 extern u8 gHeapLocked;
 extern void *D_800AF210[];
 extern s32 D_800AF2EC;
@@ -234,8 +234,8 @@ extern M2C_UNK D_800B6E50;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
 extern M2C_UNK str_out_of_memory_on_heap;
-extern u32 D_800CB180;
-extern u32 D_800CB184;
+extern u32 gHeapSavedLow;
+extern u32 gHeapSavedHigh;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
@@ -255,16 +255,16 @@ extern void *D_800CB1DC;
 extern M2C_UNK (*gSndCallback)(s32, u8);
 extern s32 gSndCmdRead;
 extern s32 gSndCmdWrite;
-extern s32 D_800CB1EC;
-extern s32 *D_800CB1F0;
-extern u32 D_800D27A4;
-extern u32 D_800D4180;
-extern s32 D_800D4184;
+extern s32 gSndCmdBufSize;
+extern s32 *gSndCmdBuf;
+extern u32 gHeapMark;
+extern u32 gHeapSnapshot;
+extern s32 gHeapSnapshotHigh;
 extern s32 D_800D8F78;
 extern u32 gHeapTops;
 extern u32 gHeapTopHigh;
 extern u32 gHeapPeak;
-extern u32 D_800E052C;
+extern u32 gHeapPeakHigh;
 extern s32 D_800E1AA4;
 extern M2C_UNK gSynth;
 extern M2C_UNK gHeapBase;
@@ -935,8 +935,8 @@ void snd_cmdq_init(s32 arg0) {
     } else if (var_s0 >= 0x401) {
         var_s0 = 0x400;
     }
-    D_800CB1F0 = amMalloc(var_s0 * 8);
-    D_800CB1EC = var_s0;
+    gSndCmdBuf = amMalloc(var_s0 * 8);
+    gSndCmdBufSize = var_s0;
     gSndCmdWrite = 0;
     gSndCmdRead = 0;
 }
@@ -961,11 +961,11 @@ void snd_cmd_process(void *arg0) {
 s32 snd_cmdq_push(s8 *arg0) {
     s32 next;
 
-    next = (gSndCmdWrite + 1) % D_800CB1EC;
+    next = (gSndCmdWrite + 1) % gSndCmdBufSize;
     if (next == gSndCmdRead) {
         return 0;
     }
-    memmove((u8 *)D_800CB1F0 + gSndCmdWrite * 8, arg0, 8);
+    memmove((u8 *)gSndCmdBuf + gSndCmdWrite * 8, arg0, 8);
     gSndCmdWrite = next;
     return 1;
 }
@@ -977,8 +977,8 @@ s32 snd_update(void) {
     s32 i;
     f32 p;
     while (gSndCmdRead != gSndCmdWrite) {
-        snd_cmd_process((u8 *)D_800CB1F0 + gSndCmdRead * 8);
-        if (++gSndCmdRead == D_800CB1EC) {
+        snd_cmd_process((u8 *)gSndCmdBuf + gSndCmdRead * 8);
+        if (++gSndCmdRead == gSndCmdBufSize) {
             gSndCmdRead = 0;
         }
     }

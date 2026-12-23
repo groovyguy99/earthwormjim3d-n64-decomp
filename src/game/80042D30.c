@@ -76,9 +76,9 @@ s32 font_draw_string(void **arg0, void *arg1); /* static */
 void font_draw_glyph(Gfx **, u8, s32, s32, f32);
 
 void text_draw(Gfx **, f32, f32, s32, s32, s8 *, ...);
-extern u16 D_800A6E42;
-extern u16 D_800A6F02;
-extern u16 D_800A6F04;
+extern u16 gDebugCollisionCount;
+extern u16 gDebugObjCount;
+extern u16 gDebugPolyCount;
 extern u8 D_800A8591;
 extern u8 D_800A8592;
 extern s32 D_800A8594;
@@ -90,7 +90,7 @@ extern u8 D_800A87A0;
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern u8 D_800AF141;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern f32 *gPlayer;
 extern void *gCurLevel;
 extern u8 gShowFps;
@@ -99,20 +99,20 @@ extern u8 gShowHeap;
 extern f32 gTimeScale;
 extern M2C_UNK D_800C2090;
 extern M2C_UNK gSfxPlayer;
-extern u16 D_800D3C4C;
+extern u16 gDebugHeldLoops;
 extern M2C_UNK gControllerState;
-extern u16 D_800D6EA0;
+extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
 extern s32 gMenuMode;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9C8E;
-extern M2C_UNK D_800DFAEC;
+extern M2C_UNK gFpsText;
 extern s32 gHeapTops;
 extern s32 gHeapTopHigh;
 extern u8 gLevelExitKind;
-extern M2C_UNK D_800E0400;
+extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
-extern u8 D_800E0D70;
+extern u8 gNoController;
 extern M2C_UNK D_800E7478;
 extern s32 D_800E747C;
 extern s16 D_800E7480;
@@ -298,8 +298,8 @@ extern u8 D_800E97A0;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegZ;
-extern f32 D_800E9C18;
-extern f32 D_800E9C38;
+extern f32 gCameraForwardX;
+extern f32 gCameraForwardZ;
 extern s32 D_800E9D3C;
 extern s32 D_800E9FE0;
 
@@ -1644,8 +1644,8 @@ inline void hud_draw_counter(void *g, u8 *w, f32 t) {
         x = x / len * 16.0f;
         z = z / len * 16.0f;
     }
-    cx = D_800E9C18;
-    cz = D_800E9C38;
+    cx = gCameraForwardX;
+    cz = gCameraForwardZ;
     len = __builtin_fsqrt(cx * cx + cz * cz);
     cz /= len;
     cx /= len;
@@ -1808,7 +1808,7 @@ void hud_draw_icon(Gfx **gp, s32 x, s32 y, u16 id, u8 alpha) {
     u8 *t;
     s32 x4, y4, x2, y2;
 
-    if (D_800AF146 != 0) {
+    if (gHiRes != 0) {
         ((void (*)(Gfx **, s32, s32, s32, f32, s32))hud_draw_sprite)(gp, x, y, id, 1.0f, -1);
         return;
     }
@@ -1967,7 +1967,7 @@ void hud_draw_sprite(Gfx **gp, s32 x, s32 y, s32 id_, f32 scale, s32 frame) {
         y4 = y * 4;
         x2 = x4 + (u16)(u32)((f32)(((s16)fr == -1 ? a[8] : a[9]) * 2) * scale) * 4;
         y2 = y4 + (u16)(u32)((f32)((a[9] << 1)) * scale) * 4;
-        if (D_800AF146 != 0) {
+        if (gHiRes != 0) {
             x4 *= 2;
             y4 *= 2;
             x2 *= 2;
@@ -2191,7 +2191,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     r = ((u8 *)gPlayer)[0x32A];
     if (r != 1) {
         if (*(s32 *)(st + 0x10F0) == 6) {
-            if (D_800E0D70 == 0) {
+            if (gNoController == 0) {
                 text_draw(gp, 0.8f, 1.0f, 0x80A0, 0xBE, "press start");
             }
             if (*(u16 *)(st + 0x10F6) < 300) {
@@ -2240,26 +2240,26 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     hud_draw(gp, (HudLerpS *)st, (u8 *)pl);
     dialog_draw(gp);
     if (gShowFps != 0) {
-        text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &D_800DFAEC);
+        text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &gFpsText);
     }
     if (gShowCoords != 0) {
-        sprintf(&D_800E0400, "%d.%d.%d \n", (s32)(gPlayer[0xC] + 0.5f), (s32)(gPlayer[0xD] + 0.5f),
+        sprintf(&gCoordsText, "%d.%d.%d \n", (s32)(gPlayer[0xC] + 0.5f), (s32)(gPlayer[0xD] + 0.5f),
                 (s32)(gPlayer[0xE] + 0.5f));
-        text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &D_800E0400);
+        text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &gCoordsText);
     }
     if (gShowHeap != 0) {
         u32 n = (u32)(gHeapTopHigh - gHeapTops) >> 10;
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x73, "%d of %d", n, 0x93D);
-        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", D_800D6EA0);
-        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", D_800A6F02);
-        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", D_800A6F04);
-        text_draw(gp, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", D_800A6E42);
-        text_draw(gp, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", D_800D3C4C);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", gDebugSfxCount);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", gDebugObjCount);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", gDebugPolyCount);
+        text_draw(gp, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", gDebugCollisionCount);
+        text_draw(gp, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", gDebugHeldLoops);
         text_draw(gp, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", sfx_get_listener());
     }
-    D_800A6E42 = 0;
+    gDebugCollisionCount = 0;
     if (((u8 *)gPlayer)[0x32A] != 1 && !(dialog_is_open() & 0xFF)) {
-        t = D_800E0D70;
+        t = gNoController;
         v = ((D_800E9FE0 * 2) & 0x1F) - 0xF;
         if (v < 0) {
             v = -v;
@@ -2532,7 +2532,7 @@ void font_draw_glyph(Gfx **gp, u8 ch, s32 x, s32 y, f32 scale) {
     register s32 uls asm("$9"); s32 ult; register s32 lrs asm("$5"); s32 lrt;
 
     i = x;
-    if (D_800AF146 != 0 && D_800A87A0 == 0) {
+    if (gHiRes != 0 && D_800A87A0 == 0) {
         {
         register Gfx **a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 one asm("$2"); register f32 ss asm("$f0");
         a0 = gp; asm(""); one = 1; asm(""); a1 = ch; asm(""); ss = scale + scale; asm(""); a2 = i << 1; asm(""); a3 = y * 2; asm("");

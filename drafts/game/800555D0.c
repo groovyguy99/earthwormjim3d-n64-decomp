@@ -68,13 +68,13 @@ extern s32 D_80000300;
 extern M2C_UNK D_800A6F98;
 extern M2C_UNK D_800A6FC0;
 extern u8 D_800A87E0;
-extern f32 D_800A87E4;
+extern f32 gSkyBlend;
 extern u16 D_800A87E8;
 extern u16 D_800A87EA;
 extern s16 D_800A87EC;
 extern M2C_UNK D_800A87F0;
 extern M2C_UNK D_800A88F0;
-extern f32 D_800A89F0;
+extern f32 gSkyTimer;
 extern M2C_UNK D_800A8A00;
 extern M2C_UNK D_800A8A04;
 extern M2C_UNK D_800A8A0C;
@@ -103,7 +103,7 @@ extern M2C_UNK D_800A8A60;
 extern M2C_UNK D_800A8A64;
 extern s32 D_800A93C0;
 extern s32 D_800A93C4;
-extern f32 D_800A93D0;
+extern f32 gLevelTracks;
 extern f32 D_800A93D8;
 extern f32 D_800A93DC;
 extern f32 D_800A93E0;
@@ -112,9 +112,9 @@ extern f32 D_800A940C;
 extern f32 D_800A9410;
 extern s32 D_800A9CB8;
 extern s16 D_800A9CBC;
-extern s8 D_800A9CBD;
-extern u8 D_800A9CBE;
-extern M2C_UNK D_800A9F14;
+extern s8 gCurTrack;
+extern u8 gStreamPlaying;
+extern M2C_UNK gSfxTable;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern u8 gVideoGamma;
@@ -138,10 +138,10 @@ extern f32 D_800D3BFC;
 extern f32 D_800D3C00;
 extern f32 D_800D3C04;
 extern f32 D_800D3C08;
-extern f32 D_800D3C0C;
+extern f32 gMusicOutVolume;
 extern u8 D_800D3C10;
-extern s8 D_800D3C11;
-extern f32 D_800D3C14;
+extern s8 gNextTrack;
+extern f32 gMusicVolumeOverride;
 extern s8 gSfxEnabled;
 extern u8 gMusicEnabled;
 extern s32 D_800D3C20;
@@ -1946,18 +1946,18 @@ void sky_draw(void) {
     void *temp_t0;
     void *temp_v0_4;
 
-    temp_fv1 = D_800A89F0 + D_800AF164;
-    D_800A89F0 = temp_fv1;
+    temp_fv1 = gSkyTimer + D_800AF164;
+    gSkyTimer = temp_fv1;
     if (!(temp_fv1 < 1.0f)) {
-        D_800A89F0 = temp_fv1 - 1.0f;
+        gSkyTimer = temp_fv1 - 1.0f;
         if ((f64) D_800A87E8 > 96.0) {
-            var_fv0 = D_800A87E4 - 0.01f;
+            var_fv0 = gSkyBlend - 0.01f;
             goto block_5;
         }
-        if (D_800A87E4 < 1.0f) {
-            var_fv0 = D_800A87E4 + 0.01f;
+        if (gSkyBlend < 1.0f) {
+            var_fv0 = gSkyBlend + 0.01f;
 block_5:
-            D_800A87E4 = var_fv0;
+            gSkyBlend = var_fv0;
         }
         var_s2 = 0;
         if ((s32) D_800A87E8 > 0) {
@@ -2059,7 +2059,7 @@ block_5:
             do {
                 temp_a0_4 = var_s1;
                 var_s1 += 0x14;
-                sky_draw_layer(temp_a0_4, *(&D_800DFDF0 + var_s0), *(&D_800DFDF1 + var_s0), *(&D_800DFDF2 + var_s0), (u8) (s32) *(&D_800DFDF3 + var_s0), *(&D_800DFDF4 + var_s0) * D_800A87E4);
+                sky_draw_layer(temp_a0_4, *(&D_800DFDF0 + var_s0), *(&D_800DFDF1 + var_s0), *(&D_800DFDF2 + var_s0), (u8) (s32) *(&D_800DFDF3 + var_s0), *(&D_800DFDF4 + var_s0) * gSkyBlend);
                 var_s2_2 += 1;
                 var_s0 += 0x14;
             } while (var_s2_2 < (s32) D_800A87EA);
@@ -4620,18 +4620,18 @@ void music_play_level(s16 arg0) {
     if (gMusicEnabled != 0) {
         D_800A9CBC = arg0;
         music_stream_play();
-        music_set_track((&D_800A93D0)[arg0]);
+        music_set_track((&gLevelTracks)[arg0]);
     }
 }
 
 void music_stop_sfx(void) {
     snd_stop_sfx(D_800A9CB8, 0);
     snd_stop_channel(3, 0x19);
-    D_800A9CBE = 0;
+    gStreamPlaying = 0;
 }
 
 void music_stop(void) {
-    D_800A9CBE = 0;
+    gStreamPlaying = 0;
     snd_stop_sfx(D_800A9CB8, 0);
 }
 
@@ -4639,7 +4639,7 @@ void music_start_level(u32 arg0) {
     f32 var_fa0;
 
     if (gMusicEnabled != 0) {
-        D_800A9CBE = 0;
+        gStreamPlaying = 0;
         snd_stop_sfx(D_800A9CB8, 0);
         switch (arg0) {
         case 6:
@@ -4655,7 +4655,7 @@ block_18:
             if (gMusicEnabled != 0) {
                 D_800A9CBC = 0;
                 music_stream_play(0);
-                var_fa0 = D_800A93D0;
+                var_fa0 = gLevelTracks;
                 goto block_18;
             }
             break;
@@ -4777,7 +4777,7 @@ void music_set_track(f32 arg0) {
 }
 
 f32 music_get_tempo(void) {
-    return D_800D3C0C;
+    return gMusicOutVolume;
 }
 
 void music_update(void) {
@@ -4804,7 +4804,7 @@ void music_update(void) {
     }
     var_fv0 = D_800D3BF4 * D_800D3BF8 * D_800D3BFC * D_800D3C00;
     var_condition_bit = var_fv0 < 1.0f;
-    D_800D3C0C = var_fv0;
+    gMusicOutVolume = var_fv0;
     if (var_fv0 < 1.0f) {
         if (!(var_fv0 > 0.0f)) {
             var_fv0 = 0.0f;
@@ -4818,7 +4818,7 @@ block_8:
             var_fv0 = 1.0f;
         }
     }
-    D_800D3C0C = var_fv0;
+    gMusicOutVolume = var_fv0;
     if (((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) && (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0x15)) || (dialog_is_open(&D_800D3C10) != 0)) {
         var_fv1 = 0.0f;
         var_fv0_2 = D_800D3BEC * 0.99f;
@@ -4830,21 +4830,21 @@ block_8:
         D_800D3BF0 = var_fv1;
         D_800D3C10 = 0xA;
     }
-    if (D_800D3C14 != 0.0f) {
-        D_800D3C0C = D_800D3C14;
+    if (gMusicVolumeOverride != 0.0f) {
+        gMusicOutVolume = gMusicVolumeOverride;
     }
-    if ((D_800D3BEC != 1.0f) && (D_800D3C0C > 0.4f)) {
-        D_800D3C0C = ((D_800D3C0C - 0.4f) * D_800D3BEC) + 0.4f;
+    if ((D_800D3BEC != 1.0f) && (gMusicOutVolume > 0.4f)) {
+        gMusicOutVolume = ((gMusicOutVolume - 0.4f) * D_800D3BEC) + 0.4f;
     }
-    if (D_800A9CBE != 0) {
-        snd_set_volume(D_800A9CB8, (s32) (D_800D3C0C * 127.0f));
+    if (gStreamPlaying != 0) {
+        snd_set_volume(D_800A9CB8, (s32) (gMusicOutVolume * 127.0f));
     }
 }
 
 void music_reset(void) {
     D_800D3C10 = 0;
-    D_800D3C14 = 0.0f;
-    D_800D3C11 = -1;
+    gMusicVolumeOverride = 0.0f;
+    gNextTrack = -1;
     D_800D3BF4 = 1.0f;
     D_800D3BF8 = 1.0f;
     D_800D3BFC = 1.0f;
@@ -4853,15 +4853,15 @@ void music_reset(void) {
     D_800D3BF0 = 1.0f;
     D_800D3C04 = 1.0f;
     D_800D3C08 = 1.0f;
-    D_800D3C0C = 1.0f;
+    gMusicOutVolume = 1.0f;
 }
 
 s8 music_pause(void) {
     s8 var_v0;
 
     var_v0 = -1;
-    if (D_800A9CBE != 0) {
-        var_v0 = D_800A9CBD;
+    if (gStreamPlaying != 0) {
+        var_v0 = gCurTrack;
     }
     return var_v0;
 }
@@ -4881,8 +4881,8 @@ s32 music_resume(void *arg0, void *arg1) {
     }
     if (arg1 != NULL) {
         var_v0 = -1U;
-        if (D_800A9CBE != 0) {
-            var_v0 = (u8) D_800A9CBD;
+        if (gStreamPlaying != 0) {
+            var_v0 = (u8) gCurTrack;
         }
         if (M2C_FIELD(M2C_FIELD(arg1, void **, 0xC), s8 *, 0x18) == (s8) var_v0) {
             temp_v1_2 = M2C_FIELD(M2C_FIELD(arg1, void **, 0xC), s16 *, 8);
@@ -4903,12 +4903,12 @@ void music_restore(s8 arg0, s32 arg1) {
     u8 var_v0;
 
     var_v0 = -1U;
-    if (D_800A9CBE != 0) {
-        var_v0 = (u8) D_800A9CBD;
+    if (gStreamPlaying != 0) {
+        var_v0 = (u8) gCurTrack;
     }
     temp_a1 = arg1 & 0xFF;
     if (arg0 != (s8) var_v0) {
-        D_800D3C11 = arg0;
+        gNextTrack = arg0;
         if (temp_a1 == 0) {
             D_800D3C00 = 0.0f;
             D_800D3C08 = 0.0f;
@@ -4922,16 +4922,16 @@ void music_restore(s8 arg0, s32 arg1) {
 void music_switch_track(void) {
     s8 temp_s0;
 
-    if ((D_800D3C11 != -1) && (D_800D3C00 == 0.0f)) {
-        D_800A9CBE = 0;
+    if ((gNextTrack != -1) && (D_800D3C00 == 0.0f)) {
+        gStreamPlaying = 0;
         snd_stop_sfx(D_800A9CB8, 0);
-        temp_s0 = D_800D3C11;
+        temp_s0 = gNextTrack;
         if (gMusicEnabled != 0) {
             D_800A9CBC = (s16) temp_s0;
             music_stream_play(temp_s0);
-            music_set_track((&D_800A93D0)[temp_s0]);
+            music_set_track((&gLevelTracks)[temp_s0]);
         }
-        D_800D3C11 = -1;
+        gNextTrack = -1;
         D_800D3C00 = 1.0f;
     }
 }
@@ -4975,7 +4975,7 @@ block_8:
         var_v0_2 = 0x64;
         goto block_8;
     }
-    if ((*(&D_800A9F14 + (D_800D3C24 * 0x18)) == 0) || (arg1 != -1)) {
+    if ((*(&gSfxTable + (D_800D3C24 * 0x18)) == 0) || (arg1 != -1)) {
         if (D_800D3C27 == 0) {
             D_800D3C00 = 0.0f;
             D_800D3C08 = 0.0f;
@@ -4999,19 +4999,19 @@ void music_update_ambient(void) {
                 D_800D3C29 = 1;
             }
         } else {
-            if ((*(&D_800A9F14 + (D_800D3C24 * 0x18)) != 0) && (*(u8 *)((D_800D3C20 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 0)) {
+            if ((*(&gSfxTable + (D_800D3C24 * 0x18)) != 0) && (*(u8 *)((D_800D3C20 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 0)) {
                 sfx_play_obj(&D_800D3C28 - 0x508, D_800D3C24, D_800AF148, 1);
             }
             if (!(sfx_set_flag(&D_800D3720, D_800AF148, D_800D3C24) & 0xFF)) {
                 if (D_800D3C2A != 0) {
                     var_v0 = -1U;
-                    if (D_800A9CBE != 0) {
-                        var_v0 = (u8) D_800A9CBD;
+                    if (gStreamPlaying != 0) {
+                        var_v0 = (u8) gCurTrack;
                     }
                     if (gMusicEnabled != 0) {
                         D_800A9CBC = (s16) (s8) var_v0;
                         music_stream_play((s8) var_v0);
-                        music_set_track((&D_800A93D0)[(s8) var_v0]);
+                        music_set_track((&gLevelTracks)[(s8) var_v0]);
                     }
                 }
                 if (D_800D3C27 == 0) {

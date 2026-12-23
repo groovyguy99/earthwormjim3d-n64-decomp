@@ -131,7 +131,7 @@ f32 D_800A9D0C = -2.2f;
 
 f32 D_800A9D10 = 2.0f;
 
-void *D_800A9D14[] = {
+void *gTriggerFlagFuncs[] = {
     levobj_00_spinner, levobj_01_pickup, levobj_02_sfx_emitter, levobj_nop,
     levobj_nop, levobj_05_ammo_pickup, levobj_nop, levobj_07_bounce_pad,
     levobj_nop, levobj_09_stub, levobj_0A_wobble, levobj_0B_level_controller,
@@ -161,7 +161,7 @@ void *D_800A9D14[] = {
 
 s32 D_800A9E9C = 0;
 
-void *D_800A9EA0[] = {
+void *gTriggerActionFuncs[] = {
     trigact_00_checkpoint, trigact_01_nop, trigact_02_nop, trigact_03_nop,
     trigact_04_nop, trigact_05_fade, trigact_06_nop, trigact_07_camera_shake,
     trigact_08_music_fade_in, trigact_09_debug_flag, trigact_0A_camera_reset, trigact_0B_camera_fov,

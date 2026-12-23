@@ -24,7 +24,7 @@ void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 extern void *D_800AF148;
 extern s32 D_800AF154;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800BD314;
 extern M2C_UNK D_800BD316;
@@ -924,7 +924,7 @@ s32 obj_bone_get_index(void *arg0, s32 arg1, s32 arg2) {
     if ((temp_t0 == 0) || (temp_a1 = arg1 & 0xFFFF, ((temp_a1 < (u8) M2C_FIELD(temp_a2, u8 *, 0)) == 0))) {
         return 0;
     }
-    temp_a0_2 = *(&D_800BD2D0 + temp_a0);
+    temp_a0_2 = *(&gCharShadowTable + temp_a0);
     var_a1 = 0;
     if (temp_a0_2 != 0) {
         var_a2 = temp_t0 + (temp_a0_2 * temp_a1 * 3);
@@ -959,7 +959,7 @@ void obj_bone_get_pos(void *arg0, f32 *arg1, s32 arg2) {
     if (temp_t1 != 0) {
         temp_a0_2 = M2C_FIELD(arg0, u16 *, 0x13C);
         if (temp_a0_2 < (u16) M2C_FIELD(temp_a2_2, u16 *, 0x11C)) {
-            temp_a0_3 = ((arg2 & 0xFFFF) * 3) + (temp_t1 + (*(&D_800BD2D0 + temp_a3) * *((temp_a0_2 * 0xA) + M2C_FIELD(temp_a2_2, s32 *, 0x120)) * 3));
+            temp_a0_3 = ((arg2 & 0xFFFF) * 3) + (temp_t1 + (*(&gCharShadowTable + temp_a3) * *((temp_a0_2 * 0xA) + M2C_FIELD(temp_a2_2, s32 *, 0x120)) * 3));
             temp_fv1 = M2C_FIELD(temp_a1, f32 *, 8);
             M2C_FIELD(arg1, f32 *, 0) = (f32) (M2C_FIELD(temp_a0_3, u8 *, 0) - M2C_FIELD(temp_a1, s16 *, 2)) * temp_fv1;
             M2C_FIELD(arg1, f32 *, 4) = (f32) ((f32) (M2C_FIELD(temp_a0_3, u8 *, 1) - M2C_FIELD(((M2C_FIELD(arg0, u16 *, 0x13A) * 0x18) + *(&D_800BD308 + temp_a3)), s16 *, 4)) * temp_fv1);

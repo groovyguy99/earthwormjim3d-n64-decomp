@@ -74,7 +74,7 @@ extern f32 D_800AEECC;
 extern M2C_UNK D_800AEED0;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern f32 *D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
@@ -90,32 +90,32 @@ extern s16 D_800B119A;
 extern M2C_UNK D_800BB340;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK D_800BCDF0;
-extern M2C_UNK D_800BD2D0;
+extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D372C;
-extern f32 D_800D6220;
+extern f32 gObjListBuf;
 extern f32 D_800DFAFC;
 extern M2C_UNK D_800E7490;
 extern M2C_UNK D_800E7494;
-extern f32 D_800E9B50;
-extern f32 D_800E9B90;
+extern f32 gProjMatrix;
+extern f32 gCameraViewMatrix;
 extern f32 D_800E9BD0;
 extern f32 D_800E9C00;
 extern f32 D_800E9C04;
 extern f32 D_800E9C08;
-extern f32 D_800E9C10;
-extern f32 D_800E9C14;
-extern f32 D_800E9C18;
-extern f32 D_800E9C20;
-extern f32 D_800E9C24;
-extern f32 D_800E9C28;
-extern f32 D_800E9C30;
-extern f32 D_800E9C34;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraUpX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightY;
+extern f32 gCameraUpY;
+extern f32 gCameraForwardY;
+extern f32 gCameraRightZ;
+extern f32 gCameraUpZ;
+extern f32 gCameraForwardZ;
 extern s32 D_800E9CF0;
 extern M2C_UNK D_800E9CFC;
 extern s32 D_800E9D9C;
@@ -126,8 +126,8 @@ extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
 void obj_list_clear(void *arg0) {
-    memset(&D_800D6220, NULL, 0x2D58);
-    M2C_FIELD(arg0, f32 **, 0xC0) = &D_800D6220;
+    memset(&gObjListBuf, NULL, 0x2D58);
+    M2C_FIELD(arg0, f32 **, 0xC0) = &gObjListBuf;
 }
 
 void obj_list_update_a(s32 arg0, s32 arg1) {
@@ -1104,7 +1104,7 @@ block_673:
                                         temp_fv1_6 = M2C_FIELD(temp_s2, f32 *, 0x48);
                                         if (temp_fv1_6 > 0.0f) {
                                             if (temp_fv1_6 < 0.3f) {
-                                                sfx_play_3d(temp_fa0, &D_800D3720, 0x257, 0x7F, (f32 *)0x64, &D_800E9B90, spB54, temp_s2, 4);
+                                                sfx_play_3d(temp_fa0, &D_800D3720, 0x257, 0x7F, (f32 *)0x64, &gCameraViewMatrix, spB54, temp_s2, 4);
                                             }
                                         }
                                         /* fallthrough */
@@ -1113,7 +1113,7 @@ block_673:
                                         var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
                                         if ((M2C_FIELD(temp_s2, f32 *, 0x38) - 3.0f) < var_fs2) {
                                             M2C_FIELD(temp_s2, s16 *, 0x5C) = (s16) ((u16) M2C_FIELD(temp_s2, s16 *, 0x5C) + 1);
-                                            sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x259, 0x7F, 0x64, &D_800E9B90, spB54, temp_s2, (f32 *)4);
+                                            sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x259, 0x7F, 0x64, &gCameraViewMatrix, spB54, temp_s2, (f32 *)4);
                                             if (M2C_FIELD(temp_s2, s16 *, 0x5C) >= 3) {
                                                 M2C_FIELD(temp_s2, u16 *, 0x54) = 0U;
                                                 M2C_FIELD(temp_s2, f32 *, 0x44) = 0.0f;
@@ -1129,20 +1129,20 @@ block_673:
                                         }
                                         break;
                                     }
-                                    spA8 = M2C_FIELD(temp_s2, f32 *, 0x34) + (D_800E9C10 * 1.8f);
+                                    spA8 = M2C_FIELD(temp_s2, f32 *, 0x34) + (gCameraRightX * 1.8f);
                                     spAC = M2C_FIELD(temp_s2, f32 *, 0x38) + 1.8f;
-                                    spB0 = M2C_FIELD(temp_s2, f32 *, 0x3C) + (D_800E9C30 * 1.8f);
+                                    spB0 = M2C_FIELD(temp_s2, f32 *, 0x3C) + (gCameraRightZ * 1.8f);
                                     obj_spawn(0x09250019U, 1, &spA8, rand_signed_float() + 4.0f, NULL, 0U);
-                                    M2C_FIELD(temp_s2, f32 *, 4) = (f32) D_800E9C10;
-                                    M2C_FIELD(temp_s2, f32 *, 0x14) = (f32) D_800E9C14;
-                                    M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) D_800E9C18;
-                                    M2C_FIELD(temp_s2, f32 *, 8) = (f32) D_800E9C20;
-                                    M2C_FIELD(temp_s2, f32 *, 0x18) = (f32) D_800E9C24;
-                                    M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) D_800E9C28;
-                                    M2C_FIELD(temp_s2, f32 *, 0xC) = (f32) D_800E9C30;
-                                    M2C_FIELD(temp_s2, f32 *, 0x1C) = (f32) D_800E9C34;
+                                    M2C_FIELD(temp_s2, f32 *, 4) = (f32) gCameraRightX;
+                                    M2C_FIELD(temp_s2, f32 *, 0x14) = (f32) gCameraUpX;
+                                    M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) gCameraForwardX;
+                                    M2C_FIELD(temp_s2, f32 *, 8) = (f32) gCameraRightY;
+                                    M2C_FIELD(temp_s2, f32 *, 0x18) = (f32) gCameraUpY;
+                                    M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) gCameraForwardY;
+                                    M2C_FIELD(temp_s2, f32 *, 0xC) = (f32) gCameraRightZ;
+                                    M2C_FIELD(temp_s2, f32 *, 0x1C) = (f32) gCameraUpZ;
                                     var_v1 = 1;
-                                    M2C_FIELD(temp_s2, f32 *, 0x2C) = (f32) D_800E9C38;
+                                    M2C_FIELD(temp_s2, f32 *, 0x2C) = (f32) gCameraForwardZ;
                                     if (!(temp_fs0 < 25.0f)) {
                                         var_v1 = 0;
                                     }
@@ -1294,9 +1294,9 @@ block_673:
                                     sfx_play((M2C_UNK *) temp_fa0, &D_800D3720, 0x22B, 0x7F, (f32 *)0x96, D_800AF148, 1);
                                     var_s1_2 = temp_s2 + 4;
                                 }
-                                sp38 = -D_800E9C18;
-                                sp3C = -D_800E9C28;
-                                sp40 = -D_800E9C38;
+                                sp38 = -gCameraForwardX;
+                                sp3C = -gCameraForwardY;
+                                sp40 = -gCameraForwardZ;
                                 mtxf_look_dir(var_s1_2, &sp38);
                                 mtxf_rotate_axis((f32) M2C_FIELD(temp_s2, u16 *, 0x54) * 0.3f, 2, &sp528);
                                 mtxf_mul(var_s1_2, &sp528, var_s1_2);
@@ -1330,9 +1330,9 @@ block_673:
                                 sp48 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                 sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                 sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                temp_ft0_7 = -D_800E9C18;
-                                temp_fv0_4 = -D_800E9C28;
-                                temp_fv1_12 = -D_800E9C38;
+                                temp_ft0_7 = -gCameraForwardX;
+                                temp_fv0_4 = -gCameraForwardY;
+                                temp_fv1_12 = -gCameraForwardZ;
                                 sp3C = temp_fv0_4;
                                 sp38 = temp_ft0_7;
                                 sp40 = temp_fv1_12;
@@ -1346,15 +1346,15 @@ block_673:
                                 goto block_708;
                             case 0x45:              /* switch 1 */
                                 M2C_FIELD(temp_s2, f32 *, 0xA0) = (f32) (M2C_FIELD(temp_s2, f32 *, 0xA0) + 1.6f);
-                                sp38 = -D_800E9C18;
-                                sp3C = -D_800E9C28;
-                                sp40 = -D_800E9C38;
+                                sp38 = -gCameraForwardX;
+                                sp3C = -gCameraForwardY;
+                                sp40 = -gCameraForwardZ;
                                 mtxf_look_dir((f32 *) temp_fa0, temp_s2 + 4, &sp38, var_a2, var_a3);
                                 goto block_708;
                             case 0x43:              /* switch 1 */
-                                sp38 = -D_800E9C18;
-                                sp3C = -D_800E9C28;
-                                sp40 = -D_800E9C38;
+                                sp38 = -gCameraForwardX;
+                                sp3C = -gCameraForwardY;
+                                sp40 = -gCameraForwardZ;
                                 mtxf_look_dir((f32 *) temp_fa0, temp_s2 + 4, &sp38, var_a2, var_a3);
                                 var_fv0_2 = -0.1f;
                                 if (M2C_FIELD(temp_s2, u16 *, 0x54) & 8) {
@@ -1368,9 +1368,9 @@ block_673:
                                 M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + var_fv0_3);
                                 goto block_708;
                             case 0x31:              /* switch 1 */
-                                sp38 = -D_800E9C18;
-                                sp3C = -D_800E9C28;
-                                sp40 = -D_800E9C38;
+                                sp38 = -gCameraForwardX;
+                                sp3C = -gCameraForwardY;
+                                sp40 = -gCameraForwardZ;
                                 M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) - 0.05f);
                                 sp48 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                 sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
@@ -1824,16 +1824,16 @@ block_653:
                                     var_a2_5 += 0x10;
                                 } while (var_s0_4 != temp_a3);
                                 temp_a0_10 = temp_s2 + 4;
-                                sp638 = D_800E9C10;
-                                sp648 = D_800E9C14;
-                                sp658 = D_800E9C18;
-                                sp63C = D_800E9C20;
-                                sp64C = D_800E9C24;
-                                sp65C = D_800E9C28;
-                                sp640 = D_800E9C30;
-                                sp650 = D_800E9C34;
-                                sp660 = D_800E9C38;
-                                mtxf_mul(M2C_BITWISE(f32 *, D_800E9C30), M2C_BITWISE(f32 *, D_800E9C34), temp_a0_10, temp_a0_10, &sp638, temp_a3);
+                                sp638 = gCameraRightX;
+                                sp648 = gCameraUpX;
+                                sp658 = gCameraForwardX;
+                                sp63C = gCameraRightY;
+                                sp64C = gCameraUpY;
+                                sp65C = gCameraForwardY;
+                                sp640 = gCameraRightZ;
+                                sp650 = gCameraUpZ;
+                                sp660 = gCameraForwardZ;
+                                mtxf_mul(M2C_BITWISE(f32 *, gCameraRightZ), M2C_BITWISE(f32 *, gCameraUpZ), temp_a0_10, temp_a0_10, &sp638, temp_a3);
                                 if (((u32) (M2C_BITWISE(s32, M2C_FIELD(temp_s2, f32 *, 0)) & 0x3FC) >> 2) == 0x39) {
                                     var_fv0_6 = M2C_FIELD(temp_s2, f32 *, 0xA0) * 1.03f;
                                 } else {
@@ -1852,22 +1852,22 @@ block_653:
                                     sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                     sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
                                     obj_spawn((u32) temp_fa0, 0x0CC00019, (f32 *)8, M2C_BITWISE(f32, spB54), M2C_BITWISE(f32 *, (M2C_FIELD(temp_s2, f32 *, 0xA0) * 1.3f)), 0U, 0);
-                                    sp48 -= D_800E9C18;
-                                    sp4C -= D_800E9C28;
-                                    sp50 -= D_800E9C38;
+                                    sp48 -= gCameraForwardX;
+                                    sp4C -= gCameraForwardY;
+                                    sp50 -= gCameraForwardZ;
                                     M2C_FIELD(obj_spawn(0x088504A8U, 4, spB54, 0.0f, NULL, 0U), s16 *, 0x5C) = (s16) (s32) (M2C_FIELD(temp_s2, f32 *, 0xA0) * 12.5f);
                                     M2C_FIELD(temp_s2, u16 *, 0x54) = 3U;
                                 } else {
-                                    M2C_FIELD(temp_s2, f32 *, 4) = (f32) D_800E9C10;
-                                    M2C_FIELD(temp_s2, f32 *, 0x14) = (f32) D_800E9C14;
-                                    M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) D_800E9C18;
-                                    M2C_FIELD(temp_s2, f32 *, 8) = (f32) D_800E9C20;
-                                    M2C_FIELD(temp_s2, f32 *, 0x18) = (f32) D_800E9C24;
-                                    M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) D_800E9C28;
-                                    M2C_FIELD(temp_s2, f32 *, 0xC) = (f32) D_800E9C30;
-                                    M2C_FIELD(temp_s2, f32 *, 0x1C) = (f32) D_800E9C34;
+                                    M2C_FIELD(temp_s2, f32 *, 4) = (f32) gCameraRightX;
+                                    M2C_FIELD(temp_s2, f32 *, 0x14) = (f32) gCameraUpX;
+                                    M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) gCameraForwardX;
+                                    M2C_FIELD(temp_s2, f32 *, 8) = (f32) gCameraRightY;
+                                    M2C_FIELD(temp_s2, f32 *, 0x18) = (f32) gCameraUpY;
+                                    M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) gCameraForwardY;
+                                    M2C_FIELD(temp_s2, f32 *, 0xC) = (f32) gCameraRightZ;
+                                    M2C_FIELD(temp_s2, f32 *, 0x1C) = (f32) gCameraUpZ;
                                     var_s1_4 = 0;
-                                    M2C_FIELD(temp_s2, f32 *, 0x2C) = (f32) D_800E9C38;
+                                    M2C_FIELD(temp_s2, f32 *, 0x2C) = (f32) gCameraForwardZ;
                                     M2C_FIELD(temp_s2, f32 *, 0xA0) = (f32) ((f64) M2C_FIELD(temp_s2, f32 *, 0xA0) * 0.8);
                                     do {
                                         var_s1_4 += 1;
@@ -2535,7 +2535,7 @@ block_554:
                                 var_fs2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x34), M2C_FIELD(temp_s2, f32 *, 0x3C), &sp28, NULL);
                                 if ((M2C_FIELD(temp_s2, f32 *, 0x38) - 4.0f) < var_fs2) {
                                     if (M2C_FIELD(temp_s2, f32 *, 0x48) < -0.5f) {
-                                        sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x8A, 0x7F, 0x64, &D_800E9B90, spB54, temp_s2, (f32 *)4);
+                                        sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x8A, 0x7F, 0x64, &gCameraViewMatrix, spB54, temp_s2, (f32 *)4);
                                     }
                                     temp_s0_7 = temp_s2 + 0x44;
                                     M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (var_fs2 + 4.0f);
@@ -2638,7 +2638,7 @@ block_581:
                                     } else {
                                         var_a3_10 = (s32) temp_fv1_35;
                                     }
-                                    sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x83, 0x7F, var_a3_10, &D_800E9B90, &spA70, temp_s2, (f32 *)4);
+                                    sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x83, 0x7F, var_a3_10, &gCameraViewMatrix, &spA70, temp_s2, (f32 *)4);
                                     weapon_get_ammo_info(&spA70, 0xFF, 0xFF, 0xFF, 0xA, 10.0f);
                                 }
                                 obj_spawn(0x650471U, 0x14, &spA70, (rand_float() + 4.0f) * M2C_FIELD(temp_s2, f32 *, 0xA0), NULL, 0U);
@@ -3360,7 +3360,7 @@ block_58:
             var_s1_3 = temp_s1_6 + 8;
             var_t0 = &sp68;
             var_s2_2 = spE7 ^ 1;
-            var_a3_2 = &D_800E9B50;
+            var_a3_2 = &gProjMatrix;
             spCC = (s32) spDF;
             M2C_FIELD(var_s1, s32 *, 8) = 0xBA001301;
             M2C_FIELD(var_s1_2, s32 *, 4) = 0;
@@ -3375,9 +3375,9 @@ block_58:
                 M2C_FIELD(var_t0, s32 *, 0xC) = (s32) M2C_FIELD(var_a3_2, s32 *, 0xC);
                 var_a3_2 += 0x10;
                 var_t0 += 0x10;
-            } while (var_a3_2 != (&D_800E9B50 + 0x40));
+            } while (var_a3_2 != (&gProjMatrix + 0x40));
             spA0 = -spA0;
-            mtxf_mul(&sp68, &D_800E9B90, &sp68, var_a3_2);
+            mtxf_mul(&sp68, &gCameraViewMatrix, &sp68, var_a3_2);
             var_v1_3 = var_s1_3;
             if (spCC >= var_s2_2) {
                 var_t9 = &D_800B1190;
@@ -3455,17 +3455,17 @@ block_58:
                                                 var_v1_5 = 0;
                                             }
                                             if (var_v0_4 & var_v1_5) {
-                                                if (D_800AF146 != 0) {
+                                                if (gHiRes != 0) {
                                                     var_ft2 = (f64) M2C_FIELD(var_t9, s16 *, 0) / 4.0;
                                                     var_fa0 = (f64) M2C_FIELD(var_t9, s16 *, 8) / 4.0;
-                                                    var_fv0 = D_800E9B50 * M2C_FIELD(temp_s3_2, f32 *, 0xA0);
+                                                    var_fv0 = gProjMatrix * M2C_FIELD(temp_s3_2, f32 *, 0xA0);
                                                     var_v0_5 = M2C_FIELD(var_t9, s16 *, 0xA);
                                                     var_ft3 = (f64) M2C_FIELD(var_t9, s16 *, 2) / 4.0;
                                                 } else {
                                                     var_ft2 = (f64) M2C_FIELD(var_t8, s16 *, 0) / 4.0;
                                                     var_fa0 = (f64) M2C_FIELD(var_t8, s16 *, 8) / 4.0;
                                                     var_ft3 = (f64) M2C_FIELD(var_t8, s16 *, 2) / 4.0;
-                                                    var_fv0 = D_800E9B50 * M2C_FIELD(temp_s3_2, f32 *, 0xA0);
+                                                    var_fv0 = gProjMatrix * M2C_FIELD(temp_s3_2, f32 *, 0xA0);
                                                     var_v0_5 = M2C_FIELD(var_t8, s16 *, 0xA);
                                                 }
                                                 temp_fv1_3 = ((f64) (((M2C_BITWISE(f32, spA8) * sp6C) + (M2C_BITWISE(f32, spAC) * sp7C) + (M2C_BITWISE(f32, spB0) * sp8C) + sp9C) * temp_ft5_2) * var_ft3) + ((f64) var_v0_5 / 4.0);
@@ -4465,11 +4465,11 @@ void obj_spawn_gibs(void **arg0, u32 arg1) {
             sp30 = temp_a2;
             sp28 -= M2C_FIELD(D_800AF148, f32 *, 0x30);
             sp2C -= M2C_FIELD(D_800AF148, f32 *, 0x34);
-            temp_s5 = temp_t1 + (*(&D_800BD2D0 + temp_s1) * temp_s0 * 3);
+            temp_s5 = temp_t1 + (*(&gCharShadowTable + temp_s1) * temp_s0 * 3);
             sp30 -= M2C_FIELD(D_800AF148, f32 *, 0x38);
             vec3_normalize((s32) &sp28, M2C_BITWISE(f32 *, temp_a1), M2C_BITWISE(f32 *, temp_a2));
             do {
-                temp_a1_2 = (((rand() % (s32) *(&D_800BD2D0 + temp_s1)) & 0xFFFF) * 3) + temp_s5;
+                temp_a1_2 = (((rand() % (s32) *(&gCharShadowTable + temp_s1)) & 0xFFFF) * 3) + temp_s5;
                 temp_v1 = temp_s0 * 0x18;
                 sp18 = ((f32) M2C_FIELD(temp_a1_2, u8 *, 0) - (f32) M2C_FIELD((temp_v1 + *(&D_800BD308 + temp_s1)), s16 *, 2)) * temp_fs2;
                 sp1C = ((f32) M2C_FIELD(temp_a1_2, u8 *, 1) - (f32) M2C_FIELD((temp_v1 + *(&D_800BD308 + temp_s1)), s16 *, 4)) * temp_fs2;
@@ -4732,7 +4732,7 @@ void particles_spawn_sprite(s32 arg0, s32 arg1, s32 arg2, void *arg3, void *arg4
                 var_v1_2 = 0;
             }
             if (var_v0_2 & var_v1_2) {
-                if (D_800AF146 != 0) {
+                if (gHiRes != 0) {
                     var_ft3 = (f64) D_800B1190 / 4.0;
                     var_fa0 = (f64) D_800B1198 / 4.0;
                     var_v0_3 = D_800B119A;
@@ -4743,7 +4743,7 @@ void particles_spawn_sprite(s32 arg0, s32 arg1, s32 arg2, void *arg3, void *arg4
                     var_ft2 = (f64) D_800B1182 / 4.0;
                     var_v0_3 = D_800B118A;
                 }
-                temp_ft2 = (f32) fabs((f64) (D_800E9B50 * 16.0f * temp_ft5_2) * var_ft3);
+                temp_ft2 = (f32) fabs((f64) (gProjMatrix * 16.0f * temp_ft5_2) * var_ft3);
                 temp_ft4_2 = (f32) (((f64) (((temp_ft4 * M2C_FIELD(arg4, f32 *, 0)) + (temp_fa1 * M2C_FIELD(arg4, f32 *, 0x10)) + (temp_fs0 * M2C_FIELD(arg4, f32 *, 0x20)) + M2C_FIELD(arg4, f32 *, 0x30)) * temp_ft5_2) * var_ft3) + var_fa0);
                 temp_fa1_2 = (f32) (((f64) (((temp_ft4 * M2C_FIELD(arg4, f32 *, 4)) + (temp_fa1 * M2C_FIELD(arg4, f32 *, 0x14)) + (temp_fs0 * M2C_FIELD(arg4, f32 *, 0x24)) + M2C_FIELD(arg4, f32 *, 0x34)) * temp_ft5_2) * var_ft2) + ((f64) var_v0_3 / 4.0));
                 if ((temp_ft2 < 2000.0f) && ((temp_ft2 + temp_ft4_2) > 0.0f)) {

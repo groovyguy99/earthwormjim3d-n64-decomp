@@ -24,7 +24,7 @@ extern u8 D_800A5CA0;
 extern M2C_UNK D_800A5CC4;
 extern M2C_UNK D_800A5FE0;
 extern M2C_UNK D_800A9414;
-extern u8 D_800AF140;
+extern u8 gIsNtsc;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern M2C_UNK D_800BEDA0;
@@ -43,15 +43,15 @@ extern s32 D_800E9684;
 extern u8 D_800E96CC;
 extern f32 D_800E96D0;
 extern s8 D_800E96D4;
-extern f32 D_800E9C10;
-extern f32 D_800E9C14;
-extern f32 D_800E9C18;
-extern f32 D_800E9C20;
-extern f32 D_800E9C24;
-extern f32 D_800E9C28;
-extern f32 D_800E9C30;
-extern f32 D_800E9C34;
-extern f32 D_800E9C38;
+extern f32 gCameraRightX;
+extern f32 gCameraUpX;
+extern f32 gCameraForwardX;
+extern f32 gCameraRightY;
+extern f32 gCameraUpY;
+extern f32 gCameraForwardY;
+extern f32 gCameraRightZ;
+extern f32 gCameraUpZ;
+extern f32 gCameraForwardZ;
 
 f32 curve_eval_keyframes(f32 arg0, u16 *arg1) {
     f32 temp_ft0;
@@ -96,7 +96,7 @@ s32 cutscene_count_events(void) {
     void *temp_a1;
 
     var_a0 = 0;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         return 0;
     }
     if ((s32) M2C_FIELD(&D_800D9C74, u16 *, 0) > 0) {
@@ -140,7 +140,7 @@ void cutscene_camera_update(void *arg0) {
     D_800E018C = (M2C_FIELD(arg0, f32 *, 0x34) / 8.0f) - 6.0f;
     D_800E0190 = (M2C_FIELD(arg0, f32 *, 0x38) / 8.0f) + 5.0f;
     var_a0 = 0;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         var_v0 = 0;
     } else {
         if ((s32) D_800D9C74 > 0) {
@@ -233,18 +233,18 @@ void cutscene_camera_update(void *arg0) {
         M2C_FIELD(D_800AF148, s16 *, 0xCA) = temp_a0;
         temp_ft2 = temp_fs1 - 264.0f;
         temp_ft0 = temp_ft2 - 42.0f;
-        M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((M2C_FIELD(arg0, f32 *, 0x30) / 8.0f) + (temp_ft0 * D_800E9C18));
-        M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) ((M2C_FIELD(arg0, f32 *, 0x34) / 8.0f) + (temp_ft0 * D_800E9C28));
-        M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) ((M2C_FIELD(arg0, f32 *, 0x38) / 8.0f) + (temp_ft0 * D_800E9C38));
-        M2C_FIELD(temp_s2, f32 *, 0) = (f32) -D_800E9C18;
-        M2C_FIELD(temp_s2, f32 *, 4) = (f32) -D_800E9C28;
-        M2C_FIELD(temp_s2, f32 *, 8) = (f32) -D_800E9C38;
-        M2C_FIELD(temp_s2, f32 *, 0x10) = (f32) D_800E9C14;
-        M2C_FIELD(temp_s2, f32 *, 0x14) = (f32) D_800E9C24;
-        M2C_FIELD(temp_s2, f32 *, 0x18) = (f32) D_800E9C34;
-        M2C_FIELD(temp_s2, f32 *, 0x20) = (f32) D_800E9C10;
-        M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) D_800E9C20;
-        M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) D_800E9C30;
+        M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((M2C_FIELD(arg0, f32 *, 0x30) / 8.0f) + (temp_ft0 * gCameraForwardX));
+        M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) ((M2C_FIELD(arg0, f32 *, 0x34) / 8.0f) + (temp_ft0 * gCameraForwardY));
+        M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) ((M2C_FIELD(arg0, f32 *, 0x38) / 8.0f) + (temp_ft0 * gCameraForwardZ));
+        M2C_FIELD(temp_s2, f32 *, 0) = (f32) -gCameraForwardX;
+        M2C_FIELD(temp_s2, f32 *, 4) = (f32) -gCameraForwardY;
+        M2C_FIELD(temp_s2, f32 *, 8) = (f32) -gCameraForwardZ;
+        M2C_FIELD(temp_s2, f32 *, 0x10) = (f32) gCameraUpX;
+        M2C_FIELD(temp_s2, f32 *, 0x14) = (f32) gCameraUpY;
+        M2C_FIELD(temp_s2, f32 *, 0x18) = (f32) gCameraUpZ;
+        M2C_FIELD(temp_s2, f32 *, 0x20) = (f32) gCameraRightX;
+        M2C_FIELD(temp_s2, f32 *, 0x24) = (f32) gCameraRightY;
+        M2C_FIELD(temp_s2, f32 *, 0x28) = (f32) gCameraRightZ;
         mtxf_rotate_axis(temp_ft2 * 0.02f, temp_a0, NULL, &sp18);
         mtxf_mul(temp_s2, &sp18, temp_s2);
     } else {
@@ -284,7 +284,7 @@ void cutscene_apply_player_rot(void **arg0) {
     void *temp_v1;
 
     var_a0 = 0;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         var_v0 = 0;
     } else {
         if ((s32) D_800D9C74 > 0) {
@@ -334,7 +334,7 @@ s32 cutscene_has_event_a(void) {
     void *temp_a1;
 
     var_a0 = 0;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         var_v0 = 0;
     } else {
         if ((s32) D_800D9C74 > 0) {
@@ -364,7 +364,7 @@ s32 cutscene_has_event_b(void) {
     void *temp_a1;
 
     var_a0 = 0;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         var_v0 = 0;
     } else {
         if ((s32) D_800D9C74 > 0) {
@@ -410,7 +410,7 @@ void cutscene_update_player(void **arg0) {
     void *temp_v1_8;
 
     var_a0 = 0;
-    if (D_800AF140 == 0) {
+    if (gIsNtsc == 0) {
         var_v0 = 0;
     } else {
         if ((s32) D_800D9C74 > 0) {
@@ -487,7 +487,7 @@ void cutscene_update_player(void **arg0) {
         *arg0 = temp_a0 + 8;
         M2C_FIELD(temp_a0, s32 *, 0) = 0xFB000000;
         M2C_FIELD(temp_a0, s32 *, 4) = (s32) ((~var_s1 & 0xFF) | 0xFFFF0000);
-        if (D_800AF140 != 0) {
+        if (gIsNtsc != 0) {
             text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0x23, "@???earthworm jim 3d developed by VIS-interactive plc.");
             text_draw(arg0, 0.6f, 0x3F800000, 0x80A0, 0x41, "@???software engine [VIS interactive plc 1999.");
             text_draw(arg0, 0.6f, 0x3F800000, 0x80A0, 0x5F, "@???product [Interplay productions ltd.");
@@ -504,7 +504,7 @@ void cutscene_update_player(void **arg0) {
             music_update();
         }
     }
-    if (D_800AF140 != 0) {
+    if (gIsNtsc != 0) {
         temp_v1_5 = *arg0;
         *arg0 = temp_v1_5 + 8;
         M2C_FIELD(temp_v1_5, s32 *, 0) = 0xBA001301;
@@ -539,7 +539,7 @@ void cutscene_update_level21(void **arg0) {
 
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0x15) {
         var_a1 = 0;
-        if (D_800AF140 == 0) {
+        if (gIsNtsc == 0) {
             var_v0 = 0;
         } else {
             if ((s32) D_800D9C74 > 0) {
@@ -600,7 +600,7 @@ u8 cutscene_allows_input(void) {
     var_v0 = 1;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0x15) {
         var_a0 = 0;
-        if (D_800AF140 == 0) {
+        if (gIsNtsc == 0) {
             var_v0_2 = 0;
         } else {
             if ((s32) D_800D9C74 > 0) {
@@ -638,7 +638,7 @@ s32 cutscene_allows_camera(void) {
     var_v0 = 1;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0x15) {
         var_a0 = 0;
-        if (D_800AF140 == 0) {
+        if (gIsNtsc == 0) {
             var_v0_2 = 0;
         } else {
             if ((s32) D_800D9C74 > 0) {

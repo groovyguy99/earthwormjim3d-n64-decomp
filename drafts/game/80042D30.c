@@ -59,9 +59,9 @@ s32 font_draw_string(void **arg0, void *arg1);         /* static */
 u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4); /* static */
 void hud_draw_score(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
 void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
-extern u16 D_800A6E42;
-extern u16 D_800A6F02;
-extern u16 D_800A6F04;
+extern u16 gDebugCollisionCount;
+extern u16 gDebugObjCount;
+extern u16 gDebugPolyCount;
 extern u8 D_800A8591;
 extern u8 D_800A8592;
 extern s32 D_800A8594;
@@ -73,7 +73,7 @@ extern u8 D_800A87A0;
 extern M2C_UNK D_800AED24;
 extern M2C_UNK D_800AED26;
 extern u8 D_800AF141;
-extern u8 D_800AF146;
+extern u8 gHiRes;
 extern f32 *D_800AF148;
 extern void *D_800AF154;
 extern u8 gShowFps;
@@ -82,20 +82,20 @@ extern u8 gShowHeap;
 extern f32 D_800AF164;
 extern M2C_UNK D_800C2090;
 extern M2C_UNK D_800D3720;
-extern u16 D_800D3C4C;
+extern u16 gDebugHeldLoops;
 extern M2C_UNK D_800D40D8;
-extern u16 D_800D6EA0;
+extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
 extern s32 gMenuMode;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9C8E;
-extern M2C_UNK D_800DFAEC;
+extern M2C_UNK gFpsText;
 extern s32 D_800DFB00;
 extern s32 D_800DFB04;
 extern u8 D_800E03E2;
-extern M2C_UNK D_800E0400;
+extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
-extern u8 D_800E0D70;
+extern u8 gNoController;
 extern M2C_UNK D_800E7478;
 extern s32 D_800E747C;
 extern s16 D_800E7480;
@@ -281,8 +281,8 @@ extern u8 D_800E97A0;
 extern M2C_UNK D_800E9BD0;
 extern f32 D_800E9C00;
 extern f32 D_800E9C08;
-extern f32 D_800E9C18;
-extern f32 D_800E9C38;
+extern f32 gCameraForwardX;
+extern f32 gCameraForwardZ;
 extern s32 D_800E9D3C;
 extern s32 D_800E9FE0;
 
@@ -2200,8 +2200,8 @@ void hud_draw_counter(void **arg0, void *arg1, f32 arg2) {
         var_fs2 = (var_fs2 / temp_fv1) * 16.0f;
         var_fs3 = (var_fs3 / temp_fv1) * 16.0f;
     }
-    temp_fs0 = D_800E9C18;
-    temp_fs1 = D_800E9C38;
+    temp_fs0 = gCameraForwardX;
+    temp_fs1 = gCameraForwardZ;
     temp_fa0_2 = (f64) ((temp_fs0 * temp_fs0) + (temp_fs1 * temp_fs1));
     var_fv0_2 = __builtin_fsqrt(temp_fa0_2);
     temp_fv1_2 = (f32) var_fv0_2;
@@ -2531,8 +2531,8 @@ block_52:
                     var_fs2 = (var_fs2 / temp_fv1_3) * 16.0f;
                     var_fs3 = (var_fs3 / temp_fv1_3) * 16.0f;
                 }
-                temp_fs0_5 = D_800E9C18;
-                temp_fs1_2 = D_800E9C38;
+                temp_fs0_5 = gCameraForwardX;
+                temp_fs1_2 = gCameraForwardZ;
                 temp_fa0_2 = (f64) ((temp_fs0_5 * temp_fs0_5) + (temp_fs1_2 * temp_fs1_2));
                 var_fv0_4 = __builtin_fsqrt(temp_fa0_2);
                 temp_fv1_4 = (f32) var_fv0_4;
@@ -2720,7 +2720,7 @@ void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, u8 arg4) {
 
     var_s2 = arg1;
     sp1C = arg0;
-    if (D_800AF146 != 0) {
+    if (gHiRes != 0) {
         hud_draw_sprite(sp1C, arg3 & 0xFFFF, 0x3F800000, -1);
         return;
     }
@@ -3397,7 +3397,7 @@ block_13:
             var_v0_3 = (s32) temp_fv1 & 0xFFFF;
         }
         var_s4 = var_s1_2 + (var_v0_3 * 4);
-        if (D_800AF146 != 0) {
+        if (gHiRes != 0) {
             var_s5 *= 2;
             var_s1_2 *= 2;
             var_s3 *= 2;
@@ -3990,7 +3990,7 @@ block_17:
         var_v0 = 6;
         if (temp_s0 != 1) {
             if (M2C_FIELD(arg1, s32 *, 0x10F0) == 6) {
-                if (D_800E0D70 == 0) {
+                if (gNoController == 0) {
                     text_draw(arg0, 0.8f, 1.0f, 0x80A0, 0xBE, "press start");
                 }
                 var_v0 = (u16) M2C_FIELD(arg1, u16 *, 0x10F6) < 0x12CU;
@@ -4080,28 +4080,28 @@ block_17:
         hud_draw(arg0, arg1, arg2);
         dialog_draw(arg0);
         if (gShowFps != 0) {
-            text_draw(arg0, 0.7f, 1.0f, 0xF, 0x9B, &D_800DFAEC);
+            text_draw(arg0, 0.7f, 1.0f, 0xF, 0x9B, &gFpsText);
         }
         if (gShowCoords != 0) {
-            sprintf(&D_800E0400, "%d.%d.%d \n", (s32) (M2C_FIELD(D_800AF148, f32 *, 0x30) + 0.5f), (s32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.5f), (s32) (M2C_FIELD(D_800AF148, f32 *, 0x38) + 0.5f));
-            text_draw(arg0, 0.5f, 1.0f, 0xC8, 0x32, &D_800E0400);
+            sprintf(&gCoordsText, "%d.%d.%d \n", (s32) (M2C_FIELD(D_800AF148, f32 *, 0x30) + 0.5f), (s32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.5f), (s32) (M2C_FIELD(D_800AF148, f32 *, 0x38) + 0.5f));
+            text_draw(arg0, 0.5f, 1.0f, 0xC8, 0x32, &gCoordsText);
         }
         if (gShowHeap != 0) {
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x73, "%d of %d", (s32) ((u32) (D_800DFB04 - D_800DFB00) >> 0xA), 0x93D);
-            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", (s32) D_800D6EA0);
-            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", (s32) D_800A6F02);
-            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", (s32) D_800A6F04);
-            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", (s32) D_800A6E42);
-            text_draw(arg0, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", (s32) D_800D3C4C);
+            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", (s32) gDebugSfxCount);
+            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", (s32) gDebugObjCount);
+            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", (s32) gDebugPolyCount);
+            text_draw(arg0, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", (s32) gDebugCollisionCount);
+            text_draw(arg0, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", (s32) gDebugHeldLoops);
             text_draw(arg0, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", sfx_get_listener());
         }
-        D_800A6E42 = 0;
+        gDebugCollisionCount = 0;
         if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) != 1) && !(dialog_is_open() & 0xFF)) {
             var_v0_4 = ((D_800E9FE0 * 2) & 0x1F) - 0xF;
             if (var_v0_4 < 0) {
                 var_v0_4 = -var_v0_4;
             }
-            if (D_800E0D70 == 0) {
+            if (gNoController == 0) {
                 text_draw(arg0, 0.75f, 1.0f, 0x80A0, (s32) (((f32) (var_v0_4 * var_v0_4) * 0.1f) + 180.0f), "press start");
             }
         }
@@ -4509,7 +4509,7 @@ void font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4) {
     /* Flowgraph is not reducible, falling back to gotos-only mode. */
     var_fs0 = arg4;
     sp1C = arg0;
-    if (D_800AF146 == 0) {
+    if (gHiRes == 0) {
         goto block_3;
     }
     var_v0 = arg1 & 0xFF;

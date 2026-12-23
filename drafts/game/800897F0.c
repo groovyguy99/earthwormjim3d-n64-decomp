@@ -57,8 +57,8 @@ extern s32 D_80000300;
 extern void *D_800AF154;
 extern u32 D_800AF200;
 extern s32 D_800AF204;
-extern s32 D_800AF208;
-extern u8 D_800AF20C;
+extern s32 gHeapReserved;
+extern u8 gHeapReserveEnabled;
 extern u8 D_800AF20D;
 extern M2C_UNK D_800AF210;
 extern s32 D_800AF2EC;
@@ -66,8 +66,8 @@ extern M2C_UNK D_800B6E50;
 extern M2C_UNK D_800BB340;
 extern M2C_UNK D_800BBCD0;
 extern M2C_UNK D_800C399C;
-extern u32 D_800CB180;
-extern u32 D_800CB184;
+extern u32 gHeapSavedLow;
+extern u32 gHeapSavedHigh;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
@@ -90,16 +90,16 @@ extern void *D_800CB1DC;
 extern M2C_UNK (*D_800CB1E0)(s32, u8);
 extern s32 D_800CB1E4;
 extern s32 D_800CB1E8;
-extern s32 D_800CB1EC;
-extern s32 *D_800CB1F0;
-extern u32 D_800D27A4;
-extern u32 D_800D4180;
-extern s32 D_800D4184;
+extern s32 gSndCmdBufSize;
+extern s32 *gSndCmdBuf;
+extern u32 gHeapMark;
+extern u32 gHeapSnapshot;
+extern s32 gHeapSnapshotHigh;
 extern s32 D_800D8F78;
 extern u32 D_800DFB00;
 extern u32 D_800DFB04;
 extern u32 D_800E0528;
-extern u32 D_800E052C;
+extern u32 gHeapPeakHigh;
 extern s32 D_800E1AA4;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
@@ -666,17 +666,17 @@ void heap_reset_level(void) {
 }
 
 void heap_save_mark(void) {
-    D_800D27A4 = D_800DFB00;
+    gHeapMark = D_800DFB00;
 }
 
 void heap_restore_mark(void) {
-    D_800DFB00 = D_800D27A4;
+    D_800DFB00 = gHeapMark;
 }
 
 void heap_init(void) {
     D_800DFB00 = 0;
     D_800E0528 = 0;
-    D_800E052C = 0;
+    gHeapPeakHigh = 0;
     D_800DFB04 = D_800AF200;
 }
 
@@ -701,7 +701,7 @@ void *heap_reserve(s32 arg0) {
     void *temp_s0;
 
     var_s1 = arg0;
-    if (D_800AF20C != 0) {
+    if (gHeapReserveEnabled != 0) {
         osSyncPrintf("Reserve %d\n", var_s1);
     }
     var_a1 = D_800AF204;
@@ -721,7 +721,7 @@ void *heap_reserve(s32 arg0) {
         *temp_a1 += var_s1;
         temp_a0 = &(&D_800E0528)[D_800AF204];
         temp_a1_2 = *temp_a1;
-        D_800AF208 += var_s1;
+        gHeapReserved += var_s1;
         if ((u32) *temp_a0 < temp_a1_2) {
             *temp_a0 = temp_a1_2;
         }
@@ -744,7 +744,7 @@ block_12:
     temp_v1_2 = &temp_s2[D_800AF204];
     *temp_v1_2 -= var_s1;
     temp_a1_3 = &(&D_800E0528)[D_800AF204];
-    D_800AF208 += var_s1;
+    gHeapReserved += var_s1;
     temp_a2 = D_800AF200 - *temp_v1_2;
     if ((u32) *temp_a1_3 < temp_a2) {
         *temp_a1_3 = temp_a2;
@@ -769,7 +769,7 @@ void *heap_reserve_aligned(s32 arg0) {
     void *temp_s0;
 
     var_s1 = arg0;
-    if (D_800AF20C != 0) {
+    if (gHeapReserveEnabled != 0) {
         osSyncPrintf("Reserve aligned %d\n", var_s1);
     }
     var_a1 = D_800AF204;
@@ -789,7 +789,7 @@ void *heap_reserve_aligned(s32 arg0) {
         *temp_a1 += var_s1;
         temp_a0 = &(&D_800E0528)[D_800AF204];
         temp_a1_2 = *temp_a1;
-        D_800AF208 += var_s1;
+        gHeapReserved += var_s1;
         if ((u32) *temp_a0 < temp_a1_2) {
             *temp_a0 = temp_a1_2;
         }
@@ -812,7 +812,7 @@ block_12:
     temp_v1_2 = &temp_s2[D_800AF204];
     *temp_v1_2 -= var_s1;
     temp_a1_3 = &(&D_800E0528)[D_800AF204];
-    D_800AF208 += var_s1;
+    gHeapReserved += var_s1;
     temp_a2 = D_800AF200 - *temp_v1_2;
     if ((u32) *temp_a1_3 < temp_a2) {
         *temp_a1_3 = temp_a2;
@@ -835,7 +835,7 @@ void heap_snapshot(void) {
     u32 temp_v0;
 
     var_a1 = 0;
-    var_a0 = &D_800D4180;
+    var_a0 = &gHeapSnapshot;
     var_v1 = &D_800DFB00;
     do {
         temp_v0 = *var_v1;
@@ -847,12 +847,12 @@ void heap_snapshot(void) {
 }
 
 void heap_print_usage(s32 arg0) {
-    debug_printf("%s %d\n", arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
+    debug_printf("%s %d\n", arg0, (D_800DFB00 - gHeapSnapshot) + (gHeapSnapshotHigh - D_800DFB04));
 }
 
 void heap_print_stats(void) {
     debug_printf("\nHeap %d - Used : %d   Max : %d\n", 0, D_800DFB00, D_800E0528);
-    debug_printf("Heap %d - Used : %d   Max : %d\n", 1, D_800AF200 - D_800DFB04, D_800E052C);
+    debug_printf("Heap %d - Used : %d   Max : %d\n", 1, D_800AF200 - D_800DFB04, gHeapPeakHigh);
 }
 
 void heap_set_top(s32 arg0, s32 arg1) {
@@ -863,13 +863,13 @@ void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
         if (D_800AF20D == 0) {
             D_800AF20D = 1;
-            D_800CB180 = D_800DFB00;
-            D_800CB184 = D_800DFB04;
+            gHeapSavedLow = D_800DFB00;
+            gHeapSavedHigh = D_800DFB04;
         }
     } else if (D_800AF20D != 0) {
         D_800AF20D = 0;
-        D_800DFB00 = D_800CB180;
-        D_800DFB04 = D_800CB184;
+        D_800DFB00 = gHeapSavedLow;
+        D_800DFB04 = gHeapSavedHigh;
     }
 }
 
@@ -1851,8 +1851,8 @@ void snd_cmdq_init(s32 arg0) {
     } else if (var_s0 >= 0x401) {
         var_s0 = 0x400;
     }
-    D_800CB1F0 = amMalloc(var_s0 * 8);
-    D_800CB1EC = var_s0;
+    gSndCmdBuf = amMalloc(var_s0 * 8);
+    gSndCmdBufSize = var_s0;
     D_800CB1E8 = 0;
     D_800CB1E4 = 0;
 }
@@ -1877,9 +1877,9 @@ void snd_cmd_process(void *arg0) {
 s32 snd_cmdq_push(s8 *arg0) {
     s32 temp_hi;
 
-    temp_hi = (s32) (D_800CB1E8 + 1) % (s32) D_800CB1EC;
+    temp_hi = (s32) (D_800CB1E8 + 1) % (s32) gSndCmdBufSize;
     if (temp_hi != D_800CB1E4) {
-        memmove(D_800CB1F0 + (D_800CB1E8 * 8), arg0, 8);
+        memmove(gSndCmdBuf + (D_800CB1E8 * 8), arg0, 8);
         D_800CB1E8 = temp_hi;
         return 1;
     }
@@ -1899,10 +1899,10 @@ s32 snd_update(void) {
 
     if (D_800CB1E4 != D_800CB1E8) {
         do {
-            snd_cmd_process(D_800CB1F0 + (D_800CB1E4 * 8));
+            snd_cmd_process(gSndCmdBuf + (D_800CB1E4 * 8));
             temp_v0 = D_800CB1E4 + 1;
             D_800CB1E4 = temp_v0;
-            if (temp_v0 == D_800CB1EC) {
+            if (temp_v0 == gSndCmdBufSize) {
                 D_800CB1E4 = 0;
             }
         } while (D_800CB1E4 != D_800CB1E8);

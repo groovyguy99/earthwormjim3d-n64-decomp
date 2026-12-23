@@ -15,8 +15,8 @@ extern M2C_UNK D_800C43F0;
 extern M2C_UNK D_800C43F4;
 extern M2C_UNK D_800C4400;
 extern u16 D_800C51F0;
-extern M2C_UNK D_800E9B50;
-extern M2C_UNK D_800E9B90;
+extern M2C_UNK gProjMatrix;
+extern M2C_UNK gCameraViewMatrix;
 
 void particles_reset(void) {
     D_800C51F0 = 0;
@@ -245,7 +245,7 @@ void particles_draw(void **arg0) {
     sp37C = arg0;
     if (D_800C51F0 != 0) {
         var_a3 = &sp10;
-        var_a2 = &D_800E9B50;
+        var_a2 = &gProjMatrix;
         do {
             M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
             M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -253,10 +253,10 @@ void particles_draw(void **arg0) {
             M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
             var_a2 += 0x10;
             var_a3 += 0x10;
-        } while (var_a2 != (&D_800E9B50 + 0x40));
+        } while (var_a2 != (&gProjMatrix + 0x40));
         var_s1 = 0;
         sp48 = -sp48;
-        mtxf_mul(&sp10, &D_800E9B90, &sp10, var_a3);
+        mtxf_mul(&sp10, &gCameraViewMatrix, &sp10, var_a3);
         temp_v1 = *sp37C;
         sp370 = temp_v1 + 8;
         M2C_FIELD(temp_v1, s32 *, 4) = 0x80000;

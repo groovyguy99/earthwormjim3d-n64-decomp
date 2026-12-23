@@ -32,7 +32,7 @@ extern M2C_UNK D_3B38A0;
 extern M2C_UNK D_4D3B90;
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
-extern u32 D_800A6830;
+extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern M2C_UNK D_800A6838;
 extern M2C_UNK D_800A6839;
@@ -40,7 +40,7 @@ extern M2C_UNK D_800A683A;
 extern s32 D_800A6B2C;
 extern u16 D_800A6B2E;
 extern void *D_800AF148;
-extern s32 D_800B1360;
+extern s32 gModelTable;
 extern s32 D_800B22E0;
 extern s32 D_800B22F0;
 extern s32 D_800B25D0;
@@ -86,7 +86,7 @@ extern M2C_UNK D_800BCD54;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK D_800BCDF0;
 extern M2C_UNK D_800BCDF1;
-extern M2C_UNK D_800BCDFC;
+extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE00;
 extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
@@ -263,7 +263,7 @@ void *model_table_lookup(s32 arg0) {
                     if (temp_v1 != 0) {
                         return NULL;
                     }
-                    return ((arg0 & 0x7FF) * 0x10) + &D_800B1360;
+                    return ((arg0 & 0x7FF) * 0x10) + &gModelTable;
                 }
             } else {
                 return ((arg0 & 0x7FF) * 0x10) + &D_800B22E0;
@@ -468,8 +468,8 @@ s32 objscript_load(u16 *arg0, u32 arg1) {
     if (temp_s0 > 0x3B5000U) {
         debug_printf(&D_800C0124, var_a1);
     }
-    if ((u32) D_800A6830 < temp_s0) {
-        D_800A6830 = temp_s0;
+    if ((u32) gHeapLoadPeak < temp_s0) {
+        gHeapLoadPeak = temp_s0;
     }
     osInvalDCache(arg0, temp_s2);
     osPiStartDma(&D_800D6208, 0, 0, var_s1, arg0, temp_s2, &D_800E0540);
@@ -2791,8 +2791,8 @@ void asset_cache_reset(void) {
             var_v1_13 += 0xC;
         } while (*var_v1_13 != 0);
     }
-    var_v1_14 = &D_800B1360;
-    if (D_800B1360 != 0) {
+    var_v1_14 = &gModelTable;
+    if (gModelTable != 0) {
         do {
             M2C_FIELD(var_v1_14, s32 *, 0xC) = 0;
             var_v1_14 += 0x10;
@@ -3125,7 +3125,7 @@ void section_dma_load(s32 arg0) {
     temp_s0 = *(&D_800BCD4C + (*(&D_800BCDF0 + temp_s4) * 0x1C));
     temp_v0 = heap_reserve_aligned(*(&D_800BCDF1 + temp_s4) * (temp_s0 * 3));
     temp_lo = *(&D_800BCDF1 + temp_s4) * temp_s0;
-    temp_s3 = (*(&D_800BCDFC + temp_s4) * 3) + &D_650A60;
+    temp_s3 = (*(&gPlayerStateFrameOffsets + temp_s4) * 3) + &D_650A60;
     temp_v1 = temp_s3 + (temp_lo * 3);
     temp_s1 = (temp_v1 + ((s32) temp_v1 & 1)) - temp_s3;
     temp_s0_2 = (temp_v0 + temp_s1) - 0x80000000;
@@ -3133,8 +3133,8 @@ void section_dma_load(s32 arg0) {
     if (temp_a2 != 0) {
         debug_printf(&D_800C0124, (M2C_UNK *) temp_lo, temp_a2);
     }
-    if ((u32) D_800A6830 < temp_s0_2) {
-        D_800A6830 = temp_s0_2;
+    if ((u32) gHeapLoadPeak < temp_s0_2) {
+        gHeapLoadPeak = temp_s0_2;
     }
     osInvalDCache(temp_v0, temp_s1);
     osPiStartDma(&D_800D6208, 0, 0, temp_s3, temp_v0, temp_s1, &D_800E0540);
@@ -3156,7 +3156,7 @@ void *section_dma_load_async(u16 *arg0, s32 arg1, s32 arg2) {
     }
     temp_v1 = arg1 * 0x18;
     temp_a1 = *(&D_800BCD4C + (*(&D_800BCDF0 + temp_v1) * 0x1C));
-    var_s2 = ((*(&D_800BCDFC + temp_v1) + (arg2 * temp_a1)) * 3) + &D_650A60;
+    var_s2 = ((*(&gPlayerStateFrameOffsets + temp_v1) + (arg2 * temp_a1)) * 3) + &D_650A60;
     if ((s32) var_s2 & 1) {
         var_s2 -= 1;
         var_a3 = 1;
@@ -3167,8 +3167,8 @@ void *section_dma_load_async(u16 *arg0, s32 arg1, s32 arg2) {
     if (temp_s0 > 0x3B5000U) {
         debug_printf(&D_800C0124, (M2C_UNK *) temp_a1, var_a3);
     }
-    if ((u32) D_800A6830 < temp_s0) {
-        D_800A6830 = temp_s0;
+    if ((u32) gHeapLoadPeak < temp_s0) {
+        gHeapLoadPeak = temp_s0;
     }
     osInvalDCache(arg0, temp_s1);
     osPiStartDma(&D_800D6208, 0, 0, var_s2, arg0, temp_s1, &D_800E0540);

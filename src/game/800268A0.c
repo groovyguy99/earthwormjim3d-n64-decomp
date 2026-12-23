@@ -80,9 +80,9 @@ void player_get_anim_state(s16 arg0);                                           
 void boss_defeat();                                                                                  /* static */
 f32 collision_test_sphere(f32, f32, f32 *, u8 *);
 u8 collision_ray_cast(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern u16 D_800A6E30;
+extern u16 gDustTimer;
 extern u8 gCollisionReverse;
-extern u16 D_800A6E42;
+extern u16 gDebugCollisionCount;
 extern M2C_UNK D_800A6E44;
 extern M2C_UNK D_800A6E48;
 extern M2C_UNK D_800A6E4C;
@@ -102,8 +102,8 @@ extern M2C_UNK str_too_many_collisions;
 extern M2C_UNK D_800C1760;
 extern M2C_UNK gSfxPlayer;
 extern s32 gMenuMode;
-extern u8 D_800DFDE0;
-extern u8 D_800E0230;
+extern u8 gCollisionStepHit;
+extern u8 gCheatInvincible;
 extern f32 gHazardPosX;
 extern f32 gHazardPosZ;
 extern u16 gLevelExitTimer;
@@ -111,11 +111,11 @@ extern u8 gLevelExitKind;
 extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
 extern s32 D_800E0534;
-extern M2C_UNK D_800E9B50;
-extern M2C_UNK D_800E9B90;
+extern M2C_UNK gProjMatrix;
+extern M2C_UNK gCameraViewMatrix;
 extern M2C_UNK gCameraMatrix;
-extern f32 D_800E9C18;
-extern f32 D_800E9C38;
+extern f32 gCameraForwardX;
+extern f32 gCameraForwardZ;
 extern void *D_800E9C90;
 extern s32 D_800E9C98;
 extern f32 D_800E9CAC;
@@ -197,8 +197,8 @@ void player_status_update(void) {
         PSU_DIV8(p.y);
         PSU_DIV8(p.z);
         p.y += 20.0f;
-        p.x += D_800E9C18 * 5.0f;
-        p.z += D_800E9C38 * 5.0f;
+        p.x += gCameraForwardX * 5.0f;
+        p.z += gCameraForwardZ * 5.0f;
         t = (f32)(*(u16 *)(PSU_C + 0xE76) % 40) / 40.0f;
         t *= t;
         p.x += (*(f32 *)(**(u8 ***)PSU_C + 0x70) - p.x) * t;
@@ -303,9 +303,9 @@ void player_spawn_dust(void) {
     PsdE *e;
     s32 i;
 
-    m = *(PsdM *)&D_800E9B50;
+    m = *(PsdM *)&gProjMatrix;
     m.m[3][2] = -m.m[3][2];
-    mtxf_mul(&m, &D_800E9B90, &m);
+    mtxf_mul(&m, &gCameraViewMatrix, &m);
     for (i = 0; i < (*(PsdL **)((u8 *)gPlayer + 0x48C))->n; i++) {
         e = &(*(PsdL **)((u8 *)gPlayer + 0x48C))->e[i];
         if (e->skip == 0) {
@@ -355,13 +355,13 @@ void player_check_ground(u8 *p)
     new_var2 = 4;
     t = r.hits[i];
     new_var = h;
-    if ((((((t != 0) && ((d = *((u8 **) (t + 0xC))) != 0)) && (d[3] == new_var2)) && (D_800A6E30 == 0)) && (!(d[2] & 1))) && (new_var[0] == 0))
+    if ((((((t != 0) && ((d = *((u8 **) (t + 0xC))) != 0)) && (d[3] == new_var2)) && (gDustTimer == 0)) && (!(d[2] & 1))) && (new_var[0] == 0))
     {
       do
       {
         do
         {
-          D_800A6E30 = 50;
+          gDustTimer = 50;
           ((void (*)(void)) menu_open_confirm)();
           *((s16 *) (new_var + 6)) = (*((u8 **) (t + 0xC)))[1];
         }
@@ -373,9 +373,9 @@ void player_check_ground(u8 *p)
     }
   }
 
-  if (D_800A6E30 != 0)
+  if (gDustTimer != 0)
   {
-    D_800A6E30--;
+    gDustTimer--;
   }
 }
 
@@ -2217,7 +2217,7 @@ f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
   }
 
   found = 0;
-  { register s32 v_ asm("$2"); register s32 c_ asm("$3"); v_ = *(s32 *) (e + 8); asm(""::"r"(v_)); c_ = D_800A6E42; v_ = *(u16 *) (v_ + 2); c_++; D_800A6E42 = c_; t = (v_ & 0x7FFF) - 1; }
+  { register s32 v_ asm("$2"); register s32 c_ asm("$3"); v_ = *(s32 *) (e + 8); asm(""::"r"(v_)); c_ = gDebugCollisionCount; v_ = *(u16 *) (v_ + 2); c_++; gDebugCollisionCount = c_; t = (v_ & 0x7FFF) - 1; }
   for (; t >= 0; t--)
   {
     m = *((u8 **) (e + 8));
@@ -4023,14 +4023,14 @@ void collision_step_up(f32 *pos, u8 *pl) {
     p[2] = pos[2];
     hit = CSU_MS(p, 1.0f, 0, NULL, 1, 0);
     idx = *(u16 *)(pl + 0x43E);
-    D_800DFDE0 = hit;
+    gCollisionStepHit = hit;
     found = 0;
     if (idx != 0) {
         obj = *(u8 **)((u8 *)gCurLevel + 0xC) + (idx * 0xD0 - 0xD0);
     } else {
         obj = NULL;
     }
-    if (D_800DFDE0 == 0 || (obj != NULL && *(u8 **)(obj + 0xC) != NULL && *(s16 *)(*(u8 **)(obj + 0xC) + 8) == 0xA)) {
+    if (gCollisionStepHit == 0 || (obj != NULL && *(u8 **)(obj + 0xC) != NULL && *(s16 *)(*(u8 **)(obj + 0xC) + 8) == 0xA)) {
         acc[0] = acc[2] = 0.0f;
         for (i = 0; i < 4; i++) {
             d[0] = d[2] = 0.0f;
@@ -4052,12 +4052,12 @@ void collision_step_up(f32 *pos, u8 *pl) {
             p[1] = pos[1] - 4.0f - 0.2f;
             p[2] = pos[2] + d[2] * 3.5f;
             hit = CSU_MS(p, 0.2f, 0, NULL, 1, 0);
-            if ((D_800DFDE0 == 1) & (hit == 0)) {
+            if ((gCollisionStepHit == 1) & (hit == 0)) {
                 acc[0] -= d[0] + d[0];
                 acc[2] -= d[2] + d[2];
                 found = 1;
                 i = 4;
-            } else if (hit != 0 && D_800DFDE0 == 0) {
+            } else if (hit != 0 && gCollisionStepHit == 0) {
                 acc[0] += d[0];
                 acc[2] += d[2];
                 found = 1;
@@ -4065,7 +4065,7 @@ void collision_step_up(f32 *pos, u8 *pl) {
         }
         if (found) {
             if (csu_st[1] == 0) {
-                if (D_800DFDE0 == 1 || (p[0] = pos[0] - acc[0] * 4.5f,
+                if (gCollisionStepHit == 1 || (p[0] = pos[0] - acc[0] * 4.5f,
                     p[1] = pos[1] - 4.0f - 2.5f,
                     p[2] = pos[2] - acc[2] * 4.5f,
                     !CSU_MS(p, 0.2f, 0, NULL, 1, 0))) {
@@ -4343,7 +4343,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                 o[0x98] = 100;
             }
         }
-        if (D_800E0230 != 0) {
+        if (gCheatInvincible != 0) {
             obj_hit_handler(o, -300, 8, 0);
         } else if (OP(0x2F4, u8) & 1) {
             PSA(pl);
@@ -4689,7 +4689,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
             }
         }
     }
-    if (fall != 0 && haz != 7 && D_800DFDE0 == 1) {
+    if (fall != 0 && haz != 7 && gCollisionStepHit == 1) {
         player_state_update(pl);
         player_start_land(pl);
     }

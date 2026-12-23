@@ -2,7 +2,7 @@
 
 u8 D_800A87E0[] = { 0x01, 0x00, 0x00, 0x00 };
 
-f32 D_800A87E4 = 1.0f;
+f32 gSkyBlend = 1.0f;
 
 s16 gSkyLayerCount = 0;
 
@@ -48,7 +48,7 @@ u8 D_800A88F0[] = {
     0xF3, 0xF4, 0xF5, 0xF5, 0xF6, 0xF7, 0xF7, 0xF8, 0xF9, 0xFA, 0xFA, 0xFB, 0xFC, 0xFC, 0xFD, 0xFE,
 };
 
-s32 D_800A89F0[] = { 0, 0, 0, 0 };
+s32 gSkyTimer[] = { 0, 0, 0, 0 };
 
 s32 D_800A8A00 = 0;
 
@@ -255,7 +255,7 @@ s32 D_800A93C0 = 0;
 
 s32 D_800A93C4[] = { -1, 0, 0 };
 
-f32 D_800A93D0[] = { 0.8f, 0.7f };
+f32 gLevelTracks[] = { 0.8f, 0.7f };
 
 f32 D_800A93D8 = 1.0f;
 

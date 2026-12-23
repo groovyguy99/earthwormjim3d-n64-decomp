@@ -56,7 +56,7 @@ extern s8 gCheatAmmo;
 extern s8 gCheatGuns;
 extern s8 gCheatHealth;
 extern s8 gCheatLives;
-extern s8 D_800E0230;
+extern s8 gCheatInvincible;
 extern s8 D_800E0231;
 extern s8 gCheatBrainCutscene;
 extern M2C_UNK gPiDmaQueue;
@@ -70,7 +70,7 @@ typedef struct { CasP0 p[14]; } CasO;
 #define CAS_T(T, sym, idx) (*(T *)((u8 *)&sym + (idx) * 0x60))
 #define CAS_S(i) ((u8 *)c + (i) * 0x124)
 typedef struct { u8 p0[2]; u8 b2; u8 p3; f32 f4, f8; u16 hC; u8 bE; u8 pF; u16 a[5], a2[5], a3[5]; u8 p2E[0x0A]; CasE *e; u8 p3C[0x24]; } CasT;
-extern CasT cas_tbl[] __asm__("D_800BD2D0");
+extern CasT cas_tbl[] __asm__("gCharShadowTable");
 s32 char_anim_stream(u8 *c, s32 idx)
 {
     u16 i, k, k2;
@@ -341,7 +341,7 @@ typedef union {
     f32 f;
     u16 h[2];
 } CubU;
-extern CubRow D_800BD2D0_cub[] __asm__("D_800BD2D0");
+extern CubRow D_800BD2D0_cub[] __asm__("gCharShadowTable");
 #define CUB_DIV8(x)                                                                                                    \
     if ((x).f != 0.0f) {                                                                                               \
         u16 t_ = (x).h[0];                                                                                             \
@@ -630,7 +630,7 @@ typedef struct {
     BoneEnt *tbl;
     u8 p3C[0x24];
 } BoneRow;
-extern BoneRow D_800BD2D0[];
+extern BoneRow gCharShadowTable[];
 typedef struct {
     f32 m[16];
 } M16;
@@ -667,9 +667,9 @@ CharShadow *char_shadow_alloc_a(u8 *owner) {
     c->owner = owner;
     c->f12C = 1.0f;
     c->scale = 0.5f;
-    if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
+    if (gCharShadowTable[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
         for (i = 0; i < 14; i++) {
-            if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
+            if (gCharShadowTable[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
                 c->anim = i;
                 i = 14;
             }
@@ -694,9 +694,9 @@ CharShadow *char_shadow_alloc_b(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8
     c->owner = owner;
     c->f12C = 1.0f;
     c->scale = 0.5f;
-    if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
+    if (gCharShadowTable[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
         for (i = 0; i < 14; i++) {
-            if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
+            if (gCharShadowTable[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
                 c->anim = i;
                 i = 14;
             }
@@ -724,9 +724,9 @@ CharShadow *char_shadow_alloc_c(f32 x, f32 y, f32 z, u8 *owner) {
     c->owner = owner;
     c->f12C = 1.0f;
     c->scale = 0.5f;
-    if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
+    if (gCharShadowTable[*(s32 *)(owner + 0x1120)].tbl[2].count == 0) {
         for (i = 0; i < 14; i++) {
-            if (D_800BD2D0[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
+            if (gCharShadowTable[*(s32 *)(owner + 0x1120)].tbl[i].count != 0) {
                 c->anim = i;
                 i = 14;
             }
@@ -745,7 +745,7 @@ void cheats_enable_all(void) {
     gCheatGuns = 1;
     gCheatHealth = 1;
     gCheatLives = 1;
-    D_800E0230 = 1;
+    gCheatInvincible = 1;
     D_800E0231 = 1;
 }
 
@@ -754,7 +754,7 @@ void cheats_disable_all(void) {
     gCheatGuns = 0;
     gCheatHealth = 0;
     gCheatLives = 0;
-    D_800E0230 = 0;
+    gCheatInvincible = 0;
     D_800E0231 = 0;
     gCheatBrainCutscene = 0;
 }

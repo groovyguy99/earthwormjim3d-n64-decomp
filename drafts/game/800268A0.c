@@ -77,9 +77,9 @@ f32 collision_test_sphere(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3, M2C_UNK); /*
 f32 collision_plane_dist(f32 arg0, f32 arg1, s16 arg2, s16 arg3, void *, f32 *); /* static */
 u8 collision_ray_cast(M2C_UNK *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5); /* static */
 u8 collision_sweep(M2C_UNK *arg0, f32 *arg1, void **arg2, f32 arg3, s32 *arg4, u8 arg5, u8 *arg6, u8 arg7); /* static */
-extern u16 D_800A6E30;
+extern u16 gDustTimer;
 extern u8 D_800A6E40;
-extern u16 D_800A6E42;
+extern u16 gDebugCollisionCount;
 extern M2C_UNK D_800A6E44;
 extern M2C_UNK D_800A6E48;
 extern M2C_UNK D_800A6E4C;
@@ -99,8 +99,8 @@ extern M2C_UNK D_800C1728;
 extern M2C_UNK D_800C1760;
 extern M2C_UNK D_800D3720;
 extern s32 gMenuMode;
-extern u8 D_800DFDE0;
-extern u8 D_800E0230;
+extern u8 gCollisionStepHit;
+extern u8 gCheatInvincible;
 extern f32 D_800E03D4;
 extern f32 D_800E03DC;
 extern u16 D_800E03E0;
@@ -108,11 +108,11 @@ extern u8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
 extern s32 D_800E0534;
-extern M2C_UNK D_800E9B50;
-extern M2C_UNK D_800E9B90;
+extern M2C_UNK gProjMatrix;
+extern M2C_UNK gCameraViewMatrix;
 extern M2C_UNK D_800E9BD0;
-extern f32 D_800E9C18;
-extern f32 D_800E9C38;
+extern f32 gCameraForwardX;
+extern f32 gCameraForwardZ;
 extern void *D_800E9C90;
 extern s32 D_800E9C98;
 extern f32 D_800E9CAC;
@@ -216,8 +216,8 @@ void player_status_update(void) {
                             sp28 = ((temp_v1_4 & 0xFF80) - 0x180) | (temp_v1_4 & 0x7F);
                         }
                         temp_ft3 = M2C_BITWISE(f32, sp24) + 20.0f;
-                        temp_ft1 = M2C_BITWISE(f32, sp20) + (D_800E9C18 * 5.0f);
-                        temp_ft2 = M2C_BITWISE(f32, sp28) + (D_800E9C38 * 5.0f);
+                        temp_ft1 = M2C_BITWISE(f32, sp20) + (gCameraForwardX * 5.0f);
+                        temp_ft2 = M2C_BITWISE(f32, sp28) + (gCameraForwardZ * 5.0f);
                         sp24 = temp_ft3;
                         sp20 = temp_ft1;
                         sp28 = temp_ft2;
@@ -347,7 +347,7 @@ void player_spawn_dust(void) {
     void *temp_a3;
 
     var_a3 = &sp18;
-    var_a2 = &D_800E9B50;
+    var_a2 = &gProjMatrix;
     do {
         M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
         M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -355,9 +355,9 @@ void player_spawn_dust(void) {
         M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
         var_a2 += 0x10;
         var_a3 += 0x10;
-    } while (var_a2 != (&D_800E9B50 + 0x40));
+    } while (var_a2 != (&gProjMatrix + 0x40));
     sp50 = -sp50;
-    mtxf_mul(&sp18, &D_800E9B90, &sp18, var_a3);
+    mtxf_mul(&sp18, &gCameraViewMatrix, &sp18, var_a3);
     temp_v1 = D_800AF148;
     var_s0 = 0;
     if ((s32) M2C_FIELD(M2C_FIELD(temp_v1, void **, 0x48C), u16 *, 8) > 0) {
@@ -409,8 +409,8 @@ loop_2:
         temp_s0 = M2C_FIELD(var_a1, void **, 0x20);
         if (temp_s0 != NULL) {
             temp_v1 = M2C_FIELD(temp_s0, void **, 0xC);
-            if ((temp_v1 != NULL) && (M2C_FIELD(temp_v1, u8 *, 3) == 4) && (D_800A6E30 == 0) && !(M2C_FIELD(temp_v1, u8 *, 2) & 1) && (M2C_FIELD(&D_800E03E2, u8 *, 0) == 0)) {
-                D_800A6E30 = 0x32;
+            if ((temp_v1 != NULL) && (M2C_FIELD(temp_v1, u8 *, 3) == 4) && (gDustTimer == 0) && !(M2C_FIELD(temp_v1, u8 *, 2) & 1) && (M2C_FIELD(&D_800E03E2, u8 *, 0) == 0)) {
+                gDustTimer = 0x32;
                 menu_open_confirm(var_a0, var_a1, 0x32, 4);
                 M2C_FIELD(&D_800E03E2, s16 *, 6) = (s16) M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xC), u8 *, 1);
                 M2C_FIELD(&D_800E03E2, s32 *, 2) = (s32) M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xC), u8 *, 0);
@@ -425,8 +425,8 @@ loop_2:
         goto loop_2;
     }
 block_10:
-    if (D_800A6E30 != 0) {
-        D_800A6E30 -= 1;
+    if (gDustTimer != 0) {
+        gDustTimer -= 1;
     }
 }
 
@@ -1796,13 +1796,13 @@ void player_update(void *arg0, void *arg1) {
             snd_set_pitch(temp_v0_3, M2C_FIELD(arg1, f32 *, 0xC) * 4.0f);
             snd_set_volume(temp_v0_3, (s32) ((M2C_FIELD(arg1, f32 *, 0xC) * 30.0f) + 50.0f));
         }
-        if (M2C_FIELD(&D_800A6E30, u8 *, 2) != 0) {
+        if (M2C_FIELD(&gDustTimer, u8 *, 2) != 0) {
             music_play_level(0xE);
             music_reset();
         }
-        M2C_FIELD(&D_800A6E30, u8 *, 2) = 0U;
+        M2C_FIELD(&gDustTimer, u8 *, 2) = 0U;
     } else {
-        M2C_FIELD(&D_800A6E30, u8 *, 2) = 1U;
+        M2C_FIELD(&gDustTimer, u8 *, 2) = 1U;
     }
     hud_show_message(5, 0, 1);
     hud_show_message(8, 0, 1);
@@ -2802,7 +2802,7 @@ loop_24:
             var_s4 += 0x10;
             var_s2 += 0x10;
             if ((s32) var_s3_2 >= (s32) &D_800A6EF0) {
-                D_800A6E42 += 1;
+                gDebugCollisionCount += 1;
                 var_s2_2 = (M2C_FIELD(M2C_FIELD(var_s1, void **, 8), u16 *, 2) & 0x7FFF) - 1;
                 var_s3_3 = 0;
                 if (var_s2_2 >= 0) {
@@ -5443,14 +5443,14 @@ void collision_step_up(f32 *arg0, void **arg1) {
     sp1C = (M2C_FIELD(arg0, f32 *, 4) - 4.0f) - 0.7f;
     sp20 = M2C_FIELD(arg0, f32 *, 8);
     temp_a0 = M2C_FIELD(arg1, u16 *, 0x43E);
-    D_800DFDE0 = collision_move_sphere(&sp18, 1.0f, 0U, NULL, 1U, 0);
+    gCollisionStepHit = collision_move_sphere(&sp18, 1.0f, 0U, NULL, 1U, 0);
     var_s3 = 0;
     if (temp_a0 != 0) {
         var_v1 = M2C_FIELD(D_800AF154, s32 *, 0xC) + ((temp_a0 * 0xD0) - 0xD0);
     } else {
         var_v1 = NULL;
     }
-    if ((D_800DFDE0 == 0) || ((var_v1 != NULL) && (temp_v0 = M2C_FIELD(var_v1, void **, 0xC), (temp_v0 != NULL)) && (M2C_FIELD(temp_v0, s16 *, 8) == 0xA))) {
+    if ((gCollisionStepHit == 0) || ((var_v1 != NULL) && (temp_v0 = M2C_FIELD(var_v1, void **, 0xC), (temp_v0 != NULL)) && (M2C_FIELD(temp_v0, s16 *, 8) == 0xA))) {
         var_s0 = 0;
         sp30 = 0.0f;
         sp28 = 0.0f;
@@ -5475,14 +5475,14 @@ void collision_step_up(f32 *arg0, void **arg1) {
             sp1C = (M2C_FIELD(arg0, f32 *, 4) - 4.0f) - 0.2f;
             sp20 = M2C_FIELD(arg0, f32 *, 8) + (sp40 * 3.5f);
             temp_a0_2 = collision_move_sphere(&sp18, 0.2f, 0U, NULL, 1U, 0) & 0xFF;
-            if ((D_800DFDE0 == 1) & (temp_a0_2 == 0)) {
+            if ((gCollisionStepHit == 1) & (temp_a0_2 == 0)) {
                 var_ft0 = sp28 - (2.0f * sp38);
                 var_fv1 = sp30 - (2.0f * sp40);
                 var_s3 = 1;
                 var_s0 = 4;
                 goto block_28;
             }
-            if ((temp_a0_2 != 0) && (D_800DFDE0 == 0)) {
+            if ((temp_a0_2 != 0) && (gCollisionStepHit == 0)) {
                 var_ft0 = sp28 + sp38;
                 var_fv1 = sp30 + sp40;
                 var_s3 = 1;
@@ -5494,7 +5494,7 @@ block_28:
         } while (var_s0 < 4);
         if (var_s3 & 0xFF) {
             if (M2C_FIELD(&D_800A6EE4, u16 *, 2) == 0) {
-                if ((D_800DFDE0 == 1) || (sp18 = M2C_FIELD(arg0, f32 *, 0) - (sp28 * 4.5f), sp1C = (M2C_FIELD(arg0, f32 *, 4) - 4.0f) - 2.5f, sp20 = M2C_FIELD(arg0, f32 *, 8) - (sp30 * 4.5f), var_v0 = 1, ((collision_move_sphere(&sp18, 0.2f, 0U, NULL, 1U, 0) & 0xFF) == 0))) {
+                if ((gCollisionStepHit == 1) || (sp18 = M2C_FIELD(arg0, f32 *, 0) - (sp28 * 4.5f), sp1C = (M2C_FIELD(arg0, f32 *, 4) - 4.0f) - 2.5f, sp20 = M2C_FIELD(arg0, f32 *, 8) - (sp30 * 4.5f), var_v0 = 1, ((collision_move_sphere(&sp18, 0.2f, 0U, NULL, 1U, 0) & 0xFF) == 0))) {
                     var_v0 = 2;
                 }
                 M2C_FIELD(&D_800A6EE4, u16 *, 2) = var_v0;
@@ -5866,7 +5866,7 @@ s32 obj_physics_update(void **arg0, void *arg1) {
                 M2C_FIELD(temp_v0, u8 *, 0x98) = 0x64U;
             }
         }
-        if (D_800E0230 != 0) {
+        if (gCheatInvincible != 0) {
             obj_hit_handler(temp_v0, -0x12C, 8, 0);
         } else if (M2C_FIELD(arg0, u8 *, 0x2F4) & 1) {
             player_set_anim(arg0, -0x12C);
@@ -6288,7 +6288,7 @@ block_203:
             sp4CC += 2;
         } while (var_s6 < (s32) sp5C);
     }
-    if ((sp4BF != 0) && (sp478 != 7) && (D_800DFDE0 == 1)) {
+    if ((sp4BF != 0) && (sp478 != 7) && (gCollisionStepHit == 1)) {
         player_state_update(arg0);
         player_start_land(arg0);
     }
