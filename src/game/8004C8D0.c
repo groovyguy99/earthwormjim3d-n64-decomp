@@ -245,7 +245,7 @@ void player_respawn(Player *p, f32 t) {
     gCurLevel->itemsCollected = 0;
     for (i = 0; i < prs_list.n; i++) {
 
-        if (((s32 *)prs_list.objs[i].script) != NULL && *((s32 *)prs_list.objs[i].script) == 0xB0021) {
+        if (prs_list.objs[i].script != NULL && *(s32 *)prs_list.objs[i].script == 0xB0021) {
             prs_list.objs[i].flags |= 3;
         }
     }

@@ -2736,8 +2736,8 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                 if (!(e->flagsCC & 1) && !(z < e->worldMinZ) && !(e->worldMaxZ < z) &&
                     !(x < e->worldMinX) && !(e->worldMaxX < x) && !(y < e->worldMinY) &&
                     ((e->flags & 4) ||
-                     (e->script != NULL && (u32)(*((u16 *)e->script) - 0x46) < 2))) {
-                    if (e->script != NULL && *((u16 *)e->script) == 0x47) {
+                     (e->script != NULL && (u32)(e->script->type - 0x46) < 2))) {
+                    if (e->script != NULL && e->script->type == 0x47) {
                         if (obj_test_height(e, x, z, (OcwV3 *)n, (OcwR0 *)&res)) {
                             hitflag = 1;
                         }

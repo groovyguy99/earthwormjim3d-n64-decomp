@@ -1240,7 +1240,7 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
                     e->worldMinY <= p[1] + rad && p[0] - rad <= e->worldMaxX &&
                     p[2] - rad <= e->worldMaxZ && p[1] - rad <= e->worldMaxY &&
                     (e->script == NULL ||
-                     ((*((u16 *)e->script) != 0x31) & (*((u16 *)e->script) != 0x4E)))) {
+                     ((e->script->type != 0x31) & (e->script->type != 0x4E)))) {
                     for (i = 0; i < n; i++) {
                         if (ids[i] == l->id) {
                             i = n + 1;
@@ -1348,7 +1348,7 @@ void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
                     if ((t == NULL || !(t->flags & 0x800)) && e->worldMinX <= p[0] + rad && e->worldMinZ <= p[2] + rad &&
                         e->worldMinY <= p[1] + rad && p[0] - rad <= e->worldMaxX && p[2] - rad <= e->worldMaxZ &&
                         p[1] - rad <= e->worldMaxY &&
-                        (e->script == NULL || (*((u16 *)e->script) != 0x31 & *((u16 *)e->script) != 0x4E))) {
+                        (e->script == NULL || (e->script->type != 0x31 & e->script->type != 0x4E))) {
                         for (i = 0; i < n; i++) {
                             if (ids[i] == l->id) {
                                 i = n + 1;
@@ -1939,13 +1939,7 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     LMBS(0xC6) = LMBS(0xBA) - p[2];
 }
 
-typedef struct { f32 m[4][4]; } LgiM;
-typedef struct { LgiM *m0; void *m4; s32 f8; u8 fC; } LgiX;
-typedef struct { u16 type; u16 sub; u16 p4; u16 f6; u8 p8[0xC]; LgiX *x; } LgiD;
-typedef struct { u8 p0[4]; s32 f4; u8 p8[8]; u8 f10; u8 p11[3]; LgiM m; u8 pad[4]; } LgiC;
-typedef struct { u8 p0[8]; u16 cnt; u8 pA[2]; u8 *objs; } LgiL;
-#define D (*(LgiD **)(o + 0x1C))
-typedef struct { u16 e:9; u16 m:7; } LgiB;
+typedef struct { u8 p0[4]; LevelObj *ground; u8 p8[8]; u8 f10; u8 p11[3]; ShadowMtx m; u8 pad[4]; } LgiC;
 #define LGI_EXP(f) if ((f) != 0.0f) { u16 *h = (u16 *)&(f); u16 v = *h; u16 e = (v & 0xFF80) + (3 << 7); *h = e | (v & 0x7F); }
 void level_geo_init(void)
 {
@@ -1960,10 +1954,10 @@ void level_geo_init(void)
     {
       continue;
     }
-    switch (((LgiD *)o->script)->type)
+    switch (o->script->type)
     {
       case 11:
-        if (((LgiD *)o->script)->sub == 0x21)
+        if (o->script->common.a == 0x21)
       {
         break;
       }
@@ -1986,12 +1980,12 @@ void level_geo_init(void)
         c.m.m[2][0] *= 0.8f;
         c.m.m[2][1] *= 0.8f;
         c.m.m[2][2] *= 0.8f;
-        ((LgiD *)o->script)->x = ((void *(*)(s32)) heap_reserve)(0x10);
-        ((LgiD *)o->script)->x->fC = ((LgiD *)o->script)->sub == 0x25;
-        ((LgiD *)o->script)->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
-        ((LgiD *)o->script)->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
-        *((LgiD *)o->script)->x->m0 = c.m;
-        ((LgiD *)o->script)->x->f8 = c.f4;
+        o->script->common.shadow = ((void *(*)(s32)) heap_reserve)(0x10);
+        o->script->common.shadow->alwaysUpdate = o->script->common.a == 0x25;
+        o->script->common.shadow->mtx = ((void *(*)(s32)) heap_reserve)(0x40);
+        o->script->common.shadow->drawMtx = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
+        *o->script->common.shadow->mtx = c.m;
+        o->script->common.shadow->ground = c.ground;
       }
       else
       {
@@ -1999,12 +1993,12 @@ void level_geo_init(void)
         {
           goto skip;
         }
-        ((LgiD *)o->script)->x = ((void *(*)(s32)) heap_reserve)(0x10);
-        ((LgiD *)o->script)->x->fC = ((LgiD *)o->script)->sub == 0x25;
-        ((LgiD *)o->script)->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
-        ((LgiD *)o->script)->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
-        c.m = *((LgiM *) (&gIdentityMatrix));
-        *((LgiD *)o->script)->x->m0 = *((LgiM *) (&gIdentityMatrix));
+        o->script->common.shadow = ((void *(*)(s32)) heap_reserve)(0x10);
+        o->script->common.shadow->alwaysUpdate = o->script->common.a == 0x25;
+        o->script->common.shadow->mtx = ((void *(*)(s32)) heap_reserve)(0x40);
+        o->script->common.shadow->drawMtx = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
+        c.m = *((ShadowMtx *) (&gIdentityMatrix));
+        *o->script->common.shadow->mtx = *((ShadowMtx *) (&gIdentityMatrix));
       }
         if (c.m.m[3][0] != 0.0f)
       {
@@ -2030,17 +2024,17 @@ void level_geo_init(void)
         *h = e | (v & 0x7F);
       }
         ;
-        ((void (*)(LgiM *, void *)) guMtxF2L)(&c.m, ((LgiD *)o->script)->x->m4);
+        ((void (*)(ShadowMtx *, void *)) guMtxF2L)(&c.m, o->script->common.shadow->drawMtx);
         skip:
-      if (((LgiD *)o->script)->sub == 0x25)
+      if (o->script->common.a == 0x25)
       {
-        ((LgiD *)o->script)->sub = 0x1A;
+        o->script->common.a = 0x1A;
       }
 
         break;
 
       case 55:
-        if (((LgiD *)o->script)->sub != 2)
+        if (o->script->common.a != 2)
       {
         o->flags |= 0x100;
       }
@@ -2061,7 +2055,7 @@ void level_geo_init(void)
         break;
 
       case 94:
-        if (((LgiD *)o->script)->f6)
+        if (o->script->common.c)
       {
         o->flags |= 0x100;
       }
@@ -2793,9 +2787,9 @@ void level_load_triggers(LevelState *lvl, s32 idx) {
             continue;
         }
         t = NULL;
-        if (((LlgT *)lvl->objs[n].script) == NULL) {
+        if (lvl->objs[n].script == NULL) {
             t = ((void *(*)(s32))heap_reserve)(0x18);
-            lvl->objs[n].script = (u8 *)t;
+            ((u8 *)lvl->objs[n].script) = (u8 *)t;
             t->type = ((e[0] >> 12) & 0xFF) - 1;
             t->a = (e[0] >> 4) & 0xFF;
             { u32 h = (e[0] & 0xF) << 4; t->b = (e[1] >> 28) | h; }
@@ -2809,14 +2803,14 @@ void level_load_triggers(LevelState *lvl, s32 idx) {
             t->x14 = 0;
         }
         if (lvl->objs[n].model != NULL && *(void **)(lvl->objs[n].model + 0x10) != NULL
-            && ((LlgT *)lvl->objs[n].script) == NULL) {
-            lvl->objs[n].script = ((void *(*)(s32))heap_reserve)(0x18);
-            ((LlgT *)lvl->objs[n].script)->type = 2;
-            ((LlgT *)lvl->objs[n].script)->a = 1;
-            ((LlgT *)lvl->objs[n].script)->b = 0;
-            ((LlgT *)lvl->objs[n].script)->c = 0;
-            ((LlgT *)lvl->objs[n].script)->d = -1;
-            ((LlgT *)lvl->objs[n].script)->e = -1;
+            && lvl->objs[n].script == NULL) {
+            ((u8 *)lvl->objs[n].script) = ((void *(*)(s32))heap_reserve)(0x18);
+            lvl->objs[n].script->type = 2;
+            lvl->objs[n].script->common.a = 1;
+            lvl->objs[n].script->common.b = 0;
+            lvl->objs[n].script->common.c = 0;
+            lvl->objs[n].script->common.switchId = -1;
+            lvl->objs[n].script->common.switchId2 = -1;
         }
         if (t != NULL && t->type == 0x2C) {
             if (lvl->objs[n].props == NULL) {

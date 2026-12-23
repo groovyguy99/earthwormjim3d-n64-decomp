@@ -1170,7 +1170,7 @@ void input_update(u8 *a) {
             if (gDebugMenuEnabled != 0 && (gButtonsPressed & 0x20)) {
                 n = 0;
                 for (i = 0; i < gCurLevel->objCount; i++) {
-                    if (((u16 *)gCurLevel->objs[i].script) != NULL && *((u16 *)gCurLevel->objs[i].script) == 0xF) {
+                    if (gCurLevel->objs[i].script != NULL && gCurLevel->objs[i].script->type == 0xF) {
                         if (n == gButtonSequenceIndex) {
                             asm("":"=m"(LV->o));
                             gPlayer->mtx[3][0] = gCurLevel->objs[i].mtx[3][0];

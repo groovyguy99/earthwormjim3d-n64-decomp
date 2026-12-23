@@ -1036,8 +1036,8 @@ s32 menu_collect_udder(void) {
     LevelObj *o;
     for (i = 0; i < lv->objCount; i++) {
         o = &lv->objs[i];
-        if (((TrigDef *)o->script) != NULL && ((TrigDef *)o->script)->type == 0x32 && ((TrigDef *)o->script)->flag > 0 && !(trigger_get_flag(((TrigDef *)o->script)->flag) & 0xFF)) {
-            trigger_fire(&gCurLevel->triggers, ((TrigDef *)o->script)->flag, 1, gCurLevel);
+        if (o->script != NULL && o->script->type == 0x32 && o->script->common.switchId > 0 && !(trigger_get_flag(o->script->common.switchId) & 0xFF)) {
+            trigger_fire(&gCurLevel->triggers, o->script->common.switchId, 1, gCurLevel);
             save_set(0, gCurLevel->id, save_get(0, gCurLevel->id) + 1);
             save_store_level_flags(gCurLevel);
             save_write();

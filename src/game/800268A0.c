@@ -207,10 +207,10 @@ void bossfight_update_reward(void) {
             s0->flags &= 0xFFFE;
         }
         if (gPlayer->bossFight->timer == 0xDC) {
-            if (*(s16 *)(s0->script + 0xE) >= 0 &&
-                !(u8)trigger_get_flag(*(s16 *)(s0->script + 0xE))) {
+            if (s0->script->common.switchId >= 0 &&
+                !(u8)trigger_get_flag(s0->script->common.switchId)) {
                 for (j = 0; j < 5; j++) {
-                    trigger_fire(&gCurLevel->triggers, *(s16 *)(s0->script + 0xE) + j, 1, gCurLevel);
+                    trigger_fire(&gCurLevel->triggers, s0->script->common.switchId + j, 1, gCurLevel);
                 }
                 ((void (*)(void *))save_store_level_flags)(gCurLevel);
                 save_set(0, gCurLevel->id,
@@ -1585,7 +1585,7 @@ s32 bossfight_init(u8 **obj, u8 init)
         }
         e->owner = 0;
         e->obj = o;
-        switch (*((u16 *) (o->script + 2)))
+        switch (o->script->common.a)
         {
           case 2:
             o->flags &= 0xFFF8;
@@ -1606,7 +1606,7 @@ s32 bossfight_init(u8 **obj, u8 init)
 
       }
       else
-        if ((o->script != 0) && ((*((u16 *)o->script)) == 0x32))
+        if ((o->script != 0) && (o->script->type == 0x32))
       {
         {
           u16 idx_ = gPlayer->bossFight->itemCount++;
@@ -1884,7 +1884,7 @@ f32 collision_get_liquid_y(f32 x, f32 z) {
     CAD_DIV8(z);
     for (i = 0; i < n; i++) {
         e = (LevelObj *)((u8 *)gCollisionObjs + ids[i] * 0xD0);
-        if (e->script != NULL && (u16)(*((u16 *)e->script) - 0x46) < 2) {
+        if (e->script != NULL && (u16)(e->script->type - 0x46) < 2) {
             return e->mtx[3][1] / 8.0f;
         }
     }
@@ -3128,7 +3128,7 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                                 0xFF) {
                                 if (trig) {
                                     trigger_check_collide(e, gCurLevel, 0);
-                                    t = e->script;
+                                    t = ((u8 *)e->script);
                                     if (t != NULL && (*t == 0x15 || *t == 0x45 || *t == 0x58) && id != NULL &&
                                         *id != -1) {
                                         ((s16 *)t)[5] = *id;
@@ -3632,7 +3632,7 @@ s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
         o = &((LevelObj *)gCollisionObjs)[n->id];
         if (!(o->flagsCC & 1) && o->worldMinX <= x && o->worldMinZ <= z && x <= o->worldMaxX && z <= o->worldMaxZ && o->worldMinY <= y && y <= o->worldMaxY) {
             s = 1.0f / o->scale;
-            if ((o->flags & 4) && !(((u16 *)o->script) != NULL && *((u16 *)o->script) == 0xB)) {
+            if ((o->flags & 4) && !(o->script != NULL && o->script->type == 0xB)) {
                 m[0][0] = o->mtx[0][0] * s * s;
                 m[1][0] = o->mtx[0][1] * s * s;
                 m[2][0] = o->mtx[0][2] * s * s;

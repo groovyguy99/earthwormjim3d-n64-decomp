@@ -34,8 +34,6 @@ extern s32 gLevelObjMovedCount;
 extern M2C_UNK gCameraMatrix;
 
 typedef struct { f32 m[4][4]; } LuM;
-typedef struct LuH { LuM *m; u8 p4[4]; LevelObj *o; u8 on; } LuH;
-typedef struct { u16 type; u8 p2[0x12]; LuH *sh; } LuT;
 #define LV ((LevelState *)gCurLevel)
 #define OB (lv->drawList[i])
 #define FIRE(id, on) trigger_fire(&LV->triggers, id, on, LV)
@@ -132,7 +130,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
     gLevelObjFlag10Count = 0;
     for (i = 0; i < lv->drawListCount; i++) {
         k = OB->mover;
-        if (OB->script != NULL && ((LuT *)OB->script)->type == 0x37) {
+        if (OB->script != NULL && OB->script->type == 0x37) {
             OB->flagsCC |= 8;
         }
         if (k->flags & 0x20) {
@@ -449,12 +447,12 @@ void levobj_update_all(LevelState *lv, Player *pl) {
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if ((OB->flags & 0x100) && ((LuT *)OB->script)->type == 0x36) {
+        if ((OB->flags & 0x100) && OB->script->type == 0x36) {
             levobj_run_early(OB, 0, 0);
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if ((OB->flags & 0x100) && ((LuT *)OB->script)->type != 0x36) {
+        if ((OB->flags & 0x100) && OB->script->type != 0x36) {
             levobj_run_early(OB, 0, 0);
         }
         if (OB->flags & 0x1000) {
@@ -472,17 +470,17 @@ void levobj_update_all(LevelState *lv, Player *pl) {
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if (OB->script != NULL && ((LuT *)OB->script)->sh != NULL &&
-            ((OB->mover->flags & 1) || ((LuT *)OB->script)->sh->on != 0 ||
-             (((LuT *)OB->script)->sh->o != NULL && ((LuT *)OB->script)->sh->o->mover != NULL && (((LuT *)OB->script)->sh->o->mover->flags & 1)))) {
+        if (OB->script != NULL && OB->script->common.shadow != NULL &&
+            ((OB->mover->flags & 1) || OB->script->common.shadow->alwaysUpdate != 0 ||
+             (OB->script->common.shadow->ground != NULL && OB->script->common.shadow->ground->mover != NULL && (OB->script->common.shadow->ground->mover->flags & 1)))) {
             struct { s32 p0; LevelObj *o; u8 p8[8]; u8 hit; LuM m; u8 p54[4]; } h;
             LevelObj *o = OB;
-            LuM *m = ((LuT *)o->script)->sh->m;
+            ShadowMtx *m = o->script->common.shadow->mtx;
 
             memset((void *)&h, 0, 0x58);
             h.m.m[0][0] = h.m.m[1][1] = h.m.m[2][2] = h.m.m[3][3] = 1.0f;
             shadow_find_ground((void *)&h, o->mtx[3][0] / 8.0f, o->mtx[3][1] / 8.0f - 1.5f, o->mtx[3][2] / 8.0f, 0);
-            ((LuT *)o->script)->sh->o = h.o;
+            o->script->common.shadow->ground = h.o;
             if (h.hit != 0) {
                 h.m.m[0][0] *= 0.8f;
                 h.m.m[0][1] *= 0.8f;
@@ -493,7 +491,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                 h.m.m[2][0] *= 0.8f;
                 h.m.m[2][1] *= 0.8f;
                 h.m.m[2][2] *= 0.8f;
-                *m = h.m;
+                *(LuM *)m = h.m;
             } else {
                 m->m[3][3] = -1.0f;
             }

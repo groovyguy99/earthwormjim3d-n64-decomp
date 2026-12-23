@@ -35,7 +35,7 @@ void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
   {
     flag = (obj->props->flags & 0x3000) != 0;
   }
-  if ((obj->script != 0) && ((*((u16 *)obj->script)) == 0xB))
+  if ((obj->script != 0) && (obj->script->type == 0xB))
   {
     flag = 1;
   }
@@ -75,7 +75,7 @@ void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
     }
     return;
   }
-  if ((obj->script != 0) && ((*((u16 *)obj->script)) == 0xB))
+  if ((obj->script != 0) && (obj->script->type == 0xB))
   {
     ext = (*((s16 *) (obj->model + 0x28))) - (*((s16 *) (obj->model + 0x22)));
     t = (*((s16 *) (obj->model + 0x26))) - (*((s16 *) (obj->model + 0x20)));

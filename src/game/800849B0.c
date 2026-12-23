@@ -1318,15 +1318,15 @@ void level_start(void) {
     for (i = 0; i < LSF(u16, LLL, 8); i++) {
         o = LSF(u8 *, LLL, 0xC) + i * 0xD0;
         if (o->script != NULL) {
-            if (*((u16 *)o->script) == 0xB) {
+            if (o->script->type == 0xB) {
                 LSF(u16, o, 0xC8) |= 3;
             }
-            t = *((u16 *)o->script);
+            t = o->script->type;
             if (t == 0x15 || t == 0x2C || t == 0x1C || t == 0x1E || t == 0x31 || t == 0x4E || t == 0x34 || t == 1) {
                 LSF(u16, o, 0xC8) |= 7;
-                t = *((u16 *)o->script);
+                t = o->script->type;
                 if (t == 0x31 || t == 0x4E) {
-                    ((s16 *)o->script)[3] = 0;
+                    o->script->common.c = 0;
                     n = *((u16 *)o->model) & 0x3FF;
                     dst = LSF(s32, o, 0x18);
                     memcpy(dst,
