@@ -1,5 +1,7 @@
 #include "common.h"
+#include "ground_hit.h"
 #include "enemy_params.h"
+#include "collision.h"
 #include "frontend_model.h"
 #include "vec3f.h"
 #include "enemy.h"
@@ -3398,19 +3400,9 @@ void enemy_ai_23(Enemy *o, Enemy23Params *d) {
     }
 }
 
-typedef struct {
-    f32 m[4][4];
-} Ea20M;
-typedef struct {
-    u8 p0[0x10];
-    u8 hit;
-    u8 p11[3];
-    Ea20M m;
-    u8 p54[4];
-} Ea20C;
 void enemy_ai_20(Enemy *o, s32 a1) {
     Character *e = o->chr;
-    Ea20C c;
+    GroundHit c;
     s32 r;
     u8 *v;
 
@@ -3438,11 +3430,11 @@ void enemy_ai_20(Enemy *o, s32 a1) {
             o->chr->alpha = 0xFF;
         }
         memset(&c, 0, sizeof(c));
-        c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+        c.mtx.m[0][0] = c.mtx.m[1][1] = c.mtx.m[2][2] = c.mtx.m[3][3] = 1.0f;
         shadow_find_ground(&c, o->chr->mtx[3][0], o->chr->mtx[3][1], o->chr->mtx[3][2], 0);
         if (c.hit) {
             v = obj_spawn(0x2500840, 1, NULL, 3.0f, NULL, 0);
-            *(Ea20M *)(v + 4) = c.m;
+            *(ShadowMtx *)(v + 4) = c.mtx;
         }
     }
 }
@@ -3735,7 +3727,7 @@ void enemy_ai_10(Enemy *o, Enemy10Params *d) {
     Vec3f old;
     Vec3f cr;
     f32 cs[4];
-    Ea20C c;
+    GroundHit c;
     Character *e;
     s32 bl;
     s32 st;
@@ -3776,10 +3768,10 @@ void enemy_ai_10(Enemy *o, Enemy10Params *d) {
     st = o->state;
     if ((u32)(st - 13) < 2 || ((st & 0xFFFF) == 9 | (st & 0xFFFF) == 0) || (st & 0xFFFF) == 4) {
         memset(&c, 0, sizeof(c));
-        c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+        c.mtx.m[0][0] = c.mtx.m[1][1] = c.mtx.m[2][2] = c.mtx.m[3][3] = 1.0f;
         shadow_find_ground(&c, o->chr->mtx[3][0], o->chr->mtx[3][1], o->chr->mtx[3][2], 0);
         if (c.hit) {
-            *(Ea20M *)((u8 *)obj_spawn(0x2500840, 1, NULL, 1.0f, NULL, 0) + 4) = c.m;
+            *(ShadowMtx *)((u8 *)obj_spawn(0x2500840, 1, NULL, 1.0f, NULL, 0) + 4) = c.mtx;
         }
     }
     switch (o->state) {
@@ -3807,7 +3799,7 @@ void enemy_ai_10(Enemy *o, Enemy10Params *d) {
         o->flags = 3;
         memset(&o->chr->vel.x, 0, 0xC);
         if ((*(s32 *)&o->levelObj) == 0) {
-            *(Ea20M *)&o->chr->mtx[0][0] = (*(Ea20M *)&o->mtx[0][0]);
+            *(ShadowMtx *)&o->chr->mtx[0][0] = (*(ShadowMtx *)&o->mtx[0][0]);
         }
         o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
@@ -5016,7 +5008,7 @@ void enemy_ai_18(Enemy *o, Enemy18Params *arg1) {
 
 void enemy_ai_04(Enemy *o, Enemy04Params *d) {
     Character *e = o->chr;
-    Ea20C c;
+    GroundHit c;
     u8 *v;
     u8 a;
     s32 al;
@@ -5049,11 +5041,11 @@ void enemy_ai_04(Enemy *o, Enemy04Params *d) {
 skip:
     if ((o->state == 0) | (o->state == 4) || o->state == 5) {
         memset(&c, 0, sizeof(c));
-        c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+        c.mtx.m[0][0] = c.mtx.m[1][1] = c.mtx.m[2][2] = c.mtx.m[3][3] = 1.0f;
         shadow_find_ground(&c, o->chr->mtx[3][0], o->chr->mtx[3][1], o->chr->mtx[3][2], 0);
         if (c.hit) {
             v = obj_spawn(0x2500840, 1, NULL, 1.0f, NULL, 0);
-            *(Ea20M *)(v + 4) = c.m;
+            *(ShadowMtx *)(v + 4) = c.mtx;
         }
     }
     switch (o->state) {
@@ -5081,7 +5073,7 @@ skip:
         o->flags = 3;
         memset(&o->chr->vel.x, 0, 0xC);
         if ((*(s32 *)&o->levelObj) == 0) {
-            *(Ea20M *)&o->chr->mtx[0][0] = (*(Ea20M *)&o->mtx[0][0]);
+            *(ShadowMtx *)&o->chr->mtx[0][0] = (*(ShadowMtx *)&o->mtx[0][0]);
         }
         o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
@@ -6317,27 +6309,18 @@ void enemy_apply_damage(Enemy *e, s16 dmg, s16 type) {
     }
 }
 
-typedef struct {
-    u8 p0[0x18];
-    s32 x18;
-    u16 n;
-    u8 p1E[2];
-    u8 *hits[50];
-    Vec3f normals[50];
-    u8 p340[0x98];
-} EcmRes;
 s32 enemy_collide_move(Character *o_, s32 arg1, s32 arg2, u8 arg3) {
     Vec3f a;
     Vec3f b;
     Vec3f p;
     Vec3f q;
     f32 out[4];
-    EcmRes res;
+    CollisionList res;
     s32 ret = 0;
     s32 i;
     f32 r;
     Vec3f *n;
-    u8 *hit;
+    LevelObj *hit;
 
     if (o_->enemy->flags & 2) {
         o_->vel.y -= 0.3f;
@@ -6353,15 +6336,15 @@ s32 enemy_collide_move(Character *o_, s32 arg1, s32 arg2, u8 arg3) {
     a.y += r;
     b.y += r;
     ((void (*)(f32 *, f32 *, f32, u8 *, s32))collision_push_from_enemy)(&a.x, &b.x, r, o_, 0);
-    res.x18 = 1;
-    ((void (*)(EcmRes *, f32 *, f32 *, f32, s32, s32, s32, s32))collision_sweep)(&res, &a.x, &b.x, r, 0, 1, 0, 0);
+    res.unk18 = 1;
+    ((void (*)(CollisionList *, f32 *, f32 *, f32, s32, s32, s32, s32))collision_sweep)(&res, &a.x, &b.x, r, 0, 1, 0, 0);
     a.y -= r;
     b.y -= r;
-    for (i = 0; i < res.n; i++) {
+    for (i = 0; i < res.count; i++) {
         n = &res.normals[i];
-        hit = res.hits[i];
-        if (hit != NULL && *(u8 **)(hit + 0xC) != NULL) {
-            s16 t = *(s16 *)(*(u8 **)(hit + 0xC) + 8);
+        hit = res.objs[i];
+        if (hit != NULL && hit->props != NULL) {
+            s16 t = hit->props->kind;
             if ((t == 8) | (t == 0x12)) {
                 ((void (*)(void *, s32, s32, s32))obj_hit_handler)(o_->enemy, -400, 8, 0);
             }
@@ -6638,7 +6621,7 @@ u8 flyer_ai_update(Enemy *o, s32 id, EnemyFlyerParams *data, s32 frame, u8 a4, u
         o->flags = 3;
         memset(&o->chr->vel.x, 0, 0xC);
         if ((*(s32 *)&o->levelObj) == 0) {
-            *(Ea20M *)&o->chr->mtx[0][0] = (*(Ea20M *)&o->mtx[0][0]);
+            *(ShadowMtx *)&o->chr->mtx[0][0] = (*(ShadowMtx *)&o->mtx[0][0]);
         }
         o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);

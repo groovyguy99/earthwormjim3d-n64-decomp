@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ground_hit.h"
 #include "vec3f.h"
 #include "level_assets.h"
 #include "levobj.h"
@@ -1907,12 +1908,11 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     LMBS(0xC6) = LMBS(0xBA) - p[2];
 }
 
-typedef struct { u8 p0[4]; LevelObj *ground; u8 p8[8]; u8 f10; u8 p11[3]; ShadowMtx m; u8 pad[4]; } LgiC;
 #define LGI_EXP(f) if ((f) != 0.0f) { u16 *h = (u16 *)&(f); u16 v = *h; u16 e = (v & 0xFF80) + (3 << 7); *h = e | (v & 0x7F); }
 void level_geo_init(void)
 {
   float new_var;
-  LgiC c;
+  GroundHit c;
   s32 i;
   LevelObj *o;
   for (i = 0; i < gCurLevel->objCount; i++)
@@ -1935,24 +1935,24 @@ void level_geo_init(void)
       case 50:
         new_var = 8.0f;
         memset(&c, 0, 0x58);
-        c.m.m[0][0] = (c.m.m[1][1] = (c.m.m[2][2] = (c.m.m[3][3] = 1.0f)));
-        ((void (*)(LgiC *, f32, f32, f32, s32)) shadow_find_ground)(&c, o->mtx[3][0] / 8.0f, (o->mtx[3][1] / 8.0f) - 1.5f, o->mtx[3][2] / new_var, 0);
-        if (c.f10)
+        c.mtx.m[0][0] = (c.mtx.m[1][1] = (c.mtx.m[2][2] = (c.mtx.m[3][3] = 1.0f)));
+        ((void (*)(GroundHit *, f32, f32, f32, s32)) shadow_find_ground)(&c, o->mtx[3][0] / 8.0f, (o->mtx[3][1] / 8.0f) - 1.5f, o->mtx[3][2] / new_var, 0);
+        if (c.hit)
       {
-        c.m.m[0][0] *= 0.8f;
-        c.m.m[0][1] *= 0.8f;
-        c.m.m[0][2] *= 0.8f;
-        c.m.m[1][0] *= 0.8f;
-        c.m.m[1][1] *= 0.8f;
-        c.m.m[1][2] *= 0.8f;
-        c.m.m[2][0] *= 0.8f;
-        c.m.m[2][1] *= 0.8f;
-        c.m.m[2][2] *= 0.8f;
+        c.mtx.m[0][0] *= 0.8f;
+        c.mtx.m[0][1] *= 0.8f;
+        c.mtx.m[0][2] *= 0.8f;
+        c.mtx.m[1][0] *= 0.8f;
+        c.mtx.m[1][1] *= 0.8f;
+        c.mtx.m[1][2] *= 0.8f;
+        c.mtx.m[2][0] *= 0.8f;
+        c.mtx.m[2][1] *= 0.8f;
+        c.mtx.m[2][2] *= 0.8f;
         o->script->common.shadow = ((void *(*)(s32)) heap_reserve)(0x10);
         o->script->common.shadow->alwaysUpdate = o->script->common.a == 0x25;
         o->script->common.shadow->mtx = ((void *(*)(s32)) heap_reserve)(0x40);
         o->script->common.shadow->drawMtx = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
-        *o->script->common.shadow->mtx = c.m;
+        *o->script->common.shadow->mtx = c.mtx;
         o->script->common.shadow->ground = c.ground;
       }
       else
@@ -1965,34 +1965,34 @@ void level_geo_init(void)
         o->script->common.shadow->alwaysUpdate = o->script->common.a == 0x25;
         o->script->common.shadow->mtx = ((void *(*)(s32)) heap_reserve)(0x40);
         o->script->common.shadow->drawMtx = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
-        c.m = *((ShadowMtx *) (&gIdentityMatrix));
+        c.mtx = *((ShadowMtx *) (&gIdentityMatrix));
         *o->script->common.shadow->mtx = *((ShadowMtx *) (&gIdentityMatrix));
       }
-        if (c.m.m[3][0] != 0.0f)
+        if (c.mtx.m[3][0] != 0.0f)
       {
-        u16 *h = (u16 *) (&c.m.m[3][0]);
+        u16 *h = (u16 *) (&c.mtx.m[3][0]);
         u16 v = *h;
         u16 e = (v & 0xFF80) + (3 << 7);
         *h = e | (v & 0x7F);
       }
         ;
-        if (c.m.m[3][1] != 0.0f)
+        if (c.mtx.m[3][1] != 0.0f)
       {
-        u16 *h = (u16 *) (&c.m.m[3][1]);
+        u16 *h = (u16 *) (&c.mtx.m[3][1]);
         u16 v = *h;
         u16 e = (v & 0xFF80) + (3 << 7);
         *h = e | (v & 0x7F);
       }
         ;
-        if (c.m.m[3][2] != 0.0f)
+        if (c.mtx.m[3][2] != 0.0f)
       {
-        u16 *h = (u16 *) (&c.m.m[3][2]);
+        u16 *h = (u16 *) (&c.mtx.m[3][2]);
         u16 v = *h;
         u16 e = (v & 0xFF80) + (3 << 7);
         *h = e | (v & 0x7F);
       }
         ;
-        ((void (*)(ShadowMtx *, void *)) guMtxF2L)(&c.m, o->script->common.shadow->drawMtx);
+        ((void (*)(ShadowMtx *, void *)) guMtxF2L)(&c.mtx, o->script->common.shadow->drawMtx);
         skip:
       if (o->script->common.a == 0x25)
       {

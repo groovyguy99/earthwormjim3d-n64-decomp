@@ -1,4 +1,7 @@
 #include "common.h"
+#include "ground_hit.h"
+#include "objpool.h"
+#include "collision.h"
 #include "vec3f.h"
 #include "levobj.h"
 #include "level.h"
@@ -66,7 +69,7 @@ s32 rand(u8, void *);                                       /* extern */
 f64 sqrt(f64, s16, s16);                                    /* extern */
 s32 obj_can_free(void *arg0, u16 arg1);                   /* static */
 s32 obj_free(void *arg0, u16 arg1, s32 arg2);
-void shadow_find_ground(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4); /* static */
+void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player);
 void obj_spawn_streak(s32 arg0, f32 *arg1, f32 *arg2);                   /* static */
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
@@ -416,8 +419,6 @@ typedef struct {
 typedef struct { u8 p0[0xC80]; u16 count; OuO objs[1]; } OuS;
 typedef struct { u8 *model; u8 p4[0x4C]; f32 lo, hi; u8 p58[0xC0 - 0x58]; } OuE;
 typedef struct { u8 p0[0xC0]; OuS *slots; u8 pC4[0x44]; OuE *en; u8 p10C[0x250 - 0x10C]; s32 x250; } OuL;
-typedef struct { u8 p0[0x18]; s32 mode; u16 hit; u8 *obj[50]; Vec3f n[62]; f32 pad[2]; } OuR;
-typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define OPOS(o) (*(Vec3f *)(o)->mtx.m[3])
 #define OROW(o, i) (*(Vec3f *)(o)->mtx.m[i])
 #define PL ((u8 *)gPlayer)
@@ -517,11 +518,11 @@ void obj_update_all(OuL *lv) {
     SpMtx old;
     Vec3f s98;
     Vec3f sA8;
-    OuR hit;
+    CollisionList hit;
     Vec3f s490;
     Vec3f s4A0;
     Vec3f s4B0;
-    OuW s4C0;
+    GroundHit s4C0;
     Vec3f s518;
     SpMtx s528;
     SpMtx s568;
@@ -533,7 +534,7 @@ void obj_update_all(OuL *lv) {
     Vec3f s628;
     SpMtx s638;
     Vec3f s678;
-    OuR s688;
+    CollisionList s688;
     Vec3f sA60;
     Vec3f sA70;
     SpMtx sA80;
@@ -708,13 +709,13 @@ void obj_update_all(OuL *lv) {
                 s490.y -= o->vel.y;
                 s490.z -= o->vel.z;
                 s4A0 = OPOS(o);
-                hit.mode = 2;
-                ((void (*)(OuR *, Vec3f *, Vec3f *, f32, s32, s32, s32, s32))collision_sweep)(&hit, &OPOS(o), &s490, 2.0f, 0, 1, 0, 0);
+                hit.unk18 = 2;
+                ((void (*)(CollisionList *, Vec3f *, Vec3f *, f32, s32, s32, s32, s32))collision_sweep)(&hit, &OPOS(o), &s490, 2.0f, 0, 1, 0, 0);
                 done = 0;
-                if (hit.hit != 0) {
-                    for (j = 0; j < hit.hit; j++) {
-                        if (!done && (hit.obj[j] == NULL || (*(u16 *)(hit.obj[j] + 0xC8) & 4))) {
-                            s4B0 = hit.n[j];
+                if (hit.count != 0) {
+                    for (j = 0; j < hit.count; j++) {
+                        if (!done && (hit.objs[j] == NULL || (hit.objs[j]->flags & 4))) {
+                            s4B0 = hit.normals[j];
                             if (s4B0.x == 0.0f && s4B0.z == 0.0f && s4B0.y == 0.0f) {
                                 continue;
                             }
@@ -730,12 +731,12 @@ void obj_update_all(OuL *lv) {
                             done = 1;
                             F_DEBRIS(0, 10, 10, 0x09050805, 0.5f);
                         }
-                        if (hit.obj[j] != NULL) {
-                            u16 *tr = *(u16 **)(hit.obj[j] + 0x1C);
+                        if (hit.objs[j] != NULL) {
+                            LevelObjScript *tr = hit.objs[j]->script;
                             if (tr != NULL) {
-                                if (((tr[0] == 0x15) | (tr[0] == 0x45)) || tr[0] == 0x58) {
-                                    tr[5] = 10;
-                                    ((void (*)(void *, s32, s32))levobj_run)(hit.obj[j], 0, 1);
+                                if (((tr->type == 0x15) | (tr->type == 0x45)) || tr->type == 0x58) {
+                                    tr->breakable.hitBy = 10;
+                                    ((void (*)(void *, s32, s32))levobj_run)(hit.objs[j], 0, 1);
                                 }
                             }
                         }
@@ -829,10 +830,10 @@ v2.z = OPOS(o).z;
                     }
                 }
                 memset(&s4C0, 0, 0x58);
-                s4C0.m.m[0][0] = s4C0.m.m[1][1] = s4C0.m.m[2][2] = s4C0.m.m[3][3] = 1.0f;
-                ((void (*)(OuW *, f32, f32, f32, s32))shadow_find_ground)(&s4C0, v2.x, v2.y, v2.z, 0);
+                s4C0.mtx.m[0][0] = s4C0.mtx.m[1][1] = s4C0.mtx.m[2][2] = s4C0.mtx.m[3][3] = 1.0f;
+                ((void (*)(GroundHit *, f32, f32, f32, s32))shadow_find_ground)(&s4C0, v2.x, v2.y, v2.z, 0);
                 if (s4C0.hit != 0) {
-                    F_SPAWN(0x02500840, 1, NULL, sc, NULL, 0)->mtx = s4C0.m;
+                    F_SPAWN(0x02500840, 1, NULL, sc, NULL, 0)->mtx = *(SpMtx *)&s4C0.mtx;
                 }
                 v1.x = v2.x - gPlayer->mtx[3][0];
                 v1.y = v2.y - (gPlayer->mtx[3][1] + 4.0f);
@@ -1621,23 +1622,23 @@ o->vel.x = 2.0f * (a * 0.2f); o->vel.y = b * 0.2f + 0.1f; o->vel.z = 2.0f * (c *
                 s5A8.y -= o->vel.y;
                 s5A8.z -= o->vel.z;
                 v2 = OPOS(o);
-                s688.mode = 2;
-                ((void (*)(OuR *, Vec3f *, Vec3f *, f32, s32, s32, s32, s32))collision_sweep)(&s688, &OPOS(o), &s5A8, 1.75f, 0, 1, 0, 0);
-                if (s688.hit != 0) {
+                s688.unk18 = 2;
+                ((void (*)(CollisionList *, Vec3f *, Vec3f *, f32, s32, s32, s32, s32))collision_sweep)(&s688, &OPOS(o), &s5A8, 1.75f, 0, 1, 0, 0);
+                if (s688.count != 0) {
                     u8 done = 0;
-                    for (j = 0; j < s688.hit; j++) {
-                        if (s688.obj[j] != NULL) {
-                            u16 *tr = *(u16 **)(s688.obj[j] + 0x1C);
+                    for (j = 0; j < s688.count; j++) {
+                        if (s688.objs[j] != NULL) {
+                            LevelObjScript *tr = s688.objs[j]->script;
                             if (tr != NULL) {
-                                if ((*tr == 0x15) | (*tr == 0x45)) {
-                                    tr[5] = 0xA;
-                                    ((void (*)(void *, s32, s32))levobj_run)(s688.obj[j], 0, 1);
+                                if ((tr->type == 0x15) | (tr->type == 0x45)) {
+                                    tr->breakable.hitBy = 0xA;
+                                    ((void (*)(void *, s32, s32))levobj_run)(s688.objs[j], 0, 1);
                                 }
                             }
                         }
-                        if (!done && (s688.obj[j] == NULL || (*(u16 *)(s688.obj[j] + 0xC8) & 4))) {
+                        if (!done && (s688.objs[j] == NULL || (s688.objs[j]->flags & 4))) {
                             f32 d;
-                            s678 = s688.n[j];
+                            s678 = s688.normals[j];
                             d = OUDOT(s678, o->vel);
                             done = 1;
                             o->vel.x -= 2.0f * s678.x * d;
@@ -2472,29 +2473,18 @@ spr_done:;
     *arg0 = g;
 }
 
-typedef struct {
-    f32 m[4][4];
-} OwdMtx;
-typedef struct {
-    f32 y;
-    u8 p4[0xC];
-    u8 hit;
-    u8 p11[3];
-    OwdMtx m;
-    f32 x54;
-} OwdCol;
-void obj_place_shadow(u8 *obj, f32 x, f32 y, f32 z) {
-    OwdCol c;
+void obj_place_shadow(SpawnedObj *obj, f32 x, f32 y, f32 z) {
+    GroundHit c;
 
     memset(&c, 0, sizeof(c));
-    c.m.m[0][0] = c.m.m[1][1] = c.m.m[2][2] = c.m.m[3][3] = 1.0f;
+    c.mtx.m[0][0] = c.mtx.m[1][1] = c.mtx.m[2][2] = c.mtx.m[3][3] = 1.0f;
     shadow_find_ground(&c, x, y, z, 1);
     if (c.hit == 0) {
         c.y = 1000.0f;
     }
-    *(OwdMtx *)(obj + 4) = c.m;
-    *(f32 *)(obj + 0xA0) = c.x54;
-    *(f32 *)(obj + 0x38) = c.y;
+    *(ShadowMtx *)obj->mtx = c.mtx;
+    obj->scale = c.shadowScale;
+    obj->mtx[3][1] = c.y;
 }
 
 #define OWC_DIV8(f)                                                                                                    \
@@ -2626,14 +2616,13 @@ u8 obj_get_tri_height(LevelObj *o, f32 x, f32 z, f32 *out, f32 *h)
 
 u8 obj_get_tri_height();
 typedef struct { f32 v[3]; } OcwV3;
-typedef struct { f32 h; u8 *e; s32 axis; s16 ea, eb; u8 hit; } OcwR0;
-inline u8 obj_test_height(LevelObj *e, f32 x, f32 z, OcwV3 *out, OcwR0 *r) {
+inline u8 obj_test_height(LevelObj *e, f32 x, f32 z, OcwV3 *out, GroundHit *r) {
     OcwV3 pos;
     f32 h[2];
-    if (((u8 (*)(u8 *, f32, f32, f32 *, f32 *))obj_get_tri_height)(e, x, z, (f32 *)&pos, h) && r->h < h[0]) {
+    if (((u8 (*)(u8 *, f32, f32, f32 *, f32 *))obj_get_tri_height)(e, x, z, (f32 *)&pos, h) && r->y < h[0]) {
         r->hit = 1;
-        r->h = h[0];
-        r->e = NULL;
+        r->y = h[0];
+        r->ground = NULL;
         *out = pos;
         return 1;
     }
@@ -2655,14 +2644,6 @@ typedef struct {
     CadN *head;
     u8 p[20];
 } CadC;
-typedef struct {
-    f32 h;
-    u8 *e;
-    s32 axis;
-    s16 ea, eb;
-    u8 hit;
-    u8 pad[0x58 - 0x11];
-} OcwR;
 #define OCW_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
@@ -2673,11 +2654,10 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-#define oc ((OwdCol *)outf)
-void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
-    OcwR res;
-    OcwR cur;
-    OcwR best;
+void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player) {
+    GroundHit res;
+    GroundHit cur;
+    GroundHit best;
     f32 p1[4];
     f32 p2[4];
     f32 p[4];
@@ -2705,10 +2685,10 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
 
     y += 0.5f;
     surf[0] = 0;
-    res.h = CTS(x, z, n, surf) - 0.1f;
+    res.y = CTS(x, z, n, surf) - 0.1f;
     found = 0;
     hitflag = 0;
-    OCW_MUL8(res.h);
+    OCW_MUL8(res.y);
     OCW_MUL8(x);
     OCW_MUL8(y);
     OCW_MUL8(z);
@@ -2716,7 +2696,7 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
         hitflag = 1;
     }
     cs = gCollisionCellSize * gCollisionCellScale;
-    res.e = NULL;
+    res.ground = NULL;
     fcs = cs;
     gx = x / fcs;
     gz = z / fcs;
@@ -2738,7 +2718,7 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                     ((e->flags & 4) ||
                      (e->script != NULL && (u32)(e->script->type - 0x46) < 2))) {
                     if (e->script != NULL && e->script->type == 0x47) {
-                        if (obj_test_height(e, x, z, (OcwV3 *)n, (OcwR0 *)&res)) {
+                        if (obj_test_height(e, x, z, (OcwV3 *)n, &res)) {
                             hitflag = 1;
                         }
                     } else {
@@ -2748,7 +2728,7 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                         CTT(e, tm, p2, x, e->worldMinY - 2.4f, z);
                         for (; (axis < 3) & !found; axis++) {
                                 cur.hit = 0;
-                                cur.h = res.h;
+                                cur.y = res.y;
                                 if (axis == 0) {
                                     a[0] = p1[1];
                                     a[1] = p1[2];
@@ -2817,26 +2797,26 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                                                     p[2] = p1[2];
                                                 }
                                                 MMV(p, e->mtx, p);
-                                                if (p[1] > cur.h && p[1] < y + 1.0f) {
-                                                    cur.h = p[1];
+                                                if (p[1] > cur.y && p[1] < y + 1.0f) {
+                                                    cur.y = p[1];
                                                     cur.hit = 1;
                                                     if (y <= p[1]) {
                                                         found = 1;
                                                     }
                                                     cur.axis = axis;
-                                                    *(OcwS2 *)&cur.ea = *(OcwS2 *)((s2 * 8) + *(s32 *)(axis * 0x14 + *(s32 *)(e->model + 0x18) + 0x10));
-                                                    cur.e = e;
+                                                    *(OcwS2 *)&cur.edgeX = *(OcwS2 *)((s2 * 8) + *(s32 *)(axis * 0x14 + *(s32 *)(e->model + 0x18) + 0x10));
+                                                    cur.ground = e;
                                                 }
                                             }
                                         }
                                     }
                                 if (cur.hit) {
                                     if (gPlayer->groundObj) {
-                                        if (!best.hit || cur.h > best.h) {
+                                        if (!best.hit || cur.y > best.y) {
                                             best = cur;
                                         }
                                     } else {
-                                        if (!best.hit || cur.h < best.h) {
+                                        if (!best.hit || cur.y < best.y) {
                                             best = cur;
                                         }
                                     }
@@ -2844,9 +2824,9 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                                 }
                                 }
                         }
-                        if (best.hit == 1 && best.h > res.h) {
+                        if (best.hit == 1 && best.y > res.y) {
                             dbg[0] = x;
-                            dbg[1] = best.h;
+                            dbg[1] = best.y;
                             dbg[2] = z;
                             OCW_DIV8(dbg[0]);
                             OCW_DIV8(dbg[1]);
@@ -2858,30 +2838,30 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
             } while ((node != NULL) & !found);
         }
     }
-    if (res.e != NULL) {
+    if (res.ground != NULL) {
         f32 m[4][4];
         hitflag = 1;
-        *(OwdMtx *)m = *(OwdMtx *)(res.e + 0x70);
+        *(ShadowMtx *)m = *(ShadowMtx *)res.ground->mtx;
         m[3][0] = 0;
         m[3][1] = 0;
         m[3][2] = 0;
         if (res.axis == 0) {
             n[0] = 0.0f;
-            n[1] = res.ea;
-            n[2] = res.eb;
+            n[1] = res.edgeX;
+            n[2] = res.edgeZ;
         } else if (res.axis == 1) {
             n[1] = 0.0f;
-            n[0] = res.ea;
-            n[2] = res.eb;
+            n[0] = res.edgeX;
+            n[2] = res.edgeZ;
         } else {
             n[2] = 0.0f;
-            n[0] = res.ea;
-            n[1] = res.eb;
+            n[0] = res.edgeX;
+            n[1] = res.edgeZ;
         }
         MMV(n, m, n);
     }
     if (!hitflag) {
-        oc->hit = 0;
+        outf->hit = 0;
         return;
     }
     VN(n);
@@ -2903,50 +2883,50 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     VC(bn, t, n);
     VN(bn);
     if (player) {
-        oc->m.m[0][0] = t[0] * gPlayer->shadowScale;
-        oc->m.m[0][1] = t[1] * gPlayer->shadowScale;
-        oc->m.m[0][2] = t[2] * gPlayer->shadowScale;
-        oc->m.m[1][0] = n[0];
-        oc->m.m[1][1] = n[1];
-        oc->m.m[1][2] = n[2];
-        oc->m.m[2][0] = bn[0] * gPlayer->unk45C;
-        oc->m.m[2][1] = bn[1] * gPlayer->unk45C;
-        oc->m.m[2][2] = bn[2] * gPlayer->unk45C;
+        outf->mtx.m[0][0] = t[0] * gPlayer->shadowScale;
+        outf->mtx.m[0][1] = t[1] * gPlayer->shadowScale;
+        outf->mtx.m[0][2] = t[2] * gPlayer->shadowScale;
+        outf->mtx.m[1][0] = n[0];
+        outf->mtx.m[1][1] = n[1];
+        outf->mtx.m[1][2] = n[2];
+        outf->mtx.m[2][0] = bn[0] * gPlayer->unk45C;
+        outf->mtx.m[2][1] = bn[1] * gPlayer->unk45C;
+        outf->mtx.m[2][2] = bn[2] * gPlayer->unk45C;
     } else {
-        oc->m.m[0][0] = t[0];
-        oc->m.m[0][1] = t[1];
-        oc->m.m[0][2] = t[2];
-        oc->m.m[1][0] = n[0];
-        oc->m.m[1][1] = n[1];
-        oc->m.m[1][2] = n[2];
-        oc->m.m[2][0] = bn[0];
-        oc->m.m[2][1] = bn[1];
-        oc->m.m[2][2] = bn[2];
+        outf->mtx.m[0][0] = t[0];
+        outf->mtx.m[0][1] = t[1];
+        outf->mtx.m[0][2] = t[2];
+        outf->mtx.m[1][0] = n[0];
+        outf->mtx.m[1][1] = n[1];
+        outf->mtx.m[1][2] = n[2];
+        outf->mtx.m[2][0] = bn[0];
+        outf->mtx.m[2][1] = bn[1];
+        outf->mtx.m[2][2] = bn[2];
     }
-    oc->y = res.h;
+    outf->y = res.y;
     OCW_DIV8(x);
-    OCW_DIV8(oc->y);
+    OCW_DIV8(outf->y);
     OCW_DIV8(z);
-    oc->m.m[3][0] = x;
-    oc->m.m[3][1] = oc->y;
-    oc->m.m[3][2] = z;
+    outf->mtx.m[3][0] = x;
+    outf->mtx.m[3][1] = outf->y;
+    outf->mtx.m[3][2] = z;
     if (player) {
         f32 d;
-        d = y - res.h;
+        d = y - res.y;
         OCW_DIV8(d);
         if (d > 10.0f || d < 0.0f) {
-            oc->x54 = 0.375f;
+            outf->shadowScale = 0.375f;
         } else {
-            oc->x54 = (1.0f - d / 20.0f) * 0.75f;
+            outf->shadowScale = (1.0f - d / 20.0f) * 0.75f;
         }
     } else {
         OCW_DIV8(y);
-        if (!(oc->y < y)) goto zero;
+        if (!(outf->y < y)) goto zero;
     }
-    oc->hit = hitflag;
+    outf->hit = hitflag;
     return;
 zero:
-    oc->hit = 0;
+    outf->hit = 0;
 }
 
 #define OAB_DIV8(x)                                                                                                    \

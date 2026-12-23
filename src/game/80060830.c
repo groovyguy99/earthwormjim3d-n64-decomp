@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ground_hit.h"
 #include "vec3f.h"
 #include "levobj.h"
 #include "mover.h"
@@ -473,25 +474,25 @@ void levobj_update_all(LevelState *lv, Player *pl) {
         if (OB->script != NULL && OB->script->common.shadow != NULL &&
             ((OB->mover->flags & 1) || OB->script->common.shadow->alwaysUpdate != 0 ||
              (OB->script->common.shadow->ground != NULL && OB->script->common.shadow->ground->mover != NULL && (OB->script->common.shadow->ground->mover->flags & 1)))) {
-            struct { s32 p0; LevelObj *o; u8 p8[8]; u8 hit; LuM m; u8 p54[4]; } h;
+            GroundHit h;
             LevelObj *o = OB;
             ShadowMtx *m = o->script->common.shadow->mtx;
 
             memset((void *)&h, 0, 0x58);
-            h.m.m[0][0] = h.m.m[1][1] = h.m.m[2][2] = h.m.m[3][3] = 1.0f;
+            h.mtx.m[0][0] = h.mtx.m[1][1] = h.mtx.m[2][2] = h.mtx.m[3][3] = 1.0f;
             shadow_find_ground((void *)&h, o->mtx[3][0] / 8.0f, o->mtx[3][1] / 8.0f - 1.5f, o->mtx[3][2] / 8.0f, 0);
-            o->script->common.shadow->ground = h.o;
+            o->script->common.shadow->ground = h.ground;
             if (h.hit != 0) {
-                h.m.m[0][0] *= 0.8f;
-                h.m.m[0][1] *= 0.8f;
-                h.m.m[0][2] *= 0.8f;
-                h.m.m[1][0] *= 0.8f;
-                h.m.m[1][1] *= 0.8f;
-                h.m.m[1][2] *= 0.8f;
-                h.m.m[2][0] *= 0.8f;
-                h.m.m[2][1] *= 0.8f;
-                h.m.m[2][2] *= 0.8f;
-                *(LuM *)m = h.m;
+                h.mtx.m[0][0] *= 0.8f;
+                h.mtx.m[0][1] *= 0.8f;
+                h.mtx.m[0][2] *= 0.8f;
+                h.mtx.m[1][0] *= 0.8f;
+                h.mtx.m[1][1] *= 0.8f;
+                h.mtx.m[1][2] *= 0.8f;
+                h.mtx.m[2][0] *= 0.8f;
+                h.mtx.m[2][1] *= 0.8f;
+                h.mtx.m[2][2] *= 0.8f;
+                *m = h.mtx;
             } else {
                 m->m[3][3] = -1.0f;
             }
