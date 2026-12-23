@@ -37,7 +37,7 @@ void camera_paths_load();
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32);         /* extern */
 M2C_UNK hud_set_viewport();                                               /* extern */
 void backdrop_load();
-M2C_UNK cheat_flags_init();                                               /* extern */
+M2C_UNK cheats_disable_all();                                               /* extern */
 M2C_UNK collision_find_floor(s16 *, M2C_UNK);                             /* extern */
 M2C_UNK save_load(M2C_UNK);                                             /* extern */
 M2C_UNK save_write();                                                  /* extern */
@@ -51,13 +51,13 @@ M2C_UNK game_check_restart();                                             /* ext
 M2C_UNK view_update_matrices(void *, s32 *);                              /* extern */
 M2C_UNK save_store_level_flags(void *);                                          /* extern */
 M2C_UNK save_restore_level_flags(void *);                                       /* extern */
-s32 debug_menu_create(void *, ...); /* extern */
+s32 menu_create(void *, ...); /* extern */
 s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 M2C_UNK projectile_table_init();                                              /* extern */
 M2C_UNK hud_init();                                                           /* extern */
 M2C_UNK hud_reset(s32 *, void *);                                             /* extern */
-M2C_UNK checkpoint_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32);              /* extern */
-M2C_UNK checkpoint_clear(M2C_UNK *);                                          /* extern */
+M2C_UNK hud_banner_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32);              /* extern */
+M2C_UNK hud_banner_clear(M2C_UNK *);                                          /* extern */
 M2C_UNK player_reset_lives(void *);                                           /* extern */
 M2C_UNK player_camera_init(void *, M2C_UNK);                                  /* extern */
 M2C_UNK player_table_init(void *);                                            /* extern */
@@ -140,7 +140,7 @@ extern M2C_UNK osAppNMIBuffer;
 extern s32 D_80000320;
 extern s32 D_80000324;
 extern M2C_UNK gTextTable;
-extern M2C_UNK D_800A6834;
+extern M2C_UNK gVideoAntialias;
 extern s16 D_800A6F00;
 extern char *D_800A6FF0[];
 extern M2C_UNK D_800A6FF4;
@@ -165,16 +165,16 @@ extern M2C_UNK D_800AF147;
 extern void *gPlayer;
 extern s32 D_800AF150;
 extern void *gCurLevel;
-extern M2C_UNK D_800AF158;
-extern M2C_UNK D_800AF159;
-extern u8 D_800AF15A;
-extern M2C_UNK D_800AF15B;
-extern M2C_UNK D_800AF15C;
-extern u8 D_800AF15D;
-extern M2C_UNK D_800AF15E;
-extern M2C_UNK D_800AF15F;
-extern M2C_UNK D_800AF160;
-extern u8 gReplayActive;
+extern M2C_UNK gShowFps;
+extern M2C_UNK gShowCoords;
+extern u8 gFreezeFrame;
+extern M2C_UNK gShowTimer;
+extern M2C_UNK gFrameCompensate;
+extern u8 gCheckpointSet;
+extern M2C_UNK gVideoDither;
+extern M2C_UNK gVideoGamma;
+extern M2C_UNK gShowHeap;
+extern u8 gDebugMenuEnabled;
 extern u8 D_800AF162;
 extern f32 gTimeScale;
 extern f32 D_800AF168;
@@ -207,13 +207,13 @@ extern s16 gLanguage;
 extern s32 D_800D27A0;
 extern s32 *gFramebuffers;
 extern M2C_UNK gSfxPlayer;
-extern M2C_UNK D_800D3C1D;
+extern M2C_UNK gMusicEnabled;
 extern M2C_UNK gControllerState;
 extern u32 gButtonsPressed;
 extern M2C_UNK gSiMesgQueue;
 extern M2C_UNK D_800D4128;
-extern M2C_UNK D_800D9C7C;
-extern s32 D_800D9C80;
+extern M2C_UNK gMenuActive;
+extern s32 gMenuMode;
 extern void *D_800D9C84;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9D20;
@@ -222,7 +222,7 @@ extern s32 D_800DFE48;
 extern M2C_UNK D_800DFE4C;
 extern s32 D_800E0178;
 extern M2C_UNK D_800E0194;
-extern M2C_UNK D_800E022E;
+extern M2C_UNK gCheatHealth;
 extern f32 gCheckpointX;
 extern f32 gCheckpointY;
 extern f32 gCheckpointZ;
@@ -262,7 +262,7 @@ extern s32 D_800E9C94;
 extern s32 D_800E9CA0;
 extern s32 D_800E9CA4;
 extern f32 D_800E9CAC;
-extern M2C_UNK D_800E9CB0;
+extern M2C_UNK gRealCam;
 extern f32 D_800E9CE8;
 extern s32 D_800E9D90;
 extern M2C_UNK D_800E9DA4;
@@ -276,20 +276,20 @@ extern s32 D_800EA244;
 extern M2C_UNK gSchedStackTop;
 extern s32 gAnimBuffer;
 extern s32 D_803B5000;
-extern M2C_UNK debug_set_speed;
-extern M2C_UNK debug_stop_sound;
-extern M2C_UNK debug_next_level;
-extern M2C_UNK debug_toggle_fps;
-extern M2C_UNK debug_prev_level;
-extern M2C_UNK debug_flag_set;
-extern M2C_UNK debug_toggle_rumble;
-extern M2C_UNK debug_fire_weapon;
-extern M2C_UNK debug_set_checkpoint;
-extern M2C_UNK debug_menu_back;
-extern M2C_UNK debug_nop;
-extern M2C_UNK debug_give_ammo;
-extern M2C_UNK debug_give_health;
-extern M2C_UNK debug_menu_close;
+extern M2C_UNK menu_set_music_volume;
+extern M2C_UNK menu_quit_game;
+extern M2C_UNK menu_goto_level;
+extern M2C_UNK menu_set_sfx_fx;
+extern M2C_UNK menu_goto_brain;
+extern M2C_UNK menu_resume;
+extern M2C_UNK menu_collect_udder;
+extern M2C_UNK menu_kill_boss;
+extern M2C_UNK menu_give_marbles;
+extern M2C_UNK menu_disable_debug;
+extern M2C_UNK menu_nop;
+extern M2C_UNK menu_music_toggled;
+extern M2C_UNK menu_sfx_toggled;
+extern M2C_UNK menu_show_progress;
 
 void debug_printf(s32 arg0, ...) {
 }
@@ -407,7 +407,7 @@ typedef struct DmuMenu {
 extern char *DmT[][12] __asm__("D_800A6FF0");
 typedef struct { s32 v; s32 pad[25]; } DmL;
 extern DmL DmLT[] __asm__("D_800A8A04");
-void debug_menu_update(void)
+void menu_build_all(void)
 {
   s32 lv;
   s32 cnt;
@@ -416,15 +416,15 @@ void debug_menu_update(void)
   s32 more;
   DmuMenu *m;
   u8 *p;
-  if (gReplayActive != 0)
+  if (gDebugMenuEnabled != 0)
   {
-    debug_menu_create(&D_800D9C7C, "main menu", 5, "level menus", 1, 3, "levels menu", 1, "hub", 1, 2, &debug_next_level, 0, 0, 0, "game progress", 1, 2, &debug_menu_close, 0, 0, 0, "tools menu", 1, 3, "tools menu", 5, "audio tools", 1, 3, "audio tools", 8, "music", 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, "sfx", 1, 1, ((u8 *) (&D_800D3C1D)) - 1, &debug_give_health, 0, 0, 0, "no dsp", 1, 2, &debug_toggle_fps, 0, 0, 0, "small room dsp", 1, 2, &debug_toggle_fps, 1, 0, 0, "big room dsp", 1, 2, &debug_toggle_fps, 2, 0, 0, "chorus dsp", 1, 2, &debug_toggle_fps, 3, 0, 0, "flange dsp", 1, 2, &debug_toggle_fps, 4, 0, 0, "echo dsp", 1, 2, &debug_toggle_fps, 5, 0, 0, "music volumes", 1, 3, "music volumes", 4, "volumes 0-2", 1, 3, "music volumes", 5, "  level 0    ", 1, 2, &debug_set_speed, 0, 0, 0, "  level 0.5  ", 1, 2, &debug_set_speed, 5, 0, 0, "  level 1    ", 1, 2, &debug_set_speed, 0xA, 0, 0, "  level 1.5  ", 1, 2, &debug_set_speed, 0xF, 0, 0, "  level 2    ", 1, 2, &debug_set_speed, 0x14, 0, 0, "volumes 2.5-4.5", 1, 3, "music volumes", 5, "  level 2.5  ", 1, 2, &debug_set_speed, 0x19, 0, 0, "  level 3    ", 1, 2, &debug_set_speed, 0x1E, 0, 0, "  level 3.5  ", 1, 2, &debug_set_speed, 0x23, 0, 0, "  level 4    ", 1, 2, &debug_set_speed, 0x28, 0, 0, "  level 4.5  ", 1, 2, &debug_set_speed, 0x2D, 0, 0, "volumes 5-7  ", 1, 3, "music volumes", 5, "  level 5    ", 1, 2, &debug_set_speed, 0x32, 0, 0, "  level 5.5  ", 1, 2, &debug_set_speed, 0x37, 0, 0, "  level 6    ", 1, 2, &debug_set_speed, 0x3C, 0, 0, "  level 6.5  ", 1, 2, &debug_set_speed, 0x41, 0, 0, "  level 7    ", 1, 2, &debug_set_speed, 0x46, 0, 0, "volumes 7.5-10", 1, 3, "music volumes", 6, "  level 7.5  ", 1, 2, &debug_set_speed, 0x4B, 0, 0, "  level 8    ", 1, 2, &debug_set_speed, 0x50, 0, 0, "  level 8.5  ", 1, 2, &debug_set_speed, 0x55, 0, 0, "  level 9    ", 1, 2, &debug_set_speed, 0x5A, 0, 0, "  level 9.5  ", 1, 2, &debug_set_speed, 0x5F, 0, 0, "  level 10   ", 1, 2, &debug_set_speed, 0x64, 0, 0, "video tools", 1, 3, "video tools", 3, "gamma", 1, 1, &D_800AF15F, 0, 0, 0, 0, "aliasing", 1, 1, &D_800A6834, 0, 0, 0, 0, "dithering", 1, 1, &D_800AF15E, 0, 0, 0, 0, "debug tools", 1, 3, "VERSION B 01 51 N64", 5, "realcam", 1, 1, &D_800E9CB0, 0, 0, 0, 0, "timer", 1, 1, &D_800AF15B, 0, 0, 0, 0, "fps", 1, 1, &D_800AF158, 0, 0, 0, 0, "heap monitor", 1, 1, &D_800AF160, 0, 0, 0, 0, "compensate", 1, 1, &D_800AF15C, 0, 0, 0, 0, "qa tools", 1, 3, "qa tools", 2, "freezeframe", 1, 1, &D_800AF15A, 0, 0, 0, 0, "coords", 1, 1, &D_800AF159, 0, 0, 0, 0, "cheats", 1, 3, "cheats", 8, "health", 1, 1, &D_800E022E, 0, 0, 0, 0, "lives", 1, 1, ((u8 *) (&D_800E022E)) + 1, 0, 0, 0, 0, "ammo", 1, 1, ((u8 *) (&D_800E022E)) - 2, 0, 0, 0, 0, "guns", 1, 1, ((u8 *) (&D_800E022E)) - 1, 0, 0, 0, 0, "20 extra marbles", 1, 2, &debug_set_checkpoint, 0, 0, 0, "collect an udder", 1, 2, &debug_toggle_rumble, 0, 0, 0, "brain cut-scene", 1, 1, ((u8 *) (&D_800E022E)) + 4, 0, 0, 0, 0, "kill boss", 1, 2, &debug_fire_weapon, 0, 0, 0, "disable menu", 1, 2, &debug_menu_back, 0, 0, 0);
+    menu_create(&gMenuActive, "main menu", 5, "level menus", 1, 3, "levels menu", 1, "hub", 1, 2, &menu_goto_level, 0, 0, 0, "game progress", 1, 2, &menu_show_progress, 0, 0, 0, "tools menu", 1, 3, "tools menu", 5, "audio tools", 1, 3, "audio tools", 8, "music", 1, 1, &gMusicEnabled, &menu_music_toggled, 0, 0, 0, "sfx", 1, 1, ((u8 *) (&gMusicEnabled)) - 1, &menu_sfx_toggled, 0, 0, 0, "no dsp", 1, 2, &menu_set_sfx_fx, 0, 0, 0, "small room dsp", 1, 2, &menu_set_sfx_fx, 1, 0, 0, "big room dsp", 1, 2, &menu_set_sfx_fx, 2, 0, 0, "chorus dsp", 1, 2, &menu_set_sfx_fx, 3, 0, 0, "flange dsp", 1, 2, &menu_set_sfx_fx, 4, 0, 0, "echo dsp", 1, 2, &menu_set_sfx_fx, 5, 0, 0, "music volumes", 1, 3, "music volumes", 4, "volumes 0-2", 1, 3, "music volumes", 5, "  level 0    ", 1, 2, &menu_set_music_volume, 0, 0, 0, "  level 0.5  ", 1, 2, &menu_set_music_volume, 5, 0, 0, "  level 1    ", 1, 2, &menu_set_music_volume, 0xA, 0, 0, "  level 1.5  ", 1, 2, &menu_set_music_volume, 0xF, 0, 0, "  level 2    ", 1, 2, &menu_set_music_volume, 0x14, 0, 0, "volumes 2.5-4.5", 1, 3, "music volumes", 5, "  level 2.5  ", 1, 2, &menu_set_music_volume, 0x19, 0, 0, "  level 3    ", 1, 2, &menu_set_music_volume, 0x1E, 0, 0, "  level 3.5  ", 1, 2, &menu_set_music_volume, 0x23, 0, 0, "  level 4    ", 1, 2, &menu_set_music_volume, 0x28, 0, 0, "  level 4.5  ", 1, 2, &menu_set_music_volume, 0x2D, 0, 0, "volumes 5-7  ", 1, 3, "music volumes", 5, "  level 5    ", 1, 2, &menu_set_music_volume, 0x32, 0, 0, "  level 5.5  ", 1, 2, &menu_set_music_volume, 0x37, 0, 0, "  level 6    ", 1, 2, &menu_set_music_volume, 0x3C, 0, 0, "  level 6.5  ", 1, 2, &menu_set_music_volume, 0x41, 0, 0, "  level 7    ", 1, 2, &menu_set_music_volume, 0x46, 0, 0, "volumes 7.5-10", 1, 3, "music volumes", 6, "  level 7.5  ", 1, 2, &menu_set_music_volume, 0x4B, 0, 0, "  level 8    ", 1, 2, &menu_set_music_volume, 0x50, 0, 0, "  level 8.5  ", 1, 2, &menu_set_music_volume, 0x55, 0, 0, "  level 9    ", 1, 2, &menu_set_music_volume, 0x5A, 0, 0, "  level 9.5  ", 1, 2, &menu_set_music_volume, 0x5F, 0, 0, "  level 10   ", 1, 2, &menu_set_music_volume, 0x64, 0, 0, "video tools", 1, 3, "video tools", 3, "gamma", 1, 1, &gVideoGamma, 0, 0, 0, 0, "aliasing", 1, 1, &gVideoAntialias, 0, 0, 0, 0, "dithering", 1, 1, &gVideoDither, 0, 0, 0, 0, "debug tools", 1, 3, "VERSION B 01 51 N64", 5, "realcam", 1, 1, &gRealCam, 0, 0, 0, 0, "timer", 1, 1, &gShowTimer, 0, 0, 0, 0, "fps", 1, 1, &gShowFps, 0, 0, 0, 0, "heap monitor", 1, 1, &gShowHeap, 0, 0, 0, 0, "compensate", 1, 1, &gFrameCompensate, 0, 0, 0, 0, "qa tools", 1, 3, "qa tools", 2, "freezeframe", 1, 1, &gFreezeFrame, 0, 0, 0, 0, "coords", 1, 1, &gShowCoords, 0, 0, 0, 0, "cheats", 1, 3, "cheats", 8, "health", 1, 1, &gCheatHealth, 0, 0, 0, 0, "lives", 1, 1, ((u8 *) (&gCheatHealth)) + 1, 0, 0, 0, 0, "ammo", 1, 1, ((u8 *) (&gCheatHealth)) - 2, 0, 0, 0, 0, "guns", 1, 1, ((u8 *) (&gCheatHealth)) - 1, 0, 0, 0, 0, "20 extra marbles", 1, 2, &menu_give_marbles, 0, 0, 0, "collect an udder", 1, 2, &menu_collect_udder, 0, 0, 0, "brain cut-scene", 1, 1, ((u8 *) (&gCheatHealth)) + 4, 0, 0, 0, 0, "kill boss", 1, 2, &menu_kill_boss, 0, 0, 0, "disable menu", 1, 2, &menu_disable_debug, 0, 0, 0);
   }
   else
   {
-    debug_menu_create(&D_800D9C7C, ((char **) (&gTextTable))[(0 * 6) + gLanguage], 5, ((char **) (&gTextTable))[(1 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&gTextTable))[(2 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(48 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &debug_prev_level, 0, 0, 0, ((char **) (&gTextTable))[(3 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(4 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &debug_stop_sound, 0, 0, 0, ((char **) (&gTextTable))[(7 * 6) + gLanguage], 1, 2, &debug_menu_close, 0, 0, 0, ((char **) (&gTextTable))[(8 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(9 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(10 * 6) + gLanguage], 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, ((char **) (&gTextTable))[(11 * 6) + gLanguage], 1, 1, &D_800AF147, &debug_nop, 0, 0, 0);
+    menu_create(&gMenuActive, ((char **) (&gTextTable))[(0 * 6) + gLanguage], 5, ((char **) (&gTextTable))[(1 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(2 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(48 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_goto_brain, 0, 0, 0, ((char **) (&gTextTable))[(3 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(4 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_quit_game, 0, 0, 0, ((char **) (&gTextTable))[(7 * 6) + gLanguage], 1, 2, &menu_show_progress, 0, 0, 0, ((char **) (&gTextTable))[(8 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(9 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(10 * 6) + gLanguage], 1, 1, &gMusicEnabled, &menu_music_toggled, 0, 0, 0, ((char **) (&gTextTable))[(11 * 6) + gLanguage], 1, 1, &D_800AF147, &menu_nop, 0, 0, 0);
   }
-  if (gReplayActive != 0)
+  if (gDebugMenuEnabled != 0)
   {
     lv = 0;
     while (DmLT[lv].v != 0)
@@ -475,7 +475,7 @@ void debug_menu_update(void)
 
           ((DmuItem *) (j + (s32) m->items))->type = 2;
           ((DmuItem *) (j + (s32) m->items))->key = 1;
-          ((DmuItem *) (j + (s32) m->items))->b = (s32) (&debug_next_level);
+          ((DmuItem *) (j + (s32) m->items))->b = (s32) (&menu_goto_level);
           ((DmuItem *) (j + (s32) m->items))->c = lv;
           cnt--;
           ((DmuItem *) (j + (s32) m->items))->d = 0;
@@ -560,9 +560,9 @@ s32 level_load(s32 lv) {
     rail_reset();
     dialog_reset();
     timer_stop();
-    D_800AF15D = 0;
+    gCheckpointSet = 0;
     sfx_stop_all(&gSfxPlayer, 0);
-    checkpoint_clear(&D_800E847C);
+    hud_banner_clear(&D_800E847C);
     heap_clear();
     if (LLP[0x32A] != 2) {
         memset(gFramebuffers, 0, (gScreenWidth * 4) * gScreenHeight);
@@ -629,7 +629,7 @@ s32 level_load(s32 lv) {
     camera_paths_load(lv);
     hud_reset(&gHudState, gPlayer);
     if (gLanguage != -1) {
-        debug_menu_update();
+        menu_build_all();
     }
     levobj_init_all(gCurLevel);
     level_geo_init(gCurLevel);
@@ -649,22 +649,22 @@ s32 level_load(s32 lv) {
     save_restore_level_flags(gCurLevel);
     switch (gLanguage) {
     case 0:
-        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
         break;
     case 1:
-        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
         break;
     case 2:
-        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
         break;
     case 3:
-        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
         break;
     case 4:
-        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
         break;
     case 5:
-        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
         break;
     }
     particles_reset();
@@ -1046,10 +1046,10 @@ restart:
         rumble_motor_init();
         one = 1; hud = (u8 *)&gHudState;
         memset(hud, 0, 0x1378);
-        st = (u8 *)&D_800D9C7C; asm("":"=r"(st):"0"(st));
+        st = (u8 *)&gMenuActive; asm("":"=r"(st):"0"(st));
         D_800E951C = one;
         st[0] = 0;
-        D_800D9C80 = 0;
+        gMenuMode = 0;
         ((u8 *)&D_800AF1B0)[1] = 0;
         idle = 0;
         heap_init();
@@ -1058,7 +1058,7 @@ restart:
         hud_set_viewport();
         player_camera_init(gPlayer, 1);
         st2 = st;
-        cheat_flags_init();
+        cheats_disable_all();
         vi_set_mode();
         hud_reset(hud, gPlayer);
         asset_cache_reset();
@@ -1123,7 +1123,7 @@ restart:
                     if (((u8 *)&D_800AF1B0)[1] != 0) {
                         register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = osTvType; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
                     } else {
-                        if (((u8 *)&D_800D9C7C)[0] != 0 || D_800E951C != 0) {
+                        if (((u8 *)&gMenuActive)[0] != 0 || D_800E951C != 0) {
                             input_update(&gControllerState);
                         }
                         ;
@@ -1134,15 +1134,15 @@ restart:
                             frame_timer_mark(0xFF0000);
                             { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&D_800E9520; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
                             frame_timer_mark(0xFF00);
-                            if ((D_800D9C8D == 0 && D_800E951C == 0 && ((u8 *)&D_800D9C7C)[0] == 0 &&
-                                 (D_800AF15A == 0 || (gButtonsPressed & 0x100))) ||
+                            if ((D_800D9C8D == 0 && D_800E951C == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
+                                 (gFreezeFrame == 0 || (gButtonsPressed & 0x100))) ||
                                 *(s32 *)((u8 *)gPlayer + 0xF4) == 4) {
                                 if (D_800AF162 != 0) {
                                     D_800AF162 = 0;
                                     continue;
                                 }
                                 game_update(gPlayer, gCurLevel, &gControllerState);
-                            } else if (D_800D9C8D != 0 || D_800AF15A != 0) {
+                            } else if (D_800D9C8D != 0 || gFreezeFrame != 0) {
                                 input_update(&gControllerState);
                             }
                             frame_timer_mark(0xFF00FF);
@@ -1305,13 +1305,13 @@ void level_start(void) {
     LSF(f32, LLP, 0x2A8) = LSF(f32, LLL, 0x2F8);
     LSF(f32, LLP, 0x2AC) = LSF(f32, LLL, 0x2FC);
     LSF(f32, LLP, 0x2B0) = LSF(f32, LLL, 0x300);
-    if (D_800AF15D != 0) {
+    if (gCheckpointSet != 0) {
         *(f32 *)(LLP + 0x30) = gCheckpointX;
         *(f32 *)(LLP + 0x34) = gCheckpointY;
         *(f32 *)(LLP + 0x38) = gCheckpointZ;
-        checkpoint_set(&gHudState, "checkpoint", 0x3C, 0x140, 0x96);
+        hud_banner_set(&gHudState, "checkpoint", 0x3C, 0x140, 0x96);
         if (0) {
-            checkpoint_set(&gHudState, "", 0, 0, 0);
+            hud_banner_set(&gHudState, "", 0, 0, 0);
         }
     }
     ls_cam_dst = ls_cam_src;

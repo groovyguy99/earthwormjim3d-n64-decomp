@@ -71,7 +71,7 @@ void projectile_load_assets(void *arg0, u16 arg1);                              
 void hud_draw_icon(Gfx **, s32, s32, u16, u8);
 void hud_draw_sprite(Gfx **, s32, s32, s32, f32, s32);
 void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16);                            /* static */
-void checkpoint_clear(s8 *arg0);                                                     /* static */
+void hud_banner_clear(s8 *arg0);                                                     /* static */
 s32 font_draw_string(void **arg0, void *arg1); /* static */
 void font_draw_glyph(Gfx **, u8, s32, s32, f32);
 
@@ -93,17 +93,17 @@ extern u8 D_800AF141;
 extern u8 D_800AF146;
 extern f32 *gPlayer;
 extern void *gCurLevel;
-extern u8 D_800AF158;
-extern u8 D_800AF159;
-extern u8 D_800AF160;
+extern u8 gShowFps;
+extern u8 gShowCoords;
+extern u8 gShowHeap;
 extern f32 gTimeScale;
 extern M2C_UNK D_800C2090;
 extern M2C_UNK gSfxPlayer;
 extern u16 D_800D3C4C;
 extern M2C_UNK gControllerState;
 extern u16 D_800D6EA0;
-extern u8 D_800D9C7C;
-extern s32 D_800D9C80;
+extern u8 gMenuActive;
+extern s32 gMenuMode;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9C8E;
 extern M2C_UNK D_800DFAEC;
@@ -2140,7 +2140,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     GW(g++, 0xFA000000, 0xFF);
     GW(g++, 0xEE000000, 0);
     *gp = g;
-    if (D_800D9C7C != 0 || D_800D9C8D != 0) {
+    if (gMenuActive != 0 || D_800D9C8D != 0) {
         GW(g++, 0xF7000000, 0);
         GW(g++, 0xFC327E64, 0xFFFFFBFD);
         GW(g++, 0xFB000000, (u8)(D_800D9C8E * 0.6));
@@ -2181,7 +2181,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
         HFL(4) = (HFL(4) | 2) & 0xFB;
         HFL(3) = (HFL(3) | 2) & 0xFB;
         HFL(0) = (HFL(0) | 2) & 0xFB;
-        if (D_800D9C80 == 0) {
+        if (gMenuMode == 0) {
             HEL(10) = 0;
             HFL(10) |= 6;
         }
@@ -2230,7 +2230,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
             HFL(2) |= 1;
             HFL(3) |= 1;
         }
-        if ((dialog_is_open() & 0xFF) && D_800D9C7C == 0 && D_800D9C8D == 0) {
+        if ((dialog_is_open() & 0xFF) && gMenuActive == 0 && D_800D9C8D == 0) {
             HEL(5) = 0;
             HEL(8) = 0;
             HFL(5) = (HFL(5) | 2) & 0xFB;
@@ -2239,15 +2239,15 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     }
     hud_draw(gp, (HudLerpS *)st, (u8 *)pl);
     dialog_draw(gp);
-    if (D_800AF158 != 0) {
+    if (gShowFps != 0) {
         text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &D_800DFAEC);
     }
-    if (D_800AF159 != 0) {
+    if (gShowCoords != 0) {
         sprintf(&D_800E0400, "%d.%d.%d \n", (s32)(gPlayer[0xC] + 0.5f), (s32)(gPlayer[0xD] + 0.5f),
                 (s32)(gPlayer[0xE] + 0.5f));
         text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &D_800E0400);
     }
-    if (D_800AF160 != 0) {
+    if (gShowHeap != 0) {
         u32 n = (u32)(gHeapTopHigh - gHeapTops) >> 10;
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x73, "%d of %d", n, 0x93D);
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", D_800D6EA0);
@@ -2306,7 +2306,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
 #define CFN_OFF(ll) (s32)((160.0f - (f32)(((ll) >> 1) * 24) * 0.9f) + (f32)(((ll) >> 1) * 8))
 #define CFN_SP ((void (*)(char *, const char *, char *, s32))sprintf)
 #define CFN_SP3 ((void (*)(char *, const char *, char *))sprintf)
-void checkpoint_format_name(s32 a0, u8 *o, char *str) {
+void hud_banner_layout(s32 a0, u8 *o, char *str) {
     u32 i = 0;
     u32 j = 0;
     u32 ll = 0;
@@ -2350,14 +2350,14 @@ void checkpoint_format_name(s32 a0, u8 *o, char *str) {
     *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
 }
 
-void checkpoint_set(u8 *arg0, s32 arg1, s32 arg2) {
-    checkpoint_clear(arg0 + 0x4C);
+void hud_banner_set(u8 *arg0, s32 arg1, s32 arg2) {
+    hud_banner_clear(arg0 + 0x4C);
     *(s16 *)(arg0 + 0x50) = arg2;
-    checkpoint_format_name(arg0, arg0 + 0x4C, arg1);
+    hud_banner_layout(arg0, arg0 + 0x4C, arg1);
     *(s32 *)(arg0 + 0x54) = 1;
 }
 
-void checkpoint_clear(s8 *arg0) {
+void hud_banner_clear(s8 *arg0) {
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s16 *, 0) = 0;
     M2C_FIELD(arg0, s16 *, 2) = 0;
@@ -2425,7 +2425,7 @@ s32 font_draw_string(void **gp, void *arg1)
     s8 *cp;
     s32 alpha;
 
-    if (D_800D9C7C == 0 && *(s32 *)(o + 8) != 0) {
+    if (gMenuActive == 0 && *(s32 *)(o + 8) != 0) {
         g = *gp;
         FDS_W(0xFCFF9BFF, 0xFF36FF7F);
         ox = *(s16 *)(o + 0x10E);

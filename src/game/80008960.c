@@ -9,7 +9,7 @@ extern ColorTE D_800A6838[];
 M2C_UNK bsp_sort_children(u16 **);                                                   /* extern */
 s32 bsp_compare_children(u16 **);                                                    /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);                                   /* extern */
-M2C_UNK model_lookup_player(s32);                                                    /* extern */
+M2C_UNK model_offset_vertices(s32);                                                    /* extern */
 M2C_UNK segment_addr_resolve(u16 *);                                                 /* extern */
 M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);                                         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);                                     /* extern */
@@ -40,7 +40,7 @@ extern M2C_UNK D_4D3B90;
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
-extern u8 D_800A6834;
+extern u8 gVideoAntialias;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
 extern s32 D_800A6B2C;
@@ -838,7 +838,7 @@ void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 
     switch (mode16 & 0xF) {
         case 1:
         case 10:
-            if (D_800A6834) {
+            if (gVideoAntialias) {
                 LLO_GW(0xFC127E24, 0xFFFFF3F9);
                 LLO_GW(0xB900031D, 0x552078);
             } else {
@@ -968,7 +968,7 @@ void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 
                         }
                         if (dirty) {
                             if (isRgb) {
-                                if (D_800A6834) { LLO_GW(0xFC127E24, 0xFFFFF3F9); LLO_GW(0xB900031D, 0x552078); } else { LLO_GW(0xFC127E24, 0xFFFFF3F9); LLO_GW(0xB900031D, 0x552230); }
+                                if (gVideoAntialias) { LLO_GW(0xFC127E24, 0xFFFFF3F9); LLO_GW(0xB900031D, 0x552078); } else { LLO_GW(0xFC127E24, 0xFFFFF3F9); LLO_GW(0xB900031D, 0x552230); }
                             } else if (isLit || (u32)(mode - 5) < 2) {
                                 LLO_GW(0xFC125224, 0xFFA7FFFF);
                                 LLO_GW(0xB900031D, 0x504070);
@@ -1038,7 +1038,7 @@ void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 
                             two = 0;
                         }
                         if (isRgb) {
-                            if (D_800A6834) {
+                            if (gVideoAntialias) {
                                 LLO_GW(0xFC327E64, 0xFFFFF9FC);
                                 LLO_GW(0xB900031D, 0x552078);
                             } else {
@@ -1630,13 +1630,13 @@ void player_model_load(void) {
         do {
             temp_s0 = var_s1 & 0xFFFF;
             model_load(temp_s0, 0, 0);
-            model_lookup_player(temp_s0);
+            model_offset_vertices(temp_s0);
             var_s1 += 1;
         } while (var_s1 < 0x4833U);
         model_load(0x4834, 0, 0);
-        model_lookup_player(0x4834);
+        model_offset_vertices(0x4834);
         model_load(0x4835, 0, 0);
-        model_lookup_player(0x4835);
+        model_offset_vertices(0x4835);
     }
     if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) == 0) || (gCurLevelId == 0x14)) {
         var_s1_2 = 0x4826;
@@ -1644,7 +1644,7 @@ void player_model_load(void) {
         do {
             var_s0 = var_s1_2 & 0xFFFF;
             model_load(var_s0, 0, 0);
-            model_lookup_player(var_s0);
+            model_offset_vertices(var_s0);
             var_s1_2 += 1;
         } while (var_s1_2 < 0x482EU);
     }

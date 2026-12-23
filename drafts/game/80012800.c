@@ -202,7 +202,7 @@ extern M2C_UNK *D_800C5B88;
 extern M2C_UNK D_800C5B8C;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D6208;
-extern u8 D_800D9C7C;
+extern u8 gMenuActive;
 extern u8 D_800D9C8D;
 extern f32 D_800E03D4;
 extern f32 D_800E03DC;
@@ -1425,7 +1425,7 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
         *temp_s1 = temp_s0;
         if ((D_800E0420 == NULL) || (D_800A6B60 == 1)) {
             var_v0 = arg2 & 0xFF;
-            if (D_800D9C7C == 0) {
+            if (gMenuActive == 0) {
                 var_v0 = arg2 & 0xFF;
                 if (D_800D9C8D == 0) {
                     D_800A6B60 = 0;

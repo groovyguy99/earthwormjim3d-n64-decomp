@@ -12,10 +12,10 @@ extern u8 D_800C6182;
 extern M2C_UNK D_800C6184;
 extern u16 D_800C61DC;
 extern u16 D_800C61DE;
-extern M2C_UNK D_800C61E0;
-extern M2C_UNK D_800C61F6;
-extern M2C_UNK D_800C620C;
-extern M2C_UNK D_800C6222;
+extern M2C_UNK gSaveMarbles;
+extern M2C_UNK gSaveUdders;
+extern M2C_UNK gSaveLevelDone;
+extern M2C_UNK gSaveFlags;
 extern M2C_UNK D_800C62AA;
 extern u8 D_800C62C0;
 extern M2C_UNK gSiMesgQueue;
@@ -114,10 +114,10 @@ typedef struct {
     u16 pos;
     u16 crc;
 } RuBw;
-extern u8 ru_61F6[] __asm__("D_800C61F6");
-extern u8 ru_620C[] __asm__("D_800C620C");
-extern u8 ru_61E0[] __asm__("D_800C61E0");
-extern u8 ru_6222[] __asm__("D_800C6222");
+extern u8 ru_61F6[] __asm__("gSaveUdders");
+extern u8 ru_620C[] __asm__("gSaveLevelDone");
+extern u8 ru_61E0[] __asm__("gSaveMarbles");
+extern u8 ru_6222[] __asm__("gSaveFlags");
 extern u8 ru_62AA[] __asm__("D_800C62AA");
 extern u16 ru_61DC __asm__("D_800C61DC");
 extern u16 ru_61DE __asm__("D_800C61DE");
@@ -166,10 +166,10 @@ void save_write(void) {
     }
 }
 
-extern u8 rs_61F6[] __asm__("D_800C61F6");
-extern u8 rs_620C[] __asm__("D_800C620C");
-extern u8 rs_61E0[] __asm__("D_800C61E0");
-extern u8 rs_6222[] __asm__("D_800C6222");
+extern u8 rs_61F6[] __asm__("gSaveUdders");
+extern u8 rs_620C[] __asm__("gSaveLevelDone");
+extern u8 rs_61E0[] __asm__("gSaveMarbles");
+extern u8 rs_6222[] __asm__("gSaveFlags");
 extern u8 rs_62AA[] __asm__("D_800C62AA");
 extern s32 rs_6184[] __asm__("D_800C6184");
 s32 save_get(u32 kind, u16 idx) {
@@ -234,7 +234,7 @@ void save_set(s32 key, u16 i, s32 v) {
     }
     switch (key) {
         case 1:
-            ((u8 *)&D_800C620C)[i] = v;
+            ((u8 *)&gSaveLevelDone)[i] = v;
             break;
         case 12:
             D_800C62C0 = v != 0;
@@ -243,13 +243,13 @@ void save_set(s32 key, u16 i, s32 v) {
             ((u8 *)&D_800C62AA)[i] = v;
             break;
         case 0:
-            ((u8 *)&D_800C61F6)[i] = v;
+            ((u8 *)&gSaveUdders)[i] = v;
             break;
         case 2:
-            ((u8 *)&D_800C61E0)[i] = v;
+            ((u8 *)&gSaveMarbles)[i] = v;
             break;
         case 3:
-            ((u8 *)&D_800C6222)[i] = v;
+            ((u8 *)&gSaveFlags)[i] = v;
             break;
         case 6:
             ((s32 *)&D_800C6184)[i] = v;

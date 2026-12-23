@@ -17,8 +17,8 @@ s32 save_get(M2C_UNK, u16);                                                     
 M2C_UNK save_set(M2C_UNK, u16, s32);                                                         /* extern */
 M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *);                                           /* extern */
 M2C_UNK save_store_level_flags(void *, void *);                                                        /* extern */
-M2C_UNK level_get_hazard(s32, M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
-M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
+M2C_UNK menu_open_confirm(s32, M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
+M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
 typedef struct {
     f32 x, y, z;
 } PuV;
@@ -77,7 +77,7 @@ void *memset(void *, s32, s32);
 f64 sqrt(f64, void **);                          /* extern */
 s32 player_set_velocity(s32, u8);
 void player_get_anim_state(s16 arg0);                                                                       /* static */
-void player_fire_weapon();                                                                                  /* static */
+void boss_defeat();                                                                                  /* static */
 f32 collision_test_sphere(f32, f32, f32 *, u8 *);
 u8 collision_ray_cast(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern u16 D_800A6E30;
@@ -101,7 +101,7 @@ extern M2C_UNK str_max_collides_reached;
 extern M2C_UNK str_too_many_collisions;
 extern M2C_UNK D_800C1760;
 extern M2C_UNK gSfxPlayer;
-extern s32 D_800D9C80;
+extern s32 gMenuMode;
 extern u8 D_800DFDE0;
 extern u8 D_800E0230;
 extern f32 gHazardPosX;
@@ -225,8 +225,8 @@ void player_status_update(void) {
                             save_get(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 5);
                 save_write();
             }
-            debug_menu_close(0, 0, 0);
-            D_800D9C80 = 4;
+            menu_show_progress(0, 0, 0);
+            gMenuMode = 4;
         }
         if (*(u16 *)(PSU_C + 0xE76) % 40 == 5) {
             PSU_SFX(&gSfxPlayer, 0xEA, 0x7F, 0x64, gPlayer, 1);
@@ -362,7 +362,7 @@ void player_check_ground(u8 *p)
         do
         {
           D_800A6E30 = 50;
-          ((void (*)(void)) level_get_hazard)();
+          ((void (*)(void)) menu_open_confirm)();
           *((s16 *) (new_var + 6)) = (*((u8 **) (t + 0xC)))[1];
         }
         while (0);
@@ -1623,7 +1623,7 @@ void player_update(u8 *pl, u8 *in) {
         }
     }
     if (fire) {
-        player_fire_weapon();
+        boss_defeat();
     }
 }
 
@@ -1894,7 +1894,7 @@ s32 player_init(u8 **obj, u8 init)
   return 1;
 }
 
-void player_fire_weapon(void) {
+void boss_defeat(void) {
     void *temp_a1;
 
     if (M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), s32 *, 0xE70) == 0) {
@@ -4139,7 +4139,7 @@ void collision_handle_hazard(u8 *o) {
         if (cur >= 2) {
             if ((cur != 0x10) & (cur != 9)) {
                 if ((cur != 5) & (cur != 10)) {
-                    ((void (*)(void))level_get_hazard)();
+                    ((void (*)(void))menu_open_confirm)();
                     goto end;
                 }
             }

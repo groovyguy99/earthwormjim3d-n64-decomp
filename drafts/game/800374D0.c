@@ -11,10 +11,10 @@ extern u8 D_800C6182;
 extern M2C_UNK D_800C6184;
 extern u16 D_800C61DC;
 extern u16 D_800C61DE;
-extern M2C_UNK D_800C61E0;
-extern M2C_UNK D_800C61F6;
-extern M2C_UNK D_800C620C;
-extern M2C_UNK D_800C6222;
+extern M2C_UNK gSaveMarbles;
+extern M2C_UNK gSaveUdders;
+extern M2C_UNK gSaveLevelDone;
+extern M2C_UNK gSaveFlags;
 extern M2C_UNK D_800C62AA;
 extern u8 D_800C62C0;
 extern M2C_UNK D_800D40F4;
@@ -61,7 +61,7 @@ loop_1:
                 } while (var_s1_2 < 0x16);
                 var_s1_3 = 0;
                 do {
-                    *(&D_800C61F6 + var_s1_3) = bitwriter_init(&sp10, 4);
+                    *(&gSaveUdders + var_s1_3) = bitwriter_init(&sp10, 4);
                     var_s1_3 += 1;
                 } while (var_s1_3 < 0x16);
                 var_s1_4 = 0;
@@ -71,17 +71,17 @@ loop_1:
                 } while (var_s1_4 < 0x16);
                 var_s1_5 = 0;
                 do {
-                    *(&D_800C620C + var_s1_5) = bitwriter_init(&sp10, 4);
+                    *(&gSaveLevelDone + var_s1_5) = bitwriter_init(&sp10, 4);
                     var_s1_5 += 1;
                 } while (var_s1_5 < 0x16);
                 var_s1_6 = 0;
                 do {
-                    *(&D_800C61E0 + var_s1_6) = bitwriter_init(&sp10, 7);
+                    *(&gSaveMarbles + var_s1_6) = bitwriter_init(&sp10, 7);
                     var_s1_6 += 1;
                 } while (var_s1_6 < 0x16);
                 var_s1_7 = 0;
                 do {
-                    *(&D_800C6222 + var_s1_7) = bitwriter_init(&sp10, 1) != 0;
+                    *(&gSaveFlags + var_s1_7) = bitwriter_init(&sp10, 1) != 0;
                     var_s1_7 += 1;
                 } while (var_s1_7 < 0x88);
                 M2C_FIELD(&D_800C62C0, u8 *, 0) = bitwriter_init(&sp10, 1) != 0;
@@ -140,7 +140,7 @@ void save_write(void) {
         } while (var_s1 < 0x16);
         var_s1_2 = 0;
         do {
-            temp_a1_2 = *(&D_800C61F6 + var_s1_2);
+            temp_a1_2 = *(&gSaveUdders + var_s1_2);
             var_s1_2 += 1;
             bitwriter_put(&sp10, temp_a1_2, 4);
         } while (var_s1_2 < 0x16);
@@ -152,19 +152,19 @@ void save_write(void) {
         } while (var_s1_3 < 0x16);
         var_s1_4 = 0;
         do {
-            temp_a1_4 = *(&D_800C620C + var_s1_4);
+            temp_a1_4 = *(&gSaveLevelDone + var_s1_4);
             var_s1_4 += 1;
             bitwriter_put(&sp10, temp_a1_4, 4);
         } while (var_s1_4 < 0x16);
         var_s1_5 = 0;
         do {
-            temp_a1_5 = *(&D_800C61E0 + var_s1_5);
+            temp_a1_5 = *(&gSaveMarbles + var_s1_5);
             var_s1_5 += 1;
             bitwriter_put(&sp10, temp_a1_5, 7);
         } while (var_s1_5 < 0x16);
         var_s1_6 = 0;
         do {
-            temp_a1_6 = *(&D_800C6222 + var_s1_6);
+            temp_a1_6 = *(&gSaveFlags + var_s1_6);
             var_s1_6 += 1;
             bitwriter_put(&sp10, temp_a1_6, 1);
         } while (var_s1_6 < 0x88);
@@ -196,23 +196,23 @@ u8 save_get(u32 arg0, s32 arg1) {
     if ((D_800C6182 != 0) && (D_800C6180 != -1)) {
         switch (arg0) {
         case 0:
-            return *(&D_800C61F6 + (arg1 & 0xFFFF));
+            return *(&gSaveUdders + (arg1 & 0xFFFF));
         case 10:
             return *(&D_800C62AA + (arg1 & 0xFFFF));
         case 12:
             return D_800C62C0;
         case 1:
-            return *(&D_800C620C + (arg1 & 0xFFFF));
+            return *(&gSaveLevelDone + (arg1 & 0xFFFF));
         case 2:
-            return *(&D_800C61E0 + (arg1 & 0xFFFF));
+            return *(&gSaveMarbles + (arg1 & 0xFFFF));
         case 3:
-            return *(&D_800C6222 + (arg1 & 0xFFFF));
+            return *(&gSaveFlags + (arg1 & 0xFFFF));
         case 4:
             var_v1 = 0x38;
             var_v0 = 0x38 & 0xFFFF;
             do {
                 var_v1 += 1;
-                var_a2 += *(&D_800C6222 + var_v0);
+                var_a2 += *(&gSaveFlags + var_v0);
                 var_v0 = var_v1 & 0xFFFF;
             } while ((u32) (var_v1 & 0xFFFF) < 0x88U);
             return var_a2 & 0xFFFF;
@@ -221,7 +221,7 @@ u8 save_get(u32 arg0, s32 arg1) {
             var_v0_2 = 0 & 0xFFFF;
             do {
                 var_v1_2 += 1;
-                var_a2 += *(&D_800C61E0 + var_v0_2);
+                var_a2 += *(&gSaveMarbles + var_v0_2);
                 var_v0_2 = var_v1_2 & 0xFFFF;
             } while ((u32) (var_v1_2 & 0xFFFF) < 0x16U);
             return var_a2 & 0xFFFF;
@@ -233,7 +233,7 @@ u8 save_get(u32 arg0, s32 arg1) {
             var_v1_3 = 0;
             var_a0 = 0 & 0xFFFF;
             do {
-                if (*(&D_800C620C + var_a0) != 0) {
+                if (*(&gSaveLevelDone + var_a0) != 0) {
                     var_a3 += *((var_a0 * 4) + &D_800C6184);
                 }
                 var_v1_3 += 1;
@@ -257,7 +257,7 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
     if (!((D_800C6182 == 0) & (arg0 != 0xB)) && (D_800C6180 != -1)) {
         switch (arg0) {
         case 1:
-            *(&D_800C620C + (arg1 & 0xFFFF)) = arg2;
+            *(&gSaveLevelDone + (arg1 & 0xFFFF)) = arg2;
             return;
         case 12:
             D_800C62C0 = arg2 != 0;
@@ -266,13 +266,13 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
             *(&D_800C62AA + (arg1 & 0xFFFF)) = arg2;
             return;
         case 0:
-            *(&D_800C61F6 + (arg1 & 0xFFFF)) = arg2;
+            *(&gSaveUdders + (arg1 & 0xFFFF)) = arg2;
             return;
         case 2:
-            *(&D_800C61E0 + (arg1 & 0xFFFF)) = arg2;
+            *(&gSaveMarbles + (arg1 & 0xFFFF)) = arg2;
             return;
         case 3:
-            *(&D_800C6222 + (arg1 & 0xFFFF)) = arg2;
+            *(&gSaveFlags + (arg1 & 0xFFFF)) = arg2;
             return;
         case 6:
             *(&D_800C6184 + ((arg1 & 0xFFFF) * 4)) = (s32) arg2;

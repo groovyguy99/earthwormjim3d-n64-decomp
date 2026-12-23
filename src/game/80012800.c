@@ -253,7 +253,7 @@ extern M2C_UNK *D_800C5B88;
 extern M2C_UNK D_800C5B8C;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gPiDmaIoMesg;
-extern u8 D_800D9C7C;
+extern u8 gMenuActive;
 extern u8 D_800D9C8D;
 extern f32 gHazardPosX;
 extern f32 gHazardPosZ;
@@ -963,7 +963,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     } else {
     *gp = g;
     if (bdl_cur == NULL || D_800A6B60 == 1) {
-        if (D_800D9C7C == 0 && D_800D9C8D == 0) {
+        if (gMenuActive == 0 && D_800D9C8D == 0) {
             D_800A6B60 = 0;
         }
         if (!force) {

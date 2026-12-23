@@ -24,10 +24,10 @@ s8 *save_get_rank_text();                                /* extern */
 s32 save_get_rank_shortfall(s32);                             /* extern */
 s32 save_rank_just_reached();                                /* extern */
 M2C_UNK save_store_level_flags(void *);                      /* extern */
-M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK player_respawn(void *, f32);                 /* extern */
 M2C_UNK player_set_weapon(void *, s16);                 /* extern */
 s32 player_collect_item(void *, s16);                     /* extern */
@@ -85,8 +85,8 @@ s32 rand();                                /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);  /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
 void levobj_38_camera_mtx(void *arg0, s16, void *, void *); /* static */
-extern M2C_UNK D_800A6238;
-extern M2C_UNK D_800A63B8;
+extern M2C_UNK gTextMarbleRecord;
+extern M2C_UNK gTextIqLevel;
 extern M2C_UNK D_800A63D0;
 extern M2C_UNK D_800A6418;
 extern M2C_UNK D_800A64A8;
@@ -150,7 +150,7 @@ extern f32 D_800D4188;
 extern u8 D_800DFB08;
 extern s8 D_800E017C;
 extern u8 D_800E0231;
-extern u8 D_800E0232;
+extern u8 gCheatBrainCutscene;
 extern s16 D_800E03FC;
 extern s8 D_800E03FE;
 extern M2C_UNK D_800E7494;
@@ -1848,19 +1848,19 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         save_set(2, M2C_FIELD(arg4, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
                         if (M2C_FIELD(arg4, u8 *, 0x620) == 0) {
                             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
-                                checkpoint_set(&D_800E8430, *(&D_800A6238 + (D_800D2794 * 4)), 0x28, 0xA0, 0x64);
+                                hud_banner_set(&D_800E8430, *(&gTextMarbleRecord + (D_800D2794 * 4)), 0x28, 0xA0, 0x64);
                             }
                             M2C_FIELD(arg4, u8 *, 0x620) = 1U;
                         }
                         if (save_rank_just_reached() & 0xFF) {
                             sp40 = 0;
-                            strcat(&sp40, *(&D_800A63B8 + (D_800D2794 * 4)));
+                            strcat(&sp40, *(&gTextIqLevel + (D_800D2794 * 4)));
                             strcat(&sp40, save_get_rank_text());
-                            checkpoint_set(&D_800E8430, &sp40, 0x3C, 0x140, 0x96);
+                            hud_banner_set(&D_800E8430, &sp40, 0x3C, 0x140, 0x96);
                         }
                     }
                     if (M2C_FIELD(D_800AF154, s32 *, 0x260) == 0x64) {
-                        checkpoint_set(&D_800E8430, *(&D_800A64A8 + (D_800D2794 * 4)), 0x3C, 0x140, 0x96);
+                        hud_banner_set(&D_800E8430, *(&D_800A64A8 + (D_800D2794 * 4)), 0x3C, 0x140, 0x96);
                     }
                     D_800A9D00 += 1;
                     hud_show_message(0, 1, 0);
@@ -6302,7 +6302,7 @@ block_87:
         break;
     case 4:                                         /* switch 1 */
         M2C_FIELD(arg3, s8 *, 0xC0) = 0;
-        debug_menu_close(0, 0, 0);
+        menu_show_progress(0, 0, 0);
         M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 5U;
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFEFF);
         break;
@@ -6388,7 +6388,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
         temp_v0_2 = save_get(4, 0U);
         temp_t0 = temp_v0_2 & 0xFFFF;
         temp_a3 = temp_s3 & 0xFFFF;
-        if ((temp_t0 >= temp_a3) || (D_800E0232 != 0)) {
+        if ((temp_t0 >= temp_a3) || (gCheatBrainCutscene != 0)) {
             if (temp_s1 != 0) {
                 switch (temp_a3) {                  /* irregular */
                 case 1:
@@ -6569,7 +6569,7 @@ void trigger_flag_draw(void *arg0, M2C_UNK arg1, s32 arg2) {
 }
 
 void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
-    checkpoint_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
+    hud_banner_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
     trigger_fire(D_800AF154 + 0x174, arg1, 0, D_800AF154);
 }
 
@@ -6879,7 +6879,7 @@ void trigact_11_dialog(void *arg0) {
 }
 
 void trigact_12_load_text(void *arg0) {
-    checkpoint_set(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
+    hud_banner_set(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
 void trigact_16_set_save_flag(void) {

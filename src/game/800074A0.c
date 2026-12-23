@@ -72,7 +72,7 @@ extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gControllerState;
 extern s32 gButtonsPressed;
 extern M2C_UNK gPiDmaIoMesg;
-extern u8 D_800D9C7C;
+extern u8 gMenuActive;
 extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK D_800E9A28;
 extern M2C_UNK gCameraMatrix;
@@ -228,7 +228,7 @@ s32 dialog_handle_input(void *arg0) {
     f32 f;
 
     if (gDialog->b6 != 0) {
-        if (D_800D9C7C != 0) {
+        if (gMenuActive != 0) {
             return 0;
         }
         if (gDialog->bA != 0) {

@@ -65,7 +65,7 @@ extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern M2C_UNK D_800E9BD0;
 extern s32 D_800E9C9C;
-extern u8 D_800E9CB0;
+extern u8 gRealCam;
 extern s16 D_800E9D4C;
 extern s8 D_800E9D4E;
 extern s32 D_800E9D9C;
@@ -2524,7 +2524,7 @@ void camera_update_mtx(void *arg0) {
     u32 temp_v1;
 
     temp_v1 = D_800A6B34 & 0xFF;
-    if ((temp_v1 != D_800A6B35) && (D_800E9CB0 != 0)) {
+    if ((temp_v1 != D_800A6B35) && (gRealCam != 0)) {
         if (temp_v1 < (u8) D_800A6B35) {
             D_800A6B34 += 1;
         }

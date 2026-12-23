@@ -3,7 +3,7 @@
 M2C_UNK bsp_sort_children(u16 **);                      /* extern */
 s32 bsp_compare_children(u16 **);                          /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
-M2C_UNK model_lookup_player(s32);                         /* extern */
+M2C_UNK model_offset_vertices(s32);                         /* extern */
 M2C_UNK segment_addr_resolve(u16 *);                       /* extern */
 M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
@@ -33,7 +33,7 @@ extern M2C_UNK D_4D3B90;
 extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
 extern u32 D_800A6830;
-extern u8 D_800A6834;
+extern u8 gVideoAntialias;
 extern M2C_UNK D_800A6838;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
@@ -1347,7 +1347,7 @@ block_48:
         switch (temp_v0_7) {                        /* switch 2 */
         case 1:                                     /* switch 2 */
         case 10:                                    /* switch 2 */
-            if (D_800A6834 != 0) {
+            if (gVideoAntialias != 0) {
                 var_a1 = 0x552078;
             } else {
                 var_a1 = 0x552230;
@@ -2005,7 +2005,7 @@ block_96:
                             }
                             if (var_s6 & 0xFF) {
                                 if (spD4 != 0) {
-                                    if (D_800A6834 != 0) {
+                                    if (gVideoAntialias != 0) {
                                         var_a1_5 = 0x552078;
                                     } else {
                                         var_a1_5 = 0x552230;
@@ -2347,7 +2347,7 @@ block_435:
                             M2C_FIELD(temp_v1_33, s32 *, 4) = 0;
                         }
                         if (spD4 != 0) {
-                            if (D_800A6834 != 0) {
+                            if (gVideoAntialias != 0) {
                                 temp_v1_34 = sp38;
                                 sp38 = temp_v1_34 + 8;
                                 M2C_FIELD(temp_v1_34, s32 *, 4) = -0x604;
@@ -3190,20 +3190,20 @@ void player_model_load(void) {
         do {
             temp_s0 = var_s1 & 0xFFFF;
             model_load(temp_s0, 0, 0);
-            model_lookup_player(temp_s0);
+            model_offset_vertices(temp_s0);
             var_s1 += 1;
         } while (var_s1 < 0x4833U);
         model_load(0x4834, 0, 0);
-        model_lookup_player(0x4834);
+        model_offset_vertices(0x4834);
         model_load(0x4835, 0, 0);
-        model_lookup_player(0x4835);
+        model_offset_vertices(0x4835);
     }
     if ((M2C_FIELD(D_800AF148, u8 *, 0x5B0) == 0) || (D_800E9EF8 == 0x14)) {
         var_s1_2 = 0x4826;
         var_s0 = 0x4826 & 0xFFFF;
         do {
             model_load(var_s0, 0, 0);
-            model_lookup_player(var_s0);
+            model_offset_vertices(var_s0);
             var_s1_2 += 1;
             var_s0 = var_s1_2 & 0xFFFF;
         } while (var_s1_2 < 0x482EU);

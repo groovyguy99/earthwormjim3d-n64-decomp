@@ -26,7 +26,7 @@ typedef struct {
     u8 pad2[0x27C - 0x104 - 15 * 0x18];
     s32 cur;
 } PlayerW;
-extern u8 D_800E022C;
+extern u8 gCheatAmmo;
 
 void player_get_input_dir();
 typedef struct {
@@ -177,9 +177,9 @@ extern f32 D_800D40E0;
 extern f32 D_800D40E4;
 extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
-extern u8 D_800D9C7C;
-extern u8 D_800E022E;
-extern u8 D_800E022F;
+extern u8 gMenuActive;
+extern u8 gCheatHealth;
+extern u8 gCheatLives;
 extern u8 D_800E0230;
 extern u16 gLevelExitTimer;
 extern s8 gLevelExitKind;
@@ -753,7 +753,7 @@ s32 player_land(f32 *pf) {
 
 s32 player_set_weapon(f32 *pf, s16 amt, s32 unused) {
     PlayerW *p = (PlayerW *)pf;
-    if ((D_800E022C != 0) & (amt < 0)) {
+    if ((gCheatAmmo != 0) & (amt < 0)) {
         return 0;
     }
     p->w[p->cur].ammo += amt;
@@ -830,7 +830,7 @@ s32 player_collect_item(u8 *p, s16 amt) {
     if (gLevelExitTimer != 0) {
         return 0;
     }
-    if (amt < 0 && (D_800E0230 != 0 || D_800E022E != 0)) {
+    if (amt < 0 && (D_800E0230 != 0 || gCheatHealth != 0)) {
         *(s32 *)(p + 0x318) = 40;
         return 1;
     }
@@ -872,7 +872,7 @@ s32 player_die(u8 *p, s16 delta) {
         music_start_level(gNextLevel);
         return 1;
     }
-    if ((D_800E022F != 0) && (delta < 0)) {
+    if ((gCheatLives != 0) && (delta < 0)) {
         n = *((s16 *)(p + 0x102));
     } else {
         n = delta + (*((s32 *)(p + 0x100)));
@@ -2070,7 +2070,7 @@ void player_cycle_weapon(u8 *p) {
     *(s32 *)((u8 *)gPlayer + 0x280) = *(s32 *)((u8 *)gPlayer + 0x27C);
     ((void (*)(u8 *))player_play_sfx_ex)(p);
     *(s32 *)(p + 0x27C) = (*(s32 *)(p + 0x27C) + 1) % 13;
-    if (D_800E022C != 0) {
+    if (gCheatAmmo != 0) {
         ((PcwP *)p)->w[*(s32 *)(p + 0x27C)].ammo = 200;
     }
     while ((((PcwP *)p)->w[*(s32 *)(p + 0x27C)].has == 0 || ((PcwP *)p)->w[*(s32 *)(p + 0x27C)].ammo <= 0) && i < 13) {
@@ -2840,7 +2840,7 @@ void player_head_track(f32 *m) {
     s16(*pts)[8];
     PlgF v[3];
 
-    if (*(s32 *)((u8 *)gPlayer + 0x318) == 0 || D_800D9C7C != 0) {
+    if (*(s32 *)((u8 *)gPlayer + 0x318) == 0 || gMenuActive != 0) {
         return;
     }
     e = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[*(u16 *)((u8 *)gPlayer + 0xC8)].p0];

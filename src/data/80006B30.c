@@ -143,7 +143,7 @@ void *D_800A6208[] = {
     str_german, str_spanish, str_italian, D_800BFE58,
 };
 
-void *D_800A6238[] = {
+void *gTextMarbleRecord[] = {
     str_marble_record_broken, str_french, str_german, str_spanish,
     str_italian, str_spoon, str_pond_scum, str_french,
     str_german, str_spanish, str_italian, str_pond_scum,
@@ -170,7 +170,7 @@ void *D_800A6238[] = {
     str_german, str_spanish, str_italian, D_800BFE1C,
 };
 
-void *D_800A63B8[] = {
+void *gTextIqLevel[] = {
     str_you_re_as_smart_as_2, str_french, str_german, str_spanish,
     str_italian, str_you_have_reached_iq_level,
 };

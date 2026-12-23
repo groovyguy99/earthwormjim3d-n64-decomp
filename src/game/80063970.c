@@ -33,10 +33,10 @@ s8 *save_get_rank_text();                                                       
 s32 save_get_rank_shortfall(s32);                                             /* extern */
 s32 save_rank_just_reached();                                                  /* extern */
 M2C_UNK save_store_level_flags(void *);                                          /* extern */
-M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
+M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32);       /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
-M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32);           /* extern */
+M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32);           /* extern */
 M2C_UNK player_respawn(void *, f32);                                      /* extern */
 M2C_UNK player_set_weapon(void *, s16);                                   /* extern */
 s32 player_collect_item(void *, s16);
@@ -93,8 +93,8 @@ s32 rand();                                                         /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);                           /* extern */
 M2C_UNK strcat(s8 *, s8 *);                                         /* extern */
 void levobj_38_camera_mtx();
-extern M2C_UNK D_800A6238;
-extern M2C_UNK D_800A63B8;
+extern M2C_UNK gTextMarbleRecord;
+extern M2C_UNK gTextIqLevel;
 extern M2C_UNK D_800A63D0;
 extern M2C_UNK D_800A6418;
 extern M2C_UNK D_800A64A8;
@@ -158,7 +158,7 @@ extern f32 D_800D4188;
 extern u8 D_800DFB08;
 extern s8 D_800E017C;
 extern u8 D_800E0231;
-extern u8 D_800E0232;
+extern u8 gCheatBrainCutscene;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
 extern M2C_UNK D_800E7494;
@@ -1544,19 +1544,19 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     save_set(2, *(u16 *)(lvl + 0x168), *(s32 *)(L0G + 0x260));
                     if (lvl[0x620] == 0) {
                         if (*(s32 *)(L0G + 0x260) != 1) {
-                            checkpoint_set(&gHudState, ((s8 **)&D_800A6238)[gLanguage], 0x28, 0xA0, 0x64);
+                            hud_banner_set(&gHudState, ((s8 **)&gTextMarbleRecord)[gLanguage], 0x28, 0xA0, 0x64);
                         }
                         lvl[0x620] = 1;
                     }
                     if ((u8)save_rank_just_reached()) {
                         buf[0] = 0;
-                        strcat(buf, ((s8 **)&D_800A63B8)[gLanguage]);
+                        strcat(buf, ((s8 **)&gTextIqLevel)[gLanguage]);
                         strcat(buf, save_get_rank_text());
-                        checkpoint_set(&gHudState, buf, 0x3C, 0x140, 0x96);
+                        hud_banner_set(&gHudState, buf, 0x3C, 0x140, 0x96);
                     }
                 }
                 if (*(s32 *)(L0G + 0x260) == 0x64) {
-                    checkpoint_set(&gHudState, ((s8 **)&D_800A64A8)[gLanguage], 0x3C, 0x140, 0x96);
+                    hud_banner_set(&gHudState, ((s8 **)&D_800A64A8)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 D_800A9D00++;
                 hud_show_message(0, 1, 0);
@@ -4953,7 +4953,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             return;
         case 4:
             pl[0xC0] = 0;
-            debug_menu_close(0, 0, 0);
+            menu_show_progress(0, 0, 0);
             LRR_D(o)->st = 5;
             *(u16 *)(o + 0xC8) &= ~0x100;
             return;
@@ -5015,7 +5015,7 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     }
     need = (*(L5eData **)(o + 0x1C))->need;
     have = save_get(4, 0);
-    if (have >= need || D_800E0232 != 0) {
+    if (have >= need || gCheatBrainCutscene != 0) {
         if (in) {
             switch (need) {
                 case 1:
@@ -5168,7 +5168,7 @@ void trigger_flag_draw(TrigObj *o, s32 a1, u8 a2) {
 }
 
 void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
-    checkpoint_set(&gHudState, *arg0, 0x14, 0x140, 0x96);
+    hud_banner_set(&gHudState, *arg0, 0x14, 0x140, 0x96);
     trigger_fire(gCurLevel + 0x174, arg1, 0, gCurLevel);
 }
 
@@ -5433,7 +5433,7 @@ void trigact_11_dialog(void *arg0) {
 }
 
 void trigact_12_load_text(void *arg0) {
-    checkpoint_set(&gHudState, dialog_load_text(((s32)M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
+    hud_banner_set(&gHudState, dialog_load_text(((s32)M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
 void trigact_16_set_save_flag(void) {

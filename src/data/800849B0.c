@@ -23,23 +23,23 @@ s32 D_800AF150 = 0;
 
 void *gCurLevel = D_800E9D90;
 
-u8 D_800AF158 = 0x00;
+u8 gShowFps = 0x00;
 
-u8 D_800AF159 = 0x00;
+u8 gShowCoords = 0x00;
 
-u8 D_800AF15A = 0x00;
+u8 gFreezeFrame = 0x00;
 
-u8 D_800AF15B = 0x00;
+u8 gShowTimer = 0x00;
 
-u8 D_800AF15C = 0x01;
+u8 gFrameCompensate = 0x01;
 
-u8 D_800AF15D = 0x00;
+u8 gCheckpointSet = 0x00;
 
-u8 D_800AF15E = 0x01;
+u8 gVideoDither = 0x01;
 
-u8 D_800AF15F = 0x00;
+u8 gVideoGamma = 0x00;
 
-u8 D_800AF160[] = { 0x00, 0x00, 0x00, 0x00 };
+u8 gShowHeap[] = { 0x00, 0x00, 0x00, 0x00 };
 
 f32 gTimeScale = 0.5f;
 

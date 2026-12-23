@@ -117,7 +117,7 @@ extern u8 D_800A9CBE;
 extern M2C_UNK D_800A9F14;
 extern void *D_800AF148;
 extern void *D_800AF154;
-extern u8 D_800AF15F;
+extern u8 gVideoGamma;
 extern f32 D_800AF164;
 extern f32 D_800AF1C0;
 extern M2C_UNK D_800AF200;
@@ -142,8 +142,8 @@ extern f32 D_800D3C0C;
 extern u8 D_800D3C10;
 extern s8 D_800D3C11;
 extern f32 D_800D3C14;
-extern s8 D_800D3C1C;
-extern u8 D_800D3C1D;
+extern s8 gSfxEnabled;
+extern u8 gMusicEnabled;
 extern s32 D_800D3C20;
 extern u16 D_800D3C24;
 extern u8 D_800D3C26;
@@ -676,7 +676,7 @@ void path_follow_update(void *arg0, void *arg1, void *arg2) {
     sp20 = (u8) (s32) temp_ft1;
     sp21 = (u8) (s32) temp_ft0;
     sp22 = (u8) (s32) temp_fv1_2;
-    if (D_800AF15F != 0) {
+    if (gVideoGamma != 0) {
         sp50 = 0x28;
         sp54 = 0x28;
         sp58 = 0x28;
@@ -882,7 +882,7 @@ void path_project_point(u8 *arg0, u8 *arg1, u8 *arg2, f32 *arg3, void *arg4) {
     sp20 = 0;
     sp24 = 0;
     sp28 = 0;
-    if (D_800AF15F != 0) {
+    if (gVideoGamma != 0) {
         sp20 = 0x28;
         sp24 = 0x28;
         sp28 = 0x28;
@@ -4611,13 +4611,13 @@ void audio_boot(void) {
     sfx_set_master(&D_800D3720, 0x3F800000);
     D_800D3BE5 = 1;
     D_800D3BE6 = 0;
-    D_800D3C1D = 1;
-    D_800D3C1C = 1;
+    gMusicEnabled = 1;
+    gSfxEnabled = 1;
     music_stream_init(D_800EADF0);
 }
 
 void music_play_level(s16 arg0) {
-    if (D_800D3C1D != 0) {
+    if (gMusicEnabled != 0) {
         D_800A9CBC = arg0;
         music_stream_play();
         music_set_track((&D_800A93D0)[arg0]);
@@ -4638,12 +4638,12 @@ void music_stop(void) {
 void music_start_level(u32 arg0) {
     f32 var_fa0;
 
-    if (D_800D3C1D != 0) {
+    if (gMusicEnabled != 0) {
         D_800A9CBE = 0;
         snd_stop_sfx(D_800A9CB8, 0);
         switch (arg0) {
         case 6:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 0x10;
                 music_stream_play(0x10);
                 var_fa0 = D_800A9410;
@@ -4652,7 +4652,7 @@ block_18:
             }
             break;
         case 7:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 0;
                 music_stream_play(0);
                 var_fa0 = D_800A93D0;
@@ -4660,7 +4660,7 @@ block_18:
             }
             break;
         case 21:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 0xF;
                 music_stream_play(0xF);
                 music_set_track(D_800A940C);
@@ -4672,7 +4672,7 @@ block_18:
         case 11:
         case 12:
         case 13:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 2;
                 music_stream_play(2);
                 var_fa0 = D_800A93D8;
@@ -4680,7 +4680,7 @@ block_18:
             }
             break;
         case 14:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 3;
                 music_stream_play(3);
                 var_fa0 = D_800A93DC;
@@ -4689,7 +4689,7 @@ block_18:
             break;
         case 2:
         case 3:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 4;
                 music_stream_play(4);
                 var_fa0 = D_800A93E0;
@@ -4698,7 +4698,7 @@ block_18:
             break;
         case 17:
         case 18:
-            if (D_800D3C1D != 0) {
+            if (gMusicEnabled != 0) {
                 D_800A9CBC = 6;
                 music_stream_play(6);
                 var_fa0 = D_800A93E8;
@@ -4926,7 +4926,7 @@ void music_switch_track(void) {
         D_800A9CBE = 0;
         snd_stop_sfx(D_800A9CB8, 0);
         temp_s0 = D_800D3C11;
-        if (D_800D3C1D != 0) {
+        if (gMusicEnabled != 0) {
             D_800A9CBC = (s16) temp_s0;
             music_stream_play(temp_s0);
             music_set_track((&D_800A93D0)[temp_s0]);
@@ -5008,7 +5008,7 @@ void music_update_ambient(void) {
                     if (D_800A9CBE != 0) {
                         var_v0 = (u8) D_800A9CBD;
                     }
-                    if (D_800D3C1D != 0) {
+                    if (gMusicEnabled != 0) {
                         D_800A9CBC = (s16) (s8) var_v0;
                         music_stream_play((s8) var_v0);
                         music_set_track((&D_800A93D0)[(s8) var_v0]);

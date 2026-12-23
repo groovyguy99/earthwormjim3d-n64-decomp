@@ -2809,7 +2809,7 @@ loop_9:
 
 void *model_table_lookup(s32);                           /* extern */
 
-void model_lookup_player(s32 arg0) {
+void model_offset_vertices(s32 arg0) {
     s32 temp_a0;
     s32 var_a1;
     u16 *temp_v1;
@@ -2837,7 +2837,7 @@ s32 heap_reserve(s32);                             /* extern */
 M2C_UNK strcpy(void *, s32);                 /* extern */
 extern s32 D_800D9C88;
 
-s32 debug_menu_build_tree(void *arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4) {
+s32 menu_build_tree(void *arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4) {
     s32 temp_s0;
     s32 temp_s0_2;
     s32 temp_s0_3;
@@ -2910,7 +2910,7 @@ block_10:
                 temp_s1 = *temp_v1_2;
                 temp_s0_4 = *temp_v0_8;
                 M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), s32 *, 0x20) = heap_reserve(0x28);
-                var_s4 = debug_menu_build_tree(arg1, M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), void **, 0x20), temp_s1, temp_s0_4, temp_v0_8 + 4);
+                var_s4 = menu_build_tree(arg1, M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), void **, 0x20), temp_s1, temp_s0_4, temp_v0_8 + 4);
                 D_800D9C88 = 0;
                 break;
             }
@@ -2921,12 +2921,12 @@ block_10:
     return var_s4;
 }
 
-M2C_UNK debug_menu_build_tree(M2C_UNK, s32, M2C_UNK, s32, s32 *); /* extern */
+M2C_UNK menu_build_tree(M2C_UNK, s32, M2C_UNK, s32, s32 *); /* extern */
 s32 heap_reserve(M2C_UNK);                         /* extern */
 
-s32 debug_menu_create(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
+s32 menu_create(void *arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 8) = heap_reserve(0x28);
-    debug_menu_build_tree(0, M2C_FIELD(arg0, s32 *, 8), arg1, arg2, &arg3);
+    menu_build_tree(0, M2C_FIELD(arg0, s32 *, 8), arg1, arg2, &arg3);
     return 1;
 }
 
@@ -3116,14 +3116,14 @@ void menu_draw_text(s32 arg1) {
     text_draw(0x3F333333, 0x3F800000, 0x80A0, 0x46, arg1 + 0x14);
 }
 
-extern s8 D_800D9C7C;
-extern s32 D_800D9C80;
-extern s16 D_800D9CF4;
+extern s8 gMenuActive;
+extern s32 gMenuMode;
+extern s16 gMenuSelection;
 
-void level_get_hazard(void) {
-    D_800D9C7C = 1;
-    D_800D9C80 = 5;
-    D_800D9CF4 = 0;
+void menu_open_confirm(void) {
+    gMenuActive = 1;
+    gMenuMode = 5;
+    gMenuSelection = 0;
 }
 
 s32 menu_stub(s32 arg0) {
@@ -3142,27 +3142,27 @@ s32 menu_stub(s32 arg0) {
     return var_v0;
 }
 
-extern s8 D_800D9C7C;
-extern s32 D_800D9C80;
+extern s8 gMenuActive;
+extern s32 gMenuMode;
 extern s16 D_800E03E0;
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
 
-void level_reset_flags(void) {
+void level_exit_to_hub_menu(void) {
     D_800E03E0 = 2;
     D_800E03E8 = -1;
     D_800E03E2 = 1;
     D_800E03E4 = 0;
-    D_800D9C7C = 1;
-    D_800D9C80 = 1;
+    gMenuActive = 1;
+    gMenuMode = 1;
 }
 
 M2C_UNK menu_draw_item(s32, void *);                 /* extern */
 M2C_UNK menu_handle_input(s32, void *);                 /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 extern M2C_UNK D_800D3720;
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 static u8 D_800A8580[0x10] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 void menu_draw(s32 arg0, void *arg1, void *arg2) {
@@ -3314,7 +3314,7 @@ block_37:
                         if (temp_v0_7 != NULL) {
                             M2C_FIELD(arg1, void **, 8) = temp_v0_7;
                         } else {
-                            D_800D9C7C = 0;
+                            gMenuActive = 0;
                         }
 block_51:
                         M2C_FIELD(arg1, s32 *, 0xC) = 0;
@@ -3331,10 +3331,10 @@ block_51:
 
 /* m2c failed on menu_handle_input:  */
 
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 
-s32 debug_get_flag(s32 arg0) {
-    D_800D9C7C = 0;
+s32 menu_close_a(s32 arg0) {
+    gMenuActive = 0;
     return arg0;
 }
 
@@ -3350,7 +3350,7 @@ extern f32 D_800D3C0C;
 extern s8 D_800D3C10;
 static s32 D_800A9CB8 = 0;
 
-s32 debug_toggle_music(s32 arg0, f32 *arg2) {
+s32 menu_apply_music_volume(s32 arg0, f32 *arg2) {
     f32 temp_fv0;
 
     *arg2 *= 0.01f;
@@ -3372,7 +3372,7 @@ M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK sfx_set_master(M2C_UNK *, s32);              /* extern */
 extern M2C_UNK D_800D3720;
 
-s32 debug_toggle_hud(s32 arg0, s32 *arg2) {
+s32 menu_apply_sfx_volume(s32 arg0, s32 *arg2) {
     sfx_set_master(&D_800D3720, *arg2);
     sfx_play(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
@@ -3380,13 +3380,13 @@ s32 debug_toggle_hud(s32 arg0, s32 *arg2) {
 
 extern f32 D_800D3C14;
 
-void debug_set_speed(s32 arg0) {
+void menu_set_music_volume(s32 arg0) {
     D_800D3C14 = (f32) arg0 * 0.01f;
 }
 
 M2C_UNK level_start();                            /* extern */
 
-s32 debug_restart_level(s32 arg0) {
+s32 menu_restart_level(s32 arg0) {
     level_start();
     return arg0;
 }
@@ -3395,7 +3395,7 @@ M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
 extern s16 D_800E03FC;
 extern s8 D_800E03FE;
 
-s32 debug_stop_sound(s32 arg0) {
+s32 menu_quit_game(s32 arg0) {
     snd_stop_channel(3, 0xA);
     D_800E03FC = 0x14;
     D_800E03FE = 1;
@@ -3405,7 +3405,7 @@ s32 debug_stop_sound(s32 arg0) {
 M2C_UNK player_reset_lives(M2C_UNK *);                   /* extern */
 M2C_UNK level_start();                            /* extern */
 extern M2C_UNK D_800C6810;
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 extern s16 D_800E03E0;
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
@@ -3417,7 +3417,7 @@ extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-s32 debug_next_level(s32 arg0) {
+s32 menu_goto_level(s32 arg0) {
     s16 var_v0;
 
     D_800E03E2 = 1;
@@ -3434,7 +3434,7 @@ s32 debug_next_level(s32 arg0) {
         level_start();
     }
     D_800E03E0 = 0;
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
     player_reset_lives(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
@@ -3442,18 +3442,18 @@ s32 debug_next_level(s32 arg0) {
 }
 
 M2C_UNK sfx_reset_fx();                            /* extern */
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 
-s32 debug_toggle_fps(s32 arg0) {
+s32 menu_set_sfx_fx(s32 arg0) {
     sfx_reset_fx();
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     return arg0;
 }
 
 M2C_UNK player_reset_lives(M2C_UNK *);                   /* extern */
 M2C_UNK level_start();                            /* extern */
 extern M2C_UNK D_800C6810;
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 extern s16 D_800E03E0;
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
@@ -3465,8 +3465,8 @@ extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-s32 debug_prev_level(void) {
-    D_800D9C7C = 0;
+s32 menu_goto_brain(void) {
+    gMenuActive = 0;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
         return 0;
     }
@@ -3480,24 +3480,24 @@ s32 debug_prev_level(void) {
         level_start();
     }
     D_800E03E0 = 0;
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
     player_reset_lives(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     return 0;
 }
 
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 
-s32 debug_flag_clear(s32 arg0) {
-    D_800D9C7C = 0;
+s32 menu_close_b(s32 arg0) {
+    gMenuActive = 0;
     return arg0;
 }
 
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 
-void debug_flag_set(void) {
-    D_800D9C7C = 0;
+void menu_resume(void) {
+    gMenuActive = 0;
 }
 
 M2C_UNK save_write();                            /* extern */
@@ -3506,11 +3506,11 @@ M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK save_store_level_flags(M2C_UNK *);                   /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, M2C_UNK *); /* extern */
 s32 trigger_get_flag(s16);                             /* extern */
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-s32 debug_toggle_rumble(void) {
+s32 menu_collect_udder(void) {
     M2C_UNK *temp_v1;
     s16 temp_a0_2;
     s32 var_s0;
@@ -3543,14 +3543,14 @@ loop_2:
         goto loop_2;
     }
 block_8:
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     return 0;
 }
 
-M2C_UNK player_fire_weapon();                            /* extern */
+M2C_UNK boss_defeat();                            /* extern */
 
-void debug_fire_weapon(void) {
-    player_fire_weapon();
+void menu_kill_boss(void) {
+    boss_defeat();
 }
 
 u32 save_get(M2C_UNK, u16);                    /* extern */
@@ -3558,7 +3558,7 @@ M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
 s8 *save_get_rank_text();                                /* extern */
 s32 save_rank_just_reached();                                /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
 extern s8 D_800BFD04;
 extern s8 D_800BFD20;
@@ -3588,7 +3588,7 @@ extern s8 D_800C0038;
 extern s16 D_800D2794;
 extern M2C_UNK D_800E8430;
 extern M2C_UNK D_800E9D90;
-static s8 *D_800A6238[0x60] = {
+static s8 *gTextMarbleRecord[0x60] = {
     &D_800BFE40,
     &D_800C0038,
     &D_800C0030,
@@ -3686,7 +3686,7 @@ static s8 *D_800A6238[0x60] = {
     &D_800C0020,
     &D_800BFE1C,
 };
-static s8 *D_800A63B8[6] = {
+static s8 *gTextIqLevel[6] = {
     &D_800BFD20,
     &D_800C0038,
     &D_800C0030,
@@ -3696,7 +3696,7 @@ static s8 *D_800A63B8[6] = {
 };
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void debug_set_checkpoint(void) {
+void menu_give_marbles(void) {
     s8 sp18;
     M2C_UNK *temp_s0;
     s32 temp_v0;
@@ -3711,28 +3711,28 @@ void debug_set_checkpoint(void) {
         save_set(2, M2C_FIELD(D_800AF154, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
         if (M2C_FIELD(D_800AF154, u8 *, 0x620) == 0) {
             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
-                checkpoint_set(&D_800E8430, D_800A6238[D_800D2794], 0x28, 0xA0, 0x64);
+                hud_banner_set(&D_800E8430, gTextMarbleRecord[D_800D2794], 0x28, 0xA0, 0x64);
             }
             M2C_FIELD(D_800AF154, u8 *, 0x620) = 1U;
         }
     }
     if (save_rank_just_reached() & 0xFF) {
         sp18 = 0;
-        strcat(&sp18, D_800A63B8[D_800D2794]);
+        strcat(&sp18, gTextIqLevel[D_800D2794]);
         strcat(&sp18, save_get_rank_text());
-        checkpoint_set(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
+        hud_banner_set(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
     }
     hud_show_message(0, 1, 0);
 }
 
-M2C_UNK debug_menu_update();                            /* extern */
-extern s8 D_800D9C7C;
+M2C_UNK menu_build_all();                            /* extern */
+extern s8 gMenuActive;
 static s8 D_800AF161 = 0;
 
-void debug_menu_back(void) {
+void menu_disable_debug(void) {
     D_800AF161 = 0;
-    D_800D9C7C = 0;
-    debug_menu_update();
+    gMenuActive = 0;
+    menu_build_all();
 }
 
 M2C_UNK sfx_restart_music(M2C_UNK *, u16);              /* extern */
@@ -3740,48 +3740,48 @@ extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800E9D90;
 static M2C_UNK *D_800AF154 = &D_800E9D90;
 
-void debug_give_ammo(void) {
+void menu_music_toggled(void) {
     sfx_restart_music(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
 }
 
 M2C_UNK sfx_stop_obj(M2C_UNK *);                   /* extern */
 extern M2C_UNK D_800D3720;
 
-void debug_give_health(void) {
+void menu_sfx_toggled(void) {
     sfx_stop_obj(&D_800D3720);
 }
 
-M2C_UNK checkpoint_set(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK hud_banner_set(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */
 extern M2C_UNK D_800C6810;
-extern s8 D_800D9C7C;
+extern s8 gMenuActive;
 extern f32 D_800E0234;
 extern f32 D_800E0238;
 extern f32 D_800E023C;
 extern M2C_UNK D_800E8430;
 static M2C_UNK *D_800AF148 = &D_800C6810;
-static s8 D_800AF15D = 0;
+static s8 gCheckpointSet = 0;
 
-void debug_goto_checkpoint(void) {
+void menu_set_checkpoint(void) {
     D_800E0234 = M2C_FIELD(D_800AF148, f32 *, 0x30);
     D_800E0238 = M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.3f;
-    D_800AF15D = 1;
-    D_800D9C7C = 0;
+    gCheckpointSet = 1;
+    gMenuActive = 0;
     D_800E023C = M2C_FIELD(D_800AF148, f32 *, 0x38);
-    checkpoint_set(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
+    hud_banner_set(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
 }
 
 s32 save_get(M2C_UNK, u16);                    /* extern */
-extern s8 D_800D9C7C;
-extern s32 D_800D9C80;
-extern u16 D_800D9CF4;
+extern s8 gMenuActive;
+extern s32 gMenuMode;
+extern u16 gMenuSelection;
 extern u16 D_800E9EF8;
 
-void debug_menu_close(void) {
-    D_800D9C7C = 1;
-    D_800D9C80 = 3;
-    D_800D9CF4 = D_800E9EF8;
+void menu_show_progress(void) {
+    gMenuActive = 1;
+    gMenuMode = 3;
+    gMenuSelection = D_800E9EF8;
     if (save_get(1, D_800E9EF8) == 0) {
-        D_800D9CF4 = -1U;
+        gMenuSelection = -1U;
     }
 }
 

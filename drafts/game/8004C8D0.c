@@ -135,10 +135,10 @@ extern f32 D_800D40E0;
 extern f32 D_800D40E4;
 extern s32 D_800D40E8;
 extern s32 D_800D40EC;
-extern u8 D_800D9C7C;
-extern u8 D_800E022C;
-extern u8 D_800E022E;
-extern u8 D_800E022F;
+extern u8 gMenuActive;
+extern u8 gCheatAmmo;
+extern u8 gCheatHealth;
+extern u8 gCheatLives;
 extern u8 D_800E0230;
 extern u16 D_800E03E0;
 extern s8 D_800E03E2;
@@ -754,7 +754,7 @@ s32 player_set_weapon(f32 *arg0, s16 arg1) {
     void *temp_v0;
     void *temp_v1;
 
-    if ((D_800E022C != 0) & ((u32) arg1 >> 0x1F)) {
+    if ((gCheatAmmo != 0) & ((u32) arg1 >> 0x1F)) {
         return 0;
     }
     temp_v0 = arg0 + (M2C_FIELD(arg0, s32 *, 0x27C) * 0x18);
@@ -840,7 +840,7 @@ block_16:
                     var_v0 = 0;
                     if (!((M2C_FIELD(arg0, s32 *, 0x318) != 0) & ((u32) var_s1 >> 0x1F))) {
                         if (D_800E03E0 == 0) {
-                            if ((var_s1 < 0) && ((D_800E0230 != 0) || (D_800E022E != 0))) {
+                            if ((var_s1 < 0) && ((D_800E0230 != 0) || (gCheatHealth != 0))) {
                                 M2C_FIELD(arg0, s32 *, 0x318) = 0x28;
                                 return 1;
                             }
@@ -899,7 +899,7 @@ s32 player_die(f32 *arg0, s32 arg1) {
         music_start_level(D_800E03E4);
         return 1;
     }
-    if ((D_800E022F != 0) & ((u32) (arg1 << 0x10) >> 0x1F)) {
+    if ((gCheatLives != 0) & ((u32) (arg1 << 0x10) >> 0x1F)) {
         var_v0 = M2C_FIELD(arg0, u16 *, 0x102) << 0x10;
     } else {
         var_v0 = (arg1 + M2C_FIELD(arg0, s32 *, 0x100)) << 0x10;
@@ -2124,7 +2124,7 @@ void player_cycle_weapon(void *arg0) {
     temp_a0 = (M2C_FIELD(arg0, s32 *, 0x27C) + 1) % 13;
     M2C_FIELD(arg0, s32 *, 0x27C) = temp_a0;
     var_s1 = 0;
-    if (D_800E022C != 0) {
+    if (gCheatAmmo != 0) {
         M2C_FIELD((arg0 + (temp_a0 * 0x18)), s32 *, 0x104) = 0xC8;
     }
     var_v1 = arg0 + (M2C_FIELD(arg0, s32 *, 0x27C) * 0x18);
@@ -3069,7 +3069,7 @@ void player_head_track(f32 *arg0) {
     void *temp_s0;
     void *temp_v1;
 
-    if ((M2C_FIELD(D_800AF148, s32 *, 0x318) != 0) && (D_800D9C7C == 0)) {
+    if ((M2C_FIELD(D_800AF148, s32 *, 0x318) != 0) && (gMenuActive == 0)) {
         temp_s0 = (*(&D_800BCDF0 + (M2C_FIELD(D_800AF148, u16 *, 0xC8) * 0x18)) * 0x1C) + &D_800BCD40;
         temp_s1 = M2C_FIELD(temp_s0, s32 *, 0x18);
         temp_v1 = ((rand() % (s32) M2C_FIELD(temp_s0, u16 *, 0xC)) * 0x10) + temp_s1;

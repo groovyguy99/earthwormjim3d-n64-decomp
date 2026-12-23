@@ -38,7 +38,7 @@ M2C_UNK player_camera_update(f32, f32, f32, void *);                         /* 
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                    /* extern */
 M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                    /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, u64, u32);                        /* extern */
-M2C_UNK debug_menu_update(s32);                                              /* extern */
+M2C_UNK menu_build_all(s32);                                              /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(s32, M2C_UNK);                                         /* extern */
 M2C_UNK osContStartReadData(M2C_UNK *, s32, M2C_UNK *);                      /* extern */
@@ -99,11 +99,11 @@ extern s32 D_800AF130;
 extern u8 D_800AF141;
 extern void *gPlayer;
 extern void *gCurLevel;
-extern u8 D_800AF158;
-extern u8 D_800AF15A;
-extern u8 D_800AF15B;
-extern u8 D_800AF15C;
-extern u8 gReplayActive;
+extern u8 gShowFps;
+extern u8 gFreezeFrame;
+extern u8 gShowTimer;
+extern u8 gFrameCompensate;
+extern u8 gDebugMenuEnabled;
 extern f32 gTimeScale;
 extern f32 D_800AF168;
 extern M2C_UNK D_800C3090;
@@ -136,9 +136,9 @@ extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
 extern M2C_UNK gSiMesgQueue;
 extern M2C_UNK gPiDmaIoMesg;
-extern u8 D_800D9C7C;
+extern u8 gMenuActive;
 extern M2C_UNK D_800DFAEC;
-extern u8 D_800E022D;
+extern u8 gCheatGuns;
 extern f32 gHazardPosX;
 extern f32 gHazardPosY;
 extern f32 gHazardPosZ;
@@ -336,7 +336,7 @@ void frame_timer_draw(Gfx **gp) {
     u8 alt;
 
     alt = 1;
-    if (D_800AF15B != 0) {
+    if (gShowTimer != 0) {
         g = *gp;
         b = 1 - gFrameTimer.cur;
         FTD_W(g++, 0xE7000000, 0);
@@ -419,7 +419,7 @@ void frame_timer_end(void) {
     dt = prof_get_ms(0);
     if (gLevelExitTimer != 0) {
         D_800AF168 = gTimeScale = 1.0f;
-    } else if (D_800AF15C == 0 || *(u8 *)((u8 *)gPlayer + 0x32A) == 2 || *(u8 *)((u8 *)gPlayer + 0x2A2) != 0) {
+    } else if (gFrameCompensate == 0 || *(u8 *)((u8 *)gPlayer + 0x32A) == 2 || *(u8 *)((u8 *)gPlayer + 0x2A2) != 0) {
         D_800AF168 = gTimeScale = 0.73f;
     } else {
         D_800AF168 = gTimeScale = dt / 0.05f;
@@ -445,7 +445,7 @@ void frame_timer_end(void) {
         *(f32 *)((u8 *)gCurLevel + 0x248) = b;
     }
     prof_start(0, (s32) "Frame timer");
-    if (D_800AF158 != 0) {
+    if (gShowFps != 0) {
         if (dt != -1.0f) {
             D_800AF0F8 += dt;
             if (++D_800AF0FC == k) {
@@ -818,7 +818,7 @@ void cont_read_replay(CrrCtx *c) {
     msg = NULL;
     dirs = crr_dirs;
     rep = 0;
-    if (*((u8 *)gPlayer + 0x32A) == 2 && D_800D9C7C == 0) {
+    if (*((u8 *)gPlayer + 0x32A) == 2 && gMenuActive == 0) {
         rep = D_800E951C == 0;
     }
     k = 0;
@@ -924,8 +924,8 @@ void cont_read_replay(CrrCtx *c) {
                 }
             } else if (D_800AF124 == 2) {
                 if (c->held == 8) {
-                    gReplayActive = 1;
-                    ((void (*)(void))debug_menu_update)();
+                    gDebugMenuEnabled = 1;
+                    ((void (*)(void))menu_build_all)();
                 }
                 D_800AF124 = 0;
             }
@@ -983,17 +983,17 @@ void input_update(u8 *a) {
     if (((u8 *)gCurLevel)[0x258] != 0) {
         D_800AF130++;
     }
-    if (D_800D9C7C != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
+    if (gMenuActive != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
         D_800AF130 = 0;
     }
     fl = 0;
-    if (PL[0x32A] == 2 && D_800D9C7C == 0) {
+    if (PL[0x32A] == 2 && gMenuActive == 0) {
         fl = D_800E951C == 0;
     }
     if (fl | ((u32)~*(s32 *)(a + 0x18) >> 31)) {
         cont_read_replay(a);
     }
-    if (PL[0x2A3] != 0 || D_800E951C != 0 || D_800D9C7C != 0) {
+    if (PL[0x2A3] != 0 || D_800E951C != 0 || gMenuActive != 0) {
         return;
     }
     if (PL[0xC0] != 0) {
@@ -1108,7 +1108,7 @@ void input_update(u8 *a) {
             *(u32 *)(a + 0x14) = 0;
         }
     }
-    if (gLevelExitTimer == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && D_800D9C7C == 0) {
+    if (gLevelExitTimer == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && gMenuActive == 0) {
         if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
             player_start_whip(PL);
         }
@@ -1174,17 +1174,17 @@ void input_update(u8 *a) {
                 D_800AF12C = 0;
             }
         }
-        if ((gButtonsPressed & 0x10) && D_800E022D != 0) {
+        if ((gButtonsPressed & 0x10) && gCheatGuns != 0) {
             player_cycle_weapon(PL);
             if (PLW(0x27C) == 0xD) {
                 PLW(0x27C) = 0;
             }
         }
-        if (gReplayActive != 0) {
-            if (D_800AF15A != 0 && (gButtonsPressed & 0x200)) {
-                D_800AF15A = 0;
+        if (gDebugMenuEnabled != 0) {
+            if (gFreezeFrame != 0 && (gButtonsPressed & 0x200)) {
+                gFreezeFrame = 0;
             }
-            if (gReplayActive != 0 && (gButtonsPressed & 0x20)) {
+            if (gDebugMenuEnabled != 0 && (gButtonsPressed & 0x20)) {
                 n = 0;
                 for (i = 0; i < LV->n; i++) {
                     if (LV->o[i].id != NULL && *LV->o[i].id == 0xF) {

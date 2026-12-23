@@ -38,7 +38,7 @@ extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D40D8;
 extern s32 D_800D40EC;
 extern M2C_UNK D_800D6208;
-extern u8 D_800D9C7C;
+extern u8 gMenuActive;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_800E9A28;
 extern M2C_UNK D_800E9BD0;
@@ -228,7 +228,7 @@ s32 dialog_handle_input(M2C_UNK *arg0) {
 
     if (M2C_FIELD(D_800A6820, u8 *, 6) != 0) {
         var_v0 = 0;
-        if (D_800D9C7C == 0) {
+        if (gMenuActive == 0) {
             if (M2C_FIELD(D_800A6820, u8 *, 0xA) != 0) {
                 D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
                 var_v0 = 0;

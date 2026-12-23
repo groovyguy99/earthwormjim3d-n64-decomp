@@ -163,7 +163,7 @@ extern s16 gMusicLevel;
 extern M2C_UNK D_800A9F14;
 extern void *gPlayer;
 extern void *gCurLevel;
-extern u8 D_800AF15F;
+extern u8 gVideoGamma;
 extern f32 gTimeScale;
 extern f32 gIdentityMatrix;
 extern M2C_UNK gHeapEnd;
@@ -188,8 +188,8 @@ extern f32 D_800D3C0C;
 extern u8 D_800D3C10;
 extern s8 D_800D3C11;
 extern f32 D_800D3C14;
-extern s8 D_800D3C1C;
-extern u8 D_800D3C1D;
+extern s8 gSfxEnabled;
+extern u8 gMusicEnabled;
 extern s32 D_800D3C20;
 extern u16 gAmbientSfxId;
 extern u8 D_800D3C26;
@@ -517,7 +517,7 @@ void path_follow_update(PfuVtx *v, f32 *m, u8 *w)
   nrm[0] = d[0];
   nrm[1] = d[1];
   nrm[2] = d[2];
-  if (D_800AF15F != 0)
+  if (gVideoGamma != 0)
   {
     c[0] = 0x28;
     c[1] = 0x28;
@@ -694,7 +694,7 @@ void path_project_point(u8 *ro, u8 *bo, u8 *go, f32 *pos, u8 *lv) {
     c[0] = 0;
     c[1] = 0;
     c[2] = 0;
-    if (D_800AF15F != 0) {
+    if (gVideoGamma != 0) {
         c[0] = 0x28;
         c[1] = 0x28;
         c[2] = 0x28;
@@ -3487,13 +3487,13 @@ void audio_boot(void)
   ((void (*)(void *, f32)) sfx_set_master)(&gSfxPlayer, 1.0f);
   D_800D3BE5 = 1;
   D_800D3BE6 = 0;
-  D_800D3C1D = 1;
-  D_800D3C1C = 1;
+  gMusicEnabled = 1;
+  gSfxEnabled = 1;
   music_stream_init(D_800EADF0);
 }
 
 void music_play_level(s32 arg0) {
-    if (D_800D3C1D != 0) {
+    if (gMusicEnabled != 0) {
         gMusicLevel = arg0;
         music_stream_play();
         music_set_track((&D_800A93D0)[arg0]);
@@ -3514,14 +3514,14 @@ void music_stop(void) {
 #define MSL_PLAY(n)                                                                                                    \
     {                                                                                                                  \
         s32 t_ = n;                                                                                                    \
-        if (D_800D3C1D != 0) {                                                                                         \
+        if (gMusicEnabled != 0) {                                                                                         \
             gMusicLevel = t_;                                                                                           \
             music_stream_play(t_);                                                                                     \
             music_set_track((&D_800A93D0)[t_]);                                                                        \
         }                                                                                                              \
     }
 void music_start_level(u32 lvl) {
-    if (D_800D3C1D == 0) {
+    if (gMusicEnabled == 0) {
         return;
     }
     D_800A9CBE = 0;
@@ -3744,7 +3744,7 @@ void music_switch_track(void) {
         D_800A9CBE = 0;
         snd_stop_sfx(gStreamHandle, 0);
         t = *next;
-        if (D_800D3C1D != 0) {
+        if (gMusicEnabled != 0) {
             gMusicLevel = t;
             ((void (*)(s32))music_stream_play)(t);
             music_set_track((&D_800A93D0)[t]);
@@ -3836,7 +3836,7 @@ void music_update_ambient(void) {
     if (D_800D3C2A != 0) {
         x = D_800A9CBE ? *(u8 *)&D_800A9CBD : -1;
         t = (s8)x;
-        if (D_800D3C1D != 0) {
+        if (gMusicEnabled != 0) {
             gMusicLevel = t;
             music_stream_play(t);
             music_set_track((&D_800A93D0)[t]);

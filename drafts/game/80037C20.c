@@ -1121,7 +1121,7 @@ static s32 D_800A6F18[4] = { 0, 0, 0x64646400, 0x64646400 };
 static u16 D_800AF142 = 0;
 static u16 D_800AF144 = 0;
 static u8 D_800AF146 = 0;
-static u8 D_800AF15E = 1;
+static u8 gVideoDither = 1;
 static M2C_UNK D_800B11A0;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800B11C8;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800B11F0;                          /* unable to generate initializer: unknown type */
@@ -1184,7 +1184,7 @@ void gfx_draw_border(void **arg0) {
     sp10 = temp_a0 + 8;
     M2C_FIELD(temp_a0, s32 *, 0) = 0xB7000000;
     M2C_FIELD(temp_a0, s32 *, 4) = 0x1000;
-    if (D_800AF15E != 0) {
+    if (gVideoDither != 0) {
         sp10 = temp_a0 + 0x10;
         M2C_FIELD(temp_a0, s32 *, 8) = 0xBA000602;
         M2C_FIELD(temp_a0, s32 *, 0xC) = 0;
@@ -1352,7 +1352,7 @@ extern f32 D_800D279C;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D40D8;
 extern f32 D_800D4188;
-extern s32 D_800D9C80;
+extern s32 gMenuMode;
 extern s8 D_800DFB08;
 extern u16 D_800E03E0;
 extern M2C_UNK D_800E847C;
@@ -1360,7 +1360,7 @@ extern f32 D_800E9A98;
 extern M2C_UNK D_800E9AC8;
 extern M2C_UNK D_800E9BD0;
 extern M2C_UNK D_800E9C10;
-extern u8 D_800E9CB0;
+extern u8 gRealCam;
 extern s32 D_800E9D3C;
 extern M2C_UNK D_800E9D90;
 static u8 D_800AF140 = 1;
@@ -1431,7 +1431,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
         } else {
             temp_v1 = M2C_FIELD(arg0, s32 *, 0xF4);
             if ((temp_v1 == 0) || (temp_v1 == 2)) {
-                if (D_800E9CB0 != 1) {
+                if (gRealCam != 1) {
                     camera_update_orbit(&D_800E9D3C - 0x274, arg2, M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38));
                 } else if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x18) {
                     camera_update(&D_800E9D3C - 0x274, arg2, M2C_FIELD(arg0, s32 *, 0x30), M2C_FIELD(arg0, s32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38), M2C_FIELD(arg0, f32 *, 0x2D4), M2C_FIELD(arg0, f32 *, 0x2DC));
@@ -1563,7 +1563,7 @@ block_52:
         sfx_update_3d(&D_800D3720, &D_800E9BD0);
         sfx_update_doppler(&D_800D3720, &D_800E9BD0);
         sfx_update_random(&D_800D3720, D_800AF148);
-        if ((D_800E03E0 != 0) && (D_800D9C80 != 5)) {
+        if ((D_800E03E0 != 0) && (gMenuMode != 5)) {
             D_800E03E0 -= 1;
         }
     }

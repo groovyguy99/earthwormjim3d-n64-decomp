@@ -35,13 +35,13 @@ extern M2C_UNK D_800BD2E0;
 extern M2C_UNK D_800BD304;
 extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800D6208;
-extern s8 D_800E022C;
-extern s8 D_800E022D;
-extern s8 D_800E022E;
-extern s8 D_800E022F;
+extern s8 gCheatAmmo;
+extern s8 gCheatGuns;
+extern s8 gCheatHealth;
+extern s8 gCheatLives;
 extern s8 D_800E0230;
 extern s8 D_800E0231;
-extern s8 D_800E0232;
+extern s8 gCheatBrainCutscene;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_CD2F0;
 
@@ -946,21 +946,21 @@ void char_shadow_alloc_c(f32 arg0, f32 arg1, f32 arg2, void *arg3) {
     M2C_FIELD(temp_v0, f32 *, 0x78) = arg2;
 }
 
-void cheat_flags_clear(void) {
-    D_800E022C = 1;
-    D_800E022D = 1;
-    D_800E022E = 1;
-    D_800E022F = 1;
+void cheats_enable_all(void) {
+    gCheatAmmo = 1;
+    gCheatGuns = 1;
+    gCheatHealth = 1;
+    gCheatLives = 1;
     D_800E0230 = 1;
     D_800E0231 = 1;
 }
 
-void cheat_flags_init(void) {
-    D_800E022C = 0;
-    D_800E022D = 0;
-    D_800E022E = 0;
-    D_800E022F = 0;
+void cheats_disable_all(void) {
+    gCheatAmmo = 0;
+    gCheatGuns = 0;
+    gCheatHealth = 0;
+    gCheatLives = 0;
     D_800E0230 = 0;
     D_800E0231 = 0;
-    D_800E0232 = 0;
+    gCheatBrainCutscene = 0;
 }

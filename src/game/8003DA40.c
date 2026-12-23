@@ -22,8 +22,8 @@ void player_reset_lives(void *);
 extern s8 gLevelExitKind;
 extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
-extern u8 D_800D9C7C;
-extern s32 D_800D9C80;
+extern u8 gMenuActive;
+extern s32 gMenuMode;
 
 void text_draw(s32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
@@ -37,7 +37,7 @@ extern f32 D_800D3C0C;
 extern s8 D_800D3C10;
 extern s32 gStreamHandle;
 
-extern s16 D_800D9CF4;
+extern s16 gMenuSelection;
 extern f32 D_800E03F4;
 extern void *gCurLevel;
 void save_write(void);
@@ -48,7 +48,7 @@ s32 trigger_get_flag(s16);
 extern void *gPlayer;
 extern f32 D_800E03F0;
 extern f32 D_800E03EC;
-extern u8 gReplayActive;
+extern u8 gDebugMenuEnabled;
 extern u8 gSfxPlayer;
 void *model_table_lookup(s32); /* extern */
 s32 mtx_get_elem(void *, s32);
@@ -384,7 +384,7 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
     }
 }
 
-void model_lookup_player(s32 arg0) {
+void model_offset_vertices(s32 arg0) {
     s32 temp_a0;
     s32 var_a1;
     u16 *temp_v1;
@@ -411,7 +411,7 @@ void model_lookup_player(s32 arg0) {
 void *heap_reserve(s32);
 char *strcpy(char *, const char *);
 extern s32 D_800D9C88;
-char *debug_menu_build_tree();
+char *menu_build_tree();
 #define DMBT_ARG(ap, t) (((t *)((ap) = (char *)(((s32)(ap) + 3) & ~3) + 4))[-1])
 
 typedef struct {
@@ -433,7 +433,7 @@ typedef struct DmMenu {
     /* 0x24 */ struct DmMenu *parent;
 } DmMenu;
 
-char *debug_menu_build_tree(parent, m, title, count, ap)
+char *menu_build_tree(parent, m, title, count, ap)
     DmMenu *parent;
     DmMenu *m;
     char *title;
@@ -480,7 +480,7 @@ char *debug_menu_build_tree(parent, m, title, count, ap)
                 n = DMBT_ARG(ap, u32);
 
                 m->items[i].a = (s32)heap_reserve(sizeof(DmMenu));
-                ap = debug_menu_build_tree(m, (DmMenu *)m->items[i].a, s, n, ap);
+                ap = menu_build_tree(m, (DmMenu *)m->items[i].a, s, n, ap);
                 D_800D9C88 = 0;
                 break;
             }
@@ -489,10 +489,10 @@ char *debug_menu_build_tree(parent, m, title, count, ap)
     return ap;
 }
 
-s32 debug_menu_create(u8 *menu, s32 a1, s32 a2, ...) {
+s32 menu_create(u8 *menu, s32 a1, s32 a2, ...) {
     void *ap = __builtin_next_arg(a2);
     *(s32 *)(menu + 8) = heap_reserve(0x28);
-    debug_menu_build_tree(0, *(s32 *)(menu + 8), a1, a2, ap);
+    menu_build_tree(0, *(s32 *)(menu + 8), a1, a2, ap);
     return 1;
 }
 
@@ -579,10 +579,10 @@ void menu_draw_text(s32 arg0, s32 arg1) {
     text_draw(arg0, 0.7f, 1.0f, 0x80A0, 0x46, arg1 + 0x14);
 }
 
-void level_get_hazard(void) {
-    D_800D9C7C = 1;
-    D_800D9C80 = 5;
-    D_800D9CF4 = 0;
+void menu_open_confirm(void) {
+    gMenuActive = 1;
+    gMenuMode = 5;
+    gMenuSelection = 0;
 }
 
 inline s32 menu_stub(s32 arg0) {
@@ -592,13 +592,13 @@ inline s32 menu_stub(s32 arg0) {
     return 0;
 }
 
-inline void level_reset_flags(void) {
+inline void level_exit_to_hub_menu(void) {
     gLevelExitKind = 1;
     gLevelExitTimer = 2;
     gNextLevelEntry = -1;
     gNextLevel = 0;
-    D_800D9C7C = 1;
-    D_800D9C80 = 1;
+    gMenuActive = 1;
+    gMenuMode = 1;
 }
 
 typedef struct {
@@ -701,7 +701,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
             if (s->menu->parent != NULL) {
                 s->menu = s->menu->parent;
             } else {
-                D_800D9C7C = 0;
+                gMenuActive = 0;
             }
             s->sel = 0;
         }
@@ -933,12 +933,12 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
 }
 #undef text_draw
 
-inline s32 debug_get_flag(s32 arg0) {
-    D_800D9C7C = 0;
+inline s32 menu_close_a(s32 arg0) {
+    gMenuActive = 0;
     return arg0;
 }
 
-inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
+inline s32 menu_apply_music_volume(s32 arg0, s32 arg1, f32 *arg2) {
     f32 temp_fv0;
 
     *arg2 *= 0.01f;
@@ -956,23 +956,23 @@ inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     return arg0;
 }
 
-inline s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
+inline s32 menu_apply_sfx_volume(s32 arg0, s32 arg1, s32 *arg2) {
     sfx_set_master(&gSfxPlayer, *arg2);
     sfx_play(&gSfxPlayer, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
 
-s32 debug_set_speed(s32 a) {
+s32 menu_set_music_volume(s32 a) {
     D_800D3C14 = a * 0.01f;
     return a;
 }
 
-inline s32 debug_restart_level(s32 arg0) {
+inline s32 menu_restart_level(s32 arg0) {
     level_start();
     return arg0;
 }
 
-s32 debug_stop_sound(s32 a) {
+s32 menu_quit_game(s32 a) {
     snd_stop_channel(3, 0xA);
     gDeathTimer = 0x14;
     gDeathFlag = 1;
@@ -981,7 +981,7 @@ s32 debug_stop_sound(s32 a) {
     } while (0);
 }
 
-s32 debug_next_level(s32 lvl) {
+s32 menu_goto_level(s32 lvl) {
     gLevelExitKind = 1;
     gNextLevelEntry = (lvl == 0) ? -2 : -1;
     gNextLevel = lvl;
@@ -992,21 +992,21 @@ s32 debug_next_level(s32 lvl) {
         level_start();
     }
     gLevelExitTimer = 0;
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     *(s32 *)((u8 *)gPlayer + 0xFC) = 100;
     player_reset_lives(gPlayer);
     *(s32 *)((u8 *)gPlayer + 0x320) = 0;
     return lvl;
 }
 
-s32 debug_toggle_fps(s32 arg0) {
+s32 menu_set_sfx_fx(s32 arg0) {
     sfx_reset_fx();
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     return arg0;
 }
 
-s32 debug_prev_level(void) {
-    D_800D9C7C = 0;
+s32 menu_goto_brain(void) {
+    gMenuActive = 0;
     if (M2C_FIELD(gCurLevel, u16 *, 0x168) == 0) {
         return 0;
     }
@@ -1020,23 +1020,23 @@ s32 debug_prev_level(void) {
         level_start();
     }
     gLevelExitTimer = 0;
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     M2C_FIELD(gPlayer, s32 *, 0xFC) = 0x64;
     player_reset_lives(gPlayer);
     M2C_FIELD(gPlayer, s32 *, 0x320) = 0;
     return 0;
 }
 
-inline s32 debug_flag_clear(s32 arg0) {
-    D_800D9C7C = 0;
+inline s32 menu_close_b(s32 arg0) {
+    gMenuActive = 0;
     return arg0;
 }
 
-void debug_flag_set(void) {
-    D_800D9C7C = 0;
+void menu_resume(void) {
+    gMenuActive = 0;
 }
 
-s32 debug_toggle_rumble(void) {
+s32 menu_collect_udder(void) {
     u8 *lv = (u8 *)gCurLevel;
     s32 i;
     LvObj *o;
@@ -1051,25 +1051,25 @@ s32 debug_toggle_rumble(void) {
         }
         lv = (u8 *)gCurLevel;
     }
-    D_800D9C7C = 0;
+    gMenuActive = 0;
     return 0;
 }
 
-void debug_fire_weapon(void) {
-    player_fire_weapon();
+void menu_kill_boss(void) {
+    boss_defeat();
 }
 
 u32 save_get(s32, u16);
 s32 save_rank_just_reached(void);
 char *save_get_rank_text(void);
-void checkpoint_set(void *, void *, s32, s32, s32);
+void hud_banner_set(void *, void *, s32, s32, s32);
 void hud_show_message(s32, u8, u8);
 char *strcat(char *, const char *);
 extern s16 gLanguage;
-extern char *D_800A6238[];
-extern char *D_800A63B8[];
+extern char *gTextMarbleRecord[];
+extern char *gTextIqLevel[];
 extern u8 gHudState[];
-void debug_set_checkpoint(void) {
+void menu_give_marbles(void) {
     char buf[0x100];
     u8 *g;
 
@@ -1082,34 +1082,34 @@ void debug_set_checkpoint(void) {
         save_set(2, *(u16 *)((u8 *)gCurLevel + 0x168), *(s32 *)((u8 *)gCurLevel + 0x260));
         if (((u8 *)gCurLevel)[0x620] == 0) {
             if (*(s32 *)((u8 *)gCurLevel + 0x260) != 1) {
-                checkpoint_set(gHudState, D_800A6238[gLanguage], 40, 160, 100);
+                hud_banner_set(gHudState, gTextMarbleRecord[gLanguage], 40, 160, 100);
             }
             ((u8 *)gCurLevel)[0x620] = 1;
         }
     }
     if ((u8)save_rank_just_reached()) {
         buf[0] = 0;
-        strcat(buf, D_800A63B8[gLanguage]);
+        strcat(buf, gTextIqLevel[gLanguage]);
         strcat(buf, save_get_rank_text());
-        checkpoint_set(gHudState, buf, 60, 320, 150);
+        hud_banner_set(gHudState, buf, 60, 320, 150);
     }
     hud_show_message(0, 1, 0);
 }
 
-void debug_menu_back(void) {
-    gReplayActive = 0;
-    D_800D9C7C = 0;
-    debug_menu_update();
+void menu_disable_debug(void) {
+    gDebugMenuEnabled = 0;
+    gMenuActive = 0;
+    menu_build_all();
 }
 
-void debug_nop(void) {
+void menu_nop(void) {
 }
 
-void debug_give_ammo(void) {
+void menu_music_toggled(void) {
     sfx_restart_music(&gSfxPlayer, M2C_FIELD(gCurLevel, u16 *, 0x168));
 }
 
-void debug_give_health(void) {
+void menu_sfx_toggled(void) {
     sfx_stop_obj(&gSfxPlayer);
 }
 
@@ -1120,29 +1120,29 @@ typedef struct {
     f32 x, y, z;
 } DgcV;
 extern f32 gCheckpointX, gCheckpointY, gCheckpointZ;
-extern u8 D_800AF15D;
+extern u8 gCheckpointSet;
 
-inline void debug_goto_checkpoint(void) {
+inline void menu_set_checkpoint(void) {
     u8 *pl = (u8 *)gPlayer;
     gCheckpointX = *(f32 *)(pl + 0x30);
     gCheckpointY = *(f32 *)(pl + 0x34) + 0.3f;
     gCheckpointZ = *(f32 *)(pl + 0x38);
-    D_800AF15D = 1;
-    D_800D9C7C = 0;
-    ((void (*)(void *, const char *, s32, s32, s32))checkpoint_set)(gHudState, "checkpoint", 60, 320, 150);
+    gCheckpointSet = 1;
+    gMenuActive = 0;
+    ((void (*)(void *, const char *, s32, s32, s32))hud_banner_set)(gHudState, "checkpoint", 60, 320, 150);
 }
 
 extern u16 gCurLevelId;
-s32 debug_menu_close(void) {
+s32 menu_show_progress(void) {
     s32 one;
     u16 v = gCurLevelId;
 
-    D_800D9C7C = 1;
-    D_800D9C80 = 3;
-    D_800D9CF4 = v;
+    gMenuActive = 1;
+    gMenuMode = 3;
+    gMenuSelection = v;
     one = 1;
     if (!save_get(one, v)) {
-        D_800D9CF4 = -1;
+        gMenuSelection = -1;
     }
 }
 
@@ -1162,7 +1162,7 @@ extern u8 *giPl __asm__("gPlayer");
 extern u8 *giGm __asm__("gCurLevel");
 extern u16 giW_ __asm__("gScreenWidth"), giH_ __asm__("gScreenHeight");
 extern s16 giLang __asm__("gLanguage");
-extern s8 giD3C1D __asm__("D_800D3C1D");
+extern s8 giD3C1D __asm__("gMusicEnabled");
 extern f32 giSX __asm__("D_800D40E0"), giSY __asm__("D_800D40E4");
 typedef struct { s32 b; } GiB;
 extern GiB giBtnS __asm__("gButtonsPressed");

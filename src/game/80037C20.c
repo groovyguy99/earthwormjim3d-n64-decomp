@@ -869,7 +869,7 @@ extern s32 gFramebufferIndex;
 extern u16 *gFramebuffers;
 extern u8 D_800AF146;
 extern u8 *D_800E7458;
-extern u8 D_800AF15E;
+extern u8 gVideoDither;
 extern Gfx D_800B1278[], D_800B11F0[], D_800B11C8[], D_800B11A0[];
 extern u8 D_1000000[];
 void gfx_set_fill_border(Gfx **);
@@ -893,7 +893,7 @@ void gfx_draw_border(Gfx **gp) {
         GDB_W(0x06000000, D_800B11A0);
     }
     GDB_W(0xB7000000, 0x1000);
-    if (D_800AF15E) {
+    if (gVideoDither) {
         GDB_W(0xBA000602, 0);
     } else {
         GDB_W(0xBA000602, 0xC0);
@@ -993,7 +993,7 @@ extern u8 D_800E95F4;
 extern u8 D_800E95FC;
 extern u8 *gAnimBuffer;
 extern u8 D_800E9528[];
-extern u8 D_800D9C7C;
+extern u8 gMenuActive;
 extern u16 D_800A6F02;
 extern u16 D_800A6F04;
 extern Gfx D_800A6F60[];
@@ -1019,7 +1019,7 @@ void asset_load_persistent();
 void music_draw_debug();
 void sfx_play();
 void obj_model_setup(Gfx **g, u8 *a, s32 id, s32 b, f32 s, s32 al);
-void checkpoint_set();
+void hud_banner_set();
 void font_update();
 void font_draw_string();
 void frame_timer_mark();
@@ -1291,7 +1291,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             }
             if (PL_W(0x100) == 0 && D_800A6EF0 >= 0x32) {
                 if (D_800A6EF0 == 0x32) {
-                    checkpoint_set(gHudState, D_800A6490[gLanguage], 0x3C, 0x140, 0x96);
+                    hud_banner_set(gHudState, D_800A6490[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 font_update(D_800E847C);
                 GD_W(0xBA001301, 0);
@@ -1313,7 +1313,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             player_draw(&g, pl, 0);
         }
         if (PL_W(0xF4) != 4 || D_800E0534 >= 3) {
-            if (D_800D9C7C == 0) {
+            if (gMenuActive == 0) {
                 obj_water_draw(*(u8 **)(GP + 0x450), AF(GP, 0x30), AF(GP, 0x34), AF(GP, 0x38));
                 if (AW(GP, 0x2F0) == 0x18) {
                     u8 k = AB(GP, 0x490);
@@ -1321,7 +1321,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                         AF(GP, 0x34) -= 1.0f;
                     }
                 }
-                if (D_800D9C7C == 0) {
+                if (gMenuActive == 0) {
                     asset_stream_update();
                 }
             }
@@ -1622,7 +1622,7 @@ typedef struct {
     s32 timer;
 } GuCam;
 extern GuCam gu_cam __asm__("gCamera");
-extern u8 D_800E9CB0;
+extern u8 gRealCam;
 extern u8 gControllerState[];
 extern u8 gCamera[];
 extern f32 gStickMagnitude;
@@ -1638,7 +1638,7 @@ typedef struct {
     u16 tidx[(0x4B4 - 0x324) / 2];
     u16 ntrig;
 } GuLv;
-extern s32 D_800D9C80;
+extern s32 gMenuMode;
 extern void *gCurLevel;
 extern u8 gSfxPlayer[];
 void game_update(u8 *pl, u8 *lv, void *cont) {
@@ -1683,7 +1683,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         switch (*(s32 *)(pl + 0xF4)) {
         case 0:
         case 2:
-        if (D_800E9CB0 == 1) {
+        if (gRealCam == 1) {
             if (*(s32 *)((u8 *)gPlayer + 0x2F0) == 0x18) {
                 ((void (*)(void *, void *, void *))camera_compute_lookat)(&gu_cam, gControllerState, gPlayer);
             } else {
@@ -1782,7 +1782,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     ((void (*)(void *, void *))sfx_update_random)(gSfxPlayer, gPlayer);
     {
         u16 *t = &gLevelExitTimer;
-        if (*t != 0 && D_800D9C80 != 5) {
+        if (*t != 0 && gMenuMode != 5) {
             (*t)--;
         }
     }

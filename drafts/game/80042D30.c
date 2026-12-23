@@ -54,7 +54,7 @@ void projectile_load_assets(void *arg0, u16 arg1);           /* static */
 void hud_draw_icon(void **arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4); /* static */
 void hud_draw_sprite(void **arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5); /* static */
 void hud_draw_ammo(void **arg1, u16 arg2, s16 arg3, s16); /* static */
-void checkpoint_clear(s8 *arg0);                       /* static */
+void hud_banner_clear(s8 *arg0);                       /* static */
 s32 font_draw_string(void **arg0, void *arg1);         /* static */
 u8 font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4); /* static */
 void hud_draw_score(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg5, s32 arg6, s32); /* static */
@@ -76,17 +76,17 @@ extern u8 D_800AF141;
 extern u8 D_800AF146;
 extern f32 *D_800AF148;
 extern void *D_800AF154;
-extern u8 D_800AF158;
-extern u8 D_800AF159;
-extern u8 D_800AF160;
+extern u8 gShowFps;
+extern u8 gShowCoords;
+extern u8 gShowHeap;
 extern f32 D_800AF164;
 extern M2C_UNK D_800C2090;
 extern M2C_UNK D_800D3720;
 extern u16 D_800D3C4C;
 extern M2C_UNK D_800D40D8;
 extern u16 D_800D6EA0;
-extern u8 D_800D9C7C;
-extern s32 D_800D9C80;
+extern u8 gMenuActive;
+extern s32 gMenuMode;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9C8E;
 extern M2C_UNK D_800DFAEC;
@@ -3915,7 +3915,7 @@ u8 hud_draw_all(void **arg0, void *arg1, void *arg2) {
         M2C_FIELD(temp_s1_6, s32 *, 8) = 0xEE000000;
         M2C_FIELD(temp_s1_7, s32 *, 4) = 0;
         *arg0 = temp_s1_8;
-        if ((D_800D9C7C != 0) || (D_800D9C8D != 0)) {
+        if ((gMenuActive != 0) || (D_800D9C8D != 0)) {
             temp_s1_9 = temp_s1_8 + 8;
             temp_s1_10 = temp_s1_9 + 8;
             M2C_FIELD(temp_s1_7, s32 *, 8) = 0xF7000000;
@@ -3978,7 +3978,7 @@ block_14:
             D_800E9730 = (D_800E9730 | 2) & 0xFB;
             D_800E9720 = (D_800E9720 | 2) & 0xFB;
             D_800E96F0 = (D_800E96F0 | 2) & 0xFB;
-            if (D_800D9C80 == 0) {
+            if (gMenuMode == 0) {
                 D_800E978C = 0;
                 D_800E9790 |= 6;
             }
@@ -4069,7 +4069,7 @@ block_17:
                 D_800E9720 |= 1;
             }
             if (dialog_is_open() & 0xFF) {
-                if ((D_800D9C7C == 0) && (D_800D9C8D == 0)) {
+                if ((gMenuActive == 0) && (D_800D9C8D == 0)) {
                     D_800E973C = 0;
                     D_800E976C = 0;
                     D_800E9740 = (D_800E9740 | 2) & 0xFB;
@@ -4079,14 +4079,14 @@ block_17:
         }
         hud_draw(arg0, arg1, arg2);
         dialog_draw(arg0);
-        if (D_800AF158 != 0) {
+        if (gShowFps != 0) {
             text_draw(arg0, 0.7f, 1.0f, 0xF, 0x9B, &D_800DFAEC);
         }
-        if (D_800AF159 != 0) {
+        if (gShowCoords != 0) {
             sprintf(&D_800E0400, "%d.%d.%d \n", (s32) (M2C_FIELD(D_800AF148, f32 *, 0x30) + 0.5f), (s32) (M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.5f), (s32) (M2C_FIELD(D_800AF148, f32 *, 0x38) + 0.5f));
             text_draw(arg0, 0.5f, 1.0f, 0xC8, 0x32, &D_800E0400);
         }
-        if (D_800AF160 != 0) {
+        if (gShowHeap != 0) {
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x73, "%d of %d", (s32) ((u32) (D_800DFB04 - D_800DFB00) >> 0xA), 0x93D);
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x7F, "sfx:%d", (s32) D_800D6EA0);
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", (s32) D_800A6F02);
@@ -4143,7 +4143,7 @@ block_17:
     return (u8) var_v0;
 }
 
-void checkpoint_format_name(void *arg1, s8 *arg2) {
+void hud_banner_layout(void *arg1, s8 *arg2) {
     M2C_UNK *temp_a0_3;
     M2C_UNK *temp_s4;
     f64 var_ft0;
@@ -4249,17 +4249,17 @@ loop_5:
     M2C_FIELD(((M2C_FIELD(arg1, u8 *, 0x10C) * 2) + arg1), s16 *, 0x10E) = (s16) (s32) ((160.0f - ((f32) var_ft0 * 0.9f)) + (f32) var_ft0_2);
 }
 
-void checkpoint_set(void *arg0, M2C_UNK arg1, s16 arg2) {
+void hud_banner_set(void *arg0, M2C_UNK arg1, s16 arg2) {
     s8 *temp_s1;
 
     temp_s1 = arg0 + 0x4C;
-    checkpoint_clear(temp_s1);
+    hud_banner_clear(temp_s1);
     M2C_FIELD(arg0, s16 *, 0x50) = arg2;
-    checkpoint_format_name(arg0, temp_s1, arg1);
+    hud_banner_layout(arg0, temp_s1, arg1);
     M2C_FIELD(arg0, s32 *, 0x54) = 1;
 }
 
-void checkpoint_clear(s8 *arg0) {
+void hud_banner_clear(s8 *arg0) {
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s16 *, 0) = 0;
     M2C_FIELD(arg0, s16 *, 2) = 0;
@@ -4333,7 +4333,7 @@ s32 font_draw_string(void **arg0, void *arg1) {
     void *temp_v1;
     void *temp_v1_4;
 
-    var_v0 = D_800D9C7C;
+    var_v0 = gMenuActive;
     var_s3 = 0;
     var_s5 = 0;
     var_s7 = 0;

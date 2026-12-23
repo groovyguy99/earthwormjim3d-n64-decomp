@@ -66,7 +66,7 @@ extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern M2C_UNK gCameraMatrix;
 extern s32 D_800E9C9C;
-extern u8 D_800E9CB0;
+extern u8 gRealCam;
 extern s16 D_800E9D4C;
 extern s8 D_800E9D4E;
 extern s32 D_800E9D9C;
@@ -1512,7 +1512,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
 }
 
 void camera_update_mtx(u8 *c) {
-    if (gCameraFov != D_800A6B35 && D_800E9CB0 != 0) {
+    if (gCameraFov != D_800A6B35 && gRealCam != 0) {
         if (gCameraFov < D_800A6B35) {
             gCameraFov++;
         }
