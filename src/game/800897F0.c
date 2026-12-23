@@ -447,7 +447,7 @@ void *heap_reserve(u32 n) {
     return (void *)off;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800897F0", D_800C399C);
+const char rodata_800C399C[] __asm__("D_800C399C") = "Out of memory on heap %d\n";
 
 void *heap_reserve_aligned(u32 n) {
     u32 off;

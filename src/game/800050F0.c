@@ -152,7 +152,10 @@ u16 gfx_get_letterbox(void) {
     return D_800C43D2;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800050F0", D_800BF6F0);
+const u32 rodata_800BF6F0[] __asm__("D_800BF6F0") = {
+    0xBECCCCCD, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3ECCCCCD, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0xBECCCCCD, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
+};
 
 typedef struct {
     f32 m[16];

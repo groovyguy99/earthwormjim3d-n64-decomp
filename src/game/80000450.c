@@ -96,247 +96,247 @@ s32 cutscene_count_events(void) {
     return n * 2;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDA0);
+const char rodata_800BEDA0[] __asm__("D_800BEDA0") = "**end**";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDA8);
+const char D_800BEDA8[] = "presented in worm'o'rama";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDC4);
+const char D_800BEDC4[] = "Carolyn Wahl";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDD4);
+const char D_800BEDD4[] = "Aaron Rigby";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDE0);
+const char D_800BEDE0[] = "Rich Lewis";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDEC);
+const char D_800BEDEC[] = "Layne Burd";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEDF8);
+const char D_800BEDF8[] = "Scott D. Shust";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE08);
+const char D_800BEE08[] = "Director of QA";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE18);
+const char D_800BEE18[] = "Jennifer Kolbe";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE28);
+const char D_800BEE28[] = "Jamie King";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE34);
+const char D_800BEE34[] = "Kevin Gill";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE40);
+const char D_800BEE40[] = "David Nottingham";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE54);
+const char D_800BEE54[] = "Jeronimo Barrera";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE68);
+const char D_800BEE68[] = "Sam Houser";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE74);
+const char D_800BEE74[] = "Nana Penemo";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE80);
+const char D_800BEE80[] = "Assistant Producer";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEE94);
+const char D_800BEE94[] = "Diarmid Clarke";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEEA4);
+const char D_800BEEA4[] = "Rob Nesler";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEEB0);
+const char D_800BEEB0[] = "Art Director";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEEC0);
+const char D_800BEEC0[] = "Matt Findley";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEED0);
+const char D_800BEED0[] = "Senior Producer";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEEE0);
+const char D_800BEEE0[] = "Trish Wright";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEEF0);
+const char D_800BEEF0[] = "V.P. of P.D";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEEFC);
+const char D_800BEEFC[] = "www.vis-plc.com";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF0C);
+const char D_800BEF0C[] = "Peter Bilotta";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF1C);
+const char D_800BEF1C[] = "Brian Fargo";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF28);
+const char D_800BEF28[] = "Brian Gomez";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF34);
+const char D_800BEF34[] = "Chink";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF3C);
+const char D_800BEF3C[] = "Louise Baillie";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF4C);
+const char D_800BEF4C[] = "Vikki McCluskey";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF5C);
+const char D_800BEF5C[] = "Dunfermline High";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF70);
+const char D_800BEF70[] = "Alasdair MacAuley";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF84);
+const char D_800BEF84[] = "Nick Dey";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEF90);
+const char D_800BEF90[] = "Pauline Boniface";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFA4);
+const char D_800BEFA4[] = "Tony Bickley";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFB4);
+const char D_800BEFB4[] = "TVI";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFB8);
+const char D_800BEFB8[] = "Bastion";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFC0);
+const char D_800BEFC0[] = "Marjacq";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFC8);
+const char D_800BEFC8[] = "Roni Percy";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFD4);
+const char D_800BEFD4[] = "Office Manager";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFE4);
+const char D_800BEFE4[] = "Head of Audio";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BEFF4);
+const char D_800BEFF4[] = "Jamie Bryan";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF000);
+const char D_800BF000[] = "Head of Art";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF00C);
+const char D_800BF00C[] = "Scott Maxwell";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF01C);
+const char D_800BF01C[] = "VP Development";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF02C);
+const char D_800BF02C[] = "VP Creative";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF038);
+const char D_800BF038[] = "Paddy Burns";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF044);
+const char D_800BF044[] = "VP Software";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF050);
+const char D_800BF050[] = "Tony Robison";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF060);
+const char D_800BF060[] = "Chief Financial Officer";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF078);
+const char D_800BF078[] = "Peter Baillie";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF088);
+const char D_800BF088[] = "Chief Operations Officer";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF0A4);
+const char D_800BF0A4[] = "Chris van der Kuyl";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF0B8);
+const char D_800BF0B8[] = "Chief Executive Officer";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF0D0);
+const char D_800BF0D0[] = "Russell Murray";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF0E0);
+const char D_800BF0E0[] = "Dave Lee";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF0EC);
+const char D_800BF0EC[] = "Scott 'S&M' Maxwell";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF100);
+const char D_800BF100[] = "Neil Pollock";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF110);
+const char D_800BF110[] = "David Keningale";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF120);
+const char D_800BF120[] = "Freek Leemhuis";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF130);
+const char D_800BF130[] = "Jonathan Crilly";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF140);
+const char D_800BF140[] = "Brian Cotter";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF150);
+const char D_800BF150[] = "Philip Stephens";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF160);
+const char D_800BF160[] = "Craig Smith";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF16C);
+const char D_800BF16C[] = "Chris Peck";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF178);
+const char D_800BF178[] = "Malcolm Fraser";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF188);
+const char D_800BF188[] = "Martin Connor";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF198);
+const char D_800BF198[] = "Matthew Bett";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF1A8);
+const char D_800BF1A8[] = "Roland Smalley";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF1B8);
+const char D_800BF1B8[] = "Lead Heid";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF1C4);
+const char D_800BF1C4[] = "Norman McCallum";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF1D4);
+const char D_800BF1D4[] = "Ronnie Golden";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF1E4);
+const char D_800BF1E4[] = "Eric Meyers";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF1F0);
+const char D_800BF1F0[] = "Dan (The Worm) Castellanetta";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF210);
+const char D_800BF210[] = "Ryan Quigley";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF220);
+const char D_800BF220[] = "Trumpet Solos";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF230);
+const char D_800BF230[] = "Gregor Philp";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF240);
+const char D_800BF240[] = "Guitar/Vocoder/Vocal";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF258);
+const char D_800BF258[] = "Chris Marra";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF264);
+const char D_800BF264[] = "Guitar/Mandolin/Dobro";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF27C);
+const char D_800BF27C[] = "John Huband";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF288);
+const char D_800BF288[] = "Accordion";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF294);
+const char D_800BF294[] = "Ged Grimes@@Jack's Hoose";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF2B0);
+const char D_800BF2B0[] = "Allan McGlone";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF2C0);
+const char D_800BF2C0[] = "Lee Banyard";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF2CC);
+const char D_800BF2CC[] = "Stewart Clark";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF2DC);
+const char D_800BF2DC[] = "Pump Meister";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF2EC);
+const char D_800BF2EC[] = "Michael 'Bomber' Traquair";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF308);
+const char D_800BF308[] = "Dave Savage";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF314);
+const char D_800BF314[] = "Brian Roberts";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF324);
+const char D_800BF324[] = "Eric 'Spod' Holmes";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF338);
+const char D_800BF338[] = "Stephen 'Kit-Kat' Hewitt";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF354);
+const char D_800BF354[] = "Ralph Fulton";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF364);
+const char D_800BF364[] = "Hayden Duvall";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF374);
+const char D_800BF374[] = "Peter Shea";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF380);
+const char D_800BF380[] = "Lead Anxiety";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF390);
+const char D_800BF390[] = "Chris Darling";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF3A0);
+const char D_800BF3A0[] = "Chief Crustacean Wrangler";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF3BC);
+const char D_800BF3BC[] = "Brian Smith";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF3C8);
+const char D_800BF3C8[] = "Jim McLeish";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF3D4);
+const char D_800BF3D4[] = "Steve 'The Janitor' Ianetta";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF3F0);
+const char D_800BF3F0[] = "Mark 'Lard' Estell";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF404);
+const char D_800BF404[] = "Leanne Adams";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF414);
+const char D_800BF414[] = "Dave Hill";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF420);
+const char D_800BF420[] = "Pencils";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF428);
+const char D_800BF428[] = "Mike Jones";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF434);
+const char D_800BF434[] = "Made worm move";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF444);
+const char D_800BF444[] = "Paul Munro";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF450);
+const char D_800BF450[] = "lead Northener";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF460);
+const char D_800BF460[] = "Dr. Gary Ushaw";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF470);
+const char D_800BF470[] = "Graham Templeton";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF484);
+const char D_800BF484[] = "Dr. Kenny Mitchell";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF498);
+const char D_800BF498[] = "Waldo Docherty";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF4A8);
+const char D_800BF4A8[] = "Dr. Richard Reavy";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF4BC);
+const char D_800BF4BC[] = "Consultant Heart Specialist";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF4D8);
+const char D_800BF4D8[] = "Chris Mullender";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF4E8);
+const char D_800BF4E8[] = "Consultante de la France";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF504);
+const char D_800BF504[] = "Dr. Jonny Dobson";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF518);
+const char D_800BF518[] = "lead beard";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF524);
+const char D_800BF524[] = "Robbie Graham";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80000450", D_800BF534);
+const char D_800BF534[] = "Kirk Ewing";
 
 extern f32 ccu_cam[16] __asm__("D_800E9C10");
 typedef struct {

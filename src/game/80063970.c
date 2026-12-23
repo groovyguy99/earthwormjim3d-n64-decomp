@@ -3157,11 +3157,16 @@ void levobj_3F_sign(u8 *o, u8 flag) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2AA8);
+const u32 rodata_800C2AA8[] __asm__("D_800C2AA8") = {
+    0x00000010, 0x00200030, 0x00400050, 0x00600070, 0x00800090, 0x00A000B0, 0x00C000D0, 0x00E000F0,
+    0x00000002, 0x0006000E, 0x00190028, 0x00410064, 0x009C00BF, 0x00D800E7, 0x00F200FA, 0x00FE0100,
+    0x00000000, 0x00C000E6, 0x00C00000, 0x0073009A, 0x00730000, 0x00660080, 0x00660000, 0x00000000,
+    0x000000DA, 0x011A00DA, 0x00000080, 0x009A0080, 0x00000026, 0x00400026, 0x00000000, 0x00000000,
+};
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B28);
+const u32 rodata_800C2B28[] __asm__("D_800C2B28") = { 0x00100000, 0x20000000 };
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2B30);
+const u32 rodata_800C2B30[] __asm__("D_800C2B30") = { 0x0F1F1F1F, 0x2F000000 };
 
 typedef struct {
     s32 owned;
@@ -4403,9 +4408,9 @@ void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C58);
+const u32 rodata_800C2C58[] __asm__("D_800C2C58") = { 0x08000000 };
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2C5C);
+const u32 rodata_800C2C5C[] __asm__("D_800C2C5C") = { 0x08256408, 0x20000000, 0x00000000 };
 
 typedef struct {
     f32 x, y, z;
@@ -5309,7 +5314,7 @@ void trigact_08_music_fade_in(TrigAct08 *t) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80063970", D_800C2CA8);
+const u32 rodata_800C2CA8[] __asm__("D_800C2CA8") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
 
 void trigact_09_debug_flag(f32 *a) {
     s32 m;

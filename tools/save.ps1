@@ -3,7 +3,7 @@
 param([string]$msg = "Progress", [switch]$NoCheck)
 Set-Location (Split-Path $PSScriptRoot)
 if (-not $NoCheck) {
-    $r = & "$PSScriptRoot\dk.ps1" 'make clean >/dev/null 2>&1; make -j8 check 2>&1 | tail -1'
+    $r = & "$PSScriptRoot\dk.ps1" 'make clean >/dev/null 2>&1; make -j16 check 2>&1 | tail -1'
     if ("$r" -notmatch "OK$") {
         Write-Output "Clean build does not match the ROM; not committing. ($r)"
         exit 1

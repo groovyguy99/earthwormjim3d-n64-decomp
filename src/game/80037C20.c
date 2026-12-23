@@ -1928,104 +1928,104 @@ void view_update_matrices(u8 *cam, u8 *lv) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C19C0);
+const char D_800C19C0[] = "Violent Death Valley";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C19D8);
+const char D_800C19D8[] = "The Good The Bad And The Elderly";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C19FC);
+const char D_800C19FC[] = "Good, Bad, Elderly";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A10);
+const char D_800C1A10[] = "Fear Hub";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A1C);
+const char D_800C1A1C[] = "Fantasy Hub";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A28);
+const char D_800C1A28[] = "Happiness Hub";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A38);
+const char D_800C1A38[] = "Coop D'Etat";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A44);
+const char D_800C1A44[] = "Agg Level 2";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A50);
+const char D_800C1A50[] = "BSE Combat B";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A60);
+const char D_800C1A60[] = "Barn To Be Wild";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A70);
+const char D_800C1A70[] = "Final Boss";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A7C);
+const char D_800C1A7C[] = "Bob and Number Four";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1A90);
+const char D_800C1A90[] = "Bob and No.4";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1AA0);
+const char D_800C1AA0[] = "Hamburger Hill";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1AB0);
+const char D_800C1AB0[] = "Agg Boss";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1ABC);
+const char D_800C1ABC[] = "Aggression Hub";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1ACC);
+const char D_800C1ACC[] = "Disco Inferno";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1ADC);
+const char D_800C1ADC[] = "Final Boogie";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1AEC);
+const char D_800C1AEC[] = "Boogie Nights of the living dead";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B10);
+const char D_800C1B10[] = "Boogie Nights";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B20);
+const char D_800C1B20[] = "Death Wormed Up";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B30);
+const char D_800C1B30[] = "Professor Monkey for a Head";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B4C);
+const char D_800C1B4C[] = "Monkey for a Head";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B60);
+const char D_800C1B60[] = "Are You Hungry Tonite?";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B78);
+const char D_800C1B78[] = "Hungry Tonite?";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B88);
+const char D_800C1B88[] = "Lord of the Fries";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1B9C);
+const char D_800C1B9C[] = "Poultrygeist II theyre back";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1BB8);
+const char D_800C1BB8[] = "nacka";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1BC0);
+const char D_800C1BC0[] = "fear";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1BC8);
+const char D_800C1BC8[] = "Mansion Exterior";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1BDC);
+const char D_800C1BDC[] = "nibble";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1BE4);
+const char D_800C1BE4[] = "Poultrygeist ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1BF4);
+const char D_800C1BF4[] = "Poultrygeist";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C04);
+const char D_800C1C04[] = "Fatty Roswell";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C14);
+const char D_800C1C14[] = "Psycrow";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C1C);
+const char D_800C1C1C[] = "Jibber";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C24);
+const char D_800C1C24[] = "ItalianLong";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C30);
+const char D_800C1C30[] = "SpanishLong";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C3C);
+const char D_800C1C3C[] = "Poultrygeist Too";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C50);
+const char D_800C1C50[] = "Jabber";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C58);
+const char D_800C1C58[] = "dobson";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C60);
+const char D_800C1C60[] = "Mansion Lobby";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C70);
+const char D_800C1C70[] = "Yabber";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C78);
+const char D_800C1C78[] = "ItalianShort";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C88);
+const char D_800C1C88[] = "SpanishShort";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1C98);
+const char D_800C1C98[] = "GermanLong";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1CA4);
+const char D_800C1CA4[] = "GermanShort";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1CB0);
+const char D_800C1CB0[] = "FrenchLong";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1CBC);
+const char D_800C1CBC[] = "FrenchShort";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1CC8);
+const u32 D_800C1CC8[] = { 0x00000000 };
 
 INCLUDE_RODATA("asm/nonmatchings/game/80037C20", D_800C1CCC);

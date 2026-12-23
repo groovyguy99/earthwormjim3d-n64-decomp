@@ -1684,7 +1684,7 @@ void mtxf_mul_vec3s(Vec3sM *out, f32 m[4][4], Vec3sM *in) {
     *out = r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3900);
+const char rodata_800C3900[] __asm__("D_800C3900") = "\n%s:\n";
 
 // clang-format off
 __asm__(
@@ -1710,7 +1710,7 @@ void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800849B0", D_800C3910);
+const char rodata_800C3910[] __asm__("D_800C3910") = "\n";
 
 // clang-format off
 __asm__(

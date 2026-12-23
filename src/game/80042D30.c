@@ -1330,7 +1330,10 @@ s32 obj_collide_update(u8 *o) {
     return ret;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80042D30", D_800C2090);
+const u32 rodata_800C2090[] __asm__("D_800C2090") = {
+    0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
+};
 
 typedef struct { f32 m[16]; } OsdMtx;
 void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f32 scale)

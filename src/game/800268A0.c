@@ -2425,9 +2425,9 @@ inline void collision_stub(S2 *out, S2 *in, s16 *ctl) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1710);
+const char rodata_800C1710[] __asm__("D_800C1710") = "Max Collides Reached!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1728);
+const char rodata_800C1728[] __asm__("D_800C1728") = "Too many collisions...";
 
 typedef struct {
     u16 cs0;
@@ -4183,7 +4183,7 @@ end:
     D_800E03E4 = (*(ChhD **)(o + 0xC))->lvl;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/800268A0", D_800C1760);
+const u32 rodata_800C1760[] __asm__("D_800C1760") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
 
 #define OP(o, t) (*(t *)((u8 *)pl + (o)))
 #define OPF(o) OP(o, f32)

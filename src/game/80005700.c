@@ -452,240 +452,240 @@ void particles_draw(Gfx **gp)
 
 __asm__(".section .rodata\n.align 3\n.text\n");
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF7E0);
+const char D_800BF7E0[] = "@?\??now the battle is in Jim's mind!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF808);
+const char D_800BF808[] = "@?\??They are powerless to help. The nurse, searching for a sign, Shakes his head.";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF85C);
+const char D_800BF85C[] = "@?\??At his bedside, close family and celebrity buddies fear the worst.";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF8A4);
+const char D_800BF8A4[] = "@?\??Things look pretty bad, Only a miracle can save our boy now...";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF8E8);
+const char D_800BF8E8[] = "@?\??This latest cow bashing has turned his brain to worm-mush!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF928);
+const char D_800BF928[] = "@?\??You join us in county hospital, where our hero is in bad shape!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF96C);
+const char D_800BF96C[] = "more marble.";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF97C);
+const char D_800BF97C[] = "more marble to raise iq.";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF998);
+const char D_800BF998[] = "find";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF9A0);
+const char D_800BF9A0[] = "yes - I WANT TO LEAVE";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF9B8);
+const char D_800BF9B8[] = "no - LET ME KEEP PLAYING I WANT MORE MARBLES";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BF9E8);
+const char D_800BF9E8[] = "are you @f33sure@ff0 you want to leave?";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFA10);
+const char D_800BFA10[] = "Test Assistance by Gearhead Studios";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFA34);
+const char D_800BFA34[] = "Rockstar Production Team";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFA50);
+const char D_800BFA50[] = "Interplay Production Team";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFA6C);
+const char D_800BFA6C[] = "Other Groovy People";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFA80);
+const char D_800BFA80[] = "Paid to like the game";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFA98);
+const char D_800BFA98[] = "Maternal Influence";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFAAC);
+const char D_800BFAAC[] = "VIS Toffs";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFAB8);
+const char D_800BFAB8[] = "Minions of Darkness";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFACC);
+const char D_800BFACC[] = "Executive of Fear";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFAE0);
+const char D_800BFAE0[] = "Glamour Boys";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFAF0);
+const char D_800BFAF0[] = "Mr Fix its";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFAFC);
+const char D_800BFAFC[] = "Crash test dummies";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFB10);
+const char D_800BFB10[] = "Throat Talent";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFB20);
+const char D_800BFB20[] = "Extra Strings and things";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFB3C);
+const char D_800BFB3C[] = "Groovy Tunes";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFB4C);
+const char D_800BFB4C[] = "Crashes, bangs, whoops and tweeps";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFB70);
+const char D_800BFB70[] = "Crazy Ideas, sticky tape and elastic bands";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFB9C);
+const char D_800BFB9C[] = "weirdo pictures";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFBAC);
+const char D_800BFBAC[] = "codey nonsense";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFBBC);
+const char D_800BFBBC[] = "chicken wrangler";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFBD0);
+const char D_800BFBD0[] = "head farmer";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFBDC);
+const char D_800BFBDC[] = "jibber";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFBE4);
+const char D_800BFBE4[] = "earthworm jim 3d";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFBF8);
+const char D_800BFBF8[] = "all marbles found!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC0C);
+const char D_800BFC0C[] = "game over";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC18);
+const char D_800BFC18[] = "more udder in jibber";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC30);
+const char D_800BFC30[] = "more udder";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC3C);
+const char D_800BFC3C[] = "save and quit?";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC4C);
+const char D_800BFC4C[] = "you are as smart as...";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC64);
+const char D_800BFC64[] = "you're as smart as...";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC7C);
+const char D_800BFC7C[] = "more udders in jibber";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFC94);
+const char D_800BFC94[] = "more udders";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFCA0);
+const char D_800BFCA0[] = "You need to collect";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFCB4);
+const char D_800BFCB4[] = "more marbles.";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFCC4);
+const char D_800BFCC4[] = "\nthis door will not open.\n\nGo find ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFCE8);
+const char D_800BFCE8[] = "Until you're as clever as\n";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD04);
+const char D_800BFD04[] = "You have reached IQ level: ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD20);
+const char D_800BFD20[] = "You're as smart as ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD34);
+const char D_800BFD34[] = "a smart superhero!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD48);
+const char D_800BFD48[] = "you'll ever be!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD58);
+const char D_800BFD58[] = "a shiny button";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD68);
+const char D_800BFD68[] = "flossing";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD74);
+const char D_800BFD74[] = "sher's plastic sturgeon";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFD8C);
+const char D_800BFD8C[] = "a fur-covered trout";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDA0);
+const char D_800BFDA0[] = "your cousin billy";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDB4);
+const char D_800BFDB4[] = "nut-log";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDBC);
+const char D_800BFDBC[] = "my pet hamster";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDCC);
+const char D_800BFDCC[] = "a chat-show host";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDE0);
+const char D_800BFDE0[] = "a spleen";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDEC);
+const char D_800BFDEC[] = "goat's spleen";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFDFC);
+const char D_800BFDFC[] = "gorgonzola";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE08);
+const char D_800BFE08[] = "most accountants";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE1C);
+const char D_800BFE1C[] = ", ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE20);
+const char D_800BFE20[] = "a waffle";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE2C);
+const char D_800BFE2C[] = "pond-scum";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE38);
+const char D_800BFE38[] = "spoon!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE40);
+const char D_800BFE40[] = "marble record broken!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE58);
+const char D_800BFE58[] = "iq";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE5C);
+const char D_800BFE5C[] = "cracker";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE64);
+const char D_800BFE64[] = "empty";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE6C);
+const char D_800BFE6C[] = "fish %d";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE74);
+const char D_800BFE74[] = "game %d";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE7C);
+const char D_800BFE7C[] = "drop dead";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE88);
+const char D_800BFE88[] = "pick a game";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFE94);
+const char D_800BFE94[] = "spoon...";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEA0);
+const char D_800BFEA0[] = "more...";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEA8);
+const char D_800BFEA8[] = "elderberry";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEB4);
+const char D_800BFEB4[] = "press a to continue";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEC8);
+const char D_800BFEC8[] = "picasso";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFED0);
+const char D_800BFED0[] = "footsteps";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEDC);
+const char D_800BFEDC[] = "shiny";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEE4);
+const char D_800BFEE4[] = "marbles";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEEC);
+const char D_800BFEEC[] = "%d of %d";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFEF8);
+const char D_800BFEF8[] = "fire-baby";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF04);
+const char D_800BFF04[] = "udders";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF0C);
+const char D_800BFF0C[] = "blip";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF14);
+const char D_800BFF14[] = "game progress";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF24);
+const char D_800BFF24[] = "off";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF28);
+const char D_800BFF28[] = "on";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF2C);
+const char D_800BFF2C[] = "ouch";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF34);
+const char D_800BFF34[] = "smell";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF3C);
+const char D_800BFF3C[] = "loon";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF44);
+const char D_800BFF44[] = "tunes";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF4C);
+const char D_800BFF4C[] = "plink";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF54);
+const char D_800BFF54[] = "stuff";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF5C);
+const char D_800BFF5C[] = "gobble-gobble";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF6C);
+const char D_800BFF6C[] = "other random stuff";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF80);
+const char D_800BFF80[] = "pleasure";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFF8C);
+const char D_800BFF8C[] = "how am i doing, doc?";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFA4);
+const char D_800BFFA4[] = " 1 ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFA8);
+const char D_800BFFA8[] = "yes yes yes";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFB4);
+const char D_800BFFB4[] = " 0 ";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFB8);
+const char D_800BFFB8[] = "no dont go";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFC4);
+const char D_800BFFC4[] = "batter";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFCC);
+const char D_800BFFCC[] = "really quit?";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFDC);
+const char D_800BFFDC[] = "brian";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFE4);
+const char D_800BFFE4[] = "i want to end it all";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800BFFFC);
+const u32 D_800BFFFC[] = { 0x62726169 };
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0000);
+const char D_800C0000[] = "n";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0004);
+const char D_800C0004[] = "save and goto brain";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0018);
+const char D_800C0018[] = "return";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0020);
+const char D_800C0020[] = "italian";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0028);
+const char D_800C0028[] = "spanish";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0030);
+const char D_800C0030[] = "german";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0038);
+const char D_800C0038[] = "french";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0040);
+const char D_800C0040[] = "ooops! let me go back!";
 
-INCLUDE_RODATA("asm/nonmatchings/game/80005700", D_800C0058);
+const u32 D_800C0058[] = { 0x00000000 };

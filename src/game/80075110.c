@@ -397,11 +397,18 @@ void obj_spawn_at(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     ((void *(*)(s32, s32, f32 *, s32, s32, s32))obj_spawn)(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2D90);
+const u32 rodata_800C2D90[] __asm__("D_800C2D90") = {
+    0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
+};
 
-INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2DD0);
+const u32 rodata_800C2DD0[] __asm__("D_800C2DD0") = { 0x00000000, 0x3D4CCCCD, 0x3E19999A, 0x3E4CCCCD, 0x3EB33333 };
 
-INCLUDE_RODATA("asm/nonmatchings/game/80075110", D_800C2DE4);
+const u32 rodata_800C2DE4[] __asm__("D_800C2DE4") = {
+    0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000,
+    0x00000000, 0xBF800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
+    0x00000000,
+};
 
 typedef struct { f32 x, y, z; } OuV;
 typedef struct {

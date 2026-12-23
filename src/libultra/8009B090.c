@@ -16,7 +16,7 @@ extern M2C_UNK D_800CDF58;
 extern s32 D_800DFAE8;
 extern s32 D_800E97A8;
 
-INCLUDE_RODATA("asm/nonmatchings/libultra/8009B090", D_800C3ED0);
+const u32 rodata_800C3ED0[] __asm__("D_800C3ED0") = { 0x7F810000, 0x00000000, 0x00000000, 0x00000000, 0x3FF00000, 0x00000000 };
 
 // clang-format off
 __asm__(

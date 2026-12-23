@@ -355,7 +355,10 @@ f64 _ldexpf(f64 arg0, s32 arg2) {
     return var_fa0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/libultra/80092880", D_800C3C60);
+const u32 rodata_800C3C60[] __asm__("D_800C3C60") = {
+    0xBFED3380, 0xCB6C7A7D, 0xBFE810F9, 0x4C87980F, 0xBFE37223, 0x9E6AB9B2, 0xBFDE7DF5, 0xCF2495E1,
+    0xBFD6CB10, 0x342AA9F8, 0xBFCF5FD4, 0x7BEDB728, 0xBFC22DAD, 0xB8348F54, 0xBFA7739F, 0x340D4DC6,
+};
 
 // clang-format off
 __asm__(
