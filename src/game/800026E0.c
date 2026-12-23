@@ -441,7 +441,7 @@ void ai_spawn_drop(void *arg0) {
 
     temp_a1 = M2C_FIELD(arg0, s16 *, 8);
     if (temp_a1 >= 0) {
-        trigger_fire((u8 *)gCurLevel + 0x174, temp_a1, 1, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, temp_a1, 1, gCurLevel);
     }
 }
 

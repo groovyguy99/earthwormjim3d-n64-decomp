@@ -70,11 +70,10 @@ typedef struct LuO {
 typedef struct LuH { LuM *m; u8 p4[4]; LuO *o; u8 on; } LuH;
 typedef struct { u8 p0[0x40]; LuM m; u8 p80[0xAA]; u8 st; } LuB;
 typedef struct LuE { LuB *b; u8 p4[0x88]; u8 on; u8 p8D[3]; LuO *o; } LuE;
-typedef struct { u8 on; u8 p1[7]; } LuR;
 #define LV ((LevelState *)gCurLevel)
 #define OB (((LuO **)lv->drawList)[i])
 #define LuF(b, off) (*(f32 *)((u8 *)(b) + (off)))
-#define FIRE(id, on) trigger_fire(((u8 *)&LV->switchCount), id, on, LV)
+#define FIRE(id, on) trigger_fire(&LV->triggers, id, on, LV)
 #define SFXT(id) (((u8 *)&gSfxDefLoop)[(id) * 0x18])
 #define LU_DIV8(x)                                                                                                     \
     if ((x) != 0.0f) {                                                                                                 \
@@ -182,11 +181,11 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
         if ((k->fl & 0x10) && k->trig >= 0 && ((k->pts[k->pt].ang == 0.0f && !(k->fl & 4)) || !(OB->fl & 8)) &&
             (k->link == 0 && !first) && idx != *(u16 *)(pl + 0x43C) - 1) {
             if (k->fl & 0x40) {
-                if (((LuR *)LV->switches)[k->trig].on == 1) {
+                if (LV->triggers.switches[k->trig].on == 1) {
                     continue;
                 }
             } else {
-                if (((LuR *)LV->switches)[k->trig].on == 0) {
+                if (LV->triggers.switches[k->trig].on == 0) {
                     continue;
                 }
             }
@@ -575,7 +574,7 @@ s32 levobj_find_ledge(LevelState *lv, LevelMover *o, s32 seg) {
                 id = n->id;
                 if (id != -1) {
                     u8 x = n->unk4;
-                    if (lv->switches[id * 8] == 1) {
+                    if (lv->triggers.switches[id].on == 1) {
                         u8 m = x ^ 1;
                         if (m != 0) goto body;
                         goto next;
@@ -660,88 +659,62 @@ void levobj_update_bounds(void *lvl, LevelObj *o, f32 *pos) {
     }
 }
 
-typedef struct {
-    u8 on;
-    u8 p[3];
-    f32 t;
-} TfT;
-typedef struct {
-    u16 id;
-    u16 pad;
-    f32 t;
-} TfL;
-typedef struct {
-    u8 p0[0xC];
-    u8 run;
-} TfA;
-typedef struct {
-    u8 p0[4];
-    TfT *trig;
-    u16 cnt;
-    u16 pad;
-    TfL *list;
-    u8 p10[0xAC];
-    TfA **acts;
-    u16 n2;
-    u16 pad2;
-    u16 *pend;
-} TfO;
 void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
-    TfO *o = oo;
+    LevelTriggers *o = oo;
     u8 *pl = pp;
-    TfT *tr;
-    TfA *a;
+    LevelSwitch *tr;
+    TriggerAction *a;
     s32 i;
     u8 ok;
 
     if (id < 0) {
         return;
     }
-    tr = &o->trig[id];
+    tr = &o->switches[id];
     if (on == 1) {
         if (tr->on != 0) {
             return;
         }
         tr->on = 1;
-        if (tr->t != 0.0f) {
+        if (tr->autoOffTime != 0.0f) {
             ok = 1;
-            for (i = 0; i < o->cnt; i++) {
-                if (o->list[i].id == id) {
+            for (i = 0; i < o->timerCount; i++) {
+                if (o->timers[i].switchId == id) {
                     ok = 0;
                 }
             }
             if (ok) {
-                o->list[o->cnt].id = id;
-                o->list[o->cnt++].t = *(f32 *)(pl + 0x23C) + tr->t;
+                o->timers[o->timerCount].switchId = id;
+                o->timers[o->timerCount++].time = *(f32 *)(pl + 0x23C) + tr->autoOffTime;
             }
         }
-        a = o->acts[id];
+        a = o->actions[id];
         if (a != NULL) {
-            if (a->run) {
-                ((void (*)(TfA *, s32))trigger_dispatch_action)(a, id);
+            if (a->runAtOnce) {
+                ((void (*)(TriggerAction *, s32))trigger_dispatch_action)(a, id);
             } else {
-                o->pend[o->n2++] = id;
+                o->actionQueue[o->queuedActionCount++] = id;
             }
         }
     } else {
         if (tr->on == 1) {
-            if (tr->t != 0.0f) {
-                for (i = 0; i < o->cnt; i++) {
-                    TfL *e = (TfL *)((i << 3) + (s32)o->list);
-                    if (e->id == id) {
-                        o->cnt--;
-                        *e = o->list[o->cnt];
-                        i = o->cnt;
+            if (tr->autoOffTime != 0.0f) {
+                for (i = 0; i < o->timerCount; i++) {
+                    SwitchTimer *e = (SwitchTimer *)((i << 3) + (s32)o->timers);
+                    if (e->switchId == id) {
+                        o->timerCount--;
+                        *e = o->timers[o->timerCount];
+                        i = o->timerCount;
                     }
                 }
             }
-            if (o->acts[id] != NULL && o->acts[id]->run == 0) {
-                for (i = 0; i < o->n2; i++) {
-                    u16 *e = (u16 *)((i << 1) + (s32)o->pend);
+            if (o->actions[id] != NULL && o->actions[id]->runAtOnce == 0) {
+                for (i = 0; i < o->queuedActionCount; i++) {
+                    u16 *e = (u16 *)((i << 1) + (s32)o->actionQueue);
                     if (id == *e) {
-                        o->n2--;
-                        *e = o->pend[o->n2];
-                        i = o->n2;
+                        o->queuedActionCount--;
+                        *e = o->actionQueue[o->queuedActionCount];
+                        i = o->queuedActionCount;
                     }
                 }
             }
@@ -750,182 +723,116 @@ void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
     }
 }
 
-typedef struct {
-    u8 on;
-    u8 p[3];
-    f32 t;
-} TuT;
-typedef struct {
-    u16 id;
-    u16 pad;
-    f32 t;
-} TuL;
-typedef struct {
-    u16 id;
-    u16 type;
-    u16 n;
-    u16 pad;
-    u16 *ids;
-} TuC;
-typedef struct {
-    s16 id;
-    u16 pad;
-    u32 fl;
-} TuP;
-typedef struct {
-    u8 p0[0x174];
-    u8 x174[4];
-    TuT *tab;
-    u16 ntm;
-    u16 pad17E;
-    TuL *tm;
-    u16 ncond;
-    u16 pad186;
-    TuC *cond;
-    u16 npend;
-    u16 pad18E;
-    TuP pend[20];
-    void **acts;
-    u16 nact;
-    u16 pad236;
-    u16 *actids;
-    f32 time;
-} TuO;
-
-void triggers_update(TuO *o) {
+void triggers_update(LevelState *o) {
     s32 i;
     s32 j;
     u8 on;
 
-    for (i = 0; i < o->ntm; i++) {
-        if (o->tm[i].t <= o->time) {
-            o->tab[o->tm[i].id].on = 0;
-            o->tm[i] = o->tm[--o->ntm];
+    for (i = 0; i < o->triggers.timerCount; i++) {
+        if (o->triggers.timers[i].time <= o->time) {
+            o->triggers.switches[o->triggers.timers[i].switchId].on = 0;
+            o->triggers.timers[i] = o->triggers.timers[--o->triggers.timerCount];
             i--;
         }
     }
-    for (i = 0; i < o->ncond; i++) {
-        s32 id = o->cond[i].id;
-        s32 n = o->cond[i].n;
-        u16 *ids = o->cond[i].ids;
-        switch (o->cond[i].type) {
+    for (i = 0; i < o->triggers.conditionCount; i++) {
+        s32 id = o->triggers.conditions[i].switchId;
+        s32 n = o->triggers.conditions[i].inputCount;
+        u16 *ids = o->triggers.conditions[i].inputs;
+        switch (o->triggers.conditions[i].type) {
             case 1:
                 on = 1;
                 for (j = 0; j < n; j++) {
-                    if (o->tab[ids[j]].on == 0) {
+                    if (o->triggers.switches[ids[j]].on == 0) {
                         on = 0;
                         j = n;
                     }
                 }
-                trigger_fire(o->x174, id, on, o);
+                trigger_fire(&o->triggers, id, on, o);
                 break;
             case 2:
                 on = 0;
                 for (j = 0; j < n; j++) {
-                    if (o->tab[ids[j]].on == 1) {
+                    if (o->triggers.switches[ids[j]].on == 1) {
                         on = 1;
                         j = n;
                     }
                 }
-                trigger_fire(o->x174, id, on, o);
+                trigger_fire(&o->triggers, id, on, o);
                 break;
             case 3:
-                trigger_fire(o->x174, id, o->tab[ids[0]].on != 1, o);
+                trigger_fire(&o->triggers, id, o->triggers.switches[ids[0]].on != 1, o);
                 break;
         }
     }
-    for (i = 0; i < o->npend; i++) {
-        if (o->pend[i].fl & 1) {
-            if (o->pend[i].fl & 2) {
-                trigger_fire(o->x174, o->pend[i].id, 0, o);
+    for (i = 0; i < o->triggers.touchedCount; i++) {
+        if (o->triggers.touched[i].flags & 1) {
+            if (o->triggers.touched[i].flags & 2) {
+                trigger_fire(&o->triggers, o->triggers.touched[i].switchId, 0, o);
             }
-            o->pend[i] = o->pend[--o->npend];
+            o->triggers.touched[i] = o->triggers.touched[--o->triggers.touchedCount];
             i--;
         } else {
-            o->pend[i].fl |= 1;
+            o->triggers.touched[i].flags |= 1;
         }
     }
-    for (i = 0; i < o->nact; i++) {
-        ((void (*)(void *, s32))trigger_dispatch_action)(o->acts[o->actids[i]], o->actids[i]);
+    for (i = 0; i < o->triggers.queuedActionCount; i++) {
+        ((void (*)(void *, s32))trigger_dispatch_action)(o->triggers.actions[o->triggers.actionQueue[i]], o->triggers.actionQueue[i]);
     }
 }
 
-typedef struct {
-    s32 id;
-    s32 n;
-    u32 *type;
-    s32 *ids;
-} TccT;
-typedef struct {
-    u16 id;
-    u16 pad;
-    s32 fl;
-} TccS;
-typedef struct {
-    u8 p0[0x14];
-    TccT *t;
-} TccA;
-typedef struct {
-    u8 p0[0x174];
-    u8 x174[4];
-    u8 *tab;
-    u8 p17C[0x10];
-    u16 cnt;
-    u16 pad;
-    TccS s[20];
-} TccO;
-void trigger_check_collide(TccA *a, TccO *o, s32 id) {
+void trigger_check_collide(LevelObj *a, LevelState *o, s32 id) {
     s32 i;
     s32 j;
     u8 found;
-    u8 *e;
+    LevelSwitch *e;
 
-    if (a->t != NULL && id == a->t->id) {
-        for (i = 0; i < a->t->n; i++) {
+    if (a->touchTrigger != NULL && id == a->touchTrigger->contact) {
+        for (i = 0; i < a->touchTrigger->count; i++) {
             found = 0;
-            e = o->tab + a->t->ids[i] * 8;
-            if (a->t->type[i] >= 2 || *(f32 *)(e + 4) != 0.0f) {
-                for (j = 0; j < o->cnt; j++) {
-                    if (o->s[j].id == a->t->ids[i]) {
-                        o->s[j].fl &= 2;
+            e = &o->triggers.switches[a->touchTrigger->switchIds[i]];
+            if (a->touchTrigger->types[i] >= 2 || e->autoOffTime != 0.0f) {
+                for (j = 0; j < o->triggers.touchedCount; j++) {
+                    if ((u16)o->triggers.touched[j].switchId == a->touchTrigger->switchIds[i]) {
+                        o->triggers.touched[j].flags &= 2;
                         found = 1;
-                        j = o->cnt;
+                        j = o->triggers.touchedCount;
                     }
                 }
             }
-            if (!found && o->cnt < 20) {
-                o->s[o->cnt].id = a->t->ids[i];
-                o->s[o->cnt].fl = 0;
-                switch (a->t->type[i]) {
+            if (!found && o->triggers.touchedCount < 20) {
+                o->triggers.touched[o->triggers.touchedCount].switchId = a->touchTrigger->switchIds[i];
+                o->triggers.touched[o->triggers.touchedCount].flags = 0;
+                switch (a->touchTrigger->types[i]) {
                     case 0:
-                        trigger_fire(o->x174, a->t->ids[i], 1, o);
+                        trigger_fire(&o->triggers, a->touchTrigger->switchIds[i], 1, o);
                         break;
                     case 1:
-                        trigger_fire(o->x174, a->t->ids[i], 0, o);
+                        trigger_fire(&o->triggers, a->touchTrigger->switchIds[i], 0, o);
                         break;
                     case 2:
-                        trigger_fire(o->x174, a->t->ids[i], e[0] != 1, o);
+                        trigger_fire(&o->triggers, a->touchTrigger->switchIds[i], e->on != 1, o);
                         break;
                     case 3:
-                        trigger_fire(o->x174, a->t->ids[i], 1, o);
-                        o->s[o->cnt].fl = 2;
+                        trigger_fire(&o->triggers, a->touchTrigger->switchIds[i], 1, o);
+                        o->triggers.touched[o->triggers.touchedCount].flags = 2;
                         break;
                 }
-                o->cnt++;
+                o->triggers.touchedCount++;
             }
         }
     }
 }
 
 void trigger_fire_player(void) {
-    trigger_fire((u8 *)gCurLevel + 0x174, 0, 1, gCurLevel);
+    trigger_fire(&gCurLevel->triggers, 0, 1, gCurLevel);
 }
 
 s32 trigger_get_flag(s16 arg0) {
     if (arg0 < 0) {
         return 0;
     }
-    return *(u8 *)(arg0 * 8 + gCurLevel->switches) == 1;
+    return gCurLevel->triggers.switches[arg0].on == 1;
 }
 
 void levobj_init_all(LevelState *lvl) {

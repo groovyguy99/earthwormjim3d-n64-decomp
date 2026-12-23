@@ -1528,7 +1528,7 @@ void obj_take_damage(Character *o)
       hit = 1;
     }
     else
-      if (gCurLevel->switches[f * 8] == 1)
+      if (gCurLevel->triggers.switches[f].on == 1)
     {
       hit = 1;
     }
@@ -2090,7 +2090,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
             s32 id;
             p = HEF(0x70, OhV);
             p.y += 4.0f;
-            switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->actions + ((s16)t * 4)))) + 8))))
+            switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->triggers.actions + ((s16)t * 4)))) + 8))))
             {
               case 5:
                 id = 0x0AA10000;
@@ -2956,11 +2956,11 @@ void enemy_ai_27(Enemy *o, u8 *d) {
     }
     if ((u8)((s32 (*)(void *))ai_can_see_self)(e)) {
         if (*(s16 *)(d + 0x18) >= 0) {
-            ((void (*)(void *, s16, s32, void *))trigger_fire)((u8 *)gCurLevel + 0x174, *(s16 *)(d + 0x18), 1,
+            ((void (*)(void *, s16, s32, void *))trigger_fire)(&gCurLevel->triggers, *(s16 *)(d + 0x18), 1,
                                                               gCurLevel);
         }
     } else if (*(s16 *)(d + 0x18) >= 0) {
-        ((void (*)(void *, s16, s32, void *))trigger_fire)((u8 *)gCurLevel + 0x174, *(s16 *)(d + 0x18), 0,
+        ((void (*)(void *, s16, s32, void *))trigger_fire)(&gCurLevel->triggers, *(s16 *)(d + 0x18), 0,
                                                           gCurLevel);
     }
     if ((u32)(o->state - 8) >= 2 && *(s16 *)(d + 0x1A) >= 0 &&
@@ -3225,7 +3225,7 @@ void enemy_ai_25(Enemy *e, Ea25D *d) {
             }
         }
         if (d->flag != -1) {
-            ((void (*)(void *, s16, s32, void *))trigger_fire)((u8 *)gCurLevel + 0x174, d->flag, 0, gCurLevel);
+            ((void (*)(void *, s16, s32, void *))trigger_fire)(&gCurLevel->triggers, d->flag, 0, gCurLevel);
         }
         break;
     case 7:
@@ -3337,7 +3337,7 @@ void enemy_ai_22(Enemy *o_, f32 **d_)
       }
       else
       {
- t = *((s16 *) (d + 0xE)); if (t >= 0) { if (gCurLevel->switches[t * 8] == 1) { ((void (*)(void *, s32)) ai_play_sfx_once)(o->chr, 3); ((void (*)(void *, s32)) ai_set_state)(o, 0x12); } else { c->frame = 0; o->unkAE = 1; } } else ((void (*)(void *, s32)) ai_set_state)(o, 0x12);
+ t = *((s16 *) (d + 0xE)); if (t >= 0) { if (gCurLevel->triggers.switches[t].on == 1) { ((void (*)(void *, s32)) ai_play_sfx_once)(o->chr, 3); ((void (*)(void *, s32)) ai_set_state)(o, 0x12); } else { c->frame = 0; o->unkAE = 1; } } else ((void (*)(void *, s32)) ai_set_state)(o, 0x12);
       }
     }
       break;
@@ -3979,7 +3979,7 @@ void enemy_ai_10(Enemy *o, u8 *d) {
             if (!SEE10()) {
                 break;
             }
-            if (gCurLevel->switches[*(s16 *)(d + 0x12) * 8] != 1) {
+            if (gCurLevel->triggers.switches[*(s16 *)(d + 0x12)].on != 1) {
                 break;
             }
         } else if (!SEE10()) {
@@ -4296,7 +4296,7 @@ void enemy_ai_08(Enemy *o, u8 *d) {
         break;
     }
     if (*(s16 *)(d + 8) != -1) {
-        trigger_fire((f32 **)((u8 *)gCurLevel + 0x174), *(s16 *)(d + 8), fire, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, *(s16 *)(d + 8), fire, gCurLevel);
     }
 }
 
@@ -4570,7 +4570,7 @@ void enemy_ai_03(Enemy *o, u8 *d) {
     pitch = 0.0f;
     stun = 0;
     if (d[0x12] != 0) {
-        if (*(s16 *)(d + 8) >= 0 && *(u8 *)(gCurLevel->switches + *(s16 *)(d + 8) * 8) == 1) {
+        if (*(s16 *)(d + 8) >= 0 && gCurLevel->triggers.switches[*(s16 *)(d + 8)].on == 1) {
             e->health = 0;
             ((void (*)(void *, s32, void *, s32))sfx_stop_obj_id)(&gSfxPlayer, 0x1F0, e, 2);
             return;
@@ -5078,7 +5078,7 @@ void enemy_ai_17(Enemy *arg0, f32 **arg1)
     ai_play_anim_sfx((f32 *)chr);
     on = 0;
     if (*(s16 *)(d + 0xA) >= 0) {
-        on = gCurLevel->switches[*(s16 *)(d + 0xA) * 8] == 1;
+        on = gCurLevel->triggers.switches[*(s16 *)(d + 0xA)].on == 1;
     }
     if (o->state == 0xB) {
         *(s16 *)&o->unkAC = 0;
@@ -5344,7 +5344,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         fwd.z = *(f32 *)(*(u8 **)(d + 0xC) + 0x98);
     }
     if ((u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(d + 8))) {
-        trigger_fire((f32 **)((u8 *)gCurLevel + 0x174), *(s16 *)(d + 8), 0, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, *(s16 *)(d + 8), 0, gCurLevel);
         ((void (*)(void *, s32))ai_set_state)(o, 11);
         if (o->levelObj != NULL) {
             o->onMover = 1;
@@ -5495,7 +5495,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         *(Ea02V *)&e->mtx[3][0] = tgt;
         ang = 3.1415925f;
         yt = tgt.y;
-        *(gCurLevel->switches + gCurLevel->slotSwitchId * 8) = 1;
+        gCurLevel->triggers.switches[gCurLevel->slotSwitchId].on = 1;
         break;
     }
     tmp.x = (e->facing.x - old.x) * 4.0f;
@@ -5681,7 +5681,7 @@ void enemy_ai_29(Enemy *o, u16 *cfg) {
     }
 }
 
-#define E30TF(id, v) ((void (*)(void *, s16, s32, void *))trigger_fire)((u8 *)gCurLevel + 0x174, id, v, gCurLevel)
+#define E30TF(id, v) ((void (*)(void *, s16, s32, void *))trigger_fire)(&gCurLevel->triggers, id, v, gCurLevel)
 #define E30PATH(f) ((void (*)(void *, void *, void *))ai_path_get_point)(o, *(void **)(d + (f)), (u8 *)o + 0xB0)
 #define E30ADV(f) ((void (*)(void *, void *, void *, s32))ai_path_advance)(o, *(void **)(d + (f)), (u8 *)o + 0xB0, 1)
 void enemy_ai_30(Enemy *o, u8 *d) {
@@ -6040,7 +6040,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
                     ((void (*)(void *, s32))ai_set_state)(o, 9);
                     if (++gEnemy11HintStep == 5) {
                         gEnemy11HintStep = 0;
-                        trigger_fire((f32 **)((u8 *)gCurLevel + 0x174), ((s16 *)d)[7], 0, gCurLevel);
+                        trigger_fire(&gCurLevel->triggers, ((s16 *)d)[7], 0, gCurLevel);
                         o->unkB2 = 20;
                         ((void (*)(void *, s32))ai_set_state)(o, 14);
                     }

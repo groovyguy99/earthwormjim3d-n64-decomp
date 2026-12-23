@@ -18,6 +18,50 @@ typedef struct {
     /* 0x20 */ u16 objIndex;
 } PointLight;  /* size 0x24 */
 
+
+typedef struct {
+    /* 0x00 */ u8 on;
+    /* 0x01 */ u8 startOn;
+    /* 0x04 */ f32 autoOffTime;  /* seconds until it switches itself off; 0 for never */
+} LevelSwitch;  /* size 0x8 */
+
+typedef struct {
+    /* 0x00 */ u16 switchId;
+    /* 0x04 */ f32 time;  /* level time at which the switch goes off */
+} SwitchTimer;  /* size 0x8 */
+
+typedef struct {
+    /* 0x00 */ u16 switchId;
+    /* 0x02 */ u16 type;  /* 1 all inputs on, 2 any input on, 3 first input off */
+    /* 0x04 */ u16 inputCount;
+    /* 0x08 */ u16 *inputs;
+} SwitchCondition;  /* size 0xC */
+
+typedef struct {
+    /* 0x00 */ s16 switchId;
+    /* 0x04 */ u32 flags;  /* 1 not touched since the last update, 2 switch off when no longer touched */
+} TouchedSwitch;  /* size 0x8 */
+
+typedef struct {
+    /* 0x00 */ char *name;
+    /* 0x04 */ s16 action;
+    /* 0x08 */ f32 arg;
+    /* 0x0C */ u8 runAtOnce;
+} TriggerAction;  /* size 0x10 */
+
+typedef struct {
+    /* 0x00 */ u16 switchCount;
+    /* 0x04 */ LevelSwitch *switches;
+    /* 0x08 */ u16 timerCount;
+    /* 0x0C */ SwitchTimer *timers;
+    /* 0x10 */ u16 conditionCount;
+    /* 0x14 */ SwitchCondition *conditions;
+    /* 0x18 */ u16 touchedCount;
+    /* 0x1C */ TouchedSwitch touched[20];
+    /* 0xBC */ TriggerAction **actions;  /* one per switch, or NULL */
+    /* 0xC0 */ u16 queuedActionCount;
+    /* 0xC4 */ u16 *actionQueue;  /* switch ids whose action is waiting */
+} LevelTriggers;  /* size 0xC8 */
 typedef struct {
     u8 pad0[0x8];
     /* 0x008 */ u16 objCount;
@@ -33,17 +77,7 @@ typedef struct {
     /* 0x168 */ u16 id;
     /* 0x16C */ u32 drawListCount;
     /* 0x170 */ u8 **drawList;
-    /* 0x174 */ u16 switchCount;
-    /* 0x178 */ u8 *switches;  /* 8 bytes each; first byte is the on flag */
-    /* 0x17C */ u16 timerCount;
-    /* 0x180 */ u8 *timers;  /* 8 bytes each: u16 switch id, f32 time left */
-    /* 0x184 */ u16 groupCount;
-    /* 0x188 */ u8 *groups;  /* 12 bytes each */
-    /* 0x18C */ u16 pendingCount;
-    u8 pad18E[0xA2];
-    /* 0x230 */ u8 *actions;  /* one action pointer per switch, or NULL */
-    /* 0x234 */ u16 queuedActionCount;
-    /* 0x238 */ u8 *actionQueue;  /* u16 indices of queued actions */
+    /* 0x174 */ LevelTriggers triggers;
     /* 0x23C */ f32 time;
     /* 0x240 */ f32 timeStep;
     /* 0x244 */ f32 frameTime;

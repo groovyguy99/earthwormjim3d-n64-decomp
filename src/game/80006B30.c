@@ -145,7 +145,7 @@ void timer_update(void) {
     }
     id = t->x8;
     if (id != -1) {
-        if (gCurLevel->switches[id * 8] == 0) {
+        if (gCurLevel->triggers.switches[id].on == 0) {
             timer_stop();
             return;
         }
@@ -169,8 +169,8 @@ void timer_update(void) {
         return;
     }
     if (TMR->xC != -1) {
-        trigger_fire((u8 *)gCurLevel + 0x174, TMR->xC, 1, gCurLevel);
-        trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(gTimer + 0xA), 0, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, TMR->xC, 1, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, *(s16 *)(gTimer + 0xA), 0, gCurLevel);
     }
     if (TMR->x1C != 0) {
         sfx_play(&gSfxPlayer, 0x5E, 0x7F, 0x64, NULL, 1);

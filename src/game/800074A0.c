@@ -273,7 +273,7 @@ s32 dialog_handle_input(void *arg0) {
         } else if (*(s32 *)(ctl + 0x14) & 0x4000) {
             if (d->b7 != 0) {
                 if (d->trig >= 0) {
-                    trigger_fire((u8 *)gCurLevel + 0x174, d->trig, 1, gCurLevel);
+                    trigger_fire(&gCurLevel->triggers, d->trig, 1, gCurLevel);
                 }
                 if (gDialog->cb != NULL) {
                     *(s16 *)gDialog->cb = 1;
@@ -452,7 +452,7 @@ s32 dialog_can_advance(void) {
         M2C_FIELD(gDialog, s8 *, 0xB) = 1;
         temp_a1 = M2C_FIELD(gDialog, s32 *, 0x8F8);
         if (temp_a1 >= 0) {
-            trigger_fire((u8 *)gCurLevel + 0x174, (s16)temp_a1, 1, gCurLevel);
+            trigger_fire(&gCurLevel->triggers, (s16)temp_a1, 1, gCurLevel);
         }
         return 1;
     }
@@ -570,7 +570,7 @@ s32 dialog_advance_page(void) {
         d->bD += 3;
     } else {
         if (d->trig >= 0) {
-            trigger_fire(((u8 *)gCurLevel) + 0x174, d->trig, 1, gCurLevel);
+            trigger_fire(&gCurLevel->triggers, d->trig, 1, gCurLevel);
         }
         if (gDialog->cb != 0) {
             *((s16 *)gDialog->cb) = 1;

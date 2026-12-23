@@ -846,7 +846,7 @@ v2.z = OPOS(o).z;
                     kill = 1;
                     if (o->owner != -1) {
                         F_SFX(0xC9, 0x7F, 0xA5, PL, 1);
-                        ((void (*)(void *, s16, s32, void *))trigger_fire)(((u8 *)gCurLevel) + 0x174, o->owner, 1, ((u8 *)gCurLevel));
+                        ((void (*)(void *, s16, s32, void *))trigger_fire)(&gCurLevel->triggers, o->owner, 1, ((u8 *)gCurLevel));
                     }
                 }
                 break;

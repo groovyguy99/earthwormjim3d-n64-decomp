@@ -2937,33 +2937,6 @@ typedef struct {
     u8 p34[0x34];
 } LlsLvl;
 extern LlsLvl D_800A8A00_lls[] __asm__("gLevelAssetTable");
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 p2[2];
-    f32 f4;
-} LlsTrg;
-typedef struct {
-    s16 idx;
-    s16 kind;
-    s16 n;
-    u8 p6[2];
-    u16 *ids;
-} LlsGrp;
-typedef struct {
-    char *name;
-    s16 a;
-    u8 p6[2];
-    f32 f;
-    u8 b;
-    u8 pD[3];
-} LlsStr;
-typedef struct {
-    s32 a;
-    s32 n;
-    s32 *b;
-    s32 *c;
-} LlsAnm;
 void level_load_script(LevelState *lv, s32 id) {
     s32 i;
     s32 n;
@@ -2977,7 +2950,7 @@ void level_load_script(LevelState *lv, s32 id) {
     LlsE *e;
     u16 f;
     u16 m;
-    LlsAnm *an;
+    TouchTrigger *an;
     u16 r;
     u16 c;
     s32 cs;
@@ -2997,45 +2970,45 @@ void level_load_script(LevelState *lv, s32 id) {
         }
         n2 += D_800A8A00_lls[id].scr[i].cnt != 0;
     }
-    *(s16 *)&lv->switchCount = i;
-    *(LlsTrg **)&lv->switches = heap_reserve(i * 8);
-    *(s16 *)&lv->timerCount = 0;
-    *(void **)&lv->timers = heap_reserve(n0 * 8);
-    *(s16 *)&lv->groupCount = n2;
-    *(LlsGrp **)&lv->groups = heap_reserve(n2 * 0xC);
-    *(LlsStr ***)&lv->actions = heap_reserve(i * 4);
+    lv->triggers.switchCount = i;
+    lv->triggers.switches = heap_reserve(i * 8);
+    lv->triggers.timerCount = 0;
+    lv->triggers.timers = heap_reserve(n0 * 8);
+    lv->triggers.conditionCount = n2;
+    lv->triggers.conditions = heap_reserve(n2 * 0xC);
+    lv->triggers.actions = heap_reserve(i * 4);
     }
     ng = 0;
     k = 0;
     for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
         e = &D_800A8A00_lls[id].scr[i];
-        (*(LlsTrg **)&lv->switches)[i].b1 = e->b15;
+        lv->triggers.switches[i].startOn = e->b15;
         if (e->b14) {
-            (*(LlsTrg **)&lv->switches)[i].f4 = (f32)(e->v) / 100.0f;
+            lv->triggers.switches[i].autoOffTime = (f32)(e->v) / 100.0f;
         }
         if (e->cnt) {
-            (*(LlsGrp **)&lv->groups)[ng].idx = i;
-            (*(LlsGrp **)&lv->groups)[ng].kind = e->b1 ? 1 : 2;
-            (*(LlsGrp **)&lv->groups)[ng].ids = heap_reserve(e->cnt * 2);
-            (*(LlsGrp **)&lv->groups)[ng].n = e->cnt;
+            lv->triggers.conditions[ng].switchId = i;
+            lv->triggers.conditions[ng].type = e->b1 ? 1 : 2;
+            lv->triggers.conditions[ng].inputs = heap_reserve(e->cnt * 2);
+            lv->triggers.conditions[ng].inputCount = e->cnt;
             {
             s32 j;
             for (j = 0; j < e->cnt; j++) {
-                (*(LlsGrp **)&lv->groups)[ng].ids[j] = D_800A8A00_lls[id].ids[k++];
+                lv->triggers.conditions[ng].inputs[j] = D_800A8A00_lls[id].ids[k++];
             }
             }
             ng++;
         }
         if (e->b0) {
-            (*(LlsStr ***)&lv->actions)[i] = heap_reserve(0x10);
-            (*(LlsStr ***)&lv->actions)[i]->a = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
-            (*(LlsStr ***)&lv->actions)[i]->f = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
-            (*(LlsStr ***)&lv->actions)[i]->b = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
-            (*(LlsStr ***)&lv->actions)[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
-            strcpy((s32)(*(LlsStr ***)&lv->actions)[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
+            lv->triggers.actions[i] = heap_reserve(0x10);
+            lv->triggers.actions[i]->action = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
+            lv->triggers.actions[i]->arg = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
+            lv->triggers.actions[i]->runAtOnce = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
+            lv->triggers.actions[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
+            strcpy((s32)lv->triggers.actions[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
             nstr++;
         } else {
-            (*(LlsStr ***)&lv->actions)[i] = NULL;
+            lv->triggers.actions[i] = NULL;
         }
         {
         register u32 w asm("$4"); register u32 q asm("$2"); register u8 *g asm("$3");
@@ -3046,9 +3019,9 @@ void level_load_script(LevelState *lv, s32 id) {
         }
         asm volatile("");
     }
-    *(void **)&lv->actionQueue = heap_reserve(nstr * 2);
+    lv->triggers.actionQueue = heap_reserve(nstr * 2);
     for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
-        trigger_fire((u8 *)lv + 0x174, i, (*(LlsTrg **)&lv->switches)[i].b1, lv);
+        trigger_fire(&lv->triggers, i, lv->triggers.switches[i].startOn, lv);
     }
     save_restore_level_flags(lv);
     {
@@ -3056,19 +3029,19 @@ void level_load_script(LevelState *lv, s32 id) {
     i = 0;
     while ((D_800A8A00_lls[id].anim[i] & 0xFFF00000) != 0xFFF00000) {
         m = D_800A8A00_lls[id].anim[i] >> 20;
-        *(LlsAnm **)(lv->objs + m * 0xD0 + 0x14) = heap_reserve(0x10);
-        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->a = (D_800A8A00_lls[id].anim[i] >> 9) & 3;
+        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger = heap_reserve(0x10);
+        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->contact = (D_800A8A00_lls[id].anim[i] >> 9) & 3;
         j = 0;
         while ((D_800A8A00_lls[id].anim[i + j] >> 20) == m) {
             j++;
         }
-        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->n = j;
-        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->b = heap_reserve(j * 4);
-        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->c = heap_reserve(j * 4);
+        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->count = j;
+        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->types = heap_reserve(j * 4);
+        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->switchIds = heap_reserve(j * 4);
         j = 0;
         while ((D_800A8A00_lls[id].anim[i] >> 20) == m) {
-            (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->b[j] = (D_800A8A00_lls[id].anim[i] >> 6) & 7;
-            (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->c[j] = (D_800A8A00_lls[id].anim[i] >> 11) & 0x1FF;
+            ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->types[j] = (D_800A8A00_lls[id].anim[i] >> 6) & 7;
+            ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->switchIds[j] = (D_800A8A00_lls[id].anim[i] >> 11) & 0x1FF;
             j++;
             i++;
         }
@@ -3723,7 +3696,7 @@ void music_update_ambient(void) {
         }
         return;
     }
-    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && gCurLevel->switches[gAmbientIndex * 8] == 0) {
+    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && gCurLevel->triggers.switches[gAmbientIndex].on == 0) {
         sfx_stop_obj_id((u8 *)&gSfxPlayer, gAmbientSfxId, gPlayer, 1);
     }
     if (sfx_obj_is_playing_id(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {

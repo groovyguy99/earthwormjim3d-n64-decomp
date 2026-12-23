@@ -215,7 +215,7 @@ void bossfight_update_reward(void) {
             if (*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) >= 0 &&
                 !(u8)trigger_get_flag(*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE))) {
                 for (j = 0; j < 5; j++) {
-                    trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) + j, 1, gCurLevel);
+                    trigger_fire(&gCurLevel->triggers, *(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) + j, 1, gCurLevel);
                 }
                 ((void (*)(void *))save_store_level_flags)(gCurLevel);
                 save_set(0, gCurLevel->id,
@@ -873,7 +873,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
       }
       if (a->b35 == 0x28)
       {
-        trigger_fire((M2C_UNK *) (((u8 *) gCurLevel) + 0x174), *((s16 *) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))) + 0xB8))) + 0x28)), 1, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, *((s16 *) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))) + 0xB8))) + 0x28)), 1, gCurLevel);
         ((void (*)(f32, s32)) music_fade_out)(0.0f, 0x14);
         if (gCurLevel->id != 0x14)
         {
@@ -1891,7 +1891,7 @@ void boss_defeat(void) {
             sfx_play_if_idle(&gSfxPlayer, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
         }
         M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), s32 *, 0xE70) = 1;
-        trigger_fire((u8 *)gCurLevel + 0x174,
+        trigger_fire(&gCurLevel->triggers,
                      M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void **, 0), void **, 0xB8),
                                s16 *, 0x26),
                      1, gCurLevel);

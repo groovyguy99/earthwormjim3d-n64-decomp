@@ -35,13 +35,20 @@ typedef struct {
     /* 0x20 */ u8 lightFalloff;  /* 0 squared, 1 linear, 2 constant */
 } LevelObjProps;  /* size 0x22 */
 
+
+typedef struct {
+    /* 0x00 */ s32 contact;  /* what sets it off: 0 inside its volume, 1 touching it, 2 standing on it */
+    /* 0x04 */ s32 count;
+    /* 0x08 */ u32 *types;  /* 0 switch on, 1 switch off, 2 toggle, 3 on until contact ends */
+    /* 0x0C */ s32 *switchIds;
+} TouchTrigger;  /* size 0x10 */
 typedef struct {
     /* 0x000 */ u8 *drawData;
     /* 0x004 */ void *drawMtx;
     /* 0x008 */ u8 *model;
     /* 0x00C */ LevelObjProps *props;
     /* 0x010 */ u8 *mover;
-    /* 0x014 */ u8 *anim;
+    /* 0x014 */ TouchTrigger *touchTrigger;
     /* 0x018 */ u8 *vtx;  /* own copy of the vertices */
     /* 0x01C */ u8 *script;  /* first u16 is the levobj type */
     /* 0x020 */ f32 scale;
