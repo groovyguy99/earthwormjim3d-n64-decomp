@@ -98,12 +98,12 @@ extern u8 tcc_anims[] __asm__("gAnimInfo");
 void trigger_eval_volume();
 s32 cutscene_allows_camera(void);
 void trigger_check_camera(void *a0, void *a1) {
-    u8 *pl = tcc_pl;
-    u16 id = *(u16 *)(pl + 0xC8);
+    Player *pl = (Player *)tcc_pl;
+    u16 id = pl->anim;
     TccAnim *a = (TccAnim *)(tcc_anims + tcc_states[id].anim * 28);
 
-    if (pl[0x5CD] != 0) {
-        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, id, *(u16 *)(pl + 0xCA), pl[0x5B0] == 0, 0);
+    if (pl->characterSwapped != 0) {
+        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, id, pl->animFrame, pl->altCharacter == 0, 0);
     } else if (cutscene_allows_camera() && tcc_pl[0x5CC] == 0) {
         trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
                             tcc_pl[0x5B0]);
@@ -169,7 +169,6 @@ void mtx_mul_vec3_(f32 *, void *, f32 *) __asm__("mtx_mul_vec3");
 void vec3_cross(f32 *, f32 *, f32 *);
 void vec3_normalize(f32 *);
 #define PL ((u8 *)gPlayer)
-#define PF(off) (*(f32 *)(PL + (off)))
 void trigger_eval_volume(gp, mtx, out, vtx, a4i, a5i, a6, a7)
 GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
 {
@@ -331,19 +330,19 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
         mf.m[3][0] = pts[3].x;
         mf.m[3][1] = pts[3].y;
         mf.m[3][2] = pts[3].z;
-        PF(0x5B4) += PF(0x5C0);
-        PF(0x5B8) += PF(0x5C4);
-        PF(0x5BC) += PF(0x5C8);
-        dir.x = PF(0x5B4) - pts[3].x;
-        dir.y = PF(0x5B8) - pts[3].y;
-        dir.z = PF(0x5BC) - pts[3].z;
+        (*(f32 *)(PL + 0x5B4)) += (*(f32 *)(PL + 0x5C0));
+        (*(f32 *)(PL + 0x5B8)) += (*(f32 *)(PL + 0x5C4));
+        (*(f32 *)(PL + 0x5BC)) += (*(f32 *)(PL + 0x5C8));
+        dir.x = (*(f32 *)(PL + 0x5B4)) - pts[3].x;
+        dir.y = (*(f32 *)(PL + 0x5B8)) - pts[3].y;
+        dir.z = (*(f32 *)(PL + 0x5BC)) - pts[3].z;
         vec3_normalize(&dir.x);
         e.x = pts[3].x + dir.x * 5.0f;
         e.y = pts[3].y + dir.y * 5.0f;
         e.z = pts[3].z + dir.z * 5.0f;
-        PF(0x5C0) += (e.x - PF(0x5B4)) * 0.1f;
-        PF(0x5C4) += (e.y - PF(0x5B8)) * 0.1f - 0.5f;
-        PF(0x5C8) += (e.z - PF(0x5BC)) * 0.1f;
+        (*(f32 *)(PL + 0x5C0)) += (e.x - (*(f32 *)(PL + 0x5B4))) * 0.1f;
+        (*(f32 *)(PL + 0x5C4)) += (e.y - (*(f32 *)(PL + 0x5B8))) * 0.1f - 0.5f;
+        (*(f32 *)(PL + 0x5C8)) += (e.z - (*(f32 *)(PL + 0x5BC))) * 0.1f;
         *(Vec3f *)(PL + 0x5B4) = e;
         mf.m[1][0] = -dir.x * 0.25f;
         mf.m[1][1] = -dir.y * 0.25f;

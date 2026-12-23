@@ -169,18 +169,18 @@ inline f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     return 0.0f;
 }
 
-s32 ai_path_advance(Enemy *o, u8 *a, u16 *st, u8 loop) {
+s32 ai_path_advance(Enemy *o, LevelObj *a, u16 *st, u8 loop) {
     u16 cur, nxt, old, dir;
     u16 j;
     u8 cnt;
 
-    if (a == NULL || *(LevelMover **)(a + 0x10) == NULL) {
+    if (a == NULL || a->mover == NULL) {
         return 0;
     }
     cur = *st & 0x7FFF;
     nxt = cur;
     dir = *st & 0x8000;
-    cnt = (*(LevelMover **)(a + 0x10))->nodeCount;
+    cnt = a->mover->nodeCount;
     old = nxt;
     if (cnt != 1) {
         if (dir) {
@@ -201,17 +201,17 @@ s32 ai_path_advance(Enemy *o, u8 *a, u16 *st, u8 loop) {
             nxt = cur + 1;
         }
     }
-    o->target.x = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.x / 8.0f;
-    o->target.y = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.y / 8.0f;
-    o->target.z = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.z / 8.0f;
+    o->target.x = a->mover->nodes[nxt].pos.x / 8.0f;
+    o->target.y = a->mover->nodes[nxt].pos.y / 8.0f;
+    o->target.z = a->mover->nodes[nxt].pos.z / 8.0f;
     *st = nxt | dir;
-    for (j = 0; j < (u16)(*(LevelMover **)(a + 0x10))->nodes[old].outCount; j++) {
-        if ((*(LevelMover **)(a + 0x10))->links[(*(LevelMover **)(a + 0x10))->nodes[old].outLinks[j]].to == nxt) {
+    for (j = 0; j < (u16)a->mover->nodes[old].outCount; j++) {
+        if (a->mover->links[a->mover->nodes[old].outLinks[j]].to == nxt) {
             return 1;
         }
     }
-    for (j = 0; j < (u16)(*(LevelMover **)(a + 0x10))->nodes[old].inCount; j++) {
-        if ((*(LevelMover **)(a + 0x10))->links[(*(LevelMover **)(a + 0x10))->nodes[old].inLinks[j]].from == nxt) {
+    for (j = 0; j < (u16)a->mover->nodes[old].inCount; j++) {
+        if (a->mover->links[a->mover->nodes[old].inLinks[j]].from == nxt) {
             return 1;
         }
     }

@@ -942,13 +942,10 @@ typedef struct { f32 f; } IuF;
         *(u16 *)(fp) = ((h_ & 0xFF80) - 0x180) | (h_ & 0x7F);                                                          \
     }
 #define PL ((u8 *)gPlayer)
-#define PLW(o) (*(s32 *)(PL + (o)))
 #define FABS(x) __builtin_fabs(x)
 typedef struct { u8 p0[8]; u16 n; u8 pA[2]; LevelObj *o; } IuL;
 typedef struct { s32 n; u8 p4[0x14]; } IuWe;
 typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
-#define PF(o) (((IuF *)(PL + (o)))->f)
-#define PV3(o) (*(Vec3f *)(PL + (o)))
 #define LV ((IuL *)gCurLevel)
 #define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_jump)(p, f)
 #define PCAM(v, p) ((s32 (*)(Vec3f, u8 *))player_camera_update)(v, p)
@@ -1068,7 +1065,7 @@ void input_update(u8 *a) {
             gStickMagnitude = m;
             PCAM(v, PL);
         } else {
-            ((s32 (*)(Vec3f, u8 *))player_camera_update)((*(Vec3f *)&gPlayer->carryVel), PL);
+            ((s32 (*)(Vec3f, u8 *))player_camera_update)(gPlayer->carryVel, PL);
             gStickMagnitude = 0.0f;
         }
     } else {
@@ -1101,7 +1098,7 @@ void input_update(u8 *a) {
         if ((*(u32 *)(a + 0x14) & 0x4000) && (gPlayer->state != 0x10 & gPlayer->state != 0x18)) {
             if (gPlayer->groundObj != 0 || gPlayer->onGround != 0 || gPlayer->anim == 1) {
                 if (gStickMagnitude > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
-                    (*(Vec3f *)&gPlayer->savedDir) = (gPlayer->moveDir);
+                    gPlayer->savedDir = (gPlayer->moveDir);
                     k = gPlayer->slopeState;
                     if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && __builtin_fabs(gPlayer->mtx[2][0]) < 0.5)) {
                         player_start_b_move(PL, k);
@@ -1180,7 +1177,7 @@ void input_update(u8 *a) {
                             gPlayer->mtx[3][1] = gCurLevel->objs[i].mtx[3][1];
                             gPlayer->mtx[3][2] = gCurLevel->objs[i].mtx[3][2];
                             gButtonSequenceIndex = n + 1;
-                            LBM_FIX(PL + 0x30);
+                            LBM_FIX(gPlayer->mtx[3]);
                             LBM_FIX(&gPlayer->mtx[3][1]);
                             LBM_FIX(&gPlayer->mtx[3][2]);
                             gPlayer->mtx[3][0] -= gCurLevel->objs[i].mtx[2][0] * 8.0f;

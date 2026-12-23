@@ -52,7 +52,7 @@ typedef struct {
     u8 p2[22];
 } CftSt;
 extern CftSt cft_st[] __asm__("gPlayerStateAnims");
-void camera_follow_target(u8 *p) {
+void camera_follow_target(Player *p) {
     s32 lim;
 
     if (gDeathCause > 0) {
@@ -64,19 +64,19 @@ void camera_follow_target(u8 *p) {
                 break;
             case 3:
             case 4:
-                *(f32 *)(p + 0x34) -= 2.5f;
+                p->mtx[3][1] -= 2.5f;
                 break;
         }
     } else {
-        *(s32 *)(p + 0xF4) = 0;
+        p->mode = 0;
         return;
     }
-    if (*(s32 *)(p + 0xFC) != 0) {
-        *(s32 *)(p + 0xFC) = 0;
+    if (p->health != 0) {
+        p->health = 0;
     }
     if (gDeathCameraStart != 0 && gDeathCause != 3) {
         gDeathCameraFrame = 0;
-        *(u16 *)(p + 0xCA) = 0;
+        p->animFrame = 0;
         gDeathCameraStart = 0;
     } else {
         gDeathCameraTimer += gTimeScale;
@@ -88,22 +88,22 @@ void camera_follow_target(u8 *p) {
             gDeathCameraTimer -= 1.0f;
         }
     }
-    if (!(*(u16 *)(p + 0xCA) < cft_st[*(u16 *)(p + 0xC8)].len - 1)) {
+    if (!(p->animFrame < cft_st[p->anim].len - 1)) {
         gDeathAnimDone = 1;
     }
-    if (*(s32 *)(p + 0x100) == 0) {
-        lim = cft_st[*(u16 *)(p + 0xC8)].len + 100;
+    if (p->lives == 0) {
+        lim = cft_st[p->anim].len + 100;
     } else {
-        lim = cft_st[*(u16 *)(p + 0xC8)].len + 40;
+        lim = cft_st[p->anim].len + 40;
     }
     if (lim < gDeathCameraFrame) {
-        p[0x2D0] = 1;
+        p->animLoop = 1;
         gDeathCause = 0;
         gDeathCameraFrame = 0;
         gDeathAnimDone = 0;
         player_add_lives(p, -1);
         player_set_anim(3, p);
-        *(s32 *)(p + 0x2F0) = 0;
+        p->state = 0;
         gDeathCameraStart = 1;
     }
     player_update_footstep_sfx(p);
@@ -128,9 +128,9 @@ void camera_follow_update(Camera *cam, Player *pl) {
 
     switch (gDeathCause) {
     case 1:
-        *(CfuM *)pl->mtx = cfu_ident;
+        *(CfuM *)&pl->mtx[0][0] = cfu_ident;
         pl->mtx[3][0] = 3.0f;
-        *(CfuM *)cam->posMtx = cfu_ident;
+        *(CfuM *)&cam->posMtx[0][0] = cfu_ident;
         cam->posMtx[3][0] = -30.0f;
         cam->posMtx[3][1] = -15.0f;
         cam->posMtx[3][2] = 20.0f;
@@ -169,8 +169,8 @@ void camera_follow_update(Camera *cam, Player *pl) {
         cam->posMtx[3][2] -= -15.0f;
         break;
     case 2:
-        *(CfuM *)pl->mtx = cfu_ident;
-        *(CfuM *)cam->posMtx = cfu_ident;
+        *(CfuM *)&pl->mtx[0][0] = cfu_ident;
+        *(CfuM *)&cam->posMtx[0][0] = cfu_ident;
         cam->posMtx[3][0] = -20.0f;
         cam->posMtx[3][1] = -10.0f;
         cam->posMtx[3][2] = -20.0f;

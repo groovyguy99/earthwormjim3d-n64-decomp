@@ -14,10 +14,9 @@ void heap_clear(void);
 void shadow_build_mesh(void *, void *, void *, void *, u8);
 void shadow_alloc_buffers();
 void *memcpy(void *, const void *, u32);
-#define SVM(o, t) (*(t *)(*(u8 **)(obj + 8) + (o)))
-#define SVD (SVM(0x18, SvbSh *)[i])
+#define SVD ((*(SvbSh * *)(*(u8 **)(obj + 8) + 0x18))[i])
 #define SVO(o, t) (((t *)obj)[(o) / sizeof(t)])
-void shadow_volume_build(u8 *obj, s16 a1, void *a2)
+void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
 {
   SvbSh sh[3];
   u8 *m;
@@ -32,42 +31,42 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
   f32 lim;
   s32 lo;
   flag = 0;
-  if ((*((u8 **) (obj + 0xC))) != 0)
+  if (obj->props != 0)
   {
-    flag = ((*((u16 *) ((*((u8 **) (obj + 0xC))) + 4))) & 0x3000) != 0;
+    flag = (obj->props->flags & 0x3000) != 0;
   }
-  if (((*((u8 **) (obj + 0x1C))) != 0) && ((*(*((u16 **) (obj + 0x1C)))) == 0xB))
+  if ((obj->script != 0) && ((*((u16 *)obj->script)) == 0xB))
   {
     flag = 1;
   }
   if (!flag)
   {
-    if ((*((void **) ((*((u8 **) (obj + 8))) + 0x18))) == 0)
+    if ((*((void **) (obj->model + 0x18))) == 0)
     {
       heap_select(1);
       for (i = 0; i < 3; i++)
       {
         sh[i].count = 0;
-        n = (*((u16 *) ((*((u8 **) (obj + 8))) + 2))) & 0x7FFF;
+        n = (*((u16 *) (obj->model + 2))) & 0x7FFF;
         sh[i].pad4 = n * 6;
         sh[i].edges = heap_reserve_aligned(n * 0x30);
       }
 
       shadow_build_mesh(obj, &sh[0], &sh[1], &sh[2], 0);
       heap_select(0);
-      *((void **) ((*((u8 **) (obj + 8))) + 0x18)) = heap_reserve_aligned(0x3C);
+      *((void **) (obj->model + 0x18)) = heap_reserve_aligned(0x3C);
       for (i = 0; i < 3; i++)
       {
         shadow_alloc_buffers(&sh[i], obj, i);
-        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].count = ((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].pad4 = sh[i].count);
-        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].nverts = sh[i].nverts;
+        (*((SvbSh **) (obj->model + 0x18)))[i].count = ((*((SvbSh **) (obj->model + 0x18)))[i].pad4 = sh[i].count);
+        (*((SvbSh **) (obj->model + 0x18)))[i].nverts = sh[i].nverts;
         if (ext && ext)
         {
         }
-        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts = heap_reserve_aligned(sh[i].nverts * 4);
-        (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges = heap_reserve_aligned(sh[i].count * 8);
-        memcpy((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges, sh[i].edges, sh[i].count * 8);
-        memcpy((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts, sh[i].verts, sh[i].nverts * 4);
+        (*((SvbSh **) (obj->model + 0x18)))[i].verts = heap_reserve_aligned(sh[i].nverts * 4);
+        (*((SvbSh **) (obj->model + 0x18)))[i].edges = heap_reserve_aligned(sh[i].count * 8);
+        memcpy((*((SvbSh **) (obj->model + 0x18)))[i].edges, sh[i].edges, sh[i].count * 8);
+        memcpy((*((SvbSh **) (obj->model + 0x18)))[i].verts, sh[i].verts, sh[i].nverts * 4);
       }
 
       heap_select(1);
@@ -76,24 +75,24 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
     }
     return;
   }
-  if (((*((u8 **) (obj + 0x1C))) != 0) && ((*(*((u16 **) (obj + 0x1C)))) == 0xB))
+  if ((obj->script != 0) && ((*((u16 *)obj->script)) == 0xB))
   {
-    ext = (*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))) - (*((s16 *) ((*((u8 **) (obj + 8))) + 0x22)));
-    t = (*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))) - (*((s16 *) ((*((u8 **) (obj + 8))) + 0x20)));
+    ext = (*((s16 *) (obj->model + 0x28))) - (*((s16 *) (obj->model + 0x22)));
+    t = (*((s16 *) (obj->model + 0x26))) - (*((s16 *) (obj->model + 0x20)));
     ext = (ext < t) ? (t) : (ext);
-{ register f32 u asm("$f2") = (*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))) - (*((s16 *) ((*((u8 **) (obj + 8))) + 0x24))); f32 r = ext; if (ext < u) r = u; ext = r; }
-    if ((*((void **) ((*((u8 **) (obj + 8))) + 0x18))) == 0)
+{ register f32 u asm("$f2") = (*((s16 *) (obj->model + 0x2A))) - (*((s16 *) (obj->model + 0x24))); f32 r = ext; if (ext < u) r = u; ext = r; }
+    if ((*((void **) (obj->model + 0x18))) == 0)
     {
       ext *= 0.4f;
-      c = ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))) + (*((s16 *) ((*((u8 **) (obj + 8))) + 0x20)))) * 0.5f;
-      *((s16 *) ((*((u8 **) (obj + 8))) + 0x26)) = c + ext;
-      *((s16 *) ((*((u8 **) (obj + 8))) + 0x20)) = c - ext;
-      c = ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))) + (*((s16 *) ((*((u8 **) (obj + 8))) + 0x22)))) * 0.5f;
-      *((s16 *) ((*((u8 **) (obj + 8))) + 0x28)) = c + ext;
-      *((s16 *) ((*((u8 **) (obj + 8))) + 0x22)) = c - ext;
-      c = ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))) + (*((s16 *) ((*((u8 **) (obj + 8))) + 0x24)))) * 0.5f;
-      *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)) = c + ext;
-      *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)) = c - ext;
+      c = ((*((s16 *) (obj->model + 0x26))) + (*((s16 *) (obj->model + 0x20)))) * 0.5f;
+      *((s16 *) (obj->model + 0x26)) = c + ext;
+      *((s16 *) (obj->model + 0x20)) = c - ext;
+      c = ((*((s16 *) (obj->model + 0x28))) + (*((s16 *) (obj->model + 0x22)))) * 0.5f;
+      *((s16 *) (obj->model + 0x28)) = c + ext;
+      *((s16 *) (obj->model + 0x22)) = c - ext;
+      c = ((*((s16 *) (obj->model + 0x2A))) + (*((s16 *) (obj->model + 0x24)))) * 0.5f;
+      *((s16 *) (obj->model + 0x2A)) = c + ext;
+      *((s16 *) (obj->model + 0x24)) = c - ext;
     }
     lo = gCurLevel->collisionCellSize * gCurLevel->cellScale;
     ext *= ((f32 *) obj)[0x20 / (sizeof(f32))];
@@ -123,39 +122,39 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
       ((s16 *) obj)[0xB4 / (sizeof(s16))] = c - ext;
     }
   }
-  if ((*((void **) ((*((u8 **) (obj + 8))) + 0x18))) == 0)
+  if ((*((void **) (obj->model + 0x18))) == 0)
   {
-    *((u16 *) ((*((u8 **) (obj + 8))) + 2)) |= 0x8000;
-    *((void **) ((*((u8 **) (obj + 8))) + 0x18)) = heap_reserve_aligned(0x3C);
+    *((u16 *) (obj->model + 2)) |= 0x8000;
+    *((void **) (obj->model + 0x18)) = heap_reserve_aligned(0x3C);
     for (i = 0; i < 3; i++)
     {
-      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].count = ((*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].pad4 = 4);
-      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].nverts = 4;
-      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts = heap_reserve_aligned(0x10);
-      (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges = heap_reserve_aligned(0x20);
-      v = (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].verts;
-      e = (*((SvbSh **) ((*((u8 **) (obj + 8))) + 0x18)))[i].edges;
+      (*((SvbSh **) (obj->model + 0x18)))[i].count = ((*((SvbSh **) (obj->model + 0x18)))[i].pad4 = 4);
+      (*((SvbSh **) (obj->model + 0x18)))[i].nverts = 4;
+      (*((SvbSh **) (obj->model + 0x18)))[i].verts = heap_reserve_aligned(0x10);
+      (*((SvbSh **) (obj->model + 0x18)))[i].edges = heap_reserve_aligned(0x20);
+      v = (*((SvbSh **) (obj->model + 0x18)))[i].verts;
+      e = (*((SvbSh **) (obj->model + 0x18)))[i].edges;
       switch (i)
       {
         case 0:
-          v[0] = (v[2] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x22)));
-          v[4] = (v[6] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x28)));
-          v[1] = (v[5] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)));
-          v[3] = (v[7] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)));
+          v[0] = (v[2] = *((s16 *) (obj->model + 0x22)));
+          v[4] = (v[6] = *((s16 *) (obj->model + 0x28)));
+          v[1] = (v[5] = *((s16 *) (obj->model + 0x24)));
+          v[3] = (v[7] = *((s16 *) (obj->model + 0x2A)));
           break;
 
         case 1:
-          v[0] = (v[2] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x20)));
-          v[4] = (v[6] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x26)));
-          v[1] = (v[5] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)));
-          v[3] = (v[7] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)));
+          v[0] = (v[2] = *((s16 *) (obj->model + 0x20)));
+          v[4] = (v[6] = *((s16 *) (obj->model + 0x26)));
+          v[1] = (v[5] = *((s16 *) (obj->model + 0x24)));
+          v[3] = (v[7] = *((s16 *) (obj->model + 0x2A)));
           break;
 
         case 2:
-          v[0] = (v[2] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x20)));
-          v[4] = (v[6] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x26)));
-          v[1] = (v[5] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x22)));
-          v[3] = (v[7] = *((s16 *) ((*((u8 **) (obj + 8))) + 0x28)));
+          v[0] = (v[2] = *((s16 *) (obj->model + 0x20)));
+          v[4] = (v[6] = *((s16 *) (obj->model + 0x26)));
+          v[1] = (v[5] = *((s16 *) (obj->model + 0x22)));
+          v[3] = (v[7] = *((s16 *) (obj->model + 0x28)));
           break;
 
       }
@@ -199,7 +198,7 @@ typedef struct {
     f32 x, y, z, w;
 } SvaV;
 #define SVA_MESH (*(u8 **)((u8 *)obj + 8))
-void shadow_volume_build_alt(void *obj)
+void shadow_volume_build_alt(LevelObj *obj)
 {
   SvaShadow s;
   SvaV e1;
@@ -229,24 +228,24 @@ void shadow_volume_build_alt(void *obj)
   s32 nf;
   SvaShadow *hd;
   heap_select(0);
-  if ((*((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C))) != 0)
+  if ((*((void **) (obj->model + 0x1C))) != 0)
   {
     return;
   }
-  *((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C)) = heap_reserve(0x14);
+  *((void **) (obj->model + 0x1C)) = heap_reserve(0x14);
   heap_select(1);
   s.count = 0;
-  nf = (*((u16 *) ((*((u8 **) (((u8 *) obj) + 8))) + 2))) & 0x7FFF;
+  nf = (*((u16 *) (obj->model + 2))) & 0x7FFF;
   s.nidx = nf * 6;
-  s.nverts = (*((u16 *) (*((u8 **) (((u8 *) obj) + 8))))) & 0x3FF;
+  s.nverts = (*((u16 *) obj->model)) & 0x3FF;
   s.edges = heap_reserve(nf * 0x30);
   shadow_build_mesh(obj, 0, &s, 0, 1);
-  vt = *((SvaVtx **) ((*((u8 **) (((u8 *) obj) + 8))) + 0xC));
+  vt = *((SvaVtx **) (obj->model + 0xC));
   for (i = 0; i < s.count; i++)
   {
-    for (j = 0; j < ((*((u16 *) ((*((u8 **) (((u8 *) obj) + 8))) + 2))) & 0x7FFF); j++)
+    for (j = 0; j < ((*((u16 *) (obj->model + 2))) & 0x7FFF); j++)
     {
-      tri = (*((u32 **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x14))) + j;
+      tri = (*((u32 **) (obj->model + 0x14))) + j;
       e1.x = vt[((*tri) >> 12) & 0x3FF].x - vt[(*tri) >> 22].x;
       e1.y = vt[((*tri) >> 12) & 0x3FF].y - vt[(*tri) >> 22].y;
       e1.z = vt[((*tri) >> 12) & 0x3FF].z - vt[(*tri) >> 22].z;
@@ -640,27 +639,27 @@ typedef struct {
 
 #define SBC_NEAR(p, q) (__builtin_fabs((f64)((p).a - (q).a)) < 0.1f && __builtin_fabs((f64)((p).b - (q).b)) < 0.1f)
 
-void shadow_build_caps(SabShadow *s, u8 *obj, s32 axis) {
+void shadow_build_caps(SabShadow *s, LevelObj *obj, s32 axis) {
     u32 i;
     s32 j;
     SbcPt *pts;
     u16 t;
     u16 u;
 
-    pts = heap_reserve((((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF) * 4);
-    for (i = 0; i < (((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF); i++) {
+    pts = heap_reserve((((SabMesh *)obj->model)->hdr & 0x3FF) * 4);
+    for (i = 0; i < (((SabMesh *)obj->model)->hdr & 0x3FF); i++) {
         switch (axis) {
             case 0:
-                pts[i].a = (*(SabMesh **)(obj + 8))->verts[i].y;
-                pts[i].b = (*(SabMesh **)(obj + 8))->verts[i].z;
+                pts[i].a = ((SabMesh *)obj->model)->verts[i].y;
+                pts[i].b = ((SabMesh *)obj->model)->verts[i].z;
                 break;
             case 1:
-                pts[i].a = (*(SabMesh **)(obj + 8))->verts[i].x;
-                pts[i].b = (*(SabMesh **)(obj + 8))->verts[i].z;
+                pts[i].a = ((SabMesh *)obj->model)->verts[i].x;
+                pts[i].b = ((SabMesh *)obj->model)->verts[i].z;
                 break;
             case 2:
-                pts[i].a = (*(SabMesh **)(obj + 8))->verts[i].x;
-                pts[i].b = (*(SabMesh **)(obj + 8))->verts[i].y;
+                pts[i].a = ((SabMesh *)obj->model)->verts[i].x;
+                pts[i].b = ((SabMesh *)obj->model)->verts[i].y;
                 break;
         }
     }

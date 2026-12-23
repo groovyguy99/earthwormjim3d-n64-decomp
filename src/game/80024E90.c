@@ -66,7 +66,7 @@ typedef struct { CasP0 p[14]; } CasO;
 #define CAS_S(i) ((u8 *)c + (i) * 0x124)
 typedef struct { u8 p0[2]; u8 b2; u8 p3; f32 f4, f8; u16 hC; u8 bE; u8 pF; u16 a[5], a2[5], a3[5]; u8 p2E[0x0A]; CasE *e; u8 p3C[0x24]; } CasT;
 extern CasT cas_tbl[] __asm__("gCharShadowTable");
-s32 char_anim_stream(u8 *c, s32 idx)
+s32 char_anim_stream(CharAnimSet *c, s32 idx)
 {
     u16 i, k, k2;
     u8 raw[32];
@@ -87,25 +87,25 @@ s32 char_anim_stream(u8 *c, s32 idx)
     bufp = raw + 0x10;
     io = b2;
     b2 = (u32)&D_13D50;
-    *(s32 *)(c + 0x1120) = idx;
+    c->charIndex = idx;
     z = (*(CasT *)((u8 *)cas_tbl + io)).bE;
     b3 += b2;
     b2 = 0xE;
     base = b3;
-    *(u16 *)c = b2;
-    *(u16 *)(c + 0x110E) = z;
+    *(u16 *)&c->anims[0] = b2;
+    c->charType = z;
     }
     for (i = 0; i < 14; i++) {
-        ((CasO *)c)->p[i].x4 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b0;
+        c->anims[i].keyCount = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b0;
         ((CasO *)c)->p[i].x12 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].h2;
         ((CasO *)c)->p[i].x14 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].h4;
         ((CasO *)c)->p[i].x16 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].h6;
-        ((CasO *)c)->p[i].x18 = (*(CasT *)((u8 *)cas_tbl + io)).e[i].f8;
-        ((CasO *)c)->p[i].x11C = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b10;
-        *(u16 *)((u8 *)&((CasO *)c)->p[i] + 0x124) = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b11;
-        if (((CasO *)c)->p[i].x11C != 0) {
-            ((CasO *)c)->p[i].x120 = (CasF *)heap_reserve_aligned(((CasO *)c)->p[i].x11C * 10);
-            for (k = 0; k < ((CasO *)c)->p[i].x11C; k++) {
+        c->anims[i].speed = (*(CasT *)((u8 *)cas_tbl + io)).e[i].f8;
+        c->anims[i].frameCount = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b10;
+        *(u16 *)&c->anims[i + 1] = (*(CasT *)((u8 *)cas_tbl + io)).e[i].b11;
+        if (c->anims[i].frameCount != 0) {
+            c->anims[i].frames = (CharAnimFrame *)((CasF *)heap_reserve_aligned(c->anims[i].frameCount * 10));
+            for (k = 0; k < c->anims[i].frameCount; k++) {
                 u32 rom;
                 s32 sz = 16;
                 void *mq;
@@ -115,29 +115,29 @@ s32 char_anim_stream(u8 *c, s32 idx)
                 mq = &gPiDmaQueue;
                 osPiStartDma(&gPiDmaIoMesg, 0, 0, rom, buf, sz, mq);
                 osRecvMesg(mq, 0, 1);
-                ((CasO *)c)->p[i].x120[k].h0 = ((CasF *)buf)->h0;
-                ((CasO *)c)->p[i].x120[k].b2 = ((CasF *)buf)->b2;
-                ((CasO *)c)->p[i].x120[k].b3 = ((CasF *)buf)->b3;
-                ((CasO *)c)->p[i].x120[k].h4 = ((CasF *)buf)->h4;
-                ((CasO *)c)->p[i].x120[k].h6 = ((CasF *)buf)->h6;
-                ((CasO *)c)->p[i].x120[k].h8 = ((CasF *)buf)->h8;
+                c->anims[i].frames[k].key = ((CasF *)buf)->h0;
+                c->anims[i].frames[k].unk2 = ((CasF *)buf)->b2;
+                c->anims[i].frames[k].attackFlags = ((CasF *)buf)->b3;
+                *(u16 *)&c->anims[i].frames[k].pos[0] = ((CasF *)buf)->h4;
+                *(u16 *)&c->anims[i].frames[k].pos[1] = ((CasF *)buf)->h6;
+                *(u16 *)&c->anims[i].frames[k].pos[2] = ((CasF *)buf)->h8;
             }
         } else {
-            ((CasO *)c)->p[i].x120 = ((CasF *(*)(s32))heap_reserve)(((CasO *)c)->p[i].x4 * 10);
-            ((CasO *)c)->p[i].x11C = ((CasO *)c)->p[i].x4;
-            for (k2 = 0; k2 < ((CasO *)c)->p[i].x4; k2++) {
-                ((CasO *)c)->p[i].x120[k2].h0 = k2;
+            c->anims[i].frames = (CharAnimFrame *)((CasF *(*)(s32))heap_reserve)(c->anims[i].keyCount * 10);
+            c->anims[i].frameCount = c->anims[i].keyCount;
+            for (k2 = 0; k2 < c->anims[i].keyCount; k2++) {
+                c->anims[i].frames[k2].key = k2;
             }
         }
     }
-    *(f32 *)(c + 0x1104) = cas_tbl[idx].f4;
-    *(f32 *)(c + 0x1108) = cas_tbl[idx].f8;
-    *(u16 *)(c + 0x110C) = cas_tbl[idx].hC;
-    *(u16 *)(c + 0x1100) = cas_tbl[idx].b2;
+    c->stride = cas_tbl[idx].f4;
+    c->unk1108 = cas_tbl[idx].f8;
+    c->unk110C = cas_tbl[idx].hC;
+    c->unk1100 = cas_tbl[idx].b2;
     for (i = 0; i < 5; i++) {
-        ((u8 *)((s32)c + i))[0x1110] = cas_tbl[idx].a[i];
-        ((u8 *)((s32)c + i))[0x1115] = cas_tbl[idx].a2[i];
-        ((u8 *)((s32)c + i))[0x111A] = cas_tbl[idx].a3[i];
+        c->unk1110[i] = cas_tbl[idx].a[i];
+        c->hitDebris[i] = cas_tbl[idx].a2[i];
+        c->unk111A[i] = cas_tbl[idx].a3[i];
     }
     return 1;
 }
@@ -557,7 +557,7 @@ void char_move(Character *o) {
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    vec3_rotate_toward(up, *(Vec3f *)&o->facing, (f32 *)(&o->up), (f32 *)(o->mtx), 2);
+    vec3_rotate_toward(up, o->facing, (f32 *)(&o->up), (f32 *)(o->mtx), 2);
 }
 
 typedef struct { u8 p0[0x11C]; u16 nframes; u8 p11E[6]; } CapbE;

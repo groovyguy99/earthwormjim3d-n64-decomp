@@ -421,7 +421,6 @@ typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define OPOS(o) (*(Vec3f *)(o)->mtx.m[3])
 #define OROW(o, i) (*(Vec3f *)(o)->mtx.m[i])
 #define PL ((u8 *)gPlayer)
-#define PF(off) (*(f32 *)((u8 *)gPlayer + (off)))
 #define GL ((u8 *)gCurLevel)
 #define OIDX ((OuO *)o - lv->slots->objs)
 #define OSPR ((o->flags * 2) >> 22)
@@ -492,9 +491,9 @@ extern OuTn ouTn[] asm("gWeaponTypeTurnRate");
     (o)->vel.y += v1.y * OUTURN(o);                                                                                    \
     (o)->vel.z += v1.z * OUTURN(o)
 #define OUPLAYER(o)                                                                                                    \
-    v1.x = PF(0x30) - OPOS(o).x;                                                                                       \
-    v1.y = PF(0x34) + 4.0f - OPOS(o).y;                                                                                \
-    v1.z = PF(0x38) - OPOS(o).z
+    v1.x = (*(f32 *)((u8 *)gPlayer + 0x30)) - OPOS(o).x;                                                                                       \
+    v1.y = (*(f32 *)((u8 *)gPlayer + 0x34)) + 4.0f - OPOS(o).y;                                                                                \
+    v1.z = (*(f32 *)((u8 *)gPlayer + 0x38)) - OPOS(o).z
 #define OUENEMY(o)                                                                                                     \
     {                                                                                                                  \
         u8 *md = lv->en[(o)->owner].model;                                                                             \
@@ -1765,9 +1764,9 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 }
                 break;
             case 0x1F:
-                gy = __builtin_fabsf(OPOS(o).x - PF(0x30));
-                gy += __builtin_fabsf(OPOS(o).y - (PF(0x34) + 4.0f));
-                gy += __builtin_fabsf(OPOS(o).z - PF(0x38));
+                gy = __builtin_fabsf(OPOS(o).x - (*(f32 *)((u8 *)gPlayer + 0x30)));
+                gy += __builtin_fabsf(OPOS(o).y - ((*(f32 *)((u8 *)gPlayer + 0x34)) + 4.0f));
+                gy += __builtin_fabsf(OPOS(o).z - (*(f32 *)((u8 *)gPlayer + 0x38)));
                 o->vel.y -= 0.05f;
                 if (gy < 5.0f) {
                     kill = 1;
@@ -1802,9 +1801,9 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                         o->x5C = 0;
                     }
                     if (o->x5C == 0) {
-                        s678.x = OPOS(o).x - PF(0x30);
-                        s678.y = OPOS(o).y - PF(0x34);
-                        s678.z = OPOS(o).z - PF(0x38);
+                        s678.x = OPOS(o).x - (*(f32 *)((u8 *)gPlayer + 0x30));
+                        s678.y = OPOS(o).y - (*(f32 *)((u8 *)gPlayer + 0x34));
+                        s678.z = OPOS(o).z - (*(f32 *)((u8 *)gPlayer + 0x38));
                         if (OUDOT(s678, s678) < 500.0f) {
                             switch (OUCNT1) {
                                 case 0:
@@ -1856,9 +1855,9 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                     o->x5C = 0;
                 }
                 if (o->x5C == 0) {
-                    sA70.x = OPOS(o).x - PF(0x30);
-                    sA70.y = OPOS(o).y - PF(0x34);
-                    sA70.z = OPOS(o).z - PF(0x38);
+                    sA70.x = OPOS(o).x - (*(f32 *)((u8 *)gPlayer + 0x30));
+                    sA70.y = OPOS(o).y - (*(f32 *)((u8 *)gPlayer + 0x34));
+                    sA70.z = OPOS(o).z - (*(f32 *)((u8 *)gPlayer + 0x38));
                     if (OUDOT(sA70, sA70) < 500.0f) {
                         F_SFX(0xDF, 0x7F, 0x4B, PL, 1);
                         o->x5C = 1;
@@ -1909,7 +1908,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 break;
             case 0x21: {
                 OuO *n;
-                if (o->vel.y < 0.0f && OPOS(o).y <= PF(0x34) + 5.0f) {
+                if (o->vel.y < 0.0f && OPOS(o).y <= (*(f32 *)((u8 *)gPlayer + 0x34)) + 5.0f) {
                     o->vel.y *= 0.9f;
                 }
                 F_LOOK(&o->mtx, &o->vel);
@@ -2043,7 +2042,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 if (o->x54 > o->x58 && o->x58 != 0) {
                     lv->en[o->x5C].model[0x12A] = 0;
                 }
-                if (OFABS(PF(0x30) - OPOS(o).x) < 20.0 && OFABS(PF(0x34) - OPOS(o).y) < 20.0 && OFABS(PF(0x38) - OPOS(o).z) < 20.0) {
+                if (OFABS((*(f32 *)((u8 *)gPlayer + 0x30)) - OPOS(o).x) < 20.0 && OFABS((*(f32 *)((u8 *)gPlayer + 0x34)) - OPOS(o).y) < 20.0 && OFABS((*(f32 *)((u8 *)gPlayer + 0x38)) - OPOS(o).z) < 20.0) {
                     *(s16 *)(lv->en[o->x5C].model + 0x128) = 0;
                     lv->en[o->x5C].model[0x12A] = 0;
                     obj_free(lv, i, 1);
@@ -2137,9 +2136,9 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                     *(OuO **)((u8 *)&gSfxSlotObj + o->xA7 * 0x28) = o;
                 }
                 if (o->x54 >= 0x1F) {
-                    sAC0.x = PF(0x30) - v1.x;
-                    sAC0.y = PF(0x34) + 5.0f - v1.y;
-                    sAC0.z = PF(0x38) - v1.z;
+                    sAC0.x = (*(f32 *)((u8 *)gPlayer + 0x30)) - v1.x;
+                    sAC0.y = (*(f32 *)((u8 *)gPlayer + 0x34)) + 5.0f - v1.y;
+                    sAC0.z = (*(f32 *)((u8 *)gPlayer + 0x38)) - v1.z;
                     if (F_NORM(&sAC0) < 4.0f) {
                         ((OuPl *)PL)->ct[*(s32 *)(PL + 0x27C)].cnt++;
                         F_SFX(0x154, 0x7F, 0x64, PL, 1);
@@ -3011,7 +3010,7 @@ extern OsgCount osg_counts[] __asm__("gCharShadowTable");
 void obj_spawn_gibs(u8 **arg0, u32 type) {
     f32 v[3];
     f32 dir[3];
-    u8 *o;
+    Character *o;
     register s32 anim asm("$16");
     s32 m;
     OsgEnt *e;
@@ -3021,15 +3020,15 @@ void obj_spawn_gibs(u8 **arg0, u32 type) {
     s32 i;
     u16 cnt;
 
-    o = *arg0;
-    anim = *(u16 *)(o + 0x13A);
-    m = *(u16 *)(*(u8 **)(o + 0xD8) + 0x1122);
+    o = (Character *)(*arg0);
+    anim = o->anim;
+    m = *(u16 *)(((u8 *)o->animSet) + 0x1122);
     {
     register OsgEnt *q asm("$3"); register s32 k asm("$2"); register u32 h asm("$3"); register u32 l asm("$2");
     q = osg_models[m].ents; 
     k = anim * 24; e = (OsgEnt *)(k + (s32)q);
     verts = e->verts; 
-    h = *(u16 *)(o + 0x13C); 
+    h = o->frame; 
     if (verts == NULL) {
         return;
     }
@@ -3040,7 +3039,7 @@ void obj_spawn_gibs(u8 **arg0, u32 type) {
     }
     cnt = osg_counts[m].count;
     scale = e->scale;
-    *(OsgV *)dir = *(OsgV *)(o + 0x70);
+    *(OsgV *)dir = *(OsgV *)&o->mtx[3][0];
     dir[0] -= gPlayer->mtx[3][0];
     { register f32 a asm("$f2"); register f32 c asm("$f0"); a = dir[1]; c = gPlayer->mtx[3][1]; a = a - c; dir[1] = a; }
     dir[2] -= gPlayer->mtx[3][2];
@@ -3141,7 +3140,7 @@ typedef struct {
 } OstV;
 inline void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
     f32 d[3];
-    u8 *o;
+    SpawnedObj *o;
     f32 len;
     f32 s;
 
@@ -3152,22 +3151,22 @@ inline void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
         return;
     }
     o = obj_spawn((id << 21) | 0xC04D0, (((s32 (*)(void))rand_byte)() & 0x1F) + 0x1E, from, 0.6f, 0, 0);
-    *(s16 *)(o + 0x54) = 0x14;
-    ((void (*)(f32 *, f32 *))mtxf_look_dir)((f32 *)(o + 4), d);
+    *(s16 *)&o->age = 0x14;
+    ((void (*)(f32 *, f32 *))mtxf_look_dir)((f32 *)o->mtx, d);
     len = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (len < 5.0f) {
         len = 5.0f;
     }
     s = len * 0.3f;
-    *(f32 *)(o + 0x24) *= s;
-    *(f32 *)(o + 0x28) *= s;
-    *(f32 *)(o + 0x2C) *= s;
+    o->mtx[2][0] *= s;
+    o->mtx[2][1] *= s;
+    o->mtx[2][2] *= s;
     d[0] /= len;
     d[1] /= len;
     d[2] /= len;
-    ((void (*)(f32 *, f32, OstV))mtxf_rotate_about_axis)((f32 *)(o + 0x60), rand_signed_float(), *(OstV *)d);
-    ((void (*)(f32 *, f32 *, f32 *))mtxf_mul)((f32 *)(o + 4), (f32 *)(o + 0x60), (f32 *)(o + 4));
-    ((void (*)(f32 *, f32, OstV))mtxf_rotate_about_axis)((f32 *)(o + 0x60), rand_signed_float() * 0.03f + 0.05f, *(OstV *)d);
+    ((void (*)(f32 *, f32, OstV))mtxf_rotate_about_axis)((f32 *)o->u.baseMtx, rand_signed_float(), *(OstV *)d);
+    ((void (*)(f32 *, f32 *, f32 *))mtxf_mul)((f32 *)o->mtx, (f32 *)o->u.baseMtx, (f32 *)o->mtx);
+    ((void (*)(f32 *, f32, OstV))mtxf_rotate_about_axis)((f32 *)o->u.baseMtx, rand_signed_float() * 0.03f + 0.05f, *(OstV *)d);
 }
 
 void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
@@ -3180,17 +3179,17 @@ typedef struct {
 } ObjFV;
 void obj_spawn_streak(s32 id, f32 *from, f32 *to) {
     f32 d[3];
-    u8 *o;
+    SpawnedObj *o;
     f32 s;
     d[0] = from[0] - to[0];
     d[1] = from[1] - to[1];
     d[2] = from[2] - to[2];
     o = obj_spawn((id << 21) | 0xC0478, 10, from, 1.0f, 0, 0);
-    ((void (*)(f32 *, f32 *))mtxf_look_dir)((f32 *)(o + 4), d);
+    ((void (*)(f32 *, f32 *))mtxf_look_dir)((f32 *)o->mtx, d);
     s = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) * 1.2f;
-    *(f32 *)(o + 0x24) *= s;
-    *(f32 *)(o + 0x28) *= s;
-    *(f32 *)(o + 0x2C) *= s;
+    o->mtx[2][0] *= s;
+    o->mtx[2][1] *= s;
+    o->mtx[2][2] *= s;
 }
 
 typedef struct { s16 vs[4]; s16 vt[4]; } PspVp;
@@ -3286,7 +3285,7 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
     Vec3f b;
     Vec3f c;
     Vec3f d;
-    u8 *e;
+    SpawnedObj *e;
     s32 t;
     s32 i;
 
@@ -3295,8 +3294,8 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
     }
     for (i = 0; i < n; i++) {
         t = (((s32 (*)(void))rand)() & 0x7FFF) % (((OsrMesh *)o->model)->count & 0x7FFF);
-        e = ((u8 *(*)(u32, s32, f32 *, f32, void *, u16))obj_spawn)(0x0CCC0004, 20, NULL, 1.0f, NULL, 0);
-        *(s16 *)(e + 0x54) = 10;
+        e = (SpawnedObj *)((u8 *(*)(u32, s32, f32 *, f32, void *, u16))obj_spawn)(0x0CCC0004, 20, NULL, 1.0f, NULL, 0);
+        *(s16 *)&e->age = 10;
         vt = ((OsrMesh *)o->model)->verts[((OsrMesh *)o->model)->tris[t] >> 22];
         a.x = vt.x;
         a.y = vt.y;
@@ -3321,25 +3320,25 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
         OSR_DIV8(c.x);
         OSR_DIV8(c.y);
         OSR_DIV8(c.z);
-        *(f32 *)(e + 0x34) = (b.x + c.x) * 0.5f;
-        *(f32 *)(e + 0x38) = (b.y + c.y) * 0.5f;
-        *(f32 *)(e + 0x3C) = (b.z + c.z) * 0.5f;
-        *(f32 *)(e + 0x04) = (c.x - a.x) * 0.5f;
-        *(f32 *)(e + 0x08) = (c.y - a.y) * 0.5f;
-        *(f32 *)(e + 0x0C) = (c.z - a.z) * 0.5f;
-        *(f32 *)(e + 0x14) = (b.x - a.x) * 0.5f;
-        *(f32 *)(e + 0x18) = (b.y - a.y) * 0.5f;
-        *(f32 *)(e + 0x1C) = (b.z - a.z) * 0.5f;
-        *(f32 *)(e + 0x24) = 0.0f;
-        *(f32 *)(e + 0x28) = 0.0f;
-        *(f32 *)(e + 0x2C) = 0.0f;
-        *(f32 *)(e + 0x44) = a.x - o->mtx[3][0] / 8.0f;
-        *(f32 *)(e + 0x48) = a.y - o->mtx[3][1] / 8.0f;
-        *(f32 *)(e + 0x4C) = a.z - o->mtx[3][2] / 8.0f;
-        ((f32 (*)(u8 *))vec3_normalize)(e + 0x44);
-        *(f32 *)(e + 0x44) *= 0.5f;
-        *(f32 *)(e + 0x4C) *= 0.5f;
-        *(f32 *)(e + 0x48) = *(f32 *)(e + 0x48) * 0.5f + 1.0f;
+        e->mtx[3][0] = (b.x + c.x) * 0.5f;
+        e->mtx[3][1] = (b.y + c.y) * 0.5f;
+        e->mtx[3][2] = (b.z + c.z) * 0.5f;
+        e->mtx[0][0] = (c.x - a.x) * 0.5f;
+        e->mtx[0][1] = (c.y - a.y) * 0.5f;
+        e->mtx[0][2] = (c.z - a.z) * 0.5f;
+        e->mtx[1][0] = (b.x - a.x) * 0.5f;
+        e->mtx[1][1] = (b.y - a.y) * 0.5f;
+        e->mtx[1][2] = (b.z - a.z) * 0.5f;
+        e->mtx[2][0] = 0.0f;
+        e->mtx[2][1] = 0.0f;
+        e->mtx[2][2] = 0.0f;
+        e->vel[0] = a.x - o->mtx[3][0] / 8.0f;
+        e->vel[1] = a.y - o->mtx[3][1] / 8.0f;
+        e->vel[2] = a.z - o->mtx[3][2] / 8.0f;
+        ((f32 (*)(u8 *))vec3_normalize)(e->vel);
+        e->vel[0] *= 0.5f;
+        e->vel[2] *= 0.5f;
+        e->vel[1] = e->vel[1] * 0.5f + 1.0f;
         d.x = rand_signed_float();
         d.y = rand_signed_float() + 1.0f;
         d.z = rand_signed_float();
@@ -3347,6 +3346,6 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
             d.y = 0.1f;
         }
         ((f32 (*)(Vec3f *))vec3_normalize)(&d);
-        ((void (*)(f32 *, f32, f32, f32, OsrF))mtxf_rotate_about_axis)((f32 *)(e + 0x60), rand_signed_float() * 0.2f, d.x, d.y, *(OsrF *)&d.z);
+        ((void (*)(f32 *, f32, f32, f32, OsrF))mtxf_rotate_about_axis)((f32 *)e->u.baseMtx, rand_signed_float() * 0.2f, d.x, d.y, *(OsrF *)&d.z);
     }
 }

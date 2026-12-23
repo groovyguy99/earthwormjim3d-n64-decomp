@@ -800,7 +800,6 @@ typedef struct {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-#define SP3T(id, off, t) (*(t *)((u8 *)svs_tbl + (id) * 0x18 + (off)))
 s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *obj, u32 mode)
 {
   Vec3f l;
@@ -1051,7 +1050,7 @@ extern Su3T su3_tbl[] __asm__("gSfxDefs");
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-void sfx_update_3d(u8 *so, u8 *lis) {
+void sfx_update_3d(u8 *so, Player *lis) {
     register Su3S *s asm("$16");
     Vec3f pos;
     Vec3f d;
@@ -1093,11 +1092,11 @@ void sfx_update_3d(u8 *so, u8 *lis) {
             pos.z = *(f32 *)(ob + 0x78);
             break;
         }
-        l.x = *(f32 *)(lis + 0x30);
+        l.x = lis->mtx[3][0];
         SU3_DIV8(l.x);
-        l.y = *(f32 *)(lis + 0x34);
+        l.y = lis->mtx[3][1];
         SU3_DIV8(l.y);
-        l.z = *(f32 *)(lis + 0x38);
+        l.z = lis->mtx[3][2];
         SU3_DIV8(l.z);
         if (({ register s32 q asm("$3"); register s32 one asm("$2"); q = so[0x4C4]; one = 1; asm("":"=r"(one):"0"(one)); q == one; })) {
             d.y = pos.y + l.y;
@@ -1511,12 +1510,12 @@ void sfx_stop_obj_id(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
     }
 }
 
-void sfx_update_low_health_voice(u8 *m, u8 *pl) {
+void sfx_update_low_health_voice(u8 *m, Player *pl) {
     f32 pos[3];
-    u8 *o;
+    Character *o;
     u8 f;
 
-    if (*(s32 *)(pl + 0xFC) < 20) {
+    if (pl->health < 20) {
         f = m[0x4C5];
         if (f == 1) {
             switch (rand_byte() & 3) {
@@ -1543,7 +1542,7 @@ void sfx_update_low_health_voice(u8 *m, u8 *pl) {
             }
         }
     }
-    if (*(s32 *)(pl + 0xFC) >= 20) {
+    if (pl->health >= 20) {
         m[0x4C5] = 1;
     }
     f = m[0x4C6];
@@ -1552,12 +1551,12 @@ void sfx_update_low_health_voice(u8 *m, u8 *pl) {
             m[0x4C6] = 0;
         }
     }
-    o = *(u8 **)(m + 0x4C8);
+    o = (Character *)(*(u8 **)(m + 0x4C8));
     if (o != NULL) {
-        pos[0] = *(f32 *)(o + 0x70);
-        pos[1] = *(f32 *)(o + 0x74);
-        pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_voice_line(m, *(u16 *)((u8 *)&gCharSfx4 + *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x60), 0x7F, 100,
+        pos[0] = o->mtx[3][0];
+        pos[1] = o->mtx[3][1];
+        pos[2] = o->mtx[3][2];
+        sfx_play_voice_line(m, *(u16 *)((u8 *)&gCharSfx4 + o->animSet->charIndex * 0x60), 0x7F, 100,
                     &gCameraMatrix, pos, 2);
         *(u8 **)(m + 0x4C8) = NULL;
     }

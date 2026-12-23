@@ -1348,29 +1348,29 @@ void bossfight_update(Player *pl, u8 *in) {
     }
     {
         u8 **hh = gPlayer->bossFight->player;
-        u8 *p = PL;
-        if (*(u16 *)(p + 0xC8) != 0x24 || (gCurLevel->frameCount & 1)) {
-            (*(u16 *)(p + 0xCA))++;
+        Player *p = (Player *)PL;
+        if (p->anim != 0x24 || (gCurLevel->frameCount & 1)) {
+            p->animFrame++;
         }
-        if (*(u16 *)(p + 0xCA) >= ((u8 *)&gPlayerAnimFrameCounts)[*(u16 *)(p + 0xC8) * 0x18]) {
+        if (p->animFrame >= ((u8 *)&gPlayerAnimFrameCounts)[p->anim * 0x18]) {
             if ((PRB() & 0xF) == 0) {
-                *(u16 *)(p + 0xC8) = 0x12;
+                p->anim = 0x12;
             } else {
-                *(u16 *)(p + 0xC8) = 0x11;
+                p->anim = 0x11;
             }
-            *(u16 *)(p + 0xCA) = 0;
+            p->animFrame = 0;
         }
-        if (*(u16 *)(p + 0xC8) == 0x11 && *(u16 *)(*hh + 0x13A) == 2) {
-            *(u16 *)(*hh + 0x13C) = *(u16 *)(p + 0xCA);
+        if (p->anim == 0x11 && *(u16 *)(*hh + 0x13A) == 2) {
+            *(u16 *)(*hh + 0x13C) = p->animFrame;
         } else {
             char_anim_play_blend(*hh, 0, 0x14);
             if ((*hh)[0x134] != 0) {
                 char_anim_play(2, *hh);
             }
         }
-        if (*(u16 *)(p + 0xC8) == 3) {
-            *(u16 *)(p + 0xC8) = 0x11;
-            *(u16 *)(p + 0xCA) = 0;
+        if (p->anim == 3) {
+            p->anim = 0x11;
+            p->animFrame = 0;
         }
     }
     h = gPlayer->bossFight->boss;
@@ -1848,7 +1848,7 @@ f32 collision_get_liquid_y(f32 x, f32 z) {
     s32 n, i, gx, gz;
     f32 inv;
     CadN *l;
-    u8 *e;
+    LevelObj *e;
 
     CAD_MUL8(x);
     CAD_MUL8(z);
@@ -1865,8 +1865,8 @@ f32 collision_get_liquid_y(f32 x, f32 z) {
         l = c->head;
     }
     for (; l != NULL; l = l->next) {
-        e = (u8 *)gCollisionObjs + l->id * 0xD0;
-        if (*(s16 *)(e + 0xB0) <= x && *(s16 *)(e + 0xB4) <= z && x <= *(s16 *)(e + 0xB6) && z <= *(s16 *)(e + 0xBA)) {
+        e = (LevelObj *)((u8 *)gCollisionObjs + l->id * 0xD0);
+        if (e->worldMinX <= x && e->worldMinZ <= z && x <= e->worldMaxX && z <= e->worldMaxZ) {
             for (i = 0; i < n; i++) {
                 if (ids[i] == l->id) {
                     i = n + 1;
@@ -1884,9 +1884,9 @@ f32 collision_get_liquid_y(f32 x, f32 z) {
     CAD_DIV8(x);
     CAD_DIV8(z);
     for (i = 0; i < n; i++) {
-        e = (u8 *)gCollisionObjs + ids[i] * 0xD0;
-        if (*(u16 **)(e + 0x1C) != NULL && (u16)(**(u16 **)(e + 0x1C) - 0x46) < 2) {
-            return *(f32 *)(e + 0xA4) / 8.0f;
+        e = (LevelObj *)((u8 *)gCollisionObjs + ids[i] * 0xD0);
+        if (e->script != NULL && (u16)(*((u16 *)e->script) - 0x46) < 2) {
+            return e->mtx[3][1] / 8.0f;
         }
     }
     return -10000.0f;
@@ -1943,7 +1943,7 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   register f32 zf asm("$f6");
   f32 r;
   CtsN *l;
-  u8 *e;
+  LevelObj *e;
   u8 found;
   s32 i;
   s32 t;
@@ -1990,8 +1990,8 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   found = 0;
   if (l != 0) { register u8 *ob asm("$5"); ob = *(u8 **)((u8 *) g - 8);  do
   {
-    e = ob + (l->id * 0xD0);
-    if (((((e[0xCC] & 1) && ((*((s16 *) (e + 0xB0))) <= fx)) && ((*((s16 *) (e + 0xB4))) <= fz)) && (fx <= (*((s16 *) (e + 0xB6))))) && (fz <= (*((s16 *) (e + 0xBA)))))
+    e = (LevelObj *)(ob + (l->id * 0xD0));
+    if (((((e->flagsCC & 1) && (e->worldMinX <= fx)) && (e->worldMinZ <= fz)) && (fx <= e->worldMaxX)) && (fz <= e->worldMaxZ))
     {
       found = 1;
     }
@@ -2006,23 +2006,23 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   {
     goto fail;
   }
-  if (((kind != 0) && ((*((u8 **) (e + 0xC))) != 0)) && ((*((u8 **) (e + 0xC)))[0x18] != 0))
+  if (((kind != 0) && (e->props != 0)) && (e->props->hazard != 0))
   {
-    *kind = (*((u8 **) (e + 0xC)))[0x18];
+    *kind = e->props->hazard;
   }
   {
     register f32 dx asm("$f4"); register f32 dz asm("$f6"); register f32 a_ asm("$f8"); register f32 c_ asm("$f2"); register f32 k asm("$f0");
-    dx = x; k = *((f32 *) (e + 0xA0)); dx = dx - k;
-    a_ = *((f32 *) (e + 0x70)); dz = z; k = *((f32 *) (e + 0xA8)); a_ = dx * a_; dz = dz - k;
-    k = *((f32 *) (e + 0x90)); dx = dx * k; c_ = *((f32 *) (e + 0x78)); c_ = dz * c_; k = *((f32 *) (e + 0x98)); dz = dz * k;
+    dx = x; k = e->mtx[3][0]; dx = dx - k;
+    a_ = e->mtx[0][0]; dz = z; k = e->mtx[3][2]; a_ = dx * a_; dz = dz - k;
+    k = e->mtx[2][0]; dx = dx * k; c_ = e->mtx[0][2]; c_ = dz * c_; k = e->mtx[2][2]; dz = dz * k;
     a_ = a_ + c_; dx = dx + dz;
     x = a_; z = dx;
   }
   for (i = 0; i < 10; i++)
   {
-    if (cts_cache[i].id == (*((u16 *) (e + 0xCA))))
+    if (cts_cache[i].id == e->index)
     {
-      m = *((u8 **) (e + 8));
+      m = e->model;
       w = *(u32 *) (m + 0x14); w = w + cts_cache[i].tri * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
       v0 = (CtsV *) (vb + ((w >> 22) * 0x10));
       v1 = (CtsV *) (vb + ((w >> 8) & 0x3FF0));  
@@ -2039,9 +2039,9 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
         pt[1] = v0->y;
         pt[2] = v0->z;
         r = plane_get_y(x, z, cts_cache[i].n, pt);
-        { register f32 ya asm("$f8"); ya = (*((f32 *) (e + 0xA4)));
-        nrm[0] = (cts_cache[i].n[0] * (*((f32 *) (e + 0x70)))) + (cts_cache[i].n[2] * (*((f32 *) (e + 0x90))));
-        nrm[2] = (cts_cache[i].n[0] * (*((f32 *) (e + 0x78)))) + (cts_cache[i].n[2] * (*((f32 *) (e + 0x98))));
+        { register f32 ya asm("$f8"); ya = e->mtx[3][1];
+        nrm[0] = (cts_cache[i].n[0] * e->mtx[0][0]) + (cts_cache[i].n[2] * e->mtx[2][0]);
+        nrm[2] = (cts_cache[i].n[0] * e->mtx[0][2]) + (cts_cache[i].n[2] * e->mtx[2][2]);
         h = r + ya; }
         nrm[1] = cts_cache[i].n[1];
         if (h != 0.0f)
@@ -2056,10 +2056,10 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   }
 
   found = 0;
-  { register s32 v_ asm("$2"); register s32 c_ asm("$3"); v_ = *(s32 *) (e + 8); asm(""::"r"(v_)); c_ = gDebugCollisionCount; v_ = *(u16 *) (v_ + 2); c_++; gDebugCollisionCount = c_; t = (v_ & 0x7FFF) - 1; }
+  { register s32 v_ asm("$2"); register s32 c_ asm("$3"); v_ = *(s32 *)&e->model; asm(""::"r"(v_)); c_ = gDebugCollisionCount; v_ = *(u16 *) (v_ + 2); c_++; gDebugCollisionCount = c_; t = (v_ & 0x7FFF) - 1; }
   for (; t >= 0; t--)
   {
-    m = *((u8 **) (e + 8));
+    m = e->model;
     w = *(u32 *) (m + 0x14); w = w + t * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
     v0 = (CtsV *) (vb + ((w >> 22) * 0x10));
     v1 = (CtsV *) (vb + ((w >> 8) & 0x3FF0));  
@@ -2121,15 +2121,15 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
         pt[0] = v0->x;
         pt[1] = v0->y;
         pt[2] = v0->z;
-        h = plane_get_y(x, z, n, pt) + (*((f32 *) (e + 0xA4)));
+        h = plane_get_y(x, z, n, pt) + e->mtx[3][1];
         new_var = bh < h;
         if (new_var | (found ^ 1))
         {
           *(Vec3f *) best = *(Vec3f *) n;
           { register f32 a4 asm("$f4"); register f32 a2 asm("$f2"); register f32 a6 asm("$f6"); register f32 a0 asm("$f0");
           a4 = n[0]; pt[0] = a4;
-          a2 = *((f32 *) (e + 0x70)); a2 = a4 * a2; a6 = n[2]; a0 = *((f32 *) (e + 0x90)); a0 = a6 * a0; a2 = a2 + a0; n[0] = a2;
-          a0 = *((f32 *) (e + 0x78)); a4 = a4 * a0; a0 = *((f32 *) (e + 0x98)); a6 = a6 * a0; a4 = a4 + a6; n[2] = a4; }
+          a2 = e->mtx[0][0]; a2 = a4 * a2; a6 = n[2]; a0 = e->mtx[2][0]; a0 = a6 * a0; a2 = a2 + a0; n[0] = a2;
+          a0 = e->mtx[0][2]; a4 = a4 * a0; a0 = e->mtx[2][2]; a6 = a6 * a0; a4 = a4 + a6; n[2] = a4; }
           *(Vec3f *) nrm = *(Vec3f *) n;
           found = 1;
           bt = t;
@@ -2148,7 +2148,7 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
     }
     return -10000.0f;
   }
-  cts_cache[gFloorCacheNext].id = *((u16 *) (e + 0xCA));
+  cts_cache[gFloorCacheNext].id = e->index;
   cts_cache[gFloorCacheNext].tri = bt;
   *(Vec3f *) cts_cache[gFloorCacheNext].n = *(Vec3f *) best;
   if ((++gFloorCacheNext) == 10)
@@ -2299,7 +2299,7 @@ u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
     s32 gx, gz;
     s32 n, i, j;
     CadN *l;
-    u8 *e;
+    LevelObj *e;
     CrcL *el;
     s32 verts;
     f32 dx, dz, ex, ez;
@@ -2335,9 +2335,9 @@ u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
         for (gz = gz0, cp = &g->cells; gz < gz1; gz++) {
                 l = ({ register CadC *cell asm("$4") = &(*cp)[gx + gz * ((u16 *)cp)[-82]]; cell->head; });
                 for (; l != NULL; l = l->next) {
-                    e = (u8 *)gCollisionObjs + l->id * 0xD0;
-                    if ((e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= p[0] + r && *(s16 *)(e + 0xB4) <= p[2] + r &&
-                        p[0] - r <= *(s16 *)(e + 0xB6) && p[2] - r <= *(s16 *)(e + 0xBA)) {
+                    e = (LevelObj *)((u8 *)gCollisionObjs + l->id * 0xD0);
+                    if ((e->flagsCC & 1) && e->worldMinX <= p[0] + r && e->worldMinZ <= p[2] + r &&
+                        p[0] - r <= e->worldMaxX && p[2] - r <= e->worldMaxZ) {
                         for (i = 0; i < n; i++) {
                             if (ids[i] == l->id) {
                                 i = n + 1;
@@ -2364,9 +2364,9 @@ none:
         return 0;
     }
     for (i = 0; i < n; i++) {
-        e = (u8 *)gCollisionObjs + ids[i] * 0xD0;
-        el = *(CrcL **)(*(u8 **)(e + 8) + 0x1C);
-        verts = *(s32 *)(*(u8 **)(e + 8) + 0xC);
+        e = (LevelObj *)((u8 *)gCollisionObjs + ids[i] * 0xD0);
+        el = *(CrcL **)(e->model + 0x1C);
+        verts = *(s32 *)(e->model + 0xC);
         if (gCollisionReverse != 0) {
             j = 0;
         } else {
@@ -2376,11 +2376,11 @@ none:
             {
             register s32 eo asm("$16");
             eo = j * 8;
-            mtxf_mul_vec3s(p0, e + 0x70, verts + ((CrcE *)(eo + (s32)el->e))->v0 * 0x10);
+            mtxf_mul_vec3s(p0, e->mtx, verts + ((CrcE *)(eo + (s32)el->e))->v0 * 0x10);
             dx = p0[0] - p[0];
             dz = p0[2] - p[2];
             {
-                s32 *c = *(s32 **)(e + 4);
+                s32 *c = e->drawMtx;
                 S2 *in;
                 s32 t;
                 eo = eo + (s32)el->e; in = (S2 *)eo;
@@ -2400,7 +2400,7 @@ none:
             }
             }
             if (__builtin_fabs(dx * nv.a + dz * nv.b) * 0.00390625 < r - 0.008f) {
-                mtxf_mul_vec3s(p1, e + 0x70, verts + el->e[j].v1 * 0x10);
+                mtxf_mul_vec3s(p1, e->mtx, verts + el->e[j].v1 * 0x10);
                 {
                 register s32 b0 asm("$3"); register s32 b2 asm("$4");
                 register f32 u asm("$f8"); register f32 w asm("$f6"); register f32 q asm("$f4"); register f32 h asm("$f0"); register f32 pz asm("$f2");
@@ -2494,7 +2494,7 @@ typedef struct {
 #define CTT_M (*(u8 **)(obj + 8))
 s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 axis_)
 {
-  u8 *obj = obj_;
+  LevelObj *obj = obj_;
   CttShadow *s = s_;
   f32 p0[4];
   f32 p1[4];
@@ -2545,18 +2545,18 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
   {
     return 1;
   }
-  if ((*((u16 *) ((*((u8 **) (obj + 8))) + 2))) & 0x8000)
+  if ((*((u16 *) (obj->model + 2))) & 0x8000)
   {
     switch (axis)
     {
       case 0:
-        if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x22))) < x)
+        if ((*((s16 *) (obj->model + 0x22))) < x)
       {
-        if (x < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))))
+        if (x < (*((s16 *) (obj->model + 0x28))))
         {
-          if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x24))) < z)
+          if ((*((s16 *) (obj->model + 0x24))) < z)
           {
-            if (z < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))))
+            if (z < (*((s16 *) (obj->model + 0x2A))))
             {
               return 1;
             }
@@ -2566,13 +2566,13 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
         return 0;
 
       case 1:
-        if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x20))) < x)
+        if ((*((s16 *) (obj->model + 0x20))) < x)
       {
-        if (x < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))))
+        if (x < (*((s16 *) (obj->model + 0x26))))
         {
-          if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x24))) < z)
+          if ((*((s16 *) (obj->model + 0x24))) < z)
           {
-            if (z < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x2A))))
+            if (z < (*((s16 *) (obj->model + 0x2A))))
             {
               return 1;
             }
@@ -2582,13 +2582,13 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
         return 0;
 
       case 2:
-        if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x20))) < x)
+        if ((*((s16 *) (obj->model + 0x20))) < x)
       {
-        if (x < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x26))))
+        if (x < (*((s16 *) (obj->model + 0x26))))
         {
-          if ((*((s16 *) ((*((u8 **) (obj + 8))) + 0x22))) < z)
+          if ((*((s16 *) (obj->model + 0x22))) < z)
           {
-            if (z < (*((s16 *) ((*((u8 **) (obj + 8))) + 0x28))))
+            if (z < (*((s16 *) (obj->model + 0x28))))
             {
               return 1;
             }
@@ -2600,10 +2600,10 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
     }
 
   }
-  for (i = 0; (u32)i < ((*((u16 *) ((*((u8 **) (obj + 8))) + 2))) & 0x7FFF); i++)
+  for (i = 0; (u32)i < ((*((u16 *) (obj->model + 2))) & 0x7FFF); i++)
   {
-    tri = (*((u32 **) ((*((u8 **) (obj + 8))) + 0x14))) + i;
-    vt = *((CttVtx **) ((*((u8 **) (obj + 8))) + 0xC));
+    tri = (*((u32 **) (obj->model + 0x14))) + i;
+    vt = *((CttVtx **) (obj->model + 0xC));
     switch (axis)
     {
       case 0:
@@ -3328,7 +3328,7 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollList *out) {
     s32 n, i, j;
     f32 inv, pad;
     CadN *l;
-    u8 *e;
+    LevelObj *e;
     u8 ret;
     s32 slot;
     f32 rr;
@@ -3374,10 +3374,10 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollList *out) {
             CadC *c = *(CadC **)((u8 *)&CG + 0xA8);
             c = &c[gx + gz * CG.w];
             for (l = c->head; l != NULL; l = l->next) {
-                e = (u8 *)gCollisionObjs + l->id * 0xD0;
-                if (!(e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= a->x + pad && *(s16 *)(e + 0xB4) <= a->z + pad &&
-                    a->x - pad <= *(s16 *)(e + 0xB6) && a->z - pad <= *(s16 *)(e + 0xBA) &&
-                    *(s16 *)(e + 0xB2) <= a->y + pad && a->y - pad <= *(s16 *)(e + 0xB8)) {
+                e = (LevelObj *)((u8 *)gCollisionObjs + l->id * 0xD0);
+                if (!(e->flagsCC & 1) && e->worldMinX <= a->x + pad && e->worldMinZ <= a->z + pad &&
+                    a->x - pad <= e->worldMaxX && a->z - pad <= e->worldMaxZ &&
+                    e->worldMinY <= a->y + pad && a->y - pad <= e->worldMaxY) {
                     for (i = 0; i < n; i++) {
                         if (ids[i] == l->id) {
                             i = n + 1;
@@ -3404,34 +3404,34 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollList *out) {
         s32 *p = (s32 *)(i * 4 + (s32)ids);
         s32 id = *p;
         u8 **ep = (u8 **)&gCollisionObjs;
-        e = *ep + id * 0xD0;
-        if (*(u8 **)(e + 0xC) != NULL && (*(u8 **)(e + 0xC))[3] == 4) {
+        e = (LevelObj *)(*ep + id * 0xD0);
+        if (e->props != NULL && e->props->type == 4) {
             if (gCollisionReverse != 0) {
                 if (i < n - 1) {
                     p[0] = p[1];
                     p[1] = id;
-                    e = *ep + p[0] * 0xD0;
+                    e = (LevelObj *)(*ep + p[0] * 0xD0);
                 }
             } else if (i > 0) {
                 p[0] = p[-1];
                 p[-1] = id;
-                e = *ep + p[0] * 0xD0;
+                e = (LevelObj *)(*ep + p[0] * 0xD0);
             }
         }
-        if (!(*(u16 *)(e + 0xC8) & 2) && (*(s32 *)(e + 0x14) == 0 || (*(u16 *)(e + 0xC8) & 0x20))) {
+        if (!(e->flags & 2) && (*(s32 *)&e->touchTrigger == 0 || (e->flags & 0x20))) {
             goto next;
         }
-        if (*(u16 *)(e + 0xC8) & 0x800) {
+        if (e->flags & 0x800) {
             if (out != NULL && *(s32 *)((u8 *)out + 0x18) == 2) goto next;
         }
-        if ((*(u16 *)(e + 0xC8) & 0x2000) && (out == NULL || *(s32 *)((u8 *)out + 0x18) != 3)) {
+        if ((e->flags & 0x2000) && (out == NULL || *(s32 *)((u8 *)out + 0x18) != 3)) {
             goto next;
         }
-        if (*(u16 *)(e + 0xC8) & 0x8000) {
+        if (e->flags & 0x8000) {
             if (out != NULL && *(s32 *)((u8 *)out + 0x18) == 3) goto next;
         }
         {
-            inv = 1.0f / *(f32 *)(e + 0x20);
+            inv = 1.0f / e->scale;
             slot = -1;
             pad = inv * inv;
             if (cl != NULL) {
@@ -3449,21 +3449,21 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollList *out) {
                     cl->e[slot].a[0] = 3;
                 }
             }
-            if ((*(u8 **)(e + 0x10) == NULL) & (cl != NULL)) {
+            if ((e->mover == NULL) & (cl != NULL)) {
                 cl->e[slot].f = 1;
             }
-            m[0] = *(f32 *)(e + 0x70) * pad;
-            m[4] = *(f32 *)(e + 0x74) * pad;
-            m[8] = *(f32 *)(e + 0x78) * pad;
-            m[1] = *(f32 *)(e + 0x80) * pad;
-            m[5] = *(f32 *)(e + 0x84) * pad;
-            m[9] = *(f32 *)(e + 0x88) * pad;
-            m[2] = *(f32 *)(e + 0x90) * pad;
-            m[6] = *(f32 *)(e + 0x94) * pad;
-            m[10] = *(f32 *)(e + 0x98) * pad;
-            v[0] = a->x - *(f32 *)(e + 0xA0);
-            v[1] = a->y - *(f32 *)(e + 0xA4);
-            v[2] = a->z - *(f32 *)(e + 0xA8);
+            m[0] = e->mtx[0][0] * pad;
+            m[4] = e->mtx[0][1] * pad;
+            m[8] = e->mtx[0][2] * pad;
+            m[1] = e->mtx[1][0] * pad;
+            m[5] = e->mtx[1][1] * pad;
+            m[9] = e->mtx[1][2] * pad;
+            m[2] = e->mtx[2][0] * pad;
+            m[6] = e->mtx[2][1] * pad;
+            m[10] = e->mtx[2][2] * pad;
+            v[0] = a->x - e->mtx[3][0];
+            v[1] = a->y - e->mtx[3][1];
+            v[2] = a->z - e->mtx[3][2];
             mtx_mul_vec3(v, m, v);
             rr = r * inv;
             if (cl == NULL) {
@@ -3472,61 +3472,61 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollList *out) {
             } else {
                 kp = &cl->e[slot].a[0];
             }
-            if (CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18), v[1], v[2], rr, kp, 0)) {
+            if (CGT_TRI(e, *(u8 **)(e->model + 0x18), v[1], v[2], rr, kp, 0)) {
                 if (cl == NULL) {
                     kp = &k;
                     k = 3;
                 } else {
                     kp = &cl->e[slot].a[1];
                 }
-                if (CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14, v[0], v[2], rr, kp, 1)) {
+                if (CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x14, v[0], v[2], rr, kp, 1)) {
                     if (cl == NULL) {
                         kp = &k;
                         k = 3;
                     } else {
                         kp = &cl->e[slot].a[2];
                     }
-                    if (CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28, v[0], v[1], rr, kp, 2)) {
+                    if (CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x28, v[0], v[1], rr, kp, 2)) {
                         u8 *x;
-                        if ((*(u8 **)(e + 0x10) != NULL) & (cl != NULL)) {
+                        if ((e->mover != NULL) & (cl != NULL)) {
                             cl->e[slot].f = 1;
                         }
-                        x = *(u8 **)(e + 0x10);
+                        x = e->mover;
                         if (x != NULL) {
                             m[0] = *(f32 *)(x + 0) * pad;
-                            m[4] = *(f32 *)(*(u8 **)(e + 0x10) + 4) * pad;
-                            m[8] = *(f32 *)(*(u8 **)(e + 0x10) + 8) * pad;
-                            m[1] = *(f32 *)(*(u8 **)(e + 0x10) + 0x10) * pad;
-                            m[5] = *(f32 *)(*(u8 **)(e + 0x10) + 0x14) * pad;
-                            m[9] = *(f32 *)(*(u8 **)(e + 0x10) + 0x18) * pad;
-                            m[2] = *(f32 *)(*(u8 **)(e + 0x10) + 0x20) * pad;
-                            m[6] = *(f32 *)(*(u8 **)(e + 0x10) + 0x24) * pad;
-                            m[10] = *(f32 *)(*(u8 **)(e + 0x10) + 0x28) * pad;
-                            w[0] = b->x - *(f32 *)(*(u8 **)(e + 0x10) + 0x30);
-                            w[1] = b->y - *(f32 *)(*(u8 **)(e + 0x10) + 0x34);
-                            w[2] = b->z - *(f32 *)(*(u8 **)(e + 0x10) + 0x38);
+                            m[4] = e->mover->prevMtx[0][1] * pad;
+                            m[8] = e->mover->prevMtx[0][2] * pad;
+                            m[1] = e->mover->prevMtx[1][0] * pad;
+                            m[5] = e->mover->prevMtx[1][1] * pad;
+                            m[9] = e->mover->prevMtx[1][2] * pad;
+                            m[2] = e->mover->prevMtx[2][0] * pad;
+                            m[6] = e->mover->prevMtx[2][1] * pad;
+                            m[10] = e->mover->prevMtx[2][2] * pad;
+                            w[0] = b->x - e->mover->prevMtx[3][0];
+                            w[1] = b->y - e->mover->prevMtx[3][1];
+                            w[2] = b->z - e->mover->prevMtx[3][2];
                         } else {
-                            w[0] = b->x - *(f32 *)(e + 0xA0);
-                            w[1] = b->y - *(f32 *)(e + 0xA4);
-                            w[2] = b->z - *(f32 *)(e + 0xA8);
+                            w[0] = b->x - e->mtx[3][0];
+                            w[1] = b->y - e->mtx[3][1];
+                            w[2] = b->z - e->mtx[3][2];
                         }
                         mtx_mul_vec3(w, m, w);
-                        if (*(u16 *)(e + 0xC8) & 4) {
-                            if (!CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18), w[1], w[2], (k = 3, rr), &k, 0)) {
-                                CGT_EDGE(*(u8 **)(*(u8 **)(e + 8) + 0x18), &v[1], &v[2], w[1], w[2], rr, h, &fl, 0);
-                                nrm[0] = (*(f32 *)(e + 0x80) * h[0] + *(f32 *)(e + 0x90) * h[1]) * 0.00390625f;
-                                nrm[1] = (*(f32 *)(e + 0x84) * h[0] + *(f32 *)(e + 0x94) * h[1]) * 0.00390625f;
-                                nrm[2] = (*(f32 *)(e + 0x88) * h[0] + *(f32 *)(e + 0x98) * h[1]) * 0.00390625f;
-                            } else if (!CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28, w[0], w[1], (k = 3, rr), &k, 2)) {
-                                CGT_EDGE(*(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28, &v[0], &v[1], w[0], w[1], rr, h, &fl, 1);
-                                nrm[0] = (*(f32 *)(e + 0x70) * h[0] + *(f32 *)(e + 0x80) * h[1]) * 0.00390625f;
-                                nrm[1] = (*(f32 *)(e + 0x74) * h[0] + *(f32 *)(e + 0x84) * h[1]) * 0.00390625f;
-                                nrm[2] = (*(f32 *)(e + 0x78) * h[0] + *(f32 *)(e + 0x88) * h[1]) * 0.00390625f;
-                            } else if (!CGT_TRI(e, *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14, w[0], w[2], (k = 3, rr), &k, 1)) {
-                                CGT_EDGE(*(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14, &v[0], &v[2], w[0], w[2], rr, h, &fl, 0);
-                                nrm[0] = (*(f32 *)(e + 0x70) * h[0] + *(f32 *)(e + 0x90) * h[1]) * 0.00390625f;
-                                nrm[1] = (*(f32 *)(e + 0x74) * h[0] + *(f32 *)(e + 0x94) * h[1]) * 0.00390625f;
-                                nrm[2] = (*(f32 *)(e + 0x78) * h[0] + *(f32 *)(e + 0x98) * h[1]) * 0.00390625f;
+                        if (e->flags & 4) {
+                            if (!CGT_TRI(e, *(u8 **)(e->model + 0x18), w[1], w[2], (k = 3, rr), &k, 0)) {
+                                CGT_EDGE(*(u8 **)(e->model + 0x18), &v[1], &v[2], w[1], w[2], rr, h, &fl, 0);
+                                nrm[0] = (e->mtx[1][0] * h[0] + e->mtx[2][0] * h[1]) * 0.00390625f;
+                                nrm[1] = (e->mtx[1][1] * h[0] + e->mtx[2][1] * h[1]) * 0.00390625f;
+                                nrm[2] = (e->mtx[1][2] * h[0] + e->mtx[2][2] * h[1]) * 0.00390625f;
+                            } else if (!CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x28, w[0], w[1], (k = 3, rr), &k, 2)) {
+                                CGT_EDGE(*(u8 **)(e->model + 0x18) + 0x28, &v[0], &v[1], w[0], w[1], rr, h, &fl, 1);
+                                nrm[0] = (e->mtx[0][0] * h[0] + e->mtx[1][0] * h[1]) * 0.00390625f;
+                                nrm[1] = (e->mtx[0][1] * h[0] + e->mtx[1][1] * h[1]) * 0.00390625f;
+                                nrm[2] = (e->mtx[0][2] * h[0] + e->mtx[1][2] * h[1]) * 0.00390625f;
+                            } else if (!CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x14, w[0], w[2], (k = 3, rr), &k, 1)) {
+                                CGT_EDGE(*(u8 **)(e->model + 0x18) + 0x14, &v[0], &v[2], w[0], w[2], rr, h, &fl, 0);
+                                nrm[0] = (e->mtx[0][0] * h[0] + e->mtx[2][0] * h[1]) * 0.00390625f;
+                                nrm[1] = (e->mtx[0][1] * h[0] + e->mtx[2][1] * h[1]) * 0.00390625f;
+                                nrm[2] = (e->mtx[0][2] * h[0] + e->mtx[2][2] * h[1]) * 0.00390625f;
                             } else {
                                 *(Vec3f *)v = *(Vec3f *)w;
                                 nrm[0] = nrm[2] = 0.0f;
@@ -3536,7 +3536,7 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollList *out) {
                             nrm[1] *= inv;
                             nrm[2] *= inv;
                             collision_list_add(out, (s32)e, ids[i] + 1, nrm[0], nrm[1], nrm[2], fl);
-                            mtx_mul_vec3((f32 *)a, (f32 *)(e + 0x70), v);
+                            mtx_mul_vec3((f32 *)a, (f32 *)e->mtx, v);
                             ret = 1;
                         } else {
                             collision_list_add(out, (s32)e, ids[i] + 1, 0.0f, 0.0f, 0.0f, 0);
@@ -4016,8 +4016,7 @@ end:
 
 const u32 rodata_800C1760[] __asm__("D_800C1760") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
 
-#define OP(o, t) (*(t *)((u8 *)pl + (o)))
-#define OPF(o) OP(o, f32)
+#define OPF(o) (*(f32 *)((u8 *)pl + o))
 #define OPU8(f)                                                                                                        \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -4051,7 +4050,7 @@ void collision_update_zones();
 #define CMSP ((u8(*)(Vec3f *, f32, s32, void *, s32, s32))collision_sphere_hits)
 #define CFF ((void (*)(Vec3f *, s32))collision_update_zones)
 #define PSA ((void (*)(void **))player_release_hang)
-s32 player_physics_update(void **pl, f32 *nrm) {
+s32 player_physics_update(Player *pl, f32 *nrm) {
     Vec3f p;
     Vec3f vel;
     OpuCL cl;
@@ -4076,66 +4075,66 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     u8 *e;
 
     push = *(Vec3f *)&D_800C1760;
-    OP(0x295, s8) = 0;
-    p.x = OPF(0x30);
+    (*(s8 *)&pl->inLiquid) = 0;
+    p.x = pl->mtx[3][0];
     hang = NULL;
     trig = 0;
-    p.y = OPF(0x34);
+    p.y = pl->mtx[3][1];
     open = 0;
     land = 0;
-    p.z = OPF(0x38);
+    p.z = pl->mtx[3][2];
     if (gLevelExitTimer != 0) {
-        OP(0x329, s8) = 0;
-        OPF(0x2D8) = 0.0f;
-        OPF(0x34) = OPF(0x35C);
-        OPF(0x358) = p.x;
-        OPF(0x360) = p.z;
+        (*(s8 *)&pl->unk329) = 0;
+        pl->vel.y = 0.0f;
+        pl->mtx[3][1] = pl->prevPos.y;
+        pl->prevPos.x = p.x;
+        pl->prevPos.z = p.z;
         CFF(&p, 0);
         nrm[0] = nrm[2] = 0.0f;
         nrm[1] = 1.0f;
         return 1;
     }
-    OP(0x2E0, Vec3f) = OP(0x2D4, Vec3f);
-    if (((Player *)pl)->attachedObj != 0) {
-        u8 *t = (u8 *)&gCurLevel->objs[((Player *)pl)->attachedObj - 1];
-        u8 *s = *(u8 **)(t + 0x10);
-        if (s != NULL && s[0xD3] == 1 &&
-            (*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14) != 0.0f ||
-             (*(s16 *)(s + 0xCA) >= 0 &&
-              (*(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 0x14) !=
+    (*(Vec3f *)((u8 *)pl + 0x2E0)) = pl->vel;
+    if (pl->attachedObj != 0) {
+        LevelObj *t = (LevelObj *)((u8 *)&gCurLevel->objs[pl->attachedObj - 1]);
+        LevelMover *s = t->mover;
+        if (s != NULL && s->axis == 1 &&
+            (s->nodes[s->node].angle != 0.0f ||
+             (s->curLink >= 0 &&
+              (s->nodes[s->links[s->curLink].from].angle !=
                    0.0f ||
-               *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38 + 0x14) !=
+               s->nodes[s->links[s->curLink].to].angle !=
                    0.0f)))) {
             f32 sc;
             OPU8(p.x);
             OPU8(p.y);
             OPU8(p.z);
             memset(m, 0, 0x40);
-            sc = 1.0f / (*(f32 *)(t + 0x20) * *(f32 *)(t + 0x20));
-            m[0] = (*(f32 **)(t + 0x10))[0] * sc;
-            m[4] = (*(f32 **)(t + 0x10))[1] * sc;
-            m[8] = (*(f32 **)(t + 0x10))[2] * sc;
-            m[1] = (*(f32 **)(t + 0x10))[4] * sc;
-            m[5] = (*(f32 **)(t + 0x10))[5] * sc;
-            m[9] = (*(f32 **)(t + 0x10))[6] * sc;
-            m[2] = (*(f32 **)(t + 0x10))[8] * sc;
-            m[6] = (*(f32 **)(t + 0x10))[9] * sc;
-            m[10] = (*(f32 **)(t + 0x10))[10] * sc;
+            sc = 1.0f / (t->scale * t->scale);
+            m[0] = t->mover->prevMtx[0][0] * sc;
+            m[4] = t->mover->prevMtx[0][1] * sc;
+            m[8] = t->mover->prevMtx[0][2] * sc;
+            m[1] = t->mover->prevMtx[1][0] * sc;
+            m[5] = t->mover->prevMtx[1][1] * sc;
+            m[9] = t->mover->prevMtx[1][2] * sc;
+            m[2] = t->mover->prevMtx[2][0] * sc;
+            m[6] = t->mover->prevMtx[2][1] * sc;
+            m[10] = t->mover->prevMtx[2][2] * sc;
             m[15] = 1.0f;
-            lp.x = p.x - *(f32 *)(t + 0xA0);
-            lp.y = p.y - *(f32 *)(t + 0xA4);
-            lp.z = p.z - *(f32 *)(t + 0xA8);
+            lp.x = p.x - t->mtx[3][0];
+            lp.y = p.y - t->mtx[3][1];
+            lp.z = p.z - t->mtx[3][2];
             mtx_mul_vec3((f32 *)&lp, m, (f32 *)&lp);
-            mtx_mul_vec3((f32 *)&p, (f32 *)(t + 0x70), (f32 *)&lp);
-            if (!(s[0xCC] & 4)) {
-                sc = __builtin_fabsf(*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14));
-                lp.x = p.x - *(f32 *)(t + 0xA0);
-                lp.z = p.z - *(f32 *)(t + 0xA8);
+            mtx_mul_vec3((f32 *)&p, (f32 *)t->mtx, (f32 *)&lp);
+            if (!(s->flags & 4)) {
+                sc = __builtin_fabsf(s->nodes[s->node].angle);
+                lp.x = p.x - t->mtx[3][0];
+                lp.z = p.z - t->mtx[3][2];
                 if (__builtin_fabs(lp.x) + __builtin_fabs(lp.z) > 8.0) {
                     p.x += lp.x * sc * 0.5f;
                     p.z += lp.z * sc * 0.5f;
-                    OPF(0x424) = lp.x * sc / 8.0f;
-                    OPF(0x42C) = lp.z * sc / 8.0f;
+                    pl->push.x = lp.x * sc / 8.0f;
+                    pl->push.z = lp.z * sc / 8.0f;
                 }
             }
             OPD8(p.x);
@@ -4147,27 +4146,27 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         nrm[0] = nrm[2] = 0.0f;
         nrm[1] = 1.0f;
     }
-    switch (OP(0x320, u32)) {
+    switch ((*(u32 *)&pl->slopeState)) {
         case 0:
             break;
         case 1:
-            p.z -= (p.z - OPF(0x324)) * 0.1f;
+            p.z -= (p.z - (*(f32 *)((u8 *)pl + 0x324))) * 0.1f;
             break;
         case 2:
-            p.x -= (p.x - OPF(0x324)) * 0.1f;
+            p.x -= (p.x - (*(f32 *)((u8 *)pl + 0x324))) * 0.1f;
             break;
     }
-    ox = p.x += OPF(0x444);
-    oz = p.z += OPF(0x44C);
+    ox = p.x += (*(f32 *)((u8 *)pl + 0x444));
+    oz = p.z += (*(f32 *)((u8 *)pl + 0x44C));
     dy = 4.0f;
-    vel = OP(0x2D4, Vec3f);
-    if (OP(0x2F0, s32) == 9) {
+    vel = pl->vel;
+    if (pl->state == 9) {
         dy = 4.65f;
     }
     p.y += dy;
-    OPF(0x35C) += dy;
+    pl->prevPos.y += dy;
     {
-    LevelObj *o = (LevelObj *)((u8 *)CRO(&p, (u8 *)pl + 0x358, 4.0f, 0, 1));
+    LevelObj *o = (LevelObj *)((u8 *)CRO(&p, &pl->prevPos.x, 4.0f, 0, 1));
     if (o != NULL) {
         if (*(u8 *)&o->mtx[2][2] != 0) {
             if ((((u8 *)o)[0x99] == 2) | (((u8 *)o)[0x99] == 4)) {
@@ -4176,30 +4175,30 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         }
         if (gCheatInvincible != 0) {
             obj_hit_handler(o, -300, 8, 0);
-        } else if (OP(0x2F4, u8) & 1) {
+        } else if (pl->flags & 1) {
             PSA(pl);
-            OPF(0x30) = OPF(0x358);
-            OPF(0x34) = OPF(0x35C);
-            OPF(0x38) = OPF(0x360);
+            pl->mtx[3][0] = pl->prevPos.x;
+            pl->mtx[3][1] = pl->prevPos.y;
+            pl->mtx[3][2] = pl->prevPos.z;
         }
     }
     }
     cl.z = 0;
-    r = CSW(&cl, &p, (u8 *)pl + 0x358, 4.0f, NULL, 1, &haz, 1);
-    OP(0x454, u8) = r;
+    r = CSW(&cl, &p, &pl->prevPos.x, 4.0f, NULL, 1, &haz, 1);
+    pl->onGround = r;
     if (cl.n != 0) {
         player_slip_off_edge(&p, pl);
     }
-    OPF(0x298) = 0.0f;
+    pl->maxFallSpeed = 0.0f;
     if (r == 1 && haz == 0) {
-        OP(0x320, s32) = 0;
+        pl->slopeState = 0;
     }
-    ((Player *)pl)->attachedObj = 0;
-    OP(0x440, u16) = 0;
-    OP(0x43E, u16) = 0;
-    OPF(0x444) = OPF(0x44C) = 0.0f;
+    pl->attachedObj = 0;
+    pl->groundObj2 = 0;
+    pl->groundObj = 0;
+    (*(f32 *)((u8 *)pl + 0x444)) = (*(f32 *)((u8 *)pl + 0x44C)) = 0.0f;
     p.y -= dy;
-    OP(0x358, Vec3f).y -= dy;
+    pl->prevPos.y -= dy;
     cl.c = cl.e = 0;
     gCollisionReverse = gCollisionReverse == 0;
     if (((struct { u8 pad[0x2F0]; s32 v; } *)pl)->v != 0xC) {
@@ -4208,35 +4207,35 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         OPF(0x42C) *= 0.8f;
     }
     if (cl.n != 0) {
-        OP(0x455, u8) = 0;
+        (*(u8 *)((u8 *)((void **)pl) + 0x455)) = 0;
         if (haz == 7) {
             haz = 0;
         }
     } else if (haz == 7) {
         if (OPF(0x2D8) > 0.0f) {
-            OP(0x455, s8) = -30;
+            (*(s8 *)((u8 *)((void **)pl) + 0x455)) = -30;
         } else {
-            OP(0x455, u8)++;
+            (*(u8 *)((u8 *)((void **)pl) + 0x455))++;
         }
-        if (OP(0x455, s8) < 100) {
+        if ((*(s8 *)((u8 *)((void **)pl) + 0x455)) < 100) {
             haz = 0;
         }
     }
-    if (OP(0x2F0, s32) != 0xC) {
+    if ((*(s32 *)((u8 *)((void **)pl) + 0x2F0)) != 0xC) {
         OPF(0x430) *= 0.8f;
         OPF(0x438) *= 0.8f;
         OPF(0x434) *= 0.8f;
     }
-    OP(0x30, Vec3f).x = p.x;
-    OP(0x30, Vec3f).y = p.y;
-    OP(0x30, Vec3f).z = p.z;
+    (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).x = p.x;
+    (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).y = p.y;
+    (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).z = p.z;
     if (gPlayerPushTimer != 0) {
         gPlayerPushTimer--;
     }
     if (OPF(0x2D8) > 0.0f && CMS(p.x, p.y + 11.0f, p.z)) {
         OPF(0x2D8) = 0.0f;
     }
-    OP(0x329, s8) = 0;
+    (*(s8 *)((u8 *)((void **)pl) + 0x329)) = 0;
     cnt = 0;
     if (cl.n != 0) {
         land = 1;
@@ -4248,7 +4247,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         o = (LevelObj *)cl.objs[i];
         if (n->y > 0.6f && OPF(0x2D8) < 0.0f) {
             land = 0;
-            OP(0x2D4, Vec3f).y = 0.0f;
+            (*(Vec3f *)((u8 *)((void **)pl) + 0x2D4)).y = 0.0f;
             if (gPlayerPushTimer == 0) {
                 fall = 1;
             }
@@ -4266,17 +4265,17 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                 }
                 trigger_check_collide(o, gCurLevel, 2);
                 if (o->mover != NULL) {
-                    ((Player *)pl)->attachedObj = cl.kinds[i];
+                    pl->attachedObj = cl.kinds[i];
                     cl.c = cl.kinds[i];
                 }
                 cl.e = cl.kinds[i];
-                OP(0x43E, u16) = cl.kinds[i];
+                (*(u16 *)((u8 *)((void **)pl) + 0x43E)) = cl.kinds[i];
             } else {
                 open = 1;
             }
         } else {
             if ((n->y < -0.5f) & (o != NULL)) {
-                if ((f32)(o->worldMinY / 8) > p.y + 4.0f && OP(0x328, u8) != 0) {
+                if ((f32)(o->worldMinY / 8) > p.y + 4.0f && (*(u8 *)((u8 *)((void **)pl) + 0x328)) != 0) {
                     OPF(0x2D8) = 0.0f;
                     goto setpush;
                 }
@@ -4310,7 +4309,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 break;
                             case 6:
                                 player_set_anim(3, pl);
-                                OP(0xC0, s8) = 1;
+                                (*(s8 *)((u8 *)((void **)pl) + 0xC0)) = 1;
                                 OPF(0x30) -= (OPF(0x30) - o->mtx[3][0] / 8.0f) * 0.1f;
                                 OPF(0x38) -= (OPF(0x38) - o->mtx[3][2] / 8.0f) * 0.1f;
                                 break;
@@ -4319,14 +4318,14 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 cnt++;
                                 if (d > 0.0f) {
                                     if (__builtin_fabs(o->mtx[0][0]) > 0.1f) {
-                                        OP(0x320, s32) = 1;
+                                        (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 1;
                                     } else {
-                                        OP(0x320, s32) = 2;
+                                        (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 2;
                                     }
                                 } else if (d < 0.0f) {
-                                    OP(0x320, s32) = 0;
+                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 0;
                                 }
-                                switch (OP(0x320, u32)) {
+                                switch ((*(u32 *)((u8 *)((void **)pl) + 0x320))) {
                                     case 0:
                                         break;
                                     case 1:
@@ -4343,11 +4342,11 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             case 0x11:
                                 cnt++;
                                 if (__builtin_fabs(o->mtx[0][0]) > 0.1f) {
-                                    OP(0x320, s32) = 1;
+                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 1;
                                 } else {
-                                    OP(0x320, s32) = 2;
+                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 2;
                                 }
-                                switch (OP(0x320, u32)) {
+                                switch ((*(u32 *)((u8 *)((void **)pl) + 0x320))) {
                                                                         case 1:
                                         OPF(0x324) = o->mtx[3][2];
                                         OPD8(OPF(0x324));
@@ -4362,25 +4361,25 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 f32 d = *(f32 *)(o->mtx) * OPF(0x2D4) + *(f32 *)(((u8 *)o) + 0x78) * OPF(0x2DC);
                                 cnt++;
                                 if (d > 0.0f) {
-                                    OP(0x320, s32) = 3;
+                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
                                 } else if (d < 0.0f) {
-                                    OP(0x320, s32) = 0;
+                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 0;
                                 }
                                 break;
                             }
                             case 0xE:
                                 cnt++;
-                                OP(0x320, s32) = 3;
+                                (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
                                 break;
                             case 0xF:
                                 cnt++;
-                                OP(0x320, s32) = 0;
+                                (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 0;
                                 break;
                             case 0xC: {
                                 f64 ax = __builtin_fabs(OPF(0x2D4));
                                 f64 az = __builtin_fabs(OPF(0x2DC));
                                 cnt++;
-                                OP(0x320, s32) = 3;
+                                (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
                                 if (az < ax) {
                                     if (ax > 0.2f) {
                                         OPF(0x324) = o->mtx[3][2];
@@ -4395,7 +4394,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 break;
                             }
                             case 0x13:
-                                OP(0x440, u16) = cl.kinds[i];
+                                (*(u16 *)((u8 *)((void **)pl) + 0x440)) = cl.kinds[i];
                                 break;
                         }
                         if (o->props->flags & 0x80) {
@@ -4405,8 +4404,8 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                     trig = 1;
                                 }
                                 player_ledge_grab(pl, o);
-                                ((Player *)pl)->attachedObj = cl.kinds[i];
-                                OP(0x43E, u16) = cl.kinds[i];
+                                pl->attachedObj = cl.kinds[i];
+                                (*(u16 *)((u8 *)((void **)pl) + 0x43E)) = cl.kinds[i];
                             }
                         }
                         {
@@ -4415,14 +4414,14 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 cnt += cnt == c0;
                             }
                             if (fl & 4) {
-                                OP(0x43E, u16) = cl.kinds[i];
+                                (*(u16 *)((u8 *)((void **)pl) + 0x43E)) = cl.kinds[i];
                                 cnt++;
                                 if (p.y + 3.0f < (f32) o->worldMinY) {
                                     if (*(s32 *)&o->drawData != 0) {
                                         gCameraParams = (void *)(*(s32 *)&o->drawData + 2);
                                         trig = 1;
                                     }
-                                    if (OP(0x2F0, s32) != 9) {
+                                    if ((*(s32 *)((u8 *)((void **)pl) + 0x2F0)) != 9) {
                                         hang = o;
                                     }
                                 }
@@ -4430,7 +4429,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         }
                         {
                             u8 h = o->props->hazard;
-                            if (h != 0 && OP(0x318, s32) == 0) {
+                            if (h != 0 && (*(s32 *)((u8 *)((void **)pl) + 0x318)) == 0) {
                                 haz = h;
                             }
                         }
@@ -4475,7 +4474,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
             if ((o->flags & 4) && !(o->flagsCC & 1)) {
                 f32 d = n->x * OPF(0x2A8) + n->z * OPF(0x2B0);
                 if (d < -0.99f) {
-                    OP(0x329, s8) = 1;
+                    (*(s8 *)((u8 *)((void **)pl) + 0x329)) = 1;
                 }
                 if (d < -0.6f) {
                     top = o->worldMaxY;
@@ -4484,18 +4483,18 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         player_swing_update(pl, o, n);
                     }
                 }
-                if ((OP(0x2F0, s32) == 0x10) & (d < -0.8f)) {
+                if (((*(s32 *)((u8 *)((void **)pl) + 0x2F0)) == 0x10) & (d < -0.8f)) {
                     player_end_b_move(pl);
                 }
             }
             e = *(u8 **)(&o->mover);
             if (e != NULL && (e[0xCC] & 8)) {
-                s32 st = OP(0x2F0, s32);
+                s32 st = (*(s32 *)((u8 *)((void **)pl) + 0x2F0));
                 u8 *s;
                 Vec3f dv;
                 if ((u32)(st - 1) >= 2 && ((st != 4) & (st != 0xD)) && st != 5 &&
                     p.y + 10.0f < (f32) o->worldMaxY) {
-                    OP(0x329, s8) = 0;
+                    (*(s8 *)((u8 *)((void **)pl) + 0x329)) = 0;
                 }
                 s = *(u8 **)(&o->mover);
                 dv = *(Vec3f *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38);
@@ -4511,7 +4510,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
             OPD8(ly);
             if (ly - 9.0f < p.y && p.y < ly + 0.5f && OPF(0x2D8) < 0.0f) {
                 Vec3f dv;
-                dv = OP(0x2A8, Vec3f);
+                dv = (*(Vec3f *)((u8 *)((void **)pl) + 0x2A8));
                 dv.y = 0.0f;
                 ((void (*)(Vec3f *))vec3_normalize)(&dv);
                 if (n->x * dv.x + n->z * dv.z < -0.6f) {
@@ -4524,7 +4523,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         player_land(pl);
         player_end_pushed(pl);
     }
-    if (haz != 0 && (OP(0x318, s32) == 0 || ((haz == 3) | (haz == 7)))) {
+    if (haz != 0 && ((*(s32 *)((u8 *)((void **)pl) + 0x318)) == 0 || ((haz == 3) | (haz == 7)))) {
         switch (haz) {
             case 2:
                 player_add_health(pl, -100);
@@ -4543,7 +4542,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
             case 7:
                 if (gPlayer->mode != 2) {
                     player_set_anim(6, pl);
-                    OP(0x2F6, s16) = 0xE;
+                    (*(s16 *)((u8 *)((void **)pl) + 0x2F6)) = 0xE;
                     player_set_anim_frame(0xE, pl);
                 }
                 gDeathCause = 3;
@@ -4552,9 +4551,9 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                 break;
         }
     }
-    if (land != 0 && (push.x != 0.0f || push.z != 0.0f) && OP(0x2F0, s32) != 0xD) {
+    if (land != 0 && (push.x != 0.0f || push.z != 0.0f) && (*(s32 *)((u8 *)((void **)pl) + 0x2F0)) != 0xD) {
         if (push.y > 0.0f) {
-            if (OP(0xC8, u16) >= 2) if (OP(0xC8, u16) != 4) {
+            if ((*(u16 *)((u8 *)((void **)pl) + 0xC8)) >= 2) if ((*(u16 *)((u8 *)((void **)pl) + 0xC8)) != 4) {
                 gPlayerPushTimer = 0xA;
                 player_start_pushed(pl, (f32 *)&push);
                 OPF(0x2D4) *= 0.7f;
@@ -4566,7 +4565,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     } else if (gPlayerPushTimer == 0) {
         player_end_pushed(pl);
     }
-    if ((OP(0x2F4, u8) & 1) && (cnt < cl.n || cl.n == 0)) {
+    if (((*(u8 *)((u8 *)((void **)pl) + 0x2F4)) & 1) && (cnt < cl.n || cl.n == 0)) {
         PSA(pl);
         OPF(0x30) = OPF(0x358);
         OPF(0x34) = OPF(0x35C);
@@ -4588,7 +4587,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         p.y -= 4.0f;
     }
     if (open == 0) {
-        OP(0x454, u8) = 0;
+        (*(u8 *)((u8 *)((void **)pl) + 0x454)) = 0;
     }
     D_800E9C98 = 0;
     CFF(&p, (!trig && open) || OPF(0x298) > 0.0f);

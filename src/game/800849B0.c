@@ -516,13 +516,13 @@ s32 level_load(s32 lv) {
     u32 j;
     s32 o2;
     void *sp;
-    u8 *pp;
+    Player *pp;
     u8 *p0;
-    u8 *p3;
+    Player *p3;
     LevelState *l3;
     LevelState *l0;
     u8 *p1;
-    u8 *p2;
+    Player *p2;
     LevelState *ll;
 
     t = (osGetTime() * 64) / 3000;
@@ -567,10 +567,10 @@ s32 level_load(s32 lv) {
     gDrawnMtxCount = 0;
     p1 = LLP;
     p1[0xC0] = 0;
-    p2 = LLP;
+    p2 = (Player *)LLP;
     *(s32 *)(p1 + 0x104) = 0xFA;
-    *(s16 *)(p2 + 0x43C) = 0;
-    *(s32 *)(p2 + 0x320) = 0;
+    *(s16 *)&p2->attachedObj = 0;
+    p2->slopeState = 0;
     asset_cache_reset();
     gCurLevelId = lv;
     player_reset_weapon(gPlayer);
@@ -601,12 +601,12 @@ s32 level_load(s32 lv) {
     anim_header_load(&gCollisionCellSize, gLevelAssetTable[lv].collision, (u8 *)&gLevelAssetTable[lv]);
     heap_print_usage("Initialise Terrain        :");
     level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
-    p3 = LLP;
+    p3 = (Player *)LLP;
     l3 = (LevelState *)((u8 *)gCurLevel);
-    *(f32 *)(p3 + 0x30) = gLevelStartX;
-    *(f32 *)(p3 + 0x34) = gLevelStartY;
-    *(f32 *)(p3 + 0x35C) = l3->startPos.y;
-    *(f32 *)(p3 + 0x38) = gLevelStartZ;
+    *(f32 *)(((u8 *)p3) + 0x30) = gLevelStartX;
+    p3->mtx[3][1] = gLevelStartY;
+    *(f32 *)(((u8 *)p3) + 0x35C) = l3->startPos.y;
+    p3->mtx[3][2] = gLevelStartZ;
     heap_snapshot();
     level_grid_insert_all((u8 *)&gCollisionCellSize - 0x14);
     obj_list_clear((u8 *)&gCollisionCellSize - 0x14);
@@ -624,12 +624,12 @@ s32 level_load(s32 lv) {
     sp = ((void *(*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
     gLitVtxCount = 0;
     gDynLightCount = 0;
-    pp = LLP;
+    pp = (Player *)LLP;
     ll = (LevelState *)((u8 *)gCurLevel);
-    *(void **)(pp + 0x450) = sp;
-    *(s16 *)(pp + 0x43C) = 0;
-    *(s16 *)(pp + 0x440) = 0;
-    *(s16 *)(pp + 0x43E) = 0;
+    *(void **)(((u8 *)pp) + 0x450) = sp;
+    *(s16 *)&pp->attachedObj = 0;
+    *(s16 *)&pp->groundObj2 = 0;
+    *(s16 *)&pp->groundObj = 0;
     ll->marblesSaved = 0;
     sfx_set_fx(0, ll);
     music_start_level(lv);
@@ -674,9 +674,9 @@ typedef struct {
         (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
     }
 #define PSA_CU ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)
-void player_spawn_at(u8 *s) {
+void player_spawn_at(LevelObj *s) {
     PsaV p;
-    u8 *c;
+    LevelObjProps *c;
     Player *pl;
     f32 f, v;
     s32 *cp;
@@ -686,9 +686,9 @@ void player_spawn_at(u8 *s) {
     }
     {
         f32 x, y, z;
-        p.x.f = x = *(f32 *)(s + 0xA0);
-        p.y.f = y = *(f32 *)(s + 0xA4);
-        p.z.f = z = *(f32 *)(s + 0xA8);
+        p.x.f = x = s->mtx[3][0];
+        p.y.f = y = s->mtx[3][1];
+        p.z.f = z = s->mtx[3][2];
         if (x != 0.0f) {
             p.x.h[0] = ((p.x.h[0] & 0xFF80) - 0x180) | (p.x.h[0] & 0x7F);
         }
@@ -704,8 +704,8 @@ void player_spawn_at(u8 *s) {
     *cp = -1;
     gCameraLookOffsetY = 0.0f;
     ((void (*)(void *, s32))collision_update_zones)(&p, 1);
-    if (*(s32 *)s != 0) {
-        gCameraParams = *(s32 *)s + 2;
+    if (*(s32 *)&s->drawData != 0) {
+        gCameraParams = *(s32 *)&s->drawData + 2;
     }
     D_800E9C94 = 0;
     PSA_CU((u8 *)cp - 0x1DC, &gControllerState, gPlayer->mtx[3][0], gPlayer->mtx[3][1],
@@ -714,29 +714,29 @@ void player_spawn_at(u8 *s) {
     PSA_CU((u8 *)cp - 0x1DC, &gControllerState, gPlayer->mtx[3][0], gPlayer->mtx[3][1],
            *(f32 *)((u8 *)gPlayer + 0x38), gPlayer->vel.x, gPlayer->vel.z);
     pl = gPlayer;
-    pl->prevPos.x = *(f32 *)(s + 0xA0) / 8.0f;
-    pl->prevPos.y = pl->mtx[3][1] = *(s16 *)(s + 0xB2) / 8 + 1.0f;
-    pl->prevPos.z = *(f32 *)(s + 0xA8) / 8.0f;
+    pl->prevPos.x = s->mtx[3][0] / 8.0f;
+    pl->prevPos.y = pl->mtx[3][1] = s->worldMinY / 8 + 1.0f;
+    pl->prevPos.z = s->mtx[3][2] / 8.0f;
     ((void (*)(s32, void *))player_set_anim)(3, pl);
-    c = *(u8 **)(s + 0xC);
-    if (c[0x18] != 0xFF) {
-        if (c[2] & 8) {
-            if ((s8)c[0x18] != music_get_current_track()) {
+    c = s->props;
+    if (c->hazard != 0xFF) {
+        if (c->doorFlags & 8) {
+            if ((s8)c->hazard != music_get_current_track()) {
                 s32 m = osSetIntMask(1);
                 music_stop();
-                music_play_level((*(u8 **)(s + 0xC))[0x18]);
+                music_play_level(s->props->hazard);
                 osSetIntMask(m);
             }
-            v = (*(u8 **)(s + 0xC))[0x19];
+            v = s->props->unk19;
             f = v == 0.0f ? 0.0f : v == 1.0f ? 1.0f : v == 2.0f ? 0.7f : v == 3.0f ? 0.4f : 0.0f;
             ((void (*)(f32, s32))music_fade_in)(f, 0);
-            sfx_set_fx_option((*(u8 **)(s + 0xC))[0x1A]);
+            sfx_set_fx_option(s->props->surface);
         }
         ((void (*)(f32, s32))music_fade_out)(1.0f, 25);
     }
     gLevelExitTimer = 0;
-    if (*(u8 **)(s + 0xC) != NULL) {
-        s16 t = *(s16 *)(*(u8 **)(s + 0xC) + 8);
+    if (*(u8 **)(((u8 *)s) + 0xC) != NULL) {
+        s16 t = s->props->kind;
         if (t != 1 && t != 16) {
             if (t == 20) {
                 goto main;
@@ -751,16 +751,16 @@ void player_spawn_at(u8 *s) {
     screen_wipe_start(15, 2, 1);
     return;
 main:
-    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) == 16) {
+    if (s->props->kind == 16) {
         gLevelExitTimer = 30;
     } else {
         gLevelExitTimer = 15;
     }
-    if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) {
+    if (s->props->kind != 20) {
         screen_wipe_start(gLevelExitTimer, 2, 0);
     }
-    gExitDirX = -*(f32 *)(s + 0x90);
-    gExitDirZ = -*(f32 *)(s + 0x98);
+    gExitDirX = -s->mtx[2][0];
+    gExitDirZ = -*(f32 *)(((u8 *)s) + 0x98);
     gPlayer->airborne = 0;
     gPlayer->speed = 2.0f;
     gPlayer->state = 0;
@@ -1000,7 +1000,7 @@ void game_thread_main(s32 arg) {
     register u8 *ev asm("$23");
     register s32 one asm("$19");
     register BossFight *hud asm("$17");
-    register u8 *cam asm("$18");
+    register Camera *cam asm("$18");
     register s32 *cl;
     u8 *st2;
     u32 m;
@@ -1048,7 +1048,7 @@ restart:
         vi_set_mode();
         hud_reset(hud, gPlayer);
         asset_cache_reset();
-        cam = (u8 *)&gCamera;
+        cam = (Camera *)((u8 *)&gCamera);
         camera_init(cam);
         dialog_reset();
         timer_stop();
@@ -1222,7 +1222,7 @@ void level_start(void) {
     u32 i;
     s32 j;
     u8 *e;
-    u8 *o;
+    LevelObj *o;
     u16 t;
     s32 n;
     s32 dst;
@@ -1317,17 +1317,17 @@ void level_start(void) {
     LSF(s32, LLP, 0x104) = 0xFA;
     for (i = 0; i < LSF(u16, LLL, 8); i++) {
         o = LSF(u8 *, LLL, 0xC) + i * 0xD0;
-        if (*(u16 **)(o + 0x1C) != NULL) {
-            if (**(u16 **)(o + 0x1C) == 0xB) {
+        if (o->script != NULL) {
+            if (*((u16 *)o->script) == 0xB) {
                 LSF(u16, o, 0xC8) |= 3;
             }
-            t = **(u16 **)(o + 0x1C);
+            t = *((u16 *)o->script);
             if (t == 0x15 || t == 0x2C || t == 0x1C || t == 0x1E || t == 0x31 || t == 0x4E || t == 0x34 || t == 1) {
                 LSF(u16, o, 0xC8) |= 7;
-                t = **(u16 **)(o + 0x1C);
+                t = *((u16 *)o->script);
                 if (t == 0x31 || t == 0x4E) {
-                    (*(s16 **)(o + 0x1C))[3] = 0;
-                    n = **(u16 **)(o + 8) & 0x3FF;
+                    ((s16 *)o->script)[3] = 0;
+                    n = *((u16 *)o->model) & 0x3FF;
                     dst = LSF(s32, o, 0x18);
                     memcpy(dst,
                            *(s32 *)(*(u8 **)((u8 *)((void *(*)(u16))model_table_lookup)(gLevelAssetTable[LSF(u16, LLL, 0x168)].objects[LSF(u16, o, 0xCA)].model) + 0xC) + 0xC),

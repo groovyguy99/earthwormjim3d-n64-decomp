@@ -326,7 +326,6 @@ const char str_robbie_graham[] = "Robbie Graham";
 const char str_kirk_ewing[] = "Kirk Ewing";
 
 extern f32 ccu_cam[16] __asm__("gCameraRightX");
-#define CCP(o, t) (*(t *)((u8 *)gPlayer + (o)))
 void cutscene_camera_update(u8 *obj) {
     s32 t = 0;
     s32 i;
@@ -369,21 +368,21 @@ void cutscene_camera_update(u8 *obj) {
     P->mtx[3][0] = curve_eval_keyframes(f, (Key *)&gCutsceneKeysX) + gCutscenePlayerX - 2.5f;
     P->mtx[3][1] = curve_eval_keyframes(f, (Key *)&gCutsceneKeysY) + gCutscenePlayerY;
     P->mtx[3][2] = -(curve_eval_keyframes(f, (Key *)&gCutsceneKeysZ) - 22.0f) + gCutscenePlayerZ;
-    CCP(0x2F4, u8) &= 0xF7;
-    CCP(0x2D0, u8) = 1;
-    CCP(0x2F0, s32) = 0;
-    CCP(0x290, s32) = 2;
-    CCP(0x358, Vec3f) = CCP(0x30, Vec3f);
+    gPlayer->flags &= 0xF7;
+    gPlayer->animLoop = 1;
+    gPlayer->state = 0;
+    gPlayer->cameraRideTimer = 2;
+    gPlayer->prevPos = (*(Vec3f *)&gPlayer->mtx[3][0]);
     if (fr < 0xC8) {
         if ((u32)(fr - 0x40) < 0x30) {
-            CCP(0xC8, s16) = 0x29;
-            CCP(0xCA, s16) = (fr - 0x40) % 48;
+            (*(s16 *)&gPlayer->anim) = 0x29;
+            (*(s16 *)&gPlayer->animFrame) = (fr - 0x40) % 48;
         } else {
-            CCP(0xC8, s16) = 0x28;
+            (*(s16 *)&gPlayer->anim) = 0x28;
             if (fr < 0x40) {
-                CCP(0xCA, s16) = fr % 16;
+                (*(s16 *)&gPlayer->animFrame) = fr % 16;
             } else {
-                CCP(0xCA, s16) = (fr - 0x70) % 16;
+                (*(s16 *)&gPlayer->animFrame) = (fr - 0x70) % 16;
             }
         }
     }
@@ -417,8 +416,8 @@ void cutscene_camera_update(u8 *obj) {
             gCutLogoReloadDone = 1;
             gCutLogoReload = 1;
         }
-        CCP(0xC8, s16) = 0x2A;
-        CCP(0xCA, s16) = (fr - 0x108) % 10;
+        (*(s16 *)&gPlayer->anim) = 0x2A;
+        (*(s16 *)&gPlayer->animFrame) = (fr - 0x108) % 10;
         a = ft - 264.0f;
         b = a - 42.0f;
         P->mtx[3][0] = *(f32 *)(obj + 0x30) / 8.0f + b * ccu_cam[2];
@@ -439,7 +438,7 @@ void cutscene_camera_update(u8 *obj) {
         gCutLogoReloadDone = 0;
     }
     vol = 100;
-    if (CCP(0x5B0, u8) != 0) {
+    if (gPlayer->altCharacter != 0) {
         vol = 135;
     }
     if (fr == 0xC7 || fr == 0xE5) {

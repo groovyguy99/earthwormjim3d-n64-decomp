@@ -1320,8 +1320,8 @@ void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
     s32 n, i, k;
     SdcN *l;
     SdcC **cp;
-    u8 *e;
-    u8 *t;
+    LevelObj *e;
+    LevelObjProps *t;
 
     SDC_MUL8(p[0]);
     SDC_MUL8(p[1]);
@@ -1343,12 +1343,12 @@ void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
             for (gz = z0, cp = &sdc_g.cells; gz < z1; gz++) {
                 { register SdcC *cell asm("a0") = &(*cp)[gx + gz * ((u16 *)cp)[-82]]; l = cell->head; }
                 while (l != NULL) {
-                    { s32 id = l->id; asm("":"=m"(l->id)); e = sdc_g.objs + id * 0xD0; }
-                    t = *(u8 **)(e + 0xC);
-                    if ((t == NULL || !(*(u16 *)(t + 4) & 0x800)) && *(s16 *)(e + 0xB0) <= p[0] + rad && *(s16 *)(e + 0xB4) <= p[2] + rad &&
-                        *(s16 *)(e + 0xB2) <= p[1] + rad && p[0] - rad <= *(s16 *)(e + 0xB6) && p[2] - rad <= *(s16 *)(e + 0xBA) &&
-                        p[1] - rad <= *(s16 *)(e + 0xB8) &&
-                        (*(u16 **)(e + 0x1C) == NULL || (**(u16 **)(e + 0x1C) != 0x31 & **(u16 **)(e + 0x1C) != 0x4E))) {
+                    { s32 id = l->id; asm("":"=m"(l->id)); e = (LevelObj *)(sdc_g.objs + id * 0xD0); }
+                    t = e->props;
+                    if ((t == NULL || !(t->flags & 0x800)) && e->worldMinX <= p[0] + rad && e->worldMinZ <= p[2] + rad &&
+                        e->worldMinY <= p[1] + rad && p[0] - rad <= e->worldMaxX && p[2] - rad <= e->worldMaxZ &&
+                        p[1] - rad <= e->worldMaxY &&
+                        (e->script == NULL || (*((u16 *)e->script) != 0x31 & *((u16 *)e->script) != 0x4E))) {
                         for (i = 0; i < n; i++) {
                             if (ids[i] == l->id) {
                                 i = n + 1;
@@ -1366,20 +1366,20 @@ void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
         }
         rad *= rad;
         for (i = 0; i < n; i++) {
-            e = sdc_g.objs + ids[i] * 0xD0;
-            if ((*(u16 *)(e + 0xC8) & 1) && *(s32 *)(e + 0x18) != 0) {
-                for (k = 0; k < (**(u16 **)(e + 8) & 0x3FF); k++) {
-                    v[0] = *(s16 *)(*(u8 **)(e + 0x18) + k * 16);
-                    v[1] = *(s16 *)(*(u8 **)(e + 0x18) + k * 16 + 2);
-                    v[2] = *(s16 *)(*(u8 **)(e + 0x18) + k * 16 + 4);
+            e = (LevelObj *)(sdc_g.objs + ids[i] * 0xD0);
+            if ((e->flags & 1) && *(s32 *)&e->vtx != 0) {
+                for (k = 0; k < (*((u16 *)e->model) & 0x3FF); k++) {
+                    v[0] = *(s16 *)(e->vtx + k * 16);
+                    v[1] = *(s16 *)(e->vtx + k * 16 + 2);
+                    v[2] = *(s16 *)(e->vtx + k * 16 + 4);
                     *(SdcV *)w = *(SdcV *)v;
-                    v[0] = w[0] * *(f32 *)(e + 0x70) + w[1] * *(f32 *)(e + 0x80) + w[2] * *(f32 *)(e + 0x90) + *(f32 *)(e + 0xA0);
-                    v[1] = w[0] * *(f32 *)(e + 0x74) + w[1] * *(f32 *)(e + 0x84) + w[2] * *(f32 *)(e + 0x94) + *(f32 *)(e + 0xA4);
-                    v[2] = w[0] * *(f32 *)(e + 0x78) + w[1] * *(f32 *)(e + 0x88) + w[2] * *(f32 *)(e + 0x98) + *(f32 *)(e + 0xA8);
+                    v[0] = w[0] * e->mtx[0][0] + w[1] * e->mtx[1][0] + w[2] * e->mtx[2][0] + e->mtx[3][0];
+                    v[1] = w[0] * e->mtx[0][1] + w[1] * e->mtx[1][1] + w[2] * e->mtx[2][1] + e->mtx[3][1];
+                    v[2] = w[0] * e->mtx[0][2] + w[1] * e->mtx[1][2] + w[2] * e->mtx[2][2] + e->mtx[3][2];
                     if ((v[0] - p[0]) * (v[0] - p[0]) + (v[1] - p[1]) * (v[1] - p[1]) + (v[2] - p[2]) * (v[2] - p[2]) <= rad) {
-                        *(s8 *)(*(u8 **)(e + 0x18) + k * 16 + 0xC) = r;
-                        *(s8 *)(*(u8 **)(e + 0x18) + k * 16 + 0xD) = g;
-                        *(s8 *)(*(u8 **)(e + 0x18) + k * 16 + 0xE) = b;
+                        *(s8 *)(e->vtx + k * 16 + 0xC) = r;
+                        *(s8 *)(e->vtx + k * 16 + 0xD) = g;
+                        *(s8 *)(e->vtx + k * 16 + 0xE) = b;
                     }
                 }
             }

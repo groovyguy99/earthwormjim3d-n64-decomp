@@ -949,8 +949,6 @@ s32 snd_cmdq_push(s8 *arg0) {
     return 1;
 }
 
-#define SW(o, x) (*(s32 *)((u8 *)(o) + (x)))
-#define SB(o, x) (*(u8 *)((u8 *)(o) + (x)))
 s32 snd_update(void) {
     u8 *o;
     s32 i;
@@ -963,70 +961,70 @@ s32 snd_update(void) {
     }
 
     for (i = -4, o = (u8 *)gSndVoices; i < gSndVoiceCount - 4; i++, o += 0x13C) {
-        if (SW(o, 4) == 0) {
+        if ((*(s32 *)((u8 *)(o) + 4)) == 0) {
             continue;
         }
-        if (SW(o, 0) & 1) {
+        if ((*(s32 *)((u8 *)(o) + 0)) & 1) {
             continue;
         }
-        if (SW(o, 8) != 0) {
+        if ((*(s32 *)((u8 *)(o) + 8)) != 0) {
             snd_voice_start_stop(o, i);
         }
-        SW(o, 0xC) += *(u16 *)(o + 0x9C);
+        (*(s32 *)((u8 *)(o) + 0xC)) += *(u16 *)(o + 0x9C);
         if (*(u16 *)(o + 0x9A) != 0x7FFF) {
-            while (SW(o, 0x3C) - SW(o, 0xC) < 0) {
-                if (SW(o, 4) == 0) {
+            while ((*(s32 *)((u8 *)(o) + 0x3C)) - (*(s32 *)((u8 *)(o) + 0xC)) < 0) {
+                if ((*(s32 *)((u8 *)(o) + 4)) == 0) {
                     goto next;
                 }
                 snd_channel_note_on((s32 *)o, i);
             }
-            if (SW(o, 4) == 0) {
+            if ((*(s32 *)((u8 *)(o) + 4)) == 0) {
                 continue;
             }
         }
-        if (SW(o, 0x38) != 0 && SW(o, 0x14) - SW(o, 0xC) < 0) {
+        if ((*(s32 *)((u8 *)(o) + 0x38)) != 0 && (*(s32 *)((u8 *)(o) + 0x14)) - (*(s32 *)((u8 *)(o) + 0xC)) < 0) {
             snd_fade_vol_step(o);
         }
-        if (SW(o, 0x34) != 0 && SW(o, 0x18) - SW(o, 0xC) < 0) {
+        if ((*(s32 *)((u8 *)(o) + 0x34)) != 0 && (*(s32 *)((u8 *)(o) + 0x18)) - (*(s32 *)((u8 *)(o) + 0xC)) < 0) {
             snd_fade_pitch_step((s32 *)o);
         }
-        if (SW(o, 0x10) != -1) {
-            if (--SW(o, 0x10) == -1) {
-                SW(o, 0x38) = 0;
-                SW(o, 0x34) = 0;
-                SW(o, 0x74) = 0;
-                SW(o, 0x78) = 0;
-                SW(o, 0x44) = 0;
-                SW(o, 0x8) = 0;
-                SW(o, 0x4) = 0;
-                if (SB(o, 0xC9) == 0) {
+        if ((*(s32 *)((u8 *)(o) + 0x10)) != -1) {
+            if (--(*(s32 *)((u8 *)(o) + 0x10)) == -1) {
+                (*(s32 *)((u8 *)(o) + 0x38)) = 0;
+                (*(s32 *)((u8 *)(o) + 0x34)) = 0;
+                (*(s32 *)((u8 *)(o) + 0x74)) = 0;
+                (*(s32 *)((u8 *)(o) + 0x78)) = 0;
+                (*(s32 *)((u8 *)(o) + 0x44)) = 0;
+                (*(s32 *)((u8 *)(o) + 0x8)) = 0;
+                (*(s32 *)((u8 *)(o) + 0x4)) = 0;
+                if ((*(u8 *)((u8 *)(o) + 0xC9)) == 0) {
                     goto store;
                 }
-                SB(o, 0xC9) = 0;
+                (*(u8 *)((u8 *)(o) + 0xC9)) = 0;
                 alSynStartVoice(&gSynth, (u8 *)gSynthVoices + i * 0x1C);
             }
         }
-        if (SB(o, 0xC9) != 0) {
-            if (SB(o, 0xC3) != 0) {
+        if ((*(u8 *)((u8 *)(o) + 0xC9)) != 0) {
+            if ((*(u8 *)((u8 *)(o) + 0xC3)) != 0) {
                 snd_envelope_update((s32 *)o);
             }
-            if (SB(o, 0xD4) != 0 && SW(o, 0x94) - SW(o, 0xC) < 0) {
+            if ((*(u8 *)((u8 *)(o) + 0xD4)) != 0 && (*(s32 *)((u8 *)(o) + 0x94)) - (*(s32 *)((u8 *)(o) + 0xC)) < 0) {
                 snd_vibrato_step((s32 *)o);
             }
             p = *(f32 *)(o + 0x30);
-            if (SB(o, 0xD5) != 0) {
+            if ((*(u8 *)((u8 *)(o) + 0xD5)) != 0) {
                 p += snd_lfo_sine(o);
             }
-            if (SB(o, 0xCE) != 0) {
+            if ((*(u8 *)((u8 *)(o) + 0xCE)) != 0) {
                 p += snd_tremolo_step((s32 *)o);
             }
-            if (SW(o, 8) == 0) {
+            if ((*(s32 *)((u8 *)(o) + 8)) == 0) {
                 snd_channel_update_pitch((s32 *)o, i, p);
                 snd_channel_update_vol((s32 *)o, i);
             }
         }
     store:
-        *(u16 *)(o + 0xAA) = (u32)(SW(o, 0xC) - SW(o, 0x40)) >> 8;
+        *(u16 *)(o + 0xAA) = (u32)((*(s32 *)((u8 *)(o) + 0xC)) - (*(s32 *)((u8 *)(o) + 0x40))) >> 8;
     next:;
     }
     return gSndUsPerTick;
@@ -1034,12 +1032,6 @@ s32 snd_update(void) {
 
 typedef u8 *(*ScnOp)(u8 *, u8 *);
 extern ScnOp scn_ops[] __asm__("gMusCommandTable");
-#define CB(x) (*(u8 *)(c + (x)))
-#define CS(x) (*(s8 *)(c + (x)))
-#define CH(x) (*(u16 *)(c + (x)))
-#define CW(x) (*(s32 *)(c + (x)))
-#define CF(x) (*(f32 *)(c + (x)))
-#define CP(x) (*(u8 **)(c + (x)))
 static inline void scn_env(u8 *c, u8 *e0) {
     s32 n;
     u8 v;
@@ -1051,22 +1043,22 @@ static inline void scn_env(u8 *c, u8 *e0) {
     if (n == 0) {
         n = 1;
     }
-    CB(0xBF) = n;
-    CW(0x64) = 0x400 / n;
-    CB(0xC0) = e[1];
+    (*(u8 *)(c + 0xBF)) = n;
+    (*(s32 *)(c + 0x64)) = 0x400 / n;
+    (*(u8 *)(c + 0xC0)) = e[1];
     n = e[2];
-    CB(0xC6) = n;
+    (*(u8 *)(c + 0xC6)) = n;
     v = e[3];
-    CB(0xC1) = v;
-    CF(0x58) = 1.0 / (f32)n * (f32)(v - CB(0xC0));
+    (*(u8 *)(c + 0xC1)) = v;
+    (*(f32 *)(c + 0x58)) = 1.0 / (f32)n * (f32)(v - (*(u8 *)(c + 0xC0)));
     n = e[4];
-    CB(0xC7) = n;
+    (*(u8 *)(c + 0xC7)) = n;
     v = e[5];
-    CB(0xC2) = v;
-    CF(0x5C) = 1.0 / (f32)n * (f32)(v - CB(0xC1));
+    (*(u8 *)(c + 0xC2)) = v;
+    (*(f32 *)(c + 0x5C)) = 1.0 / (f32)n * (f32)(v - (*(u8 *)(c + 0xC1)));
     n = e[6];
-    CB(0xC8) = n;
-    CF(0x60) = 1.0 / (f32)n;
+    (*(u8 *)(c + 0xC8)) = n;
+    (*(f32 *)(c + 0x60)) = 1.0 / (f32)n;
 }
 void snd_channel_note_on(u8 *c, s32 ch) {
     u8 *p;
@@ -1081,7 +1073,7 @@ void snd_channel_note_on(u8 *c, s32 ch) {
     u16 w;
     s32 d;
 
-    p = CP(4);
+    p = (*(u8 **)(c + 4));
     if (p != NULL) {
     top: {
         u8 op = *p; asm("":::"$3");
@@ -1090,80 +1082,80 @@ void snd_channel_note_on(u8 *c, s32 ch) {
             if (p != NULL) goto top;
         } }
     }
-    CP(4) = p;
+    (*(u8 **)(c + 4)) = p;
     if (p != NULL) {
-    CF(0x4C) = CF(0x50);
-    note = *CP(4)++;
-    if (CB(0xD2) != 0) {
-        u8 vv; vv = *CP(4)++;
+    (*(f32 *)(c + 0x4C)) = (*(f32 *)(c + 0x50));
+    note = *(*(u8 **)(c + 4))++;
+    if ((*(u8 *)(c + 0xD2)) != 0) {
+        u8 vv; vv = *(*(u8 **)(c + 4))++;
         if (vv >= 0x80) {
             vv &= 0x7F;
-            CB(0xD2) = 0;
-            CB(0xD3) = vv;
+            (*(u8 *)(c + 0xD2)) = 0;
+            (*(u8 *)(c + 0xD3)) = vv;
         }
         if (note != 0x60) {
-            CB(0xBB) = vv;
+            (*(u8 *)(c + 0xBB)) = vv;
         }
     } else {
-        CB(0xBB) = CB(0xD3);
+        (*(u8 *)(c + 0xBB)) = (*(u8 *)(c + 0xD3));
     }
-    len = CH(0xAC);
+    len = (*(u16 *)(c + 0xAC));
     { u8 lv;
     if (len != 0) {
-        if (CB(0xB7) != 0) {
-            CB(0xB7) = 0;
-            lv = *CP(4)++;
+        if ((*(u8 *)(c + 0xB7)) != 0) {
+            (*(u8 *)(c + 0xB7)) = 0;
+            lv = *(*(u8 **)(c + 4))++;
             if (lv < 0x80) {
-                CH(0x9A) = lv;
+                (*(u16 *)(c + 0x9A)) = lv;
             } else {
-                CH(0x9A) = *CP(4)++ + ((lv & 0x7F) << 8);
+                (*(u16 *)(c + 0x9A)) = *(*(u8 **)(c + 4))++ + ((lv & 0x7F) << 8);
             }
         } else {
-            CH(0x9A) = len;
+            (*(u16 *)(c + 0x9A)) = len;
         }
     } else {
-        lv = *CP(4)++;
+        lv = *(*(u8 **)(c + 4))++;
         if (lv < 0x80) {
-            CH(0x9A) = lv;
+            (*(u16 *)(c + 0x9A)) = lv;
         } else {
-            CH(0x9A) = *CP(4)++ + ((lv & 0x7F) << 8);
+            (*(u16 *)(c + 0x9A)) = *(*(u8 **)(c + 4))++ + ((lv & 0x7F) << 8);
         }
     }
     }
-    CW(0x40) = CW(0x3C);
-    CH(0xAA) = 0;
-    CB(0xD1) = 0;
-    CW(0x3C) += CH(0x9A) << 8;
-    CB(0xD0) = CB(0xCF);
-    if (CP(0x74) != NULL && CW(0x84) == 0 && (*(u16 **)(CP(0x74) + 0x20))[CH(0xAE)] == 0xFFFF) {
+    (*(s32 *)(c + 0x40)) = (*(s32 *)(c + 0x3C));
+    (*(u16 *)(c + 0xAA)) = 0;
+    (*(u8 *)(c + 0xD1)) = 0;
+    (*(s32 *)(c + 0x3C)) += (*(u16 *)(c + 0x9A)) << 8;
+    (*(u8 *)(c + 0xD0)) = (*(u8 *)(c + 0xCF));
+    if ((*(u8 **)(c + 0x74)) != NULL && (*(s32 *)(c + 0x84)) == 0 && (*(u16 **)((*(u8 **)(c + 0x74)) + 0x20))[(*(u16 *)(c + 0xAE))] == 0xFFFF) {
         note = 0x60;
     }
     if (note != 0x60) {
-        kp = CP(0x7C);
-        if (CW(0x84) != 0) {
-            CH(0xAE) = *(u16 *)(CP(0x84) + note * 6);
-            CS(0xBD) = (CP(0x84) + note * 6)[4] >> 1;
-            scn_env(c, *(u16 *)(CP(0x84) + note * 6 + 2) * 7 + *(u8 **)(CP(0x74) + 0x18));
-            note = (CP(0x84) + note * 6)[5];
+        kp = (*(u8 **)(c + 0x7C));
+        if ((*(s32 *)(c + 0x84)) != 0) {
+            (*(u16 *)(c + 0xAE)) = *(u16 *)((*(u8 **)(c + 0x84)) + note * 6);
+            (*(s8 *)(c + 0xBD)) = ((*(u8 **)(c + 0x84)) + note * 6)[4] >> 1;
+            scn_env(c, *(u16 *)((*(u8 **)(c + 0x84)) + note * 6 + 2) * 7 + *(u8 **)((*(u8 **)(c + 0x74)) + 0x18));
+            note = ((*(u8 **)(c + 0x84)) + note * 6)[5];
         }
-        if (CB(0xD6) == 0) {
+        if ((*(u8 *)(c + 0xD6)) == 0) {
             ((void (*)(u8 *))snd_portamento_init)(c);
         }
-        if (CB(0xD4) != 0) {
+        if ((*(u8 *)(c + 0xD4)) != 0) {
             snd_vibrato_reset((s32 *)c);
         }
-        w = CH(0xAE);
-        if (CP(0x74) != NULL) {
-            w = (*(u16 **)(CP(0x74) + 0x20))[w];
+        w = (*(u16 *)(c + 0xAE));
+        if ((*(u8 **)(c + 0x74)) != NULL) {
+            w = (*(u16 **)((*(u8 **)(c + 0x74)) + 0x20))[w];
         } else {
-            w = (*(u16 **)(CP(0x78) + 0x14))[w];
+            w = (*(u16 **)((*(u8 **)(c + 0x78)) + 0x14))[w];
         }
-        if (CB(0xD7) == 0) {
-            CW(8) = (*(s32 **)(kp + 0x2C))[w];
-            if (CB(0xC9) != 0 && CH(0xA0) != 0) {
+        if ((*(u8 *)(c + 0xD7)) == 0) {
+            (*(s32 *)(c + 8)) = (*(s32 **)(kp + 0x2C))[w];
+            if ((*(u8 *)(c + 0xC9)) != 0 && (*(u16 *)(c + 0xA0)) != 0) {
                 { register s32 vv asm("$7"); register s32 zz asm("$6"); register void *aa asm("$4"); zz = 0; asm(""::"r"(zz)); vv = *(s32 *)&gSndUsPerTick; asm("");
                 aa = &gSynth; asm("":"=r"(aa):"0"(aa));
-                ((void (*)(void *, void *, s32, s32))alSynSetVol)(aa, ({ register s32 y asm("$5") = ch * 8; asm(""); y -= ch; y *= 4; y = (s32)gSynthVoices + y; CH(0xA0) = 0; y; }), zz, vv); }
+                ((void (*)(void *, void *, s32, s32))alSynSetVol)(aa, ({ register s32 y asm("$5") = ch * 8; asm(""); y -= ch; y *= 4; y = (s32)gSynthVoices + y; (*(u16 *)(c + 0xA0)) = 0; y; }), zz, vv); }
             } else {
                 snd_voice_start_stop(c, ch);
             }
@@ -1172,31 +1164,31 @@ void snd_channel_note_on(u8 *c, s32 ch) {
         register f32 ff asm("$f0"); register f32 fg asm("$f2"); register s32 dd asm("$4");
         tb = *(u8 **)(kp + 0x28); asm("");
         ad = w << 2; asm("");
-        ba = CB(0xBA); asm("");
-        m = CB(0xB9); asm("");
+        ba = (*(u8 *)(c + 0xBA)); asm("");
+        m = (*(u8 *)(c + 0xB9)); asm("");
         o1 = 1; asm("":"=r"(o1):"0"(o1)); o1 = o1 - ba; m = m * o1; asm("");
         ad += (s32)tb;
         fg = *(f32 *)ad; asm("");
         ff = (f32)note; fg = ff + fg; asm("");
         dd = m; asm("":"=r"(dd):"0"(dd)); m &= 0x80;
         asm("");
-        CF(0x2C) = fg;
+        (*(f32 *)(c + 0x2C)) = fg;
         if (m) { o1 = dd & 0xFF; asm("":"=r"(o1):"0"(o1)); o1 -= 0x100; } else { asm(""); o1 = dd & 0xFF; }
-        ff = (f32)o1; ff = fg + ff; CF(0x2C) = ff; asm(""); }
-        v = CB(0xCA);
-        if (v != CB(0xCC)) {
-            n = CB(0xCB);
-            CB(0xCC) = v;
+        ff = (f32)o1; ff = fg + ff; (*(f32 *)(c + 0x2C)) = ff; asm(""); }
+        v = (*(u8 *)(c + 0xCA));
+        if (v != (*(u8 *)(c + 0xCC))) {
+            n = (*(u8 *)(c + 0xCB));
+            (*(u8 *)(c + 0xCC)) = v;
             alSynSetPan(&gSynth, (u8 *)gSynthVoices + ch * 0x1C, (u8)(n + (((0x80 - n) * v) >> 7)));
         }
-    } else if (CB(0xC3) < 4) {
-        CB(0xC3) = 4;
-        CS(0xC5) = 1;
-        CW(0x54) = CW(0xC);
-        CB(0xCD) = CB(0xC4);
+    } else if ((*(u8 *)(c + 0xC3)) < 4) {
+        (*(u8 *)(c + 0xC3)) = 4;
+        (*(s8 *)(c + 0xC5)) = 1;
+        (*(s32 *)(c + 0x54)) = (*(s32 *)(c + 0xC));
+        (*(u8 *)(c + 0xCD)) = (*(u8 *)(c + 0xC4));
     }
-    } else if (CB(0xC9) != 0) {
-        CB(0xC9) = 0;
+    } else if ((*(u8 *)(c + 0xC9)) != 0) {
+        (*(u8 *)(c + 0xC9)) = 0;
         alSynSetVol(&gSynth, (u8 *)gSynthVoices + ch * 0x1C, 0, gSndUsPerTick);
         alSynStartVoice(&gSynth, (u8 *)gSynthVoices + ch * 0x1C);
     }

@@ -157,7 +157,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
         }
         if (k->flags & 8) {
             moved = 1;
-            *(LuM *)k->prevMtx = *(LuM *)OB->mtx;
+            *(LuM *)&k->prevMtx[0][0] = *(LuM *)&lv->drawList[i]->mtx[0][0];
             k->time += k->vel;
             k->vel *= 0.6f;
             if (k->curLink == -1) {
@@ -331,7 +331,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
         if (!moved) {
             moved = k->linkedObj != 0;
         }
-        *(LuM *)k->prevMtx = *(LuM *)OB->mtx;
+        *(LuM *)&k->prevMtx[0][0] = *(LuM *)&lv->drawList[i]->mtx[0][0];
         if (((ang != 0.0f && !(k->flags & 4)) || (k->flags & 4)) && (OB->flagsCC & 8) && !(k->flags & 2)) {
             OB->flagsCC &= ~8;
             k->prevAngle = k->angle;
@@ -359,7 +359,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                 LuM m2;
 
                 ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(k->angle, k->axis, &rot);
-                m2 = *(LuM *)k->mtx40;
+                m2 = *(LuM *)&k->mtx40[0][0];
                 m2.m[3][0] = 0.0f;
                 m2.m[3][1] = 0.0f;
                 m2.m[3][2] = 0.0f;
@@ -398,15 +398,15 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                 Character *b;
                 f32 x, z;
 
-                OB->mtx[3][0] = pos.x;
-                OB->mtx[3][1] = pos.y;
-                OB->mtx[3][2] = pos.z;
+                lv->drawList[i]->mtx[3][0] = pos.x;
+                lv->drawList[i]->mtx[3][1] = pos.y;
+                lv->drawList[i]->mtx[3][2] = pos.z;
                 k->flags |= 1;
                 e = OB->mover->enemy;
                 b = e->chr;
                 x = b->mtx[3][0];
                 z = b->mtx[3][2];
-                *(LuM *)b->mtx = *(LuM *)e->levelObj->mtx;
+                *(LuM *)&b->mtx[0][0] = *(LuM *)&e->levelObj->mtx[0][0];
                 LU_DIV8(e->chr->mtx[3][0]);
                 LU_DIV8(e->chr->mtx[3][1]);
                 LU_DIV8(e->chr->mtx[3][2]);
@@ -424,9 +424,9 @@ void levobj_update_all(LevelState *lv, Player *pl) {
             }
         } else if (moved) {
             levobj_update_bounds(lv, OB, &pos);
-            OB->mtx[3][0] = pos.x;
-            OB->mtx[3][1] = pos.y;
-            OB->mtx[3][2] = pos.z;
+            lv->drawList[i]->mtx[3][0] = pos.x;
+            lv->drawList[i]->mtx[3][1] = pos.y;
+            lv->drawList[i]->mtx[3][2] = pos.z;
             k->flags |= 1;
         }
         if (moved) {
@@ -439,13 +439,13 @@ void levobj_update_all(LevelState *lv, Player *pl) {
     for (i = 0; i < lv->drawListCount; i++) {
         if (OB->mover->linkedObj != 0) {
             OB->mover->flags |= 1;
-            pos.x = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][0] + (OB->mtx[3][0] - OB->mover->nodes[0].pos.x) + OB->mover->offset.x;
-            pos.y = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][1] + (OB->mtx[3][1] - OB->mover->nodes[0].pos.y) + OB->mover->offset.y;
-            pos.z = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][2] + (OB->mtx[3][2] - OB->mover->nodes[0].pos.z) + OB->mover->offset.z;
+            pos.x = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][0] + (lv->drawList[i]->mtx[3][0] - OB->mover->nodes->pos.x) + OB->mover->offset.x;
+            pos.y = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][1] + (lv->drawList[i]->mtx[3][1] - OB->mover->nodes->pos.y) + OB->mover->offset.y;
+            pos.z = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][2] + (lv->drawList[i]->mtx[3][2] - OB->mover->nodes->pos.z) + OB->mover->offset.z;
             levobj_update_bounds(lv, OB, &pos);
-            OB->mtx[3][0] = pos.x;
-            OB->mtx[3][1] = pos.y;
-            OB->mtx[3][2] = pos.z;
+            lv->drawList[i]->mtx[3][0] = pos.x;
+            lv->drawList[i]->mtx[3][1] = pos.y;
+            lv->drawList[i]->mtx[3][2] = pos.z;
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
@@ -505,9 +505,9 @@ void levobj_update_all(LevelState *lv, Player *pl) {
         pl->push.x = o->mtx[3][0] - o->mover->prevMtx[3][0];
         pl->push.y = o->mtx[3][1] - o->mover->prevMtx[3][1];
         pl->push.z = o->mtx[3][2] - o->mover->prevMtx[3][2];
-        LU_DIV8(*(f32 *)((u8 *)pl + 0x424));
-        LU_DIV8(*(f32 *)((u8 *)pl + 0x428));
-        LU_DIV8(*(f32 *)((u8 *)pl + 0x42C));
+        LU_DIV8(pl->push.x);
+        LU_DIV8(pl->push.y);
+        LU_DIV8(pl->push.z);
     }
     FIRE(0, 0);
 }

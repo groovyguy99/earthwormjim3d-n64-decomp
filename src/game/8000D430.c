@@ -141,7 +141,7 @@ typedef union {
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
     }
-void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
+void camera_update_orbit(Camera *o, u8 *pad, f32 x, f32 y, f32 z) {
     CuoM m;
     f32 s;
 
@@ -167,35 +167,35 @@ void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
     gCameraOrbitPitch *= 0.91f;
     if (__builtin_fabs(gCameraOrbitYaw) > (f64)0.001f) {
         f64 sd;
-        m = *(CuoM *)(o + 0x188);
+        m = *(CuoM *)&o->identity[0][0];
         sd = ((f32 (*)(f32))sin_table)(gCameraOrbitYaw);
         ((void (*)(void *, f64, f64))mtxf_rotate_y)(&m, sd, cos_table(gCameraOrbitYaw));
-        ((void (*)(void *, void *, void *))mtxf_mul)(o + 0x148, &m, o + 0x148);
+        ((void (*)(void *, void *, void *))mtxf_mul)(o->rotMtx, &m, o->rotMtx);
     }
     if (__builtin_fabs(gCameraOrbitPitch) > (f64)0.001f) {
         f32 c;
         s = ((f32 (*)(f32))sin_table)(gCameraOrbitPitch);
         c = cos_table(gCameraOrbitPitch);
-        m = *(CuoM *)(o + 0x188);
+        m = *(CuoM *)&o->identity[0][0];
         m.m[5] = c;
         m.m[10] = c;
         m.m[9] = s;
         m.m[6] = -s;
-        ((void (*)(void *, void *, void *))mtxf_mul)(o + 0x148, o + 0x148, &m);
+        ((void (*)(void *, void *, void *))mtxf_mul)(o->rotMtx, o->rotMtx, &m);
     }
     {
-        f32 ax = *(f32 *)(o + 0x150);
+        f32 ax = o->rotMtx[0][2];
         f32 k = gCameraOrbitDist;
         f32 px = -x + ax * k;
-        f32 py = (-y + *(f32 *)(o + 0x160) * k) - gCameraHeadOffset;
-        f32 pz = -z + *(f32 *)(o + 0x170) * k;
-        *(f32 *)(o + 0x138) = px;
-        *(f32 *)(o + 0x13C) = py;
-        *(f32 *)(o + 0x140) = pz;
+        f32 py = (-y + o->rotMtx[1][2] * k) - gCameraHeadOffset;
+        f32 pz = -z + o->rotMtx[2][2] * k;
+        o->posMtx[3][0] = px;
+        o->posMtx[3][1] = py;
+        o->posMtx[3][2] = pz;
     }
-    CUO_MUL8(*(CuoF *)(o + 0x138));
-    CUO_MUL8(*(CuoF *)(o + 0x13C));
-    CUO_MUL8(*(CuoF *)(o + 0x140));
+    CUO_MUL8(*(CuoF *)&o->posMtx[3][0]);
+    CUO_MUL8(*(CuoF *)&o->posMtx[3][1]);
+    CUO_MUL8(*(CuoF *)&o->posMtx[3][2]);
 }
 
 typedef struct { u8 pad[8]; LevelAssetCamRect **list; u8 pad2[6]; u16 n; u8 pad3[4]; } CplC;
@@ -573,8 +573,6 @@ void camera_build_view(s32 arg0, f32 *in, Player *c) {
     ((void (*)(f32 *))vec3_normalize)((f32 *)(&c->aimDir.x));
 }
 
-#define CF(o) (*(f32 *)(cam + (o)))
-#define PF(o) (*(f32 *)(p + (o)))
 #define CCL_MUL8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -586,20 +584,20 @@ static inline void camera_set_basis(u8 *cam) {
 
     v = *(Vec3f *)(cam + 0x1F0);
     ((f32 (*)(Vec3f *))vec3_normalize)(&v);
-    CF(0x150) = -v.x;
-    CF(0x160) = -v.y;
-    CF(0x170) = -v.z;
+    (*(f32 *)(cam + 0x150)) = -v.x;
+    (*(f32 *)(cam + 0x160)) = -v.y;
+    (*(f32 *)(cam + 0x170)) = -v.z;
     side.y = 0.0f;
     side.x = v.z;
     side.z = -v.x;
     ((f32 (*)(Vec3f *))vec3_normalize)(&side);
-    CF(0x148) = -side.x;
-    CF(0x158) = -side.y;
-    CF(0x168) = -side.z;
+    (*(f32 *)(cam + 0x148)) = -side.x;
+    (*(f32 *)(cam + 0x158)) = -side.y;
+    (*(f32 *)(cam + 0x168)) = -side.z;
     ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&up, &side, &v);
-    CF(0x14C) = -up.x;
-    CF(0x15C) = -up.y;
-    CF(0x16C) = -up.z;
+    (*(f32 *)(cam + 0x14C)) = -up.x;
+    (*(f32 *)(cam + 0x15C)) = -up.y;
+    (*(f32 *)(cam + 0x16C)) = -up.z;
 }
 void camera_compute_lookat(Camera *cam, f32 *in, Player *p) {
     Vec3f pos;
@@ -743,9 +741,6 @@ extern Vec3f cuP __asm__("D_800C5B48");
 extern Vec3f cuQ __asm__("D_800C5B54");
 extern Vec3f cuR __asm__("D_800C5B60");
 extern Vec3f cuL __asm__("D_800C5B3C");
-#define PLF(o) (*(f32 *)((u8 *)gPlayer + (o)))
-#define PLW(o) (*(s32 *)((u8 *)gPlayer + (o)))
-#define PLH(o) (*(u16 *)((u8 *)gPlayer + (o)))
 #define PLB(o) (((u8 *)gPlayer)[o])
 #define PLT (*(u8 **)((u8 *)gPlayer + 0x48C))
 #define CUO_DIV8(p)                                                                                                    \
