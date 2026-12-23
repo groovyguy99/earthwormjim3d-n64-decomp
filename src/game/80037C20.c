@@ -1106,9 +1106,9 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
     gfx_draw_border(&g);
     GD_X(0xBA001402, 0x300000);
     if ((u32)(gHudState.frontend.state - 7) >= 2) {
-        if ((lv->frameCount < 5U && lv->id == 0) || (*(s32 *)&lv->drawnScriptedCount & 0x4000)) {
+        if ((lv->frameCount < 5U && lv->id == 0) || lv->firstFrame) {
             pause_check_controller(&g, gfx, arg1);
-            *(s32 *)&lv->drawnScriptedCount &= ~0x4000;
+            lv->firstFrame = 0;
             return;
         }
         backdrop_draw(&g, pl, 0);
@@ -1836,7 +1836,7 @@ void view_update_matrices(Player *pl, LevelState *lv) {
     s32 i;
     LevelObj *o;
 
-    fl = (*(u32 *)((u8 *)lv + 0x4B4) >> 14) & 1;
+    fl = lv->firstFrame;
     {
         f32 x = -pl->mtx[3][0];
         f32 y = -pl->mtx[3][1];

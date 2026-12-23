@@ -14,7 +14,10 @@ typedef struct {
 typedef struct {
     /* 0x00 */ LevelGridLink *objs;
     /* 0x04 */ EnemyGridLink *enemies;
-    u8 pad8[0xC];
+    u8 pad8[4];
+    /* 0x0C */ struct LevelAssetLightBox **lightBoxes;  /* the light boxes that touch this cell */
+    /* 0x10 */ s16 lightBoxCount;
+    u8 pad12[2];
     /* 0x14 */ s16 region;  /* -1 for none */
 } LevelGridCell;  /* size 0x18 */
 
@@ -134,13 +137,13 @@ typedef struct {
     u8 pad314[0x10];
     /* 0x324 */ u16 drawnScripted[200];  /* scripted objects drawn this frame */
     /* 0x4B4 */ u16 drawnScriptedCount;
-    u8 pad4B6[0x6];
+    u32 flag8000 : 1;  /* set for level objects with script type 3 props or pickup kind 0x17; no reader known */
+    u32 firstFrame : 1;  /* set on load: skip drawing once and rebuild every matrix */
+    u8 pad4B7[0x5];
     /* 0x4BC */ u8 lightCount;
     u8 pad4BD[0x3];
-    /* 0x4C0 */ u8 ambientR;
-    /* 0x4C1 */ u8 ambientG;
-    /* 0x4C2 */ u8 ambientB;
-    u8 pad4C3[0x85];
+    /* 0x4C0 */ LevelLight levelLights[8];  /* the first one is the ambient light */
+    u8 pad540[0x8];
     /* 0x548 */ LevelLight lights[8];
     /* 0x5C8 */ u8 pointLightCount;
     /* 0x5CC */ f32 unk5CC;

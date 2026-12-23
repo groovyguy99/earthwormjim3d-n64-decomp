@@ -68,6 +68,38 @@ typedef struct {
     /* 0x02 */ u8 pad2[0xE];
 } LevelAssetCamPath;  /* size 0x10 */
 
+/* What a switch does when it goes on. */
+typedef struct {
+    /* 0x00 */ s16 arg;  /* hundredths */
+    /* 0x02 */ u16 action : 7;
+    u16 runAtOnce : 1;
+    /* 0x03 */ char name[0x41];
+} LevelAssetAction;  /* size 0x44 */
+
+/* A lit area in grid units. The list ends with maxX 0. */
+typedef struct LevelAssetLightBox {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 minX;
+    /* 0x03 */ u8 minZ;
+    /* 0x04 */ u8 maxX;
+    /* 0x05 */ u8 maxZ;
+} LevelAssetLightBox;  /* size 0x06 */
+
+typedef struct {
+    /* 0x00 */ u8 on;
+    /* 0x01 */ u8 color[3];
+    /* 0x04 */ u8 dir[3];
+} LevelAssetLight;  /* size 0x07 */
+
+/* One wall edge of an object's own mesh. Each list ends with v0 and v1 both 0. */
+typedef struct {
+    /* 0x00 */ s16 v0;
+    /* 0x02 */ s16 v1;
+    /* 0x04 */ s16 nx;
+    /* 0x06 */ s16 nz;
+} LevelAssetEdge;  /* size 0x08 */
+
 /* One row per level. The table in the ROM holds offsets into the level data;
    level_dma_load turns them into pointers for the level it loads. */
 typedef struct {
@@ -80,12 +112,12 @@ typedef struct {
     /* 0x18 */ void *unk18;
     /* 0x1C */ LevelAssetSwitch *switches;
     /* 0x20 */ u16 *switchInputs;
-    /* 0x24 */ u8 *actions;  /* 0x44 bytes each: s16 argument in hundredths, 7-bit action, run-at-once bit, name */
+    /* 0x24 */ LevelAssetAction *actions;
     /* 0x28 */ LevelAssetTexAnim *texAnims;
     /* 0x2C */ u32 *touchTriggers;  /* ends with 0xFFF00000 */
-    /* 0x30 */ u8 *lightBoxes;  /* 6 bytes each */
+    /* 0x30 */ LevelAssetLightBox *lightBoxes;
     /* 0x34 */ u32 *scripts;  /* two words each, ends with 0xFFF00000 */
-    /* 0x38 */ u8 *lights;  /* 7 bytes each: on, r, g, b, direction x, y, z */
+    /* 0x38 */ LevelAssetLight *lights;  /* 8 rows */
     /* 0x3C */ u8 fogColor[4];
     /* 0x40 */ void *unk40;
     /* 0x44 */ u8 nameId[4];
@@ -96,7 +128,7 @@ typedef struct {
     /* 0x58 */ u8 *propIds;  /* index into props, 0xFF for none */
     /* 0x5C */ u8 *props;  /* 8 bytes each */
     /* 0x60 */ LevelAssetEnemy *enemies;
-    /* 0x64 */ u8 *meshes;  /* 8 bytes each */
+    /* 0x64 */ LevelAssetEdge *meshes;
 } LevelAssets;  /* size 0x68 */
 
 extern LevelAssets gLevelAssetTable[];

@@ -376,24 +376,12 @@ void vtx_transform(ScpVtx *v, f32 m[4][4]) {
     v->n[2] = c.b;
 }
 
-typedef struct {
-    u8 c[4];
-    u8 p4[4];
-    s8 dir[3];
-    u8 pB[5];
-} PfuDl;
-typedef struct {
-    u8 p0[0x4BC];
-    u8 n;
-    u8 p4BD[3];
-    PfuDl dl[8];
-} PfuW;
 #define PFU_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
+void vtx_apply_lights(ModelNormalVtx *v, f32 *m, LevelState *w)
 {
   f32 pos[3];
   s8 nrm[3];
@@ -403,7 +391,6 @@ void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
   s32 c[3];
   s32 i;
   s32 n;
-  PfuDl *dl;
   f32 dot;
   s32 sx;
   s32 sy;
@@ -459,15 +446,15 @@ void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
     c[1] = 0;
     c[2] = 0;
   }
-  c[0] += w[0x4C0];
-  c[1] += w[0x4C1];
-  c[2] += w[0x4C2];
-  n = w[0x4BC];
+  c[0] += w->levelLights[0].color[0];
+  c[1] += w->levelLights[0].color[1];
+  c[2] += w->levelLights[0].color[2];
+  n = w->lightCount;
   for (i = 1; i < n; i++)
   {
-    sx = ((PfuW *) w)->dl[i].dir[0];
-    sy = ((PfuW *) w)->dl[i].dir[1];
-    sz = ((PfuW *) w)->dl[i].dir[2];
+    sx = w->levelLights[i].dir[0];
+    sy = w->levelLights[i].dir[1];
+    sz = w->levelLights[i].dir[2];
     d[0] = sx;
     d[1] = sy;
     d[2] = sz;
@@ -492,17 +479,17 @@ void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
     { register f32 dk asm("$f4"); dk = dt;
     if (dk > 0.0f)
     {
-      c[0] = c[0] + (((PfuW *) w)->dl[i].c[0] * dk);
-      c[1] = c[1] + (((PfuW *) w)->dl[i].c[1] * dk);
-      c[2] = c[2] + (((PfuW *) w)->dl[i].c[2] * dk);
+      c[0] = c[0] + (w->levelLights[i].color[0] * dk);
+      c[1] = c[1] + (w->levelLights[i].color[1] * dk);
+      c[2] = c[2] + (w->levelLights[i].color[2] * dk);
     } } }
   }
 
-  n = w[0x5C8];
+  n = w->pointLightCount;
   i = 0;
   if (i < n) { k127 = 127.0f; asm("":"=r"(k127):"0"(k127)); do
   {
-    { PointLight *bp = *(PointLight *volatile *)(w + 0x5DC); f32 a0_ = pos[0]; f32 a1_ = pos[1]; f32 a2_ = pos[2]; rad = bp[i].radius; lp[0] = a0_; lp[1] = a1_; lp[2] = a2_; }
+    { PointLight *bp = *(PointLight *volatile *)&w->pointLights; f32 a0_ = pos[0]; f32 a1_ = pos[1]; f32 a2_ = pos[2]; rad = bp[i].radius; lp[0] = a0_; lp[1] = a1_; lp[2] = a2_; }
     if (lp[0] != 0.0f)
     {
       u16 t_ = *((u16 *) (&lp[0]));
@@ -521,16 +508,16 @@ void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
       *((u16 *) (&lp[2])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
     }
     ;
-    dx = (*((PointLight **) (w + 0x5DC)))[i].pos[0] - lp[0];
-    dy = (*((PointLight **) (w + 0x5DC)))[i].pos[1] - lp[1];
-    dz = (*((PointLight **) (w + 0x5DC)))[i].pos[2] - lp[2];
+    dx = w->pointLights[i].pos[0] - lp[0];
+    dy = w->pointLights[i].pos[1] - lp[1];
+    dz = w->pointLights[i].pos[2] - lp[2];
     t2 = ((dx * dx) + (dy * dy)) + (dz * dz);
     t = __builtin_sqrtf(t2);
     t2 = 0.0f;
     if (t < rad)
     {
       t = (rad - t) / rad;
-      if ((*((PointLight **) (w + 0x5DC)))[i].squared > 0.0f)
+      if (w->pointLights[i].squared > 0.0f)
       {
         t2 = t * t;
       }
@@ -544,13 +531,13 @@ void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
       ln[2] = d[2];
       dot = ((s16) (((ln[0] * nrm[0]) + (ln[1] * nrm[1])) + (ln[2] * nrm[2]))) / 16384.0f;
       { register f32 o asm("$f0"); o = 1.0f; if (o < dot) dot = o; else { o = -1.0f; asm("":"=f"(o):"0"(o)); if (dot < o) dot = o; } }
-      { register f32 kk asm("$f4"); register PointLight *p0 asm("$3"); { register f32 x4 asm("$f4"); register f32 x2 asm("$f2"); register f32 x0 asm("$f0"); { register s32 bb asm("$2"); bb = *(s32 *)(w + 0x5DC); p0 = (PointLight *)(i * 36 + bb); asm("":"=r"(p0):"0"(p0)); } x4 = p0->linear; x4 = x4 * t; x2 = p0->squared; x0 = p0->constant; x2 = x2 * t2; x0 = x0 + x4; x0 = x0 + x2; kk = x0 * dot; }
+      { register f32 kk asm("$f4"); register PointLight *p0 asm("$3"); { register f32 x4 asm("$f4"); register f32 x2 asm("$f2"); register f32 x0 asm("$f0"); { register s32 bb asm("$2"); bb = (s32)w->pointLights; p0 = (PointLight *)(i * 36 + bb); asm("":"=r"(p0):"0"(p0)); } x4 = p0->linear; x4 = x4 * t; x2 = p0->squared; x0 = p0->constant; x2 = x2 * t2; x0 = x0 + x4; x0 = x0 + x2; kk = x0 * dot; }
       if (kk > 0.0f)
       {
         kk *= (s16)p0->brightness / 255.0f;
         { register f32 q asm("$f0"); register PointLight *p asm("$4"); register s32 cc asm("$3"); q = p0->r * kk;
-        p = *(PointLight *volatile *)(w + 0x5DC); cc = c[0]; p = (PointLight *)(i * 36 + (s32)p); cc = cc + (s32)q; c[0] = cc; q = p->g * kk;
-        p = *(PointLight **)(w + 0x5DC); cc = c[1]; p = (PointLight *)(i * 36 + (s32)p); cc = cc + (s32)q; c[1] = cc; q = p->b * kk;
+        p = *(PointLight *volatile *)&w->pointLights; cc = c[0]; p = (PointLight *)(i * 36 + (s32)p); cc = cc + (s32)q; c[0] = cc; q = p->g * kk;
+        p = w->pointLights; cc = c[1]; p = (PointLight *)(i * 36 + (s32)p); cc = cc + (s32)q; c[1] = cc; q = p->b * kk;
         c[2] = c[2] + (s32) q; }
       } }
     }
@@ -633,14 +620,14 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
         c[1] = 0;
         c[2] = 0;
     }
-    c[0] += lv->ambientR;
-    c[1] += lv->ambientG;
-    c[2] += lv->ambientB;
+    c[0] += lv->levelLights[0].color[0];
+    c[1] += lv->levelLights[0].color[1];
+    c[2] += lv->levelLights[0].color[2];
     n = lv->lightCount;
     for (i = 1; i < n; i++) {
-        c[0] = c[0] + ((u8 *)lv)[0x4C0 + i * 16] * 0.1f;
-        c[1] = c[1] + ((u8 *)lv)[0x4C1 + i * 16] * 0.1f;
-        c[2] = c[2] + ((u8 *)lv)[0x4C2 + i * 16] * 0.1f;
+        c[0] = c[0] + lv->levelLights[i].color[0] * 0.1f;
+        c[1] = c[1] + lv->levelLights[i].color[1] * 0.1f;
+        c[2] = c[2] + lv->levelLights[i].color[2] * 0.1f;
     }
     n = lv->pointLightCount;
     i = 0;
@@ -1542,17 +1529,17 @@ s32 lights_update(RuArg arg, Player *pl, LevelState *lv) {
     }
     *(RuV *)pos = *(RuV *)&pl->mtx[3][0];
     pos[1] += 5.0f;
-    ((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)(0, lv->ambientR, lv->ambientG, lv->ambientB, NULL);
+    ((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)(0, lv->levelLights[0].color[0], lv->levelLights[0].color[1], lv->levelLights[0].color[2], NULL);
     i = 1;
     if (i < lv->lightCount) {
         do {
             u8 a, b, c2;
-            dir[0] = -(s8)((u8 *)lv)[i * 16 + 0x4C8];
-            dir[1] = -(s8)((u8 *)lv)[i * 16 + 0x4C9];
-            dir[2] = -(s8)((u8 *)lv)[i * 16 + 0x4CA];
-            a = ((u8 *)lv)[i * 16 + 0x4C0];
-            b = ((u8 *)lv)[i * 16 + 0x4C1];
-            c2 = ((u8 *)lv)[i * 16 + 0x4C2];
+            dir[0] = -lv->levelLights[i].dir[0];
+            dir[1] = -lv->levelLights[i].dir[1];
+            dir[2] = -lv->levelLights[i].dir[2];
+            a = lv->levelLights[i].color[0];
+            b = lv->levelLights[i].color[1];
+            c2 = lv->levelLights[i].color[2];
             { u32 rr = (u8)((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)((u8)n, a, b, c2, dir); n += (rr != 0); }
             i++;
         } while (i < lv->lightCount);
@@ -1785,18 +1772,18 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     s32 pad[2];
 
 #define LMM (*(u8 * *)&obj->drawMtx)
-    { u32 z; z = (*(u32 *)(LMM + 0x38) >> 16) > 0xFFF3;  hm = 0xFFFF0000; if (z) {
-        *(u32 *)(LMM + 0x38) &= 0xFFFF;
-        *(s32 *)(LMM + 0x18) += 0x10000;
+    { u32 z; z = (((u32 *)obj->drawMtx)[14] >> 16) > 0xFFF3;  hm = 0xFFFF0000; if (z) {
+        ((u32 *)obj->drawMtx)[14] &= 0xFFFF;
+        ((s32 *)obj->drawMtx)[6] += 0x10000;
     } }
     asm(""::"r"(hm),"r"(hm),"r"(hm),"r"(hm));
-    if ((*(u32 *)(LMM + 0x38) & 0xFFFF) > 0xFFF3) {
-        *(u32 *)(LMM + 0x38) &= hm;
-        *(s32 *)(LMM + 0x18) += 1;
+    if ((((u32 *)obj->drawMtx)[14] & 0xFFFF) > 0xFFF3) {
+        ((u32 *)obj->drawMtx)[14] &= hm;
+        ((s32 *)obj->drawMtx)[6] += 1;
     }
-    if (((*(u32 *)(LMM + 0x3C) & hm) >> 16) > 0xFFF3) {
-        *(u32 *)(LMM + 0x3C) &= 0xFFFF;
-        *(s32 *)(LMM + 0x1C) += 0x10000;
+    if (((((u32 *)obj->drawMtx)[15] & hm) >> 16) > 0xFFF3) {
+        ((u32 *)obj->drawMtx)[15] &= 0xFFFF;
+        ((s32 *)obj->drawMtx)[7] += 0x10000;
     }
     g = obj->model;
     for (i = 0; i < (g->numVerts & 0x3FF); i++) {
@@ -1833,8 +1820,8 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
         len = 1.0f;
     }
     obj->scale = len;
-    if (*(u8 * *)&obj->mover != NULL) {
-        mtx_mul_vec3(p, (u8 *)obj + 0x70, *(u8 * *)&obj->mover + 0xBC);
+    if (obj->mover != NULL) {
+        mtx_mul_vec3(p, (u8 *)obj + 0x70, &obj->mover->pivot);
     } else {
         p[0] = obj->mtx[3][0];
         p[1] = obj->mtx[3][1];
@@ -1849,14 +1836,14 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
         dz = fabs(SCALAR(obj->worldMaxZ) - p[2]);
     }
     obj->radiusXZ = __builtin_fsqrt(d1 * d1 + dz * dz); }
-    if (*(u8 * *)&obj->mover != NULL) {
+    if (obj->mover != NULL) {
         { u8 *q = *(u8 * *)&obj->mover; n = q[0xCD]; asm("":"=r"(n):"0"(n)); any = 0; for (i = 0; i < n; i++) { asm("":"=r"(par):"0"(q)); 
             if (*(f32 *)(*(u8 **)(par + 0x98) + i * 0x38 + 0x14) != 0.0f) {
                 any = 1;
                 i = par[0xCD];
             }
         } }
-        if (*(u8 * *)&obj->mover != NULL) if (any) {
+        if (obj->mover != NULL) if (any) {
             dx = LMB_MAX(fabs(p[0] - SCALAR(obj->worldMinX)), fabs(p[0] - SCALAR(obj->worldMaxX)));
             dy = LMB_MAX(fabs(p[1] - SCALAR(obj->worldMinY)), fabs(p[1] - SCALAR(obj->worldMaxY)));
             dz = LMB_MAX(fabs(p[2] - SCALAR(obj->worldMinZ)), fabs(p[2] - SCALAR(obj->worldMaxZ)));
@@ -1874,12 +1861,12 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
             SCALAR(obj->worldMaxY) = p[1] + r;
         }
     }
-    LMBS(0xBC) = SCALAR(obj->worldMinX) - p[0];
-    LMBS(0xBE) = SCALAR(obj->worldMinY) - p[1];
-    LMBS(0xC0) = SCALAR(obj->worldMinZ) - p[2];
-    LMBS(0xC2) = SCALAR(obj->worldMaxX) - p[0];
-    LMBS(0xC4) = SCALAR(obj->worldMaxY) - p[1];
-    LMBS(0xC6) = SCALAR(obj->worldMaxZ) - p[2];
+    obj->localMinX = SCALAR(obj->worldMinX) - p[0];
+    obj->localMinY = SCALAR(obj->worldMinY) - p[1];
+    obj->localMinZ = SCALAR(obj->worldMinZ) - p[2];
+    obj->localMaxX = SCALAR(obj->worldMaxX) - p[0];
+    obj->localMaxY = SCALAR(obj->worldMaxY) - p[1];
+    obj->localMaxZ = SCALAR(obj->worldMaxZ) - p[2];
 }
 
 #define LGI_EXP(f) if ((f) != 0.0f) { u16 *h = (u16 *)&(f); u16 v = *h; u16 e = (v & 0xFF80) + (3 << 7); *h = e | (v & 0x7F); }
@@ -2040,27 +2027,27 @@ void level_load_lights(LevelState *lv, s32 level) {
     s32 k = 0;
 
     for (i = 0; i < 8; i++) {
-        u8 *e = (u8 *)(i * 7 + (s32)gLevelAssetTable[level].lights);
-        if (e[0] != 0 || i == 0) {
-            if (e[0] != 0) {
-                ((u8 *)lv + k * 16)[0x4C0] = gLevelAssetTable[level].lights[i * 7 + 1];
-                ((u8 *)lv + k * 16)[0x4C1] = gLevelAssetTable[level].lights[i * 7 + 2];
-                ((u8 *)lv + k * 16)[0x4C2] = gLevelAssetTable[level].lights[i * 7 + 3];
-                ((u8 *)lv + k * 16)[0x4C4] = gLevelAssetTable[level].lights[i * 7 + 1];
-                ((u8 *)lv + k * 16)[0x4C5] = gLevelAssetTable[level].lights[i * 7 + 2];
-                ((u8 *)lv + k * 16)[0x4C6] = gLevelAssetTable[level].lights[i * 7 + 3];
+        LevelAssetLight *e = (LevelAssetLight *)(i * sizeof(LevelAssetLight) + (s32)gLevelAssetTable[level].lights);
+        if (e->on != 0 || i == 0) {
+            if (e->on != 0) {
+                lv->levelLights[k].color[0] = gLevelAssetTable[level].lights[i].color[0];
+                lv->levelLights[k].color[1] = gLevelAssetTable[level].lights[i].color[1];
+                lv->levelLights[k].color[2] = gLevelAssetTable[level].lights[i].color[2];
+                lv->levelLights[k].colorCopy[0] = gLevelAssetTable[level].lights[i].color[0];
+                lv->levelLights[k].colorCopy[1] = gLevelAssetTable[level].lights[i].color[1];
+                lv->levelLights[k].colorCopy[2] = gLevelAssetTable[level].lights[i].color[2];
             } else {
-                ((u8 *)lv + k * 16)[0x4C0] = 0;
-                ((u8 *)lv + k * 16)[0x4C1] = 0;
-                ((u8 *)lv + k * 16)[0x4C2] = 0;
-                ((u8 *)lv + k * 16)[0x4C4] = 0;
-                ((u8 *)lv + k * 16)[0x4C5] = 0;
-                ((u8 *)lv + k * 16)[0x4C6] = 0;
+                lv->levelLights[k].color[0] = 0;
+                lv->levelLights[k].color[1] = 0;
+                lv->levelLights[k].color[2] = 0;
+                lv->levelLights[k].colorCopy[0] = 0;
+                lv->levelLights[k].colorCopy[1] = 0;
+                lv->levelLights[k].colorCopy[2] = 0;
             }
-            ((u8 *)lv + k * 16)[0x4C8] = -gLevelAssetTable[level].lights[i * 7 + 4];
-            ((u8 *)lv + k * 16)[0x4C9] = -gLevelAssetTable[level].lights[i * 7 + 5];
+            lv->levelLights[k].dir[0] = -gLevelAssetTable[level].lights[i].dir[0];
+            lv->levelLights[k].dir[1] = -gLevelAssetTable[level].lights[i].dir[1];
             n++;
-            ((u8 *)lv + k * 16)[0x4CA] = -gLevelAssetTable[level].lights[i * 7 + 6];
+            lv->levelLights[k].dir[2] = -gLevelAssetTable[level].lights[i].dir[2];
             k++;
         }
     }
@@ -2163,54 +2150,28 @@ void level_load_textures(LevelState *r, s32 lvl) {
     }
 }
 
-typedef struct {
-    s16 a;
-    s16 b;
-    s16 c;
-    s16 d;
-} LmaIn;
-typedef struct {
-    u16 c;
-    u16 d;
-    u16 a;
-    u16 b;
-} LmaOut;
-typedef struct {
-    s32 n0;
-    s32 n1;
-    u8 p8[8];
-    LmaOut *e;
-} LmaMesh;
-typedef struct {
-    u8 p0[0x1C];
-    LmaMesh *mesh;
-} LmaLvl;
-typedef struct {
-    u8 p0[8];
-    LmaLvl *lvl;
-} LmaCtx;
-u16 level_mesh_alloc(LmaCtx *ctx, LmaIn *in) {
+u16 level_mesh_alloc(LevelObj *o, LevelAssetEdge *in) {
     u16 n = 0;
     u16 i;
 
-    if (ctx->lvl->mesh != NULL) {
+    if (o->model->wallOutline != NULL) {
         return 0;
     }
-    ctx->lvl->mesh = heap_reserve(0x14);
-    while (in[n].a != 0 || in[n].b != 0) {
+    o->model->wallOutline = heap_reserve(0x14);
+    while (in[n].v0 != 0 || in[n].v1 != 0) {
         n++;
     }
     {
-        LmaMesh *m = ctx->lvl->mesh;
-        m->n1 = n;
-        m->n0 = n;
+        ModelOutline *m = o->model->wallOutline;
+        m->count2 = n;
+        m->count = n;
     }
-    ctx->lvl->mesh->e = heap_reserve(n * 8);
+    o->model->wallOutline->edges = heap_reserve(n * 8);
     for (i = 0; i < n; i++) {
-        ctx->lvl->mesh->e[i].a = in[i].a;
-        ctx->lvl->mesh->e[i].b = in[i].b;
-        ctx->lvl->mesh->e[i].c = in[i].c;
-        ctx->lvl->mesh->e[i].d = in[i].d;
+        o->model->wallOutline->edges[i].v0 = in[i].v0;
+        o->model->wallOutline->edges[i].v1 = in[i].v1;
+        o->model->wallOutline->edges[i].nx = in[i].nx;
+        o->model->wallOutline->edges[i].nz = in[i].nz;
     }
     return n + 1;
 }
@@ -2306,7 +2267,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
                 }
                 d = e->props;
                 if (d->type == 0 && d->kind == 3) {
-                    *(s32 *)((u8 *)lv + 0x4B4) |= 0x8000;
+                    lv->flag8000 = 1;
                 }
                 if (e->props->flags & 4) {
                     e->flags &= 0xFFFB;
@@ -2334,7 +2295,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
                     if ((t == 0x1A | t == 0x1E) || t == 0x25) {
                         lv->marblesTotal++;
                     } else if (t == 0x17) {
-                        *(s32 *)((u8 *)lv + 0x4B4) |= 0x8000;
+                        lv->flag8000 = 1;
                     } else if (t == 0x21) {
                         lv->itemsTotal++;
                     }
@@ -2392,7 +2353,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
                     }
                 }
                 if (e->flagsCC & 1) {
-                    nalloc += level_mesh_alloc((void *)e, (void *)gLevelAssetTable[id].meshes + nalloc * 8);
+                    nalloc += level_mesh_alloc(e, &gLevelAssetTable[id].meshes[nalloc]);
                 } else {
                     shadow_volume_build(e, (&gLevelAssetTable[id].objects[i])->model);
                 }
@@ -2776,7 +2737,7 @@ void level_load_script(LevelState *lv, s32 id) {
     u16 c;
     s32 cs;
     s32 nb;
-    u8 *b;
+    LevelAssetLightBox *b;
     LevelGridCell *cell;
 
     {
@@ -2822,11 +2783,11 @@ void level_load_script(LevelState *lv, s32 id) {
         }
         if (e->hasAction) {
             lv->triggers.actions[i] = heap_reserve(0x10);
-            lv->triggers.actions[i]->action = *(u16 *)(gLevelAssetTable[id].actions + nstr * 0x44 + 2) >> 9;
-            lv->triggers.actions[i]->arg = (f32) * (s16 *)(gLevelAssetTable[id].actions + nstr * 0x44) / 100.0f;
-            lv->triggers.actions[i]->runAtOnce = (*(u16 *)(gLevelAssetTable[id].actions + nstr * 0x44 + 2) >> 8) & 1;
-            lv->triggers.actions[i]->name = heap_reserve(strlen((s32)(gLevelAssetTable[id].actions + nstr * 0x44 + 3)) + 1);
-            strcpy((s32)lv->triggers.actions[i]->name, (s32)(gLevelAssetTable[id].actions + nstr * 0x44 + 3));
+            lv->triggers.actions[i]->action = gLevelAssetTable[id].actions[nstr].action;
+            lv->triggers.actions[i]->arg = (f32)gLevelAssetTable[id].actions[nstr].arg / 100.0f;
+            lv->triggers.actions[i]->runAtOnce = gLevelAssetTable[id].actions[nstr].runAtOnce;
+            lv->triggers.actions[i]->name = heap_reserve(strlen((s32)gLevelAssetTable[id].actions[nstr].name) + 1);
+            strcpy((s32)lv->triggers.actions[i]->name, (s32)gLevelAssetTable[id].actions[nstr].name);
             nstr++;
         } else {
             lv->triggers.actions[i] = NULL;
@@ -2873,22 +2834,22 @@ void level_load_script(LevelState *lv, s32 id) {
         for (r = 0; r < lv->gridHeight; r++) {
             for (c = 0; c < lv->gridWidth; c++) {
                 nb = 0;
-                for (j = 0; gLevelAssetTable[id].lightBoxes[j * 6 + 4] != 0; j++) {
-                    b = &gLevelAssetTable[id].lightBoxes[j * 6];
-                    if (b[2] < (c + 1) * cs && c * cs < b[4] && b[3] < (r + 1) * cs) {
-                        nb += r * cs < b[5];
+                for (j = 0; gLevelAssetTable[id].lightBoxes[j].maxX != 0; j++) {
+                    b = &gLevelAssetTable[id].lightBoxes[j];
+                    if (b->minX < (c + 1) * cs && c * cs < b->maxX && b->minZ < (r + 1) * cs) {
+                        nb += r * cs < b->maxZ;
                     }
                 }
-                cell = (LevelGridCell *)(((u8 *)lv->grid) + (c + r * lv->gridWidth) * 0x18);
+                cell = &lv->grid[c + r * lv->gridWidth];
                 if (nb != 0) {
-                    *(u8 ***)(((u8 *)cell) + 0xC) = heap_reserve(nb * 4);
+                    cell->lightBoxes = heap_reserve(nb * 4);
                 }
-                *(s16 *)(((u8 *)cell) + 0x10) = nb;
+                cell->lightBoxCount = nb;
                 nb = 0;
-                for (j = 0; gLevelAssetTable[id].lightBoxes[j * 6 + 4] != 0; j++) {
-                    b = &gLevelAssetTable[id].lightBoxes[j * 6];
-                    if (b[2] < (c + 1) * cs && c * cs < b[4] && b[3] < (r + 1) * cs && r * cs < b[5]) {
-                        (*(u8 ***)(((u8 *)cell) + 0xC))[nb++] = b;
+                for (j = 0; gLevelAssetTable[id].lightBoxes[j].maxX != 0; j++) {
+                    b = &gLevelAssetTable[id].lightBoxes[j];
+                    if (b->minX < (c + 1) * cs && c * cs < b->maxX && b->minZ < (r + 1) * cs && r * cs < b->maxZ) {
+                        cell->lightBoxes[nb++] = b;
                     }
                 }
             }
@@ -2907,7 +2868,7 @@ void level_load_all(s32 id, LevelState *lv) {
     upd = 0;
     *(s32 *)&lv->enemies = 0;
     (*(s32 *)&lv->animSets) = 0;
-    *(s32 *)((u8 *)lv + 0x4B4) |= 0x4000;
+    lv->firstFrame = 1;
     level_load_lights(lv, id);
     n = level_load_models(lv, id);
     lv->objs = heap_reserve(n * 0xD0);
