@@ -4,6 +4,9 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 
@@ -181,8 +184,6 @@ extern s16 gDeathTimer;
 extern s8 gDeathFlag;
 extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
-extern f32 gWeaponDisplayScale;
-extern s32 gWeaponDisplayTimer;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
@@ -783,8 +784,8 @@ s32 player_add_health(Player *p, s16 amt) {
     }
     if (amt < 0 || (amt > 0 && p->health != 100)) {
         if (p->mode != 2) {
-            hud_show_element(3, 1, 0);
-            hud_show_element(4, 1, 0);
+            hud_show_element(HUD_HEALTH_ICON, 1, 0);
+            hud_show_element(HUD_LIVES, 1, 0);
         }
     }
     if (p->hurtTimer != 0 && amt < 0) {
@@ -2023,8 +2024,8 @@ void player_cycle_weapon(Player *p) {
         p->aimPhase = p->aimCanFire ? 2 : 4;
     }
     if (gPlayer->prevWeapon != gPlayer->curWeapon) {
-        gWeaponDisplayTimer = 0;
-        gWeaponDisplayScale = 1.0f;
+        gHudState.elements[HUD_PREV_WEAPON].slide = 0;
+        gHudState.elements[HUD_WEAPON].slide = 1.0f;
     }
 }
 
@@ -2062,8 +2063,8 @@ void player_switch_empty_weapon(Player *p) {
         p->aimPhase = p->aimCanFire ? 2 : 4;
     }
     if (gPlayer->prevWeapon != gPlayer->curWeapon) {
-        gWeaponDisplayTimer = 0;
-        gWeaponDisplayScale = 1.0f;
+        gHudState.elements[HUD_PREV_WEAPON].slide = 0;
+        gHudState.elements[HUD_WEAPON].slide = 1.0f;
     }
 }
 

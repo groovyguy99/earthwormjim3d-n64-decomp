@@ -5,6 +5,9 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 #include "controller.h"
@@ -1254,7 +1257,7 @@ void bossfight_update(Player *pl, ControllerState *in) {
     }
     if (alive == 0) {
         s32 id;
-        hud_show_element(0xB, 1, 0);
+        hud_show_element(HUD_BOSS, 1, 0);
         id = sfx_get_obj_handle(gPlayer, 0xD7);
         if (id >= 0) {
             MusHandleSetFreqOffset(id, in->stickY * 4.0f);
@@ -1268,8 +1271,8 @@ void bossfight_update(Player *pl, ControllerState *in) {
     } else {
         D_800A6E32 = 1;
     }
-    hud_show_element(5, 0, 1);
-    hud_show_element(8, 0, 1);
+    hud_show_element(HUD_AMMO, 0, 1);
+    hud_show_element(HUD_WEAPON, 0, 1);
     bossfight_build_player_mtx((f32 *)pl, gPlayer->bossFight->racers);
     { f32 t = gPlayer->bossFight->racers[0].pos.x; asm(""::"f"(t),"r"(pp)); pp = pl; asm("":"=r"(pp):"0"(pp));pp->mtx[3][0] = t; }
     pp->mtx[3][2] = gPlayer->bossFight->racers[0].pos.z;

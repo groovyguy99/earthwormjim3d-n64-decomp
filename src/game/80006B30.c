@@ -2,6 +2,9 @@
 #include "level.h"
 #include "player.h"
 #include "timer.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 
@@ -17,7 +20,6 @@ M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* exter
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 extern s32 gTimerMode;
 extern M2C_UNK gSfxPlayer;
-extern u8 gHudTimerFlags;
 
 #define TD ((void (*)(s32, f32, f32, s16, s32, char *))text_draw)
 void timer_draw(a, x, y) s32 a;
@@ -125,7 +127,7 @@ void timer_update(void) {
         return;
     }
     {
-        u8 *f = &gHudTimerFlags;
+        u8 *f = &gHudState.elements[HUD_TIMER].flags;
         *f |= 1;
     }
     id = t->watchSwitch;

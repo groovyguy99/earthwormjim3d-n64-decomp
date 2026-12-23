@@ -10,6 +10,9 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
@@ -238,7 +241,6 @@ extern s16 gNextLevelEntry;
 extern void *gBackdropCurrent;
 extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
-extern s16 gHudMessageId;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
@@ -5757,25 +5759,25 @@ void enemy_ai_11(Enemy *o, Enemy11Params *d) {
     ((void (*)(void *))char_move)(e);
     idx = -1;
     if (o->state == 4 && (o->unkB2 & 1)) {
-        gHudMessageId = 0;
+        gHudState.messageId = 0;
     } else {
         switch (gEnemy11HintStep) {
         case 1:
-            gHudMessageId = 0x2455;
+            gHudState.messageId = 0x2455;
             break;
         case 2:
-            gHudMessageId = 0x2457;
+            gHudState.messageId = 0x2457;
             break;
         case 3:
-            gHudMessageId = 0x2459;
+            gHudState.messageId = 0x2459;
             break;
         case 4:
-            gHudMessageId = 0x245B;
+            gHudState.messageId = 0x245B;
             break;
         }
     }
     if (gEnemy11HintStep != 0) {
-        hud_show_element(7, 1, 0);
+        hud_show_element(HUD_MESSAGE, 1, 0);
     }
     if ((u8)ai_move_step((f32 *)e, 1) && o->state != 11) {
         return;

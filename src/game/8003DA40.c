@@ -5,6 +5,9 @@
 #include "level.h"
 #include "player.h"
 #include "frontend_model.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 
@@ -1053,7 +1056,6 @@ char *strcat(char *, const char *);
 extern s16 gLanguage;
 extern char *gTextMarbleRecord[];
 extern char *gTextIqLevel[];
-extern u8 gHudState[];
 void menu_give_marbles(void) {
     char buf[0x100];
     LevelState *g;
@@ -1067,7 +1069,7 @@ void menu_give_marbles(void) {
         save_set(2, gCurLevel->id, gCurLevel->marbles);
         if (gCurLevel->marblesSaved == 0) {
             if (gCurLevel->marbles != 1) {
-                hud_banner_set(gHudState, gTextMarbleRecord[gLanguage], 40, 160, 100);
+                hud_banner_set(&gHudState, gTextMarbleRecord[gLanguage], 40, 160, 100);
             }
             gCurLevel->marblesSaved = 1;
         }
@@ -1076,9 +1078,9 @@ void menu_give_marbles(void) {
         buf[0] = 0;
         strcat(buf, gTextIqLevel[gLanguage]);
         strcat(buf, save_get_rank_text());
-        hud_banner_set(gHudState, buf, 60, 320, 150);
+        hud_banner_set(&gHudState, buf, 60, 320, 150);
     }
-    hud_show_element(0, 1, 0);
+    hud_show_element(HUD_MARBLES, 1, 0);
 }
 
 void menu_disable_debug(void) {
@@ -1111,7 +1113,7 @@ inline void menu_set_checkpoint(void) {
     gCheckpointZ = SCALAR(pl->mtx[3][2]);
     gCheckpointSet = 1;
     gMenuActive = 0;
-    ((void (*)(void *, const char *, s32, s32, s32))hud_banner_set)(gHudState, "checkpoint", 60, 320, 150);
+    ((void (*)(void *, const char *, s32, s32, s32))hud_banner_set)(&gHudState, "checkpoint", 60, 320, 150);
 }
 
 extern u16 gCurLevelId;

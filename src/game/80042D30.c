@@ -4,6 +4,7 @@
 #include "enemy.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
 
 #include "m2c_macros.h"
 
@@ -11,18 +12,6 @@ f32 sqrtf(f32); /* extern */
 
 s16 *heap_reserve(s32);
 void hud_draw_text_shadowed(Gfx **, f32, f32, s32, s32, s8 *, ...);
-typedef struct {
-    f32 a;
-    f32 b;
-    s16 c;
-    s16 d;
-    u8 e;
-    u8 pad[3];
-} HudLerpE;
-typedef struct {
-    u8 pad[0x12B4];
-    HudLerpE e[12];
-} HudLerpS;
 s32 obj_dir_to_obj(void *, void *, f32 *);    /* extern */
 M2C_UNK timer_draw(void **, M2C_UNK, s16);    /* extern */
 s32 dialog_is_prompt(f32 *);                  /* extern */
@@ -76,8 +65,8 @@ void obj_set_particle_tex(void *arg0, u16 arg1);                                
 void hud_draw_icon(Gfx **, s32, s32, u16, u8);
 void hud_draw_sprite(Gfx **, s32, s32, s32, f32, s32);
 void hud_draw_weapon_icon(void **arg1, u16 arg2, s16 arg3, s16);                            /* static */
-void hud_banner_clear(s8 *arg0);                                                     /* static */
-s32 hud_banner_draw(void **arg0, void *arg1); /* static */
+void hud_banner_clear(HudBanner *banner);                                                     /* static */
+s32 hud_banner_draw(void **arg0, HudBanner *o); /* static */
 void font_draw_glyph(Gfx **, u8, s32, s32, f32);
 
 void text_draw(Gfx **, f32, f32, s32, s32, s8 *, ...);
@@ -116,12 +105,7 @@ extern u8 gLevelExitKind;
 extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
 extern u8 gNoController;
-extern M2C_UNK gHudState;
-extern s8 gFrontendActive;
-extern s32 gFrontendState;
-extern s16 gFrontendTimer;
-extern s16 gHudElementSlots[][8];
-extern u8 gHudElements[][0x10];
+extern HudState gHudState;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegZ;
@@ -1357,10 +1341,10 @@ inline u16 hud_get_boss_icon(void) {
 }
 
 void hud_init(void) {
-    memset(&gHudState, 0, 0x1378);
-    gFrontendActive = 1;
-    gFrontendTimer = 0;
-    gFrontendState = 0;
+    memset(&gHudState, 0, sizeof(HudState));
+    gHudState.frontendActive = 1;
+    gHudState.frontend.timer = 0;
+    gHudState.frontend.state = 0;
     heap_toggle_lock(1);
 }
 
@@ -1368,44 +1352,44 @@ inline s32 hud_nop(void) {
     return 0;
 }
 
-inline void hud_lerp_init(HudLerpS *h) {
+inline void hud_lerp_init(HudState *h) {
     s16 new_var;
     s32 i;
-    for (i = 0; i < 12; i++) {
-        h->e[i].a = 1.0f;
-        h->e[i].b = 0.1f;
-        h->e[i].e = 0;
-        h->e[i].d = 0;
-        h->e[i].c = 0;
+    for (i = 0; i < HUD_ELEMENT_COUNT; i++) {
+        h->elements[i].slide = 1.0f;
+        h->elements[i].slideSpeed = 0.1f;
+        h->elements[i].flags = 0;
+        h->elements[i].holdTime = 0;
+        h->elements[i].timer = 0;
     }
 
-    h->e[0].d = 60;
-    h->e[4].d = 60;
-    new_var = (h->e[7].d = (h->e[2].d = 1));
-    h->e[3].d = 60;
-    h->e[8].e = (h->e[5].e = (h->e[11].d = (h->e[10].d = new_var)));
+    h->elements[HUD_MARBLES].holdTime = 60;
+    h->elements[HUD_LIVES].holdTime = 60;
+    new_var = (h->elements[HUD_MESSAGE].holdTime = (h->elements[HUD_DIALOG_PROMPT].holdTime = 1));
+    h->elements[HUD_HEALTH_ICON].holdTime = 60;
+    h->elements[HUD_WEAPON].flags = (h->elements[HUD_AMMO].flags = (h->elements[HUD_BOSS].holdTime = (h->elements[HUD_SUMMARY].holdTime = new_var)));
 }
 
 void hud_show_element(s32 i, u8 a, u8 b) {
     u8 f;
     if (b) {
-        f = gHudElements[i][0];
-        gHudElements[i][0] = f | 2;
+        f = gHudState.elements[i].flags;
+        gHudState.elements[i].flags = f | 2;
         if (a) {
-            gHudElements[i][0] = f | 6;
+            gHudState.elements[i].flags = f | 6;
         } else {
-            gHudElements[i][0] = (f | 2) & 0xFB;
+            gHudState.elements[i].flags = (f | 2) & 0xFB;
         }
     } else if (a) {
-        gHudElements[i][0] |= 1;
+        gHudState.elements[i].flags |= 1;
     } else {
-        gHudElements[i][0] &= 0xFE;
+        gHudState.elements[i].flags &= 0xFE;
     }
-    gHudElementSlots[i][0] = 0;
+    gHudState.elements[i].timer = 0;
 }
 
 s32 hud_element_is_visible(s32 i) {
-    u8 f = ((u8 *)&gHudElements)[i * 16];
+    u8 f = gHudState.elements[i].flags;
     s32 r;
 
     if (f & 2) {
@@ -1445,46 +1429,46 @@ inline void hud_draw_radar(void *g, u8 *w, f32 t) {
 #define HPL ((u8 *)gPlayer)
 #define HG ((u8 *)gCurLevel)
 #define HWC (*(u8 **)(w + 0x48C))
-void hud_draw(Gfx **g, HudLerpS *h, Player *w) {
+void hud_draw(Gfx **g, HudState *h, Player *w) {
     s32 i;
     f32 t;
     u8 show;
-    HudLerpE *e;
+    HudElement *e;
     s32 o;
     s32 k;
 
     for (i = 0; i < 0xC; i++) {
-        e = &h->e[i];
+        e = &h->elements[i];
         show = 0;
-        if (e->e & 2) {
-            show = (e->e >> 2) & 1;
-        } else if (e->e & 1) {
+        if (e->flags & 2) {
+            show = (e->flags >> 2) & 1;
+        } else if (e->flags & 1) {
             show = 1;
-            e->c++;
+            e->timer++;
         }
-        if (show && *(u16 *)&e->d != 0 && *(u16 *)&e->c >= *(u16 *)&e->d) {
-            e->e &= 0xFE;
+        if (show && *(u16 *)&e->holdTime != 0 && *(u16 *)&e->timer >= *(u16 *)&e->holdTime) {
+            e->flags &= 0xFE;
         }
-        e->e &= 0xFD;
+        e->flags &= 0xFD;
         if (show) {
-            if (e->a > 0.0f) {
-                e->a -= e->b;
-                if (e->a < 0.0f) {
-                    e->a = 0.0f;
+            if (e->slide > 0.0f) {
+                e->slide -= e->slideSpeed;
+                if (e->slide < 0.0f) {
+                    e->slide = 0.0f;
                 }
             }
         } else {
-            if (e->a < 1.0f) {
-                e->a += e->b;
-                if (e->a > 1.0f) {
-                    e->a = 1.0f;
+            if (e->slide < 1.0f) {
+                e->slide += e->slideSpeed;
+                if (e->slide > 1.0f) {
+                    e->slide = 1.0f;
                 }
             }
         }
-        if (e->a < 1.0f) {
-            t = e->a * e->a;
+        if (e->slide < 1.0f) {
+            t = e->slide * e->slide;
             switch (i) {
-                case 10: {
+                case HUD_SUMMARY: {
                     s32 y;
                     if (w->mode == 2) {
                         Gfx *p = *g;
@@ -1512,17 +1496,17 @@ void hud_draw(Gfx **g, HudLerpS *h, Player *w) {
                     text_draw(g, 0.63f, 1.0f, 0x80C8, (s32)((t * 40.0f + 215.0f) - 5.0f), "x%d", w->lives);
                     break;
                 }
-                case 0:
+                case HUD_MARBLES:
                     hud_draw_icon(g, 0xBE, (s32)(18.0f - t * 50.0f), 0x2888, 0xFF);
                     hud_draw_text_shadowed(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", gCurLevel->marbles,
                                    gCurLevel->marblesTotal);
                     break;
-                case 1:
+                case HUD_MARBLES_ALT:
                     hud_draw_icon(g, 0xBE, (s32)(18.0f - t * 50.0f), 0x2889, 0xFF);
                     hud_draw_text_shadowed(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", gCurLevel->marbles,
                                    gCurLevel->marblesTotal);
                     break;
-                case 11: {
+                case HUD_BOSS: {
                     if (gPlayer->characterSwapped != 0) {
                         hud_draw_icon(g, 0x8116, (s32)(25.0f - t * 60.0f), hud_get_health_icon(), 0xFF);
                     } else {
@@ -1551,35 +1535,35 @@ void hud_draw(Gfx **g, HudLerpS *h, Player *w) {
                     hud_draw_radar(g, w, t);
                     break;
                 }
-                case 2:
+                case HUD_DIALOG_PROMPT:
                     hud_draw_icon(g, 0x32, 0x2F, 0x2880, (u32)(255.0f - t * 255.0f));
                     break;
-                case 3:
+                case HUD_HEALTH_ICON:
                     hud_draw_icon(g, (s32)(22.0f - t * 80.0f), 0x16, hud_get_health_icon(), 0xFF);
                     break;
-                case 4:
+                case HUD_LIVES:
                     hud_draw_text_shadowed(g, 0.63f, 1.0f, 0x3C, (s32)(22.0f - t * 60.0f), "x%d", w->lives);
                     if (!(*(u32 *)&gPlayer->hurtTimer & 1)) {
                         hud_draw_text_shadowed(g, *(u32 *)&gPlayer->hurtTimer * 0.01f + 0.63f, 1.0f, 0x3C, (s32)(38.0f - t * 60.0f),
                                        "%d%%%%", w->health);
                     }
                     break;
-                case 5:
+                case HUD_AMMO:
                     hud_draw_text_shadowed(g, 0.63f, 1.0f, 0x47, (s32)(t * 40.0f + 197.0f), "x%d",
                                    (o = w->curWeapon * 0x18, *(s32 *)(((u8 *)(((u8 *)w) + o)) + 0x104)));
                     break;
-                case 6:
+                case HUD_TIMER:
                     timer_draw((void **)g, 0x9B, (s32)(20.0f - t * 30.0f));
                     break;
-                case 7:
-                    if (*(s16 *)((u8 *)h + 0x12B0) > 0) {
-                        hud_draw_icon(g, (s32)(t * 60.0f + 250.0f), 0xB4, *(s16 *)((u8 *)h + 0x12B0), 0xFF);
+                case HUD_MESSAGE:
+                    if (h->messageId > 0) {
+                        hud_draw_icon(g, (s32)(t * 60.0f + 250.0f), 0xB4, h->messageId, 0xFF);
                     }
                     break;
-                case 8:
+                case HUD_WEAPON:
                     hud_draw_weapon_icon((void **)g, *(u16 *)(HPL + 0x27E), (s32)(27.0f - t * 50.0f), 0xBE);
                     break;
-                case 9:
+                case HUD_PREV_WEAPON:
                     hud_draw_weapon_icon((void **)g, *(u16 *)(HPL + 0x282), 0x1B, (s32)(t * 50.0f + 190.0f));
                     break;
             }
@@ -1817,32 +1801,24 @@ inline s16 *heap_alloc_id_range(s32 arg0, s16 base, s32 n) {
     return buf;
 }
 
-typedef struct {
-    f32 a;
-    f32 b;
-    s16 d;
-    s16 e;
-    u8 c;
-    u8 pad[3];
-} HrE;
-s32 hud_reset(u8 *h) {
+s32 hud_reset(HudState *h) {
     s32 i;
-    for (i = 0; i < 12; i++) {
-        ((HrE *)(h + 0x12B4))[i].a = 1.0f;
-        ((HrE *)(h + 0x12B4))[i].b = 0.1f;
-        ((HrE *)(h + 0x12B4))[i].c = 0;
-        ((HrE *)(h + 0x12B4))[i].e = 0;
-        ((HrE *)(h + 0x12B4))[i].d = 0;
+    for (i = 0; i < HUD_ELEMENT_COUNT; i++) {
+        h->elements[i].slide = 1.0f;
+        h->elements[i].slideSpeed = 0.1f;
+        h->elements[i].flags = 0;
+        h->elements[i].holdTime = 0;
+        h->elements[i].timer = 0;
     }
 
-    ((HrE *)(h + 0x12B4))[0].e = 60;
-    ((HrE *)(h + 0x12B4))[4].e = 60;
-    ((HrE *)(h + 0x12B4))[3].e = 60;
-    ((HrE *)(h + 0x12B4))[5].c = (((HrE *)(h + 0x12B4))[2].e = 1);
-    ((HrE *)(h + 0x12B4))[8].c = 1;
-    ((HrE *)(h + 0x12B4))[7].e = 1;
-    ((HrE *)(h + 0x12B4))[10].e = 1;
-    ((HrE *)(h + 0x12B4))[11].e = 1;
+    h->elements[HUD_MARBLES].holdTime = 60;
+    h->elements[HUD_LIVES].holdTime = 60;
+    h->elements[HUD_HEALTH_ICON].holdTime = 60;
+    h->elements[HUD_AMMO].flags = (h->elements[HUD_DIALOG_PROMPT].holdTime = 1);
+    h->elements[HUD_WEAPON].flags = 1;
+    h->elements[HUD_MESSAGE].holdTime = 1;
+    h->elements[HUD_SUMMARY].holdTime = 1;
+    h->elements[HUD_BOSS].holdTime = 1;
     return 1;
 }
 
@@ -1889,10 +1865,8 @@ void hud_draw_weapon_icon(void **a0, u16 w, s16 x, s16 y) {
 typedef struct { u16 v; } HdaF;
 extern u16 hda_fade[] __asm__("gHudFadeAlpha");
 #define gHudFadeAlpha (hda_fade[0])
-typedef struct { s16 x; s16 y; u8 fl; u8 pad[11]; } HdaEl;
-extern HdaEl hda_el[] __asm__("gHudElementSlots");
-#define HEL(i) hda_el[i].x
-#define HFL(i) hda_el[i].fl
+#define HEL(i) gHudState.elements[i].timer
+#define HFL(i) gHudState.elements[i].flags
 #define HRESET(i)                                                                                                      \
     HEL(i) = 0;                                                                                                        \
     HFL(i) = (HFL(i) | 2) & 0xFB
@@ -1909,7 +1883,7 @@ extern HdaEl hda_el[] __asm__("gHudElementSlots");
         g_->words.w0 = (a);                                                                                            \
         g_->words.w1 = (b);                                                                                            \
     }
-u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
+u8 hud_draw_all(Gfx **gp, HudState *st, Player *pl) {
     Gfx *g;
     u8 *m;
     HdaF *p;
@@ -1956,49 +1930,49 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
         } else {
             menu_draw_text(gp, m, &gControllerState);
         }
-        HEL(11) = 0;
-        HEL(2) = 0;
-        HEL(5) = 0;
-        HEL(8) = 0;
-        HEL(4) = 0;
-        HEL(3) = 0;
-        HEL(0) = 0;
-        HFL(11) = (HFL(11) | 2) & 0xFB;
-        HFL(2) = (HFL(2) | 2) & 0xFB;
-        HFL(5) = (HFL(5) | 2) & 0xFB;
-        HFL(8) = (HFL(8) | 2) & 0xFB;
-        HFL(4) = (HFL(4) | 2) & 0xFB;
-        HFL(3) = (HFL(3) | 2) & 0xFB;
-        HFL(0) = (HFL(0) | 2) & 0xFB;
+        HEL(HUD_BOSS) = 0;
+        HEL(HUD_DIALOG_PROMPT) = 0;
+        HEL(HUD_AMMO) = 0;
+        HEL(HUD_WEAPON) = 0;
+        HEL(HUD_LIVES) = 0;
+        HEL(HUD_HEALTH_ICON) = 0;
+        HEL(HUD_MARBLES) = 0;
+        HFL(HUD_BOSS) = (HFL(HUD_BOSS) | 2) & 0xFB;
+        HFL(HUD_DIALOG_PROMPT) = (HFL(HUD_DIALOG_PROMPT) | 2) & 0xFB;
+        HFL(HUD_AMMO) = (HFL(HUD_AMMO) | 2) & 0xFB;
+        HFL(HUD_WEAPON) = (HFL(HUD_WEAPON) | 2) & 0xFB;
+        HFL(HUD_LIVES) = (HFL(HUD_LIVES) | 2) & 0xFB;
+        HFL(HUD_HEALTH_ICON) = (HFL(HUD_HEALTH_ICON) | 2) & 0xFB;
+        HFL(HUD_MARBLES) = (HFL(HUD_MARBLES) | 2) & 0xFB;
         if (gMenuMode == 0) {
-            HEL(10) = 0;
-            HFL(10) |= 6;
+            HEL(HUD_SUMMARY) = 0;
+            HFL(HUD_SUMMARY) |= 6;
         }
     } else {
         gHudFadeAlpha = 0;
     }
     r = gPlayer->demoState;
     if (r != 1) {
-        if (*(s32 *)(st + 0x10F0) == 6) {
+        if (st->frontend.state == 6) {
             if (gNoController == 0) {
                 text_draw(gp, 0.8f, 1.0f, 0x80A0, 0xBE, "press start");
             }
-            if (*(u16 *)(st + 0x10F6) < 300) {
+            if (st->frontend.timer < 300) {
                 if (D_800E0D60 != 0 || gDebugCodeState != 3) {
                     HW(0xB9000201, 4);
                     HW(0xEE000000, 0);
-                    t = *(u16 *)(st + 0x10F6);
+                    t = st->frontend.timer;
                     v = t < 0xFA ? 0xFF : ~((t - 0xFA) * 5) & 0xFF;
                     hud_load_icons(gp, 0x3E, 0x28, 0x2881, v);
                 } else {
                     HW(0xB9000201, 4);
                     HW(0xEE000000, 0);
-                    t = *(u16 *)(st + 0x10F6);
+                    t = st->frontend.timer;
                     v = t < 0x1A ? (u8)(t * 10) : t < 0xFA ? 0xFF : (u8)~((t - 0xFA) * 5);
                     hud_load_icons(gp, 0x3E, 0x28, 0x2881, v);
                 }
                 HW(0xFCFF9BFF, 0xFF36FF7F);
-                GW((*gp)++, 0xFB000000, ((t = *(u16 *)(st + 0x10F6)) < 0x1A ? (u8)(t * 10) : t < 0xFA ? 0xFF : (u8)~((t - 0xFA) * 5)) | 0xFAC80000);
+                GW((*gp)++, 0xFB000000, ((t = st->frontend.timer) < 0x1A ? (u8)(t * 10) : t < 0xFA ? 0xFF : (u8)~((t - 0xFA) * 5)) | 0xFAC80000);
                 font_draw_glyph(gp, 0x5D, 0xC3, 0x78, 0.75f);
                 return;
             }
@@ -2008,25 +1982,25 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
     }
     if (gPlayer->mode != 2) {
         if (gPlayer->health < 0x14) {
-            HEL(3) = 0;
-            HEL(4) = 0;
-            HFL(3) |= 1;
-            HFL(4) |= 1;
+            HEL(HUD_HEALTH_ICON) = 0;
+            HEL(HUD_LIVES) = 0;
+            HFL(HUD_HEALTH_ICON) |= 1;
+            HFL(HUD_LIVES) |= 1;
         }
         if ((((s32 (*)(void))dialog_is_prompt)() & 0xFF) && gPlayer->demoState == r) {
-            HEL(2) = 0;
-            HEL(3) = 0;
-            HFL(2) |= 1;
-            HFL(3) |= 1;
+            HEL(HUD_DIALOG_PROMPT) = 0;
+            HEL(HUD_HEALTH_ICON) = 0;
+            HFL(HUD_DIALOG_PROMPT) |= 1;
+            HFL(HUD_HEALTH_ICON) |= 1;
         }
         if ((dialog_is_open() & 0xFF) && gMenuActive == 0 && gHudHidden == 0) {
-            HEL(5) = 0;
-            HEL(8) = 0;
-            HFL(5) = (HFL(5) | 2) & 0xFB;
-            HFL(8) = (HFL(8) | 2) & 0xFB;
+            HEL(HUD_AMMO) = 0;
+            HEL(HUD_WEAPON) = 0;
+            HFL(HUD_AMMO) = (HFL(HUD_AMMO) | 2) & 0xFB;
+            HFL(HUD_WEAPON) = (HFL(HUD_WEAPON) | 2) & 0xFB;
         }
     }
-    hud_draw(gp, (HudLerpS *)st, (u8 *)pl);
+    hud_draw(gp, st, (u8 *)pl);
     dialog_draw(gp);
     if (gShowFps != 0) {
         text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &gFpsText);
@@ -2058,17 +2032,17 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
             text_draw(gp, 0.75f, 1.0f, 0x80A0, (s32)((f32)v * 0.1f + 180.0f), "press start");
         }
     }
-    r = st[0x12B2];
+    r = st->result;
     if (r != 0) {
-        st[0x12B2] = 0;
+        st->result = 0;
         return r;
     }
     {
-        if (pl->mode != 4 && *(s8 *)(st + 0x58) != 0) {
+        if (pl->mode != 4 && *(s8 *)st->banner.text != 0) {
             g = *gp;
             GW(g++, 0xFB000000, 0xFFFF00FF);
             *gp = g;
-            hud_banner_draw(gp, st + 0x4C);
+            hud_banner_draw(gp, &st->banner);
             g = *gp;
             GW(g++, 0xFB000000, -1);
             *gp = g;
@@ -2078,10 +2052,10 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
                 hud_draw_icon(gp, 0x96, 0x71, 0x2899, 0xFF);
             }
             if (pl->aimCanFire == 0) {
-                HEL(5) = 0;
-                HEL(8) = 0;
-                HFL(5) = (HFL(5) | 2) & 0xFB;
-                HFL(8) = (HFL(8) | 2) & 0xFB;
+                HEL(HUD_AMMO) = 0;
+                HEL(HUD_WEAPON) = 0;
+                HFL(HUD_AMMO) = (HFL(HUD_AMMO) | 2) & 0xFB;
+                HFL(HUD_WEAPON) = (HFL(HUD_WEAPON) | 2) & 0xFB;
             }
         }
         g = *gp;
@@ -2095,15 +2069,15 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
 #define CFN_OFF(ll) (s32)((160.0f - (f32)(((ll) >> 1) * 24) * 0.9f) + (f32)(((ll) >> 1) * 8))
 #define CFN_SP ((void (*)(char *, const char *, char *, s32))sprintf)
 #define CFN_SP3 ((void (*)(char *, const char *, char *))sprintf)
-void hud_banner_layout(s32 a0, u8 *o, char *str) {
+void hud_banner_layout(HudState *hud, HudBanner *o, char *str) {
     u32 i = 0;
     u32 j = 0;
     u32 ll = 0;
     u32 wl = 0;
     char *buf;
-    o[0x10C] = 0;
+    o->lineCount = 0;
     if (str[0] != 0) {
-        buf = (char *)(o + 0xC);
+        buf = o->text;
         do {
             if (str[i] == ' ') {
                 while (str[i + j + 1] != 0 && str[i + j + 1] != ' ') {
@@ -2112,9 +2086,9 @@ void hud_banner_layout(s32 a0, u8 *o, char *str) {
                 }
                 if (ll + wl + 1 >= 21) {
                     CFN_SP3(buf, "%s*", buf);
-                    *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
+                    o->lineX[o->lineCount] = CFN_OFF(ll);
                     ll = 0;
-                    o[0x10C]++;
+                    o->lineCount++;
                 } else {
                     CFN_SP3(buf, "%s ", buf);
                     ll++;
@@ -2123,11 +2097,11 @@ void hud_banner_layout(s32 a0, u8 *o, char *str) {
                 wl = 0;
             } else if (str[i] == '@') {
                 CFN_SP3(buf, "%s*", buf);
-                *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
+                o->lineX[o->lineCount] = CFN_OFF(ll);
                 ll = 0;
                 j = 0;
                 wl = 0;
-                o[0x10C]++;
+                o->lineCount++;
             } else {
                 CFN_SP(buf, "%s%c", buf, str[i]);
                 ll++;
@@ -2135,32 +2109,25 @@ void hud_banner_layout(s32 a0, u8 *o, char *str) {
             i++;
         } while (str[i] != 0 && i < 45);
     }
-    CFN_SP((char *)(o + 0xC), "%s%c", (char *)(o + 0xC), 0);
-    *(u16 *)(o + o[0x10C] * 2 + 0x10E) = CFN_OFF(ll);
+    CFN_SP(o->text, "%s%c", o->text, 0);
+    o->lineX[o->lineCount] = CFN_OFF(ll);
 }
 
-void hud_banner_set(u8 *arg0, s32 arg1, s32 arg2) {
-    hud_banner_clear(arg0 + 0x4C);
-    *(s16 *)(arg0 + 0x50) = arg2;
-    hud_banner_layout(arg0, arg0 + 0x4C, arg1);
-    *(s32 *)(arg0 + 0x54) = 1;
+void hud_banner_set(HudState *hud, s32 text, s32 holdTime) {
+    hud_banner_clear(&hud->banner);
+    hud->banner.holdTime = holdTime;
+    hud_banner_layout(hud, &hud->banner, text);
+    hud->banner.state = 1;
 }
 
-void hud_banner_clear(s8 *arg0) {
-    M2C_FIELD(arg0, s32 *, 8) = 0;
-    M2C_FIELD(arg0, s16 *, 0) = 0;
-    M2C_FIELD(arg0, s16 *, 2) = 0;
-    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+void hud_banner_clear(HudBanner *banner) {
+    banner->state = 0;
+    *(s16 *)&banner->alpha = 0;
+    banner->timer = 0;
+    banner->text[0] = 0;
 }
 
-typedef struct {
-    u16 alpha;
-    s16 timer;
-    s16 hold;
-    u8 p6[2];
-    u32 state;
-} FontFade;
-void hud_banner_update(FontFade *f) {
+void hud_banner_update(HudBanner *f) {
     if (gCurLevel->animFrameStep == 0) {
         return;
     }
@@ -2177,7 +2144,7 @@ void hud_banner_update(FontFade *f) {
             break;
         case 2:
             f->timer++;
-            if (f->timer >= f->hold) {
+            if (f->timer >= f->holdTime) {
                 f->state = 3;
             }
             break;
@@ -2199,9 +2166,8 @@ extern u8 D_800A85A2_f[] __asm__("D_800A85A2");
 static inline s32 fdJit(s32 n) {
     return ((s16 *)&gTextJitterTable)[n % 22] + 0x50;
 }
-s32 hud_banner_draw(void **gp, void *arg1)
+s32 hud_banner_draw(void **gp, HudBanner *o)
 {
-    u8 *o = arg1;
     void *g;
     s8 i = 0;
     s8 col = 0;
@@ -2214,34 +2180,34 @@ s32 hud_banner_draw(void **gp, void *arg1)
     s8 *cp;
     s32 alpha;
 
-    if (gMenuActive == 0 && *(s32 *)(o + 8) != 0) {
+    if (gMenuActive == 0 && o->state != 0) {
         g = *gp;
         FDS_W(0xFCFF9BFF, 0xFF36FF7F);
-        ox = *(s16 *)(o + 0x10E);
+        ox = o->lineX[0];
         while (((s8 *)o + i)[0xC] != 0) {
             c6 = (((s8 *)o)[0xC] + i) % 6;
             cp = (s8 *)o + i;
             if (cp[0xC] == '*') {
                 line++;
-                ox = *(s16 *)(o + 0x10E + line * 2);
+                ox = o->lineX[line];
                 col = 0;
                 i++;
             } else {
-                k = *(s16 *)(o + 2);
+                k = o->timer;
                 sc = ((s16 *)&gTextJitterTable)[(i * 3 + k) % 22] * 0.03f + 0.80999994f;
                 y = (line << 5) + fdJit(i * 4 + k);
                 {
                     Gfx *_g = (Gfx *)g;
                     g = (Gfx *)g + 1;
                     _g->words.w0 = 0xFB000000;
-                    alpha = *(u16 *)o >> 1;
+                    alpha = o->alpha >> 1;
                     _g->words.w1 = (u8)alpha;
                 }
                 x = (ox + (f32)(col * 24) * 0.9f) - (f32)(col * 8);
                 font_draw_glyph(&g, (u8)cp[0xC], x + 4, y + 4, sc);
                 i++;
                 col++;
-                FDS_W(0xFB000000, (D_800A85A0_f[c6 * 3] << 24) | (D_800A85A1_f[c6 * 3] << 16) | (D_800A85A2_f[c6 * 3] << 8) | o[1]);
+                FDS_W(0xFB000000, (D_800A85A0_f[c6 * 3] << 24) | (D_800A85A1_f[c6 * 3] << 16) | (D_800A85A2_f[c6 * 3] << 8) | ((u8 *)&o->alpha)[1]);
                 font_draw_glyph(&g, (u8)cp[0xC], x, y, sc);
             }
         }

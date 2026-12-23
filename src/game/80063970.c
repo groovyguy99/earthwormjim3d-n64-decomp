@@ -6,6 +6,9 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "hud.h"
+
+extern HudState gHudState;
 
 #include "m2c_macros.h"
 
@@ -155,20 +158,7 @@ extern u8 gCheatMarbleChecks;
 extern u8 gCheatBrainCutscene;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
-extern M2C_UNK gHudState;
 extern u16 D_800E9410;
-extern s8 gFrontendActive;
-extern s32 gFrontendState;
-extern s16 gFrontendTimer;
-extern s32 gFrontendModelData;
-extern s32 gFrontendModelDl;
-extern s32 gFrontendModelInfo;
-extern s8 gFrontendModelReload;
-extern s16 D_800E96D8;
-extern s16 gHudMessageId;
-extern s8 D_800E96E2;
-extern f32 gWeaponDisplayScale;
-extern s32 gWeaponDisplayTimer;
 extern f32 gPulseOffsetY;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
@@ -1347,8 +1337,8 @@ inline void levobj_force_weapon(s32 arg0) {
     temp_v1_2 = arg0 & 0xFFFF;
     gPlayer->curWeapon = temp_v1_2;
     if (gPlayer->prevWeapon != temp_v1_2) {
-        gWeaponDisplayTimer = 0;
-        gWeaponDisplayScale = 1.0f;
+        gHudState.elements[HUD_PREV_WEAPON].slide = 0;
+        gHudState.elements[HUD_WEAPON].slide = 1.0f;
     }
 }
 
@@ -1358,14 +1348,14 @@ inline void levobj_force_weapon(s32 arg0) {
       if (w_ != 0) {  if (w_ != (N)) { q_ = w_ * 2; q_ = q_ + w_; q_ = q_ * 8; q_ = (s32)p_ + q_; *(s32 *)(q_ + 0x104) = 0; } } } \
     { register u8 *p_ asm("$2"); register s32 w_ asm("$3"); register s32 r_ asm("$4"); \
       p_ = ((struct { u8 *p; } *)&gPlayer)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_;  r_ = *(volatile s32 *)(p_ + 0x280); w_ = (N);  *(s32 *)(p_ + 0x27C) = w_; \
-      if (r_ != w_) { gWeaponDisplayTimer = 0; gWeaponDisplayScale = 1.0f; } } }
+      if (r_ != w_) { gHudState.elements[HUD_PREV_WEAPON].slide = 0; gHudState.elements[HUD_WEAPON].slide = 1.0f; } } }
 #define WCHK0(N) { \
     { register u8 *p_ asm("$4"); register s32 w_ asm("$3"); register s32 q_ asm("$2"); \
       p_ = L0PL; w_ = *(s32 *)(p_ + 0x27C); \
       if (w_ != 0) {  if (w_ != (N)) { q_ = w_ * 2; q_ = q_ + w_; q_ = q_ * 8; q_ = (s32)p_ + q_; *(s32 *)(q_ + 0x104) = 0; } } } \
     { register u8 *p_ asm("$2"); register s32 w_ asm("$3"); register s32 r_ asm("$4"); \
       p_ = ((struct { u8 *p; } *)&gPlayer)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_; w_ = *(volatile s32 *)(p_ + 0x280); *(s32 *)(p_ + 0x27C) = 0; \
-      if (w_ != 0) { gWeaponDisplayTimer = 0; gWeaponDisplayScale = 1.0f; } } }
+      if (w_ != 0) { gHudState.elements[HUD_PREV_WEAPON].slide = 0; gHudState.elements[HUD_WEAPON].slide = 1.0f; } } }
 #define L0D ((u8 *)o->script)
 #define L0T o->script->pickup.kind
 #define L0PL ((u8 *)gPlayer)
@@ -1408,8 +1398,8 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
             case 0x1D:
                 player_add_lives(gPlayer, 1);
                 sfx_play_voice_line(&gSfxPlayer, 0x89, 0x7F, 0x64, &gCameraMatrix, 0, 3);
-                hud_show_element(3, 1, 0);
-                hud_show_element(4, 1, 0);
+                hud_show_element(HUD_HEALTH_ICON, 1, 0);
+                hud_show_element(HUD_LIVES, 1, 0);
                 break;
             case 2:
                 player_add_health(gPlayer, 1);
@@ -1459,7 +1449,7 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
                     hud_banner_set(&gHudState, ((s8 **)&gTextAllMarblesFound)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 gMarbleSfxStep++;
-                hud_show_element(0, 1, 0);
+                hud_show_element(HUD_MARBLES, 1, 0);
                 break;
             }
             case 0x21:
@@ -4935,37 +4925,37 @@ void trigact_0D_set_global(void) {
 void trigact_0F_hud_message(TriggerAction *action) {
     switch ((s32)action->arg) {
         case 0:
-            gHudMessageId = 0x288A;
+            gHudState.messageId = 0x288A;
             break;
         case 1:
-            gHudMessageId = 0x281F;
+            gHudState.messageId = 0x281F;
             break;
         case 2:
-            gHudMessageId = 0x28A0;
+            gHudState.messageId = 0x28A0;
             break;
         case 3:
-            gHudMessageId = 0x2871;
+            gHudState.messageId = 0x2871;
             break;
         case 4:
-            gHudMessageId = 0x2883;
+            gHudState.messageId = 0x2883;
             break;
         case 5:
-            gHudMessageId = 0x240F;
+            gHudState.messageId = 0x240F;
             break;
         case 6:
-            gHudMessageId = 0x2411;
+            gHudState.messageId = 0x2411;
             break;
         case 7:
-            gHudMessageId = 0x2413;
+            gHudState.messageId = 0x2413;
             break;
         case 8:
-            gHudMessageId = 0x2415;
+            gHudState.messageId = 0x2415;
             break;
         case 9:
-            gHudMessageId = 0x2417;
+            gHudState.messageId = 0x2417;
             break;
         case 10:
-            gHudMessageId = 0x288F;
+            gHudState.messageId = 0x288F;
             break;
     }
     ((void (*)(s32, s32, s32))hud_show_element)(7, 1, 0);
@@ -4978,7 +4968,7 @@ void trigact_0E_music_restore(TriggerAction *action) {
 }
 
 void trigact_10_set_hud_flag(void) {
-    D_800E96E2 = 1;
+    gHudState.result = 1;
 }
 
 void trigact_11_dialog(TriggerAction *action) {
@@ -5037,14 +5027,14 @@ void trigact_14_set_barriers(TriggerAction *action) {
 }
 
 void trigact_15_start_ending(void) {
-    gFrontendActive = 1;
-    gFrontendState = 0xE;
-    gFrontendTimer = 0;
-    D_800E96D8 = 0;
-    gFrontendModelReload = 1;
-    gFrontendModelData = 0;
-    gFrontendModelDl = 0;
-    gFrontendModelInfo = 0;
+    gHudState.frontendActive = 1;
+    gHudState.frontend.state = 0xE;
+    gHudState.frontend.timer = 0;
+    gHudState.frontend.selection = 0;
+    gHudState.frontend.models[0].reload = 1;
+    gHudState.frontend.models[0].verts = 0;
+    gHudState.frontend.models[0].dl = 0;
+    gHudState.frontend.models[0].image = 0;
     save_store_level_flags(gCurLevel);
     save_write();
 }
