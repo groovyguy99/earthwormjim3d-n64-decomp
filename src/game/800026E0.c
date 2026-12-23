@@ -250,17 +250,17 @@ s32 ai_in_territory(Enemy *a) {
     return r;
 }
 
-s32 ai_can_see_obj(Character *obj, u8 *pos) {
-    if (*(f32 *)(pos + 0x30) < obj->territoryMinX) {
+s32 ai_can_see_obj(Character *obj, Player *target) {
+    if (target->mtx[3][0] < obj->territoryMinX) {
         return 0;
     }
-    if (*(f32 *)(pos + 0x38) < obj->territoryMinZ) {
+    if (target->mtx[3][2] < obj->territoryMinZ) {
         return 0;
     }
-    if (obj->territoryMaxX < *(f32 *)(pos + 0x30)) {
+    if (obj->territoryMaxX < target->mtx[3][0]) {
         return 0;
     }
-    if (obj->territoryMaxZ < *(f32 *)(pos + 0x38)) {
+    if (obj->territoryMaxZ < target->mtx[3][2]) {
         return 0;
     }
     return 1;
@@ -282,15 +282,15 @@ s32 ai_can_see_self(Character *obj) {
     return 1;
 }
 
-inline s32 ai_face_obj(Character *o, u8 *t, u8 flat) {
+inline s32 ai_face_obj(Character *o, Player *t, u8 flat) {
     f32 d[3];
-    d[0] = *(f32 *)(t + 0x30) - o->mtx[3][0];
+    d[0] = t->mtx[3][0] - o->mtx[3][0];
     if (flat) {
         d[1] = 0.0f;
     } else {
-        d[1] = (*(f32 *)(t + 0x34) + 4.0f) - (o->mtx[3][1] + 3.0f);
+        d[1] = (t->mtx[3][1] + 4.0f) - (o->mtx[3][1] + 3.0f);
     }
-    d[2] = *(f32 *)(t + 0x38) - o->mtx[3][2];
+    d[2] = t->mtx[3][2] - o->mtx[3][2];
     ((void (*)(f32 *))vec3_normalize)(d);
     if (o->enemy->onMover != 0) {
         if (o->dir.x * d[0] + o->dir.y * d[1] + o->dir.z * d[2] > 0.7f) {
@@ -316,8 +316,8 @@ f32 ai_manhattan_dist_to_obj(Character *a, Player *b) {
            __builtin_fabs(b->mtx[3][1] - a->mtx[3][1]);
 }
 
-static __inline__ u8 amto_facing(u8 *o, f32 *d, f32 c) {
-    if (*(f32 *)(o + 0x8C) * d[0] + *(f32 *)(o + 0x90) * d[1] + *(f32 *)(o + 0x94) * d[2] > c) {
+static __inline__ u8 amto_facing(Character *o, f32 *d, f32 c) {
+    if (o->dir.x * d[0] + o->dir.y * d[1] + o->dir.z * d[2] > c) {
         return 1;
     }
     return 0;
@@ -451,25 +451,25 @@ typedef struct {
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
 s32 ai_move_step(Character *o, u8 snap) {
-    u8 *c;
+    LevelMover *c;
 
     if (o->enemy->onMover == 0) {
         return 0;
     }
     o->vel.y = 0.0f;
     c = o->enemy->levelObj->mover;
-    if (snap && c[0xCF] == c[0xCD] - 1) {
-        o->mtx[3][0] = (*(AmsK **)(c + 0x98))[c[0xCF]].x / 8.0f;
-        o->mtx[3][1] = (*(AmsK **)(c + 0x98))[c[0xCF]].y / 8.0f;
-        o->mtx[3][2] = (*(AmsK **)(c + 0x98))[c[0xCF]].z / 8.0f;
+    if (snap && c->node == c->nodeCount - 1) {
+        o->mtx[3][0] = c->nodes[c->node].pos.x / 8.0f;
+        o->mtx[3][1] = c->nodes[c->node].pos.y / 8.0f;
+        o->mtx[3][2] = c->nodes[c->node].pos.z / 8.0f;
         o->prevPos.x = o->mtx[3][0];
         o->prevPos.y = o->mtx[3][1];
         o->prevPos.z = o->mtx[3][2];
         o->enemy->onMover = 0;
         return 0;
     }
-    o->vel.x = *(f32 *)(c + 0x30) - o->mtx[3][0] * 8.0f;
-    o->vel.z = *(f32 *)(c + 0x38) - o->mtx[3][2] * 8.0f;
+    o->vel.x = c->prevMtx[3][0] - o->mtx[3][0] * 8.0f;
+    o->vel.z = c->prevMtx[3][2] - o->mtx[3][2] * 8.0f;
     AMS_DIV8(o->vel.x);
     AMS_DIV8(o->vel.z);
     *(AmsM *)&o->mtx[0][0] = *(AmsM *)&o->enemy->levelObj->mtx[0][0];
@@ -552,7 +552,7 @@ typedef struct {
 } AchpA;
 s32 achp_fire(s32, s32, f32 *, f32 *, s32, Vec3f, s32) __asm__("projectile_fire");
 s32 ai_check_hit_player(Character *o, u16 kind) {
-    u8 *f;
+    CharAnimFrame *f;
     CharAnim *a;
     CharAnimSet *new_var;
     u16 fr;
@@ -561,14 +561,14 @@ s32 ai_check_hit_player(Character *o, u16 kind) {
     Vec3f z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
-        a = (CharAnim *)(&*(AchpA *)&new_var->anims[o->anim]);
-        f = (*(AchpF *)&a->frames[o->frame].key).b;
-        if (f[3] == 0) {
+        a = &new_var->anims[o->anim];
+        f = &a->frames[o->frame];
+        if (f->attackFlags == 0) {
             return 0;
         }
-        v[0] = (*((s16 *)(f + 4))) / 10.0f;
-        v[1] = (*((s16 *)(f + 6))) / 10.0f;
-        v[2] = (*((s16 *)(f + 8))) / 10.0f;
+        v[0] = f->pos[0] / 10.0f;
+        v[1] = f->pos[1] / 10.0f;
+        v[2] = f->pos[2] / 10.0f;
         z.x = (z.y = (z.z = 0.0f));
         ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o->mtx, v);
         d[0] = gPlayer->mtx[3][0] - v[0];
@@ -590,7 +590,7 @@ typedef struct {
 s32 achr_fire(s32, s32, f32 *, f32 *, s32, Vec3f, s32) __asm__("projectile_fire");
 inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     CharAnimSet *new_var;
-    u8 *f;
+    CharAnimFrame *f;
     CharAnim *a;
     u16 fr;
     f32 v[3];
@@ -598,14 +598,14 @@ inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     Vec3f z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
-        a = (CharAnim *)(&*(AchrA *)&new_var->anims[o->anim]);
-        f = (*(AchrF *)&a->frames[o->frame].key).b;
-        if (f[3] == 0) {
+        a = &new_var->anims[o->anim];
+        f = &a->frames[o->frame];
+        if (f->attackFlags == 0) {
             return 0;
         }
-        v[0] = (*((s16 *)(f + 4))) / 10.0f;
-        v[1] = (*((s16 *)(f + 6))) / 10.0f;
-        v[2] = (*((s16 *)(f + 8))) / 10.0f;
+        v[0] = f->pos[0] / 10.0f;
+        v[1] = f->pos[1] / 10.0f;
+        v[2] = f->pos[2] / 10.0f;
         z.x = (z.y = (z.z = 0.0f));
         ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o->mtx, v);
         d[0] = gPlayer->mtx[3][0] - v[0];

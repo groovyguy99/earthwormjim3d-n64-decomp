@@ -4,6 +4,7 @@
 #include "vec3f.h"
 
 #include "levobj.h"
+#include "controller.h"
 
 struct Enemy;
 
@@ -75,7 +76,7 @@ typedef struct {
     /* 0x008 */ u16 itemCount;
     /* 0x00C */ BossItem items[110];
     /* 0xDCC */ BossRacer racers[2];
-    /* 0xE64 */ f32 *unkE64;
+    /* 0xE64 */ ControllerState *bossPad;  /* made up stick input that steers the boss */
     /* 0xE68 */ s16 bossIndex;  /* index of the boss in the level's enemies */
     /* 0xE6C */ BossAiSettings *aiSettings;
     /* 0xE70 */ u32 state;  /* 0 fighting, 1 the boss drives to the exit, 2 leaving, 3 finished */
