@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mover.h"
 #include "levobj.h"
 
 inline s64 bits_reverse(s64 bits, u8 n) {
@@ -42,75 +43,26 @@ s32 texanim_set_b(u32 *arg0) {
     return r;
 }
 
-typedef struct {
-    s32 id;
-    u8 a;
-    u8 from;
-    u8 to;
-    f32 len;
-    f32 v0;
-    f32 v1;
-    f32 d0[3];
-    f32 d1[3];
-} TaLink;
-typedef struct {
-    f32 pos[3];
-    f32 c;
-    f32 d;
-    f32 e;
-    s32 f18;
-    s32 nout;
-    s32 nin;
-    s32 f24;
-    s32 f28;
-    u8 *outs;
-    u8 *ins;
-    s16 f34;
-    s8 f36;
-} TaNode;
-typedef struct {
-    u8 pad0[0x88];
-    f32 speed;
-    u8 pad8C[8];
-    s32 f94;
-    TaNode *nodes;
-    TaLink *links;
-    u8 padA0[4];
-    f32 a[3];
-    u8 padB0[0xC];
-    f32 b[3];
-    u16 fC8;
-    u8 padCA[2];
-    u8 flags;
-    u8 nnodes;
-    u8 nlinks;
-    u8 padCF;
-    u8 fD0;
-    u8 fD1;
-    u8 fD2;
-    u8 fD3;
-    s16 fD4;
-} TexAnim;
 void *heap_reserve(s32);
 void *heap_reserve_aligned(s32);
 void *memset(void *, s32, s32);
-TexAnim *texanim_build(void *unused, u8 *src)
+LevelMover *texanim_build(void *unused, u8 *src)
 {
-  TexAnim ta;
-  TexAnim *r;
+  LevelMover ta;
+  LevelMover *r;
   s32 i;
   s32 j;
   s32 k;
-  TaNode *n;
-  TaNode *n0;
-  TaNode *n1;
-  TaLink *l;
+  MoverNode *n;
+  MoverNode *n0;
+  MoverNode *n1;
+  MoverLink *l;
   u8 *s;
   f32 a;
   f32 b;
   f32 t;
   s32 pad[4];
-  memset(&ta, 0, sizeof(TexAnim));
+  memset(&ta, 0, sizeof(LevelMover));
   if ((*((s32 *) src)) < 0)
   {
     ta.flags |= 2;
@@ -123,64 +75,64 @@ TexAnim *texanim_build(void *unused, u8 *src)
   {
     ta.flags |= 8;
   }
-  ta.fD3 = ((*((u32 *) src)) >> 27) & 3;
-  ta.fD1 = ((*((u32 *) src)) >> 26) & 1;
-  ta.fD0 = src[0] & 3;
-  ta.nlinks = src[0x12];
-  ta.nnodes = src[0x13];
-  ta.fC8 = *((u16 *) (src + 2));
-  ta.a[0] = *((s16 *) (src + 4));
-  ta.a[1] = *((s16 *) (src + 6));
-  ta.a[2] = *((s16 *) (src + 8));
-  ta.b[0] = *((s16 *) (src + 0xA));
-  ta.b[1] = *((s16 *) (src + 0xC));
-  ta.b[2] = *((s16 *) (src + 0xE));
+  ta.axis = ((*((u32 *) src)) >> 27) & 3;
+  ta.isSpline = ((*((u32 *) src)) >> 26) & 1;
+  ta.unkD0 = src[0] & 3;
+  ta.linkCount = src[0x12];
+  ta.nodeCount = src[0x13];
+  ta.linkedObj = *((u16 *) (src + 2));
+  ta.offset.x = *((s16 *) (src + 4));
+  ta.offset.y = *((s16 *) (src + 6));
+  ta.offset.z = *((s16 *) (src + 8));
+  ta.pivot.x = *((s16 *) (src + 0xA));
+  ta.pivot.y = *((s16 *) (src + 0xC));
+  ta.pivot.z = *((s16 *) (src + 0xE));
   ta.speed = (*((s16 *) (src + 0x10))) / 100.0f;
-  ta.f94 = 0;
-  ta.fD4 = -1;
-  ta.links = heap_reserve(src[0x12] * (sizeof(TaLink)));
+  ta.angle = 0.0f;
+  ta.triggerId = -1;
+  ta.links = heap_reserve(src[0x12] * (sizeof(MoverLink)));
   for (i = 0; i < src[0x12]; i++)
   {
     ta.links[i].id = *((s16 *) ((*((u8 **) (src + 0x14))) + (i * 8)));
-    ta.links[i].a = ((*((u8 **) (src + 0x14))) + (i * 8))[2];
+    ta.links[i].unk4 = ((*((u8 **) (src + 0x14))) + (i * 8))[2];
     ta.links[i].from = ((*((u8 **) (src + 0x14))) + (i * 8))[3];
     ta.links[i].to = ((*((u8 **) (src + 0x14))) + (i * 8))[4];
-    ta.links[i].len = (*((s16 *) (((*((u8 **) (src + 0x14))) + (i * 8)) + 6))) / 100.0f;
+    ta.links[i].length = (*((s16 *) (((*((u8 **) (src + 0x14))) + (i * 8)) + 6))) / 100.0f;
   }
 
-  ta.nodes = heap_reserve(src[0x13] * (sizeof(TaNode)));
+  ta.nodes = heap_reserve(src[0x13] * (sizeof(MoverNode)));
   for (i = 0; i < src[0x13]; i++)
   {
-    ta.nodes[i].pos[0] = *((s32 *) ((*((u8 **) (src + 0x18))) + (i * 0x18)));
-    ta.nodes[i].pos[1] = *((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 4));
-    ta.nodes[i].pos[2] = *((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 8));
-    ta.nodes[i].pos[0] /= 8.0f;
-    ta.nodes[i].pos[1] /= 8.0f;
-    ta.nodes[i].pos[2] /= 8.0f;
-    ta.nodes[i].f24 = *((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC));
-    ta.nodes[i].c = *((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x10));
-    ta.nodes[i].d = (*((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x12))) / 100.0f;
-    ta.nodes[i].e = (*((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x14))) / 100.0f;
-    ta.nodes[i].f28 = ((*((u32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) >> 13) & 3;
-    ta.nodes[i].f36 = ((*((u32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) >> 15) & 1;
-    ta.nodes[i].f34 = (*((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) & 0x1FFF;
-    ta.nodes[i].nout = 0;
-    ta.nodes[i].nin = 0;
+    ta.nodes[i].pos.x = *((s32 *) ((*((u8 **) (src + 0x18))) + (i * 0x18)));
+    ta.nodes[i].pos.y = *((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 4));
+    ta.nodes[i].pos.z = *((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 8));
+    ta.nodes[i].pos.x /= 8.0f;
+    ta.nodes[i].pos.y /= 8.0f;
+    ta.nodes[i].pos.z /= 8.0f;
+    ta.nodes[i].triggerId = *((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC));
+    ta.nodes[i].speed = *((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x10));
+    ta.nodes[i].wait = (*((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x12))) / 100.0f;
+    ta.nodes[i].angle = (*((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x14))) / 100.0f;
+    ta.nodes[i].triggerMode = ((*((u32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) >> 13) & 3;
+    ta.nodes[i].unk36 = ((*((u32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) >> 15) & 1;
+    ta.nodes[i].sfx = (*((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) & 0x1FFF;
+    ta.nodes[i].outCount = 0;
+    ta.nodes[i].inCount = 0;
     for (j = 0; j < src[0x12]; j++)
     {
       if (ta.links[j].from == i)
       {
-        ta.nodes[i].nout++;
+        ta.nodes[i].outCount++;
       }
       if (ta.links[j].to == i)
       {
-        ta.nodes[i].nin++;
+        ta.nodes[i].inCount++;
       }
     }
 
-    if (ta.nodes[i].nout != 0)
+    if (ta.nodes[i].outCount != 0)
     {
-      ta.nodes[i].outs = heap_reserve(ta.nodes[i].nout);
+      ta.nodes[i].outLinks = heap_reserve(ta.nodes[i].outCount);
     }
     {
     register s32 k asm("$5"); register s32 n asm("$2");
@@ -189,23 +141,23 @@ TexAnim *texanim_build(void *unused, u8 *src)
     {
       if (ta.links[j].from == i)
       {
-        ta.nodes[i].outs[k++] = j;
+        ta.nodes[i].outLinks[k++] = j;
       }
       j++;
     } while (j < src[0x12]);
     }
     }
 
-    if (ta.nodes[i].nin != 0)
+    if (ta.nodes[i].inCount != 0)
     {
-      ta.nodes[i].ins = heap_reserve(ta.nodes[i].nin);
+      ta.nodes[i].inLinks = heap_reserve(ta.nodes[i].inCount);
     }
     {
     register s32 k asm("$5"); register s32 n asm("$2");
     n = src[0x12]; asm(""); j = 0; asm(""); k = 0; if (n > 0) {
     do
     {
- do { if (ta.links[j].to == i) { ta.nodes[i].ins[k++] = j; } } while (0);
+ do { if (ta.links[j].to == i) { ta.nodes[i].inLinks[k++] = j; } } while (0);
       j++;
     } while (j < src[0x12]);
     }
@@ -215,59 +167,59 @@ TexAnim *texanim_build(void *unused, u8 *src)
 
   for (i = 0; i < src[0x12]; i++)
   {
-    register TaNode *n1 asm("$3");
+    register MoverNode *n1 asm("$3");
     {
-    register s32 q asm("$2"); register TaLink *l asm("$4"); register TaNode *N asm("$5"); register s32 b asm("$3");
-    l = ta.links; l = (TaLink *)(i * 44 + (s32)l); asm("");
+    register s32 q asm("$2"); register MoverLink *l asm("$4"); register MoverNode *N asm("$5"); register s32 b asm("$3");
+    l = ta.links; l = (MoverLink *)(i * 44 + (s32)l); asm("");
     b = l->from; asm(""); N = ta.nodes; q = b * 56; q = q + (s32)N; asm("");
-    b = l->to; asm(""); a = ((TaNode *)q)->c; q = b * 56; n1 = (TaNode *)(q + (s32)N);
+    b = l->to; asm(""); a = ((MoverNode *)q)->speed; q = b * 56; n1 = (MoverNode *)(q + (s32)N);
     }
-    b = n1->c;
+    b = n1->speed;
     if ((a == 0.0f) & (b == 0.0f))
     {
-      n1->c = 0.5f;
+      n1->speed = 0.5f;
       b = 0.5f;
     }
-    t = (a * ta.links[i].len) + ((ta.links[i].len * 0.5f) * (b - a));
+    t = (a * ta.links[i].length) + ((ta.links[i].length * 0.5f) * (b - a));
     if (t == 0.0f)
     {
       t = 1.0f;
     }
-    ta.links[i].v0 = a / t;
-    ta.links[i].v1 = b / t;
+    ta.links[i].startSpeed = a / t;
+    ta.links[i].endSpeed = b / t;
   }
 
-  r = heap_reserve_aligned(sizeof(TexAnim));
+  r = heap_reserve_aligned(sizeof(LevelMover));
   *r = ta;
-  if (r->fD1 == 1)
+  if (r->isSpline == 1)
   {
     {
-    register s32 nin asm("$3"); s32 ii; register TaLink *l asm("$6"); register TaNode *n0 asm("$10"); register TaNode *n1 asm("$7");
-    for (ii = 0; ii < r->nlinks; ii++)
+    register s32 nin asm("$3"); s32 ii; register MoverLink *l asm("$6"); register MoverNode *n0 asm("$10"); register MoverNode *n1 asm("$7");
+    for (ii = 0; ii < r->linkCount; ii++)
     {
       l = &r->links[ii];
-      { register s32 b asm("$3"); register s32 q asm("$2"); b = l->from; q = b * 56; n0 = (TaNode *)((s32)r->nodes + q); }
-      { register s32 b asm("$3"); register s32 q asm("$2"); b = l->to; q = b * 8; q = q - b; asm(""); nin = n0->nin; asm("":"=r"(q):"0"(q),"r"(nin)); q = q * 8; n1 = (TaNode *)((s32)r->nodes + q); asm("":"=r"(n1):"0"(n1)); }
+      { register s32 b asm("$3"); register s32 q asm("$2"); b = l->from; q = b * 56; n0 = (MoverNode *)((s32)r->nodes + q); }
+      { register s32 b asm("$3"); register s32 q asm("$2"); b = l->to; q = b * 8; q = q - b; asm(""); nin = n0->inCount; asm("":"=r"(q):"0"(q),"r"(nin)); q = q * 8; n1 = (MoverNode *)((s32)r->nodes + q); asm("":"=r"(n1):"0"(n1)); }
       if (nin != 1)
       {
-        l->d0[0] = (l->d0[1] = (l->d0[2] = 0.0f));
+        l->startTangent.x = (l->startTangent.y = (l->startTangent.z = 0.0f));
       }
       else
       {
-        l->d0[0] = n1->pos[0] - r->nodes[r->links[n0->ins[0]].from].pos[0];
-        l->d0[1] = n1->pos[1] - r->nodes[r->links[n0->ins[0]].from].pos[1];
-        l->d0[2] = n1->pos[2] - r->nodes[r->links[n0->ins[0]].from].pos[2];
+        l->startTangent.x = n1->pos.x - r->nodes[r->links[n0->inLinks[0]].from].pos.x;
+        l->startTangent.y = n1->pos.y - r->nodes[r->links[n0->inLinks[0]].from].pos.y;
+        l->startTangent.z = n1->pos.z - r->nodes[r->links[n0->inLinks[0]].from].pos.z;
       }
       asm(""::"r"(ii),"r"(ii),"r"(ii),"r"(ii),"r"(ii),"r"(ii),"r"(ii),"r"(ii));
-      if (n1->nout != 1)
+      if (n1->outCount != 1)
       {
-        l->d1[0] = (l->d1[1] = (l->d1[2] = 0.0f));
+        l->endTangent.x = (l->endTangent.y = (l->endTangent.z = 0.0f));
       }
       else
       {
-        l->d1[0] = -(n0->pos[0] - r->nodes[r->links[n1->outs[0]].to].pos[0]);
-        l->d1[1] = -(n0->pos[1] - r->nodes[r->links[n1->outs[0]].to].pos[1]);
-        l->d1[2] = -(n0->pos[2] - r->nodes[r->links[n1->outs[0]].to].pos[2]);
+        l->endTangent.x = -(n0->pos.x - r->nodes[r->links[n1->outLinks[0]].to].pos.x);
+        l->endTangent.y = -(n0->pos.y - r->nodes[r->links[n1->outLinks[0]].to].pos.y);
+        l->endTangent.z = -(n0->pos.z - r->nodes[r->links[n1->outLinks[0]].to].pos.z);
       }
     }
 

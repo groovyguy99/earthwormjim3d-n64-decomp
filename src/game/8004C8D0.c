@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -228,9 +229,8 @@ void player_reset_weapon(Player *arg0) {
     *(s32 *)&gPlayer->ammoRegenTime = 0;
 }
 
-typedef struct { u8 p0[0x1C]; s32 *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } PrsObj;
 typedef struct { f32 v[3]; } PrsV;
-typedef struct { u16 n; u16 pad; PrsObj *objs; } PrsList;
+typedef struct { u16 n; u16 pad; LevelObj *objs; } PrsList;
 extern PrsList prs_list __asm__("gObjectMaxIndex");
 void player_respawn(Player *p, f32 t) {
     u16 i;
@@ -244,7 +244,7 @@ void player_respawn(Player *p, f32 t) {
     gCurLevel->itemsCollected = 0;
     for (i = 0; i < prs_list.n; i++) {
 
-        if (prs_list.objs[i].d != NULL && *prs_list.objs[i].d == 0xB0021) {
+        if (((s32 *)prs_list.objs[i].script) != NULL && *((s32 *)prs_list.objs[i].script) == 0xB0021) {
             prs_list.objs[i].flags |= 3;
         }
     }

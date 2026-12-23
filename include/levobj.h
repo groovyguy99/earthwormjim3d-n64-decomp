@@ -3,6 +3,12 @@
 
 #include "vec3f.h"
 
+typedef struct LevelGridLink {
+    u16 objIndex;
+    struct LevelGridLink *next;
+    void *prev;
+} LevelGridLink;  /* size 0xC */
+
 typedef struct {
     /* 0x000 */ u8 *drawData;
     /* 0x004 */ void *drawMtx;
@@ -14,8 +20,7 @@ typedef struct {
     /* 0x01C */ u8 *script;  /* first u16 is the levobj type */
     /* 0x020 */ f32 scale;
     /* 0x024 */ f32 unk24;
-    /* 0x028 */ u8 gridLinks[48];  /* six links into the level grid */
-    u8 pad58[0x18];
+    /* 0x028 */ LevelGridLink gridLinks[6];
     /* 0x070 */ f32 mtx[4][4];
     /* 0x0B0 */ s16 worldMinX;  /* world bounds are in eighths of a unit */
     /* 0x0B2 */ s16 worldMinY;

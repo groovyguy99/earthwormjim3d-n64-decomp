@@ -1114,10 +1114,6 @@ typedef struct {
     u8 pad[0xDFC];
     PmsE e[1];
 } PmsB;
-typedef struct {
-    u8 pad[0xC8];
-    u16 c8;
-} PmsO;
 #define PMS_B (*(u8 **)((u8 *)gPlayer + 0x48C))
 #define PMS_SFX ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)
 void bossfight_collect_item(s32 idx, s32 k) {
@@ -1150,12 +1146,12 @@ void bossfight_collect_item(s32 idx, s32 k) {
                 }
             }
             obj_spawn(0x7450071, 3, (f32 *)s, 10.0f, 0, 0);
-            (*(PmsO **)(s + 0x18))->c8 &= ~1;
+            (*(Player **)(s + 0x18))->anim &= ~1;
             ((PmsB *)PMS_B)->e[idx].d++;
             break;
         case 2:
             obj_spawn(0x7450071, 3, (f32 *)s, 10.0f, 0, 0);
-            (*(PmsO **)(s + 0x18))->c8 &= ~1;
+            (*(Player **)(s + 0x18))->anim &= ~1;
             ((PmsB *)PMS_B)->e[idx].e++;
             if (idx == 0) {
                 PMS_SFX(&gSfxPlayer, 0xC9, 0x7F, 0x9B, gPlayer, 1);
@@ -1665,7 +1661,6 @@ typedef struct {
     u8 type;
     u8 pad2[2];
 } PiEnt;
-typedef struct { u8 p0[0xC8]; s16 c8; s16 ca; u8 pCC[0x28]; s32 f4; } PiPl;
 typedef struct { u8 **obj; u8 **o4; u16 n; } PiCc;
 #define PIP ((u8 *)gPlayer)
 #define PIC (*(u8 **)(PIP + 0x48C))
@@ -1693,10 +1688,10 @@ s32 bossfight_init(u8 **obj, u8 init)
       *((u8 **) (((u8 *) gPlayer) + 0x48C)) = (u8 *) heap_reserve(0xE78);
     }
     memset(*((u8 **) (((u8 *) gPlayer) + 0x48C)), 0, 0xE78);
-    ((PiPl *) ((u8 *) gPlayer))->f4 = 2;
+    ((Player *) ((u8 *) gPlayer))->mode = 2;
     ((PiCc *) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))->obj = obj;
-    ((PiPl *) ((u8 *) gPlayer))->c8 = 0x11;
-    ((PiPl *) ((u8 *) gPlayer))->ca = 0;
+    (*(s16 *)&((Player *) ((u8 *) gPlayer))->anim) = 0x11;
+    (*(s16 *)&((Player *) ((u8 *) gPlayer))->animFrame) = 0;
     char_anim_play(2, *(*((void ***) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))));
     *((s16 *) ((*(*((u8 ***) (*((u8 **) (((u8 *) gPlayer) + 0x48C)))))) + 0x13C)) = 0;
     gPlayer->mtx[3][1] += 10.0f;

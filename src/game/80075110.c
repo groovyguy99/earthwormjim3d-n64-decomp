@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -506,8 +507,7 @@ extern OuTn ouTn[] asm("gWeaponTypeTurnRate");
     }
 #define F_MV(a, m, b) ((void (*)(OuV *, SpMtx *, OuV *))mtx_mul_vec3)(a, m, b)
 #define F_RF() ((f32 (*)(void))rand_float)()
-typedef struct { u8 p[0xA0]; f32 x, y, z; u8 q[0x24]; } OuD;
-#define OUD (*(OuD **)(GL + 0xC))
+#define OUD (*(LevelObj **)(GL + 0xC))
 static inline OuO *obj_spawn_scaled(u32 type, s32 life, void *pos, f32 scale, void *vel, s32 owner) {
     return F_SPAWN(type, life, pos, scale, vel, owner);
 }
@@ -1231,8 +1231,8 @@ v2.z = OPOS(o).z;
                         F_PSFX(0.0f, 4.5f, 0.0f);
                     }
                 }
-                gy = OFABS(OPOS(o).x - OUD[o->x5C].x / 8.0f);
-                gy = gy + OFABS(OPOS(o).z - OUD[o->x5C].z / 8.0f);
+                gy = OFABS(OPOS(o).x - OUD[o->x5C].mtx[3][0] / 8.0f);
+                gy = gy + OFABS(OPOS(o).z - OUD[o->x5C].mtx[3][2] / 8.0f);
                 if (gy > 400.0f) {
                     kill = 1;
                 }
@@ -1550,9 +1550,9 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
             case 0x11: {
                 f32 x, y, z;
 { f32 a, b, c;
-x = (OPOS(o).x - OUD[o->owner].x) / 0.4f;
-y = ((OPOS(o).y - OUD[o->owner].y) - o->x54 * 0.1f) / 0.2f;
-z = (OPOS(o).z - OUD[o->owner].z) / 0.4f;
+x = (OPOS(o).x - OUD[o->owner].mtx[3][0]) / 0.4f;
+y = ((OPOS(o).y - OUD[o->owner].mtx[3][1]) - o->x54 * 0.1f) / 0.2f;
+z = (OPOS(o).z - OUD[o->owner].mtx[3][2]) / 0.4f;
 a = (z - x) * 16.0f * 0.007f; b = (x * z - y * 4.0f) * 0.007f; c = (-x * y + x * 40.0f - z) * 0.007f;
 o->vel.x = 2.0f * (a * 0.2f); o->vel.y = b * 0.2f + 0.1f; o->vel.z = 2.0f * (c * 0.2f);
 }

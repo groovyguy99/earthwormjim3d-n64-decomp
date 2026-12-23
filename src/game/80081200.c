@@ -1,4 +1,5 @@
 #include "common.h"
+#include "levobj.h"
 #include "level.h"
 #include "player.h"
 
@@ -946,8 +947,7 @@ typedef struct { f32 f; } IuF;
 #define PLW(o) (*(s32 *)(PL + (o)))
 #define FABS(x) __builtin_fabs(x)
 typedef struct { f32 x, y, z; } IuV;
-typedef struct { u8 p0[0x1C]; u16 *id; u8 p20[0x70]; IuV dir; u8 p9C[4]; IuV pos; u8 pAC[0x24]; } IuO;
-typedef struct { u8 p0[8]; u16 n; u8 pA[2]; IuO *o; } IuL;
+typedef struct { u8 p0[8]; u16 n; u8 pA[2]; LevelObj *o; } IuL;
 typedef struct { s32 n; u8 p4[0x14]; } IuWe;
 typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
 #define PF(o) (((IuF *)(PL + (o)))->f)
@@ -1176,19 +1176,19 @@ void input_update(u8 *a) {
             if (gDebugMenuEnabled != 0 && (gButtonsPressed & 0x20)) {
                 n = 0;
                 for (i = 0; i < LV->n; i++) {
-                    if (LV->o[i].id != NULL && *LV->o[i].id == 0xF) {
+                    if (((u16 *)LV->o[i].script) != NULL && *((u16 *)LV->o[i].script) == 0xF) {
                         if (n == gButtonSequenceIndex) {
                             asm("":"=m"(LV->o));
-                            PF(0x30) = LV->o[i].pos.x;
-                            PF(0x34) = LV->o[i].pos.y;
-                            PF(0x38) = LV->o[i].pos.z;
+                            PF(0x30) = LV->o[i].mtx[3][0];
+                            PF(0x34) = LV->o[i].mtx[3][1];
+                            PF(0x38) = LV->o[i].mtx[3][2];
                             gButtonSequenceIndex = n + 1;
                             LBM_FIX(PL + 0x30);
                             LBM_FIX(PL + 0x34);
                             LBM_FIX(PL + 0x38);
-                            PF(0x30) -= LV->o[i].dir.x * 8.0f;
-                            PF(0x34) -= LV->o[i].dir.y * 8.0f;
-                            PF(0x38) -= LV->o[i].dir.z * 8.0f;
+                            PF(0x30) -= LV->o[i].mtx[2][0] * 8.0f;
+                            PF(0x34) -= LV->o[i].mtx[2][1] * 8.0f;
+                            PF(0x38) -= LV->o[i].mtx[2][2] * 8.0f;
                             PF(0x358) = PF(0x30);
                             PF(0x35C) = PF(0x34);
                             PF(0x360) = PF(0x38);

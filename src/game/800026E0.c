@@ -28,10 +28,6 @@ extern u16 gObjectMaxIndex;
 extern u8 *gCollisionObjs;
 
 typedef struct {
-    f32 x, y, z;
-    u8 pad[0x2C];
-} PathPt;
-typedef struct {
     u8 pad[0x10];
     LevelMover *data;
 } PathOwner;
@@ -153,9 +149,9 @@ void ai_path_get_point_s16(u8 *ai, PathOwner *path, u16 *idx) {
     s32 i;
     if (path != 0 && path->data != 0) {
         i = *idx & 0x7FFF;
-        *(f32 *)(ai + 0x9C) = ((PathPt *)path->data->nodes)[i].x / 8.0f;
-        *(f32 *)(ai + 0xA0) = ((PathPt *)path->data->nodes)[i].y / 8.0f;
-        *(f32 *)(ai + 0xA4) = ((PathPt *)path->data->nodes)[i].z / 8.0f;
+        *(f32 *)(ai + 0x9C) = path->data->nodes[i].pos.x / 8.0f;
+        *(f32 *)(ai + 0xA0) = path->data->nodes[i].pos.y / 8.0f;
+        *(f32 *)(ai + 0xA4) = path->data->nodes[i].pos.z / 8.0f;
     }
 }
 
@@ -171,42 +167,18 @@ inline f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     return 0.0f;
 }
 
-typedef struct {
-    u8 p0[5];
-    u8 a;
-    u8 b;
-    u8 p7[0x25];
-} ApaE;
-typedef struct {
-    f32 x, y, z;
-    u8 pC[0x12];
-    u16 n1;
-    u8 p20[2];
-    u16 n2;
-    u8 p24[8];
-    u8 *l1;
-    u8 *l2;
-    u8 p34[4];
-} ApaN;
-typedef struct {
-    u8 p0[0x98];
-    ApaN *nodes;
-    ApaE *edges;
-    u8 pA0[0x2D];
-    u8 cnt;
-} ApaP;
 s32 ai_path_advance(u8 *o, u8 *a, u16 *st, u8 loop) {
     u16 cur, nxt, old, dir;
     u16 j;
     u8 cnt;
 
-    if (a == NULL || *(ApaP **)(a + 0x10) == NULL) {
+    if (a == NULL || *(LevelMover **)(a + 0x10) == NULL) {
         return 0;
     }
     cur = *st & 0x7FFF;
     nxt = cur;
     dir = *st & 0x8000;
-    cnt = (*(ApaP **)(a + 0x10))->cnt;
+    cnt = (*(LevelMover **)(a + 0x10))->nodeCount;
     old = nxt;
     if (cnt != 1) {
         if (dir) {
@@ -227,17 +199,17 @@ s32 ai_path_advance(u8 *o, u8 *a, u16 *st, u8 loop) {
             nxt = cur + 1;
         }
     }
-    *(f32 *)(o + 0x9C) = (*(ApaP **)(a + 0x10))->nodes[nxt].x / 8.0f;
-    *(f32 *)(o + 0xA0) = (*(ApaP **)(a + 0x10))->nodes[nxt].y / 8.0f;
-    *(f32 *)(o + 0xA4) = (*(ApaP **)(a + 0x10))->nodes[nxt].z / 8.0f;
+    *(f32 *)(o + 0x9C) = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.x / 8.0f;
+    *(f32 *)(o + 0xA0) = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.y / 8.0f;
+    *(f32 *)(o + 0xA4) = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.z / 8.0f;
     *st = nxt | dir;
-    for (j = 0; j < (*(ApaP **)(a + 0x10))->nodes[old].n1; j++) {
-        if ((*(ApaP **)(a + 0x10))->edges[(*(ApaP **)(a + 0x10))->nodes[old].l1[j]].b == nxt) {
+    for (j = 0; j < (u16)(*(LevelMover **)(a + 0x10))->nodes[old].outCount; j++) {
+        if ((*(LevelMover **)(a + 0x10))->links[(*(LevelMover **)(a + 0x10))->nodes[old].outLinks[j]].to == nxt) {
             return 1;
         }
     }
-    for (j = 0; j < (*(ApaP **)(a + 0x10))->nodes[old].n2; j++) {
-        if ((*(ApaP **)(a + 0x10))->edges[(*(ApaP **)(a + 0x10))->nodes[old].l2[j]].a == nxt) {
+    for (j = 0; j < (u16)(*(LevelMover **)(a + 0x10))->nodes[old].inCount; j++) {
+        if ((*(LevelMover **)(a + 0x10))->links[(*(LevelMover **)(a + 0x10))->nodes[old].inLinks[j]].from == nxt) {
             return 1;
         }
     }
@@ -751,9 +723,9 @@ void ai_path_random_point(u8 *ai, PathOwner *path) {
     u32 i;
     if (path != 0 && path->data != 0) {
         i = (u8)rand_byte() % path->data->nodeCount;
-        *(f32 *)(ai + 0x9C) = ((PathPt *)path->data->nodes)[i].x / 8.0f;
-        *(f32 *)(ai + 0xA0) = ((PathPt *)path->data->nodes)[i].y / 8.0f;
-        *(f32 *)(ai + 0xA4) = ((PathPt *)path->data->nodes)[i].z / 8.0f;
+        *(f32 *)(ai + 0x9C) = path->data->nodes[i].pos.x / 8.0f;
+        *(f32 *)(ai + 0xA0) = path->data->nodes[i].pos.y / 8.0f;
+        *(f32 *)(ai + 0xA4) = path->data->nodes[i].pos.z / 8.0f;
     }
 }
 

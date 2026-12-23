@@ -3072,17 +3072,7 @@ const u32 rodata_800C2B28[] __asm__("D_800C2B28") = { 0x00100000, 0x20000000 };
 
 const u32 rodata_800C2B30[] __asm__("D_800C2B30") = { 0x0F1F1F1F, 0x2F000000 };
 
-typedef struct {
-    s32 owned;
-    u8 p4[0x14];
-} WSlotT40;
-typedef struct {
-    u8 p0[0x104];
-    WSlotT40 w[13];
-    u8 x[0x27C - 0x104 - 13 * 0x18];
-    s32 cur;
-} PlayerT40;
-void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, PlayerT40 *p, u8 *lvl) {
+void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, Player *p, u8 *lvl) {
     s32 w = 0;
     if (((LvSfxData *)o->script)->flag >= 0) {
         switch (((LvSfxData *)o->script)->period) {
@@ -3127,12 +3117,12 @@ void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, PlayerT40 *p, u8 *
                 break;
         }
         if (w == 11) {
-            if (p->cur != w) {
+            if (p->curWeapon != w) {
                 trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 1, lvl);
             } else {
                 trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 0, lvl);
             }
-        } else if (p->w[w].owned == 0 || p->cur != w) {
+        } else if (p->weapons[w].ammo == 0 || p->curWeapon != w) {
             trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 1, lvl);
         } else {
             trigger_fire(lvl + 0x174, ((LvSfxData *)o->script)->flag, 0, lvl);

@@ -1743,13 +1743,8 @@ void gamma_correct_rgb8_alt(u8 *arg0) {
     }
 }
 
-typedef struct LtfL {
-    u16 id;
-    struct LtfL *next;
-    void *prev;
-} LtfL;
 typedef struct {
-    LtfL *head;
+    LevelGridLink *head;
     u8 p4[0x14];
 } LtfP;
 typedef struct {
@@ -1761,21 +1756,7 @@ typedef struct {
     u8 p1C[0xA0];
     LtfP *patches;
 } LtfG;
-typedef struct {
-    u8 p0[0x28];
-    LtfL link[6];
-    u8 p70[0x40];
-    s16 xB0;
-    s16 xB2;
-    s16 xB4;
-    s16 xB6;
-    s16 xB8;
-    s16 xBA;
-    u8 pBC[0xC];
-    u16 flags;
-    u16 id;
-} LtfO;
-void level_grid_insert_obj(LtfG *g, LtfO *o) {
+void level_grid_insert_obj(LtfG *g, LevelObj *o) {
     s32 cell;
     s32 x0, x1, z, z0, z1, zs;
     u16 n;
@@ -1784,24 +1765,24 @@ void level_grid_insert_obj(LtfG *g, LtfO *o) {
         return;
     }
     cell = (u16)(g->cw * g->ch);
-    x0 = o->xB0 / cell;
-    z0 = o->xB4 / cell;
-    x1 = (o->xB6 - 1) / cell;
-    z1 = (o->xBA - 1) / cell;
+    x0 = o->worldMinX / cell;
+    z0 = o->worldMinZ / cell;
+    x1 = (o->worldMaxX - 1) / cell;
+    z1 = (o->worldMaxZ - 1) / cell;
     n = 0;
     if ((x1 - x0 + 1) * (z1 - z0 + 1) >= 7) {
-        x0 = (o->xB0 + 1) / cell;
-        z0 = (o->xB4 + 1) / cell;
+        x0 = (o->worldMinX + 1) / cell;
+        z0 = (o->worldMinZ + 1) / cell;
     }
     if (x1 < x0) {
         x0--;
         x1++;
-        o->xB0 = o->xB0;
+        o->worldMinX = o->worldMinX;
     }
     if (z1 < z0) {
         z0--;
         z1++;
-        o->xB4 = o->xB4;
+        o->worldMinZ = o->worldMinZ;
     }
     x0 = (x0 < 0) ? 0 : ((x0 > g->nx - 1) ? g->nx - 1 : x0);
     z0 = (z0 < 0) ? 0 : ((z0 > g->nz - 1) ? g->nz - 1 : z0);
@@ -1811,17 +1792,17 @@ void level_grid_insert_obj(LtfG *g, LtfO *o) {
     for (; x0 <= x1; x0++) {
         for (z0 = zs; z0 <= z1; z0++) {
             if (n >= 6) {
-                ((void (*)(const char *, s32, s32))debug_printf)("Line 98: Object %d covers > %d patches.\n", o->id, 6);
+                ((void (*)(const char *, s32, s32))debug_printf)("Line 98: Object %d covers > %d patches.\n", o->index, 6);
                 return;
             }
             p = &g->patches[x0 + z0 * g->nx];
-            o->link[n].id = o->id;
-            o->link[n].next = p->head;
-            o->link[n].prev = p;
+            o->gridLinks[n].objIndex = o->index;
+            o->gridLinks[n].next = p->head;
+            o->gridLinks[n].prev = p;
             if (p->head != NULL) {
-                p->head->prev = &o->link[n].next;
+                p->head->prev = &o->gridLinks[n].next;
             }
-            p->head = &o->link[n];
+            p->head = &o->gridLinks[n];
             n++;
         }
     }
@@ -2732,19 +2713,12 @@ typedef struct {
     u16 idx;
     u16 pad;
 } LlpE;
-typedef struct {
-    u8 p0[0xC];
-    u8 *def;
-    u8 p10[0x90];
-    f32 x, y, z;
-    u8 pAC[0x24];
-} LlpO;
 #define LLP_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-#define LLP_O (((LlpO *)*(u8 **)(l + 0xC))[i])
+#define LLP_O (((LevelObj *)*(u8 **)(l + 0xC))[i])
 #define LLP_P ((*(LlpE **)(l + 0x5DC))[k])
 void level_load_paths(l) u8 *l;
 {
@@ -2754,14 +2728,14 @@ void level_load_paths(l) u8 *l;
     *(LlpE **)(l + 0x5DC) = ((void *(*)(s32))heap_reserve)(*(u8 *)(l + 0x5C8) * 0x24);
     k = 0;
     for (i = 0; i < *(u16 *)(l + 8); i++) {
-        if (LLP_O.def != NULL && LLP_O.def[3] == 6) {
+        if (LLP_O.props != NULL && LLP_O.props[3] == 6) {
             LLP_P.idx = i;
-            LLP_P.a = LLP_O.def[0x1E];
-            LLP_P.b2 = LLP_O.def[0x1B];
-            LLP_P.b3 = LLP_O.def[0x1C];
-            LLP_P.b4 = LLP_O.def[0x1D];
-            LLP_P.b5 = LLP_O.def[0x1F];
-            switch (LLP_O.def[0x20]) {
+            LLP_P.a = LLP_O.props[0x1E];
+            LLP_P.b2 = LLP_O.props[0x1B];
+            LLP_P.b3 = LLP_O.props[0x1C];
+            LLP_P.b4 = LLP_O.props[0x1D];
+            LLP_P.b5 = LLP_O.props[0x1F];
+            switch (LLP_O.props[0x20]) {
                 case 2:
                     LLP_P.x8 = 1.0f;
                     LLP_P.xC = 0.0f;
@@ -2778,9 +2752,9 @@ void level_load_paths(l) u8 *l;
                     LLP_P.x10 = 5.0f;
                     break;
             }
-            LLP_P.p[0] = LLP_O.x;
-            LLP_P.p[1] = LLP_O.y;
-            LLP_P.p[2] = LLP_O.z;
+            LLP_P.p[0] = LLP_O.mtx[3][0];
+            LLP_P.p[1] = LLP_O.mtx[3][1];
+            LLP_P.p[2] = LLP_O.mtx[3][2];
             LLP_DIV8(LLP_P.p[0]);
             LLP_DIV8(LLP_P.p[1]);
             LLP_DIV8(LLP_P.p[2]);
@@ -2902,32 +2876,31 @@ void level_load_chars(lv)
 typedef struct { u8 p0[0x34]; u32 *trg; u8 p38[0x30]; } LltRow;
 extern LltRow D_800A8A00_llt[] __asm__("gLevelAssetTable");
 typedef struct { u16 type; u16 a; u16 b; u16 c; u16 x8; u16 xA; u8 pC[2]; s16 d; s16 e; u8 p12[2]; s32 x14; } LlgT;
-typedef struct { u8 p0[8]; u8 *def; u8 *gfx; u8 p10[0xC]; LlgT *trg; u8 p20[0xB0]; } LlgO;
 void level_load_triggers(u8 *lvl, s32 idx) {
     u32 *tbl = D_800A8A00_llt[idx].trg;
     u16 i;
     u32 *e;
     u16 n;
     LlgT *t;
-    LlgO *o;
+    LevelObj *o;
 
     for (i = 0; (tbl[i * 2] & 0xFFF00000) != 0xFFF00000; i++) {
         e = (u32 *)(i * 2 * sizeof(u32) + (u32)tbl);
         n = e[0] >> 20;
         if (((e[0] >> 12) & 0xFF) - 1 == 0x5D) {
-            o = &(*(LlgO **)(lvl + 0xC))[n];
-            o->gfx = ((void *(*)(s32))heap_reserve)(0x22);
-            o->gfx[3] = 4;
-            o->gfx[0x18] = e[0] >> 4;
-            { u8 *g = o->gfx; u32 h = (e[0] & 0xF) << 4; g[0x19] = (e[1] >> 28) | h; }
-            o->gfx[0x1A] = e[1] >> 20;
-            o->gfx[2] = 8;
+            o = &(*(LevelObj **)(lvl + 0xC))[n];
+            o->props = ((void *(*)(s32))heap_reserve)(0x22);
+            o->props[3] = 4;
+            o->props[0x18] = e[0] >> 4;
+            { u8 *g = o->props; u32 h = (e[0] & 0xF) << 4; g[0x19] = (e[1] >> 28) | h; }
+            o->props[0x1A] = e[1] >> 20;
+            o->props[2] = 8;
             continue;
         }
         t = NULL;
-        if ((*(LlgO **)(lvl + 0xC))[n].trg == NULL) {
+        if (((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script) == NULL) {
             t = ((void *(*)(s32))heap_reserve)(0x18);
-            (*(LlgO **)(lvl + 0xC))[n].trg = t;
+            *(LlgT **)&(*(LevelObj **)(lvl + 0xC))[n].script = t;
             t->type = ((e[0] >> 12) & 0xFF) - 1;
             t->a = (e[0] >> 4) & 0xFF;
             { u32 h = (e[0] & 0xF) << 4; t->b = (e[1] >> 28) | h; }
@@ -2940,21 +2913,21 @@ void level_load_triggers(u8 *lvl, s32 idx) {
             t->xA = 0;
             t->x14 = 0;
         }
-        if ((*(LlgO **)(lvl + 0xC))[n].def != NULL && *(void **)((*(LlgO **)(lvl + 0xC))[n].def + 0x10) != NULL
-            && (*(LlgO **)(lvl + 0xC))[n].trg == NULL) {
-            (*(LlgO **)(lvl + 0xC))[n].trg = ((void *(*)(s32))heap_reserve)(0x18);
-            (*(LlgO **)(lvl + 0xC))[n].trg->type = 2;
-            (*(LlgO **)(lvl + 0xC))[n].trg->a = 1;
-            (*(LlgO **)(lvl + 0xC))[n].trg->b = 0;
-            (*(LlgO **)(lvl + 0xC))[n].trg->c = 0;
-            (*(LlgO **)(lvl + 0xC))[n].trg->d = -1;
-            (*(LlgO **)(lvl + 0xC))[n].trg->e = -1;
+        if ((*(LevelObj **)(lvl + 0xC))[n].model != NULL && *(void **)((*(LevelObj **)(lvl + 0xC))[n].model + 0x10) != NULL
+            && ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script) == NULL) {
+            *(LlgT **)&(*(LevelObj **)(lvl + 0xC))[n].script = ((void *(*)(s32))heap_reserve)(0x18);
+            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->type = 2;
+            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->a = 1;
+            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->b = 0;
+            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->c = 0;
+            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->d = -1;
+            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->e = -1;
         }
         if (t != NULL && t->type == 0x2C) {
-            if ((*(LlgO **)(lvl + 0xC))[n].gfx == NULL) {
-                (*(LlgO **)(lvl + 0xC))[n].gfx = ((void *(*)(s32))heap_reserve)(0x22);
+            if ((*(LevelObj **)(lvl + 0xC))[n].props == NULL) {
+                (*(LevelObj **)(lvl + 0xC))[n].props = ((void *(*)(s32))heap_reserve)(0x22);
             }
-            *(u16 *)((*(LlgO **)(lvl + 0xC))[n].gfx + 4) |= 0x200;
+            *(u16 *)((*(LevelObj **)(lvl + 0xC))[n].props + 4) |= 0x200;
         }
     }
 }
