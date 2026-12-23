@@ -2456,31 +2456,31 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
         *p += 0.05f;
     }
     gCameraScripted = 2;
-    if ((*(u16 *)(*(u8 **)(((u8 *)o_) + 0x1C) + 4)) != 0 && gPlayer->cameraRideTimer == 0) {
+    if ((*(u16 *)(SCALAR(o_->script) + 4)) != 0 && gPlayer->cameraRideTimer == 0) {
         player_set_move_speed(0.0f, gPlayer);
         gPlayer->cameraRideTimer = 2;
     }
     p = &gCameraNegX;
     *p += (-o_->mtx[3][0] - *p) * gCameraBlend;
     gCameraNegY += (-o_->mtx[3][1] - gCameraNegY) * gCameraBlend;
-    gCameraNegZ += (-(*(f32 *)(((u8 *)o_) + 0xA8)) - gCameraNegZ) * gCameraBlend;
-    switch ((*(u16 *)(*(u8 **)(((u8 *)o_) + 0x1C) + 2))) {
+    gCameraNegZ += (-SCALAR(o_->mtx[3][2]) - gCameraNegZ) * gCameraBlend;
+    switch ((*(u16 *)(SCALAR(o_->script) + 2))) {
     case 0:
         break;
     case 1:
         gCameraTargetX = pl->mtx[3][0] * 8.0f;
-        gCameraTargetY = (*(f32 *)((u8 *)pl + 0x34) + 7.0f) * 8.0f;
-        gCameraTargetZ = *(f32 *)((u8 *)pl + 0x38) * 8.0f;
+        gCameraTargetY = (SCALAR(pl->mtx[3][1]) + 7.0f) * 8.0f;
+        gCameraTargetZ = SCALAR(pl->mtx[3][2]) * 8.0f;
         break;
     case 2:
         if (o_->mover != NULL && o_->mover->flags & 2) {
             gCameraTargetX = o_->mtx[3][0] + o_->mtx[0][0] * 4.0f;
-            gCameraTargetY = (*(f32 *)(((u8 *)o_) + 0xA4)) + (*(f32 *)(((u8 *)o_) + 0x74)) * 4.0f;
-            gCameraTargetZ = (*(f32 *)(((u8 *)o_) + 0xA8)) + (*(f32 *)(((u8 *)o_) + 0x78)) * 4.0f;
+            gCameraTargetY = SCALAR(o_->mtx[3][1]) + SCALAR(o_->mtx[0][1]) * 4.0f;
+            gCameraTargetZ = SCALAR(o_->mtx[3][2]) + SCALAR(o_->mtx[0][2]) * 4.0f;
         } else {
             gCameraTargetX = o_->mtx[3][0] + o_->mtx[2][0] * 4.0f;
-            gCameraTargetY = (*(f32 *)(((u8 *)o_) + 0xA4)) + (*(f32 *)(((u8 *)o_) + 0x94)) * 4.0f;
-            gCameraTargetZ = (*(f32 *)(((u8 *)o_) + 0xA8)) + (*(f32 *)(((u8 *)o_) + 0x98)) * 4.0f;
+            gCameraTargetY = SCALAR(o_->mtx[3][1]) + SCALAR(o_->mtx[2][1]) * 4.0f;
+            gCameraTargetZ = SCALAR(o_->mtx[3][2]) + SCALAR(o_->mtx[2][2]) * 4.0f;
         }
         break;
     }
@@ -2512,7 +2512,7 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
     gCameraUpX = -u[0];
     gCameraUpY = -u[1];
     gCameraUpZ = -u[2];
-    if ((*(u16 *)(*(u8 **)(((u8 *)o_) + 0x1C) + 8)) == 0) {
+    if ((*(u16 *)(SCALAR(o_->script) + 8)) == 0) {
         q = &D_800C6300;
         gCameraParams = q;
         *q = 8;
@@ -2526,10 +2526,10 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
         gCameraPosZ = gCameraNegZ / 8.0f;
         gCameraPosY = gCameraNegY / 8.0f + 7.0f;
 { f32 y2; f32 z2, zz; register f32 X asm("$f12"); register f32 Z asm("$f10"); f32 Y; register s32 i asm("$3"); s32 i2, i3;
- l35_cc4f = -gCameraPosX - *(f32 *)((u8 *)pl + 0x30);
- y2 = -gCameraPosY - *(f32 *)((u8 *)pl + 0x34);
+ l35_cc4f = -gCameraPosX - SCALAR(pl->mtx[3][0]);
+ y2 = -gCameraPosY - SCALAR(pl->mtx[3][1]);
  Y = -gCameraNegY; X = -gCameraNegX; Z = -gCameraNegZ; Y = Y - 7.0f; 
- i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -gCameraPosZ; zz = *(f32 *)((u8 *)pl + 0x38);
+ i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -gCameraPosZ; zz = SCALAR(pl->mtx[3][2]);
  D_800C6302 = i;  i2 = (s32)Z; asm(""); z2 = z2 - zz; asm(""); D_800C6306 = i2; asm(""); i3 = (s32)Y; D_800C6304 = i3; asm(""); D_800E9CCC = z2; asm(""); }
         l35_cb8 = l35_cc4;
         gCameraBlendFrames = 30;
@@ -3791,15 +3791,15 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
             sfx_play_if_idle(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
         }
         gCameraMoveByCamera = 0;
-        *(u16 *)((*(u8 **)(((u8 *)o) + 0x1C)) + 8) = 1;
+        *(u16 *)(SCALAR(o->script) + 8) = 1;
         if (*(u16 *)(o->script + 0xA) == 0) {
             *(u16 *)(o->script + 0xA) = 1;
             gCameraBlend = 0.0f;
-            { register u16 n6 asm("$18"); n6 = *(u16 *)((*(u8 **)(((u8 *)o) + 0x1C)) + 6);
+            { register u16 n6 asm("$18"); n6 = *(u16 *)(SCALAR(o->script) + 6);
             if (n6 != 0) {
                 if (fired) {
                     gCameraBlend = 1.0f;
-                    (*(u8 **)(((u8 *)o) + 0x10))[0xCF] = (*(u8 **)(((u8 *)o) + 0x10))[0xCD] - 2;
+                    SCALAR(SCALAR(o->mover)->node) = SCALAR(SCALAR(o->mover)->nodeCount) - 2;
                     o->mover->curLink = o->mover->linkCount - 1;
                     o->mover->startTime = 0.0f;
                     for (i = 0; i < o->mover->linkCount - 1; i++) {
@@ -3867,14 +3867,14 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
     gCameraScripted = 2;
     {
     register f32 k asm("$f4"); register f32 v asm("$f0"); register f32 w asm("$f2");
-    v = *(f32 *)(((u8 *)o) + 0xA0); w = c[0 - 0x2B]; v = -v; v = v - w; k = *c; v = v * k; cx = w + v; c[0 - 0x2B] = cx;
+    v = SCALAR(o->mtx[3][0]); w = c[0 - 0x2B]; v = -v; v = v - w; k = *c; v = v * k; cx = w + v; c[0 - 0x2B] = cx;
     v = o->mtx[3][1]; w = c[1 - 0x2B]; v = -v; v = v - w; v = v * k; cy = w + v; c[1 - 0x2B] = cy;
     v = o->mtx[3][2]; w = c[2 - 0x2B]; v = -v; v = v - w; v = v * k; cz = w + v; c[2 - 0x2B] = cz;
     {
     register f32 X asm("$f6"); register f32 Y asm("$f2"); register f32 Z asm("$f0");
     v = p->mtx[3][0]; X = v * 8.0f; gCameraTargetX = X;
-    v = *(f32 *)((u8 *)p + 0x34); v = v + 7.0f; Y = v * 8.0f; gCameraTargetY = Y;
-    v = *(f32 *)((u8 *)p + 0x38); Z = v * 8.0f;
+    v = SCALAR(p->mtx[3][1]); v = v + 7.0f; Y = v * 8.0f; gCameraTargetY = Y;
+    v = SCALAR(p->mtx[3][2]); Z = v * 8.0f;
     s = k + k;
     gCameraTargetZ = Z;
     if (s > 1.0f) s = 1.0f;
@@ -3901,7 +3901,7 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
     gCameraUpX = -cr.x;
     gCameraUpY = -cr.y;
     gCameraUpZ = -cr.z;
-    if (*(u16 *)((*(u8 **)(((u8 *)o) + 0x1C)) + 8) == 0) {
+    if (*(u16 *)(SCALAR(o->script) + 8) == 0) {
         register f32 X asm("$f10"); register f32 Y asm("$f8"); register f32 Z asm("$f12");
         register f32 x asm("$f4"); register f32 y asm("$f2"); register f32 z asm("$f6");
         register s32 e8 asm("$2"); register s8 *q asm("$3");
@@ -3928,10 +3928,10 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
         gCameraPosY = y;
         {
         register f32 t asm("$f0"); register f32 t2 asm("$f2"); register s32 w asm("$3"); register s32 w2 asm("$2");
-        t = *(f32 *)((u8 *)p + 0x30); x = -x; x = x - t; mp_c4 = x; 
-        t = *(f32 *)((u8 *)p + 0x34); y = -y; y = y - t; Y = -Y; X = -X; Z = -Z; Y = Y - 7.0f;
+        t = SCALAR(p->mtx[3][0]); x = -x; x = x - t; mp_c4 = x; 
+        t = SCALAR(p->mtx[3][1]); y = -y; y = y - t; Y = -Y; X = -X; Z = -Z; Y = Y - 7.0f;
         w = (s32)X; asm volatile(""); mp_c8 = y; 
-        t = *(f32 *)((u8 *)p + 0x38); z = -z; D_800C635A = w; 
+        t = SCALAR(p->mtx[3][2]); z = -z; D_800C635A = w; 
         asm("":"=f"(Z):"0"(Z),"m"(D_800C635A));
         w2 = (s32)Z; z = z - t; D_800C635E = w2; w2 = (s32)Y; D_800C635C = w2;
         mp_cc = z; asm volatile("");
@@ -4651,7 +4651,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 pl->controlLocked = 1;
                 if (LRR_D(o)->snd != 0) {
                     *(Vec3f *)p = *(Vec3f *)&pl->mtx[3][0];
-                    *(f32 *)((u8 *)pl + 0x30) -= (p[0].f - ((f32 *)&gUdderCenter)[0] / 8.0f) * 0.5f;
+                    SCALAR(pl->mtx[3][0]) -= (p[0].f - ((f32 *)&gUdderCenter)[0] / 8.0f) * 0.5f;
                     pl->mtx[3][2] -= (p[2].f - gUdderCenterZ / 8.0f) * 0.5f;
                 }
             }

@@ -3980,7 +3980,7 @@ void level_enter_door(LevelObj *o) {
         t = level_find_nth_type4_obj(o->props->destEntry);
         if (o->props->kind == 1) {
             player_set_anim(3, gPlayer);
-            *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
+            SCALAR(gPlayer->state) = 0;
             gLevelExitTimer = 0x1E;
             screen_wipe_start(0x1E, 1, 0);
             fade = 0x3C;
@@ -3988,14 +3988,14 @@ void level_enter_door(LevelObj *o) {
                 sfx_fade_all(0x1E);
             }
             gExitDirX = o->mtx[2][0];
-            gExitDirZ = *(f32 *)(((u8 *)o) + 0x98);
+            gExitDirZ = SCALAR(o->mtx[2][2]);
         } else {
             if (o->props->kind != 4) {
                 fade = 0x1E;
                 screen_wipe_start(0xF, 3, 1);
             }
             gLevelExitTimer = 0;
-            if (gCurLevel->id != (*(LevelObjProps **)(((u8 *)o) + 0xC))->destLevel) {
+            if (gCurLevel->id != SCALAR(o->props)->destLevel) {
                 sfx_fade_all(0xF);
             }
         }
@@ -4010,7 +4010,7 @@ void level_enter_door(LevelObj *o) {
     }
 end:
     gNextLevelEntry = o->props->destEntry;
-    gNextLevel = (*(LevelObjProps **)(((u8 *)o) + 0xC))->destLevel;
+    gNextLevel = SCALAR(o->props)->destLevel;
 }
 
 const u32 rodata_800C1760[] __asm__("D_800C1760") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };

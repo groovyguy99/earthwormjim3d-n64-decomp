@@ -1233,14 +1233,14 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
         for (z = z0; z < z1; z++) {
             { register SdlC *g asm("$4"); g = SDL_GRID; g = &g[j + z * sdl_g[2]]; l = g->head; } for (; l != NULL; l = l->next) {
                 e = (u8 *)&((SdlO *)SDL_OBJS)[l->id]; asm("":"=m"(l->id));
-                if (*(u8 * *)&e->props != NULL && (*(u16 *)(*(u8 * *)&e->props + 4) & 0x800)) {
+                if (e->props != NULL && (e->props->flags & 0x800)) {
                     continue;
                 }
                 if (e->worldMinX <= p[0] + rad && e->worldMinZ <= p[2] + rad &&
                     e->worldMinY <= p[1] + rad && p[0] - rad <= e->worldMaxX &&
                     p[2] - rad <= e->worldMaxZ && p[1] - rad <= e->worldMaxY &&
-                    (*(u16 * *)&e->script == NULL ||
-                     ((**(u16 * *)&e->script != 0x31) & (**(u16 * *)&e->script != 0x4E)))) {
+                    (e->script == NULL ||
+                     ((*((u16 *)e->script) != 0x31) & (*((u16 *)e->script) != 0x4E)))) {
                     for (i = 0; i < n; i++) {
                         if (ids[i] == l->id) {
                             i = n + 1;
@@ -1261,7 +1261,7 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
     for (i = 0; i < n; i++) {
         e = (u8 *)&((SdlO *)SDL_OBJS)[ids[i]];
         if ((e->flags & 1) && e->vtx != NULL) {
-            for (k = 0; k < (**(u16 * *)&e->model & 0x3FF); k++) {
+            for (k = 0; k < (*((u16 *)e->model) & 0x3FF); k++) {
                 dup = 0;
                 for (j = 0; j < cnt; j++) {
                     if (e == sdl_list[j].o && k == sdl_list[j].idx) {
@@ -1270,9 +1270,9 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
                     }
                 }
                 if (!dup) {
-                    w.x = SDL_V(k).ob[0];
-                    w.y = SDL_V(k).ob[1];
-                    w.z = SDL_V(k).ob[2];
+                    w.x = ((SdlVtx *)e->vtx)[k].ob[0];
+                    w.y = ((SdlVtx *)e->vtx)[k].ob[1];
+                    w.z = ((SdlVtx *)e->vtx)[k].ob[2];
                     t = w;
                     w.x = t.x * e->mtx[0][0] + t.y * e->mtx[1][0] + t.z * e->mtx[2][0] + e->mtx[3][0];
                     w.y = t.x * e->mtx[0][1] + t.y * e->mtx[1][1] + t.z * e->mtx[2][1] + e->mtx[3][1];
@@ -1280,9 +1280,9 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
                     if ((w.x - p[0]) * (w.x - p[0]) + (w.y - p[1]) * (w.y - p[1]) + (w.z - p[2]) * (w.z - p[2]) <= rad) {
                         sdl_list[gLitVtxCount].o = e;
                         sdl_list[gLitVtxCount].idx = k;
-                        sdl_list[gLitVtxCount].r = SDL_V(k).cn[0];
-                        sdl_list[gLitVtxCount].g = SDL_V(k).cn[1];
-                        sdl_list[gLitVtxCount].b = SDL_V(k).cn[2];
+                        sdl_list[gLitVtxCount].r = ((SdlVtx *)e->vtx)[k].cn[0];
+                        sdl_list[gLitVtxCount].g = ((SdlVtx *)e->vtx)[k].cn[1];
+                        sdl_list[gLitVtxCount].b = ((SdlVtx *)e->vtx)[k].cn[2];
                         sdl_list[gLitVtxCount++].a = a4;
                         SDL_ADD(0, r)
                         SDL_ADD(1, g)
@@ -2412,7 +2412,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
                     if (gNextLevelEntry != -2 ? ((*(u8 **)(e + 0xC))[2] & 2) : (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x16)) {
                         lv->startPos.x = *(f32 *)(e + 0xA0) / 8.0f;
                         lv->startPos.y = *(f32 *)(e + 0xA4) / 8.0f;
-                        *(f32 *)((u8 *)lv + 0x2F4) = *(f32 *)(e + 0xA8) / 8.0f;
+                        SCALAR(lv->startPos.z) = *(f32 *)(e + 0xA8) / 8.0f;
                         gSpawnPoint = e;
                         lv->startDir.x = -*(f32 *)(e + 0x90);
                         lv->startDir.y = -*(f32 *)(e + 0x94);

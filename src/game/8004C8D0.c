@@ -986,12 +986,12 @@ void player_aim_update(Player *p)
   {
     return;
   }
-  *((f32 *) ((u8 *)p + 0x49C)) = -gCameraNegX;
-  *((f32 *) ((u8 *)p + 0x4A0)) = -gCameraNegY;
+  SCALAR(p->aimStartDir.x) = -gCameraNegX;
+  SCALAR(p->aimStartDir.y) = -gCameraNegY;
   new_var = -gCameraNegZ;
   p->aimSavedState = p->state;
   p->aimMovingBack = p->state == 0x11;
-  *((s32 *) ((u8 *)p + 0x2F0)) = 0x18;
+  SCALAR(p->state) = 0x18;
   p->aimStartDir.z = new_var;
   p->aimDir = p->moveDir;
   p->aimBaseDir = p->moveDir;
@@ -1004,7 +1004,7 @@ void player_aim_update(Player *p)
   p->aimPhase = 0;
   p->aimTimer = 10;
   p->aimSavedCameraDir = *((Vec3f *) (&D_800E9CC4));
-  c = *((u16 *) (((u8 *)p + (p->curWeapon * 0x18)) + 0x10A));
+  c = SCALAR(p->weapons[p->curWeapon].type);
   if ((((((c == 0xC) || (c == 0xF)) || (c == 0xB)) || (c == 0)) || (c == 0xA)) || (c == 0xE))
   {
     p->aimCanFire = 1;
@@ -2037,7 +2037,7 @@ void player_cycle_weapon(Player *p) {
 
     gPlayer->prevWeapon = gPlayer->curWeapon;
     ((void (*)(u8 *))player_play_weapon_end_sfx)(p);
-    *(s32 *)((u8 *)p + 0x27C) = (p->curWeapon + 1) % 13;
+    SCALAR(p->curWeapon) = (p->curWeapon + 1) % 13;
     if (gCheatAmmo != 0) {
         p->weapons[p->curWeapon].ammo = 200;
     }
@@ -2235,8 +2235,8 @@ s32 player_fly_update(Player *o) {
             v[1] = 14.0f;
             break;
     }
-    *(f32 *)((u8 *)o + 0x30) = gFlyStartX + gFlyDeltaX * k * v[0];
-    *(f32 *)((u8 *)o + 0x34) = gFlyStartY + gFlyDeltaY * k * v[1];
+    SCALAR(o->mtx[3][0]) = gFlyStartX + gFlyDeltaX * k * v[0];
+    SCALAR(o->mtx[3][1]) = gFlyStartY + gFlyDeltaY * k * v[1];
     o->mtx[3][2] = gFlyStartZ + gFlyDeltaZ * k * v[2];
     return 0;
 }

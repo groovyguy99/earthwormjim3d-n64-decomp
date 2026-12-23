@@ -603,9 +603,9 @@ s32 level_load(s32 lv) {
     level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
     p3 = (Player *)LLP;
     l3 = (LevelState *)((u8 *)gCurLevel);
-    *(f32 *)(((u8 *)p3) + 0x30) = gLevelStartX;
+    SCALAR(p3->mtx[3][0]) = gLevelStartX;
     p3->mtx[3][1] = gLevelStartY;
-    *(f32 *)(((u8 *)p3) + 0x35C) = l3->startPos.y;
+    SCALAR(p3->prevPos.y) = l3->startPos.y;
     p3->mtx[3][2] = gLevelStartZ;
     heap_snapshot();
     level_grid_insert_all((u8 *)&gCollisionCellSize - 0x14);
@@ -708,11 +708,11 @@ void player_spawn_at(LevelObj *s) {
         gCameraParams = *(s32 *)&s->drawData + 2;
     }
     D_800E9C94 = 0;
-    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, gPlayer->mtx[3][0], gPlayer->mtx[3][1],
-           *(f32 *)((u8 *)gPlayer + 0x38), gPlayer->vel.x, gPlayer->vel.z);
+    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, SCALAR(gPlayer->mtx[3][0]), SCALAR(gPlayer->mtx[3][1]),
+           SCALAR(gPlayer->mtx[3][2]), gPlayer->vel.x, gPlayer->vel.z);
     gCameraBlend = 1.0f;
-    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, gPlayer->mtx[3][0], gPlayer->mtx[3][1],
-           *(f32 *)((u8 *)gPlayer + 0x38), gPlayer->vel.x, gPlayer->vel.z);
+    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, SCALAR(gPlayer->mtx[3][0]), SCALAR(gPlayer->mtx[3][1]),
+           SCALAR(gPlayer->mtx[3][2]), gPlayer->vel.x, gPlayer->vel.z);
     pl = gPlayer;
     pl->prevPos.x = s->mtx[3][0] / 8.0f;
     pl->prevPos.y = pl->mtx[3][1] = s->worldMinY / 8 + 1.0f;
@@ -735,7 +735,7 @@ void player_spawn_at(LevelObj *s) {
         ((void (*)(f32, s32))music_fade_out)(1.0f, 25);
     }
     gLevelExitTimer = 0;
-    if (*(u8 **)(((u8 *)s) + 0xC) != NULL) {
+    if (SCALAR(s->props) != NULL) {
         s16 t = s->props->kind;
         if (t != 1 && t != 16) {
             if (t == 20) {
@@ -760,7 +760,7 @@ main:
         screen_wipe_start(gLevelExitTimer, 2, 0);
     }
     gExitDirX = -s->mtx[2][0];
-    gExitDirZ = -*(f32 *)(((u8 *)s) + 0x98);
+    gExitDirZ = -SCALAR(s->mtx[2][2]);
     gPlayer->airborne = 0;
     gPlayer->speed = 2.0f;
     gPlayer->state = 0;
@@ -862,7 +862,7 @@ void player_return_to_spawn(u8 *arg0)
       ;
       gPlayer->moveDir.x = -s->mtx[2][0];
       gPlayer->moveDir.y = -s->mtx[2][1];
-      *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (((u8 *)s) + 0x98)));
+      SCALAR(gPlayer->moveDir.z) = -SCALAR(s->mtx[2][2]);
       ;
       ((void (*)(s32)) music_start_level)(gNextLevel);
       goto spawn;
@@ -1290,8 +1290,8 @@ void level_start(void) {
     LSF(f32, LLP, 0x2AC) = LSF(f32, LLL, 0x2FC);
     LSF(f32, LLP, 0x2B0) = LSF(f32, LLL, 0x300);
     if (gCheckpointSet != 0) {
-        *(f32 *)(LLP + 0x30) = gCheckpointX;
-        *(f32 *)(LLP + 0x34) = gCheckpointY;
+        SCALAR(gPlayer->mtx[3][0]) = gCheckpointX;
+        SCALAR(gPlayer->mtx[3][1]) = gCheckpointY;
         gPlayer->mtx[3][2] = gCheckpointZ;
         hud_banner_set(&gHudState, "checkpoint", 0x3C, 0x140, 0x96);
         if (0) {

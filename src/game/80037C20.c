@@ -449,7 +449,7 @@ u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *c, f32 x, f32 z)
   }
   else
   {
-    f32 t = *((f32 *) ((u8 *)c + 0x160));
+    f32 t = c->rotMtx[1][2];
     if (0.707f < t)
     {
       return 1;
@@ -459,10 +459,10 @@ u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *c, f32 x, f32 z)
       return 1;
     }
   }
-  ss = (*((f32 *) ((u8 *)o + 0x24))); hf = 0.5f; ox = x * ss;
-  cx = (((f32) ((*((s16 *) ((u8 *)o + 0xB0))) + (*((s16 *) ((u8 *)o + 0xB6))))) * hf) + ox;
-  yc = ((((f32) ((*((s16 *) ((u8 *)o + 0xB2))) + (*((s16 *) ((u8 *)o + 0xB8))))) * hf) + ({ lb = o->worldMaxZ;  oz = z * ss; asm(""::"r"(lb),"f"(oz):"$f2"); t = c->posMtx[3][1]; t; })) * (*((f32 *) ((u8 *)c + 0x160)));
-  cz = (((f32) ((*((s16 *) ((u8 *)o + 0xB4))) + (lb))) * hf) + oz;
+  ss = o->unk24; hf = 0.5f; ox = x * ss;
+  cx = (((f32) (o->worldMinX + o->worldMaxX)) * hf) + ox;
+  yc = ((((f32) (o->worldMinY + o->worldMaxY)) * hf) + ({ lb = o->worldMaxZ;  oz = z * ss; asm(""::"r"(lb),"f"(oz):"$f2"); t = c->posMtx[3][1]; t; })) * c->rotMtx[1][2];
+  cz = (((f32) (o->worldMinZ + (lb))) * hf) + oz;
   a = (cx - ox) + c->posMtx[3][0];
   g = yc + a * ({ kx = c->rotMtx[0][2]; kx; });
   h = (cz - oz) + ({ pz = c->posMtx[3][2]; pz; }); h *= c->rotMtx[2][2];
@@ -478,19 +478,19 @@ u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *c, f32 x, f32 z)
   {
     return 0;
   }
-  if ((wds_px(m, (cx + oz) + ox, *((s16 *) ((u8 *)o + 0xB2)), (cz - ox) + oz) < (-1.0f)) && (wds_px(m, (cx + oz) + ox, *((s16 *) ((u8 *)o + 0xB8)), (cz - ox) + oz) < (-1.0f)))
+  if ((wds_px(m, (cx + oz) + ox, o->worldMinY, (cz - ox) + oz) < (-1.0f)) && (wds_px(m, (cx + oz) + ox, o->worldMaxY, (cz - ox) + oz) < (-1.0f)))
   {
     return 0;
   }
-  if ((wds_px(m, (cx - oz) + ox, *((s16 *) ((u8 *)o + 0xB2)), (cz + ox) + oz) > 1.0f) && (wds_px(m, (cx - oz) + ox, *((s16 *) ((u8 *)o + 0xB8)), (cz + ox) + oz) > 1.0f))
+  if ((wds_px(m, (cx - oz) + ox, o->worldMinY, (cz + ox) + oz) > 1.0f) && (wds_px(m, (cx - oz) + ox, o->worldMaxY, (cz + ox) + oz) > 1.0f))
   {
     return 0;
   }
-  if ((wds_py(m, (cx - ox) - ox, *((s16 *) ((u8 *)o + 0xB2)), (cz - oz) - oz) > 1.0f) && (wds_py(m, cx, *((s16 *) ((u8 *)o + 0xB2)), cz) > 1.0f))
+  if ((wds_py(m, (cx - ox) - ox, o->worldMinY, (cz - oz) - oz) > 1.0f) && (wds_py(m, cx, o->worldMinY, cz) > 1.0f))
   {
     return 0;
   }
-  if ((wds_py(m, cx, *((s16 *) ((u8 *)o + 0xB8)), cz) < (-1.0f)) && (wds_py(m, (cx - ox) - ox, *((s16 *) ((u8 *)o + 0xB8)), (cz - oz) - oz) < (-1.0f)))
+  if ((wds_py(m, cx, o->worldMaxY, cz) < (-1.0f)) && (wds_py(m, (cx - ox) - ox, o->worldMaxY, (cz - oz) - oz) < (-1.0f)))
   {
     return 0;
   }

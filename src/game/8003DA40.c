@@ -981,7 +981,7 @@ s32 menu_goto_level(s32 lvl) {
     D_800E03F4 = 25.0f;
     D_800E03F0 = 25.0f;
     D_800E03EC = 25.0f;
-    if (lvl == *(u16 *)((u8 *)gCurLevel + 0x168)) {
+    if (lvl == SCALAR(gCurLevel->id)) {
         level_start();
     }
     gLevelExitTimer = 0;
@@ -1115,8 +1115,8 @@ extern u8 gCheckpointSet;
 inline void menu_set_checkpoint(void) {
     Player *pl = (Player *)((u8 *)gPlayer);
     gCheckpointX = pl->mtx[3][0];
-    gCheckpointY = *(f32 *)(((u8 *)pl) + 0x34) + 0.3f;
-    gCheckpointZ = *(f32 *)(((u8 *)pl) + 0x38);
+    gCheckpointY = SCALAR(pl->mtx[3][1]) + 0.3f;
+    gCheckpointZ = SCALAR(pl->mtx[3][2]);
     gCheckpointSet = 1;
     gMenuActive = 0;
     ((void (*)(void *, const char *, s32, s32, s32))hud_banner_set)(gHudState, "checkpoint", 60, 320, 150);

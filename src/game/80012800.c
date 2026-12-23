@@ -4784,8 +4784,8 @@ void enemy_ai_21(u8 **o, u8 *d) {
                     *(Vec3f *)(o + 0x9C / 4) = *(Vec3f *)(t + 0x70);
                 }
             }
-            if ((f32) * (u16 *)(&e->territoryMinX) < (*(f32 *)((u8 *)o + 0x9C)) && (*(f32 *)((u8 *)o + 0x9C)) < (f32) * (u16 *)(&e->territoryMaxX) &&
-                (f32) * (u16 *)(&e->territoryMinZ) < (*(f32 *)((u8 *)o + 0xA4)) && (*(f32 *)((u8 *)o + 0xA4)) < (f32) e->territoryMaxZ) {
+            if ((f32) e->territoryMinX < (*(f32 *)((u8 *)o + 0x9C)) && (*(f32 *)((u8 *)o + 0x9C)) < (f32) e->territoryMaxX &&
+                (f32) e->territoryMinZ < (*(f32 *)((u8 *)o + 0xA4)) && (*(f32 *)((u8 *)o + 0xA4)) < (f32) e->territoryMaxZ) {
                 if (*(u16 *)(d + 0x14) < (*(u16 *)((u8 *)o + 0xB6))++) {
                     ((void (*)(void *, s32))ai_set_state)(o, 4);
                 }
@@ -5774,7 +5774,7 @@ void enemy_ai_30(Enemy *o, u8 *d) {
                 k = *(s16 *)(*(u8 **)(*(u8 **)(d + 0x24) + 0xC) + 8);
                 if (k == 1) {
                     ((void (*)(s32, void *))player_set_anim)(3, gPlayer);
-                    *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
+                    SCALAR(gPlayer->state) = 0;
                     gLevelExitTimer = 0x1E;
                     screen_wipe_start(0x1E, 1, 0);
                     gExitDirX = *(f32 *)(*(u8 **)(d + 0x24) + 0x90);
