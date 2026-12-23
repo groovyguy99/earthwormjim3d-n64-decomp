@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -65,7 +66,6 @@ void MusHandleSetFreqOffset(s32, f32);
 f64 sqrt(f64); /* extern */
 void texture_downsample_mips(u8, u16, u16, u16 *);
 void texture_swizzle_mips(u8, u16, u16, u32 *);
-extern s32 gCurLevel;
 typedef struct {
     u16 ids[0x30];
 } SfxSet;
@@ -473,7 +473,7 @@ void ai_spawn_drop(void *arg0) {
 
     temp_a1 = M2C_FIELD(arg0, s16 *, 8);
     if (temp_a1 >= 0) {
-        trigger_fire(gCurLevel + 0x174, temp_a1, 1, gCurLevel);
+        trigger_fire((u8 *)gCurLevel + 0x174, temp_a1, 1, gCurLevel);
     }
 }
 

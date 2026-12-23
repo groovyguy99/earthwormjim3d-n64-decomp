@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 
 typedef struct {
     s32 count;
@@ -13,7 +14,6 @@ void heap_clear(void);
 void shadow_build_mesh(void *, void *, void *, void *, u8);
 void shadow_alloc_buffers();
 void *memcpy(void *, const void *, u32);
-extern void *gCurLevel;
 #define SVM(o, t) (*(t *)(*(u8 **)(obj + 8) + (o)))
 #define SVD (SVM(0x18, SvbSh *)[i])
 #define SVO(o, t) (((t *)obj)[(o) / sizeof(t)])
@@ -95,7 +95,7 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
       *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)) = c + ext;
       *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)) = c - ext;
     }
-    lo = (*((u16 *) (((u8 *) gCurLevel) + 0x14))) * (*((u16 *) (((u8 *) gCurLevel) + 0x16)));
+    lo = gCurLevel->collisionCellSize * (*((u16 *) (((u8 *) gCurLevel) + 0x16)));
     ext *= ((f32 *) obj)[0x20 / (sizeof(f32))];
     c = (((s16 *) obj)[0xB6 / (sizeof(s16))] + ((s16 *) obj)[0xB0 / (sizeof(s16))]) * 0.5f;
     lim = lo * (*((u16 *) (((u8 *) gCurLevel) + 0x18)));

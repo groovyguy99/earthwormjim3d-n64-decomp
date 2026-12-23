@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -168,7 +169,6 @@ extern u16 gScreenHeight;
 extern u8 gHiRes;
 extern M2C_UNK gSmellEnabled;
 extern s32 D_800AF150;
-extern void *gCurLevel;
 extern M2C_UNK gShowFps;
 extern M2C_UNK gShowCoords;
 extern u8 gFreezeFrame;
@@ -531,8 +531,8 @@ s32 level_load(s32 lv) {
     __cmpdi2(t, 0);
     srand(0);
     LLP[0x5CD] = 0;
-    LLL[0x258] = 0;
-    l0 = LLL;
+    gCurLevel->animFrameStep = 0;
+    l0 = ((u8 *)gCurLevel);
     p0 = LLP;
     gTimeScale = 0.5f;
     gFrameTimeScale = 0.5f;
@@ -604,7 +604,7 @@ s32 level_load(s32 lv) {
     heap_print_usage("Initialise Terrain        :");
     level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
     p3 = LLP;
-    l3 = LLL;
+    l3 = ((u8 *)gCurLevel);
     *(f32 *)(p3 + 0x30) = gLevelStartX;
     *(f32 *)(p3 + 0x34) = gLevelStartY;
     *(f32 *)(p3 + 0x35C) = *(f32 *)(l3 + 0x2F0);
@@ -627,7 +627,7 @@ s32 level_load(s32 lv) {
     gLitVtxCount = 0;
     gDynLightCount = 0;
     pp = LLP;
-    ll = LLL;
+    ll = ((u8 *)gCurLevel);
     *(void **)(pp + 0x450) = sp;
     *(s16 *)(pp + 0x43C) = 0;
     *(s16 *)(pp + 0x440) = 0;
@@ -803,7 +803,7 @@ void player_return_to_spawn(u8 *arg0)
   n = 0;
   same = 1;
   done = 0;
-  if ((*((s32 *) (arg0 + 0x18))) != (*((u16 *) (((u8 *) gCurLevel) + 0x168))))
+  if ((*((s32 *) (arg0 + 0x18))) != gCurLevel->id)
   {
     u8 *f = &gReturnToSpawnOnRestart;
     if ((*f) != 0)
@@ -870,17 +870,17 @@ void player_return_to_spawn(u8 *arg0)
       goto spawn;
     }
     s = 0;
-    for (; i < (*((u16 *) (((u8 *) gCurLevel) + 8))); i++)
+    for (; i < gCurLevel->objCount; i++)
     {
       {
-        new_var = *((u8 **) (((u8 *) gCurLevel) + 0xC));
+        new_var = gCurLevel->objs;
         e = (u8 *)((i * 0xD0) + (s32)new_var);
         c = *((u8 **) (e + 0xC));
         if (((c != 0) && (c[3] == 4)) && (c[2] & 1))
         {
           if (n == (*((s16 *) (arg0 + 0x1C))))
           {
-            *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x70));
+            *((LrM *) ((u8 *) gPlayer)) = *((LrM *) ((gCurLevel->objs + (i * 0xD0)) + 0x70));
             if (gPlayer->mtx[3][0] != 0.0f)
             {
               *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
@@ -896,9 +896,9 @@ void player_return_to_spawn(u8 *arg0)
               *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
             }
             ;
-            gPlayer->moveDir.x = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x90)));
-            gPlayer->moveDir.y = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x94)));
-            gPlayer->moveDir.z = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x98)));
+            gPlayer->moveDir.x = -(*((f32 *) ((gCurLevel->objs + (i * 0xD0)) + 0x90)));
+            gPlayer->moveDir.y = -(*((f32 *) ((gCurLevel->objs + (i * 0xD0)) + 0x94)));
+            gPlayer->moveDir.z = -(*((f32 *) ((gCurLevel->objs + (i * 0xD0)) + 0x98)));
             ;
             if (!same)
             {
@@ -910,8 +910,8 @@ void player_return_to_spawn(u8 *arg0)
               *((f32 *) (l + 0x2F0)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA4))) / 8.0f;
               *((f32 *) (l + 0x2F4)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA8))) / 8.0f;
             }
-            s = (*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0);
-            i = *((u16 *) (((u8 *) gCurLevel) + 8));
+            s = gCurLevel->objs + (i * 0xD0);
+            i = gCurLevel->objCount;
           }
           n++;
         }

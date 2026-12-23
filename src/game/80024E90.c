@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 
 #include "m2c_macros.h"
 
@@ -42,7 +43,6 @@ extern M2C_UNK D_13D50;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
-extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK gPiDmaIoMesg;
 extern s8 gCheatAmmo;
@@ -198,7 +198,7 @@ s32 char_draw(Gfx **gp, u8 *o) {
         GW(0xBC00400A, *(s32 *)(o + 0x14C));
         GW(0xBC00440A, *(s32 *)(o + 0x14C));
         fl = 1;
-        if (((u8 *)gCurLevel)[0x258] != 0) {
+        if (gCurLevel->animFrameStep != 0) {
             o[0x150]++;
         }
         break;
@@ -210,17 +210,17 @@ s32 char_draw(Gfx **gp, u8 *o) {
         GW(0xBC00400A, *(s32 *)(o + 0x14C));
         GW(0xBC00440A, *(s32 *)(o + 0x14C));
         fl = 1;
-        if (((u8 *)gCurLevel)[0x258] != 0) {
+        if (gCurLevel->animFrameStep != 0) {
             o[0x150]++;
         }
         break;
     case 3:
-        if (((u8 *)gCurLevel)[0x258] != 0) {
+        if (gCurLevel->animFrameStep != 0) {
             o[0x150] = c + 1;
         }
         break;
     case 4:
-        if (((u8 *)gCurLevel)[0x258] != 0) {
+        if (gCurLevel->animFrameStep != 0) {
             o[0x150] = 0;
         }
         break;

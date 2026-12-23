@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -108,7 +109,6 @@ extern f32 gMountOffsetY;
 extern M2C_UNK gLevObjFuncs;
 extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
-extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK D_800C2AA8;
 extern M2C_UNK D_800C2B28;
@@ -595,7 +595,7 @@ void levobj_34_proximity_bomb(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *lvl) {
     case 3:
         L34O(0xC8, u16) &= 0xFFFE;
         flag = L34D(0x10, s16);
-        if (flag < 0 || *(u8 *)(*(s32 *)((u8 *)gCurLevel + 0x178) + flag * 8) == 1) {
+        if (flag < 0 || *(u8 *)(*(s32 *)&gCurLevel->switches + flag * 8) == 1) {
             s3 = 1;
             L34O(0xC8, u16) |= 1;
         }
@@ -638,7 +638,7 @@ void levobj_34_proximity_bomb(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *lvl) {
         break;
     case 1:
         flag = L34D(0x10, s16);
-        if (flag >= 0 && *(u8 *)(*(s32 *)((u8 *)gCurLevel + 0x178) + flag * 8) == 0) {
+        if (flag >= 0 && *(u8 *)(*(s32 *)&gCurLevel->switches + flag * 8) == 0) {
             s3 = 4;
         }
         if (dist < r2) {
@@ -716,7 +716,7 @@ void levobj_41_fading_barrier(u8 *o, u8 touching) {
     s32 base;
     u8 flag = 0;
     register L41T *tbl asm("a0");
-    register u8 *gl asm("a3");
+    register LevelState *gl asm("a3");
 
     if (touching) {
         if (D41->xC != 0) {
@@ -741,7 +741,7 @@ void levobj_41_fading_barrier(u8 *o, u8 touching) {
         }
     } else {
         gl = gCurLevel;
-        tbl = *(L41T **)(gl + 0x178);
+        tbl = *(L41T **)&gl->switches;
         trig = tbl[a].on == 1;
         if ((tbl[b].on ^ 1) == 0) {
             ((void (*)(void *, s16, s32))trigger_fire)((u8 *)gCurLevel + 0x174, a, 0);
@@ -1516,7 +1516,7 @@ void levobj_0B_pickup(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *lvl) {
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
                 }
-                { register u8 *g_ asm("$2"); register s32 c_ asm("$3"); register s32 k_ asm("$4"); g_ = L0G; asm(""::"r"(g_)); c_ = gMarbleSfxStep; k_ = *(s32 *)(g_ + 0x260); c_ = c_ + 1; gMarbleSfxStep = c_; k_ = k_ + 1; *(s32 *)(g_ + 0x260) = k_; }
+                { register u8 *g_ asm("$2"); register s32 c_ asm("$3"); register s32 k_ asm("$4"); g_ = ((u8 *)gCurLevel); asm(""::"r"(g_)); c_ = gMarbleSfxStep; k_ = *(s32 *)(g_ + 0x260); c_ = c_ + 1; gMarbleSfxStep = c_; k_ = k_ + 1; *(s32 *)(g_ + 0x260) = k_; }
                 break;
             case 0x1A: {
                 u8 *g;
@@ -1527,12 +1527,12 @@ void levobj_0B_pickup(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *lvl) {
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
                 }
-                g = L0G;
+                g = ((u8 *)gCurLevel);
                 *(s32 *)(g + 0x260) += 1;
                 if (save_get(2, *(u16 *)(lvl + 0x168)) < *(u32 *)(g + 0x260)) {
-                    save_set(2, *(u16 *)(lvl + 0x168), *(s32 *)(L0G + 0x260));
+                    save_set(2, *(u16 *)(lvl + 0x168), gCurLevel->marbles);
                     if (lvl[0x620] == 0) {
-                        if (*(s32 *)(L0G + 0x260) != 1) {
+                        if (gCurLevel->marbles != 1) {
                             hud_banner_set(&gHudState, ((s8 **)&gTextMarbleRecord)[gLanguage], 0x28, 0xA0, 0x64);
                         }
                         lvl[0x620] = 1;
@@ -1544,7 +1544,7 @@ void levobj_0B_pickup(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *lvl) {
                         hud_banner_set(&gHudState, buf, 0x3C, 0x140, 0x96);
                     }
                 }
-                if (*(s32 *)(L0G + 0x260) == 0x64) {
+                if (gCurLevel->marbles == 0x64) {
                     hud_banner_set(&gHudState, ((s8 **)&gTextAllMarblesFound)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 gMarbleSfxStep++;
@@ -1553,7 +1553,7 @@ void levobj_0B_pickup(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *lvl) {
             }
             case 0x21:
                 if (*(s32 *)(L0PL + 0x2F0) == 0x19) {
-                    *(s32 *)(L0G + 0x268) += 1;
+                    gCurLevel->itemsCollected += 1;
                 }
                 break;
             case 3:
@@ -1745,13 +1745,13 @@ tail:
         }
     } else if ((u16)t2 == 0x22) {
         if (!(*(u16 *)(o + 0xC8) & 1)) {
-            if (*(u32 *)(L0G + 0x250) == *(s32 *)(L0PL + 0x350) + 0x16) {
+            if (*(u32 *)&gCurLevel->frameCount == *(s32 *)(L0PL + 0x350) + 0x16) {
                 p[0].f = *(f32 *)(o + 0xA0) / 8.0f;
                 p[1].f = *(f32 *)(o + 0xA4) / 8.0f;
                 p[2].f = *(f32 *)(o + 0xA8) / 8.0f;
                 L0SPAWN(0x07450071, 3, p, 3.0f, 0, 0);
             }
-            if (*(u32 *)(L0G + 0x250) >= (u32)(*(s32 *)(L0PL + 0x350) + 0x19)) {
+            if (*(u32 *)&gCurLevel->frameCount >= (u32)(*(s32 *)(L0PL + 0x350) + 0x19)) {
                 goto reset;
             }
         }
@@ -2434,7 +2434,7 @@ void levobj_37_player_walk_to(u8 *o, u8 touching, s32 a2, u8 *pl) {
         *(u16 *)(t + 8) = 0;
         return;
     }
-    if (*(u8 *)(*(u8 **)((u8 *)gCurLevel + 0x178) + *(s16 *)(t + 0xE) * 8) != 1) {
+    if (*(u8 *)(gCurLevel->switches + *(s16 *)(t + 0xE) * 8) != 1) {
         *(u16 *)(t + 8) = 0;
         return;
     }
@@ -2542,7 +2542,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 touching, s32 a2, u8 *pl) {
     }
     L35O(0xC8, u16) &= 0xFFF8;
     idx = L35D(0xE, s16);
-    if (idx < 0 || *(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) != 1) {
+    if (idx < 0 || *(u8 *)(idx * 8 + gCurLevel->switches) != 1) {
         L35D(0xA, u16) = 0;
         if (L35D(8, u16) == 0 || (L35D(6, u16) & 1)) {
             return;
@@ -2656,7 +2656,7 @@ void levobj_36_camera_set(void *arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16)(M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
         idx = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
-        if ((idx >= 0) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1)) {
+        if ((idx >= 0) && (*(u8 *)(idx * 8 + gCurLevel->switches) == 1)) {
             gCameraScripted = 2;
             gCameraTargetX = M2C_FIELD(arg0, f32 *, 0xA0);
             gCameraTargetY = M2C_FIELD(arg0, f32 *, 0xA4);
@@ -3121,7 +3121,7 @@ void levobj_3F_sign(u8 *o, u8 flag) {
             L3F_XA |= 0x100;
         }
     }
-    if ((*(u8 **)((u8 *)gCurLevel + 0x178))[*(s32 *)((u8 *)gCurLevel + 0x310) * 8] == 1) {
+    if (gCurLevel->switches[gCurLevel->activeSwitchId * 8] == 1) {
         L3F_SET(0x400)
         return;
     }
@@ -3292,7 +3292,7 @@ void levobj_43_timer_trigger(void *arg0) {
 
     p = *(u8 **)((u8 *)arg0 + 0x1C);
     idx = *(s16 *)(p + 0xE);
-    if ((idx != -1) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1)) {
+    if ((idx != -1) && (*(u8 *)(idx * 8 + gCurLevel->switches) == 1)) {
         timer_start(*(u16 *)(p + 2) + (*(u16 *)(p + 4) * 0x14), idx, *(s16 *)(p + 0x10));
     }
 }
@@ -3477,11 +3477,11 @@ void levobj_45_door(u8 *o, u8 force, s32 a2) {
             return;
         }
         if (force) {
-            (*(u8 **)((u8 *)gCurLevel + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] = 1;
+            gCurLevel->switches[(*(L45D **)(o + 0x1C))->flag * 8] = 1;
         }
         switch ((*(L45D **)(o + 0x1C))->state) {
             case 0:
-                if ((*(u8 **)((u8 *)gCurLevel + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 1) {
+                if (gCurLevel->switches[(*(L45D **)(o + 0x1C))->flag * 8] == 1) {
                     (*(L45D **)(o + 0x1C))->state = 1;
                     sfx_play(&gSfxPlayer, 0xD0, 0x7F, 0x64, NULL, 3);
                 }
@@ -3496,7 +3496,7 @@ void levobj_45_door(u8 *o, u8 force, s32 a2) {
                 (*(L45D **)(o + 0x1C))->anim = 1;
                 break;
             case 3:
-                if ((*(u8 **)((u8 *)gCurLevel + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 0) {
+                if (gCurLevel->switches[(*(L45D **)(o + 0x1C))->flag * 8] == 0) {
                     (*(L45D **)(o + 0x1C))->state = 4;
                 }
                 (*(L45D **)(o + 0x1C))->anim = 2;
@@ -3528,13 +3528,13 @@ void levobj_48_flag_anim_a(void *arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if (temp_a1 >= 0) {
-            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1) {
+            if (*(u8 *)((temp_a1 * 8) + *(s32 *)&gCurLevel->switches) == 1) {
                 var_a2 = 0x10;
                 var_a3 = 0x21;
             }
         }
         temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
-        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1)) {
+        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + *(s32 *)&gCurLevel->switches) == 1)) {
             var_a2 = 0x22;
             var_a3 = 0x33;
         }
@@ -3569,13 +3569,13 @@ void levobj_49_flag_anim_b(void *arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if (temp_a1 >= 0) {
-            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1) {
+            if (*(u8 *)((temp_a1 * 8) + *(s32 *)&gCurLevel->switches) == 1) {
                 var_a2 = 0;
                 var_a3 = 0x11;
             }
         }
         temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
-        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1)) {
+        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + *(s32 *)&gCurLevel->switches) == 1)) {
             var_a2 = 0x12;
             var_a3 = 0x1C;
         }
@@ -3785,7 +3785,7 @@ void levobj_4C_updraft(u8 *o, u8 touching, s32 a2, u8 *pl) {
         }
     }
     if (!touching || *(s32 *)(pl + 0x2F0) == 0x10 ||
-        ((trig = L4C_D->trig) >= 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[trig * 8] == 0)) {
+        ((trig = L4C_D->trig) >= 0 && gCurLevel->switches[trig * 8] == 0)) {
         if (L4C_D->cnt != 0) {
             L4C_D->cnt--;
         } else {
@@ -3897,13 +3897,13 @@ void levobj_4F_camera_path(u8 *o, u8 touching, s32 a2, u8 *p) {
     fired = 0;
     if (*(u16 *)(MPD + 6) != 0) {
         id = *(s16 *)(MPD + 0x10);
-        if (id >= 0 && *(u8 *)(id * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1) {
+        if (id >= 0 && *(u8 *)(id * 8 + gCurLevel->switches) == 1) {
             fired = 1;
             trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(MPD + 0xE), 1, gCurLevel);
         }
     }
     id = *(s16 *)(MPD + 0xE);
-    if (id < 0 || *(u8 *)(id * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) != 1) {
+    if (id < 0 || *(u8 *)(id * 8 + gCurLevel->switches) != 1) {
         *(u16 *)(MPD + 0xA) = 0;
         if (*(u16 *)(MPD + 8) == 0) {
             return;
@@ -4149,7 +4149,7 @@ void levobj_53_debris_emitter(u8 *o, u8 arg1) {
         return;
     }
     idx = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
-    if (idx >= 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[idx * 8] != 1) {
+    if (idx >= 0 && gCurLevel->switches[idx * 8] != 1) {
         return;
     }
     r = rand_signed_float() + 2.0f;
@@ -4265,7 +4265,7 @@ void levobj_55_collect_all_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
     if (evt == 0) {
         id = *(s16 *)(*(u8 **)((u8 *)obj + 0x1C) + 0xE);
         if (id >= 0) {
-            if (*(s32 *)((u8 *)gCurLevel + 0x26C) == *(s32 *)((u8 *)gCurLevel + 0x268)) {
+            if (gCurLevel->itemsTotal == gCurLevel->itemsCollected) {
                 trigger_fire(self + 0x174, id, 1, self);
             } else {
                 trigger_fire(self + 0x174, id, 0, self);
@@ -4300,10 +4300,10 @@ void levobj_58_fade_to_red(LvObjFade *o, u8 touching, s32 a2) {
     s16 flag = o->data->flag;
     if (flag != -1 && ((touching == 1) & (a2 != 0)) == 0) {
         if (touching) {
-            *(u8 *)((flag << 3) + *(s32 *)(gCurLevel + 0x178)) = 1;
+            *(u8 *)((flag << 3) + *(s32 *)&gCurLevel->switches) = 1;
         }
         d = o->data;
-        if (*(u8 *)((d->flag << 3) + *(s32 *)(gCurLevel + 0x178)) == 1) {
+        if (*(u8 *)((d->flag << 3) + *(s32 *)&gCurLevel->switches) == 1) {
             d->fade += 10;
             if (o->data->fade >= 0x100) {
                 o->data->fade = 0xFF;
@@ -4585,7 +4585,7 @@ void levobj_61_proximity_b(LvObjP *o, u8 touching, s32 a2, u8 *pl) {
     if (!(p->radius < dist)) {
         t = p->trig;
         if (t >= 0) {
-            trigger_fire(gCurLevel + 0x174, t, 1, gCurLevel);
+            trigger_fire((u8 *)gCurLevel + 0x174, t, 1, gCurLevel);
         }
     }
 }
@@ -4717,7 +4717,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *a4) {
     switch (LRR_D(o)->st) {
         case 0:
             if (LRR_D(o)->trig >= 0 &&
-                *(u8 *)(LRR_D(o)->trig * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1) {
+                *(u8 *)(LRR_D(o)->trig * 8 + gCurLevel->switches) == 1) {
                 *(u16 *)(o + 0xC8) = 1;
                 LRR_D(o)->st = 5;
                 LRR_D(o)->alpha = 0xA0;
@@ -4890,7 +4890,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *a4) {
                     break;
             }
             LRR_ENVMAP(o);
-            if (*((u8 *)gCurLevel + 0x258) != 0) {
+            if (gCurLevel->animFrameStep != 0) {
                 LRR_D(o)->cnt++;
                 if (LRR_D(o)->cnt == 0x50) {
                     *(u16 *)(o + 0xC8) &= ~7;
@@ -5094,7 +5094,7 @@ void levobj_5F_swinging(u8 *o, u8 flag, s32 unused, f32 *p) {
             if (flag) {
                 break;
             }
-            if (*((u8 *)gCurLevel + 0x258)) {
+            if (gCurLevel->animFrameStep) {
                 levobj_advance_anim_frame(o);
                 if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == *(s32 *)(*(u8 **)(o + 8) + 4) - 1) {
                     *(u16 *)(*(u8 **)(o + 0x1C) + 8) = 0x33;
@@ -5155,7 +5155,7 @@ void levobj_run_on_draw(TrigObj *o, s32 a1, u8 a2) {
 
 void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
     hud_banner_set(&gHudState, *arg0, 0x14, 0x140, 0x96);
-    trigger_fire(gCurLevel + 0x174, arg1, 0, gCurLevel);
+    trigger_fire((u8 *)gCurLevel + 0x174, arg1, 0, gCurLevel);
 }
 
 void trigact_01_nop(void) {
@@ -5191,7 +5191,7 @@ void trigact_07_lightning(void *arg0) {
     case 0:
         if (gLightningTimer < 10) {
             if (rand_byte() & 1) {
-                TA7_L(0x610) = 1;
+                gCurLevel->flashLightOn = 1;
                 hit = 1;
                 g = 0xFF;
                 r = 0xFF;
@@ -5208,11 +5208,11 @@ void trigact_07_lightning(void *arg0) {
         break;
     case 1:
         hit = 1;
-        TA7_L(0x611) = hit;
+        gCurLevel->flashLightOn2 = hit;
         b = 0;
         g = 0;
         r = 0;
-        switch ((*(u32 *)((u8 *)gCurLevel + 0x250) >> 3) & 3) {
+        switch ((*(u32 *)&gCurLevel->frameCount >> 3) & 3) {
         case 1:
             g = 0xFF;
             break;
@@ -5229,7 +5229,7 @@ void trigact_07_lightning(void *arg0) {
     case 2:
         if (gLightningTimer < 6) {
             if (rand_byte() & 1) {
-                TA7_L(0x610) = 1;
+                gCurLevel->flashLightOn = 1;
                 hit = 1;
                 g = 0x80;
                 r = 0x80;
@@ -5251,7 +5251,7 @@ void trigact_07_lightning(void *arg0) {
                 g = 0xFF;
                 r = 0xFF;
                 b = 0xFF;
-                TA7_L(0x610) = hit;
+                gCurLevel->flashLightOn = hit;
             }
             if (gLightningTimer == 9) {
                 sfx_play(&gSfxPlayer, 0x111, 0x7F, 0x32, NULL, type);
@@ -5267,15 +5267,15 @@ void trigact_07_lightning(void *arg0) {
         break;
     }
     { if (hit) {
-        TA7_L(0x5F0) = r;
-        TA7_L(0x5F1) = g;
-        TA7_L(0x5F2) = b;
-        TA7_L(0x5F4) = r;
-        TA7_L(0x5F5) = g;
-        TA7_L(0x5F6) = b;
-        TA7_L(0x5F8) = (s32)(-gCameraForwardX * 127.0f);
-        TA7_L(0x5F9) = (s32)(-gCameraForwardY * 127.0f);
-        TA7_L(0x5FA) = (s32)(-gCameraForwardZ * 127.0f);
+        (*(u8 *)((u8 *)gCurLevel + 0x5F0)) = r;
+        (*(u8 *)((u8 *)gCurLevel + 0x5F1)) = g;
+        (*(u8 *)((u8 *)gCurLevel + 0x5F2)) = b;
+        (*(u8 *)((u8 *)gCurLevel + 0x5F4)) = r;
+        (*(u8 *)((u8 *)gCurLevel + 0x5F5)) = g;
+        (*(u8 *)((u8 *)gCurLevel + 0x5F6)) = b;
+        (*(u8 *)((u8 *)gCurLevel + 0x5F8)) = (s32)(-gCameraForwardX * 127.0f);
+        (*(u8 *)((u8 *)gCurLevel + 0x5F9)) = (s32)(-gCameraForwardY * 127.0f);
+        (*(u8 *)((u8 *)gCurLevel + 0x5FA)) = (s32)(-gCameraForwardZ * 127.0f);
     }
 }}
 
@@ -5404,7 +5404,7 @@ void trigact_0F_hud_message(TrigAct0F *t) {
 }
 
 void trigact_0E_music_restore(void *arg0) {
-    if (M2C_FIELD(gCurLevel, u16 *, 0x168) != 0xE) {
+    if (gCurLevel->id != 0xE) {
         music_restore((u8)M2C_FIELD(arg0, f32 *, 8), 0x19);
     }
 }

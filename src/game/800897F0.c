@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 
 #include "m2c_macros.h"
 
@@ -56,7 +57,6 @@ s32 snd_channel_start_sfx(s8 *arg0, void *arg1, s16 arg2, s16 arg3, s32 arg4, s3
 s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4);            /* static */
 s32 snd_start_sequence(void *arg0);                                                      /* static */
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);                                       /* static */
-extern void *gCurLevel;
 extern u32 gHeapEnd;
 extern s32 gActiveHeap;
 extern s32 gHeapReserved;
@@ -343,7 +343,7 @@ void heap_reset_level(void) {
         asset_free(&gTextureTable10);
         asset_free(&gTextureAtlas);
         asset_free_temp(&gModelTable9);
-        backdrop_load(M2C_FIELD(gCurLevel, u16 *, 0x168));
+        backdrop_load(gCurLevel->id);
         player_model_load();
     }
 }

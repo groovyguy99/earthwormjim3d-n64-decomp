@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 
 #include "m2c_macros.h"
 void *model_table_lookup(u16);                                         /* extern */
@@ -9,7 +10,6 @@ M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern
 u16 screen_wipe_get_state();                                               /* static */
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
-extern void *gCurLevel;
 extern M2C_UNK D_800BF6F0;
 extern M2C_UNK gWipeMtx;
 extern M2C_UNK gWipeMtxF;
@@ -31,7 +31,7 @@ void screen_wipe_reset(void) {
 f32 get_draw_distance(s32 arg0) {
     f32 var_fv0;
 
-    if ((arg0 == 0x480F) || (var_fv0 = 175.0f, (M2C_FIELD(gCurLevel, u16 *, 0x168) != 0))) {
+    if ((arg0 == 0x480F) || (var_fv0 = 175.0f, (gCurLevel->id != 0))) {
         var_fv0 = 100.0f;
     }
     return var_fv0;
@@ -65,7 +65,7 @@ typedef struct {
 
 void screen_wipe_draw(FduG **gp) {
     FduG *g;
-    u8 *gl;
+    LevelState *gl;
     f32 f, t;
     FduM m;
     u8 *md;
@@ -87,7 +87,7 @@ void screen_wipe_draw(FduG **gp) {
         {
             FduG *_g = g++;
             _g->w0 = 0xFB000000;
-            _g->w1 = (gl[0x304] << 24) | (gl[0x305] << 16) | (gl[0x306] << 8) | 0xFF;
+            _g->w1 = (gl->fogR << 24) | (gl->fogG << 16) | (gl->fogB << 8) | 0xFF;
         }
         ((FduZ *)&gWipePosX)->v = 0;
         ((FduZ *)&gWipePosY)->v = 0;
@@ -95,7 +95,7 @@ void screen_wipe_draw(FduG **gp) {
             f = 100.0f;
         } else {
             f = 100.0f;
-            if (*(u16 *)(gl + 0x168) == 0) {
+            if (gl->id == 0) {
                 f = 175.0f;
             }
         }

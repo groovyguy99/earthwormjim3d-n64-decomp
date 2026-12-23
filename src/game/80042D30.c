@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -92,7 +93,6 @@ extern M2C_UNK gParticleTexIds;
 extern M2C_UNK gParticleTexIdsB;
 extern u8 gDebugCodeState;
 extern u8 gHiRes;
-extern void *gCurLevel;
 extern u8 gShowFps;
 extern u8 gShowCoords;
 extern u8 gShowHeap;
@@ -385,7 +385,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             v[2] *= t->speed;
             if ((s16)tag == -2) {
                 if (owner != -1 && !(owner & 0x1000)) {
-                    projectile_fire_beam(pos, v, *(u8 **)((u8 *)gCurLevel + 0x108) + owner * 0xC0, (s16)type);
+                    projectile_fire_beam(pos, v, gCurLevel->enemies + owner * 0xC0, (s16)type);
                 } else {
                     projectile_fire_beam(pos, v, NULL, 0);
                 }
@@ -414,7 +414,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                 *(u16 *)(o + 0x5A) = type;
                 *(u16 *)(o + 0x5C) = tag;
             }
-            for (j = 0; j < *(s32 *)((u8 *)gCurLevel + 0x15C); j++) {
+            for (j = 0; j < gCurLevel->activeEnemyCount; j++) {
                 q[0] = *(f32 *)(*(u8 **)ENT(j) + 0x70) - *(f32 *)(PL + 0x30);
                 q[1] = *(f32 *)(*(u8 **)ENT(j) + 0x74) - *(f32 *)(PL + 0x34);
                 q[2] = *(f32 *)(*(u8 **)ENT(j) + 0x78) - *(f32 *)(PL + 0x38);
@@ -578,12 +578,12 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
     }
     if (*(s32 *)(p + 0x27C) != 0xC && (s16)(tg = *(s16 *)(p + 0x284)) != -1) {
         if ((s16)tg > 0 && (tg & 0x1000)) {
-            e = *(u8 **)((u8 *)gCurLevel + 0xC) + (tg & 0xFFF) * 0xD0;
+            e = gCurLevel->objs + (tg & 0xFFF) * 0xD0;
             d.x = (*(s16 *)(e + 0xB0) + *(s16 *)(e + 0xB6)) * 0.5f - pos[0];
             d.y = (*(s16 *)(e + 0xB2) + *(s16 *)(e + 0xB8)) * 0.5f - pos[1];
             d.z = (*(s16 *)(e + 0xB4) + *(s16 *)(e + 0xBA)) * 0.5f - pos[2];
         } else {
-            r = *(u8 **)((u8 *)gCurLevel + 0x108) + *(s16 *)(p + 0x284) * 0xC0;
+            r = gCurLevel->enemies + *(s16 *)(p + 0x284) * 0xC0;
             o = *(u8 **)r;
             d.x = *(f32 *)(o + 0x70) - pos[0];
             d.y = (*(f32 *)(o + 0x74) + (*(f32 *)(r + 0x54) + *(f32 *)(r + 0x50)) * 0.5f) - pos[1];
@@ -653,7 +653,7 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
     }
     ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(*(s16 *)(p + 0x284), -2, pos, &d,
                                                                         *(u16 *)(w + 6), *(WuV *)(p + 0x2D4), 0xFFFF);
-    gPlayer->ammoRegenTime = *(f32 *)((u8 *)gCurLevel + 0x23C);
+    gPlayer->ammoRegenTime = gCurLevel->time;
 }
 
 typedef struct {
@@ -1251,7 +1251,7 @@ void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f
 
 __asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n"); /* zero padding after the 0.2 constant in the original */
 
-s32 player_find_target(u8 *o, u8 *lv) {
+s32 player_find_target(u8 *o, LevelState *lv) {
     f32 best = 10000.0f;
     s32 bi = -1;
     s32 i;
@@ -1262,8 +1262,8 @@ s32 player_find_target(u8 *o, u8 *lv) {
     u8 *e;
     u8 *p;
 
-    for (i = 0; i < *(s32 *)(lv + 0x15C); i++) {
-        e = *(u8 **)(lv + 0x108) + *(s32 *)(lv + 0x10C + i * 4) * 0xC0;
+    for (i = 0; i < lv->activeEnemyCount; i++) {
+        e = lv->enemies + *(s32 *)((u8 *)lv + 0x10C + i * 4) * 0xC0;
         if (!(*(u16 *)(e + 0xA8) & 8) && (*(u8 **)e)[0x135] != 0 && *(u16 *)(e + 0xAA) != 6 &&
             (u8)obj_dir_to_obj(o, *(u8 **)e + 0x40, &d) && (u8)obj_anim_check_state(e) && d < best) {
             best = d;
@@ -1272,13 +1272,13 @@ s32 player_find_target(u8 *o, u8 *lv) {
         }
     }
     if (bi != -1) {
-        *(s16 *)(o + 0x284) = *(s32 *)(lv + 0x10C + bi * 4);
+        *(s16 *)(o + 0x284) = *(s32 *)((u8 *)lv + 0x10C + bi * 4);
     } else {
         *(s16 *)(o + 0x284) = -1;
     }
     if (bi == -1) {
-        for (i = 0; i < *(s32 *)(lv + 0x100); i++) {
-            p = *(u8 **)(lv + 0xC) + *(s32 *)(lv + 0xC4 + i * 4) * 0xD0 + 0x70;
+        for (i = 0; i < *(s32 *)((u8 *)lv + 0x100); i++) {
+            p = lv->objs + *(s32 *)((u8 *)lv + 0xC4 + i * 4) * 0xD0 + 0x70;
             if ((u8)obj_dir_to_obj(o, p, &d) && d < best) {
                 best = d;
                 bi = i;
@@ -1288,7 +1288,7 @@ s32 player_find_target(u8 *o, u8 *lv) {
         if (bi == -1) {
             return 9;
         }
-        *(s16 *)(o + 0x284) = *(s32 *)(lv + 0xC4 + bi * 4) | 0x1000;
+        *(s16 *)(o + 0x284) = *(s32 *)((u8 *)lv + 0xC4 + bi * 4) | 0x1000;
     }
     if (*mode == 8) {
         return 4;
@@ -1532,18 +1532,18 @@ void hud_draw(Gfx **g, HudLerpS *h, u8 *w) {
                         y = (s32)((t * 40.0f + 215.0f) - 5.0f);
                         text_draw(g, 0.63f, 1.0f, 0x8028, y, "x%d", HWC[0xDFE]);
                         hud_draw_sprite((void **)g, 0x8118, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2489, 0.9f,
-                                        *(s32 *)(HG + 0x25C) & 7);
+                                        *(s32 *)&gCurLevel->ticks & 7);
                         text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", HWC[0xDFC]);
                     } else {
                         hud_draw_weapon_icon((void **)g, *(u16 *)(HPL + 0x27E), 0x1E, (s32)((t * 40.0f + 183.0f) - 5.0f));
                         y = (s32)((t * 40.0f + 215.0f) - 5.0f);
                         text_draw(g, 0.63f, 1.0f, 0x8028, y, "x%d", (o = *(s32 *)(w + 0x27C) * 0x18, *(s32 *)(w + o + 0x104)));
                         hud_draw_sprite((void **)g, 0x8118, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2487, 0.9f,
-                                        *(s32 *)(HG + 0x25C) & 7);
-                        text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", *(s32 *)(HG + 0x260));
+                                        *(s32 *)&gCurLevel->ticks & 7);
+                        text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", gCurLevel->marbles);
                     }
                     hud_draw_sprite((void **)g, 0x8078, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2404, 0.9f,
-                                    *(s32 *)(HG + 0x25C) & 7);
+                                    *(s32 *)&gCurLevel->ticks & 7);
                     text_draw(g, 0.63f, 1.0f, 0x8078, (s32)((t * 40.0f + 215.0f) - 5.0f), "%d%%", *(s32 *)(w + 0xFC));
                     hud_draw_icon(g, 0x80C8, (s32)((t * 40.0f + 175.0f) - 5.0f), hud_get_health_icon(), 0xFF);
                     text_draw(g, 0.63f, 1.0f, 0x80C8, (s32)((t * 40.0f + 215.0f) - 5.0f), "x%d", *(s32 *)(w + 0x100));
@@ -1551,13 +1551,13 @@ void hud_draw(Gfx **g, HudLerpS *h, u8 *w) {
                 }
                 case 0:
                     hud_draw_icon(g, 0xBE, (s32)(18.0f - t * 50.0f), 0x2888, 0xFF);
-                    hud_draw_text_shadowed(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", *(s32 *)(HG + 0x260),
-                                   *(s32 *)(HG + 0x264));
+                    hud_draw_text_shadowed(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", gCurLevel->marbles,
+                                   gCurLevel->marblesTotal);
                     break;
                 case 1:
                     hud_draw_icon(g, 0xBE, (s32)(18.0f - t * 50.0f), 0x2889, 0xFF);
-                    hud_draw_text_shadowed(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", *(s32 *)(HG + 0x260),
-                                   *(s32 *)(HG + 0x264));
+                    hud_draw_text_shadowed(g, 0.7f, 1.0f, (s32)(t * 100.0f + 230.0f), 0x1B, "%d/%d", gCurLevel->marbles,
+                                   gCurLevel->marblesTotal);
                     break;
                 case 11: {
                     if (HPL[0x5CD] != 0) {
@@ -2198,7 +2198,7 @@ typedef struct {
     u32 state;
 } FontFade;
 void hud_banner_update(FontFade *f) {
-    if (((u8 *)gCurLevel)[0x258] == 0) {
+    if (gCurLevel->animFrameStep == 0) {
         return;
     }
     switch (f->state) {
@@ -2668,7 +2668,7 @@ void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...) {
                 if (raw[k] != '@') {
                     w = font_char_width(txt[i]);
                     if (wavy) {
-                        f = (f32)((s16 *)&gTextJitterTable)[(u32)(i3 + txt[0] + *(u32 *)((u8 *)gCurLevel + 0x25C)) % 22] * 0.018f *
+                        f = (f32)((s16 *)&gTextJitterTable)[(u32)(i3 + txt[0] + gCurLevel->ticks) % 22] * 0.018f *
                             wave;
                         font_draw_glyph(&g, txt[i], (s32)(x0 - (f32)(22 - w) * 0.5f * scale),
                                         (s32)((f32)cy - f * scale * 2.0f), ({ asm("":"=f"(f):"0"(f)); f * scale + scale; }));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -742,7 +743,6 @@ extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern s32 gFramebufferIndex;
 extern u16 *gFramebuffers;
-extern void *gCurLevel;
 void osWritebackDCache(void *, s32);
 void text_draw();
 s32 osSendMesg(void *, void *, s32);
@@ -997,7 +997,6 @@ extern s16 gLanguage;
 extern u8 gHudState[];
 extern u8 gHudBanner[];
 extern u8 gSfxPlayer[];
-extern void *gCurLevel;
 extern GdM D_800E9B50_m __asm__("gProjMatrix");
 extern GdM D_800E9B90_m __asm__("gCameraViewMatrix");
 void dyn_lights_update();
@@ -1633,9 +1632,8 @@ typedef struct {
     u16 ntrig;
 } GuLv;
 extern s32 gMenuMode;
-extern void *gCurLevel;
 extern u8 gSfxPlayer[];
-void game_update(u8 *pl, u8 *lv, void *cont) {
+void game_update(u8 *pl, LevelState *lv, void *cont) {
     GuM m;
     GuM n;
     s32 i;
@@ -1665,7 +1663,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     }
     ((void (*)(void *))player_regen_ammo)(pl);
     ((void (*)(void *, void *, s32))player_build_matrix)(pl + 0x80, pl, 1);
-    if (*(s32 *)((u8 *)gCurLevel + 0x250) == 2) {
+    if (gCurLevel->frameCount == 2) {
         ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)gCurLevel + 0x168));
     }
     if (gPlayer->cameraRideTimer != 0 && gPlayer->demoState == 2) {
@@ -1729,10 +1727,10 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF0000);
     ((void (*)(void *))npc_talk_update)(gCurLevel);
-    if (*(s32 *)(lv + 0x15C) != 0) {
+    if (lv->activeEnemyCount != 0) {
         s32 j;
-        for (j = *(s32 *)(lv + 0x15C) - 1; j >= 0; j--) {
-            o = *(u8 **)(lv + 0x108) + *(s32 *)(lv + 0x10C + j * 4) * 0xC0;
+        for (j = lv->activeEnemyCount - 1; j >= 0; j--) {
+            o = lv->enemies + *(s32 *)((u8 *)lv + 0x10C + j * 4) * 0xC0;
             if (!(u8)((s32 (*)(void *))enemy_can_act)(o)) {
                 continue;
             }
@@ -1743,11 +1741,11 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
             fz = *(f32 *)(*(u8 **)o + 0x78);
             ((void (*)(void *))enemy_update_death)(o);
             if (*(u8 *)(*(u8 **)o + 0x12A) == 0) {
-                ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(*(u8 **)o, *(s16 *)(lv + 0x10E + j * 4), pl,
+                ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(*(u8 **)o, *(s16 *)((u8 *)lv + 0x10E + j * 4), pl,
                                                                          lv);
-                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, lv + 0x14, lv);
+                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, (u8 *)lv + 0x14, lv);
             } else if (o[0x8C] == 1) {
-                *(f32 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x90) += *(f32 *)(lv + 0x240);
+                *(f32 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x90) += lv->timeStep;
             }
         }
     }
@@ -1863,14 +1861,14 @@ extern f32 vum_cz __asm__("gPulseOffsetZ");
 
 extern VumM vum_a __asm__("gCameraRightX");
 extern VumM vum_b __asm__("gCameraMatrix");
-void view_update_matrices(u8 *cam, u8 *lv) {
+void view_update_matrices(u8 *cam, LevelState *lv) {
     VumM m;
     VumM n;
     u8 fl;
     s32 i;
     u8 *o;
 
-    fl = (*(u32 *)(lv + 0x4B4) >> 14) & 1;
+    fl = (*(u32 *)((u8 *)lv + 0x4B4) >> 14) & 1;
     {
         f32 x = -*(f32 *)(cam + 0x30);
         f32 y = -*(f32 *)(cam + 0x34);
@@ -1900,23 +1898,23 @@ void view_update_matrices(u8 *cam, u8 *lv) {
     ((void (*)(void *, void *))guMtxF2L)(&m, &gViewMatrix);
     ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&gViewMatrix + 0x80, (u8 *)&gViewMatrix + 0xC0,
                                                  (u8 *)&gViewMatrix + 0x100);
-    for (i = *(s32 *)(lv + 0x16C) - 1; i >= 0; i--) {
-        u8 *p = (*(u8 ***)(lv + 0x170))[i];
+    for (i = *(s32 *)&lv->drawListCount - 1; i >= 0; i--) {
+        u8 *p = lv->drawList[i];
         if ((*(*(u8 **)(p + 0x10) + 0xCC) & 1) || fl) {
             if (*(u16 **)(p + 0x1C) != 0 && **(u16 **)(p + 0x1C) == 0x34) {
                 *(f32 *)(p + 0xAC) = 1.0f;
             }
-            *(*(u8 **)((*(u8 ***)(lv + 0x170))[i] + 0x10) + 0xCC) &= 0xFE;
-            o = (*(u8 ***)(lv + 0x170))[i];
+            *(*(u8 **)(lv->drawList[i] + 0x10) + 0xCC) &= 0xFE;
+            o = lv->drawList[i];
             ((void (*)(void *, void *))guMtxF2L)(o + 0x70, *(void **)(o + 4));
         }
     }
-    for (i = *(u16 *)(lv + 0x622) - 1; i >= 0; i--) {
-        o = (*(u8 ***)(lv + 0x624))[i];
+    for (i = lv->kind5ACount - 1; i >= 0; i--) {
+        o = lv->kind5AObjs[i];
         if (*(u16 *)(o + 0xC8) & 0x4000) {
             *(u16 *)(o + 0xC8) &= 0xBFFF;
-            *(f32 *)((*(u8 ***)(lv + 0x624))[i] + 0xAC) = 1.0f;
-            o = (*(u8 ***)(lv + 0x624))[i];
+            *(f32 *)(lv->kind5AObjs[i] + 0xAC) = 1.0f;
+            o = lv->kind5AObjs[i];
             ((void (*)(void *, void *))guMtxF2L)(o + 0x70, *(void **)(o + 4));
         }
     }

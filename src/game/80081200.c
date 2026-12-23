@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -94,7 +95,6 @@ extern s32 gFireIdle;
 extern s32 gBPressWindow;
 extern s32 gIdleInputCount;
 extern u8 gDebugCodeState;
-extern void *gCurLevel;
 extern u8 gShowFps;
 extern u8 gFreezeFrame;
 extern u8 gShowTimer;
@@ -398,7 +398,7 @@ void frame_timer_draw(Gfx **gp) {
 
 void frame_timer_end(void) {
     f32 dt;
-    u8 *l;
+    LevelState *l;
     s32 k = 10;
 
     frame_timer_mark(0xFFFFFF);
@@ -419,19 +419,19 @@ void frame_timer_end(void) {
             gTimeScale = 0.02f;
         }
     }
-    l = (u8 *)gCurLevel;
-    *(f32 *)(l + 0x254) += gTimeScale;
-    if (*(f32 *)(l + 0x254) > 1.0f) {
-        *(f32 *)(l + 0x254) -= 1.0f;
-        *(u8 *)(l + 0x258) = 1;
+    l = gCurLevel;
+    l->animFrameTimer += gTimeScale;
+    if (l->animFrameTimer > 1.0f) {
+        l->animFrameTimer -= 1.0f;
+        l->animFrameStep = 1;
     } else {
-        *(u8 *)(l + 0x258) = 0;
+        l->animFrameStep = 0;
     }
     {
         f32 a = gTimeScale * 0.01f;
         f32 b = gFrameTimeScale * 0.01f;
-        *(f32 *)((u8 *)gCurLevel + 0x240) = a;
-        *(f32 *)((u8 *)gCurLevel + 0x248) = b;
+        gCurLevel->timeStep = a;
+        gCurLevel->frameTimeStep = b;
     }
     prof_start(0, (s32) "Frame timer");
     if (gShowFps != 0) {
@@ -969,7 +969,7 @@ void input_update(u8 *a) {
     s32 i;
 
     s1 = 0;
-    if (((u8 *)gCurLevel)[0x258] != 0) {
+    if (gCurLevel->animFrameStep != 0) {
         gIdleInputCount++;
     }
     if (gMenuActive != 0 || gFrontendActive != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {

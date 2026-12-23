@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -35,7 +36,6 @@ typedef struct {
 extern CutPos gCutPos; /* alias of gCutsceneSeq/gCutsceneEvent */
 extern CutSeq gCutSequences[];
 extern u8 gIsNtsc;
-extern void *gCurLevel;
 extern M2C_UNK str_end;
 extern s16 gLanguage;
 extern M2C_UNK gSfxPlayer;
@@ -633,7 +633,7 @@ void cutscene_draw_level21_fade(Gfx **gp) {
     u8 a;
     Gfx *g;
 
-    if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x15) {
+    if (gCurLevel->id == 0x15) {
         f = (u32)cut_count_k() / 908.0f;
         if (f < 56.0f) {
             a = 0;
@@ -668,7 +668,7 @@ static __inline__ s32 cut_count_j(void) {
     return n * 2;
 }
 s32 cutscene_allows_input(void) {
-    if (*(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) {
+    if (gCurLevel->id != 0x15) {
         return 1;
     }
     if ((u32)cut_count_j() / 908.0f > 392.0f) {
@@ -690,7 +690,7 @@ static __inline__ s32 cut_count_i(void) {
     return n * 2;
 }
 s32 cutscene_allows_camera(void) {
-    if (*(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) {
+    if (gCurLevel->id != 0x15) {
         return 1;
     }
     return (u32)cut_count_i() / 908.0f > 320.0f;

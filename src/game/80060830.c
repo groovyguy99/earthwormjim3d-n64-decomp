@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -24,7 +25,6 @@ void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static
 void levobj_update_bounds();
 void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
 extern M2C_UNK gSfxDefLoop;
-extern void *gCurLevel;
 extern s32 gLevelObjFlag10Count;
 extern M2C_UNK gSfxPlayer;
 extern s32 gLevelObjMovedCount;
@@ -564,7 +564,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
 typedef struct { s32 id; u8 x4; u8 p5[3]; f32 x8; u8 pC[0x20]; } LflN;
 typedef struct { u8 p0[0x10]; f32 x10; u8 p14[8]; s32 n0; s32 n1; u8 p24[8]; u8 *l0; u8 *l1; u8 p34[4]; } LflS;
 typedef struct { u8 p0[0x90]; f32 y; u8 p94[4]; LflS *segs; LflN *nodes; u8 pA0[0x2A]; s16 cur; u8 fl; u8 pCD[2]; u8 si; u8 x0; u8 pD1; u8 dir; u8 pD3; s16 x4; } LflO;
-s32 levobj_find_ledge(u8 *lv, LflO *o, s32 seg) {
+s32 levobj_find_ledge(LevelState *lv, LflO *o, s32 seg) {
     s32 id = -1;
     u32 pass;
     s32 cnt;
@@ -591,7 +591,7 @@ s32 levobj_find_ledge(u8 *lv, LflO *o, s32 seg) {
                 id = n->id;
                 if (id != -1) {
                     u8 x = n->x4;
-                    if ((*(u8 **)(lv + 0x178))[id * 8] == 1) {
+                    if (lv->switches[id * 8] == 1) {
                         u8 m = x ^ 1;
                         if (m != 0) goto body;
                         goto next;
@@ -601,15 +601,15 @@ s32 levobj_find_ledge(u8 *lv, LflO *o, s32 seg) {
                 }
             body:
                 if (o->cur >= 0 && seg != -1) {
-                    y = *(f32 *)(lv + 0x23C);
+                    y = lv->time;
                     d = y - (o->y + o->nodes[o->cur].x8 + o->segs[seg].x10);
                     o->y = y - d;
-                    d = *(f32 *)(lv + 0x23C) - o->nodes[o->cur].x8;
+                    d = lv->time - o->nodes[o->cur].x8;
                     if (o->y < d) {
                         o->y = d;
                     }
                 } else {
-                    o->y = *(f32 *)(lv + 0x23C);
+                    o->y = lv->time;
                 }
                 o->cur = *p;
                 return 1;
@@ -944,14 +944,14 @@ void trigger_check_collide(TccA *a, TccO *o, s32 id) {
 }
 
 void trigger_fire_player(void) {
-    trigger_fire(gCurLevel + 0x174, 0, 1, gCurLevel);
+    trigger_fire((u8 *)gCurLevel + 0x174, 0, 1, gCurLevel);
 }
 
 s32 trigger_get_flag(s16 arg0) {
     if (arg0 < 0) {
         return 0;
     }
-    return *(u8 *)(arg0 * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1;
+    return *(u8 *)(arg0 * 8 + gCurLevel->switches) == 1;
 }
 
 typedef struct LvObjI {

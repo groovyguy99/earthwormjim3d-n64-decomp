@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -46,7 +47,6 @@ void sfx_stop_obj_id();
 extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
 extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
 extern M2C_UNK gSfxScripts;
-extern void *gCurLevel;
 extern M2C_UNK gCharSfx4 __asm__("gCharAnimTable+0x5C");
 extern s32 gSfxFxType;
 extern M2C_UNK gSfxPlayer;
@@ -116,7 +116,7 @@ s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
             if (sva_active[i].v != 0) continue;
             if (id != -1 && id != sva_id[i].v) continue;
             if (sva_id[i].v != 0x42) {
-                u32 d = *(u32 *)((u8 *)gCurLevel + 0x25C) - sva_start[i].v;
+                u32 d = gCurLevel->ticks - sva_start[i].v;
                 if (age < d) {
                     age = d;
                     best = i;
@@ -130,7 +130,7 @@ s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
         s32 i;
         for (i = 0; i < 10; i++) {
             if (sva_active[i].v == 0 && sva_id[i].v != 0x42) {
-                u32 d = *(u32 *)((u8 *)gCurLevel + 0x25C) - sva_start[i].v;
+                u32 d = gCurLevel->ticks - sva_start[i].v;
                 if (age < d) {
                     age = d;
                     best = i;
@@ -510,7 +510,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
         e->id = id;
         e->f = f9;
         e->tbl = svs_tbl[id].snd;
-        e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
+        e->x24 = *(s32 *)&gCurLevel->ticks;
         if (e->handle != 0) {
             if (pitch != 100) {
                 MusHandleSetFreqOffset(e->handle, (pitch - 100) * k);
@@ -1022,7 +1022,7 @@ s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 
         e->id = id;
         e->dist = dist;
         e->snd = svs_tbl[id].snd;
-        e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
+        e->x24 = *(s32 *)&gCurLevel->ticks;
         if (gPlayer->altCharacter != 0) {
             MusHandleSetFreqOffset(e->handle, 7.0f);
         }

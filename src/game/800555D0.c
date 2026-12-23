@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -134,7 +135,6 @@ extern f32 gLevelTracks;
 extern s32 gStreamHandle;
 extern s16 gMusicLevel;
 extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
-extern void *gCurLevel;
 extern u8 gVideoGamma;
 extern f32 gTimeScale;
 extern f32 gIdentityMatrix;
@@ -628,7 +628,7 @@ typedef struct {
     u16 idx;
     u16 pad;
 } PppL;
-void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, u8 *lv) {
+void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
     f32 v[3];
     s32 c[3];
     s32 i;
@@ -659,31 +659,31 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, u8 *lv) {
         c[1] = 0;
         c[2] = 0;
     }
-    c[0] += lv[0x4C0];
-    c[1] += lv[0x4C1];
-    c[2] += lv[0x4C2];
-    n = lv[0x4BC];
+    c[0] += lv->ambientR;
+    c[1] += lv->ambientG;
+    c[2] += lv->ambientB;
+    n = lv->lightCount;
     for (i = 1; i < n; i++) {
-        c[0] = c[0] + lv[0x4C0 + i * 16] * 0.1f;
-        c[1] = c[1] + lv[0x4C1 + i * 16] * 0.1f;
-        c[2] = c[2] + lv[0x4C2 + i * 16] * 0.1f;
+        c[0] = c[0] + ((u8 *)lv)[0x4C0 + i * 16] * 0.1f;
+        c[1] = c[1] + ((u8 *)lv)[0x4C1 + i * 16] * 0.1f;
+        c[2] = c[2] + ((u8 *)lv)[0x4C2 + i * 16] * 0.1f;
     }
-    n = lv[0x5C8];
+    n = lv->pointLightCount;
     i = 0;
     if (i < n) {
     z = 0.0f;
     do {
-        rad = (*(PppL **)(lv + 0x5DC))[i].rad;
+        rad = (*(PppL **)&lv->pointLights)[i].rad;
         v[0] = pos[0];
         v[1] = pos[1];
         v[2] = pos[2];
-        dx = (*(PppL **)(lv + 0x5DC))[i].p[0] - v[0];
-        dy = (*(PppL **)(lv + 0x5DC))[i].p[1] - v[1];
-        dz = (*(PppL **)(lv + 0x5DC))[i].p[2] - v[2];
+        dx = (*(PppL **)&lv->pointLights)[i].p[0] - v[0];
+        dy = (*(PppL **)&lv->pointLights)[i].p[1] - v[1];
+        dz = (*(PppL **)&lv->pointLights)[i].p[2] - v[2];
         d = sqrtf(dx * dx + dy * dy + dz * dz);
         if (d < rad) {
             q = z;
-            l = (PppL *)(i * 36 + (s32)*(PppL **)(lv + 0x5DC));
+            l = (PppL *)(i * 36 + (s32)*(PppL **)&lv->pointLights);
             { register f32 y asm("$f0"); y = rad - d; t = y / rad; }
             if (l->x10 > z) {
                 q = t * t;
@@ -697,10 +697,10 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, u8 *lv) {
                     register f32 k asm("$f0");
                     asm("":::"memory");
                     k = l->r * s;
-                    e = (PppL *)(i * 36 + (s32)*(PppL **)(lv + 0x5DC));
+                    e = (PppL *)(i * 36 + (s32)*(PppL **)&lv->pointLights);
                     w = c[0]; w += (s32)k; c[0] = w;
                     k = e->g * s;
-                    e = (PppL *)(i * 36 + (s32)*(PppL **)(lv + 0x5DC));
+                    e = (PppL *)(i * 36 + (s32)*(PppL **)&lv->pointLights);
                     w = c[1]; w += (s32)k; c[1] = w;
                     c[2] += (s32)(e->b * s);
                 }
@@ -1024,7 +1024,7 @@ typedef struct { f32 c[3]; f32 h[3]; } PdS;
     PD_W(G, 0x3880010, (u8 *)&gPlayerLightDirs + 0x10); \
     PD_W(G, 0x38A0010, (u8 *)&gPlayerLightDirs - 8); \
     PD_W(G, 0xBC000002, 0x80000060);
-void gfx_set_lights(Gfx **gp, u8 *lv)
+void gfx_set_lights(Gfx **gp, LevelState *lv)
 {
   Gfx *g = *gp;
   u8 *pl = gPlayer;
@@ -1072,9 +1072,9 @@ asm("":"=r"(g):"0"(g)); goto last; }
     ;
   }
   else
-    if (lv[0x5C8] == 0)
+    if (lv->pointLightCount == 0)
   {
-    if (lv[0x610])
+    if (lv->flashLightOn)
     {
       {
         Gfx *_g = g++;
@@ -1097,7 +1097,7 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) (lv + 0x5E0);
+        _g->words.w1 = (u32) ((u8 *)lv + 0x5E0);
       }
       ;
       {
@@ -1156,22 +1156,22 @@ asm("":"=r"(g):"0"(g)); goto last; }
     color_rgb_to_hsv(s.c[0], s.c[1], s.c[2], &s.h[0], &s.h[1], &s.h[2]);
     n = ((s32 (*)(PdS, void *, u8 *)) lights_update)(s, gPlayer, lv);
     gPlayerLightCount = n;
-    gamma_correct_rgb8_alt(lv + 0x548);
-    gamma_correct_rgb8_alt(lv + 0x54C);
+    gamma_correct_rgb8_alt((u8 *)lv + 0x548);
+    gamma_correct_rgb8_alt((u8 *)lv + 0x54C);
     {
       Gfx *_g = g++;
       _g->words.w0 = ((((n * 2) + 0x84) & 0xFF) << 16) | 0x3000010;
-      _g->words.w1 = (u32) (lv + 0x548);
+      _g->words.w1 = (u32) ((u8 *)lv + 0x548);
     }
     ;
     for (i = 1; i < n; i++)
     {
-      gamma_correct_rgb8_alt((lv + 0x548) + (i * 16));
-      gamma_correct_rgb8_alt(((lv + 0x548) + (i * 16)) + 4);
+      gamma_correct_rgb8_alt(((u8 *)lv + 0x548) + (i * 16));
+      gamma_correct_rgb8_alt((((u8 *)lv + 0x548) + (i * 16)) + 4);
       {
         Gfx *_g = g++;
         _g->words.w0 = ((((i * 2) + 0x84) & 0xFF) << 16) | 0x3000010;
-        _g->words.w1 = (u32) ((lv + 0x548) + (i * 16));
+        _g->words.w1 = (u32) (((u8 *)lv + 0x548) + (i * 16));
       }
       ;
     }
@@ -2153,7 +2153,7 @@ void obj_build_matrix(s32 *mtx, LmfLvl *l, u16 i) {
     mtx[15] = n->t[5] << 16;
 }
 
-void level_load_lights(u8 *lv, s32 level) {
+void level_load_lights(LevelState *lv, s32 level) {
     s8 n = 0;
     s32 i;
     s32 k = 0;
@@ -2162,28 +2162,28 @@ void level_load_lights(u8 *lv, s32 level) {
         u8 *e = (u8 *)(i * 7 + (s32)gLevelTable[level].lights);
         if (e[0] != 0 || i == 0) {
             if (e[0] != 0) {
-                (lv + k * 16)[0x4C0] = gLevelTable[level].lights[i * 7 + 1];
-                (lv + k * 16)[0x4C1] = gLevelTable[level].lights[i * 7 + 2];
-                (lv + k * 16)[0x4C2] = gLevelTable[level].lights[i * 7 + 3];
-                (lv + k * 16)[0x4C4] = gLevelTable[level].lights[i * 7 + 1];
-                (lv + k * 16)[0x4C5] = gLevelTable[level].lights[i * 7 + 2];
-                (lv + k * 16)[0x4C6] = gLevelTable[level].lights[i * 7 + 3];
+                ((u8 *)lv + k * 16)[0x4C0] = gLevelTable[level].lights[i * 7 + 1];
+                ((u8 *)lv + k * 16)[0x4C1] = gLevelTable[level].lights[i * 7 + 2];
+                ((u8 *)lv + k * 16)[0x4C2] = gLevelTable[level].lights[i * 7 + 3];
+                ((u8 *)lv + k * 16)[0x4C4] = gLevelTable[level].lights[i * 7 + 1];
+                ((u8 *)lv + k * 16)[0x4C5] = gLevelTable[level].lights[i * 7 + 2];
+                ((u8 *)lv + k * 16)[0x4C6] = gLevelTable[level].lights[i * 7 + 3];
             } else {
-                (lv + k * 16)[0x4C0] = 0;
-                (lv + k * 16)[0x4C1] = 0;
-                (lv + k * 16)[0x4C2] = 0;
-                (lv + k * 16)[0x4C4] = 0;
-                (lv + k * 16)[0x4C5] = 0;
-                (lv + k * 16)[0x4C6] = 0;
+                ((u8 *)lv + k * 16)[0x4C0] = 0;
+                ((u8 *)lv + k * 16)[0x4C1] = 0;
+                ((u8 *)lv + k * 16)[0x4C2] = 0;
+                ((u8 *)lv + k * 16)[0x4C4] = 0;
+                ((u8 *)lv + k * 16)[0x4C5] = 0;
+                ((u8 *)lv + k * 16)[0x4C6] = 0;
             }
-            (lv + k * 16)[0x4C8] = -gLevelTable[level].lights[i * 7 + 4];
-            (lv + k * 16)[0x4C9] = -gLevelTable[level].lights[i * 7 + 5];
+            ((u8 *)lv + k * 16)[0x4C8] = -gLevelTable[level].lights[i * 7 + 4];
+            ((u8 *)lv + k * 16)[0x4C9] = -gLevelTable[level].lights[i * 7 + 5];
             n++;
-            (lv + k * 16)[0x4CA] = -gLevelTable[level].lights[i * 7 + 6];
+            ((u8 *)lv + k * 16)[0x4CA] = -gLevelTable[level].lights[i * 7 + 6];
             k++;
         }
     }
-    lv[0x4BC] = n;
+    lv->lightCount = n;
 }
 
 typedef struct { u8 *objs; u8 p4[0x54]; u8 *aidx; s32 abase; u8 p60[8]; } LlmLv;
@@ -2395,7 +2395,7 @@ void obj_update_bounds(void *, s32, s32, void *);
         u16 h_ = *(u16 *)(fp);                                                                                         \
         *(u16 *)(fp) = ((h_ & 0xFF80) - 0x180) | (h_ & 0x7F);                                                          \
     }
-void level_build_meshes(u8 *lv, s32 id) {
+void level_build_meshes(LevelState *lv, s32 id) {
     s32 mtx[16];
     s32 ntex;
     s32 nb8;
@@ -2415,14 +2415,14 @@ void level_build_meshes(u8 *lv, s32 id) {
 
     ntex = 0;
     k = 0;
-    lv[0x5C8] = 0;
+    lv->pointLightCount = 0;
     i = 0;
     nb8 = 0;
     nanim = 0;
     nalloc = 0;
     while (lbm_lvl[id].objs[i].id != 0xFFFF) {
         {
-            e = *(u8 **)(lv + 0xC) + i * 0xD0;
+            e = lv->objs + i * 0xD0;
             *(u16 *)(e + 0xC8) = 7;
             *(u16 *)(e + 0xCA) = i;
             if (((&lbm_lvl[id].objs[i]))->flags & 0x10) {
@@ -2435,14 +2435,14 @@ void level_build_meshes(u8 *lv, s32 id) {
                 nanim++;
             }
             obj_build_matrix(mtx, (LmfLvl *)&lbm_lvl[id], i);
-            *(LbmM40 *)(*(u8 **)(lv + 0x10) + i * 0x40) = *(LbmM40 *)mtx;
-            ((void (*)(void *, void *))guMtxL2F)(e + 0x70, *(void **)(e + 4) = *(u8 **)(lv + 0x10) + i * 0x40);
+            *(LbmM40 *)(lv->objMtxs + i * 0x40) = *(LbmM40 *)mtx;
+            ((void (*)(void *, void *))guMtxL2F)(e + 0x70, *(void **)(e + 4) = lv->objMtxs + i * 0x40);
             mtxf_orthogonalize(e + 0x70);
             e[0xCC] = ((&lbm_lvl[id].objs[i]))->flags % 128;
             if (((&lbm_lvl[id].objs[i]))->flags & 4) {
                 *(void **)(e + 0x10) = texanim_build((&lbm_lvl[id].objs[i]), (s32)(lbm_lvl[id].ta + ntex * 0x1C));
                 ntex++;
-                (*(s32 *)(lv + 0x16C))++;
+                (*(s32 *)((u8 *)lv + 0x16C))++;
             }
             if (*(u8 **)(e + 0x10) != NULL) {
                 *(LbmM40 *)(*(u8 **)(e + 0x10) + 0x40) = *(LbmM40 *)(e + 0x70);
@@ -2476,7 +2476,7 @@ void level_build_meshes(u8 *lv, s32 id) {
                 }
                 d = *(u8 **)(e + 0xC);
                 if (d[3] == 0 && *(s16 *)(d + 8) == 3) {
-                    *(s32 *)(lv + 0x4B4) |= 0x8000;
+                    *(s32 *)((u8 *)lv + 0x4B4) |= 0x8000;
                 }
                 if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 4) {
                     *(u16 *)(e + 0xC8) &= 0xFFFB;
@@ -2502,11 +2502,11 @@ void level_build_meshes(u8 *lv, s32 id) {
                     *(u16 *)(e + 0xC8) &= 0xFFFB;
                     t = *(u16 *)(*(u8 **)(e + 0x1C) + 2);
                     if ((t == 0x1A | t == 0x1E) || t == 0x25) {
-                        (*(s32 *)(lv + 0x264))++;
+                        lv->marblesTotal++;
                     } else if (t == 0x17) {
-                        *(s32 *)(lv + 0x4B4) |= 0x8000;
+                        *(s32 *)((u8 *)lv + 0x4B4) |= 0x8000;
                     } else if (t == 0x21) {
-                        (*(s32 *)(lv + 0x26C))++;
+                        lv->itemsTotal++;
                     }
                 }
                 if ((*(u8 **)(e + 0xC))[3] == 4) {
@@ -2516,24 +2516,24 @@ void level_build_meshes(u8 *lv, s32 id) {
                         *(u16 *)(e + 0xC8) &= 0xFFFB;
                     }
                     if (gNextLevelEntry != -2 ? ((*(u8 **)(e + 0xC))[2] & 2) : (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x16)) {
-                        *(f32 *)(lv + 0x2EC) = *(f32 *)(e + 0xA0) / 8.0f;
-                        *(f32 *)(lv + 0x2F0) = *(f32 *)(e + 0xA4) / 8.0f;
-                        *(f32 *)(lv + 0x2F4) = *(f32 *)(e + 0xA8) / 8.0f;
+                        lv->startPos.x = *(f32 *)(e + 0xA0) / 8.0f;
+                        lv->startPos.y = *(f32 *)(e + 0xA4) / 8.0f;
+                        *(f32 *)((u8 *)lv + 0x2F4) = *(f32 *)(e + 0xA8) / 8.0f;
                         gSpawnPoint = e;
-                        *(f32 *)(lv + 0x2F8) = -*(f32 *)(e + 0x90);
-                        *(f32 *)(lv + 0x2FC) = -*(f32 *)(e + 0x94);
-                        *(f32 *)(lv + 0x300) = -*(f32 *)(e + 0x98);
+                        lv->startDir.x = -*(f32 *)(e + 0x90);
+                        lv->startDir.y = -*(f32 *)(e + 0x94);
+                        lv->startDir.z = -*(f32 *)(e + 0x98);
                     }
                 }
                 if ((*(u8 **)(e + 0xC))[3] == 6) {
                     *(u16 *)(e + 0xC8) &= 0xFFF8;
-                    lv[0x5C8]++;
+                    lv->pointLightCount++;
                 }
             }
             if (!(*(u16 *)(e + 0xC8) & 0x200)) {
                 *(void **)(e + 8) =
                     *(void **)((u8 *)model_table_lookup(((&lbm_lvl[id].objs[i]))->id) + 0xC);
-                obj_update_bounds(e, id, i, *(u8 **)(lv + 0x10) + i * 0x40);
+                obj_update_bounds(e, id, i, lv->objMtxs + i * 0x40);
                 x = *(u8 **)(e + 0x1C);
                 if (x != NULL) {
                     t = *(u16 *)x;
@@ -2558,7 +2558,7 @@ void level_build_meshes(u8 *lv, s32 id) {
                         }
                     }
                     if (*(u16 *)x == 0x32 && *(s16 *)(x + 0xE) != -1) {
-                        (*(s32 *)(lv + 0x61C))++;
+                        lv->uddersTotal++;
                     }
                 }
                 if (e[0xCC] & 1) {
@@ -2572,27 +2572,27 @@ void level_build_meshes(u8 *lv, s32 id) {
             }
             {
                 LbmB8 *s;
-                *(void **)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0xB8) = heap_reserve(0x40);
+                *(void **)((lv->enemies + k * 0xC0) + 0xB8) = heap_reserve(0x40);
                 s = &lbm_lvl[id].t60[nb8++];
-                **(LbmH40 **)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0xB8) = s->m;
-                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x46) = s->a;
-                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x4A) = s->b;
-                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x48) = s->c;
-                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x4C) = s->d;
-                *(LbmM40 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 4) = *(LbmM40 *)(e + 0x70);
-                LBM_FIX((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x34);
-                LBM_FIX((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x38);
-                LBM_FIX((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x3C);
-                *(u16 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x44) = ((&lbm_lvl[id].objs[i]))->id;
+                **(LbmH40 **)((lv->enemies + k * 0xC0) + 0xB8) = s->m;
+                *(u16 *)((lv->enemies + k * 0xC0) + 0x46) = s->a;
+                *(u16 *)((lv->enemies + k * 0xC0) + 0x4A) = s->b;
+                *(u16 *)((lv->enemies + k * 0xC0) + 0x48) = s->c;
+                *(u16 *)((lv->enemies + k * 0xC0) + 0x4C) = s->d;
+                *(LbmM40 *)((lv->enemies + k * 0xC0) + 4) = *(LbmM40 *)(e + 0x70);
+                LBM_FIX((lv->enemies + k * 0xC0) + 0x34);
+                LBM_FIX((lv->enemies + k * 0xC0) + 0x38);
+                LBM_FIX((lv->enemies + k * 0xC0) + 0x3C);
+                *(u16 *)((lv->enemies + k * 0xC0) + 0x44) = ((&lbm_lvl[id].objs[i]))->id;
                 *(f32 *)(e + 0x20) = 1.0f;
                 if (*(u8 **)(e + 0x10) != NULL) {
-                    *(s8 *)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x8C) = 1;
-                    *(u8 **)((*(u8 **)(lv + 0x108) + k * 0xC0) + 0x90) = e;
-                    *(u8 **)(*(u8 **)(e + 0x10) + 0xA0) = (*(u8 **)(lv + 0x108) + k * 0xC0);
+                    *(s8 *)((lv->enemies + k * 0xC0) + 0x8C) = 1;
+                    *(u8 **)((lv->enemies + k * 0xC0) + 0x90) = e;
+                    *(u8 **)(*(u8 **)(e + 0x10) + 0xA0) = (lv->enemies + k * 0xC0);
                     *(u16 *)(e + 0xC8) &= 0xFFF8;
                 }
-                if (*(u16 *)(k * 0xC0 + *(u8 **)(lv + 0x108) + 0x44) == 0x1E & id != 0x14) {
-                    *(s32 *)(lv + 0x61C) += 4;
+                if (*(u16 *)(k * 0xC0 + lv->enemies + 0x44) == 0x1E & id != 0x14) {
+                    lv->uddersTotal += 4;
                 }
                 k++;
             }
@@ -2639,17 +2639,17 @@ void level_build_meshes(u8 *lv, s32 id) {
                 }
             }
             if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
-                (*(u16 *)(lv + 0x622))++;
+                lv->kind5ACount++;
             }
             i++;
         }
     }
     n = 0;
-    *(void **)(lv + 0x624) = heap_reserve(*(u16 *)(lv + 0x622) * 4);
-    for (i = 0; i < *(u16 *)(lv + 8); i++) {
-        e = *(u8 **)(lv + 0xC) + i * 0xD0;
+    *(void **)&lv->kind5AObjs = heap_reserve(lv->kind5ACount * 4);
+    for (i = 0; i < lv->objCount; i++) {
+        e = lv->objs + i * 0xD0;
         if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
-            (*(u8 ***)(lv + 0x624))[n++] = e;
+            lv->kind5AObjs[n++] = e;
         }
     }
     e = (u8 *)gPlayer;
@@ -2694,7 +2694,7 @@ typedef struct {
     u8 p[0xC];
     LodMdlI *info;
 } LodMdl;
-void level_load_objects_data(u8 *lv, s32 id) {
+void level_load_objects_data(LevelState *lv, s32 id) {
     s32 rle[6];
     s32 i;
     s32 j;
@@ -2704,8 +2704,8 @@ void level_load_objects_data(u8 *lv, s32 id) {
     u16 cnt;
 
     rle_init(rle, (s32)D_800A8A00_lod[id].rle, 0x7530, 0xFF);
-    for (i = 0; i < *(u16 *)(lv + 8); i++) {
-        o = &(*(LodObj **)(lv + 0xC))[i];
+    for (i = 0; i < lv->objCount; i++) {
+        o = &(*(LodObj **)&lv->objs)[i];
         if (o->flags & 0x200) {
             continue;
         }
@@ -3023,7 +3023,7 @@ typedef struct {
     s32 *b;
     s32 *c;
 } LlsAnm;
-void level_load_script(u8 *lv, s32 id) {
+void level_load_script(LevelState *lv, s32 id) {
     s32 i;
     s32 n;
     s32 na;
@@ -3056,45 +3056,45 @@ void level_load_script(u8 *lv, s32 id) {
         }
         n2 += D_800A8A00_lls[id].scr[i].cnt != 0;
     }
-    *(s16 *)(lv + 0x174) = i;
-    *(LlsTrg **)(lv + 0x178) = heap_reserve(i * 8);
-    *(s16 *)(lv + 0x17C) = 0;
-    *(void **)(lv + 0x180) = heap_reserve(n0 * 8);
-    *(s16 *)(lv + 0x184) = n2;
-    *(LlsGrp **)(lv + 0x188) = heap_reserve(n2 * 0xC);
-    *(LlsStr ***)(lv + 0x230) = heap_reserve(i * 4);
+    *(s16 *)&lv->switchCount = i;
+    *(LlsTrg **)&lv->switches = heap_reserve(i * 8);
+    *(s16 *)&lv->count17C = 0;
+    *(void **)&lv->list180 = heap_reserve(n0 * 8);
+    *(s16 *)&lv->groupCount = n2;
+    *(LlsGrp **)&lv->groups = heap_reserve(n2 * 0xC);
+    *(LlsStr ***)&lv->strings = heap_reserve(i * 4);
     }
     ng = 0;
     k = 0;
     for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
         e = &D_800A8A00_lls[id].scr[i];
-        (*(LlsTrg **)(lv + 0x178))[i].b1 = e->b15;
+        (*(LlsTrg **)&lv->switches)[i].b1 = e->b15;
         if (e->b14) {
-            (*(LlsTrg **)(lv + 0x178))[i].f4 = (f32)(e->v) / 100.0f;
+            (*(LlsTrg **)&lv->switches)[i].f4 = (f32)(e->v) / 100.0f;
         }
         if (e->cnt) {
-            (*(LlsGrp **)(lv + 0x188))[ng].idx = i;
-            (*(LlsGrp **)(lv + 0x188))[ng].kind = e->b1 ? 1 : 2;
-            (*(LlsGrp **)(lv + 0x188))[ng].ids = heap_reserve(e->cnt * 2);
-            (*(LlsGrp **)(lv + 0x188))[ng].n = e->cnt;
+            (*(LlsGrp **)&lv->groups)[ng].idx = i;
+            (*(LlsGrp **)&lv->groups)[ng].kind = e->b1 ? 1 : 2;
+            (*(LlsGrp **)&lv->groups)[ng].ids = heap_reserve(e->cnt * 2);
+            (*(LlsGrp **)&lv->groups)[ng].n = e->cnt;
             {
             s32 j;
             for (j = 0; j < e->cnt; j++) {
-                (*(LlsGrp **)(lv + 0x188))[ng].ids[j] = D_800A8A00_lls[id].ids[k++];
+                (*(LlsGrp **)&lv->groups)[ng].ids[j] = D_800A8A00_lls[id].ids[k++];
             }
             }
             ng++;
         }
         if (e->b0) {
-            (*(LlsStr ***)(lv + 0x230))[i] = heap_reserve(0x10);
-            (*(LlsStr ***)(lv + 0x230))[i]->a = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
-            (*(LlsStr ***)(lv + 0x230))[i]->f = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
-            (*(LlsStr ***)(lv + 0x230))[i]->b = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
-            (*(LlsStr ***)(lv + 0x230))[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
-            strcpy((s32)(*(LlsStr ***)(lv + 0x230))[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
+            (*(LlsStr ***)&lv->strings)[i] = heap_reserve(0x10);
+            (*(LlsStr ***)&lv->strings)[i]->a = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
+            (*(LlsStr ***)&lv->strings)[i]->f = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
+            (*(LlsStr ***)&lv->strings)[i]->b = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
+            (*(LlsStr ***)&lv->strings)[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
+            strcpy((s32)(*(LlsStr ***)&lv->strings)[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
             nstr++;
         } else {
-            (*(LlsStr ***)(lv + 0x230))[i] = NULL;
+            (*(LlsStr ***)&lv->strings)[i] = NULL;
         }
         {
         register u32 w asm("$4"); register u32 q asm("$2"); register u8 *g asm("$3");
@@ -3105,9 +3105,9 @@ void level_load_script(u8 *lv, s32 id) {
         }
         asm volatile("");
     }
-    *(void **)(lv + 0x238) = heap_reserve(nstr * 2);
+    *(void **)&lv->stringFlags = heap_reserve(nstr * 2);
     for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
-        trigger_fire(lv + 0x174, i, (*(LlsTrg **)(lv + 0x178))[i].b1, lv);
+        trigger_fire((u8 *)lv + 0x174, i, (*(LlsTrg **)&lv->switches)[i].b1, lv);
     }
     save_restore_level_flags(lv);
     {
@@ -3115,28 +3115,28 @@ void level_load_script(u8 *lv, s32 id) {
     i = 0;
     while ((D_800A8A00_lls[id].anim[i] & 0xFFF00000) != 0xFFF00000) {
         m = D_800A8A00_lls[id].anim[i] >> 20;
-        *(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14) = heap_reserve(0x10);
-        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->a = (D_800A8A00_lls[id].anim[i] >> 9) & 3;
+        *(LlsAnm **)(lv->objs + m * 0xD0 + 0x14) = heap_reserve(0x10);
+        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->a = (D_800A8A00_lls[id].anim[i] >> 9) & 3;
         j = 0;
         while ((D_800A8A00_lls[id].anim[i + j] >> 20) == m) {
             j++;
         }
-        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->n = j;
-        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->b = heap_reserve(j * 4);
-        (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->c = heap_reserve(j * 4);
+        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->n = j;
+        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->b = heap_reserve(j * 4);
+        (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->c = heap_reserve(j * 4);
         j = 0;
         while ((D_800A8A00_lls[id].anim[i] >> 20) == m) {
-            (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->b[j] = (D_800A8A00_lls[id].anim[i] >> 6) & 7;
-            (*(LlsAnm **)(*(u8 **)(lv + 0xC) + m * 0xD0 + 0x14))->c[j] = (D_800A8A00_lls[id].anim[i] >> 11) & 0x1FF;
+            (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->b[j] = (D_800A8A00_lls[id].anim[i] >> 6) & 7;
+            (*(LlsAnm **)(lv->objs + m * 0xD0 + 0x14))->c[j] = (D_800A8A00_lls[id].anim[i] >> 11) & 0x1FF;
             j++;
             i++;
         }
     }
     }
     if (D_800A8A00_lls[id].box != NULL) {
-        cs = *(u16 *)(lv + 0x16);
-        for (r = 0; r < *(u16 *)(lv + 0x1A); r++) {
-            for (c = 0; c < *(u16 *)(lv + 0x18); c++) {
+        cs = *(u16 *)((u8 *)lv + 0x16);
+        for (r = 0; r < *(u16 *)((u8 *)lv + 0x1A); r++) {
+            for (c = 0; c < *(u16 *)((u8 *)lv + 0x18); c++) {
                 nb = 0;
                 for (j = 0; D_800A8A00_lls[id].box[j * 6 + 4] != 0; j++) {
                     b = &D_800A8A00_lls[id].box[j * 6];
@@ -3144,7 +3144,7 @@ void level_load_script(u8 *lv, s32 id) {
                         nb += r * cs < b[5];
                     }
                 }
-                cell = *(u8 **)(lv + 0xBC) + (c + r * *(u16 *)(lv + 0x18)) * 0x18;
+                cell = *(u8 **)((u8 *)lv + 0xBC) + (c + r * *(u16 *)((u8 *)lv + 0x18)) * 0x18;
                 if (nb != 0) {
                     *(u8 ***)(cell + 0xC) = heap_reserve(nb * 4);
                 }
@@ -3164,30 +3164,30 @@ void level_load_script(u8 *lv, s32 id) {
 s32 level_load_models();
 void level_load_lights(), level_load_textures(), level_load_triggers(), level_build_meshes();
 void level_load_objects_data(), level_load_paths(), level_load_chars(), level_load_script();
-void level_load_all(s32 id, u8 *lv) {
+void level_load_all(s32 id, LevelState *lv) {
     s32 n, i, cnt;
     u8 upd;
     u16 r[3];
 
     upd = 0;
-    *(s32 *)(lv + 0x108) = 0;
-    *(s32 *)(lv + 0x164) = 0;
-    *(s32 *)(lv + 0x4B4) |= 0x4000;
+    *(s32 *)&lv->enemies = 0;
+    *(s32 *)((u8 *)lv + 0x164) = 0;
+    *(s32 *)((u8 *)lv + 0x4B4) |= 0x4000;
     level_load_lights(lv, id);
     n = level_load_models(lv, id);
-    *(void **)(lv + 0xC) = heap_reserve(n * 0xD0);
-    *(s32 *)(lv + 0x10) = heap_reserve_aligned(n << 6);
-    *(void **)(lv + 0x108) = heap_reserve(*(s32 *)(lv + 0x104) * 0xC0);
+    *(void **)&lv->objs = heap_reserve(n * 0xD0);
+    *(s32 *)&lv->objMtxs = heap_reserve_aligned(n << 6);
+    *(void **)&lv->enemies = heap_reserve(lv->enemyCount * 0xC0);
     level_load_textures(lv, id);
     level_load_triggers(lv, id);
     level_build_meshes(lv, id);
     level_load_objects_data(lv, id);
     level_load_paths(lv, id);
-    *(void **)(lv + 0x170) = heap_reserve(*(s32 *)(lv + 0x16C) * 4);
-    *(s32 *)(lv + 0x16C) = 0;
+    *(void **)&lv->drawList = heap_reserve(*(s32 *)&lv->drawListCount * 4);
+    *(s32 *)&lv->drawListCount = 0;
     for (i = 0; i < n; i++) {
-        if (*(s32 *)(*(u8 **)(lv + 0xC) + i * 0xD0 + 0x10) != 0) {
-            (*(u8 ***)(lv + 0x170))[(*(s32 *)(lv + 0x16C))++] = *(u8 **)(lv + 0xC) + i * 0xD0;
+        if (*(s32 *)(lv->objs + i * 0xD0 + 0x10) != 0) {
+            lv->drawList[(*(s32 *)((u8 *)lv + 0x16C))++] = lv->objs + i * 0xD0;
         }
     }
     level_load_chars(lv, id);
@@ -3196,13 +3196,13 @@ void level_load_all(s32 id, u8 *lv) {
     r[1] = ((u8 *)&gLevelFogGreen)[id * 0x68];
     r[2] = ((u8 *)&gLevelFogBlue)[id * 0x68];
     gamma_correct_rgb16(&r[0], &r[1], &r[2]);
-    lv[0x304] = r[0];
-    lv[0x305] = r[1];
-    lv[0x306] = r[2];
+    lv->fogR = r[0];
+    lv->fogG = r[1];
+    lv->fogB = r[2];
     level_init_vtx_shade(lv);
     vtx_copy_brightened(lv);
-    if (save_get(1, (u16)id) == 0 && *(s32 *)(lv + 0x61C) != 0) {
-        save_set(1, (u16)id, *(s32 *)(lv + 0x61C));
+    if (save_get(1, (u16)id) == 0 && lv->uddersTotal != 0) {
+        save_set(1, (u16)id, lv->uddersTotal);
         upd = 1;
     }
     if (save_get(10, (u16)id) == 0) {
@@ -3609,7 +3609,7 @@ void music_update(void) {
         gMusicMixTarget = gMusicMix;
     }
 { f32 *q; f32 one; f = gMusicTrackVolume * gMusicVolume * gMusicFadeIn * gMusicFade; one = 1.0f; { register f32 *w asm("$2") = &gMusicOutVolume; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
-    if ((gPlayer->inputBlocked != 0 && *(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
+    if ((gPlayer->inputBlocked != 0 && gCurLevel->id != 0x15) || dialog_is_open(cnt) != 0) {
         music_set_mix(0.0f, 20);
     } else {
         music_set_mix(1.0f, 20);
@@ -3782,7 +3782,7 @@ void music_update_ambient(void) {
         }
         return;
     }
-    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[gAmbientIndex * 8] == 0) {
+    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && gCurLevel->switches[gAmbientIndex * 8] == 0) {
         sfx_stop_obj_id((u8 *)&gSfxPlayer, gAmbientSfxId, gPlayer, 1);
     }
     if (sfx_obj_is_playing_id(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {

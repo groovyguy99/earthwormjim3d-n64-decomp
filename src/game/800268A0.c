@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -89,7 +90,6 @@ extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern u16 gBossRewardModelIds;
 extern u16 D_800AEE36;
-extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
 extern M2C_UNK gCharSfx2 __asm__("gCharAnimTable+0x58");
@@ -165,11 +165,11 @@ void bossfight_update_reward(void) {
     if (c == NULL || *(s32 *)(c + 0xE70) != 3) {
         return;
     }
-    if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x14) {
+    if (gCurLevel->id == 0x14) {
         save_store_level_flags(gCurLevel, gCurLevel);
         save_write();
-        for (i = 0; i < *(u16 *)((u8 *)gCurLevel + 8); i++) {
-            e2 = *(u8 **)((u8 *)gCurLevel + 0xC) + i * 0xD0;
+        for (i = 0; i < gCurLevel->objCount; i++) {
+            e2 = gCurLevel->objs + i * 0xD0;
             if (*(u8 **)(e2 + 0xC) != NULL && (*(u16 *)(*(u8 **)(e2 + 0xC) + 2) & 0x1FF) == 4) {
                 psu_st.a = 0;
                 psu_f[0] = 1.0f;
@@ -217,8 +217,8 @@ void bossfight_update_reward(void) {
                     trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) + j, 1, gCurLevel);
                 }
                 ((void (*)(void *))save_store_level_flags)(gCurLevel);
-                save_set(0, *(u16 *)((u8 *)gCurLevel + 0x168),
-                            save_get(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 5);
+                save_set(0, gCurLevel->id,
+                            save_get(0, gCurLevel->id) + 5);
                 save_write();
             }
             menu_show_progress(0, 0, 0);
@@ -439,12 +439,12 @@ s32 bossfight_move_racer(u8 *o, u8 *in) {
     PO(4) += PO(0x10) * gTimeScale;
     PO(8) += PO(0x14) * gTimeScale;
     r.hit = 0;
-    if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x13) {
+    if (gCurLevel->id == 0x13) {
         d = PO(4);
         old.y = PO(4) = 17.0f;
     }
     ((u8 (*)(PmaR *, u8 *, PmaV, f32))collision_push_from_walls)(&r, o, old, 5.0f);
-    if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x13) {
+    if (gCurLevel->id == 0x13) {
         PO(4) = d;
     }
     if (o[0x34] == 0) {
@@ -770,7 +770,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
     ;
   }
   else
-    if (((gPlayer->characterSwapped) != 0) && (!((*((s32 *) (((u8 *) gCurLevel) + 0x250))) & 0xF)))
+    if (((gPlayer->characterSwapped) != 0) && (!(gCurLevel->frameCount & 0xF)))
   {
     bossfight_drop_item(1, 0);
   }
@@ -852,12 +852,12 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
       {
         out[3] = -1.0f;
       }
-      out[2] = out[2] + ((((u32) ((*((s32 *) (((u8 *) gCurLevel) + 0x250))) & 0x1F)) / 63.0f) - 0.25f);
+      out[2] = out[2] + ((((u32) (gCurLevel->frameCount & 0x1F)) / 63.0f) - 0.25f);
       a->b35 = 0;
     }
     else
     {
-      if ((!((*((s32 *) (((u8 *) gCurLevel) + 0x250))) & 3)) && ((*((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70))) != 3))
+      if ((!(gCurLevel->frameCount & 3)) && ((*((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70))) != 3))
       {
         a->b35++;
         if (((s32 (*)(void)) rand_byte)() & 1)
@@ -874,7 +874,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
       {
         trigger_fire((M2C_UNK *) (((u8 *) gCurLevel) + 0x174), *((s16 *) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))) + 0xB8))) + 0x28)), 1, gCurLevel);
         ((void (*)(f32, s32)) music_fade_out)(0.0f, 0x14);
-        if ((*((u16 *) (((u8 *) gCurLevel) + 0x168))) != 0x14)
+        if (gCurLevel->id != 0x14)
         {
           sfx_stop_obj_id(&gSfxPlayer, 0xD7, (void **) gPlayer, 1);
           sfx_play(&gSfxPlayer, 0xE8, 0x7F, 0x9B, gPlayer, 1);
@@ -1188,7 +1188,7 @@ inline void bossfight_update_boss_anim(void) {
 
     temp_s0 = M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
     temp_a1 = (u8 *)gPlayer + 0x4E0;
-    if ((gPlayer->bossAnim != 0x24) || (M2C_FIELD(gCurLevel, s32 *, 0x250) & 1)) {
+    if ((gPlayer->bossAnim != 0x24) || (gCurLevel->frameCount & 1)) {
         gPlayer->bossAnimFrame = (u16)(gPlayer->bossAnimFrame + 1);
     }
     if (M2C_FIELD(temp_a1, u16 *, 0x8E) >= ((u8 *)&gPlayerAnimFrameCounts)[M2C_FIELD(temp_a1, u16 *, 0x8C) * 0x18]) {
@@ -1222,7 +1222,7 @@ typedef struct {
 extern PStateDefI gPlayerStateAnims[];
 
 inline void player_anim_idle_random(PlayerIR *p, u8 **pp) {
-    if (p->state != 0x24 || (*(s32 *)((u8 *)gCurLevel + 0x250) & 1)) {
+    if (p->state != 0x24 || (gCurLevel->frameCount & 1)) {
         p->timer++;
     }
     if (p->timer >= gPlayerStateAnims[p->state].len) {
@@ -1456,7 +1456,7 @@ void bossfight_update(u8 *pl, u8 *in) {
     {
         u8 **hh = *(u8 ***)PC;
         u8 *p = PL;
-        if (*(u16 *)(p + 0xC8) != 0x24 || (*(s32 *)((u8 *)gCurLevel + 0x250) & 1)) {
+        if (*(u16 *)(p + 0xC8) != 0x24 || (gCurLevel->frameCount & 1)) {
             (*(u16 *)(p + 0xCA))++;
         }
         if (*(u16 *)(p + 0xCA) >= ((u8 *)&gPlayerAnimFrameCounts)[*(u16 *)(p + 0xC8) * 0x18]) {
@@ -1515,7 +1515,7 @@ void bossfight_update(u8 *pl, u8 *in) {
             *(PuMtx *)(PL + 0x570) = *(PuMtx *)m;
             hh = *(u8 ***)(PC + 4);
             p2 = PL + 0x4E0;
-            if (*(u16 *)(PL + 0x56C) != 0x24 || (*(s32 *)((u8 *)gCurLevel + 0x250) & 1)) {
+            if (*(u16 *)(PL + 0x56C) != 0x24 || (gCurLevel->frameCount & 1)) {
                 (*(u16 *)(PL + 0x56E))++;
             }
             if (*(u16 *)(p2 + 0x8E) >= ((u8 *)&gPlayerAnimFrameCounts)[*(u16 *)(p2 + 0x8C) * 0x18]) {
@@ -1607,7 +1607,7 @@ void bossfight_update(u8 *pl, u8 *in) {
                 PSU_DIV8(it->z);
                 it->y += 10.0f;
             }
-            if (it->y - 2.0f * it->vy < g || (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x13 && g > 17.0f)) {
+            if (it->y - 2.0f * it->vy < g || (gCurLevel->id == 0x13 && g > 17.0f)) {
                 it->x -= it->vx;
                 it->z -= it->vz;
                 it->vx *= -0.7f;
@@ -1712,9 +1712,9 @@ s32 bossfight_init(u8 **obj, u8 init)
     *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDEC)) = 0.0f;
     *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE00)) = 0;
     ((PiCc *) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))->n = 0;
-    for (i = 0; i < (*((u16 *) (((u8 *) gCurLevel) + 8))); i++)
+    for (i = 0; i < gCurLevel->objCount; i++)
     {
-      o = (*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0);
+      o = gCurLevel->objs + (i * 0xD0);
       if (((o != 0) && ((*((u8 **) (o + 0xC))) != 0)) && ((*((u8 **) (o + 0xC)))[3] == 2))
       {
         {
@@ -1818,7 +1818,7 @@ s32 bossfight_init(u8 **obj, u8 init)
   {
     return 0;
   }
-  if ((*((u16 *) (((u8 *) gCurLevel) + 0x168))) == 8)
+  if (gCurLevel->id == 8)
   {
     v[0] = *((f32 *) ((*obj) + 0x70));
     v[1] = *((f32 *) ((*obj) + 0x74));
@@ -1835,9 +1835,9 @@ s32 bossfight_init(u8 **obj, u8 init)
   *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4C)) = 1;
   *((f32 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE64)) = (f32 *) heap_reserve(0x50);
   (*((f32 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE64)))[2] = -1.0f;
-  { u8 *pp; u8 *p0 = (u8 *)gPlayer; asm("":"=r"(p0):"0"(p0));for (i = 0; i < (*((s32 *) (((u8 *) gCurLevel) + 0x104))); i++)
+  { u8 *pp; u8 *p0 = (u8 *)gPlayer; asm("":"=r"(p0):"0"(p0));for (i = 0; i < gCurLevel->enemyCount; i++)
   { asm("":"=r"(pp):"0"(p0));
-    if (((u8 **) ((*((u8 **) (((u8 *) gCurLevel) + 0x108))) + (i * 0xC0))) == (*((u8 ***) ((*((u8 **) (((u8 *) pp) + 0x48C))) + 4))))
+    if (((u8 **) (gCurLevel->enemies + (i * 0xC0))) == (*((u8 ***) ((*((u8 **) (((u8 *) pp) + 0x48C))) + 4))))
     {
       *((s16 *) ((*((u8 **) (pp + 0x48C))) + 0xE68)) = i;
     }
@@ -1900,7 +1900,7 @@ void boss_defeat(void) {
             sfx_play_if_idle(&gSfxPlayer, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
         }
         M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), s32 *, 0xE70) = 1;
-        trigger_fire(gCurLevel + 0x174,
+        trigger_fire((u8 *)gCurLevel + 0x174,
                      M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void **, 0), void **, 0xB8),
                                s16 *, 0x26),
                      1, gCurLevel);
@@ -4022,7 +4022,7 @@ void player_slip_off_edge(f32 *pos, u8 *pl) {
     gCollisionStepHit = hit;
     found = 0;
     if (idx != 0) {
-        obj = *(u8 **)((u8 *)gCurLevel + 0xC) + (idx * 0xD0 - 0xD0);
+        obj = gCurLevel->objs + (idx * 0xD0 - 0xD0);
     } else {
         obj = NULL;
     }
@@ -4130,7 +4130,7 @@ void level_enter_door(u8 *o) {
     u8 fade;
     u16 cur;
 
-    cur = *(u16 *)((u8 *)gCurLevel + 0x168);
+    cur = gCurLevel->id;
     if (cur != (*(ChhD **)(o + 0xC))->lvl) {
         if (cur >= 2) {
             if ((cur != 0x10) & (cur != 9)) {
@@ -4150,7 +4150,7 @@ void level_enter_door(u8 *o) {
             gLevelExitTimer = 0x1E;
             screen_wipe_start(0x1E, 1, 0);
             fade = 0x3C;
-            if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
+            if (gCurLevel->id != (*(ChhD **)(o + 0xC))->lvl) {
                 sfx_fade_all(0x1E);
             }
             gExitDirX = *(f32 *)(o + 0x90);
@@ -4161,7 +4161,7 @@ void level_enter_door(u8 *o) {
                 screen_wipe_start(0xF, 3, 1);
             }
             gLevelExitTimer = 0;
-            if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
+            if (gCurLevel->id != (*(ChhD **)(o + 0xC))->lvl) {
                 sfx_fade_all(0xF);
             }
         }
@@ -4262,7 +4262,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     }
     OP(0x2E0, CVec) = OP(0x2D4, CVec);
     if (OP(0x43C, u16) != 0) {
-        u8 *t = *(u8 **)((u8 *)gCurLevel + 0xC) + (OP(0x43C, u16) * 0xD0 - 0xD0);
+        u8 *t = gCurLevel->objs + (OP(0x43C, u16) * 0xD0 - 0xD0);
         u8 *s = *(u8 **)(t + 0x10);
         if (s != NULL && s[0xD3] == 1 &&
             (*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14) != 0.0f ||

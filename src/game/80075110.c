@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -77,7 +78,6 @@ extern M2C_UNK D_800AEED0;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
-extern void *gCurLevel;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
 extern s16 gViewportLowRes;
@@ -360,7 +360,7 @@ s32 obj_free(void *arg0, u16 i, s32 force) {
     }
     e = &((OfPool *)o->slots)->s[i];
     if (((e->w0 & 0x3FC) >> 2) == 0x32) {
-        OfLv *lv = &((OfLv *)*(u8 **)((u8 *)gCurLevel + 0x108))[e->x5C];
+        OfLv *lv = &((OfLv *)gCurLevel->enemies)[e->x5C];
         lv->cnt--;
     }
     sfx_stop_owner(&gSfxPlayer, e, force);
@@ -680,7 +680,7 @@ void obj_update_all(OuL *lv) {
                 s490 = OPOS(o);
                 big = 0;
                 if (o->x54 >= 3 && o->owner >= 0) {
-                    big = *(u16 *)(*(u8 **)(*(u8 **)(*(u8 **)(GL + 0x108) + o->owner * 0xC0) + 0xD8) + 0x110E) == 0x27;
+                    big = *(u16 *)(*(u8 **)(*(u8 **)(gCurLevel->enemies + o->owner * 0xC0) + 0xD8) + 0x110E) == 0x27;
                 }
                 if (o->owner == -2) {
                     if (OFABS(s490.x - PF(0x30)) < 6.0 && OFABS(s490.y - (PF(0x34) + 4.0f)) < 6.0 && OFABS(s490.z - PF(0x38)) < 6.0 && !F_INVUL()) {
@@ -846,7 +846,7 @@ v2.z = OPOS(o).z;
                     kill = 1;
                     if (o->owner != -1) {
                         F_SFX(0xC9, 0x7F, 0xA5, PL, 1);
-                        ((void (*)(void *, s16, s32, void *))trigger_fire)(GL + 0x174, o->owner, 1, GL);
+                        ((void (*)(void *, s16, s32, void *))trigger_fire)(((u8 *)gCurLevel) + 0x174, o->owner, 1, ((u8 *)gCurLevel));
                     }
                 }
                 break;
@@ -866,7 +866,7 @@ v2.z = OPOS(o).z;
                 f32 acc, lim;
                 f32 rng;
 
-                e = *(u8 **)(GL + 0x108) + o->x5C * 0xC0;
+                e = gCurLevel->enemies + o->x5C * 0xC0;
                 if (*(u16 *)(e + 0xB0) < *(u16 *)(e + 0xAE)) {
                     kill = 1;
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -40,7 +41,6 @@ extern s32 gStreamHandle;
 
 extern s16 gMenuSelection;
 extern f32 D_800E03F4;
-extern void *gCurLevel;
 void save_write(void);
 void save_set(s32, u16, s32);
 void save_store_level_flags(void *);
@@ -778,8 +778,8 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
     if (s->mode != 5) {
         if (pad->buttons & 0x9000) {
             if (s->mode == 4) {
-                for (i = 0; i < *(u16 *)((u8 *)gCurLevel + 8); i++) {
-                    obj = *(u8 **)((u8 *)gCurLevel + 0xC) + i * 0xD0;
+                for (i = 0; i < gCurLevel->objCount; i++) {
+                    obj = gCurLevel->objs + i * 0xD0;
                     def = *(u8 **)(obj + 0xC);
                     if (def != NULL && (*(u16 *)(def + 2) & 0x1FF) == 4) {
                         mhi_warp.a = 0;
@@ -856,7 +856,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", gTextGameProgress[gLanguage]);
             hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
             text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, "@66f%d", save_get(4, 0));
-            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
+            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)&gCurLevel->ticks & 7);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "@66f%d", save_get(7, 0));
             hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
             text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "@66f%d", save_get(5, 0));
@@ -899,7 +899,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, gTextCountOf[gLanguage], save_get(0, s->sel),
                   save_get(1, s->sel));
         if (s->sel != 0) {
-            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
+            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)&gCurLevel->ticks & 7);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "%d", save_get(2, s->sel));
         }
         hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
@@ -1037,19 +1037,19 @@ void menu_resume(void) {
 }
 
 s32 menu_collect_udder(void) {
-    u8 *lv = (u8 *)gCurLevel;
+    LevelState *lv = gCurLevel;
     s32 i;
     LvObj *o;
-    for (i = 0; i < *(u16 *)(lv + 8); i++) {
-        o = &(*(LvObj **)(lv + 0xC))[i];
+    for (i = 0; i < lv->objCount; i++) {
+        o = &(*(LvObj **)&lv->objs)[i];
         if (o->def != NULL && o->def->type == 0x32 && o->def->flag > 0 && !(trigger_get_flag(o->def->flag) & 0xFF)) {
             trigger_fire((u8 *)gCurLevel + 0x174, o->def->flag, 1, gCurLevel);
-            save_set(0, *(u16 *)((u8 *)gCurLevel + 0x168), save_get(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
+            save_set(0, gCurLevel->id, save_get(0, gCurLevel->id) + 1);
             save_store_level_flags(gCurLevel);
             save_write();
             return 0;
         }
-        lv = (u8 *)gCurLevel;
+        lv = gCurLevel;
     }
     gMenuActive = 0;
     return 0;
@@ -1071,20 +1071,20 @@ extern char *gTextIqLevel[];
 extern u8 gHudState[];
 void menu_give_marbles(void) {
     char buf[0x100];
-    u8 *g;
+    LevelState *g;
 
-    *(s32 *)((u8 *)gCurLevel + 0x260) += 20;
-    if (*(s32 *)((u8 *)gCurLevel + 0x260) > 100) {
-        *(s32 *)((u8 *)gCurLevel + 0x260) = 100;
+    gCurLevel->marbles += 20;
+    if (gCurLevel->marbles > 100) {
+        gCurLevel->marbles = 100;
     }
     g = gCurLevel;
-    if (save_get(2, *(u16 *)(g + 0x168)) < *(u32 *)(g + 0x260)) {
-        save_set(2, *(u16 *)((u8 *)gCurLevel + 0x168), *(s32 *)((u8 *)gCurLevel + 0x260));
-        if (((u8 *)gCurLevel)[0x620] == 0) {
-            if (*(s32 *)((u8 *)gCurLevel + 0x260) != 1) {
+    if (save_get(2, g->id) < *(u32 *)&g->marbles) {
+        save_set(2, gCurLevel->id, gCurLevel->marbles);
+        if (gCurLevel->marblesSaved == 0) {
+            if (gCurLevel->marbles != 1) {
                 hud_banner_set(gHudState, gTextMarbleRecord[gLanguage], 40, 160, 100);
             }
-            ((u8 *)gCurLevel)[0x620] = 1;
+            gCurLevel->marblesSaved = 1;
         }
     }
     if ((u8)save_rank_just_reached()) {
@@ -1106,7 +1106,7 @@ void menu_nop(void) {
 }
 
 void menu_music_toggled(void) {
-    music_apply_enabled(&gSfxPlayer, M2C_FIELD(gCurLevel, u16 *, 0x168));
+    music_apply_enabled(&gSfxPlayer, gCurLevel->id);
 }
 
 void menu_sfx_toggled(void) {

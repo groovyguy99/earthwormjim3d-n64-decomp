@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -38,7 +39,6 @@ extern u16 gCameraBlockedTimer;
 extern u16 gCameraEaseTimer;
 extern f32 gCameraEaseRate;
 extern u16 gCameraExit0Timer;
-extern void *gCurLevel;
 extern f32 gTimeScale;
 extern u8 gCameraPrevBounce;
 extern f32 gCameraBounceDirY;
@@ -230,7 +230,7 @@ void camera_paths_load(s32 lvl)
             { register s32 q asm("$2"); q = l2; q = q + lvl; q = q << 2; q = q + lvl; o = q << 3; }
             p = (CplP *)(kk + (s32)((CplT *)((u8 *)cpl_tbl + o))->paths);
             id = p->id;
-            if (id < *(u16 *)((u8 *)gCurLevel + 8)) {
+            if (id < gCurLevel->objCount) {
                 ((CplO *)(id * 208 + (s32)cpl_objs_s.o))->p = p;
             }
             kk += 16;

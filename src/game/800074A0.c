@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -62,7 +63,6 @@ extern u8 gDialogColor1;
 extern u8 gDialogColor2;
 extern u8 gDialogColor3;
 extern u8 gHiRes;
-extern void *gCurLevel;
 extern M2C_UNK D_800C0060;
 extern f32 gStickMagnitude;
 extern s16 gLanguage;
@@ -78,8 +78,8 @@ extern M2C_UNK gDialogTextBufA;
 extern M2C_UNK gCameraMatrix;
 
 inline void hint_play_sfx(void) {
-    if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
-        gHintLastTime = M2C_FIELD(gCurLevel, u32 *, 0x250);
+    if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)*(u32 *)&gCurLevel->frameCount)) {
+        gHintLastTime = *(u32 *)&gCurLevel->frameCount;
         sfx_play_voice_line(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
 }
@@ -204,8 +204,8 @@ s32 dialog_show_choice(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
         sprintf(gDialog->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
     }
     gDialog->bA = 1;
-    if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
-        gHintLastTime = M2C_FIELD(gCurLevel, u32 *, 0x250);
+    if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)*(u32 *)&gCurLevel->frameCount)) {
+        gHintLastTime = *(u32 *)&gCurLevel->frameCount;
         sfx_play_voice_line(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
     dialog_handle_input(&gControllerState);
@@ -232,7 +232,7 @@ s32 dialog_handle_input(void *arg0) {
             return 0;
         }
         if (gDialog->bA != 0) {
-            s32 t = *(s32 *)((u8 *)gCurLevel + 0x250);
+            s32 t = gCurLevel->frameCount;
             s32 b = *(s32 *)(ctl + 0x14);
             gHintLastTime = t;
             if (!(b & 0x8000)) {
@@ -255,7 +255,7 @@ s32 dialog_handle_input(void *arg0) {
         }
         d = gDialog;
         if (d->bC != 0) {
-            f = *(f32 *)((u8 *)d + 0x904) - *(f32 *)((u8 *)gCurLevel + 0x240);
+            f = *(f32 *)((u8 *)d + 0x904) - gCurLevel->timeStep;
             *(f32 *)((u8 *)d + 0x904) = f;
             if (f <= 0.0f) {
                 *(f32 *)((u8 *)d + 0x904) = *(f32 *)((u8 *)d + 0x900);
@@ -269,7 +269,7 @@ s32 dialog_handle_input(void *arg0) {
                 ((void (*)(s32))dialog_layout_line)(2);
             }
             dialog_advance_page();
-            gHintLastTime = *(s32 *)((u8 *)gCurLevel + 0x250);
+            gHintLastTime = gCurLevel->frameCount;
         } else if (*(s32 *)(ctl + 0x14) & 0x4000) {
             if (d->b7 != 0) {
                 if (d->trig >= 0) {
@@ -279,7 +279,7 @@ s32 dialog_handle_input(void *arg0) {
                     *(s16 *)gDialog->cb = 1;
                 }
                 gDialog->b6 = 0;
-                gDialog->w8FC = *(s32 *)((u8 *)gCurLevel + 0x250);
+                gDialog->w8FC = gCurLevel->frameCount;
             }
         }
         return 1;
@@ -452,7 +452,7 @@ s32 dialog_can_advance(void) {
         M2C_FIELD(gDialog, s8 *, 0xB) = 1;
         temp_a1 = M2C_FIELD(gDialog, s32 *, 0x8F8);
         if (temp_a1 >= 0) {
-            trigger_fire(gCurLevel + 0x174, (s16)temp_a1, 1, gCurLevel);
+            trigger_fire((u8 *)gCurLevel + 0x174, (s16)temp_a1, 1, gCurLevel);
         }
         return 1;
     }
@@ -582,7 +582,7 @@ s32 dialog_advance_page(void) {
             s32 *fl = &gButtonsPressed;
             *fl &= ~0x8000;
         }
-        gDialog->w8FC = *((s32 *)(((u8 *)gCurLevel) + 0x250));
+        gDialog->w8FC = gCurLevel->frameCount;
     }
     sfx_play(&gSfxPlayer, 0xC4, 0x7F, 0x64, 0, 0);
     return 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -30,7 +31,6 @@ M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern *
 M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 extern s32 gTimerMode;
-extern u8 *gCurLevel;
 extern M2C_UNK gSfxPlayer;
 extern u8 gHudTimerFlags;
 
@@ -145,7 +145,7 @@ void timer_update(void) {
     }
     id = t->x8;
     if (id != -1) {
-        if ((*(u8 **)(gCurLevel + 0x178))[id * 8] == 0) {
+        if (gCurLevel->switches[id * 8] == 0) {
             timer_stop();
             return;
         }
@@ -154,7 +154,7 @@ void timer_update(void) {
         timer_stop();
         return;
     }
-    *(f32 *)&TMR->x10 += *(f32 *)(gCurLevel + 0x240);
+    *(f32 *)&TMR->x10 += gCurLevel->timeStep;
     if ((u16)TMR->x4 != 0) {
         if (*(f32 *)(gTimer + 0x18) < *(f32 *)&TMR->x10) {
             TMR->x4 = 0;
@@ -169,8 +169,8 @@ void timer_update(void) {
         return;
     }
     if (TMR->xC != -1) {
-        trigger_fire(gCurLevel + 0x174, TMR->xC, 1, gCurLevel);
-        trigger_fire(gCurLevel + 0x174, *(s16 *)(gTimer + 0xA), 0, gCurLevel);
+        trigger_fire((u8 *)gCurLevel + 0x174, TMR->xC, 1, gCurLevel);
+        trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(gTimer + 0xA), 0, gCurLevel);
     }
     if (TMR->x1C != 0) {
         sfx_play(&gSfxPlayer, 0x5E, 0x7F, 0x64, NULL, 1);

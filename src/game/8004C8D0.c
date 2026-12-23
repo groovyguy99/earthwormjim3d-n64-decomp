@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -122,7 +123,6 @@ extern u16 gPlayerAirFrames;
 extern u8 gPrevAnimMode;
 extern u8 gFootstepAltCount;
 extern u8 gSmellEnabled;
-extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK gIdentityMatrix;
 extern M2C_UNK gAnimInfo;
@@ -202,14 +202,14 @@ void player_update_idle_timer(void) {
         gPlayer->idleTimer = 0U;
         return;
     }
-    if (M2C_FIELD(gCurLevel, u8 *, 0x258) != 0) {
+    if (gCurLevel->animFrameStep != 0) {
         gPlayer->idleTimer = (u16)(gPlayer->idleTimer + 1);
     }
 }
 
 s32 level_get_start_weapon(void) {
     if (gCurLevel != NULL) {
-        return -(M2C_FIELD(gCurLevel, u16 *, 0x168) == 7) & 5;
+        return -(gCurLevel->id == 7) & 5;
     }
     return 0;
 }
@@ -219,7 +219,7 @@ void player_reset_weapon(Player *arg0) {
 
     var_v1 = 0;
     if (gCurLevel != NULL) {
-        var_v1 = -(M2C_FIELD(gCurLevel, u16 *, 0x168) == 7) & 5;
+        var_v1 = -(gCurLevel->id == 7) & 5;
     }
     arg0->curWeapon = var_v1;
     if (var_v1 == 5) {
@@ -238,10 +238,10 @@ void player_respawn(Player *p, f32 t) {
     if (p->state == 0x19) {
         return;
     }
-    gPlayer->respawnFrame = *(s32 *)((u8 *)gCurLevel + 0x250);
+    gPlayer->respawnFrame = gCurLevel->frameCount;
     ((void (*)(f32))timer_set_seconds)(t);
     ((void (*)(s32, u8 *))player_set_anim)(0x22, p);
-    *(s32 *)((u8 *)gCurLevel + 0x268) = 0;
+    gCurLevel->itemsCollected = 0;
     for (i = 0; i < prs_list.n; i++) {
 
         if (prs_list.objs[i].d != NULL && *prs_list.objs[i].d == 0xB0021) {
@@ -281,7 +281,7 @@ void player_idle_update(Player *p) {
     }
     gPlayer->respawnFade = t;
     if (p->state == 0x19) {
-        gPlayer->respawnFrame = *(s32 *)((u8 *)gCurLevel + 0x250);
+        gPlayer->respawnFrame = gCurLevel->frameCount;
         if (!(u8)((s32 (*)(void))timer_is_active)()) {
             sfx_play(&gSfxPlayer, 0x95, 0x7F, 0x64, gPlayer, 1);
             p->state = 0;
@@ -351,7 +351,7 @@ u8 *player_get_ground_obj(Player *p) {
     s32 go;
 
     if ((id = p->groundObj2) != 0 || (id = p->groundObj) != 0) {
-        return *(u8 **)((u8 *)gCurLevel + 0xC) + (id * 0xD0 - 0xD0);
+        return gCurLevel->objs + (id * 0xD0 - 0xD0);
     }
     if (p->state != 0) {
         return NULL;
@@ -404,15 +404,15 @@ typedef struct {
 s32 player_reset(u8 *p, u8 full) {
     PciV v;
     s32 k;
-    u8 *g;
+    LevelState *g;
     Player *pl;
     f32 z;
 
     *(PciM *)p = *(PciM *)&gIdentityMatrix;
-    gPlayer->mtx[3][0] = *(f32 *)((u8 *)gCurLevel + 0x2EC);
-    gPlayer->mtx[3][1] = *(f32 *)((u8 *)gCurLevel + 0x2F0);
-    gPlayer->prevPos.y = *(f32 *)((u8 *)gCurLevel + 0x2F0);
-    gPlayer->mtx[3][2] = *(f32 *)((u8 *)gCurLevel + 0x2F4);
+    gPlayer->mtx[3][0] = gCurLevel->startPos.x;
+    gPlayer->mtx[3][1] = gCurLevel->startPos.y;
+    gPlayer->prevPos.y = gCurLevel->startPos.y;
+    gPlayer->mtx[3][2] = gCurLevel->startPos.z;
     *(s32 *)(p + 0xFC) = 100;
     if (full) {
         *(s32 *)(p + 0x100) = 3;
@@ -420,7 +420,7 @@ s32 player_reset(u8 *p, u8 full) {
     g = gCurLevel;
     pl = gPlayer;
     if (g != NULL) {
-        k = -(*(u16 *)(g + 0x168) == 7) & 5;
+        k = -(g->id == 7) & 5;
     } else {
         k = 0;
     }
@@ -580,9 +580,9 @@ s32 player_update_fire(u8 *p, s32 *fired, u8 held) {
     st = *(s32 *)(p + 0x2F0);
     if (st == 8 || ((g = p[0x2F4]) & 8)) {
         if (*(s32 *)(p + 0x27C) == 0 && *(s32 *)(p + 0x104) > 0 &&
-            *(f32 *)((u8 *)gCurLevel + 0x24C) + 0.02f < *(f32 *)((u8 *)gCurLevel + 0x244)) {
+            gCurLevel->lastWeaponLoopTime + 0.02f < gCurLevel->frameTime) {
             { register void *a0 asm("a0"); register s32 a1 asm("a1"); register s32 a2 asm("a2"); register s32 a3 asm("a3"); register s32 e asm("v0"); a1 = 0x66; a0 = &gSfxPlayer; e = 5; asm(""::"r"(e)); a2 = 0x7F; a3 = 0xA5; asm(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(e)); sfx_play(a0, a1, a2, a3, p, e); }
-            *(f32 *)((u8 *)gCurLevel + 0x24C) = *(f32 *)((u8 *)gCurLevel + 0x244);
+            gCurLevel->lastWeaponLoopTime = gCurLevel->frameTime;
         }
         v = player_find_target(p, gCurLevel);
         if (p[0x2F4] & 8) {
@@ -774,7 +774,7 @@ s32 player_set_health(Player *arg0, s32 arg1) {
 }
 
 s32 player_add_health(Player *p, s16 amt) {
-    u16 m = *(u16 *)((u8 *)gCurLevel + 0x168);
+    u16 m = gCurLevel->id;
     s16 hp;
 
     if (m < 2) {
@@ -845,7 +845,7 @@ s32 player_add_lives(Player *p, s16 delta) {
     s16 n;
     s32 k;
     Player *pl;
-    void *g;
+    LevelState *g;
     if (p->demoState == 2) {
         p->demoState = 4;
         return 0;
@@ -870,7 +870,7 @@ s32 player_add_lives(Player *p, s16 delta) {
         pl->health = 100;
         pl->lives = 3;
         if (g != 0) {
-            k = (-((*((u16 *)(((u8 *)g) + 0x168))) == 7)) & 5;
+            k = (-(g->id == 7)) & 5;
         } else {
             k = 0;
         }
@@ -969,7 +969,7 @@ void player_aim_update(Player *p)
   {
     return;
   }
-  if ((*((u16 *) (((u8 *) gCurLevel) + 0x168))) == 11)
+  if (gCurLevel->id == 11)
   {
     goto play;
   }
@@ -1298,9 +1298,9 @@ void player_whip_update(Player *p)
       pos[2] = sm;
     }
     obj_spawn(0x0D080114, 5, pos, 1.0f, 0, 0);
-    for (i = 0; i < (*((s32 *) (((u8 *) gCurLevel) + 0x15C))); i++)
+    for (i = 0; i < gCurLevel->activeEnemyCount; i++)
     {
-      o = (*((u8 **) (((u8 *) gCurLevel) + 0x108))) + (((s32 *) (((u8 *) gCurLevel) + 0x10C))[i] * 0xC0);
+      o = gCurLevel->enemies + (((s32 *) (((u8 *) gCurLevel) + 0x10C))[i] * 0xC0);
       if ((((*((PwuD **) o))->y + ((PwuO *) o)->y1) > (((f32 *)gPlayer)[0x34 / 4] + 2.5f)) && (((*((PwuD **) o))->y + ((PwuO *) o)->y0) < (((f32 *)gPlayer)[0x34 / 4] + 2.5f)))
       {
         r2 = (*((PwuD **) o))->rad;
@@ -2021,7 +2021,7 @@ void player_regen_ammo(Player *p) {
     f32 lim;
     if ((t == 0xF) | (t == 0xA)) {
         if (w->ammo < 6) {
-            lim = *(f32 *)((u8 *)gCurLevel + 0x23C);
+            lim = gCurLevel->time;
             if (gPlayer->ammoRegenTime + 0.2f < lim) {
                 gPlayer->ammoRegenTime = lim;
                 w->ammo++;
@@ -3803,7 +3803,7 @@ void player_update_footstep_sfx(f32 *pf) {
         break;
     }
     if (r) {
-        save_set(6, *(u16 *)((u8 *)gCurLevel + 0x168), save_get(6, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
+        save_set(6, gCurLevel->id, save_get(6, gCurLevel->id) + 1);
     }
 }
 
