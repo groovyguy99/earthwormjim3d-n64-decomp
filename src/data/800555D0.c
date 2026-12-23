@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level_assets.h"
 
 u8 gPlayerLightingOn[] = { 0x01, 0x00, 0x00, 0x00 };
 
@@ -50,34 +51,6 @@ u8 gGammaTableAlt[] = {
 
 s32 gDynLightTimer[] = { 0, 0, 0, 0 };
 
-typedef struct {
-    s32 objects;
-    s32 collision;
-    u8 x08[4];
-    s32 texAnims;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    s32 triggers;
-    s32 triggerIds;
-    s32 triggerTexts;
-    s32 x28;
-    s32 textureAnims;
-    s32 lightBoxes;
-    s32 triggerRanges;
-    s32 lights;
-    u8 fogColor[4];
-    s32 x40;
-    u8 nameId[4];
-    s32 vtxColors;
-    s32 vtxPalette;
-    s32 x50;
-    s32 x54;
-    s32 animIds;
-    s32 anims;
-    s32 x60;
-    s32 meshes;
-} LevelAssets;
 
 LevelAssets gLevelAssetTable[] = {
     { 0, 6696, { 0x54, 0x00, 0x00, 0x00 }, 40080, 47704, 47772, 0, 44560, 45708, 45736, 46852, 46348, 46588, 46920, 47648, { 0x00, 0x00, 0x00, 0x00 }, 47820, { 0x00, 0x00, 0x00, 0x00 }, 16464, 20952, 0, 7044, 11148, 11440, 15744, 11824 },

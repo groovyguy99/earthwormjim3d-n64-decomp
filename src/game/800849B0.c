@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level_assets.h"
 #include "level.h"
 #include "player.h"
 
@@ -160,9 +161,6 @@ extern M2C_UNK gVideoAntialias;
 extern s16 gDrawnMtxCount;
 extern s16 gLitVtxCount;
 extern s16 gDynLightCount;
-extern M2C_UNK gLevelAssetTable;
-extern s32 gLevelCollisionOffsets __asm__("gLevelAssetTable+0x4");
-extern M2C_UNK gLevelNameIds __asm__("gLevelAssetTable+0x44");
 extern s8 gIsNtsc;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
@@ -394,8 +392,6 @@ typedef struct DmuMenu {
 } DmuMenu;
 #define DM_S(k) (((char **)&gTextTable)[(k) * 6 + gLanguage])
 extern char *DmT[][12] __asm__("gLevelNames");
-typedef struct { s32 v; s32 pad[25]; } DmL;
-extern DmL DmLT[] __asm__("gLevelAssetTable+0x4");
 void menu_build_all(void)
 {
   s32 lv;
@@ -416,7 +412,7 @@ void menu_build_all(void)
   if (gDebugMenuEnabled != 0)
   {
     lv = 0;
-    while (DmLT[lv].v != 0)
+    while (gLevelAssetTable[lv].collision != 0)
     {
       lv++;
     }
@@ -438,7 +434,7 @@ void menu_build_all(void)
       m->items = ((void *(*)(s32)) heap_reserve)(m->count * 0x34);
       if (cnt > 0)
       {
-        { s32 k; k = lv * 2; asm("":"=r"(k):"0"(k)); k = (k + lv) * 4; k = (k + lv) * 8; p = (u8 *)(k + (s32)&gLevelNameIds); }
+        { s32 k; k = lv * 2; asm("":"=r"(k):"0"(k)); k = (k + lv) * 4; k = (k + lv) * 8; p = (u8 *)(k + (s32)gLevelAssetTable[0].nameId); }
         j = more * 0x34;
         do
         {
@@ -600,7 +596,7 @@ s32 level_load(s32 lv) {
     player_init_weapons(gPlayer);
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
-    anim_header_load(&gCollisionCellSize, ((s32 *)((u8 *)&gLevelCollisionOffsets + lv * 0x68))[0], (u8 *)&gLevelAssetTable + lv * 0x68);
+    anim_header_load(&gCollisionCellSize, gLevelAssetTable[lv].collision, (u8 *)&gLevelAssetTable[lv]);
     heap_print_usage("Initialise Terrain        :");
     level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
     p3 = LLP;
@@ -638,22 +634,22 @@ s32 level_load(s32 lv) {
     save_restore_level_flags(gCurLevel);
     switch (gLanguage) {
     case 0:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[gLevelAssetTable[lv].nameId[0]][0 * 2], 0x78, 0x140, 0x96);
         break;
     case 1:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[gLevelAssetTable[lv].nameId[0]][1 * 2], 0x78, 0x140, 0x96);
         break;
     case 2:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[gLevelAssetTable[lv].nameId[0]][2 * 2], 0x78, 0x140, 0x96);
         break;
     case 3:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[gLevelAssetTable[lv].nameId[0]][3 * 2], 0x78, 0x140, 0x96);
         break;
     case 4:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[gLevelAssetTable[lv].nameId[0]][4 * 2], 0x78, 0x140, 0x96);
         break;
     case 5:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[gLevelAssetTable[lv].nameId[0]][5 * 2], 0x78, 0x140, 0x96);
         break;
     }
     particles_reset();
@@ -1215,8 +1211,6 @@ void player_state_clear(void) {
 }
 
 typedef struct { s32 w[16]; } LsM;
-typedef struct { u16 *ids; u8 p4[0x64]; } LsLvl;
-extern LsLvl ls_lvl[] __asm__("gLevelAssetTable");
 extern LsM ls_cam_src __asm__("gIdentityMatrix");
 extern LsM ls_cam_dst __asm__("gCameraRightX");
 #define LSF(T, p, o) (((struct { u8 pad[o]; T f; } *)(p))->f)
@@ -1334,7 +1328,7 @@ void level_start(void) {
                     n = **(u16 **)(o + 8) & 0x3FF;
                     dst = LSF(s32, o, 0x18);
                     memcpy(dst,
-                           *(s32 *)(*(u8 **)((u8 *)((void *(*)(u16))model_table_lookup)(ls_lvl[LSF(u16, LLL, 0x168)].ids[LSF(u16, o, 0xCA) * 9]) + 0xC) + 0xC),
+                           *(s32 *)(*(u8 **)((u8 *)((void *(*)(u16))model_table_lookup)(gLevelAssetTable[LSF(u16, LLL, 0x168)].objects[LSF(u16, o, 0xCA)].model) + 0xC) + 0xC),
                            n * 16);
                 }
             }

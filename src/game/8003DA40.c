@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level_assets.h"
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
@@ -746,7 +747,6 @@ extern char *mhi_t2[] __asm__("gLevelNames+0x10");
 extern char *mhi_t3[] __asm__("gLevelNames+0x18");
 extern char *mhi_t4[] __asm__("gLevelNames+0x20");
 extern char *mhi_t5[] __asm__("gLevelNames+0x28");
-extern u8 gLevelNameIds[] __asm__("gLevelAssetTable+0x44");
 extern char *gTextGameProgress[];
 extern char *gTextCountOf[];
 extern char *gTextAsSmartAs[];
@@ -862,22 +862,22 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         }
         switch (gLanguage) {
         case 0:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t0[gLevelNameIds[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t0[gLevelAssetTable[s->sel].nameId[0] * 12]);
             break;
         case 1:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t1[gLevelNameIds[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t1[gLevelAssetTable[s->sel].nameId[0] * 12]);
             break;
         case 2:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t2[gLevelNameIds[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t2[gLevelAssetTable[s->sel].nameId[0] * 12]);
             break;
         case 3:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t3[gLevelNameIds[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t3[gLevelAssetTable[s->sel].nameId[0] * 12]);
             break;
         case 4:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t4[gLevelNameIds[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t4[gLevelAssetTable[s->sel].nameId[0] * 12]);
             break;
         case 5:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t5[gLevelNameIds[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t5[gLevelAssetTable[s->sel].nameId[0] * 12]);
             break;
         }
         if (s->sel == 4 || s->sel == 8 || s->sel == 0xF || s->sel == 0x13 || s->sel == 0x14) {

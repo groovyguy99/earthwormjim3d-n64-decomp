@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level_assets.h"
 #include "level.h"
 #include "player.h"
 
@@ -198,12 +199,8 @@ void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
     CUO_MUL8(*(CuoF *)(o + 0x140));
 }
 
-typedef struct { u16 x0, x1, z0, z1; u8 pad[0xE]; } CplR;
-typedef struct { s16 id; u8 pad[0xE]; } CplP;
-typedef struct { CplR *rects; CplP *paths; u8 pad[0x60]; } CplT;
-typedef struct { u8 pad[8]; CplR **list; u8 pad2[6]; u16 n; u8 pad3[4]; } CplC;
-typedef struct { CplP *p; u8 pad[0xCC]; } CplO;
-extern CplT cpl_tbl[] __asm__("gLevelAssetTable+0x10");
+typedef struct { u8 pad[8]; LevelAssetCamRect **list; u8 pad2[6]; u16 n; u8 pad3[4]; } CplC;
+typedef struct { LevelAssetCamPath *p; u8 pad[0xCC]; } CplO;
 typedef struct { CplO *o; } CplS;
 extern CplS cpl_objs_s __asm__("gCollisionObjs");
 extern u16 cpl_w __asm__("gCollisionCellSize");
@@ -220,41 +217,41 @@ void camera_paths_load(s32 lvl)
     CplC *c;
 
     {
-    s32 l2 = lvl * 2; s32 z; CplP *pp; 
+    s32 l2 = lvl * 2; s32 z; LevelAssetCamPath *pp; 
     z = l2 + lvl; z = z << 2; z = z + lvl; z = z << 3;
-    pp = ((CplT *)((u8 *)cpl_tbl + z))->paths;
-    if (pp != NULL && pp->id != -1) {
+    pp = ((LevelAssets *)((u8 *)gLevelAssetTable + z))->camPaths;
+    if (pp != NULL && pp->objIndex != -1) {
         s32 kk = 0;
         do {
-            s32 o; CplP *p; s32 id;
+            s32 o; LevelAssetCamPath *p; s32 id;
             { register s32 q asm("$2"); q = l2; q = q + lvl; q = q << 2; q = q + lvl; o = q << 3; }
-            p = (CplP *)(kk + (s32)((CplT *)((u8 *)cpl_tbl + o))->paths);
-            id = p->id;
+            p = (LevelAssetCamPath *)(kk + (s32)((LevelAssets *)((u8 *)gLevelAssetTable + o))->camPaths);
+            id = p->objIndex;
             if (id < gCurLevel->objCount) {
                 ((CplO *)(id * 208 + (s32)cpl_objs_s.o))->p = p;
             }
             kk += 16;
-            if (((CplP *)(kk + (s32)((CplT *)((u8 *)cpl_tbl + o))->paths))->id == -1) break;
+            if (((LevelAssetCamPath *)(kk + (s32)((LevelAssets *)((u8 *)gLevelAssetTable + o))->camPaths))->objIndex == -1) break;
         } while (1);
     }
     }
-    { CplR *rr; cs0 = cpl_h * cpl_w; rr = cpl_tbl[lvl].rects; cs0 = (u16)cs0 >> 3; asm(""::"r"(cs0),"r"(cs0));
+    { LevelAssetCamRect *rr; cs0 = cpl_h * cpl_w; rr = gLevelAssetTable[lvl].camRects; cs0 = (u16)cs0 >> 3; asm(""::"r"(cs0),"r"(cs0));
 #define cs ((u16)cs0)
     if (rr == NULL) return; }
     for (i = 0; i < cpl_nz; i++) {
         for (j = 0; j < cpl_nx; j++) {
             n = 0;
-            for (k = 0; cpl_tbl[lvl].rects[k].x1 != 0; k++) {
-                CplR *r = &cpl_tbl[lvl].rects[k];
-                if (r->x0 < (j + 1) * cs && j * cs < r->x1 && r->z0 < (i + 1) * cs && i * cs < r->z1) n++;
+            for (k = 0; gLevelAssetTable[lvl].camRects[k].maxX != 0; k++) {
+                LevelAssetCamRect *r = &gLevelAssetTable[lvl].camRects[k];
+                if (r->minX < (j + 1) * cs && j * cs < r->maxX && r->minZ < (i + 1) * cs && i * cs < r->maxZ) n++;
             }
             c = &cpl_cells[j + i * cpl_nx];
             c->list = heap_reserve(n * 4);
             c->n = n;
             n = 0;
-            for (k = 0; cpl_tbl[lvl].rects[k].x1 != 0; k++) {
-                CplR *r = &cpl_tbl[lvl].rects[k];
-                if (r->x0 < (j + 1) * cs && j * cs < r->x1 && r->z0 < (i + 1) * cs && i * cs < r->z1) {
+            for (k = 0; gLevelAssetTable[lvl].camRects[k].maxX != 0; k++) {
+                LevelAssetCamRect *r = &gLevelAssetTable[lvl].camRects[k];
+                if (r->minX < (j + 1) * cs && j * cs < r->maxX && r->minZ < (i + 1) * cs && i * cs < r->maxZ) {
                     c->list[n++] = r;
                 }
             }
