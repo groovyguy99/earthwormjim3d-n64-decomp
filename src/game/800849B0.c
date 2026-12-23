@@ -6,6 +6,7 @@
 #include "level.h"
 #include "player.h"
 #include "hud.h"
+#include "level_exit.h"
 
 extern HudState gHudState;
 
@@ -768,7 +769,7 @@ typedef struct {
     *(f32 *)(LRP + 0x2A8) = -*(f32 *)((s) + 0x90);                                                                     \
     *(f32 *)(LRP + 0x2AC) = -*(f32 *)((s) + 0x94);                                                                     \
     *(f32 *)(LRP + 0x2B0) = -*(f32 *)((s) + 0x98);
-void player_return_to_spawn(u8 *arg0)
+void player_return_to_spawn(LevelExit *exit)
 {
   LevelObj *s;
   LevelObj *e;
@@ -780,13 +781,13 @@ void player_return_to_spawn(u8 *arg0)
   u8 done;
   gPlayer->flags = 0;
   gCameraParams = 0;
-  arg0[0x16] = 0;
+  exit->kind = 0;
   gPlayer->glideUsed = 0;
   gPlayer->flags &= 0xFC;
   n = 0;
   same = 1;
   done = 0;
-  if ((*((s32 *) (arg0 + 0x18))) != gCurLevel->id)
+  if (exit->nextLevel != gCurLevel->id)
   {
     u8 *f = &gReturnToSpawnOnRestart;
     if ((*f) != 0)
@@ -818,14 +819,14 @@ void player_return_to_spawn(u8 *arg0)
     else
     {
       same = 0;
-      level_load(*((s32 *) (arg0 + 0x18)));
+      level_load(exit->nextLevel);
       ((void (*)(s32)) music_start_level)(gNextLevel);
     }
   }
   if (!done)
   {
     i = 0;
-    if ((*((s16 *) (arg0 + 0x1C))) < 0)
+    if (exit->nextEntry < 0)
     {
       s = gSpawnPoint;
       level_start();
@@ -861,7 +862,7 @@ void player_return_to_spawn(u8 *arg0)
         c = e->props;
         if (((c != 0) && (c->type == 4)) && (c->doorFlags & 1))
         {
-          if (n == (*((s16 *) (arg0 + 0x1C))))
+          if (n == exit->nextEntry)
           {
             *(LrM *)&gPlayer->mtx[0][0] = *(LrM *)&gCurLevel->objs[i].mtx[0][0];
             if (gPlayer->mtx[3][0] != 0.0f)
@@ -1369,17 +1370,16 @@ void mtxf_to_mtx_checked(f32 *src, void *dst, char *file, s32 line) {
     ((void (*)(f32 *, void *))guMtxF2L)(src, dst);
 }
 
-int mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
+int mtxf_rotate_x(f32 (*m)[4], M2C_UNK arg2, f64 arg3, f64 arg4) {
     f32 temp_fv1;
-    s8 *new_var;
-    *((s32 *)(((s8 *)arg0) + 8)) = 0;
-    *((s32 *)(((s8 *)arg0) + 0x20)) = 0;
+    *(s32 *)&m[0][2] = 0;
+    *(s32 *)&m[2][0] = 0;
     temp_fv1 = (f32)arg4;
-    *((f32 *)(((s8 *)arg0) + 0x14)) = temp_fv1;
-    *((f32 *)(((s8 *)arg0) + 0x28)) = temp_fv1;
-    *((f32 *)(((s8 *)arg0) + 0x18)) = (f32)(-arg3);
-    *((f32 *)(new_var = ((s8 *)arg0) + 0x24)) = (f32)arg3;
-    *((f32 *)(((s8 *)arg0) + 0)) = 1.0f;
+    m[1][1] = temp_fv1;
+    m[2][2] = temp_fv1;
+    m[1][2] = (f32)(-arg3);
+    m[2][1] = (f32)arg3;
+    m[0][0] = 1.0f;
 }
 
 void mtxf_look_dir(f32 m[4][4], Vec3f *dir) {
@@ -1540,12 +1540,18 @@ __inline__ void mtx_set_elem(MtxL *mtx, u32 i, s32 v) {
     mtx->m[2][i >> 1] = (mtx->m[2][i >> 1] & ~mask) | (!(i & 1) ? fp << 16 : fp);
 }
 
-void mtx_get_translate_f(u8 *arg0, f32 *arg1) {
+/* The RSP matrix format: all whole parts first, then all fractions. */
+typedef struct {
+    s16 whole[4][4];
+    u16 frac[4][4];
+} FixedMtx;
+
+void mtx_get_translate_f(FixedMtx *m, f32 *arg1) {
     u8 pad[24];
 
-    arg1[0] = (f32) * (s16 *)(arg0 + 0x18) + ((f32) * (u16 *)(arg0 + 0x38) / 65536.0f);
-    arg1[1] = (f32) * (s16 *)(arg0 + 0x1A) + ((f32) * (u16 *)(arg0 + 0x3A) / 65536.0f);
-    arg1[2] = (f32) * (s16 *)(arg0 + 0x1C) + ((f32) * (u16 *)(arg0 + 0x3C) / 65536.0f);
+    arg1[0] = (f32)m->whole[3][0] + ((f32)m->frac[3][0] / 65536.0f);
+    arg1[1] = (f32)m->whole[3][1] + ((f32)m->frac[3][1] / 65536.0f);
+    arg1[2] = (f32)m->whole[3][2] + ((f32)m->frac[3][2] / 65536.0f);
 }
 
 void mtx_get_translate(void *arg0, void *arg1) {

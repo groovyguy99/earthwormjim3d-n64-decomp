@@ -199,25 +199,25 @@ void save_restore_level_flags(LevelState *lv) {
     }
 }
 
-inline void bitstream_put_bit(void *arg0, s32 arg1) {
+inline void bitstream_put_bit(BitWriter *w, s32 arg1) {
     s32 temp_a1;
     u16 temp_v0;
     u8 *temp_a0;
 
     temp_a1 = arg1 & 0xFF;
     if (temp_a1 != 0) {
-        temp_v0 = M2C_FIELD(arg0, u16 *, 6);
-        temp_a0 = M2C_FIELD(arg0, s32 *, 0) + (temp_v0 >> 3);
+        temp_v0 = w->pos;
+        temp_a0 = (s32)w->buf + (temp_v0 >> 3);
         *temp_a0 |= temp_a1 << (temp_v0 & 7);
     }
-    M2C_FIELD(arg0, u16 *, 6) = (u16)(M2C_FIELD(arg0, u16 *, 6) + 1);
+    w->pos = (u16)(w->pos + 1);
 }
 
-inline s32 bitstream_get_bit(u8 *arg0) {
-    u16 n = *(u16 *)(arg0 + 6);
+inline s32 bitstream_get_bit(BitWriter *w) {
+    u16 n = w->pos;
     s32 one = 1;
-    *(u16 *)(arg0 + 6) = n + 1;
-    return (*(*(u8 **)arg0 + ((s32)((u16)(n + 1) - 1) >> 3)) & (one << (n & 7))) != 0;
+    w->pos = n + 1;
+    return (*(w->buf + ((s32)((u16)(n + 1) - 1) >> 3)) & (one << (n & 7))) != 0;
 }
 
 s32 bitstream_write(BitWriter *w, u32 val, s32 n) {

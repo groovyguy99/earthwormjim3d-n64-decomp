@@ -2127,8 +2127,8 @@ void levobj_31_weapon3_breakable(LevelObj *o, u8 touching, s32 a2, Player *pl, v
         return;
     }
     if (!(o->flags & 1)) {
-        if (*(s16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 0xE) != -1) {
-            trigger_fire(&gCurLevel->triggers, *(s16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 0xE), 0, gCurLevel);
+        if (o->script->weaponTarget.switchId != -1) {
+            trigger_fire(&gCurLevel->triggers, o->script->weaponTarget.switchId, 0, gCurLevel);
         }
         return;
     }
@@ -2140,14 +2140,14 @@ void levobj_31_weapon3_breakable(LevelObj *o, u8 touching, s32 a2, Player *pl, v
             d = *(L31V *)&pl->moveDir;
             L31N(d.v);
             if (v[0].f * pl->moveDir.x + v[2].f * pl->moveDir.z > 0.7f) {
-                u8 *t = o->script;
-                if (*(u16 *)(t + 6) < *(u16 *)(t + 2)) {
-                    s32 c = 255.0f - (f32) * (u16 *)(t + 6) / (f32) * (u16 *)(t + 2) * 200.0f;
+                ScriptWeaponTarget *t = &o->script->weaponTarget;
+                if (t->hits < t->strength) {
+                    s32 c = 255.0f - (f32)t->hits / (f32)t->strength * 200.0f;
                     L31_SETC(((u8 *)o), c);
-                    (*(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6))++;
+                    (o->script->weaponTarget.hits)++;
                     spawn = 20;
-                    if (*(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) == *(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 2)) {
-                        *(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) = 0;
+                    if (o->script->weaponTarget.hits == o->script->weaponTarget.strength) {
+                        o->script->weaponTarget.hits = 0;
                         o->flags &= 0xFFF8;
                         L31SC(o);
                         return;
@@ -2156,14 +2156,14 @@ void levobj_31_weapon3_breakable(LevelObj *o, u8 touching, s32 a2, Player *pl, v
             }
         }
     }
-    if (*(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) == 0) {
-        *(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) = 1;
+    if (o->script->weaponTarget.hits == 0) {
+        o->script->weaponTarget.hits = 1;
         L31_SETC(((u8 *)o), 255);
     }
     if (spawn) {
-        v[0].f = o->mtx[3][0] + rand_signed_float() * *(s16 *)(*(u8 **)(((u8 *)o) + 8) + 0x20);
-        v[1].f = o->mtx[3][1] + *(s16 *)(*(u8 **)(((u8 *)o) + 8) + 0x28);
-        v[2].f = o->mtx[3][2] + rand_signed_float() * *(s16 *)(*(u8 **)(((u8 *)o) + 8) + 0x24);
+        v[0].f = o->mtx[3][0] + rand_signed_float() * o->model->minX;
+        v[1].f = o->mtx[3][1] + o->model->maxY;
+        v[2].f = o->mtx[3][2] + rand_signed_float() * o->model->minZ;
         L31_DIV8(v[0]);
         L31_DIV8(v[1]);
         L31_DIV8(v[2]);
@@ -3317,7 +3317,7 @@ void levobj_60_env_map_shadow(LevelObj *o) {
     ModelNormalVtx *s;
     ModelVtx *d;
     s32 n;
-    u8 *c;
+    SpawnedObj *c;
 
     mtxf_mul(m, o->mtx, &gCameraRightX);
     s = o->model->verts;
@@ -3338,17 +3338,17 @@ void levobj_60_env_map_shadow(LevelObj *o) {
     p[0] = o->mtx[3][0] / 8.0f;
     p[1] = o->mtx[3][1] / 8.0f;
     p[2] = o->mtx[3][2] / 8.0f;
-    c = ((u8 * (*)(s32, s32, f32 *, f32, s32, s32)) obj_spawn)(0x0D200018, 1, p, 1.0f, 0, 0);
+    c = ((SpawnedObj * (*)(s32, s32, f32 *, f32, s32, s32)) obj_spawn)(0x0D200018, 1, p, 1.0f, 0, 0);
     if (c != NULL) {
-        *(f32 *)(c + 0x4) = o->mtx[0][0];
-        *(f32 *)(c + 0x8) = o->mtx[0][1];
-        *(f32 *)(c + 0xC) = o->mtx[0][2];
-        *(f32 *)(c + 0x14) = o->mtx[1][0];
-        *(f32 *)(c + 0x18) = o->mtx[1][1];
-        *(f32 *)(c + 0x1C) = o->mtx[1][2];
-        *(f32 *)(c + 0x24) = o->mtx[2][0];
-        *(f32 *)(c + 0x28) = o->mtx[2][1];
-        *(f32 *)(c + 0x2C) = o->mtx[2][2];
+        c->mtx[0][0] = o->mtx[0][0];
+        c->mtx[0][1] = o->mtx[0][1];
+        c->mtx[0][2] = o->mtx[0][2];
+        c->mtx[1][0] = o->mtx[1][0];
+        c->mtx[1][1] = o->mtx[1][1];
+        c->mtx[1][2] = o->mtx[1][2];
+        c->mtx[2][0] = o->mtx[2][0];
+        c->mtx[2][1] = o->mtx[2][1];
+        c->mtx[2][2] = o->mtx[2][2];
     }
 }
 

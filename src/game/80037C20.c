@@ -5,6 +5,7 @@
 #include "level.h"
 #include "player.h"
 #include "hud.h"
+#include "level_exit.h"
 
 extern HudState gHudState;
 
@@ -13,7 +14,7 @@ extern u8 gLevelExitKind;
 extern u16 gLevelExitTimer;
 extern f32 gCameraBlend;
 extern u16 screen_wipe_get_state(void);
-extern void player_return_to_spawn(void *);
+extern void player_return_to_spawn(LevelExit *);
 extern u16 gDrawnMtxCount;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
@@ -1592,16 +1593,6 @@ extern u8 gControllerState[];
 extern u8 gCamera[];
 extern f32 gStickMagnitude;
 extern u8 gTimedJetTouching;
-typedef struct {
-    u8 p0[0xD0];
-} GuTrig;
-typedef struct {
-    u8 p0[0xC];
-    GuTrig *trigs;
-    u8 p10[0x324 - 0x10];
-    u16 tidx[(0x4B4 - 0x324) / 2];
-    u16 ntrig;
-} GuLv;
 extern s32 gMenuMode;
 extern u8 gSfxPlayer[];
 void game_update(Player *pl, LevelState *lv, void *cont) {
@@ -1712,7 +1703,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
             fz = o->chr->mtx[3][2];
             ((void (*)(void *))enemy_update_death)(o);
             if (o->chr->dying == 0) {
-                ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(o->chr, *(s16 *)((u8 *)lv + 0x10E + j * 4), pl,
+                ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(o->chr, (s16)lv->activeEnemies[j], pl,
                                                                          lv);
                 ((void (*)(void *, f32, f32, void *, void *))enemy_update_grid_links)(o, fx, fz, &lv->collisionCellSize, lv);
             } else if (o->onMover == 1) {
@@ -1723,11 +1714,9 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
     ((void (*)(s32))frame_timer_mark)(0x0200FF00);
     ((void (*)(void))dialog_close_prompt)();
     gTimedJetTouching = 0;
-    for (i = 0; i < ((GuLv *)lv)->ntrig; i++) {
-        u8 *t;
-        t = (u8 *)(((GuLv *)lv)->tidx[i] * 0xD0);
-        t += (u32)((GuLv *)lv)->trigs;
-        if (*(u32 *)(t + 0x1C) != 0) {
+    for (i = 0; i < lv->drawnScriptedCount; i++) {
+        LevelObj *t = (LevelObj *)(lv->drawnScripted[i] * sizeof(LevelObj) + (u32)lv->objs);
+        if (t->script != NULL) {
             ((void (*)(void *, s32, s32))levobj_run)(t, 0, 0);
         }
     }
@@ -1754,7 +1743,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
 void game_check_restart(void) {
     u8 *p = &gLevelExitKind;
     if (*p != 0 && gLevelExitTimer == 0 && screen_wipe_get_state() == 0) {
-        player_return_to_spawn(p - 0x16);
+        player_return_to_spawn((LevelExit *)(p - 0x16));
         gCameraBlend = 1.0f;
     }
 }

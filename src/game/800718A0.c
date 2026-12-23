@@ -1535,14 +1535,14 @@ void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
                 pos = NULL;
                 break;
             case 3:
-                tmp = *(Vec3f *)((u8 *)o + 0xA0);
+                tmp = *(Vec3f *)((LevelObj *)o)->mtx[3];
                 pos = &tmp.x;
                 break;
             case 2:
-                pos = (f32 *)((u8 *)o + 0x70);
+                pos = ((Character *)o)->mtx[3];
                 break;
             case 4:
-                pos = (f32 *)((u8 *)o + 0x34);
+                pos = ((SpawnedObj *)o)->mtx[3];
                 break;
             default:
                 pos = NULL;
