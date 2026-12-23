@@ -67,10 +67,10 @@ s32 save_get(M2C_UNK, s32);                              /* extern */
 M2C_UNK save_set(M2C_UNK, s32, s32);                      /* extern */
 M2C_UNK save_restore_level_flags(void *);                          /* extern */
 s32 level_get_start_weapon();                                      /* extern */
-s32 texanim_set_a(s32, M2C_UNK);                             /* extern */
-s32 texanim_set_b(s32, s32);                                 /* extern */
-void *texanim_build(void *, s32);                            /* extern */
-M2C_UNK texanim_alloc(void *, s32);                          /* extern */
+s32 levobj_props_has_flag800(s32, M2C_UNK);                             /* extern */
+s32 levobj_props_has_flagC000(s32, s32);                                 /* extern */
+void *mover_create(void *, s32);                            /* extern */
+M2C_UNK levobj_load_props(void *, s32);                          /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);               /* extern */
 s32 rle_read_byte(M2C_UNK *);                                /* extern */
 M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK);          /* extern */
@@ -2200,9 +2200,9 @@ s32 level_load_models(u8 *lv_, s32 level) {
                 anim = 0;
             }
             if (!(u8)skip) {
-                if ((u8)texanim_set_b(anim, skip)) {
+                if ((u8)levobj_props_has_flagC000(anim, skip)) {
                     model_load(o->id, 0, 7);
-                } else if (((u8 (*)(s32))texanim_set_a)(anim) ||
+                } else if (((u8 (*)(s32))levobj_props_has_flag800)(anim) ||
                            (id = o->id, id == 0x200F || id == 0x202A || id == 0x301F || id == 0x3030 ||
                             id == 0x209D || id == 0x209A || id == 0x20A2 || id == 0x20A0 || id == 0x209F ||
                             id == 0x20A1 || id == 0x209B || id == 0x209E || id == 0x209C || id == 0x21F6)) {
@@ -2405,7 +2405,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
                 if (b == 0xFF) {
                     *(u16 *)(e + 0xC8) = 0x207;
                 } else {
-                    texanim_alloc(e, (s32)(lbm_lvl[id].t5C + b * 8));
+                    levobj_load_props(e, (s32)(lbm_lvl[id].t5C + b * 8));
                 }
                 nanim++;
             }
@@ -2415,7 +2415,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
             mtxf_orthogonalize(e + 0x70);
             e[0xCC] = ((&lbm_lvl[id].objs[i]))->flags % 128;
             if (((&lbm_lvl[id].objs[i]))->flags & 4) {
-                *(void **)(e + 0x10) = texanim_build((&lbm_lvl[id].objs[i]), (s32)(lbm_lvl[id].ta + ntex * 0x1C));
+                *(void **)(e + 0x10) = mover_create((&lbm_lvl[id].objs[i]), (s32)(lbm_lvl[id].ta + ntex * 0x1C));
                 ntex++;
                 (*(s32 *)((u8 *)lv + 0x16C))++;
             }

@@ -29,21 +29,21 @@ s32 bits_reverse(s32 arg0, s32 arg1, s32 arg2) {
     return var_t2;
 }
 
-s32 texanim_stub_b(s32 *arg0) {
+s32 levobj_props_is_type1(s32 *arg0) {
     if (arg0 != NULL) {
         return (*arg0 & 0xE0000000) == 0x20000000;
     }
     return 0;
 }
 
-s32 texanim_set_a(s32 *arg0) {
+s32 levobj_props_has_flag800(s32 *arg0) {
     if (arg0 != NULL) {
         return (*arg0 & 0xE1000000) == 0x01000000;
     }
     return 0;
 }
 
-s32 texanim_set_b(u32 *arg0) {
+s32 levobj_props_has_flagC000(u32 *arg0) {
     s32 var_v1;
     u32 temp_a0;
 
@@ -62,7 +62,7 @@ s32 heap_reserve(s32, s32);                        /* extern */
 void *heap_reserve_aligned(M2C_UNK);                       /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 
-void *texanim_build(void *arg1) {
+void *mover_create(void *arg1) {
     M2C_UNK sp10;
     f32 sp98;
     s32 spA4;
@@ -331,7 +331,7 @@ void *texanim_build(void *arg1) {
 
 void *heap_reserve(M2C_UNK);                       /* extern */
 
-void texanim_alloc(void *arg0, void *arg1) {
+void levobj_load_props(void *arg0, void *arg1) {
     s16 temp_v0;
     s16 temp_v0_2;
     s8 var_v0;

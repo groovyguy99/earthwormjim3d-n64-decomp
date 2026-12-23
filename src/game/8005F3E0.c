@@ -13,21 +13,21 @@ inline s64 bits_reverse(s64 bits, u8 n) {
     return r;
 }
 
-inline s32 texanim_stub_b(s32 *arg0) {
+inline s32 levobj_props_is_type1(s32 *arg0) {
     if (arg0 == NULL) {
         return 0;
     }
     return (*arg0 & 0xE0000000) == 0x20000000;
 }
 
-s32 texanim_set_a(s32 *arg0) {
+s32 levobj_props_has_flag800(s32 *arg0) {
     if (arg0 == NULL) {
         return 0;
     }
     return (*arg0 & 0xE1000000) == 0x01000000;
 }
 
-s32 texanim_set_b(u32 *arg0) {
+s32 levobj_props_has_flagC000(u32 *arg0) {
     s32 r;
     u32 v;
     if (arg0 == NULL) {
@@ -46,7 +46,7 @@ s32 texanim_set_b(u32 *arg0) {
 void *heap_reserve(s32);
 void *heap_reserve_aligned(s32);
 void *memset(void *, s32, s32);
-LevelMover *texanim_build(void *unused, u8 *src)
+LevelMover *mover_create(void *unused, u8 *src)
 {
   LevelMover ta;
   LevelMover *r;
@@ -231,7 +231,7 @@ LevelMover *texanim_build(void *unused, u8 *src)
 void *heap_reserve(s32);
 typedef struct { u32 w0; u32 w1; } TaaSrc;
 typedef struct { u8 x0; u8 x1; u8 x2; u8 type; u16 x4; s16 x6; u16 x8; u16 xA; u16 xC; u16 xE; u8 p10[8]; u8 x18; u8 x19; u8 x1A; u8 x1B; u8 x1C; u8 x1D; u8 x1E; u8 x1F; u8 x20; u8 p21; } TaaA;
-void texanim_alloc(u8 *o, TaaSrc *s) {
+void levobj_load_props(u8 *o, TaaSrc *s) {
     TaaA *a;
     *(u16 *)(o + 0xC8) = 7;
     if (s == NULL || (s->w0 == 0 && s->w1 == 0)) {

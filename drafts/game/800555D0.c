@@ -16,10 +16,10 @@ s32 save_get(M2C_UNK, s32);                    /* extern */
 M2C_UNK save_set(M2C_UNK, s32, s32);           /* extern */
 M2C_UNK save_restore_level_flags(void *);                      /* extern */
 s32 level_get_start_weapon();                                /* extern */
-s32 texanim_set_a(s32, M2C_UNK);                    /* extern */
-s32 texanim_set_b(s32, s32);                        /* extern */
-void *texanim_build(void *, s32);                   /* extern */
-M2C_UNK texanim_alloc(void *, s32);                 /* extern */
+s32 levobj_props_has_flag800(s32, M2C_UNK);                    /* extern */
+s32 levobj_props_has_flagC000(s32, s32);                        /* extern */
+void *mover_create(void *, s32);                   /* extern */
+M2C_UNK levobj_load_props(void *, s32);                 /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
 s32 rle_read_byte(M2C_UNK *);                       /* extern */
 M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK); /* extern */
@@ -3063,9 +3063,9 @@ s16 level_load_models(void *arg0, s32 arg1) {
                 var_s5 = 0;
             }
             if (!(var_a1 & 0xFF)) {
-                if (texanim_set_b(var_s5, var_a1) & 0xFF) {
+                if (levobj_props_has_flagC000(var_s5, var_a1) & 0xFF) {
                     model_load(M2C_FIELD(temp_s0, u16 *, 0), 0, 7);
-                } else if (!(texanim_set_a(var_s5, 0) & 0xFF)) {
+                } else if (!(levobj_props_has_flag800(var_s5, 0) & 0xFF)) {
                     temp_a0_3 = M2C_FIELD(temp_s0, u16 *, 0);
                     if ((((temp_a0_3 == 0x200F) | (temp_a0_3 == 0x202A)) == 0) && (((temp_a0_3 == 0x301F) | (temp_a0_3 == 0x3030)) == 0) && (((temp_a0_3 == 0x209D) | (temp_a0_3 == 0x209A)) == 0) && (((temp_a0_3 == 0x20A2) | (temp_a0_3 == 0x20A0)) == 0) && (((temp_a0_3 == 0x209F) | (temp_a0_3 == 0x20A1)) == 0) && (((temp_a0_3 == 0x209B) | (temp_a0_3 == 0x209E)) == 0)) {
                         if (((temp_a0_3 == 0x209C) | (temp_a0_3 == 0x21F6)) != 0) {
@@ -3279,7 +3279,7 @@ void level_build_meshes(void *arg0, s32 arg1) {
                 if (temp_a1_2 == 0xFF) {
                     M2C_FIELD(temp_s0, u16 *, 0xC8) = 0x207U;
                 } else {
-                    texanim_alloc(temp_s0, *(&D_800A8A5C + temp_a0) + (temp_a1_2 * 8));
+                    levobj_load_props(temp_s0, *(&D_800A8A5C + temp_a0) + (temp_a1_2 * 8));
                 }
                 sp66 += 1;
             }
@@ -3304,7 +3304,7 @@ loop_8:
             M2C_FIELD(temp_s0, u8 *, 0xCC) = (u8) (M2C_FIELD((var_s4 + *(&D_800A8A00 + temp_a1)), u16 *, 0xE) & 0x7F);
             temp_a0_2 = var_s4 + *(&D_800A8A00 + temp_a1);
             if (M2C_FIELD(temp_a0_2, u16 *, 0xE) & 4) {
-                M2C_FIELD(temp_s0, void **, 0x10) = texanim_build(temp_a0_2, *(&D_800A8A0C + temp_a1) + (sp54 * 0x1C));
+                M2C_FIELD(temp_s0, void **, 0x10) = mover_create(temp_a0_2, *(&D_800A8A0C + temp_a1) + (sp54 * 0x1C));
                 sp54 += 1;
                 M2C_FIELD(arg0, s32 *, 0x16C) = (s32) (M2C_FIELD(arg0, s32 *, 0x16C) + 1);
             }
