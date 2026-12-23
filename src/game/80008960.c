@@ -678,7 +678,7 @@ i = 0; asm("":"=r"(i):"0"(i)); g = *gp; { u32 c1 = 0xBB000001, c2 = 0x80008000; 
 
 INCLUDE_RODATA("asm/nonmatchings/game/80008960", D_800C0124);
 
-#include "../work/t/gbif.h"
+#include "gbi_redef.h"
 typedef struct { s16 ob[3]; u16 flag; s16 tc[2]; u8 cn[4]; } Vtx_t;
 typedef union { Vtx_t v; long long force_structure_alignment; } Vtx;
 typedef struct { u16 x, y, z, f; s16 s, t; u8 r, g, b, a; } LloV;

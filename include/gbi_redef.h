@@ -1,0 +1,4129 @@
+#undef F3DEX_GBI_2
+#define F3DEX_GBI 1
+#ifndef _GBI_H_
+#ifdef    F3DEX_GBI_2
+# ifndef  F3DEX_GBI
+#undef F3DEX_GBI
+#  define F3DEX_GBI
+# endif
+#undef G_NOOP
+#define	G_NOOP			0x00
+#undef G_RDPHALF_2
+#define	G_RDPHALF_2		0xf1
+#undef G_SETOTHERMODE_H
+#define	G_SETOTHERMODE_H	0xe3
+#undef G_SETOTHERMODE_L
+#define	G_SETOTHERMODE_L	0xe2
+#undef G_RDPHALF_1
+#define	G_RDPHALF_1		0xe1
+#undef G_SPNOOP
+#define	G_SPNOOP		0xe0
+#undef G_ENDDL
+#define	G_ENDDL			0xdf
+#undef G_DL
+#define	G_DL			0xde
+#undef G_LOAD_UCODE
+#define	G_LOAD_UCODE		0xdd
+#undef G_MOVEMEM
+#define	G_MOVEMEM		0xdc
+#undef G_MOVEWORD
+#define	G_MOVEWORD		0xdb
+#undef G_MTX
+#define	G_MTX			0xda
+#undef G_GEOMETRYMODE
+#define G_GEOMETRYMODE		0xd9
+#undef G_POPMTX
+#define	G_POPMTX		0xd8
+#undef G_TEXTURE
+#define	G_TEXTURE		0xd7
+#undef G_DMA_IO
+#define	G_DMA_IO		0xd6
+#undef G_SPECIAL_1
+#define	G_SPECIAL_1		0xd5
+#undef G_SPECIAL_2
+#define	G_SPECIAL_2		0xd4
+#undef G_SPECIAL_3
+#define	G_SPECIAL_3		0xd3
+#undef G_VTX
+#define	G_VTX			0x01
+#undef G_MODIFYVTX
+#define	G_MODIFYVTX		0x02
+#undef G_CULLDL
+#define	G_CULLDL		0x03
+#undef G_BRANCH_Z
+#define	G_BRANCH_Z		0x04
+#undef G_TRI1
+#define	G_TRI1			0x05
+#undef G_TRI2
+#define G_TRI2			0x06
+#undef G_QUAD
+#define G_QUAD			0x07
+#undef G_LINE3D
+#define G_LINE3D		0x08
+#else	/* F3DEX_GBI_2 */
+#undef G_SPNOOP
+#define	G_SPNOOP		0	/* handle 0 gracefully */
+#undef G_MTX
+#define	G_MTX			1
+#undef G_RESERVED0
+#define G_RESERVED0		2	/* not implemeted */
+#undef G_MOVEMEM
+#define G_MOVEMEM		3	/* move a block of memory (up to 4 words) to dmem */
+#undef G_VTX
+#define	G_VTX			4
+#undef G_RESERVED1
+#define G_RESERVED1		5	/* not implemeted */
+#undef G_DL
+#define	G_DL			6
+#undef G_RESERVED2
+#define G_RESERVED2		7	/* not implemeted */
+#undef G_RESERVED3
+#define G_RESERVED3		8	/* not implemeted */
+#undef G_SPRITE2D_BASE
+#define G_SPRITE2D_BASE		9	/* sprite command */
+#undef G_IMMFIRST
+#define	G_IMMFIRST		-65
+#undef G_TRI1
+#define	G_TRI1			(G_IMMFIRST-0)
+#undef G_CULLDL
+#define G_CULLDL		(G_IMMFIRST-1)
+#undef G_POPMTX
+#define	G_POPMTX		(G_IMMFIRST-2)
+#undef G_MOVEWORD
+#define	G_MOVEWORD		(G_IMMFIRST-3)
+#undef G_TEXTURE
+#define	G_TEXTURE		(G_IMMFIRST-4)
+#undef G_SETOTHERMODE_H
+#define	G_SETOTHERMODE_H	(G_IMMFIRST-5)
+#undef G_SETOTHERMODE_L
+#define	G_SETOTHERMODE_L	(G_IMMFIRST-6)
+#undef G_ENDDL
+#define G_ENDDL			(G_IMMFIRST-7)
+#undef G_SETGEOMETRYMODE
+#define G_SETGEOMETRYMODE	(G_IMMFIRST-8)
+#undef G_CLEARGEOMETRYMODE
+#define G_CLEARGEOMETRYMODE	(G_IMMFIRST-9)
+#undef G_LINE3D
+#define G_LINE3D		(G_IMMFIRST-10)
+#undef G_RDPHALF_1
+#define G_RDPHALF_1		(G_IMMFIRST-11)
+#undef G_RDPHALF_2
+#define G_RDPHALF_2		(G_IMMFIRST-12)
+#if (defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef G_MODIFYVTX
+#  define G_MODIFYVTX		(G_IMMFIRST-13)
+#undef G_TRI2
+#  define G_TRI2		(G_IMMFIRST-14)
+#undef G_BRANCH_Z
+#  define G_BRANCH_Z		(G_IMMFIRST-15)
+#undef G_LOAD_UCODE
+#  define G_LOAD_UCODE		(G_IMMFIRST-16)
+#else
+#undef G_RDPHALF_CONT
+#  define G_RDPHALF_CONT	(G_IMMFIRST-13)
+#endif
+#undef G_SPRITE2D_SCALEFLIP
+#define G_SPRITE2D_SCALEFLIP    (G_IMMFIRST-1)
+#undef G_SPRITE2D_DRAW
+#define G_SPRITE2D_DRAW         (G_IMMFIRST-2)
+#undef G_NOOP
+#define	G_NOOP			0xc0	/*   0 */
+#endif	/* F3DEX_GBI_2 */
+#undef G_SETCIMG
+#define	G_SETCIMG		0xff	/*  -1 */
+#undef G_SETZIMG
+#define	G_SETZIMG		0xfe	/*  -2 */
+#undef G_SETTIMG
+#define	G_SETTIMG		0xfd	/*  -3 */
+#undef G_SETCOMBINE
+#define	G_SETCOMBINE		0xfc	/*  -4 */
+#undef G_SETENVCOLOR
+#define	G_SETENVCOLOR		0xfb	/*  -5 */
+#undef G_SETPRIMCOLOR
+#define	G_SETPRIMCOLOR		0xfa	/*  -6 */
+#undef G_SETBLENDCOLOR
+#define	G_SETBLENDCOLOR		0xf9	/*  -7 */
+#undef G_SETFOGCOLOR
+#define	G_SETFOGCOLOR		0xf8	/*  -8 */
+#undef G_SETFILLCOLOR
+#define	G_SETFILLCOLOR		0xf7	/*  -9 */
+#undef G_FILLRECT
+#define	G_FILLRECT		0xf6	/* -10 */
+#undef G_SETTILE
+#define	G_SETTILE		0xf5	/* -11 */
+#undef G_LOADTILE
+#define	G_LOADTILE		0xf4	/* -12 */
+#undef G_LOADBLOCK
+#define	G_LOADBLOCK		0xf3	/* -13 */
+#undef G_SETTILESIZE
+#define	G_SETTILESIZE		0xf2	/* -14 */
+#undef G_LOADTLUT
+#define	G_LOADTLUT		0xf0	/* -16 */
+#undef G_RDPSETOTHERMODE
+#define	G_RDPSETOTHERMODE	0xef	/* -17 */
+#undef G_SETPRIMDEPTH
+#define	G_SETPRIMDEPTH		0xee	/* -18 */
+#undef G_SETSCISSOR
+#define	G_SETSCISSOR		0xed	/* -19 */
+#undef G_SETCONVERT
+#define	G_SETCONVERT		0xec	/* -20 */
+#undef G_SETKEYR
+#define	G_SETKEYR		0xeb	/* -21 */
+#undef G_SETKEYGB
+#define	G_SETKEYGB		0xea	/* -22 */
+#undef G_RDPFULLSYNC
+#define	G_RDPFULLSYNC		0xe9	/* -23 */
+#undef G_RDPTILESYNC
+#define	G_RDPTILESYNC		0xe8	/* -24 */
+#undef G_RDPPIPESYNC
+#define	G_RDPPIPESYNC		0xe7	/* -25 */
+#undef G_RDPLOADSYNC
+#define	G_RDPLOADSYNC		0xe6	/* -26 */
+#undef G_TEXRECTFLIP
+#define G_TEXRECTFLIP		0xe5	/* -27 */
+#undef G_TEXRECT
+#define G_TEXRECT		0xe4	/* -28 */
+#undef G_TRI_FILL
+#define G_TRI_FILL		0xc8 /* fill triangle:            11001000 */
+#undef G_TRI_SHADE
+#define G_TRI_SHADE		0xcc /* shade triangle:           11001100 */
+#undef G_TRI_TXTR
+#define G_TRI_TXTR		0xca /* texture triangle:         11001010 */
+#undef G_TRI_SHADE_TXTR
+#define G_TRI_SHADE_TXTR	0xce /* shade, texture triangle:  11001110 */
+#undef G_TRI_FILL_ZBUFF
+#define G_TRI_FILL_ZBUFF	0xc9 /* fill, zbuff triangle:     11001001 */
+#undef G_TRI_SHADE_ZBUFF
+#define G_TRI_SHADE_ZBUFF	0xcd /* shade, zbuff triangle:    11001101 */
+#undef G_TRI_TXTR_ZBUFF
+#define G_TRI_TXTR_ZBUFF	0xcb /* texture, zbuff triangle:  11001011 */
+#undef G_TRI_SHADE_TXTR_ZBUFF
+#define G_TRI_SHADE_TXTR_ZBUFF	0xcf /* shade, txtr, zbuff trngl: 11001111 */
+#undef G_RDP_TRI_FILL_MASK
+#define G_RDP_TRI_FILL_MASK	0x08
+#undef G_RDP_TRI_SHADE_MASK
+#define G_RDP_TRI_SHADE_MASK	0x04
+#undef G_RDP_TRI_TXTR_MASK
+#define G_RDP_TRI_TXTR_MASK	0x02		
+#undef G_RDP_TRI_ZBUFF_MASK
+#define G_RDP_TRI_ZBUFF_MASK	0x01		
+#undef BOWTIE_VAL
+#define BOWTIE_VAL	0
+#undef G_RDP_ADDR_FIXUP
+#define G_RDP_ADDR_FIXUP	3	/* |RDP cmds| <= this, do addr fixup */
+#ifdef _LANGUAGE_ASSEMBLY
+#undef G_RDP_TEXRECT_CHECK
+#define G_RDP_TEXRECT_CHECK	((-1*G_TEXRECTFLIP)& 0xff)
+#endif
+#undef GDMACMD
+#define	GDMACMD(x)		(x)
+#undef GIMMCMD
+#define	GIMMCMD(x)		(G_IMMFIRST-(x))
+#undef GRDPCMD
+#define	GRDPCMD(x)		(0xff-(x))
+#undef G_DMACMDSIZ
+#define	G_DMACMDSIZ		128
+#undef G_IMMCMDSIZ
+#define	G_IMMCMDSIZ		64
+#undef G_RDPCMDSIZ
+#define	G_RDPCMDSIZ		64
+#undef G_TEXTURE_IMAGE_FRAC
+#define	G_TEXTURE_IMAGE_FRAC	2
+#undef G_TEXTURE_SCALE_FRAC
+#define	G_TEXTURE_SCALE_FRAC	16
+#undef G_SCALE_FRAC
+#define	G_SCALE_FRAC		8
+#undef G_ROTATE_FRAC
+#define	G_ROTATE_FRAC		16
+#undef G_MAXFBZ
+#define	G_MAXFBZ		0x3fff	/* 3b exp, 11b mantissa */
+#undef GPACK_RGBA5551
+#define	GPACK_RGBA5551(r, g, b, a)	((((r)<<8) & 0xf800) | 		\
+					 (((g)<<3) & 0x7c0) |		\
+					 (((b)>>2) & 0x3e) | ((a) & 0x1))
+#undef GPACK_ZDZ
+#define	GPACK_ZDZ(z, dz)		((z) << 2 | (dz))
+#ifdef	F3DEX_GBI_2
+#undef G_MTX_MODELVIEW
+# define G_MTX_MODELVIEW	0x00	/* matrix types */
+#undef G_MTX_PROJECTION
+# define G_MTX_PROJECTION	0x04
+#undef G_MTX_MUL
+# define G_MTX_MUL		0x00	/* concat or load */
+#undef G_MTX_LOAD
+# define G_MTX_LOAD		0x02
+#undef G_MTX_NOPUSH
+# define G_MTX_NOPUSH		0x00	/* push or not */
+#undef G_MTX_PUSH
+# define G_MTX_PUSH		0x01
+#else	/* F3DEX_GBI_2 */
+#undef G_MTX_MODELVIEW
+# define G_MTX_MODELVIEW	0x00	/* matrix types */
+#undef G_MTX_PROJECTION
+# define G_MTX_PROJECTION	0x01
+#undef G_MTX_MUL
+# define G_MTX_MUL		0x00	/* concat or load */
+#undef G_MTX_LOAD
+# define G_MTX_LOAD		0x02
+#undef G_MTX_NOPUSH
+# define G_MTX_NOPUSH		0x00	/* push or not */
+#undef G_MTX_PUSH
+# define G_MTX_PUSH		0x04
+#endif	/* F3DEX_GBI_2 */
+#undef G_ZBUFFER
+#define G_ZBUFFER		0x00000001
+#undef G_SHADE
+#define G_SHADE			0x00000004	/* enable Gouraud interp */
+#ifdef	F3DEX_GBI_2
+#undef G_TEXTURE_ENABLE
+# define G_TEXTURE_ENABLE	0x00000000	/* Ignored               */
+#undef G_SHADING_SMOOTH
+# define G_SHADING_SMOOTH	0x00200000	/* flat or smooth shaded */
+#undef G_CULL_FRONT
+# define G_CULL_FRONT		0x00000200
+#undef G_CULL_BACK
+# define G_CULL_BACK		0x00000400
+#undef G_CULL_BOTH
+# define G_CULL_BOTH		0x00000600	/* To make code cleaner */
+#else
+#undef G_TEXTURE_ENABLE
+# define G_TEXTURE_ENABLE	0x00000002	/* Microcode use only */
+#undef G_SHADING_SMOOTH
+# define G_SHADING_SMOOTH	0x00000200	/* flat or smooth shaded */
+#undef G_CULL_FRONT
+# define G_CULL_FRONT		0x00001000
+#undef G_CULL_BACK
+# define G_CULL_BACK		0x00002000
+#undef G_CULL_BOTH
+# define G_CULL_BOTH		0x00003000	/* To make code cleaner */
+#endif
+#undef G_FOG
+#define G_FOG			0x00010000
+#undef G_LIGHTING
+#define G_LIGHTING		0x00020000
+#undef G_TEXTURE_GEN
+#define G_TEXTURE_GEN		0x00040000
+#undef G_TEXTURE_GEN_LINEAR
+#define G_TEXTURE_GEN_LINEAR	0x00080000
+#undef G_LOD
+#define G_LOD			0x00100000	/* NOT IMPLEMENTED */
+#if	(defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef G_CLIPPING
+# define G_CLIPPING		0x00800000
+#else
+#undef G_CLIPPING
+# define G_CLIPPING		0x00000000
+#endif
+#ifdef _LANGUAGE_ASSEMBLY
+#undef G_FOG_H
+#define G_FOG_H			(G_FOG/0x10000)
+#undef G_LIGHTING_H
+#define G_LIGHTING_H		(G_LIGHTING/0x10000)
+#undef G_TEXTURE_GEN_H
+#define G_TEXTURE_GEN_H		(G_TEXTURE_GEN/0x10000)
+#undef G_TEXTURE_GEN_LINEAR_H
+#define G_TEXTURE_GEN_LINEAR_H	(G_TEXTURE_GEN_LINEAR/0x10000)
+#undef G_LOD_H
+#define G_LOD_H			(G_LOD/0x10000)	/* NOT IMPLEMENTED */
+#if	(defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef G_CLIPPING_H
+#  define G_CLIPPING_H		(G_CLIPPING/0x10000)
+#endif
+#endif
+#ifdef _LANGUAGE_ASSEMBLY
+#undef G_TX_LOADTILE
+#define	G_TX_LOADTILE	7
+#undef G_TX_RENDERTILE
+#define	G_TX_RENDERTILE	0
+#undef G_TX_NOMIRROR
+#define	G_TX_NOMIRROR	0
+#undef G_TX_WRAP
+#define	G_TX_WRAP	0
+#undef G_TX_MIRROR
+#define	G_TX_MIRROR	0x1
+#undef G_TX_CLAMP
+#define	G_TX_CLAMP	0x2
+#undef G_TX_NOMASK
+#define	G_TX_NOMASK	0
+#undef G_TX_NOLOD
+#define	G_TX_NOLOD	0
+#endif
+#undef G_IM_FMT_RGBA
+#define G_IM_FMT_RGBA	0
+#undef G_IM_FMT_YUV
+#define G_IM_FMT_YUV	1
+#undef G_IM_FMT_CI
+#define G_IM_FMT_CI	2
+#undef G_IM_FMT_IA
+#define G_IM_FMT_IA	3
+#undef G_IM_FMT_I
+#define G_IM_FMT_I	4
+#undef G_IM_SIZ_4b
+#define G_IM_SIZ_4b	0
+#undef G_IM_SIZ_8b
+#define G_IM_SIZ_8b	1
+#undef G_IM_SIZ_16b
+#define G_IM_SIZ_16b	2
+#undef G_IM_SIZ_32b
+#define G_IM_SIZ_32b	3
+#undef G_IM_SIZ_DD
+#define G_IM_SIZ_DD	5
+#undef G_IM_SIZ_4b_BYTES
+#define G_IM_SIZ_4b_BYTES		0
+#undef G_IM_SIZ_4b_TILE_BYTES
+#define G_IM_SIZ_4b_TILE_BYTES	G_IM_SIZ_4b_BYTES
+#undef G_IM_SIZ_4b_LINE_BYTES
+#define G_IM_SIZ_4b_LINE_BYTES	G_IM_SIZ_4b_BYTES
+#undef G_IM_SIZ_8b_BYTES
+#define G_IM_SIZ_8b_BYTES		1
+#undef G_IM_SIZ_8b_TILE_BYTES
+#define G_IM_SIZ_8b_TILE_BYTES	G_IM_SIZ_8b_BYTES
+#undef G_IM_SIZ_8b_LINE_BYTES
+#define G_IM_SIZ_8b_LINE_BYTES	G_IM_SIZ_8b_BYTES
+#undef G_IM_SIZ_16b_BYTES
+#define G_IM_SIZ_16b_BYTES		2
+#undef G_IM_SIZ_16b_TILE_BYTES
+#define G_IM_SIZ_16b_TILE_BYTES	G_IM_SIZ_16b_BYTES
+#undef G_IM_SIZ_16b_LINE_BYTES
+#define G_IM_SIZ_16b_LINE_BYTES	G_IM_SIZ_16b_BYTES
+#undef G_IM_SIZ_32b_BYTES
+#define G_IM_SIZ_32b_BYTES		4
+#undef G_IM_SIZ_32b_TILE_BYTES
+#define G_IM_SIZ_32b_TILE_BYTES	2
+#undef G_IM_SIZ_32b_LINE_BYTES
+#define G_IM_SIZ_32b_LINE_BYTES	2
+#undef G_IM_SIZ_4b_LOAD_BLOCK
+#define G_IM_SIZ_4b_LOAD_BLOCK	G_IM_SIZ_16b
+#undef G_IM_SIZ_8b_LOAD_BLOCK
+#define G_IM_SIZ_8b_LOAD_BLOCK	G_IM_SIZ_16b
+#undef G_IM_SIZ_16b_LOAD_BLOCK
+#define G_IM_SIZ_16b_LOAD_BLOCK	G_IM_SIZ_16b
+#undef G_IM_SIZ_32b_LOAD_BLOCK
+#define G_IM_SIZ_32b_LOAD_BLOCK	G_IM_SIZ_32b
+#undef G_IM_SIZ_4b_SHIFT
+#define G_IM_SIZ_4b_SHIFT  2
+#undef G_IM_SIZ_8b_SHIFT
+#define G_IM_SIZ_8b_SHIFT  1
+#undef G_IM_SIZ_16b_SHIFT
+#define G_IM_SIZ_16b_SHIFT 0
+#undef G_IM_SIZ_32b_SHIFT
+#define G_IM_SIZ_32b_SHIFT 0
+#undef G_IM_SIZ_4b_INCR
+#define G_IM_SIZ_4b_INCR  3
+#undef G_IM_SIZ_8b_INCR
+#define G_IM_SIZ_8b_INCR  1
+#undef G_IM_SIZ_16b_INCR
+#define G_IM_SIZ_16b_INCR 0
+#undef G_IM_SIZ_32b_INCR
+#define G_IM_SIZ_32b_INCR 0
+#undef G_CCMUX_COMBINED
+#define G_CCMUX_COMBINED	0
+#undef G_CCMUX_TEXEL0
+#define G_CCMUX_TEXEL0		1
+#undef G_CCMUX_TEXEL1
+#define G_CCMUX_TEXEL1		2
+#undef G_CCMUX_PRIMITIVE
+#define G_CCMUX_PRIMITIVE	3
+#undef G_CCMUX_SHADE
+#define G_CCMUX_SHADE		4
+#undef G_CCMUX_ENVIRONMENT
+#define G_CCMUX_ENVIRONMENT	5
+#undef G_CCMUX_CENTER
+#define G_CCMUX_CENTER		6
+#undef G_CCMUX_SCALE
+#define G_CCMUX_SCALE		6
+#undef G_CCMUX_COMBINED_ALPHA
+#define G_CCMUX_COMBINED_ALPHA	7
+#undef G_CCMUX_TEXEL0_ALPHA
+#define G_CCMUX_TEXEL0_ALPHA	8
+#undef G_CCMUX_TEXEL1_ALPHA
+#define G_CCMUX_TEXEL1_ALPHA	9
+#undef G_CCMUX_PRIMITIVE_ALPHA
+#define G_CCMUX_PRIMITIVE_ALPHA	10
+#undef G_CCMUX_SHADE_ALPHA
+#define G_CCMUX_SHADE_ALPHA	11
+#undef G_CCMUX_ENV_ALPHA
+#define G_CCMUX_ENV_ALPHA	12
+#undef G_CCMUX_LOD_FRACTION
+#define G_CCMUX_LOD_FRACTION	13
+#undef G_CCMUX_PRIM_LOD_FRAC
+#define G_CCMUX_PRIM_LOD_FRAC	14
+#undef G_CCMUX_NOISE
+#define G_CCMUX_NOISE		7
+#undef G_CCMUX_K4
+#define G_CCMUX_K4		7
+#undef G_CCMUX_K5
+#define G_CCMUX_K5		15
+#undef G_CCMUX_1
+#define G_CCMUX_1		6
+#undef G_CCMUX_0
+#define G_CCMUX_0		31
+#undef G_ACMUX_COMBINED
+#define G_ACMUX_COMBINED	0
+#undef G_ACMUX_TEXEL0
+#define G_ACMUX_TEXEL0		1
+#undef G_ACMUX_TEXEL1
+#define G_ACMUX_TEXEL1		2
+#undef G_ACMUX_PRIMITIVE
+#define G_ACMUX_PRIMITIVE	3
+#undef G_ACMUX_SHADE
+#define G_ACMUX_SHADE		4
+#undef G_ACMUX_ENVIRONMENT
+#define G_ACMUX_ENVIRONMENT	5
+#undef G_ACMUX_LOD_FRACTION
+#define G_ACMUX_LOD_FRACTION	0
+#undef G_ACMUX_PRIM_LOD_FRAC
+#define G_ACMUX_PRIM_LOD_FRAC	6
+#undef G_ACMUX_1
+#define G_ACMUX_1		6
+#undef G_ACMUX_0
+#define G_ACMUX_0		7
+#undef G_CC_PRIMITIVE
+#define	G_CC_PRIMITIVE		0, 0, 0, PRIMITIVE, 0, 0, 0, PRIMITIVE
+#undef G_CC_SHADE
+#define	G_CC_SHADE		0, 0, 0, SHADE, 0, 0, 0, SHADE
+#undef G_CC_MODULATEI
+#define	G_CC_MODULATEI		TEXEL0, 0, SHADE, 0, 0, 0, 0, SHADE
+#undef G_CC_MODULATEIA
+#define	G_CC_MODULATEIA		TEXEL0, 0, SHADE, 0, TEXEL0, 0, SHADE, 0
+#undef G_CC_MODULATEIDECALA
+#define	G_CC_MODULATEIDECALA	TEXEL0, 0, SHADE, 0, 0, 0, 0, TEXEL0
+#undef G_CC_MODULATERGB
+#define	G_CC_MODULATERGB	G_CC_MODULATEI
+#undef G_CC_MODULATERGBA
+#define	G_CC_MODULATERGBA	G_CC_MODULATEIA
+#undef G_CC_MODULATERGBDECALA
+#define	G_CC_MODULATERGBDECALA	G_CC_MODULATEIDECALA
+#undef G_CC_MODULATEI_PRIM
+#define	G_CC_MODULATEI_PRIM	TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE
+#undef G_CC_MODULATEIA_PRIM
+#define	G_CC_MODULATEIA_PRIM	TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0
+#undef G_CC_MODULATEIDECALA_PRIM
+#define	G_CC_MODULATEIDECALA_PRIM	TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0
+#undef G_CC_MODULATERGB_PRIM
+#define	G_CC_MODULATERGB_PRIM	G_CC_MODULATEI_PRIM
+#undef G_CC_MODULATERGBA_PRIM
+#define	G_CC_MODULATERGBA_PRIM	G_CC_MODULATEIA_PRIM
+#undef G_CC_MODULATERGBDECALA_PRIM
+#define	G_CC_MODULATERGBDECALA_PRIM	G_CC_MODULATEIDECALA_PRIM
+#undef G_CC_DECALRGB
+#define	G_CC_DECALRGB		0, 0, 0, TEXEL0, 0, 0, 0, SHADE
+#undef G_CC_DECALRGBA
+#define	G_CC_DECALRGBA		0, 0, 0, TEXEL0, 0, 0, 0, TEXEL0
+#undef G_CC_BLENDI
+#define	G_CC_BLENDI		ENVIRONMENT, SHADE, TEXEL0, SHADE, 0, 0, 0, SHADE
+#undef G_CC_BLENDIA
+#define	G_CC_BLENDIA		ENVIRONMENT, SHADE, TEXEL0, SHADE, TEXEL0, 0, SHADE, 0
+#undef G_CC_BLENDIDECALA
+#define	G_CC_BLENDIDECALA	ENVIRONMENT, SHADE, TEXEL0, SHADE, 0, 0, 0, TEXEL0
+#undef G_CC_BLENDRGBA
+#define	G_CC_BLENDRGBA		TEXEL0, SHADE, TEXEL0_ALPHA, SHADE, 0, 0, 0, SHADE
+#undef G_CC_BLENDRGBDECALA
+#define	G_CC_BLENDRGBDECALA	TEXEL0, SHADE, TEXEL0_ALPHA, SHADE, 0, 0, 0, TEXEL0
+#undef G_CC_ADDRGB
+#define G_CC_ADDRGB		1, 0, TEXEL0, SHADE, 0, 0, 0, SHADE
+#undef G_CC_ADDRGBDECALA
+#define G_CC_ADDRGBDECALA	1, 0, TEXEL0, SHADE, 0, 0, 0, TEXEL0
+#undef G_CC_REFLECTRGB
+#define G_CC_REFLECTRGB		ENVIRONMENT, 0, TEXEL0, SHADE, 0, 0, 0, SHADE
+#undef G_CC_REFLECTRGBDECALA
+#define G_CC_REFLECTRGBDECALA	ENVIRONMENT, 0, TEXEL0, SHADE, 0, 0, 0, TEXEL0
+#undef G_CC_HILITERGB
+#define G_CC_HILITERGB		PRIMITIVE, SHADE, TEXEL0, SHADE, 0, 0, 0, SHADE
+#undef G_CC_HILITERGBA
+#define G_CC_HILITERGBA		PRIMITIVE, SHADE, TEXEL0, SHADE, PRIMITIVE, SHADE, TEXEL0, SHADE
+#undef G_CC_HILITERGBDECALA
+#define G_CC_HILITERGBDECALA	PRIMITIVE, SHADE, TEXEL0, SHADE, 0, 0, 0, TEXEL0
+#undef G_CC_SHADEDECALA
+#define G_CC_SHADEDECALA	0, 0, 0, SHADE, 0, 0, 0, TEXEL0
+#undef G_CC_BLENDPE
+#define	G_CC_BLENDPE		PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, SHADE, 0
+#undef G_CC_BLENDPEDECALA
+#define	G_CC_BLENDPEDECALA	PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, TEXEL0
+#undef _G_CC_BLENDPE
+#define	_G_CC_BLENDPE		ENVIRONMENT, PRIMITIVE, TEXEL0, PRIMITIVE, TEXEL0, 0, SHADE, 0
+#undef _G_CC_BLENDPEDECALA
+#define	_G_CC_BLENDPEDECALA	ENVIRONMENT, PRIMITIVE, TEXEL0, PRIMITIVE, 0, 0, 0, TEXEL0
+#undef _G_CC_TWOCOLORTEX
+#define	_G_CC_TWOCOLORTEX	PRIMITIVE, SHADE, TEXEL0, SHADE, 0, 0, 0, SHADE
+#undef _G_CC_SPARSEST
+#define	_G_CC_SPARSEST		PRIMITIVE, TEXEL0, LOD_FRACTION, TEXEL0, PRIMITIVE, TEXEL0, LOD_FRACTION, TEXEL0
+#undef G_CC_TEMPLERP
+#define G_CC_TEMPLERP   TEXEL1, TEXEL0, PRIM_LOD_FRAC, TEXEL0, TEXEL1, TEXEL0, PRIM_LOD_FRAC, TEXEL0
+#undef G_CC_TRILERP
+#define	G_CC_TRILERP		TEXEL1, TEXEL0, LOD_FRACTION, TEXEL0, TEXEL1, TEXEL0, LOD_FRACTION, TEXEL0
+#undef G_CC_INTERFERENCE
+#define	G_CC_INTERFERENCE	TEXEL0, 0, TEXEL1, 0, TEXEL0, 0, TEXEL1, 0
+#undef G_CC_1CYUV2RGB
+#define	G_CC_1CYUV2RGB		TEXEL0, K4, K5, TEXEL0, 0, 0, 0, SHADE
+#undef G_CC_YUV2RGB
+#define	G_CC_YUV2RGB		TEXEL1, K4, K5, TEXEL1, 0, 0, 0, 0
+#undef G_CC_PASS2
+#define	G_CC_PASS2		0, 0, 0, COMBINED, 0, 0, 0, COMBINED
+#undef G_CC_MODULATEI2
+#define	G_CC_MODULATEI2		COMBINED, 0, SHADE, 0, 0, 0, 0, SHADE
+#undef G_CC_MODULATEIA2
+#define	G_CC_MODULATEIA2	COMBINED, 0, SHADE, 0, COMBINED, 0, SHADE, 0
+#undef G_CC_MODULATERGB2
+#define	G_CC_MODULATERGB2	G_CC_MODULATEI2
+#undef G_CC_MODULATERGBA2
+#define	G_CC_MODULATERGBA2	G_CC_MODULATEIA2
+#undef G_CC_MODULATEI_PRIM2
+#define	G_CC_MODULATEI_PRIM2	COMBINED, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE
+#undef G_CC_MODULATEIA_PRIM2
+#define	G_CC_MODULATEIA_PRIM2	COMBINED, 0, PRIMITIVE, 0, COMBINED, 0, PRIMITIVE, 0
+#undef G_CC_MODULATERGB_PRIM2
+#define	G_CC_MODULATERGB_PRIM2	G_CC_MODULATEI_PRIM2
+#undef G_CC_MODULATERGBA_PRIM2
+#define	G_CC_MODULATERGBA_PRIM2	G_CC_MODULATEIA_PRIM2
+#undef G_CC_DECALRGB2
+#define	G_CC_DECALRGB2		0, 0, 0, COMBINED, 0, 0, 0, SHADE
+#undef G_CC_DECALRGBA2
+#define	G_CC_DECALRGBA2		COMBINED, SHADE, COMBINED_ALPHA, SHADE, 0, 0, 0, SHADE
+#undef G_CC_BLENDI2
+#define	G_CC_BLENDI2		ENVIRONMENT, SHADE, COMBINED, SHADE, 0, 0, 0, SHADE
+#undef G_CC_BLENDIA2
+#define	G_CC_BLENDIA2		ENVIRONMENT, SHADE, COMBINED, SHADE, COMBINED, 0, SHADE, 0
+#undef G_CC_CHROMA_KEY2
+#define	G_CC_CHROMA_KEY2	TEXEL0, CENTER, SCALE, 0, 0, 0, 0, 0
+#undef G_CC_HILITERGB2
+#define G_CC_HILITERGB2		ENVIRONMENT, COMBINED, TEXEL0, COMBINED, 0, 0, 0, SHADE
+#undef G_CC_HILITERGBA2
+#define G_CC_HILITERGBA2	ENVIRONMENT, COMBINED, TEXEL0, COMBINED, ENVIRONMENT, COMBINED, TEXEL0, COMBINED
+#undef G_CC_HILITERGBDECALA2
+#define G_CC_HILITERGBDECALA2	ENVIRONMENT, COMBINED, TEXEL0, COMBINED, 0, 0, 0, TEXEL0
+#undef G_CC_HILITERGBPASSA2
+#define G_CC_HILITERGBPASSA2	ENVIRONMENT, COMBINED, TEXEL0, COMBINED, 0, 0, 0, COMBINED
+#undef G_MDSFT_ALPHACOMPARE
+#define	G_MDSFT_ALPHACOMPARE		0
+#undef G_MDSFT_ZSRCSEL
+#define	G_MDSFT_ZSRCSEL			2
+#undef G_MDSFT_RENDERMODE
+#define	G_MDSFT_RENDERMODE		3
+#undef G_MDSFT_BLENDER
+#define	G_MDSFT_BLENDER			16
+#undef G_MDSFT_BLENDMASK
+#define	G_MDSFT_BLENDMASK		0	/* unsupported */
+#undef G_MDSFT_ALPHADITHER
+#define	G_MDSFT_ALPHADITHER		4
+#undef G_MDSFT_RGBDITHER
+#define	G_MDSFT_RGBDITHER		6
+#undef G_MDSFT_COMBKEY
+#define	G_MDSFT_COMBKEY			8
+#undef G_MDSFT_TEXTCONV
+#define	G_MDSFT_TEXTCONV		9
+#undef G_MDSFT_TEXTFILT
+#define	G_MDSFT_TEXTFILT		12
+#undef G_MDSFT_TEXTLUT
+#define	G_MDSFT_TEXTLUT			14
+#undef G_MDSFT_TEXTLOD
+#define	G_MDSFT_TEXTLOD			16
+#undef G_MDSFT_TEXTDETAIL
+#define	G_MDSFT_TEXTDETAIL		17
+#undef G_MDSFT_TEXTPERSP
+#define	G_MDSFT_TEXTPERSP		19
+#undef G_MDSFT_CYCLETYPE
+#define	G_MDSFT_CYCLETYPE		20
+#undef G_MDSFT_COLORDITHER
+#define	G_MDSFT_COLORDITHER		22	/* unsupported in HW 2.0 */
+#undef G_MDSFT_PIPELINE
+#define	G_MDSFT_PIPELINE		23
+#undef G_PM_1PRIMITIVE
+#define	G_PM_1PRIMITIVE		(1 << G_MDSFT_PIPELINE)
+#undef G_PM_NPRIMITIVE
+#define	G_PM_NPRIMITIVE		(0 << G_MDSFT_PIPELINE)
+#undef G_CYC_1CYCLE
+#define	G_CYC_1CYCLE		(0 << G_MDSFT_CYCLETYPE)
+#undef G_CYC_2CYCLE
+#define	G_CYC_2CYCLE		(1 << G_MDSFT_CYCLETYPE)
+#undef G_CYC_COPY
+#define	G_CYC_COPY		(2 << G_MDSFT_CYCLETYPE)
+#undef G_CYC_FILL
+#define	G_CYC_FILL		(3 << G_MDSFT_CYCLETYPE)
+#undef G_TP_NONE
+#define G_TP_NONE	(0 << G_MDSFT_TEXTPERSP)
+#undef G_TP_PERSP
+#define G_TP_PERSP	(1 << G_MDSFT_TEXTPERSP)
+#undef G_TD_CLAMP
+#define G_TD_CLAMP	(0 << G_MDSFT_TEXTDETAIL)
+#undef G_TD_SHARPEN
+#define G_TD_SHARPEN	(1 << G_MDSFT_TEXTDETAIL)
+#undef G_TD_DETAIL
+#define G_TD_DETAIL	(2 << G_MDSFT_TEXTDETAIL)
+#undef G_TL_TILE
+#define G_TL_TILE	(0 << G_MDSFT_TEXTLOD)
+#undef G_TL_LOD
+#define G_TL_LOD	(1 << G_MDSFT_TEXTLOD)
+#undef G_TT_NONE
+#define G_TT_NONE	(0 << G_MDSFT_TEXTLUT)
+#undef G_TT_RGBA16
+#define G_TT_RGBA16	(2 << G_MDSFT_TEXTLUT)
+#undef G_TT_IA16
+#define G_TT_IA16	(3 << G_MDSFT_TEXTLUT)
+#undef G_TF_POINT
+#define G_TF_POINT	(0 << G_MDSFT_TEXTFILT)
+#undef G_TF_AVERAGE
+#define G_TF_AVERAGE	(3 << G_MDSFT_TEXTFILT)
+#undef G_TF_BILERP
+#define G_TF_BILERP	(2 << G_MDSFT_TEXTFILT)
+#undef G_TC_CONV
+#define G_TC_CONV	(0 << G_MDSFT_TEXTCONV)
+#undef G_TC_FILTCONV
+#define G_TC_FILTCONV	(5 << G_MDSFT_TEXTCONV)
+#undef G_TC_FILT
+#define G_TC_FILT	(6 << G_MDSFT_TEXTCONV)
+#undef G_CK_NONE
+#define G_CK_NONE	(0 << G_MDSFT_COMBKEY)
+#undef G_CK_KEY
+#define G_CK_KEY	(1 << G_MDSFT_COMBKEY)
+#undef G_CD_MAGICSQ
+#define	G_CD_MAGICSQ		(0 << G_MDSFT_RGBDITHER)
+#undef G_CD_BAYER
+#define	G_CD_BAYER		(1 << G_MDSFT_RGBDITHER)
+#undef G_CD_NOISE
+#define	G_CD_NOISE		(2 << G_MDSFT_RGBDITHER)
+#ifndef _HW_VERSION_1
+#undef G_CD_DISABLE
+#define	G_CD_DISABLE		(3 << G_MDSFT_RGBDITHER)
+#undef G_CD_ENABLE
+#define	G_CD_ENABLE		G_CD_NOISE	/* HW 1.0 compatibility mode */
+#else
+#undef G_CD_ENABLE
+#define G_CD_ENABLE		(1 << G_MDSFT_COLORDITHER)
+#undef G_CD_DISABLE
+#define G_CD_DISABLE		(0 << G_MDSFT_COLORDITHER)
+#endif
+#undef G_AD_PATTERN
+#define	G_AD_PATTERN		(0 << G_MDSFT_ALPHADITHER)
+#undef G_AD_NOTPATTERN
+#define	G_AD_NOTPATTERN		(1 << G_MDSFT_ALPHADITHER)
+#undef G_AD_NOISE
+#define	G_AD_NOISE		(2 << G_MDSFT_ALPHADITHER)
+#undef G_AD_DISABLE
+#define	G_AD_DISABLE		(3 << G_MDSFT_ALPHADITHER)
+#undef G_AC_NONE
+#define	G_AC_NONE		(0 << G_MDSFT_ALPHACOMPARE)
+#undef G_AC_THRESHOLD
+#define	G_AC_THRESHOLD		(1 << G_MDSFT_ALPHACOMPARE)
+#undef G_AC_DITHER
+#define	G_AC_DITHER		(3 << G_MDSFT_ALPHACOMPARE)
+#undef G_ZS_PIXEL
+#define	G_ZS_PIXEL		(0 << G_MDSFT_ZSRCSEL)
+#undef G_ZS_PRIM
+#define	G_ZS_PRIM		(1 << G_MDSFT_ZSRCSEL)
+#undef AA_EN
+#define	AA_EN		0x8
+#undef Z_CMP
+#define	Z_CMP		0x10
+#undef Z_UPD
+#define	Z_UPD		0x20
+#undef IM_RD
+#define	IM_RD		0x40
+#undef CLR_ON_CVG
+#define	CLR_ON_CVG	0x80
+#undef CVG_DST_CLAMP
+#define	CVG_DST_CLAMP	0
+#undef CVG_DST_WRAP
+#define	CVG_DST_WRAP	0x100
+#undef CVG_DST_FULL
+#define	CVG_DST_FULL	0x200
+#undef CVG_DST_SAVE
+#define	CVG_DST_SAVE	0x300
+#undef ZMODE_OPA
+#define	ZMODE_OPA	0
+#undef ZMODE_INTER
+#define	ZMODE_INTER	0x400
+#undef ZMODE_XLU
+#define	ZMODE_XLU	0x800
+#undef ZMODE_DEC
+#define	ZMODE_DEC	0xc00
+#undef CVG_X_ALPHA
+#define	CVG_X_ALPHA	0x1000
+#undef ALPHA_CVG_SEL
+#define	ALPHA_CVG_SEL	0x2000
+#undef FORCE_BL
+#define	FORCE_BL	0x4000
+#undef TEX_EDGE
+#define	TEX_EDGE	0x0000 /* used to be 0x8000 */
+#undef G_BL_CLR_IN
+#define	G_BL_CLR_IN	0
+#undef G_BL_CLR_MEM
+#define	G_BL_CLR_MEM	1
+#undef G_BL_CLR_BL
+#define	G_BL_CLR_BL	2
+#undef G_BL_CLR_FOG
+#define	G_BL_CLR_FOG	3
+#undef G_BL_1MA
+#define	G_BL_1MA	0
+#undef G_BL_A_MEM
+#define	G_BL_A_MEM	1
+#undef G_BL_A_IN
+#define	G_BL_A_IN	0
+#undef G_BL_A_FOG
+#define	G_BL_A_FOG	1
+#undef G_BL_A_SHADE
+#define	G_BL_A_SHADE	2
+#undef G_BL_1
+#define	G_BL_1		2
+#undef G_BL_0
+#define	G_BL_0		3
+#undef GBL_c1
+#define	GBL_c1(m1a, m1b, m2a, m2b)	\
+	(m1a) << 30 | (m1b) << 26 | (m2a) << 22 | (m2b) << 18
+#undef GBL_c2
+#define	GBL_c2(m1a, m1b, m2a, m2b)	\
+	(m1a) << 28 | (m1b) << 24 | (m2a) << 20 | (m2b) << 16
+#undef RM_AA_ZB_OPA_SURF
+#define	RM_AA_ZB_OPA_SURF(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_RA_ZB_OPA_SURF
+#define	RM_RA_ZB_OPA_SURF(clk)					\
+	AA_EN | Z_CMP | Z_UPD | CVG_DST_CLAMP |			\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_ZB_XLU_SURF
+#define	RM_AA_ZB_XLU_SURF(clk)					\
+	AA_EN | Z_CMP | IM_RD | CVG_DST_WRAP | CLR_ON_CVG |	\
+	FORCE_BL | ZMODE_XLU |					\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_OPA_DECAL
+#define	RM_AA_ZB_OPA_DECAL(clk)					\
+	AA_EN | Z_CMP | IM_RD | CVG_DST_WRAP | ALPHA_CVG_SEL |	\
+	ZMODE_DEC |						\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_RA_ZB_OPA_DECAL
+#define	RM_RA_ZB_OPA_DECAL(clk)					\
+	AA_EN | Z_CMP | CVG_DST_WRAP | ALPHA_CVG_SEL |		\
+	ZMODE_DEC |						\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_ZB_XLU_DECAL
+#define	RM_AA_ZB_XLU_DECAL(clk)					\
+	AA_EN | Z_CMP | IM_RD | CVG_DST_WRAP | CLR_ON_CVG |	\
+	FORCE_BL | ZMODE_DEC |					\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_OPA_INTER
+#define	RM_AA_ZB_OPA_INTER(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	ALPHA_CVG_SEL |	ZMODE_INTER |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_RA_ZB_OPA_INTER
+#define	RM_RA_ZB_OPA_INTER(clk)					\
+	AA_EN | Z_CMP | Z_UPD | CVG_DST_CLAMP |			\
+	ALPHA_CVG_SEL |	ZMODE_INTER |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_ZB_XLU_INTER
+#define	RM_AA_ZB_XLU_INTER(clk)					\
+	AA_EN | Z_CMP | IM_RD | CVG_DST_WRAP | CLR_ON_CVG |	\
+	FORCE_BL | ZMODE_INTER |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_XLU_LINE
+#define	RM_AA_ZB_XLU_LINE(clk)					\
+	AA_EN | Z_CMP | IM_RD | CVG_DST_CLAMP | CVG_X_ALPHA |	\
+	ALPHA_CVG_SEL | FORCE_BL | ZMODE_XLU |			\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_DEC_LINE
+#define	RM_AA_ZB_DEC_LINE(clk)					\
+	AA_EN | Z_CMP | IM_RD | CVG_DST_SAVE | CVG_X_ALPHA |	\
+	ALPHA_CVG_SEL | FORCE_BL | ZMODE_DEC |			\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_TEX_EDGE
+#define	RM_AA_ZB_TEX_EDGE(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	CVG_X_ALPHA | ALPHA_CVG_SEL | ZMODE_OPA | TEX_EDGE |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_ZB_TEX_INTER
+#define	RM_AA_ZB_TEX_INTER(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	CVG_X_ALPHA | ALPHA_CVG_SEL | ZMODE_INTER | TEX_EDGE |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_ZB_SUB_SURF
+#define	RM_AA_ZB_SUB_SURF(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_FULL |		\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_ZB_PCL_SURF
+#define	RM_AA_ZB_PCL_SURF(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	ZMODE_OPA | G_AC_DITHER | 				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_OPA_TERR
+#define	RM_AA_ZB_OPA_TERR(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_TEX_TERR
+#define	RM_AA_ZB_TEX_TERR(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_CLAMP |		\
+	CVG_X_ALPHA | ALPHA_CVG_SEL | ZMODE_OPA | TEX_EDGE |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_ZB_SUB_TERR
+#define	RM_AA_ZB_SUB_TERR(clk)					\
+	AA_EN | Z_CMP | Z_UPD | IM_RD | CVG_DST_FULL |		\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_OPA_SURF
+#define	RM_AA_OPA_SURF(clk)					\
+	AA_EN | IM_RD | CVG_DST_CLAMP |				\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_RA_OPA_SURF
+#define	RM_RA_OPA_SURF(clk)					\
+	AA_EN | CVG_DST_CLAMP |				\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_XLU_SURF
+#define	RM_AA_XLU_SURF(clk)					\
+	AA_EN | IM_RD | CVG_DST_WRAP | CLR_ON_CVG | FORCE_BL |	\
+	ZMODE_OPA |						\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_XLU_LINE
+#define	RM_AA_XLU_LINE(clk)					\
+	AA_EN | IM_RD | CVG_DST_CLAMP | CVG_X_ALPHA |		\
+	ALPHA_CVG_SEL | FORCE_BL | ZMODE_OPA |			\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_DEC_LINE
+#define	RM_AA_DEC_LINE(clk)					\
+	AA_EN | IM_RD | CVG_DST_FULL | CVG_X_ALPHA |		\
+	ALPHA_CVG_SEL | FORCE_BL | ZMODE_OPA |			\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_TEX_EDGE
+#define	RM_AA_TEX_EDGE(clk)					\
+	AA_EN | IM_RD | CVG_DST_CLAMP |				\
+	CVG_X_ALPHA | ALPHA_CVG_SEL | ZMODE_OPA | TEX_EDGE |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_SUB_SURF
+#define	RM_AA_SUB_SURF(clk)					\
+	AA_EN | IM_RD | CVG_DST_FULL |				\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_AA_PCL_SURF
+#define	RM_AA_PCL_SURF(clk)					\
+	AA_EN | IM_RD | CVG_DST_CLAMP |				\
+	ZMODE_OPA | G_AC_DITHER | 				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_OPA_TERR
+#define	RM_AA_OPA_TERR(clk)					\
+	AA_EN | IM_RD | CVG_DST_CLAMP |				\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_TEX_TERR
+#define	RM_AA_TEX_TERR(clk)					\
+	AA_EN | IM_RD | CVG_DST_CLAMP |				\
+	CVG_X_ALPHA | ALPHA_CVG_SEL | ZMODE_OPA | TEX_EDGE |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_AA_SUB_TERR
+#define	RM_AA_SUB_TERR(clk)					\
+	AA_EN | IM_RD | CVG_DST_FULL |				\
+	ZMODE_OPA | ALPHA_CVG_SEL |				\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_ZB_OPA_SURF
+#define	RM_ZB_OPA_SURF(clk)					\
+	Z_CMP | Z_UPD | CVG_DST_FULL | ALPHA_CVG_SEL |		\
+	ZMODE_OPA |						\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_ZB_XLU_SURF
+#define	RM_ZB_XLU_SURF(clk)					\
+	Z_CMP | IM_RD | CVG_DST_FULL | FORCE_BL | ZMODE_XLU |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_ZB_OPA_DECAL
+#define	RM_ZB_OPA_DECAL(clk)					\
+	Z_CMP | CVG_DST_FULL | ALPHA_CVG_SEL | ZMODE_DEC |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM)
+#undef RM_ZB_XLU_DECAL
+#define	RM_ZB_XLU_DECAL(clk)					\
+	Z_CMP | IM_RD | CVG_DST_FULL | FORCE_BL | ZMODE_DEC |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_ZB_CLD_SURF
+#define	RM_ZB_CLD_SURF(clk)					\
+	Z_CMP | IM_RD | CVG_DST_SAVE | FORCE_BL | ZMODE_XLU |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_ZB_OVL_SURF
+#define	RM_ZB_OVL_SURF(clk)					\
+	Z_CMP | IM_RD | CVG_DST_SAVE | FORCE_BL | ZMODE_DEC |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_ZB_PCL_SURF
+#define	RM_ZB_PCL_SURF(clk)					\
+	Z_CMP | Z_UPD | CVG_DST_FULL | ZMODE_OPA |		\
+	G_AC_DITHER | 						\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_0, G_BL_CLR_IN, G_BL_1)
+#undef RM_OPA_SURF
+#define	RM_OPA_SURF(clk)					\
+	CVG_DST_CLAMP | FORCE_BL | ZMODE_OPA |			\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_0, G_BL_CLR_IN, G_BL_1)
+#undef RM_XLU_SURF
+#define	RM_XLU_SURF(clk)					\
+	IM_RD | CVG_DST_FULL | FORCE_BL | ZMODE_OPA |		\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_TEX_EDGE
+#define	RM_TEX_EDGE(clk)					\
+	CVG_DST_CLAMP | CVG_X_ALPHA | ALPHA_CVG_SEL | FORCE_BL |\
+	ZMODE_OPA | TEX_EDGE | AA_EN |					\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_0, G_BL_CLR_IN, G_BL_1)
+#undef RM_CLD_SURF
+#define	RM_CLD_SURF(clk)					\
+	IM_RD | CVG_DST_SAVE | FORCE_BL | ZMODE_OPA |		\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA)
+#undef RM_PCL_SURF
+#define	RM_PCL_SURF(clk)					\
+	CVG_DST_FULL | FORCE_BL | ZMODE_OPA | 			\
+	G_AC_DITHER | 						\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_0, G_BL_CLR_IN, G_BL_1)
+#undef RM_ADD
+#define	RM_ADD(clk)					\
+	IM_RD | CVG_DST_SAVE | FORCE_BL | ZMODE_OPA |	\
+	GBL_c##clk(G_BL_CLR_IN, G_BL_A_FOG, G_BL_CLR_MEM, G_BL_1)
+#undef RM_NOOP
+#define	RM_NOOP(clk)	\
+	GBL_c##clk(0, 0, 0, 0)
+#undef RM_VISCVG
+#define RM_VISCVG(clk) \
+	IM_RD | FORCE_BL |     \
+	GBL_c##clk(G_BL_CLR_IN, G_BL_0, G_BL_CLR_BL, G_BL_A_MEM)
+#undef RM_OPA_CI
+#define RM_OPA_CI(clk)                    \
+	CVG_DST_CLAMP | ZMODE_OPA |          \
+	GBL_c##clk(G_BL_CLR_IN, G_BL_0, G_BL_CLR_IN, G_BL_1)
+#undef G_RM_AA_ZB_OPA_SURF
+#define	G_RM_AA_ZB_OPA_SURF	RM_AA_ZB_OPA_SURF(1)
+#undef G_RM_AA_ZB_OPA_SURF2
+#define	G_RM_AA_ZB_OPA_SURF2	RM_AA_ZB_OPA_SURF(2)
+#undef G_RM_AA_ZB_XLU_SURF
+#define	G_RM_AA_ZB_XLU_SURF	RM_AA_ZB_XLU_SURF(1)
+#undef G_RM_AA_ZB_XLU_SURF2
+#define	G_RM_AA_ZB_XLU_SURF2	RM_AA_ZB_XLU_SURF(2)
+#undef G_RM_AA_ZB_OPA_DECAL
+#define	G_RM_AA_ZB_OPA_DECAL	RM_AA_ZB_OPA_DECAL(1)
+#undef G_RM_AA_ZB_OPA_DECAL2
+#define	G_RM_AA_ZB_OPA_DECAL2	RM_AA_ZB_OPA_DECAL(2)
+#undef G_RM_AA_ZB_XLU_DECAL
+#define	G_RM_AA_ZB_XLU_DECAL	RM_AA_ZB_XLU_DECAL(1)
+#undef G_RM_AA_ZB_XLU_DECAL2
+#define	G_RM_AA_ZB_XLU_DECAL2	RM_AA_ZB_XLU_DECAL(2)
+#undef G_RM_AA_ZB_OPA_INTER
+#define	G_RM_AA_ZB_OPA_INTER	RM_AA_ZB_OPA_INTER(1)
+#undef G_RM_AA_ZB_OPA_INTER2
+#define	G_RM_AA_ZB_OPA_INTER2	RM_AA_ZB_OPA_INTER(2)
+#undef G_RM_AA_ZB_XLU_INTER
+#define	G_RM_AA_ZB_XLU_INTER	RM_AA_ZB_XLU_INTER(1)
+#undef G_RM_AA_ZB_XLU_INTER2
+#define	G_RM_AA_ZB_XLU_INTER2	RM_AA_ZB_XLU_INTER(2)
+#undef G_RM_AA_ZB_XLU_LINE
+#define	G_RM_AA_ZB_XLU_LINE	RM_AA_ZB_XLU_LINE(1)
+#undef G_RM_AA_ZB_XLU_LINE2
+#define	G_RM_AA_ZB_XLU_LINE2	RM_AA_ZB_XLU_LINE(2)
+#undef G_RM_AA_ZB_DEC_LINE
+#define	G_RM_AA_ZB_DEC_LINE	RM_AA_ZB_DEC_LINE(1)
+#undef G_RM_AA_ZB_DEC_LINE2
+#define	G_RM_AA_ZB_DEC_LINE2	RM_AA_ZB_DEC_LINE(2)
+#undef G_RM_AA_ZB_TEX_EDGE
+#define	G_RM_AA_ZB_TEX_EDGE	RM_AA_ZB_TEX_EDGE(1)
+#undef G_RM_AA_ZB_TEX_EDGE2
+#define	G_RM_AA_ZB_TEX_EDGE2	RM_AA_ZB_TEX_EDGE(2)
+#undef G_RM_AA_ZB_TEX_INTER
+#define	G_RM_AA_ZB_TEX_INTER	RM_AA_ZB_TEX_INTER(1)
+#undef G_RM_AA_ZB_TEX_INTER2
+#define	G_RM_AA_ZB_TEX_INTER2	RM_AA_ZB_TEX_INTER(2)
+#undef G_RM_AA_ZB_SUB_SURF
+#define	G_RM_AA_ZB_SUB_SURF	RM_AA_ZB_SUB_SURF(1)
+#undef G_RM_AA_ZB_SUB_SURF2
+#define	G_RM_AA_ZB_SUB_SURF2	RM_AA_ZB_SUB_SURF(2)
+#undef G_RM_AA_ZB_PCL_SURF
+#define	G_RM_AA_ZB_PCL_SURF	RM_AA_ZB_PCL_SURF(1)
+#undef G_RM_AA_ZB_PCL_SURF2
+#define	G_RM_AA_ZB_PCL_SURF2	RM_AA_ZB_PCL_SURF(2)
+#undef G_RM_AA_ZB_OPA_TERR
+#define	G_RM_AA_ZB_OPA_TERR	RM_AA_ZB_OPA_TERR(1)
+#undef G_RM_AA_ZB_OPA_TERR2
+#define	G_RM_AA_ZB_OPA_TERR2	RM_AA_ZB_OPA_TERR(2)
+#undef G_RM_AA_ZB_TEX_TERR
+#define	G_RM_AA_ZB_TEX_TERR	RM_AA_ZB_TEX_TERR(1)
+#undef G_RM_AA_ZB_TEX_TERR2
+#define	G_RM_AA_ZB_TEX_TERR2	RM_AA_ZB_TEX_TERR(2)
+#undef G_RM_AA_ZB_SUB_TERR
+#define	G_RM_AA_ZB_SUB_TERR	RM_AA_ZB_SUB_TERR(1)
+#undef G_RM_AA_ZB_SUB_TERR2
+#define	G_RM_AA_ZB_SUB_TERR2	RM_AA_ZB_SUB_TERR(2)
+#undef G_RM_RA_ZB_OPA_SURF
+#define	G_RM_RA_ZB_OPA_SURF	RM_RA_ZB_OPA_SURF(1)
+#undef G_RM_RA_ZB_OPA_SURF2
+#define	G_RM_RA_ZB_OPA_SURF2	RM_RA_ZB_OPA_SURF(2)
+#undef G_RM_RA_ZB_OPA_DECAL
+#define	G_RM_RA_ZB_OPA_DECAL	RM_RA_ZB_OPA_DECAL(1)
+#undef G_RM_RA_ZB_OPA_DECAL2
+#define	G_RM_RA_ZB_OPA_DECAL2	RM_RA_ZB_OPA_DECAL(2)
+#undef G_RM_RA_ZB_OPA_INTER
+#define	G_RM_RA_ZB_OPA_INTER	RM_RA_ZB_OPA_INTER(1)
+#undef G_RM_RA_ZB_OPA_INTER2
+#define	G_RM_RA_ZB_OPA_INTER2	RM_RA_ZB_OPA_INTER(2)
+#undef G_RM_AA_OPA_SURF
+#define	G_RM_AA_OPA_SURF	RM_AA_OPA_SURF(1)
+#undef G_RM_AA_OPA_SURF2
+#define	G_RM_AA_OPA_SURF2	RM_AA_OPA_SURF(2)
+#undef G_RM_AA_XLU_SURF
+#define	G_RM_AA_XLU_SURF	RM_AA_XLU_SURF(1)
+#undef G_RM_AA_XLU_SURF2
+#define	G_RM_AA_XLU_SURF2	RM_AA_XLU_SURF(2)
+#undef G_RM_AA_XLU_LINE
+#define	G_RM_AA_XLU_LINE	RM_AA_XLU_LINE(1)
+#undef G_RM_AA_XLU_LINE2
+#define	G_RM_AA_XLU_LINE2	RM_AA_XLU_LINE(2)
+#undef G_RM_AA_DEC_LINE
+#define	G_RM_AA_DEC_LINE	RM_AA_DEC_LINE(1)
+#undef G_RM_AA_DEC_LINE2
+#define	G_RM_AA_DEC_LINE2	RM_AA_DEC_LINE(2)
+#undef G_RM_AA_TEX_EDGE
+#define	G_RM_AA_TEX_EDGE	RM_AA_TEX_EDGE(1)
+#undef G_RM_AA_TEX_EDGE2
+#define	G_RM_AA_TEX_EDGE2	RM_AA_TEX_EDGE(2)
+#undef G_RM_AA_SUB_SURF
+#define	G_RM_AA_SUB_SURF	RM_AA_SUB_SURF(1)
+#undef G_RM_AA_SUB_SURF2
+#define	G_RM_AA_SUB_SURF2	RM_AA_SUB_SURF(2)
+#undef G_RM_AA_PCL_SURF
+#define	G_RM_AA_PCL_SURF	RM_AA_PCL_SURF(1)
+#undef G_RM_AA_PCL_SURF2
+#define	G_RM_AA_PCL_SURF2	RM_AA_PCL_SURF(2)
+#undef G_RM_AA_OPA_TERR
+#define	G_RM_AA_OPA_TERR	RM_AA_OPA_TERR(1)
+#undef G_RM_AA_OPA_TERR2
+#define	G_RM_AA_OPA_TERR2	RM_AA_OPA_TERR(2)
+#undef G_RM_AA_TEX_TERR
+#define	G_RM_AA_TEX_TERR	RM_AA_TEX_TERR(1)
+#undef G_RM_AA_TEX_TERR2
+#define	G_RM_AA_TEX_TERR2	RM_AA_TEX_TERR(2)
+#undef G_RM_AA_SUB_TERR
+#define	G_RM_AA_SUB_TERR	RM_AA_SUB_TERR(1)
+#undef G_RM_AA_SUB_TERR2
+#define	G_RM_AA_SUB_TERR2	RM_AA_SUB_TERR(2)
+#undef G_RM_RA_OPA_SURF
+#define	G_RM_RA_OPA_SURF	RM_RA_OPA_SURF(1)
+#undef G_RM_RA_OPA_SURF2
+#define	G_RM_RA_OPA_SURF2	RM_RA_OPA_SURF(2)
+#undef G_RM_ZB_OPA_SURF
+#define	G_RM_ZB_OPA_SURF	RM_ZB_OPA_SURF(1)
+#undef G_RM_ZB_OPA_SURF2
+#define	G_RM_ZB_OPA_SURF2	RM_ZB_OPA_SURF(2)
+#undef G_RM_ZB_XLU_SURF
+#define	G_RM_ZB_XLU_SURF	RM_ZB_XLU_SURF(1)
+#undef G_RM_ZB_XLU_SURF2
+#define	G_RM_ZB_XLU_SURF2	RM_ZB_XLU_SURF(2)
+#undef G_RM_ZB_OPA_DECAL
+#define	G_RM_ZB_OPA_DECAL	RM_ZB_OPA_DECAL(1)
+#undef G_RM_ZB_OPA_DECAL2
+#define	G_RM_ZB_OPA_DECAL2	RM_ZB_OPA_DECAL(2)
+#undef G_RM_ZB_XLU_DECAL
+#define	G_RM_ZB_XLU_DECAL	RM_ZB_XLU_DECAL(1)
+#undef G_RM_ZB_XLU_DECAL2
+#define	G_RM_ZB_XLU_DECAL2	RM_ZB_XLU_DECAL(2)
+#undef G_RM_ZB_CLD_SURF
+#define	G_RM_ZB_CLD_SURF	RM_ZB_CLD_SURF(1)
+#undef G_RM_ZB_CLD_SURF2
+#define	G_RM_ZB_CLD_SURF2	RM_ZB_CLD_SURF(2)
+#undef G_RM_ZB_OVL_SURF
+#define	G_RM_ZB_OVL_SURF	RM_ZB_OVL_SURF(1)
+#undef G_RM_ZB_OVL_SURF2
+#define	G_RM_ZB_OVL_SURF2	RM_ZB_OVL_SURF(2)
+#undef G_RM_ZB_PCL_SURF
+#define	G_RM_ZB_PCL_SURF	RM_ZB_PCL_SURF(1)
+#undef G_RM_ZB_PCL_SURF2
+#define	G_RM_ZB_PCL_SURF2	RM_ZB_PCL_SURF(2)
+#undef G_RM_OPA_SURF
+#define	G_RM_OPA_SURF		RM_OPA_SURF(1)
+#undef G_RM_OPA_SURF2
+#define	G_RM_OPA_SURF2		RM_OPA_SURF(2)
+#undef G_RM_XLU_SURF
+#define	G_RM_XLU_SURF		RM_XLU_SURF(1)
+#undef G_RM_XLU_SURF2
+#define	G_RM_XLU_SURF2		RM_XLU_SURF(2)
+#undef G_RM_CLD_SURF
+#define	G_RM_CLD_SURF		RM_CLD_SURF(1)
+#undef G_RM_CLD_SURF2
+#define	G_RM_CLD_SURF2		RM_CLD_SURF(2)
+#undef G_RM_TEX_EDGE
+#define	G_RM_TEX_EDGE		RM_TEX_EDGE(1)
+#undef G_RM_TEX_EDGE2
+#define	G_RM_TEX_EDGE2		RM_TEX_EDGE(2)
+#undef G_RM_PCL_SURF
+#define	G_RM_PCL_SURF		RM_PCL_SURF(1)
+#undef G_RM_PCL_SURF2
+#define	G_RM_PCL_SURF2		RM_PCL_SURF(2)
+#undef G_RM_ADD
+#define G_RM_ADD       		RM_ADD(1)
+#undef G_RM_ADD2
+#define G_RM_ADD2      		RM_ADD(2)
+#undef G_RM_NOOP
+#define G_RM_NOOP       	RM_NOOP(1)
+#undef G_RM_NOOP2
+#define G_RM_NOOP2      	RM_NOOP(2)
+#undef G_RM_VISCVG
+#define G_RM_VISCVG    		RM_VISCVG(1)
+#undef G_RM_VISCVG2
+#define G_RM_VISCVG2    	RM_VISCVG(2)
+#undef G_RM_OPA_CI
+#define G_RM_OPA_CI         RM_OPA_CI(1)
+#undef G_RM_OPA_CI2
+#define G_RM_OPA_CI2        RM_OPA_CI(2)
+#undef G_RM_FOG_SHADE_A
+#define	G_RM_FOG_SHADE_A	GBL_c1(G_BL_CLR_FOG, G_BL_A_SHADE, G_BL_CLR_IN, G_BL_1MA)
+#undef G_RM_FOG_PRIM_A
+#define	G_RM_FOG_PRIM_A		GBL_c1(G_BL_CLR_FOG, G_BL_A_FOG, G_BL_CLR_IN, G_BL_1MA)
+#undef G_RM_PASS
+#define	G_RM_PASS		GBL_c1(G_BL_CLR_IN, G_BL_0, G_BL_CLR_IN, G_BL_1)
+#undef G_CV_K0
+#define	G_CV_K0		175
+#undef G_CV_K1
+#define	G_CV_K1		-43
+#undef G_CV_K2
+#define	G_CV_K2		-89
+#undef G_CV_K3
+#define	G_CV_K3		222
+#undef G_CV_K4
+#define	G_CV_K4		114
+#undef G_CV_K5
+#define	G_CV_K5		42
+#undef G_SC_NON_INTERLACE
+#define	G_SC_NON_INTERLACE	0
+#undef G_SC_ODD_INTERLACE
+#define	G_SC_ODD_INTERLACE	3
+#undef G_SC_EVEN_INTERLACE
+#define	G_SC_EVEN_INTERLACE	2
+#undef G_DL_PUSH
+#define G_DL_PUSH		0x00
+#undef G_DL_NOPUSH
+#define G_DL_NOPUSH		0x01
+#if defined(_LANGUAGE_C) || defined(_LANGUAGE_C_PLUS_PLUS)
+#undef G_MAXZ
+#define G_MAXZ		0x03ff	/* 10 bits of integer screen-Z precision */
+#ifdef	F3DEX_GBI_2
+#undef G_MV_MMTX
+# define G_MV_MMTX	2	
+#undef G_MV_PMTX
+# define G_MV_PMTX	6
+#undef G_MV_VIEWPORT
+# define G_MV_VIEWPORT	8
+#undef G_MV_LIGHT
+# define G_MV_LIGHT	10
+#undef G_MV_POINT
+# define G_MV_POINT	12
+#undef G_MV_MATRIX
+# define G_MV_MATRIX	14		/* NOTE: this is in moveword table */
+#undef G_MVO_LOOKATX
+# define G_MVO_LOOKATX	(0*24)
+#undef G_MVO_LOOKATY
+# define G_MVO_LOOKATY	(1*24)
+#undef G_MVO_L0
+# define G_MVO_L0	(2*24)
+#undef G_MVO_L1
+# define G_MVO_L1	(3*24)
+#undef G_MVO_L2
+# define G_MVO_L2	(4*24)
+#undef G_MVO_L3
+# define G_MVO_L3	(5*24)
+#undef G_MVO_L4
+# define G_MVO_L4	(6*24)
+#undef G_MVO_L5
+# define G_MVO_L5	(7*24)
+#undef G_MVO_L6
+# define G_MVO_L6	(8*24)
+#undef G_MVO_L7
+# define G_MVO_L7	(9*24)
+#else	/* F3DEX_GBI_2 */
+#undef G_MV_VIEWPORT
+# define G_MV_VIEWPORT	0x80
+#undef G_MV_LOOKATY
+# define G_MV_LOOKATY	0x82
+#undef G_MV_LOOKATX
+# define G_MV_LOOKATX	0x84
+#undef G_MV_L0
+# define G_MV_L0	0x86
+#undef G_MV_L1
+# define G_MV_L1	0x88
+#undef G_MV_L2
+# define G_MV_L2	0x8a
+#undef G_MV_L3
+# define G_MV_L3	0x8c
+#undef G_MV_L4
+# define G_MV_L4	0x8e
+#undef G_MV_L5
+# define G_MV_L5	0x90
+#undef G_MV_L6
+# define G_MV_L6	0x92
+#undef G_MV_L7
+# define G_MV_L7	0x94
+#undef G_MV_TXTATT
+# define G_MV_TXTATT	0x96
+#undef G_MV_MATRIX_1
+# define G_MV_MATRIX_1	0x9e	/* NOTE: this is in moveword table */
+#undef G_MV_MATRIX_2
+# define G_MV_MATRIX_2	0x98
+#undef G_MV_MATRIX_3
+# define G_MV_MATRIX_3	0x9a
+#undef G_MV_MATRIX_4
+# define G_MV_MATRIX_4	0x9c
+#endif	/* F3DEX_GBI_2 */
+#undef G_MW_MATRIX
+#define G_MW_MATRIX		0x00	/* NOTE: also used by movemem */
+#undef G_MW_NUMLIGHT
+#define G_MW_NUMLIGHT		0x02
+#undef G_MW_CLIP
+#define G_MW_CLIP		0x04
+#undef G_MW_SEGMENT
+#define G_MW_SEGMENT		0x06
+#undef G_MW_FOG
+#define G_MW_FOG		0x08
+#undef G_MW_LIGHTCOL
+#define G_MW_LIGHTCOL		0x0a
+#ifdef	F3DEX_GBI_2
+#undef G_MW_FORCEMTX
+# define G_MW_FORCEMTX		0x0c
+#else	/* F3DEX_GBI_2 */
+#undef G_MW_POINTS
+# define G_MW_POINTS		0x0c
+#endif	/* F3DEX_GBI_2 */
+#undef G_MW_PERSPNORM
+#define	G_MW_PERSPNORM		0x0e
+#undef G_MWO_NUMLIGHT
+#define G_MWO_NUMLIGHT		0x00
+#undef G_MWO_CLIP_RNX
+#define G_MWO_CLIP_RNX		0x04
+#undef G_MWO_CLIP_RNY
+#define G_MWO_CLIP_RNY		0x0c
+#undef G_MWO_CLIP_RPX
+#define G_MWO_CLIP_RPX		0x14
+#undef G_MWO_CLIP_RPY
+#define G_MWO_CLIP_RPY		0x1c
+#undef G_MWO_SEGMENT_0
+#define G_MWO_SEGMENT_0		0x00
+#undef G_MWO_SEGMENT_1
+#define G_MWO_SEGMENT_1		0x01
+#undef G_MWO_SEGMENT_2
+#define G_MWO_SEGMENT_2		0x02
+#undef G_MWO_SEGMENT_3
+#define G_MWO_SEGMENT_3		0x03
+#undef G_MWO_SEGMENT_4
+#define G_MWO_SEGMENT_4		0x04
+#undef G_MWO_SEGMENT_5
+#define G_MWO_SEGMENT_5		0x05
+#undef G_MWO_SEGMENT_6
+#define G_MWO_SEGMENT_6		0x06
+#undef G_MWO_SEGMENT_7
+#define G_MWO_SEGMENT_7		0x07
+#undef G_MWO_SEGMENT_8
+#define G_MWO_SEGMENT_8		0x08
+#undef G_MWO_SEGMENT_9
+#define G_MWO_SEGMENT_9		0x09
+#undef G_MWO_SEGMENT_A
+#define G_MWO_SEGMENT_A		0x0a
+#undef G_MWO_SEGMENT_B
+#define G_MWO_SEGMENT_B		0x0b
+#undef G_MWO_SEGMENT_C
+#define G_MWO_SEGMENT_C		0x0c
+#undef G_MWO_SEGMENT_D
+#define G_MWO_SEGMENT_D		0x0d
+#undef G_MWO_SEGMENT_E
+#define G_MWO_SEGMENT_E		0x0e
+#undef G_MWO_SEGMENT_F
+#define G_MWO_SEGMENT_F		0x0f
+#undef G_MWO_FOG
+#define G_MWO_FOG		0x00
+#undef G_MWO_aLIGHT_1
+#define G_MWO_aLIGHT_1		0x00
+#undef G_MWO_bLIGHT_1
+#define G_MWO_bLIGHT_1		0x04
+#ifdef	F3DEX_GBI_2
+#undef G_MWO_aLIGHT_2
+#define G_MWO_aLIGHT_2		0x18
+#undef G_MWO_bLIGHT_2
+#define G_MWO_bLIGHT_2		0x1c
+#undef G_MWO_aLIGHT_3
+#define G_MWO_aLIGHT_3		0x30
+#undef G_MWO_bLIGHT_3
+#define G_MWO_bLIGHT_3		0x34
+#undef G_MWO_aLIGHT_4
+#define G_MWO_aLIGHT_4		0x48
+#undef G_MWO_bLIGHT_4
+#define G_MWO_bLIGHT_4		0x4c
+#undef G_MWO_aLIGHT_5
+#define G_MWO_aLIGHT_5		0x60
+#undef G_MWO_bLIGHT_5
+#define G_MWO_bLIGHT_5		0x64
+#undef G_MWO_aLIGHT_6
+#define G_MWO_aLIGHT_6		0x78
+#undef G_MWO_bLIGHT_6
+#define G_MWO_bLIGHT_6		0x7c
+#undef G_MWO_aLIGHT_7
+#define G_MWO_aLIGHT_7		0x90
+#undef G_MWO_bLIGHT_7
+#define G_MWO_bLIGHT_7		0x94
+#undef G_MWO_aLIGHT_8
+#define G_MWO_aLIGHT_8		0xa8
+#undef G_MWO_bLIGHT_8
+#define G_MWO_bLIGHT_8		0xac
+#else
+#undef G_MWO_aLIGHT_2
+#define G_MWO_aLIGHT_2		0x20
+#undef G_MWO_bLIGHT_2
+#define G_MWO_bLIGHT_2		0x24
+#undef G_MWO_aLIGHT_3
+#define G_MWO_aLIGHT_3		0x40
+#undef G_MWO_bLIGHT_3
+#define G_MWO_bLIGHT_3		0x44
+#undef G_MWO_aLIGHT_4
+#define G_MWO_aLIGHT_4		0x60
+#undef G_MWO_bLIGHT_4
+#define G_MWO_bLIGHT_4		0x64
+#undef G_MWO_aLIGHT_5
+#define G_MWO_aLIGHT_5		0x80
+#undef G_MWO_bLIGHT_5
+#define G_MWO_bLIGHT_5		0x84
+#undef G_MWO_aLIGHT_6
+#define G_MWO_aLIGHT_6		0xa0
+#undef G_MWO_bLIGHT_6
+#define G_MWO_bLIGHT_6		0xa4
+#undef G_MWO_aLIGHT_7
+#define G_MWO_aLIGHT_7		0xc0
+#undef G_MWO_bLIGHT_7
+#define G_MWO_bLIGHT_7		0xc4
+#undef G_MWO_aLIGHT_8
+#define G_MWO_aLIGHT_8		0xe0
+#undef G_MWO_bLIGHT_8
+#define G_MWO_bLIGHT_8		0xe4
+#endif
+#undef G_MWO_MATRIX_XX_XY_I
+#define G_MWO_MATRIX_XX_XY_I	0x00
+#undef G_MWO_MATRIX_XZ_XW_I
+#define G_MWO_MATRIX_XZ_XW_I	0x04
+#undef G_MWO_MATRIX_YX_YY_I
+#define G_MWO_MATRIX_YX_YY_I	0x08
+#undef G_MWO_MATRIX_YZ_YW_I
+#define G_MWO_MATRIX_YZ_YW_I	0x0c
+#undef G_MWO_MATRIX_ZX_ZY_I
+#define G_MWO_MATRIX_ZX_ZY_I	0x10
+#undef G_MWO_MATRIX_ZZ_ZW_I
+#define G_MWO_MATRIX_ZZ_ZW_I	0x14
+#undef G_MWO_MATRIX_WX_WY_I
+#define G_MWO_MATRIX_WX_WY_I	0x18
+#undef G_MWO_MATRIX_WZ_WW_I
+#define G_MWO_MATRIX_WZ_WW_I	0x1c
+#undef G_MWO_MATRIX_XX_XY_F
+#define G_MWO_MATRIX_XX_XY_F	0x20
+#undef G_MWO_MATRIX_XZ_XW_F
+#define G_MWO_MATRIX_XZ_XW_F	0x24
+#undef G_MWO_MATRIX_YX_YY_F
+#define G_MWO_MATRIX_YX_YY_F	0x28
+#undef G_MWO_MATRIX_YZ_YW_F
+#define G_MWO_MATRIX_YZ_YW_F	0x2c
+#undef G_MWO_MATRIX_ZX_ZY_F
+#define G_MWO_MATRIX_ZX_ZY_F	0x30
+#undef G_MWO_MATRIX_ZZ_ZW_F
+#define G_MWO_MATRIX_ZZ_ZW_F	0x34
+#undef G_MWO_MATRIX_WX_WY_F
+#define G_MWO_MATRIX_WX_WY_F	0x38
+#undef G_MWO_MATRIX_WZ_WW_F
+#define G_MWO_MATRIX_WZ_WW_F	0x3c
+#undef G_MWO_POINT_RGBA
+#define G_MWO_POINT_RGBA	0x10
+#undef G_MWO_POINT_ST
+#define G_MWO_POINT_ST		0x14
+#undef G_MWO_POINT_XYSCREEN
+#define G_MWO_POINT_XYSCREEN	0x18
+#undef G_MWO_POINT_ZSCREEN
+#define G_MWO_POINT_ZSCREEN	0x1c
+#undef gdSPDefLights0
+#define gdSPDefLights0(ar,ag,ab)					\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ { 0, 0, 0},0,{ 0, 0, 0},0,{ 0, 0, 0},0}}} }
+#undef gdSPDefLights1
+#define gdSPDefLights1(ar,ag,ab,r1,g1,b1,x1,y1,z1)			\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}}} }
+#undef gdSPDefLights2
+#define gdSPDefLights2(ar,ag,ab,r1,g1,b1,x1,y1,z1,r2,g2,b2,x2,y2,z2)	\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}},	\
+			{{ {r2,g2,b2},0,{r2,g2,b2},0,{x2,y2,z2},0}}} }
+#undef gdSPDefLights3
+#define gdSPDefLights3(ar,ag,ab,r1,g1,b1,x1,y1,z1,r2,g2,b2,x2,y2,z2,r3,g3,b3,x3,y3,z3)									\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}},	\
+			{{ {r2,g2,b2},0,{r2,g2,b2},0,{x2,y2,z2},0}},	\
+			{{ {r3,g3,b3},0,{r3,g3,b3},0,{x3,y3,z3},0}}} }
+#undef gdSPDefLights4
+#define gdSPDefLights4(ar,ag,ab,r1,g1,b1,x1,y1,z1,r2,g2,b2,x2,y2,z2,r3,g3,b3,x3,y3,z3,r4,g4,b4,x4,y4,z4)						\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}},	\
+			{{ {r2,g2,b2},0,{r2,g2,b2},0,{x2,y2,z2},0}},	\
+			{{ {r3,g3,b3},0,{r3,g3,b3},0,{x3,y3,z3},0}},	\
+			{{ {r4,g4,b4},0,{r4,g4,b4},0,{x4,y4,z4},0}}} }
+#undef gdSPDefLights5
+#define gdSPDefLights5(ar,ag,ab,r1,g1,b1,x1,y1,z1,r2,g2,b2,x2,y2,z2,r3,g3,b3,x3,y3,z3,r4,g4,b4,x4,y4,z4,r5,g5,b5,x5,y5,z5)				\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}},	\
+			{{ {r2,g2,b2},0,{r2,g2,b2},0,{x2,y2,z2},0}},	\
+			{{ {r3,g3,b3},0,{r3,g3,b3},0,{x3,y3,z3},0}},	\
+			{{ {r4,g4,b4},0,{r4,g4,b4},0,{x4,y4,z4},0}},	\
+			{{ {r5,g5,b5},0,{r5,g5,b5},0,{x5,y5,z5},0}}} }
+#undef gdSPDefLights6
+#define gdSPDefLights6(ar,ag,ab,r1,g1,b1,x1,y1,z1,r2,g2,b2,x2,y2,z2,r3,g3,b3,x3,y3,z3,r4,g4,b4,x4,y4,z4,r5,g5,b5,x5,y5,z5,r6,g6,b6,x6,y6,z6)		\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}},	\
+			{{ {r2,g2,b2},0,{r2,g2,b2},0,{x2,y2,z2},0}},	\
+			{{ {r3,g3,b3},0,{r3,g3,b3},0,{x3,y3,z3},0}},	\
+			{{ {r4,g4,b4},0,{r4,g4,b4},0,{x4,y4,z4},0}},	\
+			{{ {r5,g5,b5},0,{r5,g5,b5},0,{x5,y5,z5},0}},	\
+			{{ {r6,g6,b6},0,{r6,g6,b6},0,{x6,y6,z6},0}}} }
+#undef gdSPDefLights7
+#define gdSPDefLights7(ar,ag,ab,r1,g1,b1,x1,y1,z1,r2,g2,b2,x2,y2,z2,r3,g3,b3,x3,y3,z3,r4,g4,b4,x4,y4,z4,r5,g5,b5,x5,y5,z5,r6,g6,b6,x6,y6,z6,r7,g7,b7,x7,y7,z7)	\
+		{ 	{{ {ar,ag,ab},0,{ar,ag,ab},0}},			\
+		       {{{ {r1,g1,b1},0,{r1,g1,b1},0,{x1,y1,z1},0}},	\
+			{{ {r2,g2,b2},0,{r2,g2,b2},0,{x2,y2,z2},0}},	\
+			{{ {r3,g3,b3},0,{r3,g3,b3},0,{x3,y3,z3},0}},	\
+			{{ {r4,g4,b4},0,{r4,g4,b4},0,{x4,y4,z4},0}},	\
+			{{ {r5,g5,b5},0,{r5,g5,b5},0,{x5,y5,z5},0}},	\
+			{{ {r6,g6,b6},0,{r6,g6,b6},0,{x6,y6,z6},0}},	\
+			{{ {r7,g7,b7},0,{r7,g7,b7},0,{x7,y7,z7},0}}} }
+#undef gdSPDefLookAt
+#define gdSPDefLookAt(rightx,righty,rightz,upx,upy,upz)			    \
+		{	{{ {{0,0,0},0,{0,0,0},0,{rightx,righty,rightz},0}}, \
+			{ {{0,0x80,0},0,{0,0x80,0},0,{upx,upy,upz},0}}}   }
+#undef MakeTexRect
+#define	MakeTexRect(xh,yh,flip,tile,xl,yl,s,t,dsdx,dtdy)		\
+	G_TEXRECT, xh, yh, 0, flip, 0, tile, xl, yl, s, t, dsdx, dtdy
+#undef gDma0p
+#define	gDma0p(pkt, c, s, l)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL((c), 24, 8) | _SHIFTL((l), 0, 24);	\
+	_g->words.w1 = (unsigned int)(s);				\
+}
+#undef gsDma0p
+#define	gsDma0p(c, s, l)						\
+{{									\
+	_SHIFTL((c), 24, 8) | _SHIFTL((l), 0, 24), (unsigned int)(s)	\
+}}
+#undef gDma1p
+#define	gDma1p(pkt, c, s, l, p)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL((c), 24, 8) | _SHIFTL((p), 16, 8) |	\
+			_SHIFTL((l), 0, 16));				\
+	_g->words.w1 = (unsigned int)(s);				\
+}
+#undef gsDma1p
+#define	gsDma1p(c, s, l, p)						\
+{{									\
+	(_SHIFTL((c), 24, 8) | _SHIFTL((p), 16, 8) | 			\
+	 _SHIFTL((l), 0, 16)), 						\
+        (unsigned int)(s)						\
+}}
+#undef gDma2p
+#define	gDma2p(pkt, c, adrs, len, idx, ofs)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = (_SHIFTL((c),24,8)|_SHIFTL(((len)-1)/8,19,5)|	\
+			_SHIFTL((ofs)/8,8,8)|_SHIFTL((idx),0,8));	\
+	_g->words.w1 = (unsigned int)(adrs);				\
+}
+#undef gsDma2p
+#define	gsDma2p(c, adrs, len, idx, ofs)					\
+{{									\
+	(_SHIFTL((c),24,8)|_SHIFTL(((len)-1)/8,19,5)|			\
+	 _SHIFTL((ofs)/8,8,8)|_SHIFTL((idx),0,8)),			\
+        (unsigned int)(adrs)						\
+}}
+#undef gSPNoOp
+#define	gSPNoOp(pkt)		gDma0p(pkt, G_SPNOOP, 0, 0)
+#undef gsSPNoOp
+#define	gsSPNoOp()		gsDma0p(G_SPNOOP, 0, 0)
+#ifdef	F3DEX_GBI_2
+#undef gSPMatrix
+# define	gSPMatrix(pkt, m, p)	\
+		gDma2p((pkt),G_MTX,(m),sizeof(Mtx),(p)^G_MTX_PUSH,0)
+#undef gsSPMatrix
+# define	gsSPMatrix(m, p)	\
+		gsDma2p(     G_MTX,(m),sizeof(Mtx),(p)^G_MTX_PUSH,0)
+#else	/* F3DEX_GBI_2 */
+#undef gSPMatrix
+# define	gSPMatrix(pkt, m, p)	gDma1p(pkt, G_MTX, m, sizeof(Mtx), p)
+#undef gsSPMatrix
+# define	gsSPMatrix(m, p)	gsDma1p(G_MTX, m, sizeof(Mtx), p)
+#endif	/* F3DEX_GBI_2 */
+#if	defined(F3DEX_GBI_2)
+#undef gSPVertex
+# define	gSPVertex(pkt, v, n, v0)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 =							\
+	  _SHIFTL(G_VTX,24,8)|_SHIFTL((n),12,8)|_SHIFTL((v0)+(n),1,7);	\
+	_g->words.w1 = (unsigned int)(v);				\
+}
+#undef gsSPVertex
+# define	gsSPVertex(v, n, v0)					\
+{{									\
+	(_SHIFTL(G_VTX,24,8)|_SHIFTL((n),12,8)|_SHIFTL((v0)+(n),1,7)),	\
+        (unsigned int)(v)						\
+}}
+#elif	(defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef gSPVertex
+# define	gSPVertex(pkt, v, n, v0) \
+                gDma1p((pkt),G_VTX,(v),((n)<<10)|(sizeof(Vtx)*(n)-1),(v0)*2)
+#undef gsSPVertex
+# define	gsSPVertex(v, n, v0) \
+                gsDma1p(G_VTX,(v),((n)<<10)|(sizeof(Vtx)*(n)-1),(v0)*2)
+#else
+#undef gSPVertex
+# define	gSPVertex(pkt, v, n, v0) \
+                gDma1p(pkt, G_VTX, v, sizeof(Vtx)*(n),((n)-1)<<4|(v0))
+#undef gsSPVertex
+# define	gsSPVertex(v, n, v0) \
+                gsDma1p(G_VTX, v, sizeof(Vtx)*(n), ((n)-1)<<4|(v0))
+#endif
+#ifdef	F3DEX_GBI_2
+#undef gSPViewport
+# define gSPViewport(pkt, v)	\
+		gDma2p((pkt), G_MOVEMEM, (v), sizeof(Vp), G_MV_VIEWPORT, 0)
+#undef gsSPViewport
+# define gsSPViewport(v)	\
+		gsDma2p(      G_MOVEMEM, (v), sizeof(Vp), G_MV_VIEWPORT, 0)
+#else	/* F3DEX_GBI_2 */
+#undef gSPViewport
+# define gSPViewport(pkt,v)	\
+		gDma1p((pkt), G_MOVEMEM, (v), sizeof(Vp), G_MV_VIEWPORT)
+#undef gsSPViewport
+# define gsSPViewport(v)	\
+		gsDma1p(      G_MOVEMEM, (v), sizeof(Vp), G_MV_VIEWPORT)
+#endif	/* F3DEX_GBI_2 */
+#undef gSPDisplayList
+#define	gSPDisplayList(pkt,dl)	gDma1p(pkt,G_DL,dl,0,G_DL_PUSH)
+#undef gsSPDisplayList
+#define	gsSPDisplayList(   dl)	gsDma1p(   G_DL,dl,0,G_DL_PUSH)
+#undef gSPBranchList
+#define	gSPBranchList(pkt,dl)	gDma1p(pkt,G_DL,dl,0,G_DL_NOPUSH)
+#undef gsSPBranchList
+#define	gsSPBranchList(   dl)	gsDma1p(   G_DL,dl,0,G_DL_NOPUSH)
+#undef gSPSprite2DBase
+#define	gSPSprite2DBase(pkt, s)	gDma1p(pkt, G_SPRITE2D_BASE, s, sizeof(uSprite), 0)
+#undef gsSPSprite2DBase
+#define	gsSPSprite2DBase(s)	gsDma1p(G_SPRITE2D_BASE, s, sizeof(uSprite), 0)
+#undef gImmp0
+#define	gImmp0(pkt, c)							\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL((c), 24, 8);				\
+}
+#undef gsImmp0
+#define	gsImmp0(c)							\
+{{									\
+	_SHIFTL((c), 24, 8)						\
+}}
+#undef gImmp1
+#define	gImmp1(pkt, c, p0)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL((c), 24, 8);				\
+	_g->words.w1 = (unsigned int)(p0);				\
+}
+#undef gsImmp1
+#define	gsImmp1(c, p0)							\
+{{									\
+	_SHIFTL((c), 24, 8), (unsigned int)(p0)				\
+}}
+#undef gImmp2
+#define	gImmp2(pkt, c, p0, p1)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL((c), 24, 8);				\
+	_g->words.w1 = _SHIFTL((p0), 16, 16) | _SHIFTL((p1), 8, 8);	\
+}
+#undef gsImmp2
+#define	gsImmp2(c, p0, p1)						\
+{{									\
+	_SHIFTL((c), 24, 8),  _SHIFTL((p0), 16, 16) | _SHIFTL((p1), 8, 8)\
+}}
+#undef gImmp3
+#define	gImmp3(pkt, c, p0, p1, p2)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL((c), 24, 8);				\
+	_g->words.w1 = (_SHIFTL((p0), 16, 16) | _SHIFTL((p1), 8, 8) |	\
+			_SHIFTL((p2), 0, 8));				\
+}
+#undef gsImmp3
+#define	gsImmp3(c, p0, p1, p2)						\
+{{									\
+	_SHIFTL((c), 24, 8), (_SHIFTL((p0), 16, 16) | 			\
+			      _SHIFTL((p1), 8, 8) | _SHIFTL((p2), 0, 8))\
+}}
+#undef gImmp21
+#define	gImmp21(pkt, c, p0, p1, dat)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL((c), 24, 8)  | _SHIFTL((p0), 8, 16) |	\
+			_SHIFTL((p1), 0, 8));				\
+	_g->words.w1 = (unsigned int) (dat);				\
+}
+#undef gsImmp21
+#define	gsImmp21(c, p0, p1, dat)					\
+{{									\
+	_SHIFTL((c), 24, 8) | _SHIFTL((p0), 8, 16) | _SHIFTL((p1), 0, 8),\
+        (unsigned int) (dat)						\
+}}
+#ifdef	F3DEX_GBI_2
+#undef gMoveWd
+#define gMoveWd(pkt, index, offset, data)				\
+	gDma1p((pkt), G_MOVEWORD, data, offset, index)
+#undef gsMoveWd
+#define gsMoveWd(    index, offset, data)				\
+	gsDma1p(      G_MOVEWORD, data, offset, index)
+#else	/* F3DEX_GBI_2 */
+#undef gMoveWd
+#define gMoveWd(pkt, index, offset, data)				\
+	gImmp21((pkt), G_MOVEWORD, offset, index, data)
+#undef gsMoveWd
+#define gsMoveWd(    index, offset, data)				\
+	gsImmp21(      G_MOVEWORD, offset, index, data)
+#endif	/* F3DEX_GBI_2 */
+#undef gSPSprite2DScaleFlip
+#define gSPSprite2DScaleFlip(pkt, sx, sy, fx, fy)                       \
+{                                                                       \
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_SPRITE2D_SCALEFLIP, 24, 8) |          \
+			_SHIFTL((fx), 8, 8) |                           \
+			_SHIFTL((fy), 0, 8));	                        \
+	_g->words.w1 = (_SHIFTL((sx), 16, 16) |                         \
+			_SHIFTL((sy),  0, 16));                         \
+}
+#undef gsSPSprite2DScaleFlip
+#define gsSPSprite2DScaleFlip(sx, sy, fx, fy)                           \
+{{                                                                       \
+          (_SHIFTL(G_SPRITE2D_SCALEFLIP, 24, 8) |                       \
+	   _SHIFTL((fx), 8, 8) |                                        \
+	   _SHIFTL((fy), 0, 8)),	                                \
+	  (_SHIFTL((sx), 16, 16) |                                      \
+	   _SHIFTL((sy),  0, 16))                                       \
+}}
+#undef gSPSprite2DDraw
+#define gSPSprite2DDraw(pkt, px, py)                                    \
+{                                                                       \
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_SPRITE2D_DRAW, 24, 8));               \
+	_g->words.w1 = (_SHIFTL((px), 16, 16) |                         \
+			_SHIFTL((py),  0, 16));                         \
+}
+#undef gsSPSprite2DDraw
+#define gsSPSprite2DDraw(px, py)                                        \
+{{                                                                       \
+          (_SHIFTL(G_SPRITE2D_DRAW, 24, 8)),                            \
+	  (_SHIFTL((px), 16, 16) |                                      \
+	   _SHIFTL((py),  0, 16))                                       \
+}}
+#if	(defined(F3DLP_GBI)||defined(F3DEX_GBI))
+#undef __gsSP1Triangle_w1
+#  define __gsSP1Triangle_w1(v0, v1, v2)			\
+     (_SHIFTL((v0)*2,16,8)|_SHIFTL((v1)*2,8,8)|_SHIFTL((v2)*2,0,8))
+#undef __gsSP1Triangle_w1f
+#  define __gsSP1Triangle_w1f(v0, v1, v2, flag)			\
+     (((flag) == 0) ? __gsSP1Triangle_w1(v0, v1, v2):		\
+      ((flag) == 1) ? __gsSP1Triangle_w1(v1, v2, v0):		\
+	              __gsSP1Triangle_w1(v2, v0, v1))
+#undef __gsSPLine3D_w1
+#  define __gsSPLine3D_w1(v0, v1, wd)				\
+     (_SHIFTL((v0)*2,16,8)|_SHIFT((v1)*2,8,8)|_SHIFT((wd),0,8))
+#undef __gsSPLine3D_w1f
+#  define __gsSPLine3D_w1f(v0, v1, wd, flag)			\
+     (((flag) == 0) ? __gsSPLine3D_w1(v0, v1, wd):		\
+	              __gsSPLine3D_w1(v1, v0, wd))
+#undef __gsSP1Quadrangle_w1f
+#  define __gsSP1Quadrangle_w1f(v0, v1, v2, v3, flag)	\
+  (((flag) == 0) ? __gsSP1Triangle_w1(v0, v1, v2):      \
+   ((flag) == 1) ? __gsSP1Triangle_w1(v1, v2, v3):      \
+   ((flag) == 2) ? __gsSP1Triangle_w1(v2, v3, v0):      \
+                   __gsSP1Triangle_w1(v3, v0, v1))
+#undef __gsSP1Quadrangle_w2f
+#  define __gsSP1Quadrangle_w2f(v0, v1, v2, v3, flag)	\
+  (((flag) == 0) ? __gsSP1Triangle_w1(v0, v2, v3):      \
+   ((flag) == 1) ? __gsSP1Triangle_w1(v1, v3, v0):      \
+   ((flag) == 2) ? __gsSP1Triangle_w1(v2, v0, v1):      \
+                   __gsSP1Triangle_w1(v3, v1, v2))
+#else
+#undef __gsSP1Triangle_w1f
+#  define __gsSP1Triangle_w1f(v0, v1, v2, flag)			\
+     (_SHIFTL((flag), 24,8)|_SHIFTL((v0)*10,16,8)|		\
+      _SHIFTL((v1)*10, 8,8)|_SHIFTL((v2)*10, 0,8))
+#undef __gsSPLine3D_w1f
+#  define __gsSPLine3D_w1f(v0, v1, wd, flag)			\
+     (_SHIFTL((flag), 24,8)|_SHIFTL((v0)*10,16,8)| 		\
+      _SHIFTL((v1)*10, 8,8)|_SHIFTL((wd),    0,8))
+#endif
+#ifdef	F3DEX_GBI_2
+#undef gSP1Triangle
+#define gSP1Triangle(pkt, v0, v1, v2, flag)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_TRI1, 24, 8)|				\
+			__gsSP1Triangle_w1f(v0, v1, v2, flag);		\
+	_g->words.w1 = 0;						\
+}
+#undef gsSP1Triangle
+#define gsSP1Triangle(v0, v1, v2, flag)					\
+{{									\
+	_SHIFTL(G_TRI1, 24, 8)|__gsSP1Triangle_w1f(v0, v1, v2, flag),	\
+	0								\
+}}
+#undef gSPLine3D
+#define gSPLine3D(pkt, v0, v1, flag)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_LINE3D, 24, 8)|			\
+			__gsSPLine3D_w1f(v0, v1, 0, flag);		\
+	_g->words.w1 = 0;						\
+}
+#undef gsSPLine3D
+#define gsSPLine3D(v0, v1, flag)					\
+{{									\
+	_SHIFTL(G_LINE3D, 24, 8)|__gsSPLine3D_w1f(v0, v1, 0, flag),	\
+	0								\
+}}
+#undef gSPLineW3D
+#define gSPLineW3D(pkt, v0, v1, wd, flag)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_LINE3D, 24, 8)|			\
+			__gsSPLine3D_w1f(v0, v1, wd, flag);		\
+	_g->words.w1 = 0;						\
+}
+#undef gsSPLineW3D
+#define gsSPLineW3D(v0, v1, wd, flag)					\
+{{									\
+	_SHIFTL(G_LINE3D, 24, 8)|__gsSPLine3D_w1f(v0, v1, wd, flag),	\
+	0								\
+}}
+#undef gSP1Quadrangle
+#define gSP1Quadrangle(pkt, v0, v1, v2, v3, flag)                       \
+{                                                                       \
+        Gfx *_g = (Gfx *)(pkt);                                         \
+                                                                        \
+        _g->words.w0 = (_SHIFTL(G_QUAD, 24, 8)|	                        \
+                        __gsSP1Quadrangle_w1f(v0, v1, v2, v3, flag));   \
+        _g->words.w1 =  __gsSP1Quadrangle_w2f(v0, v1, v2, v3, flag);    \
+}
+#undef gsSP1Quadrangle
+#define gsSP1Quadrangle(v0, v1, v2, v3, flag)                           \
+{{                                                                       \
+        (_SHIFTL(G_QUAD, 24, 8)|                                        \
+         __gsSP1Quadrangle_w1f(v0, v1, v2, v3, flag)),                  \
+         __gsSP1Quadrangle_w2f(v0, v1, v2, v3, flag)                    \
+}}
+#else	/* F3DEX_GBI_2 */
+#undef gSP1Triangle
+#define gSP1Triangle(pkt, v0, v1, v2, flag)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_TRI1, 24, 8);				\
+	_g->words.w1 = __gsSP1Triangle_w1f(v0, v1, v2, flag);		\
+}
+#undef gsSP1Triangle
+#define gsSP1Triangle(v0, v1, v2, flag)					\
+{{									\
+	_SHIFTL(G_TRI1, 24, 8),						\
+	__gsSP1Triangle_w1f(v0, v1, v2, flag)				\
+}}
+#undef gSPLine3D
+#define gSPLine3D(pkt, v0, v1, flag)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_LINE3D, 24, 8);			\
+	_g->words.w1 = __gsSPLine3D_w1f(v0, v1, 0, flag);		\
+}
+#undef gsSPLine3D
+#define gsSPLine3D(v0, v1, flag)					\
+{{									\
+	_SHIFTL(G_LINE3D, 24, 8),					\
+	__gsSPLine3D_w1f(v0, v1, 0, flag)				\
+}}
+#undef gSPLineW3D
+#define gSPLineW3D(pkt, v0, v1, wd, flag)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_LINE3D, 24, 8);			\
+	_g->words.w1 = __gsSPLine3D_w1f(v0, v1, wd, flag);		\
+}
+#undef gsSPLineW3D
+#define gsSPLineW3D(v0, v1, wd, flag)					\
+{{									\
+	_SHIFTL(G_LINE3D, 24, 8),					\
+	__gsSPLine3D_w1f(v0, v1, wd, flag)				\
+}}
+#undef gSP1Quadrangle
+#define gSP1Quadrangle(pkt, v0, v1, v2, v3, flag)                       \
+{                                                                       \
+        Gfx *_g = (Gfx *)(pkt);                                         \
+                                                                        \
+        _g->words.w0 = (_SHIFTL(G_TRI2, 24, 8)|	                        \
+                        __gsSP1Quadrangle_w1f(v0, v1, v2, v3, flag));   \
+        _g->words.w1 =  __gsSP1Quadrangle_w2f(v0, v1, v2, v3, flag);    \
+}
+#undef gsSP1Quadrangle
+#define gsSP1Quadrangle(v0, v1, v2, v3, flag)                           \
+{{                                                                       \
+        (_SHIFTL(G_TRI2, 24, 8)|                                        \
+         __gsSP1Quadrangle_w1f(v0, v1, v2, v3, flag)),                  \
+         __gsSP1Quadrangle_w2f(v0, v1, v2, v3, flag)                    \
+}}
+#endif	/* F3DEX_GBI_2 */
+#if	(defined(F3DLP_GBI)||defined(F3DEX_GBI))
+#undef gSP2Triangles
+#define gSP2Triangles(pkt, v00, v01, v02, flag0, v10, v11, v12, flag1)	\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_TRI2, 24, 8)|				\
+			__gsSP1Triangle_w1f(v00, v01, v02, flag0));	\
+        _g->words.w1 =  __gsSP1Triangle_w1f(v10, v11, v12, flag1); 	\
+}
+#undef gsSP2Triangles
+#define gsSP2Triangles(v00, v01, v02, flag0, v10, v11, v12, flag1)	\
+{{									\
+	(_SHIFTL(G_TRI2, 24, 8)|					\
+	 __gsSP1Triangle_w1f(v00, v01, v02, flag0)),			\
+	 __gsSP1Triangle_w1f(v10, v11, v12, flag1)			\
+}}
+#endif	/* F3DEX_GBI/F3DLP_GBI */
+#if	(defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef gSPCullDisplayList
+#define gSPCullDisplayList(pkt,vstart,vend)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_CULLDL, 24, 8) | 			\
+			_SHIFTL((vstart)*2, 0, 16);			\
+	_g->words.w1 = _SHIFTL((vend)*2, 0, 16);			\
+}
+#undef gsSPCullDisplayList
+#define gsSPCullDisplayList(vstart,vend)				\
+{{									\
+	_SHIFTL(G_CULLDL, 24, 8) | _SHIFTL((vstart)*2, 0, 16),		\
+	_SHIFTL((vend)*2, 0, 16)					\
+}}
+#else
+#undef gSPCullDisplayList
+#define gSPCullDisplayList(pkt,vstart,vend)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_CULLDL, 24, 8) |			\
+                       ((0x0f & (vstart))*40);				\
+	_g->words.w1 = (unsigned int)((0x0f & ((vend)+1))*40);		\
+}
+#undef gsSPCullDisplayList
+#define gsSPCullDisplayList(vstart,vend)				\
+{{									\
+	_SHIFTL(G_CULLDL, 24, 8) | ((0x0f & (vstart))*40), 		\
+	((0x0f & ((vend)+1))*40)					\
+}}
+#endif
+#undef gSPSegment
+#define gSPSegment(pkt, segment, base)					\
+	gMoveWd(pkt, G_MW_SEGMENT, (segment)*4, base)
+#undef gsSPSegment
+#define gsSPSegment(segment, base)					\
+	gsMoveWd(    G_MW_SEGMENT, (segment)*4, base)
+#undef FR_NEG_FRUSTRATIO_1
+#define FR_NEG_FRUSTRATIO_1	0x00000001
+#undef FR_POS_FRUSTRATIO_1
+#define FR_POS_FRUSTRATIO_1	0x0000ffff
+#undef FR_NEG_FRUSTRATIO_2
+#define FR_NEG_FRUSTRATIO_2	0x00000002
+#undef FR_POS_FRUSTRATIO_2
+#define FR_POS_FRUSTRATIO_2	0x0000fffe
+#undef FR_NEG_FRUSTRATIO_3
+#define FR_NEG_FRUSTRATIO_3	0x00000003
+#undef FR_POS_FRUSTRATIO_3
+#define FR_POS_FRUSTRATIO_3	0x0000fffd
+#undef FR_NEG_FRUSTRATIO_4
+#define FR_NEG_FRUSTRATIO_4	0x00000004
+#undef FR_POS_FRUSTRATIO_4
+#define FR_POS_FRUSTRATIO_4	0x0000fffc
+#undef FR_NEG_FRUSTRATIO_5
+#define FR_NEG_FRUSTRATIO_5	0x00000005
+#undef FR_POS_FRUSTRATIO_5
+#define FR_POS_FRUSTRATIO_5	0x0000fffb
+#undef FR_NEG_FRUSTRATIO_6
+#define FR_NEG_FRUSTRATIO_6	0x00000006
+#undef FR_POS_FRUSTRATIO_6
+#define FR_POS_FRUSTRATIO_6	0x0000fffa
+#undef gSPClipRatio
+#define gSPClipRatio(pkt, r)						\
+{									\
+	gMoveWd(pkt, G_MW_CLIP, G_MWO_CLIP_RNX, FR_NEG_##r);		\
+	gMoveWd(pkt, G_MW_CLIP, G_MWO_CLIP_RNY, FR_NEG_##r);		\
+	gMoveWd(pkt, G_MW_CLIP, G_MWO_CLIP_RPX, FR_POS_##r);		\
+	gMoveWd(pkt, G_MW_CLIP, G_MWO_CLIP_RPY, FR_POS_##r);		\
+}
+#undef gsSPClipRatio
+#define gsSPClipRatio(r)						\
+	gsMoveWd(G_MW_CLIP, G_MWO_CLIP_RNX, FR_NEG_##r),		\
+	gsMoveWd(G_MW_CLIP, G_MWO_CLIP_RNY, FR_NEG_##r),		\
+	gsMoveWd(G_MW_CLIP, G_MWO_CLIP_RPX, FR_POS_##r),		\
+	gsMoveWd(G_MW_CLIP, G_MWO_CLIP_RPY, FR_POS_##r)
+#ifdef	F3DEX_GBI_2
+#undef gSPInsertMatrix
+#define gSPInsertMatrix(pkt, where, num)				\
+	ERROR!! gSPInsertMatrix is no longer supported.
+#undef gsSPInsertMatrix
+#define gsSPInsertMatrix(where, num)					\
+	ERROR!! gsSPInsertMatrix is no longer supported.
+#else
+#undef gSPInsertMatrix
+#define gSPInsertMatrix(pkt, where, num)				\
+	gMoveWd(pkt, G_MW_MATRIX, where, num)
+#undef gsSPInsertMatrix
+#define gsSPInsertMatrix(where, num)					\
+	gsMoveWd(G_MW_MATRIX, where, num)
+#endif
+#ifdef	F3DEX_GBI_2
+#undef gSPForceMatrix
+#define	gSPForceMatrix(pkt, mptr)					\
+{	gDma2p((pkt),G_MOVEMEM,(mptr),sizeof(Mtx),G_MV_MATRIX,0);	\
+	gMoveWd((pkt), G_MW_FORCEMTX,0,0x00010000);			\
+}
+#undef gsSPForceMatrix
+#define	gsSPForceMatrix(mptr)						\
+	gsDma2p(G_MOVEMEM,(mptr),sizeof(Mtx),G_MV_MATRIX,0),		\
+	gsMoveWd(G_MW_FORCEMTX,0,0x00010000)
+#else	/* F3DEX_GBI_2 */
+#undef gSPForceMatrix
+#define	gSPForceMatrix(pkt, mptr)					\
+{									\
+	gDma1p(pkt, G_MOVEMEM, mptr,              16, G_MV_MATRIX_1);	\
+	gDma1p(pkt, G_MOVEMEM, (char *)(mptr)+16, 16, G_MV_MATRIX_2);	\
+	gDma1p(pkt, G_MOVEMEM, (char *)(mptr)+32, 16, G_MV_MATRIX_3);	\
+	gDma1p(pkt, G_MOVEMEM, (char *)(mptr)+48, 16, G_MV_MATRIX_4);	\
+}
+#undef gsSPForceMatrix
+#define	gsSPForceMatrix(mptr)						\
+	gsDma1p(    G_MOVEMEM, mptr,              16, G_MV_MATRIX_1),	\
+	gsDma1p(    G_MOVEMEM, (char *)(mptr)+16, 16, G_MV_MATRIX_2),	\
+	gsDma1p(    G_MOVEMEM, (char *)(mptr)+32, 16, G_MV_MATRIX_3),	\
+	gsDma1p(    G_MOVEMEM, (char *)(mptr)+48, 16, G_MV_MATRIX_4)
+#endif	/* F3DEX_GBI_2 */
+#if	(defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef gSPModifyVertex
+# define gSPModifyVertex(pkt, vtx, where, val)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = (_SHIFTL(G_MODIFYVTX,24,8)|			\
+		        _SHIFTL((where),16,8)|_SHIFTL((vtx)*2,0,16));	\
+	_g->words.w1 = (unsigned int)(val);				\
+}
+#undef gsSPModifyVertex
+# define gsSPModifyVertex(vtx, where, val)				\
+{{									\
+	_SHIFTL(G_MODIFYVTX,24,8)|					\
+	_SHIFTL((where),16,8)|_SHIFTL((vtx)*2,0,16),			\
+	(unsigned int)(val)						\
+}}
+#else
+#undef gSPModifyVertex
+# define gSPModifyVertex(pkt, vtx, where, val)				\
+	 gMoveWd(pkt, G_MW_POINTS, (vtx)*40+(where), val)
+#undef gsSPModifyVertex
+# define gsSPModifyVertex(vtx, where, val)				\
+	 gsMoveWd(G_MW_POINTS, (vtx)*40+(where), val)
+#endif
+#if	(defined(F3DEX_GBI)||defined(F3DLP_GBI))
+#undef G_BZ_PERSP
+#define	G_BZ_PERSP	0
+#undef G_BZ_ORTHO
+#define	G_BZ_ORTHO	1
+#undef G_DEPTOZSrg
+#define	G_DEPTOZSrg(zval, near, far, flag, zmin, zmax)			\
+(((unsigned int)FTOFIX32(((flag) == G_BZ_PERSP ? 			\
+			  (1.0f-(float)(near)/(float)(zval)) / 		\
+			  (1.0f-(float)(near)/(float)(far )) :		\
+			  ((float)(zval) - (float)(near)) /		\
+			  ((float)(far ) - (float)(near))))) *		\
+ (((int)((zmax) - (zmin)))&~1) + (int)FTOFIX32(zmin))
+#undef G_DEPTOZS
+#define	G_DEPTOZS(zval, near, far, flag) \
+	G_DEPTOZSrg(zval, near, far, flag, 0, G_MAXZ)
+#undef gSPBranchLessZrg
+#define	gSPBranchLessZrg(pkt, dl, vtx, zval, near, far, flag, zmin, zmax) \
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = _SHIFTL(G_RDPHALF_1,24,8);			\
+	_g->words.w1 = (unsigned int)(dl);				\
+	_g = (Gfx *)(pkt);						\
+	_g->words.w0 = (_SHIFTL(G_BRANCH_Z,24,8)|			\
+		        _SHIFTL((vtx)*5,12,12)|_SHIFTL((vtx)*2,0,12));	\
+	_g->words.w1 = G_DEPTOZSrg(zval, near, far, flag, zmin, zmax);	\
+}
+#undef gsSPBranchLessZrg
+#define	gsSPBranchLessZrg(dl, vtx, zval, near, far, flag, zmin, zmax)	      \
+{{	_SHIFTL(G_RDPHALF_1,24,8),					      \
+	(unsigned int)(dl),						}},    \
+{{	_SHIFTL(G_BRANCH_Z,24,8)|_SHIFTL((vtx)*5,12,12)|_SHIFTL((vtx)*2,0,12),\
+	G_DEPTOZSrg(zval, near, far, flag, zmin, zmax),			}}
+#undef gSPBranchLessZ
+#define	gSPBranchLessZ(pkt, dl, vtx, zval, near, far, flag)		\
+	gSPBranchLessZrg(pkt, dl, vtx, zval, near, far, flag, 0, G_MAXZ)
+#undef gsSPBranchLessZ
+#define	gsSPBranchLessZ(dl, vtx, zval, near, far, flag)			\
+	gsSPBranchLessZrg(dl, vtx, zval, near, far, flag, 0, G_MAXZ)
+#undef gSPBranchLessZraw
+#define	gSPBranchLessZraw(pkt, dl, vtx, zval)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = _SHIFTL(G_RDPHALF_1,24,8);			\
+	_g->words.w1 = (unsigned int)(dl);				\
+	_g = (Gfx *)(pkt);						\
+	_g->words.w0 = (_SHIFTL(G_BRANCH_Z,24,8)|			\
+		        _SHIFTL((vtx)*5,12,12)|_SHIFTL((vtx)*2,0,12));	\
+	_g->words.w1 = (unsigned int)(zval);				\
+}
+#undef gsSPBranchLessZraw
+#define	gsSPBranchLessZraw(dl, vtx, zval)				\
+{{	_SHIFTL(G_RDPHALF_1,24,8),					      \
+	(unsigned int)(dl),						}},    \
+{{	_SHIFTL(G_BRANCH_Z,24,8)|_SHIFTL((vtx)*5,12,12)|_SHIFTL((vtx)*2,0,12),\
+	(unsigned int)(zval),						}}
+#undef gSPLoadUcodeEx
+#define	gSPLoadUcodeEx(pkt, uc_start, uc_dstart, uc_dsize)		\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = _SHIFTL(G_RDPHALF_1,24,8);			\
+	_g->words.w1 = (unsigned int)(uc_dstart);			\
+	_g = (Gfx *)(pkt);						\
+	_g->words.w0 = (_SHIFTL(G_LOAD_UCODE,24,8)|			\
+			_SHIFTL((int)(uc_dsize)-1,0,16));		\
+	_g->words.w1 = (unsigned int)(uc_start);			\
+}
+#undef gsSPLoadUcodeEx
+#define	gsSPLoadUcodeEx(uc_start, uc_dstart, uc_dsize)			\
+{{	_SHIFTL(G_RDPHALF_1,24,8),					\
+	(unsigned int)(uc_dstart),				}},	\
+{{	_SHIFTL(G_LOAD_UCODE,24,8)|					\
+	  _SHIFTL((int)(uc_dsize)-1,0,16),				\
+	(unsigned int)(uc_start),				}}
+#undef gSPLoadUcode
+#define	gSPLoadUcode(pkt, uc_start, uc_dstart)				\
+        gSPLoadUcodeEx((pkt), (uc_start), (uc_dstart), SP_UCODE_DATA_SIZE)
+#undef gsSPLoadUcode
+#define	gsSPLoadUcode(uc_start, uc_dstart)				\
+        gsSPLoadUcodeEx((uc_start), (uc_dstart), SP_UCODE_DATA_SIZE)
+#undef gSPLoadUcodeL
+#define	gSPLoadUcodeL(pkt, ucode)					\
+        gSPLoadUcode((pkt), OS_K0_TO_PHYSICAL(&##ucode##TextStart),	\
+		            OS_K0_TO_PHYSICAL(&##ucode##DataStart))
+#undef gsSPLoadUcodeL
+#define	gsSPLoadUcodeL(ucode)						\
+        gsSPLoadUcode(OS_K0_TO_PHYSICAL(&##ucode##TextStart),		\
+		      OS_K0_TO_PHYSICAL(&##ucode##DataStart))
+#endif
+#ifdef	F3DEX_GBI_2
+#undef gSPDma_io
+#define	gSPDma_io(pkt, flag, dmem, dram, size)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = _SHIFTL(G_DMA_IO,24,8)|_SHIFTL((flag),23,1)|	\
+	  _SHIFTL((dmem)/8,13,10)|_SHIFTL((size)-1,0,12);		\
+	_g->words.w1 = (unsigned int)(dram);				\
+}
+#undef gsSPDma_io
+#define	gsSPDma_io(flag, dmem, dram, size)				\
+{{									\
+	_SHIFTL(G_DMA_IO,24,8)|_SHIFTL((flag),23,1)|			\
+	_SHIFTL((dmem)/8,13,10)|_SHIFTL((size)-1,0,12),			\
+	(unsigned int)(dram)						\
+}}
+#undef gSPDmaRead
+#define	gSPDmaRead(pkt,dmem,dram,size)	gSPDma_io((pkt),0,(dmem),(dram),(size))
+#undef gsSPDmaRead
+#define	gsSPDmaRead(dmem,dram,size)	gsSPDma_io(0,(dmem),(dram),(size))
+#undef gSPDmaWrite
+#define	gSPDmaWrite(pkt,dmem,dram,size)	gSPDma_io((pkt),1,(dmem),(dram),(size))
+#undef gsSPDmaWrite
+#define	gsSPDmaWrite(dmem,dram,size)	gsSPDma_io(1,(dmem),(dram),(size))
+#endif
+#ifdef	F3DEX_GBI_2
+#undef NUML
+# define NUML(n)	((n)*24)
+#else
+#undef NUML
+# define NUML(n)	(((n)+1)*32 + 0x80000000)
+#endif
+#undef NUMLIGHTS_0
+#define NUMLIGHTS_0	1
+#undef NUMLIGHTS_1
+#define NUMLIGHTS_1	1
+#undef NUMLIGHTS_2
+#define NUMLIGHTS_2	2
+#undef NUMLIGHTS_3
+#define NUMLIGHTS_3	3
+#undef NUMLIGHTS_4
+#define NUMLIGHTS_4	4
+#undef NUMLIGHTS_5
+#define NUMLIGHTS_5	5
+#undef NUMLIGHTS_6
+#define NUMLIGHTS_6	6
+#undef NUMLIGHTS_7
+#define NUMLIGHTS_7	7
+#undef gSPNumLights
+#define gSPNumLights(pkt, n)						\
+	gMoveWd(pkt, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, NUML(n))
+#undef gsSPNumLights
+#define gsSPNumLights(n)						\
+	gsMoveWd(    G_MW_NUMLIGHT, G_MWO_NUMLIGHT, NUML(n))
+#undef LIGHT_1
+#define LIGHT_1		1
+#undef LIGHT_2
+#define LIGHT_2		2
+#undef LIGHT_3
+#define LIGHT_3		3
+#undef LIGHT_4
+#define LIGHT_4		4
+#undef LIGHT_5
+#define LIGHT_5		5	
+#undef LIGHT_6
+#define LIGHT_6		6
+#undef LIGHT_7
+#define LIGHT_7		7
+#undef LIGHT_8
+#define LIGHT_8		8
+#ifdef	F3DEX_GBI_2
+#undef gSPLight
+# define gSPLight(pkt, l, n)	\
+	  gDma2p((pkt),G_MOVEMEM,(l),sizeof(Light),G_MV_LIGHT,(n)*24+24)
+#undef gsSPLight
+# define gsSPLight(l, n)	\
+	 gsDma2p(      G_MOVEMEM,(l),sizeof(Light),G_MV_LIGHT,(n)*24+24)
+#else	/* F3DEX_GBI_2 */
+#undef gSPLight
+# define gSPLight(pkt, l, n)	\
+	 gDma1p(pkt, G_MOVEMEM, l, sizeof(Light),((n)-1)*2+G_MV_L0)
+#undef gsSPLight
+# define gsSPLight(l, n)	\
+	 gsDma1p(    G_MOVEMEM, l, sizeof(Light),((n)-1)*2+G_MV_L0)
+#endif	/* F3DEX_GBI_2 */
+#undef gSPLightColor
+#define gSPLightColor(pkt, n, col)					\
+{									\
+	gMoveWd(pkt, G_MW_LIGHTCOL, G_MWO_a##n, col);			\
+	gMoveWd(pkt, G_MW_LIGHTCOL, G_MWO_b##n, col);			\
+}
+#undef gsSPLightColor
+#define gsSPLightColor(n, col)						\
+	gsMoveWd(G_MW_LIGHTCOL, G_MWO_a##n, col),			\
+	gsMoveWd(G_MW_LIGHTCOL, G_MWO_b##n, col)
+#undef gSPSetLights0
+#define gSPSetLights0(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_0);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.a,2);					\
+}
+#undef gsSPSetLights0
+#define gsSPSetLights0(name)						\
+	gsSPNumLights(NUMLIGHTS_0),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.a,2)
+#undef gSPSetLights1
+#define gSPSetLights1(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_1);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.a,2);					\
+}
+#undef gsSPSetLights1
+#define gsSPSetLights1(name)						\
+	gsSPNumLights(NUMLIGHTS_1),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.a,2)
+#undef gSPSetLights2
+#define gSPSetLights2(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_2);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.l[1],2);					\
+	gSPLight(pkt,&name.a,3);					\
+}
+#undef gsSPSetLights2
+#define gsSPSetLights2(name)						\
+	gsSPNumLights(NUMLIGHTS_2),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.l[1],2),					\
+	gsSPLight(&name.a,3)
+#undef gSPSetLights3
+#define gSPSetLights3(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_3);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.l[1],2);					\
+	gSPLight(pkt,&name.l[2],3);					\
+	gSPLight(pkt,&name.a,4);					\
+}
+#undef gsSPSetLights3
+#define gsSPSetLights3(name)						\
+	gsSPNumLights(NUMLIGHTS_3),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.l[1],2),					\
+	gsSPLight(&name.l[2],3),					\
+	gsSPLight(&name.a,4)
+#undef gSPSetLights4
+#define gSPSetLights4(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_4);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.l[1],2);					\
+	gSPLight(pkt,&name.l[2],3);					\
+	gSPLight(pkt,&name.l[3],4);					\
+	gSPLight(pkt,&name.a,5);					\
+}
+#undef gsSPSetLights4
+#define gsSPSetLights4(name)						\
+	gsSPNumLights(NUMLIGHTS_4),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.l[1],2),					\
+	gsSPLight(&name.l[2],3),					\
+	gsSPLight(&name.l[3],4),					\
+	gsSPLight(&name.a,5)
+#undef gSPSetLights5
+#define gSPSetLights5(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_5);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.l[1],2);					\
+	gSPLight(pkt,&name.l[2],3);					\
+	gSPLight(pkt,&name.l[3],4);					\
+	gSPLight(pkt,&name.l[4],5);					\
+	gSPLight(pkt,&name.a,6);					\
+}
+#undef gsSPSetLights5
+#define gsSPSetLights5(name)						\
+	gsSPNumLights(NUMLIGHTS_5),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.l[1],2),					\
+	gsSPLight(&name.l[2],3),					\
+	gsSPLight(&name.l[3],4),					\
+	gsSPLight(&name.l[4],5),					\
+	gsSPLight(&name.a,6)
+#undef gSPSetLights6
+#define gSPSetLights6(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_6);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.l[1],2);					\
+	gSPLight(pkt,&name.l[2],3);					\
+	gSPLight(pkt,&name.l[3],4);					\
+	gSPLight(pkt,&name.l[4],5);					\
+	gSPLight(pkt,&name.l[5],6);					\
+	gSPLight(pkt,&name.a,7);					\
+}
+#undef gsSPSetLights6
+#define gsSPSetLights6(name)						\
+	gsSPNumLights(NUMLIGHTS_6),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.l[1],2),					\
+	gsSPLight(&name.l[2],3),					\
+	gsSPLight(&name.l[3],4),					\
+	gsSPLight(&name.l[4],5),					\
+	gsSPLight(&name.l[5],6),					\
+	gsSPLight(&name.a,7)
+#undef gSPSetLights7
+#define gSPSetLights7(pkt,name)						\
+{									\
+	gSPNumLights(pkt,NUMLIGHTS_7);					\
+	gSPLight(pkt,&name.l[0],1);					\
+	gSPLight(pkt,&name.l[1],2);					\
+	gSPLight(pkt,&name.l[2],3);					\
+	gSPLight(pkt,&name.l[3],4);					\
+	gSPLight(pkt,&name.l[4],5);					\
+	gSPLight(pkt,&name.l[5],6);					\
+	gSPLight(pkt,&name.l[6],7);					\
+	gSPLight(pkt,&name.a,8);					\
+}
+#undef gsSPSetLights7
+#define gsSPSetLights7(name)						\
+	gsSPNumLights(NUMLIGHTS_7),					\
+	gsSPLight(&name.l[0],1),					\
+	gsSPLight(&name.l[1],2),					\
+	gsSPLight(&name.l[2],3),					\
+	gsSPLight(&name.l[3],4),					\
+	gsSPLight(&name.l[4],5),					\
+	gsSPLight(&name.l[5],6),					\
+	gsSPLight(&name.l[6],7),					\
+	gsSPLight(&name.a,8)
+#ifdef	F3DEX_GBI_2
+#undef gSPLookAtX
+# define gSPLookAtX(pkt, l)	\
+	 gDma2p((pkt),G_MOVEMEM,(l),sizeof(Light),G_MV_LIGHT,G_MVO_LOOKATX)
+#undef gsSPLookAtX
+# define gsSPLookAtX(l)		\
+	 gsDma2p(     G_MOVEMEM,(l),sizeof(Light),G_MV_LIGHT,G_MVO_LOOKATX)
+#undef gSPLookAtY
+# define gSPLookAtY(pkt, l)	\
+	 gDma2p((pkt),G_MOVEMEM,(l),sizeof(Light),G_MV_LIGHT,G_MVO_LOOKATY)
+#undef gsSPLookAtY
+# define gsSPLookAtY(l)		\
+	 gsDma2p(     G_MOVEMEM,(l),sizeof(Light),G_MV_LIGHT,G_MVO_LOOKATY)
+#else	/* F3DEX_GBI_2 */
+#undef gSPLookAtX
+# define gSPLookAtX(pkt, l)	\
+	 gDma1p(pkt, G_MOVEMEM, l, sizeof(Light),G_MV_LOOKATX)
+#undef gsSPLookAtX
+# define gsSPLookAtX(l)		\
+	 gsDma1p(    G_MOVEMEM, l, sizeof(Light),G_MV_LOOKATX)
+#undef gSPLookAtY
+# define gSPLookAtY(pkt, l)	\
+	 gDma1p(pkt, G_MOVEMEM, l, sizeof(Light),G_MV_LOOKATY)
+#undef gsSPLookAtY
+# define gsSPLookAtY(l)		\
+	 gsDma1p(    G_MOVEMEM, l, sizeof(Light),G_MV_LOOKATY)
+#endif	/* F3DEX_GBI_2 */
+#undef gSPLookAt
+#define gSPLookAt(pkt, la)						\
+{									\
+	gSPLookAtX(pkt,la)						\
+	gSPLookAtY(pkt,(char *)(la)+16)					\
+}
+#undef gsSPLookAt
+#define gsSPLookAt(la)							\
+	gsSPLookAtX(la),						\
+	gsSPLookAtY((char *)(la)+16)
+#undef gDPSetHilite1Tile
+#define gDPSetHilite1Tile(pkt, tile, hilite, width, height)		\
+	gDPSetTileSize(pkt, tile, (hilite)->h.x1 & 0xfff, (hilite)->h.y1 & 0xfff, 	\
+		((((width)-1)*4)+(hilite)->h.x1) & 0xfff, ((((height)-1)*4)+(hilite)->h.y1) & 0xfff)
+#undef gDPSetHilite2Tile
+#define gDPSetHilite2Tile(pkt, tile, hilite, width, height)		\
+	gDPSetTileSize(pkt, tile, (hilite)->h.x2 & 0xfff, (hilite)->h.y2 & 0xfff, 	\
+		((((width)-1)*4)+(hilite)->h.x2) & 0xfff, ((((height)-1)*4)+(hilite)->h.y2) & 0xfff)
+#undef gSPFogFactor
+#define gSPFogFactor(pkt, fm, fo)				\
+        gMoveWd(pkt, G_MW_FOG, G_MWO_FOG, 			\
+		(_SHIFTL(fm,16,16) | _SHIFTL(fo,0,16)))
+#undef gsSPFogFactor
+#define gsSPFogFactor(fm, fo)					\
+        gsMoveWd(G_MW_FOG, G_MWO_FOG, 				\
+		(_SHIFTL(fm,16,16) | _SHIFTL(fo,0,16)))
+#undef gSPFogPosition
+#define gSPFogPosition(pkt, min, max)				\
+	gMoveWd(pkt, G_MW_FOG, G_MWO_FOG, 			\
+		(_SHIFTL((128000/((max)-(min))),16,16) |		\
+		_SHIFTL(((500-(min))*256/((max)-(min))),0,16)))
+#undef gsSPFogPosition
+#define gsSPFogPosition(min, max)				\
+	gsMoveWd(G_MW_FOG, G_MWO_FOG, 				\
+		(_SHIFTL((128000/((max)-(min))),16,16) |		\
+		_SHIFTL(((500-(min))*256/((max)-(min))),0,16)))
+#ifdef	F3DEX_GBI_2
+#undef gSPTexture
+# define gSPTexture(pkt, s, t, level, tile, on)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_TEXTURE,24,8) | 			\
+			_SHIFTL(BOWTIE_VAL,16,8) |			\
+			_SHIFTL((level),11,3) | _SHIFTL((tile),8,3) |	\
+			_SHIFTL((on),1,7));				\
+	_g->words.w1 = (_SHIFTL((s),16,16) | _SHIFTL((t),0,16));	\
+}
+#undef gsSPTexture
+# define gsSPTexture(s, t, level, tile, on)				\
+{{									\
+	(_SHIFTL(G_TEXTURE,24,8) | _SHIFTL(BOWTIE_VAL,16,8) |		\
+	 _SHIFTL((level),11,3) | _SHIFTL((tile),8,3) | _SHIFTL((on),1,7)),\
+        (_SHIFTL((s),16,16) | _SHIFTL((t),0,16))			\
+}}
+#undef gSPTextureL
+# define gSPTextureL(pkt, s, t, level, xparam, tile, on)		\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_TEXTURE,24,8) | 			\
+			_SHIFTL((xparam),16,8) | 			\
+			_SHIFTL((level),11,3) | _SHIFTL((tile),8,3) |	\
+			_SHIFTL((on),1,7));				\
+	_g->words.w1 = (_SHIFTL((s),16,16) | _SHIFTL((t),0,16));	\
+}
+#undef gsSPTextureL
+# define gsSPTextureL(s, t, level, xparam, tile, on)			\
+{{									\
+	(_SHIFTL(G_TEXTURE,24,8) | _SHIFTL((xparam),16,8) |		\
+	 _SHIFTL((level),11,3) | _SHIFTL((tile),8,3) | _SHIFTL((on),1,7)),\
+        (_SHIFTL((s),16,16) | _SHIFTL((t),0,16))			\
+}}
+#else
+#undef gSPTexture
+# define gSPTexture(pkt, s, t, level, tile, on)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_TEXTURE,24,8)|_SHIFTL(BOWTIE_VAL,16,8)|\
+			_SHIFTL((level),11,3)|_SHIFTL((tile),8,3)|	\
+			_SHIFTL((on),0,8));				\
+	_g->words.w1 = (_SHIFTL((s),16,16)|_SHIFTL((t),0,16));		\
+}
+#undef gsSPTexture
+# define gsSPTexture(s, t, level, tile, on)				\
+{{									\
+	(_SHIFTL(G_TEXTURE,24,8)|_SHIFTL(BOWTIE_VAL,16,8)|		\
+	 _SHIFTL((level),11,3)|_SHIFTL((tile),8,3)|_SHIFTL((on),0,8)),	\
+        (_SHIFTL((s),16,16)|_SHIFTL((t),0,16))				\
+}}
+#undef gSPTextureL
+# define gSPTextureL(pkt, s, t, level, xparam, tile, on)		\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_TEXTURE,24,8)|_SHIFTL((xparam),16,8)|	\
+			_SHIFTL((level),11,3)|_SHIFTL((tile),8,3)|	\
+			_SHIFTL((on),0,8));				\
+	_g->words.w1 = (_SHIFTL((s),16,16)|_SHIFTL((t),0,16));		\
+}
+#undef gsSPTextureL
+# define gsSPTextureL(s, t, level, xparam, tile, on)			\
+{{									\
+	(_SHIFTL(G_TEXTURE,24,8)|_SHIFTL((xparam),16,8)|		\
+	 _SHIFTL((level),11,3)|_SHIFTL((tile),8,3)|_SHIFTL((on),0,8)),	\
+        (_SHIFTL((s),16,16)|_SHIFTL((t),0,16))				\
+}}
+#endif
+#undef gSPPerspNormalize
+#define gSPPerspNormalize(pkt, s)	gMoveWd(pkt, G_MW_PERSPNORM, 0, (s))
+#undef gsSPPerspNormalize
+#define gsSPPerspNormalize(s)		gsMoveWd(    G_MW_PERSPNORM, 0, (s))
+#ifdef	F3DEX_GBI_2
+#undef gSPPopMatrixN
+# define gSPPopMatrixN(pkt, n, num)	gDma2p((pkt),G_POPMTX,(num)*64,64,2,0)
+#undef gsSPPopMatrixN
+# define gsSPPopMatrixN(n, num)		gsDma2p(     G_POPMTX,(num)*64,64,2,0)
+#undef gSPPopMatrix
+# define gSPPopMatrix(pkt, n)		gSPPopMatrixN((pkt), (n), 1)
+#undef gsSPPopMatrix
+# define gsSPPopMatrix(n)		gsSPPopMatrixN(      (n), 1)
+#else	/* F3DEX_GBI_2 */
+#undef gSPPopMatrix
+# define gSPPopMatrix(pkt, n)		gImmp1(pkt, G_POPMTX, n)
+#undef gsSPPopMatrix
+# define gsSPPopMatrix(n)		gsImmp1(    G_POPMTX, n)
+#endif	/* F3DEX_GBI_2 */
+#undef gSPEndDisplayList
+#define gSPEndDisplayList(pkt)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_ENDDL, 24, 8);				\
+	_g->words.w1 = 0;						\
+}
+#undef gsSPEndDisplayList
+#define gsSPEndDisplayList()						\
+{{									\
+	_SHIFTL(G_ENDDL, 24, 8), 0					\
+}}
+#ifdef	F3DEX_GBI_2
+#undef gSPGeometryMode
+#define	gSPGeometryMode(pkt, c, s)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = _SHIFTL(G_GEOMETRYMODE,24,8)|_SHIFTL(~(u32)(c),0,24);\
+	_g->words.w1 = (u32)(s);					\
+}
+#undef gsSPGeometryMode
+#define	gsSPGeometryMode(c, s)						\
+{{									\
+	(_SHIFTL(G_GEOMETRYMODE,24,8)|_SHIFTL(~(u32)(c),0,24)),(u32)(s)	\
+}}
+#undef gSPSetGeometryMode
+#define	gSPSetGeometryMode(pkt, word)	gSPGeometryMode((pkt),0,(word))
+#undef gsSPSetGeometryMode
+#define	gsSPSetGeometryMode(word)	gsSPGeometryMode(0,(word))
+#undef gSPClearGeometryMode
+#define	gSPClearGeometryMode(pkt, word)	gSPGeometryMode((pkt),(word),0)
+#undef gsSPClearGeometryMode
+#define	gsSPClearGeometryMode(word)	gsSPGeometryMode((word),0)
+#undef gSPLoadGeometryMode
+#define	gSPLoadGeometryMode(pkt, word)	gSPGeometryMode((pkt),-1,(word))
+#undef gsSPLoadGeometryMode
+#define	gsSPLoadGeometryMode(word)	gsSPGeometryMode(-1,(word))
+#else	/* F3DEX_GBI_2 */
+#undef gSPSetGeometryMode
+#define	gSPSetGeometryMode(pkt, word)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_SETGEOMETRYMODE, 24, 8);		\
+	_g->words.w1 = (unsigned int)(word);				\
+}
+#undef gsSPSetGeometryMode
+#define	gsSPSetGeometryMode(word)					\
+{{									\
+	_SHIFTL(G_SETGEOMETRYMODE, 24, 8), (unsigned int)(word)		\
+}}
+#undef gSPClearGeometryMode
+#define	gSPClearGeometryMode(pkt, word)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_CLEARGEOMETRYMODE, 24, 8);		\
+	_g->words.w1 = (unsigned int)(word);				\
+}
+#undef gsSPClearGeometryMode
+#define	gsSPClearGeometryMode(word)					\
+{{									\
+	_SHIFTL(G_CLEARGEOMETRYMODE, 24, 8), (unsigned int)(word)	\
+}}
+#endif	/* F3DEX_GBI_2 */
+#ifdef	F3DEX_GBI_2
+#undef gSPSetOtherMode
+#define	gSPSetOtherMode(pkt, cmd, sft, len, data)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+	_g->words.w0 = (_SHIFTL(cmd,24,8)|_SHIFTL(32-(sft)-(len),8,8)|	\
+			_SHIFTL((len)-1,0,8));				\
+	_g->words.w1 = (unsigned int)(data);				\
+}
+#undef gsSPSetOtherMode
+#define	gsSPSetOtherMode(cmd, sft, len, data)				\
+{{									\
+	_SHIFTL(cmd,24,8)|_SHIFTL(32-(sft)-(len),8,8)|_SHIFTL((len)-1,0,8), \
+	(unsigned int)(data)						\
+}}
+#else
+#undef gSPSetOtherMode
+#define	gSPSetOtherMode(pkt, cmd, sft, len, data)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(cmd, 24, 8) | _SHIFTL(sft, 8, 8) |	\
+			_SHIFTL(len, 0, 8));				\
+	_g->words.w1 = (unsigned int)(data);				\
+}
+#undef gsSPSetOtherMode
+#define	gsSPSetOtherMode(cmd, sft, len, data)				\
+{{									\
+	_SHIFTL(cmd, 24, 8) | _SHIFTL(sft, 8, 8) | _SHIFTL(len, 0, 8),	\
+	(unsigned int)(data)						\
+}}
+#endif
+#undef gDPPipelineMode
+#define	gDPPipelineMode(pkt, mode)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_PIPELINE, 1, mode)
+#undef gsDPPipelineMode
+#define	gsDPPipelineMode(mode)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_PIPELINE, 1, mode)
+#undef gDPSetCycleType
+#define	gDPSetCycleType(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_CYCLETYPE, 2, type)
+#undef gsDPSetCycleType
+#define	gsDPSetCycleType(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_CYCLETYPE, 2, type)
+#undef gDPSetTexturePersp
+#define	gDPSetTexturePersp(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_TEXTPERSP, 1, type)
+#undef gsDPSetTexturePersp
+#define	gsDPSetTexturePersp(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_TEXTPERSP, 1, type)
+#undef gDPSetTextureDetail
+#define	gDPSetTextureDetail(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_TEXTDETAIL, 2, type)
+#undef gsDPSetTextureDetail
+#define	gsDPSetTextureDetail(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_TEXTDETAIL, 2, type)
+#undef gDPSetTextureLOD
+#define	gDPSetTextureLOD(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_TEXTLOD, 1, type)
+#undef gsDPSetTextureLOD
+#define	gsDPSetTextureLOD(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_TEXTLOD, 1, type)
+#undef gDPSetTextureLUT
+#define	gDPSetTextureLUT(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_TEXTLUT, 2, type)
+#undef gsDPSetTextureLUT
+#define	gsDPSetTextureLUT(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_TEXTLUT, 2, type)
+#undef gDPSetTextureFilter
+#define	gDPSetTextureFilter(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_TEXTFILT, 2, type)
+#undef gsDPSetTextureFilter
+#define	gsDPSetTextureFilter(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_TEXTFILT, 2, type)
+#undef gDPSetTextureConvert
+#define	gDPSetTextureConvert(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_TEXTCONV, 3, type)
+#undef gsDPSetTextureConvert
+#define	gsDPSetTextureConvert(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_TEXTCONV, 3, type)
+#undef gDPSetCombineKey
+#define	gDPSetCombineKey(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_COMBKEY, 1, type)
+#undef gsDPSetCombineKey
+#define	gsDPSetCombineKey(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_COMBKEY, 1, type)
+#ifndef _HW_VERSION_1
+#undef gDPSetColorDither
+#define	gDPSetColorDither(pkt, mode)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_RGBDITHER, 2, mode)
+#undef gsDPSetColorDither
+#define	gsDPSetColorDither(mode)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_RGBDITHER, 2, mode)
+#else
+#undef gDPSetColorDither
+#define gDPSetColorDither(pkt, mode)    \
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_COLORDITHER, 1, mode)
+#undef gsDPSetColorDither
+#define gsDPSetColorDither(mode)                \
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_COLORDITHER, 1, mode)
+#endif
+#ifndef _HW_VERSION_1
+#undef gDPSetAlphaDither
+#define	gDPSetAlphaDither(pkt, mode)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_H, G_MDSFT_ALPHADITHER, 2, mode)
+#undef gsDPSetAlphaDither
+#define	gsDPSetAlphaDither(mode)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_H, G_MDSFT_ALPHADITHER, 2, mode)
+#endif
+#undef gDPSetBlendMask
+#define	gDPSetBlendMask(pkt, mask)      gDPNoOp(pkt)
+#undef gsDPSetBlendMask
+#define	gsDPSetBlendMask(mask)		gsDPNoOp()
+#undef gDPSetAlphaCompare
+#define	gDPSetAlphaCompare(pkt, type)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_L, G_MDSFT_ALPHACOMPARE, 2, type)
+#undef gsDPSetAlphaCompare
+#define	gsDPSetAlphaCompare(type)		\
+	gsSPSetOtherMode(G_SETOTHERMODE_L, G_MDSFT_ALPHACOMPARE, 2, type)
+#undef gDPSetDepthSource
+#define	gDPSetDepthSource(pkt, src)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_L, G_MDSFT_ZSRCSEL, 1, src)
+#undef gsDPSetDepthSource
+#define	gsDPSetDepthSource(src)	\
+	gsSPSetOtherMode(G_SETOTHERMODE_L, G_MDSFT_ZSRCSEL, 1, src)
+#undef gDPSetRenderMode
+#define	gDPSetRenderMode(pkt, c0, c1)	\
+	gSPSetOtherMode(pkt, G_SETOTHERMODE_L, G_MDSFT_RENDERMODE, 29, 	\
+			(c0) | (c1))
+#undef gsDPSetRenderMode
+#define	gsDPSetRenderMode(c0, c1)	\
+	gsSPSetOtherMode(G_SETOTHERMODE_L, G_MDSFT_RENDERMODE, 29, 	\
+			 (c0) | (c1))
+#undef gSetImage
+#define	gSetImage(pkt, cmd, fmt, siz, width, i)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(cmd, 24, 8) | _SHIFTL(fmt, 21, 3) |	\
+		       _SHIFTL(siz, 19, 2) | _SHIFTL((width)-1, 0, 12);	\
+	_g->words.w1 = (unsigned int)(i);				\
+}
+#undef gsSetImage
+#define	gsSetImage(cmd, fmt, siz, width, i)				\
+{{									\
+	_SHIFTL(cmd, 24, 8) | _SHIFTL(fmt, 21, 3) |			\
+	_SHIFTL(siz, 19, 2) | _SHIFTL((width)-1, 0, 12),		\
+	(unsigned int)(i)						\
+}}
+#undef gDPSetColorImage
+#define	gDPSetColorImage(pkt, f, s, w, i)	gSetImage(pkt, G_SETCIMG, f, s, w, i)
+#undef gsDPSetColorImage
+#define	gsDPSetColorImage(f, s, w, i)		gsSetImage(G_SETCIMG, f, s, w, i)
+#undef gDPSetDepthImage
+#define	gDPSetDepthImage(pkt, i)	gSetImage(pkt, G_SETZIMG, 0, 0, 1, i)
+#undef gsDPSetDepthImage
+#define	gsDPSetDepthImage(i)		gsSetImage(G_SETZIMG, 0, 0, 1, i)
+#undef gDPSetMaskImage
+#define	gDPSetMaskImage(pkt, i)		gDPSetDepthImage(pkt, i)
+#undef gsDPSetMaskImage
+#define	gsDPSetMaskImage(i)			gsDPSetDepthImage(i)
+#undef gDPSetTextureImage
+#define	gDPSetTextureImage(pkt, f, s, w, i)	gSetImage(pkt, G_SETTIMG, f, s, w, i)
+#undef gsDPSetTextureImage
+#define	gsDPSetTextureImage(f, s, w, i)	gsSetImage(G_SETTIMG, f, s, w, i)
+#undef gDPSetCombine
+#define	gDPSetCombine(pkt, muxs0, muxs1)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_SETCOMBINE, 24, 8) | _SHIFTL(muxs0, 0, 24);\
+	_g->words.w1 = (unsigned int)(muxs1);				\
+}
+#undef gsDPSetCombine
+#define	gsDPSetCombine(muxs0, muxs1)					\
+{{									\
+	_SHIFTL(G_SETCOMBINE, 24, 8) | _SHIFTL(muxs0, 0, 24),		\
+	(unsigned int)(muxs1)						\
+}}
+#undef GCCc0w0
+#define	GCCc0w0(saRGB0, mRGB0, saA0, mA0)				\
+		(_SHIFTL((saRGB0), 20, 4) | _SHIFTL((mRGB0), 15, 5) | 	\
+		 _SHIFTL((saA0), 12, 3) | _SHIFTL((mA0), 9, 3))
+#undef GCCc1w0
+#define	GCCc1w0(saRGB1, mRGB1)						\
+		(_SHIFTL((saRGB1), 5, 4) | _SHIFTL((mRGB1), 0, 5))
+#undef GCCc0w1
+#define GCCc0w1(sbRGB0, aRGB0, sbA0, aA0)				\
+                (_SHIFTL((sbRGB0), 28, 4) | _SHIFTL((aRGB0), 15, 3) |	\
+		 _SHIFTL((sbA0), 12, 3) | _SHIFTL((aA0), 9, 3))
+#undef GCCc1w1
+#define	GCCc1w1(sbRGB1, saA1, mA1, aRGB1, sbA1, aA1)			\
+		(_SHIFTL((sbRGB1), 24, 4) | _SHIFTL((saA1), 21, 3) |	\
+		 _SHIFTL((mA1), 18, 3) | _SHIFTL((aRGB1), 6, 3) |	\
+		 _SHIFTL((sbA1), 3, 3) | _SHIFTL((aA1), 0, 3))
+#undef gDPSetCombineLERP
+#define	gDPSetCombineLERP(pkt, a0, b0, c0, d0, Aa0, Ab0, Ac0, Ad0,	\
+		a1, b1, c1, d1,	Aa1, Ab1, Ac1, Ad1)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 =	_SHIFTL(G_SETCOMBINE, 24, 8) |			\
+			_SHIFTL(GCCc0w0(G_CCMUX_##a0, G_CCMUX_##c0,	\
+				       G_ACMUX_##Aa0, G_ACMUX_##Ac0) |	\
+			       GCCc1w0(G_CCMUX_##a1, G_CCMUX_##c1), 	\
+			       0, 24);					\
+	_g->words.w1 =	(unsigned int)(GCCc0w1(G_CCMUX_##b0, 		\
+					       G_CCMUX_##d0,		\
+					       G_ACMUX_##Ab0, 		\
+					       G_ACMUX_##Ad0) |		\
+				       GCCc1w1(G_CCMUX_##b1, 		\
+					       G_ACMUX_##Aa1,		\
+					       G_ACMUX_##Ac1, 		\
+					       G_CCMUX_##d1,		\
+					       G_ACMUX_##Ab1, 		\
+					       G_ACMUX_##Ad1));		\
+}
+#undef gsDPSetCombineLERP
+#define	gsDPSetCombineLERP(a0, b0, c0, d0, Aa0, Ab0, Ac0, Ad0,		\
+		a1, b1, c1, d1,	Aa1, Ab1, Ac1, Ad1)			\
+{{									\
+	_SHIFTL(G_SETCOMBINE, 24, 8) |					\
+	_SHIFTL(GCCc0w0(G_CCMUX_##a0, G_CCMUX_##c0,			\
+		       G_ACMUX_##Aa0, G_ACMUX_##Ac0) |			\
+	       GCCc1w0(G_CCMUX_##a1, G_CCMUX_##c1), 0, 24),		\
+	(unsigned int)(GCCc0w1(G_CCMUX_##b0, G_CCMUX_##d0,		\
+			       G_ACMUX_##Ab0, G_ACMUX_##Ad0) |		\
+		       GCCc1w1(G_CCMUX_##b1, G_ACMUX_##Aa1,		\
+			       G_ACMUX_##Ac1, G_CCMUX_##d1,		\
+			       G_ACMUX_##Ab1, G_ACMUX_##Ad1))		\
+}}
+#undef gDPSetCombineMode
+#define gDPSetCombineMode(pkt, a, b)	gDPSetCombineLERP(pkt, a, b)
+#undef gsDPSetCombineMode
+#define	gsDPSetCombineMode(a, b)	gsDPSetCombineLERP(a, b)
+#undef gDPSetColor
+#define	gDPSetColor(pkt, c, d)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(c, 24, 8);				\
+	_g->words.w1 = (unsigned int)(d);				\
+}
+#undef gsDPSetColor
+#define	gsDPSetColor(c, d)						\
+{{									\
+	_SHIFTL(c, 24, 8), (unsigned int)(d)				\
+}}
+#undef DPRGBColor
+#define	DPRGBColor(pkt, cmd, r, g, b, a)				\
+            gDPSetColor(pkt, cmd,					\
+			(_SHIFTL(r, 24, 8) | _SHIFTL(g, 16, 8) | 	\
+			 _SHIFTL(b, 8, 8) | _SHIFTL(a, 0, 8)))
+#undef sDPRGBColor
+#define	sDPRGBColor(cmd, r, g, b, a)					\
+	    gsDPSetColor(cmd,						\
+			 (_SHIFTL(r, 24, 8) | _SHIFTL(g, 16, 8) | 	\
+			  _SHIFTL(b, 8, 8) | _SHIFTL(a, 0, 8)))
+#undef gDPSetEnvColor
+#define	gDPSetEnvColor(pkt, r, g, b, a)					\
+            DPRGBColor(pkt, G_SETENVCOLOR, r,g,b,a)
+#undef gsDPSetEnvColor
+#define	gsDPSetEnvColor(r, g, b, a)					\
+            sDPRGBColor(G_SETENVCOLOR, r,g,b,a)
+#undef gDPSetBlendColor
+#define	gDPSetBlendColor(pkt, r, g, b, a)				\
+            DPRGBColor(pkt, G_SETBLENDCOLOR, r,g,b,a)
+#undef gsDPSetBlendColor
+#define	gsDPSetBlendColor(r, g, b, a)					\
+            sDPRGBColor(G_SETBLENDCOLOR, r,g,b,a)
+#undef gDPSetFogColor
+#define	gDPSetFogColor(pkt, r, g, b, a)					\
+            DPRGBColor(pkt, G_SETFOGCOLOR, r,g,b,a)
+#undef gsDPSetFogColor
+#define	gsDPSetFogColor(r, g, b, a)					\
+            sDPRGBColor(G_SETFOGCOLOR, r,g,b,a)
+#undef gDPSetFillColor
+#define	gDPSetFillColor(pkt, d)						\
+            gDPSetColor(pkt, G_SETFILLCOLOR, (d))
+#undef gsDPSetFillColor
+#define	gsDPSetFillColor(d)						\
+            gsDPSetColor(G_SETFILLCOLOR, (d))
+#undef gDPSetPrimDepth
+#define	gDPSetPrimDepth(pkt, z, dz)					\
+		gDPSetColor(pkt, G_SETPRIMDEPTH, 			\
+			    _SHIFTL(z, 16, 16) | _SHIFTL(dz, 0, 16))
+#undef gsDPSetPrimDepth
+#define	gsDPSetPrimDepth(z, dz)						\
+		gsDPSetColor(G_SETPRIMDEPTH, _SHIFTL(z, 16, 16) | 	\
+			     _SHIFTL(dz, 0, 16))
+#undef gDPSetPrimColor
+#define	gDPSetPrimColor(pkt, m, l, r, g, b, a)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 =	(_SHIFTL(G_SETPRIMCOLOR, 24, 8) | 		\
+			 _SHIFTL(m, 8, 8) | _SHIFTL(l, 0, 8));		\
+	_g->words.w1 =  (_SHIFTL(r, 24, 8) | _SHIFTL(g, 16, 8) | 	\
+			 _SHIFTL(b, 8, 8) | _SHIFTL(a, 0, 8));		\
+}
+#undef gsDPSetPrimColor
+#define	gsDPSetPrimColor(m, l, r, g, b, a)				\
+{{									\
+	(_SHIFTL(G_SETPRIMCOLOR, 24, 8) | _SHIFTL(m, 8, 8) |		\
+	 _SHIFTL(l, 0, 8)),						\
+	(_SHIFTL(r, 24, 8) | _SHIFTL(g, 16, 8) | _SHIFTL(b, 8, 8) |	\
+	 _SHIFTL(a, 0, 8))						\
+}}
+#undef gDPSetOtherMode
+#define	gDPSetOtherMode(pkt, mode0, mode1)				\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_RDPSETOTHERMODE,24,8)|_SHIFTL(mode0,0,24);\
+	_g->words.w1 = (unsigned int)(mode1);				\
+}
+#undef gsDPSetOtherMode
+#define	gsDPSetOtherMode(mode0, mode1)					\
+{{									\
+	_SHIFTL(G_RDPSETOTHERMODE,24,8)|_SHIFTL(mode0,0,24),		\
+	(unsigned int)(mode1)						\
+}}
+#undef G_TX_LOADTILE
+#define	G_TX_LOADTILE	7
+#undef G_TX_RENDERTILE
+#define	G_TX_RENDERTILE	0
+#undef G_TX_NOMIRROR
+#define	G_TX_NOMIRROR	0
+#undef G_TX_WRAP
+#define	G_TX_WRAP	0
+#undef G_TX_MIRROR
+#define	G_TX_MIRROR	0x1
+#undef G_TX_CLAMP
+#define	G_TX_CLAMP	0x2
+#undef G_TX_NOMASK
+#define	G_TX_NOMASK	0
+#undef G_TX_NOLOD
+#define	G_TX_NOLOD	0
+#ifndef MAX
+#undef MAX
+#define MAX(a, b)				((a) > (b) ? (a) : (b))
+#endif
+#ifndef MIN
+#undef MIN
+#define MIN(a, b)				((a) < (b) ? (a) : (b))
+#endif
+#undef G_TX_DXT_FRAC
+#define	G_TX_DXT_FRAC	11
+#ifdef _HW_VERSION_1
+#undef G_TX_LDBLK_MAX_TXL
+#define G_TX_LDBLK_MAX_TXL	4095
+#else
+#undef G_TX_LDBLK_MAX_TXL
+#define G_TX_LDBLK_MAX_TXL	2047
+#endif /* _HW_VERSION_1 */
+#undef TXL2WORDS
+#define TXL2WORDS(txls, b_txl)	MAX(1, ((txls)*(b_txl)/8))
+#undef CALC_DXT
+#define CALC_DXT(width, b_txl)	\
+		(((1 << G_TX_DXT_FRAC) + TXL2WORDS(width, b_txl) - 1) / \
+					TXL2WORDS(width, b_txl))
+#undef TXL2WORDS_4b
+#define TXL2WORDS_4b(txls)	MAX(1, ((txls)/16))
+#undef CALC_DXT_4b
+#define CALC_DXT_4b(width)	\
+		(((1 << G_TX_DXT_FRAC) + TXL2WORDS_4b(width) - 1) / \
+					TXL2WORDS_4b(width))
+#undef gDPLoadTileGeneric
+#define gDPLoadTileGeneric(pkt, c, tile, uls, ult, lrs, lrt)		\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(c, 24, 8) | _SHIFTL(uls, 12, 12) |	\
+		      _SHIFTL(ult, 0, 12);				\
+	_g->words.w1 = _SHIFTL(tile, 24, 3) | _SHIFTL(lrs, 12, 12) |	\
+		      _SHIFTL(lrt, 0, 12);				\
+}
+#undef gsDPLoadTileGeneric
+#define gsDPLoadTileGeneric(c, tile, uls, ult, lrs, lrt)		\
+{{									\
+	_SHIFTL(c, 24, 8) | _SHIFTL(uls, 12, 12) | _SHIFTL(ult, 0, 12),	\
+	_SHIFTL(tile, 24, 3) | _SHIFTL(lrs, 12, 12) | _SHIFTL(lrt, 0, 12)\
+}}
+#undef gDPSetTileSize
+#define	gDPSetTileSize(pkt, t, uls, ult, lrs, lrt)			\
+		gDPLoadTileGeneric(pkt, G_SETTILESIZE, t, uls, ult, lrs, lrt)
+#undef gsDPSetTileSize
+#define	gsDPSetTileSize(t, uls, ult, lrs, lrt)				\
+		gsDPLoadTileGeneric(G_SETTILESIZE, t, uls, ult, lrs, lrt)
+#undef gDPLoadTile
+#define	gDPLoadTile(pkt, t, uls, ult, lrs, lrt)				\
+		gDPLoadTileGeneric(pkt, G_LOADTILE, t, uls, ult, lrs, lrt)
+#undef gsDPLoadTile
+#define	gsDPLoadTile(t, uls, ult, lrs, lrt)				\
+		gsDPLoadTileGeneric(G_LOADTILE, t, uls, ult, lrs, lrt)
+#undef gDPSetTile
+#define	gDPSetTile(pkt, fmt, siz, line, tmem, tile, palette, cmt,	\
+		maskt, shiftt, cms, masks, shifts)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_SETTILE, 24, 8) | _SHIFTL(fmt, 21, 3) |\
+		       _SHIFTL(siz, 19, 2) | _SHIFTL(line, 9, 9) |	\
+		       _SHIFTL(tmem, 0, 9);				\
+	_g->words.w1 = _SHIFTL(tile, 24, 3) | _SHIFTL(palette, 20, 4) |	\
+		       _SHIFTL(cmt, 18, 2) | _SHIFTL(maskt, 14, 4) |	\
+		       _SHIFTL(shiftt, 10, 4) |_SHIFTL(cms, 8, 2) |	\
+		       _SHIFTL(masks, 4, 4) | _SHIFTL(shifts, 0, 4);	\
+}
+#undef gsDPSetTile
+#define	gsDPSetTile(fmt, siz, line, tmem, tile, palette, cmt,		\
+		maskt, shiftt, cms, masks, shifts)			\
+{{									\
+	(_SHIFTL(G_SETTILE, 24, 8) | _SHIFTL(fmt, 21, 3) | 		\
+	 _SHIFTL(siz, 19, 2) | _SHIFTL(line, 9, 9) | _SHIFTL(tmem, 0, 9)),\
+        (_SHIFTL(tile, 24, 3) | _SHIFTL(palette, 20, 4) | 		\
+	 _SHIFTL(cmt, 18, 2) | _SHIFTL(maskt, 14, 4) | 			\
+	 _SHIFTL(shiftt, 10, 4) | _SHIFTL(cms, 8, 2) | 			\
+	 _SHIFTL(masks, 4, 4) | _SHIFTL(shifts, 0, 4))			\
+}}
+#undef gDPLoadBlock
+#define gDPLoadBlock(pkt, tile, uls, ult, lrs, dxt)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_LOADBLOCK, 24, 8) | 			\
+			_SHIFTL(uls, 12, 12) | _SHIFTL(ult, 0, 12));	\
+	_g->words.w1 = (_SHIFTL(tile, 24, 3) |				\
+			_SHIFTL((MIN(lrs,G_TX_LDBLK_MAX_TXL)), 12, 12) |\
+			_SHIFTL(dxt, 0, 12));				\
+}
+#undef gsDPLoadBlock
+#define gsDPLoadBlock(tile, uls, ult, lrs, dxt)				\
+{{									\
+	(_SHIFTL(G_LOADBLOCK, 24, 8) | _SHIFTL(uls, 12, 12) | 		\
+	 _SHIFTL(ult, 0, 12)),						\
+	(_SHIFTL(tile, 24, 3) | 					\
+	 _SHIFTL((MIN(lrs,G_TX_LDBLK_MAX_TXL)), 12, 12) |		\
+	 _SHIFTL(dxt, 0, 12))						\
+}}
+#undef gDPLoadTLUTCmd
+#define	gDPLoadTLUTCmd(pkt, tile, count)				\
+{									\
+	Gfx *_g = (Gfx *)pkt;						\
+									\
+	_g->words.w0 = _SHIFTL(G_LOADTLUT, 24, 8);			\
+	_g->words.w1 = _SHIFTL((tile), 24, 3) | _SHIFTL((count), 14, 10);\
+}
+#undef gsDPLoadTLUTCmd
+#define	gsDPLoadTLUTCmd(tile, count)					\
+{{									\
+	_SHIFTL(G_LOADTLUT, 24, 8),					\
+	_SHIFTL((tile), 24, 3) | _SHIFTL((count), 14, 10)		\
+}}
+#undef gDPLoadTextureBlock
+#define	gDPLoadTextureBlock(pkt, timg, fmt, siz, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, 0, G_TX_LOADTILE, 	\
+		0 , cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT) -1,	\
+		CALC_DXT(width, siz##_BYTES)); 				\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((width) * siz##_LINE_BYTES)+7)>>3, 0,			\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadTextureBlockYuv
+#define	gDPLoadTextureBlockYuv(pkt, timg, fmt, siz, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, 0, G_TX_LOADTILE, 	\
+		0 , cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT) -1,	\
+		CALC_DXT(width, siz##_BYTES)); 				\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((width) * 1)+7)>>3, 0,				\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadTextureBlockS
+#define	gDPLoadTextureBlockS(pkt, timg, fmt, siz, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, 0, G_TX_LOADTILE, 	\
+		0 , cmt, maskt,	shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,0);	\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((width) * siz##_LINE_BYTES)+7)>>3, 0,			\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadMultiBlockS
+#define	gDPLoadMultiBlockS(pkt, timg, tmem, rtile, fmt, siz, width, 	\
+		   height, pal, cms, cmt, masks, maskt, shifts, shiftt)	\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 	\
+		0 , cmt, maskt,	shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,0);	\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((width) * siz##_LINE_BYTES)+7)>>3, tmem,		\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts);						\
+	gDPSetTileSize(pkt, rtile, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadTextureBlockYuvS
+#define	gDPLoadTextureBlockYuvS(pkt, timg, fmt, siz, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, 0, G_TX_LOADTILE, 	\
+		0 , cmt, maskt,	shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,0);	\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((width) * 1)+7)>>3, 0,				\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef _gDPLoadTextureBlock
+#define	_gDPLoadTextureBlock(pkt, timg, tmem, fmt, siz, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE,  \
+		0, cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)); 				\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz, (((width) * siz##_LINE_BYTES)+7)>>3,	\
+		tmem, G_TX_RENDERTILE, pal, cmt,			\
+		maskt, shiftt, cms, masks, shifts);			\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef _gDPLoadTextureBlockTile
+#define	_gDPLoadTextureBlockTile(pkt, timg, tmem, rtile, fmt, siz, width,  \
+		height, pal, cms, cmt, masks, maskt, shifts, shiftt)	\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 0,\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)); 				\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz, (((width) * siz##_LINE_BYTES)+7)>>3,	\
+		tmem, rtile, pal, cmt,					\
+		maskt, shiftt, cms, masks, shifts);			\
+	gDPSetTileSize(pkt, rtile, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadMultiBlock
+#define	gDPLoadMultiBlock(pkt, timg, tmem, rtile, fmt, siz, width,  	\
+		height, pal, cms, cmt, masks, maskt, shifts, shiftt)	\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz##_LOAD_BLOCK, 1, timg);	\
+	gDPSetTile(pkt, fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 0,\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)); 				\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz, (((width) * siz##_LINE_BYTES)+7)>>3,	\
+		tmem, rtile, pal, cmt,					\
+		maskt, shiftt, cms, masks, shifts);			\
+	gDPSetTileSize(pkt, rtile, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gsDPLoadTextureBlock
+#define	gsDPLoadTextureBlock(timg, fmt, siz, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, siz##_LOAD_BLOCK, 1, timg),		\
+	gsDPSetTile(fmt, siz##_LOAD_BLOCK, 0, 0, 			\
+		G_TX_LOADTILE, 	0 , cmt, maskt,	shiftt, cms, 		\
+		masks, shifts),						\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)), 				\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz, ((((width) * siz##_LINE_BYTES)+7)>>3), 0,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadTextureBlockS
+#define	gsDPLoadTextureBlockS(timg, fmt, siz, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, siz##_LOAD_BLOCK, 1, timg),		\
+	gsDPSetTile(fmt, siz##_LOAD_BLOCK, 0, 0, G_TX_LOADTILE, 0 , 	\
+		cmt, maskt,shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1, 0 ),\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz, ((((width) * siz##_LINE_BYTES)+7)>>3), 0,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef _gsDPLoadTextureBlock
+#define	_gsDPLoadTextureBlock(timg, tmem, fmt, siz, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, siz##_LOAD_BLOCK, 1, timg),		\
+	gsDPSetTile(fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 	\
+		0 , cmt, maskt,	shiftt, cms, masks, shifts),		\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)), 				\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz,						\
+		((((width) * siz##_LINE_BYTES)+7)>>3), tmem,		\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef _gsDPLoadTextureBlockTile
+#define	_gsDPLoadTextureBlockTile(timg, tmem, rtile, fmt, siz, width,	\
+		height, pal, cms, cmt, masks, maskt, shifts, shiftt)	\
+									\
+	gsDPSetTextureImage(fmt, siz##_LOAD_BLOCK, 1, timg),		\
+	gsDPSetTile(fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 	\
+		0 , cmt, maskt,	shiftt, cms, masks, shifts),		\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)), 				\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz,						\
+		((((width) * siz##_LINE_BYTES)+7)>>3), tmem,		\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts),						\
+	gsDPSetTileSize(rtile, 0, 0,					\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadMultiBlock
+#define	gsDPLoadMultiBlock(timg, tmem, rtile, fmt, siz, width,		\
+		height, pal, cms, cmt, masks, maskt, shifts, shiftt)	\
+									\
+	gsDPSetTextureImage(fmt, siz##_LOAD_BLOCK, 1, timg),		\
+	gsDPSetTile(fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 	\
+		0 , cmt, maskt,	shiftt, cms, masks, shifts),		\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1,	\
+		CALC_DXT(width, siz##_BYTES)), 				\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz,						\
+		((((width) * siz##_LINE_BYTES)+7)>>3), tmem,		\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts),						\
+	gsDPSetTileSize(rtile, 0, 0,					\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadMultiBlockS
+#define	gsDPLoadMultiBlockS(timg, tmem, rtile, fmt, siz, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, siz##_LOAD_BLOCK, 1, timg),		\
+	gsDPSetTile(fmt, siz##_LOAD_BLOCK, 0, tmem, G_TX_LOADTILE, 0 , 	\
+		cmt, maskt,shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, 				\
+		(((width)*(height) + siz##_INCR) >> siz##_SHIFT)-1, 0 ),\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz, ((((width) * siz##_LINE_BYTES)+7)>>3), tmem,\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts),						\
+	gsDPSetTileSize(rtile, 0, 0,					\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gDPLoadTextureBlock_4b
+#define	gDPLoadTextureBlock_4b(pkt, timg, fmt, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);		\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0,	\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0,				\
+		(((width)*(height)+3)>>2)-1,				\
+		CALC_DXT_4b(width)); 					\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), 0,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadTextureBlock_4bS
+#define	gDPLoadTextureBlock_4bS(pkt, timg, fmt, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);		\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0,	\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0,				\
+		(((width)*(height)+3)>>2)-1, 0 );			\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), 0,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadMultiBlock_4b
+#define	gDPLoadMultiBlock_4b(pkt, timg, tmem, rtile, fmt, width, height,\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);		\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0,	\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0,				\
+		(((width)*(height)+3)>>2)-1,				\
+		CALC_DXT_4b(width));					\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), tmem,	\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts);						\
+	gDPSetTileSize(pkt, rtile, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadMultiBlock_4bS
+#define	gDPLoadMultiBlock_4bS(pkt, timg, tmem, rtile, fmt, width, height,\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);		\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0,	\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0,				\
+		(((width)*(height)+3)>>2)-1, 0 );			\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), tmem,	\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts);						\
+	gDPSetTileSize(pkt, rtile, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef _gDPLoadTextureBlock_4b
+#define	_gDPLoadTextureBlock_4b(pkt, timg, tmem, fmt, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_16b, 1, timg);		\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0,	\
+		cmt, maskt, shiftt, cms, masks, shifts);		\
+	gDPLoadSync(pkt);						\
+	gDPLoadBlock(pkt, G_TX_LOADTILE, 0, 0,				\
+		(((width)*(height)+3)>>2)-1,				\
+		CALC_DXT_4b(width));					\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), tmem,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE, 0, 0,			\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gsDPLoadTextureBlock_4b
+#define	gsDPLoadTextureBlock_4b(timg, fmt, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_16b, 1, timg),		\
+	gsDPSetTile(fmt, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0 , cmt,	\
+		maskt, shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, (((width)*(height)+3)>>2)-1,	\
+		CALC_DXT_4b(width)),					\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), 0,		\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadTextureBlock_4bS
+#define	gsDPLoadTextureBlock_4bS(timg, fmt, width, height,		\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_16b, 1, timg),		\
+	gsDPSetTile(fmt, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0 , cmt,	\
+		maskt, shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, (((width)*(height)+3)>>2)-1,0),\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), 0,		\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadMultiBlock_4b
+#define	gsDPLoadMultiBlock_4b(timg, tmem, rtile, fmt, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_16b, 1, timg),		\
+	gsDPSetTile(fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0 , cmt,	\
+		maskt, shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, (((width)*(height)+3)>>2)-1,	\
+		CALC_DXT_4b(width)), 					\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), tmem,	\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts),						\
+	gsDPSetTileSize(rtile, 0, 0,					\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadMultiBlock_4bS
+#define	gsDPLoadMultiBlock_4bS(timg, tmem, rtile, fmt, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_16b, 1, timg),		\
+	gsDPSetTile(fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0 , cmt,	\
+		maskt, shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, (((width)*(height)+3)>>2)-1,0),\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), tmem,	\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts),						\
+	gsDPSetTileSize(rtile, 0, 0,					\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#undef _gsDPLoadTextureBlock_4b
+#define	_gsDPLoadTextureBlock_4b(timg, tmem, fmt, width, height,	\
+		pal, cms, cmt, masks, maskt, shifts, shiftt)		\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_16b, 1, timg),		\
+	gsDPSetTile(fmt, G_IM_SIZ_16b, 0, tmem, G_TX_LOADTILE, 0 , cmt,	\
+		maskt, shiftt, cms, masks, shifts),			\
+	gsDPLoadSync(),							\
+	gsDPLoadBlock(G_TX_LOADTILE, 0, 0, (((width)*(height)+3)>>2)-1,	\
+		CALC_DXT_4b(width)), 					\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, ((((width)>>1)+7)>>3), tmem,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE, 0, 0,				\
+		((width)-1) << G_TEXTURE_IMAGE_FRAC,			\
+		((height)-1) << G_TEXTURE_IMAGE_FRAC)
+#ifndef _HW_VERSION_1
+#undef gDPLoadTextureTile
+#define	gDPLoadTextureTile(pkt, timg, fmt, siz, width, height,		\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz, width, timg);			\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((((lrs)-(uls)+1) * siz##_TILE_BYTES)+7)>>3), 0,	\
+		G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPLoadSync(pkt);						\
+	gDPLoadTile(	pkt, G_TX_LOADTILE,				\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC);			\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((((lrs)-(uls)+1) * siz##_LINE_BYTES)+7)>>3), 0,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE,				\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)			\
+}
+#else /******** WORKAROUND hw 1 load tile bug ********/
+#undef gDPLoadTextureTile
+#define	gDPLoadTextureTile(pkt, timg, fmt, siz, width, height,		\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+									\
+{									\
+	int _loadtile_i, _loadtile_nw; Gfx *_loadtile_temp = pkt; 	\
+	guDPLoadTextureTile(_loadtile_temp, timg, fmt, siz, 		\
+		width, height,        					\
+                uls, ult, lrs, lrt, pal,                                \
+                cms, cmt, masks, maskt, shifts, shiftt);		\
+	_loadtile_nw = guGetDPLoadTextureTileSz(ult, lrt) - 1;		\
+	for(_loadtile_i = 0; _loadtile_i < _loadtile_nw; _loadtile_i++)	\
+	  pkt;								\
+}
+#endif /* HW_VERSION_1 */
+#undef gDPLoadMultiTile
+#define	gDPLoadMultiTile(pkt, timg, tmem, rtile, fmt, siz, width, height,\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+{									\
+	gDPSetTextureImage(pkt, fmt, siz, width, timg);			\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((((lrs)-(uls)+1) * siz##_TILE_BYTES)+7)>>3), tmem,	\
+		G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, masks,	\
+		shifts);						\
+	gDPLoadSync(pkt);						\
+	gDPLoadTile(	pkt, G_TX_LOADTILE,				\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC);			\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, siz,					\
+		(((((lrs)-(uls)+1) * siz##_LINE_BYTES)+7)>>3), tmem,	\
+		rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		shifts);						\
+	gDPSetTileSize(pkt, rtile,					\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gsDPLoadTextureTile
+#define	gsDPLoadTextureTile(timg, fmt, siz, width, height,		\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+									\
+	gsDPSetTextureImage(fmt, siz, width, timg),			\
+	gsDPSetTile(fmt, siz, 						\
+		    (((((lrs)-(uls)+1) * siz##_TILE_BYTES)+7)>>3), 0,	\
+		    G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, masks,	\
+		    shifts),						\
+	gsDPLoadSync(),							\
+	gsDPLoadTile(	G_TX_LOADTILE,					\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC),			\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz, 						\
+		    (((((lrs)-(uls)+1) * siz##_LINE_BYTES)+7)>>3), 0,	\
+		    G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,\
+		    shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE,				\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadMultiTile
+#define	gsDPLoadMultiTile(timg, tmem, rtile, fmt, siz, width, height,	\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+									\
+	gsDPSetTextureImage(fmt, siz, width, timg),			\
+	gsDPSetTile(fmt, siz, 						\
+		    (((((lrs)-(uls)+1) * siz##_TILE_BYTES)+7)>>3), 	\
+		    tmem, G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, 	\
+		    masks, shifts),					\
+	gsDPLoadSync(),							\
+	gsDPLoadTile(	G_TX_LOADTILE,					\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC),			\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, siz, 						\
+		    (((((lrs)-(uls)+1) * siz##_LINE_BYTES)+7)>>3), 	\
+		    tmem, rtile, pal, cmt, maskt, shiftt, cms, masks,	\
+		    shifts),						\
+	gsDPSetTileSize(rtile,						\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)
+#undef gDPLoadTextureTile_4b
+#define	gDPLoadTextureTile_4b(pkt, timg, fmt, width, height,		\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_8b, ((width)>>1), timg);	\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_8b, 				\
+		   (((((lrs)-(uls)+1)>>1)+7)>>3), 0,			\
+		   G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, masks,	\
+		   shifts);						\
+	gDPLoadSync(pkt);						\
+	gDPLoadTile(	pkt, G_TX_LOADTILE,				\
+			(uls)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(ult)<<(G_TEXTURE_IMAGE_FRAC),			\
+			(lrs)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(lrt)<<(G_TEXTURE_IMAGE_FRAC));			\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, 				\
+		   (((((lrs)-(uls)+1)>>1)+7)>>3), 0,			\
+		   G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, 	\
+		   masks, shifts);					\
+	gDPSetTileSize(pkt, G_TX_RENDERTILE,				\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gDPLoadMultiTile_4b
+#define	gDPLoadMultiTile_4b(pkt, timg, tmem, rtile, fmt, width, height,	\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+{									\
+	gDPSetTextureImage(pkt, fmt, G_IM_SIZ_8b, ((width)>>1), timg);	\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_8b, 			        \
+		   (((((lrs)-(uls)+1)>>1)+7)>>3), tmem,			\
+		   G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, masks,	\
+		   shifts);						\
+	gDPLoadSync(pkt);						\
+	gDPLoadTile(	pkt, G_TX_LOADTILE,				\
+			(uls)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(ult)<<(G_TEXTURE_IMAGE_FRAC),			\
+			(lrs)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(lrt)<<(G_TEXTURE_IMAGE_FRAC));			\
+	gDPPipeSync(pkt);						\
+	gDPSetTile(pkt, fmt, G_IM_SIZ_4b, 				\
+		   (((((lrs)-(uls)+1)>>1)+7)>>3), tmem,			\
+		   rtile, pal, cmt, maskt, shiftt, cms, masks,		\
+		   shifts);						\
+	gDPSetTileSize(pkt, rtile,					\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)			\
+}
+#undef gsDPLoadTextureTile_4b
+#define	gsDPLoadTextureTile_4b(timg, fmt, width, height,		\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_8b, ((width)>>1), timg),	\
+	gsDPSetTile(fmt, G_IM_SIZ_8b, (((((lrs)-(uls)+1)>>1)+7)>>3), 0,	\
+		G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPLoadSync(),							\
+	gsDPLoadTile(	G_TX_LOADTILE,					\
+			(uls)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(ult)<<(G_TEXTURE_IMAGE_FRAC),			\
+			(lrs)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(lrt)<<(G_TEXTURE_IMAGE_FRAC)),			\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, (((((lrs)-(uls)+1)>>1)+7)>>3), 0,	\
+		G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks,	\
+		shifts),						\
+	gsDPSetTileSize(G_TX_RENDERTILE,				\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)
+#undef gsDPLoadMultiTile_4b
+#define	gsDPLoadMultiTile_4b(timg, tmem, rtile, fmt, width, height,	\
+		uls, ult, lrs, lrt, pal,				\
+		cms, cmt, masks, maskt, shifts, shiftt)			\
+									\
+	gsDPSetTextureImage(fmt, G_IM_SIZ_8b, ((width)>>1), timg),	\
+	gsDPSetTile(fmt, G_IM_SIZ_8b, (((((lrs)-(uls)+1)>>1)+7)>>3), 	\
+		    tmem, G_TX_LOADTILE, 0 , cmt, maskt, shiftt, cms, 	\
+		    masks, shifts),					\
+	gsDPLoadSync(),							\
+	gsDPLoadTile(	G_TX_LOADTILE,					\
+			(uls)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(ult)<<(G_TEXTURE_IMAGE_FRAC),			\
+			(lrs)<<(G_TEXTURE_IMAGE_FRAC-1),		\
+			(lrt)<<(G_TEXTURE_IMAGE_FRAC)),			\
+	gsDPPipeSync(),							\
+	gsDPSetTile(fmt, G_IM_SIZ_4b, (((((lrs)-(uls)+1)>>1)+7)>>3), 	\
+		    tmem, rtile, pal, cmt, maskt, shiftt, cms, masks,	\
+		    shifts),						\
+	gsDPSetTileSize(rtile,						\
+			(uls)<<G_TEXTURE_IMAGE_FRAC,			\
+			(ult)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrs)<<G_TEXTURE_IMAGE_FRAC,			\
+			(lrt)<<G_TEXTURE_IMAGE_FRAC)
+#ifndef _HW_VERSION_1
+#undef gDPLoadTLUT_pal16
+#define gDPLoadTLUT_pal16(pkt, pal, dram)				\
+{									\
+	gDPSetTextureImage(pkt, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, dram);	\
+	gDPTileSync(pkt);						\
+	gDPSetTile(pkt, 0, 0, 0, (256+(((pal)&0xf)*16)),		\
+		G_TX_LOADTILE, 0 , 0, 0, 0, 0, 0, 0);			\
+	gDPLoadSync(pkt);						\
+	gDPLoadTLUTCmd(pkt, G_TX_LOADTILE, 15);				\
+	gDPPipeSync(pkt)						\
+}
+#else /* **** WORKAROUND hardware 1 load_tlut bug ****** */
+#undef gDPLoadTLUT_pal16
+#define gDPLoadTLUT_pal16(pkt, pal, dram)				\
+									\
+        _gDPLoadTextureBlock(pkt, dram, (256+(((pal)&0xf)*16)),		\
+		G_IM_FMT_RGBA, G_IM_SIZ_16b, 4*16, 1,			\
+		pal, 0, 0, 0, 0, 0, 0)
+#endif /* _HW_VERSION_1 */
+#ifndef _HW_VERSION_1
+#undef gsDPLoadTLUT_pal16
+#define gsDPLoadTLUT_pal16(pal, dram)					\
+ 									\
+	gsDPSetTextureImage(G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, dram),	\
+	gsDPTileSync(),							\
+	gsDPSetTile(0, 0, 0, (256+(((pal)&0xf)*16)),			\
+		G_TX_LOADTILE, 0 , 0, 0, 0, 0, 0, 0),			\
+	gsDPLoadSync(),							\
+	gsDPLoadTLUTCmd(G_TX_LOADTILE, 15),				\
+	gsDPPipeSync()
+#else /* **** WORKAROUND hardware 1 load_tlut bug ****** */
+#undef gsDPLoadTLUT_pal16
+#define gsDPLoadTLUT_pal16(pal, dram)                                   \
+									\
+	_gsDPLoadTextureBlock(dram, (256+(((pal)&0xf)*16)),           	\
+                G_IM_FMT_RGBA, G_IM_SIZ_16b, 4*16, 1,                   \
+                pal, 0, 0, 0, 0, 0, 0)
+#endif /* _HW_VERSION_1 */ 
+#ifndef _HW_VERSION_1
+#undef gDPLoadTLUT_pal256
+#define gDPLoadTLUT_pal256(pkt, dram)					\
+{									\
+	gDPSetTextureImage(pkt, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, dram);	\
+	gDPTileSync(pkt);						\
+	gDPSetTile(pkt, 0, 0, 0, 256,					\
+		G_TX_LOADTILE, 0 , 0, 0, 0, 0, 0, 0);			\
+	gDPLoadSync(pkt);						\
+	gDPLoadTLUTCmd(pkt, G_TX_LOADTILE, 255);			\
+	gDPPipeSync(pkt)						\
+}
+#else /* **** WORKAROUND hardware 1 load_tlut bug ****** */
+#undef gDPLoadTLUT_pal256
+#define gDPLoadTLUT_pal256(pkt, dram)                                   \
+	                                                                \
+	_gDPLoadTextureBlock(pkt, dram, 256,           			\
+                G_IM_FMT_RGBA, G_IM_SIZ_16b, 4*256, 1,			\
+                0, 0, 0, 0, 0, 0, 0)
+#endif /* _HW_VERSION_1 */
+#ifndef _HW_VERSION_1
+#undef gsDPLoadTLUT_pal256
+#define gsDPLoadTLUT_pal256(dram)					\
+ 									\
+	gsDPSetTextureImage(G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, dram),	\
+	gsDPTileSync(),							\
+	gsDPSetTile(0, 0, 0, 256,					\
+		G_TX_LOADTILE, 0 , 0, 0, 0, 0, 0, 0),			\
+	gsDPLoadSync(),							\
+	gsDPLoadTLUTCmd(G_TX_LOADTILE, 255),				\
+	gsDPPipeSync()
+#else /* **** WORKAROUND hardware 1 load_tlut bug ****** */
+#undef gsDPLoadTLUT_pal256
+#define gsDPLoadTLUT_pal256(dram)                                       \
+                                                                        \
+	_gsDPLoadTextureBlock(dram, 256,                            	\
+                G_IM_FMT_RGBA, G_IM_SIZ_16b, 4*256, 1,                  \
+                0, 0, 0, 0, 0, 0, 0)
+#endif /* _HW_VERSION_1 */
+#ifndef _HW_VERSION_1
+#undef gDPLoadTLUT
+#define gDPLoadTLUT(pkt, count, tmemaddr, dram)				\
+{									\
+	gDPSetTextureImage(pkt, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, dram);	\
+	gDPTileSync(pkt);						\
+	gDPSetTile(pkt, 0, 0, 0, tmemaddr,				\
+		G_TX_LOADTILE, 0 , 0, 0, 0, 0, 0, 0);			\
+	gDPLoadSync(pkt);						\
+	gDPLoadTLUTCmd(pkt, G_TX_LOADTILE, ((count)-1));		\
+	gDPPipeSync(pkt);						\
+}
+#else /* **** WORKAROUND hardware 1 load_tlut bug ****** */
+#undef gDPLoadTLUT
+#define gDPLoadTLUT(pkt, count, tmemaddr, dram)                         \
+									\
+        _gDPLoadTextureBlock(pkt, dram, tmemaddr,                       \
+                G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, count,                  \
+                0, 0, 0, 0, 0, 0, 0)
+#endif /* _HW_VERSION_1 */
+#ifndef _HW_VERSION_1
+#undef gsDPLoadTLUT
+#define gsDPLoadTLUT(count, tmemaddr, dram)				\
+ 									\
+	gsDPSetTextureImage(G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, dram),	\
+	gsDPTileSync(),							\
+	gsDPSetTile(0, 0, 0, tmemaddr,					\
+		G_TX_LOADTILE, 0 , 0, 0, 0, 0, 0, 0),			\
+	gsDPLoadSync(),							\
+	gsDPLoadTLUTCmd(G_TX_LOADTILE, ((count)-1)),			\
+	gsDPPipeSync()
+#else /* **** WORKAROUND hardware 1 load_tlut bug ****** */
+#undef gsDPLoadTLUT
+#define gsDPLoadTLUT(count, tmemaddr, dram)                             \
+                                                                        \
+        _gsDPLoadTextureBlock(dram, tmemaddr,                       	\
+                G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, count,                  \
+                0, 0, 0, 0, 0, 0, 0)
+#endif /* _HW_VERSION_1 */ 
+#undef gDPSetScissor
+#define gDPSetScissor(pkt, mode, ulx, uly, lrx, lry)			\
+{									\
+	Gfx *_g = (Gfx *)pkt;						\
+									\
+	_g->words.w0 = _SHIFTL(G_SETSCISSOR, 24, 8) |			\
+		       _SHIFTL((int)((float)(ulx)*4.0F), 12, 12) |	\
+                       _SHIFTL((int)((float)(uly)*4.0F), 0, 12);	\
+	_g->words.w1 = _SHIFTL(mode, 24, 2) |				\
+		       _SHIFTL((int)((float)(lrx)*4.0F), 12, 12) |	\
+                       _SHIFTL((int)((float)(lry)*4.0F), 0, 12);	\
+}
+#undef gDPSetScissorFrac
+#define gDPSetScissorFrac(pkt, mode, ulx, uly, lrx, lry)		\
+{									\
+	Gfx *_g = (Gfx *)pkt;						\
+									\
+	_g->words.w0 = _SHIFTL(G_SETSCISSOR, 24, 8) |			\
+		       _SHIFTL((int)((ulx)), 12, 12) |			\
+                       _SHIFTL((int)((uly)), 0, 12);			\
+	_g->words.w1 = _SHIFTL(mode, 24, 2) |				\
+		       _SHIFTL((int)((lrx)), 12, 12) | 			\
+                       _SHIFTL((int)((lry)), 0, 12);			\
+}
+#undef gsDPSetScissor
+#define gsDPSetScissor(mode, ulx, uly, lrx, lry)			\
+{{									\
+	_SHIFTL(G_SETSCISSOR, 24, 8) |					\
+	_SHIFTL((int)((float)(ulx)*4.0F), 12, 12) |			\
+	_SHIFTL((int)((float)(uly)*4.0F), 0, 12),			\
+	_SHIFTL(mode, 24, 2) |						\
+	_SHIFTL((int)((float)(lrx)*4.0F), 12, 12) |			\
+	_SHIFTL((int)((float)(lry)*4.0F), 0, 12)			\
+}}
+#undef gsDPSetScissorFrac
+#define gsDPSetScissorFrac(mode, ulx, uly, lrx, lry)			\
+{{									\
+	_SHIFTL(G_SETSCISSOR, 24, 8) |					\
+	_SHIFTL((int)((ulx)), 12, 12) |					\
+	_SHIFTL((int)((uly)), 0, 12),					\
+	_SHIFTL(mode, 24, 2) |						\
+	_SHIFTL((int)(lrx), 12, 12) |					\
+	_SHIFTL((int)(lry), 0, 12)					\
+}}
+#undef gDPFillRectangle
+#define	gDPFillRectangle(pkt, ulx, uly, lrx, lry)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_FILLRECT, 24, 8) | 			\
+			_SHIFTL((lrx), 14, 10) | _SHIFTL((lry), 2, 10));\
+	_g->words.w1 = (_SHIFTL((ulx), 14, 10) | _SHIFTL((uly), 2, 10));\
+}
+#undef gsDPFillRectangle
+#define	gsDPFillRectangle(ulx, uly, lrx, lry)				\
+{{									\
+	(_SHIFTL(G_FILLRECT, 24, 8) | _SHIFTL((lrx), 14, 10) | 		\
+	 _SHIFTL((lry), 2, 10)),					\
+	(_SHIFTL((ulx), 14, 10) | _SHIFTL((uly), 2, 10))		\
+}}
+#undef gDPScisFillRectangle
+#define	gDPScisFillRectangle(pkt, ulx, uly, lrx, lry)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_FILLRECT, 24, 8) | 			\
+			_SHIFTL(MAX((lrx),0), 14, 10) | 		\
+			_SHIFTL(MAX((lry),0), 2, 10));			\
+	_g->words.w1 = (_SHIFTL(MAX((ulx),0), 14, 10) | 		\
+			_SHIFTL(MAX((uly),0), 2, 10));			\
+}
+#undef gDPSetConvert
+#define	gDPSetConvert(pkt, k0, k1, k2, k3, k4, k5)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_SETCONVERT, 24, 8) |			\
+			_SHIFTL(k0, 13, 9) | _SHIFTL(k1, 4, 9) | 	\
+			_SHIFTR(k2, 5, 4));				\
+	_g->words.w1 = (_SHIFTL(k2, 27, 5) | _SHIFTL(k3, 18, 9) |	\
+			_SHIFTL(k4, 9, 9) | _SHIFTL(k5, 0, 9));		\
+}
+#undef gsDPSetConvert
+#define gsDPSetConvert(k0, k1, k2, k3, k4, k5)				\
+{{									\
+	(_SHIFTL(G_SETCONVERT, 24, 8) |					\
+	 _SHIFTL(k0, 13, 9) | _SHIFTL(k1, 4, 9) | _SHIFTR(k2, 5, 4)),	\
+	(_SHIFTL(k2, 27, 5) | _SHIFTL(k3, 18, 9) | _SHIFTL(k4, 9, 9) | 	\
+	 _SHIFTL(k5, 0, 9))						\
+}}
+#undef gDPSetKeyR
+#define	gDPSetKeyR(pkt, cR, sR, wR)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(G_SETKEYR, 24, 8);			\
+	_g->words.w1 = (_SHIFTL(wR, 16, 12) | _SHIFTL(cR, 8, 8) | 	\
+			_SHIFTL(sR, 0, 8));				\
+}
+#undef gsDPSetKeyR
+#define	gsDPSetKeyR(cR, sR, wR)						\
+{{									\
+	_SHIFTL(G_SETKEYR, 24, 8),					\
+	_SHIFTL(wR, 16, 12) | _SHIFTL(cR, 8, 8) | _SHIFTL(sR, 0, 8)	\
+}}
+#undef gDPSetKeyGB
+#define	gDPSetKeyGB(pkt, cG, sG, wG, cB, sB, wB)			\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = (_SHIFTL(G_SETKEYGB, 24, 8) |			\
+			_SHIFTL(wG, 12, 12) | _SHIFTL(wB, 0, 12));	\
+	_g->words.w1 = (_SHIFTL(cG, 24, 8) | _SHIFTL(sG, 16, 8) |	\
+			 _SHIFTL(cB, 8, 8) | _SHIFTL(sB, 0, 8));	\
+}
+#undef gsDPSetKeyGB
+#define	gsDPSetKeyGB(cG, sG, wG, cB, sB, wB)				\
+{{									\
+	(_SHIFTL(G_SETKEYGB, 24, 8) | _SHIFTL(wG, 12, 12) |		\
+	 _SHIFTL(wB, 0, 12)),						\
+	(_SHIFTL(cG, 24, 8) | _SHIFTL(sG, 16, 8) | _SHIFTL(cB, 8, 8) |	\
+	 _SHIFTL(sB, 0, 8))						\
+}}
+#undef gDPNoParam
+#define gDPNoParam(pkt, cmd)						\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(cmd, 24, 8);				\
+	_g->words.w1 = 0;						\
+}
+#undef gsDPNoParam
+#define gsDPNoParam(cmd)						\
+{{									\
+	_SHIFTL(cmd, 24, 8), 0						\
+}}
+#undef gDPParam
+#define gDPParam(pkt, cmd, param)					\
+{									\
+	Gfx *_g = (Gfx *)(pkt);						\
+									\
+	_g->words.w0 = _SHIFTL(cmd, 24, 8);				\
+	_g->words.w1 = (param);						\
+}
+#undef gsDPParam
+#define gsDPParam(cmd, param)						\
+{{									\
+	_SHIFTL(cmd, 24, 8), (param)					\
+}}
+#undef gsDPTextureRectangle
+#define gsDPTextureRectangle(xl, yl, xh, yh, tile, s, t, dsdx, dtdy)	\
+{{									\
+    (_SHIFTL(G_TEXRECT, 24, 8) | _SHIFTL(xh, 12, 12) | 			\
+     _SHIFTL(yh, 0, 12)),						\
+    (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) | _SHIFTL(yl, 0, 12)),	\
+}},									\
+{{									\
+    _SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16),				\
+    _SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16)			\
+}}
+#undef gDPTextureRectangle
+#define gDPTextureRectangle(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy)\
+{									\
+    Gfx *_g = (Gfx *)(pkt);						\
+    if (pkt);								\
+    _g->words.w0 = (_SHIFTL(G_TEXRECT, 24, 8) | _SHIFTL(xh, 12, 12) |	\
+		    _SHIFTL(yh, 0, 12));    				\
+    _g->words.w1 = (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) |	\
+		    _SHIFTL(yl, 0, 12));				\
+    _g ++;								\
+    _g->words.w0 = (_SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16));		\
+    _g->words.w1 = (_SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16));	\
+}
+#undef gsDPTextureRectangleFlip
+#define gsDPTextureRectangleFlip(xl, yl, xh, yh, tile, s, t, dsdx, dtdy) \
+{{									\
+    (_SHIFTL(G_TEXRECTFLIP, 24, 8) | _SHIFTL(xh, 12, 12) |		\
+     _SHIFTL(yh, 0, 12)),						\
+    (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) | _SHIFTL(yl, 0, 12)),	\
+}},									\
+{{									\
+    _SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16),				\
+    _SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16)			\
+}}
+#undef gDPTextureRectangleFlip
+#define gDPTextureRectangleFlip(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy)\
+{									\
+    Gfx *_g = (Gfx *)(pkt);						\
+    if (pkt);								\
+    _g->words.w0 = (_SHIFTL(G_TEXRECTFLIP, 24, 8) | _SHIFTL(xh, 12, 12) | \
+		    _SHIFTL(yh, 0, 12));    				\
+    _g->words.w1 = (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) |	\
+		    _SHIFTL(yl, 0, 12));				\
+    _g ++;								\
+    _g->words.w0 = (_SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16));		\
+    _g->words.w1 = (_SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16));	\
+}
+#undef gsSPTextureRectangle
+#define gsSPTextureRectangle(xl, yl, xh, yh, tile, s, t, dsdx, dtdy)	\
+    {{(_SHIFTL(G_TEXRECT, 24, 8) | _SHIFTL(xh, 12, 12) | _SHIFTL(yh, 0, 12)),\
+    (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) | _SHIFTL(yl, 0, 12))}},	\
+    gsImmp1(G_RDPHALF_1, (_SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16))),	\
+    gsImmp1(G_RDPHALF_2, (_SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16)))
+#undef gSPTextureRectangle
+#define gSPTextureRectangle(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy)\
+{									\
+    Gfx *_g = (Gfx *)(pkt);						\
+									\
+    _g->words.w0 = (_SHIFTL(G_TEXRECT, 24, 8) | _SHIFTL(xh, 12, 12) |	\
+		    _SHIFTL(yh, 0, 12));    				\
+    _g->words.w1 = (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) |	\
+		    _SHIFTL(yl, 0, 12));				\
+    gImmp1(pkt, G_RDPHALF_1, (_SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16)));	\
+    gImmp1(pkt, G_RDPHALF_2, (_SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16)));\
+}
+#undef gSPScisTextureRectangle
+#define gSPScisTextureRectangle(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy) \
+{                                                                            \
+    Gfx *_g = (Gfx *)(pkt);                                                  \
+                                                                             \
+    _g->words.w0 = (_SHIFTL(G_TEXRECT, 24, 8) |                              \
+                    _SHIFTL(MAX((s16)(xh),0), 12, 12) |                      \
+                    _SHIFTL(MAX((s16)(yh),0), 0, 12));                       \
+    _g->words.w1 = (_SHIFTL((tile), 24, 3) |                                 \
+                    _SHIFTL(MAX((s16)(xl),0), 12, 12) |                      \
+                    _SHIFTL(MAX((s16)(yl),0), 0, 12));                       \
+    gImmp1(pkt, G_RDPHALF_1,                                                 \
+                (_SHIFTL(((s) -                                              \
+                          (((s16)(xl) < 0) ?                                 \
+                           (((s16)(dsdx) < 0) ?                              \
+                            (MAX((((s16)(xl)*(s16)(dsdx))>>7),0)) :          \
+			    (MIN((((s16)(xl)*(s16)(dsdx))>>7),0))) : 0)),    \
+			 16, 16) |                                           \
+                 _SHIFTL(((t) -                                              \
+                          (((yl) < 0) ?                                      \
+                           (((s16)(dtdy) < 0) ?                              \
+                            (MAX((((s16)(yl)*(s16)(dtdy))>>7),0)) :          \
+                            (MIN((((s16)(yl)*(s16)(dtdy))>>7),0))) : 0)),    \
+			 0, 16)));                                           \
+    gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((dsdx), 16, 16) |                      \
+                              _SHIFTL((dtdy), 0, 16)));                      \
+}
+#undef gsSPTextureRectangleFlip
+#define gsSPTextureRectangleFlip(xl, yl, xh, yh, tile, s, t, dsdx, dtdy) \
+    {{(_SHIFTL(G_TEXRECTFLIP, 24, 8) | _SHIFTL(xh, 12, 12) |		\
+     _SHIFTL(yh, 0, 12)),						\
+    (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) | _SHIFTL(yl, 0, 12))}},	\
+    gsImmp1(G_RDPHALF_1, (_SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16))),	\
+    gsImmp1(G_RDPHALF_2, (_SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16)))
+#undef gSPTextureRectangleFlip
+#define gSPTextureRectangleFlip(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy) \
+{								       	\
+    Gfx *_g = (Gfx *)(pkt);					       	\
+									 \
+    _g->words.w0 = (_SHIFTL(G_TEXRECTFLIP, 24, 8) | _SHIFTL(xh, 12, 12) |\
+		    _SHIFTL(yh, 0, 12)); 				\
+    _g->words.w1 = (_SHIFTL(tile, 24, 3) | _SHIFTL(xl, 12, 12) |	\
+		    _SHIFTL(yl, 0, 12));				\
+    gImmp1(pkt, G_RDPHALF_1, (_SHIFTL(s, 16, 16) | _SHIFTL(t, 0, 16)));	\
+    gImmp1(pkt, G_RDPHALF_2, (_SHIFTL(dsdx, 16, 16) | _SHIFTL(dtdy, 0, 16))); \
+}
+#undef gsDPWord
+#define gsDPWord(wordhi, wordlo)			\
+    gsImmp1(G_RDPHALF_1, (unsigned int)(wordhi)),	\
+    gsImmp1(G_RDPHALF_2, (unsigned int)(wordlo))
+#undef gDPWord
+#define gDPWord(pkt, wordhi, wordlo)      		\
+{							\
+    Gfx *_g = (Gfx *)(pkt);				\
+							\
+    gImmp1(pkt, G_RDPHALF_1, (unsigned int)(wordhi));	\
+    gImmp1(pkt, G_RDPHALF_2, (unsigned int)(wordlo));	\
+}
+#undef gDPFullSync
+#define	gDPFullSync(pkt)	gDPNoParam(pkt, G_RDPFULLSYNC)
+#undef gsDPFullSync
+#define	gsDPFullSync()		gsDPNoParam(G_RDPFULLSYNC)
+#undef gDPTileSync
+#define	gDPTileSync(pkt)	gDPNoParam(pkt, G_RDPTILESYNC)
+#undef gsDPTileSync
+#define	gsDPTileSync()		gsDPNoParam(G_RDPTILESYNC)
+#undef gDPPipeSync
+#define	gDPPipeSync(pkt)	gDPNoParam(pkt, G_RDPPIPESYNC)
+#undef gsDPPipeSync
+#define	gsDPPipeSync()		gsDPNoParam(G_RDPPIPESYNC)
+#undef gDPLoadSync
+#define	gDPLoadSync(pkt)	gDPNoParam(pkt, G_RDPLOADSYNC)
+#undef gsDPLoadSync
+#define	gsDPLoadSync()		gsDPNoParam(G_RDPLOADSYNC)
+#undef gDPNoOp
+#define	gDPNoOp(pkt)		gDPNoParam(pkt, G_NOOP)
+#undef gsDPNoOp
+#define	gsDPNoOp()		gsDPNoParam(G_NOOP)
+#undef gDPNoOpTag
+#define	gDPNoOpTag(pkt, tag)	gDPParam(pkt, G_NOOP, tag)
+#undef gsDPNoOpTag
+#define	gsDPNoOpTag(tag)	gsDPParam(G_NOOP, tag)
+#endif /* _LANGUAGE_C */
+#endif /* _GBI_H_ */
