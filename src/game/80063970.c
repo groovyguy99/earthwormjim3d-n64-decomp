@@ -1,4 +1,5 @@
 #include "common.h"
+#include "collision.h"
 #include "vec3f.h"
 #include "mover.h"
 #include "levobj.h"
@@ -1861,41 +1862,21 @@ void levobj_12_nop(void) {
 void levobj_14_nop(void) {
 }
 
-typedef struct {
-    u8 p0[2];
-    u16 period;
-    u8 p4[4];
-    u16 timer;
-    u16 cool;
-} LvScaleData;
-typedef struct {
-    u8 p0[0x10];
-    LevelMover *model;
-    u8 p14[8];
-    LvScaleData *data;
-} LvObj16;
-typedef struct {
-    u8 p0[0xE];
-    u16 standing;
-} LvStandP;
-typedef struct {
-    u8 b[0xD0];
-} LvObjSlot;
-void levobj_16_step_platform(LvObj16 *o, u8 touching, LvStandP *p, s32 a3, LevelState *lvl) {
+void levobj_16_step_platform(LevelObj *o, u8 touching, CollisionList *hits, s32 a3, LevelState *lvl) {
     f32 t;
     u16 cnt, per;
-    if (o->model != NULL) {
-        (*(s32 *)&o->model->startTime) = 0;
-        if (o->data->timer != 0) {
-            o->data->timer++;
-            cnt = o->data->timer;
-            per = o->data->period;
+    if (o->mover != NULL) {
+        (*(s32 *)&o->mover->startTime) = 0;
+        if (o->script->stepPlatform.timer != 0) {
+            o->script->stepPlatform.timer++;
+            cnt = o->script->stepPlatform.timer;
+            per = o->script->stepPlatform.period;
             if (cnt < per) {
                 t = (f32)cnt / (f32)per;
             } else {
                 t = (f32)(per * 2 - cnt) / (f32)per;
                 if (cnt == per * 2) {
-                    o->data->timer = 0;
+                    o->script->stepPlatform.timer = 0;
                 }
             }
             if (t < 0.5f) {
@@ -1903,21 +1884,21 @@ void levobj_16_step_platform(LvObj16 *o, u8 touching, LvStandP *p, s32 a3, Level
             } else {
                 t = 1.0f - 2.0f * ((1.0f - t) * (1.0f - t));
             }
-            o->model->time = o->model->links->length * t;
+            o->mover->time = o->mover->links->length * t;
             return;
         }
-        o->model->time = 0.0f;
-        if (!touching || p == NULL || p->standing == 0 || &*(LvObjSlot *)&lvl->objs[p->standing - 1].drawData != (LvObjSlot *)o) {
-            if (o->data->cool != 0) {
-                o->data->cool--;
+        o->mover->time = 0.0f;
+        if (!touching || hits == NULL || hits->standingObj == 0 || &lvl->objs[hits->standingObj - 1] != o) {
+            if (o->script->stepPlatform.cooldown != 0) {
+                o->script->stepPlatform.cooldown--;
             }
         } else {
-            if (o->data->cool != 0) {
-                o->data->cool = 10;
+            if (o->script->stepPlatform.cooldown != 0) {
+                o->script->stepPlatform.cooldown = 10;
                 return;
             }
-            o->data->cool = 10;
-            o->data->timer = 1;
+            o->script->stepPlatform.cooldown = 10;
+            o->script->stepPlatform.timer = 1;
         }
     }
 }
@@ -4794,9 +4775,9 @@ void levobj_run_on_draw(LevelObj *o, s32 a1, u8 a2) {
     }
 }
 
-void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
-    hud_banner_set(&gHudState, *arg0, 0x14, 0x140, 0x96);
-    trigger_fire(&gCurLevel->triggers, arg1, 0, gCurLevel);
+void trigact_00_checkpoint(TriggerAction *action, s16 switchId) {
+    hud_banner_set(&gHudState, action->name, 0x14, 0x140, 0x96);
+    trigger_fire(&gCurLevel->triggers, switchId, 0, gCurLevel);
 }
 
 void trigact_01_nop(void) {
@@ -4811,21 +4792,21 @@ void trigact_03_nop(void) {
 void trigact_04_nop(void) {
 }
 
-void trigact_05_fade(LevelObj *arg0) {
-    if (*(f32 *)&arg0->model == 0.0f) {
-        *(f32 *)&arg0->model = 1.0f;
+void trigact_05_fade(TriggerAction *action) {
+    if (action->arg == 0.0f) {
+        action->arg = 1.0f;
     }
 }
 
 void trigact_06_nop(void) {
 }
 
-void trigact_07_lightning(LevelObj *arg0) {
+void trigact_07_lightning(TriggerAction *action) {
     register u8 r asm("s1"); register u8 g asm("s4"); register u8 b asm("s2");
     u8 hit;
     s32 type;
 
-    type = *(f32 *)&arg0->model;
+    type = action->arg;
     hit = 0;
     switch (type) {
     case 0:
@@ -4907,30 +4888,26 @@ void trigact_07_lightning(LevelObj *arg0) {
         break;
     }
     { if (hit) {
-        (*(u8 *)((u8 *)gCurLevel + 0x5F0)) = r;
-        (*(u8 *)((u8 *)gCurLevel + 0x5F1)) = g;
-        (*(u8 *)((u8 *)gCurLevel + 0x5F2)) = b;
-        (*(u8 *)((u8 *)gCurLevel + 0x5F4)) = r;
-        (*(u8 *)((u8 *)gCurLevel + 0x5F5)) = g;
-        (*(u8 *)((u8 *)gCurLevel + 0x5F6)) = b;
-        (*(u8 *)((u8 *)gCurLevel + 0x5F8)) = (s32)(-gCameraForwardX * 127.0f);
-        (*(u8 *)((u8 *)gCurLevel + 0x5F9)) = (s32)(-gCameraForwardY * 127.0f);
-        (*(u8 *)((u8 *)gCurLevel + 0x5FA)) = (s32)(-gCameraForwardZ * 127.0f);
+        gCurLevel->flashLights[1].color[0] = r;
+        gCurLevel->flashLights[1].color[1] = g;
+        gCurLevel->flashLights[1].color[2] = b;
+        gCurLevel->flashLights[1].colorCopy[0] = r;
+        gCurLevel->flashLights[1].colorCopy[1] = g;
+        gCurLevel->flashLights[1].colorCopy[2] = b;
+        gCurLevel->flashLights[1].dir[0] = (s32)(-gCameraForwardX * 127.0f);
+        gCurLevel->flashLights[1].dir[1] = (s32)(-gCameraForwardY * 127.0f);
+        gCurLevel->flashLights[1].dir[2] = (s32)(-gCameraForwardZ * 127.0f);
     }
 }}
 
 #define MFI(a, b) ((void (*)(f32, s32))music_fade_in)(a, b)
-typedef struct {
-    u8 p0[8];
-    f32 kind;
-} TrigAct08;
-void trigact_08_music_fade_in(TrigAct08 *t) {
-    if (t->kind == 0.0f) {
+void trigact_08_music_fade_in(TriggerAction *action) {
+    if (action->arg == 0.0f) {
         MFI(0.0f, 25);
-    } else if (t->kind == 1.0f) {
+    } else if (action->arg == 1.0f) {
         MFI(1.0f, 25);
-    } else if (t->kind != 2.0f) {
-        if (t->kind == 3.0f) {
+    } else if (action->arg != 2.0f) {
+        if (action->arg == 3.0f) {
             MFI(0.4f, 25);
         } else {
             MFI(0.0f, 25);
@@ -4942,9 +4919,9 @@ void trigact_08_music_fade_in(TrigAct08 *t) {
 
 const u32 rodata_800C2CA8[] __asm__("D_800C2CA8") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
 
-void trigact_09_sfx_fx(f32 *a) {
+void trigact_09_sfx_fx(TriggerAction *action) {
     s32 m;
-    switch ((s32)a[2]) {
+    switch ((s32)action->arg) {
         case 1:
             m = 0;
             break;
@@ -4967,8 +4944,8 @@ void trigact_09_sfx_fx(f32 *a) {
     sfx_set_fx(m);
 }
 
-void trigact_0A_camera_blend(LevelObj *arg0) {
-    gCameraBlend = *(f32 *)&arg0->model;
+void trigact_0A_camera_blend(TriggerAction *action) {
+    gCameraBlend = action->arg;
 }
 
 #define FMUL8(v)                                                                                                       \
@@ -5000,12 +4977,8 @@ void trigact_0D_set_global(void) {
     gBackdropDisabled = 1;
 }
 
-typedef struct {
-    u8 p0[8];
-    f32 kind;
-} TrigAct0F;
-void trigact_0F_hud_message(TrigAct0F *t) {
-    switch ((s32)t->kind) {
+void trigact_0F_hud_message(TriggerAction *action) {
+    switch ((s32)action->arg) {
         case 0:
             gHudMessageId = 0x288A;
             break;
@@ -5043,9 +5016,9 @@ void trigact_0F_hud_message(TrigAct0F *t) {
     ((void (*)(s32, s32, s32))hud_show_element)(7, 1, 0);
 }
 
-void trigact_0E_music_restore(LevelObj *arg0) {
+void trigact_0E_music_restore(TriggerAction *action) {
     if (gCurLevel->id != 0xE) {
-        music_restore((u8)*(f32 *)&arg0->model, 0x19);
+        music_restore((u8)action->arg, 0x19);
     }
 }
 
@@ -5053,13 +5026,13 @@ void trigact_10_set_hud_flag(void) {
     D_800E96E2 = 1;
 }
 
-void trigact_11_dialog(LevelObj *arg0) {
-    dialog_show(((s32)*(f32 *)&arg0->model - 1) & 0xFFFF, 0U, NULL, -1, -1);
+void trigact_11_dialog(TriggerAction *action) {
+    dialog_show(((s32)action->arg - 1) & 0xFFFF, 0U, NULL, -1, -1);
     dialog_show_icon();
 }
 
-void trigact_12_load_text(LevelObj *arg0) {
-    hud_banner_set(&gHudState, dialog_load_text(((s32)*(f32 *)&arg0->model - 1) & 0xFFFF), 5, 0x140, 0x96);
+void trigact_12_load_text(TriggerAction *action) {
+    hud_banner_set(&gHudState, dialog_load_text(((s32)action->arg - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
 void trigact_16_game_complete(void) {
@@ -5073,28 +5046,24 @@ void trigact_16_game_complete(void) {
     gDeathFlag = 1;
 }
 
-void trigact_13_set_ambient(LevelObj *arg0) {
-    music_set_ambient((s32)*(f32 *)&arg0->model & 0xFF);
+void trigact_13_set_ambient(TriggerAction *action) {
+    music_set_ambient((s32)action->arg & 0xFF);
 }
 
-typedef struct { u16 type; u8 p2[6]; s16 state; u8 pA[2]; s16 mode; s16 on; s16 off; } T14D;
-typedef struct { u8 p0[0x1C]; T14D *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } T14O;
-extern T14O *t14_objs __asm__("gCollisionObjs");
-typedef struct { u8 p0[0xC]; T14O *objs; } T14L;
-extern T14L *t14_lvl __asm__("gCurLevel");
-void trigact_14_set_barriers(f32 *arg) {
+extern LevelObj *t14_objs __asm__("gCollisionObjs");
+void trigact_14_set_barriers(TriggerAction *action) {
     u16 i;
     LevelState *lvl;
 
     for (i = 0; i < gObjectMaxIndex; i++) {
-        if (t14_objs[i].d != NULL && t14_objs[i].d->type == 0x41) {
-            if (arg[2] == 0.0f) {
+        if (t14_objs[i].script != NULL && t14_objs[i].script->type == 0x41) {
+            if (action->arg == 0.0f) {
                 lvl = gCurLevel;
                 if (lvl->objs[i].script->common.switchId >= 0) {
                     trigger_fire(&lvl->triggers.switchCount, lvl->objs[i].script->common.switchId, 0, lvl);
                 }
-                *(s16 *)((u8 *)t14_lvl->objs[i].d + 8) = 0;
-                { u8 *q = (u8 *)t14_objs[i].d; q += 0xC; lvl = (LevelState *)q; *(s16 *)lvl = 3; }
+                *(s16 *)&gCurLevel->objs[i].script->barrier.alpha = 0;
+                { u8 *q = (u8 *)t14_objs[i].script; q += 0xC; lvl = (LevelState *)q; *(s16 *)lvl = 3; }
                 t14_objs[i].flags &= ~4;
             } else {
                 lvl = gCurLevel;
@@ -5105,7 +5074,7 @@ void trigact_14_set_barriers(f32 *arg) {
                 if (lvl->objs[i].script->common.switchId2 >= 0) {
                     trigger_fire(&lvl->triggers.switchCount, lvl->objs[i].script->common.switchId2, 0, lvl);
                 }
-                *(s16 *)((u8 *)t14_lvl->objs[i].d + 8) = 0xFF;
+                *(s16 *)&gCurLevel->objs[i].script->barrier.alpha = 0xFF;
                 t14_objs[i].flags |= 4;
             }
         }
@@ -5125,12 +5094,8 @@ void trigact_15_start_ending(void) {
     save_write();
 }
 
-typedef struct {
-    u8 p0[4];
-    u16 action;
-} TrigAct;
 void trigger_dispatch_action(TriggerAction *t) {
-    ((void (**)(TrigAct *))&gTriggerActionFuncs)[*(u16 *)&t->action](t);
+    ((void (**)(TriggerAction *))&gTriggerActionFuncs)[*(u16 *)&t->action](t);
 }
 
 void levobj_13_nop(void) {

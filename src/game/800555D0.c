@@ -1057,7 +1057,7 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) (lv->lookAt);
+        _g->words.w1 = (u32) (lv->flashLights);
       }
       ;
       {

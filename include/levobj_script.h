@@ -429,6 +429,15 @@ typedef struct {
     /* 0x0A */ u16 state;
 } ScriptSwing;
 
+/* levobj_16: runs along its path and back once when stepped on */
+typedef struct {
+    /* 0x00 */ u16 type;
+    /* 0x02 */ u16 period;
+    u8 pad4[0x4];
+    /* 0x08 */ u16 timer;
+    /* 0x0A */ u16 cooldown;  /* frames to stay off before it can start again */
+} ScriptStepPlatform;
+
 typedef union LevelObjScript {
     u16 type;
     ScriptCommon common;
@@ -469,6 +478,7 @@ typedef union LevelObjScript {
     ScriptArea area;
     ScriptDebris debris;
     ScriptSwing swing;
+    ScriptStepPlatform stepPlatform;
 } LevelObjScript;  /* size 0x18 */
 
 #endif
