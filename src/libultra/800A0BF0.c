@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_A4040010;
 
 typedef struct {
     u32 *breakAddress;

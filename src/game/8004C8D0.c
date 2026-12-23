@@ -136,11 +136,6 @@ typedef struct {
 } PStateDef;
 extern PStateDef gPlayerStateAnims[];
 extern M2C_UNK gPlayerAnimFrameCounts;
-extern M2C_UNK D_800BCDF2;
-extern M2C_UNK D_800BCDF4;
-extern M2C_UNK D_800BCDF6;
-extern M2C_UNK D_800BCDF8;
-extern M2C_UNK D_800BCE04;
 extern u8 D_800BCEC9;
 extern u8 D_800BCEF9;
 extern u8 D_800BCFD1;
@@ -152,15 +147,12 @@ typedef struct {
     PTEnt t[13];
 } PTTab;
 extern PTTab gInitialWeapons;
-extern M2C_UNK D_800C23E8;
 extern f32 gPlayerDeathTimer;
 extern u16 D_800C62D4;
 extern f32 gFlyStartX;
 extern f32 gFlyStartY;
 extern f32 gFlyStartZ;
 extern M2C_UNK D_800C62E4;
-extern f32 D_800C62E8;
-extern f32 D_800C62EC;
 extern f32 gFlyDeltaX;
 extern f32 gFlyDeltaY;
 extern f32 gFlyDeltaZ;
@@ -189,8 +181,6 @@ extern s16 gDeathTimer;
 extern s8 gDeathFlag;
 extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK D_800E7482;
-extern M2C_UNK D_800E7484;
 extern f32 gWeaponDisplayScale;
 extern s32 gWeaponDisplayTimer;
 extern M2C_UNK gCameraMatrix;
@@ -206,10 +196,6 @@ extern s16 gCameraBlendFrames;
 extern u8 D_800E9D4E;
 extern u16 gObjectMaxIndex;
 extern s32 gCollisionObjs;
-extern M2C_UNK gCollisionCellSize;
-extern u16 gCollisionCellScale;
-extern u16 gCollisionGridWidth;
-extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
 
 void player_update_idle_timer(void) {
@@ -2916,7 +2902,6 @@ void player_update_death(u8 *p) {
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
 typedef struct { f32 x, y, z; } PtV;
-extern s32 D_800D3C38_w __asm__("D_800D3C38");
 s32 player_tick(u8 *p) {
     f32 n[3];
     f32 sp[3];
@@ -3496,12 +3481,9 @@ typedef struct {
 typedef struct {
     f32 x, y, z;
 } PbmV;
-extern f32 pbm_scale[] __asm__("D_800BCDF8");
-extern s16 pbm_off[] __asm__("D_800BCDF2");
 typedef struct { u16 p0; s16 x, y, z; f32 k; s32 pad[3]; } PbmC;
 extern PbmC pc[] __asm__("gPlayerStateAnims");
 typedef struct { u16 p0; s16 o[3]; f32 k; s32 pad[3]; } PbmD;
-extern PbmD pd[] __asm__("gPlayerStateAnims");
 extern s32 pbm_add[3] __asm__("gWorldOffsetX");
 #define PBM_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \

@@ -27,8 +27,6 @@ typedef struct {
     u32 x[3];
     u32 y[3];
 } ViCtx;
-extern ViCtx D_800B0B30[2];
-extern ViCtx *__osViCurr;
 extern ViCtx *__osViNext;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);

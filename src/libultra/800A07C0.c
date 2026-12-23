@@ -3,8 +3,6 @@
 #include "m2c_macros.h"
 
 extern s32 __osSpDeviceBusy(void);
-extern M2C_UNK D_A0000000;
-extern s32 D_A4080000;
 
 u32 __osSpGetStatus(void) {
     return *(volatile u32 *)0xA4040010;

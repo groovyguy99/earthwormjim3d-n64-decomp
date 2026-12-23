@@ -35,14 +35,7 @@ typedef struct {
     u8 x50[0x10];
 } CalT;
 extern CalT gCharAnimTable[];
-extern M2C_UNK D_800BD2C4;
-extern M2C_UNK D_800BD2C8;
-extern M2C_UNK D_800BD2CC;
 extern M2C_UNK gCharShadowTable;
-extern M2C_UNK D_800BD300;
-extern M2C_UNK D_800BD304;
-extern M2C_UNK D_800BD308;
-extern M2C_UNK D_800BD310;
 extern s32 D_800BDC84;
 extern s32 gAnimBufferPos;
 extern M2C_UNK gPiDmaIoMesg;

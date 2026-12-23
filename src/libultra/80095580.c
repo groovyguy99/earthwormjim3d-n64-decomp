@@ -27,7 +27,6 @@ s32 __osSiRawStartDma(M2C_UNK, s8 *);      /* extern */
 M2C_UNK __osSiGetAccess();                 /* extern */
 M2C_UNK __osSiRelAccess();                 /* extern */
 void __osPackReadData();                   /* static */
-extern s32 D_800D416C;
 extern u8 __osMaxControllers;
 extern u8 __osContLastCmd;
 

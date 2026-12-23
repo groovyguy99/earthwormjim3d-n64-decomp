@@ -137,21 +137,12 @@ void player_state_clear();                                                      
 void level_start();                                                             /* static */
 extern s32 osTvType;
 extern M2C_UNK osAppNMIBuffer;
-extern s32 D_80000320;
 extern s32 D_80000324;
 extern M2C_UNK gTextTable;
 extern M2C_UNK gVideoAntialias;
 extern s16 gDrawnMtxCount;
 extern char *D_800A6FF0[];
 extern M2C_UNK D_800A6FF4;
-extern char *D_800A6FF8[];
-extern M2C_UNK D_800A6FFC;
-extern char *D_800A7000[];
-extern M2C_UNK D_800A7004;
-extern M2C_UNK D_800A700C;
-extern M2C_UNK D_800A7014;
-extern char *D_800A7018[];
-extern M2C_UNK D_800A701C;
 extern s16 gLitVtxCount;
 extern s16 gDynLightCount;
 extern M2C_UNK D_800A8A00;
@@ -272,7 +263,6 @@ extern s16 gCurLevelId;
 extern f32 D_800EA07C;
 extern f32 D_800EA080;
 extern f32 D_800EA084;
-extern s32 D_800EA244;
 extern M2C_UNK gSchedStackTop;
 extern s32 gAnimBuffer;
 extern s32 D_803B5000;
@@ -687,7 +677,6 @@ typedef struct {
         (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
     }
 #define PSA_CU ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)
-extern u8 psa_cam[] __asm__("gCamera");
 void player_spawn_at(u8 *s) {
     PsaV p;
     u8 *c;

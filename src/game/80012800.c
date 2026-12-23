@@ -233,20 +233,12 @@ typedef struct {
         _g->w0 = (a);                                                                                                  \
         _g->w1 = (b);                                                                                                  \
     }
-extern M2C_UNK gPlayerAnimFrameCounts;
-extern M2C_UNK D_800BCDF3;
-extern M2C_UNK D_800BCDF5;
-extern M2C_UNK D_800BCDF7;
 extern M2C_UNK D_800BCDF8;
 extern M2C_UNK gPlayerStateFrameOffsets;
-extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
 extern u8 D_800BCF89;
 extern u8 D_800BD181;
 extern M2C_UNK gCharSfxSets;
-extern M2C_UNK D_800C10E8;
-extern M2C_UNK D_800C10F4;
-extern M2C_UNK D_800C1100;
 extern void *gPlayerVtxInfo;
 extern M2C_UNK *gPlayerVtxCur;
 extern M2C_UNK *gPlayerVtxAligned;
@@ -529,7 +521,6 @@ typedef struct { u8 p0[0xC]; u16 nverts; u8 pE[0xE]; } AsdlAnim;
 typedef struct { u8 p0[0xC]; s32 base; u8 p10[8]; } AsdlSt;
 typedef struct { s16 x, y, z; s16 pad[5]; } AsdlV;
 extern AsdlAnim asdl_anims[] __asm__("gAnimInfo");
-extern AsdlSt asdl_st[] __asm__("gPlayerStateAnims");
 void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
 {
   u8 *buf;

@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_A4500000;
 extern u8 hdwrBugFlag;
 extern s32 __osAiDeviceBusy(void);
 extern u32 osVirtualToPhysical(void *);

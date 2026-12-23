@@ -17,14 +17,7 @@ M2C_UNK osStartThread(M2C_UNK *);                                              /
 s32 __osDisableInt();                                                          /* extern */
 void osReadHost();                                                             /* static */
 extern s32 __osPiDevMgr;
-extern M2C_UNK *D_800AF504;
-extern M2C_UNK *D_800AF508;
-extern M2C_UNK *D_800AF50C;
-extern M2C_UNK *D_800AF510;
-extern M2C_UNK *D_800AF514;
-extern M2C_UNK *D_800AF518;
 extern s32 __osPiAccessQueueEnabled;
-extern u32 __OSGlobalIntMask;
 extern M2C_UNK D_800C3B10;
 extern M2C_UNK piThread;
 extern M2C_UNK ramromThread;
@@ -35,7 +28,6 @@ extern M2C_UNK D_800CCBC8;
 extern M2C_UNK piEventQueue;
 extern M2C_UNK piEventBuf;
 extern M2C_UNK __osPiAccessQueue;
-extern s32 D_A430000C;
 extern M2C_UNK __osEPiRawStartDma;
 extern M2C_UNK __osPiRawStartDma;
 

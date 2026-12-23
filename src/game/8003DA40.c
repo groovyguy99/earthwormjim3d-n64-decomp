@@ -1155,7 +1155,6 @@ extern char *giNew[] __asm__("D_800A6208");
 extern char *giLoc[] __asm__("gTextAsSmartAs");
 typedef struct { s32 t[6]; } GiT6;
 extern GiT6 giTxt[] __asm__("gTextTable");
-extern u16 giTick[] __asm__("gMenuStickHeld");
 extern u16 giTick1 __asm__("gMenuStickHeld+0x2");
 extern u8 giSnd[] __asm__("gSfxPlayer");
 extern u8 *giPl __asm__("gPlayer");

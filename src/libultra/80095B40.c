@@ -34,7 +34,6 @@ static __inline__ void guMtxF2L_i(float mf[4][4], s32 *m) {
 
 f32 sinf(f32); /* extern */
 f32 cosf(f32); /* extern */
-extern f64 D_800C3DC8;
 
 void guMtxF2L(float mf[4][4], s32 *m) {
     s32 i, j;

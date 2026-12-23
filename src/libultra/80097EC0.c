@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_800E0184;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
 extern u32 osGetCount(void);

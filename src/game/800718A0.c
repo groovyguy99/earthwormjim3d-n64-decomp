@@ -43,12 +43,7 @@ s32 sfx_play();
 s32 sfx_play_3d();
 void sfx_stop_obj_id();
 extern M2C_UNK D_800A9F00;
-extern M2C_UNK D_800A9F04;
-extern M2C_UNK D_800A9F08;
-extern M2C_UNK D_800A9F0A;
-extern M2C_UNK D_800A9F10;
 extern M2C_UNK gSfxTable;
-extern M2C_UNK D_800A9F15;
 extern s32 D_800ACB50;
 extern M2C_UNK D_800ADBD8;
 extern void *gPlayer;
@@ -1655,14 +1650,14 @@ void sfx_set_fx(s32 arg0) {
     }
 }
 
-static __inline__ int inline_fn_func_80074DBC(u8 arg0) {
+static __inline__ int sfx_flag_is_clear(u8 arg0) {
     return arg0 == 0;
 }
 
 u8 music_is_enabled(void *arg0) {
     u8 var_v0;
     var_v0 = *((u8 *)(((s8 *)arg0) + 0x4FD));
-    if (inline_fn_func_80074DBC(var_v0)) {
+    if (sfx_flag_is_clear(var_v0)) {
         arg0++;
         arg0--;
         var_v0 = 0;

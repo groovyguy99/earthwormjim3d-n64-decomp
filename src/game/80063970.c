@@ -95,7 +95,6 @@ M2C_UNK strcat(s8 *, s8 *);                                         /* extern */
 void levobj_38_env_map();
 extern M2C_UNK gTextMarbleRecord;
 extern M2C_UNK gTextIqLevel;
-extern M2C_UNK D_800A63D0;
 extern M2C_UNK gTextYouNeedToCollect;
 extern M2C_UNK gTextAllMarblesFound;
 extern s8 D_800A6B60;
@@ -111,13 +110,9 @@ extern M2C_UNK gTriggerActionFuncs;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
-extern M2C_UNK D_800C2930;
-extern M2C_UNK D_800C2950;
 extern M2C_UNK D_800C2AA8;
 extern M2C_UNK D_800C2B28;
 extern M2C_UNK D_800C2B30;
-extern M2C_UNK D_800C2B74;
-extern M2C_UNK D_800C2C20;
 extern s8 D_800C2C58;
 extern M2C_UNK D_800C2C5C;
 extern M2C_UNK D_800C2CA8;
@@ -126,14 +121,8 @@ extern s16 D_800C6302;
 extern s16 D_800C6304;
 extern s16 D_800C6306;
 extern M2C_UNK D_800C6310;
-extern M2C_UNK D_800C6314;
-extern M2C_UNK D_800C6318;
 extern M2C_UNK D_800C6328;
-extern M2C_UNK D_800C632C;
-extern M2C_UNK D_800C6330;
 extern M2C_UNK D_800C6340;
-extern M2C_UNK D_800C6344;
-extern M2C_UNK D_800C6348;
 extern s8 D_800C6358;
 extern s16 D_800C635A;
 extern s16 D_800C635C;
@@ -1830,8 +1819,6 @@ typedef struct {
 #define F(p, n) (*(f32 *)((p) + (n)))
 #define H(p, n) (*(u16 *)((p) + (n)))
 #define SH(p, n) (*(s16 *)((p) + (n)))
-extern f64 D_800C2A98;
-extern f64 D_800C2AA0;
 void levobj_07_seesaw(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
     f32 v[4];
     BpV3 tmp;
@@ -3876,7 +3863,6 @@ typedef struct {
 #define MPPT(i, off) (*(f32 *)(*(u8 **)(MPP + 0x98) + (i) * 0x38 + (off)))
 #define MPSG(i, off) (*(f32 *)(*(u8 **)(MPP + 0x9C) + (i) * 0x2C + (off)))
 #define NRM(v) ((void (*)(f32 *))vec3_normalize)(v)
-extern f32 MC[] __asm__("gCameraNegX");
 extern MpV D_800E9CB8_mp __asm__("D_800E9CB8");
 extern f32 mp_c4 __asm__("D_800E9CC4");
 extern f32 mp_c8 __asm__("D_800E9CC4+4");

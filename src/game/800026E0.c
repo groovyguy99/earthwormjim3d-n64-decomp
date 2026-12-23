@@ -66,14 +66,10 @@ void texture_downsample_mips(u8, u16, u16, u16 *);
 void texture_swizzle_mips(u8, u16, u16, u32 *);
 extern void *gPlayer;
 extern s32 gCurLevel;
-extern M2C_UNK gCharShadowTable;
-extern M2C_UNK D_800BD308;
 typedef struct {
     u16 ids[0x30];
 } SfxSet;
 extern SfxSet gCharSfxSets[];
-extern M2C_UNK D_800BD316;
-extern M2C_UNK D_800BD31A;
 extern M2C_UNK D_800E748C;
 
 s32 ai_player_is_vulnerable(void) {

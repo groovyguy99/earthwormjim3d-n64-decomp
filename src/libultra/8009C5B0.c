@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern M2C_UNK D_A0000000;
 extern s32 __osSiDeviceBusy(void);
 
 s32 __osSiRawWriteIo(u32 devAddr, u32 data) {

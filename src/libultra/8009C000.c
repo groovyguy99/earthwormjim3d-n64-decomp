@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_A4100000;
 extern s32 __osDpDeviceBusy(void);
 extern u32 osVirtualToPhysical(void *);
 
