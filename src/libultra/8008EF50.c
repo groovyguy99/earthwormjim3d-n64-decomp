@@ -9,11 +9,11 @@ M2C_UNK osScAddClient(s32, s32, s32);         /* extern */
 s32 osScGetCmdQ(s32, void *, M2C_UNK, s32);   /* extern */
 extern M2C_UNK D_800A3E00;
 extern M2C_UNK D_800A3ED0;
-extern s32 D_800CB3D0;
+extern s32 gAmSched;
 extern s32 gAudioSched;
 
 void amGetOutputRate(s32 arg0) {
-    D_800CB3D0 = arg0;
+    gAmSched = arg0;
 }
 
 void amSchedInit(void) {
@@ -23,7 +23,7 @@ void amSchedInit(void) {
     gAudioSched = temp_v0;
     osCreateMesgQueue(temp_v0 + 8, temp_v0 + 0x20, 4);
     osCreateMesgQueue(gAudioSched + 0x30, gAudioSched + 0x48, 4);
-    osScAddClient(D_800CB3D0, gAudioSched, gAudioSched + 8);
+    osScAddClient(gAmSched, gAudioSched, gAudioSched + 8);
 }
 
 void amWaitFrame(void) {
@@ -94,6 +94,6 @@ void amSendTask(AmTaskArg *a) {
     task.t.output_buff_size = 0;
     task.t.yield_data_ptr = 0;
     task.t.yield_data_size = 0;
-    osSendMesg(((s32 (*)(s32))osScGetCmdQ)(D_800CB3D0), (s32 *)(&task), 1);
+    osSendMesg(((s32 (*)(s32))osScGetCmdQ)(gAmSched), (s32 *)(&task), 1);
     osRecvMesg(gAudioSched + 0x30, 0, 1);
 }

@@ -6,17 +6,17 @@ M2C_UNK char_anim_play();
 void player_anim_jump(s32 arg0); /* static */
 M2C_UNK char_anim_play_blend();
 M2C_UNK ai_play_sfx(s32, M2C_UNK);                                                              /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);                                          /* extern */
+M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                                          /* extern */
 M2C_UNK dialog_handle_input(void *);                                                            /* extern */
 M2C_UNK asset_load_temp(u16);                                                                   /* extern */
 void *asset_load_persistent();
 s32 obj_anim_check_state(void *);                                                               /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                     /* extern */
-M2C_UNK rumble_update();                                                                        /* extern */
-s32 rumble_start(M2C_UNK, u16);                                                                 /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);                                                         /* extern */
+M2C_UNK save_write();                                                                        /* extern */
+s32 save_get(M2C_UNK, u16);                                                                 /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);                                                         /* extern */
 M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *);                                           /* extern */
-M2C_UNK rumble_stop_all(void *, void *);                                                        /* extern */
+M2C_UNK save_store_level_flags(void *, void *);                                                        /* extern */
 M2C_UNK level_get_hazard(s32, M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
 typedef struct {
@@ -170,8 +170,8 @@ void player_status_update(void) {
         return;
     }
     if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x14) {
-        rumble_stop_all(gCurLevel, gCurLevel);
-        rumble_update();
+        save_store_level_flags(gCurLevel, gCurLevel);
+        save_write();
         for (i = 0; i < *(u16 *)((u8 *)gCurLevel + 8); i++) {
             e2 = *(u8 **)((u8 *)gCurLevel + 0xC) + i * 0xD0;
             if (*(u8 **)(e2 + 0xC) != NULL && (*(u16 *)(*(u8 **)(e2 + 0xC) + 2) & 0x1FF) == 4) {
@@ -220,10 +220,10 @@ void player_status_update(void) {
                 for (j = 0; j < 5; j++) {
                     trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) + j, 1, gCurLevel);
                 }
-                ((void (*)(void *))rumble_stop_all)(gCurLevel);
-                rumble_stop(0, *(u16 *)((u8 *)gCurLevel + 0x168),
-                            rumble_start(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 5);
-                rumble_update();
+                ((void (*)(void *))save_store_level_flags)(gCurLevel);
+                save_set(0, *(u16 *)((u8 *)gCurLevel + 0x168),
+                            save_get(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 5);
+                save_write();
             }
             debug_menu_close(0, 0, 0);
             D_800D9C80 = 4;
@@ -4152,7 +4152,7 @@ void collision_handle_hazard(u8 *o) {
             player_set_state(3, gPlayer);
             *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
             gLevelExitTimer = 0x1E;
-            camera_apply_shake(0x1E, 1, 0);
+            screen_wipe_start(0x1E, 1, 0);
             fade = 0x3C;
             if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
                 sfx_stop_hazard(0x1E);
@@ -4162,7 +4162,7 @@ void collision_handle_hazard(u8 *o) {
         } else {
             if ((*(ChhD **)(o + 0xC))->kind != 4) {
                 fade = 0x1E;
-                camera_apply_shake(0xF, 3, 1);
+                screen_wipe_start(0xF, 3, 1);
             }
             gLevelExitTimer = 0;
             if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {

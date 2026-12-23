@@ -11,10 +11,10 @@ M2C_UNK char_anim_stream(M2C_UNK *, u16);              /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
 void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK shadow_volume_build(void *, u16);                 /* extern */
-M2C_UNK rumble_update();                            /* extern */
-s32 rumble_start(M2C_UNK, s32);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, s32, s32);           /* extern */
-M2C_UNK rumble_start_level(void *);                      /* extern */
+M2C_UNK save_write();                            /* extern */
+s32 save_get(M2C_UNK, s32);                    /* extern */
+M2C_UNK save_set(M2C_UNK, s32, s32);           /* extern */
+M2C_UNK save_restore_level_flags(void *);                      /* extern */
 s32 game_clear_state();                                /* extern */
 s32 texanim_set_a(s32, M2C_UNK);                    /* extern */
 s32 texanim_set_b(s32, s32);                        /* extern */
@@ -4161,7 +4161,7 @@ void level_load_script(void *arg0, s32 arg1, s32 arg3) {
             var_a0_3 = arg0 + 0x174;
         } while ((*((var_s6_3 * 4) + *(&D_800A8A1C + temp_a0_4)) & 0x3FC0) != 0x3FC0);
     }
-    rumble_start_level(arg0);
+    save_restore_level_flags(arg0);
     var_s0_2 = temp_s4 * 2;
     temp_a0_5 = temp_s4 * 0x68;
     var_s6_4 = 0;
@@ -4327,21 +4327,21 @@ void level_load_all(s32 arg0, void *arg1) {
     path_init_a(arg1);
     path_init_b(arg1);
     temp_s1 = arg0 & 0xFFFF;
-    if (rumble_start(1, temp_s1) == 0) {
+    if (save_get(1, temp_s1) == 0) {
         temp_a2 = M2C_FIELD(arg1, s32 *, 0x61C);
         if (temp_a2 != 0) {
-            rumble_stop(1, temp_s1, temp_a2);
+            save_set(1, temp_s1, temp_a2);
             var_s3 = 1;
         }
     }
     temp_s0 = arg0 & 0xFFFF;
     var_v0 = var_s3 & 0xFF;
-    if (rumble_start(0xA, temp_s0) == 0) {
-        rumble_stop(0xA, temp_s0, 1);
+    if (save_get(0xA, temp_s0) == 0) {
+        save_set(0xA, temp_s0, 1);
         var_v0 = 1 & 0xFF;
     }
     if (var_v0 != 0) {
-        rumble_update();
+        save_write();
     }
 }
 

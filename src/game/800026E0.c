@@ -21,7 +21,7 @@ typedef struct {
     f32 x, y, z;
 } AiObj;
 
-extern u16 D_800E9D98;
+extern u16 gObjectMaxIndex;
 extern u8 *D_800E9D9C;
 
 typedef struct {
@@ -564,7 +564,7 @@ s32 ai_move_step(u8 *o, u8 snap) {
 void ai_decay_timer(s32 *p) {
     s32 i = *p & 0xFFFFFF;
     u8 *obj;
-    if (i >= 0 && i <= D_800E9D98) {
+    if (i >= 0 && i <= gObjectMaxIndex) {
         *p = (s32)(D_800E9D9C + i * 0xD0);
         obj = *(u8 **)(D_800E9D9C + i * 0xD0 + 0x10);
         if (obj != 0) {

@@ -13,16 +13,16 @@ typedef struct {
 } KKHeader;
 
 void __rmonSendHeader(KKHeader *, u32, s32);
-extern s32 (*D_800B0CD0[53])(KKHeader *); /* rmon command dispatch table */
+extern s32 (*rmonDispatchTable[53])(KKHeader *); /* rmon command dispatch table */
 
 s32 __rmonExecute(KKHeader *request) {
     s32 retval;
     KKHeader reply;
 
-    if (request->code >= ARRAY_COUNT(D_800B0CD0)) {
+    if (request->code >= ARRAY_COUNT(rmonDispatchTable)) {
         return -1;
     }
-    retval = D_800B0CD0[request->code](request);
+    retval = rmonDispatchTable[request->code](request);
     if (retval < 0) {
         reply.code = request->code;
         reply.error = retval;

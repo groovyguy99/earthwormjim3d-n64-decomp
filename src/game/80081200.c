@@ -20,8 +20,8 @@ typedef struct {
 } ProfSlot;
 extern ProfSlot gProfSlots[];
 extern u64 osGetTime(void);
-s32 gfx_get_letterbox(void *);                                               /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);                       /* extern */
+s32 screen_wipe_get_state(void *);                                               /* extern */
+M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                       /* extern */
 s32 dialog_handle_input(void *);                                             /* extern */
 M2C_UNK player_handle_input(void *, s32 *, s32);                             /* extern */
 M2C_UNK player_land(void *);                                                 /* extern */
@@ -60,7 +60,7 @@ M2C_UNK strcat(M2C_UNK *, M2C_UNK *);     /* extern */
 s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK); /* extern */
 u64 __udivdi3(s32, u32, u64, u32);        /* extern */
 f32 __floatdisf(u64, u32, s32);           /* extern */
-void rumble_load_pattern();
+void replay_load();
 extern M2C_UNK D_64FB90;
 extern s32 osTvType;
 typedef struct {
@@ -737,16 +737,16 @@ void vec3_normalize_sqrt(f32 *m) {
     }
 }
 
-u8 rumble_queue_next(void) {
+u8 replay_load_next(void) {
     if (D_800AF100[D_800AF120].id == 0xFF) {
         D_800AF120 = 0;
     }
-    rumble_load_pattern(D_800AF120);
+    replay_load(D_800AF120);
     D_800AF120++;
     return D_800AF100[D_800AF120 - 1].id;
 }
 
-void rumble_load_pattern(id) u16 id;
+void replay_load(id) u16 id;
 {
     u32 new_var;
     u32 rom;
@@ -796,7 +796,7 @@ void cont_read(ContCtx *c) {
         }
         p = &gContPads[c->port];
         if (c->port >= 0 && p->button != 0) {
-            camera_apply_shake(0xF, 3, 1);
+            screen_wipe_start(0xF, 3, 1);
             *((u8 *)gPlayer + 0x32A) = 8;
         }
     }
@@ -837,7 +837,7 @@ void cont_read_replay(CrrCtx *c) {
         if (c->port >= 0 && p->btn != 0 && *(u16 *)((u8 *)gPlayer + 0x32C) >= 0x1F) {
             ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
             sfx_stop_all(&gSfxPlayer, 0xF);
-            camera_apply_shake(0xF, 3, 1);
+            screen_wipe_start(0xF, 3, 1);
             *((u8 *)gPlayer + 0x32A) = 8;
         }
         p = &crr_rep;
@@ -845,11 +845,11 @@ void cont_read_replay(CrrCtx *c) {
         k = ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C)];
         if (k == 0xFF) {
             *((u8 *)gPlayer + 0x32A) = 4;
-            camera_apply_shake(0xF, 3, 1);
+            screen_wipe_start(0xF, 3, 1);
             k = 0;
         } else {
-            if (!(u16)gfx_get_letterbox(gPlayer) && ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C) + 0xF] == 0xFF) {
-                camera_apply_shake(0xF, 3, 1);
+            if (!(u16)screen_wipe_get_state(gPlayer) && ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C) + 0xF] == 0xFF) {
+                screen_wipe_start(0xF, 3, 1);
             }
             if (k & 7) {
                 p->btn |= dirs.v[k & 7];
@@ -1007,7 +1007,7 @@ void input_update(u8 *a) {
     if (dialog_handle_input(a) & 0xFF) {
         return;
     }
-    if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
+    if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
         if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && ((IuW *)PL)->w[PLW(0x27C)].n > 0) {
             D_800AF128 = 0;
         }
@@ -1109,7 +1109,7 @@ void input_update(u8 *a) {
         }
     }
     if (gLevelExitTimer == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && D_800D9C7C == 0) {
-        if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
+        if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
             player_start_whip(PL);
         }
         if ((*(u32 *)(a + 0x14) & 0x4000) && (PLW(0x2F0) != 0x10 & PLW(0x2F0) != 0x18)) {

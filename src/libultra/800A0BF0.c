@@ -40,10 +40,10 @@ typedef struct {
 extern BREAKINFO __rmonBreakpoints[16];    /* CPU; [0] is the temporary single-step break */
 extern BREAKINFO __rmonRcpBreakpoints[16]; /* RSP */
 /* Field views of __rmonBreakpoints[0] and the second temp break; scalar access is needed to match. */
-extern u32 *D_800D2670;
-extern u32 D_800D2674;
-extern u32 *D_800D26F0;
-extern u32 D_800D26F4;
+extern u32 *rmonTempBreakAddr1;
+extern u32 rmonTempBreakInstr1;
+extern u32 *rmonTempBreakAddr2;
+extern u32 rmonTempBreakInstr2;
 u32 __rmonReadWordAt(u32);
 void __rmonWriteWordTo(u32, u32);
 void __rmonSendHeader(void *, u32, s32);
@@ -225,17 +225,17 @@ static inline s32 rmonIsJump(u32 inst) {
 }
 
 static inline void rmonSetTempBreakpoint(u32 *addr1, u32 *addr2) {
-    D_800D2674 = *addr1;
+    rmonTempBreakInstr1 = *addr1;
     *addr1 = 0x40D;
     osWritebackDCache(addr1, 4);
     osInvalICache(addr1, 4);
-    D_800D2670 = addr1;
+    rmonTempBreakAddr1 = addr1;
     if (addr2 != NULL) {
-        D_800D26F4 = *addr2;
+        rmonTempBreakInstr2 = *addr2;
         *addr2 = 0x40D;
         osWritebackDCache(addr2, 4);
         osInvalICache(addr2, 4);
-        D_800D26F0 = addr2;
+        rmonTempBreakAddr2 = addr2;
     }
 }
 
@@ -274,23 +274,23 @@ void __rmonCheckFaultedThreads(void);
 void __rmonHitBreak(void) {
     u32 inst;
 
-    if (D_800D2670 != NULL) {
-        inst = *D_800D2670;
+    if (rmonTempBreakAddr1 != NULL) {
+        inst = *rmonTempBreakAddr1;
         if ((inst & 0xFC00003F) == 0xD) {
-            *D_800D2670 = D_800D2674;
-            osWritebackDCache(D_800D2670, 4);
-            osInvalICache(D_800D2670, 4);
+            *rmonTempBreakAddr1 = rmonTempBreakInstr1;
+            osWritebackDCache(rmonTempBreakAddr1, 4);
+            osInvalICache(rmonTempBreakAddr1, 4);
         }
-        D_800D2670 = NULL;
+        rmonTempBreakAddr1 = NULL;
     }
-    if (D_800D26F0 != NULL) {
-        inst = *D_800D26F0;
+    if (rmonTempBreakAddr2 != NULL) {
+        inst = *rmonTempBreakAddr2;
         if ((inst & 0xFC00003F) == 0xD) {
-            *D_800D26F0 = D_800D26F4;
-            osWritebackDCache(D_800D26F0, 4);
-            osInvalICache(D_800D26F0, 4);
+            *rmonTempBreakAddr2 = rmonTempBreakInstr2;
+            osWritebackDCache(rmonTempBreakAddr2, 4);
+            osInvalICache(rmonTempBreakAddr2, 4);
         }
-        D_800D26F0 = NULL;
+        rmonTempBreakAddr2 = NULL;
     }
     __rmonStopUserThreads(0);
     __rmonCheckFaultedThreads();

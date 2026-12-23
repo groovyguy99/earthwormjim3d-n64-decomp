@@ -1,7 +1,7 @@
 #include "common.h"
 
-u8 rumble_start(M2C_UNK, s32);                     /* extern */
-M2C_UNK rumble_stop(M2C_UNK, s32, u8);            /* extern */
+u8 save_get(M2C_UNK, s32);                     /* extern */
+M2C_UNK save_set(M2C_UNK, s32, u8);            /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK D_800A5FE0;
 extern s16 D_800D2794;
@@ -137,22 +137,22 @@ s32 value_to_tier(u8 arg0) {
     return var_v0;
 }
 
-s32 rumble_play(void) {
-    return *((D_800D2794 * 4) + ((((value_to_tier(rumble_start(7, 0)) & 0xFF) + 0x1A) * 0x18) + &D_800A5FE0));
+s32 save_get_rank_text(void) {
+    return *((D_800D2794 * 4) + ((((value_to_tier(save_get(7, 0)) & 0xFF) + 0x1A) * 0x18) + &D_800A5FE0));
 }
 
-s32 rumble_play_pattern(s32 arg0) {
+s32 save_get_rank_shortfall(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = level_score_threshold(arg0 & 0xFF);
-    return (temp_s0 - rumble_start(7, 0)) & 0xFFFF;
+    return (temp_s0 - save_get(7, 0)) & 0xFFFF;
 }
 
-s32 rumble_play_short(void) {
+s32 save_rank_just_reached(void) {
     s32 temp_s0;
     u8 temp_v0;
 
-    temp_v0 = rumble_start(7, 0);
+    temp_v0 = save_get(7, 0);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -160,7 +160,7 @@ s32 rumble_play_short(void) {
     return ((temp_s0 ^ value_to_tier(temp_v0 - 1)) & 0xFF) != 0;
 }
 
-void rumble_stop_all(void *arg0) {
+void save_store_level_flags(void *arg0) {
     s32 temp_a1;
     s32 var_s0;
     u8 temp_a2;
@@ -172,13 +172,13 @@ void rumble_stop_all(void *arg0) {
                 temp_a1 = var_s0 & 0xFFFF;
                 temp_a2 = *((var_s0 * 8) + M2C_FIELD(arg0, s32 *, 0x178));
                 var_s0 += 1;
-                rumble_stop(3, temp_a1, temp_a2);
+                save_set(3, temp_a1, temp_a2);
             } while (var_s0 < 0x88);
         }
     }
 }
 
-void rumble_start_level(void *arg0) {
+void save_restore_level_flags(void *arg0) {
     s32 temp_a0;
     s32 var_s0;
     u8 temp_v0;
@@ -187,7 +187,7 @@ void rumble_start_level(void *arg0) {
         var_s0 = 0;
         if (M2C_FIELD(arg0, s32 *, 0x178) != 0) {
             do {
-                temp_v0 = rumble_start(3, var_s0 & 0xFFFF);
+                temp_v0 = save_get(3, var_s0 & 0xFFFF);
                 temp_a0 = var_s0 * 8;
                 var_s0 += 1;
                 *(temp_a0 + M2C_FIELD(arg0, s32 *, 0x178)) = temp_v0;
@@ -196,7 +196,7 @@ void rumble_start_level(void *arg0) {
     }
 }
 
-void rumble_stub_a(void *arg0, s32 arg1) {
+void bitstream_put_bit(void *arg0, s32 arg1) {
     s32 temp_a1;
     u16 temp_v0;
     u8 *temp_a0;
@@ -210,7 +210,7 @@ void rumble_stub_a(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, u16 *, 6) = (u16) (M2C_FIELD(arg0, u16 *, 6) + 1);
 }
 
-s32 rumble_stub_b(void *arg0) {
+s32 bitstream_get_bit(void *arg0) {
     u16 temp_a1;
     u16 temp_v0;
 

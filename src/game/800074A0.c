@@ -33,7 +33,7 @@ typedef struct {
     u8 p904[4];
     u8 b908;
 } Dialog;
-extern s32 D_800A6824;
+extern s32 gHintLastTime;
 extern Dialog *gDialog;
 
 s32 dialog_can_advance(); /* static */
@@ -66,7 +66,7 @@ extern void *gCurLevel;
 extern M2C_UNK D_800C0060;
 extern f32 gStickMagnitude;
 extern s16 gLanguage;
-extern M2C_UNK D_800D2F10;
+extern M2C_UNK gDialogTextBuf;
 extern M2C_UNK D_800D2F20;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gControllerState;
@@ -78,8 +78,8 @@ extern M2C_UNK D_800E9A28;
 extern M2C_UNK gCameraMatrix;
 
 inline void hint_play_sfx(void) {
-    if ((D_800A6824 == 0) || ((u32)(D_800A6824 + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
-        D_800A6824 = M2C_FIELD(gCurLevel, u32 *, 0x250);
+    if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
+        gHintLastTime = M2C_FIELD(gCurLevel, u32 *, 0x250);
         sfx_play_at(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
 }
@@ -204,8 +204,8 @@ s32 dialog_show_choice(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
         sprintf(gDialog->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
     }
     gDialog->bA = 1;
-    if ((D_800A6824 == 0) || ((u32)(D_800A6824 + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
-        D_800A6824 = M2C_FIELD(gCurLevel, u32 *, 0x250);
+    if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
+        gHintLastTime = M2C_FIELD(gCurLevel, u32 *, 0x250);
         sfx_play_at(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
     dialog_handle_input(&gControllerState);
@@ -234,7 +234,7 @@ s32 dialog_handle_input(void *arg0) {
         if (gDialog->bA != 0) {
             s32 t = *(s32 *)((u8 *)gCurLevel + 0x250);
             s32 b = *(s32 *)(ctl + 0x14);
-            D_800A6824 = t;
+            gHintLastTime = t;
             if (!(b & 0x8000)) {
                 return 0;
             }
@@ -269,7 +269,7 @@ s32 dialog_handle_input(void *arg0) {
                 ((void (*)(s32))dialog_layout_line)(2);
             }
             dialog_advance_page();
-            D_800A6824 = *(s32 *)((u8 *)gCurLevel + 0x250);
+            gHintLastTime = *(s32 *)((u8 *)gCurLevel + 0x250);
         } else if (*(s32 *)(ctl + 0x14) & 0x4000) {
             if (d->b7 != 0) {
                 if (d->trig >= 0) {
@@ -410,7 +410,7 @@ void dialog_wrap_text(u8 start)
 void dialog_reset(void) {
     s8 i;
     Dialog *d;
-    D_800A6824 = 0;
+    gHintLastTime = 0;
     gDialog->b6 = 0;
     d = gDialog;
     gDialog->bD = 0;
@@ -622,8 +622,8 @@ void *dialog_load_text(id) u16 id; {
 }
 
 M2C_UNK *dialog_set_text(s32 arg0) {
-    strcpy(&D_800D2F10, arg0);
-    return &D_800D2F10;
+    strcpy(&gDialogTextBuf, arg0);
+    return &gDialogTextBuf;
 }
 
 // clang-format off

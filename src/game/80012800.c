@@ -78,8 +78,8 @@ u16 num_get_digit(u16, M2C_UNK, s32);                                           
 M2C_UNK obj_clear_flag_c8(s32);                                                                  /* extern */
 M2C_UNK obj_clear_child_flag(s32);                                                               /* extern */
 M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                                   /* extern */
-s32 gfx_get_letterbox(M2C_UNK *);                                                                /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);                                           /* extern */
+s32 screen_wipe_get_state(M2C_UNK *);                                                                /* extern */
+M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                                           /* extern */
 s32 dialog_is_open(f32 **);                                                                      /* extern */
 void *asset_table_lookup(s32);                                                                   /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);                                               /* extern */
@@ -952,7 +952,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     negz = 0;
     g = *gp;
 
-    if ((*(s32 *)(cam + 0xF4) == 4 && D_800E0534 < 3) || ((u16)((s32 (*)(void))gfx_get_letterbox)() && !force)) {
+    if ((*(s32 *)(cam + 0xF4) == 4 && D_800E0534 < 3) || ((u16)((s32 (*)(void))screen_wipe_get_state)() && !force)) {
         {
         register s32 rv asm("$2"); register GfxW *p1 asm("$4"); register u32 c1 asm("$6"); register u32 w asm("$5"); register GfxW *p2 asm("$7"); register u32 h asm("$3");
         p1 = g++; c1 = 0x10001; asm(""::"r"(c1)); w = gScreenWidth; p2 = g; asm(""::"r"(p2)); h = 0xF7000000; p1->w0 = h; h = gScreenHeight; g++; rv = 1; asm(""::"r"(rv),"r"(g)); p1->w1 = c1;
@@ -5909,12 +5909,12 @@ void enemy_ai_30(u8 **o, u8 *d) {
                     ((void (*)(s32, void *))player_set_state)(3, gPlayer);
                     *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
                     gLevelExitTimer = 0x1E;
-                    camera_apply_shake(0x1E, 1, 0);
+                    screen_wipe_start(0x1E, 1, 0);
                     gHazardPosX = *(f32 *)(*(u8 **)(d + 0x24) + 0x90);
                     gHazardPosZ = *(f32 *)(*(u8 **)(d + 0x24) + 0x98);
                 } else {
                     if (k != 4) {
-                        camera_apply_shake(0xF, 3, 1);
+                        screen_wipe_start(0xF, 3, 1);
                     }
                     gLevelExitTimer = 0;
                 }

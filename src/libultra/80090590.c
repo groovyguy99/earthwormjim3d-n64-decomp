@@ -24,22 +24,22 @@ extern M2C_UNK *D_800AF510;
 extern M2C_UNK *D_800AF514;
 extern M2C_UNK *D_800AF518;
 extern s32 __osPiAccessQueueEnabled;
-extern u32 D_800B0A70;
+extern u32 __OSGlobalIntMask;
 extern M2C_UNK D_800C3B10;
-extern M2C_UNK D_800CB430;
-extern M2C_UNK D_800CC5E0;
+extern M2C_UNK piThread;
+extern M2C_UNK ramromThread;
 extern M2C_UNK D_800CCB90;
 extern M2C_UNK D_800CCBA8;
 extern M2C_UNK D_800CCBB0;
 extern M2C_UNK D_800CCBC8;
-extern M2C_UNK D_800CCBD0;
-extern M2C_UNK D_800CCBE8;
+extern M2C_UNK piEventQueue;
+extern M2C_UNK piEventBuf;
 extern M2C_UNK __osPiAccessQueue;
 extern s32 D_A430000C;
 extern M2C_UNK __osEPiRawStartDma;
 extern M2C_UNK __osPiRawStartDma;
 
-extern u8 D_800CB5E0[];
+extern u8 piThreadStack[];
 typedef struct {
     s32 active;
     void *thread;
@@ -57,11 +57,11 @@ void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
 
     if (!ocp_devmgr.active) {
     osCreateMesgQueue(cmdQ, cmdBuf, cmdMsgCnt);
-    osCreateMesgQueue(&D_800CCBD0, &D_800CCBE8, 1);
+    osCreateMesgQueue(&piEventQueue, &piEventBuf, 1);
     if (!__osPiAccessQueueEnabled) {
         __osPiCreateAccessQueue();
     }
-    osSetEventMesg(8, &D_800CCBD0, 0x22222222);
+    osSetEventMesg(8, &piEventQueue, 0x22222222);
     oldPri = -1;
     myPri = osGetThreadPri(0);
     if (myPri < pri) {
@@ -70,16 +70,16 @@ void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
     }
     savedMask = __osDisableInt();
     ocp_devmgr.active = 1;
-    ocp_devmgr.thread = &D_800CB430;
+    ocp_devmgr.thread = &piThread;
     ocp_devmgr.cmdQueue = cmdQ;
-    ocp_devmgr.evtQueue = &D_800CCBD0;
+    ocp_devmgr.evtQueue = &piEventQueue;
     ocp_devmgr.acsQueue = &__osPiAccessQueue;
     ocp_devmgr.dma = &__osPiRawStartDma;
     ocp_devmgr.edma = &__osEPiRawStartDma;
-    osCreateThread(&D_800CB430, 0, __osDevMgrMain, (s32 *)&ocp_devmgr, D_800CB5E0 + 0x1000, pri);
-    osStartThread(&D_800CB430);
-    osCreateThread(&D_800CC5E0, 0, osReadHost, NULL, &D_800CCB90, pri - 1);
-    osStartThread(&D_800CC5E0);
+    osCreateThread(&piThread, 0, __osDevMgrMain, (s32 *)&ocp_devmgr, piThreadStack + 0x1000, pri);
+    osStartThread(&piThread);
+    osCreateThread(&ramromThread, 0, osReadHost, NULL, &D_800CCB90, pri - 1);
+    osStartThread(&ramromThread);
     __osRestoreInt(savedMask);
     if (oldPri != -1) {
         osSetThreadPri(0, oldPri);

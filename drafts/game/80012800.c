@@ -41,8 +41,8 @@ u16 num_get_digit(u16, M2C_UNK, s32);               /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
 M2C_UNK obj_clear_child_flag(s32);                         /* extern */
 M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 gfx_get_letterbox(M2C_UNK *);                       /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 screen_wipe_get_state(M2C_UNK *);                       /* extern */
+M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_is_open(f32 **);                          /* extern */
 void *asset_table_lookup(s32);                           /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
@@ -1418,7 +1418,7 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
     var_s3 = 0;
     temp_s0 = *temp_s1;
     if ((M2C_FIELD(arg1, s32 *, 0xF4) != 4) || (var_a0 = temp_s0, phi_a0 = var_a0, ((D_800E0534 < 3) == 0))) {
-        if ((gfx_get_letterbox(var_a0) & 0xFFFF) && !(arg2 & 0xFF)) {
+        if ((screen_wipe_get_state(var_a0) & 0xFFFF) && !(arg2 & 0xFF)) {
             phi_a0 = temp_s0;
             goto block_5;
         }
@@ -7569,12 +7569,12 @@ block_46:
                             player_set_state(3, D_800AF148);
                             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
                             D_800E03E0 = 0x1E;
-                            camera_apply_shake(0x1E, 1, 0);
+                            screen_wipe_start(0x1E, 1, 0);
                             D_800E03D4 = M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0x90);
                             D_800E03DC = M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0x98);
                         } else {
                             if (temp_v1_9 != 4) {
-                                camera_apply_shake(0xF, 3, 1);
+                                screen_wipe_start(0xF, 3, 1);
                             }
                             D_800E03E0 = 0;
                         }

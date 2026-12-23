@@ -15,8 +15,8 @@ f32 collision_add(f32, f32, s32);                   /* extern */
 f32 collision_test_sphere(f32, M2C_UNK32, f32 *, M2C_UNK);  /* extern */
 s32 collision_move_sphere(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32); /* extern */
 s32 obj_physics_update(f32 *, M2C_UNK32 *);              /* extern */
-s32 rumble_start(M2C_UNK, u16);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+s32 save_get(M2C_UNK, u16);                    /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK trigger_check_camera(void **, f32 *);              /* extern */
 M2C_UNK trigger_check_zone(void **, f32 *);              /* extern */
 M2C_UNK weapon_update(f32 *, f32 *, void *);        /* extern */
@@ -4441,7 +4441,7 @@ block_60:
         goto block_60;
     }
     if (var_v0_2 != 0) {
-        rumble_stop(6, M2C_FIELD(D_800AF154, u16 *, 0x168), rumble_start(6, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
+        save_set(6, M2C_FIELD(D_800AF154, u16 *, 0x168), save_get(6, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
     }
 }
 

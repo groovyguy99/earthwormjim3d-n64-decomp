@@ -54,7 +54,7 @@ void __scYield(void *arg0);              /* static */
 extern s32 D_800AF864;
 extern s32 D_800AF868;
 extern s32 D_800AF86C;
-extern u8 D_800AF8D0[];
+extern u8 osViModeTable[];
 typedef struct {
     s16 retraceMsg;
     u8 pad0[0x1E];
@@ -180,7 +180,7 @@ void osCreateScheduler(ScCSched *sc, void *stack, s32 priority, u8 mode, u8 numF
     osCreateMesgQueue(&sc->interruptQ, sc->intBuf, 8);
     osCreateMesgQueue(&sc->cmdQ, sc->cmdMsgBuf, 8);
     osCreateViManager(0xFE);
-    osViSetMode(&D_800AF8D0[mode * 0x50]);
+    osViSetMode(&osViModeTable[mode * 0x50]);
     osViBlack(1);
     osSetEventMesg(4, &sc->interruptQ, 0x29B);
     osSetEventMesg(9, &sc->interruptQ, 0x29C);

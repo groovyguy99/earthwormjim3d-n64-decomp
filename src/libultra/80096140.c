@@ -12,9 +12,9 @@ typedef struct {
 
 extern u32 D_800AF830;        /* __osRdbWriteOK */
 extern u32 rdbWriteIndex;        /* ring buffer write index */
-extern u32 D_800DFB10;        /* ring buffer size */
-extern rdbPacket *D_800E9AC4; /* ring buffer */
-extern u32 D_800EADF4;        /* packets queued in the ring */
+extern u32 rdbSendBufSize;        /* ring buffer size */
+extern rdbPacket *rdbSendBuf; /* ring buffer */
+extern u32 rdbSendCount;        /* packets queued in the ring */
 extern const f64 D_800C3DD8, D_800C3DE0, D_800C3DE8, D_800C3DF0, D_800C3DF8, D_800C3E00, D_800C3E08, D_800C3E18,
     D_800C3E20;
 extern const f32 D_800C3E10, D_800C3ED0;
@@ -129,20 +129,20 @@ u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
     while (size != 0) {
         rdbPacket *p;
 
-        if (D_800EADF4 >= D_800DFB10) {
+        if (rdbSendCount >= rdbSendBufSize) {
             break;
         }
         len = (size < 4) ? size : 3;
-        p = &D_800E9AC4[rdbWriteIndex];
+        p = &rdbSendBuf[rdbWriteIndex];
         p->type = type;
         p->length = len;
         for (i = 0; i < len; i++) {
             p->buf[i] = buf[sent++];
         }
-        if (++rdbWriteIndex >= D_800DFB10) {
+        if (++rdbWriteIndex >= rdbSendBufSize) {
             rdbWriteIndex = 0;
         }
-        D_800EADF4++;
+        rdbSendCount++;
         size -= len;
         count += len;
     }

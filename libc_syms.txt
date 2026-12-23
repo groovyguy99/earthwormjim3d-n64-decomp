@@ -7,13 +7,13 @@ level_name_tbl = 0x800A5FE0;
 D_800BD2D0 = 0x800BD2D0;
 /* hand-added symbols (splat regenerates undefined_syms_auto.txt) */
 D_800A87BA = 0x800A87BA;
-D_800CCDD0 = 0x800CCDD0;
+viThreadStack = 0x800CCDD0;
 D_1C1E70_end = 0x1C1E70;
 D_3B38A0_end = 0x3B38A0;
 D_3B38A0_b = 0x3B38A0;
-__rmonBreakpoints = 0x800D2670; /* BREAKINFO[16]; [0] doubles as D_800D2670/D_800D2674 temp break */
+__rmonBreakpoints = 0x800D2670; /* BREAKINFO[16]; [0] doubles as rmonTempBreakAddr1/rmonTempBreakInstr1 temp break */
 __rmonRcpBreakpoints = 0x800D26F8; /* BREAKINFO[16] */
-__rmonIOstack = 0x800CE190; /* u64[0x800]: rmon IO thread stack (ends at D_800D2190) */
+__rmonIOstack = 0x800CE190; /* u64[0x800]: rmon IO thread stack (ends at rmonPiBuf) */
 D_800D8F80 = 0x800D8F80;
 gMenuStickCentered = 0x800A8581;
 D_800A6E32 = 0x800A6E32;

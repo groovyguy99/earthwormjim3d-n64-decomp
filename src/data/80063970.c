@@ -114,7 +114,7 @@ extern void trigact_12_load_text();
 extern void trigact_13_music_debug();
 extern void trigact_14_timer();
 extern void trigact_15_rumble_stop();
-extern void trigact_16_rumble_toggle();
+extern void trigact_16_set_save_flag();
 
 u32 D_800A9CC0[] = {
     0x00000004, 0x0008000B, 0x000E0011, 0x00140016, 0x00170016, 0x00140011, 0x000E000B, 0x00080004,
@@ -167,5 +167,5 @@ void *D_800A9EA0[] = {
     trigact_08_music_fade_in, trigact_09_debug_flag, trigact_0A_camera_reset, trigact_0B_camera_fov,
     trigact_0C_nop, trigact_0D_set_global, trigact_0E_music_restore, trigact_0F_hud_message,
     trigact_10_set_hud_flag, trigact_11_dialog, trigact_12_load_text, trigact_13_music_debug,
-    trigact_14_timer, trigact_15_rumble_stop, trigact_16_rumble_toggle, 0,
+    trigact_14_timer, trigact_15_rumble_stop, trigact_16_set_save_flag, 0,
 };

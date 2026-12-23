@@ -1309,7 +1309,7 @@ void obj_draw_animated(void **arg0, void *arg1, s8 *arg3) {
 
 /* m2c failed on game_draw:  */
 
-s32 gfx_get_letterbox();                                /* extern */
+s32 screen_wipe_get_state();                                /* extern */
 M2C_UNK timer_update();                            /* extern */
 s32 dialog_is_open();                                /* extern */
 M2C_UNK dialog_close_if_done();                            /* extern */
@@ -1476,7 +1476,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             temp_v1_2 = M2C_FIELD(arg0, s32 *, 0xF4);
             switch (temp_v1_2) {                    /* irregular */
             case 0:
-                if ((gfx_get_letterbox() & 0xFFFF) != 3) {
+                if ((screen_wipe_get_state() & 0xFFFF) != 3) {
                     player_pose_update(D_800D2790 * 1.5f, D_800AF148);
                     player_tick(arg0);
                 }
@@ -1569,14 +1569,14 @@ block_52:
     }
 }
 
-s32 gfx_get_letterbox();                                /* extern */
+s32 screen_wipe_get_state();                                /* extern */
 M2C_UNK level_restart(u8 *);                        /* extern */
 extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern f32 D_800E9CAC;
 
 void game_check_restart(void) {
-    if ((D_800E03E2 != 0) && (D_800E03E0 == 0) && !(gfx_get_letterbox() & 0xFFFF)) {
+    if ((D_800E03E2 != 0) && (D_800E03E0 == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
         level_restart(&D_800E03E2 - 0x16);
         D_800E9CAC = 1.0f;
     }

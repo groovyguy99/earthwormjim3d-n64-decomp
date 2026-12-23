@@ -59,8 +59,8 @@ f32 collision_add(f32, f32, s32);                                               
 f32 collision_test_sphere(f32, M2C_UNK32, f32 *, M2C_UNK);                                     /* extern */
 s32 collision_move_sphere(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32);                     /* extern */
 s32 obj_physics_update(f32 *, M2C_UNK32 *);                                                    /* extern */
-s32 rumble_start(M2C_UNK, u16);                                                                /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);                                                        /* extern */
+s32 save_get(M2C_UNK, u16);                                                                /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);                                                        /* extern */
 M2C_UNK trigger_check_camera(void **, f32 *);                                                  /* extern */
 M2C_UNK trigger_check_zone(void **, f32 *);                                                    /* extern */
 M2C_UNK weapon_update(f32 *, f32 *, void *);                                                   /* extern */
@@ -204,7 +204,7 @@ extern M2C_UNK D_800E9CC4;
 extern s32 D_800E9D3C;
 extern s16 D_800E9D4C;
 extern u8 D_800E9D4E;
-extern u16 D_800E9D98;
+extern u16 gObjectMaxIndex;
 extern s32 D_800E9D9C;
 extern M2C_UNK D_800E9DA4;
 extern u16 D_800E9DA6;
@@ -248,7 +248,7 @@ void player_reset_lives(void *arg0) {
 typedef struct { u8 p0[0x1C]; s32 *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } PrsObj;
 typedef struct { f32 v[3]; } PrsV;
 typedef struct { u16 n; u16 pad; PrsObj *objs; } PrsList;
-extern PrsList prs_list __asm__("D_800E9D98");
+extern PrsList prs_list __asm__("gObjectMaxIndex");
 void player_respawn(u8 *p, f32 t) {
     u16 i;
 
@@ -3824,7 +3824,7 @@ void player_ride_input(f32 *pf) {
         break;
     }
     if (r) {
-        rumble_stop(6, *(u16 *)((u8 *)gCurLevel + 0x168), rumble_start(6, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
+        save_set(6, *(u16 *)((u8 *)gCurLevel + 0x168), save_get(6, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
     }
 }
 

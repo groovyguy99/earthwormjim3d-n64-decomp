@@ -59,10 +59,10 @@ M2C_UNK char_anim_stream(M2C_UNK *, u16);                    /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
 void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK shadow_volume_build(void *, u16);                    /* extern */
-M2C_UNK rumble_update();                                     /* extern */
-s32 rumble_start(M2C_UNK, s32);                              /* extern */
-M2C_UNK rumble_stop(M2C_UNK, s32, s32);                      /* extern */
-M2C_UNK rumble_start_level(void *);                          /* extern */
+M2C_UNK save_write();                                     /* extern */
+s32 save_get(M2C_UNK, s32);                              /* extern */
+M2C_UNK save_set(M2C_UNK, s32, s32);                      /* extern */
+M2C_UNK save_restore_level_flags(void *);                          /* extern */
 s32 game_clear_state();                                      /* extern */
 s32 texanim_set_a(s32, M2C_UNK);                             /* extern */
 s32 texanim_set_b(s32, s32);                                 /* extern */
@@ -3154,7 +3154,7 @@ void level_load_script(u8 *lv, s32 id) {
     for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
         trigger_fire(lv + 0x174, i, (*(LlsTrg **)(lv + 0x178))[i].b1, lv);
     }
-    rumble_start_level(lv);
+    save_restore_level_flags(lv);
     {
     register s32 j asm("$18");
     i = 0;
@@ -3246,16 +3246,16 @@ void level_load_all(s32 id, u8 *lv) {
     lv[0x306] = r[2];
     path_init_a(lv);
     path_init_b(lv);
-    if (rumble_start(1, (u16)id) == 0 && *(s32 *)(lv + 0x61C) != 0) {
-        rumble_stop(1, (u16)id, *(s32 *)(lv + 0x61C));
+    if (save_get(1, (u16)id) == 0 && *(s32 *)(lv + 0x61C) != 0) {
+        save_set(1, (u16)id, *(s32 *)(lv + 0x61C));
         upd = 1;
     }
-    if (rumble_start(10, (u16)id) == 0) {
-        rumble_stop(10, (u16)id, 1);
+    if (save_get(10, (u16)id) == 0) {
+        save_set(10, (u16)id, 1);
         upd = 1;
     }
     if (upd) {
-        rumble_update();
+        save_write();
     }
 }
 

@@ -1,7 +1,7 @@
 #include "common.h"
 
 M2C_UNK ai_play_sfx(s32, M2C_UNK);                /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK dialog_handle_input(void *);                      /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
@@ -9,11 +9,11 @@ s32 obj_anim_check_state(void *);                          /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK char_anim_play();
 M2C_UNK char_anim_play_blend();
-M2C_UNK rumble_update();                            /* extern */
-s32 rumble_start(M2C_UNK, u16);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK save_write();                            /* extern */
+s32 save_get(M2C_UNK, u16);                    /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *); /* extern */
-M2C_UNK rumble_stop_all(void *, void *);              /* extern */
+M2C_UNK save_store_level_flags(void *, void *);              /* extern */
 M2C_UNK level_get_hazard(s32, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK projectile_fire(s16, s16, f32 *, f32 *, s32, f32, f32, f32, s32); /* extern */
@@ -171,9 +171,9 @@ void player_status_update(void) {
     temp_a0 = M2C_FIELD(D_800AF148, void **, 0x48C);
     if ((temp_a0 != NULL) && (M2C_FIELD(temp_a0, s32 *, 0xE70) == 3)) {
         if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0x14) {
-            rumble_stop_all(D_800AF154, D_800AF154);
+            save_store_level_flags(D_800AF154, D_800AF154);
             var_s3 = 0;
-            rumble_update();
+            save_write();
             if ((s32) M2C_FIELD(D_800AF154, u16 *, 8) > 0) {
                 var_a0 = 0;
                 do {
@@ -260,9 +260,9 @@ void player_status_update(void) {
                                         trigger_fire(D_800AF154 + 0x174, (s16) ((u16) M2C_FIELD(M2C_FIELD(temp_s0, void **, 0x1C), s16 *, 0xE) + var_s1), 1, D_800AF154);
                                         var_s1 += 1;
                                     } while (var_s1 < 5);
-                                    rumble_stop_all(D_800AF154);
-                                    rumble_stop(0, M2C_FIELD(D_800AF154, u16 *, 0x168), rumble_start(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 5);
-                                    rumble_update();
+                                    save_store_level_flags(D_800AF154);
+                                    save_set(0, M2C_FIELD(D_800AF154, u16 *, 0x168), save_get(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 5);
+                                    save_write();
                                 }
                             }
                             debug_menu_close(0, 0, 0);
@@ -5577,7 +5577,7 @@ void collision_handle_hazard(void *arg0) {
             player_set_state(3, D_800AF148);
             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
             D_800E03E0 = 0x1E;
-            camera_apply_shake(0x1E, 1, 0);
+            screen_wipe_start(0x1E, 1, 0);
             var_s1 = 0x3C;
             if (M2C_FIELD(D_800AF154, u16 *, 0x168) != M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0)) {
                 sfx_stop_hazard(0x1E);
@@ -5587,7 +5587,7 @@ void collision_handle_hazard(void *arg0) {
         } else {
             if (temp_v1 != 4) {
                 var_s1 = 0x1E;
-                camera_apply_shake(0xF, 3, 1);
+                screen_wipe_start(0xF, 3, 1);
             }
             D_800E03E0 = 0;
             if (M2C_FIELD(D_800AF154, u16 *, 0x168) != M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0)) {

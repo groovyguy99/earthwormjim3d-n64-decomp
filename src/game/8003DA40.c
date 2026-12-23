@@ -40,9 +40,9 @@ extern s32 gStreamHandle;
 extern s16 D_800D9CF4;
 extern f32 D_800E03F4;
 extern void *gCurLevel;
-void rumble_update(void);
-void rumble_stop(s32, u16, s32);
-void rumble_stop_all(void *);
+void save_write(void);
+void save_set(s32, u16, s32);
+void save_store_level_flags(void *);
 void trigger_fire(void *, s16, s32, void *);
 s32 trigger_get_flag(s16);
 extern void *gPlayer;
@@ -738,8 +738,8 @@ typedef struct {
     s32 c;
     s16 d;
 } MhiWarp;
-u32 rumble_start(s32, u16);
-char *rumble_play(void);
+u32 save_get(s32, u16);
+char *save_get_rank_text(void);
 extern s16 gLanguage;
 extern f32 mhi_scale[] __asm__("D_800E9CAC");
 extern s16 D_800A6B36;
@@ -803,7 +803,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             left = 0;
         }
         for (j = s->sel + 1; j < 22; j++) {
-            if (rumble_start(1, j)) {
+            if (save_get(1, j)) {
                 break;
             }
         }
@@ -829,7 +829,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
                     if (s->sel >= 22) {
                         s->sel = -1;
                     }
-                } while (s->sel != -1 && rumble_start(1, s->sel) == 0);
+                } while (s->sel != -1 && save_get(1, s->sel) == 0);
             }
         }
         if (pad->x > 0.5f && gMenuStickCentered != 0) {
@@ -855,13 +855,13 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         if (s->sel == -1) {
             text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", D_800A6130[gLanguage]);
             hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
-            text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, "@66f%d", rumble_start(4, 0));
+            text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, "@66f%d", save_get(4, 0));
             hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
-            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "@66f%d", rumble_start(7, 0));
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "@66f%d", save_get(7, 0));
             hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
-            text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "@66f%d", rumble_start(5, 0));
+            text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "@66f%d", save_get(5, 0));
             text_draw(gp, 0.63f, 1.0f, 0x14, 0x91, D_800A6448[gLanguage]);
-            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0xAD, "%s%s", "@66f", rumble_play());
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0xAD, "%s%s", "@66f", save_get_rank_text());
             return 1;
         }
         switch (gLanguage) {
@@ -891,19 +891,19 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         }
         if (big) {
             hud_draw_icon(gp, 0x80A0, 0x46, 0x28A6, 0xFF);
-            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, D_800A6160[gLanguage], rumble_start(0, s->sel),
-                      rumble_start(1, s->sel));
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, D_800A6160[gLanguage], save_get(0, s->sel),
+                      save_get(1, s->sel));
             return 1;
         }
         hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
-        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, D_800A6160[gLanguage], rumble_start(0, s->sel),
-                  rumble_start(1, s->sel));
+        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, D_800A6160[gLanguage], save_get(0, s->sel),
+                  save_get(1, s->sel));
         if (s->sel != 0) {
             hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
-            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "%d", rumble_start(2, s->sel));
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "%d", save_get(2, s->sel));
         }
         hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
-        text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "%d", rumble_start(6, s->sel));
+        text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "%d", save_get(6, s->sel));
         return 1;
     case 5:
         text_draw(gp, 0.8f, 0.0f, 0x80A0, 0x3C, D_800A66D0[gLanguage]);
@@ -1044,9 +1044,9 @@ s32 debug_toggle_rumble(void) {
         o = &(*(LvObj **)(lv + 0xC))[i];
         if (o->def != NULL && o->def->type == 0x32 && o->def->flag > 0 && !(trigger_get_flag(o->def->flag) & 0xFF)) {
             trigger_fire((u8 *)gCurLevel + 0x174, o->def->flag, 1, gCurLevel);
-            rumble_stop(0, *(u16 *)((u8 *)gCurLevel + 0x168), rumble_start(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
-            rumble_stop_all(gCurLevel);
-            rumble_update();
+            save_set(0, *(u16 *)((u8 *)gCurLevel + 0x168), save_get(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
+            save_store_level_flags(gCurLevel);
+            save_write();
             return 0;
         }
         lv = (u8 *)gCurLevel;
@@ -1059,9 +1059,9 @@ void debug_fire_weapon(void) {
     player_fire_weapon();
 }
 
-u32 rumble_start(s32, u16);
-s32 rumble_play_short(void);
-char *rumble_play(void);
+u32 save_get(s32, u16);
+s32 save_rank_just_reached(void);
+char *save_get_rank_text(void);
 void checkpoint_set(void *, void *, s32, s32, s32);
 void hud_show_message(s32, u8, u8);
 char *strcat(char *, const char *);
@@ -1078,8 +1078,8 @@ void debug_set_checkpoint(void) {
         *(s32 *)((u8 *)gCurLevel + 0x260) = 100;
     }
     g = gCurLevel;
-    if (rumble_start(2, *(u16 *)(g + 0x168)) < *(u32 *)(g + 0x260)) {
-        rumble_stop(2, *(u16 *)((u8 *)gCurLevel + 0x168), *(s32 *)((u8 *)gCurLevel + 0x260));
+    if (save_get(2, *(u16 *)(g + 0x168)) < *(u32 *)(g + 0x260)) {
+        save_set(2, *(u16 *)((u8 *)gCurLevel + 0x168), *(s32 *)((u8 *)gCurLevel + 0x260));
         if (((u8 *)gCurLevel)[0x620] == 0) {
             if (*(s32 *)((u8 *)gCurLevel + 0x260) != 1) {
                 checkpoint_set(gHudState, D_800A6238[gLanguage], 40, 160, 100);
@@ -1087,10 +1087,10 @@ void debug_set_checkpoint(void) {
             ((u8 *)gCurLevel)[0x620] = 1;
         }
     }
-    if ((u8)rumble_play_short()) {
+    if ((u8)save_rank_just_reached()) {
         buf[0] = 0;
         strcat(buf, D_800A63B8[gLanguage]);
-        strcat(buf, rumble_play());
+        strcat(buf, save_get_rank_text());
         checkpoint_set(gHudState, buf, 60, 320, 150);
     }
     hud_show_message(0, 1, 0);
@@ -1119,14 +1119,14 @@ void debug_give_health(void) {
 typedef struct {
     f32 x, y, z;
 } DgcV;
-extern f32 D_800E0234, D_800E0238, D_800E023C;
+extern f32 gCheckpointX, gCheckpointY, gCheckpointZ;
 extern u8 D_800AF15D;
 
 inline void debug_goto_checkpoint(void) {
     u8 *pl = (u8 *)gPlayer;
-    D_800E0234 = *(f32 *)(pl + 0x30);
-    D_800E0238 = *(f32 *)(pl + 0x34) + 0.3f;
-    D_800E023C = *(f32 *)(pl + 0x38);
+    gCheckpointX = *(f32 *)(pl + 0x30);
+    gCheckpointY = *(f32 *)(pl + 0x34) + 0.3f;
+    gCheckpointZ = *(f32 *)(pl + 0x38);
     D_800AF15D = 1;
     D_800D9C7C = 0;
     ((void (*)(void *, const char *, s32, s32, s32))checkpoint_set)(gHudState, "checkpoint", 60, 320, 150);
@@ -1141,7 +1141,7 @@ s32 debug_menu_close(void) {
     D_800D9C80 = 3;
     D_800D9CF4 = v;
     one = 1;
-    if (!rumble_start(one, v)) {
+    if (!save_get(one, v)) {
         D_800D9CF4 = -1;
     }
 }
@@ -1178,7 +1178,7 @@ u8 giCredits(GiW **, u16) __asm__("credits_layout_text");
 u32 giEvents(void) __asm__("cutscene_count_events");
 u8 giEventB(void) __asm__("cutscene_has_event_b");
 void giFill(GiW **, u16) __asm__("gfx_fill_screen");
-u16 giLbox(void) __asm__("gfx_get_letterbox");
+u16 giLbox(void) __asm__("screen_wipe_get_state");
 void giBorder(GiW **) __asm__("gfx_draw_border");
 void giIcon(GiW **, s32, s32, s32, u8) __asm__("hud_draw_icon");
 void giScore(GiW **, f32, f32, s32, s32, char *, ...) __asm__("hud_draw_score");
@@ -1194,17 +1194,17 @@ void giPause(GiW **, void *, void *) __asm__("pause_check_controller");
 s32 giCam(u8 *, u8) __asm__("player_camera_init");
 void giState(u8 *) __asm__("player_state_init");
 void giSpawnAt(s32) __asm__("player_spawn_at");
-void giRInit(u16) __asm__("rumble_init");
-u8 giRNext(void) __asm__("rumble_queue_next");
-s32 giRStart(u32, u16) __asm__("rumble_start");
-void giRStop(s32, u16, s32) __asm__("rumble_stop");
-char *giRPlay(void) __asm__("rumble_play");
+void giRInit(u16) __asm__("save_load");
+u8 giRNext(void) __asm__("replay_load_next");
+s32 giRStart(u32, u16) __asm__("save_get");
+void giRStop(s32, u16, s32) __asm__("save_set");
+char *giRPlay(void) __asm__("save_get_rank_text");
 void giSky(s32, u16) __asm__("sky_setup");
 void giStop(u32, s32) __asm__("snd_stop_channel");
 void giText(GiW **, f32, f32, s32, s32, s32) __asm__("text_draw");
 void giSfx(u8 *, s32, s32, s32, s32, s32) __asm__("sfx_play");
 void giV1(void) __asm__("music_reset"); void giV2(void) __asm__("music_update"); void giV3(void) __asm__("heap_clear");
-void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("fog_reset"); void giV6(void) __asm__("rumble_update");
+void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("fog_reset"); void giV6(void) __asm__("save_write");
 void giV7(void) __asm__("hud_counters_reset"); void giV8(void) __asm__("player_state_clear");
 #define GW(a, b) { GiW *g_ = g; g = g_ + 1; g_->w0 = (a); g_->w1 = (b); }
 #define BEEP(id) giSfx(giSnd, id, 0x7F, 0x64, 0, 0)

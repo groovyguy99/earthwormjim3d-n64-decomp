@@ -6,7 +6,7 @@ typedef struct {
     void *messageQueue;
     void *message;
 } EvState;
-extern EvState D_800E9940[];
+extern EvState __osEventStateTab[];
 extern u32 D_800B0A6C;
 extern u32 D_800AF850;
 extern u32 __osDisableInt(void);
@@ -57,7 +57,7 @@ s32 osSendMesg(MqQueue *mq, void *msg, s32 flags) {
 
 void osSetEventMesg(s32 event, void *mq, void *msg) {
     register u32 saveMask = __osDisableInt();
-    EvState *es = &D_800E9940[event];
+    EvState *es = &__osEventStateTab[event];
     es->messageQueue = mq;
     es->message = msg;
     if (event == 14) {

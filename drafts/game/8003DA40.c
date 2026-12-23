@@ -3500,10 +3500,10 @@ void debug_flag_set(void) {
     D_800D9C7C = 0;
 }
 
-M2C_UNK rumble_update();                            /* extern */
-s32 rumble_start(M2C_UNK, u16);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK rumble_stop_all(M2C_UNK *);                   /* extern */
+M2C_UNK save_write();                            /* extern */
+s32 save_get(M2C_UNK, u16);                    /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK save_store_level_flags(M2C_UNK *);                   /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, M2C_UNK *); /* extern */
 s32 trigger_get_flag(s16);                             /* extern */
 extern s8 D_800D9C7C;
@@ -3529,9 +3529,9 @@ loop_2:
             temp_a0_2 = M2C_FIELD(temp_a0, s16 *, 0xE);
             if ((temp_a0_2 > 0) && !(trigger_get_flag(temp_a0_2) & 0xFF)) {
                 trigger_fire(D_800AF154 + 0x174, M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x1C), s16 *, 0xE), 1, D_800AF154);
-                rumble_stop(0, M2C_FIELD(D_800AF154, u16 *, 0x168), rumble_start(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
-                rumble_stop_all(D_800AF154);
-                rumble_update();
+                save_set(0, M2C_FIELD(D_800AF154, u16 *, 0x168), save_get(0, M2C_FIELD(D_800AF154, u16 *, 0x168)) + 1);
+                save_store_level_flags(D_800AF154);
+                save_write();
                 return 0;
             }
         }
@@ -3553,10 +3553,10 @@ void debug_fire_weapon(void) {
     player_fire_weapon();
 }
 
-u32 rumble_start(M2C_UNK, u16);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
-s8 *rumble_play();                                /* extern */
-s32 rumble_play_short();                                /* extern */
+u32 save_get(M2C_UNK, u16);                    /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
+s8 *save_get_rank_text();                                /* extern */
+s32 save_rank_just_reached();                                /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK checkpoint_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
@@ -3707,8 +3707,8 @@ void debug_set_checkpoint(void) {
         M2C_FIELD(D_800AF154, s32 *, 0x260) = 0x64;
     }
     temp_s0 = D_800AF154;
-    if (rumble_start(2, M2C_FIELD(temp_s0, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
-        rumble_stop(2, M2C_FIELD(D_800AF154, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
+    if (save_get(2, M2C_FIELD(temp_s0, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
+        save_set(2, M2C_FIELD(D_800AF154, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
         if (M2C_FIELD(D_800AF154, u8 *, 0x620) == 0) {
             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
                 checkpoint_set(&D_800E8430, D_800A6238[D_800D2794], 0x28, 0xA0, 0x64);
@@ -3716,10 +3716,10 @@ void debug_set_checkpoint(void) {
             M2C_FIELD(D_800AF154, u8 *, 0x620) = 1U;
         }
     }
-    if (rumble_play_short() & 0xFF) {
+    if (save_rank_just_reached() & 0xFF) {
         sp18 = 0;
         strcat(&sp18, D_800A63B8[D_800D2794]);
-        strcat(&sp18, rumble_play());
+        strcat(&sp18, save_get_rank_text());
         checkpoint_set(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
     }
     hud_show_message(0, 1, 0);
@@ -3770,7 +3770,7 @@ void debug_goto_checkpoint(void) {
     checkpoint_set(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
 }
 
-s32 rumble_start(M2C_UNK, u16);                    /* extern */
+s32 save_get(M2C_UNK, u16);                    /* extern */
 extern s8 D_800D9C7C;
 extern s32 D_800D9C80;
 extern u16 D_800D9CF4;
@@ -3780,7 +3780,7 @@ void debug_menu_close(void) {
     D_800D9C7C = 1;
     D_800D9C80 = 3;
     D_800D9CF4 = D_800E9EF8;
-    if (rumble_start(1, D_800E9EF8) == 0) {
+    if (save_get(1, D_800E9EF8) == 0) {
         D_800D9CF4 = -1U;
     }
 }

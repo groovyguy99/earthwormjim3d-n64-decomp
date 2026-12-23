@@ -6,7 +6,7 @@ M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                             /* extern
 M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);                                 /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern */
-u16 gfx_get_letterbox();                                               /* static */
+u16 screen_wipe_get_state();                                               /* static */
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern void *gCurLevel;
@@ -17,15 +17,15 @@ extern M2C_UNK D_800C4390;
 extern s32 D_800C43C0;
 extern s32 D_800C43C4;
 extern f32 D_800C43C8;
-extern s32 gShakeActive;
+extern s32 gWipeState;
 extern u16 D_800C43D2;
-extern u16 gShakeLength;
-extern u16 gShakeTimer;
-extern u16 D_800C43D8;
+extern u16 gWipeLength;
+extern u16 gWipeTimer;
+extern u16 gWipeModelId;
 extern M2C_UNK D_C4310;
 
 void fog_reset(void) {
-    gShakeActive = 0;
+    gWipeState = 0;
 }
 
 f32 get_draw_distance(s32 arg0) {
@@ -40,7 +40,7 @@ f32 get_draw_distance(s32 arg0) {
 void gfx_set_fill_border(Gfx **pg) {
     Gfx *g = *pg;
 
-    if ((u16)gfx_get_letterbox()) {
+    if ((u16)screen_wipe_get_state()) {
         gDPSetFillColor(g++, 0x00140014);
         gDPFillRectangle(g++, 0, 0, gScreenWidth - 1, gScreenHeight - 1);
     } else {
@@ -70,10 +70,10 @@ void fog_draw_update(FduG **gp) {
     FduM m;
     u8 *md;
 
-    if (gfx_get_letterbox()) {
-        s32 *st = &gShakeActive;
+    if (screen_wipe_get_state()) {
+        s32 *st = &gWipeState;
         if (*st != 2) {
-            if (++gShakeTimer >= gShakeLength) {
+            if (++gWipeTimer >= gWipeLength) {
                 *st = 0;
             }
         }
@@ -91,7 +91,7 @@ void fog_draw_update(FduG **gp) {
         }
         ((FduZ *)&D_800C43C0)->v = 0;
         ((FduZ *)&D_800C43C4)->v = 0;
-        if (((FduH *)&D_800C43D8)->v == 0x480F) {
+        if (((FduH *)&gWipeModelId)->v == 0x480F) {
             f = 100.0f;
         } else {
             f = 100.0f;
@@ -105,10 +105,10 @@ void fog_draw_update(FduG **gp) {
             mtxf_mul(p - 14, p - 30, p - 14);
             m = *(FduM *)(p - 14);
         }
-        if (gShakeActive == 2) {
-            t = (f32)gShakeTimer / (f32)gShakeLength;
+        if (gWipeState == 2) {
+            t = (f32)gWipeTimer / (f32)gWipeLength;
         } else {
-            t = (f32)(gShakeLength - gShakeTimer) / (f32)gShakeLength;
+            t = (f32)(gWipeLength - gWipeTimer) / (f32)gWipeLength;
         }
         m.m[0][0] *= t;
         m.m[0][1] *= t;
@@ -120,9 +120,9 @@ void fog_draw_update(FduG **gp) {
         m.m[2][1] *= t;
         m.m[2][2] *= t;
         ((void (*)(void *, void *))guMtxF2L)(&m, &D_800C4310);
-        md = model_table_lookup(D_800C43D8);
+        md = model_table_lookup(gWipeModelId);
         if (*(void **)(md + 0xC) == NULL) {
-            model_load(D_800C43D8, 0, 9);
+            model_load(gWipeModelId, 0, 9);
         }
         {
             FduG *_g = g++;
@@ -140,15 +140,15 @@ void fog_draw_update(FduG **gp) {
             _g->w1 = 0;
         }
         *gp = g;
-        if (gShakeActive == 2) {
-            if (++gShakeTimer >= gShakeLength) {
-                gShakeActive = 0;
+        if (gWipeState == 2) {
+            if (++gWipeTimer >= gWipeLength) {
+                gWipeState = 0;
             }
         }
     }
 }
 
-u16 gfx_get_letterbox(void) {
+u16 screen_wipe_get_state(void) {
     return D_800C43D2;
 }
 
@@ -160,7 +160,7 @@ const u32 rodata_800BF6F0[] __asm__("D_800BF6F0") = {
 typedef struct {
     f32 m[16];
 } CasM;
-void camera_apply_shake(u16 a0, s32 on, s32 mode) {
+void screen_wipe_start(u16 a0, s32 on, s32 mode) {
     CasM m = *(CasM *)&D_800BF6F0;
     if (on != 0) {
         switch (mode) {
@@ -171,11 +171,11 @@ void camera_apply_shake(u16 a0, s32 on, s32 mode) {
                     case 13:
                     case 14:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x4807;
+                        gWipeModelId = 0x4807;
                         break;
                     case 3:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
-                        D_800C43D8 = 0x4801;
+                        gWipeModelId = 0x4801;
                         break;
                     case 0:
                     case 1:
@@ -189,7 +189,7 @@ void camera_apply_shake(u16 a0, s32 on, s32 mode) {
                     case 12:
                     default:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480B;
+                        gWipeModelId = 0x480B;
                         break;
                 }
                 break;
@@ -197,74 +197,74 @@ void camera_apply_shake(u16 a0, s32 on, s32 mode) {
                 switch (*(u16 *)((u8 *)gCurLevel + 0x168)) {
                     case 0:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480B;
+                        gWipeModelId = 0x480B;
                         break;
                     case 1:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 2:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 3:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 4:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 5:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 6:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 7:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 8:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 9:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 10:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 11:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 12:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 13:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     case 14:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                     default:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
-                        D_800C43D8 = 0x480F;
+                        gWipeModelId = 0x480F;
                         break;
                 }
                 break;
         }
         *(CasM *)&D_800C4390 = m;
-        gShakeLength = a0;
-        gShakeTimer = 0;
+        gWipeLength = a0;
+        gWipeTimer = 0;
     }
-    gShakeActive = on;
+    gWipeState = on;
 }

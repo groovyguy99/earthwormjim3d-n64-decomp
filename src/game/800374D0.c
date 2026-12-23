@@ -49,7 +49,7 @@ typedef struct {
 } RiS;
 extern RiS ri_sv __asm__("D_800C6180");
 #define RI_GET(n) ((s32 (*)(RiBw *, s32))bitwriter_init)(&bw, n)
-void rumble_init(s16 id) {
+void save_load(s16 id) {
     s32 i;
     RiBw bw;
     u8 buf[0x80];
@@ -122,7 +122,7 @@ extern u8 ru_62AA[] __asm__("D_800C62AA");
 extern u16 ru_61DC __asm__("D_800C61DC");
 extern u16 ru_61DE __asm__("D_800C61DE");
 extern u8 ru_62C0 __asm__("D_800C62C0");
-void rumble_update(void) {
+void save_write(void) {
     s32 i;
     RuBw bw;
     u8 buf[0x80];
@@ -172,7 +172,7 @@ extern u8 rs_61E0[] __asm__("D_800C61E0");
 extern u8 rs_6222[] __asm__("D_800C6222");
 extern u8 rs_62AA[] __asm__("D_800C62AA");
 extern s32 rs_6184[] __asm__("D_800C6184");
-s32 rumble_start(u32 kind, u16 idx) {
+s32 save_get(u32 kind, u16 idx) {
     u16 sum = 0;
     s32 tot = 0;
     u16 i;
@@ -222,7 +222,7 @@ s32 rumble_start(u32 kind, u16 idx) {
     return 0;
 }
 
-void rumble_stop(s32 key, u16 i, s32 v) {
+void save_set(s32 key, u16 i, s32 v) {
     s16 keep;
     s16 *p;
 
@@ -274,7 +274,7 @@ void rumble_stop(s32 key, u16 i, s32 v) {
     }
 }
 
-void rumble_is_enabled(void) {
+void save_disable(void) {
     D_800C6180 = -1;
 }
 

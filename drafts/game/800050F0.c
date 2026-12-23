@@ -5,7 +5,7 @@ M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *); /* extern */
-u16 gfx_get_letterbox();                                /* static */
+u16 screen_wipe_get_state();                                /* static */
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern void *D_800AF154;
@@ -20,7 +20,7 @@ extern s32 D_800C43D0;
 extern u16 D_800C43D2;
 extern u16 D_800C43D4;
 extern u16 D_800C43D6;
-extern u16 D_800C43D8;
+extern u16 gWipeModelId;
 extern M2C_UNK D_C4310;
 
 void fog_reset(void) {
@@ -42,7 +42,7 @@ void gfx_set_fill_border(void **arg0) {
     void *var_s0;
 
     temp_s0 = *arg0;
-    if (gfx_get_letterbox() & 0xFFFF) {
+    if (screen_wipe_get_state() & 0xFFFF) {
         var_s0 = temp_s0 + 8;
         var_a1 = 0x140014;
     } else {
@@ -82,7 +82,7 @@ void fog_draw_update(void **arg0) {
     void *temp_s2_5;
     void *temp_v0_2;
 
-    if (gfx_get_letterbox() & 0xFFFF) {
+    if (screen_wipe_get_state() & 0xFFFF) {
         if (D_800C43D0 != 2) {
             temp_v0 = D_800C43D6 + 1;
             D_800C43D6 = temp_v0;
@@ -99,7 +99,7 @@ void fog_draw_update(void **arg0) {
         D_800C43C0 = 0;
         D_800C43C4 = 0;
         temp_s2_3 = temp_s2_2 + 8;
-        if (D_800C43D8 == 0x480F) {
+        if (gWipeModelId == 0x480F) {
             var_fv0 = 100.0f;
         } else {
             var_fv0 = 100.0f;
@@ -137,9 +137,9 @@ void fog_draw_update(void **arg0) {
         sp34 *= temp_ft5;
         sp38 *= temp_ft5;
         guMtxF2L(temp_fa0, temp_fa1, &sp10, &D_800C4310, var_a2);
-        temp_v0_2 = model_table_lookup(D_800C43D8);
+        temp_v0_2 = model_table_lookup(gWipeModelId);
         if (M2C_FIELD(temp_v0_2, void **, 0xC) == NULL) {
-            model_load(D_800C43D8, 0, 9);
+            model_load(gWipeModelId, 0, 9);
         }
         temp_s2_4 = temp_s2_3 + 8;
         temp_s2_5 = temp_s2_4 + 8;
@@ -160,11 +160,11 @@ void fog_draw_update(void **arg0) {
     }
 }
 
-u16 gfx_get_letterbox(void) {
+u16 screen_wipe_get_state(void) {
     return D_800C43D2;
 }
 
-void camera_apply_shake(u16 arg0, s32 arg1, s32 arg2) {
+void screen_wipe_start(u16 arg0, s32 arg1, s32 arg2) {
     M2C_UNK sp10;
     M2C_UNK *var_a2;
     M2C_UNK *var_a3;
@@ -208,7 +208,7 @@ void camera_apply_shake(u16 arg0, s32 arg1, s32 arg2) {
                 break;
             }
 block_15:
-            D_800C43D8 = var_v0;
+            gWipeModelId = var_v0;
             break;
         case 1:                                     /* switch 1 */
             temp_v1_2 = M2C_FIELD(D_800AF154, u16 *, 0x168);

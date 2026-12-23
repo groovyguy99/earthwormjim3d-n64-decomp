@@ -19,7 +19,7 @@ extern M2C_UNK D_800C62AA;
 extern u8 D_800C62C0;
 extern M2C_UNK D_800D40F4;
 
-void rumble_init(s16 arg0) {
+void save_load(s16 arg0) {
     s16 *sp10;
     s16 sp14;
     s16 sp16;
@@ -98,7 +98,7 @@ loop_1:
     }
 }
 
-void rumble_update(void) {
+void save_write(void) {
     s16 *sp10;
     s16 sp14;
     s16 sp16;
@@ -181,7 +181,7 @@ void rumble_update(void) {
     }
 }
 
-u8 rumble_start(u32 arg0, s32 arg1) {
+u8 save_get(u32 arg0, s32 arg1) {
     s32 var_a0;
     s32 var_a2;
     s32 var_v0;
@@ -251,7 +251,7 @@ u8 rumble_start(u32 arg0, s32 arg1) {
     }
 }
 
-void rumble_stop(u32 arg0, s32 arg1, s8 arg2) {
+void save_set(u32 arg0, s32 arg1, s8 arg2) {
     u16 temp_s0;
 
     if (!((D_800C6182 == 0) & (arg0 != 0xB)) && (D_800C6180 != -1)) {
@@ -299,6 +299,6 @@ void rumble_stop(u32 arg0, s32 arg1, s8 arg2) {
     }
 }
 
-void rumble_is_enabled(void) {
+void save_disable(void) {
     D_800C6180 = -1;
 }

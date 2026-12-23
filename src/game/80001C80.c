@@ -10,7 +10,7 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);     /* extern */
 s32 osMotorInit(s32 *, M2C_UNK *, s32);          /* extern */
 void music_stream_select(s32 arg0);
-void save_request_probe(); /* static */
+void rumble_motor_stop(); /* static */
 extern u8 D_800A5CB0;
 typedef struct {
     u32 start;
@@ -39,18 +39,18 @@ extern MsdBuf msd_buf __asm__("D_800D8F80");
 extern u8 gCutSequences;
 extern s32 gStreamHandle;
 extern u8 D_800A9CBE;
-extern s16 D_800C4290;
+extern s16 gRumblePresent;
 extern u16 D_800C4292;
-extern s16 D_800C4294;
-extern s16 D_800C4296;
-extern u16 D_800C4298;
-extern u16 D_800C429A;
-extern s16 D_800C429C;
-extern s16 D_800C429E;
-extern M2C_UNK D_800C42A0;
+extern s16 gRumbleTime;
+extern s16 gRumbleDuration;
+extern u16 gRumbleLevel;
+extern u16 gRumblePeriod;
+extern s16 gRumbleStart;
+extern s16 gRumbleEnd;
+extern M2C_UNK gRumblePfs;
 extern s32 D_800D40F0;
-extern s32 D_800D9C50;
-extern s32 D_800D9C54;
+extern s32 gStreamBuffer;
+extern s32 gStreamBufferSize;
 extern u16 D_800D9C58;
 extern u32 D_800D9C5C;
 extern s32 D_800D9C60;
@@ -94,8 +94,8 @@ void music_stream_init(MsiCfg *cfg) {
     (*cfg->objs)->xC->x4 = 300;
     (*cfg->objs)->x4 = 10000;
     p = &(*cfg->objs)->x0;
-    D_800D9C50 = *p;
-    D_800D9C54 = 800;
+    gStreamBuffer = *p;
+    gStreamBufferSize = 800;
     D_800D9C5C = 0x0FFFFFFF;
     D_800A9CBE = 0;
     gCutsceneSeq = 0;
@@ -306,33 +306,33 @@ s16 *stream_dma_callback(u16 n) {
     return &((s16 *)(msd_buf.buf + 0x820))[(*(u16 *)(msd_buf.buf + 0xCD8)) - n];
 }
 
-void save_flush_inode(void) {
+void rumble_motor_init(void) {
     s32 *p = &D_800D40F0;
     if (*p != -1) {
-        if (osMotorInit((u8 *)p + 4, &D_800C42A0, *p) != 0) {
-            D_800C4290 = 0;
+        if (osMotorInit((u8 *)p + 4, &gRumblePfs, *p) != 0) {
+            gRumblePresent = 0;
             return;
         }
-        D_800C4290 = 1;
+        gRumblePresent = 1;
         D_800C4292 = 0;
     }
 }
 
-void save_request_read(s16 arg0, u16 arg1, u16 arg2) {
+void rumble_start_pulse(s16 arg0, u16 arg1, u16 arg2) {
     D_800C4292 = 2;
-    D_800C4296 = arg0;
-    D_800C429A = arg1;
-    D_800C4298 = arg2;
-    D_800C4294 = 0;
+    gRumbleDuration = arg0;
+    gRumblePeriod = arg1;
+    gRumbleLevel = arg2;
+    gRumbleTime = 0;
 }
 
-void save_request_write(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
+void rumble_start_ramp(s16 arg0, u16 arg1, s16 arg2, s16 arg3) {
     D_800C4292 = 3;
-    D_800C4296 = arg0;
-    D_800C429A = arg1;
-    D_800C429C = arg2;
-    D_800C429E = arg3;
-    D_800C4294 = 0;
+    gRumbleDuration = arg0;
+    gRumblePeriod = arg1;
+    gRumbleStart = arg2;
+    gRumbleEnd = arg3;
+    gRumbleTime = 0;
 }
 
 typedef struct {
@@ -345,26 +345,26 @@ typedef struct {
     s16 a;
     s16 b;
 } SuRumble;
-extern SuRumble su_r __asm__("D_800C4290");
-void save_update(void) {
+extern SuRumble su_r __asm__("gRumblePresent");
+void rumble_update(void) {
     if (su_r.mode != 0 && su_r.enabled != 0) {
         switch (su_r.mode) {
             case 1:
-                __osMotorAccess(&D_800C42A0, 0);
+                __osMotorAccess(&gRumblePfs, 0);
                 if (su_r.t == su_r.dur) {
                     su_r.mode = 0;
                 }
                 break;
             case 3:
-                D_800C4298 = D_800C429C + (D_800C429E - D_800C429C) * D_800C4294 / D_800C4296;
+                gRumbleLevel = gRumbleStart + (gRumbleEnd - gRumbleStart) * gRumbleTime / gRumbleDuration;
             case 2:
-                if ((u16)D_800C4294 % D_800C429A < D_800C4298) {
-                    __osMotorAccess(&D_800C42A0, 1);
+                if ((u16)gRumbleTime % gRumblePeriod < gRumbleLevel) {
+                    __osMotorAccess(&gRumblePfs, 1);
                 } else {
-                    __osMotorAccess(&D_800C42A0, 0);
+                    __osMotorAccess(&gRumblePfs, 0);
                 }
-                if ((u16)D_800C4294 == (u16)D_800C4296) {
-                    save_request_probe();
+                if ((u16)gRumbleTime == (u16)gRumbleDuration) {
+                    rumble_motor_stop();
                 }
                 break;
         }
@@ -372,10 +372,10 @@ void save_update(void) {
     }
 }
 
-void save_request_probe(void) {
+void rumble_motor_stop(void) {
     D_800C4292 = 1;
-    D_800C4296 = 3;
-    D_800C4294 = 0;
+    gRumbleDuration = 3;
+    gRumbleTime = 0;
 }
 
 // clang-format off

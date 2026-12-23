@@ -19,10 +19,10 @@ typedef struct {
 extern s16 D_800E85A2, D_800E85A0, D_800E859E;
 
 extern char D_800C3908[];
-M2C_UNK save_flush_inode();                                               /* extern */
-M2C_UNK save_update();                                                    /* extern */
-s32 gfx_get_letterbox();                                                  /* extern */
-M2C_UNK camera_apply_shake(u16, M2C_UNK, M2C_UNK);                        /* extern */
+M2C_UNK rumble_motor_init();                                               /* extern */
+M2C_UNK rumble_update();                                                    /* extern */
+s32 screen_wipe_get_state();                                                  /* extern */
+M2C_UNK screen_wipe_start(u16, M2C_UNK, M2C_UNK);                        /* extern */
 M2C_UNK particles_reset();                                                /* extern */
 M2C_UNK timer_stop();                                                     /* extern */
 M2C_UNK dialog_reset();                                                   /* extern */
@@ -39,18 +39,18 @@ M2C_UNK hud_set_viewport();                                               /* ext
 void backdrop_load();
 M2C_UNK cheat_flags_init();                                               /* extern */
 M2C_UNK collision_find_floor(s16 *, M2C_UNK);                             /* extern */
-M2C_UNK rumble_init(M2C_UNK);                                             /* extern */
-M2C_UNK rumble_update();                                                  /* extern */
-s32 rumble_start(M2C_UNK, M2C_UNK);                                       /* extern */
-M2C_UNK rumble_is_enabled();                                              /* extern */
+M2C_UNK save_load(M2C_UNK);                                             /* extern */
+M2C_UNK save_write();                                                  /* extern */
+s32 save_get(M2C_UNK, M2C_UNK);                                       /* extern */
+M2C_UNK save_disable();                                              /* extern */
 M2C_UNK obj_hit_flash(void **, s32, s32, void *, void *);                 /* extern */
 M2C_UNK gfx_reset_model_mtx();                                            /* extern */
 M2C_UNK game_draw(M2C_UNK *, M2C_UNK *, s32 *, void *, M2C_UNK *, s32 *); /* extern */
 M2C_UNK game_update(void *, void *, M2C_UNK *);                           /* extern */
 M2C_UNK game_check_restart();                                             /* extern */
 M2C_UNK view_update_matrices(void *, s32 *);                              /* extern */
-M2C_UNK rumble_stop_all(void *);                                          /* extern */
-M2C_UNK rumble_start_level(void *);                                       /* extern */
+M2C_UNK save_store_level_flags(void *);                                          /* extern */
+M2C_UNK save_restore_level_flags(void *);                                       /* extern */
 s32 debug_menu_create(void *, ...); /* extern */
 s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 M2C_UNK projectile_table_init();                                              /* extern */
@@ -136,7 +136,7 @@ void game_thread_main(s32 arg0);                                                
 void player_state_clear();                                                      /* static */
 void level_start();                                                             /* static */
 extern s32 osTvType;
-extern M2C_UNK D_8000031C;
+extern M2C_UNK osAppNMIBuffer;
 extern s32 D_80000320;
 extern s32 D_80000324;
 extern M2C_UNK gTextTable;
@@ -223,9 +223,9 @@ extern M2C_UNK D_800DFE4C;
 extern s32 D_800E0178;
 extern M2C_UNK D_800E0194;
 extern M2C_UNK D_800E022E;
-extern f32 D_800E0234;
-extern f32 D_800E0238;
-extern f32 D_800E023C;
+extern f32 gCheckpointX;
+extern f32 gCheckpointY;
+extern f32 gCheckpointZ;
 extern M2C_UNK D_800E0240;
 extern void *gSpawnPoint;
 extern f32 gHazardPosX;
@@ -555,8 +555,8 @@ s32 level_load(s32 lv) {
     *(s32 *)(l0 + 0x254) = 0;
     *(s32 *)(l0 + 0x250) = 0;
     *(s32 *)(p0 + 0x48C) = 0;
-    rumble_stop_all(gCurLevel);
-    rumble_update();
+    save_store_level_flags(gCurLevel);
+    save_write();
     rail_reset();
     dialog_reset();
     timer_stop();
@@ -646,7 +646,7 @@ s32 level_load(s32 lv) {
     ll[0x620] = 0;
     sfx_reset_fx(0, ll);
     music_start_level(lv);
-    rumble_start_level(gCurLevel);
+    save_restore_level_flags(gCurLevel);
     switch (gLanguage) {
     case 0:
         checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
@@ -762,7 +762,7 @@ void player_spawn_at(u8 *s) {
             goto main;
         }
     }
-    camera_apply_shake(15, 2, 1);
+    screen_wipe_start(15, 2, 1);
     return;
 main:
     if (*(s16 *)(*(u8 **)(s + 0xC) + 8) == 16) {
@@ -771,7 +771,7 @@ main:
         gLevelExitTimer = 15;
     }
     if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) {
-        camera_apply_shake(gLevelExitTimer, 2, 0);
+        screen_wipe_start(gLevelExitTimer, 2, 0);
     }
     gHazardPosX = -*(f32 *)(s + 0x90);
     gHazardPosZ = -*(f32 *)(s + 0x98);
@@ -985,7 +985,7 @@ void sched_init(void) {
     D_800D27A0 = osScGetCmdQ(&gScheduler);
 }
 
-extern s32 gtm_cnt[2] __asm__("D_8000031C");
+extern s32 gtm_cnt[2] __asm__("osAppNMIBuffer");
 typedef struct { u8 a; u8 pad[11]; s32 c; } GtmSt;
 #define GFILL() \
         memset(gFramebuffers, 0, ({ s32 w = gScreenHeight * 4; gScreenWidth * w; })); \
@@ -1031,19 +1031,19 @@ void game_thread_main(s32 arg) {
     audio_boot();
     osViSetSpecialFeatures(2);
     gLanguage = 0;
-    camera_apply_shake(0, 0, 0);
+    screen_wipe_start(0, 0, 0);
     if (cont_init((u8 *)&gSiMesgQueue - 0x1C) < 0) {
         D_800E0D70 = 1;
     } else {
         D_800E0D70 = 0;
     }
-    rumble_init(3);
-    ((u8 *)gPlayer)[0x5CE] = rumble_start(0xC, 0) != 0;
+    save_load(3);
+    ((u8 *)gPlayer)[0x5CE] = save_get(0xC, 0) != 0;
 restart:
     {
         { register u8 *pl asm("$3"); pl = (u8 *)gPlayer; { register s32 pv asm("$2"); pv = pl[0x5CE]; asm("":"=r"(pv):"0"(pv)); pl[0x5B0] = pv; } }
-        rumble_is_enabled();
-        save_flush_inode();
+        save_disable();
+        rumble_motor_init();
         one = 1; hud = (u8 *)&gHudState;
         memset(hud, 0, 0x1378);
         st = (u8 *)&D_800D9C7C; asm("":"=r"(st):"0"(st));
@@ -1092,7 +1092,7 @@ restart:
             idle &= m;
             if (((u8 *)gPlayer)[0x32A] == t0 && ((gButtonsPressed >> 12) & 1 & (idle >= 0x1A)) &&
                 st2[0x11] == 0 && D_800E951C == 0 && !(dialog_is_open() & 0xFF) &&
-                *(u16 *)(ev - 0x1C) == 0 && !(gfx_get_letterbox() & 0xFFFF)) {
+                *(u16 *)(ev - 0x1C) == 0 && !(screen_wipe_get_state() & 0xFFFF)) {
                 { register void **lq asm("$4"); u8 *l0; register void *nx asm("$2"); l0 = *(u8 **)&D_800D9C84; ((GtmSt *)st2)->c = 0; ((GtmSt *)st2)->a = 1; 
                 if ((nx = *(void **)(l0 + 0x24)) != NULL) { lq = (void **)&D_800D9C84; asm("":"=r"(lq):"0"(lq)); do {
                     
@@ -1110,7 +1110,7 @@ restart:
             goto cd; }
             {
             c1:
-                save_update();
+                rumble_update();
                 if (*(u16 *)ev != 0) {
                     (*(u16 *)ev)--;
                 }
@@ -1243,7 +1243,7 @@ void level_start(void) {
     s32 n;
     s32 dst;
 
-    rumble_update();
+    save_write();
     sfx_stop_all(&gSfxPlayer, 0);
     obj_list_clear(&D_800E9D90);
     LSF(s32, LLP, 0x450) = ((s32 (*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
@@ -1306,9 +1306,9 @@ void level_start(void) {
     LSF(f32, LLP, 0x2AC) = LSF(f32, LLL, 0x2FC);
     LSF(f32, LLP, 0x2B0) = LSF(f32, LLL, 0x300);
     if (D_800AF15D != 0) {
-        *(f32 *)(LLP + 0x30) = D_800E0234;
-        *(f32 *)(LLP + 0x34) = D_800E0238;
-        *(f32 *)(LLP + 0x38) = D_800E023C;
+        *(f32 *)(LLP + 0x30) = gCheckpointX;
+        *(f32 *)(LLP + 0x34) = gCheckpointY;
+        *(f32 *)(LLP + 0x38) = gCheckpointZ;
         checkpoint_set(&gHudState, "checkpoint", 0x3C, 0x140, 0x96);
         if (0) {
             checkpoint_set(&gHudState, "", 0, 0, 0);

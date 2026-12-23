@@ -6,7 +6,7 @@ extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern u8 gLevelExitKind;
 extern u16 gLevelExitTimer;
 extern f32 D_800E9CAC;
-extern u16 gfx_get_letterbox(void);
+extern u16 screen_wipe_get_state(void);
 extern void level_restart(void *);
 
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
@@ -1232,7 +1232,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         z1 = bb[1][2] / cs;
         rad = sqrtf(cs * cs * 2) / 2.0f;
         GD_W(0x01030040, cam - 0x80000000);
-        bd = gfx_get_letterbox();
+        bd = screen_wipe_get_state();
         fog_draw_update(&g);
         if (bd) {
             backdrop_draw(&g, pl, 1);
@@ -1309,7 +1309,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         cutscene_update_level21(&g);
         path_draw(&g, lv);
         AF(lv, 0x5CC) = 9999.0f;
-        if (gfx_get_letterbox() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
+        if (screen_wipe_get_state() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
             player_draw(&g, pl, 0);
         }
         if (PL_W(0xF4) != 4 || D_800E0534 >= 3) {
@@ -1716,7 +1716,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     if (*(s32 *)((u8 *)gPlayer + 0x290) == 0) {
         switch (*(s32 *)(pl + 0xF4)) {
         case 0:
-            if (gfx_get_letterbox() != 3) {
+            if (screen_wipe_get_state() != 3) {
                 ((void (*)(f32, void *))player_pose_update)(gStickMagnitude * 1.5f, gPlayer);
                 ((void (*)(void *))player_tick)(pl);
             }
@@ -1790,7 +1790,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
 
 void game_check_restart(void) {
     u8 *p = &gLevelExitKind;
-    if (*p != 0 && gLevelExitTimer == 0 && gfx_get_letterbox() == 0) {
+    if (*p != 0 && gLevelExitTimer == 0 && screen_wipe_get_state() == 0) {
         level_restart(p - 0x16);
         D_800E9CAC = 1.0f;
     }

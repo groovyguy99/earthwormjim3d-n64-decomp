@@ -1,7 +1,7 @@
 #include "common.h"
 
-s32 gfx_get_letterbox(void *);                          /* extern */
-M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+s32 screen_wipe_get_state(void *);                          /* extern */
+M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_handle_input(void *);                          /* extern */
 M2C_UNK player_handle_input(void *, s32 *, s32);          /* extern */
 M2C_UNK player_land(void *);                      /* extern */
@@ -42,7 +42,7 @@ s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK);      /* extern */
 u64 __udivdi3(s32, u32, u64, u32);              /* extern */
 f32 __floatdisf(u64, u32, s32);                   /* extern */
 f32 prof_update(u32 arg0);                        /* static */
-void rumble_load_pattern(u8 arg0);                        /* static */
+void replay_load(u8 arg0);                        /* static */
 extern M2C_UNK D_64FB90;
 extern s32 D_80000300;
 extern u16 D_800AEEE0;
@@ -1235,19 +1235,19 @@ void vec3_normalize_sqrt(void *arg0) {
     }
 }
 
-u8 rumble_queue_next(void) {
+u8 replay_load_next(void) {
     u8 temp_v0;
 
     if (*(&D_800AF100 + (D_800AF120 * 8)) == 0xFF) {
         D_800AF120 = 0;
     }
-    rumble_load_pattern(D_800AF120);
+    replay_load(D_800AF120);
     temp_v0 = D_800AF120 + 1;
     D_800AF120 = temp_v0;
     return *(&D_800AF100 + (((temp_v0 & 0xFF) - 1) * 8));
 }
 
-void rumble_load_pattern(u8 arg0) {
+void replay_load(u8 arg0) {
     s32 temp_s0_2;
     s32 temp_s1;
     s32 temp_s3;
@@ -1305,7 +1305,7 @@ void cont_read(void *arg0) {
         }
         temp_v0 = M2C_FIELD(arg0, s32 *, 0x18);
         if ((temp_v0 >= 0) && (*((temp_v0 * 6) + &D_800C67D0) != 0)) {
-            camera_apply_shake(0xF, 3, 1);
+            screen_wipe_start(0xF, 3, 1);
             M2C_FIELD(D_800AF148, s8 *, 0x32A) = 8;
         }
     }
@@ -1346,7 +1346,7 @@ void cont_read_replay(void *arg0) {
         if ((M2C_FIELD(arg0, s32 *, 0x18) >= 0) && (*var_s0 != 0) && ((u16) M2C_FIELD(D_800AF148, u16 *, 0x32C) >= 0x1FU)) {
             music_fade_out(0, 0x1E);
             sfx_stop_all(&D_800D3720, 0xF);
-            camera_apply_shake(0xF, 3, 1);
+            screen_wipe_start(0xF, 3, 1);
             M2C_FIELD(D_800AF148, u8 *, 0x32A) = 8U;
         }
         var_s0 = &D_800C67E8;
@@ -1354,14 +1354,14 @@ void cont_read_replay(void *arg0) {
         var_s2 = *(D_800E8428 + M2C_FIELD(D_800AF148, u16 *, 0x32C));
         if ((var_s2 & 0xFF) == 0xFF) {
             M2C_FIELD(D_800AF148, u8 *, 0x32A) = 4U;
-            camera_apply_shake(0xF, 3, 1);
+            screen_wipe_start(0xF, 3, 1);
             var_s2 = 0;
         } else {
             var_v0 = var_s2 & 7;
-            if (!(gfx_get_letterbox(D_800AF148) & 0xFFFF)) {
+            if (!(screen_wipe_get_state(D_800AF148) & 0xFFFF)) {
                 var_v0 = var_s2 & 7;
                 if (M2C_FIELD((M2C_FIELD(D_800AF148, u16 *, 0x32C) + D_800E8428), u8 *, 0xF) == 0xFF) {
-                    camera_apply_shake(0xF, 3, 1);
+                    screen_wipe_start(0xF, 3, 1);
                     var_v0 = var_s2 & 7;
                 }
             }
@@ -1546,7 +1546,7 @@ void input_update(void *arg0) {
             return;
         }
         if (!(dialog_handle_input(arg0) & 0xFF)) {
-            if ((M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x10) && (D_800E03E0 == 0) && !(gfx_get_letterbox() & 0xFFFF)) {
+            if ((M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x10) && (D_800E03E0 == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
                 if ((((u32) M2C_FIELD(arg0, u32 *, 0x14) >> 0xD) & 1 & (0 ^ 1)) && (M2C_FIELD((D_800AF148 + (M2C_FIELD(D_800AF148, s32 *, 0x27C) * 0x18)), s32 *, 0x104) > 0)) {
                     D_800AF128 = 0;
                 }
@@ -1682,7 +1682,7 @@ block_83:
                 }
             }
             if ((D_800E03E0 == 0) && ((u32) (D_800E9520 - 7) >= 2U) && (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (D_800D9C7C == 0)) {
-                if ((M2C_FIELD(arg0, u32 *, 0x14) & 4) && !(gfx_get_letterbox() & 0xFFFF)) {
+                if ((M2C_FIELD(arg0, u32 *, 0x14) & 4) && !(screen_wipe_get_state() & 0xFFFF)) {
                     player_start_whip(D_800AF148);
                 }
                 if (M2C_FIELD(arg0, u32 *, 0x14) & 0x4000) {

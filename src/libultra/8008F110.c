@@ -19,17 +19,17 @@ typedef struct {
 } AmIoMsg;
 extern AmDmaBuf *gAmDmaUsed;
 extern AmDmaBuf *gAmDmaFree;
-extern AmIoMsg *D_800CB3EC;
-extern u32 D_800CB3F4;
-extern s32 D_800CB3F8;
-extern u8 D_800CB3FC[];
-extern void *D_800CB414;
+extern AmIoMsg *gAmDmaIoMesgs;
+extern u32 gAmDmaBufSize;
+extern s32 gAmDmaPending;
+extern u8 gAmDmaQueue[];
+extern void *gAmDmaPiHandle;
 extern void *D_800D8F78;
 extern u32 D_800E1AA4;
 extern s32 osRecvMesg(void *, void **, s32);
 extern s32 osEPiStartDma(void *, AmIoMsg *, s32);
 extern AmDmaBuf *gAmDmaBufs;
-extern void **D_800CB3F0;
+extern void **gAmDmaMesgBuf;
 extern void *osCartRomInit(void);
 extern void *amMalloc(s32);
 extern void amBzero(void *, s32, s32);
@@ -38,9 +38,9 @@ extern void *amDmaFrameReset(void);
 
 void *amDmaInit(s32 n, s32 size) {
     s32 i;
-    D_800CB414 = osCartRomInit();
-    D_800CB3EC = amMalloc(n * 2 * sizeof(AmIoMsg));
-    D_800CB3F0 = amMalloc(n * 2 * sizeof(void *));
+    gAmDmaPiHandle = osCartRomInit();
+    gAmDmaIoMesgs = amMalloc(n * 2 * sizeof(AmIoMsg));
+    gAmDmaMesgBuf = amMalloc(n * 2 * sizeof(void *));
     gAmDmaBufs = amMalloc(n * sizeof(AmDmaBuf));
     amBzero(gAmDmaBufs, 0, n * sizeof(AmDmaBuf));
     for (i = 0; i < n - 1; i++) {
@@ -51,11 +51,11 @@ void *amDmaInit(s32 n, s32 size) {
     }
     gAmDmaBufs[i].ptr = amMalloc(size);
     gAmDmaBufs[i].startAddr = -1;
-    D_800CB3F4 = size;
-    D_800CB3F8 = 0;
+    gAmDmaBufSize = size;
+    gAmDmaPending = 0;
     gAmDmaUsed = 0;
     gAmDmaFree = gAmDmaBufs;
-    osCreateMesgQueue(D_800CB3FC, D_800CB3F0, n * 2);
+    osCreateMesgQueue(gAmDmaQueue, gAmDmaMesgBuf, n * 2);
     return amDmaFrameReset;
 }
 
@@ -63,8 +63,8 @@ void __amHandleDoneMsg(void) {
     void *msg;
     AmDmaBuf *p;
     AmDmaBuf *n;
-    for (; D_800CB3F8 != 0; D_800CB3F8--) {
-        osRecvMesg(D_800CB3FC, &msg, 0);
+    for (; gAmDmaPending != 0; gAmDmaPending--) {
+        osRecvMesg(gAmDmaQueue, &msg, 0);
     }
     p = gAmDmaUsed;
     while (p != 0) {
@@ -99,15 +99,15 @@ typedef struct {
     u32 base;
     u32 ptr;
 } AmDmaSeg;
-extern u32 D_800D9C50;
-extern u32 D_800D9C54;
+extern u32 gStreamBuffer;
+extern u32 gStreamBufferSize;
 extern u32 stream_dma_callback(u16);
 extern void *amDmaRead();
 extern u32 osVirtualToPhysical(u32);
 
 u32 __amDmaCallback(u32 addr, s32 len) {
     AmDmaSeg *s;
-    if (addr >= D_800D9C50 && addr < D_800D9C50 + D_800D9C54) {
+    if (addr >= gStreamBuffer && addr < gStreamBuffer + gStreamBufferSize) {
         return osVirtualToPhysical(stream_dma_callback(len >> 1));
     }
     s = amDmaRead(addr);
@@ -137,7 +137,7 @@ void *amDmaRead(u32 addr, s32 len) {
         if (D_800E1AA4 & 1) {
             return 0;
         }
-        handle = D_800CB414;
+        handle = gAmDmaPiHandle;
     }
     s = gAmDmaUsed;
     lastDmaPtr = 0;
@@ -146,7 +146,7 @@ void *amDmaRead(u32 addr, s32 len) {
         if (addr < s->startAddr) {
             break;
         }
-        if (end <= s->startAddr + D_800CB3F4) {
+        if (end <= s->startAddr + gAmDmaBufSize) {
             s->lastFrame = 2;
             return s;
         }
@@ -176,12 +176,12 @@ void *amDmaRead(u32 addr, s32 len) {
     }
     dmaPtr->startAddr = addr & ~1;
     dmaPtr->lastFrame = 2;
-    m = &D_800CB3EC[D_800CB3F8++];
+    m = &gAmDmaIoMesgs[gAmDmaPending++];
     m->pri = 0;
-    m->retQueue = D_800CB3FC;
+    m->retQueue = gAmDmaQueue;
     m->dramAddr = dmaPtr->ptr;
     m->devAddr = dmaPtr->startAddr;
-    m->size = D_800CB3F4;
+    m->size = gAmDmaBufSize;
     osEPiStartDma(handle, m, 0);
     return dmaPtr;
 }

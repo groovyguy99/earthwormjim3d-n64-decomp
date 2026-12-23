@@ -29,7 +29,7 @@ extern void *viEventBuf[];
 extern VmIoMsg viRetraceMsg;
 extern VmIoMsg viCounterMsg;
 extern u8 viMgrThread[];
-extern u64 D_800CCDD0[];
+extern u64 viThreadStack[];
 extern void __osTimerServicesInit(void);
 extern void osCreateMesgQueue(void *, void **, s32);
 extern void osSetEventMesg(s32, void *, void *);
@@ -72,7 +72,7 @@ void osCreateViManager(s32 pri) {
         __osViDevMgr.acsQueue = 0;
         __osViDevMgr.dma = 0;
         __osViDevMgr.edma = 0;
-        osCreateThread(viMgrThread, 0, viMgrMain, &__osViDevMgr, &D_800CCDD0[0x200], pri);
+        osCreateThread(viMgrThread, 0, viMgrMain, &__osViDevMgr, &viThreadStack[0x200], pri);
         __osViInit();
         osStartThread(viMgrThread);
         __osRestoreInt(savedMask);

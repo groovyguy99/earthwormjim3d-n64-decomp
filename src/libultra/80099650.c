@@ -7,8 +7,8 @@ extern u64 D_800B0A60;
 extern s32 osViClock;
 extern u32 D_800D27B4;
 extern s32 osTvType;
-extern s32 D_8000030C;
-extern u8 D_8000031C[];
+extern s32 osResetType;
+extern u8 osAppNMIBuffer[];
 u32 __osGetSR(void);
 void __osSetSR(u32);
 void __osSetFpcCsr(u32);
@@ -41,8 +41,8 @@ void osInitialize(void) {
     osUnmapTLBAll();
     osMapTLBRdb();
     D_800B0A60 = D_800B0A60 * 3 / 4;
-    if (D_8000030C == 0) {
-        bzero(D_8000031C, 0x40);
+    if (osResetType == 0) {
+        bzero(osAppNMIBuffer, 0x40);
     }
     if (osTvType == 0) {
         osViClock = 0x2F5B2D2;

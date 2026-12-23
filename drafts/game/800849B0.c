@@ -1,9 +1,9 @@
 #include "common.h"
 
-M2C_UNK save_flush_inode();                            /* extern */
-M2C_UNK save_update();                            /* extern */
-s32 gfx_get_letterbox();                                /* extern */
-M2C_UNK camera_apply_shake(u16, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK rumble_motor_init();                            /* extern */
+M2C_UNK rumble_update();                            /* extern */
+s32 screen_wipe_get_state();                                /* extern */
+M2C_UNK screen_wipe_start(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK particles_reset();                            /* extern */
 M2C_UNK timer_stop();                            /* extern */
 M2C_UNK dialog_reset();                            /* extern */
@@ -20,18 +20,18 @@ M2C_UNK hud_set_viewport();                            /* extern */
 M2C_UNK backdrop_load(s16);                         /* extern */
 M2C_UNK cheat_flags_init();                            /* extern */
 M2C_UNK collision_find_floor(s16 *, M2C_UNK);              /* extern */
-M2C_UNK rumble_init(M2C_UNK);                     /* extern */
-M2C_UNK rumble_update();                            /* extern */
-s32 rumble_start(M2C_UNK, M2C_UNK);                /* extern */
-M2C_UNK rumble_is_enabled();                            /* extern */
+M2C_UNK save_load(M2C_UNK);                     /* extern */
+M2C_UNK save_write();                            /* extern */
+s32 save_get(M2C_UNK, M2C_UNK);                /* extern */
+M2C_UNK save_disable();                            /* extern */
 M2C_UNK obj_hit_flash(void **, s32, s32, void *, void *); /* extern */
 M2C_UNK gfx_reset_model_mtx();                            /* extern */
 M2C_UNK game_draw(M2C_UNK *, M2C_UNK *, s32 *, void *, M2C_UNK *, s32 *); /* extern */
 M2C_UNK game_update(void *, void *, M2C_UNK *);   /* extern */
 M2C_UNK game_check_restart();                            /* extern */
 M2C_UNK view_update_matrices(void *, s32 *);               /* extern */
-M2C_UNK rumble_stop_all(void *);                      /* extern */
-M2C_UNK rumble_start_level(void *);                      /* extern */
+M2C_UNK save_store_level_flags(void *);                      /* extern */
+M2C_UNK save_restore_level_flags(void *);                      /* extern */
 M2C_UNK debug_menu_create(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *, s32, void *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, M2C_UNK *, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, u8 *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, void *, s32, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32, M2C_UNK *, s32, s32, M2C_UNK *, s32, s32, s32); /* extern */
 s32 game_init(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32); /* extern */
 M2C_UNK projectile_table_init();                            /* extern */
@@ -535,8 +535,8 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF154, s32 *, 0x254) = 0;
     M2C_FIELD(D_800AF154, s32 *, 0x250) = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x48C) = 0;
-    rumble_stop_all(D_800AF154);
-    rumble_update();
+    save_store_level_flags(D_800AF154);
+    save_write();
     rail_reset();
     dialog_reset();
     timer_stop();
@@ -683,7 +683,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF154, s8 *, 0x620) = 0;
     sfx_reset_fx(0, D_800AF154);
     music_start_level(arg0);
-    rumble_start_level(D_800AF154);
+    save_restore_level_flags(D_800AF154);
     switch (D_800D2794) {
     case 0:
         var_a1 = *(&D_800A6FF4 + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
@@ -817,7 +817,7 @@ void player_spawn_at(void *arg0) {
                 }
                 D_800E03E0 = var_v0;
                 if (M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), s16 *, 8) != 0x14) {
-                    camera_apply_shake(D_800E03E0, 2, 0);
+                    screen_wipe_start(D_800E03E0, 2, 0);
                 }
                 D_800E03D4 = -M2C_FIELD(arg0, f32 *, 0x90);
                 D_800E03DC = -M2C_FIELD(arg0, f32 *, 0x98);
@@ -828,7 +828,7 @@ void player_spawn_at(void *arg0) {
             }
         } else {
 block_26:
-            camera_apply_shake(0xFU, 2, 1);
+            screen_wipe_start(0xFU, 2, 1);
         }
     }
 }
@@ -1068,18 +1068,18 @@ void game_thread_main(void) {
     audio_boot();
     osViSetSpecialFeatures(2);
     D_800D2794 = 0;
-    camera_apply_shake(0U, 0, 0);
+    screen_wipe_start(0U, 0, 0);
     if (cont_init(&D_800D40F4 - 0x1C) < 0) {
         D_800E0D70 = 1;
     } else {
         D_800E0D70 = 0;
     }
-    rumble_init(3);
-    M2C_FIELD(D_800AF148, u8 *, 0x5CE) = (u8) (rumble_start(0xC, 0) != 0);
+    save_load(3);
+    M2C_FIELD(D_800AF148, u8 *, 0x5CE) = (u8) (save_get(0xC, 0) != 0);
 loop_5:
     M2C_FIELD(D_800AF148, u8 *, 0x5B0) = (u8) M2C_FIELD(D_800AF148, u8 *, 0x5CE);
-    rumble_is_enabled();
-    save_flush_inode();
+    save_disable();
+    rumble_motor_init();
     memset(&D_800E8430, 0, 0x1378);
     D_800E951C = 1;
     M2C_FIELD(&D_800D9C7C, u8 *, 0) = 0U;
@@ -1134,7 +1134,7 @@ loop_6:
         goto loop_5;
     }
     var_s5 = (var_s5 + 1) & -(M2C_FIELD(&D_800D9C7C, u8 *, 0) == 0);
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 1) && (((u32) D_800D40EC >> 0xC) & 1 & (var_s5 >= 0x1AU)) && (M2C_FIELD(&D_800D9C7C, u8 *, 0x11) == 0) && (D_800E951C == 0) && !(dialog_is_open() & 0xFF) && (M2C_FIELD(&D_800E03FC, u16 *, -0x1C) == 0) && !(gfx_get_letterbox() & 0xFFFF)) {
+    if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 1) && (((u32) D_800D40EC >> 0xC) & 1 & (var_s5 >= 0x1AU)) && (M2C_FIELD(&D_800D9C7C, u8 *, 0x11) == 0) && (D_800E951C == 0) && !(dialog_is_open() & 0xFF) && (M2C_FIELD(&D_800E03FC, u16 *, -0x1C) == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
         M2C_FIELD(&D_800D9C7C, s32 *, 0xC) = 0;
         M2C_FIELD(&D_800D9C7C, u8 *, 0) = 1U;
         var_v0 = M2C_FIELD(D_800D9C84, void **, 0x24);
@@ -1201,7 +1201,7 @@ block_54:
     case 3:
         break;
     case 1:
-        save_update();
+        rumble_update();
         if (M2C_FIELD(&D_800E03FC, u16 *, 0) != 0) {
             M2C_FIELD(&D_800E03FC, u16 *, 0) = (u16) (M2C_FIELD(&D_800E03FC, u16 *, 0) - 1);
         }
@@ -1316,7 +1316,7 @@ void level_start(void) {
     void *var_s0;
 
     var_s2 = 0;
-    rumble_update();
+    save_write();
     sfx_stop_all(&D_800D3720, 0);
     obj_list_clear(&D_800E9D90);
     M2C_FIELD(D_800AF148, s32 *, 0x450) = obj_spawn(0x02500840, 0, 0, 0x3F800000, 0, 0);

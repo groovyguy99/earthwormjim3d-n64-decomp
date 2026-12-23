@@ -26,7 +26,7 @@ extern void __rmonSetSRegs();
 extern void __rmonGetVRegs();
 extern void __rmonSetVRegs();
 
-void *D_800B0CD0[] = {
+void *rmonDispatchTable[] = {
     __rmonLoadProgram, __rmonListProcesses, __rmonGetExeName, __rmonListThreads,
     __rmonThreadStatus, __rmonSetSingleStep, __rmonStopThread, __rmonRunThread,
     __rmonSetSingleStep, __rmonSetSingleStep, __rmonSendFault, __rmonSetSingleStep,

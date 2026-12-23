@@ -6,7 +6,7 @@ void amBzero();
 M2C_UNK alHeapInit(s32 *, s32, s8);                           /* extern */
 M2C_UNK alHeapDBAlloc(M2C_UNK, M2C_UNK, s32 *, M2C_UNK, s32); /* extern */
 extern s32 gAudioHeap;
-extern s32 D_800CB204;
+extern s32 gAudioHeapCur;
 
 void amHeapInit(s32 arg0, s32 arg1) {
     ((void (*)(s32, s32, s32))amBzero)(arg0, 0, arg1);
@@ -18,7 +18,7 @@ void amMalloc(s32 arg0) {
 }
 
 s32 amHeapUsed(void) {
-    return D_800CB204 - gAudioHeap;
+    return gAudioHeapCur - gAudioHeap;
 }
 
 s32 *amGetHeap(void) {

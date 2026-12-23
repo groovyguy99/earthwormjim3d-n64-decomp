@@ -14,16 +14,16 @@ s8 *dialog_load_text(s32);                             /* extern */
 f32 collision_test_sphere(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 M2C_UNK collision_transform_tri(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK rumble_init(M2C_UNK);                     /* extern */
-M2C_UNK rumble_update();                            /* extern */
-u32 rumble_start(M2C_UNK, u16);                    /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);           /* extern */
+M2C_UNK save_load(M2C_UNK);                     /* extern */
+M2C_UNK save_write();                            /* extern */
+u32 save_get(M2C_UNK, u16);                    /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
 M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);    /* extern */
 s32 level_score_threshold(s32);                             /* extern */
-s8 *rumble_play();                                /* extern */
-s32 rumble_play_pattern(s32);                             /* extern */
-s32 rumble_play_short();                                /* extern */
-M2C_UNK rumble_stop_all(void *);                      /* extern */
+s8 *save_get_rank_text();                                /* extern */
+s32 save_get_rank_shortfall(s32);                             /* extern */
+s32 save_rank_just_reached();                                /* extern */
+M2C_UNK save_store_level_flags(void *);                      /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
@@ -1844,18 +1844,18 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     }
                     temp_s0 = D_800AF154;
                     M2C_FIELD(temp_s0, s32 *, 0x260) = (s32) (M2C_FIELD(temp_s0, s32 *, 0x260) + 1);
-                    if (rumble_start(2, M2C_FIELD(arg4, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
-                        rumble_stop(2, M2C_FIELD(arg4, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
+                    if (save_get(2, M2C_FIELD(arg4, u16 *, 0x168)) < (u32) M2C_FIELD(temp_s0, u32 *, 0x260)) {
+                        save_set(2, M2C_FIELD(arg4, u16 *, 0x168), M2C_FIELD(D_800AF154, s32 *, 0x260));
                         if (M2C_FIELD(arg4, u8 *, 0x620) == 0) {
                             if (M2C_FIELD(D_800AF154, s32 *, 0x260) != 1) {
                                 checkpoint_set(&D_800E8430, *(&D_800A6238 + (D_800D2794 * 4)), 0x28, 0xA0, 0x64);
                             }
                             M2C_FIELD(arg4, u8 *, 0x620) = 1U;
                         }
-                        if (rumble_play_short() & 0xFF) {
+                        if (save_rank_just_reached() & 0xFF) {
                             sp40 = 0;
                             strcat(&sp40, *(&D_800A63B8 + (D_800D2794 * 4)));
-                            strcat(&sp40, rumble_play());
+                            strcat(&sp40, save_get_rank_text());
                             checkpoint_set(&D_800E8430, &sp40, 0x3C, 0x140, 0x96);
                         }
                     }
@@ -5479,7 +5479,7 @@ void levobj_59_rumble_sign(void *arg0, s32 arg1, void *arg3, void *arg4) {
             return;
         }
         temp_s4 = M2C_FIELD(temp_v1, u16 *, 2);
-        temp_s0 = rumble_start(7, 0U);
+        temp_s0 = save_get(7, 0U);
         temp_s3 = temp_s4 & 0xFF;
         temp_v0_2 = var_s1 & 0xFF;
         if (temp_s0 >= (u32) (level_score_threshold(temp_s3) & 0xFFFF)) {
@@ -5497,9 +5497,9 @@ void levobj_59_rumble_sign(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 strcat(&sp18, *((D_800D2794 * 4) + (((temp_s4 + 0x1A) * 0x18) + (&D_800A63D0 - 0x3F0))));
                 strcat(&sp18, &D_800C2C58);
                 strcat(&sp18, M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x18));
-                sprintf(&sp118, &D_800C2C5C, rumble_play_pattern(temp_s3) & 0xFFFF);
+                sprintf(&sp118, &D_800C2C5C, save_get_rank_shortfall(temp_s3) & 0xFFFF);
                 strcat(&sp18, &sp118);
-                if ((rumble_play_pattern(temp_s3) & 0xFFFF) == 1) {
+                if ((save_get_rank_shortfall(temp_s3) & 0xFFFF) == 1) {
                     var_a1_2 = M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x378);
                 } else {
                     var_a1_2 = M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x30);
@@ -6294,9 +6294,9 @@ block_87:
             if (temp_a1_2 >= 0) {
                 trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
             }
-            rumble_stop(0, M2C_FIELD(arg4, u16 *, 0x168), rumble_start(0, M2C_FIELD(arg4, u16 *, 0x168)) + 1);
-            rumble_stop_all(D_800AF154);
-            rumble_update();
+            save_set(0, M2C_FIELD(arg4, u16 *, 0x168), save_get(0, M2C_FIELD(arg4, u16 *, 0x168)) + 1);
+            save_store_level_flags(D_800AF154);
+            save_write();
             return;
         }
         break;
@@ -6385,7 +6385,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
             return;
         }
         temp_s3 = M2C_FIELD(temp_v1_2, u16 *, 2);
-        temp_v0_2 = rumble_start(4, 0U);
+        temp_v0_2 = save_get(4, 0U);
         temp_t0 = temp_v0_2 & 0xFFFF;
         temp_a3 = temp_s3 & 0xFFFF;
         if ((temp_t0 >= temp_a3) || (D_800E0232 != 0)) {
@@ -6404,7 +6404,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     var_s2 = 9;
                     break;
                 }
-                if ((var_s2 != -1) && (rumble_start(0xA, var_s2 & 0xFFFF) == 0)) {
+                if ((var_s2 != -1) && (save_get(0xA, var_s2 & 0xFFFF) == 0)) {
                     temp_v1_3 = M2C_FIELD(arg0, void **, 0x1C);
                     temp_v0_3 = M2C_FIELD(temp_v1_3, u16 *, 0xA);
                     if (temp_v0_3 == 0) {
@@ -6882,12 +6882,12 @@ void trigact_12_load_text(void *arg0) {
     checkpoint_set(&D_800E8430, dialog_load_text(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
-void trigact_16_rumble_toggle(void) {
-    rumble_update();
-    rumble_init(3);
-    rumble_stop(0xB, 0U, 1);
-    rumble_stop(0xC, 0U, 1);
-    rumble_update();
+void trigact_16_set_save_flag(void) {
+    save_write();
+    save_load(3);
+    save_set(0xB, 0U, 1);
+    save_set(0xC, 0U, 1);
+    save_write();
     M2C_FIELD(D_800AF148, s8 *, 0x5CE) = 1;
     D_800E03FC = 0xC;
     D_800E03FE = 1;
@@ -6956,8 +6956,8 @@ void trigact_15_rumble_stop(void) {
     D_800E95A8 = 0;
     D_800E95AC = 0;
     D_800E95B0 = 0;
-    rumble_stop_all(D_800AF154);
-    rumble_update();
+    save_store_level_flags(D_800AF154);
+    save_write();
 }
 
 void trigger_dispatch_action(void *arg0) {

@@ -2,7 +2,7 @@
 
 #include "m2c_macros.h"
 
-extern u32 D_80000308;
+extern u32 osRomBase;
 extern u32 osVirtualToPhysical(void *);
 
 typedef struct EpiHandle {
@@ -62,7 +62,7 @@ s32 __osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
         stat = *(volatile u32 *)0xA4600010;
     }
     *(volatile u32 *)0xA4600000 = osVirtualToPhysical(dramAddr);
-    *(volatile u32 *)0xA4600004 = (D_80000308 | devAddr) & 0x1FFFFFFF;
+    *(volatile u32 *)0xA4600004 = (osRomBase | devAddr) & 0x1FFFFFFF;
     switch (direction) {
         case 0:
             *(volatile u32 *)0xA460000C = size - 1;

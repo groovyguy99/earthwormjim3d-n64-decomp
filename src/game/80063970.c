@@ -23,16 +23,16 @@ s8 *dialog_load_text(s32);                                                /* ext
 f32 collision_test_sphere(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 M2C_UNK collision_transform_tri(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
 s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);    /* extern */
-M2C_UNK rumble_init(M2C_UNK);                                             /* extern */
-M2C_UNK rumble_update();                                                  /* extern */
-u32 rumble_start(M2C_UNK, u16);                                           /* extern */
-M2C_UNK rumble_stop(M2C_UNK, u16, s32);                                   /* extern */
+M2C_UNK save_load(M2C_UNK);                                             /* extern */
+M2C_UNK save_write();                                                  /* extern */
+u32 save_get(M2C_UNK, u16);                                           /* extern */
+M2C_UNK save_set(M2C_UNK, u16, s32);                                   /* extern */
 M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);                     /* extern */
 s32 level_score_threshold(s32);                                           /* extern */
-s8 *rumble_play();                                                        /* extern */
-s32 rumble_play_pattern(s32);                                             /* extern */
-s32 rumble_play_short();                                                  /* extern */
-M2C_UNK rumble_stop_all(void *);                                          /* extern */
+s8 *save_get_rank_text();                                                        /* extern */
+s32 save_get_rank_shortfall(s32);                                             /* extern */
+s32 save_rank_just_reached();                                                  /* extern */
+M2C_UNK save_store_level_flags(void *);                                          /* extern */
 M2C_UNK debug_menu_close(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32);       /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
@@ -211,7 +211,7 @@ extern f32 gCameraTargetY;
 extern f32 gCameraTargetZ;
 extern s16 D_800E9D4C;
 extern s8 D_800E9D4E;
-extern u16 D_800E9D98;
+extern u16 gObjectMaxIndex;
 extern s32 D_800E9D9C;
 extern u8 D_800E9FE8;
 
@@ -1540,18 +1540,18 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 }
                 g = L0G;
                 *(s32 *)(g + 0x260) += 1;
-                if (rumble_start(2, *(u16 *)(lvl + 0x168)) < *(u32 *)(g + 0x260)) {
-                    rumble_stop(2, *(u16 *)(lvl + 0x168), *(s32 *)(L0G + 0x260));
+                if (save_get(2, *(u16 *)(lvl + 0x168)) < *(u32 *)(g + 0x260)) {
+                    save_set(2, *(u16 *)(lvl + 0x168), *(s32 *)(L0G + 0x260));
                     if (lvl[0x620] == 0) {
                         if (*(s32 *)(L0G + 0x260) != 1) {
                             checkpoint_set(&gHudState, ((s8 **)&D_800A6238)[gLanguage], 0x28, 0xA0, 0x64);
                         }
                         lvl[0x620] = 1;
                     }
-                    if ((u8)rumble_play_short()) {
+                    if ((u8)save_rank_just_reached()) {
                         buf[0] = 0;
                         strcat(buf, ((s8 **)&D_800A63B8)[gLanguage]);
-                        strcat(buf, rumble_play());
+                        strcat(buf, save_get_rank_text());
                         checkpoint_set(&gHudState, buf, 0x3C, 0x140, 0x96);
                     }
                 }
@@ -4382,7 +4382,7 @@ void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
         return;
     }
     need = (*(L59Data **)(o + 0x1C))->need;
-    have = rumble_start(7, 0);
+    have = save_get(7, 0);
     if (have >= (u16)level_score_threshold((u8)need)) {
         if (in) {
             trigger_fire(lv + 0x174, (*(L59Data **)(o + 0x1C))->trig, 1, lv);
@@ -4395,9 +4395,9 @@ void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
             strcat(buf, l59_rows[need + 26].s[gLanguage]);
             strcat(buf, &D_800C2C58);
             strcat(buf, L59S(1));
-            ((void (*)(char *, void *, s32))sprintf)(num, &D_800C2C5C, (u16)rumble_play_pattern((u8)need));
+            ((void (*)(char *, void *, s32))sprintf)(num, &D_800C2C5C, (u16)save_get_rank_shortfall((u8)need));
             strcat(buf, num);
-            if ((u16)rumble_play_pattern((u8)need) == 1) {
+            if ((u16)save_get_rank_shortfall((u8)need) == 1) {
                 strcat(buf, L59S(37));
             } else {
                 strcat(buf, L59S(2));
@@ -4946,9 +4946,9 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 if (LRR_D(o)->trig >= 0) {
                     trigger_fire((u8 *)gCurLevel + 0x174, LRR_D(o)->trig, 1, gCurLevel);
                 }
-                rumble_stop(0, *(u16 *)(a4 + 0x168), rumble_start(0, *(u16 *)(a4 + 0x168)) + 1);
-                rumble_stop_all(gCurLevel);
-                rumble_update();
+                save_set(0, *(u16 *)(a4 + 0x168), save_get(0, *(u16 *)(a4 + 0x168)) + 1);
+                save_store_level_flags(gCurLevel);
+                save_write();
             }
             return;
         case 4:
@@ -5014,7 +5014,7 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
         return;
     }
     need = (*(L5eData **)(o + 0x1C))->need;
-    have = rumble_start(4, 0);
+    have = save_get(4, 0);
     if (have >= need || D_800E0232 != 0) {
         if (in) {
             switch (need) {
@@ -5031,7 +5031,7 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
                     rk = 9;
                     break;
             }
-            if (rk != -1 && rumble_start(10, (u16)rk) == 0) {
+            if (rk != -1 && save_get(10, (u16)rk) == 0) {
                 if ((*(L5eData **)(o + 0x1C))->shown == 0) {
                     (*(L5eData **)(o + 0x1C))->shown++;
                     pl[0xC0] = 1;
@@ -5436,12 +5436,12 @@ void trigact_12_load_text(void *arg0) {
     checkpoint_set(&gHudState, dialog_load_text(((s32)M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
-void trigact_16_rumble_toggle(void) {
-    rumble_update();
-    rumble_init(3);
-    rumble_stop(0xB, 0U, 1);
-    rumble_stop(0xC, 0U, 1);
-    rumble_update();
+void trigact_16_set_save_flag(void) {
+    save_write();
+    save_load(3);
+    save_set(0xB, 0U, 1);
+    save_set(0xC, 0U, 1);
+    save_write();
     M2C_FIELD(gPlayer, s8 *, 0x5CE) = 1;
     gDeathTimer = 0xC;
     gDeathFlag = 1;
@@ -5460,7 +5460,7 @@ void trigact_14_timer(f32 *arg) {
     u16 i;
     u8 *lvl;
 
-    for (i = 0; i < D_800E9D98; i++) {
+    for (i = 0; i < gObjectMaxIndex; i++) {
         if (t14_objs[i].d != NULL && t14_objs[i].d->type == 0x41) {
             if (arg[2] == 0.0f) {
                 lvl = gCurLevel;
@@ -5495,8 +5495,8 @@ void trigact_15_rumble_stop(void) {
     D_800E95A8 = 0;
     D_800E95AC = 0;
     D_800E95B0 = 0;
-    rumble_stop_all(gCurLevel);
-    rumble_update();
+    save_store_level_flags(gCurLevel);
+    save_write();
 }
 
 typedef struct {
