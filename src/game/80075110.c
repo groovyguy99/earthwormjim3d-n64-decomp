@@ -3171,12 +3171,6 @@ inline void obj_spawn_trail(s32 id, f32 *from, f32 *to) {
 
 void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 
-typedef struct {
-    u8 p0[4];
-    f32 m[4][4];
-    f32 x;
-    f32 y;
-} ObjFV;
 void obj_spawn_streak(s32 id, f32 *from, f32 *to) {
     f32 d[3];
     SpawnedObj *o;

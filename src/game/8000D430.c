@@ -732,9 +732,6 @@ typedef struct {
     u16 f284;
     u8 f286;
 } CuObj;
-typedef struct {
-    f32 v[11];
-} CuTab;
 extern u16 cuM0 __asm__("gCameraZoomLevel");
 extern u16 cuM1 __asm__("gCameraZoomLevel+0x2");
 extern Vec3f cuP __asm__("D_800C5B48");

@@ -1231,8 +1231,6 @@ void player_start_whip(Player *p) {
 }
 
 extern u8 pwu_flag __asm__("D_800A87BA");
-typedef struct { u8 p0[0x50]; f32 y0, y1; } PwuO;
-typedef struct { u8 p0[0x70]; f32 x, y, z; u8 p7C[0x5C]; u8 *def; u8 pDC[0x48]; f32 rad; } PwuD;
 void player_whip_update(Player *p)
 {
   f32 pos[3];
@@ -1598,18 +1596,6 @@ const u32 rodata_800C22D8[] __asm__("gInitialWeapons") = {
     0x30130008, 0x0000FFFB, 0x00160008, 0x00000000,
 };
 
-typedef struct {
-    u8 v;
-} PsuB;
-typedef struct {
-    u16 v;
-} PsuH;
-typedef struct {
-    s32 v;
-} PsuW;
-typedef struct {
-    f32 v;
-} PsuF;
 #define D87C1 ((&gHitVoiceIndex)[1])
 s32 player_land(Player *p) {
     f32 t;
@@ -2027,10 +2013,6 @@ typedef struct {
     u8 has;
     u8 p9[0xF];
 } PcwSlot;
-typedef struct {
-    u8 pad[0x104];
-    PcwSlot w[13];
-} PcwP;
 void player_cycle_weapon(Player *p) {
     s32 i = 0;
     u16 t;
@@ -2070,10 +2052,6 @@ typedef struct {
     u8 has;
     u8 p9[0xF];
 } PswSlot;
-typedef struct {
-    u8 pad[0x104];
-    PswSlot w[13];
-} PswP;
 void player_switch_empty_weapon(Player *p) {
     s32 i = 0;
     u16 t;
@@ -3424,7 +3402,6 @@ typedef struct {
 } PbmM;
 typedef struct { u16 p0; s16 x, y, z; f32 k; s32 pad[3]; } PbmC;
 extern PbmC pc[] __asm__("gPlayerStateAnims");
-typedef struct { u16 p0; s16 o[3]; f32 k; s32 pad[3]; } PbmD;
 extern s32 pbm_add[3] __asm__("gWorldOffsetX");
 #define PBM_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \

@@ -26,16 +26,6 @@ extern char D_800C3914[];
 
 extern char D_800C391C[];
 
-typedef struct {
-    s32 ammo;
-    s32 x;
-    s8 avail;
-    u8 pad[0xF];
-} WSlot;
-typedef struct {
-    u8 pad[0x104];
-    WSlot w[13];
-} PlayerH;
 extern s16 D_800E85A2, D_800E85A0, D_800E859E;
 
 extern char D_800C3908[];
@@ -502,10 +492,6 @@ extern s32 ll_cp[][12] __asm__("gLevelNames+0x4");
 typedef struct {
     u8 b[0x280];
 } LlRow;
-typedef struct {
-    s32 a;
-    s32 b;
-} LlCp;
 #define LLP ((u8 *)gPlayer)
 #define LLL ((u8 *)gCurLevel)
 s32 level_load(s32 lv) {
@@ -1216,7 +1202,6 @@ typedef struct { s32 w[16]; } LsM;
 extern LsM ls_cam_src __asm__("gIdentityMatrix");
 extern LsM ls_cam_dst __asm__("gCameraRightX");
 #define LSF(T, p, o) (((struct { u8 pad[o]; T f; } *)(p))->f)
-typedef struct { u8 p[0x104]; struct { s32 x; s32 w; u8 y; u8 q[15]; } a[13]; } LsS;
 void level_start(void) {
     f32 v[3];
     u32 i;

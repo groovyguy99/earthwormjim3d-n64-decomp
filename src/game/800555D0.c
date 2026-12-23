@@ -40,15 +40,6 @@ typedef struct LTNode {
     s32 x4;
     struct LTNode *prev;
 } LTNode;
-typedef struct {
-    LTNode *a;
-    LTNode *b;
-    s32 c;
-} LTSlot;
-typedef struct {
-    u8 pad[0x2C];
-    LTSlot slot[6];
-} LTEnt;
 
 void gamma_correct_rgb8_alt();
 
@@ -738,10 +729,6 @@ typedef struct {
     u8 pC[3];
     u8 xF;
 } PathEnt;
-typedef struct {
-    u8 p0[4];
-    u16 flags;
-} PathInfo;
 inline void obj_init_vtx_shade(LevelObj *p) {
     u32 i;
     u8 new_var;
@@ -833,12 +820,6 @@ typedef struct {
     PiaVtx *vtx;
     u8 p1C[0xD0 - 0x1C];
 } PiaEnt;
-typedef struct {
-    u8 p0[8];
-    u16 n;
-    u8 pA[2];
-    PiaEnt *e;
-} PiaLvl;
 void level_init_vtx_shade(LevelState *l) {
     u32 i;
     u32 j;
@@ -1498,7 +1479,6 @@ void flash_light_set(s32 s) {
 }
 
 typedef struct { s32 w[6]; } RuArg;
-typedef struct { u8 p0[4]; f32 dur; u8 p8[0x14]; } RuDummy;
 typedef struct { u8 x, y, z; } RuDir;
 typedef struct { f32 v[3]; } RuV;
 #define RU_DIV8(f)                                                                                                     \
@@ -1639,9 +1619,6 @@ typedef struct {
     s8 x, y, z;
 } RceV;
 typedef struct {
-    f32 v[3];
-} RceF;
-typedef struct {
     u8 p0[0x548];
     struct {
         u8 c[4];
@@ -1731,15 +1708,6 @@ typedef struct {
     LevelGridLink *head;
     u8 p4[0x14];
 } LtfP;
-typedef struct {
-    u8 p0[0x14];
-    u16 cw;
-    u16 ch;
-    u16 nx;
-    u16 nz;
-    u8 p1C[0xA0];
-    LtfP *patches;
-} LtfG;
 void level_grid_insert_obj(LevelState *g, LevelObj *o) {
     s32 cell;
     s32 x0, x1, z, z0, z1, zs;

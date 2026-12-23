@@ -12,19 +12,6 @@
 typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
 
 void enemy_ai_00();
-typedef struct {
-    u8 pad[0x138];
-    u8 x138;
-} Ea00Chr;
-typedef struct {
-    Ea00Chr *chr;
-    u8 pad[0x88];
-    u8 x8C;
-    u8 pad2[3];
-    LevelObj *mdl;
-    u8 pad3[0x16];
-    u16 state;
-} Ea00Obj;
 
 void enemy_ai_13();
 
@@ -511,8 +498,6 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
 }
 
 typedef struct { u8 p0[0xC]; u16 nverts; u8 pE[0xE]; } AsdlAnim;
-typedef struct { u8 p0[0xC]; s32 base; u8 p10[8]; } AsdlSt;
-typedef struct { s16 x, y, z; s16 pad[5]; } AsdlV;
 extern AsdlAnim asdl_anims[] __asm__("gAnimInfo");
 void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
 {
@@ -2411,9 +2396,6 @@ void enemy_resolve_params(Enemy *o) {
 
 typedef struct { u32 w[16]; } ErBlk;
 typedef struct { u32 w[3]; } ErV3;
-typedef struct {
-    u8 p0[0x40]; ErBlk m; u8 p80[0];
-} ErDummy;
 typedef struct {
     u8 p0[0x40]; ErBlk m40; f32 v80, v84, v88; u8 p8C[0x18]; f32 spdA4; u8 pA8[8]; u8 bB0[0xC]; ErV3 vBC; u8 pC8[0x60];
     u16 hp128; u8 st12A; u8 p12B; f32 sc12C; u8 p130[8]; u8 a138; u8 p139[3]; s16 f13C;
@@ -4668,16 +4650,6 @@ typedef struct {
     u8 fire;
     s16 x, y, z;
 } Ea21Fp;
-typedef struct {
-    u8 *p;
-    u8 pad[0xBC];
-} Ea21O;
-typedef struct {
-    u8 pad0[4];
-    u16 nframes;
-    u8 pad[0x11A];
-    Ea21Fp *fp;
-} Ea21A;
 void enemy_ai_21(u8 **o, EnemyFlyerParams *d) {
     Character *e;
     u8 blend;

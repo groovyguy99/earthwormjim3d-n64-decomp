@@ -1213,14 +1213,6 @@ void bossfight_build_player_mtx(f32 *m, BossRacer *p) {
 
 extern u8 D_800A6E32;
 typedef struct { f32 m[16]; } PuMtx;
-typedef struct {
-    f32 x, y, z;
-    f32 vx, vy, vz;
-    u8 p18[4];
-    u8 st;
-    u8 cnt;
-    u8 p1E[2];
-} PuItem;
 #define PL ((u8 *)gPlayer)
 #define PC (*(u8 **)(PL + 0x48C))
 #define PC2(o) ((c = PC) + (o))
@@ -1517,13 +1509,6 @@ void bossfight_update(Player *pl, u8 *in) {
 }
 
 typedef struct {
-    u8 pad[0x18];
-    s32 x18;
-    s8 x1C;
-    s8 x1D;
-    u8 pad2[2];
-} PEvt;
-typedef struct {
     u8 pad[0x4C];
 } PGroup;
 inline void bossfight_give_items(s32 idx, u16 n) {
@@ -1819,10 +1804,6 @@ u8 bossfight_hit_racer(s32 who) {
 }
 const s32 D_800C1708_pad[2] = {0, 0};
 
-typedef union {
-    f32 f;
-    u16 h[2];
-} CadF;
 typedef struct CadN {
     u16 id;
     u16 pad;
@@ -3584,7 +3565,6 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
     }
-typedef union { f32 f; u16 h[2]; } CmsF;
 #define CMS_M8(x) \
     if ((x).f != 0.0f) { \
         u16 t_ = (x).h[0]; \
@@ -3927,10 +3907,6 @@ void player_slip_off_edge(f32 *pos, Player *pl) {
     csu_st[1] = 0;
 }
 
-typedef union {
-    f32 f;
-    u16 h[2];
-} CctF;
 inline void collision_break_at(f32 x, f32 z) {
     s32 cs, gx, gz;
     CctN *n;

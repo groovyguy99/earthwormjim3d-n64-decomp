@@ -944,8 +944,6 @@ typedef struct { f32 f; } IuF;
 #define PL ((u8 *)gPlayer)
 #define FABS(x) __builtin_fabs(x)
 typedef struct { u8 p0[8]; u16 n; u8 pA[2]; LevelObj *o; } IuL;
-typedef struct { s32 n; u8 p4[0x14]; } IuWe;
-typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
 #define LV ((IuL *)gCurLevel)
 #define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_jump)(p, f)
 #define PCAM(v, p) ((s32 (*)(Vec3f, u8 *))player_camera_update)(v, p)

@@ -442,7 +442,6 @@ u16 **asset_load_persistent(s32 arg0) {
 
 typedef struct { u16 f0; u16 p2; u32 f4; void *f8; void *fC; void **f10; } MlC;
 typedef struct { u32 f0; u32 f4; u16 f8; u16 pA; MlC *c; } MlE;
-typedef struct { u16 n; u16 cnt; u32 off; } MlT;
 #define LLO ((void (*)(void *, u16, void *, void *, void *, MlE *, MlC *, s32))level_load_objects)
 #define HRA ((void *(*)(s32))heap_reserve_aligned)
 #define INV ((void (*)(void *, s32))osInvalDCache)

@@ -17,15 +17,6 @@ typedef struct {
     u16 x4;
     u8 pad2[0x124 - 6];
 } AiAnimE;
-typedef struct {
-    u8 pad[0xD8];
-    AiAnimE *anims;
-    u8 pad2[0x13A - 0xDC];
-    u16 cur;
-    u16 frame;
-    u8 pad3[2];
-    u8 count;
-} AiObjA;
 M2C_UNK char_anim_load();                                                          /* extern */
 M2C_UNK char_anim_dma_load(s32);                                                   /* extern */
 M2C_UNK char_anim_blend(s32, u16, u16, s32);                                       /* extern */
@@ -327,11 +318,6 @@ typedef struct {
     CubRec *recs;
     u8 p2[0x28];
 } CubRow;
-typedef struct {
-    u8 p[0x18];
-    f32 f18;
-    u8 p2[0x124 - 0x1C];
-} CubAnim;
 typedef union {
     f32 f;
     u16 h[2];
@@ -445,7 +431,6 @@ s32 ai_anim_frame_reached(Character *o, u16 arg1) {
 }
 
 typedef struct { u8 p0[4]; u16 valid; u8 p6[0x12]; f32 speed; u8 p1C[0x100]; u16 len; u8 p11E[6]; } CharAnimDef;
-typedef struct { u8 p0[0xA8]; s32 timer; u8 pAC[0x28]; f32 speed; CharAnimDef *anims; u8 pDC[0x58]; u8 b134; u8 p135[5]; u16 cur; u16 frame; } CharObj;
 static inline CharAnimDef *cap_def(CharAnimDef *a, s32 i) { CharAnimDef *b = &a[i]; return b; }
 s32 char_anim_play(s32 id, Character *c)
 {
@@ -561,7 +546,6 @@ void char_move(Character *o) {
 }
 
 typedef struct { u8 p0[0x11C]; u16 nframes; u8 p11E[6]; } CapbE;
-typedef struct { u8 p0[0xA8]; f32 acc; f32 step; f32 vx, vy, vz; u8 pBC[0x1C]; CapbE *anims; u8 pDC[0x58]; u8 done; u8 p135[5]; u16 cur; u16 frame; u8 p13E[2]; u8 prev; } CapbO;
 static inline CapbE *capb_def(CapbE *a, s32 i) { CapbE *b = &a[i]; return b; }
 u8 char_anim_play_blend(Character *o, u8 move, u16 n) {
     f32 step;

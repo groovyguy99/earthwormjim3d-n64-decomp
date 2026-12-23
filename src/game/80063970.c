@@ -260,13 +260,6 @@ s32 levobj_is_whipped(LevelObj *o) {
 }
 
 typedef struct {
-    u16 x0;
-    u16 period;
-    u16 x4;
-    u8 p6[2];
-    u16 count;
-} LvSfxD;
-typedef struct {
     u8 p0[4];
     s32 period;
 } LvDefP;
@@ -685,7 +678,6 @@ void levobj_34_proximity_bomb(LevelObj *o, u8 touching, s32 a2, Player *pl, Leve
     }
 }
 
-typedef struct { u8 on; u8 pad[7]; } L41T;
 typedef struct { u16 p0; u16 x2; u16 x4; u16 p6; u16 x8; u16 xA; u16 xC; s16 xE; s16 x10; } L41D;
 #define D41 (*(L41D **)(o + 0x1C))
 void levobj_41_fading_barrier(LevelObj *o, u8 touching) {
@@ -1091,14 +1083,6 @@ void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState 
     }
 }
 
-typedef struct {
-    u8 p0[2];
-    u16 amt;
-    u8 p4[4];
-    u16 st;
-    u8 pA[4];
-    s16 sw;
-} L01D;
 #define L01_SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
 void levobj_01_mine(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *lvl) {
     LssF p[3];
@@ -1161,15 +1145,6 @@ void levobj_24_nop(void) {
 }
 
 void levobj_advance_anim_frame();
-typedef struct {
-    u16 x0;
-    u16 period;
-    u16 x4;
-    u8 p6[4];
-    u16 count;
-    u8 pC[2];
-    s16 flag;
-} LvSfxData;
 void levobj_02_flag_anim(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *lvl) {
     ScriptPeriodic *d;
     s16 flag;
@@ -1187,14 +1162,6 @@ void levobj_02_flag_anim(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *l
     }
 }
 
-typedef struct {
-    u8 p0[2];
-    u16 type;
-    u16 period;
-    u16 scale;
-    u16 blink;
-    u16 tick;
-} L05T;
 #define L05_DIV8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -1840,16 +1807,6 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
 void levobj_0F_nop(void) {
 }
 
-typedef struct {
-    u8 p0[2];
-    u16 amt;
-    u16 x4;
-    u16 kind;
-    u8 p8[2];
-    u16 cnt;
-    u8 pC[2];
-    s16 sw;
-} L10D;
 void levobj_10_respawning_mine(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *lvl) {
     LssF p[3];
     f32 v[3];
@@ -1911,10 +1868,6 @@ typedef struct {
     u16 timer;
     u16 cool;
 } LvScaleData;
-typedef struct {
-    u8 p0[8];
-    f32 scale;
-} LvScaleBase;
 typedef struct {
     u8 p0[0x10];
     LevelMover *model;
@@ -1997,12 +1950,6 @@ void levobj_1D_nop(void) {
 void levobj_1E_nop(void) {
 }
 
-typedef struct {
-    u8 p0[2];
-    u16 scale;
-    u8 p4[0xA];
-    s16 flag;
-} LvSpawnData;
 #define FDIV8(v)                                                                                                       \
     if ((v) != 0.0f) {                                                                                                 \
         *(u16 *)&(v) = ((*(u16 *)&(v) & 0xFF80) - 0x180) | (*(u16 *)&(v) & 0x7F);                                      \
@@ -2034,12 +1981,6 @@ void levobj_20_nop(void) {
 void levobj_1C_nop(void) {
 }
 
-typedef struct {
-    u8 p0[8];
-    u16 frame;
-    u8 pA[4];
-    s16 flag;
-} LvSwD;
 typedef struct {
     u8 p0[4];
     s32 nframes;
@@ -2205,19 +2146,6 @@ typedef union {
 typedef struct {
     f32 v[3];
 } L31V;
-typedef struct {
-    u8 p[0x10A];
-    u16 st;
-    u8 q[0x18 - 0x10C + 0x100];
-} L31Q;
-typedef struct {
-    u8 p[0xFC];
-    struct {
-        u8 p[0xE];
-        u16 st;
-        u8 q[8];
-    } a[1];
-} L31R;
 #define L31_DIV8(p)                                                                                                    \
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
@@ -3100,16 +3028,6 @@ void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, Player *p, LevelSt
 }
 
 s32 levobj_is_whipped();
-typedef struct {
-    u16 type;
-    u16 x;
-    u16 z;
-    u16 y;
-    u16 cnt;
-    u8 pA[4];
-    s16 trig;
-    s16 flag;
-} L42D;
 void levobj_42_whip_switch(LevelObj *o, s32 touching, s32 a2, u8 *pl, LevelState *lvl) {
     ScriptWhipSwitch *d;
     f32 s;
@@ -3331,15 +3249,6 @@ void levobj_44_timed_jet(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
 }
 
 typedef struct {
-    u8 p0[2];
-    u16 open;
-    u8 p4[4];
-    u16 anim;
-    u8 pA[2];
-    u16 state;
-    s16 flag;
-} L45D;
-typedef struct {
     u8 p0[4];
     s32 type;
 } L45M;
@@ -3388,14 +3297,6 @@ void levobj_45_door(LevelObj *o, u8 force, s32 a2) {
     }
 }
 
-typedef struct {
-    s16 type;
-    u8 pad2[6];
-    /* 0x08 */ u16 frame;
-    u8 padA[4];
-    /* 0x0E */ s16 switchId;
-    /* 0x10 */ s16 switchId2;
-} LvFlagAnim;
 
 void levobj_48_flag_anim_a(LevelObj *arg0, s32 arg1) {
     s16 temp_a1;
@@ -3695,26 +3596,6 @@ void levobj_4C_updraft(LevelObj *o, u8 touching, s32 a2, Player *pl) {
 typedef struct {
     f32 m[4][4];
 } MtxF4E;
-typedef struct {
-    u8 p0[2];
-    u16 mode;
-    u16 saved;
-    u8 p6[4];
-    s16 xA;
-    u8 pC[2];
-    s16 flag;
-    u16 savedFlag;
-} LvSkyData;
-typedef struct {
-    u8 p0[4];
-    void *mtx;
-    u8 p8[0x14];
-    LvSkyData *data;
-    u8 p20[0x50];
-    MtxF4E mf;
-    u8 pB0[0x18];
-    u16 flags;
-} LvObj4E;
 void levobj_4E_weapon3_breakable_pulse(LevelObj *o, u8 touching, s32 a2, s32 a3, s32 lvl) {
     MtxF4E m;
     levobj_31_weapon3_breakable(o, touching, a2, a3, lvl);
@@ -3946,13 +3827,6 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
     }
 }
 
-typedef struct {
-    u8 p0[4];
-    u16 size;
-    u8 p6[2];
-    u16 phase;
-    u16 dir;
-} LvCloudData;
 void levobj_51_pulsing_light(LevelObj *o, u8 touching) {
     f32 pos[3];
     s32 r;
@@ -3992,10 +3866,6 @@ void levobj_51_pulsing_light(LevelObj *o, u8 touching) {
     }
 }
 
-typedef struct {
-    s16 type;
-    /* 0x02 */ u16 damage;
-} LvDamageData;
 
 void levobj_52_touch_damage(LevelObj *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
@@ -4144,12 +4014,6 @@ void levobj_56_whip_switch_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 typedef struct {
-    u8 p0[8];
-    u16 fade;
-    u8 pA[4];
-    s16 flag;
-} LvFadeData;
-typedef struct {
     u8 pad[0xC];
     u8 r;
     u8 g;
@@ -4180,17 +4044,6 @@ void levobj_58_fade_to_red(LevelObj *o, u8 touching, s32 a2) {
 }
 
 typedef struct { char *s[6]; } L59Row;
-typedef struct {
-    u16 x0;
-    u16 need;
-    u16 radius;
-    u16 quiet;
-    u16 done;
-    u16 shown;
-    u8 pad0C[2];
-    s16 trig;
-    s16 x10;
-} L59Data;
 extern L59Row l59_rows[] __asm__("gTextTable");
 #define L59S(k) (l59_rows[(k) + 42].s[gLanguage])
 void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelState *lv) {
@@ -4365,14 +4218,6 @@ void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     }
 }
 
-typedef struct {
-    u8 p0[6];
-    u16 radius;
-    u16 fired;
-    u8 pA[4];
-    s16 flag2;
-    s16 flag;
-} LvProxData;
 void levobj_5B_proximity_a(LevelObj *o, u8 touching, s32 a2, Player *p) {
     f32 d[3];
     f32 dist;
@@ -4403,12 +4248,6 @@ void levobj_5B_proximity_a(LevelObj *o, u8 touching, s32 a2, Player *p) {
     }
 }
 
-typedef struct {
-    u8 p0[6];
-    u16 radius;
-    u8 p8[8];
-    s16 trig;
-} LvProxDataA;
 void levobj_61_proximity_b(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     f32 d[3];
     f32 dist;
@@ -4431,14 +4270,6 @@ void levobj_61_proximity_b(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     }
 }
 
-typedef struct {
-    u8 p0[2];
-    u16 kind;
-    u8 p4[4];
-    u16 st;
-    u8 pA[4];
-    s16 trig;
-} L5cD;
 void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
     LssF p[3];
     f32 v[3];
@@ -4779,17 +4610,6 @@ void levobj_32_golden_udder(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelS
 typedef struct {
     f32 v[3];
 } L5eVec;
-typedef struct {
-    u16 x0;
-    u16 need;   /* 0x02 */
-    u16 radius; /* 0x04 */
-    u16 quiet;  /* 0x06 */
-    u16 done;   /* 0x08 */
-    u16 shown;  /* 0x0A */
-    u8 pad0C[2];
-    s16 trig; /* 0x0E */
-    s16 x10;  /* 0x10 */
-} L5eData;
 
 void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelState *lv) {
     char buf[256];

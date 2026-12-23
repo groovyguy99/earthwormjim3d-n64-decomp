@@ -8,11 +8,6 @@
 
 #include "m2c_macros.h"
 
-typedef struct {
-    u16 type;
-    u8 pad[0xC];
-    s16 flag;
-} TrigDef;
 
 extern s16 gLevelExitTimer;
 extern s16 gDeathTimer;
@@ -722,10 +717,6 @@ typedef struct {
     u8 p10[4];
     s32 buttons;
 } MhiPad;
-typedef struct {
-    char *s;
-    s32 pad;
-} MhiStr;
 typedef struct {
     s16 a;
     s8 b;

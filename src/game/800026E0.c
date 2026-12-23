@@ -15,17 +15,6 @@ typedef struct {
     u8 *frames;
 } AnimDefB;
 
-typedef struct {
-    u8 pad[0x74];
-    f32 y;
-    u8 pad2[0x64];
-    u16 minX, minZ, maxX, maxZ;
-} AiZone;
-typedef struct {
-    AiZone *zone;
-    u8 pad[0x98];
-    f32 x, y, z;
-} AiObj;
 
 extern u16 gObjectMaxIndex;
 extern u8 *gCollisionObjs;
@@ -103,22 +92,6 @@ void ai_target_zone_lerp(Enemy *a, f32 tx, f32 tz) {
     a->target.z = tz * (a->chr->territoryMaxZ - a->chr->territoryMinZ) + a->chr->territoryMinZ;
 }
 
-typedef struct {
-    u8 p0[0x74];
-    f32 y;
-    u8 p78[0x64];
-    u16 minx;
-    u16 minz;
-    u16 maxx;
-    u16 maxz;
-} AiZoneT;
-typedef struct {
-    AiZoneT *zone;
-    u8 p4[0x98];
-    f32 tx;
-    f32 ty;
-    f32 tz;
-} AiTgtObj;
 void ai_target_random(Enemy *o) {
     f32 rx = rand_float();
     f32 rz = rand_float();
@@ -644,11 +617,6 @@ inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     }
 }
 
-typedef struct {
-    u8 p0[3];
-    u8 on;
-    s16 x, y, z;
-} AchB;
 u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
     f32 v[4];
     f32 d[4];

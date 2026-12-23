@@ -103,12 +103,6 @@ void save_load(s16 id) {
 }
 
 typedef struct {
-    s16 slot;
-    u8 bank;
-    u8 on;
-    s32 t[22];
-} RuSave;
-typedef struct {
     u8 *buf;
     u16 cap;
     u16 pos;
