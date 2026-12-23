@@ -1178,7 +1178,7 @@ void giFade(f32, u8) __asm__("music_fade_out");
 s8 giMusic(void) __asm__("music_get_current_track");
 void giPlay(s32) __asm__("music_play_level");
 void giStart(u32) __asm__("music_start_level");
-void giModel(GiW **, GiObj *, u16, u16, f32, u8) __asm__("obj_model_setup");
+void giModel(GiW **, GiObj *, u16, u16, f32, u8) __asm__("frontend_model_draw");
 void giPause(GiW **, void *, void *) __asm__("pause_check_controller");
 s32 giCam(u8 *, u8) __asm__("player_reset");
 void giState(u8 *) __asm__("player_stand");

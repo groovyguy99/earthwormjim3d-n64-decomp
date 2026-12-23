@@ -29,7 +29,7 @@ s32 dialog_is_open();                         /* extern */
 M2C_UNK dialog_draw(void **);                 /* extern */
 void *asset_load_temp(u16, void *, s32, s32); /* extern */
 void *asset_load_persistent(u16, M2C_UNK);    /* extern */
-s32 obj_anim_check_state(void *);             /* extern */
+s32 enemy_can_be_hit(void *);             /* extern */
 M2C_UNK obj_hit_handler();
 M2C_UNK char_anim_play(M2C_UNK, s32);                                       /* extern */
 s32 bossfight_hit_racer(M2C_UNK);                                                   /* extern */
@@ -1256,7 +1256,7 @@ s32 player_find_target(Player *o, LevelState *lv) {
     for (i = 0; i < lv->activeEnemyCount; i++) {
         e = (Enemy *)((u8 *)&lv->enemies[lv->activeEnemies[i]]);
         if (!(e->flags & 8) && ((u8 *)e->chr)[0x135] != 0 && e->state != 6 &&
-            (u8)obj_dir_to_obj(o, e->chr->mtx, &d) && (u8)obj_anim_check_state(e) && d < best) {
+            (u8)obj_dir_to_obj(o, e->chr->mtx, &d) && (u8)enemy_can_be_hit(e) && d < best) {
             best = d;
             bi = i;
             tgt = e->chr->mtx;

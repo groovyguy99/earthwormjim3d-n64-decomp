@@ -5,7 +5,7 @@
 
 #include "m2c_macros.h"
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);                         /* extern */
-M2C_UNK obj_model_setup(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32);    /* extern */
+M2C_UNK frontend_model_draw(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32);    /* extern */
 M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *);     /* extern */
 M2C_UNK music_play_level(M2C_UNK);                                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);                     /* extern */
@@ -575,9 +575,9 @@ void cutscene_update_player(CupG **gp) {
         gCutLogoModelData = 0;
     }
     if (s > 320.0f) {
-        ((void (*)(CupG **, u8 *, s32, s32, f32, s32))obj_model_setup)(gp, m - 0xCC, 0x2874, 0, 3.33f, 0xFF);
+        ((void (*)(CupG **, u8 *, s32, s32, f32, s32))frontend_model_draw)(gp, m - 0xCC, 0x2874, 0, 3.33f, 0xFF);
     } else {
-        ((void (*)(CupG **, u8 *, s32, s32, f32, s32))obj_model_setup)(gp, m - 0xCC, 0x2873, 0, 2.0f, a & 0xFF);
+        ((void (*)(CupG **, u8 *, s32, s32, f32, s32))frontend_model_draw)(gp, m - 0xCC, 0x2873, 0, 2.0f, a & 0xFF);
     }
     CUPW((*gp)++, 0xB7000000, 0x21005);
     if (s < 56.0f) {

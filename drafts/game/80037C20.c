@@ -891,10 +891,10 @@ block_24:
     return var_v0;
 }
 
-M2C_UNK obj_take_damage(void *);                      /* extern */
-s32 obj_anim_set_state(s32);                             /* extern */
+M2C_UNK enemy_handle_defeat(void *);                      /* extern */
+s32 enemy_is_alive(s32);                             /* extern */
 
-void obj_hit_flash(void **arg0, void *arg3) {
+void enemy_update_grid_links(void **arg0, void *arg3) {
     f32 temp_ft0;
     f32 temp_ft2;
     f32 temp_fv0;
@@ -944,13 +944,13 @@ void obj_hit_flash(void **arg0, void *arg3) {
     } while (var_s1 < 4);
     temp_a0 = *arg0;
     if (fabs((f64) M2C_FIELD(temp_a0, f32 *, 0x74)) > 3000.0) {
-        obj_take_damage(temp_a0);
+        enemy_handle_defeat(temp_a0);
         return;
     }
     var_s1_2 = 0;
     if (((((u32) var_s3 >> 0x1F) | ((u32) var_s0 >> 0x1F)) == 0) && (temp_fv1_2 < (s32) M2C_FIELD(arg3, u16 *, 4)) && (temp_fv1_3 < (s32) M2C_FIELD(arg3, u16 *, 6))) {
-        if (!(obj_anim_set_state(M2C_FIELD(temp_a0, s32 *, 0x130)) & 0xFF)) {
-            obj_take_damage(*arg0);
+        if (!(enemy_is_alive(M2C_FIELD(temp_a0, s32 *, 0x130)) & 0xFF)) {
+            enemy_handle_defeat(*arg0);
             return;
         }
         temp_a3 = var_s0;
@@ -1320,12 +1320,12 @@ M2C_UNK camera_update_mtx(M2C_UNK *);                   /* extern */
 M2C_UNK enemy_ai_dispatch(void *, s16, M2C_UNK *, void *); /* extern */
 s32 enemy_can_act(void *);                          /* extern */
 M2C_UNK enemy_update_death(void *);                      /* extern */
-M2C_UNK npc_talk_update(M2C_UNK *);                   /* extern */
+M2C_UNK enemy_respawn_update(M2C_UNK *);                   /* extern */
 M2C_UNK bossfight_update_reward();                            /* extern */
 M2C_UNK bossfight_update(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK camera_follow_target(M2C_UNK *);                   /* extern */
 M2C_UNK camera_follow_update(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
+M2C_UNK enemy_update_grid_links(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK level_play_intro_sfx(u16);                         /* extern */
 M2C_UNK hud_banner_update(M2C_UNK *);                   /* extern */
 M2C_UNK player_update_idle_timer();                            /* extern */
@@ -1494,7 +1494,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             player_tick(D_800AF148);
         }
         frame_timer_mark(0x01FF0000);
-        npc_talk_update(D_800AF154);
+        enemy_respawn_update(D_800AF154);
         temp_v0 = M2C_FIELD(arg1, s32 *, 0x15C);
         if (temp_v0 != 0) {
             var_s2 = temp_v0 - 1;
@@ -1521,7 +1521,7 @@ block_52:
                             temp_a0 = M2C_FIELD(temp_s0, void **, 0);
                             if (M2C_FIELD(temp_a0, u8 *, 0x12A) == 0) {
                                 enemy_ai_dispatch(temp_a0, M2C_FIELD(var_s1, s16 *, 0x10E), arg0, arg1);
-                                obj_hit_flash(temp_s0, temp_fs0, temp_fs1, arg1 + 0x14, arg1);
+                                enemy_update_grid_links(temp_s0, temp_fs0, temp_fs1, arg1 + 0x14, arg1);
                                 var_s2 -= 1;
                             } else {
                                 var_s2 -= 1;

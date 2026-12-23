@@ -63,7 +63,7 @@ M2C_UNK save_load(M2C_UNK);                                             /* exter
 M2C_UNK save_write();                                                  /* extern */
 s32 save_get(M2C_UNK, M2C_UNK);                                       /* extern */
 M2C_UNK save_disable();                                              /* extern */
-M2C_UNK obj_hit_flash(void **, s32, s32, void *, void *);                 /* extern */
+M2C_UNK enemy_update_grid_links(void **, s32, s32, void *, void *);                 /* extern */
 M2C_UNK gfx_reset_model_mtx();                                            /* extern */
 M2C_UNK game_draw(M2C_UNK *, M2C_UNK *, s32 *, void *, M2C_UNK *, s32 *); /* extern */
 M2C_UNK game_update(void *, void *, M2C_UNK *);                           /* extern */
@@ -1341,7 +1341,7 @@ void level_start(void) {
         {
         u8 *e2 = LSF(u8 *, LLL, 0x108) + i * 0xC0;
         u8 *o2 = *(u8 **)e2;
-        obj_hit_flash((void **)e2, LSF(s32, o2, 0x70), LSF(s32, o2, 0x78), &gCurLevel->collisionCellSize, LLL);
+        enemy_update_grid_links((void **)e2, LSF(s32, o2, 0x70), LSF(s32, o2, 0x78), &gCurLevel->collisionCellSize, LLL);
         }
     }
     for (i = 0; i < LSF(u32, LLL, 0x104); i++) {

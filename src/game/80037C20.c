@@ -630,9 +630,9 @@ typedef struct OhfN { s32 x0; struct OhfN *next; struct OhfN **pprev; } OhfN;
 typedef struct { s32 x0; OhfN *head; u8 p8[0x10]; } OhfC;
 typedef struct { u16 w, h, nx, nz; u8 p8[0xA0]; OhfC *cells; } OhfG;
 typedef struct { u8 *a; u8 p4[0x54]; OhfN n[4]; } OhfO;
-void obj_take_damage();
-u8 obj_anim_set_state();
-void obj_hit_flash(Enemy *o, s32 a1, s32 a2, LevelState *g)
+void enemy_handle_defeat();
+u8 enemy_is_alive();
+void enemy_update_grid_links(Enemy *o, s32 a1, s32 a2, LevelState *g)
 {
   f32 x;
   f32 z;
@@ -672,7 +672,7 @@ void obj_hit_flash(Enemy *o, s32 a1, s32 a2, LevelState *g)
 
   if (__builtin_fabs(o->chr->mtx[3][1]) > 3000.0)
   {
-    obj_take_damage(o->chr);
+    enemy_handle_defeat(o->chr);
     return;
   }
   k = 0;
@@ -682,9 +682,9 @@ void obj_hit_flash(Enemy *o, s32 a1, s32 a2, LevelState *g)
   }
   if ((x1 < ((OhfG *)g)->nx) && (z1 < ((OhfG *)g)->nz))
   {
-    if (!obj_anim_set_state(o->chr->enemy))
+    if (!enemy_is_alive(o->chr->enemy))
     {
-      obj_take_damage(o->chr);
+      enemy_handle_defeat(o->chr);
       return;
     }
     j = z0;
@@ -1010,7 +1010,7 @@ void *asset_table_lookup();
 void asset_load_persistent();
 void music_set_ambient();
 void sfx_play();
-void obj_model_setup(Gfx **g, u8 *a, s32 id, s32 b, f32 s, s32 al);
+void frontend_model_draw(Gfx **g, u8 *a, s32 id, s32 b, f32 s, s32 al);
 void hud_banner_set();
 void hud_banner_update();
 void hud_banner_draw();
@@ -1021,7 +1021,7 @@ void player_draw();
 void obj_place_shadow(u8 *obj, f32 x, f32 y, f32 z);
 void asset_stream_update();
 u8 char_is_on_screen(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
-s32 obj_anim_check_state();
+s32 enemy_can_be_hit();
 u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *cam, f32 dx, f32 dz);
 void debug_printf();
 void levobj_run_on_draw();
@@ -1255,7 +1255,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                     sfx_play(gSfxPlayer, 0xB4, 0x64, 0x64, 0, 3);
                 }
             }
-            obj_model_setup(&g, gFrontendModel, 0x2897, 0, 6.66f, 0xFF);
+            frontend_model_draw(&g, gFrontendModel, 0x2897, 0, 6.66f, 0xFF);
             GD_W(0xB7000000, 0x21005);
         }
         GD_W(0x01010040, &cam[3314018].projMtx[14]);
@@ -1347,7 +1347,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                         }
                         if (j == ((SW *)lv)->w[0x15C / 4]) {
                             if (char_is_on_screen((f32 *)&m, ((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0, cam, dx, dz) &&
-                                (u8)obj_anim_check_state(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0)) {
+                                (u8)enemy_can_be_hit(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0)) {
                                 (*(u8 **)(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0))[0x135] = 1;
                                 if (((SW *)lv)->w[0x15C / 4] < 20) {
                                     lv->activeEnemies[((SW *)lv)->w[0x15C / 4]++] = rp->id;
@@ -1582,8 +1582,8 @@ void level_play_intro_sfx();
 void levobj_update_all();
 void mtxf_mul();
 void music_update();
-void npc_talk_update();
-void obj_hit_flash();
+void enemy_respawn_update();
+void enemy_update_grid_links();
 void obj_update_all();
 void player_build_matrix();
 void player_regen_ammo();
@@ -1725,7 +1725,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
         ((void (*)(void *))player_tick)(gPlayer);
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF0000);
-    ((void (*)(void *))npc_talk_update)(gCurLevel);
+    ((void (*)(void *))enemy_respawn_update)(gCurLevel);
     if (lv->activeEnemyCount != 0) {
         s32 j;
         for (j = lv->activeEnemyCount - 1; j >= 0; j--) {
@@ -1742,7 +1742,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
             if (o->chr->dying == 0) {
                 ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(o->chr, *(s16 *)((u8 *)lv + 0x10E + j * 4), pl,
                                                                          lv);
-                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, &lv->collisionCellSize, lv);
+                ((void (*)(void *, f32, f32, void *, void *))enemy_update_grid_links)(o, fx, fz, &lv->collisionCellSize, lv);
             } else if (o->onMover == 1) {
                 o->levelObj->mover->startTime += lv->timeStep;
             }

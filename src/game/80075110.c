@@ -12,7 +12,7 @@ void *model_table_lookup(u16);                                                  
 M2C_UNK asset_load_temp(u16);                                                       /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);                                  /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                                          /* extern */
-s32 obj_anim_set_state(s32, void *);                                                /* extern */
+s32 enemy_is_alive(s32, void *);                                                /* extern */
 s32 obj_hit_handler(s32, s16, s16, s32);                                            /* extern */
 s32 bossfight_drop_item(M2C_UNK, M2C_UNK);                                          /* extern */
 f32 collision_get_liquid_y(f32, f32);                                                        /* extern */
@@ -475,7 +475,7 @@ typedef struct { f32 f[5]; } OuT5;
 #define F_HIT(o, n) ((u8 (*)(OuO *, s32))projectile_check_hit)(o, n)
 #define F_CADD(x, z) ((f32 (*)(f32, f32))collision_get_liquid_y)(x, z)
 #define F_GLOW(p, a, b, c, d, e) ((void (*)(void *, s32, s32, s32, s32, f32))dyn_light_add)(p, a, b, c, d, e)
-#define F_ALIVE(e) ((u8 (*)(OuE *))obj_anim_set_state)(e)
+#define F_ALIVE(e) ((u8 (*)(OuE *))enemy_is_alive)(e)
 #define F_DEBRIS5(a, b, c, d, s) ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32))obj_spawn_debris)(a, b, c, d, OPOS(o).x, OPOS(o).y + 5.0f, OPOS(o).z, s)
 #define OUTGT (**(u8 ***)*(u8 ****)(PL + 0x48C))
 typedef struct { s32 cnt; u8 p[0x14]; } OuCt;

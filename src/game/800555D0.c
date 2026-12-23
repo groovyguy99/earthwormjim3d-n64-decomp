@@ -59,7 +59,7 @@ s32 dialog_is_open(u8 *);                                    /* extern */
 void *model_table_lookup(u16);                               /* extern */
 M2C_UNK asset_load(u16, M2C_UNK, u8 *);                      /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                   /* extern */
-M2C_UNK obj_frame_reset(s32);                                /* extern */
+M2C_UNK enemy_resolve_params(s32);                                /* extern */
 M2C_UNK char_anim_stream(M2C_UNK *, u16);                    /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
 void *char_create_at(f32, f32, void *, s32, M2C_UNK *); /* extern */
@@ -2737,7 +2737,7 @@ void level_load_chars(lv)
             }
         }
         LLC_O[i].x9A = *(u16 *)(*(u8 **)(LLC_O[i].chr + 0xD8) + 0x110E);
-        obj_frame_reset((s32)&LLC_O[i]);
+        enemy_resolve_params((s32)&LLC_O[i]);
         LLC_O[i].xBC = i;
         LLC_O[i].xAA = 11;
     }

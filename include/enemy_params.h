@@ -9,7 +9,7 @@ struct Enemy;
 /*
  * Per-type enemy settings from the level, 0x40 bytes. The first fields are the
  * same for every type; the rest belong to one enemy_ai_NN function each.
- * Object fields hold an index in the level file, resolved by obj_frame_reset.
+ * Object fields hold an index in the level file, resolved by enemy_resolve_params.
  */
 typedef struct {
     /* 0x00 */ u16 health;  /* doubled for the second character */
@@ -35,7 +35,7 @@ typedef struct {
     /* 0x1C */ u16 timer;
     /* 0x1E */ u8 seesPlayer;
     /* 0x1F */ u8 pathDone;
-    u8 pad20[0x2];
+    /* 0x20 */ s16 dropSwitch;  /* switch for the item it drops, -1 for no item */
     /* 0x22 */ u8 respawns;  /* 1 comes back after a defeat */
     /* 0x24 */ s32 deathFrame;
 } EnemyFlyerParams;
@@ -276,8 +276,9 @@ typedef struct {
     /* 0x08 */ s16 defeatSwitch;  /* fired when beaten, -1 for none */
     u8 padA[0x14];
     /* 0x1E */ u8 seesPlayer;  /* written by flyer_ai_update */
-    u8 pad1F[0x5];
+    /* 0x20 */ s16 dropSwitch;  /* switch for the item it drops, -1 for no item */
     /* 0x24 */ Vec3f heading;
+    /* 0x30 */ u16 hitCount;
 } Enemy26Params;
 
 /* charType 0x5A with variant 2 */

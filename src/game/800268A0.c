@@ -14,12 +14,12 @@ M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                           
 M2C_UNK dialog_handle_input(void *);                                                            /* extern */
 M2C_UNK asset_load_temp(u16);                                                                   /* extern */
 void *asset_load_persistent();
-s32 obj_anim_check_state(void *);                                                               /* extern */
+s32 enemy_can_be_hit(void *);                                                               /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK save_write();                                                                        /* extern */
 s32 save_get(M2C_UNK, u16);                                                                 /* extern */
 M2C_UNK save_set(M2C_UNK, u16, s32);                                                         /* extern */
-M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *);                                           /* extern */
+M2C_UNK enemy_update_grid_links(s32, f32, f32, void *, void *);                                           /* extern */
 M2C_UNK save_store_level_flags(void *, void *);                                                        /* extern */
 M2C_UNK menu_open_confirm(s32, M2C_UNK *, M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
@@ -1266,7 +1266,7 @@ void bossfight_update(Player *pl, u8 *in) {
         if (gPlayer->bossFight->state < 3) {
             bossfight_move_racer(&gPlayer->bossFight->racers[1], gPlayer->bossFight->unkE64);
         }
-        obj_hit_flash(*(s32 *)&gPlayer->bossFight->boss, x, z, &gCurLevel->collisionCellSize, gCurLevel);
+        enemy_update_grid_links(*(s32 *)&gPlayer->bossFight->boss, x, z, &gCurLevel->collisionCellSize, gCurLevel);
     }
     if (alive == 0) {
         s32 id;
@@ -3269,7 +3269,7 @@ void *collision_push_from_enemy(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
                 o = (Enemy *)(&cro_objs[n->idx]);
                 c = o->chr;
                 c = o->chr;
-                if ((c != (u8 *)excl || any) && (o->flags & 1) && c->alpha && (u8)obj_anim_check_state(o)) {
+                if ((c != (u8 *)excl || any) && (o->flags & 1) && c->alpha && (u8)enemy_can_be_hit(o)) {
                 dx = pos[0] - o->chr->mtx[3][0];
                 dz = pos[2] - o->chr->mtx[3][2];
                 if (pos[1] + r > o->chr->mtx[3][1] + o->minY && pos[1] - r < o->chr->mtx[3][1] + o->maxY) {

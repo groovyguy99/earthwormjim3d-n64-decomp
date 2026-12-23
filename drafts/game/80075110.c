@@ -7,7 +7,7 @@ void *model_table_lookup(u16);                           /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 void *asset_load_persistent(u16, M2C_UNK, void *);          /* extern */
 M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
-s32 obj_anim_set_state(s32, void *);                     /* extern */
+s32 enemy_is_alive(s32, void *);                     /* extern */
 s32 obj_hit_handler(s32, s16, s16, s32);              /* extern */
 s32 bossfight_drop_item(M2C_UNK, M2C_UNK);                /* extern */
 f32 collision_get_liquid_y(f32, f32);                        /* extern */
@@ -1979,7 +1979,7 @@ block_653:
                                         temp_v0_16 = (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0) + M2C_FIELD(arg0, s32 *, 0x108);
                                         sp3C = (M2C_FIELD(temp_a1_5, f32 *, 0x74) + ((M2C_FIELD(temp_v0_16, f32 *, 0x50) + M2C_FIELD(temp_v0_16, f32 *, 0x54)) * 0.5f)) - M2C_FIELD(temp_s2, f32 *, 0x38);
                                         sp40 = M2C_FIELD(temp_a1_5, f32 *, 0x78) - M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                        if (!(obj_anim_set_state(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0), temp_a1_5) & 0xFF)) {
+                                        if (!(enemy_is_alive(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0), temp_a1_5) & 0xFF)) {
                                             M2C_FIELD(temp_s2, s16 *, 0xA4) = -1;
                                         }
                                     }
@@ -2251,7 +2251,7 @@ block_471:
                                             temp_v0_21 = (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0) + M2C_FIELD(arg0, s32 *, 0x108);
                                             sp3C = (M2C_FIELD(temp_a1_6, f32 *, 0x74) + ((M2C_FIELD(temp_v0_21, f32 *, 0x50) + M2C_FIELD(temp_v0_21, f32 *, 0x54)) * 0.5f)) - M2C_FIELD(temp_s2, f32 *, 0x38);
                                             sp40 = M2C_FIELD(temp_a1_6, f32 *, 0x78) - M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                            if (!(obj_anim_set_state(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0), temp_a1_6) & 0xFF)) {
+                                            if (!(enemy_is_alive(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0), temp_a1_6) & 0xFF)) {
                                                 M2C_FIELD(temp_s2, s16 *, 0xA4) = -1;
                                             }
                                         }
@@ -2334,7 +2334,7 @@ block_496:
                                         temp_v0_23 = (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0) + M2C_FIELD(arg0, s32 *, 0x108);
                                         sp3C = (M2C_FIELD(temp_a1_7, f32 *, 0x74) + ((M2C_FIELD(temp_v0_23, f32 *, 0x50) + M2C_FIELD(temp_v0_23, f32 *, 0x54)) * 0.5f)) - M2C_FIELD(temp_s2, f32 *, 0x38);
                                         sp40 = M2C_FIELD(temp_a1_7, f32 *, 0x78) - M2C_FIELD(temp_s2, f32 *, 0x3C);
-                                        if (!(obj_anim_set_state(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0), temp_a1_7) & 0xFF)) {
+                                        if (!(enemy_is_alive(M2C_FIELD(arg0, s32 *, 0x108) + (M2C_FIELD(temp_s2, s16 *, 0xA4) * 0xC0), temp_a1_7) & 0xFF)) {
                                             M2C_FIELD(temp_s2, s16 *, 0xA4) = -1;
                                         }
                                     }

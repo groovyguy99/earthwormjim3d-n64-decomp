@@ -7,7 +7,7 @@ s32 dialog_is_open();                                /* extern */
 M2C_UNK dialog_draw(void **);                     /* extern */
 void *asset_load_temp(u16, void *, s32, s32);         /* extern */
 void *asset_load_persistent(u16, M2C_UNK);                  /* extern */
-s32 obj_anim_check_state(void *);                          /* extern */
+s32 enemy_can_be_hit(void *);                          /* extern */
 M2C_UNK obj_hit_handler(void **, s16, s32, M2C_UNK);  /* extern */
 M2C_UNK char_anim_play(M2C_UNK, s32);                /* extern */
 s32 bossfight_hit_racer(M2C_UNK);                         /* extern */
@@ -1924,7 +1924,7 @@ s32 player_find_target(void *arg0, void *arg1) {
             temp_s0 = M2C_FIELD(arg1, s32 *, 0x108) + (M2C_FIELD(var_s2, s32 *, 0x10C) * 0xC0);
             if (!(M2C_FIELD(temp_s0, u16 *, 0xA8) & 8)) {
                 temp_a1 = M2C_FIELD(temp_s0, void **, 0);
-                if ((M2C_FIELD(temp_a1, u8 *, 0x135) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xAA) != 6) && (obj_dir_to_obj(arg0, temp_a1 + 0x40, &sp20) & 0xFF) && (obj_anim_check_state(temp_s0) & 0xFF) && (sp20 < var_fs0)) {
+                if ((M2C_FIELD(temp_a1, u8 *, 0x135) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xAA) != 6) && (obj_dir_to_obj(arg0, temp_a1 + 0x40, &sp20) & 0xFF) && (enemy_can_be_hit(temp_s0) & 0xFF) && (sp20 < var_fs0)) {
                     var_fs0 = sp20;
                     var_s4 = var_s1;
                     var_s6 = M2C_FIELD(temp_s0, void **, 0) + 0x40;

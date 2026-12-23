@@ -8,7 +8,7 @@
 #include "m2c_macros.h"
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
 M2C_UNK enemy_update_death(void *);                                                       /* extern */
-M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *);                           /* extern */
+M2C_UNK enemy_update_grid_links(void *, f32, f32, void *, void *);                           /* extern */
 M2C_UNK player_release_hang(void *, u8, u16);                                          /* extern */
 M2C_UNK level_grid_insert_obj(void *, void *);                                          /* extern */
 M2C_UNK level_grid_remove_obj(void *, void *);                                        /* extern */
@@ -419,7 +419,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                     e->chr->mtx[0][2] = -e->chr->mtx[0][2];
                 }
                 if (e->chr->dying == 0) {
-                    obj_hit_flash(e, x, z, &lv->collisionCellSize, lv);
+                    enemy_update_grid_links(e, x, z, &lv->collisionCellSize, lv);
                 }
             }
         } else if (moved) {
@@ -465,7 +465,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
             enemy_update_death(e);
             if (e->chr->dying == 0) {
                 enemy_ai_dispatch(e->chr, 0, gPlayer, lv);
-                obj_hit_flash(e, len, t, &lv->collisionCellSize, lv);
+                enemy_update_grid_links(e, len, t, &lv->collisionCellSize, lv);
             } else if (e->onMover == 1) {
                 e->levelObj->mover->startTime += lv->timeStep;
             }

@@ -24,7 +24,7 @@ M2C_UNK save_load(M2C_UNK);                     /* extern */
 M2C_UNK save_write();                            /* extern */
 s32 save_get(M2C_UNK, M2C_UNK);                /* extern */
 M2C_UNK save_disable();                            /* extern */
-M2C_UNK obj_hit_flash(void **, s32, s32, void *, void *); /* extern */
+M2C_UNK enemy_update_grid_links(void **, s32, s32, void *, void *); /* extern */
 M2C_UNK gfx_reset_model_mtx();                            /* extern */
 M2C_UNK game_draw(M2C_UNK *, M2C_UNK *, s32 *, void *, M2C_UNK *, s32 *); /* extern */
 M2C_UNK game_update(void *, void *, M2C_UNK *);   /* extern */
@@ -1484,7 +1484,7 @@ loop_10:
             M2C_FIELD((var_s0_2 + M2C_FIELD(temp_a3_2, s32 *, 0x108)), s16 *, 0xAA) = 0xB;
             temp_a0_4 = M2C_FIELD(temp_a3_2, s32 *, 0x108) + var_s0_2;
             temp_v0_5 = *temp_a0_4;
-            obj_hit_flash(temp_a0_4, M2C_FIELD(temp_v0_5, s32 *, 0x70), M2C_FIELD(temp_v0_5, s32 *, 0x78), temp_a3_2 + 0x14, temp_a3_2);
+            enemy_update_grid_links(temp_a0_4, M2C_FIELD(temp_v0_5, s32 *, 0x70), M2C_FIELD(temp_v0_5, s32 *, 0x78), temp_a3_2 + 0x14, temp_a3_2);
             var_s2_4 += 1;
             var_s0_2 += 0xC0;
         } while (var_s2_4 < (u32) M2C_FIELD(D_800AF154, u32 *, 0x104));

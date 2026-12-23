@@ -552,7 +552,7 @@ void ai_set_state(void *arg0, s16 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAA) = arg1;
 }
 
-void ai_spawn_drop(void *arg0) {
+void enemy_fire_defeat_switch(void *arg0) {
     s16 temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, s16 *, 8);

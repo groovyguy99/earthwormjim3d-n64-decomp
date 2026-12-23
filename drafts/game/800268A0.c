@@ -5,14 +5,14 @@ M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK dialog_handle_input(void *);                      /* extern */
 M2C_UNK asset_load_temp(u16);                         /* extern */
 M2C_UNK asset_load_persistent(u16, M2C_UNK, s32, s32);      /* extern */
-s32 obj_anim_check_state(void *);                          /* extern */
+s32 enemy_can_be_hit(void *);                          /* extern */
 M2C_UNK obj_hit_handler(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK char_anim_play();
 M2C_UNK char_anim_play_blend();
 M2C_UNK save_write();                            /* extern */
 s32 save_get(M2C_UNK, u16);                    /* extern */
 M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK obj_hit_flash(s32, f32, f32, void *, void *); /* extern */
+M2C_UNK enemy_update_grid_links(s32, f32, f32, void *, void *); /* extern */
 M2C_UNK save_store_level_flags(void *, void *);              /* extern */
 M2C_UNK menu_open_confirm(s32, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
@@ -1785,7 +1785,7 @@ void bossfight_update(void *arg0, void *arg1) {
             if ((u32) M2C_FIELD(temp_a0_4, u32 *, 0xE70) < 3U) {
                 bossfight_move_racer(temp_a0_4 + 0xE18, M2C_FIELD(temp_a0_4, void **, 0xE64));
             }
-            obj_hit_flash(M2C_FIELD(M2C_FIELD(D_800AF148, void ****, 0x48C), s32 *, 4), temp_fs0, temp_fs1, D_800AF154 + 0x14, D_800AF154);
+            enemy_update_grid_links(M2C_FIELD(M2C_FIELD(D_800AF148, void ****, 0x48C), s32 *, 4), temp_fs0, temp_fs1, D_800AF154 + 0x14, D_800AF154);
         }
         var_v0 = var_s3 & 0xFF;
     }
@@ -4501,7 +4501,7 @@ void *collision_push_from_enemy(f32 *arg0, f32 arg2, s32 arg3, u8 arg4) {
                             do {
                                 temp_s0 = D_800E9E98 + (M2C_FIELD(var_s1, s32 *, 0) * 0xC0);
                                 temp_v1_2 = M2C_FIELD(temp_s0, s32 *, 0);
-                                if ((((temp_v1_2 != sp14) | sp1C) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xA8) & 1) && (M2C_FIELD(temp_v1_2, u8 *, 0x138) != 0) && (obj_anim_check_state(temp_s0) & 0xFF)) {
+                                if ((((temp_v1_2 != sp14) | sp1C) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xA8) & 1) && (M2C_FIELD(temp_v1_2, u8 *, 0x138) != 0) && (enemy_can_be_hit(temp_s0) & 0xFF)) {
                                     temp_v0 = M2C_FIELD(temp_s0, s32 *, 0);
                                     temp_fs1 = M2C_FIELD(arg0, f32 *, 0) - M2C_FIELD(temp_v0, f32 *, 0x70);
                                     temp_ft0_2 = M2C_FIELD(arg0, f32 *, 4);

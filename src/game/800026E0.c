@@ -431,7 +431,7 @@ void ai_set_state(Enemy *arg0, s16 arg1) {
     *(s16 *)&arg0->state = arg1;
 }
 
-void ai_spawn_drop(EnemyParams *arg0) {
+void enemy_fire_defeat_switch(EnemyParams *arg0) {
     s16 temp_a1;
 
     temp_a1 = arg0->common.defeatSwitch;

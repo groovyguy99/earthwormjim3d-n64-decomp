@@ -1,5 +1,6 @@
 #include "common.h"
 #include "enemy_params.h"
+#include "frontend_model.h"
 #include "vec3f.h"
 #include "enemy.h"
 #include "mover.h"
@@ -56,7 +57,7 @@ M2C_UNK ai_play_sfx_once(f32 *, M2C_UNK);                                       
 M2C_UNK ai_play_sfx_pitched(f32 *, M2C_UNK, f32);                                                /* extern */
 M2C_UNK ai_play_sfx_unowned(f32 *, M2C_UNK);                                                        /* extern */
 M2C_UNK ai_set_state(f32 **, M2C_UNK, s16, f32);                                                 /* extern */
-M2C_UNK ai_spawn_drop(void *);                                                                   /* extern */
+M2C_UNK enemy_fire_defeat_switch(void *);                                                                   /* extern */
 M2C_UNK ai_spawn_projectile(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32, M2C_UNK, f32); /* extern */
 M2C_UNK ai_damage_player(f32 **);                                                                /* extern */
 s32 ai_get_attack_flags(f32 *);                                                                  /* extern */
@@ -92,7 +93,7 @@ M2C_UNK collision_push_from_enemy(f32 *, f32 *, f32, f32 *, s32);               
 s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32);                                  /* extern */
 s32 collision_point_is_solid(f32, f32, f32);                                                         /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32);                       /* extern */
-M2C_UNK obj_hit_flash(f32 **, f32, f32, f32 **, f32 **);                                         /* extern */
+M2C_UNK enemy_update_grid_links(f32 **, f32, f32, f32 **, f32 **);                                         /* extern */
 M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32);  /* extern */
 M2C_UNK enemy_spawn_explosion(f32 **);                                                               /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32);                    /* extern */
@@ -169,7 +170,7 @@ void enemy_ai_15(Enemy *arg0, f32 **arg1);                   /* static */
 void enemy_attach_to_bone();                                /* static */
 void enemy_apply_damage(Enemy *arg0, s16 arg1, s16 arg2);       /* static */
 s32 enemy_collide_move(Character *, s32, s32, u8);
-s32 obj_hit_handler(f32 **, s16, s16, s32);
+s32 obj_hit_handler(Enemy *, s16, s16, s32);
 void enemy_update_death();
 u8 flyer_ai_update(Enemy *, s32, EnemyFlyerParams *, s32, u8, u8);
 extern M2C_UNK D_650A60;
@@ -1016,11 +1017,8 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     }
 }
 
-typedef struct { s16 x, y, z; u16 f; s16 s, t; u8 r, g, b, a; } MibV;
-typedef struct { u8 p0[4]; u8 *pix; u8 w; u8 h; } MibT;
-typedef struct { u8 p0[0x80]; MibV *v; Gfx *dl; MibT *t; } MibO;
 #define MGW(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (b); }
-void model_instance_build(Character *o, u16 id) {
+void frontend_model_build(FrontendModel *o, u16 id) {
     register u16 tw asm("$18"); register u16 th asm("$17");
     register u16 nx asm("$21"); register u16 ny asm("$22");
     s32 tw3; s32 th4;
@@ -1029,31 +1027,31 @@ void model_instance_build(Character *o, u16 id) {
     u32 g;
     s32 pad[8];
 
-    *(MibT **)&o->facing.z = asset_table_lookup(id);
+    o->image = asset_table_lookup(id);
     tw = 0x20;
     th = 0x40;
-    while (((*(MibT **)&o->facing.z)->w * 2) / tw * tw != (*(MibT **)&o->facing.z)->w * 2) {
+    while ((o->image->halfWidth * 2) / tw * tw != o->image->halfWidth * 2) {
         tw -= 4;
     }
-    while (((*(MibT **)&o->facing.z)->h * 2) / th * th != (*(MibT **)&o->facing.z)->h * 2) {
+    while ((o->image->halfHeight * 2) / th * th != o->image->halfHeight * 2) {
         th -= 2;
     }
     tw3 = tw;
     {
-    register s32 q1 asm("$3"); register s32 q2 asm("$2"); register MibV *z asm("$4");
-    q1 = ((*(MibT **)&o->facing.z)->w * 2) / tw3;
+    register s32 q1 asm("$3"); register s32 q2 asm("$2"); register FrontendVtx *z asm("$4");
+    q1 = (o->image->halfWidth * 2) / tw3;
     th4 = th;
-    q2 = ((*(MibT **)&o->facing.z)->h * 2) / th4;
+    q2 = (o->image->halfHeight * 2) / th4;
     nx = q1; ny = q2;
-    z = *(MibV **)&o->facing.x;
+    z = o->verts;
     if (z == NULL) {
-        *(MibV **)&o->facing.x = heap_reserve_aligned(0xA00);
+        o->verts = heap_reserve_aligned(0xA00);
     }
     }
-    if (*(Gfx **)&o->facing.y == NULL) {
-        *(Gfx **)&o->facing.y = heap_reserve_aligned(0x12F0);
+    if (o->dl == NULL) {
+        o->dl = heap_reserve_aligned(0x12F0);
     }
-    g = (u32)*(Gfx **)&o->facing.y;
+    g = (u32)o->dl;
     {
         register u32 *p0 asm("$2"); u32 *p1; u32 *p2; register u32 *p3 asm("$5");
         register u32 c0 asm("$7"); register u32 c1 asm("$6"); register u32 c2 asm("$8"); register u32 c3 asm("$9"); register u32 c4 asm("$11"); register u32 c5 asm("$10");
@@ -1085,11 +1083,11 @@ void model_instance_build(Character *o, u16 id) {
         n8 = n; asm volatile(""); nyr = (*(s32 *)&pad[7]); gp = (u32 *)(g - 4); nx6 = nx3; (*(s32 *)&pad[1]) = a; (*(s32 *)&pad[3]) = b; a = nyr - 1; lim = nx6 * a;
         }
         do {
-            register MibV *v asm("$6"); register s32 x asm("$10"); register s32 y asm("$4"); register s32 h asm("$5");
+            register FrontendVtx *v asm("$6"); register s32 x asm("$10"); register s32 y asm("$4"); register s32 h asm("$5");
             {
-            register MibT *t asm("$2"); register s32 r asm("$2"); register MibV *vb asm("$3");
-            y = i / nx6; r = i % nx6; x = r * tw9; t = *(MibT **)&o->facing.z; vb = *(MibV **)&o->facing.x; y = y * th7; h = t->h;
-            r = i << 6; v = (MibV *)((s32)vb + r);
+            register FrontendImage *t asm("$2"); register s32 r asm("$2"); register FrontendVtx *vb asm("$3");
+            y = i / nx6; r = i % nx6; x = r * tw9; t = o->image; vb = o->verts; y = y * th7; h = t->halfHeight;
+            r = i << 6; v = (FrontendVtx *)((s32)vb + r);
             }
             v[0].s = 0; v[0].t = sh; v[1].s = sw; v[1].t = sh; v[2].s = sw; v[2].t = 0; v[3].s = 0; v[3].t = 0;
             h = h * 2; y = y + 1; y = h - y;
@@ -1116,12 +1114,12 @@ void model_instance_build(Character *o, u16 id) {
             }
             {
             register u32 r asm("$2"); register s32 b asm("$3"); register u32 k1 asm("$5"); register u32 k2 asm("$6"); register u32 k3 asm("$7"); register u32 k0 asm("$8");
-            r = (*(MibT **)&o->facing.z)->w; asm(""); gp += 2; b = 0xFD100000; r = r * 2; r = r - 1; r &= 0xFFF; r |= b; gp[-1] = r;
-            b = (s32)*(MibT **)&o->facing.z; asm("":"=r"(b):"0"(b)); r = ((MibT *)b)->w;
+            r = o->image->halfWidth; asm(""); gp += 2; b = 0xFD100000; r = r * 2; r = r - 1; r &= 0xFFF; r |= b; gp[-1] = r;
+            b = (s32)o->image; asm("":"=r"(b):"0"(b)); r = ((FrontendImage *)b)->halfWidth;
             asm(""); k1 = 0x07080000; asm("":"=r"(k1):"0"(k1));
             y = y - th7; r = r * 2; y = y * (s32)r; asm volatile(""); k1 |= 0x200; 
             k2 = 0x80200; g += 0x48; k0 = 0xB1000206; k3 = 0x20000; asm("":"=r"(k3):"0"(k3));
-            b = (s32)((MibT *)b)->pix; r = 0x80000000; asm("":"=r"(r):"0"(r)); y = y + x; y = y * 2; b = b + y; b = b - r;
+            b = (s32)((FrontendImage *)b)->pixels; r = 0x80000000; asm("":"=r"(r):"0"(r)); y = y + x; y = y * 2; b = b + y; b = b - r;
             gp[0] = b;
             gp += 2; gp[-1] = f5; gp[0] = k1;
             gp += 2; r = 0xE6000000; gp[-1] = r; gp[0] = 0;
@@ -1144,7 +1142,7 @@ typedef struct {
     f32 m[4][4];
 } OmsM;
 #define OMS_RA ((void (*)(f32, s32, void *))mtxf_rotate_axis)
-void obj_model_setup(GfxW **gp, Character *o, u16 id, u16 id2, f32 sc, u8 shade) {
+void frontend_model_draw(GfxW **gp, FrontendModel *o, u16 id, u16 id2, f32 sc, u8 shade) {
     GfxW *g;
     OmsM m;
     OmsM r;
@@ -1172,38 +1170,38 @@ void obj_model_setup(GfxW **gp, Character *o, u16 id, u16 id2, f32 sc, u8 shade)
     GW(g++, 0xBA001301, 0x80000);
     GW(g++, 0xB9000002, 0);
     GW(g++, 0x1030040, (u32)&D_E9AC8);
-    if (((u8 *)o)[0xCC]) {
-        model_instance_build(o, id);
-        ((u8 *)o)[0xCC] = 0;
+    if (o->reload) {
+        frontend_model_build(o, id);
+        o->reload = 0;
     }
-    if (*(u8 *)&o->animSpeed) {
+    if (o->centered) {
         m = *(OmsM *)&gIdentityMatrix;
         m.m[0][0] *= sc;
         m.m[1][1] *= sc;
         m.m[2][2] *= sc;
-        m.m[3][0] = *(u8 *)(*(u8 **)&o->facing.z + 8) * sc;
-        m.m[3][1] = -((f32) * (u8 *)(*(u8 **)&o->facing.z + 9) - 0.5f) * sc;
+        m.m[3][0] = o->image->halfWidth * sc;
+        m.m[3][1] = -((f32)o->image->halfHeight - 0.5f) * sc;
         m.m[3][2] = -379.0f;
-        OMS_RA(*(f32 *)(((u8 *)o) + 0xD0), 2, &r);
-        mtxf_mul((f32 *)(&o->dir.x), (f32 *)&m, (f32 *)&r);
+        OMS_RA(o->angle, 2, &r);
+        mtxf_mul(o->mtx[0], (f32 *)&m, (f32 *)&r);
     } else {
-        OMS_RA(*(f32 *)(((u8 *)o) + 0xD0), 2, &o->dir.x);
-        if (*(f32 *)(((u8 *)o) + 0xD0) <= 0.0f) {
-            o->prevPos.x = 160.0f;
-            o->prevPos.y = sc + -119.5f;
-            o->prevPos.z = -379.0f;
+        OMS_RA(o->angle, 2, o->mtx);
+        if (o->angle <= 0.0f) {
+            o->mtx[3][0] = 160.0f;
+            o->mtx[3][1] = sc + -119.5f;
+            o->mtx[3][2] = -379.0f;
         } else {
-            o->prevPos.x = cos_table(*(f32 *)(((u8 *)o) + 0xD0)) * 320.0f + -160.0f;
-            o->prevPos.y = sc + -119.5f + sin_table(*(f32 *)(((u8 *)o) + 0xD0)) * 320.0f;
-            o->prevPos.z = -379.0f;
+            o->mtx[3][0] = cos_table(o->angle) * 320.0f + -160.0f;
+            o->mtx[3][1] = sc + -119.5f + sin_table(o->angle) * 320.0f;
+            o->mtx[3][2] = -379.0f;
         }
     }
-    o->dir.x = -o->dir.x;
-    o->dir.y = -o->dir.y;
-    o->dir.z = -o->dir.z;
-    guMtxF2L(&o->dir.x, o);
+    o->mtx[0][0] = -o->mtx[0][0];
+    o->mtx[0][1] = -o->mtx[0][1];
+    o->mtx[0][2] = -o->mtx[0][2];
+    guMtxF2L(o->mtx, o->drawMtx);
     GW(g++, 0xFB000000, (shade << 24) | (shade << 16) | (shade << 8) | 0xFF);
-    GW(g++, 0x6000000, *(u32 *)&o->facing.y);
+    GW(g++, 0x6000000, (u32)o->dl);
     *gp = g;
 }
 
@@ -1343,7 +1341,7 @@ void enemy_ai_dispatch(Character *chr) {
     }
 }
 
-void obj_take_damage(Character *o)
+void enemy_handle_defeat(Character *o)
 {
   u8 r;
   u8 hit;
@@ -1473,7 +1471,7 @@ void obj_take_damage(Character *o)
   }
   else
   {
-    ai_spawn_drop(o->enemy->params);
+    enemy_fire_defeat_switch(o->enemy->params);
     return;
   }
   {
@@ -1525,7 +1523,7 @@ s32 enemy_can_act(Enemy *o) {
     return blocked ^ 1;
 }
 
-s32 obj_anim_set_state(Enemy *o) {
+s32 enemy_is_alive(Enemy *o) {
     s32 r;
     switch (o->charType) {
         case 5:
@@ -1573,7 +1571,7 @@ s32 obj_anim_set_state(Enemy *o) {
     }
 }
 
-s32 obj_anim_check_state(Enemy *o) {
+s32 enemy_can_be_hit(Enemy *o) {
     u8 f = 0;
     if (o->onMover != 0) {
         f = o->levelObj->mover->curLink == -1;
@@ -1628,46 +1626,42 @@ s32 obj_anim_check_state(Enemy *o) {
     }
 }
 
-#define HO(off, t) (((struct { t f; } *)((u8 *)o + (off)))->f)
-#define HE (*o)
-#define HEF(off, t) (((struct { t f; } *)((u8 *)*o + (off)))->f)
-#define HD (*(u8 **)((u8 *)o + 0xB8))
 #define HG ((u8 *)gCurLevel)
 #define HAIS(x, s) ((void (*)(void *, s32))ai_set_state)(x, s)
 #define HMTX(x) ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.2f, 1, x)
 typedef struct { u8 p[0xCC8]; struct { Vec3f v; u8 pad[0xA8 - 12]; } b[1]; } OhA;
 #define HB(i) ((*(OhA **)(HG + 0xC0))->b[i].v)
-s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
+s32 obj_hit_handler(Enemy *o, s16 dmg, s16 type, s32 idx)
 {
   Vec3f p;
   Vec3f q;
-  if (!((u8) obj_anim_check_state(o)))
+  if (!((u8) enemy_can_be_hit(o)))
   {
     goto zero;
   }
-  switch HO(0x9A, u16)
+  switch (o->charType)
   {
     case 0x5D:
-      ai_play_sfx_once(*o, 1);
+      ai_play_sfx_once(o->chr, 1);
       enemy_apply_damage(o, dmg, type);
       return 1;
 
     case 0x27:
-      if (((type == 7) && (HO(0xAA, u16) == 0)) && (HO(0xAE, u16) != 2))
+      if (((type == 7) && (o->state == 0)) && (o->unkAE != 2))
     {
-      if (!((u8) sfx_obj_is_playing(&gSfxPlayer, *o)))
+      if (!((u8) sfx_obj_is_playing(&gSfxPlayer, o->chr)))
       {
-        ((void (*)(f32 *, s32)) ai_play_sfx)(*o, 1);
+        ((void (*)(f32 *, s32)) ai_play_sfx)(o->chr, 1);
       }
-      *(f32 *)(HD + 0x2C) = HEF(0x74, f32);
-      HEF(0xB4, f32) = 2.6f;
+      o->params->ai30.groundY = o->chr->mtx[3][1];
+      o->chr->vel.y = 2.6f;
       HAIS(o, 1);
       return 1;
     }
-      if ((type == 0x14) && (HO(0xAA, u16) != 0x13))
+      if ((type == 0x14) && (o->state != 0x13))
     {
       HAIS(o, 0x13);
-      HO(0xB6, s16) = 0;
+      o->unkB6 = 0;
       goto one;
     }
       goto zero;
@@ -1709,10 +1703,10 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       if (type == 10)
     {
       q = HB(idx);
-      if (((HEF(0x60, f32) * q.x) + (HEF(0x68, f32) * q.z)) < (-0.4f))
+      if (((o->chr->mtx[2][0] * q.x) + (o->chr->mtx[2][2] * q.z)) < (-0.4f))
       {
-        HEF(0x128, u16) = 0;
-        obj_spawn(0x08C904AC, 3, (f32 *) (((u8 *) (*o)) + 0x70), 10.0f, 0, 0);
+        o->chr->health = 0;
+        obj_spawn(0x08C904AC, 3, o->chr->mtx[3], 10.0f, 0, 0);
         return 1;
       }
       gCurLevel->objPool->objs[idx].vel[0] = -gCurLevel->objPool->objs[idx].vel[0];
@@ -1736,7 +1730,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       {
         goto zero;
       }
-      c = ++(*(u16 *)(HD + 0x30));
+      c = ++o->params->ai26.hitCount;
       if (type == 0xB)
       {
         if (c <= 0)
@@ -1749,26 +1743,26 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       {
         return 1;
       }
-      if (HO(0xAA, u16) != 8)
+      if (o->state != 8)
       {
         HAIS(o, 8);
       }
-      HO(0xB6, s16) = 0;
-      *(u16 *)(HD + 0x30) = 0;
+      o->unkB6 = 0;
+      o->params->ai26.hitCount = 0;
       goto one;
     }
-      if (HO(0xAA, u16) == 8)
+      if (o->state == 8)
     {
       enemy_apply_damage(o, -300, 7);
-      t = *(s16 *)(HD + 0x20);
+      t = o->params->ai26.dropSwitch;
       if (t != (-1))
       {
-        p = HEF(0x70, Vec3f);
+        p = *(Vec3f *)o->chr->mtx[3];
         p.y += 4.0f;
         ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
       }
-      sfx_stop_owner(&gSfxPlayer, *o);
-      HO(0xAA, u16) = 6;
+      sfx_stop_owner(&gSfxPlayer, o->chr);
+      o->state = 6;
       goto one;
     }
       return 1;
@@ -1777,15 +1771,15 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x31:
       if (type == 0xF)
     {
-      f32 **x = *((f32 ***) (HD + 0xC));
+      Enemy *x = o->params->ai07.leader;
       if (x == 0)
       {
         return 1;
       }
-      if ((*((u16 *) (((u8 *) x) + 0xAA))) == 8)
+      if (x->state == 8)
       {
         HAIS(x, 0);
-        *((s16 *) (((u8 *) x) + 0xAE)) = 0x14;
+        x->unkAE = 0x14;
         goto one;
       }
       return 1;
@@ -1795,17 +1789,17 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x4F:
       if (type == 0xF)
     {
-      if (HEF(0x13A, u16) == 0xB)
+      if (o->chr->anim == 0xB)
       {
         goto zero;
       }
-      if (HO(0xAA, u16) == 8)
+      if (o->state == 8)
       {
         HAIS(o, 0);
-        HO(0xAE, u16) = 0x14;
+        o->unkAE = 0x14;
         goto one;
       }
-      if (HO(0xAE, u16) == 0)
+      if (o->unkAE == 0)
       {
         HAIS(o, 6);
         return 1;
@@ -1819,25 +1813,25 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x6A:
     {
       u16 h;
-      h = HEF(0x128, u16);
+      h = o->chr->health;
       if (h != 0)
       {
         if (h < 0xB)
         {
           f32 sc;
-          p = HEF(0x70, Vec3f);
+          p = *(Vec3f *)o->chr->mtx[3];
           obj_spawn(0x08C904AC, 2, &p.x, 5.0f, 0, 0);
           sc = 2.0f;
-          if (HO(0x9A, u16) == 0x6A)
+          if (o->charType == 0x6A)
           {
             sc = 1.0f;
           }
           obj_spawn_debris(0, 4, 0x28, 0x06450805, p.x, p.y + 8.0f, p.z, sc);
-          HEF(0x128, u16) = 0;
+          o->chr->health = 0;
         }
         else
         {
-          HEF(0x128, u16) = h - 10;
+          o->chr->health = h - 10;
         }
       }
       return 1;
@@ -1849,7 +1843,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       if (idx != 2)
       {
         HAIS(o, 4);
-        HEF(0x13C, u16) = 0;
+        o->chr->frame = 0;
         goto one;
       }
       HAIS(o, 10);
@@ -1858,7 +1852,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       goto zero;
 
     case 0x43:
-      if (HO(0xAE, u16) < 0x33)
+      if (o->unkAE < 0x33)
     {
       s32 i;
       if (type == 5)
@@ -1870,9 +1864,9 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       {
         f32 f;
         i++;
-        p.x = HEF(0x70, f32) + (rand_signed_float() * 5.0f);
-        p.y = HEF(0x74, f32) + 6.0f;
-        p.z = HEF(0x78, f32) + (rand_signed_float() * 5.0f);
+        p.x = o->chr->mtx[3][0] + (rand_signed_float() * 5.0f);
+        p.y = o->chr->mtx[3][1] + 6.0f;
+        p.z = o->chr->mtx[3][2] + (rand_signed_float() * 5.0f);
         f = rand_signed_float() * 0.8f;
         q.y = 0.8f;
         q.x = f;
@@ -1890,10 +1884,10 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       s32 s;
     {
       u16 aa;
-      aa = HO(0xAA, u16);
+      aa = o->state;
       if ((aa != 10) & (aa != 6))
     {
-      if ((*(s32 *)(HD + 0x24)) == 0)
+      if (o->params->flyer.deathFrame == 0)
       {
         s = 10;
         if (type == 0)
@@ -1904,30 +1898,30 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         {
           s = 50;
         }
-        if (s < HEF(0x128, u16))
+        if (s < o->chr->health)
         {
-          obj_set_tint(*o, 0xFF, 0, 0);
-          HEF(0x128, u16) -= s;
+          obj_set_tint(o->chr, 0xFF, 0, 0);
+          o->chr->health -= s;
         }
         else
         {
-          HEF(0x128, u16) = 0;
+          o->chr->health = 0;
         }
-        if (HEF(0x128, u16) == 0)
+        if (o->chr->health == 0)
         {
-          if (HO(0xAA, u16) != 6)
+          if (o->state != 6)
           {
             s32 f;
             f32 *e;
             HAIS(o, 6);
-            p.x = HEF(0x70, f32);
-            p.y = HEF(0x74, f32) + 5.0f;
-            p.z = HEF(0x78, f32);
+            p.x = o->chr->mtx[3][0];
+            p.y = o->chr->mtx[3][1] + 5.0f;
+            p.z = o->chr->mtx[3][2];
             obj_spawn(0x08C904AC, 1, &p.x, 35.0f, 0, 0);
             obj_spawn_debris(0, 6, 0x28, 0x08650805, p.x, p.y, p.z, 1.0f);
             obj_spawn_debris(0, 6, 0x28, 0x06450805, p.x, p.y + 8.0f, p.z, 1.0f);
             f = 1;
-            e = *o;
+            e = (void *)o->chr;
             switch (*((u16 *) ((*((u8 **) (((u8 *) e) + 0xD8))) + 0x110E)))
             {
               case 0x1B:
@@ -1975,8 +1969,8 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
             }
 
           }
-          HEF(0x128, s16) = 10;
-          *(s32 *)(HD + 0x24) = gCurLevel->frameCount + 0xFA;
+          o->chr->health = 10;
+          o->params->flyer.deathFrame = gCurLevel->frameCount + 0xFA;
           goto one;
         }
         return 1;
@@ -1990,7 +1984,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     {
       u16 aa;
     {
-      aa = HO(0xAA, u16);
+      aa = o->state;
       dmg = -1;
       if ((type == 0xE) | (type == 7))
       {
@@ -2001,29 +1995,29 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         u16 h;
         if (rand_byte() & 1)
         {
-          ai_play_sfx_once(*o, 1);
+          ai_play_sfx_once(o->chr, 1);
         }
         else
         {
-          ai_play_sfx_once(*o, 5);
+          ai_play_sfx_once(o->chr, 5);
         }
         enemy_spawn_hit_debris(o, type);
-        h = HEF(0x128, u16);
+        h = o->chr->health;
         if (((u16) (-dmg)) < h)
         {
-          HEF(0x128, u16) = h + dmg;
+          o->chr->health = h + dmg;
         }
         else
         {
-          HEF(0x128, u16) = 0;
+          o->chr->health = 0;
         }
-        if (HEF(0x128, u16) == 0)
+        if (o->chr->health == 0)
         {
-          s32 t = *(u16 *)(HD + 0x20);
+          s32 t = *(u16 *)&o->params->flyer.dropSwitch;
           if ((s16)t != (-1))
           {
             s32 id;
-            p = HEF(0x70, Vec3f);
+            p = *(Vec3f *)o->chr->mtx[3];
             p.y += 4.0f;
             switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->triggers.actions + ((s16)t * 4)))) + 8))))
             {
@@ -2054,8 +2048,8 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
 
           }
           HAIS(o, 6);
-          HEF(0x128, u16) = 10;
-          *(s32 *)(HD + 0x24) = gCurLevel->frameCount;
+          o->chr->health = 10;
+          o->params->flyer.deathFrame = gCurLevel->frameCount;
           goto one;
         }
         return 1;
@@ -2074,10 +2068,10 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       goto zero;
 
     case 0x49:
-      if (HEF(0x128, u16) != 0)
+      if (o->chr->health != 0)
     {
       enemy_apply_damage(o, dmg, type);
-      if (HEF(0x128, u16) == 0)
+      if (o->chr->health == 0)
       {
         enemy_spawn_explosion(o);
         HAIS(o, 6);
@@ -2088,18 +2082,18 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       return 1;
 
     case 0x1B:
-      if (HEF(0x128, u16) != 0)
+      if (o->chr->health != 0)
     {
-      if ((HO(0xAA, u16) == 4) || ((HEF(0x13A, u16) == 0xB) && (((u32) (HEF(0x13C, u16) - 3)) < 10)))
+      if ((o->state == 4) || ((o->chr->anim == 0xB) && (((u32) (o->chr->frame - 3)) < 10)))
       {
         if (type == 0xE)
         {
           dmg = -0x43;
         }
         enemy_apply_damage(o, dmg, type);
-        if (HEF(0x128, u16) != 0)
+        if (o->chr->health != 0)
         {
-          ai_play_sfx_once(*o, 1);
+          ai_play_sfx_once(o->chr, 1);
           return 1;
         }
         sfx_play_varied(0x8261, 0, 3, 0);
@@ -2115,21 +2109,21 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       dmg = -100;
     }
       enemy_apply_damage(o, dmg, type);
-      if (HEF(0x128, u16) == 0)
+      if (o->chr->health == 0)
     {
-      sfx_stop_owner_all(&gSfxPlayer, *o);
+      sfx_stop_owner_all(&gSfxPlayer, o->chr);
       return 1;
     }
-      ai_play_sfx_once(*o, 1);
+      ai_play_sfx_once(o->chr, 1);
       return 1;
 
     case 0x18:
       if (type == 7)
     {
-      q.x = HEF(0x70, f32) - gPlayer->mtx[3][0];
+      q.x = o->chr->mtx[3][0] - gPlayer->mtx[3][0];
       q.y = 0.0f;
-      q.z = HEF(0x78, f32) - gPlayer->mtx[3][2];
-      if (((HEF(0x60, f32) * q.x) + (HEF(0x68, f32) * q.z)) < (-0.8f))
+      q.z = o->chr->mtx[3][2] - gPlayer->mtx[3][2];
+      if (((o->chr->mtx[2][0] * q.x) + (o->chr->mtx[2][2] * q.z)) < (-0.8f))
       {
         HAIS(o, 6);
         return 1;
@@ -2145,12 +2139,12 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       s16 s;
     {
       u16 aa;
-      aa = HO(0xAA, u16);
+      aa = o->state;
       if ((aa != 10) & (aa != 6))
     {
       u16 h;
       s = 10;
-      ai_play_sfx_once(*o, 1);
+      ai_play_sfx_once(o->chr, 1);
       enemy_spawn_hit_debris(o, type);
       if (type == 10)
       {
@@ -2161,22 +2155,22 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       {
         s = 0x43;
       }
-      h = HEF(0x128, u16);
+      h = o->chr->health;
       if (s < h)
       {
-        HEF(0x128, u16) = h - s;
+        o->chr->health = h - s;
         goto one;
       }
-      aa = HO(0xAA, u16);
+      aa = o->state;
       if ((aa != 6) & (aa != 0x13))
       {
-        HO(0x98, s8) = 0;
+        o->deathTimer = 0;
         HAIS(o, 6);
-        *(s32 *)(HD + 0x24) = gCurLevel->frameCount;
-        t = *(s16 *)(HD + 0x20);
+        o->params->flyer.deathFrame = gCurLevel->frameCount;
+        t = o->params->flyer.dropSwitch;
         if (t != (-1))
         {
-          p = HEF(0x70, Vec3f);
+          p = *(Vec3f *)o->chr->mtx[3];
           p.y += 4.0f;
           ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
           return 1;
@@ -2200,10 +2194,10 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x3:
     {
       u16 aa;
-      aa = HO(0xAA, u16);
+      aa = o->state;
       if ((aa != 10) & (aa != 6))
     {
-      if ((*(s32 *)(HD + 0x24)) == 0)
+      if (o->params->flyer.deathFrame == 0)
       {
         s16 d = -dmg;
         if (type == 4)
@@ -2216,25 +2210,25 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         {
           d = 0x43;
         }
-        if (d < HEF(0x128, u16))
+        if (d < o->chr->health)
         {
-          ai_play_sfx_once(*o, 1);
+          ai_play_sfx_once(o->chr, 1);
           enemy_spawn_hit_debris(o, type);
-          HEF(0x128, u16) -= d;
+          o->chr->health -= d;
         }
         else
         {
-          HEF(0x128, u16) = 0;
+          o->chr->health = 0;
         }
-        if (HEF(0x128, u16) == 0)
+        if (o->chr->health == 0)
         {
-          if (HO(0xAA, u16) != 6)
+          if (o->state != 6)
           {
-            ai_play_sfx_once(*o, 2);
+            ai_play_sfx_once(o->chr, 2);
             HAIS(o, 6);
           }
-          HEF(0x128, s16) = 100;
-          *(s32 *)(HD + 0x24) = gCurLevel->frameCount + 0xFA;
+          o->chr->health = 100;
+          o->params->flyer.deathFrame = gCurLevel->frameCount + 0xFA;
           goto one;
         }
         return 1;
@@ -2246,23 +2240,23 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x7:
     {
       u16 aa;
-      aa = HO(0xAA, u16);
+      aa = o->state;
       if ((aa != 10) & (aa != 6))
     {
       if (type == 4)
       {
-        p = HEF(0x70, Vec3f);
-        sfx_play_3d(&gSfxPlayer, 0x13D, 0x64, 0x64, &gCameraMatrix, &p.x, *o, 2);
-        ai_spawn_drop(HD);
+        p = *(Vec3f *)o->chr->mtx[3];
+        sfx_play_3d(&gSfxPlayer, 0x13D, 0x64, 0x64, &gCameraMatrix, &p.x, o->chr, 2);
+        enemy_fire_defeat_switch(o->params);
         HAIS(o, 6);
-        *(s32 *)(HD + 0x24) = gCurLevel->frameCount;
+        o->params->flyer.deathFrame = gCurLevel->frameCount;
         return 1;
       }
       if ((type == 0xC) | (type == 0xF))
       {
         u8 *dd;
         HAIS(o, 10);
-        dd = HD;
+        dd = o->params;
         *((u16 *) (dd + 0x1C)) = *((u16 *) (dd + 0x14));
         return 0;
       }
@@ -2271,48 +2265,48 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     }
 
     case 0x1A:
-      if ((type == 7) && (HEF(0x13A, u16) == 5))
+      if ((type == 7) && (o->chr->anim == 5))
     {
       enemy_apply_damage(o, -1000, 7);
       return 1;
     }
-      char_anim_play(5, *o);
+      char_anim_play(5, o->chr);
       HAIS(o, 8);
       return 1;
 
     case 0x6:
     {
       s32 d = dmg;
-      if (HEF(0x128, u16) < (-d))
+      if (o->chr->health < (-d))
     {
-      if (HO(0xAA, u16) != 6)
+      if (o->state != 6)
       {
-        ai_play_sfx_once(*o, 1);
+        ai_play_sfx_once(o->chr, 1);
         HAIS(o, 6);
         return 1;
       }
       return 1;
     }
-      ai_play_sfx_once(*o, 1);
+      ai_play_sfx_once(o->chr, 1);
       enemy_apply_damage(o, d, type);
       return 1;
     }
 
     case 0x5A:
-      if ((*(u8 *)(HD + 0x11)) != 2)
+      if (o->params->ai27.variant != 2)
     {
       if (type == 0xE)
       {
         dmg = -0x43;
       }
-      if ((((s16) HEF(0x128, u16)) + dmg) <= 0)
+      if ((((s16) o->chr->health) + dmg) <= 0)
       {
-        if (HO(0xAA, u16) != 6)
+        if (o->state != 6)
         {
           HAIS(o, 6);
-          p.x = HEF(0x70, f32);
-          p.y = HEF(0x74, f32);
-          p.z = HEF(0x78, f32);
+          p.x = o->chr->mtx[3][0];
+          p.y = o->chr->mtx[3][1];
+          p.z = o->chr->mtx[3][2];
           obj_spawn(0x08C904AC, 1, &p.x, 35.0f, 0, 0);
           return 1;
         }
@@ -2333,7 +2327,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
   return 1;
 }
 
-void obj_frame_reset(Enemy *o) {
+void enemy_resolve_params(Enemy *o) {
     switch (o->charType) {
         case 87:
             o->chr->radius = 10.0f;
@@ -4366,7 +4360,7 @@ void enemy_ai_09(Enemy *o, Enemy09Params *d) {
         o->unkB2 = ((s32 (*)(void *, s32, s32))obj_bone_get_index)(e, 0, 2);
         break;
     case 0:
-        if (!(u8)((s32 (*)(void *))obj_anim_check_state)(o)) {
+        if (!(u8)((s32 (*)(void *))enemy_can_be_hit)(o)) {
             return;
         }
         char_anim_play(2, e);
@@ -4590,7 +4584,7 @@ void enemy_ai_03(Enemy *o, Enemy03Params *d) {
                 }
                 if (e->frame == 0x1E) {
                     e->frame = 0x1D;
-                    ((void (*)(void *))ai_spawn_drop)(e->enemy->params);
+                    ((void (*)(void *))enemy_fire_defeat_switch)(e->enemy->params);
                     if (e->alpha >= 11) {
                         e->alpha -= 8;
                     } else {
@@ -4819,7 +4813,7 @@ void enemy_ai_21(u8 **o, EnemyFlyerParams *d) {
                 (*o)[0x12A] = 1;
                 { s32 ba = *(s32 *)&e->animSet; s32 ai = e->anim; ba = ba + ai * 0x124; e->frame = *(u16 *)(ba + 4) - 1; }
                 enemy_update_death(o);
-                obj_take_damage(*o);
+                enemy_handle_defeat(*o);
                 (*(u16 *)((u8 *)o + 0xB6)) = 0;
             }
             break;
@@ -5243,7 +5237,7 @@ void enemy_ai_02(Enemy *o, Enemy02Params *d) {
             EA02_MUL8(o->levelObj->mtx[3][1]);
             EA02_MUL8(o->levelObj->mtx[3][2]);
         }
-        obj_hit_flash((f32 **)o, o->chr->mtx[3][0], o->chr->mtx[3][2], (f32 **)(&gCurLevel->collisionCellSize),
+        enemy_update_grid_links((f32 **)o, o->chr->mtx[3][0], o->chr->mtx[3][2], (f32 **)(&gCurLevel->collisionCellSize),
                       gCurLevel);
     }
     old = e->facing;
@@ -6132,7 +6126,7 @@ void enemy_ai_14(Enemy *o, Enemy14Params *d) {
         return;
     case 6:
         if (e->anim != 6) {
-            ai_spawn_drop(e->enemy->params);
+            enemy_fire_defeat_switch(e->enemy->params);
             char_anim_play(6, e);
             ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
             return;
@@ -6286,7 +6280,7 @@ void enemy_attach_to_bone(Enemy *e) {
     o->mtx[3][2] = pos[2] + off[2];
 }
 
-void obj_take_damage();
+void enemy_handle_defeat();
 void enemy_apply_damage(Enemy *e, s16 dmg, s16 type) {
     Character *o = (u8 *)e->chr;
     u16 hp = o->health;
@@ -6337,12 +6331,12 @@ void enemy_apply_damage(Enemy *e, s16 dmg, s16 type) {
             break;
         case 5:
             enemy_spawn_explosion(e);
-            ((void (*)(void *))obj_take_damage)(e->chr);
+            ((void (*)(void *))enemy_handle_defeat)(e->chr);
             obj_spawn_gibs(e, 2);
             break;
         case 6:
             enemy_spawn_explosion(e);
-            ((void (*)(void *))obj_take_damage)(e->chr);
+            ((void (*)(void *))enemy_handle_defeat)(e->chr);
             obj_spawn_gibs(e, 4);
             break;
     }
@@ -6518,7 +6512,7 @@ void enemy_update_death(Enemy *e) {
             e->deathKind = 0;
             e->deathTimer = 0;
             e->chr->dying = 0;
-            ((void (*)(void *))obj_take_damage)(e->chr);
+            ((void (*)(void *))enemy_handle_defeat)(e->chr);
         }
     }
     if (e->deathTimer > 0x14) {
@@ -6535,7 +6529,7 @@ void enemy_update_death(Enemy *e) {
                 e->deathKind = 0;
                 e->deathTimer = 0;
                 e->chr->dying = 0;
-                ((void (*)(void *))obj_take_damage)(e->chr);
+                ((void (*)(void *))enemy_handle_defeat)(e->chr);
             }
         }
     }
@@ -6546,7 +6540,7 @@ void enemy_update_death(Enemy *e) {
 
 typedef struct { f32 m[16]; } NtuM;
 #define NTU_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
-void npc_talk_update(LevelState *l) {
+void enemy_respawn_update(LevelState *l) {
     s32 i;
 
     for (i = 0; i < l->respawnCount; i++) {
@@ -6583,7 +6577,7 @@ void npc_talk_update(LevelState *l) {
                     NTU_MUL8(o->levelObj->mtx[3][1]);
                     NTU_MUL8(o->levelObj->mtx[3][2]);
                 }
-                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, o->chr->mtx[3][0], o->chr->mtx[3][2], &l->collisionCellSize, l);
+                ((void (*)(void *, f32, f32, void *, void *))enemy_update_grid_links)(o, o->chr->mtx[3][0], o->chr->mtx[3][2], &l->collisionCellSize, l);
             }
             l->respawns[i] = l->respawns[l->respawnCount - 1];
             i--;
@@ -6771,7 +6765,7 @@ u8 flyer_ai_update(Enemy *o, s32 id, EnemyFlyerParams *data, s32 frame, u8 a4, u
         break;
     case 6:
         if (o->charType != 0x1F || o->params->flyer.respawns == 0) {
-            ((void (*)(void *))ai_spawn_drop)(e->enemy->params);
+            ((void (*)(void *))enemy_fire_defeat_switch)(e->enemy->params);
         }
         char_anim_play(6, (f32 *)e);
         ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
