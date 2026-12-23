@@ -2526,11 +2526,11 @@ u8 obj_get_tri_height(LevelObj *o, f32 x, f32 z, f32 *out, f32 *h)
   dx = x - o->mtx[3][0];
   dz = z - o->mtx[3][2];
   x = (dx * o->mtx[0][0]) + (dz * o->mtx[0][2]);
-  i = ((*((u16 *) (o->model + 2))) & 0x7FFF) - 1;
+  i = ((o->model->numTris) & 0x7FFF) - 1;
   z = (dx * o->mtx[2][0]) + (dz * o->mtx[2][2]);
   if (i >= 0) { zf = 0.0f; asm("":"=f"(zf):"0"(zf)); pn = &n; found = 0; one = 1; do {
-    { u8 *q = o->model; s32 j = i << 2; u8 *t = *(u8 **)(q + 0x14); w = *(u32 *)(t + j); }
-    vt = *((u8 **) (o->model + 0xC));
+    { s32 j = i << 2; w = *(u32 *)((u8 *)o->model->tris + j); }
+    vt = ((u8 *)o->model->verts);
     v0 = (s16 *) (vt + ((w >> 22) * 0x10));
     q0.x = x - v0[0];
     q0.z = z - v0[2];
@@ -2751,8 +2751,8 @@ void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player) {
                                     k2 = 1.0f / (f32)__builtin_fsqrt(nr[0] * nr[0] + nr[1] * nr[1]);
                                     nr[0] *= k2;
                                     nr[1] *= k2;
-                                    for (s2 = 0; (s2 < *(s32 *)(axis * 0x14 + *(s32 *)(e->model + 0x18))) & !found; s2++) {
-                                        u8 *tb = axis * 0x14 + *(s32 *)(e->model + 0x18);
+                                    for (s2 = 0; (s2 < *(s32 *)(axis * 0x14 + ((s32)e->model->outlines))) & !found; s2++) {
+                                        u8 *tb = axis * 0x14 + ((s32)e->model->outlines);
                                         u8 *ed = (u8 *)((s2 * 8) + *(s32 *)(tb + 0x10));
                                         s32 vv = (s32)*(s16 **)(tb + 0xC);
                                         s16 *va = (s16 *)(vv + *(u16 *)(ed + 4) * 4); s16 ax = va[0];
@@ -2804,7 +2804,7 @@ void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player) {
                                                         found = 1;
                                                     }
                                                     cur.axis = axis;
-                                                    *(OcwS2 *)&cur.edgeX = *(OcwS2 *)((s2 * 8) + *(s32 *)(axis * 0x14 + *(s32 *)(e->model + 0x18) + 0x10));
+                                                    *(OcwS2 *)&cur.edgeX = *(OcwS2 *)((s2 * 8) + *(s32 *)(axis * 0x14 + ((s32)e->model->outlines) + 0x10));
                                                     cur.ground = e;
                                                 }
                                             }
@@ -3235,18 +3235,6 @@ asm(""::"f"(sx),"f"(sx),"f"(sx),"f"(sx));asm(""::"f"(sy),"f"(sy),"f"(sy));
     }
 }
 
-typedef struct {
-    s16 x, y, z, w;
-    u8 pad[8];
-} OsrVtx;
-typedef struct {
-    u8 p0[2];
-    u16 count;
-    u8 p4[8];
-    OsrVtx *verts;
-    u8 p10[4];
-    u32 *tris;
-} OsrMesh;
 #define OSR_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
@@ -3254,7 +3242,7 @@ typedef struct {
     }
 typedef struct { f32 f; } OsrF;
 void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
-    OsrVtx vt;
+    ModelVtx vt;
     Vec3f a;
     Vec3f b;
     Vec3f c;
@@ -3263,14 +3251,14 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
     s32 t;
     s32 i;
 
-    if (((OsrMesh *)o->model)->count < n) {
-        n = ((OsrMesh *)o->model)->count;
+    if (o->model->numTris < n) {
+        n = o->model->numTris;
     }
     for (i = 0; i < n; i++) {
-        t = (((s32 (*)(void))rand)() & 0x7FFF) % (((OsrMesh *)o->model)->count & 0x7FFF);
+        t = (((s32 (*)(void))rand)() & 0x7FFF) % (o->model->numTris & 0x7FFF);
         e = (SpawnedObj *)((u8 *(*)(u32, s32, f32 *, f32, void *, u16))obj_spawn)(0x0CCC0004, 20, NULL, 1.0f, NULL, 0);
         *(s16 *)&e->age = 10;
-        vt = ((OsrMesh *)o->model)->verts[((OsrMesh *)o->model)->tris[t] >> 22];
+        vt = o->model->verts[o->model->tris[t] >> 22];
         a.x = vt.x;
         a.y = vt.y;
         a.z = vt.z;
@@ -3278,7 +3266,7 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
         OSR_DIV8(a.x);
         OSR_DIV8(a.y);
         OSR_DIV8(a.z);
-        vt = ((OsrMesh *)o->model)->verts[(((OsrMesh *)o->model)->tris[t] >> 12) & 0x3FF];
+        vt = o->model->verts[(o->model->tris[t] >> 12) & 0x3FF];
         b.x = vt.x;
         b.y = vt.y;
         b.z = vt.z;
@@ -3286,7 +3274,7 @@ void obj_spawn_vertex_sparkles(LevelObj *o, u16 n) {
         OSR_DIV8(b.x);
         OSR_DIV8(b.y);
         OSR_DIV8(b.z);
-        vt = ((OsrMesh *)o->model)->verts[(((OsrMesh *)o->model)->tris[t] >> 2) & 0x3FF];
+        vt = o->model->verts[(o->model->tris[t] >> 2) & 0x3FF];
         c.x = vt.x;
         c.y = vt.y;
         c.z = vt.z;

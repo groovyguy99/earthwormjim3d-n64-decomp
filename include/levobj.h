@@ -4,6 +4,7 @@
 #include "vec3f.h"
 
 #include "levobj_script.h"
+#include "model.h"
 #include "mover.h"
 
 typedef struct LevelGridLink {
@@ -48,11 +49,11 @@ typedef struct {
 typedef struct LevelObj {
     /* 0x000 */ u8 *drawData;
     /* 0x004 */ void *drawMtx;
-    /* 0x008 */ u8 *model;
+    /* 0x008 */ Model *model;
     /* 0x00C */ LevelObjProps *props;
     /* 0x010 */ LevelMover *mover;
     /* 0x014 */ TouchTrigger *touchTrigger;
-    /* 0x018 */ u8 *vtx;  /* own copy of the vertices */
+    /* 0x018 */ ModelVtx *vtx;  /* own copy of the vertices */
     /* 0x01C */ LevelObjScript *script;
     /* 0x020 */ f32 scale;
     /* 0x024 */ f32 unk24;

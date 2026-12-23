@@ -1878,10 +1878,6 @@ typedef struct {
     f32 n[3];
 } CtsK;
 typedef struct {
-    s16 x, y, z;
-    u8 p6[0xA];
-} CtsV;
-typedef struct {
     s16 a, b;
 } CtsP;
 typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; CtsC *cells; } CtsG;
@@ -1927,8 +1923,8 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   u8 *m;
   register u32 w asm("$3");
   register u8 *vb asm("$7");
-  CtsV *v0;
-  CtsV *v1;
+  ModelVtx *v0;
+  ModelVtx *v1;
   bh = -10000.0f; zf = 0.0f;
   if (x != zf)
   {
@@ -1995,15 +1991,15 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
     {
       m = e->model;
       w = *(u32 *) (m + 0x14); w = w + cts_cache[i].tri * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
-      v0 = (CtsV *) (vb + ((w >> 22) * 0x10));
-      v1 = (CtsV *) (vb + ((w >> 8) & 0x3FF0));  
+      v0 = (ModelVtx *) (vb + ((w >> 22) * 0x10));
+      v1 = (ModelVtx *) (vb + ((w >> 8) & 0x3FF0));  
       w = w << 2; w = w & 0x3FF0; vb = vb + w; asm("":"=r"(vb):"0"(vb));
       d0.a = x - v0->x;
       d0.b = z - v0->z;
       d1.a = x - v1->x;
       d1.b = z - v1->z;
-      d2.a = x - ((CtsV *) vb)->x;
-      d2.b = z - ((CtsV *) vb)->z;
+      d2.a = x - ((ModelVtx *) vb)->x;
+      d2.b = z - ((ModelVtx *) vb)->z;
       if (((((f32) ((d0.a * d1.b) - (d0.b * d1.a))) <= 0.0f) && (((f32) ((d1.a * d2.b) - (d1.b * d2.a))) <= 0.0f)) && (((f32) ((d2.a * d0.b) - (d2.b * d0.a))) <= 0.0f))
       {
         pt[0] = v0->x;
@@ -2032,15 +2028,15 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
   {
     m = e->model;
     w = *(u32 *) (m + 0x14); w = w + t * 4; w = *(u32 *) w; vb = *((u8 **) (m + 0xC));
-    v0 = (CtsV *) (vb + ((w >> 22) * 0x10));
-    v1 = (CtsV *) (vb + ((w >> 8) & 0x3FF0));  
+    v0 = (ModelVtx *) (vb + ((w >> 22) * 0x10));
+    v1 = (ModelVtx *) (vb + ((w >> 8) & 0x3FF0));  
     w = w << 2; w = w & 0x3FF0; vb = vb + w; asm("":"=r"(vb):"0"(vb));
     d0.a = x - v0->x;
     d0.b = z - v0->z;
     d1.a = x - v1->x;
     d1.b = z - v1->z;
-    d2.a = x - ((CtsV *) vb)->x;
-    d2.b = z - ((CtsV *) vb)->z;
+    d2.a = x - ((ModelVtx *) vb)->x;
+    d2.b = z - ((ModelVtx *) vb)->z;
     if (((((f32) ((d0.a * d1.b) - (d0.b * d1.a))) <= 0.0f) && (((f32) ((d1.a * d2.b) - (d1.b * d2.a))) <= 0.0f)) && (((f32) ((d2.a * d0.b) - (d2.b * d0.a))) <= 0.0f))
     {
       e1[0] = v1->x - v0->x;
@@ -2064,9 +2060,9 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
         *((u16 *) (&e1[2])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
       }
       ;
-      e2[0] = ((CtsV *) vb)->x - v0->x;
-      e2[1] = ((CtsV *) vb)->y - v0->y;
-      e2[2] = ((CtsV *) vb)->z - v0->z;
+      e2[0] = ((ModelVtx *) vb)->x - v0->x;
+      e2[1] = ((ModelVtx *) vb)->y - v0->y;
+      e2[2] = ((ModelVtx *) vb)->z - v0->z;
       if (e2[0] != 0.0f)
       {
         u16 t_ = *((u16 *) (&e2[0]));
@@ -2248,16 +2244,6 @@ typedef struct {
     CadC *cells;
 } CrcG;
 extern CrcG crc_g __asm__("gCollisionCellSize");
-typedef struct {
-    S2 n;
-    u16 v0;
-    u16 v1;
-} CrcE;
-typedef struct {
-    s32 cnt;
-    u8 p4[0xC];
-    CrcE *e;
-} CrcL;
 u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
     s32 ids[4];
     s16 p0[3];
@@ -2271,7 +2257,7 @@ u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
     s32 n, i, j;
     CadN *l;
     LevelObj *e;
-    CrcL *el;
+    ModelOutline *el;
     s32 verts;
     f32 dx, dz, ex, ez;
     f32 t0, t1;
@@ -2336,25 +2322,25 @@ none:
     }
     for (i = 0; i < n; i++) {
         e = (LevelObj *)((u8 *)gCollisionObjs + ids[i] * 0xD0);
-        el = *(CrcL **)(e->model + 0x1C);
-        verts = *(s32 *)(e->model + 0xC);
+        el = e->model->wallOutline;
+        verts = ((s32)e->model->verts);
         if (gCollisionReverse != 0) {
             j = 0;
         } else {
-            j = el->cnt - 1;
+            j = el->count - 1;
         }
-        while (gCollisionReverse != 0 ? j < el->cnt : j >= 0) {
+        while (gCollisionReverse != 0 ? j < el->count : j >= 0) {
             {
             register s32 eo asm("$16");
             eo = j * 8;
-            mtxf_mul_vec3s(p0, e->mtx, verts + ((CrcE *)(eo + (s32)el->e))->v0 * 0x10);
+            mtxf_mul_vec3s(p0, e->mtx, verts + ((ModelEdge *)(eo + (s32)el->edges))->v0 * 0x10);
             dx = p0[0] - p[0];
             dz = p0[2] - p[2];
             {
                 s32 *c = e->drawMtx;
                 S2 *in;
                 s32 t;
-                eo = eo + (s32)el->e; in = (S2 *)eo;
+                eo = eo + (s32)el->edges; in = (S2 *)eo;
                 t = (s32)(c[0] & 0xFFFF0000) >> 16;
                 if (t > 0) {
                     nv = *in;
@@ -2371,7 +2357,7 @@ none:
             }
             }
             if (__builtin_fabs(dx * nv.a + dz * nv.b) * 0.00390625 < r - 0.008f) {
-                mtxf_mul_vec3s(p1, e->mtx, verts + el->e[j].v1 * 0x10);
+                mtxf_mul_vec3s(p1, e->mtx, verts + el->edges[j].v1 * 0x10);
                 {
                 register s32 b0 asm("$3"); register s32 b2 asm("$4");
                 register f32 u asm("$f8"); register f32 w asm("$f6"); register f32 q asm("$f4"); register f32 h asm("$f0"); register f32 pz asm("$f2");
@@ -2445,28 +2431,11 @@ none:
     return ret;
 }
 
-typedef struct {
-    s16 nx;
-    s16 nz;
-    u16 v0;
-    u16 v1;
-} CttEdge;
-typedef struct {
-    s32 count;
-    s32 pad4;
-    s32 nverts;
-    s16 (*verts)[2];
-    CttEdge *edges;
-} CttShadow;
-typedef struct {
-    s16 x, y, z;
-    u8 pad[0xA];
-} CttVtx;
 #define CTT_M (*(u8 **)(obj + 8))
 s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 axis_)
 {
   LevelObj *obj = obj_;
-  CttShadow *s = s_;
+  ModelOutline *s = s_;
   f32 p0[4];
   f32 p1[4];
   f32 p2[4];
@@ -2479,10 +2448,10 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
   s32 az;
   s32 bx;
   s32 bz;
-  CttEdge *e;
+  ModelEdge *e;
   s16 *av;
   s16 *bv;
-  CttVtx *vt;
+  ModelVtx *vt;
   u32 *tri;
   nv = s->nverts; axis = *(volatile s32 *)&axis_;
   rr = r * r;
@@ -2516,18 +2485,18 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
   {
     return 1;
   }
-  if ((*((u16 *) (obj->model + 2))) & 0x8000)
+  if ((obj->model->numTris) & 0x8000)
   {
     switch (axis)
     {
       case 0:
-        if ((*((s16 *) (obj->model + 0x22))) < x)
+        if ((obj->model->minY) < x)
       {
-        if (x < (*((s16 *) (obj->model + 0x28))))
+        if (x < (obj->model->maxY))
         {
-          if ((*((s16 *) (obj->model + 0x24))) < z)
+          if ((obj->model->minZ) < z)
           {
-            if (z < (*((s16 *) (obj->model + 0x2A))))
+            if (z < (obj->model->maxZ))
             {
               return 1;
             }
@@ -2537,13 +2506,13 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
         return 0;
 
       case 1:
-        if ((*((s16 *) (obj->model + 0x20))) < x)
+        if ((obj->model->minX) < x)
       {
-        if (x < (*((s16 *) (obj->model + 0x26))))
+        if (x < (obj->model->maxX))
         {
-          if ((*((s16 *) (obj->model + 0x24))) < z)
+          if ((obj->model->minZ) < z)
           {
-            if (z < (*((s16 *) (obj->model + 0x2A))))
+            if (z < (obj->model->maxZ))
             {
               return 1;
             }
@@ -2553,13 +2522,13 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
         return 0;
 
       case 2:
-        if ((*((s16 *) (obj->model + 0x20))) < x)
+        if ((obj->model->minX) < x)
       {
-        if (x < (*((s16 *) (obj->model + 0x26))))
+        if (x < (obj->model->maxX))
         {
-          if ((*((s16 *) (obj->model + 0x22))) < z)
+          if ((obj->model->minY) < z)
           {
-            if (z < (*((s16 *) (obj->model + 0x28))))
+            if (z < (obj->model->maxY))
             {
               return 1;
             }
@@ -2571,10 +2540,10 @@ s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out
     }
 
   }
-  for (i = 0; (u32)i < ((*((u16 *) (obj->model + 2))) & 0x7FFF); i++)
+  for (i = 0; (u32)i < ((obj->model->numTris) & 0x7FFF); i++)
   {
-    tri = (*((u32 **) (obj->model + 0x14))) + i;
-    vt = *((CttVtx **) (obj->model + 0xC));
+    tri = obj->model->tris + i;
+    vt = obj->model->verts;
     switch (axis)
     {
       case 0:
@@ -3089,11 +3058,11 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                     tp = e->model;
                     axis = 3;
                     if (collision_circle_in_shape(e, *(u8 **)(tp + 0x18), lp[1], lp[2], rs, &axis, 0) & 0xFF) {
-                        tp = *(u8 **)(e->model + 0x18) + 0x14;
+                        tp = (u8 *)&e->model->outlines[1];
                         axis = 3;
                         if (collision_circle_in_shape(e, tp, lp[0], lp[2], rs, &axis, 1) &
                             0xFF) {
-                            tp = *(u8 **)(e->model + 0x18) + 0x28;
+                            tp = (u8 *)&e->model->outlines[2];
                             axis = 3;
                             if (collision_circle_in_shape(e, tp, lp[0], lp[1], rs, &axis,
                                                    2) &
@@ -3122,8 +3091,8 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
         }
         if (n2 != 0) for (i = 0; i < n2; i++) {
             e = (LevelObj *)((u8 *)gCollisionObjs + ids2[i] * 0xD0);
-            ed = *(u8 **)(e->model + 0x1C);
-            vt = *(s32 *)(e->model + 0xC);
+            ed = ((u8 *)e->model->wallOutline);
+            vt = ((s32)e->model->verts);
             if (gCollisionReverse != 0) {
                 k = 0;
             } else {
@@ -3443,21 +3412,21 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollisionList *out
             } else {
                 kp = &cl->e[slot].a[0];
             }
-            if (CGT_TRI(e, *(u8 **)(e->model + 0x18), v[1], v[2], rr, kp, 0)) {
+            if (CGT_TRI(e, (u8 *)e->model->outlines, v[1], v[2], rr, kp, 0)) {
                 if (cl == NULL) {
                     kp = &k;
                     k = 3;
                 } else {
                     kp = &cl->e[slot].a[1];
                 }
-                if (CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x14, v[0], v[2], rr, kp, 1)) {
+                if (CGT_TRI(e, (u8 *)&e->model->outlines[1], v[0], v[2], rr, kp, 1)) {
                     if (cl == NULL) {
                         kp = &k;
                         k = 3;
                     } else {
                         kp = &cl->e[slot].a[2];
                     }
-                    if (CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x28, v[0], v[1], rr, kp, 2)) {
+                    if (CGT_TRI(e, (u8 *)&e->model->outlines[2], v[0], v[1], rr, kp, 2)) {
                         u8 *x;
                         if ((e->mover != NULL) & (cl != NULL)) {
                             cl->e[slot].f = 1;
@@ -3483,18 +3452,18 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollisionList *out
                         }
                         mtx_mul_vec3(w, m, w);
                         if (e->flags & 4) {
-                            if (!CGT_TRI(e, *(u8 **)(e->model + 0x18), w[1], w[2], (k = 3, rr), &k, 0)) {
-                                CGT_EDGE(*(u8 **)(e->model + 0x18), &v[1], &v[2], w[1], w[2], rr, h, &fl, 0);
+                            if (!CGT_TRI(e, (u8 *)e->model->outlines, w[1], w[2], (k = 3, rr), &k, 0)) {
+                                CGT_EDGE((u8 *)e->model->outlines, &v[1], &v[2], w[1], w[2], rr, h, &fl, 0);
                                 nrm[0] = (e->mtx[1][0] * h[0] + e->mtx[2][0] * h[1]) * 0.00390625f;
                                 nrm[1] = (e->mtx[1][1] * h[0] + e->mtx[2][1] * h[1]) * 0.00390625f;
                                 nrm[2] = (e->mtx[1][2] * h[0] + e->mtx[2][2] * h[1]) * 0.00390625f;
-                            } else if (!CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x28, w[0], w[1], (k = 3, rr), &k, 2)) {
-                                CGT_EDGE(*(u8 **)(e->model + 0x18) + 0x28, &v[0], &v[1], w[0], w[1], rr, h, &fl, 1);
+                            } else if (!CGT_TRI(e, (u8 *)&e->model->outlines[2], w[0], w[1], (k = 3, rr), &k, 2)) {
+                                CGT_EDGE((u8 *)&e->model->outlines[2], &v[0], &v[1], w[0], w[1], rr, h, &fl, 1);
                                 nrm[0] = (e->mtx[0][0] * h[0] + e->mtx[1][0] * h[1]) * 0.00390625f;
                                 nrm[1] = (e->mtx[0][1] * h[0] + e->mtx[1][1] * h[1]) * 0.00390625f;
                                 nrm[2] = (e->mtx[0][2] * h[0] + e->mtx[1][2] * h[1]) * 0.00390625f;
-                            } else if (!CGT_TRI(e, *(u8 **)(e->model + 0x18) + 0x14, w[0], w[2], (k = 3, rr), &k, 1)) {
-                                CGT_EDGE(*(u8 **)(e->model + 0x18) + 0x14, &v[0], &v[2], w[0], w[2], rr, h, &fl, 0);
+                            } else if (!CGT_TRI(e, (u8 *)&e->model->outlines[1], w[0], w[2], (k = 3, rr), &k, 1)) {
+                                CGT_EDGE((u8 *)&e->model->outlines[1], &v[0], &v[2], w[0], w[2], rr, h, &fl, 0);
                                 nrm[0] = (e->mtx[0][0] * h[0] + e->mtx[2][0] * h[1]) * 0.00390625f;
                                 nrm[1] = (e->mtx[0][1] * h[0] + e->mtx[2][1] * h[1]) * 0.00390625f;
                                 nrm[2] = (e->mtx[0][2] * h[0] + e->mtx[2][2] * h[1]) * 0.00390625f;
@@ -3568,7 +3537,6 @@ typedef struct {
     }
 typedef struct CmsN { u16 id; u8 p2[2]; struct CmsN *next; } CmsN;
 typedef struct { CmsN *list; u8 p4[0x14]; } CmsC;
-typedef struct { u8 p0[0x18]; u8 *tris; } CmsM;
 static inline CmsC *cms_cell(CmsC *a, s32 i) { CmsC *b = &a[i]; return b; }
 s32 collision_circle_in_shape(void *, void *, f32, f32, f32, u8 *, s32);
 s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
@@ -3618,11 +3586,11 @@ s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
                 p[2] = z - o->mtx[3][2];
                 mtx_mul_vec3(p, (f32 *)m, p);
                 f = 3;
-                if ((u8)collision_circle_in_shape(o, ((CmsM *)o->model)->tris, p[1], p[2], 0.1f, &f, 0)) {
+                if ((u8)collision_circle_in_shape(o, o->model->outlines, p[1], p[2], 0.1f, &f, 0)) {
                     f = 3;
-                    if ((u8)collision_circle_in_shape(o, ((CmsM *)o->model)->tris + 0x14, p[0], p[2], 0.1f, &f, 1)) {
+                    if ((u8)collision_circle_in_shape(o, &o->model->outlines[1], p[0], p[2], 0.1f, &f, 1)) {
                         f = 3;
-                        if ((u8)collision_circle_in_shape(o, ((CmsM *)o->model)->tris + 0x28, p[0], p[1], 0.1f, &f, 2)) {
+                        if ((u8)collision_circle_in_shape(o, &o->model->outlines[2], p[0], p[1], 0.1f, &f, 2)) {
                             return 1;
                         }
                     }
@@ -4395,7 +4363,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                         f = o->mtx[0][0] * iw * (p.x - cx) + o->mtx[0][1] * iw * (p.y - cy) +
                             o->mtx[0][2] * iw * (p.z - o->mtx[3][2] / 8.0f);
                         f = (f - (f32)(*(s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 8)) + 0x20) / 8)) /
-                            (f32)((*(s16 *)(*(u8 **)((u8 *)(&o->model)) + 0x26) - *(s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 8)) + 0x20)) / 8);
+                            (f32)((SCALAR(o->model->maxX) - SCALAR(o->model->minX)) / 8);
                         f = (f * (f32)(o->props->pushFar - o->props->kind) +
                              (f32) * (s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 0xC)) + 8)) /
                             100.0f;

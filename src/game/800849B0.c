@@ -1312,7 +1312,7 @@ void level_start(void) {
                 t = o->script->type;
                 if (t == 0x31 || t == 0x4E) {
                     o->script->common.c = 0;
-                    n = *((u16 *)o->model) & 0x3FF;
+                    n = o->model->numVerts & 0x3FF;
                     dst = LSF(s32, o, 0x18);
                     memcpy(dst,
                            *(s32 *)(*(u8 **)((u8 *)((void *(*)(u16))model_table_lookup)(gLevelAssetTable[LSF(u16, LLL, 0x168)].objects[LSF(u16, o, 0xCA)].model) + 0xC) + 0xC),

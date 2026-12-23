@@ -899,14 +899,10 @@ extern u16 oda_tris __asm__("gDebugPolyCount");
 extern u8 oda_lt1[] __asm__("gDarkLights+0x8");
 extern u8 oda_lt2[] __asm__("gSceneLights+0x8");
 void obj_display_animating();
-typedef struct { u8 p0[2]; u16 n; u8 p4[4]; u32 dl; u8 pC[4]; s32 anim; } OdaMdl;
-typedef struct { u8 p0[4]; u16 fl; } OdaCl;
-typedef struct { u16 type; u8 p2[7]; u8 frame; } OdaDt;
-typedef struct { u8 p0[4]; void *mtx; OdaMdl *m; OdaCl *c; u8 p10[8]; u32 vtx; OdaDt *d; u8 p20[0xAC]; u8 fl; } OdaOb;
 #define ODM_W(a, b) { Gfx *_g = g++; _g->words.w0 = (a); _g->words.w1 = (u32)(b); }
 void obj_draw_animated(Gfx **gp, LevelObj *o, LevelState *lv, s8 *out, s32 vis) {
     Gfx *g = *gp;
-    OdaMdl *m;
+    Model *m;
     u8 lit;
 
     gDrawnMtxs[gDrawnMtxCount++] = o->drawMtx;
@@ -923,7 +919,7 @@ void obj_draw_animated(Gfx **gp, LevelObj *o, LevelState *lv, s8 *out, s32 vis) 
         if (*(u32 *)o->script == 0xB001A) goto skip;
         if (*(u32 *)o->script == 0xB0002) goto skip;
     }
-    if (*(u16 *)o->model & 0x2000) {
+    if (o->model->numVerts & 0x2000) {
     skip:
         o->flagsCC &= 0xFD;
         *out = 1;
@@ -943,8 +939,8 @@ void obj_draw_animated(Gfx **gp, LevelObj *o, LevelState *lv, s8 *out, s32 vis) 
     if (m != NULL && m->anim != 0 && o->script != NULL) {
         obj_display_animating(&g, o, ((u8 *)&o->script->common.frame)[1]);
     } else if (m != NULL && m->dl != 0) {
-        oda_tris += m->n & 0x7FFF;
-        ODM_W(0xBC000C06, ((OdaOb *)o)->vtx);
+        oda_tris += m->numTris & 0x7FFF;
+        ODM_W(0xBC000C06, o->vtx);
         ODM_W(0x06000000, m->dl);
     }
     if (lit) {
@@ -1788,35 +1784,33 @@ void game_check_restart(void) {
 }
 
 extern s32 gAnimBufferPos;
-typedef struct { s16 x, y, z; u16 f; s32 tc; s32 cn; } OdaV;
-typedef struct { u16 n; u8 p2[2]; u32 nframes; u32 dl; u8 pC[4]; s16 **anim; } OdaH;
 typedef struct { u32 w0, w1; } OdaG;
 void obj_display_animating(OdaG **gp, LevelObj *o, s32 frame_) {
     u8 frame = frame_;
-    OdaH *h = ((OdaH *)o->model);
-    s32 c = h->n & 0x3FF;
+    Model *h = o->model;
+    s32 c = h->numVerts & 0x3FF;
     s32 end = gAnimBufferPos + (u16)c * 16;
     s32 n;
     OdaG *g3;
     OdaG *g;
     OdaG *g2;
-    OdaV *s;
-    OdaV *d;
+    ModelVtx *s;
+    ModelVtx *d;
     s16 *a; s32 m; register s16 **an asm("$2");
     u8 f;
 
     if (end <= 0xEA5F) {
         g = *gp;
-        s = ((OdaV *)o->vtx);
-        f = frame < h->nframes ? frame : 0;
-        d = (OdaV *)(gAnimBuffer + gAnimBufferPos);
+        s = o->vtx;
+        f = frame < (u32)h->numFrames ? frame : 0;
+        d = (ModelVtx *)(gAnimBuffer + gAnimBufferPos);
         if (f == 0) {
             n = c; asm("":"=r"(n):"0"(n));
             if (n != 0) do {
                 *(s32 *)&d->x = *(s32 *)&s->x;
                 d->z = s->z;
-                d->cn = s->cn;
-                d->tc = s->tc;
+                *(s32 *)&d->r = *(s32 *)&s->r;
+                *(s32 *)&d->s = *(s32 *)&s->s;
                 d++; s++; n--;
             } while ((u16)n != 0);
         } else {
@@ -1825,8 +1819,8 @@ void obj_display_animating(OdaG **gp, LevelObj *o, s32 frame_) {
                 d->x = a[0];
                 d->y = a[1];
                 d->z = a[2];
-                d->cn = s->cn;
-                d->tc = s->tc;
+                *(s32 *)&d->r = *(s32 *)&s->r;
+                *(s32 *)&d->s = *(s32 *)&s->s;
                 d++; s++; a += 3; n--;
             } while ((u16)n != 0);
         }
@@ -1835,7 +1829,7 @@ void obj_display_animating(OdaG **gp, LevelObj *o, s32 frame_) {
         g2->w1 = (u32)(gAnimBuffer + gAnimBufferPos);
         g3 = g++;
         g3->w0 = 0x06000000;
-        g3->w1 = h->dl;
+        g3->w1 = (u32)h->dl;
         gAnimBufferPos = end;
         *gp = g;
     } else {

@@ -260,14 +260,10 @@ s32 levobj_is_whipped(LevelObj *o) {
     return ret;
 }
 
-typedef struct {
-    u8 p0[4];
-    s32 period;
-} LvDefP;
 void levobj_advance_anim_frame(o) LevelObj *o;
 {
     f32 pos[3];
-    if (((LvDefP *)o->model)->period != 0) {
+    if (o->model->numFrames != 0) {
         if (o->script->common.frame == 1) {
             if (o->props != NULL && o->props->sfx != 0) {
                 pos[0] = o->mtx[3][0];
@@ -283,7 +279,7 @@ void levobj_advance_anim_frame(o) LevelObj *o;
             }
         }
         o->script->common.frame++;
-        if (o->script->common.frame == ((LvDefP *)o->model)->period + 1) {
+        if (o->script->common.frame == o->model->numFrames + 1) {
             o->script->common.frame = 0;
         }
     }
@@ -298,23 +294,15 @@ typedef union {
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
-typedef struct {
-    s16 v[8];
-} LssVtx;
-typedef struct {
-    u16 n;
-    u8 p2[0xA];
-    LssVtx *vtx;
-} LssMdl;
 void levobj_spawn_sparks(LevelObj *o) {
     LssF p[3];
-    LssVtx v;
+    ModelVtx v;
 
     if (!(rand_byte() & 1)) {
-        v = ((LssMdl *)o->model)->vtx[(rand() & 0x7FFF) % (((LssMdl *)o->model)->n & 0x3FF)];
-        p[0].f = v.v[0] * 1.2f;
-        p[1].f = v.v[1] * 1.2f;
-        p[2].f = v.v[2] * 1.2f;
+        v = o->model->verts[(rand() & 0x7FFF) % (o->model->numVerts & 0x3FF)];
+        p[0].f = v.x * 1.2f;
+        p[1].f = v.y * 1.2f;
+        p[2].f = v.z * 1.2f;
         mtx_mul_vec3(p, o->mtx, p);
         LSS_DIV8(p[0]);
         LSS_DIV8(p[1]);
@@ -378,40 +366,40 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
     }
     switch (o->script->hazard.kind) {
     case 0:
-        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
+        for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
             s16 *w; register s16 *vt asm("$4");
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             j = (ph + ((vt[0] + (s32)o->mtx[3][0]) >> 4)) & 0x1F;
             w = &L47T[j];
-            vt[1] = *w + *(s16 *)(o->model + 0x22);
+            vt[1] = *w + o->model->minY;
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             *(s16 *)(vt + 4) = (*(s16 *)(vt + 4) & ~0x1FF) | ((*(u16 *)w + 0x17) * 4);
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             *(s16 *)(vt + 5) = (*(s16 *)(vt + 5) & ~0x1FF) | ((((u16 *)L47T)[(j + 8) & 0x1F] + 0x17) * 4);
             k = *w * 2 + 0x5A;
-            ((u8 *)(o->vtx + i * 16))[0xC] = k;
-            ((u8 *)(o->vtx + i * 16))[0xD] = k;
-            ((u8 *)(o->vtx + i * 16))[0xE] = k;
+            o->vtx[i].r = k;
+            o->vtx[i].g = k;
+            o->vtx[i].b = k;
         }
         break;
     case 1:
     case 2:
-        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
+        for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
             register s16 *vt asm("$4");
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             j = vt[0] * o->mtx[0][0] + vt[2] * o->mtx[2][0];
             j = (ph + ((j + (s32)o->mtx[3][0]) >> 4)) & 0x1F;
-            vt[1] = L47T[j] + *(s16 *)(o->model + 0x22);
+            vt[1] = L47T[j] + o->model->minY;
         }
         break;
     case 4:
     case 6:
-        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
+        for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
             register s16 *vt asm("$4");
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             j = vt[0] * o->mtx[0][0] + vt[2] * o->mtx[2][0];
             j = (ph + ((j + (s32)o->mtx[3][0]) >> 4)) & 0x1F;
-            vt[1] = *(s16 *)(o->model + 0x22) + (L47T[j] >> 1) + 0xB;
+            vt[1] = o->model->minY + (L47T[j] >> 1) + 0xB;
         }
         break;
     case 7:
@@ -452,10 +440,10 @@ void levobj_46_wade_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, u8 *lvl
     u8 buf2[0x8];
     if (!touching) {
         ph = (*(u32 *)(l + 0x250) >> 2) & 7;
-        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
-            d = tbl[(ph + (*(s16 *)(o->vtx + i * 16) >> 4)) & 7] * 2;
-            *(u16 *)(o->vtx + i * 16 + 8) += d;
-            *(u16 *)(o->vtx + i * 16 + 0xA) += d;
+        for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
+            d = tbl[(ph + (o->vtx[i].x >> 4)) & 7] * 2;
+            *(u16 *)&o->vtx[i].s += d;
+            *(u16 *)&o->vtx[i].t += d;
         }
     }
     dy = o->mtx[3][1] / 8.0f - pl->mtx[3][1];
@@ -1076,7 +1064,7 @@ void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState 
                 }
                 ce:;
             }
-            if (*(s32 *)(o->model + 4) != 0) {
+            if (o->model->numFrames != 0) {
                 (o->script->bouncer.bounced) = 0;
                 levobj_advance_anim_frame(o);
             }
@@ -1252,9 +1240,9 @@ void levobj_05_jet(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
     vel.x = o->mtx[1][0];
     vel.y = o->mtx[1][1];
     vel.z = o->mtx[1][2];
-    pos.x = o->mtx[3][0] + vel.x * *(s16 *)(o->model + 0x26);
-    pos.y = o->mtx[3][1] + vel.y * *(s16 *)(o->model + 0x28);
-    pos.z = o->mtx[3][2] + vel.z * *(s16 *)(o->model + 0x2A);
+    pos.x = o->mtx[3][0] + vel.x * o->model->maxX;
+    pos.y = o->mtx[3][1] + vel.y * o->model->maxY;
+    pos.z = o->mtx[3][2] + vel.z * o->model->maxZ;
     L05_DIV8(pos.x);
     L05_DIV8(pos.y);
     L05_DIV8(pos.z);
@@ -1739,12 +1727,12 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
         collision_world_to_obj(o, 0, v, pl->mtx[3][0] * 8.0f, pl->mtx[3][1] * 8.0f, pl->mtx[3][2] * 8.0f);
         d3 = o->mover->axis;
         if ((d3 == 2 && o->mtx[0][0] != 0.0f) || (d3 == 0 && o->mtx[0][0] == 0.0f)) {
-            lo = (*(s16 *)(o->model + 0x20));
-            hi = (*(s16 *)(o->model + 0x26));
+            lo = (o->model->minX);
+            hi = (o->model->maxX);
             pos = v[0];
         } else {
-            lo = (*(s16 *)(o->model + 0x24));
-            hi = (*(s16 *)(o->model + 0x2A));
+            lo = (o->model->minZ);
+            hi = (o->model->maxZ);
             pos = v[2];
         }
         if (pos < lo) {
@@ -1962,22 +1950,18 @@ void levobj_20_nop(void) {
 void levobj_1C_nop(void) {
 }
 
-typedef struct {
-    u8 p0[4];
-    s32 nframes;
-} LvSwAnim;
 inline void levobj_activate_switch(LevelObj *o, s32 a1, s32 a2, s32 a3, LevelState *lvl) {
     ScriptCommon *d = &o->script->common;
     if (d->switchId >= 0) {
         if (lvl->triggers.switches[d->switchId].on == 1) {
-            if (d->frame == ((LvSwAnim *)o->model)->nframes - 1) {
+            if (d->frame == o->model->numFrames - 1) {
                 trigger_fire(&lvl->triggers, d->switchId, 0, lvl);
                 o->script->common.frame = 0;
                 levobj_advance_anim_frame(o);
             } else {
                 levobj_advance_anim_frame(o);
             }
-        } else if (d->frame != ((LvSwAnim *)o->model)->nframes - 1) {
+        } else if (d->frame != o->model->numFrames - 1) {
             levobj_advance_anim_frame(o);
         }
     }
@@ -2081,37 +2065,37 @@ void levobj_2F_light_flicker(LevelObj *o, u8 flag) {
     }
     st->brightness = cur + d;
     if (o->script->flicker.started == 0) {
-        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
-            if ((o->vtx + i * 0x10)[0xC] >= 0xEC) {
-                (o->vtx + i * 0x10)[0xC] = 0xEB;
+        for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
+            if (o->vtx[i].r >= 0xEC) {
+                o->vtx[i].r = 0xEB;
             }
-            if ((o->vtx + i * 0x10)[0xD] >= 0xEC) {
-                (o->vtx + i * 0x10)[0xD] = 0xEB;
+            if (o->vtx[i].g >= 0xEC) {
+                o->vtx[i].g = 0xEB;
             }
-            if ((o->vtx + i * 0x10)[0xE] >= 0xEC) {
-                (o->vtx + i * 0x10)[0xE] = 0xEB;
+            if (o->vtx[i].b >= 0xEC) {
+                o->vtx[i].b = 0xEB;
             }
-            if ((o->vtx + i * 0x10)[0xC] < 0x19) {
-                (o->vtx + i * 0x10)[0xC] = 0x19;
+            if (o->vtx[i].r < 0x19) {
+                o->vtx[i].r = 0x19;
             }
-            if ((o->vtx + i * 0x10)[0xD] < 0x19) {
-                (o->vtx + i * 0x10)[0xD] = 0x19;
+            if (o->vtx[i].g < 0x19) {
+                o->vtx[i].g = 0x19;
             }
-            if ((o->vtx + i * 0x10)[0xE] < 0x19) {
-                (o->vtx + i * 0x10)[0xE] = 0x19;
+            if (o->vtx[i].b < 0x19) {
+                o->vtx[i].b = 0x19;
             }
-            (o->vtx + i * 0x10)[0xC] += d;
-            (o->vtx + i * 0x10)[0xD] += d;
-            (o->vtx + i * 0x10)[0xE] += d;
+            o->vtx[i].r += d;
+            o->vtx[i].g += d;
+            o->vtx[i].b += d;
         }
         o->script->flicker.started = 1;
         o->script->flicker.brightness = 100;
     } else {
-        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
-            if ((o->vtx + i * 0x10)[0xD] >= 0x33) {
-                (o->vtx + i * 0x10)[0xC] += d;
-                (o->vtx + i * 0x10)[0xD] += d;
-                (o->vtx + i * 0x10)[0xE] += d;
+        for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
+            if (o->vtx[i].g >= 0x33) {
+                o->vtx[i].r += d;
+                o->vtx[i].g += d;
+                o->vtx[i].b += d;
             }
         }
     }
@@ -2460,39 +2444,21 @@ void levobj_36_camera_set(LevelObj *arg0, s32 arg1) {
     }
 }
 
-typedef struct {
-    s16 x, y, z;
-    u16 f;
-    s16 s, t;
-    s8 nx, ny, nz;
-    u8 a;
-} L38V;
-typedef struct {
-    s16 x, y, z;
-    u16 f;
-    s16 s, t;
-    u8 r, g, b, a;
-} L38D;
-typedef struct {
-    u16 n;
-    u8 p2[0xA];
-    L38V *vtx;
-} L38M;
 void levobj_38_env_map(LevelObj *o) {
     f32 v[3];
     f32 m[4][4];
-    L38V *s;
-    L38D *d;
+    ModelNormalVtx *s;
+    ModelVtx *d;
     s32 n;
 
     mtxf_mul(m, o->mtx, &gCameraRightX);
-    s = ((L38M *)o->model)->vtx;
-    n = ((L38M *)o->model)->n & 0x3FF;
+    s = o->model->verts;
+    n = o->model->numVerts & 0x3FF;
     d = o->vtx;
     for (; n > 0; n--) {
-        v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];
-        v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];
-        v[2] = s->nx * m[0][2] + s->ny * m[1][2] + s->nz * m[2][2];
+        v[0] = s->n[0] * m[0][0] + s->n[1] * m[1][0] + s->n[2] * m[2][0];
+        v[1] = s->n[0] * m[0][1] + s->n[1] * m[1][1] + s->n[2] * m[2][1];
+        v[2] = s->n[0] * m[0][2] + s->n[1] * m[1][2] + s->n[2] * m[2][2];
         ((void (*)(f32 *))vec3_normalize)(v);
         v[0] *= 512.0f;
         v[1] *= 512.0f;
@@ -2683,9 +2649,9 @@ out1:
             s.cur[i] = t + s.dec[i];
         }
     }
-    s.dim[0] = *(s16 *)(o->model + 0x26) - *(s16 *)(o->model + 0x20);
-    s.dim[1] = *(s16 *)(o->model + 0x28) - *(s16 *)(o->model + 0x22);
-    s.dim[2] = *(s16 *)(o->model + 0x2A) - *(s16 *)(o->model + 0x24);
+    s.dim[0] = o->model->maxX - o->model->minX;
+    s.dim[1] = o->model->maxY - o->model->minY;
+    s.dim[2] = o->model->maxZ - o->model->minZ;
     for (i = 0; i < 3; i++) {
         s.frm[i] = (o->script->pulse.cycle >> ((2 - i) * 4)) & 0xF;
     }
@@ -2894,7 +2860,7 @@ void levobj_3F_sign(LevelObj *o, u8 flag) {
     if (flag != 0) {
         return;
     }
-    if (*(s32 *)(o->model + 4) == 0) {
+    if (o->model->numFrames == 0) {
         return;
     }
     (o->script->sign.counter)++;
@@ -3174,9 +3140,9 @@ void levobj_44_timed_jet(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
     vel[0] = vx = o_->mtx[1][0];
     vel[1] = vy = o_->mtx[1][1];
     vel[2] = vz = o_->mtx[1][2];
-    p[0] = o_->mtx[3][0] + vx * *(s16 *)(o_->model + 0x26);
-    p[1] = o_->mtx[3][1] + vy * *(s16 *)(o_->model + 0x28);
-    p[2] = o_->mtx[3][2] + vz * *(s16 *)(o_->model + 0x2A);
+    p[0] = o_->mtx[3][0] + vx * o_->model->maxX;
+    p[1] = o_->mtx[3][1] + vy * o_->model->maxY;
+    p[2] = o_->mtx[3][2] + vz * o_->model->maxZ;
     L44_DIV8(p[0]);
     L44_DIV8(p[1]);
     L44_DIV8(p[2]);
@@ -3229,15 +3195,11 @@ void levobj_44_timed_jet(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
     }
 }
 
-typedef struct {
-    u8 p0[4];
-    s32 type;
-} L45M;
 void levobj_45_door(LevelObj *o, u8 force, s32 a2) {
     if (o->script->door.open == 0) {
         o->flags = (o->flags & ~4) | 2;
     }
-    if (o->script->door.switchId != -1 && ((L45M *)o->model)->type == 4) {
+    if (o->script->door.switchId != -1 && o->model->numFrames == 4) {
         if (o->script->door.open == 1 && ((force == 1) & (a2 != 0))) {
             return;
         }
@@ -3315,7 +3277,7 @@ void levobj_48_flag_anim_a(LevelObj *arg0, s32 arg1) {
             temp_v1_2->frame = var_a2;
         }
         temp_a0 = &arg0->script->anim;
-        if (temp_a0->frame >= (u32)(M2C_FIELD(arg0->model, s32 *, 4) + 1)) {
+        if (temp_a0->frame >= (u32)(arg0->model->numFrames + 1)) {
             temp_a0->frame = var_a2;
         }
     }
@@ -3362,19 +3324,19 @@ void levobj_60_env_map_shadow(LevelObj *o) {
     f32 v[3];
     f32 m[4][4];
     f32 p[3];
-    L38V *s;
-    L38D *d;
+    ModelNormalVtx *s;
+    ModelVtx *d;
     s32 n;
     u8 *c;
 
     mtxf_mul(m, o->mtx, &gCameraRightX);
-    s = ((L38M *)o->model)->vtx;
-    n = ((L38M *)o->model)->n & 0x3FF;
+    s = o->model->verts;
+    n = o->model->numVerts & 0x3FF;
     d = o->vtx;
     for (; n > 0; n--) {
-        v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];
-        v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];
-        v[2] = s->nx * m[0][2] + s->ny * m[1][2] + s->nz * m[2][2];
+        v[0] = s->n[0] * m[0][0] + s->n[1] * m[1][0] + s->n[2] * m[2][0];
+        v[1] = s->n[0] * m[0][1] + s->n[1] * m[1][1] + s->n[2] * m[2][1];
+        v[2] = s->n[0] * m[0][2] + s->n[1] * m[1][2] + s->n[2] * m[2][2];
         ((void (*)(f32 *))vec3_normalize)(v);
         v[0] *= 4096.0f;
         v[1] *= 4096.0f;
@@ -3877,8 +3839,8 @@ void levobj_53_debris_emitter(LevelObj *o, u8 arg1) {
         return;
     }
     r = rand_signed_float() + 2.0f;
-    w = (((s16 *)o->model)[0x26 / 2] - ((s16 *)o->model)[0x20 / 2]) / 8 + (r + r);
-    d = (((s16 *)o->model)[0x2A / 2] - ((s16 *)o->model)[0x24 / 2]) / 8 + (r + r);
+    w = (o->model->maxX - o->model->minX) / 8 + (r + r);
+    d = (o->model->maxZ - o->model->minZ) / 8 + (r + r);
     t = (((f32 (*)(void))rand_float)() * 2) * (w + d);
     if (t < w) {
         v[0].f = t;
@@ -3893,9 +3855,9 @@ void levobj_53_debris_emitter(LevelObj *o, u8 arg1) {
         v[0].f = 0.0f;
         v[2].f = t - (w + w + d);
     }
-    v[0].f += ((s16 *)o->model)[0x20 / 2] / 8 - r;
-    v[2].f += ((s16 *)o->model)[0x24 / 2] / 8 - r;
-    v[1].f = ((s16 *)o->model)[0x22 / 2] / 8 + r;
+    v[0].f += o->model->minX / 8 - r;
+    v[2].f += o->model->minZ / 8 - r;
+    v[1].f = o->model->minY / 8 + r;
     L53_MUL8(v[0]);
     L53_MUL8(v[1]);
     L53_MUL8(v[2]);
@@ -4018,9 +3980,9 @@ void levobj_58_fade_to_red(LevelObj *o, u8 touching, s32 a2) {
         } else {
             d->fade = 0;
         }
-        ((LvColor *)o->vtx)->r = 0xFF;
-        ((LvColor *)o->vtx)->g = 0xFF - ((u8 *)&o->script->fade.fade)[1];
-        ((LvColor *)o->vtx)->b = 0xFF - ((u8 *)&o->script->fade.fade)[1];
+        o->vtx->r = 0xFF;
+        o->vtx->g = 0xFF - ((u8 *)&o->script->fade.fade)[1];
+        o->vtx->b = 0xFF - ((u8 *)&o->script->fade.fade)[1];
     }
 }
 
@@ -4312,27 +4274,20 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
 }
 
 typedef struct { f32 m[4][4]; } LrrMtx;
-typedef struct {
-    s16 x, y, z;
-    s16 f;
-    s16 s, t;
-    s8 n[3];
-    u8 a;
-} LrrV;
 #define LRR_ENVMAP(o)                                                                                                  \
-    if (*(L38D **)&(o)->vtx == NULL) return; else {                                                                             \
-        L38V *s;                                                                                                       \
-        L38D *d;                                                                                                       \
+    if (SCALAR((o)->vtx) == NULL) return; else {                                                                             \
+        ModelNormalVtx *s;                                                                                                       \
+        ModelVtx *d;                                                                                                       \
         s32 n;                                                                                                         \
         mtxf_mul(m, (o)->mtx, &gCameraRightX);                                                                          \
-        { L38M *h = *(L38M **)&(o)->model; register s32 r asm("$3") = h->n; asm("");                                              \
-        d = *(L38D **)&(o)->vtx; asm("");                                                                           \
-        s = h->vtx; asm("");                                                                                           \
+        { Model *h = SCALAR((o)->model); register s32 r asm("$3") = h->numVerts; asm("");                                              \
+        d = SCALAR((o)->vtx); asm("");                                                                           \
+        s = h->verts; asm("");                                                                                           \
         n = r & 0x3FF; }                                                                                               \
         for (; n > 0; n--) {                                                                                           \
-            v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];                                                \
-            v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];                                                \
-            v[2] = s->nx * m[0][2] + s->ny * m[1][2] + s->nz * m[2][2];                                                \
+            v[0] = s->n[0] * m[0][0] + s->n[1] * m[1][0] + s->n[2] * m[2][0];                                                \
+            v[1] = s->n[0] * m[0][1] + s->n[1] * m[1][1] + s->n[2] * m[2][1];                                                \
+            v[2] = s->n[0] * m[0][2] + s->n[1] * m[1][2] + s->n[2] * m[2][2];                                                \
             ((void (*)(f32 *))vec3_normalize)(v);                                                                      \
             v[0] *= 512.0f;                                                                                            \
             v[1] *= 512.0f;                                                                                            \
@@ -4344,7 +4299,7 @@ typedef struct {
     }
 #define VEL3 ((f32 *)&gUdderVelX)
 void levobj_32_golden_udder(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *a4) {
-    LrrV tv;
+    ModelNormalVtx tv;
     LssF p[3];
     f32 dir[3];
     f32 side[3];
@@ -4363,27 +4318,27 @@ void levobj_32_golden_udder(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelS
                 o->flags = 1;
                 o->script->udder.state = 5;
                 o->script->udder.alpha = 0xA0;
-                for (i = 0; i < ((*(L38M **)&o->model)->n & 0x3FF); i++) {
-                    (*(L38D **)&o->vtx)[i].r = 0x8C;
-                    (*(L38D **)&o->vtx)[i].g = 0x8C;
-                    (*(L38D **)&o->vtx)[i].b = 0x8C;
-                    (*(L38D **)&o->vtx)[i].a = 0xA0;
-                    (*(L38D **)&o->vtx)[i].s = 0;
-                    (*(L38D **)&o->vtx)[i].t = 0;
+                for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
+                    o->vtx[i].r = 0x8C;
+                    o->vtx[i].g = 0x8C;
+                    o->vtx[i].b = 0x8C;
+                    o->vtx[i].a = 0xA0;
+                    o->vtx[i].s = 0;
+                    o->vtx[i].t = 0;
                 }
                 return;
             }
             o->script->udder.alpha = 0xFF;
             o->flags = (o->flags | 3) & ~4;
             o->script->udder.state = 1;
-            for (i = 0; i < ((*(L38M **)&o->model)->n & 0x3FF); i++) {
-                ((void (*)(LrrV *, void *))vtx_transform)(&tv, o->mtx);
-                ((void (*)(LrrV *, void *))vtx_transform)(&tv, &gCameraRightX);
-                (*(L38D **)&o->vtx)[i].s = tv.n[0] << 2;
-                (*(L38D **)&o->vtx)[i].t = tv.n[1] << 2;
-                (*(L38D **)&o->vtx)[i].r = 0xFF;
-                (*(L38D **)&o->vtx)[i].g = 0xFF;
-                (*(L38D **)&o->vtx)[i].b = 0xFF;
+            for (i = 0; i < (o->model->numVerts & 0x3FF); i++) {
+                ((void (*)(ModelNormalVtx *, void *))vtx_transform)(&tv, o->mtx);
+                ((void (*)(ModelNormalVtx *, void *))vtx_transform)(&tv, &gCameraRightX);
+                o->vtx[i].s = tv.n[0] << 2;
+                o->vtx[i].t = tv.n[1] << 2;
+                o->vtx[i].r = 0xFF;
+                o->vtx[i].g = 0xFF;
+                o->vtx[i].b = 0xFF;
             }
             return;
         case 1:
@@ -4724,7 +4679,7 @@ void levobj_5F_swinging(LevelObj *o, u8 flag, s32 unused, Player *p) {
             }
             if (gCurLevel->animFrameStep) {
                 levobj_advance_anim_frame(o);
-                if (o->script->swing.frame == *(s32 *)(o->model + 4) - 1) {
+                if (o->script->swing.frame == o->model->numFrames - 1) {
                     o->script->swing.frame = 0x33;
                 }
                 if (o->script->swing.frame == 0x28) {

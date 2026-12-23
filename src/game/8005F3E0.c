@@ -300,54 +300,40 @@ void levobj_load_props(LevelObj *o, TaaSrc *s) {
     if (a->flags & 1) o->flags &= ~6;
 }
 
-typedef struct {
-    s16 x, y, z;
-    u8 p6[6];
-    s8 nx, ny, nz;
-    u8 pF;
-} LcnVtx;
 
-typedef struct {
-    u16 nv;
-    u16 nt;
-    u8 p4[8];
-    LcnVtx *v;
-    u8 p10[4];
-    u32 *tri;
-} LcnMesh;
 
-void level_calc_normals(LcnMesh *m) {
+void level_calc_normals(Model *m) {
     f32 a[3];
     f32 b[3];
     f32 n[3];
     u32 i;
-    u32 nv = m->nv & 0x3FF;
-    u32 nt = m->nt & 0x7FFF;
-    LcnVtx *v = m->v;
-    u32 *t = m->tri;
+    u32 nv = m->numVerts & 0x3FF;
+    u32 nt = m->numTris & 0x7FFF;
+    ModelNormalVtx *v = m->verts;
+    u32 *t = m->tris;
     u32 *p;
-    register LcnVtx *v0 asm("s0");
-    register LcnVtx *v1 asm("s2");
-    register LcnVtx *v2 asm("s1");
+    register ModelNormalVtx *v0 asm("s0");
+    register ModelNormalVtx *v1 asm("s2");
+    register ModelNormalVtx *v2 asm("s1");
     s8 x, y, z;
     register s32 q asm("v1");
     register u32 w asm("a0");
 
     for (i = 0; i < nv; i++) {
-        v[i].nz = 0;
-        v[i].ny = 0;
-        v[i].nx = 0;
+        v[i].n[2] = 0;
+        v[i].n[1] = 0;
+        v[i].n[0] = 0;
     }
     for (i = 0; i < nt; i++) {
         w = t[i];
-        v0 = (LcnVtx *)(w >> 22);
-        v1 = (LcnVtx *)(((w >> 8) & 0x3FF0) + (u32)v);
+        v0 = (ModelNormalVtx *)(w >> 22);
+        v1 = (ModelNormalVtx *)(((w >> 8) & 0x3FF0) + (u32)v);
         q = v1->x;
-        v0 = (LcnVtx *)((u32)v0 * 16 + (u32)v);
+        v0 = (ModelNormalVtx *)((u32)v0 * 16 + (u32)v);
         a[0] = q - v0->x;
         a[1] = v1->y - v0->y;
         w <<= 2;
-        v2 = (LcnVtx *)((w & 0x3FF0) + (u32)v);
+        v2 = (ModelNormalVtx *)((w & 0x3FF0) + (u32)v);
         a[2] = v1->z - v0->z;
         b[0] = v2->x - v0->x;
         b[1] = v2->y - v0->y;
@@ -357,29 +343,23 @@ void level_calc_normals(LcnMesh *m) {
         x = n[0] * 127.0f;
         y = n[1] * 127.0f;
         z = n[2] * 127.0f;
-        v0->nx = x;
-        v0->ny = y;
-        v0->nz = z;
-        v1->nx = x;
-        v1->ny = y;
-        v1->nz = z;
-        v2->nx = x;
-        v2->ny = y;
-        v2->nz = z;
+        v0->n[0] = x;
+        v0->n[1] = y;
+        v0->n[2] = z;
+        v1->n[0] = x;
+        v1->n[1] = y;
+        v1->n[2] = z;
+        v2->n[0] = x;
+        v2->n[1] = y;
+        v2->n[2] = z;
     }
 }
 
-typedef struct {
-    s16 x, y, z;
-    u8 pad[6];
-    s8 n[3];
-    u8 pad2;
-} LceV;
 float sqrtf(float);
-void level_calc_edges(LceV *v, u32 *tris, u16 nv, u16 ntri) {
+void level_calc_edges(ModelNormalVtx *v, u32 *tris, u16 nv, u16 ntri) {
     u16 i;
     f32 e1[3], e2[3], n[3];
-    LceV *a, *b, *c;
+    ModelNormalVtx *a, *b, *c;
     u32 ia, ib, ic, w;
     s32 nx, ny, nz;
 
@@ -396,11 +376,11 @@ void level_calc_edges(LceV *v, u32 *tris, u16 nv, u16 ntri) {
         if ((ia >= nv) | (ib >= nv) || ic >= nv) {
             debug_printf("Oops\n");
         }
-        b = (LceV *)((ib << 4) + (u32)v);
-        e1[0] = b->x - (a = (LceV *)((ia << 4) + (u32)v))->x;
+        b = (ModelNormalVtx *)((ib << 4) + (u32)v);
+        e1[0] = b->x - (a = (ModelNormalVtx *)((ia << 4) + (u32)v))->x;
         e1[1] = b->y - a->y;
         e1[2] = b->z - a->z;
-        c = (LceV *)((ic << 4) + (u32)v);
+        c = (ModelNormalVtx *)((ic << 4) + (u32)v);
         e2[0] = c->x - a->x;
         e2[1] = c->y - a->y;
         e2[2] = c->z - a->z;
@@ -420,7 +400,7 @@ void level_calc_edges(LceV *v, u32 *tris, u16 nv, u16 ntri) {
         c->n[2] += nz;
     }
     for (i = 0; i < nv; i++) {
-        LceV *p = (LceV *)((i << 4) + (u32)v);
+        ModelNormalVtx *p = (ModelNormalVtx *)((i << 4) + (u32)v);
         s32 sq = p->n[0] * p->n[0] + p->n[1] * p->n[1] + p->n[2] * p->n[2];
         f32 s = sq;
         if (s == 0.0f) {

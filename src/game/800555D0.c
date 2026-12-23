@@ -376,11 +376,6 @@ void vtx_transform(ScpVtx *v, f32 m[4][4]) {
 }
 
 typedef struct {
-    s16 x, y, z;
-    u8 p6[6];
-    s8 n[3];
-} PfuVtx;
-typedef struct {
     u8 c[4];
     u8 p4[4];
     s8 dir[3];
@@ -397,7 +392,7 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-void vtx_apply_lights(PfuVtx *v, f32 *m, u8 *w)
+void vtx_apply_lights(ModelNormalVtx *v, f32 *m, u8 *w)
 {
   f32 pos[3];
   s8 nrm[3];
@@ -724,32 +719,20 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
     *bo = c[2];
 }
 
-typedef struct {
-    u8 p0[0xA];
-    s16 xA;
-    u8 pC[3];
-    u8 xF;
-} PathEnt;
 inline void obj_init_vtx_shade(LevelObj *p) {
     u32 i;
     u8 new_var;
     s32 pad[2];
-    if ((((((u16 *)p->model) != 0) && (p->props != 0)) && (p->props->flags & 0x8000)) && ((i = 0, (*((u16 *)p->model)) & 0x3FF))) {
+    if ((((((u16 *)((u8 *)p->model)) != 0) && (p->props != 0)) && (p->props->flags & 0x8000)) && ((i = 0, (p->model->numVerts) & 0x3FF))) {
         do {
-            new_var = (u8)((((PathEnt *)p->vtx)[i].xA >> 5) * 15);
+            new_var = (u8)((p->vtx[i].t >> 5) * 15);
             new_var = new_var >> 1;
-            ((PathEnt *)p->vtx)[i].xF = new_var;
+            p->vtx[i].a = new_var;
             i++;
-        } while (i < ((*((u16 *)p->model)) & 0x3FF));
+        } while (i < ((p->model->numVerts) & 0x3FF));
     }
 }
 
-typedef struct {
-    u8 p0[0xA];
-    s16 c;
-    u8 r, g, b;
-    u8 shade;
-} PfVtx;
 typedef struct {
     u16 n;
 } PfHdr;
@@ -763,7 +746,7 @@ typedef struct {
     PfHdr *hdr;
     PfMat *mat;
     u8 p10[8];
-    PfVtx *vtx;
+    ModelVtx *vtx;
     u8 p1C[0x54];
     u8 x70[1];
 } PfEnt;
@@ -788,9 +771,9 @@ inline void obj_reset_vtx_colors(PfEnt *e, s32 arg) {
                 e->vtx[i].r = 0xFF;
                 e->vtx[i].g = 0xFF;
                 e->vtx[i].b = 0xFF;
-                nv = (u8)(15 * (e->vtx[i].c >> 5));
+                nv = (u8)(15 * (e->vtx[i].t >> 5));
                 nv = nv >> 1;
-                e->vtx[i].shade = nv;
+                e->vtx[i].a = nv;
             }
             return;
         }
@@ -801,24 +784,15 @@ inline void obj_reset_vtx_colors(PfEnt *e, s32 arg) {
 }
 
 typedef struct {
-    u8 p0[0xA];
-    s16 c;
-    u8 pC[3];
-    u8 shade;
-} PiaVtx;
-typedef struct {
-    u16 n;
-} PiaHdr;
-typedef struct {
     u8 p0[4];
     u16 flags;
 } PiaMat;
 typedef struct {
     u8 p0[8];
-    PiaHdr *hdr;
+    Model *hdr;
     PiaMat *mat;
     u8 p10[8];
-    PiaVtx *vtx;
+    ModelVtx *vtx;
     u8 p1C[0xD0 - 0x1C];
 } PiaEnt;
 void level_init_vtx_shade(LevelState *l) {
@@ -830,10 +804,10 @@ void level_init_vtx_shade(LevelState *l) {
     for (i = 0; i < l->objCount; i++) {
         e = (LevelObj *)(&*(PiaEnt *)&l->objs[i].drawData);
         if ((((e->vtx != 0) && (e->model != 0)) && (e->props != 0)) && (e->props->flags & 0x8000)) {
-            for (j = 0; j < (((PiaHdr *)e->model)->n & 0x3FF); j++) {
-                new_var = (u8)(15 * (((PiaVtx *)e->vtx)[j].c >> 5));
+            for (j = 0; j < (e->model->numVerts & 0x3FF); j++) {
+                new_var = (u8)(15 * (e->vtx[j].t >> 5));
                 new_var = new_var >> 1;
-                ((PiaVtx *)e->vtx)[j].shade = new_var;
+                e->vtx[j].a = new_var;
             }
         }
     }
@@ -1174,9 +1148,8 @@ extern u16 sdl_g[] __asm__("gCollisionCellSize");
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
 typedef struct { u8 b[0xD0]; } SdlO;
-typedef struct { s16 ob[6]; u8 cn[4]; } SdlVtx;
-#define SDL_V(i) ((*(SdlVtx * *)&e->vtx)[i])
-#define SDL_ADD(c, v) if (SDL_V(k).cn[c] + v >= 0x100) { SDL_V(k).cn[c] = 0xFF; } else { SDL_V(k).cn[c] += v; }
+#define SDL_V(i) (e->vtx[i])
+#define SDL_ADD(c, v) if (SDL_V(k).c + v >= 0x100) { SDL_V(k).c = 0xFF; } else { SDL_V(k).c += v; }
 #define SDL_GRID (*(SdlC **)((u8 *)sdl_g + 0xA8))
 #define SDL_OBJS (*(u8 **)((u8 *)sdl_g - 8))
 void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
@@ -1243,7 +1216,7 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
     for (i = 0; i < n; i++) {
         e = (u8 *)&((SdlO *)SDL_OBJS)[ids[i]];
         if ((e->flags & 1) && e->vtx != NULL) {
-            for (k = 0; k < (*((u16 *)e->model) & 0x3FF); k++) {
+            for (k = 0; k < (e->model->numVerts & 0x3FF); k++) {
                 dup = 0;
                 for (j = 0; j < cnt; j++) {
                     if (e == sdl_list[j].o && k == sdl_list[j].idx) {
@@ -1252,9 +1225,9 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
                     }
                 }
                 if (!dup) {
-                    w.x = ((SdlVtx *)e->vtx)[k].ob[0];
-                    w.y = ((SdlVtx *)e->vtx)[k].ob[1];
-                    w.z = ((SdlVtx *)e->vtx)[k].ob[2];
+                    w.x = e->vtx[k].x;
+                    w.y = e->vtx[k].y;
+                    w.z = e->vtx[k].z;
                     t = w;
                     w.x = t.x * e->mtx[0][0] + t.y * e->mtx[1][0] + t.z * e->mtx[2][0] + e->mtx[3][0];
                     w.y = t.x * e->mtx[0][1] + t.y * e->mtx[1][1] + t.z * e->mtx[2][1] + e->mtx[3][1];
@@ -1262,13 +1235,13 @@ void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
                     if ((w.x - p[0]) * (w.x - p[0]) + (w.y - p[1]) * (w.y - p[1]) + (w.z - p[2]) * (w.z - p[2]) <= rad) {
                         sdl_list[gLitVtxCount].o = e;
                         sdl_list[gLitVtxCount].idx = k;
-                        sdl_list[gLitVtxCount].r = ((SdlVtx *)e->vtx)[k].cn[0];
-                        sdl_list[gLitVtxCount].g = ((SdlVtx *)e->vtx)[k].cn[1];
-                        sdl_list[gLitVtxCount].b = ((SdlVtx *)e->vtx)[k].cn[2];
+                        sdl_list[gLitVtxCount].r = e->vtx[k].r;
+                        sdl_list[gLitVtxCount].g = e->vtx[k].g;
+                        sdl_list[gLitVtxCount].b = e->vtx[k].b;
                         sdl_list[gLitVtxCount++].a = a4;
-                        SDL_ADD(0, r)
-                        SDL_ADD(1, g)
-                        SDL_ADD(2, b)
+                        SDL_ADD(r, r)
+                        SDL_ADD(g, g)
+                        SDL_ADD(b, b)
                         if (gLitVtxCount >= 0x78) {
                             SDL_DIV8(p[0]);
                             SDL_DIV8(p[1]);
@@ -1350,18 +1323,18 @@ void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
         for (i = 0; i < n; i++) {
             e = (LevelObj *)(sdc_g.objs + ids[i] * 0xD0);
             if ((e->flags & 1) && *(s32 *)&e->vtx != 0) {
-                for (k = 0; k < (*((u16 *)e->model) & 0x3FF); k++) {
-                    v[0] = *(s16 *)(e->vtx + k * 16);
-                    v[1] = *(s16 *)(e->vtx + k * 16 + 2);
-                    v[2] = *(s16 *)(e->vtx + k * 16 + 4);
+                for (k = 0; k < (e->model->numVerts & 0x3FF); k++) {
+                    v[0] = e->vtx[k].x;
+                    v[1] = e->vtx[k].y;
+                    v[2] = e->vtx[k].z;
                     *(SdcV *)w = *(SdcV *)v;
                     v[0] = w[0] * e->mtx[0][0] + w[1] * e->mtx[1][0] + w[2] * e->mtx[2][0] + e->mtx[3][0];
                     v[1] = w[0] * e->mtx[0][1] + w[1] * e->mtx[1][1] + w[2] * e->mtx[2][1] + e->mtx[3][1];
                     v[2] = w[0] * e->mtx[0][2] + w[1] * e->mtx[1][2] + w[2] * e->mtx[2][2] + e->mtx[3][2];
                     if ((v[0] - p[0]) * (v[0] - p[0]) + (v[1] - p[1]) * (v[1] - p[1]) + (v[2] - p[2]) * (v[2] - p[2]) <= rad) {
-                        *(s8 *)(e->vtx + k * 16 + 0xC) = r;
-                        *(s8 *)(e->vtx + k * 16 + 0xD) = g;
-                        *(s8 *)(e->vtx + k * 16 + 0xE) = b;
+                        *(s8 *)&e->vtx[k].r = r;
+                        *(s8 *)&e->vtx[k].g = g;
+                        *(s8 *)&e->vtx[k].b = b;
                     }
                 }
             }
@@ -1794,7 +1767,7 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
     s16 v[3];
     f32 p[3];
     u8 *m;
-    u8 *g;
+    Model *g;
     u8 *par;
     u32 w;
     s32 i;
@@ -1825,29 +1798,29 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
         *(s32 *)(LMM + 0x1C) += 0x10000;
     }
     g = obj->model;
-    for (i = 0; i < (*(u16 *)g & 0x3FF); i++) {
-        mtx_mul_vec3s(v, mtx, *(s32 *)(g + 0xC) + i * 0x10);
+    for (i = 0; i < (g->numVerts & 0x3FF); i++) {
+        mtx_mul_vec3s(v, mtx, (s32)g->verts + i * 0x10);
         if (i == 0) {
             *(LmbV *)&obj->worldMinX = *(LmbV *)v;
             *(LmbV *)&obj->worldMaxX = *(LmbV *)v;
         } else {
-            if (v[0] < LMBS(0xB0)) {
-                LMBS(0xB0) = v[0];
+            if (v[0] < SCALAR(obj->worldMinX)) {
+                SCALAR(obj->worldMinX) = v[0];
             }
-            if (v[1] < LMBS(0xB2)) {
-                LMBS(0xB2) = v[1];
+            if (v[1] < SCALAR(obj->worldMinY)) {
+                SCALAR(obj->worldMinY) = v[1];
             }
-            if (v[2] < LMBS(0xB4)) {
-                LMBS(0xB4) = v[2];
+            if (v[2] < SCALAR(obj->worldMinZ)) {
+                SCALAR(obj->worldMinZ) = v[2];
             }
-            if (LMBS(0xB6) < v[0]) {
-                LMBS(0xB6) = v[0];
+            if (SCALAR(obj->worldMaxX) < v[0]) {
+                SCALAR(obj->worldMaxX) = v[0];
             }
-            if (LMBS(0xB8) < v[1]) {
-                LMBS(0xB8) = v[1];
+            if (SCALAR(obj->worldMaxY) < v[1]) {
+                SCALAR(obj->worldMaxY) = v[1];
             }
-            if (LMBS(0xBA) < v[2]) {
-                LMBS(0xBA) = v[2];
+            if (SCALAR(obj->worldMaxZ) < v[2]) {
+                SCALAR(obj->worldMaxZ) = v[2];
             }
         }
     }
@@ -1866,13 +1839,13 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
         p[1] = obj->mtx[3][1];
         p[2] = obj->mtx[3][2];
     }
-    { f32 d1; d1 = fabs(LMBS(0xB0) - p[0]);
-    if (d1 < fabs(LMBS(0xB6) - p[0])) {
-        d1 = fabs(LMBS(0xB6) - p[0]);
+    { f32 d1; d1 = fabs(SCALAR(obj->worldMinX) - p[0]);
+    if (d1 < fabs(SCALAR(obj->worldMaxX) - p[0])) {
+        d1 = fabs(SCALAR(obj->worldMaxX) - p[0]);
     }
-    dz = fabs(LMBS(0xB4) - p[2]);
-    if (dz < fabs(LMBS(0xBA) - p[2])) {
-        dz = fabs(LMBS(0xBA) - p[2]);
+    dz = fabs(SCALAR(obj->worldMinZ) - p[2]);
+    if (dz < fabs(SCALAR(obj->worldMaxZ) - p[2])) {
+        dz = fabs(SCALAR(obj->worldMaxZ) - p[2]);
     }
     obj->unk24 = __builtin_fsqrt(d1 * d1 + dz * dz); }
     if (*(u8 * *)&obj->mover != NULL) {
@@ -1883,29 +1856,29 @@ void obj_update_bounds(void *obj_, s32 a1, s32 a2, void *mtx_) {
             }
         } }
         if (*(u8 * *)&obj->mover != NULL) if (any) {
-            dx = LMB_MAX(fabs(p[0] - LMBS(0xB0)), fabs(p[0] - LMBS(0xB6)));
-            dy = LMB_MAX(fabs(p[1] - LMBS(0xB2)), fabs(p[1] - LMBS(0xB8)));
-            dz = LMB_MAX(fabs(p[2] - LMBS(0xB4)), fabs(p[2] - LMBS(0xBA)));
+            dx = LMB_MAX(fabs(p[0] - SCALAR(obj->worldMinX)), fabs(p[0] - SCALAR(obj->worldMaxX)));
+            dy = LMB_MAX(fabs(p[1] - SCALAR(obj->worldMinY)), fabs(p[1] - SCALAR(obj->worldMaxY)));
+            dz = LMB_MAX(fabs(p[2] - SCALAR(obj->worldMinZ)), fabs(p[2] - SCALAR(obj->worldMaxZ)));
             asm(""::"f"(dx),"f"(dx));
             r = __builtin_fsqrt(dx * dx + dy * dy + dz * dz);
             t = p[0] - r;
             k = t < 0.0f ? 0 : t;
-            LMBS(0xB0) = k;
+            SCALAR(obj->worldMinX) = k;
             t = p[2] - r;
             k = t < 0.0f ? 0 : t;
-            LMBS(0xB4) = k;
-            LMBS(0xB6) = p[0] + r;
-            LMBS(0xBA) = p[2] + r;
-            LMBS(0xB2) = p[1] - r;
-            LMBS(0xB8) = p[1] + r;
+            SCALAR(obj->worldMinZ) = k;
+            SCALAR(obj->worldMaxX) = p[0] + r;
+            SCALAR(obj->worldMaxZ) = p[2] + r;
+            SCALAR(obj->worldMinY) = p[1] - r;
+            SCALAR(obj->worldMaxY) = p[1] + r;
         }
     }
-    LMBS(0xBC) = LMBS(0xB0) - p[0];
-    LMBS(0xBE) = LMBS(0xB2) - p[1];
-    LMBS(0xC0) = LMBS(0xB4) - p[2];
-    LMBS(0xC2) = LMBS(0xB6) - p[0];
-    LMBS(0xC4) = LMBS(0xB8) - p[1];
-    LMBS(0xC6) = LMBS(0xBA) - p[2];
+    LMBS(0xBC) = SCALAR(obj->worldMinX) - p[0];
+    LMBS(0xBE) = SCALAR(obj->worldMinY) - p[1];
+    LMBS(0xC0) = SCALAR(obj->worldMinZ) - p[2];
+    LMBS(0xC2) = SCALAR(obj->worldMaxX) - p[0];
+    LMBS(0xC4) = SCALAR(obj->worldMaxY) - p[1];
+    LMBS(0xC6) = SCALAR(obj->worldMaxZ) - p[2];
 }
 
 #define LGI_EXP(f) if ((f) != 0.0f) { u16 *h = (u16 *)&(f); u16 v = *h; u16 e = (v & 0xFF80) + (3 << 7); *h = e | (v & 0x7F); }
@@ -2515,10 +2488,6 @@ void level_build_meshes(LevelState *lv, s32 id) {
 
 typedef struct {
     u8 p[0xC];
-    u8 r, g, b, a;
-} LodVtx;
-typedef struct {
-    u8 p[0xC];
     u8 *data;
     u8 p10[0x1C];
     u8 flags;
@@ -2543,30 +2512,30 @@ void level_load_objects_data(LevelState *lv, s32 id) {
             continue;
         }
         m = model_table_lookup(gLevelAssetTable[id].objects[i].model);
-        cnt = *((u16 *)o->model) & 0x3FF;
+        cnt = o->model->numVerts & 0x3FF;
         if (m->info->flags & 1) {
             n = cnt * 16;
-            o->vtx = (u8 *)((LodVtx *)heap_reserve_aligned(n));
-            memcpy((s32)((LodVtx *)o->vtx), (s32)m->info->data, n);
+            o->vtx = heap_reserve_aligned(n);
+            memcpy((s32)((ModelVtx *)((u8 *)o->vtx)), (s32)m->info->data, n);
         } else {
-            o->vtx = (u8 *)((LodVtx *)m->info->data);
+            o->vtx = m->info->data;
             m->info->flags |= 1;
         }
         if (gLevelAssetTable[id].objects[i].color != 0xFF) {
-            for (j = 0; j < (*((u16 *)o->model) & 0x3FF); j++) {
+            for (j = 0; j < (o->model->numVerts & 0x3FF); j++) {
                 u8 col = gLevelAssetTable[id].objects[i].color;
-                ((LodVtx *)o->vtx)[j].r = gLevelAssetTable[id].palette[col * 3];
-                ((LodVtx *)o->vtx)[j].g = gLevelAssetTable[id].palette[col * 3 + 1];
-                ((LodVtx *)o->vtx)[j].b = gLevelAssetTable[id].palette[col * 3 + 2];
-                gamma_correct_rgb8(&((LodVtx *)o->vtx)[j].r);
+                o->vtx[j].r = gLevelAssetTable[id].palette[col * 3];
+                o->vtx[j].g = gLevelAssetTable[id].palette[col * 3 + 1];
+                o->vtx[j].b = gLevelAssetTable[id].palette[col * 3 + 2];
+                gamma_correct_rgb8(&o->vtx[j].r);
             }
         } else {
-            for (j = 0; j < (*((u16 *)o->model) & 0x3FF); j++) {
+            for (j = 0; j < (o->model->numVerts & 0x3FF); j++) {
                 u8 col = rle_read_byte(rle);
-                ((LodVtx *)o->vtx)[j].r = gLevelAssetTable[id].palette[col * 3];
-                ((LodVtx *)o->vtx)[j].g = gLevelAssetTable[id].palette[col * 3 + 1];
-                ((LodVtx *)o->vtx)[j].b = gLevelAssetTable[id].palette[col * 3 + 2];
-                gamma_correct_rgb8(&((LodVtx *)o->vtx)[j].r);
+                o->vtx[j].r = gLevelAssetTable[id].palette[col * 3];
+                o->vtx[j].g = gLevelAssetTable[id].palette[col * 3 + 1];
+                o->vtx[j].b = gLevelAssetTable[id].palette[col * 3 + 2];
+                gamma_correct_rgb8(&o->vtx[j].r);
             }
         }
     }
@@ -2769,7 +2738,7 @@ void level_load_triggers(LevelState *lvl, s32 idx) {
             t->counter = 0;
             t->shadow = 0;
         }
-        if (lvl->objs[n].model != NULL && *(void **)(lvl->objs[n].model + 0x10) != NULL
+        if (lvl->objs[n].model != NULL && lvl->objs[n].model->anim != NULL
             && lvl->objs[n].script == NULL) {
             lvl->objs[n].script = ((void *(*)(s32))heap_reserve)(0x18);
             lvl->objs[n].script->type = 2;

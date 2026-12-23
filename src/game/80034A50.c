@@ -1,24 +1,18 @@
 #include "common.h"
+#include "model.h"
+#include "m2c_macros.h"
 #include "level.h"
 
-typedef struct {
-    s32 count;
-    s32 pad4;
-    s32 nverts;
-    void *verts;
-    void *edges;
-} SvbSh;
 void heap_select(s32);
 void *heap_reserve_aligned(s32);
 void heap_clear(void);
 void shadow_build_mesh(void *, void *, void *, void *, u8);
 void shadow_alloc_buffers();
 void *memcpy(void *, const void *, u32);
-#define SVD ((*(SvbSh * *)(*(u8 **)(obj + 8) + 0x18))[i])
 #define SVO(o, t) (((t *)obj)[(o) / sizeof(t)])
 void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
 {
-  SvbSh sh[3];
+  ModelOutline sh[3];
   u8 *m;
   s16 *v;
   s16 *e;
@@ -41,32 +35,32 @@ void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
   }
   if (!flag)
   {
-    if ((*((void **) (obj->model + 0x18))) == 0)
+    if ((obj->model->outlines) == 0)
     {
       heap_select(1);
       for (i = 0; i < 3; i++)
       {
         sh[i].count = 0;
-        n = (*((u16 *) (obj->model + 2))) & 0x7FFF;
-        sh[i].pad4 = n * 6;
+        n = (obj->model->numTris) & 0x7FFF;
+        sh[i].count2 = n * 6;
         sh[i].edges = heap_reserve_aligned(n * 0x30);
       }
 
       shadow_build_mesh(obj, &sh[0], &sh[1], &sh[2], 0);
       heap_select(0);
-      *((void **) (obj->model + 0x18)) = heap_reserve_aligned(0x3C);
+      obj->model->outlines = heap_reserve_aligned(0x3C);
       for (i = 0; i < 3; i++)
       {
         shadow_alloc_buffers(&sh[i], obj, i);
-        (*((SvbSh **) (obj->model + 0x18)))[i].count = ((*((SvbSh **) (obj->model + 0x18)))[i].pad4 = sh[i].count);
-        (*((SvbSh **) (obj->model + 0x18)))[i].nverts = sh[i].nverts;
+        (obj->model->outlines)[i].count = ((obj->model->outlines)[i].count2 = sh[i].count);
+        (obj->model->outlines)[i].nverts = sh[i].nverts;
         if (ext && ext)
         {
         }
-        (*((SvbSh **) (obj->model + 0x18)))[i].verts = heap_reserve_aligned(sh[i].nverts * 4);
-        (*((SvbSh **) (obj->model + 0x18)))[i].edges = heap_reserve_aligned(sh[i].count * 8);
-        memcpy((*((SvbSh **) (obj->model + 0x18)))[i].edges, sh[i].edges, sh[i].count * 8);
-        memcpy((*((SvbSh **) (obj->model + 0x18)))[i].verts, sh[i].verts, sh[i].nverts * 4);
+        (obj->model->outlines)[i].verts = heap_reserve_aligned(sh[i].nverts * 4);
+        (obj->model->outlines)[i].edges = heap_reserve_aligned(sh[i].count * 8);
+        memcpy((obj->model->outlines)[i].edges, sh[i].edges, sh[i].count * 8);
+        memcpy((obj->model->outlines)[i].verts, sh[i].verts, sh[i].nverts * 4);
       }
 
       heap_select(1);
@@ -77,22 +71,22 @@ void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
   }
   if ((obj->script != 0) && (obj->script->type == 0xB))
   {
-    ext = (*((s16 *) (obj->model + 0x28))) - (*((s16 *) (obj->model + 0x22)));
-    t = (*((s16 *) (obj->model + 0x26))) - (*((s16 *) (obj->model + 0x20)));
+    ext = (obj->model->maxY) - (obj->model->minY);
+    t = (obj->model->maxX) - (obj->model->minX);
     ext = (ext < t) ? (t) : (ext);
-{ register f32 u asm("$f2") = (*((s16 *) (obj->model + 0x2A))) - (*((s16 *) (obj->model + 0x24))); f32 r = ext; if (ext < u) r = u; ext = r; }
-    if ((*((void **) (obj->model + 0x18))) == 0)
+{ register f32 u asm("$f2") = (obj->model->maxZ) - (obj->model->minZ); f32 r = ext; if (ext < u) r = u; ext = r; }
+    if ((obj->model->outlines) == 0)
     {
       ext *= 0.4f;
-      c = ((*((s16 *) (obj->model + 0x26))) + (*((s16 *) (obj->model + 0x20)))) * 0.5f;
-      *((s16 *) (obj->model + 0x26)) = c + ext;
-      *((s16 *) (obj->model + 0x20)) = c - ext;
-      c = ((*((s16 *) (obj->model + 0x28))) + (*((s16 *) (obj->model + 0x22)))) * 0.5f;
-      *((s16 *) (obj->model + 0x28)) = c + ext;
-      *((s16 *) (obj->model + 0x22)) = c - ext;
-      c = ((*((s16 *) (obj->model + 0x2A))) + (*((s16 *) (obj->model + 0x24)))) * 0.5f;
-      *((s16 *) (obj->model + 0x2A)) = c + ext;
-      *((s16 *) (obj->model + 0x24)) = c - ext;
+      c = ((obj->model->maxX) + (obj->model->minX)) * 0.5f;
+      obj->model->maxX = c + ext;
+      obj->model->minX = c - ext;
+      c = ((obj->model->maxY) + (obj->model->minY)) * 0.5f;
+      obj->model->maxY = c + ext;
+      obj->model->minY = c - ext;
+      c = ((obj->model->maxZ) + (obj->model->minZ)) * 0.5f;
+      obj->model->maxZ = c + ext;
+      obj->model->minZ = c - ext;
     }
     lo = gCurLevel->collisionCellSize * gCurLevel->cellScale;
     ext *= ((f32 *) obj)[0x20 / (sizeof(f32))];
@@ -122,39 +116,39 @@ void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
       ((s16 *) obj)[0xB4 / (sizeof(s16))] = c - ext;
     }
   }
-  if ((*((void **) (obj->model + 0x18))) == 0)
+  if ((obj->model->outlines) == 0)
   {
-    *((u16 *) (obj->model + 2)) |= 0x8000;
-    *((void **) (obj->model + 0x18)) = heap_reserve_aligned(0x3C);
+    obj->model->numTris |= 0x8000;
+    obj->model->outlines = heap_reserve_aligned(0x3C);
     for (i = 0; i < 3; i++)
     {
-      (*((SvbSh **) (obj->model + 0x18)))[i].count = ((*((SvbSh **) (obj->model + 0x18)))[i].pad4 = 4);
-      (*((SvbSh **) (obj->model + 0x18)))[i].nverts = 4;
-      (*((SvbSh **) (obj->model + 0x18)))[i].verts = heap_reserve_aligned(0x10);
-      (*((SvbSh **) (obj->model + 0x18)))[i].edges = heap_reserve_aligned(0x20);
-      v = (*((SvbSh **) (obj->model + 0x18)))[i].verts;
-      e = (*((SvbSh **) (obj->model + 0x18)))[i].edges;
+      (obj->model->outlines)[i].count = ((obj->model->outlines)[i].count2 = 4);
+      (obj->model->outlines)[i].nverts = 4;
+      (obj->model->outlines)[i].verts = heap_reserve_aligned(0x10);
+      (obj->model->outlines)[i].edges = heap_reserve_aligned(0x20);
+      v = (obj->model->outlines)[i].verts;
+      e = (obj->model->outlines)[i].edges;
       switch (i)
       {
         case 0:
-          v[0] = (v[2] = *((s16 *) (obj->model + 0x22)));
-          v[4] = (v[6] = *((s16 *) (obj->model + 0x28)));
-          v[1] = (v[5] = *((s16 *) (obj->model + 0x24)));
-          v[3] = (v[7] = *((s16 *) (obj->model + 0x2A)));
+          v[0] = (v[2] = obj->model->minY);
+          v[4] = (v[6] = obj->model->maxY);
+          v[1] = (v[5] = obj->model->minZ);
+          v[3] = (v[7] = obj->model->maxZ);
           break;
 
         case 1:
-          v[0] = (v[2] = *((s16 *) (obj->model + 0x20)));
-          v[4] = (v[6] = *((s16 *) (obj->model + 0x26)));
-          v[1] = (v[5] = *((s16 *) (obj->model + 0x24)));
-          v[3] = (v[7] = *((s16 *) (obj->model + 0x2A)));
+          v[0] = (v[2] = obj->model->minX);
+          v[4] = (v[6] = obj->model->maxX);
+          v[1] = (v[5] = obj->model->minZ);
+          v[3] = (v[7] = obj->model->maxZ);
           break;
 
         case 2:
-          v[0] = (v[2] = *((s16 *) (obj->model + 0x20)));
-          v[4] = (v[6] = *((s16 *) (obj->model + 0x26)));
-          v[1] = (v[5] = *((s16 *) (obj->model + 0x22)));
-          v[3] = (v[7] = *((s16 *) (obj->model + 0x28)));
+          v[0] = (v[2] = obj->model->minX);
+          v[4] = (v[6] = obj->model->maxX);
+          v[1] = (v[5] = obj->model->minY);
+          v[3] = (v[7] = obj->model->maxY);
           break;
 
       }
@@ -178,40 +172,22 @@ void shadow_volume_build(LevelObj *obj, s16 a1, void *a2)
 
 #define fabs __builtin_fabs
 typedef struct {
-    s16 nx;
-    s16 nz;
-    u16 v0;
-    u16 v1;
-} SvaEdge;
-typedef struct {
-    s32 count;
-    s32 nidx;
-    s32 nverts;
-    void *verts;
-    SvaEdge *edges;
-} SvaShadow;
-typedef struct {
-    s16 x, y, z;
-    u8 pad[0xA];
-} SvaVtx;
-typedef struct {
     f32 x, y, z, w;
 } SvaV;
-#define SVA_MESH (*(u8 **)((u8 *)obj + 8))
 void shadow_volume_build_alt(LevelObj *obj)
 {
-  SvaShadow s;
+  ModelOutline s;
   SvaV e1;
   SvaV e2;
   SvaV n;
-  SvaVtx *vt;
-  SvaVtx *p;
-  SvaVtx *q;
-  SvaVtx *a;
-  SvaVtx *b;
-  SvaEdge *ed;
-  SvaEdge *ed2;
-  SvaEdge *eb;
+  ModelVtx *vt;
+  ModelVtx *p;
+  ModelVtx *q;
+  ModelVtx *a;
+  ModelVtx *b;
+  ModelEdge *ed;
+  ModelEdge *ed2;
+  ModelEdge *eb;
   u32 *tri;
   s32 i;
   u32 j;
@@ -226,26 +202,26 @@ void shadow_volume_build_alt(LevelObj *obj)
   s32 y1;
   s32 y2;
   s32 nf;
-  SvaShadow *hd;
+  ModelOutline *hd;
   heap_select(0);
-  if ((*((void **) (obj->model + 0x1C))) != 0)
+  if ((obj->model->wallOutline) != 0)
   {
     return;
   }
-  *((void **) (obj->model + 0x1C)) = heap_reserve(0x14);
+  obj->model->wallOutline = heap_reserve(0x14);
   heap_select(1);
   s.count = 0;
-  nf = (*((u16 *) (obj->model + 2))) & 0x7FFF;
-  s.nidx = nf * 6;
-  s.nverts = (*((u16 *) obj->model)) & 0x3FF;
+  nf = (obj->model->numTris) & 0x7FFF;
+  s.count2 = nf * 6;
+  s.nverts = (obj->model->numVerts) & 0x3FF;
   s.edges = heap_reserve(nf * 0x30);
   shadow_build_mesh(obj, 0, &s, 0, 1);
-  vt = *((SvaVtx **) (obj->model + 0xC));
+  vt = obj->model->verts;
   for (i = 0; i < s.count; i++)
   {
-    for (j = 0; j < ((*((u16 *) (obj->model + 2))) & 0x7FFF); j++)
+    for (j = 0; j < ((obj->model->numTris) & 0x7FFF); j++)
     {
-      tri = (*((u32 **) (obj->model + 0x14))) + j;
+      tri = (obj->model->tris) + j;
       e1.x = vt[((*tri) >> 12) & 0x3FF].x - vt[(*tri) >> 22].x;
       e1.y = vt[((*tri) >> 12) & 0x3FF].y - vt[(*tri) >> 22].y;
       e1.z = vt[((*tri) >> 12) & 0x3FF].z - vt[(*tri) >> 22].z;
@@ -264,8 +240,8 @@ void shadow_volume_build_alt(LevelObj *obj)
       }
       w = *tri;
 { s32 ya, yb; { register u32 k asm("$2"); k = w >> 2; asm("":"=r"(k):"0"(k)); v2 = k & 0x3FF; }
-{ register SvaVtx *pa asm("$3") = (SvaVtx *)(v2 * 16 + (s32)vt); { register u32 k asm("$2"); asm(""::"r"(pa):"$2"); k = w >> 12; asm("":"=r"(k):"0"(k)); t2 = k & 0x3FF; }
-{ SvaVtx *pb = (SvaVtx *)(t2 * 16 + (s32)vt); asm("":"=r"(pa):"0"(pa),"r"(pb)); ya = pa->y; yb = pb->y; }
+{ register ModelVtx *pa asm("$3") = (ModelVtx *)(v2 * 16 + (s32)vt); { register u32 k asm("$2"); asm(""::"r"(pa):"$2"); k = w >> 12; asm("":"=r"(k):"0"(k)); t2 = k & 0x3FF; }
+{ ModelVtx *pb = (ModelVtx *)(t2 * 16 + (s32)vt); asm("":"=r"(pa):"0"(pa),"r"(pb)); ya = pa->y; yb = pb->y; }
 }
 { s32 lt = ya < yb; asm("":"=r"(w):"0"(w),"r"(lt)); v0 = w >> 22; if (lt)
       {
@@ -307,13 +283,13 @@ void shadow_volume_build_alt(LevelObj *obj)
       e2.x = q->x;
       e2.y = q->y;
       e2.z = q->z;
-      ed = (SvaEdge *)(i * 8 + (s32)s.edges);
-      a = (SvaVtx *)(ed->v0 * 16 + (s32)vt);
+      ed = (ModelEdge *)(i * 8 + (s32)s.edges);
+      a = (ModelVtx *)(ed->v0 * 16 + (s32)vt);
       if ((e1.y < a->y) || (e2.y < a->y))
       {
         continue;
       }
-      b = (SvaVtx *)(ed->v1 * 16 + (s32)vt);
+      b = (ModelVtx *)(ed->v1 * 16 + (s32)vt);
       if ((e1.y < b->y) || (e2.y < b->y))
       {
         continue;
@@ -344,8 +320,8 @@ void shadow_volume_build_alt(LevelObj *obj)
   {
     for (j = 0; j < i; j++)
     {
-      ed2 = (SvaEdge *)(i * 8 + (s32)s.edges);
-      eb = (SvaEdge *)(j * 8 + (s32)s.edges);
+      ed2 = (ModelEdge *)(i * 8 + (s32)s.edges);
+      eb = (ModelEdge *)(j * 8 + (s32)s.edges);
       if (((ed2->v0 == eb->v0) && (ed2->v1 == eb->v1)) || ((ed2->v1 == eb->v0) && (ed2->v0 == eb->v1)))
       {
         s.edges[i] = s.edges[--s.count];
@@ -356,57 +332,35 @@ void shadow_volume_build_alt(LevelObj *obj)
   }
 
   heap_select(0);
-  hd = *((SvaShadow **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C));
-  hd->count = (hd->nidx = s.count);
-  ((SvaShadow *) (*((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C))))->edges = heap_reserve(s.count * 8);
-  memcpy(((SvaShadow *) (*((void **) ((*((u8 **) (((u8 *) obj) + 8))) + 0x1C))))->edges, s.edges, s.count * 8);
+  hd = obj->model->wallOutline;
+  hd->count = (hd->count2 = s.count);
+  obj->model->wallOutline->edges = heap_reserve(s.count * 8);
+  memcpy(obj->model->wallOutline->edges, s.edges, s.count * 8);
   heap_select(1);
   heap_clear();
   heap_nop(s.edges);
   heap_select(0);
 }
 
-typedef struct {
-    s16 x0;
-    s16 x2;
-    u16 v0;
-    u16 v1;
-} SabEdge;
 
-typedef struct {
-    s32 count;
-    s32 pad4;
-    s32 nverts;
-    s16 (*verts)[2];
-    SabEdge *edges;
-} SabShadow;
 
-typedef struct {
-    s16 x, y, z;
-    u8 pad[0xA];
-} SabVtx;
 
-typedef struct {
-    u16 hdr;
-    u8 pad2[0xA];
-    SabVtx *verts;
-} SabMesh;
 
 #define SAB_REMAP(field)                                                                                               \
     if (map[s->edges[i].field] == 0) {                                                                                 \
         v = s->edges[i].field;                                                                                         \
         switch (axis) {                                                                                                \
             case 0:                                                                                                    \
-                s->verts[s->nverts][0] = (*(SabMesh **)(obj + 8))->verts[v].y;                                         \
-                s->verts[s->nverts][1] = (*(SabMesh **)(obj + 8))->verts[v].z;                                         \
+                s->verts[s->nverts][0] = SCALAR(obj->model)->verts[v].y;                                         \
+                s->verts[s->nverts][1] = SCALAR(obj->model)->verts[v].z;                                         \
                 break;                                                                                                 \
             case 1:                                                                                                    \
-                s->verts[s->nverts][0] = (*(SabMesh **)(obj + 8))->verts[v].x;                                         \
-                s->verts[s->nverts][1] = (*(SabMesh **)(obj + 8))->verts[v].z;                                         \
+                s->verts[s->nverts][0] = SCALAR(obj->model)->verts[v].x;                                         \
+                s->verts[s->nverts][1] = SCALAR(obj->model)->verts[v].z;                                         \
                 break;                                                                                                 \
             case 2:                                                                                                    \
-                s->verts[s->nverts][0] = (*(SabMesh **)(obj + 8))->verts[v].x;                                         \
-                s->verts[s->nverts][1] = (*(SabMesh **)(obj + 8))->verts[v].y;                                         \
+                s->verts[s->nverts][0] = SCALAR(obj->model)->verts[v].x;                                         \
+                s->verts[s->nverts][1] = SCALAR(obj->model)->verts[v].y;                                         \
                 break;                                                                                                 \
         }                                                                                                              \
         map[v] = s->nverts + 1;                                                                                        \
@@ -414,27 +368,27 @@ typedef struct {
     }                                                                                                                  \
     s->edges[i].field = map[s->edges[i].field] - 1;
 
-void shadow_alloc_buffers(SabShadow *s, u8 *obj, s32 axis) {
+void shadow_alloc_buffers(ModelOutline *s, LevelObj *obj, s32 axis) {
     s16 *map;
     s32 i;
     s32 v;
     u16 a, b;
 
-    s->verts = heap_reserve((((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF) * 4);
+    s->verts = heap_reserve((SCALAR(obj->model)->numVerts & 0x3FF) * 4);
     s->nverts = 0;
-    map = heap_reserve((((SabMesh *)*(u8 **)(obj + 8))->hdr & 0x3FF) * 2);
+    map = heap_reserve((SCALAR(obj->model)->numVerts & 0x3FF) * 2);
     for (i = 0; i < s->count; i++) {
-        if (s->edges[i].x0 == 0xFF && s->edges[i].x2 == 0) {
-            s->edges[i].x0 = 0x100;
+        if (s->edges[i].nx == 0xFF && s->edges[i].nz == 0) {
+            s->edges[i].nx = 0x100;
         }
-        if (s->edges[i].x2 == 0xFF && s->edges[i].x0 == 0) {
-            s->edges[i].x2 = 0x100;
+        if (s->edges[i].nz == 0xFF && s->edges[i].nx == 0) {
+            s->edges[i].nz = 0x100;
         }
-        if (s->edges[i].x0 == -0xFF && s->edges[i].x2 == 0) {
-            s->edges[i].x0 = -0x100;
+        if (s->edges[i].nx == -0xFF && s->edges[i].nz == 0) {
+            s->edges[i].nx = -0x100;
         }
-        if (s->edges[i].x2 == -0xFF && s->edges[i].x0 == 0) {
-            s->edges[i].x2 = -0x100;
+        if (s->edges[i].nz == -0xFF && s->edges[i].nx == 0) {
+            s->edges[i].nz = -0x100;
         }
         SAB_REMAP(v0)
         SAB_REMAP(v1)
@@ -453,10 +407,6 @@ void shadow_alloc_buffers(SabShadow *s, u8 *obj, s32 axis) {
 void vec3_cross();
 void debug_printf();
 typedef struct {
-    s16 x, y, z;
-    s16 pad[5];
-} SfsV;
-typedef struct {
     s16 a, b;
 } SfsP;
 typedef struct {
@@ -470,7 +420,7 @@ void shadow_find_silhouette(s32 *list, u8 *mdl, s32 a, s32 b, s32 tri, s32 axis)
     f32 c3[3];
     f32 e1[3];
     f32 e2[3];
-    SfsV *v;
+    ModelVtx *v;
     u32 *tp;
     s32 c;
     s32 nx, ny;
@@ -478,7 +428,7 @@ void shadow_find_silhouette(s32 *list, u8 *mdl, s32 a, s32 b, s32 tri, s32 axis)
     register f32 d asm("$f4");
     register f32 l asm("$f2");
 
-    v = *(SfsV **)(*(u8 **)(mdl + 8) + 0xC);
+    v = *(ModelVtx **)(*(u8 **)(mdl + 8) + 0xC);
     if (list[0] >= list[1]) {
         debug_printf("Too many silhouette edges.");
         return;
@@ -589,14 +539,10 @@ typedef struct {
     s16 v0;
     s16 v1;
 } SppE;
-typedef struct {
-    s16 x, y, z;
-    s16 pad[5];
-} SppV;
 #define SPP_NEAR(p, q)                                                                                                 \
     (__builtin_fabs((p).x - (q).x) < 0.1f && __builtin_fabs((p).y - (q).y) < 0.1f &&                                   \
      __builtin_fabs((p).z - (q).z) < 0.1f)
-void shadow_project_points(SppV *v, SppE *e, s32 *n, s32 tri, s32 a, s32 b) {
+void shadow_project_points(ModelVtx *v, SppE *e, s32 *n, s32 tri, s32 a, s32 b) {
     s32 i;
 
     if (a == b) {
@@ -639,27 +585,27 @@ typedef struct {
 
 #define SBC_NEAR(p, q) (__builtin_fabs((f64)((p).a - (q).a)) < 0.1f && __builtin_fabs((f64)((p).b - (q).b)) < 0.1f)
 
-void shadow_build_caps(SabShadow *s, LevelObj *obj, s32 axis) {
+void shadow_build_caps(ModelOutline *s, LevelObj *obj, s32 axis) {
     u32 i;
     s32 j;
     SbcPt *pts;
     u16 t;
     u16 u;
 
-    pts = heap_reserve((((SabMesh *)obj->model)->hdr & 0x3FF) * 4);
-    for (i = 0; i < (((SabMesh *)obj->model)->hdr & 0x3FF); i++) {
+    pts = heap_reserve((obj->model->numVerts & 0x3FF) * 4);
+    for (i = 0; i < (obj->model->numVerts & 0x3FF); i++) {
         switch (axis) {
             case 0:
-                pts[i].a = ((SabMesh *)obj->model)->verts[i].y;
-                pts[i].b = ((SabMesh *)obj->model)->verts[i].z;
+                pts[i].a = obj->model->verts[i].y;
+                pts[i].b = obj->model->verts[i].z;
                 break;
             case 1:
-                pts[i].a = ((SabMesh *)obj->model)->verts[i].x;
-                pts[i].b = ((SabMesh *)obj->model)->verts[i].z;
+                pts[i].a = obj->model->verts[i].x;
+                pts[i].b = obj->model->verts[i].z;
                 break;
             case 2:
-                pts[i].a = ((SabMesh *)obj->model)->verts[i].x;
-                pts[i].b = ((SabMesh *)obj->model)->verts[i].y;
+                pts[i].a = obj->model->verts[i].x;
+                pts[i].b = obj->model->verts[i].y;
                 break;
         }
     }
@@ -688,7 +634,7 @@ void shadow_build_caps(SabShadow *s, LevelObj *obj, s32 axis) {
             s->edges[i].v1 = t;
             s->edges[i].v0 = u;
         }
-        if (s->edges[i].v0 == s->edges[i].v1 || (s->edges[i].x0 == 0 && s->edges[i].x2 == 0)) {
+        if (s->edges[i].v0 == s->edges[i].v1 || (s->edges[i].nx == 0 && s->edges[i].nz == 0)) {
             s->edges[i] = s->edges[s->count - 1];
             i--;
             s->count--;
@@ -718,13 +664,9 @@ typedef struct {
 typedef struct {
     f32 x[3];
 } SbmN;
-typedef struct {
-    s16 p[3];
-    u8 pad[0xA];
-} SbmVt;
-#define SBM_MESH (*(u8 **)((u8 *)obj + 8))
-#define SBM_NF (*(u16 *)(SBM_MESH + 2) & 0x7FFF)
-#define SBM_VT (*(SbmVt **)(SBM_MESH + 0xC))
+#define SBM_MESH SCALAR(((LevelObj *)obj)->model)
+#define SBM_NF (SBM_MESH->numTris & 0x7FFF)
+#define SBM_VT (SBM_MESH->verts)
 #define SBM_SIL(dst, f, ax) ((void (*)(void *, void *, s32, s32, s32, s32))shadow_find_silhouette)(dst, obj, e->v0, e->v1, f, ax)
 #define SBM_TEST(dst, k, ax)                                                                                           \
     if ((nrm[e->fa].x[k] < 0.0f && nrm[e->fb].x[k] >= 0.0f) || flat ||                                                \
@@ -749,26 +691,26 @@ void shadow_build_mesh(void *obj, void *sx, void *sy, void *sz, u8 noy) {
     u8 flat;
 
     edges = heap_reserve(SBM_NF * 0x30);
-nrm = heap_reserve(SBM_NF * 0xC); i = 0; { u8 *q = SBM_MESH; u32 cn = *(u16 *)(q + 2) & 0x7FFF; asm("":"=m"(n):"r"(nrm),"r"(cn)); n = 0; if (i < cn) do {
-        { s32 j = i << 2; u8 *t = *(u8 **)(q + 0x14); w = *(u32 *)(t + j); }
+nrm = heap_reserve(SBM_NF * 0xC); i = 0; { Model *q = SBM_MESH; u32 cn = q->numTris & 0x7FFF; asm("":"=m"(n):"r"(nrm),"r"(cn)); n = 0; if (i < cn) do {
+        { s32 j = i << 2; u8 *t = (u8 *)q->tris; w = *(u32 *)(t + j); }
         a = w >> 12;
         a &= 0x3FF;
         b = w >> 2;
         b &= 0x3FF;
         c = w >> 22;
         if ((c != a) & (c != b) && a != b) {
-            ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(*(SbmVt **)(q + 0xC), edges, &n, i, c, a);
+            ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(q->verts, edges, &n, i, c, a);
             ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(SBM_VT, edges, &n, i, a, b);
             ((void (*)(void *, void *, s32 *, s32, s32, s32))shadow_project_points)(SBM_VT, edges, &n, i, b, c);
-            e1[0] = SBM_VT[a].p[0] - SBM_VT[c].p[0];
-            e1[1] = SBM_VT[a].p[1] - SBM_VT[c].p[1];
-            e1[2] = SBM_VT[a].p[2] - SBM_VT[c].p[2];
-            e2[0] = SBM_VT[b].p[0] - SBM_VT[c].p[0];
-            e2[1] = SBM_VT[b].p[1] - SBM_VT[c].p[1];
-            e2[2] = SBM_VT[b].p[2] - SBM_VT[c].p[2];
+            e1[0] = SBM_VT[a].x - SBM_VT[c].x;
+            e1[1] = SBM_VT[a].y - SBM_VT[c].y;
+            e1[2] = SBM_VT[a].z - SBM_VT[c].z;
+            e2[0] = SBM_VT[b].x - SBM_VT[c].x;
+            e2[1] = SBM_VT[b].y - SBM_VT[c].y;
+            e2[2] = SBM_VT[b].z - SBM_VT[c].z;
             ((void (*)(void *, f32 *, f32 *))vec3_cross)(&nrm[i], e1, e2);
         }
-    i++; q = SBM_MESH; } while (i < (*(u16 *)(q + 2) & 0x7FFF)); }
+    i++; q = SBM_MESH; } while (i < (q->numTris & 0x7FFF)); }
     for (i = 0; (s32)i < n; i++) {
         e = &edges[i];
         if (e->fb != -1) {
