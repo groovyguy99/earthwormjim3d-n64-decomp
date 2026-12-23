@@ -9,7 +9,7 @@ u16 screen_wipe_get_state();                                /* static */
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern void *D_800AF154;
-extern M2C_UNK D_800BF6F0;
+extern M2C_UNK kWipeStartMatrix;
 extern M2C_UNK gWipeMtx;
 extern M2C_UNK gWipeMtxF;
 extern M2C_UNK gWipeMatrix;
@@ -176,7 +176,7 @@ void screen_wipe_start(u16 arg0, s32 arg1, s32 arg2) {
     u16 var_v0;
 
     var_t0 = &sp10;
-    var_a3 = &D_800BF6F0;
+    var_a3 = &kWipeStartMatrix;
     do {
         temp_a0 = M2C_FIELD(var_a3, s32 *, 8);
         M2C_FIELD(var_t0, s32 *, 0) = (s32) M2C_FIELD(var_a3, s32 *, 0);
@@ -185,7 +185,7 @@ void screen_wipe_start(u16 arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(var_t0, s32 *, 0xC) = (s32) M2C_FIELD(var_a3, s32 *, 0xC);
         var_a3 += 0x10;
         var_t0 += 0x10;
-    } while (var_a3 != (&D_800BF6F0 + 0x40));
+    } while (var_a3 != (&kWipeStartMatrix + 0x40));
     if (arg1 != 0) {
         switch (arg2) {                             /* switch 1; irregular */
         case 0:                                     /* switch 1 */

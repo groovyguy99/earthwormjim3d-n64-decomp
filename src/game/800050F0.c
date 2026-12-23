@@ -10,7 +10,7 @@ M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern
 u16 screen_wipe_get_state();                                               /* static */
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
-extern M2C_UNK D_800BF6F0;
+extern M2C_UNK kWipeStartMatrix;
 extern M2C_UNK gWipeMtx;
 extern M2C_UNK gWipeMtxF;
 extern M2C_UNK gWipeMatrix;
@@ -152,7 +152,7 @@ u16 screen_wipe_get_state(void) {
     return gScreenWipeState;
 }
 
-const u32 rodata_800BF6F0[] __asm__("D_800BF6F0") = {
+const u32 rodata_800BF6F0[] __asm__("kWipeStartMatrix") = {
     0xBECCCCCD, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3ECCCCCD, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0xBECCCCCD, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
 };
@@ -161,7 +161,7 @@ typedef struct {
     f32 m[16];
 } CasM;
 void screen_wipe_start(u16 a0, s32 on, s32 mode) {
-    CasM m = *(CasM *)&D_800BF6F0;
+    CasM m = *(CasM *)&kWipeStartMatrix;
     if (on != 0) {
         switch (mode) {
             case 0:

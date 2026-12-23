@@ -190,8 +190,8 @@ extern M2C_UNK *gBackdropPtr17 __asm__("gBackdropTable+0x44");
 extern M2C_UNK *gBackdropPtr18 __asm__("gBackdropTable+0x48");
 extern M2C_UNK *gBackdropPtr19 __asm__("gBackdropTable+0x4C");
 extern M2C_UNK *gBackdropPtr20 __asm__("gBackdropTable+0x50");
-extern u8 D_800A6E20;
-extern u8 D_800A6E21;
+extern u8 gEnemy11GrabDone;
+extern u8 gEnemy11FollowReady;
 extern u16 gEnemy11HintStep;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
@@ -5841,16 +5841,16 @@ void enemy_ai_11(Enemy *o, Enemy11Params *d) {
                 if (dist < 10.0f) {
                     t = gPlayer->state;
                     if ((u32)(t - 0x10) >= 2 && (t != 0x18 || gPlayer->aimPhase != 3) && gLevelExitTimer == 0 &&
-                        D_800A6E20 == 0) {
+                        gEnemy11GrabDone == 0) {
                         pos = *(Vec3f *)&e->mtx[3][0];
                         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(
                             &gSfxPlayer, 0x25D, 0x64, 0x64, &gCameraMatrix, &pos.x, NULL, 0);
                         o->unkB2 = 30;
                         ((void (*)(void *, s32))ai_set_state)(o, 4);
-                        D_800A6E20 = 1;
+                        gEnemy11GrabDone = 1;
                     }
                 } else {
-                    D_800A6E20 = 0;
+                    gEnemy11GrabDone = 0;
                 }
             } else if (o->state == 4) {
                 e->mtx[3][0] = gPlayer->mtx[3][0];
@@ -5909,7 +5909,7 @@ void enemy_ai_11(Enemy *o, Enemy11Params *d) {
                 e->facing = gPlayer->moveDir;
                 o->unkB2 = 100;
                 ((void (*)(void *, s32))ai_set_state)(o, 1);
-                D_800A6E21 = 0;
+                gEnemy11FollowReady = 0;
             }
         }
         break;
@@ -5925,15 +5925,15 @@ void enemy_ai_11(Enemy *o, Enemy11Params *d) {
             ((void (*)(void *, s32))ai_set_state)(o, 9);
         }
         if (gLevelExitTimer == 0) {
-            D_800A6E21 = 1;
+            gEnemy11FollowReady = 1;
         }
-        if (D_800A6E21 != 0 && gLevelExitTimer != 0 && gLevelExitKind == 0) {
+        if (gEnemy11FollowReady != 0 && gLevelExitTimer != 0 && gLevelExitKind == 0) {
             e->mtx[3][0] = gPlayer->mtx[3][0] - gPlayer->moveDir.x * 10.0f;
             e->mtx[3][1] = gPlayer->mtx[3][1] - gPlayer->moveDir.y * 10.0f + 5.0f;
             e->mtx[3][2] = gPlayer->mtx[3][2] - gPlayer->moveDir.z * 10.0f;
             e->facing = gPlayer->moveDir;
             o->unkB2 = 100;
-            D_800A6E21 = 0;
+            gEnemy11FollowReady = 0;
         }
         break;
     case 14:

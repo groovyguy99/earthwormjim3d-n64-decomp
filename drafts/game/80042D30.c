@@ -63,11 +63,11 @@ extern u16 gDebugCollisionCount;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
 extern u8 gBeamStepCounter;
-extern u8 D_800A8592;
+extern u8 gBeamSfxIndex;
 extern s32 gShotCounter;
 extern M2C_UNK gFontColors;
-extern M2C_UNK D_800A85A1;
-extern M2C_UNK D_800A85A2;
+extern M2C_UNK gFontColorsG;
+extern M2C_UNK gFontColorsB;
 extern M2C_UNK gTextJitterTable;
 extern u8 gFontHiResPass;
 extern M2C_UNK D_800AED24;
@@ -80,7 +80,7 @@ extern u8 gShowFps;
 extern u8 gShowCoords;
 extern u8 gShowHeap;
 extern f32 D_800AF164;
-extern M2C_UNK D_800C2090;
+extern M2C_UNK kDebrisIdentity;
 extern M2C_UNK D_800D3720;
 extern u16 gSfxQueueCount;
 extern M2C_UNK D_800D40D8;
@@ -94,7 +94,7 @@ extern s32 D_800DFB00;
 extern s32 D_800DFB04;
 extern u8 D_800E03E2;
 extern M2C_UNK gCoordsText;
-extern u8 D_800E0D60;
+extern u8 gTitleLoadPending;
 extern u8 gNoController;
 extern M2C_UNK gWeaponTypes;
 extern s32 D_800E747C;
@@ -424,9 +424,9 @@ block_9:
                     sp58 += rand_signed_float() * 0.8f;
                     obj_spawn(0x092D0405, 0xAU, &sp20, 0.5f, &sp50, 0);
                 } while (var_s0_4 < 6);
-                temp_v0_3 = D_800A8592 + 1;
+                temp_v0_3 = gBeamSfxIndex + 1;
                 temp_v1 = temp_v0_3 & 0xFF;
-                D_800A8592 = temp_v0_3;
+                gBeamSfxIndex = temp_v0_3;
                 switch (temp_v1) {                  /* irregular */
                 case 0:
                     var_a1 = 0x67;
@@ -438,7 +438,7 @@ block_22:
                     goto block_22;
                 case 2:
                     sfx_play_3d(&D_800D3720, 0x69, 0x7F, 0x64, &D_800E9BD0, &sp20, 0, 4);
-                    D_800A8592 = 0;
+                    gBeamSfxIndex = 0;
                     break;
                 }
                 temp_v0_4 = gBeamStepCounter & 1;
@@ -1825,7 +1825,7 @@ void obj_spawn_debris(s32 arg0, u32 arg1, u16 arg2, s32 arg3, f32 arg4, f32 arg5
     sp84 = arg3;
     var_a3 = &sp38;
     sp7E = arg2;
-    var_a2 = &D_800C2090;
+    var_a2 = &kDebrisIdentity;
     do {
         M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
         M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -1833,7 +1833,7 @@ void obj_spawn_debris(s32 arg0, u32 arg1, u16 arg2, s32 arg3, f32 arg4, f32 arg5
         M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
         var_a2 += 0x10;
         var_a3 += 0x10;
-    } while (var_a2 != (&D_800C2090 + 0x40));
+    } while (var_a2 != (&kDebrisIdentity + 0x40));
     sp18 = arg4;
     sp1C = arg5;
     sp20 = arg6;
@@ -3995,7 +3995,7 @@ block_17:
                 }
                 var_v0 = (u16) M2C_FIELD(arg1, u16 *, 0x10F6) < 0x12CU;
                 if (var_v0 != 0) {
-                    if ((D_800E0D60 != 0) || (gDebugCodeState != 3)) {
+                    if ((gTitleLoadPending != 0) || (gDebugCodeState != 3)) {
                         temp_v1 = *arg0;
                         *arg0 = temp_v1 + 8;
                         M2C_FIELD(temp_v1, s32 *, 0) = 0xB9000201;
@@ -4375,7 +4375,7 @@ s32 hud_banner_draw(void **arg0, void *arg1) {
                         sp18 = temp_a2_3 + 8;
                         temp_v1_3 = temp_s6 * 3;
                         M2C_FIELD(temp_a2_3, s32 *, 0) = 0xFB000000;
-                        M2C_FIELD(temp_a2_3, s32 *, 4) = (s32) ((*(&gFontColors + temp_v1_3) << 0x18) | (*(&D_800A85A1 + temp_v1_3) << 0x10) | (*(&D_800A85A2 + temp_v1_3) << 8) | M2C_FIELD(arg1, u8 *, 1));
+                        M2C_FIELD(temp_a2_3, s32 *, 4) = (s32) ((*(&gFontColors + temp_v1_3) << 0x18) | (*(&gFontColorsG + temp_v1_3) << 0x10) | (*(&gFontColorsB + temp_v1_3) << 8) | M2C_FIELD(arg1, u8 *, 1));
                         font_draw_glyph(&sp18, (u8) M2C_FIELD(temp_s4, s8 *, 0xC), temp_fv0, temp_s0, temp_fs0);
                     }
                 } while (M2C_FIELD((arg1 + var_s3), s8 *, 0xC) != 0);

@@ -35,7 +35,7 @@ typedef struct {
     u8 buf[0xCDC];
     VssState st;
 } MsdBuf;
-extern MsdBuf msd_buf __asm__("D_800D8F80");
+extern MsdBuf msd_buf __asm__("gStreamDmaBuffer");
 extern u8 gCutSequences;
 extern s32 gStreamHandle;
 extern u8 gStreamPlaying;
@@ -57,9 +57,8 @@ extern u32 gCutsceneTime;
 extern u16 gCutsceneSeq;
 extern u16 gCutsceneEvent;
 extern M2C_UNK *gStreamData;
-extern u32 D_800E1A78;
 extern u16 gMusicStreamId;
-extern u16 D_800E1A90;
+extern u16 gMusicStreamUnk800E1A90;
 extern M2C_UNK gStreamDmaIoMesg;
 extern M2C_UNK gStreamDmaQueue;
 extern M2C_UNK gAdpcmDeltaTable;
@@ -100,7 +99,7 @@ void music_stream_play(u16 id) {
         MusHandleStop(gStreamHandle, 0);
     }
     gMusicStreamId = id;
-    D_800E1A90 = 0;
+    gMusicStreamUnk800E1A90 = 0;
     ((void (*)(s32))music_stream_select)(playing[(id * (h = 130)) - 0x8AA] - 1);
     h = MusStartEffect2(0, 0, 0x7F, 1, -1);
     gStreamHandle = h;
@@ -109,7 +108,7 @@ void music_stream_play(u16 id) {
     gMusicStreamRestart = 1;
 }
 
-extern VssState mss_state __asm__("D_800E1A78");
+extern VssState mss_state __asm__("gStreamState");
 void music_stream_select(s32 i) {
     mss_state.len = gCutEventDefs[i].len;
     mss_state.start = gCutEventDefs[i].start;

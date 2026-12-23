@@ -88,7 +88,7 @@ extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern M2C_UNK gDeathCameraFrame;
 extern u16 gBossRewardModelIds;
-extern u16 D_800AEE36;
+extern u16 gBossRewardTempId;
 extern void **D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
@@ -96,7 +96,7 @@ extern M2C_UNK gPlayerAnimFrameCounts;
 extern M2C_UNK D_800BD318;
 extern M2C_UNK D_800C1710;
 extern M2C_UNK D_800C1728;
-extern M2C_UNK D_800C1760;
+extern M2C_UNK kZeroVec;
 extern M2C_UNK D_800D3720;
 extern s32 gMenuMode;
 extern u8 gCollisionStepHit;
@@ -114,7 +114,7 @@ extern M2C_UNK D_800E9BD0;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern void *gCameraParams;
-extern s32 D_800E9C98;
+extern s32 gCameraUnk1D0;
 extern f32 gCameraBlend;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
@@ -122,7 +122,7 @@ extern u16 gCollisionCellScale;
 extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
-extern s32 D_800E9E98;
+extern s32 gLevelEnemies;
 extern M2C_UNK gLevelTriggers;
 
 void bossfight_update_reward(void) {
@@ -2340,8 +2340,8 @@ block_22:
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xDFE) = 0;
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xE01) = 0;
         asset_load_persistent(gBossRewardModelIds, 0, var_a2_2, temp_a3_2);
-        if (D_800AEE36 != 0) {
-            asset_load_temp(D_800AEE36);
+        if (gBossRewardTempId != 0) {
+            asset_load_temp(gBossRewardTempId);
         }
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s32 *, 0xE70) = 0;
         sfx_play(&D_800D3720, 0xD7U, 0x32, 0x55, D_800AF148, 1);
@@ -4499,7 +4499,7 @@ void *collision_push_from_enemy(f32 *arg0, f32 arg2, s32 arg3, u8 arg4) {
                         var_s1 = M2C_FIELD(temp_v1, void **, 4);
                         if (var_s1 != NULL) {
                             do {
-                                temp_s0 = D_800E9E98 + (M2C_FIELD(var_s1, s32 *, 0) * 0xC0);
+                                temp_s0 = gLevelEnemies + (M2C_FIELD(var_s1, s32 *, 0) * 0xC0);
                                 temp_v1_2 = M2C_FIELD(temp_s0, s32 *, 0);
                                 if ((((temp_v1_2 != sp14) | sp1C) != 0) && (M2C_FIELD(temp_s0, u16 *, 0xA8) & 1) && (M2C_FIELD(temp_v1_2, u8 *, 0x138) != 0) && (enemy_can_be_hit(temp_s0) & 0xFF)) {
                                     temp_v0 = M2C_FIELD(temp_s0, s32 *, 0);
@@ -5741,9 +5741,9 @@ s32 player_physics_update(void **arg0, void *arg1) {
     void *var_v0_2;
     void *var_v0_5;
 
-    sp418 = M2C_FIELD(&D_800C1760, f32 *, 0);
-    sp41C = M2C_FIELD(&D_800C1760, f32 *, 4);
-    sp420 = M2C_FIELD(&D_800C1760, f32 *, 8);
+    sp418 = M2C_FIELD(&kZeroVec, f32 *, 0);
+    sp41C = M2C_FIELD(&kZeroVec, f32 *, 4);
+    sp420 = M2C_FIELD(&kZeroVec, f32 *, 8);
     M2C_FIELD(arg0, s8 *, 0x295) = 0;
     sp20 = M2C_FIELD(arg0, f32 *, 0x30);
     sp49C = NULL;
@@ -6359,7 +6359,7 @@ block_203:
     if (sp4AF == 0) {
         M2C_FIELD(arg0, u8 *, 0x454) = 0U;
     }
-    D_800E9C98 = 0;
+    gCameraUnk1D0 = 0;
     var_a1 = 0;
     if (((sp4A7 ^ 1) & sp4AF) || (M2C_FIELD(arg0, f32 *, 0x298) > 0.0f)) {
         var_a1 = 1;

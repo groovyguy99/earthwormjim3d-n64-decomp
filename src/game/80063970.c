@@ -118,23 +118,20 @@ extern M2C_UNK gLevObjFuncs;
 extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
 extern f32 gTimeScale;
-extern M2C_UNK D_800C2AA8;
-extern M2C_UNK D_800C2B28;
-extern M2C_UNK D_800C2B30;
-extern s8 D_800C2C58;
-extern M2C_UNK D_800C2C5C;
-extern M2C_UNK D_800C2CA8;
-extern s8 D_800C6300;
-extern s16 D_800C6302;
-extern s16 D_800C6304;
-extern s16 D_800C6306;
-extern M2C_UNK D_800C6310;
-extern M2C_UNK D_800C6328;
-extern M2C_UNK D_800C6340;
-extern s8 D_800C6358;
-extern s16 D_800C635A;
-extern s16 D_800C635C;
-extern s16 D_800C635E;
+extern M2C_UNK kPulseWaveTable;
+extern M2C_UNK kSignFrameStart;
+extern M2C_UNK kSignFrameEnd;
+extern s8 strSignBackspace;
+extern M2C_UNK strSignCountFormat;
+extern M2C_UNK strNeedMoreFormat;
+extern s8 gCutCameraParams;
+extern s16 gCutCameraParamX;
+extern s16 gCutCameraParamY;
+extern s16 gCutCameraParamZ;
+extern s8 gPathCameraParams;
+extern s16 gPathCameraParamX;
+extern s16 gPathCameraParamY;
+extern s16 gPathCameraParamZ;
 extern u8 gCameraPathStarted;
 extern M2C_UNK gUdderCenter;
 extern f32 gUdderCenterZ;
@@ -153,12 +150,12 @@ extern M2C_UNK gSfxPlayer;
 extern s32 gButtonsPressed;
 extern f32 gPulseOffsetZ;
 extern u8 gTimedJetTouching;
-extern s8 D_800E017C;
+extern s8 gButtonPressed;
 extern u8 gCheatMarbleChecks;
 extern u8 gCheatBrainCutscene;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
-extern u16 D_800E9410;
+extern u16 gHudPickup1CAmount;
 extern f32 gPulseOffsetY;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
@@ -175,13 +172,12 @@ extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s8 *gCameraParams;
 extern f32 gCameraBlend;
-extern f32 D_800E9CB4;
-extern M2C_UNK D_800E9CB8;
-extern f32 D_800E9CBC;
-extern f32 D_800E9CC0;
-extern M2C_UNK D_800E9CC4;
-extern f32 D_800E9CC8;
-extern f32 D_800E9CCC;
+extern f32 gCameraUnk1EC;
+extern M2C_UNK gCameraDirX;
+extern f32 gCameraDirY;
+extern f32 gCameraDirZ;
+extern f32 gCameraLookAtY;
+extern f32 gCameraLookAtZ;
 extern f32 gCameraPosX;
 extern f32 gCameraPosY;
 extern f32 gCameraPosZ;
@@ -196,7 +192,7 @@ extern s16 gCameraBlendFrames;
 extern s8 gCameraMoveByCamera;
 extern u16 gObjectMaxIndex;
 extern s32 gCollisionObjs;
-extern u8 D_800E9FE8;
+extern u8 gLevelAnimFrameStep;
 
 s32 levobj_is_whipped(LevelObj *o) {
     f32 a[4];
@@ -1381,7 +1377,7 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
             return;
         } } 
         { register s32 tt asm("$4"); tt = *(u16 *)(*(u8 *volatile *)((u8 *)o + 0x1C) + 2); t = tt; }
-        D_800E017C = 1;
+        gButtonPressed = 1;
         if (t != 0x19) {
             if ((t == 0x1A) | (t == 0x21)) {
                 sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
@@ -1528,7 +1524,7 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
                 player_add_ammo(gPlayer, o->script->pickup.amount);
                 break;
             case 0x1C:
-                D_800E9410 = o->script->pickup.amount;
+                gHudPickup1CAmount = o->script->pickup.amount;
                 break;
             case 0x20: {
                 SpawnedObj *n;
@@ -2289,9 +2285,9 @@ void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, Player *pl) {
 typedef struct {
     f32 v[3];
 } L35V;
-extern L35V l35_cb8 __asm__("D_800E9CB8");
-extern L35V l35_cc4 __asm__("D_800E9CC4");
-extern f32 l35_cc4f __asm__("D_800E9CC4");
+extern L35V l35_cb8 __asm__("gCameraDirX");
+extern L35V l35_cc4 __asm__("gCameraLookAt");
+extern f32 l35_cc4f __asm__("gCameraLookAt");
 void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
     f32 s[3];
     f32 u[3];
@@ -2376,9 +2372,9 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
         f[0] = -gCameraTargetX - gCameraNegX;
         f[1] = -gCameraTargetY - gCameraNegY;
         f[2] = -gCameraTargetZ - gCameraNegZ;
-        f[0] = gCameraBlend * f[0] + k * *(f32 *)&D_800E9CB8;
-        f[1] = gCameraBlend * f[1] + k * D_800E9CBC;
-        f[2] = gCameraBlend * f[2] + k * D_800E9CC0;
+        f[0] = gCameraBlend * f[0] + k * *(f32 *)&gCameraDirX;
+        f[1] = gCameraBlend * f[1] + k * gCameraDirY;
+        f[2] = gCameraBlend * f[2] + k * gCameraDirZ;
     }
     ((void (*)(f32 *))vec3_normalize)(f);
     gCameraForwardX = -f[0];
@@ -2396,14 +2392,14 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
     gCameraUpY = -u[1];
     gCameraUpZ = -u[2];
     if ((SCALAR(o_->script)->camera.blend) == 0) {
-        q = &D_800C6300;
+        q = &gCutCameraParams;
         gCameraParams = q;
         *q = 8;
-        D_800C6304 = 0;
-        D_800C6302 = 0;
+        gCutCameraParamY = 0;
+        gCutCameraParamX = 0;
         gCameraLookOffsetX = 0;
         gCameraLookOffsetZ = 0;
-        D_800E9CB4 = 30.0f;
+        gCameraUnk1EC = 30.0f;
         gCameraBlend = 0.02f;
         gCameraPosX = gCameraNegX / 8.0f;
         gCameraPosZ = gCameraNegZ / 8.0f;
@@ -2412,8 +2408,8 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
  l35_cc4f = -gCameraPosX - SCALAR(pl->mtx[3][0]);
  y2 = -gCameraPosY - SCALAR(pl->mtx[3][1]);
  Y = -gCameraNegY; X = -gCameraNegX; Z = -gCameraNegZ; Y = Y - 7.0f; 
- i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -gCameraPosZ; zz = SCALAR(pl->mtx[3][2]);
- D_800C6302 = i;  i2 = (s32)Z; asm(""); z2 = z2 - zz; asm(""); D_800C6306 = i2; asm(""); i3 = (s32)Y; D_800C6304 = i3; asm(""); D_800E9CCC = z2; asm(""); }
+ i = (s32)X; asm(""); gCameraLookAtY = y2; z2 = -gCameraPosZ; zz = SCALAR(pl->mtx[3][2]);
+ gCutCameraParamX = i;  i2 = (s32)Z; asm(""); z2 = z2 - zz; asm(""); gCutCameraParamZ = i2; asm(""); i3 = (s32)Y; gCutCameraParamY = i3; asm(""); gCameraLookAtZ = z2; asm(""); }
         l35_cb8 = l35_cc4;
         gCameraBlendFrames = 30;
     }
@@ -2493,7 +2489,7 @@ void levobj_3B_pulse_scale(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState 
     f32 f;
     u16 t;
 
-    s.wave = *(L3bW *)&D_800C2AA8;
+    s.wave = *(L3bW *)&kPulseWaveTable;
     if ((u8)touching != 0) {
         return;
     }
@@ -2842,8 +2838,8 @@ typedef struct {
         L3F_XA |= v;                                                                                                   \
     }
 void levobj_3F_sign(LevelObj *o, u8 flag) {
-    L3fB5 a = *(L3fB5 *)&D_800C2B28;
-    L3fB5 b = *(L3fB5 *)&D_800C2B30;
+    L3fB5 a = *(L3fB5 *)&kSignFrameStart;
+    L3fB5 b = *(L3fB5 *)&kSignFrameEnd;
 
     o->flags &= 0xFFF9;
     o->script->sign.alpha = 0xA0;
@@ -2895,16 +2891,16 @@ void levobj_3F_sign(LevelObj *o, u8 flag) {
     }
 }
 
-const u32 rodata_800C2AA8[] __asm__("D_800C2AA8") = {
+const u32 rodata_800C2AA8[] __asm__("kPulseWaveTable") = {
     0x00000010, 0x00200030, 0x00400050, 0x00600070, 0x00800090, 0x00A000B0, 0x00C000D0, 0x00E000F0,
     0x00000002, 0x0006000E, 0x00190028, 0x00410064, 0x009C00BF, 0x00D800E7, 0x00F200FA, 0x00FE0100,
     0x00000000, 0x00C000E6, 0x00C00000, 0x0073009A, 0x00730000, 0x00660080, 0x00660000, 0x00000000,
     0x000000DA, 0x011A00DA, 0x00000080, 0x009A0080, 0x00000026, 0x00400026, 0x00000000, 0x00000000,
 };
 
-const u32 rodata_800C2B28[] __asm__("D_800C2B28") = { 0x00100000, 0x20000000 };
+const u32 rodata_800C2B28[] __asm__("kSignFrameStart") = { 0x00100000, 0x20000000 };
 
-const u32 rodata_800C2B30[] __asm__("D_800C2B30") = { 0x0F1F1F1F, 0x2F000000 };
+const u32 rodata_800C2B30[] __asm__("kSignFrameEnd") = { 0x0F1F1F1F, 0x2F000000 };
 
 void levobj_40_weapon_check(LevelObj *o, u8 touching, s32 a2, Player *p, LevelState *lvl) {
     s32 w = 0;
@@ -3352,9 +3348,9 @@ void levobj_60_env_map_shadow(LevelObj *o) {
     }
 }
 
-extern Vec3f l4a_pos[] __asm__("D_800C6310");
-extern Vec3f l4a_vel[] __asm__("D_800C6328");
-extern Vec3f l4a_dlt[] __asm__("D_800C6340");
+extern Vec3f l4a_pos[] __asm__("gPlatformPrevPos");
+extern Vec3f l4a_vel[] __asm__("gPlatformPrevVel");
+extern Vec3f l4a_dlt[] __asm__("gPlatformVelDelta");
 void levobj_4A_platform_path(LevelObj *o, u8 moving, s32 unused, Player *pl, LevelState *lvl) {
     u16 id = o->script->platform.slot;
     Vec3f pos, vel, d, p;
@@ -3553,11 +3549,11 @@ void levobj_4E_weapon3_breakable_pulse(LevelObj *o, u8 touching, s32 a2, s32 a3,
 #define MPP (*(u8 **)(o + 0x10))
 #define MPD (*(u8 **)(o + 0x1C))
 #define NRM(v) ((void (*)(f32 *))vec3_normalize)(v)
-extern Vec3f D_800E9CB8_mp __asm__("D_800E9CB8");
-extern f32 mp_c4 __asm__("D_800E9CC4");
-extern f32 mp_c8 __asm__("D_800E9CC4+4");
-extern f32 mp_cc __asm__("D_800E9CC4+8");
-extern Vec3f D_800E9CC4_mp __asm__("D_800E9CC4");
+extern Vec3f D_800E9CB8_mp __asm__("gCameraDirX");
+extern f32 mp_c4 __asm__("gCameraLookAt");
+extern f32 mp_c8 __asm__("gCameraLookAt+4");
+extern f32 mp_cc __asm__("gCameraLookAt+8");
+extern Vec3f D_800E9CC4_mp __asm__("gCameraLookAt");
 void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
     Vec3f up;
     Vec3f cr;
@@ -3726,14 +3722,14 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
         {
         register f32 k30 asm("$f0"); register f32 k02 asm("$f14");
         k30 = 30.0f; k02 = 0.02f;
-        q = (s8 *)&D_800C6358; asm("":"=r"(q):"0"(q));
+        q = (s8 *)&gPathCameraParams; asm("":"=r"(q):"0"(q));
         *(s8 **)&gCameraParams = q;
         *q = e8;
-        D_800C635C = 0;
-        D_800C635A = 0;
+        gPathCameraParamY = 0;
+        gPathCameraParamX = 0;
         gCameraLookOffsetX = 0;
         gCameraLookOffsetZ = 0;
-        D_800E9CB4 = k30;
+        gCameraUnk1EC = k30;
         y = y + 7.0f;
         *c = k02;
         }
@@ -3745,9 +3741,9 @@ void levobj_4F_camera_path(LevelObj *o, u8 touching, s32 a2, Player *p) {
         t = SCALAR(p->mtx[3][0]); x = -x; x = x - t; mp_c4 = x; 
         t = SCALAR(p->mtx[3][1]); y = -y; y = y - t; Y = -Y; X = -X; Z = -Z; Y = Y - 7.0f;
         w = (s32)X; asm volatile(""); mp_c8 = y; 
-        t = SCALAR(p->mtx[3][2]); z = -z; D_800C635A = w; 
-        asm("":"=f"(Z):"0"(Z),"m"(D_800C635A));
-        w2 = (s32)Z; z = z - t; D_800C635E = w2; w2 = (s32)Y; D_800C635C = w2;
+        t = SCALAR(p->mtx[3][2]); z = -z; gPathCameraParamX = w; 
+        asm("":"=f"(Z):"0"(Z),"m"(gPathCameraParamX));
+        w2 = (s32)Z; z = z - t; gPathCameraParamZ = w2; w2 = (s32)Y; gPathCameraParamY = w2;
         mp_cc = z; asm volatile("");
         }
         {
@@ -3778,7 +3774,7 @@ void levobj_51_pulsing_light(LevelObj *o, u8 touching) {
             g = 0x50 - o->script->glow.phase * 7;
         }
         b = g;
-        if (D_800E9FE8) {
+        if (gLevelAnimFrameStep) {
             d = &o->script->glow;
             if (d->direction == 1) {
                 if (d->phase == 0) {
@@ -4023,11 +4019,11 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelStat
         if (in) {
             buf[0] = 0;
             strcat(buf, L59S(0));
-            strcat(buf, &D_800C2C58);
+            strcat(buf, &strSignBackspace);
             strcat(buf, l59_rows[need + 26].s[gLanguage]);
-            strcat(buf, &D_800C2C58);
+            strcat(buf, &strSignBackspace);
             strcat(buf, L59S(1));
-            ((void (*)(char *, void *, s32))sprintf)(num, &D_800C2C5C, (u16)save_get_rank_shortfall((u8)need));
+            ((void (*)(char *, void *, s32))sprintf)(num, &strSignCountFormat, (u16)save_get_rank_shortfall((u8)need));
             strcat(buf, num);
             if ((u16)save_get_rank_shortfall((u8)need) == 1) {
                 strcat(buf, L59S(37));
@@ -4040,9 +4036,9 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelStat
     }
 }
 
-const u32 rodata_800C2C58[] __asm__("D_800C2C58") = { 0x08000000 };
+const u32 rodata_800C2C58[] __asm__("strSignBackspace") = { 0x08000000 };
 
-const u32 rodata_800C2C5C[] __asm__("D_800C2C5C") = { 0x08256408, 0x20000000, 0x00000000 };
+const u32 rodata_800C2C5C[] __asm__("strSignCountFormat") = { 0x08256408, 0x20000000, 0x00000000 };
 
 void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     Vec3f d;
@@ -4632,10 +4628,10 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelSta
         if (o->script->gate.quiet == 0) {
             if (in) {
                 if ((u16)(need - have) == 1) {
-                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
+                    sprintf(buf, (char *)&strNeedMoreFormat, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
                             ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x60))[gLanguage]);
                 } else {
-                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
+                    sprintf(buf, (char *)&strNeedMoreFormat, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
                             ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x18))[gLanguage]);
                 }
                 dialog_show_text(buf, 0, &o->script->gate.done, o->script->gate.switchId2, -1);
@@ -4862,7 +4858,7 @@ void trigact_08_music_fade_in(TriggerAction *action) {
     }
 }
 
-const u32 rodata_800C2CA8[] __asm__("D_800C2CA8") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
+const u32 rodata_800C2CA8[] __asm__("strNeedMoreFormat") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
 
 void trigact_09_sfx_fx(TriggerAction *action) {
     s32 m;

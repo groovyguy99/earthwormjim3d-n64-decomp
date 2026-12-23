@@ -121,14 +121,14 @@ extern u8 gVideoGamma;
 extern f32 D_800AF164;
 extern f32 D_800AF1C0;
 extern M2C_UNK D_800AF200;
-extern M2C_UNK D_800D2970;
+extern M2C_UNK gLitVtxList;
 extern M2C_UNK D_800D2974;
 extern M2C_UNK D_800D2976;
 extern M2C_UNK D_800D2977;
 extern M2C_UNK D_800D2978;
 extern M2C_UNK D_800D2979;
 extern M2C_UNK D_800D3720;
-extern s8 D_800D3BE5;
+extern s8 gLowHealthLineReady;
 extern s8 gHurtVoiceMuted;
 extern f32 D_800D3BEC;
 extern f32 D_800D3BF0;
@@ -168,16 +168,16 @@ extern void *D_800E03D0;
 extern s16 D_800E03E8;
 extern s32 gDeathCause;
 extern M2C_UNK D_800E0540;
-extern M2C_UNK *D_800E1A9C;
-extern M2C_UNK D_800E1E68;
+extern M2C_UNK *gMusicWaveTable;
+extern M2C_UNK gMusicWaveTableBuf;
 extern s32 gCollisionObjs;
 extern M2C_UNK gCollisionCellSize;
 extern u16 gCollisionCellScale;
 extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
-extern M2C_UNK *D_800EADF0;
-extern M2C_UNK D_80100770;
-extern M2C_UNK D_801241C0;
+extern M2C_UNK *gMusicSampleHeap;
+extern M2C_UNK gAudioThreadStackTop;
+extern M2C_UNK gMusicSampleHeapBuf;
 extern M2C_UNK D_C95DD0;
 extern M2C_UNK D_CA8770;
 extern M2C_UNK D_CACD00;
@@ -1618,7 +1618,7 @@ loop_44:
                         var_v1 = 0;
                         do {
                             var_t1_2 += 1;
-                            if (temp_t0_2 == *(&D_800D2970 + var_v1)) {
+                            if (temp_t0_2 == *(&gLitVtxList + var_v1)) {
                                 var_v0_2 = var_t1_2 < (s32) D_800A87E8;
                                 if (var_t6_2 == *(&D_800D2974 + var_v1)) {
                                     var_a0 = 1;
@@ -1635,7 +1635,7 @@ block_49:
                     }
                     if (!(var_a0 & 0xFF) && (spC8 = (f32) *(var_t3_2 + M2C_FIELD(temp_t0_2, s32 *, 0x18)), spCC = (f32) M2C_FIELD((var_t3_2 + M2C_FIELD(temp_t0_2, s32 *, 0x18)), s16 *, 2), spD0 = (f32) M2C_FIELD((var_t3_2 + M2C_FIELD(temp_t0_2, s32 *, 0x18)), s16 *, 4), spD8 = spC8, spDC = spCC, spE0 = spD0, temp_ft1_2 = (spD8 * M2C_FIELD(temp_t0_2, f32 *, 0x70)) + (spDC * M2C_FIELD(temp_t0_2, f32 *, 0x80)) + (spE0 * M2C_FIELD(temp_t0_2, f32 *, 0x90)) + M2C_FIELD(temp_t0_2, f32 *, 0xA0), spC8 = temp_ft1_2, temp_ft0_5 = (spD8 * M2C_FIELD(temp_t0_2, f32 *, 0x74)) + (spDC * M2C_FIELD(temp_t0_2, f32 *, 0x84)) + (spE0 * M2C_FIELD(temp_t0_2, f32 *, 0x94)) + M2C_FIELD(temp_t0_2, f32 *, 0xA4), spCC = temp_ft0_5, temp_ft2_3 = (spD8 * M2C_FIELD(temp_t0_2, f32 *, 0x78)) + (spDC * M2C_FIELD(temp_t0_2, f32 *, 0x88)) + (spE0 * M2C_FIELD(temp_t0_2, f32 *, 0x98)) + M2C_FIELD(temp_t0_2, f32 *, 0xA8), spD0 = temp_ft2_3, temp_ft1_3 = temp_ft1_2 - M2C_FIELD(arg0, f32 *, 0), temp_ft0_6 = temp_ft0_5 - M2C_FIELD(arg0, f32 *, 4), temp_ft2_4 = temp_ft2_3 - M2C_FIELD(arg0, f32 *, 8), (((temp_ft1_3 * temp_ft1_3) + (temp_ft0_6 * temp_ft0_6) + (temp_ft2_4 * temp_ft2_4)) <= arg5))) {
                         temp_v1_5 = D_800A87E8 * 0xC;
-                        *(&D_800D2970 + temp_v1_5) = temp_t0_2;
+                        *(&gLitVtxList + temp_v1_5) = temp_t0_2;
                         *(&D_800D2974 + temp_v1_5) = var_t6_2;
                         *(&D_800D2976 + temp_v1_5) = M2C_FIELD((var_t3_2 + M2C_FIELD(temp_t0_2, s32 *, 0x18)), u8 *, 0xC);
                         *(&D_800D2977 + (D_800A87E8 * 0xC)) = M2C_FIELD((var_t3_2 + M2C_FIELD(temp_t0_2, s32 *, 0x18)), u8 *, 0xD);
@@ -1961,12 +1961,12 @@ block_5:
         }
         var_s2 = 0;
         if ((s32) D_800A87E8 > 0) {
-            var_t5 = &D_800D2970;
+            var_t5 = &gLitVtxList;
             var_a3 = 0;
             do {
                 temp_t1 = *(&D_800D2979 + var_a3);
                 temp_t2 = temp_t1 & 0xFF;
-                temp_a1 = M2C_FIELD(*(&D_800D2970 + var_a3), s32 *, 0x18) + (*(&D_800D2974 + var_a3) * 0x10);
+                temp_a1 = M2C_FIELD(*(&gLitVtxList + var_a3), s32 *, 0x18) + (*(&D_800D2974 + var_a3) * 0x10);
                 temp_t0 = temp_a1 + 0xC;
                 if (temp_t2 == 0) {
                     M2C_FIELD(temp_a1, u8 *, 0xC) = (u8) *(&D_800D2976 + var_a3);
@@ -2041,7 +2041,7 @@ block_5:
                     var_s2 -= 1;
                     temp_v1_7 = D_800A87E8 - 1;
                     D_800A87E8 = temp_v1_7;
-                    temp_v0_4 = ((temp_v1_7 & 0xFFFF) * 0xC) + &D_800D2970;
+                    temp_v0_4 = ((temp_v1_7 & 0xFFFF) * 0xC) + &gLitVtxList;
                     M2C_FIELD(var_t5, s32 *, 0) = (s32) M2C_FIELD(temp_v0_4, s32 *, 0);
                     M2C_FIELD(var_t5, s32 *, 4) = (s32) M2C_FIELD(temp_v0_4, s32 *, 4);
                     M2C_FIELD(var_t5, s32 *, 8) = (s32) M2C_FIELD(temp_v0_4, s32 *, 8);
@@ -4573,24 +4573,24 @@ void audio_boot(void) {
     s32 temp_s1;
     s32 temp_v1;
 
-    var_s3 = &D_801241C0;
-    temp_v1 = (s32) &D_801241C0 & 0x1F;
+    var_s3 = &gMusicSampleHeapBuf;
+    temp_v1 = (s32) &gMusicSampleHeapBuf & 0x1F;
     if (temp_v1 != 0) {
-        var_s3 = (&D_801241C0 + 0x20) - temp_v1;
+        var_s3 = (&gMusicSampleHeapBuf + 0x20) - temp_v1;
     }
     temp_s0 = &D_CA8770 - &D_C95DD0;
-    D_800EADF0 = (M2C_UNK *) var_s3;
+    gMusicSampleHeap = (M2C_UNK *) var_s3;
     osInvalDCache((M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0));
     osPiStartDma(&D_800D6208, 0, 0, &D_C95DD0, (M2C_UNK *) var_s3, M2C_BITWISE(f32, temp_s0), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
-    temp_s3 = (&D_800E1E68 + 0x10) - ((s32) &D_800E1E68 & 0xF);
+    temp_s3 = (&gMusicWaveTableBuf + 0x10) - ((s32) &gMusicWaveTableBuf & 0xF);
     temp_s1 = &D_CACD00 - &D_CA8770;
-    D_800E1A9C = temp_s3;
+    gMusicWaveTable = temp_s3;
     osInvalDCache(temp_s3, M2C_BITWISE(f32, temp_s1));
     osPiStartDma(&D_800D6208, 0, 0, &D_CA8770, temp_s3, M2C_BITWISE(f32, temp_s1), &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
     sp28 = &D_800DFB58;
-    sp30 = &D_80100770;
+    sp30 = &gAudioThreadStackTop;
     sp3C = &D_7850D0;
     sp44 = 0x40;
     sp48 = 0x100;
@@ -4604,16 +4604,16 @@ void audio_boot(void) {
     sp34 = 0x23A50;
     sp5C = 0x600;
     sp60 = 0;
-    sp38 = D_800EADF0;
-    sp40 = D_800E1A9C;
-    MusInitialize(&sp20, 0x23A50, D_800EADF0, D_800E1A9C);
+    sp38 = gMusicSampleHeap;
+    sp40 = gMusicWaveTable;
+    MusInitialize(&sp20, 0x23A50, gMusicSampleHeap, gMusicWaveTable);
     music_reset();
     sfx_set_volume(&D_800D3720, 0x3F800000);
-    D_800D3BE5 = 1;
+    gLowHealthLineReady = 1;
     gHurtVoiceMuted = 0;
     gMusicEnabled = 1;
     gSfxEnabled = 1;
-    music_stream_init(D_800EADF0);
+    music_stream_init(gMusicSampleHeap);
 }
 
 void music_play_level(s16 arg0) {

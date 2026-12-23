@@ -41,4 +41,4 @@ s32 gObjNextSlot = 1;
 
 s32 gObjFrameTimer = 0;
 
-s32 D_800AEED0[] = { 0, 0, 0, 0 };
+s32 gMarbleVoiceCounter[] = { 0, 0, 0, 0 };

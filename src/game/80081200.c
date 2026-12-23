@@ -108,12 +108,10 @@ extern u8 gFrameCompensate;
 extern u8 gDebugMenuEnabled;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
-extern M2C_UNK D_800C3090;
+extern M2C_UNK strTimerSpace;
 extern M2C_UNK str_timer;
-extern M2C_UNK D_800C30A0;
+extern M2C_UNK strTimerFormat;
 extern M2C_UNK str_1_sec;
-extern M2C_UNK D_800C30F0;
-extern M2C_UNK D_800C3440;
 extern M2C_UNK gReplayBuffer;
 typedef struct {
     u16 button;
@@ -189,7 +187,7 @@ inline void str_indent(char *arg0, s32 arg1) {
     var_s0 = arg1;
     if (var_s0 > 0) {
         do {
-            strcat(arg0, &D_800C3090);
+            strcat(arg0, &strTimerSpace);
             var_s0 -= 1;
         } while (var_s0 > 0);
     }
@@ -204,7 +202,7 @@ inline void prof_print(u32 id) {
         if (id < 11 && gProfSlots[id].total != 0) {
             ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&str_timer, gProfSlots[id].tag);
             str_indent(line, 25 - strlen(line));
-            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0,
+            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&strTimerFormat,
                                                            (gProfSlots[id].total * 64) / 3000);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
@@ -214,11 +212,11 @@ inline void prof_print(u32 id) {
     }
 }
 
-const char rodata_800C3090[] __asm__("D_800C3090") = " ";
+const char rodata_800C3090[] __asm__("strTimerSpace") = " ";
 
 const char rodata_800C3094[] __asm__("str_timer") = "Timer %s :";
 
-const char rodata_800C30A0[] __asm__("D_800C30A0") = "%llu us ";
+const char rodata_800C30A0[] __asm__("strTimerFormat") = "%llu us ";
 
 const char rodata_800C30AC[] __asm__("str_1_sec") = "%s(1/%llu sec)\n";
 
@@ -272,7 +270,7 @@ inline void prof_print_all(void) {
             ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&str_timer, gProfSlots[i].tag);
             str_indent(line, 25 - strlen(line));
             us = (gProfSlots[i].total * 64) / 3000;
-            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0, us);
+            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&strTimerFormat, us);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
             ((void (*)(const char *, ...))debug_printf)((const char *)&str_1_sec, line,
@@ -451,7 +449,7 @@ void frame_timer_end(void) {
     }
 }
 
-const s16 rodata_800C30F0[] __asm__("D_800C30F0") = {
+const s16 rodata_800C30F0[] __asm__("kSinTable") = {
     0, 571, 1143, 1714, 2285, 2855, 3425, 3993,
     4560, 5125, 5689, 6252, 6812, 7370, 7927, 8480,
     9031, 9580, 10125, 10667, 11206, 11742, 12274, 12803,
@@ -499,7 +497,7 @@ const s16 rodata_800C30F0[] __asm__("D_800C30F0") = {
     -4560, -3993, -3425, -2855, -2285, -1714, -1143, -571,
 };
 
-extern s16 sdt_tbl[] __asm__("D_800C30F0");
+extern s16 sdt_tbl[] __asm__("kSinTable");
 f32 sin_table(f32 rad) {
     f32 deg;
     u16 i;
@@ -589,11 +587,11 @@ f32 rand_signed_float(void) {
 typedef struct {
     f32 m[4][4];
 } MtxFR;
-extern MtxFR D_800C33F8;
+extern MtxFR kAxisIdentity;
 f32 cos_table(f32);
 f32 sin_table(f32);
 void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
-    MtxFR id = D_800C33F8;
+    MtxFR id = kAxisIdentity;
     f32 c;
     f32 s;
     *out = id;
@@ -792,7 +790,7 @@ typedef struct { u16 btn; s8 x; s8 y; u8 err; u8 p5; } CrrPad;
 typedef struct { s32 v[8]; } CrrDirs;
 extern CrrPad crr_rep __asm__("gReplayPad");
 extern CrrPad crr_pads[] __asm__("gContPadsReplay");
-extern CrrDirs crr_dirs __asm__("D_800C3440");
+extern CrrDirs crr_dirs __asm__("kReplayButtonMasks");
 void cont_read(ControllerState *c) {
     CrrDirs dirs;
     void *msg;
@@ -924,13 +922,13 @@ void cont_read(ControllerState *c) {
     }
 }
 
-const u32 rodata_800C33F8[] __asm__("D_800C33F8") = {
+const u32 rodata_800C33F8[] __asm__("kAxisIdentity") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
     0x00000000, 0x00000000,
 };
 
-const u32 rodata_800C3440[] __asm__("D_800C3440") = { 0x0000600F, 0x00000008, 0x00000002, 0x00000001, 0x00000004, 0x00002000, 0x00004000, 0x0000FFFF };
+const u32 rodata_800C3440[] __asm__("kReplayButtonMasks") = { 0x0000600F, 0x00000008, 0x00000002, 0x00000001, 0x00000004, 0x00002000, 0x00004000, 0x0000FFFF };
 
 typedef struct { f32 f; } IuF;
 #define LBM_FIX(fp)                                                                                                    \

@@ -990,7 +990,7 @@ static u16 gDrawnMtxCount = 0;
 static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
-static s8 D_800A6F14 = 0;
+static s8 gLevelDrawn = 0;
 
 void gfx_reset_model_mtx(void) {
     s32 *var_s0;
@@ -1007,7 +1007,7 @@ void gfx_reset_model_mtx(void) {
             var_s0 += 4;
         } while (var_s1 < (s32) gDrawnMtxCount);
     }
-    D_800A6F14 = 0;
+    gLevelDrawn = 0;
     gDrawnMtxCount = 0;
 }
 
@@ -1016,16 +1016,16 @@ M2C_UNK osSendMesg(s32, void *, M2C_UNK);        /* extern */
 M2C_UNK osWritebackDCache(M2C_UNK *, M2C_UNK, s16 *, s32); /* extern */
 extern s32 gSchedCmdQueue;
 extern s32 D_800D2968;
-extern M2C_UNK D_800D9D20;
+extern M2C_UNK gGfxBuffer;
 extern M2C_UNK gSchedClientQueue;
 extern u8 gNoController;
-extern M2C_UNK D_800E77A7;
+extern M2C_UNK gGfxYieldBuffer;
 extern u32 gFrontendState;
-extern s16 D_800E9918;
+extern s16 gGfxTaskMsg;
 extern M2C_UNK D_800E9AC8;
 extern M2C_UNK gLevelState;
-extern M2C_UNK D_800EA9D0;
-extern M2C_UNK D_800EAE00;
+extern M2C_UNK gGfxDramStack;
+extern M2C_UNK gGfxOutputBuffer;
 extern M2C_UNK D_800FE740;
 static M2C_UNK rspbootTextStart;                          /* unable to generate initializer: unknown type */
 static M2C_UNK rspbootTextEnd;                          /* unable to generate initializer: unknown type */
@@ -1090,24 +1090,24 @@ block_6:
     M2C_FIELD(temp_s0, s32 *, 0xC) = (s32) (&rspbootTextEnd - &rspbootTextStart);
     M2C_FIELD(temp_s0, M2C_UNK **, 0x10) = &rspbootTextEnd;
     M2C_FIELD(temp_s0, M2C_UNK **, 0x18) = &gUcodeData;
-    M2C_FIELD(temp_s0, M2C_UNK **, 0x28) = &D_800EAE00;
+    M2C_FIELD(temp_s0, M2C_UNK **, 0x28) = &gGfxOutputBuffer;
     M2C_FIELD(temp_s0, M2C_UNK **, 0x2C) = &D_800FE740;
     M2C_FIELD(temp_s0, s32 *, 0x1C) = 0x800;
-    M2C_FIELD(temp_s0, M2C_UNK **, 0x20) = &D_800EA9D0;
+    M2C_FIELD(temp_s0, M2C_UNK **, 0x20) = &gGfxDramStack;
     M2C_FIELD(temp_s0, s32 *, 0x30) = arg1;
     M2C_FIELD(temp_s0, M2C_UNK **, 8) = &rspbootTextStart;
     M2C_FIELD(temp_s0, s32 *, 0x24) = 0x400;
-    M2C_FIELD(temp_s0, s32 *, 0x38) = (s32) (((u32) &D_800E77A7 >> 4) * 0x10);
+    M2C_FIELD(temp_s0, s32 *, 0x38) = (s32) (((u32) &gGfxYieldBuffer >> 4) * 0x10);
     M2C_FIELD(temp_s0, s32 *, 0x3C) = 0xC00;
     M2C_FIELD(temp_s0, s32 *, 0x34) = (s32) (((s32) (sp18 - arg1) >> 3) * 8);
     M2C_FIELD(arg2, s32 *, 8) = 0x63;
     M2C_FIELD(arg2, M2C_UNK **, 0x50) = &gSchedClientQueue;
     M2C_FIELD(arg2, s32 *, 0) = 0;
-    D_800E9918 = 2;
-    M2C_FIELD(arg2, s16 **, 0x54) = &D_800E9918;
+    gGfxTaskMsg = 2;
+    M2C_FIELD(arg2, s16 **, 0x54) = &gGfxTaskMsg;
     temp_a3 = *D_800A6F18 * (D_800AF142 * D_800AF144) * 2;
     M2C_FIELD(arg2, s32 *, 0xC) = (s32) (D_800D2968 + temp_a3);
-    osWritebackDCache(&D_800D9D20, 0x5DC0, &D_800E9918, temp_a3);
+    osWritebackDCache(&gGfxBuffer, 0x5DC0, &gGfxTaskMsg, temp_a3);
     osWritebackDCache(&D_800E9AC8, 0x288);
     osSendMesg(gSchedCmdQueue, arg2, 1);
     *D_800A6F18 ^= 1;

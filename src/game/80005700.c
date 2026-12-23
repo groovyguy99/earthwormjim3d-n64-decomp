@@ -570,7 +570,7 @@ const char str_gorgonzola[] = "gorgonzola";
 
 const char str_most_accountants[] = "most accountants";
 
-const char D_800BFE1C[] = ", ";
+const char strMenuComma[] = ", ";
 
 const char str_a_waffle[] = "a waffle";
 
@@ -580,7 +580,7 @@ const char str_spoon[] = "spoon!";
 
 const char str_marble_record_broken[] = "marble record broken!";
 
-const char D_800BFE58[] = "iq";
+const char strMenuIqTail[] = "iq";
 
 const char str_cracker[] = "cracker";
 
@@ -610,7 +610,7 @@ const char str_shiny[] = "shiny";
 
 const char str_marbles[] = "marbles";
 
-const char D_800BFEEC[] = "%d of %d";
+const char strMenuCountOf[] = "%d of %d";
 
 const char str_fire_baby[] = "fire-baby";
 
@@ -622,7 +622,7 @@ const char str_game_progress[] = "game progress";
 
 const char str_off[] = "off";
 
-const char D_800BFF28[] = "on";
+const char strMenuOnTail[] = "on";
 
 const char str_ouch[] = "ouch";
 
@@ -644,11 +644,11 @@ const char str_pleasure[] = "pleasure";
 
 const char str_how_am_i_doing_doc[] = "how am i doing, doc?";
 
-const char D_800BFFA4[] = " 1 ";
+const char strMenuOne[] = " 1 ";
 
 const char str_yes_yes_yes[] = "yes yes yes";
 
-const char D_800BFFB4[] = " 0 ";
+const char strMenuZero[] = " 0 ";
 
 const char str_no_dont_go[] = "no dont go";
 
@@ -660,9 +660,9 @@ const char str_brian[] = "brian";
 
 const char str_i_want_to_end_it_all[] = "i want to end it all";
 
-const u32 D_800BFFFC[] = { 0x62726169 };
+const u32 strMenuBrai[] = { 0x62726169 };
 
-const char D_800C0000[] = "n";
+const char strMenuN[] = "n";
 
 const char str_save_and_goto_brain[] = "save and goto brain";
 
@@ -678,4 +678,4 @@ const char str_french[] = "french";
 
 const char str_ooops_let_me_go_back[] = "ooops! let me go back!";
 
-const u32 D_800C0058[] = { 0x00000000 };
+const u32 strMenuEmpty[] = { 0x00000000 };

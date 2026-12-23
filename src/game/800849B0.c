@@ -27,13 +27,13 @@ extern u32 gViPalHpn1VStart0 __asm__("osViModeTable+0x710");
 extern u32 gViPalHpn1YScale1 __asm__("osViModeTable+0x720");
 extern u32 gViPalHpn1VStart1 __asm__("osViModeTable+0x724");
 
-extern char D_800C3914[];
+extern char strMtxCellFloat[];
 
-extern char D_800C391C[];
+extern char strMtxRow[];
 
-extern s16 D_800E85A2, D_800E85A0, D_800E859E;
+extern s16 gHudUnk172, gHudUnk170, gHudUnk16E;
 
-extern char D_800C3908[];
+extern char strMtxCellFixed[];
 M2C_UNK rumble_motor_init();                                               /* extern */
 M2C_UNK rumble_update();                                                    /* extern */
 s32 screen_wipe_get_state();                                                  /* extern */
@@ -152,7 +152,7 @@ void player_state_clear();                                                      
 void level_start();                                                             /* static */
 extern s32 osTvType;
 extern M2C_UNK osAppNMIBuffer;
-extern s32 D_80000324;
+extern s32 gNmiBootCount;
 extern M2C_UNK gTextTable;
 extern M2C_UNK gVideoAntialias;
 extern s16 gDrawnMtxCount;
@@ -163,7 +163,7 @@ extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
 extern M2C_UNK gSmellEnabled;
-extern s32 D_800AF150;
+extern s32 gNewGameLevel;
 extern M2C_UNK gShowFps;
 extern M2C_UNK gShowCoords;
 extern u8 gFreezeFrame;
@@ -180,8 +180,8 @@ extern f32 gFrameTimeScale;
 extern M2C_UNK gGfxTaskTemplate;
 extern u8 gViModeSaved;
 extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK D_800C3900;
-extern M2C_UNK D_800C3910;
+extern M2C_UNK strMtxTitle;
+extern M2C_UNK strMtxNewline;
 extern M2C_UNK gIdleThread;
 extern M2C_UNK gGameThread;
 extern M2C_UNK gIdleThreadStack;
@@ -200,7 +200,7 @@ extern M2C_UNK gMenuActive;
 extern s32 gMenuMode;
 extern void *gDebugMenu;
 extern u8 gHudHidden;
-extern M2C_UNK D_800D9D20;
+extern M2C_UNK gGfxBuffer;
 extern M2C_UNK gScheduler;
 extern s32 gViSavedVStart;
 extern M2C_UNK gSchedClientMesgBuf;
@@ -224,9 +224,9 @@ extern M2C_UNK gViMesgBuf;
 extern s8 gNoController;
 extern M2C_UNK gStreamDmaMesgBuf;
 extern s32 gZBuffer;
-extern s16 D_800E85A0;
-extern s16 D_800E85A2;
-extern M2C_UNK D_800E97B0;
+extern s16 gHudUnk170;
+extern s16 gHudUnk172;
+extern M2C_UNK gMtxBuffer;
 extern M2C_UNK gGfxTask;
 extern s32 gViSavedYScale;
 extern M2C_UNK gPiDmaMesgBuf;
@@ -238,23 +238,23 @@ extern f32 gCameraForwardY;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s32 gCameraParams;
-extern s32 D_800E9C94;
-extern s32 D_800E9CA0;
-extern s32 D_800E9CA4;
+extern s32 gCameraUnk1CC;
+extern s32 gCameraUnk1D8;
+extern s32 gCameraUnk1DC;
 extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
 extern f32 gCameraLookOffsetY;
 extern s32 gLevelState;
 extern M2C_UNK gCollisionCellSize;
-extern void *D_800E9E50;
-extern s32 D_800E9EEC;
+extern void *gLevelObjPool;
+extern s32 gLevelActiveEnemyCount;
 extern s16 gCurLevelId;
 extern f32 gLevelStartX;
 extern f32 gLevelStartY;
 extern f32 gLevelStartZ;
 extern M2C_UNK gSchedStackTop;
 extern s32 gAnimBuffer;
-extern s32 D_803B5000;
+extern s32 gFramebufferMem;
 extern M2C_UNK menu_set_music_volume;
 extern M2C_UNK menu_quit_game;
 extern M2C_UNK menu_goto_level;
@@ -276,7 +276,7 @@ void debug_printf(s32 arg0, ...) {
 void boot_main(void) {
     s32 *cnt;
     osInitialize();
-    cnt = &D_80000324;
+    cnt = &gNmiBootCount;
     *cnt += 1;
     osCreateThread(&gIdleThread, 1, idle_thread_main, 0, &gIdleThreadStack, 5);
     osStartThread(&gIdleThread);
@@ -346,10 +346,10 @@ void idle_thread_main(s32 arg) {
     osCreateViManager(0xFE);
     gScreenWidth = 320;
     gScreenHeight = 240;
-    gFramebuffers = &D_803B5000;
+    gFramebuffers = &gFramebufferMem;
     gHiRes = 0;
     gZBuffer = 0x80140000;
-    memset(&D_803B5000, 0, 0x4B000);
+    memset(&gFramebufferMem, 0, 0x4B000);
     osViSwapBuffer(gFramebuffers);
     osCreatePiManager(150, &gPiMgrQueue, &gPiMgrMesgBuf, 8);
     osCreateThread(&gGameThread, 3, game_thread_main, arg, (u8 *)&gIdleThreadStack + 0x2000, 10);
@@ -564,7 +564,7 @@ s32 level_load(s32 lv) {
     for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
         ((CharAnimDef *)((u8 *)gCharAnimTable + o2))->verts = NULL;
     }
-    D_800E9EEC = 0;
+    gLevelActiveEnemyCount = 0;
     heap_snapshot();
     gAnimBuffer = heap_reserve_aligned(0xEA60);
     heap_print_usage("Character scratch         :");
@@ -596,7 +596,7 @@ s32 level_load(s32 lv) {
     heap_snapshot();
     level_grid_insert_all((u8 *)&gCollisionCellSize - 0x14);
     obj_list_clear((u8 *)&gCollisionCellSize - 0x14);
-    *(s16 *)((u8 *)D_800E9E50 + 0xC80) = 0;
+    *(s16 *)((u8 *)gLevelObjPool + 0xC80) = 0;
     projectile_table_init();
     camera_init(&gCamera);
     camera_paths_load(lv);
@@ -685,15 +685,15 @@ void player_spawn_at(LevelObj *s) {
             p.z.h[0] = ((p.z.h[0] & 0xFF80) - 0x180) | (p.z.h[0] & 0x7F);
         }
     }
-    D_800E9CA0 = -1;
-    cp = &D_800E9CA4;
+    gCameraUnk1D8 = -1;
+    cp = &gCameraUnk1DC;
     *cp = -1;
     gCameraLookOffsetY = 0.0f;
     ((void (*)(void *, s32))collision_update_zones)(&p, 1);
     if (*(s32 *)&s->drawData != 0) {
         gCameraParams = *(s32 *)&s->drawData + 2;
     }
-    D_800E9C94 = 0;
+    gCameraUnk1CC = 0;
     PSA_CU((u8 *)cp - 0x1DC, &gControllerState, SCALAR(gPlayer->mtx[3][0]), SCALAR(gPlayer->mtx[3][1]),
            SCALAR(gPlayer->mtx[3][2]), gPlayer->vel.x, gPlayer->vel.z);
     gCameraBlend = 1.0f;
@@ -1047,7 +1047,7 @@ restart:
         { register s32 qv asm("$3"); register Player *pl asm("$4"); qv = *q; pl = (Player *)((u8 *)gPlayer); qv |= 0x4000; *q = qv; pl->demoState = one; }
         p = (LevelState *)((u8 *)q - 0x4B4);
         view_update_matrices(gPlayer, p);
-        game_draw(&D_800D9D20, &D_800E97B0, p, gPlayer, cam, hud);
+        game_draw(&gGfxBuffer, &gMtxBuffer, p, gPlayer, cam, hud);
         while (1) {
             if (gDeathFlag != 0) {
                 GSWAP(nmi, drew) { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0)); ((u8 *)&gViModeSaved)[1] = t0; }
@@ -1099,12 +1099,12 @@ restart:
                             input_update(&gControllerState);
                         }
                         ;
-                    if (game_init(&gHudState.frontend.state, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
+                    if (game_init(&gHudState.frontend.state, &gGfxBuffer, &gMtxBuffer, gNewGameLevel) & 0xFF) {
                             drew = 1;
                             game_check_restart();
                             p = (LevelState *)(&gLevelState); view_update_matrices(gPlayer, p);
                             frame_timer_mark(0xFF0000);
-                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register LevelState *a2 asm("$6"); register Player *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gHudState.frontend.state; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
+                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register LevelState *a2 asm("$6"); register Player *a3 asm("$7"); a0 = &gGfxBuffer; a1 = &gMtxBuffer; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gHudState.frontend.state; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
                             frame_timer_mark(0xFF00);
                             if ((gHudHidden == 0 && gHudState.frontendActive == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
                                  (gFreezeFrame == 0 || (gButtonsPressed & 0x100))) ||
@@ -1136,9 +1136,9 @@ restart:
 void player_reset_inventory(void) {
     s32 i;
     player_set_health(gPlayer, 0x64);
-    D_800E85A2 = 0;
-    D_800E85A0 = 0;
-    D_800E859E = 0;
+    gHudUnk172 = 0;
+    gHudUnk170 = 0;
+    gHudUnk16E = 0;
     gPlayer->flagCount = 0;
     player_reset_weapon(gPlayer);
     for (i = 0; i < 13; i++) {
@@ -1290,9 +1290,9 @@ void level_start(void) {
     gCameraForwardZ = 0.8704f;
     player_spawn_at(gSpawnPoint);
     player_set_health(LLP, 0x64);
-    D_800E85A2 = 0;
-    D_800E85A0 = 0;
-    D_800E859E = 0;
+    gHudUnk172 = 0;
+    gHudUnk170 = 0;
+    gHudUnk16E = 0;
     LSF(s32, LLP, 0x314) = 0;
     player_reset_weapon(LLP);
     for (j = 0; j < 13; j++) {
@@ -1350,20 +1350,20 @@ void level_start(void) {
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
-    ".globl D_800C38E0\n"
-    "D_800C38E0:\n"
+    ".globl strAssertFormat\n"
+    "strAssertFormat:\n"
     ".asciz \"guMtxF2L error from : %s %d\\n\"\n"
     ".align 2\n"
     ".section .text\n"
 );
 // clang-format on
 
-extern char D_800C38E0[];
+extern char strAssertFormat[];
 void mtxf_to_mtx_checked(f32 *src, void *dst, char *file, s32 line) {
     s32 i;
     for (i = 0; i < 16; i++) {
         if (src[i] > 30000.0f || src[i] < -30000.0f) {
-            ((void (*)(const char *, ...))osSyncPrintf)(D_800C38E0, file, line);
+            ((void (*)(const char *, ...))osSyncPrintf)(strAssertFormat, file, line);
             return;
         }
     }
@@ -1655,14 +1655,14 @@ void mtxf_mul_vec3s(Vec3sM *out, f32 m[4][4], Vec3sM *in) {
     *out = r;
 }
 
-const char rodata_800C3900[] __asm__("D_800C3900") = "\n%s:\n";
+const char rodata_800C3900[] __asm__("strMtxTitle") = "\n%s:\n";
 
 // clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
-    ".globl D_800C3908\n"
-    "D_800C3908:\n"
+    ".globl strMtxCellFixed\n"
+    "strMtxCellFixed:\n"
     ".asciz \"0x%08x \"\n"
     ".align 2\n"
     ".section .text\n"
@@ -1672,23 +1672,23 @@ __asm__(
 void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
     s32 i, j;
 
-    osSyncPrintf(&D_800C3900, arg0);
+    osSyncPrintf(&strMtxTitle, arg0);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            osSyncPrintf(D_800C3908, arg1[i][j]);
+            osSyncPrintf(strMtxCellFixed, arg1[i][j]);
         }
-        osSyncPrintf(&D_800C3910);
+        osSyncPrintf(&strMtxNewline);
     }
 }
 
-const char rodata_800C3910[] __asm__("D_800C3910") = "\n";
+const char rodata_800C3910[] __asm__("strMtxNewline") = "\n";
 
 // clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
-    ".globl D_800C3914\n"
-    "D_800C3914:\n"
+    ".globl strMtxCellFloat\n"
+    "strMtxCellFloat:\n"
     ".asciz \"%1.2f \"\n"
     ".align 2\n"
     ".section .text\n"
@@ -1697,12 +1697,12 @@ __asm__(
 
 void debug_print_mtxf(s32 tag, f32 *m) {
     s32 i, j;
-    ((void (*)(void *, ...))osSyncPrintf)(&D_800C3900, tag);
+    ((void (*)(void *, ...))osSyncPrintf)(&strMtxTitle, tag);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            ((void (*)(void *, ...))osSyncPrintf)(D_800C3914, m[i * 4 + j]);
+            ((void (*)(void *, ...))osSyncPrintf)(strMtxCellFloat, m[i * 4 + j]);
         }
-        ((void (*)(void *, ...))osSyncPrintf)(&D_800C3910);
+        ((void (*)(void *, ...))osSyncPrintf)(&strMtxNewline);
     }
 }
 
@@ -1710,8 +1710,8 @@ void debug_print_mtxf(s32 tag, f32 *m) {
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
-    ".globl D_800C391C\n"
-    "D_800C391C:\n"
+    ".globl strMtxRow\n"
+    "strMtxRow:\n"
     ".asciz \"\\t%f %f %f %f\\n\"\n"
     ".align 2\n"
     ".align 2\n"
@@ -1725,9 +1725,9 @@ void debug_print_mtx(void *tag, void *m) {
     f32 f[4][4];
     s32 i;
     ((void (*)(f32 *, void *))guMtxL2F)(f[0], m);
-    ((void (*)(void *, ...))osSyncPrintf)(&D_800C3900, tag);
+    ((void (*)(void *, ...))osSyncPrintf)(&strMtxTitle, tag);
     for (i = 0; i < 4; i++) {
-        ((void (*)(void *, ...))osSyncPrintf)(D_800C391C, f[i][0], f[i][1], f[i][2], f[i][3]);
+        ((void (*)(void *, ...))osSyncPrintf)(strMtxRow, f[i][0], f[i][1], f[i][2], f[i][3]);
     }
 }
 

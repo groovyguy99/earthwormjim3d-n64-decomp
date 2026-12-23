@@ -52,7 +52,6 @@ void snd_channel_reset();
 s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /* static */
 s32 snd_start_sequence();
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
-extern s32 (*D_800CB198)();
 extern M2C_UNK (*gSndCallback)(s32, u8);
 extern u32 gHeapTops;
 extern u32 gHeapTopHigh;

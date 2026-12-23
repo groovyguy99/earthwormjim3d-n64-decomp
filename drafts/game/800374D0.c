@@ -9,14 +9,14 @@ extern s16 gSaveData;
 extern u8 gSaveBank;
 extern u8 gSaveValid;
 extern M2C_UNK gSaveTimes;
-extern u16 D_800C61DC;
-extern u16 D_800C61DE;
+extern u16 gSaveValue8;
+extern u16 gSaveValue9;
 extern M2C_UNK gSaveMarbles;
 extern M2C_UNK gSaveUdders;
 extern M2C_UNK gSaveLevelDone;
 extern M2C_UNK gSaveFlags;
 extern M2C_UNK gSaveLevelVisited;
-extern u8 D_800C62C0;
+extern u8 gSaveAltUnlocked;
 extern M2C_UNK D_800D40F4;
 
 void save_load(s16 arg0) {
@@ -50,10 +50,10 @@ loop_1:
             sp18 = 0;
             sp16 = 0;
             if (bitstream_read(&sp10, 1) != 0) {
-                D_800C61DE = bitstream_read(&sp10, 8);
+                gSaveValue9 = bitstream_read(&sp10, 8);
                 var_s1_2 = 0;
-                var_s0_2 = &D_800C61DE - 0x5A;
-                D_800C61DC = bitstream_read(&sp10, 4);
+                var_s0_2 = &gSaveValue9 - 0x5A;
+                gSaveValue8 = bitstream_read(&sp10, 4);
                 do {
                     *var_s0_2 = bitstream_read(&sp10, 0x14);
                     var_s1_2 += 1;
@@ -84,10 +84,10 @@ loop_1:
                     *(&gSaveFlags + var_s1_7) = bitstream_read(&sp10, 1) != 0;
                     var_s1_7 += 1;
                 } while (var_s1_7 < 0x88);
-                M2C_FIELD(&D_800C62C0, u8 *, 0) = bitstream_read(&sp10, 1) != 0;
+                M2C_FIELD(&gSaveAltUnlocked, u8 *, 0) = bitstream_read(&sp10, 1) != 0;
                 if (sp18 != bitstream_read(&sp10, 0x10)) {
-                    memset((s16 *) (&D_800C62C0 - 0x140), 0, 0x144);
-                    M2C_FIELD(&D_800C62C0, s16 *, -0x140) = arg0;
+                    memset((s16 *) (&gSaveAltUnlocked - 0x140), 0, 0x144);
+                    M2C_FIELD(&gSaveAltUnlocked, s16 *, -0x140) = arg0;
                     return;
                 }
                 gSaveValid = 1;
@@ -130,8 +130,8 @@ void save_write(void) {
         sp18 = 0;
         sp16 = 0;
         bitstream_write(&sp10, gSaveValid, 1);
-        bitstream_write(&sp10, (u8) D_800C61DE, 8);
-        bitstream_write(&sp10, (u8) D_800C61DC, 4);
+        bitstream_write(&sp10, (u8) gSaveValue9, 8);
+        bitstream_write(&sp10, (u8) gSaveValue8, 4);
         do {
             temp_a1 = *var_s2;
             var_s2 += 4;
@@ -170,7 +170,7 @@ void save_write(void) {
         } while (var_s1_6 < 0x88);
         var_s1_7 = 0;
         var_s0 = &sp20;
-        bitstream_write(&sp10, D_800C62C0 != 0, 1);
+        bitstream_write(&sp10, gSaveAltUnlocked != 0, 1);
         bitstream_write(&sp10, (u8) sp18, 0x10);
         do {
             temp_a2 = var_s0;
@@ -200,7 +200,7 @@ u8 save_get(u32 arg0, s32 arg1) {
         case 10:
             return *(&gSaveLevelVisited + (arg1 & 0xFFFF));
         case 12:
-            return D_800C62C0;
+            return gSaveAltUnlocked;
         case 1:
             return *(&gSaveLevelDone + (arg1 & 0xFFFF));
         case 2:
@@ -226,9 +226,9 @@ u8 save_get(u32 arg0, s32 arg1) {
             } while ((u32) (var_v1_2 & 0xFFFF) < 0x16U);
             return var_a2 & 0xFFFF;
         case 8:
-            return (u8) D_800C61DC;
+            return (u8) gSaveValue8;
         case 9:
-            return (u8) D_800C61DE;
+            return (u8) gSaveValue9;
         case 5:
             var_v1_3 = 0;
             var_a0 = 0 & 0xFFFF;
@@ -260,7 +260,7 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
             *(&gSaveLevelDone + (arg1 & 0xFFFF)) = arg2;
             return;
         case 12:
-            D_800C62C0 = arg2 != 0;
+            gSaveAltUnlocked = arg2 != 0;
             return;
         case 10:
             *(&gSaveLevelVisited + (arg1 & 0xFFFF)) = arg2;
@@ -278,10 +278,10 @@ void save_set(u32 arg0, s32 arg1, s8 arg2) {
             *(&gSaveTimes + ((arg1 & 0xFFFF) * 4)) = (s32) arg2;
             return;
         case 8:
-            D_800C61DC = (u16) arg2;
+            gSaveValue8 = (u16) arg2;
             return;
         case 9:
-            D_800C61DE = (u16) arg2;
+            gSaveValue9 = (u16) arg2;
             return;
         case 11:
             temp_s0 = (u16) gSaveData;

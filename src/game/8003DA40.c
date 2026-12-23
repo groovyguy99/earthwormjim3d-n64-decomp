@@ -39,14 +39,14 @@ extern s8 gMusicFadeFrames;
 extern s32 gStreamHandle;
 
 extern s16 gMenuSelection;
-extern f32 D_800E03F4;
+extern f32 gLevelExitUnk28;
 void save_write(void);
 void save_set(s32, u16, s32);
 void save_store_level_flags(void *);
 void trigger_fire(void *, s16, s32, void *);
 s32 trigger_get_flag(s16);
-extern f32 D_800E03F0;
-extern f32 D_800E03EC;
+extern f32 gLevelExitUnk24;
+extern f32 gLevelExitUnk20;
 extern u8 gDebugMenuEnabled;
 extern u8 gSfxPlayer;
 void *model_table_lookup(s32); /* extern */
@@ -391,7 +391,7 @@ void model_offset_vertices(s32 id) {
 
 void *heap_reserve(s32);
 char *strcpy(char *, const char *);
-extern s32 D_800D9C88;
+extern s32 gMenuUnk800D9C88;
 char *menu_build_tree();
 #define DMBT_ARG(ap, t) (((t *)((ap) = (char *)(((s32)(ap) + 3) & ~3) + 4))[-1])
 
@@ -462,7 +462,7 @@ char *menu_build_tree(parent, m, title, count, ap)
 
                 m->items[i].a = (s32)heap_reserve(sizeof(DmMenu));
                 ap = menu_build_tree(m, (DmMenu *)m->items[i].a, s, n, ap);
-                D_800D9C88 = 0;
+                gMenuUnk800D9C88 = 0;
                 break;
             }
         }
@@ -961,9 +961,9 @@ s32 menu_goto_level(s32 lvl) {
     gLevelExitKind = 1;
     gNextLevelEntry = (lvl == 0) ? -2 : -1;
     gNextLevel = lvl;
-    D_800E03F4 = 25.0f;
-    D_800E03F0 = 25.0f;
-    D_800E03EC = 25.0f;
+    gLevelExitUnk28 = 25.0f;
+    gLevelExitUnk24 = 25.0f;
+    gLevelExitUnk20 = 25.0f;
     if (lvl == SCALAR(gCurLevel->id)) {
         level_start();
     }
@@ -989,9 +989,9 @@ s32 menu_goto_brain(void) {
     gLevelExitKind = 1;
     gNextLevelEntry = -2;
     gNextLevel = 0;
-    D_800E03F4 = 25.0f;
-    D_800E03F0 = 25.0f;
-    D_800E03EC = 25.0f;
+    gLevelExitUnk28 = 25.0f;
+    gLevelExitUnk24 = 25.0f;
+    gLevelExitUnk20 = 25.0f;
     if (SCALAR(gCurLevel->id) == 0) {
         level_start();
     }
@@ -1137,7 +1137,7 @@ extern GiB giBtnS __asm__("gButtonsPressed");
 #define giBtn giBtnS.b
 extern s32 giSpawn __asm__("gSpawnPoint");
 extern s16 giE0 __asm__("gLevelExitTimer"), giFC __asm__("gDeathTimer");
-extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __asm__("D_800E0D60");
+extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __asm__("gTitleLoadPending");
 u8 *giAsset(s32, s32) __asm__("asset_load_persistent");
 void giTile(GiW **, u8 *, s32, s32, u8) __asm__("backdrop_draw_tile");
 f32 giCos(f32) __asm__("cos_table");

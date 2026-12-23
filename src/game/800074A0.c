@@ -33,7 +33,7 @@ extern u8 gDialogColor1;
 extern u8 gDialogColor2;
 extern u8 gDialogColor3;
 extern u8 gHiRes;
-extern M2C_UNK D_800C0060;
+extern M2C_UNK strDialogFormat;
 extern f32 gStickMagnitude;
 extern s16 gLanguage;
 extern M2C_UNK gDialogTextBuf;
@@ -82,7 +82,7 @@ void dialog_show(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
             for (i = 0; i < 3; i++) {
                 gDialog->lines[i][0] = 0;
             }
-            sprintf(gDialog->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
+            sprintf(gDialog->text, &strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
         }
     }
 }
@@ -110,7 +110,7 @@ void dialog_show_text(s32 text, u8 a1, void *a2, s32 a3, s32 a4) {
         for (i = 0; i < 3; i++) {
             gDialog->lines[i][0] = 0;
         }
-        sprintf(gDialog->text, &D_800C0060, dialog_set_text(text));
+        sprintf(gDialog->text, &strDialogFormat, dialog_set_text(text));
     }
 }
 
@@ -138,7 +138,7 @@ void dialog_show_timed(u16 id, u8 secs, void *a2, s32 a3, s32 a4) {
             for (i = 0; i < 3; i++) {
                 gDialog->lines[i][0] = 0;
             }
-            sprintf(gDialog->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
+            sprintf(gDialog->text, &strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
             gDialog->pageTimeLeft = gDialog->pageTime = secs;
             gDialog->isTimed = 1;
         }
@@ -171,7 +171,7 @@ s32 dialog_show_prompt(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
         for (i = 0; i < 3; i++) {
             gDialog->lines[i][0] = 0;
         }
-        sprintf(gDialog->text, &D_800C0060, ((void *(*)(s32))dialog_load_text)(id));
+        sprintf(gDialog->text, &strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
     }
     gDialog->isPrompt = 1;
     if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)*(u32 *)&gCurLevel->frameCount)) {
@@ -427,7 +427,7 @@ s32 dialog_accept_prompt(void) {
     return 0;
 }
 
-const char rodata_800C0060[] __asm__("D_800C0060") = "%s";
+const char rodata_800C0060[] __asm__("strDialogFormat") = "%s";
 const char rodata_800C0060_empty[] = "";
 
 void dialog_wrap_text(u8);

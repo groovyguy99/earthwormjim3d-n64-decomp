@@ -117,7 +117,7 @@ void player_spawn_puff(Player *arg0);                        /* static */
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
-extern s8 D_800A8590;
+extern s8 gPlayerLandedOnce;
 extern u16 gHangReleaseTimer;
 extern u8 gIdleSwayDir;
 extern f32 gIdleSwayAngle;
@@ -155,14 +155,13 @@ extern u16 gRideAnimLoopCount;
 extern f32 gFlyStartX;
 extern f32 gFlyStartY;
 extern f32 gFlyStartZ;
-extern M2C_UNK D_800C62E4;
 extern f32 gFlyDeltaX;
 extern f32 gFlyDeltaY;
 extern f32 gFlyDeltaZ;
 extern u8 gSfxPlayer;
-extern s32 D_800D3908;
-extern s32 D_800D390C;
-extern u8 D_800D3BE5;
+extern s32 gSfxPlayerUnk1E8;
+extern s32 gSfxPlayerUnk1EC;
+extern u8 gLowHealthLineReady;
 extern u8 gHurtVoiceMuted;
 extern s32 gBMoveSfx;
 extern s32 gFootstepSfxA;
@@ -191,7 +190,7 @@ extern f32 gCameraNegZ;
 extern M2C_UNK *gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern s32 gCameraBlend;
-extern M2C_UNK D_800E9CC4;
+extern M2C_UNK gCameraLookAt;
 extern s32 gCameraScripted;
 extern s16 gCameraBlendFrames;
 extern u8 gCameraMoveByCamera;
@@ -907,7 +906,7 @@ void player_end_aim(Player *p) {
         *(s32 *)&p->moveDir.y = 0;
         vec3_normalize(&p->moveDir.x);
         p->state = p->aimSavedState;
-        *(Vec3i *)&D_800E9CC4 = *(Vec3i *)&p->aimSavedCameraDir;
+        *(Vec3i *)&gCameraLookAt = *(Vec3i *)&p->aimSavedCameraDir;
         gCameraBlendFrames = 0x1D;
     }
 }
@@ -987,7 +986,7 @@ void player_aim_update(Player *p)
   p->aimYaw = 0.0f;
   p->aimPhase = 0;
   p->aimTimer = 10;
-  p->aimSavedCameraDir = *((Vec3f *) (&D_800E9CC4));
+  p->aimSavedCameraDir = *((Vec3f *) (&gCameraLookAt));
   c = SCALAR(p->weapons[p->curWeapon].type);
   if ((((((c == 0xC) || (c == 0xF)) || (c == 0xB)) || (c == 0)) || (c == 0xA)) || (c == 0xE))
   {
@@ -1214,7 +1213,7 @@ void player_start_whip(Player *p) {
     }
 }
 
-extern u8 pwu_flag __asm__("D_800A87BA");
+extern u8 pwu_flag __asm__("gWhipCracked");
 void player_whip_update(Player *p)
 {
   f32 pos[3];
@@ -1413,7 +1412,7 @@ s32 player_start_jump(Player *p) {
             *(s32 *)&p->moveDir.y = 0;
             vec3_normalize(&p->moveDir.x);
             p->state = p->aimSavedState;
-            *((PshV3 *)(&D_800E9CC4)) = *(PshV3 *)&p->aimSavedCameraDir;
+            *((PshV3 *)(&gCameraLookAt)) = *(PshV3 *)&p->aimSavedCameraDir;
             gCameraBlendFrames = 0x1D;
         }
     }
@@ -1689,7 +1688,7 @@ s32 player_land(Player *p) {
     }
     {
         s32 y = p->state;
-        D_800A8590 = 1;
+        gPlayerLandedOnce = 1;
         D87C1 = 0;
         if (y != 0x14 && p->anim == 6) {
             p->animFrame = 0x14;
@@ -1833,7 +1832,7 @@ inline void player_state_stub_c(Player *arg0) {
 }
 
 void player_play_hurt_voice(Player *p) {
-    if (gHurtVoiceMuted == 0 && !(p->health < 20 && D_800D3BE5 == 1)) {
+    if (gHurtVoiceMuted == 0 && !(p->health < 20 && gLowHealthLineReady == 1)) {
         switch (rand_byte() & 7) {
             case 0:
                 sfx_play_voice_line(&gSfxPlayer, 0x6D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
@@ -2069,7 +2068,7 @@ void player_switch_empty_weapon(Player *p) {
 }
 
 extern Vec3f pcu_a __asm__("gFlyStartX");
-extern Vec3f pcu_b __asm__("D_800C62E4");
+extern Vec3f pcu_b __asm__("gClimbTarget");
 extern Vec3f pcu_d __asm__("gFlyDeltaX");
 void player_climb_update(Player *p, f32 y, f32 *n) {
     s32 st = p->state;
@@ -2111,7 +2110,7 @@ void player_climb_update(Player *p, f32 y, f32 *n) {
 
 #define PSU_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
 extern Vec3f pcu_a2 __asm__("gFlyStartX");
-extern Vec3f pcu_b2 __asm__("D_800C62E4");
+extern Vec3f pcu_b2 __asm__("gClimbTarget");
 extern Vec3f pcu_d2 __asm__("gFlyDeltaX");
 s32 player_swing_update(Player *p, LevelObj *o, f32 *n) {
     s32 st = p->state;
@@ -3561,8 +3560,8 @@ s32 player_draw_weapon(void **arg0, f32 *arg1, f32 *arg2) {
     return 1;
 }
 
-extern u8 D_800A87CF;
-#define PRI_CF D_800A87CF
+extern u8 gFootstepCycle;
+#define PRI_CF gFootstepCycle
 void player_update_footstep_sfx(f32 *pf) {
     Player *p = (Player *)((u8 *)pf);
     u16 st;
@@ -3641,8 +3640,8 @@ void player_update_footstep_sfx(f32 *pf) {
         } else if (fr == 1) {
             PRI_CF++;
         }
-        D_800D3908 = -1;
-        D_800D390C = -1;
+        gSfxPlayerUnk1E8 = -1;
+        gSfxPlayerUnk1EC = -1;
         break;
     case 0:
         if (fr == 5) {

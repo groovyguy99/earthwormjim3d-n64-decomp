@@ -119,7 +119,7 @@ void level_start();                               /* static */
 extern s32 D_80000300;
 extern M2C_UNK D_8000031C;
 extern s32 D_80000320;
-extern s32 D_80000324;
+extern s32 gNmiBootCount;
 extern M2C_UNK D_800A5FE0;
 extern M2C_UNK gVideoAntialias;
 extern s16 gDrawnMtxCount;
@@ -144,7 +144,7 @@ extern u16 D_800AF144;
 extern u8 gHiRes;
 extern M2C_UNK gSmellEnabled;
 extern void *D_800AF148;
-extern s32 D_800AF150;
+extern s32 gNewGameLevel;
 extern void *D_800AF154;
 extern M2C_UNK gShowFps;
 extern M2C_UNK gShowCoords;
@@ -179,8 +179,8 @@ extern M2C_UNK osViModeMpalHpn1;
 extern M2C_UNK D_800BD304;
 extern s32 D_800C3804;
 extern s8 D_800C3808;
-extern M2C_UNK D_800C3900;
-extern M2C_UNK D_800C3910;
+extern M2C_UNK strMtxTitle;
+extern M2C_UNK strMtxNewline;
 extern M2C_UNK gIdleThread;
 extern M2C_UNK gGameThread;
 extern M2C_UNK gIdleThreadStack;
@@ -199,7 +199,7 @@ extern M2C_UNK gMenuActive;
 extern s32 gMenuMode;
 extern void *gDebugMenu;
 extern u8 gHudHidden;
-extern M2C_UNK D_800D9D20;
+extern M2C_UNK gGfxBuffer;
 extern M2C_UNK D_800DFB58;
 extern s32 gViSavedVStart;
 extern M2C_UNK gSchedClientMesgBuf;
@@ -225,12 +225,12 @@ extern M2C_UNK gStreamDmaMesgBuf;
 extern s32 gZBuffer;
 extern s32 D_800E8430;
 extern M2C_UNK gHudBanner;
-extern s16 D_800E859E;
-extern s16 D_800E85A0;
-extern s16 D_800E85A2;
+extern s16 gHudUnk16E;
+extern s16 gHudUnk170;
+extern s16 gHudUnk172;
 extern u8 gFrontendActive;
 extern M2C_UNK gFrontendState;
-extern M2C_UNK D_800E97B0;
+extern M2C_UNK gMtxBuffer;
 extern M2C_UNK gGfxTask;
 extern s32 gViSavedYScale;
 extern M2C_UNK gPiDmaMesgBuf;
@@ -242,16 +242,16 @@ extern f32 gCameraForwardY;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s32 gCameraParams;
-extern s32 D_800E9C94;
-extern s32 D_800E9CA0;
-extern s32 D_800E9CA4;
+extern s32 gCameraUnk1CC;
+extern s32 gCameraUnk1D8;
+extern s32 gCameraUnk1DC;
 extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
 extern f32 gCameraLookOffsetY;
 extern s32 gLevelState;
 extern M2C_UNK gCollisionCellSize;
-extern void *D_800E9E50;
-extern s32 D_800E9EEC;
+extern void *gLevelObjPool;
+extern s32 gLevelActiveEnemyCount;
 extern s16 D_800E9EF8;
 extern f32 gLevelStartX;
 extern f32 gLevelStartY;
@@ -259,7 +259,7 @@ extern f32 gLevelStartZ;
 extern s32 D_800EA244;
 extern M2C_UNK D_80100758;
 extern s32 D_803B4FAC;
-extern s32 D_803B5000;
+extern s32 gFramebufferMem;
 extern M2C_UNK menu_set_music_volume;
 extern M2C_UNK menu_quit_game;
 extern M2C_UNK menu_goto_level;
@@ -281,7 +281,7 @@ void debug_printf(M2C_UNK *arg0, s16 arg1, M2C_UNK arg2, M2C_UNK arg3) {
 
 void boot_main(void) {
     osInitialize();
-    D_80000324 += 1;
+    gNmiBootCount += 1;
     osCreateThread(&gIdleThread, 1, idle_thread_main, 0, &gIdleThreadStack, 5);
     osStartThread(&gIdleThread);
 }
@@ -360,10 +360,10 @@ void idle_thread_main(s32 arg0) {
     osCreateViManager(0xFE);
     D_800AF142 = 0x140;
     D_800AF144 = 0xF0;
-    D_800D2968 = &D_803B5000;
+    D_800D2968 = &gFramebufferMem;
     gHiRes = 0;
     gZBuffer = 0x80140000;
-    memset(&D_803B5000, 0, 0x4B000);
+    memset(&gFramebufferMem, 0, 0x4B000);
     osViSwapBuffer(D_800D2968);
     osCreatePiManager(0x96, &gPiMgrQueue, &gPiMgrMesgBuf, 8);
     osCreateThread(&gGameThread, 3, game_thread_main, arg0, &gPiMgrMesgBuf, 0xA);
@@ -620,7 +620,7 @@ s32 level_load(s16 arg0) {
         var_a0 += 1;
         var_v1 += 0x60;
     } while (var_a0 < 0x2BU);
-    D_800E9EEC = 0;
+    gLevelActiveEnemyCount = 0;
     heap_snapshot(var_a0);
     D_803B4FAC = heap_reserve_aligned(0xEA60);
     heap_print_usage("Character scratch         :");
@@ -662,7 +662,7 @@ s32 level_load(s16 arg0) {
     heap_snapshot();
     level_grid_insert_all(temp_s0);
     obj_list_clear(temp_s0);
-    M2C_FIELD(D_800E9E50, s16 *, 0xC80) = 0;
+    M2C_FIELD(gLevelObjPool, s16 *, 0xC80) = 0;
     projectile_table_init();
     camera_init(&D_800E9AC8);
     camera_paths_load(arg0);
@@ -754,16 +754,16 @@ void player_spawn_at(void *arg0) {
             temp_v1_3 = M2C_BITWISE(u16, sp28);
             sp28 = ((temp_v1_3 & 0xFF80) - 0x180) | (temp_v1_3 & 0x7F);
         }
-        D_800E9CA0 = -1;
-        D_800E9CA4 = -1;
+        gCameraUnk1D8 = -1;
+        gCameraUnk1DC = -1;
         gCameraLookOffsetY = 0.0f;
         collision_update_zones(&sp20, 1);
         temp_v0 = M2C_FIELD(arg0, s32 *, 0);
         if (temp_v0 != 0) {
             gCameraParams = temp_v0 + 2;
         }
-        D_800E9C94 = 0;
-        temp_s1 = &D_800E9CA4 - 0x1DC;
+        gCameraUnk1CC = 0;
+        temp_s1 = &gCameraUnk1DC - 0x1DC;
         camera_update(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
         gCameraBlend = 1.0f;
         camera_update(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
@@ -1104,7 +1104,7 @@ loop_5:
     M2C_FIELD(D_800AF148, u8 *, 0x32A) = 1U;
     temp_s0 = &D_800EA244 - 0x4B4;
     view_update_matrices(D_800AF148, temp_s0);
-    game_draw(&D_800D9D20, &D_800E97B0, temp_s0, D_800AF148, &D_800E9AC8, &D_800E8430);
+    game_draw(&gGfxBuffer, &gMtxBuffer, temp_s0, D_800AF148, &D_800E9AC8, &D_800E8430);
 loop_6:
     if (D_800E03FE != 0) {
         M2C_FIELD(&D_8000031C, s32 *, 0) = (s32) (M2C_FIELD(&D_8000031C, s32 *, 0) + 1);
@@ -1172,12 +1172,12 @@ loop_6:
             if ((M2C_FIELD(&gMenuActive, u8 *, 0) != 0) || (gFrontendActive != 0)) {
                 input_update(&D_800D40D8);
             }
-            if (game_init(&gFrontendState, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
+            if (game_init(&gFrontendState, &gGfxBuffer, &gMtxBuffer, gNewGameLevel) & 0xFF) {
                 var_s6 = 1;
                 game_check_restart();
                 view_update_matrices(D_800AF148, &gLevelState);
                 frame_timer_mark(0xFF0000);
-                game_draw(&D_800D9D20, &D_800E97B0, &gLevelState, D_800AF148, &D_800E9AC8, &gFrontendState - 0x10F0);
+                game_draw(&gGfxBuffer, &gMtxBuffer, &gLevelState, D_800AF148, &D_800E9AC8, &gFrontendState - 0x10F0);
                 frame_timer_mark(0xFF00);
                 if (((gHudHidden == 0) && (gFrontendActive == 0) && (M2C_FIELD(&gMenuActive, u8 *, 0) == 0) && ((gFreezeFrame == 0) || (D_800D40EC & 0x100))) || (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4)) {
                     if (gLevelJustLoaded != 0) {
@@ -1240,9 +1240,9 @@ void player_reset_inventory(void) {
     void *temp_v0;
 
     player_set_health(D_800AF148, 0x64);
-    D_800E85A2 = 0;
-    D_800E85A0 = 0;
-    D_800E859E = 0;
+    gHudUnk172 = 0;
+    gHudUnk170 = 0;
+    gHudUnk16E = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x314) = 0;
     player_reset_weapon(D_800AF148);
     var_a0 = 0;
@@ -1433,9 +1433,9 @@ loop_10:
     gCameraForwardZ = 0.8704f;
     player_spawn_at(D_800E03D0, temp_a1, var_a2_3, var_a3_2);
     player_set_health(D_800AF148, 0x64);
-    D_800E85A2 = 0;
-    D_800E85A0 = 0;
-    D_800E859E = 0;
+    gHudUnk172 = 0;
+    gHudUnk170 = 0;
+    gHudUnk16E = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x314) = 0;
     player_reset_weapon(D_800AF148);
     var_a0 = 0;
@@ -1890,7 +1890,7 @@ void debug_print_mtx_hex(s32 arg0, s32 *arg1) {
     s32 var_s1;
     s32 var_s3;
 
-    osSyncPrintf(&D_800C3900, arg0);
+    osSyncPrintf(&strMtxTitle, arg0);
     var_s3 = 0;
     var_s2 = arg1;
     var_s1 = 0;
@@ -1905,7 +1905,7 @@ loop_2:
             goto loop_2;
         }
         var_s2 += 0x10;
-        osSyncPrintf(&D_800C3910);
+        osSyncPrintf(&strMtxNewline);
         var_s3 += 1;
         var_s1 = 0;
     } while (var_s3 < 4);
@@ -1915,7 +1915,7 @@ void debug_print_mtxf(s32 arg0, s32 arg1) {
     s32 var_s0;
     s32 var_s1;
 
-    osSyncPrintf(&D_800C3900, arg0);
+    osSyncPrintf(&strMtxTitle, arg0);
     var_s1 = 0;
     var_s0 = 0;
     do {
@@ -1926,7 +1926,7 @@ loop_2:
             goto loop_2;
         }
         var_s1 += 1;
-        osSyncPrintf(&D_800C3910);
+        osSyncPrintf(&strMtxNewline);
         var_s0 = 0;
     } while (var_s1 < 4);
 }
@@ -1937,7 +1937,7 @@ void debug_print_mtx(s32 arg0) {
     s32 var_s1;
 
     guMtxL2F(&sp28);
-    osSyncPrintf(&D_800C3900, arg0);
+    osSyncPrintf(&strMtxTitle, arg0);
     var_s1 = 0;
     var_s0 = &sp28;
     do {

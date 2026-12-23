@@ -436,8 +436,8 @@ s32 char_anim_play(s32 id, Character *c)
 }
 
 void vec3_normalize(f32 *);
-__asm__(".section .rodata\n.align 3\n.globl D_800C1670\nD_800C1670:\n.double -0.95\n.globl D_800C1678\nD_800C1678:\n.double 0\n.section .text\n");
-extern const f64 D_800C1670;
+__asm__(".section .rodata\n.align 3\n.globl kCollisionBehindDot\nkCollisionBehindDot:\n.double -0.95\n.globl kCollisionPad\nkCollisionPad:\n.double 0\n.section .text\n");
+extern const f64 kCollisionBehindDot;
 typedef struct { f32 v[3]; } AttdV;
 s32 ai_turn_toward_dir(f32 *dir, Character *o)
 {
@@ -459,7 +459,7 @@ s32 ai_turn_toward_dir(f32 *dir, Character *o)
   ((s32 (*)(void *)) vec3_normalize)(b);
   *(AttdV *)&o->dir = *((AttdV *) b);
   v = (f32 *) (&o->facing);
-  if (((b[0] * a[0]) + (b[2] * a[2])) < D_800C1670)
+  if (((b[0] * a[0]) + (b[2] * a[2])) < kCollisionBehindDot)
   {
     v[0] = b[0];
     v[2] = b[2];

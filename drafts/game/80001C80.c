@@ -39,7 +39,7 @@ extern u8 D_800D9C70;
 extern u16 D_800D9C72;
 extern u16 D_800D9C74;
 extern M2C_UNK *gStreamData;
-extern u32 D_800E1A78;
+extern u32 gStreamState;
 extern s32 D_800E1A7C;
 extern u32 D_800E1A80;
 extern u32 D_800E1A84;
@@ -47,7 +47,7 @@ extern u16 D_800E1A88;
 extern u16 D_800E1A8A;
 extern u8 D_800E1A8C;
 extern u16 gMusicStreamId;
-extern u16 D_800E1A90;
+extern u16 gMusicStreamUnk800E1A90;
 extern M2C_UNK D_800E745C;
 extern M2C_UNK D_800E9A00;
 extern M2C_UNK gAdpcmDeltaTable;
@@ -102,7 +102,7 @@ void music_stream_play(u16 arg0) {
         MusHandleStop(D_800A9CB8, 0);
     }
     gMusicStreamId = arg0;
-    D_800E1A90 = 0;
+    gMusicStreamUnk800E1A90 = 0;
     music_stream_select(M2C_FIELD((&gStreamPlaying + ((arg0 & 0xFFFF) * 0x82)), u8 *, -0x8AA) - 1);
     temp_v0 = MusStartEffect2(0, 0, 0x7F, 1, -1);
     D_800A9CB8 = temp_v0;
@@ -121,7 +121,7 @@ void music_stream_select(s32 arg0) {
     D_800E1A8A = 0x80;
     D_800E1A8C = 1;
     D_800E1A80 = *(&D_800A5CC0 + temp_a0);
-    D_800E1A78 = 0x0FFFFFFF;
+    gStreamState = 0x0FFFFFFF;
     D_800E1A84 = *(&D_800A5CC0 + temp_a0);
 }
 
@@ -200,13 +200,13 @@ u16 *stream_dma_callback(s32 arg0, u32 arg2, u16 arg3) {
         gMusicStreamRestart = 0;
         D_800D9C70 = D_800E1A8C;
         D_800D9C72 = gMusicStreamId;
-        D_800D9C74 = D_800E1A90;
+        D_800D9C74 = gMusicStreamUnk800E1A90;
         D_800D9C60 = D_800E1A7C;
         M2C_FIELD(&D_800D9C64, u32 *, 0) = var_a2;
         D_800D9C6C = var_a3;
         D_800D9C6E = D_800E1A8A;
         D_800D9C68 = D_800E1A84;
-        gStreamStartOffset = D_800E1A78;
+        gStreamStartOffset = gStreamState;
     }
     if (((u32) (gStreamStartOffset + 0x800) < (u32) (M2C_FIELD(&D_800D9C64, u32 *, 0) + ((u32) (arg0 & 0xFFFF) >> 1) + 5)) || ((u32) M2C_FIELD(&D_800D9C64, u32 *, 0) < (u32) gStreamStartOffset)) {
         temp_s2 = M2C_FIELD(&D_800D9C64, u32 *, 0) - (M2C_FIELD(&D_800D9C64, u32 *, 0) & 1);

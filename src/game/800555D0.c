@@ -126,9 +126,8 @@ extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
 extern u8 gVideoGamma;
 extern f32 gTimeScale;
 extern f32 gIdentityMatrix;
-extern M2C_UNK D_800D2970;
 extern M2C_UNK gSfxPlayer;
-extern s8 D_800D3BE5;
+extern s8 gLowHealthLineReady;
 extern s8 gHurtVoiceMuted;
 extern f32 gMusicMix;
 extern f32 gMusicMixTarget;
@@ -160,13 +159,13 @@ extern void *gSpawnPoint;
 extern s16 gNextLevelEntry;
 extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK *D_800E1A9C;
-extern M2C_UNK D_800E1E68;
+extern M2C_UNK *gMusicWaveTable;
+extern M2C_UNK gMusicWaveTableBuf;
 extern s32 gCollisionObjs;
 extern M2C_UNK gCollisionCellSize;
-extern M2C_UNK *D_800EADF0;
-extern M2C_UNK D_80100770;
-extern M2C_UNK D_801241C0;
+extern M2C_UNK *gMusicSampleHeap;
+extern M2C_UNK gAudioThreadStackTop;
+extern M2C_UNK gMusicSampleHeapBuf;
 extern M2C_UNK D_C95DD0;
 extern M2C_UNK D_CA8770;
 extern M2C_UNK D_CACD00;
@@ -1123,7 +1122,7 @@ typedef struct {
     u8 r, g, b, a;
     u8 pad[2];
 } SdlL;
-extern SdlL sdl_list[] __asm__("D_800D2970");
+extern SdlL sdl_list[] __asm__("gLitVtxList");
 extern u16 sdl_g[] __asm__("gCollisionCellSize");
 #define SDL_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
@@ -1350,7 +1349,7 @@ typedef struct {
     u8 c[3];
     u8 step;
 } SkdE;
-extern SkdE skd_tbl[] __asm__("D_800D2970");
+extern SkdE skd_tbl[] __asm__("gLitVtxList");
 #define SKD_CH(k)                                                                                                      \
     if (col[k] < skd_tbl[i].c[k]) {                                                                                    \
         col[k] += step;                                                                                                \
@@ -3096,31 +3095,31 @@ void audio_boot(void)
   u8 *re;
   rs = (u8 *) (&D_C95DD0);
   re = (u8 *) (&D_CA8770);
-  dst = (u32) (&D_801241C0);
+  dst = (u32) (&gMusicSampleHeapBuf);
   r = dst & 0x1F;
   if (r != 0)
   {
     dst = dst + (0x20 - r);
   }
-  D_800EADF0 = (void *) dst;
+  gMusicSampleHeap = (void *) dst;
   ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
   ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&gPiDmaIoMesg, 0, 0, rs, (void *) dst, re - rs, &gPiDmaQueue);
   osRecvMesg(&gPiDmaQueue, 0, 1);
   rs = (u8 *) (&audio_tbl_rom_start);
   re = (u8 *) (&D_CACD00);
   new_var = 0x10;
-  dst = (u32) (&D_800E1E68);
+  dst = (u32) (&gMusicWaveTableBuf);
   dst = (dst + new_var) - (dst & 0xF);
-  D_800E1A9C = (void *) dst;
+  gMusicWaveTable = (void *) dst;
   ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
   ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&gPiDmaIoMesg, 0, 0, rs, (void *) dst, re - rs, &gPiDmaQueue);
   osRecvMesg(&gPiDmaQueue, 0, 1);
-  n = 0x20000; asm("":"=r"(n):"0"(n)); x = D_800EADF0; y = D_800E1A9C; asm("":"=r"(n):"0"(n),"r"(x),"r"(y)); n |= 0x3A50;
+  n = 0x20000; asm("":"=r"(n):"0"(n)); x = gMusicSampleHeap; y = gMusicWaveTable; asm("":"=r"(n):"0"(n),"r"(x),"r"(y)); n |= 0x3A50;
   c.a0 = 0;
   c.a4 = 0xC;
   c.a8 = &gScheduler;
   c.aC = 0xC;
-  c.a10 = &D_80100770;
+  c.a10 = &gAudioThreadStackTop;
   c.a14 = n; m = n;
   c.a18 = x;
   c.a1C = &D_7850D0;
@@ -3136,11 +3135,11 @@ void audio_boot(void)
   ((void (*)(void *, s32, void *, void *)) MusInitialize)(&c, m, x, y);
   music_reset();
   ((void (*)(void *, f32)) sfx_set_volume)(&gSfxPlayer, 1.0f);
-  D_800D3BE5 = 1;
+  gLowHealthLineReady = 1;
   gHurtVoiceMuted = 0;
   gMusicEnabled = 1;
   gSfxEnabled = 1;
-  music_stream_init(D_800EADF0);
+  music_stream_init(gMusicSampleHeap);
 }
 
 void music_play_level(s32 arg0) {

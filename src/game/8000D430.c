@@ -48,11 +48,7 @@ extern f32 gTimeScale;
 extern u8 gCameraPrevBounce;
 extern f32 gCameraBounceDirY;
 extern f32 gCameraBouncePosY;
-extern f32 D_800C5B3C;
-extern M2C_UNK D_800C5B48;
-extern M2C_UNK D_800C5B54;
-extern M2C_UNK D_800C5B60;
-extern s8 D_800C5B6C;
+extern s8 gCameraUnk800C5B6C;
 extern f32 gCameraBounceTimer;
 extern f32 gStickMagnitude;
 extern M2C_UNK gSfxPlayer;
@@ -107,7 +103,7 @@ asm("":"=m"(gCameraFov):"f"(a),"f"(b),"f"(c)); fov = gCameraFov;
     guMtxF2L((M2C_UNK *)tmp, o->viewMtx);
     o->lookOffsetX = 0;
     o->lookOffsetZ = 0;
-    D_800C5B6C = 0;
+    gCameraUnk800C5B6C = 0;
     gCameraMoveByCamera = 0;
     gCameraBlendFrames = 0;
     gCameraBounceTimer = 30.0f;
@@ -736,10 +732,10 @@ typedef struct {
 } CuObj;
 extern u16 cuM0 __asm__("gCameraZoomLevel");
 extern u16 cuM1 __asm__("gCameraZoomLevel+0x2");
-extern Vec3f cuP __asm__("D_800C5B48");
-extern Vec3f cuQ __asm__("D_800C5B54");
-extern Vec3f cuR __asm__("D_800C5B60");
-extern Vec3f cuL __asm__("D_800C5B3C");
+extern Vec3f cuP __asm__("gCameraWantedOffset");
+extern Vec3f cuQ __asm__("gCameraClippedOffset");
+extern Vec3f cuR __asm__("gCameraPrevOffset");
+extern Vec3f cuL __asm__("gCameraLookVec");
 #define PLB(o) (((u8 *)gPlayer)[o])
 #define PLT (*(u8 **)((u8 *)gPlayer + 0x48C))
 #define CUO_DIV8(p)                                                                                                    \

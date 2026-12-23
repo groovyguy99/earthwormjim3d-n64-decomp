@@ -19,7 +19,7 @@ extern u16 gDrawnMtxCount;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
-extern u8 D_800A6F14;
+extern u8 gLevelDrawn;
 extern void *gDrawnMtxs[];
 extern s32 mtx_get_elem(void *, s32);
 extern void mtx_set_elem(void *, s32, s32);
@@ -723,7 +723,7 @@ void gfx_reset_model_mtx(void) {
         mtx_set_elem(*p, 0xD, mtx_get_elem(*p, 0xD) - gWorldOffsetY);
         mtx_set_elem(*p, 0xE, mtx_get_elem(*p, 0xE) - gWorldOffsetZ);
     }
-    D_800A6F14 = 0;
+    gLevelDrawn = 0;
     gDrawnMtxCount = 0;
 }
 
@@ -732,13 +732,13 @@ extern s32 pcc_maxgfx __asm__("gMaxGfxUsed");
 extern u8 pcc_boot[] __asm__("rspbootTextStart");
 extern u8 pcc_ucode[] __asm__("rspbootTextEnd");
 extern u8 pcc_udata[] __asm__("gUcodeData");
-extern u8 pcc_stack[] __asm__("D_800EA9D0");
-extern u8 pcc_out[] __asm__("D_800EAE00");
+extern u8 pcc_stack[] __asm__("gGfxDramStack");
+extern u8 pcc_out[] __asm__("gGfxOutputBuffer");
 extern u8 pcc_outend[] __asm__("__osSiAccessQueue");
-extern u8 pcc_yield[] __asm__("D_800E77A7");
+extern u8 pcc_yield[] __asm__("gGfxYieldBuffer");
 extern u8 pcc_mq[] __asm__("gSchedClientQueue");
-extern s16 pcc_msg __asm__("D_800E9918");
-extern u8 pcc_zbuf[] __asm__("D_800D9D20");
+extern s16 pcc_msg __asm__("gGfxTaskMsg");
+extern u8 pcc_zbuf[] __asm__("gGfxBuffer");
 extern u8 pcc_cam[] __asm__("gCamera");
 extern void *pcc_schedq __asm__("gSchedCmdQueue");
 extern u16 gScreenWidth;
@@ -1292,7 +1292,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                 }
             }
             frame_timer_mark(0x02FFFF00);
-            D_800A6F14 = 1;
+            gLevelDrawn = 1;
             GD_W(0xB900031D, 0x552038);
             GD_W(0xB6000000, 0x20000);
             lv->drawnScriptedCount = 0;
@@ -1975,7 +1975,7 @@ const char str_frenchlong[] = "FrenchLong";
 
 const char str_frenchshort[] = "FrenchShort";
 
-const u32 D_800C1CC8[] = { 0x00000000 };
+const u32 kDrawRodataPad[] = { 0x00000000 };
 
 const char str_brain[] = "Brain";
 const char D_800C1CCC_empty[] = "";

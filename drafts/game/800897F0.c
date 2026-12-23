@@ -68,9 +68,9 @@ extern M2C_UNK gTextureTable10;
 extern M2C_UNK D_800C399C;
 extern u32 gHeapSavedLow;
 extern u32 gHeapSavedHigh;
-extern s32 D_800CB190;
+extern s32 gSndClient;
 extern s32 *D_800CB194;
-extern s32 (*D_800CB198)();
+extern s32 (*gSndClientHandler)();
 extern s32 D_800CB1A4;
 extern s32 *D_800CB1A8;
 extern s32 *D_800CB1AC;
@@ -1140,11 +1140,11 @@ void MusInitialize(void *arg0) {
     MusSetMasterVolume(3, 0x7FFFU);
     D_800CB1C0 = 1;
     D_800CB1C4 = 0x12345678;
-    D_800CB190 = 0;
-    D_800CB198 = snd_update;
-    D_800CB194 = &D_800CB190;
+    gSndClient = 0;
+    gSndClientHandler = snd_update;
+    D_800CB194 = &gSndClient;
     var_s1 = 0;
-    alEvtqNextEvent(&D_800E83A0, &D_800CB190);
+    alEvtqNextEvent(&D_800E83A0, &gSndClient);
     if (D_800CB1A4 > 0) {
         var_s2 = -0x70;
         var_s0 = 0;

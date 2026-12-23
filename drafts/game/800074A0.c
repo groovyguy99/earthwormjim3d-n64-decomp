@@ -29,7 +29,7 @@ extern u32 D_800A6824;
 extern u8 gHiRes;
 extern void *D_800AF148;
 extern void *D_800AF154;
-extern M2C_UNK D_800C0060;
+extern M2C_UNK strDialogFormat;
 extern f32 D_800D2790;
 extern s16 D_800D2794;
 extern M2C_UNK D_800D2F10;
@@ -85,7 +85,7 @@ void dialog_show(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &strDialogFormat, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
     }
 }
 
@@ -120,7 +120,7 @@ void dialog_show_text(s32 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_set_text(arg0, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &strDialogFormat, dialog_set_text(arg0, temp_a1, var_a2));
     }
 }
 
@@ -156,7 +156,7 @@ void dialog_show_timed(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &strDialogFormat, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
         temp_fv0 = (f32) (arg1 & 0xFF);
         M2C_FIELD(D_800A6820, f32 *, 0x900) = temp_fv0;
         M2C_FIELD(D_800A6820, f32 *, 0x904) = temp_fv0;
@@ -198,7 +198,7 @@ s32 dialog_show_prompt(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_a1 = D_800A6820 + ((temp_a0 >> 0x18) * 0x2A);
             M2C_FIELD(temp_a1, s8 *, 0x80E) = 0;
         } while (temp_v1 < 3);
-        sprintf(D_800A6820 + 0xE, &D_800C0060, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
+        sprintf(D_800A6820 + 0xE, &strDialogFormat, dialog_load_text(arg0 & 0xFFFF, temp_a1, var_a2));
     }
     M2C_FIELD(D_800A6820, s8 *, 0xA) = 1;
     if ((D_800A6824 == 0) || ((u32) (D_800A6824 + 0x32) < (u32) M2C_FIELD(D_800AF154, u32 *, 0x250))) {

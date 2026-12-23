@@ -80,7 +80,7 @@ void player_spawn_sparkle(f32 *arg0);                      /* static */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
-extern s8 D_800A8590;
+extern s8 gPlayerLandedOnce;
 extern u16 gHangReleaseTimer;
 extern u8 gIdleSwayDir;
 extern f32 gIdleSwayAngle;
@@ -116,16 +116,16 @@ extern u16 gRideAnimLoopCount;
 extern f32 gFlyStartX;
 extern f32 gFlyStartY;
 extern f32 gFlyStartZ;
-extern M2C_UNK D_800C62E4;
+extern M2C_UNK gClimbTarget;
 extern f32 D_800C62E8;
 extern f32 D_800C62EC;
 extern f32 gFlyDeltaX;
 extern f32 gFlyDeltaY;
 extern f32 gFlyDeltaZ;
 extern u8 D_800D3720;
-extern s32 D_800D3908;
-extern s32 D_800D390C;
-extern u8 D_800D3BE5;
+extern s32 gSfxPlayerUnk1E8;
+extern s32 gSfxPlayerUnk1EC;
+extern u8 gLowHealthLineReady;
 extern u8 gHurtVoiceMuted;
 extern s32 gBMoveSfx;
 extern s32 gFootstepSfxA;
@@ -159,7 +159,7 @@ extern f32 D_800E9C08;
 extern M2C_UNK *gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern s32 gCameraBlend;
-extern M2C_UNK D_800E9CC4;
+extern M2C_UNK gCameraLookAt;
 extern s32 gCameraScripted;
 extern s16 gCameraBlendFrames;
 extern u8 gCameraMoveByCamera;
@@ -969,9 +969,9 @@ void player_end_aim(f32 *arg0) {
         M2C_FIELD(arg0, s32 *, 0x2AC) = 0;
         vec3_normalize(arg0 + 0x2A8);
         M2C_FIELD(arg0, s32 *, 0x2F0) = (s32) M2C_FIELD(arg0, s32 *, 0x494);
-        M2C_FIELD(&D_800E9CC4, s32 *, 0) = (s32) M2C_FIELD(arg0, s32 *, 0x4C0);
-        M2C_FIELD(&D_800E9CC4, s32 *, 4) = (s32) M2C_FIELD(arg0, s32 *, 0x4C4);
-        M2C_FIELD(&D_800E9CC4, s32 *, 8) = (s32) M2C_FIELD(arg0, s32 *, 0x4C8);
+        M2C_FIELD(&gCameraLookAt, s32 *, 0) = (s32) M2C_FIELD(arg0, s32 *, 0x4C0);
+        M2C_FIELD(&gCameraLookAt, s32 *, 4) = (s32) M2C_FIELD(arg0, s32 *, 0x4C4);
+        M2C_FIELD(&gCameraLookAt, s32 *, 8) = (s32) M2C_FIELD(arg0, s32 *, 0x4C8);
         gCameraBlendFrames = 0x1D;
     }
 }
@@ -1034,9 +1034,9 @@ void player_aim_update(void *arg0) {
             M2C_FIELD(arg0, s32 *, 0x4D8) = 0;
             M2C_FIELD(arg0, u8 *, 0x490) = 0U;
             M2C_FIELD(arg0, s8 *, 0x491) = 0xA;
-            M2C_FIELD(arg0, s32 *, 0x4C0) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 0);
-            M2C_FIELD(arg0, s32 *, 0x4C4) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 4);
-            M2C_FIELD(arg0, s32 *, 0x4C8) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 8);
+            M2C_FIELD(arg0, s32 *, 0x4C0) = (s32) M2C_FIELD(&gCameraLookAt, s32 *, 0);
+            M2C_FIELD(arg0, s32 *, 0x4C4) = (s32) M2C_FIELD(&gCameraLookAt, s32 *, 4);
+            M2C_FIELD(arg0, s32 *, 0x4C8) = (s32) M2C_FIELD(&gCameraLookAt, s32 *, 8);
             temp_a0_2 = M2C_FIELD(((M2C_FIELD(arg0, s32 *, 0x27C) * 0x18) + arg0), u16 *, 0x10A);
             if ((((temp_a0_2 == 0xC) | (temp_a0_2 == 0xF)) != 0) || (((temp_a0_2 == 0xB) | (temp_a0_2 == 0)) != 0) || (((temp_a0_2 == 0xA) | (temp_a0_2 == 0xE)) != 0)) {
                 M2C_FIELD(arg0, u8 *, 0x498) = 1U;
@@ -1466,10 +1466,10 @@ s32 player_start_jump(f32 *arg0, M2C_UNK *arg1) {
                     M2C_FIELD(arg0, s32 *, 0x2AC) = 0;
                     vec3_normalize(arg0 + 0x2A8);
                     M2C_FIELD(arg0, s32 *, 0x2F0) = (s32) M2C_FIELD(arg0, s32 *, 0x494);
-                    var_a1 = &D_800E9CC4;
-                    M2C_FIELD(&D_800E9CC4, s32 *, 0) = (s32) M2C_FIELD(arg0, s32 *, 0x4C0);
-                    M2C_FIELD(&D_800E9CC4, s32 *, 4) = (s32) M2C_FIELD(arg0, s32 *, 0x4C4);
-                    M2C_FIELD(&D_800E9CC4, s32 *, 8) = (s32) M2C_FIELD(arg0, s32 *, 0x4C8);
+                    var_a1 = &gCameraLookAt;
+                    M2C_FIELD(&gCameraLookAt, s32 *, 0) = (s32) M2C_FIELD(arg0, s32 *, 0x4C0);
+                    M2C_FIELD(&gCameraLookAt, s32 *, 4) = (s32) M2C_FIELD(arg0, s32 *, 0x4C4);
+                    M2C_FIELD(&gCameraLookAt, s32 *, 8) = (s32) M2C_FIELD(arg0, s32 *, 0x4C8);
                     gCameraBlendFrames = 0x1D;
                 }
             }
@@ -1745,7 +1745,7 @@ block_51:
                 sfx_play(&D_800D3720, gFootstepSfxA, 0x7F, 0x64, arg0, 1);
                 gLandStepDelay = 1;
             }
-            D_800A8590 = 1;
+            gPlayerLandedOnce = 1;
             M2C_FIELD(&gHitVoiceIndex, u8 *, 1) = 0U;
             if ((M2C_FIELD(arg0, s32 *, 0x2F0) != 0x14) && (M2C_FIELD(arg0, u16 *, 0xC8) == 6)) {
                 M2C_FIELD(arg0, u16 *, 0xCA) = 0x14U;
@@ -1936,7 +1936,7 @@ void player_play_hurt_voice(f32 *arg0) {
     M2C_UNK var_a1;
     u32 temp_v1;
 
-    if ((gHurtVoiceMuted == 0) && ((M2C_FIELD(arg0, s32 *, 0xFC) >= 0x14) || (D_800D3BE5 != 1))) {
+    if ((gHurtVoiceMuted == 0) && ((M2C_FIELD(arg0, s32 *, 0xFC) >= 0x14) || (gLowHealthLineReady != 1))) {
         temp_v1 = rand_byte() & 7;
         switch (temp_v1) {
         case 0:
@@ -2253,12 +2253,12 @@ void player_climb_update(f32 *arg0, f32 arg1, void *arg2) {
         temp_ft2 = arg1 + 0.25f;
         temp_ft1 = M2C_FIELD(arg0, f32 *, 0x30) + (M2C_FIELD(arg0, f32 *, 0x2A8) * 5.0f);
         D_800C62E8 = temp_ft2;
-        M2C_FIELD(&D_800C62E4, f32 *, 0) = temp_ft1;
+        M2C_FIELD(&gClimbTarget, f32 *, 0) = temp_ft1;
         temp_fv1 = M2C_FIELD(arg0, f32 *, 0x38) + (M2C_FIELD(arg0, f32 *, 0x2B0) * 5.0f);
         D_800C62EC = temp_fv1;
-        sp18 = M2C_FIELD(&D_800C62E4, f32 *, 0);
-        sp1C = M2C_FIELD(&D_800C62E4, f32 *, 4);
-        sp20 = M2C_FIELD(&D_800C62E4, M2C_UNK32 *, 8);
+        sp18 = M2C_FIELD(&gClimbTarget, f32 *, 0);
+        sp1C = M2C_FIELD(&gClimbTarget, f32 *, 4);
+        sp20 = M2C_FIELD(&gClimbTarget, M2C_UNK32 *, 8);
         gFlyDeltaY = temp_ft2 - temp_fs0;
         gFlyDeltaX = temp_ft1 - temp_ft0;
         gFlyDeltaZ = temp_fv1 - temp_ft3;
@@ -2326,12 +2326,12 @@ s32 player_swing_update(f32 *arg0, void *arg1, void *arg2) {
                             temp_ft1 = M2C_BITWISE(f32, sp28) + 0.25f;
                             temp_ft0 = M2C_FIELD(arg0, f32 *, 0x30) + (M2C_FIELD(arg0, f32 *, 0x2A8) * 5.0f);
                             D_800C62E8 = temp_ft1;
-                            M2C_FIELD(&D_800C62E4, f32 *, 0) = temp_ft0;
+                            M2C_FIELD(&gClimbTarget, f32 *, 0) = temp_ft0;
                             temp_fv1 = M2C_FIELD(arg0, f32 *, 0x38) + (M2C_FIELD(arg0, f32 *, 0x2B0) * 5.0f);
                             D_800C62EC = temp_fv1;
-                            sp18 = M2C_FIELD(&D_800C62E4, f32 *, 0);
-                            sp1C = M2C_FIELD(&D_800C62E4, f32 *, 4);
-                            sp20 = M2C_FIELD(&D_800C62E4, s32 *, 8);
+                            sp18 = M2C_FIELD(&gClimbTarget, f32 *, 0);
+                            sp1C = M2C_FIELD(&gClimbTarget, f32 *, 4);
+                            sp20 = M2C_FIELD(&gClimbTarget, s32 *, 8);
                             gFlyDeltaY = temp_ft1 - temp_fa1;
                             gFlyDeltaX = temp_ft0 - temp_ft3;
                             gFlyDeltaZ = temp_fv1 - temp_ft2;
@@ -4358,8 +4358,8 @@ block_62:
         } else if ((temp_s0 & 0xFFFF) == 1) {
             M2C_FIELD(&gPrevAnimMode, u8 *, 1) = (u8) (M2C_FIELD(&gPrevAnimMode, u8 *, 1) + 1);
         }
-        D_800D3908 = -1;
-        D_800D390C = -1;
+        gSfxPlayerUnk1E8 = -1;
+        gSfxPlayerUnk1EC = -1;
         var_v0_2 = 0 & 0xFF;
         break;
     case 0:                                         /* switch 2 */

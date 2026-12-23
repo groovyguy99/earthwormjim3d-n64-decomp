@@ -46,9 +46,9 @@ void snd_volume_stream_step();
 extern s32 gSndTickRate;
 
 void snd_envelope_start();
-extern const f64 D_800C3AC8;
-extern const f64 D_800C3AD0;
-extern const f64 D_800C3AE8;
+extern const f64 kSndVibratoDepthScale;
+extern const f64 kSndVibratoTwoPi;
+extern const f64 kSndBendScale;
 
 void MusHandleUnPause(s32 arg0); /* static */
 s32 snd_cmdq_push(SndCmd *arg0); /* static */
@@ -108,8 +108,6 @@ void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
 extern s32 osTvType;
 extern void *gMusCommandTable[];
 extern s32 gMusSched;
-extern s32 D_800CB190;
-extern s32 (*D_800CB198)();
 extern s32 *gSynthVoices;
 extern SndChannel *gSfxVoices;
 extern s32 gSndUsPerTick;
@@ -137,7 +135,7 @@ typedef struct {
     void *cd;
     s32 (*h)();
 } SniP;
-extern SniP sni_pl __asm__("D_800CB190");
+extern SniP sni_pl __asm__("gSndClient");
 typedef struct {
     s16 pri;
     s16 bus;
@@ -1078,10 +1076,10 @@ void snd_channel_update_vol(SndChannel *arg0, s32 idx) {
 }
 
 // clang-format off
-__asm__(".section .rodata\n.align 3\n.globl D_800C3A30\nD_800C3A30:\n.double 0.0833333333333333287\n.align 3\n.globl D_800C3A38\nD_800C3A38:\n.double 2\n.section .text\n");
+__asm__(".section .rodata\n.align 3\n.globl kSndSemitonesPerOctaveInv\nkSndSemitonesPerOctaveInv:\n.double 0.0833333333333333287\n.align 3\n.globl kSndMaxPitch\nkSndMaxPitch:\n.double 2\n.section .text\n");
 // clang-format on
-extern const f64 D_800C3A30;
-extern const f64 D_800C3A38;
+extern const f64 kSndSemitonesPerOctaveInv;
+extern const f64 kSndMaxPitch;
 void snd_channel_update_pitch(SndChannel *arg0, s32 idx, f32 bend) {
     SndChannel *ch = arg0;
     f32 p = ch->note;
@@ -1097,8 +1095,8 @@ void snd_channel_update_pitch(SndChannel *arg0, s32 idx, f32 bend) {
     p += bend + ch->pitchBend;
     if (p != ch->lastPitch) {
         ch->lastPitch = p;
-        p = ((f32 (*)(f32))snd_semitone_ratio)(p * D_800C3A30);
-        if (p > D_800C3A38) {
+        p = ((f32 (*)(f32))snd_semitone_ratio)(p * kSndSemitonesPerOctaveInv);
+        if (p > kSndMaxPitch) {
             p = 2.0f;
             ch->velocity = 0;
         }
@@ -1257,13 +1255,13 @@ void snd_volume_stream_step(SndChannel *ch) {
 // clang-format off
 __asm__(".section .rodata
 .align 3
-.globl D_800C3A40
-D_800C3A40:
+.globl kSndBendCentre
+kSndBendCentre:
 .double 64
 .section .text
 ");
 // clang-format on
-extern const f64 D_800C3A40;
+extern const f64 kSndBendCentre;
 void snd_bend_stream_step(SndChannel *arg0) {
     SndChannel *c = (SndChannel *)arg0;
     u8 v;
@@ -1274,7 +1272,7 @@ void snd_bend_stream_step(SndChannel *arg0) {
         if (--c->bendWait == 0) {
             v = *c->bendCmd++;
             if (v >= 0x80) {
-                f = (f32)(v & 0x7F) - D_800C3A40;
+                f = (f32)(v & 0x7F) - kSndBendCentre;
                 c->bendValue = f;
                 c->pitchBend = f * c->bendRange;
                 v = *c->bendCmd++;
@@ -1286,7 +1284,7 @@ void snd_bend_stream_step(SndChannel *arg0) {
                     c->bendWait = v + 2;
                 }
             } else {
-                f = (f32)v - D_800C3A40;
+                f = (f32)v - kSndBendCentre;
                 c->bendWait = 1;
                 c->bendValue = f;
                 c->pitchBend = f * c->bendRange;
@@ -1298,78 +1296,78 @@ void snd_bend_stream_step(SndChannel *arg0) {
 // clang-format off
 __asm__(".section .rodata
 .align 3
-.globl D_800C3A48
-D_800C3A48:
+.globl kPow2Neg1
+kPow2Neg1:
 .double 0.693147180559944953
 .align 3
-.globl D_800C3A50
-D_800C3A50:
+.globl kPow2Neg2
+kPow2Neg2:
 .double 0.240226506959100999
 .align 3
-.globl D_800C3A58
-D_800C3A58:
+.globl kPow2Neg3
+kPow2Neg3:
 .double 0.055504108664821597
 .align 3
-.globl D_800C3A60
-D_800C3A60:
+.globl kPow2Neg4
+kPow2Neg4:
 .double 0.00961812910762848035
 .align 3
-.globl D_800C3A68
-D_800C3A68:
+.globl kPow2Neg0
+kPow2Neg0:
 .double 1
 .align 3
-.globl D_800C3A70
-D_800C3A70:
+.globl kPow2Neg5
+kPow2Neg5:
 .double 0.00133335581464283999
 .align 3
-.globl D_800C3A78
-D_800C3A78:
+.globl kPow2Neg6
+kPow2Neg6:
 .double 0.000154035303933816006
 .align 3
-.globl D_800C3A80
-D_800C3A80:
+.globl kPow2Pos1
+kPow2Pos1:
 .double 0.693147180559944953
 .align 3
-.globl D_800C3A88
-D_800C3A88:
+.globl kPow2Pos2
+kPow2Pos2:
 .double 0.240226506959100999
 .align 3
-.globl D_800C3A90
-D_800C3A90:
+.globl kPow2Pos3
+kPow2Pos3:
 .double 0.055504108664821597
 .align 3
-.globl D_800C3A98
-D_800C3A98:
+.globl kPow2Pos4
+kPow2Pos4:
 .double 0.00961812910762848035
 .align 3
-.globl D_800C3AA0
-D_800C3AA0:
+.globl kPow2Pos0
+kPow2Pos0:
 .double 1
 .align 3
-.globl D_800C3AA8
-D_800C3AA8:
+.globl kPow2Pos5
+kPow2Pos5:
 .double 0.00133335581464283999
 .align 3
-.globl D_800C3AB0
-D_800C3AB0:
+.globl kPow2Pos6
+kPow2Pos6:
 .double 0.000154035303933816006
 .section .text
 ");
 // clang-format on
-extern const f64 D_800C3A48;
-extern const f64 D_800C3A50;
-extern const f64 D_800C3A58;
-extern const f64 D_800C3A60;
-extern const f64 D_800C3A68;
-extern const f64 D_800C3A70;
-extern const f64 D_800C3A78;
-extern const f64 D_800C3A80;
-extern const f64 D_800C3A88;
-extern const f64 D_800C3A90;
-extern const f64 D_800C3A98;
-extern const f64 D_800C3AA0;
-extern const f64 D_800C3AA8;
-extern const f64 D_800C3AB0;
+extern const f64 kPow2Neg1;
+extern const f64 kPow2Neg2;
+extern const f64 kPow2Neg3;
+extern const f64 kPow2Neg4;
+extern const f64 kPow2Neg0;
+extern const f64 kPow2Neg5;
+extern const f64 kPow2Neg6;
+extern const f64 kPow2Pos1;
+extern const f64 kPow2Pos2;
+extern const f64 kPow2Pos3;
+extern const f64 kPow2Pos4;
+extern const f64 kPow2Pos0;
+extern const f64 kPow2Pos5;
+extern const f64 kPow2Pos6;
 f32 snd_semitone_ratio(f32 x, u16 unused) {
     f32 x2;
 
@@ -1378,18 +1376,18 @@ f32 snd_semitone_ratio(f32 x, u16 unused) {
     }
     if (x > 0.0f) {
         x2 = x * x;
-        return x * D_800C3A80 + D_800C3AA0 + x2 * D_800C3A88 + (x2 * x) * D_800C3A90 + (x2 * x2) * D_800C3A98 +
-               (x2 * x2 * x) * D_800C3AA8 + (x2 * x2 * x2) * D_800C3AB0;
+        return x * kPow2Pos1 + kPow2Pos0 + x2 * kPow2Pos2 + (x2 * x) * kPow2Pos3 + (x2 * x2) * kPow2Pos4 +
+               (x2 * x2 * x) * kPow2Pos5 + (x2 * x2 * x2) * kPow2Pos6;
     } else {
         x = -x;
         x2 = x * x;
-        return D_800C3A68 / (x * D_800C3A48 + D_800C3A68 + x2 * D_800C3A50 + (x2 * x) * D_800C3A58 +
-                             (x2 * x2) * D_800C3A60 + (x2 * x2 * x) * D_800C3A70 + (x2 * x2 * x2) * D_800C3A78);
+        return kPow2Neg0 / (x * kPow2Neg1 + kPow2Neg0 + x2 * kPow2Neg2 + (x2 * x) * kPow2Neg3 +
+                             (x2 * x2) * kPow2Neg4 + (x2 * x2 * x) * kPow2Neg5 + (x2 * x2 * x2) * kPow2Neg6);
     }
 }
 
-__asm__(".section .rodata\n.align 3\n.globl D_800C3AB8\nD_800C3AB8:\n.double 100\n.section .text\n");
-extern const f64 D_800C3AB8;
+__asm__(".section .rodata\n.align 3\n.globl kSndTuneScale\nkSndTuneScale:\n.double 100\n.section .text\n");
+extern const f64 kSndTuneScale;
 void snd_bank_relocate(bank, off)
 u8 *bank;
 s32 off;
@@ -1413,7 +1411,7 @@ s32 off;
     f = &((volatile f32 *) b->detune)[i];
     c = *((u8 *) f);
     c = (c & 0x80) ? ((c & 0xFF) - 0x100) : (c & ((unsigned long long) 0xFF));
-    { register f32 q asm("$f2"); register f64 dd asm("$f0"); q = (f32) c; dd = q; dd = dd / D_800C3AB8; *f = dd; }
+    { register f32 q asm("$f2"); register f64 dd asm("$f0"); q = (f32) c; dd = q; dd = dd / kSndTuneScale; *f = dd; }
     { register s32 w asm("$2"); register s32 v asm("$3"); w = b->baseNotes[i] - 0x30; v = w; w = w & 0x80; asm("":"=r"(w):"0"(w));
     { register s32 o asm("$2"); f32 t; if (w) { o = v & 0xFF; asm("":"=r"(o):"0"(o)); o = o - 0x100; } else o = v & 0xFF; { register f32 t2 asm("$f2"); t2 = (f32) o; asm(""::"f"(t2):"memory"); *f = *f + t2; } } }
     { register SndWaveTable *e asm("$4"); e = b->waves[i];
@@ -1749,9 +1747,9 @@ s32 Fportoff(SndChannel *arg0, s32 arg1) {
 }
 
 // clang-format off
-__asm__(".section .rodata\n.align 3\n.globl D_800C3AC0\nD_800C3AC0:\n.double 1\n.section .text\n");
+__asm__(".section .rodata\n.align 3\n.globl kSndEnvelopeOne\nkSndEnvelopeOne:\n.double 1\n.section .text\n");
 // clang-format on
-extern const f64 D_800C3AC0;
+extern const f64 kSndEnvelopeOne;
 u8 *Fdefa(SndChannel *ch, u8 *cmd) {
     u8 n;
     u8 v;
@@ -1766,16 +1764,16 @@ u8 *Fdefa(SndChannel *ch, u8 *cmd) {
     n = *cmd++;
     ch->attackTime = n;
     v = *cmd++;
-    ch->attackStep = D_800C3AC0 / (f32)n * (f32)(v - ch->envStart);
+    ch->attackStep = kSndEnvelopeOne / (f32)n * (f32)(v - ch->envStart);
     ch->envPeak = v;
     n = *cmd++;
     ch->decayTime = n;
     v = *cmd++;
-    ch->decayStep = D_800C3AC0 / (f32)n * (f32)(v - ch->envPeak);
+    ch->decayStep = kSndEnvelopeOne / (f32)n * (f32)(v - ch->envPeak);
     ch->envSustain = v;
     n = *cmd++;
     ch->envReleaseTime = n;
-    ch->releaseStep = D_800C3AC0 / (f32)n;
+    ch->releaseStep = kSndEnvelopeOne / (f32)n;
     return cmd;
 }
 
@@ -1824,17 +1822,17 @@ __asm__(
 "
     ".align 3
 "
-    ".globl D_800C3AC8
+    ".globl kSndVibratoDepthScale
 "
-    "D_800C3AC8:
+    "kSndVibratoDepthScale:
 "
     ".double 50
 "
     ".align 3
 "
-    ".globl D_800C3AD0
+    ".globl kSndVibratoTwoPi
 "
-    "D_800C3AD0:
+    "kSndVibratoTwoPi:
 "
     ".double 6.28318520000000014
 "
@@ -1846,24 +1844,24 @@ __asm__(
 u8 *Fvibup(SndChannel *ch, u8 *cmd) {
     ch->vibDelay = *cmd++;
     ch->vibSpeed = *cmd++;
-    ch->vibDepth = (f32)*cmd / D_800C3AC8;
-    ch->vibStep = D_800C3AD0 / (f32)ch->vibSpeed;
+    ch->vibDepth = (f32)*cmd / kSndVibratoDepthScale;
+    ch->vibStep = kSndVibratoTwoPi / (f32)ch->vibSpeed;
     return cmd + 1;
 }
 
 // clang-format off
-__asm__(".section .rodata\n.align 3\n.globl D_800C3AD8\nD_800C3AD8:\n.double 6.28318520000000014\n.align 3\n.globl D_800C3AE0\nD_800C3AE0:\n.double 50\n.section .text\n");
+__asm__(".section .rodata\n.align 3\n.globl kSndVibratoResetTwoPi\nkSndVibratoResetTwoPi:\n.double 6.28318520000000014\n.align 3\n.globl kSndVibratoResetScale\nkSndVibratoResetScale:\n.double 50\n.section .text\n");
 // clang-format on
-extern const f64 D_800C3AD8;
-extern const f64 D_800C3AE0;
+extern const f64 kSndVibratoResetTwoPi;
+extern const f64 kSndVibratoResetScale;
 
 u8 *Fvibdown(SndChannel *ch, u8 *cmd) {
     f32 a;
     f32 b;
     ch->vibDelay = *cmd++;
     *(volatile u8 *)&ch->vibSpeed = *cmd++;
-    a = D_800C3AD8 / (f32) *(volatile u8 *)&ch->vibSpeed;
-    b = -(f32)*cmd / D_800C3AE0;
+    a = kSndVibratoResetTwoPi / (f32) *(volatile u8 *)&ch->vibSpeed;
+    b = -(f32)*cmd / kSndVibratoResetScale;
     ch->vibStep = a;
     ch->vibDepth = b;
     return cmd + 1;
@@ -1909,9 +1907,9 @@ __asm__(
 "
     ".align 3
 "
-    ".globl D_800C3AE8
+    ".globl kSndBendScale
 "
-    "D_800C3AE8:
+    "kSndBendScale:
 "
     ".double 100
 "
@@ -1926,7 +1924,7 @@ u8 *Fdistort(SndChannel *ch, u8 *cmd) {
     if (v & 0x80) {
         v |= ~0xFF;
     }
-    bend = (f32)v / D_800C3AE8;
+    bend = (f32)v / kSndBendScale;
     ch->freqOffset = ch->freqOffset - ch->distort + bend;
     ch->distort = bend;
     return cmd;
@@ -2118,12 +2116,12 @@ u8 *Fstartfx(SndChannel *ch, u8 *cmd) {
 }
 
 // clang-format off
-__asm__(".section .rodata\n.align 3\n.globl D_800C3AF0\nD_800C3AF0:\n.double 0.015625\n.double 0\n.section .text\n");
+__asm__(".section .rodata\n.align 3\n.globl kSndSixtyFourthInv\nkSndSixtyFourthInv:\n.double 0.015625\n.double 0\n.section .text\n");
 // clang-format on
-extern const f64 D_800C3AF0;
+extern const f64 kSndSixtyFourthInv;
 
 u8 *Fbendrange(SndChannel *ch, u8 *p) {
-    f32 d = (f32)*p * D_800C3AF0;
+    f32 d = (f32)*p * kSndSixtyFourthInv;
     ch->bendRange = d;
     ch->pitchBend = ch->bendValue * d;
     return p + 1;

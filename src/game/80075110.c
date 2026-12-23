@@ -81,7 +81,6 @@ extern M2C_UNK gParticleTexIds;
 extern M2C_UNK gParticleTexIdsB;
 extern s32 gObjNextSlot;
 extern f32 gObjFrameTimer;
-extern M2C_UNK D_800AEED0;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
@@ -92,9 +91,9 @@ extern s16 gViewportHiRes;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK gAnimVertices __asm__("gAnimInfo+0x18");
 extern M2C_UNK gPlayerStateAnims;
-extern M2C_UNK D_800C2D90;
-extern M2C_UNK D_800C2DD0;
-extern M2C_UNK D_800C2DE4;
+extern M2C_UNK kSpawnIdentity;
+extern M2C_UNK kSwingAngleTable;
+extern M2C_UNK kUprightMatrix;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gSfxSlotObj;
 extern f32 gObjListBuf;
@@ -105,7 +104,6 @@ extern f32 gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraRightX;
 extern s32 gCameraShake;
-extern M2C_UNK D_800E9CFC;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
 extern u16 gCollisionCellScale;
@@ -211,7 +209,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
 {
   u16 arg1 = arg1_; u16 owner = owner_;
   f32 scale = scale_;
-  SpMtx m = *(SpMtx *)&D_800C2D90;
+  SpMtx m = *(SpMtx *)&kSpawnIdentity;
   SpawnedObjPool *lvl;
   SpObj *o;
   s32 i;
@@ -383,14 +381,14 @@ void obj_spawn_at(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     ((void *(*)(s32, s32, f32 *, s32, s32, s32))obj_spawn)(arg1, arg2 & 0xFFFF, v, arg3, 0, 0);
 }
 
-const u32 rodata_800C2D90[] __asm__("D_800C2D90") = {
+const u32 rodata_800C2D90[] __asm__("kSpawnIdentity") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
 };
 
-const u32 rodata_800C2DD0[] __asm__("D_800C2DD0") = { 0x00000000, 0x3D4CCCCD, 0x3E19999A, 0x3E4CCCCD, 0x3EB33333 };
+const u32 rodata_800C2DD0[] __asm__("kSwingAngleTable") = { 0x00000000, 0x3D4CCCCD, 0x3E19999A, 0x3E4CCCCD, 0x3EB33333 };
 
-const u32 rodata_800C2DE4[] __asm__("D_800C2DE4") = {
+const u32 rodata_800C2DE4[] __asm__("kUprightMatrix") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000,
     0x00000000, 0xBF800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
     0x00000000,
@@ -449,8 +447,8 @@ typedef struct { u8 p0[0xC0]; OuS *slots; u8 pC4[0x44]; OuE *en; u8 p10C[0x250 -
 #define F_TIMER(n) ((void (*)(s32))timer_set_mode)(n)
 #define F_PUSH(o) ((u8 (*)(OuO *))obj_touches_player)(o)
 #define F_SFXAT(id) ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_voice_line)(&gSfxPlayer, id, 0x7F, 0x64, &gCameraMatrix, 0, 1)
-extern u8 OUCNT asm("D_800AEED0");
-extern u8 OUCNT1 asm("D_800AEED0+1");
+extern u8 OUCNT asm("gMarbleVoiceCounter");
+extern u8 OUCNT1 asm("gMarbleVoiceCounter+1");
 #define OCAM (*(SpMtx *)&gCameraRightX).m
 typedef struct { f32 f[5]; } OuT5;
 #define OUHOME(v, d, k)                                                                                                \
@@ -1275,7 +1273,7 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                 if (o->vel.y > -0.3f) {
                     o->vel.y -= 0.05f;
                 }
-                *(OuT5 *)s610 = *(OuT5 *)&D_800C2DD0;
+                *(OuT5 *)s610 = *(OuT5 *)&kSwingAngleTable;
                 n = o->x54 % 20;
                 if (n >= 10) {
                     n = 0x13 - n;
@@ -2110,7 +2108,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 o->scale *= 1.04f;
                 break;
             case 0x24:
-                sB00 = *(SpMtx *)&D_800C2DE4;
+                sB00 = *(SpMtx *)&kUprightMatrix;
                 sAF0.x = o->vel.x * gTimeScale * 0.5f;
                 sAF0.y = o->vel.y * gTimeScale * 0.5f;
                 sAF0.z = o->vel.z * gTimeScale * 0.5f;
@@ -2222,7 +2220,7 @@ extern OdaVp OdaVp0 asm("gViewportLowRes");
 extern OdaVp OdaVp1 asm("gViewportHiRes");
 extern OdaM OdaView asm("gProjMatrix");
 extern OdaM OdaProj asm("gCameraViewMatrix");
-extern f32 OdaPM[] asm("D_800E9CFC");
+extern f32 OdaPM[] asm("gCameraScreenMtx");
 #define ODA_LV (*(u8 **)((u8 *)arg1 + 0xC0))
 #define ODA_N (*(u16 *)(ODA_LV + 0xC80))
 #define ODA_MUL8(f)                                                                                                    \

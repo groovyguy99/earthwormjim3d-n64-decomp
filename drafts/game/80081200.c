@@ -70,13 +70,13 @@ extern u8 gFrameCompensate;
 extern u8 D_800AF161;
 extern f32 D_800AF164;
 extern f32 gFrameTimeScale;
-extern M2C_UNK D_800C3090;
+extern M2C_UNK strTimerSpace;
 extern M2C_UNK D_800C3094;
-extern M2C_UNK D_800C30A0;
+extern M2C_UNK strTimerFormat;
 extern M2C_UNK D_800C30AC;
-extern M2C_UNK D_800C30F0;
-extern M2C_UNK D_800C33F8;
-extern M2C_UNK D_800C3440;
+extern M2C_UNK kSinTable;
+extern M2C_UNK kAxisIdentity;
+extern M2C_UNK kReplayButtonMasks;
 extern M2C_UNK gReplayBuffer;
 extern u8 D_800C67D0;
 extern u8 D_800C67E8;
@@ -209,7 +209,7 @@ void str_indent(M2C_UNK *arg0, s32 arg1) {
     var_s0 = arg1;
     if (var_s0 > 0) {
         do {
-            strcat(arg0, &D_800C3090);
+            strcat(arg0, &strTimerSpace);
             var_s0 -= 1;
         } while (var_s0 > 0);
     }
@@ -255,18 +255,18 @@ void prof_print(u32 arg0) {
             var_s0 = 0x19 - strlen(&sp10);
             if (var_s0 > 0) {
                 do {
-                    strcat(&sp10, &D_800C3090);
+                    strcat(&sp10, &strTimerSpace);
                     var_s0 -= 1;
                 } while (var_s0 > 0);
             }
             temp_v0 = arg0 << 5;
             temp_a1_2 = *(&D_800D3FAC + temp_v0);
             temp_ret_2 = __udivdi3((*(&D_800D3FA8 + temp_v0) << 6) | (temp_a1_2 >> 0x1A), temp_a1_2 << 6, 0U, 0xBB8U);
-            sprintf(&sp110, &D_800C30A0, temp_ret_2, (u32) temp_ret_2);
+            sprintf(&sp110, &strTimerFormat, temp_ret_2, (u32) temp_ret_2);
             var_s0_2 = 0xA - strlen(&sp110);
             if (var_s0_2 > 0) {
                 do {
-                    strcat(&sp10, &D_800C3090);
+                    strcat(&sp10, &strTimerSpace);
                     var_s0_2 -= 1;
                 } while (var_s0_2 > 0);
             }
@@ -321,7 +321,7 @@ block_3:
         var_s0 = 0x28 - strlen(&sp10);
         if (var_s0 > 0) {
             do {
-                strcat(&sp10, &D_800C3090);
+                strcat(&sp10, &strTimerSpace);
                 var_s0 -= 1;
             } while (var_s0 > 0);
         }
@@ -332,7 +332,7 @@ block_3:
         var_s0_2 = 0xA - strlen(&sp110);
         if (var_s0_2 > 0) {
             do {
-                strcat(&sp10, &D_800C3090);
+                strcat(&sp10, &strTimerSpace);
                 var_s0_2 -= 1;
             } while (var_s0_2 > 0);
         }
@@ -421,17 +421,17 @@ void prof_print_all(void) {
             var_s0 = 0x19 - strlen(&sp10);
             if (var_s0 > 0) {
                 do {
-                    strcat(&sp10, &D_800C3090);
+                    strcat(&sp10, &strTimerSpace);
                     var_s0 -= 1;
                 } while (var_s0 > 0);
             }
             temp_a1_2 = M2C_FIELD(var_s2, u32 *, 4);
             temp_ret_2 = __udivdi3((M2C_FIELD(var_s2, s32 *, 0) << 6) | (temp_a1_2 >> 0x1A), temp_a1_2 << 6, 0U, 0xBB8U);
-            sprintf(&sp110, &D_800C30A0, temp_ret_2, (u32) temp_ret_2);
+            sprintf(&sp110, &strTimerFormat, temp_ret_2, (u32) temp_ret_2);
             var_s0_2 = 0xA - strlen(&sp110);
             if (var_s0_2 > 0) {
                 do {
-                    strcat(&sp10, &D_800C3090);
+                    strcat(&sp10, &strTimerSpace);
                     var_s0_2 -= 1;
                 } while (var_s0_2 > 0);
             }
@@ -805,7 +805,7 @@ f32 sin_table(f32 arg0) {
     }
     temp_a2 = var_a2 & 0xFFFF;
     temp_ft0 = temp_fs0_2 - (f32) temp_a2;
-    return (((f32) *(&D_800C30F0 + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&D_800C30F0 + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
+    return (((f32) *(&kSinTable + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&kSinTable + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
 }
 
 f32 cos_table(f32 arg0) {
@@ -834,7 +834,7 @@ f32 cos_table(f32 arg0) {
     }
     temp_a2 = var_a2 & 0xFFFF;
     temp_ft0 = temp_fs0_2 - (f32) temp_a2;
-    return (((f32) *(&D_800C30F0 + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&D_800C30F0 + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
+    return (((f32) *(&kSinTable + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&kSinTable + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
 }
 
 void mtxf_distance(void *arg0, void *arg1) {
@@ -929,7 +929,7 @@ void mtxf_rotate_axis(f32 arg0, s32 arg1, void *arg2) {
     void *var_a3_2;
 
     var_a3 = &sp10;
-    var_a2 = &D_800C33F8;
+    var_a2 = &kAxisIdentity;
     do {
         M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
         M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -937,7 +937,7 @@ void mtxf_rotate_axis(f32 arg0, s32 arg1, void *arg2) {
         M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
         var_a2 += 0x10;
         var_a3 += 0x10;
-    } while (var_a2 != (&D_800C33F8 + 0x40));
+    } while (var_a2 != (&kAxisIdentity + 0x40));
     var_a3_2 = arg2;
     var_a2_2 = &sp10;
     do {
@@ -1333,7 +1333,7 @@ void cont_read(void *arg0) {
     var_s2 = 0;
     if (temp_v1 >= 0) {
         *(&D_800C67F0 + (temp_v1 * 6)) = 0x7F;
-        osContStartReadData(&D_800D40F4, M2C_FIELD(&D_800C3440, s32 *, 0x14), &D_800C3440);
+        osContStartReadData(&D_800D40F4, M2C_FIELD(&kReplayButtonMasks, s32 *, 0x14), &kReplayButtonMasks);
         if (osRecvMesg(&D_800D40F4, &sp30, 1) == 0) {
             osContGetReadData(&D_800C67EE);
         }

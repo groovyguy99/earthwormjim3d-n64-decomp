@@ -1,6 +1,6 @@
 #include "common.h"
 
-u8 D_800A8590[] = { 0x01, 0x00, 0x00, 0x00 };
+u8 gPlayerLandedOnce[] = { 0x01, 0x00, 0x00, 0x00 };
 
 s32 gShotCounter[] = { 0, 0, 0 };
 

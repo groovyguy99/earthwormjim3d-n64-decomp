@@ -2835,7 +2835,7 @@ void model_offset_vertices(s32 arg0) {
 
 s32 heap_reserve(s32);                             /* extern */
 M2C_UNK strcpy(void *, s32);                 /* extern */
-extern s32 D_800D9C88;
+extern s32 gMenuUnk800D9C88;
 
 s32 menu_build_tree(void *arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4) {
     s32 temp_s0;
@@ -2911,7 +2911,7 @@ block_10:
                 temp_s0_4 = *temp_v0_8;
                 M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), s32 *, 0x20) = heap_reserve(0x28);
                 var_s4 = menu_build_tree(arg1, M2C_FIELD((var_s3 + M2C_FIELD(arg1, s32 *, 0x20)), void **, 0x20), temp_s1, temp_s0_4, temp_v0_8 + 4);
-                D_800D9C88 = 0;
+                gMenuUnk800D9C88 = 0;
                 break;
             }
             var_s6 += 1;
@@ -2950,9 +2950,9 @@ M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 M2C_UNK strcat(M2C_UNK *, M2C_UNK *);        /* extern */
 extern M2C_UNK D_80000080;
 extern M2C_UNK D_800BFF24;
-extern M2C_UNK D_800BFF28;
-extern M2C_UNK D_800BFFA4;
-extern M2C_UNK D_800BFFB4;
+extern M2C_UNK strMenuOnTail;
+extern M2C_UNK strMenuOne;
+extern M2C_UNK strMenuZero;
 extern M2C_UNK D_800C0020;
 extern M2C_UNK D_800C0028;
 extern M2C_UNK D_800C0030;
@@ -2960,12 +2960,12 @@ extern M2C_UNK D_800C0038;
 extern s16 D_800D2794;
 extern u16 gHudFadeAlpha;
 static M2C_UNK *gTextOn[6] = {
-    &D_800BFF28,
+    &strMenuOnTail,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFFA4,
+    &strMenuOne,
 };
 static M2C_UNK *gTextOff[6] = {
     &D_800BFF24,
@@ -2973,7 +2973,7 @@ static M2C_UNK *gTextOff[6] = {
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFFB4,
+    &strMenuZero,
 };
 
 s32 menu_draw_item(void **arg0, void *arg1) {
@@ -3410,9 +3410,9 @@ extern s16 D_800E03E0;
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
-extern f32 D_800E03EC;
-extern f32 D_800E03F0;
-extern f32 D_800E03F4;
+extern f32 gLevelExitUnk20;
+extern f32 gLevelExitUnk24;
+extern f32 gLevelExitUnk28;
 extern M2C_UNK gLevelState;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &gLevelState;
@@ -3427,9 +3427,9 @@ s32 menu_goto_level(s32 arg0) {
     }
     D_800E03E8 = var_v0;
     D_800E03E4 = arg0;
-    D_800E03F4 = 25.0f;
-    D_800E03F0 = 25.0f;
-    D_800E03EC = 25.0f;
+    gLevelExitUnk28 = 25.0f;
+    gLevelExitUnk24 = 25.0f;
+    gLevelExitUnk20 = 25.0f;
     if (arg0 == M2C_FIELD(D_800AF154, u16 *, 0x168)) {
         level_start();
     }
@@ -3458,9 +3458,9 @@ extern s16 D_800E03E0;
 extern s8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
-extern f32 D_800E03EC;
-extern f32 D_800E03F0;
-extern f32 D_800E03F4;
+extern f32 gLevelExitUnk20;
+extern f32 gLevelExitUnk24;
+extern f32 gLevelExitUnk28;
 extern M2C_UNK gLevelState;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK *D_800AF154 = &gLevelState;
@@ -3473,9 +3473,9 @@ s32 menu_goto_brain(void) {
     D_800E03E2 = 1;
     D_800E03E8 = -2;
     D_800E03E4 = 0;
-    D_800E03F4 = 25.0f;
-    D_800E03F0 = 25.0f;
-    D_800E03EC = 25.0f;
+    gLevelExitUnk28 = 25.0f;
+    gLevelExitUnk24 = 25.0f;
+    gLevelExitUnk20 = 25.0f;
     if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
         level_start();
     }
@@ -3576,7 +3576,7 @@ extern s8 D_800BFDE0;
 extern s8 D_800BFDEC;
 extern s8 D_800BFDFC;
 extern s8 D_800BFE08;
-extern s8 D_800BFE1C;
+extern s8 strMenuComma;
 extern s8 D_800BFE20;
 extern s8 D_800BFE2C;
 extern s8 D_800BFE38;
@@ -3606,13 +3606,13 @@ static s8 *gTextMarbleRecord[0x60] = {
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFE08,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFDFC,
     &D_800C0038,
     &D_800C0030,
@@ -3624,67 +3624,67 @@ static s8 *gTextMarbleRecord[0x60] = {
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFDCC,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFDBC,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFDB4,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFDA0,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFD8C,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFD74,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFD68,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFD58,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFD48,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
     &D_800BFD34,
     &D_800C0038,
     &D_800C0030,
     &D_800C0028,
     &D_800C0020,
-    &D_800BFE1C,
+    &strMenuComma,
 };
 static s8 *gTextIqLevel[6] = {
     &D_800BFD20,

@@ -1,18 +1,18 @@
 #include "common.h"
 
-extern u8 D_800BFF28[];
+extern u8 strMenuOnTail[];
 extern u8 str_french[];
 extern u8 str_german[];
 extern u8 str_spanish[];
 extern u8 str_italian[];
-extern u8 D_800BFFA4[];
+extern u8 strMenuOne[];
 extern u8 str_off[];
-extern u8 D_800BFFB4[];
+extern u8 strMenuZero[];
 extern u8 str_game_progress[];
 extern u8 str_blip[];
 extern u8 str_udders[];
 extern u8 str_fire_baby[];
-extern u8 D_800BFEEC[];
+extern u8 strMenuCountOf[];
 extern u8 str_marbles[];
 extern u8 str_shiny[];
 extern u8 str_footsteps[];
@@ -27,12 +27,12 @@ extern u8 str_game[];
 extern u8 str_fish[];
 extern u8 str_empty[];
 extern u8 str_cracker[];
-extern u8 D_800BFE58[];
+extern u8 strMenuIqTail[];
 extern u8 str_marble_record_broken[];
 extern u8 str_spoon[];
 extern u8 str_pond_scum[];
 extern u8 str_a_waffle[];
-extern u8 D_800BFE1C[];
+extern u8 strMenuComma[];
 extern u8 str_most_accountants[];
 extern u8 str_gorgonzola[];
 extern u8 str_goat_s_spleen[];
@@ -93,7 +93,7 @@ extern u8 str_find[];
 extern u8 str_more_marble_to_raise_iq[];
 extern u8 str_more_marble[];
 extern u8 str_you_join_us_in_county_hospital[];
-extern u8 D_800C0058[];
+extern u8 strMenuEmpty[];
 extern u8 str_this_latest_cow_bashing_has[];
 extern u8 str_things_look_pretty_bad_only_a[];
 extern u8 str_at_his_bedside_close_family_and[];
@@ -102,13 +102,13 @@ extern u8 str_now_the_battle_is_in_jim_s_mind[];
 extern u8 D_800C5200[];
 
 void *gTextOn[] = {
-    D_800BFF28, str_french, str_german, str_spanish,
-    str_italian, D_800BFFA4,
+    strMenuOnTail, str_french, str_german, str_spanish,
+    str_italian, strMenuOne,
 };
 
 void *gTextOff[] = {
     str_off, str_french, str_german, str_spanish,
-    str_italian, D_800BFFB4,
+    str_italian, strMenuZero,
 };
 
 void *gTextGameProgress[] = {
@@ -118,8 +118,8 @@ void *gTextGameProgress[] = {
 };
 
 void *gTextCountOf[] = {
-    D_800BFEEC, str_french, str_german, str_spanish,
-    str_italian, D_800BFEEC, str_marbles, str_french,
+    strMenuCountOf, str_french, str_german, str_spanish,
+    str_italian, strMenuCountOf, str_marbles, str_french,
     str_german, str_spanish, str_italian, str_shiny,
     str_footsteps, str_french, str_german, str_spanish,
     str_italian, str_picasso, str_press_a_to_continue, str_french,
@@ -139,8 +139,8 @@ void *gTextPickGame[] = {
 
 void *gTextEmpty[] = {
     str_empty, str_french, str_german, str_spanish,
-    str_italian, str_cracker, D_800BFE58, str_french,
-    str_german, str_spanish, str_italian, D_800BFE58,
+    str_italian, str_cracker, strMenuIqTail, str_french,
+    str_german, str_spanish, str_italian, strMenuIqTail,
 };
 
 void *gTextMarbleRecord[] = {
@@ -148,26 +148,26 @@ void *gTextMarbleRecord[] = {
     str_italian, str_spoon, str_pond_scum, str_french,
     str_german, str_spanish, str_italian, str_pond_scum,
     str_a_waffle, str_french, str_german, str_spanish,
-    str_italian, D_800BFE1C, str_most_accountants, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_italian, strMenuComma, str_most_accountants, str_french,
+    str_german, str_spanish, str_italian, strMenuComma,
     str_gorgonzola, str_french, str_german, str_spanish,
     str_italian, str_goat_s_spleen, str_a_spleen, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_german, str_spanish, str_italian, strMenuComma,
     str_a_chat_show_host, str_french, str_german, str_spanish,
-    str_italian, D_800BFE1C, str_my_pet_hamster, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_italian, strMenuComma, str_my_pet_hamster, str_french,
+    str_german, str_spanish, str_italian, strMenuComma,
     str_nut_log, str_french, str_german, str_spanish,
-    str_italian, D_800BFE1C, str_your_cousin_billy, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_italian, strMenuComma, str_your_cousin_billy, str_french,
+    str_german, str_spanish, str_italian, strMenuComma,
     str_a_fur_covered_trout, str_french, str_german, str_spanish,
-    str_italian, D_800BFE1C, str_sher_s_plastic_sturgeon, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_italian, strMenuComma, str_sher_s_plastic_sturgeon, str_french,
+    str_german, str_spanish, str_italian, strMenuComma,
     str_flossing, str_french, str_german, str_spanish,
-    str_italian, D_800BFE1C, str_a_shiny_button, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_italian, strMenuComma, str_a_shiny_button, str_french,
+    str_german, str_spanish, str_italian, strMenuComma,
     str_you_ll_ever_be, str_french, str_german, str_spanish,
-    str_italian, D_800BFE1C, str_a_smart_superhero, str_french,
-    str_german, str_spanish, str_italian, D_800BFE1C,
+    str_italian, strMenuComma, str_a_smart_superhero, str_french,
+    str_german, str_spanish, str_italian, strMenuComma,
 };
 
 void *gTextIqLevel[] = {
@@ -251,14 +251,14 @@ void *gTextAreYouSure[] = {
     str_italian, str_jibber, str_more_marble, str_french,
     str_german, str_spanish, str_italian, str_more_marble,
     str_you_join_us_in_county_hospital, str_french, str_german, str_spanish,
-    str_italian, D_800C0058, str_this_latest_cow_bashing_has, str_french,
-    str_german, str_spanish, str_italian, D_800C0058,
+    str_italian, strMenuEmpty, str_this_latest_cow_bashing_has, str_french,
+    str_german, str_spanish, str_italian, strMenuEmpty,
     str_things_look_pretty_bad_only_a, str_french, str_german, str_spanish,
-    str_italian, D_800C0058, str_at_his_bedside_close_family_and, str_french,
-    str_german, str_spanish, str_italian, D_800C0058,
+    str_italian, strMenuEmpty, str_at_his_bedside_close_family_and, str_french,
+    str_german, str_spanish, str_italian, strMenuEmpty,
     str_they_are_powerless_to_help_the, str_french, str_german, str_spanish,
-    str_italian, D_800C0058, str_now_the_battle_is_in_jim_s_mind, str_french,
-    str_german, str_spanish, str_italian, D_800C0058,
+    str_italian, strMenuEmpty, str_now_the_battle_is_in_jim_s_mind, str_french,
+    str_german, str_spanish, str_italian, strMenuEmpty,
 };
 
 void *gTimer = D_800C5200;

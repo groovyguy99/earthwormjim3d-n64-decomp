@@ -121,7 +121,7 @@ extern u8 str_aaron_rigby[];
 extern u8 str_carolyn_wahl[];
 extern u8 str_presented_in_worm_o_rama[];
 extern u8 str_end[];
-extern u8 D_800C0058[];
+extern u8 strMenuEmpty[];
 extern u8 str_ooops_let_me_go_back[];
 extern u8 str_french[];
 extern u8 str_german[];
@@ -129,15 +129,15 @@ extern u8 str_spanish[];
 extern u8 str_italian[];
 extern u8 str_return[];
 extern u8 str_save_and_goto_brain[];
-extern u8 D_800BFFFC[];
+extern u8 strMenuBrai[];
 extern u8 str_i_want_to_end_it_all[];
 extern u8 str_brian[];
 extern u8 str_really_quit[];
 extern u8 str_batter[];
 extern u8 str_no_dont_go[];
-extern u8 D_800BFFB4[];
+extern u8 strMenuZero[];
 extern u8 str_yes_yes_yes[];
-extern u8 D_800BFFA4[];
+extern u8 strMenuOne[];
 extern u8 str_how_am_i_doing_doc[];
 extern u8 str_pleasure[];
 extern u8 str_other_random_stuff[];
@@ -456,17 +456,17 @@ CutEventDef gCutEventDefs[] = {
 };
 
 void *gTextTable[] = {
-    D_800C0058, D_800C0058, D_800C0058, D_800C0058,
-    D_800C0058, D_800C0058, str_ooops_let_me_go_back, str_french,
+    strMenuEmpty, strMenuEmpty, strMenuEmpty, strMenuEmpty,
+    strMenuEmpty, strMenuEmpty, str_ooops_let_me_go_back, str_french,
     str_german, str_spanish, str_italian, str_return,
     str_save_and_goto_brain, str_french, str_german, str_spanish,
-    str_italian, D_800BFFFC, str_i_want_to_end_it_all, str_french,
+    str_italian, strMenuBrai, str_i_want_to_end_it_all, str_french,
     str_german, str_spanish, str_italian, str_brian,
     str_really_quit, str_french, str_german, str_spanish,
     str_italian, str_batter, str_no_dont_go, str_french,
-    str_german, str_spanish, str_italian, D_800BFFB4,
+    str_german, str_spanish, str_italian, strMenuZero,
     str_yes_yes_yes, str_french, str_german, str_spanish,
-    str_italian, D_800BFFA4, str_how_am_i_doing_doc, str_french,
+    str_italian, strMenuOne, str_how_am_i_doing_doc, str_french,
     str_german, str_spanish, str_italian, str_pleasure,
     str_other_random_stuff, str_french, str_german, str_spanish,
     str_italian, str_gobble_gobble, str_stuff, str_french,

@@ -94,12 +94,12 @@ extern M2C_UNK gFloorCache;
 extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern u16 gBossRewardModelIds;
-extern u16 D_800AEE36;
+extern u16 gBossRewardTempId;
 extern f32 gTimeScale;
 extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
 extern M2C_UNK str_max_collides_reached;
 extern M2C_UNK str_too_many_collisions;
-extern M2C_UNK D_800C1760;
+extern M2C_UNK kZeroVec;
 extern M2C_UNK gSfxPlayer;
 extern s32 gMenuMode;
 extern u8 gCollisionStepHit;
@@ -117,7 +117,7 @@ extern M2C_UNK gCameraMatrix;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern void *gCameraParams;
-extern s32 D_800E9C98;
+extern s32 gCameraUnk1D0;
 extern f32 gCameraBlend;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
@@ -125,7 +125,6 @@ extern u16 gCollisionCellScale;
 extern u16 gCollisionGridWidth;
 extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
-extern s32 D_800E9E98;
 extern M2C_UNK gLevelTriggers;
 
 typedef struct {
@@ -1206,7 +1205,7 @@ void bossfight_build_player_mtx(f32 *m, BossRacer *p) {
     m[10] = c[2];
 }
 
-extern u8 D_800A6E32;
+extern u8 gBossFightWasPaused;
 typedef struct { f32 m[16]; } PuMtx;
 #define PL ((u8 *)gPlayer)
 #define PC (*(u8 **)(PL + 0x48C))
@@ -1263,13 +1262,13 @@ void bossfight_update(Player *pl, ControllerState *in) {
             MusHandleSetFreqOffset(id, in->stickY * 4.0f);
             MusHandleSetVolume(id, (s32)(in->stickY * 30.0f + 50.0f));
         }
-        if (D_800A6E32 != 0) {
+        if (gBossFightWasPaused != 0) {
             music_play_level(0xE);
             music_reset();
         }
-        D_800A6E32 = 0;
+        gBossFightWasPaused = 0;
     } else {
-        D_800A6E32 = 1;
+        gBossFightWasPaused = 1;
     }
     hud_show_element(HUD_AMMO, 0, 1);
     hud_show_element(HUD_WEAPON, 0, 1);
@@ -1646,9 +1645,9 @@ s32 bossfight_init(u8 **obj, u8 init)
     gPlayer->bossFight->racers[0].shotCount = 0;
     gPlayer->bossFight->racers[0].spinTimer = 0;
     asset_load_persistent(gBossRewardModelIds, 0);
-    if (D_800AEE36 != 0)
+    if (gBossRewardTempId != 0)
     {
-      asset_load_temp(D_800AEE36);
+      asset_load_temp(gBossRewardTempId);
     }
     gPlayer->bossFight->state = 0;
     sfx_play(&gSfxPlayer, 0xD7, 0x32, 0x55, gPlayer, 1);
@@ -3165,7 +3164,7 @@ out:
 typedef struct CroN { s32 idx; struct CroN *next; } CroN;
 typedef struct { u8 *c; u8 pad[0x4C]; f32 lo; f32 hi; u8 pad2[0x50]; u16 flags; u8 pad3[0x16]; } CroO;
 typedef struct { u32 x0; CroN *list; u8 pad[0x10]; } CroC;
-extern CroO *cro_objs __asm__("D_800E9E98");
+extern CroO *cro_objs __asm__("gLevelEnemies");
 extern CroC *cro_cells __asm__("gCollisionCells");
 extern u16 cro_w __asm__("gCollisionCellSize");
 extern u16 cro_h __asm__("gCollisionCellScale");
@@ -3952,7 +3951,7 @@ end:
     gNextLevel = SCALAR(o->props)->destLevel;
 }
 
-const u32 rodata_800C1760[] __asm__("D_800C1760") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
+const u32 rodata_800C1760[] __asm__("kZeroVec") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
 
 #define OPF(o) (*(f32 *)((u8 *)pl + o))
 #define OPU8(f)                                                                                                        \
@@ -3998,7 +3997,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
     LevelObj *o;
     u8 *e;
 
-    push = *(Vec3f *)&D_800C1760;
+    push = *(Vec3f *)&kZeroVec;
     (*(s8 *)&pl->inLiquid) = 0;
     p.x = pl->mtx[3][0];
     hang = NULL;
@@ -4513,7 +4512,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
     if (open == 0) {
         pl->onGround = 0;
     }
-    D_800E9C98 = 0;
+    gCameraUnk1D0 = 0;
     CFF(&p, (!trig && open) || pl->maxFallSpeed > 0.0f);
     if (pl->vel.y + pl->push.y <= -6.0f) {
         pl->vel.y = -6.0f - pl->push.y;

@@ -71,7 +71,7 @@ extern M2C_UNK D_800AED24;
 extern M2C_UNK gParticleTexIdsB;
 extern s32 gObjNextSlot;
 extern f32 gObjFrameTimer;
-extern M2C_UNK D_800AEED0;
+extern M2C_UNK gMarbleVoiceCounter;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern u8 gHiRes;
@@ -92,9 +92,9 @@ extern M2C_UNK D_800BCD58;
 extern M2C_UNK D_800BCDF0;
 extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800BD308;
-extern M2C_UNK D_800C2D90;
-extern M2C_UNK D_800C2DD0;
-extern M2C_UNK D_800C2DE4;
+extern M2C_UNK kSpawnIdentity;
+extern M2C_UNK kSwingAngleTable;
+extern M2C_UNK kUprightMatrix;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK gSfxSlotObj;
 extern f32 gObjListBuf;
@@ -117,7 +117,7 @@ extern f32 gCameraRightZ;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s32 gCameraShake;
-extern M2C_UNK D_800E9CFC;
+extern M2C_UNK gCameraScreenMtx;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
 extern u16 gCollisionCellScale;
@@ -233,7 +233,7 @@ u32 *obj_spawn(u32 arg0, s16 arg1, f32 *arg2, f32 arg3, f32 *arg4, u16 arg5) {
 
     var_s0 = saved_reg_s0;
     var_t0 = &sp10;
-    var_a2 = &D_800C2D90;
+    var_a2 = &kSpawnIdentity;
     var_fs0 = arg3;
     do {
         M2C_FIELD(var_t0, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
@@ -242,7 +242,7 @@ u32 *obj_spawn(u32 arg0, s16 arg1, f32 *arg2, f32 arg3, f32 *arg4, u16 arg5) {
         M2C_FIELD(var_t0, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
         var_a2 += 0x10;
         var_t0 += 0x10;
-    } while (var_a2 != (&D_800C2D90 + 0x40));
+    } while (var_a2 != (&kSpawnIdentity + 0x40));
     if (var_fs0 == 0.0f) {
         var_fs0 = 1.0f;
     }
@@ -1560,8 +1560,8 @@ block_238:
                                     obj_spawn(0x07450071U, 3, &sp5A8, 5.0f, NULL, 0U);
                                     sfx_play(&D_800D3720, (M2C_UNK *)0xCD, 0x7F, 0x64, D_800AF148, (f32 *)1);
                                     var_s5 = 1;
-                                    if (!(M2C_FIELD(&D_800AEED0, u8 *, 0) & 3)) {
-                                        temp_v1_8 = (u8) M2C_FIELD(&D_800AEED0, u8 *, 0) >> 2;
+                                    if (!(M2C_FIELD(&gMarbleVoiceCounter, u8 *, 0) & 3)) {
+                                        temp_v1_8 = (u8) M2C_FIELD(&gMarbleVoiceCounter, u8 *, 0) >> 2;
                                         switch (temp_v1_8) { /* switch 4; irregular */
                                         case 0:     /* switch 4 */
                                             var_a1 = 0x7D;
@@ -1576,11 +1576,11 @@ block_282:
                                             goto block_282;
                                         case 3:     /* switch 4 */
                                             sfx_play_voice_line(&D_800D3720, 0x8B, 0x7F, 0x64, &D_800E9BD0, 0, 1);
-                                            M2C_FIELD(&D_800AEED0, u8 *, 0) = 0U;
+                                            M2C_FIELD(&gMarbleVoiceCounter, u8 *, 0) = 0U;
                                             break;
                                         }
                                     }
-                                    M2C_FIELD(&D_800AEED0, u8 *, 0) = (u8) (M2C_FIELD(&D_800AEED0, u8 *, 0) + 1);
+                                    M2C_FIELD(&gMarbleVoiceCounter, u8 *, 0) = (u8) (M2C_FIELD(&gMarbleVoiceCounter, u8 *, 0) + 1);
                                     player_add_health(D_800AF148, (f32 *)5);
                                 }
                                 goto block_708;
@@ -1709,11 +1709,11 @@ block_675:
                                 if (temp_fv1_22 > -0.3f) {
                                     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (temp_fv1_22 - 0.05f);
                                 }
-                                sp610 = M2C_FIELD(&D_800C2DD0, s32 *, 0);
-                                sp614 = M2C_FIELD(&D_800C2DD0, s32 *, 4);
-                                sp618 = M2C_FIELD(&D_800C2DD0, s32 *, 8);
-                                sp61C = M2C_FIELD(&D_800C2DD0, s32 *, 0xC);
-                                sp620 = M2C_FIELD(&D_800C2DD0, s32 *, 0x10);
+                                sp610 = M2C_FIELD(&kSwingAngleTable, s32 *, 0);
+                                sp614 = M2C_FIELD(&kSwingAngleTable, s32 *, 4);
+                                sp618 = M2C_FIELD(&kSwingAngleTable, s32 *, 8);
+                                sp61C = M2C_FIELD(&kSwingAngleTable, s32 *, 0xC);
+                                sp620 = M2C_FIELD(&kSwingAngleTable, s32 *, 0x10);
                                 var_a0_4 = (M2C_FIELD(temp_s2, u16 *, 0x54) % 20) & 0xFFFF;
                                 var_v0_7 = var_a0_4 < 5;
                                 if (var_a0_4 >= 0xA) {
@@ -2443,29 +2443,29 @@ block_655:
                                         temp_ft1_9 = M2C_FIELD(temp_s2, f32 *, 0x3C) - M2C_FIELD(D_800AF148, f32 *, 0x38);
                                         sp680 = temp_ft1_9;
                                         if (((temp_ft0_14 * temp_ft0_14) + (temp_fv1_33 * temp_fv1_33) + (temp_ft1_9 * temp_ft1_9)) < 500.0f) {
-                                            if (M2C_FIELD(&D_800AEED0, u8 *, 1) != 1) {
-                                                if ((s32) M2C_FIELD(&D_800AEED0, u8 *, 1) < 2) {
-                                                    if (M2C_FIELD(&D_800AEED0, u8 *, 1) != 0) {
+                                            if (M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) != 1) {
+                                                if ((s32) M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) < 2) {
+                                                    if (M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) != 0) {
                                                         M2C_FIELD(temp_s2, s16 *, 0x5C) = 1;
                                                     } else {
                                                         sfx_play((M2C_UNK *) temp_fa0, &D_800D3720, 0x67, 0x7F, (f32 *)0x4B, D_800AF148, 1);
-                                                        M2C_FIELD(&D_800AEED0, u8 *, 1) = 1U;
+                                                        M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) = 1U;
                                                         M2C_FIELD(temp_s2, s16 *, 0x5C) = 1;
                                                         goto block_554;
                                                     }
                                                 } else {
-                                                    if (M2C_FIELD(&D_800AEED0, u8 *, 1) != 2) {
+                                                    if (M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) != 2) {
                                                         M2C_FIELD(temp_s2, s16 *, 0x5C) = 1;
                                                     } else {
                                                         sfx_play((M2C_UNK *) temp_fa0, &D_800D3720, 0x69, 0x7F, (f32 *)0x4B, D_800AF148, 1);
-                                                        M2C_FIELD(&D_800AEED0, u8 *, 1) = 0U;
+                                                        M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) = 0U;
                                                         M2C_FIELD(temp_s2, s16 *, 0x5C) = 1;
                                                     }
                                                     goto block_554;
                                                 }
                                             } else {
                                                 sfx_play((M2C_UNK *) temp_fa0, &D_800D3720, 0x68, 0x7F, (f32 *)0x4B, D_800AF148, 1);
-                                                M2C_FIELD(&D_800AEED0, u8 *, 1) = 2U;
+                                                M2C_FIELD(&gMarbleVoiceCounter, u8 *, 1) = 2U;
                                                 M2C_FIELD(temp_s2, s16 *, 0x5C) = 1;
 block_554:
                                                 var_a0_10 = temp_s2 + 4;
@@ -2857,7 +2857,7 @@ block_581:
                                 goto block_675;
                             case 0x24:              /* switch 1 */
                                 var_a3_11 = &spB00;
-                                var_a2_8 = &D_800C2DE4;
+                                var_a2_8 = &kUprightMatrix;
                                 do {
                                     M2C_FIELD(var_a3_11, f32 *, 0) = M2C_FIELD(var_a2_8, f32 *, 0);
                                     M2C_FIELD(var_a3_11, s32 *, 4) = (s32) M2C_FIELD(var_a2_8, s32 *, 4);
@@ -2865,7 +2865,7 @@ block_581:
                                     M2C_FIELD(var_a3_11, s32 *, 0xC) = (s32) M2C_FIELD(var_a2_8, s32 *, 0xC);
                                     var_a2_8 += 0x10;
                                     var_a3_11 += 0x10;
-                                } while (var_a2_8 != (&D_800C2DE4 + 0x40));
+                                } while (var_a2_8 != (&kUprightMatrix + 0x40));
                                 spAF0 = M2C_FIELD(temp_s2, f32 *, 0x44) * D_800AF164 * 0.5f;
                                 spAF4 = M2C_FIELD(temp_s2, f32 *, 0x48) * D_800AF164 * 0.5f;
                                 spAE0 = 1.0f;
@@ -3240,7 +3240,7 @@ void obj_draw_all(void **arg0, void *arg1) {
                             sp60 = ((temp_v1_7 & 0xFF80) + 0x180) | (temp_v1_7 & 0x7F);
                         }
                         if ((((u32) M2C_FIELD(temp_s3, u32 *, 0) >> 0x12) & 1) == 1) {
-                            temp_fv0 = mtxf_project_y(&D_800E9CFC, sp58, sp5C, sp60);
+                            temp_fv0 = mtxf_project_y(&gCameraScreenMtx, sp58, sp5C, sp60);
                             var_v0 = 1;
                             if (!(temp_fv0 < -1.2f)) {
                                 var_v0 = 0;
@@ -3250,7 +3250,7 @@ void obj_draw_all(void **arg0, void *arg1) {
                                 var_v1 = 0;
                             }
                             if ((var_v0 | var_v1) == 0) {
-                                temp_fv0_2 = mtxf_project_x(&D_800E9CFC, sp58, sp5C, sp60);
+                                temp_fv0_2 = mtxf_project_x(&gCameraScreenMtx, sp58, sp5C, sp60);
                                 var_v0_2 = 1;
                                 if (!(temp_fv0_2 < -1.2f)) {
                                     var_v0_2 = 0;

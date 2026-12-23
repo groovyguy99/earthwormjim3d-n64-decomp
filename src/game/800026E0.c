@@ -186,9 +186,9 @@ s32 ai_path_advance(Enemy *o, LevelObj *a, u16 *st, u8 loop) {
 }
 
 // clang-format off
-__asm__(".section .rodata\n.align 3\n.globl D_800BF6E0\nD_800BF6E0:\n.double -0.9\n.double 0\n.section .text\n");
+__asm__(".section .rodata\n.align 3\n.globl kAiFacingDot\nkAiFacingDot:\n.double -0.9\n.double 0\n.section .text\n");
 // clang-format on
-extern const f64 D_800BF6E0;
+extern const f64 kAiFacingDot;
 f32 ai_turn_to_target(Enemy *a, f32 speed) {
     f32 v[3];
     f32 dot;
@@ -201,7 +201,7 @@ f32 ai_turn_to_target(Enemy *a, f32 speed) {
         speed *= dot * 0.1f;
     }
     dot = v[0] * a->chr->dir.x + v[2] * a->chr->dir.z;
-    if (dot < D_800BF6E0) {
+    if (dot < kAiFacingDot) {
         v[0] = v[2] + speed * a->chr->dir.x;
         v[2] = v[0] + speed * a->chr->dir.z;
     } else {

@@ -10,14 +10,14 @@ extern s16 gSaveData;
 extern u8 gSaveBank;
 extern u8 gSaveValid;
 extern M2C_UNK gSaveTimes;
-extern u16 D_800C61DC;
-extern u16 D_800C61DE;
+extern u16 gSaveValue8;
+extern u16 gSaveValue9;
 extern M2C_UNK gSaveMarbles;
 extern M2C_UNK gSaveUdders;
 extern M2C_UNK gSaveLevelDone;
 extern M2C_UNK gSaveFlags;
 extern M2C_UNK gSaveLevelVisited;
-extern u8 D_800C62C0;
+extern u8 gSaveAltUnlocked;
 extern M2C_UNK gSiMesgQueue;
 
 typedef struct {
@@ -113,9 +113,9 @@ extern u8 ru_620C[] __asm__("gSaveLevelDone");
 extern u8 ru_61E0[] __asm__("gSaveMarbles");
 extern u8 ru_6222[] __asm__("gSaveFlags");
 extern u8 ru_62AA[] __asm__("gSaveLevelVisited");
-extern u16 ru_61DC __asm__("D_800C61DC");
-extern u16 ru_61DE __asm__("D_800C61DE");
-extern u8 ru_62C0 __asm__("D_800C62C0");
+extern u16 ru_61DC __asm__("gSaveValue8");
+extern u16 ru_61DE __asm__("gSaveValue9");
+extern u8 ru_62C0 __asm__("gSaveAltUnlocked");
 void save_write(void) {
     s32 i;
     RuBw bw;
@@ -180,7 +180,7 @@ s32 save_get(u32 kind, u16 idx) {
         case 10:
             return rs_62AA[idx];
         case 12:
-            return D_800C62C0;
+            return gSaveAltUnlocked;
         case 1:
             return rs_620C[idx];
         case 2:
@@ -198,9 +198,9 @@ s32 save_get(u32 kind, u16 idx) {
             }
             return sum;
         case 8:
-            return D_800C61DC;
+            return gSaveValue8;
         case 9:
-            return D_800C61DE;
+            return gSaveValue9;
         case 5:
             for (i = 0; i < 0x16; i++) {
                 if (rs_620C[i]) {
@@ -231,7 +231,7 @@ void save_set(s32 key, u16 i, s32 v) {
             ((u8 *)&gSaveLevelDone)[i] = v;
             break;
         case 12:
-            D_800C62C0 = v != 0;
+            gSaveAltUnlocked = v != 0;
             break;
         case 10:
             ((u8 *)&gSaveLevelVisited)[i] = v;
@@ -249,10 +249,10 @@ void save_set(s32 key, u16 i, s32 v) {
             ((s32 *)&gSaveTimes)[i] = v;
             break;
         case 8:
-            D_800C61DC = v;
+            gSaveValue8 = v;
             break;
         case 9:
-            D_800C61DE = v;
+            gSaveValue9 = v;
             break;
         case 11:
             p = &gSaveData;

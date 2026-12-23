@@ -74,11 +74,9 @@ extern u16 gDebugCollisionCount;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
 extern u8 gBeamStepCounter;
-extern u8 D_800A8592;
+extern u8 gBeamSfxIndex;
 extern s32 gShotCounter;
 extern M2C_UNK gFontColors;
-extern M2C_UNK D_800A85A1;
-extern M2C_UNK D_800A85A2;
 extern M2C_UNK gTextJitterTable;
 extern u8 gFontHiResPass;
 extern M2C_UNK gParticleTexIds;
@@ -89,7 +87,7 @@ extern u8 gShowFps;
 extern u8 gShowCoords;
 extern u8 gShowHeap;
 extern f32 gTimeScale;
-extern M2C_UNK D_800C2090;
+extern M2C_UNK kDebrisIdentity;
 extern M2C_UNK gSfxPlayer;
 extern u16 gSfxQueueCount;
 extern M2C_UNK gControllerState;
@@ -103,7 +101,7 @@ extern s32 gHeapTops;
 extern s32 gHeapTopHigh;
 extern u8 gLevelExitKind;
 extern M2C_UNK gCoordsText;
-extern u8 D_800E0D60;
+extern u8 gTitleLoadPending;
 extern u8 gNoController;
 extern HudState gHudState;
 extern M2C_UNK gCameraMatrix;
@@ -202,7 +200,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
                 r.z += rand_signed_float() * 0.8f;
                 PU_SPAWN(0x092D0405, 10, &pos, 0.5f, &r, 0);
             }
-            switch (++D_800A8592) {
+            switch (++gBeamSfxIndex) {
             case 0:
                 sfx_play_3d(&gSfxPlayer, 0x67, 0x7F, 0x64, &gCameraMatrix, &pos.x, 0, 4);
                 break;
@@ -211,7 +209,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
                 break;
             case 2:
                 sfx_play_3d(&gSfxPlayer, 0x69, 0x7F, 0x64, &gCameraMatrix, &pos.x, 0, 4);
-                D_800A8592 = 0;
+                gBeamSfxIndex = 0;
                 break;
             }
             dist = i * 8.0f;
@@ -1103,7 +1101,7 @@ s32 projectile_check_hit(SpawnedObj *o) {
     return ret;
 }
 
-const u32 rodata_800C2090[] __asm__("D_800C2090") = {
+const u32 rodata_800C2090[] __asm__("kDebrisIdentity") = {
     0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F800000,
 };
@@ -1116,7 +1114,7 @@ void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f
   f32 pos[3];
   f32 vel[3];
   u32 i = 0;
-  OsdMtx m = *(OsdMtx *)&D_800C2090;
+  OsdMtx m = *(OsdMtx *)&kDebrisIdentity;
   u32 j;
   u32 f;
   u8 rot;
@@ -1955,7 +1953,7 @@ u8 hud_draw_all(Gfx **gp, HudState *st, Player *pl) {
                 text_draw(gp, 0.8f, 1.0f, 0x80A0, 0xBE, "press start");
             }
             if (st->frontend.timer < 300) {
-                if (D_800E0D60 != 0 || gDebugCodeState != 3) {
+                if (gTitleLoadPending != 0 || gDebugCodeState != 3) {
                     HW(0xB9000201, 4);
                     HW(0xEE000000, 0);
                     t = st->frontend.timer;
@@ -2157,8 +2155,8 @@ void hud_banner_update(HudBanner *f) {
 }
 
 extern u8 D_800A85A0_f[] __asm__("gFontColors");
-extern u8 D_800A85A1_f[] __asm__("D_800A85A1");
-extern u8 D_800A85A2_f[] __asm__("D_800A85A2");
+extern u8 D_800A85A1_f[] __asm__("gFontColorsG");
+extern u8 D_800A85A2_f[] __asm__("gFontColorsB");
 #define FDS_W(a, b) { Gfx *_g = (Gfx *)g; g = (Gfx *)g + 1; _g->words.w0 = (a); _g->words.w1 = (b); }
 static inline s32 fdJit(s32 n) {
     return ((s16 *)&gTextJitterTable)[n % 22] + 0x50;
@@ -2440,9 +2438,9 @@ void font_draw_glyph(Gfx **gp, u8 ch, s32 x, s32 y, f32 scale) {
 }
 
 // clang-format off
-__asm__(".section .rodata\n.align 2\n.globl D_800C22C0\nD_800C22C0:\n.asciz \"@???%s\"\n.align 2\n.section .text\n");
+__asm__(".section .rodata\n.align 2\n.globl strDebugStringFormat\nstrDebugStringFormat:\n.asciz \"@???%s\"\n.align 2\n.section .text\n");
 // clang-format on
-extern char hds_fmt[] __asm__("D_800C22C0");
+extern char hds_fmt[] __asm__("strDebugStringFormat");
 void hud_draw_text_shadowed(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...) {
     s8 buf[104];
     s8 txt[104];

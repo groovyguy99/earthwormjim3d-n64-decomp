@@ -20,7 +20,7 @@ s32 gWorldOffsetY = 0;
 
 s32 gWorldOffsetZ = 0;
 
-u8 D_800A6F14[] = { 0x00, 0x00, 0x00, 0x00 };
+u8 gLevelDrawn[] = { 0x00, 0x00, 0x00, 0x00 };
 
 s32 gFramebufferIndex[] = {
     0, 0,

@@ -169,8 +169,8 @@ extern M2C_UNK *D_800A6DD8;
 extern M2C_UNK *D_800A6DDC;
 extern M2C_UNK *D_800A6DE0;
 extern M2C_UNK *D_800A6DE4;
-extern u8 D_800A6E20;
-extern u8 D_800A6E21;
+extern u8 gEnemy11GrabDone;
+extern u8 gEnemy11FollowReady;
 extern u16 gEnemy11HintStep;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
@@ -7771,17 +7771,17 @@ block_88:
                 if (temp_v1_4 == 9) {
                     if ((f32) var_fv0 < 10.0f) {
                         temp_v1_5 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
-                        if (((u32) (temp_v1_5 - 0x10) >= 2U) && ((temp_v1_5 != 0x18) || (M2C_FIELD(D_800AF148, u8 *, 0x490) != 3)) && (D_800E03E0 == 0) && (D_800A6E20 == 0)) {
+                        if (((u32) (temp_v1_5 - 0x10) >= 2U) && ((temp_v1_5 != 0x18) || (M2C_FIELD(D_800AF148, u8 *, 0x490) != 3)) && (D_800E03E0 == 0) && (gEnemy11GrabDone == 0)) {
                             sp20 = M2C_FIELD(temp_s1, f32 *, 0x70);
                             sp24 = M2C_FIELD(temp_s1, f32 *, 0x74);
                             sp28 = M2C_FIELD(temp_s1, f32 *, 0x78);
                             sfx_play_3d(&D_800D3720, 0x25DU, 0x64, 0x64, &D_800E9BD0, &sp20, NULL, 0);
                             M2C_FIELD(arg0, u16 *, 0xB2) = 0x1EU;
                             ai_set_state(arg0, 4);
-                            D_800A6E20 = 1;
+                            gEnemy11GrabDone = 1;
                         }
                     } else {
-                        D_800A6E20 = 0;
+                        gEnemy11GrabDone = 0;
                     }
                 } else if (temp_v1_4 == 4) {
                     M2C_FIELD(temp_s1, f32 *, 0x70) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x30);
@@ -7853,7 +7853,7 @@ block_57:
                     M2C_FIELD(temp_s1, f32 *, 0x88) = temp_a3;
                     M2C_FIELD(arg0, u16 *, 0xB2) = 0x64U;
                     ai_set_state(arg0, 1, M2C_BITWISE(s16, temp_a2), temp_a3);
-                    D_800A6E21 = 0;
+                    gEnemy11FollowReady = 0;
                 }
             }
             break;
@@ -7871,9 +7871,9 @@ block_57:
                 ai_set_state(arg0, 9);
             }
             if (D_800E03E0 == 0) {
-                D_800A6E21 = 1;
+                gEnemy11FollowReady = 1;
             }
-            if ((D_800A6E21 != 0) && (D_800E03E0 != 0) && (D_800E03E2 == 0)) {
+            if ((gEnemy11FollowReady != 0) && (D_800E03E0 != 0) && (D_800E03E2 == 0)) {
                 M2C_FIELD(temp_s1, f32 *, 0x70) = (f32) (M2C_FIELD(D_800AF148, f32 *, 0x30) - (M2C_FIELD(D_800AF148, f32 *, 0x2A8) * 10.0f));
                 M2C_FIELD(temp_s1, f32 *, 0x74) = (f32) ((M2C_FIELD(D_800AF148, f32 *, 0x34) - (M2C_FIELD(D_800AF148, f32 *, 0x2AC) * 10.0f)) + 5.0f);
                 M2C_FIELD(temp_s1, f32 *, 0x78) = (f32) (M2C_FIELD(D_800AF148, f32 *, 0x38) - (M2C_FIELD(D_800AF148, f32 *, 0x2B0) * 10.0f));
@@ -7881,7 +7881,7 @@ block_57:
                 M2C_FIELD(temp_s1, f32 *, 0x84) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x2AC);
                 M2C_FIELD(temp_s1, f32 *, 0x88) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x2B0);
                 M2C_FIELD(arg0, u16 *, 0xB2) = 0x64U;
-                D_800A6E21 = 0;
+                gEnemy11FollowReady = 0;
             }
             break;
         case 14:

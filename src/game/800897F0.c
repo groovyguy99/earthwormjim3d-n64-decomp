@@ -3,7 +3,7 @@
 
 #include "m2c_macros.h"
 
-extern char D_800C39CC[];
+extern char strHeapUsage[];
 M2C_UNK asset_free(M2C_UNK *);      /* extern */
 M2C_UNK asset_free_temp(M2C_UNK *); /* extern */
 M2C_UNK player_model_load();        /* extern */
@@ -68,7 +68,6 @@ extern M2C_UNK gTextureTable10;
 extern M2C_UNK str_out_of_memory_on_heap;
 extern u32 gHeapSavedLow;
 extern u32 gHeapSavedHigh;
-extern s32 (*D_800CB198)();
 extern M2C_UNK (*gSndCallback)(s32, u8);
 extern u32 gHeapMark;
 extern u32 gHeapSnapshot;
@@ -501,8 +500,8 @@ void heap_snapshot(void) {
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
-    ".globl D_800C39CC\n"
-    "D_800C39CC:\n"
+    ".globl strHeapUsage\n"
+    "strHeapUsage:\n"
     ".asciz \"%s %d\\n\"\n"
     ".align 2\n"
     ".section .text\n"
@@ -510,19 +509,19 @@ __asm__(
 // clang-format on
 
 void heap_print_usage(s32 arg0) {
-    debug_printf(D_800C39CC, arg0, (gHeapTops - gHeapSnapshot) + (gHeapSnapshotHigh - gHeapTopHigh));
+    debug_printf(strHeapUsage, arg0, (gHeapTops - gHeapSnapshot) + (gHeapSnapshotHigh - gHeapTopHigh));
 }
 
 // clang-format off
 __asm__(
     ".section .rodata\n"
     ".align 2\n"
-    ".globl D_800C39D4\n"
-    "D_800C39D4:\n"
+    ".globl strHeapLow\n"
+    "strHeapLow:\n"
     ".asciz \"\\nHeap %d - Used : %d   Max : %d\\n\"\n"
     ".align 2\n"
-    ".globl D_800C39F8\n"
-    "D_800C39F8:\n"
+    ".globl strHeapHigh\n"
+    "strHeapHigh:\n"
     ".asciz \"Heap %d - Used : %d   Max : %d\\n\"\n"
     ".align 2\n"
     ".word 0, 0\n"
@@ -530,12 +529,12 @@ __asm__(
 );
 // clang-format on
 
-extern char D_800C39D4[];
-extern char D_800C39F8[];
+extern char strHeapLow[];
+extern char strHeapHigh[];
 
 void heap_print_stats(void) {
-    debug_printf(D_800C39D4, 0, gHeapTops, gHeapPeak);
-    debug_printf(D_800C39F8, 1, gHeapEnd - gHeapTopHigh, gHeapPeakHigh);
+    debug_printf(strHeapLow, 0, gHeapTops, gHeapPeak);
+    debug_printf(strHeapHigh, 1, gHeapEnd - gHeapTopHigh, gHeapPeakHigh);
 }
 
 void heap_set_top(s32 i, u8 *p) {

@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 str_brain[];
-extern u8 D_800C1CC8[];
+extern u8 kDrawRodataPad[];
 extern u8 str_frenchshort[];
 extern u8 str_frenchlong[];
 extern u8 str_germanshort[];
@@ -53,8 +53,8 @@ extern u8 str_the_good_the_bad_and_the_elderly[];
 extern u8 str_violent_death_valley[];
 
 char *gLevelNames[][12] = {
-    { str_brain, D_800C1CC8, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_yabber, D_800C1CC8 },
-    { str_mansion_lobby, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_dobson, str_jabber },
+    { str_brain, kDrawRodataPad, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_yabber, kDrawRodataPad },
+    { str_mansion_lobby, kDrawRodataPad, str_frenchshort, kDrawRodataPad, str_germanshort, kDrawRodataPad, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_dobson, str_jabber },
     { str_poultrygeist_too, str_poultrygeist_too, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_psycrow, str_psycrow, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_fatty_roswell, str_fatty_roswell, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
@@ -68,16 +68,16 @@ char *gLevelNames[][12] = {
     { str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_boogie_nights, str_boogie_nights_of_the_living_dead, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_final_boogie, str_disco_inferno, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
-    { str_aggression_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_aggression_hub, kDrawRodataPad, str_frenchshort, kDrawRodataPad, str_germanshort, kDrawRodataPad, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_jibber_2, kDrawRodataPad },
     { str_agg_boss, str_hamburger_hill, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_bob_and_no_4, str_bob_and_number_four, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
-    { str_final_boss, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_final_boss, kDrawRodataPad, str_frenchshort, kDrawRodataPad, str_germanshort, kDrawRodataPad, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_jibber_2, kDrawRodataPad },
     { str_barn_to_be_wild, str_barn_to_be_wild, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_bse_combat_b, str_agg_level_2, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_coop_d_etat, str_coop_d_etat, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
-    { str_happiness_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
-    { str_fantasy_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, str_jabber },
-    { str_fear_hub, D_800C1CC8, str_frenchshort, D_800C1CC8, str_germanshort, D_800C1CC8, str_spanishshort, D_800C1CC8, str_italianshort, D_800C1CC8, str_jibber_2, D_800C1CC8 },
+    { str_happiness_hub, kDrawRodataPad, str_frenchshort, kDrawRodataPad, str_germanshort, kDrawRodataPad, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_jibber_2, kDrawRodataPad },
+    { str_fantasy_hub, kDrawRodataPad, str_frenchshort, kDrawRodataPad, str_germanshort, kDrawRodataPad, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_jibber_2, str_jabber },
+    { str_fear_hub, kDrawRodataPad, str_frenchshort, kDrawRodataPad, str_germanshort, kDrawRodataPad, str_spanishshort, kDrawRodataPad, str_italianshort, kDrawRodataPad, str_jibber_2, kDrawRodataPad },
     { str_good_bad_elderly, str_the_good_the_bad_and_the_elderly, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
     { str_violent_death_valley, str_violent_death_valley, str_frenchshort, str_frenchlong, str_germanshort, str_germanlong, str_spanishshort, str_spanishlong, str_italianshort, str_italianlong, str_jibber_2, str_jabber },
 

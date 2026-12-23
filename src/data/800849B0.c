@@ -19,7 +19,7 @@ u8 gSmellEnabled = 0x00;
 
 void *gPlayer[] = { D_800C6810, 0 };
 
-s32 D_800AF150 = 0;
+s32 gNewGameLevel = 0;
 
 void *gCurLevel = gLevelState;
 
