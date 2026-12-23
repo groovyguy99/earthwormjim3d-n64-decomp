@@ -629,7 +629,7 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
     register f32 g asm("$f6");
     register f32 b asm("$f10");
     register f32 m asm("$f0");
-    PppL *l;
+    PointLight *l;
     f32 z;
 
     c[0] = 0;
@@ -668,24 +668,24 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
         d = sqrtf(dx * dx + dy * dy + dz * dz);
         if (d < rad) {
             q = z;
-            l = (PppL *)(i * 36 + (s32)lv->pointLights);
+            l = (PointLight *)((PppL *)(i * 36 + (s32)lv->pointLights));
             { register f32 y asm("$f0"); y = rad - d; t = y / rad; }
-            if (l->x10 > z) {
+            if (l->squared > z) {
                 q = t * t;
             }
-            { register f32 y asm("$f4"); register f32 a asm("$f0"); y = l->x10 * q; a = l->xC * t; t = l->x8; t += a; s = t + y; }
+            { register f32 y asm("$f4"); register f32 a asm("$f0"); y = l->squared * q; a = l->linear * t; t = l->constant; t += a; s = t + y; }
             if (s > z) {
-                s *= l->a / 255.0f;
+                s *= *(s16 *)&l->brightness / 255.0f;
                 {
-                    register PppL *e asm("$4");
+                    register PointLight *e asm("$4");
                     register s32 w asm("$3");
                     register f32 k asm("$f0");
                     asm("":::"memory");
                     k = l->r * s;
-                    e = (PppL *)(i * 36 + (s32)lv->pointLights);
+                    e = (PointLight *)((PppL *)(i * 36 + (s32)lv->pointLights));
                     w = c[0]; w += (s32)k; c[0] = w;
                     k = e->g * s;
-                    e = (PppL *)(i * 36 + (s32)lv->pointLights);
+                    e = (PointLight *)((PppL *)(i * 36 + (s32)lv->pointLights));
                     w = c[1]; w += (s32)k; c[1] = w;
                     c[2] += (s32)(e->b * s);
                 }
@@ -838,19 +838,19 @@ typedef struct {
     u8 pA[2];
     PiaEnt *e;
 } PiaLvl;
-void level_init_vtx_shade(PiaLvl *l) {
+void level_init_vtx_shade(LevelState *l) {
     u32 i;
     u32 j;
-    PiaEnt *e;
+    LevelObj *e;
     u8 new_var;
     s32 pad[1];
-    for (i = 0; i < l->n; i++) {
-        e = &l->e[i];
-        if ((((e->vtx != 0) && (e->hdr != 0)) && (e->mat != 0)) && (e->mat->flags & 0x8000)) {
-            for (j = 0; j < (e->hdr->n & 0x3FF); j++) {
-                new_var = (u8)(15 * (e->vtx[j].c >> 5));
+    for (i = 0; i < l->objCount; i++) {
+        e = (LevelObj *)(&*(PiaEnt *)&l->objs[i].drawData);
+        if ((((e->vtx != 0) && (e->model != 0)) && (e->props != 0)) && (e->props->flags & 0x8000)) {
+            for (j = 0; j < (((PiaHdr *)e->model)->n & 0x3FF); j++) {
+                new_var = (u8)(15 * (((PiaVtx *)e->vtx)[j].c >> 5));
                 new_var = new_var >> 1;
-                e->vtx[j].shade = new_var;
+                ((PiaVtx *)e->vtx)[j].shade = new_var;
             }
         }
     }
@@ -1005,13 +1005,13 @@ typedef struct { f32 c[3]; f32 h[3]; } PdS;
 void gfx_set_lights(Gfx **gp, LevelState *lv)
 {
   Gfx *g = *gp;
-  u8 *pl = gPlayer;
+  Player *pl = gPlayer;
   s32 n;
   s32 i;
   PdS s;
   f32 pos[3];
   u8 c[3];
-  if (((*((s32 *) (pl + 0xF4))) == 4) && (gDeathCause < 3))
+  if ((pl->mode == 4) && (gDeathCause < 3))
   {
     goto def;
   }
@@ -1124,9 +1124,9 @@ asm("":"=r"(g):"0"(g)); goto last; }
   }
   else
   {
-    pos[0] = *((f32 *) (pl + 0x30));
-    pos[1] = (*((f32 *) (pl + 0x34))) + 5.0f;
-    pos[2] = *((f32 *) (pl + 0x38));
+    pos[0] = pl->mtx[3][0];
+    pos[1] = pl->mtx[3][1] + 5.0f;
+    pos[2] = pl->mtx[3][2];
     ((void (*)(u8 *, u8 *, u8 *, f32 *, u8 *)) light_point_color)(&c[0], &c[1], &c[2], pos, lv);
     s.c[0] = c[0] / 255.0f;
     s.c[1] = c[2] / 255.0f;
@@ -1506,7 +1506,7 @@ typedef struct { f32 v[3]; } RuV;
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
 s32 rail_check_end_(s32, u8, u8, u8, f32 *);
-s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
+s32 lights_update(RuArg arg, Player *pl, LevelState *lv) {
     RuDir in;
     RuDir out;
     f32 c[6];
@@ -1518,7 +1518,7 @@ s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
     s32 cnt;
     u8 t;
     u8 *ac;
-    u8 *e;
+    PointLight *e;
     u8 *o;
     f32 r;
     f32 d2;
@@ -1541,30 +1541,30 @@ s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
         switch ((u32)gFlashLightState) {
         case 2:
             if (t != 1) {
-                lv[0x560] = out.x;
-                lv[0x561] = out.y;
-                lv[0x562] = out.z;
+                ((u8 *)lv)[0x560] = out.x;
+                ((u8 *)lv)[0x561] = out.y;
+                ((u8 *)lv)[0x562] = out.z;
                 n = 2;
-                lv[0x558] = 0;
-                lv[0x559] = 0;
-                lv[0x55A] = 0xFF;
-                lv[0x55C] = 0;
-                lv[0x55D] = 0;
-                lv[0x55E] = 0xFF;
+                ((u8 *)lv)[0x558] = 0;
+                ((u8 *)lv)[0x559] = 0;
+                ((u8 *)lv)[0x55A] = 0xFF;
+                ((u8 *)lv)[0x55C] = 0;
+                ((u8 *)lv)[0x55D] = 0;
+                ((u8 *)lv)[0x55E] = 0xFF;
             }
             break;
         case 0:
             if (t != 1) {
-                lv[0x560] = out.x;
-                lv[0x561] = out.y;
-                lv[0x562] = out.z;
+                ((u8 *)lv)[0x560] = out.x;
+                ((u8 *)lv)[0x561] = out.y;
+                ((u8 *)lv)[0x562] = out.z;
                 n = 2;
-                lv[0x558] = 0xFF;
-                lv[0x559] = 0xFF;
-                lv[0x55A] = 0;
-                lv[0x55C] = 0xFF;
-                lv[0x55D] = 0xFF;
-                lv[0x55E] = 0;
+                ((u8 *)lv)[0x558] = 0xFF;
+                ((u8 *)lv)[0x559] = 0xFF;
+                ((u8 *)lv)[0x55A] = 0;
+                ((u8 *)lv)[0x55C] = 0xFF;
+                ((u8 *)lv)[0x55D] = 0xFF;
+                ((u8 *)lv)[0x55E] = 0;
             }
             break;
         case 1:
@@ -1572,40 +1572,40 @@ s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
             c[5] = 0.75f;
             c[3] = (u32)rand_range(0x3C) + 20.0f;
             color_from_hsv(c);
-            lv[0x560] = out.x;
-            lv[0x561] = out.y;
-            lv[0x562] = out.z;
-            lv[0x558] = c[0] * 255.0f;
-            lv[0x559] = c[1] * 255.0f;
-            lv[0x55A] = c[2] * 255.0f;
+            ((u8 *)lv)[0x560] = out.x;
+            ((u8 *)lv)[0x561] = out.y;
+            ((u8 *)lv)[0x562] = out.z;
+            ((u8 *)lv)[0x558] = c[0] * 255.0f;
+            ((u8 *)lv)[0x559] = c[1] * 255.0f;
+            ((u8 *)lv)[0x55A] = c[2] * 255.0f;
             n++;
-            lv[0x55C] = lv[0x558];
-            lv[0x55D] = lv[0x559];
-            lv[0x55E] = lv[0x55A];
+            ((u8 *)lv)[0x55C] = ((u8 *)lv)[0x558];
+            ((u8 *)lv)[0x55D] = ((u8 *)lv)[0x559];
+            ((u8 *)lv)[0x55E] = ((u8 *)lv)[0x55A];
             break;
         }
     }
-    *(RuV *)pos = *(RuV *)(pl + 0x30);
+    *(RuV *)pos = *(RuV *)&pl->mtx[3][0];
     pos[1] += 5.0f;
-    ((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)(0, lv[0x4C0], lv[0x4C1], lv[0x4C2], NULL);
+    ((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)(0, lv->ambientR, lv->ambientG, lv->ambientB, NULL);
     i = 1;
-    if (i < lv[0x4BC]) {
+    if (i < lv->lightCount) {
         do {
             u8 a, b, c2;
-            dir[0] = -(s8)lv[i * 16 + 0x4C8];
-            dir[1] = -(s8)lv[i * 16 + 0x4C9];
-            dir[2] = -(s8)lv[i * 16 + 0x4CA];
-            a = lv[i * 16 + 0x4C0];
-            b = lv[i * 16 + 0x4C1];
-            c2 = lv[i * 16 + 0x4C2];
+            dir[0] = -(s8)((u8 *)lv)[i * 16 + 0x4C8];
+            dir[1] = -(s8)((u8 *)lv)[i * 16 + 0x4C9];
+            dir[2] = -(s8)((u8 *)lv)[i * 16 + 0x4CA];
+            a = ((u8 *)lv)[i * 16 + 0x4C0];
+            b = ((u8 *)lv)[i * 16 + 0x4C1];
+            c2 = ((u8 *)lv)[i * 16 + 0x4C2];
             { u32 rr = (u8)((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)((u8)n, a, b, c2, dir); n += (rr != 0); }
             i++;
-        } while (i < lv[0x4BC]);
+        } while (i < lv->lightCount);
     }
-    cnt = lv[0x5C8];
+    cnt = lv->pointLightCount;
     for (i = 0; i < cnt; i++) {
-        e = (u8 *)(i * 0x24 + (u32)*(u8 **)(lv + 0x5DC));
-        { register u8 *g asm("a0") = gCurLevel; r = e[5]; *(RuV *)v = *(RuV *)(*(u8 **)(g + 0xC) + *(u16 *)(e + 0x20) * 0xD0 + 0xA0); }
+        e = (PointLight *)((u8 *)(i * 0x24 + (u32)lv->pointLights));
+        { register LevelState *g asm("a0") = gCurLevel; r = e->radius; *(RuV *)v = *(RuV *)&g->objs[e->objIndex].mtx[3][0]; }
         RU_DIV8(v[0]);
         RU_DIV8(v[1]);
         RU_DIV8(v[2]);
@@ -1618,17 +1618,17 @@ s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
         d2 = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
         if (d2 < r * r) {
             dist = sqrtf(d2);
-            e = (u8 *)(i * 0x24 + (u32)*(u8 **)(lv + 0x5DC));
+            e = (PointLight *)((u8 *)(i * 0x24 + (u32)lv->pointLights));
             d2 = 0.0f;
             k = (r - dist) / r;
-            if (*(f32 *)(e + 0x10) > 0.0f) {
+            if (e->squared > 0.0f) {
                 d2 = k * k;
             }
-            s = *(f32 *)(e + 8) + *(f32 *)(e + 0xC) * k + *(f32 *)(e + 0x10) * d2;
+            s = e->constant + e->linear * k + e->squared * d2;
             s = (s > 1.0f) ? 1.0f : s;
             if (s > 0.0f) {
-                { u32 rr = (u8)((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)((u8)n, (u8)(u32)(e[2] * s), (u8)(u32)((*(u8 **)(lv + 0x5DC) + i * 0x24)[3] * s),
-                                        (u8)(u32)((*(u8 **)(lv + 0x5DC) + i * 0x24)[4] * s), dir); n += (rr != 0); }
+                { u32 rr = (u8)((s32 (*)(s32, u8, u8, u8, f32 *))level_set_light)((u8)n, (u8)(u32)(e->r * s), (u8)(u32)(lv->pointLights[i].g * s),
+                                        (u8)(u32)(lv->pointLights[i].b * s), dir); n += (rr != 0); }
             }
         }
     }
@@ -1740,15 +1740,15 @@ typedef struct {
     u8 p1C[0xA0];
     LtfP *patches;
 } LtfG;
-void level_grid_insert_obj(LtfG *g, LevelObj *o) {
+void level_grid_insert_obj(LevelState *g, LevelObj *o) {
     s32 cell;
     s32 x0, x1, z, z0, z1, zs;
     u16 n;
-    LtfP *p;
+    LevelGridCell *p;
     if (o->flags & 0x200) {
         return;
     }
-    cell = (u16)(g->cw * g->ch);
+    cell = (u16)(g->collisionCellSize * g->cellScale);
     x0 = o->worldMinX / cell;
     z0 = o->worldMinZ / cell;
     x1 = (o->worldMaxX - 1) / cell;
@@ -1768,10 +1768,10 @@ void level_grid_insert_obj(LtfG *g, LevelObj *o) {
         z1++;
         o->worldMinZ = o->worldMinZ;
     }
-    x0 = (x0 < 0) ? 0 : ((x0 > g->nx - 1) ? g->nx - 1 : x0);
-    z0 = (z0 < 0) ? 0 : ((z0 > g->nz - 1) ? g->nz - 1 : z0);
-    x1 = (x1 < 0) ? 0 : ((x1 > g->nx - 1) ? g->nx - 1 : x1);
-    z1 = (z1 < 0) ? 0 : ((z1 > g->nz - 1) ? g->nz - 1 : z1);
+    x0 = (x0 < 0) ? 0 : ((x0 > g->gridWidth - 1) ? g->gridWidth - 1 : x0);
+    z0 = (z0 < 0) ? 0 : ((z0 > g->gridHeight - 1) ? g->gridHeight - 1 : z0);
+    x1 = (x1 < 0) ? 0 : ((x1 > g->gridWidth - 1) ? g->gridWidth - 1 : x1);
+    z1 = (z1 < 0) ? 0 : ((z1 > g->gridHeight - 1) ? g->gridHeight - 1 : z1);
     zs = z0;
     for (; x0 <= x1; x0++) {
         for (z0 = zs; z0 <= z1; z0++) {
@@ -1779,37 +1779,37 @@ void level_grid_insert_obj(LtfG *g, LevelObj *o) {
                 ((void (*)(const char *, s32, s32))debug_printf)("Line 98: Object %d covers > %d patches.\n", o->index, 6);
                 return;
             }
-            p = &g->patches[x0 + z0 * g->nx];
+            p = (LevelGridCell *)(&((LtfP *)g->grid)[x0 + z0 * g->gridWidth]);
             o->gridLinks[n].objIndex = o->index;
-            o->gridLinks[n].next = p->head;
+            o->gridLinks[n].next = p->objs;
             o->gridLinks[n].prev = p;
-            if (p->head != NULL) {
-                p->head->prev = &o->gridLinks[n].next;
+            if (p->objs != NULL) {
+                p->objs->prev = &o->gridLinks[n].next;
             }
-            p->head = &o->gridLinks[n];
+            p->objs = &o->gridLinks[n];
             n++;
         }
     }
 }
 
-void level_grid_remove_obj(s32 arg0, LTEnt *e) {
+void level_grid_remove_obj(s32 arg0, LevelObj *e) {
     s32 i;
     for (i = 0; i < 6; i++) {
-        if (e->slot[i].a != NULL) {
-            e->slot[i].a->prev = e->slot[i].b;
+        if (e->gridLinks[i].next != NULL) {
+            e->gridLinks[i].next->prev = e->gridLinks[i].prev;
         }
-        if (e->slot[i].b != NULL) {
-            e->slot[i].b->next = e->slot[i].a;
+        if (e->gridLinks[i].prev != NULL) {
+            ((LTNode *)e->gridLinks[i].prev)->next = e->gridLinks[i].next;
         }
-        e->slot[i].a = NULL;
-        e->slot[i].b = NULL;
+        e->gridLinks[i].next = NULL;
+        e->gridLinks[i].prev = NULL;
     }
 }
 
-void level_grid_insert_all(u8 *arg0) {
+void level_grid_insert_all(LevelState *arg0) {
     s32 i;
-    for (i = 0; i < *(u16 *)(arg0 + 8); i++) {
-        level_grid_insert_obj(arg0, *(s32 *)(arg0 + 0xC) + i * 0xD0);
+    for (i = 0; i < arg0->objCount; i++) {
+        level_grid_insert_obj(arg0, *(s32 *)&arg0->objs + i * 0xD0);
     }
 }
 
@@ -1952,18 +1952,18 @@ void level_geo_init(void)
   float new_var;
   LgiC c;
   s32 i;
-  u8 *o;
+  LevelObj *o;
   for (i = 0; i < gCurLevel->objCount; i++)
   {
     o = &gCurLevel->objs[i];
-    if ((*((LgiD **) (o + 0x1C))) == 0)
+    if (o->script == 0)
     {
       continue;
     }
-    switch ((*((LgiD **) (o + 0x1C)))->type)
+    switch (((LgiD *)o->script)->type)
     {
       case 11:
-        if ((*((LgiD **) (o + 0x1C)))->sub == 0x21)
+        if (((LgiD *)o->script)->sub == 0x21)
       {
         break;
       }
@@ -1974,7 +1974,7 @@ void level_geo_init(void)
         new_var = 8.0f;
         memset(&c, 0, 0x58);
         c.m.m[0][0] = (c.m.m[1][1] = (c.m.m[2][2] = (c.m.m[3][3] = 1.0f)));
-        ((void (*)(LgiC *, f32, f32, f32, s32)) shadow_find_ground)(&c, (*((f32 *) (o + 0xA0))) / 8.0f, ((*((f32 *) (o + 0xA4))) / 8.0f) - 1.5f, (*((f32 *) (o + 0xA8))) / new_var, 0);
+        ((void (*)(LgiC *, f32, f32, f32, s32)) shadow_find_ground)(&c, o->mtx[3][0] / 8.0f, (o->mtx[3][1] / 8.0f) - 1.5f, o->mtx[3][2] / new_var, 0);
         if (c.f10)
       {
         c.m.m[0][0] *= 0.8f;
@@ -1986,25 +1986,25 @@ void level_geo_init(void)
         c.m.m[2][0] *= 0.8f;
         c.m.m[2][1] *= 0.8f;
         c.m.m[2][2] *= 0.8f;
-        (*((LgiD **) (o + 0x1C)))->x = ((void *(*)(s32)) heap_reserve)(0x10);
-        (*((LgiD **) (o + 0x1C)))->x->fC = (*((LgiD **) (o + 0x1C)))->sub == 0x25;
-        (*((LgiD **) (o + 0x1C)))->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
-        (*((LgiD **) (o + 0x1C)))->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
-        *(*((LgiD **) (o + 0x1C)))->x->m0 = c.m;
-        (*((LgiD **) (o + 0x1C)))->x->f8 = c.f4;
+        ((LgiD *)o->script)->x = ((void *(*)(s32)) heap_reserve)(0x10);
+        ((LgiD *)o->script)->x->fC = ((LgiD *)o->script)->sub == 0x25;
+        ((LgiD *)o->script)->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
+        ((LgiD *)o->script)->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
+        *((LgiD *)o->script)->x->m0 = c.m;
+        ((LgiD *)o->script)->x->f8 = c.f4;
       }
       else
       {
-        if ((*((s32 *) (o + 0x10))) == 0)
+        if ((*(s32 *)&o->mover) == 0)
         {
           goto skip;
         }
-        (*((LgiD **) (o + 0x1C)))->x = ((void *(*)(s32)) heap_reserve)(0x10);
-        (*((LgiD **) (o + 0x1C)))->x->fC = (*((LgiD **) (o + 0x1C)))->sub == 0x25;
-        (*((LgiD **) (o + 0x1C)))->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
-        (*((LgiD **) (o + 0x1C)))->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
+        ((LgiD *)o->script)->x = ((void *(*)(s32)) heap_reserve)(0x10);
+        ((LgiD *)o->script)->x->fC = ((LgiD *)o->script)->sub == 0x25;
+        ((LgiD *)o->script)->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
+        ((LgiD *)o->script)->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
         c.m = *((LgiM *) (&gIdentityMatrix));
-        *(*((LgiD **) (o + 0x1C)))->x->m0 = *((LgiM *) (&gIdentityMatrix));
+        *((LgiD *)o->script)->x->m0 = *((LgiM *) (&gIdentityMatrix));
       }
         if (c.m.m[3][0] != 0.0f)
       {
@@ -2030,19 +2030,19 @@ void level_geo_init(void)
         *h = e | (v & 0x7F);
       }
         ;
-        ((void (*)(LgiM *, void *)) guMtxF2L)(&c.m, (*((LgiD **) (o + 0x1C)))->x->m4);
+        ((void (*)(LgiM *, void *)) guMtxF2L)(&c.m, ((LgiD *)o->script)->x->m4);
         skip:
-      if ((*((LgiD **) (o + 0x1C)))->sub == 0x25)
+      if (((LgiD *)o->script)->sub == 0x25)
       {
-        (*((LgiD **) (o + 0x1C)))->sub = 0x1A;
+        ((LgiD *)o->script)->sub = 0x1A;
       }
 
         break;
 
       case 55:
-        if ((*((LgiD **) (o + 0x1C)))->sub != 2)
+        if (((LgiD *)o->script)->sub != 2)
       {
-        *((u16 *) (o + 0xC8)) |= 0x100;
+        o->flags |= 0x100;
       }
         break;
 
@@ -2057,18 +2057,18 @@ void level_geo_init(void)
       case 54:
 
       case 79:
-        *((u16 *) (o + 0xC8)) |= 0x100;
+        o->flags |= 0x100;
         break;
 
       case 94:
-        if ((*((LgiD **) (o + 0x1C)))->f6)
+        if (((LgiD *)o->script)->f6)
       {
-        *((u16 *) (o + 0xC8)) |= 0x100;
+        o->flags |= 0x100;
       }
         break;
 
       case 71:
-        *((u16 *) (o + 0xC8)) |= 0x400;
+        o->flags |= 0x400;
         break;
 
     }
@@ -2201,28 +2201,28 @@ typedef struct {
     LltO *o;
 } LltR;
 
-void level_load_textures(LltR *r, s32 lvl) {
+void level_load_textures(LevelState *r, s32 lvl) {
     s32 i, j, n;
-    r->n = 0;
-    while (gLevelAssetTable[lvl].texAnims[r->n].frames != NULL) {
-        r->n++;
+    ((LltR *)r)->n = 0;
+    while (gLevelAssetTable[lvl].texAnims[((LltR *)r)->n].frames != NULL) {
+        ((LltR *)r)->n++;
     }
-    r->o = ((void *(*)(s32))heap_reserve)(r->n * 24);
+    ((LltR *)r)->o = ((void *(*)(s32))heap_reserve)(((LltR *)r)->n * 24);
     for (i = 0; gLevelAssetTable[lvl].texAnims[i].frames != NULL; i++) {
-        r->o[i].id = gLevelAssetTable[lvl].texAnims[i].id;
+        ((LltR *)r)->o[i].id = gLevelAssetTable[lvl].texAnims[i].id;
         if (gLevelAssetTable[lvl].texAnims[i].id == 0xFFFF) {
-            r->o[i].id = -1;
+            ((LltR *)r)->o[i].id = -1;
         }
-        r->o[i].n = gLevelAssetTable[lvl].texAnims[i].frameCount;
-        r->o[i].f = gLevelAssetTable[lvl].texAnims[i].flag;
-        r->o[i].x8 = 0;
-        r->o[i].xC = 0;
-        n = r->o[i].n;
-        r->o[i].t = ((void *(*)(s32))heap_reserve)(n * 8);
+        ((LltR *)r)->o[i].n = gLevelAssetTable[lvl].texAnims[i].frameCount;
+        ((LltR *)r)->o[i].f = gLevelAssetTable[lvl].texAnims[i].flag;
+        ((LltR *)r)->o[i].x8 = 0;
+        ((LltR *)r)->o[i].xC = 0;
+        n = ((LltR *)r)->o[i].n;
+        ((LltR *)r)->o[i].t = ((void *(*)(s32))heap_reserve)(n * 8);
         for (j = 0; j < n; j++) {
-            r->o[i].t[j].id = gLevelAssetTable[lvl].texAnims[i].frames[j].texture;
-            r->o[i].t[j].a = gLevelAssetTable[lvl].texAnims[i].frames[j].ticks;
-            ((void (*)(s32, s32))asset_load)(r->o[i].t[j].id, 0);
+            ((LltR *)r)->o[i].t[j].id = gLevelAssetTable[lvl].texAnims[i].frames[j].texture;
+            ((LltR *)r)->o[i].t[j].a = gLevelAssetTable[lvl].texAnims[i].frames[j].ticks;
+            ((void (*)(s32, s32))asset_load)(((LltR *)r)->o[i].t[j].id, 0);
         }
     }
 }
@@ -2771,7 +2771,7 @@ void level_load_chars(lv)
 }
 
 typedef struct { u16 type; u16 a; u16 b; u16 c; u16 x8; u16 xA; u8 pC[2]; s16 d; s16 e; u8 p12[2]; s32 x14; } LlgT;
-void level_load_triggers(u8 *lvl, s32 idx) {
+void level_load_triggers(LevelState *lvl, s32 idx) {
     u32 *tbl = gLevelAssetTable[idx].scripts;
     u16 i;
     u32 *e;
@@ -2783,7 +2783,7 @@ void level_load_triggers(u8 *lvl, s32 idx) {
         e = (u32 *)(i * 2 * sizeof(u32) + (u32)tbl);
         n = e[0] >> 20;
         if (((e[0] >> 12) & 0xFF) - 1 == 0x5D) {
-            o = &(*(LevelObj **)(lvl + 0xC))[n];
+            o = &lvl->objs[n];
             o->props = ((void *(*)(s32))heap_reserve)(0x22);
             o->props->type = 4;
             o->props->hazard = e[0] >> 4;
@@ -2793,9 +2793,9 @@ void level_load_triggers(u8 *lvl, s32 idx) {
             continue;
         }
         t = NULL;
-        if (((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script) == NULL) {
+        if (((LlgT *)lvl->objs[n].script) == NULL) {
             t = ((void *(*)(s32))heap_reserve)(0x18);
-            (*(LevelObj **)(lvl + 0xC))[n].script = (u8 *)t;
+            lvl->objs[n].script = (u8 *)t;
             t->type = ((e[0] >> 12) & 0xFF) - 1;
             t->a = (e[0] >> 4) & 0xFF;
             { u32 h = (e[0] & 0xF) << 4; t->b = (e[1] >> 28) | h; }
@@ -2808,21 +2808,21 @@ void level_load_triggers(u8 *lvl, s32 idx) {
             t->xA = 0;
             t->x14 = 0;
         }
-        if ((*(LevelObj **)(lvl + 0xC))[n].model != NULL && *(void **)((*(LevelObj **)(lvl + 0xC))[n].model + 0x10) != NULL
-            && ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script) == NULL) {
-            (*(LevelObj **)(lvl + 0xC))[n].script = ((void *(*)(s32))heap_reserve)(0x18);
-            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->type = 2;
-            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->a = 1;
-            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->b = 0;
-            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->c = 0;
-            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->d = -1;
-            ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->e = -1;
+        if (lvl->objs[n].model != NULL && *(void **)(lvl->objs[n].model + 0x10) != NULL
+            && ((LlgT *)lvl->objs[n].script) == NULL) {
+            lvl->objs[n].script = ((void *(*)(s32))heap_reserve)(0x18);
+            ((LlgT *)lvl->objs[n].script)->type = 2;
+            ((LlgT *)lvl->objs[n].script)->a = 1;
+            ((LlgT *)lvl->objs[n].script)->b = 0;
+            ((LlgT *)lvl->objs[n].script)->c = 0;
+            ((LlgT *)lvl->objs[n].script)->d = -1;
+            ((LlgT *)lvl->objs[n].script)->e = -1;
         }
         if (t != NULL && t->type == 0x2C) {
-            if ((*(LevelObj **)(lvl + 0xC))[n].props == NULL) {
-                (*(LevelObj **)(lvl + 0xC))[n].props = ((void *(*)(s32))heap_reserve)(0x22);
+            if (lvl->objs[n].props == NULL) {
+                lvl->objs[n].props = ((void *(*)(s32))heap_reserve)(0x22);
             }
-            (*(LevelObj **)(lvl + 0xC))[n].props->flags |= 0x200;
+            lvl->objs[n].props->flags |= 0x200;
         }
     }
 }
@@ -2846,7 +2846,7 @@ void level_load_script(LevelState *lv, s32 id) {
     s32 cs;
     s32 nb;
     u8 *b;
-    u8 *cell;
+    LevelGridCell *cell;
 
     {
     register s32 n0 asm("$16"); register s32 n2 asm("$18");
@@ -2901,10 +2901,10 @@ void level_load_script(LevelState *lv, s32 id) {
             lv->triggers.actions[i] = NULL;
         }
         {
-        register u32 w asm("$4"); register u32 q asm("$2"); register u8 *g asm("$3");
+        register u32 w asm("$4"); register u32 q asm("$2"); register LevelState *g asm("$3");
         w = *(u16 *)((u8 *)e + 2);
         if (w & 0x8000) {
-            q = w >> 6; asm volatile(""::"r"(q)); g = (u8 *)gCurLevel; q &= 0x1FC; q = q + (u32)g; *(s32 *)(q + 0x30C) = i;
+            q = w >> 6; asm volatile(""::"r"(q)); g = (LevelState *)((u8 *)gCurLevel); q &= 0x1FC; q = q + (u32)g; *(s32 *)(q + 0x30C) = i;
         }
         }
         asm volatile("");
@@ -2948,16 +2948,16 @@ void level_load_script(LevelState *lv, s32 id) {
                         nb += r * cs < b[5];
                     }
                 }
-                cell = ((u8 *)lv->grid) + (c + r * lv->gridWidth) * 0x18;
+                cell = (LevelGridCell *)(((u8 *)lv->grid) + (c + r * lv->gridWidth) * 0x18);
                 if (nb != 0) {
-                    *(u8 ***)(cell + 0xC) = heap_reserve(nb * 4);
+                    *(u8 ***)(((u8 *)cell) + 0xC) = heap_reserve(nb * 4);
                 }
-                *(s16 *)(cell + 0x10) = nb;
+                *(s16 *)(((u8 *)cell) + 0x10) = nb;
                 nb = 0;
                 for (j = 0; gLevelAssetTable[id].lightBoxes[j * 6 + 4] != 0; j++) {
                     b = &gLevelAssetTable[id].lightBoxes[j * 6];
                     if (b[2] < (c + 1) * cs && c * cs < b[4] && b[3] < (r + 1) * cs && r * cs < b[5]) {
-                        (*(u8 ***)(cell + 0xC))[nb++] = b;
+                        (*(u8 ***)(((u8 *)cell) + 0xC))[nb++] = b;
                     }
                 }
             }

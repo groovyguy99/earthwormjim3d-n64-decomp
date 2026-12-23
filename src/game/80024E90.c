@@ -409,8 +409,8 @@ s32 char_anim_update_bones(Character *arg0) {
         o->enemy->maxY = mx[1];
     }
     {
-        CubAnim *an = o->animSet;
-        new_var = &an[a].f18;
+        CharAnimSet *an = o->animSet;
+        new_var = &an->anims[a].speed;
         o->animSpeed = *new_var;
     };
     return 1;
@@ -428,55 +428,55 @@ inline s32 char_anim_step_frame(Character *o) {
     return 1;
 }
 
-s32 ai_anim_frame_reached(AiObjA *o, u16 arg1) {
+s32 ai_anim_frame_reached(Character *o, u16 arg1) {
     u16 lo;
     u16 hi;
-    if (o->frame < o->count) {
-        AiAnimE *a = o->anims;
-        a += o->cur;
+    if (o->frame < o->prevFrame) {
+        AiAnimE *a = o->animSet;
+        a += o->anim;
         lo = o->frame + a->x4;
         hi = a->x4 + arg1;
     } else {
         lo = o->frame;
         hi = arg1;
     }
-    return (o->count < hi) & (lo >= hi);
+    return (o->prevFrame < hi) & (lo >= hi);
 }
 
 typedef struct { u8 p0[4]; u16 valid; u8 p6[0x12]; f32 speed; u8 p1C[0x100]; u16 len; u8 p11E[6]; } CharAnimDef;
 typedef struct { u8 p0[0xA8]; s32 timer; u8 pAC[0x28]; f32 speed; CharAnimDef *anims; u8 pDC[0x58]; u8 b134; u8 p135[5]; u16 cur; u16 frame; } CharObj;
 static inline CharAnimDef *cap_def(CharAnimDef *a, s32 i) { CharAnimDef *b = &a[i]; return b; }
-s32 char_anim_play(s32 id, CharObj *c)
+s32 char_anim_play(s32 id, Character *c)
 {
   u16 i;
-  CharAnimDef *a;
+  CharAnimSet *a;
   if (c == 0)
   {
     return 0;
   }
-  if (c->cur == id)
+  if (c->anim == id)
   {
     return 1;
   }
-  a = c->anims;
+  a = c->animSet;
   if (cap_def(a, id)->valid == 0)
   {
-    if (cap_def(a, c->cur)->valid != 0)
+    if (cap_def(a, c->anim)->valid != 0)
     {
       return 0;
     }
     for (i = 0; i < 14; i++)
     {
- do { if (cap_def(a, i)->valid != 0) { c->cur = i; if (c->frame >= cap_def(c->anims, i)->len) { c->frame = 0; } return 0; } } while (0);
+ do { if (cap_def(a, i)->valid != 0) { c->anim = i; if (c->frame >= cap_def(c->animSet, i)->len) { c->frame = 0; } return 0; } } while (0);
     }
 
     return 0;
   }
-  c->cur = id;
+  c->anim = id;
   c->frame = 0;
-  c->b134 = 0;
-  c->speed = cap_def(c->anims, id)->speed;
-  c->timer = 0;
+  c->animDone = 0;
+  c->animSpeed = cap_def(c->animSet, id)->speed;
+  *(s32 *)&c->animTime = 0;
   return 1;
 }
 
@@ -565,7 +565,7 @@ void char_move(Character *o) {
 typedef struct { u8 p0[0x11C]; u16 nframes; u8 p11E[6]; } CapbE;
 typedef struct { u8 p0[0xA8]; f32 acc; f32 step; f32 vx, vy, vz; u8 pBC[0x1C]; CapbE *anims; u8 pDC[0x58]; u8 done; u8 p135[5]; u16 cur; u16 frame; u8 p13E[2]; u8 prev; } CapbO;
 static inline CapbE *capb_def(CapbE *a, s32 i) { CapbE *b = &a[i]; return b; }
-u8 char_anim_play_blend(CapbO *o, u8 move, u16 n) {
+u8 char_anim_play_blend(Character *o, u8 move, u16 n) {
     f32 step;
     f32 inv;
     f32 t;
@@ -573,34 +573,34 @@ u8 char_anim_play_blend(CapbO *o, u8 move, u16 n) {
     f32 q;
 
     if (n == 0) {
-        n = *(u16 *)((u8 *)capb_def(o->anims, o->cur) + 0x124);
+        n = *(u16 *)((u8 *)capb_def(o->animSet, o->anim) + 0x124);
     }
-    step = o->step;
+    step = o->stride;
     if (step == 0.0f) {
         move = 0;
     }
-    o->done = 0;
-    o->prev = o->frame;
+    o->animDone = 0;
+    o->prevFrame = o->frame;
     if (move) {
-        o->acc += (f32)__builtin_fsqrt(o->vx * o->vx + o->vz * o->vz) * gTimeScale;
-        q = o->acc / step;
+        o->animTime += (f32)__builtin_fsqrt(o->vel.x * o->vel.x + o->vel.z * o->vel.z) * gTimeScale;
+        q = o->animTime / step;
         adv = q;
-        o->acc -= adv * step;
+        o->animTime -= adv * step;
     } else {
         inv = 1.0f / n;
         t = 0.04f;
         t = gTimeScale * t;
-        o->acc += t;
-        q = o->acc / inv;
+        o->animTime += t;
+        q = o->animTime / inv;
         adv = q;
-        o->acc -= adv * inv;
+        o->animTime -= adv * inv;
     }
     {
         u16 nf;
         o->frame += adv;
-        nf = capb_def(o->anims, o->cur)->nframes;
+        nf = capb_def(o->animSet, o->anim)->nframes;
         if (o->frame >= nf) {
-            o->done = 1;
+            o->animDone = 1;
         }
         o->frame %= nf;
     }

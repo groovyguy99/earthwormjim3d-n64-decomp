@@ -136,7 +136,7 @@ typedef struct LuE { LuB *b; u8 p4[0x88]; u8 on; u8 p8D[3]; LuO *o; } LuE;
         ang = k->pts[k->segs[k->cur].from].ang;                                                                           \
         ang += (k->pts[k->segs[k->cur].to].ang - ang) * t;                                                              \
     }
-void levobj_update_all(LevelState *lv, u8 *pl) {
+void levobj_update_all(LevelState *lv, Player *pl) {
     LuV pos;
     LuV pos2;
     LuV tmp;
@@ -175,11 +175,11 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
         }
         idx = OB->idx;
         if (k->cd == 1 && !(k->pts[k->pt].ang != 0.0f && (OB->fl & 8)) && (k->link == 0 && !first) &&
-            idx != *(u16 *)(pl + 0x43C) - 1) {
+            idx != *(u16 *)(((u8 *)pl) + 0x43C) - 1) {
             continue;
         }
         if ((k->fl & 0x10) && k->trig >= 0 && ((k->pts[k->pt].ang == 0.0f && !(k->fl & 4)) || !(OB->fl & 8)) &&
-            (k->link == 0 && !first) && idx != *(u16 *)(pl + 0x43C) - 1) {
+            (k->link == 0 && !first) && idx != *(u16 *)(((u8 *)pl) + 0x43C) - 1) {
             if (k->fl & 0x40) {
                 if (LV->triggers.switches[k->trig].on == 1) {
                     continue;
@@ -308,8 +308,8 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
             } else {
                 moved = 1;
                 if (k->start + k->segs[k->cur].length + k->pts[k->pt].wait <= lv->time) {
-                    if (OB->mdl != NULL && (OB->mdl->fl & 0x80) && (pl[0x2F4] & 2) && *(u16 *)(pl + 0x43C) != 0 &&
-                        OB == &*(LuO *)&lv->objs[(*(u16 *)(pl + 0x43C)) - 1].drawData) {
+                    if (OB->mdl != NULL && (OB->mdl->fl & 0x80) && (pl->flags & 2) && *(u16 *)(((u8 *)pl) + 0x43C) != 0 &&
+                        OB == &*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData) {
                         ((void (*)(u8 *))player_release_hang)(pl);
                     }
                     opt = k->pt;
@@ -409,20 +409,20 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
                 pos.y += m1.m[3][1];
                 pos.z += m1.m[3][2];
                 mtxf_mul((void *)&OB->m, (void *)&m2, (void *)&m1);
-                if (k->axis == 1 && *(u16 *)(pl + 0x43C) != 0 && &*(LuO *)&lv->objs[(*(u16 *)(pl + 0x43C)) - 1].drawData == OB) {
+                if (k->axis == 1 && *(u16 *)(((u8 *)pl) + 0x43C) != 0 && &*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData == OB) {
                     ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(len, 1, &rot);
-                    if (*(s32 *)(pl + 0x2F0) == 0x18) {
-                        LuF(pl, 0x4D8) += len;
+                    if (pl->state == 0x18) {
+                        (*(f32 *)((u8 *)pl + 0x4D8)) += len;
                     }
-                    ((void (*)(void *, void *, void *))mtx_mul_vec3)((f32 *)(pl + 0x2A8), (void *)&rot, (f32 *)(pl + 0x2A8));
+                    ((void (*)(void *, void *, void *))mtx_mul_vec3)((f32 *)(&pl->moveDir.x), (void *)&rot, (f32 *)(&pl->moveDir.x));
                 }
             }
         } else if (k->en == NULL && (k->piv.x != 0.0f || k->piv.y != 0.0f || k->piv.z != 0.0f)) {
-            LuO *o = OB;
+            LevelObj *o = (LevelObj *)OB;
 
-            d.x = k->piv.x * o->m.m[0][0] + k->piv.y * o->m.m[1][0] + k->piv.z * o->m.m[2][0];
-            d.y = k->piv.x * o->m.m[0][1] + k->piv.y * o->m.m[1][1] + k->piv.z * o->m.m[2][1];
-            d.z = k->piv.x * o->m.m[0][2] + k->piv.y * o->m.m[1][2] + k->piv.z * o->m.m[2][2];
+            d.x = k->piv.x * o->mtx[0][0] + k->piv.y * o->mtx[1][0] + k->piv.z * o->mtx[2][0];
+            d.y = k->piv.x * o->mtx[0][1] + k->piv.y * o->mtx[1][1] + k->piv.z * o->mtx[2][1];
+            d.z = k->piv.x * o->mtx[0][2] + k->piv.y * o->mtx[1][2] + k->piv.z * o->mtx[2][2];
             pos.x -= d.x;
             pos.y -= d.y;
             pos.z -= d.z;
@@ -510,14 +510,14 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
         if (OB->scr != NULL && OB->scr->sh != NULL &&
             ((OB->k->fl & 1) || OB->scr->sh->on != 0 ||
              (OB->scr->sh->o != NULL && OB->scr->sh->o->k != NULL && (OB->scr->sh->o->k->fl & 1)))) {
-            struct { s32 p0; LuO *o; u8 p8[8]; u8 hit; LuM m; u8 p54[4]; } h;
-            LuO *o = OB;
-            LuM *m = o->scr->sh->m;
+            struct { s32 p0; LevelObj *o; u8 p8[8]; u8 hit; LuM m; u8 p54[4]; } h;
+            LevelObj *o = (LevelObj *)OB;
+            LuM *m = ((LuT *)o->script)->sh->m;
 
             memset((void *)&h, 0, 0x58);
             h.m.m[0][0] = h.m.m[1][1] = h.m.m[2][2] = h.m.m[3][3] = 1.0f;
-            shadow_find_ground((void *)&h, o->m.m[3][0] / 8.0f, o->m.m[3][1] / 8.0f - 1.5f, o->m.m[3][2] / 8.0f, 0);
-            o->scr->sh->o = h.o;
+            shadow_find_ground((void *)&h, o->mtx[3][0] / 8.0f, o->mtx[3][1] / 8.0f - 1.5f, o->mtx[3][2] / 8.0f, 0);
+            ((LuT *)o->script)->sh->o = h.o;
             if (h.hit != 0) {
                 h.m.m[0][0] *= 0.8f;
                 h.m.m[0][1] *= 0.8f;
@@ -534,15 +534,15 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
             }
         }
     }
-    if (*(u16 *)(pl + 0x43C) != 0) {
-        LuO *o = &*(LuO *)&lv->objs[(*(u16 *)(pl + 0x43C)) - 1].drawData;
+    if (*(u16 *)(((u8 *)pl) + 0x43C) != 0) {
+        LevelObj *o = (LevelObj *)(&*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData);
 
-        LuF(pl, 0x424) = o->m.m[3][0] - o->k->m0.m[3][0];
-        LuF(pl, 0x428) = o->m.m[3][1] - o->k->m0.m[3][1];
-        LuF(pl, 0x42C) = o->m.m[3][2] - o->k->m0.m[3][2];
-        LU_DIV8(LuF(pl, 0x424));
-        LU_DIV8(LuF(pl, 0x428));
-        LU_DIV8(LuF(pl, 0x42C));
+        pl->push.x = o->mtx[3][0] - ((LuK *)o->mover)->m0.m[3][0];
+        pl->push.y = o->mtx[3][1] - ((LuK *)o->mover)->m0.m[3][1];
+        pl->push.z = o->mtx[3][2] - ((LuK *)o->mover)->m0.m[3][2];
+        LU_DIV8(*(f32 *)((u8 *)pl + 0x424));
+        LU_DIV8(*(f32 *)((u8 *)pl + 0x428));
+        LU_DIV8(*(f32 *)((u8 *)pl + 0x42C));
     }
     FIRE(0, 0);
 }
@@ -642,7 +642,7 @@ void spline_eval_hermite(f32 *out, void *o_, void *s_, f32 t)
   out[2] = ((h00 + (h01 * o->nodes[s->to].pos.z)) + (h10 * s->startTangent.z)) + (h11 * s->endTangent.z);
 }
 
-void levobj_update_bounds(void *lvl, LevelObj *o, f32 *pos) {
+void levobj_update_bounds(LevelState *lvl, LevelObj *o, f32 *pos) {
     f32 d[3];
 
     d[0] = pos[0] - o->mtx[3][0];

@@ -100,10 +100,10 @@ void ai_target_away_from_player(Enemy *arg0) {
         (f32)((2.0f * arg0->chr->mtx[3][2]) - gPlayer->mtx[3][2]);
 }
 
-void ai_target_zone_lerp(AiObj *a, f32 tx, f32 tz) {
-    a->x = tx * (a->zone->maxX - a->zone->minX) + a->zone->minX;
-    a->y = a->zone->y;
-    a->z = tz * (a->zone->maxZ - a->zone->minZ) + a->zone->minZ;
+void ai_target_zone_lerp(Enemy *a, f32 tx, f32 tz) {
+    a->target.x = tx * (a->chr->territoryMaxX - a->chr->territoryMinX) + a->chr->territoryMinX;
+    a->target.y = a->chr->mtx[3][1];
+    a->target.z = tz * (a->chr->territoryMaxZ - a->chr->territoryMinZ) + a->chr->territoryMinZ;
 }
 
 typedef struct {
@@ -122,15 +122,15 @@ typedef struct {
     f32 ty;
     f32 tz;
 } AiTgtObj;
-void ai_target_random(AiTgtObj *o) {
+void ai_target_random(Enemy *o) {
     f32 rx = rand_float();
     f32 rz = rand_float();
-    o->tx = rx * (o->zone->maxx - o->zone->minx) + o->zone->minx;
-    o->ty = o->zone->y;
-    o->tz = rz * (o->zone->maxz - o->zone->minz) + o->zone->minz;
+    o->target.x = rx * (o->chr->territoryMaxX - o->chr->territoryMinX) + o->chr->territoryMinX;
+    o->target.y = o->chr->mtx[3][1];
+    o->target.z = rz * (o->chr->territoryMaxZ - o->chr->territoryMinZ) + o->chr->territoryMinZ;
 }
 
-void ai_path_get_point(void *arg0, void *arg1, s16 *arg2) {
+void ai_path_get_point(Enemy *arg0, void *arg1, s16 *arg2) {
     void *temp_v0;
 
     if (arg1 != NULL) {
@@ -333,19 +333,19 @@ inline s32 ai_face_obj(Character *o, u8 *t, u8 flat) {
     return o->dir.x * d[0] + o->dir.y * d[1] + o->dir.z * d[2] > 0.86f;
 }
 
-s32 obj_dir_to_obj(f32 *a, f32 *b, f32 *dist) {
+s32 obj_dir_to_obj(f32 *a, Character *b, f32 *dist) {
     f32 d[3];
-    d[0] = b[12] - a[12];
+    d[0] = ((f32 *)b)[12] - a[12];
     d[1] = 0.0f;
-    d[2] = b[14] - a[14];
+    d[2] = ((f32 *)b)[14] - a[14];
     *dist = ((f32 (*)(f32 *))vec3_normalize)(d);
     return (a[0] * d[0] + a[2] * d[2]) > 0.9f;
 }
 
-f32 ai_manhattan_dist_to_obj(u8 *a, u8 *b) {
-    return __builtin_fabs(*(f32 *)(b + 0x30) - *(f32 *)(a + 0x70)) +
-           __builtin_fabs(*(f32 *)(b + 0x38) - *(f32 *)(a + 0x78)) +
-           __builtin_fabs(*(f32 *)(b + 0x34) - *(f32 *)(a + 0x74));
+f32 ai_manhattan_dist_to_obj(Character *a, Player *b) {
+    return __builtin_fabs(b->mtx[3][0] - a->mtx[3][0]) +
+           __builtin_fabs(b->mtx[3][2] - a->mtx[3][2]) +
+           __builtin_fabs(b->mtx[3][1] - a->mtx[3][1]);
 }
 
 static __inline__ u8 amto_facing(u8 *o, f32 *d, f32 c) {
@@ -354,13 +354,13 @@ static __inline__ u8 amto_facing(u8 *o, f32 *d, f32 c) {
     }
     return 0;
 }
-s32 ai_move_toward_obj(Character *o, u8 *t, f32 r) {
+s32 ai_move_toward_obj(Character *o, Player *t, f32 r) {
     f32 d[3];
     u8 hit;
 
-    d[0] = *(f32 *)(t + 0x30) - o->mtx[3][0];
+    d[0] = t->mtx[3][0] - o->mtx[3][0];
     d[1] = 0.0f;
-    d[2] = *(f32 *)(t + 0x38) - o->mtx[3][2];
+    d[2] = t->mtx[3][2] - o->mtx[3][2];
     ((void (*)(f32 *))vec3_normalize)(d);
     if (o->enemy->onMover != 0) {
         hit = amto_facing(o, d, 0.7f);
@@ -368,9 +368,9 @@ s32 ai_move_toward_obj(Character *o, u8 *t, f32 r) {
         hit = amto_facing(o, d, 0.86f);
     }
     if (hit) {
-        if ((f32)(__builtin_fabs(*(f32 *)(t + 0x30) - o->mtx[3][0]) +
-                  __builtin_fabs(*(f32 *)(t + 0x38) - o->mtx[3][2]) +
-                  __builtin_fabs(*(f32 *)(t + 0x34) - o->mtx[3][1])) < r + o->radius + 4.0f) {
+        if ((f32)(__builtin_fabs(t->mtx[3][0] - o->mtx[3][0]) +
+                  __builtin_fabs(t->mtx[3][2] - o->mtx[3][2]) +
+                  __builtin_fabs(t->mtx[3][1] - o->mtx[3][1])) < r + o->radius + 4.0f) {
             return 1;
         }
     }
@@ -461,8 +461,8 @@ void ai_spawn_projectile(Character *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy
     ((void (*)(s32, u16, V3P *, s32, V3P *, s32))obj_spawn)(type, sub, &pos, a3, &vel, 0);
 }
 
-void ai_damage_player(u8 *arg0) {
-    if (player_add_health(gPlayer, (s16)(*(u16 *)(*(u8 **)(arg0 + 0xB8) + 6) * -1)) & 0xFF) {
+void ai_damage_player(Enemy *arg0) {
+    if (player_add_health(gPlayer, (s16)(*(u16 *)(arg0->params + 6) * -1)) & 0xFF) {
         ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(gPlayer, 0.0f, 4.5f, 0.0f);
     }
 }
@@ -591,7 +591,7 @@ typedef struct {
 s32 achp_fire(s32, s32, f32 *, f32 *, s32, AchpV, s32) __asm__("projectile_fire");
 s32 ai_check_hit_player(Character *o, u16 kind) {
     u8 *f;
-    AchpA *a;
+    CharAnim *a;
     CharAnimSet *new_var;
     u16 fr;
     f32 v[3];
@@ -599,8 +599,8 @@ s32 ai_check_hit_player(Character *o, u16 kind) {
     AchpV z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
-        a = &*(AchpA *)&new_var->anims[o->anim];
-        f = a->frames[o->frame].b;
+        a = (CharAnim *)(&*(AchpA *)&new_var->anims[o->anim]);
+        f = (*(AchpF *)&a->frames[o->frame].key).b;
         if (f[3] == 0) {
             return 0;
         }
@@ -632,15 +632,15 @@ s32 achr_fire(s32, s32, f32 *, f32 *, s32, AchrV, s32) __asm__("projectile_fire"
 inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     CharAnimSet *new_var;
     u8 *f;
-    AchrA *a;
+    CharAnim *a;
     u16 fr;
     f32 v[3];
     f32 d[3];
     AchrV z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
-        a = &*(AchrA *)&new_var->anims[o->anim];
-        f = a->frames[o->frame].b;
+        a = (CharAnim *)(&*(AchrA *)&new_var->anims[o->anim]);
+        f = (*(AchrF *)&a->frames[o->frame].key).b;
         if (f[3] == 0) {
             return 0;
         }
@@ -670,19 +670,19 @@ u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
     f32 v[4];
     f32 d[4];
     AchV z;
-    u8 *new_var;
+    CharAnimSet *new_var;
     f32 off[3];
     f32 dist;
     f32 t;
     Player *pl;
-    AchB *b;
+    CharAnimFrame *b;
     if (gPlayer->inputBlocked == 0) {
-        u8 *s = (new_var = o->animSet) + (o->anim * 0x124);
-        b = ((AchB *)(*((u8 **)(s + 0x120)))) + o->frame;
-        if (b->on != 0) {
-            v[0] = b->x / 10.0f;
-            v[1] = b->y / 10.0f;
-            v[2] = b->z / 10.0f;
+        CharAnim *s = &(new_var = o->animSet)->anims[o->anim];
+        b = &s->frames[o->frame];
+        if (b->attackFlags != 0) {
+            v[0] = b->pos[0] / 10.0f;
+            v[1] = b->pos[1] / 10.0f;
+            v[2] = b->pos[2] / 10.0f;
             off[0] = v[0] * o->mtx[0][0];
             off[2] = v[0] * o->mtx[0][2];
             z.x = (z.y = (z.z = 0.0f));
@@ -777,17 +777,17 @@ typedef struct { u8 pad[0x11C]; u16 nf; u8 pad2[2]; u16 *fr; } BgpA;
 #define BGP_B ((BgiT *)(*(u16 *)(o + 0x13A) * 0x18 + (s32)D_800BD2C0_b[id].b))
 void obj_bone_get_pos(Character *o, f32 *out, u16 idx)
 {
-  BgpA *an;
+  CharAnim *an;
   s32 id;
   u16 new_var;
   u8 *e;
   f32 sc;
-  an = &*(BgpA *)&o->animSet->anims[o->anim];
+  an = (CharAnim *)(&*(BgpA *)&o->animSet->anims[o->anim]);
   id = o->animSet->charIndex;
-  new_var = an->nf;
+  new_var = an->frameCount;
   if ((((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data != 0) && (o->frame < new_var))
   {
-    new_var = an->fr[(o->frame) * 5];
+    new_var = an->frames[o->frame].key;
     e = ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data + ((D_800BD2C0_b[id].n * new_var) * 3);
     sc = ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->scale;
     out[0] = (e[(idx * 3) + 0] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[0]) * sc;
@@ -846,23 +846,23 @@ void obj_clear_child_flag(void *arg0) {
     }
 }
 
-void obj_set_tint(u8 *o, u8 r, u8 g, u8 b) {
+void obj_set_tint(Character *o, u8 r, u8 g, u8 b) {
     f32 fr, fg, fb;
 
-    if (o[0x150] == 0) {
+    if (((u8 *)o)[0x150] == 0) {
         fr = r * 0.4f;
         fg = g * 0.4f;
         fb = b * 0.4f;
-        *(u32 *)(o + 0x144) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        *(u32 *)(((u8 *)o) + 0x144) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
         fr = r * 0.4f;
         fg = g * 0.4f;
         fb = b * 0.4f;
-        *(u32 *)(o + 0x148) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        *(u32 *)(((u8 *)o) + 0x148) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
         fr = r * 0.6f;
         fg = g * 0.6f;
         fb = b * 0.6f;
-        *(u32 *)(o + 0x14C) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
-        o[0x150] = 1;
+        *(u32 *)(((u8 *)o) + 0x14C) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        ((u8 *)o)[0x150] = 1;
     }
 }
 

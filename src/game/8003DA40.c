@@ -763,8 +763,8 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
     s32 i;
     u16 j;
     s32 dir;
-    u8 *obj;
-    u8 *def;
+    LevelObj *obj;
+    LevelObjProps *def;
     char *str;
     u8 big;
     s32 unused[2];
@@ -776,13 +776,13 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             if (s->mode == 4) {
                 for (i = 0; i < gCurLevel->objCount; i++) {
                     obj = &gCurLevel->objs[i];
-                    def = *(u8 **)(obj + 0xC);
-                    if (def != NULL && (*(u16 *)(def + 2) & 0x1FF) == 4) {
+                    def = obj->props;
+                    if (def != NULL && (*(u16 *)&def->doorFlags & 0x1FF) == 4) {
                         mhi_warp.a = 0;
                         mhi_scale[0] = 1.0f;
                         mhi_warp.b = 1;
-                        mhi_warp.d = (*(u8 **)(obj + 0xC))[1];
-                        mhi_warp.c = (*(u8 **)(obj + 0xC))[0];
+                        mhi_warp.d = obj->props->destEntry;
+                        mhi_warp.c = obj->props->destLevel;
                     }
                 }
             }
@@ -1119,10 +1119,10 @@ extern f32 gCheckpointX, gCheckpointY, gCheckpointZ;
 extern u8 gCheckpointSet;
 
 inline void menu_set_checkpoint(void) {
-    u8 *pl = (u8 *)gPlayer;
-    gCheckpointX = *(f32 *)(pl + 0x30);
-    gCheckpointY = *(f32 *)(pl + 0x34) + 0.3f;
-    gCheckpointZ = *(f32 *)(pl + 0x38);
+    Player *pl = (Player *)((u8 *)gPlayer);
+    gCheckpointX = pl->mtx[3][0];
+    gCheckpointY = *(f32 *)(((u8 *)pl) + 0x34) + 0.3f;
+    gCheckpointZ = *(f32 *)(((u8 *)pl) + 0x38);
     gCheckpointSet = 1;
     gMenuActive = 0;
     ((void (*)(void *, const char *, s32, s32, s32))hud_banner_set)(gHudState, "checkpoint", 60, 320, 150);

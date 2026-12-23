@@ -564,66 +564,66 @@ typedef struct {
     f32 x, y, z;
 } WuV;
 #define WU_SFX(id, vol) sfx_play(&gSfxPlayer, (id), 0x7F, (vol), p, 1)
-void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
+void player_fire_weapon(Player *p, f32 *pos, u8 *w) {
     WuV d;
     WuV t;
     f32 c[6];
     u16 tg;
-    u8 *e;
-    u8 *r;
-    u8 *o;
+    LevelObj *e;
+    Enemy *r;
+    Character *o;
 
-    if (*(s32 *)(p + 0x2F0) == 0x18) {
-        d = *(WuV *)(p + 0x4B4);
+    if (p->state == 0x18) {
+        d = *(WuV *)&p->aimSavedDir;
         goto norm;
     }
-    if (*(s32 *)(p + 0x27C) != 0xC && (s16)(tg = *(s16 *)(p + 0x284)) != -1) {
+    if (p->curWeapon != 0xC && (s16)(tg = p->unk284) != -1) {
         if ((s16)tg > 0 && (tg & 0x1000)) {
             e = &gCurLevel->objs[tg & 0xFFF];
-            d.x = (*(s16 *)(e + 0xB0) + *(s16 *)(e + 0xB6)) * 0.5f - pos[0];
-            d.y = (*(s16 *)(e + 0xB2) + *(s16 *)(e + 0xB8)) * 0.5f - pos[1];
-            d.z = (*(s16 *)(e + 0xB4) + *(s16 *)(e + 0xBA)) * 0.5f - pos[2];
+            d.x = (e->worldMinX + e->worldMaxX) * 0.5f - pos[0];
+            d.y = (e->worldMinY + e->worldMaxY) * 0.5f - pos[1];
+            d.z = (e->worldMinZ + e->worldMaxZ) * 0.5f - pos[2];
         } else {
-            r = (u8 *)&gCurLevel->enemies[*(s16 *)(p + 0x284)];
-            o = *(u8 **)r;
-            d.x = *(f32 *)(o + 0x70) - pos[0];
-            d.y = (*(f32 *)(o + 0x74) + (*(f32 *)(r + 0x54) + *(f32 *)(r + 0x50)) * 0.5f) - pos[1];
-            d.z = *(f32 *)(o + 0x78) - pos[2];
+            r = (Enemy *)((u8 *)&gCurLevel->enemies[p->unk284]);
+            o = r->chr;
+            d.x = o->mtx[3][0] - pos[0];
+            d.y = (o->mtx[3][1] + (r->maxY + r->minY) * 0.5f) - pos[1];
+            d.z = o->mtx[3][2] - pos[2];
         }
     norm:
         vec3_normalize(&d);
     } else {
-        d.x = ((f32 *)p)[0];
-        d.y = ((f32 *)p)[1];
-        d.z = ((f32 *)p)[2];
+        d.x = p->mtx[0][0];
+        d.y = p->mtx[0][1];
+        d.z = p->mtx[0][2];
     }
-    switch (*(s32 *)(p + 0x330)) {
+    switch (p->shotWeapon) {
     case 3:
-        WU_SFX(0x19D, 0x64);
+        sfx_play(&gSfxPlayer, 0x19D, 0x7F, 0x64, p, 1);
         break;
     case 5:
-        WU_SFX(0x17C, 0x64);
+        sfx_play(&gSfxPlayer, 0x17C, 0x7F, 0x64, p, 1);
         break;
     case 11:
-        WU_SFX(0x155, 0x64);
+        sfx_play(&gSfxPlayer, 0x155, 0x7F, 0x64, p, 1);
         break;
     case 2:
-        WU_SFX(0xE0, 0x64);
+        sfx_play(&gSfxPlayer, 0xE0, 0x7F, 0x64, p, 1);
         break;
     case 10:
-        WU_SFX(0x22B, 0x96);
+        sfx_play(&gSfxPlayer, 0x22B, 0x7F, 0x96, p, 1);
         break;
     case 7:
-        WU_SFX(0x136, 0x64);
+        sfx_play(&gSfxPlayer, 0x136, 0x7F, 0x64, p, 1);
         break;
     case 9:
-        WU_SFX(0x265, rand_range(0x14) + 0x5A);
+        sfx_play(&gSfxPlayer, 0x265, 0x7F, (rand_range(0x14) + 0x5A), p, 1);
         break;
     case 12:
-        WU_SFX(0x105, 0x64);
+        sfx_play(&gSfxPlayer, 0x105, 0x7F, 0x64, p, 1);
         break;
     case 6:
-        WU_SFX(0xB2, 0x64);
+        sfx_play(&gSfxPlayer, 0xB2, 0x7F, 0x64, p, 1);
         break;
     case 0:
     case 1:
@@ -634,7 +634,7 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
     t.x = pos[0] + d.x * 10.0f;
     t.y = pos[1] + d.y * 10.0f;
     t.z = pos[2] + d.z * 10.0f;
-    switch (*(s32 *)(p + 0x27C)) {
+    switch (p->curWeapon) {
     case 5:
         flash_light_set(2);
         break;
@@ -652,8 +652,8 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
         flash_light_set(1);
         break;
     }
-    ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(*(s16 *)(p + 0x284), -2, pos, &d,
-                                                                        *(u16 *)(w + 6), *(WuV *)(p + 0x2D4), 0xFFFF);
+    ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(p->unk284, -2, pos, &d,
+                                                                        *(u16 *)(w + 6), *(WuV *)&p->vel, 0xFFFF);
     gPlayer->ammoRegenTime = gCurLevel->time;
 }
 
@@ -943,7 +943,7 @@ s32 projectile_check_hit(u8 *o) {
     f32 sv[3];
     f32 t3[3];
     void **hit;
-    u8 *s;
+    SpawnedObj *s;
     u8 ret;
     f32 len;
     f32 len2;
@@ -1105,7 +1105,7 @@ s32 projectile_check_hit(u8 *o) {
                 } else if (k == 0x5E) {
                     s = obj_spawn(0x0BEC00E1, 0x14, p, 4.5f, NULL, 0);
                 }
-                V3C(sv, s + 0x34);
+                (*(OV3 *)sv = *(OV3 *)&s->mtx[3][0]);
                 t3[0] = sv[0] - gPlayer->mtx[3][0];
                 t3[1] = sv[1] - gPlayer->mtx[3][1];
                 t3[2] = sv[2] - gPlayer->mtx[3][2];
@@ -1134,7 +1134,7 @@ s32 projectile_check_hit(u8 *o) {
                     nrm[2] = -OF(o, 0x4C);
                 }
                 }
-                mtxf_look_dir(s + 4, nrm);
+                mtxf_look_dir(s->mtx, nrm);
                 goto brk2;
             dflt:
                 { register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 *sp asm("$29"); a0 = (s32)o; a1 = 0x08C90000; asm(""::"r"(a0),"r"(a1)); a3 = 0x41200000; asm(""::"r"(a3)); a1 = a1 | 0x4AC; asm(""::"r"(a1)); a2 = 2; ((void (*)(s32, s32, s32, s32))obj_spawn_at)(a0, a1, a2, a3); }
@@ -1252,30 +1252,30 @@ void obj_spawn_debris(u8 *ids, u32 n_, u16 a2, u32 flags, f32 x, f32 y, f32 z, f
 
 __asm__(".section .rodata\n.align 3\n.word 0, 0\n.section .text\n"); /* zero padding after the 0.2 constant in the original */
 
-s32 player_find_target(u8 *o, LevelState *lv) {
+s32 player_find_target(Player *o, LevelState *lv) {
     f32 best = 10000.0f;
     s32 bi = -1;
     s32 i;
     u8 *tgt = NULL;
-    s32 *mode = (s32 *)((u8 *)&gWeaponTypes + (*(s32 *)(o + 0x27C) << 5));
+    s32 *mode = (s32 *)((u8 *)&gWeaponTypes + (o->curWeapon << 5));
     f32 d;
     f32 v[3];
-    u8 *e;
+    Enemy *e;
     u8 *p;
 
     for (i = 0; i < lv->activeEnemyCount; i++) {
-        e = (u8 *)&lv->enemies[lv->activeEnemies[i]];
-        if (!(*(u16 *)(e + 0xA8) & 8) && (*(u8 **)e)[0x135] != 0 && *(u16 *)(e + 0xAA) != 6 &&
-            (u8)obj_dir_to_obj(o, *(u8 **)e + 0x40, &d) && (u8)obj_anim_check_state(e) && d < best) {
+        e = (Enemy *)((u8 *)&lv->enemies[lv->activeEnemies[i]]);
+        if (!(e->flags & 8) && ((u8 *)e->chr)[0x135] != 0 && e->state != 6 &&
+            (u8)obj_dir_to_obj(o, e->chr->mtx, &d) && (u8)obj_anim_check_state(e) && d < best) {
             best = d;
             bi = i;
-            tgt = *(u8 **)e + 0x40;
+            tgt = e->chr->mtx;
         }
     }
     if (bi != -1) {
-        *(s16 *)(o + 0x284) = lv->activeEnemies[bi];
+        o->unk284 = lv->activeEnemies[bi];
     } else {
-        *(s16 *)(o + 0x284) = -1;
+        o->unk284 = -1;
     }
     if (bi == -1) {
         for (i = 0; i < lv->beamTargetCount; i++) {
@@ -1289,14 +1289,14 @@ s32 player_find_target(u8 *o, LevelState *lv) {
         if (bi == -1) {
             return 9;
         }
-        *(s16 *)(o + 0x284) = lv->beamTargets[bi] | 0x1000;
+        o->unk284 = lv->beamTargets[bi] | 0x1000;
     }
     if (*mode == 8) {
         return 4;
     }
-    v[0] = *(f32 *)(tgt + 0x30) - *(f32 *)(o + 0x30);
-    v[1] = (*(f32 *)(tgt + 0x34) + 3.0f) - (*(f32 *)(o + 0x34) + 4.0f);
-    v[2] = *(f32 *)(tgt + 0x38) - *(f32 *)(o + 0x38);
+    v[0] = *(f32 *)(tgt + 0x30) - o->mtx[3][0];
+    v[1] = (*(f32 *)(tgt + 0x34) + 3.0f) - (o->mtx[3][1] + 4.0f);
+    v[2] = *(f32 *)(tgt + 0x38) - o->mtx[3][2];
     d = __builtin_fsqrt(v[0] * v[0] + v[2] * v[2]);
     d = v[1] / d;
     if (d > 11.43f) {
@@ -1351,11 +1351,11 @@ s32 player_find_target(u8 *o, LevelState *lv) {
 }
 
 inline u16 hud_get_health_icon(void) {
-    u8 *pl = (u8 *)gPlayer;
-    if (pl[0x5B0] != 0) {
+    Player *pl = (Player *)((u8 *)gPlayer);
+    if (pl->altCharacter != 0) {
         return 0x2885;
     }
-    switch (*(s32 *)(pl + 0xFC) / 25) {
+    switch (pl->health / 25) {
         case 0:
             return 0x287E;
         case 1:
@@ -1369,14 +1369,14 @@ inline u16 hud_get_health_icon(void) {
 }
 
 inline u16 hud_get_boss_icon(void) {
-    u8 *w = gPlayer->bossFight;
+    BossFight *w = gPlayer->bossFight;
     if (w == NULL) {
         return 0;
     }
-    if (*(u8 **)(w + 4) == NULL) {
+    if (w->boss == NULL) {
         return 0;
     }
-    switch (*(u16 *)(*(u8 **)(w + 4) + 0x9A)) {
+    switch (w->boss->charType) {
         case 0x63:
             return 0x2817;
         case 0x61:

@@ -148,7 +148,7 @@ void bossfight_update_reward(void) {
     Vec3f v;
     BossFight *c;
     u8 *e;
-    u8 *s0;
+    LevelObj *s0;
     u8 *m;
     s32 i;
     s32 j;
@@ -180,7 +180,7 @@ void bossfight_update_reward(void) {
         if (e[0x28] != 5) {
             continue;
         }
-        s0 = *(u8 **)(e + 0x24);
+        s0 = (LevelObj *)(*(u8 **)(e + 0x24));
         gPlayer->bossFight->timer++;
         m = *(u8 **)(gPlayer->bossFight->player->params + 0x2C);
         p = *(Vec3f *)(m + 0xA0);
@@ -200,16 +200,16 @@ void bossfight_update_reward(void) {
         PSU_MUL8(q.y);
         PSU_MUL8(q.z);
         levobj_update_bounds(gCurLevel, s0, &q.x);
-        (*(u8 **)(s0 + 0x10))[0xCC] |= 1;
-        *(Vec3f *)(s0 + 0xA0) = q;
+        s0->mover[0xCC] |= 1;
+        *(Vec3f *)&s0->mtx[3][0] = q;
         if (gPlayer->bossFight->timer == 0xC7) {
-            *(u16 *)(s0 + 0xC8) &= 0xFFFE;
+            s0->flags &= 0xFFFE;
         }
         if (gPlayer->bossFight->timer == 0xDC) {
-            if (*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) >= 0 &&
-                !(u8)trigger_get_flag(*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE))) {
+            if (*(s16 *)(s0->script + 0xE) >= 0 &&
+                !(u8)trigger_get_flag(*(s16 *)(s0->script + 0xE))) {
                 for (j = 0; j < 5; j++) {
-                    trigger_fire(&gCurLevel->triggers, *(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) + j, 1, gCurLevel);
+                    trigger_fire(&gCurLevel->triggers, *(s16 *)(s0->script + 0xE) + j, 1, gCurLevel);
                 }
                 ((void (*)(void *))save_store_level_flags)(gCurLevel);
                 save_set(0, gCurLevel->id,
@@ -317,7 +317,7 @@ void bossfight_check_exit(Player *p)
   u8 *d;
   u8 *h;
   int new_var2;
-  v = *(PcgV *)&p->bossFight->racers[0].pos.x;
+  v = *(PcgV *)&p->bossFight->racers[0].pos;
   r.z18 = 0;
   ((void (*)(PcgRes *, PcgV *, u8 *, f32, s32, s32, s32, s32)) collision_sweep)(&r, &v, &p->prevPos.x, 4.0f, 0, 0, 0, 0);
   h = &gLevelExitKind;
@@ -389,7 +389,7 @@ s32 bossfight_move_racer(BossRacer *o, u8 *in) {
     }
     if (t3->onMover != 0) {
         e = t3->levelObj;
-        o->pos = PV(e->mtx[3]);
+        o->pos = (*(Vec3f *)&e->mtx[3][0]);
         PMA_DIV8(o->pos.x);
         PMA_DIV8(o->pos.y);
         PMA_DIV8(o->pos.z);
@@ -1224,7 +1224,7 @@ typedef struct {
 #define PC (*(u8 **)(PL + 0x48C))
 #define PC2(o) ((c = PC) + (o))
 #define PRB ((s32 (*)(void))rand_byte)
-void bossfight_update(u8 *pl, u8 *in) {
+void bossfight_update(Player *pl, u8 *in) {
     Vec3f n;
     Vec3f b;
     Vec3f a;
@@ -1238,13 +1238,13 @@ void bossfight_update(u8 *pl, u8 *in) {
     u8 *c;
     u8 **h;
     Character *ob;
-    u8 *pp;
+    Player *pp;
     f32 x, z;
 
     fire = 1;
     dialog_handle_input(in);
-    if ((gPlayer->characterSwapped == 0 && ((Player *)pl)->bossFight->racers[1].itemCount == 0x64) ||
-        (gPlayer->characterSwapped == 1 && ((Player *)pl)->bossFight->racers[0].itemCount == 0x64)) {
+    if ((gPlayer->characterSwapped == 0 && pl->bossFight->racers[1].itemCount == 0x64) ||
+        (gPlayer->characterSwapped == 1 && pl->bossFight->racers[0].itemCount == 0x64)) {
         gPlayer->bossFight->swapTimer = 0;
         player_add_health(gPlayer, -0x6E);
     }
@@ -1286,14 +1286,14 @@ void bossfight_update(u8 *pl, u8 *in) {
     hud_show_element(5, 0, 1);
     hud_show_element(8, 0, 1);
     bossfight_build_player_mtx((f32 *)pl, gPlayer->bossFight->racers);
-    { f32 t = gPlayer->bossFight->racers[0].pos.x; asm(""::"f"(t),"r"(pp)); pp = pl; asm("":"=r"(pp):"0"(pp));*(f32 *)(pp + 0x30) = t; }
-    *(f32 *)(pp + 0x38) = gPlayer->bossFight->racers[0].pos.z;
+    { f32 t = gPlayer->bossFight->racers[0].pos.x; asm(""::"f"(t),"r"(pp)); pp = pl; asm("":"=r"(pp):"0"(pp));pp->mtx[3][0] = t; }
+    pp->mtx[3][2] = gPlayer->bossFight->racers[0].pos.z;
     if (gPlayer->bossFight->racers[0].hopTimer != 0) {
         x = gPlayer->bossFight->racers[0].hopTimer / 6.0f;
         x = (1.0f - (x - 1.0f) * (x - 1.0f)) * 10.0f;
-        *(f32 *)(pp + 0x34) = gPlayer->bossFight->racers[0].pos.y + 0.0f + x;
+        pp->mtx[3][1] = gPlayer->bossFight->racers[0].pos.y + 0.0f + x;
         gPlayer->bossFight->racers[0].hopTimer--;
-        *(PuMtx *)&gPlayer->bossFight->player->chr->mtx[0][0] = *(PuMtx *)pp;
+        *(PuMtx *)&gPlayer->bossFight->player->chr->mtx[0][0] = *(PuMtx *)&pp->mtx[0][0];
         gPlayer->bossFight->player->chr->mtx[3][1] = gPlayer->bossFight->racers[0].pos.y;
         if (gPlayer->bossFight->racers[0].hopTimer == 0) {
             char_anim_play(9, gPlayer->bossFight->player->chr);
@@ -1301,8 +1301,8 @@ void bossfight_update(u8 *pl, u8 *in) {
             sfx_play(&gSfxPlayer, 0xDA, 0x7F, 0x64, gPlayer, 1);
         }
     } else {
-        *(f32 *)(pp + 0x34) = gPlayer->bossFight->racers[0].pos.y + 0.0f;
-        *(PuMtx *)&gPlayer->bossFight->player->chr->mtx[0][0] = *(PuMtx *)pp;
+        pp->mtx[3][1] = gPlayer->bossFight->racers[0].pos.y + 0.0f;
+        *(PuMtx *)&gPlayer->bossFight->player->chr->mtx[0][0] = *(PuMtx *)&pp->mtx[0][0];
         gPlayer->bossFight->player->chr->mtx[3][1] -= 0.0f;
     }
     if (alive == 0) {
@@ -1337,10 +1337,10 @@ void bossfight_update(u8 *pl, u8 *in) {
             gPlayer->bossFight->racers[0].hopTimer = 0xC;
         }
         if ((*(s32 *)(in + 0x14) & 0x2000) && gPlayer->bossFight->racers[0].shotCount != 0) {
-            a = *(Vec3f *)(pp + 0x30);
+            a = *(Vec3f *)&pp->mtx[3][0];
             n.x = n.y = n.z = 0.0f;
             a.y += 4.0f;
-            projectile_fire(gPlayer->bossFight->bossIndex, -2, &a.x, (f32 *)(*(u8 **)(pl + 0x48C) + 0xDE4), 0x17, n, 0xFFFF);
+            projectile_fire(gPlayer->bossFight->bossIndex, -2, &a.x, (f32 *)(((u8 *)pl->bossFight) + 0xDE4), 0x17, n, 0xFFFF);
             gPlayer->bossFight->racers[0].shotCount--;
             sfx_play(&gSfxPlayer, 0xE0, 0x7F, 0x64, gPlayer, 1);
         }
@@ -1565,7 +1565,7 @@ s32 bossfight_init(u8 **obj, u8 init)
     char_anim_play(2, gPlayer->bossFight->player->chr);
     *(s16 *)&gPlayer->bossFight->player->chr->frame = 0;
     gPlayer->mtx[3][1] += 10.0f;
-    gPlayer->bossFight->racers[0].pos = *(Vec3f *)gPlayer->mtx[3];
+    gPlayer->bossFight->racers[0].pos = *(Vec3f *)&gPlayer->mtx[3][0];
     gPlayer->bossFight->racers[0].vel.x = gPlayer->bossFight->racers[0].vel.y = gPlayer->bossFight->racers[0].vel.z = 0.0f;
     gPlayer->bossFight->racers[0].throttle = 1.0f;
     gPlayer->bossFight->racers[0].dir.x = 1.0f;
@@ -1619,7 +1619,7 @@ s32 bossfight_init(u8 **obj, u8 init)
       {
         continue;
       }
-      e->pos = *(Vec3f *)o->mtx[3];
+      e->pos = *(Vec3f *)&o->mtx[3][0];
       if (e->pos.x != 0.0f)
       {
         *(u16 *)&e->pos.x = (((*(u16 *)&e->pos.x) & 0xFF80) - 0x180) | ((*(u16 *)&e->pos.x) & 0x7F);
@@ -3228,13 +3228,13 @@ extern u16 cro_nx __asm__("gCollisionGridWidth");
 extern u16 cro_nz __asm__("gCollisionGridDepth");
 void *collision_push_from_enemy(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
 {
-    CroO *hit = NULL;
+    Enemy *hit = NULL;
     register s32 x0 asm("$7");
     s32 z0, x1, z1, x, z;
     CroC *cell;
     CroN *n;
-    CroO *o;
-    u8 *c;
+    Enemy *o;
+    Character *c;
     f32 dx, dz, d, k;
     register s32 nx asm("$6"); register s32 nz asm("$5");
     register u16 *pw asm("$4");
@@ -3266,21 +3266,21 @@ void *collision_push_from_enemy(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
             cell = &cro_cells[x + z * cro_nx];
             if (cell == NULL) continue;
             for (n = cell->list; n != NULL; n = n->next) {
-                o = &cro_objs[n->idx];
-                c = o->c;
-                c = o->c;
-                if ((c != (u8 *)excl || any) && (o->flags & 1) && c[0x138] && (u8)obj_anim_check_state(o)) {
-                dx = pos[0] - *(f32 *)(o->c + 0x70);
-                dz = pos[2] - *(f32 *)(o->c + 0x78);
-                if (pos[1] + r > *(f32 *)(o->c + 0x74) + o->lo && pos[1] - r < *(f32 *)(o->c + 0x74) + o->hi) {
+                o = (Enemy *)(&cro_objs[n->idx]);
+                c = o->chr;
+                c = o->chr;
+                if ((c != (u8 *)excl || any) && (o->flags & 1) && c->alpha && (u8)obj_anim_check_state(o)) {
+                dx = pos[0] - o->chr->mtx[3][0];
+                dz = pos[2] - o->chr->mtx[3][2];
+                if (pos[1] + r > o->chr->mtx[3][1] + o->minY && pos[1] - r < o->chr->mtx[3][1] + o->maxY) {
                     d = dx * dx + dz * dz;
-                    if (d < (*(f32 *)(o->c + 0x124) + r) * (*(f32 *)(o->c + 0x124) + r)) {
+                    if (d < (o->chr->radius + r) * (o->chr->radius + r)) {
                         d = __builtin_fsqrt(d);
                         hit = o;
                         if (d != 0.0f) {
                             dx /= d;
                             dz /= d;
-                            k = *(f32 *)(hit->c + 0x124) + r - d;
+                            k = hit->chr->radius + r - d;
                             dx *= k;
                             dz *= k;
                             pos[0] += dx * 0.5f;
@@ -3842,7 +3842,7 @@ void collision_update_zones(f32 *pos, u8 fl) {
 
 #define CSU_MS ((u8(*)(f32 *, f32, s32, void *, s32, s32))collision_sphere_hits)
 extern u16 csu_st[] __asm__("gFloorCacheNext");
-void player_slip_off_edge(f32 *pos, u8 *pl) {
+void player_slip_off_edge(f32 *pos, Player *pl) {
     f32 p[3];
     f32 acc[3];
     f32 d[3];
@@ -3858,7 +3858,7 @@ void player_slip_off_edge(f32 *pos, u8 *pl) {
     p[1] = pos[1] - 4.0f - 0.7f;
     p[2] = pos[2];
     hit = CSU_MS(p, 1.0f, 0, NULL, 1, 0);
-    idx = *(u16 *)(pl + 0x43E);
+    idx = pl->groundObj;
     gCollisionStepHit = hit;
     found = 0;
     if (idx != 0) {
@@ -3914,12 +3914,12 @@ void player_slip_off_edge(f32 *pos, u8 *pl) {
             len = (f32)__builtin_fsqrt(acc[0] * acc[0] + acc[2] * acc[2]) * 3.0f;
             acc[0] /= len;
             acc[2] /= len;
-            if (!(acc[0] * *(f32 *)(pl + 0x2D4) + acc[2] * *(f32 *)(pl + 0x2DC) > 0.05f)) {
-                if (csu_st[1] == 2 && *(f32 *)(pl + 0x298) == 0.0f) {
+            if (!(acc[0] * pl->vel.x + acc[2] * pl->vel.z > 0.05f)) {
+                if (csu_st[1] == 2 && pl->maxFallSpeed == 0.0f) {
                     ((void (*)(u8 *))player_start_fall)(pl);
                 }
-                *(f32 *)(pl + 0x430) -= acc[0];
-                *(f32 *)(pl + 0x438) -= acc[2];
+                pl->carryVel.x -= acc[0];
+                pl->carryVel.z -= acc[2];
             }
             return;
         }
@@ -3934,7 +3934,7 @@ typedef union {
 inline void collision_break_at(f32 x, f32 z) {
     s32 cs, gx, gz;
     CctN *n;
-    u8 *e;
+    LevelObj *e;
 
     CCT_MUL8(x);
     CCT_MUL8(z);
@@ -3950,9 +3950,9 @@ inline void collision_break_at(f32 x, f32 z) {
         n = c->head;
     }
     for (; n != NULL; n = n->next) {
-        e = (u8 *)gCollisionObjs + n->id * 0xD0;
-        if ((e[0xCC] & 1) && *(s16 *)(e + 0xB0) <= x && *(s16 *)(e + 0xB4) <= z && x <= *(s16 *)(e + 0xB6) &&
-            z <= *(s16 *)(e + 0xBA)) {
+        e = (LevelObj *)((u8 *)gCollisionObjs + n->id * 0xD0);
+        if ((e->flagsCC & 1) && e->worldMinX <= x && e->worldMinZ <= z && x <= e->worldMaxX &&
+            z <= e->worldMaxZ) {
             levobj_15_breakable(e, 0, 0, 0, gCurLevel);
             return;
         }

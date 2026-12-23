@@ -517,28 +517,28 @@ s32 level_load(s32 lv) {
     u8 *pp;
     u8 *p0;
     u8 *p3;
-    u8 *l3;
-    u8 *l0;
+    LevelState *l3;
+    LevelState *l0;
     u8 *p1;
     u8 *p2;
-    u8 *ll;
+    LevelState *ll;
 
     t = (osGetTime() * 64) / 3000;
     __cmpdi2(t, 0);
     srand(0);
     gPlayer->characterSwapped = 0;
     gCurLevel->animFrameStep = 0;
-    l0 = ((u8 *)gCurLevel);
+    l0 = (LevelState *)((u8 *)gCurLevel);
     p0 = LLP;
     gTimeScale = 0.5f;
     gFrameTimeScale = 0.5f;
-    *(s32 *)(l0 + 0x240) = 0;
-    *(s32 *)(l0 + 0x23C) = 0;
-    *(s32 *)(l0 + 0x24C) = 0;
-    *(s32 *)(l0 + 0x244) = 0;
-    *(s32 *)(l0 + 0x248) = 0;
-    *(s32 *)(l0 + 0x254) = 0;
-    *(s32 *)(l0 + 0x250) = 0;
+    *(s32 *)&l0->timeStep = 0;
+    *(s32 *)&l0->time = 0;
+    *(s32 *)&l0->lastWeaponLoopTime = 0;
+    *(s32 *)&l0->frameTime = 0;
+    *(s32 *)&l0->frameTimeStep = 0;
+    *(s32 *)&l0->animFrameTimer = 0;
+    l0->frameCount = 0;
     *(s32 *)(p0 + 0x48C) = 0;
     save_store_level_flags(gCurLevel);
     save_write();
@@ -600,10 +600,10 @@ s32 level_load(s32 lv) {
     heap_print_usage("Initialise Terrain        :");
     level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
     p3 = LLP;
-    l3 = ((u8 *)gCurLevel);
+    l3 = (LevelState *)((u8 *)gCurLevel);
     *(f32 *)(p3 + 0x30) = gLevelStartX;
     *(f32 *)(p3 + 0x34) = gLevelStartY;
-    *(f32 *)(p3 + 0x35C) = *(f32 *)(l3 + 0x2F0);
+    *(f32 *)(p3 + 0x35C) = l3->startPos.y;
     *(f32 *)(p3 + 0x38) = gLevelStartZ;
     heap_snapshot();
     level_grid_insert_all((u8 *)&gCollisionCellSize - 0x14);
@@ -623,12 +623,12 @@ s32 level_load(s32 lv) {
     gLitVtxCount = 0;
     gDynLightCount = 0;
     pp = LLP;
-    ll = ((u8 *)gCurLevel);
+    ll = (LevelState *)((u8 *)gCurLevel);
     *(void **)(pp + 0x450) = sp;
     *(s16 *)(pp + 0x43C) = 0;
     *(s16 *)(pp + 0x440) = 0;
     *(s16 *)(pp + 0x43E) = 0;
-    ll[0x620] = 0;
+    ll->marblesSaved = 0;
     sfx_set_fx(0, ll);
     music_start_level(lv);
     save_restore_level_flags(gCurLevel);
@@ -783,10 +783,10 @@ typedef struct {
     *(f32 *)(LRP + 0x2B0) = -*(f32 *)((s) + 0x98);
 void player_return_to_spawn(u8 *arg0)
 {
-  u8 *s;
-  u8 *e;
-  u8 *new_var;
-  u8 *c;
+  LevelObj *s;
+  LevelObj *e;
+  LevelObj *new_var;
+  LevelObjProps *c;
   s32 i;
   s32 n;
   u8 same;
@@ -806,7 +806,7 @@ void player_return_to_spawn(u8 *arg0)
     {
       s = gSpawnPoint;
       *f = 0;
-      *(LrM *)&gPlayer->mtx[0][0] = *((LrM *) (s + 0x70));
+      *(LrM *)&gPlayer->mtx[0][0] = *(LrM *)&s->mtx[0][0];
       if (gPlayer->mtx[3][0] != 0.0f)
       {
         *(u16 *)&gPlayer->mtx[3][0] = (((*(u16 *)&gPlayer->mtx[3][0]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][0]) & 0x7F);
@@ -822,9 +822,9 @@ void player_return_to_spawn(u8 *arg0)
         *(u16 *)&gPlayer->mtx[3][2] = (((*(u16 *)&gPlayer->mtx[3][2]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][2]) & 0x7F);
       }
       ;
-      gPlayer->moveDir.x = -(*((f32 *) (s + 0x90)));
-      gPlayer->moveDir.y = -(*((f32 *) (s + 0x94)));
-      gPlayer->moveDir.z = -(*((f32 *) (s + 0x98)));
+      gPlayer->moveDir.x = -s->mtx[2][0];
+      gPlayer->moveDir.y = -s->mtx[2][1];
+      gPlayer->moveDir.z = -s->mtx[2][2];
       ;
       done = 1;
     }
@@ -842,7 +842,7 @@ void player_return_to_spawn(u8 *arg0)
     {
       s = gSpawnPoint;
       level_start();
-      *(LrM *)&gPlayer->mtx[0][0] = *((LrM *) (s + 0x70));
+      *(LrM *)&gPlayer->mtx[0][0] = *(LrM *)&s->mtx[0][0];
       if (gPlayer->mtx[3][0] != 0.0f)
       {
         *(u16 *)&gPlayer->mtx[3][0] = (((*(u16 *)&gPlayer->mtx[3][0]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][0]) & 0x7F);
@@ -858,9 +858,9 @@ void player_return_to_spawn(u8 *arg0)
         *(u16 *)&gPlayer->mtx[3][2] = (((*(u16 *)&gPlayer->mtx[3][2]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][2]) & 0x7F);
       }
       ;
-      gPlayer->moveDir.x = -(*((f32 *) (s + 0x90)));
-      gPlayer->moveDir.y = -(*((f32 *) (s + 0x94)));
-      *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
+      gPlayer->moveDir.x = -s->mtx[2][0];
+      gPlayer->moveDir.y = -s->mtx[2][1];
+      *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (((u8 *)s) + 0x98)));
       ;
       ((void (*)(s32)) music_start_level)(gNextLevel);
       goto spawn;
@@ -870,9 +870,9 @@ void player_return_to_spawn(u8 *arg0)
     {
       {
         new_var = gCurLevel->objs;
-        e = (u8 *)((i * 0xD0) + (s32)new_var);
-        c = *((u8 **) (e + 0xC));
-        if (((c != 0) && (c[3] == 4)) && (c[2] & 1))
+        e = (LevelObj *)((u8 *)((i * 0xD0) + (s32)new_var));
+        c = e->props;
+        if (((c != 0) && (c->type == 4)) && (c->doorFlags & 1))
         {
           if (n == (*((s16 *) (arg0 + 0x1C))))
           {
@@ -898,13 +898,13 @@ void player_return_to_spawn(u8 *arg0)
             ;
             if (!same)
             {
-              u8 *l = gCurLevel;
-              *((f32 *) (l + 0x2F8)) = -(*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0x90)));
-              *((f32 *) (l + 0x2FC)) = -(*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0x94)));
-              *((f32 *) (l + 0x300)) = -(*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0x98)));
-              *((f32 *) (l + 0x2EC)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA0))) / 8.0f;
-              *((f32 *) (l + 0x2F0)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA4))) / 8.0f;
-              *((f32 *) (l + 0x2F4)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA8))) / 8.0f;
+              LevelState *l = gCurLevel;
+              l->startDir.x = -l->objs[i].mtx[2][0];
+              l->startDir.y = -l->objs[i].mtx[2][1];
+              l->startDir.z = -l->objs[i].mtx[2][2];
+              l->startPos.x = l->objs[i].mtx[3][0] / 8.0f;
+              l->startPos.y = l->objs[i].mtx[3][1] / 8.0f;
+              l->startPos.z = l->objs[i].mtx[3][2] / 8.0f;
             }
             s = &gCurLevel->objs[i];
             i = gCurLevel->objCount;
@@ -989,7 +989,7 @@ typedef struct { u8 a; u8 pad[11]; s32 c; } GtmSt;
 void game_thread_main(s32 arg) {
     s16 *msg;
     s16 t;
-    register void *p asm("$16");
+    register LevelState *p asm("$16");
     register s32 drew asm("$22");
     register u32 idle asm("$21");
     void *n;
@@ -997,7 +997,7 @@ void game_thread_main(s32 arg) {
     register s32 *nmi asm("$20");
     register u8 *ev asm("$23");
     register s32 one asm("$19");
-    register u8 *hud asm("$17");
+    register BossFight *hud asm("$17");
     register u8 *cam asm("$18");
     register s32 *cl;
     u8 *st2;
@@ -1025,10 +1025,10 @@ void game_thread_main(s32 arg) {
     gPlayer->altUnlocked = save_get(0xC, 0) != 0;
 restart:
     {
-        { register u8 *pl asm("$3"); pl = (u8 *)gPlayer; { register s32 pv asm("$2"); pv = pl[0x5CE]; asm("":"=r"(pv):"0"(pv)); pl[0x5B0] = pv; } }
+        { register Player *pl asm("$3"); pl = (Player *)((u8 *)gPlayer); { register s32 pv asm("$2"); pv = pl->altUnlocked; asm("":"=r"(pv):"0"(pv)); pl->altCharacter = pv; } }
         save_disable();
         rumble_motor_init();
-        one = 1; hud = (u8 *)&gHudState;
+        one = 1; hud = (BossFight *)((u8 *)&gHudState);
         memset(hud, 0, 0x1378);
         st = (u8 *)&gMenuActive; asm("":"=r"(st):"0"(st));
         gFrontendActive = one;
@@ -1056,8 +1056,8 @@ restart:
         q = (s32 *)((u8 *)&gLevelState + 0x4B4);
         asm("":"=r"(q):"0"(q));
         ev = (u8 *)&gDeathTimer;
-        { register s32 qv asm("$3"); register u8 *pl asm("$4"); qv = *q; pl = (u8 *)gPlayer; qv |= 0x4000; *q = qv; pl[0x32A] = one; }
-        p = (u8 *)q - 0x4B4;
+        { register s32 qv asm("$3"); register Player *pl asm("$4"); qv = *q; pl = (Player *)((u8 *)gPlayer); qv |= 0x4000; *q = qv; pl->demoState = one; }
+        p = (LevelState *)((u8 *)q - 0x4B4);
         view_update_matrices(gPlayer, p);
         game_draw(&D_800D9D20, &D_800E97B0, p, gPlayer, cam, hud);
         while (1) {
@@ -1114,9 +1114,9 @@ restart:
                     if (game_init(&gFrontendState, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
                             drew = 1;
                             game_check_restart();
-                            p = &gLevelState; view_update_matrices(gPlayer, p);
+                            p = (LevelState *)(&gLevelState); view_update_matrices(gPlayer, p);
                             frame_timer_mark(0xFF0000);
-                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gFrontendState; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
+                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register LevelState *a2 asm("$6"); register Player *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gFrontendState; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
                             frame_timer_mark(0xFF00);
                             if ((gHudHidden == 0 && gFrontendActive == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
                                  (gFreezeFrame == 0 || (gButtonsPressed & 0x100))) ||
@@ -1436,7 +1436,7 @@ void mtxf_rotate_y(f32 m[4][4], s32 unused, f64 s, f64 c) {
 typedef struct {
     f32 m[4][4];
 } MmM;
-f32 *mtxf_mul(f32 d[4][4], f32 a[4][4], f32 b[4][4]) {
+f32 *mtxf_mul(Player *d[4][4], f32 a[4][4], f32 b[4][4]) {
     MmM t;
 
     t.m[0][0] = a[0][0] * b[0][0] + a[0][1] * b[1][0] + a[0][2] * b[2][0] + a[0][3] * b[3][0];
