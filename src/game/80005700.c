@@ -2,6 +2,7 @@
 
 #include "m2c_macros.h"
 #include "particle.h"
+#include "levobj.h"
 M2C_UNK char_draw(void **, s32);                               /* extern */
 M2C_UNK obj_display_animating(void **, s32, u8);               /* extern */
 void mtxf_mul(void *, void *, void *);
@@ -158,7 +159,7 @@ void particles_draw(Gfx **gp)
   u8 lit;
   s32 i;
   u8 *p;
-  u8 *o;
+  LevelObj *o;
   u8 *t;
   s32 ltg, qg;
   lit = 0;
@@ -184,7 +185,7 @@ void particles_draw(Gfx **gp)
     {
       case PARTICLE_CHARACTER:
         o = (u8 *) P0[i].u.character.chr;
-        s[i].z = particle_view_depth(m, (*((f32 *) (o + 0x70))) * 8.0f, (*((f32 *) (o + 0x74))) * 8.0f, (*((f32 *) (o + 0x78))) * 8.0f);
+        s[i].z = particle_view_depth(m, (*((f32 *) (((u8 *)o) + 0x70))) * 8.0f, (*((f32 *) (((u8 *)o) + 0x74))) * 8.0f, (*((f32 *) (((u8 *)o) + 0x78))) * 8.0f);
         break;
 
       case PARTICLE_BILLBOARD:
@@ -197,12 +198,12 @@ void particles_draw(Gfx **gp)
 
       case PARTICLE_MODEL:
         o = (u8 *) P0[i].u.model.worldMtx;
-        s[i].z = particle_view_depth(m, *((f32 *) (o + 0x30)), *((f32 *) (o + 0x34)), *((f32 *) (o + 0x38)));
+        s[i].z = particle_view_depth(m, *((f32 *) (((u8 *)o) + 0x30)), *((f32 *) (((u8 *)o) + 0x34)), *((f32 *) (((u8 *)o) + 0x38)));
         break;
 
       case PARTICLE_OBJECT:
         o = (u8 *) P0[i].u.object.obj;
-        s[i].z = particle_view_depth(m, *((f32 *) (o + 0xA0)), *((f32 *) (o + 0xA4)), *((f32 *) (o + 0xA8)));
+        s[i].z = particle_view_depth(m, *((f32 *) (((u8 *)o) + 0xA0)), *((f32 *) (((u8 *)o) + 0xA4)), *((f32 *) (((u8 *)o) + 0xA8)));
         break;
 
     }

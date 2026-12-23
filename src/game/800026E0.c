@@ -782,20 +782,20 @@ void obj_clear_child_flag(LevelObj *obj) {
 void obj_set_tint(Character *o, u8 r, u8 g, u8 b) {
     f32 fr, fg, fb;
 
-    if (((u8 *)o)[0x150] == 0) {
+    if (o->flashFrame == 0) {
         fr = r * 0.4f;
         fg = g * 0.4f;
         fb = b * 0.4f;
-        *(u32 *)(((u8 *)o) + 0x144) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        o->flashColors[0] = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
         fr = r * 0.4f;
         fg = g * 0.4f;
         fb = b * 0.4f;
-        *(u32 *)(((u8 *)o) + 0x148) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        o->flashColors[1] = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
         fr = r * 0.6f;
         fg = g * 0.6f;
         fb = b * 0.6f;
-        *(u32 *)(((u8 *)o) + 0x14C) = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
-        ((u8 *)o)[0x150] = 1;
+        o->flashColors[2] = ((u8)(u32)fr << 24) | ((u8)(u32)fg << 16) | ((u8)(u32)fb << 8);
+        o->flashFrame = 1;
     }
 }
 

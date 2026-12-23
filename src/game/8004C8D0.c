@@ -1736,16 +1736,16 @@ typedef union {
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
-void player_ledge_grab(Player *p, Player *o) {
+void player_ledge_grab(Player *p, LevelObj *o) {
     Vec3f w;
     PlgF v[3];
     LevelState *lvl;
 
     p->airborne = 0;
-    if (gPlayerAnim11Len != 0 && !(p->flags & 2) && gHangReleaseTimer >= 10 && *(s16 *)(*(u8 **)&o->mtx[1][0] + 0xCA) == -1) {
-        v[0].f = (*(s16 *)((u8 *)o + 0xB0) + *(s16 *)((u8 *)o + 0xB6)) * 0.5f;
-        v[1].f = *(s16 *)((u8 *)o + 0xB2);
-        v[2].f = (*(s16 *)((u8 *)o + 0xB4) + *(s16 *)((u8 *)o + 0xBA)) * 0.5f;
+    if (gPlayerAnim11Len != 0 && !(p->flags & 2) && gHangReleaseTimer >= 10 && o->mover->curLink == -1) {
+        v[0].f = (o->worldMinX + o->worldMaxX) * 0.5f;
+        v[1].f = o->worldMinY;
+        v[2].f = (o->worldMinZ + o->worldMaxZ) * 0.5f;
         if (v[0].f != 0.0f) {
             PLG_DIV8(v[0]);
         }
@@ -1760,15 +1760,15 @@ void player_ledge_grab(Player *p, Player *o) {
         p->mtx[3][0] = v[0].f;
         p->mtx[3][1] = v[1].f;
         p->mtx[3][2] = v[2].f;
-        w.x = o->drawMtx[3][0];
-        w.y = o->drawMtx[3][1];
-        w.z = o->drawMtx[3][2];
-        levobj_find_ledge(lvl, *(void **)&o->mtx[1][0], -1);
+        w.x = o->mtx[0][0];
+        w.y = o->mtx[0][1];
+        w.z = o->mtx[0][2];
+        levobj_find_ledge(lvl, o->mover, -1);
         player_ledge_climb(p, &w);
     }
 }
 
-void player_ledge_hang(Player *p, Player *o) {
+void player_ledge_hang(Player *p, LevelObj *o) {
     Vec3f d;
     PlgF v[3];
     register f32 inv asm("$f6");
@@ -1778,9 +1778,9 @@ void player_ledge_hang(Player *p, Player *o) {
 
     p->airborne = 0;
     if (gPlayerAnim11Len != 0 && !(p->flags & 1) && gHangReleaseTimer >= 10) {
-        v[0].f = (*(s16 *)((u8 *)o + 0xB0) + *(s16 *)((u8 *)o + 0xB6)) * 0.5f;
-        v[1].f = *(s16 *)((u8 *)o + 0xB2);
-        v[2].f = (*(s16 *)((u8 *)o + 0xB4) + *(s16 *)((u8 *)o + 0xBA)) * 0.5f;
+        v[0].f = (o->worldMinX + o->worldMaxX) * 0.5f;
+        v[1].f = o->worldMinY;
+        v[2].f = (o->worldMinZ + o->worldMaxZ) * 0.5f;
         if (v[0].f != 0.0f) {
             PLG_DIV8(v[0]);
         }
@@ -1794,19 +1794,19 @@ void player_ledge_hang(Player *p, Player *o) {
         p->mtx[3][1] = v[1].f;
         { register f32 a_ asm("$f2") = p->mtx[3][0]; register f32 b_ asm("$f0") = v[0].f; d.x = dx = a_ - b_; }
         { register f32 a_ asm("$f2") = p->mtx[3][2]; register f32 b_ asm("$f0") = v[2].f; d.z = dz = a_ - b_; }
-        { register f32 one asm("$f0") = 1.0f; register f32 s asm("$f4") = o->mtx[2][0]; inv = one / s; }
-        if (o->drawMtx[3][1] != 0.0f) {
-            { register f32 u asm("$f0"); t = dx * *(f32 *)((u8 *)o + 0x90); u = *(f32 *)((u8 *)o + 0x98); u = dz * u; t += u; t *= inv; t = -t; }
-            p->mtx[3][0] += t * *(f32 *)((u8 *)o + 0x90) * inv;
-            p->mtx[3][2] += t * *(f32 *)((u8 *)o + 0x98) * inv;
+        { register f32 one asm("$f0") = 1.0f; register f32 s asm("$f4") = o->scale; inv = one / s; }
+        if (o->mtx[0][1] != 0.0f) {
+            { register f32 u asm("$f0"); t = dx * o->mtx[2][0]; u = o->mtx[2][2]; u = dz * u; t += u; t *= inv; t = -t; }
+            p->mtx[3][0] += t * o->mtx[2][0] * inv;
+            p->mtx[3][2] += t * o->mtx[2][2] * inv;
         } else {
-            { register f32 u asm("$f0"); t = dx * o->drawMtx[3][0]; u = o->drawMtx[3][2]; u = dz * u; t += u; t *= inv; t = -t; }
-            p->mtx[3][0] += t * o->drawMtx[3][0] * inv;
-            p->mtx[3][2] += t * o->drawMtx[3][2] * inv;
+            { register f32 u asm("$f0"); t = dx * o->mtx[0][0]; u = o->mtx[0][2]; u = dz * u; t += u; t *= inv; t = -t; }
+            p->mtx[3][0] += t * o->mtx[0][0] * inv;
+            p->mtx[3][2] += t * o->mtx[0][2] * inv;
         }
-        d.x = *(f32 *)((u8 *)o + 0x80) * inv;
-        d.y = *(f32 *)((u8 *)o + 0x84) * inv;
-        d.z = *(f32 *)((u8 *)o + 0x88) * inv;
+        d.x = o->mtx[1][0] * inv;
+        d.y = o->mtx[1][1] * inv;
+        d.z = o->mtx[1][2] * inv;
         player_hang_move(p, (void *)&d);
     }
 }

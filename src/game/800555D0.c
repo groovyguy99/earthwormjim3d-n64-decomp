@@ -2234,9 +2234,9 @@ void level_build_meshes(LevelState *lv, s32 id) {
     s32 k;
     s32 i;
     s32 n;
-    u8 *e;
-    u8 *d;
-    u8 *x;
+    LevelObj *e;
+    LevelObjProps *d;
+    LevelObjScript *x;
     u8 *r;
     u16 t;
     s32 ty;
@@ -2253,12 +2253,12 @@ void level_build_meshes(LevelState *lv, s32 id) {
     while (gLevelAssetTable[id].objects[i].model != 0xFFFF) {
         {
             e = &lv->objs[i];
-            *(u16 *)(e + 0xC8) = 7;
-            *(u16 *)(e + 0xCA) = i;
+            e->flags = 7;
+            e->index = i;
             if ((&gLevelAssetTable[id].objects[i])->flags & 0x10) {
                 b = gLevelAssetTable[id].propIds[nanim];
                 if (b == 0xFF) {
-                    *(u16 *)(e + 0xC8) = 0x207;
+                    e->flags = 0x207;
                 } else {
                     levobj_load_props(e, (s32)(gLevelAssetTable[id].props + b * 8));
                 }
@@ -2266,71 +2266,71 @@ void level_build_meshes(LevelState *lv, s32 id) {
             }
             obj_build_matrix(mtx, &gLevelAssetTable[id], i);
             *(LbmM40 *)(lv->objMtxs + i * 0x40) = *(LbmM40 *)mtx;
-            ((void (*)(void *, void *))guMtxL2F)(e + 0x70, *(void **)(e + 4) = lv->objMtxs + i * 0x40);
-            mtxf_orthogonalize(e + 0x70);
-            e[0xCC] = (&gLevelAssetTable[id].objects[i])->flags % 128;
+            ((void (*)(void *, void *))guMtxL2F)(e->mtx, e->drawMtx = lv->objMtxs + i * 0x40);
+            mtxf_orthogonalize(e->mtx);
+            e->flagsCC = (&gLevelAssetTable[id].objects[i])->flags % 128;
             if ((&gLevelAssetTable[id].objects[i])->flags & 4) {
-                *(void **)(e + 0x10) = mover_create((&gLevelAssetTable[id].objects[i]), (s32)(gLevelAssetTable[id].movers + ntex * 0x1C));
+                e->mover = mover_create((&gLevelAssetTable[id].objects[i]), (s32)(gLevelAssetTable[id].movers + ntex * 0x1C));
                 ntex++;
                 (*(s32 *)&lv->drawListCount)++;
             }
-            if (*(u8 **)(e + 0x10) != NULL) {
-                *(LbmM40 *)(*(u8 **)(e + 0x10) + 0x40) = *(LbmM40 *)(e + 0x70);
+            if (e->mover != NULL) {
+                *(LbmM40 *)e->mover->mtx40 = *(LbmM40 *)e->mtx;
             }
             tt = gLevelAssetTable[id].objects[i].model;
             if ((u32)(tt - 0x3017) < 2 || ((tt & 0xFFFF) == 0x3019 | (tt & 0xFFFF) == 0x3009)) {
-                *(u16 *)(e + 0xC8) &= 0xFFFE;
+                e->flags &= 0xFFFE;
             }
-            ((s8 *)e)[0xCE] = -1;
-            ((s8 *)e)[0xCF] = -1;
-            d = *(u8 **)(e + 0xC);
+            e->sfxScript = -1;
+            e->sfxVoice = -1;
+            d = e->props;
             if (d != NULL) {
-                ty = *(u16 *)(d + 8);
+                ty = *(u16 *)&d->kind;
                 if ((u32)(ty - 6) < 2 || (u32)(ty - 0xB) < 2 || ((s16)ty == 0x11 | (s16)ty == 8) || (s16)ty == 9) {
-                    *(u16 *)(e + 0xC8) &= 0xFFFA;
+                    e->flags &= 0xFFFA;
                 }
-                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0xD) {
-                    *(u16 *)(e + 0xC8) |= 0x800;
+                if (e->props->kind == 0xD) {
+                    e->flags |= 0x800;
                 }
-                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x15) {
-                    *(u16 *)(e + 0xC8) |= 0x2000;
+                if (e->props->kind == 0x15) {
+                    e->flags |= 0x2000;
                 }
-                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x17) {
-                    *(u16 *)(e + 0xC8) |= 0x8000;
+                if (e->props->kind == 0x17) {
+                    e->flags |= 0x8000;
                 }
-                if (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x13) {
-                    *(u16 *)(e + 0xC8) = 2;
+                if (e->props->kind == 0x13) {
+                    e->flags = 2;
                 }
-                if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 0xC000) {
-                    *(u16 *)(e + 0xC8) &= 0xFFF9;
+                if (e->props->flags & 0xC000) {
+                    e->flags &= 0xFFF9;
                 }
-                d = *(u8 **)(e + 0xC);
-                if (d[3] == 0 && *(s16 *)(d + 8) == 3) {
+                d = e->props;
+                if (d->type == 0 && d->kind == 3) {
                     *(s32 *)((u8 *)lv + 0x4B4) |= 0x8000;
                 }
-                if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 4) {
-                    *(u16 *)(e + 0xC8) &= 0xFFFB;
+                if (e->props->flags & 4) {
+                    e->flags &= 0xFFFB;
                 }
-                if (*(u16 *)(*(u8 **)(e + 0xC) + 4) & 0x80) {
-                    *(u16 *)(e + 0xC8) &= 0xFFFB;
+                if (e->props->flags & 0x80) {
+                    e->flags &= 0xFFFB;
                 }
-                if ((*(u8 **)(e + 0xC))[3] == 5) {
-                    *(u16 *)(e + 0xC8) &= 0xFFFA;
+                if (e->props->type == 5) {
+                    e->flags &= 0xFFFA;
                 }
-                if ((*(u8 **)(e + 0xC))[3] == 2) {
-                    *(u16 *)(e + 0xC8) |= 3;
-                    if (*(u8 **)(e + 0x1C) == NULL) {
-                        *(void **)(e + 0x1C) = heap_reserve(0x18);
+                if (e->props->type == 2) {
+                    e->flags |= 3;
+                    if (e->script == NULL) {
+                        e->script = heap_reserve(0x18);
                     }
-                    *(u16 *)(*(u8 **)(e + 0x1C) + 0) = 0xB;
-                    *(u16 *)(*(u8 **)(e + 0x1C) + 2) = *(u16 *)(*(u8 **)(e + 0xC) + 8);
-                    *(u16 *)(*(u8 **)(e + 0x1C) + 4) = *(u16 *)(*(u8 **)(e + 0xC) + 0xA);
-                    *(u16 *)(*(u8 **)(e + 0x1C) + 6) = *(u16 *)(*(u8 **)(e + 0xC) + 0xC);
-                    { u8 *y = *(u8 **)(e + 0x1C);
-                    *(s16 *)(y + 0x10) = -1;
-                    *(s16 *)(y + 0xE) = -1; }
-                    *(u16 *)(e + 0xC8) &= 0xFFFB;
-                    t = *(u16 *)(*(u8 **)(e + 0x1C) + 2);
+                    e->script->type = 0xB;
+                    e->script->pickup.kind = e->props->kind;
+                    e->script->pickup.amount = e->props->pushFar;
+                    e->script->pickup.respawnDelay = e->props->unkC;
+                    { u8 *y = e->script;
+                    ((ScriptCommon *)y)->switchId2 = -1;
+                    ((ScriptCommon *)y)->switchId = -1; }
+                    e->flags &= 0xFFFB;
+                    t = e->script->pickup.kind;
                     if ((t == 0x1A | t == 0x1E) || t == 0x25) {
                         lv->marblesTotal++;
                     } else if (t == 0x17) {
@@ -2339,64 +2339,64 @@ void level_build_meshes(LevelState *lv, s32 id) {
                         lv->itemsTotal++;
                     }
                 }
-                if ((*(u8 **)(e + 0xC))[3] == 4) {
+                if (e->props->type == 4) {
                     if ((&gLevelAssetTable[id].objects[i])->model != 0x3004) {
-                        *(u16 *)(e + 0xC8) &= 0xFFFA;
+                        e->flags &= 0xFFFA;
                     } else {
-                        *(u16 *)(e + 0xC8) &= 0xFFFB;
+                        e->flags &= 0xFFFB;
                     }
-                    if (gNextLevelEntry != -2 ? ((*(u8 **)(e + 0xC))[2] & 2) : (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x16)) {
-                        lv->startPos.x = *(f32 *)(e + 0xA0) / 8.0f;
-                        lv->startPos.y = *(f32 *)(e + 0xA4) / 8.0f;
-                        SCALAR(lv->startPos.z) = *(f32 *)(e + 0xA8) / 8.0f;
+                    if (gNextLevelEntry != -2 ? (e->props->doorFlags & 2) : (e->props->kind == 0x16)) {
+                        lv->startPos.x = e->mtx[3][0] / 8.0f;
+                        lv->startPos.y = e->mtx[3][1] / 8.0f;
+                        SCALAR(lv->startPos.z) = e->mtx[3][2] / 8.0f;
                         gSpawnPoint = e;
-                        lv->startDir.x = -*(f32 *)(e + 0x90);
-                        lv->startDir.y = -*(f32 *)(e + 0x94);
-                        lv->startDir.z = -*(f32 *)(e + 0x98);
+                        lv->startDir.x = -SCALAR(e->mtx[2][0]);
+                        lv->startDir.y = -e->mtx[2][1];
+                        lv->startDir.z = -e->mtx[2][2];
                     }
                 }
-                if ((*(u8 **)(e + 0xC))[3] == 6) {
-                    *(u16 *)(e + 0xC8) &= 0xFFF8;
+                if (e->props->type == 6) {
+                    e->flags &= 0xFFF8;
                     lv->pointLightCount++;
                 }
             }
-            if (!(*(u16 *)(e + 0xC8) & 0x200)) {
-                *(void **)(e + 8) =
+            if (!(e->flags & 0x200)) {
+                e->model =
                     *(void **)((u8 *)model_table_lookup((&gLevelAssetTable[id].objects[i])->model) + 0xC);
                 obj_update_bounds(e, id, i, lv->objMtxs + i * 0x40);
-                x = *(u8 **)(e + 0x1C);
+                x = e->script;
                 if (x != NULL) {
-                    t = *(u16 *)x;
+                    t = x->type;
                     if ((t == 0x32 | t == 0x38) || (t == 0x4A | t == 0x60) ||
-                        (t == 0xB && *(u16 *)(x + 2) == 0x1F) || (t == 0xB && *(u16 *)(x + 2) == 0xE)) {
-                        (*(u8 **)(e + 8))[0x2C] |= 1;
+                        (t == 0xB && x->pickup.kind == 0x1F) || (t == 0xB && x->pickup.kind == 0xE)) {
+                        ((u8 *)e->model)[0x2C] |= 1;
                     }
-                    if (*(u16 *)x == 0x41) {
-                        d = *(u8 **)(e + 0xC);
+                    if (x->type == 0x41) {
+                        d = e->props;
                         if (d != NULL) {
-                            if (*(u16 *)(x + 4) == 0) {
-                                *(u16 *)(d + 4) |= 0x3000;
-                            } else if (*(u16 *)(x + 4) == 2) {
-                                *(u16 *)(x + 4) = 0;
+                            if (x->common.b == 0) {
+                                d->flags |= 0x3000;
+                            } else if (x->common.b == 2) {
+                                x->common.b = 0;
                             }
                         }
                     }
-                    if (*(u16 *)x == 0x3F) {
-                        d = *(u8 **)(e + 0xC);
+                    if (x->type == 0x3F) {
+                        d = e->props;
                         if (d != NULL) {
-                            *(u16 *)(d + 4) |= 0x2000;
+                            d->flags |= 0x2000;
                         }
                     }
-                    if (*(u16 *)x == 0x32 && *(s16 *)(x + 0xE) != -1) {
+                    if (x->type == 0x32 && x->common.switchId != -1) {
                         lv->uddersTotal++;
                     }
                 }
-                if (e[0xCC] & 1) {
+                if (e->flagsCC & 1) {
                     nalloc += level_mesh_alloc((void *)e, (void *)gLevelAssetTable[id].meshes + nalloc * 8);
                 } else {
                     shadow_volume_build(e, (&gLevelAssetTable[id].objects[i])->model);
                 }
-                if (!(*(u16 *)(e + 0xC8) & 0x200)) {
+                if (!(e->flags & 0x200)) {
                     goto sw;
                 }
             }
@@ -2409,17 +2409,17 @@ void level_build_meshes(LevelState *lv, s32 id) {
                 lv->enemies[k].territoryMaxX = s->territoryMaxX;
                 lv->enemies[k].territoryMinZ = s->territoryMinZ;
                 lv->enemies[k].territoryMaxZ = s->territoryMaxZ;
-                *(LbmM40 *)&lv->enemies[k].mtx[0][0] = *(LbmM40 *)(e + 0x70);
+                *(LbmM40 *)&lv->enemies[k].mtx[0][0] = *(LbmM40 *)e->mtx;
                 LBM_FIX(&lv->enemies[k].mtx[3][0]);
                 LBM_FIX(&lv->enemies[k].mtx[3][1]);
                 LBM_FIX(&lv->enemies[k].mtx[3][2]);
                 lv->enemies[k].modelId = (&gLevelAssetTable[id].objects[i])->model;
-                *(f32 *)(e + 0x20) = 1.0f;
-                if (*(u8 **)(e + 0x10) != NULL) {
+                e->scale = 1.0f;
+                if (e->mover != NULL) {
                     lv->enemies[k].onMover = 1;
                     lv->enemies[k].levelObj = (LevelObj *)e;
-                    *(u8 **)(*(u8 **)(e + 0x10) + 0xA0) = (u8 *)&lv->enemies[k];
-                    *(u16 *)(e + 0xC8) &= 0xFFF8;
+                    e->mover->enemy = (u8 *)&lv->enemies[k];
+                    e->flags &= 0xFFF8;
                 }
                 if (lv->enemies[k].modelId == 0x1E & id != 0x14) {
                     lv->uddersTotal += 4;
@@ -2427,8 +2427,8 @@ void level_build_meshes(LevelState *lv, s32 id) {
                 k++;
             }
         sw:
-            if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0xB) {
-                switch (*(u16 *)(*(u8 **)(e + 0x1C) + 2)) {
+            if (e->script != NULL && e->script->type == 0xB) {
+                switch (e->script->pickup.kind) {
                 case 4:
                     t = 0x3028;
                     goto load;
@@ -2468,7 +2468,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
                     break;
                 }
             }
-            if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
+            if (e->script != NULL && e->script->type == 0x5A) {
                 lv->kind5ACount++;
             }
             i++;
@@ -2478,13 +2478,13 @@ void level_build_meshes(LevelState *lv, s32 id) {
     lv->kind5AObjs = heap_reserve(lv->kind5ACount * 4);
     for (i = 0; i < lv->objCount; i++) {
         e = &lv->objs[i];
-        if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
+        if (e->script != NULL && e->script->type == 0x5A) {
             ((u8 **)lv->kind5AObjs)[n++] = (LevelObj *)e;
         }
     }
-    e = (u8 *)gPlayer;
-    e += level_get_start_weapon() * 0x18;
-    model_load(*(u16 *)(e + 0x10E), 0, 0);
+    e = (LevelObj *)gPlayer;
+    e = (LevelObj *)((u8 *)e + level_get_start_weapon() * 0x18);
+    model_load(((Player *)e)->weapons[0].model, 0, 0);
 }
 
 typedef struct {

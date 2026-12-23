@@ -10,7 +10,8 @@ typedef struct {
     u16 unk4;
     u16 type;
     u8 owned;
-    u8 pad9[0xF];
+    u16 model;  /* model to load when starting with this weapon */
+    u8 padC[0xC];
 } PlayerWeapon;
 
 typedef struct {

@@ -72,7 +72,10 @@ typedef struct {
     /* 0x140 */ u8 prevFrame;
     /* 0x141 */ s8 sfxScript;
     /* 0x142 */ s8 sfxVoice;
-    u8 pad143[0x15];
+    u8 pad143[0x1];
+    /* 0x144 */ u32 flashColors[3];  /* colours of the three lights during a flash */
+    /* 0x150 */ u8 flashFrame;  /* 0 = no flash, else frames since it started */
+    u8 pad151[0x7];
 } Character;  /* size 0x158 */
 
 #endif

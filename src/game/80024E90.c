@@ -161,41 +161,41 @@ s32 char_draw(Gfx **gp, Character *o) {
         return 0;
     }
     char_anim_update_bones(o);
-    c = ((u8 *)o)[0x150];
+    c = o->flashFrame;
     fl = 0;
     if (c != 0) switch (c) {
     case 1:
-        GW(0xBC00000A, *(s32 *)((u8 *)o + 0x144));
-        GW(0xBC00040A, *(s32 *)((u8 *)o + 0x144));
-        GW(0xBC00200A, *(s32 *)((u8 *)o + 0x148));
-        GW(0xBC00240A, *(s32 *)((u8 *)o + 0x148));
-        GW(0xBC00400A, *(s32 *)((u8 *)o + 0x14C));
-        GW(0xBC00440A, *(s32 *)((u8 *)o + 0x14C));
+        GW(0xBC00000A, o->flashColors[0]);
+        GW(0xBC00040A, o->flashColors[0]);
+        GW(0xBC00200A, o->flashColors[1]);
+        GW(0xBC00240A, o->flashColors[1]);
+        GW(0xBC00400A, o->flashColors[2]);
+        GW(0xBC00440A, o->flashColors[2]);
         fl = 1;
         if (gCurLevel->animFrameStep != 0) {
-            ((u8 *)o)[0x150]++;
+            o->flashFrame++;
         }
         break;
     case 2:
-        GW(0xBC00000A, *(s32 *)((u8 *)o + 0x144));
-        GW(0xBC00040A, *(s32 *)((u8 *)o + 0x144));
-        GW(0xBC00200A, *(s32 *)((u8 *)o + 0x148));
-        GW(0xBC00240A, *(s32 *)((u8 *)o + 0x148));
-        GW(0xBC00400A, *(s32 *)((u8 *)o + 0x14C));
-        GW(0xBC00440A, *(s32 *)((u8 *)o + 0x14C));
+        GW(0xBC00000A, o->flashColors[0]);
+        GW(0xBC00040A, o->flashColors[0]);
+        GW(0xBC00200A, o->flashColors[1]);
+        GW(0xBC00240A, o->flashColors[1]);
+        GW(0xBC00400A, o->flashColors[2]);
+        GW(0xBC00440A, o->flashColors[2]);
         fl = 1;
         if (gCurLevel->animFrameStep != 0) {
-            ((u8 *)o)[0x150]++;
+            o->flashFrame++;
         }
         break;
     case 3:
         if (gCurLevel->animFrameStep != 0) {
-            ((u8 *)o)[0x150] = c + 1;
+            o->flashFrame = c + 1;
         }
         break;
     case 4:
         if (gCurLevel->animFrameStep != 0) {
-            ((u8 *)o)[0x150] = 0;
+            o->flashFrame = 0;
         }
         break;
     }
