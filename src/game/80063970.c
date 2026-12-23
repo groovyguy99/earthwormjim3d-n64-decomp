@@ -18,11 +18,11 @@ M2C_UNK cutscene_camera_update(void *, M2C_UNK *);                        /* ext
 s32 timer_is_active();                                                    /* extern */
 M2C_UNK timer_start(s32, s16, s16);                                       /* extern */
 M2C_UNK timer_start_countdown();                                          /* extern */
-M2C_UNK dialog_request_close();                                           /* extern */
+M2C_UNK dialog_show_icon();                                           /* extern */
 M2C_UNK dialog_show(s32, u32, void *, s16, s32);                          /* extern */
 M2C_UNK dialog_show_text(s8 *, M2C_UNK, void *, s16, s32);                /* extern */
 M2C_UNK dialog_show_timed(s32, u8, void *, s16, s32);                     /* extern */
-s32 dialog_show_choice(s32, u32, void *, s16, s32);                       /* extern */
+s32 dialog_show_prompt(s32, u32, void *, s16, s32);                       /* extern */
 s32 dialog_is_open(u8, void *, M2C_UNK *, M2C_UNK *);                     /* extern */
 s8 *dialog_load_text(s32);                                                /* extern */
 f32 collision_get_floor(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
@@ -2949,7 +2949,7 @@ void levobj_3D_npc_talk(LevelObj *o, s32 touching, s32 a2, Player *pl) {
             dialog_show((u16)(n - 1), hi, &((L3dD *)o->script)->st, ((L3dD *)o->script)->t2, -1);
         } else if (((L3dD *)o->script)->type == 0x3D && lo != 1) {
         } else {
-            if ((u8)dialog_show_choice((u16)(n - 1), hi, &((L3dD *)o->script)->st, ((L3dD *)o->script)->t2, ((L3dD *)o->script)->trig) && ((L3dD *)o->script)->flag == 0) {
+            if ((u8)dialog_show_prompt((u16)(n - 1), hi, &((L3dD *)o->script)->st, ((L3dD *)o->script)->t2, ((L3dD *)o->script)->trig) && ((L3dD *)o->script)->flag == 0) {
                 ((L3dD *)o->script)->flag = 1;
             }
         }
@@ -3613,7 +3613,7 @@ void levobj_4B_npc_question(LevelObj *o, s32 touching, s32 a2, Player *pl) {
             if (((L4bD *)o->script)->type == 0x3D && ((L4bD *)o->script)->c == 0) {
                 dialog_show((u16)(n - 1), (u8)((L4bD *)o->script)->c, &((L4bD *)o->script)->c, ((L4bD *)o->script)->t2, -1);
             } else {
-                dialog_show_choice((u16)(n - 1), *((u8 *)&((L4bD *)o->script)->c + 1), &((L4bD *)o->script)->c, ((L4bD *)o->script)->t2, -1);
+                dialog_show_prompt((u16)(n - 1), *((u8 *)&((L4bD *)o->script)->c + 1), &((L4bD *)o->script)->c, ((L4bD *)o->script)->t2, -1);
             }
         }
         if ((((L4bD *)o->script)->t2 >= 0 && gCurLevel->triggers.switches[((L4bD *)o->script)->t2].on == 1) || ((u8 (*)(void))dialog_is_open)() != 0 || ++((L4bD *)o->script)->idx == 18) {
@@ -4302,7 +4302,7 @@ void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
                 if (tr >= 0) {
                     trigger_fire(&gCurLevel->triggers, tr, 1, gCurLevel);
                 }
-                dialog_request_close();
+                dialog_show_icon();
                 *(u16 *)(o->script + 0xA) = 2;
                 v.x = -gCameraNegX / 8.0f - p.x;
                 v.y = -gCameraNegY / 8.0f - p.y + 7.0f;
@@ -4329,7 +4329,7 @@ void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
             if (tr >= 0) {
                 trigger_fire(&gCurLevel->triggers, tr, 1, gCurLevel);
             }
-            dialog_request_close();
+            dialog_show_icon();
         }
         break;
     case 2:
@@ -5231,7 +5231,7 @@ void trigact_10_set_hud_flag(void) {
 
 void trigact_11_dialog(LevelObj *arg0) {
     dialog_show(((s32)*(f32 *)&arg0->model - 1) & 0xFFFF, 0U, NULL, -1, -1);
-    dialog_request_close();
+    dialog_show_icon();
 }
 
 void trigact_12_load_text(LevelObj *arg0) {

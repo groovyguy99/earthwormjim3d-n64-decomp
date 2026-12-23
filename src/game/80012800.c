@@ -1206,149 +1206,95 @@ void obj_model_setup(GfxW **gp, Character *o, u16 id, u16 id2, f32 sc, u8 shade)
     *gp = g;
 }
 
-void enemy_ai_dispatch(Character *arg0) {
-    f32 **temp_a0;
-    f32 **temp_a0_10;
-    f32 **temp_a0_11;
-    f32 **temp_a0_12;
-    f32 **temp_a0_13;
-    f32 **temp_a0_14;
-    f32 **temp_a0_15;
-    f32 **temp_a0_16;
-    f32 **temp_a0_17;
-    f32 **temp_a0_18;
-    f32 **temp_a0_19;
-    f32 **temp_a0_20;
-    f32 **temp_a0_21;
-    f32 **temp_a0_22;
-    f32 **temp_a0_23;
-    f32 **temp_a0_24;
-    f32 **temp_a0_25;
-    f32 **temp_a0_26;
-    f32 **temp_a0_27;
-    f32 **temp_a0_28;
-    f32 **temp_a0_29;
-    f32 **temp_a0_2;
-    f32 **temp_a0_30;
-    f32 **temp_a0_31;
-    f32 **temp_a0_3;
-    f32 **temp_a0_4;
-    f32 **temp_a0_5;
-    f32 **temp_a0_6;
-    f32 **temp_a0_7;
-    f32 **temp_a0_8;
-    f32 **temp_a0_9;
-    f32 **temp_a1;
-    f32 **temp_a1_2;
-    u16 temp_v0;
+void enemy_ai_dispatch(Character *chr) {
+    Enemy *e;
+    Enemy *e2;
+    u8 *d;
+    u16 charType;
 
-    temp_a1 = M2C_FIELD(arg0, f32 ***, 0x130);
-    if ((M2C_FIELD(temp_a1, u16 *, 0xAA) == 0xB) && (M2C_FIELD(temp_a1, s32 *, 0x90) != 0)) {
-        M2C_FIELD(temp_a1, s8 *, 0x8C) = 1;
+    e = chr->enemy;
+    if ((e->state == 0xB) && (e->levelObj != NULL)) {
+        e->onMover = 1;
     }
-    temp_v0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), u16 *, 0x110E);
-    switch (temp_v0) {
+    charType = chr->animSet->charType;
+    switch (charType) {
         case 0x5F:
-            temp_a0 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_00(temp_a0, M2C_FIELD(temp_a0, f32 ***, 0xB8));
+            enemy_ai_00(chr->enemy, chr->enemy->params);
             return;
         case 0x60:
         case 0x61:
         case 0x62:
         case 0x63:
         case 0x66:
-            temp_a0_2 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_01(temp_a0_2, M2C_FIELD(temp_a0_2, f32 ***, 0xB8));
+            enemy_ai_01(chr->enemy, chr->enemy->params);
             return;
         case 0x4D:
-            temp_a0_3 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_02(temp_a0_3, M2C_FIELD(temp_a0_3, f32 ***, 0xB8));
+            enemy_ai_02(chr->enemy, chr->enemy->params);
             return;
         case 0x4C:
-            temp_a0_4 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_03(temp_a0_4, M2C_FIELD(temp_a0_4, f32 ***, 0xB8));
+            enemy_ai_03(chr->enemy, chr->enemy->params);
             return;
         case 0x43:
-            temp_a0_5 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_04(temp_a0_5, M2C_FIELD(temp_a0_5, f32 ***, 0xB8));
+            enemy_ai_04(chr->enemy, chr->enemy->params);
             return;
         case 0x4E:
-            temp_a0_6 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_05(temp_a0_6, M2C_FIELD(temp_a0_6, f32 ***, 0xB8));
+            enemy_ai_05(chr->enemy, chr->enemy->params);
             return;
         case 0x47:
-            temp_a0_7 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_06(temp_a0_7, M2C_FIELD(temp_a0_7, f32 ***, 0xB8));
+            enemy_ai_06(chr->enemy, chr->enemy->params);
             return;
         case 0x31:
-            temp_a0_8 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_07(temp_a0_8, M2C_FIELD(temp_a0_8, f32 ***, 0xB8));
+            enemy_ai_07(chr->enemy, chr->enemy->params);
             return;
         case 0x4F:
-            temp_a0_9 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_08(temp_a0_9, M2C_FIELD(temp_a0_9, f32 ***, 0xB8));
+            enemy_ai_08(chr->enemy, chr->enemy->params);
             return;
         case 0x49:
-            temp_a0_10 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_09(temp_a0_10, M2C_FIELD(temp_a0_10, f32 ***, 0xB8));
+            enemy_ai_09(chr->enemy, chr->enemy->params);
             return;
         case 0x5:
-            temp_a0_11 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_10(temp_a0_11, M2C_FIELD(temp_a0_11, f32 ***, 0xB8));
+            enemy_ai_10(chr->enemy, chr->enemy->params);
             return;
         case 0x19:
-            temp_a0_12 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_11(temp_a0_12, M2C_FIELD(temp_a0_12, f32 ***, 0xB8));
+            enemy_ai_11(chr->enemy, chr->enemy->params);
             return;
         case 0x18:
-            temp_a0_13 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_12(temp_a0_13, M2C_FIELD(temp_a0_13, f32 ***, 0xB8));
+            enemy_ai_12(chr->enemy, chr->enemy->params);
             return;
         case 0x3:
-            temp_a0_14 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_13(temp_a0_14, M2C_FIELD(temp_a0_14, f32 ***, 0xB8));
+            enemy_ai_13(chr->enemy, chr->enemy->params);
             return;
         case 0x6:
-            temp_a0_15 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_14(temp_a0_15, M2C_FIELD(temp_a0_15, f32 ***, 0xB8));
+            enemy_ai_14(chr->enemy, chr->enemy->params);
             return;
         case 0x5C:
-            temp_a0_16 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_15(temp_a0_16, M2C_FIELD(temp_a0_16, f32 ***, 0xB8));
+            enemy_ai_15(chr->enemy, chr->enemy->params);
             return;
         case 0x7:
-            temp_a0_17 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_16(temp_a0_17, M2C_FIELD(temp_a0_17, f32 ***, 0xB8));
+            enemy_ai_16(chr->enemy, chr->enemy->params);
             return;
         case 0x50:
         case 0x52:
-            temp_a0_18 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_17(temp_a0_18, M2C_FIELD(temp_a0_18, f32 ***, 0xB8));
+            enemy_ai_17(chr->enemy, chr->enemy->params);
             return;
         case 0x51:
-            temp_a0_19 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_18(temp_a0_19, M2C_FIELD(temp_a0_19, f32 ***, 0xB8));
+            enemy_ai_18(chr->enemy, chr->enemy->params);
             return;
         case 0x14:
         case 0x6A:
-            temp_a0_20 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_19(temp_a0_20, M2C_FIELD(temp_a0_20, f32 ***, 0xB8));
+            enemy_ai_19(chr->enemy, chr->enemy->params);
             return;
         case 0x1F:
-            temp_a0_21 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_20(temp_a0_21, M2C_FIELD(temp_a0_21, f32 ***, 0xB8));
+            enemy_ai_20(chr->enemy, chr->enemy->params);
             return;
         case 0x53:
-            temp_a0_22 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_21(temp_a0_22, M2C_FIELD(temp_a0_22, f32 ***, 0xB8));
+            enemy_ai_21(chr->enemy, chr->enemy->params);
             return;
         case 0x1B:
-            temp_a0_23 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_22(temp_a0_23, M2C_FIELD(temp_a0_23, f32 ***, 0xB8));
+            enemy_ai_22(chr->enemy, chr->enemy->params);
             return;
         case 0x1A:
-            temp_a0_24 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_23(temp_a0_24, M2C_FIELD(temp_a0_24, f32 ***, 0xB8));
+            enemy_ai_23(chr->enemy, chr->enemy->params);
             return;
         case 0x54:
         case 0x56:
@@ -1358,46 +1304,40 @@ void enemy_ai_dispatch(Character *arg0) {
         case 0x64:
         case 0x65:
         case 0x69:
-            temp_a0_25 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_24(temp_a0_25, M2C_FIELD(temp_a0_25, f32 ***, 0xB8));
+            enemy_ai_24(chr->enemy, chr->enemy->params);
             return;
         case 0x55:
-            temp_a0_26 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_25(temp_a0_26, M2C_FIELD(temp_a0_26, f32 ***, 0xB8));
+            enemy_ai_25(chr->enemy, chr->enemy->params);
             return;
         case 0x59:
-            temp_a0_27 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_26(temp_a0_27, M2C_FIELD(temp_a0_27, f32 ***, 0xB8));
+            enemy_ai_26(chr->enemy, chr->enemy->params);
             return;
         case 0x5A:
-            temp_a0_28 = M2C_FIELD(arg0, f32 ***, 0x130);
-            temp_a1_2 = M2C_FIELD(temp_a0_28, f32 ***, 0xB8);
-            if (M2C_FIELD(temp_a1_2, u8 *, 0x11) == 2) {
-                enemy_ai_27(temp_a0_28, temp_a1_2);
+            e2 = chr->enemy;
+            d = e2->params;
+            if (d[0x11] == 2) {
+                enemy_ai_27(e2, d);
                 return;
             }
-            enemy_ai_28(temp_a0_28, temp_a1_2);
+            enemy_ai_28(e2, d);
             return;
         case 0x5B:
-            temp_a0_29 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_29(temp_a0_29, M2C_FIELD(temp_a0_29, f32 ***, 0xB8));
+            enemy_ai_29(chr->enemy, chr->enemy->params);
             return;
         case 0x27:
-            temp_a0_30 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_30(temp_a0_30, M2C_FIELD(temp_a0_30, f32 ***, 0xB8));
+            enemy_ai_30(chr->enemy, chr->enemy->params);
             return;
         case 0x5D:
-            temp_a0_31 = M2C_FIELD(arg0, f32 ***, 0x130);
-            enemy_ai_31(temp_a0_31, M2C_FIELD(temp_a0_31, f32 ***, 0xB8));
+            enemy_ai_31(chr->enemy, chr->enemy->params);
             return;
         case 0x67:
-            enemy_ai_32(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
+            enemy_ai_32(chr->enemy, e);
             return;
         case 0x68:
-            enemy_attach_to_bone(M2C_FIELD(arg0, f32 ***, 0x130), temp_a1);
+            enemy_attach_to_bone(chr->enemy, e);
             return;
         default:
-            debug_printf("UNKNOWN CHARACTER", temp_a1);
+            debug_printf("UNKNOWN CHARACTER", e);
             return;
     }
 }

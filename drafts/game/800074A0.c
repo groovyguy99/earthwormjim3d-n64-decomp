@@ -14,7 +14,7 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK strcpy(M2C_UNK *, s32);              /* extern */
 s32 dialog_handle_input(M2C_UNK *arg0);                   /* static */
 void dialog_layout_line(s32 arg0, void *, void *);       /* static */
-s32 dialog_can_advance();                                /* static */
+s32 dialog_accept_prompt();                                /* static */
 s32 dialog_advance_page();                                /* static */
 M2C_UNK *dialog_load_text(s32 arg0, void *, s8);       /* static */
 M2C_UNK *dialog_set_text(s32 arg0, void *, s8);       /* static */
@@ -50,7 +50,7 @@ void hint_play_sfx(void) {
     }
 }
 
-void dialog_request_close(void) {
+void dialog_show_icon(void) {
     M2C_FIELD(D_800A6820, s8 *, 0x908) = 1;
 }
 
@@ -164,7 +164,7 @@ void dialog_show_timed(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-s32 dialog_show_choice(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 dialog_show_prompt(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s8 temp_v1;
     s8 var_a2;
@@ -209,7 +209,7 @@ s32 dialog_show_choice(s16 arg0, s8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return 1;
 }
 
-s32 dialog_is_choice(void) {
+s32 dialog_is_prompt(void) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -233,7 +233,7 @@ s32 dialog_handle_input(M2C_UNK *arg0) {
                 D_800A6824 = M2C_FIELD(D_800AF154, u32 *, 0x250);
                 var_v0 = 0;
                 if (M2C_FIELD(arg0, s32 *, 0x14) & 0x8000) {
-                    dialog_can_advance();
+                    dialog_accept_prompt();
                     var_v0 = 1;
                     if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
                         M2C_FIELD(D_800AF148, f32 *, 0x2C0) = 0.0f;
@@ -486,18 +486,18 @@ s32 dialog_is_open(void) {
     return var_v1;
 }
 
-u8 dialog_get_result(void) {
+u8 dialog_can_cancel(void) {
     return M2C_FIELD(D_800A6820, u8 *, 7);
 }
 
-void dialog_close_if_done(void) {
+void dialog_close_prompt(void) {
     if (M2C_FIELD(D_800A6820, u8 *, 0xA) == 1) {
         M2C_FIELD(D_800A6820, s8 *, 6) = 0;
         M2C_FIELD(D_800A6820, u8 *, 0xA) = 0U;
     }
 }
 
-s32 dialog_can_advance(void) {
+s32 dialog_accept_prompt(void) {
     s32 temp_a1;
     s32 var_v0;
 

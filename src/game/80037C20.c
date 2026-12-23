@@ -1571,7 +1571,7 @@ void camera_update();
 void camera_update_mtx();
 void camera_update_orbit();
 void cont_check_demo_exit();
-void dialog_close_if_done();
+void dialog_close_prompt();
 void dialog_is_open();
 void enemy_ai_dispatch();
 void enemy_update_death();
@@ -1749,7 +1749,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
         }
     }
     ((void (*)(s32))frame_timer_mark)(0x0200FF00);
-    ((void (*)(void))dialog_close_if_done)();
+    ((void (*)(void))dialog_close_prompt)();
     gTimedJetTouching = 0;
     for (i = 0; i < ((GuLv *)lv)->ntrig; i++) {
         u8 *t;

@@ -2,7 +2,7 @@
 
 s32 obj_dir_to_obj(void *, void *, f32 *);           /* extern */
 M2C_UNK timer_draw(void **, M2C_UNK, s16);       /* extern */
-s32 dialog_is_choice(f32 *);                           /* extern */
+s32 dialog_is_prompt(f32 *);                           /* extern */
 s32 dialog_is_open();                                /* extern */
 M2C_UNK dialog_draw(void **);                     /* extern */
 void *asset_load_temp(u16, void *, s32, s32);         /* extern */
@@ -4062,7 +4062,7 @@ block_17:
                 D_800E9720 |= 1;
                 D_800E9730 |= 1;
             }
-            if ((dialog_is_choice(D_800AF148) & 0xFF) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == temp_s0)) {
+            if ((dialog_is_prompt(D_800AF148) & 0xFF) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == temp_s0)) {
                 D_800E970C = 0;
                 D_800E971C = 0;
                 D_800E9710 |= 1;

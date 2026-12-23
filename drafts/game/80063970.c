@@ -4,11 +4,11 @@ M2C_UNK cutscene_camera_update(void *, M2C_UNK *);           /* extern */
 s32 timer_is_active();                                /* extern */
 M2C_UNK timer_start(s32, s16, s16);               /* extern */
 M2C_UNK timer_start_countdown();                            /* extern */
-M2C_UNK dialog_request_close();                            /* extern */
+M2C_UNK dialog_show_icon();                            /* extern */
 M2C_UNK dialog_show(s32, u32, void *, s16, s32);  /* extern */
 M2C_UNK dialog_show_text(s8 *, M2C_UNK, void *, s16, s32); /* extern */
 M2C_UNK dialog_show_timed(s32, u8, void *, s16, s32);   /* extern */
-s32 dialog_show_choice(s32, u32, void *, s16, s32);      /* extern */
+s32 dialog_show_prompt(s32, u32, void *, s16, s32);      /* extern */
 s32 dialog_is_open(u8, void *, M2C_UNK *, M2C_UNK *); /* extern */
 s8 *dialog_load_text(s32);                             /* extern */
 f32 collision_get_floor(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
@@ -3794,7 +3794,7 @@ block_22:
                     dialog_show((var_a0 - 1) & 0xFFFF, var_s2, temp_a2 + 8, M2C_FIELD(temp_a2, s16 *, 0x10), -1);
                 } else {
                     temp_a2_2 = M2C_FIELD(arg0, void **, 0x1C);
-                    if (!((M2C_FIELD(temp_a2_2, u16 *, 0) == 0x3D) & ((var_s1 & 0xFF) != 1)) && (dialog_show_choice((var_a0 - 1) & 0xFFFF, var_s2, temp_a2_2 + 8, M2C_FIELD(temp_a2_2, s16 *, 0x10), (s32) M2C_FIELD(temp_a2_2, s16 *, 0xE)) & 0xFF)) {
+                    if (!((M2C_FIELD(temp_a2_2, u16 *, 0) == 0x3D) & ((var_s1 & 0xFF) != 1)) && (dialog_show_prompt((var_a0 - 1) & 0xFFFF, var_s2, temp_a2_2 + 8, M2C_FIELD(temp_a2_2, s16 *, 0x10), (s32) M2C_FIELD(temp_a2_2, s16 *, 0xE)) & 0xFF)) {
                         temp_v1_3 = M2C_FIELD(arg0, void **, 0x1C);
                         if (M2C_FIELD(temp_v1_3, u16 *, 0xA) == 0) {
                             M2C_FIELD(temp_v1_3, u16 *, 0xA) = 1U;
@@ -4657,7 +4657,7 @@ void levobj_4B_npc_question(void *arg0, void *arg3) {
             if ((M2C_FIELD(temp_a2, u16 *, 0) == 0x3D) && (temp_a1_3 = M2C_FIELD(temp_a2, u16 *, 0xC), (temp_a1_3 == 0))) {
                 dialog_show(temp_a0_2 & 0xFFFF, temp_a1_3 & 0xFF, temp_a2 + 0xC, M2C_FIELD(temp_a2, s16 *, 0x10), -1);
             } else {
-                dialog_show_choice(temp_a0_2 & 0xFFFF, (u32) M2C_FIELD(temp_a2, u8 *, 0xD), temp_a2 + 0xC, M2C_FIELD(temp_a2, s16 *, 0x10), -1);
+                dialog_show_prompt(temp_a0_2 & 0xFFFF, (u32) M2C_FIELD(temp_a2, u8 *, 0xD), temp_a2 + 0xC, M2C_FIELD(temp_a2, s16 *, 0x10), -1);
             }
         }
         temp_a0_3 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
@@ -5621,7 +5621,7 @@ void levobj_5A_npc_walker(void *arg0, s32 arg1, void *arg3) {
                     if (temp_a1 >= 0) {
                         trigger_fire(D_800AF154 + 0x174, temp_a1, 1, D_800AF154);
                     }
-                    dialog_request_close();
+                    dialog_show_icon();
                     M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 2U;
                     temp_ft1_2 = (-D_800E9C00 / 8.0f) - sp30;
                     temp_ft0_3 = (-D_800E9C08 / 8.0f) - sp38;
@@ -5657,7 +5657,7 @@ void levobj_5A_npc_walker(void *arg0, s32 arg1, void *arg3) {
                     if (temp_a1_2 >= 0) {
                         trigger_fire(D_800AF154 + 0x174, temp_a1_2, 1, D_800AF154);
                     }
-                    dialog_request_close();
+                    dialog_show_icon();
                     return;
                 }
                 return;
@@ -6875,7 +6875,7 @@ void trigact_10_set_hud_flag(void) {
 
 void trigact_11_dialog(void *arg0) {
     dialog_show(((s32) M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF, 0U, NULL, -1, -1);
-    dialog_request_close();
+    dialog_show_icon();
 }
 
 void trigact_12_load_text(void *arg0) {

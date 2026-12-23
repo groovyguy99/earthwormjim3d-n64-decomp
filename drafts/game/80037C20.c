@@ -1312,7 +1312,7 @@ void obj_draw_animated(void **arg0, void *arg1, s8 *arg3) {
 s32 screen_wipe_get_state();                                /* extern */
 M2C_UNK timer_update();                            /* extern */
 s32 dialog_is_open();                                /* extern */
-M2C_UNK dialog_close_if_done();                            /* extern */
+M2C_UNK dialog_close_prompt();                            /* extern */
 M2C_UNK camera_update_orbit(s32 *, M2C_UNK, s32, s32, f32); /* extern */
 M2C_UNK camera_compute_lookat(s32 *, M2C_UNK *, M2C_UNK *); /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK, s32, s32, f32, f32, f32); /* extern */
@@ -1538,7 +1538,7 @@ block_52:
         }
         frame_timer_mark(0x0200FF00);
         var_s0 = 0;
-        dialog_close_if_done();
+        dialog_close_prompt();
         gTimedJetTouching = 0;
         if ((s32) M2C_FIELD(arg1, u16 *, 0x4B4) > 0) {
             var_s1_2 = arg1;

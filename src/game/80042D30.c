@@ -24,7 +24,7 @@ typedef struct {
 } HudLerpS;
 s32 obj_dir_to_obj(void *, void *, f32 *);    /* extern */
 M2C_UNK timer_draw(void **, M2C_UNK, s16);    /* extern */
-s32 dialog_is_choice(f32 *);                  /* extern */
+s32 dialog_is_prompt(f32 *);                  /* extern */
 s32 dialog_is_open();                         /* extern */
 M2C_UNK dialog_draw(void **);                 /* extern */
 void *asset_load_temp(u16, void *, s32, s32); /* extern */
@@ -2041,7 +2041,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
             HFL(3) |= 1;
             HFL(4) |= 1;
         }
-        if ((((s32 (*)(void))dialog_is_choice)() & 0xFF) && gPlayer->demoState == r) {
+        if ((((s32 (*)(void))dialog_is_prompt)() & 0xFF) && gPlayer->demoState == r) {
             HEL(2) = 0;
             HEL(3) = 0;
             HFL(2) |= 1;
