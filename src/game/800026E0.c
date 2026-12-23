@@ -666,7 +666,7 @@ typedef struct {
     u8 on;
     s16 x, y, z;
 } AchB;
-u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
+u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
     f32 v[4];
     f32 d[4];
     AchV z;
@@ -677,16 +677,16 @@ u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
     Player *pl;
     AchB *b;
     if (gPlayer->inputBlocked == 0) {
-        u8 *s = (new_var = *((u8 **)(o + 0xD8))) + ((*((u16 *)(o + 0x13A))) * 0x124);
-        b = ((AchB *)(*((u8 **)(s + 0x120)))) + (*((u16 *)(o + 0x13C)));
+        u8 *s = (new_var = o->animSet) + (o->anim * 0x124);
+        b = ((AchB *)(*((u8 **)(s + 0x120)))) + o->frame;
         if (b->on != 0) {
             v[0] = b->x / 10.0f;
             v[1] = b->y / 10.0f;
             v[2] = b->z / 10.0f;
-            off[0] = v[0] * (*((f32 *)(o + 0x40)));
-            off[2] = v[0] * (*((f32 *)(o + 0x48)));
+            off[0] = v[0] * o->mtx[0][0];
+            off[2] = v[0] * o->mtx[0][2];
             z.x = (z.y = (z.z = 0.0f));
-            ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o + 0x40, v);
+            ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o->mtx, v);
             pl = gPlayer;
             d[0] = pl->mtx[3][0] - v[0];
             d[1] = (pl->mtx[3][1] + yoff) - v[1];
@@ -701,7 +701,7 @@ u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
             d[2] += off[2];
             ((void (*)(f32 *))vec3_normalize)(d);
             ((void (*)(s32, s16, f32 *, f32 *, s32, AchV, s32))projectile_fire)(
-                -2, *((s16 *)((*((u8 **)(o + 0x130))) + 0xBC)), v, d, type, z, 0xFFFF);
+                -2, *((s16 *)((u8 *)o->enemy + 0xBC)), v, d, type, z, 0xFFFF);
             return 1;
         }
         return 0;

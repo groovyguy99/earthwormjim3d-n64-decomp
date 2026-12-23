@@ -2547,26 +2547,26 @@ void level_build_meshes(LevelState *lv, s32 id) {
             }
             {
                 LbmB8 *s;
-                *(void **)((lv->enemies + k * 0xC0) + 0xB8) = heap_reserve(0x40);
+                lv->enemies[k].params = heap_reserve(0x40);
                 s = &lbm_lvl[id].t60[nb8++];
-                **(LbmH40 **)((lv->enemies + k * 0xC0) + 0xB8) = s->m;
-                *(u16 *)((lv->enemies + k * 0xC0) + 0x46) = s->a;
-                *(u16 *)((lv->enemies + k * 0xC0) + 0x4A) = s->b;
-                *(u16 *)((lv->enemies + k * 0xC0) + 0x48) = s->c;
-                *(u16 *)((lv->enemies + k * 0xC0) + 0x4C) = s->d;
-                *(LbmM40 *)((lv->enemies + k * 0xC0) + 4) = *(LbmM40 *)(e + 0x70);
-                LBM_FIX((lv->enemies + k * 0xC0) + 0x34);
-                LBM_FIX((lv->enemies + k * 0xC0) + 0x38);
-                LBM_FIX((lv->enemies + k * 0xC0) + 0x3C);
-                *(u16 *)((lv->enemies + k * 0xC0) + 0x44) = ((&lbm_lvl[id].objs[i]))->id;
+                *(LbmH40 *)lv->enemies[k].params = s->m;
+                lv->enemies[k].territoryMinX = s->a;
+                lv->enemies[k].territoryMaxX = s->b;
+                lv->enemies[k].territoryMinZ = s->c;
+                lv->enemies[k].territoryMaxZ = s->d;
+                *(LbmM40 *)lv->enemies[k].mtx = *(LbmM40 *)(e + 0x70);
+                LBM_FIX(&lv->enemies[k].mtx[3][0]);
+                LBM_FIX(&lv->enemies[k].mtx[3][1]);
+                LBM_FIX(&lv->enemies[k].mtx[3][2]);
+                lv->enemies[k].modelId = ((&lbm_lvl[id].objs[i]))->id;
                 *(f32 *)(e + 0x20) = 1.0f;
                 if (*(u8 **)(e + 0x10) != NULL) {
-                    *(s8 *)((lv->enemies + k * 0xC0) + 0x8C) = 1;
-                    *(u8 **)((lv->enemies + k * 0xC0) + 0x90) = e;
-                    *(u8 **)(*(u8 **)(e + 0x10) + 0xA0) = (lv->enemies + k * 0xC0);
+                    lv->enemies[k].onMover = 1;
+                    lv->enemies[k].levelObj = (LevelObj *)e;
+                    *(u8 **)(*(u8 **)(e + 0x10) + 0xA0) = (u8 *)&lv->enemies[k];
                     *(u16 *)(e + 0xC8) &= 0xFFF8;
                 }
-                if (*(u16 *)(k * 0xC0 + lv->enemies + 0x44) == 0x1E & id != 0x14) {
+                if (lv->enemies[k].modelId == 0x1E & id != 0x14) {
                     lv->uddersTotal += 4;
                 }
                 k++;

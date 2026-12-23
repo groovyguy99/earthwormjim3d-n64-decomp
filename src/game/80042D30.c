@@ -386,7 +386,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             v[2] *= t->speed;
             if ((s16)tag == -2) {
                 if (owner != -1 && !(owner & 0x1000)) {
-                    projectile_fire_beam(pos, v, gCurLevel->enemies + owner * 0xC0, (s16)type);
+                    projectile_fire_beam(pos, v, &gCurLevel->enemies[owner], (s16)type);
                 } else {
                     projectile_fire_beam(pos, v, NULL, 0);
                 }
@@ -584,7 +584,7 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
             d.y = (*(s16 *)(e + 0xB2) + *(s16 *)(e + 0xB8)) * 0.5f - pos[1];
             d.z = (*(s16 *)(e + 0xB4) + *(s16 *)(e + 0xBA)) * 0.5f - pos[2];
         } else {
-            r = gCurLevel->enemies + *(s16 *)(p + 0x284) * 0xC0;
+            r = (u8 *)&gCurLevel->enemies[*(s16 *)(p + 0x284)];
             o = *(u8 **)r;
             d.x = *(f32 *)(o + 0x70) - pos[0];
             d.y = (*(f32 *)(o + 0x74) + (*(f32 *)(r + 0x54) + *(f32 *)(r + 0x50)) * 0.5f) - pos[1];
@@ -1264,7 +1264,7 @@ s32 player_find_target(u8 *o, LevelState *lv) {
     u8 *p;
 
     for (i = 0; i < lv->activeEnemyCount; i++) {
-        e = lv->enemies + *(s32 *)((u8 *)lv + 0x10C + i * 4) * 0xC0;
+        e = (u8 *)&lv->enemies[lv->activeEnemies[i]];
         if (!(*(u16 *)(e + 0xA8) & 8) && (*(u8 **)e)[0x135] != 0 && *(u16 *)(e + 0xAA) != 6 &&
             (u8)obj_dir_to_obj(o, *(u8 **)e + 0x40, &d) && (u8)obj_anim_check_state(e) && d < best) {
             best = d;

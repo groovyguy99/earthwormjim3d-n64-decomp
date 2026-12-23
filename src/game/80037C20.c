@@ -1731,7 +1731,7 @@ void game_update(u8 *pl, LevelState *lv, void *cont) {
     if (lv->activeEnemyCount != 0) {
         s32 j;
         for (j = lv->activeEnemyCount - 1; j >= 0; j--) {
-            o = lv->enemies + *(s32 *)((u8 *)lv + 0x10C + j * 4) * 0xC0;
+            o = (u8 *)&lv->enemies[lv->activeEnemies[j]];
             if (!(u8)((s32 (*)(void *))enemy_can_act)(o)) {
                 continue;
             }

@@ -680,7 +680,7 @@ void obj_update_all(OuL *lv) {
                 s490 = OPOS(o);
                 big = 0;
                 if (o->x54 >= 3 && o->owner >= 0) {
-                    big = *(u16 *)(*(u8 **)(*(u8 **)(gCurLevel->enemies + o->owner * 0xC0) + 0xD8) + 0x110E) == 0x27;
+                    big = gCurLevel->enemies[o->owner].chr->animSet->charType == 0x27;
                 }
                 if (o->owner == -2) {
                     if (OFABS(s490.x - PF(0x30)) < 6.0 && OFABS(s490.y - (PF(0x34) + 4.0f)) < 6.0 && OFABS(s490.z - PF(0x38)) < 6.0 && !F_INVUL()) {
@@ -866,7 +866,7 @@ v2.z = OPOS(o).z;
                 f32 acc, lim;
                 f32 rng;
 
-                e = gCurLevel->enemies + o->x5C * 0xC0;
+                e = (u8 *)&gCurLevel->enemies[o->x5C];
                 if (*(u16 *)(e + 0xB0) < *(u16 *)(e + 0xAE)) {
                     kill = 1;
                 }

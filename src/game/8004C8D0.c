@@ -1299,7 +1299,7 @@ void player_whip_update(Player *p)
     obj_spawn(0x0D080114, 5, pos, 1.0f, 0, 0);
     for (i = 0; i < gCurLevel->activeEnemyCount; i++)
     {
-      o = gCurLevel->enemies + (((s32 *) (((u8 *) gCurLevel) + 0x10C))[i] * 0xC0);
+      o = (void *)&gCurLevel->enemies[gCurLevel->activeEnemies[i]];
       if ((((*((PwuD **) o))->y + ((PwuO *) o)->y1) > (((f32 *)gPlayer)[0x34 / 4] + 2.5f)) && (((*((PwuD **) o))->y + ((PwuO *) o)->y0) < (((f32 *)gPlayer)[0x34 / 4] + 2.5f)))
       {
         r2 = (*((PwuD **) o))->rad;

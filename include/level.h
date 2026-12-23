@@ -3,6 +3,8 @@
 
 #include "vec3f.h"
 
+#include "enemy.h"
+
 typedef struct {
     u8 pad0[0x8];
     /* 0x008 */ u16 objCount;
@@ -11,7 +13,7 @@ typedef struct {
     /* 0x014 */ u16 collisionCellSize;
     u8 pad16[0xEE];
     /* 0x104 */ s32 enemyCount;
-    /* 0x108 */ u8 *enemies;  /* 0xC0 bytes each */
+    /* 0x108 */ Enemy *enemies;
     /* 0x10C */ s32 activeEnemies[20];  /* indexes into enemies */
     /* 0x15C */ s32 activeEnemyCount;
     u8 pad160[0x8];

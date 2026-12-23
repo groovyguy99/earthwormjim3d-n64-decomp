@@ -1828,7 +1828,7 @@ s32 bossfight_init(u8 **obj, u8 init)
   (*((f32 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE64)))[2] = -1.0f;
   { u8 *pp; u8 *p0 = (u8 *)gPlayer; asm("":"=r"(p0):"0"(p0));for (i = 0; i < gCurLevel->enemyCount; i++)
   { asm("":"=r"(pp):"0"(p0));
-    if (((u8 **) (gCurLevel->enemies + (i * 0xC0))) == (*((u8 ***) ((*((u8 **) (((u8 *) pp) + 0x48C))) + 4))))
+    if (((u8 **) &gCurLevel->enemies[i]) == (*((u8 ***) ((*((u8 **) (((u8 *) pp) + 0x48C))) + 4))))
     {
       *((s16 *) ((*((u8 **) (pp + 0x48C))) + 0xE68)) = i;
     }
