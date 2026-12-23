@@ -1,8 +1,8 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-M2C_UNK bitwriter_put(s16 **, u8, M2C_UNK);   /* extern */
-u16 bitwriter_init(s16 **, M2C_UNK);          /* extern */
+M2C_UNK bitstream_write(s16 **, u8, M2C_UNK);   /* extern */
+u16 bitstream_read(s16 **, M2C_UNK);          /* extern */
 s32 osEepromRead(M2C_UNK *, s32, s16 *);      /* extern */
 M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *); /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);      /* extern */
@@ -48,7 +48,7 @@ typedef struct {
     u8 pad[3];
 } RiS;
 extern RiS ri_sv __asm__("gSaveData");
-#define RI_GET(n) ((s32 (*)(RiBw *, s32))bitwriter_init)(&bw, n)
+#define RI_GET(n) ((s32 (*)(RiBw *, s32))bitstream_read)(&bw, n)
 void save_load(s16 id) {
     s32 i;
     RiBw bw;
@@ -137,29 +137,29 @@ void save_write(void) {
     bw.cap = 0x400;
     bw.crc = 0;
     bw.pos = 0;
-    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, gSaveValid, 1);
-    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61DE, 8);
-    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61DC, 4);
+    ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, gSaveValid, 1);
+    ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_61DE, 8);
+    ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_61DC, 4);
     for (i = 0, q++; i < 22; i++) {
-        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, q[i], 20);
+        ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, q[i], 20);
     }
     for (i = 0; i < 22; i++) {
-        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61F6[i], 4);
+        ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_61F6[i], 4);
     }
     for (i = 0; i < 22; i++) {
-        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_62AA[i], 1);
+        ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_62AA[i], 1);
     }
     for (i = 0; i < 22; i++) {
-        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_620C[i], 4);
+        ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_620C[i], 4);
     }
     for (i = 0; i < 22; i++) {
-        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_61E0[i], 7);
+        ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_61E0[i], 7);
     }
     for (i = 0; i < 0x88; i++) {
-        ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_6222[i], 1);
+        ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_6222[i], 1);
     }
-    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_62C0 != 0, 1);
-    ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, bw.crc, 16);
+    ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, ru_62C0 != 0, 1);
+    ((void (*)(RuBw *, s32, s32))bitstream_write)(&bw, bw.crc, 16);
     for (i = 0, b = buf; i < 16; i++) {
         ((void (*)(void *, s32, u8 *))osEepromWrite)(&gSiMesgQueue, (u8)(gSaveBank * 16 + i), b);
         b += 8;

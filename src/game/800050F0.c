@@ -24,7 +24,7 @@ extern u16 gWipeTimer;
 extern u16 gWipeModelId;
 extern M2C_UNK D_C4310;
 
-void fog_reset(void) {
+void screen_wipe_reset(void) {
     gWipeState = 0;
 }
 
@@ -63,7 +63,7 @@ typedef struct {
     u16 v;
 } FduH;
 
-void fog_draw_update(FduG **gp) {
+void screen_wipe_draw(FduG **gp) {
     FduG *g;
     u8 *gl;
     f32 f, t;

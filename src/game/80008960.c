@@ -6,8 +6,8 @@ typedef struct {
     s8 r, g, b;
 } ColorTE;
 extern ColorTE D_800A6838[];
-M2C_UNK bsp_sort_children(u16 **);                                                   /* extern */
-s32 bsp_compare_children(u16 **);                                                    /* extern */
+M2C_UNK texture_build_mipmaps(u16 **);                                                   /* extern */
+s32 texture_mipmap_size(u16 **);                                                    /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);                                   /* extern */
 M2C_UNK model_offset_vertices(s32);                                                    /* extern */
 M2C_UNK segment_addr_resolve(u16 *);                                                 /* extern */
@@ -128,7 +128,7 @@ void color_table_get(u8 arg0, s8 *arg1, s32 arg2) {
     arg1[2] = arg2;
 }
 
-s32 bsp_node_key(u16 m) {
+s32 texture_log2(u16 m) {
     switch (m) {
         case 0:
             return 0;
@@ -413,9 +413,9 @@ AlEnt *asset_load(u16 id, void *keep) {
             if (e->h != e->w) {
                 goto rel;
             }
-            e->data = ((void *(*)(s32))heap_reserve_aligned)(((s32 (*)(void *))bsp_compare_children)(e));
+            e->data = ((void *(*)(s32))heap_reserve_aligned)(((s32 (*)(void *))texture_mipmap_size)(e));
             ((void (*)(void *, s32, void *, s32))asset_relocate)(buf, (e->w << 1) * (e->h << 1), &e->data, 1);
-            ((void (*)(void *))bsp_sort_children)(e);
+            ((void (*)(void *))texture_build_mipmaps)(e);
         } else {
         rel:
             ((void (*)(void *, s32, void *, s32))asset_relocate)(buf, (e->w << 1) * (e->h << 1), &e->data, 1);

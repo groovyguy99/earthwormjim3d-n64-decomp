@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 texanim_stub_a(s32 arg0, s32 arg1, s32 arg2) {
+s32 bits_reverse(s32 arg0, s32 arg1, s32 arg2) {
     s16 var_t1;
     s16 var_v0;
     s32 temp_a0;

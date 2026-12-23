@@ -55,7 +55,7 @@ void level_play_intro_sfx(s32 arg0) {
     }
 }
 
-s32 level_score_threshold(u8 n) {
+s32 rank_get_marbles(u8 n) {
     switch (n) {
         case 0:
             return 0;
@@ -91,7 +91,7 @@ s32 level_score_threshold(u8 n) {
     return 2000;
 }
 
-s32 value_to_tier(u32 v) {
+s32 marbles_to_rank(u32 v) {
     if (v < 60) {
         return 0;
     }
@@ -138,7 +138,7 @@ s32 value_to_tier(u32 v) {
 }
 
 s32 save_get_rank_text(void) {
-    s32 slot = (u8)value_to_tier(((s32 (*)(s32, s32))save_get)(7, 0)) + 26;
+    s32 slot = (u8)marbles_to_rank(((s32 (*)(s32, s32))save_get)(7, 0)) + 26;
     s32 *row;
     s32(*tbl)[6];
     s32 i;
@@ -150,7 +150,7 @@ s32 save_get_rank_text(void) {
 s32 save_get_rank_shortfall(s32 arg0) {
     s32 temp_s0;
 
-    temp_s0 = level_score_threshold(arg0 & 0xFF);
+    temp_s0 = rank_get_marbles(arg0 & 0xFF);
     return (temp_s0 - ((s32 (*)(s32, s32))save_get)(7, 0)) & 0xFFFF;
 }
 
@@ -163,9 +163,9 @@ s32 save_rank_just_reached(void) {
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_s0 = value_to_tier(temp_v0);
+    temp_s0 = marbles_to_rank(temp_v0);
     v = temp_v0;
-    return ((temp_s0 ^ value_to_tier(v - 1)) & 0xFF) != 0;
+    return ((temp_s0 ^ marbles_to_rank(v - 1)) & 0xFF) != 0;
 }
 
 void save_store_level_flags(u8 *arg0) {
@@ -219,7 +219,7 @@ inline s32 bitstream_get_bit(u8 *arg0) {
     return (*(*(u8 **)arg0 + ((s32)((u16)(n + 1) - 1) >> 3)) & (one << (n & 7))) != 0;
 }
 
-s32 bitwriter_put(BitWriter *w, u32 val, s32 n) {
+s32 bitstream_write(BitWriter *w, u32 val, s32 n) {
     if (w->cap < (w->pos + ((u16)n))) {
         return 0;
     }
@@ -252,7 +252,7 @@ static inline u8 bw_get(BitWriter *w) {
     }
     return 0;
 }
-s32 bitwriter_init(BitWriter *w, s32 n)
+s32 bitstream_read(BitWriter *w, s32 n)
 {
     s32 v = 0;
     s32 i = 0;

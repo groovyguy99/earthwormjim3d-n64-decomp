@@ -272,7 +272,7 @@ void camera_paths_load(s32 lvl)
     }
 }
 
-inline void vec3_dist_xz(void *arg0, void *arg1) {
+inline void vec3_move_toward_xz(void *arg0, void *arg1) {
     f32 temp_fv1;
     f32 var_fs0;
     f32 var_fs1;
@@ -1010,7 +1010,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                             b.z = z + cuQ.z;
                             if ((u8)camera_raycast(&b, &a, &hit, 0, NULL)) {
                                 if (hit == 0) {
-                                    vec3_dist_xz(&a, &b);
+                                    vec3_move_toward_xz(&a, &b);
                                 }
                                 r2 = SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z));
                                 cuQ.x = b.x - x;
@@ -1042,7 +1042,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                         b.z = z + cuQ.z / r * o->dist;
                         camera_raycast(&b, &a, &hit, 0, NULL);
                         if (hit == 0) {
-                            vec3_dist_xz(&a, &b);
+                            vec3_move_toward_xz(&a, &b);
                         }
                         if (SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z)) > 15.0f) {
                             cuQ.x = b.x - x;
@@ -1114,7 +1114,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                             if ((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z) > 225.0f) {
                                 np = b;
                                 if (hit == 0) {
-                                    vec3_dist_xz(&a, &np);
+                                    vec3_move_toward_xz(&a, &np);
                                 }
                             }
                         }

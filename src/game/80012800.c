@@ -42,7 +42,7 @@ s32 ai_player_is_vulnerable(f32 **);                      /* extern */
 M2C_UNK ai_target_home(f32 **);                           /* extern */
 M2C_UNK ai_target_player(f32 **);                         /* extern */
 M2C_UNK ai_target_away_from_player(f32 **);               /* extern */
-M2C_UNK ai_lerp_anim_bounds(f32 **, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK ai_target_zone_lerp(f32 **, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK ai_target_random(f32 **);                         /* extern */
 M2C_UNK ai_path_get_point(f32 **, void *, f32 **);        /* extern */
 M2C_UNK ai_path_get_point_s16(f32 **, void *, f32 **);    /* extern */
@@ -55,19 +55,19 @@ u8 ai_can_see_obj(f32 *, void *, void *, u16);            /* extern */
 s32 ai_can_see_self(f32 *);                               /* extern */
 f32 ai_manhattan_dist_to_obj(f32 *, void *);              /* extern */
 s32 ai_move_toward_obj(f32 *, void *, f32);               /* extern */
-M2C_UNK ai_play_sfx_default();
+M2C_UNK ai_play_sfx_id();
 M2C_UNK ai_play_sfx(f32 *, f32 *, M2C_UNK);                                                      /* extern */
 M2C_UNK ai_play_sfx_once(f32 *, M2C_UNK);                                                        /* extern */
 M2C_UNK ai_play_sfx_pitched(f32 *, M2C_UNK, f32);                                                /* extern */
-M2C_UNK ai_play_sfx_loop(f32 *, M2C_UNK);                                                        /* extern */
+M2C_UNK ai_play_sfx_unowned(f32 *, M2C_UNK);                                                        /* extern */
 M2C_UNK ai_set_state(f32 **, M2C_UNK, s16, f32);                                                 /* extern */
 M2C_UNK ai_spawn_drop(void *);                                                                   /* extern */
 M2C_UNK ai_spawn_projectile(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32, M2C_UNK, f32); /* extern */
 M2C_UNK ai_damage_player(f32 **);                                                                /* extern */
 s32 ai_get_attack_flags(f32 *);                                                                  /* extern */
 s32 ai_move_step(f32 *, M2C_UNK);                                                                /* extern */
-M2C_UNK ai_decay_timer(void *);                                                                  /* extern */
-M2C_UNK ai_attack_update(f32 *);                                                                 /* extern */
+M2C_UNK ai_resolve_obj_index(void *);                                                                  /* extern */
+M2C_UNK ai_play_anim_sfx(f32 *);                                                                 /* extern */
 s32 ai_check_hit_player(f32 *, s32);                                                             /* extern */
 s32 ai_check_hit_player_sphere(f32 *, s32, M2C_UNK);                                             /* extern */
 M2C_UNK ai_wander_random(f32 **, M2C_UNK);                                                       /* extern */
@@ -77,7 +77,7 @@ M2C_UNK obj_bone_get_pos(f32 *, f32 *, u16);                                    
 u16 num_get_digit(u16, M2C_UNK, s32);                                                            /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                                                                  /* extern */
 M2C_UNK obj_clear_child_flag(s32);                                                               /* extern */
-M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                                   /* extern */
+M2C_UNK obj_set_tint(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                                   /* extern */
 s32 screen_wipe_get_state(M2C_UNK *);                                                                /* extern */
 M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                                           /* extern */
 s32 dialog_is_open(f32 **);                                                                      /* extern */
@@ -87,9 +87,9 @@ M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, voi
 s32 ai_anim_frame_reached(f32 *, M2C_UNK);                                                       /* extern */
 M2C_UNK char_anim_play(M2C_UNK, f32 *);                                                          /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, f32 *, f32 *);                                                 /* extern */
-M2C_UNK char_anim_get_speed(f32, f32 *, f32 *);                                                  /* extern */
-M2C_UNK char_anim_get_frame(f32 *, f32);                                                         /* extern */
-M2C_UNK char_anim_align(f32 *, M2C_UNK *);                                                       /* extern */
+M2C_UNK char_set_speed(f32, f32 *, f32 *);                                                  /* extern */
+M2C_UNK char_set_velocity(f32 *, f32);                                                         /* extern */
+M2C_UNK char_move(f32 *, M2C_UNK *);                                                       /* extern */
 s32 char_anim_play_blend(f32 *, M2C_UNK, M2C_UNK, f32 *);                                        /* extern */
 s32 player_init(f32 **, M2C_UNK);                                                                /* extern */
 f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK *, M2C_UNK);                                  /* extern */
@@ -106,7 +106,7 @@ s32 player_add_health(void *, s16);                                             
 M2C_UNK player_start_knockback(void *, f32, f32);                                                       /* extern */
 M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                      /* extern */
 M2C_UNK player_set_anim(M2C_UNK, void *);                                                       /* extern */
-M2C_UNK levobj_get_level_entry(f32 **, void *, f32 *, void *);                                   /* extern */
+M2C_UNK levobj_update_bounds(f32 **, void *, f32 *, void *);                                   /* extern */
 M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **);                                              /* extern */
 s32 trigger_get_flag(s16, u16);                                                                  /* extern */
 s32 sfx_is_playing_id(M2C_UNK *, M2C_UNK);                                                       /* extern */
@@ -1990,7 +1990,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         }
         if (s < HEF(0x128, u16))
         {
-          obj_apply_knockback(*o, 0xFF, 0, 0);
+          obj_set_tint(*o, 0xFF, 0, 0);
           HEF(0x128, u16) -= s;
         }
         else
@@ -2435,7 +2435,7 @@ void obj_frame_reset(u8 *o) {
             *(f32 *)(*(u8 **)o + 0x124) = 10.0f;
             break;
         case 77:
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->c);
             obj_clear_child_flag((*(OfrD **)(o + 0xB8))->c);
             break;
         case 3:
@@ -2443,8 +2443,8 @@ void obj_frame_reset(u8 *o) {
         case 78:
         case 89:
             if (((u8 *)*(OfrD **)(o + 0xB8))[0x16] == 0) {
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x10);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->c);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x10);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->c);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x10);
             } else {
@@ -2453,17 +2453,17 @@ void obj_frame_reset(u8 *o) {
             }
             break;
         case 5:
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x18);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x18);
             obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x18);
             break;
         case 79:
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->c);
             obj_clear_child_flag((*(OfrD **)(o + 0xB8))->c);
             break;
         case 83:
             if (((u8 *)*(OfrD **)(o + 0xB8))[0x16] == 0) {
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x10);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->c);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x10);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->c);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x10);
             } else {
@@ -2473,8 +2473,8 @@ void obj_frame_reset(u8 *o) {
             break;
         case 31:
             if (((u8 *)*(OfrD **)(o + 0xB8))[0x16] == 0) {
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x10);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->c);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x10);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->c);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x10);
             } else {
@@ -2485,12 +2485,12 @@ void obj_frame_reset(u8 *o) {
             break;
         case 90:
             if (((u8 *)*(OfrD **)(o + 0xB8))[0x11] == 1) {
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x20);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x20);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x20);
                 obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x20);
             } else if (((u8 *)*(OfrD **)(o + 0xB8))[0x11] == 2) {
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x20);
-                ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x24);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x20);
+                ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x24);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x20);
                 obj_clear_flag_c8((*(OfrD **)(o + 0xB8))->x24);
                 obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x20);
@@ -2498,14 +2498,14 @@ void obj_frame_reset(u8 *o) {
             }
             break;
         case 39:
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->c);
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x14);
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x1C);
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x24);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->c);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x14);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x1C);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x24);
             obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x24);
             break;
         case 95:
-            ai_decay_timer(&(*(OfrD **)(o + 0xB8))->x2C);
+            ai_resolve_obj_index(&(*(OfrD **)(o + 0xB8))->x2C);
             obj_clear_child_flag((*(OfrD **)(o + 0xB8))->x2C);
             break;
     }
@@ -2845,7 +2845,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
     f32 r;
     s32 id;
 
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     char_anim_play(1, e);
     enemy_collide_move(e, (s32)gPlayer, (s32)gCurLevel, 0);
@@ -2894,7 +2894,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
             E27(0xAE, u16) = 60;
             break;
         }
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         dist = ((f32 (*)(void *, void *))ai_manhattan_dist_to_obj)(e, gPlayer);
         if (dist < (f32) * (u16 *)(d + 0x12)) {
             E27(0xAE, u16) = 0;
@@ -2902,7 +2902,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
             if (f > 3.0f) {
                 f = 3.0f;
             }
-            ((void (*)(void *, f32))char_anim_get_frame)(e, f);
+            ((void (*)(void *, f32))char_set_velocity)(e, f);
             ai_target_away_from_player(o);
             ai_turn_to_target(o, 1.0f);
             *(f32 *)(d + 0x30) = f + f;
@@ -2930,7 +2930,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
                 if (f > 1.0f) {
                     f = 1.0f;
                 }
-                ((void (*)(void *, f32))char_anim_get_frame)(e, f);
+                ((void (*)(void *, f32))char_set_velocity)(e, f);
                 E27(0x9C, f32) = E27(0x34, f32);
                 E27(0xA0, f32) = E27(0x38, f32);
                 E27(0xA4, f32) = E27(0x3C, f32);
@@ -2942,7 +2942,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
         if (--E27(0xAE, u16) == 0) {
             ((void (*)(void *, s32))ai_set_state)(o, 0);
         } else {
-            ((void (*)(void *, f32))char_anim_get_frame)(e, 2.0f);
+            ((void (*)(void *, f32))char_set_velocity)(e, 2.0f);
             ai_turn_to_target(o, 2.0f);
         }
         break;
@@ -2950,7 +2950,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
         E27(0x9C, f32) = *(f32 *)(*(u8 **)(d + 0x20) + 0xA0) / 8.0f;
         E27(0xA0, f32) = *(f32 *)(*(u8 **)(d + 0x20) + 0xA4) / 8.0f;
         E27(0xA4, f32) = *(f32 *)(*(u8 **)(d + 0x20) + 0xA8) / 8.0f;
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.5f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.5f);
         ai_turn_to_target(o, 1.0f);
         if (((f32 (*)(void *))ai_dist_to_target)(o) < 5.0f) {
             ((void (*)(void *, s32))ai_set_state)(o, 8);
@@ -2960,7 +2960,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
         E27(0x9C, f32) = *(f32 *)(*(u8 **)(d + 0x24) + 0xA0) / 8.0f;
         E27(0xA0, f32) = *(f32 *)(*(u8 **)(d + 0x24) + 0xA4) / 8.0f;
         E27(0xA4, f32) = *(f32 *)(*(u8 **)(d + 0x24) + 0xA8) / 8.0f;
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         ai_turn_to_target(o, 1.0f);
         break;
     case 1:
@@ -3009,7 +3009,7 @@ void enemy_ai_28(u8 **o, u8 *d) {
     f32 t;
 
     if (E28(0xAA, u16) != 0x13 &&
-        ((e = *o, ((void (*)(void *))char_anim_align)(e), bl = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0),
+        ((e = *o, ((void (*)(void *))char_move)(e), bl = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0),
           !(u8)((s32 (*)(void *, s32))ai_move_step)(e, 1)) ||
          E28(0xAA, u16) == 0xB)) {
         if (!(u8)((s32 (*)(void *))ai_player_is_vulnerable)(o)) {
@@ -3132,7 +3132,7 @@ void enemy_ai_28(u8 **o, u8 *d) {
             *(f32 *)(e + 0x70) = *(f32 *)(*(u8 **)(*(u8 **)(E28(0x90, u8 *) + 0x10) + 0x98) + 0x38) / 8.0f + w.x;
             *(f32 *)(e + 0x78) = *(f32 *)(*(u8 **)(*(u8 **)(E28(0x90, u8 *) + 0x10) + 0x98) + 0x40) / 8.0f + w.z;
         }
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         ((void (*)(void *))ai_target_player)(o);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
     }
@@ -3287,19 +3287,19 @@ void enemy_ai_24(f32 **e, f32 **d) {
     }
 }
 
-#define AAU ((void (*)(void *))ai_attack_update)
-#define CAA ((void (*)(void *))char_anim_align)
+#define AAU ((void (*)(void *))ai_play_anim_sfx)
+#define CAA ((void (*)(void *))char_move)
 #define ASS ((void (*)(void *, s32))ai_set_state)
 #define ATT ((void (*)(void *, f32))ai_turn_to_target)
 #define CAPB ((s32 (*)(void *, s32, s32))char_anim_play_blend)
-#define CAGF ((void (*)(void *, s32))char_anim_get_frame)
+#define CAGF ((void (*)(void *, s32))char_set_velocity)
 #define ACHP ((s32 (*)(void *, s32))ai_check_hit_player)
 #define APS ((void (*)(void *, s32))ai_play_sfx)
 #define CAP ((void (*)(s32, void *))char_anim_play)
 #define ATP ((void (*)(void *))ai_target_player)
 #define AAFR ((u8 (*)(void *, s32))ai_anim_frame_reached)
 #define APSO ((void (*)(void *, s32))ai_play_sfx_once)
-#define APSL ((void (*)(void *, s32))ai_play_sfx_loop)
+#define APSL ((void (*)(void *, s32))ai_play_sfx_unowned)
 #define AHPS ((u8 (*)(void *, s32, s32))ai_check_hit_player_sphere)
 typedef struct { f32 m[16]; } E22M;
 typedef struct { f32 v[3]; } E22V;
@@ -3310,7 +3310,7 @@ void enemy_ai_22(f32 **o_, f32 **d_)
   u8 *d = (u8 *) d_;
   u8 *c = *((u8 **) o);
   s16 t;
-  ((void (*)(void *)) char_anim_align)(c);
+  ((void (*)(void *)) char_move)(c);
   ((s32 (*)(void *, s32, s32)) char_anim_play_blend)(c, 0, 0);
   switch (*((u16 *) (o + 0xAA)))
   {
@@ -3390,7 +3390,7 @@ void enemy_ai_22(f32 **o_, f32 **d_)
     }
       if (((u8 (*)(void *, s32, s32)) ai_check_hit_player_sphere)(c, 0x13, 0))
     {
-      ((void (*)(void *, s32)) ai_play_sfx_loop)(c, 0x119);
+      ((void (*)(void *, s32)) ai_play_sfx_unowned)(c, 0x119);
     }
       if (c[0x134])
     {
@@ -3412,7 +3412,7 @@ void enemy_ai_22(f32 **o_, f32 **d_)
   }
 
   end:
-  ((void (*)(void *, s32)) char_anim_get_frame)(c, 0);
+  ((void (*)(void *, s32)) char_set_velocity)(c, 0);
 
   ((void (*)(void *)) ai_target_player)(o);
   ((void (*)(void *, f32)) ai_turn_to_target)(o, 1.0f);
@@ -3426,14 +3426,14 @@ void enemy_ai_23(u8 **o, u8 *d) {
     Ea23V v;
     u8 *pl;
 
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     if ((u8)((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0)) {
         if (*(u16 *)(*o + 0x13C) == 1 && *(u16 *)(*o + 0x13A) == 2) {
-            ai_play_sfx_default(*o, 0x256);
+            ai_play_sfx_id(*o, 0x256);
         } else if (*(u16 *)(*o + 0x13C) == 10 && *(u16 *)(*o + 0x13A) == 5) {
-            ai_play_sfx_default(*o, 0x253);
+            ai_play_sfx_id(*o, 0x253);
         } else if (*(u16 *)(*o + 0x13C) == 2 && *(u16 *)(*o + 0x13A) == 11) {
-            ai_play_sfx_default(*o, 0x253);
+            ai_play_sfx_id(*o, 0x253);
         }
     }
     if (!(u8)((s32 (*)(void *, s32))ai_move_step)(e, 1)) {
@@ -3473,7 +3473,7 @@ void enemy_ai_23(u8 **o, u8 *d) {
         char_anim_play(2, *o);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         ((void (*)(void *, s32))ai_set_state)(o, 7);
-        char_anim_get_frame(e, 0.0f);
+        char_set_velocity(e, 0.0f);
         char_anim_play(0xB, e);
         *(u16 *)(e + 0x13C) = 0;
         e[0x134] = 0;
@@ -3483,7 +3483,7 @@ void enemy_ai_23(u8 **o, u8 *d) {
         char_anim_play(2, e);
         ai_target_player(o);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
-        char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
+        char_set_velocity(e, (f32) * (u16 *)(d + 2) / 128.0f);
         if (ai_manhattan_dist_to_obj((f32 *)e, gPlayer) < 10.0f &&
             (u8)player_add_health(gPlayer, *(u16 *)(d + 6) * -1)) {
             v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
@@ -3502,13 +3502,13 @@ void enemy_ai_23(u8 **o, u8 *d) {
         }
         return;
     case 5:
-        char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
+        char_set_velocity(e, (f32) * (u16 *)(d + 2) / 128.0f);
         if (--E23(0xAE, u16) == 0) {
             ((void (*)(void *, s32))ai_set_state)(o, 0);
         }
         break;
     case 7:
-        char_anim_get_frame(e, 0.0f);
+        char_set_velocity(e, 0.0f);
         char_anim_play(0xB, e);
         if (*(u16 *)(e + 0x13C) == 1 && !(u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer)) {
             *(u16 *)(e + 0x13C) = 0;
@@ -3521,7 +3521,7 @@ void enemy_ai_23(u8 **o, u8 *d) {
         char_anim_play(2, e);
         ai_target_home((f32 **)o);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
-        char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
+        char_set_velocity(e, (f32) * (u16 *)(d + 2) / 128.0f);
         if (!(u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer)) {
             if (ai_dist_to_target_xz((f32 **)o) < 10.0f) {
                 char_anim_play(0xB, e);
@@ -3533,7 +3533,7 @@ void enemy_ai_23(u8 **o, u8 *d) {
         }
         break;
     case 8:
-        char_anim_get_frame(e, 0.0f);
+        char_set_velocity(e, 0.0f);
         if (e[0x134] != 0) {
             char_anim_play(2, e);
             ((void (*)(void *, s32))ai_set_state)(o, 0);
@@ -3560,14 +3560,14 @@ void enemy_ai_20(u8 **o, s32 a1) {
 
     if ((u8)((s32 (*)(void *, s32, s32, s32, s32, s32))flyer_ai_update)(o, 0x10, a1, 4, 4, 0)) {
         if (*(u16 *)(*o + 0x13A) == 2 && ((*(u16 *)(e + 0x13C) == 0) | (*(u16 *)(e + 0x13C) == 8))) {
-            ai_play_sfx_default(e, 1);
+            ai_play_sfx_id(e, 1);
         }
         if (*(u16 *)(e + 0x13A) == 3 && *(u16 *)(e + 0x13C) == 0x32) {
             r = rand_byte() & 7;
             if (r == 0) {
-                ai_play_sfx_default(e, 0x274);
+                ai_play_sfx_id(e, 0x274);
             } else if (r == 1) {
-                ai_play_sfx_default(e, 0x278);
+                ai_play_sfx_id(e, 0x278);
             }
         }
     }
@@ -3613,7 +3613,7 @@ void enemy_ai_31(u8 **o, u8 *d) {
         return;
     }
     enemy_collide_move(e, (s32)gPlayer, (s32)gCurLevel, 0);
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     switch (E31(0xAA, u16)) {
     case 11:
         E31(0xAC, u16) = 0;
@@ -3644,7 +3644,7 @@ void enemy_ai_31(u8 **o, u8 *d) {
         *(Ea31V *)(*o + 0xBC) = E31(0x34, Ea31V);
         char_anim_play(2, *o);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
-        ((void (*)(void *))ai_decay_timer)(d + 0xC);
+        ((void (*)(void *))ai_resolve_obj_index)(d + 0xC);
         ((void (*)(void *, void *, void *))ai_path_get_point)(o, *(void **)(d + 0xC), (u8 *)o + 0xB0);
         char_anim_play(2, e);
         return;
@@ -3653,7 +3653,7 @@ void enemy_ai_31(u8 **o, u8 *d) {
             ((void (*)(void *, s32))ai_play_sfx_once)(e, 3);
         }
         char_anim_play(2, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(E31_SPD, e);
+        ((void (*)(f32, void *))char_set_speed)(E31_SPD, e);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
         if (ai_dist_to_target((f32 **)o) < 20.0f) {
             ((void (*)(void *, void *, void *, s32))ai_path_advance)(o, *(void **)(d + 0xC), (u8 *)o + 0xB0, 1);
@@ -3669,7 +3669,7 @@ void enemy_ai_31(u8 **o, u8 *d) {
         if ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer)) {
             if (((f32 (*)(void *, void *))ai_manhattan_dist_to_obj)(e, gPlayer) < 25.0f) {
                 if (((f32 (*)(void *, void *))ai_manhattan_dist_to_obj)(e, gPlayer) < 20.0f) {
-                    ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+                    ((void (*)(f32, void *))char_set_speed)(0.0f, e);
                 }
                 char_anim_play(3, e);
                 if ((u8)bl && *(u16 *)(e + 0x13C) == 8) {
@@ -3688,7 +3688,7 @@ void enemy_ai_31(u8 **o, u8 *d) {
                     return;
                 }
             } else {
-                ((void (*)(f32, void *))char_anim_get_speed)(E31_SPD, e);
+                ((void (*)(f32, void *))char_set_speed)(E31_SPD, e);
                 if (e[0x134] != 0) {
                     char_anim_play(2, e);
                     return;
@@ -3733,7 +3733,7 @@ void enemy_ai_12(u8 **o, u8 *d) {
     f32 *m;
     u8 *pl;
 
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     mv = ai_move_step((f32 *)e, 1);
     v.x = 3.0f;
@@ -3780,7 +3780,7 @@ void enemy_ai_12(u8 **o, u8 *d) {
         ((void (*)(void *, s32))ai_set_state)(o, 8);
         return;
     case 8:
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         if ((((u8 (*)(void *, void *))ai_can_see_obj)(e, gPlayer) & 0xFF) &&
             (((s32 (*)(s32))trigger_get_flag)(0) & 0xFF)) {
             ((void (*)(void *, s32))ai_set_state)(o, 0);
@@ -3794,7 +3794,7 @@ void enemy_ai_12(u8 **o, u8 *d) {
         return;
     case 4:
     case 10:
-        ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
+        ((void (*)(f32, void *))char_set_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
     case 0:
         if (!mv) {
             enemy_collide_move(*o, (s32)gPlayer, (s32)gCurLevel, 0);
@@ -3827,7 +3827,7 @@ void enemy_ai_12(u8 **o, u8 *d) {
         }
         if (E12(0xAA, u16) == 4) {
             if (fwd < 0.5f) {
-                ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+                ((void (*)(f32, void *))char_set_speed)(0.0f, e);
                 ((void (*)(void *, s32))ai_set_state)(o, 0);
             } else if ((__builtin_fabs(side) < 0.3f) & (dist < 14.0f)) {
                 char_anim_play(3, (f32 *)e);
@@ -3849,10 +3849,10 @@ void enemy_ai_12(u8 **o, u8 *d) {
         if (E12(0xB6, u16) != 0) {
             E12(0xB6, u16)--;
             char_anim_play(2, (f32 *)e);
-            ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+            ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         } else {
             char_anim_play(2, (f32 *)e);
-            ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f * 0.5f, e);
+            ((void (*)(f32, void *))char_set_speed)((f32) * (u16 *)(d + 2) / 128.0f * 0.5f, e);
             E12(0x9C, f32) = E12(0x34, f32);
             E12(0xA0, f32) = E12(0x38, f32);
             E12(0xA4, f32) = E12(0x3C, f32);
@@ -3884,7 +3884,7 @@ typedef struct {
 #define PL10(off) (*(f32 *)((u8 *)gPlayer + (off)))
 #define SEE10() ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer))
 #define SET10(s) ((void (*)(void *, s32))ai_set_state)(o, s)
-#define FRM10(v) ((void (*)(void *, f32))char_anim_get_frame)(e, v)
+#define FRM10(v) ((void (*)(void *, f32))char_set_velocity)(e, v)
 void enemy_ai_10(u8 **o, u8 *d) {
     Ea10V tmp;
     Ea10V old;
@@ -3901,7 +3901,7 @@ void enemy_ai_10(u8 **o, u8 *d) {
     f32 yt;
 
     e = *o;
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     bl = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     if (!(u8)ai_move_step((f32 *)e, 1)) {
         f = E10(0xAA, u16);
@@ -4264,7 +4264,7 @@ void enemy_ai_08(u8 **o, u8 *d) {
         break;
     case 0:
         char_anim_play(9, e);
-        ((void (*)(void *))char_anim_align)(e);
+        ((void (*)(void *))char_move)(e);
         ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
         enemy_collide_move(*o, (s32)gPlayer, (s32)gCurLevel, 0);
         if ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer)) {
@@ -4279,12 +4279,12 @@ void enemy_ai_08(u8 **o, u8 *d) {
             ((void (*)(void *, f32))ai_turn_to_target)(o, rand_signed_float() * 3.0f + 3.0f);
         }
         if (!(rand_byte() & 0x1F)) {
-            char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f * 1.5f);
+            char_set_velocity(e, (f32) * (u16 *)(d + 2) / 128.0f * 1.5f);
         } else {
-            ((void (*)(f32, void *))char_anim_get_speed)(rand_signed_float() * 0.3f * ((f32) * (u16 *)(d + 2) / 128.0f) + (f32) * (u16 *)(d + 2) / 128.0f, e);
+            ((void (*)(f32, void *))char_set_speed)(rand_signed_float() * 0.3f * ((f32) * (u16 *)(d + 2) / 128.0f) + (f32) * (u16 *)(d + 2) / 128.0f, e);
         }
         if (E08(0xAE, u16) != 0) {
-            ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f * 0.3f, e);
+            ((void (*)(f32, void *))char_set_speed)((f32) * (u16 *)(d + 2) / 128.0f * 0.3f, e);
             E08(0xAE, u16)--;
         } else if (dist < *(f32 *)(e + 0x124) + 4.0f + 2.5f) {
             ((void (*)(void *, s32))ai_set_state)(o, 6);
@@ -4331,12 +4331,12 @@ void enemy_ai_08(u8 **o, u8 *d) {
     }
 }
 
-#define AAU ((void (*)(void *))ai_attack_update)
-#define CAA ((void (*)(void *))char_anim_align)
+#define AAU ((void (*)(void *))ai_play_anim_sfx)
+#define CAA ((void (*)(void *))char_move)
 #define ASS ((void (*)(void *, s32))ai_set_state)
 #define ATT ((void (*)(void *, f32))ai_turn_to_target)
 #define CAPB ((s32 (*)(void *, s32, s32))char_anim_play_blend)
-#define CAGF ((void (*)(void *, s32))char_anim_get_frame)
+#define CAGF ((void (*)(void *, s32))char_set_velocity)
 #define ACHP ((s32 (*)(void *, s32))ai_check_hit_player)
 #define APS ((void (*)(void *, s32))ai_play_sfx)
 #define CAP ((void (*)(s32, void *))char_anim_play)
@@ -4449,7 +4449,7 @@ void enemy_ai_09(u8 **o, u8 *d) {
     Ea09V p;
     f32 f;
 
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     mv = ((s32 (*)(void *, s32))ai_move_step)(e, 1);
     if (!(u8)mv) {
@@ -4511,12 +4511,12 @@ void enemy_ai_09(u8 **o, u8 *d) {
         }
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
         if (*(u16 *)(e + 0x13A) == 2 && ((*(u16 *)(e + 0x13C) < 3) | (*(u16 *)(e + 0x13C) == 0xB))) {
-            ((void (*)(void *, f32))char_anim_get_frame)(e, 0.84f);
+            ((void (*)(void *, f32))char_set_velocity)(e, 0.84f);
         } else if (!(rand_byte() & 0xF)) {
-            ((void (*)(void *, f32))char_anim_get_frame)(e, (f32) * (u16 *)(d + 2) / 128.0f * 1.5f);
+            ((void (*)(void *, f32))char_set_velocity)(e, (f32) * (u16 *)(d + 2) / 128.0f * 1.5f);
             ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
         } else {
-            ((void (*)(void *, f32))char_anim_get_frame)(e, (f32) * (u16 *)(d + 2) / 128.0f);
+            ((void (*)(void *, f32))char_set_velocity)(e, (f32) * (u16 *)(d + 2) / 128.0f);
         }
         if (*(u16 *)(d + 0xA) != 0) {
             if (!(u8)mv && E09(0xB0, u16) == 1 && *(u16 *)(e + 0x13C) == 2) {
@@ -4539,7 +4539,7 @@ void enemy_ai_09(u8 **o, u8 *d) {
             if (*(u8 **)(*(u8 **)(e + 0x130) + 0x90) != NULL && *(s32 *)(*(u8 **)(*(u8 **)(e + 0x130) + 0x90) + 0x10) != 0) {
                 snd = 1;
                 if (((s32 (*)(void *, s32))sfx_is_playing_id)(&gSfxPlayer, 0x1F2) == 0) {
-                    ai_play_sfx_default(e, 0x1F2);
+                    ai_play_sfx_id(e, 0x1F2);
                     *(u16 *)(*(u8 **)(*(u8 **)(e + 0x130) + 0x90) + 0xC8) |= 0x1000;
                 }
             }
@@ -4612,7 +4612,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
         e[0x138] = 0x60;
         stun = 1;
     }
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     blend = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     switch (E03(0xAA, u16)) {
     case 11:
@@ -4658,7 +4658,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
         if ((u8)ai_move_toward_obj((f32 *)e, gPlayer, 8.0f)) {
             char_anim_play(3, (f32 *)e);
             if (*(u16 *)(e + 0x13C) == 0) {
-                ((void (*)(void *, s32))ai_play_sfx_loop)(e, 0x1EC);
+                ((void (*)(void *, s32))ai_play_sfx_unowned)(e, 0x1EC);
             }
             if ((u8)ai_move_toward_obj((f32 *)e, gPlayer, 2.0f)) {
                 ((void (*)(void *))ai_damage_player)(o);
@@ -4682,9 +4682,9 @@ void enemy_ai_03(u8 **o, u8 *d) {
             char_anim_play(2, (f32 *)e);
         }
         if (E03(0xB6, u16) >= 16) {
-            ((void (*)(f32, void *))char_anim_get_speed)((E03(0xB6, u16) - 15) / spd, e);
+            ((void (*)(f32, void *))char_set_speed)((E03(0xB6, u16) - 15) / spd, e);
         } else if (E03(0xB6, u16) >= 6) {
-            ((void (*)(f32, void *))char_anim_get_speed)(-((E03(0xB6, u16) - 5) / (spd + spd)), e);
+            ((void (*)(f32, void *))char_set_speed)(-((E03(0xB6, u16) - 5) / (spd + spd)), e);
         } else {
             if (E03(0xB6, u16) == 5) {
                 if ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer)) {
@@ -4705,7 +4705,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
         char_anim_play(9, (f32 *)e);
         pitch = -6.0f;
         if (((f32 (*)(void *))ai_dist_to_target)(o) > 6.0f) {
-            ((void (*)(f32, void *))char_anim_get_speed)(0.5f, e);
+            ((void (*)(f32, void *))char_set_speed)(0.5f, e);
             if (*(u16 *)(e + 0x13C) == 0x11) {
                 *(u16 *)(e + 0x13C) = 0;
             }
@@ -4716,7 +4716,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
             dir.z = 0.0f;
             dir.x = -1.0f;
             dir.y = 0.0f;
-            ((void (*)(f32, void *))char_anim_get_speed)(dir.z, e);
+            ((void (*)(f32, void *))char_set_speed)(dir.z, e);
             ((void (*)(void *, void *))ai_turn_toward_dir)(&dir, e);
             if (E03(0xB2, u16) < 2) {
                 if (*(u16 *)(e + 0x13C) == 0x11) {
@@ -4726,7 +4726,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
             } else {
                 if (*(u16 *)(e + 0x13C) == 0x1C) {
                     ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&gSfxPlayer, 0x1F0, e, 2);
-                    ((void (*)(void *, s32))ai_play_sfx_loop)(e, 0x17D);
+                    ((void (*)(void *, s32))ai_play_sfx_unowned)(e, 0x17D);
                 }
                 if (*(u16 *)(e + 0x13C) == 0x1E) {
                     *(u16 *)(e + 0x13C) = 0x1D;
@@ -4749,9 +4749,9 @@ void enemy_ai_03(u8 **o, u8 *d) {
             return;
         }
         char_anim_play(5, (f32 *)e);
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         if (*(u16 *)(e + 0x13C) == 1) {
-            ((void (*)(void *, s32))ai_play_sfx_loop)(e, 0x1ED);
+            ((void (*)(void *, s32))ai_play_sfx_unowned)(e, 0x1ED);
         }
         if (e[0x134] != 0) {
             char_anim_play(2, (f32 *)e);
@@ -4761,11 +4761,11 @@ void enemy_ai_03(u8 **o, u8 *d) {
         if (E03(0xB4, u16) == 3) {
             ((void (*)(void *, s32))ai_set_state)(o, 6);
             E03(0xB2, u16) = 0;
-            ((void (*)(void *, f32, f32))ai_lerp_anim_bounds)(o, 0.5f, 0.5f);
+            ((void (*)(void *, f32, f32))ai_target_zone_lerp)(o, 0.5f, 0.5f);
         }
         break;
     case 4:
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         char_anim_play(3, (f32 *)e);
         if (*(u16 *)(e + 0x13C) == 0) {
             E03(0xB6, u16) = 0;
@@ -4850,7 +4850,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
         e = *o;
         ai_move_step((f32 *)e, 1);
         blend = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
-        ((void (*)(void *))char_anim_align)(e);
+        ((void (*)(void *))char_move)(e);
         switch (E21(0xAA, u16)) {
         case 11:
             E21(0xAC, u16) = 0;
@@ -4894,7 +4894,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
                 }
             }
             char_anim_play(1, (f32 *)e);
-            ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+            ((void (*)(f32, void *))char_set_speed)(0.0f, e);
             for (i = 0; i < *(s32 *)((u8 *)gCurLevel + 0x15C) && found ^ 1; i++) {
                 { register s32 k asm("$2"); register s32 sm asm("$3"); s32 ba; s32 n = ((s32 *)((u8 *)gCurLevel + 0x10C))[i]; ba = *(s32 *)((u8 *)gCurLevel + 0x108); k = n * 0xC0;  sm = ba + k; asm(""::"r"(sm)); t = *(void **)sm; asm(""::"r"(ba)); }
                 if (*(u16 *)(*(u8 **)(t + 0xD8) + 0x110E) == 0x27) {
@@ -4954,7 +4954,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
             break;
         case 6:
             char_anim_play(6, (f32 *)e);
-            ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+            ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
             if (e[0x134] != 0) {
                 *(u16 *)(e + 0x128) = 0;
                 ((void (*)(void *, s32))ai_set_state)(o, 0x13);
@@ -5107,10 +5107,10 @@ void enemy_ai_17(f32 **arg0, f32 **arg1)
     u8 *n;
 
     char_anim_play(1, (f32 *)chr);
-    char_anim_get_frame((f32 *)chr, 0.0f);
+    char_set_velocity((f32 *)chr, 0.0f);
     ((s32 (*)(f32 *, s32, s32))char_anim_play_blend)((f32 *)chr, 0, 0x14);
     ai_move_step((f32 *)chr, 0);
-    ai_attack_update((f32 *)chr);
+    ai_play_anim_sfx((f32 *)chr);
     on = 0;
     if (*(s16 *)(d + 0xA) >= 0) {
         on = (*(u8 **)((u8 *)gCurLevel + 0x178))[*(s16 *)(d + 0xA) * 8] == 1;
@@ -5190,10 +5190,10 @@ void enemy_ai_18(u8 *o, u8 *arg1) {
     } else {
         char_anim_play(1, chr);
     }
-    char_anim_get_frame(chr, 0.0f);
+    char_set_velocity(chr, 0.0f);
     ((s32 (*)(f32 *, s32, s32))char_anim_play_blend)(chr, 0, 0x14);
     ai_move_step(chr, 0);
-    ai_attack_update(chr);
+    ai_play_anim_sfx(chr);
 }
 
 typedef struct { f32 x, y, z; } Ea04V;
@@ -5206,9 +5206,9 @@ void enemy_ai_04(u8 **o, u8 *d) {
     s32 al;
     u8 *pl;
 
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
-    ai_attack_update(e);
+    ai_play_anim_sfx(e);
     if (!(u8)((s32 (*)(void *, s32))ai_move_step)(e, 1)) {
         enemy_collide_move(*o, (s32)gPlayer, (s32)gCurLevel, d[0xD] == 1);
     } else {
@@ -5277,10 +5277,10 @@ skip:
         if (E04(0xB0, u16) != 0) {
             E04(0xB0, u16)--;
             char_anim_play(2, e);
-            char_anim_get_frame(e, 0);
+            char_set_velocity(e, 0);
             return;
         }
-        ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
+        ((void (*)(f32, void *))char_set_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
         char_anim_play(2, e);
         if (--E04(0xB6, u16) == 0xFFFF) {
             if ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer)) {
@@ -5297,7 +5297,7 @@ skip:
         return;
     case 4:
         char_anim_play(3, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         ai_target_player(o);
         ai_turn_to_target(o, 1.0f);
         if (e[0x134] != 0) {
@@ -5315,7 +5315,7 @@ skip:
         if (*(u16 *)(e + 0x13A) == 3 && e[0x134] != 0) {
             char_anim_play(2, e);
         }
-        ((void (*)(f32, void *))char_anim_get_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
+        ((void (*)(f32, void *))char_set_speed)((f32) * (u16 *)(d + 2) / 128.0f, e);
         ai_turn_to_target(o, 3.0f);
         if (--E04(0xB6, u16) == 0) {
             ((void (*)(void *, s32))ai_set_state)(o, 0);
@@ -5367,7 +5367,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
 
     e = *o;
     E02(0xA8, u16) |= 4;
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     ai_move_step((f32 *)e, 1);
     (*o)[0x138] = 0xA0;
@@ -5393,7 +5393,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
             pos.y = E02(0x38, f32);
             pos.z = E02(0x3C, f32);
             *(Ea02M *)(E02(0x90, u8 *) + 0x70) = *(Ea02M *)(*(u8 **)(E02(0x90, u8 *) + 0x10) + 0x40);
-            ((void (*)(void *, void *, f32 *))levobj_get_level_entry)(gCurLevel, E02(0x90, u8 *), &pos.x);
+            ((void (*)(void *, void *, f32 *))levobj_update_bounds)(gCurLevel, E02(0x90, u8 *), &pos.x);
             *(Ea02M *)(E02(0x90, u8 *) + 0x70) = E02(4, Ea02M);
             EA02_MUL8(*(f32 *)(E02(0x90, u8 *) + 0xA0));
             EA02_MUL8(*(f32 *)(E02(0x90, u8 *) + 0xA4));
@@ -5502,7 +5502,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
         dir.x += tp.x * E02(0xB4, u16) / 10.0f;
         dir.z += tp.z * E02(0xB4, u16) / 10.0f;
         ((void (*)(void *, void *))ai_turn_toward_dir)(&dir, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(*(u16 *)(d + 2) / 128.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(*(u16 *)(d + 2) / 128.0f, e);
         E02(0xB2, u16) = (s32)(pd * 5.0f);
         yt = ((f32 (*)(f32, f32, f32 *, void *))collision_test_sphere)(EO02(0x70), EO02(0x78), cs, NULL) + 5.0f;
         if (yt < PL02(0x34) + 0.0f) {
@@ -5514,7 +5514,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
     case 5:
         char_anim_play(1, (f32 *)e);
         ((void (*)(void *, void *))ai_turn_toward_dir)(&td, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(tdist <= 2.0f ? 0.5f : 1.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(tdist <= 2.0f ? 0.5f : 1.0f, e);
         if (tdist <= 1.0f) {
             *(Ea02V *)(e + 0x70) = tgt;
             ((void (*)(void *, s32))ai_set_state)(o, 9);
@@ -5529,7 +5529,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
     case 9:
         char_anim_play(1, (f32 *)e);
         ((void (*)(void *, void *))ai_turn_toward_dir)(&fwd, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         *(Ea02V *)(e + 0x70) = tgt;
         ang = 3.1415925f;
         yt = tgt.y;
@@ -5651,7 +5651,7 @@ void enemy_knockback_update(f32 **o, s16 type) {
             obj_spawn_debris(0, 2, 40, 0x06450805, o[0][0x70 / 4], o[0][0x74 / 4] + 5.0f, o[0][0x78 / 4], 1.5f);
             break;
     }
-    obj_apply_knockback(o[0], 0xFF, 0, 0);
+    obj_set_tint(o[0], 0xFF, 0, 0);
 }
 
 typedef struct { s32 w[16]; } E29M;
@@ -5661,7 +5661,7 @@ void enemy_ai_29(u8 *o, u16 *cfg) {
     u8 *chr = *(u8 **)o;
     u8 hit = ((s32 (*)(void *, s32, s32))char_anim_play_blend)(chr, 0, 0);
 
-    ((void (*)(void *))char_anim_align)(chr);
+    ((void (*)(void *))char_move)(chr);
     switch (*(u16 *)(o + 0xAA)) {
     case 11:
         *(u16 *)(o + 0xAC) = 0;
@@ -5691,7 +5691,7 @@ void enemy_ai_29(u8 *o, u16 *cfg) {
         *(E29V *)(E29C + 0xBC) = *(E29V *)(o + 0x34);
         char_anim_play(2, E29C);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
-        char_anim_get_frame(chr, 0);
+        char_set_velocity(chr, 0);
         char_anim_play(1, E29C);
         *(u16 *)(o + 0xA8) |= 8;
         break;
@@ -5745,7 +5745,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
     }
     if (d[0x2A] != 0 && E30(0xAA, u16) != 0xB) {
         if (mv) {
-            ((void (*)(void *))char_anim_align)(e);
+            ((void (*)(void *))char_move)(e);
         }
         char_anim_play(1, (f32 *)e);
         return;
@@ -5756,7 +5756,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
         }
         return;
     }
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     h = ((f32 (*)(f32, f32, f32 *, u8 *))collision_test_sphere)(E30F(0x70), E30F(0x78), &v.x, &n);
     switch (E30(0xAA, u16)) {
     case 11:
@@ -5810,7 +5810,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
                 ((void (*)(void *, s32))ai_play_sfx_once)(e, 3);
             }
         }
-        ((void (*)(f32, void *))char_anim_get_speed)(1.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(1.0f, e);
         if (E30(0xAE, u16) == 0 && (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(d + 0x10))) {
             E30(0xAE, u16)++;
             E30PATH(0x14);
@@ -5853,11 +5853,11 @@ void enemy_ai_30(u8 **o, u8 *d) {
             }
         } else {
             if (*(u16 *)(e + 0x13A) == 9) {
-                ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+                ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
                 if (e[0x134] != 0) {
                     char_anim_play(2, (f32 *)e);
                     *(s16 *)(e + 0x13C) = 0x17;
-                    ((void (*)(void *, f32))char_anim_get_frame)(e, 1.0f);
+                    ((void (*)(void *, f32))char_set_velocity)(e, 1.0f);
                 }
             }
             if (h < E30F(0x74) && E30(0xAE, u16) != 2) {
@@ -5875,7 +5875,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
         break;
     case 6:
         char_anim_play(1, (f32 *)e);
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         if (E30(0xB6, u16) < 0xBE) {
             if (E30(0xB6, u16)++ >= 0x6F) {
                 E30F(0xB4) -= 0.4f;
@@ -5960,7 +5960,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
     old.x = *(f32 *)(e + 0x70);
     old.y = *(f32 *)(e + 0x74);
     old.z = *(f32 *)(e + 0x78);
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     idx = -1;
     if (E11(0xAA, u16) == 4 && (E11(0xB2, u16) & 1)) {
         D_800E96E0 = 0;
@@ -6039,7 +6039,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
     case 0:
         E11(0xB0, u16) = 9;
         ai_target_player((f32 **)o);
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         ai_turn_to_target((f32 **)o, 0.0f);
         if (*(s16 *)(d + 0xE) == -1 || (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(d + 0xE))) {
             D_800A6E22 = 1;
@@ -6102,7 +6102,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
         }
         dist = ai_manhattan_dist_to_obj((f32 *)e, gPlayer);
         if (E11(0xAA, u16) == 4) {
-            ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+            ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         } else {
             if (dist < 30.0f) {
                 sp = 3.0f;
@@ -6116,7 +6116,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
             dir.y = 0.0f;
             ((f32 (*)(Ea11V *))vec3_normalize)(&dir);
             dot = dir.x * *(f32 *)(e + 0x80) + dir.z * *(f32 *)(e + 0x88);
-            ((void (*)(f32, void *))char_anim_get_speed)(sp * 1.5f, e);
+            ((void (*)(f32, void *))char_set_speed)(sp * 1.5f, e);
             if (__builtin_fabsf(dot) > 0.1f) {
                 ai_turn_to_target((f32 **)o, 2.0f * sp);
             }
@@ -6134,10 +6134,10 @@ void enemy_ai_11(u8 **o, u8 *d) {
     case 1:
         if (E11(0xB2, u16) >= 41) {
             E11(0xB0, u16) = 0;
-            ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+            ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         } else {
             E11(0xB0, u16) = 9;
-            ((void (*)(f32, void *))char_anim_get_speed)(1.0f, e);
+            ((void (*)(f32, void *))char_set_speed)(1.0f, e);
         }
         if (--E11(0xB2, u16) == 0) {
             ((void (*)(void *, s32))ai_set_state)(o, 9);
@@ -6155,7 +6155,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
         }
         break;
     case 14:
-        ((void (*)(f32, void *))char_anim_get_speed)(0.0f, e);
+        ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         ai_turn_to_target((f32 **)o, 0.0f);
         *(f32 *)(e + 0x74) += 2.0f;
         if (--E11(0xB2, u16) == 0) {
@@ -6198,7 +6198,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
         ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     }
     see = (u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer);
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     if (!(u8)mv) {
         enemy_collide_move(*o, (s32)gPlayer, (s32)gCurLevel, 0);
     }
@@ -6214,7 +6214,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
         }
     }
     if (*(u16 *)(e + 0x13A) != 3) {
-        ai_attack_update(e);
+        ai_play_anim_sfx(e);
     }
     switch (E14(0xAA, u16)) {
     case 11:
@@ -6251,7 +6251,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
         return;
     case 0:
         char_anim_play(2, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(E14_SPD, e);
+        ((void (*)(f32, void *))char_set_speed)(E14_SPD, e);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
         if (ai_dist_to_target((f32 **)o) < 10.0f) {
             ai_target_random(o);
@@ -6260,7 +6260,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
     case 9:
         ai_target_player(o);
         char_anim_play(2, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(E14_SPD, e);
+        ((void (*)(f32, void *))char_set_speed)(E14_SPD, e);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 0.2f);
         if (ai_dist_to_target((f32 **)o) < (f32) * (u16 *)(d + 0xC)) {
             E14(0xAA, u16) = 4;
@@ -6270,7 +6270,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
     case 4:
         ai_target_player(o);
         char_anim_play(3, e);
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         if ((u8)ai_get_attack_flags((f32 *)e) && (u8)ai_move_toward_obj((f32 *)e, gPlayer, (f32) * (u16 *)(d + 4))) {
             if ((u8)player_add_health(gPlayer, -5)) {
                 ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(gPlayer, 0.0f, 4.5f, 0.0f);
@@ -6285,7 +6285,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
         return;
     case 5:
         char_anim_play(2, e);
-        ((void (*)(f32, void *))char_anim_get_speed)(E14_SPD, e);
+        ((void (*)(f32, void *))char_set_speed)(E14_SPD, e);
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
         if (ai_dist_to_target((f32 **)o) < 10.0f) {
             ai_target_random(o);
@@ -6300,11 +6300,11 @@ void enemy_ai_14(u8 **o, u8 *d) {
         if (*(u16 *)(e + 0x13A) != 6) {
             ai_spawn_drop(*(u8 **)(*(u8 **)(e + 0x130) + 0xB8));
             char_anim_play(6, e);
-            ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+            ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
             return;
         }
         char_anim_play(6, e);
-        ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
+        ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         if (e[0x134] != 0) {
             *(u16 *)(e + 0x128) = 0;
             ((void (*)(void *, s32))ai_set_state)(o, 0x13);
@@ -6751,7 +6751,7 @@ void npc_talk_update(u8 *l) {
                     v[1] = *(f32 *)(o + 0x38);
                     v[2] = *(f32 *)(o + 0x3C);
                     *(NtuM *)(*(u8 **)(o + 0x90) + 0x70) = *(NtuM *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x40);
-                    ((void (*)(void *, void *, f32 *))levobj_get_level_entry)(gCurLevel, *(u8 **)(o + 0x90), v);
+                    ((void (*)(void *, void *, f32 *))levobj_update_bounds)(gCurLevel, *(u8 **)(o + 0x90), v);
                     *(NtuM *)(*(u8 **)(o + 0x90) + 0x70) = *(NtuM *)(o + 4);
                     NTU_MUL8(*(f32 *)(*(u8 **)(o + 0x90) + 0xA0));
                     NTU_MUL8(*(f32 *)(*(u8 **)(o + 0x90) + 0xA4));
@@ -6772,8 +6772,8 @@ typedef struct {
 #define F(off, t) (*(t *)((u8 *)o + (off)))
 #define FSPD ((f32) * (u16 *)(d + 2) / 128.0f)
 #define FSET(s) ((void (*)(void *, s32))ai_set_state)(o, s)
-#define FFRM(v) ((void (*)(void *, f32))char_anim_get_frame)(e, v)
-#define FSPEED(v) ((void (*)(f32, void *))char_anim_get_speed)(v, e)
+#define FFRM(v) ((void (*)(void *, f32))char_set_velocity)(e, v)
+#define FSPEED(v) ((void (*)(f32, void *))char_set_speed)(v, e)
 #define FTURN(v) ((void (*)(void *, f32))ai_turn_to_target)(o, v)
 #define FDIST() ((f32 (*)(void *))ai_dist_to_target)(o)
 #define FPLAY(n) char_anim_play(n, (f32 *)e)
@@ -6819,9 +6819,9 @@ u8 flyer_ai_update(u8 **o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
         return bl;
     }
     if (*(u16 *)(e + 0x13A) != 3) {
-        ((void (*)(void *))ai_attack_update)(e);
+        ((void (*)(void *))ai_play_anim_sfx)(e);
     }
-    ((void (*)(void *))char_anim_align)(e);
+    ((void (*)(void *))char_move)(e);
     if (!mv) {
         enemy_collide_move(*o, (s32)gPlayer, (s32)gCurLevel, 0);
     }

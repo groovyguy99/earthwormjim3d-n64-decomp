@@ -1,7 +1,7 @@
 #include "common.h"
 
 s32 dialog_is_open();                                /* extern */
-s32 bsp_node_key(s32);                             /* extern */
+s32 texture_log2(s32);                             /* extern */
 s32 ai_anim_frame_reached(M2C_UNK);                         /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
@@ -20,8 +20,8 @@ M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
 f32 vec3_normalize(f32 *, s32);                      /* extern */
 M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
 f64 sqrt(f64);                             /* extern */
-void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
-void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void texture_downsample_mips(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
+void texture_swizzle_mips(u8 arg0, u32 arg1, u32 arg2, void *arg3); /* static */
 extern void *D_800AF148;
 extern s32 D_800AF154;
 extern M2C_UNK gCharShadowTable;
@@ -71,7 +71,7 @@ void ai_target_away_from_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - M2C_FIELD(D_800AF148, f32 *, 0x38));
 }
 
-void ai_lerp_anim_bounds(void *arg0, f32 arg1, f32 arg2) {
+void ai_target_zone_lerp(void *arg0, f32 arg1, f32 arg2) {
     u16 temp_v1_2;
     u16 temp_v1_4;
     void *temp_v1;
@@ -478,7 +478,7 @@ s32 ai_move_toward_obj(void *arg0, void *arg1, f32 arg2) {
     return var_v0;
 }
 
-void ai_play_sfx_default(f32 *arg0) {
+void ai_play_sfx_id(f32 *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -537,7 +537,7 @@ void ai_play_sfx_pitched(void *arg0, s32 arg1, M2C_UNK arg2) {
     }
 }
 
-void ai_play_sfx_loop(void *arg0) {
+void ai_play_sfx_unowned(void *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -672,7 +672,7 @@ s32 ai_move_step(void *arg0, s32 arg1) {
     return var_v0;
 }
 
-void ai_decay_timer(s32 *arg0) {
+void ai_resolve_obj_index(s32 *arg0) {
     s32 temp_a1;
     s32 temp_v0;
     void *temp_v1;
@@ -694,7 +694,7 @@ void ai_decay_timer(s32 *arg0) {
     }
 }
 
-void ai_attack_update(void *arg0) {
+void ai_play_anim_sfx(void *arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -1034,7 +1034,7 @@ void obj_clear_child_flag(void *arg0) {
     }
 }
 
-void obj_apply_knockback(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void obj_set_tint(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 temp_ft0;
     f32 temp_ft0_2;
     f32 temp_ft0_3;
@@ -1116,27 +1116,27 @@ void obj_apply_knockback(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void bsp_sort_children(void *arg0) {
+void texture_build_mipmaps(void *arg0) {
     s32 temp_s0;
     u8 temp_v0;
     u8 var_a0;
 
-    temp_s0 = bsp_node_key(M2C_FIELD(arg0, u8 *, 8) * 2);
-    if ((u32) (temp_s0 & 0xFFFF) < (u32) (bsp_node_key(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
+    temp_s0 = texture_log2(M2C_FIELD(arg0, u8 *, 8) * 2);
+    if ((u32) (temp_s0 & 0xFFFF) < (u32) (texture_log2(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
         var_a0 = M2C_FIELD(arg0, u8 *, 8);
     } else {
         var_a0 = M2C_FIELD(arg0, u8 *, 9);
     }
-    temp_v0 = bsp_node_key(var_a0 * 2) - 1;
+    temp_v0 = texture_log2(var_a0 * 2) - 1;
     M2C_FIELD(arg0, u8 *, 0xB) = temp_v0;
     if ((u32) (temp_v0 & 0xFF) >= 7U) {
         M2C_FIELD(arg0, u8 *, 0xB) = 6U;
     }
-    bsp_traverse_front(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
-    bsp_traverse_back(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
+    texture_downsample_mips(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
+    texture_swizzle_mips(M2C_FIELD(arg0, u8 *, 0xB), M2C_FIELD(arg0, u8 *, 8) * 2, M2C_FIELD(arg0, u8 *, 9) * 2, M2C_FIELD(arg0, void **, 4));
 }
 
-u32 bsp_compare_children(void *arg0) {
+u32 texture_mipmap_size(void *arg0) {
     s32 temp_a0;
     s32 temp_s0;
     s32 temp_v0;
@@ -1149,13 +1149,13 @@ u32 bsp_compare_children(void *arg0) {
     u8 temp_v1;
     u8 var_a0;
 
-    temp_s0 = bsp_node_key(M2C_FIELD(arg0, u8 *, 8) * 2);
-    if ((u32) (temp_s0 & 0xFFFF) < (u32) (bsp_node_key(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
+    temp_s0 = texture_log2(M2C_FIELD(arg0, u8 *, 8) * 2);
+    if ((u32) (temp_s0 & 0xFFFF) < (u32) (texture_log2(M2C_FIELD(arg0, u8 *, 9) * 2) & 0xFFFF)) {
         var_a0 = M2C_FIELD(arg0, u8 *, 8);
     } else {
         var_a0 = M2C_FIELD(arg0, u8 *, 9);
     }
-    var_a1 = bsp_node_key(var_a0 * 2) - 1;
+    var_a1 = texture_log2(var_a0 * 2) - 1;
     temp_v1 = M2C_FIELD(arg0, u8 *, 8);
     var_a2 = M2C_FIELD(arg0, u8 *, 9) * 2;
     var_t0 = temp_v1 * 2;
@@ -1186,7 +1186,7 @@ u32 bsp_compare_children(void *arg0) {
     return var_v1;
 }
 
-void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
+void texture_downsample_mips(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
     s16 *var_t3;
     s32 var_t2;
     s32 var_t6;
@@ -1237,11 +1237,11 @@ void bsp_traverse_front(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
                 var_t2 = 0;
             } while ((u32) (var_t6 & 0xFFFF) < temp_v1_2);
         }
-        bsp_traverse_front((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_t1);
+        texture_downsample_mips((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_t1);
     }
 }
 
-void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
+void texture_swizzle_mips(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
     s32 temp_a0_2;
     s32 var_t0;
     s32 var_t3;
@@ -1285,6 +1285,6 @@ void bsp_traverse_back(u8 arg0, u32 arg1, u32 arg2, void *arg3) {
                 var_v0 = var_t3 & 1;
             } while ((u32) (var_t3 & 0xFFFF) < temp_a0);
         }
-        bsp_traverse_back((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_a3);
+        texture_swizzle_mips((arg0 - 1) & 0xFF, (u32) (arg1 & 0xFFFF) >> 1, (u32) (arg2 & 0xFFFF) >> 1, var_a3);
     }
 }

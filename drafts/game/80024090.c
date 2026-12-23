@@ -305,7 +305,7 @@ void char_anim_eval(s32 arg0, u16 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5) 
     }
 }
 
-void char_anim_set_debug(void) {
+void char_anim_reset_buffer(void) {
     D_800D4178 = 0;
 }
 

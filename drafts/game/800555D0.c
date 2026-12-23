@@ -9,7 +9,7 @@ M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK obj_frame_reset(s32);                         /* extern */
 M2C_UNK char_anim_stream(M2C_UNK *, u16);              /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
-void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
+void *char_create_at(f32, f32, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK shadow_volume_build(void *, u16);                 /* extern */
 M2C_UNK save_write();                            /* extern */
 s32 save_get(M2C_UNK, s32);                    /* extern */
@@ -3806,7 +3806,7 @@ void level_load_chars(void *arg0) {
                         temp_v0_2 = M2C_FIELD(arg0, s32 *, 0x108);
                         temp_a0 = var_s0 + temp_v0_2;
                         if (M2C_FIELD((var_s2 + temp_v0_2), u16 *, 0x44) == M2C_FIELD(temp_a0, u16 *, 0x44)) {
-                            temp_v0_3 = char_shadow_alloc_c(M2C_FIELD(temp_a0, f32 *, 0x34), M2C_FIELD(temp_a0, f32 *, 0x38), temp_a0, M2C_FIELD(temp_a0, s32 *, 0x3C), temp_v0);
+                            temp_v0_3 = char_create_at(M2C_FIELD(temp_a0, f32 *, 0x34), M2C_FIELD(temp_a0, f32 *, 0x38), temp_a0, M2C_FIELD(temp_a0, s32 *, 0x3C), temp_v0);
                             M2C_FIELD(temp_v0_3, s32 *, 0x130) = (s32) (M2C_FIELD(arg0, s32 *, 0x108) + var_s0);
                             *(var_s0 + M2C_FIELD(arg0, s32 *, 0x108)) = temp_v0_3;
                             M2C_FIELD(temp_v0_3, s8 *, 0x138) = 0xFF;

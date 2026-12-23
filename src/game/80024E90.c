@@ -422,7 +422,7 @@ s32 char_anim_update_bones(void *arg0) {
     return 1;
 }
 
-inline s32 char_anim_stub(u8 *o) {
+inline s32 char_anim_step_frame(u8 *o) {
     u16 f = *(u16 *)(o + 0x13C) + 1;
     AnimDefB *a = *(AnimDefB **)(o + 0xD8);
     a += *(u16 *)(o + 0x13A);
@@ -525,7 +525,7 @@ s32 ai_turn_toward_dir(f32 *dir, u8 *o)
   return ((s32 (*)(void *)) vec3_normalize)(v);
 }
 
-s32 char_anim_get_speed(f32 arg0, void *arg1) {
+s32 char_set_speed(f32 arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xA4) = arg0;
     return 1;
 }
@@ -534,7 +534,7 @@ inline s32 char_anim_nop(void) {
     return 1;
 }
 
-inline s32 char_anim_lerp(void *arg0) {
+inline s32 char_accelerate(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xB0) =
         (f32)(((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) /
               6.0f);
@@ -544,7 +544,7 @@ inline s32 char_anim_lerp(void *arg0) {
     return 1;
 }
 
-void char_anim_get_frame(void *arg0, f32 arg1) {
+void char_set_velocity(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = arg1;
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32)(M2C_FIELD(arg0, f32 *, 0x80) * arg1);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32)(M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
@@ -554,7 +554,7 @@ typedef struct {
     f32 x, y, z;
 } V3C;
 void vec3_rotate_toward(V3C up, V3C fwd, f32 *dst, f32 *src, s32 n);
-void char_anim_align(u8 *o) {
+void char_move(u8 *o) {
     f32 *f = (f32 *)o;
     V3C up;
     f[0xB0 / 4] = (f[0xB0 / 4] * 5.0f + f[0x80 / 4] * f[0xA4 / 4]) / 6.0f;
@@ -653,7 +653,7 @@ typedef struct {
     u16 anim;
     u8 p13C[0x1C];
 } CharShadow;
-CharShadow *char_shadow_alloc_a(u8 *owner) {
+CharShadow *char_create(u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
     s32 i;
     c->mtx = gIdentityMatrix;
@@ -680,7 +680,7 @@ CharShadow *char_shadow_alloc_a(u8 *owner) {
     return c;
 }
 
-CharShadow *char_shadow_alloc_b(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8 *owner) {
+CharShadow *char_create_at_xz(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
     s32 i;
     c->mtx = gIdentityMatrix;
@@ -710,7 +710,7 @@ CharShadow *char_shadow_alloc_b(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8
     return c;
 }
 
-CharShadow *char_shadow_alloc_c(f32 x, f32 y, f32 z, u8 *owner) {
+CharShadow *char_create_at(f32 x, f32 y, f32 z, u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
     s32 i;
     c->mtx = gIdentityMatrix;

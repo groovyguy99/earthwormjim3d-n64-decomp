@@ -377,7 +377,7 @@ void camera_paths_load(s32 arg0) {
     }
 }
 
-void vec3_dist_xz(void *arg0, void *arg1) {
+void vec3_move_toward_xz(void *arg0, void *arg1) {
     f32 temp_fv1;
     f32 var_fs0;
     f32 var_fs1;

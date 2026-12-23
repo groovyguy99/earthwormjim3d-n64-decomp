@@ -1,6 +1,6 @@
 #include "common.h"
 
-inline s64 texanim_stub_a(s64 bits, u8 n) {
+inline s64 bits_reverse(s64 bits, u8 n) {
     s64 r = 0;
     s16 i;
     for (i = 0; i < n; i++) {

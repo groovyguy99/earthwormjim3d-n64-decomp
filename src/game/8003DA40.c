@@ -1204,7 +1204,7 @@ void giStop(u32, s32) __asm__("snd_stop_channel");
 void giText(GiW **, f32, f32, s32, s32, s32) __asm__("text_draw");
 void giSfx(u8 *, s32, s32, s32, s32, s32) __asm__("sfx_play");
 void giV1(void) __asm__("music_reset"); void giV2(void) __asm__("music_update"); void giV3(void) __asm__("heap_clear");
-void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("fog_reset"); void giV6(void) __asm__("save_write");
+void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("screen_wipe_reset"); void giV6(void) __asm__("save_write");
 void giV7(void) __asm__("hud_counters_reset"); void giV8(void) __asm__("player_state_clear");
 #define GW(a, b) { GiW *g_ = g; g = g_ + 1; g_->w0 = (a); g_->w1 = (b); }
 #define BEEP(id) giSfx(giSnd, id, 0x7F, 0x64, 0, 0)

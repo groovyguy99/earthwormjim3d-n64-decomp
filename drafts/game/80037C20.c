@@ -417,7 +417,7 @@ s32 mtx_get_elem(M2C_UNK *, M2C_UNK);              /* extern */
 M2C_UNK mtx_set_elem(s32, M2C_UNK, s32);           /* extern */
 extern M2C_UNK D_800E9B10;
 
-void obj_draw_billboard(void *arg0) {
+void mtx_set_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&D_800E9B10, 0));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&D_800E9B10, 1));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&D_800E9B10, 2));
@@ -444,7 +444,7 @@ extern f32 D_800E9C00;
 extern f32 D_800E9C04;
 extern f32 D_800E9C08;
 
-void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void view_unproject_point(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 temp_ft3;
     f32 temp_fv1;
@@ -485,7 +485,7 @@ extern M2C_UNK D_800C6810;
 extern s32 D_800D417C;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 
-s32 water_draw_surface(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
+s32 obj_is_on_screen(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 temp_fa1;
@@ -679,7 +679,7 @@ extern M2C_UNK D_800C6810;
 extern s32 D_800D417C;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 
-s32 water_draw_edge(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u16 arg6) {
+s32 cell_is_on_screen(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u16 arg6) {
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 temp_ft0;
@@ -756,7 +756,7 @@ block_19:
 
 extern s32 D_800D417C;
 
-s32 water_draw_ripples(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
+s32 char_is_on_screen(void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4) {
     f32 sp0;                                        /* compiler-managed */
     f32 sp4;                                        /* compiler-managed */
     f32 sp8;                                        /* compiler-managed */

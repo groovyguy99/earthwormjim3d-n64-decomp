@@ -565,7 +565,7 @@ s32 char_anim_update_bones(void *arg0) {
     return 1;
 }
 
-s32 char_anim_stub(void *arg0) {
+s32 char_anim_step_frame(void *arg0) {
     u16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u16 *, 0x13C) + 1;
@@ -686,7 +686,7 @@ s32 ai_turn_toward_dir(void *arg0, void *arg1) {
     return var_v0;
 }
 
-s32 char_anim_get_speed(f32 arg0, void *arg1) {
+s32 char_set_speed(f32 arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xA4) = arg0;
     return 1;
 }
@@ -695,19 +695,19 @@ s32 char_anim_nop(void) {
     return 1;
 }
 
-s32 char_anim_lerp(void *arg0) {
+s32 char_accelerate(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (((M2C_FIELD(arg0, f32 *, 0xB8) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4))) / 6.0f);
     return 1;
 }
 
-void char_anim_get_frame(void *arg0, f32 arg1) {
+void char_set_velocity(void *arg0, f32 arg1) {
     M2C_FIELD(arg0, f32 *, 0xA4) = arg1;
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) * arg1);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
 }
 
-void char_anim_align(void *arg0) {
+void char_move(void *arg0) {
     s32 sp28;
     M2C_UNK32 sp2C;
     s32 sp30;
@@ -798,7 +798,7 @@ s32 char_shadow_nop(void) {
     return 1;
 }
 
-void *char_shadow_alloc_a(void *arg0) {
+void *char_create(void *arg0) {
     M2C_UNK *var_a2;
     s16 var_a0;
     s32 temp_a1;
@@ -846,7 +846,7 @@ void *char_shadow_alloc_a(void *arg0) {
     return temp_v0;
 }
 
-void char_shadow_alloc_b(f32 arg4, f32 arg5, void *arg6) {
+void char_create_at_xz(f32 arg4, f32 arg5, void *arg6) {
     M2C_UNK *var_a2;
     s16 var_a0;
     s32 temp_a1;
@@ -896,7 +896,7 @@ void char_shadow_alloc_b(f32 arg4, f32 arg5, void *arg6) {
     M2C_FIELD(temp_v0, f32 *, 0x78) = arg5;
 }
 
-void char_shadow_alloc_c(f32 arg0, f32 arg1, f32 arg2, void *arg3) {
+void char_create_at(f32 arg0, f32 arg1, f32 arg2, void *arg3) {
     M2C_UNK *var_a2;
     s16 var_a0;
     s32 temp_a1;

@@ -23,7 +23,7 @@ extern u16 D_800C43D6;
 extern u16 gWipeModelId;
 extern M2C_UNK D_C4310;
 
-void fog_reset(void) {
+void screen_wipe_reset(void) {
     D_800C43D0 = 0;
 }
 
@@ -56,7 +56,7 @@ void gfx_set_fill_border(void **arg0) {
     *arg0 = var_s0 + 8;
 }
 
-void fog_draw_update(void **arg0) {
+void screen_wipe_draw(void **arg0) {
     f32 sp10;
     f32 sp14;
     f32 sp18;

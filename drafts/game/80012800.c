@@ -5,7 +5,7 @@ s32 ai_player_is_vulnerable(f32 **);                          /* extern */
 M2C_UNK ai_target_home(f32 **);                      /* extern */
 M2C_UNK ai_target_player(f32 **);                      /* extern */
 M2C_UNK ai_target_away_from_player(f32 **);                      /* extern */
-M2C_UNK ai_lerp_anim_bounds(f32 **, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK ai_target_zone_lerp(f32 **, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK ai_target_random(f32 **);                      /* extern */
 M2C_UNK ai_path_get_point(f32 **, void *, f32 **);      /* extern */
 M2C_UNK ai_path_get_point_s16(f32 **, void *, f32 **);      /* extern */
@@ -18,19 +18,19 @@ u8 ai_can_see_obj(f32 *, void *, void *, u16);       /* extern */
 s32 ai_can_see_self(f32 *);                           /* extern */
 f32 ai_manhattan_dist_to_obj(f32 *, void *);                   /* extern */
 s32 ai_move_toward_obj(f32 *, void *, f32);              /* extern */
-M2C_UNK ai_play_sfx_default(f32 *, M2C_UNK);              /* extern */
+M2C_UNK ai_play_sfx_id(f32 *, M2C_UNK);              /* extern */
 M2C_UNK ai_play_sfx(f32 *, f32 *, M2C_UNK);       /* extern */
 M2C_UNK ai_play_sfx_once(f32 *, M2C_UNK);              /* extern */
 M2C_UNK ai_play_sfx_pitched(f32 *, M2C_UNK, f32);         /* extern */
-M2C_UNK ai_play_sfx_loop(f32 *, M2C_UNK);              /* extern */
+M2C_UNK ai_play_sfx_unowned(f32 *, M2C_UNK);              /* extern */
 M2C_UNK ai_set_state(f32 **, M2C_UNK, s16, f32);   /* extern */
 M2C_UNK ai_spawn_drop(void *);                      /* extern */
 M2C_UNK ai_spawn_projectile(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32, M2C_UNK, f32); /* extern */
 M2C_UNK ai_damage_player(f32 **);                      /* extern */
 s32 ai_get_attack_flags(f32 *);                           /* extern */
 s32 ai_move_step(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK ai_decay_timer(void *);                      /* extern */
-M2C_UNK ai_attack_update(f32 *);                       /* extern */
+M2C_UNK ai_resolve_obj_index(void *);                      /* extern */
+M2C_UNK ai_play_anim_sfx(f32 *);                       /* extern */
 s32 ai_check_hit_player(f32 *, s32);                      /* extern */
 s32 ai_check_hit_player_sphere(f32 *, s32, M2C_UNK);             /* extern */
 M2C_UNK ai_wander_random(f32 **, M2C_UNK);             /* extern */
@@ -40,7 +40,7 @@ M2C_UNK obj_bone_get_pos(f32 *, f32 *, u16);           /* extern */
 u16 num_get_digit(u16, M2C_UNK, s32);               /* extern */
 M2C_UNK obj_clear_flag_c8(s32);                         /* extern */
 M2C_UNK obj_clear_child_flag(s32);                         /* extern */
-M2C_UNK obj_apply_knockback(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK obj_set_tint(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 s32 screen_wipe_get_state(M2C_UNK *);                       /* extern */
 M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_is_open(f32 **);                          /* extern */
@@ -50,9 +50,9 @@ M2C_UNK vec3_rotate_toward(s32, M2C_UNK32, s32, f32, M2C_UNK32, f32, void *, voi
 s32 ai_anim_frame_reached(f32 *, M2C_UNK);                  /* extern */
 M2C_UNK char_anim_play(M2C_UNK, f32 *);              /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, f32 *, f32 *);         /* extern */
-M2C_UNK char_anim_get_speed(f32, f32 *, f32 *);           /* extern */
-M2C_UNK char_anim_get_frame(f32 *, f32);                  /* extern */
-M2C_UNK char_anim_align(f32 *, M2C_UNK *);            /* extern */
+M2C_UNK char_set_speed(f32, f32 *, f32 *);           /* extern */
+M2C_UNK char_set_velocity(f32 *, f32);                  /* extern */
+M2C_UNK char_move(f32 *, M2C_UNK *);            /* extern */
 s32 char_anim_play_blend(f32 *, M2C_UNK, M2C_UNK, f32 *);  /* extern */
 s32 player_init(f32 **, M2C_UNK);                 /* extern */
 f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK *, M2C_UNK); /* extern */
@@ -69,7 +69,7 @@ s32 player_add_health(void *, s16);                     /* extern */
 M2C_UNK player_start_knockback(void *, f32, f32);            /* extern */
 M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
-M2C_UNK levobj_get_level_entry(f32 **, void *, f32 *, void *); /* extern */
+M2C_UNK levobj_update_bounds(f32 **, void *, f32 *, void *); /* extern */
 M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **); /* extern */
 s32 trigger_get_flag(s16, u16);                        /* extern */
 s32 sfx_is_playing_id(M2C_UNK *, M2C_UNK);              /* extern */
@@ -2612,7 +2612,7 @@ block_118:
                     }
                     temp_a0 = M2C_FIELD(arg0, f32 **, 0);
                     if (var_s0_2 < (s32) M2C_FIELD(temp_a0, u16 *, 0x128)) {
-                        obj_apply_knockback(temp_a0, 0xFF, 0, 0);
+                        obj_set_tint(temp_a0, 0xFF, 0, 0);
                         temp_v1_5 = M2C_FIELD(arg0, f32 **, 0);
                         M2C_FIELD(temp_v1_5, u16 *, 0x128) = (u16) (M2C_FIELD(temp_v1_5, u16 *, 0x128) - var_s0_2);
                     } else {
@@ -2976,7 +2976,7 @@ void obj_frame_reset(void *arg0) {
         M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x124) = 10.0f;
         return;
     case 0x4D:
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
         var_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0xC);
 block_25:
         obj_clear_child_flag(var_a0);
@@ -2994,17 +2994,17 @@ block_12:
             return;
         }
 block_11:
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x10);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x10);
         obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0xC));
         obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x10));
         return;
     case 0x5:
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x18);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x18);
         obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x18));
         return;
     case 0x4F:
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
         var_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0xC);
         goto block_25;
     case 0x53:
@@ -3020,8 +3020,8 @@ block_11:
             M2C_FIELD(temp_a0_3, s32 *, 0xC) = 0;
             M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x10) = 0;
         } else {
-            ai_decay_timer(temp_a0_3 + 0xC);
-            ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x10);
+            ai_resolve_obj_index(temp_a0_3 + 0xC);
+            ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x10);
             obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0xC));
             obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x10));
         }
@@ -3031,14 +3031,14 @@ block_11:
         temp_a0_4 = M2C_FIELD(arg0, void **, 0xB8);
         temp_v1 = M2C_FIELD(temp_a0_4, u8 *, 0x11);
         if (temp_v1 == 1) {
-            ai_decay_timer(temp_a0_4 + 0x20);
+            ai_resolve_obj_index(temp_a0_4 + 0x20);
             obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x20));
             var_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x20);
             goto block_25;
         }
         if (temp_v1 == 2) {
-            ai_decay_timer(temp_a0_4 + 0x20);
-            ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x24);
+            ai_resolve_obj_index(temp_a0_4 + 0x20);
+            ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x24);
             obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x20));
             obj_clear_flag_c8(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x24));
             obj_clear_child_flag(M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x20));
@@ -3047,14 +3047,14 @@ block_11:
         }
         break;
     case 0x27:
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x14);
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x1C);
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x24);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0xC);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x14);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x1C);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x24);
         var_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x24);
         goto block_25;
     case 0x5F:
-        ai_decay_timer(M2C_FIELD(arg0, void **, 0xB8) + 0x2C);
+        ai_resolve_obj_index(M2C_FIELD(arg0, void **, 0xB8) + 0x2C);
         var_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s32 *, 0x2C);
         goto block_25;
     }
@@ -3450,7 +3450,7 @@ void enemy_ai_27(f32 **arg0, f32 **arg1) {
     void *var_a3;
 
     temp_s2 = M2C_FIELD(arg0, f32 **, 0);
-    char_anim_align(temp_s2);
+    char_move(temp_s2);
     char_anim_play_blend(temp_s2, 0, 0);
     char_anim_play(1, temp_s2);
     enemy_collide_move(temp_s2, D_800AF148, D_800AF154, 0);
@@ -3512,7 +3512,7 @@ void enemy_ai_27(f32 **arg0, f32 **arg1) {
             ai_set_state(arg0, 0xA);
             M2C_FIELD(arg0, u16 *, 0xAE) = 0x3CU;
         } else {
-            char_anim_get_frame(temp_s2, 0.0f);
+            char_set_velocity(temp_s2, 0.0f);
             temp_fv0 = ai_manhattan_dist_to_obj(temp_s2, D_800AF148);
             if (!(temp_fv0 < (f32) M2C_FIELD(arg1, u16 *, 0x12))) {
                 M2C_FIELD(arg1, f32 *, 0x30) = 0.0f;
@@ -3540,7 +3540,7 @@ block_38:
                         if (var_fs0 > 1.0f) {
                             var_fs0 = 1.0f;
                         }
-                        char_anim_get_frame(temp_s2, var_fs0);
+                        char_set_velocity(temp_s2, var_fs0);
                         var_a1 = 2.0f;
                         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
                         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) M2C_FIELD(arg0, f32 *, 0x38);
@@ -3560,7 +3560,7 @@ block_39:
                 if (var_fs0_2 > 3.0f) {
                     var_fs0_2 = 3.0f;
                 }
-                char_anim_get_frame(temp_s2, var_fs0_2);
+                char_set_velocity(temp_s2, var_fs0_2);
                 ai_target_away_from_player(arg0);
                 ai_turn_to_target(arg0, 1.0f);
                 M2C_FIELD(arg1, f32 *, 0x30) = (f32) (2.0f * var_fs0_2);
@@ -3573,7 +3573,7 @@ block_39:
         if (!(temp_v0_2 & 0xFFFF)) {
             ai_set_state(arg0, 0);
         } else {
-            char_anim_get_frame(temp_s2, 2.0f);
+            char_set_velocity(temp_s2, 2.0f);
             var_a1 = 2.0f;
             goto block_39;
         }
@@ -3582,7 +3582,7 @@ block_39:
         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0x20), f32 *, 0xA0) / 8.0f);
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0x20), f32 *, 0xA4) / 8.0f);
         M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0x20), f32 *, 0xA8) / 8.0f);
-        char_anim_get_frame(temp_s2, 0.5f);
+        char_set_velocity(temp_s2, 0.5f);
         ai_turn_to_target(arg0, 1.0f);
         if (ai_dist_to_target(arg0) < 5.0f) {
             ai_set_state(arg0, 8);
@@ -3592,7 +3592,7 @@ block_39:
         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0xA0) / 8.0f);
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0xA4) / 8.0f);
         M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), f32 *, 0xA8) / 8.0f);
-        char_anim_get_frame(temp_s2, 0.0f);
+        char_set_velocity(temp_s2, 0.0f);
         goto block_38;
     }
     temp_fv1_3 = M2C_FIELD(arg1, f32 *, 0x2C);
@@ -3669,7 +3669,7 @@ void enemy_ai_28(f32 **arg0, f32 **arg1) {
     void *temp_v0_5;
     void *temp_v1_2;
 
-    if ((M2C_FIELD(arg0, u16 *, 0xAA) != 0x13) && ((temp_s2 = M2C_FIELD(arg0, f32 **, 0), char_anim_align(temp_s2), temp_s4 = char_anim_play_blend(temp_s2, 0, 0), ((ai_move_step(temp_s2, 1) & 0xFF) == 0)) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB))) {
+    if ((M2C_FIELD(arg0, u16 *, 0xAA) != 0x13) && ((temp_s2 = M2C_FIELD(arg0, f32 **, 0), char_move(temp_s2), temp_s4 = char_anim_play_blend(temp_s2, 0, 0), ((ai_move_step(temp_s2, 1) & 0xFF) == 0)) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB))) {
         if (!(ai_player_is_vulnerable(arg0) & 0xFF)) {
             ai_set_state(arg0, 7);
         }
@@ -3816,7 +3816,7 @@ block_31:
             }
             goto block_31;
         }
-        char_anim_get_frame(temp_s2, 0.0f);
+        char_set_velocity(temp_s2, 0.0f);
         ai_target_player(arg0);
         ai_turn_to_target(arg0, 1.0f);
     }
@@ -4035,7 +4035,7 @@ void enemy_ai_22(f32 **arg0, f32 **arg1) {
     void *var_a3;
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     char_anim_play_blend(temp_s1, 0, 0);
     temp_v0 = M2C_FIELD(arg0, u16 *, 0xAA);
     switch (temp_v0) {
@@ -4129,7 +4129,7 @@ block_15:
             }
         }
         if (ai_check_hit_player_sphere(temp_s1, 0x13, 0) & 0xFF) {
-            ai_play_sfx_loop(temp_s1, 0x119);
+            ai_play_sfx_unowned(temp_s1, 0x119);
         }
         if (M2C_FIELD(temp_s1, u8 *, 0x134) != 0) {
             char_anim_play(0xB, temp_s1);
@@ -4146,7 +4146,7 @@ block_15:
         }
         break;
     }
-    char_anim_get_frame(temp_s1, 0.0f);
+    char_set_velocity(temp_s1, 0.0f);
     ai_target_player(arg0);
     ai_turn_to_target(arg0, 1.0f);
 }
@@ -4168,7 +4168,7 @@ void enemy_ai_23(f32 **arg0, f32 **arg1) {
     u16 temp_v1;
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     if (char_anim_play_blend(temp_s1, 0, 0) & 0xFF) {
         temp_a0 = M2C_FIELD(arg0, f32 **, 0);
         if (M2C_FIELD(temp_a0, u16 *, 0x13C) == 1) {
@@ -4187,7 +4187,7 @@ block_5:
             }
         } else {
 block_10:
-            ai_play_sfx_default(M2C_FIELD(arg0, f32 **, 0), var_a1);
+            ai_play_sfx_id(M2C_FIELD(arg0, f32 **, 0), var_a1);
         }
     }
     if (!(ai_move_step(temp_s1, 1) & 0xFF)) {
@@ -4240,7 +4240,7 @@ block_10:
         char_anim_play(2, M2C_FIELD(arg0, f32 **, 0));
         ai_set_state(arg0, 0);
         ai_set_state(arg0, 7);
-        char_anim_get_frame(temp_s1, 0.0f);
+        char_set_velocity(temp_s1, 0.0f);
         char_anim_play(0xB, temp_s1);
         M2C_FIELD(temp_s1, u16 *, 0x13C) = 0U;
         M2C_FIELD(temp_s1, u8 *, 0x134) = 0U;
@@ -4250,7 +4250,7 @@ block_10:
         char_anim_play(2, temp_s1);
         ai_target_player(arg0);
         ai_turn_to_target(arg0, 1.0f);
-        char_anim_get_frame(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+        char_set_velocity(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
         if ((ai_manhattan_dist_to_obj(temp_s1, D_800AF148) < 10.0f) && (player_add_health(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF)) {
             sp14 = 0;
             sp10 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s1, f32 *, 0x70);
@@ -4271,7 +4271,7 @@ block_41:
     default:
         return;
     case 5:
-        char_anim_get_frame(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+        char_set_velocity(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
         temp_v0_2 = M2C_FIELD(arg0, u16 *, 0xAE) - 1;
         M2C_FIELD(arg0, u16 *, 0xAE) = temp_v0_2;
         if (!(temp_v0_2 & 0xFFFF)) {
@@ -4281,7 +4281,7 @@ block_40:
         }
         break;
     case 7:
-        char_anim_get_frame(temp_s1, 0.0f);
+        char_set_velocity(temp_s1, 0.0f);
         char_anim_play(0xB, temp_s1);
         if ((M2C_FIELD(temp_s1, u16 *, 0x13C) == 1) && !(ai_can_see_obj(temp_s1, D_800AF148) & 0xFF)) {
             M2C_FIELD(temp_s1, u16 *, 0x13C) = 0U;
@@ -4294,7 +4294,7 @@ block_40:
         char_anim_play(2, temp_s1);
         ai_target_home(arg0);
         ai_turn_to_target(arg0, 1.0f);
-        char_anim_get_frame(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+        char_set_velocity(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
         if (!(ai_can_see_obj(temp_s1, D_800AF148) & 0xFF)) {
             if (ai_dist_to_target_xz(arg0) < 10.0f) {
                 char_anim_play(0xB, temp_s1);
@@ -4307,7 +4307,7 @@ block_40:
         }
         break;
     case 8:
-        char_anim_get_frame(temp_s1, 0.0f);
+        char_set_velocity(temp_s1, 0.0f);
         if (M2C_FIELD(temp_s1, u8 *, 0x134) != 0) {
             char_anim_play(2, temp_s1);
             goto block_40;
@@ -4339,7 +4339,7 @@ void enemy_ai_20(f32 **arg0, f32 **arg1) {
         if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x13A) == 2) {
             temp_v0 = M2C_FIELD(temp_s1, u16 *, 0x13C);
             if (((temp_v0 == 0) | (temp_v0 == 8)) != 0) {
-                ai_play_sfx_default(temp_s1, 1);
+                ai_play_sfx_id(temp_s1, 1);
             }
         }
         if ((M2C_FIELD(temp_s1, u16 *, 0x13A) == 3) && (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x32)) {
@@ -4351,7 +4351,7 @@ void enemy_ai_20(f32 **arg0, f32 **arg1) {
             if (temp_v1 == 1) {
                 var_a1 = 0x278;
 block_10:
-                ai_play_sfx_default(temp_s1, var_a1);
+                ai_play_sfx_id(temp_s1, var_a1);
             }
         }
     }
@@ -4422,7 +4422,7 @@ void enemy_ai_31(f32 **arg0, f32 **arg1) {
     temp_s2 = char_anim_play_blend(temp_s3, 0, 0);
     if (!(temp_s0 & 0xFF) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB)) {
         enemy_collide_move(temp_s3, D_800AF148, D_800AF154, 0);
-        char_anim_align(temp_s3);
+        char_move(temp_s3);
         temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
         switch (temp_v1) {
         case 11:
@@ -4466,7 +4466,7 @@ void enemy_ai_31(f32 **arg0, f32 **arg1) {
             M2C_FIELD(temp_v0, s32 *, 0xC4) = (s32) M2C_FIELD(arg0, s32 *, 0x3C);
             char_anim_play(2, M2C_FIELD(arg0, f32 **, 0));
             ai_set_state(arg0, 0);
-            ai_decay_timer(arg1 + 0xC);
+            ai_resolve_obj_index(arg1 + 0xC);
             ai_path_get_point(arg0, M2C_FIELD(arg1, void **, 0xC), arg0 + 0xB0);
 block_32:
             char_anim_play(2, temp_s3);
@@ -4480,7 +4480,7 @@ block_32:
                 }
             }
             char_anim_play(2, temp_s3);
-            char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s3);
+            char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s3);
             ai_turn_to_target(arg0, 1.0f);
             if (ai_dist_to_target(arg0) < 20.0f) {
                 ai_path_advance(arg0, M2C_FIELD(arg1, void **, 0xC), arg0 + 0xB0, 1);
@@ -4497,7 +4497,7 @@ block_46:
             if (ai_can_see_obj(temp_s3, D_800AF148) & 0xFF) {
                 if (ai_manhattan_dist_to_obj(temp_s3, D_800AF148) < 25.0f) {
                     if (ai_manhattan_dist_to_obj(temp_s3, D_800AF148) < 20.0f) {
-                        char_anim_get_speed(0.0f, (f32 *)3, temp_s3);
+                        char_set_speed(0.0f, (f32 *)3, temp_s3);
                     }
                     char_anim_play(3, temp_s3);
                     if ((temp_s2 & 0xFF) && (M2C_FIELD(temp_s3, u16 *, 0x13C) == 8)) {
@@ -4513,7 +4513,7 @@ block_46:
                         return;
                     }
                 } else {
-                    char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s3);
+                    char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s3);
                     if (M2C_FIELD(temp_s3, u8 *, 0x134) != 0) {
                         goto block_32;
                     }
@@ -4616,7 +4616,7 @@ void enemy_ai_12(f32 **arg0, f32 **arg1) {
     void *var_a3;
 
     temp_s2 = M2C_FIELD(arg0, f32 **, 0);
-    char_anim_align(temp_s2);
+    char_move(temp_s2);
     char_anim_play_blend(temp_s2, 0, 0);
     temp_s0 = temp_s2 + 0x40;
     temp_s4 = ai_move_step(temp_s2, 1);
@@ -4676,7 +4676,7 @@ void enemy_ai_12(f32 **arg0, f32 **arg1) {
         ai_set_state(arg0, 8);
         return;
     case 8:
-        char_anim_get_frame(temp_s2, 0.0f);
+        char_set_velocity(temp_s2, 0.0f);
         if ((ai_can_see_obj(temp_s2, D_800AF148) & 0xFF) && (trigger_get_flag(0) & 0xFF)) {
             ai_set_state(arg0, 0);
         }
@@ -4689,7 +4689,7 @@ void enemy_ai_12(f32 **arg0, f32 **arg1) {
         return;
     case 4:
     case 10:
-        char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s2);
+        char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s2);
         /* fallthrough */
     case 0:
         if (!(temp_s4 & 0xFF)) {
@@ -4743,7 +4743,7 @@ block_28:
         }
         if (M2C_FIELD(arg0, u16 *, 0xAA) == 4) {
             if (temp_fs1 < 0.5f) {
-                char_anim_get_speed(0.0f, temp_s2);
+                char_set_speed(0.0f, temp_s2);
                 ai_set_state(arg0, 0);
             } else {
                 var_v0_2 = 1;
@@ -4786,10 +4786,10 @@ block_28:
         if (temp_v0_2 != 0) {
             M2C_FIELD(arg0, u16 *, 0xB6) = (u16) (temp_v0_2 - 1);
             char_anim_play(2, temp_s2);
-            char_anim_get_speed(0.0f, temp_s2);
+            char_set_speed(0.0f, temp_s2);
         } else {
             char_anim_play(2, temp_s2);
-            char_anim_get_speed(((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 0.5f, temp_s2);
+            char_set_speed(((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 0.5f, temp_s2);
             M2C_FIELD(arg0, M2C_UNK32 *, 0x9C) = (M2C_UNK32) M2C_FIELD(arg0, M2C_UNK32 *, 0x34);
             M2C_FIELD(arg0, M2C_UNK32 *, 0xA0) = (M2C_UNK32) M2C_FIELD(arg0, M2C_UNK32 *, 0x38);
             M2C_FIELD(arg0, M2C_UNK32 *, 0xA4) = (M2C_UNK32) M2C_FIELD(arg0, M2C_UNK32 *, 0x3C);
@@ -4860,7 +4860,7 @@ void enemy_ai_10(f32 **arg0, f32 **arg1) {
     void *var_a3_2;
 
     temp_s2 = M2C_FIELD(arg0, f32 **, 0);
-    char_anim_align(temp_s2);
+    char_move(temp_s2);
     temp_s4 = char_anim_play_blend(temp_s2, 0, 0);
     if (!(ai_move_step(temp_s2, 1) & 0xFF)) {
         temp_a0 = M2C_FIELD(arg0, u16 *, 0xAA);
@@ -4979,7 +4979,7 @@ block_82:
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) M2C_FIELD(arg0, f32 *, 0x38);
         M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
         if (ai_dist_to_target(arg0) < 5.0f) {
-            char_anim_get_frame(temp_s2, 0.0f);
+            char_set_velocity(temp_s2, 0.0f);
             M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) - M2C_FIELD(arg0, f32 *, 0x24));
             M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) - M2C_FIELD(arg0, f32 *, 0x28));
             M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(arg0, f32 *, 0x3C) - M2C_FIELD(arg0, f32 *, 0x2C));
@@ -4987,7 +4987,7 @@ block_82:
             ai_set_state(arg0, 0xF);
         } else {
             ai_turn_to_target(arg0, 1.0f);
-            char_anim_get_frame(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+            char_set_velocity(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
             if ((ai_can_see_obj(temp_s2, D_800AF148) & 0xFF) && (ai_can_see_obj(temp_s2, D_800AF148) & 0xFF) && ((f32) M2C_FIELD(arg1, s16 *, 0xC) <= M2C_FIELD(D_800AF148, f32 *, 0x34))) {
 block_42:
                 ai_play_sfx_pitched(M2C_FIELD(arg0, f32 **, 0), 4, (f32) (s32) (2.0f * rand_signed_float()));
@@ -5001,7 +5001,7 @@ block_42:
         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) M2C_FIELD(arg0, f32 *, 0x38);
         M2C_FIELD(arg0, f32 *, 0xA4) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
-        char_anim_get_frame(temp_s2, 0.0f);
+        char_set_velocity(temp_s2, 0.0f);
         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) - (M2C_FIELD(arg0, f32 *, 0x24) * 50.0f));
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) - (M2C_FIELD(arg0, f32 *, 0x28) * 50.0f));
         M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(arg0, f32 *, 0x3C) - (M2C_FIELD(arg0, f32 *, 0x2C) * 50.0f));
@@ -5040,7 +5040,7 @@ block_42:
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) - ((f32) M2C_FIELD(arg1, u16 *, 0x10) * M2C_FIELD(arg0, f32 *, 0x28)));
         M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(arg0, f32 *, 0x3C) - ((f32) M2C_FIELD(arg1, u16 *, 0x10) * M2C_FIELD(arg0, f32 *, 0x2C)));
         ai_turn_to_target(arg0, 1.0f);
-        char_anim_get_frame(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+        char_set_velocity(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
         if (ai_dist_to_target(arg0) < 5.0f) {
             if (M2C_FIELD(arg0, u16 *, 0xAA) == 0xE) {
                 ai_set_state(arg0, 8);
@@ -5067,7 +5067,7 @@ block_81:
             M2C_FIELD(arg0, f32 *, 0xA0) = temp_fv1;
         }
         ai_turn_to_target(arg0, 5.0f);
-        char_anim_get_frame(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+        char_set_velocity(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
         if (ai_manhattan_dist_to_obj(temp_s2, D_800AF148) < (f32) M2C_FIELD(arg1, u16 *, 4)) {
             ai_set_state(arg0, 4);
             char_anim_play(3, temp_s2);
@@ -5088,7 +5088,7 @@ block_80:
         if (M2C_FIELD(arg0, f32 *, 0xA0) < temp_fv1_2) {
             M2C_FIELD(arg0, f32 *, 0xA0) = temp_fv1_2;
         }
-        char_anim_get_frame(temp_s2, 0.0f);
+        char_set_velocity(temp_s2, 0.0f);
         if (M2C_FIELD(temp_s2, u16 *, 0x13A) == 3) {
             if (M2C_FIELD(temp_s2, u16 *, 0x13C) == 0x14) {
                 ai_play_sfx(temp_s2, NULL);
@@ -5110,7 +5110,7 @@ block_80:
         M2C_FIELD(temp_s2, u8 *, 0x138) = 0xFFU;
         M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) & 0xFFF7);
         char_anim_play(2, temp_s2);
-        char_anim_get_frame(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
+        char_set_velocity(temp_s2, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
         var_a1_3 = 5.0f;
         if ((u16) M2C_FIELD(arg0, u16 *, 0xAE) < 3U) {
             var_a1_3 = 1.0f;
@@ -5337,7 +5337,7 @@ void enemy_ai_08(f32 **arg0, f32 **arg1, f32 *arg3) {
         break;
     case 0:
         char_anim_play(9, temp_s1);
-        char_anim_align(temp_s1);
+        char_move(temp_s1);
         char_anim_play_blend(temp_s1, 0, 0);
         enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         if (ai_can_see_obj(temp_s1, D_800AF148) & 0xFF) {
@@ -5353,13 +5353,13 @@ void enemy_ai_08(f32 **arg0, f32 **arg1, f32 *arg3) {
         }
         ai_turn_to_target(arg0, var_a1);
         if (!(rand_byte() & 0x1F)) {
-            char_anim_get_frame(temp_s1, ((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 1.5f);
+            char_set_velocity(temp_s1, ((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 1.5f);
         } else {
             temp_fa0 = (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f;
-            char_anim_get_speed((rand_signed_float() * 0.3f * temp_fa0) + temp_fa0, temp_s1);
+            char_set_speed((rand_signed_float() * 0.3f * temp_fa0) + temp_fa0, temp_s1);
         }
         if (M2C_FIELD(arg0, u16 *, 0xAE) != 0) {
-            char_anim_get_speed(((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 0.3f, temp_s1);
+            char_set_speed(((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 0.3f, temp_s1);
             M2C_FIELD(arg0, u16 *, 0xAE) = (u16) (M2C_FIELD(arg0, u16 *, 0xAE) - 1);
         } else if (temp_fv0 < (M2C_FIELD(temp_s1, f32 *, 0x124) + 4.0f + 2.5f)) {
             ai_set_state(arg0, 6);
@@ -5441,9 +5441,9 @@ void enemy_ai_06(f32 **arg0, f32 **arg1) {
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
     if (M2C_FIELD(temp_s1, u16 *, 0x13A) != 3) {
-        ai_attack_update(temp_s1);
+        ai_play_anim_sfx(temp_s1);
     }
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     temp_v0 = M2C_FIELD(arg0, u16 *, 0xAA);
     switch (temp_v0) {
     case 11:
@@ -5496,7 +5496,7 @@ block_28:
     case 8:
         char_anim_play(1, temp_s1);
         char_anim_play_blend(temp_s1, 0, 0);
-        char_anim_get_frame(temp_s1, 0.0f);
+        char_set_velocity(temp_s1, 0.0f);
         ai_target_player(arg0);
         ai_turn_to_target(arg0, 1.0f);
         if (ai_can_see_obj(temp_s1, D_800AF148) & 0xFF) {
@@ -5582,7 +5582,7 @@ void enemy_ai_09(f32 **arg0, f32 **arg1) {
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
     var_s4 = 0;
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     char_anim_play_blend(temp_s1, 0, 0);
     temp_v0 = ai_move_step(temp_s1, 1);
     if (!(temp_v0 & 0xFF)) {
@@ -5674,12 +5674,12 @@ block_8:
                 }
             }
             if (!(rand_byte() & 0xF)) {
-                char_anim_get_frame(temp_s1, ((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 1.5f);
+                char_set_velocity(temp_s1, ((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f) * 1.5f);
                 char_anim_play_blend(temp_s1, 0, 0);
             } else {
                 var_a1 = (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f;
 block_32:
-                char_anim_get_frame(temp_s1, var_a1);
+                char_set_velocity(temp_s1, var_a1);
             }
             if (M2C_FIELD(arg1, u16 *, 0xA) != 0) {
                 if (!(temp_v0 & 0xFF) && (M2C_FIELD(arg0, u16 *, 0xB0) == 1) && (M2C_FIELD(temp_s1, u16 *, 0x13C) == 2)) {
@@ -5707,7 +5707,7 @@ block_32:
                         var_s4 = 1;
                         var_v0 = 1 & 0xFF;
                         if (sfx_is_playing_id(&D_800D3720, 0x1F2) == 0) {
-                            ai_play_sfx_default(temp_s1, 0x1F2);
+                            ai_play_sfx_id(temp_s1, 0x1F2);
                             temp_v1_4 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x130), void **, 0x90);
                             M2C_FIELD(temp_v1_4, u16 *, 0xC8) = (u16) (M2C_FIELD(temp_v1_4, u16 *, 0xC8) | 0x1000);
                             goto block_52;
@@ -5803,7 +5803,7 @@ void enemy_ai_03(f32 **arg0, f32 **arg1) {
         goto block_5;
     }
 block_5:
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
     temp_s4 = char_anim_play_blend(temp_s1, 0, 0);
     switch (temp_v1) {                              /* switch 1 */
@@ -5882,7 +5882,7 @@ block_77:
         if (ai_move_toward_obj(temp_s1, D_800AF148, 8.0f) & 0xFF) {
             char_anim_play(3, temp_s1);
             if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0) {
-                ai_play_sfx_loop(temp_s1, 0x1EC);
+                ai_play_sfx_unowned(temp_s1, 0x1EC);
             }
             if (ai_move_toward_obj(temp_s1, D_800AF148, 2.0f) & 0xFF) {
                 ai_damage_player(arg0);
@@ -5916,7 +5916,7 @@ block_29:
         if (temp_v1_4 >= 6U) {
             var_fa0 = -((f32) (temp_v1_4 - 5) / (2.0f * var_fs0));
 block_38:
-            char_anim_get_speed(var_fa0, temp_s1);
+            char_set_speed(var_fa0, temp_s1);
         } else {
             if (temp_v1_4 == 5) {
                 if (ai_can_see_obj(temp_s1, D_800AF148) & 0xFF) {
@@ -5939,7 +5939,7 @@ block_38:
         char_anim_play(9, temp_s1);
         var_fs3 = -6.0f;
         if (ai_dist_to_target(arg0) > 6.0f) {
-            char_anim_get_speed(0.5f, temp_s1);
+            char_set_speed(0.5f, temp_s1);
             if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x11) {
                 M2C_FIELD(temp_s1, u16 *, 0x13C) = 0U;
             }
@@ -5952,7 +5952,7 @@ block_38:
             sp30 = 0.0f;
             sp28 = -1.0f;
             sp2C = 0;
-            char_anim_get_speed(sp30, temp_s1);
+            char_set_speed(sp30, temp_s1);
             ai_turn_toward_dir(&sp28, temp_s1);
             if ((u16) M2C_FIELD(arg0, u16 *, 0xB2) < 2U) {
                 if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x11) {
@@ -5962,7 +5962,7 @@ block_38:
             } else {
                 if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x1C) {
                     sfx_play_obj(&D_800D3720, 0x1F0, temp_s1, 2);
-                    ai_play_sfx_loop(temp_s1, 0x17D);
+                    ai_play_sfx_unowned(temp_s1, 0x17D);
                 }
                 if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x1E) {
                     M2C_FIELD(temp_s1, u16 *, 0x13C) = 0x1DU;
@@ -5985,9 +5985,9 @@ block_38:
             return;
         }
         char_anim_play(5, temp_s1);
-        char_anim_get_speed(0.0f, temp_s1);
+        char_set_speed(0.0f, temp_s1);
         if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 1) {
-            ai_play_sfx_loop(temp_s1, 0x1ED);
+            ai_play_sfx_unowned(temp_s1, 0x1ED);
         }
         if (M2C_FIELD(temp_s1, u8 *, 0x134) != 0) {
             char_anim_play(2, temp_s1);
@@ -5997,11 +5997,11 @@ block_38:
         if (M2C_FIELD(arg0, u16 *, 0xB4) == 3) {
             ai_set_state(arg0, 6);
             M2C_FIELD(arg0, u16 *, 0xB2) = 0U;
-            ai_lerp_anim_bounds(arg0, 0x3F000000, 0x3F000000);
+            ai_target_zone_lerp(arg0, 0x3F000000, 0x3F000000);
         }
         goto block_77;
     case 4:                                         /* switch 1 */
-        char_anim_get_speed(0.0f, temp_s1);
+        char_set_speed(0.0f, temp_s1);
         char_anim_play(3, temp_s1);
         if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0) {
             M2C_FIELD(arg0, u16 *, 0xB6) = 0U;
@@ -6088,7 +6088,7 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
         temp_s0 = M2C_FIELD(arg0, f32 **, 0);
         ai_move_step(temp_s0, 1);
         temp_s5 = char_anim_play_blend(temp_s0, 0, 0);
-        char_anim_align(temp_s0);
+        char_move(temp_s0);
         temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
         switch (temp_v1) {                          /* switch 1; irregular */
         case 11:                                    /* switch 1 */
@@ -6145,7 +6145,7 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
                 ai_play_sfx_once(temp_s0, var_a1);
             }
             char_anim_play(1, temp_s0);
-            char_anim_get_speed(0.0f, temp_s0);
+            char_set_speed(0.0f, temp_s0);
             var_a3_2 = 0;
             var_v0 = 0 * 4;
             if ((M2C_FIELD(D_800AF154, s32 *, 0x15C) > 0) & (0 ^ 1)) {
@@ -6228,7 +6228,7 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
             break;
         case 6:                                     /* switch 1 */
             char_anim_play(6, temp_s0);
-            char_anim_get_frame(temp_s0, 0.0f);
+            char_set_velocity(temp_s0, 0.0f);
             if (M2C_FIELD(temp_s0, u8 *, 0x134) != 0) {
                 M2C_FIELD(temp_s0, u16 *, 0x128) = 0U;
                 ai_set_state(arg0, 0x13);
@@ -6413,10 +6413,10 @@ void enemy_ai_17(f32 **arg0, f32 **arg1) {
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
     char_anim_play(1, temp_s1);
-    char_anim_get_frame(temp_s1, 0.0f);
+    char_set_velocity(temp_s1, 0.0f);
     char_anim_play_blend(temp_s1, 0, 0x14);
     ai_move_step(temp_s1, 0);
-    ai_attack_update(temp_s1);
+    ai_play_anim_sfx(temp_s1);
     temp_a0 = M2C_FIELD(arg1, s16 *, 0xA);
     var_s3 = 0;
     if (temp_a0 >= 0) {
@@ -6528,10 +6528,10 @@ void enemy_ai_18(f32 **arg0, f32 **arg1) {
         var_a0 = 7;
     }
     char_anim_play(var_a0, temp_s0);
-    char_anim_get_frame(temp_s0, 0.0f);
+    char_set_velocity(temp_s0, 0.0f);
     char_anim_play_blend(temp_s0, 0, 0x14);
     ai_move_step(temp_s0, 0);
-    ai_attack_update(temp_s0);
+    ai_play_anim_sfx(temp_s0);
 }
 
 void enemy_ai_04(f32 **arg0, f32 **arg1) {
@@ -6562,9 +6562,9 @@ void enemy_ai_04(f32 **arg0, f32 **arg1) {
     void *var_a3_2;
 
     temp_s1 = M2C_FIELD(arg0, f32 **, 0);
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     char_anim_play_blend(temp_s1, 0, 0);
-    ai_attack_update(temp_s1);
+    ai_play_anim_sfx(temp_s1);
     if (!(ai_move_step(temp_s1, 1) & 0xFF)) {
         enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, M2C_FIELD(arg1, u8 *, 0xD) == 1);
     } else {
@@ -6672,10 +6672,10 @@ block_11:
         if (temp_v0_4 != 0) {
             M2C_FIELD(arg0, u16 *, 0xB0) = (u16) (temp_v0_4 - 1);
             char_anim_play(2, temp_s1);
-            char_anim_get_frame(temp_s1, 0.0f);
+            char_set_velocity(temp_s1, 0.0f);
             return;
         }
-        char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, var_a0, temp_s1);
+        char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, var_a0, temp_s1);
         char_anim_play(2, temp_s1);
         temp_v0_5 = M2C_FIELD(arg0, u16 *, 0xB6) - 1;
         M2C_FIELD(arg0, u16 *, 0xB6) = temp_v0_5;
@@ -6696,7 +6696,7 @@ block_50:
         return;
     case 4:
         char_anim_play(3, temp_s1);
-        char_anim_get_speed(0.0f, temp_s1);
+        char_set_speed(0.0f, temp_s1);
         ai_target_player(arg0);
         ai_turn_to_target(arg0, 1.0f);
         if (M2C_FIELD(temp_s1, u8 *, 0x134) == 0) {
@@ -6719,7 +6719,7 @@ block_49:
         if ((M2C_FIELD(temp_s1, u16 *, 0x13A) == 3) && (M2C_FIELD(temp_s1, u8 *, 0x134) != 0)) {
             char_anim_play(2, temp_s1);
         }
-        char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
+        char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
         ai_turn_to_target(arg0, 3.0f);
         temp_v0_6 = M2C_FIELD(arg0, u16 *, 0xB6) - 1;
         M2C_FIELD(arg0, u16 *, 0xB6) = temp_v0_6;
@@ -6837,7 +6837,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
     sp98 = M2C_FIELD(&D_800C1100, M2C_UNK32 *, 8);
     temp_s2 = M2C_FIELD(arg0, f32 **, 0);
     M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) | 4);
-    char_anim_align(temp_s2, &D_800C1100);
+    char_move(temp_s2, &D_800C1100);
     char_anim_play_blend(temp_s2, 0, 0);
     ai_move_step(temp_s2, 1);
     M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x138) = 0xA0;
@@ -6877,7 +6877,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
                 var_a2 += 0x10;
                 var_a3 += 0x10;
             } while (var_a2 != (temp_v1 + 0x80));
-            levobj_get_level_entry(D_800AF154, M2C_FIELD(arg0, void **, 0x90), &sp100, var_a3);
+            levobj_update_bounds(D_800AF154, M2C_FIELD(arg0, void **, 0x90), &sp100, var_a3);
             var_a3_2 = arg0 + 4;
             var_a2_2 = M2C_FIELD(arg0, void **, 0x90) + 0x70;
             do {
@@ -7044,7 +7044,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
         sp60 += (sp20 * (f32) M2C_FIELD(arg0, u16 *, 0xB4)) / 10.0f;
         sp68 += (sp28 * (f32) M2C_FIELD(arg0, u16 *, 0xB4)) / 10.0f;
         ai_turn_toward_dir(&sp60, temp_s2);
-        char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s2);
+        char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s2);
         M2C_FIELD(arg0, u16 *, 0xB2) = (u16) (s32) (temp_fs1 * 5.0f);
         var_fs4 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &spF0, NULL) + 5.0f;
         temp_fv0_3 = M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.0f;
@@ -7061,7 +7061,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
         if (temp_fs0 <= 2.0f) {
             var_fa0 = 0.5f;
         }
-        char_anim_get_speed(var_fa0, temp_s2);
+        char_set_speed(var_fa0, temp_s2);
         if (temp_fs0 <= 1.0f) {
             M2C_FIELD(temp_s2, f32 *, 0x70) = sp70;
             M2C_FIELD(temp_s2, f32 *, 0x74) = sp74;
@@ -7078,7 +7078,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
     case 9:
         char_anim_play(1, temp_s2);
         ai_turn_toward_dir(&sp90, temp_s2);
-        char_anim_get_speed(0.0f, temp_s2);
+        char_set_speed(0.0f, temp_s2);
         M2C_FIELD(temp_s2, f32 *, 0x70) = sp70;
         M2C_FIELD(temp_s2, f32 *, 0x74) = sp74;
         M2C_FIELD(temp_s2, f32 *, 0x78) = sp78;
@@ -7239,7 +7239,7 @@ block_19:
             obj_spawn_debris(0, 5, 0x28, 0x08650805, M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x70), M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x74) + 5.0f, M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x78), 1.0f);
             goto block_18;
         }
-        obj_apply_knockback(M2C_FIELD(arg0, f32 **, 0), 0xFF, 0, 0);
+        obj_set_tint(M2C_FIELD(arg0, f32 **, 0), 0xFF, 0, 0);
     }
 }
 
@@ -7256,7 +7256,7 @@ void enemy_ai_29(f32 **arg0, f32 **arg1) {
 
     temp_s2 = M2C_FIELD(arg0, f32 **, 0);
     temp_s3 = char_anim_play_blend(temp_s2, 0, 0);
-    char_anim_align(temp_s2);
+    char_move(temp_s2);
     temp_v1 = M2C_FIELD(arg0, u16 *, 0xAA);
     switch (temp_v1) {                              /* irregular */
     case 11:
@@ -7300,7 +7300,7 @@ void enemy_ai_29(f32 **arg0, f32 **arg1) {
         M2C_FIELD(temp_v0, s32 *, 0xC4) = (s32) M2C_FIELD(arg0, s32 *, 0x3C);
         char_anim_play(2, M2C_FIELD(arg0, f32 **, 0));
         ai_set_state(arg0, 0);
-        char_anim_get_frame(temp_s2, 0.0f);
+        char_set_velocity(temp_s2, 0.0f);
         char_anim_play(1, M2C_FIELD(arg0, f32 **, 0));
         M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) | 8);
         return;
@@ -7372,7 +7372,7 @@ void enemy_ai_30(f32 **arg0, f32 **arg1) {
     }
     if ((M2C_FIELD(arg1, u8 *, 0x2A) != 0) && (M2C_FIELD(arg0, u16 *, 0xAA) != 0xB)) {
         if (temp_s3 & 0xFF) {
-            char_anim_align(temp_s1);
+            char_move(temp_s1);
         }
         char_anim_play(1, temp_s1);
         return;
@@ -7387,7 +7387,7 @@ void enemy_ai_30(f32 **arg0, f32 **arg1) {
             return;
         }
     }
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     temp_v1_3 = M2C_FIELD(arg0, u16 *, 0xAA);
     temp_fs0 = collision_test_sphere(M2C_FIELD(temp_s1, f32 *, 0x70), M2C_FIELD(temp_s1, f32 *, 0x78), &sp18, &sp28);
     switch (temp_v1_3) {                            /* switch 1 */
@@ -7456,7 +7456,7 @@ void enemy_ai_30(f32 **arg0, f32 **arg1) {
             }
             ai_play_sfx_once(temp_s1, var_a1);
         }
-        char_anim_get_speed(1.0f, temp_s1);
+        char_set_speed(1.0f, temp_s1);
         if ((M2C_FIELD(arg0, u16 *, 0xAE) == 0) && (trigger_get_flag(M2C_FIELD(arg1, s16 *, 0x10)) & 0xFF)) {
             M2C_FIELD(arg0, u16 *, 0xAE) = (u16) (M2C_FIELD(arg0, u16 *, 0xAE) + 1);
             ai_path_get_point(arg0, M2C_FIELD(arg1, void **, 0x14), arg0 + 0xB0);
@@ -7504,11 +7504,11 @@ block_46:
             }
         } else {
             if (M2C_FIELD(temp_s1, u16 *, 0x13A) == 9) {
-                char_anim_get_frame(temp_s1, 0.0f);
+                char_set_velocity(temp_s1, 0.0f);
                 if (M2C_FIELD(temp_s1, u8 *, 0x134) != 0) {
                     char_anim_play(2, temp_s1);
                     M2C_FIELD(temp_s1, s16 *, 0x13C) = 0x17;
-                    char_anim_get_frame(temp_s1, 1.0f);
+                    char_set_velocity(temp_s1, 1.0f);
                 }
             }
             temp_fv0 = M2C_FIELD(temp_s1, f32 *, 0x74);
@@ -7527,7 +7527,7 @@ block_46:
         break;
     case 6:                                         /* switch 1 */
         char_anim_play(1, temp_s1);
-        char_anim_get_speed(0.0f, temp_s1);
+        char_set_speed(0.0f, temp_s1);
         temp_v1_7 = M2C_FIELD(arg0, u16 *, 0xB6);
         temp_a0 = temp_v1_7 & 0xFFFF;
         if (temp_a0 < 0xBEU) {
@@ -7648,7 +7648,7 @@ void enemy_ai_11(f32 **arg0, f32 **arg1) {
     sp50 = M2C_FIELD(temp_s1, f32 *, 0x70);
     sp54 = M2C_FIELD(temp_s1, f32 *, 0x74);
     sp58 = M2C_FIELD(temp_s1, f32 *, 0x78);
-    char_anim_align(temp_s1);
+    char_move(temp_s1);
     var_s3 = -1;
     if ((M2C_FIELD(arg0, u16 *, 0xAA) == 4) && (M2C_FIELD(arg0, u16 *, 0xB2) & 1)) {
         D_800E96E0 = 0;
@@ -7746,7 +7746,7 @@ block_12:
         case 0:
             M2C_FIELD(arg0, u16 *, 0xB0) = 9U;
             ai_target_player(arg0);
-            char_anim_get_speed(0.0f, temp_s1);
+            char_set_speed(0.0f, temp_s1);
             ai_turn_to_target(arg0, 0.0f);
             temp_a0 = M2C_FIELD(arg1, s16 *, 0xE);
             if ((temp_a0 == -1) || (trigger_get_flag(temp_a0) & 0xFF)) {
@@ -7824,7 +7824,7 @@ block_57:
             M2C_FIELD(temp_s1, f32 *, 0x74) = var_fv0_2;
             temp_fv1_3 = ai_manhattan_dist_to_obj(temp_s1, D_800AF148);
             if (M2C_FIELD(arg0, u16 *, 0xAA) == 4) {
-                char_anim_get_speed(0.0f, temp_s1);
+                char_set_speed(0.0f, temp_s1);
             } else {
                 if (temp_fv1_3 < 30.0f) {
                     var_fs1 = 3.0f;
@@ -7838,7 +7838,7 @@ block_57:
                 sp48 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s1, f32 *, 0x78);
                 vec3_normalize(&sp40);
                 temp_fs0 = (sp40 * M2C_FIELD(temp_s1, f32 *, 0x80)) + (sp48 * M2C_FIELD(temp_s1, f32 *, 0x88));
-                char_anim_get_speed(var_fs1 * 1.5f, temp_s1);
+                char_set_speed(var_fs1 * 1.5f, temp_s1);
                 if (fabsf(temp_fs0) > 0.1f) {
                     ai_turn_to_target(arg0, 2.0f * var_fs1);
                 }
@@ -7860,10 +7860,10 @@ block_57:
         case 1:
             if ((u16) M2C_FIELD(arg0, u16 *, 0xB2) >= 0x29U) {
                 M2C_FIELD(arg0, u16 *, 0xB0) = 0U;
-                char_anim_get_frame(temp_s1, 0.0f);
+                char_set_velocity(temp_s1, 0.0f);
             } else {
                 M2C_FIELD(arg0, u16 *, 0xB0) = 9U;
-                char_anim_get_speed(1.0f, temp_s1);
+                char_set_speed(1.0f, temp_s1);
             }
             temp_v0_4 = M2C_FIELD(arg0, u16 *, 0xB2) - 1;
             M2C_FIELD(arg0, u16 *, 0xB2) = temp_v0_4;
@@ -7885,7 +7885,7 @@ block_57:
             }
             break;
         case 14:
-            char_anim_get_speed(0.0f, temp_s1);
+            char_set_speed(0.0f, temp_s1);
             ai_turn_to_target(arg0, 0.0f);
             M2C_FIELD(temp_s1, f32 *, 0x74) = (f32) (M2C_FIELD(temp_s1, f32 *, 0x74) + 2.0f);
             temp_v0_5 = M2C_FIELD(arg0, u16 *, 0xB2) - 1;
@@ -7958,7 +7958,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
         }
         char_anim_play_blend(temp_s1, var_a1, 0);
         temp_s2 = ai_can_see_obj(temp_s1, D_800AF148);
-        char_anim_align(temp_s1);
+        char_move(temp_s1);
         if (!(temp_v0 & 0xFF)) {
             enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
         }
@@ -7974,7 +7974,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
             ai_target_player(arg0);
         }
         if (M2C_FIELD(temp_s1, u16 *, 0x13A) != 3) {
-            ai_attack_update(temp_s1);
+            ai_play_anim_sfx(temp_s1);
         }
         temp_v1_3 = M2C_FIELD(arg0, u16 *, 0xAA);
         switch (temp_v1_3) {
@@ -8024,7 +8024,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
             return;
         case 0:
             char_anim_play(2, temp_s1);
-            char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
+            char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
             ai_turn_to_target(arg0, 1.0f);
             if (ai_dist_to_target(arg0) < 10.0f) {
                 ai_target_random(arg0);
@@ -8034,7 +8034,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
         case 9:
             ai_target_player(arg0);
             char_anim_play(2, temp_s1);
-            char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
+            char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
             ai_turn_to_target(arg0, 0.2f);
             if (ai_dist_to_target(arg0) < (f32) M2C_FIELD(arg1, u16 *, 0xC)) {
                 M2C_FIELD(arg0, u16 *, 0xAA) = 4U;
@@ -8045,7 +8045,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
         case 4:
             ai_target_player(arg0);
             char_anim_play(3, temp_s1);
-            char_anim_get_frame(temp_s1, 0.0f);
+            char_set_velocity(temp_s1, 0.0f);
             if ((ai_get_attack_flags(temp_s1) & 0xFF) && (ai_move_toward_obj(temp_s1, D_800AF148, (f32) M2C_FIELD(arg1, u16 *, 4)) & 0xFF)) {
                 if (player_add_health(D_800AF148, -5) & 0xFF) {
                     player_hurt_bounce(D_800AF148, 0, 0x40900000, 0);
@@ -8061,7 +8061,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
             break;
         case 5:
             char_anim_play(2, temp_s1);
-            char_anim_get_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
+            char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s1);
             ai_turn_to_target(arg0, 1.0f);
             if (ai_dist_to_target(arg0) < 10.0f) {
                 ai_target_random(arg0);
@@ -8079,11 +8079,11 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
             if (M2C_FIELD(temp_s1, u16 *, 0x13A) != 6) {
                 ai_spawn_drop(M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x130), void **, 0xB8));
                 char_anim_play(6, temp_s1);
-                char_anim_get_frame(temp_s1, 0.0f);
+                char_set_velocity(temp_s1, 0.0f);
                 return;
             }
             char_anim_play(6, temp_s1);
-            char_anim_get_frame(temp_s1, 0.0f);
+            char_set_velocity(temp_s1, 0.0f);
             if (M2C_FIELD(temp_s1, u8 *, 0x134) != 0) {
                 M2C_FIELD(temp_s1, u16 *, 0x128) = 0U;
                 ai_set_state(arg0, 0x13);
@@ -8638,7 +8638,7 @@ void npc_talk_update(f32 **arg0) {
                             var_a2 += 0x10;
                             var_a3 += 0x10;
                         } while (var_a2 != (temp_v1_3 + 0x80));
-                        levobj_get_level_entry(D_800AF154, M2C_FIELD(temp_s0, void **, 0x90), &sp18, var_a3);
+                        levobj_update_bounds(D_800AF154, M2C_FIELD(temp_s0, void **, 0x90), &sp18, var_a3);
                         var_a3_2 = temp_s0 + 4;
                         var_a2_2 = M2C_FIELD(temp_s0, void **, 0x90) + 0x70;
                         do {
@@ -8737,9 +8737,9 @@ s32 flyer_ai_update(f32 **arg0, s32 arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5
         temp_v0 = ai_move_step(temp_s2, 1);
         if (!(temp_v0 & 0xFF) || (var_v0 = temp_fp & 0xFF, (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB))) {
             if (M2C_FIELD(temp_s2, u16 *, 0x13A) != 3) {
-                ai_attack_update(temp_s2);
+                ai_play_anim_sfx(temp_s2);
             }
-            char_anim_align(temp_s2);
+            char_move(temp_s2);
             if (!(temp_v0 & 0xFF)) {
                 enemy_collide_move(M2C_FIELD(arg0, f32 **, 0), D_800AF148, D_800AF154, 0);
             }
@@ -8911,18 +8911,18 @@ block_115:
             case 17:                                /* switch 1 */
                 if (M2C_FIELD(arg2, u8 *, 0x1F) != 0) {
                     char_anim_play(1, temp_s2);
-                    char_anim_get_frame(temp_s2, 0.0f);
+                    char_set_velocity(temp_s2, 0.0f);
                     var_s4 = 1;
                 } else {
                     char_anim_play(2, temp_s2);
                     if (M2C_FIELD(arg0, u16 *, 0x9A) == 0x4E) {
                         if ((M2C_FIELD(temp_s2, u16 *, 0x13A) == 2) && ((u32) (M2C_FIELD(temp_s2, u16 *, 0x13C) - 4) < 2U)) {
-                            char_anim_get_frame(temp_s2, ((f32) M2C_FIELD(arg2, u16 *, 2) / 128.0f) * 3.0f);
+                            char_set_velocity(temp_s2, ((f32) M2C_FIELD(arg2, u16 *, 2) / 128.0f) * 3.0f);
                         } else {
-                            char_anim_get_frame(temp_s2, 0.0f);
+                            char_set_velocity(temp_s2, 0.0f);
                         }
                     } else {
-                        char_anim_get_speed((f32) M2C_FIELD(arg2, u16 *, 2) / 128.0f, temp_s2);
+                        char_set_speed((f32) M2C_FIELD(arg2, u16 *, 2) / 128.0f, temp_s2);
                     }
                 }
                 ai_turn_to_target(arg0, 1.0f);
@@ -8934,7 +8934,7 @@ block_115:
                 if ((M2C_FIELD(temp_s2, u16 *, 0x13A) != 3) || (M2C_FIELD(temp_s2, u8 *, 0x134) != 0)) {
                     char_anim_play(2, temp_s2);
                 }
-                char_anim_get_speed((f32) M2C_FIELD(arg2, u16 *, 2) / 128.0f, temp_s2);
+                char_set_speed((f32) M2C_FIELD(arg2, u16 *, 2) / 128.0f, temp_s2);
                 ai_turn_to_target(arg0, 1.0f);
                 if (ai_dist_to_target(arg0) < 10.0f) {
                     var_s4 = 1;
@@ -8950,7 +8950,7 @@ block_115:
                 goto block_76;
             case 10:                                /* switch 1 */
                 char_anim_play(4, temp_s2);
-                char_anim_get_frame(temp_s2, 0.0f);
+                char_set_velocity(temp_s2, 0.0f);
                 temp_v0_12 = M2C_FIELD(arg2, u16 *, 0x1C);
                 if (temp_v0_12 != 0) {
                     M2C_FIELD(arg2, u16 *, 0x1C) = (u16) (temp_v0_12 - 1);
@@ -8964,7 +8964,7 @@ block_115:
                 goto block_76;
             case 4:                                 /* switch 1 */
                 char_anim_play(3, temp_s2);
-                char_anim_get_frame(temp_s2, 0.0f);
+                char_set_velocity(temp_s2, 0.0f);
                 ai_target_player(arg0);
                 ai_turn_to_target(arg0, 0.2f);
                 if (temp_fp & 0xFF & (sp17 == 0)) {
@@ -8983,7 +8983,7 @@ block_115:
                 goto block_76;
             case 7:                                 /* switch 1 */
                 char_anim_play(1, temp_s2);
-                char_anim_get_speed(0.0f, temp_s2);
+                char_set_speed(0.0f, temp_s2);
                 temp_v0_13 = M2C_FIELD(arg2, u16 *, 0x1C);
                 temp_v0_14 = temp_v0_13 - 1;
                 if (temp_v0_13 != 0) {
@@ -9001,7 +9001,7 @@ block_75:
                     ai_spawn_drop(M2C_FIELD(M2C_FIELD(temp_s2, void **, 0x130), void **, 0xB8));
                 }
                 char_anim_play(6, temp_s2);
-                char_anim_get_frame(temp_s2, 0.0f);
+                char_set_velocity(temp_s2, 0.0f);
                 if (M2C_FIELD(temp_s2, u8 *, 0x134) != 0) {
                     M2C_FIELD(temp_s2, u16 *, 0x128) = 0U;
                     ai_set_state(arg0, 0x13);
@@ -9014,7 +9014,7 @@ block_75:
                 return temp_fp & 0xFF;
             case 8:                                 /* switch 1 */
                 char_anim_play(5, temp_s2);
-                char_anim_get_speed(0.0f, temp_s2);
+                char_set_speed(0.0f, temp_s2);
                 if ((temp_fp & 0xFF) && (M2C_FIELD(temp_s2, u8 *, 0x134) != 0)) {
                     M2C_FIELD(temp_s2, u16 *, 0x13C) = 0x13U;
                 }

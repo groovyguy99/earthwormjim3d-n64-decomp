@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK bsp_sort_children(u16 **);                      /* extern */
-s32 bsp_compare_children(u16 **);                          /* extern */
+M2C_UNK texture_build_mipmaps(u16 **);                      /* extern */
+s32 texture_mipmap_size(u16 **);                          /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);         /* extern */
 M2C_UNK model_offset_vertices(s32);                         /* extern */
 M2C_UNK segment_addr_resolve(u16 *);                       /* extern */
@@ -114,7 +114,7 @@ void color_table_get(s32 arg0, void *arg1) {
     M2C_FIELD(arg1, s8 *, 2) = (s8) *(&D_800A683A + temp_v0);
 }
 
-s32 bsp_node_key(s32 arg0) {
+s32 texture_log2(s32 arg0) {
     s32 temp_a0;
     s32 var_v0;
 
@@ -504,9 +504,9 @@ u16 **asset_load(s32 arg0, u16 *arg1) {
             M2C_FIELD(temp_v0, u16 **, 4) = arg1;
             if (((u8) M2C_FIELD(temp_v0, u8 *, 0xA) >> 1) & 1 & (arg1 == NULL)) {
                 if (M2C_FIELD(temp_v0, u8 *, 9) == M2C_FIELD(temp_v0, u8 *, 8)) {
-                    M2C_FIELD(temp_v0, u16 **, 4) = heap_reserve_aligned(bsp_compare_children(temp_v0));
+                    M2C_FIELD(temp_v0, u16 **, 4) = heap_reserve_aligned(texture_mipmap_size(temp_v0));
                     asset_relocate(temp_s2, M2C_FIELD(temp_v0, u8 *, 8) * 2 * (M2C_FIELD(temp_v0, u8 *, 9) * 2), temp_v0 + 4, 1);
-                    bsp_sort_children(temp_v0);
+                    texture_build_mipmaps(temp_v0);
                 } else {
                     goto block_8;
                 }

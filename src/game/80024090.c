@@ -218,7 +218,7 @@ void char_anim_eval(s32 id, s32 anim, u32 frame, f32 t, f32 scale, CaeV *out) {
     }
 }
 
-void char_anim_set_debug(void) {
+void char_anim_reset_buffer(void) {
     gAnimBufferPos = 0;
 }
 

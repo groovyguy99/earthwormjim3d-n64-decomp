@@ -18,8 +18,8 @@ M2C_UNK vec3_cross(f32 *, void *, f32 *);        /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
 M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK); /* extern */
 s32 levobj_find_ledge(void *arg0, void *arg1, u8 arg2, void *); /* static */
-void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
-void levobj_get_level_entry(void *arg0, void *arg1, f32 *arg2, s32); /* static */
+void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
+void levobj_update_bounds(void *arg0, void *arg1, f32 *arg2, s32); /* static */
 void trigger_fire(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
 extern M2C_UNK D_800A9F15;
 extern void *D_800AF148;
@@ -399,7 +399,7 @@ block_34:
                             temp_ft0 = M2C_FIELD(temp_a2_2, f32 *, 0xC);
                             var_fs1 = (temp_ft0 * temp_fs1) + (temp_fs1 * 0.5f * temp_fs1 * ((M2C_FIELD(temp_a2_2, f32 *, 0x10) - temp_ft0) / temp_ft3));
                             if (M2C_FIELD(temp_s1, u8 *, 0xD1) == 1) {
-                                levobj_calc_bounds(&sp20, temp_s1, temp_a2_2, var_fs1);
+                                spline_eval_hermite(&sp20, temp_s1, temp_a2_2, var_fs1);
                             } else {
                                 temp_v0_7 = (M2C_FIELD(temp_a2_2, u8 *, 5) * 0x38) + M2C_FIELD(temp_s1, void **, 0x98);
                                 sp20 = M2C_FIELD(temp_v0_7, f32 *, 0);
@@ -644,7 +644,7 @@ block_109:
                                 var_fs1 = (temp_ft0_3 * var_fs1_2) + (var_fs1_2 * 0.5f * var_fs1_2 * ((M2C_FIELD(temp_a2_7, f32 *, 0x10) - temp_ft0_3) / temp_ft0_2));
                                 if (M2C_FIELD(temp_s1, u8 *, 0xD1) == 1) {
                                     if (M2C_FIELD(*(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), u8 *, 0xCC) & 8) {
-                                        levobj_calc_bounds(&sp20, temp_s1, temp_a2_7, var_fs1);
+                                        spline_eval_hermite(&sp20, temp_s1, temp_a2_7, var_fs1);
                                     } else {
                                         goto block_119;
                                     }
@@ -904,7 +904,7 @@ block_168:
                     } else {
 block_182:
                         if (var_v0_7 != 0) {
-                            levobj_get_level_entry(arg0, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), &sp20);
+                            levobj_update_bounds(arg0, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), &sp20);
                             M2C_FIELD(*(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), f32 *, 0xA0) = sp20;
                             M2C_FIELD(*(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), f32 *, 0xA4) = sp24;
                             M2C_FIELD(*(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), f32 *, 0xA8) = sp28;
@@ -942,7 +942,7 @@ block_184:
                 temp_a1_14 = M2C_FIELD(temp_a2_10, void **, 0x10);
                 temp_a3 = M2C_FIELD(D_800AF154, s32 *, 0xC);
                 sp28 = M2C_FIELD((((M2C_FIELD(arg0, u16 *, 8) - M2C_FIELD(temp_a1_14, u16 *, 0xC8)) * 0xD0) + temp_a3), f32 *, 0xA8) + (M2C_FIELD(temp_a2_10, f32 *, 0xA8) - M2C_FIELD(M2C_FIELD(temp_a1_14, void **, 0x98), f32 *, 8)) + M2C_FIELD(temp_a1_14, f32 *, 0xAC);
-                levobj_get_level_entry(arg0, *(temp_s0_5 + M2C_FIELD(arg0, s32 *, 0x170)), &sp20, temp_a3);
+                levobj_update_bounds(arg0, *(temp_s0_5 + M2C_FIELD(arg0, s32 *, 0x170)), &sp20, temp_a3);
                 M2C_FIELD(*(temp_s0_5 + M2C_FIELD(arg0, s32 *, 0x170)), f32 *, 0xA0) = sp20;
                 M2C_FIELD(*(temp_s0_5 + M2C_FIELD(arg0, s32 *, 0x170)), f32 *, 0xA4) = sp24;
                 M2C_FIELD(*(temp_s0_5 + M2C_FIELD(arg0, s32 *, 0x170)), f32 *, 0xA8) = sp28;
@@ -1162,7 +1162,7 @@ block_21:
     goto loop_1;
 }
 
-void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3) {
+void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3) {
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 temp_fa1;
@@ -1189,7 +1189,7 @@ void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3) {
     M2C_FIELD(arg0, f32 *, 8) = (f32) ((temp_ft2 * M2C_FIELD(((M2C_FIELD(arg2, u8 *, 5) * 0x38) + temp_a1), f32 *, 8)) + (temp_fa1 * M2C_FIELD(((M2C_FIELD(arg2, u8 *, 6) * 0x38) + temp_a1), f32 *, 8)) + (temp_ft3 * M2C_FIELD(arg2, f32 *, 0x1C)) + (temp_fa0_2 * M2C_FIELD(arg2, f32 *, 0x28)));
 }
 
-void levobj_get_level_entry(void *arg0, void *arg1, f32 *arg2) {
+void levobj_update_bounds(void *arg0, void *arg1, f32 *arg2) {
     f32 sp10;
     f32 sp18;
     f32 temp_fv0;

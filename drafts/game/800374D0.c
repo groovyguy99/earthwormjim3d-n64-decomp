@@ -1,7 +1,7 @@
 #include "common.h"
 
-M2C_UNK bitwriter_put(s16 **, u8, M2C_UNK);         /* extern */
-u16 bitwriter_init(s16 **, M2C_UNK);                 /* extern */
+M2C_UNK bitstream_write(s16 **, u8, M2C_UNK);         /* extern */
+u16 bitstream_read(s16 **, M2C_UNK);                 /* extern */
 s32 osEepromRead(M2C_UNK *, s32, s16 *);           /* extern */
 M2C_UNK osEepromWrite(M2C_UNK *, s32, s16 *);       /* extern */
 M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);     /* extern */
@@ -49,43 +49,43 @@ loop_1:
             sp14 = 0x400;
             sp18 = 0;
             sp16 = 0;
-            if (bitwriter_init(&sp10, 1) != 0) {
-                D_800C61DE = bitwriter_init(&sp10, 8);
+            if (bitstream_read(&sp10, 1) != 0) {
+                D_800C61DE = bitstream_read(&sp10, 8);
                 var_s1_2 = 0;
                 var_s0_2 = &D_800C61DE - 0x5A;
-                D_800C61DC = bitwriter_init(&sp10, 4);
+                D_800C61DC = bitstream_read(&sp10, 4);
                 do {
-                    *var_s0_2 = bitwriter_init(&sp10, 0x14);
+                    *var_s0_2 = bitstream_read(&sp10, 0x14);
                     var_s1_2 += 1;
                     var_s0_2 += 4;
                 } while (var_s1_2 < 0x16);
                 var_s1_3 = 0;
                 do {
-                    *(&gSaveUdders + var_s1_3) = bitwriter_init(&sp10, 4);
+                    *(&gSaveUdders + var_s1_3) = bitstream_read(&sp10, 4);
                     var_s1_3 += 1;
                 } while (var_s1_3 < 0x16);
                 var_s1_4 = 0;
                 do {
-                    *(&gSaveLevelVisited + var_s1_4) = bitwriter_init(&sp10, 1);
+                    *(&gSaveLevelVisited + var_s1_4) = bitstream_read(&sp10, 1);
                     var_s1_4 += 1;
                 } while (var_s1_4 < 0x16);
                 var_s1_5 = 0;
                 do {
-                    *(&gSaveLevelDone + var_s1_5) = bitwriter_init(&sp10, 4);
+                    *(&gSaveLevelDone + var_s1_5) = bitstream_read(&sp10, 4);
                     var_s1_5 += 1;
                 } while (var_s1_5 < 0x16);
                 var_s1_6 = 0;
                 do {
-                    *(&gSaveMarbles + var_s1_6) = bitwriter_init(&sp10, 7);
+                    *(&gSaveMarbles + var_s1_6) = bitstream_read(&sp10, 7);
                     var_s1_6 += 1;
                 } while (var_s1_6 < 0x16);
                 var_s1_7 = 0;
                 do {
-                    *(&gSaveFlags + var_s1_7) = bitwriter_init(&sp10, 1) != 0;
+                    *(&gSaveFlags + var_s1_7) = bitstream_read(&sp10, 1) != 0;
                     var_s1_7 += 1;
                 } while (var_s1_7 < 0x88);
-                M2C_FIELD(&D_800C62C0, u8 *, 0) = bitwriter_init(&sp10, 1) != 0;
-                if (sp18 != bitwriter_init(&sp10, 0x10)) {
+                M2C_FIELD(&D_800C62C0, u8 *, 0) = bitstream_read(&sp10, 1) != 0;
+                if (sp18 != bitstream_read(&sp10, 0x10)) {
                     memset((s16 *) (&D_800C62C0 - 0x140), 0, 0x144);
                     M2C_FIELD(&D_800C62C0, s16 *, -0x140) = arg0;
                     return;
@@ -129,49 +129,49 @@ void save_write(void) {
         sp14 = 0x400;
         sp18 = 0;
         sp16 = 0;
-        bitwriter_put(&sp10, gSaveValid, 1);
-        bitwriter_put(&sp10, (u8) D_800C61DE, 8);
-        bitwriter_put(&sp10, (u8) D_800C61DC, 4);
+        bitstream_write(&sp10, gSaveValid, 1);
+        bitstream_write(&sp10, (u8) D_800C61DE, 8);
+        bitstream_write(&sp10, (u8) D_800C61DC, 4);
         do {
             temp_a1 = *var_s2;
             var_s2 += 4;
             var_s1 += 1;
-            bitwriter_put(&sp10, (u8) temp_a1, 0x14);
+            bitstream_write(&sp10, (u8) temp_a1, 0x14);
         } while (var_s1 < 0x16);
         var_s1_2 = 0;
         do {
             temp_a1_2 = *(&gSaveUdders + var_s1_2);
             var_s1_2 += 1;
-            bitwriter_put(&sp10, temp_a1_2, 4);
+            bitstream_write(&sp10, temp_a1_2, 4);
         } while (var_s1_2 < 0x16);
         var_s1_3 = 0;
         do {
             temp_a1_3 = *(&gSaveLevelVisited + var_s1_3);
             var_s1_3 += 1;
-            bitwriter_put(&sp10, temp_a1_3, 1);
+            bitstream_write(&sp10, temp_a1_3, 1);
         } while (var_s1_3 < 0x16);
         var_s1_4 = 0;
         do {
             temp_a1_4 = *(&gSaveLevelDone + var_s1_4);
             var_s1_4 += 1;
-            bitwriter_put(&sp10, temp_a1_4, 4);
+            bitstream_write(&sp10, temp_a1_4, 4);
         } while (var_s1_4 < 0x16);
         var_s1_5 = 0;
         do {
             temp_a1_5 = *(&gSaveMarbles + var_s1_5);
             var_s1_5 += 1;
-            bitwriter_put(&sp10, temp_a1_5, 7);
+            bitstream_write(&sp10, temp_a1_5, 7);
         } while (var_s1_5 < 0x16);
         var_s1_6 = 0;
         do {
             temp_a1_6 = *(&gSaveFlags + var_s1_6);
             var_s1_6 += 1;
-            bitwriter_put(&sp10, temp_a1_6, 1);
+            bitstream_write(&sp10, temp_a1_6, 1);
         } while (var_s1_6 < 0x88);
         var_s1_7 = 0;
         var_s0 = &sp20;
-        bitwriter_put(&sp10, D_800C62C0 != 0, 1);
-        bitwriter_put(&sp10, (u8) sp18, 0x10);
+        bitstream_write(&sp10, D_800C62C0 != 0, 1);
+        bitstream_write(&sp10, (u8) sp18, 0x10);
         do {
             temp_a2 = var_s0;
             var_s0 += 8;

@@ -44,7 +44,7 @@ extern u8 gCameraMatrix[];
 void sfx_play_3d(void *, s32, s32, s32, void *, f32 *, void *, s32);
 
 s32 dialog_is_open();  /* extern */
-s32 bsp_node_key(s32); /* extern */
+s32 texture_log2(s32); /* extern */
 s32 ai_anim_frame_reached();
 M2C_UNK ai_turn_toward_dir(f32 *, void *);                                                      /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
@@ -62,8 +62,8 @@ M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);                                
 f32 vec3_normalize(f32 *, s32);                                                                 /* extern */
 void snd_set_pitch(s32, f32);
 f64 sqrt(f64); /* extern */
-void bsp_traverse_front(u8, u16, u16, u16 *);
-void bsp_traverse_back(u8, u16, u16, u32 *);
+void texture_downsample_mips(u8, u16, u16, u16 *);
+void texture_swizzle_mips(u8, u16, u16, u32 *);
 extern void *gPlayer;
 extern s32 gCurLevel;
 extern M2C_UNK gCharShadowTable;
@@ -112,7 +112,7 @@ void ai_target_away_from_player(void *arg0) {
         (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - M2C_FIELD(gPlayer, f32 *, 0x38));
 }
 
-void ai_lerp_anim_bounds(AiObj *a, f32 tx, f32 tz) {
+void ai_target_zone_lerp(AiObj *a, f32 tx, f32 tz) {
     a->x = tx * (a->zone->maxX - a->zone->minX) + a->zone->minX;
     a->y = a->zone->y;
     a->z = tz * (a->zone->maxZ - a->zone->minZ) + a->zone->minZ;
@@ -413,7 +413,7 @@ s32 ai_move_toward_obj(u8 *o, u8 *t, f32 r) {
     return 0;
 }
 
-void ai_play_sfx_default(u8 *o, s32 id) {
+void ai_play_sfx_id(u8 *o, s32 id) {
     f32 pos[3];
     if (o[0x138] != 0) {
         pos[0] = *(f32 *)(o + 0x70);
@@ -460,7 +460,7 @@ void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
     }
 }
 
-void ai_play_sfx_loop(u8 *o, s32 id) {
+void ai_play_sfx_unowned(u8 *o, s32 id) {
     f32 pos[3];
     pos[0] = *(f32 *)(o + 0x70);
     pos[1] = *(f32 *)(o + 0x74);
@@ -561,7 +561,7 @@ s32 ai_move_step(u8 *o, u8 snap) {
     return 1;
 }
 
-void ai_decay_timer(s32 *p) {
+void ai_resolve_obj_index(s32 *p) {
     s32 i = *p & 0xFFFFFF;
     u8 *obj;
     if (i >= 0 && i <= gObjectMaxIndex) {
@@ -575,7 +575,7 @@ void ai_decay_timer(s32 *p) {
     }
 }
 
-void ai_attack_update(u8 *o) {
+void ai_play_anim_sfx(u8 *o) {
     f32 pos[3];
     u16 a;
 
@@ -882,7 +882,7 @@ void obj_clear_child_flag(void *arg0) {
     }
 }
 
-void obj_apply_knockback(u8 *o, u8 r, u8 g, u8 b) {
+void obj_set_tint(u8 *o, u8 r, u8 g, u8 b) {
     f32 fr, fg, fb;
 
     if (o[0x150] == 0) {
@@ -910,25 +910,25 @@ typedef struct {
     u8 pA;
     u8 depth;
 } BspN;
-void bsp_sort_children(BspN *n) {
-    u16 ka = bsp_node_key(n->a * 2);
+void texture_build_mipmaps(BspN *n) {
+    u16 ka = texture_log2(n->a * 2);
     s32 d;
-    u16 kb = bsp_node_key(n->b * 2);
+    u16 kb = texture_log2(n->b * 2);
     if (ka < kb) {
-        d = bsp_node_key(n->a * 2);
+        d = texture_log2(n->a * 2);
     } else {
-        d = bsp_node_key(n->b * 2);
+        d = texture_log2(n->b * 2);
     }
     if ((u8)(n->depth = d - 1) >= 7) {
         n->depth = 6;
     }
-    bsp_traverse_front(n->depth, n->a * 2, n->b * 2, n->x4);
-    bsp_traverse_back(n->depth, n->a * 2, n->b * 2, n->x4);
+    texture_downsample_mips(n->depth, n->a * 2, n->b * 2, n->x4);
+    texture_swizzle_mips(n->depth, n->a * 2, n->b * 2, n->x4);
 }
 
-u32 bsp_compare_children(BspN *n) {
-    u16 ka = bsp_node_key(n->a * 2);
-    u16 kb = bsp_node_key(n->b * 2);
+u32 texture_mipmap_size(BspN *n) {
+    u16 ka = texture_log2(n->a * 2);
+    u16 kb = texture_log2(n->b * 2);
     u8 depth;
     u32 a;
     u32 b;
@@ -939,9 +939,9 @@ u32 bsp_compare_children(BspN *n) {
     u32 w;
     u32 h;
     if (ka < kb) {
-        depth = bsp_node_key(n->a * 2) - 1;
+        depth = texture_log2(n->a * 2) - 1;
     } else {
-        depth = bsp_node_key(n->b * 2) - 1;
+        depth = texture_log2(n->b * 2) - 1;
     }
     na = n->a;
     a = na * 2;
@@ -971,7 +971,7 @@ u32 bsp_compare_children(BspN *n) {
     return r;
 }
 
-void bsp_traverse_front(u8 depth, u16 w, u16 h, u16 *p_)
+void texture_downsample_mips(u8 depth, u16 w, u16 h, u16 *p_)
 {
   u16 *d;
   u16 y;
@@ -1021,10 +1021,10 @@ a = p[0]; b = p[1]; { register s32 t asm("$3"); asm(""::"r"(a),"r"(b):"$3"); t =
     }
   }
 
-  bsp_traverse_front(depth - 1, w / 2, h / 2, p);
+  texture_downsample_mips(depth - 1, w / 2, h / 2, p);
 }
 
-void bsp_traverse_back(u8 depth, u16 w, u16 h, u32 *p) {
+void texture_swizzle_mips(u8 depth, u16 w, u16 h, u32 *p) {
     u16 y;
     u16 x;
     u32 t;
@@ -1048,5 +1048,5 @@ void bsp_traverse_back(u8 depth, u16 w, u16 h, u32 *p) {
             p += 2;
         }
     }
-    bsp_traverse_back(depth - 1, w / 2, h / 2, p);
+    texture_swizzle_mips(depth - 1, w / 2, h / 2, p);
 }

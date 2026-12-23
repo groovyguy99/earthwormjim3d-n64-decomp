@@ -19,8 +19,8 @@ M2C_UNK vec3_cross(f32 *, void *, f32 *);                                       
 M2C_UNK vec3_normalize(f32 *);                                                     /* extern */
 M2C_UNK memset(M2C_UNK32 *, M2C_UNK, M2C_UNK);                                     /* extern */
 s32 levobj_find_ledge();
-void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
-void levobj_get_level_entry();
+void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
+void levobj_update_bounds();
 void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
 extern M2C_UNK D_800A9F15;
 extern void *gPlayer;
@@ -299,7 +299,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
                 t = k->segs[k->cur].v0 * t +
                     t * 0.5f * t * ((k->segs[k->cur].v1 - k->segs[k->cur].v0) / len);
                 if (k->spl == 1) {
-                    levobj_calc_bounds((f32 *)&pos, k, &k->segs[k->cur], t);
+                    spline_eval_hermite((f32 *)&pos, k, &k->segs[k->cur], t);
                 } else {
                     LU_LERP
                 }
@@ -368,7 +368,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
                         t = k->segs[k->cur].v0 * t +
                             t * 0.5f * t * ((k->segs[k->cur].v1 - k->segs[k->cur].v0) / len);
                         if (k->spl == 1 && (OB->fl & 8)) {
-                            levobj_calc_bounds((f32 *)&pos, k, &k->segs[k->cur], t);
+                            spline_eval_hermite((f32 *)&pos, k, &k->segs[k->cur], t);
                         } else {
                             LU_LERP
                         }
@@ -472,7 +472,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
                 }
             }
         } else if (moved) {
-            levobj_get_level_entry(lv, OB, &pos);
+            levobj_update_bounds(lv, OB, &pos);
             OB->m.m[3][0] = pos.x;
             OB->m.m[3][1] = pos.y;
             OB->m.m[3][2] = pos.z;
@@ -491,7 +491,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
             pos.x = LV->objs[lv->id - OB->k->link].m.m[3][0] + (OB->m.m[3][0] - OB->k->pts[0].pos.x) + OB->k->off.x;
             pos.y = LV->objs[lv->id - OB->k->link].m.m[3][1] + (OB->m.m[3][1] - OB->k->pts[0].pos.y) + OB->k->off.y;
             pos.z = LV->objs[lv->id - OB->k->link].m.m[3][2] + (OB->m.m[3][2] - OB->k->pts[0].pos.z) + OB->k->off.z;
-            levobj_get_level_entry(lv, OB, &pos);
+            levobj_update_bounds(lv, OB, &pos);
             OB->m.m[3][0] = pos.x;
             OB->m.m[3][1] = pos.y;
             OB->m.m[3][2] = pos.z;
@@ -646,7 +646,7 @@ s32 levobj_find_ledge(u8 *lv, LflO *o, s32 seg) {
 typedef struct { f32 pos[3]; u8 pC[0x2C]; } SplinePt;
 typedef struct { u8 p0[5]; u8 a; u8 b; u8 p7[0xD]; f32 t0[3]; f32 t1[3]; } SplineSeg;
 typedef struct { u8 p0[0x98]; SplinePt *pts; } SplineOwner;
-void levobj_calc_bounds(f32 *out, void *o_, void *s_, f32 t)
+void spline_eval_hermite(f32 *out, void *o_, void *s_, f32 t)
 {
   SplineOwner *o = o_;
   SplineSeg *s = s_;
@@ -669,7 +669,7 @@ typedef struct {
     s16 bx0, by0, bz0, bx1, by1, bz1;
     s16 ox0, oy0, oz0, ox1, oy1, oz1;
 } LgleO;
-void levobj_get_level_entry(void *lvl, LgleO *o, f32 *pos) {
+void levobj_update_bounds(void *lvl, LgleO *o, f32 *pos) {
     f32 d[3];
 
     d[0] = pos[0] - o->x;

@@ -43,7 +43,7 @@ M2C_UNK music_play_level(M2C_UNK);                                              
 M2C_UNK music_fade_out(M2C_UNK, s32);                                                           /* extern */
 M2C_UNK music_reset();                                                                          /* extern */
 void *level_find_nth_type4_obj(u8);                                                             /* extern */
-M2C_UNK levobj_get_level_entry(void *, void *, f32 *);                                          /* extern */
+M2C_UNK levobj_update_bounds(void *, void *, f32 *);                                          /* extern */
 M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *);                                              /* extern */
 M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);                                         /* extern */
 s32 trigger_get_flag(s16);                                                                      /* extern */
@@ -208,7 +208,7 @@ void player_status_update(void) {
         PSU_MUL8(q.x);
         PSU_MUL8(q.y);
         PSU_MUL8(q.z);
-        levobj_get_level_entry(gCurLevel, s0, &q.x);
+        levobj_update_bounds(gCurLevel, s0, &q.x);
         (*(u8 **)(s0 + 0x10))[0xCC] |= 1;
         *(PsuV *)(s0 + 0xA0) = q;
         if (*(u16 *)(PSU_C + 0xE76) == 0xC7) {

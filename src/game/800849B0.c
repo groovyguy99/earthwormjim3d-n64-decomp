@@ -78,7 +78,7 @@ M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                     /*
 M2C_UNK music_set_track(M2C_UNK);                                             /* extern */
 M2C_UNK music_update();                                                       /* extern */
 s8 music_pause();                                                             /* extern */
-M2C_UNK levobj_get_level_entry(void *, s32, f32 *);                           /* extern */
+M2C_UNK levobj_update_bounds(void *, s32, f32 *);                           /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);                                /* extern */
 M2C_UNK levobj_init_all(void *);                                              /* extern */
 M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                     /* extern */
@@ -1278,7 +1278,7 @@ void level_start(void) {
         v[0] = LSF(f32, e, 0x70);
         v[1] = LSF(f32, e, 0x74);
         v[2] = LSF(f32, e, 0x78);
-        levobj_get_level_entry(LLL, (s32)(LSF(u8 **, LLL, 0x170))[i], v);
+        levobj_update_bounds(LLL, (s32)(LSF(u8 **, LLL, 0x170))[i], v);
         { u8 *d = (LSF(u8 **, LLL, 0x170))[i];
         *(LsM *)e = *(LsM *)(e + 0x40);
         *(LsM *)(d + 0x70) = *(LsM *)e; }

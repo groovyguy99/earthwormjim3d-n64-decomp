@@ -57,7 +57,7 @@ M2C_UNK model_load(u16, M2C_UNK, M2C_UNK);                   /* extern */
 M2C_UNK obj_frame_reset(s32);                                /* extern */
 M2C_UNK char_anim_stream(M2C_UNK *, u16);                    /* extern */
 M2C_UNK char_anim_update_bones(void *);                      /* extern */
-void *char_shadow_alloc_c(f32, f32, void *, s32, M2C_UNK *); /* extern */
+void *char_create_at(f32, f32, void *, s32, M2C_UNK *); /* extern */
 M2C_UNK shadow_volume_build(void *, u16);                    /* extern */
 M2C_UNK save_write();                                     /* extern */
 s32 save_get(M2C_UNK, s32);                              /* extern */
@@ -2906,7 +2906,7 @@ void level_load_chars(lv)
             *(void **)(lv + 0x164) = anim;
             for (j = 0; j < *(u32 *)(lv + 0x104); j++) {
                 if (LLC_O[i].id == LLC_O[j].id) {
-                    c = ((void *(*)(f32, f32, f32, void *))char_shadow_alloc_c)(LLC_O[j].pos[0], LLC_O[j].pos[1], LLC_O[j].pos[2], anim);
+                    c = ((void *(*)(f32, f32, f32, void *))char_create_at)(LLC_O[j].pos[0], LLC_O[j].pos[1], LLC_O[j].pos[2], anim);
                     *(LlcObj **)(c + 0x130) = &LLC_O[j];
                     LLC_O[j].chr = c;
                     c[0x138] = 0xFF;

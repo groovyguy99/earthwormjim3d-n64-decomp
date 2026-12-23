@@ -355,7 +355,7 @@ void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, 
     *gp = g;
 }
 
-void obj_draw_billboard(void *arg0) {
+void mtx_set_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&gViewMatrix, 0));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&gViewMatrix, 1));
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&gViewMatrix, 2));
@@ -367,7 +367,7 @@ void obj_draw_billboard(void *arg0) {
     mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&gViewMatrix, 0xA));
 }
 
-void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void view_unproject_point(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_ft2;
     f32 temp_ft3;
     f32 temp_fv1;
@@ -421,7 +421,7 @@ static inline f32 wds_py(f32 *m, f32 x, f32 y, f32 z) {
     }
     return r;
 }
-u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
+u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
 {
   f32 cx;
   f32 cz;
@@ -504,7 +504,7 @@ u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
 
 extern void *gPlayer;
 extern u32 gFarDistance;
-s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
+s32 cell_is_on_screen(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 d;
     f32 ny;
     f32 t;
@@ -587,7 +587,7 @@ static inline f32 wdr_proj(f32 *m, f32 x, f32 y, f32 z) {
     }
     return r;
 }
-u8 water_draw_ripples(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
+u8 char_is_on_screen(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
     u8 *volatile *o = (u8 *volatile *)e;
     WdrF t[5];
 
@@ -1008,11 +1008,11 @@ extern GdM D_800E9B50_m __asm__("gProjMatrix");
 extern GdM D_800E9B90_m __asm__("gCameraViewMatrix");
 void sky_draw();
 void level_stream_dma();
-void char_anim_set_debug();
+void char_anim_reset_buffer();
 void pause_check_controller();
 void backdrop_draw();
 void mtxf_mul();
-void fog_draw_update();
+void screen_wipe_draw();
 void cutscene_update_player();
 void *asset_table_lookup();
 void asset_load_persistent();
@@ -1028,9 +1028,9 @@ void path_draw();
 void player_draw();
 void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z);
 void asset_stream_update();
-u8 water_draw_ripples(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
+u8 char_is_on_screen(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
 s32 obj_anim_check_state();
-u8 water_draw_surface(f32 *m, u8 *o, u8 *cam, f32 dx, f32 dz);
+u8 obj_is_on_screen(f32 *m, u8 *o, u8 *cam, f32 dx, f32 dz);
 void debug_printf();
 void trigger_flag_draw();
 void player_spawn_dust();
@@ -1135,7 +1135,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
     if (D_800E951C == 0) {
         level_stream_dma(AH(pl, 0xC8), AH(pl, 0xCA), 1);
     }
-    char_anim_set_debug();
+    char_anim_reset_buffer();
     LV_W(0x15C) = 0;
     g = gfx;
     gfx_draw_border(&g);
@@ -1233,7 +1233,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         rad = sqrtf(cs * cs * 2) / 2.0f;
         GD_W(0x01030040, cam - 0x80000000);
         bd = screen_wipe_get_state();
-        fog_draw_update(&g);
+        screen_wipe_draw(&g);
         if (bd) {
             backdrop_draw(&g, pl, 1);
         }
@@ -1343,7 +1343,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                     if (cur != c->region && !(mask & (1 << c->region))) {
                         continue;
                     }
-                    if (!(u8)water_draw_edge((f32 *)&m, cam, (f32)cx, (f32)cz, dx, dz, rad)) {
+                    if (!(u8)cell_is_on_screen((f32 *)&m, cam, (f32)cx, (f32)cz, dx, dz, rad)) {
                         continue;
                     }
                     ob = c->objs;
@@ -1354,7 +1354,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                             }
                         }
                         if (j == LV_W(0x15C)) {
-                            if (water_draw_ripples((f32 *)&m, LV_W(0x108) + rp->id * 0xC0, cam, dx, dz) &&
+                            if (char_is_on_screen((f32 *)&m, LV_W(0x108) + rp->id * 0xC0, cam, dx, dz) &&
                                 (u8)obj_anim_check_state(LV_W(0x108) + rp->id * 0xC0)) {
                                 (*(u8 **)(LV_W(0x108) + rp->id * 0xC0))[0x135] = 1;
                                 if (LV_W(0x15C) < 20) {
@@ -1379,11 +1379,11 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                             continue;
                         }
                         if (AH(o, 0xC8) & 1) {
-                            if (water_draw_surface((f32 *)&m, o, cam, dx, dz) ||
+                            if (obj_is_on_screen((f32 *)&m, o, cam, dx, dz) ||
                                 (*(u8 **)(o + 0x1C) != NULL && *(s32 *)(*(u8 **)(o + 0x1C) + 0x14) != 0 &&
                                  (AH(o, 0xC8) & 2))) {
                                 if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 2)) {
-                                    obj_draw_billboard(o);
+                                    mtx_set_billboard(o);
                                 }
                                 if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 8)) {
                                     if (AW(GL, 0x100) < 15) {
@@ -1407,10 +1407,10 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                                 ((u16 *)(lv + 0x324))[LV_H(0x4B4)++] = ob->id;
                             }
                         } else {
-                            if (AW(o, 0x10) != 0 && water_draw_surface((f32 *)&m, o, cam, dx, dz)) {
+                            if (AW(o, 0x10) != 0 && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
                                 AB(o, 0xCC) |= 8;
                             }
-                            if (*(u8 **)(o + 0x1C) != NULL && water_draw_surface((f32 *)&m, o, cam, dx, dz)) {
+                            if (*(u8 **)(o + 0x1C) != NULL && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
                                 ((u16 *)(lv + 0x324))[LV_H(0x4B4)++] = ob->id;
                                 AB(o, 0xCC) |= 2;
                             }

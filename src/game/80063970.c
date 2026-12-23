@@ -27,8 +27,8 @@ M2C_UNK save_load(M2C_UNK);                                             /* exter
 M2C_UNK save_write();                                                  /* extern */
 u32 save_get(M2C_UNK, u16);                                           /* extern */
 M2C_UNK save_set(M2C_UNK, u16, s32);                                   /* extern */
-M2C_UNK view_frustum_setup(f32 *, f32, M2C_UNK, s32);                     /* extern */
-s32 level_score_threshold(s32);                                           /* extern */
+M2C_UNK view_unproject_point(f32 *, f32, M2C_UNK, s32);                     /* extern */
+s32 rank_get_marbles(s32);                                           /* extern */
 s8 *save_get_rank_text();                                                        /* extern */
 s32 save_get_rank_shortfall(s32);                                             /* extern */
 s32 save_rank_just_reached();                                                  /* extern */
@@ -4383,7 +4383,7 @@ void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     }
     need = (*(L59Data **)(o + 0x1C))->need;
     have = save_get(7, 0);
-    if (have >= (u16)level_score_threshold((u8)need)) {
+    if (have >= (u16)rank_get_marbles((u8)need)) {
         if (in) {
             trigger_fire(lv + 0x174, (*(L59Data **)(o + 0x1C))->trig, 1, lv);
         }
@@ -5358,7 +5358,7 @@ void trigact_0B_camera_fov(void) {
         a = rand_signed_float();
         r = ((f32 (*)(void))rand_float)() * 100.0f + 20.0f;
         FMUL8(r);
-        ((void (*)(f32 *, f32, f32, f32))view_frustum_setup)(pos, a, 1.0f, r);
+        ((void (*)(f32 *, f32, f32, f32))view_unproject_point)(pos, a, 1.0f, r);
         FDIV8(pos[0]);
         FDIV8(pos[1]);
         FDIV8(pos[2]);
