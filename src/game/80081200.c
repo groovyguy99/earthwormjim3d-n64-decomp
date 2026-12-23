@@ -1,4 +1,5 @@
 #include "common.h"
+#include "controller.h"
 #include "vec3f.h"
 #include "levobj.h"
 #include "level.h"
@@ -751,29 +752,25 @@ void replay_load(id) u16 id;
                                                                         &gPiDmaQueue);
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, 0, 1);
     gReplayData = buf + off;
-    *((s16 *)(((u8 *)gPlayer) + 0x32C)) = 0;
+    gPlayer->demoFrame = 0;
 }
 
-s32 cont_init(u8 *c) {
+s32 cont_init(ControllerState *c) {
     ContStat st[4];
     u8 bits;
     s32 i;
     ((void (*)(void *, u8 *, ContStat *))osContInit)(&gSiMesgQueue, &bits, st);
     for (i = 0; i < 4; i++) {
         if ((bits >> i) & 1 && st[i].err == 0) {
-            *(s32 *)(c + 0x18) = i;
+            c->port = i;
             ((void (*)(u8))osContSetCh)(i + 1);
             return i;
         }
     }
-    *(s32 *)(c + 0x18) = -1;
+    c->port = -1;
 }
 
-typedef struct {
-    u8 pad[0x18];
-    s32 port;
-} ContCtx;
-void cont_check_demo_exit(ContCtx *c) {
+void cont_check_demo_exit(ControllerState *c) {
     void *msg = NULL;
     s32 port;
     OSContPadL *p;
@@ -791,12 +788,11 @@ void cont_check_demo_exit(ContCtx *c) {
 }
 
 typedef struct { u16 btn; s8 x; s8 y; u8 err; u8 p5; } CrrPad;
-typedef struct { s32 x, y; f32 fx, fy; s32 held; s32 press; s32 port; } CrrCtx;
 typedef struct { s32 v[8]; } CrrDirs;
 extern CrrPad crr_rep __asm__("gReplayPad");
 extern CrrPad crr_pads[] __asm__("gContPadsReplay");
 extern CrrDirs crr_dirs __asm__("D_800C3440");
-void cont_read(CrrCtx *c) {
+void cont_read(ControllerState *c) {
     CrrDirs dirs;
     void *msg;
     CrrPad *p;
@@ -851,47 +847,47 @@ void cont_read(CrrCtx *c) {
         }
     }
     if ((u8)(p->x + 4) >= 9) {
-        c->x = p->x;
+        c->rawStickX = p->x;
         gDebugCodeLastButton = 0;
     } else {
-        c->x = 0;
+        c->rawStickX = 0;
     }
     if ((u8)(p->y + 4) >= 9) {
-        c->y = p->y;
+        c->rawStickY = p->y;
         gDebugCodeLastButton = 0;
     } else {
-        c->y = 0;
+        c->rawStickY = 0;
     }
-    c->fx = c->x / 50.0f;
-    c->fy = c->y / 50.0f;
-    if (c->fx > 1.0f) {
-        c->fx = 1.0f;
+    c->stickX = c->rawStickX / 50.0f;
+    c->stickY = c->rawStickY / 50.0f;
+    if (c->stickX > 1.0f) {
+        c->stickX = 1.0f;
     }
-    if (c->fx < -1.0f) {
-        c->fx = -1.0f;
+    if (c->stickX < -1.0f) {
+        c->stickX = -1.0f;
     }
-    if (c->fy > 1.0f) {
-        c->fy = 1.0f;
+    if (c->stickY > 1.0f) {
+        c->stickY = 1.0f;
     }
-    if (c->fy < -1.0f) {
-        c->fy = -1.0f;
+    if (c->stickY < -1.0f) {
+        c->stickY = -1.0f;
     }
-    c->press = p->btn & ~c->held;
+    c->pressed = p->btn & ~c->held;
     c->held = p->btn;
     if (rep) {
-        c->fx = 0.0f;
-        c->fy = 0.0f;
+        c->stickX = 0.0f;
+        c->stickY = 0.0f;
         if (k & 8) {
-            c->fx = -1.0f;
+            c->stickX = -1.0f;
         }
         if (k & 0x10) {
-            c->fx = 1.0f;
+            c->stickX = 1.0f;
         }
         if (k & 0x20) {
-            c->fy = 1.0f;
+            c->stickY = 1.0f;
         }
         if (k & 0x40) {
-            c->fy = -1.0f;
+            c->stickY = -1.0f;
         }
     }
     if (gDebugCodeState == 0) {
@@ -947,7 +943,7 @@ typedef struct { u8 p0[8]; u16 n; u8 pA[2]; LevelObj *o; } IuL;
 #define LV ((IuL *)gCurLevel)
 #define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_jump)(p, f)
 #define PCAM(v, p) ((s32 (*)(Vec3f, u8 *))player_camera_update)(v, p)
-void input_update(u8 *a) {
+void input_update(ControllerState *a) {
     Vec3f v;
     f32 m;
     f32 ax, ay;
@@ -964,14 +960,14 @@ void input_update(u8 *a) {
     if (gCurLevel->animFrameStep != 0) {
         gIdleInputCount++;
     }
-    if (gMenuActive != 0 || gFrontendActive != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || gPlayer->demoState == 2) {
+    if (gMenuActive != 0 || gFrontendActive != 0 || a->held != 0 || gStickMagnitude != 0.0f || gPlayer->demoState == 2) {
         gIdleInputCount = 0;
     }
     fl = 0;
     if (gPlayer->demoState == 2 && gMenuActive == 0) {
         fl = gFrontendActive == 0;
     }
-    if (fl | ((u32)~*(s32 *)(a + 0x18) >> 31)) {
+    if (fl | ((u32)~a->port >> 31)) {
         cont_read(a);
     }
     if (gPlayer->inputBlocked != 0 || gFrontendActive != 0 || gMenuActive != 0) {
@@ -989,11 +985,11 @@ void input_update(u8 *a) {
         return;
     }
     if (gPlayer->mode == 0 && gPlayer->state != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
-        if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && gPlayer->weapons[gPlayer->curWeapon].ammo > 0) {
+        if ((((a->pressed & 0x2000) != 0) & !s1) && gPlayer->weapons[gPlayer->curWeapon].ammo > 0) {
             gFireIdle = 0;
         }
-        if ((*(u32 *)(a + 0x10) & 0x2000) || gFireIdle == 0) {
-            player_update_fire(PL, &gFireIdle, (*(u32 *)(a + 0x10) >> 13) & 1);
+        if ((a->held & 0x2000) || gFireIdle == 0) {
+            player_update_fire(PL, &gFireIdle, (*(u32 *)&a->held >> 13) & 1);
         } else {
             player_stop_fire(PL);
         }
@@ -1003,20 +999,20 @@ void input_update(u8 *a) {
         s2 = 1;
     }
     if (gLevelExitTimer == 0) {
-        v.x = gCameraRightX * *(f32 *)(a + 8) + gCameraForwardX * *(f32 *)(a + 0xC);
+        v.x = gCameraRightX * a->stickX + gCameraForwardX * a->stickY;
         v.y = 0.0f;
-        v.z = gCameraRightZ * *(f32 *)(a + 8) + gCameraForwardZ * *(f32 *)(a + 0xC);
-        m = ({ f64 p = FABS(*(f32 *)(a + 8)); f64 q = FABS(*(f32 *)(a + 0xC)); q < p ? p : q; });
+        v.z = gCameraRightZ * a->stickX + gCameraForwardZ * a->stickY;
+        m = ({ f64 p = FABS(SCALAR(a->stickX)); f64 q = FABS(SCALAR(a->stickY)); q < p ? p : q; });
         switch ((u32)gPlayer->slopeState) {
         case 0:
             break;
         case 1:
-            if (FABS(*(f32 *)(a + 8)) < 0.1f) {
+            if (FABS(SCALAR(a->stickX)) < 0.1f) {
                 m = 0.0f;
-                if (*(f32 *)(a + 0xC) > 0.5f) {
+                if (a->stickY > 0.5f) {
                     v.x = 0.0f;
                     v.z = 1.0f;
-                } else if (*(f32 *)(a + 0xC) < -0.5f) {
+                } else if (a->stickY < -0.5f) {
                     v.x = 0.0f;
                     v.z = -1.0f;
                 } else {
@@ -1027,12 +1023,12 @@ void input_update(u8 *a) {
             }
             break;
         case 2:
-            if (FABS(*(f32 *)(a + 8)) < 0.1f) {
+            if (FABS(SCALAR(a->stickX)) < 0.1f) {
                 m = 0.0f;
-                if (*(f32 *)(a + 0xC) > 0.5f) {
+                if (a->stickY > 0.5f) {
                     v.z = 0.0f;
                     v.x = 1.0f;
-                } else if (*(f32 *)(a + 0xC) < -0.5f) {
+                } else if (a->stickY < -0.5f) {
                     v.z = 0.0f;
                     v.x = -1.0f;
                 } else {
@@ -1080,22 +1076,22 @@ void input_update(u8 *a) {
     if ((gPlayer->state == 2) & (gPlayer->state == 1)) {
         s1 = ((*(s32 *)&gPlayer->flags) & 0x38000000) == 0;
     }
-    if ((*(u32 *)(a + 0x10) & 0x10) && (((*(u32 *)(a + 0x14) & 8) != 0) & !s2) && s1 == 0) {
+    if ((a->held & 0x10) && (((a->pressed & 8) != 0) & !s2) && s1 == 0) {
         player_aim_update(PL);
     } else if (gPlayer->state == 0x18) {
-        if ((gPlayer->aimPhase == 2 | gPlayer->aimPhase == 4) && (*(u32 *)(a + 0x14) & 0xB)) {
+        if ((gPlayer->aimPhase == 2 | gPlayer->aimPhase == 4) && (a->pressed & 0xB)) {
             player_end_aim(PL);
-            *(u32 *)(a + 0x10) = *(u32 *)(a + 0x14);
-            *(u32 *)(a + 0x14) = 0;
+            a->held = a->pressed;
+            a->pressed = 0;
         }
     }
     if (gLevelExitTimer == 0 && (u32)(gFrontendState - 7) >= 2 && gPlayer->mode == 0 && gMenuActive == 0) {
-        if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
+        if ((a->pressed & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
             player_start_whip(PL);
         }
-        if ((*(u32 *)(a + 0x14) & 0x4000) && (gPlayer->state != 0x10 & gPlayer->state != 0x18)) {
+        if ((a->pressed & 0x4000) && (gPlayer->state != 0x10 & gPlayer->state != 0x18)) {
             if (gPlayer->groundObj != 0 || gPlayer->onGround != 0 || gPlayer->anim == 1) {
-                if (gStickMagnitude > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
+                if (gStickMagnitude > 0.6f && !(a->pressed & 0x2000)) {
                     gPlayer->savedDir = (gPlayer->moveDir);
                     k = gPlayer->slopeState;
                     if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && __builtin_fabs(gPlayer->mtx[2][0]) < 0.5)) {
@@ -1105,7 +1101,7 @@ void input_update(u8 *a) {
                     player_start_b_stand(PL);
                 }
             }
-        } else if (*(u32 *)(a + 0x10) & 0x4000) {
+        } else if (a->held & 0x4000) {
             if (gPlayer->state == 0x18) {
                 player_start_b_stand(PL);
             }
@@ -1116,7 +1112,7 @@ void input_update(u8 *a) {
         if (gPlayer->state == 0x14) {
             gBPressWindow = 0;
         }
-        if ((*(u32 *)(a + 0x14) & 0x8000) && (gPlayer->state != 0xB & gPlayer->state != 0x13)) {
+        if ((a->pressed & 0x8000) && (gPlayer->state != 0xB & gPlayer->state != 0x13)) {
             player_start_glide(PL);
             c8 = gPlayer->anim;
             if (c8 == 1) {

@@ -7,6 +7,7 @@
 #include "player.h"
 
 #include "m2c_macros.h"
+#include "controller.h"
 
 M2C_UNK char_anim_play();
 void bossfight_set_boss_anim(s32 arg0); /* static */
@@ -1208,7 +1209,7 @@ typedef struct { f32 m[16]; } PuMtx;
 #define PC (*(u8 **)(PL + 0x48C))
 #define PC2(o) ((c = PC) + (o))
 #define PRB ((s32 (*)(void))rand_byte)
-void bossfight_update(Player *pl, u8 *in) {
+void bossfight_update(Player *pl, ControllerState *in) {
     Vec3f n;
     Vec3f b;
     Vec3f a;
@@ -1256,8 +1257,8 @@ void bossfight_update(Player *pl, u8 *in) {
         hud_show_element(0xB, 1, 0);
         id = sfx_get_obj_handle(gPlayer, 0xD7);
         if (id >= 0) {
-            MusHandleSetFreqOffset(id, *(f32 *)(in + 0xC) * 4.0f);
-            MusHandleSetVolume(id, (s32)(*(f32 *)(in + 0xC) * 30.0f + 50.0f));
+            MusHandleSetFreqOffset(id, in->stickY * 4.0f);
+            MusHandleSetVolume(id, (s32)(in->stickY * 30.0f + 50.0f));
         }
         if (D_800A6E32 != 0) {
             music_play_level(0xE);
@@ -1290,7 +1291,7 @@ void bossfight_update(Player *pl, u8 *in) {
         gPlayer->bossFight->player->chr->mtx[3][1] -= 0.0f;
     }
     if (alive == 0) {
-        if (*(s32 *)(in + 0x14) & 0x4000) {
+        if (in->pressed & 0x4000) {
             if (gPlayer->bossFight->racers[0].dropCount != 0 && gPlayer->bossFight->racers[0].boostTimer == 0 && (s32)gPlayer->bossFight->state == 0) {
                 sfx_play(&gSfxPlayer, 0x9C, 0x64, 0x64, NULL, 3);
                 gPlayer->anim = 0x24;
@@ -1299,7 +1300,7 @@ void bossfight_update(Player *pl, u8 *in) {
                 bossfight_drop_item(0, 1);
             }
         }
-        if ((*(s32 *)(in + 0x14) & 0x8000) && gPlayer->bossFight->racers[0].hopTimer == 0) {
+        if ((in->pressed & 0x8000) && gPlayer->bossFight->racers[0].hopTimer == 0) {
             if (!(PRB() & 3)) {
                 switch (PRB() & 3) {
                     case 0:
@@ -1320,7 +1321,7 @@ void bossfight_update(Player *pl, u8 *in) {
             gPlayer->animFrame = 0;
             gPlayer->bossFight->racers[0].hopTimer = 0xC;
         }
-        if ((*(s32 *)(in + 0x14) & 0x2000) && gPlayer->bossFight->racers[0].shotCount != 0) {
+        if ((in->pressed & 0x2000) && gPlayer->bossFight->racers[0].shotCount != 0) {
             a = *(Vec3f *)&pp->mtx[3][0];
             n.x = n.y = n.z = 0.0f;
             a.y += 4.0f;

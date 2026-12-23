@@ -2,6 +2,7 @@
 #include "level.h"
 #include "mover.h"
 #include "levobj.h"
+#include "mover_asset.h"
 
 inline s64 bits_reverse(s64 bits, u8 n) {
     s64 r = 0;
@@ -47,7 +48,7 @@ s32 levobj_props_has_flagC000(u32 *arg0) {
 void *heap_reserve(s32);
 void *heap_reserve_aligned(s32);
 void *memset(void *, s32, s32);
-LevelMover *mover_create(void *unused, u8 *src)
+LevelMover *mover_create(void *unused, MoverAsset *src)
 {
   LevelMover ta;
   LevelMover *r;
@@ -78,48 +79,48 @@ LevelMover *mover_create(void *unused, u8 *src)
   }
   ta.axis = ((*((u32 *) src)) >> 27) & 3;
   ta.isSpline = ((*((u32 *) src)) >> 26) & 1;
-  ta.unkD0 = src[0] & 3;
-  ta.linkCount = src[0x12];
-  ta.nodeCount = src[0x13];
-  ta.linkedObj = *((u16 *) (src + 2));
-  ta.offset.x = *((s16 *) (src + 4));
-  ta.offset.y = *((s16 *) (src + 6));
-  ta.offset.z = *((s16 *) (src + 8));
-  ta.pivot.x = *((s16 *) (src + 0xA));
-  ta.pivot.y = *((s16 *) (src + 0xC));
-  ta.pivot.z = *((s16 *) (src + 0xE));
-  ta.speed = (*((s16 *) (src + 0x10))) / 100.0f;
+  ta.unkD0 = src->flags & 3;
+  ta.linkCount = src->linkCount;
+  ta.nodeCount = src->nodeCount;
+  ta.linkedObj = *((u16 *) (((u8 *)src) + 2));
+  ta.offset.x = *((s16 *) (((u8 *)src) + 4));
+  ta.offset.y = *((s16 *) (((u8 *)src) + 6));
+  ta.offset.z = *((s16 *) (((u8 *)src) + 8));
+  ta.pivot.x = *((s16 *) (((u8 *)src) + 0xA));
+  ta.pivot.y = *((s16 *) (((u8 *)src) + 0xC));
+  ta.pivot.z = *((s16 *) (((u8 *)src) + 0xE));
+  ta.speed = (*((s16 *) (((u8 *)src) + 0x10))) / 100.0f;
   ta.angle = 0.0f;
   ta.triggerId = -1;
-  ta.links = heap_reserve(src[0x12] * (sizeof(MoverLink)));
-  for (i = 0; i < src[0x12]; i++)
+  ta.links = heap_reserve(src->linkCount * (sizeof(MoverLink)));
+  for (i = 0; i < src->linkCount; i++)
   {
-    ta.links[i].id = *((s16 *) ((*((u8 **) (src + 0x14))) + (i * 8)));
-    ta.links[i].unk4 = ((*((u8 **) (src + 0x14))) + (i * 8))[2];
-    ta.links[i].from = ((*((u8 **) (src + 0x14))) + (i * 8))[3];
-    ta.links[i].to = ((*((u8 **) (src + 0x14))) + (i * 8))[4];
-    ta.links[i].length = (*((s16 *) (((*((u8 **) (src + 0x14))) + (i * 8)) + 6))) / 100.0f;
+    ta.links[i].id = src->links[i].id;
+    ta.links[i].unk4 = src->links[i].unk2;
+    ta.links[i].from = src->links[i].from;
+    ta.links[i].to = src->links[i].to;
+    ta.links[i].length = (src->links[i].length) / 100.0f;
   }
 
-  ta.nodes = heap_reserve(src[0x13] * (sizeof(MoverNode)));
-  for (i = 0; i < src[0x13]; i++)
+  ta.nodes = heap_reserve(src->nodeCount * (sizeof(MoverNode)));
+  for (i = 0; i < src->nodeCount; i++)
   {
-    ta.nodes[i].pos.x = *((s32 *) ((*((u8 **) (src + 0x18))) + (i * 0x18)));
-    ta.nodes[i].pos.y = *((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 4));
-    ta.nodes[i].pos.z = *((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 8));
+    ta.nodes[i].pos.x = src->nodes[i].x;
+    ta.nodes[i].pos.y = src->nodes[i].y;
+    ta.nodes[i].pos.z = src->nodes[i].z;
     ta.nodes[i].pos.x /= 8.0f;
     ta.nodes[i].pos.y /= 8.0f;
     ta.nodes[i].pos.z /= 8.0f;
-    ta.nodes[i].triggerId = *((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC));
-    ta.nodes[i].speed = *((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x10));
-    ta.nodes[i].wait = (*((s16 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x12))) / 100.0f;
-    ta.nodes[i].angle = (*((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0x14))) / 100.0f;
-    ta.nodes[i].triggerMode = ((*((u32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) >> 13) & 3;
-    ta.nodes[i].unk36 = ((*((u32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) >> 15) & 1;
-    ta.nodes[i].sfx = (*((s32 *) (((*((u8 **) (src + 0x18))) + (i * 0x18)) + 0xC))) & 0x1FFF;
+    ta.nodes[i].triggerId = src->nodes[i].triggerId;
+    ta.nodes[i].speed = src->nodes[i].speed;
+    ta.nodes[i].wait = (src->nodes[i].wait) / 100.0f;
+    ta.nodes[i].angle = (src->nodes[i].angle) / 100.0f;
+    ta.nodes[i].triggerMode = ((*(u32 *)&src->nodes[i].triggerId) >> 13) & 3;
+    ta.nodes[i].unk36 = ((*(u32 *)&src->nodes[i].triggerId) >> 15) & 1;
+    ta.nodes[i].sfx = (*(s32 *)&src->nodes[i].triggerId) & 0x1FFF;
     ta.nodes[i].outCount = 0;
     ta.nodes[i].inCount = 0;
-    for (j = 0; j < src[0x12]; j++)
+    for (j = 0; j < src->linkCount; j++)
     {
       if (ta.links[j].from == i)
       {
@@ -137,7 +138,7 @@ LevelMover *mover_create(void *unused, u8 *src)
     }
     {
     register s32 k asm("$5"); register s32 n asm("$2");
-    n = src[0x12]; asm(""); j = 0; asm(""); k = 0; if (n > 0) {
+    n = src->linkCount; asm(""); j = 0; asm(""); k = 0; if (n > 0) {
     do
     {
       if (ta.links[j].from == i)
@@ -145,7 +146,7 @@ LevelMover *mover_create(void *unused, u8 *src)
         ta.nodes[i].outLinks[k++] = j;
       }
       j++;
-    } while (j < src[0x12]);
+    } while (j < src->linkCount);
     }
     }
 
@@ -155,18 +156,18 @@ LevelMover *mover_create(void *unused, u8 *src)
     }
     {
     register s32 k asm("$5"); register s32 n asm("$2");
-    n = src[0x12]; asm(""); j = 0; asm(""); k = 0; if (n > 0) {
+    n = src->linkCount; asm(""); j = 0; asm(""); k = 0; if (n > 0) {
     do
     {
  do { if (ta.links[j].to == i) { ta.nodes[i].inLinks[k++] = j; } } while (0);
       j++;
-    } while (j < src[0x12]);
+    } while (j < src->linkCount);
     }
     }
 
   }
 
-  for (i = 0; i < src[0x12]; i++)
+  for (i = 0; i < src->linkCount; i++)
   {
     register MoverNode *n1 asm("$3");
     {

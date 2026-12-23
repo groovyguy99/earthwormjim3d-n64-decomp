@@ -4,6 +4,7 @@
 #include "dialog.h"
 
 #include "m2c_macros.h"
+#include "controller.h"
 
 extern s32 gHintLastTime;
 
@@ -192,7 +193,7 @@ s32 dialog_is_prompt(void) {
 }
 
 s32 dialog_handle_input(void *arg0) {
-    u8 *ctl = arg0;
+    ControllerState *ctl = arg0;
     Dialog *d;
     f32 f;
 
@@ -202,7 +203,7 @@ s32 dialog_handle_input(void *arg0) {
         }
         if (gDialog->isPrompt != 0) {
             s32 t = gCurLevel->frameCount;
-            s32 b = *(s32 *)(ctl + 0x14);
+            s32 b = ctl->pressed;
             gHintLastTime = t;
             if (!(b & 0x8000)) {
                 return 0;
@@ -231,7 +232,7 @@ s32 dialog_handle_input(void *arg0) {
                 dialog_advance_page();
                 return 1;
             }
-        } else if (*(s32 *)(ctl + 0x14) & 0x8000) {
+        } else if (ctl->pressed & 0x8000) {
             if (d->open != 0 && (u16)d->inputDelay == 0) {
                 ((void (*)(s32))dialog_layout_line)(0);
                 ((void (*)(s32))dialog_layout_line)(1);
@@ -239,7 +240,7 @@ s32 dialog_handle_input(void *arg0) {
             }
             dialog_advance_page();
             gHintLastTime = gCurLevel->frameCount;
-        } else if (*(s32 *)(ctl + 0x14) & 0x4000) {
+        } else if (ctl->pressed & 0x4000) {
             if (d->canCancel != 0) {
                 if (d->doneSwitch >= 0) {
                     trigger_fire(&gCurLevel->triggers, d->doneSwitch, 1, gCurLevel);
