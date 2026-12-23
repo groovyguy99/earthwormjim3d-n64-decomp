@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 D_800AF8B0 = 0;
+s32 __osViDevMgr = 0;
 
 s32 D_800AF8B4 = 0;
 

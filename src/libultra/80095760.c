@@ -28,8 +28,8 @@ typedef struct {
     u32 ramarray[15];
     u32 pifstatus;
 } PifRam;
-extern PifRam D_800D4130;
-extern u8 D_800E016C;
+extern PifRam __osContPifRam;
+extern u8 __osMaxControllers;
 
 typedef struct {
     u8 pad[0x18];
@@ -66,11 +66,11 @@ s32 osContInit(void *mq, u8 *bitpattern, ContStatus *data) {
         osSetTimer(&mytimer, 0x165A0BC - t, 0, &timerMesgQueue, &dummy);
         osRecvMesg(&timerMesgQueue, &dummy, 1);
     }
-    D_800E016C = 4;
+    __osMaxControllers = 4;
     __osPackRequestData(0);
-    ret = __osSiRawStartDma(1, &D_800D4130);
+    ret = __osSiRawStartDma(1, &__osContPifRam);
     osRecvMesg(mq, &dummy, 1);
-    ret = __osSiRawStartDma(0, &D_800D4130);
+    ret = __osSiRawStartDma(0, &__osContPifRam);
     osRecvMesg(mq, &dummy, 1);
     __osContGetInitData(bitpattern, data);
     __osContLastCmd = 0;
@@ -84,8 +84,8 @@ void __osContGetInitData(u8 *pattern, ContStatus *data) {
     ContReqFmt requestformat;
     s32 i;
     u8 bits = 0;
-    ptr = (u8 *)D_800D4130.ramarray;
-    for (i = 0; i < D_800E016C; i++, ptr += sizeof(ContReqFmt), data++) {
+    ptr = (u8 *)__osContPifRam.ramarray;
+    for (i = 0; i < __osMaxControllers; i++, ptr += sizeof(ContReqFmt), data++) {
         requestformat = *(ContReqFmt *)ptr;
         data->errno = (requestformat.rxsize & 0xC0) >> 4;
         if (data->errno == 0) {
@@ -102,10 +102,10 @@ void __osPackRequestData(u8 cmd) {
     ContReqFmt requestformat;
     s32 i;
     for (i = 0; i < 15; i++) {
-        D_800D4130.ramarray[i] = 0;
+        __osContPifRam.ramarray[i] = 0;
     }
-    D_800D4130.pifstatus = 1;
-    ptr = (u8 *)D_800D4130.ramarray;
+    __osContPifRam.pifstatus = 1;
+    ptr = (u8 *)__osContPifRam.ramarray;
     requestformat.dummy = 0xFF;
     requestformat.txsize = 1;
     requestformat.rxsize = 3;
@@ -114,7 +114,7 @@ void __osPackRequestData(u8 cmd) {
     requestformat.typel = 0xFF;
     requestformat.status = 0xFF;
     requestformat.dummy1 = 0xFF;
-    for (i = 0; i < D_800E016C; i++) {
+    for (i = 0; i < __osMaxControllers; i++) {
         *(ContReqFmt *)ptr = requestformat;
         ptr += sizeof(ContReqFmt);
     }

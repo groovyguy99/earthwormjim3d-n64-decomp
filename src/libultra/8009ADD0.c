@@ -56,7 +56,7 @@ void __osRdbWriteBuffer(u8 *buf, u32 len) {
 
 extern u32 D_800B0AC0; /* numChars */
 extern u8 D_800CDF30[]; /* buffer */
-extern u8 *D_800AF890; /* __osRunningThread */
+extern u8 *__osRunningThread;
 
 static inline u32 string_to_u32(u8 *s) {
     u32 k;
@@ -77,7 +77,7 @@ void __osRdbPutChar(rdbPacketK packet) {
         D_800CDF30[D_800B0AC0++] = packet.buf[i];
     }
     if (D_800CDF30[0] == 2) {
-        __osRdbWriteBuffer(D_800AF890 + 0x20, 0x190);
+        __osRdbWriteBuffer(__osRunningThread + 0x20, 0x190);
         D_800B0AC0 = 0;
     } else if (D_800B0AC0 >= 9 && D_800CDF30[0] == 1) {
         addr = (u8 *)string_to_u32(&D_800CDF30[1]);

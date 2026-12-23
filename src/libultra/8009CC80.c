@@ -19,7 +19,7 @@ typedef struct {
 } PfsPifRam;
 extern PfsPifRam __osPfsPifRam;
 extern u8 __osContLastCmd;
-extern u8 D_800E016C;
+extern u8 __osMaxControllers;
 extern u8 __osPfsInodeCacheBank;
 extern void __osPfsRequestOneChannel(s32, u8);
 extern void __osPfsGetOneChannelData(s32, PfsContStatus *);

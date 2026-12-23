@@ -12,7 +12,7 @@ s32 _timeToSamplesNoRound();
 s32 __nextSampleTime();
 extern f64 D_800C3D70;
 extern f64 D_800C3D78;
-extern void **D_800AF810;
+extern void **alGlobals;
 
 typedef struct ALParamS {
     struct ALParamS *next;
@@ -156,7 +156,7 @@ typedef struct {
 Acmd *alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     ALPlayerL *client;
     ALFilter *output;
-    ALSynthL *drvr = (ALSynthL *)D_800AF810;
+    ALSynthL *drvr = (ALSynthL *)alGlobals;
     s16 tmp = 0;
     Acmd *cmdlEnd = cmdList;
     Acmd *cmdPtr;
@@ -192,18 +192,18 @@ M2C_UNK *__allocParam(void) {
     M2C_UNK *temp_v0;
     M2C_UNK *var_v1;
 
-    temp_v0 = M2C_FIELD(D_800AF810, M2C_UNK **, 0x2C);
+    temp_v0 = M2C_FIELD(alGlobals, M2C_UNK **, 0x2C);
     var_v1 = NULL;
     if (temp_v0 != NULL) {
         var_v1 = temp_v0;
-        M2C_FIELD(D_800AF810, M2C_UNK **, 0x2C) = (M2C_UNK *)*var_v1;
+        M2C_FIELD(alGlobals, M2C_UNK **, 0x2C) = (M2C_UNK *)*var_v1;
         *var_v1 = NULL;
     }
     return var_v1;
 }
 
 void __freeParam(s32 *arg0) {
-    u8 *p = (u8 *)D_800AF810;
+    u8 *p = (u8 *)alGlobals;
     *arg0 = *(s32 *)(p + 0x2C);
     *(s32 **)(p + 0x2C) = arg0;
 }

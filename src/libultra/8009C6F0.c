@@ -9,8 +9,8 @@ typedef struct OSThreadX {
     u16 state;
     u16 flags;
 } OSThreadX;
-extern OSThreadX *D_800AF890;
-extern OSThreadX *D_800AF88C;
+extern OSThreadX *__osRunningThread;
+extern OSThreadX *__osActiveQueue;
 u32 __osDisableInt(void);
 void __osRestoreInt(u32);
 OSThreadX *__osDequeueThread(OSThreadX **, OSThreadX *);
@@ -22,14 +22,14 @@ void osDestroyThread(OSThreadX *t) {
     register OSThreadX *succ;
     saveMask = __osDisableInt();
     if (t == NULL) {
-        t = D_800AF890;
+        t = __osRunningThread;
     } else if (t->state != 1) {
         __osDequeueThread(t->queue, t);
     }
-    if (D_800AF88C == t) {
-        D_800AF88C = D_800AF88C->tlnext;
+    if (__osActiveQueue == t) {
+        __osActiveQueue = __osActiveQueue->tlnext;
     } else {
-        pred = D_800AF88C;
+        pred = __osActiveQueue;
         while (pred->priority != -1) {
             succ = pred->tlnext;
             if (succ == t) {
@@ -39,7 +39,7 @@ void osDestroyThread(OSThreadX *t) {
             pred = succ;
         }
     }
-    if (t == D_800AF890) {
+    if (t == __osRunningThread) {
         __osDispatchThread();
     }
     __osRestoreInt(saveMask);

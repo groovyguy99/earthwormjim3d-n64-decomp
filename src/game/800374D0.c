@@ -18,7 +18,7 @@ extern M2C_UNK D_800C620C;
 extern M2C_UNK D_800C6222;
 extern M2C_UNK D_800C62AA;
 extern u8 D_800C62C0;
-extern M2C_UNK D_800D40F4;
+extern M2C_UNK gSiMesgQueue;
 
 typedef struct {
     u8 *buf;
@@ -60,7 +60,7 @@ void rumble_init(s16 id) {
     ri_sv.u.slot = id;
     memset((s16 *)buf, 1, 0x80);
     for (i = 0, b = buf; i < 16; i++) {
-        if (((s32 (*)(void *, s32, u8 *))osEepromRead)(&D_800D40F4, (u8)(ri_sv.u.b.bank * 16 + i), b) != 0) {
+        if (((s32 (*)(void *, s32, u8 *))osEepromRead)(&gSiMesgQueue, (u8)(ri_sv.u.b.bank * 16 + i), b) != 0) {
             return;
         }
         b += 8;
@@ -161,7 +161,7 @@ void rumble_update(void) {
     ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, ru_62C0 != 0, 1);
     ((void (*)(RuBw *, s32, s32))bitwriter_put)(&bw, bw.crc, 16);
     for (i = 0, b = buf; i < 16; i++) {
-        ((void (*)(void *, s32, u8 *))osEepromWrite)(&D_800D40F4, (u8)(D_800C6181 * 16 + i), b);
+        ((void (*)(void *, s32, u8 *))osEepromWrite)(&gSiMesgQueue, (u8)(D_800C6181 * 16 + i), b);
         b += 8;
     }
 }

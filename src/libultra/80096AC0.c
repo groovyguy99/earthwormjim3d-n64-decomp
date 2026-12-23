@@ -17,7 +17,7 @@ typedef struct {
     s32 msgCount;
     void **msg;
 } MqQueue;
-extern MqThread *D_800AF890;
+extern MqThread *__osRunningThread;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
 extern void __osEnqueueAndYield(MqThread **);
@@ -29,7 +29,7 @@ s32 osJamMesg(MqQueue *mq, void *msg, s32 flags) {
     saveMask = __osDisableInt();
     while (mq->validCount >= mq->msgCount) {
         if (flags == 1) {
-            D_800AF890->state = 8;
+            __osRunningThread->state = 8;
             __osEnqueueAndYield(&mq->fullqueue);
         } else {
             __osRestoreInt(saveMask);

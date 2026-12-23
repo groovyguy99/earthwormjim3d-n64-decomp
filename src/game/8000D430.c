@@ -23,7 +23,7 @@ f64 ceil(f64);                                  /* extern */
 M2C_UNK memset(void *, M2C_UNK, M2C_UNK);       /* extern */
 f64 tan(f64);                                   /* extern */
 f64 sqrt(f64);
-extern u8 D_800A6B34;
+extern u8 gCameraFov;
 extern u8 D_800A6B35;
 extern u16 D_800A6B36;
 extern f32 D_800A6B38;
@@ -39,9 +39,9 @@ extern f32 D_800A6B54;
 extern u16 D_800A6B58;
 extern M2C_UNK D_800A8A10;
 extern M2C_UNK D_800A8A14;
-extern u8 *D_800AF148;
-extern void *D_800AF154;
-extern f32 D_800AF164;
+extern u8 *gPlayer;
+extern void *gCurLevel;
+extern f32 gTimeScale;
 extern M2C_UNK D_800C01C0;
 extern u8 D_800C5B30;
 extern f32 D_800C5B34;
@@ -59,11 +59,11 @@ extern M2C_UNK D_800C5B60;
 extern s8 D_800C5B6C;
 extern f32 D_800C5B70;
 extern f32 D_800D2790;
-extern M2C_UNK D_800D3720;
-extern s32 D_800D40E8;
-extern s32 D_800D40EC;
-extern u16 D_800E03E0;
-extern u8 D_800E03E2;
+extern M2C_UNK gSfxPlayer;
+extern s32 gButtonsHeld;
+extern s32 gButtonsPressed;
+extern u16 gLevelExitTimer;
+extern u8 gLevelExitKind;
 extern M2C_UNK D_800E9BD0;
 extern s32 D_800E9C9C;
 extern u8 D_800E9CB0;
@@ -98,7 +98,7 @@ void camera_init(u8 *o) {
     *(CinV *)(o + 0x1FC) = *(CinV *)(o + 0x1F0);
     {
     f32 a = 50.0f, b = 0.001f, c = 1.0f; f32 fov;
-asm("":"=m"(D_800A6B34):"f"(a),"f"(b),"f"(c)); fov = D_800A6B34;
+asm("":"=m"(gCameraFov):"f"(a),"f"(b),"f"(c)); fov = gCameraFov;
     *(s32 *)(o + 0x1C8) = 0;
     *(f32 *)(o + 0x1EC) = a;
     *(f32 *)(o + 0x1E4) = b;
@@ -132,7 +132,7 @@ inline void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     Vec3CC b;
     a = *from;
     b = *to;
-    a.y = b.y = *(f32 *)(*(u8 **)((u8 *)D_800AF148 + 0x48C) + 0xDD0) + 8.0f;
+    a.y = b.y = *(f32 *)(*(u8 **)((u8 *)gPlayer + 0x48C) + 0xDD0) + 8.0f;
     hit.x1C = 0;
     ((void (*)(RayHit *, Vec3CC *, Vec3CC, f32))collision_ray_cast)(&hit, &b, a, 5.0f);
     to->x = b.x;
@@ -240,7 +240,7 @@ void camera_paths_load(s32 lvl)
             { register s32 q asm("$2"); q = l2; q = q + lvl; q = q << 2; q = q + lvl; o = q << 3; }
             p = (CplP *)(kk + (s32)((CplT *)((u8 *)cpl_tbl + o))->paths);
             id = p->id;
-            if (id < *(u16 *)((u8 *)D_800AF154 + 8)) {
+            if (id < *(u16 *)((u8 *)gCurLevel + 8)) {
                 ((CplO *)(id * 208 + (s32)cpl_objs_s.o))->p = p;
             }
             kk += 16;
@@ -303,7 +303,7 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
     f32 dx, dz, l;
     u8 h2;
 
-    if (*(s32 *)((u8 *)D_800AF148 + 0xF4) == 2) {
+    if (*(s32 *)((u8 *)gPlayer + 0xF4) == 2) {
         camera_collide_point(from, pos);
         return 1;
     }
@@ -406,7 +406,7 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
                     return 1;
                 }
             snd:
-                sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+                sfx_play_loop(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
                 goto restore;
             }
         }
@@ -428,7 +428,7 @@ inline f32 camera_dist_curve_a(s32 n, u16 mode) {
     }
     switch (mode) {
         case 0:
-            if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+            if ((((u8 *)gPlayer)[0x2F4] & 1) || ((u8 *)gPlayer)[0x295]) {
                 r = 3.0f;
             } else {
                 r = 0.0f;
@@ -497,7 +497,7 @@ void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
     }
     switch (mode) {
         case 0:
-            if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+            if ((((u8 *)gPlayer)[0x2F4] & 1) || ((u8 *)gPlayer)[0x295]) {
                 r = 3.0f;
             } else {
                 r = 0.0f;
@@ -565,7 +565,7 @@ void camera_build_view(s32 arg0, f32 *in, u8 *c) {
     if (__builtin_fabs(*(f32 *)(c + 0x4D0)) >= __builtin_fabs(sx)) {
         *(f32 *)(c + 0x4D0) = sx;
     }
-    dt = D_800AF164;
+    dt = gTimeScale;
     *(f32 *)(c + 0x4D4) += *(f32 *)(c + 0x4CC) * dt;
     *(f32 *)(c + 0x4D8) += *(f32 *)(c + 0x4D0) * dt;
     v = *(f32 *)(c + 0x4D4);
@@ -760,11 +760,11 @@ extern Vec3CC cuP __asm__("D_800C5B48");
 extern Vec3CC cuQ __asm__("D_800C5B54");
 extern Vec3CC cuR __asm__("D_800C5B60");
 extern Vec3CC cuL __asm__("D_800C5B3C");
-#define PLF(o) (*(f32 *)(D_800AF148 + (o)))
-#define PLW(o) (*(s32 *)(D_800AF148 + (o)))
-#define PLH(o) (*(u16 *)(D_800AF148 + (o)))
-#define PLB(o) (D_800AF148[o])
-#define PLT (*(u8 **)(D_800AF148 + 0x48C))
+#define PLF(o) (*(f32 *)(gPlayer + (o)))
+#define PLW(o) (*(s32 *)(gPlayer + (o)))
+#define PLH(o) (*(u16 *)(gPlayer + (o)))
+#define PLB(o) (gPlayer[o])
+#define PLT (*(u8 **)(gPlayer + 0x48C))
 #define CUO_DIV8(p)                                                                                                    \
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
@@ -802,7 +802,7 @@ static inline f32 cu_curve_a(s32 n, u16 mode) {
     }
     switch (mode) {
         case 0:
-            if ((((u8 *)D_800AF148)[0x2F4] & 1) || ((u8 *)D_800AF148)[0x295]) {
+            if ((((u8 *)gPlayer)[0x2F4] & 1) || ((u8 *)gPlayer)[0x295]) {
                 r = 3.0f;
             } else {
                 r = 0.0f;
@@ -857,7 +857,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     if (D_800A6B4E != 0) {
         D_800A6B4E--;
     }
-    if (D_800E03E0 != 0 && D_800E03E2 == 1) {
+    if (gLevelExitTimer != 0 && gLevelExitKind == 1) {
         D_800A6B36 = 0x14;
     } else if (D_800A6B36 != 0) {
         D_800A6B36--;
@@ -884,7 +884,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 }
             }
         }
-        if ((D_800D40EC & 8) && !(D_800D40E8 & 0x10)) {
+        if ((gButtonsPressed & 8) && !(gButtonsHeld & 0x10)) {
             if ((mode == 7) | (mode == 9)) {
                 r2 = SQF((cuP.x - x) * (cuP.x - x) + (cuP.z - z) * (cuP.z - z));
                 if (r2 >= 22.5f) {
@@ -912,12 +912,12 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             }
             if (PLB(0xC0) == 0 && D_800A6B36 == 0) {
                 u8 *q;
-                if ((D_800D40E8 & 0x10) || PLW(0xF4) == 2) {
+                if ((gButtonsHeld & 0x10) || PLW(0xF4) == 2) {
                     
                     o->tgt.x /= o->dist;
                     
                     o->tgt.z /= o->dist;
-                    q = D_800AF148;asm("":"=r"(q):"0"(q));
+                    q = gPlayer;asm("":"=r"(q):"0"(q));
                     if (*(s32 *)(q + 0xF4) == 2) {
                         o->tgt.x -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDD8) / 3.0f;
                         o->tgt.z -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDE0) / 3.0f;
@@ -926,14 +926,14 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                         o->tgt.z -= PLF(8);
                     }
                     moved = 1;
-                } else if (D_800D40EC & 2) {
+                } else if (gButtonsPressed & 2) {
                     ta = o->tgt.x;
                     o->tgt.x = ta * 0.707106f + o->tgt.z * 0.707106f;
                     o->tgt.z = -ta * 0.707106f + o->tgt.z * 0.707106f;
                     D_800A6B52 = 8;
                     moved = 1;
                     rot = 1;
-                } else if (D_800D40EC & 1) {
+                } else if (gButtonsPressed & 1) {
                     ta = o->tgt.x;
                     o->tgt.x = ta * 0.707106f - o->tgt.z * 0.707106f;
                     o->tgt.z = ta * 0.707106f + o->tgt.z * 0.707106f;
@@ -979,7 +979,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 cuM1 = cuM0;
                 cuM0 = cu_curve_c(o->cur->h4, r);
                 D_800A6B4C = 0x14;
-            } else if (D_800E03E0 == 0 || D_800E03E2 != 1) {
+            } else if (gLevelExitTimer == 0 || gLevelExitKind != 1) {
                 r = SQF(o->tgt.x * o->tgt.x + o->tgt.z * o->tgt.z);
                 if (r != 0.0f) {
                     o->tgt.x /= r;
@@ -1085,9 +1085,9 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                     d.y *= te;
                     d.z *= te;
                 }
-                d.x *= D_800A6B54 * D_800AF164;
-                d.y *= D_800A6B54 * D_800AF164;
-                d.z *= D_800A6B54 * D_800AF164;
+                d.x *= D_800A6B54 * gTimeScale;
+                d.y *= D_800A6B54 * gTimeScale;
+                d.z *= D_800A6B54 * gTimeScale;
                 a = cuP;
                 b.x = cuP.x + d.x;
                 b.y = cuP.y + d.y;
@@ -1173,8 +1173,8 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 o->tgt.z = cuP.z - z;
             }
         } else {
-            if (D_800D40EC & 3) {
-                ((void (*)())sfx_play_loop)(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+            if (gButtonsPressed & 3) {
+                ((void (*)())sfx_play_loop)(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
             }
             o->f214 = 0;
         }
@@ -1352,7 +1352,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
         o->tgt.y = cuL.y * 0.75f + o->tgt.y * 0.25f;
         o->tgt.z = cuL.z * 0.75f + o->tgt.z * 0.25f;
     }
-    if (D_800E03E0 != 0 && D_800E03E2 == 0) {
+    if (gLevelExitTimer != 0 && gLevelExitKind == 0) {
         D_800A6B58 = 0x14;
     } else if (D_800A6B58 != 0) {
         D_800A6B58--;
@@ -1362,21 +1362,21 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             o->eye = o->tgt;
         } else {
             o->f1E4 = 1.0f - o->f284 / 30.0f;
-            o->eye.x += (o->tgt.x - o->eye.x) * o->f1E4 * D_800AF164;
-            o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * D_800AF164;
-            o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * D_800AF164;
+            o->eye.x += (o->tgt.x - o->eye.x) * o->f1E4 * gTimeScale;
+            o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * gTimeScale;
+            o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * gTimeScale;
         }
     } else if ((cuM0 & 1) && ((o->mode != 7) & (o->mode != 9)) && D_800A6B58 == 0) {
-        o->eye.x += (o->tgt.x * 0.5f - o->eye.x) * o->f1E4 * D_800AF164;
-        o->eye.y += (o->tgt.y * 0.5f - o->eye.y) * o->f1E4 * D_800AF164;
-        o->eye.z += (o->tgt.z * 0.5f - o->eye.z) * o->f1E4 * D_800AF164;
+        o->eye.x += (o->tgt.x * 0.5f - o->eye.x) * o->f1E4 * gTimeScale;
+        o->eye.y += (o->tgt.y * 0.5f - o->eye.y) * o->f1E4 * gTimeScale;
+        o->eye.z += (o->tgt.z * 0.5f - o->eye.z) * o->f1E4 * gTimeScale;
     } else {
-        o->eye.x += (o->tgt.x - o->eye.x) * o->f1E4 * D_800AF164;
-        o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * D_800AF164;
-        o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * D_800AF164;
+        o->eye.x += (o->tgt.x - o->eye.x) * o->f1E4 * gTimeScale;
+        o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * gTimeScale;
+        o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * gTimeScale;
     }
     if (o->f1E4 < 1.0f) {
-        o->f1E4 += (D_800D2790 * 0.0f + 0.02f) * D_800AF164;
+        o->f1E4 += (D_800D2790 * 0.0f + 0.02f) * gTimeScale;
     }
     if (o->f1E4 > 0.6f) {
         o->f1E4 = 1.0f;
@@ -1384,7 +1384,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     dir = o->eye;
     dir.y -= o->f220;
     if (D_800C5B70 < 30.0f) {
-        D_800C5B70 += D_800AF164;
+        D_800C5B70 += gTimeScale;
     } else {
         D_800C5B70 = 30.0f;
     }
@@ -1512,15 +1512,15 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
 }
 
 void camera_update_mtx(u8 *c) {
-    if (D_800A6B34 != D_800A6B35 && D_800E9CB0 != 0) {
-        if (D_800A6B34 < D_800A6B35) {
-            D_800A6B34++;
+    if (gCameraFov != D_800A6B35 && D_800E9CB0 != 0) {
+        if (gCameraFov < D_800A6B35) {
+            gCameraFov++;
         }
-        if (D_800A6B35 < D_800A6B34) {
-            D_800A6B34--;
+        if (D_800A6B35 < gCameraFov) {
+            gCameraFov--;
         }
         mtx_set_elem(c, 0, -mtx_get_elem(c, 0));
-        guPerspective(c, (u16 *)(c + 0x40), (f32)D_800A6B34, 1.3333334f, 10.0f, 7200.0f, 1.0f);
+        guPerspective(c, (u16 *)(c + 0x40), (f32)gCameraFov, 1.3333334f, 10.0f, 7200.0f, 1.0f);
         guMtxL2F(c + 0x88, c);
         mtx_set_elem(c, 0, -mtx_get_elem(c, 0));
     }

@@ -3,8 +3,8 @@
 #include "m2c_macros.h"
 
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
-extern u8 D_800E03E2;
-extern u16 D_800E03E0;
+extern u8 gLevelExitKind;
+extern u16 gLevelExitTimer;
 extern f32 D_800E9CAC;
 extern u16 gfx_get_letterbox(void);
 extern void level_restart(void *);
@@ -42,9 +42,9 @@ extern s32 D_800A6EF0;
 extern u8 D_800A6EF4;
 extern s32 D_800A6EF8;
 extern f32 D_800A6EFC;
-extern f32 D_800AF164;
+extern f32 gTimeScale;
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
-extern M2C_UNK D_800E9B10;
+extern M2C_UNK gViewMatrix;
 
 typedef struct {
     u8 anim;
@@ -79,7 +79,7 @@ void camera_follow_target(u8 *p) {
         *(u16 *)(p + 0xCA) = 0;
         D_800A6EF8 = 0;
     } else {
-        D_800A6EFC += D_800AF164;
+        D_800A6EFC += gTimeScale;
         if (D_800A6EFC > 1.0f) {
             D_800A6EF0++;
             if (D_800E0534 != 3 && D_800A6EF4 == 0) {
@@ -117,7 +117,7 @@ typedef struct {
 typedef struct {
     f32 x, y, z;
 } CfuV;
-extern CfuM cfu_ident __asm__("D_800AF1C0");
+extern CfuM cfu_ident __asm__("gIdentityMatrix");
 #define CFUF(o) (((f32 *)cam)[(o) / 4])
 #define CFU_MUL8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
@@ -356,15 +356,15 @@ void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, 
 }
 
 void obj_draw_billboard(void *arg0) {
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&D_800E9B10, 0));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&D_800E9B10, 1));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&D_800E9B10, 2));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 1, -mtx_get_elem(&D_800E9B10, 4));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 5, mtx_get_elem(&D_800E9B10, 5));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 9, -mtx_get_elem(&D_800E9B10, 6));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 2, -mtx_get_elem(&D_800E9B10, 8));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 6, mtx_get_elem(&D_800E9B10, 9));
-    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&D_800E9B10, 0xA));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0, -mtx_get_elem(&gViewMatrix, 0));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 4, mtx_get_elem(&gViewMatrix, 1));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 8, -mtx_get_elem(&gViewMatrix, 2));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 1, -mtx_get_elem(&gViewMatrix, 4));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 5, mtx_get_elem(&gViewMatrix, 5));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 9, -mtx_get_elem(&gViewMatrix, 6));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 2, -mtx_get_elem(&gViewMatrix, 8));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 6, mtx_get_elem(&gViewMatrix, 9));
+    mtx_set_elem(M2C_FIELD(arg0, s32 *, 4), 0xA, -mtx_get_elem(&gViewMatrix, 0xA));
 }
 
 void view_frustum_setup(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
@@ -399,7 +399,7 @@ f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z) {
     return (x * m[0][1] + y * m[1][1] + z * m[2][1] + m[3][1]) / __builtin_fabs(w);
 }
 
-extern void *D_800AF148;
+extern void *gPlayer;
 extern u32 D_800D417C;
 static inline f32 wds_px(f32 *m, f32 x, f32 y, f32 z) {
     f32 w = x * m[3] + y * m[7] + z * m[11] + m[15];
@@ -440,9 +440,9 @@ u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
   register f32 ss asm("$f2");
   register f32 hf asm("$f6");
   register f32 t asm("$f2");
-  if ((*((s32 *) (((u8 *) D_800AF148) + 0x2F0))) == 24)
+  if ((*((s32 *) (((u8 *) gPlayer) + 0x2F0))) == 24)
   {
-    f32 a = *((f32 *) (((u8 *) D_800AF148) + 0x4D4));
+    f32 a = *((f32 *) (((u8 *) gPlayer) + 0x4D4));
     if (a < (-0.61086524f))
     {
       return 1;
@@ -502,7 +502,7 @@ u8 water_draw_surface(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
   return 1;
 }
 
-extern void *D_800AF148;
+extern void *gPlayer;
 extern u32 D_800D417C;
 s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 d;
@@ -513,8 +513,8 @@ s32 water_draw_edge(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 w;
     f32 r;
 
-    if (*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 24) {
-        f32 a = *(f32 *)((u8 *)D_800AF148 + 0x4D4);
+    if (*(s32 *)((u8 *)gPlayer + 0x2F0) == 24) {
+        f32 a = *(f32 *)((u8 *)gPlayer + 0x4D4);
         if (a < -0.61086524f) {
             return 1;
         }
@@ -737,18 +737,18 @@ extern u8 pcc_ucode[] __asm__("D_800A3ED0");
 extern u8 pcc_udata[] __asm__("D_800BE5A0");
 extern u8 pcc_stack[] __asm__("D_800EA9D0");
 extern u8 pcc_out[] __asm__("D_800EAE00");
-extern u8 pcc_outend[] __asm__("D_800FE740");
+extern u8 pcc_outend[] __asm__("__osSiAccessQueue");
 extern u8 pcc_yield[] __asm__("D_800E77A7");
 extern u8 pcc_mq[] __asm__("D_800E0240");
 extern s16 pcc_msg __asm__("D_800E9918");
 extern u8 pcc_zbuf[] __asm__("D_800D9D20");
-extern u8 pcc_cam[] __asm__("D_800E9AC8");
+extern u8 pcc_cam[] __asm__("gCamera");
 extern void *pcc_schedq __asm__("D_800D27A0");
-extern u16 D_800AF142;
-extern u16 D_800AF144;
-extern s32 D_800A6F18;
-extern u16 *D_800D2968;
-extern void *D_800AF154;
+extern u16 gScreenWidth;
+extern u16 gScreenHeight;
+extern s32 gFramebufferIndex;
+extern u16 *gFramebuffers;
+extern void *gCurLevel;
 void osWritebackDCache(void *, s32);
 void text_draw();
 s32 osSendMesg(void *, void *, s32);
@@ -784,17 +784,17 @@ void pause_check_controller(void **gp, u32 *start, PccScTask *sc) {
     Gfx *g = *gp;
     s32 n;
 
-    ((PccGl *)D_800AF154)->frames++;
+    ((PccGl *)gCurLevel)->frames++;
     if (pcc_no_ctrl != 0) {
-        if (((PccGl *)D_800AF154)->level == 0x15) {
-            if (((PccGl *)D_800AF154)->timer < 0x47) {
+        if (((PccGl *)gCurLevel)->level == 0x15) {
+            if (((PccGl *)gCurLevel)->timer < 0x47) {
                 goto skip;
             }
             if ((u32)pcc_mode < 2) {
                 goto draw;
             }
             goto skip;
-        } else if (((PccGl *)D_800AF154)->flags & 0x4000) {
+        } else if (((PccGl *)gCurLevel)->flags & 0x4000) {
             goto skip;
         }
     draw:
@@ -841,10 +841,10 @@ skip:
     w = (u32)g; asm("");
     v = (u32)pcc_yield; asm("");
     { s32 ww; s32 hh; s32 bi;
-    ww = D_800AF142; asm(""); hh = D_800AF144; asm(""); v >>= 4; asm(""); bi = D_800A6F18; asm(""); ww = ww * hh; asm("");
+    ww = gScreenWidth; asm(""); hh = gScreenHeight; asm(""); v >>= 4; asm(""); bi = gFramebufferIndex; asm(""); ww = ww * hh; asm("");
     v <<= 4; asm(""); t->yield_data_ptr = (void *)v; asm(""); v = 0xC00; asm(""); t->yield_data_size = v; asm("");
     w -= (u32)start; asm(""); w = (s32)w >> 3; asm(""); w <<= 3; asm(""); t->data_size = w; asm("");
-    w = (u32)D_800D2968; asm(""); bi = bi * ww; asm("");
+    w = (u32)gFramebuffers; asm(""); bi = bi * ww; asm("");
     v = 0x63; asm(""); sc->flags = v; asm("");
     v = (u32)pcc_mq; asm("");
     sc->msgQ = (void *)v; sc->next = 0;
@@ -854,7 +854,7 @@ skip:
     osWritebackDCache(a0, a1); }
     osWritebackDCache(pcc_cam, 0x288);
     osSendMesg(pcc_schedq, sc, 1);
-    D_800A6F18 ^= 1;
+    gFramebufferIndex ^= 1;
 }
 
 #define GDB_W(a, b)                                                                                                    \
@@ -863,10 +863,10 @@ skip:
         _g->words.w0 = (a);                                                                                            \
         _g->words.w1 = (u32)(b);                                                                                       \
     }
-extern u16 D_800AF142;
-extern u16 D_800AF144;
-extern s32 D_800A6F18;
-extern u16 *D_800D2968;
+extern u16 gScreenWidth;
+extern u16 gScreenHeight;
+extern s32 gFramebufferIndex;
+extern u16 *gFramebuffers;
 extern u8 D_800AF146;
 extern u8 *D_800E7458;
 extern u8 D_800AF15E;
@@ -876,7 +876,7 @@ void gfx_set_fill_border(Gfx **);
 void gfx_draw_border(Gfx **gp) {
     Gfx *g = *gp;
     GDB_W(0xBC000006, 0);
-    GDB_W(0xBC000406, (u8 *)(D_800D2968 + D_800A6F18 * (D_800AF142 * D_800AF144)) - 0x80000000);
+    GDB_W(0xBC000406, (u8 *)(gFramebuffers + gFramebufferIndex * (gScreenWidth * gScreenHeight)) - 0x80000000);
     if (D_800AF146) {
         GDB_W(0x06000000, D_800B1278);
     } else {
@@ -885,7 +885,7 @@ void gfx_draw_border(Gfx **gp) {
     GDB_W(0xFE000000, D_800E7458 - 0x80000000);
     GDB_W(0xBA001402, 0x300000);
     GDB_W(0xB900031D, 0);
-    GDB_W(0xFF100000 | ((D_800AF142 - 1) & 0xFFF), D_800E7458 - 0x80000000);
+    GDB_W(0xFF100000 | ((gScreenWidth - 1) & 0xFFF), D_800E7458 - 0x80000000);
     gfx_set_fill_border(&g);
     if (D_800AF146) {
         GDB_W(0x06000000, D_800B11C8);
@@ -898,7 +898,7 @@ void gfx_draw_border(Gfx **gp) {
     } else {
         GDB_W(0xBA000602, 0xC0);
     }
-    GDB_W(0xFF100000 | ((D_800AF142 - 1) & 0xFFF), D_1000000);
+    GDB_W(0xFF100000 | ((gScreenWidth - 1) & 0xFFF), D_1000000);
     *gp = g;
 }
 
@@ -999,11 +999,11 @@ extern u16 D_800A6F04;
 extern Gfx D_800A6F60[];
 extern Gfx D_800A6F28[];
 extern u8 *D_800A6490[];
-extern s16 D_800D2794;
-extern u8 D_800E8430[];
+extern s16 gLanguage;
+extern u8 gHudState[];
 extern u8 D_800E847C[];
-extern u8 D_800D3720[];
-extern void *D_800AF154;
+extern u8 gSfxPlayer[];
+extern void *gCurLevel;
 extern GdM D_800E9B50_m __asm__("D_800E9B50");
 extern GdM D_800E9B90_m __asm__("D_800E9B90");
 void sky_draw();
@@ -1071,8 +1071,8 @@ typedef struct { void *xp[0x200]; } SP;
 #define LV_H(o) (((SH *)lv)->h[(o) / 2])
 #define CM_F(o) (((SF *)cam)->f[(o) / 4])
 #define PL_W(o) (((SW *)pl)->w[(o) / 4])
-#define GP ((u8 *)D_800AF148)
-#define GL ((u8 *)D_800AF154)
+#define GP ((u8 *)gPlayer)
+#define GL ((u8 *)gCurLevel)
 #define OB(id) ((u8 *)(LV_W(0xC) + (id) * 0xD0))
 #define GD_CORNER(sx, sy)                                                                                              \
     {                                                                                                                  \
@@ -1163,7 +1163,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         }
         GD_X(0xBC00000E, AH(cam, 0x40));
         cs = LV_H(0x16) * (LV_H(0x14) >> 3);
-        if (D_800E03E0 == 0 && D_800E9D3C == 0) {
+        if (gLevelExitTimer == 0 && D_800E9D3C == 0) {
             x0 = AF(GP, 0x30) / cs;
             z0 = AF(GP, 0x38) / cs;
         } else {
@@ -1258,9 +1258,9 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                 asset_load_persistent(0x2897, b);
                 music_draw_debug(0, -1);
                 if (AB(GP, 0x5B0) != 0) {
-                    sfx_play(D_800D3720, 0xB4, 0x64, 0x87, 0, 3);
+                    sfx_play(gSfxPlayer, 0xB4, 0x64, 0x87, 0, 3);
                 } else {
-                    sfx_play(D_800D3720, 0xB4, 0x64, 0x64, 0, 3);
+                    sfx_play(gSfxPlayer, 0xB4, 0x64, 0x64, 0, 3);
                 }
             }
             obj_model_setup(&g, D_800E9528, 0x2897, 0, 6.66f, 0xFF);
@@ -1287,11 +1287,11 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             GD_W(0xFB000000, alpha | ~0xFF);
             GD_W(0xB9000201, 4);
             GD_W(0xEE000000, 0);
-            GD_W(0xF6000000 | ((D_800AF142 & 0x3FF) << 14) | ((D_800AF144 & 0x3FF) << 2), 0);
+            GD_W(0xF6000000 | ((gScreenWidth & 0x3FF) << 14) | ((gScreenHeight & 0x3FF) << 2), 0);
             }
             if (PL_W(0x100) == 0 && D_800A6EF0 >= 0x32) {
                 if (D_800A6EF0 == 0x32) {
-                    checkpoint_set(D_800E8430, D_800A6490[D_800D2794], 0x3C, 0x140, 0x96);
+                    checkpoint_set(gHudState, D_800A6490[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 font_update(D_800E847C);
                 GD_W(0xBA001301, 0);
@@ -1423,7 +1423,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             D_800A6F04 = 0;
             first = 0;
             if (AW(GP, 0xF4) == 2 && AW(GP, 0x48C) != 0) {
-                player_spawn_dust(D_800AF148);
+                player_spawn_dust(gPlayer);
             }
             for (i = 0; i < nvis; i++) {
                 u8 *p = (u8 *)((vis[i] * 0xD0) + LV_W(0xC));
@@ -1560,7 +1560,7 @@ else { particle_add(AW(o, 4), AW(o, 0x18), AW(md, 8), o + 0x70, 0x80, kind); }
             }
         }
         hud_draw_all(&g, arg5, pl);
-        sfx_draw_debug(D_800D3720);
+        sfx_draw_debug(gSfxPlayer);
         frame_timer_mark(0x01FF0000);
         AB(pl, 0x2F4) &= 0xBF;
         AB(lv, 0x611) = 0;
@@ -1621,10 +1621,10 @@ typedef struct {
     u8 p0[0x274];
     s32 timer;
 } GuCam;
-extern GuCam gu_cam __asm__("D_800E9AC8");
+extern GuCam gu_cam __asm__("gCamera");
 extern u8 D_800E9CB0;
-extern u8 D_800D40D8[];
-extern u8 D_800E9AC8[];
+extern u8 gControllerState[];
+extern u8 gCamera[];
 extern f32 D_800D2790;
 extern u8 D_800DFB08;
 extern u8 D_800E847C[];
@@ -1639,8 +1639,8 @@ typedef struct {
     u16 ntrig;
 } GuLv;
 extern s32 D_800D9C80;
-extern void *D_800AF154;
-extern u8 D_800D3720[];
+extern void *gCurLevel;
+extern u8 gSfxPlayer[];
 void game_update(u8 *pl, u8 *lv, void *cont) {
     GuM m;
     GuM n;
@@ -1655,26 +1655,26 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     if (!(u8)((s32 (*)(void))dialog_is_open)()) {
         ((void (*)(void *))triggers_update)(lv);
     }
-    ((u8 *)D_800AF148)[0x2A2] = 0;
+    ((u8 *)gPlayer)[0x2A2] = 0;
     if (*(s32 *)(pl + 0xF4) != 4) {
         ((void (*)(void *, void *))levobj_update_all)(lv, pl);
     }
     ((void (*)(s32))frame_timer_mark)(0x014040FF);
-    ((void (*)(void *))camera_update_mtx)(D_800E9AC8);
+    ((void (*)(void *))camera_update_mtx)(gCamera);
     ((void (*)(void))music_update)();
     if (*(s32 *)(pl + 0xF4) == 4) {
-        ((void (*)(void *))camera_follow_target)(D_800AF148);
-        ((void (*)(void *, void *))camera_follow_update)(D_800E9AC8, D_800AF148);
-        ((void (*)(void *, void *, void *))mtxf_mul)(D_800E9AC8 + 0xC8, D_800E9AC8 + 0x108, D_800E9AC8 + 0x148);
-        ((u8 *)D_800AF148)[0x2F4] &= 0xC7;
+        ((void (*)(void *))camera_follow_target)(gPlayer);
+        ((void (*)(void *, void *))camera_follow_update)(gCamera, gPlayer);
+        ((void (*)(void *, void *, void *))mtxf_mul)(gCamera + 0xC8, gCamera + 0x108, gCamera + 0x148);
+        ((u8 *)gPlayer)[0x2F4] &= 0xC7;
         return;
     }
     ((void (*)(void *))player_check_bounds)(pl);
     ((void (*)(void *, void *, s32))player_build_matrix)(pl + 0x80, pl, 1);
-    if (*(s32 *)((u8 *)D_800AF154 + 0x250) == 2) {
-        ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)D_800AF154 + 0x168));
+    if (*(s32 *)((u8 *)gCurLevel + 0x250) == 2) {
+        ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)gCurLevel + 0x168));
     }
-    if (*(s32 *)((u8 *)D_800AF148 + 0x290) != 0 && ((u8 *)D_800AF148)[0x32A] == 2) {
+    if (*(s32 *)((u8 *)gPlayer + 0x290) != 0 && ((u8 *)gPlayer)[0x32A] == 2) {
         ((void (*)(void *))cont_read)(cont);
     } else {
         ((void (*)(void *))input_update)(cont);
@@ -1684,8 +1684,8 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         case 0:
         case 2:
         if (D_800E9CB0 == 1) {
-            if (*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 0x18) {
-                ((void (*)(void *, void *, void *))camera_compute_lookat)(&gu_cam, D_800D40D8, D_800AF148);
+            if (*(s32 *)((u8 *)gPlayer + 0x2F0) == 0x18) {
+                ((void (*)(void *, void *, void *))camera_compute_lookat)(&gu_cam, gControllerState, gPlayer);
             } else {
                 ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)(
                     &gu_cam, cont, *(f32 *)(pl + 0x30), *(f32 *)(pl + 0x34), *(f32 *)(pl + 0x38),
@@ -1713,28 +1713,28 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     n.m[3][2] -= gu_cz;
     ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
     ((void (*)(void))player_check_pause)();
-    if (*(s32 *)((u8 *)D_800AF148 + 0x290) == 0) {
+    if (*(s32 *)((u8 *)gPlayer + 0x290) == 0) {
         switch (*(s32 *)(pl + 0xF4)) {
         case 0:
             if (gfx_get_letterbox() != 3) {
-                ((void (*)(f32, void *))player_pose_update)(D_800D2790 * 1.5f, D_800AF148);
+                ((void (*)(f32, void *))player_pose_update)(D_800D2790 * 1.5f, gPlayer);
                 ((void (*)(void *))player_tick)(pl);
             }
             break;
         case 2:
-            ((void (*)(void *, void *, void *))player_update)(pl, cont, D_800E9AC8);
+            ((void (*)(void *, void *, void *))player_update)(pl, cont, gCamera);
             break;
         }
-        ((u8 *)D_800AF148)[0x2A4] = ((u8 *)D_800AF148)[0x2A3] == 1;
-        ((u8 *)D_800AF148)[0x2A3] = 0;
+        ((u8 *)gPlayer)[0x2A4] = ((u8 *)gPlayer)[0x2A3] == 1;
+        ((u8 *)gPlayer)[0x2A3] = 0;
     } else {
-        ((u8 *)D_800AF148)[0x2A4] = ((u8 *)D_800AF148)[0x2A3] == 0;
-        ((u8 *)D_800AF148)[0x2A3] = 1;
-        (*(s32 *)((u8 *)D_800AF148 + 0x290))--;
-        ((void (*)(void *))player_tick)(D_800AF148);
+        ((u8 *)gPlayer)[0x2A4] = ((u8 *)gPlayer)[0x2A3] == 0;
+        ((u8 *)gPlayer)[0x2A3] = 1;
+        (*(s32 *)((u8 *)gPlayer + 0x290))--;
+        ((void (*)(void *))player_tick)(gPlayer);
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF0000);
-    ((void (*)(void *))npc_talk_update)(D_800AF154);
+    ((void (*)(void *))npc_talk_update)(gCurLevel);
     if (*(s32 *)(lv + 0x15C) != 0) {
         s32 j;
         for (j = *(s32 *)(lv + 0x15C) - 1; j >= 0; j--) {
@@ -1768,7 +1768,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
             ((void (*)(void *, s32, s32))trigger_flag_check)(t, 0, 0);
         }
     }
-    if (*(s32 *)((u8 *)D_800AF148 + 0xF4) == 2) {
+    if (*(s32 *)((u8 *)gPlayer + 0xF4) == 2) {
         ((void (*)(void))player_status_update)();
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF00FF);
@@ -1776,12 +1776,12 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     ((void (*)(s32))frame_timer_mark)(0x0200FFFF);
     ((void (*)(void))timer_update)();
     ((void (*)(void *))font_update)(D_800E847C);
-    ((void (*)(void *, void *))sfx_update_ambient)(D_800D3720, &gu_b);
-    ((void (*)(void *, void *))sfx_update_3d)(D_800D3720, &gu_b);
-    ((void (*)(void *, void *))sfx_update_doppler)(D_800D3720, &gu_b);
-    ((void (*)(void *, void *))sfx_update_random)(D_800D3720, D_800AF148);
+    ((void (*)(void *, void *))sfx_update_ambient)(gSfxPlayer, &gu_b);
+    ((void (*)(void *, void *))sfx_update_3d)(gSfxPlayer, &gu_b);
+    ((void (*)(void *, void *))sfx_update_doppler)(gSfxPlayer, &gu_b);
+    ((void (*)(void *, void *))sfx_update_random)(gSfxPlayer, gPlayer);
     {
-        u16 *t = &D_800E03E0;
+        u16 *t = &gLevelExitTimer;
         if (*t != 0 && D_800D9C80 != 5) {
             (*t)--;
         }
@@ -1789,8 +1789,8 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
 }
 
 void game_check_restart(void) {
-    u8 *p = &D_800E03E2;
-    if (*p != 0 && D_800E03E0 == 0 && gfx_get_letterbox() == 0) {
+    u8 *p = &gLevelExitKind;
+    if (*p != 0 && gLevelExitTimer == 0 && gfx_get_letterbox() == 0) {
         level_restart(p - 0x16);
         D_800E9CAC = 1.0f;
     }
@@ -1903,9 +1903,9 @@ void view_update_matrices(u8 *cam, u8 *lv) {
     n.m[3][1] -= vum_cy;
     n.m[3][2] -= vum_cz;
     ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
-    ((void (*)(void *, void *))guMtxF2L)(&m, &D_800E9B10);
-    ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&D_800E9B10 + 0x80, (u8 *)&D_800E9B10 + 0xC0,
-                                                 (u8 *)&D_800E9B10 + 0x100);
+    ((void (*)(void *, void *))guMtxF2L)(&m, &gViewMatrix);
+    ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&gViewMatrix + 0x80, (u8 *)&gViewMatrix + 0xC0,
+                                                 (u8 *)&gViewMatrix + 0x100);
     for (i = *(s32 *)(lv + 0x16C) - 1; i >= 0; i--) {
         u8 *p = (*(u8 ***)(lv + 0x170))[i];
         if ((*(*(u8 **)(p + 0x10) + 0xCC) & 1) || fl) {

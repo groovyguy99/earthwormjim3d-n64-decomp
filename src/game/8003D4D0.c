@@ -10,11 +10,11 @@ typedef struct {
 } BitWriter;
 
 u8 rumble_start(M2C_UNK, s32); /* extern */
-extern s16 D_800D2794;
+extern s16 gLanguage;
 extern s32 D_800A5FE0[][6];
 M2C_UNK rumble_stop(M2C_UNK, s32, u8);                                      /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-extern M2C_UNK D_800D3720;
+extern M2C_UNK gSfxPlayer;
 extern M2C_UNK D_800E9BD0;
 
 void level_play_intro_sfx(s32 arg0) {
@@ -51,7 +51,7 @@ void level_play_intro_sfx(s32 arg0) {
             break;
     }
     if (var_a1 > 0) {
-        sfx_play_at(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        sfx_play_at(&gSfxPlayer, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
 }
 
@@ -145,7 +145,7 @@ s32 rumble_play(void) {
     i = slot;
     row = D_800A5FE0[i];
     tbl = D_800A5FE0;
-    return tbl[i][D_800D2794];
+    return tbl[i][gLanguage];
 }
 s32 rumble_play_pattern(s32 arg0) {
     s32 temp_s0;

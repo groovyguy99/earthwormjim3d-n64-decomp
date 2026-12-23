@@ -158,13 +158,13 @@ extern M2C_UNK D_800A8A00;
 extern s32 D_800A8A04;
 extern M2C_UNK D_800A8A44;
 extern s8 D_800AF140;
-extern u16 D_800AF142;
-extern u16 D_800AF144;
+extern u16 gScreenWidth;
+extern u16 gScreenHeight;
 extern u8 D_800AF146;
 extern M2C_UNK D_800AF147;
-extern void *D_800AF148;
+extern void *gPlayer;
 extern s32 D_800AF150;
-extern void *D_800AF154;
+extern void *gCurLevel;
 extern M2C_UNK D_800AF158;
 extern M2C_UNK D_800AF159;
 extern u8 D_800AF15A;
@@ -174,13 +174,13 @@ extern u8 D_800AF15D;
 extern M2C_UNK D_800AF15E;
 extern M2C_UNK D_800AF15F;
 extern M2C_UNK D_800AF160;
-extern u8 D_800AF161;
+extern u8 gReplayActive;
 extern u8 D_800AF162;
-extern f32 D_800AF164;
+extern f32 gTimeScale;
 extern f32 D_800AF168;
 extern M2C_UNK D_800AF170;
 extern u8 D_800AF1B0;
-extern M2C_UNK D_800AF1C0;
+extern M2C_UNK gIdentityMatrix;
 extern M2C_UNK D_800AF970;
 extern M2C_UNK D_800AFB50;
 extern M2C_UNK D_800AFDD0;
@@ -203,21 +203,21 @@ extern M2C_UNK D_800C6F90;
 extern M2C_UNK D_800C9140;
 extern M2C_UNK D_800CB140;
 extern M2C_UNK D_800CB160;
-extern s16 D_800D2794;
+extern s16 gLanguage;
 extern s32 D_800D27A0;
-extern s32 *D_800D2968;
-extern M2C_UNK D_800D3720;
+extern s32 *gFramebuffers;
+extern M2C_UNK gSfxPlayer;
 extern M2C_UNK D_800D3C1D;
-extern M2C_UNK D_800D40D8;
-extern u32 D_800D40EC;
-extern M2C_UNK D_800D40F4;
+extern M2C_UNK gControllerState;
+extern u32 gButtonsPressed;
+extern M2C_UNK gSiMesgQueue;
 extern M2C_UNK D_800D4128;
 extern M2C_UNK D_800D9C7C;
 extern s32 D_800D9C80;
 extern void *D_800D9C84;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9D20;
-extern M2C_UNK D_800DFB58;
+extern M2C_UNK gScheduler;
 extern s32 D_800DFE48;
 extern M2C_UNK D_800DFE4C;
 extern s32 D_800E0178;
@@ -230,17 +230,17 @@ extern M2C_UNK D_800E0240;
 extern void *D_800E03D0;
 extern f32 D_800E03D4;
 extern f32 D_800E03DC;
-extern u16 D_800E03E0;
-extern s32 D_800E03E4;
-extern M2C_UNK D_800E03FC;
-extern u8 D_800E03FE;
+extern u16 gLevelExitTimer;
+extern s32 gNextLevel;
+extern M2C_UNK gDeathTimer;
+extern u8 gDeathFlag;
 extern u8 D_800E03FF;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_800E0D64;
 extern s8 D_800E0D70;
 extern M2C_UNK D_800E1A98;
 extern s32 D_800E7458;
-extern s32 D_800E8430;
+extern s32 gHudState;
 extern M2C_UNK D_800E847C;
 extern s16 D_800E85A0;
 extern s16 D_800E85A2;
@@ -251,7 +251,7 @@ extern M2C_UNK D_800E97C0;
 extern s32 D_800E9938;
 extern M2C_UNK D_800E99F8;
 extern M2C_UNK D_800E9A00;
-extern M2C_UNK D_800E9AC8;
+extern M2C_UNK gCamera;
 extern M2C_UNK D_800E9C10;
 extern f32 D_800E9C24;
 extern f32 D_800E9C28;
@@ -305,7 +305,7 @@ void boot_main(void) {
 
 inline void gfx_clear_framebuffer(void) {
     if (D_80000300 == 0) {
-        memset(D_800D2968, 0, D_800AF142 * (D_800AF144 << 2));
+        memset(gFramebuffers, 0, gScreenWidth * (gScreenHeight << 2));
         if (D_800AF146 != 0) {
             D_800AFFE0 = D_800DFE48;
             D_800AFFDC = D_800E9938;
@@ -365,13 +365,13 @@ void vi_set_mode(void) {
 
 void idle_thread_main(s32 arg) {
     osCreateViManager(0xFE);
-    D_800AF142 = 320;
-    D_800AF144 = 240;
-    D_800D2968 = &D_803B5000;
+    gScreenWidth = 320;
+    gScreenHeight = 240;
+    gFramebuffers = &D_803B5000;
     D_800AF146 = 0;
     D_800E7458 = 0x80140000;
     memset(&D_803B5000, 0, 0x4B000);
-    osViSwapBuffer(D_800D2968);
+    osViSwapBuffer(gFramebuffers);
     osCreatePiManager(150, &D_800CB160, &D_800CB140, 8);
     osCreateThread(&D_800C6F90, 3, game_thread_main, arg, (u8 *)&D_800C9140 + 0x2000, 10);
     osStartThread(&D_800C6F90);
@@ -403,7 +403,7 @@ typedef struct DmuMenu {
     DmuItem *items;
     struct DmuMenu *parent;
 } DmuMenu;
-#define DM_S(k) (((char **)&D_800A5FE0)[(k) * 6 + D_800D2794])
+#define DM_S(k) (((char **)&D_800A5FE0)[(k) * 6 + gLanguage])
 extern char *DmT[][12] __asm__("D_800A6FF0");
 typedef struct { s32 v; s32 pad[25]; } DmL;
 extern DmL DmLT[] __asm__("D_800A8A04");
@@ -416,15 +416,15 @@ void debug_menu_update(void)
   s32 more;
   DmuMenu *m;
   u8 *p;
-  if (D_800AF161 != 0)
+  if (gReplayActive != 0)
   {
     debug_menu_create(&D_800D9C7C, "main menu", 5, "level menus", 1, 3, "levels menu", 1, "hub", 1, 2, &debug_next_level, 0, 0, 0, "game progress", 1, 2, &debug_menu_close, 0, 0, 0, "tools menu", 1, 3, "tools menu", 5, "audio tools", 1, 3, "audio tools", 8, "music", 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, "sfx", 1, 1, ((u8 *) (&D_800D3C1D)) - 1, &debug_give_health, 0, 0, 0, "no dsp", 1, 2, &debug_toggle_fps, 0, 0, 0, "small room dsp", 1, 2, &debug_toggle_fps, 1, 0, 0, "big room dsp", 1, 2, &debug_toggle_fps, 2, 0, 0, "chorus dsp", 1, 2, &debug_toggle_fps, 3, 0, 0, "flange dsp", 1, 2, &debug_toggle_fps, 4, 0, 0, "echo dsp", 1, 2, &debug_toggle_fps, 5, 0, 0, "music volumes", 1, 3, "music volumes", 4, "volumes 0-2", 1, 3, "music volumes", 5, "  level 0    ", 1, 2, &debug_set_speed, 0, 0, 0, "  level 0.5  ", 1, 2, &debug_set_speed, 5, 0, 0, "  level 1    ", 1, 2, &debug_set_speed, 0xA, 0, 0, "  level 1.5  ", 1, 2, &debug_set_speed, 0xF, 0, 0, "  level 2    ", 1, 2, &debug_set_speed, 0x14, 0, 0, "volumes 2.5-4.5", 1, 3, "music volumes", 5, "  level 2.5  ", 1, 2, &debug_set_speed, 0x19, 0, 0, "  level 3    ", 1, 2, &debug_set_speed, 0x1E, 0, 0, "  level 3.5  ", 1, 2, &debug_set_speed, 0x23, 0, 0, "  level 4    ", 1, 2, &debug_set_speed, 0x28, 0, 0, "  level 4.5  ", 1, 2, &debug_set_speed, 0x2D, 0, 0, "volumes 5-7  ", 1, 3, "music volumes", 5, "  level 5    ", 1, 2, &debug_set_speed, 0x32, 0, 0, "  level 5.5  ", 1, 2, &debug_set_speed, 0x37, 0, 0, "  level 6    ", 1, 2, &debug_set_speed, 0x3C, 0, 0, "  level 6.5  ", 1, 2, &debug_set_speed, 0x41, 0, 0, "  level 7    ", 1, 2, &debug_set_speed, 0x46, 0, 0, "volumes 7.5-10", 1, 3, "music volumes", 6, "  level 7.5  ", 1, 2, &debug_set_speed, 0x4B, 0, 0, "  level 8    ", 1, 2, &debug_set_speed, 0x50, 0, 0, "  level 8.5  ", 1, 2, &debug_set_speed, 0x55, 0, 0, "  level 9    ", 1, 2, &debug_set_speed, 0x5A, 0, 0, "  level 9.5  ", 1, 2, &debug_set_speed, 0x5F, 0, 0, "  level 10   ", 1, 2, &debug_set_speed, 0x64, 0, 0, "video tools", 1, 3, "video tools", 3, "gamma", 1, 1, &D_800AF15F, 0, 0, 0, 0, "aliasing", 1, 1, &D_800A6834, 0, 0, 0, 0, "dithering", 1, 1, &D_800AF15E, 0, 0, 0, 0, "debug tools", 1, 3, "VERSION B 01 51 N64", 5, "realcam", 1, 1, &D_800E9CB0, 0, 0, 0, 0, "timer", 1, 1, &D_800AF15B, 0, 0, 0, 0, "fps", 1, 1, &D_800AF158, 0, 0, 0, 0, "heap monitor", 1, 1, &D_800AF160, 0, 0, 0, 0, "compensate", 1, 1, &D_800AF15C, 0, 0, 0, 0, "qa tools", 1, 3, "qa tools", 2, "freezeframe", 1, 1, &D_800AF15A, 0, 0, 0, 0, "coords", 1, 1, &D_800AF159, 0, 0, 0, 0, "cheats", 1, 3, "cheats", 8, "health", 1, 1, &D_800E022E, 0, 0, 0, 0, "lives", 1, 1, ((u8 *) (&D_800E022E)) + 1, 0, 0, 0, 0, "ammo", 1, 1, ((u8 *) (&D_800E022E)) - 2, 0, 0, 0, 0, "guns", 1, 1, ((u8 *) (&D_800E022E)) - 1, 0, 0, 0, 0, "20 extra marbles", 1, 2, &debug_set_checkpoint, 0, 0, 0, "collect an udder", 1, 2, &debug_toggle_rumble, 0, 0, 0, "brain cut-scene", 1, 1, ((u8 *) (&D_800E022E)) + 4, 0, 0, 0, 0, "kill boss", 1, 2, &debug_fire_weapon, 0, 0, 0, "disable menu", 1, 2, &debug_menu_back, 0, 0, 0);
   }
   else
   {
-    debug_menu_create(&D_800D9C7C, ((char **) (&D_800A5FE0))[(0 * 6) + D_800D2794], 5, ((char **) (&D_800A5FE0))[(1 * 6) + D_800D2794], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(2 * 6) + D_800D2794], 1, 3, ((char **) (&D_800A5FE0))[(48 * 6) + D_800D2794], 2, ((char **) (&D_800A5FE0))[(5 * 6) + D_800D2794], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + D_800D2794], 1, 2, &debug_prev_level, 0, 0, 0, ((char **) (&D_800A5FE0))[(3 * 6) + D_800D2794], 1, 3, ((char **) (&D_800A5FE0))[(4 * 6) + D_800D2794], 2, ((char **) (&D_800A5FE0))[(5 * 6) + D_800D2794], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + D_800D2794], 1, 2, &debug_stop_sound, 0, 0, 0, ((char **) (&D_800A5FE0))[(7 * 6) + D_800D2794], 1, 2, &debug_menu_close, 0, 0, 0, ((char **) (&D_800A5FE0))[(8 * 6) + D_800D2794], 1, 3, ((char **) (&D_800A5FE0))[(9 * 6) + D_800D2794], 2, ((char **) (&D_800A5FE0))[(10 * 6) + D_800D2794], 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, ((char **) (&D_800A5FE0))[(11 * 6) + D_800D2794], 1, 1, &D_800AF147, &debug_nop, 0, 0, 0);
+    debug_menu_create(&D_800D9C7C, ((char **) (&D_800A5FE0))[(0 * 6) + gLanguage], 5, ((char **) (&D_800A5FE0))[(1 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(2 * 6) + gLanguage], 1, 3, ((char **) (&D_800A5FE0))[(48 * 6) + gLanguage], 2, ((char **) (&D_800A5FE0))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + gLanguage], 1, 2, &debug_prev_level, 0, 0, 0, ((char **) (&D_800A5FE0))[(3 * 6) + gLanguage], 1, 3, ((char **) (&D_800A5FE0))[(4 * 6) + gLanguage], 2, ((char **) (&D_800A5FE0))[(5 * 6) + gLanguage], 1, 2, &debug_flag_set, 0, 0, 0, ((char **) (&D_800A5FE0))[(6 * 6) + gLanguage], 1, 2, &debug_stop_sound, 0, 0, 0, ((char **) (&D_800A5FE0))[(7 * 6) + gLanguage], 1, 2, &debug_menu_close, 0, 0, 0, ((char **) (&D_800A5FE0))[(8 * 6) + gLanguage], 1, 3, ((char **) (&D_800A5FE0))[(9 * 6) + gLanguage], 2, ((char **) (&D_800A5FE0))[(10 * 6) + gLanguage], 1, 1, &D_800D3C1D, &debug_give_ammo, 0, 0, 0, ((char **) (&D_800A5FE0))[(11 * 6) + gLanguage], 1, 1, &D_800AF147, &debug_nop, 0, 0, 0);
   }
-  if (D_800AF161 != 0)
+  if (gReplayActive != 0)
   {
     lv = 0;
     while (DmLT[lv].v != 0)
@@ -453,7 +453,7 @@ void debug_menu_update(void)
         j = more * 0x34;
         do
         {
-          switch (D_800D2794)
+          switch (gLanguage)
           {
             case 0:
               strcpy(((char *) m->items) + j, DmT[*p][0]);
@@ -519,8 +519,8 @@ typedef struct {
     s32 a;
     s32 b;
 } LlCp;
-#define LLP ((u8 *)D_800AF148)
-#define LLL ((u8 *)D_800AF154)
+#define LLP ((u8 *)gPlayer)
+#define LLL ((u8 *)gCurLevel)
 s32 level_load(s32 lv) {
     u8 *a;
     u64 t;
@@ -545,7 +545,7 @@ s32 level_load(s32 lv) {
     LLL[0x258] = 0;
     l0 = LLL;
     p0 = LLP;
-    D_800AF164 = 0.5f;
+    gTimeScale = 0.5f;
     D_800AF168 = 0.5f;
     *(s32 *)(l0 + 0x240) = 0;
     *(s32 *)(l0 + 0x23C) = 0;
@@ -555,23 +555,23 @@ s32 level_load(s32 lv) {
     *(s32 *)(l0 + 0x254) = 0;
     *(s32 *)(l0 + 0x250) = 0;
     *(s32 *)(p0 + 0x48C) = 0;
-    rumble_stop_all(D_800AF154);
+    rumble_stop_all(gCurLevel);
     rumble_update();
     rail_reset();
     dialog_reset();
     timer_stop();
     D_800AF15D = 0;
-    sfx_stop_all(&D_800D3720, 0);
+    sfx_stop_all(&gSfxPlayer, 0);
     checkpoint_clear(&D_800E847C);
     heap_clear();
     if (LLP[0x32A] != 2) {
-        memset(D_800D2968, 0, (D_800AF142 * 4) * D_800AF144);
-        memset(D_800D2968, 0, (D_800AF142 * 2) * D_800AF144 * 2);
+        memset(gFramebuffers, 0, (gScreenWidth * 4) * gScreenHeight);
+        memset(gFramebuffers, 0, (gScreenWidth * 2) * gScreenHeight * 2);
     } else {
         a = asset_load_persistent(0x289C, 0);
         for (i = 0; i < 240; i++) {
-            *(LlRow *)((u8 *)D_800D2968 + i * 0x280) = ((LlRow *)*(u8 **)(a + 4))[0xEF - i];
-            *(LlRow *)((u8 *)D_800D2968 + i * 0x280 + 0x25800) = ((LlRow *)*(u8 **)(a + 4))[0xEF - i];
+            *(LlRow *)((u8 *)gFramebuffers + i * 0x280) = ((LlRow *)*(u8 **)(a + 4))[0xEF - i];
+            *(LlRow *)((u8 *)gFramebuffers + i * 0x280 + 0x25800) = ((LlRow *)*(u8 **)(a + 4))[0xEF - i];
         }
     }
     debug_printf("\n************** Decompressing Map %d *************\n\n", lv);
@@ -586,7 +586,7 @@ s32 level_load(s32 lv) {
     *(s32 *)(p2 + 0x320) = 0;
     asset_cache_reset();
     D_800E9EF8 = lv;
-    player_reset_lives(D_800AF148);
+    player_reset_lives(gPlayer);
     level_dma_load(lv);
     for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
         *(s32 *)((u8 *)&D_800BD304 + o2) = 0;
@@ -608,7 +608,7 @@ s32 level_load(s32 lv) {
     }
     heap_print_usage("Decompress Jim            :");
     heap_snapshot();
-    player_table_init(D_800AF148);
+    player_table_init(gPlayer);
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
     anim_header_load(&D_800E9DA4, ((s32 *)((u8 *)&D_800A8A04 + lv * 0x68))[0], (u8 *)&D_800A8A00 + lv * 0x68);
@@ -625,14 +625,14 @@ s32 level_load(s32 lv) {
     obj_list_clear((u8 *)&D_800E9DA4 - 0x14);
     *(s16 *)((u8 *)D_800E9E50 + 0xC80) = 0;
     projectile_table_init();
-    camera_init(&D_800E9AC8);
+    camera_init(&gCamera);
     camera_paths_load(lv);
-    hud_reset(&D_800E8430, D_800AF148);
-    if (D_800D2794 != -1) {
+    hud_reset(&gHudState, gPlayer);
+    if (gLanguage != -1) {
         debug_menu_update();
     }
-    levobj_init_all(D_800AF154);
-    level_geo_init(D_800AF154);
+    levobj_init_all(gCurLevel);
+    level_geo_init(gCurLevel);
     heap_print_stats();
     sp = ((void *(*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
     D_800A87E8 = 0;
@@ -646,25 +646,25 @@ s32 level_load(s32 lv) {
     ll[0x620] = 0;
     sfx_reset_fx(0, ll);
     music_start_level(lv);
-    rumble_start_level(D_800AF154);
-    switch (D_800D2794) {
+    rumble_start_level(gCurLevel);
+    switch (gLanguage) {
     case 0:
-        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
+        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
         break;
     case 1:
-        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
+        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
         break;
     case 2:
-        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
+        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
         break;
     case 3:
-        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
+        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
         break;
     case 4:
-        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
+        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
         break;
     case 5:
-        checkpoint_set(&D_800E8430, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
+        checkpoint_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
         break;
     }
     particles_reset();
@@ -687,7 +687,7 @@ typedef struct {
         (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
     }
 #define PSA_CU ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)
-extern u8 psa_cam[] __asm__("D_800E9AC8");
+extern u8 psa_cam[] __asm__("gCamera");
 void player_spawn_at(u8 *s) {
     PsaV p;
     u8 *c;
@@ -722,12 +722,12 @@ void player_spawn_at(u8 *s) {
         D_800E9C90 = *(s32 *)s + 2;
     }
     D_800E9C94 = 0;
-    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34),
-           *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
+    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, *(f32 *)((u8 *)gPlayer + 0x30), *(f32 *)((u8 *)gPlayer + 0x34),
+           *(f32 *)((u8 *)gPlayer + 0x38), *(f32 *)((u8 *)gPlayer + 0x2D4), *(f32 *)((u8 *)gPlayer + 0x2DC));
     D_800E9CAC = 1.0f;
-    PSA_CU((u8 *)cp - 0x1DC, &D_800D40D8, *(f32 *)((u8 *)D_800AF148 + 0x30), *(f32 *)((u8 *)D_800AF148 + 0x34),
-           *(f32 *)((u8 *)D_800AF148 + 0x38), *(f32 *)((u8 *)D_800AF148 + 0x2D4), *(f32 *)((u8 *)D_800AF148 + 0x2DC));
-    pl = D_800AF148;
+    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, *(f32 *)((u8 *)gPlayer + 0x30), *(f32 *)((u8 *)gPlayer + 0x34),
+           *(f32 *)((u8 *)gPlayer + 0x38), *(f32 *)((u8 *)gPlayer + 0x2D4), *(f32 *)((u8 *)gPlayer + 0x2DC));
+    pl = gPlayer;
     *(f32 *)(pl + 0x358) = *(f32 *)(s + 0xA0) / 8.0f;
     *(f32 *)(pl + 0x35C) = *(f32 *)(pl + 0x34) = *(s16 *)(s + 0xB2) / 8 + 1.0f;
     *(f32 *)(pl + 0x360) = *(f32 *)(s + 0xA8) / 8.0f;
@@ -748,7 +748,7 @@ void player_spawn_at(u8 *s) {
         }
         ((void (*)(f32, s32))music_fade_out)(1.0f, 25);
     }
-    D_800E03E0 = 0;
+    gLevelExitTimer = 0;
     if (*(u8 **)(s + 0xC) != NULL) {
         s16 t = *(s16 *)(*(u8 **)(s + 0xC) + 8);
         if (t != 1 && t != 16) {
@@ -766,25 +766,25 @@ void player_spawn_at(u8 *s) {
     return;
 main:
     if (*(s16 *)(*(u8 **)(s + 0xC) + 8) == 16) {
-        D_800E03E0 = 30;
+        gLevelExitTimer = 30;
     } else {
-        D_800E03E0 = 15;
+        gLevelExitTimer = 15;
     }
     if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) {
-        camera_apply_shake(D_800E03E0, 2, 0);
+        camera_apply_shake(gLevelExitTimer, 2, 0);
     }
     D_800E03D4 = -*(f32 *)(s + 0x90);
     D_800E03DC = -*(f32 *)(s + 0x98);
-    ((u8 *)D_800AF148)[0x328] = 0;
-    *(f32 *)((u8 *)D_800AF148 + 0x2C8) = 2.0f;
-    *(s32 *)((u8 *)D_800AF148 + 0x2F0) = 0;
-    memset((u8 *)D_800AF148 + 0x430, 0, 12);
+    ((u8 *)gPlayer)[0x328] = 0;
+    *(f32 *)((u8 *)gPlayer + 0x2C8) = 2.0f;
+    *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
+    memset((u8 *)gPlayer + 0x430, 0, 12);
 }
 
 typedef struct {
     f32 m[16];
 } LrM;
-#define LRP ((u8 *)D_800AF148)
+#define LRP ((u8 *)gPlayer)
 #define LR_DIV8(f)                                                                                                     \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -807,40 +807,40 @@ void level_restart(u8 *arg0)
   s32 n;
   u8 same;
   u8 done;
-  ((u8 *) D_800AF148)[0x2F4] = 0;
+  ((u8 *) gPlayer)[0x2F4] = 0;
   D_800E9C90 = 0;
   arg0[0x16] = 0;
-  ((u8 *) D_800AF148)[0x33C] = 0;
-  ((u8 *) D_800AF148)[0x2F4] &= 0xFC;
+  ((u8 *) gPlayer)[0x33C] = 0;
+  ((u8 *) gPlayer)[0x2F4] &= 0xFC;
   n = 0;
   same = 1;
   done = 0;
-  if ((*((s32 *) (arg0 + 0x18))) != (*((u16 *) (((u8 *) D_800AF154) + 0x168))))
+  if ((*((s32 *) (arg0 + 0x18))) != (*((u16 *) (((u8 *) gCurLevel) + 0x168))))
   {
     u8 *f = &D_800E03FF;
     if ((*f) != 0)
     {
       s = D_800E03D0;
       *f = 0;
-      *((LrM *) ((u8 *) D_800AF148)) = *((LrM *) (s + 0x70));
-      if ((*((f32 *) (((u8 *) D_800AF148) + 0x30))) != 0.0f)
+      *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
+      if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30)))))) & 0x7F);
+        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) D_800AF148) + 0x34))) != 0.0f)
+      if ((*((f32 *) (((u8 *) gPlayer) + 0x34))) != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34)))))) & 0x7F);
+        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) D_800AF148) + 0x38))) != 0.0f)
+      if ((*((f32 *) (((u8 *) gPlayer) + 0x38))) != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38)))))) & 0x7F);
+        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0x7F);
       }
       ;
-      *((f32 *) (((u8 *) D_800AF148) + 0x2A8)) = -(*((f32 *) (s + 0x90)));
-      *((f32 *) (((u8 *) D_800AF148) + 0x2AC)) = -(*((f32 *) (s + 0x94)));
-      *((f32 *) (((u8 *) D_800AF148) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
+      *((f32 *) (((u8 *) gPlayer) + 0x2A8)) = -(*((f32 *) (s + 0x90)));
+      *((f32 *) (((u8 *) gPlayer) + 0x2AC)) = -(*((f32 *) (s + 0x94)));
+      *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
       ;
       done = 1;
     }
@@ -848,7 +848,7 @@ void level_restart(u8 *arg0)
     {
       same = 0;
       level_load(*((s32 *) (arg0 + 0x18)));
-      ((void (*)(s32)) music_start_level)(D_800E03E4);
+      ((void (*)(s32)) music_start_level)(gNextLevel);
     }
   }
   if (!done)
@@ -858,63 +858,63 @@ void level_restart(u8 *arg0)
     {
       s = D_800E03D0;
       level_start();
-      *((LrM *) ((u8 *) D_800AF148)) = *((LrM *) (s + 0x70));
-      if ((*((f32 *) (((u8 *) D_800AF148) + 0x30))) != 0.0f)
+      *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
+      if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30)))))) & 0x7F);
+        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) D_800AF148) + 0x34))) != 0.0f)
+      if ((*((f32 *) (((u8 *) gPlayer) + 0x34))) != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34)))))) & 0x7F);
+        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) D_800AF148) + 0x38))) != 0.0f)
+      if ((*((f32 *) (((u8 *) gPlayer) + 0x38))) != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38)))))) & 0x7F);
+        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0x7F);
       }
       ;
-      *((f32 *) (((u8 *) D_800AF148) + 0x2A8)) = -(*((f32 *) (s + 0x90)));
-      *((f32 *) (((u8 *) D_800AF148) + 0x2AC)) = -(*((f32 *) (s + 0x94)));
-      *((f32 *) (((u8 *) D_800AF148) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
+      *((f32 *) (((u8 *) gPlayer) + 0x2A8)) = -(*((f32 *) (s + 0x90)));
+      *((f32 *) (((u8 *) gPlayer) + 0x2AC)) = -(*((f32 *) (s + 0x94)));
+      *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
       ;
-      ((void (*)(s32)) music_start_level)(D_800E03E4);
+      ((void (*)(s32)) music_start_level)(gNextLevel);
       goto spawn;
     }
     s = 0;
-    for (; i < (*((u16 *) (((u8 *) D_800AF154) + 8))); i++)
+    for (; i < (*((u16 *) (((u8 *) gCurLevel) + 8))); i++)
     {
       {
-        new_var = *((u8 **) (((u8 *) D_800AF154) + 0xC));
+        new_var = *((u8 **) (((u8 *) gCurLevel) + 0xC));
         e = (u8 *)((i * 0xD0) + (s32)new_var);
         c = *((u8 **) (e + 0xC));
         if (((c != 0) && (c[3] == 4)) && (c[2] & 1))
         {
           if (n == (*((s16 *) (arg0 + 0x1C))))
           {
-            *((LrM *) ((u8 *) D_800AF148)) = *((LrM *) (((*((u8 **) (((u8 *) D_800AF154) + 0xC))) + (i * 0xD0)) + 0x70));
-            if ((*((f32 *) (((u8 *) D_800AF148) + 0x30))) != 0.0f)
+            *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x70));
+            if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
             {
-              *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x30)))))) & 0x7F);
+              *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0x7F);
             }
             ;
-            if ((*((f32 *) (((u8 *) D_800AF148) + 0x34))) != 0.0f)
+            if ((*((f32 *) (((u8 *) gPlayer) + 0x34))) != 0.0f)
             {
-              *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x34)))))) & 0x7F);
+              *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0x7F);
             }
             ;
-            if ((*((f32 *) (((u8 *) D_800AF148) + 0x38))) != 0.0f)
+            if ((*((f32 *) (((u8 *) gPlayer) + 0x38))) != 0.0f)
             {
-              *((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) D_800AF148) + 0x38)))))) & 0x7F);
+              *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0x7F);
             }
             ;
-            *((f32 *) (((u8 *) D_800AF148) + 0x2A8)) = -(*((f32 *) (((*((u8 **) (((u8 *) D_800AF154) + 0xC))) + (i * 0xD0)) + 0x90)));
-            *((f32 *) (((u8 *) D_800AF148) + 0x2AC)) = -(*((f32 *) (((*((u8 **) (((u8 *) D_800AF154) + 0xC))) + (i * 0xD0)) + 0x94)));
-            *((f32 *) (((u8 *) D_800AF148) + 0x2B0)) = -(*((f32 *) (((*((u8 **) (((u8 *) D_800AF154) + 0xC))) + (i * 0xD0)) + 0x98)));
+            *((f32 *) (((u8 *) gPlayer) + 0x2A8)) = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x90)));
+            *((f32 *) (((u8 *) gPlayer) + 0x2AC)) = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x94)));
+            *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x98)));
             ;
             if (!same)
             {
-              u8 *l = D_800AF154;
+              u8 *l = gCurLevel;
               *((f32 *) (l + 0x2F8)) = -(*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0x90)));
               *((f32 *) (l + 0x2FC)) = -(*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0x94)));
               *((f32 *) (l + 0x300)) = -(*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0x98)));
@@ -922,8 +922,8 @@ void level_restart(u8 *arg0)
               *((f32 *) (l + 0x2F0)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA4))) / 8.0f;
               *((f32 *) (l + 0x2F4)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA8))) / 8.0f;
             }
-            s = (*((u8 **) (((u8 *) D_800AF154) + 0xC))) + (i * 0xD0);
-            i = *((u16 *) (((u8 *) D_800AF154) + 8));
+            s = (*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0);
+            i = *((u16 *) (((u8 *) gCurLevel) + 8));
           }
           n++;
         }
@@ -959,36 +959,36 @@ void sched_init(void) {
     if (D_800AF146 != 0) {
         switch (D_80000300) {
             case 0:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x16, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x16, 1);
                 break;
             case 1:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x8, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x8, 1);
                 break;
             case 2:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x24, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x24, 1);
                 break;
         }
     } else {
         switch (D_80000300) {
             case 0:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x10, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x10, 1);
                 break;
             case 1:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x2, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x2, 1);
                 break;
             case 2:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&D_800DFB58, &D_80100758, 0xD, 0x1E, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &D_80100758, 0xD, 0x1E, 1);
                 break;
         }
     }
-    osScAddClient(&D_800DFB58, &D_800D4128, &D_800E0240);
-    D_800D27A0 = osScGetCmdQ(&D_800DFB58);
+    osScAddClient(&gScheduler, &D_800D4128, &D_800E0240);
+    D_800D27A0 = osScGetCmdQ(&gScheduler);
 }
 
 extern s32 gtm_cnt[2] __asm__("D_8000031C");
 typedef struct { u8 a; u8 pad[11]; s32 c; } GtmSt;
 #define GFILL() \
-        memset(D_800D2968, 0, ({ s32 w = D_800AF144 * 4; D_800AF142 * w; })); \
+        memset(gFramebuffers, 0, ({ s32 w = gScreenHeight * 4; gScreenWidth * w; })); \
         if (D_800AF146 != 0) { \
             D_800AFFE0 = D_800DFE48; \
             D_800AFFDC = D_800E9938; \
@@ -1025,26 +1025,26 @@ void game_thread_main(s32 arg) {
     msg = NULL;
     osCreateMesgQueue(&D_800E0194, &D_800E0D64, 1);
     osViSetEvent(&D_800E0194, 0, 1);
-    osCreateMesgQueue(&D_800D40F4, (u8 *)&D_800D40F4 + 0x30, 1);
-    osSetEventMesg(5, &D_800D40F4, 5);
+    osCreateMesgQueue(&gSiMesgQueue, (u8 *)&gSiMesgQueue + 0x30, 1);
+    osSetEventMesg(5, &gSiMesgQueue, 5);
     sched_init();
     audio_boot();
     osViSetSpecialFeatures(2);
-    D_800D2794 = 0;
+    gLanguage = 0;
     camera_apply_shake(0, 0, 0);
-    if (cont_init((u8 *)&D_800D40F4 - 0x1C) < 0) {
+    if (cont_init((u8 *)&gSiMesgQueue - 0x1C) < 0) {
         D_800E0D70 = 1;
     } else {
         D_800E0D70 = 0;
     }
     rumble_init(3);
-    ((u8 *)D_800AF148)[0x5CE] = rumble_start(0xC, 0) != 0;
+    ((u8 *)gPlayer)[0x5CE] = rumble_start(0xC, 0) != 0;
 restart:
     {
-        { register u8 *pl asm("$3"); pl = (u8 *)D_800AF148; { register s32 pv asm("$2"); pv = pl[0x5CE]; asm("":"=r"(pv):"0"(pv)); pl[0x5B0] = pv; } }
+        { register u8 *pl asm("$3"); pl = (u8 *)gPlayer; { register s32 pv asm("$2"); pv = pl[0x5CE]; asm("":"=r"(pv):"0"(pv)); pl[0x5B0] = pv; } }
         rumble_is_enabled();
         save_flush_inode();
-        one = 1; hud = (u8 *)&D_800E8430;
+        one = 1; hud = (u8 *)&gHudState;
         memset(hud, 0, 0x1378);
         st = (u8 *)&D_800D9C7C; asm("":"=r"(st):"0"(st));
         D_800E951C = one;
@@ -1056,41 +1056,41 @@ restart:
         heap_select(0);
         drew = 0;
         hud_set_viewport();
-        player_camera_init(D_800AF148, 1);
+        player_camera_init(gPlayer, 1);
         st2 = st;
         cheat_flags_init();
         vi_set_mode();
-        hud_reset(hud, D_800AF148);
+        hud_reset(hud, gPlayer);
         asset_cache_reset();
-        cam = (u8 *)&D_800E9AC8;
+        cam = (u8 *)&gCamera;
         camera_init(cam);
         dialog_reset();
         timer_stop();
         nmi = gtm_cnt; asm(""::"r"(nmi));
-        player_state_init(D_800AF148);
+        player_state_init(gPlayer);
         hud_init();
         q = (s32 *)((u8 *)&D_800E9D90 + 0x4B4);
         asm("":"=r"(q):"0"(q));
-        ev = (u8 *)&D_800E03FC;
-        { register s32 qv asm("$3"); register u8 *pl asm("$4"); qv = *q; pl = (u8 *)D_800AF148; qv |= 0x4000; *q = qv; pl[0x32A] = one; }
+        ev = (u8 *)&gDeathTimer;
+        { register s32 qv asm("$3"); register u8 *pl asm("$4"); qv = *q; pl = (u8 *)gPlayer; qv |= 0x4000; *q = qv; pl[0x32A] = one; }
         p = (u8 *)q - 0x4B4;
-        view_update_matrices(D_800AF148, p);
-        game_draw(&D_800D9D20, &D_800E97B0, p, D_800AF148, cam, hud);
+        view_update_matrices(gPlayer, p);
+        game_draw(&D_800D9D20, &D_800E97B0, p, gPlayer, cam, hud);
         while (1) {
-            if (D_800E03FE != 0) {
+            if (gDeathFlag != 0) {
                 GSWAP(nmi, drew) { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0)); ((u8 *)&D_800AF1B0)[1] = t0; }
-                D_800E03FE = 0;
+                gDeathFlag = 0;
             }
             { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0));
             if (*(u16 *)ev == t0) {
                 memset(ev - 0x30, 0, 0x34);
-                sfx_stop_all(&D_800D3720, 0);
+                sfx_stop_all(&gSfxPlayer, 0);
                 goto restart;
             }
             idle++;
             m = -(st2[0] == 0);
             idle &= m;
-            if (((u8 *)D_800AF148)[0x32A] == t0 && ((D_800D40EC >> 12) & 1 & (idle >= 0x1A)) &&
+            if (((u8 *)gPlayer)[0x32A] == t0 && ((gButtonsPressed >> 12) & 1 & (idle >= 0x1A)) &&
                 st2[0x11] == 0 && D_800E951C == 0 && !(dialog_is_open() & 0xFF) &&
                 *(u16 *)(ev - 0x1C) == 0 && !(gfx_get_letterbox() & 0xFFFF)) {
                 { register void **lq asm("$4"); u8 *l0; register void *nx asm("$2"); l0 = *(u8 **)&D_800D9C84; ((GtmSt *)st2)->c = 0; ((GtmSt *)st2)->a = 1; 
@@ -1124,26 +1124,26 @@ restart:
                         register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = D_80000300; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
                     } else {
                         if (((u8 *)&D_800D9C7C)[0] != 0 || D_800E951C != 0) {
-                            input_update(&D_800D40D8);
+                            input_update(&gControllerState);
                         }
                         ;
                     if (game_init(&D_800E9520, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
                             drew = 1;
                             game_check_restart();
-                            p = &D_800E9D90; view_update_matrices(D_800AF148, p);
+                            p = &D_800E9D90; view_update_matrices(gPlayer, p);
                             frame_timer_mark(0xFF0000);
-                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = D_800AF148; a2 = p; v0 = (s32)&D_800E9AC8; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&D_800E9520; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
+                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&D_800E9520; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
                             frame_timer_mark(0xFF00);
                             if ((D_800D9C8D == 0 && D_800E951C == 0 && ((u8 *)&D_800D9C7C)[0] == 0 &&
-                                 (D_800AF15A == 0 || (D_800D40EC & 0x100))) ||
-                                *(s32 *)((u8 *)D_800AF148 + 0xF4) == 4) {
+                                 (D_800AF15A == 0 || (gButtonsPressed & 0x100))) ||
+                                *(s32 *)((u8 *)gPlayer + 0xF4) == 4) {
                                 if (D_800AF162 != 0) {
                                     D_800AF162 = 0;
                                     continue;
                                 }
-                                game_update(D_800AF148, D_800AF154, &D_800D40D8);
+                                game_update(gPlayer, gCurLevel, &gControllerState);
                             } else if (D_800D9C8D != 0 || D_800AF15A != 0) {
-                                input_update(&D_800D40D8);
+                                input_update(&gControllerState);
                             }
                             frame_timer_mark(0xFF00FF);
                         }
@@ -1163,17 +1163,17 @@ restart:
 
 void hud_counters_reset(void) {
     s32 i;
-    player_clear_powerups(D_800AF148, 0x64);
+    player_clear_powerups(gPlayer, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;
     D_800E859E = 0;
-    *(s32 *)((u8 *)D_800AF148 + 0x314) = 0;
-    player_reset_lives(D_800AF148);
+    *(s32 *)((u8 *)gPlayer + 0x314) = 0;
+    player_reset_lives(gPlayer);
     for (i = 0; i < 13; i++) {
-        ((PlayerH *)D_800AF148)->w[i].ammo = 0;
-        ((PlayerH *)D_800AF148)->w[i].avail = 1;
+        ((PlayerH *)gPlayer)->w[i].ammo = 0;
+        ((PlayerH *)gPlayer)->w[i].avail = 1;
     }
-    ((PlayerH *)D_800AF148)->w[0].ammo = 0xFA;
+    ((PlayerH *)gPlayer)->w[0].ammo = 0xFA;
 }
 
 typedef struct {
@@ -1203,7 +1203,7 @@ typedef struct {
     u8 p354[0x455 - 0x354];
     u8 x455;
 } PscP;
-extern PscP *psc_pl __asm__("D_800AF148");
+extern PscP *psc_pl __asm__("gPlayer");
 void player_state_clear(void) {
     PscP *a = psc_pl;
     PscP *b;
@@ -1229,7 +1229,7 @@ void player_state_clear(void) {
 typedef struct { s32 w[16]; } LsM;
 typedef struct { u16 *ids; u8 p4[0x64]; } LsLvl;
 extern LsLvl ls_lvl[] __asm__("D_800A8A00");
-extern LsM ls_cam_src __asm__("D_800AF1C0");
+extern LsM ls_cam_src __asm__("gIdentityMatrix");
 extern LsM ls_cam_dst __asm__("D_800E9C10");
 #define LSF(T, p, o) (((struct { u8 pad[o]; T f; } *)(p))->f)
 typedef struct { u8 p[0x104]; struct { s32 x; s32 w; u8 y; u8 q[15]; } a[13]; } LsS;
@@ -1244,7 +1244,7 @@ void level_start(void) {
     s32 dst;
 
     rumble_update();
-    sfx_stop_all(&D_800D3720, 0);
+    sfx_stop_all(&gSfxPlayer, 0);
     obj_list_clear(&D_800E9D90);
     LSF(s32, LLP, 0x450) = ((s32 (*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
     memset((s32 *)(LLP + 0x424), 0, 0xC);
@@ -1309,9 +1309,9 @@ void level_start(void) {
         *(f32 *)(LLP + 0x30) = D_800E0234;
         *(f32 *)(LLP + 0x34) = D_800E0238;
         *(f32 *)(LLP + 0x38) = D_800E023C;
-        checkpoint_set(&D_800E8430, "checkpoint", 0x3C, 0x140, 0x96);
+        checkpoint_set(&gHudState, "checkpoint", 0x3C, 0x140, 0x96);
         if (0) {
-            checkpoint_set(&D_800E8430, "", 0, 0, 0);
+            checkpoint_set(&gHudState, "", 0, 0, 0);
         }
     }
     ls_cam_dst = ls_cam_src;

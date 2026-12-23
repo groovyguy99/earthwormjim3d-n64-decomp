@@ -7,9 +7,9 @@ M2C_UNK mtxf_rotate_axis(M2C_UNK, s32, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern
 M2C_UNK mtxf_mul(f32 *, f32 *, f32 *);                                 /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern */
 u16 gfx_get_letterbox();                                               /* static */
-extern u16 D_800AF142;
-extern u16 D_800AF144;
-extern void *D_800AF154;
+extern u16 gScreenWidth;
+extern u16 gScreenHeight;
+extern void *gCurLevel;
 extern M2C_UNK D_800BF6F0;
 extern M2C_UNK D_800C4310;
 extern M2C_UNK D_800C4350;
@@ -17,21 +17,21 @@ extern M2C_UNK D_800C4390;
 extern s32 D_800C43C0;
 extern s32 D_800C43C4;
 extern f32 D_800C43C8;
-extern s32 D_800C43D0;
+extern s32 gShakeActive;
 extern u16 D_800C43D2;
-extern u16 D_800C43D4;
-extern u16 D_800C43D6;
+extern u16 gShakeLength;
+extern u16 gShakeTimer;
 extern u16 D_800C43D8;
 extern M2C_UNK D_C4310;
 
 void fog_reset(void) {
-    D_800C43D0 = 0;
+    gShakeActive = 0;
 }
 
 f32 get_draw_distance(s32 arg0) {
     f32 var_fv0;
 
-    if ((arg0 == 0x480F) || (var_fv0 = 175.0f, (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0))) {
+    if ((arg0 == 0x480F) || (var_fv0 = 175.0f, (M2C_FIELD(gCurLevel, u16 *, 0x168) != 0))) {
         var_fv0 = 100.0f;
     }
     return var_fv0;
@@ -42,10 +42,10 @@ void gfx_set_fill_border(Gfx **pg) {
 
     if ((u16)gfx_get_letterbox()) {
         gDPSetFillColor(g++, 0x00140014);
-        gDPFillRectangle(g++, 0, 0, D_800AF142 - 1, D_800AF144 - 1);
+        gDPFillRectangle(g++, 0, 0, gScreenWidth - 1, gScreenHeight - 1);
     } else {
         gDPSetFillColor(g++, 0xFFFCFFFC);
-        gDPFillRectangle(g++, 0, 0, D_800AF142 - 1, D_800AF144 - 1);
+        gDPFillRectangle(g++, 0, 0, gScreenWidth - 1, gScreenHeight - 1);
     }
     *pg = g;
 }
@@ -71,14 +71,14 @@ void fog_draw_update(FduG **gp) {
     u8 *md;
 
     if (gfx_get_letterbox()) {
-        s32 *st = &D_800C43D0;
+        s32 *st = &gShakeActive;
         if (*st != 2) {
-            if (++D_800C43D6 >= D_800C43D4) {
+            if (++gShakeTimer >= gShakeLength) {
                 *st = 0;
             }
         }
         g = *gp;
-        gl = D_800AF154;
+        gl = gCurLevel;
         {
             FduG *_g = g++;
             _g->w0 = 0xEE000000;
@@ -105,10 +105,10 @@ void fog_draw_update(FduG **gp) {
             mtxf_mul(p - 14, p - 30, p - 14);
             m = *(FduM *)(p - 14);
         }
-        if (D_800C43D0 == 2) {
-            t = (f32)D_800C43D6 / (f32)D_800C43D4;
+        if (gShakeActive == 2) {
+            t = (f32)gShakeTimer / (f32)gShakeLength;
         } else {
-            t = (f32)(D_800C43D4 - D_800C43D6) / (f32)D_800C43D4;
+            t = (f32)(gShakeLength - gShakeTimer) / (f32)gShakeLength;
         }
         m.m[0][0] *= t;
         m.m[0][1] *= t;
@@ -140,9 +140,9 @@ void fog_draw_update(FduG **gp) {
             _g->w1 = 0;
         }
         *gp = g;
-        if (D_800C43D0 == 2) {
-            if (++D_800C43D6 >= D_800C43D4) {
-                D_800C43D0 = 0;
+        if (gShakeActive == 2) {
+            if (++gShakeTimer >= gShakeLength) {
+                gShakeActive = 0;
             }
         }
     }
@@ -165,7 +165,7 @@ void camera_apply_shake(u16 a0, s32 on, s32 mode) {
     if (on != 0) {
         switch (mode) {
             case 0:
-                switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
+                switch (*(u16 *)((u8 *)gCurLevel + 0x168)) {
                     case 10:
                     case 11:
                     case 13:
@@ -194,7 +194,7 @@ void camera_apply_shake(u16 a0, s32 on, s32 mode) {
                 }
                 break;
             case 1:
-                switch (*(u16 *)((u8 *)D_800AF154 + 0x168)) {
+                switch (*(u16 *)((u8 *)gCurLevel + 0x168)) {
                     case 0:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
                         D_800C43D8 = 0x480B;
@@ -263,8 +263,8 @@ void camera_apply_shake(u16 a0, s32 on, s32 mode) {
                 break;
         }
         *(CasM *)&D_800C4390 = m;
-        D_800C43D4 = a0;
-        D_800C43D6 = 0;
+        gShakeLength = a0;
+        gShakeTimer = 0;
     }
-    D_800C43D0 = on;
+    gShakeActive = on;
 }

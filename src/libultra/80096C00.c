@@ -17,7 +17,7 @@ typedef struct {
     s32 msgCount;
     void **msg;
 } MqQueue;
-extern MqThread *D_800AF890;
+extern MqThread *__osRunningThread;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
 extern void __osEnqueueAndYield(MqThread **);
@@ -32,7 +32,7 @@ s32 osRecvMesg(MqQueue *mq, void **msg, s32 flags) {
             __osRestoreInt(saveMask);
             return -1;
         }
-        D_800AF890->state = 8;
+        __osRunningThread->state = 8;
         __osEnqueueAndYield((MqThread **)mq);
     }
     if (msg != 0) {

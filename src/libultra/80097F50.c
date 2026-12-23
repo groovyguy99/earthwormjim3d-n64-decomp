@@ -10,7 +10,7 @@ typedef struct OSTimerX {
     void *mq;
     void *msg;
 } OSTimerX;
-extern OSTimerX *D_800AF8A0;
+extern OSTimerX *__osTimerList;
 OSTimeX __osInsertTimer(OSTimerX *);
 void __osSetTimerIntr(OSTimeX);
 
@@ -26,7 +26,7 @@ s32 osSetTimer(OSTimerX *t, OSTimeX value, OSTimeX interval, void *mq, void *msg
     t->mq = mq;
     t->msg = msg;
     time = __osInsertTimer(t);
-    if (D_800AF8A0->next == t) {
+    if (__osTimerList->next == t) {
         __osSetTimerIntr(time);
     }
     return 0;

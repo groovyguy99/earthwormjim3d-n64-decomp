@@ -13,7 +13,7 @@ void heap_clear(void);
 void shadow_build_mesh(void *, void *, void *, void *, u8);
 void shadow_alloc_buffers();
 void *memcpy(void *, const void *, u32);
-extern void *D_800AF154;
+extern void *gCurLevel;
 #define SVM(o, t) (*(t *)(*(u8 **)(obj + 8) + (o)))
 #define SVD (SVM(0x18, SvbSh *)[i])
 #define SVO(o, t) (((t *)obj)[(o) / sizeof(t)])
@@ -95,10 +95,10 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
       *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)) = c + ext;
       *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)) = c - ext;
     }
-    lo = (*((u16 *) (((u8 *) D_800AF154) + 0x14))) * (*((u16 *) (((u8 *) D_800AF154) + 0x16)));
+    lo = (*((u16 *) (((u8 *) gCurLevel) + 0x14))) * (*((u16 *) (((u8 *) gCurLevel) + 0x16)));
     ext *= ((f32 *) obj)[0x20 / (sizeof(f32))];
     c = (((s16 *) obj)[0xB6 / (sizeof(s16))] + ((s16 *) obj)[0xB0 / (sizeof(s16))]) * 0.5f;
-    lim = lo * (*((u16 *) (((u8 *) D_800AF154) + 0x18)));
+    lim = lo * (*((u16 *) (((u8 *) gCurLevel) + 0x18)));
     { s16 q; if (lim < (c + ext)) q = lim; else q = c + ext; ((s16 *) obj)[0xB6 / (sizeof(s16))] = q; }
     if ((c - ext) < 0.0f)
     {
@@ -112,7 +112,7 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
     ((s16 *) obj)[0xB8 / (sizeof(s16))] = c + ext;
     ((s16 *) obj)[0xB2 / (sizeof(s16))] = c - ext;
     c = (((s16 *) obj)[0xBA / (sizeof(s16))] + ((s16 *) obj)[0xB4 / (sizeof(s16))]) * 0.5f;
-    lim = lo * (*((u16 *) (((u8 *) D_800AF154) + 0x1A)));
+    lim = lo * (*((u16 *) (((u8 *) gCurLevel) + 0x1A)));
     { s16 q; if (lim < (c + ext)) q = lim; else q = c + ext; ((s16 *) obj)[0xBA / (sizeof(s16))] = q; }
     if ((c - ext) < 0.0f)
     {

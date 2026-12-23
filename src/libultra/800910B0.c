@@ -5,30 +5,30 @@ M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK *, M2C_UNK);        /* extern */
 M2C_UNK osSendMesg(M2C_UNK *, M2C_UNK, M2C_UNK);          /* extern */
 extern s32 D_800AF540;
-extern M2C_UNK D_800CCBF0;
-extern M2C_UNK D_800E0328;
+extern M2C_UNK piAccessBuf;
+extern M2C_UNK __osPiAccessQueue;
 
 void __osPiCreateAccessQueue(void) {
     D_800AF540 = 1;
-    osCreateMesgQueue(&D_800E0328, &D_800CCBF0, 1);
-    osSendMesg(&D_800E0328, 0, 0);
+    osCreateMesgQueue(&__osPiAccessQueue, &piAccessBuf, 1);
+    osSendMesg(&__osPiAccessQueue, 0, 0);
 }
 
 static __inline__ void __osPiCreateAccessQueue_inl(void) {
     D_800AF540 = 1;
-    osCreateMesgQueue((void *)&D_800E0328, (void *)&D_800CCBF0, 1);
-    osSendMesg((void *)&D_800E0328, 0, 0);
+    osCreateMesgQueue((void *)&__osPiAccessQueue, (void *)&piAccessBuf, 1);
+    osSendMesg((void *)&__osPiAccessQueue, 0, 0);
 }
 void __osPiGetAccess(void) {
     M2C_UNK dummyMesg;
     if (!D_800AF540) {
         __osPiCreateAccessQueue_inl();
     }
-    osRecvMesg((void *)&D_800E0328, (void *)&dummyMesg, 1);
+    osRecvMesg((void *)&__osPiAccessQueue, (void *)&dummyMesg, 1);
 }
 
 void __osPiRelAccess(void) {
-    osSendMesg(&D_800E0328, 0, 0);
+    osSendMesg(&__osPiAccessQueue, 0, 0);
 }
 
 // clang-format off

@@ -13,21 +13,21 @@ typedef struct {
     u8 pad2[0xD0 - 0x20];
 } LvObj;
 
-extern s16 D_800E03E0;
-extern s16 D_800E03FC;
-extern u8 D_800E03FE;
+extern s16 gLevelExitTimer;
+extern s16 gDeathTimer;
+extern u8 gDeathFlag;
 extern f32 D_800D3C14;
 void level_start(void);
 void player_reset_lives(void *);
-extern s8 D_800E03E2;
-extern s32 D_800E03E4;
-extern s16 D_800E03E8;
+extern s8 gLevelExitKind;
+extern s32 gNextLevel;
+extern s16 gNextLevelEntry;
 extern u8 D_800D9C7C;
 extern s32 D_800D9C80;
 
 void text_draw(s32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
-extern f32 D_800D3C00;
+extern f32 gMusicFade;
 extern f32 D_800D3BF0;
 extern f32 D_800D3BEC;
 extern f32 D_800D3BFC;
@@ -39,17 +39,17 @@ extern s32 D_800A9CB8;
 
 extern s16 D_800D9CF4;
 extern f32 D_800E03F4;
-extern void *D_800AF154;
+extern void *gCurLevel;
 void rumble_update(void);
 void rumble_stop(s32, u16, s32);
 void rumble_stop_all(void *);
 void trigger_fire(void *, s16, s32, void *);
 s32 trigger_get_flag(s16);
-extern void *D_800AF148;
+extern void *gPlayer;
 extern f32 D_800E03F0;
 extern f32 D_800E03EC;
-extern u8 D_800AF161;
-extern u8 D_800D3720;
+extern u8 gReplayActive;
+extern u8 gSfxPlayer;
 void *model_table_lookup(s32); /* extern */
 s32 mtx_get_elem(void *, s32);
 void mtx_set_elem(void *, s32, s32);
@@ -95,7 +95,7 @@ typedef struct {
     u8 p1[23];
 } TccState;
 extern TccState tcc_states[] __asm__("D_800BCDF0");
-extern u8 *tcc_pl __asm__("D_800AF148");
+extern u8 *tcc_pl __asm__("gPlayer");
 extern u8 tcc_anims[] __asm__("D_800BCD40");
 void trigger_eval_volume();
 s32 cutscene_allows_camera(void);
@@ -133,9 +133,9 @@ extern u8 D_800BCF89;
 extern u8 D_800BD181;
 void trigger_eval_volume();
 void trigger_check_zone(void *a0, void *a1) {
-    u16 st = *(u16 *)((u8 *)D_800AF148 + 0x56C);
+    u16 st = *(u16 *)((u8 *)gPlayer + 0x56C);
     TczAnim *a = &D_800BCD40[D_800BCDF0[st].anim];
-    u32 base = *(u32 *)((u8 *)D_800AF148 + 0x560);
+    u32 base = *(u32 *)((u8 *)gPlayer + 0x560);
     u8 *pl;
 
     if (st != 0x11) {
@@ -144,14 +144,14 @@ void trigger_check_zone(void *a0, void *a1) {
             base += a->frameSize * D_800BD181 * 16;
         }
     }
-    pl = (u8 *)D_800AF148;
+    pl = (u8 *)gPlayer;
     base += *(u16 *)(pl + 0x56E) * a->frameSize * 16;
     if (pl[0x5CD] != 0 ? pl[0x5B0] == 0 : pl[0x5B0] == 1) {
-        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C),
-                            *(u16 *)((u8 *)D_800AF148 + 0x56E), 0, 0);
+        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, *(u16 *)((u8 *)gPlayer + 0x56C),
+                            *(u16 *)((u8 *)gPlayer + 0x56E), 0, 0);
     } else {
-        trigger_eval_volume(a0, a1, (u8 *)D_800AF148 + 0x520, base, *(u16 *)((u8 *)D_800AF148 + 0x56C),
-                            *(u16 *)((u8 *)D_800AF148 + 0x56E), 1, 0);
+        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, *(u16 *)((u8 *)gPlayer + 0x56C),
+                            *(u16 *)((u8 *)gPlayer + 0x56E), 1, 0);
     }
 }
 
@@ -173,7 +173,7 @@ extern TevT D_800A7500_b[] __asm__("D_800A7500+0");
 void mtx_mul_vec3_(f32 *, void *, f32 *) __asm__("mtx_mul_vec3");
 void vec3_cross(f32 *, f32 *, f32 *);
 void vec3_normalize(f32 *);
-#define PL ((u8 *)D_800AF148)
+#define PL ((u8 *)gPlayer)
 #define PF(off) (*(f32 *)(PL + (off)))
 void trigger_eval_volume(gp, mtx, out, vtx, a4i, a5i, a6, a7)
 GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
@@ -501,7 +501,7 @@ inline s32 text_measure_width(char *s, s32 x) {
     return x - w / 2.0f * 24.0f;
 }
 
-extern s16 D_800D2794;
+extern s16 gLanguage;
 typedef struct { u8 on; u8 p1[7]; DmMenu *m; s32 sel; u8 p10[0x6C]; f32 hl[1]; } MdiS;
 extern char *mdi_on[] __asm__("D_800A6100");
 extern char *mdi_off[] __asm__("D_800A6118");
@@ -565,9 +565,9 @@ s32 menu_draw_item(void **gp, MdiS *s) {
         if (s->m->items[i].type == 1) {
             strcat(buf, "   ");
             if (*(u8 *)s->m->items[i].a != 0) {
-                strcat(buf, mdi_on[D_800D2794]);
+                strcat(buf, mdi_on[gLanguage]);
             } else {
-                strcat(buf, mdi_off[D_800D2794]);
+                strcat(buf, mdi_off[gLanguage]);
             }
         }
         ((void (*)(void *, f32, f32, s32, s32, char *))text_draw)(gp, sc * 0.9f + s->hl[i] * 0.1f, s->hl[i], 0x80A0, (f32)xy.y + sc * 26.0f * (f32)i, buf);
@@ -593,10 +593,10 @@ inline s32 menu_stub(s32 arg0) {
 }
 
 inline void level_reset_flags(void) {
-    D_800E03E2 = 1;
-    D_800E03E0 = 2;
-    D_800E03E8 = -1;
-    D_800E03E4 = 0;
+    gLevelExitKind = 1;
+    gLevelExitTimer = 2;
+    gNextLevelEntry = -1;
+    gNextLevel = 0;
     D_800D9C7C = 1;
     D_800D9C80 = 1;
 }
@@ -628,7 +628,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
         if (--s->sel < 0) {
             s->sel = 0;
         } else {
-            sfx_play(&D_800D3720, 0xBF, 0x7F, 0x64, 0, 0);
+            sfx_play(&gSfxPlayer, 0xBF, 0x7F, 0x64, 0, 0);
         }
     } else if (pad->y < -0.3f && D_800A8580 == 0) {
         D_800A8580 = 1;
@@ -637,7 +637,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
         if (n < s->sel) {
             s->sel = n;
         } else {
-            sfx_play(&D_800D3720, 0xBF, 0x7F, 0x64, 0, 0);
+            sfx_play(&gSfxPlayer, 0xBF, 0x7F, 0x64, 0, 0);
         }
     } else {
         if (__builtin_fabs(pad->y) < (f64)0.2f) {
@@ -662,7 +662,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
         } else if (pad->buttons & 0x8000) {
             pad->buttons &= ~0x8000;
             if (*(u8 *)&MD_ITEM->key == 0) {
-                sfx_play(&D_800D3720, 0xC6, 0x7F, 0x64, 0, 0);
+                sfx_play(&gSfxPlayer, 0xC6, 0x7F, 0x64, 0, 0);
             } else {
                 switch (MD_ITEM->type) {
                 case 0:
@@ -676,7 +676,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
                     if (MD_ITEM->b != 0) {
                         ((void (*)(s32, s32, s32))MD_ITEM->b)(MD_ITEM->c, MD_ITEM->d, MD_ITEM->e);
                     }
-                    sfx_play(&D_800D3720, 0xC0, 0x7F, 0x64, 0, 0);
+                    sfx_play(&gSfxPlayer, 0xC0, 0x7F, 0x64, 0, 0);
                     break;
                 case 2:
                     if (MD_ITEM->b != 0) {
@@ -684,7 +684,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
                     }
                     break;
                 case 3:
-                    sfx_play(&D_800D3720, 0xBD, 0x7F, 0x64, 0, 0);
+                    sfx_play(&gSfxPlayer, 0xBD, 0x7F, 0x64, 0, 0);
                     for (i = 0; i < s->menu->count; i++) {
                         s->marks[i] = 0;
                     }
@@ -694,7 +694,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
                 }
             }
         } else if (pad->buttons & 0x5000) {
-            sfx_play(&D_800D3720, 0xBE, 0x7F, 0x64, 0, 0);
+            sfx_play(&gSfxPlayer, 0xBE, 0x7F, 0x64, 0, 0);
             for (i = 0; i < s->menu->count; i++) {
                 s->marks[i] = 0;
             }
@@ -740,7 +740,7 @@ typedef struct {
 } MhiWarp;
 u32 rumble_start(s32, u16);
 char *rumble_play(void);
-extern s16 D_800D2794;
+extern s16 gLanguage;
 extern f32 mhi_scale[] __asm__("D_800E9CAC");
 extern s16 D_800A6B36;
 extern u8 D_800E03FF;
@@ -756,7 +756,7 @@ extern char *D_800A6160[];
 extern char *D_800A6448[];
 extern char *D_800A66D0[];
 extern u8 D_800A8581;
-extern MhiWarp mhi_warp __asm__("D_800E03E0");
+extern MhiWarp mhi_warp __asm__("gLevelExitTimer");
 void hud_draw_icon(void *, s32, s32, u16, u8);
 void hud_draw_sprite(void *, s32, s32, s32, f32, s32);
 void music_fade_out(f32, s32);
@@ -778,8 +778,8 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
     if (s->mode != 5) {
         if (pad->buttons & 0x9000) {
             if (s->mode == 4) {
-                for (i = 0; i < *(u16 *)((u8 *)D_800AF154 + 8); i++) {
-                    obj = *(u8 **)((u8 *)D_800AF154 + 0xC) + i * 0xD0;
+                for (i = 0; i < *(u16 *)((u8 *)gCurLevel + 8); i++) {
+                    obj = *(u8 **)((u8 *)gCurLevel + 0xC) + i * 0xD0;
                     def = *(u8 **)(obj + 0xC);
                     if (def != NULL && (*(u16 *)(def + 2) & 0x1FF) == 4) {
                         mhi_warp.a = 0;
@@ -853,18 +853,18 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
     case 3:
     case 4:
         if (s->sel == -1) {
-            text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", D_800A6130[D_800D2794]);
+            text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", D_800A6130[gLanguage]);
             hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
             text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, "@66f%d", rumble_start(4, 0));
-            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)D_800AF154 + 0x25C) & 7);
+            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "@66f%d", rumble_start(7, 0));
             hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
             text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "@66f%d", rumble_start(5, 0));
-            text_draw(gp, 0.63f, 1.0f, 0x14, 0x91, D_800A6448[D_800D2794]);
+            text_draw(gp, 0.63f, 1.0f, 0x14, 0x91, D_800A6448[gLanguage]);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0xAD, "%s%s", "@66f", rumble_play());
             return 1;
         }
-        switch (D_800D2794) {
+        switch (gLanguage) {
         case 0:
             text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t0[D_800A8A44[s->sel * 0x68] * 12]);
             break;
@@ -891,24 +891,24 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         }
         if (big) {
             hud_draw_icon(gp, 0x80A0, 0x46, 0x28A6, 0xFF);
-            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, D_800A6160[D_800D2794], rumble_start(0, s->sel),
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, D_800A6160[gLanguage], rumble_start(0, s->sel),
                       rumble_start(1, s->sel));
             return 1;
         }
         hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
-        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, D_800A6160[D_800D2794], rumble_start(0, s->sel),
+        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, D_800A6160[gLanguage], rumble_start(0, s->sel),
                   rumble_start(1, s->sel));
         if (s->sel != 0) {
-            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)D_800AF154 + 0x25C) & 7);
+            hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "%d", rumble_start(2, s->sel));
         }
         hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
         text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "%d", rumble_start(6, s->sel));
         return 1;
     case 5:
-        text_draw(gp, 0.8f, 0.0f, 0x80A0, 0x3C, D_800A66D0[D_800D2794]);
-        text_draw(gp, 0.63f, s->sel == 0 ? 1.0f : 0.0f, 0x80A0, 0x82, D_800A66D0[D_800D2794 + 6]);
-        text_draw(gp, 0.63f, s->sel == 1 ? 1.0f : 0.0f, 0x80A0, 0xAA, D_800A66D0[D_800D2794 + 12]);
+        text_draw(gp, 0.8f, 0.0f, 0x80A0, 0x3C, D_800A66D0[gLanguage]);
+        text_draw(gp, 0.63f, s->sel == 0 ? 1.0f : 0.0f, 0x80A0, 0x82, D_800A66D0[gLanguage + 6]);
+        text_draw(gp, 0.63f, s->sel == 1 ? 1.0f : 0.0f, 0x80A0, 0xAA, D_800A66D0[gLanguage + 12]);
         if (pad->y > -0.5f && pad->y < 0.5f) {
             D_800A8581 = 1;
         }
@@ -924,7 +924,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             D_800A6B36 = 0x14;
             s->open = 0;
             *(s32 *)((u8 *)s + 4) = 0;
-            D_800E03E2 = 1;
+            gLevelExitKind = 1;
             D_800E03FF = *(s16 *)((u8 *)s + 0x78) == 0;
         }
         return 1;
@@ -942,7 +942,7 @@ inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
     f32 temp_fv0;
 
     *arg2 *= 0.01f;
-    D_800D3C00 = 1.0f;
+    gMusicFade = 1.0f;
     D_800D3BF0 = 1.0f;
     D_800D3BEC = 1.0f;
     D_800D3BFC = 1.0f;
@@ -957,8 +957,8 @@ inline s32 debug_toggle_music(s32 arg0, s32 arg1, f32 *arg2) {
 }
 
 inline s32 debug_toggle_hud(s32 arg0, s32 arg1, s32 *arg2) {
-    sfx_set_master(&D_800D3720, *arg2);
-    sfx_play(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
+    sfx_set_master(&gSfxPlayer, *arg2);
+    sfx_play(&gSfxPlayer, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
 
@@ -974,28 +974,28 @@ inline s32 debug_restart_level(s32 arg0) {
 
 s32 debug_stop_sound(s32 a) {
     snd_stop_channel(3, 0xA);
-    D_800E03FC = 0x14;
-    D_800E03FE = 1;
+    gDeathTimer = 0x14;
+    gDeathFlag = 1;
     do {
         return a;
     } while (0);
 }
 
 s32 debug_next_level(s32 lvl) {
-    D_800E03E2 = 1;
-    D_800E03E8 = (lvl == 0) ? -2 : -1;
-    D_800E03E4 = lvl;
+    gLevelExitKind = 1;
+    gNextLevelEntry = (lvl == 0) ? -2 : -1;
+    gNextLevel = lvl;
     D_800E03F4 = 25.0f;
     D_800E03F0 = 25.0f;
     D_800E03EC = 25.0f;
-    if (lvl == *(u16 *)((u8 *)D_800AF154 + 0x168)) {
+    if (lvl == *(u16 *)((u8 *)gCurLevel + 0x168)) {
         level_start();
     }
-    D_800E03E0 = 0;
+    gLevelExitTimer = 0;
     D_800D9C7C = 0;
-    *(s32 *)((u8 *)D_800AF148 + 0xFC) = 100;
-    player_reset_lives(D_800AF148);
-    *(s32 *)((u8 *)D_800AF148 + 0x320) = 0;
+    *(s32 *)((u8 *)gPlayer + 0xFC) = 100;
+    player_reset_lives(gPlayer);
+    *(s32 *)((u8 *)gPlayer + 0x320) = 0;
     return lvl;
 }
 
@@ -1007,23 +1007,23 @@ s32 debug_toggle_fps(s32 arg0) {
 
 s32 debug_prev_level(void) {
     D_800D9C7C = 0;
-    if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
+    if (M2C_FIELD(gCurLevel, u16 *, 0x168) == 0) {
         return 0;
     }
-    D_800E03E2 = 1;
-    D_800E03E8 = -2;
-    D_800E03E4 = 0;
+    gLevelExitKind = 1;
+    gNextLevelEntry = -2;
+    gNextLevel = 0;
     D_800E03F4 = 25.0f;
     D_800E03F0 = 25.0f;
     D_800E03EC = 25.0f;
-    if (M2C_FIELD(D_800AF154, u16 *, 0x168) == 0) {
+    if (M2C_FIELD(gCurLevel, u16 *, 0x168) == 0) {
         level_start();
     }
-    D_800E03E0 = 0;
+    gLevelExitTimer = 0;
     D_800D9C7C = 0;
-    M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
-    player_reset_lives(D_800AF148);
-    M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
+    M2C_FIELD(gPlayer, s32 *, 0xFC) = 0x64;
+    player_reset_lives(gPlayer);
+    M2C_FIELD(gPlayer, s32 *, 0x320) = 0;
     return 0;
 }
 
@@ -1037,19 +1037,19 @@ void debug_flag_set(void) {
 }
 
 s32 debug_toggle_rumble(void) {
-    u8 *lv = (u8 *)D_800AF154;
+    u8 *lv = (u8 *)gCurLevel;
     s32 i;
     LvObj *o;
     for (i = 0; i < *(u16 *)(lv + 8); i++) {
         o = &(*(LvObj **)(lv + 0xC))[i];
         if (o->def != NULL && o->def->type == 0x32 && o->def->flag > 0 && !(trigger_get_flag(o->def->flag) & 0xFF)) {
-            trigger_fire((u8 *)D_800AF154 + 0x174, o->def->flag, 1, D_800AF154);
-            rumble_stop(0, *(u16 *)((u8 *)D_800AF154 + 0x168), rumble_start(0, *(u16 *)((u8 *)D_800AF154 + 0x168)) + 1);
-            rumble_stop_all(D_800AF154);
+            trigger_fire((u8 *)gCurLevel + 0x174, o->def->flag, 1, gCurLevel);
+            rumble_stop(0, *(u16 *)((u8 *)gCurLevel + 0x168), rumble_start(0, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
+            rumble_stop_all(gCurLevel);
             rumble_update();
             return 0;
         }
-        lv = (u8 *)D_800AF154;
+        lv = (u8 *)gCurLevel;
     }
     D_800D9C7C = 0;
     return 0;
@@ -1065,39 +1065,39 @@ char *rumble_play(void);
 void checkpoint_set(void *, void *, s32, s32, s32);
 void hud_show_message(s32, u8, u8);
 char *strcat(char *, const char *);
-extern s16 D_800D2794;
+extern s16 gLanguage;
 extern char *D_800A6238[];
 extern char *D_800A63B8[];
-extern u8 D_800E8430[];
+extern u8 gHudState[];
 void debug_set_checkpoint(void) {
     char buf[0x100];
     u8 *g;
 
-    *(s32 *)((u8 *)D_800AF154 + 0x260) += 20;
-    if (*(s32 *)((u8 *)D_800AF154 + 0x260) > 100) {
-        *(s32 *)((u8 *)D_800AF154 + 0x260) = 100;
+    *(s32 *)((u8 *)gCurLevel + 0x260) += 20;
+    if (*(s32 *)((u8 *)gCurLevel + 0x260) > 100) {
+        *(s32 *)((u8 *)gCurLevel + 0x260) = 100;
     }
-    g = D_800AF154;
+    g = gCurLevel;
     if (rumble_start(2, *(u16 *)(g + 0x168)) < *(u32 *)(g + 0x260)) {
-        rumble_stop(2, *(u16 *)((u8 *)D_800AF154 + 0x168), *(s32 *)((u8 *)D_800AF154 + 0x260));
-        if (((u8 *)D_800AF154)[0x620] == 0) {
-            if (*(s32 *)((u8 *)D_800AF154 + 0x260) != 1) {
-                checkpoint_set(D_800E8430, D_800A6238[D_800D2794], 40, 160, 100);
+        rumble_stop(2, *(u16 *)((u8 *)gCurLevel + 0x168), *(s32 *)((u8 *)gCurLevel + 0x260));
+        if (((u8 *)gCurLevel)[0x620] == 0) {
+            if (*(s32 *)((u8 *)gCurLevel + 0x260) != 1) {
+                checkpoint_set(gHudState, D_800A6238[gLanguage], 40, 160, 100);
             }
-            ((u8 *)D_800AF154)[0x620] = 1;
+            ((u8 *)gCurLevel)[0x620] = 1;
         }
     }
     if ((u8)rumble_play_short()) {
         buf[0] = 0;
-        strcat(buf, D_800A63B8[D_800D2794]);
+        strcat(buf, D_800A63B8[gLanguage]);
         strcat(buf, rumble_play());
-        checkpoint_set(D_800E8430, buf, 60, 320, 150);
+        checkpoint_set(gHudState, buf, 60, 320, 150);
     }
     hud_show_message(0, 1, 0);
 }
 
 void debug_menu_back(void) {
-    D_800AF161 = 0;
+    gReplayActive = 0;
     D_800D9C7C = 0;
     debug_menu_update();
 }
@@ -1106,11 +1106,11 @@ void debug_nop(void) {
 }
 
 void debug_give_ammo(void) {
-    sfx_restart_music(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
+    sfx_restart_music(&gSfxPlayer, M2C_FIELD(gCurLevel, u16 *, 0x168));
 }
 
 void debug_give_health(void) {
-    sfx_stop_obj(&D_800D3720);
+    sfx_stop_obj(&gSfxPlayer);
 }
 
 
@@ -1123,13 +1123,13 @@ extern f32 D_800E0234, D_800E0238, D_800E023C;
 extern u8 D_800AF15D;
 
 inline void debug_goto_checkpoint(void) {
-    u8 *pl = (u8 *)D_800AF148;
+    u8 *pl = (u8 *)gPlayer;
     D_800E0234 = *(f32 *)(pl + 0x30);
     D_800E0238 = *(f32 *)(pl + 0x34) + 0.3f;
     D_800E023C = *(f32 *)(pl + 0x38);
     D_800AF15D = 1;
     D_800D9C7C = 0;
-    ((void (*)(void *, const char *, s32, s32, s32))checkpoint_set)(D_800E8430, "checkpoint", 60, 320, 150);
+    ((void (*)(void *, const char *, s32, s32, s32))checkpoint_set)(gHudState, "checkpoint", 60, 320, 150);
 }
 
 extern u16 D_800E9EF8;
@@ -1157,19 +1157,19 @@ typedef struct { s32 t[6]; } GiT6;
 extern GiT6 giTxt[] __asm__("D_800A5FE0");
 extern u16 giTick[] __asm__("D_800A8580");
 extern u16 giTick1 __asm__("D_800A8580+0x2");
-extern u8 giSnd[] __asm__("D_800D3720");
-extern u8 *giPl __asm__("D_800AF148");
-extern u8 *giGm __asm__("D_800AF154");
-extern u16 giW_ __asm__("D_800AF142"), giH_ __asm__("D_800AF144");
-extern s16 giLang __asm__("D_800D2794");
+extern u8 giSnd[] __asm__("gSfxPlayer");
+extern u8 *giPl __asm__("gPlayer");
+extern u8 *giGm __asm__("gCurLevel");
+extern u16 giW_ __asm__("gScreenWidth"), giH_ __asm__("gScreenHeight");
+extern s16 giLang __asm__("gLanguage");
 extern s8 giD3C1D __asm__("D_800D3C1D");
 extern f32 giSX __asm__("D_800D40E0"), giSY __asm__("D_800D40E4");
 typedef struct { s32 b; } GiB;
-extern GiB giBtnS __asm__("D_800D40EC");
+extern GiB giBtnS __asm__("gButtonsPressed");
 #define giBtn giBtnS.b
 extern s32 giSpawn __asm__("D_800E03D0");
-extern s16 giE0 __asm__("D_800E03E0"), giFC __asm__("D_800E03FC");
-extern s8 giE2 __asm__("D_800E03E2"), giFE __asm__("D_800E03FE"), giD60 __asm__("D_800E0D60");
+extern s16 giE0 __asm__("gLevelExitTimer"), giFC __asm__("gDeathTimer");
+extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __asm__("D_800E0D60");
 extern u8 giRun __asm__("D_800E951C");
 u8 *giAsset(s32, s32) __asm__("asset_load_persistent");
 void giTile(GiW **, u8 *, s32, s32, u8) __asm__("backdrop_draw_tile");

@@ -51,11 +51,11 @@ extern M2C_UNK D_800A9F14;
 extern M2C_UNK D_800A9F15;
 extern s32 D_800ACB50;
 extern M2C_UNK D_800ADBD8;
-extern void *D_800AF148;
-extern void *D_800AF154;
+extern void *gPlayer;
+extern void *gCurLevel;
 extern M2C_UNK D_800BD31C;
 extern s32 D_800C63A0;
-extern M2C_UNK D_800D3720;
+extern M2C_UNK gSfxPlayer;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -122,7 +122,7 @@ s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
             if (sva_active[i].v != 0) continue;
             if (id != -1 && id != sva_id[i].v) continue;
             if (sva_id[i].v != 0x42) {
-                u32 d = *(u32 *)((u8 *)D_800AF154 + 0x25C) - sva_start[i].v;
+                u32 d = *(u32 *)((u8 *)gCurLevel + 0x25C) - sva_start[i].v;
                 if (age < d) {
                     age = d;
                     best = i;
@@ -136,7 +136,7 @@ s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
         s32 i;
         for (i = 0; i < 10; i++) {
             if (sva_active[i].v == 0 && sva_id[i].v != 0x42) {
-                u32 d = *(u32 *)((u8 *)D_800AF154 + 0x25C) - sva_start[i].v;
+                u32 d = *(u32 *)((u8 *)gCurLevel + 0x25C) - sva_start[i].v;
                 if (age < d) {
                     age = d;
                     best = i;
@@ -475,7 +475,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     if (id == 0xED) {
         pitch = 0x9B;
     }
-    if (((u8 *)D_800AF148)[0x5B0] != 0 & pitch == 100) {
+    if (((u8 *)gPlayer)[0x5B0] != 0 & pitch == 100) {
         if (id == 0x87 || id == 0x107 || id == 0x15A || id == 0x273 || id == 0x15B || id == 4 || id == 0x13A ||
             id == 0x126 || id == 0xA5 || id == 0xA3) {
             pitch = 0x87;
@@ -516,7 +516,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
         e->id = id;
         e->f = f9;
         e->tbl = svs_tbl[id].snd;
-        e->x24 = *(s32 *)((u8 *)D_800AF154 + 0x25C);
+        e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
         if (e->handle != 0) {
             if (pitch != 100) {
                 snd_set_pitch(e->handle, (pitch - 100) * k);
@@ -874,9 +874,9 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   }
   else
   {
-    l.x = p.x - ((f32 *) D_800AF148)[12];
-    l.y = p.y - ((f32 *) D_800AF148)[13];
-    l.z = p.z - ((f32 *) D_800AF148)[14];
+    l.x = p.x - ((f32 *) gPlayer)[12];
+    l.y = p.y - ((f32 *) gPlayer)[13];
+    l.z = p.z - ((f32 *) gPlayer)[14];
     d.x = p.x + m.x;
     d.y = p.y + m.y;
     d.z = p.z + m.z;
@@ -986,9 +986,9 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
             d.z = pos[2] + off.z;
             dir = d;
         } else {
-            d.x = pos[0] - ((f32 *)D_800AF148)[0x30 / 4];
-            d.y = pos[1] - ((f32 *)D_800AF148)[0x34 / 4];
-            d.z = pos[2] - ((f32 *)D_800AF148)[0x38 / 4];
+            d.x = pos[0] - ((f32 *)gPlayer)[0x30 / 4];
+            d.y = pos[1] - ((f32 *)gPlayer)[0x34 / 4];
+            d.z = pos[2] - ((f32 *)gPlayer)[0x38 / 4];
             dir.x = pos[0] + off.x;
             dir.y = pos[1] + off.y;
             dir.z = pos[2] + off.z;
@@ -1028,8 +1028,8 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
         e->id = id;
         e->dist = dist;
         e->snd = svs_tbl[id].snd;
-        e->x24 = *(s32 *)((u8 *)D_800AF154 + 0x25C);
-        if (((u8 *)D_800AF148)[0x5B0] != 0) {
+        e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
+        if (((u8 *)gPlayer)[0x5B0] != 0) {
             snd_set_pitch(e->handle, 7.0f);
         }
     }
@@ -1119,9 +1119,9 @@ void sfx_update_3d(u8 *so, u8 *lis) {
             d.z = pos.z + l.z;
             dir = d;
         } else {
-            d.x = pos.x - *(f32 *)((u8 *)D_800AF148 + 0x30);
-            d.y = pos.y - *(f32 *)((u8 *)D_800AF148 + 0x34);
-            d.z = pos.z - *(f32 *)((u8 *)D_800AF148 + 0x38);
+            d.x = pos.x - *(f32 *)((u8 *)gPlayer + 0x30);
+            d.y = pos.y - *(f32 *)((u8 *)gPlayer + 0x34);
+            d.z = pos.z - *(f32 *)((u8 *)gPlayer + 0x38);
             dir.x = pos.x + l.x;
             dir.y = pos.y + l.y;
             dir.z = pos.z + l.z;
@@ -1401,7 +1401,7 @@ void sfx_update_doppler(u8 *m, f32 *arg1) {
         l.v[2].f = -arg1[14];
         SUD_DIV8(l.v[2]);
     } else {
-        l = *(SudV *)((u8 *)D_800AF148 + 0x30);
+        l = *(SudV *)((u8 *)gPlayer + 0x30);
     }
     for (i = *(u16 *)(m + 0x52C) - 1; i >= 0; i--) {
         q = (SvrQ *)(m + 0x530) + i;
@@ -1792,8 +1792,8 @@ void sfx_play_random(s32 id, f32 *o, u32 mode, u8 max) {
     if (max) {
         n = 0;
         for (i = 0; i < 12; i++) {
-            if (((SprSl *)&D_800D3720)[i].active != 0 && ((SprSl *)&D_800D3720)[i].id == snd) {
-                n += snd_count_voices_with_id(((SprSl *)&D_800D3720)[i].voice);
+            if (((SprSl *)&gSfxPlayer)[i].active != 0 && ((SprSl *)&gSfxPlayer)[i].id == snd) {
+                n += snd_count_voices_with_id(((SprSl *)&gSfxPlayer)[i].voice);
             }
         }
         if (n >= max) {
@@ -1801,8 +1801,8 @@ void sfx_play_random(s32 id, f32 *o, u32 mode, u8 max) {
         }
     }
     if (pos != NULL) {
-        sfx_play_3d(&D_800D3720, snd, 0x7F, pitch, &D_800E9BD0, pos, o, mode);
+        sfx_play_3d(&gSfxPlayer, snd, 0x7F, pitch, &D_800E9BD0, pos, o, mode);
     } else {
-        sfx_play(&D_800D3720, snd, 0x7F, pitch, o, mode);
+        sfx_play(&gSfxPlayer, snd, 0x7F, pitch, o, mode);
     }
 }

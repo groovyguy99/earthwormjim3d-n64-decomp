@@ -74,12 +74,12 @@ extern M2C_UNK D_800AED26;
 extern s32 D_800AEEC8;
 extern f32 D_800AEECC;
 extern M2C_UNK D_800AEED0;
-extern u16 D_800AF142;
-extern u16 D_800AF144;
+extern u16 gScreenWidth;
+extern u16 gScreenHeight;
 extern u8 D_800AF146;
-extern f32 *D_800AF148;
-extern void *D_800AF154;
-extern f32 D_800AF164;
+extern f32 *gPlayer;
+extern void *gCurLevel;
+extern f32 gTimeScale;
 extern f32 D_800AF168;
 extern s16 D_800B1180;
 extern s16 D_800B1182;
@@ -89,7 +89,7 @@ extern s16 D_800B1190;
 extern s16 D_800B1192;
 extern s16 D_800B1198;
 extern s16 D_800B119A;
-extern M2C_UNK D_800BB340;
+extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK D_800BCDF0;
 extern M2C_UNK D_800BD2D0;
@@ -97,7 +97,7 @@ extern M2C_UNK D_800BD308;
 extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
-extern M2C_UNK D_800D3720;
+extern M2C_UNK gSfxPlayer;
 extern M2C_UNK D_800D372C;
 extern f32 D_800D6220;
 extern f32 D_800DFAFC;
@@ -148,13 +148,13 @@ inline void obj_list_update_a(u16 minId, u8 limit) {
     s32 i;
     OluObj *o;
 
-    for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count; i++) {
-        o = &((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->objs[i];
-        if ((u8)obj_free_check(D_800AF154, (u16)i) && o->x56 != 0) {
+    for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count; i++) {
+        o = &((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->objs[i];
+        if ((u8)obj_free_check(gCurLevel, (u16)i) && o->x56 != 0) {
             if (o->x54 >= minId) {
-                obj_free(D_800AF154, (u16)i, 0);
+                obj_free(gCurLevel, (u16)i, 0);
             }
-            if (limit >= ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count) {
+            if (limit >= ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count) {
                 break;
             }
         }
@@ -169,15 +169,15 @@ void obj_list_update(void) {
 
     if (D_800AF168 / 0.05f <= 19.0f) {
         n = 10;
-        while ((((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count > 25) & (n > 1)) {
+        while ((((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count > 25) & (n > 1)) {
             limit = 25;
-            for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count; i++) {
-                o = &((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->objs[i];
-                if ((u8)obj_free_check(D_800AF154, (u16)i) && o->x56 != 0) {
+            for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count; i++) {
+                o = &((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->objs[i];
+                if ((u8)obj_free_check(gCurLevel, (u16)i) && o->x56 != 0) {
                     if (o->x54 >= n) {
-                        obj_free(D_800AF154, (u16)i, 0);
+                        obj_free(gCurLevel, (u16)i, 0);
                     }
-                    if (limit >= ((OluLvl *)*(u8 **)((u8 *)D_800AF154 + 0xC0))->count) {
+                    if (limit >= ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count) {
                         break;
                     }
                 }
@@ -237,7 +237,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   {
     scale = 1.0f;
   }
-  lvl = *((SpLvl **) (((u8 *) D_800AF154) + 0xC0));
+  lvl = *((SpLvl **) (((u8 *) gCurLevel) + 0xC0));
   if (lvl == 0)
   {
     return 0;
@@ -269,7 +269,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
     {
       D_800AEEC8 = 1;
     }
-    while (!((u8) obj_free(D_800AF154, (u16) j, 0)))
+    while (!((u8) obj_free(gCurLevel, (u16) j, 0)))
     {
       j++;
       if (j >= 50)
@@ -279,7 +279,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
     }
 
     {
-      register u8 *g asm("a1") = D_800AF154;
+      register u8 *g asm("a1") = gCurLevel;
       register SpLvl *L asm("a0") = *((SpLvl **) (g + 0xC0));
       n = L->count;
       L->count = n + 1;
@@ -289,7 +289,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   else
   {
     lvl->count = t + 1;
-    o = &(*((SpLvl **) (((u8 *) D_800AF154) + 0xC0)))->objs[nn];
+    o = &(*((SpLvl **) (((u8 *) gCurLevel) + 0xC0)))->objs[nn];
   }
   o->flags = type;
   if (!(type & 3))
@@ -379,11 +379,11 @@ s32 obj_free(void *arg0, u16 i, s32 force) {
     }
     e = &((OfPool *)o->slots)->s[i];
     if (((e->w0 & 0x3FC) >> 2) == 0x32) {
-        OfLv *lv = &((OfLv *)*(u8 **)((u8 *)D_800AF154 + 0x108))[e->x5C];
+        OfLv *lv = &((OfLv *)*(u8 **)((u8 *)gCurLevel + 0x108))[e->x5C];
         lv->cnt--;
     }
-    sfx_obj_stop(&D_800D3720, e, force);
-    { register OfPool *p asm("a2") = (OfPool *)o->slots; sfx_obj_stop_a(&D_800D3720, &p->s[p->n], &p->s[i]); }
+    sfx_obj_stop(&gSfxPlayer, e, force);
+    { register OfPool *p asm("a2") = (OfPool *)o->slots; sfx_obj_stop_a(&gSfxPlayer, &p->s[p->n], &p->s[i]); }
     ((OfPool *)o->slots)->s[i] = ((OfPool *)o->slots)->s[--((OfPool *)o->slots)->n];
     return 1;
 }
@@ -438,9 +438,9 @@ typedef struct { u8 p0[0x18]; s32 mode; u16 hit; u8 *obj[50]; OuV n[62]; f32 pad
 typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define OPOS(o) (*(OuV *)(o)->mtx.m[3])
 #define OROW(o, i) (*(OuV *)(o)->mtx.m[i])
-#define PL ((u8 *)D_800AF148)
-#define PF(off) (*(f32 *)((u8 *)D_800AF148 + (off)))
-#define GL ((u8 *)D_800AF154)
+#define PL ((u8 *)gPlayer)
+#define PF(off) (*(f32 *)((u8 *)gPlayer + (off)))
+#define GL ((u8 *)gCurLevel)
 #define OIDX ((OuO *)o - lv->slots->objs)
 #define OSPR ((o->flags * 2) >> 22)
 #define OFABS(x) __builtin_fabs((f64)(x))
@@ -454,8 +454,8 @@ typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define F_INVUL() ((u8 (*)(u8 *))player_is_invulnerable)(PL)
 #define F_HITP(x, z) ((void (*)(u8 *, f32, f32))player_take_hit)(PL, x, z)
 #define F_RANDOM(o) ((void (*)(s32, void *, s32, s32))sfx_play_random)(1, o, 4, 0)
-#define F_SFX(id, v, p, o, f) ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)(&D_800D3720, id, v, p, o, f)
-#define F_SFX3(id, v, p, a, b, o, f) ((void (*)(void *, s32, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&D_800D3720, id, v, p, a, b, o, f)
+#define F_SFX(id, v, p, o, f) ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)(&gSfxPlayer, id, v, p, o, f)
+#define F_SFX3(id, v, p, a, b, o, f) ((void (*)(void *, s32, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&gSfxPlayer, id, v, p, a, b, o, f)
 #define F_DEBRIS(a, b, c, d, s) ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32))obj_spawn_debris)(a, b, c, d, OPOS(o).x, OPOS(o).y, OPOS(o).z, s)
 #define F_RESOLVE(p, a, r) ((s32 (*)(void *, s32, f32, s32, s32))collision_resolve_obj)(p, a, r, 0, 0)
 #define F_OHIT(a, b, c, d) ((u8 (*)(s32, s16, s16, u16))obj_hit_handler)(a, b, c, d)
@@ -463,10 +463,10 @@ typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define F_MOVES(p, r, a, q, b, c) ((u8 (*)(void *, f32, s32, void *, s32, s32))collision_move_sphere)(p, r, a, q, b, c)
 #define F_RSF() rand_signed_float()
 #define F_RB() ((u8 (*)(void))rand_byte)()
-#define F_STOPALL(o) ((void (*)(void *, void *))sfx_obj_stop_all)(&D_800D3720, o)
+#define F_STOPALL(o) ((void (*)(void *, void *))sfx_obj_stop_all)(&gSfxPlayer, o)
 #define F_TIMER(n) ((void (*)(s32))timer_set_mode)(n)
 #define F_PUSH(o) ((u8 (*)(OuO *))obj_push_from_player)(o)
-#define F_SFXAT(id) ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&D_800D3720, id, 0x7F, 0x64, &D_800E9BD0, 0, 1)
+#define F_SFXAT(id) ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, id, 0x7F, 0x64, &D_800E9BD0, 0, 1)
 extern u8 OUCNT asm("D_800AEED0");
 extern u8 OUCNT1 asm("D_800AEED0+1");
 #define OCAM (*(SpMtx *)&D_800E9C10).m
@@ -573,7 +573,7 @@ void obj_update_all(OuL *lv) {
 
     if (lv->slots != NULL) {
         obj_list_update();
-        D_800AEECC += D_800AF164;
+        D_800AEECC += gTimeScale;
         D_800DFAFC = 0.0f;
         for (i = 0; i < lv->slots->count; i++) {
             o = &lv->slots->objs[i];
@@ -581,9 +581,9 @@ void obj_update_all(OuL *lv) {
                 s32 px = OPOS(o).x;
                 s32 py = OPOS(o).y;
                 s32 pz = OPOS(o).z;
-                s32 dx = o->vel.x * D_800AF164;
-                s32 dy = o->vel.y * D_800AF164;
-                s32 dz = o->vel.z * D_800AF164;
+                s32 dx = o->vel.x * gTimeScale;
+                s32 dy = o->vel.y * gTimeScale;
+                s32 dz = o->vel.z * gTimeScale;
                 if (OUABS(px + dx) >= 0xBB9 || OUABS(py + dy) >= 0xBB9 || OUABS(pz + dz) >= 0xBB9) {
                     kill = 1;
                     goto end;
@@ -591,9 +591,9 @@ void obj_update_all(OuL *lv) {
             }
                 kill = 0;
                 old = o->mtx;
-                OPOS(o).x += o->vel.x * D_800AF164;
-                OPOS(o).y += o->vel.y * D_800AF164;
-                OPOS(o).z += o->vel.z * D_800AF164;
+                OPOS(o).x += o->vel.x * gTimeScale;
+                OPOS(o).y += o->vel.y * gTimeScale;
+                OPOS(o).z += o->vel.z * gTimeScale;
                 if (OFABS(OPOS(o).x) > OFABS(D_800DFAFC)) {
                     D_800DFAFC = OPOS(o).x;
                 }
@@ -1500,9 +1500,9 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                         F_SFX(0xDF, 0x7F, 0x64, PL, 1);
                     }
                     if (OUDOT(OROW(o, 2), v1) < 0.1f) {
-                        o->vel.x += v1.x * OUTURN(o) * D_800AF164;
-                        o->vel.y += v1.y * OUTURN(o) * D_800AF164;
-                        o->vel.z += v1.z * OUTURN(o) * D_800AF164;
+                        o->vel.x += v1.x * OUTURN(o) * gTimeScale;
+                        o->vel.y += v1.y * OUTURN(o) * gTimeScale;
+                        o->vel.z += v1.z * OUTURN(o) * gTimeScale;
                         F_NORM(&o->vel);
                     }
                 }
@@ -2132,9 +2132,9 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 break;
             case 0x24:
                 sB00 = *(SpMtx *)&D_800C2DE4;
-                sAF0.x = o->vel.x * D_800AF164 * 0.5f;
-                sAF0.y = o->vel.y * D_800AF164 * 0.5f;
-                sAF0.z = o->vel.z * D_800AF164 * 0.5f;
+                sAF0.x = o->vel.x * gTimeScale * 0.5f;
+                sAF0.y = o->vel.y * gTimeScale * 0.5f;
+                sAF0.z = o->vel.z * gTimeScale * 0.5f;
                 sAE0.x = 1.0f;
                 sAE0.y = 0.0f;
                 sAE0.z = 1.0f;
@@ -2163,7 +2163,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                         ((OuPl *)PL)->ct[*(s32 *)(PL + 0x27C)].cnt++;
                         F_SFX(0x154, 0x7F, 0x64, PL, 1);
                         kill = 1;
-                        ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&D_800D3720, 0x153, o, 4);
+                        ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&gSfxPlayer, 0x153, o, 4);
                     }
                     OUHOME(o->vel.x, sAC0.x, 0.4f);
                     OUHOME(o->vel.y, sAC0.y, 0.4f);
@@ -2238,7 +2238,7 @@ typedef struct { s16 vscale[4]; s16 vtrans[4]; } OdaVp;
 extern u16 OdaMdl[] asm("D_800AEC50");
 extern u16 OdaTex[] asm("D_800AED24");
 extern u16 OdaTex2[] asm("D_800AED26");
-extern u8 OdaTI[] asm("D_800BB340");
+extern u8 OdaTI[] asm("gTextureAtlas");
 extern OdaVp OdaVp0 asm("D_800B1180");
 extern OdaVp OdaVp1 asm("D_800B1190");
 extern OdaM OdaView asm("D_800E9B50");
@@ -2444,8 +2444,8 @@ void obj_draw_all(Gfx **arg0, void *arg1) {
                                 } else {
                                     ODA_PROJ(OdaVp0);
                                 }
-                                if (r < 2000.0f && r + p[0] > 0.0f && p[0] - r < (f32)D_800AF142 && p[1] + r > 0.0f &&
-                                    ((p[1] - r < (f32)D_800AF144) & (r >= 1.0f))) {
+                                if (r < 2000.0f && r + p[0] > 0.0f && p[0] - r < (f32)gScreenWidth && p[1] + r > 0.0f &&
+                                    ((p[1] - r < (f32)gScreenHeight) & (r >= 1.0f))) {
                                     area = area + r * r;
                                     if (area > 40000) {
                                         area = area - r * r;
@@ -2460,7 +2460,7 @@ void obj_draw_all(Gfx **arg0, void *arg1) {
                                             }
                                             cur = a;
                                         }
-                                        { register f32 q0 asm("$f0");register f32 q1 asm("$f2"); q1 = p[1]; q0 = q1 - r; q1 = q1 + r; y0 = q0; y0 *= 4; asm(""); { s32 h = D_800AF142; register f32 d asm("$f4");register f32 q asm("$f0");register f32 a0 asm("$f6");register f32 a1 asm("$f4"); d = p[0]; y1 = q1; asm("":"=r"(h):"0"(h),"r"(y1)); q = (f32)h - d; y1 *= 4; a0 = q - r; a1 = q + r; w9 = t[9] * 2; p[0] = q; x0 = a0; x0 *= 4;  x1 = a1; x1 *= 4; } }
+                                        { register f32 q0 asm("$f0");register f32 q1 asm("$f2"); q1 = p[1]; q0 = q1 - r; q1 = q1 + r; y0 = q0; y0 *= 4; asm(""); { s32 h = gScreenWidth; register f32 d asm("$f4");register f32 q asm("$f0");register f32 a0 asm("$f6");register f32 a1 asm("$f4"); d = p[0]; y1 = q1; asm("":"=r"(h):"0"(h),"r"(y1)); q = (f32)h - d; y1 *= 4; a0 = q - r; a1 = q + r; w9 = t[9] * 2; p[0] = q; x0 = a0; x0 *= 4;  x1 = a1; x1 *= 4; } }
                                         sc = ((f32)w9 * 0.5f) / r;
                                         if (pass == 0) {
 asm(""::"r"(x0),"r"(x1));
@@ -2854,7 +2854,7 @@ void obj_collide_world(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                                         }
                                     }
                                 if (cur.hit) {
-                                    if (*(u16 *)((u8 *)D_800AF148 + 0x43E)) {
+                                    if (*(u16 *)((u8 *)gPlayer + 0x43E)) {
                                         if (!best.hit || cur.h > best.h) {
                                             best = cur;
                                         }
@@ -2910,9 +2910,9 @@ void obj_collide_world(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     VN(n);
     if (player) {
         f32 dd;
-        t[0] = *(f32 *)((u8 *)D_800AF148 + 0);
-        t[1] = *(f32 *)((u8 *)D_800AF148 + 4);
-        t[2] = *(f32 *)((u8 *)D_800AF148 + 8);
+        t[0] = *(f32 *)((u8 *)gPlayer + 0);
+        t[1] = *(f32 *)((u8 *)gPlayer + 4);
+        t[2] = *(f32 *)((u8 *)gPlayer + 8);
         dd = t[0] * n[0] + t[1] * n[1] + t[2] * n[2];
         t[0] -= n[0] * dd;
         t[1] -= n[1] * dd;
@@ -2926,15 +2926,15 @@ void obj_collide_world(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     VC(bn, t, n);
     VN(bn);
     if (player) {
-        oc->m.m[0][0] = t[0] * *(f32 *)((u8 *)D_800AF148 + 0x458);
-        oc->m.m[0][1] = t[1] * *(f32 *)((u8 *)D_800AF148 + 0x458);
-        oc->m.m[0][2] = t[2] * *(f32 *)((u8 *)D_800AF148 + 0x458);
+        oc->m.m[0][0] = t[0] * *(f32 *)((u8 *)gPlayer + 0x458);
+        oc->m.m[0][1] = t[1] * *(f32 *)((u8 *)gPlayer + 0x458);
+        oc->m.m[0][2] = t[2] * *(f32 *)((u8 *)gPlayer + 0x458);
         oc->m.m[1][0] = n[0];
         oc->m.m[1][1] = n[1];
         oc->m.m[1][2] = n[2];
-        oc->m.m[2][0] = bn[0] * *(f32 *)((u8 *)D_800AF148 + 0x45C);
-        oc->m.m[2][1] = bn[1] * *(f32 *)((u8 *)D_800AF148 + 0x45C);
-        oc->m.m[2][2] = bn[2] * *(f32 *)((u8 *)D_800AF148 + 0x45C);
+        oc->m.m[2][0] = bn[0] * *(f32 *)((u8 *)gPlayer + 0x45C);
+        oc->m.m[2][1] = bn[1] * *(f32 *)((u8 *)gPlayer + 0x45C);
+        oc->m.m[2][2] = bn[2] * *(f32 *)((u8 *)gPlayer + 0x45C);
     } else {
         oc->m.m[0][0] = t[0];
         oc->m.m[0][1] = t[1];
@@ -3000,7 +3000,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     u8 *m;
     s32 i;
 
-    b = *(OabSk **)((u8 *)&D_800BCD58 + ((u8 *)&D_800BCDF0)[*(u16 *)((u8 *)D_800AF148 + 0xC8) * 24] * 28);
+    b = *(OabSk **)((u8 *)&D_800BCD58 + ((u8 *)&D_800BCDF0)[*(u16 *)((u8 *)gPlayer + 0xC8) * 24] * 28);
     for (i = 0; i < 2; i++) {
         v[i].x = b->bn[i].x;
         v[i].y = b->bn[i].y;
@@ -3012,7 +3012,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     }
     m = model_table_lookup(model);
     if (m != NULL && *(void **)(m + 0xC) != NULL) {
-        pos = *(OabV *)((u8 *)D_800AF148 + 0x30);
+        pos = *(OabV *)((u8 *)gPlayer + 0x30);
         *(OabB *)(OAB_P(m) + 0x00) = *(OabB *)(OAB_P(m) + 0x20);
         *(OabB *)(OAB_P(m) + 0x10) = *(OabB *)(OAB_P(m) + 0x30);
         *(s16 *)(OAB_P(m) + 0x20) = (v[0].x - pos.x) * 8.0f;
@@ -3066,9 +3066,9 @@ void obj_spawn_gibs(u8 **arg0, u32 type) {
     cnt = osg_counts[m].count;
     scale = e->scale;
     *(OsgV *)dir = *(OsgV *)(o + 0x70);
-    dir[0] -= D_800AF148[12];
-    { register f32 a asm("$f2"); register f32 c asm("$f0"); a = dir[1]; c = D_800AF148[13]; a = a - c; dir[1] = a; }
-    dir[2] -= D_800AF148[14];
+    dir[0] -= gPlayer[12];
+    { register f32 a asm("$f2"); register f32 c asm("$f0"); a = dir[1]; c = gPlayer[13]; a = a - c; dir[1] = a; }
+    dir[2] -= gPlayer[14];
     vb = verts + cnt * anim * 3;
     ((void (*)(f32 *))vec3_normalize)(dir);
     for (i = 0; i < 50; i++) {
@@ -3229,13 +3229,13 @@ void particles_spawn_sprite(u16 id, u8 fr, u8 a2, f32 *pos, f32 *m) {
     f32 csx, csy, ctx;
     s16 cty;
 
-    t = &((PspAtl *)&D_800BB340)[psp_ids[id].a & 0x3FF];
+    t = &((PspAtl *)&gTextureAtlas)[psp_ids[id].a & 0x3FF];
     if (t == NULL || t->x4 == 0) {
         ((void *(*)(u16, s32))asset_load_persistent)(psp_ids[id].a, 0);
         if (psp_ids[id].b != 0) {
             asset_load_temp(psp_ids[id].b);
         }
-        t = &((PspAtl *)&D_800BB340)[psp_ids[id].a & 0x3FF];
+        t = &((PspAtl *)&gTextureAtlas)[psp_ids[id].a & 0x3FF];
     }
     if (t != NULL && t->x4 != 0) {
         x = pos[0] * 8.0f;
@@ -3275,9 +3275,9 @@ asm(""::"f"(sx),"f"(sx),"f"(sx),"f"(sx));asm(""::"f"(sy),"f"(sy),"f"(sy));
                 r = rr; ex = px; asm(""); ey = py;
                 }
                 { register f32 lim asm("$f0"); lim = 2000.0f; if (r < lim) { register f32 zz asm("$f2"); zz = 0.0f; if (r + ex > zz) {
-                    register f32 W asm("$f6"); register f32 g asm("$f2"); f32 q2; s32 pad[6]; f32 lo; f32 hi; register f32 q asm("$f4"); W = D_800AF142;
+                    register f32 W asm("$f6"); register f32 g asm("$f2"); f32 q2; s32 pad[6]; f32 lo; f32 hi; register f32 q asm("$f4"); W = gScreenWidth;
                     if (ex - r < W && (q = ey + r) > zz) {
-                        if (((g = ey - r) < (f32)D_800AF144) & (r >= 1.0f)) {
+                        if (((g = ey - r) < (f32)gScreenHeight) & (r >= 1.0f)) {
                             { register s32 *sp asm("$29"); register f32 p asm("$f2"); register f32 h asm("$f0"); register s32 v asm("$2"); register f32 lo asm("$f4"); register f32 qq asm("$f0"); register s32 a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2_ asm("$6"); register s32 a3 asm("$7"); register s32 hh asm("$3"); a1 = fr; asm volatile(""::"r"(a1)); hh = t->x9; sp[4] = (s32)g * 4; sp[5] = (s32)q * 4; asm("":::"memory"); h = 0.5f; p = (f32)(t->x9 * 2); p = p * h; p = p / r; asm volatile(""::"f"(p)); hh = hh * 2; a1 = a1 * hh; asm(""::"r"(a1)); qq = W - ex; asm(""::"f"(W),"f"(ex),"f"(qq)); asm("");a0 = id; asm(""::"r"(a0)); lo = qq - r; asm(""::"f"(lo)); *(f32 *)&sp[7] = d; asm(""::"m"(sp[7])); v = a2; sp[8] = v; asm(""::"m"(sp[8])); qq = qq + r; asm(""::"f"(qq)); a1 = a1 & 0xFFFE; *(f32 *)&sp[6] = p; a2_ = (s32)lo; a3 = (s32)qq; asm("":"=r"(a2_),"=r"(a3):"0"(a2_),"1"(a3)); a2_ = a2_ << 2; a3 = a3 << 2; ((void (*)(s32, s32, s32, s32))particle_add_sprite)(a0, a1, a2_, a3); }
                         }
                     }

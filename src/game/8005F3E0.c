@@ -499,7 +499,7 @@ typedef struct {
     u8 pA[2];
     LvKObj *objs;
 } LvKList;
-extern LvKList *D_800AF154;
+extern LvKList *gCurLevel;
 static __inline__ int lvobj_has_info(LvKObj *arg0) {
     return arg0->info != 0;
 }
@@ -507,8 +507,8 @@ static __inline__ int lvobj_has_info(LvKObj *arg0) {
 LvKObj *level_find_nth_type4_obj(u16 n) {
     s32 k = 0;
     s32 i;
-    for (i = 0; i < D_800AF154->count; i++) {
-        LvKObj *o = &D_800AF154->objs[i];
+    for (i = 0; i < gCurLevel->count; i++) {
+        LvKObj *o = &gCurLevel->objs[i];
         if ((lvobj_has_info(o) && (o->info->type == 4)) && (o->info->flags & 1)) {
             if (((u16)(k++)) == n) {
                 if (o) {

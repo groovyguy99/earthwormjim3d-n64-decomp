@@ -12,7 +12,7 @@ s32 osVirtualToPhysical(s32);  /* extern */
 Acmd *_pullSubFrame(void *, s16 *, s16 *, s32, s32, Acmd *);
 s16 _getRate(f64, f64, s32, u16 *);
 extern M2C_UNK D_800AF6F0;
-extern s32 D_800AF810;
+extern s32 alGlobals;
 
 typedef struct EpParam_s {
     struct EpParam_s *next;
@@ -174,7 +174,7 @@ Acmd *alEnvmixerPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Ac
                 (*e->filter.setParam)(&e->filter, 4, 0);
                 break;
             case 0: {
-                void *drvr = (void *)D_800AF810;
+                void *drvr = (void *)alGlobals;
                 EpParam *param = e->ctrlList;
 
                 *(s32 *)((u8 *)param->data.p + 0xD8) = 0;

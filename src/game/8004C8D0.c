@@ -33,7 +33,7 @@ typedef struct {
     s32 x, y, z;
 } Vec3i;
 
-extern f32 *D_800AF148;
+extern f32 *gPlayer;
 
 f32 player_get_anim_speed();
 
@@ -125,9 +125,9 @@ extern u16 D_800A87CC;
 extern u8 D_800A87CE;
 extern u8 D_800A87D0;
 extern u8 D_800AF147;
-extern void *D_800AF154;
-extern f32 D_800AF164;
-extern M2C_UNK D_800AF1C0;
+extern void *gCurLevel;
+extern f32 gTimeScale;
+extern M2C_UNK gIdentityMatrix;
 extern M2C_UNK D_800BCD40;
 typedef struct {
     u8 p0;
@@ -164,7 +164,7 @@ extern f32 D_800C62EC;
 extern f32 D_800C62F0;
 extern f32 D_800C62F4;
 extern f32 D_800C62F8;
-extern u8 D_800D3720;
+extern u8 gSfxPlayer;
 extern s32 D_800D3908;
 extern s32 D_800D390C;
 extern u8 D_800D3BE5;
@@ -175,24 +175,24 @@ extern s32 D_800D3C34;
 extern u8 D_800D3C38;
 extern f32 D_800D40E0;
 extern f32 D_800D40E4;
-extern s32 D_800D40E8;
-extern s32 D_800D40EC;
+extern s32 gButtonsHeld;
+extern s32 gButtonsPressed;
 extern u8 D_800D9C7C;
 extern u8 D_800E022E;
 extern u8 D_800E022F;
 extern u8 D_800E0230;
-extern u16 D_800E03E0;
-extern s8 D_800E03E2;
-extern s32 D_800E03E4;
-extern s16 D_800E03E8;
-extern s16 D_800E03FC;
-extern s8 D_800E03FE;
+extern u16 gLevelExitTimer;
+extern s8 gLevelExitKind;
+extern s32 gNextLevel;
+extern s16 gNextLevelEntry;
+extern s16 gDeathTimer;
+extern s8 gDeathFlag;
 extern s32 D_800E0534;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_800E7482;
 extern M2C_UNK D_800E7484;
-extern f32 D_800E9764;
-extern s32 D_800E9774;
+extern f32 gWeaponDisplayScale;
+extern s32 gWeaponDisplayTimer;
 extern M2C_UNK D_800E9BD0;
 extern f32 D_800E9C00;
 extern f32 D_800E9C04;
@@ -213,20 +213,20 @@ extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 
 void player_check_pause(void) {
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) || (dialog_is_open() & 0xFF) ||
-        (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) || (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 3) ||
-        (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18)) {
-        M2C_FIELD(D_800AF148, u16 *, 0x2A6) = 0U;
+    if ((M2C_FIELD(gPlayer, u8 *, 0x2A3) != 0) || (dialog_is_open() & 0xFF) ||
+        (M2C_FIELD(gPlayer, u8 *, 0xC0) != 0) || (M2C_FIELD(gPlayer, u16 *, 0xC8) != 3) ||
+        (M2C_FIELD(gPlayer, s32 *, 0x2F0) == 0x18)) {
+        M2C_FIELD(gPlayer, u16 *, 0x2A6) = 0U;
         return;
     }
-    if (M2C_FIELD(D_800AF154, u8 *, 0x258) != 0) {
-        M2C_FIELD(D_800AF148, u16 *, 0x2A6) = (u16)(M2C_FIELD(D_800AF148, u16 *, 0x2A6) + 1);
+    if (M2C_FIELD(gCurLevel, u8 *, 0x258) != 0) {
+        M2C_FIELD(gPlayer, u16 *, 0x2A6) = (u16)(M2C_FIELD(gPlayer, u16 *, 0x2A6) + 1);
     }
 }
 
 s32 game_clear_state(void) {
-    if (D_800AF154 != NULL) {
-        return -(M2C_FIELD(D_800AF154, u16 *, 0x168) == 7) & 5;
+    if (gCurLevel != NULL) {
+        return -(M2C_FIELD(gCurLevel, u16 *, 0x168) == 7) & 5;
     }
     return 0;
 }
@@ -235,14 +235,14 @@ void player_reset_lives(void *arg0) {
     s32 var_v1;
 
     var_v1 = 0;
-    if (D_800AF154 != NULL) {
-        var_v1 = -(M2C_FIELD(D_800AF154, u16 *, 0x168) == 7) & 5;
+    if (gCurLevel != NULL) {
+        var_v1 = -(M2C_FIELD(gCurLevel, u16 *, 0x168) == 7) & 5;
     }
     M2C_FIELD(arg0, s32 *, 0x27C) = var_v1;
     if (var_v1 == 5) {
         M2C_FIELD(arg0, s32 *, 0x17C) = 6;
     }
-    M2C_FIELD(D_800AF148, s32 *, 0x354) = 0;
+    M2C_FIELD(gPlayer, s32 *, 0x354) = 0;
 }
 
 typedef struct { u8 p0[0x1C]; s32 *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } PrsObj;
@@ -255,18 +255,18 @@ void player_respawn(u8 *p, f32 t) {
     if (*(s32 *)(p + 0x2F0) == 0x19) {
         return;
     }
-    *(s32 *)((u8 *)D_800AF148 + 0x350) = *(s32 *)((u8 *)D_800AF154 + 0x250);
+    *(s32 *)((u8 *)gPlayer + 0x350) = *(s32 *)((u8 *)gCurLevel + 0x250);
     ((void (*)(f32))timer_set_seconds)(t);
     ((void (*)(s32, u8 *))player_set_state)(0x22, p);
-    *(s32 *)((u8 *)D_800AF154 + 0x268) = 0;
+    *(s32 *)((u8 *)gCurLevel + 0x268) = 0;
     for (i = 0; i < prs_list.n; i++) {
 
         if (prs_list.objs[i].d != NULL && *prs_list.objs[i].d == 0xB0021) {
             prs_list.objs[i].flags |= 3;
         }
     }
-    { f32 *pl = D_800AF148; *(s32 *)(p + 0x2D8) = 0; sfx_play(&D_800D3720, 0x93, 0x7F, 0x64, pl, 1); }
-    sfx_play_at(&D_800D3720, 0x97, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+    { f32 *pl = gPlayer; *(s32 *)(p + 0x2D8) = 0; sfx_play(&gSfxPlayer, 0x93, 0x7F, 0x64, pl, 1); }
+    sfx_play_at(&gSfxPlayer, 0x97, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     *(s32 *)(p + 0x2F0) = 0x19;
     p[0x2D0] = 0;
     *(f32 *)(p + 0x2CC) = 1.0f;
@@ -279,8 +279,8 @@ void player_idle_update(u8 *p) {
     s16 a;
     u8 t;
 
-    a = ((u8 *)D_800AF148)[0x34C];
-    t = -(*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 0x19);
+    a = ((u8 *)gPlayer)[0x34C];
+    t = -(*(s32 *)((u8 *)gPlayer + 0x2F0) == 0x19);
     if (a < t) {
         a += 10;
     }
@@ -296,11 +296,11 @@ void player_idle_update(u8 *p) {
     } else {
         t = 255;
     }
-    ((u8 *)D_800AF148)[0x34C] = t;
+    ((u8 *)gPlayer)[0x34C] = t;
     if (*(s32 *)(p + 0x2F0) == 0x19) {
-        *(s32 *)((u8 *)D_800AF148 + 0x350) = *(s32 *)((u8 *)D_800AF154 + 0x250);
+        *(s32 *)((u8 *)gPlayer + 0x350) = *(s32 *)((u8 *)gCurLevel + 0x250);
         if (!(u8)((s32 (*)(void))timer_is_active)()) {
-            sfx_play(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
+            sfx_play(&gSfxPlayer, 0x95, 0x7F, 0x64, gPlayer, 1);
             *(s32 *)(p + 0x2F0) = 0;
             *(s32 *)(p + 0x2D8) = 0;
             player_start_slide((f32 *)p);
@@ -309,7 +309,7 @@ void player_idle_update(u8 *p) {
         p[0x455] = 0;
         if (*(u16 *)(p + 0xC8) == 0x23) {
             if ((u8)rand_byte() < 2) {
-                sfx_play(&D_800D3720, 0x94, 0x7F, 0x64, D_800AF148, 1);
+                sfx_play(&gSfxPlayer, 0x94, 0x7F, 0x64, gPlayer, 1);
             }
             if (rand_float() > 0.99f && __builtin_fabs((f64)D_800A87B4) > 0.034906584769487381) {
                 D_800A87B2 = D_800A87B2 == 0;
@@ -331,7 +331,7 @@ void player_idle_update(u8 *p) {
                 *(f32 *)(p + 0x348) = x * s + *(f32 *)(p + 0x348) * c;
             }
         } else if (*(u16 *)(p + 0xCA) >= 10) {
-            *(f32 *)(p + 0x34) += D_800AF164 * 0.3f;
+            *(f32 *)(p + 0x34) += gTimeScale * 0.3f;
         }
     }
 }
@@ -368,7 +368,7 @@ u8 *player_check_ledge(u8 *p) {
     s32 go;
 
     if ((id = *(u16 *)(p + 0x440)) != 0 || (id = *(u16 *)(p + 0x43E)) != 0) {
-        return *(u8 **)((u8 *)D_800AF154 + 0xC) + (id * 0xD0 - 0xD0);
+        return *(u8 **)((u8 *)gCurLevel + 0xC) + (id * 0xD0 - 0xD0);
     }
     if (*(s32 *)(p + 0x2F0) != 0) {
         return NULL;
@@ -425,17 +425,17 @@ s32 player_camera_init(u8 *p, u8 full) {
     u8 *pl;
     f32 z;
 
-    *(PciM *)p = *(PciM *)&D_800AF1C0;
-    ((f32 *)D_800AF148)[12] = *(f32 *)((u8 *)D_800AF154 + 0x2EC);
-    ((f32 *)D_800AF148)[13] = *(f32 *)((u8 *)D_800AF154 + 0x2F0);
-    *(f32 *)((u8 *)D_800AF148 + 0x35C) = *(f32 *)((u8 *)D_800AF154 + 0x2F0);
-    ((f32 *)D_800AF148)[14] = *(f32 *)((u8 *)D_800AF154 + 0x2F4);
+    *(PciM *)p = *(PciM *)&gIdentityMatrix;
+    ((f32 *)gPlayer)[12] = *(f32 *)((u8 *)gCurLevel + 0x2EC);
+    ((f32 *)gPlayer)[13] = *(f32 *)((u8 *)gCurLevel + 0x2F0);
+    *(f32 *)((u8 *)gPlayer + 0x35C) = *(f32 *)((u8 *)gCurLevel + 0x2F0);
+    ((f32 *)gPlayer)[14] = *(f32 *)((u8 *)gCurLevel + 0x2F4);
     *(s32 *)(p + 0xFC) = 100;
     if (full) {
         *(s32 *)(p + 0x100) = 3;
     }
-    g = D_800AF154;
-    pl = (u8 *)D_800AF148;
+    g = gCurLevel;
+    pl = (u8 *)gPlayer;
     if (g != NULL) {
         k = -(*(u16 *)(g + 0x168) == 7) & 5;
     } else {
@@ -445,7 +445,7 @@ s32 player_camera_init(u8 *p, u8 full) {
     if (k == 5) {
         *(s32 *)(pl + 0x17C) = 6;
     }
-    *(s32 *)((u8 *)D_800AF148 + 0x354) = 0;
+    *(s32 *)((u8 *)gPlayer + 0x354) = 0;
     z = 0.0f;
     *(f32 *)(p + 0x42C) = z;
     *(f32 *)(p + 0x428) = z;
@@ -597,11 +597,11 @@ s32 player_handle_input(u8 *p, s32 *fired, u8 held) {
     st = *(s32 *)(p + 0x2F0);
     if (st == 8 || ((g = p[0x2F4]) & 8)) {
         if (*(s32 *)(p + 0x27C) == 0 && *(s32 *)(p + 0x104) > 0 &&
-            *(f32 *)((u8 *)D_800AF154 + 0x24C) + 0.02f < *(f32 *)((u8 *)D_800AF154 + 0x244)) {
-            { register void *a0 asm("a0"); register s32 a1 asm("a1"); register s32 a2 asm("a2"); register s32 a3 asm("a3"); register s32 e asm("v0"); a1 = 0x66; a0 = &D_800D3720; e = 5; asm(""::"r"(e)); a2 = 0x7F; a3 = 0xA5; asm(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(e)); sfx_play(a0, a1, a2, a3, p, e); }
-            *(f32 *)((u8 *)D_800AF154 + 0x24C) = *(f32 *)((u8 *)D_800AF154 + 0x244);
+            *(f32 *)((u8 *)gCurLevel + 0x24C) + 0.02f < *(f32 *)((u8 *)gCurLevel + 0x244)) {
+            { register void *a0 asm("a0"); register s32 a1 asm("a1"); register s32 a2 asm("a2"); register s32 a3 asm("a3"); register s32 e asm("v0"); a1 = 0x66; a0 = &gSfxPlayer; e = 5; asm(""::"r"(e)); a2 = 0x7F; a3 = 0xA5; asm(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(e)); sfx_play(a0, a1, a2, a3, p, e); }
+            *(f32 *)((u8 *)gCurLevel + 0x24C) = *(f32 *)((u8 *)gCurLevel + 0x244);
         }
-        v = obj_track_target(p, D_800AF154);
+        v = obj_track_target(p, gCurLevel);
         if (p[0x2F4] & 8) {
             *(s16 *)(p + 0x31C) = v;
         } else {
@@ -791,7 +791,7 @@ s32 player_clear_powerups(void *arg0, s32 arg1) {
 }
 
 s32 player_collect_item(u8 *p, s16 amt) {
-    u16 m = *(u16 *)((u8 *)D_800AF154 + 0x168);
+    u16 m = *(u16 *)((u8 *)gCurLevel + 0x168);
     s16 hp;
 
     if (m < 2) {
@@ -813,7 +813,7 @@ s32 player_collect_item(u8 *p, s16 amt) {
     if (*(u16 *)(p + 0xC8) == 0x21) {
         return 0;
     }
-    if (((u8 *)D_800AF148)[0x2A3] != 0 || (u8)dialog_is_open() != 0 || ((u8 *)D_800AF148)[0xC0] != 0) {
+    if (((u8 *)gPlayer)[0x2A3] != 0 || (u8)dialog_is_open() != 0 || ((u8 *)gPlayer)[0xC0] != 0) {
         if (amt < 0) {
             return 0;
         }
@@ -827,7 +827,7 @@ s32 player_collect_item(u8 *p, s16 amt) {
     if (*(s32 *)(p + 0x318) != 0 && amt < 0) {
         return 0;
     }
-    if (D_800E03E0 != 0) {
+    if (gLevelExitTimer != 0) {
         return 0;
     }
     if (amt < 0 && (D_800E0230 != 0 || D_800E022E != 0)) {
@@ -841,7 +841,7 @@ s32 player_collect_item(u8 *p, s16 amt) {
     if (hp <= 0) {
         u8 *pl;
         player_get_input_dir(p);
-        pl = (u8 *)D_800AF148;
+        pl = (u8 *)gPlayer;
         D_800E0534 = 1;
         *(s32 *)(p + 0xF4) = 4;
         pl[0x5CD] = 0;
@@ -869,7 +869,7 @@ s32 player_die(u8 *p, s16 delta) {
     }
     if ((u8)hud_stub()) {
         level_start();
-        music_start_level(D_800E03E4);
+        music_start_level(gNextLevel);
         return 1;
     }
     if ((D_800E022F != 0) && (delta < 0)) {
@@ -878,12 +878,12 @@ s32 player_die(u8 *p, s16 delta) {
         n = delta + (*((s32 *)(p + 0x100)));
     }
     if (n < 0) {
-        pl = (u8 *)D_800AF148;
-        g = D_800AF154;
-        D_800E03E2 = 1;
-        D_800E03E8 = -1;
-        D_800E03E0 = 0;
-        D_800E03E4 = 0;
+        pl = (u8 *)gPlayer;
+        g = gCurLevel;
+        gLevelExitKind = 1;
+        gNextLevelEntry = -1;
+        gLevelExitTimer = 0;
+        gNextLevel = 0;
         *((s32 *)(pl + 0xFC)) = 100;
         *((s32 *)(pl + 0x100)) = 3;
         if (g != 0) {
@@ -896,20 +896,20 @@ s32 player_die(u8 *p, s16 delta) {
             *((s32 *)(pl + 0x17C)) = 6;
         }
         if (delta || pl) {
-            *((s32 *)(((u8 *)D_800AF148) + 0x354)) = 0;
-            D_800E03FC = 12;
-            D_800E03FE = 1;
+            *((s32 *)(((u8 *)gPlayer) + 0x354)) = 0;
+            gDeathTimer = 12;
+            gDeathFlag = 1;
             return 1;
         } else {
-            *((s32 *)(((u8 *)D_800AF148) + 0x354)) = 0;
-            D_800E03FC = 12;
-            D_800E03FE = 1;
+            *((s32 *)(((u8 *)gPlayer) + 0x354)) = 0;
+            gDeathTimer = 12;
+            gDeathFlag = 1;
             return 1;
         }
     }
     if (delta < 0) {
         level_start();
-        music_start_level(D_800E03E4);
+        music_start_level(gNextLevel);
     }
     *((s32 *)(p + 0x100)) = n;
     return 0;
@@ -981,12 +981,12 @@ void player_aim_update(u8 *p)
   u16 c;
   s32 g;
   f = ((*((s32 *) (p + 0x2F4))) & 0x3000000) ? 1 : 0;
-  pl = (u8 *) D_800AF148;
+  pl = (u8 *) gPlayer;
   if ((*((s32 *) (pl + 0x2F0))) == 0x18)
   {
     return;
   }
-  if ((*((u16 *) (((u8 *) D_800AF154) + 0x168))) == 11)
+  if ((*((u16 *) (((u8 *) gCurLevel) + 0x168))) == 11)
   {
     goto play;
   }
@@ -994,7 +994,7 @@ void player_aim_update(u8 *p)
   if (g)
   {
     play:
-    { register void *a asm("a0"); register s32 b asm("a1"); register s32 c asm("a2"); register s32 d asm("a3"); register s32 e asm("v0"); a = &D_800D3720; b = 0xB3; c = 0x7F; d = 0x50; asm(""::"r"(a),"r"(b),"r"(c),"r"(d)); e = 1; asm(""::"r"(e)); sfx_play_loop(a, b, c, d, (f32 *) pl, e); }
+    { register void *a asm("a0"); register s32 b asm("a1"); register s32 c asm("a2"); register s32 d asm("a3"); register s32 e asm("v0"); a = &gSfxPlayer; b = 0xB3; c = 0x7F; d = 0x50; asm(""::"r"(a),"r"(b),"r"(c),"r"(d)); e = 1; asm(""::"r"(e)); sfx_play_loop(a, b, c, d, (f32 *) pl, e); }
 
     return;
   }
@@ -1062,12 +1062,12 @@ void player_start_jump(u8 *p) {
     if (*(s32 *)(p + 0x2F0) == 0x17) {
         return;
     }
-    if (D_800D40E8 & 0x2000) {
+    if (gButtonsHeld & 0x2000) {
         player_start_double_jump(p);
         return;
     }
     if (*(s32 *)(p + 0x2F4) & 0x3000000) {
-        sfx_play_loop(&D_800D3720, 0xBB, 0x32, 0x64, D_800AF148, 1);
+        sfx_play_loop(&gSfxPlayer, 0xBB, 0x32, 0x64, gPlayer, 1);
         ((void (*)(s32, u8 *))player_set_state)(0x1F, p);
         p[0x2D0] = 0;
         st = *(s32 *)(p + 0x2F0);
@@ -1092,7 +1092,7 @@ void player_start_jump(u8 *p) {
         *(f32 *)(p + 0x2CC) = 1.0f;
         ((void (*)(s32, u8 *))player_set_state)(0x19, p);
         *(u16 *)(p + 0xCA) = 0xD;
-        D_800D3C2C = sfx_play(&D_800D3720, 0x78, 0x7F, 0x64, (f32 *)p, 1);
+        D_800D3C2C = sfx_play(&gSfxPlayer, 0x78, 0x7F, 0x64, (f32 *)p, 1);
     }
 }
 
@@ -1161,7 +1161,7 @@ void player_start_double_jump(u8 *p) {
     if (*(s32 *)(p + 0x2F0) == 0x18) {
 
         if (p[0x490] == 2 || p[0x490] == 3 || p[0x490] == 4) {
-            if (((u8 *)D_800AF148)[0x295] == 0) {
+            if (((u8 *)gPlayer)[0x295] == 0) {
                 p[0x499] = 1;
                 p[0x490] = 3;
             }
@@ -1178,7 +1178,7 @@ void player_start_double_jump(u8 *p) {
         return;
     }
     if ((p[0x2F4] & 1) || (p[0x2F4] & 2)) {
-        sfx_play_loop(&D_800D3720, 0xBB, 0x32, 0x64, D_800AF148, 1);
+        sfx_play_loop(&gSfxPlayer, 0xBB, 0x32, 0x64, gPlayer, 1);
         ((void (*)(s32, u8 *))player_set_state)(0x1F, p);
         p[0x2D0] = 0;
         st = *(s32 *)(p + 0x2F0);
@@ -1220,7 +1220,7 @@ void player_start_crouch(f32 *arg0) {
         player_set_state(0x1DU, arg0);
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0x14;
         player_get_state(0, arg0);
-        sfx_play(&D_800D3720, 0x6B, 0x7F, 0x64, arg0, 1);
+        sfx_play(&gSfxPlayer, 0x6B, 0x7F, 0x64, arg0, 1);
         M2C_FIELD(arg0, s8 *, 0x2D0) = 0;
         M2C_FIELD(arg0, f32 *, 0x2CC) = 1.0f;
     }
@@ -1234,7 +1234,7 @@ void player_start_whip(u8 *p) {
     s32 s = *(s32 *)(p + 0x2F0);
     if ((s == 0) | (s == 8)) {
         p[0x2F4] &= 0xC7;
-        sfx_play(&D_800D3720, 0x6C, 0x7F, 0x64, p, 1);
+        sfx_play(&gSfxPlayer, 0x6C, 0x7F, 0x64, p, 1);
         *(s32 *)(p + 0x2F0) = 0x12;
         player_set_state(0x1B, p);
         player_get_state(0, p);
@@ -1242,7 +1242,7 @@ void player_start_whip(u8 *p) {
         *(f32 *)(p + 0x2CC) = 1.0f;
     } else if (*(u16 *)(p + 0xC8) == 6 && *(u16 *)(p + 0xCA) < 0x13) {
         p[0x2F4] &= 0xC7;
-        sfx_play(&D_800D3720, 0x6C, 0x7F, 0x64, p, 1);
+        sfx_play(&gSfxPlayer, 0x6C, 0x7F, 0x64, p, 1);
         *(s32 *)(p + 0x2F0) = 0x13;
         player_set_state(0x1C, p);
         player_get_state(0, p);
@@ -1250,7 +1250,7 @@ void player_start_whip(u8 *p) {
         *(f32 *)(p + 0x2CC) = 1.0f;
     } else if (*(s32 *)(p + 0x2F0) == 0x12 && *(u16 *)(p + 0xCA) >= 0xB) {
         *(u16 *)(p + 0xCA) = 3;
-        sfx_play(&D_800D3720, 0x6C, 0x7F, 0x64, p, 1);
+        sfx_play(&gSfxPlayer, 0x6C, 0x7F, 0x64, p, 1);
     }
 }
 
@@ -1280,7 +1280,7 @@ void player_whip_update(f32 *p)
   if (pwu_flag == 0)
   {
     {
-      s32 st = *((s32 *) (((u8 *) D_800AF148) + 0x2F0));
+      s32 st = *((s32 *) (((u8 *) gPlayer) + 0x2F0));
       pwu_flag = 1;
       if (st == 0x13)
       {
@@ -1315,18 +1315,18 @@ void player_whip_update(f32 *p)
       pos[2] = sm;
     }
     obj_spawn(0x0D080114, 5, pos, 1.0f, 0, 0);
-    for (i = 0; i < (*((s32 *) (((u8 *) D_800AF154) + 0x15C))); i++)
+    for (i = 0; i < (*((s32 *) (((u8 *) gCurLevel) + 0x15C))); i++)
     {
-      o = (*((u8 **) (((u8 *) D_800AF154) + 0x108))) + (((s32 *) (((u8 *) D_800AF154) + 0x10C))[i] * 0xC0);
-      if ((((*((PwuD **) o))->y + ((PwuO *) o)->y1) > (D_800AF148[0x34 / 4] + 2.5f)) && (((*((PwuD **) o))->y + ((PwuO *) o)->y0) < (D_800AF148[0x34 / 4] + 2.5f)))
+      o = (*((u8 **) (((u8 *) gCurLevel) + 0x108))) + (((s32 *) (((u8 *) gCurLevel) + 0x10C))[i] * 0xC0);
+      if ((((*((PwuD **) o))->y + ((PwuO *) o)->y1) > (gPlayer[0x34 / 4] + 2.5f)) && (((*((PwuD **) o))->y + ((PwuO *) o)->y0) < (gPlayer[0x34 / 4] + 2.5f)))
       {
         r2 = (*((PwuD **) o))->rad;
-        d1[0] = (*((PwuD **) o))->x - (D_800AF148[0x30 / 4] + (D_800AF148[0] * 17.9f));
+        d1[0] = (*((PwuD **) o))->x - (gPlayer[0x30 / 4] + (gPlayer[0] * 17.9f));
         r2 *= 3.0f;
-        d1[2] = (*((PwuD **) o))->z - (D_800AF148[0x38 / 4] + (D_800AF148[2] * 17.9f));
-        d2[0] = (*((PwuD **) o))->x - (D_800AF148[0x30 / 4] + (D_800AF148[0] * 7.8999996f));
+        d1[2] = (*((PwuD **) o))->z - (gPlayer[0x38 / 4] + (gPlayer[2] * 17.9f));
+        d2[0] = (*((PwuD **) o))->x - (gPlayer[0x30 / 4] + (gPlayer[0] * 7.8999996f));
         r2 = r2 * r2;
-        d2[2] = (*((PwuD **) o))->z - (D_800AF148[0x38 / 4] + (D_800AF148[2] * 7.8999996f));
+        d2[2] = (*((PwuD **) o))->z - (gPlayer[0x38 / 4] + (gPlayer[2] * 7.8999996f));
         if (((((d1[0] * d1[0]) + (d1[2] * d1[2])) < r2) || (((d2[0] * d2[0]) + (d2[2] * d2[2])) < r2)) && ((u8) ((s32 (*)(void *, s32, s32, s32)) obj_hit_handler)(o, -100, 7, 0)))
         {
           obj_spawn_debris((s32) ((*((PwuD **) o))->def + 0x1115), 2, 0x14, 2, (*((PwuD **) o))->x, (*((PwuD **) o))->y + ((((PwuO *) o)->y0 + ((PwuO *) o)->y1) * 0.5f), (*((PwuD **) o))->z, 0.4f);
@@ -1349,7 +1349,7 @@ void player_whip_update(f32 *p)
 }
 
 s32 player_whip_draw(f32 *start, f32 *end) {
-    f32 *pl = D_800AF148;
+    f32 *pl = gPlayer;
     f32 d[3];
     f32 len;
     f32 h;
@@ -1402,7 +1402,7 @@ void player_helicopter_update(u8 *p) {
     v[0] = *(f32 *)(p + 0x30) + *(f32 *)(p + 0x0) * 4.0f;
     v[1] = *(f32 *)(p + 0x34) - 2.0f;
     v[2] = *(f32 *)(p + 0x38) + *(f32 *)(p + 0x8) * 4.0f;
-    if ((D_800D40EC & 0x4000) && (u16)(*(u16 *)(p + 0xCA) - 18) < 5) {
+    if ((gButtonsPressed & 0x4000) && (u16)(*(u16 *)(p + 0xCA) - 18) < 5) {
         *(u16 *)(p + 0xCA) = 23;
     }
     if (!(u8)((s32 (*)(f32 *, f32, s32, s32, s32, s32))collision_move_sphere)(v, 2.0f, 0, 0, 1, 0) &&
@@ -1449,7 +1449,7 @@ s32 player_start_helicopter(u8 *p) {
         return 0;
     }
     if ((*((s32 *)(p + 0x2F0))) == 0x18) {
-        u8 k = ((u8 *)D_800AF148)[0x490];
+        u8 k = ((u8 *)gPlayer)[0x490];
         if ((k == 2) || (k == 4)) {
             D_800E9CAC = 0;
             *((PshV3 *)(p + 0x2A8)) = *((PshV3 *)(p + 0x4B4));
@@ -1507,7 +1507,7 @@ s32 player_start_helicopter(u8 *p) {
         *((f32 *)(p + 0x2CC)) = 0.53333336f;
         player_get_state(0, p);
         if ((*((u16 *)(p + 0xC8))) == 0x19) {
-            sfx_play(&D_800D3720, 0x6A, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, 0x6A, 0x7F, 0x64, (f32 *)p, 1);
             p[0x294] = 1;
             *((f32 *)(p + 0x2D8)) = 5.7f;
         } else {
@@ -1516,7 +1516,7 @@ s32 player_start_helicopter(u8 *p) {
         }
         player_set_state(6, p);
         p[0x328] = 1;
-        *((f32 *)(p + 0x34)) += D_800AF164 * 1.0125f;
+        *((f32 *)(p + 0x34)) += gTimeScale * 1.0125f;
     }
     p[0x2D0] = 0;
     return 1;
@@ -1568,16 +1568,16 @@ s32 player_hit_react(f32 *pf) {
     if (*(s32 *)(p + 0x2F0) == 0x17 || *(u16 *)(p + 0xC8) == 0x21 || (u8)player_set_state(0x1E, p) == 0) {
         return 0;
     }
-    sfx_play(&D_800D3720, 0x74, 0x7F, 0x64, pf, 1);
+    sfx_play(&gSfxPlayer, 0x74, 0x7F, 0x64, pf, 1);
     switch (D_800A87C0) {
         case 0:
-            sfx_play_at(&D_800D3720, 0x80, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x80, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             break;
         case 1:
-            sfx_play_at(&D_800D3720, 0x81, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x81, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             break;
         case 2:
-            sfx_play_at(&D_800D3720, 0x82, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x82, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             break;
     }
     n = (D_800A87C0 + 1) % 3;
@@ -1603,7 +1603,7 @@ inline void player_state_stub_a(f32 *arg0) {
 }
 
 inline void player_state_stub_b(f32 *arg0) {
-    if ((M2C_FIELD(arg0, u16 *, 0xCA) == 5) && (D_800D40E8 & 0x4000)) {
+    if ((M2C_FIELD(arg0, u16 *, 0xCA) == 5) && (gButtonsHeld & 0x4000)) {
         M2C_FIELD(arg0, u16 *, 0xCA) = 4U;
         return;
     }
@@ -1650,7 +1650,7 @@ s32 player_state_update(u8 *p) {
     }
     PB(0x33C) = 0;
     if (PH(0xC8) == 6 && (PB(0x2F4) & 0x38)) {
-        if (!(D_800D40E8 & 0x2000)) {
+        if (!(gButtonsHeld & 0x2000)) {
             player_land((f32 *)p);
             ((void (*)(s32, u8 *))player_set_state)(3, p);
             PW(0x2F0) = 0;
@@ -1712,7 +1712,7 @@ s32 player_state_update(u8 *p) {
         D87C1 = 1;
         return 0;
     }
-    if (D_800D40E8 & 0x4000) {
+    if (gButtonsHeld & 0x4000) {
         ((void (*)(u8 *))player_start_double_jump)(p);
     }
     if (D87C1 && PF(0x2E4) < -1.0f) {
@@ -1743,7 +1743,7 @@ s32 player_state_update(u8 *p) {
         } else {
             D_800D3C30 = 1;
         }
-        sfx_play(&D_800D3720, D_800D3C30, 0x7F, 0x64, (f32 *)p, 1);
+        sfx_play(&gSfxPlayer, D_800D3C30, 0x7F, 0x64, (f32 *)p, 1);
         D_800D3C38 = 1;
     }
     {
@@ -1819,7 +1819,7 @@ void player_ledge_grab(u8 *p, u8 *o) {
         if (v[2].f != 0.0f) {
             PLG_DIV8(v[2]);
         }
-        lvl = D_800AF154;
+        lvl = gCurLevel;
         *(f32 *)(p + 0x30) = v[0].f;
         *(f32 *)(p + 0x34) = v[1].f;
         *(f32 *)(p + 0x38) = v[2].f;
@@ -1898,28 +1898,28 @@ void player_play_voice(u8 *p) {
     if (D_800D3BE6 == 0 && !(*(s32 *)(p + 0xFC) < 20 && D_800D3BE5 == 1)) {
         switch (rand_byte() & 7) {
             case 0:
-                sfx_play_at(&D_800D3720, 0x6D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x6D, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 1:
-                sfx_play_at(&D_800D3720, 0x6E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x6E, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 2:
-                sfx_play_at(&D_800D3720, 0xAD, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xAD, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 3:
-                sfx_play_at(&D_800D3720, 0xAE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xAE, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 4:
-                sfx_play_at(&D_800D3720, 0xAF, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xAF, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 5:
-                sfx_play_at(&D_800D3720, 0x7C, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0x7C, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 6:
-                sfx_play_at(&D_800D3720, 0xB0, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xB0, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
             case 7:
-                sfx_play_at(&D_800D3720, 0xB1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+                sfx_play_at(&gSfxPlayer, 0xB1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
                 break;
         }
     }
@@ -1972,15 +1972,15 @@ s32 player_drown(PdrP *p, f32 dx, f32 dy, f32 dz, u8 quiet)
       switch (rand_byte() & 7)
       {
         case 0:
-          sfx_play_at((u8 *) (&D_800D3720), 0x9A, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          sfx_play_at((u8 *) (&gSfxPlayer), 0x9A, 0x7F, 0x64, &D_800E9BD0, 0, 1);
           break;
 
         case 1:
-          sfx_play_at((u8 *) (&D_800D3720), 0x99, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          sfx_play_at((u8 *) (&gSfxPlayer), 0x99, 0x7F, 0x64, &D_800E9BD0, 0, 1);
           break;
 
         case 2:
-          sfx_play_at((u8 *) (&D_800D3720), 0x9B, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+          sfx_play_at((u8 *) (&gSfxPlayer), 0x9B, 0x7F, 0x64, &D_800E9BD0, 0, 1);
           break;
 
         default:
@@ -2038,9 +2038,9 @@ void player_check_bounds(u8 *p) {
     f32 lim;
     if ((t == 0xF) | (t == 0xA)) {
         if (w->ammo < 6) {
-            lim = *(f32 *)((u8 *)D_800AF154 + 0x23C);
-            if (*(f32 *)((u8 *)D_800AF148 + 0x354) + 0.2f < lim) {
-                *(f32 *)((u8 *)D_800AF148 + 0x354) = lim;
+            lim = *(f32 *)((u8 *)gCurLevel + 0x23C);
+            if (*(f32 *)((u8 *)gPlayer + 0x354) + 0.2f < lim) {
+                *(f32 *)((u8 *)gPlayer + 0x354) = lim;
                 w->ammo++;
             }
         }
@@ -2067,7 +2067,7 @@ void player_cycle_weapon(u8 *p) {
     s32 i = 0;
     u16 t;
 
-    *(s32 *)((u8 *)D_800AF148 + 0x280) = *(s32 *)((u8 *)D_800AF148 + 0x27C);
+    *(s32 *)((u8 *)gPlayer + 0x280) = *(s32 *)((u8 *)gPlayer + 0x27C);
     ((void (*)(u8 *))player_play_sfx_ex)(p);
     *(s32 *)(p + 0x27C) = (*(s32 *)(p + 0x27C) + 1) % 13;
     if (D_800E022C != 0) {
@@ -2089,9 +2089,9 @@ void player_cycle_weapon(u8 *p) {
     if (*(s32 *)(p + 0x2F0) == 0x18 && (p[0x490] == 2 || p[0x490] == 4)) {
         p[0x490] = p[0x498] ? 2 : 4;
     }
-    if (*(s32 *)((u8 *)D_800AF148 + 0x280) != *(s32 *)((u8 *)D_800AF148 + 0x27C)) {
-        D_800E9774 = 0;
-        D_800E9764 = 1.0f;
+    if (*(s32 *)((u8 *)gPlayer + 0x280) != *(s32 *)((u8 *)gPlayer + 0x27C)) {
+        gWeaponDisplayTimer = 0;
+        gWeaponDisplayScale = 1.0f;
     }
 }
 
@@ -2110,7 +2110,7 @@ void player_select_weapon(u8 *p) {
     s32 i = 0;
     u16 t;
 
-    *(s32 *)((u8 *)D_800AF148 + 0x280) = *(s32 *)((u8 *)D_800AF148 + 0x27C);
+    *(s32 *)((u8 *)gPlayer + 0x280) = *(s32 *)((u8 *)gPlayer + 0x27C);
     if ((u32)(*(s32 *)(p + 0x27C) - 10) < 2 || *(s32 *)(p + 0x27C) == 5) {
         return;
     }
@@ -2132,9 +2132,9 @@ void player_select_weapon(u8 *p) {
     if (*(s32 *)(p + 0x2F0) == 0x18 && (p[0x490] == 2 || p[0x490] == 4)) {
         p[0x490] = p[0x498] ? 2 : 4;
     }
-    if (*(s32 *)((u8 *)D_800AF148 + 0x280) != *(s32 *)((u8 *)D_800AF148 + 0x27C)) {
-        D_800E9774 = 0;
-        D_800E9764 = 1.0f;
+    if (*(s32 *)((u8 *)gPlayer + 0x280) != *(s32 *)((u8 *)gPlayer + 0x27C)) {
+        gWeaponDisplayTimer = 0;
+        gWeaponDisplayScale = 1.0f;
     }
 }
 
@@ -2148,7 +2148,7 @@ void player_climb_update(u8 *p, f32 y, f32 *n) {
     f32 h;
 
     if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
-    if (*((u8 *)D_800AF148 + 0x2F4) & 0x38) return;
+    if (*((u8 *)gPlayer + 0x2F4) & 0x38) return;
     *(f32 *)(p + 0x2A8) = -n[0];
     *(f32 *)(p + 0x2B0) = -n[2];
     *(f32 *)(p + 0x2AC) = 0.0f;
@@ -2191,7 +2191,7 @@ s32 player_swing_update(u8 *p, u8 *o, f32 *n) {
     PsuV v;
 
     if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
-    if (*((u8 *)D_800AF148 + 0x2F4) & 0x38) return;
+    if (*((u8 *)gPlayer + 0x2F4) & 0x38) return;
     if (*(u8 **)(o + 0xC) == NULL) return 0;
     if (!(*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x1000)) return 0;
     ty = *(s16 *)(o + 0xB8);
@@ -2294,7 +2294,7 @@ s32 player_ledge_climb(u8 *p, void *vpos) {
     p[0x2F4] = (p[0x2F4] | 2) & 0xF7;
     *(Vec3PL *)(p + 0x2A8) = *pos;
     *(Vec3PL *)(p + 0x2FC) = *pos;
-    sfx_play(&D_800D3720, 0x63, 0x7F, 0x64, (f32 *)p, 1);
+    sfx_play(&gSfxPlayer, 0x63, 0x7F, 0x64, (f32 *)p, 1);
     return 1;
 }
 
@@ -2363,8 +2363,8 @@ s32 player_set_anim(u8 *p) {
     *(f32 *)(p + 0x2D4) = 0.0f;
     *(f32 *)(p + 0x2D8) = 0.0f;
     *(f32 *)(p + 0x2DC) = 0.0f;
-    sfx_play_obj(&D_800D3720, 0x63, p, 1);
-    sfx_play_obj(&D_800D3720, 0x9D, p, 1);
+    sfx_play_obj(&gSfxPlayer, 0x63, p, 1);
+    sfx_play_obj(&gSfxPlayer, 0x9D, p, 1);
     if (*(s32 *)(p + 0x2F0) != 0x19) {
         player_set_state(6, p);
         *(s16 *)(p + 0x2F6) = 14;
@@ -2399,7 +2399,7 @@ s32 player_camera_update(PciV v, u8 *p)
   s32 st;
   f32 b0;
   s16 c8;
-  if (D_800E03E0 != 0)
+  if (gLevelExitTimer != 0)
   {
     vec3_normalize(&v);
     *((PciV *) (p + 0x2A8)) = v;
@@ -2519,7 +2519,7 @@ s32 player_camera_update(PciV v, u8 *p)
     {
       rate = 0.5f;
     }
-    if (*(((u8 *) D_800AF148) + 0xC0))
+    if (*(((u8 *) gPlayer) + 0xC0))
     {
       rate = 10.0f;
     }
@@ -2570,7 +2570,7 @@ s32 player_pose_update(f32 spd, f32 *pf) {
             spd = XF(0x29C);
         }
     } else {
-        sfx_play_obj(&D_800D3720, 0x19, pf, 1);
+        sfx_play_obj(&gSfxPlayer, 0x19, pf, 1);
     }
     if ((XH(0xC8) == 0x21) | (XH(0xC8) == 0x1A)) {
         XF(0x2C0) = 0.0f;
@@ -2775,9 +2775,9 @@ s32 player_tilt_update(u8 *p) {
         if ((st != 0xD) & (st != 0x19)) {
             if (*(s32 *)(p + 0x290) == 0) {
                 if ((st != 0x16) & (st != 0xE)) {
-                    PTU_F(0x2D8) -= D_800AF164 * 0.3f * 2.25f;
+                    PTU_F(0x2D8) -= gTimeScale * 0.3f * 2.25f;
                 } else {
-                    PTU_F(0x2D8) -= D_800AF164 * 0.3f * 2.25f * 0.4f;
+                    PTU_F(0x2D8) -= gTimeScale * 0.3f * 2.25f * 0.4f;
                 }
             }
             lim = PTU_F(0x298);
@@ -2840,10 +2840,10 @@ void player_head_track(f32 *m) {
     s16(*pts)[8];
     PlgF v[3];
 
-    if (*(s32 *)((u8 *)D_800AF148 + 0x318) == 0 || D_800D9C7C != 0) {
+    if (*(s32 *)((u8 *)gPlayer + 0x318) == 0 || D_800D9C7C != 0) {
         return;
     }
-    e = &((PhtE *)&D_800BCD40)[D_800BCDF0[*(u16 *)((u8 *)D_800AF148 + 0xC8)].p0];
+    e = &((PhtE *)&D_800BCD40)[D_800BCDF0[*(u16 *)((u8 *)gPlayer + 0xC8)].p0];
     pts = e->pts;
     i = rand() % e->n;
     v[0].f = pts[i][0];
@@ -2859,7 +2859,7 @@ void player_head_track(f32 *m) {
     if (v[2].f != 0.0f) {
         PLG_DIV8(v[2]);
     }
-    if (*(s32 *)((u8 *)D_800AF148 + 0x2F0) == 0x17) {
+    if (*(s32 *)((u8 *)gPlayer + 0x2F0) == 0x17) {
         switch (rand_byte() & 1) {
             case 0:
             case 1:
@@ -2888,9 +2888,9 @@ void player_footstep(u8 *p) {
     if (*(u16 *)(p + 0xCA) < 4) {
         D_800C62D0 = 0.0f;
     } else {
-        sfx_play_at(&D_800D3720, 0x148, 0x7F, 0x64, &D_800E9BD0, 0, 1);
-        D_800C62D0 += D_800AF164;
-        ((PfsP *)p)->y -= D_800AF164 * D_800C24A8;
+        sfx_play_at(&gSfxPlayer, 0x148, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        D_800C62D0 += gTimeScale;
+        ((PfsP *)p)->y -= gTimeScale * D_800C24A8;
         if (((PfsP *)p)->cA == 7) {
             ((PfsP *)p)->cA = 4;
         }
@@ -2942,7 +2942,7 @@ s32 player_tick(u8 *p) {
     if ((u32)(PTH(0xC8) - 3) >= 2) {
         trigger_fire_player();
     }
-    if ((PTW(0x2F0) != 0x16) & (PTW(0x2F0) != 0xE) && PTB(0x328) != 0 && !(D_800D40E8 & 0x8000)) {
+    if ((PTW(0x2F0) != 0x16) & (PTW(0x2F0) != 0xE) && PTB(0x328) != 0 && !(gButtonsHeld & 0x8000)) {
         if (PTF(0x2D8) > 0.0f) {
             PTF(0x2D8) *= 0.8f;
         }
@@ -2954,20 +2954,20 @@ s32 player_tick(u8 *p) {
         *(PtV *)sp = *(PtV *)(p + 0x30);
         sp[1] += 3.0f;
         *(s16 *)((u8 *)obj_spawn(0x094D04B0, 0x14, sp, rand_signed_float() * 0.5f + 1.0f, vel, 0) + 0x5C) = 1;
-        sfx_play(&D_800D3720, 0x5E, 0x7F, (u32)(rand_signed_float() * 30.0f + 160.0f), (f32 *)p, 1);
+        sfx_play(&gSfxPlayer, 0x5E, 0x7F, (u32)(rand_signed_float() * 30.0f + 160.0f), (f32 *)p, 1);
     }
     if (PTW(0x2F0) != 0xD && PTH(0xC8) != 0x21) {
         player_tilt_update(p);
         if (PTB(0x328) != 0) {
-            v[0] = (PTF(0x2D4) * 1.1f + PTF(0x430)) * D_800AF164 + PTF(0x424);
-            v[1] = (PTF(0x2D8) + PTF(0x434)) * D_800AF164 + PTF(0x428);
-            v[2] = (PTF(0x2DC) * 1.1f + PTF(0x438)) * D_800AF164 + PTF(0x42C);
+            v[0] = (PTF(0x2D4) * 1.1f + PTF(0x430)) * gTimeScale + PTF(0x424);
+            v[1] = (PTF(0x2D8) + PTF(0x434)) * gTimeScale + PTF(0x428);
+            v[2] = (PTF(0x2DC) * 1.1f + PTF(0x438)) * gTimeScale + PTF(0x42C);
         } else {
-            v[0] = (PTF(0x2D4) + PTF(0x430)) * D_800AF164 + PTF(0x424);
-            v[1] = (PTF(0x2D8) + PTF(0x434)) * D_800AF164 + PTF(0x428);
-            v[2] = (PTF(0x2DC) + PTF(0x438)) * D_800AF164 + PTF(0x42C);
+            v[0] = (PTF(0x2D4) + PTF(0x430)) * gTimeScale + PTF(0x424);
+            v[1] = (PTF(0x2D8) + PTF(0x434)) * gTimeScale + PTF(0x428);
+            v[2] = (PTF(0x2DC) + PTF(0x438)) * gTimeScale + PTF(0x42C);
         }
-        if (D_800E9D4E != 0 && !(((u8 *)D_800AF148)[0x2F4] & 2)) {
+        if (D_800E9D4E != 0 && !(((u8 *)gPlayer)[0x2F4] & 2)) {
             f32 d;
             sl[1] = 0.0f;
             sl[0] = *(f32 *)&D_800E9C18;
@@ -2988,7 +2988,7 @@ s32 player_tick(u8 *p) {
     }
     D_800A87CE = PTB(0x2D0);
     if (PTB(0x2D0) == 0) {
-        PTF(0x2C4) += D_800AF164;
+        PTF(0x2C4) += gTimeScale;
         if (PTF(0x2CC) <= PTF(0x2C4)) {
             PTF(0x2C4) -= PTF(0x2CC);
             player_ride_end((f32 *)p);
@@ -2997,9 +2997,9 @@ s32 player_tick(u8 *p) {
     } else {
         f32 sq = sqrtf(PTF(0x2D4) * PTF(0x2D4) + PTF(0x2DC) * PTF(0x2DC));
         if (PTF(0x2C0) < sq) {
-            PTF(0x2C4) += sq * D_800AF164;
+            PTF(0x2C4) += sq * gTimeScale;
         } else {
-            PTF(0x2C4) += PTF(0x2C0) * D_800AF164;
+            PTF(0x2C4) += PTF(0x2C0) * gTimeScale;
         }
         while (2.0f * PTF(0x2CC) <= PTF(0x2C4) && PTF(0x2CC) != 0.0f) {
             PTF(0x2C4) -= PTF(0x2CC);
@@ -3011,7 +3011,7 @@ s32 player_tick(u8 *p) {
             s3 = 1;
         }
     }
-    if (PTW(0x2F0) != 0xD && PTH(0xC8) != 0x21 && *(s32 *)((u8 *)D_800AF148 + 0x290) == 0) {
+    if (PTW(0x2F0) != 0xD && PTH(0xC8) != 0x21 && *(s32 *)((u8 *)gPlayer + 0x290) == 0) {
         if (obj_physics_update((f32 *)p, (void *)n) & 0xFF) {
             D_800A87CC = 0;
         } else {
@@ -3059,7 +3059,7 @@ s32 player_tick(u8 *p) {
         if (PTH(0xCA) >= 5) {
             PTF(0x2CC) = 2.0f;
         }
-        if (!(D_800D40E8 & 0x4000)) {
+        if (!(gButtonsHeld & 0x4000)) {
             player_end_jump(p);
         }
     }
@@ -3067,7 +3067,7 @@ s32 player_tick(u8 *p) {
         if (PTH(0xCA) >= 0xD) {
             PTH(0xCA) = 5;
         }
-        if (!(D_800D40E8 & 0x4000)) {
+        if (!(gButtonsHeld & 0x4000)) {
             player_end_jump(p);
         }
     }
@@ -3102,7 +3102,7 @@ s32 player_tick(u8 *p) {
         }
     }
     if (PTH(0xC8) == 0x1F) {
-        if (PTH(0xCA) == 5 && (D_800D40E8 & 0x4000)) {
+        if (PTH(0xCA) == 5 && (gButtonsHeld & 0x4000)) {
             PTH(0xCA) = 4;
         } else if (PTH(0xCA) == ((u8 *)&D_800BCDF1)[PTH(0xC8) * 0x18] - 1) {
             player_set_state(0xB, p);
@@ -3226,7 +3226,7 @@ s32 player_ride_update(arg0) f32 *arg0; {
             PF(0x2CC) = 1.0f;
             break;
         case 3:
-            if (*(u16 *)((u8 *)D_800AF148 + 0x2A6) >= 500) {
+            if (*(u16 *)((u8 *)gPlayer + 0x2A6) >= 500) {
                 player_set_state(0x17, p);
                 player_get_state(0, p);
                 PS8(0x2D0) = 0;
@@ -3407,7 +3407,7 @@ extern PdDef pd_tbl[] __asm__("D_800BCDF0");
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) + 0x180) | ((p).h[0] & 0x7F);                                                  \
     }
-#define PDP ((u8 *)D_800AF148)
+#define PDP ((u8 *)gPlayer)
 typedef union {
     f32 f[16];
     PdF u[16];
@@ -3567,9 +3567,9 @@ void player_build_matrix(void *out, u8 *pl, u8 flag)
   m.m[12] += ((((f32) dx) * m.m[0]) + (((f32) dy) * m.m[4])) + (((f32) dz) * m.m[8]);
   m.m[13] += ((((f32) dx) * m.m[1]) + (((f32) dy) * m.m[5])) + (((f32) dz) * m.m[9]);
   m.m[14] += ((((f32) dx) * m.m[2]) + (((f32) dy) * m.m[6])) + (((f32) dz) * m.m[10]);
-  if ((*(((u8 *) D_800AF148) + 0x2F4)) & 8)
+  if ((*(((u8 *) gPlayer) + 0x2F4)) & 8)
   {
-    row = *((u16 *) (((u8 *) D_800AF148) + 0x31E));
+    row = *((u16 *) (((u8 *) gPlayer) + 0x31E));
   }
   else
   {
@@ -3745,10 +3745,10 @@ void player_ride_input(f32 *pf) {
     switch (st) {
     case 23:
         if (fr == 10) {
-            sfx_play_loop(&D_800D3720, 0x5C, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play_loop(&gSfxPlayer, 0x5C, 0x7F, 0x64, (f32 *)p, 1);
         }
         if (fr == 0x27) {
-            sfx_play_loop(&D_800D3720, 0x5D, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play_loop(&gSfxPlayer, 0x5D, 0x7F, 0x64, (f32 *)p, 1);
         }
         break;
     case 9:
@@ -3767,10 +3767,10 @@ void player_ride_input(f32 *pf) {
         break;
     case 0:
         if (fr == 5) {
-            sfx_play(&D_800D3720, D_800D3C30, vol, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, D_800D3C30, vol, 0x64, (f32 *)p, 1);
         }
         if (fr == 0x11) {
-            sfx_play(&D_800D3720, D_800D3C34, vol, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, D_800D3C34, vol, 0x64, (f32 *)p, 1);
             if (D_800D3C34 == 0x79) {
                 D_800A87D0 = 200;
             }
@@ -3781,11 +3781,11 @@ void player_ride_input(f32 *pf) {
         break;
     case 1:
         if (fr == 5) {
-            { register void *a asm("a0"); register s32 b asm("a1"); register s32 c asm("a2"); register s32 d asm("a3"); a = &D_800D3720; b = D_800D3C30; c = vol; asm(""::"r"(a),"r"(b),"r"(c)); d = 0x64; sfx_play(a, b, c, d, (f32 *)p, 1); }
+            { register void *a asm("a0"); register s32 b asm("a1"); register s32 c asm("a2"); register s32 d asm("a3"); a = &gSfxPlayer; b = D_800D3C30; c = vol; asm(""::"r"(a),"r"(b),"r"(c)); d = 0x64; sfx_play(a, b, c, d, (f32 *)p, 1); }
             r = 1;
         }
         if (fr == 0x11 || fr == 0x19) {
-            sfx_play(&D_800D3720, D_800D3C34, vol, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, D_800D3C34, vol, 0x64, (f32 *)p, 1);
             r = 1;
             if (D_800D3C34 == 0x79) {
                 D_800A87D0 = 200;
@@ -3795,28 +3795,28 @@ void player_ride_input(f32 *pf) {
     case 22:
         if (fr == 0) {
             music_stop_sfx();
-            sfx_play_at(&D_800D3720, 0x77, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_at(&gSfxPlayer, 0x77, 0x7F, 0x64, &D_800E9BD0, 0, 1);
         }
         break;
     case 12:
         if (fr == 9) {
-            sfx_play(&D_800D3720, 0x62, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, 0x62, 0x7F, 0x64, (f32 *)p, 1);
         }
         if (fr == 0xF) {
-            sfx_play(&D_800D3720, 0x62, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, 0x62, 0x7F, 0x64, (f32 *)p, 1);
         }
         break;
     case 6:
         if (fr == 1) {
-            sfx_play(&D_800D3720, 0x7B, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, 0x7B, 0x7F, 0x64, (f32 *)p, 1);
         }
         break;
     case 4:
         if (fr == 4) {
-            sfx_play(&D_800D3720, 0x72, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, 0x72, 0x7F, 0x64, (f32 *)p, 1);
         }
         if (fr == 0x10) {
-            sfx_play(&D_800D3720, 0x73, 0x7F, 0x64, (f32 *)p, 1);
+            sfx_play(&gSfxPlayer, 0x73, 0x7F, 0x64, (f32 *)p, 1);
         }
         if (fr == 4 || fr == 0x10) {
             asm(""); r = 1;
@@ -3824,7 +3824,7 @@ void player_ride_input(f32 *pf) {
         break;
     }
     if (r) {
-        rumble_stop(6, *(u16 *)((u8 *)D_800AF154 + 0x168), rumble_start(6, *(u16 *)((u8 *)D_800AF154 + 0x168)) + 1);
+        rumble_stop(6, *(u16 *)((u8 *)gCurLevel + 0x168), rumble_start(6, *(u16 *)((u8 *)gCurLevel + 0x168)) + 1);
     }
 }
 
@@ -3846,13 +3846,13 @@ void player_spawn_puff(f32 *p) {
 
 void player_play_sfx_ex(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x27C) == 3) {
-        sfx_play_obj(&D_800D3720, 0x19B, arg0, 1);
+        sfx_play_obj(&gSfxPlayer, 0x19B, arg0, 1);
     }
 }
 
 s32 player_is_invulnerable(u8 *p) {
     s32 st;
-    if (((u8 *)D_800AF148)[0x2A3] != 0) {
+    if (((u8 *)gPlayer)[0x2A3] != 0) {
         return 1;
     }
     st = *(s32 *)(p + 0x2F0);

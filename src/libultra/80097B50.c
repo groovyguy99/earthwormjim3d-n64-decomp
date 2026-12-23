@@ -24,9 +24,9 @@ typedef struct ThThread {
 } ThThread;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
-extern ThThread *D_800AF88C;
+extern ThThread *__osActiveQueue;
 extern void D_8009A830(void);
-extern void *D_800AF890;
+extern void *__osRunningThread;
 
 void osCreateThread(ThThread *t, s32 id, void (*entry)(void *), void *arg, void *sp, s32 p) {
     register u32 saveMask;
@@ -47,8 +47,8 @@ void osCreateThread(ThThread *t, s32 id, void (*entry)(void *), void *arg, void 
     t->state = 1;
     t->flags = 0;
     saveMask = __osDisableInt();
-    t->tlnext = D_800AF88C;
-    D_800AF88C = t;
+    t->tlnext = __osActiveQueue;
+    __osActiveQueue = t;
     __osRestoreInt(saveMask);
 }
 
@@ -57,7 +57,7 @@ s32 osGetThreadPri(void *arg0) {
 
     var_a0 = arg0;
     if (var_a0 == NULL) {
-        var_a0 = D_800AF890;
+        var_a0 = __osRunningThread;
     }
     return M2C_FIELD(var_a0, s32 *, 4);
 }

@@ -29,9 +29,9 @@ M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern *
 M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 extern s32 D_800A67F4;
-extern void *D_800AF148;
-extern u8 *D_800AF154;
-extern M2C_UNK D_800D3720;
+extern void *gPlayer;
+extern u8 *gCurLevel;
+extern M2C_UNK gSfxPlayer;
 extern u8 D_800E9750;
 
 #define TD ((void (*)(s32, f32, f32, s16, s32, char *))text_draw)
@@ -65,13 +65,13 @@ s16 y;
             TMR->x1E = s;
             switch (s) {
                 case 0:
-                    sfx_play(&D_800D3720, 0x5F, 0x7F, 0x64, 0, 1);
+                    sfx_play(&gSfxPlayer, 0x5F, 0x7F, 0x64, 0, 1);
                     break;
                 case 1:
-                    sfx_play(&D_800D3720, 0x60, 0x7F, 0x64, 0, 1);
+                    sfx_play(&gSfxPlayer, 0x60, 0x7F, 0x64, 0, 1);
                     break;
                 case 2:
-                    sfx_play(&D_800D3720, 0x61, 0x7F, 0x64, 0, 1);
+                    sfx_play(&gSfxPlayer, 0x61, 0x7F, 0x64, 0, 1);
                     break;
             }
         }
@@ -103,28 +103,28 @@ void timer_set_mode(u32 mode) {
         case 0:
             switch (D_800A67F4) {
                 case 1:
-                    sfx_play_obj(&D_800D3720, 0xCA, D_800AF148, 1);
+                    sfx_play_obj(&gSfxPlayer, 0xCA, gPlayer, 1);
                     break;
                 case 2:
-                    sfx_play_obj(&D_800D3720, 0xCB, D_800AF148, 1);
+                    sfx_play_obj(&gSfxPlayer, 0xCB, gPlayer, 1);
                     break;
             }
             break;
         case 1:
             switch (D_800A67F4) {
                 case 2:
-                    sfx_play_obj(&D_800D3720, 0xCB, D_800AF148, 1);
+                    sfx_play_obj(&gSfxPlayer, 0xCB, gPlayer, 1);
                 case 0:
-                    sfx_play(&D_800D3720, 0xCA, 0x7F, 0x64, D_800AF148, mode);
+                    sfx_play(&gSfxPlayer, 0xCA, 0x7F, 0x64, gPlayer, mode);
                     break;
             }
             break;
         case 2:
             switch (D_800A67F4) {
                 case 1:
-                    sfx_play_obj(&D_800D3720, 0xCA, D_800AF148, 1);
+                    sfx_play_obj(&gSfxPlayer, 0xCA, gPlayer, 1);
                 case 0:
-                    sfx_play(&D_800D3720, 0xCB, 0x7F, 0x64, D_800AF148, 1);
+                    sfx_play(&gSfxPlayer, 0xCB, 0x7F, 0x64, gPlayer, 1);
                     break;
             }
             break;
@@ -145,16 +145,16 @@ void timer_update(void) {
     }
     id = t->x8;
     if (id != -1) {
-        if ((*(u8 **)(D_800AF154 + 0x178))[id * 8] == 0) {
+        if ((*(u8 **)(gCurLevel + 0x178))[id * 8] == 0) {
             timer_stop();
             return;
         }
-    } else if (t->x1D != 0 && *(s32 *)((u8 *)D_800AF148 + 0x2F0) != 0x19) {
-        sfx_play(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
+    } else if (t->x1D != 0 && *(s32 *)((u8 *)gPlayer + 0x2F0) != 0x19) {
+        sfx_play(&gSfxPlayer, 0x95, 0x7F, 0x64, gPlayer, 1);
         timer_stop();
         return;
     }
-    *(f32 *)&TMR->x10 += *(f32 *)(D_800AF154 + 0x240);
+    *(f32 *)&TMR->x10 += *(f32 *)(gCurLevel + 0x240);
     if ((u16)TMR->x4 != 0) {
         if (*(f32 *)(D_800A67F0 + 0x18) < *(f32 *)&TMR->x10) {
             TMR->x4 = 0;
@@ -169,15 +169,15 @@ void timer_update(void) {
         return;
     }
     if (TMR->xC != -1) {
-        trigger_fire(D_800AF154 + 0x174, TMR->xC, 1, D_800AF154);
-        trigger_fire(D_800AF154 + 0x174, *(s16 *)(D_800A67F0 + 0xA), 0, D_800AF154);
+        trigger_fire(gCurLevel + 0x174, TMR->xC, 1, gCurLevel);
+        trigger_fire(gCurLevel + 0x174, *(s16 *)(D_800A67F0 + 0xA), 0, gCurLevel);
     }
     if (TMR->x1C != 0) {
-        sfx_play(&D_800D3720, 0x5E, 0x7F, 0x64, NULL, 1);
-        ((void (*)(void *, f32, f32, f32, s32))player_drown)(D_800AF148, 0.0f, 4.0f, 0.0f, 1);
+        sfx_play(&gSfxPlayer, 0x5E, 0x7F, 0x64, NULL, 1);
+        ((void (*)(void *, f32, f32, f32, s32))player_drown)(gPlayer, 0.0f, 4.0f, 0.0f, 1);
     }
     if (TMR->x1D != 0) {
-        sfx_play(&D_800D3720, 0x95, 0x7F, 0x64, D_800AF148, 1);
+        sfx_play(&gSfxPlayer, 0x95, 0x7F, 0x64, gPlayer, 1);
     }
     timer_stop();
 }

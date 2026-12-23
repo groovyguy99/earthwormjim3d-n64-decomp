@@ -45,6 +45,7 @@ all: $(TARGET).z64
 
 setup:
 	$(PYTHON) tools/make_baserom.py
+	rm -f asm/*.s asm/libultra/*.s  # splat keeps existing hasm files, so old symbol names would stay
 	$(PYTHON) -m splat split $(BASENAME).yaml
 	bash tools/fix_gp64.sh
 

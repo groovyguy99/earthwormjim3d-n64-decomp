@@ -5,30 +5,30 @@ M2C_UNK osCreateMesgQueue(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK *, M2C_UNK);        /* extern */
 M2C_UNK osSendMesg(M2C_UNK *, M2C_UNK, M2C_UNK);          /* extern */
 extern s32 D_800AF870;
-extern M2C_UNK D_800CCC00;
-extern M2C_UNK D_800FE740;
+extern M2C_UNK siAccessBuf;
+extern M2C_UNK __osSiAccessQueue;
 
 void __osSiCreateAccessQueue(void) {
     D_800AF870 = 1;
-    osCreateMesgQueue(&D_800FE740, &D_800CCC00, 1);
-    osSendMesg(&D_800FE740, 0, 0);
+    osCreateMesgQueue(&__osSiAccessQueue, &siAccessBuf, 1);
+    osSendMesg(&__osSiAccessQueue, 0, 0);
 }
 
 static __inline__ void __osSiCreateAccessQueue_inl(void) {
     D_800AF870 = 1;
-    osCreateMesgQueue((void *)&D_800FE740, (void *)&D_800CCC00, 1);
-    osSendMesg((void *)&D_800FE740, 0, 0);
+    osCreateMesgQueue((void *)&__osSiAccessQueue, (void *)&siAccessBuf, 1);
+    osSendMesg((void *)&__osSiAccessQueue, 0, 0);
 }
 void __osSiGetAccess(void) {
     M2C_UNK dummyMesg;
     if (!D_800AF870) {
         __osSiCreateAccessQueue_inl();
     }
-    osRecvMesg((void *)&D_800FE740, (void *)&dummyMesg, 1);
+    osRecvMesg((void *)&__osSiAccessQueue, (void *)&dummyMesg, 1);
 }
 
 void __osSiRelAccess(void) {
-    osSendMesg(&D_800FE740, 0, 0);
+    osSendMesg(&__osSiAccessQueue, 0, 0);
 }
 
 // clang-format off

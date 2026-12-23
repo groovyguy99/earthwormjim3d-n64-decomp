@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 
 extern u32 __osProbeTLB(void *);
-extern u8 D_800E016C;
+extern u8 __osMaxControllers;
 extern u8 __osContLastCmd;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
@@ -11,9 +11,9 @@ void __osSiRelAccess(void);
 s32 osContSetCh(u8 ch) {
     __osSiGetAccess();
     if (ch > 4) {
-        D_800E016C = 4;
+        __osMaxControllers = 4;
     } else {
-        D_800E016C = ch;
+        __osMaxControllers = ch;
     }
     __osContLastCmd = 0xFE;
     __osSiRelAccess();

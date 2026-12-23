@@ -34,7 +34,7 @@ extern M2C_UNK D_800CCBB0;
 extern M2C_UNK D_800CCBC8;
 extern M2C_UNK D_800CCBD0;
 extern M2C_UNK D_800CCBE8;
-extern M2C_UNK D_800E0328;
+extern M2C_UNK __osPiAccessQueue;
 extern s32 D_A430000C;
 extern M2C_UNK __osEPiRawStartDma;
 extern M2C_UNK __osPiRawStartDma;
@@ -73,7 +73,7 @@ void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
     ocp_devmgr.thread = &D_800CB430;
     ocp_devmgr.cmdQueue = cmdQ;
     ocp_devmgr.evtQueue = &D_800CCBD0;
-    ocp_devmgr.acsQueue = &D_800E0328;
+    ocp_devmgr.acsQueue = &__osPiAccessQueue;
     ocp_devmgr.dma = &__osPiRawStartDma;
     ocp_devmgr.edma = &__osEPiRawStartDma;
     osCreateThread(&D_800CB430, 0, __osDevMgrMain, (s32 *)&ocp_devmgr, D_800CB5E0 + 0x1000, pri);

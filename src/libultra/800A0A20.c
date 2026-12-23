@@ -1,10 +1,10 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_800AF88C;
+extern s32 __osActiveQueue;
 
 s32 __osGetActiveQueue(void) {
-    return D_800AF88C;
+    return __osActiveQueue;
 }
 
 // clang-format off

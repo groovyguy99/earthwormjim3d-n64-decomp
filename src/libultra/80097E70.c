@@ -22,13 +22,13 @@ typedef struct ThThread {
 } ThThread;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
-extern ThThread *D_800AF888;
-extern ThThread *D_800AF890;
+extern ThThread *__osRunQueue;
+extern ThThread *__osRunningThread;
 extern void __osEnqueueAndYield(ThThread **);
 
 void osYieldThread(void) {
     register u32 saveMask = __osDisableInt();
-    D_800AF890->state = 2;
-    __osEnqueueAndYield(&D_800AF888);
+    __osRunningThread->state = 2;
+    __osEnqueueAndYield(&__osRunQueue);
     __osRestoreInt(saveMask);
 }

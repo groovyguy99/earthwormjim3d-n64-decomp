@@ -9,7 +9,7 @@ typedef struct OSPiHandleL {
     u8 domain;
     u32 baseAddress;
 } OSPiHandleL;
-extern OSPiHandleL *D_800AF520[];
+extern OSPiHandleL *__osCurrentHandle[];
 extern u32 osVirtualToPhysical(void *);
 #define IO_READ(a) (*(vu32 *)(a))
 #define IO_WRITE(a, v) (*(vu32 *)(a) = (v))
@@ -19,8 +19,8 @@ s32 __osEPiRawStartDma(OSPiHandleL *pihandle, s32 direction, u32 devAddr, void *
     while (stat = IO_READ(0xA4600010), stat & 3) {
     }
     domain = pihandle->domain;
-    if (D_800AF520[domain]->type != pihandle->type) {
-        OSPiHandleL *cHandle = D_800AF520[domain];
+    if (__osCurrentHandle[domain]->type != pihandle->type) {
+        OSPiHandleL *cHandle = __osCurrentHandle[domain];
         if (domain == 0) {
             if (cHandle->latency != pihandle->latency) {
                 IO_WRITE(0xA4600014, pihandle->latency);

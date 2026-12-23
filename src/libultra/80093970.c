@@ -16,7 +16,7 @@ typedef struct {
 } ALDelayR;
 extern const f64 D_800C3D58, D_800C3D60, D_800C3D68;
 s32 osVirtualToPhysical(void *);
-extern void *D_800AF810;
+extern void *alGlobals;
 
 Acmd *_saveBuffer();
 Acmd *_loadBuffer();
@@ -158,7 +158,7 @@ s32 alFxParamHdl(void *filter, s32 paramID, void *param) {
             f->delay[s].gain = (s16)val;
             break;
         case 5:
-            f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / *(s32 *)((u8 *)D_800AF810 + 0x44);
+            f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / *(s32 *)((u8 *)alGlobals + 0x44);
             break;
         case 6:
             f->delay[s].rsgain = (((f32)val) / 173123.404906676005) * (f->delay[s].output - f->delay[s].input);

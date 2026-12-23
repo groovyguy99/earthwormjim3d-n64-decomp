@@ -46,7 +46,7 @@ typedef struct {
 } AlSave;
 M2C_UNK alSynNew();    /* extern */
 M2C_UNK alSynDelete(); /* extern */
-extern s32 D_800AF810;
+extern s32 alGlobals;
 
 AlAcmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, AlAcmd *p) {
     AlAcmd *ptr;
@@ -89,16 +89,16 @@ s32 alSaveParam(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 void alInit(s32 arg0) {
-    if (D_800AF810 == 0) {
-        D_800AF810 = arg0;
+    if (alGlobals == 0) {
+        alGlobals = arg0;
         alSynNew();
     }
 }
 
 void alClose(void) {
-    if (D_800AF810 != 0) {
+    if (alGlobals != 0) {
         alSynDelete();
-        D_800AF810 = 0;
+        alGlobals = 0;
     }
 }
 

@@ -23,10 +23,10 @@ void levobj_calc_bounds(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static 
 void levobj_get_level_entry();
 void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
 extern M2C_UNK D_800A9F15;
-extern void *D_800AF148;
-extern void *D_800AF154;
+extern void *gPlayer;
+extern void *gCurLevel;
 extern s32 D_800D27B0;
-extern M2C_UNK D_800D3720;
+extern M2C_UNK gSfxPlayer;
 extern s32 D_800E0174;
 extern M2C_UNK D_800E9BD0;
 
@@ -84,7 +84,7 @@ typedef struct {
     u8 p24C[4];
     s32 frame;
 } LuL;
-#define LV ((LuL *)D_800AF154)
+#define LV ((LuL *)gCurLevel)
 #define OB (lv->list[i])
 #define LuF(b, off) (*(f32 *)((u8 *)(b) + (off)))
 #define FIRE(id, on) trigger_fire(LV->trg, id, on, LV)
@@ -96,11 +96,11 @@ typedef struct {
     }
 #define LU_SFX(id, ps)                                                                                                 \
     if (SFXT(id) == 1) {                                                                                               \
-        ((void (*)(void *, u16, s32, s32, void *, s32))sfx_play)(&D_800D3720, id, 0x7F, 0x64, OB, 3);                  \
+        ((void (*)(void *, u16, s32, s32, void *, s32))sfx_play)(&gSfxPlayer, id, 0x7F, 0x64, OB, 3);                  \
     } else {                                                                                                           \
         ps;                                                                                                            \
     }
-#define LU_SFX3(id, p) ((void (*)(void *, u16, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&D_800D3720, id, 0x7F, 0x64, &D_800E9BD0, p, OB, 3)
+#define LU_SFX3(id, p) ((void (*)(void *, u16, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&gSfxPlayer, id, 0x7F, 0x64, &D_800E9BD0, p, OB, 3)
 #define LU_LERP                                                                                                        \
     pos = k->pts[k->segs[k->cur].a].pos;                                                                               \
     pos2 = k->pts[k->segs[k->cur].b].pos;                                                                              \
@@ -513,7 +513,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
             t = e->b->m.m[3][2];
             enemy_death(e);
             if (e->b->st == 0) {
-                enemy_ai_dispatch(e->b, 0, D_800AF148, lv);
+                enemy_ai_dispatch(e->b, 0, gPlayer, lv);
                 obj_hit_flash(e, len, t, lv->p14, lv);
             } else if (e->on == 1) {
                 e->o->k->start += lv->dt;
@@ -944,14 +944,14 @@ void trigger_check_collide(TccA *a, TccO *o, s32 id) {
 }
 
 void trigger_fire_player(void) {
-    trigger_fire(D_800AF154 + 0x174, 0, 1, D_800AF154);
+    trigger_fire(gCurLevel + 0x174, 0, 1, gCurLevel);
 }
 
 s32 trigger_get_flag(s16 arg0) {
     if (arg0 < 0) {
         return 0;
     }
-    return *(u8 *)(arg0 * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1;
+    return *(u8 *)(arg0 * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1;
 }
 
 typedef struct LvObjI {
@@ -1009,7 +1009,7 @@ void levobj_init_all(LvLevelI *lvl) {
             i++;
         } while (i < lvl->count);
     }
-    levobj_update_all(lvl, D_800AF148);
+    levobj_update_all(lvl, gPlayer);
     for (i = 0; i < lvl->count; i++) {
         lvl->objs[i]->xCC |= 8;
     }

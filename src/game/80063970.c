@@ -108,9 +108,9 @@ extern f32 D_800A9D10;
 extern M2C_UNK D_800A9D14;
 extern s32 D_800A9E9C;
 extern M2C_UNK D_800A9EA0;
-extern void *D_800AF148;
-extern void *D_800AF154;
-extern f32 D_800AF164;
+extern void *gPlayer;
+extern void *gCurLevel;
+extern f32 gTimeScale;
 extern M2C_UNK D_800C2930;
 extern M2C_UNK D_800C2950;
 extern M2C_UNK D_800C2AA8;
@@ -150,19 +150,19 @@ extern f32 D_800C6388;
 extern M2C_UNK D_800C638C;
 extern f32 D_800C6390;
 extern f32 D_800C6394;
-extern s16 D_800D2794;
+extern s16 gLanguage;
 extern f32 D_800D279C;
-extern M2C_UNK D_800D3720;
-extern s32 D_800D40EC;
+extern M2C_UNK gSfxPlayer;
+extern s32 gButtonsPressed;
 extern f32 D_800D4188;
 extern u8 D_800DFB08;
 extern s8 D_800E017C;
 extern u8 D_800E0231;
 extern u8 D_800E0232;
-extern s16 D_800E03FC;
-extern s8 D_800E03FE;
+extern s16 gDeathTimer;
+extern s8 gDeathFlag;
 extern M2C_UNK D_800E7494;
-extern M2C_UNK D_800E8430;
+extern M2C_UNK gHudState;
 extern u16 D_800E9410;
 extern s8 D_800E951C;
 extern s32 D_800E9520;
@@ -174,8 +174,8 @@ extern s8 D_800E95F4;
 extern s16 D_800E96D8;
 extern s16 D_800E96E0;
 extern s8 D_800E96E2;
-extern f32 D_800E9764;
-extern s32 D_800E9774;
+extern f32 gWeaponDisplayScale;
+extern s32 gWeaponDisplayTimer;
 extern f32 D_800E9A98;
 extern M2C_UNK D_800E9BD0;
 extern f32 D_800E9C00;
@@ -304,13 +304,13 @@ void levobj_play_sfx(o) LvObjS *o;
                 pos[0] = o->x;
                 pos[1] = o->y;
                 pos[2] = o->z;
-                sfx_play_3d(&D_800D3720, o->snd->id, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
+                sfx_play_3d(&gSfxPlayer, o->snd->id, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
             }
             if (o->data->count == 1 && o->data->period == 0x1D && (o->flags & 1)) {
                 pos[0] = o->x;
                 pos[1] = o->y;
                 pos[2] = o->z;
-                sfx_play_3d(&D_800D3720, 0xCF, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
+                sfx_play_3d(&gSfxPlayer, 0xCF, 0x64, 0x64, &D_800E9BD0, pos, o, 3);
             }
         }
         o->data->count++;
@@ -479,9 +479,9 @@ void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             *(s16 *)(s + 0x5C) = (rand_byte() & 3) + 5;
         }
         if (*(u16 *)(pl + 0xC8) == 0 && !(u8)timer_is_active()) {
-            sfx_play_loop(&D_800D3720, 0x19, 0x32, 0x64, pl, 1);
+            sfx_play_loop(&gSfxPlayer, 0x19, 0x32, 0x64, pl, 1);
         } else {
-            sfx_play_obj(&D_800D3720, 0x19, pl, 1);
+            sfx_play_obj(&gSfxPlayer, 0x19, pl, 1);
         }
     }
     {
@@ -502,7 +502,7 @@ void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                                                                        buf2);
         if (pl[0x328] != 0) {
             if (dy > 4.0f) {
-                sfx_play_loop(&D_800D3720, 0x9E, 0x64, 0x64, pl, 1);
+                sfx_play_loop(&gSfxPlayer, 0x9E, 0x64, 0x64, pl, 1);
                 *(f32 *)(pl + 0x34) = *(f32 *)(o + 0xA4) / 8.0f - 4.0f;
                 player_set_state(0, pl);
                 *(s32 *)(pl + 0x2F0) = 0;
@@ -594,7 +594,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     s7 = *(u16 *)(dt + 0xC) & 0xFF;
     r2 = r2 * r2;
     if (s1 == 0x18) {
-        sfx_play_loop(&D_800D3720, 0x226, 0x64, 0x64, NULL, 3);
+        sfx_play_loop(&gSfxPlayer, 0x226, 0x64, 0x64, NULL, 3);
     }
     switch (s3) {
     case 0:
@@ -606,7 +606,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     case 3:
         L34O(0xC8, u16) &= 0xFFFE;
         flag = L34D(0x10, s16);
-        if (flag < 0 || *(u8 *)(*(s32 *)((u8 *)D_800AF154 + 0x178) + flag * 8) == 1) {
+        if (flag < 0 || *(u8 *)(*(s32 *)((u8 *)gCurLevel + 0x178) + flag * 8) == 1) {
             s3 = 1;
             L34O(0xC8, u16) |= 1;
         }
@@ -633,7 +633,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     }
                     ((void (*)(s32, s32, f32 *, f32, void *, s32))obj_spawn)(0x09250019, 1, v, sp, NULL, 0);
                     if (L34O(0x10, s32) != 0) {
-                        sfx_play_loop(&D_800D3720, 0x1F2, 0x7F, 0x64, o, 3);
+                        sfx_play_loop(&gSfxPlayer, 0x1F2, 0x7F, 0x64, o, 3);
                         fp = 1;
                         L34O(0xC8, u16) |= 0x100;
                     }
@@ -649,7 +649,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         break;
     case 1:
         flag = L34D(0x10, s16);
-        if (flag >= 0 && *(u8 *)(*(s32 *)((u8 *)D_800AF154 + 0x178) + flag * 8) == 0) {
+        if (flag >= 0 && *(u8 *)(*(s32 *)((u8 *)gCurLevel + 0x178) + flag * 8) == 0) {
             s3 = 4;
         }
         if (dist < r2) {
@@ -686,7 +686,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         }
         flag = L34D(0xE, s16);
         if (flag >= 0) {
-            trigger_fire((u8 *)D_800AF154 + 0x174, flag, 1, D_800AF154);
+            trigger_fire((u8 *)gCurLevel + 0x174, flag, 1, gCurLevel);
         }
         L34O(0xC8, u16) = (L34O(0xC8, u16) & 0xFFFE) | 0x20;
     } else {
@@ -713,7 +713,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     L34D(0xC, u16) = s7 | (s3 << 8);
     L34O(0xAC, s32) = *(s32 *)(lvl + 0x250);
     if (!fp) {
-        sfx_obj_stop(&D_800D3720, o);
+        sfx_obj_stop(&gSfxPlayer, o);
         L34O(0xC8, u16) &= 0xFEFF;
     }
 }
@@ -751,11 +751,11 @@ void levobj_41_level_exit(u8 *o, u8 init) {
             *(u16 *)(o + 0xC8) &= ~1;
         }
     } else {
-        gl = D_800AF154;
+        gl = gCurLevel;
         tbl = *(L41T **)(gl + 0x178);
         trig = tbl[a].on == 1;
         if ((tbl[b].on ^ 1) == 0) {
-            ((void (*)(void *, s16, s32))trigger_fire)((u8 *)D_800AF154 + 0x174, a, 0);
+            ((void (*)(void *, s16, s32))trigger_fire)((u8 *)gCurLevel + 0x174, a, 0);
             trig = 0;
         }
         if (!trig) {
@@ -865,7 +865,7 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
           tr = *((s16 *) ((*((u8 **) (o_ + 0x1C))) + 0xE));
           if (tr != (-1))
           {
-            trigger_fire(((u8 *) D_800AF154) + 0x174, tr, 1, D_800AF154);
+            trigger_fire(((u8 *) gCurLevel) + 0x174, tr, 1, gCurLevel);
           }
           *((u16 *) (o_ + 0xC8)) &= 0xFFF8;
         }
@@ -883,7 +883,7 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
       tr = *((s16 *) ((*((u8 **) (o_ + 0x1C))) + 0xE));
       if (tr != (-1))
       {
-        trigger_fire(((u8 *) D_800AF154) + 0x174, tr, 1, D_800AF154);
+        trigger_fire(((u8 *) gCurLevel) + 0x174, tr, 1, gCurLevel);
       }
       ((void (*)(u8 *, s32)) obj_spawn_reward)(o_, 0xA);
       p[0] = *((f32 *) (o_ + 0xA0));
@@ -1168,7 +1168,7 @@ void levobj_01_pickup(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 hit = (*(u8 **)(lvl + 0x178))[sw * 8] == 1;
             }
             if (hit) {
-                trigger_fire((u8 *)D_800AF154 + 0x174, sw, 0, D_800AF154);
+                trigger_fire((u8 *)gCurLevel + 0x174, sw, 0, gCurLevel);
                 o->fl &= 0xFFF8;
                 p[0].f = o->x;
                 p[1].f = o->y;
@@ -1181,7 +1181,7 @@ void levobj_01_pickup(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 o->d->st++;
             } else if (init) {
                 o->fl &= 0xFFF8;
-                ((void (*)(void *, void *))sfx_obj_stop)(&D_800D3720, o);
+                ((void (*)(void *, void *))sfx_obj_stop)(&gSfxPlayer, o);
                 p[0].f = o->x;
                 p[1].f = o->y;
                 p[2].f = o->z;
@@ -1281,13 +1281,13 @@ void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
                 case 2:
                 case 5:
-                    L05S3(&D_800D3720, 0x7E, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
+                    L05S3(&gSfxPlayer, 0x7E, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
                     return;
                 case 0:
                 case 1:
                 case 3:
                 case 4:
-                    L05S3(&D_800D3720, 0x197, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
+                    L05S3(&gSfxPlayer, 0x197, 0x64, 0x64, &D_800E9BD0, &pos, o, 3);
                     return;
                 }
             }
@@ -1307,7 +1307,7 @@ void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     case 1:
                     case 3:
                     case 4:
-                        ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&D_800D3720, 0x19B, o, 3);
+                        ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&gSfxPlayer, 0x19B, o, 3);
                         break;
                     }
                 }
@@ -1318,16 +1318,16 @@ void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             pos.z = *(f32 *)(o + 0xA8);
             switch (((L05T *)*(u8 **)(o + 0x1C))->type) {
             case 0:
-                L05S3(&D_800D3720, 0x199, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                L05S3(&gSfxPlayer, 0x199, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
                 break;
             case 2:
             case 5:
-                L05S3(&D_800D3720, 0x7F, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                L05S3(&gSfxPlayer, 0x7F, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
                 break;
             case 1:
             case 3:
             case 4:
-                L05S3(&D_800D3720, 0x19D, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
+                L05S3(&gSfxPlayer, 0x19D, 0x3C, 0x64, &D_800E9BD0, &pos, o, 3);
                 break;
             }
         }
@@ -1438,17 +1438,17 @@ inline void levobj_check_weapon(s32 arg0) {
     s32 temp_v1;
     s32 *new_var;
     s32 temp_v1_2;
-    temp_v1 = *((s32 *)(((s8 *)D_800AF148) + 0x27C));
+    temp_v1 = *((s32 *)(((s8 *)gPlayer) + 0x27C));
     if ((temp_v1 != 0) && (temp_v1 != (arg0 & 0xFFFF))) {
-        new_var = (s32 *)(((s8 *)(D_800AF148 + (temp_v1 * 0x18))) + 0x104);
+        new_var = (s32 *)(((s8 *)(gPlayer + (temp_v1 * 0x18))) + 0x104);
         *new_var = 0;
     }
-    *((s32 *)(((s8 *)D_800AF148) + 0x280)) = (s32)(*((s32 *)(((s8 *)D_800AF148) + 0x27C)));
+    *((s32 *)(((s8 *)gPlayer) + 0x280)) = (s32)(*((s32 *)(((s8 *)gPlayer) + 0x27C)));
     temp_v1_2 = arg0 & 0xFFFF;
-    *((s32 *)(((s8 *)D_800AF148) + 0x27C)) = temp_v1_2;
-    if ((*((s32 *)(((s8 *)D_800AF148) + 0x280))) != temp_v1_2) {
-        D_800E9774 = 0;
-        D_800E9764 = 1.0f;
+    *((s32 *)(((s8 *)gPlayer) + 0x27C)) = temp_v1_2;
+    if ((*((s32 *)(((s8 *)gPlayer) + 0x280))) != temp_v1_2) {
+        gWeaponDisplayTimer = 0;
+        gWeaponDisplayScale = 1.0f;
     }
 }
 
@@ -1457,19 +1457,19 @@ inline void levobj_check_weapon(s32 arg0) {
       p_ = L0PL; w_ = *(s32 *)(p_ + 0x27C); \
       if (w_ != 0) {  if (w_ != (N)) { q_ = w_ * 2; q_ = q_ + w_; q_ = q_ * 8; q_ = (s32)p_ + q_; *(s32 *)(q_ + 0x104) = 0; } } } \
     { register u8 *p_ asm("$2"); register s32 w_ asm("$3"); register s32 r_ asm("$4"); \
-      p_ = ((struct { u8 *p; } *)&D_800AF148)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_;  r_ = *(volatile s32 *)(p_ + 0x280); w_ = (N);  *(s32 *)(p_ + 0x27C) = w_; \
-      if (r_ != w_) { D_800E9774 = 0; D_800E9764 = 1.0f; } } }
+      p_ = ((struct { u8 *p; } *)&gPlayer)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_;  r_ = *(volatile s32 *)(p_ + 0x280); w_ = (N);  *(s32 *)(p_ + 0x27C) = w_; \
+      if (r_ != w_) { gWeaponDisplayTimer = 0; gWeaponDisplayScale = 1.0f; } } }
 #define WCHK0(N) { \
     { register u8 *p_ asm("$4"); register s32 w_ asm("$3"); register s32 q_ asm("$2"); \
       p_ = L0PL; w_ = *(s32 *)(p_ + 0x27C); \
       if (w_ != 0) {  if (w_ != (N)) { q_ = w_ * 2; q_ = q_ + w_; q_ = q_ * 8; q_ = (s32)p_ + q_; *(s32 *)(q_ + 0x104) = 0; } } } \
     { register u8 *p_ asm("$2"); register s32 w_ asm("$3"); register s32 r_ asm("$4"); \
-      p_ = ((struct { u8 *p; } *)&D_800AF148)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_; w_ = *(volatile s32 *)(p_ + 0x280); *(s32 *)(p_ + 0x27C) = 0; \
-      if (w_ != 0) { D_800E9774 = 0; D_800E9764 = 1.0f; } } }
+      p_ = ((struct { u8 *p; } *)&gPlayer)->p; w_ = *(s32 *)(p_ + 0x27C); *(s32 *)(p_ + 0x280) = w_; w_ = *(volatile s32 *)(p_ + 0x280); *(s32 *)(p_ + 0x27C) = 0; \
+      if (w_ != 0) { gWeaponDisplayTimer = 0; gWeaponDisplayScale = 1.0f; } } }
 #define L0D (*(u8 **)(o + 0x1C))
 #define L0T (*(u16 *)(L0D + 2))
-#define L0PL ((u8 *)D_800AF148)
-#define L0G ((u8 *)D_800AF154)
+#define L0PL ((u8 *)gPlayer)
+#define L0G ((u8 *)gCurLevel)
 #define L0SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
 void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     LssF p[3];
@@ -1494,9 +1494,9 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         D_800E017C = 1;
         if (t != 0x19) {
             if ((t == 0x1A) | (t == 0x21)) {
-                sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, o, 3);
+                sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
             } else {
-                sfx_play(&D_800D3720, 0xC9, 0x7F, 0xA5, o, 3);
+                sfx_play(&gSfxPlayer, 0xC9, 0x7F, 0xA5, o, 3);
             }
             p[0].f = *(f32 *)(o + 0xA0) / 8.0f;
             p[1].f = *(f32 *)(o + 0xA4) / 8.0f;
@@ -1506,37 +1506,37 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) & 0xFFF8) | 0x20;
         switch (L0T) {
             case 0x1D:
-                player_die(D_800AF148, 1);
-                sfx_play_at(&D_800D3720, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                player_die(gPlayer, 1);
+                sfx_play_at(&gSfxPlayer, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                 hud_show_message(3, 1, 0);
                 hud_show_message(4, 1, 0);
                 break;
             case 2:
-                player_collect_item(D_800AF148, 1);
+                player_collect_item(gPlayer, 1);
                 break;
             case 0:
-                player_collect_item(D_800AF148, *(s16 *)(L0D + 4));
+                player_collect_item(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 0x22:
-                player_respawn(D_800AF148, *(u16 *)(L0D + 4));
+                player_respawn(gPlayer, *(u16 *)(L0D + 4));
                 break;
             case 0x1E:
                 if (D_800A9D00 == 4) {
-                    sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
                     D_800A9D00 = 0;
                 } else {
-                    sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, o, 3);
+                    sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
                 }
                 { register u8 *g_ asm("$2"); register s32 c_ asm("$3"); register s32 k_ asm("$4"); g_ = L0G; asm(""::"r"(g_)); c_ = D_800A9D00; k_ = *(s32 *)(g_ + 0x260); c_ = c_ + 1; D_800A9D00 = c_; k_ = k_ + 1; *(s32 *)(g_ + 0x260) = k_; }
                 break;
             case 0x1A: {
                 u8 *g;
-                player_collect_item(D_800AF148, 1);
+                player_collect_item(gPlayer, 1);
                 if (D_800A9D00 == 4) {
-                    sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
+                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
                     D_800A9D00 = 0;
                 } else {
-                    sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, o, 3);
+                    sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
                 }
                 g = L0G;
                 *(s32 *)(g + 0x260) += 1;
@@ -1544,19 +1544,19 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     rumble_stop(2, *(u16 *)(lvl + 0x168), *(s32 *)(L0G + 0x260));
                     if (lvl[0x620] == 0) {
                         if (*(s32 *)(L0G + 0x260) != 1) {
-                            checkpoint_set(&D_800E8430, ((s8 **)&D_800A6238)[D_800D2794], 0x28, 0xA0, 0x64);
+                            checkpoint_set(&gHudState, ((s8 **)&D_800A6238)[gLanguage], 0x28, 0xA0, 0x64);
                         }
                         lvl[0x620] = 1;
                     }
                     if ((u8)rumble_play_short()) {
                         buf[0] = 0;
-                        strcat(buf, ((s8 **)&D_800A63B8)[D_800D2794]);
+                        strcat(buf, ((s8 **)&D_800A63B8)[gLanguage]);
                         strcat(buf, rumble_play());
-                        checkpoint_set(&D_800E8430, buf, 0x3C, 0x140, 0x96);
+                        checkpoint_set(&gHudState, buf, 0x3C, 0x140, 0x96);
                     }
                 }
                 if (*(s32 *)(L0G + 0x260) == 0x64) {
-                    checkpoint_set(&D_800E8430, ((s8 **)&D_800A64A8)[D_800D2794], 0x3C, 0x140, 0x96);
+                    checkpoint_set(&gHudState, ((s8 **)&D_800A64A8)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 D_800A9D00++;
                 hud_show_message(0, 1, 0);
@@ -1572,83 +1572,83 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 4:
                 WCHK0(0);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 if (!(rand_byte() & 5)) {
-                    sfx_play_at(&D_800D3720, 0x1E0, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&gSfxPlayer, 0x1E0, 0x64, 0x64, &D_800E9BD0, 0, 3);
                 } else {
-                    sfx_play_at(&D_800D3720, 0x1DF, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                    sfx_play_at(&gSfxPlayer, 0x1DF, 0x64, 0x64, &D_800E9BD0, 0, 3);
                 }
                 break;
             case 5:
                 WCHK(1);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 1:
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 6:
                 WCHK(2);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
-                sfx_play_at(&D_800D3720, 0x208, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                sfx_play_at(&gSfxPlayer, 0x208, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                 break;
             case 7:
                 WCHK(3);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 8:
                 WCHK(5);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 9:
                 WCHK(6);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
-                sfx_play_at(&D_800D3720, 0x174, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                sfx_play_at(&gSfxPlayer, 0x174, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                 break;
             case 10:
-                sfx_play_at(&D_800D3720, 0x135, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x135, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                 WCHK(7);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 11:
                 WCHK(8);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 12:
                 WCHK(9);
-                sfx_play_at(&D_800D3720, 0x266, 0x7F, 0x64, &D_800E9BD0, 0, 3);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                sfx_play_at(&gSfxPlayer, 0x266, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 13:
                 WCHK(10);
-                player_set_weapon(D_800AF148, 6);
-                sfx_play_at(&D_800D3720, 0x22C, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                player_set_weapon(gPlayer, 6);
+                sfx_play_at(&gSfxPlayer, 0x22C, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                 break;
             case 14:
                 WCHK(11);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
-                sfx_play_at(&D_800D3720, 0x152, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                sfx_play_at(&gSfxPlayer, 0x152, 0x64, 0x64, &D_800E9BD0, 0, 3);
                 break;
             case 15:
-                sfx_play_at(&D_800D3720, 0x104, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x104, 0x64, 0x64, &D_800E9BD0, 0, 3);
                 WCHK(12);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 0x12:
                 WCHK(4);
-                player_set_weapon(D_800AF148, *(s16 *)(L0D + 4));
+                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 0x1C:
                 D_800E9410 = *(s16 *)(L0D + 4);
                 break;
             case 0x20: {
                 u8 *n;
-                sfx_play_at(&D_800D3720, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
+                sfx_play_at(&gSfxPlayer, 0x17B, 0x64, 0x64, &D_800E9BD0, 0, 3);
                 { register f32 a_ asm("$f0"); register f32 b_ asm("$f2"); register f32 c_ asm("$f4"); register f32 d_ asm("$f6");
                 a_ = D_800E9C00 / 8.0f; b_ = D_800E9C08 / 8.0f; c_ = D_800E9C10 * 6.0f; d_ = D_800E9C30 * 6.0f;
                 a_ = -a_; a_ = a_ + c_; b_ = -b_; b_ = b_ + d_; q[0] = a_; q[1] = *(f32 *)(pl + 0x34); q[2] = b_; }
                 n = L0SPAWN(0x0B6104FC, (*(u16 *)(L0D + 4) * 0x14) & 0xFFFC, q, 1.5f, 0, 0);
                 *(s16 *)(n + 0x5C) = 0;
-                sfx_play_3d(&D_800D3720, 0xBC, 0x7F, 0x64, &D_800E9BD0, q, n, 4);
+                sfx_play_3d(&gSfxPlayer, 0xBC, 0x7F, 0x64, &D_800E9BD0, q, n, 4);
                 break;
             }
         }
@@ -1877,9 +1877,9 @@ void levobj_07_bounce_pad(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
             }
             if (__builtin_fabs(F(O10, 0x8C)) > 0.60000002384185791) {
                 if (O10[0xD3]) {
-                    player_bounce_obj(D_800AF148, -F(O10, 0x8C), 0.0f);
+                    player_bounce_obj(gPlayer, -F(O10, 0x8C), 0.0f);
                 } else {
-                    player_bounce_obj(D_800AF148, 0.0f, F(O10, 0x8C));
+                    player_bounce_obj(gPlayer, 0.0f, F(O10, 0x8C));
                 }
             }
         }
@@ -2188,9 +2188,9 @@ void levobj_21_sound_zone(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     if (d->flag >= 0) {
         if (*(u8 *)(d->flag * 8 + *(u8 **)(lvl + 0x178)) == 1) {
             D_800E9CF0 = d->period;
-            sfx_play_loop(&D_800D3720, 0x10E, 0x7F, 0x64, o, 3);
+            sfx_play_loop(&gSfxPlayer, 0x10E, 0x7F, 0x64, o, 3);
         } else {
-            sfx_play_obj(&D_800D3720, 0x10E, o, 3);
+            sfx_play_obj(&gSfxPlayer, 0x10E, o, 3);
         }
     }
 }
@@ -2367,7 +2367,7 @@ void levobj_31_sky_object(u8 *o, u8 init, s32 a2, u8 *pl, void *lvl) {
     }
     if (!(*(u16 *)(o + 0xC8) & 1)) {
         if (*(s16 *)(*(u8 **)(o + 0x1C) + 0xE) != -1) {
-            trigger_fire((u8 *)D_800AF154 + 0x174, *(s16 *)(*(u8 **)(o + 0x1C) + 0xE), 0, D_800AF154);
+            trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(*(u8 **)(o + 0x1C) + 0xE), 0, gCurLevel);
         }
         return;
     }
@@ -2419,7 +2419,7 @@ typedef struct {
 typedef struct {
     f32 m[16];
 } L37M;
-#define L37P ((u8 *)D_800AF148)
+#define L37P ((u8 *)gPlayer)
 #define L37_DIV8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -2447,7 +2447,7 @@ void levobj_37_camera_follow(u8 *o, u8 init, s32 a2, u8 *pl) {
         *(u16 *)(t + 8) = 0;
         return;
     }
-    if (*(u8 *)(*(u8 **)((u8 *)D_800AF154 + 0x178) + *(s16 *)(t + 0xE) * 8) != 1) {
+    if (*(u8 *)(*(u8 **)((u8 *)gCurLevel + 0x178) + *(s16 *)(t + 0xE) * 8) != 1) {
         *(u16 *)(t + 8) = 0;
         return;
     }
@@ -2555,7 +2555,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
     }
     L35O(0xC8, u16) &= 0xFFF8;
     idx = L35D(0xE, s16);
-    if (idx < 0 || *(u8 *)(idx * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) != 1) {
+    if (idx < 0 || *(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) != 1) {
         L35D(0xA, u16) = 0;
         if (L35D(8, u16) == 0 || (L35D(6, u16) & 1)) {
             return;
@@ -2583,9 +2583,9 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         *p += 0.05f;
     }
     D_800E9D3C = 2;
-    if (L35D(4, u16) != 0 && *(s32 *)((u8 *)D_800AF148 + 0x290) == 0) {
-        player_pose_update(0.0f, D_800AF148);
-        *(s32 *)((u8 *)D_800AF148 + 0x290) = 2;
+    if (L35D(4, u16) != 0 && *(s32 *)((u8 *)gPlayer + 0x290) == 0) {
+        player_pose_update(0.0f, gPlayer);
+        *(s32 *)((u8 *)gPlayer + 0x290) = 2;
     }
     p = &D_800E9C00;
     *p += (-L35O(0xA0, f32) - *p) * D_800E9CAC;
@@ -2669,7 +2669,7 @@ void levobj_36_camera_set(void *arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16)(M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
         idx = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
-        if ((idx >= 0) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1)) {
+        if ((idx >= 0) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1)) {
             D_800E9D3C = 2;
             D_800E9D40 = M2C_FIELD(arg0, f32 *, 0xA0);
             D_800E9D44 = M2C_FIELD(arg0, f32 *, 0xA4);
@@ -3022,7 +3022,7 @@ typedef struct {
     s16 t2;
 } L3dD;
 #define L3D (*(L3dD **)(o + 0x1C))
-#define L3D_F(i) ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(i) * 8])
+#define L3D_F(i) ((*(u8 **)((u8 *)gCurLevel + 0x178))[(i) * 8])
 void levobj_3D_npc_talk(u8 *o, s32 init, s32 a2, u8 *pl) {
     f32 v[3];
     f32 d;
@@ -3134,7 +3134,7 @@ void levobj_3F_sign(u8 *o, u8 flag) {
             L3F_XA |= 0x100;
         }
     }
-    if ((*(u8 **)((u8 *)D_800AF154 + 0x178))[*(s32 *)((u8 *)D_800AF154 + 0x310) * 8] == 1) {
+    if ((*(u8 **)((u8 *)gCurLevel + 0x178))[*(s32 *)((u8 *)gCurLevel + 0x310) * 8] == 1) {
         L3F_SET(0x400)
         return;
     }
@@ -3305,7 +3305,7 @@ void levobj_43_timer_trigger(void *arg0) {
 
     p = *(u8 **)((u8 *)arg0 + 0x1C);
     idx = *(s16 *)(p + 0xE);
-    if ((idx != -1) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1)) {
+    if ((idx != -1) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1)) {
         timer_start(*(u16 *)(p + 2) + (*(u16 *)(p + 4) * 0x14), idx, *(s16 *)(p + 0x10));
     }
 }
@@ -3357,13 +3357,13 @@ void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
             switch (L44D(2, u16)) {
             case 2:
             case 5:
-                sfx_play_3d(&D_800D3720, 0x7E, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
+                sfx_play_3d(&gSfxPlayer, 0x7E, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
                 break;
             case 0:
             case 1:
             case 3:
             case 4:
-                sfx_play_3d(&D_800D3720, 0x197, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
+                sfx_play_3d(&gSfxPlayer, 0x197, 0x64, 0x64, &D_800E9BD0, p, o_, 3);
                 break;
             }
         }
@@ -3374,18 +3374,18 @@ void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
             L44D(8, u16) = 1;
             switch (L44D(2, u16)) {
             case 0:
-                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 1:
-                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 2:
                 break;
             case 3:
-                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 4:
-                sfx_play_obj(&D_800D3720, 0x19B, o_, 3);
+                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 5:
                 break;
@@ -3397,16 +3397,16 @@ void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
         p[2] = *(f32 *)(o_ + 0xA8);
         switch (L44D(2, u16)) {
         case 0:
-            sfx_play_3d(&D_800D3720, 0x199, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            sfx_play_3d(&gSfxPlayer, 0x199, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
             break;
         case 2:
         case 5:
-            sfx_play_3d(&D_800D3720, 0x7F, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            sfx_play_3d(&gSfxPlayer, 0x7F, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
             break;
         case 1:
         case 3:
         case 4:
-            sfx_play_3d(&D_800D3720, 0x19D, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
+            sfx_play_3d(&gSfxPlayer, 0x19D, 0x3C, 0x64, &D_800E9BD0, p, o_, 3);
             break;
         }
     }
@@ -3490,13 +3490,13 @@ void levobj_45_door(u8 *o, u8 force, s32 a2) {
             return;
         }
         if (force) {
-            (*(u8 **)((u8 *)D_800AF154 + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] = 1;
+            (*(u8 **)((u8 *)gCurLevel + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] = 1;
         }
         switch ((*(L45D **)(o + 0x1C))->state) {
             case 0:
-                if ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 1) {
+                if ((*(u8 **)((u8 *)gCurLevel + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 1) {
                     (*(L45D **)(o + 0x1C))->state = 1;
-                    sfx_play(&D_800D3720, 0xD0, 0x7F, 0x64, NULL, 3);
+                    sfx_play(&gSfxPlayer, 0xD0, 0x7F, 0x64, NULL, 3);
                 }
                 (*(L45D **)(o + 0x1C))->anim = 0;
                 break;
@@ -3509,7 +3509,7 @@ void levobj_45_door(u8 *o, u8 force, s32 a2) {
                 (*(L45D **)(o + 0x1C))->anim = 1;
                 break;
             case 3:
-                if ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 0) {
+                if ((*(u8 **)((u8 *)gCurLevel + 0x178))[(*(L45D **)(o + 0x1C))->flag * 8] == 0) {
                     (*(L45D **)(o + 0x1C))->state = 4;
                 }
                 (*(L45D **)(o + 0x1C))->anim = 2;
@@ -3541,13 +3541,13 @@ void levobj_48_lever(void *arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if (temp_a1 >= 0) {
-            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
+            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1) {
                 var_a2 = 0x10;
                 var_a3 = 0x21;
             }
         }
         temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
-        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
+        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1)) {
             var_a2 = 0x22;
             var_a3 = 0x33;
         }
@@ -3582,13 +3582,13 @@ void levobj_49_button(void *arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if (temp_a1 >= 0) {
-            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1) {
+            if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1) {
                 var_a2 = 0;
                 var_a3 = 0x11;
             }
         }
         temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0x10);
-        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
+        if ((temp_a1_2 >= 0) && (*(u8 *)((temp_a1_2 * 8) + M2C_FIELD(gCurLevel, s32 *, 0x178)) == 1)) {
             var_a2 = 0x12;
             var_a3 = 0x1C;
         }
@@ -3662,14 +3662,14 @@ void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl) {
         pos.x = *(f32 *)(o + 0xA0) / 8.0f;
         pos.y = *(f32 *)(o + 0xA4) / 8.0f;
         pos.z = *(f32 *)(o + 0xA8) / 8.0f;
-        vel.x = (pos.x - l4a_pos[id].x) * D_800AF164;
-        vel.y = (pos.y - l4a_pos[id].y) * D_800AF164;
-        vel.z = (pos.z - l4a_pos[id].z) * D_800AF164;
+        vel.x = (pos.x - l4a_pos[id].x) * gTimeScale;
+        vel.y = (pos.y - l4a_pos[id].y) * gTimeScale;
+        vel.z = (pos.z - l4a_pos[id].z) * gTimeScale;
         if (__builtin_fabs(vel.x) > 0.05f || __builtin_fabs(vel.z) > 0.05f) {
             *(u16 *)(o + 0xC8) |= 0x100;
         } else {
             *(u16 *)(o + 0xC8) &= ~0x100;
-            sfx_play_obj(&D_800D3720, 0x84, o, 3);
+            sfx_play_obj(&gSfxPlayer, 0x84, o, 3);
         }
         l4a_dlt[id].x = vel.x - l4a_vel[id].x;
         l4a_dlt[id].y = vel.y - l4a_vel[id].y;
@@ -3681,9 +3681,9 @@ void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl) {
             p.x = *(f32 *)(o + 0xA0);
             p.y = *(f32 *)(o + 0xA4);
             p.z = *(f32 *)(o + 0xA8);
-            sfx_play_3d(&D_800D3720, 0x84, 100, 100, &D_800E9BD0, (f32 *)&p, o, 3);
+            sfx_play_3d(&gSfxPlayer, 0x84, 100, 100, &D_800E9BD0, (f32 *)&p, o, 3);
         } else {
-            sfx_play_obj(&D_800D3720, 0x84, o, 3);
+            sfx_play_obj(&gSfxPlayer, 0x84, o, 3);
         }
     }
     if (moving) {
@@ -3730,7 +3730,7 @@ typedef struct {
     s16 t2;
 } L4bD;
 #define L4B_D (*(L4bD **)(o + 0x1C))
-#define L4B_F(i) ((*(u8 **)((u8 *)D_800AF154 + 0x178))[(i) * 8])
+#define L4B_F(i) ((*(u8 **)((u8 *)gCurLevel + 0x178))[(i) * 8])
 void levobj_4B_npc_question(u8 *o, s32 init, s32 a2, u8 *pl) {
     f32 v[3];
     u16 tbl[18] = {0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3};
@@ -3798,7 +3798,7 @@ void levobj_4C_swaying(u8 *o, u8 init, s32 a2, u8 *pl) {
         }
     }
     if (!init || *(s32 *)(pl + 0x2F0) == 0x10 ||
-        ((trig = L4C_D->trig) >= 0 && (*(u8 **)((u8 *)D_800AF154 + 0x178))[trig * 8] == 0)) {
+        ((trig = L4C_D->trig) >= 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[trig * 8] == 0)) {
         if (L4C_D->cnt != 0) {
             L4C_D->cnt--;
         } else {
@@ -3911,13 +3911,13 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
     fired = 0;
     if (*(u16 *)(MPD + 6) != 0) {
         id = *(s16 *)(MPD + 0x10);
-        if (id >= 0 && *(u8 *)(id * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1) {
+        if (id >= 0 && *(u8 *)(id * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1) {
             fired = 1;
-            trigger_fire((u8 *)D_800AF154 + 0x174, *(s16 *)(MPD + 0xE), 1, D_800AF154);
+            trigger_fire((u8 *)gCurLevel + 0x174, *(s16 *)(MPD + 0xE), 1, gCurLevel);
         }
     }
     id = *(s16 *)(MPD + 0xE);
-    if (id < 0 || *(u8 *)(id * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) != 1) {
+    if (id < 0 || *(u8 *)(id * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) != 1) {
         *(u16 *)(MPD + 0xA) = 0;
         if (*(u16 *)(MPD + 8) == 0) {
             return;
@@ -3925,8 +3925,8 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
         (*(u16 *)(MPD + 8))--;
         D_800E9CAC = 1.0f - (f32) * (u16 *)(MPD + 8) * 0.1f * (f32) * (u16 *)(MPD + 8) * 0.1f;
     } else {
-        if (D_800D40EC & 3) {
-            sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+        if (gButtonsPressed & 3) {
+            sfx_play_loop(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
         }
         D_800E9D4E = 0;
         *(u16 *)(MPD + 8) = 1;
@@ -4140,7 +4140,7 @@ void levobj_51_clouds(LvObjC *o, u8 init) {
 
 void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
-        player_collect_item(D_800AF148, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+        player_collect_item(gPlayer, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
 }
 
@@ -4163,7 +4163,7 @@ void levobj_53_debris_emitter(u8 *o, u8 arg1) {
         return;
     }
     idx = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
-    if (idx >= 0 && (*(u8 **)((u8 *)D_800AF154 + 0x178))[idx * 8] != 1) {
+    if (idx >= 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[idx * 8] != 1) {
         return;
     }
     r = rand_signed_float() + 2.0f;
@@ -4229,12 +4229,12 @@ void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             o->d->cnt--;
             q = *(L54V *)p;
             if (!(o->d->cnt & 3)) {
-                sfx_play_3d(&D_800D3720, 0x11C, 0x46, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
+                sfx_play_3d(&gSfxPlayer, 0x11C, 0x46, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
             }
         }
         if (o->d->cnt == 0) {
             q = *(L54V *)p;
-            sfx_play_3d(&D_800D3720, 0x111, 0x64, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
+            sfx_play_3d(&gSfxPlayer, 0x111, 0x64, 0x64, &D_800E9BD0, (f32 *)&q, o, 3);
             LSS_DIV8(p[0]);
             LSS_DIV8(p[1]);
             LSS_DIV8(p[2]);
@@ -4251,7 +4251,7 @@ void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 }
             }
             if (o->d->trig >= 0) {
-                trigger_fire((u8 *)D_800AF154 + 0x174, o->d->trig, 1, D_800AF154);
+                trigger_fire((u8 *)gCurLevel + 0x174, o->d->trig, 1, gCurLevel);
             }
             o->fl = (o->fl & 0xFFF8) | 0x20;
         }
@@ -4279,7 +4279,7 @@ void levobj_55_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
     if (evt == 0) {
         id = *(s16 *)(*(u8 **)((u8 *)obj + 0x1C) + 0xE);
         if (id >= 0) {
-            if (*(s32 *)((u8 *)D_800AF154 + 0x26C) == *(s32 *)((u8 *)D_800AF154 + 0x268)) {
+            if (*(s32 *)((u8 *)gCurLevel + 0x26C) == *(s32 *)((u8 *)gCurLevel + 0x268)) {
                 trigger_fire(self + 0x174, id, 1, self);
             } else {
                 trigger_fire(self + 0x174, id, 0, self);
@@ -4314,10 +4314,10 @@ void levobj_58_level_flag(LvObjFade *o, u8 init, s32 a2) {
     s16 flag = o->data->flag;
     if (flag != -1 && ((init == 1) & (a2 != 0)) == 0) {
         if (init) {
-            *(u8 *)((flag << 3) + *(s32 *)(D_800AF154 + 0x178)) = 1;
+            *(u8 *)((flag << 3) + *(s32 *)(gCurLevel + 0x178)) = 1;
         }
         d = o->data;
-        if (*(u8 *)((d->flag << 3) + *(s32 *)(D_800AF154 + 0x178)) == 1) {
+        if (*(u8 *)((d->flag << 3) + *(s32 *)(gCurLevel + 0x178)) == 1) {
             d->fade += 10;
             if (o->data->fade >= 0x100) {
                 o->data->fade = 0xFF;
@@ -4346,7 +4346,7 @@ typedef struct {
     s16 x10;
 } L59Data;
 extern L59Row l59_rows[] __asm__("D_800A5FE0");
-#define L59S(k) (l59_rows[(k) + 42].s[D_800D2794])
+#define L59S(k) (l59_rows[(k) + 42].s[gLanguage])
 void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     char buf[256];
     char num[8];
@@ -4392,7 +4392,7 @@ void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
             buf[0] = 0;
             strcat(buf, L59S(0));
             strcat(buf, &D_800C2C58);
-            strcat(buf, l59_rows[need + 26].s[D_800D2794]);
+            strcat(buf, l59_rows[need + 26].s[gLanguage]);
             strcat(buf, &D_800C2C58);
             strcat(buf, L59S(1));
             ((void (*)(char *, void *, s32))sprintf)(num, &D_800C2C5C, (u16)rumble_play_pattern((u8)need));
@@ -4471,7 +4471,7 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
                 ((void (*)(s32, s32, void *, s32, s32))dialog_show)((u16)(*(u16 *)(*(u8 **)(o + 0x1C) + 2) - 1), 0, NULL, -1, -1);
                 tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
                 if (tr >= 0) {
-                    trigger_fire((u8 *)D_800AF154 + 0x174, tr, 1, D_800AF154);
+                    trigger_fire((u8 *)gCurLevel + 0x174, tr, 1, gCurLevel);
                 }
                 dialog_request_close();
                 *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 2;
@@ -4490,15 +4490,15 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
                     r.z *= 7.0f;
                     ((void (*)(u32, s32, L5aV *, f32, L5aV *, s32))obj_spawn)(0x05050819, 10, &p, 1.0f, &r, 0);
                 }
-                ((void (*)(void *, s32, s32, s32, s32, s32))sfx_play)(&D_800D3720, 0x16E, 0x7F, 0x64, 0, 3);
+                ((void (*)(void *, s32, s32, s32, s32, s32))sfx_play)(&gSfxPlayer, 0x16E, 0x7F, 0x64, 0, 3);
             }
         } else if (dist < t2 && !(u8)((s32 (*)(void))dialog_is_open)()) {
-            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&D_800D3720, 3, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 3, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             t = *(u8 **)(o + 0x1C);
             ((void (*)(s32, s32, void *, s32, s32))dialog_show)((u16)(*(u16 *)(t + 2) - 1), 0, t + 0xA, -1, -1);
             tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
             if (tr >= 0) {
-                trigger_fire((u8 *)D_800AF154 + 0x174, tr, 1, D_800AF154);
+                trigger_fire((u8 *)gCurLevel + 0x174, tr, 1, gCurLevel);
             }
             dialog_request_close();
         }
@@ -4507,7 +4507,7 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
         *(u16 *)(o + 0xC8) &= 0xFFF8;
         tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0x10);
         if (tr >= 0) {
-            trigger_fire((u8 *)D_800AF154 + 0x174, tr, 1, D_800AF154);
+            trigger_fire((u8 *)gCurLevel + 0x174, tr, 1, gCurLevel);
         }
         *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 4;
         break;
@@ -4554,16 +4554,16 @@ void levobj_5B_proximity_a(LvObjX *o, u8 init, s32 a2, u8 *p) {
         f = o->data->flag;
         if (f >= 0) {
             if (o->data->fired == 0) {
-                trigger_fire((u8 *)D_800AF154 + 0x174, f, 1, D_800AF154);
+                trigger_fire((u8 *)gCurLevel + 0x174, f, 1, gCurLevel);
                 o->data->fired = 1;
-            } else if (D_800D40EC & 0x8000) {
-                trigger_fire((u8 *)D_800AF154 + 0x174, f, 1, D_800AF154);
+            } else if (gButtonsPressed & 0x8000) {
+                trigger_fire((u8 *)gCurLevel + 0x174, f, 1, gCurLevel);
             } else {
                 return;
             }
         }
-        if (D_800D40EC & 0x8000) {
-            trigger_fire((u8 *)D_800AF154 + 0x174, o->data->flag2, 1, D_800AF154);
+        if (gButtonsPressed & 0x8000) {
+            trigger_fire((u8 *)gCurLevel + 0x174, o->data->flag2, 1, gCurLevel);
         }
     }
 }
@@ -4599,7 +4599,7 @@ void levobj_61_proximity_b(LvObjP *o, u8 init, s32 a2, u8 *pl) {
     if (!(p->radius < dist)) {
         t = p->trig;
         if (t >= 0) {
-            trigger_fire(D_800AF154 + 0x174, t, 1, D_800AF154);
+            trigger_fire(gCurLevel + 0x174, t, 1, gCurLevel);
         }
     }
 }
@@ -4633,7 +4633,7 @@ void levobj_5C_enemy_spawner(u8 *o, u8 init) {
         return;
     }
     if ((*(L5cD **)(o + 0x1C))->trig >= 0) {
-        trigger_fire((u8 *)D_800AF154 + 0x174, (*(L5cD **)(o + 0x1C))->trig, 1, D_800AF154);
+        trigger_fire((u8 *)gCurLevel + 0x174, (*(L5cD **)(o + 0x1C))->trig, 1, gCurLevel);
     }
     p[0].f = *(f32 *)(o + 0xA0);
     p[1].f = *(f32 *)(o + 0xA4);
@@ -4644,7 +4644,7 @@ void levobj_5C_enemy_spawner(u8 *o, u8 init) {
     obj_spawn_reward(o, 10);
     ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, *(f32 *)(o + 0x24) * 0.25f, 0, 0);
     n = 6;
-    sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, 0, 3);
+    sfx_play(&gSfxPlayer, 0x111, 0x7F, 0x32, 0, 3);
     for (i = 0; i < n; i++) {
         v[0] = ((f32 (*)(void))rand_signed_float)();
         v[2] = ((f32 (*)(void))rand_signed_float)();
@@ -4731,7 +4731,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
     switch (LRR_D(o)->st) {
         case 0:
             if (LRR_D(o)->trig >= 0 &&
-                *(u8 *)(LRR_D(o)->trig * 8 + *(u8 **)((u8 *)D_800AF154 + 0x178)) == 1) {
+                *(u8 *)(LRR_D(o)->trig * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1) {
                 *(u16 *)(o + 0xC8) = 1;
                 LRR_D(o)->st = 5;
                 LRR_D(o)->alpha = 0xA0;
@@ -4764,22 +4764,22 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             if (init) {
                 switch (D_800A9D04) {
                     case 0:
-                        sfx_play_at(&D_800D3720, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                         break;
                     case 1:
-                        sfx_play_at(&D_800D3720, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                         break;
                     case 2:
-                        sfx_play_at(&D_800D3720, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                         break;
                     case 3:
-                        sfx_play_at(&D_800D3720, 0x90, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x90, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                         break;
                     case 4:
-                        sfx_play_at(&D_800D3720, 0x91, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                         break;
                     case 5:
-                        sfx_play_at(&D_800D3720, 0x92, 0x7F, 0x64, &D_800E9BD0, 0, 3);
+                        sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                         break;
                 }
                 if (++D_800A9D04 == 6) {
@@ -4787,8 +4787,8 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 }
                 *(u16 *)(o + 0xC8) |= 0x100;
                 ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
-                sfx_play(&D_800D3720, 0x43, 0x7F, 0x64, NULL, 3);
-                if (*(s32 *)((u8 *)D_800AF148 + 0xF4) != 2) {
+                sfx_play(&gSfxPlayer, 0x43, 0x7F, 0x64, NULL, 3);
+                if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
                     player_set_state(0x1A, pl);
                 }
                 pl[0x2D0] = 0;
@@ -4809,7 +4809,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                     LRR_D(o)->cnt = 0x4F;
                     return;
                 }
-                sfx_play(&D_800D3720, 0x44, 0x7F, 0x64, NULL, 3);
+                sfx_play(&gSfxPlayer, 0x44, 0x7F, 0x64, NULL, 3);
             }
             return;
         case 2:
@@ -4817,7 +4817,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             {
                 pl[0x2D0] = 0;
                 pl[0x2F4] &= 0xF7;
-                { u8 *q = (u8 *)D_800AF148; asm("");
+                { u8 *q = (u8 *)gPlayer; asm("");
                 *(s32 *)(pl + 0x2F0) = 0;
                 if (*(s32 *)(q + 0xF4) != 2) {
                     player_set_state(0x1A, pl);
@@ -4904,7 +4904,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                     break;
             }
             LRR_ENVMAP(o);
-            if (*((u8 *)D_800AF154 + 0x258) != 0) {
+            if (*((u8 *)gCurLevel + 0x258) != 0) {
                 LRR_D(o)->cnt++;
                 if (LRR_D(o)->cnt == 0x50) {
                     *(u16 *)(o + 0xC8) &= ~7;
@@ -4934,8 +4934,8 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                     }
                     LRR_D(o)->st = 3;
                     LRR_D(o)->cnt = 0;
-                    sfx_play(&D_800D3720, 0x83, 0x7F, 0x64, NULL, 3);
-                    sfx_play(&D_800D3720, 0x45, 0x7F, 0xA5, NULL, 3);
+                    sfx_play(&gSfxPlayer, 0x83, 0x7F, 0x64, NULL, 3);
+                    sfx_play(&gSfxPlayer, 0x45, 0x7F, 0xA5, NULL, 3);
                     return;
                 }
             }
@@ -4944,10 +4944,10 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             if (++LRR_D(o)->cnt == 0x51) {
                 LRR_D(o)->st = 4;
                 if (LRR_D(o)->trig >= 0) {
-                    trigger_fire((u8 *)D_800AF154 + 0x174, LRR_D(o)->trig, 1, D_800AF154);
+                    trigger_fire((u8 *)gCurLevel + 0x174, LRR_D(o)->trig, 1, gCurLevel);
                 }
                 rumble_stop(0, *(u16 *)(a4 + 0x168), rumble_start(0, *(u16 *)(a4 + 0x168)) + 1);
-                rumble_stop_all(D_800AF154);
+                rumble_stop_all(gCurLevel);
                 rumble_update();
             }
             return;
@@ -5042,7 +5042,7 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
                     *(u16 *)(pl + 0xCA) = 0;
                 }
                 if (*(u16 *)(pl + 0xCA) == 50) {
-                    sfx_play(&D_800D3720, 0x42, 0x7F, 0x64, pl, 1);
+                    sfx_play(&gSfxPlayer, 0x42, 0x7F, 0x64, pl, 1);
                 }
                 if (*(u16 *)(pl + 0xCA) > 50 && !(rand_byte() & 3)) {
                     *(L5eVec *)p = *(L5eVec *)(pl + 0x30);
@@ -5070,11 +5070,11 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
         if ((*(L5eData **)(o + 0x1C))->quiet == 0) {
             if (in) {
                 if ((u16)(need - have) == 1) {
-                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[D_800D2794], need - have,
-                            ((s32 *)((u8 *)&D_800A6418 + 0x60))[D_800D2794]);
+                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[gLanguage], need - have,
+                            ((s32 *)((u8 *)&D_800A6418 + 0x60))[gLanguage]);
                 } else {
-                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[D_800D2794], need - have,
-                            ((s32 *)((u8 *)&D_800A6418 + 0x18))[D_800D2794]);
+                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[gLanguage], need - have,
+                            ((s32 *)((u8 *)&D_800A6418 + 0x18))[gLanguage]);
                 }
                 dialog_show_text(buf, 0, &(*(L5eData **)(o + 0x1C))->done, (*(L5eData **)(o + 0x1C))->x10, -1);
             }
@@ -5108,13 +5108,13 @@ void levobj_5F_swinging(u8 *o, u8 flag, s32 unused, f32 *p) {
             if (flag) {
                 break;
             }
-            if (*((u8 *)D_800AF154 + 0x258)) {
+            if (*((u8 *)gCurLevel + 0x258)) {
                 levobj_play_sfx(o);
                 if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == *(s32 *)(*(u8 **)(o + 8) + 4) - 1) {
                     *(u16 *)(*(u8 **)(o + 0x1C) + 8) = 0x33;
                 }
                 if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == 0x28) {
-                    sfx_play(&D_800D3720, 0x42, 0x7F, 0x64, p, 1);
+                    sfx_play(&gSfxPlayer, 0x42, 0x7F, 0x64, p, 1);
                 }
             }
             ((u8 *)p)[0x2D0] = 0;
@@ -5152,24 +5152,24 @@ void trigger_flag_check(TrigObj *o, s32 a1, u8 a2) {
     if ((o->flags & 0x400) && !a2) {
         return;
     }
-    ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, D_800AF148, D_800AF154);
+    ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, gPlayer, gCurLevel);
 }
 
 void trigger_flag_update(TrigObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x100) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, D_800AF148, D_800AF154);
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
 void trigger_flag_draw(TrigObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x400) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, D_800AF148, D_800AF154);
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&D_800A9D14)[*o->data](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
 void trigact_00_checkpoint(s8 **arg0, s16 arg1) {
-    checkpoint_set(&D_800E8430, *arg0, 0x14, 0x140, 0x96);
-    trigger_fire(D_800AF154 + 0x174, arg1, 0, D_800AF154);
+    checkpoint_set(&gHudState, *arg0, 0x14, 0x140, 0x96);
+    trigger_fire(gCurLevel + 0x174, arg1, 0, gCurLevel);
 }
 
 void trigact_01_nop(void) {
@@ -5193,7 +5193,7 @@ void trigact_05_fade(void *arg0) {
 void trigact_06_nop(void) {
 }
 
-#define TA7_L(o) (*(u8 *)((u8 *)D_800AF154 + (o)))
+#define TA7_L(o) (*(u8 *)((u8 *)gCurLevel + (o)))
 void trigact_07_camera_shake(void *arg0) {
     register u8 r asm("s1"); register u8 g asm("s4"); register u8 b asm("s2");
     u8 hit;
@@ -5212,7 +5212,7 @@ void trigact_07_camera_shake(void *arg0) {
                 b = 0xFF;
             }
             if (D_800A9E9C == 9) {
-                sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
+                sfx_play(&gSfxPlayer, 0x242, 0x7F, 0x64, NULL, 3);
             }
         }
         if (D_800A9E9C == 0) {
@@ -5226,7 +5226,7 @@ void trigact_07_camera_shake(void *arg0) {
         b = 0;
         g = 0;
         r = 0;
-        switch ((*(u32 *)((u8 *)D_800AF154 + 0x250) >> 3) & 3) {
+        switch ((*(u32 *)((u8 *)gCurLevel + 0x250) >> 3) & 3) {
         case 1:
             g = 0xFF;
             break;
@@ -5250,7 +5250,7 @@ void trigact_07_camera_shake(void *arg0) {
                 b = 0xFF;
             }
             if (D_800A9E9C == 9) {
-                sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
+                sfx_play(&gSfxPlayer, 0x242, 0x7F, 0x64, NULL, 3);
             }
         }
         if (D_800A9E9C == 0) {
@@ -5268,7 +5268,7 @@ void trigact_07_camera_shake(void *arg0) {
                 TA7_L(0x610) = hit;
             }
             if (D_800A9E9C == 9) {
-                sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, NULL, type);
+                sfx_play(&gSfxPlayer, 0x111, 0x7F, 0x32, NULL, type);
             }
             if (D_800A9E9C < 8) {
                 D_800E9CF0 = 5;
@@ -5354,7 +5354,7 @@ void trigact_0B_camera_fov(void) {
     f32 r;
     f32 a;
 
-    if (*(u16 *)(*(u8 **)((u8 *)D_800AF154 + 0xC0) + 0xC80) < 25 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
+    if (*(u16 *)(*(u8 **)((u8 *)gCurLevel + 0xC0) + 0xC80) < 25 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
         a = rand_signed_float();
         r = ((f32 (*)(void))rand_float)() * 100.0f + 20.0f;
         FMUL8(r);
@@ -5418,7 +5418,7 @@ void trigact_0F_hud_message(TrigAct0F *t) {
 }
 
 void trigact_0E_music_restore(void *arg0) {
-    if (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0xE) {
+    if (M2C_FIELD(gCurLevel, u16 *, 0x168) != 0xE) {
         music_restore((u8)M2C_FIELD(arg0, f32 *, 8), 0x19);
     }
 }
@@ -5433,7 +5433,7 @@ void trigact_11_dialog(void *arg0) {
 }
 
 void trigact_12_load_text(void *arg0) {
-    checkpoint_set(&D_800E8430, dialog_load_text(((s32)M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
+    checkpoint_set(&gHudState, dialog_load_text(((s32)M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
 void trigact_16_rumble_toggle(void) {
@@ -5442,9 +5442,9 @@ void trigact_16_rumble_toggle(void) {
     rumble_stop(0xB, 0U, 1);
     rumble_stop(0xC, 0U, 1);
     rumble_update();
-    M2C_FIELD(D_800AF148, s8 *, 0x5CE) = 1;
-    D_800E03FC = 0xC;
-    D_800E03FE = 1;
+    M2C_FIELD(gPlayer, s8 *, 0x5CE) = 1;
+    gDeathTimer = 0xC;
+    gDeathFlag = 1;
 }
 
 void trigact_13_music_debug(void *arg0) {
@@ -5455,7 +5455,7 @@ typedef struct { u16 type; u8 p2[6]; s16 state; u8 pA[2]; s16 mode; s16 on; s16 
 typedef struct { u8 p0[0x1C]; T14D *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } T14O;
 extern T14O *t14_objs __asm__("D_800E9D9C");
 typedef struct { u8 p0[0xC]; T14O *objs; } T14L;
-extern T14L *t14_lvl __asm__("D_800AF154");
+extern T14L *t14_lvl __asm__("gCurLevel");
 void trigact_14_timer(f32 *arg) {
     u16 i;
     u8 *lvl;
@@ -5463,7 +5463,7 @@ void trigact_14_timer(f32 *arg) {
     for (i = 0; i < D_800E9D98; i++) {
         if (t14_objs[i].d != NULL && t14_objs[i].d->type == 0x41) {
             if (arg[2] == 0.0f) {
-                lvl = D_800AF154;
+                lvl = gCurLevel;
                 if ((*(T14O **)(lvl + 0xC))[i].d->on >= 0) {
                     trigger_fire(lvl + 0x174, (*(T14O **)(lvl + 0xC))[i].d->on, 0, lvl);
                 }
@@ -5471,10 +5471,10 @@ void trigact_14_timer(f32 *arg) {
                 { u8 *q = (u8 *)t14_objs[i].d; q += 0xC; lvl = q; *(s16 *)lvl = 3; }
                 t14_objs[i].flags &= ~4;
             } else {
-                lvl = D_800AF154;
+                lvl = gCurLevel;
                 if ((*(T14O **)(lvl + 0xC))[i].d->on >= 0) {
                     trigger_fire(lvl + 0x174, (*(T14O **)(lvl + 0xC))[i].d->on, 1, lvl);
-                    lvl = D_800AF154;
+                    lvl = gCurLevel;
                 }
                 if ((*(T14O **)(lvl + 0xC))[i].d->off >= 0) {
                     trigger_fire(lvl + 0x174, (*(T14O **)(lvl + 0xC))[i].d->off, 0, lvl);
@@ -5495,7 +5495,7 @@ void trigact_15_rumble_stop(void) {
     D_800E95A8 = 0;
     D_800E95AC = 0;
     D_800E95B0 = 0;
-    rumble_stop_all(D_800AF154);
+    rumble_stop_all(gCurLevel);
     rumble_update();
 }
 

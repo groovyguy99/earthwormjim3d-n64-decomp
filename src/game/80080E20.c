@@ -22,7 +22,7 @@ typedef struct {
     u32 count;
     AsuS *s;
 } AsuL;
-extern AsuL *D_800AF154;
+extern AsuL *gCurLevel;
 AsuA *asset_table_lookup(u16);
 void asset_load(u16, s32);
 
@@ -57,11 +57,11 @@ void asset_stream_update(void) {
     u32 j;
     u16 a;
     u16 b;
-    if ((D_800AF154 == 0) || (D_800AF154->count == 0)) {
+    if ((gCurLevel == 0) || (gCurLevel->count == 0)) {
         return;
     }
-    for (i = 0; i < D_800AF154->count; i++) {
-        s = &D_800AF154->s[i];
+    for (i = 0; i < gCurLevel->count; i++) {
+        s = &gCurLevel->s[i];
         if (s->timer == 0) {
             if (s->swap) {
                 if ((++s->cur) == s->n) {

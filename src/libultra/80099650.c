@@ -4,7 +4,7 @@ typedef struct { u32 i1, i2, i3, i4; } OsiVec;
 extern OsiVec __osException_v[] __asm__("__osException");
 extern u32 D_80099A60[];
 extern u64 D_800B0A60;
-extern s32 D_800B0A68;
+extern s32 osViClock;
 extern u32 D_800D27B4;
 extern s32 D_80000300;
 extern s32 D_8000030C;
@@ -45,11 +45,11 @@ void osInitialize(void) {
         bzero(D_8000031C, 0x40);
     }
     if (D_80000300 == 0) {
-        D_800B0A68 = 0x2F5B2D2;
+        osViClock = 0x2F5B2D2;
     } else if (D_80000300 == 2) {
-        D_800B0A68 = 0x2E6025C;
+        osViClock = 0x2E6025C;
     } else {
-        D_800B0A68 = 0x2E6D354;
+        osViClock = 0x2E6D354;
     }
     if (__osGetCause() & 0x1000) {
         while (1) {

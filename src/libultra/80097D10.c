@@ -22,8 +22,8 @@ typedef struct ThThread {
 } ThThread;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
-extern ThThread *D_800AF888;
-extern ThThread *D_800AF890;
+extern ThThread *__osRunQueue;
+extern ThThread *__osRunningThread;
 extern void __osEnqueueThread(ThThread **, ThThread *);
 extern ThThread *__osPopThread(ThThread **);
 extern void __osDispatchThread(void);
@@ -34,24 +34,24 @@ void osStartThread(ThThread *t) {
     switch (t->state) {
         case 8:
             t->state = 2;
-            __osEnqueueThread(&D_800AF888, t);
+            __osEnqueueThread(&__osRunQueue, t);
             break;
         case 1:
-            if (t->queue == 0 || t->queue == &D_800AF888) {
+            if (t->queue == 0 || t->queue == &__osRunQueue) {
                 t->state = 2;
-                __osEnqueueThread(&D_800AF888, t);
+                __osEnqueueThread(&__osRunQueue, t);
             } else {
                 t->state = 8;
                 __osEnqueueThread(t->queue, t);
-                __osEnqueueThread(&D_800AF888, __osPopThread(t->queue));
+                __osEnqueueThread(&__osRunQueue, __osPopThread(t->queue));
             }
             break;
     }
-    if (D_800AF890 == 0) {
+    if (__osRunningThread == 0) {
         __osDispatchThread();
-    } else if (D_800AF890->priority < D_800AF888->priority) {
-        D_800AF890->state = 2;
-        __osEnqueueAndYield(&D_800AF888);
+    } else if (__osRunningThread->priority < __osRunQueue->priority) {
+        __osRunningThread->state = 2;
+        __osEnqueueAndYield(&__osRunQueue);
     }
     __osRestoreInt(saveMask);
 }

@@ -15,7 +15,7 @@ typedef struct EpiHandle {
     u8 domain;
     u32 baseAddress;
 } EpiHandle;
-extern EpiHandle *D_800AF520[];
+extern EpiHandle *__osCurrentHandle[];
 #define WAIT_ON_IOBUSY(stat)                                                                                           \
     stat = *(volatile u32 *)0xA4600010;                                                                                \
     while (stat & 3)                                                                                                   \
@@ -23,8 +23,8 @@ extern EpiHandle *D_800AF520[];
 #define EPI_SYNC(pihandle, stat, domain)                                                                               \
     WAIT_ON_IOBUSY(stat)                                                                                               \
     domain = pihandle->domain;                                                                                         \
-    if (D_800AF520[domain]->type != pihandle->type) {                                                                  \
-        EpiHandle *cHandle = D_800AF520[domain];                                                                       \
+    if (__osCurrentHandle[domain]->type != pihandle->type) {                                                                  \
+        EpiHandle *cHandle = __osCurrentHandle[domain];                                                                       \
         if (domain == 0) {                                                                                             \
             if (cHandle->latency != pihandle->latency)                                                                 \
                 *(volatile u32 *)0xA4600014 = pihandle->latency;                                                       \

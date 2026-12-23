@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-extern s32 D_800B0A68;
+extern s32 osViClock;
 
 u32 osAiGetLength(void) {
     return *(volatile u32 *)0xA4500004;
@@ -15,7 +15,7 @@ s32 osAiSetFrequency(u32 frequency) {
     register u32 dacRate;
     register u8 bitRate;
     register f32 f;
-    f = D_800B0A68 / (f32)frequency + .5f;
+    f = osViClock / (f32)frequency + .5f;
     dacRate = f;
     if (dacRate < 132) {
         return -1;
@@ -26,7 +26,7 @@ s32 osAiSetFrequency(u32 frequency) {
     }
     *(vu32 *)0xA4500010 = dacRate - 1;
     *(vu32 *)0xA4500014 = bitRate - 1;
-    return D_800B0A68 / (s32)dacRate;
+    return osViClock / (s32)dacRate;
 }
 
 /* trailing rodata padding present in the original object */

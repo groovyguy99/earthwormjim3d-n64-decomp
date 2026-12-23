@@ -161,11 +161,11 @@ extern f32 D_800A9410;
 extern s32 D_800A9CB8;
 extern s16 D_800A9CBC;
 extern M2C_UNK D_800A9F14;
-extern void *D_800AF148;
-extern void *D_800AF154;
+extern void *gPlayer;
+extern void *gCurLevel;
 extern u8 D_800AF15F;
-extern f32 D_800AF164;
-extern f32 D_800AF1C0;
+extern f32 gTimeScale;
+extern f32 gIdentityMatrix;
 extern M2C_UNK D_800AF200;
 extern M2C_UNK D_800D2970;
 extern M2C_UNK D_800D2974;
@@ -173,7 +173,7 @@ extern M2C_UNK D_800D2976;
 extern M2C_UNK D_800D2977;
 extern M2C_UNK D_800D2978;
 extern M2C_UNK D_800D2979;
-extern M2C_UNK D_800D3720;
+extern M2C_UNK gSfxPlayer;
 extern s8 D_800D3BE5;
 extern s8 D_800D3BE6;
 extern f32 D_800D3BEC;
@@ -181,9 +181,9 @@ extern f32 D_800D3BF0;
 extern f32 D_800D3BF4;
 extern f32 D_800D3BF8;
 extern f32 D_800D3BFC;
-extern f32 D_800D3C00;
+extern f32 gMusicFade;
 extern f32 D_800D3C04;
-extern f32 D_800D3C08;
+extern f32 gMusicFadeTarget;
 extern f32 D_800D3C0C;
 extern u8 D_800D3C10;
 extern s8 D_800D3C11;
@@ -198,7 +198,7 @@ extern u8 D_800D3C28;
 extern u8 D_800D3C29;
 extern u8 D_800D3C2A;
 extern M2C_UNK D_800D6208;
-extern M2C_UNK D_800DFB58;
+extern M2C_UNK gScheduler;
 extern M2C_UNK D_800DFDE8;
 extern M2C_UNK D_800DFDEC;
 extern M2C_UNK D_800DFDF0;
@@ -210,7 +210,7 @@ extern u8 D_800E01AC;
 extern s32 D_800E01B0;
 extern u8 D_800E01B4;
 extern void *D_800E03D0;
-extern s16 D_800E03E8;
+extern s16 gNextLevelEntry;
 extern s32 D_800E0534;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK *D_800E1A9C;
@@ -1071,7 +1071,7 @@ typedef struct { f32 c[3]; f32 h[3]; } PdS;
 void path_draw(Gfx **gp, u8 *lv)
 {
   Gfx *g = *gp;
-  u8 *pl = D_800AF148;
+  u8 *pl = gPlayer;
   s32 n;
   s32 i;
   PdS s;
@@ -1198,7 +1198,7 @@ asm("":"=r"(g):"0"(g)); goto last; }
     s.c[1] = c[2] / 255.0f;
     s.c[2] = c[1] / 255.0f;
     spline_eval(s.c[0], s.c[1], s.c[2], &s.h[0], &s.h[1], &s.h[2]);
-    n = ((s32 (*)(PdS, void *, u8 *)) rail_update)(s, D_800AF148, lv);
+    n = ((s32 (*)(PdS, void *, u8 *)) rail_update)(s, gPlayer, lv);
     D_800A87EC = n;
     segment_addr_c(lv + 0x548);
     segment_addr_c(lv + 0x54C);
@@ -1494,7 +1494,7 @@ void sky_draw(void) {
     u8 *col;
     s32 k;
 
-    D_800A89F0 += D_800AF164;
+    D_800A89F0 += gTimeScale;
     if (D_800A89F0 < 1.0f) {
         return;
     }
@@ -1672,7 +1672,7 @@ s32 rail_update(RuArg arg, u8 *pl, u8 *lv) {
     cnt = lv[0x5C8];
     for (i = 0; i < cnt; i++) {
         e = (u8 *)(i * 0x24 + (u32)*(u8 **)(lv + 0x5DC));
-        { register u8 *g asm("a0") = D_800AF154; r = e[5]; *(RuV *)v = *(RuV *)(*(u8 **)(g + 0xC) + *(u16 *)(e + 0x20) * 0xD0 + 0xA0); }
+        { register u8 *g asm("a0") = gCurLevel; r = e[5]; *(RuV *)v = *(RuV *)(*(u8 **)(g + 0xC) + *(u16 *)(e + 0x20) * 0xD0 + 0xA0); }
         RU_DIV8(v[0]);
         RU_DIV8(v[1]);
         RU_DIV8(v[2]);
@@ -1725,9 +1725,9 @@ s32 rail_check_end(s32 idx, u8 r, u8 g, u8 b, f32 *dir, f32 *unused) {
         return 0;
     }
     idx = (u8)idx;
-    ((RceW *)D_800AF154)->l[idx].c[0] = r;
-    ((RceW *)D_800AF154)->l[idx].c[1] = g;
-    ((RceW *)D_800AF154)->l[idx].c[2] = b;
+    ((RceW *)gCurLevel)->l[idx].c[0] = r;
+    ((RceW *)gCurLevel)->l[idx].c[1] = g;
+    ((RceW *)gCurLevel)->l[idx].c[2] = b;
     if (idx != 0) {
         f32 x, y, z;
         x = dir[0];
@@ -1743,13 +1743,13 @@ s32 rail_check_end(s32 idx, u8 r, u8 g, u8 b, f32 *dir, f32 *unused) {
         t.x = v[0];
         t.y = v[1];
         t.z = v[2];
-        ((RceW *)D_800AF154)->l[idx].d[0] = t.x;
-        ((RceW *)D_800AF154)->l[idx].d[1] = t.y;
-        ((RceW *)D_800AF154)->l[idx].d[2] = t.z;
+        ((RceW *)gCurLevel)->l[idx].d[0] = t.x;
+        ((RceW *)gCurLevel)->l[idx].d[1] = t.y;
+        ((RceW *)gCurLevel)->l[idx].d[2] = t.z;
     }
-    ((RceW *)D_800AF154)->l[idx].c2[0] = r;
-    ((RceW *)D_800AF154)->l[idx].c2[1] = g;
-    ((RceW *)D_800AF154)->l[idx].c2[2] = b;
+    ((RceW *)gCurLevel)->l[idx].c2[0] = r;
+    ((RceW *)gCurLevel)->l[idx].c2[1] = g;
+    ((RceW *)gCurLevel)->l[idx].c2[2] = b;
     return 1;
 }
 
@@ -2039,9 +2039,9 @@ void level_geo_init(void)
   LgiC c;
   s32 i;
   u8 *o;
-  for (i = 0; i < ((LgiL *) D_800AF154)->cnt; i++)
+  for (i = 0; i < ((LgiL *) gCurLevel)->cnt; i++)
   {
-    o = ((LgiL *) D_800AF154)->objs + (i * 0xD0);
+    o = ((LgiL *) gCurLevel)->objs + (i * 0xD0);
     if ((*((LgiD **) (o + 0x1C))) == 0)
     {
       continue;
@@ -2089,8 +2089,8 @@ void level_geo_init(void)
         (*((LgiD **) (o + 0x1C)))->x->fC = (*((LgiD **) (o + 0x1C)))->sub == 0x25;
         (*((LgiD **) (o + 0x1C)))->x->m0 = ((void *(*)(s32)) heap_reserve)(0x40);
         (*((LgiD **) (o + 0x1C)))->x->m4 = ((void *(*)(s32)) heap_reserve_aligned)(0x40);
-        c.m = *((LgiM *) (&D_800AF1C0));
-        *(*((LgiD **) (o + 0x1C)))->x->m0 = *((LgiM *) (&D_800AF1C0));
+        c.m = *((LgiM *) (&gIdentityMatrix));
+        *(*((LgiD **) (o + 0x1C)))->x->m0 = *((LgiM *) (&gIdentityMatrix));
       }
         if (c.m.m[3][0] != 0.0f)
       {
@@ -2560,7 +2560,7 @@ void level_build_meshes(u8 *lv, s32 id) {
                     } else {
                         *(u16 *)(e + 0xC8) &= 0xFFFB;
                     }
-                    if (D_800E03E8 != -2 ? ((*(u8 **)(e + 0xC))[2] & 2) : (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x16)) {
+                    if (gNextLevelEntry != -2 ? ((*(u8 **)(e + 0xC))[2] & 2) : (*(s16 *)(*(u8 **)(e + 0xC) + 8) == 0x16)) {
                         *(f32 *)(lv + 0x2EC) = *(f32 *)(e + 0xA0) / 8.0f;
                         *(f32 *)(lv + 0x2F0) = *(f32 *)(e + 0xA4) / 8.0f;
                         *(f32 *)(lv + 0x2F4) = *(f32 *)(e + 0xA8) / 8.0f;
@@ -2697,7 +2697,7 @@ void level_build_meshes(u8 *lv, s32 id) {
             (*(u8 ***)(lv + 0x624))[n++] = e;
         }
     }
-    e = (u8 *)D_800AF148;
+    e = (u8 *)gPlayer;
     e += game_clear_state() * 0x18;
     model_load(*(u16 *)(e + 0x10E), 0, 0);
 }
@@ -3145,7 +3145,7 @@ void level_load_script(u8 *lv, s32 id) {
         register u32 w asm("$4"); register u32 q asm("$2"); register u8 *g asm("$3");
         w = *(u16 *)((u8 *)e + 2);
         if (w & 0x8000) {
-            q = w >> 6; asm volatile(""::"r"(q)); g = (u8 *)D_800AF154; q &= 0x1FC; q = q + (u32)g; *(s32 *)(q + 0x30C) = i;
+            q = w >> 6; asm volatile(""::"r"(q)); g = (u8 *)gCurLevel; q &= 0x1FC; q = q + (u32)g; *(s32 *)(q + 0x30C) = i;
         }
         }
         asm volatile("");
@@ -3467,7 +3467,7 @@ void audio_boot(void)
   n = 0x20000; asm("":"=r"(n):"0"(n)); x = D_800EADF0; y = D_800E1A9C; asm("":"=r"(n):"0"(n),"r"(x),"r"(y)); n |= 0x3A50;
   c.a0 = 0;
   c.a4 = 0xC;
-  c.a8 = &D_800DFB58;
+  c.a8 = &gScheduler;
   c.aC = 0xC;
   c.a10 = &D_80100770;
   c.a14 = n; m = n;
@@ -3484,7 +3484,7 @@ void audio_boot(void)
   c.a40 = 0;
   ((void (*)(void *, s32, void *, void *)) snd_init)(&c, m, x, y);
   music_reset();
-  ((void (*)(void *, f32)) sfx_set_master)(&D_800D3720, 1.0f);
+  ((void (*)(void *, f32)) sfx_set_master)(&gSfxPlayer, 1.0f);
   D_800D3BE5 = 1;
   D_800D3BE6 = 0;
   D_800D3C1D = 1;
@@ -3597,10 +3597,10 @@ void music_fade_out(f32 v, u8 a) {
     u8 half = a >> 1;
 
     if (a == 0) {
-        D_800D3C00 = v;
-        D_800D3C08 = v;
+        gMusicFade = v;
+        gMusicFadeTarget = v;
     } else {
-        D_800D3C08 = v;
+        gMusicFadeTarget = v;
         D_800D3C10 = half;
     }
 }
@@ -3645,16 +3645,16 @@ void music_update(void) {
     if (*cnt != 0) {
         n = *cnt;
         (*cnt)--;
-        D_800D3C00 += (D_800D3C08 - D_800D3C00) / n;
+        gMusicFade += (gMusicFadeTarget - gMusicFade) / n;
         D_800D3BFC += (D_800D3C04 - D_800D3BFC) / n;
         D_800D3BEC += (D_800D3BF0 - D_800D3BEC) / n;
     } else {
-        D_800D3C08 = D_800D3C00;
+        gMusicFadeTarget = gMusicFade;
         D_800D3C04 = D_800D3BFC;
         D_800D3BF0 = D_800D3BEC;
     }
-{ f32 *q; f32 one; f = D_800D3BF4 * D_800D3BF8 * D_800D3BFC * D_800D3C00; one = 1.0f; { register f32 *w asm("$2") = &D_800D3C0C; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
-    if ((*((u8 *)D_800AF148 + 0x2A3) != 0 && *(u16 *)((u8 *)D_800AF154 + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
+{ f32 *q; f32 one; f = D_800D3BF4 * D_800D3BF8 * D_800D3BFC * gMusicFade; one = 1.0f; { register f32 *w asm("$2") = &D_800D3C0C; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
+    if ((*((u8 *)gPlayer + 0x2A3) != 0 && *(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
         music_set_mix(0.0f, 20);
     } else {
         music_set_mix(1.0f, 20);
@@ -3677,11 +3677,11 @@ void music_reset(void) {
     D_800D3BF4 = 1.0f;
     D_800D3BF8 = 1.0f;
     D_800D3BFC = 1.0f;
-    D_800D3C00 = 1.0f;
+    gMusicFade = 1.0f;
     D_800D3BEC = 1.0f;
     D_800D3BF0 = 1.0f;
     D_800D3C04 = 1.0f;
-    D_800D3C08 = 1.0f;
+    gMusicFadeTarget = 1.0f;
     D_800D3C0C = 1.0f;
 }
 
@@ -3725,10 +3725,10 @@ void music_restore(s8 id, u8 a) {
     if (id != cur) {
         D_800D3C11 = (long long)id;
         if (a == 0) {
-            D_800D3C00 = 0.0f;
-            D_800D3C08 = 0.0f;
+            gMusicFade = 0.0f;
+            gMusicFadeTarget = 0.0f;
         } else {
-            D_800D3C08 = 0.0f;
+            gMusicFadeTarget = 0.0f;
             cur = a >> 1;
             if (1) {
                 D_800D3C10 = cur;
@@ -3740,7 +3740,7 @@ void music_restore(s8 id, u8 a) {
 void music_switch_track(void) {
     s8 *next = &D_800D3C11;
     s32 t;
-    if (*next != -1 && D_800D3C00 == 0.0f) {
+    if (*next != -1 && gMusicFade == 0.0f) {
         D_800A9CBE = 0;
         snd_stop_sfx(D_800A9CB8, 0);
         t = *next;
@@ -3750,7 +3750,7 @@ void music_switch_track(void) {
             music_set_track((&D_800A93D0)[t]);
         }
         *next = -1;
-        D_800D3C00 = 1.0f;
+        gMusicFade = 1.0f;
     }
 }
 
@@ -3799,10 +3799,10 @@ void music_draw_debug(u8 k, s32 id) {
     {
         t = D_800D3C27;
         if (t == 0) {
-            D_800D3C00 = 0.0f;
-            D_800D3C08 = 0.0f;
+            gMusicFade = 0.0f;
+            gMusicFadeTarget = 0.0f;
         } else {
-            D_800D3C08 = 0.0f;
+            gMusicFadeTarget = 0.0f;
             D_800D3C10 = t >> 1;
         }
         D_800D3C28 = 1;
@@ -3817,20 +3817,20 @@ void music_update_ambient(void) {
     f32 one;
     s32 t;
 
-    if (((u8 *)&D_800D3720)[0x508] == 0) {
+    if (((u8 *)&gSfxPlayer)[0x508] == 0) {
         return;
     }
     if (D_800D3C29 == 0) {
-        if (D_800D3C00 == 0.0f) {
-            sfx_play((u8 *)&D_800D3720, D_800D3C24, 0x7F, D_800D3C26, D_800AF148, 1);
+        if (gMusicFade == 0.0f) {
+            sfx_play((u8 *)&gSfxPlayer, D_800D3C24, 0x7F, D_800D3C26, gPlayer, 1);
             D_800D3C29 = 1;
         }
         return;
     }
-    if (((MuaAmb *)&D_800A9F14)[D_800D3C24].on != 0 && (*(u8 **)((u8 *)D_800AF154 + 0x178))[D_800D3C20 * 8] == 0) {
-        sfx_play_obj((u8 *)&D_800D3720, D_800D3C24, D_800AF148, 1);
+    if (((MuaAmb *)&D_800A9F14)[D_800D3C24].on != 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[D_800D3C20 * 8] == 0) {
+        sfx_play_obj((u8 *)&gSfxPlayer, D_800D3C24, gPlayer, 1);
     }
-    if (sfx_set_flag(&D_800D3720, D_800AF148, D_800D3C24) & 0xFF) {
+    if (sfx_set_flag(&gSfxPlayer, gPlayer, D_800D3C24) & 0xFF) {
         return;
     }
     if (D_800D3C2A != 0) {
@@ -3844,10 +3844,10 @@ void music_update_ambient(void) {
     }
     one = 1.0f;
     if (D_800D3C27 == 0) {
-        D_800D3C00 = one;
-        D_800D3C08 = one;
+        gMusicFade = one;
+        gMusicFadeTarget = one;
     } else {
-        D_800D3C08 = one;
+        gMusicFadeTarget = one;
         D_800D3C10 = D_800D3C27 >> 1;
     }
     D_800D3C28 = 0;

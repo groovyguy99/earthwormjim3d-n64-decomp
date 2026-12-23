@@ -32,7 +32,7 @@ void amSynGetCount(void *arg0); /* static */
 extern M2C_UNK D_800AF358;
 extern s32 D_800AF4E0;
 extern s32 *D_800AF4E4;
-extern void *D_800AF810;
+extern void *alGlobals;
 extern void *D_800E9A9C;
 extern M2C_UNK *D_800E9AAC;
 extern M2C_UNK *D_800E9AB0;
@@ -44,11 +44,11 @@ extern M2C_UNK alFxPull;
 extern M2C_UNK alFxParamHdl;
 
 void amSynInit(void *arg0, void *arg1) {
-    if (D_800AF810 == NULL) {
-        D_800AF810 = arg0;
+    if (alGlobals == NULL) {
+        alGlobals = arg0;
         amSynGetCount(arg1);
-        D_800E9A9C = D_800AF810;
-        amSynNew(D_800AF810, arg1);
+        D_800E9A9C = alGlobals;
+        amSynNew(alGlobals, arg1);
     }
 }
 

@@ -55,16 +55,16 @@ s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4); /*
 s32 snd_start_sequence();
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
 extern s32 D_80000300;
-extern void *D_800AF154;
+extern void *gCurLevel;
 extern u32 D_800AF200;
-extern s32 D_800AF204;
+extern s32 gActiveHeap;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
 extern u8 D_800AF20D;
 extern M2C_UNK D_800AF210;
 extern s32 D_800AF2EC;
 extern M2C_UNK D_800B6E50;
-extern M2C_UNK D_800BB340;
+extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
 extern M2C_UNK D_800C399C;
 extern u32 D_800CB180;
@@ -72,17 +72,17 @@ extern u32 D_800CB184;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
-extern s32 D_800CB1A4;
+extern s32 gSndVoiceCount;
 extern s32 *D_800CB1A8;
-extern s32 *D_800CB1AC;
+extern s32 *gSndVoices;
 extern s8 *D_800CB1B0;
 extern s32 D_800CB1B4;
 extern s32 D_800CB1B8;
 extern u16 D_800CB1BC;
 extern u16 D_800CB1BE;
-extern s32 D_800CB1C0;
-extern s32 D_800CB1C4;
-extern void *D_800CB1C8;
+extern s32 gSndNextHandle;
+extern s32 gSndRandomSeed;
+extern void *gSndCurBank;
 extern void *D_800CB1CC;
 extern s32 D_800CB1D0;
 extern s32 D_800CB1D4;
@@ -97,7 +97,7 @@ extern u32 D_800D27A4;
 extern u32 D_800D4180;
 extern s32 D_800D4184;
 extern s32 D_800D8F78;
-extern u32 D_800DFB00;
+extern u32 gHeapTops;
 extern u32 D_800DFB04;
 extern u32 D_800E0528;
 extern u32 D_800E052C;
@@ -106,7 +106,7 @@ extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
 void *heap_get_aligned_top(void) {
-    u32 v = D_800DFB00;
+    u32 v = gHeapTops;
     u32 r = v & 7;
     if (r != 0) {
         v += 8 - r;
@@ -115,11 +115,11 @@ void *heap_get_aligned_top(void) {
 }
 
 void heap_set_ptr(s32 arg0) {
-    D_800DFB00 = arg0 - (s32)&D_80165800;
+    gHeapTops = arg0 - (s32)&D_80165800;
 }
 
 s32 heap_contains(u32 p) {
-    register u32 lo asm("a1") = D_800DFB00;
+    register u32 lo asm("a1") = gHeapTops;
     register u32 b asm("v1") = (u32)&D_80165800;
     register u32 c asm("v1");
     u32 off = p - b;

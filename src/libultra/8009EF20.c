@@ -16,7 +16,7 @@ s32 __rmonSendFault(u8 *arg0) {
     return 0;
 }
 
-extern OSMesgQueue D_800EADD8; /* __rmonMQ */
+extern OSMesgQueue __rmonMQ;
 extern OSMesg D_800CE170[8];   /* rmon message buffer */
 extern u8 D_800CDFC0[];        /* rmon IO thread */
 extern u64 __rmonIOstack[0x800]; /* rmon IO thread stack */
@@ -30,11 +30,11 @@ void osStartThread(void *);
 void __rmonIOhandler(void *);
 
 void __rmonInit(void) {
-    osCreateMesgQueue(&D_800EADD8, D_800CE170, 8);
-    osSetEventMesg(10, &D_800EADD8, (OSMesg)2); /* CPU break */
-    osSetEventMesg(11, &D_800EADD8, (OSMesg)4); /* SP break */
-    osSetEventMesg(12, &D_800EADD8, (OSMesg)8); /* fault */
-    osSetEventMesg(13, &D_800EADD8, (OSMesg)0); /* thread status */
+    osCreateMesgQueue(&__rmonMQ, D_800CE170, 8);
+    osSetEventMesg(10, &__rmonMQ, (OSMesg)2); /* CPU break */
+    osSetEventMesg(11, &__rmonMQ, (OSMesg)4); /* SP break */
+    osSetEventMesg(12, &__rmonMQ, (OSMesg)8); /* fault */
+    osSetEventMesg(13, &__rmonMQ, (OSMesg)0); /* thread status */
     osCreateThread(D_800CDFC0, 0, __rmonIOhandler, NULL, __rmonIOstack + 0x800, 255);
     osCreatePiManager(150, &D_800D21B0, D_800D2190, 8);
     osStartThread(D_800CDFC0);

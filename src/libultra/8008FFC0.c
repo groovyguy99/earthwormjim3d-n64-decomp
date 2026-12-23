@@ -3,7 +3,7 @@ typedef struct {
     u32 ramarray[15];
     u32 pifstatus;
 } EepPifRam2;
-extern EepPifRam2 D_800E0260;
+extern EepPifRam2 __osEepPifRam;
 
 typedef struct {
     u8 txsize;
@@ -29,7 +29,7 @@ s32 osEepromRead(void *mq, u8 address, u8 *buffer) {
     s32 ret = 0;
     s32 i;
     u16 type;
-    u8 *ptr = (u8 *)&D_800E0260;
+    u8 *ptr = (u8 *)&__osEepPifRam;
     ErStatus sdata;
     ErFmt eepromformat;
     __osSiGetAccess();
@@ -56,9 +56,9 @@ s32 osEepromRead(void *mq, u8 address, u8 *buffer) {
         __osEepStatus(mq, &sdata);
     }
     __osPackEepReadData(address);
-    ret = __osSiRawStartDma(1, &D_800E0260);
+    ret = __osSiRawStartDma(1, &__osEepPifRam);
     osRecvMesg(mq, 0, 1);
-    ret = __osSiRawStartDma(0, &D_800E0260);
+    ret = __osSiRawStartDma(0, &__osEepPifRam);
     __osContLastCmd = 4;
     osRecvMesg(mq, 0, 1);
     for (i = 0; i < 4; i++) {
@@ -84,10 +84,10 @@ typedef struct {
 } EepFmt2;
 
 void __osPackEepReadData(u8 address) {
-    u8 *ptr = (u8 *)&D_800E0260.ramarray;
+    u8 *ptr = (u8 *)&__osEepPifRam.ramarray;
     EepFmt2 eepromformat;
     s32 i;
-    D_800E0260.pifstatus = 1;
+    __osEepPifRam.pifstatus = 1;
     eepromformat.txsize = 2;
     eepromformat.rxsize = 8;
     eepromformat.cmd = 4;
@@ -118,7 +118,7 @@ s32 osEepromWrite(void *mq, u8 address, u8 *buffer) {
     s32 ret = 0;
     s32 i;
     u16 type;
-    u8 *ptr = (u8 *)&D_800E0260;
+    u8 *ptr = (u8 *)&__osEepPifRam;
     EwFmt eepromformat;
     EwStatus sdata;
     __osSiGetAccess();
@@ -145,9 +145,9 @@ s32 osEepromWrite(void *mq, u8 address, u8 *buffer) {
         __osEepStatus(mq, &sdata);
     }
     __osPackEepWriteData(address, buffer);
-    ret = __osSiRawStartDma(1, &D_800E0260);
+    ret = __osSiRawStartDma(1, &__osEepPifRam);
     osRecvMesg(mq, 0, 1);
-    ret = __osSiRawStartDma(0, &D_800E0260);
+    ret = __osSiRawStartDma(0, &__osEepPifRam);
     __osContLastCmd = 5;
     osRecvMesg(mq, 0, 1);
     ptr += 4;
@@ -170,10 +170,10 @@ typedef struct {
 } EepPifRam;
 
 void __osPackEepWriteData(u8 address, u8 *buffer) {
-    u8 *ptr = (u8 *)&D_800E0260.ramarray;
+    u8 *ptr = (u8 *)&__osEepPifRam.ramarray;
     EepFmt eepromformat;
     s32 i;
-    D_800E0260.pifstatus = 1;
+    __osEepPifRam.pifstatus = 1;
     eepromformat.txsize = 10;
     eepromformat.rxsize = 1;
     eepromformat.cmd = 5;
@@ -211,10 +211,10 @@ s32 __osEepStatus(void *mq, EsStatus *data) {
     u8 *ptr;
     EsReqFmt requestformat;
     for (i = 0; i < 16; i++) {
-        D_800E0260.ramarray[i] = 0;
+        __osEepPifRam.ramarray[i] = 0;
     }
-    D_800E0260.pifstatus = 1;
-    ptr = (u8 *)D_800E0260.ramarray;
+    __osEepPifRam.pifstatus = 1;
+    ptr = (u8 *)__osEepPifRam.ramarray;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }
@@ -229,15 +229,15 @@ s32 __osEepStatus(void *mq, EsStatus *data) {
     *(EsReqFmt *)ptr = requestformat;
     ptr += sizeof(EsReqFmt);
     *ptr = 0xFE;
-    ret = __osSiRawStartDma(1, &D_800E0260);
+    ret = __osSiRawStartDma(1, &__osEepPifRam);
     osRecvMesg(mq, 0, 1);
     __osContLastCmd = 0xFE;
-    ret = __osSiRawStartDma(0, &D_800E0260);
+    ret = __osSiRawStartDma(0, &__osEepPifRam);
     osRecvMesg(mq, 0, 1);
     if (ret != 0) {
         return ret;
     }
-    ptr = (u8 *)&D_800E0260;
+    ptr = (u8 *)&__osEepPifRam;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }

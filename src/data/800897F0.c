@@ -48,7 +48,7 @@ extern void seqop_end();
 
 u32 D_800AF200 = 0x0024F7AC;
 
-s32 D_800AF204 = 0;
+s32 gActiveHeap = 0;
 
 s32 D_800AF208 = 0;
 

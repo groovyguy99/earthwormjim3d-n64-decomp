@@ -18,7 +18,7 @@ typedef struct {
     s32 tag;
     u8 pad2[4];
 } ProfSlot;
-extern ProfSlot D_800D3F98[];
+extern ProfSlot gProfSlots[];
 extern u64 osGetTime(void);
 s32 gfx_get_letterbox(void *);                                               /* extern */
 M2C_UNK camera_apply_shake(M2C_UNK, M2C_UNK, M2C_UNK);                       /* extern */
@@ -97,14 +97,14 @@ extern s32 D_800AF128;
 extern s32 D_800AF12C;
 extern s32 D_800AF130;
 extern u8 D_800AF141;
-extern void *D_800AF148;
-extern void *D_800AF154;
+extern void *gPlayer;
+extern void *gCurLevel;
 extern u8 D_800AF158;
 extern u8 D_800AF15A;
 extern u8 D_800AF15B;
 extern u8 D_800AF15C;
-extern u8 D_800AF161;
-extern f32 D_800AF164;
+extern u8 gReplayActive;
+extern f32 gTimeScale;
 extern f32 D_800AF168;
 extern M2C_UNK D_800C3090;
 extern M2C_UNK D_800C3094;
@@ -120,21 +120,21 @@ typedef struct {
     u8 errno;
     u8 pad;
 } OSContPadL;
-extern OSContPadL D_800C67D0[];
-extern u8 D_800C67E8;
-extern u8 D_800C67EE;
+extern OSContPadL gContPads[];
+extern u8 gReplayPad;
+extern u8 gContPadsReplay;
 extern M2C_UNK D_800C67F0;
 extern s32 D_800C6808;
 extern f32 D_800D2790;
-extern M2C_UNK D_800D3720;
+extern M2C_UNK gSfxPlayer;
 extern s32 D_800D3FA0;
 extern u32 D_800D3FA4;
 extern s32 D_800D3FA8;
 extern u32 D_800D3FAC;
 extern M2C_UNK *D_800D3FB0;
-extern s32 D_800D40E8;
-extern s32 D_800D40EC;
-extern M2C_UNK D_800D40F4;
+extern s32 gButtonsHeld;
+extern s32 gButtonsPressed;
+extern M2C_UNK gSiMesgQueue;
 extern M2C_UNK D_800D6208;
 extern u8 D_800D9C7C;
 extern M2C_UNK D_800DFAEC;
@@ -142,10 +142,10 @@ extern u8 D_800E022D;
 extern f32 D_800E03D4;
 extern f32 D_800E03D8;
 extern f32 D_800E03DC;
-extern u16 D_800E03E0;
-extern u8 D_800E03E2;
+extern u16 gLevelExitTimer;
+extern u8 gLevelExitKind;
 extern M2C_UNK D_800E0540;
-extern s32 D_800E8428;
+extern s32 gReplayData;
 extern u8 D_800E951C;
 extern s32 D_800E9520;
 extern f32 D_800E9B98;
@@ -156,19 +156,19 @@ extern f32 D_800E9C30;
 extern f32 D_800E9C38;
 
 inline void prof_start(u32 id, s32 tag) {
-    if (id < 11 && !D_800D3F98[id].active) {
-        D_800D3F98[id].total = 0;
-        D_800D3F98[id].active = 1;
-        D_800D3F98[id].tag = tag;
-        D_800D3F98[id].start = osGetTime();
+    if (id < 11 && !gProfSlots[id].active) {
+        gProfSlots[id].total = 0;
+        gProfSlots[id].active = 1;
+        gProfSlots[id].tag = tag;
+        gProfSlots[id].start = osGetTime();
     }
 }
 
 inline f32 prof_get_ms(u32 id) {
     f32 r = prof_update(id);
     if (id < 11) {
-        if (D_800D3F98[id].total != 0) {
-            return (f32)((D_800D3F98[id].total * 64) / 3000) / 1000000.0f;
+        if (gProfSlots[id].total != 0) {
+            return (f32)((gProfSlots[id].total * 64) / 3000) / 1000000.0f;
         }
         return -1.0f;
     }
@@ -177,16 +177,16 @@ inline f32 prof_get_ms(u32 id) {
 
 inline f32 prof_update(u32 id) {
     u64 now = osGetTime();
-    if (id < 11 && D_800D3F98[id].active) {
-        D_800D3F98[id].active = 0;
-        D_800D3F98[id].total += now - D_800D3F98[id].start;
+    if (id < 11 && gProfSlots[id].active) {
+        gProfSlots[id].active = 0;
+        gProfSlots[id].total += now - gProfSlots[id].start;
     }
 }
 
 inline void prof_resume(u32 id) {
-    if (id < 11 && !D_800D3F98[id].active) {
-        D_800D3F98[id].active = 1;
-        D_800D3F98[id].start = osGetTime();
+    if (id < 11 && !gProfSlots[id].active) {
+        gProfSlots[id].active = 1;
+        gProfSlots[id].start = osGetTime();
     }
 }
 
@@ -207,16 +207,16 @@ inline void prof_print(u32 id) {
     char num[24];
 
     prof_update(id);
-    if (D_800D40E8 & 0x200) {
-        if (id < 11 && D_800D3F98[id].total != 0) {
-            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, D_800D3F98[id].tag);
+    if (gButtonsHeld & 0x200) {
+        if (id < 11 && gProfSlots[id].total != 0) {
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, gProfSlots[id].tag);
             str_indent(line, 25 - strlen(line));
             ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0,
-                                                           (D_800D3F98[id].total * 64) / 3000);
+                                                           (gProfSlots[id].total * 64) / 3000);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
             ((void (*)(const char *, ...))debug_printf)((const char *)&D_800C30AC, line,
-                                                        1000000 / ((D_800D3F98[id].total * 64) / 3000));
+                                                        1000000 / ((gProfSlots[id].total * 64) / 3000));
         }
     }
 }
@@ -234,10 +234,10 @@ inline void prof_print_sync(u32 id) {
     char num[24];
 
     prof_update(id);
-    if (D_800D3F98[id].total != 0) {
-        ((void (*)(char *, const char *, ...))sprintf)(line, "%s ", D_800D3F98[id].tag);
+    if (gProfSlots[id].total != 0) {
+        ((void (*)(char *, const char *, ...))sprintf)(line, "%s ", gProfSlots[id].tag);
         str_indent(line, 40 - strlen(line));
-        ((void (*)(char *, const char *, ...))sprintf)(num, "%llu ", (D_800D3F98[id].total * 64) / 3000);
+        ((void (*)(char *, const char *, ...))sprintf)(num, "%llu ", (gProfSlots[id].total * 64) / 3000);
         str_indent(line, 10 - strlen(num));
         strcat(line, num);
         ((void (*)(const char *, ...))osSyncPrintf)("%s\n", line);
@@ -245,9 +245,9 @@ inline void prof_print_sync(u32 id) {
 }
 
 inline void prof_reset(s32 arg0, s32 arg1) {
-    *(u64 *)((u8 *)&D_800D3F98 + (arg0 << 5) + 0x10) = 0;
-    *((u8 *)&D_800D3F98 + (arg0 << 5)) = 0;
-    *(s32 *)((u8 *)&D_800D3F98 + (arg0 << 5) + 0x18) = arg1;
+    *(u64 *)((u8 *)&gProfSlots + (arg0 << 5) + 0x10) = 0;
+    *((u8 *)&gProfSlots + (arg0 << 5)) = 0;
+    *(s32 *)((u8 *)&gProfSlots + (arg0 << 5) + 0x18) = arg1;
 }
 
 inline void prof_begin(s32 arg0) {
@@ -256,11 +256,11 @@ inline void prof_begin(s32 arg0) {
 
 inline void prof_end(s32 id) {
     u64 now = osGetTime();
-    D_800D3F98[id].total += now - D_800D3F98[id].start;
+    gProfSlots[id].total += now - gProfSlots[id].start;
 }
 
 inline void prof_clear_all(void) {
-    memset(&D_800D3F98, 0, 0x140);
+    memset(&gProfSlots, 0, 0x140);
 }
 
 inline void prof_print_all(void) {
@@ -271,22 +271,22 @@ inline void prof_print_all(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (D_800D3F98[i].active == 1) {
-            D_800D3F98[i].active = 0;
-            D_800D3F98[i].total += now - D_800D3F98[i].start;
+        if (gProfSlots[i].active == 1) {
+            gProfSlots[i].active = 0;
+            gProfSlots[i].total += now - gProfSlots[i].start;
         }
-        if (D_800D3F98[i].total != 0 && (D_800D40E8 & 0x200)) {
-            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, D_800D3F98[i].tag);
+        if (gProfSlots[i].total != 0 && (gButtonsHeld & 0x200)) {
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&D_800C3094, gProfSlots[i].tag);
             str_indent(line, 25 - strlen(line));
-            us = (D_800D3F98[i].total * 64) / 3000;
+            us = (gProfSlots[i].total * 64) / 3000;
             ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&D_800C30A0, us);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
             ((void (*)(const char *, ...))debug_printf)((const char *)&D_800C30AC, line,
-                                                        1000000 / ((D_800D3F98[i].total * 64) / 3000));
+                                                        1000000 / ((gProfSlots[i].total * 64) / 3000));
         }
     }
-    if (D_800D40E8 & 0x200) {
+    if (gButtonsHeld & 0x200) {
         ((void (*)(const char *, ...))debug_printf)("\n");
     }
 }
@@ -417,21 +417,21 @@ void frame_timer_end(void) {
     frame_timer_begin();
     frame_timer_mark(0xFFFFFF);
     dt = prof_get_ms(0);
-    if (D_800E03E0 != 0) {
-        D_800AF168 = D_800AF164 = 1.0f;
-    } else if (D_800AF15C == 0 || *(u8 *)((u8 *)D_800AF148 + 0x32A) == 2 || *(u8 *)((u8 *)D_800AF148 + 0x2A2) != 0) {
-        D_800AF168 = D_800AF164 = 0.73f;
+    if (gLevelExitTimer != 0) {
+        D_800AF168 = gTimeScale = 1.0f;
+    } else if (D_800AF15C == 0 || *(u8 *)((u8 *)gPlayer + 0x32A) == 2 || *(u8 *)((u8 *)gPlayer + 0x2A2) != 0) {
+        D_800AF168 = gTimeScale = 0.73f;
     } else {
-        D_800AF168 = D_800AF164 = dt / 0.05f;
-        if (D_800AF164 > 1.0f) {
-            D_800AF164 = 1.0f;
+        D_800AF168 = gTimeScale = dt / 0.05f;
+        if (gTimeScale > 1.0f) {
+            gTimeScale = 1.0f;
         }
-        if (D_800AF164 < 0.02f) {
-            D_800AF164 = 0.02f;
+        if (gTimeScale < 0.02f) {
+            gTimeScale = 0.02f;
         }
     }
-    l = (u8 *)D_800AF154;
-    *(f32 *)(l + 0x254) += D_800AF164;
+    l = (u8 *)gCurLevel;
+    *(f32 *)(l + 0x254) += gTimeScale;
     if (*(f32 *)(l + 0x254) > 1.0f) {
         *(f32 *)(l + 0x254) -= 1.0f;
         *(u8 *)(l + 0x258) = 1;
@@ -439,10 +439,10 @@ void frame_timer_end(void) {
         *(u8 *)(l + 0x258) = 0;
     }
     {
-        f32 a = D_800AF164 * 0.01f;
+        f32 a = gTimeScale * 0.01f;
         f32 b = D_800AF168 * 0.01f;
-        *(f32 *)((u8 *)D_800AF154 + 0x240) = a;
-        *(f32 *)((u8 *)D_800AF154 + 0x248) = b;
+        *(f32 *)((u8 *)gCurLevel + 0x240) = a;
+        *(f32 *)((u8 *)gCurLevel + 0x248) = b;
     }
     prof_start(0, (s32) "Frame timer");
     if (D_800AF158 != 0) {
@@ -762,15 +762,15 @@ void rumble_load_pattern(id) u16 id;
     ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&D_800D6208, 0, 0, rom, (void *)buf, 0x410,
                                                                         &D_800E0540);
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&D_800E0540, 0, 1);
-    D_800E8428 = buf + off;
-    *((s16 *)(((u8 *)D_800AF148) + 0x32C)) = 0;
+    gReplayData = buf + off;
+    *((s16 *)(((u8 *)gPlayer) + 0x32C)) = 0;
 }
 
 s32 cont_init(u8 *c) {
     ContStat st[4];
     u8 bits;
     s32 i;
-    ((void (*)(void *, u8 *, ContStat *))osContInit)(&D_800D40F4, &bits, st);
+    ((void (*)(void *, u8 *, ContStat *))osContInit)(&gSiMesgQueue, &bits, st);
     for (i = 0; i < 4; i++) {
         if ((bits >> i) & 1 && st[i].err == 0) {
             *(s32 *)(c + 0x18) = i;
@@ -790,14 +790,14 @@ void cont_read(ContCtx *c) {
     s32 port;
     OSContPadL *p;
     if (c->port >= 0) {
-        ((s32 (*)(void *))osContStartReadData)(&D_800D40F4);
-        if (osRecvMesg(&D_800D40F4, (s32 *)&msg, 1) == 0) {
-            ((void (*)(OSContPadL *))osContGetReadData)(D_800C67D0);
+        ((s32 (*)(void *))osContStartReadData)(&gSiMesgQueue);
+        if (osRecvMesg(&gSiMesgQueue, (s32 *)&msg, 1) == 0) {
+            ((void (*)(OSContPadL *))osContGetReadData)(gContPads);
         }
-        p = &D_800C67D0[c->port];
+        p = &gContPads[c->port];
         if (c->port >= 0 && p->button != 0) {
             camera_apply_shake(0xF, 3, 1);
-            *((u8 *)D_800AF148 + 0x32A) = 8;
+            *((u8 *)gPlayer + 0x32A) = 8;
         }
     }
 }
@@ -805,8 +805,8 @@ void cont_read(ContCtx *c) {
 typedef struct { u16 btn; s8 x; s8 y; u8 err; u8 p5; } CrrPad;
 typedef struct { s32 x, y; f32 fx, fy; s32 held; s32 press; s32 port; } CrrCtx;
 typedef struct { s32 v[8]; } CrrDirs;
-extern CrrPad crr_rep __asm__("D_800C67E8");
-extern CrrPad crr_pads[] __asm__("D_800C67EE");
+extern CrrPad crr_rep __asm__("gReplayPad");
+extern CrrPad crr_pads[] __asm__("gContPadsReplay");
 extern CrrDirs crr_dirs __asm__("D_800C3440");
 void cont_read_replay(CrrCtx *c) {
     CrrDirs dirs;
@@ -818,14 +818,14 @@ void cont_read_replay(CrrCtx *c) {
     msg = NULL;
     dirs = crr_dirs;
     rep = 0;
-    if (*((u8 *)D_800AF148 + 0x32A) == 2 && D_800D9C7C == 0) {
+    if (*((u8 *)gPlayer + 0x32A) == 2 && D_800D9C7C == 0) {
         rep = D_800E951C == 0;
     }
     k = 0;
     if (c->port >= 0) {
         crr_pads[c->port].x = 0x7F;
-        ((s32 (*)(void *))osContStartReadData)(&D_800D40F4);
-        if (osRecvMesg(&D_800D40F4, (s32 *)&msg, 1) == 0) {
+        ((s32 (*)(void *))osContStartReadData)(&gSiMesgQueue);
+        if (osRecvMesg(&gSiMesgQueue, (s32 *)&msg, 1) == 0) {
             ((void (*)(void *))osContGetReadData)(crr_pads);
         }
         if (crr_pads[c->port].x == 0x7F) {
@@ -834,21 +834,21 @@ void cont_read_replay(CrrCtx *c) {
         p = &crr_pads[c->port];
     }
     if (rep) {
-        if (c->port >= 0 && p->btn != 0 && *(u16 *)((u8 *)D_800AF148 + 0x32C) >= 0x1F) {
+        if (c->port >= 0 && p->btn != 0 && *(u16 *)((u8 *)gPlayer + 0x32C) >= 0x1F) {
             ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
-            sfx_stop_all(&D_800D3720, 0xF);
+            sfx_stop_all(&gSfxPlayer, 0xF);
             camera_apply_shake(0xF, 3, 1);
-            *((u8 *)D_800AF148 + 0x32A) = 8;
+            *((u8 *)gPlayer + 0x32A) = 8;
         }
         p = &crr_rep;
         memset((u8 *)p, 0, 6);
-        k = ((u8 *)D_800E8428)[*(u16 *)((u8 *)D_800AF148 + 0x32C)];
+        k = ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C)];
         if (k == 0xFF) {
-            *((u8 *)D_800AF148 + 0x32A) = 4;
+            *((u8 *)gPlayer + 0x32A) = 4;
             camera_apply_shake(0xF, 3, 1);
             k = 0;
         } else {
-            if (!(u16)gfx_get_letterbox(D_800AF148) && ((u8 *)D_800E8428)[*(u16 *)((u8 *)D_800AF148 + 0x32C) + 0xF] == 0xFF) {
+            if (!(u16)gfx_get_letterbox(gPlayer) && ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C) + 0xF] == 0xFF) {
                 camera_apply_shake(0xF, 3, 1);
             }
             if (k & 7) {
@@ -858,8 +858,8 @@ void cont_read_replay(CrrCtx *c) {
                 p->btn |= 0x8000;
             }
         }
-        if (*((u8 *)D_800AF148 + 0x32A) != 4) {
-            (*(u16 *)((u8 *)D_800AF148 + 0x32C))++;
+        if (*((u8 *)gPlayer + 0x32A) != 4) {
+            (*(u16 *)((u8 *)gPlayer + 0x32C))++;
         }
     }
     if ((u8)(p->x + 4) >= 9) {
@@ -924,7 +924,7 @@ void cont_read_replay(CrrCtx *c) {
                 }
             } else if (D_800AF124 == 2) {
                 if (c->held == 8) {
-                    D_800AF161 = 1;
+                    gReplayActive = 1;
                     ((void (*)(void))debug_menu_update)();
                 }
                 D_800AF124 = 0;
@@ -953,7 +953,7 @@ typedef struct { f32 f; } IuF;
         u16 h_ = *(u16 *)(fp);                                                                                         \
         *(u16 *)(fp) = ((h_ & 0xFF80) - 0x180) | (h_ & 0x7F);                                                          \
     }
-#define PL ((u8 *)D_800AF148)
+#define PL ((u8 *)gPlayer)
 #define PLW(o) (*(s32 *)(PL + (o)))
 #define FABS(x) __builtin_fabs(x)
 typedef struct { f32 x, y, z; } IuV;
@@ -963,7 +963,7 @@ typedef struct { s32 n; u8 p4[0x14]; } IuWe;
 typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
 #define PF(o) (((IuF *)(PL + (o)))->f)
 #define PV3(o) (*(IuV *)(PL + (o)))
-#define LV ((IuL *)D_800AF154)
+#define LV ((IuL *)gCurLevel)
 #define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_helicopter)(p, f)
 #define PCAM(v, p) ((s32 (*)(IuV, u8 *))player_camera_update)(v, p)
 void input_update(u8 *a) {
@@ -980,7 +980,7 @@ void input_update(u8 *a) {
     s32 i;
 
     s1 = 0;
-    if (((u8 *)D_800AF154)[0x258] != 0) {
+    if (((u8 *)gCurLevel)[0x258] != 0) {
         D_800AF130++;
     }
     if (D_800D9C7C != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || D_800D2790 != 0.0f || PL[0x32A] == 2) {
@@ -1007,7 +1007,7 @@ void input_update(u8 *a) {
     if (dialog_handle_input(a) & 0xFF) {
         return;
     }
-    if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && D_800E03E0 == 0 && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
+    if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
         if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && ((IuW *)PL)->w[PLW(0x27C)].n > 0) {
             D_800AF128 = 0;
         }
@@ -1021,7 +1021,7 @@ void input_update(u8 *a) {
     if (PLW(0x2F0) == 8 || (PL[0x2F4] & 8)) {
         s2 = 1;
     }
-    if (D_800E03E0 == 0) {
+    if (gLevelExitTimer == 0) {
         v.x = D_800E9C10 * *(f32 *)(a + 8) + D_800E9C18 * *(f32 *)(a + 0xC);
         v.y = 0.0f;
         v.z = D_800E9C30 * *(f32 *)(a + 8) + D_800E9C38 * *(f32 *)(a + 0xC);
@@ -1086,7 +1086,7 @@ void input_update(u8 *a) {
             D_800D2790 = 0.0f;
         }
     } else {
-        if (D_800E03E0 >= 0x15 || D_800E03E2 == 0) {
+        if (gLevelExitTimer >= 0x15 || gLevelExitKind == 0) {
             f32 t = PF(0x2C0);
             D_800D2790 = 0.64f;
             PF(0x2C8) = t;
@@ -1108,7 +1108,7 @@ void input_update(u8 *a) {
             *(u32 *)(a + 0x14) = 0;
         }
     }
-    if (D_800E03E0 == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && D_800D9C7C == 0) {
+    if (gLevelExitTimer == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && D_800D9C7C == 0) {
         if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))gfx_get_letterbox)() & 0xFFFF)) {
             player_start_whip(PL);
         }
@@ -1174,17 +1174,17 @@ void input_update(u8 *a) {
                 D_800AF12C = 0;
             }
         }
-        if ((D_800D40EC & 0x10) && D_800E022D != 0) {
+        if ((gButtonsPressed & 0x10) && D_800E022D != 0) {
             player_cycle_weapon(PL);
             if (PLW(0x27C) == 0xD) {
                 PLW(0x27C) = 0;
             }
         }
-        if (D_800AF161 != 0) {
-            if (D_800AF15A != 0 && (D_800D40EC & 0x200)) {
+        if (gReplayActive != 0) {
+            if (D_800AF15A != 0 && (gButtonsPressed & 0x200)) {
                 D_800AF15A = 0;
             }
-            if (D_800AF161 != 0 && (D_800D40EC & 0x20)) {
+            if (gReplayActive != 0 && (gButtonsPressed & 0x20)) {
                 n = 0;
                 for (i = 0; i < LV->n; i++) {
                     if (LV->o[i].id != NULL && *LV->o[i].id == 0xF) {

@@ -57,16 +57,16 @@ s32 snd_channel_play_sfx(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4);   
 s32 snd_start_sequence(void *arg0);                                                      /* static */
 void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2);                                       /* static */
 extern s32 D_80000300;
-extern void *D_800AF154;
+extern void *gCurLevel;
 extern u32 D_800AF200;
-extern s32 D_800AF204;
+extern s32 gActiveHeap;
 extern s32 D_800AF208;
 extern u8 D_800AF20C;
 extern u8 D_800AF20D;
 extern M2C_UNK D_800AF210;
 extern s32 D_800AF2EC;
 extern M2C_UNK D_800B6E50;
-extern M2C_UNK D_800BB340;
+extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
 extern M2C_UNK D_800C399C;
 extern u32 D_800CB180;
@@ -74,17 +74,17 @@ extern u32 D_800CB184;
 extern s32 D_800CB190;
 extern s32 *D_800CB194;
 extern s32 (*D_800CB198)();
-extern s32 D_800CB1A4;
+extern s32 gSndVoiceCount;
 extern s32 *D_800CB1A8;
-extern s32 *D_800CB1AC;
+extern s32 *gSndVoices;
 extern s8 *D_800CB1B0;
 extern s32 D_800CB1B4;
 extern s32 D_800CB1B8;
 extern u16 D_800CB1BC;
 extern u16 D_800CB1BE;
-extern s32 D_800CB1C0;
-extern s32 D_800CB1C4;
-extern void *D_800CB1C8;
+extern s32 gSndNextHandle;
+extern s32 gSndRandomSeed;
+extern void *gSndCurBank;
 extern void *D_800CB1CC;
 extern s32 D_800CB1D0;
 extern s32 D_800CB1D4;
@@ -99,7 +99,7 @@ extern u32 D_800D27A4;
 extern u32 D_800D4180;
 extern s32 D_800D4184;
 extern s32 D_800D8F78;
-extern u32 D_800DFB00;
+extern u32 gHeapTops;
 extern u32 D_800DFB04;
 extern u32 D_800E0528;
 extern u32 D_800E052C;
@@ -366,33 +366,33 @@ s32 mtx4_invert(f32 out[4][4], f32 in[4][4]) {
 }
 
 void heap_reset_level(void) {
-    if ((u32)(D_800DFB04 - D_800DFB00) < 0x4E20U) {
+    if ((u32)(D_800DFB04 - gHeapTops) < 0x4E20U) {
         heap_restore_mark();
         asset_free(&D_800BBCD0);
-        asset_free(&D_800BB340);
+        asset_free(&gTextureAtlas);
         asset_free_temp(&D_800B6E50);
-        backdrop_load(M2C_FIELD(D_800AF154, u16 *, 0x168));
+        backdrop_load(M2C_FIELD(gCurLevel, u16 *, 0x168));
         player_model_load();
     }
 }
 
 void heap_save_mark(void) {
-    D_800D27A4 = D_800DFB00;
+    D_800D27A4 = gHeapTops;
 }
 
 void heap_restore_mark(void) {
-    D_800DFB00 = D_800D27A4;
+    gHeapTops = D_800D27A4;
 }
 
 void heap_init(void) {
-    D_800DFB00 = 0;
+    gHeapTops = 0;
     D_800E0528 = 0;
     D_800E052C = 0;
     D_800DFB04 = D_800AF200;
 }
 
 void heap_select(s32 arg0) {
-    D_800AF204 = arg0;
+    gActiveHeap = arg0;
 }
 
 extern char D_800C399C_s[] __asm__("D_800C399C");
@@ -406,9 +406,9 @@ void *heap_reserve(u32 n) {
     if (D_800AF20C) {
         osSyncPrintf("Reserve %d\n", n);
     }
-    h = D_800AF204;
+    h = gActiveHeap;
     if (h == 0) {
-        top = &D_800DFB00;
+        top = &gHeapTops;
         if (D_800DFB04 < *top + n) {
             debug_printf(D_800C399C_s, h);
             return NULL;
@@ -419,10 +419,10 @@ void *heap_reserve(u32 n) {
             off += 4 - pad;
         }
         memset((u8 *)&D_80165800 + *top, 0, n);
-        top[D_800AF204] += n;
+        top[gActiveHeap] += n;
         D_800AF208 += n;
-        if (top[D_800AF204] > (&D_800E0528)[D_800AF204]) {
-            (&D_800E0528)[D_800AF204] = top[D_800AF204];
+        if (top[gActiveHeap] > (&D_800E0528)[gActiveHeap]) {
+            (&D_800E0528)[gActiveHeap] = top[gActiveHeap];
         }
         return (u8 *)&D_80165800 + off;
     }
@@ -439,10 +439,10 @@ void *heap_reserve(u32 n) {
     }
     off = (u32)((u8 *)&D_80165800 + off);
     memset((void *)off, 0, n);
-    top[D_800AF204] -= n;
+    top[gActiveHeap] -= n;
     D_800AF208 += n;
-    if (D_800AF200 - top[D_800AF204] > (&D_800E0528)[D_800AF204]) {
-        (&D_800E0528)[D_800AF204] = D_800AF200 - top[D_800AF204];
+    if (D_800AF200 - top[gActiveHeap] > (&D_800E0528)[gActiveHeap]) {
+        (&D_800E0528)[gActiveHeap] = D_800AF200 - top[gActiveHeap];
     }
     return (void *)off;
 }
@@ -459,9 +459,9 @@ void *heap_reserve_aligned(u32 n) {
     if (D_800AF20C) {
         osSyncPrintf("Reserve aligned %d\n", n);
     }
-    h = D_800AF204;
+    h = gActiveHeap;
     if (h == 0) {
-        top = &D_800DFB00;
+        top = &gHeapTops;
         if (D_800DFB04 < *top + n) {
             debug_printf(D_800C399C_s, h);
             return NULL;
@@ -472,10 +472,10 @@ void *heap_reserve_aligned(u32 n) {
             off += 8 - pad;
         }
         memset((u8 *)&D_80165800 + *top, 0, n);
-        top[D_800AF204] += n;
+        top[gActiveHeap] += n;
         D_800AF208 += n;
-        if (top[D_800AF204] > (&D_800E0528)[D_800AF204]) {
-            (&D_800E0528)[D_800AF204] = top[D_800AF204];
+        if (top[gActiveHeap] > (&D_800E0528)[gActiveHeap]) {
+            (&D_800E0528)[gActiveHeap] = top[gActiveHeap];
         }
         return (u8 *)&D_80165800 + off;
     }
@@ -492,10 +492,10 @@ void *heap_reserve_aligned(u32 n) {
     }
     off = (u32)((u8 *)&D_80165800 + off);
     memset((void *)off, 0, n);
-    top[D_800AF204] -= n;
+    top[gActiveHeap] -= n;
     D_800AF208 += n;
-    if (D_800AF200 - top[D_800AF204] > (&D_800E0528)[D_800AF204]) {
-        (&D_800E0528)[D_800AF204] = D_800AF200 - top[D_800AF204];
+    if (D_800AF200 - top[gActiveHeap] > (&D_800E0528)[gActiveHeap]) {
+        (&D_800E0528)[gActiveHeap] = D_800AF200 - top[gActiveHeap];
     }
     return (void *)off;
 }
@@ -504,11 +504,11 @@ void heap_nop(void) {
 }
 
 void heap_clear(void) {
-    if (D_800AF204 == 0) {
-        D_800DFB00 = 0;
+    if (gActiveHeap == 0) {
+        gHeapTops = 0;
         return;
     }
-    (&D_800DFB00)[D_800AF204] = D_800AF200;
+    (&gHeapTops)[gActiveHeap] = D_800AF200;
 }
 
 void heap_snapshot(void) {
@@ -518,7 +518,7 @@ void heap_snapshot(void) {
 
     i = 0;
     dst = &D_800D4180;
-    src = &D_800DFB00;
+    src = &gHeapTops;
     do {
         *dst++ = *src++;
         i++;
@@ -538,7 +538,7 @@ __asm__(
 // clang-format on
 
 void heap_print_usage(s32 arg0) {
-    debug_printf(D_800C39CC, arg0, (D_800DFB00 - D_800D4180) + (D_800D4184 - D_800DFB04));
+    debug_printf(D_800C39CC, arg0, (gHeapTops - D_800D4180) + (D_800D4184 - D_800DFB04));
 }
 
 // clang-format off
@@ -562,24 +562,24 @@ extern char D_800C39D4[];
 extern char D_800C39F8[];
 
 void heap_print_stats(void) {
-    debug_printf(D_800C39D4, 0, D_800DFB00, D_800E0528);
+    debug_printf(D_800C39D4, 0, gHeapTops, D_800E0528);
     debug_printf(D_800C39F8, 1, D_800AF200 - D_800DFB04, D_800E052C);
 }
 
 void heap_set_top(s32 i, u8 *p) {
-    (&D_800DFB00)[i] = p - (u8 *)&D_80165800;
+    (&gHeapTops)[i] = p - (u8 *)&D_80165800;
 }
 
 void heap_toggle_lock(s32 arg0) {
     if (arg0 & 0xFF) {
         if (D_800AF20D == 0) {
             D_800AF20D = 1;
-            D_800CB180 = D_800DFB00;
+            D_800CB180 = gHeapTops;
             D_800CB184 = D_800DFB04;
         }
     } else if (D_800AF20D != 0) {
         D_800AF20D = 0;
-        D_800DFB00 = D_800CB180;
+        gHeapTops = D_800CB180;
         D_800DFB04 = D_800CB184;
     }
 }

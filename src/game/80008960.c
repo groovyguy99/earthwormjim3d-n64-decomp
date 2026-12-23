@@ -45,7 +45,7 @@ extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
 extern s32 D_800A6B2C;
 extern u16 D_800A6B2E;
-extern void *D_800AF148;
+extern void *gPlayer;
 extern s32 D_800B1360;
 extern s32 D_800B22E0;
 extern s32 D_800B22F0;
@@ -75,7 +75,7 @@ extern M2C_UNK D_800BB328;
 extern u8 D_800BB330;
 extern M2C_UNK D_800BB334;
 extern u8 D_800BB33C;
-extern M2C_UNK D_800BB340;
+extern M2C_UNK gTextureAtlas;
 extern u8 D_800BB348;
 extern M2C_UNK D_800BBCD0;
 extern u8 D_800BBCD8;
@@ -178,7 +178,7 @@ void *asset_table_lookup(u16 id) {
         case 0x1C00:
             return &((AtlE *)&D_800BB328)[id & 0x3FF];
         case 0x2400:
-            return &((AtlE *)&D_800BB340)[id & 0x3FF];
+            return &((AtlE *)&gTextureAtlas)[id & 0x3FF];
         case 0x2000:
             return &((AtlE *)&D_800BB334)[id & 0x3FF];
         case 0x2800:
@@ -1247,7 +1247,7 @@ extern AcrA acr_D_800BADF4[] __asm__("D_800BADF4");
 extern AcrA acr_D_800BB328[] __asm__("D_800BB328");
 extern AcrA acr_D_800BB334[] __asm__("D_800BB334");
 extern AcrA acr_D_800BBCD0[] __asm__("D_800BBCD0");
-extern AcrA acr_D_800BB340[] __asm__("D_800BB340");
+extern AcrA acr_D_800BB340[] __asm__("gTextureAtlas");
 extern AcrA acr_D_800BD210[] __asm__("D_800BD210");
 extern AcrB acr_D_800B1360[] __asm__("D_800B1360");
 extern AcrB acr_D_800B73B0[] __asm__("D_800B73B0");
@@ -1460,13 +1460,13 @@ void level_load_assets(u8 sections, s32 level) {
                 v->c.b = c.b;
             }
             if (level == 0x15) {
-                if (*(u8 *)((u8 *)D_800AF148 + 0x5B0)) {
+                if (*(u8 *)((u8 *)gPlayer + 0x5B0)) {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 0xC);
                 } else {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 3);
                 }
             } else {
-                if (*(u8 *)((u8 *)D_800AF148 + 0x5B0)) {
+                if (*(u8 *)((u8 *)gPlayer + 0x5B0)) {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 0xA);
                 } else {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 1);
@@ -1505,24 +1505,24 @@ void level_load_sections(u16 *arg) {
     LlsE *p;
 
     total = (D_800BCF89 + D_800BD181 + D_800BD169) * lls_tab[k].n;
-    *(LlsE **)((u8 *)D_800AF148 + 0x560) = ((LlsE * (*)(s32)) heap_reserve_aligned)(total * 16);
+    *(LlsE **)((u8 *)gPlayer + 0x560) = ((LlsE * (*)(s32)) heap_reserve_aligned)(total * 16);
     for (i = 0, j = 0; i < total; i++) {
-        (*(LlsE **)((u8 *)D_800AF148 + 0x560))[i] = lls_tab[k].src[j];
+        (*(LlsE **)((u8 *)gPlayer + 0x560))[i] = lls_tab[k].src[j];
         j++;
         if (j >= lls_tab[k].n) {
             j = 0;
         }
     }
     hdr = 0x03000000;
-    if (*((u8 *)D_800AF148 + 0x5B0) == 0) {
+    if (*((u8 *)gPlayer + 0x5B0) == 0) {
         ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
-            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 10);
+            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)gPlayer + 0x564, 0, 0, 10);
     } else {
         ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
-            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)D_800AF148 + 0x564, 0, 0, 1);
+            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)gPlayer + 0x564, 0, 0, 1);
     }
-    *(void **)((u8 *)D_800AF148 + 0x568) = heap_reserve(0x574);
-    p = *(LlsE **)((u8 *)D_800AF148 + 0x560);
+    *(void **)((u8 *)gPlayer + 0x568) = heap_reserve(0x574);
+    p = *(LlsE **)((u8 *)gPlayer + 0x560);
     for (m = 0; m < D_800BCF89; m++) {
         ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x11, m, p);
         p += lls_tab[k].n;
@@ -1626,7 +1626,7 @@ void player_model_load(void) {
     u32 var_s1;
     u32 var_s1_2;
     var_s1 = 0x4831;
-    if (((*((u8 *)(((s8 *)D_800AF148) + 0x5B0))) != 0) || (D_800E9EF8 == 0x14)) {
+    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) != 0) || (D_800E9EF8 == 0x14)) {
         do {
             temp_s0 = var_s1 & 0xFFFF;
             model_load(temp_s0, 0, 0);
@@ -1638,7 +1638,7 @@ void player_model_load(void) {
         model_load(0x4835, 0, 0);
         model_lookup_player(0x4835);
     }
-    if (((*((u8 *)(((s8 *)D_800AF148) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14)) {
+    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) == 0) || (D_800E9EF8 == 0x14)) {
         var_s1_2 = 0x4826;
         var_s0 = 0x4826 & 0xFFFF;
         do {

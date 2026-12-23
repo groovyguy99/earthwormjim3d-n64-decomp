@@ -16,7 +16,7 @@ typedef struct {
     u32 start;
     s32 len;
 } StreamEnt;
-extern StreamEnt D_800A5CC0[];
+extern StreamEnt gCutEventDefs[];
 typedef struct {
     u32 rem;
     s32 len;
@@ -36,7 +36,7 @@ typedef struct {
     VssState st;
 } MsdBuf;
 extern MsdBuf msd_buf __asm__("D_800D8F80");
-extern u8 D_800A9414;
+extern u8 gCutSequences;
 extern s32 D_800A9CB8;
 extern u8 D_800A9CBE;
 extern s16 D_800C4290;
@@ -100,7 +100,7 @@ void music_stream_init(MsiCfg *cfg) {
     D_800A9CBE = 0;
     D_800D9C72 = 0;
     D_800D9C74 = 0;
-    music_stream_select(D_800A9414 - 1);
+    music_stream_select(gCutSequences - 1);
 }
 
 void music_stream_play(u16 id) {
@@ -122,13 +122,13 @@ void music_stream_play(u16 id) {
 
 extern VssState mss_state __asm__("D_800E1A78");
 void music_stream_select(s32 i) {
-    mss_state.len = D_800A5CC0[i].len;
-    mss_state.start = D_800A5CC0[i].start;
+    mss_state.len = gCutEventDefs[i].len;
+    mss_state.start = gCutEventDefs[i].start;
     D_800A5CB0 = 1;
     mss_state.x6C = 0;
     mss_state.vol = 0x80;
     mss_state.active = 1;
-    mss_state.pos = D_800A5CC0[i].start;
+    mss_state.pos = gCutEventDefs[i].start;
     mss_state.rem = 0x0FFFFFFF;
 }
 
@@ -158,12 +158,12 @@ void music_stream_dma(u32 off)
 
 extern VssState vss_state __asm__("D_800D9C5C");
 inline void voice_stream_select(s32 i) {
-    vss_state.len = D_800A5CC0[i].len;
-    vss_state.start = D_800A5CC0[i].start;
+    vss_state.len = gCutEventDefs[i].len;
+    vss_state.start = gCutEventDefs[i].start;
     vss_state.x6C = 0;
     vss_state.vol = 0x80;
     vss_state.active = 1;
-    vss_state.pos = D_800A5CC0[i].start;
+    vss_state.pos = gCutEventDefs[i].start;
     vss_state.rem = 0x0FFFFFFF;
 }
 
@@ -294,7 +294,7 @@ s16 *stream_dma_callback(u16 n) {
     if (msd_buf.st.pos + msd_buf.st.len < msd_buf.st.start) {
         {
         register s32 v asm("$2"); register s32 q asm("$3"); register s32 a0 asm("$4"); register u8 *base asm("$6");
-        q = msd_buf.st.x18; asm(""); a0 = msd_buf.st.x16; asm(""); base = &D_800A9414; asm("");
+        q = msd_buf.st.x18; asm(""); a0 = msd_buf.st.x16; asm(""); base = &gCutSequences; asm("");
         q = q + 1; asm(""); v = a0 << 6; v = v + a0; a0 = v << 1; asm("");
         msd_buf.st.x18 = q; asm(""); q = q & 0xFFFF; asm(""); tb = (u8 *)(a0 + (s32)base); asm("");
         if (tb[q] == 0) {

@@ -31,20 +31,20 @@ typedef struct {
     s32 frames;
     s32 p4;
 } CutEvDef;
-extern CutEvDef D_800A5CC0[];
+extern CutEvDef gCutEventDefs[];
 typedef struct {
     u16 seq;
     u16 count;
 } CutPos;
 extern CutPos gCutPos; /* alias of D_800D9C72/D_800D9C74 */
-extern CutSeq D_800A9414[];
+extern CutSeq gCutSequences[];
 extern u8 D_800AF140;
-extern void *D_800AF148;
-extern void *D_800AF154;
+extern void *gPlayer;
+extern void *gCurLevel;
 extern M2C_UNK D_800BEDA0;
 extern f64 D_800BF558;
-extern s16 D_800D2794;
-extern M2C_UNK D_800D3720;
+extern s16 gLanguage;
+extern M2C_UNK gSfxPlayer;
 extern s32 D_800D9C64;
 extern s32 D_800D9C68;
 extern u16 D_800D9C72;
@@ -90,7 +90,7 @@ s32 cutscene_count_events(void) {
         return 0;
     }
     for (i = 0; i < gCutPos.count; i++) {
-        n += D_800A5CC0[D_800A9414[gCutPos.seq].ev[i] - 1].p4;
+        n += gCutEventDefs[gCutSequences[gCutPos.seq].ev[i] - 1].p4;
     }
     n += D_800D9C64 - D_800D9C68;
     return n * 2;
@@ -342,7 +342,7 @@ extern f32 ccu_cam[16] __asm__("D_800E9C10");
 typedef struct {
     f32 x, y, z;
 } CcuV;
-#define CCP(o, t) (*(t *)((u8 *)D_800AF148 + (o)))
+#define CCP(o, t) (*(t *)((u8 *)gPlayer + (o)))
 void cutscene_camera_update(u8 *obj) {
     s32 t = 0;
     s32 i;
@@ -367,13 +367,13 @@ void cutscene_camera_update(u8 *obj) {
         total = 0;
     } else {
         for (i = 0; i < D_800D9C74; i++) {
-            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
         }
         t += D_800D9C64 - D_800D9C68;
         total = t * 2;
     }
     ft = (f32)total / 908.0f - 56.0f;
-    P = D_800AF148;
+    P = gPlayer;
     fr = ft;
     if (fr < 0) {
         *(f32 *)(P + 0x34) = 200.0f;
@@ -459,19 +459,19 @@ void cutscene_camera_update(u8 *obj) {
         vol = 135;
     }
     if (fr == 0xC7 || fr == 0xE5) {
-        sfx_play_loop(&D_800D3720, 0xB5, 100, 100, 0, 3);
+        sfx_play_loop(&gSfxPlayer, 0xB5, 100, 100, 0, 3);
     }
     if (fr == 0xC7) {
-        sfx_play_loop(&D_800D3720, 0xB9, 100, 100, 0, 3);
+        sfx_play_loop(&gSfxPlayer, 0xB9, 100, 100, 0, 3);
     }
     if (fr == 0xC8) {
-        sfx_play_loop(&D_800D3720, 0xB7, 100, vol, 0, 3);
+        sfx_play_loop(&gSfxPlayer, 0xB7, 100, vol, 0, 3);
     }
     if (fr == 0xE6) {
-        sfx_play_loop(&D_800D3720, 0xB8, 100, vol, 0, 3);
+        sfx_play_loop(&gSfxPlayer, 0xB8, 100, vol, 0, 3);
     }
     if (fr == 0xF5) {
-        sfx_play_loop(&D_800D3720, 0xB6, 100, 100, 0, 3);
+        sfx_play_loop(&gSfxPlayer, 0xB6, 100, 100, 0, 3);
     }
 }
 
@@ -487,7 +487,7 @@ void cutscene_apply_player_rot(u8 **o) {
         total = 0;
     } else {
         for (i = 0; i < D_800D9C74; i++) {
-            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
         }
         t += D_800D9C64 - D_800D9C68;
         total = t * 2;
@@ -523,7 +523,7 @@ inline s32 cutscene_has_event_a(void) {
         total = 0;
     } else {
         for (i = 0; i < D_800D9C74; i++) {
-            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
         }
         t += D_800D9C64 - D_800D9C68;
         total = t * 2;
@@ -539,7 +539,7 @@ s32 cutscene_has_event_b(void) {
         total = 0;
     } else {
         for (i = 0; i < D_800D9C74; i++) {
-            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
         }
         t += D_800D9C64 - D_800D9C68;
         total = t * 2;
@@ -566,7 +566,7 @@ void cutscene_update_player(CupG **gp) {
         total = 0;
     } else {
         for (i = 0; i < D_800D9C74; i++) {
-            t += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+            t += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
         }
         t += D_800D9C64 - D_800D9C68;
         total = t * 2;
@@ -637,7 +637,7 @@ static __inline__ s32 cut_count_k(void) {
         return 0;
     }
     for (i = 0; i < D_800D9C74; i++) {
-        n += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        n += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
     }
     n += D_800D9C64 - D_800D9C68;
     return n * 2;
@@ -647,7 +647,7 @@ void cutscene_update_level21(Gfx **gp) {
     u8 a;
     Gfx *g;
 
-    if (*(u16 *)((u8 *)D_800AF154 + 0x168) == 0x15) {
+    if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x15) {
         f = (u32)cut_count_k() / 908.0f;
         if (f < 56.0f) {
             a = 0;
@@ -676,17 +676,17 @@ static __inline__ s32 cut_count_j(void) {
         return 0;
     }
     for (i = 0; i < D_800D9C74; i++) {
-        n += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        n += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
     }
     n += D_800D9C64 - D_800D9C68;
     return n * 2;
 }
 s32 cutscene_allows_input(void) {
-    if (*(u16 *)((u8 *)D_800AF154 + 0x168) != 0x15) {
+    if (*(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) {
         return 1;
     }
     if ((u32)cut_count_j() / 908.0f > 392.0f) {
-        return ((u8 *)D_800AF148)[0x5B0];
+        return ((u8 *)gPlayer)[0x5B0];
     }
     return 1;
 }
@@ -698,13 +698,13 @@ static __inline__ s32 cut_count_i(void) {
         return 0;
     }
     for (i = 0; i < D_800D9C74; i++) {
-        n += D_800A5CC0[D_800A9414[D_800D9C72].ev[i] - 1].p4;
+        n += gCutEventDefs[gCutSequences[D_800D9C72].ev[i] - 1].p4;
     }
     n += D_800D9C64 - D_800D9C68;
     return n * 2;
 }
 s32 cutscene_allows_camera(void) {
-    if (*(u16 *)((u8 *)D_800AF154 + 0x168) != 0x15) {
+    if (*(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) {
         return 1;
     }
     return (u32)cut_count_i() / 908.0f > 320.0f;
@@ -736,7 +736,7 @@ s32 credits_layout_text(void *ctx, u16 scroll) {
                 h = CL(off)->id; if (h == 0) {
                     goto end;
                 }
-                { s32 l = D_800D2794; s = strs[h].s[l]; }
+                { s32 l = gLanguage; s = strs[h].s[l]; }
             }
             if (strcmp(s, &D_800BEDA0) == 0) {
                 return 1;

@@ -42,8 +42,8 @@ extern M2C_UNK D_13D50;
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
-extern void *D_800AF154;
-extern f32 D_800AF164;
+extern void *gCurLevel;
+extern f32 gTimeScale;
 extern M2C_UNK D_800BD2D2;
 extern M2C_UNK D_800BD2D4;
 extern M2C_UNK D_800BD2D8;
@@ -205,7 +205,7 @@ s32 char_draw(Gfx **gp, u8 *o) {
         GW(0xBC00400A, *(s32 *)(o + 0x14C));
         GW(0xBC00440A, *(s32 *)(o + 0x14C));
         fl = 1;
-        if (((u8 *)D_800AF154)[0x258] != 0) {
+        if (((u8 *)gCurLevel)[0x258] != 0) {
             o[0x150]++;
         }
         break;
@@ -217,17 +217,17 @@ s32 char_draw(Gfx **gp, u8 *o) {
         GW(0xBC00400A, *(s32 *)(o + 0x14C));
         GW(0xBC00440A, *(s32 *)(o + 0x14C));
         fl = 1;
-        if (((u8 *)D_800AF154)[0x258] != 0) {
+        if (((u8 *)gCurLevel)[0x258] != 0) {
             o[0x150]++;
         }
         break;
     case 3:
-        if (((u8 *)D_800AF154)[0x258] != 0) {
+        if (((u8 *)gCurLevel)[0x258] != 0) {
             o[0x150] = c + 1;
         }
         break;
     case 4:
-        if (((u8 *)D_800AF154)[0x258] != 0) {
+        if (((u8 *)gCurLevel)[0x258] != 0) {
             o[0x150] = 0;
         }
         break;
@@ -559,9 +559,9 @@ void char_anim_align(u8 *o) {
     V3C up;
     f[0xB0 / 4] = (f[0xB0 / 4] * 5.0f + f[0x80 / 4] * f[0xA4 / 4]) / 6.0f;
     f[0xB8 / 4] = (f[0xB8 / 4] * 5.0f + f[0x88 / 4] * f[0xA4 / 4]) / 6.0f;
-    f[0x70 / 4] += f[0xB0 / 4] * D_800AF164;
-    f[0x74 / 4] += f[0xB4 / 4] * D_800AF164;
-    f[0x78 / 4] += f[0xB8 / 4] * D_800AF164;
+    f[0x70 / 4] += f[0xB0 / 4] * gTimeScale;
+    f[0x74 / 4] += f[0xB4 / 4] * gTimeScale;
+    f[0x78 / 4] += f[0xB8 / 4] * gTimeScale;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
@@ -588,14 +588,14 @@ u8 char_anim_play_blend(CapbO *o, u8 move, u16 n) {
     o->done = 0;
     o->prev = o->frame;
     if (move) {
-        o->acc += (f32)__builtin_fsqrt(o->vx * o->vx + o->vz * o->vz) * D_800AF164;
+        o->acc += (f32)__builtin_fsqrt(o->vx * o->vx + o->vz * o->vz) * gTimeScale;
         q = o->acc / step;
         adv = q;
         o->acc -= adv * step;
     } else {
         inv = 1.0f / n;
         t = 0.04f;
-        t = D_800AF164 * t;
+        t = gTimeScale * t;
         o->acc += t;
         q = o->acc / inv;
         adv = q;
@@ -634,7 +634,7 @@ extern BoneRow D_800BD2D0[];
 typedef struct {
     f32 m[16];
 } M16;
-extern M16 D_800AF1C0;
+extern M16 gIdentityMatrix;
 void *heap_reserve_aligned(s32);
 void vec3_normalize(f32 *);
 typedef struct {
@@ -656,7 +656,7 @@ typedef struct {
 CharShadow *char_shadow_alloc_a(u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
     s32 i;
-    c->mtx = D_800AF1C0;
+    c->mtx = gIdentityMatrix;
     c->fwd[1] = 0.0f;
     c->fwd[0] = 1.0f;
     c->fwd[2] = 1.0f;
@@ -683,7 +683,7 @@ CharShadow *char_shadow_alloc_a(u8 *owner) {
 CharShadow *char_shadow_alloc_b(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
     s32 i;
-    c->mtx = D_800AF1C0;
+    c->mtx = gIdentityMatrix;
     c->fwd[1] = 0.0f;
     c->fwd[0] = 1.0f;
     c->fwd[2] = 1.0f;
@@ -713,7 +713,7 @@ CharShadow *char_shadow_alloc_b(s32 a0, s32 a1, s32 a2, s32 a3, f32 x, f32 z, u8
 CharShadow *char_shadow_alloc_c(f32 x, f32 y, f32 z, u8 *owner) {
     CharShadow *c = heap_reserve_aligned(0x158);
     s32 i;
-    c->mtx = D_800AF1C0;
+    c->mtx = gIdentityMatrix;
     c->fwd[1] = 0.0f;
     c->fwd[0] = 1.0f;
     c->fwd[2] = 1.0f;

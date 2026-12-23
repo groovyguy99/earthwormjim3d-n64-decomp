@@ -9,19 +9,19 @@ u8 D_800AF140 = 0x01;
 
 u8 D_800AF141 = 0x02;
 
-s16 D_800AF142 = 0;
+s16 gScreenWidth = 0;
 
-s16 D_800AF144 = 0;
+s16 gScreenHeight = 0;
 
 u8 D_800AF146 = 0x00;
 
 u8 D_800AF147 = 0x00;
 
-void *D_800AF148[] = { D_800C6810, 0 };
+void *gPlayer[] = { D_800C6810, 0 };
 
 s32 D_800AF150 = 0;
 
-void *D_800AF154 = D_800E9D90;
+void *gCurLevel = D_800E9D90;
 
 u8 D_800AF158 = 0x00;
 
@@ -41,7 +41,7 @@ u8 D_800AF15F = 0x00;
 
 u8 D_800AF160[] = { 0x00, 0x00, 0x00, 0x00 };
 
-f32 D_800AF164 = 0.5f;
+f32 gTimeScale = 0.5f;
 
 f32 D_800AF168[] = { 0.5f, 0.0f };
 
@@ -54,7 +54,7 @@ u32 D_800AF170[] = {
 
 s32 D_800AF1B0[] = { 0, 0, 0, 0 };
 
-f32 D_800AF1C0[] = {
+f32 gIdentityMatrix[] = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };

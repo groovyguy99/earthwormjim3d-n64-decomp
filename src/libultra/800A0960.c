@@ -22,7 +22,7 @@ typedef struct ThThread {
 } ThThread;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
-extern ThThread *D_800AF890;
+extern ThThread *__osRunningThread;
 extern void __osEnqueueAndYield(ThThread **);
 extern void __osDequeueThread(ThThread **, ThThread *);
 
@@ -32,7 +32,7 @@ void osStopThread(ThThread *t) {
     state = (t == 0) ? 4 : t->state;
     switch (state) {
         case 4:
-            D_800AF890->state = 1;
+            __osRunningThread->state = 1;
             __osEnqueueAndYield(0);
             break;
         case 2:
