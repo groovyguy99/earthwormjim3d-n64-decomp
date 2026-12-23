@@ -24,7 +24,7 @@ typedef struct {
         SpawnedObjAnim anim;
     } u;
     /* 0xA0 */ f32 scale;
-    /* 0xA4 */ u16 owner;
+    /* 0xA4 */ s16 owner;  /* -2 for the player in the boss fight */
     /* 0xA6 */ s8 unkA6;
     /* 0xA7 */ s8 unkA7;
 } SpawnedObj;  /* size 0xA8 */
