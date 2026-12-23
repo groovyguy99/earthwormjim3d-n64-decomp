@@ -2959,7 +2959,7 @@ extern M2C_UNK D_800C0030;
 extern M2C_UNK D_800C0038;
 extern s16 D_800D2794;
 extern u16 D_800D9C8E;
-static M2C_UNK *D_800A6100[6] = {
+static M2C_UNK *gTextOn[6] = {
     &D_800BFF28,
     &D_800C0038,
     &D_800C0030,
@@ -2967,7 +2967,7 @@ static M2C_UNK *D_800A6100[6] = {
     &D_800C0020,
     &D_800BFFA4,
 };
-static M2C_UNK *D_800A6118[6] = {
+static M2C_UNK *gTextOff[6] = {
     &D_800BFF24,
     &D_800C0038,
     &D_800C0030,
@@ -3091,9 +3091,9 @@ s32 menu_draw_item(void **arg0, void *arg1) {
             if (M2C_FIELD((var_s0_2 + M2C_FIELD(M2C_FIELD(arg1, void **, 8), s32 *, 0x20)), s32 *, 0x1C) == 1) {
                 strcat(&sp20, "   ");
                 if (*M2C_FIELD((var_s0_2 + M2C_FIELD(M2C_FIELD(arg1, void **, 8), s32 *, 0x20)), u8 **, 0x20) != 0) {
-                    var_a1 = D_800A6100[D_800D2794];
+                    var_a1 = gTextOn[D_800D2794];
                 } else {
-                    var_a1 = D_800A6118[D_800D2794];
+                    var_a1 = gTextOff[D_800D2794];
                 }
                 strcat(&sp20, var_a1);
             }

@@ -45,9 +45,9 @@ s32 D_800AF4B8[] = {
     0, 0,
 };
 
-s32 D_800AF4E0 = 6;
+s32 amFxCount = 6;
 
-void *D_800AF4E4[] = {
+void *amFxTable[] = {
     D_800AF4B8, D_800AF2F0, D_800AF358, D_800AF408,
     D_800AF490, D_800AF3E0, 0,
 };

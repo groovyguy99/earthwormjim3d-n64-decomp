@@ -5,8 +5,8 @@ s32 strlen(s32);                             /* extern */
 M2C_UNK _Litob(M2C_UNK *, s32, s32, s32);    /* extern */
 M2C_UNK _Ldtob(M2C_UNK *, s32);              /* extern */
 void _Putfld(M2C_UNK *arg0, s32 *arg1, u8 arg2, u8 *arg3); /* static */
-extern u8 D_800B0AE0;
-extern u8 D_800B0B04;
+extern u8 gPrintfSpaces;
+extern u8 gPrintfZeroes;
 extern M2C_UNK D_800C3F48;
 extern M2C_UNK D_800C3F60;
 
@@ -157,7 +157,7 @@ loop_38:
                     var_s1_2 -= var_s0;
                     goto block_45;
                 }
-                var_s3 = arg0(var_s3, &D_800B0AE0, var_s0);
+                var_s3 = arg0(var_s3, &gPrintfSpaces, var_s0);
                 var_s1_2 -= var_s0;
                 if (var_s3 != 0) {
                     sp3C += var_s0;
@@ -190,7 +190,7 @@ loop_51:
                             var_s1_3 -= var_s0_2;
                             goto block_58;
                         }
-                        var_s3 = arg0(var_s3, &D_800B0B04, var_s0_2);
+                        var_s3 = arg0(var_s3, &gPrintfZeroes, var_s0_2);
                         var_s1_3 -= var_s0_2;
                         if (var_s3 != 0) {
                             sp3C += var_s0_2;
@@ -223,7 +223,7 @@ loop_64:
                                     var_s1_4 -= var_s0_3;
                                     goto block_71;
                                 }
-                                var_s3 = arg0(var_s3, &D_800B0B04, var_s0_3);
+                                var_s3 = arg0(var_s3, &gPrintfZeroes, var_s0_3);
                                 var_s1_4 -= var_s0_3;
                                 if (var_s3 != 0) {
                                     sp3C += var_s0_3;
@@ -256,7 +256,7 @@ loop_77:
                                             var_s1_5 -= var_s0_4;
                                             goto block_84;
                                         }
-                                        var_s3 = arg0(var_s3, &D_800B0B04, var_s0_4);
+                                        var_s3 = arg0(var_s3, &gPrintfZeroes, var_s0_4);
                                         var_s1_5 -= var_s0_4;
                                         if (var_s3 != 0) {
                                             sp3C += var_s0_4;
@@ -281,7 +281,7 @@ loop_88:
                                                 var_s1_6 -= var_s0_5;
                                                 goto block_95;
                                             }
-                                            var_s3 = arg0(var_s3, &D_800B0AE0, var_s0_5);
+                                            var_s3 = arg0(var_s3, &gPrintfSpaces, var_s0_5);
                                             var_s1_6 -= var_s0_5;
                                             if (var_s3 != 0) {
                                                 sp3C += var_s0_5;

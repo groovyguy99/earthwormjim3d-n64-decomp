@@ -65,7 +65,7 @@ void obj_spawn_streak(s32 arg0, f32 *arg1, f32 *arg2); /* static */
 extern s32 D_800A6F08;
 extern s32 D_800A6F0C;
 extern s32 D_800A6F10;
-extern M2C_UNK D_800AEC50;
+extern M2C_UNK gParticleModelIds;
 extern u16 D_800AEC74;
 extern M2C_UNK D_800AED24;
 extern M2C_UNK D_800AED26;
@@ -79,11 +79,11 @@ extern f32 *D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
 extern f32 gFrameTimeScale;
-extern s16 D_800B1180;
+extern s16 gViewportLowRes;
 extern s16 D_800B1182;
 extern s16 D_800B1188;
 extern s16 D_800B118A;
-extern s16 D_800B1190;
+extern s16 gViewportHiRes;
 extern s16 D_800B1192;
 extern s16 D_800B1198;
 extern s16 D_800B119A;
@@ -3287,7 +3287,7 @@ block_44:
                             mtx_set_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xC, mtx_get_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xC) + D_800A6F08);
                             mtx_set_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xD, mtx_get_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xD) + D_800A6F0C);
                             mtx_set_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xE, mtx_get_elem(M2C_FIELD(arg1, void **, 0xC0) + var_s4, 0xE) + D_800A6F10);
-                            temp_s0 = (temp_s7 * 2) + &D_800AEC50;
+                            temp_s0 = (temp_s7 * 2) + &gParticleModelIds;
                             temp_v0 = model_table_lookup(*temp_s0);
                             var_a1 = var_s6 & 0xFF;
                             if (M2C_FIELD(temp_v0, void **, 0xC) == NULL) {
@@ -3380,7 +3380,7 @@ block_58:
             mtxf_mul(&sp68, &gCameraViewMatrix, &sp68, var_a3_2);
             var_v1_3 = var_s1_3;
             if (spCC >= var_s2_2) {
-                var_t9 = &D_800B1190;
+                var_t9 = &gViewportHiRes;
                 do {
                     temp_a1 = var_s1_3;
                     if (var_s2_2 == 0) {
@@ -3394,7 +3394,7 @@ block_58:
                     }
                     spC4 = 0;
                     if ((s32) M2C_FIELD(M2C_FIELD(arg1, void **, 0xC0), u16 *, 0xC80) > 0) {
-                        var_t8 = &D_800B1180;
+                        var_t8 = &gViewportLowRes;
                         var_t6 = 0xC84;
                         var_s0 = var_s1_3 - 8;
                         do {
@@ -4733,12 +4733,12 @@ void particles_spawn_sprite(s32 arg0, s32 arg1, s32 arg2, void *arg3, void *arg4
             }
             if (var_v0_2 & var_v1_2) {
                 if (gHiRes != 0) {
-                    var_ft3 = (f64) D_800B1190 / 4.0;
+                    var_ft3 = (f64) gViewportHiRes / 4.0;
                     var_fa0 = (f64) D_800B1198 / 4.0;
                     var_v0_3 = D_800B119A;
                     var_ft2 = (f64) D_800B1192 / 4.0;
                 } else {
-                    var_ft3 = (f64) D_800B1180 / 4.0;
+                    var_ft3 = (f64) gViewportLowRes / 4.0;
                     var_fa0 = (f64) D_800B1188 / 4.0;
                     var_ft2 = (f64) D_800B1182 / 4.0;
                     var_v0_3 = D_800B118A;

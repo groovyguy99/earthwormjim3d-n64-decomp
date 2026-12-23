@@ -80,7 +80,7 @@ u8 collision_sweep(M2C_UNK *arg0, f32 *arg1, void **arg2, f32 arg3, s32 *arg4, u
 extern u16 gExitPromptTimer;
 extern u8 D_800A6E40;
 extern u16 gDebugCollisionCount;
-extern M2C_UNK D_800A6E44;
+extern M2C_UNK gFloorCache;
 extern M2C_UNK D_800A6E48;
 extern M2C_UNK D_800A6E4C;
 extern f32 D_800A6E50;
@@ -2761,9 +2761,9 @@ f32 collision_get_floor(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
             arg0 = (temp_ft0 * M2C_FIELD(var_s1, f32 *, 0x70)) + (temp_ft1 * M2C_FIELD(var_s1, f32 *, 0x78));
             arg1 = (temp_ft0 * M2C_FIELD(var_s1, f32 *, 0x90)) + (temp_ft1 * M2C_FIELD(var_s1, f32 *, 0x98));
 loop_24:
-            if (*(&D_800A6E44 + var_s2) == M2C_FIELD(var_s1, u16 *, 0xCA)) {
+            if (*(&gFloorCache + var_s2) == M2C_FIELD(var_s1, u16 *, 0xCA)) {
                 temp_a0 = M2C_FIELD(var_s1, void **, 8);
-                temp_v1_3 = *(M2C_FIELD(temp_a0, s32 *, 0x14) + (*(&D_800A6E44 + 2 + var_s2) * 4));
+                temp_v1_3 = *(M2C_FIELD(temp_a0, s32 *, 0x14) + (*(&gFloorCache + 2 + var_s2) * 4));
                 temp_a3 = M2C_FIELD(temp_a0, s32 *, 0xC);
                 temp_s0 = temp_a3 + ((temp_v1_3 >> 0x16) * 0x10);
                 temp_fv1 = (s32) (arg0 - (f32) M2C_FIELD(temp_s0, s16 *, 0));
@@ -2898,8 +2898,8 @@ loop_24:
                     goto block_56;
                 }
                 temp_v0_3 = gFloorCacheNext * 0x10;
-                *(&D_800A6E44 + temp_v0_3) = M2C_FIELD(var_s1, u16 *, 0xCA);
-                *(&D_800A6E44 + 2 + temp_v0_3) = var_s7;
+                *(&gFloorCache + temp_v0_3) = M2C_FIELD(var_s1, u16 *, 0xCA);
+                *(&gFloorCache + 2 + temp_v0_3) = var_s7;
                 *(&D_800A6E48 + temp_v0_3) = sp50;
                 *(&D_800A6E4C + temp_v0_3) = sp54;
                 *(&D_800A6E50 + temp_v0_3) = sp58;

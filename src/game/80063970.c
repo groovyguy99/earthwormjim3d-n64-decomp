@@ -97,13 +97,13 @@ extern M2C_UNK gTextMarbleRecord;
 extern M2C_UNK gTextIqLevel;
 extern M2C_UNK gTextYouNeedToCollect;
 extern M2C_UNK gTextAllMarblesFound;
-extern s8 D_800A6B60;
-extern M2C_UNK D_800A9CC0;
-extern u8 D_800A9D00;
-extern u32 D_800A9D04;
-extern f32 D_800A9D08;
-extern f32 D_800A9D0C;
-extern f32 D_800A9D10;
+extern s8 gBackdropDisabled;
+extern M2C_UNK gLiquidWaveTable;
+extern u8 gMarbleSfxStep;
+extern u32 gUdderSfxStep;
+extern f32 gMountOffsetForward;
+extern f32 gMountOffsetSide;
+extern f32 gMountOffsetY;
 extern M2C_UNK gLevObjFuncs;
 extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
@@ -349,7 +349,7 @@ void levobj_nop(void) {
 typedef struct {
     f32 x, y, z;
 } L47V;
-#define L47T ((s16 *)&D_800A9CC0)
+#define L47T ((s16 *)&gLiquidWaveTable)
 void levobj_47_hurt_liquid(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     L47V p;
     L47V v;
@@ -1510,20 +1510,20 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 player_respawn(gPlayer, *(u16 *)(L0D + 4));
                 break;
             case 0x1E:
-                if (D_800A9D00 == 4) {
+                if (gMarbleSfxStep == 4) {
                     sfx_play_voice_line(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
-                    D_800A9D00 = 0;
+                    gMarbleSfxStep = 0;
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
                 }
-                { register u8 *g_ asm("$2"); register s32 c_ asm("$3"); register s32 k_ asm("$4"); g_ = L0G; asm(""::"r"(g_)); c_ = D_800A9D00; k_ = *(s32 *)(g_ + 0x260); c_ = c_ + 1; D_800A9D00 = c_; k_ = k_ + 1; *(s32 *)(g_ + 0x260) = k_; }
+                { register u8 *g_ asm("$2"); register s32 c_ asm("$3"); register s32 k_ asm("$4"); g_ = L0G; asm(""::"r"(g_)); c_ = gMarbleSfxStep; k_ = *(s32 *)(g_ + 0x260); c_ = c_ + 1; gMarbleSfxStep = c_; k_ = k_ + 1; *(s32 *)(g_ + 0x260) = k_; }
                 break;
             case 0x1A: {
                 u8 *g;
                 player_add_health(gPlayer, 1);
-                if (D_800A9D00 == 4) {
+                if (gMarbleSfxStep == 4) {
                     sfx_play_voice_line(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
-                    D_800A9D00 = 0;
+                    gMarbleSfxStep = 0;
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
                 }
@@ -1547,7 +1547,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 if (*(s32 *)(L0G + 0x260) == 0x64) {
                     hud_banner_set(&gHudState, ((s8 **)&gTextAllMarblesFound)[gLanguage], 0x3C, 0x140, 0x96);
                 }
-                D_800A9D00++;
+                gMarbleSfxStep++;
                 hud_show_element(0, 1, 0);
                 break;
             }
@@ -4748,7 +4748,7 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             LRR_ENVMAP(o);
             levobj_spawn_sparks(o);
             if (init) {
-                switch (D_800A9D04) {
+                switch (gUdderSfxStep) {
                     case 0:
                         sfx_play_voice_line(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
@@ -4768,8 +4768,8 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                         sfx_play_voice_line(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                 }
-                if (++D_800A9D04 == 6) {
-                    D_800A9D04 = 0;
+                if (++gUdderSfxStep == 6) {
+                    gUdderSfxStep = 0;
                 }
                 *(u16 *)(o + 0xC8) |= 0x100;
                 ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
@@ -5108,11 +5108,11 @@ void levobj_5F_swinging(u8 *o, u8 flag, s32 unused, f32 *p) {
             {
                 u16 f = *(u16 *)(*(u8 **)(o + 0x1C) + 8);
                 ((u8 *)p)[0xC0] = 1;
-                k0 = D_800A9D08;
+                k0 = gMountOffsetForward;
                 *(u16 *)((u8 *)p + 0xCA) = f;
             }
             t = *(L5fV *)(p + 12);
-            k1 = D_800A9D0C;
+            k1 = gMountOffsetSide;
             t.x += p[0] * k0 + p[8] * k1;
             t.z += p[2] * k0 + p[10] * k1;
             p[12] -= (t.x - *(f32 *)(o + 0xA0) / 8.0f) * 0.5f;
@@ -5120,7 +5120,7 @@ void levobj_5F_swinging(u8 *o, u8 flag, s32 unused, f32 *p) {
             t = *(L5fV *)(o + 0xA0);
             *(L5fM *)(o + 0x70) = *(L5fM *)p;
             *(L5fV *)(o + 0xA0) = t;
-            *(f32 *)(o + 0xA4) = (p[13] + D_800A9D10) * 8.0f;
+            *(f32 *)(o + 0xA4) = (p[13] + gMountOffsetY) * 8.0f;
             break;
     }
 }
@@ -5357,7 +5357,7 @@ void trigact_0C_nop(void) {
 }
 
 void trigact_0D_set_global(void) {
-    D_800A6B60 = 1;
+    gBackdropDisabled = 1;
 }
 
 typedef struct {

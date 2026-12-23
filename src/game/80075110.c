@@ -67,7 +67,7 @@ void obj_spawn_streak(s32 arg0, f32 *arg1, f32 *arg2);                   /* stat
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
-extern M2C_UNK D_800AEC50;
+extern M2C_UNK gParticleModelIds;
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern s32 gObjNextSlot;
@@ -80,8 +80,8 @@ extern f32 *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
-extern s16 D_800B1180;
-extern s16 D_800B1190;
+extern s16 gViewportLowRes;
+extern s16 gViewportHiRes;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK gPlayerStateAnims;
@@ -2217,12 +2217,12 @@ typedef struct {
     u8 padA4[4];
 } OdaE;
 typedef struct { s16 vscale[4]; s16 vtrans[4]; } OdaVp;
-extern u16 OdaMdl[] asm("D_800AEC50");
+extern u16 OdaMdl[] asm("gParticleModelIds");
 extern u16 OdaTex[] asm("gParticleTexIds");
 extern u16 OdaTex2[] asm("D_800AED26");
 extern u8 OdaTI[] asm("gTextureAtlas");
-extern OdaVp OdaVp0 asm("D_800B1180");
-extern OdaVp OdaVp1 asm("D_800B1190");
+extern OdaVp OdaVp0 asm("gViewportLowRes");
+extern OdaVp OdaVp1 asm("gViewportHiRes");
 extern OdaM OdaView asm("gProjMatrix");
 extern OdaM OdaProj asm("gCameraViewMatrix");
 extern f32 OdaPM[] asm("D_800E9CFC");
@@ -3203,7 +3203,7 @@ void obj_spawn_streak(s32 id, f32 *from, f32 *to) {
 typedef struct { s16 vs[4]; s16 vt[4]; } PspVp;
 typedef struct { u16 a; u16 b; } PspId;
 extern PspId psp_ids[] __asm__("gParticleTexIds");
-extern PspVp psp_vp[2] __asm__("D_800B1180");
+extern PspVp psp_vp[2] __asm__("gViewportLowRes");
 typedef struct { u8 p0[4]; s32 x4; u8 p8; u8 x9; u8 pA[2]; } PspAtl;
 void particles_spawn_sprite(u16 id, u8 fr, u8 a2, f32 *pos, f32 *m) {
     PspAtl *t;

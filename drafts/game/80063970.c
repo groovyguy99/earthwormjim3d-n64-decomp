@@ -87,16 +87,16 @@ M2C_UNK strcat(s8 *, s8 *);                  /* extern */
 void levobj_38_env_map(void *arg0, s16, void *, void *); /* static */
 extern M2C_UNK gTextMarbleRecord;
 extern M2C_UNK gTextIqLevel;
-extern M2C_UNK D_800A63D0;
+extern M2C_UNK gTextUntilCleverAs;
 extern M2C_UNK gTextYouNeedToCollect;
 extern M2C_UNK gTextAllMarblesFound;
-extern s8 D_800A6B60;
-extern M2C_UNK D_800A9CC0;
-extern u8 D_800A9D00;
-extern u32 D_800A9D04;
-extern f32 D_800A9D08;
-extern f32 D_800A9D0C;
-extern f32 D_800A9D10;
+extern s8 gBackdropDisabled;
+extern M2C_UNK gLiquidWaveTable;
+extern u8 gMarbleSfxStep;
+extern u32 gUdderSfxStep;
+extern f32 gMountOffsetForward;
+extern f32 gMountOffsetSide;
+extern f32 gMountOffsetY;
 extern M2C_UNK gLevObjFuncs;
 extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
@@ -436,12 +436,12 @@ loop_26:
                 temp_a1 = var_t0 * 0x10;
                 temp_a0 = temp_a1 + M2C_FIELD(arg0, s32 *, 0x18);
                 temp_a3 = (temp_s4 + ((s32) (M2C_FIELD(temp_a0, s16 *, 0) + (s32) M2C_FIELD(arg0, f32 *, 0xA0)) >> 4)) & 0x1F;
-                temp_a2 = (temp_a3 * 2) + &D_800A9CC0;
+                temp_a2 = (temp_a3 * 2) + &gLiquidWaveTable;
                 M2C_FIELD(temp_a0, s16 *, 2) = (s16) (*temp_a2 + M2C_FIELD(M2C_FIELD(arg0, u16 **, 8), u16 *, 0x22));
                 temp_a0_2 = temp_a1 + M2C_FIELD(arg0, s32 *, 0x18);
                 M2C_FIELD(temp_a0_2, u16 *, 8) = (u16) ((M2C_FIELD(temp_a0_2, u16 *, 8) & ~0x1FF) | ((*temp_a2 + 0x17) * 4));
                 temp_a0_3 = temp_a1 + M2C_FIELD(arg0, s32 *, 0x18);
-                M2C_FIELD(temp_a0_3, u16 *, 0xA) = (u16) ((M2C_FIELD(temp_a0_3, u16 *, 0xA) & ~0x1FF) | ((*((((temp_a3 + 8) & 0x1F) * 2) + &D_800A9CC0) + 0x17) * 4));
+                M2C_FIELD(temp_a0_3, u16 *, 0xA) = (u16) ((M2C_FIELD(temp_a0_3, u16 *, 0xA) & ~0x1FF) | ((*((((temp_a3 + 8) & 0x1F) * 2) + &gLiquidWaveTable) + 0x17) * 4));
                 temp_s1 = ((s16) *temp_a2 * 2) + 0x5A;
                 M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x18)), s8 *, 0xC) = temp_s1;
                 M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x18)), s8 *, 0xD) = temp_s1;
@@ -458,7 +458,7 @@ loop_26:
             if ((*M2C_FIELD(arg0, u16 **, 8) & 0x3FF) > 0) {
 loop_30:
                 temp_a0_4 = (var_t0_2 * 0x10) + M2C_FIELD(arg0, s32 *, 0x18);
-                M2C_FIELD(temp_a0_4, s16 *, 2) = (s16) (*((((temp_s4 + ((s32) ((s32) (((f32) M2C_FIELD(temp_a0_4, s16 *, 0) * M2C_FIELD(arg0, f32 *, 0x70)) + ((f32) M2C_FIELD(temp_a0_4, s16 *, 4) * M2C_FIELD(arg0, f32 *, 0x90))) + (s32) M2C_FIELD(arg0, f32 *, 0xA0)) >> 4)) & 0x1F) * 2) + &D_800A9CC0) + M2C_FIELD(M2C_FIELD(arg0, u16 **, 8), u16 *, 0x22));
+                M2C_FIELD(temp_a0_4, s16 *, 2) = (s16) (*((((temp_s4 + ((s32) ((s32) (((f32) M2C_FIELD(temp_a0_4, s16 *, 0) * M2C_FIELD(arg0, f32 *, 0x70)) + ((f32) M2C_FIELD(temp_a0_4, s16 *, 4) * M2C_FIELD(arg0, f32 *, 0x90))) + (s32) M2C_FIELD(arg0, f32 *, 0xA0)) >> 4)) & 0x1F) * 2) + &gLiquidWaveTable) + M2C_FIELD(M2C_FIELD(arg0, u16 **, 8), u16 *, 0x22));
                 var_t0_2 += 1;
                 if (var_t0_2 < (*M2C_FIELD(arg0, u16 **, 8) & 0x3FF)) {
                     goto loop_30;
@@ -471,7 +471,7 @@ loop_30:
             if ((*M2C_FIELD(arg0, u16 **, 8) & 0x3FF) > 0) {
                 do {
                     temp_a0_5 = (var_t0_3 * 0x10) + M2C_FIELD(arg0, s32 *, 0x18);
-                    M2C_FIELD(temp_a0_5, s16 *, 2) = (s16) (M2C_FIELD(M2C_FIELD(arg0, u16 **, 8), u16 *, 0x22) + ((s32) (*((((temp_s4 + ((s32) ((s32) (((f32) M2C_FIELD(temp_a0_5, s16 *, 0) * M2C_FIELD(arg0, f32 *, 0x70)) + ((f32) M2C_FIELD(temp_a0_5, s16 *, 4) * M2C_FIELD(arg0, f32 *, 0x90))) + (s32) M2C_FIELD(arg0, f32 *, 0xA0)) >> 4)) & 0x1F) * 2) + &D_800A9CC0) << 0x10) >> 0x11) + 0xB);
+                    M2C_FIELD(temp_a0_5, s16 *, 2) = (s16) (M2C_FIELD(M2C_FIELD(arg0, u16 **, 8), u16 *, 0x22) + ((s32) (*((((temp_s4 + ((s32) ((s32) (((f32) M2C_FIELD(temp_a0_5, s16 *, 0) * M2C_FIELD(arg0, f32 *, 0x70)) + ((f32) M2C_FIELD(temp_a0_5, s16 *, 4) * M2C_FIELD(arg0, f32 *, 0x90))) + (s32) M2C_FIELD(arg0, f32 *, 0xA0)) >> 4)) & 0x1F) * 2) + &gLiquidWaveTable) << 0x10) >> 0x11) + 0xB);
                     var_t0_3 += 1;
                 } while (var_t0_3 < (*M2C_FIELD(arg0, u16 **, 8) & 0x3FF));
             }
@@ -1825,20 +1825,20 @@ void levobj_0B_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     player_respawn(D_800AF148, (f32) (u16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     break;
                 case 30:
-                    if (D_800A9D00 == 4) {
+                    if (gMarbleSfxStep == 4) {
                         sfx_play_voice_line(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
-                        D_800A9D00 = 0;
+                        gMarbleSfxStep = 0;
                     } else {
                         sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, arg0, 3);
                     }
-                    D_800A9D00 += 1;
+                    gMarbleSfxStep += 1;
                     M2C_FIELD(D_800AF154, s32 *, 0x260) = (s32) (M2C_FIELD(D_800AF154, s32 *, 0x260) + 1);
                     break;
                 case 26:
                     player_add_health(D_800AF148, 1);
-                    if (D_800A9D00 == 4) {
+                    if (gMarbleSfxStep == 4) {
                         sfx_play_voice_line(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
-                        D_800A9D00 = 0;
+                        gMarbleSfxStep = 0;
                     } else {
                         sfx_play(&D_800D3720, 0xCC, 0x7F, 0x64, arg0, 3);
                     }
@@ -1862,7 +1862,7 @@ void levobj_0B_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     if (M2C_FIELD(D_800AF154, s32 *, 0x260) == 0x64) {
                         hud_banner_set(&D_800E8430, *(&gTextAllMarblesFound + (D_800D2794 * 4)), 0x3C, 0x140, 0x96);
                     }
-                    D_800A9D00 += 1;
+                    gMarbleSfxStep += 1;
                     hud_show_element(0, 1, 0);
                     break;
                 case 33:
@@ -5492,17 +5492,17 @@ void levobj_59_rank_gate(void *arg0, s32 arg1, void *arg3, void *arg4) {
         } else {
             if (temp_v0_2 != 0) {
                 sp18 = 0;
-                strcat(&sp18, *(&D_800A63D0 + (D_800D2794 * 4)));
+                strcat(&sp18, *(&gTextUntilCleverAs + (D_800D2794 * 4)));
                 strcat(&sp18, &D_800C2C58);
-                strcat(&sp18, *((D_800D2794 * 4) + (((temp_s4 + 0x1A) * 0x18) + (&D_800A63D0 - 0x3F0))));
+                strcat(&sp18, *((D_800D2794 * 4) + (((temp_s4 + 0x1A) * 0x18) + (&gTextUntilCleverAs - 0x3F0))));
                 strcat(&sp18, &D_800C2C58);
-                strcat(&sp18, M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x18));
+                strcat(&sp18, M2C_FIELD((&gTextUntilCleverAs + (D_800D2794 * 4)), s8 **, 0x18));
                 sprintf(&sp118, &D_800C2C5C, save_get_rank_shortfall(temp_s3) & 0xFFFF);
                 strcat(&sp18, &sp118);
                 if ((save_get_rank_shortfall(temp_s3) & 0xFFFF) == 1) {
-                    var_a1_2 = M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x378);
+                    var_a1_2 = M2C_FIELD((&gTextUntilCleverAs + (D_800D2794 * 4)), s8 **, 0x378);
                 } else {
-                    var_a1_2 = M2C_FIELD((&D_800A63D0 + (D_800D2794 * 4)), s8 **, 0x30);
+                    var_a1_2 = M2C_FIELD((&gTextUntilCleverAs + (D_800D2794 * 4)), s8 **, 0x30);
                 }
                 strcat(&sp18, var_a1_2);
                 temp_a2 = M2C_FIELD(arg0, void **, 0x1C);
@@ -5995,7 +5995,7 @@ loop_6:
             }
             levobj_spawn_sparks(arg0);
             if (arg1 & 0xFF) {
-                switch (D_800A9D04) {               /* switch 2 */
+                switch (gUdderSfxStep) {               /* switch 2 */
                 case 0:                             /* switch 2 */
                     var_a1 = 0x8D;
 block_25:
@@ -6017,10 +6017,10 @@ block_25:
                     var_a1 = 0x92;
                     goto block_25;
                 }
-                temp_v0_2 = D_800A9D04 + 1;
-                D_800A9D04 = temp_v0_2;
+                temp_v0_2 = gUdderSfxStep + 1;
+                gUdderSfxStep = temp_v0_2;
                 if (temp_v0_2 == 6) {
-                    D_800A9D04 = 0;
+                    gUdderSfxStep = 0;
                 }
                 M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) | 0x100);
                 music_fade_out(0, 0x1E);
@@ -6515,9 +6515,9 @@ void levobj_5F_swinging(void *arg0, s32 arg1, void *arg3) {
             sp18 = M2C_FIELD(arg3, f32 *, 0x30);
             sp1C = M2C_FIELD(arg3, f32 *, 0x34);
             sp20 = M2C_FIELD(arg3, f32 *, 0x38);
-            temp_ft0 = sp18 + ((M2C_FIELD(arg3, f32 *, 0) * D_800A9D08) + (M2C_FIELD(arg3, f32 *, 0x20) * D_800A9D0C));
+            temp_ft0 = sp18 + ((M2C_FIELD(arg3, f32 *, 0) * gMountOffsetForward) + (M2C_FIELD(arg3, f32 *, 0x20) * gMountOffsetSide));
             sp18 = temp_ft0;
-            temp_fv0 = sp20 + ((M2C_FIELD(arg3, f32 *, 8) * D_800A9D08) + (M2C_FIELD(arg3, f32 *, 0x28) * D_800A9D0C));
+            temp_fv0 = sp20 + ((M2C_FIELD(arg3, f32 *, 8) * gMountOffsetForward) + (M2C_FIELD(arg3, f32 *, 0x28) * gMountOffsetSide));
             sp20 = temp_fv0;
             M2C_FIELD(arg3, f32 *, 0x30) = (f32) (M2C_FIELD(arg3, f32 *, 0x30) - ((temp_ft0 - (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f)) * 0.5f));
             var_a3 = arg0 + 0x70;
@@ -6537,7 +6537,7 @@ void levobj_5F_swinging(void *arg0, s32 arg1, void *arg3) {
             M2C_FIELD(arg0, f32 *, 0xA0) = sp18;
             M2C_FIELD(arg0, f32 *, 0xA4) = sp1C;
             M2C_FIELD(arg0, f32 *, 0xA8) = sp20;
-            M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((M2C_FIELD(arg3, f32 *, 0x34) + D_800A9D10) * 8.0f);
+            M2C_FIELD(arg0, f32 *, 0xA4) = (f32) ((M2C_FIELD(arg3, f32 *, 0x34) + gMountOffsetY) * 8.0f);
         }
         break;
     }
@@ -6806,7 +6806,7 @@ void trigact_0B_spawn_ambient(void) {
 }
 
 void trigact_0D_set_global(void) {
-    D_800A6B60 = 1;
+    gBackdropDisabled = 1;
 }
 
 void trigact_0F_hud_message(void *arg0) {

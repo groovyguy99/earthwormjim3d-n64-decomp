@@ -10,7 +10,7 @@ M2C_UNK __osSpRawReadIo(s32 *, s32 *);                /* extern */
 M2C_UNK __rmonHitBreak();                            /* extern */
 M2C_UNK __rmonHitSpBreak();                            /* extern */
 M2C_UNK __rmonHitCpuFault();                            /* extern */
-extern s32 D_800B0DB0;
+extern s32 gRmonInitialized;
 extern s32 D_800D21F0;
 extern M2C_UNK D_800D2200;
 extern s8 D_800D2660;
@@ -110,7 +110,7 @@ void rmonMain(void) {
     D_800D2661 = 0;
     D_800D2660 = 0;
     __rmonInit();
-    D_800B0DB0 = 1;
+    gRmonInitialized = 1;
     D_800D2664 = 0;
     D_800D2668 = &D_800D2200;
 loop_1:

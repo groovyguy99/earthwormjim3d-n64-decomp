@@ -82,11 +82,11 @@ extern u16 gDebugPolyCount;
 extern u8 gBeamStepCounter;
 extern u8 D_800A8592;
 extern s32 gShotCounter;
-extern M2C_UNK D_800A85A0;
+extern M2C_UNK gFontColors;
 extern M2C_UNK D_800A85A1;
 extern M2C_UNK D_800A85A2;
 extern M2C_UNK gTextJitterTable;
-extern u8 D_800A87A0;
+extern u8 gFontHiResPass;
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
 extern u8 D_800AF141;
@@ -2229,7 +2229,7 @@ void hud_banner_update(FontFade *f) {
     }
 }
 
-extern u8 D_800A85A0_f[] __asm__("D_800A85A0");
+extern u8 D_800A85A0_f[] __asm__("gFontColors");
 extern u8 D_800A85A1_f[] __asm__("D_800A85A1");
 extern u8 D_800A85A2_f[] __asm__("D_800A85A2");
 #define FDS_W(a, b) { Gfx *_g = (Gfx *)g; g = (Gfx *)g + 1; _g->words.w0 = (a); _g->words.w1 = (b); }
@@ -2339,7 +2339,7 @@ typedef struct {
     u8 w;
     u8 h;
 } FdgTex;
-extern u16 fdg_map[] __asm__("D_800A85A0");
+extern u16 fdg_map[] __asm__("gFontColors");
 void font_draw_glyph(Gfx **gp, u8 ch, s32 x, s32 y, f32 scale) {
     Gfx *g;
     u16 code;
@@ -2358,14 +2358,14 @@ void font_draw_glyph(Gfx **gp, u8 ch, s32 x, s32 y, f32 scale) {
     register s32 uls asm("$9"); s32 ult; register s32 lrs asm("$5"); s32 lrt;
 
     i = x;
-    if (gHiRes != 0 && D_800A87A0 == 0) {
+    if (gHiRes != 0 && gFontHiResPass == 0) {
         {
         register Gfx **a0 asm("$4"); register s32 a1 asm("$5"); register s32 a2 asm("$6"); register s32 a3 asm("$7"); register s32 one asm("$2"); register f32 ss asm("$f0");
         a0 = gp; asm(""); one = 1; asm(""); a1 = ch; asm(""); ss = scale + scale; asm(""); a2 = i << 1; asm(""); a3 = y * 2; asm("");
-        D_800A87A0 = one; asm("");
+        gFontHiResPass = one; asm("");
         ((void (*)(Gfx **, s32, s32, s32, f32))font_draw_glyph)(a0, a1, a2, a3, ss);
         }
-        D_800A87A0 = 0;
+        gFontHiResPass = 0;
         return;
     }
     code = fdg_map[ch];

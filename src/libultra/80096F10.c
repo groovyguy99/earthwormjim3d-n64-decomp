@@ -51,9 +51,9 @@ typedef struct {
 
 void __scHandleRetrace(ScRtSched *arg0); /* static */
 void __scYield(void *arg0);              /* static */
-extern s32 D_800AF864;
-extern s32 D_800AF868;
-extern s32 D_800AF86C;
+extern s32 gSchedDpBusy;
+extern s32 gSchedDpCount;
+extern s32 gSchedFirstSwap;
 extern u8 osViModeTable[];
 typedef struct {
     s16 retraceMsg;
@@ -334,9 +334,9 @@ s32 __scTaskComplete(void *sc, ScTcTask *t) {
         osSendMesg(t->msgQ, t->msg, 1);
         if (t->type == 1) {
             if ((t->flags & 0x60) == 0x60) {
-                if (D_800AF86C) {
+                if (gSchedFirstSwap) {
                     osViBlack(0);
-                    D_800AF86C = 0;
+                    gSchedFirstSwap = 0;
                 }
                 osViSwapBuffer(t->framebuffer);
             }
@@ -387,8 +387,8 @@ void __scExec(ScExSched *sc, ScExTask *sp, ScExTask *dp) {
     }
     if (dp && (dp != sp)) {
         osDpSetNextBuffer(dp->output_buff, *dp->output_buff_size);
-        D_800AF864 = 1;
-        D_800AF868 = 0;
+        gSchedDpBusy = 1;
+        gSchedDpCount = 0;
         sc->curRDPTask = dp;
     }
 }

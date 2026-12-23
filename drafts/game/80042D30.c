@@ -65,11 +65,11 @@ extern u16 gDebugPolyCount;
 extern u8 gBeamStepCounter;
 extern u8 D_800A8592;
 extern s32 gShotCounter;
-extern M2C_UNK D_800A85A0;
+extern M2C_UNK gFontColors;
 extern M2C_UNK D_800A85A1;
 extern M2C_UNK D_800A85A2;
 extern M2C_UNK gTextJitterTable;
-extern u8 D_800A87A0;
+extern u8 gFontHiResPass;
 extern M2C_UNK D_800AED24;
 extern M2C_UNK D_800AED26;
 extern u8 D_800AF141;
@@ -4375,7 +4375,7 @@ s32 hud_banner_draw(void **arg0, void *arg1) {
                         sp18 = temp_a2_3 + 8;
                         temp_v1_3 = temp_s6 * 3;
                         M2C_FIELD(temp_a2_3, s32 *, 0) = 0xFB000000;
-                        M2C_FIELD(temp_a2_3, s32 *, 4) = (s32) ((*(&D_800A85A0 + temp_v1_3) << 0x18) | (*(&D_800A85A1 + temp_v1_3) << 0x10) | (*(&D_800A85A2 + temp_v1_3) << 8) | M2C_FIELD(arg1, u8 *, 1));
+                        M2C_FIELD(temp_a2_3, s32 *, 4) = (s32) ((*(&gFontColors + temp_v1_3) << 0x18) | (*(&D_800A85A1 + temp_v1_3) << 0x10) | (*(&D_800A85A2 + temp_v1_3) << 8) | M2C_FIELD(arg1, u8 *, 1));
                         font_draw_glyph(&sp18, (u8) M2C_FIELD(temp_s4, s8 *, 0xC), temp_fv0, temp_s0, temp_fs0);
                     }
                 } while (M2C_FIELD((arg1 + var_s3), s8 *, 0xC) != 0);
@@ -4513,17 +4513,17 @@ void font_draw_glyph(void **arg0, u8 arg1, s32 arg2, s32 arg3, f32 arg4) {
         goto block_3;
     }
     var_v0 = arg1 & 0xFF;
-    if (D_800A87A0 != 0) {
+    if (gFontHiResPass != 0) {
         goto block_4;
     }
-    D_800A87A0 = 1;
+    gFontHiResPass = 1;
     font_draw_glyph(sp1C, arg1 & 0xFF, arg2 * 2, arg3 * 2, 2.0f * var_fs0);
-    D_800A87A0 = 0;
+    gFontHiResPass = 0;
     return;
 block_3:
     var_v0 = arg1 & 0xFF;
 block_4:
-    temp_v0 = *(&D_800A85A0 + (var_v0 * 2));
+    temp_v0 = *(&gFontColors + (var_v0 * 2));
     temp_s6 = temp_v0 & 0x380;
     temp_v0_2 = temp_v0 & 0xFC7F;
     if (temp_v0_2 == 0) {

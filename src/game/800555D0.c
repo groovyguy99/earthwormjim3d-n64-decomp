@@ -112,10 +112,10 @@ extern M2C_UNK D_7850D0;
 extern s32 osTvType;
 extern M2C_UNK D_800A6F98;
 extern M2C_UNK D_800A6FC0;
-extern u8 D_800A87E0;
+extern u8 gPlayerLightingOn;
 extern f32 gDynLightScale;
 extern u16 gLitVtxCount;
-extern s16 D_800A87EC;
+extern s16 gPlayerLightCount;
 extern M2C_UNK gGammaTable;
 extern M2C_UNK gGammaTableAlt;
 extern f32 gDynLightTimer;
@@ -129,8 +129,8 @@ extern LllLvl gLevelTable[];
 extern M2C_UNK D_800A8A3C;
 extern M2C_UNK D_800A8A3D;
 extern M2C_UNK D_800A8A3E;
-extern s32 D_800A93C0;
-extern s32 D_800A93C4;
+extern s32 gLevelAssetBase;
+extern s32 gLevelAssetCurrent;
 extern f32 gLevelTracks;
 extern s32 gStreamHandle;
 extern s16 gMusicLevel;
@@ -1039,7 +1039,7 @@ void gfx_set_lights(Gfx **gp, u8 *lv)
   {
     goto def;
   }
-  if (D_800A87E0 == 0)
+  if (gPlayerLightingOn == 0)
   {
     def:
     {
@@ -1157,7 +1157,7 @@ asm("":"=r"(g):"0"(g)); goto last; }
     s.c[2] = c[1] / 255.0f;
     color_rgb_to_hsv(s.c[0], s.c[1], s.c[2], &s.h[0], &s.h[1], &s.h[2]);
     n = ((s32 (*)(PdS, void *, u8 *)) lights_update)(s, gPlayer, lv);
-    D_800A87EC = n;
+    gPlayerLightCount = n;
     gamma_correct_rgb8_alt(lv + 0x548);
     gamma_correct_rgb8_alt(lv + 0x54C);
     {
@@ -3247,8 +3247,8 @@ typedef struct {
     s32 objs, x04, x08, x0C, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40, x44, x48, x4C, x50, x54, x58, x5C, x60, x64;
 } LdlLv;
 extern LdlLv ldl_lv[] __asm__("D_800A8A00");
-extern s32 ldl_base __asm__("D_800A93C0");
-extern s32 ldl_cur __asm__("D_800A93C4");
+extern s32 ldl_base __asm__("gLevelAssetBase");
+extern s32 ldl_cur __asm__("gLevelAssetCurrent");
 
 void level_dma_load(s32 lv_) {
     register s32 lv asm("$18") = lv_;

@@ -17,5 +17,5 @@ __rmonIOstack = 0x800CE190; /* u64[0x800]: rmon IO thread stack (ends at rmonPiB
 D_800D8F80 = 0x800D8F80;
 gMenuStickCentered = 0x800A8581;
 D_800A6E32 = 0x800A6E32;
-/* second byte of the short at D_800A87CE */
+/* second byte of the short at gPrevAnimMode */
 D_800A87CF = 0x800A87CF;

@@ -2,7 +2,7 @@
 
 #include "m2c_macros.h"
 
-extern s64 D_800B0FC0[];
+extern s64 cordicLogs[];
 
 extern f64 __math_error(s32, char *, f64, f64, f64);
 extern f64 frexp(f64, s32 *);
@@ -19,7 +19,7 @@ f64 __log_kernel(f64 x) {
         t = z + (z >> i);
         if (t < 0x1000000000000000LL) {
             z = t;
-            y -= D_800B0FC0[i];
+            y -= cordicLogs[i];
         }
     }
     return y / 1152921504606846976.0;

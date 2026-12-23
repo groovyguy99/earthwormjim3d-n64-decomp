@@ -503,8 +503,8 @@ inline s32 text_measure_width(char *s, s32 x) {
 
 extern s16 gLanguage;
 typedef struct { u8 on; u8 p1[7]; DmMenu *m; s32 sel; u8 p10[0x6C]; f32 hl[1]; } MdiS;
-extern char *mdi_on[] __asm__("D_800A6100");
-extern char *mdi_off[] __asm__("D_800A6118");
+extern char *mdi_on[] __asm__("gTextOn");
+extern char *mdi_off[] __asm__("gTextOff");
 extern u16 mdi_h __asm__("D_800D9C8E");
 s32 sprintf(char *, const char *, ...);
 s32 menu_draw_item(void **gp, MdiS *s) {
@@ -742,7 +742,7 @@ u32 save_get(s32, u16);
 char *save_get_rank_text(void);
 extern s16 gLanguage;
 extern f32 mhi_scale[] __asm__("gCameraBlend");
-extern s16 D_800A6B36;
+extern s16 gCameraExit1Timer;
 extern u8 D_800E03FF;
 extern char *mhi_t0[] __asm__("D_800A6FF0");
 extern char *mhi_t1[] __asm__("D_800A6FF8");
@@ -921,7 +921,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             s->sel = 0;
         }
         if (pad->buttons & 0x8000) {
-            D_800A6B36 = 0x14;
+            gCameraExit1Timer = 0x14;
             s->open = 0;
             *(s32 *)((u8 *)s + 4) = 0;
             gLevelExitKind = 1;
@@ -1150,8 +1150,8 @@ typedef struct { u8 p0[0x80]; s32 sky; s32 sky2; u8 p88[0xCC - 0x88]; u8 on; f32
 typedef struct { u32 state; u16 slot; u16 timer; GiObj obj[2]; s16 sel; u8 ready; } GiS;
 typedef struct { u32 w0, w1; } GiW;
 extern GiS giG __asm__("gFrontendState");
-extern char *giNames[] __asm__("D_800A61D8");
-extern char *giNew[] __asm__("D_800A6208");
+extern char *giNames[] __asm__("gTextPickGame");
+extern char *giNew[] __asm__("gTextEmpty");
 extern char *giLoc[] __asm__("gTextAsSmartAs");
 typedef struct { s32 t[6]; } GiT6;
 extern GiT6 giTxt[] __asm__("gTextTable");

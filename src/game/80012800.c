@@ -179,17 +179,17 @@ void enemy_update_death();
 u8 flyer_ai_update(u8 **, s32, u8 *, s32, u8, u8);
 extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
-extern u8 D_800A6B60;
-extern M2C_UNK D_800A6B64;
-extern M2C_UNK D_800A6B9C;
-extern M2C_UNK D_800A6BD4;
-extern M2C_UNK D_800A6C0C;
-extern M2C_UNK D_800A6C44;
-extern M2C_UNK D_800A6C7C;
-extern M2C_UNK D_800A6CB4;
-extern M2C_UNK D_800A6D24;
-extern M2C_UNK D_800A6D5C;
-extern M2C_UNK D_800A6D94;
+extern u8 gBackdropDisabled;
+extern M2C_UNK gBackdropLevel3;
+extern M2C_UNK gBackdropLevel6;
+extern M2C_UNK gBackdropLevel11;
+extern M2C_UNK gBackdropLevel13;
+extern M2C_UNK gBackdropLevel17;
+extern M2C_UNK gBackdropLevel15;
+extern M2C_UNK gBackdropLevel8;
+extern M2C_UNK gBackdropLevel20;
+extern M2C_UNK gBackdropLevel4;
+extern M2C_UNK gBackdropTable;
 extern M2C_UNK *D_800A6DA0;
 extern M2C_UNK *D_800A6DA4;
 extern M2C_UNK *D_800A6DAC;
@@ -669,19 +669,19 @@ void sky_setup(SkyV *v, u16 id) {
     }
 }
 
-void hud_use_low_res_dlists(void) {
+void backdrop_init_table(void) {
     if (gHiRes == 0) {
-        D_800A6DC0 = &D_800A6BD4;
-        D_800A6DC8 = &D_800A6C0C;
-        D_800A6DA0 = &D_800A6B64;
-        D_800A6DAC = &D_800A6B9C;
-        D_800A6DDC = &D_800A6C44;
-        D_800A6DD0 = &D_800A6C7C;
-        D_800A6DB4 = &D_800A6CB4;
-        D_800A6DE4 = &D_800A6D24;
-        D_800A6DD8 = &D_800A6C44;
-        D_800A6DE0 = &D_800A6C44;
-        D_800A6DA4 = &D_800A6D5C;
+        D_800A6DC0 = &gBackdropLevel11;
+        D_800A6DC8 = &gBackdropLevel13;
+        D_800A6DA0 = &gBackdropLevel3;
+        D_800A6DAC = &gBackdropLevel6;
+        D_800A6DDC = &gBackdropLevel17;
+        D_800A6DD0 = &gBackdropLevel15;
+        D_800A6DB4 = &gBackdropLevel8;
+        D_800A6DE4 = &gBackdropLevel20;
+        D_800A6DD8 = &gBackdropLevel17;
+        D_800A6DE0 = &gBackdropLevel17;
+        D_800A6DA4 = &gBackdropLevel4;
     }
 }
 
@@ -778,7 +778,7 @@ typedef struct {
     BdlRect r;
     u8 *tex[1];
 } Bdl;
-extern Bdl *bdl_table[] __asm__("D_800A6D94");
+extern Bdl *bdl_table[] __asm__("gBackdropTable");
 extern Bdl *bdl_cur __asm__("D_800E0420");
 s32 backdrop_load(s32 idx) {
     s32 i;
@@ -953,9 +953,9 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
         }
     } else {
     *gp = g;
-    if (bdl_cur == NULL || D_800A6B60 == 1) {
+    if (bdl_cur == NULL || gBackdropDisabled == 1) {
         if (gMenuActive == 0 && D_800D9C8D == 0) {
-            D_800A6B60 = 0;
+            gBackdropDisabled = 0;
         }
         if (!force) {
         {

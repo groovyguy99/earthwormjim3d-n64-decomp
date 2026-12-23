@@ -12,12 +12,12 @@ s32 gBMoveLoops = 0;
 
 u32 gHitVoiceIndex = 0x00010000;
 
-s32 D_800A87C4 = 0;
+s32 gHurtVoiceCounter = 0;
 
 s32 gAmmoRegenTimer = 0;
 
-s16 D_800A87CC = 0;
+s16 gPlayerAirFrames = 0;
 
-s16 D_800A87CE = 256;
+s16 gPrevAnimMode = 256;
 
-u32 D_800A87D0[] = { 0x14000000, 0x00000000, 0x00000000, 0x00000000 };
+u32 gFootstepAltCount[] = { 0x14000000, 0x00000000, 0x00000000, 0x00000000 };

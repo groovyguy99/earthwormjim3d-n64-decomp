@@ -4,7 +4,7 @@ s32 gExitPromptTimer[] = { 0, 0, 0, 0 };
 
 u8 gCollisionReverse[] = { 0x00, 0x00, 0x00, 0x00 };
 
-s32 D_800A6E44 = 0;
+s32 gFloorCache = 0;
 
 s32 D_800A6E48 = 0;
 

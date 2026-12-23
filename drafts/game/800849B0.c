@@ -16,7 +16,7 @@ M2C_UNK player_model_load();                            /* extern */
 M2C_UNK camera_init(M2C_UNK *);                   /* extern */
 M2C_UNK camera_paths_load(s16);                         /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
-M2C_UNK hud_use_low_res_dlists();                            /* extern */
+M2C_UNK backdrop_init_table();                            /* extern */
 M2C_UNK backdrop_load(s16);                         /* extern */
 M2C_UNK cheats_disable_all();                            /* extern */
 M2C_UNK collision_update_zones(s16 *, M2C_UNK);              /* extern */
@@ -160,7 +160,7 @@ extern u8 D_800AF162;
 extern f32 D_800AF164;
 extern f32 gFrameTimeScale;
 extern M2C_UNK D_800AF170;
-extern u8 D_800AF1B0;
+extern u8 gViModeSaved;
 extern M2C_UNK D_800AF1C0;
 extern M2C_UNK osViModeNtscLan1;
 extern M2C_UNK osViModeNtscHpn1;
@@ -313,15 +313,15 @@ void vi_set_mode(void) {
     case 0:
         if (gHiRes != 0) {
             osViSetMode(&osViModePalHpn1);
-            if (D_800AF1B0 == 0) {
-                D_800AF1B0 = 1;
+            if (gViModeSaved == 0) {
+                gViModeSaved = 1;
                 D_800DFE48 = D_800AFFE0;
                 D_800E9938 = D_800AFFDC;
             }
         } else {
             osViSetMode(&osViModePalLan1);
-            if (D_800AF1B0 == 0) {
-                D_800AF1B0 = 1;
+            if (gViModeSaved == 0) {
+                gViModeSaved = 1;
                 D_800DFE48 = D_800AFE00;
                 D_800E9938 = D_800AFDFC;
             }
@@ -1084,12 +1084,12 @@ loop_5:
     gFrontendActive = 1;
     M2C_FIELD(&gMenuActive, u8 *, 0) = 0U;
     gMenuMode = 0;
-    M2C_FIELD(&D_800AF1B0, u8 *, 1) = 0U;
+    M2C_FIELD(&gViModeSaved, u8 *, 1) = 0U;
     var_s5 = 0;
     heap_init();
     heap_select(0);
     var_s6 = 0;
-    hud_use_low_res_dlists();
+    backdrop_init_table();
     player_reset(D_800AF148, 1);
     cheats_disable_all();
     vi_set_mode();
@@ -1125,7 +1125,7 @@ loop_6:
                 }
             }
         }
-        M2C_FIELD(&D_800AF1B0, u8 *, 1) = 1U;
+        M2C_FIELD(&gViModeSaved, u8 *, 1) = 1U;
         D_800E03FE = 0;
     }
     if (M2C_FIELD(&D_800E03FC, u16 *, 0) == 1) {
@@ -1152,7 +1152,7 @@ loop_6:
         heap_reset_level();
         frame_timer_end();
         gfx_reset_model_mtx();
-        if (M2C_FIELD(&D_800AF1B0, u8 *, 1) != 0) {
+        if (M2C_FIELD(&gViModeSaved, u8 *, 1) != 0) {
             D_80000320 += 1;
             if (D_80000300 == 0) {
                 memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
@@ -1227,10 +1227,10 @@ block_54:
                 }
             }
         }
-        M2C_FIELD(&D_800AF1B0, u8 *, 1) = 1U;
+        M2C_FIELD(&gViModeSaved, u8 *, 1) = 1U;
         goto loop_6;
     }
-    M2C_FIELD(&D_800AF1B0, u8 *, 1) = 0U;
+    M2C_FIELD(&gViModeSaved, u8 *, 1) = 0U;
     goto loop_6;
 }
 

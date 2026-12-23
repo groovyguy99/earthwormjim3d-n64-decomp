@@ -37,43 +37,43 @@ extern u8 gVideoAntialias;
 extern M2C_UNK gColorTable;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
-extern s32 D_800A6B2C;
+extern s32 gTexLastPixel;
 extern u16 D_800A6B2E;
 extern void *D_800AF148;
 extern s32 gModelTable;
-extern s32 D_800B22E0;
-extern s32 D_800B22F0;
-extern s32 D_800B25D0;
-extern s32 D_800B3790;
-extern s32 D_800B57C0;
-extern s32 D_800B6B10;
-extern s32 D_800B6E30;
-extern s32 D_800B6E40;
-extern s32 D_800B6E50;
-extern s32 D_800B73B0;
-extern M2C_UNK D_800B7CE0;
+extern s32 gModelTable1;
+extern s32 gModelTable2;
+extern s32 gModelTable3;
+extern s32 gModelTable4;
+extern s32 gModelTable5;
+extern s32 gModelTable6;
+extern s32 gModelTable7;
+extern s32 gModelTable8;
+extern s32 gModelTable9;
+extern s32 gModelTable11;
+extern M2C_UNK gTextureTable0;
 extern u8 D_800B7CE8;
-extern M2C_UNK D_800B81CC;
+extern M2C_UNK gTextureTable1;
 extern u8 D_800B81D4;
-extern M2C_UNK D_800B81D8;
+extern M2C_UNK gTextureTable2;
 extern u8 D_800B81E0;
-extern M2C_UNK D_800B8E68;
+extern M2C_UNK gTextureTable3;
 extern u8 D_800B8E70;
-extern M2C_UNK D_800B948C;
+extern M2C_UNK gTextureTable4;
 extern u8 D_800B9494;
-extern M2C_UNK D_800BA878;
+extern M2C_UNK gTextureTable5;
 extern u8 D_800BA880;
-extern M2C_UNK D_800BADF4;
+extern M2C_UNK gTextureTable6;
 extern u8 D_800BADFC;
-extern M2C_UNK D_800BB328;
+extern M2C_UNK gTextureTable7;
 extern u8 D_800BB330;
-extern M2C_UNK D_800BB334;
+extern M2C_UNK gTextureTable8;
 extern u8 D_800BB33C;
 extern M2C_UNK D_800BB340;
 extern u8 D_800BB348;
-extern M2C_UNK D_800BBCD0;
+extern M2C_UNK gTextureTable10;
 extern u8 D_800BBCD8;
-extern M2C_UNK D_800BC4BC;
+extern M2C_UNK gTextureTable11;
 extern u8 D_800BC4C4;
 extern M2C_UNK D_800BCCC0;
 extern M2C_UNK D_800BCCC2;
@@ -93,7 +93,7 @@ extern u8 D_800BCF88;
 extern u8 D_800BCF89;
 extern u8 D_800BD169;
 extern u8 D_800BD181;
-extern s32 D_800BD210;
+extern s32 gTextureTable12;
 extern M2C_UNK D_800BD214;
 extern u8 D_800BD218;
 extern M2C_UNK D_800BD219;
@@ -186,25 +186,25 @@ u16 **asset_table_lookup(u32 arg0) {
                             if (temp_a1 != 0xC00) {
                                 return NULL;
                             }
-                            return (temp_v1_4 * 0xC) + &D_800B8E68;
+                            return (temp_v1_4 * 0xC) + &gTextureTable3;
                         }
                         if (temp_a1 != 0x1400) {
                             return NULL;
                         }
-                        return ((arg0 & 0x3FF) * 0xC) + &D_800BA878;
+                        return ((arg0 & 0x3FF) * 0xC) + &gTextureTable5;
                     }
-                    return (temp_v1_4 * 0xC) + &D_800B948C;
+                    return (temp_v1_4 * 0xC) + &gTextureTable4;
                 }
                 switch (temp_a1) {                  /* switch 1; irregular */
                 case 0x0:                           /* switch 1 */
-                    return (temp_v1 * 0xC) + &D_800B7CE0;
+                    return (temp_v1 * 0xC) + &gTextureTable0;
                 case 0x400:                         /* switch 1 */
-                    return (temp_v1 * 0xC) + &D_800B81CC;
+                    return (temp_v1 * 0xC) + &gTextureTable1;
                 default:                            /* switch 1 */
                     return NULL;
                 }
             } else {
-                return (temp_v1 * 0xC) + &D_800B81D8;
+                return (temp_v1 * 0xC) + &gTextureTable2;
             }
         } else {
             temp_v1_2 = arg0 & 0x3FF;
@@ -212,9 +212,9 @@ u16 **asset_table_lookup(u32 arg0) {
                 if (temp_a1 < 0x2401) {
                     switch (temp_a1) {              /* switch 2; irregular */
                     case 0x1C00:                    /* switch 2 */
-                        return (temp_v1_2 * 0xC) + &D_800BB328;
+                        return (temp_v1_2 * 0xC) + &gTextureTable7;
                     case 0x2000:                    /* switch 2 */
-                        return (temp_v1_2 * 0xC) + &D_800BB334;
+                        return (temp_v1_2 * 0xC) + &gTextureTable8;
                     default:                        /* switch 2 */
                         return NULL;
                     }
@@ -225,21 +225,21 @@ u16 **asset_table_lookup(u32 arg0) {
                             if (temp_a1 != 0x2800) {
                                 return NULL;
                             }
-                            return (temp_v1_3 * 0xC) + &D_800BBCD0;
+                            return (temp_v1_3 * 0xC) + &gTextureTable10;
                         }
                         if (temp_a1 != 0x3000) {
                             return NULL;
                         }
-                        return ((arg0 & 0x3FF) * 0xC) + &D_800BD210;
+                        return ((arg0 & 0x3FF) * 0xC) + &gTextureTable12;
                     }
-                    return (temp_v1_3 * 0xC) + &D_800BC4BC;
+                    return (temp_v1_3 * 0xC) + &gTextureTable11;
                 }
             } else {
                 return (temp_v1_2 * 0xC) + &D_800BB340;
             }
         }
     } else {
-        return (temp_v1 * 0xC) + &D_800BADF4;
+        return (temp_v1 * 0xC) + &gTextureTable6;
     }
 }
 
@@ -253,9 +253,9 @@ void *model_table_lookup(s32 arg0) {
                 if (temp_v1 >= 0x801) {
                     switch (temp_v1) {              /* switch 1; irregular */
                     case 0x1000:                    /* switch 1 */
-                        return ((arg0 & 0x7FF) * 0x10) + &D_800B22F0;
+                        return ((arg0 & 0x7FF) * 0x10) + &gModelTable2;
                     case 0x1800:                    /* switch 1 */
-                        return ((arg0 & 0x7FF) * 0x10) + &D_800B25D0;
+                        return ((arg0 & 0x7FF) * 0x10) + &gModelTable3;
                     default:                        /* switch 1 */
                         return NULL;
                     }
@@ -266,33 +266,33 @@ void *model_table_lookup(s32 arg0) {
                     return ((arg0 & 0x7FF) * 0x10) + &gModelTable;
                 }
             } else {
-                return ((arg0 & 0x7FF) * 0x10) + &D_800B22E0;
+                return ((arg0 & 0x7FF) * 0x10) + &gModelTable1;
             }
         } else if (temp_v1 != 0x3800) {
             if (temp_v1 < 0x3801) {
                 switch (temp_v1) {                  /* switch 2; irregular */
                 case 0x2800:                        /* switch 2 */
-                    return ((arg0 & 0x7FF) * 0x10) + &D_800B57C0;
+                    return ((arg0 & 0x7FF) * 0x10) + &gModelTable5;
                 case 0x3000:                        /* switch 2 */
-                    return ((arg0 & 0x7FF) * 0x10) + &D_800B6B10;
+                    return ((arg0 & 0x7FF) * 0x10) + &gModelTable6;
                 default:                            /* switch 2 */
                     return NULL;
                 }
             } else {
                 switch (temp_v1) {                  /* switch 3; irregular */
                 case 0x5800:                        /* switch 3 */
-                    return ((arg0 & 0x7FF) * 0x10) + &D_800B73B0;
+                    return ((arg0 & 0x7FF) * 0x10) + &gModelTable11;
                 case 0x4800:                        /* switch 3 */
-                    return ((arg0 & 0x7FF) * 0x10) + &D_800B6E50;
+                    return ((arg0 & 0x7FF) * 0x10) + &gModelTable9;
                 default:                            /* switch 3 */
                     return NULL;
                 }
             }
         } else {
-            return ((arg0 & 0x7FF) * 0x10) + &D_800B6E30;
+            return ((arg0 & 0x7FF) * 0x10) + &gModelTable7;
         }
     } else {
-        return ((arg0 & 0x7FF) * 0x10) + &D_800B3790;
+        return ((arg0 & 0x7FF) * 0x10) + &gModelTable4;
     }
 }
 
@@ -733,7 +733,7 @@ block_4:
                         sp10 = D_800A6B2E;
                     } else {
                         if (temp_s3 != 0) {
-                            D_800A6B2C = temp_v0_2;
+                            gTexLastPixel = temp_v0_2;
                         }
                         sp10 = temp_v1 | 1;
                     }
@@ -751,7 +751,7 @@ block_4:
                         sp12 = D_800A6B2E;
                     } else {
                         if (temp_s3 != 0) {
-                            D_800A6B2C = temp_v1_2;
+                            gTexLastPixel = temp_v1_2;
                         }
                         sp12 = temp_v0_3 | 1;
                     }
@@ -2700,77 +2700,77 @@ void asset_cache_reset(void) {
     u8 *var_v1_8;
     u8 *var_v1_9;
 
-    var_v1 = &D_800B7CE0 + 8;
+    var_v1 = &gTextureTable0 + 8;
     if (D_800B7CE8 != 0) {
         do {
             M2C_FIELD(var_v1, s32 *, -4) = 0;
             var_v1 += 0xC;
         } while (*var_v1 != 0);
     }
-    var_v1_2 = &D_800BC4BC + 8;
+    var_v1_2 = &gTextureTable11 + 8;
     if (D_800BC4C4 != 0) {
         do {
             M2C_FIELD(var_v1_2, s32 *, -4) = 0;
             var_v1_2 += 0xC;
         } while (*var_v1_2 != 0);
     }
-    var_v1_3 = &D_800B81CC + 8;
+    var_v1_3 = &gTextureTable1 + 8;
     if (D_800B81D4 != 0) {
         do {
             M2C_FIELD(var_v1_3, s32 *, -4) = 0;
             var_v1_3 += 0xC;
         } while (*var_v1_3 != 0);
     }
-    var_v1_4 = &D_800B81D8 + 8;
+    var_v1_4 = &gTextureTable2 + 8;
     if (D_800B81E0 != 0) {
         do {
             M2C_FIELD(var_v1_4, s32 *, -4) = 0;
             var_v1_4 += 0xC;
         } while (*var_v1_4 != 0);
     }
-    var_v1_5 = &D_800B8E68 + 8;
+    var_v1_5 = &gTextureTable3 + 8;
     if (D_800B8E70 != 0) {
         do {
             M2C_FIELD(var_v1_5, s32 *, -4) = 0;
             var_v1_5 += 0xC;
         } while (*var_v1_5 != 0);
     }
-    var_v1_6 = &D_800B948C + 8;
+    var_v1_6 = &gTextureTable4 + 8;
     if (D_800B9494 != 0) {
         do {
             M2C_FIELD(var_v1_6, s32 *, -4) = 0;
             var_v1_6 += 0xC;
         } while (*var_v1_6 != 0);
     }
-    var_v1_7 = &D_800BA878 + 8;
+    var_v1_7 = &gTextureTable5 + 8;
     if (D_800BA880 != 0) {
         do {
             M2C_FIELD(var_v1_7, s32 *, -4) = 0;
             var_v1_7 += 0xC;
         } while (*var_v1_7 != 0);
     }
-    var_v1_8 = &D_800BADF4 + 8;
+    var_v1_8 = &gTextureTable6 + 8;
     if (D_800BADFC != 0) {
         do {
             M2C_FIELD(var_v1_8, s32 *, -4) = 0;
             var_v1_8 += 0xC;
         } while (*var_v1_8 != 0);
     }
-    var_v1_9 = &D_800BB328 + 8;
+    var_v1_9 = &gTextureTable7 + 8;
     if (D_800BB330 != 0) {
         do {
             M2C_FIELD(var_v1_9, s32 *, -4) = 0;
             var_v1_9 += 0xC;
         } while (*var_v1_9 != 0);
     }
-    var_v1_10 = &D_800BB334 + 8;
+    var_v1_10 = &gTextureTable8 + 8;
     if (D_800BB33C != 0) {
         do {
             M2C_FIELD(var_v1_10, s32 *, -4) = 0;
             var_v1_10 += 0xC;
         } while (*var_v1_10 != 0);
     }
-    var_v1_11 = &D_800BBCD0 + 8;
+    var_v1_11 = &gTextureTable10 + 8;
     if (D_800BBCD8 != 0) {
         do {
             M2C_FIELD(var_v1_11, s32 *, -4) = 0;
@@ -2784,7 +2784,7 @@ void asset_cache_reset(void) {
             var_v1_12 += 0xC;
         } while (*var_v1_12 != 0);
     }
-    var_v1_13 = &D_800BD210 + 8;
+    var_v1_13 = &gTextureTable12 + 8;
     if (D_800BD218 != 0) {
         do {
             M2C_FIELD(var_v1_13, s32 *, -4) = 0;
@@ -2798,71 +2798,71 @@ void asset_cache_reset(void) {
             var_v1_14 += 0x10;
         } while (*var_v1_14 != 0);
     }
-    var_v1_15 = &D_800B73B0;
-    if (D_800B73B0 != 0) {
+    var_v1_15 = &gModelTable11;
+    if (gModelTable11 != 0) {
         do {
             M2C_FIELD(var_v1_15, s32 *, 0xC) = 0;
             var_v1_15 += 0x10;
         } while (*var_v1_15 != 0);
     }
-    var_v1_16 = &D_800B22E0;
-    if (D_800B22E0 != 0) {
+    var_v1_16 = &gModelTable1;
+    if (gModelTable1 != 0) {
         do {
             M2C_FIELD(var_v1_16, s32 *, 0xC) = 0;
             var_v1_16 += 0x10;
         } while (*var_v1_16 != 0);
     }
-    var_v1_17 = &D_800B22F0;
-    if (D_800B22F0 != 0) {
+    var_v1_17 = &gModelTable2;
+    if (gModelTable2 != 0) {
         do {
             M2C_FIELD(var_v1_17, s32 *, 0xC) = 0;
             var_v1_17 += 0x10;
         } while (*var_v1_17 != 0);
     }
-    var_v1_18 = &D_800B25D0;
-    if (D_800B25D0 != 0) {
+    var_v1_18 = &gModelTable3;
+    if (gModelTable3 != 0) {
         do {
             M2C_FIELD(var_v1_18, s32 *, 0xC) = 0;
             var_v1_18 += 0x10;
         } while (*var_v1_18 != 0);
     }
-    var_v1_19 = &D_800B3790;
-    if (D_800B3790 != 0) {
+    var_v1_19 = &gModelTable4;
+    if (gModelTable4 != 0) {
         do {
             M2C_FIELD(var_v1_19, s32 *, 0xC) = 0;
             var_v1_19 += 0x10;
         } while (*var_v1_19 != 0);
     }
-    var_v1_20 = &D_800B57C0;
-    if (D_800B57C0 != 0) {
+    var_v1_20 = &gModelTable5;
+    if (gModelTable5 != 0) {
         do {
             M2C_FIELD(var_v1_20, s32 *, 0xC) = 0;
             var_v1_20 += 0x10;
         } while (*var_v1_20 != 0);
     }
-    var_v1_21 = &D_800B6B10;
-    if (D_800B6B10 != 0) {
+    var_v1_21 = &gModelTable6;
+    if (gModelTable6 != 0) {
         do {
             M2C_FIELD(var_v1_21, s32 *, 0xC) = 0;
             var_v1_21 += 0x10;
         } while (*var_v1_21 != 0);
     }
-    var_v1_22 = &D_800B6E30;
-    if (D_800B6E30 != 0) {
+    var_v1_22 = &gModelTable7;
+    if (gModelTable7 != 0) {
         do {
             M2C_FIELD(var_v1_22, s32 *, 0xC) = 0;
             var_v1_22 += 0x10;
         } while (*var_v1_22 != 0);
     }
-    var_v1_23 = &D_800B6E40;
-    if (D_800B6E40 != 0) {
+    var_v1_23 = &gModelTable8;
+    if (gModelTable8 != 0) {
         do {
             M2C_FIELD(var_v1_23, s32 *, 0xC) = 0;
             var_v1_23 += 0x10;
         } while (*var_v1_23 != 0);
     }
-    var_v1_24 = &D_800B6E50;
-    if (D_800B6E50 != 0) {
+    var_v1_24 = &gModelTable9;
+    if (gModelTable9 != 0) {
         do {
             M2C_FIELD(var_v1_24, s32 *, 0xC) = 0;
             var_v1_24 += 0x10;
@@ -2912,9 +2912,9 @@ void level_load_assets(u8 arg0, s32 arg1) {
     heap_select(0);
     objscript_load(temp_s6, 1U);
     var_s4 = 0;
-    if (D_800BD210 != 0) {
-        var_s5 = &D_800BD210;
-        var_v0 = D_800BD210;
+    if (gTextureTable12 != 0) {
+        var_s5 = &gTextureTable12;
+        var_v0 = gTextureTable12;
         do {
             var_s2 = var_v0 + temp_s6;
             temp_s3 = var_s4 + &D_800BD214;
@@ -2939,7 +2939,7 @@ block_5:
                             if (temp_a0 == 0xF83E) {
                                 sp28 = D_800A6B2E;
                             } else {
-                                D_800A6B2C = temp_a0;
+                                gTexLastPixel = temp_a0;
                                 sp28 = temp_v1 | 1;
                             }
                             gamma_correct_rgba5551(&sp28);
@@ -2955,7 +2955,7 @@ block_5:
                             if (temp_v1_2 == 0xF83E) {
                                 sp2A = D_800A6B2E;
                             } else {
-                                D_800A6B2C = temp_v1_2;
+                                gTexLastPixel = temp_v1_2;
                                 sp2A = temp_v0_2 | 1;
                             }
                             gamma_correct_rgba5551(&sp2A);

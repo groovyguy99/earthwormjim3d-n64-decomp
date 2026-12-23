@@ -2,9 +2,9 @@
 
 s32 gDeathCameraFrame = 0;
 
-s32 D_800A6EF4 = 0;
+s32 gDeathAnimDone = 0;
 
-s32 D_800A6EF8 = 1;
+s32 gDeathCameraStart = 1;
 
 s32 gDeathCameraTimer = 0;
 
@@ -45,4 +45,4 @@ u32 D_800A6FC0[] = { 0xFFFFFF00, 0xFFFFFF00, 0x7F007F00, 0x00000000, 0xFFFFFF00,
 
 u32 D_800A6FD8[] = { 0x00000000, 0x00000000, 0xDA332600, 0x00000000 };
 
-s32 D_800A6FE8[] = { 0, 0 };
+s32 gMaxGfxUsed[] = { 0, 0 };

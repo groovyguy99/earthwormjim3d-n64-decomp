@@ -41,32 +41,32 @@ extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
-extern s32 D_800A6B2C;
+extern s32 gTexLastPixel;
 extern u16 D_800A6B2E;
 extern void *gPlayer;
 extern s32 gModelTable;
-extern s32 D_800B22E0;
-extern s32 D_800B22F0;
-extern s32 D_800B25D0;
-extern s32 D_800B3790;
-extern s32 D_800B57C0;
-extern s32 D_800B6B10;
-extern s32 D_800B6E30;
-extern s32 D_800B6E40;
-extern s32 D_800B6E50;
-extern s32 D_800B73B0;
-extern M2C_UNK D_800B7CE0;
-extern M2C_UNK D_800B81CC;
-extern M2C_UNK D_800B81D8;
-extern M2C_UNK D_800B8E68;
-extern M2C_UNK D_800B948C;
-extern M2C_UNK D_800BA878;
-extern M2C_UNK D_800BADF4;
-extern M2C_UNK D_800BB328;
-extern M2C_UNK D_800BB334;
+extern s32 gModelTable1;
+extern s32 gModelTable2;
+extern s32 gModelTable3;
+extern s32 gModelTable4;
+extern s32 gModelTable5;
+extern s32 gModelTable6;
+extern s32 gModelTable7;
+extern s32 gModelTable8;
+extern s32 gModelTable9;
+extern s32 gModelTable11;
+extern M2C_UNK gTextureTable0;
+extern M2C_UNK gTextureTable1;
+extern M2C_UNK gTextureTable2;
+extern M2C_UNK gTextureTable3;
+extern M2C_UNK gTextureTable4;
+extern M2C_UNK gTextureTable5;
+extern M2C_UNK gTextureTable6;
+extern M2C_UNK gTextureTable7;
+extern M2C_UNK gTextureTable8;
 extern M2C_UNK gTextureAtlas;
-extern M2C_UNK D_800BBCD0;
-extern M2C_UNK D_800BC4BC;
+extern M2C_UNK gTextureTable10;
+extern M2C_UNK gTextureTable11;
 extern M2C_UNK D_800BCCC0;
 extern M2C_UNK D_800BCCC2;
 extern M2C_UNK D_800BCCC4;
@@ -76,7 +76,7 @@ extern u8 D_800BCF88;
 extern u8 D_800BCF89;
 extern u8 D_800BD169;
 extern u8 D_800BD181;
-extern s32 D_800BD210;
+extern s32 gTextureTable12;
 extern M2C_UNK str_warning_ram_data_has_overrun;
 extern M2C_UNK gPiDmaIoMesg;
 extern M2C_UNK gPiDmaQueue;
@@ -134,31 +134,31 @@ typedef struct {
 void *asset_table_lookup(u16 id) {
     switch (id & 0x7C00) {
         case 0x0:
-            return &((AtlE *)&D_800B7CE0)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable0)[id & 0x3FF];
         case 0x2C00:
-            return &((AtlE *)&D_800BC4BC)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable11)[id & 0x3FF];
         case 0x400:
-            return &((AtlE *)&D_800B81CC)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable1)[id & 0x3FF];
         case 0x800:
-            return &((AtlE *)&D_800B81D8)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable2)[id & 0x3FF];
         case 0xC00:
-            return &((AtlE *)&D_800B8E68)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable3)[id & 0x3FF];
         case 0x1000:
-            return &((AtlE *)&D_800B948C)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable4)[id & 0x3FF];
         case 0x1400:
-            return &((AtlE *)&D_800BA878)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable5)[id & 0x3FF];
         case 0x1800:
-            return &((AtlE *)&D_800BADF4)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable6)[id & 0x3FF];
         case 0x1C00:
-            return &((AtlE *)&D_800BB328)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable7)[id & 0x3FF];
         case 0x2400:
             return &((AtlE *)&gTextureAtlas)[id & 0x3FF];
         case 0x2000:
-            return &((AtlE *)&D_800BB334)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable8)[id & 0x3FF];
         case 0x2800:
-            return &((AtlE *)&D_800BBCD0)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable10)[id & 0x3FF];
         case 0x3000:
-            return &((AtlE *)&D_800BD210)[id & 0x3FF];
+            return &((AtlE *)&gTextureTable12)[id & 0x3FF];
     }
     return 0;
 }
@@ -168,23 +168,23 @@ void *model_table_lookup(u16 id) {
         case 0x0000:
             return (u8 *)&gModelTable + (id & 0x7FF) * 16;
         case 0x5800:
-            return (u8 *)&D_800B73B0 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable11 + (id & 0x7FF) * 16;
         case 0x0800:
-            return (u8 *)&D_800B22E0 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable1 + (id & 0x7FF) * 16;
         case 0x1000:
-            return (u8 *)&D_800B22F0 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable2 + (id & 0x7FF) * 16;
         case 0x1800:
-            return (u8 *)&D_800B25D0 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable3 + (id & 0x7FF) * 16;
         case 0x2000:
-            return (u8 *)&D_800B3790 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable4 + (id & 0x7FF) * 16;
         case 0x2800:
-            return (u8 *)&D_800B57C0 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable5 + (id & 0x7FF) * 16;
         case 0x3000:
-            return (u8 *)&D_800B6B10 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable6 + (id & 0x7FF) * 16;
         case 0x3800:
-            return (u8 *)&D_800B6E30 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable7 + (id & 0x7FF) * 16;
         case 0x4800:
-            return (u8 *)&D_800B6E50 + (id & 0x7FF) * 16;
+            return (u8 *)&gModelTable9 + (id & 0x7FF) * 16;
     }
     return 0;
 }
@@ -565,7 +565,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
                 v[0] = D_800A6B2E;
             } else {
                 if ((u8)track) {
-                    D_800A6B2C = v[0];
+                    gTexLastPixel = v[0];
                 }
                 v[0] |= 1;
             }
@@ -579,7 +579,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
                 v[1] = D_800A6B2E;
             } else {
                 if ((u8)track) {
-                    D_800A6B2C = v[1];
+                    gTexLastPixel = v[1];
                 }
                 v[1] |= 1;
             }
@@ -1210,30 +1210,30 @@ typedef struct {
     u32 b, c;
     u32 p;
 } AcrB;
-extern AcrA acr_D_800B7CE0[] __asm__("D_800B7CE0");
-extern AcrA acr_D_800BC4BC[] __asm__("D_800BC4BC");
-extern AcrA acr_D_800B81CC[] __asm__("D_800B81CC");
-extern AcrA acr_D_800B81D8[] __asm__("D_800B81D8");
-extern AcrA acr_D_800B8E68[] __asm__("D_800B8E68");
-extern AcrA acr_D_800B948C[] __asm__("D_800B948C");
-extern AcrA acr_D_800BA878[] __asm__("D_800BA878");
-extern AcrA acr_D_800BADF4[] __asm__("D_800BADF4");
-extern AcrA acr_D_800BB328[] __asm__("D_800BB328");
-extern AcrA acr_D_800BB334[] __asm__("D_800BB334");
-extern AcrA acr_D_800BBCD0[] __asm__("D_800BBCD0");
+extern AcrA acr_D_800B7CE0[] __asm__("gTextureTable0");
+extern AcrA acr_D_800BC4BC[] __asm__("gTextureTable11");
+extern AcrA acr_D_800B81CC[] __asm__("gTextureTable1");
+extern AcrA acr_D_800B81D8[] __asm__("gTextureTable2");
+extern AcrA acr_D_800B8E68[] __asm__("gTextureTable3");
+extern AcrA acr_D_800B948C[] __asm__("gTextureTable4");
+extern AcrA acr_D_800BA878[] __asm__("gTextureTable5");
+extern AcrA acr_D_800BADF4[] __asm__("gTextureTable6");
+extern AcrA acr_D_800BB328[] __asm__("gTextureTable7");
+extern AcrA acr_D_800BB334[] __asm__("gTextureTable8");
+extern AcrA acr_D_800BBCD0[] __asm__("gTextureTable10");
 extern AcrA acr_D_800BB340[] __asm__("gTextureAtlas");
-extern AcrA acr_D_800BD210[] __asm__("D_800BD210");
+extern AcrA acr_D_800BD210[] __asm__("gTextureTable12");
 extern AcrB acr_D_800B1360[] __asm__("gModelTable");
-extern AcrB acr_D_800B73B0[] __asm__("D_800B73B0");
-extern AcrB acr_D_800B22E0[] __asm__("D_800B22E0");
-extern AcrB acr_D_800B22F0[] __asm__("D_800B22F0");
-extern AcrB acr_D_800B25D0[] __asm__("D_800B25D0");
-extern AcrB acr_D_800B3790[] __asm__("D_800B3790");
-extern AcrB acr_D_800B57C0[] __asm__("D_800B57C0");
-extern AcrB acr_D_800B6B10[] __asm__("D_800B6B10");
-extern AcrB acr_D_800B6E30[] __asm__("D_800B6E30");
-extern AcrB acr_D_800B6E40[] __asm__("D_800B6E40");
-extern AcrB acr_D_800B6E50[] __asm__("D_800B6E50");
+extern AcrB acr_D_800B73B0[] __asm__("gModelTable11");
+extern AcrB acr_D_800B22E0[] __asm__("gModelTable1");
+extern AcrB acr_D_800B22F0[] __asm__("gModelTable2");
+extern AcrB acr_D_800B25D0[] __asm__("gModelTable3");
+extern AcrB acr_D_800B3790[] __asm__("gModelTable4");
+extern AcrB acr_D_800B57C0[] __asm__("gModelTable5");
+extern AcrB acr_D_800B6B10[] __asm__("gModelTable6");
+extern AcrB acr_D_800B6E30[] __asm__("gModelTable7");
+extern AcrB acr_D_800B6E40[] __asm__("gModelTable8");
+extern AcrB acr_D_800B6E50[] __asm__("gModelTable9");
 void asset_cache_reset(void) {
     AcrA *a;
     AcrB *b;
@@ -1338,7 +1338,7 @@ typedef struct {
     LlaVtx *v;
 } LlaSet;
 
-extern LlaTex lla_tex[] __asm__("D_800BD210");
+extern LlaTex lla_tex[] __asm__("gTextureTable12");
 extern LlaSet lla_sets[] __asm__("gAnimInfo");
 
 typedef struct {
@@ -1394,7 +1394,7 @@ void level_load_assets(u8 sections, s32 level) {
                 if (run == 0xF83E) {
                     run = D_800A6B2E;
                 } else {
-                    D_800A6B2C = run;
+                    gTexLastPixel = run;
                     run |= 1;
                 }
                 gamma_correct_rgba5551(&run);
@@ -1406,7 +1406,7 @@ void level_load_assets(u8 sections, s32 level) {
                 if (px == 0xF83E) {
                     px = D_800A6B2E;
                 } else {
-                    D_800A6B2C = px;
+                    gTexLastPixel = px;
                     px |= 1;
                 }
                 gamma_correct_rgba5551(&px);

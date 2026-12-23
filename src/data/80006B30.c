@@ -101,12 +101,12 @@ extern u8 str_they_are_powerless_to_help_the[];
 extern u8 str_now_the_battle_is_in_jim_s_mind[];
 extern u8 D_800C5200[];
 
-void *D_800A6100[] = {
+void *gTextOn[] = {
     D_800BFF28, str_french, str_german, str_spanish,
     str_italian, D_800BFFA4,
 };
 
-void *D_800A6118[] = {
+void *gTextOff[] = {
     str_off, str_french, str_german, str_spanish,
     str_italian, D_800BFFB4,
 };
@@ -131,13 +131,13 @@ void *gTextMore[] = {
     str_italian, str_spoon_2,
 };
 
-void *D_800A61D8[] = {
+void *gTextPickGame[] = {
     str_pick_a_game, str_french, str_german, str_spanish,
     str_italian, str_drop_dead, str_game, str_french,
     str_german, str_spanish, str_italian, str_fish,
 };
 
-void *D_800A6208[] = {
+void *gTextEmpty[] = {
     str_empty, str_french, str_german, str_spanish,
     str_italian, str_cracker, D_800BFE58, str_french,
     str_german, str_spanish, str_italian, D_800BFE58,
@@ -175,7 +175,7 @@ void *gTextIqLevel[] = {
     str_italian, str_you_have_reached_iq_level,
 };
 
-void *D_800A63D0[] = {
+void *gTextUntilCleverAs[] = {
     str_until_you_re_as_clever_as, str_french, str_german, str_spanish,
     str_italian, str_until_you_re_as_clever_as, str_this_door_will_not_open_go_find, str_french,
     str_german, str_spanish, str_italian, str_this_door_will_not_open_go_find,

@@ -2,7 +2,7 @@
 
 s32 __fixdfdi(f64);                             /* extern */
 f64 __floatdidf(s32, u32, s32, u32);              /* extern */
-extern M2C_UNK D_800B0DC0;
+extern M2C_UNK cordicAngles;
 extern s32 D_800D2780;
 
 s32 rand(void) {
@@ -77,7 +77,7 @@ void __trig_kernel(f64 arg0, f64 *arg2, f64 *arg3) {
             }
             var_s3 += var_v1_2;
             var_s2 = var_s2 + var_v0_2 + (var_s3 < (u32) var_v1_2);
-            temp_v0 = (var_a1 * 8) + &D_800B0DC0;
+            temp_v0 = (var_a1 * 8) + &cordicAngles;
             temp_v1 = M2C_FIELD(temp_v0, u32 *, 4);
             temp_a0 = var_a3 < temp_v1;
             var_a3 -= temp_v1;
@@ -108,7 +108,7 @@ void __trig_kernel(f64 arg0, f64 *arg2, f64 *arg3) {
             temp_a0_2 = var_s3 < (u32) var_v1_4;
             var_s3 -= var_v1_4;
             var_s2 = (var_s2 - var_v0_4) - temp_a0_2;
-            temp_v0_2 = (var_a1 * 8) + &D_800B0DC0;
+            temp_v0_2 = (var_a1 * 8) + &cordicAngles;
             temp_v1_2 = M2C_FIELD(temp_v0_2, u32 *, 4);
             var_a3 += temp_v1_2;
             var_a2 = var_a2 + M2C_FIELD(temp_v0_2, s32 *, 0) + (var_a3 < temp_v1_2);

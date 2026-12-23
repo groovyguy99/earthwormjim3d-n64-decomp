@@ -30,8 +30,8 @@ void amSynNew();
 void amFxSetType(s32 *arg0);    /* static */
 void amSynGetCount(void *arg0); /* static */
 extern M2C_UNK D_800AF358;
-extern s32 D_800AF4E0;
-extern s32 *D_800AF4E4;
+extern s32 amFxCount;
+extern s32 *amFxTable;
 extern void *alGlobals;
 extern void *gAmGlobals;
 extern M2C_UNK *D_800E9AAC;
@@ -277,9 +277,9 @@ void amSynGetCount(void *arg0) {
 s32 amFxMaxSections(void) {
     s32 m = 0;
     s32 i;
-    for (i = 0; ((s32 **)&D_800AF4E4)[i] != NULL; i++) {
-        if (m < *((s32 **)&D_800AF4E4)[i]) {
-            m = *((s32 **)&D_800AF4E4)[i];
+    for (i = 0; ((s32 **)&amFxTable)[i] != NULL; i++) {
+        if (m < *((s32 **)&amFxTable)[i]) {
+            m = *((s32 **)&amFxTable)[i];
         }
     }
     return m;
@@ -288,9 +288,9 @@ s32 amFxMaxSections(void) {
 s32 amFxMaxLength(void) {
     s32 m = 0;
     s32 i;
-    for (i = 0; ((s32 **)&D_800AF4E4)[i] != NULL; i++) {
-        if (m < ((s32 **)&D_800AF4E4)[i][1]) {
-            m = ((s32 **)&D_800AF4E4)[i][1];
+    for (i = 0; ((s32 **)&amFxTable)[i] != NULL; i++) {
+        if (m < ((s32 **)&amFxTable)[i][1]) {
+            m = ((s32 **)&amFxTable)[i][1];
         }
     }
     return m;
@@ -298,10 +298,10 @@ s32 amFxMaxLength(void) {
 
 s32 amFxChange(s32 arg0) {
     s32 t;
-    if (arg0 >= D_800AF4E0) {
+    if (arg0 >= amFxCount) {
         return 1;
     }
-    amFxSetType((&D_800AF4E4)[arg0]);
+    amFxSetType((&amFxTable)[arg0]);
     t = M2C_FIELD(gAmGlobals, s32 *, 0x34);
     alFxParam(t + 0x20, 1, t);
     return 0;

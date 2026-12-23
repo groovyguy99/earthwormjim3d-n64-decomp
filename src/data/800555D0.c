@@ -1,6 +1,6 @@
 #include "common.h"
 
-u8 D_800A87E0[] = { 0x01, 0x00, 0x00, 0x00 };
+u8 gPlayerLightingOn[] = { 0x01, 0x00, 0x00, 0x00 };
 
 f32 gDynLightScale = 1.0f;
 
@@ -8,7 +8,7 @@ s16 gLitVtxCount = 0;
 
 s16 gDynLightCount = 0;
 
-s16 D_800A87EC[] = { 0, 0 };
+s16 gPlayerLightCount[] = { 0, 0 };
 
 u8 gGammaTable[] = {
     0x00, 0x09, 0x0D, 0x11, 0x15, 0x18, 0x1A, 0x1D, 0x1F, 0x22, 0x24, 0x26, 0x28, 0x2A, 0x2C, 0x2E,
@@ -251,9 +251,9 @@ u32 D_800A8A64[] = {
     0x00000000, 0x00000000, 0x00000000,
 };
 
-s32 D_800A93C0 = 0;
+s32 gLevelAssetBase = 0;
 
-s32 D_800A93C4[] = { -1, 0, 0 };
+s32 gLevelAssetCurrent[] = { -1, 0, 0 };
 
 f32 gLevelTracks[] = { 0.8f, 0.7f };
 

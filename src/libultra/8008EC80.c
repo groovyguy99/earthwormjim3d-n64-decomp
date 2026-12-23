@@ -84,7 +84,7 @@ typedef struct {
 } AhfTask;
 
 extern AhfIface *gMusSched;
-extern AhfBuf *D_800AF2D0;
+extern AhfBuf *gAudioLastInfo;
 extern AhfBuf *D_800CB3C4_b __asm__("D_800CB3C4");
 extern s32 *D_800CB3C8_b __asm__("D_800CB3C8");
 extern u8 aspMainTextStart[];
@@ -119,8 +119,8 @@ void __amHandleFrameMsg(void *arg) {
             continue;
         }
         __amHandleDoneMsg();
-        if ((D_800AF2D0 != NULL) & (cmdLen != 0)) {
-            osAiSetNextBuffer(D_800AF2D0->ptr, D_800AF2D0->len * 4);
+        if ((gAudioLastInfo != NULL) & (cmdLen != 0)) {
+            osAiSetNextBuffer(gAudioLastInfo->ptr, gAudioLastInfo->len * 4);
         }
         buf = &D_800CB3C4_b[frame];
         buf->len = __clearAudioDMA(samples);
@@ -128,7 +128,7 @@ void __amHandleFrameMsg(void *arg) {
         if (cmdLen != 0) {
             task.size = (end - (u64 *)D_800CB3C8_b) * sizeof(u64);
             gMusSched->submit(&task);
-            D_800AF2D0 = buf;
+            gAudioLastInfo = buf;
         }
         frame = (frame + 1) % 3;
     }

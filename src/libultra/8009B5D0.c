@@ -35,10 +35,10 @@ extern u8 *strchr(const u8 *, s32);
 extern u32 strlen(const u8 *);
 extern void _Litob(_Pft *, u8);
 extern void _Ldtob(_Pft *, u8);
-extern u8 D_800B0AE0[];
-extern u8 D_800B0B04[];
-#define spaces D_800B0AE0
-#define zeroes D_800B0B04
+extern u8 gPrintfSpaces[];
+extern u8 gPrintfZeroes[];
+#define spaces gPrintfSpaces
+#define zeroes gPrintfZeroes
 
 #define isdigit(x) ((x >= '0' && x <= '9'))
 #define LDSIGN(x) (((unsigned short *)&(x))[0] & 0x8000)

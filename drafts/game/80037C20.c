@@ -6,8 +6,8 @@ M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
 M2C_UNK player_update_footstep_sfx(void *);                      /* extern */
 extern s32 gDeathCause;
 static s32 gDeathCameraFrame = 0;
-static u8 D_800A6EF4 = 0;
-static s32 D_800A6EF8 = 1;
+static u8 gDeathAnimDone = 0;
+static s32 gDeathCameraStart = 1;
 static f32 gDeathCameraTimer = 0.0f;
 static f32 D_800AF164 = 0.5f;
 static M2C_UNK gPlayerAnimFrameCounts;                          /* unable to generate initializer: unknown type */
@@ -30,23 +30,23 @@ void camera_follow_target(void *arg0) {
         if (M2C_FIELD(arg0, s32 *, 0xFC) != 0) {
             M2C_FIELD(arg0, s32 *, 0xFC) = 0;
         }
-        if ((D_800A6EF8 != 0) && (gDeathCause != 3)) {
+        if ((gDeathCameraStart != 0) && (gDeathCause != 3)) {
             gDeathCameraFrame = 0;
             M2C_FIELD(arg0, u16 *, 0xCA) = 0U;
-            D_800A6EF8 = 0;
+            gDeathCameraStart = 0;
         } else {
             temp_fv0 = gDeathCameraTimer + D_800AF164;
             gDeathCameraTimer = temp_fv0;
             if (temp_fv0 > 1.0f) {
                 gDeathCameraFrame += 1;
-                if ((gDeathCause != 3) && (D_800A6EF4 == 0)) {
+                if ((gDeathCause != 3) && (gDeathAnimDone == 0)) {
                     player_advance_anim_frame(arg0);
                 }
                 gDeathCameraTimer -= 1.0f;
             }
         }
         if ((s32) M2C_FIELD(arg0, u16 *, 0xCA) >= (*(&gPlayerAnimFrameCounts + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18)) - 1)) {
-            D_800A6EF4 = 1;
+            gDeathAnimDone = 1;
         }
         if (M2C_FIELD(arg0, s32 *, 0x100) == 0) {
             var_v1 = *(&gPlayerAnimFrameCounts + (M2C_FIELD(arg0, u16 *, 0xC8) * 0x18)) + 0x64;
@@ -57,11 +57,11 @@ void camera_follow_target(void *arg0) {
             M2C_FIELD(arg0, s8 *, 0x2D0) = 1;
             gDeathCause = 0;
             gDeathCameraFrame = 0;
-            D_800A6EF4 = 0;
+            gDeathAnimDone = 0;
             player_add_lives(arg0, -1);
             player_set_anim(3, arg0);
             M2C_FIELD(arg0, s32 *, 0x2F0) = 0;
-            D_800A6EF8 = 1;
+            gDeathCameraStart = 1;
         }
         player_update_footstep_sfx(arg0);
         return;
@@ -1030,11 +1030,11 @@ extern M2C_UNK D_800FE740;
 static M2C_UNK rspbootTextStart;                          /* unable to generate initializer: unknown type */
 static M2C_UNK rspbootTextEnd;                          /* unable to generate initializer: unknown type */
 static s32 D_800A6F18[4] = { 0, 0, 0x64646400, 0x64646400 };
-static s32 D_800A6FE8 = 0;
+static s32 gMaxGfxUsed = 0;
 static u16 D_800AF142 = 0;
 static u16 D_800AF144 = 0;
 static M2C_UNK *D_800AF154 = &gLevelState;
-static M2C_UNK D_800BE5A0;                          /* unable to generate initializer: unknown type */
+static M2C_UNK gUcodeData;                          /* unable to generate initializer: unknown type */
 
 void pause_check_controller(void **arg0, s32 arg1, void *arg2) {
     void *sp18;
@@ -1081,15 +1081,15 @@ block_6:
     M2C_FIELD(temp_v1, s32 *, 8) = 0xB8000000;
     M2C_FIELD(temp_v1, s32 *, 0xC) = 0;
     temp_v1_2 = (s32) (temp_a2 - arg1) >> 3;
-    if (D_800A6FE8 < temp_v1_2) {
-        D_800A6FE8 = temp_v1_2;
+    if (gMaxGfxUsed < temp_v1_2) {
+        gMaxGfxUsed = temp_v1_2;
     }
     *arg0 = temp_a2;
     M2C_FIELD(arg2, s32 *, 0x10) = 1;
     M2C_FIELD(temp_s0, s32 *, 4) = 2;
     M2C_FIELD(temp_s0, s32 *, 0xC) = (s32) (&rspbootTextEnd - &rspbootTextStart);
     M2C_FIELD(temp_s0, M2C_UNK **, 0x10) = &rspbootTextEnd;
-    M2C_FIELD(temp_s0, M2C_UNK **, 0x18) = &D_800BE5A0;
+    M2C_FIELD(temp_s0, M2C_UNK **, 0x18) = &gUcodeData;
     M2C_FIELD(temp_s0, M2C_UNK **, 0x28) = &D_800EAE00;
     M2C_FIELD(temp_s0, M2C_UNK **, 0x2C) = &D_800FE740;
     M2C_FIELD(temp_s0, s32 *, 0x1C) = 0x800;
@@ -1122,10 +1122,10 @@ static u16 D_800AF142 = 0;
 static u16 D_800AF144 = 0;
 static u8 gHiRes = 0;
 static u8 gVideoDither = 1;
-static M2C_UNK D_800B11A0;                          /* unable to generate initializer: unknown type */
-static M2C_UNK D_800B11C8;                          /* unable to generate initializer: unknown type */
-static M2C_UNK D_800B11F0;                          /* unable to generate initializer: unknown type */
-static M2C_UNK D_800B1278;                          /* unable to generate initializer: unknown type */
+static M2C_UNK gRspInitLowRes;                          /* unable to generate initializer: unknown type */
+static M2C_UNK gRspInitHiRes;                          /* unable to generate initializer: unknown type */
+static M2C_UNK gRdpInitLowRes;                          /* unable to generate initializer: unknown type */
+static M2C_UNK gRdpInitHiRes;                          /* unable to generate initializer: unknown type */
 
 void gfx_draw_border(void **arg0) {
     void *sp10;
@@ -1148,11 +1148,11 @@ void gfx_draw_border(void **arg0) {
     if (gHiRes != 0) {
         sp10 = temp_a3 + 0x18;
         M2C_FIELD(temp_a3, s32 *, 0x10) = 0x06000000;
-        M2C_FIELD(temp_a3, M2C_UNK **, 0x14) = &D_800B1278;
+        M2C_FIELD(temp_a3, M2C_UNK **, 0x14) = &gRdpInitHiRes;
     } else {
         sp10 = temp_a3 + 0x18;
         M2C_FIELD(temp_a3, s32 *, 0x10) = 0x06000000;
-        M2C_FIELD(temp_a3, M2C_UNK **, 0x14) = &D_800B11F0;
+        M2C_FIELD(temp_a3, M2C_UNK **, 0x14) = &gRdpInitLowRes;
     }
     temp_v1 = sp10;
     sp10 = temp_v1 + 8;
@@ -1173,12 +1173,12 @@ void gfx_draw_border(void **arg0) {
         temp_v1_2 = sp10;
         sp10 = temp_v1_2 + 8;
         M2C_FIELD(temp_v1_2, s32 *, 0) = 0x06000000;
-        M2C_FIELD(temp_v1_2, M2C_UNK **, 4) = &D_800B11C8;
+        M2C_FIELD(temp_v1_2, M2C_UNK **, 4) = &gRspInitHiRes;
     } else {
         temp_v1_3 = sp10;
         sp10 = temp_v1_3 + 8;
         M2C_FIELD(temp_v1_3, s32 *, 0) = 0x06000000;
-        M2C_FIELD(temp_v1_3, M2C_UNK **, 4) = &D_800B11A0;
+        M2C_FIELD(temp_v1_3, M2C_UNK **, 4) = &gRspInitLowRes;
     }
     temp_a0 = sp10;
     sp10 = temp_a0 + 8;

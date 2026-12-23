@@ -1,9 +1,9 @@
 #include "common.h"
 
-void *D_800AF840 = (void *)0xBFF08004;
+void *gIsvStatus = (void *)0xBFF08004;
 
-void *D_800AF844 = (void *)0xBFF08000;
+void *gIsvData = (void *)0xBFF08000;
 
-void *D_800AF848 = (void *)0xA4600010;
+void *gIsvBusy = (void *)0xA4600010;
 
-s32 D_800AF84C = 0;
+s32 gIsvColumn = 0;

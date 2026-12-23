@@ -2,12 +2,12 @@
 
 M2C_UNK alFilterNew(M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 void *alHeapDBAlloc(M2C_UNK, M2C_UNK, M2C_UNK, u8, s32); /* extern */
-extern M2C_UNK D_800AF560;
-extern M2C_UNK D_800AF5C8;
-extern M2C_UNK D_800AF650;
-extern M2C_UNK D_800AF678;
-extern M2C_UNK D_800AF6A0;
-extern M2C_UNK D_800AF6C8;
+extern M2C_UNK SMALLROOM_PARAMS;
+extern M2C_UNK BIGROOM_PARAMS;
+extern M2C_UNK ECHO_PARAMS;
+extern M2C_UNK CHORUS_PARAMS;
+extern M2C_UNK FLANGE_PARAMS;
+extern M2C_UNK NULL_PARAMS;
 extern M2C_UNK alAdpcmPull;
 extern M2C_UNK alLoadParam;
 extern M2C_UNK alAuxBusPull;
@@ -85,25 +85,25 @@ void alFxNew(void *arg0, void *arg1, M2C_UNK arg2) {
     temp_v0 = M2C_FIELD(arg1, u8 *, 0x1C);
     switch (temp_v0) {
     case 1:
-        var_s2 = &D_800AF560;
+        var_s2 = &SMALLROOM_PARAMS;
         break;
     case 2:
-        var_s2 = &D_800AF5C8;
+        var_s2 = &BIGROOM_PARAMS;
         break;
     case 5:
-        var_s2 = &D_800AF650;
+        var_s2 = &ECHO_PARAMS;
         break;
     case 3:
-        var_s2 = &D_800AF678;
+        var_s2 = &CHORUS_PARAMS;
         break;
     case 4:
-        var_s2 = &D_800AF6A0;
+        var_s2 = &FLANGE_PARAMS;
         break;
     case 6:
         var_s2 = M2C_FIELD(arg1, M2C_UNK **, 0x20);
         break;
     default:
-        var_s2 = &D_800AF6C8;
+        var_s2 = &NULL_PARAMS;
         break;
     }
     M2C_FIELD(arg0, u8 *, 0x24) = (u8) M2C_FIELD(var_s2, s32 *, 0);

@@ -39,8 +39,8 @@ M2C_UNK player_set_anim(M2C_UNK, void *); /* extern */
 M2C_UNK player_update_footstep_sfx(void *);         /* extern */
 extern s32 gDeathCause;
 extern s32 gDeathCameraFrame;
-extern u8 D_800A6EF4;
-extern s32 D_800A6EF8;
+extern u8 gDeathAnimDone;
+extern s32 gDeathCameraStart;
 extern f32 gDeathCameraTimer;
 extern f32 gTimeScale;
 extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
@@ -74,22 +74,22 @@ void camera_follow_target(u8 *p) {
     if (*(s32 *)(p + 0xFC) != 0) {
         *(s32 *)(p + 0xFC) = 0;
     }
-    if (D_800A6EF8 != 0 && gDeathCause != 3) {
+    if (gDeathCameraStart != 0 && gDeathCause != 3) {
         gDeathCameraFrame = 0;
         *(u16 *)(p + 0xCA) = 0;
-        D_800A6EF8 = 0;
+        gDeathCameraStart = 0;
     } else {
         gDeathCameraTimer += gTimeScale;
         if (gDeathCameraTimer > 1.0f) {
             gDeathCameraFrame++;
-            if (gDeathCause != 3 && D_800A6EF4 == 0) {
+            if (gDeathCause != 3 && gDeathAnimDone == 0) {
                 player_advance_anim_frame(p);
             }
             gDeathCameraTimer -= 1.0f;
         }
     }
     if (!(*(u16 *)(p + 0xCA) < cft_st[*(u16 *)(p + 0xC8)].len - 1)) {
-        D_800A6EF4 = 1;
+        gDeathAnimDone = 1;
     }
     if (*(s32 *)(p + 0x100) == 0) {
         lim = cft_st[*(u16 *)(p + 0xC8)].len + 100;
@@ -100,11 +100,11 @@ void camera_follow_target(u8 *p) {
         p[0x2D0] = 1;
         gDeathCause = 0;
         gDeathCameraFrame = 0;
-        D_800A6EF4 = 0;
+        gDeathAnimDone = 0;
         player_add_lives(p, -1);
         player_set_anim(3, p);
         *(s32 *)(p + 0x2F0) = 0;
-        D_800A6EF8 = 1;
+        gDeathCameraStart = 1;
     }
     player_update_footstep_sfx(p);
 }
@@ -731,10 +731,10 @@ void gfx_reset_model_mtx(void) {
 
 extern u8 pcc_no_ctrl __asm__("gNoController");
 extern s32 pcc_mode __asm__("gFrontendState");
-extern s32 pcc_maxgfx __asm__("D_800A6FE8");
+extern s32 pcc_maxgfx __asm__("gMaxGfxUsed");
 extern u8 pcc_boot[] __asm__("rspbootTextStart");
 extern u8 pcc_ucode[] __asm__("rspbootTextEnd");
-extern u8 pcc_udata[] __asm__("D_800BE5A0");
+extern u8 pcc_udata[] __asm__("gUcodeData");
 extern u8 pcc_stack[] __asm__("D_800EA9D0");
 extern u8 pcc_out[] __asm__("D_800EAE00");
 extern u8 pcc_outend[] __asm__("__osSiAccessQueue");
@@ -870,7 +870,7 @@ extern u16 *gFramebuffers;
 extern u8 gHiRes;
 extern u8 *gZBuffer;
 extern u8 gVideoDither;
-extern Gfx D_800B1278[], D_800B11F0[], D_800B11C8[], D_800B11A0[];
+extern Gfx gRdpInitHiRes[], gRdpInitLowRes[], gRspInitHiRes[], gRspInitLowRes[];
 extern u8 D_1000000[];
 void gfx_set_fill_border(Gfx **);
 void gfx_draw_border(Gfx **gp) {
@@ -878,9 +878,9 @@ void gfx_draw_border(Gfx **gp) {
     GDB_W(0xBC000006, 0);
     GDB_W(0xBC000406, (u8 *)(gFramebuffers + gFramebufferIndex * (gScreenWidth * gScreenHeight)) - 0x80000000);
     if (gHiRes) {
-        GDB_W(0x06000000, D_800B1278);
+        GDB_W(0x06000000, gRdpInitHiRes);
     } else {
-        GDB_W(0x06000000, D_800B11F0);
+        GDB_W(0x06000000, gRdpInitLowRes);
     }
     GDB_W(0xFE000000, gZBuffer - 0x80000000);
     GDB_W(0xBA001402, 0x300000);
@@ -888,9 +888,9 @@ void gfx_draw_border(Gfx **gp) {
     GDB_W(0xFF100000 | ((gScreenWidth - 1) & 0xFFF), gZBuffer - 0x80000000);
     gfx_set_fill_border(&g);
     if (gHiRes) {
-        GDB_W(0x06000000, D_800B11C8);
+        GDB_W(0x06000000, gRspInitHiRes);
     } else {
-        GDB_W(0x06000000, D_800B11A0);
+        GDB_W(0x06000000, gRspInitLowRes);
     }
     GDB_W(0xB7000000, 0x1000);
     if (gVideoDither) {

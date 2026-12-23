@@ -6,7 +6,7 @@ M2C_UNK __osPiRelAccess();                            /* extern */
 M2C_UNK bzero(s8 *, M2C_UNK);               /* extern */
 s32 __osDisableInt(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 extern void *D_800AF51C;
-extern s32 D_800AF530;
+extern s32 osCartRomInitFirst;
 extern M2C_UNK D_800E01B8;
 extern s8 D_800E01BC;
 extern s8 D_800E01BD;
@@ -28,8 +28,8 @@ M2C_UNK *osCartRomInit(void) {
     void *temp_v1_2;
 
     __osPiGetAccess();
-    if (D_800AF530 != 0) {
-        D_800AF530 = 0;
+    if (osCartRomInitFirst != 0) {
+        osCartRomInitFirst = 0;
         D_800E01BC = 0;
         M2C_FIELD(&D_800E01C4, s32 *, 0) = 0xB0000000;
         D_800E01C1 = 0;

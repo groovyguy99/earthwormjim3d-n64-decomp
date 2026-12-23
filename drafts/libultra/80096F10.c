@@ -30,9 +30,9 @@ void __scAppendList(void *arg0, s32 arg1);           /* static */
 void __scExec(void *arg0, M2C_UNK *arg1, s32 arg2); /* static */
 void __scYield(void *arg0);                     /* static */
 s32 __scSchedule(void *arg0, M2C_UNK **arg1, s32 *arg2, s32 arg3); /* static */
-extern s32 D_800AF864;
-extern s32 D_800AF868;
-extern s32 D_800AF86C;
+extern s32 gSchedDpBusy;
+extern s32 gSchedDpCount;
+extern s32 gSchedFirstSwap;
 extern M2C_UNK D_800AF8D0;
 
 void osCreateScheduler(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
@@ -292,9 +292,9 @@ s32 __scTaskComplete(void *arg1) {
         if (M2C_FIELD(arg1, s32 *, 0x10) == 1) {
             var_v0 = 1;
             if ((M2C_FIELD(arg1, s32 *, 8) & 0x60) == 0x60) {
-                if (D_800AF86C != 0) {
+                if (gSchedFirstSwap != 0) {
                     osViBlack(0);
-                    D_800AF86C = 0;
+                    gSchedFirstSwap = 0;
                 }
                 osViSwapBuffer(M2C_FIELD(arg1, s32 *, 0xC));
                 var_v0 = 1;
@@ -352,8 +352,8 @@ void __scExec(void *arg0, M2C_UNK *arg1, s32 arg2) {
     }
     if ((arg2 != 0) & (arg2 != (s32) arg1)) {
         osDpSetNextBuffer(M2C_FIELD(arg2, s32 *, 0x38));
-        D_800AF864 = 1;
-        D_800AF868 = 0;
+        gSchedDpBusy = 1;
+        gSchedDpCount = 0;
         M2C_FIELD(arg0, s32 *, 0x278) = arg2;
     }
 }

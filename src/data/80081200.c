@@ -54,8 +54,8 @@ s32 gReplayIndex = 0;
 
 s32 gDebugCodeLastButton = 0;
 
-s32 D_800AF128 = 1;
+s32 gFireIdle = 1;
 
-s32 D_800AF12C = 0;
+s32 gBPressWindow = 0;
 
 s32 gIdleInputCount[] = { 0, 0, 0, 0 };

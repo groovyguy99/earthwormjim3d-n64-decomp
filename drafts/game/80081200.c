@@ -57,8 +57,8 @@ extern M2C_UNK gReplayTable;
 extern M2C_UNK gReplayRomTable;
 extern u8 gReplayIndex;
 extern s32 gDebugCodeLastButton;
-extern s32 D_800AF128;
-extern s32 D_800AF12C;
+extern s32 gFireIdle;
+extern s32 gBPressWindow;
 extern s32 gIdleInputCount;
 extern u8 D_800AF141;
 extern void *D_800AF148;
@@ -1548,11 +1548,11 @@ void input_update(void *arg0) {
         if (!(dialog_handle_input(arg0) & 0xFF)) {
             if ((M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x10) && (D_800E03E0 == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
                 if ((((u32) M2C_FIELD(arg0, u32 *, 0x14) >> 0xD) & 1 & (0 ^ 1)) && (M2C_FIELD((D_800AF148 + (M2C_FIELD(D_800AF148, s32 *, 0x27C) * 0x18)), s32 *, 0x104) > 0)) {
-                    D_800AF128 = 0;
+                    gFireIdle = 0;
                 }
                 temp_a2 = M2C_FIELD(arg0, u32 *, 0x10);
-                if ((temp_a2 & 0x2000) || (D_800AF128 == 0)) {
-                    player_update_fire(D_800AF148, &D_800AF128, (temp_a2 >> 0xD) & 1);
+                if ((temp_a2 & 0x2000) || (gFireIdle == 0)) {
+                    player_update_fire(D_800AF148, &gFireIdle, (temp_a2 >> 0xD) & 1);
                 } else {
                     player_stop_fire(D_800AF148);
                 }
@@ -1720,7 +1720,7 @@ block_117:
                     player_bounce_input(D_800AF148, sp10, sp18);
                 }
                 if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x14) {
-                    D_800AF12C = 0;
+                    gBPressWindow = 0;
                 }
                 if ((M2C_FIELD(arg0, u32 *, 0x14) & 0x8000) && (temp_v0_4 = M2C_FIELD(D_800AF148, s32 *, 0x2F0), (((temp_v0_4 != 0xB) & (temp_v0_4 != 0x13)) != 0))) {
                     player_start_glide(D_800AF148);
@@ -1728,7 +1728,7 @@ block_117:
                     if (temp_s0 == 1) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v1_2 = 0, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
                             temp_v0_5 = player_start_jump(D_800AF148, 0x404CCCCD);
-                            D_800AF128 = (s32) temp_s0;
+                            gFireIdle = (s32) temp_s0;
                             var_v1_2 = temp_v0_5;
                         }
                         goto block_133;
@@ -1737,7 +1737,7 @@ block_117:
                     if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x14) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v0 = 0 & 0xFF, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
                             temp_v0_6 = player_start_jump(D_800AF148, 0x4059999A);
-                            D_800AF128 = 1;
+                            gFireIdle = 1;
                             var_v1_2 = temp_v0_6;
                             goto block_133;
                         }
@@ -1746,14 +1746,14 @@ block_133:
                         var_v0 = var_v1_2 & 0xFF;
                     }
                     if (var_v0 == 0) {
-                        D_800AF12C = 1;
+                        gBPressWindow = 1;
                     }
-                } else if ((D_800AF12C != 0) && (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x14)) {
+                } else if ((gBPressWindow != 0) && (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x14)) {
                     temp_s0_2 = M2C_FIELD(D_800AF148, u16 *, 0xC8);
                     if (temp_s0_2 == 1) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v1_3 = 0, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
                             temp_v0_7 = player_start_jump(D_800AF148, 0x404CCCCD);
-                            D_800AF128 = (s32) temp_s0_2;
+                            gFireIdle = (s32) temp_s0_2;
                             var_v1_3 = temp_v0_7;
                         }
                     } else if (temp_s0_2 != 6) {
@@ -1767,13 +1767,13 @@ block_133:
                         if (M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) {
 block_147:
                             var_v1_3 = player_start_jump(D_800AF148, 0x4059999A);
-                            D_800AF128 = 1;
+                            gFireIdle = 1;
                         }
                     }
-                    temp_a0 = D_800AF12C + 1;
-                    D_800AF12C = temp_a0;
+                    temp_a0 = gBPressWindow + 1;
+                    gBPressWindow = temp_a0;
                     if (((var_v1_3 & 0xFF) == 1) || (temp_a0 == 3)) {
-                        D_800AF12C = 0;
+                        gBPressWindow = 0;
                     }
                 }
                 if ((D_800D40EC & 0x10) && (gCheatGuns != 0)) {

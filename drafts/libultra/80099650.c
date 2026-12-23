@@ -24,7 +24,7 @@ extern s32 D_80000300;
 extern s32 D_8000030C;
 extern M2C_UNK D_8000031C;
 extern M2C_UNK D_80099A60;
-extern s32 D_800B0A60;
+extern s32 osClockRate;
 extern u32 D_800B0A64;
 extern s32 D_800B0A68;
 extern s32 D_800D27B4;
@@ -85,8 +85,8 @@ void osInitialize(void) {
     osUnmapTLBAll();
     osMapTLBRdb();
     temp_a1 = D_800B0A64 * 3;
-    temp_ret = __udivdi3(((D_800B0A60 * 2) | ((u32) D_800B0A64 >> 0x1F)) + D_800B0A60 + (temp_a1 < (u32) D_800B0A64), temp_a1, 0, 4);
-    D_800B0A60 = temp_ret;
+    temp_ret = __udivdi3(((osClockRate * 2) | ((u32) D_800B0A64 >> 0x1F)) + osClockRate + (temp_a1 < (u32) D_800B0A64), temp_a1, 0, 4);
+    osClockRate = temp_ret;
     D_800B0A64 = (u32) (u64) temp_ret;
     if (D_8000030C == 0) {
         bzero(&D_8000031C, 0x40);

@@ -2,7 +2,7 @@
 
 #include "m2c_macros.h"
 
-extern s64 D_800B0DC0[];
+extern s64 cordicAngles[];
 
 s32 __fixdfdi(f64);                  /* extern */
 f64 __floatdidf(s32, u32, s32, u32); /* extern */
@@ -31,11 +31,11 @@ void __trig_kernel(f64 x, f64 *sn, f64 *cs) {
         if (z >= 0) {
             t = c - (s >> i);
             s += c >> i;
-            z -= D_800B0DC0[i];
+            z -= cordicAngles[i];
         } else {
             t = c + (s >> i);
             s -= c >> i;
-            z += D_800B0DC0[i];
+            z += cordicAngles[i];
         }
         c = t;
     }

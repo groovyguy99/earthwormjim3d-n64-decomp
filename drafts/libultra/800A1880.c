@@ -4,7 +4,7 @@ f64 __math_error(M2C_UNK, M2C_UNK *, f32, f64);    /* extern */
 s32 __fixdfdi(f64);                             /* extern */
 f64 __floatdidf(s32, u32, s32, u32);              /* extern */
 f64 frexp(M2C_UNK, s32 *);                  /* extern */
-extern M2C_UNK D_800B0FC0;
+extern M2C_UNK cordicLogs;
 
 f64 __log_kernel(f64 arg0) {
     s32 temp_a0;
@@ -43,7 +43,7 @@ f64 __log_kernel(f64 arg0) {
         if (temp_a2 <= 0x0FFFFFFF) {
             var_t0 = temp_a2;
             var_t1 = temp_a3;
-            temp_v0 = (var_a1 * 8) + &D_800B0FC0;
+            temp_v0 = (var_a1 * 8) + &cordicLogs;
             temp_v1 = M2C_FIELD(temp_v0, u32 *, 4);
             temp_a0 = var_s1 < temp_v1;
             var_s1 -= temp_v1;

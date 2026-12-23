@@ -17,7 +17,7 @@ s32 osAiGetStatus();                                /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 void __amHandleFrameMsg();                               /* static */
 extern M2C_UNK aspMainTextStart;
-extern void *D_800AF2D0;
+extern void *gAudioLastInfo;
 extern void *gMusSched;
 extern M2C_UNK aspMainDataStart;
 extern M2C_UNK D_800CB210;
@@ -89,8 +89,8 @@ loop_1:
         goto loop_1;
     }
     __amHandleDoneMsg();
-    if ((D_800AF2D0 != NULL) & (sp20 != 0)) {
-        osAiSetNextBuffer(M2C_FIELD(D_800AF2D0, s32 *, 0), M2C_FIELD(D_800AF2D0, s32 *, 4) * 4);
+    if ((gAudioLastInfo != NULL) & (sp20 != 0)) {
+        osAiSetNextBuffer(M2C_FIELD(gAudioLastInfo, s32 *, 0), M2C_FIELD(gAudioLastInfo, s32 *, 4) * 4);
     }
     temp_s0_2 = D_800CB3C4 + (var_s1 * 8);
     M2C_FIELD(temp_s0_2, s32 *, 4) = __clearAudioDMA(temp_s2);
@@ -98,7 +98,7 @@ loop_1:
     if (sp20 != 0) {
         sp14 = ((s32) (temp_a0 - D_800CB3C8) >> 3) * 8;
         M2C_FIELD(gMusSched, M2C_UNK (**)(s32 *), 8)(&sp10);
-        D_800AF2D0 = temp_s0_2;
+        gAudioLastInfo = temp_s0_2;
     }
     var_s1 = (var_s1 + 1) % 3;
     goto loop_1;

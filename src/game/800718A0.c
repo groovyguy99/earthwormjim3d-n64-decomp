@@ -45,7 +45,7 @@ void sfx_stop_obj_id();
 extern M2C_UNK D_800A9F00;
 extern M2C_UNK gSfxTable;
 extern s32 D_800ACB50;
-extern M2C_UNK D_800ADBD8;
+extern M2C_UNK gSfxScripts;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK D_800BD31C;
@@ -232,7 +232,7 @@ void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8
         return;
     }
     m->count++;
-    m->e[freei].scr = (SvfScr *)(((u8 *)(&D_800ADBD8)) + (id * 100));
+    m->e[freei].scr = (SvfScr *)(((u8 *)(&gSfxScripts)) + (id * 100));
     m->e[freei].timer = 0;
     m->e[freei].id = id;
     m->e[freei].loop = loop;

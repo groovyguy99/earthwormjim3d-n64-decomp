@@ -67,11 +67,11 @@ extern M2C_UNK D_7850D0;
 extern s32 D_80000300;
 extern M2C_UNK D_800A6F98;
 extern M2C_UNK D_800A6FC0;
-extern u8 D_800A87E0;
+extern u8 gPlayerLightingOn;
 extern f32 gDynLightScale;
 extern u16 D_800A87E8;
 extern u16 gDynLightCount;
-extern s16 D_800A87EC;
+extern s16 gPlayerLightCount;
 extern M2C_UNK gGammaTable;
 extern M2C_UNK gGammaTableAlt;
 extern f32 gDynLightTimer;
@@ -101,8 +101,8 @@ extern M2C_UNK D_800A8A58;
 extern M2C_UNK D_800A8A5C;
 extern M2C_UNK D_800A8A60;
 extern M2C_UNK D_800A8A64;
-extern s32 D_800A93C0;
-extern s32 D_800A93C4;
+extern s32 gLevelAssetBase;
+extern s32 gLevelAssetCurrent;
 extern f32 gLevelTracks;
 extern f32 D_800A93D8;
 extern f32 D_800A93DC;
@@ -1373,7 +1373,7 @@ void gfx_set_lights(void **arg0, void *arg1) {
 
     sp54 = arg0;
     temp_s2 = *arg0;
-    if (((M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4) && (gDeathCause < 3)) || (D_800A87E0 == 0)) {
+    if (((M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4) && (gDeathCause < 3)) || (gPlayerLightingOn == 0)) {
         temp_s2_2 = temp_s2 + 8;
         temp_s2_3 = temp_s2_2 + 8;
         temp_s2_4 = temp_s2_3 + 8;
@@ -1438,7 +1438,7 @@ void gfx_set_lights(void **arg0, void *arg1) {
     var_s5 = 1;
     temp_v0 = lights_update(sp20, sp24, sp28, sp2C, sp30, sp34, D_800AF148, arg1);
     temp_s0 = arg1 + 0x548;
-    D_800A87EC = temp_v0;
+    gPlayerLightCount = temp_v0;
     gamma_correct_rgb8_alt(temp_s0);
     gamma_correct_rgb8_alt(arg1 + 0x54C);
     var_s2 = temp_s2 + 8;
@@ -4409,48 +4409,48 @@ void level_dma_load(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     var_a1 = arg1;
     var_a2 = arg2;
     var_a3 = arg3;
-    if (D_800A93C4 != -1) {
-        temp_a1 = D_800A93C4 * 0x68;
+    if (gLevelAssetCurrent != -1) {
+        temp_a1 = gLevelAssetCurrent * 0x68;
         temp_a3 = *(&D_800A8A10 + temp_a1);
-        *(&D_800A8A00 + temp_a1) = *(&D_800A8A00 + temp_a1) - D_800A93C0;
-        *(&D_800A8A04 + temp_a1) = *(&D_800A8A04 + temp_a1) - D_800A93C0;
-        *(&D_800A8A0C + temp_a1) = *(&D_800A8A0C + temp_a1) - D_800A93C0;
+        *(&D_800A8A00 + temp_a1) = *(&D_800A8A00 + temp_a1) - gLevelAssetBase;
+        *(&D_800A8A04 + temp_a1) = *(&D_800A8A04 + temp_a1) - gLevelAssetBase;
+        *(&D_800A8A0C + temp_a1) = *(&D_800A8A0C + temp_a1) - gLevelAssetBase;
         if (temp_a3 != 0) {
-            *(&D_800A8A10 + temp_a1) = temp_a3 - D_800A93C0;
+            *(&D_800A8A10 + temp_a1) = temp_a3 - gLevelAssetBase;
         }
-        temp_a0 = D_800A93C4 * 0x68;
+        temp_a0 = gLevelAssetCurrent * 0x68;
         temp_v1 = *(&D_800A8A14 + temp_a0);
         if (temp_v1 != 0) {
-            *(&D_800A8A14 + temp_a0) = temp_v1 - D_800A93C0;
+            *(&D_800A8A14 + temp_a0) = temp_v1 - gLevelAssetBase;
         }
-        temp_a0_2 = D_800A93C4 * 0x68;
+        temp_a0_2 = gLevelAssetCurrent * 0x68;
         temp_v1_2 = *(&D_800A8A18 + temp_a0_2);
         if (temp_v1_2 != 0) {
-            *(&D_800A8A18 + temp_a0_2) = temp_v1_2 - D_800A93C0;
+            *(&D_800A8A18 + temp_a0_2) = temp_v1_2 - gLevelAssetBase;
         }
-        temp_t8 = D_800A93C4 * 0x68;
-        var_a1 = *(&D_800A8A28 + temp_t8) - D_800A93C0;
-        var_a2 = *(&D_800A8A2C + temp_t8) - D_800A93C0;
-        var_a3 = *(&D_800A8A30 + temp_t8) - D_800A93C0;
-        *(&D_800A8A1C + temp_t8) = *(&D_800A8A1C + temp_t8) - D_800A93C0;
-        *(&D_800A8A20 + temp_t8) = *(&D_800A8A20 + temp_t8) - D_800A93C0;
-        *(&D_800A8A24 + temp_t8) = *(&D_800A8A24 + temp_t8) - D_800A93C0;
+        temp_t8 = gLevelAssetCurrent * 0x68;
+        var_a1 = *(&D_800A8A28 + temp_t8) - gLevelAssetBase;
+        var_a2 = *(&D_800A8A2C + temp_t8) - gLevelAssetBase;
+        var_a3 = *(&D_800A8A30 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A1C + temp_t8) = *(&D_800A8A1C + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A20 + temp_t8) = *(&D_800A8A20 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A24 + temp_t8) = *(&D_800A8A24 + temp_t8) - gLevelAssetBase;
         *(&D_800A8A28 + temp_t8) = var_a1;
         *(&D_800A8A2C + temp_t8) = var_a2;
         *(&D_800A8A30 + temp_t8) = var_a3;
-        *(&D_800A8A34 + temp_t8) = *(&D_800A8A34 + temp_t8) - D_800A93C0;
-        *(&D_800A8A48 + temp_t8) = *(&D_800A8A48 + temp_t8) - D_800A93C0;
-        *(&D_800A8A4C + temp_t8) = *(&D_800A8A4C + temp_t8) - D_800A93C0;
-        *(&D_800A8A50 + temp_t8) = *(&D_800A8A50 + temp_t8) - D_800A93C0;
-        *(&D_800A8A38 + temp_t8) = *(&D_800A8A38 + temp_t8) - D_800A93C0;
-        *(&D_800A8A54 + temp_t8) = *(&D_800A8A54 + temp_t8) - D_800A93C0;
-        *(&D_800A8A58 + temp_t8) = *(&D_800A8A58 + temp_t8) - D_800A93C0;
-        *(&D_800A8A5C + temp_t8) = *(&D_800A8A5C + temp_t8) - D_800A93C0;
-        *(&D_800A8A60 + temp_t8) = *(&D_800A8A60 + temp_t8) - D_800A93C0;
-        *(&D_800A8A64 + temp_t8) = *(&D_800A8A64 + temp_t8) - D_800A93C0;
+        *(&D_800A8A34 + temp_t8) = *(&D_800A8A34 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A48 + temp_t8) = *(&D_800A8A48 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A4C + temp_t8) = *(&D_800A8A4C + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A50 + temp_t8) = *(&D_800A8A50 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A38 + temp_t8) = *(&D_800A8A38 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A54 + temp_t8) = *(&D_800A8A54 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A58 + temp_t8) = *(&D_800A8A58 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A5C + temp_t8) = *(&D_800A8A5C + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A60 + temp_t8) = *(&D_800A8A60 + temp_t8) - gLevelAssetBase;
+        *(&D_800A8A64 + temp_t8) = *(&D_800A8A64 + temp_t8) - gLevelAssetBase;
         temp_v0 = *(&D_800A8A40 + temp_t8);
         if (temp_v0 != 0) {
-            *(&D_800A8A40 + temp_t8) = temp_v0 - D_800A93C0;
+            *(&D_800A8A40 + temp_t8) = temp_v0 - gLevelAssetBase;
         }
     }
     temp_s0 = *(&D_800A8A00 + ((arg0 + 1) * 0x68));
@@ -4545,8 +4545,8 @@ void level_dma_load(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             var_v1 = var_a2_2 + arg0;
         } while (M2C_FIELD((var_a1_4 + *(&D_800A8A28 + temp_v1_6)), s32 *, 4) != 0);
     }
-    D_800A93C4 = arg0;
-    D_800A93C0 = temp_t9;
+    gLevelAssetCurrent = arg0;
+    gLevelAssetBase = temp_t9;
 }
 
 void audio_boot(void) {

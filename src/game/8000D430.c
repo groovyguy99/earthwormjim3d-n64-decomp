@@ -25,18 +25,18 @@ f64 tan(f64);                                   /* extern */
 f64 sqrt(f64);
 extern u8 gCameraFov;
 extern u8 gCameraTargetFov;
-extern u16 D_800A6B36;
+extern u16 gCameraExit1Timer;
 extern f32 gCameraOrbitYaw;
-extern f32 D_800A6B3C;
+extern f32 gCameraHeadOffset;
 extern f32 gCameraOrbitPitch;
 extern f32 gCameraOrbitDist;
-extern M2C_UNK D_800A6B48;
+extern M2C_UNK gCameraZoomLevel;
 extern u16 D_800A6B4C;
-extern u16 D_800A6B4E;
-extern u16 D_800A6B50;
+extern u16 gCameraZoomTimer;
+extern u16 gCameraBlockedTimer;
 extern u16 gCameraEaseTimer;
 extern f32 gCameraEaseRate;
-extern u16 D_800A6B58;
+extern u16 gCameraExit0Timer;
 extern M2C_UNK D_800A8A10;
 extern u8 *gPlayer;
 extern void *gCurLevel;
@@ -188,7 +188,7 @@ void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
         f32 ax = *(f32 *)(o + 0x150);
         f32 k = gCameraOrbitDist;
         f32 px = -x + ax * k;
-        f32 py = (-y + *(f32 *)(o + 0x160) * k) - D_800A6B3C;
+        f32 py = (-y + *(f32 *)(o + 0x160) * k) - gCameraHeadOffset;
         f32 pz = -z + *(f32 *)(o + 0x170) * k;
         *(f32 *)(o + 0x138) = px;
         *(f32 *)(o + 0x13C) = py;
@@ -745,8 +745,8 @@ typedef struct {
 typedef struct {
     f32 v[11];
 } CuTab;
-extern u16 cuM0 __asm__("D_800A6B48");
-extern u16 cuM1 __asm__("D_800A6B48+0x2");
+extern u16 cuM0 __asm__("gCameraZoomLevel");
+extern u16 cuM1 __asm__("gCameraZoomLevel+0x2");
 extern Vec3CC cuP __asm__("D_800C5B48");
 extern Vec3CC cuQ __asm__("D_800C5B54");
 extern Vec3CC cuR __asm__("D_800C5B60");
@@ -845,13 +845,13 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             scr = 1;
         }
     }
-    if (D_800A6B4E != 0) {
-        D_800A6B4E--;
+    if (gCameraZoomTimer != 0) {
+        gCameraZoomTimer--;
     }
     if (gLevelExitTimer != 0 && gLevelExitKind == 1) {
-        D_800A6B36 = 0x14;
-    } else if (D_800A6B36 != 0) {
-        D_800A6B36--;
+        gCameraExit1Timer = 0x14;
+    } else if (gCameraExit1Timer != 0) {
+        gCameraExit1Timer--;
     }
     if (o->cur != NULL) {
         mode = o->cur->type;
@@ -884,7 +884,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                     cuM0 = (cuM0 + 1) & 3;
                 }
                 o->dist = camera_dist_curve_b(o->f1DC, cuM0);
-                D_800A6B4E = 0x14;
+                gCameraZoomTimer = 0x14;
             } else {
                 gCameraEaseTimer = 10;
                 cuM0 = (cuM0 + 1) & 3;
@@ -897,11 +897,11 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 if (D_800A6B4C == 0) {
                     cuM0 = cuM1;
                     o->dist = camera_dist_curve_b(o->f1DC, cuM0);
-                    D_800A6B4E = 0x14;
+                    gCameraZoomTimer = 0x14;
                     gCameraEaseTimer = 10;
                 }
             }
-            if (PLB(0xC0) == 0 && D_800A6B36 == 0) {
+            if (PLB(0xC0) == 0 && gCameraExit1Timer == 0) {
                 u8 *q;
                 if ((gButtonsHeld & 0x10) || PLW(0xF4) == 2) {
                     
@@ -992,7 +992,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                     t.z = z;
                     camera_raycast(&b, &a, &hit, 1, &t);
                     if (hit == 0) {
-                        if (SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z)) > o->dist + 5.0f && D_800A6B4E == 0) {
+                        if (SQF((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z)) > o->dist + 5.0f && gCameraZoomTimer == 0) {
                             a.x = x;
                             a.y = y + 7.0f;
                             a.z = z;
@@ -1087,14 +1087,14 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 np = b;
                 if ((PLW(0xF4) == 2) & (len > 100.0f)) {
                     hit = 0;
-                    D_800A6B4E = 0;
+                    gCameraZoomTimer = 0;
                 }
                 if (hit == 0) {
                     a = b;
                     b.y = cuP.y + d.y;
                     camera_raycast(&b, &a, NULL, 0, NULL);
                     np = b;
-                    if (o->dist + 5.0f < r2 && D_800A6B4E == 0) {
+                    if (o->dist + 5.0f < r2 && gCameraZoomTimer == 0) {
                         a.x = x;
                         a.y = y + 7.0f;
                         a.z = z;
@@ -1115,10 +1115,10 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                         cuQ.z = np.z - z;
                     }
                 }
-                if (np.y - (y + 7.0f) - cu_curve_a(o->f1DC, cuM0) > 20.0f && D_800A6B4E == 0 &&
+                if (np.y - (y + 7.0f) - cu_curve_a(o->f1DC, cuM0) > 20.0f && gCameraZoomTimer == 0 &&
                     PLF(0x2C0) == 0.0f) {
-                    D_800A6B50--;
-                    if (D_800A6B50 == 0) {
+                    gCameraBlockedTimer--;
+                    if (gCameraBlockedTimer == 0) {
                         a.x = x;
                         a.y = y + 7.0f;
                         a.z = z;
@@ -1141,10 +1141,10 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                                 o->m[2][2] = -dir.z;
                             }
                         }
-                        D_800A6B50 = 0x14;
+                        gCameraBlockedTimer = 0x14;
                     }
                 } else {
-                    D_800A6B50 = 0x14;
+                    gCameraBlockedTimer = 0x14;
                 }
                 if (o->f286 != 0) {
                     if (SQF((np.x - x) * (np.x - x) + (np.z - z) * (np.z - z)) < r2) {
@@ -1189,7 +1189,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                     o->dist = o->cur->h4 * 25.0f;
                 }
                 changed = 1;
-                D_800A6B4E = 0x14;
+                gCameraZoomTimer = 0x14;
                 o->f1DC = o->cur->h4;
             }
             if (o->cur->h2 != 0 && o->cur->h2 != o->f1D8) {
@@ -1344,9 +1344,9 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
         o->tgt.z = cuL.z * 0.75f + o->tgt.z * 0.25f;
     }
     if (gLevelExitTimer != 0 && gLevelExitKind == 0) {
-        D_800A6B58 = 0x14;
-    } else if (D_800A6B58 != 0) {
-        D_800A6B58--;
+        gCameraExit0Timer = 0x14;
+    } else if (gCameraExit0Timer != 0) {
+        gCameraExit0Timer--;
     }
     if ((o->mode == 7) | (o->mode == 9)) {
         if (o->f284 == 0) {
@@ -1357,7 +1357,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             o->eye.y += (o->tgt.y - o->eye.y) * o->f1E4 * gTimeScale;
             o->eye.z += (o->tgt.z - o->eye.z) * o->f1E4 * gTimeScale;
         }
-    } else if ((cuM0 & 1) && ((o->mode != 7) & (o->mode != 9)) && D_800A6B58 == 0) {
+    } else if ((cuM0 & 1) && ((o->mode != 7) & (o->mode != 9)) && gCameraExit0Timer == 0) {
         o->eye.x += (o->tgt.x * 0.5f - o->eye.x) * o->f1E4 * gTimeScale;
         o->eye.y += (o->tgt.y * 0.5f - o->eye.y) * o->f1E4 * gTimeScale;
         o->eye.z += (o->tgt.z * 0.5f - o->eye.z) * o->f1E4 * gTimeScale;

@@ -3,10 +3,10 @@
 s32 __osRdbSend(u8 *, s32, M2C_UNK);              /* extern */
 M2C_UNK _Printf(s32 (*)(u8 *, s32), M2C_UNK, s32, s32 *); /* extern */
 s32 proutSyncPrintf(u8 *arg1, s32 arg2);              /* static */
-extern s32 *D_800AF840;
-extern s32 *D_800AF844;
-extern s32 *D_800AF848;
-extern s32 D_800AF84C;
+extern s32 *gIsvStatus;
+extern s32 *gIsvData;
+extern s32 *gIsvBusy;
+extern s32 gIsvColumn;
 extern s32 D_800D27B4;
 
 s32 is_proutSyncPrintf(u8 *arg1, s32 arg2) {
@@ -32,45 +32,45 @@ s32 is_proutSyncPrintf(u8 *arg1, s32 arg2) {
             if (temp_v0 != 9) {
                 if (temp_v0 == 0xA) {
                     *var_a3 = 0xA;
-                    D_800AF84C = 0;
+                    gIsvColumn = 0;
                     var_a3 += 1;
                 } else {
-                    D_800AF84C += 1;
+                    gIsvColumn += 1;
                     *var_a3 = temp_v1;
                     var_a3 += 1;
                 }
             } else {
                 do {
                     *var_a3 = 0x20;
-                    temp_v0_2 = D_800AF84C + 1;
-                    D_800AF84C = temp_v0_2;
+                    temp_v0_2 = gIsvColumn + 1;
+                    gIsvColumn = temp_v0_2;
                     var_a3 += 1;
                 } while (temp_v0_2 & 7);
             }
             if ((temp_v1 == 0xA) || ((var_a3 - sp) >= 0x65)) {
-                if (*D_800AF848 & 3) {
+                if (*gIsvBusy & 3) {
                     do {
 
-                    } while (*D_800AF848 & 3);
+                    } while (*gIsvBusy & 3);
                 }
                 do {
                     var_a0 = sp;
-                } while (!(*D_800AF840 & 4));
-                *D_800AF844 = ((var_a3 - sp) - 1) & 0xFF;
+                } while (!(*gIsvStatus & 4));
+                *gIsvData = ((var_a3 - sp) - 1) & 0xFF;
                 if (sp != var_a3) {
                     do {
                         temp_t0 = *var_a0;
                         var_a0 += 1;
-                        if (*D_800AF848 & 3) {
+                        if (*gIsvBusy & 3) {
                             do {
 
-                            } while (*D_800AF848 & 3);
+                            } while (*gIsvBusy & 3);
                         }
 loop_19:
-                        if (!(*D_800AF840 & 4)) {
+                        if (!(*gIsvStatus & 4)) {
                             goto loop_19;
                         }
-                        *D_800AF844 = temp_t0 & 0xFF;
+                        *gIsvData = temp_t0 & 0xFF;
                     } while (var_a0 != var_a3);
                 }
                 var_a3 = sp;
@@ -79,29 +79,29 @@ loop_19:
         } while (var_t1 < arg2);
     }
     if (var_a3 != sp) {
-        if (*D_800AF848 & 3) {
+        if (*gIsvBusy & 3) {
             do {
 
-            } while (*D_800AF848 & 3);
+            } while (*gIsvBusy & 3);
         }
         do {
             var_a0_2 = sp;
-        } while (!(*D_800AF840 & 4));
-        *D_800AF844 = ((var_a3 - sp) - 1) & 0xFF;
+        } while (!(*gIsvStatus & 4));
+        *gIsvData = ((var_a3 - sp) - 1) & 0xFF;
         if (sp != var_a3) {
             do {
                 temp_a1 = *var_a0_2;
                 var_a0_2 += 1;
-                if (*D_800AF848 & 3) {
+                if (*gIsvBusy & 3) {
                     do {
 
-                    } while (*D_800AF848 & 3);
+                    } while (*gIsvBusy & 3);
                 }
 loop_33:
-                if (!(*D_800AF840 & 4)) {
+                if (!(*gIsvStatus & 4)) {
                     goto loop_33;
                 }
-                *D_800AF844 = temp_a1 & 0xFF;
+                *gIsvData = temp_a1 & 0xFF;
             } while (var_a0_2 != var_a3);
         }
     }

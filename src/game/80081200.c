@@ -89,8 +89,8 @@ extern RumbleEnt gReplayTable[];
 extern M2C_UNK gReplayRomTable;
 extern u8 gReplayIndex;
 extern s32 gDebugCodeLastButton;
-extern s32 D_800AF128;
-extern s32 D_800AF12C;
+extern s32 gFireIdle;
+extern s32 gBPressWindow;
 extern s32 gIdleInputCount;
 extern u8 D_800AF141;
 extern void *gPlayer;
@@ -998,10 +998,10 @@ void input_update(u8 *a) {
     }
     if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
         if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && ((IuW *)PL)->w[PLW(0x27C)].n > 0) {
-            D_800AF128 = 0;
+            gFireIdle = 0;
         }
-        if ((*(u32 *)(a + 0x10) & 0x2000) || D_800AF128 == 0) {
-            player_update_fire(PL, &D_800AF128, (*(u32 *)(a + 0x10) >> 13) & 1);
+        if ((*(u32 *)(a + 0x10) & 0x2000) || gFireIdle == 0) {
+            player_update_fire(PL, &gFireIdle, (*(u32 *)(a + 0x10) >> 13) & 1);
         } else {
             player_stop_fire(PL);
         }
@@ -1122,7 +1122,7 @@ void input_update(u8 *a) {
             player_bounce_input(PL, v.x, v.z);
         }
         if (PLW(0x2F0) == 0x14) {
-            D_800AF12C = 0;
+            gBPressWindow = 0;
         }
         if ((*(u32 *)(a + 0x14) & 0x8000) && (PLW(0x2F0) != 0xB & PLW(0x2F0) != 0x13)) {
             player_start_glide(PL);
@@ -1130,37 +1130,37 @@ void input_update(u8 *a) {
             if (c8 == 1) {
                 if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
                     r = HELI(PL, 3.2f);
-                    D_800AF128 = c8;
+                    gFireIdle = c8;
                 } else {
                     r = 0;
                 }
             } else if (PLW(0x2F0) != 0x14 && (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0)) {
                 r = HELI(PL, 3.4f);
-                D_800AF128 = 1;
+                gFireIdle = 1;
             } else {
                 r = 0;
             }
             if (r == 0) {
-                D_800AF12C = 1;
+                gBPressWindow = 1;
             }
-        } else if (D_800AF12C != 0 && PLW(0x2F0) != 0x14) {
+        } else if (gBPressWindow != 0 && PLW(0x2F0) != 0x14) {
             c8 = *(u16 *)(PL + 0xC8);
             if (c8 == ({ s32 one = 1; asm("":"=r"(one):"0"(one)); one; })) {
                 if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
                     r = HELI(PL, 3.2f);
-                    D_800AF128 = c8;
+                    gFireIdle = c8;
                 } else {
                     r = 0;
                 }
             } else if (c8 != 6 ? (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) : (*(u16 *)(PL + 0x43E) != 0)) {
                 r = HELI(PL, 3.4f);
-                D_800AF128 = 1;
+                gFireIdle = 1;
             } else {
                 r = 0;
             }
-            D_800AF12C++;
-            if (r == 1 || D_800AF12C == 3) {
-                D_800AF12C = 0;
+            gBPressWindow++;
+            if (r == 1 || gBPressWindow == 3) {
+                gBPressWindow = 0;
             }
         }
         if ((gButtonsPressed & 0x10) && gCheatGuns != 0) {

@@ -147,17 +147,17 @@ void enemy_update_death(f32 **arg0, f32 *);              /* static */
 s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
-extern u8 D_800A6B60;
-extern M2C_UNK D_800A6B64;
-extern M2C_UNK D_800A6B9C;
-extern M2C_UNK D_800A6BD4;
-extern M2C_UNK D_800A6C0C;
-extern M2C_UNK D_800A6C44;
-extern M2C_UNK D_800A6C7C;
-extern M2C_UNK D_800A6CB4;
-extern M2C_UNK D_800A6D24;
-extern M2C_UNK D_800A6D5C;
-extern M2C_UNK D_800A6D94;
+extern u8 gBackdropDisabled;
+extern M2C_UNK gBackdropLevel3;
+extern M2C_UNK gBackdropLevel6;
+extern M2C_UNK gBackdropLevel11;
+extern M2C_UNK gBackdropLevel13;
+extern M2C_UNK gBackdropLevel17;
+extern M2C_UNK gBackdropLevel15;
+extern M2C_UNK gBackdropLevel8;
+extern M2C_UNK gBackdropLevel20;
+extern M2C_UNK gBackdropLevel4;
+extern M2C_UNK gBackdropTable;
 extern M2C_UNK *D_800A6DA0;
 extern M2C_UNK *D_800A6DA4;
 extern M2C_UNK *D_800A6DAC;
@@ -742,19 +742,19 @@ loop_3:
     }
 }
 
-void hud_use_low_res_dlists(void) {
+void backdrop_init_table(void) {
     if (gHiRes == 0) {
-        D_800A6DC0 = &D_800A6BD4;
-        D_800A6DC8 = &D_800A6C0C;
-        D_800A6DA0 = &D_800A6B64;
-        D_800A6DAC = &D_800A6B9C;
-        D_800A6DD0 = &D_800A6C7C;
-        D_800A6DB4 = &D_800A6CB4;
-        D_800A6DE4 = &D_800A6D24;
-        D_800A6DDC = &D_800A6C44;
-        D_800A6DD8 = &D_800A6C44;
-        D_800A6DE0 = &D_800A6C44;
-        D_800A6DA4 = &D_800A6D5C;
+        D_800A6DC0 = &gBackdropLevel11;
+        D_800A6DC8 = &gBackdropLevel13;
+        D_800A6DA0 = &gBackdropLevel3;
+        D_800A6DAC = &gBackdropLevel6;
+        D_800A6DD0 = &gBackdropLevel15;
+        D_800A6DB4 = &gBackdropLevel8;
+        D_800A6DE4 = &gBackdropLevel20;
+        D_800A6DDC = &gBackdropLevel17;
+        D_800A6DD8 = &gBackdropLevel17;
+        D_800A6DE0 = &gBackdropLevel17;
+        D_800A6DA4 = &gBackdropLevel4;
     }
 }
 
@@ -1143,7 +1143,7 @@ s32 backdrop_load(s32 arg0, void *arg2) {
     void *var_v1;
 
     var_a2 = arg2;
-    temp_a1 = *(&D_800A6D94 + (arg0 * 4));
+    temp_a1 = *(&gBackdropTable + (arg0 * 4));
     D_800E0420 = temp_a1;
     var_s0 = 0;
     if (temp_a1 == NULL) {
@@ -1423,12 +1423,12 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
             goto block_5;
         }
         *temp_s1 = temp_s0;
-        if ((D_800E0420 == NULL) || (D_800A6B60 == 1)) {
+        if ((D_800E0420 == NULL) || (gBackdropDisabled == 1)) {
             var_v0 = arg2 & 0xFF;
             if (gMenuActive == 0) {
                 var_v0 = arg2 & 0xFF;
                 if (D_800D9C8D == 0) {
-                    D_800A6B60 = 0;
+                    gBackdropDisabled = 0;
                 }
             }
             if (var_v0 != 0) {

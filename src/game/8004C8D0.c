@@ -120,10 +120,10 @@ extern f32 gIdleSwayAngle;
 extern u16 gFireDelayCounter;
 extern s32 gBMoveLoops;
 extern u8 gHitVoiceIndex;
-extern s32 D_800A87C4;
-extern u16 D_800A87CC;
-extern u8 D_800A87CE;
-extern u8 D_800A87D0;
+extern s32 gHurtVoiceCounter;
+extern u16 gPlayerAirFrames;
+extern u8 gPrevAnimMode;
+extern u8 gFootstepAltCount;
 extern u8 gSmellEnabled;
 extern void *gCurLevel;
 extern f32 gTimeScale;
@@ -1953,7 +1953,7 @@ s32 player_drown(PdrP *p, f32 dx, f32 dy, f32 dz, u8 quiet)
   if (quiet)
   {
     p->st = 0xE;
-    if ((++D_800A87C4) >= 3)
+    if ((++gHurtVoiceCounter) >= 3)
     {
       switch (rand_byte() & 7)
       {
@@ -1974,7 +1974,7 @@ s32 player_drown(PdrP *p, f32 dx, f32 dy, f32 dz, u8 quiet)
 
       }
 
-      D_800A87C4 = 0;
+      gHurtVoiceCounter = 0;
     }
   }
   else
@@ -2968,10 +2968,10 @@ s32 player_tick(u8 *p) {
         PTF(0x34) += v[1];
         PTF(0x38) += v[2];
     }
-    if (D_800A87CE != PTB(0x2D0)) {
+    if (gPrevAnimMode != PTB(0x2D0)) {
         PTF(0x2C4) = 0.0f;
     }
-    D_800A87CE = PTB(0x2D0);
+    gPrevAnimMode = PTB(0x2D0);
     if (PTB(0x2D0) == 0) {
         PTF(0x2C4) += gTimeScale;
         if (PTF(0x2CC) <= PTF(0x2C4)) {
@@ -2998,16 +2998,16 @@ s32 player_tick(u8 *p) {
     }
     if (PTW(0x2F0) != 0xD && PTH(0xC8) != 0x21 && *(s32 *)((u8 *)gPlayer + 0x290) == 0) {
         if (player_physics_update((f32 *)p, (void *)n) & 0xFF) {
-            D_800A87CC = 0;
+            gPlayerAirFrames = 0;
         } else {
-            D_800A87CC++;
+            gPlayerAirFrames++;
         }
     } else {
         n[0] = n[2] = 0.0f;
         n[1] = 1.0f;
     }
     gHangReleaseTimer++;
-    if (D_800A87CC == 6) {
+    if (gPlayerAirFrames == 6) {
                 if ((st != 2) & (st != 0xB) && (st != 1) & (st != 0x14) && (st != 0x16) & (st != 0xE) && st != 0x13) {
           if (PTF(0x298) == 0.0f) {
           if (st != 0x19) {
@@ -3692,11 +3692,11 @@ void player_update_footstep_sfx(f32 *pf) {
                 break;
             case 2:
                 gFootstepSfxA = 0x10A;
-                if (D_800A87D0 == 0) {
+                if (gFootstepAltCount == 0) {
                     gFootstepSfxB = 0x79;
                 } else {
                     gFootstepSfxB = 0x10B;
-                    D_800A87D0--;
+                    gFootstepAltCount--;
                 }
                 break;
             case 3:
@@ -3754,7 +3754,7 @@ void player_update_footstep_sfx(f32 *pf) {
         if (fr == 0x11) {
             sfx_play(&gSfxPlayer, gFootstepSfxB, vol, 0x64, (f32 *)p, 1);
             if (gFootstepSfxB == 0x79) {
-                D_800A87D0 = 200;
+                gFootstepAltCount = 200;
             }
         }
         if (fr == 5 || fr == 0x11) {
@@ -3770,7 +3770,7 @@ void player_update_footstep_sfx(f32 *pf) {
             sfx_play(&gSfxPlayer, gFootstepSfxB, vol, 0x64, (f32 *)p, 1);
             r = 1;
             if (gFootstepSfxB == 0x79) {
-                D_800A87D0 = 200;
+                gFootstepAltCount = 200;
             }
         }
         break;

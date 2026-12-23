@@ -116,20 +116,20 @@ extern void trigact_14_set_barriers();
 extern void trigact_15_start_ending();
 extern void trigact_16_game_complete();
 
-u32 D_800A9CC0[] = {
+u32 gLiquidWaveTable[] = {
     0x00000004, 0x0008000B, 0x000E0011, 0x00140016, 0x00170016, 0x00140011, 0x000E000B, 0x00080004,
     0x0000FFFC, 0xFFF8FFF5, 0xFFF2FFEF, 0xFFECFFEA, 0xFFE9FFEA, 0xFFECFFEF, 0xFFF2FFF5, 0xFFF8FFFC,
 };
 
-s32 D_800A9D00 = 0;
+s32 gMarbleSfxStep = 0;
 
-s32 D_800A9D04 = 0;
+s32 gUdderSfxStep = 0;
 
-f32 D_800A9D08 = 0.6f;
+f32 gMountOffsetForward = 0.6f;
 
-f32 D_800A9D0C = -2.2f;
+f32 gMountOffsetSide = -2.2f;
 
-f32 D_800A9D10 = 2.0f;
+f32 gMountOffsetY = 2.0f;
 
 void *gLevObjFuncs[] = {
     levobj_00_bouncer, levobj_01_mine, levobj_02_flag_anim, levobj_nop,

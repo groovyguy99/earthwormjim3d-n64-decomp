@@ -14,7 +14,7 @@ typedef struct OcrHandle {
 } OcrHandle;
 extern OcrHandle __CartRomHandle __asm__("D_800E01B8");
 extern OcrHandle *__osPiTable __asm__("D_800AF51C");
-extern s32 ocr_first __asm__("D_800AF530");
+extern s32 ocr_first __asm__("osCartRomInitFirst");
 void __osPiGetAccess(void);
 void __osPiRelAccess(void);
 u32 __osDisableInt(void);

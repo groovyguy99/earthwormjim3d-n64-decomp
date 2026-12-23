@@ -31,7 +31,7 @@ extern M2C_UNK D_800A9F10;
 extern M2C_UNK gSfxTable;
 extern M2C_UNK D_800A9F15;
 extern s32 D_800ACB50;
-extern M2C_UNK D_800ADBD8;
+extern M2C_UNK gSfxScripts;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern M2C_UNK D_800BD31C;
@@ -233,7 +233,7 @@ loop_1:
                 }
                 M2C_FIELD(temp_s2, s32 *, 0x1F0) = (s32) (M2C_FIELD(temp_s2, s32 *, 0x1F0) + 1);
                 temp_a2 = temp_s2 + (var_a3 * 0x24);
-                M2C_FIELD(temp_a2, void **, 0x1F8) = (void *) ((arg1 * 0x64) + &D_800ADBD8);
+                M2C_FIELD(temp_a2, void **, 0x1F8) = (void *) ((arg1 * 0x64) + &gSfxScripts);
                 M2C_FIELD(temp_a2, s32 *, 0x1FC) = 0;
                 M2C_FIELD(temp_a2, s32 *, 0x1F4) = arg1;
                 M2C_FIELD(temp_a2, u8 *, 0x215) = arg6;

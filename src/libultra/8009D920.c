@@ -25,8 +25,8 @@ typedef struct {
 } lldiv_t;
 extern lldiv_t lldiv(s64, s64);
 extern void *memcpy(void *, const void *, u32);
-extern char D_800B0CA0[];
-extern char D_800B0CB4[];
+extern char ldigs[];
+extern char udigs[];
 #define FLAGS_MINUS 4
 #define FLAGS_ZERO 16
 #define BUFF_LEN 0x18
@@ -36,7 +36,7 @@ void _Litob(_Pft *args, u8 type) {
     s32 base;
     s32 i;
     u64 ullval;
-    digs = (type == 'X') ? D_800B0CB4 : D_800B0CA0;
+    digs = (type == 'X') ? udigs : ldigs;
     base = (type == 'o') ? 8 : ((type != 'x' && type != 'X') ? 10 : 16);
     i = BUFF_LEN;
     ullval = args->v.ll;

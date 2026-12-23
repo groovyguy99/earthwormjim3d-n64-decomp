@@ -35,7 +35,7 @@ M2C_UNK player_model_load();                                              /* ext
 M2C_UNK camera_init(M2C_UNK *);                                           /* extern */
 void camera_paths_load();
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32);         /* extern */
-M2C_UNK hud_use_low_res_dlists();                                               /* extern */
+M2C_UNK backdrop_init_table();                                               /* extern */
 void backdrop_load();
 M2C_UNK cheats_disable_all();                                               /* extern */
 M2C_UNK collision_update_zones(s16 *, M2C_UNK);                             /* extern */
@@ -170,7 +170,7 @@ extern u8 D_800AF162;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
 extern M2C_UNK D_800AF170;
-extern u8 D_800AF1B0;
+extern u8 gViModeSaved;
 extern M2C_UNK gIdentityMatrix;
 extern M2C_UNK osViModeNtscLan1;
 extern M2C_UNK osViModeNtscHpn1;
@@ -318,15 +318,15 @@ void vi_set_mode(void) {
         case 0:
             if (gHiRes != 0) {
                 osViSetMode(&osViModePalHpn1);
-                if (D_800AF1B0 == 0) {
-                    D_800AF1B0 = 1;
+                if (gViModeSaved == 0) {
+                    gViModeSaved = 1;
                     D_800DFE48 = D_800AFFE0;
                     D_800E9938 = D_800AFFDC;
                 }
             } else {
                 osViSetMode(&osViModePalLan1);
-                if (D_800AF1B0 == 0) {
-                    D_800AF1B0 = 1;
+                if (gViModeSaved == 0) {
+                    gViModeSaved = 1;
                     D_800DFE48 = D_800AFE00;
                     D_800E9938 = D_800AFDFC;
                 }
@@ -1039,12 +1039,12 @@ restart:
         gFrontendActive = one;
         st[0] = 0;
         gMenuMode = 0;
-        ((u8 *)&D_800AF1B0)[1] = 0;
+        ((u8 *)&gViModeSaved)[1] = 0;
         idle = 0;
         heap_init();
         heap_select(0);
         drew = 0;
-        hud_use_low_res_dlists();
+        backdrop_init_table();
         player_reset(gPlayer, 1);
         st2 = st;
         cheats_disable_all();
@@ -1067,7 +1067,7 @@ restart:
         game_draw(&D_800D9D20, &D_800E97B0, p, gPlayer, cam, hud);
         while (1) {
             if (gDeathFlag != 0) {
-                GSWAP(nmi, drew) { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0)); ((u8 *)&D_800AF1B0)[1] = t0; }
+                GSWAP(nmi, drew) { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0)); ((u8 *)&gViModeSaved)[1] = t0; }
                 gDeathFlag = 0;
             }
             { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0));
@@ -1109,7 +1109,7 @@ restart:
                     heap_reset_level();
                     frame_timer_end();
                     gfx_reset_model_mtx();
-                    if (((u8 *)&D_800AF1B0)[1] != 0) {
+                    if (((u8 *)&gViModeSaved)[1] != 0) {
                         register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = osTvType; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
                     } else {
                         if (((u8 *)&gMenuActive)[0] != 0 || gFrontendActive != 0) {
@@ -1141,11 +1141,11 @@ restart:
             c4:
                 ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
                 MusStop(3, 0x19);
-                GSWAP(nmi, drew) ((u8 *)&D_800AF1B0)[1] = 1;
+                GSWAP(nmi, drew) ((u8 *)&gViModeSaved)[1] = 1;
                 continue;
             }
             cd:
-            ((u8 *)&D_800AF1B0)[1] = 0;
+            ((u8 *)&gViModeSaved)[1] = 0;
         }
     }
 }

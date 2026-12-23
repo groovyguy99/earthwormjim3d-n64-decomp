@@ -3,7 +3,7 @@
 typedef struct { u32 i1, i2, i3, i4; } OsiVec;
 extern OsiVec __osException_v[] __asm__("__osException");
 extern u32 D_80099A60[];
-extern u64 D_800B0A60;
+extern u64 osClockRate;
 extern s32 osViClock;
 extern u32 D_800D27B4;
 extern s32 osTvType;
@@ -40,7 +40,7 @@ void osInitialize(void) {
     __osPiDomainInit();
     osUnmapTLBAll();
     osMapTLBRdb();
-    D_800B0A60 = D_800B0A60 * 3 / 4;
+    osClockRate = osClockRate * 3 / 4;
     if (osResetType == 0) {
         bzero(osAppNMIBuffer, 0x40);
     }

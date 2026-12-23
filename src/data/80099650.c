@@ -246,10 +246,10 @@ u8 osViModeMpalHpn1[] = {
 
 s32 __osPfsLastChannel[] = { -1, 0, 0, 0 };
 
-s32 D_800B0A60 = 0;
+s32 osClockRate = 0;
 
 u32 D_800B0A64 = 0x03B9ACA0;
 
 u32 osViClock = 0x02E6D354;
 
-s32 D_800B0A6C = 0;
+s32 __osShutdown = 0;

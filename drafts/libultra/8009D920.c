@@ -4,8 +4,8 @@ M2C_UNK memcpy(s32, void *, s32);            /* extern */
 M2C_UNK lldiv(s32 *, s32, s32);             /* extern */
 s32 __udivdi3(s32, s32, M2C_UNK, s32);          /* extern */
 u64 __umoddi3(s32, s32, M2C_UNK, s32);          /* extern */
-extern M2C_UNK D_800B0CA0;
-extern M2C_UNK D_800B0CB4;
+extern M2C_UNK ldigs;
+extern M2C_UNK udigs;
 
 s32 bcmp(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_a2;
@@ -134,10 +134,10 @@ void _Litob(void *arg0, s32 arg1) {
     s32 var_v1;
     u8 *var_s0;
 
-    var_s6 = &D_800B0CA0;
+    var_s6 = &ldigs;
     temp_a0 = arg1 & 0xFF;
     if (temp_a0 == 0x58) {
-        var_s6 = &D_800B0CB4;
+        var_s6 = &udigs;
     }
     if (temp_a0 != 0x6F) {
         var_s3 = 0x10;

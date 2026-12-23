@@ -14,12 +14,12 @@ typedef struct {
 } LPFilt;
 void alFilterNew(void *, void *, void *, s32);
 void *alHeapDBAlloc(u8 *, s32, void *, s32, s32);
-extern M2C_UNK D_800AF560;
-extern M2C_UNK D_800AF5C8;
-extern M2C_UNK D_800AF650;
-extern M2C_UNK D_800AF678;
-extern M2C_UNK D_800AF6A0;
-extern M2C_UNK D_800AF6C8;
+extern M2C_UNK SMALLROOM_PARAMS;
+extern M2C_UNK BIGROOM_PARAMS;
+extern M2C_UNK ECHO_PARAMS;
+extern M2C_UNK CHORUS_PARAMS;
+extern M2C_UNK FLANGE_PARAMS;
+extern M2C_UNK NULL_PARAMS;
 extern M2C_UNK alAdpcmPull;
 extern M2C_UNK alLoadParam;
 extern M2C_UNK alAuxBusPull;
@@ -109,25 +109,25 @@ void alFxNew(ALFxK *r, ALSynConfigK *c, void *hp) {
     r->paramHdl = &alFxParamHdl;
     switch (c->fxType) {
         case 1:
-            param = (s32 *)&D_800AF560;
+            param = (s32 *)&SMALLROOM_PARAMS;
             break;
         case 2:
-            param = (s32 *)&D_800AF5C8;
+            param = (s32 *)&BIGROOM_PARAMS;
             break;
         case 5:
-            param = (s32 *)&D_800AF650;
+            param = (s32 *)&ECHO_PARAMS;
             break;
         case 3:
-            param = (s32 *)&D_800AF678;
+            param = (s32 *)&CHORUS_PARAMS;
             break;
         case 4:
-            param = (s32 *)&D_800AF6A0;
+            param = (s32 *)&FLANGE_PARAMS;
             break;
         case 6:
             param = c->params;
             break;
         default:
-            param = (s32 *)&D_800AF6C8;
+            param = (s32 *)&NULL_PARAMS;
             break;
     }
     j = 0;

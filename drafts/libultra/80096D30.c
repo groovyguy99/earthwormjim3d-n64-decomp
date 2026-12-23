@@ -5,9 +5,9 @@ M2C_UNK osStartThread(s32);                         /* extern */
 M2C_UNK __osEnqueueAndYield(void *);                      /* extern */
 s32 __osPopThread(void *);                          /* extern */
 s32 __osDisableInt();                                /* extern */
-extern s32 D_800AF850;
+extern s32 __osPreNMI;
 extern void *D_800AF890;
-extern s32 D_800B0A6C;
+extern s32 __osShutdown;
 extern M2C_UNK D_800E9940;
 
 s32 osSendMesg(void *arg0, s32 arg1, s32 arg2) {
@@ -46,10 +46,10 @@ void osSetEventMesg(s32 arg0, void *arg1, s32 arg2) {
     M2C_FIELD(temp_v1, void **, 0) = arg1;
     M2C_FIELD(temp_v1, s32 *, 4) = arg2;
     if (arg0 == 0xE) {
-        if ((D_800B0A6C != 0) && (D_800AF850 == 0)) {
+        if ((__osShutdown != 0) && (__osPreNMI == 0)) {
             osSendMesg(arg1, arg2, 0);
         }
-        D_800AF850 = 1;
+        __osPreNMI = 1;
     }
     __osRestoreInt(temp_s3);
 }

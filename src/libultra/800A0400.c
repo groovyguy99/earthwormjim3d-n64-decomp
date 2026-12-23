@@ -64,7 +64,7 @@ void __rmonSendData(u8 *block, u32 blockSize) {
 extern volatile u32 D_800D21F0;
 extern u8 D_800D2661;
 extern u8 D_800D2660;
-extern s32 D_800B0DB0;
+extern s32 gRmonInitialized;
 extern s32 D_800D2664;
 extern u8 *D_800D2668;
 extern u8 D_800D2200[];
@@ -80,7 +80,7 @@ void rmonMain(void *arg) {
     D_800D2661 = 0;
     D_800D2660 = 0;
     __rmonInit();
-    D_800B0DB0 = 1;
+    gRmonInitialized = 1;
     D_800D2664 = 0;
     D_800D2668 = D_800D2200;
     for (;;) {

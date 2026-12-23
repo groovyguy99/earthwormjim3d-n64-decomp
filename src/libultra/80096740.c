@@ -8,17 +8,17 @@ void *is_proutSyncPrintf(void *, const char *, u32);
 void *proutSyncPrintf(void *, const char *, u32);
 s32 _Printf(void *, void *, const char *, va_listX);
 u32 __osRdbSend(u8 *, u32, u32);
-extern volatile u32 *D_800AF840; /* IS-Viewer status */
-extern volatile u32 *D_800AF844; /* IS-Viewer data */
-extern volatile u32 *D_800AF848; /* IS-Viewer busy */
-extern s32 D_800AF84C; /* output column */
+extern volatile u32 *gIsvStatus; /* IS-Viewer status */
+extern volatile u32 *gIsvData; /* IS-Viewer data */
+extern volatile u32 *gIsvBusy; /* IS-Viewer busy */
+extern s32 gIsvColumn; /* output column */
 
 static inline void ips_putchar(char c) {
-    while (*D_800AF848 & 3) {
+    while (*gIsvBusy & 3) {
     }
-    while (!(*D_800AF840 & 4)) {
+    while (!(*gIsvStatus & 4)) {
     }
-    *D_800AF844 = (u8)c;
+    *gIsvData = (u8)c;
 }
 void *is_proutSyncPrintf(void *str, const char *buf, u32 n) {
     s32 i;
@@ -33,15 +33,15 @@ void *is_proutSyncPrintf(void *str, const char *buf, u32 n) {
         switch (c) {
             case '\n':
                 *p++ = '\n';
-                D_800AF84C = 0;
+                gIsvColumn = 0;
                 break;
             case '\t':
                 do {
                     *p++ = ' ';
-                } while (++D_800AF84C % 8);
+                } while (++gIsvColumn % 8);
                 break;
             default:
-                D_800AF84C++;
+                gIsvColumn++;
                 *p++ = c;
                 break;
         }

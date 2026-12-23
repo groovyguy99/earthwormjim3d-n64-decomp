@@ -83,7 +83,7 @@ u8 collision_push_from_walls(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4
 extern u16 gExitPromptTimer;
 extern u8 gCollisionReverse;
 extern u16 gDebugCollisionCount;
-extern M2C_UNK D_800A6E44;
+extern M2C_UNK gFloorCache;
 extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern u16 D_800AEE34;
@@ -2072,7 +2072,7 @@ typedef struct {
 typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; CtsC *cells; } CtsG;
 extern CtsG cts_g __asm__("gCollisionObjs");
 typedef struct { f32 x, y, z; } CtsVec;
-extern CtsK cts_cache[10] __asm__("D_800A6E44");
+extern CtsK cts_cache[10] __asm__("gFloorCache");
 f32 plane_get_y(f32, f32, void *, void *);
 #define CTS_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \

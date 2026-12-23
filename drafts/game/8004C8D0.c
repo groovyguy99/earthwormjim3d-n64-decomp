@@ -87,11 +87,11 @@ extern f32 gIdleSwayAngle;
 extern u16 gFireDelayCounter;
 extern s32 gBMoveLoops;
 extern u8 gHitVoiceIndex;
-extern s32 D_800A87C4;
+extern s32 gHurtVoiceCounter;
 extern s32 gAmmoRegenTimer;
-extern u16 D_800A87CC;
-extern u8 D_800A87CE;
-extern u8 D_800A87D0;
+extern u16 gPlayerAirFrames;
+extern u8 gPrevAnimMode;
+extern u8 gFootstepAltCount;
 extern u8 gSmellEnabled;
 extern f32 *D_800AF148;
 extern void *D_800AF154;
@@ -2005,8 +2005,8 @@ s32 player_drown(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
 block_6:
     if (arg4 != 0) {
         M2C_FIELD(arg0, s32 *, 0x2F0) = 0xE;
-        temp_v0 = D_800A87C4 + 1;
-        D_800A87C4 = temp_v0;
+        temp_v0 = gHurtVoiceCounter + 1;
+        gHurtVoiceCounter = temp_v0;
         var_v0 = 1;
         if (temp_v0 >= 3) {
             temp_v1_2 = rand_byte() & 7;
@@ -2027,7 +2027,7 @@ block_6:
             var_a1 = 0x99;
 block_19:
             sfx_play_voice_line(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
-            D_800A87C4 = 0;
+            gHurtVoiceCounter = 0;
             return 1;
         }
         /* Duplicate return node #21. Try simplifying control flow for better match */
@@ -3251,10 +3251,10 @@ s32 player_tick(f32 *arg0) {
         M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) + sp5C);
         M2C_FIELD(arg0, f32 *, 0x38) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) + sp60);
     }
-    if (D_800A87CE != M2C_FIELD(arg0, u8 *, 0x2D0)) {
+    if (gPrevAnimMode != M2C_FIELD(arg0, u8 *, 0x2D0)) {
         M2C_FIELD(arg0, f32 *, 0x2C4) = 0.0f;
     }
-    D_800A87CE = M2C_FIELD(arg0, u8 *, 0x2D0);
+    gPrevAnimMode = M2C_FIELD(arg0, u8 *, 0x2D0);
     if (M2C_FIELD(arg0, u8 *, 0x2D0) == 0) {
         temp_fv0 = M2C_FIELD(arg0, f32 *, 0x2C4) + D_800AF164;
         temp_fv1_4 = M2C_FIELD(arg0, f32 *, 0x2CC);
@@ -3300,9 +3300,9 @@ block_49:
     }
     if ((M2C_FIELD(arg0, s32 *, 0x2F0) != 0xD) && (M2C_FIELD(arg0, u16 *, 0xC8) != 0x21) && (M2C_FIELD(D_800AF148, s32 *, 0x290) == 0)) {
         if (player_physics_update(arg0, &sp28) & 0xFF) {
-            D_800A87CC = 0;
+            gPlayerAirFrames = 0;
         } else {
-            D_800A87CC += 1;
+            gPlayerAirFrames += 1;
         }
     } else {
         sp30 = 0;
@@ -3310,7 +3310,7 @@ block_49:
         sp2C = 0x3F800000;
     }
     gHangReleaseTimer += 1;
-    if (D_800A87CC == 6) {
+    if (gPlayerAirFrames == 6) {
         temp_a0_2 = M2C_FIELD(arg0, s32 *, 0x2F0);
         if (((temp_a0_2 != 2) & (temp_a0_2 != 0xB)) && ((temp_a0_2 != 1) & (temp_a0_2 != 0x14)) && ((temp_a0_2 != 0x16) & (temp_a0_2 != 0xE)) && (temp_a0_2 != 0x13) && (M2C_FIELD(arg0, f32 *, 0x298) == 0.0f) && (temp_a0_2 != 0x19)) {
             player_set_anim(6U, arg0);
@@ -4297,12 +4297,12 @@ block_17:
             goto block_19;
         case 2:                                     /* switch 1 */
             gFootstepSfxA = 0x10A;
-            if (D_800A87D0 == 0) {
+            if (gFootstepAltCount == 0) {
                 var_v0 = 0x79;
                 goto block_19;
             }
             gFootstepSfxB = 0x10B;
-            D_800A87D0 -= 1;
+            gFootstepAltCount -= 1;
             var_v1 = temp_s2 & 0xFFFF;
             break;
         case 3:                                     /* switch 1 */
@@ -4341,10 +4341,10 @@ block_19:
         break;
     case 9:                                         /* switch 2 */
         temp_v1_2 = temp_s0 == 1;
-        temp_a1 = M2C_FIELD(&D_800A87CE, u8 *, 1) & 0xFF;
-        var_v0_3 = M2C_FIELD(&D_800A87CE, u8 *, 1) + 1;
-        if (((temp_a1 == 0) & temp_v1_2) || (var_v0_3 = M2C_FIELD(&D_800A87CE, u8 *, 1) + 1, (((temp_a1 == 6) & temp_v1_2) != 0))) {
-            M2C_FIELD(&D_800A87CE, u8 *, 1) = var_v0_3;
+        temp_a1 = M2C_FIELD(&gPrevAnimMode, u8 *, 1) & 0xFF;
+        var_v0_3 = M2C_FIELD(&gPrevAnimMode, u8 *, 1) + 1;
+        if (((temp_a1 == 0) & temp_v1_2) || (var_v0_3 = M2C_FIELD(&gPrevAnimMode, u8 *, 1) + 1, (((temp_a1 == 6) & temp_v1_2) != 0))) {
+            M2C_FIELD(&gPrevAnimMode, u8 *, 1) = var_v0_3;
             var_v0_2 = 0 & 0xFF;
         } else {
         default:                                    /* switch 2 */
@@ -4353,10 +4353,10 @@ block_62:
         }
         break;
     case 10:                                        /* switch 2 */
-        if ((M2C_FIELD(&D_800A87CE, u8 *, 1) & 0xFF) == 9) {
-            M2C_FIELD(&D_800A87CE, u8 *, 1) = 0U;
+        if ((M2C_FIELD(&gPrevAnimMode, u8 *, 1) & 0xFF) == 9) {
+            M2C_FIELD(&gPrevAnimMode, u8 *, 1) = 0U;
         } else if ((temp_s0 & 0xFFFF) == 1) {
-            M2C_FIELD(&D_800A87CE, u8 *, 1) = (u8) (M2C_FIELD(&D_800A87CE, u8 *, 1) + 1);
+            M2C_FIELD(&gPrevAnimMode, u8 *, 1) = (u8) (M2C_FIELD(&gPrevAnimMode, u8 *, 1) + 1);
         }
         D_800D3908 = -1;
         D_800D390C = -1;
@@ -4371,7 +4371,7 @@ block_62:
         if (temp_s2_2 == 0x11) {
             sfx_play(&D_800D3720, gFootstepSfxB, 0x7F, 0x64, arg0, 1);
             if (gFootstepSfxB == 0x79) {
-                D_800A87D0 = 0xC8;
+                gFootstepAltCount = 0xC8;
             }
             var_v0_4 = temp_s0 & 0xFFFF;
         }
@@ -4393,7 +4393,7 @@ block_60:
             var_v1_3 = temp_s0_3 ^ 0x11;
         }
         if ((((var_v1_3 == 0) | (temp_s0_3 == 0x19)) != 0) && (sfx_play(&D_800D3720, gFootstepSfxB, 0x7F, 0x64, arg0, 1), var_s3 = 1, (gFootstepSfxB == 0x79))) {
-            D_800A87D0 = 0xC8;
+            gFootstepAltCount = 0xC8;
             var_v0_2 = 1 & 0xFF;
         } else {
             goto block_62;

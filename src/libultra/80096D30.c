@@ -7,8 +7,8 @@ typedef struct {
     void *message;
 } EvState;
 extern EvState __osEventStateTab[];
-extern u32 D_800B0A6C;
-extern u32 D_800AF850;
+extern u32 __osShutdown;
+extern u32 __osPreNMI;
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
 typedef struct MqThread {
@@ -61,10 +61,10 @@ void osSetEventMesg(s32 event, void *mq, void *msg) {
     es->messageQueue = mq;
     es->message = msg;
     if (event == 14) {
-        if (D_800B0A6C && !D_800AF850) {
+        if (__osShutdown && !__osPreNMI) {
             osSendMesg(mq, msg, 0);
         }
-        D_800AF850 = 1;
+        __osPreNMI = 1;
     }
     __osRestoreInt(saveMask);
 }
