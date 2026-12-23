@@ -125,8 +125,8 @@ typedef struct {
 } LllLvl;
 extern LllLvl gLevelTable[] __asm__("gLevelAssetTable+0x38");
 extern M2C_UNK gLevelFogColors __asm__("gLevelAssetTable+0x3C");
-extern M2C_UNK D_800A8A3D;
-extern M2C_UNK D_800A8A3E;
+extern M2C_UNK gLevelFogGreen;
+extern M2C_UNK gLevelFogBlue;
 extern s32 gLevelAssetBase;
 extern s32 gLevelAssetCurrent;
 extern f32 gLevelTracks;
@@ -158,11 +158,11 @@ extern s8 gSfxEnabled;
 extern u8 gMusicEnabled;
 extern s32 gAmbientIndex;
 extern u16 gAmbientSfxId;
-extern u8 D_800D3C26;
+extern u8 gAmbientPitch;
 extern u8 gAmbientDelay;
-extern u8 D_800D3C28;
-extern u8 D_800D3C29;
-extern u8 D_800D3C2A;
+extern u8 gAmbientActive;
+extern u8 gAmbientStarted;
+extern u8 gAmbientRestartsMusic;
 extern M2C_UNK gPiDmaIoMesg;
 extern M2C_UNK gScheduler;
 extern u8 gFlashLightTimer;
@@ -3193,8 +3193,8 @@ void level_load_all(s32 id, u8 *lv) {
     level_load_chars(lv, id);
     level_load_script(lv, id);
     r[0] = ((u8 *)&gLevelFogColors)[id * 0x68];
-    r[1] = ((u8 *)&D_800A8A3D)[id * 0x68];
-    r[2] = ((u8 *)&D_800A8A3E)[id * 0x68];
+    r[1] = ((u8 *)&gLevelFogGreen)[id * 0x68];
+    r[2] = ((u8 *)&gLevelFogBlue)[id * 0x68];
     gamma_correct_rgb16(&r[0], &r[1], &r[2]);
     lv[0x304] = r[0];
     lv[0x305] = r[1];
@@ -3716,33 +3716,33 @@ void music_set_ambient(u8 k, s32 id) {
         default:
         case 0:
             gAmbientSfxId = 0xD5;
-            D_800D3C26 = 0x9B;
-            D_800D3C2A = 0;
+            gAmbientPitch = 0x9B;
+            gAmbientRestartsMusic = 0;
             gAmbientDelay = 10;
             break;
         case 1:
             gAmbientSfxId = 0xD6;
-            D_800D3C26 = 0x9B;
-            D_800D3C2A = 0;
+            gAmbientPitch = 0x9B;
+            gAmbientRestartsMusic = 0;
             gAmbientDelay = 20;
             break;
         case 2:
             gAmbientSfxId = 0xA1;
-            D_800D3C26 = 0x64;
-            D_800D3C2A = 1;
+            gAmbientPitch = 0x64;
+            gAmbientRestartsMusic = 1;
             gAmbientDelay = 0;
             break;
         case 4:
             gAmbientSfxId = 0xEC;
-            D_800D3C26 = 0x9B;
-            D_800D3C2A = 0;
+            gAmbientPitch = 0x9B;
+            gAmbientRestartsMusic = 0;
             gAmbientDelay = 20;
             break;
         case 3:
         case 5:
             gAmbientSfxId = 0x175;
-            D_800D3C26 = 0x64;
-            D_800D3C2A = 0;
+            gAmbientPitch = 0x64;
+            gAmbientRestartsMusic = 0;
             gAmbientDelay = 20;
             break;
     }
@@ -3760,8 +3760,8 @@ void music_set_ambient(u8 k, s32 id) {
             gMusicFadeTarget = 0.0f;
             gMusicFadeFrames = t >> 1;
         }
-        D_800D3C28 = 1;
-        D_800D3C29 = 0;
+        gAmbientActive = 1;
+        gAmbientStarted = 0;
         gAmbientIndex = id;
     }
 }
@@ -3775,10 +3775,10 @@ void music_update_ambient(void) {
     if (((u8 *)&gSfxPlayer)[0x508] == 0) {
         return;
     }
-    if (D_800D3C29 == 0) {
+    if (gAmbientStarted == 0) {
         if (gMusicFade == 0.0f) {
-            sfx_play((u8 *)&gSfxPlayer, gAmbientSfxId, 0x7F, D_800D3C26, gPlayer, 1);
-            D_800D3C29 = 1;
+            sfx_play((u8 *)&gSfxPlayer, gAmbientSfxId, 0x7F, gAmbientPitch, gPlayer, 1);
+            gAmbientStarted = 1;
         }
         return;
     }
@@ -3788,7 +3788,7 @@ void music_update_ambient(void) {
     if (sfx_obj_is_playing_id(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {
         return;
     }
-    if (D_800D3C2A != 0) {
+    if (gAmbientRestartsMusic != 0) {
         x = gStreamPlaying ? *(u8 *)&gCurTrack : -1;
         t = (s8)x;
         if (gMusicEnabled != 0) {
@@ -3805,6 +3805,6 @@ void music_update_ambient(void) {
         gMusicFadeTarget = one;
         gMusicFadeFrames = gAmbientDelay >> 1;
     }
-    D_800D3C28 = 0;
-    D_800D3C29 = 0;
+    gAmbientActive = 0;
+    gAmbientStarted = 0;
 }

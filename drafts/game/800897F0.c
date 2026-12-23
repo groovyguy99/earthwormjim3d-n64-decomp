@@ -95,12 +95,12 @@ extern s32 *gSndCmdBuf;
 extern u32 gHeapMark;
 extern u32 gHeapSnapshot;
 extern s32 gHeapSnapshotHigh;
-extern s32 D_800D8F78;
+extern s32 gAmDmaAltPiHandle;
 extern u32 D_800DFB00;
 extern u32 D_800DFB04;
 extern u32 D_800E0528;
 extern u32 gHeapPeakHigh;
-extern s32 D_800E1AA4;
+extern s32 gAmDmaFlags;
 extern M2C_UNK D_800E83A0;
 extern M2C_UNK D_80165800;
 
@@ -1103,8 +1103,8 @@ void MusInitialize(void *arg0) {
     void *temp_a0;
     void *temp_a0_2;
 
-    D_800D8F78 = M2C_FIELD(arg0, s32 *, 0x40);
-    D_800E1AA4 = M2C_FIELD(arg0, s32 *, 0);
+    gAmDmaAltPiHandle = M2C_FIELD(arg0, s32 *, 0x40);
+    gAmDmaFlags = M2C_FIELD(arg0, s32 *, 0);
     D_800CB1A4 = M2C_FIELD(arg0, s32 *, 4) + 4;
     var_v0 = 0x3C;
     if (D_80000300 == 0) {

@@ -203,7 +203,7 @@ extern M2C_UNK *gBackdropPtr19 __asm__("gBackdropTable+0x4C");
 extern M2C_UNK *gBackdropPtr20 __asm__("gBackdropTable+0x50");
 extern u8 D_800A6E20;
 extern u8 D_800A6E21;
-extern u16 D_800A6E22;
+extern u16 gEnemy11HintStep;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
@@ -235,8 +235,8 @@ typedef struct {
     }
 extern M2C_UNK gPlayerStateFrameOffsets __asm__("gPlayerStateAnims+0xC");
 extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
-extern u8 D_800BCF89;
-extern u8 D_800BD181;
+extern u8 gPlayerAnim17Len;
+extern u8 gPlayerAnim38Len;
 extern M2C_UNK gCharSfxSets __asm__("gCharAnimTable+0x54");
 extern void *gPlayerVtxInfo;
 extern M2C_UNK *gPlayerVtxCur;
@@ -245,14 +245,14 @@ extern M2C_UNK gPlayerVtxBuffer;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gPiDmaIoMesg;
 extern u8 gMenuActive;
-extern u8 D_800D9C8D;
+extern u8 gHudHidden;
 extern f32 gExitDirX;
 extern f32 gExitDirZ;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
-extern void *D_800E0420;
+extern void *gBackdropCurrent;
 extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
 extern s16 gHudMessageId;
@@ -582,10 +582,10 @@ void anim_stream_advance(GfxW **gp)
   u8 *new_var;
   if (st != 0x11)
   {
-    base += (a->frameSize * D_800BCF89) * 16;
+    base += (a->frameSize * gPlayerAnim17Len) * 16;
     if (st != 0x26)
     {
-      base += (a->frameSize * D_800BD181) * 16;
+      base += (a->frameSize * gPlayerAnim38Len) * 16;
     }
   }
   g = *gp;
@@ -764,7 +764,7 @@ void backdrop_draw_tile(GfxW **gp, u8 *tex, s32 x, s32 y, u8 copy) {
 }
 
 inline void backdrop_clear(void) {
-    D_800E0420 = NULL;
+    gBackdropCurrent = NULL;
 }
 
 typedef struct {
@@ -778,7 +778,7 @@ typedef struct {
     u8 *tex[1];
 } Bdl;
 extern Bdl *bdl_table[] __asm__("gBackdropTable");
-extern Bdl *bdl_cur __asm__("D_800E0420");
+extern Bdl *bdl_cur __asm__("gBackdropCurrent");
 s32 backdrop_load(s32 idx) {
     s32 i;
     u8 *h;
@@ -953,7 +953,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     } else {
     *gp = g;
     if (bdl_cur == NULL || gBackdropDisabled == 1) {
-        if (gMenuActive == 0 && D_800D9C8D == 0) {
+        if (gMenuActive == 0 && gHudHidden == 0) {
             gBackdropDisabled = 0;
         }
         if (!force) {
@@ -5955,7 +5955,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
     if (E11(0xAA, u16) == 4 && (E11(0xB2, u16) & 1)) {
         gHudMessageId = 0;
     } else {
-        switch (D_800A6E22) {
+        switch (gEnemy11HintStep) {
         case 1:
             gHudMessageId = 0x2455;
             break;
@@ -5970,7 +5970,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
             break;
         }
     }
-    if (D_800A6E22 != 0) {
+    if (gEnemy11HintStep != 0) {
         hud_show_element(7, 1, 0);
     }
     if ((u8)ai_move_step((f32 *)e, 1) && E11(0xAA, u16) != 11) {
@@ -6015,7 +6015,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
         a8 = E11(0xA8, u16);
         p = E11(0x90, u8 *);
         E11(0xB4, u16) = 0;
-        D_800A6E22 = 0;
+        gEnemy11HintStep = 0;
         E11(0xA8, u16) = a8 & ~1;
         if (p != NULL) {
             *(u16 *)(p + 0xC8) |= 0x1000;
@@ -6032,7 +6032,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
         ((void (*)(f32, void *))char_set_speed)(0.0f, e);
         ai_turn_to_target((f32 **)o, 0.0f);
         if (*(s16 *)(d + 0xE) == -1 || (u8)((s32 (*)(s16))trigger_get_flag)(*(s16 *)(d + 0xE))) {
-            D_800A6E22 = 1;
+            gEnemy11HintStep = 1;
             ((void (*)(void *, s32))ai_set_state)(o, 9);
         }
         break;
@@ -6070,8 +6070,8 @@ void enemy_ai_11(u8 **o, u8 *d) {
                 }
                 if (--E11(0xB2, u16) == 0) {
                     ((void (*)(void *, s32))ai_set_state)(o, 9);
-                    if (++D_800A6E22 == 5) {
-                        D_800A6E22 = 0;
+                    if (++gEnemy11HintStep == 5) {
+                        gEnemy11HintStep = 0;
                         trigger_fire((f32 **)((u8 *)gCurLevel + 0x174), ((s16 *)d)[7], 0, gCurLevel);
                         E11(0xB2, u16) = 20;
                         ((void (*)(void *, s32))ai_set_state)(o, 14);
@@ -6081,7 +6081,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
                 ((void (*)(void *, s32))ai_set_state)(o, 9);
             }
         } else {
-            D_800A6E22 = 0;
+            gEnemy11HintStep = 0;
             E11(0xB2, u16) = 20;
             ((void (*)(void *, s32))ai_set_state)(o, 14);
         }

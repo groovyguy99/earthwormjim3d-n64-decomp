@@ -7,7 +7,7 @@ void __osPfsGetOneChannelData(s32 arg0, M2C_UNK *arg1);        /* static */
 extern s8 __osPfsInodeCacheBank;
 extern s8 __osContLastCmd;
 extern M2C_UNK __osPfsPifRam;
-extern s32 D_800E9D8C;
+extern s32 __osPfsPifStatus;
 
 s32 __osPfsGetStatus(s32 arg0, s32 arg1) {
     M2C_UNK sp10;
@@ -46,10 +46,10 @@ void __osPfsRequestOneChannel(s32 arg0, s8 arg1) {
     s32 *var_a2;
     s32 var_a3;
 
-    var_a2 = &D_800E9D8C - 0x3C;
+    var_a2 = &__osPfsPifStatus - 0x3C;
     var_a3 = 0;
     __osContLastCmd = 0xFE;
-    D_800E9D8C = 1;
+    __osPfsPifStatus = 1;
     sp0 = 1;
     sp1 = 3;
     sp2 = arg1;

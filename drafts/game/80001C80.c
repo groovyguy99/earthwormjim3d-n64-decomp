@@ -25,11 +25,11 @@ extern u16 D_800C429A;
 extern s16 D_800C429C;
 extern s16 D_800C429E;
 extern M2C_UNK D_800C42A0;
-extern s32 D_800D40F0;
+extern s32 gControllerPort;
 extern s32 D_800D9C50;
 extern s32 D_800D9C54;
-extern u16 D_800D9C58;
-extern u32 D_800D9C5C;
+extern u16 gStreamRingPos;
+extern u32 gStreamStartOffset;
 extern s32 D_800D9C60;
 extern u32 D_800D9C64;
 extern u32 D_800D9C68;
@@ -38,7 +38,7 @@ extern u16 D_800D9C6E;
 extern u8 D_800D9C70;
 extern u16 D_800D9C72;
 extern u16 D_800D9C74;
-extern M2C_UNK *D_800D9C78;
+extern M2C_UNK *gStreamData;
 extern u32 D_800E1A78;
 extern s32 D_800E1A7C;
 extern u32 D_800E1A80;
@@ -50,7 +50,7 @@ extern u16 gMusicStreamId;
 extern u16 D_800E1A90;
 extern M2C_UNK D_800E745C;
 extern M2C_UNK D_800E9A00;
-extern M2C_UNK D_800EA3D0;
+extern M2C_UNK gAdpcmDeltaTable;
 extern M2C_UNK D_CACCF0;
 
 void music_stream_init(void *arg0) {
@@ -67,7 +67,7 @@ void music_stream_init(void *arg0) {
     var_a2 = 0x40;
     do {
         var_v1 = 0;
-        var_a1 = (var_a3 * 2) + &D_800EA3D0;
+        var_a1 = (var_a3 * 2) + &gAdpcmDeltaTable;
 loop_2:
         temp_v0 = var_a2 * (var_v1 - 7);
         var_a3 += 1;
@@ -80,13 +80,13 @@ loop_2:
         var_t0 += 1;
         var_a2 += 0x18;
     } while (var_t0 < 0x30);
-    D_800D9C78 = &D_800D9C78 - 0xCE8;
+    gStreamData = &gStreamData - 0xCE8;
     M2C_FIELD(*M2C_FIELD(arg0, s32 ***, 0x2C), s8 *, 8) = 1;
     M2C_FIELD(M2C_FIELD(*M2C_FIELD(arg0, s32 ***, 0x2C), void **, 0xC), s32 *, 4) = 0x12C;
     M2C_FIELD(*M2C_FIELD(arg0, s32 ***, 0x2C), s32 *, 4) = 0x2710;
     temp_a1 = **M2C_FIELD(arg0, s32 ***, 0x2C);
     D_800D9C54 = 0x320;
-    D_800D9C5C = 0x0FFFFFFF;
+    gStreamStartOffset = 0x0FFFFFFF;
     gStreamPlaying = 0;
     D_800D9C72 = 0;
     D_800D9C74 = 0;
@@ -145,7 +145,7 @@ void music_stream_dma(s32 arg0) {
     osInvalDCache(temp_s1, temp_s0_2);
     osPiStartDma(&D_800E745C, 0, 0, temp_s2 + &D_CACCF0, temp_s1, temp_s0_2, &D_800E9A00);
     osRecvMesg(&D_800E9A00, 0, 1);
-    D_800D9C5C = temp_s2;
+    gStreamStartOffset = temp_s2;
 }
 
 void voice_stream_select(s32 arg0) {
@@ -157,7 +157,7 @@ void voice_stream_select(s32 arg0) {
     D_800D9C6C = 0;
     D_800D9C70 = 1;
     D_800D9C64 = *(&D_800A5CC0 + temp_a0);
-    D_800D9C5C = 0x0FFFFFFF;
+    gStreamStartOffset = 0x0FFFFFFF;
     D_800D9C68 = *(&D_800A5CC0 + temp_a0);
 }
 
@@ -206,9 +206,9 @@ u16 *stream_dma_callback(s32 arg0, u32 arg2, u16 arg3) {
         D_800D9C6C = var_a3;
         D_800D9C6E = D_800E1A8A;
         D_800D9C68 = D_800E1A84;
-        D_800D9C5C = D_800E1A78;
+        gStreamStartOffset = D_800E1A78;
     }
-    if (((u32) (D_800D9C5C + 0x800) < (u32) (M2C_FIELD(&D_800D9C64, u32 *, 0) + ((u32) (arg0 & 0xFFFF) >> 1) + 5)) || ((u32) M2C_FIELD(&D_800D9C64, u32 *, 0) < (u32) D_800D9C5C)) {
+    if (((u32) (gStreamStartOffset + 0x800) < (u32) (M2C_FIELD(&D_800D9C64, u32 *, 0) + ((u32) (arg0 & 0xFFFF) >> 1) + 5)) || ((u32) M2C_FIELD(&D_800D9C64, u32 *, 0) < (u32) gStreamStartOffset)) {
         temp_s2 = M2C_FIELD(&D_800D9C64, u32 *, 0) - (M2C_FIELD(&D_800D9C64, u32 *, 0) & 1);
         temp_a0 = D_800D9C68 + D_800D9C60;
         var_s0 = 0x800;
@@ -221,14 +221,14 @@ u16 *stream_dma_callback(s32 arg0, u32 arg2, u16 arg3) {
         osInvalDCache(temp_s1, temp_s0_2, var_a2, var_a3);
         osPiStartDma(&D_800E745C, 0, 0, temp_s2 + &D_CACCF0, temp_s1, temp_s0_2, &D_800E9A00);
         osRecvMesg(&D_800E9A00, 0, 1);
-        D_800D9C5C = temp_s2;
+        gStreamStartOffset = temp_s2;
     }
-    var_a0 = M2C_FIELD(&D_800D9C64, u32 *, 0) - D_800D9C5C;
+    var_a0 = M2C_FIELD(&D_800D9C64, u32 *, 0) - gStreamStartOffset;
     temp_v1 = arg0 & 0xFFFF;
-    if ((D_800D9C58 + temp_v1) >= 0x209) {
-        D_800D9C58 = 0;
+    if ((gStreamRingPos + temp_v1) >= 0x209) {
+        gStreamRingPos = 0;
     }
-    var_t5 = *(D_800D9C78 + var_a0);
+    var_t5 = *(gStreamData + var_a0);
     var_t2 = 0;
     if (temp_v1 != 0) {
         temp_t3 = &D_800D9C64 + 0xC;
@@ -240,7 +240,7 @@ u16 *stream_dma_callback(s32 arg0, u32 arg2, u16 arg3) {
                 var_t0 = var_t5 & 0xF;
             }
             temp_v1_2 = M2C_FIELD(temp_t4, s16 *, -2);
-            temp_v0 = *(((var_t0 + M2C_FIELD(&D_800D9C64, u16 *, 0xA)) * 2) + &D_800EA3D0);
+            temp_v0 = *(((var_t0 + M2C_FIELD(&D_800D9C64, u16 *, 0xA)) * 2) + &gAdpcmDeltaTable);
             temp_a3 = temp_v1_2 & 0x8000;
             if (temp_a3 == (temp_v0 & 0x8000)) {
                 temp_v1_3 = temp_v1_2 + temp_v0;
@@ -272,7 +272,7 @@ block_17:
                 var_a0 += 1;
                 M2C_FIELD(&D_800D9C64, u8 *, 0xC) = 1U;
                 M2C_FIELD(temp_t3, s32 *, -0xC) = (s32) (M2C_FIELD(temp_t3, s32 *, -0xC) + 1);
-                var_t5 = *(D_800D9C78 + var_a0);
+                var_t5 = *(gStreamData + var_a0);
             } else {
                 M2C_FIELD(&D_800D9C64, u8 *, 0xC) = 0U;
             }
@@ -294,15 +294,15 @@ block_17:
         D_800D9C6C = 0;
         D_800D9C70 = 1;
         M2C_FIELD(&D_800D9C64, u32 *, 0) = *(&D_800A5CC0 + temp_v0_3);
-        D_800D9C5C = 0x0FFFFFFF;
+        gStreamStartOffset = 0x0FFFFFFF;
         D_800D9C68 = *(&D_800A5CC0 + temp_v0_3);
     }
-    return &(&D_800D9C58 - 0x4B8)[D_800D9C58 - (arg0 & 0xFFFF)];
+    return &(&gStreamRingPos - 0x4B8)[gStreamRingPos - (arg0 & 0xFFFF)];
 }
 
 void rumble_motor_init(void) {
-    if (D_800D40F0 != -1) {
-        if (osMotorInit(&D_800D40F0 + 4, &D_800C42A0, D_800D40F0) != 0) {
+    if (gControllerPort != -1) {
+        if (osMotorInit(&gControllerPort + 4, &D_800C42A0, gControllerPort) != 0) {
             D_800C4290 = 0;
             return;
         }

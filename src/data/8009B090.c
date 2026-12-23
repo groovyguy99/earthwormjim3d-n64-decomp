@@ -1,3 +1,3 @@
 #include "common.h"
 
-s32 D_800B0AD0[] = { 0, 0, 0, 0 };
+s32 rdbReadInitialized[] = { 0, 0, 0, 0 };

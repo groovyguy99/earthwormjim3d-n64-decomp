@@ -27,7 +27,7 @@ extern M2C_UNK D_80099A60;
 extern s32 osClockRate;
 extern u32 D_800B0A64;
 extern s32 D_800B0A68;
-extern s32 D_800D27B4;
+extern s32 gIsvEnabled;
 extern s8 __Dom2SpeedParam;
 extern s8 D_800D4195;
 extern s8 D_800D4196;
@@ -110,7 +110,7 @@ loop_13:
     *(s32 *)0xA4500008 = 1;
     *(s32 *)0xA4500010 = 0x3FFF;
     *(s32 *)0xA4500014 = 0xF;
-    if ((D_800D27B4 == 0) && (D_BFF00000 == 0x4B4D4300)) {
+    if ((gIsvEnabled == 0) && (D_BFF00000 == 0x4B4D4300)) {
         temp_v0 = &D_80099A60 + 4;
         D_80000180 = M2C_FIELD(&D_80099A60, s32 *, 0);
         temp_v0_2 = temp_v0 + 4;
@@ -122,7 +122,7 @@ loop_13:
         D_8000019C = M2C_FIELD((temp_v0_3 + 4), s32 *, 4);
         osWritebackDCache(0x80000180, 0x24);
         osInvalICache(0x80000180, 0x24);
-        D_800D27B4 = 1;
+        gIsvEnabled = 1;
         if (!(*(s32 *)0xBFF08004 & 0x10)) {
             if (D_BFF00004 != &D_BFF00000) {
                 var_a1 = D_BFF00004 | 0x20000000;

@@ -122,7 +122,7 @@ extern u16 gCollisionGridWidth;
 extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
 extern s32 D_800E9E98;
-extern M2C_UNK D_800E9F04;
+extern M2C_UNK gLevelTriggers;
 
 typedef struct {
     u16 a;
@@ -3995,7 +3995,7 @@ void collision_update_zones(f32 *pos, u8 fl) {
             CffT *t = cell->tr[i];
             s32 in = 0;
             if (t->x0 <= sx && t->z0 <= sz && sx < t->x1) { in = sz < t->z1; }
-            trigger_fire(&D_800E9F04, t->id, in, (u8 *)&D_800E9F04 - 0x174);
+            trigger_fire(&gLevelTriggers, t->id, in, (u8 *)&gLevelTriggers - 0x174);
         }
     }
 }

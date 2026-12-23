@@ -244,8 +244,8 @@ extern s32 gSndCmdRead;
 extern s32 gSndCmdWrite;
 extern s32 gSndCmdBufSize;
 extern s32 *gSndCmdBuf;
-extern s32 D_800D8F78;
-extern s32 D_800E1AA4;
+extern s32 gAmDmaAltPiHandle;
+extern s32 gAmDmaFlags;
 extern M2C_UNK gSynth;
 
 typedef struct {
@@ -266,8 +266,8 @@ void MusInitialize(s32 *c) {
     {
         s32 x = c[0x10];
         s32 y = c[0];
-        D_800D8F78 = x;
-        D_800E1AA4 = y;
+        gAmDmaAltPiHandle = x;
+        gAmDmaFlags = y;
     }
     gSndVoiceCount = c[1] + 4;
     if (osTvType == 0) {

@@ -7,8 +7,8 @@ M2C_UNK osSetEventMesg(M2C_UNK, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK __rmonExecute(M2C_UNK *);                   /* extern */
 extern M2C_UNK D_800CDF60;
 extern M2C_UNK D_800CDF78;
-extern M2C_UNK *D_800D2798;
-extern M2C_UNK D_800E0560;
+extern M2C_UNK *rdbDbgReadBuf;
+extern M2C_UNK rmonCmdBuf;
 
 s32 __osSetFpcCsr(void) {
     return M2C_ERROR(/* cfc1 */);
@@ -58,11 +58,11 @@ void __rmonIOhandler(void) {
 
     osCreateMesgQueue(&D_800CDF60, &D_800CDF78, 1);
     osSetEventMesg(0x14, &D_800CDF60, 0);
-    D_800D2798 = &D_800E0560;
+    rdbDbgReadBuf = &rmonCmdBuf;
 loop_1:
     osRecvMesg(&D_800CDF60, 0, 1);
-    __rmonExecute(&D_800E0560);
-    D_800D2798 = &D_800E0560;
+    __rmonExecute(&rmonCmdBuf);
+    rdbDbgReadBuf = &rmonCmdBuf;
     var_s0 = 0;
     do {
         var_s0 += __osRdbSend(&sp10, 1, 0xB);

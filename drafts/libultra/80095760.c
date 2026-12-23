@@ -14,8 +14,8 @@ extern s32 D_800D4168;
 extern s32 D_800D416C;
 extern u8 D_800E016C;
 extern s8 __osContLastCmd;
-extern M2C_UNK D_800E0D6C;
-extern M2C_UNK D_800EA3B8;
+extern M2C_UNK __osEepromTimerMsg;
+extern M2C_UNK __osEepromTimerQ;
 
 s32 osContInit(M2C_UNK *arg0, s8 *arg1, s16 *arg2) {
     M2C_UNK sp20;
@@ -52,7 +52,7 @@ block_6:
     __osContGetInitData(arg1, arg2);
     __osContLastCmd = 0;
     __osSiCreateAccessQueue();
-    osCreateMesgQueue(&D_800EA3B8, &D_800E0D6C, 1);
+    osCreateMesgQueue(&__osEepromTimerQ, &__osEepromTimerMsg, 1);
     return temp_s0;
 }
 

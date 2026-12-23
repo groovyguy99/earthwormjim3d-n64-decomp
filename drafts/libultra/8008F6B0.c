@@ -29,12 +29,12 @@ extern s32 amFxCount;
 extern s32 *amFxTable;
 extern void *D_800AF810;
 extern void *D_800E9A9C;
-extern M2C_UNK *D_800E9AAC;
-extern M2C_UNK *D_800E9AB0;
-extern M2C_UNK *D_800E9AB4;
-extern M2C_UNK *D_800E9AB8;
-extern M2C_UNK *D_800E9ABC;
-extern M2C_UNK *D_800E9AC0;
+extern M2C_UNK *gAmFxSections;
+extern M2C_UNK *gAmFxDelayBuf;
+extern M2C_UNK *gAmFxResampler;
+extern M2C_UNK *gAmFxResampleState;
+extern M2C_UNK *gAmFxLowPass;
+extern M2C_UNK *gAmFxLowPassState;
 extern M2C_UNK alFxPull;
 extern M2C_UNK alFxParamHdl;
 
@@ -141,12 +141,12 @@ void amFxNew(void *arg0, void *arg1, s32 arg2) {
     alFilterNew(0, alFxParam, 5);
     M2C_FIELD(arg0, M2C_UNK **, 4) = &alFxPull;
     M2C_FIELD(arg0, M2C_UNK **, 0x28) = &alFxParamHdl;
-    D_800E9AAC = alHeapDBAlloc(0, 0, arg2, amFxMaxSections(), 0x28);
-    D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, amFxMaxLength(), 2);
-    D_800E9AB4 = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
-    D_800E9AB8 = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
-    D_800E9ABC = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
-    D_800E9AC0 = alHeapDBAlloc(0, 0, arg2, 1, 8);
+    gAmFxSections = alHeapDBAlloc(0, 0, arg2, amFxMaxSections(), 0x28);
+    gAmFxDelayBuf = alHeapDBAlloc(0, 0, arg2, amFxMaxLength(), 2);
+    gAmFxResampler = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
+    gAmFxResampleState = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
+    gAmFxLowPass = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
+    gAmFxLowPassState = alHeapDBAlloc(0, 0, arg2, 1, 8);
     amFxSetType(M2C_FIELD(arg1, s32 **, 0x20));
 }
 
@@ -168,11 +168,11 @@ void amFxSetType(s32 *arg0) {
     M2C_FIELD(temp_v1, s8 *, 0x44) = (s8) M2C_FIELD(arg0, s32 *, 0);
     M2C_FIELD(temp_v1, s32 *, 0x3C) = (s32) M2C_FIELD(arg0, s32 *, 4);
     var_s0 = 2;
-    M2C_FIELD(temp_v1, M2C_UNK **, 0x40) = (M2C_UNK *) D_800E9AAC;
+    M2C_FIELD(temp_v1, M2C_UNK **, 0x40) = (M2C_UNK *) gAmFxSections;
     var_s2 = 0;
     temp_s3 = temp_v1 + 0x20;
-    M2C_FIELD(temp_v1, M2C_UNK **, 0x34) = (M2C_UNK *) D_800E9AB0;
-    M2C_FIELD(temp_v1, M2C_UNK **, 0x38) = (M2C_UNK *) D_800E9AB0;
+    M2C_FIELD(temp_v1, M2C_UNK **, 0x34) = (M2C_UNK *) gAmFxDelayBuf;
+    M2C_FIELD(temp_v1, M2C_UNK **, 0x38) = (M2C_UNK *) gAmFxDelayBuf;
     if (M2C_FIELD(temp_v1, s32 *, 0x3C) != 0) {
         do {
             *(((var_s2 & 0xFFFF) * 2) + M2C_FIELD(temp_s3, s32 *, 0x14)) = 0;
@@ -202,8 +202,8 @@ void amFxSetType(s32 *arg0) {
                 M2C_FIELD(temp_a1, s32 *, 0x18) = 0;
                 M2C_FIELD(temp_a1, f32 *, 0x14) = 1.0f;
                 M2C_FIELD(temp_a1, f32 *, 0x1C) = (f32) (((f64) (f32) *((((temp_a2 + 5) & 0xFFFF) * 4) + arg0) / 173123.404906676) * var_ft0);
-                M2C_FIELD(temp_a1, M2C_UNK **, 0x24) = (M2C_UNK *) M2C_FIELD(&D_800E9AB4, M2C_UNK **, 0);
-                M2C_FIELD(M2C_FIELD(&D_800E9AB4, M2C_UNK **, 0), s32 *, 0x14) = (s32) M2C_FIELD(&D_800E9AB4, s32 *, 4);
+                M2C_FIELD(temp_a1, M2C_UNK **, 0x24) = (M2C_UNK *) M2C_FIELD(&gAmFxResampler, M2C_UNK **, 0);
+                M2C_FIELD(M2C_FIELD(&gAmFxResampler, M2C_UNK **, 0), s32 *, 0x14) = (s32) M2C_FIELD(&gAmFxResampler, s32 *, 4);
                 M2C_FIELD(M2C_FIELD(temp_a1, M2C_UNK **, 0x24), s32 *, 0x20) = 0;
                 M2C_FIELD(M2C_FIELD(temp_a1, M2C_UNK **, 0x24), s32 *, 0x24) = 1;
             } else {
@@ -214,8 +214,8 @@ void amFxSetType(s32 *arg0) {
                 M2C_FIELD(temp_a1, s16 **, 0x20) = NULL;
                 var_s0 = var_s0_2 + 1;
             } else {
-                M2C_FIELD(temp_a1, s16 **, 0x20) = (s16 *) M2C_FIELD(&D_800E9AB4, s16 **, 8);
-                M2C_FIELD(M2C_FIELD(&D_800E9AB4, s16 **, 8), s32 *, 0x28) = (s32) M2C_FIELD((&D_800E9AB4 + 8), s32 *, 4);
+                M2C_FIELD(temp_a1, s16 **, 0x20) = (s16 *) M2C_FIELD(&gAmFxResampler, s16 **, 8);
+                M2C_FIELD(M2C_FIELD(&gAmFxResampler, s16 **, 8), s32 *, 0x28) = (s32) M2C_FIELD((&gAmFxResampler + 8), s32 *, 4);
                 *M2C_FIELD(temp_a1, s16 **, 0x20) = (s16) *(((var_s0_2 & 0xFFFF) * 4) + arg0);
                 var_s0 = var_s0_2 + 1;
                 init_lpfilter(M2C_FIELD(temp_a1, s16 **, 0x20), temp_a1, temp_a2);

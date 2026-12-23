@@ -39,8 +39,8 @@ typedef struct {
 } CiTimer;
 extern s32 __osContinitialized;
 extern u8 __osContLastCmd;
-extern CiMQ D_800EA3B8;
-extern void *D_800E0D6C;
+extern CiMQ __osEepromTimerQ;
+extern void *__osEepromTimerMsg;
 extern u64 osGetTime(void);
 extern void osCreateMesgQueue(CiMQ *, void **, s32);
 extern s32 osSetTimer(CiTimer *, u64, u64, CiMQ *, void *);
@@ -75,7 +75,7 @@ s32 osContInit(void *mq, u8 *bitpattern, ContStatus *data) {
     __osContGetInitData(bitpattern, data);
     __osContLastCmd = 0;
     __osSiCreateAccessQueue();
-    osCreateMesgQueue(&D_800EA3B8, &D_800E0D6C, 1);
+    osCreateMesgQueue(&__osEepromTimerQ, &__osEepromTimerMsg, 1);
     return ret;
 }
 

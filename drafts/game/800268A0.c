@@ -123,7 +123,7 @@ extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
 extern s32 D_800E9E98;
-extern M2C_UNK D_800E9F04;
+extern M2C_UNK gLevelTriggers;
 
 void bossfight_update_reward(void) {
     f32 sp20;                                       /* compiler-managed */
@@ -5409,7 +5409,7 @@ void collision_update_zones(f32 *arg0, s32 arg1) {
                 if ((temp_fv0_4 >= (s32) M2C_FIELD(temp_v1_3, u8 *, 2)) && (temp_fv0_5 >= (s32) M2C_FIELD(temp_v1_3, u8 *, 3)) && (temp_fv0_4 < (s32) M2C_FIELD(temp_v1_3, u8 *, 4))) {
                     var_a2 = temp_fv0_5 < (s32) M2C_FIELD(temp_v1_3, u8 *, 5);
                 }
-                trigger_fire(&D_800E9F04, M2C_FIELD(temp_v1_3, s16 *, 0), var_a2, &D_800E9F04 - 0x174);
+                trigger_fire(&gLevelTriggers, M2C_FIELD(temp_v1_3, s16 *, 0), var_a2, &gLevelTriggers - 0x174);
                 var_s0_2 += 1;
             } while (var_s0_2 < (s32) M2C_FIELD(temp_s1, u16 *, 0x10));
         }

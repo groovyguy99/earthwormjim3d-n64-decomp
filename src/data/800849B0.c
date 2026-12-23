@@ -7,7 +7,7 @@ extern u8 D_800DFAE0[];
 
 u8 gIsNtsc = 0x01;
 
-u8 D_800AF141 = 0x02;
+u8 gDebugCodeState = 0x02;
 
 s16 gScreenWidth = 0;
 
@@ -45,7 +45,7 @@ f32 gTimeScale = 0.5f;
 
 f32 gFrameTimeScale[] = { 0.5f, 0.0f };
 
-u32 D_800AF170[] = {
+u32 gGfxTaskTemplate[] = {
     0x00000001, 0x00000002, 0x00000000, 0x00000000,
     0x00000000, 0x00001000, 0x00000000, 0x00000800,
     (u32)D_800EAA50, 0x00000400, 0x00000000, (u32)D_800DFAE0,

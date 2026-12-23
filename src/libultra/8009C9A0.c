@@ -22,7 +22,7 @@ typedef struct {
 extern PfsPifRam __osPfsPifRam;
 extern u8 __osContLastCmd;
 extern u8 __osMaxControllers;
-extern s32 D_800E9D8C;
+extern s32 __osPfsPifStatus;
 
 void __osPfsRequestData(u8 cmd);
 void __osPfsGetInitData(u8 *pattern, PfsContStatus *data);
@@ -71,7 +71,7 @@ void __osPfsRequestData(u8 cmd) {
     PfsReqFmt requestformat;
     s32 i;
     __osContLastCmd = cmd;
-    D_800E9D8C = 1;
+    __osPfsPifStatus = 1;
     ptr = (u8 *)&__osPfsPifRam;
     requestformat.dummy = 0xFF;
     requestformat.txsize = 1;

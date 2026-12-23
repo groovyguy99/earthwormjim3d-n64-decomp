@@ -90,8 +90,8 @@ extern M2C_UNK D_800A8A30;
 extern M2C_UNK D_800A8A34;
 extern M2C_UNK D_800A8A38;
 extern M2C_UNK D_800A8A3C;
-extern M2C_UNK D_800A8A3D;
-extern M2C_UNK D_800A8A3E;
+extern M2C_UNK gLevelFogGreen;
+extern M2C_UNK gLevelFogBlue;
 extern M2C_UNK D_800A8A40;
 extern M2C_UNK D_800A8A48;
 extern M2C_UNK D_800A8A4C;
@@ -146,11 +146,11 @@ extern s8 gSfxEnabled;
 extern u8 gMusicEnabled;
 extern s32 gAmbientIndex;
 extern u16 D_800D3C24;
-extern u8 D_800D3C26;
+extern u8 gAmbientPitch;
 extern u8 gAmbientDelay;
-extern u8 D_800D3C28;
-extern u8 D_800D3C29;
-extern u8 D_800D3C2A;
+extern u8 gAmbientActive;
+extern u8 gAmbientStarted;
+extern u8 gAmbientRestartsMusic;
 extern M2C_UNK D_800D6208;
 extern M2C_UNK D_800DFB58;
 extern M2C_UNK gDynLights;
@@ -4318,8 +4318,8 @@ void level_load_all(s32 arg0, void *arg1) {
     level_load_script(arg1, arg0);
     temp_v0_2 = arg0 * 0x68;
     sp10 = (u16) *(&D_800A8A3C + temp_v0_2);
-    sp12 = (u16) *(&D_800A8A3D + temp_v0_2);
-    sp14 = (u16) *(&D_800A8A3E + temp_v0_2);
+    sp12 = (u16) *(&gLevelFogGreen + temp_v0_2);
+    sp14 = (u16) *(&gLevelFogBlue + temp_v0_2);
     gamma_correct_rgb16(&sp10, &sp12, &sp14);
     M2C_FIELD(arg1, s8 *, 0x304) = (s8) sp10;
     M2C_FIELD(arg1, s8 *, 0x305) = (s8) sp12;
@@ -4946,23 +4946,23 @@ void music_set_ambient(s32 arg0, s32 arg1) {
         /* fallthrough */
     default:
         D_800D3C24 = 0xD5;
-        D_800D3C26 = 0x9B;
+        gAmbientPitch = 0x9B;
         var_v0 = 0xA;
 block_9:
-        D_800D3C2A = 0;
+        gAmbientRestartsMusic = 0;
         gAmbientDelay = var_v0;
         break;
     case 1:
         D_800D3C24 = 0xD6;
         var_v0_2 = 0x9B;
 block_8:
-        D_800D3C26 = var_v0_2;
+        gAmbientPitch = var_v0_2;
         var_v0 = 0x14;
         goto block_9;
     case 2:
         D_800D3C24 = 0xA1;
-        D_800D3C26 = 0x64;
-        D_800D3C2A = 1;
+        gAmbientPitch = 0x64;
+        gAmbientRestartsMusic = 1;
         gAmbientDelay = 0;
         break;
     case 4:
@@ -4983,8 +4983,8 @@ block_8:
             D_800D3C08 = 0.0f;
             gMusicFadeFrames = (u8) ((u8) gAmbientDelay >> 1);
         }
-        D_800D3C28 = 1;
-        D_800D3C29 = 0;
+        gAmbientActive = 1;
+        gAmbientStarted = 0;
         gAmbientIndex = arg1;
     }
 }
@@ -4992,18 +4992,18 @@ block_8:
 void music_update_ambient(void) {
     u8 var_v0;
 
-    if (D_800D3C28 != 0) {
-        if (D_800D3C29 == 0) {
+    if (gAmbientActive != 0) {
+        if (gAmbientStarted == 0) {
             if (D_800D3C00 == 0.0f) {
-                sfx_play(&D_800D3C28 - 0x508, D_800D3C24, 0x7F, D_800D3C26, D_800AF148, 1);
-                D_800D3C29 = 1;
+                sfx_play(&gAmbientActive - 0x508, D_800D3C24, 0x7F, gAmbientPitch, D_800AF148, 1);
+                gAmbientStarted = 1;
             }
         } else {
             if ((*(&gSfxTable + (D_800D3C24 * 0x18)) != 0) && (*(u8 *)((gAmbientIndex * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 0)) {
-                sfx_stop_obj_id(&D_800D3C28 - 0x508, D_800D3C24, D_800AF148, 1);
+                sfx_stop_obj_id(&gAmbientActive - 0x508, D_800D3C24, D_800AF148, 1);
             }
             if (!(sfx_obj_is_playing_id(&D_800D3720, D_800AF148, D_800D3C24) & 0xFF)) {
-                if (D_800D3C2A != 0) {
+                if (gAmbientRestartsMusic != 0) {
                     var_v0 = -1U;
                     if (gStreamPlaying != 0) {
                         var_v0 = (u8) gCurTrack;
@@ -5021,8 +5021,8 @@ void music_update_ambient(void) {
                     D_800D3C08 = 1.0f;
                     gMusicFadeFrames = (u8) ((u8) gAmbientDelay >> 1);
                 }
-                D_800D3C28 = 0;
-                D_800D3C29 = 0;
+                gAmbientActive = 0;
+                gAmbientStarted = 0;
             }
         }
     }

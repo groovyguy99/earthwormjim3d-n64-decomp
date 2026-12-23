@@ -10,14 +10,14 @@ u32 __osInsertTimer(M2C_UNK *arg0);                   /* static */
 extern void *D_800AF888;
 extern M2C_UNK *D_800AF8A0;
 extern s32 D_800D27A8;
-extern s32 D_800D296C;
-extern u32 D_800D4204;
+extern s32 __osProfileOverflowBin;
+extern u32 __osProfileList;
 extern s32 __osViIntrCount;
 extern s32 D_800E0180;
 extern s32 D_800E0184;
 extern s32 D_800E1AA0;
-extern u32 D_800E83EC;
-extern M2C_UNK D_800E83F0;
+extern u32 __osProfileListEnd;
+extern M2C_UNK __osProfTimerQ;
 
 void __osTimerServicesInit(void) {
     D_800E0180 = 0;
@@ -78,12 +78,12 @@ loop_1:
         M2C_FIELD(temp_s0, M2C_UNK **, 0) = NULL;
         M2C_FIELD(temp_s0, M2C_UNK ***, 4) = NULL;
         if (temp_a0_2 != 0) {
-            if (temp_a0_2 != &D_800E83F0) {
+            if (temp_a0_2 != &__osProfTimerQ) {
                 osSendMesg(temp_a0_2, M2C_FIELD(temp_s0, s32 *, 0x1C), 0, temp_v0_2);
             } else {
-                var_a1 = D_800D4204;
+                var_a1 = __osProfileList;
                 temp_a2 = M2C_FIELD(D_800AF888, s32 *, 0x11C);
-                if (var_a1 < (u32) D_800E83EC) {
+                if (var_a1 < (u32) __osProfileListEnd) {
                     var_a0 = var_a1 + 0xC;
 loop_13:
                     temp_v1_3 = temp_a2 - M2C_FIELD(var_a0, s32 *, -4);
@@ -98,14 +98,14 @@ loop_13:
 block_17:
                         var_a1 += 0x10;
                         var_a0 += 0x10;
-                        if (var_a1 >= (u32) D_800E83EC) {
+                        if (var_a1 >= (u32) __osProfileListEnd) {
                             goto block_18;
                         }
                         goto loop_13;
                     }
                 } else {
 block_18:
-                    D_800D296C += 1;
+                    __osProfileOverflowBin += 1;
                 }
             }
         }

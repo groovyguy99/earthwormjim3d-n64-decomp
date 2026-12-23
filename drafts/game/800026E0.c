@@ -30,7 +30,7 @@ extern M2C_UNK D_800BD314;
 extern M2C_UNK D_800BD316;
 extern M2C_UNK D_800BD31A;
 extern M2C_UNK D_800D3720;
-extern M2C_UNK D_800E748C;
+extern M2C_UNK gWeaponTypeSpeed;
 extern f32 D_800E9BD0;
 extern u16 D_800E9D98;
 extern s32 gCollisionObjs;
@@ -864,7 +864,7 @@ u8 ai_check_hit_player_sphere(void *arg0, s32 arg1, f32 arg2) {
                 var_ft1 = sqrt(temp_fa0);
             }
             temp_s1 = arg1 & 0xFFFF;
-            temp_ft0_2 = (f32) var_ft1 / *(&D_800E748C + (temp_s1 << 5));
+            temp_ft0_2 = (f32) var_ft1 / *(&gWeaponTypeSpeed + (temp_s1 << 5));
             temp_ft1 = sp38 + (M2C_FIELD(D_800AF148, f32 *, 0x2D4) * temp_ft0_2);
             sp38 = temp_ft1;
             sp3C += M2C_FIELD(D_800AF148, f32 *, 0x2D8) * temp_ft0_2;

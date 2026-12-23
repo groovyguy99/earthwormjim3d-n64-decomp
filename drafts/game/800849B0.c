@@ -156,10 +156,10 @@ extern M2C_UNK gVideoDither;
 extern M2C_UNK gVideoGamma;
 extern M2C_UNK gShowHeap;
 extern u8 D_800AF161;
-extern u8 D_800AF162;
+extern u8 gLevelJustLoaded;
 extern f32 D_800AF164;
 extern f32 gFrameTimeScale;
-extern M2C_UNK D_800AF170;
+extern M2C_UNK gGfxTaskTemplate;
 extern u8 gViModeSaved;
 extern M2C_UNK D_800AF1C0;
 extern M2C_UNK osViModeNtscLan1;
@@ -198,12 +198,12 @@ extern M2C_UNK gSchedClient;
 extern M2C_UNK gMenuActive;
 extern s32 gMenuMode;
 extern void *gDebugMenu;
-extern u8 D_800D9C8D;
+extern u8 gHudHidden;
 extern M2C_UNK D_800D9D20;
 extern M2C_UNK D_800DFB58;
-extern s32 D_800DFE48;
+extern s32 gViSavedVStart;
 extern M2C_UNK gSchedClientMesgBuf;
-extern s32 D_800E0178;
+extern s32 gTvMode;
 extern M2C_UNK gViMesgQueue;
 extern M2C_UNK gCheatHealth;
 extern f32 D_800E0234;
@@ -231,8 +231,8 @@ extern s16 D_800E85A2;
 extern u8 gFrontendActive;
 extern M2C_UNK gFrontendState;
 extern M2C_UNK D_800E97B0;
-extern M2C_UNK D_800E97C0;
-extern s32 D_800E9938;
+extern M2C_UNK gGfxTask;
+extern s32 gViSavedYScale;
 extern M2C_UNK gPiDmaMesgBuf;
 extern M2C_UNK D_800E9A00;
 extern M2C_UNK D_800E9AC8;
@@ -253,9 +253,9 @@ extern M2C_UNK gCollisionCellSize;
 extern void *D_800E9E50;
 extern s32 D_800E9EEC;
 extern s16 D_800E9EF8;
-extern f32 D_800EA07C;
-extern f32 D_800EA080;
-extern f32 D_800EA084;
+extern f32 gLevelStartX;
+extern f32 gLevelStartY;
+extern f32 gLevelStartZ;
 extern s32 D_800EA244;
 extern M2C_UNK D_80100758;
 extern s32 D_803B4FAC;
@@ -290,16 +290,16 @@ void gfx_clear_framebuffer(void) {
     if (D_80000300 == 0) {
         memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
         if (gHiRes != 0) {
-            D_800AFFE0 = D_800DFE48;
-            D_800AFFDC = D_800E9938;
-            D_800AFFF4 = D_800DFE48;
-            D_800AFFF0 = D_800E9938;
+            D_800AFFE0 = gViSavedVStart;
+            D_800AFFDC = gViSavedYScale;
+            D_800AFFF4 = gViSavedVStart;
+            D_800AFFF0 = gViSavedYScale;
             return;
         }
-        D_800AFE00 = D_800DFE48;
-        D_800AFDFC = D_800E9938;
-        D_800AFE14 = D_800DFE48;
-        D_800AFE10 = D_800E9938;
+        D_800AFE00 = gViSavedVStart;
+        D_800AFDFC = gViSavedYScale;
+        D_800AFE14 = gViSavedVStart;
+        D_800AFE10 = gViSavedYScale;
     }
 }
 
@@ -315,15 +315,15 @@ void vi_set_mode(void) {
             osViSetMode(&osViModePalHpn1);
             if (gViModeSaved == 0) {
                 gViModeSaved = 1;
-                D_800DFE48 = D_800AFFE0;
-                D_800E9938 = D_800AFFDC;
+                gViSavedVStart = D_800AFFE0;
+                gViSavedYScale = D_800AFFDC;
             }
         } else {
             osViSetMode(&osViModePalLan1);
             if (gViModeSaved == 0) {
                 gViModeSaved = 1;
-                D_800DFE48 = D_800AFE00;
-                D_800E9938 = D_800AFDFC;
+                gViSavedVStart = D_800AFE00;
+                gViSavedYScale = D_800AFDFC;
             }
             D_800AFE00 = 0x320258;
             D_800AFDFC = 0x36B;
@@ -333,7 +333,7 @@ void vi_set_mode(void) {
         osViSetSpecialFeatures(0x42);
         var_v0 = 1;
 block_21:
-        D_800E0178 = var_v0;
+        gTvMode = var_v0;
         return;
     case 1:
         var_a0 = &osViModeNtscLan1;
@@ -342,7 +342,7 @@ block_21:
         }
         osViSetMode(var_a0);
         osViSetSpecialFeatures(0x42);
-        D_800E0178 = 0;
+        gTvMode = 0;
         return;
     case 2:
         var_a0_2 = &osViModeMpalLan1;
@@ -655,10 +655,10 @@ s32 level_load(s16 arg0) {
     temp_s0 = &gCollisionCellSize - 0x14;
     heap_print_usage("Initialise Terrain        :");
     level_load_all(arg0, temp_s0);
-    M2C_FIELD(D_800AF148, f32 *, 0x30) = (f32) D_800EA07C;
-    M2C_FIELD(D_800AF148, f32 *, 0x34) = (f32) D_800EA080;
+    M2C_FIELD(D_800AF148, f32 *, 0x30) = (f32) gLevelStartX;
+    M2C_FIELD(D_800AF148, f32 *, 0x34) = (f32) gLevelStartY;
     M2C_FIELD(D_800AF148, f32 *, 0x35C) = (f32) M2C_FIELD(D_800AF154, f32 *, 0x2F0);
-    M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) D_800EA084;
+    M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) gLevelStartZ;
     heap_snapshot();
     level_grid_insert_all(temp_s0);
     obj_list_clear(temp_s0);
@@ -710,7 +710,7 @@ block_32:
     heap_save_mark();
     player_model_load();
     backdrop_load(arg0);
-    D_800AF162 = 1;
+    gLevelJustLoaded = 1;
     return 0;
 }
 
@@ -1010,8 +1010,8 @@ void sched_init(void) {
     osCreateMesgQueue(&D_800E9A00, &gStreamDmaMesgBuf, 1);
     osCreateMesgQueue(&D_800E0540, &gPiDmaMesgBuf, 1);
     osCreateMesgQueue(&gSchedClientQueue, &gSchedClientMesgBuf, 0xC8);
-    var_a3 = &D_800E97C0;
-    var_a2 = &D_800AF170;
+    var_a3 = &gGfxTask;
+    var_a2 = &gGfxTaskTemplate;
     do {
         M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
         M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -1019,7 +1019,7 @@ void sched_init(void) {
         M2C_FIELD(var_a3, s32 *, 0xC) = (s32) M2C_FIELD(var_a2, s32 *, 0xC);
         var_a2 += 0x10;
         var_a3 += 0x10;
-    } while (var_a2 != (&D_800AF170 + 0x40));
+    } while (var_a2 != (&gGfxTaskTemplate + 0x40));
     if (gHiRes != 0) {
         switch (D_80000300) {                       /* switch 1; irregular */
         case 0:                                     /* switch 1 */
@@ -1113,15 +1113,15 @@ loop_6:
             if (D_80000300 == 0) {
                 memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
                 if (gHiRes != 0) {
-                    D_800AFFE0 = D_800DFE48;
-                    D_800AFFDC = D_800E9938;
-                    D_800AFFF4 = D_800DFE48;
-                    D_800AFFF0 = D_800E9938;
+                    D_800AFFE0 = gViSavedVStart;
+                    D_800AFFDC = gViSavedYScale;
+                    D_800AFFF4 = gViSavedVStart;
+                    D_800AFFF0 = gViSavedYScale;
                 } else {
-                    D_800AFE00 = D_800DFE48;
-                    D_800AFDFC = D_800E9938;
-                    D_800AFE14 = D_800DFE48;
-                    D_800AFE10 = D_800E9938;
+                    D_800AFE00 = gViSavedVStart;
+                    D_800AFDFC = gViSavedYScale;
+                    D_800AFE14 = gViSavedVStart;
+                    D_800AFE10 = gViSavedYScale;
                 }
             }
         }
@@ -1157,15 +1157,15 @@ loop_6:
             if (D_80000300 == 0) {
                 memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
                 if (gHiRes != 0) {
-                    D_800AFFE0 = D_800DFE48;
-                    D_800AFFDC = D_800E9938;
-                    D_800AFFF4 = D_800DFE48;
-                    D_800AFFF0 = D_800E9938;
+                    D_800AFFE0 = gViSavedVStart;
+                    D_800AFFDC = gViSavedYScale;
+                    D_800AFFF4 = gViSavedVStart;
+                    D_800AFFF0 = gViSavedYScale;
                 } else {
-                    D_800AFE00 = D_800DFE48;
-                    D_800AFDFC = D_800E9938;
-                    D_800AFE14 = D_800DFE48;
-                    D_800AFE10 = D_800E9938;
+                    D_800AFE00 = gViSavedVStart;
+                    D_800AFDFC = gViSavedYScale;
+                    D_800AFE14 = gViSavedVStart;
+                    D_800AFE10 = gViSavedYScale;
                 }
             }
         } else {
@@ -1179,15 +1179,15 @@ loop_6:
                 frame_timer_mark(0xFF0000);
                 game_draw(&D_800D9D20, &D_800E97B0, &gLevelState, D_800AF148, &D_800E9AC8, &gFrontendState - 0x10F0);
                 frame_timer_mark(0xFF00);
-                if (((D_800D9C8D == 0) && (gFrontendActive == 0) && (M2C_FIELD(&gMenuActive, u8 *, 0) == 0) && ((gFreezeFrame == 0) || (D_800D40EC & 0x100))) || (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4)) {
-                    if (D_800AF162 != 0) {
-                        D_800AF162 = 0;
+                if (((gHudHidden == 0) && (gFrontendActive == 0) && (M2C_FIELD(&gMenuActive, u8 *, 0) == 0) && ((gFreezeFrame == 0) || (D_800D40EC & 0x100))) || (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4)) {
+                    if (gLevelJustLoaded != 0) {
+                        gLevelJustLoaded = 0;
                     } else {
                         game_update(D_800AF148, D_800AF154, &D_800D40D8);
                         goto block_54;
                     }
                 } else {
-                    if ((D_800D9C8D != 0) || (gFreezeFrame != 0)) {
+                    if ((gHudHidden != 0) || (gFreezeFrame != 0)) {
                         input_update(&D_800D40D8);
                     }
 block_54:
@@ -1215,15 +1215,15 @@ block_54:
             if (D_80000300 == 0) {
                 memset(D_800D2968, 0, D_800AF142 * (D_800AF144 * 4));
                 if (gHiRes != 0) {
-                    D_800AFFE0 = D_800DFE48;
-                    D_800AFFDC = D_800E9938;
-                    D_800AFFF4 = D_800DFE48;
-                    D_800AFFF0 = D_800E9938;
+                    D_800AFFE0 = gViSavedVStart;
+                    D_800AFFDC = gViSavedYScale;
+                    D_800AFFF4 = gViSavedVStart;
+                    D_800AFFF0 = gViSavedYScale;
                 } else {
-                    D_800AFE00 = D_800DFE48;
-                    D_800AFDFC = D_800E9938;
-                    D_800AFE14 = D_800DFE48;
-                    D_800AFE10 = D_800E9938;
+                    D_800AFE00 = gViSavedVStart;
+                    D_800AFDFC = gViSavedYScale;
+                    D_800AFE14 = gViSavedVStart;
+                    D_800AFE10 = gViSavedYScale;
                 }
             }
         }

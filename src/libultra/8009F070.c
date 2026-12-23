@@ -65,7 +65,7 @@ extern u32 savedImem0; /* saved IMEM word 0 */
 extern u32 savedDmem0; /* saved DMEM word 0 */
 extern u32 savedDmem1; /* saved DMEM word 1 */
 extern u32 savedDmem2; /* saved DMEM word 2 */
-extern u32 D_800D21E4; /* saved DMEM word 3 */
+extern u32 savedDmem3; /* saved DMEM word 3 */
 
 s32 __rmonGetGRegisters(KKHeader *req) {
     register KKObjectRequest *request = (KKObjectRequest *)req;
@@ -325,7 +325,7 @@ s32 __rmonGetVRegs(KKHeader *req) {
     savedDmem0 = __rmonReadWordAt(0x04000000);
     savedDmem1 = __rmonReadWordAt(0x04000004);
     savedDmem2 = __rmonReadWordAt(0x04000008);
-    D_800D21E4 = __rmonReadWordAt(0x0400000C);
+    savedDmem3 = __rmonReadWordAt(0x0400000C);
     for (i = 0; i < 32; i++) {
         /* step "sqv $vi[0], 0($zero)" on the RSP to dump vector register i to DMEM */
         inst = 0xE8000000;
@@ -367,7 +367,7 @@ s32 __rmonSetVRegs(KKHeader *req) {
     savedDmem0 = __rmonReadWordAt(0x04000000);
     savedDmem1 = __rmonReadWordAt(0x04000004);
     savedDmem2 = __rmonReadWordAt(0x04000008);
-    D_800D21E4 = __rmonReadWordAt(0x0400000C);
+    savedDmem3 = __rmonReadWordAt(0x0400000C);
     for (i = 0; i < 32; i++) {
         /* step "lqv $vi[0], 0($zero)" on the RSP to load vector register i from DMEM[0..15] */
         __rmonCopyWords((u32 *)0x04000000, &request->vregs[i], 4);

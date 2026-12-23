@@ -24,8 +24,8 @@ extern u32 gAmDmaBufSize;
 extern s32 gAmDmaPending;
 extern u8 gAmDmaQueue[];
 extern void *gAmDmaPiHandle;
-extern void *D_800D8F78;
-extern u32 D_800E1AA4;
+extern void *gAmDmaAltPiHandle;
+extern u32 gAmDmaFlags;
 extern s32 osRecvMesg(void *, void **, s32);
 extern s32 osEPiStartDma(void *, AmIoMsg *, s32);
 extern AmDmaBuf *gAmDmaBufs;
@@ -130,11 +130,11 @@ void *amDmaRead(u32 addr, s32 len) {
     AmIoMsg *m;
     u32 end;
     if ((addr & 0xFF000000) == 0xFF000000) {
-        handle = D_800D8F78;
+        handle = gAmDmaAltPiHandle;
         addr &= 0xFFFFFF;
         addr += 0x140000;
     } else {
-        if (D_800E1AA4 & 1) {
+        if (gAmDmaFlags & 1) {
             return 0;
         }
         handle = gAmDmaPiHandle;

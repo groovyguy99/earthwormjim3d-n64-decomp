@@ -12,10 +12,10 @@ extern void *D_800AF154;
 extern M2C_UNK D_800BF6F0;
 extern M2C_UNK gWipeMtx;
 extern M2C_UNK gWipeMtxF;
-extern M2C_UNK D_800C4390;
-extern s32 D_800C43C0;
-extern s32 D_800C43C4;
-extern f32 D_800C43C8;
+extern M2C_UNK gWipeMatrix;
+extern s32 gWipePosX;
+extern s32 gWipePosY;
+extern f32 gWipePosZ;
 extern s32 D_800C43D0;
 extern u16 gScreenWipeState;
 extern u16 D_800C43D4;
@@ -96,8 +96,8 @@ void screen_wipe_draw(void **arg0) {
         M2C_FIELD(temp_s2, s32 *, 4) = 0x7FE00000;
         M2C_FIELD(temp_s2, s32 *, 8) = 0xFB000000;
         M2C_FIELD(temp_s2_2, s32 *, 4) = (s32) ((M2C_FIELD(D_800AF154, u8 *, 0x304) << 0x18) | (M2C_FIELD(D_800AF154, u8 *, 0x305) << 0x10) | (M2C_FIELD(D_800AF154, u8 *, 0x306) << 8) | 0xFF);
-        D_800C43C0 = 0;
-        D_800C43C4 = 0;
+        gWipePosX = 0;
+        gWipePosY = 0;
         temp_s2_3 = temp_s2_2 + 8;
         if (gWipeModelId == 0x480F) {
             var_fv0 = 100.0f;
@@ -107,9 +107,9 @@ void screen_wipe_draw(void **arg0) {
                 var_fv0 = 175.0f;
             }
         }
-        var_s1 = &D_800C43C8 - 0x38;
-        D_800C43C8 = -var_fv0;
-        mtxf_mul(var_s1, &D_800C43C8 - 0x78, var_s1);
+        var_s1 = &gWipePosZ - 0x38;
+        gWipePosZ = -var_fv0;
+        mtxf_mul(var_s1, &gWipePosZ - 0x78, var_s1);
         var_a2 = &sp10;
         do {
             M2C_FIELD(var_a2, f32 *, 0) = M2C_FIELD(var_s1, f32 *, 0);
@@ -118,7 +118,7 @@ void screen_wipe_draw(void **arg0) {
             M2C_FIELD(var_a2, s32 *, 0xC) = (s32) M2C_FIELD(var_s1, s32 *, 0xC);
             var_s1 += 0x10;
             var_a2 += 0x10;
-        } while (var_s1 != (&D_800C43C8 + 8));
+        } while (var_s1 != (&gWipePosZ + 8));
         if (D_800C43D0 == 2) {
             var_v0 = D_800C43D6;
         } else {
@@ -238,7 +238,7 @@ block_15:
             }
             goto block_15;
         }
-        var_a3_2 = &D_800C4390;
+        var_a3_2 = &gWipeMatrix;
         var_a2 = &sp10;
         do {
             M2C_FIELD(var_a3_2, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);

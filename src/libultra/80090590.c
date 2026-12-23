@@ -21,10 +21,10 @@ extern s32 __osPiAccessQueueEnabled;
 extern M2C_UNK D_800C3B10;
 extern M2C_UNK piThread;
 extern M2C_UNK ramromThread;
-extern M2C_UNK D_800CCB90;
-extern M2C_UNK D_800CCBA8;
-extern M2C_UNK D_800CCBB0;
-extern M2C_UNK D_800CCBC8;
+extern M2C_UNK osReadHostQueue;
+extern M2C_UNK osReadHostMsg;
+extern M2C_UNK osReadHostDoneQueue;
+extern M2C_UNK osReadHostDoneMsg;
 extern M2C_UNK piEventQueue;
 extern M2C_UNK piEventBuf;
 extern M2C_UNK __osPiAccessQueue;
@@ -70,7 +70,7 @@ void osCreatePiManager(s32 pri, M2C_UNK *cmdQ, M2C_UNK *cmdBuf, s32 cmdMsgCnt) {
     ocp_devmgr.edma = &__osEPiRawStartDma;
     osCreateThread(&piThread, 0, __osDevMgrMain, (s32 *)&ocp_devmgr, piThreadStack + 0x1000, pri);
     osStartThread(&piThread);
-    osCreateThread(&ramromThread, 0, osReadHost, NULL, &D_800CCB90, pri - 1);
+    osCreateThread(&ramromThread, 0, osReadHost, NULL, &osReadHostQueue, pri - 1);
     osStartThread(&ramromThread);
     __osRestoreInt(savedMask);
     if (oldPri != -1) {
@@ -83,18 +83,18 @@ void osReadHost(void) {
     M2C_UNK sp10;
     s32 var_s0;
 
-    osCreateMesgQueue(&D_800CCB90, &D_800CCBA8, 1);
-    osCreateMesgQueue(&D_800CCBB0, &D_800CCBC8, 1);
-    osSetEventMesg(0x12, &D_800CCB90, 0);
-    osSetEventMesg(0x13, &D_800CCBB0, 0);
+    osCreateMesgQueue(&osReadHostQueue, &osReadHostMsg, 1);
+    osCreateMesgQueue(&osReadHostDoneQueue, &osReadHostDoneMsg, 1);
+    osSetEventMesg(0x12, &osReadHostQueue, 0);
+    osSetEventMesg(0x13, &osReadHostDoneQueue, 0);
 loop_1:
-    osRecvMesg(&D_800CCB90, 0, 1);
+    osRecvMesg(&osReadHostQueue, 0, 1);
     var_s0 = 0;
     __osPiGetAccess();
     do {
         var_s0 += __osRdbSend(&sp10, 1, 9);
     } while (var_s0 == 0);
-    osRecvMesg(&D_800CCBB0, 0, 1);
+    osRecvMesg(&osReadHostDoneQueue, 0, 1);
     __osPiRelAccess();
     goto loop_1;
 }

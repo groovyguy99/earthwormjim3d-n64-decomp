@@ -68,7 +68,7 @@ extern s32 D_800A6F10;
 extern M2C_UNK gParticleModelIds;
 extern u16 D_800AEC74;
 extern M2C_UNK D_800AED24;
-extern M2C_UNK D_800AED26;
+extern M2C_UNK gParticleTexIdsB;
 extern s32 gObjNextSlot;
 extern f32 gObjFrameTimer;
 extern M2C_UNK D_800AEED0;
@@ -96,11 +96,11 @@ extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
 extern M2C_UNK D_800D3720;
-extern M2C_UNK D_800D372C;
+extern M2C_UNK gSfxSlotObj;
 extern f32 gObjListBuf;
 extern f32 gObjMaxCoord;
-extern M2C_UNK D_800E7490;
-extern M2C_UNK D_800E7494;
+extern M2C_UNK gWeaponTypeTurnRate;
+extern M2C_UNK gWeaponTypeDamage;
 extern f32 gProjMatrix;
 extern f32 gCameraViewMatrix;
 extern f32 D_800E9BD0;
@@ -309,7 +309,7 @@ loop_18:
     } else {
         temp_s0 = (arg0 >> 0x13) & 0xFFC;
         asset_load_persistent(*(&D_800AED24 + temp_s0), 0);
-        temp_a0_3 = *(&D_800AED26 + temp_s0);
+        temp_a0_3 = *(&gParticleTexIdsB + temp_s0);
         if (temp_a0_3 != 0) {
             asset_load_temp(temp_a0_3);
         }
@@ -999,7 +999,7 @@ block_42:
                                     temp_v0_3 = collision_push_from_enemy(&sp490, 0, 0x3F800000, 0, 0);
                                     if (temp_v0_3 != 0) {
                                         temp_v0_4 = M2C_FIELD(temp_s2, u16 *, 0x5A);
-                                        if (obj_hit_handler(temp_v0_3, (s16) ((s32) *(&D_800E7494 + (temp_v0_4 << 5)) * -1), (s16) temp_v0_4, ((s32) -(((temp_s2 - 0xC84) - M2C_FIELD(arg0, void **, 0xC0)) * 0xC30C30C3) >> 3) & 0xFFFF) & 0xFF) {
+                                        if (obj_hit_handler(temp_v0_3, (s16) ((s32) *(&gWeaponTypeDamage + (temp_v0_4 << 5)) * -1), (s16) temp_v0_4, ((s32) -(((temp_s2 - 0xC84) - M2C_FIELD(arg0, void **, 0xC0)) * 0xC30C30C3) >> 3) & 0xFFFF) & 0xFF) {
                                             var_s5 = 1;
                                         }
                                     }
@@ -1994,9 +1994,9 @@ block_653:
                                         }
                                     }
                                     if (((M2C_FIELD(temp_s2, f32 *, 0x24) * sp38) + (M2C_FIELD(temp_s2, f32 *, 0x28) * sp3C) + (M2C_FIELD(temp_s2, f32 *, 0x2C) * sp40)) < 0.1f) {
-                                        M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) + (sp38 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5)) * D_800AF164));
-                                        M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5)) * D_800AF164));
-                                        M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5)) * D_800AF164));
+                                        M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) + (sp38 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5)) * D_800AF164));
+                                        M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5)) * D_800AF164));
+                                        M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5)) * D_800AF164));
                                         vec3_normalize((s32) (temp_s2 + 0x44));
                                     }
                                 }
@@ -2109,9 +2109,9 @@ block_417:
                                 vec3_normalize((s32) &sp38);
                                 temp_ft3_3 = M2C_FIELD(temp_s2, f32 *, 0x44);
                                 if (((temp_ft3_3 * sp38) + (M2C_FIELD(temp_s2, f32 *, 0x48) * sp3C) + (M2C_FIELD(temp_s2, f32 *, 0x4C) * sp40)) > 0.8f) {
-                                    M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (temp_ft3_3 + (sp38 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
-                                    M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
-                                    M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                    M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (temp_ft3_3 + (sp38 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                    M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                    M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
                                     vec3_normalize((s32) temp_s0_5);
                                 }
                                 M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) * temp_fv0_14);
@@ -2257,9 +2257,9 @@ block_471:
                                         }
                                         vec3_normalize((s32) &sp38);
                                         vec3_normalize((s32) (temp_s2 + 0x44));
-                                        M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) + (sp38 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
-                                        M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
-                                        M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                        M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) + (sp38 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                        M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                        M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
                                     }
                                     vec3_normalize((s32) (temp_s2 + 0x44));
                                     M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) * 3.0f);
@@ -2340,9 +2340,9 @@ block_496:
                                     }
                                     vec3_normalize((s32) &sp38);
                                     if (((M2C_FIELD(temp_s2, f32 *, 0x24) * sp38) + (M2C_FIELD(temp_s2, f32 *, 0x28) * sp3C) + (M2C_FIELD(temp_s2, f32 *, 0x2C) * sp40)) < 0.1f) {
-                                        M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) + (sp38 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
-                                        M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
-                                        M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&D_800E7490 + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                        M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x44) + (sp38 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                        M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x48) + (sp3C * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
+                                        M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) + (sp40 * *(&gWeaponTypeTurnRate + (M2C_FIELD(temp_s2, u16 *, 0x5A) << 5))));
                                         vec3_normalize((s32) (temp_s2 + 0x44));
                                     }
                                 }
@@ -2900,7 +2900,7 @@ block_581:
                                 if (temp_v0_28 == 1) {
                                     sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x153, 0x64, 0x64, &D_800E9BD0, spB4C, temp_s2, (f32 *)4);
                                 } else if (temp_v0_28 >= 2U) {
-                                    *(&D_800D372C + (M2C_FIELD(temp_s2, s8 *, 0xA7) * 0x28)) = temp_s2;
+                                    *(&gSfxSlotObj + (M2C_FIELD(temp_s2, s8 *, 0xA7) * 0x28)) = temp_s2;
                                 }
                                 if ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) >= 0x1FU) {
                                     spAC0 = M2C_FIELD(D_800AF148, f32 *, 0x30) - sp38;
@@ -3336,7 +3336,7 @@ block_58:
                     }
                 } else {
                     spD7 = 1;
-                    if (*(&D_800AED26 + ((temp_v1_2 >> 0x13) & 0xFFC)) != 0) {
+                    if (*(&gParticleTexIdsB + ((temp_v1_2 >> 0x13) & 0xFFC)) != 0) {
                         spDF = 1;
                     } else {
                         spE7 = 1;
@@ -3400,7 +3400,7 @@ block_58:
                         do {
                             temp_s3_2 = M2C_FIELD(arg1, void **, 0xC0) + var_t6;
                             temp_v1_9 = M2C_FIELD(temp_s3_2, u32 *, 0);
-                            if (((temp_v1_9 & 3) == 1) && (((var_s2_2 == 0) && (*(&D_800AED26 + ((temp_v1_9 >> 0x13) & 0xFFC)) == 0)) || ((var_s2_2 == 1) && (*(&D_800AED26 + ((temp_v1_9 >> 0x13) & 0xFFC)) != 0)))) {
+                            if (((temp_v1_9 & 3) == 1) && (((var_s2_2 == 0) && (*(&gParticleTexIdsB + ((temp_v1_9 >> 0x13) & 0xFFC)) == 0)) || ((var_s2_2 == 1) && (*(&gParticleTexIdsB + ((temp_v1_9 >> 0x13) & 0xFFC)) != 0)))) {
                                 temp_v0_2 = (u32) (M2C_FIELD(temp_s3_2, u32 *, 0) * 2) >> 0x16;
                                 sp11C = temp_v0_2;
                                 temp_t4 = ((*(&D_800AED24 + (temp_v0_2 * 4)) & 0x3FF) * 0xC) + &D_800BB340;
@@ -4701,7 +4701,7 @@ void particles_spawn_sprite(s32 arg0, s32 arg1, s32 arg2, void *arg3, void *arg4
     var_a3 = ((temp_a0 & 0x3FF) * 0xC) + &D_800BB340;
     if ((var_a3 == NULL) || (M2C_FIELD(var_a3, s32 *, 4) == 0)) {
         asset_load_persistent(temp_a0, 0, var_a3);
-        temp_a0_2 = *(&D_800AED26 + temp_s1);
+        temp_a0_2 = *(&gParticleTexIdsB + temp_s1);
         if (temp_a0_2 != 0) {
             asset_load_temp(temp_a0_2);
         }

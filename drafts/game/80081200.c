@@ -60,7 +60,7 @@ extern s32 gDebugCodeLastButton;
 extern s32 gFireIdle;
 extern s32 gBPressWindow;
 extern s32 gIdleInputCount;
-extern u8 D_800AF141;
+extern u8 gDebugCodeState;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern u8 gShowFps;
@@ -86,7 +86,7 @@ extern s32 D_800C6808;
 extern f32 D_800D2790;
 extern M2C_UNK D_800D3720;
 extern u8 D_800D3F98;
-extern s32 D_800D3FA0;
+extern s32 gProfTimers;
 extern u32 D_800D3FA4;
 extern s32 D_800D3FA8;
 extern u32 D_800D3FAC;
@@ -107,8 +107,8 @@ extern M2C_UNK D_800E0540;
 extern s32 D_800E8428;
 extern u8 gFrontendActive;
 extern s32 gFrontendState;
-extern f32 D_800E9B98;
-extern f32 D_800E9BB8;
+extern f32 gCameraViewMatrix02;
+extern f32 gCameraViewMatrix22;
 extern f32 gCameraRightX;
 extern f32 gCameraForwardX;
 extern f32 gCameraRightZ;
@@ -126,7 +126,7 @@ void prof_start(u32 arg0, s32 arg1) {
             *(&D_800D3F98 + temp_s0) = 1;
             *(&D_800D3FB0 + temp_s0) = arg1;
             temp_ret = osGetTime(0, 0);
-            *(&D_800D3FA0 + temp_s0) = temp_ret;
+            *(&gProfTimers + temp_s0) = temp_ret;
             *(&D_800D3FA4 + temp_s0) = (u32) (u64) temp_ret;
         }
     }
@@ -183,7 +183,7 @@ void prof_update(u32 arg0) {
         *(&D_800D3F98 + temp_a3) = 0;
         temp_v1_2 = temp_t1 - temp_v1;
         temp_a1 = *(&D_800D3FAC + temp_a3) + temp_v1_2;
-        *(&D_800D3FA8 + temp_a3) = *(&D_800D3FA8 + temp_a3) + ((temp_t0 - *(&D_800D3FA0 + temp_a3)) - (temp_t1 < temp_v1)) + (temp_a1 < temp_v1_2);
+        *(&D_800D3FA8 + temp_a3) = *(&D_800D3FA8 + temp_a3) + ((temp_t0 - *(&gProfTimers + temp_a3)) - (temp_t1 < temp_v1)) + (temp_a1 < temp_v1_2);
         *(&D_800D3FAC + temp_a3) = temp_a1;
     }
 }
@@ -197,7 +197,7 @@ void prof_resume(u32 arg0) {
         if (*(&D_800D3F98 + temp_s0) == 0) {
             *(&D_800D3F98 + temp_s0) = 1;
             temp_ret = osGetTime();
-            *(&D_800D3FA0 + temp_s0) = temp_ret;
+            *(&gProfTimers + temp_s0) = temp_ret;
             *(&D_800D3FA4 + temp_s0) = (u32) (u64) temp_ret;
         }
     }
@@ -245,7 +245,7 @@ void prof_print(u32 arg0) {
         *(&D_800D3F98 + temp_a3) = 0;
         temp_v1_2 = temp_t1 - temp_v1;
         temp_a1 = *(&D_800D3FAC + temp_a3) + temp_v1_2;
-        *(&D_800D3FA8 + temp_a3) = *(&D_800D3FA8 + temp_a3) + ((temp_t0 - *(&D_800D3FA0 + temp_a3)) - (temp_t1 < temp_v1)) + (temp_a1 < temp_v1_2);
+        *(&D_800D3FA8 + temp_a3) = *(&D_800D3FA8 + temp_a3) + ((temp_t0 - *(&gProfTimers + temp_a3)) - (temp_t1 < temp_v1)) + (temp_a1 < temp_v1_2);
         *(&D_800D3FAC + temp_a3) = temp_a1;
     }
     if (D_800D40E8 & 0x200) {
@@ -308,7 +308,7 @@ void prof_print_sync(u32 arg0) {
             *(&D_800D3F98 + temp_a3) = 0;
             temp_v1_2 = temp_t1 - temp_v1;
             temp_a1 = *(&D_800D3FAC + temp_a3) + temp_v1_2;
-            *(&D_800D3FA8 + temp_a3) = *(&D_800D3FA8 + temp_a3) + ((temp_t0 - *(&D_800D3FA0 + temp_a3)) - (temp_t1 < temp_v1)) + (temp_a1 < temp_v1_2);
+            *(&D_800D3FA8 + temp_a3) = *(&D_800D3FA8 + temp_a3) + ((temp_t0 - *(&gProfTimers + temp_a3)) - (temp_t1 < temp_v1)) + (temp_a1 < temp_v1_2);
             *(&D_800D3FAC + temp_a3) = temp_a1;
             goto block_3;
         }
@@ -357,7 +357,7 @@ void prof_begin(s32 arg0) {
 
     temp_ret = osGetTime();
     temp_s0 = arg0 << 5;
-    *(&D_800D3FA0 + temp_s0) = temp_ret;
+    *(&gProfTimers + temp_s0) = temp_ret;
     *(&D_800D3FA4 + temp_s0) = (u32) (u64) temp_ret;
 }
 
@@ -375,7 +375,7 @@ void prof_end(s32 arg0) {
     temp_a3 = *(&D_800D3FA4 + temp_s0);
     temp_v1_2 = temp_v1 - temp_a3;
     temp_a1 = *(&D_800D3FAC + temp_s0) + temp_v1_2;
-    *(&D_800D3FA8 + temp_s0) = *(&D_800D3FA8 + temp_s0) + ((temp_ret - *(&D_800D3FA0 + temp_s0)) - (temp_v1 < temp_a3)) + (temp_a1 < temp_v1_2);
+    *(&D_800D3FA8 + temp_s0) = *(&D_800D3FA8 + temp_s0) + ((temp_ret - *(&gProfTimers + temp_s0)) - (temp_v1 < temp_a3)) + (temp_a1 < temp_v1_2);
     *(&D_800D3FAC + temp_s0) = temp_a1;
 }
 
@@ -413,7 +413,7 @@ void prof_print_all(void) {
             (&D_800D3F98)[var_s3] = 0;
             temp_v1_2 = temp_s7 - temp_v1;
             temp_a1 = M2C_FIELD(var_s2, u32 *, 4) + temp_v1_2;
-            M2C_FIELD(var_s2, s32 *, 0) = M2C_FIELD(var_s2, s32 *, 0) + ((temp_s6 - *(&D_800D3FA0 + var_s3)) - (temp_s7 < temp_v1)) + (temp_a1 < temp_v1_2);
+            M2C_FIELD(var_s2, s32 *, 0) = M2C_FIELD(var_s2, s32 *, 0) + ((temp_s6 - *(&gProfTimers + var_s3)) - (temp_s7 < temp_v1)) + (temp_a1 < temp_v1_2);
             M2C_FIELD(var_s2, u32 *, 4) = temp_a1;
         }
         if (((M2C_FIELD(var_s2, s32 *, 0) != 0) || (*(&D_800D3FAC + var_s3) != 0)) && (D_800D40E8 & 0x200)) {
@@ -755,7 +755,7 @@ block_15:
         D_800D3F98 = 1;
         D_800D3FB0 = "Frame timer";
         temp_ret_3 = osGetTime();
-        D_800D3FA0 = temp_ret_3;
+        gProfTimers = temp_ret_3;
         D_800D3FA4 = (u32) (u64) temp_ret_3;
     }
     if ((gShowFps != 0) && (var_fs0 != -1.0f)) {
@@ -1422,7 +1422,7 @@ void cont_read(void *arg0) {
             M2C_FIELD(arg0, f32 *, 0xC) = -1.0f;
         }
     }
-    if (D_800AF141 == 0) {
+    if (gDebugCodeState == 0) {
         if (gDebugCodeLastButton != 0) {
             temp_v1_4 = M2C_FIELD(arg0, s32 *, 0x10);
             if ((gDebugCodeLastButton != temp_v1_4) && (temp_v1_4 != 0)) {
@@ -1539,8 +1539,8 @@ void input_update(void *arg0) {
     if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0) && (gFrontendActive == 0) && (gMenuActive == 0)) {
         if (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) {
             sp14 = 0.0f;
-            sp10 = -D_800E9B98;
-            sp18 = -D_800E9BB8;
+            sp10 = -gCameraViewMatrix02;
+            sp18 = -gCameraViewMatrix22;
             D_800D2790 = 0.0f;
             player_camera_update(sp10, sp14, sp18, D_800AF148);
             return;

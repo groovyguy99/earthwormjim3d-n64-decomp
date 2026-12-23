@@ -11,12 +11,12 @@ M2C_UNK __rmonHitBreak();                            /* extern */
 M2C_UNK __rmonHitSpBreak();                            /* extern */
 M2C_UNK __rmonHitCpuFault();                            /* extern */
 extern s32 gRmonInitialized;
-extern s32 D_800D21F0;
-extern M2C_UNK D_800D2200;
+extern s32 rmonEventFlags;
+extern M2C_UNK rmonUtilityBuffer;
 extern s8 D_800D2660;
 extern s8 D_800D2661;
 extern s32 D_800D2664;
-extern M2C_UNK *D_800D2668;
+extern M2C_UNK *rmonUtilityPtr;
 extern M2C_UNK D_800EADD8;
 
 void __rmonSendReply(u32 *arg0, u32 arg1, s8 arg2) {
@@ -106,34 +106,34 @@ void __rmonSendData(s32 arg0, s32 arg1) {
 void rmonMain(void) {
     s32 sp10;
 
-    D_800D21F0 = 0;
+    rmonEventFlags = 0;
     D_800D2661 = 0;
     D_800D2660 = 0;
     __rmonInit();
     gRmonInitialized = 1;
     D_800D2664 = 0;
-    D_800D2668 = &D_800D2200;
+    rmonUtilityPtr = &rmonUtilityBuffer;
 loop_1:
     osRecvMesg(&D_800EADD8, &sp10, 1);
-    D_800D21F0 |= sp10;
-    if (D_800D21F0 & 2) {
-        D_800D21F0 &= ~2;
+    rmonEventFlags |= sp10;
+    if (rmonEventFlags & 2) {
+        rmonEventFlags &= ~2;
         __rmonHitBreak();
     }
-    if (D_800D21F0 & 4) {
-        D_800D21F0 &= ~4;
+    if (rmonEventFlags & 4) {
+        rmonEventFlags &= ~4;
         __rmonHitSpBreak();
     }
-    if (D_800D21F0 & 8) {
-        D_800D21F0 &= ~8;
+    if (rmonEventFlags & 8) {
+        rmonEventFlags &= ~8;
         __rmonHitCpuFault();
     }
-    if (D_800D21F0 & 0x10) {
-        D_800D21F0 &= 0xEF;
+    if (rmonEventFlags & 0x10) {
+        rmonEventFlags &= 0xEF;
     }
-    if (!(D_800D21F0 & 0x20)) {
+    if (!(rmonEventFlags & 0x20)) {
         goto loop_1;
     }
-    D_800D21F0 &= 0xDF;
+    rmonEventFlags &= 0xDF;
     goto loop_1;
 }

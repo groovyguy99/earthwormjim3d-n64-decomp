@@ -88,8 +88,8 @@ extern M2C_UNK D_800A85A2;
 extern M2C_UNK gTextJitterTable;
 extern u8 gFontHiResPass;
 extern M2C_UNK gParticleTexIds;
-extern M2C_UNK D_800AED26;
-extern u8 D_800AF141;
+extern M2C_UNK gParticleTexIdsB;
+extern u8 gDebugCodeState;
 extern u8 gHiRes;
 extern f32 *gPlayer;
 extern void *gCurLevel;
@@ -104,8 +104,8 @@ extern M2C_UNK gControllerState;
 extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
 extern s32 gMenuMode;
-extern u8 D_800D9C8D;
-extern M2C_UNK D_800D9C8E;
+extern u8 gHudHidden;
+extern M2C_UNK gHudFadeAlpha;
 extern M2C_UNK gFpsText;
 extern s32 gHeapTops;
 extern s32 gHeapTopHigh;
@@ -114,12 +114,12 @@ extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
 extern u8 gNoController;
 extern M2C_UNK gWeaponTypes;
-extern s16 D_800E7494;
+extern s16 gWeaponTypeDamage;
 extern M2C_UNK gHudState;
 extern s8 gFrontendActive;
 extern s32 gFrontendState;
-extern s16 D_800E9526;
-extern s16 D_800E96EC[][8];
+extern s16 gFrontendTimer;
+extern s16 gHudElementSlots[][8];
 extern u8 gHudElements[][0x10];
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
@@ -127,13 +127,13 @@ extern f32 gCameraNegZ;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern s32 gCameraScripted;
-extern s32 D_800E9FE0;
+extern s32 gLevelFrameCount;
 
 typedef struct {
     s16 dmg;
     u8 p2[0x1E];
 } PssW;
-#define pss_w ((PssW *)&D_800E7494)
+#define pss_w ((PssW *)&gWeaponTypeDamage)
 void enemy_hit_by_beam(u8 **o, s16 w) {
     f32 p[3];
     f32 d[3];
@@ -544,8 +544,8 @@ void obj_set_particle_tex(void *op, u16 id) {
         if (id & 0x80) {
             { u32 m = 0x7FFFC; asm("":"=r"(m):"0"(m)); *o = (m & w) | ((id & 0x7F) << 21); }
         } else if ((w & 3) == 0) {
-            if (((u16 *)&D_800AED26)[id * 2] != 0) {
-                ((void (*)(u16))asset_load_temp)(((u16 *)&D_800AED26)[id * 2]);
+            if (((u16 *)&gParticleTexIdsB)[id * 2] != 0) {
+                ((void (*)(u16))asset_load_temp)(((u16 *)&gParticleTexIdsB)[id * 2]);
             }
             hdr = asset_load_persistent(((u16 *)&gParticleTexIds)[id * 2], 0);
             r = (hdr[8] * 2) / (hdr[9] * 2);
@@ -1396,7 +1396,7 @@ inline u16 hud_get_boss_icon(void) {
 void hud_init(void) {
     memset(&gHudState, 0, 0x1378);
     gFrontendActive = 1;
-    D_800E9526 = 0;
+    gFrontendTimer = 0;
     gFrontendState = 0;
     heap_toggle_lock(1);
 }
@@ -1438,7 +1438,7 @@ void hud_show_element(s32 i, u8 a, u8 b) {
     } else {
         gHudElements[i][0] &= 0xFE;
     }
-    D_800E96EC[i][0] = 0;
+    gHudElementSlots[i][0] = 0;
 }
 
 s32 hud_element_is_visible(s32 i) {
@@ -1924,10 +1924,10 @@ void hud_draw_weapon_icon(void **a0, u16 w, s16 x, s16 y) {
 }
 
 typedef struct { u16 v; } HdaF;
-extern u16 hda_fade[] __asm__("D_800D9C8E");
-#define D_800D9C8E (hda_fade[0])
+extern u16 hda_fade[] __asm__("gHudFadeAlpha");
+#define gHudFadeAlpha (hda_fade[0])
 typedef struct { s16 x; s16 y; u8 fl; u8 pad[11]; } HdaEl;
-extern HdaEl hda_el[] __asm__("D_800E96EC");
+extern HdaEl hda_el[] __asm__("gHudElementSlots");
 #define HEL(i) hda_el[i].x
 #define HFL(i) hda_el[i].fl
 #define HRESET(i)                                                                                                      \
@@ -1966,10 +1966,10 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     GW(g++, 0xFA000000, 0xFF);
     GW(g++, 0xEE000000, 0);
     *gp = g;
-    if (gMenuActive != 0 || D_800D9C8D != 0) {
+    if (gMenuActive != 0 || gHudHidden != 0) {
         GW(g++, 0xF7000000, 0);
         GW(g++, 0xFC327E64, 0xFFFFFBFD);
-        GW(g++, 0xFB000000, (u8)(D_800D9C8E * 0.6));
+        GW(g++, 0xFB000000, (u8)(gHudFadeAlpha * 0.6));
         GW(g++, 0xB9000201, 4);
         GW(g++, 0xEE000000, 0);
         p = (HdaF *)hda_fade;
@@ -2012,7 +2012,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
             HFL(10) |= 6;
         }
     } else {
-        D_800D9C8E = 0;
+        gHudFadeAlpha = 0;
     }
     r = ((u8 *)gPlayer)[0x32A];
     if (r != 1) {
@@ -2021,7 +2021,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
                 text_draw(gp, 0.8f, 1.0f, 0x80A0, 0xBE, "press start");
             }
             if (*(u16 *)(st + 0x10F6) < 300) {
-                if (D_800E0D60 != 0 || D_800AF141 != 3) {
+                if (D_800E0D60 != 0 || gDebugCodeState != 3) {
                     HW(0xB9000201, 4);
                     HW(0xEE000000, 0);
                     t = *(u16 *)(st + 0x10F6);
@@ -2056,7 +2056,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
             HFL(2) |= 1;
             HFL(3) |= 1;
         }
-        if ((dialog_is_open() & 0xFF) && gMenuActive == 0 && D_800D9C8D == 0) {
+        if ((dialog_is_open() & 0xFF) && gMenuActive == 0 && gHudHidden == 0) {
             HEL(5) = 0;
             HEL(8) = 0;
             HFL(5) = (HFL(5) | 2) & 0xFB;
@@ -2086,7 +2086,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     gDebugCollisionCount = 0;
     if (((u8 *)gPlayer)[0x32A] != 1 && !(dialog_is_open() & 0xFF)) {
         t = gNoController;
-        v = ((D_800E9FE0 * 2) & 0x1F) - 0xF;
+        v = ((gLevelFrameCount * 2) & 0x1F) - 0xF;
         if (v < 0) {
             v = -v;
         }

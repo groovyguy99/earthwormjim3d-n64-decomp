@@ -13,10 +13,10 @@ extern void *gCurLevel;
 extern M2C_UNK D_800BF6F0;
 extern M2C_UNK gWipeMtx;
 extern M2C_UNK gWipeMtxF;
-extern M2C_UNK D_800C4390;
-extern s32 D_800C43C0;
-extern s32 D_800C43C4;
-extern f32 D_800C43C8;
+extern M2C_UNK gWipeMatrix;
+extern s32 gWipePosX;
+extern s32 gWipePosY;
+extern f32 gWipePosZ;
 extern s32 gWipeState;
 extern u16 gScreenWipeState;
 extern u16 gWipeLength;
@@ -89,8 +89,8 @@ void screen_wipe_draw(FduG **gp) {
             _g->w0 = 0xFB000000;
             _g->w1 = (gl[0x304] << 24) | (gl[0x305] << 16) | (gl[0x306] << 8) | 0xFF;
         }
-        ((FduZ *)&D_800C43C0)->v = 0;
-        ((FduZ *)&D_800C43C4)->v = 0;
+        ((FduZ *)&gWipePosX)->v = 0;
+        ((FduZ *)&gWipePosY)->v = 0;
         if (((FduH *)&gWipeModelId)->v == 0x480F) {
             f = 100.0f;
         } else {
@@ -100,7 +100,7 @@ void screen_wipe_draw(FduG **gp) {
             }
         }
         {
-            f32 *p = &D_800C43C8;
+            f32 *p = &gWipePosZ;
             *p = -f;
             mtxf_mul(p - 14, p - 30, p - 14);
             m = *(FduM *)(p - 14);
@@ -262,7 +262,7 @@ void screen_wipe_start(u16 a0, s32 on, s32 mode) {
                 }
                 break;
         }
-        *(CasM *)&D_800C4390 = m;
+        *(CasM *)&gWipeMatrix = m;
         gWipeLength = a0;
         gWipeTimer = 0;
     }

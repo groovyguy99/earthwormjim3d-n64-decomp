@@ -17,7 +17,7 @@ extern M2C_UNK gCutsceneKeysYaw;
 extern u16 gCutsceneKeysZ;
 extern u16 gCutsceneKeysX;
 extern u16 gCutsceneKeysY;
-extern u8 D_800A5CA0;
+extern u8 gCutLogoReloadDone;
 extern M2C_UNK gTextTable;
 typedef struct {
     u8 ev[130];
@@ -46,11 +46,11 @@ extern u16 gCutsceneEvent;
 extern f32 gCutscenePlayerX;
 extern f32 gCutscenePlayerY;
 extern f32 gCutscenePlayerZ;
-extern s32 D_800E9680;
-extern s32 D_800E9684;
-extern u8 D_800E96CC;
-extern f32 D_800E96D0;
-extern s8 D_800E96D4;
+extern s32 gCutLogoModelData;
+extern s32 gCutLogoDl;
+extern u8 gCutLogoReload;
+extern f32 gCutLogoAngle;
+extern s8 gCutLogoCentered;
 extern f32 gCameraRightX;
 typedef struct {
     u16 t;
@@ -415,9 +415,9 @@ void cutscene_camera_update(u8 *obj) {
         model_load(0x483E, 0, 0xB);
     }
     if (fr >= 0x108) {
-        if (D_800A5CA0 == 0) {
-            D_800A5CA0 = 1;
-            D_800E96CC = 1;
+        if (gCutLogoReloadDone == 0) {
+            gCutLogoReloadDone = 1;
+            gCutLogoReload = 1;
         }
         CCP(0xC8, s16) = 0x2A;
         CCP(0xCA, s16) = (fr - 0x108) % 10;
@@ -438,7 +438,7 @@ void cutscene_camera_update(u8 *obj) {
         ((void (*)(f32, s32, f32 *))mtxf_rotate_axis)(a * 0.02f, 0, m);
         ((void (*)(void *, f32 *, void *))mtxf_mul)(P, m, P);
     } else {
-        D_800A5CA0 = 0;
+        gCutLogoReloadDone = 0;
     }
     vol = 100;
     if (CCP(0x5B0, u8) != 0) {
@@ -559,9 +559,9 @@ void cutscene_update_player(CupG **gp) {
     }
     s = (f32)total / 908.0f;
     if (s > 320.0f) {
-        D_800E96D0 = s * 0.1f;
+        gCutLogoAngle = s * 0.1f;
     } else {
-        D_800E96D0 = 0.0f;
+        gCutLogoAngle = 0.0f;
     }
     if (s < 36.0f) {
         a = 0;
@@ -571,11 +571,11 @@ void cutscene_update_player(CupG **gp) {
         tmp = (u32)((s - 36.0f) * 255.0f / 20.0f);
         a = tmp;
     }
-    m = &D_800E96CC;
+    m = &gCutLogoReload;
     if (*m != 0) {
-        D_800E96D4 = 1;
-        D_800E9684 = 0;
-        D_800E9680 = 0;
+        gCutLogoCentered = 1;
+        gCutLogoDl = 0;
+        gCutLogoModelData = 0;
     }
     if (s > 320.0f) {
         ((void (*)(CupG **, u8 *, s32, s32, f32, s32))obj_model_setup)(gp, m - 0xCC, 0x2874, 0, 3.33f, 0xFF);

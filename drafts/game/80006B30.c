@@ -12,7 +12,7 @@ extern s32 D_800A67F4;
 extern void *D_800AF148;
 extern u8 *D_800AF154;
 extern M2C_UNK D_800D3720;
-extern u8 D_800E9750;
+extern u8 gHudTimerFlags;
 
 void timer_draw(s32 arg0, s16 arg1, s16 arg2) {
     M2C_UNK sp18;
@@ -147,7 +147,7 @@ void timer_update(void) {
     s32 temp_a1_2;
 
     if (M2C_FIELD(D_800A67F0, u8 *, 0) != 0) {
-        D_800E9750 |= 1;
+        gHudTimerFlags |= 1;
         temp_a1 = M2C_FIELD(D_800A67F0, s32 *, 8);
         if (temp_a1 != -1) {
             if (*(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) != 0) {

@@ -16,19 +16,19 @@ extern s32 mtx_get_elem(void *, s32);
 extern void mtx_set_elem(void *, s32, s32);
 
 extern f32 gProjMatrix;
-extern f32 D_800E9B98;
-extern f32 D_800E9BB0;
-extern f32 D_800E9BB8;
+extern f32 gCameraViewMatrix02;
+extern f32 gCameraViewMatrix20;
+extern f32 gCameraViewMatrix22;
 extern f32 gCameraNegY;
-extern f32 D_800E9BA4;
-extern f32 D_800E9BA8;
+extern f32 gCameraViewMatrix11;
+extern f32 gCameraViewMatrix12;
 extern f32 gCameraNegZ;
 extern f32 gCameraViewMatrix;
-extern f32 D_800E9BA0;
-extern f32 D_800E9B94;
+extern f32 gCameraViewMatrix10;
+extern f32 gCameraViewMatrix01;
 extern f32 gCameraNegX;
-extern f32 D_800E9B64;
-extern f32 D_800E9BB4;
+extern f32 gProjMatrix11;
+extern f32 gCameraViewMatrix21;
 M2C_UNK player_add_lives(void *, M2C_UNK);       /* extern */
 M2C_UNK player_advance_anim_frame(void *);         /* extern */
 M2C_UNK player_set_anim(M2C_UNK, void *); /* extern */
@@ -369,13 +369,13 @@ void view_unproject_point(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
 
     temp_fv1 = arg3 + 1.0f;
     temp_ft3 = (arg1 * temp_fv1) / gProjMatrix;
-    temp_ft2 = (arg2 * temp_fv1) / D_800E9B64;
+    temp_ft2 = (arg2 * temp_fv1) / gProjMatrix11;
     M2C_FIELD(arg0, f32 *, 0) =
-        (f32)(-gCameraNegX + (gCameraViewMatrix * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
+        (f32)(-gCameraNegX + (gCameraViewMatrix * temp_ft3) + (gCameraViewMatrix01 * temp_ft2) + (gCameraViewMatrix02 * arg3));
     M2C_FIELD(arg0, f32 *, 4) =
-        (f32)(-gCameraNegY + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
+        (f32)(-gCameraNegY + (gCameraViewMatrix10 * temp_ft3) + (gCameraViewMatrix11 * temp_ft2) + (gCameraViewMatrix12 * arg3));
     M2C_FIELD(arg0, f32 *, 8) =
-        (f32)(-gCameraNegZ + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
+        (f32)(-gCameraNegZ + (gCameraViewMatrix20 * temp_ft3) + (gCameraViewMatrix21 * temp_ft2) + (gCameraViewMatrix22 * arg3));
 }
 
 f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z) {
@@ -981,13 +981,13 @@ typedef struct GdRL {
 extern u8 gFrontendActive;
 extern s32 D_800E9520_a[] __asm__("gFrontendState");
 extern s32 gCameraScripted;
-extern f32 D_800E95F8;
-extern void *D_800E95A8;
-extern void *D_800E95AC;
-extern u8 D_800E95F4;
-extern u8 D_800E95FC;
+extern f32 gFrontendModelAngle;
+extern void *gFrontendModelData;
+extern void *gFrontendModelDl;
+extern u8 gFrontendModelReload;
+extern u8 gFrontendModelCentered;
 extern u8 *gAnimBuffer;
-extern u8 D_800E9528[];
+extern u8 gFrontendModel[];
 extern u8 gMenuActive;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
@@ -1074,10 +1074,10 @@ typedef struct { void *xp[0x200]; } SP;
         f32 d = gFarDistance;                                                                                            \
         f32 e = d + 1.0f;                                                                                              \
         f32 x = sx e / gProjMatrix;                                                                                     \
-        f32 y = sy e / D_800E9B64;                                                                                     \
-        v[0] = -gCameraNegX + gCameraViewMatrix * x + D_800E9B94 * y + D_800E9B98 * d;                                         \
-        v[1] = -gCameraNegY + D_800E9BA0 * x + D_800E9BA4 * y + D_800E9BA8 * d;                                         \
-        v[2] = -gCameraNegZ + D_800E9BB0 * x + D_800E9BB4 * y + D_800E9BB8 * d;                                         \
+        f32 y = sy e / gProjMatrix11;                                                                                     \
+        v[0] = -gCameraNegX + gCameraViewMatrix * x + gCameraViewMatrix01 * y + gCameraViewMatrix02 * d;                                         \
+        v[1] = -gCameraNegY + gCameraViewMatrix10 * x + gCameraViewMatrix11 * y + gCameraViewMatrix12 * d;                                         \
+        v[2] = -gCameraNegZ + gCameraViewMatrix20 * x + gCameraViewMatrix21 * y + gCameraViewMatrix22 * d;                                         \
         if (v[0] < bb[0][0]) {                                                                                            \
             bb[0][0] = v[0];                                                                                              \
         }                                                                                                              \
@@ -1236,18 +1236,18 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             cutscene_update_player(&g);
         }
         if (PL_W(0xF4) == 4 && gDeathCause < 3) {
-            D_800E95F8 = gDeathCameraFrame * 0.05f;
+            gFrontendModelAngle = gDeathCameraFrame * 0.05f;
             if (gDeathCameraFrame == 0) {
                 u8 *b;
-                D_800E95A8 = 0;
-                D_800E95AC = 0;
-                D_800E95F4 = 1;
-                D_800E95FC = 1;
+                gFrontendModelData = 0;
+                gFrontendModelDl = 0;
+                gFrontendModelReload = 1;
+                gFrontendModelCentered = 1;
                 memset(gAnimBuffer, 0, 60000);
                 b = gAnimBuffer;
-                D_800E95A8 = b;
+                gFrontendModelData = b;
                 b += 0xA00;
-                D_800E95AC = b;
+                gFrontendModelDl = b;
                 b += 0x9780;
                 *(s32 *)((u8 *)asset_table_lookup(0x2897) + 4) = 0;
                 asset_load_persistent(0x2897, b);
@@ -1258,7 +1258,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                     sfx_play(gSfxPlayer, 0xB4, 0x64, 0x64, 0, 3);
                 }
             }
-            obj_model_setup(&g, D_800E9528, 0x2897, 0, 6.66f, 0xFF);
+            obj_model_setup(&g, gFrontendModel, 0x2897, 0, 6.66f, 0xFF);
             GD_W(0xB7000000, 0x21005);
         }
         GD_W(0x01010040, cam + 0x80000048);
@@ -1608,9 +1608,9 @@ typedef struct {
 } GuM;
 extern GuM gu_a __asm__("gCameraRightX");
 extern GuM gu_b __asm__("gCameraMatrix");
-extern f32 gu_cx __asm__("D_800D279C");
-extern f32 gu_cy __asm__("D_800E9A98");
-extern f32 gu_cz __asm__("D_800D4188");
+extern f32 gu_cx __asm__("gPulseOffsetX");
+extern f32 gu_cy __asm__("gPulseOffsetY");
+extern f32 gu_cz __asm__("gPulseOffsetZ");
 extern u8 gIsNtsc;
 typedef struct {
     u8 p0[0x274];
@@ -1621,7 +1621,7 @@ extern u8 gRealCam;
 extern u8 gControllerState[];
 extern u8 gCamera[];
 extern f32 gStickMagnitude;
-extern u8 D_800DFB08;
+extern u8 gTimedJetTouching;
 extern u8 gHudBanner[];
 typedef struct {
     u8 p0[0xD0];
@@ -1754,7 +1754,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     }
     ((void (*)(s32))frame_timer_mark)(0x0200FF00);
     ((void (*)(void))dialog_close_if_done)();
-    D_800DFB08 = 0;
+    gTimedJetTouching = 0;
     for (i = 0; i < ((GuLv *)lv)->ntrig; i++) {
         u8 *t;
         t = (u8 *)(((GuLv *)lv)->tidx[i] * 0xD0);
@@ -1858,9 +1858,9 @@ void guMtxF2L();
 typedef struct {
     f32 m[4][4];
 } VumM;
-extern f32 vum_cx __asm__("D_800D279C");
-extern f32 vum_cy __asm__("D_800E9A98");
-extern f32 vum_cz __asm__("D_800D4188");
+extern f32 vum_cx __asm__("gPulseOffsetX");
+extern f32 vum_cy __asm__("gPulseOffsetY");
+extern f32 vum_cz __asm__("gPulseOffsetZ");
 
 extern VumM vum_a __asm__("gCameraRightX");
 extern VumM vum_b __asm__("gCameraMatrix");

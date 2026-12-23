@@ -42,7 +42,7 @@ extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern s32 gTexLastPixel;
-extern u16 D_800A6B2E;
+extern u16 gTexFillPixel;
 extern void *gPlayer;
 extern s32 gModelTable;
 extern s32 gModelTable1;
@@ -73,9 +73,9 @@ extern M2C_UNK gPlayerAnimSectionOffset __asm__("gPlayerAnimSections+0x4");
 extern M2C_UNK gAnimInfo;
 extern M2C_UNK gPlayerStateAnims;
 extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
-extern u8 D_800BCF89;
-extern u8 D_800BD169;
-extern u8 D_800BD181;
+extern u8 gPlayerAnim17Len;
+extern u8 gPlayerAnim37Len;
+extern u8 gPlayerAnim38Len;
 extern s32 gTextureTable12;
 extern M2C_UNK str_warning_ram_data_has_overrun;
 extern M2C_UNK gPiDmaIoMesg;
@@ -562,7 +562,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
         v[0] = *src++;
         if (!(v[0] & 1)) {
             if (v[0] == 0xF83E) {
-                v[0] = D_800A6B2E;
+                v[0] = gTexFillPixel;
             } else {
                 if ((u8)track) {
                     gTexLastPixel = v[0];
@@ -576,7 +576,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
             v[0] >>= 1;
             v[1] = *src++;
             if (v[1] == 0xF83E) {
-                v[1] = D_800A6B2E;
+                v[1] = gTexFillPixel;
             } else {
                 if ((u8)track) {
                     gTexLastPixel = v[1];
@@ -1392,7 +1392,7 @@ void level_load_assets(u8 sections, s32 level) {
             run = *src++;
             if (!(run & 1)) {
                 if (run == 0xF83E) {
-                    run = D_800A6B2E;
+                    run = gTexFillPixel;
                 } else {
                     gTexLastPixel = run;
                     run |= 1;
@@ -1404,7 +1404,7 @@ void level_load_assets(u8 sections, s32 level) {
                 run >>= 1;
                 px = *src++;
                 if (px == 0xF83E) {
-                    px = D_800A6B2E;
+                    px = gTexFillPixel;
                 } else {
                     gTexLastPixel = px;
                     px |= 1;
@@ -1478,7 +1478,7 @@ void level_load_sections(u16 *arg) {
     u32 hdr;
     LlsE *p;
 
-    total = (D_800BCF89 + D_800BD181 + D_800BD169) * lls_tab[k].n;
+    total = (gPlayerAnim17Len + gPlayerAnim38Len + gPlayerAnim37Len) * lls_tab[k].n;
     *(LlsE **)((u8 *)gPlayer + 0x560) = ((LlsE * (*)(s32)) heap_reserve_aligned)(total * 16);
     for (i = 0, j = 0; i < total; i++) {
         (*(LlsE **)((u8 *)gPlayer + 0x560))[i] = lls_tab[k].src[j];
@@ -1497,15 +1497,15 @@ void level_load_sections(u16 *arg) {
     }
     *(void **)((u8 *)gPlayer + 0x568) = heap_reserve(0x574);
     p = *(LlsE **)((u8 *)gPlayer + 0x560);
-    for (m = 0; m < D_800BCF89; m++) {
+    for (m = 0; m < gPlayerAnim17Len; m++) {
         ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x11, m, p);
         p += lls_tab[k].n;
     }
-    for (m = 0; m < D_800BD181; m++) {
+    for (m = 0; m < gPlayerAnim38Len; m++) {
         ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x26, m, p);
         p += lls_tab[k].n;
     }
-    for (m = 0; m < D_800BD169; m++) {
+    for (m = 0; m < gPlayerAnim37Len; m++) {
         ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x25, m, p);
         p += lls_tab[k].n;
     }

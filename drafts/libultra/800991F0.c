@@ -11,7 +11,7 @@ u32 __osPfsGetStatus(s32, s32);                        /* extern */
 extern s32 __osPfsLastChannel;
 extern u8 __osContLastCmd;
 extern s8 __osPfsPifRam;
-extern s32 D_800E9D8C;
+extern s32 __osPfsPifStatus;
 
 u32 __osContRamRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 sp14;
@@ -48,7 +48,7 @@ block_5:
                 var_s0 += 1;
             } while (var_v1 < arg1);
         }
-        D_800E9D8C = 1;
+        __osPfsPifStatus = 1;
         M2C_FIELD(var_s0, s8 *, 1) = 3;
         M2C_FIELD(var_s0, s8 *, 0) = 0xFF;
         M2C_FIELD(var_s0, s8 *, 2) = 0x21;

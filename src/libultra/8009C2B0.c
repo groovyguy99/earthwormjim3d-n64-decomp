@@ -19,7 +19,7 @@ typedef struct {
     u64 *yield_data_ptr;
     u32 yield_data_size;
 } SpLTask;
-extern SpLTask D_800CDF80;
+extern SpLTask tmp_task;
 extern void bcopy(void *, void *, s32);
 extern u32 osVirtualToPhysical(void *);
 extern void osWritebackDCache(void *, s32);
@@ -34,7 +34,7 @@ extern s32 __osSpDeviceBusy(void);
     }
 
 static __inline__ SpLTask *_VirtualToPhysicalTask(SpLTask *intp) {
-    SpLTask *tp = &D_800CDF80;
+    SpLTask *tp = &tmp_task;
     bcopy(intp, tp, sizeof(SpLTask));
     _osVirtualToPhysical(tp->ucode);
     _osVirtualToPhysical(tp->ucode_data);

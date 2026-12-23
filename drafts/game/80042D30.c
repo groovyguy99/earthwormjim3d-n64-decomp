@@ -71,8 +71,8 @@ extern M2C_UNK D_800A85A2;
 extern M2C_UNK gTextJitterTable;
 extern u8 gFontHiResPass;
 extern M2C_UNK D_800AED24;
-extern M2C_UNK D_800AED26;
-extern u8 D_800AF141;
+extern M2C_UNK gParticleTexIdsB;
+extern u8 gDebugCodeState;
 extern u8 gHiRes;
 extern f32 *D_800AF148;
 extern void *D_800AF154;
@@ -87,8 +87,8 @@ extern M2C_UNK D_800D40D8;
 extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
 extern s32 gMenuMode;
-extern u8 D_800D9C8D;
-extern M2C_UNK D_800D9C8E;
+extern u8 gHudHidden;
+extern M2C_UNK gHudFadeAlpha;
 extern M2C_UNK gFpsText;
 extern s32 D_800DFB00;
 extern s32 D_800DFB04;
@@ -102,9 +102,9 @@ extern s16 D_800E7480;
 extern s16 D_800E7482;
 extern s16 D_800E7484;
 extern f32 D_800E7488;
-extern f32 D_800E748C;
-extern f32 D_800E7490;
-extern s16 D_800E7494;
+extern f32 gWeaponTypeSpeed;
+extern f32 gWeaponTypeTurnRate;
+extern s16 gWeaponTypeDamage;
 extern M2C_UNK D_800E7498;
 extern s16 D_800E74A0;
 extern s16 D_800E74A2;
@@ -261,8 +261,8 @@ extern s16 D_800E7794;
 extern M2C_UNK D_800E8430;
 extern s8 gFrontendActive;
 extern s32 gFrontendState;
-extern s16 D_800E9526;
-extern s16 D_800E96EC;
+extern s16 gFrontendTimer;
+extern s16 gHudElementSlots;
 extern u8 D_800E96F0;
 extern s16 D_800E970C;
 extern u8 D_800E9710;
@@ -284,7 +284,7 @@ extern f32 D_800E9C08;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern s32 gCameraScripted;
-extern s32 D_800E9FE0;
+extern s32 gLevelFrameCount;
 
 void enemy_hit_by_beam(void **arg0, s16 arg1) {
     f32 sp18;
@@ -317,7 +317,7 @@ void enemy_hit_by_beam(void **arg0, s16 arg1) {
     }
     temp_a2 = var_v0 >> 0x10;
     if (temp_a2 >= 0) {
-        obj_hit_handler(arg0, (s16) ((s32) *(&D_800E7494 + (temp_a2 << 5)) * -1), temp_a2, 0);
+        obj_hit_handler(arg0, (s16) ((s32) *(&gWeaponTypeDamage + (temp_a2 << 5)) * -1), temp_a2, 0);
     }
 }
 
@@ -931,7 +931,7 @@ void obj_set_particle_tex(void *arg0, u16 arg1) {
         }
         if (!(temp_s0 & 3)) {
             temp_s1 = temp_s2 * 4;
-            temp_a0 = *(&D_800AED26 + temp_s1);
+            temp_a0 = *(&gParticleTexIdsB + temp_s1);
             if (temp_a0 != 0) {
                 asset_load_temp(temp_a0);
             }
@@ -1109,12 +1109,12 @@ void projectile_table_init(void) {
     D_800E747C = 0xC;
     spC = 0x09E000EC;
     D_800E7480 = 0x3C;
-    D_800E7494 = 0x190;
+    gWeaponTypeDamage = 0x190;
     D_800E7482 = 0x14;
     D_800E7484 = 0;
     D_800E7488 = 10.0f;
-    D_800E748C = 0.1f;
-    D_800E7490 = 0.7f;
+    gWeaponTypeSpeed = 0.1f;
+    gWeaponTypeTurnRate = 0.7f;
     M2C_FIELD(&gWeaponTypes, s32 *, 0x300) = 0;
     temp_v1 = (&gWeaponTypes + 0x300) - 0x20;
     D_800E777C = 0x0BC00100;
@@ -1509,7 +1509,7 @@ s32 projectile_check_hit(void *arg0) {
             }
         } else {
             temp_a2_2 = M2C_FIELD(arg0, u16 *, 0x5A);
-            obj_hit_handler(temp_v0, (s16) ((s32) *(&D_800E7494 + (temp_a2_2 << 5)) * -1), (s32) (s16) temp_a2_2, 0);
+            obj_hit_handler(temp_v0, (s16) ((s32) *(&gWeaponTypeDamage + (temp_a2_2 << 5)) * -1), (s32) (s16) temp_a2_2, 0);
 block_15:
             var_v0_2 = 1 & 0xFF;
         }
@@ -1650,7 +1650,7 @@ block_27:
                     goto block_58;
                 }
                 var_s2 = 1;
-                if (player_add_health(D_800AF148, (s16) ((s32) *(&D_800E7494 + (M2C_FIELD(arg0, u16 *, 0x5A) << 5)) * -1)) & 0xFF) {
+                if (player_add_health(D_800AF148, (s16) ((s32) *(&gWeaponTypeDamage + (M2C_FIELD(arg0, u16 *, 0x5A) << 5)) * -1)) & 0xFF) {
                     temp_v1 = (u32) (M2C_FIELD(arg0, s32 *, 0) & 0x3FC) >> 2;
                     if (temp_v1 == 0x2D) {
                         player_hit_react(D_800AF148);
@@ -2097,7 +2097,7 @@ s32 hud_get_boss_icon(void) {
 void hud_init(void) {
     memset(&D_800E8430, 0, 0x1378);
     gFrontendActive = 1;
-    D_800E9526 = 0;
+    gFrontendTimer = 0;
     gFrontendState = 0;
     heap_toggle_lock(1);
 }
@@ -2154,7 +2154,7 @@ void hud_show_element(s32 arg0, s32 arg1, s32 arg2) {
         var_v0 = *(&D_800E96F0 + var_v1) | 1;
     }
     (&D_800E96F0)[var_v1] = var_v0;
-    *(&D_800E96EC + (arg0 * 0x10)) = 0;
+    *(&gHudElementSlots + (arg0 * 0x10)) = 0;
 }
 
 s32 hud_element_is_visible(s32 arg0) {
@@ -3915,7 +3915,7 @@ u8 hud_draw_all(void **arg0, void *arg1, void *arg2) {
         M2C_FIELD(temp_s1_6, s32 *, 8) = 0xEE000000;
         M2C_FIELD(temp_s1_7, s32 *, 4) = 0;
         *arg0 = temp_s1_8;
-        if ((gMenuActive != 0) || (D_800D9C8D != 0)) {
+        if ((gMenuActive != 0) || (gHudHidden != 0)) {
             temp_s1_9 = temp_s1_8 + 8;
             temp_s1_10 = temp_s1_9 + 8;
             M2C_FIELD(temp_s1_7, s32 *, 8) = 0xF7000000;
@@ -3923,7 +3923,7 @@ u8 hud_draw_all(void **arg0, void *arg1, void *arg2) {
             M2C_FIELD(temp_s1_9, s32 *, 4) = -0x403;
             M2C_FIELD(temp_s1_8, s32 *, 8) = 0xFC327E64;
             M2C_FIELD(temp_s1_9, s32 *, 8) = 0xFB000000;
-            temp_fv1 = (f64) M2C_FIELD(&D_800D9C8E, u16 *, 0) * 0.6;
+            temp_fv1 = (f64) M2C_FIELD(&gHudFadeAlpha, u16 *, 0) * 0.6;
             temp_s1_11 = temp_s1_10 + 8;
             if (!(temp_fv1 >= 2147483648.0)) {
                 var_t0 = (s32) temp_fv1;
@@ -3939,23 +3939,23 @@ u8 hud_draw_all(void **arg0, void *arg1, void *arg2) {
             M2C_FIELD(temp_s1_11, s32 *, 0) = 0xB9000201;
             M2C_FIELD(temp_s1_11, s32 *, 8) = 0xEE000000;
             M2C_FIELD(temp_s1_12, s32 *, 4) = 0;
-            temp_a1 = (u16) M2C_FIELD(&D_800D9C8E, u16 *, 0) >> 1;
+            temp_a1 = (u16) M2C_FIELD(&gHudFadeAlpha, u16 *, 0) >> 1;
             temp_v0_2 = (0x7D - temp_a1) & 0x3FF;
             M2C_FIELD(temp_s1_12, s32 *, 8) = (s32) ((((temp_a1 + 0xC3) & 0x3FF) << 0xE) | ((((temp_a1 + 0x73) & 0x3FF) * 4) | 0xF6000000));
             M2C_FIELD(temp_s1_13, s32 *, 4) = (s32) ((temp_v0_2 << 0xE) | (temp_v0_2 * 4));
             M2C_FIELD(temp_s1_13, s32 *, 8) = 0xFB000000;
-            M2C_FIELD(temp_s1_14, s32 *, 4) = (s32) M2C_FIELD(&D_800D9C8E, u8 *, 1);
+            M2C_FIELD(temp_s1_14, s32 *, 4) = (s32) M2C_FIELD(&gHudFadeAlpha, u8 *, 1);
             M2C_FIELD(temp_s1_14, s32 *, 8) = 0xFC12D225;
             M2C_FIELD(temp_s1_15, s32 *, 4) = 0xFFA7FFFF;
-            if (M2C_FIELD(&D_800D9C8E, u16 *, 0) == 0) {
+            if (M2C_FIELD(&gHudFadeAlpha, u16 *, 0) == 0) {
                 sfx_play(&D_800D3720, 0xC2, 0x7F, 0x64, NULL, 0);
             }
-            if ((u16) M2C_FIELD(&D_800D9C8E, u16 *, 0) < 0xFAU) {
-                M2C_FIELD(&D_800D9C8E, u16 *, 0) = (u16) (M2C_FIELD(&D_800D9C8E, u16 *, 0) + 0x19);
+            if ((u16) M2C_FIELD(&gHudFadeAlpha, u16 *, 0) < 0xFAU) {
+                M2C_FIELD(&gHudFadeAlpha, u16 *, 0) = (u16) (M2C_FIELD(&gHudFadeAlpha, u16 *, 0) + 0x19);
             }
             *arg0 = temp_s1_15 + 8;
-            temp_a1_2 = &D_800D9C8E - 0x12;
-            if (M2C_FIELD(&D_800D9C8E, u8 *, -0x12) != 0) {
+            temp_a1_2 = &gHudFadeAlpha - 0x12;
+            if (M2C_FIELD(&gHudFadeAlpha, u8 *, -0x12) != 0) {
                 menu_draw(arg0, temp_a1_2, &D_800D40D8);
                 if (D_800E03E2 != 0) {
                     return D_800E03E2;
@@ -3970,7 +3970,7 @@ block_14:
             D_800E976C = 0;
             D_800E972C = 0;
             D_800E971C = 0;
-            D_800E96EC = 0;
+            gHudElementSlots = 0;
             D_800E97A0 = (D_800E97A0 | 2) & 0xFB;
             D_800E9710 = (D_800E9710 | 2) & 0xFB;
             D_800E9740 = (D_800E9740 | 2) & 0xFB;
@@ -3984,7 +3984,7 @@ block_14:
             }
             goto block_17;
         }
-        M2C_FIELD(&D_800D9C8E, u16 *, 0) = 0U;
+        M2C_FIELD(&gHudFadeAlpha, u16 *, 0) = 0U;
 block_17:
         temp_s0 = M2C_FIELD(D_800AF148, u8 *, 0x32A);
         var_v0 = 6;
@@ -3995,7 +3995,7 @@ block_17:
                 }
                 var_v0 = (u16) M2C_FIELD(arg1, u16 *, 0x10F6) < 0x12CU;
                 if (var_v0 != 0) {
-                    if ((D_800E0D60 != 0) || (D_800AF141 != 3)) {
+                    if ((D_800E0D60 != 0) || (gDebugCodeState != 3)) {
                         temp_v1 = *arg0;
                         *arg0 = temp_v1 + 8;
                         M2C_FIELD(temp_v1, s32 *, 0) = 0xB9000201;
@@ -4069,7 +4069,7 @@ block_17:
                 D_800E9720 |= 1;
             }
             if (dialog_is_open() & 0xFF) {
-                if ((gMenuActive == 0) && (D_800D9C8D == 0)) {
+                if ((gMenuActive == 0) && (gHudHidden == 0)) {
                     D_800E973C = 0;
                     D_800E976C = 0;
                     D_800E9740 = (D_800E9740 | 2) & 0xFB;
@@ -4097,7 +4097,7 @@ block_17:
         }
         gDebugCollisionCount = 0;
         if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) != 1) && !(dialog_is_open() & 0xFF)) {
-            var_v0_4 = ((D_800E9FE0 * 2) & 0x1F) - 0xF;
+            var_v0_4 = ((gLevelFrameCount * 2) & 0x1F) - 0xF;
             if (var_v0_4 < 0) {
                 var_v0_4 = -var_v0_4;
             }

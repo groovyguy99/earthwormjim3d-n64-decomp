@@ -67,14 +67,14 @@ extern M2C_UNK D_800C0060;
 extern f32 gStickMagnitude;
 extern s16 gLanguage;
 extern M2C_UNK gDialogTextBuf;
-extern M2C_UNK D_800D2F20;
+extern M2C_UNK gDialogTextBufB;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gControllerState;
 extern s32 gButtonsPressed;
 extern M2C_UNK gPiDmaIoMesg;
 extern u8 gMenuActive;
 extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK D_800E9A28;
+extern M2C_UNK gDialogTextBufA;
 extern M2C_UNK gCameraMatrix;
 
 inline void hint_play_sfx(void) {
@@ -596,7 +596,7 @@ void *dialog_load_text(id) u16 id; {
     u32 end;
     u32 t;
 
-    buf = (u8 *)((u32)&D_800E9A28 & ~0xF);
+    buf = (u8 *)((u32)&gDialogTextBufA & ~0xF);
     rom = id * 24 + (u32)&D_6440B0;
     end = rom + 24;
     t = rom;
@@ -611,7 +611,7 @@ void *dialog_load_text(id) u16 id; {
         u32 *p = (u32 *)(buf + off);
         rom = p[gLanguage] + (u32)&D_6440B0;
     }
-    buf = (u8 *)((u32)&D_800D2F20 & ~0xF);
+    buf = (u8 *)((u32)&gDialogTextBufB & ~0xF);
     t = rom;
     rom &= ~0xF;
     off = t - rom;

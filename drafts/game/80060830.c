@@ -21,7 +21,7 @@ s32 levobj_find_ledge(void *arg0, void *arg1, u8 arg2, void *); /* static */
 void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_update_bounds(void *arg0, void *arg1, f32 *arg2, s32); /* static */
 void trigger_fire(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
-extern M2C_UNK D_800A9F15;
+extern M2C_UNK gSfxDefLoop;
 extern void *D_800AF148;
 extern void *D_800AF154;
 extern s32 D_800D27B0;
@@ -362,7 +362,7 @@ block_34:
                                 }
                                 var_a1 = M2C_FIELD((((var_v0_2 >> 0x18) * 0x38) + M2C_FIELD(temp_s1, void **, 0x98)), u16 *, 0x34);
                                 if (var_a1 != 0) {
-                                    if (*(&D_800A9F15 + (var_a1 * 0x18)) != 1) {
+                                    if (*(&gSfxDefLoop + (var_a1 * 0x18)) != 1) {
                                         goto block_56;
                                     }
                                     goto block_55;
@@ -498,7 +498,7 @@ block_52:
                                 }
                                 var_a1 = M2C_FIELD((((var_v0_6 >> 0x18) * 0x38) + M2C_FIELD(temp_s1, void **, 0x98)), u16 *, 0x34);
                                 if (var_a1 != 0) {
-                                    if (*(&D_800A9F15 + (var_a1 * 0x18)) == 1) {
+                                    if (*(&gSfxDefLoop + (var_a1 * 0x18)) == 1) {
 block_55:
                                         sfx_play(&D_800D3720, var_a1, 0x7F, 0x64, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
                                         var_v0_4 = 1 & 0xFF;
@@ -586,7 +586,7 @@ block_56:
                             temp_a2_5 = (M2C_FIELD(temp_s1, u8 *, 0xCF) * 0x38) + M2C_FIELD(temp_s1, void **, 0x98);
                             temp_a1_8 = M2C_FIELD(temp_a2_5, u16 *, 0x34);
                             if (temp_a1_8 != 0) {
-                                if (*(&D_800A9F15 + (temp_a1_8 * 0x18)) == 1) {
+                                if (*(&gSfxDefLoop + (temp_a1_8 * 0x18)) == 1) {
                                     sfx_play(&D_800D3720, temp_a1_8, 0x7F, 0x64, *(var_s4 + M2C_FIELD(arg0, s32 *, 0x170)), 3);
                                 } else {
                                     sp40 = M2C_FIELD(temp_a2_5, f32 *, 0);

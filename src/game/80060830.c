@@ -22,7 +22,7 @@ s32 levobj_find_ledge();
 void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_update_bounds();
 void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
-extern M2C_UNK D_800A9F15;
+extern M2C_UNK gSfxDefLoop;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern s32 D_800D27B0;
@@ -88,7 +88,7 @@ typedef struct {
 #define OB (lv->list[i])
 #define LuF(b, off) (*(f32 *)((u8 *)(b) + (off)))
 #define FIRE(id, on) trigger_fire(LV->trg, id, on, LV)
-#define SFXT(id) (((u8 *)&D_800A9F15)[(id) * 0x18])
+#define SFXT(id) (((u8 *)&gSfxDefLoop)[(id) * 0x18])
 #define LU_DIV8(x)                                                                                                     \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \

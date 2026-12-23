@@ -15,7 +15,7 @@ extern s32 D_800D21D4;
 extern s32 D_800D21D8;
 extern s32 D_800D21DC;
 extern s32 D_800D21E0;
-extern s32 D_800D21E4;
+extern s32 savedDmem3;
 
 s32 __rmonGetGRegisters(void *arg0) {
     M2C_UNK sp10;
@@ -329,7 +329,7 @@ s32 __rmonGetVRegs(void *arg0) {
         D_800D21DC = __rmonReadWordAt(0x04000004);
         D_800D21E0 = __rmonReadWordAt(0x04000008);
         var_s0_2 = 0;
-        D_800D21E4 = __rmonReadWordAt(0x0400000C);
+        savedDmem3 = __rmonReadWordAt(0x0400000C);
         do {
             __rmonWriteWordTo(0x04001000, ((((var_s0_2 & 0x1F) << 0x10) | 0xE8000000) & 0xFFFF07FF) | 0x2000);
             __rmonWriteWordTo(0x04080000, 0);
@@ -366,7 +366,7 @@ s32 __rmonSetVRegs(void *arg0) {
         D_800D21E0 = __rmonReadWordAt(0x04000008);
         var_s0 = 0;
         var_s1 = 0x10;
-        D_800D21E4 = __rmonReadWordAt(0x0400000C);
+        savedDmem3 = __rmonReadWordAt(0x0400000C);
         do {
             __rmonCopyWords((M2C_UNK *)0x04000000, arg0 + var_s1, 4);
             __rmonWriteWordTo(0x04001000, ((((var_s0 & 0x1F) << 0x10) | 0xC8000000) & 0xFFFF07FF) | 0x2000);

@@ -69,7 +69,7 @@ extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
 extern M2C_UNK gParticleModelIds;
 extern M2C_UNK gParticleTexIds;
-extern M2C_UNK D_800AED26;
+extern M2C_UNK gParticleTexIdsB;
 extern s32 gObjNextSlot;
 extern f32 gObjFrameTimer;
 extern M2C_UNK D_800AEED0;
@@ -90,10 +90,10 @@ extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
 extern M2C_UNK gSfxPlayer;
-extern M2C_UNK D_800D372C;
+extern M2C_UNK gSfxSlotObj;
 extern f32 gObjListBuf;
 extern f32 gObjMaxCoord;
-extern M2C_UNK D_800E7490;
+extern M2C_UNK gWeaponTypeTurnRate;
 extern f32 gProjMatrix;
 extern f32 gCameraViewMatrix;
 extern f32 gCameraMatrix;
@@ -282,9 +282,9 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   {
     k = (type >> 19) & 0xFFC;
     ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&gParticleTexIds)) + k)), 0);
-    if ((*((u16 *) (((u8 *) (&D_800AED26)) + k))) != 0)
+    if ((*((u16 *) (((u8 *) (&gParticleTexIdsB)) + k))) != 0)
     {
-      asset_load_temp(*((u16 *) (((u8 *) (&D_800AED26)) + k)));
+      asset_load_temp(*((u16 *) (((u8 *) (&gParticleTexIdsB)) + k)));
     }
     hdr = (u8 *) ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&gParticleTexIds)) + k)), 0);
     n = (hdr[8] * 2) / (hdr[9] * 2);
@@ -481,7 +481,7 @@ typedef struct { f32 f[5]; } OuT5;
 typedef struct { s32 cnt; u8 p[0x14]; } OuCt;
 typedef struct { u8 p[0x104]; OuCt ct[8]; } OuPl;
 typedef struct { f32 turn; u16 dmg; u8 p[26]; } OuTn;
-extern OuTn ouTn[] asm("D_800E7490");
+extern OuTn ouTn[] asm("gWeaponTypeTurnRate");
 #define OUTURN(o) ouTn[(o)->x5A].turn
 #define OUDOT(a, b) ((a).x * (b).x + (a).y * (b).y + (a).z * (b).z)
 #define OUHOMED(o) ((o)->owner != -1 && ((o)->owner < 0 || !((o)->owner & 0x1000)))
@@ -700,7 +700,7 @@ void obj_update_all(OuL *lv) {
                 if ((big != 0) | (OSPR == 0x5F)) {
                     s32 h = F_RESOLVE(&s490, 0, 1.0f);
                     if (h != 0) {
-                        if (F_OHIT(h, -((s16 *)&D_800E7490)[o->x5A * 16 + 2], o->x5A, OIDX)) {
+                        if (F_OHIT(h, -((s16 *)&gWeaponTypeTurnRate)[o->x5A * 16 + 2], o->x5A, OIDX)) {
                             kill = 1;
                         }
                     }
@@ -2134,7 +2134,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 if (o->x54 == 1) {
                     F_SFX3(0x153, 0x64, 0x64, &gCameraMatrix, &v1, o, 4);
                 } else if (o->x54 >= 2) {
-                    *(OuO **)((u8 *)&D_800D372C + o->xA7 * 0x28) = o;
+                    *(OuO **)((u8 *)&gSfxSlotObj + o->xA7 * 0x28) = o;
                 }
                 if (o->x54 >= 0x1F) {
                     sAC0.x = PF(0x30) - v1.x;
@@ -2218,7 +2218,7 @@ typedef struct {
 typedef struct { s16 vscale[4]; s16 vtrans[4]; } OdaVp;
 extern u16 OdaMdl[] asm("gParticleModelIds");
 extern u16 OdaTex[] asm("gParticleTexIds");
-extern u16 OdaTex2[] asm("D_800AED26");
+extern u16 OdaTex2[] asm("gParticleTexIdsB");
 extern u8 OdaTI[] asm("gTextureAtlas");
 extern OdaVp OdaVp0 asm("gViewportLowRes");
 extern OdaVp OdaVp1 asm("gViewportHiRes");

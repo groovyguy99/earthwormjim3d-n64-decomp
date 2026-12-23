@@ -20,10 +20,10 @@ extern s32 D_800CB3F4;
 extern s32 D_800CB3F8;
 extern M2C_UNK D_800CB3FC;
 extern s32 D_800CB414;
-extern s32 D_800D8F78;
+extern s32 gAmDmaAltPiHandle;
 extern u32 D_800D9C50;
 extern s32 D_800D9C54;
-extern s32 D_800E1AA4;
+extern s32 gAmDmaFlags;
 
 void (*(*amDmaInit(s32 arg0, s32 arg1))())(u32, s32) {
     M2C_UNK *temp_v0;
@@ -154,12 +154,12 @@ M2C_UNK *amDmaRead(u32 arg0, s32 arg1) {
 
     var_a0 = arg0;
     if ((var_a0 & 0xFF000000) == 0xFF000000) {
-        var_t1 = D_800D8F78;
+        var_t1 = gAmDmaAltPiHandle;
         var_a0 = (var_a0 & 0xFFFFFF) + 0x140000;
         goto block_4;
     }
     var_v0 = NULL;
-    if (!(D_800E1AA4 & 1)) {
+    if (!(gAmDmaFlags & 1)) {
         var_t1 = D_800CB414;
 block_4:
         var_a2 = D_800CB3E0;

@@ -56,9 +56,9 @@ typedef struct {
     u8 pad[0x20];
 } SfxVoiceGL;
 extern SfxVoiceGL gSfxSlots[];
-extern M2C_UNK D_800D372C;
-extern M2C_UNK D_800D3738;
-extern s32 D_800D373C;
+extern M2C_UNK gSfxSlotObj;
+extern M2C_UNK gSfxSlotHandle;
+extern s32 gSfxSlotId;
 extern M2C_UNK D_800D3744;
 extern M2C_UNK D_800D374C;
 extern f32 gCameraMatrix;
@@ -102,7 +102,7 @@ s32 sfx_count_active(void) {
 
 typedef struct { s32 v; u8 p[0x24]; } SvaW;
 typedef struct { u8 v; u8 p[0x27]; } SvaB;
-extern SvaW sva_id[] __asm__("D_800D373C");
+extern SvaW sva_id[] __asm__("gSfxSlotId");
 extern SvaB sva_active[] __asm__("D_800D3744");
 extern SvaW sva_start[] __asm__("D_800D374C");
 s32 sfx_voice_alloc(u8 *base, u8 filter, s32 id) {
@@ -535,8 +535,8 @@ s32 sfx_get_obj_handle(s32 arg0, s32 arg1) {
     s32 n = 0;
     s32 off = 0;
     do {
-        if (*(s32 *)((u8 *)&D_800D372C + off) == arg0 && *(s32 *)((u8 *)&D_800D373C + off) == arg1) {
-            return *(s32 *)((u8 *)&D_800D3738 + off);
+        if (*(s32 *)((u8 *)&gSfxSlotObj + off) == arg0 && *(s32 *)((u8 *)&gSfxSlotId + off) == arg1) {
+            return *(s32 *)((u8 *)&gSfxSlotHandle + off);
         }
         n++;
         off += 0x28;

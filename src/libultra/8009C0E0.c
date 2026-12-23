@@ -7,8 +7,8 @@ void osSetEventMesg(s32, OSMesgQueue *, OSMesg);
 s32 __rmonExecute(void *);
 extern OSMesgQueue rmonReadDoneQueue; /* rmon IO queue */
 extern OSMesg rmonReadDoneBuf;
-extern u8 *D_800D2798;   /* __osRdb_DbgRead_Buf */
-extern u8 D_800E0560[];  /* rmon debug command buffer */
+extern u8 *rdbDbgReadBuf;   /* __osRdb_DbgRead_Buf */
+extern u8 rmonCmdBuf[];  /* rmon debug command buffer */
 
 extern s32 __osRdbSend(u8 *, u32, s32);
 
@@ -43,11 +43,11 @@ void __rmonIOhandler(void *arg) {
 
     osCreateMesgQueue(&rmonReadDoneQueue, &rmonReadDoneBuf, 1);
     osSetEventMesg(20, &rmonReadDoneQueue, (OSMesg)0); /* RDB debug read done */
-    D_800D2798 = D_800E0560;
+    rdbDbgReadBuf = rmonCmdBuf;
     for (;;) {
         osRecvMesg(&rmonReadDoneQueue, NULL, 1);
-        __rmonExecute(D_800E0560);
-        D_800D2798 = D_800E0560;
+        __rmonExecute(rmonCmdBuf);
+        rdbDbgReadBuf = rmonCmdBuf;
         countdown = 0;
         while (countdown <= 0) {
             countdown += __osRdbSend(messageBuf, 1, 11);

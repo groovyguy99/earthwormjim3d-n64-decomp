@@ -32,7 +32,7 @@ extern s32 gTimerMode;
 extern void *gPlayer;
 extern u8 *gCurLevel;
 extern M2C_UNK gSfxPlayer;
-extern u8 D_800E9750;
+extern u8 gHudTimerFlags;
 
 #define TD ((void (*)(s32, f32, f32, s16, s32, char *))text_draw)
 void timer_draw(a, x, y) s32 a;
@@ -140,7 +140,7 @@ void timer_update(void) {
         return;
     }
     {
-        u8 *f = &D_800E9750;
+        u8 *f = &gHudTimerFlags;
         *f |= 1;
     }
     id = t->x8;

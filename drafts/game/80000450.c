@@ -20,7 +20,7 @@ extern M2C_UNK D_800A55B0;
 extern M2C_UNK D_800A55B4;
 extern M2C_UNK D_800A55B6;
 extern M2C_UNK D_800A55B8;
-extern u8 D_800A5CA0;
+extern u8 gCutLogoReloadDone;
 extern M2C_UNK D_800A5CC4;
 extern M2C_UNK D_800A5FE0;
 extern M2C_UNK D_800A9414;
@@ -38,11 +38,11 @@ extern u16 D_800D9C74;
 extern f32 D_800E0188;
 extern f32 D_800E018C;
 extern f32 D_800E0190;
-extern s32 D_800E9680;
-extern s32 D_800E9684;
-extern u8 D_800E96CC;
-extern f32 D_800E96D0;
-extern s8 D_800E96D4;
+extern s32 gCutLogoModelData;
+extern s32 gCutLogoDl;
+extern u8 gCutLogoReload;
+extern f32 gCutLogoAngle;
+extern s8 gCutLogoCentered;
 extern f32 gCameraRightX;
 extern f32 gCameraUpX;
 extern f32 gCameraForwardX;
@@ -224,9 +224,9 @@ void cutscene_camera_update(void *arg0) {
         model_load(0x483E, 0, 0xB);
     }
     if (temp_fv0 >= 0x108) {
-        if (D_800A5CA0 == 0) {
-            D_800A5CA0 = 1;
-            D_800E96CC = 1;
+        if (gCutLogoReloadDone == 0) {
+            gCutLogoReloadDone = 1;
+            gCutLogoReload = 1;
         }
         M2C_FIELD(D_800AF148, s16 *, 0xC8) = 0x2A;
         temp_a0 = (temp_fv0 - 0x108) % 10;
@@ -248,7 +248,7 @@ void cutscene_camera_update(void *arg0) {
         mtxf_rotate_axis(temp_ft2 * 0.02f, temp_a0, NULL, &sp18);
         mtxf_mul(temp_s2, &sp18, temp_s2);
     } else {
-        D_800A5CA0 = 0;
+        gCutLogoReloadDone = 0;
     }
     var_s0 = 0x64;
     if (M2C_FIELD(D_800AF148, u8 *, 0x5B0) != 0) {
@@ -430,9 +430,9 @@ void cutscene_update_player(void **arg0) {
     }
     temp_fs0 = (f32) var_fv1 / 908.0f;
     if (temp_fs0 > 320.0f) {
-        D_800E96D0 = temp_fs0 * 0.1f;
+        gCutLogoAngle = temp_fs0 * 0.1f;
     } else {
-        D_800E96D0 = 0.0f;
+        gCutLogoAngle = 0.0f;
     }
     var_s1 = 0;
     if (!(temp_fs0 < 36.0f)) {
@@ -446,18 +446,18 @@ void cutscene_update_player(void **arg0) {
             }
         }
     }
-    if (D_800E96CC != 0) {
-        D_800E96D4 = 1;
-        D_800E9684 = 0;
-        D_800E9680 = 0;
+    if (gCutLogoReload != 0) {
+        gCutLogoCentered = 1;
+        gCutLogoDl = 0;
+        gCutLogoModelData = 0;
     }
     if (temp_fs0 > 320.0f) {
-        var_a1 = &D_800E96CC - 0xCC;
+        var_a1 = &gCutLogoReload - 0xCC;
         var_a2 = 0x2874;
         var_fv0 = 3.33f;
         var_v0_2 = 0xFF;
     } else {
-        var_a1 = &D_800E96CC - 0xCC;
+        var_a1 = &gCutLogoReload - 0xCC;
         var_a2 = 0x2873;
         var_fv0 = 2.0f;
         var_v0_2 = var_s1 & 0xFF;

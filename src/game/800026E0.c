@@ -70,7 +70,7 @@ typedef struct {
     u16 ids[0x30];
 } SfxSet;
 extern SfxSet gCharSfxSets[] __asm__("gCharAnimTable+0x54");
-extern M2C_UNK D_800E748C;
+extern M2C_UNK gWeaponTypeSpeed;
 
 s32 ai_player_is_vulnerable(void) {
     s32 var_v0;
@@ -724,7 +724,7 @@ u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
             d[1] = ((*((f32 *)(pl + 0x34))) + yoff) - v[1];
             d[2] = (*((f32 *)(pl + 0x38))) - v[2];
             dist = __builtin_fsqrt(((d[0] * d[0]) + (d[1] * d[1])) + (d[2] * d[2]));
-            t = dist / (*((f32 *)(((u8 *)(&D_800E748C)) + (type * 0x20))));
+            t = dist / (*((f32 *)(((u8 *)(&gWeaponTypeSpeed)) + (type * 0x20))));
             pl = (u8 *)gPlayer;
             d[0] += (*((f32 *)(pl + 0x2D4))) * t;
             d[1] += (*((f32 *)(pl + 0x2D8))) * t;

@@ -38,7 +38,7 @@ extern M2C_UNK gColorTable;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
 extern s32 gTexLastPixel;
-extern u16 D_800A6B2E;
+extern u16 gTexFillPixel;
 extern void *D_800AF148;
 extern s32 gModelTable;
 extern s32 gModelTable1;
@@ -90,9 +90,9 @@ extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE00;
 extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
-extern u8 D_800BCF89;
-extern u8 D_800BD169;
-extern u8 D_800BD181;
+extern u8 gPlayerAnim17Len;
+extern u8 gPlayerAnim37Len;
+extern u8 gPlayerAnim38Len;
 extern s32 gTextureTable12;
 extern M2C_UNK D_800BD214;
 extern u8 D_800BD218;
@@ -730,7 +730,7 @@ block_4:
                 if (!(temp_v1 & 1)) {
                     temp_v0_2 = temp_v1 & 0xFFFF;
                     if (temp_v0_2 == 0xF83E) {
-                        sp10 = D_800A6B2E;
+                        sp10 = gTexFillPixel;
                     } else {
                         if (temp_s3 != 0) {
                             gTexLastPixel = temp_v0_2;
@@ -748,7 +748,7 @@ block_4:
                     temp_v1_2 = temp_v0_3 & 0xFFFF;
                     sp12 = temp_v0_3;
                     if (temp_v1_2 == 0xF83E) {
-                        sp12 = D_800A6B2E;
+                        sp12 = gTexFillPixel;
                     } else {
                         if (temp_s3 != 0) {
                             gTexLastPixel = temp_v1_2;
@@ -2937,7 +2937,7 @@ block_5:
                         if (!(temp_v1 & 1)) {
                             temp_a0 = temp_v1 & 0xFFFF;
                             if (temp_a0 == 0xF83E) {
-                                sp28 = D_800A6B2E;
+                                sp28 = gTexFillPixel;
                             } else {
                                 gTexLastPixel = temp_a0;
                                 sp28 = temp_v1 | 1;
@@ -2953,7 +2953,7 @@ block_5:
                             temp_v1_2 = temp_v0_2 & 0xFFFF;
                             sp2A = temp_v0_2;
                             if (temp_v1_2 == 0xF83E) {
-                                sp2A = D_800A6B2E;
+                                sp2A = gTexFillPixel;
                             } else {
                                 gTexLastPixel = temp_v1_2;
                                 sp2A = temp_v0_2 | 1;
@@ -3056,10 +3056,10 @@ void level_load_sections(u16 *arg0) {
 
     temp_s2 = D_800BCF88;
     temp_s1 = temp_s2 * 0x1C;
-    temp_lo = (D_800BCF89 + D_800BD181 + D_800BD169) * *(&D_800BCD4C + temp_s1);
+    temp_lo = (gPlayerAnim17Len + gPlayerAnim38Len + gPlayerAnim37Len) * *(&D_800BCD4C + temp_s1);
     var_t0 = 0;
     var_t1 = 0;
-    M2C_FIELD(D_800AF148, u16 **, 0x560) = heap_reserve_aligned(temp_lo * 0x10, (u16) D_800BD169);
+    M2C_FIELD(D_800AF148, u16 **, 0x560) = heap_reserve_aligned(temp_lo * 0x10, (u16) gPlayerAnim37Len);
     if (temp_lo != 0) {
         do {
             temp_v1 = (var_t1 * 0x10) + M2C_FIELD(D_800AF148, u16 **, 0x560);
@@ -3085,28 +3085,28 @@ void level_load_sections(u16 *arg0) {
     M2C_FIELD(D_800AF148, M2C_UNK **, 0x568) = heap_reserve(0x574);
     var_s1 = M2C_FIELD(D_800AF148, u16 **, 0x560);
     var_s0 = 0;
-    if (D_800BCF89 != 0) {
+    if (gPlayerAnim17Len != 0) {
         do {
             anim_stream_dma_load(0x11, var_s0, var_s1);
             var_s0 += 1;
             var_s1 += *(&D_800BCD4C + (temp_s2 * 0x1C)) * 0x10;
-        } while (var_s0 < (u8) D_800BCF89);
+        } while (var_s0 < (u8) gPlayerAnim17Len);
     }
     var_s0_2 = 0;
-    if (D_800BD181 != 0) {
+    if (gPlayerAnim38Len != 0) {
         do {
             anim_stream_dma_load(0x26, var_s0_2, var_s1);
             var_s0_2 += 1;
             var_s1 += *(&D_800BCD4C + (temp_s2 * 0x1C)) * 0x10;
-        } while (var_s0_2 < (u8) D_800BD181);
+        } while (var_s0_2 < (u8) gPlayerAnim38Len);
     }
     var_s0_3 = 0;
-    if (D_800BD169 != 0) {
+    if (gPlayerAnim37Len != 0) {
         do {
             anim_stream_dma_load(0x25, var_s0_3, var_s1);
             var_s0_3 += 1;
             var_s1 += *(&D_800BCD4C + (temp_s2 * 0x1C)) * 0x10;
-        } while (var_s0_3 < (u8) D_800BD169);
+        } while (var_s0_3 < (u8) gPlayerAnim37Len);
     }
 }
 

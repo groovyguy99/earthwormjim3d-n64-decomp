@@ -171,7 +171,7 @@ extern M2C_UNK *D_800A6DE0;
 extern M2C_UNK *D_800A6DE4;
 extern u8 D_800A6E20;
 extern u8 D_800A6E21;
-extern u16 D_800A6E22;
+extern u16 gEnemy11HintStep;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern u8 gHiRes;
@@ -190,8 +190,8 @@ extern M2C_UNK D_800BCDF8;
 extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE04;
 extern u8 D_800BCF88;
-extern u8 D_800BCF89;
-extern u8 D_800BD181;
+extern u8 gPlayerAnim17Len;
+extern u8 gPlayerAnim38Len;
 extern M2C_UNK D_800BD314;
 extern M2C_UNK D_800C10E8;
 extern M2C_UNK D_800C10F4;
@@ -203,14 +203,14 @@ extern M2C_UNK gPlayerVtxBuffer;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D6208;
 extern u8 gMenuActive;
-extern u8 D_800D9C8D;
+extern u8 gHudHidden;
 extern f32 D_800E03D4;
 extern f32 D_800E03DC;
 extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
-extern void *D_800E0420;
+extern void *gBackdropCurrent;
 extern s32 gDeathCause;
 extern M2C_UNK D_800E0540;
 extern s16 gHudMessageId;
@@ -631,9 +631,9 @@ void anim_stream_advance(void **arg0) {
     temp_a0 = (*(&D_800BCDF0 + (temp_a1 * 0x18)) * 0x1C) + &D_800BCD40;
     if (temp_a1 != 0x11) {
         temp_v1 = M2C_FIELD(temp_a0, u16 *, 0xC);
-        var_t0 += temp_v1 * D_800BCF89 * 0x10;
+        var_t0 += temp_v1 * gPlayerAnim17Len * 0x10;
         if (temp_a1 != 0x26) {
-            var_t0 += temp_v1 * D_800BD181 * 0x10;
+            var_t0 += temp_v1 * gPlayerAnim38Len * 0x10;
         }
     }
     temp_a3 = *arg0;
@@ -1129,7 +1129,7 @@ block_62:
 }
 
 void backdrop_clear(void) {
-    D_800E0420 = NULL;
+    gBackdropCurrent = NULL;
 }
 
 s32 backdrop_load(s32 arg0, void *arg2) {
@@ -1144,7 +1144,7 @@ s32 backdrop_load(s32 arg0, void *arg2) {
 
     var_a2 = arg2;
     temp_a1 = *(&gBackdropTable + (arg0 * 4));
-    D_800E0420 = temp_a1;
+    gBackdropCurrent = temp_a1;
     var_s0 = 0;
     if (temp_a1 == NULL) {
         return 0;
@@ -1152,7 +1152,7 @@ s32 backdrop_load(s32 arg0, void *arg2) {
     M2C_FIELD(temp_a1, s16 *, 0x22) = (s16) ((((u8) M2C_FIELD(D_800AF154, u8 *, 0x306) >> 2) & 0x3E) | (((M2C_FIELD(D_800AF154, u8 *, 0x304) << 8) & 0xF800) | ((M2C_FIELD(D_800AF154, u8 *, 0x305) * 8) & 0x7C0)) | 1);
     if ((s32) M2C_FIELD(temp_a1, u16 *, 0) > 0) {
 loop_3:
-        var_v1 = asset_load_persistent(M2C_FIELD(((var_s0 * 2) + D_800E0420), u16 *, 2), 0, var_a2);
+        var_v1 = asset_load_persistent(M2C_FIELD(((var_s0 * 2) + gBackdropCurrent), u16 *, 2), 0, var_a2);
         if (var_v1 != NULL) {
             sp18 = 0;
             sp10 = 0;
@@ -1161,7 +1161,7 @@ loop_3:
         } else {
             var_v1 = NULL;
         }
-        var_a2 = D_800E0420;
+        var_a2 = gBackdropCurrent;
         M2C_FIELD(((var_s0 * 4) + var_a2), void **, 0x34) = var_v1;
         if (var_s0 == 0) {
             M2C_FIELD(var_a2, s32 *, 0x24) = sp10;
@@ -1176,7 +1176,7 @@ loop_3:
         }
 block_13:
         var_s0 += 1;
-        if (var_s0 >= (s32) M2C_FIELD(D_800E0420, u16 *, 0)) {
+        if (var_s0 >= (s32) M2C_FIELD(gBackdropCurrent, u16 *, 0)) {
             goto block_14;
         }
         goto loop_3;
@@ -1233,16 +1233,16 @@ void backdrop_draw_layer(M2C_UNK *arg0, s32 arg1, s32 arg2, u8 arg3) {
     sp24 = arg0;
     sp2F = arg3;
     sp18 = *arg0;
-    if (D_800E0420 != NULL) {
-        temp_lo = M2C_FIELD(D_800E0420, s32 *, 0x28) * M2C_FIELD(D_800E0420, u16 *, 4);
+    if (gBackdropCurrent != NULL) {
+        temp_lo = M2C_FIELD(gBackdropCurrent, s32 *, 0x28) * M2C_FIELD(gBackdropCurrent, u16 *, 4);
         if (var_a1 < 0) {
             do {
                 var_a1 += temp_lo & 0xFFFF;
             } while (var_a1 < 0);
         }
         temp_hi = var_a1 % (s32) (temp_lo & 0xFFFF);
-        temp_a3 = M2C_FIELD(D_800E0420, s32 *, 0x30);
-        temp_v0 = M2C_FIELD(D_800E0420, s32 *, 0x28);
+        temp_a3 = M2C_FIELD(gBackdropCurrent, s32 *, 0x30);
+        temp_v0 = M2C_FIELD(gBackdropCurrent, s32 *, 0x28);
         var_s7 = temp_hi / temp_v0;
         var_s2 = (arg2 / temp_a3) - ((u32) arg2 >> 0x1F);
         if (var_s2 < 0) {
@@ -1285,12 +1285,12 @@ void backdrop_draw_layer(M2C_UNK *arg0, s32 arg1, s32 arg2, u8 arg3) {
             do {
                 if (var_s0 < (s32) D_800AF142) {
                     do {
-                        if ((var_s2 < 0) || (var_s2 >= (s32) M2C_FIELD(D_800E0420, u16 *, 6))) {
+                        if ((var_s2 < 0) || (var_s2 >= (s32) M2C_FIELD(gBackdropCurrent, u16 *, 6))) {
                             if (sp2F == 0) {
                                 var_t1 = var_s0 & ((s32) ~var_s0 >> 0x1F);
-                                var_a3 = var_s1 + M2C_FIELD(D_800E0420, s32 *, 0x30);
-                                temp_t0_2 = M2C_FIELD(D_800E0420, u16 *, 0x22);
-                                var_a1_2 = var_s0 + M2C_FIELD(D_800E0420, s32 *, 0x28);
+                                var_a3 = var_s1 + M2C_FIELD(gBackdropCurrent, s32 *, 0x30);
+                                temp_t0_2 = M2C_FIELD(gBackdropCurrent, u16 *, 0x22);
+                                var_a1_2 = var_s0 + M2C_FIELD(gBackdropCurrent, s32 *, 0x28);
                                 var_t2 = var_s1 & ((s32) ~var_s1 >> 0x1F);
                                 if ((s32) D_800AF142 < var_a1_2) {
                                     var_a1_2 = (s32) D_800AF142;
@@ -1311,13 +1311,13 @@ void backdrop_draw_layer(M2C_UNK *arg0, s32 arg1, s32 arg2, u8 arg3) {
                                 goto block_28;
                             }
                         } else {
-                            temp_a0 = M2C_FIELD((D_800E0420 + (var_s7 + (var_s2 * M2C_FIELD(D_800E0420, u16 *, 4)))), u8 *, 0xA);
+                            temp_a0 = M2C_FIELD((gBackdropCurrent + (var_s7 + (var_s2 * M2C_FIELD(gBackdropCurrent, u16 *, 4)))), u8 *, 0xA);
                             if (temp_a0 == 0) {
                                 if (sp2F == 0) {
-                                    temp_a1 = M2C_FIELD(D_800E0420, u16 *, 0x22);
+                                    temp_a1 = M2C_FIELD(gBackdropCurrent, u16 *, 0x22);
                                     var_t1 = var_s0 & ((s32) ~var_s0 >> 0x1F);
-                                    var_t0 = var_s1 + M2C_FIELD(D_800E0420, s32 *, 0x30);
-                                    var_a3_2 = var_s0 + M2C_FIELD(D_800E0420, s32 *, 0x28);
+                                    var_t0 = var_s1 + M2C_FIELD(gBackdropCurrent, s32 *, 0x30);
+                                    var_a3_2 = var_s0 + M2C_FIELD(gBackdropCurrent, s32 *, 0x28);
                                     var_t2 = var_s1 & ((s32) ~var_s1 >> 0x1F);
                                     if ((s32) D_800AF142 < var_a3_2) {
                                         var_a3_2 = (s32) D_800AF142;
@@ -1354,19 +1354,19 @@ block_28:
                                 sp40 = var_t3;
                                 sp44 = var_t4;
                                 sp48 = var_t5;
-                                backdrop_draw_tile(&sp18, M2C_FIELD((D_800E0420 + (temp_a0 * 4)), void **, 0x30), var_s0, var_s1, (u8) (sp2F == 0));
+                                backdrop_draw_tile(&sp18, M2C_FIELD((gBackdropCurrent + (temp_a0 * 4)), void **, 0x30), var_s0, var_s1, (u8) (sp2F == 0));
                                 var_t5 = sp48;
                                 var_t4 = sp44;
                                 var_t3 = sp40;
                             }
                         }
-                        var_s0 += M2C_FIELD(D_800E0420, s32 *, 0x28);
-                        var_s7 = (s32) (var_s7 + 1) % (s32) M2C_FIELD(D_800E0420, u16 *, 4);
+                        var_s0 += M2C_FIELD(gBackdropCurrent, s32 *, 0x28);
+                        var_s7 = (s32) (var_s7 + 1) % (s32) M2C_FIELD(gBackdropCurrent, u16 *, 4);
                     } while (var_s0 < (s32) D_800AF142);
                 }
                 var_s0 = sp34;
                 var_s7 = sp3C;
-                var_s1 += M2C_FIELD(D_800E0420, s32 *, 0x30);
+                var_s1 += M2C_FIELD(gBackdropCurrent, s32 *, 0x30);
                 var_s2 += 1;
             } while (var_s1 < (s32) D_800AF144);
         }
@@ -1423,11 +1423,11 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
             goto block_5;
         }
         *temp_s1 = temp_s0;
-        if ((D_800E0420 == NULL) || (gBackdropDisabled == 1)) {
+        if ((gBackdropCurrent == NULL) || (gBackdropDisabled == 1)) {
             var_v0 = arg2 & 0xFF;
             if (gMenuActive == 0) {
                 var_v0 = arg2 & 0xFF;
-                if (D_800D9C8D == 0) {
+                if (gHudHidden == 0) {
                     gBackdropDisabled = 0;
                 }
             }
@@ -1500,7 +1500,7 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
                 var_ft1_2 -= 1.0;
             }
         }
-        backdrop_draw_layer(temp_s1, (s32) (var_ft1_2 * (f64) M2C_FIELD(D_800E0420, s32 *, 0x28) * (f64) M2C_FIELD(D_800E0420, u16 *, 4)), (s32) (((-gCameraForwardY * 400.0f) + (f32) ((s32) (M2C_FIELD(D_800E0420, u16 *, 8) << 0x10) >> 0x11)) - 60.0f), arg2 & 0xFF);
+        backdrop_draw_layer(temp_s1, (s32) (var_ft1_2 * (f64) M2C_FIELD(gBackdropCurrent, s32 *, 0x28) * (f64) M2C_FIELD(gBackdropCurrent, u16 *, 4)), (s32) (((-gCameraForwardY * 400.0f) + (f32) ((s32) (M2C_FIELD(gBackdropCurrent, u16 *, 8) << 0x10) >> 0x11)) - 60.0f), arg2 & 0xFF);
         temp_s0_2 = *temp_s1;
         var_s0 = temp_s0_2 + 8;
         M2C_FIELD(temp_s0_2, M2C_UNK **, 0) = (M2C_UNK *)0xE7000000;
@@ -7652,17 +7652,17 @@ void enemy_ai_11(f32 **arg0, f32 **arg1) {
     var_s3 = -1;
     if ((M2C_FIELD(arg0, u16 *, 0xAA) == 4) && (M2C_FIELD(arg0, u16 *, 0xB2) & 1)) {
         gHudMessageId = 0;
-    } else if (D_800A6E22 != 2) {
-        if ((s32) D_800A6E22 < 3) {
+    } else if (gEnemy11HintStep != 2) {
+        if ((s32) gEnemy11HintStep < 3) {
             var_v0 = 0x2455;
-            if (D_800A6E22 != 1) {
+            if (gEnemy11HintStep != 1) {
 
             } else {
                 goto block_12;
             }
-        } else if (D_800A6E22 != 3) {
+        } else if (gEnemy11HintStep != 3) {
             var_v0 = 0x245B;
-            if (D_800A6E22 != 4) {
+            if (gEnemy11HintStep != 4) {
 
             } else {
                 goto block_12;
@@ -7676,7 +7676,7 @@ void enemy_ai_11(f32 **arg0, f32 **arg1) {
 block_12:
         gHudMessageId = var_v0;
     }
-    if (D_800A6E22 != 0) {
+    if (gEnemy11HintStep != 0) {
         hud_show_element(7, 1, 0);
     }
     if (!(ai_move_step(temp_s1, 1) & 0xFF) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB)) {
@@ -7731,7 +7731,7 @@ block_12:
             ai_set_state(arg0, 0);
             temp_v1_3 = M2C_FIELD(arg0, void **, 0x90);
             M2C_FIELD(arg0, s16 *, 0xB4) = 0;
-            D_800A6E22 = 0;
+            gEnemy11HintStep = 0;
             M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) & 0xFFFE);
             if (temp_v1_3 != NULL) {
                 M2C_FIELD(temp_v1_3, u16 *, 0xC8) = (u16) (M2C_FIELD(temp_v1_3, u16 *, 0xC8) | 0x1000);
@@ -7750,7 +7750,7 @@ block_12:
             ai_turn_to_target(arg0, 0.0f);
             temp_a0 = M2C_FIELD(arg1, s16 *, 0xE);
             if ((temp_a0 == -1) || (trigger_get_flag(temp_a0) & 0xFF)) {
-                D_800A6E22 = 1;
+                gEnemy11HintStep = 1;
                 var_a1 = 9;
 block_88:
                 ai_set_state(arg0, var_a1);
@@ -7794,10 +7794,10 @@ block_88:
                     M2C_FIELD(arg0, u16 *, 0xB2) = temp_v0_2;
                     if (!(temp_v0_2 & 0xFFFF)) {
                         ai_set_state(arg0, 9);
-                        temp_v0_3 = D_800A6E22 + 1;
-                        D_800A6E22 = temp_v0_3;
+                        temp_v0_3 = gEnemy11HintStep + 1;
+                        gEnemy11HintStep = temp_v0_3;
                         if ((temp_v0_3 & 0xFFFF) == 5) {
-                            D_800A6E22 = 0;
+                            gEnemy11HintStep = 0;
                             trigger_fire(D_800AF154 + 0x174, M2C_FIELD(arg1, s16 *, 0xE), 0, D_800AF154);
                             var_a1_2 = 0xE;
                             goto block_56;
@@ -7809,7 +7809,7 @@ block_88:
                 }
             } else {
                 var_a1_2 = 0xE;
-                D_800A6E22 = 0;
+                gEnemy11HintStep = 0;
 block_56:
                 M2C_FIELD(arg0, u16 *, 0xB2) = 0x14U;
 block_57:

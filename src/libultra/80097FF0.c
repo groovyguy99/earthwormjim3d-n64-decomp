@@ -21,10 +21,10 @@ typedef struct {
 extern TmTimer *__osTimerList;
 extern TmThread *__osRunQueue;
 extern u32 __osTimerCounter;
-extern TmProf *D_800D4204;
-extern TmProf *D_800E83EC;
-extern u32 D_800D296C;
-extern u8 D_800E83F0[];
+extern TmProf *__osProfileList;
+extern TmProf *__osProfileListEnd;
+extern u32 __osProfileOverflowBin;
+extern u8 __osProfTimerQ[];
 extern u32 __osDisableInt(void);
 extern void __osRestoreInt(u32);
 extern u32 osGetCount(void);
@@ -77,21 +77,21 @@ void __osTimerInterrupt(void) {
             t->next = 0;
             t->prev = 0;
             if (t->mq != 0) {
-                if (t->mq != D_800E83F0) {
+                if (t->mq != __osProfTimerQ) {
                     osSendMesg(t->mq, t->msg, 0);
                 } else {
                     s32 pc;
                     s32 offset;
                     TmProf *prof;
                     pc = __osRunQueue->pc;
-                    for (prof = D_800D4204; prof < D_800E83EC; prof++) {
+                    for (prof = __osProfileList; prof < __osProfileListEnd; prof++) {
                         offset = pc - (s32)prof->text_start;
                         if (offset >= 0 && (s32)prof->text_end - pc > 0) {
                             prof->histo_base[offset >> 2]++;
                             goto done;
                         }
                     }
-                    D_800D296C++;
+                    __osProfileOverflowBin++;
                 }
             }
         done:

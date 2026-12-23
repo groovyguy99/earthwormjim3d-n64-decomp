@@ -129,8 +129,8 @@ typedef struct {
 } TczState;
 extern TczAnim gAnimInfo[];
 extern TczState gPlayerStateAnims[];
-extern u8 D_800BCF89;
-extern u8 D_800BD181;
+extern u8 gPlayerAnim17Len;
+extern u8 gPlayerAnim38Len;
 void trigger_eval_volume();
 void trigger_check_zone(void *a0, void *a1) {
     u16 st = *(u16 *)((u8 *)gPlayer + 0x56C);
@@ -139,9 +139,9 @@ void trigger_check_zone(void *a0, void *a1) {
     u8 *pl;
 
     if (st != 0x11) {
-        base += a->frameSize * D_800BCF89 * 16;
+        base += a->frameSize * gPlayerAnim17Len * 16;
         if (st != 0x26) {
-            base += a->frameSize * D_800BD181 * 16;
+            base += a->frameSize * gPlayerAnim38Len * 16;
         }
     }
     pl = (u8 *)gPlayer;
@@ -505,7 +505,7 @@ extern s16 gLanguage;
 typedef struct { u8 on; u8 p1[7]; DmMenu *m; s32 sel; u8 p10[0x6C]; f32 hl[1]; } MdiS;
 extern char *mdi_on[] __asm__("gTextOn");
 extern char *mdi_off[] __asm__("gTextOff");
-extern u16 mdi_h __asm__("D_800D9C8E");
+extern u16 mdi_h __asm__("gHudFadeAlpha");
 s32 sprintf(char *, const char *, ...);
 s32 menu_draw_item(void **gp, MdiS *s) {
     struct { u16 x, y; } xy;
@@ -1162,7 +1162,7 @@ extern u8 *giGm __asm__("gCurLevel");
 extern u16 giW_ __asm__("gScreenWidth"), giH_ __asm__("gScreenHeight");
 extern s16 giLang __asm__("gLanguage");
 extern s8 giD3C1D __asm__("gMusicEnabled");
-extern f32 giSX __asm__("D_800D40E0"), giSY __asm__("D_800D40E4");
+extern f32 giSX __asm__("gStickX"), giSY __asm__("gStickY");
 typedef struct { s32 b; } GiB;
 extern GiB giBtnS __asm__("gButtonsPressed");
 #define giBtn giBtnS.b

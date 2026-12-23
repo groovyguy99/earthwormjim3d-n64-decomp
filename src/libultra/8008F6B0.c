@@ -34,12 +34,12 @@ extern s32 amFxCount;
 extern s32 *amFxTable;
 extern void *alGlobals;
 extern void *gAmGlobals;
-extern M2C_UNK *D_800E9AAC;
-extern M2C_UNK *D_800E9AB0;
-extern M2C_UNK *D_800E9AB4;
-extern M2C_UNK *D_800E9AB8;
-extern M2C_UNK *D_800E9ABC;
-extern M2C_UNK *D_800E9AC0;
+extern M2C_UNK *gAmFxSections;
+extern M2C_UNK *gAmFxDelayBuf;
+extern M2C_UNK *gAmFxResampler;
+extern M2C_UNK *gAmFxResampleState;
+extern M2C_UNK *gAmFxLowPass;
+extern M2C_UNK *gAmFxLowPassState;
 extern M2C_UNK alFxPull;
 extern M2C_UNK alFxParamHdl;
 
@@ -180,12 +180,12 @@ void amFxNew(void *arg0, void *arg1, s32 arg2) {
     ((void (*)(void *, s32, void *, s32))alFilterNew)(arg0, 0, &alFxParam, 5);
     M2C_FIELD(arg0, M2C_UNK **, 4) = &alFxPull;
     M2C_FIELD(arg0, M2C_UNK **, 0x28) = &alFxParamHdl;
-    D_800E9AAC = alHeapDBAlloc(0, 0, arg2, amFxMaxSections(), 0x28);
-    D_800E9AB0 = alHeapDBAlloc(0, 0, arg2, amFxMaxLength(), 2);
-    D_800E9AB4 = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
-    D_800E9AB8 = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
-    D_800E9ABC = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
-    D_800E9AC0 = alHeapDBAlloc(0, 0, arg2, 1, 8);
+    gAmFxSections = alHeapDBAlloc(0, 0, arg2, amFxMaxSections(), 0x28);
+    gAmFxDelayBuf = alHeapDBAlloc(0, 0, arg2, amFxMaxLength(), 2);
+    gAmFxResampler = alHeapDBAlloc(0, 0, arg2, 1, 0x34);
+    gAmFxResampleState = alHeapDBAlloc(0, 0, arg2, 1, 0x20);
+    gAmFxLowPass = alHeapDBAlloc(0, 0, arg2, 1, 0x30);
+    gAmFxLowPassState = alHeapDBAlloc(0, 0, arg2, 1, 8);
     amFxSetType(M2C_FIELD(arg1, s32 **, 0x20));
 }
 
@@ -213,7 +213,7 @@ typedef struct {
     u8 section_count;
 } AfFx;
 typedef struct { void *delay; void *base; void *rs; void *rss; void *lp; void *lps; } AfPre;
-extern AfPre afp __asm__("D_800E9AAC");
+extern AfPre afp __asm__("gAmFxSections");
 #define CONVERT 173123.404906676
 #define RANGE 2.0
 #define LENGTH (d->output - d->input)

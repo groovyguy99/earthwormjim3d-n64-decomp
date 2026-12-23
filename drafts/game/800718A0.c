@@ -29,7 +29,7 @@ extern M2C_UNK D_800A9F08;
 extern M2C_UNK D_800A9F0A;
 extern M2C_UNK D_800A9F10;
 extern M2C_UNK gSfxTable;
-extern M2C_UNK D_800A9F15;
+extern M2C_UNK gSfxDefLoop;
 extern s32 D_800ACB50;
 extern M2C_UNK gSfxScripts;
 extern void *D_800AF148;
@@ -38,9 +38,9 @@ extern M2C_UNK D_800BD31C;
 extern s32 D_800C63A0;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK gSfxSlots;
-extern M2C_UNK D_800D372C;
-extern M2C_UNK D_800D3738;
-extern s32 D_800D373C;
+extern M2C_UNK gSfxSlotObj;
+extern M2C_UNK gSfxSlotHandle;
+extern s32 gSfxSlotId;
 extern M2C_UNK D_800D3744;
 extern M2C_UNK D_800D374C;
 extern f32 D_800E9BD0;
@@ -83,7 +83,7 @@ s32 sfx_count_active(void) {
     do {
         var_a0 += 1;
         if (*(&gSfxSlots + var_v1) != 0) {
-            var_a1 += *(&D_800D372C + var_v1) != 0;
+            var_a1 += *(&gSfxSlotObj + var_v1) != 0;
         }
         var_v1 += 0x28;
     } while (var_a0 < 0xA);
@@ -108,7 +108,7 @@ s8 sfx_voice_alloc(s32 arg1, s8 arg2) {
         var_a1 = -1;
         var_t2 = 0;
         var_t1 = 0;
-        var_t0 = &D_800D373C;
+        var_t0 = &gSfxSlotId;
         var_a3 = 0;
         do {
             if (*(&D_800D3744 + var_a3) != 0) {
@@ -140,7 +140,7 @@ block_9:
         var_a3 = 0;
         var_a2 = 0;
         do {
-            if ((*(&D_800D3744 + var_a2) == 0) && (*(&D_800D373C + var_a2) != 0x42)) {
+            if ((*(&D_800D3744 + var_a2) == 0) && (*(&gSfxSlotId + var_a2) != 0x42)) {
                 temp_v1_2 = M2C_FIELD(D_800AF154, s32 *, 0x25C) - *(&D_800D374C + var_a2);
                 if (var_t0_2 < temp_v1_2) {
                     var_t0_2 = temp_v1_2;
@@ -470,7 +470,7 @@ block_11:
 loop_20:
             var_a1 = var_v1;
             if (*(&gSfxSlots + var_a0) != 0) {
-                if (*(&D_800D372C + var_a0) != 0) {
+                if (*(&gSfxSlotObj + var_a0) != 0) {
                     var_v1 += 1;
                     var_a0 += 0x28;
                     if (var_v1 >= 0xA) {
@@ -581,11 +581,11 @@ s32 sfx_get_obj_handle(s32 arg0, s32 arg1) {
     var_a2 = 0;
     var_v1 = 0;
 loop_1:
-    if (*(&D_800D372C + var_v1) != arg0) {
+    if (*(&gSfxSlotObj + var_v1) != arg0) {
         var_a2 += 1;
         goto block_8;
     }
-    if (*(&D_800D373C + var_v1) != arg1) {
+    if (*(&gSfxSlotId + var_v1) != arg1) {
         var_a2 += 1;
 block_8:
         var_v1 += 0x28;
@@ -594,7 +594,7 @@ block_8:
         }
         goto loop_1;
     }
-    return *(&D_800D3738 + var_v1);
+    return *(&gSfxSlotHandle + var_v1);
 }
 
 void sfx_stop_owner(void *arg0, s32 arg1) {
@@ -1036,7 +1036,7 @@ s32 sfx_play_3d(M2C_UNK *arg0, s32 arg1, s32 arg3, f32 *arg4, f32 *arg5, f32 *ar
     var_v0_3 = arg1 * 2;
     if ((f32) var_ft0 < temp_fs0) {
         var_v0_3 = arg1 * 2;
-        if (*(&D_800A9F15 + temp_v1_8) == 0) {
+        if (*(&gSfxDefLoop + temp_v1_8) == 0) {
             var_v0 = *(&gSfxTable + temp_v1_8);
             if (var_v0 != 0) {
                 var_v0_3 = arg1 * 2;
@@ -1082,7 +1082,7 @@ block_24:
     }
     vec3_normalize(&sp40);
     temp_v1_11 = arg1 * 0x18;
-    if (*(&D_800A9F15 + temp_v1_11) == 0) {
+    if (*(&gSfxDefLoop + temp_v1_11) == 0) {
         var_ft1 = (f64) 0x7F;
         if (0x7F < 0) {
             var_ft1 += 4294967296.0;
@@ -1242,7 +1242,7 @@ s32 sfx_play_voice_line(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f
 block_25:
             temp_v1_4 = (var_v0_3 + arg1) * 8;
             var_v0_4 = arg1 * 2;
-            if (*(&D_800A9F15 + temp_v1_4) != 0) {
+            if (*(&gSfxDefLoop + temp_v1_4) != 0) {
                 var_s0_2 = *(&D_800A9F04 + temp_v1_4);
                 goto block_44;
             }
@@ -1283,7 +1283,7 @@ block_44:
                     M2C_FIELD(arg0, f32 **, 0x1C0) = arg6;
                     M2C_FIELD(arg0, s32 *, 0x1C4) = 0;
                     M2C_FIELD(arg0, s32 *, 0x1C8) = var_s0_2;
-                    M2C_FIELD(arg0, s8 *, 0x1CC) = (s8) (*(&D_800A9F15 + temp_s1_2) == 0);
+                    M2C_FIELD(arg0, s8 *, 0x1CC) = (s8) (*(&gSfxDefLoop + temp_s1_2) == 0);
                     M2C_FIELD(arg0, s32 *, 0x1D4) = arg1;
                     M2C_FIELD(arg0, f32 *, 0x1E0) = var_fs0;
                     M2C_FIELD(arg0, s16 *, 0x1CE) = (s16) *(&D_800A9F08 + temp_s1_2);

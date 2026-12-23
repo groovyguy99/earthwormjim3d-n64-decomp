@@ -430,16 +430,16 @@ void mtx_set_billboard(void *arg0) {
 }
 
 extern f32 gProjMatrix;
-extern f32 D_800E9B64;
+extern f32 gProjMatrix11;
 extern f32 gCameraViewMatrix;
-extern f32 D_800E9B94;
-extern f32 D_800E9B98;
-extern f32 D_800E9BA0;
-extern f32 D_800E9BA4;
-extern f32 D_800E9BA8;
-extern f32 D_800E9BB0;
-extern f32 D_800E9BB4;
-extern f32 D_800E9BB8;
+extern f32 gCameraViewMatrix01;
+extern f32 gCameraViewMatrix02;
+extern f32 gCameraViewMatrix10;
+extern f32 gCameraViewMatrix11;
+extern f32 gCameraViewMatrix12;
+extern f32 gCameraViewMatrix20;
+extern f32 gCameraViewMatrix21;
+extern f32 gCameraViewMatrix22;
 extern f32 D_800E9C00;
 extern f32 D_800E9C04;
 extern f32 D_800E9C08;
@@ -451,10 +451,10 @@ void view_unproject_point(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
 
     temp_fv1 = arg3 + 1.0f;
     temp_ft3 = (arg1 * temp_fv1) / gProjMatrix;
-    temp_ft2 = (arg2 * temp_fv1) / D_800E9B64;
-    M2C_FIELD(arg0, f32 *, 0) = (f32) (-D_800E9C00 + (gCameraViewMatrix * temp_ft3) + (D_800E9B94 * temp_ft2) + (D_800E9B98 * arg3));
-    M2C_FIELD(arg0, f32 *, 4) = (f32) (-D_800E9C04 + (D_800E9BA0 * temp_ft3) + (D_800E9BA4 * temp_ft2) + (D_800E9BA8 * arg3));
-    M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (D_800E9BB0 * temp_ft3) + (D_800E9BB4 * temp_ft2) + (D_800E9BB8 * arg3));
+    temp_ft2 = (arg2 * temp_fv1) / gProjMatrix11;
+    M2C_FIELD(arg0, f32 *, 0) = (f32) (-D_800E9C00 + (gCameraViewMatrix * temp_ft3) + (gCameraViewMatrix01 * temp_ft2) + (gCameraViewMatrix02 * arg3));
+    M2C_FIELD(arg0, f32 *, 4) = (f32) (-D_800E9C04 + (gCameraViewMatrix10 * temp_ft3) + (gCameraViewMatrix11 * temp_ft2) + (gCameraViewMatrix12 * arg3));
+    M2C_FIELD(arg0, f32 *, 8) = (f32) (-D_800E9C08 + (gCameraViewMatrix20 * temp_ft3) + (gCameraViewMatrix21 * temp_ft2) + (gCameraViewMatrix22 * arg3));
 }
 
 f32 mtxf_project_x(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
@@ -1348,15 +1348,15 @@ M2C_UNK input_update(M2C_UNK);                     /* extern */
 M2C_UNK mtxf_mul(f32 *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 extern M2C_UNK D_800C6810;
 extern f32 D_800D2790;
-extern f32 D_800D279C;
+extern f32 gPulseOffsetX;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D40D8;
-extern f32 D_800D4188;
+extern f32 gPulseOffsetZ;
 extern s32 gMenuMode;
-extern s8 D_800DFB08;
+extern s8 gTimedJetTouching;
 extern u16 D_800E03E0;
 extern M2C_UNK gHudBanner;
-extern f32 D_800E9A98;
+extern f32 gPulseOffsetY;
 extern M2C_UNK D_800E9AC8;
 extern M2C_UNK D_800E9BD0;
 extern M2C_UNK gCameraRightX;
@@ -1467,9 +1467,9 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             var_a2_2 += 0x10;
             var_a3_2 += 0x10;
         } while (var_a2_2 != (&D_800E9BD0 + 0x40));
-        sp90 -= D_800D279C;
-        sp94 -= D_800E9A98;
-        sp98 -= D_800D4188;
+        sp90 -= gPulseOffsetX;
+        sp94 -= gPulseOffsetY;
+        sp98 -= gPulseOffsetZ;
         mtxf_mul(&sp20, &sp60, &sp20, var_a3_2);
         player_update_idle_timer();
         if (M2C_FIELD(D_800AF148, s32 *, 0x290) == 0) {
@@ -1539,7 +1539,7 @@ block_52:
         frame_timer_mark(0x0200FF00);
         var_s0 = 0;
         dialog_close_if_done();
-        D_800DFB08 = 0;
+        gTimedJetTouching = 0;
         if ((s32) M2C_FIELD(arg1, u16 *, 0x4B4) > 0) {
             var_s1_2 = arg1;
             do {
@@ -1671,9 +1671,9 @@ void obj_display_animating(void **arg0, void *arg1, s32 arg2) {
 
 M2C_UNK mtxf_mul(f32 *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 M2C_UNK guMtxF2L(f32 *, M2C_UNK *);            /* extern */
-extern f32 D_800D279C;
-extern f32 D_800D4188;
-extern f32 D_800E9A98;
+extern f32 gPulseOffsetX;
+extern f32 gPulseOffsetZ;
+extern f32 gPulseOffsetY;
 extern M2C_UNK D_800E9B10;
 extern M2C_UNK D_800E9BD0;
 extern M2C_UNK gCameraRightX;
@@ -1714,27 +1714,27 @@ void view_update_matrices(void *arg0, void *arg1) {
     void *temp_v1_5;
 
     temp_ft0 = -M2C_FIELD(arg0, f32 *, 0x30);
-    D_800D279C = temp_ft0;
-    D_800E9A98 = -M2C_FIELD(arg0, f32 *, 0x34);
-    D_800D4188 = -M2C_FIELD(arg0, f32 *, 0x38);
+    gPulseOffsetX = temp_ft0;
+    gPulseOffsetY = -M2C_FIELD(arg0, f32 *, 0x34);
+    gPulseOffsetZ = -M2C_FIELD(arg0, f32 *, 0x38);
     temp_s2 = ((u32) M2C_FIELD(arg1, u32 *, 0x4B4) >> 0xE) & 1;
     if (temp_ft0 != 0.0f) {
-        temp_v1 = M2C_BITWISE(u16, D_800D279C);
-        D_800D279C = (s16) (((temp_v1 & 0xFF80) + 0x180) | (temp_v1 & 0x7F));
+        temp_v1 = M2C_BITWISE(u16, gPulseOffsetX);
+        gPulseOffsetX = (s16) (((temp_v1 & 0xFF80) + 0x180) | (temp_v1 & 0x7F));
     }
-    if (D_800E9A98 != 0.0f) {
-        temp_v1_2 = M2C_BITWISE(u16, D_800E9A98);
-        D_800E9A98 = (s16) (((temp_v1_2 & 0xFF80) + 0x180) | (temp_v1_2 & 0x7F));
+    if (gPulseOffsetY != 0.0f) {
+        temp_v1_2 = M2C_BITWISE(u16, gPulseOffsetY);
+        gPulseOffsetY = (s16) (((temp_v1_2 & 0xFF80) + 0x180) | (temp_v1_2 & 0x7F));
     }
-    if (D_800D4188 != 0.0f) {
-        temp_v1_3 = M2C_BITWISE(u16, D_800D4188);
-        D_800D4188 = (s16) (((temp_v1_3 & 0xFF80) + 0x180) | (temp_v1_3 & 0x7F));
+    if (gPulseOffsetZ != 0.0f) {
+        temp_v1_3 = M2C_BITWISE(u16, gPulseOffsetZ);
+        gPulseOffsetZ = (s16) (((temp_v1_3 & 0xFF80) + 0x180) | (temp_v1_3 & 0x7F));
     }
     var_a3 = &sp10;
     var_a2 = &gCameraRightX;
-    D_800A6F08 = (s32) (D_800D279C * 65536.0f);
-    D_800A6F0C = (s32) (D_800E9A98 * 65536.0f);
-    D_800A6F10 = (s32) (D_800D4188 * 65536.0f);
+    D_800A6F08 = (s32) (gPulseOffsetX * 65536.0f);
+    D_800A6F0C = (s32) (gPulseOffsetY * 65536.0f);
+    D_800A6F10 = (s32) (gPulseOffsetZ * 65536.0f);
     do {
         M2C_FIELD(var_a3, f32 *, 0) = M2C_FIELD(var_a2, f32 *, 0);
         M2C_FIELD(var_a3, s32 *, 4) = (s32) M2C_FIELD(var_a2, s32 *, 4);
@@ -1759,9 +1759,9 @@ void view_update_matrices(void *arg0, void *arg1) {
         var_a2_2 += 0x10;
         var_a3_2 += 0x10;
     } while (var_a2_2 != (&D_800E9BD0 + 0x40));
-    sp80 -= D_800D279C;
-    sp84 -= D_800E9A98;
-    sp88 -= D_800D4188;
+    sp80 -= gPulseOffsetX;
+    sp84 -= gPulseOffsetY;
+    sp88 -= gPulseOffsetZ;
     mtxf_mul(&sp10, &sp50, &sp10, var_a3_2);
     guMtxF2L(&sp10, &D_800E9B10);
     mtxf_mul(&D_800E9B10 + 0x80, &D_800E9B10 + 0xC0, &D_800E9B10 + 0x100);

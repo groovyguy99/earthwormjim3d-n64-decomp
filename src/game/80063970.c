@@ -129,43 +129,43 @@ extern s16 D_800C635C;
 extern s16 D_800C635E;
 extern u8 D_800C6366;
 extern M2C_UNK gUdderCenter;
-extern f32 D_800C6370;
-extern f32 D_800C6374;
-extern f32 D_800C6378;
-extern f32 D_800C637C;
+extern f32 gUdderCenterZ;
+extern f32 gUdderVelX;
+extern f32 gUdderVelY;
+extern f32 gUdderVelZ;
 extern f32 gUdderAngle;
 extern f32 gUdderRadius;
 extern f32 D_800C6388;
-extern M2C_UNK D_800C638C;
-extern f32 D_800C6390;
-extern f32 D_800C6394;
+extern M2C_UNK gUdderPrevX;
+extern f32 gUdderPrevY;
+extern f32 gUdderPrevZ;
 extern s16 gLanguage;
-extern f32 D_800D279C;
+extern f32 gPulseOffsetX;
 extern M2C_UNK gSfxPlayer;
 extern s32 gButtonsPressed;
-extern f32 D_800D4188;
-extern u8 D_800DFB08;
+extern f32 gPulseOffsetZ;
+extern u8 gTimedJetTouching;
 extern s8 D_800E017C;
 extern u8 gCheatMarbleChecks;
 extern u8 gCheatBrainCutscene;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
-extern M2C_UNK D_800E7494;
+extern M2C_UNK gWeaponTypeDamage;
 extern M2C_UNK gHudState;
 extern u16 D_800E9410;
 extern s8 gFrontendActive;
 extern s32 gFrontendState;
-extern s16 D_800E9526;
-extern s32 D_800E95A8;
-extern s32 D_800E95AC;
-extern s32 D_800E95B0;
-extern s8 D_800E95F4;
+extern s16 gFrontendTimer;
+extern s32 gFrontendModelData;
+extern s32 gFrontendModelDl;
+extern s32 gFrontendModelInfo;
+extern s8 gFrontendModelReload;
 extern s16 D_800E96D8;
 extern s16 gHudMessageId;
 extern s8 D_800E96E2;
 extern f32 gWeaponDisplayScale;
 extern s32 gWeaponDisplayTimer;
-extern f32 D_800E9A98;
+extern f32 gPulseOffsetY;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
@@ -188,9 +188,9 @@ extern f32 D_800E9CC0;
 extern M2C_UNK D_800E9CC4;
 extern f32 D_800E9CC8;
 extern f32 D_800E9CCC;
-extern f32 D_800E9CD0;
-extern f32 D_800E9CD4;
-extern f32 D_800E9CD8;
+extern f32 gCameraPosX;
+extern f32 gCameraPosY;
+extern f32 gCameraPosZ;
 extern s32 D_800E9CE0;
 extern s32 D_800E9CE4;
 extern s32 D_800E9CF0;
@@ -692,9 +692,9 @@ void levobj_34_proximity_bomb(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         }
         m = *(L34M *)(o + 0x70);
         m.m[3][3] = 1.0f;
-        m.m[3][0] += D_800D279C;
-        m.m[3][1] += D_800E9A98 - t * 8.0f;
-        m.m[3][2] += D_800D4188;
+        m.m[3][0] += gPulseOffsetX;
+        m.m[3][1] += gPulseOffsetY - t * 8.0f;
+        m.m[3][2] += gPulseOffsetZ;
         s7 = t;
         ((void (*)(L34M *, void *))guMtxF2L)(&m, *(void **)(o + 4));
     }
@@ -865,7 +865,7 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
   od = *((u8 **) (o_ + 0x1C));
   if (((*((u16 *) (od + 0xA))) == (*((u16 *) (od + 4)))) || (((*((u16 *) (od + 4))) == 0x45) && ((*((u16 *) (od + 0xA))) != 2)))
   {
-    *((u16 *) (od + 8)) += *((u16 *) (((u8 *) (&D_800E7494)) + (((*(new_var3 = (u16 *) ((pl + ((*((s32 *) (pl + 0x27C))) * 0x18)) + 0x10A))) << 2) << 3)));
+    *((u16 *) (od + 8)) += *((u16 *) (((u8 *) (&gWeaponTypeDamage)) + (((*(new_var3 = (u16 *) ((pl + ((*((s32 *) (pl + 0x27C))) * 0x18)) + 0x10A))) << 2) << 3)));
     new_var2 = *((u8 **) (o_ + 0x1C));
     if ((*((u16 *) (new_var2 + 8))) >= (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 2))))
     {
@@ -1469,7 +1469,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     s32 w;
     u32 v;
 
-    if (init && D_800DFB08 == 0) {
+    if (init && gTimedJetTouching == 0) {
         if (!(*(u16 *)(o + 0xC8) & 2)) {
             goto tail;
         }
@@ -2636,14 +2636,14 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         D_800E9CE4 = 0;
         D_800E9CB4 = 30.0f;
         gCameraBlend = 0.02f;
-        D_800E9CD0 = gCameraNegX / 8.0f;
-        D_800E9CD8 = gCameraNegZ / 8.0f;
-        D_800E9CD4 = gCameraNegY / 8.0f + 7.0f;
+        gCameraPosX = gCameraNegX / 8.0f;
+        gCameraPosZ = gCameraNegZ / 8.0f;
+        gCameraPosY = gCameraNegY / 8.0f + 7.0f;
 { f32 y2; f32 z2, zz; register f32 X asm("$f12"); register f32 Z asm("$f10"); f32 Y; register s32 i asm("$3"); s32 i2, i3;
- l35_cc4f = -D_800E9CD0 - *(f32 *)(pl + 0x30);
- y2 = -D_800E9CD4 - *(f32 *)(pl + 0x34);
+ l35_cc4f = -gCameraPosX - *(f32 *)(pl + 0x30);
+ y2 = -gCameraPosY - *(f32 *)(pl + 0x34);
  Y = -gCameraNegY; X = -gCameraNegX; Z = -gCameraNegZ; Y = Y - 7.0f; 
- i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -D_800E9CD8; zz = *(f32 *)(pl + 0x38);
+ i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -gCameraPosZ; zz = *(f32 *)(pl + 0x38);
  D_800C6302 = i;  i2 = (s32)Z; asm(""); z2 = z2 - zz; asm(""); D_800C6306 = i2; asm(""); i3 = (s32)Y; D_800C6304 = i3; asm(""); D_800E9CCC = z2; asm(""); }
         l35_cb8 = l35_cc4;
         gCameraBlendFrames = 30;
@@ -2910,9 +2910,9 @@ out1:
         s.mtx.m[14] -= s.off[2];
     } else {
         s.mtx = *(L3bM *)(o + 0x70);
-        s.mtx.m[12] += D_800D279C - s.off[0];
-        s.mtx.m[13] += D_800E9A98 - s.off[1];
-        s.mtx.m[14] += D_800D4188 - s.off[2];
+        s.mtx.m[12] += gPulseOffsetX - s.off[0];
+        s.mtx.m[13] += gPulseOffsetY - s.off[1];
+        s.mtx.m[14] += gPulseOffsetZ - s.off[2];
     }
     s.mtx.m[0] *= s.scl[0];
     s.mtx.m[4] *= s.scl[0];
@@ -3413,7 +3413,7 @@ void levobj_44_timed_jet(u8 *o_, u8 init, s32 a2, u8 *pl) {
     d[1] = *(f32 *)(pl + 0x34) + 4.0f - q[1];
     d[2] = *(f32 *)(pl + 0x38) - q[2];
     if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < 400.0f) {
-        D_800DFB08 = 1;
+        gTimedJetTouching = 1;
     }
     vel[0] = vx;
     vel[1] = vy;
@@ -3849,9 +3849,9 @@ void levobj_4E_weapon3_breakable_pulse(LvObj4E *o, u8 init, s32 a2, s32 a3, s32 
     }
     o->data->xA = 0;
     m = o->mf;
-    m.m[3][0] += D_800D279C;
-    m.m[3][1] += D_800E9A98;
-    m.m[3][2] += D_800D4188;
+    m.m[3][0] += gPulseOffsetX;
+    m.m[3][1] += gPulseOffsetY;
+    m.m[3][2] += gPulseOffsetZ;
     ((void (*)(MtxF4E *, void *))guMtxF2L)(&m, o->mtx);
 }
 
@@ -4047,9 +4047,9 @@ void levobj_4F_camera_path(u8 *o, u8 init, s32 a2, u8 *p) {
         y = y + 7.0f;
         *c = k02;
         }
-        D_800E9CD0 = x;
-        D_800E9CD8 = z;
-        D_800E9CD4 = y;
+        gCameraPosX = x;
+        gCameraPosZ = z;
+        gCameraPosY = y;
         {
         register f32 t asm("$f0"); register f32 t2 asm("$f2"); register s32 w asm("$3"); register s32 w2 asm("$2");
         t = *(f32 *)(p + 0x30); x = -x; x = x - t; mp_c4 = x; 
@@ -4700,7 +4700,7 @@ typedef struct {
             d++;                                                                                                       \
         }                                                                                                              \
     }
-#define VEL3 ((f32 *)&D_800C6374)
+#define VEL3 ((f32 *)&gUdderVelX)
 void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
     LrrV tv;
     LssF p[3];
@@ -4790,7 +4790,7 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 gUdderRadius = k70;
                 D_800C6388 = kz; }
                 *(LrrV3 *)&gUdderCenter = *(LrrV3 *)(o + 0xA0);
-                *(LrrV3 *)&D_800C638C = *(LrrV3 *)&gUdderCenter;
+                *(LrrV3 *)&gUdderPrevX = *(LrrV3 *)&gUdderCenter;
                 if (LRR_D(o)->snd == 0) {
                     LRR_D(o)->cnt = 0x4F;
                     return;
@@ -4812,7 +4812,7 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 if (LRR_D(o)->snd != 0) {
                     *(LrrV3 *)p = *(LrrV3 *)(pl + 0x30);
                     *(f32 *)(pl + 0x30) -= (p[0].f - ((f32 *)&gUdderCenter)[0] / 8.0f) * 0.5f;
-                    *(f32 *)(pl + 0x38) -= (p[2].f - D_800C6370 / 8.0f) * 0.5f;
+                    *(f32 *)(pl + 0x38) -= (p[2].f - gUdderCenterZ / 8.0f) * 0.5f;
                 }
             }
             {
@@ -4834,18 +4834,18 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 *(LrrV3 *)(o + 0xA0) = *(LrrV3 *)p;
             }
             if (({ register f32 z asm("$f0") = gUdderRadius; z; }) > 0.0f) {
-                f32 *vel = &D_800C6374;
-                dir[0] = p[0].f - ((f32 *)&D_800C638C)[0];
-                dir[1] = -(p[1].f - D_800C6390) * 8.0f;
-                dir[2] = p[2].f - D_800C6394;
+                f32 *vel = &gUdderVelX;
+                dir[0] = p[0].f - ((f32 *)&gUdderPrevX)[0];
+                dir[1] = -(p[1].f - gUdderPrevY) * 8.0f;
+                dir[2] = p[2].f - gUdderPrevZ;
                 dir[0] += *vel * 0.75f;
-                dir[2] += D_800C637C * 0.75f;
-                dir[1] += D_800C6378 * 0.75f;
+                dir[2] += gUdderVelZ * 0.75f;
+                dir[1] += gUdderVelY * 0.75f;
                 ((void (*)(f32 *))vec3_normalize)(dir);
                 side[1] = 0.0f;
                 *vel = dir[0];
-                D_800C6378 = dir[1];
-                D_800C637C = dir[2];
+                gUdderVelY = dir[1];
+                gUdderVelZ = dir[2];
                 side[0] = dir[2];
                 dir[1] = -dir[1];
                 side[2] = -dir[0];
@@ -4869,7 +4869,7 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 dir[2] = 0.0f;
                 dir[1] = -1.0f;
             }
-            *(LrrV3 *)&D_800C638C = *(LrrV3 *)(o + 0xA0);
+            *(LrrV3 *)&gUdderPrevX = *(LrrV3 *)(o + 0xA0);
             p[0].f += (rand_byte() & 3) - 1.5f;
             { register f32 a asm("$f4"); register f32 c asm("$f2"); register f32 z asm("$f10"); register f32 y asm("$f8"); register f32 e asm("$f0"); register f32 h asm("$f6"); register f32 o1 asm("$f0");
             e = (rand_byte() & 3) - 1.5f; a = dir[0]; asm(""); a += a; asm(""::"f"(a)); c = dir[2]; asm(""); c += c; asm(""::"f"(c)); z = p[2].f; asm(""); y = p[1].f; asm(""); z += e; asm(""::"f"(z));
@@ -5475,12 +5475,12 @@ void trigact_14_set_barriers(f32 *arg) {
 void trigact_15_start_ending(void) {
     gFrontendActive = 1;
     gFrontendState = 0xE;
-    D_800E9526 = 0;
+    gFrontendTimer = 0;
     D_800E96D8 = 0;
-    D_800E95F4 = 1;
-    D_800E95A8 = 0;
-    D_800E95AC = 0;
-    D_800E95B0 = 0;
+    gFrontendModelReload = 1;
+    gFrontendModelData = 0;
+    gFrontendModelDl = 0;
+    gFrontendModelInfo = 0;
     save_store_level_flags(gCurLevel);
     save_write();
 }

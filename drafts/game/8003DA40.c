@@ -65,7 +65,7 @@ extern M2C_UNK D_800C6810;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK D_800BCD40;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800BCDF0;                          /* unable to generate initializer: unknown type */
-static u8 D_800BCF89[0x48] = {
+static u8 gPlayerAnim17Len[0x48] = {
     8,
     0,
     0x8A,
@@ -139,7 +139,7 @@ static u8 D_800BCF89[0x48] = {
     0,
     0,
 };
-static u8 D_800BD181[0x8F] = {
+static u8 gPlayerAnim38Len[0x8F] = {
     0x13,
     0,
     0x8A,
@@ -297,9 +297,9 @@ void trigger_check_zone(s32 arg0) {
     temp_t0 = (*(&D_800BCDF0 + (temp_a2 * 0x18)) * 0x1C) + &D_800BCD40;
     if (temp_a2 != 0x11) {
         temp_v1 = M2C_FIELD(temp_t0, u16 *, 0xC);
-        var_a3 += temp_v1 * *D_800BCF89 * 0x10;
+        var_a3 += temp_v1 * *gPlayerAnim17Len * 0x10;
         if (temp_a2 != 0x26) {
-            var_a3 += temp_v1 * *D_800BD181 * 0x10;
+            var_a3 += temp_v1 * *gPlayerAnim38Len * 0x10;
         }
     }
     if (M2C_FIELD(D_800AF148, u8 *, 0x5CD) != 0) {
@@ -2958,7 +2958,7 @@ extern M2C_UNK D_800C0028;
 extern M2C_UNK D_800C0030;
 extern M2C_UNK D_800C0038;
 extern s16 D_800D2794;
-extern u16 D_800D9C8E;
+extern u16 gHudFadeAlpha;
 static M2C_UNK *gTextOn[6] = {
     &D_800BFF28,
     &D_800C0038,
@@ -3050,7 +3050,7 @@ s32 menu_draw_item(void **arg0, void *arg1) {
             var_fs0 = temp_fv1;
         }
     }
-    text_draw(arg0, var_fs0 * 1.3f, 0.0f, 0x80A0, ((u16) D_800D9C8E >> 2) - 0x28, M2C_FIELD(arg1, void **, 8) + 4);
+    text_draw(arg0, var_fs0 * 1.3f, 0.0f, 0x80A0, ((u16) gHudFadeAlpha >> 2) - 0x28, M2C_FIELD(arg1, void **, 8) + 4);
     temp_v0 = M2C_FIELD(M2C_FIELD(arg1, void **, 8), u32 *, 0);
     var_fv1 = (f64) temp_v0;
     if ((s32) temp_v0 < 0) {

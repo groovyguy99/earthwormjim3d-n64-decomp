@@ -5,7 +5,7 @@ extern OsiVec __osException_v[] __asm__("__osException");
 extern u32 D_80099A60[];
 extern u64 osClockRate;
 extern s32 osViClock;
-extern u32 D_800D27B4;
+extern u32 gIsvEnabled;
 extern s32 osTvType;
 extern s32 osResetType;
 extern u8 osAppNMIBuffer[];
@@ -58,7 +58,7 @@ void osInitialize(void) {
     *(vu32 *)0xA4500008 = 1;
     *(vu32 *)0xA4500010 = 0x3FFF;
     *(vu32 *)0xA4500014 = 0xF;
-    if (!D_800D27B4) {
+    if (!gIsvEnabled) {
         int (*fnc)();
         unsigned int *src;
         unsigned int *dst;
@@ -83,7 +83,7 @@ void osInitialize(void) {
         *dst++ = *src++;
         osWritebackDCache((void *)0x80000180, 0x24);
         osInvalICache((void *)0x80000180, 0x24);
-        D_800D27B4 = 1;
+        gIsvEnabled = 1;
         if ((*stat & 0x10) == 0) {
             monadr = *(mon + 1);
             if (monadr != 0xBFF00000) {

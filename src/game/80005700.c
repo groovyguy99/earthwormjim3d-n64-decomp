@@ -8,10 +8,10 @@ void qsort(void *, u16, s32, s32 (*)(f32 *, f32 *)); /* extern */
 extern M2C_UNK gParticleLights;
 extern M2C_UNK gParticleLightDirs __asm__("gParticleLights+0x8");
 extern M2C_UNK gParticleTexIds;
-extern M2C_UNK D_800AED26;
+extern M2C_UNK gParticleTexIdsB;
 extern M2C_UNK gTextureAtlas;
 extern void *gParticles;
-extern M2C_UNK D_800C4400;
+extern M2C_UNK gParticleType;
 extern u16 gParticleCount;
 extern M2C_UNK gProjMatrix;
 extern M2C_UNK gCameraViewMatrix;
@@ -28,7 +28,7 @@ void particle_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, s32 arg5) {
     temp_v1 = gParticleCount & 0xFFFF;
     if (temp_v1 < 0x64U) {
         temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 3;
+        *(s32 *)((u8 *)&gParticleType + temp_v0) = 3;
         gParticleCount += 1;
         temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, s32 *, 4) = arg0;
@@ -47,7 +47,7 @@ void particle_add_simple(s32 arg0) {
     temp_a1 = gParticleCount & 0xFFFF;
     if (temp_a1 < 0x64U) {
         temp_v0 = temp_a1 * 9;
-        *(&D_800C4400 + temp_v0) = 0;
+        *(&gParticleType + temp_v0) = 0;
         gParticleCount += 1;
         *(&gParticles + temp_v0) = arg0;
     }
@@ -61,7 +61,7 @@ void particle_add_sprite(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
     temp_v1 = gParticleCount & 0xFFFF;
     if (temp_v1 < 0x64U) {
         temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 2;
+        *(s32 *)((u8 *)&gParticleType + temp_v0) = 2;
         gParticleCount += 1;
         temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, s32 *, 0) = arg2;
@@ -84,7 +84,7 @@ void particle_add_colored(s32 arg0, s8 arg1, s8 arg2) {
     temp_v1 = gParticleCount & 0xFFFF;
     if (temp_v1 < 0x64U) {
         temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 4;
+        *(s32 *)((u8 *)&gParticleType + temp_v0) = 4;
         gParticleCount += 1;
         temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, s32 *, 0) = arg0;
@@ -101,7 +101,7 @@ void particle_add_billboard(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, u1
     temp_v1 = gParticleCount & 0xFFFF;
     if (temp_v1 < 0x64U) {
         temp_v0 = temp_v1 * 0x24;
-        *(s32 *)((u8 *)&D_800C4400 + temp_v0) = 1;
+        *(s32 *)((u8 *)&gParticleType + temp_v0) = 1;
         gParticleCount += 1;
         temp_v0_2 = temp_v0 + (u8 *)&gParticles;
         M2C_FIELD(temp_v0_2, f32 *, 0xC) = arg2;
@@ -315,7 +315,7 @@ void particles_draw(Gfx **gp)
             _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((PdT2 *) p)->s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
         }
-        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&D_800AED26))[((PdT2 *) p)->spr * 2] & 0x3FF) * 0xC);
+        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIdsB))[((PdT2 *) p)->spr * 2] & 0x3FF) * 0xC);
         {
           {
             Gfx *_g = (Gfx *) (g++);

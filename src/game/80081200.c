@@ -92,7 +92,7 @@ extern s32 gDebugCodeLastButton;
 extern s32 gFireIdle;
 extern s32 gBPressWindow;
 extern s32 gIdleInputCount;
-extern u8 D_800AF141;
+extern u8 gDebugCodeState;
 extern void *gPlayer;
 extern void *gCurLevel;
 extern u8 gShowFps;
@@ -122,7 +122,7 @@ extern u8 gContPadsReplay;
 extern s32 D_800C6808;
 extern f32 gStickMagnitude;
 extern M2C_UNK gSfxPlayer;
-extern s32 D_800D3FA0;
+extern s32 gProfTimers;
 extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
 extern M2C_UNK gSiMesgQueue;
@@ -137,8 +137,8 @@ extern M2C_UNK gPiDmaQueue;
 extern s32 gReplayData;
 extern u8 gFrontendActive;
 extern s32 gFrontendState;
-extern f32 D_800E9B98;
-extern f32 D_800E9BB8;
+extern f32 gCameraViewMatrix02;
+extern f32 gCameraViewMatrix22;
 extern f32 gCameraRightX;
 extern f32 gCameraForwardX;
 extern f32 gCameraRightZ;
@@ -240,7 +240,7 @@ inline void prof_reset(s32 arg0, s32 arg1) {
 }
 
 inline void prof_begin(s32 arg0) {
-    *(u64 *)((u8 *)&D_800D3FA0 + (arg0 << 5)) = ((u64 (*)(void))osGetTime)();
+    *(u64 *)((u8 *)&gProfTimers + (arg0 << 5)) = ((u64 (*)(void))osGetTime)();
 }
 
 inline void prof_end(s32 id) {
@@ -895,7 +895,7 @@ void cont_read(CrrCtx *c) {
             c->fy = -1.0f;
         }
     }
-    if (D_800AF141 == 0) {
+    if (gDebugCodeState == 0) {
         if (gDebugCodeLastButton != 0 && gDebugCodeLastButton != c->held && c->held != 0) {
             if (gDebugCodeLastButton == 8 && c->held == 1) {
                 gDebugCodeLastButton = c->held;
@@ -986,9 +986,9 @@ void input_update(u8 *a) {
         return;
     }
     if (PL[0xC0] != 0) {
-        v.x = -D_800E9B98;
+        v.x = -gCameraViewMatrix02;
         v.y = 0.0f;
-        v.z = -D_800E9BB8;
+        v.z = -gCameraViewMatrix22;
         gStickMagnitude = 0.0f;
         PCAM(v, PL);
         return;

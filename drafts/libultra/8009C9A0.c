@@ -9,7 +9,7 @@ void __osPfsGetInitData(s8 *arg0, s16 *arg1);            /* static */
 extern u8 D_800E016C;
 extern s8 __osContLastCmd;
 extern s8 __osPfsPifRam;
-extern s32 D_800E9D8C;
+extern s32 __osPfsPifStatus;
 
 s32 osPfsIsPlug(s32 arg0, s8 *arg1) {
     s16 sp10;
@@ -79,7 +79,7 @@ void __osPfsRequestData(s8 arg0) {
 
     var_a3 = &__osPfsPifRam;
     var_a2 = 0;
-    D_800E9D8C = 1;
+    __osPfsPifStatus = 1;
     sp1 = 1;
     __osContLastCmd = arg0;
     sp0 = 0xFF;

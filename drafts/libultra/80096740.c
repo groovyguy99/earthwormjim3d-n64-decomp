@@ -7,7 +7,7 @@ extern s32 *gIsvStatus;
 extern s32 *gIsvData;
 extern s32 *gIsvBusy;
 extern s32 gIsvColumn;
-extern s32 D_800D27B4;
+extern s32 gIsvEnabled;
 
 s32 is_proutSyncPrintf(u8 *arg1, s32 arg2) {
     s32 temp_v0;
@@ -111,7 +111,7 @@ loop_33:
 void osSyncPrintf(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 (*var_a0)(u8 *, s32);
 
-    if (D_800D27B4 != 0) {
+    if (gIsvEnabled != 0) {
         var_a0 = is_proutSyncPrintf;
     } else {
         var_a0 = proutSyncPrintf;
@@ -120,7 +120,7 @@ void osSyncPrintf(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void isPrintf(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (D_800D27B4 != 0) {
+    if (gIsvEnabled != 0) {
         _Printf(is_proutSyncPrintf, 0, arg0, &arg1);
     }
 }

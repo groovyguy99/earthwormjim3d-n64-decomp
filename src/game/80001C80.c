@@ -48,21 +48,21 @@ extern u16 gRumblePeriod;
 extern s16 gRumbleStart;
 extern s16 gRumbleEnd;
 extern M2C_UNK gRumblePfs;
-extern s32 D_800D40F0;
+extern s32 gControllerPort;
 extern s32 gStreamBuffer;
 extern s32 gStreamBufferSize;
-extern u16 D_800D9C58;
-extern u32 D_800D9C5C;
+extern u16 gStreamRingPos;
+extern u32 gStreamStartOffset;
 extern u32 gCutsceneTime;
 extern u16 gCutsceneSeq;
 extern u16 gCutsceneEvent;
-extern M2C_UNK *D_800D9C78;
+extern M2C_UNK *gStreamData;
 extern u32 D_800E1A78;
 extern u16 gMusicStreamId;
 extern u16 D_800E1A90;
 extern M2C_UNK gStreamDmaIoMesg;
 extern M2C_UNK gStreamDmaQueue;
-extern M2C_UNK D_800EA3D0;
+extern M2C_UNK gAdpcmDeltaTable;
 extern M2C_UNK D_CACCF0;
 
 typedef struct { s32 x0; s32 x4; u8 b8; u8 p9[3]; struct { s32 x0; s32 x4; } *xC; } MsiObj;
@@ -75,7 +75,7 @@ void music_stream_init(MsiCfg *cfg) {
 
     for (j = 0; j < 0x30; j++) {
         for (i = 0; i < 16; i++) {
-            ((s16 *)&D_800EA3D0)[k++] = (j * 24 + 64) * (i - 7);
+            ((s16 *)&gAdpcmDeltaTable)[k++] = (j * 24 + 64) * (i - 7);
         }
     }
     msd_buf.st.x1C = msd_buf.buf + 0x10;
@@ -85,7 +85,7 @@ void music_stream_init(MsiCfg *cfg) {
     p = &(*cfg->objs)->x0;
     gStreamBuffer = *p;
     gStreamBufferSize = 800;
-    D_800D9C5C = 0x0FFFFFFF;
+    gStreamStartOffset = 0x0FFFFFFF;
     gStreamPlaying = 0;
     gCutsceneSeq = 0;
     gCutsceneEvent = 0;
@@ -145,7 +145,7 @@ void music_stream_dma(u32 off)
   msd_buf.st.rem = a;
 }
 
-extern VssState vss_state __asm__("D_800D9C5C");
+extern VssState vss_state __asm__("gStreamStartOffset");
 inline void voice_stream_select(s32 i) {
     vss_state.len = gCutEventDefs[i].len;
     vss_state.start = gCutEventDefs[i].start;
@@ -215,20 +215,20 @@ s16 *stream_dma_callback(u16 n) {
     base = (u8 *)&gCutsceneTime; asm("":"=r"(base):"0"(base));
     {
     register s32 v asm("$2"); register s32 q asm("$3");
-    idx = *(u32 *)base; asm(""); q = D_800D9C5C; asm(""); v = D_800D9C58; asm("");
+    idx = *(u32 *)base; asm(""); q = gStreamStartOffset; asm(""); v = gStreamRingPos; asm("");
     idx = idx - q; asm(""); nn = n; asm(""); v = v + nn; asm("");
     if (v >= 0x209) {
-        D_800D9C58 = 0;
+        gStreamRingPos = 0;
     }
     asm("");
-    v = (s32)D_800D9C78; asm(""); v = v + idx; b = *(u8 *)v; asm("");
+    v = (s32)gStreamData; asm(""); v = v + idx; b = *(u8 *)v; asm("");
     }
     t = 0;
     if (nn != 0) {
     register u8 *act asm("$11"); register u16 *vol asm("$12"); register s16 *tab asm("$17"); register u16 *w asm("$9"); register s16 *ring asm("$16"); register s32 one asm("$15"); register s32 cnt asm("$14"); register u32 nb asm("$8");
     act = base + 12; asm("");
     vol = (u16 *)(base + 10); asm("");
-    tab = (s16 *)&D_800EA3D0; asm("");
+    tab = (s16 *)&gAdpcmDeltaTable; asm("");
     w = (u16 *)(base - 12); asm("");
     ring = (s16 *)(base - 1220); asm("");
     one = 1; asm("");
@@ -274,7 +274,7 @@ s16 *stream_dma_callback(u16 n) {
             *act = 0;
         } else {
             register s32 v asm("$2"); register u8 *q asm("$3");
-            idx++; v = *(s32 *)(act - 12); asm(""); q = (u8 *)D_800D9C78; asm(""); *act = one; asm(""); v = v + 1; asm(""); q = q + idx; asm(""); *(s32 *)(act - 12) = v; asm("");
+            idx++; v = *(s32 *)(act - 12); asm(""); q = (u8 *)gStreamData; asm(""); *act = one; asm(""); v = v + 1; asm(""); q = q + idx; asm(""); *(s32 *)(act - 12) = v; asm("");
             b = *q;
         }
         t++;
@@ -296,7 +296,7 @@ s16 *stream_dma_callback(u16 n) {
 }
 
 void rumble_motor_init(void) {
-    s32 *p = &D_800D40F0;
+    s32 *p = &gControllerPort;
     if (*p != -1) {
         if (osMotorInit((u8 *)p + 4, &gRumblePfs, *p) != 0) {
             gRumblePresent = 0;

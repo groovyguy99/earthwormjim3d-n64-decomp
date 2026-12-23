@@ -33,14 +33,14 @@ extern M2C_UNK D_800C0060;
 extern f32 D_800D2790;
 extern s16 D_800D2794;
 extern M2C_UNK D_800D2F10;
-extern M2C_UNK D_800D2F20;
+extern M2C_UNK gDialogTextBufB;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D40D8;
 extern s32 D_800D40EC;
 extern M2C_UNK D_800D6208;
 extern u8 gMenuActive;
 extern M2C_UNK D_800E0540;
-extern M2C_UNK D_800E9A28;
+extern M2C_UNK gDialogTextBufA;
 extern M2C_UNK D_800E9BD0;
 
 void hint_play_sfx(void) {
@@ -688,14 +688,14 @@ M2C_UNK *dialog_load_text(s32 arg0) {
     void *temp_s4;
     void *temp_s4_3;
 
-    temp_s5_2 = (s32) &D_800E9A28 & ~0xF;
+    temp_s5_2 = (s32) &gDialogTextBufA & ~0xF;
     temp_s4 = ((arg0 & 0xFFFF) * 0x18) + &D_6440B0;
     temp_s4_2 = (s32) temp_s4 & ~0xF;
     temp_s0 = ((s32) (temp_s4 + 0x18 + 0x10) & ~0xF) - temp_s4_2;
     osInvalDCache(temp_s5_2, temp_s0);
     osPiStartDma(&D_800D6208, 0, 0, temp_s4_2, temp_s5_2, temp_s0, &D_800E0540);
     osRecvMesg(&D_800E0540, 0, 1);
-    temp_s5 = (s32) &D_800D2F20 & ~0xF;
+    temp_s5 = (s32) &gDialogTextBufB & ~0xF;
     temp_s4_3 = *((D_800D2794 * 4) + (temp_s5_2 + (temp_s4 - temp_s4_2))) + &D_6440B0;
     temp_s4_4 = (s32) temp_s4_3 & ~0xF;
     temp_s6 = temp_s4_3 - temp_s4_4;
