@@ -448,8 +448,8 @@ s32 player_reset(Player *p, u8 full) {
     p->state = 0;
     p->unk2EC = 5.0f;
     player_camera_update(v, p);
-    p->unk28C = -1;
-    p->unk28B = -1;
+    p->sfxVoice = -1;
+    p->sfxScript = -1;
     p->mode = 0;
     p->flagCount = 0;
     p->unk2C4 = z;

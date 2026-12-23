@@ -101,7 +101,7 @@ extern u8 gShowHeap;
 extern f32 gTimeScale;
 extern M2C_UNK D_800C2090;
 extern M2C_UNK gSfxPlayer;
-extern u16 gDebugHeldLoops;
+extern u16 gSfxQueueCount;
 extern M2C_UNK gControllerState;
 extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
@@ -2071,7 +2071,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, Player *pl) {
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", gDebugObjCount);
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", gDebugPolyCount);
         text_draw(gp, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", gDebugCollisionCount);
-        text_draw(gp, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", gDebugHeldLoops);
+        text_draw(gp, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", gSfxQueueCount);
         text_draw(gp, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", sfx_count_active());
     }
     gDebugCollisionCount = 0;

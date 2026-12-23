@@ -33,8 +33,8 @@ typedef struct {
     /* 0x284 */ s16 unk284;
     /* 0x286 */ s16 unk286;
     u8 pad288[0x3];
-    /* 0x28B */ s8 unk28B;
-    /* 0x28C */ s8 unk28C;
+    /* 0x28B */ s8 sfxScript;  /* running sound script, -1 = none */
+    /* 0x28C */ s8 sfxVoice;  /* voice it is using, -1 = none, -2 = queued */
     /* 0x290 */ s32 cameraRideTimer;  /* frames left under a camera control object */
     /* 0x294 */ u8 highJump;
     /* 0x295 */ u8 inLiquid;

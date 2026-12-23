@@ -82,7 +82,7 @@ extern u8 gShowHeap;
 extern f32 D_800AF164;
 extern M2C_UNK D_800C2090;
 extern M2C_UNK D_800D3720;
-extern u16 gDebugHeldLoops;
+extern u16 gSfxQueueCount;
 extern M2C_UNK D_800D40D8;
 extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
@@ -4092,7 +4092,7 @@ block_17:
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x8C, "obj:%d", (s32) gDebugObjCount);
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0x98, "pol:%d", (s32) gDebugPolyCount);
             text_draw(arg0, 0.5f, 0.0f, 0xC8, 0xA5, "cth:%d", (s32) gDebugCollisionCount);
-            text_draw(arg0, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", (s32) gDebugHeldLoops);
+            text_draw(arg0, 0.4f, 0.0f, 0xC8, 0xB4, "held loops:%d", (s32) gSfxQueueCount);
             text_draw(arg0, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", sfx_count_active());
         }
         gDebugCollisionCount = 0;

@@ -2,24 +2,10 @@
 #include "vec3f.h"
 #include "level.h"
 #include "player.h"
+#include "sfx.h"
 
 #include "m2c_macros.h"
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    u8 pad[0xC];
-    s32 x18;
-    s32 x1C;
-    u8 x20;
-    u8 pad2[3];
-} SfxEnt;
-typedef struct {
-    u8 pad[0x1F0];
-    s32 count;
-    SfxEnt e[20];
-} SfxOwner;
 
 void sfx_set_fx(s32 arg0); /* static */
 
@@ -45,18 +31,14 @@ f64 sqrt(f64, f32);                          /* extern */
 s32 sfx_play();
 s32 sfx_play_3d();
 void sfx_stop_obj_id();
+extern SfxDef gSfxDefs[];
 extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
 extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
-extern M2C_UNK gSfxScripts;
+extern SfxScript gSfxScripts[];
 extern M2C_UNK gCharSfx4 __asm__("gCharAnimTable+0x5C");
 extern s32 gSfxFxType;
 extern M2C_UNK gSfxPlayer;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad[0x20];
-} SfxVoiceGL;
-extern SfxVoiceGL gSfxSlots[];
+extern SfxVoice gSfxSlots[];
 extern M2C_UNK gSfxSlotObj;
 extern M2C_UNK gSfxSlotHandle;
 extern s32 gSfxSlotId;
@@ -69,33 +51,33 @@ extern u16 gSfxFxValue;
 
 void sfx_voice_stop(u8 *base, s32 idx) {
     u8 *v = base + idx * 0x28;
-    if (v[0x24] != 0) {
-        MusHandleStop(*(s32 *)(v + 0x18), 1);
-        *(s32 *)(v + 0x1C) = 0;
-        *(s32 *)(v + 0x28) = 0;
-        *(s32 *)(v + 8) = 0;
-        *(s32 *)(v + 0xC) = 0;
-        *(s32 *)(v + 0x10) = 0;
-        v[0x24] = 0;
+    if (((SfxPlayer *)base)->voices[idx].looping != 0) {
+        MusHandleStop(((SfxPlayer *)base)->voices[idx].handle, 1);
+        ((SfxPlayer *)base)->voices[idx].id = 0;
+        ((SfxPlayer *)base)->voices[idx].dist = 0;
+        ((SfxPlayer *)base)->voices[idx].ownerType = 0;
+        ((SfxPlayer *)base)->voices[idx].obj = 0;
+        ((SfxPlayer *)base)->voices[idx].vol = 0;
+        ((SfxPlayer *)base)->voices[idx].looping = 0;
     } else {
-        s32 h = *(s32 *)(v + 0x18);
-        *(s32 *)(v + 0x1C) = 0;
-        *(s32 *)(v + 0x28) = 0;
-        *(s32 *)(v + 8) = 0;
-        *(s32 *)(v + 0xC) = 0;
-        *(s32 *)(v + 0x10) = 0;
-        v[0x24] = 0;
+        s32 h = ((SfxPlayer *)base)->voices[idx].handle;
+        ((SfxPlayer *)base)->voices[idx].id = 0;
+        ((SfxPlayer *)base)->voices[idx].dist = 0;
+        ((SfxPlayer *)base)->voices[idx].ownerType = 0;
+        ((SfxPlayer *)base)->voices[idx].obj = 0;
+        ((SfxPlayer *)base)->voices[idx].vol = 0;
+        ((SfxPlayer *)base)->voices[idx].looping = 0;
         MusHandleStop(h, 0);
     }
-    *(s32 *)(v + 0x18) = 0;
+    ((SfxPlayer *)v)->voices[0].handle = 0;
 }
 
 s32 sfx_count_active(void) {
     s32 n = 0;
     s32 i;
     for (i = 0; i < 10; i++) {
-        if (gSfxSlots[i].x0 != 0) {
-            n += gSfxSlots[i].x4 != 0;
+        if (gSfxSlots[i].ownerType != 0) {
+            n += gSfxSlots[i].obj != 0;
         }
     }
     return n;
@@ -148,49 +130,23 @@ s32 sfx_count_id(u8 *arg0, s32 arg1) {
     s32 sum = 0;
     s32 i;
     for (i = 0; i < 0xC; i++) {
-        if (*(s32 *)(arg0 + i * 0x28 + 8) != 0 && *(s32 *)(arg0 + i * 0x28 + 0x1C) == arg1) {
-            sum += MusHandleAsk(*(s32 *)(arg0 + i * 0x28 + 0x18));
+        if (((SfxPlayer *)arg0)->voices[i].ownerType != 0 && ((SfxPlayer *)arg0)->voices[i].id == arg1) {
+            sum += MusHandleAsk(((SfxPlayer *)arg0)->voices[i].handle);
         }
     }
     return sum;
 }
 
-typedef struct {
-    s32 n;
-    s32 id;
-    s32 time;
-    s32 a;
-    s32 b;
-} SvfScr;
 typedef union {
     f32 f;
     u16 h[2];
 } SvfF;
-typedef struct {
-    f32 v[3];
-} SvfV;
-typedef struct {
-    s32 id;
-    SvfScr *scr;
-    u32 timer;
-    SvfV pos;
-    u32 mode;
-    u8 *obj;
-    u8 done;
-    u8 loop;
-    u8 pad[2];
-} SvfE;
-typedef struct {
-    u8 pad[0x1F0];
-    s32 count;
-    SvfE e[20];
-} SvfO;
 #define SVF_MUL8(x)                                                                                                    \
     if ((x).f != 0.0f) {                                                                                               \
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                              \
     }
-void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8 loop) {
+void sfx_script_start(SfxPlayer *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8 loop) {
     s32 freei = -1;
     u32 maxt = 0;
     s32 best = 0;
@@ -198,22 +154,22 @@ void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8
     s32 i;
     u32 j;
     u8 *new_var;
-    SvfScr *s;
-    SvfO *p;
-    SvfO *e;
+    SfxScript *s;
+    SfxPlayer *p;
+    SfxPlayer *e;
     s32 sid;
     s32 sa;
     s32 sb;
     u8 *q;
-    for (j = 0, q = (u8 *)m; j < 20; j++, q += sizeof(SvfE)) {
-        if ((*((void **)(q + 0x1F8))) == 0) {
+    for (j = 0, q = (u8 *)m; j < 20; j++, q += sizeof(SfxScriptSlot)) {
+        if ((m->scripts[j].script) == 0) {
             freei = j;
         }
         new_var = q;
-        if ((obj != 0) && ((*((u8 **)(new_var + 0x210))) == obj)) {
+        if ((obj != 0) && ((m->scripts[j].obj) == obj)) {
             return;
         }
-        cnt += (*((s32 *)(new_var + 0x1F4))) == id;
+        cnt += (m->scripts[j].id) == id;
     }
 
     if ((id == gSfx471Sound) & (cnt >= 2)) {
@@ -221,25 +177,25 @@ void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8
     }
     if (freei == (-1)) {
         for (i = 0; i < 20; i++) {
-            if (m->e[i].timer >= maxt) {
-                maxt = m->e[i].timer;
+            if (m->scripts[i].timer >= maxt) {
+                maxt = m->scripts[i].timer;
                 best = i;
             }
         }
 
-        ((void (*)(SvfO *, s32))sfx_script_stop)(m, best);
+        ((void (*)(SfxPlayer *, s32))sfx_script_stop)(m, best);
         sfx_script_start(m, id, arg2, pos, obj, mode, loop);
         return;
     }
-    m->count++;
-    m->e[freei].scr = (SvfScr *)(((u8 *)(&gSfxScripts)) + (id * 100));
-    m->e[freei].timer = 0;
-    m->e[freei].id = id;
-    m->e[freei].loop = loop;
+    m->scriptCount++;
+    m->scripts[freei].script = &gSfxScripts[id];
+    m->scripts[freei].timer = 0;
+    m->scripts[freei].id = id;
+    m->scripts[freei].loop = loop;
     if (pos == 0) {
-        m->e[freei].pos.v[0] = -1.0f;
+        m->scripts[freei].pos.v[0] = -1.0f;
     } else {
-        m->e[freei].pos = *((SvfV *)pos);
+        m->scripts[freei].pos = *((SfxPos *)pos);
         if (mode == 3) {
             if (((SvfF *)pos)[0].f != 0.0f) {
                 u16 t_ = ((SvfF *)pos)[0].h[0];
@@ -255,33 +211,33 @@ void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8
             };
         }
     }
-    m->e[freei].obj = obj;
-    m->e[freei].mode = mode;
+    m->scripts[freei].obj = obj;
+    m->scripts[freei].ownerType = mode;
     switch (mode) {
         case 1:
-            obj[0x28B] = freei;
+            ((Player *)obj)->sfxScript = freei;
             break;
 
         case 3:
-            obj[0xCE] = freei;
+            ((LevelObj *)obj)->sfxScript = freei;
             break;
 
         case 2:
-            obj[0x141] = freei;
+            ((Character *)obj)->sfxScript = freei;
             break;
 
         case 4:
-            obj[0xA6] = freei;
+            ((SpawnedObj *)obj)->sfxScript = freei;
             break;
     }
 
-    e = (SvfO *)(((u8 *)m) + (freei * (sizeof(SvfE))));
-    s = e->e[0].scr;
-    sid = s->id;
-    sa = s->a;
-    sb = s->b;
-    if ((*(((u8 *)(&gSfxTable)) + (sid * 24))) == 1) {
-        e->e[0].done = 1;
+    e = (SfxPlayer *)(((u8 *)m) + (freei * (sizeof(SfxScriptSlot))));
+    s = e->scripts[0].script;
+    sid = s->events[0].id;
+    sa = s->events[0].vol;
+    sb = s->events[0].pitch;
+    if ((*(&gSfxDefs[sid].loop)) == 1) {
+        e->scripts[0].done = 1;
     }
     if (pos == 0) {
         sfx_play((void *)m, sid, sa, sb, (f32 *)obj, mode);
@@ -291,28 +247,6 @@ void sfx_script_start(SvfO *m, s32 id, s32 arg2, f32 *pos, u8 *obj, u32 mode, u8
     }
 }
 
-typedef struct {
-    u8 *obj;
-    u8 *pos;
-    s32 x8;
-    s32 xC;
-    s32 type;
-    s32 x14;
-    u8 x18;
-    u8 x19;
-    u16 x1A;
-} SvrQ;
-typedef struct {
-    u8 p0[0x10];
-    s32 x10;
-    u8 x14;
-    u8 p15;
-    u16 x16;
-    u8 p18[4];
-    s32 x1C;
-    s32 x20;
-    u8 p24[4];
-} SvrV;
 void sfx_queue_voice(u8 *so, s32 unused, u8 *obj, u32 type) {
     u8 *pos;
     u8 found = 0;
@@ -320,38 +254,37 @@ void sfx_queue_voice(u8 *so, s32 unused, u8 *obj, u32 type) {
     s8 v;
     s8 s;
     s32 i;
-    SvrQ *q;
-    SvrV *vv;
+    SfxQueued *q;
 
     switch (type) {
         case 3:
-            s = obj[0xCE];
-            v = obj[0xCF];
+            s = ((LevelObj *)obj)->sfxScript;
+            v = ((LevelObj *)obj)->sfxVoice;
             pos = obj + 0xA0;
             fl = 1;
-            ((s8 *)obj)[0xCE] = -1;
-            ((s8 *)obj)[0xCF] = -2;
+            ((LevelObj *)obj)->sfxScript = -1;
+            ((LevelObj *)obj)->sfxVoice = -2;
             break;
         case 4:
             pos = NULL;
-            s = obj[0xA6];
-            v = obj[0xA7];
-            ((s8 *)obj)[0xA6] = -1;
-            ((s8 *)obj)[0xA7] = -1;
+            s = ((SpawnedObj *)obj)->sfxScript;
+            v = ((SpawnedObj *)obj)->sfxVoice;
+            ((SpawnedObj *)obj)->sfxScript = -1;
+            ((SpawnedObj *)obj)->sfxVoice = -1;
             break;
         case 1:
             pos = obj + 0x30;
-            s = obj[0x28B];
-            v = obj[0x28C];
-            ((s8 *)obj)[0x28B] = -1;
-            ((s8 *)obj)[0x28C] = -1;
+            s = ((Player *)obj)->sfxScript;
+            v = ((Player *)obj)->sfxVoice;
+            ((Player *)obj)->sfxScript = -1;
+            ((Player *)obj)->sfxVoice = -1;
             break;
         case 2:
-            s = obj[0x141];
-            v = obj[0x142];
+            s = ((Character *)obj)->sfxScript;
+            v = ((Character *)obj)->sfxVoice;
             pos = obj + 0x70;
-            ((s8 *)obj)[0x141] = -1;
-            ((s8 *)obj)[0x142] = -1;
+            ((Character *)obj)->sfxScript = -1;
+            ((Character *)obj)->sfxVoice = -1;
             break;
         default:
             pos = NULL;
@@ -359,25 +292,24 @@ void sfx_queue_voice(u8 *so, s32 unused, u8 *obj, u32 type) {
             s = -1;
             break;
     }
-    if (pos != NULL && *(u16 *)(so + 0x52C) < 30 && v >= 0) {
-        for (i = *(u16 *)(so + 0x52C) - 1; i >= 0; i--) {
-            if (((SvrQ *)(so + 0x530))[i].obj == obj) {
+    if (pos != NULL && ((SfxPlayer *)so)->queueCount < 30 && v >= 0) {
+        for (i = ((SfxPlayer *)so)->queueCount - 1; i >= 0; i--) {
+            if (((SfxPlayer *)so)->queue[i].obj == obj) {
                 i = 0;
                 found = 1;
             }
         }
         if (!found) {
-            q = (SvrQ *)(so + 0x530) + *(u16 *)(so + 0x52C);
-            (*(u16 *)(so + 0x52C))++;
-            vv = (SvrV *)so + v;
-            q->type = type;
+            q = ((SfxPlayer *)so)->queue + ((SfxPlayer *)so)->queueCount;
+            (((SfxPlayer *)so)->queueCount)++;
+            q->ownerType = type;
             q->obj = obj;
-            q->x19 = fl;
-            q->x14 = vv->x10;
-            q->x18 = vv->x14;
-            q->x1A = vv->x16;
-            q->x8 = vv->x1C;
-            q->xC = vv->x20;
+            q->posTimes8 = fl;
+            q->vol = ((SfxPlayer *)so)->voices[v].vol;
+            q->positional = ((SfxPlayer *)so)->voices[v].positional;
+            q->range = ((SfxPlayer *)so)->voices[v].range;
+            q->id = ((SfxPlayer *)so)->voices[v].id;
+            q->fx = ((SfxPlayer *)so)->voices[v].fx;
             q->pos = pos;
         }
     }
@@ -385,48 +317,19 @@ void sfx_queue_voice(u8 *so, s32 unused, u8 *obj, u32 type) {
         sfx_voice_stop(so, v);
     }
     if ((u8)s < 20) {
-        if (((SfxOwner *)so)->e[s].x20 == 0) {
+        if (((SfxPlayer *)so)->scripts[s].done == 0) {
             sfx_script_stop(so, s);
         } else {
-            ((SfxOwner *)so)->e[s].x20 = 0;
+            ((SfxPlayer *)so)->scripts[s].done = 0;
         }
     }
 }
 
-typedef struct {
-    s32 snd;
-    u32 vol;
-    s32 x8;
-    s32 xC;
-    s32 scr;
-    u8 loop;
-    u8 pad[3];
-} SvsT;
-extern SvsT svs_tbl[] __asm__("gSfxDefs");
-typedef struct {
-    s32 mode;
-    u8 *obj;
-    s32 vol;
-    u8 b;
-    u8 p;
-    u16 h;
-    s32 handle;
-    s32 id;
-    s32 tbl;
-    u8 flag;
-    u8 p2[3];
-    f32 f;
-    s32 x24;
-} SvsV;
-typedef struct {
-    u8 p[8];
-    SvsV v[12];
-} SvsO;
 s32 sfx_voice_alloc();
 static inline s32 svs_free(void) {
     s32 i;
     for (i = 0; i < 10; i++) {
-        if (gSfxSlots[i].x0 == 0 || gSfxSlots[i].x4 == 0) {
+        if (gSfxSlots[i].ownerType == 0 || gSfxSlots[i].obj == 0) {
             return i;
         }
     }
@@ -434,25 +337,25 @@ static inline s32 svs_free(void) {
 }
 static inline u8 svs_claim(u8 *so, u8 *obj, s32 v, u32 mode, s32 id) {
     s32 i;
-    if (svs_tbl[id].loop == 1 && obj != NULL) {
+    if (gSfxDefs[id].loop == 1 && obj != NULL) {
         for (i = 0; i < 10; i++) {
-            if (((SvsO *)so)->v[i].obj == obj && ((SvsO *)so)->v[i].flag == 1) {
+            if (((SfxPlayer *)so)->voices[i].obj == obj && ((SfxPlayer *)so)->voices[i].looping == 1) {
                 return 0;
             }
         }
-        ((SvsO *)so)->v[v].flag = 1;
+        ((SfxPlayer *)so)->voices[v].looping = 1;
         switch (mode) {
             case 3:
-                obj[0xCF] = v;
+                ((LevelObj *)obj)->sfxVoice = v;
                 break;
             case 4:
-                obj[0xA7] = v;
+                ((SpawnedObj *)obj)->sfxVoice = v;
                 break;
             case 1:
-                obj[0x28C] = v;
+                ((Player *)obj)->sfxVoice = v;
                 break;
             case 2:
-                obj[0x142] = v;
+                ((Character *)obj)->sfxVoice = v;
                 break;
         }
     }
@@ -462,9 +365,9 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     u32 n;
     s32 i, v;
     f32 k = 0.2f;
-    SvsV *e;
+    SfxVoice *e;
 
-    if (id == 13 || so[0x4FC] == 0) {
+    if (id == 13 || ((SfxPlayer *)so)->sfxEnabled == 0) {
         return 0;
     }
     if (id == 0xED) {
@@ -478,8 +381,8 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     }
     n = 0;
     for (i = 0; i < 12; i++) {
-        if (((SvsO *)so)->v[i].mode != 0 && ((SvsO *)so)->v[i].id == id) {
-            n += MusHandleAsk(((SvsO *)so)->v[i].handle);
+        if (((SfxPlayer *)so)->voices[i].ownerType != 0 && ((SfxPlayer *)so)->voices[i].id == id) {
+            n += MusHandleAsk(((SfxPlayer *)so)->voices[i].handle);
         }
     }
     if (n >= 2) {
@@ -493,25 +396,25 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
             return 0;
         }
     }
-    e = &((SvsO *)so)->v[v];
+    e = &((SfxPlayer *)so)->voices[v];
     if (!svs_claim(so, obj, v, mode, id)) {
         return 0;
     }
     if (vol == 0) {
         e->handle = 0;
     } else {
-        e->handle = MusStartEffect2(svs_tbl[id].snd, vol, pan, b10, -1);
+        e->handle = MusStartEffect2(gSfxDefs[id].fx, vol, pan, b10, -1);
     }
     if (e->handle != 0 || vol == 0) {
-        e->mode = mode;
+        e->ownerType = mode;
         e->obj = obj;
         e->vol = vol;
-        e->b = b6;
-        e->h = h7;
+        e->positional = b6;
+        e->range = h7;
         e->id = id;
-        e->f = f9;
-        e->tbl = svs_tbl[id].snd;
-        e->x24 = *(s32 *)&gCurLevel->ticks;
+        e->dist = f9;
+        e->fx = gSfxDefs[id].fx;
+        e->startTick = *(s32 *)&gCurLevel->ticks;
         if (e->handle != 0) {
             if (pitch != 100) {
                 MusHandleSetFreqOffset(e->handle, (pitch - 100) * k);
@@ -545,73 +448,40 @@ s32 sfx_get_obj_handle(s32 arg0, s32 arg1) {
     return -1;
 }
 
-typedef struct {
-    s32 id;
-    s32 w[6];
-} SfxQ;
-typedef struct {
-    u8 p0[0xC];
-    s32 id;
-    u8 p10[0x14];
-    u8 playing;
-    u8 p25[3];
-} SfxVc;
-typedef struct {
-    SfxVc v[10];
-    u8 p190[0x39C];
-    u16 nq;
-    u8 p52E[2];
-    SfxQ q[1];
-} SfxMgrO;
-void sfx_stop_owner(SfxMgrO *m, s32 id) {
+void sfx_stop_owner(SfxPlayer *m, s32 id) {
     s32 i;
     s32 j;
-    for (j = m->nq - 1; j >= 0; j--) {
-        if (m->q[j].id == id) {
-            m->nq--;
-            m->q[j] = m->q[m->nq];
+    for (j = m->queueCount - 1; j >= 0; j--) {
+        if (m->queue[j].obj == (u8 *)id) {
+            m->queueCount--;
+            m->queue[j] = m->queue[m->queueCount];
             j = 0;
         }
     }
     for (i = 0; i < 10; i++) {
-        if (m->v[i].id == id && m->v[i].playing) {
+        if (m->voices[i].obj == (u8 *)id && m->voices[i].looping) {
             sfx_voice_stop((u8 *)m, i);
         }
     }
 }
 
-typedef struct {
-    u8 p0[8];
-    s32 active;
-    u8 pC[0x14];
-    s32 id;
-} SfxSl;
-typedef struct {
-    SfxVc v[10];
-    u8 p190[0x60];
-    SfxSl s[20];
-    u8 p4A0[0x6C];
-    u16 nq;
-    u8 p52E[2];
-    SfxQ q[1];
-} SfxMgrA;
-void sfx_stop_owner_all(SfxMgrA *m, s32 id) {
+void sfx_stop_owner_all(SfxPlayer *m, s32 id) {
     s32 i;
     s32 j;
-    for (j = m->nq - 1; j >= 0; j--) {
-        if (m->q[j].id == id) {
-            m->nq--;
-            m->q[j] = m->q[m->nq];
+    for (j = m->queueCount - 1; j >= 0; j--) {
+        if (m->queue[j].obj == (u8 *)id) {
+            m->queueCount--;
+            m->queue[j] = m->queue[m->queueCount];
             j = 0;
         }
     }
     for (i = 0; i < 10; i++) {
-        if (m->v[i].id == id) {
+        if (m->voices[i].obj == id) {
             sfx_voice_stop((u8 *)m, i);
         }
     }
     for (i = 0; i < 20; i++) {
-        if (m->s[i].active != 0 && m->s[i].id == id) {
+        if (m->scripts[i].script != 0 && m->scripts[i].obj == id) {
             ((void (*)(u8 *, s32))sfx_script_stop)((u8 *)m, i);
         }
     }
@@ -672,9 +542,6 @@ s32 sfx_play_if_idle(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
     return 0;
 }
 
-static inline SvrV *spv(SvrV *a, s32 i) { SvrV *b = &a[i]; return b; }
-typedef struct { s32 x0; u32 vol; s32 x8; s32 xC; s32 scr; u8 loop; u8 pad[3]; } SfpT;
-extern SfpT sfp_tbl[] __asm__("gSfxDefs");
 static inline void sfp_slots(u8 *obj, u32 mode, s32 *pv, s32 *ps)
 {
     s32 v = -1, s = -1;
@@ -682,28 +549,28 @@ static inline void sfp_slots(u8 *obj, u32 mode, s32 *pv, s32 *ps)
     if (obj != NULL) {
         switch (mode) {
         case 3:
-            v = ((s8 *)obj)[0xCF];
-            s = ((s8 *)obj)[0xCE];
-            ((s8 *)obj)[0xCE] = -1;
-            ((s8 *)obj)[0xCF] = -1;
+            v = ((LevelObj *)obj)->sfxVoice;
+            s = ((LevelObj *)obj)->sfxScript;
+            ((LevelObj *)obj)->sfxScript = -1;
+            ((LevelObj *)obj)->sfxVoice = -1;
             break;
         case 4:
-            v = ((s8 *)obj)[0xA7];
-            s = ((s8 *)obj)[0xA6];
-            ((s8 *)obj)[0xA6] = -1;
-            ((s8 *)obj)[0xA7] = -1;
+            v = ((SpawnedObj *)obj)->sfxVoice;
+            s = ((SpawnedObj *)obj)->sfxScript;
+            ((SpawnedObj *)obj)->sfxScript = -1;
+            ((SpawnedObj *)obj)->sfxVoice = -1;
             break;
         case 1:
-            v = ((s8 *)obj)[0x28C];
-            s = ((s8 *)obj)[0x28B];
-            ((s8 *)obj)[0x28B] = -1;
-            ((s8 *)obj)[0x28C] = -1;
+            v = ((Player *)obj)->sfxVoice;
+            s = ((Player *)obj)->sfxScript;
+            ((Player *)obj)->sfxScript = -1;
+            ((Player *)obj)->sfxVoice = -1;
             break;
         case 2:
-            v = ((s8 *)obj)[0x142];
-            s = ((s8 *)obj)[0x141];
-            ((s8 *)obj)[0x141] = -1;
-            ((s8 *)obj)[0x142] = -1;
+            v = ((Character *)obj)->sfxVoice;
+            s = ((Character *)obj)->sfxScript;
+            ((Character *)obj)->sfxScript = -1;
+            ((Character *)obj)->sfxVoice = -1;
             break;
         default:
             v = -1;
@@ -716,10 +583,10 @@ static inline void sfp_slots(u8 *obj, u32 mode, s32 *pv, s32 *ps)
 }
 #define SFP_UNQUEUE(so, obj) { \
     s32 i_; \
-    for (i_ = *(u16 *)(so + 0x52C) - 1; i_ >= 0; i_--) { \
-        if (((SvrQ *)(so + 0x530))[i_].obj == obj) { \
-            (*(u16 *)(so + 0x52C))--; \
-            ((SvrQ *)(so + 0x530))[i_] = ((SvrQ *)(so + 0x530))[*(u16 *)(so + 0x52C)]; \
+    for (i_ = ((SfxPlayer *)so)->queueCount - 1; i_ >= 0; i_--) { \
+        if (((SfxPlayer *)so)->queue[i_].obj == obj) { \
+            (((SfxPlayer *)so)->queueCount)--; \
+            ((SfxPlayer *)so)->queue[i_] = ((SfxPlayer *)so)->queue[((SfxPlayer *)so)->queueCount]; \
             i_ = 0; \
         } \
     } }
@@ -729,9 +596,9 @@ s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
   unsigned long new_var2;
   s32 v;
   s32 s;
-  if (sfp_tbl[id].scr != (-1))
+  if (gSfxDefs[id].script != (-1))
   {
-    sfx_script_start(so, sfp_tbl[id].scr, 0, 0, obj, mode, sfp_tbl[id].loop);
+    sfx_script_start(so, gSfxDefs[id].script, 0, 0, obj, mode, gSfxDefs[id].loop);
     return;
   }
   if (mode != 1)
@@ -739,18 +606,18 @@ s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
     sfp_slots(obj, mode, &v, &s);
     if (v >= 0)
     {
-      if (spv((SvrV *) so, v)->x1C == id)
+      if (((SfxPlayer *)so)->voices[v].id == id)
       {
         return;
       }
       {
         s32 i_;
-        for (i_ = (*((u16 *) (so + 0x52C))) - 1; i_ >= 0; i_--)
+        for (i_ = ((SfxPlayer *)so)->queueCount - 1; i_ >= 0; i_--)
         {
-          if (((SvrQ *) (so + 0x530))[i_].obj == obj)
+          if (((SfxPlayer *)so)->queue[i_].obj == obj)
           {
-            (*((u16 *) (so + 0x52C)))--;
-            ((SvrQ *) (so + 0x530))[i_] = ((SvrQ *) (so + 0x530))[*((u16 *) (so + 0x52C))];
+            ((SfxPlayer *)so)->queueCount--;
+            ((SfxPlayer *)so)->queue[i_] = ((SfxPlayer *)so)->queue[((SfxPlayer *)so)->queueCount];
             i_ = 0;
           }
         }
@@ -764,12 +631,12 @@ s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
     {
       {
         s32 i_;
-        for (i_ = (*((u16 *) (so + 0x52C))) - 1; i_ >= 0; i_--)
+        for (i_ = ((SfxPlayer *)so)->queueCount - 1; i_ >= 0; i_--)
         {
-          if (((SvrQ *) (so + 0x530))[i_].obj == obj)
+          if (((SfxPlayer *)so)->queue[i_].obj == obj)
           {
-            (*((u16 *) (so + 0x52C)))--;
-            ((SvrQ *) (so + 0x530))[i_] = ((SvrQ *) (so + 0x530))[*((u16 *) (so + 0x52C))];
+            ((SfxPlayer *)so)->queueCount--;
+            ((SfxPlayer *)so)->queue[i_] = ((SfxPlayer *)so)->queue[((SfxPlayer *)so)->queueCount];
             i_ = 0;
           }
         }
@@ -782,17 +649,15 @@ s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
       sfx_script_stop(so, s);
     }
   }
-  new_var2 = sfp_tbl[id].vol;
+  new_var2 = gSfxDefs[id].vol;
   { u32 nv = (((f32) vol) / (new_var = 127.0f)) * ((f32) new_var2); vol = nv; }
-  if ((vol == 0) && (sfp_tbl[id].loop == 0))
+  if ((vol == 0) && (gSfxDefs[id].loop == 0))
   {
     return;
   }
   sfx_voice_start(so, mode, obj, vol, 0x80, pitch, 0, 100, id, 0, 0);
 }
 
-typedef struct { u8 p[0x1C]; s32 x1C; u8 q[8]; } Sp3S;
-static inline Sp3S *sp3s(Sp3S *a, s32 i) { Sp3S *b = &a[i]; return b; }
 typedef struct {
     s32 w[7];
 } Sp3E;
@@ -856,7 +721,7 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
     *((u16 *) (&m.z)) = (((*((u16 *) (&m.z))) & 0xFF80) - 0x180) | ((*((u16 *) (&m.z))) & 0x7F);
   }
   ;
-  if (so[0x4C4] == 1)
+  if (((SfxPlayer *)so)->listenAtCamera == 1)
   {
     l.x = p.x + m.x;
     l.y = p.y + m.y;
@@ -873,13 +738,13 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
     d.z = p.z + m.z;
   }
   dist = __builtin_fsqrt(((l.x * l.x) + (l.y * l.y)) + (l.z * l.z));
-  if (!(((f32) ((u32) svs_tbl[id].x8)) < dist) || !((*((u8 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0x15))) == 0) || ((r = svs_tbl[id].loop) != 0))
+  if (!(((f32) ((u32) gSfxDefs[id].range)) < dist) || !((gSfxDefs[id].noFalloff) == 0) || ((r = gSfxDefs[id].loop) != 0))
   {
-  if (svs_tbl[id].scr != (-1))
+  if (gSfxDefs[id].script != (-1))
   {
-    return ((s32 (*)()) sfx_script_start)(so, svs_tbl[id].scr, mat, pos, obj, mode, svs_tbl[id].loop);
+    return ((s32 (*)()) sfx_script_start)(so, gSfxDefs[id].script, mat, pos, obj, mode, gSfxDefs[id].loop);
   }
-  i = (*((u16 *) (so + 0x52C))) - 1;
+  i = ((SfxPlayer *)so)->queueCount - 1;
   if (i >= 0)
   {
   e = (u8 *)((i * 0x1C) + (s32)so);
@@ -887,7 +752,7 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   {
     if ((*((u8 **) (e + 0x530))) == obj)
     {
-      t = (u8 *)(((--(*((u16 *) (so + 0x52C)))) * 0x1C) + (s32)so);
+      t = (u8 *)(((--((SfxPlayer *)so)->queueCount) * 0x1C) + (s32)so);
       *((Sp3E *) (e + 0x530)) = *((Sp3E *) (t + 0x530));
       e = so;
       i = 0;
@@ -898,25 +763,25 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
 
   if (mode == 3)
   {
-    if ((((s8) obj[0xCF]) >= 0) && (id != sp3s((Sp3S *)so, (s8) obj[0xCF])->x1C))
+    if ((((LevelObj *)obj)->sfxVoice >= 0) && (id != ((SfxPlayer *)so)->voices[((LevelObj *)obj)->sfxVoice].id))
     {
       sfx_stop_obj_id(so, -1, obj, 3);
     }
   }
   vec3_normalize(&d.x);
   pan = -((d.x * (-gCameraRightX)) + (d.z * (-gCameraRightZ)));
-  if ((*((u8 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0x15))) == 0)
+  if ((gSfxDefs[id].noFalloff) == 0)
   {
-    tv = vol * (1.0f - (dist / ((u32) svs_tbl[id].x8)));
+    tv = vol * (1.0f - (dist / ((u32) gSfxDefs[id].range)));
     vol = tv & ((~tv) >> 31);
   }
   ip = ((pan + 1.0f) / 2.0f) * 255.0f;
-  new_var = svs_tbl[id].vol;
+  new_var = gSfxDefs[id].vol;
   { u32 nv = (vol / 127.0f) * new_var; vol = nv; }
-  if ((vol != 0) || ((r = svs_tbl[id].loop) != 0))
+  if ((vol != 0) || ((r = gSfxDefs[id].loop) != 0))
   {
-    lp = sfx_voice_start(so, mode, obj, vol, ip, pitch, 1, *((u16 *) ((((u8 *) svs_tbl) + (id * 0x18)) + 0xA)), id, dist, 0);
-    if ((vol == 0) && (svs_tbl[id].loop != 0))
+    lp = sfx_voice_start(so, mode, obj, vol, ip, pitch, 1, gSfxDefs[id].range, id, dist, 0);
+    if ((vol == 0) && (gSfxDefs[id].loop != 0))
     {
       sfx_queue_voice(so, id, obj, mode);
     }
@@ -930,45 +795,45 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
+/* voices[11]: the voice line fills in the slot a little differently */
 typedef struct {
-    f32 *track;
-    s32 x4;
-    s32 vol;
-    s8 once;
-    u8 pd;
-    s16 range;
-    s32 handle;
-    s32 id;
-    s32 snd;
-    u8 p1C[4];
-    f32 dist;
-    s32 x24;
-} SpaE;
+    /* 0x00 */ f32 *track;  /* follows this position */
+    s32 unk4;
+    /* 0x08 */ s32 vol;
+    /* 0x0C */ s8 positional;
+    /* 0x0E */ s16 range;
+    /* 0x10 */ s32 handle;
+    /* 0x14 */ s32 id;
+    /* 0x18 */ s32 fx;
+    u8 pad1C[4];
+    /* 0x20 */ f32 dist;
+    /* 0x24 */ s32 startTick;
+} SfxVoiceLine;
 s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) {
     Vec3f d;
     Vec3f dir;
     Vec3f off;
     f32 dist;
     s32 pan;
-    SpaE *e;
+    SfxVoiceLine *e;
     f32 pf;
     f32 lg;
     f32 la;
 
-    if (MusHandleAsk(*(s32 *)(so + 0x1D0)) != 0) {
+    if (MusHandleAsk(((SfxPlayer *)so)->voices[11].handle) != 0) {
         return 0;
     }
-    if (so[0x4FC] == 0) {
+    if (((SfxPlayer *)so)->sfxEnabled == 0) {
         return 0;
     }
-    off.x = *(f32 *)(ref + 0x30);
+    off.x = ((Player *)ref)->mtx[3][0];
     SPA_DIV8(off.x);
-    off.y = *(f32 *)(ref + 0x34);
+    off.y = ((Player *)ref)->mtx[3][1];
     SPA_DIV8(off.y);
-    off.z = *(f32 *)(ref + 0x38);
+    off.z = ((Player *)ref)->mtx[3][2];
     SPA_DIV8(off.z);
     if (pos != NULL) {
-        if (so[0x4C4] == 1) {
+        if (((SfxPlayer *)so)->listenAtCamera == 1) {
             d.x = pos[0] + off.x;
             d.y = pos[1] + off.y;
             d.z = pos[2] + off.z;
@@ -982,41 +847,41 @@ s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 
             dir.z = pos[2] + off.z;
         }
         dist = __builtin_fsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-        if ((f32)(u32)svs_tbl[id].x8 < dist) {
-            return svs_tbl[id].x8;
+        if ((f32)(u32)gSfxDefs[id].range < dist) {
+            return gSfxDefs[id].range;
         }
         vec3_normalize((f32 *)&dir);
         pf = -(dir.x * -gCameraRightX + dir.z * -gCameraRightZ);
         {
-            s32 t = (f32)vol * (1.0f - dist / (f32)(u32)svs_tbl[id].x8);
+            s32 t = (f32)vol * (1.0f - dist / (f32)(u32)gSfxDefs[id].range);
             vol = t & (~t >> 31);
         }
         pan = ((pf + 1.0f) / 2.0f) * 255.0f;
     } else {
         pan = 0x80;
     }
-    if (svs_tbl[id].pad[0] != 0) {
-        vol = svs_tbl[id].vol;
+    if (gSfxDefs[id].noFalloff != 0) {
+        vol = gSfxDefs[id].vol;
     } else {
-        la = (f32)vol / 127.0f * (f32)svs_tbl[id].vol;
+        la = (f32)vol / 127.0f * (f32)gSfxDefs[id].vol;
         vol = la;
         if (vol == 0) {
             return 0;
         }
         { f32 w = (f32)vol / 14.11f; register f32 u asm("$f0") = w + 1.0f; lg = (f32)log10(u) * 127.0f; asm(""::"f"(lg):"$f2","$f4","$f6","$f8","$f10"); vol = lg; }
     }
-    e = (SpaE *)(so + 0x1C0);
-    e->handle = MusStartEffect2(svs_tbl[id].snd, vol, pan, 0, -1);
+    e = (SfxVoiceLine *)&((SfxPlayer *)so)->voices[11];
+    e->handle = MusStartEffect2(gSfxDefs[id].fx, vol, pan, 0, -1);
     if (e->handle != 0) {
         e->track = track;
-        e->x4 = 0;
+        e->unk4 = 0;
         e->vol = vol;
-        e->once = svs_tbl[id].pad[0] == 0;
-        e->range = svs_tbl[id].x8;
+        e->positional = gSfxDefs[id].noFalloff == 0;
+        e->range = gSfxDefs[id].range;
         e->id = id;
         e->dist = dist;
-        e->snd = svs_tbl[id].snd;
-        e->x24 = *(s32 *)&gCurLevel->ticks;
+        e->fx = gSfxDefs[id].fx;
+        e->startTick = *(s32 *)&gCurLevel->ticks;
         if (gPlayer->altCharacter != 0) {
             MusHandleSetFreqOffset(e->handle, 7.0f);
         }
@@ -1024,34 +889,26 @@ s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 
     return e->handle;
 }
 
+/* SfxPlayer.voices seen from the start of the player */
 typedef struct {
-    u8 p0[8];
-    u32 type;
-    u8 *obj;
-    u8 p10[4];
-    u8 x14;
-    u8 p15;
-    u16 range;
-    s32 handle;
-    s32 snd;
-    u8 p20[4];
-    u8 x24;
-    u8 p25[3];
-} Su3S;
-typedef struct {
-    u8 p0[4];
-    u32 vol;
-    u32 range;
-    u8 pC[0xC];
-} Su3T;
-extern Su3T su3_tbl[] __asm__("gSfxDefs");
+    u8 pad0[8];
+    /* 0x08 */ u32 ownerType;
+    /* 0x0C */ u8 *obj;
+    s32 vol;
+    /* 0x14 */ u8 positional;
+    /* 0x16 */ u16 range;
+    /* 0x18 */ s32 handle;
+    /* 0x1C */ s32 id;
+    /* 0x20 */ s32 fx;
+    /* 0x24 */ u8 looping;
+} SfxVoiceView;
 #define SU3_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
 void sfx_update_3d(u8 *so, Player *lis) {
-    register Su3S *s asm("$16");
+    register SfxVoiceView *s asm("$16");
     Vec3f pos;
     Vec3f d;
     Vec3f dir;
@@ -1060,36 +917,36 @@ void sfx_update_3d(u8 *so, Player *lis) {
     s32 pan;
     f32 *cam = &gCameraRightX;
 
-    s = (Su3S *)so;
+    s = (SfxVoiceView *)so;
     do {
         u8 *ob; u32 ty;
-        if (s->x24 == 0) continue;
-        ty = s->type; if (ty == 0) continue;
+        if (s->looping == 0) continue;
+        ty = s->ownerType; if (ty == 0) continue;
         ob = s->obj; if (ob == NULL) continue;
-        if (s->x14 == 0) continue;
+        if (s->positional == 0) continue;
         switch (ty) {
         case 3:
-            pos.x = *(f32 *)(ob + 0xA0);
-            pos.y = *(f32 *)(ob + 0xA4);
-            pos.z = *(f32 *)(ob + 0xA8);
+            pos.x = ((LevelObj *)ob)->mtx[3][0];
+            pos.y = ((LevelObj *)ob)->mtx[3][1];
+            pos.z = ((LevelObj *)ob)->mtx[3][2];
             SU3_DIV8(pos.x);
             SU3_DIV8(pos.y);
             SU3_DIV8(pos.z);
             break;
         case 4:
-            pos.x = *(f32 *)(ob + 0x34);
-            pos.y = *(f32 *)(ob + 0x38);
-            pos.z = *(f32 *)(ob + 0x3C);
+            pos.x = ((SpawnedObj *)ob)->mtx[3][0];
+            pos.y = ((SpawnedObj *)ob)->mtx[3][1];
+            pos.z = ((SpawnedObj *)ob)->mtx[3][2];
             break;
         case 1:
-            pos.x = *(f32 *)(ob + 0x30);
-            pos.y = *(f32 *)(ob + 0x34);
-            pos.z = *(f32 *)(ob + 0x38);
+            pos.x = ((Player *)ob)->mtx[3][0];
+            pos.y = ((Player *)ob)->mtx[3][1];
+            pos.z = ((Player *)ob)->mtx[3][2];
             break;
         case 2:
-            pos.x = *(f32 *)(ob + 0x70);
-            pos.y = *(f32 *)(ob + 0x74);
-            pos.z = *(f32 *)(ob + 0x78);
+            pos.x = ((Character *)ob)->mtx[3][0];
+            pos.y = ((Character *)ob)->mtx[3][1];
+            pos.z = ((Character *)ob)->mtx[3][2];
             break;
         }
         l.x = lis->mtx[3][0];
@@ -1098,7 +955,7 @@ void sfx_update_3d(u8 *so, Player *lis) {
         SU3_DIV8(l.y);
         l.z = lis->mtx[3][2];
         SU3_DIV8(l.z);
-        if (({ register s32 q asm("$3"); register s32 one asm("$2"); q = so[0x4C4]; one = 1; asm("":"=r"(one):"0"(one)); q == one; })) {
+        if (({ register s32 q asm("$3"); register s32 one asm("$2"); q = ((SfxPlayer *)so)->listenAtCamera; one = 1; asm("":"=r"(one):"0"(one)); q == one; })) {
             d.y = pos.y + l.y;
             d.x = pos.x + l.x;
             d.z = pos.z + l.z;
@@ -1113,38 +970,26 @@ void sfx_update_3d(u8 *so, Player *lis) {
         }
         dist = __builtin_fsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         if ((f32)s->range < dist) {
-            sfx_queue_voice(so, s->snd, s->obj, s->type);
+            sfx_queue_voice(so, s->id, s->obj, s->ownerType);
             continue;
         }
         vec3_normalize(&dir.x);
         {
             register f32 a asm("$f4"); register f32 w asm("$f2"); s32 v; s32 r;
             { register f32 z asm("$f2"); register f32 c asm("$f0"); c = -cam[0]; a = dir.x; a = a * c; c = -cam[8]; z = dir.z; z = z * c; a = a + z; }
-            r = su3_tbl[s->snd].range;
+            r = gSfxDefs[s->id].range;
             a = -a; w = dist / (f32)(u32)r;
             a = a + 1.0f; a = a / 2.0f; w = 1.0f - w; w = w * 127.0f; a = a * 255.0f;
             v = w; v &= ~v >> 31;
             pan = a;
-            { u32 vl = su3_tbl[s->snd].vol; MusHandleSetVolume(s->handle, (u32)((f32)(u32)v / 127.0f * (f32)vl)); }
+            { u32 vl = gSfxDefs[s->id].vol; MusHandleSetVolume(s->handle, (u32)((f32)(u32)v / 127.0f * (f32)vl)); }
         }
         MusHandleSetPan(s->handle, pan);
         *(f32 *)((u8 *)s + 0x28) = dist;
-    } while (++s < (Su3S *)so + 10);
+    } while (++s < (SfxVoiceView *)so + 10);
 }
 
-typedef struct {
-    u8 p0[8];
-    s32 active;
-    s32 id;
-    u8 p10[8];
-    s32 voice;
-    s32 x1C;
-    s32 x20;
-    u8 playing;
-    u8 p25[3];
-} SddSl;
 s32 sfx_free_finished(u8 *m) {
-    SddSl *e;
     s32 n = 0;
     s32 id;
     s32 t;
@@ -1152,28 +997,28 @@ s32 sfx_free_finished(u8 *m) {
     s32 k;
 
     for (k = 0; k < 12; k++) {
-        if (((SddSl *)m)[k].active != 0) {
-            if (MusHandleAsk(((SddSl *)m)[k].voice) == 0) {
-                if (((SddSl *)m)[k].id != 0 && ((SddSl *)m)[k].playing != 0) {
-                    id = ((SddSl *)m)[k].id;
-                    for (t = ((SfxMgrO *)m)->nq - 1; t >= 0; t--) {
-                        if (((SfxMgrO *)m)->q[t].id == id) {
-                            ((SfxMgrO *)m)->nq--;
-                            ((SfxMgrO *)m)->q[t] = ((SfxMgrO *)m)->q[((SfxMgrO *)m)->nq];
+        if (((SfxPlayer *)m)->voices[k].ownerType != 0) {
+            if (MusHandleAsk(((SfxPlayer *)m)->voices[k].handle) == 0) {
+                if (((SfxPlayer *)m)->voices[k].obj != 0 && ((SfxPlayer *)m)->voices[k].looping != 0) {
+                    id = ((SfxPlayer *)m)->voices[k].obj;
+                    for (t = ((SfxPlayer *)m)->queueCount - 1; t >= 0; t--) {
+                        if (((SfxPlayer *)m)->queue[t].obj == (u8 *)id) {
+                            ((SfxPlayer *)m)->queueCount--;
+                            ((SfxPlayer *)m)->queue[t] = ((SfxPlayer *)m)->queue[((SfxPlayer *)m)->queueCount];
                             t = 0;
                         }
                     }
                     for (i = 0; i < 10; i++) {
-                        if (((SfxMgrO *)m)->v[i].id == id && ((SfxMgrO *)m)->v[i].playing != 0) {
+                        if (((SfxPlayer *)m)->voices[i].obj == (u8 *)id && ((SfxPlayer *)m)->voices[i].looping != 0) {
                             sfx_voice_stop(m, i);
                         }
                     }
                 }
-                ((SddSl *)m)[k].active = 0;
-                ((SddSl *)m)[k].id = 0;
-                ((SddSl *)m)[k].voice = 0;
-                ((SddSl *)m)[k].x20 = -1;
-                ((SddSl *)m)[k].playing = 0;
+                ((SfxPlayer *)m)->voices[k].ownerType = 0;
+                ((SfxPlayer *)m)->voices[k].obj = 0;
+                ((SfxPlayer *)m)->voices[k].handle = 0;
+                ((SfxPlayer *)m)->voices[k].fx = -1;
+                ((SfxPlayer *)m)->voices[k].looping = 0;
             } else {
                 n++;
             }
@@ -1185,121 +1030,97 @@ s32 sfx_free_finished(u8 *m) {
 void sfx_script_stop(u8 *arg0, s32 arg1) {
     u8 *p = arg0 + arg1 * 0x24;
 
-    if (*(s32 *)(p + 0x1F8) != 0) {
-        *(s32 *)(p + 0x1F8) = 0;
-        *(s32 *)(p + 0x210) = 0;
-        *(s32 *)(p + 0x20C) = 0;
-        *(u8 *)(p + 0x214) = 0;
-        *(s32 *)(p + 0x1F4) = 0;
-        *(s32 *)(arg0 + 0x1F0) -= 1;
+    if (((SfxPlayer *)p)->scripts[0].script != 0) {
+        ((SfxPlayer *)p)->scripts[0].script = 0;
+        ((SfxPlayer *)p)->scripts[0].obj = 0;
+        ((SfxPlayer *)p)->scripts[0].ownerType = 0;
+        ((SfxPlayer *)p)->scripts[0].done = 0;
+        ((SfxPlayer *)p)->scripts[0].id = 0;
+        ((SfxPlayer *)arg0)->scriptCount -= 1;
     }
 }
 
-typedef struct {
-    s32 id, time, a, b;
-} SuaEv;
-typedef struct {
-    s32 n;
-    SuaEv ev[1];
-} SuaScr;
-typedef struct {
-    s32 x1F4;
-    SuaScr *scr;
-    u32 timer;
-    f32 x200;
-    s32 p204, p208;
-    u32 mode;
-    u8 *obj;
-    u8 done;
-    u8 loop;
-    u8 p216[2];
-} SuaE;
-typedef struct {
-    u8 pad[0x1F0];
-    s32 count;
-    SuaE e[20];
-} SuaO;
 extern u8 D_800A9F14_t[][0x18] __asm__("gSfxDefs+0x14");
-void sfx_scripts_update(SuaO *own, s32 arg1) {
+void sfx_scripts_update(SfxPlayer *own, s32 arg1) {
     u32 i;
     u32 j;
-    SuaEv ev;
+    SfxScriptEvent ev;
     f32 pos[3];
     for (i = 0; i < 20; i++) {
-        if (own->e[i].scr == NULL) {
+        if (own->scripts[i].script == NULL) {
             continue;
         }
-        if (own->e[i].done == 1) {
+        if (own->scripts[i].done == 1) {
             continue;
         }
-        own->e[i].timer++;
-        for (j = 0; j < own->e[i].scr->n; j++) {
-            ev = own->e[i].scr->ev[j];
-            if (ev.time == own->e[i].timer) {
+        own->scripts[i].timer++;
+        for (j = 0; j < own->scripts[i].script->count; j++) {
+            ev = own->scripts[i].script->events[j];
+            if (ev.time == own->scripts[i].timer) {
                 if (D_800A9F14_t[ev.id][0] == 1) {
-                    own->e[i].done = 1;
+                    own->scripts[i].done = 1;
                 }
-                if (own->e[i].x200 == -1.0f) {
-                    sfx_play((void *)own, ev.id, ev.a, ev.b, (f32 *)own->e[i].obj, own->e[i].mode);
+                if (own->scripts[i].pos.v[0] == -1.0f) {
+                    sfx_play((void *)own, ev.id, ev.vol, ev.pitch, (f32 *)own->scripts[i].obj, own->scripts[i].ownerType);
                 } else {
-                    switch (own->e[i].mode) {
+                    switch (own->scripts[i].ownerType) {
                         case 3: {
-                            u8 *ob = own->e[i].obj;
-                            pos[0] = *(f32 *)(ob + 0xA0);
-                            pos[1] = *(f32 *)(ob + 0xA4);
-                            pos[2] = *(f32 *)(ob + 0xA8);
+                            u8 *ob = own->scripts[i].obj;
+                            pos[0] = ((LevelObj *)ob)->mtx[3][0];
+                            pos[1] = ((LevelObj *)ob)->mtx[3][1];
+                            pos[2] = ((LevelObj *)ob)->mtx[3][2];
                         } break;
                         case 4: {
-                            u8 *ob = own->e[i].obj;
-                            pos[0] = *(f32 *)(ob + 0x34);
-                            pos[1] = *(f32 *)(ob + 0x38);
-                            pos[2] = *(f32 *)(ob + 0x3C);
+                            u8 *ob = own->scripts[i].obj;
+                            pos[0] = ((SpawnedObj *)ob)->mtx[3][0];
+                            pos[1] = ((SpawnedObj *)ob)->mtx[3][1];
+                            pos[2] = ((SpawnedObj *)ob)->mtx[3][2];
                         } break;
                         case 1: {
-                            u8 *ob = own->e[i].obj;
-                            pos[0] = *(f32 *)(ob + 0x30);
-                            pos[1] = *(f32 *)(ob + 0x34);
-                            pos[2] = *(f32 *)(ob + 0x38);
+                            u8 *ob = own->scripts[i].obj;
+                            pos[0] = ((Player *)ob)->mtx[3][0];
+                            pos[1] = ((Player *)ob)->mtx[3][1];
+                            pos[2] = ((Player *)ob)->mtx[3][2];
                         } break;
                         case 2: {
-                            u8 *ob = own->e[i].obj;
-                            pos[0] = *(f32 *)(ob + 0x70);
-                            pos[1] = *(f32 *)(ob + 0x74);
-                            pos[2] = *(f32 *)(ob + 0x78);
+                            u8 *ob = own->scripts[i].obj;
+                            pos[0] = ((Character *)ob)->mtx[3][0];
+                            pos[1] = ((Character *)ob)->mtx[3][1];
+                            pos[2] = ((Character *)ob)->mtx[3][2];
                         } break;
                     }
-                    sfx_play_3d((void *)own, ev.id, ev.a, ev.b, (f32 *)arg1, pos, (f32 *)own->e[i].obj, own->e[i].mode);
+                    sfx_play_3d((void *)own, ev.id, ev.vol, ev.pitch, (f32 *)arg1, pos, (f32 *)own->scripts[i].obj, own->scripts[i].ownerType);
                 }
-                if (j == own->e[i].scr->n - 1 && own->e[i].done != 1) {
-                    if (own->e[i].loop) {
-                        own->e[i].timer = 0;
+                if (j == own->scripts[i].script->count - 1 && own->scripts[i].done != 1) {
+                    if (own->scripts[i].loop) {
+                        own->scripts[i].timer = 0;
                         break;
                     }
-                    if (own->e[i].scr == NULL) {
+                    if (own->scripts[i].script == NULL) {
                         break;
                     }
-                    own->e[i].scr = NULL;
-                    own->e[i].obj = NULL;
-                    own->e[i].mode = 0;
-                    own->e[i].done = 0;
-                    own->e[i].x1F4 = 0;
-                    own->count--;
+                    own->scripts[i].script = NULL;
+                    own->scripts[i].obj = NULL;
+                    own->scripts[i].ownerType = 0;
+                    own->scripts[i].done = 0;
+                    own->scripts[i].id = 0;
+                    own->scriptCount--;
                     break;
                 }
-            } else if (own->e[i].scr->ev[own->e[i].scr->n - 1].time < own->e[i].timer) {
-                if (own->e[i].loop) {
-                    own->e[i].timer = 0;
+            } else if (own->scripts[i].script->events[own->scripts[i].script->count - 1].time < own->scripts[i].timer) {
+                if (own->scripts[i].loop) {
+                    own->scripts[i].timer = 0;
                     break;
                 }
-                if (own->e[i].scr == NULL) {
+                if (own->scripts[i].script == NULL) {
                     break;
                 }
-                own->e[i].scr = NULL;
-                own->e[i].obj = NULL;
-                own->e[i].mode = 0;
-                own->e[i].done = 0;
-                own->e[i].x1F4 = 0;
-                own->count--;
+                own->scripts[i].script = NULL;
+                own->scripts[i].obj = NULL;
+                own->scripts[i].ownerType = 0;
+                own->scripts[i].done = 0;
+                own->scripts[i].id = 0;
+                own->scriptCount--;
                 break;
             }
         }
@@ -1320,43 +1141,43 @@ s32 sfx_stop_all(u8 *m, u8 ch) {
     sfx_set_fx(0);
     for (n = 0; n < 20; n++) {
         u8 *p = m + n * 0x24;
-        if (*(s32 *)(p + 0x1F8) != 0) {
-            *(s32 *)(p + 0x1F8) = 0;
-            *(s32 *)(p + 0x210) = 0;
-            *(s32 *)(p + 0x20C) = 0;
-            *(u8 *)(p + 0x214) = 0;
-            *(s32 *)(p + 0x1F4) = 0;
-            *(s32 *)(m + 0x1F0) -= 1;
+        if (((SfxPlayer *)p)->scripts[0].script != 0) {
+            ((SfxPlayer *)p)->scripts[0].script = 0;
+            ((SfxPlayer *)p)->scripts[0].obj = 0;
+            ((SfxPlayer *)p)->scripts[0].ownerType = 0;
+            ((SfxPlayer *)p)->scripts[0].done = 0;
+            ((SfxPlayer *)p)->scripts[0].id = 0;
+            ((SfxPlayer *)m)->scriptCount -= 1;
         }
     }
     MusStop(3, ch);
     for (k = 0; k < 12; k++) {
-        if (((SddSl *)m)[k].x1C == 0x19B) {
+        if (((SfxPlayer *)m)->voices[k].id == 0x19B) {
             music_stop();
         }
-        if (((SddSl *)m)[k].id != 0 && ((SddSl *)m)[k].playing != 0) {
-            id = ((SddSl *)m)[k].id;
-            for (t = ((SfxMgrO *)m)->nq - 1; t >= 0; t--) {
-                if (((SfxMgrO *)m)->q[t].id == id) {
-                    ((SfxMgrO *)m)->nq--;
-                    ((SfxMgrO *)m)->q[t] = ((SfxMgrO *)m)->q[((SfxMgrO *)m)->nq];
+        if (((SfxPlayer *)m)->voices[k].obj != 0 && ((SfxPlayer *)m)->voices[k].looping != 0) {
+            id = ((SfxPlayer *)m)->voices[k].obj;
+            for (t = ((SfxPlayer *)m)->queueCount - 1; t >= 0; t--) {
+                if (((SfxPlayer *)m)->queue[t].obj == (u8 *)id) {
+                    ((SfxPlayer *)m)->queueCount--;
+                    ((SfxPlayer *)m)->queue[t] = ((SfxPlayer *)m)->queue[((SfxPlayer *)m)->queueCount];
                     t = 0;
                 }
             }
             for (i = 0; i < 10; i++) {
-                if (((SfxMgrO *)m)->v[i].id == id && ((SfxMgrO *)m)->v[i].playing != 0) {
+                if (((SfxPlayer *)m)->voices[i].obj == (u8 *)id && ((SfxPlayer *)m)->voices[i].looping != 0) {
                     sfx_voice_stop(m, i);
                 }
             }
         }
-        ((SddSl *)m)[k].active = 0;
-        ((SddSl *)m)[k].id = 0;
-        ((SddSl *)m)[k].voice = 0;
-        ((SddSl *)m)[k].x20 = -1;
-        ((SddSl *)m)[k].playing = 0;
+        ((SfxPlayer *)m)->voices[k].ownerType = 0;
+        ((SfxPlayer *)m)->voices[k].obj = 0;
+        ((SfxPlayer *)m)->voices[k].handle = 0;
+        ((SfxPlayer *)m)->voices[k].fx = -1;
+        ((SfxPlayer *)m)->voices[k].looping = 0;
     }
-    *(s32 *)(m + 0x50C) = 0;
-    ((SfxMgrO *)m)->nq = 0;
+    ((SfxPlayer *)m)->unk50C = 0;
+    ((SfxPlayer *)m)->queueCount = 0;
     music_stop_sfx();
     return 1;
 }
@@ -1377,7 +1198,7 @@ void sfx_queue_update(u8 *m, f32 *arg1) {
     SudV l;
     SudV s;
     s32 i;
-    SvrQ *q;
+    SfxQueued *q;
     if (m[0x4C4] == 1) {
         l.v[0].f = -arg1[12];
         SUD_DIV8(l.v[0]);
@@ -1388,12 +1209,12 @@ void sfx_queue_update(u8 *m, f32 *arg1) {
     } else {
         l = *(SudV *)&gPlayer->mtx[3][0];
     }
-    for (i = *(u16 *)(m + 0x52C) - 1; i >= 0; i--) {
-        q = (SvrQ *)(m + 0x530) + i;
+    for (i = ((SfxPlayer *)m)->queueCount - 1; i >= 0; i--) {
+        q = ((SfxPlayer *)m)->queue + i;
         s.v[0].f = ((f32 *)q->pos)[0];
         s.v[1].f = ((f32 *)q->pos)[1];
         s.v[2].f = ((f32 *)q->pos)[2];
-        if (q->x19) {
+        if (q->posTimes8) {
             SUD_DIV8(s.v[0]);
             SUD_DIV8(s.v[1]);
             SUD_DIV8(s.v[2]);
@@ -1401,53 +1222,44 @@ void sfx_queue_update(u8 *m, f32 *arg1) {
         s.v[0].f = __builtin_fabsf(l.v[0].f - s.v[0].f);
         s.v[1].f = __builtin_fabsf(l.v[1].f - s.v[1].f);
         s.v[2].f = __builtin_fabsf(l.v[2].f - s.v[2].f);
-        if (q->x1A < s.v[0].f) {
+        if (q->range < s.v[0].f) {
             continue;
         }
-        if (q->x1A < s.v[1].f) {
+        if (q->range < s.v[1].f) {
             continue;
         }
-        if (q->x1A < s.v[2].f) {
+        if (q->range < s.v[2].f) {
             continue;
         }
         if ((f32)__builtin_fsqrt((f64)(s.v[0].f * s.v[0].f + s.v[1].f * s.v[1].f + s.v[2].f * s.v[2].f)) <
-            q->x1A * 0.9f) {
-            sfx_play_3d((void *)m, q->x8, 0x7F, 100, arg1, (f32 *)q->pos, (f32 *)q->obj, q->type);
+            q->range * 0.9f) {
+            sfx_play_3d((void *)m, q->id, 0x7F, 100, arg1, (f32 *)q->pos, (f32 *)q->obj, q->ownerType);
         }
     }
 }
 
-typedef struct {
-    u8 p0[0xC];
-    u8 *obj;
-    u8 p10[0xC];
-    s32 id;
-    u8 p20[8];
-} SpoV;
 #define SPO_CLR(E)                                                                                                     \
-    if (E.x4 != 0) {                                                                                                   \
-        E.x4 = 0;                                                                                                      \
-        E.x1C = 0;                                                                                                     \
-        E.x18 = 0;                                                                                                     \
-        E.x20 = 0;                                                                                                     \
-        E.x0 = 0;                                                                                                      \
-        so->count--;                                                                                                   \
+    if (E.script != 0) {                                                                                                   \
+        E.script = 0;                                                                                                      \
+        E.obj = 0;                                                                                                     \
+        E.ownerType = 0;                                                                                                     \
+        E.done = 0;                                                                                                     \
+        E.id = 0;                                                                                                      \
+        so->scriptCount--;                                                                                                   \
     }
-void sfx_stop_obj_id(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
+void sfx_stop_obj_id(SfxPlayer *so, s32 id, f32 *arg2, u32 type) {
     s8 v;
-    SpoV *vp;
     s8 s;
-    SfxEnt *e;
+    SfxScriptSlot *e;
 
     switch (type) {
         case 3:
             v = ((u8 *)arg2)[0xCF];
             s = ((u8 *)arg2)[0xCE];
-            vp = (SpoV *)so + v;
-            if (vp->obj != (u8 *)arg2) {
+            if (((SfxPlayer *)so)->voices[v].obj != (u8 *)arg2) {
                 return;
             }
-            if (vp->id != id && id != -1) {
+            if (((SfxPlayer *)so)->voices[v].id != id && id != -1) {
                 return;
             }
             ((s8 *)arg2)[0xCE] = -1;
@@ -1456,11 +1268,10 @@ void sfx_stop_obj_id(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
         case 4:
             v = ((u8 *)arg2)[0xA7];
             s = ((u8 *)arg2)[0xA6];
-            vp = (SpoV *)so + v;
-            if (vp->obj != (u8 *)arg2) {
+            if (((SfxPlayer *)so)->voices[v].obj != (u8 *)arg2) {
                 return;
             }
-            if (vp->id != id) {
+            if (((SfxPlayer *)so)->voices[v].id != id) {
                 return;
             }
             ((s8 *)arg2)[0xA6] = -1;
@@ -1469,11 +1280,10 @@ void sfx_stop_obj_id(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
         case 1:
             v = ((u8 *)arg2)[0x28C];
             s = ((u8 *)arg2)[0x28B];
-            vp = (SpoV *)so + v;
-            if (vp->obj != (u8 *)arg2) {
+            if (((SfxPlayer *)so)->voices[v].obj != (u8 *)arg2) {
                 return;
             }
-            if (vp->id != id) {
+            if (((SfxPlayer *)so)->voices[v].id != id) {
                 return;
             }
             ((s8 *)arg2)[0x28B] = -1;
@@ -1482,11 +1292,10 @@ void sfx_stop_obj_id(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
         case 2:
             v = ((u8 *)arg2)[0x142];
             s = ((u8 *)arg2)[0x141];
-            vp = (SpoV *)so + v;
-            if (vp->obj != (u8 *)arg2) {
+            if (((SfxPlayer *)so)->voices[v].obj != (u8 *)arg2) {
                 return;
             }
-            if (vp->id != id) {
+            if (((SfxPlayer *)so)->voices[v].id != id) {
                 return;
             }
             ((s8 *)arg2)[0x141] = -1;
@@ -1501,11 +1310,11 @@ void sfx_stop_obj_id(SfxOwner *so, s32 id, f32 *arg2, u32 type) {
         sfx_voice_stop((u8 *)so, v);
     }
     if ((u8)s < 20) {
-        if (so->e[s].x20 == 0) {
-            SPO_CLR(so->e[s])
+        if (so->scripts[s].done == 0) {
+            SPO_CLR(so->scripts[s])
         } else {
-            SPO_CLR(so->e[s])
-            so->e[s].x20 = 0;
+            SPO_CLR(so->scripts[s])
+            so->scripts[s].done = 0;
         }
     }
 }
@@ -1551,27 +1360,27 @@ void sfx_update_low_health_voice(u8 *m, Player *pl) {
             m[0x4C6] = 0;
         }
     }
-    o = (Character *)(*(u8 **)(m + 0x4C8));
+    o = (Character *)(((SfxPlayer *)m)->nextSpeaker);
     if (o != NULL) {
         pos[0] = o->mtx[3][0];
         pos[1] = o->mtx[3][1];
         pos[2] = o->mtx[3][2];
         sfx_play_voice_line(m, *(u16 *)((u8 *)&gCharSfx4 + o->animSet->charIndex * 0x60), 0x7F, 100,
                     &gCameraMatrix, pos, 2);
-        *(u8 **)(m + 0x4C8) = NULL;
+        ((SfxPlayer *)m)->nextSpeaker = NULL;
     }
 }
 
 s32 sfx_stop_voice_line(void *arg0) {
     s32 temp_a0;
 
-    temp_a0 = M2C_FIELD(arg0, s32 *, 0x1D0);
+    temp_a0 = ((SfxPlayer *)arg0)->voices[11].handle;
     if (temp_a0 != 0) {
         MusHandleStop(temp_a0, 0);
     }
-    M2C_FIELD(arg0, s8 *, 0x4C5) = 1;
-    M2C_FIELD(arg0, s8 *, 0x4C6) = 0;
-    M2C_FIELD(arg0, s32 *, 0x4C8) = 0;
+    ((SfxPlayer *)arg0)->lowHealthLineReady = 1;
+    ((SfxPlayer *)arg0)->hurtVoiceMuted = 0;
+    ((SfxPlayer *)arg0)->nextSpeaker = 0;
     return 1;
 }
 
@@ -1589,21 +1398,21 @@ void sfx_set_volume(void *arg0, f32 arg1) {
     }
     if (var_v0 & var_v1) {
         MusSetMasterVolume(1, (s32)(arg1 * 32767.0f));
-        M2C_FIELD(arg0, f32 *, 0x4F8) = arg1;
+        ((SfxPlayer *)arg0)->volume = arg1;
     }
 }
 
-void sfx_apply_enabled(SfxOwner *o) {
+void sfx_apply_enabled(SfxPlayer *o) {
     s32 i;
     if (((u8 *)o)[0x4FC] == 0) {
         for (i = 0; i < 20; i++) {
-            if (o->e[i].x4 != 0) {
-                o->e[i].x4 = 0;
-                o->e[i].x1C = 0;
-                o->e[i].x18 = 0;
-                o->e[i].x20 = 0;
-                o->e[i].x0 = 0;
-                o->count--;
+            if (o->scripts[i].script != 0) {
+                o->scripts[i].script = 0;
+                o->scripts[i].obj = 0;
+                o->scripts[i].ownerType = 0;
+                o->scripts[i].done = 0;
+                o->scripts[i].id = 0;
+                o->scriptCount--;
             }
         }
         for (i = 0; i < 12; i++) {
@@ -1614,7 +1423,7 @@ void sfx_apply_enabled(SfxOwner *o) {
 }
 
 void music_apply_enabled(void *arg0, s32 arg1) {
-    if (M2C_FIELD(arg0, u8 *, 0x4FD) == 0) {
+    if (((SfxPlayer *)arg0)->musicEnabled == 0) {
         music_stop();
         return;
     }
@@ -1646,7 +1455,7 @@ static __inline__ int sfx_flag_is_clear(u8 arg0) {
 
 u8 music_is_enabled(void *arg0) {
     u8 var_v0;
-    var_v0 = *((u8 *)(((s8 *)arg0) + 0x4FD));
+    var_v0 = ((SfxPlayer *)arg0)->musicEnabled;
     if (sfx_flag_is_clear(var_v0)) {
         arg0++;
         arg0--;
@@ -1723,14 +1532,6 @@ void sfx_set_fx_option(s32 arg0) {
     }
 }
 
-typedef struct {
-    u8 p0[8];
-    s32 active;
-    u8 pC[0xC];
-    s32 voice;
-    s32 id;
-    u8 p20[8];
-} SprSl;
 void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
     Vec3f tmp;
     f32 *pos;
@@ -1738,7 +1539,6 @@ void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
     s32 pitch;
     u32 n;
     s32 i;
-    SprSl *s;
 
     pos = NULL;
     if (id & 0x8000) {
@@ -1774,8 +1574,8 @@ void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
     if (max) {
         n = 0;
         for (i = 0; i < 12; i++) {
-            if (((SprSl *)&gSfxPlayer)[i].active != 0 && ((SprSl *)&gSfxPlayer)[i].id == snd) {
-                n += MusHandleAsk(((SprSl *)&gSfxPlayer)[i].voice);
+            if (((SfxPlayer *)&gSfxPlayer)->voices[i].ownerType != 0 && ((SfxPlayer *)&gSfxPlayer)->voices[i].id == snd) {
+                n += MusHandleAsk(((SfxPlayer *)&gSfxPlayer)->voices[i].handle);
             }
         }
         if (n >= max) {

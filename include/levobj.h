@@ -75,8 +75,8 @@ typedef struct LevelObj {
     /* 0x0CA */ u16 index;
     /* 0x0CC */ u8 flagsCC;
     u8 padCD[0x1];
-    /* 0x0CE */ s8 unkCE;
-    /* 0x0CF */ s8 unkCF;
+    /* 0x0CE */ s8 sfxScript;  /* running sound script, -1 = none */
+    /* 0x0CF */ s8 sfxVoice;  /* voice it is using, -1 = none, -2 = queued */
 } LevelObj;  /* size 0xD0 */
 
 #endif

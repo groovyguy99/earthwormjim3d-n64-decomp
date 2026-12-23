@@ -25,8 +25,8 @@ typedef struct {
     } u;
     /* 0xA0 */ f32 scale;
     /* 0xA4 */ s16 owner;  /* -2 for the player in the boss fight */
-    /* 0xA6 */ s8 unkA6;
-    /* 0xA7 */ s8 unkA7;
+    /* 0xA6 */ s8 sfxScript;  /* running sound script, -1 = none */
+    /* 0xA7 */ s8 sfxVoice;  /* voice it is using, -1 = none, -2 = queued */
 } SpawnedObj;  /* size 0xA8 */
 
 typedef struct {
