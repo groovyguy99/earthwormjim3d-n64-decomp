@@ -2,7 +2,7 @@
 
 u8 save_get(M2C_UNK, s32);                     /* extern */
 M2C_UNK save_set(M2C_UNK, s32, u8);            /* extern */
-M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play_voice_line(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK D_800A5FE0;
 extern s16 D_800D2794;
 extern M2C_UNK D_800D3720;
@@ -42,7 +42,7 @@ void level_play_intro_sfx(s32 arg0) {
         break;
     }
     if (var_a1 > 0) {
-        sfx_play_at(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+        sfx_play_voice_line(&D_800D3720, var_a1, 0x7F, 0x64, &D_800E9BD0, 0, 1);
     }
 }
 

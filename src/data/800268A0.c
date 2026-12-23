@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 gDustTimer[] = { 0, 0, 0, 0 };
+s32 gExitPromptTimer[] = { 0, 0, 0, 0 };
 
 u8 gCollisionReverse[] = { 0x00, 0x00, 0x00, 0x00 };
 

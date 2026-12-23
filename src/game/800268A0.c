@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 
 M2C_UNK char_anim_play();
-void player_anim_jump(s32 arg0); /* static */
+void bossfight_set_boss_anim(s32 arg0); /* static */
 M2C_UNK char_anim_play_blend();
 M2C_UNK ai_play_sfx(s32, M2C_UNK);                                                              /* extern */
 M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                                          /* extern */
@@ -23,7 +23,7 @@ typedef struct {
     f32 x, y, z;
 } PuV;
 M2C_UNK projectile_fire(s16, s16, f32 *, f32 *, s32, PuV, s32);                       /* extern */
-M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
+M2C_UNK hud_show_element(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
 s32 player_add_health(void **, s16);                                                          /* extern */
 M2C_UNK player_start_pushed(void **, f32 *);                                                      /* extern */
 M2C_UNK player_end_pushed(void **);                                                             /* extern */
@@ -49,15 +49,15 @@ M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);                         
 s32 trigger_get_flag(s16);                                                                      /* extern */
 M2C_UNK levobj_15_breakable(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *);                         /* extern */
 M2C_UNK levobj_run(void *, M2C_UNK *, M2C_UNK);                                         /* extern */
-s32 sfx_set_pitch_id(void **, M2C_UNK);                                                         /* extern */
-M2C_UNK sfx_obj_stop(M2C_UNK *, void **);                                                       /* extern */
-M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32);                          /* extern */
+s32 sfx_get_obj_handle(void **, M2C_UNK);                                                         /* extern */
+M2C_UNK sfx_stop_owner(M2C_UNK *, void **);                                                       /* extern */
+M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32);                          /* extern */
 void *sfx_play();
 void *sfx_play_3d();
-M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);                 /* extern */
-M2C_UNK sfx_stop_hazard(M2C_UNK);                                                               /* extern */
-M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void **, M2C_UNK);                                     /* extern */
-M2C_UNK sfx_play_random(M2C_UNK, s32, M2C_UNK, M2C_UNK);                                        /* extern */
+M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);                 /* extern */
+M2C_UNK sfx_fade_all(M2C_UNK);                                                               /* extern */
+M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void **, M2C_UNK);                                     /* extern */
+M2C_UNK sfx_play_varied(M2C_UNK, s32, M2C_UNK, M2C_UNK);                                        /* extern */
 s32 obj_spawn(s32, s32, f32 *, f32, f32 *, s32);                                                /* extern */
 M2C_UNK particles_spawn_sprite(M2C_UNK, M2C_UNK, M2C_UNK, void *, M2C_UNK *);                   /* extern */
 f32 rand_float();                                                                               /* extern */
@@ -75,12 +75,12 @@ M2C_UNK MusHandleSetFreqOffset(s32, f32);                 /* extern */
 f32 sqrtf(f32);
 void *memset(void *, s32, s32);
 f64 sqrt(f64, void **);                          /* extern */
-s32 player_set_velocity(s32, u8);
-void player_get_anim_state(s16 arg0);                                                                       /* static */
+s32 bossfight_drop_item(s32, u8);
+void player_set_anim_raw(s16 arg0);                                                                       /* static */
 void boss_defeat();                                                                                  /* static */
-f32 collision_test_sphere(f32, f32, f32 *, u8 *);
-u8 collision_ray_cast(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern u16 gDustTimer;
+f32 collision_get_floor(f32, f32, f32 *, u8 *);
+u8 collision_push_from_walls(void *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern u16 gExitPromptTimer;
 extern u8 gCollisionReverse;
 extern u16 gDebugCollisionCount;
 extern M2C_UNK D_800A6E44;
@@ -104,8 +104,8 @@ extern M2C_UNK gSfxPlayer;
 extern s32 gMenuMode;
 extern u8 gCollisionStepHit;
 extern u8 gCheatInvincible;
-extern f32 gHazardPosX;
-extern f32 gHazardPosZ;
+extern f32 gExitDirX;
+extern f32 gExitDirZ;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern s32 gNextLevel;
@@ -150,7 +150,7 @@ typedef struct {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-void player_status_update(void) {
+void bossfight_update_reward(void) {
     PsuV p;
     u8 *e2;
     PsuV q;
@@ -232,19 +232,19 @@ void player_status_update(void) {
             PSU_SFX(&gSfxPlayer, 0xEA, 0x7F, 0x64, gPlayer, 1);
             switch (*(u16 *)(PSU_C + 0xE76) / 40) {
             case 0:
-                sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 1:
-                sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 2:
-                sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 3:
-                sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x91, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             case 4:
-                sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
             }
         }
@@ -297,7 +297,7 @@ typedef struct {
     u8 pA[2];
     PsdE e[1];
 } PsdL;
-void player_spawn_dust(void) {
+void bossfight_draw_items(void) {
     PsdM m;
     PsdV pos;
     PsdE *e;
@@ -336,7 +336,7 @@ typedef struct {
 u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
 typedef struct { u8 pad[0x18]; s32 z18; u16 n; u16 pad1E; u8 *hits[0xEE]; } PcgRes;
 typedef struct { s32 x, y, z; } PcgV;
-void player_check_ground(u8 *p)
+void bossfight_check_exit(u8 *p)
 {
   PcgRes r;
   u8 *new_var;
@@ -355,13 +355,13 @@ void player_check_ground(u8 *p)
     new_var2 = 4;
     t = r.hits[i];
     new_var = h;
-    if ((((((t != 0) && ((d = *((u8 **) (t + 0xC))) != 0)) && (d[3] == new_var2)) && (gDustTimer == 0)) && (!(d[2] & 1))) && (new_var[0] == 0))
+    if ((((((t != 0) && ((d = *((u8 **) (t + 0xC))) != 0)) && (d[3] == new_var2)) && (gExitPromptTimer == 0)) && (!(d[2] & 1))) && (new_var[0] == 0))
     {
       do
       {
         do
         {
-          gDustTimer = 50;
+          gExitPromptTimer = 50;
           ((void (*)(void)) menu_open_confirm)();
           *((s16 *) (new_var + 6)) = (*((u8 **) (t + 0xC)))[1];
         }
@@ -373,9 +373,9 @@ void player_check_ground(u8 *p)
     }
   }
 
-  if (gDustTimer != 0)
+  if (gExitPromptTimer != 0)
   {
-    gDustTimer--;
+    gExitPromptTimer--;
   }
 }
 
@@ -401,7 +401,7 @@ typedef struct { f32 f; } PmaF;
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-s32 player_move_air(u8 *o, u8 *in) {
+s32 bossfight_move_racer(u8 *o, u8 *in) {
     PmaR r;
     f32 nrm[3];
     PmaV dv;
@@ -447,12 +447,12 @@ s32 player_move_air(u8 *o, u8 *in) {
         d = PO(4);
         old.y = PO(4) = 17.0f;
     }
-    ((u8 (*)(PmaR *, u8 *, PmaV, f32))collision_ray_cast)(&r, o, old, 5.0f);
+    ((u8 (*)(PmaR *, u8 *, PmaV, f32))collision_push_from_walls)(&r, o, old, 5.0f);
     if (*(u16 *)((u8 *)gCurLevel + 0x168) == 0x13) {
         PO(4) = d;
     }
     if (o[0x34] == 0) {
-        player_check_ground(gPlayer);
+        bossfight_check_exit(gPlayer);
     }
     if (r.hit != 0) {
         d = PO(0x18) * r.nx + PO(0x20) * r.nz;
@@ -465,7 +465,7 @@ s32 player_move_air(u8 *o, u8 *in) {
             sfx_play(&gSfxPlayer, 0xD9, 0x7F, 0x64, gPlayer, 1);
         }
     }
-    d = collision_test_sphere(PO(0), PO(8), nrm, NULL);
+    d = collision_get_floor(PO(0), PO(8), nrm, NULL);
     if (d <= -500.0f) {
         PV(o) = PV(*(u8 **)(*(u8 **)(*(u8 **)(PT + 0) + 0xB8) + 0x2C) + 0xA0);
         PMA_DIV8(PO(0));
@@ -494,7 +494,7 @@ s32 player_move_air(u8 *o, u8 *in) {
             if (o[0x34] == 0) {
                 sfx_play(&gSfxPlayer, 0xDB, 0x7F, 0x64, gPlayer, 1);
             }
-            player_set_velocity(o[0x34], 0);
+            bossfight_drop_item(o[0x34], 0);
         }
         if (*(s32 *)(PT + 0xE70) != 2) {
             o[0x35]--;
@@ -594,7 +594,7 @@ typedef struct {
 } PsvP;
 #define PSV_P (*(PsvP **)((u8 *)gPlayer + 0x48C))
 
-s32 player_set_velocity(s32 slot, u8 tag) {
+s32 bossfight_drop_item(s32 slot, u8 tag) {
     s32 i;
     s32 found = -1;
     PsvE *e;
@@ -658,7 +658,7 @@ typedef struct {
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
-void player_move_slide(u8 *p, u8 *out) {
+void bossfight_steer_to_target(u8 *p, u8 *out) {
     f32 v[3];
     f32 d;
     PmsF *q = (PmsF *)(p + 0x3C);
@@ -729,7 +729,7 @@ typedef struct {
     u16 a10;
 } PmgP;
 typedef struct { u8 pad[0xA4]; s16 sA4; } PmgO;
-void player_move_ground(PmgA *a, f32 *out)
+void bossfight_ai_steer(PmgA *a, f32 *out)
 {
   f32 d[3];
   PuV z;
@@ -776,7 +776,7 @@ void player_move_ground(PmgA *a, f32 *out)
   else
     if (((*(((u8 *) gPlayer) + 0x5CD)) != 0) && (!((*((s32 *) (((u8 *) gCurLevel) + 0x250))) & 0xF)))
   {
-    player_set_velocity(1, 0);
+    bossfight_drop_item(1, 0);
   }
   c = a->b33;
   if ((c == 0) & (!act))
@@ -871,7 +871,7 @@ void player_move_ground(PmgA *a, f32 *out)
           d[1] += rand_signed_float() * 15.0f;
           d[2] += rand_float() * 30.0f;
           ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 1, d, 20.0f, 0, 0);
-          sfx_play_random(1, 0, 3, 0);
+          sfx_play_varied(1, 0, 3, 0);
         }
       }
       if (a->b35 == 0x28)
@@ -880,7 +880,7 @@ void player_move_ground(PmgA *a, f32 *out)
         ((void (*)(f32, s32)) music_fade_out)(0.0f, 0x14);
         if ((*((u16 *) (((u8 *) gCurLevel) + 0x168))) != 0x14)
         {
-          sfx_play_obj(&gSfxPlayer, 0xD7, (void **) gPlayer, 1);
+          sfx_stop_obj_id(&gSfxPlayer, 0xD7, (void **) gPlayer, 1);
           sfx_play(&gSfxPlayer, 0xE8, 0x7F, 0x9B, gPlayer, 1);
         }
       }
@@ -918,7 +918,7 @@ void player_move_ground(PmgA *a, f32 *out)
     if ((__builtin_fabs(out[2]) < 0.1f) & (dist > 100.0f))
     {
       a->b36 = 0x14;
-      player_set_velocity(1, 1);
+      bossfight_drop_item(1, 1);
     }
   }
   if ((((a->b38 == 0) & (!act)) && (a->b30 >= 6)) && ((*((*((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4))) + 0x8C)) == 0))
@@ -943,13 +943,13 @@ void player_move_ground(PmgA *a, f32 *out)
         u8 *o = *(*((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)));
         if ((*((u16 *) (o + 0x13A))) != 3)
         {
-          player_anim_jump(3);
+          bossfight_set_boss_anim(3);
         }
         else
           if ((*((u16 *) (o + 0x13C))) == 9)
         {
           a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x64;
-          player_set_velocity(1, 4);
+          bossfight_drop_item(1, 4);
         }
         break;
       }
@@ -977,7 +977,7 @@ void player_move_ground(PmgA *a, f32 *out)
               }
               else
               {
-                player_anim_jump(9);
+                bossfight_set_boss_anim(9);
                 a->b37 = 0x14;
               }
               k = *((u16 *) ((*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + 0xC80));
@@ -1102,7 +1102,7 @@ void player_move_ground(PmgA *a, f32 *out)
         a->h3A = prm->a10;
         if (type != 0x62)
         {
-          player_anim_jump(3);
+          bossfight_set_boss_anim(3);
         }
       }
     }
@@ -1123,7 +1123,7 @@ typedef struct {
 } PmsO;
 #define PMS_B (*(u8 **)((u8 *)gPlayer + 0x48C))
 #define PMS_SFX ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)
-void player_move_swim(s32 idx, s32 k) {
+void bossfight_collect_item(s32 idx, s32 k) {
     u8 *s;
     u8 st;
 
@@ -1166,8 +1166,8 @@ void player_move_swim(s32 idx, s32 k) {
             break;
         case 3:
             if (idx == 0) {
-                sfx_play_random(2, 0, 4, 0);
-                player_get_anim_state(0x25);
+                sfx_play_varied(2, 0, 4, 0);
+                player_set_anim_raw(0x25);
                 obj_spawn(0x8C904AC, 1, (f32 *)s, 20.0f, 0, 0);
                 player_add_health(gPlayer, -10);
                 *(s32 *)((u8 *)gPlayer + 0x318) = 0;
@@ -1184,7 +1184,7 @@ void player_move_swim(s32 idx, s32 k) {
     }
 }
 
-inline void player_anim_idle(void) {
+inline void bossfight_update_boss_anim(void) {
     void **temp_s0;
     u8 *temp_a1;
     void *temp_a0;
@@ -1251,17 +1251,17 @@ inline void player_anim_idle_random(PlayerIR *p, u8 **pp) {
     }
 }
 
-inline void player_anim_walk(s32 arg0) {
+inline void bossfight_set_player_char_anim(s32 arg0) {
     char_anim_play(arg0 & 0xFFFF, **M2C_FIELD(gPlayer, void ****, 0x48C));
     M2C_FIELD(**M2C_FIELD(gPlayer, void ****, 0x48C), s16 *, 0x13C) = 0;
 }
 
-void player_get_anim_state(s16 arg0) {
+void player_set_anim_raw(s16 arg0) {
     M2C_FIELD(gPlayer, s16 *, 0xC8) = arg0;
     M2C_FIELD(gPlayer, s16 *, 0xCA) = 0;
 }
 
-inline void player_anim_run(void) {
+inline void bossfight_blend_boss_anim(void) {
     void *temp_s0;
 
     temp_s0 = *M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
@@ -1271,7 +1271,7 @@ inline void player_anim_run(void) {
     }
 }
 
-void player_anim_jump(s32 arg0) {
+void bossfight_set_boss_anim(s32 arg0) {
     void **temp_a1;
 
     temp_a1 = M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
@@ -1280,7 +1280,7 @@ void player_anim_jump(s32 arg0) {
     }
 }
 
-void player_align_to_ground(f32 *m, u8 *p) {
+void bossfight_build_player_mtx(f32 *m, u8 *p) {
     f32 a[3];
     f32 b[3];
     f32 c[3];
@@ -1336,7 +1336,7 @@ typedef struct {
 #define PC (*(u8 **)(PL + 0x48C))
 #define PC2(o) ((c = PC) + (o))
 #define PRB ((s32 (*)(void))rand_byte)
-void player_update(u8 *pl, u8 *in) {
+void bossfight_update(u8 *pl, u8 *in) {
     PuV n;
     PuV b;
     PuV a;
@@ -1362,10 +1362,10 @@ void player_update(u8 *pl, u8 *in) {
     }
     if ((e = *(s32 *)(PC + 0xE70)) != 4) {
         if (e != 0) {
-            player_move_slide(PC + 0xDCC, in);
-            alive = player_move_air(PC + 0xDCC, in);
+            bossfight_steer_to_target(PC + 0xDCC, in);
+            alive = bossfight_move_racer(PC + 0xDCC, in);
         } else {
-            alive = player_move_air(PC + 0xDCC, in);
+            alive = bossfight_move_racer(PC + 0xDCC, in);
         }
     } else {
         *(s32 *)(PC + 0xDF4) = 0;
@@ -1373,16 +1373,16 @@ void player_update(u8 *pl, u8 *in) {
     if (*(u8 **)(PC + 0xE64) != NULL && *(u8 ***)(PC + 4) != NULL) {
         x = *(f32 *)(**(u8 ***)(PC + 4) + 0x70);
         z = *(f32 *)(**(u8 ***)(PC + 4) + 0x78);
-        player_move_ground(PC + 0xE18, *(u8 **)(PC + 0xE64));
+        bossfight_ai_steer(PC + 0xE18, *(u8 **)(PC + 0xE64));
         if (*(u32 *)(PC + 0xE70) < 3) {
-            player_move_air(PC + 0xE18, *(u8 **)(PC + 0xE64));
+            bossfight_move_racer(PC + 0xE18, *(u8 **)(PC + 0xE64));
         }
         obj_hit_flash(*(s32 *)(PC + 4), x, z, (u8 *)gCurLevel + 0x14, gCurLevel);
     }
     if (alive == 0) {
         s32 id;
-        hud_show_message(0xB, 1, 0);
-        id = sfx_set_pitch_id(gPlayer, 0xD7);
+        hud_show_element(0xB, 1, 0);
+        id = sfx_get_obj_handle(gPlayer, 0xD7);
         if (id >= 0) {
             MusHandleSetFreqOffset(id, *(f32 *)(in + 0xC) * 4.0f);
             MusHandleSetVolume(id, (s32)(*(f32 *)(in + 0xC) * 30.0f + 50.0f));
@@ -1395,9 +1395,9 @@ void player_update(u8 *pl, u8 *in) {
     } else {
         D_800A6E32 = 1;
     }
-    hud_show_message(5, 0, 1);
-    hud_show_message(8, 0, 1);
-    player_align_to_ground((f32 *)pl, PC + 0xDCC);
+    hud_show_element(5, 0, 1);
+    hud_show_element(8, 0, 1);
+    bossfight_build_player_mtx((f32 *)pl, PC + 0xDCC);
     { f32 t = *(f32 *)(PC + 0xDCC); asm(""::"f"(t),"r"(pp)); pp = pl; asm("":"=r"(pp):"0"(pp));*(f32 *)(pp + 0x30) = t; }
     *(f32 *)(pp + 0x38) = *(f32 *)(PC + 0xDD4);
     if (PC[0xE03] != 0) {
@@ -1424,23 +1424,23 @@ void player_update(u8 *pl, u8 *in) {
                 *(u16 *)(PL + 0xC8) = 0x24;
                 *(u16 *)(PL + 0xCA) = 0;
                 PC[0xE02] = 0x14;
-                player_set_velocity(0, 1);
+                bossfight_drop_item(0, 1);
             }
         }
         if ((*(s32 *)(in + 0x14) & 0x8000) && PC[0xE03] == 0) {
             if (!(PRB() & 3)) {
                 switch (PRB() & 3) {
                     case 0:
-                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                        sfx_play_voice_line(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                     case 1:
-                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                        sfx_play_voice_line(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                     case 2:
-                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                        sfx_play_voice_line(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                     case 3:
-                        sfx_play_at(&gSfxPlayer, 0x9B, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                        sfx_play_voice_line(&gSfxPlayer, 0x9B, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                         break;
                 }
             }
@@ -1547,7 +1547,7 @@ void player_update(u8 *pl, u8 *in) {
         }
         if (*(u32 *)(PC + 0xE70) == 2) {
             if (PC[0xE4D] == 0x1E) {
-                sfx_play_loop(&gSfxPlayer, 0x148, 0x7F, 0x64, **(s32 **)(PC + 4), 2);
+                sfx_play_if_idle(&gSfxPlayer, 0x148, 0x7F, 0x64, **(s32 **)(PC + 4), 2);
             }
             *(f32 *)(m + 0x34) -= PC[0xE4D] * 0.01f;
         } else if (*(u32 *)(PC + 0xE70) >= 3) {
@@ -1575,14 +1575,14 @@ void player_update(u8 *pl, u8 *in) {
                 register f32 g asm("$f4");
                 it->y += it->vy;
                 it->vy -= 0.2f;
-                g = collision_test_sphere(it->x, it->z, &n.x, 0) + 1.0f;
+                g = collision_get_floor(it->x, it->z, &n.x, 0) + 1.0f;
                 if (it->y < g) {
                     it->y = g;
                 }
                 if (it->cnt++ >= 0xFB) {
                     it->st = 4;
                     it->cnt = 2;
-                    sfx_play_random(2, obj_spawn(0x08C904AC, 1, &q.x, 20.0f, NULL, 0), 4, 0);
+                    sfx_play_varied(2, obj_spawn(0x08C904AC, 1, &q.x, 20.0f, NULL, 0), 4, 0);
                 }
                 q.y += 2.5f;
                 obj_spawn(0x0CA50418, 1, &q.x, 1.0f, NULL, 0);
@@ -1590,7 +1590,7 @@ void player_update(u8 *pl, u8 *in) {
             for (k = 0; k < 2; k++) {
                 { register s32 kk asm("t0") = k * 0x4C; r = *(PuV *)(kk + PC + 0xDCC); }
                 if (__builtin_fabs(q.x - r.x) < 7.0 && __builtin_fabs(q.z - r.z) < 7.0) {
-                    player_move_swim(k, i);
+                    bossfight_collect_item(k, i);
                     k = 3;
                 }
             }
@@ -1602,7 +1602,7 @@ void player_update(u8 *pl, u8 *in) {
             it->y += it->vy;
             it->z += it->vz;
             it->vy -= 0.1f;
-            g = collision_test_sphere(it->x, it->z, &n.x, NULL);
+            g = collision_get_floor(it->x, it->z, &n.x, NULL);
             if (g <= -500.0f) {
                 u8 *sp = *(u8 **)(*(u8 **)(*(u8 **)PC + 0xB8) + 0x2C);
                 *(PuV *)it = *(PuV *)(sp + 0xA0);
@@ -1643,7 +1643,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x4C];
 } PGroup;
-inline void player_reset_state(s32 idx, u16 n) {
+inline void bossfight_give_items(s32 idx, u16 n) {
     s32 unused[1];
     s32 i;
     PEvt *e;
@@ -1687,7 +1687,7 @@ typedef struct { u8 **obj; u8 **o4; u16 n; } PiCc;
         u16 idx_ = PIF(8, u16)++;                                                                                      \
         e = &((PiEnt *)(PIC + 0xC))[idx_];                                                                          \
     }
-s32 player_init(u8 **obj, u8 init)
+s32 bossfight_init(u8 **obj, u8 init)
 {
   s32 i;
   u16 n;
@@ -1901,7 +1901,7 @@ void boss_defeat(void) {
         sfx_play(&gSfxPlayer, 0x124U, 0x7F, 0x64, gPlayer, 1);
         temp_a1 = M2C_FIELD(gPlayer, void **, 0x48C);
         if (M2C_FIELD(M2C_FIELD(*M2C_FIELD(temp_a1, void ***, 0), void **, 0xD8), u16 *, 0x110E) == 0x60) {
-            sfx_play_loop(&gSfxPlayer, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
+            sfx_play_if_idle(&gSfxPlayer, 0x158, 0x7F, 0x64, *M2C_FIELD(temp_a1, s32 **, 4), 2U);
         }
         M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), s32 *, 0xE70) = 1;
         trigger_fire(gCurLevel + 0x174,
@@ -1923,7 +1923,7 @@ typedef struct {
 } PhuE;
 #define PH_PL ((u8 *)gPlayer)
 #define PH_W (*(u8 **)(PH_PL + 0x48C))
-u8 player_hurt(s32 who) {
+u8 bossfight_hit_racer(s32 who) {
     if (who == 0) {
         PhuE *e = (PhuE *)PH_W;
         if (e->cnt != 0) {
@@ -1943,27 +1943,27 @@ u8 player_hurt(s32 who) {
         player_add_health(gPlayer, -*(u16 *)(*(u8 **)(*(u8 **)PH_W + 0xB8) + 0x22));
         switch ((u8)(((u8 (*)(void))rand_byte)() % 6)) {
             case 0:
-                sfx_play_at(&gSfxPlayer, 0x87, 0x7F, 100, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x87, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 1:
-                sfx_play_at(&gSfxPlayer, 0xB0, 0x7F, 100, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0xB0, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 2:
-                sfx_play_at(&gSfxPlayer, 0x88, 0x7F, 100, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x88, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 3:
-                sfx_play_at(&gSfxPlayer, 0xC7, 0x7F, 100, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0xC7, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 4:
-                sfx_play_at(&gSfxPlayer, 0xB1, 0x7F, 100, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0xB1, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
             case 5:
-                sfx_play_at(&gSfxPlayer, 0x81, 0x7F, 100, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x81, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
         }
         *(s32 *)(PH_PL + 0x318) = 0;
         if (*(s32 *)(PH_PL + 0xFC) == 0) {
-            sfx_obj_stop(&gSfxPlayer, gPlayer);
+            sfx_stop_owner(&gSfxPlayer, gPlayer);
         }
     } else {
         ai_play_sfx(**(s32 **)(PH_W + 4), 1);
@@ -2003,7 +2003,7 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-f32 collision_add(f32 x, f32 z) {
+f32 collision_get_liquid_y(f32 x, f32 z) {
     s32 ids[50];
     s32 n, i, gx, gz;
     f32 inv;
@@ -2077,7 +2077,7 @@ typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; CtsC *cell
 extern CtsG cts_g __asm__("D_800E9D9C");
 typedef struct { f32 x, y, z; } CtsVec;
 extern CtsK cts_cache[10] __asm__("D_800A6E44");
-f32 collision_plane_dist(f32, f32, void *, void *);
+f32 plane_get_y(f32, f32, void *, void *);
 #define CTS_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
@@ -2088,7 +2088,7 @@ f32 collision_plane_dist(f32, f32, void *, void *);
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
+f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
 {
   int new_var;
   f32 pt[3];
@@ -2199,7 +2199,7 @@ f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
         pt[0] = v0->x;
         pt[1] = v0->y;
         pt[2] = v0->z;
-        r = collision_plane_dist(x, z, cts_cache[i].n, pt);
+        r = plane_get_y(x, z, cts_cache[i].n, pt);
         { register f32 ya asm("$f8"); ya = (*((f32 *) (e + 0xA4)));
         nrm[0] = (cts_cache[i].n[0] * (*((f32 *) (e + 0x70)))) + (cts_cache[i].n[2] * (*((f32 *) (e + 0x90))));
         nrm[2] = (cts_cache[i].n[0] * (*((f32 *) (e + 0x78)))) + (cts_cache[i].n[2] * (*((f32 *) (e + 0x98))));
@@ -2282,7 +2282,7 @@ f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
         pt[0] = v0->x;
         pt[1] = v0->y;
         pt[2] = v0->z;
-        h = collision_plane_dist(x, z, n, pt) + (*((f32 *) (e + 0xA4)));
+        h = plane_get_y(x, z, n, pt) + (*((f32 *) (e + 0xA4)));
         new_var = bh < h;
         if (new_var | (found ^ 1))
         {
@@ -2341,7 +2341,7 @@ f32 collision_test_sphere(f32 x, f32 z, f32 *nrm, u8 *kind)
     (M)[6] = *(f32 *)(o + 0x94) * s;                                                                                   \
     (M)[10] = *(f32 *)(o + 0x98) * s;                                                                                  \
     (M)[15] = 1.0f;
-void collision_transform_tri(u8 *o, f32 *m, f32 *out, f32 x, f32 y, f32 z) {
+void collision_world_to_obj(u8 *o, f32 *m, f32 *out, f32 x, f32 y, f32 z) {
     f32 t[16];
     f32 s;
 
@@ -2362,7 +2362,7 @@ void collision_transform_tri(u8 *o, f32 *m, f32 *out, f32 x, f32 y, f32 z) {
     }
 }
 
-inline void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 z, u8 fl) {
+inline void collision_list_add(CollList *c, s32 id, s32 kind, f32 x, f32 y, f32 z, u8 fl) {
     CVec *v;
     if (c != 0) {
         if (c->n >= 50) {
@@ -2380,7 +2380,7 @@ inline void collision_overflow_warn(CollList *c, s32 id, s32 kind, f32 x, f32 y,
     }
 }
 
-f32 collision_plane_dist(f32 arg0, f32 arg1, void *arg2, void *arg3) {
+f32 plane_get_y(f32 arg0, f32 arg1, void *arg2, void *arg3) {
     f32 temp_ft1;
     f32 temp_ft2;
     f32 temp_ft3;
@@ -2399,7 +2399,7 @@ typedef struct {
     s16 a;
     s16 b;
 } S2;
-inline void collision_stub(S2 *out, S2 *in, s16 *ctl) {
+inline void collision_edge_normal(S2 *out, S2 *in, s16 *ctl) {
     int new_var;
     s32 pad[2];
     s32 m = 0xFFFF0000;
@@ -2448,7 +2448,7 @@ typedef struct {
     u8 p4[0xC];
     CrcE *e;
 } CrcL;
-u8 collision_ray_cast(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
+u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
     s32 ids[4];
     s16 p0[3];
     s16 p1[3];
@@ -2591,7 +2591,7 @@ none:
                             h = d * nx; q = d * nz; h = h * 0.00390625f; q = q * 0.00390625f; h = px + h; a = p[2]; a = a + q; p[0] = h; p[2] = a;
                         }
                         }
-                        collision_overflow_warn(cl, (s32)((u8 *)D_800E9D9C + ids[i] * 0xD0), ids[i] + 1,
+                        collision_list_add(cl, (s32)((u8 *)D_800E9D9C + ids[i] * 0xD0), ids[i] + 1,
                                                 nx * 0.00390625f, 0.0f, nz * 0.00390625f, 3);
                         *(f32 *)((u8 *)cl + 0x14) = t0;
                         ret = 1;
@@ -2616,7 +2616,7 @@ none:
                             p[0] += dd * nx; p[2] += dd * nz;
                         }
                         }
-                        collision_overflow_warn(cl, (s32)((u8 *)D_800E9D9C + ids[i] * 0xD0), ids[i] + 1, nx, 0.0f, nz, 3);
+                        collision_list_add(cl, (s32)((u8 *)D_800E9D9C + ids[i] * 0xD0), ids[i] + 1, nx, 0.0f, nz, 3);
                         ret = 1;
                         *(f32 *)((u8 *)cl + 0x14) = c[1];
                     }
@@ -2653,7 +2653,7 @@ typedef struct {
     u8 pad[0xA];
 } CttVtx;
 #define CTT_M (*(u8 **)(obj + 8))
-s32 collision_tri_test(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 axis_)
+s32 collision_circle_in_shape(void *obj_, void *s_, f32 x, f32 z, f32 r, u8 *out, s32 axis_)
 {
   u8 *obj = obj_;
   CttShadow *s = s_;
@@ -2843,7 +2843,7 @@ typedef struct {
     CetN *v;
     CetE *e;
 } CetS;
-void collision_edge_test(CetS *s, f32 *px, f32 *pz, f32 tx, f32 tz, f32 r, CetN *out, u8 *hit, s32 axis)
+void collision_push_from_edges(CetS *s, f32 *px, f32 *pz, f32 tx, f32 tz, f32 r, CetN *out, u8 *hit, s32 axis)
 {
   CetN nn;
   CetN en;
@@ -3158,7 +3158,7 @@ void collision_edge_test(CetS *s, f32 *px, f32 *pz, f32 tx, f32 tz, f32 r, CetN 
   out->z = *(u16 *)&res.z;
 }
 
-u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode) {
+u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode) {
     s32 ids[50];
     s32 ids2[4];
     f32 lp[3];
@@ -3186,9 +3186,9 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
     n2 = 0;
     hit = 0;
     axis = 3;
-    if (ground && (collision_test_sphere(pos[0], pos[2] + r * 0.8f, lp, NULL) > pos[1] - r ||
-                   collision_test_sphere(pos[0] - r * 0.6f, pos[2] - r * 0.4f, lp, NULL) > pos[1] - r ||
-                   collision_test_sphere(pos[0] + r * 0.6f, pos[2] - r * 0.4f, lp, NULL) > pos[1] - r)) {
+    if (ground && (collision_get_floor(pos[0], pos[2] + r * 0.8f, lp, NULL) > pos[1] - r ||
+                   collision_get_floor(pos[0] - r * 0.6f, pos[2] - r * 0.4f, lp, NULL) > pos[1] - r ||
+                   collision_get_floor(pos[0] + r * 0.6f, pos[2] - r * 0.4f, lp, NULL) > pos[1] - r)) {
         return 1;
     }
     CAD_MUL8(pos[0]);
@@ -3278,14 +3278,14 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                     rs = r * s;
                     tp = *(u8 **)(e + 8);
                     axis = 3;
-                    if (collision_tri_test(e, *(u8 **)(tp + 0x18), lp[1], lp[2], rs, &axis, 0) & 0xFF) {
+                    if (collision_circle_in_shape(e, *(u8 **)(tp + 0x18), lp[1], lp[2], rs, &axis, 0) & 0xFF) {
                         tp = *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14;
                         axis = 3;
-                        if (collision_tri_test(e, tp, lp[0], lp[2], rs, &axis, 1) &
+                        if (collision_circle_in_shape(e, tp, lp[0], lp[2], rs, &axis, 1) &
                             0xFF) {
                             tp = *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28;
                             axis = 3;
-                            if (collision_tri_test(e, tp, lp[0], lp[1], rs, &axis,
+                            if (collision_circle_in_shape(e, tp, lp[0], lp[1], rs, &axis,
                                                    2) &
                                 0xFF) {
                                 if (trig) {
@@ -3388,7 +3388,7 @@ extern u16 cro_w __asm__("D_800E9DA4");
 extern u16 cro_h __asm__("D_800E9DA6");
 extern u16 cro_nx __asm__("gCollisionGridWidth");
 extern u16 cro_nz __asm__("gCollisionGridDepth");
-void *collision_resolve_obj(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
+void *collision_push_from_enemy(f32 *pos, void *unused, f32 r, s32 excl, u8 any)
 {
     CroO *hit = NULL;
     register s32 x0 asm("$7");
@@ -3466,8 +3466,8 @@ typedef struct {
     s32 n;
     CgtE e[10];
 } CgtL;
-#define CGT_TRI ((u8 (*)(u8 *, u8 *, f32, f32, f32, s8 *, s32))collision_tri_test)
-#define CGT_EDGE ((void (*)(u8 *, f32 *, f32 *, f32, f32, f32, s16 *, u8 *, s32))collision_edge_test)
+#define CGT_TRI ((u8 (*)(u8 *, u8 *, f32, f32, f32, s8 *, s32))collision_circle_in_shape)
+#define CGT_EDGE ((void (*)(u8 *, f32 *, f32 *, f32, f32, f32, s16 *, u8 *, s32))collision_push_from_edges)
 typedef struct {
     u16 sx, sz, w, h;
     u8 pad[0xA0];
@@ -3697,11 +3697,11 @@ u8 collision_gather_tris(CgtL *cl, V3 *a, V3 *b, f32 r, CollList *out) {
                             nrm[0] *= inv;
                             nrm[1] *= inv;
                             nrm[2] *= inv;
-                            collision_overflow_warn(out, (s32)e, ids[i] + 1, nrm[0], nrm[1], nrm[2], fl);
+                            collision_list_add(out, (s32)e, ids[i] + 1, nrm[0], nrm[1], nrm[2], fl);
                             mtx_mul_vec3((f32 *)a, (f32 *)(e + 0x70), v);
                             ret = 1;
                         } else {
-                            collision_overflow_warn(out, (s32)e, ids[i] + 1, 0.0f, 0.0f, 0.0f, 0);
+                            collision_list_add(out, (s32)e, ids[i] + 1, 0.0f, 0.0f, 0.0f, 0);
                         }
                     }
                 }
@@ -3763,8 +3763,8 @@ typedef struct { CmsN *list; u8 p4[0x14]; } CmsC;
 typedef struct { u8 p0[0x18]; u8 *tris; } CmsM;
 typedef struct { u8 p0[8]; CmsM *m; u8 pC[0x10]; u16 *d; f32 sc; u8 p24[0x4C]; f32 ax, ay, az; u8 p7C[4]; f32 bx, by, bz; u8 p8C[4]; f32 cx, cy, cz; u8 p9C[4]; f32 px, py, pz; u8 pAC[4]; s16 x0, y0, z0, x1, y1, z1; u8 pBC[0xC]; u16 fl; u8 pCA[2]; u8 cfl; u8 pCD[3]; } CmsO;
 static inline CmsC *cms_cell(CmsC *a, s32 i) { CmsC *b = &a[i]; return b; }
-s32 collision_tri_test(void *, void *, f32, f32, f32, u8 *, s32);
-s32 collision_move_slide(f32 x, f32 y, f32 z) {
+s32 collision_circle_in_shape(void *, void *, f32, f32, f32, u8 *, s32);
+s32 collision_point_is_solid(f32 x, f32 y, f32 z) {
     f32 g[4];
     f32 p[3];
     f32 m[4][4];
@@ -3776,7 +3776,7 @@ s32 collision_move_slide(f32 x, f32 y, f32 z) {
     if ((x < 0.0f) | (z < 0.0f)) {
         return 0;
     }
-    if (y < collision_test_sphere(x, z, g, NULL)) {
+    if (y < collision_get_floor(x, z, g, NULL)) {
         return 1;
     }
     CMS_M8(x);
@@ -3811,11 +3811,11 @@ s32 collision_move_slide(f32 x, f32 y, f32 z) {
                 p[2] = z - o->pz;
                 mtx_mul_vec3(p, (f32 *)m, p);
                 f = 3;
-                if ((u8)collision_tri_test(o, o->m->tris, p[1], p[2], 0.1f, &f, 0)) {
+                if ((u8)collision_circle_in_shape(o, o->m->tris, p[1], p[2], 0.1f, &f, 0)) {
                     f = 3;
-                    if ((u8)collision_tri_test(o, o->m->tris + 0x14, p[0], p[2], 0.1f, &f, 1)) {
+                    if ((u8)collision_circle_in_shape(o, o->m->tris + 0x14, p[0], p[2], 0.1f, &f, 1)) {
                         f = 3;
-                        if ((u8)collision_tri_test(o, o->m->tris + 0x28, p[0], p[1], 0.1f, &f, 2)) {
+                        if ((u8)collision_circle_in_shape(o, o->m->tris + 0x28, p[0], p[1], 0.1f, &f, 2)) {
                             return 1;
                         }
                     }
@@ -3855,7 +3855,7 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
         a->y -= r;
         k = 0;
         b->y -= r;
-        if (((u8 (*)(CollList *, CVec *, CVec, f32))collision_ray_cast)(c, a, *b, r)) {
+        if (((u8 (*)(CollList *, CVec *, CVec, f32))collision_push_from_walls)(c, a, *b, r)) {
             hit = 1;
         }
         a->y += r;
@@ -3863,16 +3863,16 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
         if (wide) {
             m0 = r * 0.6f;
             m1 = r * 0.4f;
-            h = collision_test_sphere(a->x - m0, a->z - m1, &n.x, &k);
+            h = collision_get_floor(a->x - m0, a->z - m1, &n.x, &k);
             ox = -r * 0.3f;
             oz = -r * 0.2f;
-            lo = collision_test_sphere(a->x + m0, a->z - m1, &t.x, &k);
+            lo = collision_get_floor(a->x + m0, a->z - m1, &t.x, &k);
             if (h < lo) {
                 h = lo;
                 n = t;
                 ox = -ox;
             }
-            lo = collision_test_sphere(a->x, a->z + m0, &t.x, &k);
+            lo = collision_get_floor(a->x, a->z + m0, &t.x, &k);
             if (h < lo) {
                 h = lo;
                 n = t;
@@ -3882,7 +3882,7 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
         } else {
             oz = 0.0f;
             ox = 0.0f;
-            h = collision_test_sphere(a->x, a->z, &n.x, &k);
+            h = collision_get_floor(a->x, a->z, &n.x, &k);
         }
         if (a->y - r < h) {
             hit = 1;
@@ -3890,7 +3890,7 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
                 *outk = k;
             }
             if (a->y - r + 2.8f < h) {
-                lo = collision_test_sphere(b->x + ox, b->z + oz, &n.x, &k);
+                lo = collision_get_floor(b->x + ox, b->z + oz, &n.x, &k);
                 i = 0;
                 if (lo < a->y - r + 2.8f) {
                     lim = 0.7f;
@@ -3903,7 +3903,7 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
                         mx = (bx + ax) * half;
                         mz = (bz + az) * half;
                         i++;
-                        if (collision_test_sphere(mx, mz, &n.x, &k) < a->y - r + 2.8f) {
+                        if (collision_get_floor(mx, mz, &n.x, &k) < a->y - r + 2.8f) {
                             bx = mx;
                             bz = mz;
                         } else {
@@ -3935,14 +3935,14 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
                     }
                     a->x += t.x * d;
                     a->z += t.z * d;
-                    h = collision_test_sphere(a->x + ox, a->z + oz, &t.x, NULL);
+                    h = collision_get_floor(a->x + ox, a->z + oz, &t.x, NULL);
                     if (a->y - r < h) {
                         if (h - 1.0f < a->y - r) {
                             { register f32 yy asm("$f0") = h + r; a->y = yy; }
                         } else {
                             a->x = b->x;
                             a->z = b->z;
-                            mag = collision_test_sphere(a->x, a->z, &t.x, NULL);
+                            mag = collision_get_floor(a->x, a->z, &t.x, NULL);
                             if (a->y - r < mag) {
                                 a->y = mag + r;
                             }
@@ -3952,7 +3952,7 @@ u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *
             } else {
                 { register f32 yy asm("$f0") = h + r; a->y = yy; }
             }
-            collision_overflow_warn(c, 0, 0, n.x, n.y, n.z, 0);
+            collision_list_add(c, 0, 0, n.x, n.y, n.z, 0);
         } else if (k == 7) {
             if (outk != NULL) {
                 *outk = k;
@@ -3973,7 +3973,7 @@ typedef struct { u16 x0, x1, z0, z1; } CffF;
 typedef struct { s16 id; u8 x0, z0, x1, z1; } CffT;
 typedef struct { void *head; void *p4; CffF **fl; CffT **tr; u16 ntr; u16 nfl; u8 p14[4]; } CffC;
 extern CffG cff_g __asm__("D_800E9C90");
-void collision_find_floor(f32 *pos, u8 fl) {
+void collision_update_zones(f32 *pos, u8 fl) {
     s32 cs = D_800E9DA6 * (D_800E9DA4 >> 3);
     f32 c = cs;
     f32 s = D_800E9DA4 >> 3;
@@ -4004,9 +4004,9 @@ void collision_find_floor(f32 *pos, u8 fl) {
     }
 }
 
-#define CSU_MS ((u8(*)(f32 *, f32, s32, void *, s32, s32))collision_move_sphere)
+#define CSU_MS ((u8(*)(f32 *, f32, s32, void *, s32, s32))collision_sphere_hits)
 extern u16 csu_st[] __asm__("D_800A6EE4");
-void collision_step_up(f32 *pos, u8 *pl) {
+void player_slip_off_edge(f32 *pos, u8 *pl) {
     f32 p[3];
     f32 acc[3];
     f32 d[3];
@@ -4095,7 +4095,7 @@ typedef union {
     f32 f;
     u16 h[2];
 } CctF;
-inline void collision_check_trigger(f32 x, f32 z) {
+inline void collision_break_at(f32 x, f32 z) {
     s32 cs, gx, gz;
     CctN *n;
     u8 *e;
@@ -4129,7 +4129,7 @@ typedef struct {
     u8 p2[6];
     s16 kind;
 } ChhD;
-void collision_handle_hazard(u8 *o) {
+void level_enter_door(u8 *o) {
     u8 *t;
     u8 fade;
     u16 cur;
@@ -4155,10 +4155,10 @@ void collision_handle_hazard(u8 *o) {
             screen_wipe_start(0x1E, 1, 0);
             fade = 0x3C;
             if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
-                sfx_stop_hazard(0x1E);
+                sfx_fade_all(0x1E);
             }
-            gHazardPosX = *(f32 *)(o + 0x90);
-            gHazardPosZ = *(f32 *)(o + 0x98);
+            gExitDirX = *(f32 *)(o + 0x90);
+            gExitDirZ = *(f32 *)(o + 0x98);
         } else {
             if ((*(ChhD **)(o + 0xC))->kind != 4) {
                 fade = 0x1E;
@@ -4166,7 +4166,7 @@ void collision_handle_hazard(u8 *o) {
             }
             gLevelExitTimer = 0;
             if (*(u16 *)((u8 *)gCurLevel + 0x168) != (*(ChhD **)(o + 0xC))->lvl) {
-                sfx_stop_hazard(0xF);
+                sfx_fade_all(0xF);
             }
         }
         if (t != NULL && *(u8 **)(t + 0xC) != NULL) {
@@ -4209,18 +4209,18 @@ typedef struct {
     s16 kinds[50];
     u8 flags[50];
 } OpuCL;
-void *collision_resolve_obj(f32 *, void *, f32, s32, u8);
+void *collision_push_from_enemy(f32 *, void *, f32, s32, u8);
 u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
-void collision_step_up();
-s32 collision_move_slide(f32, f32, f32);
-void collision_find_floor();
-#define CRO ((void *(*)(CVec *, void *, f32, s32, s32))collision_resolve_obj)
+void player_slip_off_edge();
+s32 collision_point_is_solid(f32, f32, f32);
+void collision_update_zones();
+#define CRO ((void *(*)(CVec *, void *, f32, s32, s32))collision_push_from_enemy)
 #define CSW ((u8(*)(OpuCL *, CVec *, void *, f32, void *, s32, u8 *, s32))collision_sweep)
-#define CMS ((u8(*)(f32, f32, f32))collision_move_slide)
-#define CMSP ((u8(*)(CVec *, f32, s32, void *, s32, s32))collision_move_sphere)
-#define CFF ((void (*)(CVec *, s32))collision_find_floor)
+#define CMS ((u8(*)(f32, f32, f32))collision_point_is_solid)
+#define CMSP ((u8(*)(CVec *, f32, s32, void *, s32, s32))collision_sphere_hits)
+#define CFF ((void (*)(CVec *, s32))collision_update_zones)
 #define PSA ((void (*)(void **))player_release_hang)
-s32 obj_physics_update(void **pl, f32 *nrm) {
+s32 player_physics_update(void **pl, f32 *nrm) {
     CVec p;
     CVec vel;
     OpuCL cl;
@@ -4357,7 +4357,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
     r = CSW(&cl, &p, (u8 *)pl + 0x358, 4.0f, NULL, 1, &haz, 1);
     OP(0x454, u8) = r;
     if (cl.n != 0) {
-        collision_step_up(&p, pl);
+        player_slip_off_edge(&p, pl);
     }
     OPF(0x298) = 0.0f;
     if (r == 1 && haz == 0) {
@@ -4636,7 +4636,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                     }
                     case 4:
                         if (!((*(u8 **)(o + 0xC))[2] & 1) && gLevelExitKind == 0) {
-                            collision_handle_hazard(o);
+                            level_enter_door(o);
                         }
                         break;
                 }
@@ -4716,7 +4716,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                     player_set_anim_frame(0xE, pl);
                 }
                 D_800E0534 = 3;
-                sfx_play_at(&gSfxPlayer, 0x7A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+                sfx_play_voice_line(&gSfxPlayer, 0x7A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 *(s32 *)((u8 *)gPlayer + 0xF4) = 4;
                 break;
         }

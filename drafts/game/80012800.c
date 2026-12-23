@@ -54,17 +54,17 @@ M2C_UNK char_set_speed(f32, f32 *, f32 *);           /* extern */
 M2C_UNK char_set_velocity(f32 *, f32);                  /* extern */
 M2C_UNK char_move(f32 *, M2C_UNK *);            /* extern */
 s32 char_anim_play_blend(f32 *, M2C_UNK, M2C_UNK, f32 *);  /* extern */
-s32 player_init(f32 **, M2C_UNK);                 /* extern */
-f32 collision_test_sphere(f32, f32, f32 *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK collision_resolve_obj(f32 *, f32 *, f32, f32 *, s32); /* extern */
+s32 bossfight_init(f32 **, M2C_UNK);                 /* extern */
+f32 collision_get_floor(f32, f32, f32 *, M2C_UNK *, M2C_UNK); /* extern */
+M2C_UNK collision_push_from_enemy(f32 *, f32 *, f32, f32 *, s32); /* extern */
 s32 collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, s32); /* extern */
-s32 collision_move_slide(f32, f32, f32);                   /* extern */
+s32 collision_point_is_solid(f32, f32, f32);                   /* extern */
 M2C_UNK collision_sweep(M2C_UNK *, f32 *, f32 *, f32, s32, s32, s32, s32); /* extern */
 M2C_UNK obj_hit_flash(f32 **, f32, f32, f32 **, f32 **); /* extern */
 M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
-M2C_UNK obj_apply_impulse(f32 **);                      /* extern */
+M2C_UNK enemy_spawn_explosion(f32 **);                      /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32); /* extern */
-M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK hud_show_element(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 player_add_health(void *, s16);                     /* extern */
 M2C_UNK player_start_knockback(void *, f32, f32);            /* extern */
 M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
@@ -72,21 +72,21 @@ M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
 M2C_UNK levobj_update_bounds(f32 **, void *, f32 *, void *); /* extern */
 M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **); /* extern */
 s32 trigger_get_flag(s16, u16);                        /* extern */
-s32 sfx_is_playing_id(M2C_UNK *, M2C_UNK);              /* extern */
-s32 sfx_set_pitch_id(f32 *, M2C_UNK);                  /* extern */
-M2C_UNK sfx_obj_stop(M2C_UNK *, f32 *);            /* extern */
-M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);            /* extern */
-s32 sfx_clear_flag(M2C_UNK *, f32 *);                /* extern */
+s32 sfx_count_id(M2C_UNK *, M2C_UNK);              /* extern */
+s32 sfx_get_obj_handle(f32 *, M2C_UNK);                  /* extern */
+M2C_UNK sfx_stop_owner(M2C_UNK *, f32 *);            /* extern */
+M2C_UNK sfx_stop_owner_all(M2C_UNK *, f32 *);            /* extern */
+s32 sfx_obj_is_playing(M2C_UNK *, f32 *);                /* extern */
 s16 sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, f32 *, s32); /* extern */
-M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-M2C_UNK sfx_voice_index(M2C_UNK *, s8);               /* extern */
-M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
-M2C_UNK sfx_play_random(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_script_stop(M2C_UNK *, s8);               /* extern */
+M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, f32 *, M2C_UNK); /* extern */
+M2C_UNK sfx_play_varied(M2C_UNK, s32, M2C_UNK, M2C_UNK); /* extern */
 void *obj_spawn(s32, s32, f32 *, f32, f32 *, s32); /* extern */
-M2C_UNK obj_collide_world(f32 *, f32, f32, f32, s32);   /* extern */
+M2C_UNK shadow_find_ground(f32 *, f32, f32, f32, s32);   /* extern */
 M2C_UNK obj_spawn_gibs(f32 **, M2C_UNK);             /* extern */
-f32 sin_deg_table(f32);                             /* extern */
-f32 cos_deg_table(f32);                             /* extern */
+f32 sin_table(f32);                             /* extern */
+f32 cos_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte(s32);                             /* extern */
 f32 rand_signed_float(void);
@@ -724,19 +724,19 @@ loop_3:
             temp_s1 = (M2C_FIELD(sp1C, u8 *, 9) * 2) - (((var_s3 / temp_s5) * temp_a1) + 1);
             temp_fs3 = (f32) temp_s1;
             temp_fs1 = temp_fv0 + (temp_fs3 / 6.0f);
-            M2C_FIELD(var_s2, s16 *, 0) = (s16) (s32) (temp_fs4 + (sin_deg_table(temp_fs5) * 5.0f));
+            M2C_FIELD(var_s2, s16 *, 0) = (s16) (s32) (temp_fs4 + (sin_table(temp_fs5) * 5.0f));
             temp_fs2 = (f32) (temp_lo + sp24);
             temp_fs0 = temp_fv0 + (temp_fs2 / 5.0f);
-            M2C_FIELD(var_s2, s16 *, 2) = (s16) (s32) (temp_fs3 + (sin_deg_table(temp_fs1) * 6.0f));
-            M2C_FIELD(var_s2, s16 *, 0x10) = (s16) (s32) (temp_fs2 + (sin_deg_table(temp_fs0) * 5.0f));
-            M2C_FIELD(var_s2, s16 *, 0x12) = (s16) (s32) (temp_fs3 + (sin_deg_table(temp_fs1) * 6.0f));
+            M2C_FIELD(var_s2, s16 *, 2) = (s16) (s32) (temp_fs3 + (sin_table(temp_fs1) * 6.0f));
+            M2C_FIELD(var_s2, s16 *, 0x10) = (s16) (s32) (temp_fs2 + (sin_table(temp_fs0) * 5.0f));
+            M2C_FIELD(var_s2, s16 *, 0x12) = (s16) (s32) (temp_fs3 + (sin_table(temp_fs1) * 6.0f));
             temp_fs1_2 = (f32) (temp_s1 - temp_a1);
             temp_fs0_2 = temp_fv0 + (temp_fs1_2 / 6.0f);
-            M2C_FIELD(var_s2, s16 *, 0x20) = (s16) (s32) (temp_fs2 + (sin_deg_table(temp_fs0) * 5.0f));
-            M2C_FIELD(var_s2, s16 *, 0x22) = (s16) (s32) (temp_fs1_2 + (sin_deg_table(temp_fs0_2) * 6.0f));
-            M2C_FIELD(var_s2, s16 *, 0x30) = (s16) (s32) (temp_fs4 + (sin_deg_table(temp_fs5) * 5.0f));
+            M2C_FIELD(var_s2, s16 *, 0x20) = (s16) (s32) (temp_fs2 + (sin_table(temp_fs0) * 5.0f));
+            M2C_FIELD(var_s2, s16 *, 0x22) = (s16) (s32) (temp_fs1_2 + (sin_table(temp_fs0_2) * 6.0f));
+            M2C_FIELD(var_s2, s16 *, 0x30) = (s16) (s32) (temp_fs4 + (sin_table(temp_fs5) * 5.0f));
             var_s3 += 1;
-            M2C_FIELD(var_s2, s16 *, 0x32) = (s16) (s32) (temp_fs1_2 + (sin_deg_table(temp_fs0_2) * 6.0f));
+            M2C_FIELD(var_s2, s16 *, 0x32) = (s16) (s32) (temp_fs1_2 + (sin_table(temp_fs0_2) * 6.0f));
             var_s2 += 0x40;
         } while (var_s3 < (sp16 * temp_s5));
     }
@@ -1800,8 +1800,8 @@ void obj_model_setup(M2C_UNK **arg0, void *arg1, s32 arg2, s32 arg3, f32 arg4, u
             M2C_FIELD(arg1, f32 *, 0xC4) = -379.0f;
             M2C_FIELD(arg1, f32 *, 0xC0) = (f32) (arg4 + -119.5f);
         } else {
-            M2C_FIELD(arg1, f32 *, 0xBC) = (f32) ((cos_deg_table(temp_fa0) * 320.0f) + -160.0f);
-            temp_fv1 = arg4 + -119.5f + (sin_deg_table(M2C_FIELD(arg1, f32 *, 0xD0)) * 320.0f);
+            M2C_FIELD(arg1, f32 *, 0xBC) = (f32) ((cos_table(temp_fa0) * 320.0f) + -160.0f);
+            temp_fv1 = arg4 + -119.5f + (sin_table(M2C_FIELD(arg1, f32 *, 0xD0)) * 320.0f);
             M2C_FIELD(arg1, f32 *, 0xC4) = -379.0f;
             M2C_FIELD(arg1, f32 *, 0xC0) = temp_fv1;
         }
@@ -2392,7 +2392,7 @@ block_170:
                 if (M2C_FIELD(arg0, u16 *, 0xAA) == 0) {
                     var_v0_2 = arg2 << 0x10;
                     if (M2C_FIELD(arg0, u16 *, 0xAE) != 2) {
-                        if (!(sfx_clear_flag(&D_800D3720, M2C_FIELD(arg0, f32 **, 0)) & 0xFF)) {
+                        if (!(sfx_obj_is_playing(&D_800D3720, M2C_FIELD(arg0, f32 **, 0)) & 0xFF)) {
                             ai_play_sfx(M2C_FIELD(arg0, f32 **, 0), (f32 *)1);
                         }
                         M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), f32 *, 0x2C) = (f32) M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x74);
@@ -2496,7 +2496,7 @@ block_23:
                     sp24 += 4.0f;
                     mtxf_rotate_axis(0.2f, 1, obj_spawn(0x0A010CE8, 0, &sp20, 1.0f, NULL, (s32) temp_t0) + 0x60);
                 }
-                sfx_obj_stop(&D_800D3720, M2C_FIELD(arg0, f32 **, 0));
+                sfx_stop_owner(&D_800D3720, M2C_FIELD(arg0, f32 **, 0));
                 M2C_FIELD(arg0, u16 *, 0xAA) = 6U;
                 goto block_170;
             }
@@ -2644,7 +2644,7 @@ block_118:
                             case 0x5D:              /* switch 2 */
                                 var_a0 = 0;
 block_72:
-                                sfx_play_random(var_a0, (s32) temp_a2_2 & -var_a1_2, 2, 0);
+                                sfx_play_varied(var_a0, (s32) temp_a2_2 & -var_a1_2, 2, 0);
                                 break;
                             case 0x3:               /* switch 2 */
                             case 0x5:               /* switch 2 */
@@ -2742,7 +2742,7 @@ block_92:
                 enemy_apply_damage(arg0, var_s3, arg2);
                 var_v0 = 1;
                 if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
-                    obj_apply_impulse(arg0);
+                    enemy_spawn_explosion(arg0);
                     goto block_40;
                 }
                 /* Duplicate return node #171. Try simplifying control flow for better match */
@@ -2758,7 +2758,7 @@ block_92:
                     }
                     enemy_apply_damage(arg0, var_s3, arg2);
                     if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
-                        sfx_play_random(0x8261, 0, 3, 0);
+                        sfx_play_varied(0x8261, 0, 3, 0);
                         return 1;
                     }
 block_109:
@@ -2776,7 +2776,7 @@ block_109:
             enemy_apply_damage(arg0, var_s3, arg2);
             temp_a1 = M2C_FIELD(arg0, f32 **, 0);
             if (M2C_FIELD(temp_a1, u16 *, 0x128) == 0) {
-                sfx_obj_stop_all(&D_800D3720, temp_a1);
+                sfx_stop_owner_all(&D_800D3720, temp_a1);
                 return 1;
             }
             goto block_109;
@@ -3382,7 +3382,7 @@ void enemy_ai_01(f32 **arg0) {
         M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x138) = 0xFF;
         M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) | 1);
         char_anim_play(2, M2C_FIELD(arg0, f32 **, 0));
-        if (player_init(arg0, 0) & 0xFF) {
+        if (bossfight_init(arg0, 0) & 0xFF) {
             M2C_FIELD(arg0, u16 *, 0xAA) = 0U;
         }
     }
@@ -3410,7 +3410,7 @@ void enemy_ai_00(f32 **arg0) {
             M2C_FIELD(arg0, u16 *, 0xAA) = 0U;
             return;
         case 0:
-            player_init(arg0, 1);
+            bossfight_init(arg0, 1);
             M2C_FIELD(arg0, u16 *, 0xAA) = 7U;
             break;
         }
@@ -3606,7 +3606,7 @@ block_39:
 block_44:
         M2C_FIELD(arg1, f32 *, 0x2C) = var_fv0_2;
     }
-    temp_v0_3 = sfx_set_pitch_id(temp_s2, 0x258);
+    temp_v0_3 = sfx_get_obj_handle(temp_s2, 0x258);
     if (temp_v0_3 >= 0) {
         MusHandleSetFreqOffset(temp_v0_3, M2C_FIELD(arg1, f32 *, 0x2C) - 5.0f);
     }
@@ -3737,7 +3737,7 @@ block_31:
                     sp4C = 0;
                     sp50 = M2C_FIELD(temp_v0_5, f32 *, 0) - M2C_FIELD(temp_v0_5, f32 *, 0x38);
                     vec3_normalize(&sp48);
-                    temp_fv0 = sin_deg_table(((f32) M2C_FIELD(arg0, u16 *, 0xB2) / (f32) M2C_FIELD(arg1, u16 *, 0x1E)) * 6.28318f) * (f32) M2C_FIELD(arg1, u16 *, 0x1C);
+                    temp_fv0 = sin_table(((f32) M2C_FIELD(arg0, u16 *, 0xB2) / (f32) M2C_FIELD(arg1, u16 *, 0x1E)) * 6.28318f) * (f32) M2C_FIELD(arg1, u16 *, 0x1C);
                     temp_ft0 = sp48 * temp_fv0;
                     temp_fv1 = sp50 * temp_fv0;
                     sp48 = temp_ft0;
@@ -3777,8 +3777,8 @@ block_31:
                     sp28 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s2, f32 *, 0x70);
                     sp30 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s2, f32 *, 0x78);
                     temp_fs0 = rand_float() * 6.28f;
-                    sp38 = cos_deg_table(temp_fs0) * (f32) M2C_FIELD(arg1, u16 *, 0xA);
-                    temp_fv0_2 = sin_deg_table(temp_fs0) * (f32) M2C_FIELD(arg1, u16 *, 0xA);
+                    sp38 = cos_table(temp_fs0) * (f32) M2C_FIELD(arg1, u16 *, 0xA);
+                    temp_fv0_2 = sin_table(temp_fs0) * (f32) M2C_FIELD(arg1, u16 *, 0xA);
                     temp_fv1_2 = sp30 + temp_fv0_2;
                     sp28 += sp38;
                     sp40 = temp_fv0_2;
@@ -4374,7 +4374,7 @@ block_10:
     sp40 = 1.0f;
     sp2C = 0x3F800000;
     temp_v0_2 = M2C_FIELD(arg0, f32 **, 0);
-    obj_collide_world(&sp18, M2C_FIELD(temp_v0_2, f32 *, 0x70), M2C_FIELD(temp_v0_2, f32 *, 0x74), M2C_FIELD(temp_v0_2, f32 *, 0x78), 0);
+    shadow_find_ground(&sp18, M2C_FIELD(temp_v0_2, f32 *, 0x70), M2C_FIELD(temp_v0_2, f32 *, 0x74), M2C_FIELD(temp_v0_2, f32 *, 0x78), 0);
     if (sp28 != 0) {
         var_a3 = obj_spawn(0x02500840, 1, NULL, 3.0f, NULL, 0) + 4;
         var_a2 = &sp2C;
@@ -4908,7 +4908,7 @@ block_16:
         sp80 = 1.0f;
         sp6C = 0x3F800000;
         temp_v0 = M2C_FIELD(arg0, f32 **, 0);
-        obj_collide_world(&sp58, M2C_FIELD(temp_v0, f32 *, 0x70), M2C_FIELD(temp_v0, f32 *, 0x74), M2C_FIELD(temp_v0, f32 *, 0x78), 0);
+        shadow_find_ground(&sp58, M2C_FIELD(temp_v0, f32 *, 0x70), M2C_FIELD(temp_v0, f32 *, 0x74), M2C_FIELD(temp_v0, f32 *, 0x78), 0);
         if (sp68 != 0) {
             var_a3 = obj_spawn(0x02500840, 1, NULL, 1.0f, NULL, 0) + 4;
             var_a2 = &sp6C;
@@ -5062,7 +5062,7 @@ block_81:
         char_anim_play(2, temp_s2);
         ai_target_player(arg0);
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) ((f32) M2C_FIELD(arg1, u16 *, 0xE) + M2C_FIELD(D_800AF148, f32 *, 0x34));
-        temp_fv1 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &sp48, NULL) + (f32) M2C_FIELD(arg1, u16 *, 0xE);
+        temp_fv1 = collision_get_floor(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &sp48, NULL) + (f32) M2C_FIELD(arg1, u16 *, 0xE);
         if (M2C_FIELD(arg0, f32 *, 0xA0) < temp_fv1) {
             M2C_FIELD(arg0, f32 *, 0xA0) = temp_fv1;
         }
@@ -5084,7 +5084,7 @@ block_80:
         M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) & 0xFFF7);
         ai_target_player(arg0);
         M2C_FIELD(arg0, f32 *, 0xA0) = (f32) ((f32) M2C_FIELD(arg1, u16 *, 0xE) + M2C_FIELD(D_800AF148, f32 *, 0x34));
-        temp_fv1_2 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &sp48, NULL) + (f32) M2C_FIELD(arg1, u16 *, 0xE);
+        temp_fv1_2 = collision_get_floor(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &sp48, NULL) + (f32) M2C_FIELD(arg1, u16 *, 0xE);
         if (M2C_FIELD(arg0, f32 *, 0xA0) < temp_fv1_2) {
             M2C_FIELD(arg0, f32 *, 0xA0) = temp_fv1_2;
         }
@@ -5706,7 +5706,7 @@ block_32:
                     if (M2C_FIELD(temp_v0_4, s32 *, 0x10) != 0) {
                         var_s4 = 1;
                         var_v0 = 1 & 0xFF;
-                        if (sfx_is_playing_id(&D_800D3720, 0x1F2) == 0) {
+                        if (sfx_count_id(&D_800D3720, 0x1F2) == 0) {
                             ai_play_sfx_id(temp_s1, 0x1F2);
                             temp_v1_4 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x130), void **, 0x90);
                             M2C_FIELD(temp_v1_4, u16 *, 0xC8) = (u16) (M2C_FIELD(temp_v1_4, u16 *, 0xC8) | 0x1000);
@@ -5738,7 +5738,7 @@ block_52:
         var_v0 = var_s4 & 0xFF;
 block_53:
         if ((var_v0 == 0) || (M2C_FIELD(temp_s1, s8 *, 0x142) == -2)) {
-            sfx_obj_stop(&D_800D3720, temp_s1);
+            sfx_stop_owner(&D_800D3720, temp_s1);
             temp_v1_5 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x130), void **, 0x90);
             if ((temp_v1_5 != NULL) && (M2C_FIELD(temp_v1_5, s32 *, 0x10) != 0)) {
                 M2C_FIELD(temp_v1_5, u16 *, 0xC8) = (u16) (M2C_FIELD(temp_v1_5, u16 *, 0xC8) & 0xEFFF);
@@ -5795,7 +5795,7 @@ void enemy_ai_03(f32 **arg0, f32 **arg1) {
         temp_a0 = M2C_FIELD(arg1, s16 *, 8);
         if ((temp_a0 >= 0) && (*(u8 *)((temp_a0 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
             M2C_FIELD(temp_s1, u16 *, 0x128) = 0U;
-            sfx_play_obj(&D_800D3720, 0x1F0, temp_s1, 2);
+            sfx_stop_obj_id(&D_800D3720, 0x1F0, temp_s1, 2);
             return;
         }
         M2C_FIELD(temp_s1, u8 *, 0x138) = 0x60U;
@@ -5858,7 +5858,7 @@ block_77:
         temp_fs0 = ((f32) M2C_FIELD(arg0, u16 *, 0xAE) - 100.0f) / 10.0f;
         if (fabs((f64) (temp_fs0 - var_fs3)) > 0.05000000074505806) {
             temp_fs0_2 = temp_fs0 + ((var_fs3 - temp_fs0) * 0.05f);
-            temp_v0_2 = sfx_set_pitch_id(temp_s1, 0x1F0);
+            temp_v0_2 = sfx_get_obj_handle(temp_s1, 0x1F0);
             if (temp_v0_2 >= 0) {
                 MusHandleSetFreqOffset(temp_v0_2, temp_fs0_2);
             }
@@ -5961,7 +5961,7 @@ block_38:
                 }
             } else {
                 if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x1C) {
-                    sfx_play_obj(&D_800D3720, 0x1F0, temp_s1, 2);
+                    sfx_stop_obj_id(&D_800D3720, 0x1F0, temp_s1, 2);
                     ai_play_sfx_unowned(temp_s1, 0x17D);
                 }
                 if (M2C_FIELD(temp_s1, u16 *, 0x13C) == 0x1E) {
@@ -6136,7 +6136,7 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
             M2C_FIELD(arg0, u16 *, 0xA8) = (u16) (M2C_FIELD(arg0, u16 *, 0xA8) | 0x10);
             return;
         case 0:                                     /* switch 1 */
-            if ((temp_s5 & 0xFF) && (M2C_FIELD(temp_s0, u16 *, 0x13C) == temp_s3) && ((u32) (rand_byte(1) & 0xFF) < 0x20U) && !(sfx_clear_flag(&D_800D3720, temp_s0) & 0xFF)) {
+            if ((temp_s5 & 0xFF) && (M2C_FIELD(temp_s0, u16 *, 0x13C) == temp_s3) && ((u32) (rand_byte(1) & 0xFF) < 0x20U) && !(sfx_obj_is_playing(&D_800D3720, temp_s0) & 0xFF)) {
                 if ((u32) (rand_byte(1) & 0xFF) < 0x20U) {
                     var_a1 = 5;
                 } else {
@@ -6270,7 +6270,7 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
                 var_fv0 = 0.8f;
                 break;
             case 13:                                /* switch 2 */
-                sfx_obj_stop(&D_800D3720, M2C_FIELD(arg0, f32 **, 0));
+                sfx_stop_owner(&D_800D3720, M2C_FIELD(arg0, f32 **, 0));
                 var_fv0 = 0.4f;
                 break;
             default:                                /* switch 2 */
@@ -6605,7 +6605,7 @@ block_11:
         sp40 = 1.0f;
         sp2C = 0x3F800000;
         temp_v0_2 = M2C_FIELD(arg0, f32 **, 0);
-        obj_collide_world(&sp18, M2C_FIELD(temp_v0_2, f32 *, 0x70), M2C_FIELD(temp_v0_2, f32 *, 0x74), M2C_FIELD(temp_v0_2, f32 *, 0x78), 0);
+        shadow_find_ground(&sp18, M2C_FIELD(temp_v0_2, f32 *, 0x70), M2C_FIELD(temp_v0_2, f32 *, 0x74), M2C_FIELD(temp_v0_2, f32 *, 0x78), 0);
         var_a0 = (f32 *)0x02500000;
         if (sp28 != 0) {
             var_a3 = obj_spawn(0x02500840, 1, NULL, 1.0f, NULL, 0) + 4;
@@ -7046,7 +7046,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
         ai_turn_toward_dir(&sp60, temp_s2);
         char_set_speed((f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f, temp_s2);
         M2C_FIELD(arg0, u16 *, 0xB2) = (u16) (s32) (temp_fs1 * 5.0f);
-        var_fs4 = collision_test_sphere(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &spF0, NULL) + 5.0f;
+        var_fs4 = collision_get_floor(M2C_FIELD(temp_s2, f32 *, 0x70), M2C_FIELD(temp_s2, f32 *, 0x78), &spF0, NULL) + 5.0f;
         temp_fv0_3 = M2C_FIELD(D_800AF148, f32 *, 0x34) + 0.0f;
         if (var_fs4 < temp_fv0_3) {
             var_fs4 = temp_fv0_3;
@@ -7110,8 +7110,8 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
     M2C_FIELD(temp_s2, f32 *, 0x40) = (f32) -sp50;
     M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) -sp54;
     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) -sp58;
-    temp_fs1_2 = sin_deg_table(var_fs2);
-    temp_fv0_4 = cos_deg_table(var_fs2);
+    temp_fs1_2 = sin_table(var_fs2);
+    temp_fv0_4 = cos_table(var_fs2);
     temp_a0_5 = temp_s2 + 0x40;
     spC8 = temp_fs1_2;
     spB4 = 0.0f;
@@ -7196,7 +7196,7 @@ block_12:
         goto block_10;
     }
     if ((M2C_FIELD(arg0, u16 *, 0x9A) != 0x49) && !(M2C_FIELD(arg0, u16 *, 0xA8) & 0x10)) {
-        obj_apply_impulse(arg0);
+        enemy_spawn_explosion(arg0);
     }
 }
 
@@ -7389,7 +7389,7 @@ void enemy_ai_30(f32 **arg0, f32 **arg1) {
     }
     char_move(temp_s1);
     temp_v1_3 = M2C_FIELD(arg0, u16 *, 0xAA);
-    temp_fs0 = collision_test_sphere(M2C_FIELD(temp_s1, f32 *, 0x70), M2C_FIELD(temp_s1, f32 *, 0x78), &sp18, &sp28);
+    temp_fs0 = collision_get_floor(M2C_FIELD(temp_s1, f32 *, 0x70), M2C_FIELD(temp_s1, f32 *, 0x78), &sp18, &sp28);
     switch (temp_v1_3) {                            /* switch 1 */
     case 11:                                        /* switch 1 */
         M2C_FIELD(arg0, s16 *, 0xAC) = 0;
@@ -7542,7 +7542,7 @@ block_46:
         M2C_FIELD(temp_s1, f32 *, 0xB4) = 0.0f;
         return;
     case 19:                                        /* switch 1 */
-        if ((M2C_FIELD(arg0, u16 *, 0xB6) == 1) && !(sfx_clear_flag(&D_800D3720, temp_s1) & 0xFF)) {
+        if ((M2C_FIELD(arg0, u16 *, 0xB6) == 1) && !(sfx_obj_is_playing(&D_800D3720, temp_s1) & 0xFF)) {
             ai_play_sfx_once(temp_s1, 2);
         }
         char_anim_play(9, temp_s1);
@@ -7677,7 +7677,7 @@ block_12:
         D_800E96E0 = var_v0;
     }
     if (D_800A6E22 != 0) {
-        hud_show_message(7, 1, 0);
+        hud_show_element(7, 1, 0);
     }
     if (!(ai_move_step(temp_s1, 1) & 0xFF) || (M2C_FIELD(arg0, u16 *, 0xAA) == 0xB)) {
         if (M2C_FIELD(arg0, u16 *, 0xAA) != 1) {
@@ -8169,7 +8169,7 @@ void enemy_ai_15(f32 **arg0, f32 **arg1) {
             temp_a1 = M2C_FIELD(arg0, f32 **, 0);
             M2C_FIELD(temp_a1, s16 *, 0x13C) = (s16) (M2C_FIELD((M2C_FIELD(temp_a1, s32 *, 0xD8) + (M2C_FIELD(temp_a1, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
             enemy_update_death(arg0, temp_a1);
-            sfx_play_at(&D_800D3720, 0xD4, 0x7F, 0x64, &D_800E9BD0, 0, 1);
+            sfx_play_voice_line(&D_800D3720, 0xD4, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             ai_play_sfx(M2C_FIELD(arg0, f32 **, 0), (f32 *)1);
             return;
         }
@@ -8302,21 +8302,21 @@ void enemy_apply_damage(f32 **arg0, s16 arg1, s16 arg2) {
             }
             break;
         case 5:
-            obj_apply_impulse(arg0);
+            enemy_spawn_explosion(arg0);
             obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
             var_a1 = 2;
 block_13:
             obj_spawn_gibs(arg0, var_a1);
             break;
         case 6:
-            obj_apply_impulse(arg0);
+            enemy_spawn_explosion(arg0);
             obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
             var_a1 = 4;
             goto block_13;
         }
         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x141);
         if (temp_a1 != -1) {
-            sfx_voice_index(&D_800D3720, temp_a1);
+            sfx_script_stop(&D_800D3720, temp_a1);
         }
     }
 }
@@ -8370,7 +8370,7 @@ s32 enemy_collide_move(f32 *arg0, s32 arg3) {
     sp38 = M2C_FIELD(arg0, f32 *, 0xC4);
     sp24 += temp_fs1;
     sp34 += temp_fs1;
-    collision_resolve_obj(&sp20, &sp30, temp_fs1, arg0, 0);
+    collision_push_from_enemy(&sp20, &sp30, temp_fs1, arg0, 0);
     sp88 = 1;
     collision_sweep(&sp70, &sp20, &sp30, temp_fs1, 0, 1, 0, 0);
     var_s0 = 0;
@@ -8401,11 +8401,11 @@ s32 enemy_collide_move(f32 *arg0, s32 arg3) {
                     sp50 = sp40;
                     sp54 = sp44;
                     sp58 = sp48;
-                    if ((collision_test_sphere(sp40, sp48, M2C_BITWISE(f32 *, sp48), &sp60, 0) < (sp44 - temp_fs1)) && !(collision_gather_tris(0, &sp40, &sp50, 0x3F000000, 0) & 0xFF)) {
+                    if ((collision_get_floor(sp40, sp48, M2C_BITWISE(f32 *, sp48), &sp60, 0) < (sp44 - temp_fs1)) && !(collision_gather_tris(0, &sp40, &sp50, 0x3F000000, 0) & 0xFF)) {
                         var_s0 = 0;
                         temp_fs0 = temp_fs1 + 1.0f;
                         do {
-                            if ((collision_move_slide(M2C_FIELD(arg0, f32 *, 0x70) + (M2C_FIELD(arg0, f32 *, 0x8C) * temp_fs0), M2C_FIELD(arg0, f32 *, 0x74) - (f32) (var_s0 * 2), M2C_FIELD(arg0, f32 *, 0x78) + (M2C_FIELD(arg0, f32 *, 0x94) * temp_fs0)) & 0xFF) == 1) {
+                            if ((collision_point_is_solid(M2C_FIELD(arg0, f32 *, 0x70) + (M2C_FIELD(arg0, f32 *, 0x8C) * temp_fs0), M2C_FIELD(arg0, f32 *, 0x74) - (f32) (var_s0 * 2), M2C_FIELD(arg0, f32 *, 0x78) + (M2C_FIELD(arg0, f32 *, 0x94) * temp_fs0)) & 0xFF) == 1) {
                                 var_s0 = 0xA;
                             }
                             var_s0 += 1;
@@ -8429,7 +8429,7 @@ s32 enemy_collide_move(f32 *arg0, s32 arg3) {
                     }
                     if (var_v1 & (arg3 & 0xFF)) {
                         temp_fv1 = temp_fs1 + 1.0f;
-                        if (!(collision_move_slide(M2C_FIELD(arg0, f32 *, 0x70) + (temp_ft0_3 * temp_fv1), M2C_FIELD(arg0, f32 *, 0x74) + 13.0f, M2C_FIELD(arg0, f32 *, 0x78) + (temp_ft1 * temp_fv1)) & 0xFF)) {
+                        if (!(collision_point_is_solid(M2C_FIELD(arg0, f32 *, 0x70) + (temp_ft0_3 * temp_fv1), M2C_FIELD(arg0, f32 *, 0x74) + 13.0f, M2C_FIELD(arg0, f32 *, 0x78) + (temp_ft1 * temp_fv1)) & 0xFF)) {
                             M2C_FIELD(arg0, s16 *, 0x13C) = 0;
                             M2C_FIELD(arg0, f32 *, 0xB4) = (f32) ((rand_float() * 0.5f) + 3.0f);
                         }
@@ -8519,7 +8519,7 @@ void enemy_update_death(f32 **arg0) {
             case 0x5D:                              /* switch 2 */
                 var_a0 = 0;
 block_28:
-                sfx_play_random(var_a0, (s32) temp_a2 & -var_a1, 2, 0);
+                sfx_play_varied(var_a0, (s32) temp_a2 & -var_a1, 2, 0);
                 break;
             case 0x3:                               /* switch 2 */
             case 0x5:                               /* switch 2 */

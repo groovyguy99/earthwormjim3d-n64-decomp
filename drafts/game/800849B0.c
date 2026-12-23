@@ -19,7 +19,7 @@ M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
 M2C_UNK hud_use_low_res_dlists();                            /* extern */
 M2C_UNK backdrop_load(s16);                         /* extern */
 M2C_UNK cheats_disable_all();                            /* extern */
-M2C_UNK collision_find_floor(s16 *, M2C_UNK);              /* extern */
+M2C_UNK collision_update_zones(s16 *, M2C_UNK);              /* extern */
 M2C_UNK save_load(M2C_UNK);                     /* extern */
 M2C_UNK save_write();                            /* extern */
 s32 save_get(M2C_UNK, M2C_UNK);                /* extern */
@@ -63,8 +63,8 @@ M2C_UNK levobj_update_bounds(void *, s32, f32 *);          /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
 M2C_UNK levobj_init_all(void *);                      /* extern */
 M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);          /* extern */
-M2C_UNK sfx_reset_fx(M2C_UNK, void *);             /* extern */
-M2C_UNK sfx_set_fx_type(u8);                          /* extern */
+M2C_UNK sfx_set_fx(M2C_UNK, void *);             /* extern */
+M2C_UNK sfx_set_fx_option(u8);                          /* extern */
 M2C_UNK obj_list_clear(s32 *);                       /* extern */
 s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK frame_timer_mark(s32);                         /* extern */
@@ -681,7 +681,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s16 *, 0x440) = 0;
     M2C_FIELD(D_800AF148, s16 *, 0x43E) = 0;
     M2C_FIELD(D_800AF154, s8 *, 0x620) = 0;
-    sfx_reset_fx(0, D_800AF154);
+    sfx_set_fx(0, D_800AF154);
     music_start_level(arg0);
     save_restore_level_flags(D_800AF154);
     switch (D_800D2794) {
@@ -757,7 +757,7 @@ void player_spawn_at(void *arg0) {
         D_800E9CA0 = -1;
         D_800E9CA4 = -1;
         D_800E9CE8 = 0.0f;
-        collision_find_floor(&sp20, 1);
+        collision_update_zones(&sp20, 1);
         temp_v0 = M2C_FIELD(arg0, s32 *, 0);
         if (temp_v0 != 0) {
             D_800E9C90 = temp_v0 + 2;
@@ -798,7 +798,7 @@ void player_spawn_at(void *arg0) {
                     }
                 }
                 music_fade_in(var_fa0, 0);
-                sfx_set_fx_type(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x1A));
+                sfx_set_fx_option(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x1A));
             }
             music_fade_out(0x3F800000, 0x19);
         }
@@ -833,7 +833,7 @@ block_26:
     }
 }
 
-void level_restart(void *arg0) {
+void player_return_to_spawn(void *arg0) {
     s32 temp_a0;
     s32 temp_a0_3;
     s32 temp_a1;
@@ -1234,7 +1234,7 @@ block_54:
     goto loop_6;
 }
 
-void hud_counters_reset(void) {
+void player_reset_inventory(void) {
     s32 var_a0;
     s32 var_v1;
     void *temp_v0;
@@ -1512,7 +1512,7 @@ loop_10:
     music_fade_out(0x3F800000, 0);
     music_set_track_volume(0x3F800000);
     music_update();
-    sfx_reset_fx(0);
+    sfx_set_fx(0);
     timer_stop();
 }
 
@@ -1834,7 +1834,7 @@ f32 vec3_dot(void *arg0, void *arg1) {
     return (M2C_FIELD(arg0, f32 *, 0) * M2C_FIELD(arg1, f32 *, 0)) + (M2C_FIELD(arg0, f32 *, 4) * M2C_FIELD(arg1, f32 *, 4)) + (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
 }
 
-s32 mtx_mul_fixed(void *arg0, void *arg1) {
+s32 vec3_dot_fixed(void *arg0, void *arg1) {
     s32 temp_a0_2;
     s32 temp_a3_2;
     s32 temp_t1_2;

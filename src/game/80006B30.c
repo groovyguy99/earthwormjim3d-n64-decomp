@@ -26,7 +26,7 @@ M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *);           /* extern *
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32);        /* extern */
 M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);                      /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
+M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 extern s32 gTimerMode;
 extern void *gPlayer;
@@ -103,17 +103,17 @@ void timer_set_mode(u32 mode) {
         case 0:
             switch (gTimerMode) {
                 case 1:
-                    sfx_play_obj(&gSfxPlayer, 0xCA, gPlayer, 1);
+                    sfx_stop_obj_id(&gSfxPlayer, 0xCA, gPlayer, 1);
                     break;
                 case 2:
-                    sfx_play_obj(&gSfxPlayer, 0xCB, gPlayer, 1);
+                    sfx_stop_obj_id(&gSfxPlayer, 0xCB, gPlayer, 1);
                     break;
             }
             break;
         case 1:
             switch (gTimerMode) {
                 case 2:
-                    sfx_play_obj(&gSfxPlayer, 0xCB, gPlayer, 1);
+                    sfx_stop_obj_id(&gSfxPlayer, 0xCB, gPlayer, 1);
                 case 0:
                     sfx_play(&gSfxPlayer, 0xCA, 0x7F, 0x64, gPlayer, mode);
                     break;
@@ -122,7 +122,7 @@ void timer_set_mode(u32 mode) {
         case 2:
             switch (gTimerMode) {
                 case 1:
-                    sfx_play_obj(&gSfxPlayer, 0xCA, gPlayer, 1);
+                    sfx_stop_obj_id(&gSfxPlayer, 0xCA, gPlayer, 1);
                 case 0:
                     sfx_play(&gSfxPlayer, 0xCB, 0x7F, 0x64, gPlayer, 1);
                     break;

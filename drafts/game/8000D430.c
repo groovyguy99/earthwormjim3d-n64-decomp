@@ -1,12 +1,12 @@
 #include "common.h"
 
-f32 collision_add(f32, f32);                        /* extern */
-f32 collision_test_sphere(f32, f32, M2C_UNK *, M2C_UNK *);  /* extern */
-M2C_UNK collision_ray_cast(f32 *, f32 *, f32, f32, f32, f32); /* extern */
-s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
-f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *); /* extern */
-f32 cos_deg_table(f32);                             /* extern */
+f32 collision_get_liquid_y(f32, f32);                        /* extern */
+f32 collision_get_floor(f32, f32, M2C_UNK *, M2C_UNK *);  /* extern */
+M2C_UNK collision_push_from_walls(f32 *, f32 *, f32, f32, f32, f32); /* extern */
+s32 collision_sphere_hits(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
+f32 sin_table(f32, s32, s32, void *, M2C_UNK *); /* extern */
+f32 cos_table(f32);                             /* extern */
 s32 rand_byte(s32);                             /* extern */
 M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);              /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *); /* extern */
@@ -158,7 +158,7 @@ void camera_collide_point(void *arg0, void *arg1) {
     sp34 = 0;
     sp404 = temp_fv0;
     sp3F4 = temp_fv0;
-    collision_ray_cast(&sp18, &sp400, sp3F0, sp3F4, sp3F8, 5.0f);
+    collision_push_from_walls(&sp18, &sp400, sp3F0, sp3F4, sp3F8, 5.0f);
     M2C_FIELD(arg1, f32 *, 0) = sp400;
     M2C_FIELD(arg1, M2C_UNK32 *, 8) = sp408;
 }
@@ -221,14 +221,14 @@ void camera_update_orbit(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
             var_a2 += 0x10;
             var_a3 += 0x10;
         } while (var_a2 != (arg0 + 0x1C8));
-        temp_fs0 = (f64) sin_deg_table(D_800A6B38, temp_a0, temp_a1, var_a2, var_a3);
-        mtxf_rotate_y(&sp18, (f64) cos_deg_table(D_800A6B38));
+        temp_fs0 = (f64) sin_table(D_800A6B38, temp_a0, temp_a1, var_a2, var_a3);
+        mtxf_rotate_y(&sp18, (f64) cos_table(D_800A6B38));
         temp_a0_2 = arg0 + 0x148;
         mtxf_mul(temp_a0_2, &sp18, temp_a0_2);
     }
     if (fabs((f64) D_800A6B40) > 0.0010000000474974513) {
-        temp_fs0_2 = sin_deg_table(D_800A6B40);
-        temp_fv0 = cos_deg_table(D_800A6B40);
+        temp_fs0_2 = sin_table(D_800A6B40);
+        temp_fv0 = cos_table(D_800A6B40);
         var_a3_2 = &sp18;
         var_a2_2 = arg0 + 0x188;
         do {
@@ -480,7 +480,7 @@ s32 camera_raycast(f32 *arg0, f32 *arg1, u8 *arg2, u8 arg3, f32 *arg4) {
         sp74 = 0;
         sp444 = temp_fv0;
         sp434 = temp_fv0;
-        collision_ray_cast(&sp58, &sp440, sp430, sp434, sp438, 5.0f);
+        collision_push_from_walls(&sp58, &sp440, sp430, sp434, sp438, 5.0f);
         M2C_FIELD(arg0, f32 *, 0) = sp440;
         M2C_FIELD(arg0, f32 *, 8) = sp448;
         return 1;
@@ -531,7 +531,7 @@ s32 camera_raycast(f32 *arg0, f32 *arg1, u8 *arg2, u8 arg3, f32 *arg4) {
     var_s0 = 1;
     temp_s1 = var_s6 & 0xFFFF;
 loop_16:
-    if (!(collision_move_sphere(&sp38, 0x40000000, 0, 0, 0, 3) & 0xFF) && (temp_s1 >= (u32) (var_s0 & 0xFFFF))) {
+    if (!(collision_sphere_hits(&sp38, 0x40000000, 0, 0, 0, 3) & 0xFF) && (temp_s1 >= (u32) (var_s0 & 0xFFFF))) {
         sp48 = sp38;
         sp4C = sp3C;
         sp50 = sp40;
@@ -626,7 +626,7 @@ block_48:
                     return 1;
                 }
 block_49:
-                sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+                sfx_play_if_idle(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
                 goto block_53;
             }
             goto block_50;
@@ -816,10 +816,10 @@ block_17:
     } else if (temp_ft2 < 30.0f) {
         M2C_FIELD(arg0, f32 *, 4) = (f32) (var_fv1 * ((temp_ft2 - 15.0f) / 15.0f));
     }
-    var_fv1_2 = collision_test_sphere(arg1 + M2C_FIELD(arg0, f32 *, 0), arg3 + M2C_FIELD(arg0, f32 *, 8), &sp10, &sp20);
+    var_fv1_2 = collision_get_floor(arg1 + M2C_FIELD(arg0, f32 *, 0), arg3 + M2C_FIELD(arg0, f32 *, 8), &sp10, &sp20);
     var_fs0 = 0.0f;
     if (var_fv1_2 == -10000.0f) {
-        var_fv1_2 = collision_add(arg1 + M2C_FIELD(arg0, f32 *, 0), arg3 + M2C_FIELD(arg0, f32 *, 8));
+        var_fv1_2 = collision_get_liquid_y(arg1 + M2C_FIELD(arg0, f32 *, 0), arg3 + M2C_FIELD(arg0, f32 *, 8));
     }
     if (var_fv1_2 != -10000.0f) {
         temp_fv0_2 = arg2 + M2C_FIELD(arg0, f32 *, 4);
@@ -881,8 +881,8 @@ void camera_build_view(void *arg1, void *arg2) {
         var_fv0 = -1.0471976f;
     }
     M2C_FIELD(arg2, f32 *, 0x4D4) = var_fv0;
-    temp_fs0 = cos_deg_table(M2C_FIELD(arg2, f32 *, 0x4D8));
-    temp_fv0_2 = sin_deg_table(M2C_FIELD(arg2, f32 *, 0x4D8));
+    temp_fs0 = cos_table(M2C_FIELD(arg2, f32 *, 0x4D8));
+    temp_fv0_2 = sin_table(M2C_FIELD(arg2, f32 *, 0x4D8));
     sp10 = (temp_fs0 * M2C_FIELD(arg2, f32 *, 0x4A8)) + (temp_fv0_2 * M2C_FIELD(arg2, f32 *, 0x4B0));
     sp14 = M2C_FIELD(arg2, f32 *, 0x4AC);
     sp18 = -(temp_fv0_2 * M2C_FIELD(arg2, f32 *, 0x4A8)) + (temp_fs0 * M2C_FIELD(arg2, f32 *, 0x4B0));
@@ -2049,7 +2049,7 @@ block_256:
             }
         } else {
             if (D_800D40EC & 3) {
-                sfx_play_loop(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
+                sfx_play_if_idle(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, 1);
             }
             M2C_FIELD(arg0, s32 *, 0x214) = 0;
         }

@@ -20,9 +20,9 @@ f64 log10(f64);                             /* extern */
 f64 sqrt(f64, f32);                        /* extern */
 s32 sfx_play(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5); /* static */
 s32 sfx_play_3d(M2C_UNK *arg0, s32 arg1, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, u32); /* static */
-void sfx_voice_index(M2C_UNK *arg0, s8 arg1, M2C_UNK *, u8); /* static */
-void sfx_play_obj(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
-void sfx_reset_fx(s32 arg0);                       /* static */
+void sfx_script_stop(M2C_UNK *arg0, s8 arg1, M2C_UNK *, u8); /* static */
+void sfx_stop_obj_id(M2C_UNK *arg0, s32 arg1, f32 *arg2, u32 arg3); /* static */
+void sfx_set_fx(s32 arg0);                       /* static */
 extern M2C_UNK D_800A9F00;
 extern M2C_UNK D_800A9F04;
 extern M2C_UNK D_800A9F08;
@@ -72,7 +72,7 @@ void sfx_voice_stop(s8 arg0, s8 arg1) {
     M2C_FIELD(temp_s0, s32 *, 0x18) = 0;
 }
 
-s32 sfx_get_listener(void) {
+s32 sfx_count_active(void) {
     s32 var_a0;
     s32 var_a1;
     s32 var_v1;
@@ -156,7 +156,7 @@ block_9:
     return var_s0;
 }
 
-s32 sfx_is_playing_id(void *arg0, s32 arg1) {
+s32 sfx_count_id(void *arg0, s32 arg1) {
     s32 var_s1;
     s32 var_s2;
     void *var_s0;
@@ -174,7 +174,7 @@ s32 sfx_is_playing_id(void *arg0, s32 arg1) {
     return var_s2;
 }
 
-void sfx_voice_find(M2C_UNK *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, u32 arg5, u8 arg6) {
+void sfx_script_start(M2C_UNK *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, u32 arg5, u8 arg6) {
     M2C_UNK *temp_s2;
     M2C_UNK *var_a0;
     M2C_UNK *var_a2_2;
@@ -227,8 +227,8 @@ loop_1:
                         var_a0_2 += 1;
                         var_a2_2 += 0x24;
                     } while (var_a0_2 < 0x14);
-                    sfx_voice_index(temp_s2, var_a1, var_a2_2, var_a3);
-                    sfx_voice_find(temp_s2, arg1, arg2, arg3, arg4, arg5, (s32) arg6);
+                    sfx_script_stop(temp_s2, var_a1, var_a2_2, var_a3);
+                    sfx_script_start(temp_s2, arg1, arg2, arg3, arg4, arg5, (s32) arg6);
                     return;
                 }
                 M2C_FIELD(temp_s2, s32 *, 0x1F0) = (s32) (M2C_FIELD(temp_s2, s32 *, 0x1F0) + 1);
@@ -311,7 +311,7 @@ block_36:
     }
 }
 
-void sfx_voice_release(M2C_UNK *arg0, void *arg2, u32 arg3) {
+void sfx_queue_voice(M2C_UNK *arg0, void *arg2, u32 arg3) {
     M2C_UNK *var_a0;
     s32 var_t1;
     s32 var_v1;
@@ -414,7 +414,7 @@ block_22:
             M2C_FIELD(temp_v1_2, u8 *, 0x214) = 0U;
             return;
         }
-        sfx_voice_index(arg0, (s8) var_s1);
+        sfx_script_stop(arg0, (s8) var_s1);
     }
 }
 
@@ -559,7 +559,7 @@ block_50:
     return 0;
 }
 
-void sfx_obj_stop_a(void *arg0, s32 arg1, s32 arg2) {
+void sfx_replace_obj(void *arg0, s32 arg1, s32 arg2) {
     s32 var_v1;
     void *var_a0;
 
@@ -574,7 +574,7 @@ void sfx_obj_stop_a(void *arg0, s32 arg1, s32 arg2) {
     } while (var_v1 < 0xA);
 }
 
-s32 sfx_set_pitch_id(s32 arg0, s32 arg1) {
+s32 sfx_get_obj_handle(s32 arg0, s32 arg1) {
     s32 var_a2;
     s32 var_v1;
 
@@ -597,7 +597,7 @@ block_8:
     return *(&D_800D3738 + var_v1);
 }
 
-void sfx_obj_stop(void *arg0, s32 arg1) {
+void sfx_stop_owner(void *arg0, s32 arg1) {
     s32 var_t0;
     s8 var_s1;
     u16 temp_v1;
@@ -638,7 +638,7 @@ void sfx_obj_stop(void *arg0, s32 arg1) {
     } while (var_s1 < 0xA);
 }
 
-void sfx_obj_stop_all(M2C_UNK *arg0, s32 arg1) {
+void sfx_stop_owner_all(M2C_UNK *arg0, s32 arg1) {
     M2C_UNK *var_a3;
     M2C_UNK *var_s1;
     M2C_UNK *var_s1_2;
@@ -683,14 +683,14 @@ void sfx_obj_stop_all(M2C_UNK *arg0, s32 arg1) {
     var_s1_2 = arg0;
     do {
         if ((M2C_FIELD(var_s1_2, s32 *, 0x1F8) != 0) && (M2C_FIELD(var_s1_2, s32 *, 0x210) == arg1)) {
-            sfx_voice_index(arg0, var_s0_2);
+            sfx_script_stop(arg0, var_s0_2);
         }
         var_s0_2 += 1;
         var_s1_2 += 0x24;
     } while (var_s0_2 < 0x14);
 }
 
-s32 sfx_set_flag(void *arg0, s32 arg1, s32 arg2) {
+s32 sfx_obj_is_playing_id(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
     s32 var_v1;
     void *var_a0;
@@ -715,7 +715,7 @@ block_8:
     return 1;
 }
 
-s32 sfx_clear_flag(void *arg0, s32 arg1) {
+s32 sfx_obj_is_playing(void *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_v1;
     void *var_a0;
@@ -735,7 +735,7 @@ loop_1:
     return 1;
 }
 
-s32 sfx_play_loop(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5) {
+s32 sfx_play_if_idle(M2C_UNK *arg0, s32 arg1, s32 arg2, s32 arg3, f32 *arg4, u32 arg5) {
     M2C_UNK *var_s0;
     s32 var_s1;
     s32 var_s2;
@@ -786,7 +786,7 @@ void sfx_play(M2C_UNK *arg0, s32 arg1, s32 arg2, M2C_UNK *arg3, f32 *arg4, f32 *
     temp_a1 = *(&D_800A9F10 + temp_v1);
     temp_s5 = var_a3;
     if (temp_a1 != (M2C_UNK *)-1) {
-        sfx_voice_find(temp_a1, 0, NULL, arg4, arg5, (u32) *(&gSfxTable + temp_v1));
+        sfx_script_start(temp_a1, 0, NULL, arg4, arg5, (u32) *(&gSfxTable + temp_v1));
         return;
     }
     var_v1 = -1;
@@ -886,7 +886,7 @@ block_17:
             }
 block_34:
             if (sp34 >= 0) {
-                sfx_voice_index(arg0, (s8) sp34);
+                sfx_script_stop(arg0, (s8) sp34);
             }
             goto block_36;
         }
@@ -1050,7 +1050,7 @@ block_24:
     temp_v1 = (var_v0_3 + arg1) * 8;
     temp_a1 = *(&D_800A9F10 + temp_v1);
     if (temp_a1 != -1) {
-        return sfx_voice_find(arg0, temp_a1, arg4, arg5, arg6, arg7, (s32) *(&gSfxTable + temp_v1));
+        return sfx_script_start(arg0, temp_a1, arg4, arg5, arg6, arg7, (s32) *(&gSfxTable + temp_v1));
     }
     var_t0 = M2C_FIELD(arg0, u16 *, 0x52C) - 1;
     if (var_t0 >= 0) {
@@ -1077,7 +1077,7 @@ block_24:
     if (arg7 == 3) {
         temp_v1_10 = M2C_FIELD(arg6, s8 *, 0xCF);
         if ((temp_v1_10 >= 0) && (arg1 != M2C_FIELD((arg0 + (temp_v1_10 * 0x28)), s32 *, 0x1C))) {
-            sfx_play_obj(arg0, -1, arg6, 3U);
+            sfx_stop_obj_id(arg0, -1, arg6, 3U);
         }
     }
     vec3_normalize(&sp40);
@@ -1114,14 +1114,14 @@ block_24:
         temp_s0 = arg1 * 0x18;
         temp_s3 = sfx_voice_start(arg0, arg7, arg6, var_s4_2, (s32) (((-((sp40 * -gCameraRightX) + (sp48 * -gCameraRightZ)) + 1.0f) / 2.0f) * 255.0f), arg3, 1U, (u16) (s32) *(&D_800A9F0A + temp_s0), arg1, temp_fs0, 0U);
         if ((var_s4_2 == 0) && (*(&gSfxTable + temp_s0) != 0)) {
-            sfx_voice_release(arg0, (void *) arg1, (u32) arg6, arg7);
+            sfx_queue_voice(arg0, (void *) arg1, (u32) arg6, arg7);
         }
         var_v0 = (u8) temp_s3;
     }
     return (s32) var_v0;
 }
 
-s32 sfx_play_at(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *arg6) {
+s32 sfx_play_voice_line(void *arg0, s32 arg1, s32 arg2, void *arg4, f32 *arg5, f32 *arg6) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -1424,7 +1424,7 @@ void sfx_update_3d(M2C_UNK *arg0, void *arg1) {
             var_fv0 = __builtin_fsqrt(temp_fa0);
             temp_fs0 = (f32) var_fv0;
             if ((f32) M2C_FIELD(var_s0, u16 *, 0x16) < temp_fs0) {
-                sfx_voice_release(arg0, M2C_FIELD(var_s0, void **, 0x1C), (u32) M2C_FIELD(var_s0, void **, 0xC), M2C_FIELD(var_s0, u32 *, 8));
+                sfx_queue_voice(arg0, M2C_FIELD(var_s0, void **, 0x1C), (u32) M2C_FIELD(var_s0, void **, 0xC), M2C_FIELD(var_s0, u32 *, 8));
                 var_s0 += 0x28;
             } else {
                 vec3_normalize(&sp30);
@@ -1465,7 +1465,7 @@ block_46:
     } while ((u32) var_s0 < (u32) (arg0 + 0x190));
 }
 
-s32 sfx_draw_debug(void *arg0) {
+s32 sfx_free_finished(void *arg0) {
     s32 temp_v1;
     s32 var_s5;
     s32 var_t0;
@@ -1529,7 +1529,7 @@ s32 sfx_draw_debug(void *arg0) {
     return var_s5;
 }
 
-void sfx_voice_index(M2C_UNK *arg0, s8 arg1) {
+void sfx_script_stop(M2C_UNK *arg0, s8 arg1) {
     void *temp_v1;
 
     temp_v1 = arg0 + (arg1 * 0x24);
@@ -1543,7 +1543,7 @@ void sfx_voice_index(M2C_UNK *arg0, s8 arg1) {
     }
 }
 
-void sfx_update_ambient(M2C_UNK *arg0, f32 *arg1) {
+void sfx_scripts_update(M2C_UNK *arg0, f32 *arg1) {
     s32 sp20;
     s32 sp24;
     s32 sp28;
@@ -1658,7 +1658,7 @@ block_37:
     } while (var_s5 < 0x14U);
 }
 
-void sfx_stop_hazard(s32 arg0) {
+void sfx_fade_all(s32 arg0) {
     MusStop(3, arg0 & 0xFFFF);
 }
 
@@ -1674,7 +1674,7 @@ s32 sfx_stop_all(void *arg0, s32 arg1) {
     void *var_s3;
     void *var_v1;
 
-    sfx_reset_fx(0);
+    sfx_set_fx(0);
     var_a0 = 0;
     var_v1 = arg0;
     do {
@@ -1742,7 +1742,7 @@ s32 sfx_stop_all(void *arg0, s32 arg1) {
     return 1;
 }
 
-void sfx_update_doppler(M2C_UNK *arg0, f32 *arg1) {
+void sfx_queue_update(M2C_UNK *arg0, f32 *arg1) {
     f32 sp20;                                       /* compiler-managed */
     f32 sp24;                                       /* compiler-managed */
     f32 sp28;                                       /* compiler-managed */
@@ -1840,7 +1840,7 @@ void sfx_update_doppler(M2C_UNK *arg0, f32 *arg1) {
     }
 }
 
-void sfx_play_obj(s8 arg0, s32 arg1, f32 *arg2, u32 arg3) {
+void sfx_stop_obj_id(s8 arg0, s32 arg1, f32 *arg2, u32 arg3) {
     s8 temp_v0;
     s8 temp_v0_2;
     s8 temp_v0_3;
@@ -1934,7 +1934,7 @@ block_20:
     }
 }
 
-void sfx_update_random(void *arg0, void *arg1) {
+void sfx_update_low_health_voice(void *arg0, void *arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -1963,7 +1963,7 @@ void sfx_update_random(void *arg0, void *arg1) {
             } else {
                 var_a1 = 0x75;
 block_15:
-                if (sfx_play_at(arg0, var_a1, 0x7F, (void *)0x64, &D_800E9BD0, NULL, (s32) temp_s1) != 0) {
+                if (sfx_play_voice_line(arg0, var_a1, 0x7F, (void *)0x64, &D_800E9BD0, NULL, (s32) temp_s1) != 0) {
                     M2C_FIELD(arg0, u8 *, 0x4C5) = 0U;
                 }
             }
@@ -1976,7 +1976,7 @@ block_18:
         M2C_FIELD(arg0, u8 *, 0x4C5) = 1U;
     }
     temp_v1_2 = M2C_FIELD(arg0, u8 *, 0x4C6);
-    if ((temp_v1_2 == 1) && (sfx_play_at(arg0, 0x71, 0x7F, (void *)0x64, &D_800E9BD0, NULL, (s32) temp_v1_2) != 0)) {
+    if ((temp_v1_2 == 1) && (sfx_play_voice_line(arg0, 0x71, 0x7F, (void *)0x64, &D_800E9BD0, NULL, (s32) temp_v1_2) != 0)) {
         M2C_FIELD(arg0, u8 *, 0x4C6) = 0U;
     }
     temp_v0 = M2C_FIELD(arg0, void **, 0x4C8);
@@ -1984,12 +1984,12 @@ block_18:
         sp20 = M2C_FIELD(temp_v0, f32 *, 0x70);
         sp24 = M2C_FIELD(temp_v0, f32 *, 0x74);
         sp28 = M2C_FIELD(temp_v0, f32 *, 0x78);
-        sfx_play_at(arg0, (s32) *(&D_800BD31C + (M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xD8), s32 *, 0x1120) * 0x60)), 0x7F, (void *)0x64, &D_800E9BD0, &sp20, 2);
+        sfx_play_voice_line(arg0, (s32) *(&D_800BD31C + (M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xD8), s32 *, 0x1120) * 0x60)), 0x7F, (void *)0x64, &D_800E9BD0, &sp20, 2);
         M2C_FIELD(arg0, void **, 0x4C8) = NULL;
     }
 }
 
-s32 sfx_stop_id(void *arg0) {
+s32 sfx_stop_voice_line(void *arg0) {
     s32 temp_a0;
 
     temp_a0 = M2C_FIELD(arg0, s32 *, 0x1D0);
@@ -2002,7 +2002,7 @@ s32 sfx_stop_id(void *arg0) {
     return 1;
 }
 
-void sfx_set_master(void *arg0, f32 arg1) {
+void sfx_set_volume(void *arg0, f32 arg1) {
     s32 var_v0;
     s32 var_v1;
 
@@ -2020,7 +2020,7 @@ void sfx_set_master(void *arg0, f32 arg1) {
     }
 }
 
-void sfx_stop_obj(void *arg0) {
+void sfx_apply_enabled(void *arg0) {
     s32 var_s0;
     s8 var_s0_2;
     void *var_v1;
@@ -2049,7 +2049,7 @@ void sfx_stop_obj(void *arg0) {
     }
 }
 
-void sfx_restart_music(void *arg0, s32 arg1) {
+void music_apply_enabled(void *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0x4FD) == 0) {
         music_stop();
         return;
@@ -2057,7 +2057,7 @@ void sfx_restart_music(void *arg0, s32 arg1) {
     music_start_level(arg1 & 0xFFFF);
 }
 
-void sfx_reset_fx(s32 arg0) {
+void sfx_set_fx(s32 arg0) {
     u16 var_v0;
 
     if (arg0 != D_800C63A0) {
@@ -2077,7 +2077,7 @@ void sfx_reset_fx(s32 arg0) {
     }
 }
 
-u8 sfx_stub(void *arg0) {
+u8 music_is_enabled(void *arg0) {
     u8 var_v0;
 
     var_v0 = M2C_FIELD(arg0, u8 *, 0x4FD);
@@ -2087,7 +2087,7 @@ u8 sfx_stub(void *arg0) {
     return var_v0;
 }
 
-void sfx_set_fx_type(s32 arg0) {
+void sfx_set_fx_option(s32 arg0) {
     u32 temp_a0;
 
     temp_a0 = arg0 & 0xFF;
@@ -2155,7 +2155,7 @@ void sfx_set_fx_type(s32 arg0) {
     }
 }
 
-void sfx_play_random(s32 arg0, f32 *arg1, u32 arg2, s32 arg3) {
+void sfx_play_varied(s32 arg0, f32 *arg1, u32 arg2, s32 arg3) {
     f32 sp20;
     s32 sp24;
     s32 sp28;

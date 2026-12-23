@@ -8,12 +8,12 @@ M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M
 s32 player_add_health(void *, s16);                     /* extern */
 M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);      /* extern */
-s32 sfx_set_pitch_id(void *, u16);                     /* extern */
-s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
+s32 sfx_get_obj_handle(void *, u16);                     /* extern */
+s32 sfx_obj_is_playing_id(M2C_UNK *, void *, u16);          /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, f32 *, f32 *, f32 *, void *, s32); /* extern */
 M2C_UNK obj_spawn(f32, M2C_UNK, s32, f32 *, f32 *, s32); /* extern */
-f32 sin_deg_table(f32);                             /* extern */
-f32 cos_deg_table(f32);                             /* extern */
+f32 sin_table(f32);                             /* extern */
+f32 cos_table(f32);                             /* extern */
 f32 rand_float();                                /* extern */
 s32 rand_byte();                                /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);   /* extern */
@@ -511,7 +511,7 @@ void ai_play_sfx_once(void *arg0, s32 arg1) {
     s32 temp_s1;
 
     temp_s1 = arg1 * 2;
-    if ((M2C_FIELD(arg0, u8 *, 0x138) != 0) && !(sfx_set_flag(&D_800D3720, arg0, *(temp_s1 + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314))) & 0xFF)) {
+    if ((M2C_FIELD(arg0, u8 *, 0x138) != 0) && !(sfx_obj_is_playing_id(&D_800D3720, arg0, *(temp_s1 + ((M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), s32 *, 0x1120) * 0x60) + &D_800BD314))) & 0xFF)) {
         sp20 = M2C_FIELD(arg0, f32 *, 0x70);
         sp24 = M2C_FIELD(arg0, f32 *, 0x74);
         sp28 = M2C_FIELD(arg0, f32 *, 0x78);
@@ -531,7 +531,7 @@ void ai_play_sfx_pitched(void *arg0, s32 arg1, M2C_UNK arg2) {
     sp24 = M2C_FIELD(arg0, f32 *, 0x74);
     sp28 = M2C_FIELD(arg0, f32 *, 0x78);
     sfx_play_3d(&D_800D3720, temp_s1, 0x7F, (f32 *)0x64, &D_800E9BD0, &sp20, arg0, 2);
-    temp_v0 = sfx_set_pitch_id(arg0, temp_s1);
+    temp_v0 = sfx_get_obj_handle(arg0, temp_s1);
     if (temp_v0 >= 0) {
         MusHandleSetFreqOffset(temp_v0, arg2);
     }
@@ -888,10 +888,10 @@ void ai_wander_random(void *arg0, f32 arg1) {
     f32 temp_fv1;
 
     temp_fs0 = rand_float() * 6.2832f;
-    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (cos_deg_table(temp_fs0) * arg1);
+    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (cos_table(temp_fs0) * arg1);
     M2C_FIELD(arg0, s32 *, 0xA0) = 0;
     M2C_FIELD(arg0, f32 *, 0x9C) = temp_fv1;
-    M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_deg_table(temp_fs0) * arg1));
+    M2C_FIELD(arg0, f32 *, 0xA4) = (f32) (M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_table(temp_fs0) * arg1));
 }
 
 void ai_path_random_point(void *arg0, void *arg1) {

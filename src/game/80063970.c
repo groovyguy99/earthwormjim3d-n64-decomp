@@ -20,9 +20,9 @@ M2C_UNK dialog_show_timed(s32, u8, void *, s16, s32);                     /* ext
 s32 dialog_show_choice(s32, u32, void *, s16, s32);                       /* extern */
 s32 dialog_is_open(u8, void *, M2C_UNK *, M2C_UNK *);                     /* extern */
 s8 *dialog_load_text(s32);                                                /* extern */
-f32 collision_test_sphere(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
-M2C_UNK collision_transform_tri(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
-s32 collision_move_sphere(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);    /* extern */
+f32 collision_get_floor(f32, f32, void *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
+M2C_UNK collision_world_to_obj(void *, M2C_UNK *, f32 *, f32, f32, f32); /* extern */
+s32 collision_sphere_hits(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);    /* extern */
 M2C_UNK save_load(M2C_UNK);                                             /* extern */
 M2C_UNK save_write();                                                  /* extern */
 u32 save_get(M2C_UNK, u16);                                           /* extern */
@@ -35,7 +35,7 @@ s32 save_rank_just_reached();                                                  /
 M2C_UNK save_store_level_flags(void *);                                          /* extern */
 M2C_UNK menu_show_progress(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32);       /* extern */
-M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
+M2C_UNK hud_show_element(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
 M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32);           /* extern */
 M2C_UNK player_respawn(void *, f32);                                      /* extern */
 M2C_UNK player_add_ammo(void *, s16);                                   /* extern */
@@ -62,22 +62,22 @@ M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                       
 M2C_UNK music_restore(s32, M2C_UNK);                                                  /* extern */
 M2C_UNK music_set_ambient(s32);                                                        /* extern */
 s32 trigger_get_flag();
-void sfx_obj_stop();
-M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);             /* extern */
+void sfx_stop_owner();
+M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);             /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);                  /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, void *, s32); /* extern */
-M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);       /* extern */
-M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK);                            /* extern */
-M2C_UNK sfx_reset_fx(M2C_UNK);                                                        /* extern */
-M2C_UNK sfx_play_random(M2C_UNK, void *, M2C_UNK, M2C_UNK);                           /* extern */
+M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32);       /* extern */
+M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);                            /* extern */
+M2C_UNK sfx_set_fx(M2C_UNK);                                                        /* extern */
+M2C_UNK sfx_play_varied(M2C_UNK, void *, M2C_UNK, M2C_UNK);                           /* extern */
 void *obj_spawn();
-s32 obj_water_collide(f32, f32, M2C_UNK, f32 *);     /* extern */
+s32 obj_get_tri_height(f32, f32, M2C_UNK, f32 *);     /* extern */
 M2C_UNK obj_spawn_chunks(void *, s32);               /* extern */
 M2C_UNK obj_spawn_burst(s16 *, M2C_UNK, s32, f32);   /* extern */
-M2C_UNK obj_spawn_reward(void *, M2C_UNK);           /* extern */
-f32 sin_deg_table(f32, f32);                         /* extern */
-f32 cos_deg_table(f32);                              /* extern */
-M2C_UNK vec3_from_angle(void *, f32, f32, f32, f32); /* extern */
+M2C_UNK obj_spawn_vertex_sparkles(void *, M2C_UNK);           /* extern */
+f32 sin_table(f32, f32);                         /* extern */
+f32 cos_table(f32);                              /* extern */
+M2C_UNK mtxf_rotate_about_axis(void *, f32, f32, f32, f32); /* extern */
 f32 rand_float(s32, void *);                         /* extern */
 s32 rand_byte();
 f32 rand_signed_float(void);
@@ -229,9 +229,9 @@ s32 levobj_is_whipped(u8 *o) {
     if ((u8)player_whip_draw(a, b)) {
         *((s32 *)(&m[15])) = 0;
         zz = m[15];
-        collision_transform_tri(o, m, p, zz, zz, zz);
-        collision_transform_tri(o, m, p, a[0] * 8.0f, a[1] * 8.0f, a[2] * 8.0f);
-        collision_transform_tri(o, m, q, b[0] * 8.0f, b[1] * 8.0f, b[2] * 8.0f);
+        collision_world_to_obj(o, m, p, zz, zz, zz);
+        collision_world_to_obj(o, m, p, a[0] * 8.0f, a[1] * 8.0f, a[2] * 8.0f);
+        collision_world_to_obj(o, m, q, b[0] * 8.0f, b[1] * 8.0f, b[2] * 8.0f);
         bx = *((s16 **)(o + 8));
         if ((q[1] < bx[0x14]) && (bx[0x11] < q[1])) {
             sx[0] = p[0];
@@ -383,7 +383,7 @@ void levobj_47_hurt_liquid(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         if (*(s16 *)(o + 0xB0) < x && x < *(s16 *)(o + 0xB6)) {
             z = *(f32 *)(pl + 0x38) * 8.0f;
             if (*(s16 *)(o + 0xB4) < z && z < *(s16 *)(o + 0xBA) &&
-                (u8)((s32 (*)(u8 *, f32, f32, s32, f32 *))obj_water_collide)(o, x, z, 0, &wy) &&
+                (u8)((s32 (*)(u8 *, f32, f32, s32, f32 *))obj_get_tri_height)(o, x, z, 0, &wy) &&
                 *(f32 *)(pl + 0x34) * 8.0f < wy + 10.0f) {
                 player_add_health(pl, -*(u16 *)(*(u8 **)(o + 0x1C) + 2));
                 switch (*(u16 *)(*(u8 **)(o + 0x1C) + 4)) {
@@ -479,9 +479,9 @@ void levobj_46_wade_liquid(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             *(s16 *)(s + 0x5C) = (rand_byte() & 3) + 5;
         }
         if (*(u16 *)(pl + 0xC8) == 0 && !(u8)timer_is_active()) {
-            sfx_play_loop(&gSfxPlayer, 0x19, 0x32, 0x64, pl, 1);
+            sfx_play_if_idle(&gSfxPlayer, 0x19, 0x32, 0x64, pl, 1);
         } else {
-            sfx_play_obj(&gSfxPlayer, 0x19, pl, 1);
+            sfx_stop_obj_id(&gSfxPlayer, 0x19, pl, 1);
         }
     }
     {
@@ -498,11 +498,11 @@ void levobj_46_wade_liquid(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     dy = *(f32 *)(o + 0xA4) / 8.0f - *(f32 *)(pl + 0x34);
     if (init && pl[0x295] == 0) {
         dg = *(f32 *)(o + 0xA4) / 8.0f -
-             ((f32 (*)(f32, f32, void *, void *))collision_test_sphere)(*(f32 *)(pl + 0x30), *(f32 *)(pl + 0x38), buf,
+             ((f32 (*)(f32, f32, void *, void *))collision_get_floor)(*(f32 *)(pl + 0x30), *(f32 *)(pl + 0x38), buf,
                                                                        buf2);
         if (pl[0x328] != 0) {
             if (dy > 4.0f) {
-                sfx_play_loop(&gSfxPlayer, 0x9E, 0x64, 0x64, pl, 1);
+                sfx_play_if_idle(&gSfxPlayer, 0x9E, 0x64, 0x64, pl, 1);
                 *(f32 *)(pl + 0x34) = *(f32 *)(o + 0xA4) / 8.0f - 4.0f;
                 player_set_anim(0, pl);
                 *(s32 *)(pl + 0x2F0) = 0;
@@ -594,7 +594,7 @@ void levobj_34_proximity_bomb(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     s7 = *(u16 *)(dt + 0xC) & 0xFF;
     r2 = r2 * r2;
     if (s1 == 0x18) {
-        sfx_play_loop(&gSfxPlayer, 0x226, 0x64, 0x64, NULL, 3);
+        sfx_play_if_idle(&gSfxPlayer, 0x226, 0x64, 0x64, NULL, 3);
     }
     switch (s3) {
     case 0:
@@ -633,7 +633,7 @@ void levobj_34_proximity_bomb(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     }
                     ((void (*)(s32, s32, f32 *, f32, void *, s32))obj_spawn)(0x09250019, 1, v, sp, NULL, 0);
                     if (L34O(0x10, s32) != 0) {
-                        sfx_play_loop(&gSfxPlayer, 0x1F2, 0x7F, 0x64, o, 3);
+                        sfx_play_if_idle(&gSfxPlayer, 0x1F2, 0x7F, 0x64, o, 3);
                         fp = 1;
                         L34O(0xC8, u16) |= 0x100;
                     }
@@ -673,7 +673,7 @@ void levobj_34_proximity_bomb(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         break;
     }
     if (hit) {
-        sfx_play_random(0, NULL, 3, 2);
+        sfx_play_varied(0, NULL, 3, 2);
         ((void (*)(s32, s32, f32 *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, pos, L34D(6, u16), NULL, 0);
         s3 = 0;
         s1 = 0;
@@ -713,7 +713,7 @@ void levobj_34_proximity_bomb(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     L34D(0xC, u16) = s7 | (s3 << 8);
     L34O(0xAC, s32) = *(s32 *)(lvl + 0x250);
     if (!fp) {
-        sfx_obj_stop(&gSfxPlayer, o);
+        sfx_stop_owner(&gSfxPlayer, o);
         L34O(0xC8, u16) &= 0xFEFF;
     }
 }
@@ -885,7 +885,7 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
       {
         trigger_fire(((u8 *) gCurLevel) + 0x174, tr, 1, gCurLevel);
       }
-      ((void (*)(u8 *, s32)) obj_spawn_reward)(o_, 0xA);
+      ((void (*)(u8 *, s32)) obj_spawn_vertex_sparkles)(o_, 0xA);
       p[0] = *((f32 *) (o_ + 0xA0));
       p[1] = *((f32 *) (o_ + 0xA4));
       p[2] = *((f32 *) (o_ + 0xA8));
@@ -908,14 +908,14 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
       switch (*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 6)))
       {
         case 11:
-          sfx_play_random(0x80D9, 0, 3, 0);
-          sfx_play_random(2, o_, 3, 0);
+          sfx_play_varied(0x80D9, 0, 3, 0);
+          sfx_play_varied(2, o_, 3, 0);
           ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
           ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32)) obj_spawn_debris)(0, 5, 0x3C, 0x03010804, p[0], p[1], p[2], 2.0f);
           break;
 
         case 1:
-          sfx_play_random(0x814A, 0, 3, 0);
+          sfx_play_varied(0x814A, 0, 3, 0);
           ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
           ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32)) obj_spawn_debris)(0, 5, 0x3C, 0x03050804, p[0], p[1], p[2], 1.0f);
           break;
@@ -932,7 +932,7 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
           d.x = p[0] - (*((f32 *) (pl + 0x30)));
           d.y = p[1] - (*((f32 *) (pl + 0x34)));
           d.z = p[2] - (*((f32 *) (pl + 0x38)));
-          sfx_play_random(0x8114, o_, 3, 0);
+          sfx_play_varied(0x8114, o_, 3, 0);
           break;
 
         case 3:
@@ -940,14 +940,14 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
         case 4:
 
         case 12:
-          sfx_play_random(1, o_, 3, 0);
+          sfx_play_varied(1, o_, 3, 0);
           break;
 
         case 5:
           return;
 
         default:
-          sfx_play_random(1, o_, 3, 0);
+          sfx_play_varied(1, o_, 3, 0);
           ((void *(*)(s32, s32, f32 *, f32, f32 *, s32)) obj_spawn)(0x08C904AC, 2, p, (*((f32 *) (o_ + 0x24))) * 0.25f, 0, 0);
           break;
 
@@ -991,18 +991,18 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
               d.y = 0.1f;
             }
             ((f32 (*)(L15V *)) vec3_normalize)(&d);
-            ((void (*)(u8 *, f32, L15V)) vec3_from_angle)(e + 0x60, rand_signed_float() * 0.2f, d);
+            ((void (*)(u8 *, f32, L15V)) mtxf_rotate_about_axis)(e + 0x60, rand_signed_float() * 0.2f, d);
           }
           i++;
         }
         while (i < 10);
         if ((*((u16 *) ((*((u8 **) (o_ + 0x1C))) + 6))) == 10)
         {
-          sfx_play_random(0x8085, 0, 3, 0);
+          sfx_play_varied(0x8085, 0, 3, 0);
         }
         else
         {
-          sfx_play_random(0, 0, 3, 0);
+          sfx_play_varied(0, 0, 3, 0);
         }
       }
       *((u16 *) (o_ + 0xC8)) &= 0xFFFE;
@@ -1181,17 +1181,17 @@ void levobj_01_mine(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 o->d->st++;
             } else if (init) {
                 o->fl &= 0xFFF8;
-                ((void (*)(void *, void *))sfx_obj_stop)(&gSfxPlayer, o);
+                ((void (*)(void *, void *))sfx_stop_owner)(&gSfxPlayer, o);
                 p[0].f = o->x;
                 p[1].f = o->y;
                 p[2].f = o->z;
-                sfx_play_random(1, 0, 3, 0);
+                sfx_play_varied(1, 0, 3, 0);
                 LSS_DIV8(p[0]);
                 LSS_DIV8(p[1]);
                 LSS_DIV8(p[2]);
                 p[1].f -= 2.0f;
                 L01_SPAWN(0x08C904AC, 2, p, 15.0f, 0, 0);
-                obj_spawn_reward(o, 10);
+                obj_spawn_vertex_sparkles(o, 10);
                 player_add_health(pl, -o->d->amt);
                 ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 3.0f, 0.0f);
                 o->d->st++;
@@ -1307,7 +1307,7 @@ void levobj_05_jet(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     case 1:
                     case 3:
                     case 4:
-                        ((void (*)(void *, s32, void *, s32))sfx_play_obj)(&gSfxPlayer, 0x19B, o, 3);
+                        ((void (*)(void *, s32, void *, s32))sfx_stop_obj_id)(&gSfxPlayer, 0x19B, o, 3);
                         break;
                     }
                 }
@@ -1507,9 +1507,9 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         switch (L0T) {
             case 0x1D:
                 player_add_lives(gPlayer, 1);
-                sfx_play_at(&gSfxPlayer, 0x89, 0x7F, 0x64, &gCameraMatrix, 0, 3);
-                hud_show_message(3, 1, 0);
-                hud_show_message(4, 1, 0);
+                sfx_play_voice_line(&gSfxPlayer, 0x89, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                hud_show_element(3, 1, 0);
+                hud_show_element(4, 1, 0);
                 break;
             case 2:
                 player_add_health(gPlayer, 1);
@@ -1522,7 +1522,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 0x1E:
                 if (D_800A9D00 == 4) {
-                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
+                    sfx_play_voice_line(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
                     D_800A9D00 = 0;
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
@@ -1533,7 +1533,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 u8 *g;
                 player_add_health(gPlayer, 1);
                 if (D_800A9D00 == 4) {
-                    sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
+                    sfx_play_voice_line(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
                     D_800A9D00 = 0;
                 } else {
                     sfx_play(&gSfxPlayer, 0xCC, 0x7F, 0x64, o, 3);
@@ -1559,7 +1559,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     hud_banner_set(&gHudState, ((s8 **)&D_800A64A8)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 D_800A9D00++;
-                hud_show_message(0, 1, 0);
+                hud_show_element(0, 1, 0);
                 break;
             }
             case 0x21:
@@ -1574,9 +1574,9 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 WCHK0(0);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 if (!(rand_byte() & 5)) {
-                    sfx_play_at(&gSfxPlayer, 0x1E0, 0x64, 0x64, &gCameraMatrix, 0, 3);
+                    sfx_play_voice_line(&gSfxPlayer, 0x1E0, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 } else {
-                    sfx_play_at(&gSfxPlayer, 0x1DF, 0x64, 0x64, &gCameraMatrix, 0, 3);
+                    sfx_play_voice_line(&gSfxPlayer, 0x1DF, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 }
                 break;
             case 5:
@@ -1589,7 +1589,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             case 6:
                 WCHK(2);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
-                sfx_play_at(&gSfxPlayer, 0x208, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x208, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 7:
                 WCHK(3);
@@ -1602,10 +1602,10 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             case 9:
                 WCHK(6);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
-                sfx_play_at(&gSfxPlayer, 0x174, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x174, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 10:
-                sfx_play_at(&gSfxPlayer, 0x135, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x135, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 WCHK(7);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
@@ -1615,21 +1615,21 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 12:
                 WCHK(9);
-                sfx_play_at(&gSfxPlayer, 0x266, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x266, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 13:
                 WCHK(10);
                 player_add_ammo(gPlayer, 6);
-                sfx_play_at(&gSfxPlayer, 0x22C, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x22C, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 14:
                 WCHK(11);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
-                sfx_play_at(&gSfxPlayer, 0x152, 0x64, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x152, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 15:
-                sfx_play_at(&gSfxPlayer, 0x104, 0x64, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x104, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 WCHK(12);
                 player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
@@ -1642,7 +1642,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 0x20: {
                 u8 *n;
-                sfx_play_at(&gSfxPlayer, 0x17B, 0x64, 0x64, &gCameraMatrix, 0, 3);
+                sfx_play_voice_line(&gSfxPlayer, 0x17B, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 { register f32 a_ asm("$f0"); register f32 b_ asm("$f2"); register f32 c_ asm("$f4"); register f32 d_ asm("$f6");
                 a_ = gCameraNegX / 8.0f; b_ = gCameraNegZ / 8.0f; c_ = gCameraRightX * 6.0f; d_ = gCameraRightZ * 6.0f;
                 a_ = -a_; a_ = a_ + c_; b_ = -b_; b_ = b_ + d_; q[0] = a_; q[1] = *(f32 *)(pl + 0x34); q[2] = b_; }
@@ -1846,7 +1846,7 @@ void levobj_07_seesaw(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
     O10[0xCC] |= 8;
     *(s32 *)(O10 + 0x90) = 0;
     if (init && a2 != NULL && (h = H(a2, 0xE)) != 0 && (u8 *)&(*(BpE **)(lvl + 0xC))[h - 1] == o) {
-        collision_transform_tri(o, 0, v, F(pl, 0x30) * 8.0f, F(pl, 0x34) * 8.0f, F(pl, 0x38) * 8.0f);
+        collision_world_to_obj(o, 0, v, F(pl, 0x30) * 8.0f, F(pl, 0x34) * 8.0f, F(pl, 0x38) * 8.0f);
         d3 = O10[0xD3];
         if ((d3 == 2 && F(o, 0x70) != 0.0f) || (d3 == 0 && F(o, 0x70) == 0.0f)) {
             lo = SH(O8, 0x20);
@@ -1951,7 +1951,7 @@ void levobj_10_respawning_mine(L10O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         if (o->d->sw >= 0) {
             (*(u8 **)(lvl + 0x178))[o->d->sw * 8] = 1;
         }
-        obj_spawn_reward(o, 10);
+        obj_spawn_vertex_sparkles(o, 10);
         player_add_health(pl, -o->d->amt);
         p[0].f = o->x;
         p[1].f = o->y;
@@ -2188,9 +2188,9 @@ void levobj_21_sound_zone(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     if (d->flag >= 0) {
         if (*(u8 *)(d->flag * 8 + *(u8 **)(lvl + 0x178)) == 1) {
             D_800E9CF0 = d->period;
-            sfx_play_loop(&gSfxPlayer, 0x10E, 0x7F, 0x64, o, 3);
+            sfx_play_if_idle(&gSfxPlayer, 0x10E, 0x7F, 0x64, o, 3);
         } else {
-            sfx_play_obj(&gSfxPlayer, 0x10E, o, 3);
+            sfx_stop_obj_id(&gSfxPlayer, 0x10E, o, 3);
         }
     }
 }
@@ -2457,7 +2457,7 @@ void levobj_37_player_walk_to(u8 *o, u8 init, s32 a2, u8 *pl) {
     if (*(u16 *)(*(u8 **)(o + 0x1C) + 2) == 1) {
         y = *(f32 *)(o + 0xA4) / 8.0f;
     } else {
-        y = ((f32 (*)(f32, f32, f32 *, s32))collision_test_sphere)(*(f32 *)(o + 0xA0) / 8.0f,
+        y = ((f32 (*)(f32, f32, f32 *, s32))collision_get_floor)(*(f32 *)(o + 0xA0) / 8.0f,
                                                                   *(f32 *)(o + 0xA8) / 8.0f, &d.x, 0);
     }
     if (y < -500.0f) {
@@ -2496,7 +2496,7 @@ void levobj_37_player_walk_to(u8 *o, u8 init, s32 a2, u8 *pl) {
         q.x = *(f32 *)(p + 0x30);
         q.y = *(f32 *)(p + 0x34);
         q.z = *(f32 *)(p + 0x38);
-        if ((u8)((s32 (*)(f32 *, f32, s32, s32, s32, s32))collision_move_sphere)(&q.x, 1.0f, 0, 0, type, 0)) {
+        if ((u8)((s32 (*)(f32 *, f32, s32, s32, s32, s32))collision_sphere_hits)(&q.x, 1.0f, 0, 0, type, 0)) {
             if (L37P[0x328] == type) {
                 player_land(L37P);
             }
@@ -3374,18 +3374,18 @@ void levobj_44_timed_jet(u8 *o_, u8 init, s32 a2, u8 *pl) {
             L44D(8, u16) = 1;
             switch (L44D(2, u16)) {
             case 0:
-                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
+                sfx_stop_obj_id(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 1:
-                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
+                sfx_stop_obj_id(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 2:
                 break;
             case 3:
-                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
+                sfx_stop_obj_id(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 4:
-                sfx_play_obj(&gSfxPlayer, 0x19B, o_, 3);
+                sfx_stop_obj_id(&gSfxPlayer, 0x19B, o_, 3);
                 break;
             case 5:
                 break;
@@ -3669,7 +3669,7 @@ void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl) {
             *(u16 *)(o + 0xC8) |= 0x100;
         } else {
             *(u16 *)(o + 0xC8) &= ~0x100;
-            sfx_play_obj(&gSfxPlayer, 0x84, o, 3);
+            sfx_stop_obj_id(&gSfxPlayer, 0x84, o, 3);
         }
         l4a_dlt[id].x = vel.x - l4a_vel[id].x;
         l4a_dlt[id].y = vel.y - l4a_vel[id].y;
@@ -3683,7 +3683,7 @@ void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl) {
             p.z = *(f32 *)(o + 0xA8);
             sfx_play_3d(&gSfxPlayer, 0x84, 100, 100, &gCameraMatrix, (f32 *)&p, o, 3);
         } else {
-            sfx_play_obj(&gSfxPlayer, 0x84, o, 3);
+            sfx_stop_obj_id(&gSfxPlayer, 0x84, o, 3);
         }
     }
     if (moving) {
@@ -3926,7 +3926,7 @@ void levobj_4F_camera_path(u8 *o, u8 init, s32 a2, u8 *p) {
         gCameraBlend = 1.0f - (f32) * (u16 *)(MPD + 8) * 0.1f * (f32) * (u16 *)(MPD + 8) * 0.1f;
     } else {
         if (gButtonsPressed & 3) {
-            sfx_play_loop(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
+            sfx_play_if_idle(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
         }
         D_800E9D4E = 0;
         *(u16 *)(MPD + 8) = 1;
@@ -4238,7 +4238,7 @@ void levobj_54_time_bomb(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             LSS_DIV8(p[0]);
             LSS_DIV8(p[1]);
             LSS_DIV8(p[2]);
-            obj_spawn_reward(o, 10);
+            obj_spawn_vertex_sparkles(o, 10);
             ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, 8.0f, 0, 0);
             p[0].f -= *(f32 *)(pl + 0x30);
             p[1].f -= *(f32 *)(pl + 0x34);
@@ -4493,7 +4493,7 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
                 ((void (*)(void *, s32, s32, s32, s32, s32))sfx_play)(&gSfxPlayer, 0x16E, 0x7F, 0x64, 0, 3);
             }
         } else if (dist < t2 && !(u8)((s32 (*)(void))dialog_is_open)()) {
-            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 3, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+            ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_voice_line)(&gSfxPlayer, 3, 0x7F, 0x64, &gCameraMatrix, 0, 1);
             t = *(u8 **)(o + 0x1C);
             ((void (*)(s32, s32, void *, s32, s32))dialog_show)((u16)(*(u16 *)(t + 2) - 1), 0, t + 0xA, -1, -1);
             tr = *(s16 *)(*(u8 **)(o + 0x1C) + 0xE);
@@ -4641,7 +4641,7 @@ void levobj_5C_whip_breakable(u8 *o, u8 init) {
     LSS_DIV8(p[0]);
     LSS_DIV8(p[1]);
     LSS_DIV8(p[2]);
-    obj_spawn_reward(o, 10);
+    obj_spawn_vertex_sparkles(o, 10);
     ((void *(*)(s32, s32, void *, f32, s32, s32))obj_spawn)(0x08C904AC, 2, p, *(f32 *)(o + 0x24) * 0.25f, 0, 0);
     n = 6;
     sfx_play(&gSfxPlayer, 0x111, 0x7F, 0x32, 0, 3);
@@ -4764,22 +4764,22 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             if (init) {
                 switch (D_800A9D04) {
                     case 0:
-                        sfx_play_at(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                        sfx_play_voice_line(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 1:
-                        sfx_play_at(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                        sfx_play_voice_line(&gSfxPlayer, 0x8E, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 2:
-                        sfx_play_at(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                        sfx_play_voice_line(&gSfxPlayer, 0x8F, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 3:
-                        sfx_play_at(&gSfxPlayer, 0x90, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                        sfx_play_voice_line(&gSfxPlayer, 0x90, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 4:
-                        sfx_play_at(&gSfxPlayer, 0x91, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                        sfx_play_voice_line(&gSfxPlayer, 0x91, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                     case 5:
-                        sfx_play_at(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 3);
+                        sfx_play_voice_line(&gSfxPlayer, 0x92, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                         break;
                 }
                 if (++D_800A9D04 == 6) {
@@ -4839,8 +4839,8 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 } else {
                     D_800C6388 += 0.18f;
                 }
-                s = D_800C6384 * ((f32 (*)(f32))sin_deg_table)(D_800C6380);
-                c = D_800C6384 * cos_deg_table(D_800C6380);
+                s = D_800C6384 * ((f32 (*)(f32))sin_table)(D_800C6380);
+                c = D_800C6384 * cos_table(D_800C6380);
                 *(LrrMtx *)(o + 0x70) = *(LrrMtx *)pl;
                 { register f32 t asm("$f4"); register f32 a asm("$f6"); register f32 b asm("$f2"); register f32 y asm("$f0"); register f32 k asm("$f8"); register f32 c_ asm("$f0") = c;
                 t = D_800C6388; asm(""); a = p[0].f; asm(""); k = 8.0f; asm(""::"f"(k)); b = p[2].f; asm(""); a += s; asm(""::"f"(a)); t *= k; asm(""::"f"(t)); b += c_; asm(""::"f"(b)); y = p[1].f; y += t; asm(""::"f"(y));
@@ -5338,7 +5338,7 @@ void trigact_09_sfx_fx(f32 *a) {
             m = 2;
             break;
     }
-    sfx_reset_fx(m);
+    sfx_set_fx(m);
 }
 
 void trigact_0A_camera_blend(void *arg0) {
@@ -5414,7 +5414,7 @@ void trigact_0F_hud_message(TrigAct0F *t) {
             D_800E96E0 = 0x288F;
             break;
     }
-    ((void (*)(s32, s32, s32))hud_show_message)(7, 1, 0);
+    ((void (*)(s32, s32, s32))hud_show_element)(7, 1, 0);
 }
 
 void trigact_0E_music_restore(void *arg0) {

@@ -11,7 +11,7 @@ M2C_UNK levobj_run_early(void *, M2C_UNK, M2C_UNK);                             
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);                               /* extern */
 M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32);                      /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK obj_collide_world(M2C_UNK32 *, f32, f32, f32, s32);                        /* extern */
+M2C_UNK shadow_find_ground(M2C_UNK32 *, f32, f32, f32, s32);                        /* extern */
 M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *);                    /* extern */
 M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *);                           /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *);                      /* extern */
@@ -530,7 +530,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
 
             memset((void *)&h, 0, 0x58);
             h.m.m[0][0] = h.m.m[1][1] = h.m.m[2][2] = h.m.m[3][3] = 1.0f;
-            obj_collide_world((void *)&h, o->m.m[3][0] / 8.0f, o->m.m[3][1] / 8.0f - 1.5f, o->m.m[3][2] / 8.0f, 0);
+            shadow_find_ground((void *)&h, o->m.m[3][0] / 8.0f, o->m.m[3][1] / 8.0f - 1.5f, o->m.m[3][2] / 8.0f, 0);
             o->scr->sh->o = h.o;
             if (h.hit != 0) {
                 h.m.m[0][0] *= 0.8f;

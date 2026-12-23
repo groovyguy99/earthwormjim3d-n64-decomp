@@ -779,7 +779,7 @@ block_15:
     }
 }
 
-f32 sin_deg_table(f32 arg0) {
+f32 sin_table(f32 arg0) {
     f32 temp_fs0;
     f32 temp_fs0_2;
     f32 temp_ft0;
@@ -808,7 +808,7 @@ f32 sin_deg_table(f32 arg0) {
     return (((f32) *(&D_800C30F0 + (temp_a2 * 2)) / 32767.0f) * (1.0f - temp_ft0)) + (((f32) *(&D_800C30F0 + ((((var_a0 & 0xFFFF) % 360) & 0xFFFF) * 2)) / 32767.0f) * temp_ft0);
 }
 
-f32 cos_deg_table(f32 arg0) {
+f32 cos_table(f32 arg0) {
     f32 temp_fs0;
     f32 temp_fs0_2;
     f32 temp_ft0;
@@ -854,7 +854,7 @@ void mtxf_distance(void *arg0, void *arg1) {
     }
 }
 
-void vec3_from_angle(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+void mtxf_rotate_about_axis(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 temp_fs0;
     f32 temp_ft1;
     f32 temp_fv0;
@@ -862,8 +862,8 @@ void vec3_from_angle(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 temp_fv1;
     f32 temp_fv1_2;
 
-    temp_fs0 = cos_deg_table(arg1);
-    temp_fv0 = sin_deg_table(arg1);
+    temp_fs0 = cos_table(arg1);
+    temp_fv0 = sin_table(arg1);
     temp_fv1 = arg2 * arg2;
     M2C_FIELD(arg0, f32 *, 0) = (f32) (temp_fv1 + (temp_fs0 * (1.0f - temp_fv1)));
     temp_ft1 = 1.0f - temp_fs0;
@@ -950,8 +950,8 @@ void mtxf_rotate_axis(f32 arg0, s32 arg1, void *arg2) {
         var_a2_2 += 0x10;
         var_a3_2 += 0x10;
     } while (var_a2_2 != &unksp50);
-    temp_fs0 = cos_deg_table(arg0, temp_a0, temp_a1, var_a2_2, var_a3_2);
-    temp_fv0 = sin_deg_table(arg0);
+    temp_fs0 = cos_table(arg0, temp_a0, temp_a1, var_a2_2, var_a3_2);
+    temp_fv0 = sin_table(arg0);
     switch (arg1) {                                 /* irregular */
     case 0:
         M2C_FIELD(arg2, f32 *, 0x18) = temp_fv0;
@@ -974,7 +974,7 @@ void mtxf_rotate_axis(f32 arg0, s32 arg1, void *arg2) {
     }
 }
 
-s32 anim_is_finished(void *arg0) {
+s32 obj_is_flat(void *arg0) {
     s32 var_v0;
     void *temp_a0;
 
@@ -1146,7 +1146,7 @@ block_11:
     return var_v0;
 }
 
-void vec3_normalize_sqrt(void *arg0) {
+void mtxf_orthogonalize(void *arg0) {
     f32 temp_fa0_3;
     f32 temp_fs0;
     f32 temp_ft0;
@@ -1293,7 +1293,7 @@ block_8:
     return var_s0;
 }
 
-void cont_read(void *arg0) {
+void cont_check_demo_exit(void *arg0) {
     s32 sp10;
     s32 temp_v0;
 
@@ -1311,7 +1311,7 @@ void cont_read(void *arg0) {
     }
 }
 
-void cont_read_replay(void *arg0) {
+void cont_read(void *arg0) {
     s32 sp30;
     s32 temp_a0;
     s32 temp_v1;
@@ -1534,7 +1534,7 @@ void input_update(void *arg0) {
         var_a0 = D_800E951C == 0;
     }
     if ((var_a0 | ((u32) ~M2C_FIELD(arg0, s32 *, 0x18) >> 0x1F)) != 0) {
-        cont_read_replay(arg0);
+        cont_read(arg0);
     }
     if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0) && (D_800E951C == 0) && (gMenuActive == 0)) {
         if (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) {

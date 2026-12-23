@@ -4,7 +4,7 @@ M2C_UNK text_draw(s32, f32, M2C_UNK, s16, s32, M2C_UNK *); /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK trigger_fire(u8 *, s16, M2C_UNK, u8 *);    /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern */
-M2C_UNK sfx_play_obj(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
+M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK); /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);   /* extern */
 void timer_stop();                               /* static */
 extern u8 *D_800A67F0;
@@ -109,13 +109,13 @@ void timer_set_mode(s32 arg0) {
         } else {
             var_a1 = 0xCA;
 block_9:
-            sfx_play_obj(&D_800D3720, var_a1, D_800AF148, 1);
+            sfx_stop_obj_id(&D_800D3720, var_a1, D_800AF148, 1);
         }
         break;
     case 1:
         if (D_800A67F4 != 0) {
             if (D_800A67F4 == 2) {
-                sfx_play_obj(&D_800D3720, 0xCB, D_800AF148, 1);
+                sfx_stop_obj_id(&D_800D3720, 0xCB, D_800AF148, 1);
                 goto block_13;
             }
         } else {
@@ -128,7 +128,7 @@ block_18:
     case 2:
         if (D_800A67F4 != 0) {
             if (D_800A67F4 == 1) {
-                sfx_play_obj(&D_800D3720, 0xCA, D_800AF148, 1);
+                sfx_stop_obj_id(&D_800D3720, 0xCA, D_800AF148, 1);
                 goto block_17;
             }
         } else {

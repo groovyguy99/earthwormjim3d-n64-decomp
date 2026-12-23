@@ -3369,11 +3369,11 @@ s32 menu_apply_music_volume(s32 arg0, f32 *arg2) {
 }
 
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK sfx_set_master(M2C_UNK *, s32);              /* extern */
+M2C_UNK sfx_set_volume(M2C_UNK *, s32);              /* extern */
 extern M2C_UNK D_800D3720;
 
 s32 menu_apply_sfx_volume(s32 arg0, s32 *arg2) {
-    sfx_set_master(&D_800D3720, *arg2);
+    sfx_set_volume(&D_800D3720, *arg2);
     sfx_play(&D_800D3720, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
@@ -3441,11 +3441,11 @@ s32 menu_goto_level(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK sfx_reset_fx();                            /* extern */
+M2C_UNK sfx_set_fx();                            /* extern */
 extern s8 gMenuActive;
 
 s32 menu_set_sfx_fx(s32 arg0) {
-    sfx_reset_fx();
+    sfx_set_fx();
     gMenuActive = 0;
     return arg0;
 }
@@ -3557,7 +3557,7 @@ u32 save_get(M2C_UNK, u16);                    /* extern */
 M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
 s8 *save_get_rank_text();                                /* extern */
 s32 save_rank_just_reached();                                /* extern */
-M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
+M2C_UNK hud_show_element(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK strcat(s8 *, s8 *);                  /* extern */
 extern s8 D_800BFD04;
@@ -3722,7 +3722,7 @@ void menu_give_marbles(void) {
         strcat(&sp18, save_get_rank_text());
         hud_banner_set(&D_800E8430, &sp18, 0x3C, 0x140, 0x96);
     }
-    hud_show_message(0, 1, 0);
+    hud_show_element(0, 1, 0);
 }
 
 M2C_UNK menu_build_all();                            /* extern */
@@ -3735,20 +3735,20 @@ void menu_disable_debug(void) {
     menu_build_all();
 }
 
-M2C_UNK sfx_restart_music(M2C_UNK *, u16);              /* extern */
+M2C_UNK music_apply_enabled(M2C_UNK *, u16);              /* extern */
 extern M2C_UNK D_800D3720;
 extern M2C_UNK gLevelState;
 static M2C_UNK *D_800AF154 = &gLevelState;
 
 void menu_music_toggled(void) {
-    sfx_restart_music(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
+    music_apply_enabled(&D_800D3720, M2C_FIELD(D_800AF154, u16 *, 0x168));
 }
 
-M2C_UNK sfx_stop_obj(M2C_UNK *);                   /* extern */
+M2C_UNK sfx_apply_enabled(M2C_UNK *);                   /* extern */
 extern M2C_UNK D_800D3720;
 
 void menu_sfx_toggled(void) {
-    sfx_stop_obj(&D_800D3720);
+    sfx_apply_enabled(&D_800D3720);
 }
 
 M2C_UNK hud_banner_set(M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */

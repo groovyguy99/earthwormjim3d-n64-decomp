@@ -51,11 +51,11 @@ M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M
 s32 player_add_health(void *, s16);                                                           /* extern */
 M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                     /* extern */
 M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);                                                   /* extern */
-s32 sfx_set_pitch_id(void *, u16);                                                              /* extern */
-s32 sfx_set_flag(M2C_UNK *, void *, u16);                                                       /* extern */
+s32 sfx_get_obj_handle(void *, u16);                                                              /* extern */
+s32 sfx_obj_is_playing_id(M2C_UNK *, void *, u16);                                                       /* extern */
 M2C_UNK obj_spawn(f32, M2C_UNK, s32, f32 *, f32 *, s32);                                        /* extern */
-f32 sin_deg_table(f32);                                                                         /* extern */
-f32 cos_deg_table(f32);                                                                         /* extern */
+f32 sin_table(f32);                                                                         /* extern */
+f32 cos_table(f32);                                                                         /* extern */
 f32 rand_float();                                                                               /* extern */
 s32 rand_byte();                                                                                /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);                                                /* extern */
@@ -437,7 +437,7 @@ void ai_play_sfx(u8 *o, s32 n) {
 void ai_play_sfx_once(u8 *o, s32 n) {
     f32 pos[3];
     if (o[0x138] != 0 &&
-        !(sfx_set_flag(gSfxPlayer, o, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n]) & 0xFF)) {
+        !(sfx_obj_is_playing_id(gSfxPlayer, o, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n]) & 0xFF)) {
         pos[0] = *(f32 *)(o + 0x70);
         pos[1] = *(f32 *)(o + 0x74);
         pos[2] = *(f32 *)(o + 0x78);
@@ -454,7 +454,7 @@ void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
     pos[1] = *(f32 *)(o + 0x74);
     pos[2] = *(f32 *)(o + 0x78);
     sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, o, 2);
-    ch = sfx_set_pitch_id(o, id);
+    ch = sfx_get_obj_handle(o, id);
     if (ch >= 0) {
         MusHandleSetFreqOffset(ch, pitch);
     }
@@ -749,11 +749,11 @@ void ai_wander_random(void *arg0, f32 arg1) {
     f32 temp_fv1;
 
     temp_fs0 = rand_float() * 6.2832f;
-    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (cos_deg_table(temp_fs0) * arg1);
+    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (cos_table(temp_fs0) * arg1);
     M2C_FIELD(arg0, s32 *, 0xA0) = 0;
     M2C_FIELD(arg0, f32 *, 0x9C) = temp_fv1;
     M2C_FIELD(arg0, f32 *, 0xA4) =
-        (f32)(M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_deg_table(temp_fs0) * arg1));
+        (f32)(M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_table(temp_fs0) * arg1));
 }
 
 void ai_path_random_point(u8 *ai, PathOwner *path) {

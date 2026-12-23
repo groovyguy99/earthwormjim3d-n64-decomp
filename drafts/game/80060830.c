@@ -10,7 +10,7 @@ M2C_UNK levobj_run_early(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
 M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
-M2C_UNK obj_collide_world(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
+M2C_UNK shadow_find_ground(M2C_UNK32 *, f32, f32, f32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, void *, u8, M2C_UNK32 *, void *); /* extern */
 M2C_UNK mtxf_mul(M2C_UNK32 *, M2C_UNK32 *, M2C_UNK32 *); /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, M2C_UNK32 *, f32 *, M2C_UNK32 *); /* extern */
@@ -1004,7 +1004,7 @@ block_184:
                     sp19C = 1.0f;
                     sp188 = 1.0f;
                     sp174 = 1.0f;
-                    obj_collide_world(&sp160, M2C_FIELD(temp_s0_7, f32 *, 0xA0) / 8.0f, (M2C_FIELD(temp_s0_7, f32 *, 0xA4) / 8.0f) - 1.5f, M2C_FIELD(temp_s0_7, f32 *, 0xA8) / 8.0f, 0);
+                    shadow_find_ground(&sp160, M2C_FIELD(temp_s0_7, f32 *, 0xA0) / 8.0f, (M2C_FIELD(temp_s0_7, f32 *, 0xA4) / 8.0f) - 1.5f, M2C_FIELD(temp_s0_7, f32 *, 0xA8) / 8.0f, 0);
                     M2C_FIELD(M2C_FIELD(M2C_FIELD(temp_s0_7, void **, 0x1C), void ***, 0x14), s32 *, 8) = sp164;
                     var_a3_5 = temp_s2_5;
                     if (sp170 != 0) {

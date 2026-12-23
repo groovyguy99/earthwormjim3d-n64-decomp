@@ -139,9 +139,9 @@ extern M2C_UNK gPiDmaIoMesg;
 extern u8 gMenuActive;
 extern M2C_UNK gFpsText;
 extern u8 gCheatGuns;
-extern f32 gHazardPosX;
+extern f32 gExitDirX;
 extern f32 gHazardPosY;
-extern f32 gHazardPosZ;
+extern f32 gExitDirZ;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern M2C_UNK gPiDmaQueue;
@@ -507,7 +507,7 @@ const s16 rodata_800C30F0[] __asm__("D_800C30F0") = {
 };
 
 extern s16 sdt_tbl[] __asm__("D_800C30F0");
-f32 sin_deg_table(f32 rad) {
+f32 sin_table(f32 rad) {
     f32 deg;
     u16 i;
     u16 j;
@@ -526,7 +526,7 @@ f32 sin_deg_table(f32 rad) {
     return a * (1.0f - fr) + b * fr;
 }
 
-f32 cos_deg_table(f32 rad) {
+f32 cos_table(f32 rad) {
     f32 deg;
     u16 i;
     u16 j;
@@ -556,11 +556,11 @@ inline f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
 typedef struct {
     f32 x, y, z;
 } VfaV;
-f32 cos_deg_table(f32);
-f32 sin_deg_table(f32);
-void vec3_from_angle(f32 m[4][4], f32 angle, VfaV a) {
-    f32 c = cos_deg_table(angle);
-    f32 s = sin_deg_table(angle);
+f32 cos_table(f32);
+f32 sin_table(f32);
+void mtxf_rotate_about_axis(f32 m[4][4], f32 angle, VfaV a) {
+    f32 c = cos_table(angle);
+    f32 s = sin_table(angle);
 
     m[0][0] = a.x * a.x + c * (1.0f - a.x * a.x);
     m[0][1] = a.x * a.y * (1.0f - c) + a.z * s;
@@ -600,15 +600,15 @@ typedef struct {
     f32 m[4][4];
 } MtxFR;
 extern MtxFR D_800C33F8;
-f32 cos_deg_table(f32);
-f32 sin_deg_table(f32);
+f32 cos_table(f32);
+f32 sin_table(f32);
 void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
     MtxFR id = D_800C33F8;
     f32 c;
     f32 s;
     *out = id;
-    c = cos_deg_table(ang);
-    s = sin_deg_table(ang);
+    c = cos_table(ang);
+    s = sin_table(ang);
     switch (axis) {
         case 0:
             out->m[1][2] = s;
@@ -631,7 +631,7 @@ void mtxf_rotate_axis(f32 ang, s32 axis, MtxFR *out) {
     }
 }
 
-inline s32 anim_is_finished(void *arg0) {
+inline s32 obj_is_flat(void *arg0) {
     s16 *p = M2C_FIELD(arg0, s16 **, 8);
     if (p[0x20 / 2] == p[0x26 / 2] || p[0x22 / 2] == p[0x28 / 2] || p[0x24 / 2] == p[0x2A / 2]) {
         return 1;
@@ -705,7 +705,7 @@ s32 seg2d_intersect(f32 *a, f32 *b) {
     return 0;
 }
 
-void vec3_normalize_sqrt(f32 *m) {
+void mtxf_orthogonalize(f32 *m) {
     f32 s, l, d, k;
 
     s = __builtin_fsqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
@@ -785,7 +785,7 @@ typedef struct {
     u8 pad[0x18];
     s32 port;
 } ContCtx;
-void cont_read(ContCtx *c) {
+void cont_check_demo_exit(ContCtx *c) {
     void *msg = NULL;
     s32 port;
     OSContPadL *p;
@@ -808,7 +808,7 @@ typedef struct { s32 v[8]; } CrrDirs;
 extern CrrPad crr_rep __asm__("gReplayPad");
 extern CrrPad crr_pads[] __asm__("gContPadsReplay");
 extern CrrDirs crr_dirs __asm__("D_800C3440");
-void cont_read_replay(CrrCtx *c) {
+void cont_read(CrrCtx *c) {
     CrrDirs dirs;
     void *msg;
     CrrPad *p;
@@ -991,7 +991,7 @@ void input_update(u8 *a) {
         fl = D_800E951C == 0;
     }
     if (fl | ((u32)~*(s32 *)(a + 0x18) >> 31)) {
-        cont_read_replay(a);
+        cont_read(a);
     }
     if (PL[0x2A3] != 0 || D_800E951C != 0 || gMenuActive != 0) {
         return;
@@ -1093,7 +1093,7 @@ void input_update(u8 *a) {
         } else {
             gStickMagnitude = 0.0f;
         }
-        PCAM(*(IuV *)&gHazardPosX, PL);
+        PCAM(*(IuV *)&gExitDirX, PL);
     }
     s1 = 0;
     if ((PLW(0x2F0) == 2) & (PLW(0x2F0) == 1)) {

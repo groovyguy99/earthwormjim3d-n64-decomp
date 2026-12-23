@@ -38,7 +38,7 @@ M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32);         /* ext
 M2C_UNK hud_use_low_res_dlists();                                               /* extern */
 void backdrop_load();
 M2C_UNK cheats_disable_all();                                               /* extern */
-M2C_UNK collision_find_floor(s16 *, M2C_UNK);                             /* extern */
+M2C_UNK collision_update_zones(s16 *, M2C_UNK);                             /* extern */
 M2C_UNK save_load(M2C_UNK);                                             /* extern */
 M2C_UNK save_write();                                                  /* extern */
 s32 save_get(M2C_UNK, M2C_UNK);                                       /* extern */
@@ -82,8 +82,8 @@ M2C_UNK levobj_update_bounds(void *, s32, f32 *);                           /* e
 M2C_UNK trigger_fire(void *, s16, u8, void *);                                /* extern */
 M2C_UNK levobj_init_all(void *);                                              /* extern */
 M2C_UNK sfx_stop_all(M2C_UNK *, M2C_UNK);                                     /* extern */
-void sfx_reset_fx();
-M2C_UNK sfx_set_fx_type(u8);                                                  /* extern */
+void sfx_set_fx();
+M2C_UNK sfx_set_fx_option(u8);                                                  /* extern */
 M2C_UNK obj_list_clear(s32 *);                                                /* extern */
 s32 obj_spawn(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);                  /* extern */
 M2C_UNK frame_timer_mark(s32);                                                /* extern */
@@ -228,8 +228,8 @@ extern f32 gCheckpointY;
 extern f32 gCheckpointZ;
 extern M2C_UNK gSchedClientQueue;
 extern void *gSpawnPoint;
-extern f32 gHazardPosX;
-extern f32 gHazardPosZ;
+extern f32 gExitDirX;
+extern f32 gExitDirZ;
 extern u16 gLevelExitTimer;
 extern s32 gNextLevel;
 extern M2C_UNK gDeathTimer;
@@ -644,7 +644,7 @@ s32 level_load(s32 lv) {
     *(s16 *)(pp + 0x440) = 0;
     *(s16 *)(pp + 0x43E) = 0;
     ll[0x620] = 0;
-    sfx_reset_fx(0, ll);
+    sfx_set_fx(0, ll);
     music_start_level(lv);
     save_restore_level_flags(gCurLevel);
     switch (gLanguage) {
@@ -717,7 +717,7 @@ void player_spawn_at(u8 *s) {
     cp = &D_800E9CA4;
     *cp = -1;
     D_800E9CE8 = 0.0f;
-    ((void (*)(void *, s32))collision_find_floor)(&p, 1);
+    ((void (*)(void *, s32))collision_update_zones)(&p, 1);
     if (*(s32 *)s != 0) {
         D_800E9C90 = *(s32 *)s + 2;
     }
@@ -744,7 +744,7 @@ void player_spawn_at(u8 *s) {
             v = (*(u8 **)(s + 0xC))[0x19];
             f = v == 0.0f ? 0.0f : v == 1.0f ? 1.0f : v == 2.0f ? 0.7f : v == 3.0f ? 0.4f : 0.0f;
             ((void (*)(f32, s32))music_fade_in)(f, 0);
-            sfx_set_fx_type((*(u8 **)(s + 0xC))[0x1A]);
+            sfx_set_fx_option((*(u8 **)(s + 0xC))[0x1A]);
         }
         ((void (*)(f32, s32))music_fade_out)(1.0f, 25);
     }
@@ -773,8 +773,8 @@ main:
     if (*(s16 *)(*(u8 **)(s + 0xC) + 8) != 20) {
         screen_wipe_start(gLevelExitTimer, 2, 0);
     }
-    gHazardPosX = -*(f32 *)(s + 0x90);
-    gHazardPosZ = -*(f32 *)(s + 0x98);
+    gExitDirX = -*(f32 *)(s + 0x90);
+    gExitDirZ = -*(f32 *)(s + 0x98);
     ((u8 *)gPlayer)[0x328] = 0;
     *(f32 *)((u8 *)gPlayer + 0x2C8) = 2.0f;
     *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
@@ -797,7 +797,7 @@ typedef struct {
     *(f32 *)(LRP + 0x2A8) = -*(f32 *)((s) + 0x90);                                                                     \
     *(f32 *)(LRP + 0x2AC) = -*(f32 *)((s) + 0x94);                                                                     \
     *(f32 *)(LRP + 0x2B0) = -*(f32 *)((s) + 0x98);
-void level_restart(u8 *arg0)
+void player_return_to_spawn(u8 *arg0)
 {
   u8 *s;
   u8 *e;
@@ -1161,7 +1161,7 @@ restart:
     }
 }
 
-void hud_counters_reset(void) {
+void player_reset_inventory(void) {
     s32 i;
     player_set_health(gPlayer, 0x64);
     D_800E85A2 = 0;
@@ -1373,7 +1373,7 @@ void level_start(void) {
     ((void (*)(f32, s32))music_fade_out)(1.0f, 0);
     ((void (*)(f32))music_set_track_volume)(1.0f);
     music_update();
-    sfx_reset_fx(0);
+    sfx_set_fx(0);
     timer_stop();
 }
 
@@ -1634,7 +1634,7 @@ f32 vec3_dot(void *arg0, void *arg1) {
            (M2C_FIELD(arg0, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8));
 }
 
-s32 mtx_mul_fixed(void *arg0, void *arg1) {
+s32 vec3_dot_fixed(void *arg0, void *arg1) {
     u8 pad[40];
     s32 temp_a0_2;
     s32 temp_a3_2;

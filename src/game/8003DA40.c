@@ -957,7 +957,7 @@ inline s32 menu_apply_music_volume(s32 arg0, s32 arg1, f32 *arg2) {
 }
 
 inline s32 menu_apply_sfx_volume(s32 arg0, s32 arg1, s32 *arg2) {
-    sfx_set_master(&gSfxPlayer, *arg2);
+    sfx_set_volume(&gSfxPlayer, *arg2);
     sfx_play(&gSfxPlayer, 0x66, 0x7F, 0x64, 0, 0);
     return arg0;
 }
@@ -1000,7 +1000,7 @@ s32 menu_goto_level(s32 lvl) {
 }
 
 s32 menu_set_sfx_fx(s32 arg0) {
-    sfx_reset_fx();
+    sfx_set_fx();
     gMenuActive = 0;
     return arg0;
 }
@@ -1063,7 +1063,7 @@ u32 save_get(s32, u16);
 s32 save_rank_just_reached(void);
 char *save_get_rank_text(void);
 void hud_banner_set(void *, void *, s32, s32, s32);
-void hud_show_message(s32, u8, u8);
+void hud_show_element(s32, u8, u8);
 char *strcat(char *, const char *);
 extern s16 gLanguage;
 extern char *gTextMarbleRecord[];
@@ -1093,7 +1093,7 @@ void menu_give_marbles(void) {
         strcat(buf, save_get_rank_text());
         hud_banner_set(gHudState, buf, 60, 320, 150);
     }
-    hud_show_message(0, 1, 0);
+    hud_show_element(0, 1, 0);
 }
 
 void menu_disable_debug(void) {
@@ -1106,11 +1106,11 @@ void menu_nop(void) {
 }
 
 void menu_music_toggled(void) {
-    sfx_restart_music(&gSfxPlayer, M2C_FIELD(gCurLevel, u16 *, 0x168));
+    music_apply_enabled(&gSfxPlayer, M2C_FIELD(gCurLevel, u16 *, 0x168));
 }
 
 void menu_sfx_toggled(void) {
-    sfx_stop_obj(&gSfxPlayer);
+    sfx_apply_enabled(&gSfxPlayer);
 }
 
 
@@ -1173,15 +1173,15 @@ extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __as
 extern u8 giRun __asm__("D_800E951C");
 u8 *giAsset(s32, s32) __asm__("asset_load_persistent");
 void giTile(GiW **, u8 *, s32, s32, u8) __asm__("backdrop_draw_tile");
-f32 giCos(f32) __asm__("cos_deg_table");
+f32 giCos(f32) __asm__("cos_table");
 u8 giCredits(GiW **, u16) __asm__("credits_layout_text");
-u32 giEvents(void) __asm__("cutscene_count_events");
-u8 giEventB(void) __asm__("cutscene_has_event_b");
+u32 giEvents(void) __asm__("cutscene_get_time");
+u8 giEventB(void) __asm__("cutscene_past_frame_412");
 void giFill(GiW **, u16) __asm__("gfx_fill_screen");
 u16 giLbox(void) __asm__("screen_wipe_get_state");
 void giBorder(GiW **) __asm__("gfx_draw_border");
 void giIcon(GiW **, s32, s32, s32, u8) __asm__("hud_draw_icon");
-void giScore(GiW **, f32, f32, s32, s32, char *, ...) __asm__("hud_draw_score");
+void giScore(GiW **, f32, f32, s32, s32, char *, ...) __asm__("hud_draw_text_shadowed");
 void giSprite(GiW **, s32, s32, s32, f32, s32) __asm__("hud_draw_sprite");
 void giLoad(GiW **, s32, s32, u16, u8) __asm__("hud_load_icons");
 u8 giLevel(s32) __asm__("level_load");
@@ -1205,7 +1205,7 @@ void giText(GiW **, f32, f32, s32, s32, s32) __asm__("text_draw");
 void giSfx(u8 *, s32, s32, s32, s32, s32) __asm__("sfx_play");
 void giV1(void) __asm__("music_reset"); void giV2(void) __asm__("music_update"); void giV3(void) __asm__("heap_clear");
 void giV4(void) __asm__("asset_cache_reset"); void giV5(void) __asm__("screen_wipe_reset"); void giV6(void) __asm__("save_write");
-void giV7(void) __asm__("hud_counters_reset"); void giV8(void) __asm__("player_state_clear");
+void giV7(void) __asm__("player_reset_inventory"); void giV8(void) __asm__("player_state_clear");
 #define GW(a, b) { GiW *g_ = g; g = g_ + 1; g_->w0 = (a); g_->w1 = (b); }
 #define BEEP(id) giSfx(giSnd, id, 0x7F, 0x64, 0, 0)
 #define HI(n) (arg0->sel == (n) ? 1.0f : 0.0f)

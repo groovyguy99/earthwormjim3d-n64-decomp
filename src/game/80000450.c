@@ -8,7 +8,7 @@ M2C_UNK music_play_level(M2C_UNK);                                     /* extern
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);                     /* extern */
 M2C_UNK music_update();                                                /* extern */
 s8 music_get_current_track();                                                      /* extern */
-M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
+M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32);           /* extern */
 M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *);                 /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);                           /* extern */
@@ -83,7 +83,7 @@ f32 curve_eval_keyframes(f32 t, Key *k) {
     return k[i - 1].v + (k[i].v - k[i - 1].v) * ((t - k[i - 1].t) / (f32)(k[i].t - k[i - 1].t));
 }
 
-s32 cutscene_count_events(void) {
+s32 cutscene_get_time(void) {
     s32 n = 0;
     s32 i;
     if (gIsNtsc == 0) {
@@ -459,19 +459,19 @@ void cutscene_camera_update(u8 *obj) {
         vol = 135;
     }
     if (fr == 0xC7 || fr == 0xE5) {
-        sfx_play_loop(&gSfxPlayer, 0xB5, 100, 100, 0, 3);
+        sfx_play_if_idle(&gSfxPlayer, 0xB5, 100, 100, 0, 3);
     }
     if (fr == 0xC7) {
-        sfx_play_loop(&gSfxPlayer, 0xB9, 100, 100, 0, 3);
+        sfx_play_if_idle(&gSfxPlayer, 0xB9, 100, 100, 0, 3);
     }
     if (fr == 0xC8) {
-        sfx_play_loop(&gSfxPlayer, 0xB7, 100, vol, 0, 3);
+        sfx_play_if_idle(&gSfxPlayer, 0xB7, 100, vol, 0, 3);
     }
     if (fr == 0xE6) {
-        sfx_play_loop(&gSfxPlayer, 0xB8, 100, vol, 0, 3);
+        sfx_play_if_idle(&gSfxPlayer, 0xB8, 100, vol, 0, 3);
     }
     if (fr == 0xF5) {
-        sfx_play_loop(&gSfxPlayer, 0xB6, 100, 100, 0, 3);
+        sfx_play_if_idle(&gSfxPlayer, 0xB6, 100, 100, 0, 3);
     }
 }
 
@@ -515,7 +515,7 @@ void cutscene_apply_player_rot(u8 **o) {
     *(f32 *)(*o + 0x78) = gCutscenePlayerZ;
 }
 
-inline s32 cutscene_has_event_a(void) {
+inline s32 cutscene_past_frame_56(void) {
     s32 t = 0;
     s32 i;
     u32 total;
@@ -531,7 +531,7 @@ inline s32 cutscene_has_event_a(void) {
     return !((s32)((f32)total / 908.0f) < 57);
 }
 
-s32 cutscene_has_event_b(void) {
+s32 cutscene_past_frame_412(void) {
     s32 t = 0;
     s32 i;
     u32 total;
@@ -642,7 +642,7 @@ static __inline__ s32 cut_count_k(void) {
     n += gCutsceneTime - gCutsceneStartTime;
     return n * 2;
 }
-void cutscene_update_level21(Gfx **gp) {
+void cutscene_draw_level21_fade(Gfx **gp) {
     f32 f;
     u8 a;
     Gfx *g;

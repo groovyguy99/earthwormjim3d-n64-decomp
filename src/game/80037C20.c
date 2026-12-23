@@ -7,7 +7,7 @@ extern u8 gLevelExitKind;
 extern u16 gLevelExitTimer;
 extern f32 gCameraBlend;
 extern u16 screen_wipe_get_state(void);
-extern void level_restart(void *);
+extern void player_return_to_spawn(void *);
 
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern u16 gDrawnMtxCount;
@@ -1020,20 +1020,20 @@ void music_set_ambient();
 void sfx_play();
 void obj_model_setup(Gfx **g, u8 *a, s32 id, s32 b, f32 s, s32 al);
 void hud_banner_set();
-void font_update();
-void font_draw_string();
+void hud_banner_update();
+void hud_banner_draw();
 void frame_timer_mark();
-void cutscene_update_level21();
+void cutscene_draw_level21_fade();
 void gfx_set_lights();
 void player_draw();
-void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z);
+void obj_place_shadow(u8 *obj, f32 x, f32 y, f32 z);
 void asset_stream_update();
 u8 char_is_on_screen(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
 s32 obj_anim_check_state();
 u8 obj_is_on_screen(f32 *m, u8 *o, u8 *cam, f32 dx, f32 dz);
 void debug_printf();
 void levobj_run_on_draw();
-void player_spawn_dust();
+void bossfight_draw_items();
 void obj_draw_animated();
 void char_draw();
 void particle_add_simple();
@@ -1044,7 +1044,7 @@ void obj_draw_all();
 void particles_draw();
 void particles_reset();
 void hud_draw_all();
-void sfx_draw_debug();
+void sfx_free_finished();
 void frame_timer_draw();
 void *memset();
 #define GD_X(a, b) { g->words.w0 = (a); g->words.w1 = (u32)(b); g++; }
@@ -1293,20 +1293,20 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                 if (D_800A6EF0 == 0x32) {
                     hud_banner_set(gHudState, D_800A6490[gLanguage], 0x3C, 0x140, 0x96);
                 }
-                font_update(gHudBanner);
+                hud_banner_update(gHudBanner);
                 GD_W(0xBA001301, 0);
                 GD_W(0xB9000201, 4);
                 GD_W(0xFC12D225, 0xFFA7FFFF);
                 GD_W(0xB900031D, 0x504AD8);
                 GD_W(0xFA000000, 0xFF);
                 GD_W(0xEE000000, 0);
-                font_draw_string(&g, gHudBanner);
+                hud_banner_draw(&g, gHudBanner);
             }
         }
         frame_timer_mark(0x014040FF);
         GD_W(0xFC127E24, 0xFFFFF3F9);
         GD_W(0xB900031D, 0x553038);
-        cutscene_update_level21(&g);
+        cutscene_draw_level21_fade(&g);
         gfx_set_lights(&g, lv);
         AF(lv, 0x5CC) = 9999.0f;
         if (screen_wipe_get_state() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
@@ -1314,7 +1314,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         }
         if (PL_W(0xF4) != 4 || D_800E0534 >= 3) {
             if (gMenuActive == 0) {
-                obj_water_draw(*(u8 **)(GP + 0x450), AF(GP, 0x30), AF(GP, 0x34), AF(GP, 0x38));
+                obj_place_shadow(*(u8 **)(GP + 0x450), AF(GP, 0x30), AF(GP, 0x34), AF(GP, 0x38));
                 if (AW(GP, 0x2F0) == 0x18) {
                     u8 k = AB(GP, 0x490);
                     if ((u8)(k - 2) < 2 || (k == 4 || k == 1)) {
@@ -1423,7 +1423,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             gDebugPolyCount = 0;
             first = 0;
             if (AW(GP, 0xF4) == 2 && AW(GP, 0x48C) != 0) {
-                player_spawn_dust(gPlayer);
+                bossfight_draw_items(gPlayer);
             }
             for (i = 0; i < nvis; i++) {
                 u8 *p = (u8 *)((vis[i] * 0xD0) + LV_W(0xC));
@@ -1560,7 +1560,7 @@ else { particle_add(AW(o, 4), AW(o, 0x18), AW(md, 8), o + 0x70, 0x80, kind); }
             }
         }
         hud_draw_all(&g, arg5, pl);
-        sfx_draw_debug(gSfxPlayer);
+        sfx_free_finished(gSfxPlayer);
         frame_timer_mark(0x01FF0000);
         AB(pl, 0x2F4) &= 0xBF;
         AB(lv, 0x611) = 0;
@@ -1578,12 +1578,12 @@ void camera_follow_update();
 void camera_update();
 void camera_update_mtx();
 void camera_update_orbit();
-void cont_read();
+void cont_check_demo_exit();
 void dialog_close_if_done();
 void dialog_is_open();
 void enemy_ai_dispatch();
 void enemy_update_death();
-void font_update();
+void hud_banner_update();
 void frame_timer_mark();
 void input_update();
 void level_play_intro_sfx();
@@ -1598,13 +1598,13 @@ void player_regen_ammo();
 void player_update_idle_timer();
 void enemy_can_act();
 void player_set_move_speed();
-void player_status_update();
+void bossfight_update_reward();
 void player_tick();
-void player_update();
+void bossfight_update();
 void sfx_update_3d();
-void sfx_update_ambient();
-void sfx_update_doppler();
-void sfx_update_random();
+void sfx_scripts_update();
+void sfx_queue_update();
+void sfx_update_low_health_voice();
 void timer_update();
 void levobj_run();
 void triggers_update();
@@ -1675,7 +1675,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)gCurLevel + 0x168));
     }
     if (*(s32 *)((u8 *)gPlayer + 0x290) != 0 && ((u8 *)gPlayer)[0x32A] == 2) {
-        ((void (*)(void *))cont_read)(cont);
+        ((void (*)(void *))cont_check_demo_exit)(cont);
     } else {
         ((void (*)(void *))input_update)(cont);
     }
@@ -1722,7 +1722,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
             }
             break;
         case 2:
-            ((void (*)(void *, void *, void *))player_update)(pl, cont, gCamera);
+            ((void (*)(void *, void *, void *))bossfight_update)(pl, cont, gCamera);
             break;
         }
         ((u8 *)gPlayer)[0x2A4] = ((u8 *)gPlayer)[0x2A3] == 1;
@@ -1769,17 +1769,17 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         }
     }
     if (*(s32 *)((u8 *)gPlayer + 0xF4) == 2) {
-        ((void (*)(void))player_status_update)();
+        ((void (*)(void))bossfight_update_reward)();
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF00FF);
     ((void (*)(void *))obj_update_all)(lv);
     ((void (*)(s32))frame_timer_mark)(0x0200FFFF);
     ((void (*)(void))timer_update)();
-    ((void (*)(void *))font_update)(gHudBanner);
-    ((void (*)(void *, void *))sfx_update_ambient)(gSfxPlayer, &gu_b);
+    ((void (*)(void *))hud_banner_update)(gHudBanner);
+    ((void (*)(void *, void *))sfx_scripts_update)(gSfxPlayer, &gu_b);
     ((void (*)(void *, void *))sfx_update_3d)(gSfxPlayer, &gu_b);
-    ((void (*)(void *, void *))sfx_update_doppler)(gSfxPlayer, &gu_b);
-    ((void (*)(void *, void *))sfx_update_random)(gSfxPlayer, gPlayer);
+    ((void (*)(void *, void *))sfx_queue_update)(gSfxPlayer, &gu_b);
+    ((void (*)(void *, void *))sfx_update_low_health_voice)(gSfxPlayer, gPlayer);
     {
         u16 *t = &gLevelExitTimer;
         if (*t != 0 && gMenuMode != 5) {
@@ -1791,7 +1791,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
 void game_check_restart(void) {
     u8 *p = &gLevelExitKind;
     if (*p != 0 && gLevelExitTimer == 0 && screen_wipe_get_state() == 0) {
-        level_restart(p - 0x16);
+        player_return_to_spawn(p - 0x16);
         gCameraBlend = 1.0f;
     }
 }

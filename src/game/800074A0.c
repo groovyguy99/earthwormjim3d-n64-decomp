@@ -43,7 +43,7 @@ M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *);             
 M2C_UNK player_set_anim(M2C_UNK, void *);                                      /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                             /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);               /* extern */
-M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play_voice_line(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, s32, s32, s32, M2C_UNK *);    /* extern */
 M2C_UNK osInvalDCache(s32, s32);                                                /* extern */
 s32 strlen(void *, s8, s32);                                                    /* extern */
@@ -80,7 +80,7 @@ extern M2C_UNK gCameraMatrix;
 inline void hint_play_sfx(void) {
     if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
         gHintLastTime = M2C_FIELD(gCurLevel, u32 *, 0x250);
-        sfx_play_at(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+        sfx_play_voice_line(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
 }
 
@@ -206,7 +206,7 @@ s32 dialog_show_choice(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
     gDialog->bA = 1;
     if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)M2C_FIELD(gCurLevel, u32 *, 0x250))) {
         gHintLastTime = M2C_FIELD(gCurLevel, u32 *, 0x250);
-        sfx_play_at(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+        sfx_play_voice_line(&gSfxPlayer, 0xCE, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
     dialog_handle_input(&gControllerState);
     return 1;

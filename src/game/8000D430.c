@@ -1,13 +1,13 @@
 #include "common.h"
 
 #include "m2c_macros.h"
-f32 collision_add(f32, f32);                                            /* extern */
-f32 collision_test_sphere(f32, f32, M2C_UNK *, M2C_UNK *);              /* extern */
-M2C_UNK collision_ray_cast(f32 *, f32 *, f32, f32, f32, f32);           /* extern */
-s32 collision_move_sphere(f32 *, f32, s32, s32, s32, s32);
-M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
-f32 sin_deg_table(f32, s32, s32, void *, M2C_UNK *);                    /* extern */
-f32 cos_deg_table(f32);                                                 /* extern */
+f32 collision_get_liquid_y(f32, f32);                                            /* extern */
+f32 collision_get_floor(f32, f32, M2C_UNK *, M2C_UNK *);              /* extern */
+M2C_UNK collision_push_from_walls(f32 *, f32 *, f32, f32, f32, f32);           /* extern */
+s32 collision_sphere_hits(f32 *, f32, s32, s32, s32, s32);
+M2C_UNK sfx_play_if_idle(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, u8 *, s32); /* extern */
+f32 sin_table(f32, s32, s32, void *, M2C_UNK *);                    /* extern */
+f32 cos_table(f32);                                                 /* extern */
 s32 rand_byte(s32);                                                     /* extern */
 M2C_UNK mtxf_rotate_y(M2C_UNK *, f64);                                  /* extern */
 M2C_UNK mtxf_mul(M2C_UNK *, M2C_UNK *, M2C_UNK *, M2C_UNK *);           /* extern */
@@ -134,7 +134,7 @@ inline void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     b = *to;
     a.y = b.y = *(f32 *)(*(u8 **)((u8 *)gPlayer + 0x48C) + 0xDD0) + 8.0f;
     hit.x1C = 0;
-    ((void (*)(RayHit *, Vec3CC *, Vec3CC, f32))collision_ray_cast)(&hit, &b, a, 5.0f);
+    ((void (*)(RayHit *, Vec3CC *, Vec3CC, f32))collision_push_from_walls)(&hit, &b, a, 5.0f);
     to->x = b.x;
     to->z = b.z;
 }
@@ -177,14 +177,14 @@ void camera_update_orbit(u8 *o, u8 *pad, f32 x, f32 y, f32 z) {
     if (__builtin_fabs(D_800A6B38) > (f64)0.001f) {
         f64 sd;
         m = *(CuoM *)(o + 0x188);
-        sd = ((f32 (*)(f32))sin_deg_table)(D_800A6B38);
-        ((void (*)(void *, f64, f64))mtxf_rotate_y)(&m, sd, cos_deg_table(D_800A6B38));
+        sd = ((f32 (*)(f32))sin_table)(D_800A6B38);
+        ((void (*)(void *, f64, f64))mtxf_rotate_y)(&m, sd, cos_table(D_800A6B38));
         ((void (*)(void *, void *, void *))mtxf_mul)(o + 0x148, &m, o + 0x148);
     }
     if (__builtin_fabs(D_800A6B40) > (f64)0.001f) {
         f32 c;
-        s = ((f32 (*)(f32))sin_deg_table)(D_800A6B40);
-        c = cos_deg_table(D_800A6B40);
+        s = ((f32 (*)(f32))sin_table)(D_800A6B40);
+        c = cos_table(D_800A6B40);
         m = *(CuoM *)(o + 0x188);
         m.m[5] = c;
         m.m[10] = c;
@@ -332,7 +332,7 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
     prev.y = from->y;
     prev.z = from->z; asm("");
     i = 1;
-    while (!(u8)collision_move_sphere(&cur.x, 2.0f, 0, 0, 0, 3) && i <= n) {
+    while (!(u8)collision_sphere_hits(&cur.x, 2.0f, 0, 0, 0, 3) && i <= n) {
         prev = cur;
         i++; asm(""::"r"(from)); asm(""::"r"(i),"r"(i),"r"(i));
         if (i == n) {
@@ -406,7 +406,7 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
                     return 1;
                 }
             snd:
-                sfx_play_loop(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
+                sfx_play_if_idle(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
                 goto restore;
             }
         }
@@ -524,9 +524,9 @@ void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
         c[1] = r * ((len - 15.0f) / 15.0f);
     }
     adj = 0.0f;
-    h = collision_test_sphere(x + c[0], z + c[2], b1, b2);
+    h = collision_get_floor(x + c[0], z + c[2], b1, b2);
     if (h == -10000.0f) {
-        h = collision_add(x + c[0], z + c[2]);
+        h = collision_get_liquid_y(x + c[0], z + c[2]);
     }
     if (h != -10000.0f) {
         if (y + c[1] < h) {
@@ -575,8 +575,8 @@ void camera_build_view(s32 arg0, f32 *in, u8 *c) {
         v = -1.0471976f;
     }
     *(f32 *)(c + 0x4D4) = v;
-    co = cos_deg_table(*(f32 *)(c + 0x4D8));
-    si = ((f32 (*)(f32))sin_deg_table)(*(f32 *)(c + 0x4D8));
+    co = cos_table(*(f32 *)(c + 0x4D8));
+    si = ((f32 (*)(f32))sin_table)(*(f32 *)(c + 0x4D8));
     d[0] = co * *(f32 *)(c + 0x4A8) + si * *(f32 *)(c + 0x4B0);
     d[1] = *(f32 *)(c + 0x4AC);
     d[2] = -(si * *(f32 *)(c + 0x4A8)) + co * *(f32 *)(c + 0x4B0);
@@ -1174,7 +1174,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             }
         } else {
             if (gButtonsPressed & 3) {
-                ((void (*)())sfx_play_loop)(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
+                ((void (*)())sfx_play_if_idle)(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
             }
             o->f214 = 0;
         }

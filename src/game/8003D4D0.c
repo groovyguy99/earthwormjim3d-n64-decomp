@@ -13,7 +13,7 @@ u8 save_get(M2C_UNK, s32); /* extern */
 extern s16 gLanguage;
 extern s32 gTextTable[][6];
 M2C_UNK save_set(M2C_UNK, s32, u8);                                      /* extern */
-M2C_UNK sfx_play_at(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
+M2C_UNK sfx_play_voice_line(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gCameraMatrix;
 
@@ -51,7 +51,7 @@ void level_play_intro_sfx(s32 arg0) {
             break;
     }
     if (var_a1 > 0) {
-        sfx_play_at(&gSfxPlayer, var_a1, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+        sfx_play_voice_line(&gSfxPlayer, var_a1, 0x7F, 0x64, &gCameraMatrix, 0, 1);
     }
 }
 

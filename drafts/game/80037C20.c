@@ -1321,13 +1321,13 @@ M2C_UNK enemy_ai_dispatch(void *, s16, M2C_UNK *, void *); /* extern */
 s32 enemy_can_act(void *);                          /* extern */
 M2C_UNK enemy_update_death(void *);                      /* extern */
 M2C_UNK npc_talk_update(M2C_UNK *);                   /* extern */
-M2C_UNK player_status_update();                            /* extern */
-M2C_UNK player_update(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK bossfight_update_reward();                            /* extern */
+M2C_UNK bossfight_update(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK camera_follow_target(M2C_UNK *);                   /* extern */
 M2C_UNK camera_follow_update(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK level_play_intro_sfx(u16);                         /* extern */
-M2C_UNK font_update(M2C_UNK *);                   /* extern */
+M2C_UNK hud_banner_update(M2C_UNK *);                   /* extern */
 M2C_UNK player_update_idle_timer();                            /* extern */
 M2C_UNK player_regen_ammo(M2C_UNK *);                   /* extern */
 M2C_UNK player_set_move_speed(f32, M2C_UNK *);              /* extern */
@@ -1338,12 +1338,12 @@ M2C_UNK levobj_update_all(void *, M2C_UNK *);           /* extern */
 M2C_UNK triggers_update(void *);                      /* extern */
 M2C_UNK levobj_run(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK sfx_update_3d(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK sfx_update_ambient(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK sfx_update_doppler(M2C_UNK *, M2C_UNK *);        /* extern */
-M2C_UNK sfx_update_random(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK sfx_scripts_update(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK sfx_queue_update(M2C_UNK *, M2C_UNK *);        /* extern */
+M2C_UNK sfx_update_low_health_voice(M2C_UNK *, M2C_UNK *);        /* extern */
 M2C_UNK obj_update_all(void *);                      /* extern */
 M2C_UNK frame_timer_mark(s32);                         /* extern */
-M2C_UNK cont_read(M2C_UNK);                     /* extern */
+M2C_UNK cont_check_demo_exit(M2C_UNK);                     /* extern */
 M2C_UNK input_update(M2C_UNK);                     /* extern */
 M2C_UNK mtxf_mul(f32 *, M2C_UNK *, f32 *, M2C_UNK *); /* extern */
 extern M2C_UNK D_800C6810;
@@ -1422,7 +1422,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
             level_play_intro_sfx(M2C_FIELD(D_800AF154, u16 *, 0x168));
         }
         if ((M2C_FIELD(D_800AF148, s32 *, 0x290) != 0) && (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2)) {
-            cont_read(arg2);
+            cont_check_demo_exit(arg2);
         } else {
             input_update(arg2);
         }
@@ -1482,7 +1482,7 @@ void game_update(M2C_UNK *arg0, void *arg1, M2C_UNK arg2) {
                 }
                 break;
             case 2:
-                player_update(arg0, arg2, &D_800E9AC8);
+                bossfight_update(arg0, arg2, &D_800E9AC8);
                 break;
             }
             M2C_FIELD(D_800AF148, s8 *, 0x2A4) = (s8) (M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 1);
@@ -1552,17 +1552,17 @@ block_52:
             } while (var_s0 < (s32) M2C_FIELD(arg1, u16 *, 0x4B4));
         }
         if (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 2) {
-            player_status_update();
+            bossfight_update_reward();
         }
         frame_timer_mark(0x01FF00FF);
         obj_update_all(arg1);
         frame_timer_mark(0x0200FFFF);
         timer_update();
-        font_update(&gHudBanner);
-        sfx_update_ambient(&D_800D3720, &D_800E9BD0);
+        hud_banner_update(&gHudBanner);
+        sfx_scripts_update(&D_800D3720, &D_800E9BD0);
         sfx_update_3d(&D_800D3720, &D_800E9BD0);
-        sfx_update_doppler(&D_800D3720, &D_800E9BD0);
-        sfx_update_random(&D_800D3720, D_800AF148);
+        sfx_queue_update(&D_800D3720, &D_800E9BD0);
+        sfx_update_low_health_voice(&D_800D3720, D_800AF148);
         if ((D_800E03E0 != 0) && (gMenuMode != 5)) {
             D_800E03E0 -= 1;
         }
@@ -1570,14 +1570,14 @@ block_52:
 }
 
 s32 screen_wipe_get_state();                                /* extern */
-M2C_UNK level_restart(u8 *);                        /* extern */
+M2C_UNK player_return_to_spawn(u8 *);                        /* extern */
 extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern f32 gCameraBlend;
 
 void game_check_restart(void) {
     if ((D_800E03E2 != 0) && (D_800E03E0 == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
-        level_restart(&D_800E03E2 - 0x16);
+        player_return_to_spawn(&D_800E03E2 - 0x16);
         gCameraBlend = 1.0f;
     }
 }

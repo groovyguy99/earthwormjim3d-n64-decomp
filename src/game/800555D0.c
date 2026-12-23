@@ -71,13 +71,13 @@ M2C_UNK texanim_alloc(void *, s32);                          /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);               /* extern */
 s32 rle_read_byte(M2C_UNK *);                                /* extern */
 M2C_UNK rle_init(M2C_UNK *, s32, M2C_UNK, M2C_UNK);          /* extern */
-s32 sfx_set_flag(M2C_UNK *, void *, u16);                    /* extern */
+s32 sfx_obj_is_playing_id(M2C_UNK *, void *, u16);                    /* extern */
 M2C_UNK sfx_play(u8 *, u16, M2C_UNK, u8, void *, s32);       /* extern */
-M2C_UNK sfx_play_obj(u8 *, u16, void *, M2C_UNK);            /* extern */
-M2C_UNK sfx_set_master(M2C_UNK *, M2C_UNK);                  /* extern */
-M2C_UNK obj_collide_world(M2C_UNK *, f32, f32, f32, s32);    /* extern */
+M2C_UNK sfx_stop_obj_id(u8 *, u16, void *, M2C_UNK);            /* extern */
+M2C_UNK sfx_set_volume(M2C_UNK *, M2C_UNK);                  /* extern */
+M2C_UNK shadow_find_ground(M2C_UNK *, f32, f32, f32, s32);    /* extern */
 s32 rand_range(M2C_UNK);                                     /* extern */
-M2C_UNK vec3_normalize_sqrt(void *);                         /* extern */
+M2C_UNK mtxf_orthogonalize(void *);                         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, u16, u32, s16);              /* extern */
 f32 mtx_get_elem_f(void *, M2C_UNK);                         /* extern */
 M2C_UNK mtx_mul_vec3s(s16 *, s32, s32);                      /* extern */
@@ -2060,7 +2060,7 @@ void level_geo_init(void)
         new_var = 8.0f;
         memset(&c, 0, 0x58);
         c.m.m[0][0] = (c.m.m[1][1] = (c.m.m[2][2] = (c.m.m[3][3] = 1.0f)));
-        ((void (*)(LgiC *, f32, f32, f32, s32)) obj_collide_world)(&c, (*((f32 *) (o + 0xA0))) / 8.0f, ((*((f32 *) (o + 0xA4))) / 8.0f) - 1.5f, (*((f32 *) (o + 0xA8))) / new_var, 0);
+        ((void (*)(LgiC *, f32, f32, f32, s32)) shadow_find_ground)(&c, (*((f32 *) (o + 0xA0))) / 8.0f, ((*((f32 *) (o + 0xA4))) / 8.0f) - 1.5f, (*((f32 *) (o + 0xA8))) / new_var, 0);
         if (c.f10)
       {
         c.m.m[0][0] *= 0.8f;
@@ -2482,7 +2482,7 @@ void level_build_meshes(u8 *lv, s32 id) {
             obj_build_matrix(mtx, (LmfLvl *)&lbm_lvl[id], i);
             *(LbmM40 *)(*(u8 **)(lv + 0x10) + i * 0x40) = *(LbmM40 *)mtx;
             ((void (*)(void *, void *))guMtxL2F)(e + 0x70, *(void **)(e + 4) = *(u8 **)(lv + 0x10) + i * 0x40);
-            vec3_normalize_sqrt(e + 0x70);
+            mtxf_orthogonalize(e + 0x70);
             e[0xCC] = ((&lbm_lvl[id].objs[i]))->flags % 128;
             if (((&lbm_lvl[id].objs[i]))->flags & 4) {
                 *(void **)(e + 0x10) = texanim_build((&lbm_lvl[id].objs[i]), (s32)(lbm_lvl[id].ta + ntex * 0x1C));
@@ -3484,7 +3484,7 @@ void audio_boot(void)
   c.a40 = 0;
   ((void (*)(void *, s32, void *, void *)) MusInitialize)(&c, m, x, y);
   music_reset();
-  ((void (*)(void *, f32)) sfx_set_master)(&gSfxPlayer, 1.0f);
+  ((void (*)(void *, f32)) sfx_set_volume)(&gSfxPlayer, 1.0f);
   D_800D3BE5 = 1;
   D_800D3BE6 = 0;
   gMusicEnabled = 1;
@@ -3828,9 +3828,9 @@ void music_update_ambient(void) {
         return;
     }
     if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[D_800D3C20 * 8] == 0) {
-        sfx_play_obj((u8 *)&gSfxPlayer, gAmbientSfxId, gPlayer, 1);
+        sfx_stop_obj_id((u8 *)&gSfxPlayer, gAmbientSfxId, gPlayer, 1);
     }
-    if (sfx_set_flag(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {
+    if (sfx_obj_is_playing_id(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {
         return;
     }
     if (D_800D3C2A != 0) {
