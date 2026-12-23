@@ -3,6 +3,7 @@
 
 #include "vec3f.h"
 
+#include "enemy_params.h"
 #include "character.h"
 #include "levobj.h"
 
@@ -39,7 +40,7 @@ typedef struct Enemy {
     /* 0x0B2 */ u16 unkB2;
     /* 0x0B4 */ u16 unkB4;
     /* 0x0B6 */ u16 unkB6;
-    /* 0x0B8 */ u8 *params;  /* per-type settings from the level */
+    /* 0x0B8 */ EnemyParams *params;  /* per-type settings from the level */
     /* 0x0BC */ u16 index;
     u8 padBE[0x2];
 } Enemy;  /* size 0xC0 */

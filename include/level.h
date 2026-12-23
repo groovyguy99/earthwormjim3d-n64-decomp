@@ -7,6 +7,11 @@
 #include "objpool.h"
 
 typedef struct {
+    /* 0x00 */ u8 delay;  /* frames left */
+    /* 0x04 */ Enemy *enemy;
+} RespawnEntry;  /* size 0x8 */
+
+typedef struct {
     /* 0x00 */ LevelGridLink *objs;
     /* 0x04 */ EnemyGridLink *enemies;
     u8 pad8[0xC];
@@ -117,8 +122,8 @@ typedef struct {
     /* 0x264 */ s32 marblesTotal;
     /* 0x268 */ s32 itemsCollected;  /* pickup kind 0x21 */
     /* 0x26C */ s32 itemsTotal;
-    /* 0x270 */ u16 count270;
-    u8 pad272[0x7A];
+    /* 0x270 */ u16 respawnCount;
+    /* 0x274 */ RespawnEntry respawns[15];  /* defeated enemies waiting to come back */
     /* 0x2EC */ Vec3f startPos;
     /* 0x2F8 */ Vec3f startDir;
     /* 0x304 */ u8 fogR;

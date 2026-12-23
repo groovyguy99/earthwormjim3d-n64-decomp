@@ -183,7 +183,7 @@ void bossfight_update_reward(void) {
         }
         s0 = (LevelObj *)(*(u8 **)(e + 0x24));
         gPlayer->bossFight->timer++;
-        m = *(u8 **)(gPlayer->bossFight->player->params + 0x2C);
+        m = (u8 *)gPlayer->bossFight->player->params->bossPlayer.startObj;
         p = *(Vec3f *)(m + 0xA0);
         PSU_DIV8(p.x);
         PSU_DIV8(p.y);
@@ -432,7 +432,7 @@ s32 bossfight_move_racer(BossRacer *o, u8 *in) {
     }
     d = collision_get_floor(o->pos.x, o->pos.z, nrm, NULL);
     if (d <= -500.0f) {
-        o->pos = PV(*(u8 **)(gPlayer->bossFight->player->params + 0x2C) + 0xA0);
+        o->pos = PV((u8 *)gPlayer->bossFight->player->params->bossPlayer.startObj + 0xA0);
         PMA_DIV8(o->pos.x);
         PMA_DIV8(o->pos.y);
         PMA_DIV8(o->pos.z);
@@ -603,7 +603,7 @@ void bossfight_steer_to_target(BossRacer *p, u8 *out) {
     PmsF *q = (PmsF *)&p->target;
 
     *(PmsV *)&p->target =
-        *(PmsV *)((u8 *)*(void **)(gPlayer->bossFight->player->params + 0x2C) + 0xA0);
+        *(PmsV *)((u8 *)gPlayer->bossFight->player->params->bossPlayer.startObj + 0xA0);
     PMS_DIV8(q[0]);
     PMS_DIV8(q[1]);
     PMS_DIV8(q[2]);
@@ -663,7 +663,7 @@ void bossfight_ai_steer(BossRacer *a, f32 *out)
   sel = -1;
   if (act & 0xFF)
   {
-    u8 *t = *((u8 **) (gPlayer->bossFight->player->params + 0x2C));
+    u8 *t = (u8 *)gPlayer->bossFight->player->params->bossPlayer.startObj;
     a->target = *((Vec3f *) (t + 0xA0));
     if (a->target.x != 0.0f)
     {
@@ -783,7 +783,7 @@ void bossfight_ai_steer(BossRacer *a, f32 *out)
       }
       if (a->spinTimer == 0x28)
       {
-        trigger_fire(&gCurLevel->triggers, *((s16 *) (gPlayer->bossFight->player->params + 0x28)), 1, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, gPlayer->bossFight->player->params->bossPlayer.winSwitch, 1, gCurLevel);
         ((void (*)(f32, s32)) music_fade_out)(0.0f, 0x14);
         if (gCurLevel->id != 0x14)
         {
@@ -1031,7 +1031,7 @@ void bossfight_collect_item(s32 idx, s32 k) {
     switch (st) {
         case 0:
             if (idx == 0) {
-                player_add_health(gPlayer, *(s16 *)(gPlayer->bossFight->player->params + 0x24));
+                player_add_health(gPlayer, gPlayer->bossFight->player->params->bossPlayer.healthGain);
                 PMS_SFX(&gSfxPlayer, 0xCC, 100, 100, 0, 3);
                 obj_spawn(0x7450071, 3, &s->pos.x, 3.0f, 0, 0);
             }
@@ -1493,7 +1493,7 @@ void bossfight_update(Player *pl, u8 *in) {
             it->vel.y -= 0.1f;
             g = collision_get_floor(it->pos.x, it->pos.z, &n.x, NULL);
             if (g <= -500.0f) {
-                u8 *sp = *(u8 **)(gPlayer->bossFight->player->params + 0x2C);
+                u8 *sp = (u8 *)gPlayer->bossFight->player->params->bossPlayer.startObj;
                 it->pos = *(Vec3f *)(sp + 0xA0);
                 PSU_DIV8(it->pos.x);
                 PSU_DIV8(it->pos.y);
@@ -1760,7 +1760,7 @@ void boss_defeat(void) {
         }
         gPlayer->bossFight->state = 1;
         trigger_fire(&gCurLevel->triggers,
-                     *(s16 *)((u8 *)gPlayer->bossFight->player->params + 0x26),
+                     gPlayer->bossFight->player->params->bossPlayer.startSwitch,
                      1, gCurLevel);
         *(s8 *)&gPlayer->characterSwapped = 0;
     }
@@ -1783,7 +1783,7 @@ u8 bossfight_hit_racer(s32 who) {
     if (who == 0) {
         gPlayer->anim = 0x25;
         gPlayer->animFrame = 0;
-        player_add_health(gPlayer, -*(u16 *)(gPlayer->bossFight->player->params + 0x22));
+        player_add_health(gPlayer, -gPlayer->bossFight->player->params->bossPlayer.hitDamage);
         switch ((u8)(((u8 (*)(void))rand_byte)() % 6)) {
             case 0:
                 sfx_play_voice_line(&gSfxPlayer, 0x87, 0x7F, 100, &gCameraMatrix, 0, 1);

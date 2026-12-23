@@ -431,10 +431,10 @@ void ai_set_state(Enemy *arg0, s16 arg1) {
     *(s16 *)&arg0->state = arg1;
 }
 
-void ai_spawn_drop(void *arg0) {
+void ai_spawn_drop(EnemyParams *arg0) {
     s16 temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, s16 *, 8);
+    temp_a1 = arg0->common.defeatSwitch;
     if (temp_a1 >= 0) {
         trigger_fire(&gCurLevel->triggers, temp_a1, 1, gCurLevel);
     }
@@ -454,7 +454,7 @@ void ai_spawn_projectile(Character *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy
 }
 
 void ai_damage_player(Enemy *arg0) {
-    if (player_add_health(gPlayer, (s16)(*(u16 *)(arg0->params + 6) * -1)) & 0xFF) {
+    if (player_add_health(gPlayer, (s16)(arg0->params->common.damage * -1)) & 0xFF) {
         ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(gPlayer, 0.0f, 4.5f, 0.0f);
     }
 }

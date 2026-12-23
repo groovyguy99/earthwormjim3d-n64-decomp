@@ -870,9 +870,9 @@ v2.z = OPOS(o).z;
                     kill = 1;
                 }
                 v2 = *(Vec3f *)&e->chr->mtx[3][0];
-                s518.x = *(f32 *)(e->params + 0x18);
-                s518.y = *(f32 *)(e->params + 0x1C);
-                s518.z = *(f32 *)(e->params + 0x20);
+                s518.x = e->params->ai11.lastMove.x;
+                s518.y = e->params->ai11.lastMove.y;
+                s518.z = e->params->ai11.lastMove.z;
                 OPOS(o).x += s518.x;
                 OPOS(o).y += s518.y;
                 OPOS(o).z += s518.z;
