@@ -1,4 +1,5 @@
 #include "common.h"
+#include "level.h"
 #include "mover.h"
 #include "levobj.h"
 
@@ -435,13 +436,7 @@ void level_calc_edges(LceV *v, u32 *tris, u16 nv, u16 ntri) {
     }
 }
 
-typedef struct {
-    u8 p0[8];
-    u16 count;
-    u8 pA[2];
-    LevelObj *objs;
-} LvKList;
-extern LvKList *gCurLevel;
+extern LevelState *gCurLevel;
 static __inline__ int lvobj_has_info(LevelObj *arg0) {
     return arg0->props != 0;
 }
@@ -449,7 +444,7 @@ static __inline__ int lvobj_has_info(LevelObj *arg0) {
 LevelObj *level_find_nth_type4_obj(u16 n) {
     s32 k = 0;
     s32 i;
-    for (i = 0; i < ((LvKList *)gCurLevel)->count; i++) {
+    for (i = 0; i < gCurLevel->objCount; i++) {
         LevelObj *o = &gCurLevel->objs[i];
         if ((lvobj_has_info(o) && (o->props->type == 4)) && (o->props->doorFlags & 1)) {
             if (((u16)(k++)) == n) {

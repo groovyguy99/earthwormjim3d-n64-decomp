@@ -525,7 +525,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   u32 r;
   AsdlAnim *a;
   AsdlAnim *b;
-  buf = *((u8 **) (((u8 *) gPlayer) + 0x568));
+  buf = gPlayer->animBuffer;
   r = ((u32) buf) & 0xF;
   if (r != 0)
   {

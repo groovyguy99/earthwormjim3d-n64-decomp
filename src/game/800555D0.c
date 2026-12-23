@@ -1076,7 +1076,7 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) ((u8 *)lv + 0x5E0);
+        _g->words.w1 = (u32) (lv->lookAt);
       }
       ;
       {
@@ -1135,22 +1135,22 @@ asm("":"=r"(g):"0"(g)); goto last; }
     color_rgb_to_hsv(s.c[0], s.c[1], s.c[2], &s.h[0], &s.h[1], &s.h[2]);
     n = ((s32 (*)(PdS, void *, u8 *)) lights_update)(s, gPlayer, lv);
     gPlayerLightCount = n;
-    gamma_correct_rgb8_alt((u8 *)lv + 0x548);
-    gamma_correct_rgb8_alt((u8 *)lv + 0x54C);
+    gamma_correct_rgb8_alt(lv->lights);
+    gamma_correct_rgb8_alt(lv->lights[0].colorCopy);
     {
       Gfx *_g = g++;
       _g->words.w0 = ((((n * 2) + 0x84) & 0xFF) << 16) | 0x3000010;
-      _g->words.w1 = (u32) ((u8 *)lv + 0x548);
+      _g->words.w1 = (u32) (lv->lights);
     }
     ;
     for (i = 1; i < n; i++)
     {
-      gamma_correct_rgb8_alt(((u8 *)lv + 0x548) + (i * 16));
-      gamma_correct_rgb8_alt((((u8 *)lv + 0x548) + (i * 16)) + 4);
+      gamma_correct_rgb8_alt(&lv->lights[i]);
+      gamma_correct_rgb8_alt(lv->lights[i].colorCopy);
       {
         Gfx *_g = g++;
         _g->words.w0 = ((((i * 2) + 0x84) & 0xFF) << 16) | 0x3000010;
-        _g->words.w1 = (u32) (((u8 *)lv + 0x548) + (i * 16));
+        _g->words.w1 = (u32) (&lv->lights[i]);
       }
       ;
     }
@@ -1541,30 +1541,30 @@ s32 lights_update(RuArg arg, Player *pl, LevelState *lv) {
         switch ((u32)gFlashLightState) {
         case 2:
             if (t != 1) {
-                ((u8 *)lv)[0x560] = out.x;
-                ((u8 *)lv)[0x561] = out.y;
-                ((u8 *)lv)[0x562] = out.z;
+                lv->lights[1].dir[0] = out.x;
+                lv->lights[1].dir[1] = out.y;
+                lv->lights[1].dir[2] = out.z;
                 n = 2;
-                ((u8 *)lv)[0x558] = 0;
-                ((u8 *)lv)[0x559] = 0;
-                ((u8 *)lv)[0x55A] = 0xFF;
-                ((u8 *)lv)[0x55C] = 0;
-                ((u8 *)lv)[0x55D] = 0;
-                ((u8 *)lv)[0x55E] = 0xFF;
+                lv->lights[1].color[0] = 0;
+                lv->lights[1].color[1] = 0;
+                lv->lights[1].color[2] = 0xFF;
+                lv->lights[1].colorCopy[0] = 0;
+                lv->lights[1].colorCopy[1] = 0;
+                lv->lights[1].colorCopy[2] = 0xFF;
             }
             break;
         case 0:
             if (t != 1) {
-                ((u8 *)lv)[0x560] = out.x;
-                ((u8 *)lv)[0x561] = out.y;
-                ((u8 *)lv)[0x562] = out.z;
+                lv->lights[1].dir[0] = out.x;
+                lv->lights[1].dir[1] = out.y;
+                lv->lights[1].dir[2] = out.z;
                 n = 2;
-                ((u8 *)lv)[0x558] = 0xFF;
-                ((u8 *)lv)[0x559] = 0xFF;
-                ((u8 *)lv)[0x55A] = 0;
-                ((u8 *)lv)[0x55C] = 0xFF;
-                ((u8 *)lv)[0x55D] = 0xFF;
-                ((u8 *)lv)[0x55E] = 0;
+                lv->lights[1].color[0] = 0xFF;
+                lv->lights[1].color[1] = 0xFF;
+                lv->lights[1].color[2] = 0;
+                lv->lights[1].colorCopy[0] = 0xFF;
+                lv->lights[1].colorCopy[1] = 0xFF;
+                lv->lights[1].colorCopy[2] = 0;
             }
             break;
         case 1:
@@ -1572,16 +1572,16 @@ s32 lights_update(RuArg arg, Player *pl, LevelState *lv) {
             c[5] = 0.75f;
             c[3] = (u32)rand_range(0x3C) + 20.0f;
             color_from_hsv(c);
-            ((u8 *)lv)[0x560] = out.x;
-            ((u8 *)lv)[0x561] = out.y;
-            ((u8 *)lv)[0x562] = out.z;
-            ((u8 *)lv)[0x558] = c[0] * 255.0f;
-            ((u8 *)lv)[0x559] = c[1] * 255.0f;
-            ((u8 *)lv)[0x55A] = c[2] * 255.0f;
+            lv->lights[1].dir[0] = out.x;
+            lv->lights[1].dir[1] = out.y;
+            lv->lights[1].dir[2] = out.z;
+            lv->lights[1].color[0] = c[0] * 255.0f;
+            lv->lights[1].color[1] = c[1] * 255.0f;
+            lv->lights[1].color[2] = c[2] * 255.0f;
             n++;
-            ((u8 *)lv)[0x55C] = ((u8 *)lv)[0x558];
-            ((u8 *)lv)[0x55D] = ((u8 *)lv)[0x559];
-            ((u8 *)lv)[0x55E] = ((u8 *)lv)[0x55A];
+            lv->lights[1].colorCopy[0] = lv->lights[1].color[0];
+            lv->lights[1].colorCopy[1] = lv->lights[1].color[1];
+            lv->lights[1].colorCopy[2] = lv->lights[1].color[2];
             break;
         }
     }

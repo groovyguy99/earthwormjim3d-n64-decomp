@@ -27,7 +27,7 @@ typedef struct {
     /* 0x0FC */ s32 health;
     /* 0x100 */ s32 lives;
     /* 0x104 */ PlayerWeapon weapons[13];
-    u8 pad23C[0x40];
+    /* 0x23C */ f32 weaponMtx[4][4];  /* moves weapon muzzle offsets into the world */
     /* 0x27C */ s32 curWeapon;
     /* 0x280 */ s32 prevWeapon;
     /* 0x284 */ s16 unk284;
@@ -53,7 +53,7 @@ typedef struct {
     /* 0x2CC */ f32 animSpeed;
     /* 0x2D0 */ u8 animLoop;
     /* 0x2D4 */ Vec3f vel;
-    u8 pad2E0[0xC];
+    /* 0x2E0 */ Vec3f prevVel;
     /* 0x2EC */ f32 unk2EC;
     /* 0x2F0 */ s32 state;
     /* 0x2F4 */ u8 flags;  /* 1 and 2 hanging, 8 and 0x10 firing, 0x20 fire end */
@@ -66,7 +66,7 @@ typedef struct {
     /* 0x31C */ u16 fireFrame;
     /* 0x31E */ u16 fireAnim;
     /* 0x320 */ s32 slopeState;
-    u8 pad324[0x4];
+    /* 0x324 */ f32 slopeCenter;  /* x or z of the slope object, by slopeState */
     /* 0x328 */ u8 airborne;
     /* 0x329 */ u8 unk329;
     /* 0x32A */ u8 demoState;  /* 2 replay, 4 replay ended, 8 leaving */
@@ -76,6 +76,7 @@ typedef struct {
     u8 pad334[0x4];
     /* 0x338 */ f32 fallStartY;
     /* 0x33C */ u8 glideUsed;
+    /* 0x33D */ u8 attackQueued;  /* attack pressed again too late in the swing */
     /* 0x340 */ Vec3f respawnDir;
     /* 0x34C */ u8 respawnFade;
     /* 0x350 */ s32 respawnFrame;
@@ -87,7 +88,8 @@ typedef struct {
     /* 0x43C */ u16 attachedObj;  /* level object stood on or hung from, plus 1; 0 for none */
     /* 0x43E */ u16 groundObj;
     /* 0x440 */ u16 groundObj2;
-    u8 pad442[0x12];
+    /* 0x444 */ Vec3f supportOffset;
+    /* 0x450 */ void *shadowObj;
     /* 0x454 */ u8 onGround;
     /* 0x455 */ u8 unk455;
     /* 0x458 */ f32 shadowScale;
@@ -109,15 +111,16 @@ typedef struct {
     /* 0x4D8 */ f32 aimYaw;
     /* 0x4DC */ u8 burstState;
     /* 0x4E0 */ f32 bossDrawMtx[4][4];
-    u8 pad520[0x40];
+    /* 0x520 */ s32 attachmentMtx[4][4];  /* fixed point */
     /* 0x560 */ u32 animDataOffset;
     /* 0x564 */ u32 animSegment;
-    u8 pad568[0x4];
+    /* 0x568 */ void *animBuffer;
     /* 0x56C */ u16 bossAnim;
     /* 0x56E */ u16 bossAnimFrame;
     /* 0x570 */ f32 bossMtx[4][4];
     /* 0x5B0 */ u8 altCharacter;
-    u8 pad5B1[0x1B];
+    /* 0x5B4 */ Vec3f swingPos;  /* piece that swings from the body */
+    /* 0x5C0 */ Vec3f swingVel;
     /* 0x5CC */ u8 isBossFight;
     /* 0x5CD */ u8 characterSwapped;
     /* 0x5CE */ u8 altUnlocked;

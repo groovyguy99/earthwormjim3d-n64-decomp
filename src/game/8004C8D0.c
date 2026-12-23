@@ -61,8 +61,8 @@ s32 collision_sphere_hits(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32);      
 s32 player_physics_update(f32 *, M2C_UNK32 *);                                                    /* extern */
 s32 save_get(M2C_UNK, u16);                                                                /* extern */
 M2C_UNK save_set(M2C_UNK, u16, s32);                                                        /* extern */
-M2C_UNK trigger_check_camera(void **, f32 *);                                                  /* extern */
-M2C_UNK trigger_check_zone(void **, f32 *);                                                    /* extern */
+M2C_UNK player_draw_main_attachment(void **, f32 *);                                                  /* extern */
+M2C_UNK player_draw_boss_attachment(void **, f32 *);                                                    /* extern */
 M2C_UNK player_fire_weapon(f32 *, f32 *, void *);                                                   /* extern */
 M2C_UNK obj_spawn_debris(s32, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32);                  /* extern */
 s16 player_find_target(f32 *, void *);                                                           /* extern */
@@ -1312,12 +1312,12 @@ void player_whip_update(Player *p)
 
   }
   skip:
-  if ((p->animFrame == 7) && ((*(((u8 *) p) + 0x33D)) != 0))
+  if ((p->animFrame == 7) && (p->attackQueued != 0))
   {
     ((void (*)(s32, f32 *)) player_set_anim)(0x1B, p);
     p->state = 0x12;
     *(s8 *)&p->animLoop = 0;
-    *(((u8 *) p) + 0x33D) = 0;
+    p->attackQueued = 0;
     p->animSpeed = 1.0f;
   }
 
@@ -1674,7 +1674,7 @@ s32 player_land(Player *p) {
             p->animLoop = 0;
             p->animSpeed = 1.0f;
         } else {
-            ((PsuB *)(((u8 *)p) + 0x33D))->v = 1;
+            p->attackQueued = 1;
         }
         D87C1 = 1;
         return 0;
@@ -1686,7 +1686,7 @@ s32 player_land(Player *p) {
     if (gButtonsHeld & 0x4000) {
         ((void (*)(u8 *))player_start_b_stand)(p);
     }
-    if (D87C1 && (*(f32 *)(((u8 *)p) + 0x2E4)) < -1.0f) {
+    if (D87C1 && p->prevVel.y < -1.0f) {
         l = player_get_ground_obj(p);
         if (l != NULL && (l = *(u8 **)(l + 0xC)) != NULL) {
             switch (l[0x1A]) {
@@ -3071,7 +3071,7 @@ s32 player_tick(Player *p) {
         v[0] = *(s16 *)(w + 0x12);
         v[1] = *(s16 *)(w + 0x14);
         v[2] = *(s16 *)(w + 0x16);
-        mtxf_mul_vec3_affine(v, v, (u8 *)p + 0x23C);
+        mtxf_mul_vec3_affine(v, v, p->weaponMtx);
         PT_DIV8(v[0]);
         PT_DIV8(v[1]);
         PT_DIV8(v[2]);
@@ -3399,14 +3399,14 @@ s32 player_draw(void **gp, Player *o, s32 wait) {
     PD_PLACE(o->anim, o->drawMtx);
     player_gfx_setup(gp, (f32 *)o->drawMtx, o->anim);
     if (cutscene_allows_input() & 0xFF) {
-        trigger_check_camera(gp, (f32 *)&m);
+        player_draw_main_attachment(gp, (f32 *)&m);
     }
     player_spawn_damage_sparks((f32 *)&m);
     if (gPlayer->isBossFight != 0) {
         m = *(PdU *)&gPlayer->bossMtx[0][0];
         PD_PLACE(gPlayer->bossAnim, gPlayer->bossDrawMtx);
         anim_stream_advance(gp);
-        trigger_check_zone(gp, (f32 *)&m);
+        player_draw_boss_attachment(gp, (f32 *)&m);
     }
     gPlayer->shadowScale = pd_tbl[o->anim].tab[o->animFrame * 2];
     gPlayer->unk45C = pd_tbl[o->anim].tab[o->animFrame * 2 + 1];
@@ -3545,11 +3545,11 @@ void player_build_matrix(void *out, Player *pl, u8 flag)
   r.m[14] = ((((p[0][2] + p[1][2]) * 0.5f) + (r.m[2] * o[0])) + (r.m[10] * o[2])) + (r.m[6] * o[1]);
   if (flag)
   {
-    *((PbmM *) ((u8 *)pl + 0x23C)) = r;
+    *((PbmM *) pl->weaponMtx) = r;
   }
   else
   {
-    *((PbmM *) ((u8 *)pl + 0x23C)) = r;
+    *((PbmM *) pl->weaponMtx) = r;
   }
   if (out != 0)
   {

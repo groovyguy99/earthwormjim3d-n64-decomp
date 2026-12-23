@@ -1045,7 +1045,7 @@ void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState 
                 pl->mtx[3][1] += 0.5f;
                 player_set_anim(6, pl);
             } else {
-                pl->vel.y = -(*(f32 *)((u8 *)pl + 0x2E4)) * ((f32)(*(u16 *)(o->script + 2)) / 100.0f);
+                pl->vel.y = -(pl->prevVel.y) * ((f32)(*(u16 *)(o->script + 2)) / 100.0f);
                 pl->mtx[3][1] += 0.5f;
                 player_set_anim(6, pl);
             }

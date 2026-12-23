@@ -4093,7 +4093,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
         nrm[1] = 1.0f;
         return 1;
     }
-    (*(Vec3f *)((u8 *)pl + 0x2E0)) = pl->vel;
+    pl->prevVel = pl->vel;
     if (pl->attachedObj != 0) {
         LevelObj *t = (LevelObj *)((u8 *)&gCurLevel->objs[pl->attachedObj - 1]);
         LevelMover *s = t->mover;
@@ -4149,14 +4149,14 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
         case 0:
             break;
         case 1:
-            p.z -= (p.z - (*(f32 *)((u8 *)pl + 0x324))) * 0.1f;
+            p.z -= (p.z - pl->slopeCenter) * 0.1f;
             break;
         case 2:
-            p.x -= (p.x - (*(f32 *)((u8 *)pl + 0x324))) * 0.1f;
+            p.x -= (p.x - pl->slopeCenter) * 0.1f;
             break;
     }
-    ox = p.x += (*(f32 *)((u8 *)pl + 0x444));
-    oz = p.z += (*(f32 *)((u8 *)pl + 0x44C));
+    ox = p.x += pl->supportOffset.x;
+    oz = p.z += pl->supportOffset.z;
     dy = 4.0f;
     vel = pl->vel;
     if (pl->state == 9) {
@@ -4195,7 +4195,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
     pl->attachedObj = 0;
     pl->groundObj2 = 0;
     pl->groundObj = 0;
-    (*(f32 *)((u8 *)pl + 0x444)) = (*(f32 *)((u8 *)pl + 0x44C)) = 0.0f;
+    pl->supportOffset.x = pl->supportOffset.z = 0.0f;
     p.y -= dy;
     pl->prevPos.y -= dy;
     cl.c = cl.e = 0;
@@ -4254,8 +4254,8 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
             if (o != NULL) {
                 if (cl.n == 1) {
                     if (__builtin_fabs(ox - p.x) + __builtin_fabs(oz - p.z) < 0.2f) {
-                        OPF(0x444) = ox - p.x;
-                        OPF(0x44C) = oz - p.z;
+                        ((Player *)pl)->supportOffset.x = ox - p.x;
+                        ((Player *)pl)->supportOffset.z = oz - p.z;
                     }
                 }
                 if (*(s32 *)&o->drawData != 0) {
@@ -4328,12 +4328,12 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                     case 0:
                                         break;
                                     case 1:
-                                        OPF(0x324) = o->mtx[3][2];
-                                        OPD8(OPF(0x324));
+                                        ((Player *)pl)->slopeCenter = o->mtx[3][2];
+                                        OPD8(((Player *)pl)->slopeCenter);
                                         break;
                                     case 2:
-                                        OPF(0x324) = o->mtx[3][0];
-                                        OPD8(OPF(0x324));
+                                        ((Player *)pl)->slopeCenter = o->mtx[3][0];
+                                        OPD8(((Player *)pl)->slopeCenter);
                                         break;
                                 }
                                 break;
@@ -4347,12 +4347,12 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                 }
                                 switch ((*(u32 *)((u8 *)((void **)pl) + 0x320))) {
                                                                         case 1:
-                                        OPF(0x324) = o->mtx[3][2];
-                                        OPD8(OPF(0x324));
+                                        ((Player *)pl)->slopeCenter = o->mtx[3][2];
+                                        OPD8(((Player *)pl)->slopeCenter);
                                         break;
                                     case 2:
-                                        OPF(0x324) = o->mtx[3][0];
-                                        OPD8(OPF(0x324));
+                                        ((Player *)pl)->slopeCenter = o->mtx[3][0];
+                                        OPD8(((Player *)pl)->slopeCenter);
                                         break;
                                 }
                                 break;
@@ -4381,13 +4381,13 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                 (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
                                 if (az < ax) {
                                     if (ax > 0.2f) {
-                                        OPF(0x324) = o->mtx[3][2];
-                                        OPD8(OPF(0x324));
+                                        ((Player *)pl)->slopeCenter = o->mtx[3][2];
+                                        OPD8(((Player *)pl)->slopeCenter);
                                         OPF(0x438) -= (OPF(0x38) - o->mtx[3][2] / 8.0f) * 0.02f;
                                     }
                                 } else if (az > 0.2f) {
-                                    OPF(0x324) = o->mtx[3][0];
-                                    OPD8(OPF(0x324));
+                                    ((Player *)pl)->slopeCenter = o->mtx[3][0];
+                                    OPD8(((Player *)pl)->slopeCenter);
                                     OPF(0x430) -= (OPF(0x30) - o->mtx[3][0] / 8.0f) * 0.02f;
                                 }
                                 break;

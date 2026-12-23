@@ -70,6 +70,16 @@ typedef struct {
     /* 0xC0 */ u16 queuedActionCount;
     /* 0xC4 */ u16 *actionQueue;  /* switch ids whose action is waiting */
 } LevelTriggers;  /* size 0xC8 */
+/* same layout as the SDK Light */
+typedef struct {
+    u8 color[3];
+    u8 pad3;
+    u8 colorCopy[3];
+    u8 pad7;
+    s8 dir[3];
+    u8 padB[0x5];
+} LevelLight;  /* size 0x10 */
+
 typedef struct {
     u8 pad0[0x8];
     /* 0x008 */ u16 objCount;
@@ -88,7 +98,8 @@ typedef struct {
     /* 0x108 */ Enemy *enemies;
     /* 0x10C */ s32 activeEnemies[20];  /* indexes into enemies */
     /* 0x15C */ s32 activeEnemyCount;
-    u8 pad160[0x8];
+    u8 pad160[0x4];
+    /* 0x164 */ void *animSets;  /* first loaded animation set */
     /* 0x168 */ u16 id;
     /* 0x16C */ u32 drawListCount;
     /* 0x170 */ LevelObj **drawList;
@@ -117,17 +128,20 @@ typedef struct {
     /* 0x310 */ s32 slotSwitchId;  /* switch id of slot 1; slots follow */
     u8 pad314[0x10];
     /* 0x324 */ u16 drawnScripted[200];  /* scripted objects drawn this frame */
-    u8 pad4B4[0x8];
+    /* 0x4B4 */ u16 drawnScriptedCount;
+    u8 pad4B6[0x6];
     /* 0x4BC */ u8 lightCount;
     u8 pad4BD[0x3];
     /* 0x4C0 */ u8 ambientR;
     /* 0x4C1 */ u8 ambientG;
     /* 0x4C2 */ u8 ambientB;
-    u8 pad4C3[0x105];
+    u8 pad4C3[0x85];
+    /* 0x548 */ LevelLight lights[8];
     /* 0x5C8 */ u8 pointLightCount;
     u8 pad5C9[0x13];
     /* 0x5DC */ PointLight *pointLights;
-    u8 pad5E0[0x30];
+    /* 0x5E0 */ LevelLight lookAt[2];
+    u8 pad600[0x10];
     /* 0x610 */ u8 flashLightOn;
     /* 0x611 */ u8 flashLightOn2;
     u8 pad612[0xA];

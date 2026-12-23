@@ -83,7 +83,7 @@ inline void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
     *gp = g;
 }
 
-extern u8 D_800DFB18;
+extern u8 gPlayerAttachmentMtx;
 typedef struct {
     u8 p0[0x18];
     u32 dl;
@@ -95,20 +95,20 @@ typedef struct {
 extern TccState tcc_states[] __asm__("gPlayerStateAnims");
 extern u8 *tcc_pl __asm__("gPlayer");
 extern u8 tcc_anims[] __asm__("gAnimInfo");
-void trigger_eval_volume();
+void player_draw_attachment();
 s32 cutscene_allows_camera(void);
-void trigger_check_camera(void *a0, void *a1) {
+void player_draw_main_attachment(void *a0, void *a1) {
     Player *pl = (Player *)tcc_pl;
     u16 id = pl->anim;
     TccAnim *a = (TccAnim *)(tcc_anims + tcc_states[id].anim * 28);
 
     if (pl->characterSwapped != 0) {
-        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, id, pl->animFrame, pl->altCharacter == 0, 0);
+        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, id, pl->animFrame, pl->altCharacter == 0, 0);
     } else if (cutscene_allows_camera() && tcc_pl[0x5CC] == 0) {
-        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
+        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
                             tcc_pl[0x5B0]);
     } else {
-        trigger_eval_volume(a0, a1, &D_800DFB18, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
+        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
                             0);
     }
 }
@@ -129,8 +129,8 @@ extern TczAnim gAnimInfo[];
 extern TczState gPlayerStateAnims[];
 extern u8 gPlayerAnim17Len;
 extern u8 gPlayerAnim38Len;
-void trigger_eval_volume();
-void trigger_check_zone(void *a0, void *a1) {
+void player_draw_attachment();
+void player_draw_boss_attachment(void *a0, void *a1) {
     u16 st = gPlayer->bossAnim;
     TczAnim *a = &gAnimInfo[gPlayerStateAnims[st].anim];
     u32 base = gPlayer->animDataOffset;
@@ -145,10 +145,10 @@ void trigger_check_zone(void *a0, void *a1) {
     pl = gPlayer;
     base += pl->bossAnimFrame * a->frameSize * 16;
     if (pl->characterSwapped != 0 ? pl->altCharacter == 0 : pl->altCharacter == 1) {
-        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, gPlayer->bossAnim,
+        player_draw_attachment(a0, a1, gPlayer->attachmentMtx, base, gPlayer->bossAnim,
                             gPlayer->bossAnimFrame, 0, 0);
     } else {
-        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, gPlayer->bossAnim,
+        player_draw_attachment(a0, a1, gPlayer->attachmentMtx, base, gPlayer->bossAnim,
                             gPlayer->bossAnimFrame, 1, 0);
     }
 }
@@ -162,14 +162,14 @@ typedef struct {
 } TevS;
 typedef struct { s16 a, b; } TevE;
 typedef struct { s16 id; TevE e[140]; s16 pad; } TevT;
-extern TevT D_800A7500_[] __asm__("D_800A7500");
-extern TevT D_800A7500_b[] __asm__("D_800A7500+0");
+extern TevT D_800A7500_[] __asm__("gPlayerAttachmentFrames");
+extern TevT D_800A7500_b[] __asm__("gPlayerAttachmentFrames+0");
 #define mtx_mul_vec3(a,b,c) ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3_)(a,b,c)
 void mtx_mul_vec3_(f32 *, void *, f32 *) __asm__("mtx_mul_vec3");
 void vec3_cross(f32 *, f32 *, f32 *);
 void vec3_normalize(f32 *);
 #define PL ((u8 *)gPlayer)
-void trigger_eval_volume(gp, mtx, out, vtx, a4i, a5i, a6, a7)
+void player_draw_attachment(gp, mtx, out, vtx, a4i, a5i, a6, a7)
 GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
 {
     Vec3f pts[4];
@@ -330,20 +330,20 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
         mf.m[3][0] = pts[3].x;
         mf.m[3][1] = pts[3].y;
         mf.m[3][2] = pts[3].z;
-        (*(f32 *)(PL + 0x5B4)) += (*(f32 *)(PL + 0x5C0));
-        (*(f32 *)(PL + 0x5B8)) += (*(f32 *)(PL + 0x5C4));
-        (*(f32 *)(PL + 0x5BC)) += (*(f32 *)(PL + 0x5C8));
-        dir.x = (*(f32 *)(PL + 0x5B4)) - pts[3].x;
-        dir.y = (*(f32 *)(PL + 0x5B8)) - pts[3].y;
-        dir.z = (*(f32 *)(PL + 0x5BC)) - pts[3].z;
+        gPlayer->swingPos.x += gPlayer->swingVel.x;
+        gPlayer->swingPos.y += gPlayer->swingVel.y;
+        gPlayer->swingPos.z += gPlayer->swingVel.z;
+        dir.x = gPlayer->swingPos.x - pts[3].x;
+        dir.y = gPlayer->swingPos.y - pts[3].y;
+        dir.z = gPlayer->swingPos.z - pts[3].z;
         vec3_normalize(&dir.x);
         e.x = pts[3].x + dir.x * 5.0f;
         e.y = pts[3].y + dir.y * 5.0f;
         e.z = pts[3].z + dir.z * 5.0f;
-        (*(f32 *)(PL + 0x5C0)) += (e.x - (*(f32 *)(PL + 0x5B4))) * 0.1f;
-        (*(f32 *)(PL + 0x5C4)) += (e.y - (*(f32 *)(PL + 0x5B8))) * 0.1f - 0.5f;
-        (*(f32 *)(PL + 0x5C8)) += (e.z - (*(f32 *)(PL + 0x5BC))) * 0.1f;
-        *(Vec3f *)(PL + 0x5B4) = e;
+        gPlayer->swingVel.x += (e.x - gPlayer->swingPos.x) * 0.1f;
+        gPlayer->swingVel.y += (e.y - gPlayer->swingPos.y) * 0.1f - 0.5f;
+        gPlayer->swingVel.z += (e.z - gPlayer->swingPos.z) * 0.1f;
+        gPlayer->swingPos = e;
         mf.m[1][0] = -dir.x * 0.25f;
         mf.m[1][1] = -dir.y * 0.25f;
         mf.m[1][2] = -dir.z * 0.25f;
@@ -364,12 +364,12 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
         mf.m[3][0] -= dir.x * 8.0f;
         mf.m[3][1] -= dir.y * 8.0f;
         mf.m[3][2] -= dir.z * 8.0f;
-        guMtxF2L(&mf, PL + 0x520);
-        mtx_set_elem(PL + 0x520, 12, mtx_get_elem(PL + 0x520, 12) + gWorldOffsetX);
-        mtx_set_elem(PL + 0x520, 13, mtx_get_elem(PL + 0x520, 13) + gWorldOffsetY);
-        mtx_set_elem(PL + 0x520, 14, mtx_get_elem(PL + 0x520, 14) + gWorldOffsetZ);
+        guMtxF2L(&mf, gPlayer->attachmentMtx);
+        mtx_set_elem(gPlayer->attachmentMtx, 12, mtx_get_elem(gPlayer->attachmentMtx, 12) + gWorldOffsetX);
+        mtx_set_elem(gPlayer->attachmentMtx, 13, mtx_get_elem(gPlayer->attachmentMtx, 13) + gWorldOffsetY);
+        mtx_set_elem(gPlayer->attachmentMtx, 14, mtx_get_elem(gPlayer->attachmentMtx, 14) + gWorldOffsetZ);
         g = *gp;
-        GW(g++, 0x1020040, (u32)(PL + 0x520) - 0x80000000);
+        GW(g++, 0x1020040, (u32)(gPlayer->attachmentMtx) - 0x80000000);
         m = *(u8 **)((u8 *)model_table_lookup(0x4835) + 0xC);
         if (m != NULL && *(u32 *)(m + 8) != 0) {
             GW(g++, 0x6000000, *(u32 *)(m + 8));

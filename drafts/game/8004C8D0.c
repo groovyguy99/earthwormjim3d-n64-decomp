@@ -17,8 +17,8 @@ s32 collision_sphere_hits(f32 *, f32, f32 *, M2C_UNK, s32, s32, s32, s32); /* ex
 s32 player_physics_update(f32 *, M2C_UNK32 *);              /* extern */
 s32 save_get(M2C_UNK, u16);                    /* extern */
 M2C_UNK save_set(M2C_UNK, u16, s32);           /* extern */
-M2C_UNK trigger_check_camera(void **, f32 *);              /* extern */
-M2C_UNK trigger_check_zone(void **, f32 *);              /* extern */
+M2C_UNK player_draw_main_attachment(void **, f32 *);              /* extern */
+M2C_UNK player_draw_boss_attachment(void **, f32 *);              /* extern */
 M2C_UNK player_fire_weapon(f32 *, f32 *, void *);        /* extern */
 M2C_UNK obj_spawn_debris(s32, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32); /* extern */
 s16 player_find_target(f32 *, void *);                   /* extern */
@@ -3890,7 +3890,7 @@ s32 player_draw(void **arg0, f32 *arg1, s32 arg2) {
         mtx_set_elem(temp_s0, 0xE, mtx_get_elem(temp_s0, 0xE) + D_800A6F10);
         player_gfx_setup(arg0, temp_s0, M2C_FIELD(arg1, u16 *, 0xC8));
         if (cutscene_allows_input() & 0xFF) {
-            trigger_check_camera(arg0, &sp28);
+            player_draw_main_attachment(arg0, &sp28);
         }
         player_spawn_damage_sparks(&sp28);
         var_a3_3 = &sp28;
@@ -3954,7 +3954,7 @@ s32 player_draw(void **arg0, f32 *arg1, s32 arg2) {
             mtx_set_elem(D_800AF148 + 0x4E0, 0xD, mtx_get_elem(D_800AF148 + 0x4E0, 0xD) + D_800A6F0C);
             mtx_set_elem(D_800AF148 + 0x4E0, 0xE, mtx_get_elem(D_800AF148 + 0x4E0, 0xE) + D_800A6F10);
             anim_stream_advance(arg0);
-            trigger_check_zone(arg0, &sp28);
+            player_draw_boss_attachment(arg0, &sp28);
         }
         M2C_FIELD(D_800AF148, f32 *, 0x458) = (f32) *((M2C_FIELD(arg1, u16 *, 0xCA) * 8) + *(&D_800BCE04 + (M2C_FIELD(arg1, u16 *, 0xC8) * 0x18)));
         M2C_FIELD(D_800AF148, f32 *, 0x45C) = (f32) M2C_FIELD(((M2C_FIELD(arg1, u16 *, 0xCA) * 8) + *(&D_800BCE04 + (M2C_FIELD(arg1, u16 *, 0xC8) * 0x18))), f32 *, 4);

@@ -1495,7 +1495,7 @@ void level_load_sections(u16 *arg) {
         ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
             0, 0, lls_tab[k].base + (s32)arg, &hdr, &gPlayer->animSegment, 0, 0, 1);
     }
-    *(void **)((u8 *)gPlayer + 0x568) = heap_reserve(0x574);
+    SCALAR(gPlayer->animBuffer) = heap_reserve(0x574);
     p = *(LlsE **)&gPlayer->animDataOffset;
     for (m = 0; m < gPlayerAnim17Len; m++) {
         ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x11, m, p);

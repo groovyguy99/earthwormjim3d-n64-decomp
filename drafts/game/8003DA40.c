@@ -35,14 +35,14 @@ void obj_draw_model_simple(void **arg0, M2C_UNK arg1, s32 arg2, s32 arg3) {
 }
 
 s32 cutscene_allows_camera(u8, u16, M2C_UNK *);              /* extern */
-M2C_UNK trigger_eval_volume(s32, M2C_UNK, M2C_UNK *, s32); /* extern */
+M2C_UNK player_draw_attachment(s32, M2C_UNK, M2C_UNK *, s32); /* extern */
 extern M2C_UNK D_800C6810;
-extern M2C_UNK D_800DFB18;
+extern M2C_UNK gPlayerAttachmentMtx;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK D_800BCD40;                          /* unable to generate initializer: unknown type */
 static M2C_UNK D_800BCDF0;                          /* unable to generate initializer: unknown type */
 
-void trigger_check_camera(s32 arg0, M2C_UNK arg1) {
+void player_draw_main_attachment(s32 arg0, M2C_UNK arg1) {
     u16 temp_a1;
     u8 temp_a0;
     void *temp_s0;
@@ -57,10 +57,10 @@ void trigger_check_camera(s32 arg0, M2C_UNK arg1) {
 
         }
     }
-    trigger_eval_volume(arg0, arg1, &D_800DFB18, M2C_FIELD(temp_s0, s32 *, 0x18));
+    player_draw_attachment(arg0, arg1, &gPlayerAttachmentMtx, M2C_FIELD(temp_s0, s32 *, 0x18));
 }
 
-M2C_UNK trigger_eval_volume(s32, void *, s32);            /* extern */
+M2C_UNK player_draw_attachment(s32, void *, s32);            /* extern */
 extern M2C_UNK D_800C6810;
 static M2C_UNK *D_800AF148 = &D_800C6810;
 static M2C_UNK D_800BCD40;                          /* unable to generate initializer: unknown type */
@@ -285,7 +285,7 @@ static u8 gPlayerAnim38Len[0x8F] = {
     0,
 };
 
-void trigger_check_zone(s32 arg0) {
+void player_draw_boss_attachment(s32 arg0) {
     s32 var_a3;
     u16 temp_a2;
     u16 temp_v1;
@@ -315,7 +315,7 @@ block_7:
 block_8:
         var_a2 = D_800AF148 + 0x520;
     }
-    trigger_eval_volume(arg0, var_a2, var_a3 + (M2C_FIELD(D_800AF148, u16 *, 0x56E) * M2C_FIELD(temp_t0, u16 *, 0xC) * 0x10));
+    player_draw_attachment(arg0, var_a2, var_a3 + (M2C_FIELD(D_800AF148, u16 *, 0x56E) * M2C_FIELD(temp_t0, u16 *, 0xC) * 0x10));
 }
 
 void *model_table_lookup(f32, f32, s32, s16, void *, s16 *); /* extern */
@@ -329,7 +329,7 @@ extern f32 D_800C6810;
 static s32 D_800A6F08 = 0;
 static s32 D_800A6F0C = 0;
 static s32 D_800A6F10 = 0;
-static s16 D_800A7500[0x840] = {
+static s16 gPlayerAttachmentFrames[0x840] = {
     1,
     0,
     0,
@@ -2445,7 +2445,7 @@ static s16 D_800A7500[0x840] = {
 };
 static f32 *D_800AF148 = &D_800C6810;
 
-void trigger_eval_volume(void **arg0, M2C_UNK arg1, f32 *arg2, void *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7) {
+void player_draw_attachment(void **arg0, M2C_UNK arg1, f32 *arg2, void *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7) {
     f32 sp10;
     f32 sp34;
     f32 sp40;
@@ -2616,9 +2616,9 @@ void trigger_eval_volume(void **arg0, M2C_UNK arg1, f32 *arg2, void *arg3, u16 a
     sp9C = 0.0f;
     spB4 = sp64 * 0.25f;
     spB8 = sp68 * 0.25f;
-    if ((~*D_800A7500 != 0) & (0 ^ 1)) {
-        var_a3 = M2C_BITWISE(f32, D_800A7500);
-        var_t0 = M2C_BITWISE(f32, D_800A7500);
+    if ((~*gPlayerAttachmentFrames != 0) & (0 ^ 1)) {
+        var_a3 = M2C_BITWISE(f32, gPlayerAttachmentFrames);
+        var_t0 = M2C_BITWISE(f32, gPlayerAttachmentFrames);
         do {
             if (*var_a3 == (arg4 & 0xFFFF)) {
                 var_a1 = M2C_BITWISE(f32, M2C_FIELD(var_t0, s16 *, 2));

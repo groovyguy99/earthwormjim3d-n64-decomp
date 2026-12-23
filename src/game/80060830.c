@@ -626,7 +626,7 @@ void levobj_update_bounds(LevelState *lvl, LevelObj *o, f32 *pos) {
 
 void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
     LevelTriggers *o = oo;
-    u8 *pl = pp;
+    LevelState *lv = pp;
     LevelSwitch *tr;
     TriggerAction *a;
     s32 i;
@@ -650,7 +650,7 @@ void trigger_fire(void *oo, s16 id, u8 on, void *pp) {
             }
             if (ok) {
                 o->timers[o->timerCount].switchId = id;
-                o->timers[o->timerCount++].time = *(f32 *)(pl + 0x23C) + tr->autoOffTime;
+                o->timers[o->timerCount++].time = lv->time + tr->autoOffTime;
             }
         }
         a = o->actions[id];

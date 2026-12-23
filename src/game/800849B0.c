@@ -626,7 +626,7 @@ s32 level_load(s32 lv) {
     gDynLightCount = 0;
     pp = (Player *)LLP;
     ll = (LevelState *)((u8 *)gCurLevel);
-    *(void **)(((u8 *)pp) + 0x450) = sp;
+    ((Player *)pp)->shadowObj = sp;
     *(s16 *)&pp->attachedObj = 0;
     *(s16 *)&pp->groundObj2 = 0;
     *(s16 *)&pp->groundObj = 0;
