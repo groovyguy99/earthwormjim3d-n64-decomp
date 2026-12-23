@@ -3363,13 +3363,13 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollisionList *out
             goto next;
         }
         if (e->flags & 0x800) {
-            if (out != NULL && *(s32 *)((u8 *)out + 0x18) == 2) goto next;
+            if (out != NULL && out->unk18 == 2) goto next;
         }
-        if ((e->flags & 0x2000) && (out == NULL || *(s32 *)((u8 *)out + 0x18) != 3)) {
+        if ((e->flags & 0x2000) && (out == NULL || out->unk18 != 3)) {
             goto next;
         }
         if (e->flags & 0x8000) {
-            if (out != NULL && *(s32 *)((u8 *)out + 0x18) == 3) goto next;
+            if (out != NULL && out->unk18 == 3) goto next;
         }
         {
             inv = 1.0f / e->scale;
@@ -4123,29 +4123,29 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
     cl.moverObj = cl.standingObj = 0;
     gCollisionReverse = gCollisionReverse == 0;
     if (((struct { u8 pad[0x2F0]; s32 v; } *)pl)->v != 0xC) {
-        OPF(0x428) = 0.0f;
-        OPF(0x424) *= 0.8f;
-        OPF(0x42C) *= 0.8f;
+        pl->push.y = 0.0f;
+        pl->push.x *= 0.8f;
+        pl->push.z *= 0.8f;
     }
     if (cl.count != 0) {
-        (*(u8 *)((u8 *)((void **)pl) + 0x455)) = 0;
+        pl->unk455 = 0;
         if (haz == 7) {
             haz = 0;
         }
     } else if (haz == 7) {
-        if (OPF(0x2D8) > 0.0f) {
-            (*(s8 *)((u8 *)((void **)pl) + 0x455)) = -30;
+        if (pl->vel.y > 0.0f) {
+            (*(s8 *)&pl->unk455) = -30;
         } else {
-            (*(u8 *)((u8 *)((void **)pl) + 0x455))++;
+            pl->unk455++;
         }
-        if ((*(s8 *)((u8 *)((void **)pl) + 0x455)) < 100) {
+        if ((s8)pl->unk455 < 100) {
             haz = 0;
         }
     }
-    if ((*(s32 *)((u8 *)((void **)pl) + 0x2F0)) != 0xC) {
-        OPF(0x430) *= 0.8f;
-        OPF(0x438) *= 0.8f;
-        OPF(0x434) *= 0.8f;
+    if (pl->state != 0xC) {
+        pl->carryVel.x *= 0.8f;
+        pl->carryVel.z *= 0.8f;
+        pl->carryVel.y *= 0.8f;
     }
     (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).x = p.x;
     (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).y = p.y;
@@ -4153,10 +4153,10 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
     if (gPlayerPushTimer != 0) {
         gPlayerPushTimer--;
     }
-    if (OPF(0x2D8) > 0.0f && CMS(p.x, p.y + 11.0f, p.z)) {
-        OPF(0x2D8) = 0.0f;
+    if (pl->vel.y > 0.0f && CMS(p.x, p.y + 11.0f, p.z)) {
+        pl->vel.y = 0.0f;
     }
-    (*(s8 *)((u8 *)((void **)pl) + 0x329)) = 0;
+    pl->unk329 = 0;
     cnt = 0;
     if (cl.count != 0) {
         land = 1;
@@ -4166,9 +4166,9 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
         Vec3f *n = &cl.normals[i];
         s32 c0 = cnt;
         o = cl.objs[i];
-        if (n->y > 0.6f && OPF(0x2D8) < 0.0f) {
+        if (n->y > 0.6f && pl->vel.y < 0.0f) {
             land = 0;
-            (*(Vec3f *)((u8 *)((void **)pl) + 0x2D4)).y = 0.0f;
+            pl->vel.y = 0.0f;
             if (gPlayerPushTimer == 0) {
                 fall = 1;
             }
@@ -4190,14 +4190,14 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                     cl.moverObj = cl.objIds[i];
                 }
                 cl.standingObj = cl.objIds[i];
-                (*(u16 *)((u8 *)((void **)pl) + 0x43E)) = cl.objIds[i];
+                pl->groundObj = cl.objIds[i];
             } else {
                 open = 1;
             }
         } else {
             if ((n->y < -0.5f) & (o != NULL)) {
-                if ((f32)(o->worldMinY / 8) > p.y + 4.0f && (*(u8 *)((u8 *)((void **)pl) + 0x328)) != 0) {
-                    OPF(0x2D8) = 0.0f;
+                if ((f32)(o->worldMinY / 8) > p.y + 4.0f && pl->airborne != 0) {
+                    pl->vel.y = 0.0f;
                     goto setpush;
                 }
             }
@@ -4230,23 +4230,23 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                 break;
                             case 6:
                                 player_set_anim(3, pl);
-                                (*(s8 *)((u8 *)((void **)pl) + 0xC0)) = 1;
-                                OPF(0x30) -= (OPF(0x30) - o->mtx[3][0] / 8.0f) * 0.1f;
-                                OPF(0x38) -= (OPF(0x38) - o->mtx[3][2] / 8.0f) * 0.1f;
+                                pl->controlLocked = 1;
+                                pl->mtx[3][0] -= (pl->mtx[3][0] - o->mtx[3][0] / 8.0f) * 0.1f;
+                                pl->mtx[3][2] -= (pl->mtx[3][2] - o->mtx[3][2] / 8.0f) * 0.1f;
                                 break;
                             case 7: {
-                                f32 d = *(f32 *)(o->mtx) * OPF(0x2D4) + *(f32 *)(((u8 *)o) + 0x78) * OPF(0x2DC);
+                                f32 d = *(f32 *)(o->mtx) * pl->vel.x + o->mtx[0][2] * pl->vel.z;
                                 cnt++;
                                 if (d > 0.0f) {
                                     if (__builtin_fabs(o->mtx[0][0]) > 0.1f) {
-                                        (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 1;
+                                        pl->slopeState = 1;
                                     } else {
-                                        (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 2;
+                                        pl->slopeState = 2;
                                     }
                                 } else if (d < 0.0f) {
-                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 0;
+                                    pl->slopeState = 0;
                                 }
-                                switch ((*(u32 *)((u8 *)((void **)pl) + 0x320))) {
+                                switch (*(u32 *)&pl->slopeState) {
                                     case 0:
                                         break;
                                     case 1:
@@ -4263,11 +4263,11 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                             case 0x11:
                                 cnt++;
                                 if (__builtin_fabs(o->mtx[0][0]) > 0.1f) {
-                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 1;
+                                    pl->slopeState = 1;
                                 } else {
-                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 2;
+                                    pl->slopeState = 2;
                                 }
-                                switch ((*(u32 *)((u8 *)((void **)pl) + 0x320))) {
+                                switch (*(u32 *)&pl->slopeState) {
                                                                         case 1:
                                         ((Player *)pl)->slopeCenter = o->mtx[3][2];
                                         OPD8(((Player *)pl)->slopeCenter);
@@ -4279,43 +4279,43 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                 }
                                 break;
                             case 0xB: {
-                                f32 d = *(f32 *)(o->mtx) * OPF(0x2D4) + *(f32 *)(((u8 *)o) + 0x78) * OPF(0x2DC);
+                                f32 d = *(f32 *)(o->mtx) * pl->vel.x + o->mtx[0][2] * pl->vel.z;
                                 cnt++;
                                 if (d > 0.0f) {
-                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
+                                    pl->slopeState = 3;
                                 } else if (d < 0.0f) {
-                                    (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 0;
+                                    pl->slopeState = 0;
                                 }
                                 break;
                             }
                             case 0xE:
                                 cnt++;
-                                (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
+                                pl->slopeState = 3;
                                 break;
                             case 0xF:
                                 cnt++;
-                                (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 0;
+                                pl->slopeState = 0;
                                 break;
                             case 0xC: {
-                                f64 ax = __builtin_fabs(OPF(0x2D4));
-                                f64 az = __builtin_fabs(OPF(0x2DC));
+                                f64 ax = __builtin_fabs(pl->vel.x);
+                                f64 az = __builtin_fabs(pl->vel.z);
                                 cnt++;
-                                (*(s32 *)((u8 *)((void **)pl) + 0x320)) = 3;
+                                pl->slopeState = 3;
                                 if (az < ax) {
                                     if (ax > 0.2f) {
                                         ((Player *)pl)->slopeCenter = o->mtx[3][2];
                                         OPD8(((Player *)pl)->slopeCenter);
-                                        OPF(0x438) -= (OPF(0x38) - o->mtx[3][2] / 8.0f) * 0.02f;
+                                        pl->carryVel.z -= (pl->mtx[3][2] - o->mtx[3][2] / 8.0f) * 0.02f;
                                     }
                                 } else if (az > 0.2f) {
                                     ((Player *)pl)->slopeCenter = o->mtx[3][0];
                                     OPD8(((Player *)pl)->slopeCenter);
-                                    OPF(0x430) -= (OPF(0x30) - o->mtx[3][0] / 8.0f) * 0.02f;
+                                    pl->carryVel.x -= (pl->mtx[3][0] - o->mtx[3][0] / 8.0f) * 0.02f;
                                 }
                                 break;
                             }
                             case 0x13:
-                                (*(u16 *)((u8 *)((void **)pl) + 0x440)) = cl.objIds[i];
+                                pl->groundObj2 = cl.objIds[i];
                                 break;
                         }
                         if (o->props->flags & 0x80) {
@@ -4326,7 +4326,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                 }
                                 player_ledge_grab(pl, o);
                                 pl->attachedObj = cl.objIds[i];
-                                (*(u16 *)((u8 *)((void **)pl) + 0x43E)) = cl.objIds[i];
+                                pl->groundObj = cl.objIds[i];
                             }
                         }
                         {
@@ -4335,14 +4335,14 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                                 cnt += cnt == c0;
                             }
                             if (fl & 4) {
-                                (*(u16 *)((u8 *)((void **)pl) + 0x43E)) = cl.objIds[i];
+                                pl->groundObj = cl.objIds[i];
                                 cnt++;
                                 if (p.y + 3.0f < (f32) o->worldMinY) {
                                     if (*(s32 *)&o->drawData != 0) {
                                         gCameraParams = (void *)(*(s32 *)&o->drawData + 2);
                                         trig = 1;
                                     }
-                                    if ((*(s32 *)((u8 *)((void **)pl) + 0x2F0)) != 9) {
+                                    if (pl->state != 9) {
                                         hang = o;
                                     }
                                 }
@@ -4350,7 +4350,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                         }
                         {
                             u8 h = o->props->hazard;
-                            if (h != 0 && (*(s32 *)((u8 *)((void **)pl) + 0x318)) == 0) {
+                            if (h != 0 && pl->hurtTimer == 0) {
                                 haz = h;
                             }
                         }
@@ -4363,25 +4363,25 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                         iw = iw * iw;
                         f = o->mtx[0][0] * iw * (p.x - cx) + o->mtx[0][1] * iw * (p.y - cy) +
                             o->mtx[0][2] * iw * (p.z - o->mtx[3][2] / 8.0f);
-                        f = (f - (f32)(*(s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 8)) + 0x20) / 8)) /
+                        f = (f - (f32)(*(s16 *)((*(u8 **)&o->model) + 0x20) / 8)) /
                             (f32)((SCALAR(o->model->maxX) - SCALAR(o->model->minX)) / 8);
                         f = (f * (f32)(o->props->pushFar - o->props->kind) +
-                             (f32) * (s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 0xC)) + 8)) /
+                             (f32) * (s16 *)((*(u8 **)&o->props) + 8)) /
                             100.0f;
-                        OPF(0x430) += o->mtx[0][0] * f;
+                        pl->carryVel.x += o->mtx[0][0] * f;
                         if (o->mtx[0][1] > 0.0f) {
-                            if (OPF(0x2D8) == 0.0f) {
-                                OPF(0x34) += 1.125f;
+                            if (pl->vel.y == 0.0f) {
+                                pl->mtx[3][1] += 1.125f;
                             }
                             ((void (*)(void **))player_start_fall)(pl);
                         }
-                        OPF(0x2D8) += o->mtx[0][1] * f * 2.25f;
-                        OPF(0x438) += o->mtx[0][2] * f;
-                        if (__builtin_fabs(OPF(0x430)) > 3.0) {
-                            OPF(0x430) *= 0.8f;
+                        pl->vel.y += o->mtx[0][1] * f * 2.25f;
+                        pl->carryVel.z += o->mtx[0][2] * f;
+                        if (__builtin_fabs(pl->carryVel.x) > 3.0) {
+                            pl->carryVel.x *= 0.8f;
                         }
-                        if (__builtin_fabs(OPF(0x438)) > 3.0) {
-                            OPF(0x438) *= 0.8f;
+                        if (__builtin_fabs(pl->carryVel.z) > 3.0) {
+                            pl->carryVel.z *= 0.8f;
                         }
                         break;
                     }
@@ -4393,9 +4393,9 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                 }
             }
             if ((o->flags & 4) && !(o->flagsCC & 1)) {
-                f32 d = n->x * OPF(0x2A8) + n->z * OPF(0x2B0);
+                f32 d = n->x * pl->moveDir.x + n->z * pl->moveDir.z;
                 if (d < -0.99f) {
-                    (*(s8 *)((u8 *)((void **)pl) + 0x329)) = 1;
+                    pl->unk329 = 1;
                 }
                 if (d < -0.6f) {
                     top = o->worldMaxY;
@@ -4404,18 +4404,18 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                         player_swing_update(pl, o, n);
                     }
                 }
-                if (((*(s32 *)((u8 *)((void **)pl) + 0x2F0)) == 0x10) & (d < -0.8f)) {
+                if ((pl->state == 0x10) & (d < -0.8f)) {
                     player_end_b_move(pl);
                 }
             }
             e = *(u8 **)(&o->mover);
             if (e != NULL && (e[0xCC] & 8)) {
-                s32 st = (*(s32 *)((u8 *)((void **)pl) + 0x2F0));
+                s32 st = pl->state;
                 u8 *s;
                 Vec3f dv;
                 if ((u32)(st - 1) >= 2 && ((st != 4) & (st != 0xD)) && st != 5 &&
                     p.y + 10.0f < (f32) o->worldMaxY) {
-                    (*(s8 *)((u8 *)((void **)pl) + 0x329)) = 0;
+                    pl->unk329 = 0;
                 }
                 s = *(u8 **)(&o->mover);
                 dv = *(Vec3f *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38);
@@ -4429,9 +4429,9 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
         if (cl.kinds[i] == 3 && (o == NULL || *(u8 **)(&o->props) == NULL || !(o->props->flags & 0x1000))) {
             ly = cl.ledgeY;
             OPD8(ly);
-            if (ly - 9.0f < p.y && p.y < ly + 0.5f && OPF(0x2D8) < 0.0f) {
+            if (ly - 9.0f < p.y && p.y < ly + 0.5f && pl->vel.y < 0.0f) {
                 Vec3f dv;
-                dv = (*(Vec3f *)((u8 *)((void **)pl) + 0x2A8));
+                dv = pl->moveDir;
                 dv.y = 0.0f;
                 ((void (*)(Vec3f *))vec3_normalize)(&dv);
                 if (n->x * dv.x + n->z * dv.z < -0.6f) {
@@ -4444,7 +4444,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
         player_land(pl);
         player_end_pushed(pl);
     }
-    if (haz != 0 && ((*(s32 *)((u8 *)((void **)pl) + 0x318)) == 0 || ((haz == 3) | (haz == 7)))) {
+    if (haz != 0 && (pl->hurtTimer == 0 || ((haz == 3) | (haz == 7)))) {
         switch (haz) {
             case 2:
                 player_add_health(pl, -100);
@@ -4463,7 +4463,7 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
             case 7:
                 if (gPlayer->mode != 2) {
                     player_set_anim(6, pl);
-                    (*(s16 *)((u8 *)((void **)pl) + 0x2F6)) = 0xE;
+                    pl->stateTimer = 0xE;
                     player_set_anim_frame(0xE, pl);
                 }
                 gDeathCause = 3;
@@ -4472,51 +4472,51 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
                 break;
         }
     }
-    if (land != 0 && (push.x != 0.0f || push.z != 0.0f) && (*(s32 *)((u8 *)((void **)pl) + 0x2F0)) != 0xD) {
+    if (land != 0 && (push.x != 0.0f || push.z != 0.0f) && pl->state != 0xD) {
         if (push.y > 0.0f) {
-            if ((*(u16 *)((u8 *)((void **)pl) + 0xC8)) >= 2) if ((*(u16 *)((u8 *)((void **)pl) + 0xC8)) != 4) {
+            if (pl->anim >= 2) if (pl->anim != 4) {
                 gPlayerPushTimer = 0xA;
                 player_start_pushed(pl, (f32 *)&push);
-                OPF(0x2D4) *= 0.7f;
-                OPF(0x2DC) *= 0.7f;
+                pl->vel.x *= 0.7f;
+                pl->vel.z *= 0.7f;
             }
-            OPF(0x430) += push.x * 0.2f;
-            OPF(0x438) += push.z * 0.2f;
+            pl->carryVel.x += push.x * 0.2f;
+            pl->carryVel.z += push.z * 0.2f;
         }
     } else if (gPlayerPushTimer == 0) {
         player_end_pushed(pl);
     }
-    if (((*(u8 *)((u8 *)((void **)pl) + 0x2F4)) & 1) && (cnt < cl.count || cl.count == 0)) {
+    if ((pl->flags & 1) && (cnt < cl.count || cl.count == 0)) {
         PSA(pl);
-        OPF(0x30) = OPF(0x358);
-        OPF(0x34) = OPF(0x35C);
-        OPF(0x38) = OPF(0x360);
+        pl->mtx[3][0] = pl->prevPos.x;
+        pl->mtx[3][1] = pl->prevPos.y;
+        pl->mtx[3][2] = pl->prevPos.z;
     } else if (hang != NULL && cnt == cl.count) {
-        OPF(0x358) = OPF(0x30);
-        OPF(0x35C) = OPF(0x34);
-        OPF(0x360) = OPF(0x38);
+        pl->prevPos.x = pl->mtx[3][0];
+        pl->prevPos.y = pl->mtx[3][1];
+        pl->prevPos.z = pl->mtx[3][2];
         player_ledge_hang(pl, hang);
-        p.x = OPF(0x30);
-        p.y = OPF(0x34) + 4.0f;
-        p.z = OPF(0x38);
+        p.x = pl->mtx[3][0];
+        p.y = pl->mtx[3][1] + 4.0f;
+        p.z = pl->mtx[3][2];
         if (CMSP(&p, 4.0f, 0, NULL, 1, 0)) {
             PSA(pl);
-            OPF(0x30) = OPF(0x358);
-            OPF(0x34) = OPF(0x35C);
-            OPF(0x38) = OPF(0x360);
+            pl->mtx[3][0] = pl->prevPos.x;
+            pl->mtx[3][1] = pl->prevPos.y;
+            pl->mtx[3][2] = pl->prevPos.z;
         }
         p.y -= 4.0f;
     }
     if (open == 0) {
-        (*(u8 *)((u8 *)((void **)pl) + 0x454)) = 0;
+        pl->onGround = 0;
     }
     D_800E9C98 = 0;
-    CFF(&p, (!trig && open) || OPF(0x298) > 0.0f);
-    if (OPF(0x2D8) + OPF(0x428) <= -6.0f) {
-        OPF(0x2D8) = -6.0f - OPF(0x428);
+    CFF(&p, (!trig && open) || pl->maxFallSpeed > 0.0f);
+    if (pl->vel.y + pl->push.y <= -6.0f) {
+        pl->vel.y = -6.0f - pl->push.y;
     }
-    OPF(0x358) = OPF(0x30);
-    OPF(0x35C) = OPF(0x34);
-    OPF(0x360) = OPF(0x38);
+    pl->prevPos.x = pl->mtx[3][0];
+    pl->prevPos.y = pl->mtx[3][1];
+    pl->prevPos.z = pl->mtx[3][2];
     return cl.count != 0;
 }

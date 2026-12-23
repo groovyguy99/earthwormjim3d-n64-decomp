@@ -2906,7 +2906,7 @@ void level_load_all(s32 id, LevelState *lv) {
 
     upd = 0;
     *(s32 *)&lv->enemies = 0;
-    *(s32 *)((u8 *)lv + 0x164) = 0;
+    (*(s32 *)&lv->animSets) = 0;
     *(s32 *)((u8 *)lv + 0x4B4) |= 0x4000;
     level_load_lights(lv, id);
     n = level_load_models(lv, id);

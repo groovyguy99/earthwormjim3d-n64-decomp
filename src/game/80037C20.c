@@ -1368,7 +1368,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                         }
                         if (((SH *)o)->h[0xC8 / 2] & 1) {
                             if (obj_is_on_screen((f32 *)&m, o, cam, dx, dz) ||
-                                (*(u8 **)(((u8 *)o) + 0x1C) != NULL && *(s32 *)(*(u8 **)(((u8 *)o) + 0x1C) + 0x14) != 0 &&
+                                (o->script != NULL && *(s32 *)((*(u8 **)&o->script) + 0x14) != 0 &&
                                  (((SH *)o)->h[0xC8 / 2] & 2))) {
                                 if (o->props != NULL && (o->props->flags & 2)) {
                                     mtx_set_billboard(o);
@@ -1391,7 +1391,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                                         lv->drawnScripted[((SH *)lv)->h[0x4B4 / 2]++] = ob->id;
                                     }
                                 }
-                            } else if (*(u8 **)(((u8 *)o) + 0x1C) != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x41) {
+                            } else if (o->script != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x41) {
                                 lv->drawnScripted[((SH *)lv)->h[0x4B4 / 2]++] = ob->id;
                             }
                         } else {
@@ -1415,7 +1415,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             }
             for (i = 0; i < nvis; i++) {
                 LevelObj *p = (LevelObj *)((u8 *)((vis[i] * 0xD0) + ((SW *)lv)->w[0xC / 4]));
-                if (*(u16 **)(((u8 *)p) + 0x1C) == NULL || ((SH *)(*(u16 **)&((SP *)(p))->xp[0x1C / 4]))->h[0 / 2] != 0x37) {
+                if (p->script == NULL || ((SH *)(*(u16 **)&((SP *)(p))->xp[0x1C / 4]))->h[0 / 2] != 0x37) {
                     obj_draw_animated(&g, p, lv, &first, vis[i]);
                 } else {
                     ((SB *)(p))->xb[0xCC] &= 0xFD;
@@ -1464,9 +1464,9 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                     ScriptCommon *t;
                     u8 *md;
                     o = (LevelObj *)((u8 *)(((SW *)lv)->w[0xC / 4] + vis[i] * 0xD0));
-                    if ((*(u8 **)(((u8 *)o) + 0xC) != NULL && ((*(LevelObjProps **)(((u8 *)o) + 0xC))->flags & 0xC800)) ||
-                        (*(u16 **)(((u8 *)o) + 0x1C) != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x32) || (*(u16 **)(((u8 *)o) + 0x1C) != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x5A) ||
-                        (**(u16 **)(((u8 *)o) + 8) & 0x2000)) {
+                    if ((o->props != NULL && (o->props->flags & 0xC800)) ||
+                        (o->script != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x32) || (o->script != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x5A) ||
+                        (*(*(u16 **)&o->model) & 0x2000)) {
                         md = o->model;
                         if (md != NULL && AW(md, 0x10) != 0 && (t = (u8 *)o->script) != NULL) {
                             if (AH((u8 *)t, 0) == 0x3F || AH((u8 *)t, 0) == 0x5A) {
@@ -1530,7 +1530,7 @@ else { particle_add(((SW *)o)->w[4 / 4], ((SW *)o)->w[0x18 / 4], AW(md, 8), ((u8
             for (i = 0; i < ((SH *)lv)->h[0x4B4 / 2]; i++) {
                 o = (LevelObj *)((u8 *)(((SW *)lv)->w[0xC / 4] + lv->drawnScripted[i] * 0xD0));
                 ((SB *)o)->xb[0xCC] &= 0xFD;
-                if (*(u8 **)(*(u8 **)(((u8 *)o) + 0x1C) + 0x14) != NULL && (((SH *)o)->h[0xC8 / 2] & 2)) {
+                if (*(u8 **)((*(u8 **)&o->script) + 0x14) != NULL && (((SH *)o)->h[0xC8 / 2] & 2)) {
                     ObjShadow *w;
                     if (first != 0) {
                         first = 0;
