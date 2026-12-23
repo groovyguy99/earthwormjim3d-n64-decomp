@@ -315,7 +315,7 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
     s32 i;
     s32 k;
     s32 j;
-    u8 *s;
+    SpawnedObj *s;
 
     if (touching) {
         return;
@@ -341,9 +341,9 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
                         v.x = rand_signed_float();
                         v.z = rand_signed_float();
                         v.y = rand_signed_float() * 0.4f + 1.2f;
-                        s = ((u8 * (*)(u32, s32, Vec3f *, f32, Vec3f *, s32)) obj_spawn)(0x0A210005, 0x14, &p, 1.5f, &v, 0);
+                        s = ((SpawnedObj * (*)(u32, s32, Vec3f *, f32, Vec3f *, s32)) obj_spawn)(0x0A210005, 0x14, &p, 1.5f, &v, 0);
                         if (s != NULL) {
-                            *(s16 *)(s + 0x60) = rand_byte() & 3;
+                            s->u.anim.frame = rand_byte() & 3;
                         }
                     }
                     break;

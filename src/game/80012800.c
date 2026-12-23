@@ -11,6 +11,7 @@
 #include "level.h"
 #include "player.h"
 #include "hud.h"
+#include "backdrop.h"
 
 extern HudState gHudState;
 
@@ -674,7 +675,7 @@ inline void gfx_fill_screen(GfxW **gp, u16 color) {
     *gp = g;
 }
 
-void backdrop_draw_tile(GfxW **gp, u8 *tex, s32 x, s32 y, u8 copy) {
+void backdrop_draw_tile(GfxW **gp, FrontendImage *tex, s32 x, s32 y, u8 copy) {
     s32 y0;
     s16 dsdx;
     s16 dtdy;
@@ -697,19 +698,19 @@ void backdrop_draw_tile(GfxW **gp, u8 *tex, s32 x, s32 y, u8 copy) {
     }
     g = *gp;
     y0 = y;
-    for (col = 0; col < tex[8] * 2; col += 32) {
-        for (row = 0; row < tex[9] * 2; row += 64) {
+    for (col = 0; col < tex->halfWidth * 2; col += 32) {
+        for (row = 0; row < tex->halfHeight * 2; row += 64) {
             th = 64;
             tw = 32;
-            if (tex[9] * 2 - row < 64) {
-                th = tex[9] * 2 - row;
+            if (tex->halfHeight * 2 - row < 64) {
+                th = tex->halfHeight * 2 - row;
             }
-            if (tex[8] * 2 - col < 32) {
-                tw = tex[8] * 2 - col;
+            if (tex->halfWidth * 2 - col < 32) {
+                tw = tex->halfWidth * 2 - col;
             }
             if (x > -tw && y > -th && x < gScreenWidth && y < gScreenHeight) {
-                gDPLoadTextureTile(g++, *(s32 *)(tex + 4) + ((tex[9] * 2 - row - th) * (tex[8] + tex[8]) + col) * 2 - 0x80000000,
-                                   G_IM_FMT_RGBA, G_IM_SIZ_16b, tex[8] * 2, 0, 0, 0, tw - 1, th - 1, 0, G_TX_CLAMP,
+                gDPLoadTextureTile(g++, (s32)tex->pixels + ((tex->halfHeight * 2 - row - th) * (tex->halfWidth + tex->halfWidth) + col) * 2 - 0x80000000,
+                                   G_IM_FMT_RGBA, G_IM_SIZ_16b, tex->halfWidth * 2, 0, 0, 0, tw - 1, th - 1, 0, G_TX_CLAMP,
                                    G_TX_CLAMP, 0, 0, 0, 0);
                 if (x >= 0 && y >= 0 && x <= gScreenWidth - 32 && y <= gScreenHeight - 64) {
                     if (copy) {
@@ -749,23 +750,13 @@ inline void backdrop_clear(void) {
     gBackdropCurrent = NULL;
 }
 
-typedef struct {
-    s32 x, w, y, h;
-} BdlRect;
-typedef struct {
-    u16 n;
-    u16 ids[16];
-    u16 color;
-    BdlRect r;
-    u8 *tex[1];
-} Bdl;
-extern Bdl *bdl_table[] __asm__("gBackdropTable");
-extern Bdl *bdl_cur __asm__("gBackdropCurrent");
+extern Backdrop *bdl_table[] __asm__("gBackdropTable");
+extern Backdrop *bdl_cur __asm__("gBackdropCurrent");
 s32 backdrop_load(s32 idx) {
     s32 i;
-    u8 *h;
-    u8 *t;
-    BdlRect r;
+    FrontendImage *h;
+    FrontendImage *t;
+    BackdropRect r;
 
     bdl_cur = bdl_table[idx];
     if (bdl_cur == NULL) {
@@ -773,21 +764,21 @@ s32 backdrop_load(s32 idx) {
     }
     bdl_cur->color = ((gCurLevel->fogR << 8) & 0xF800) | ((gCurLevel->fogG << 3) & 0x7C0) |
                      ((gCurLevel->fogB >> 2) & 0x3E) | 1;
-    for (i = 0; i < bdl_cur->n; i++) {
-        h = ((u8 * (*)(u16, s32)) asset_load_persistent)(bdl_cur->ids[i], 0);
+    for (i = 0; i < bdl_cur->tileCount; i++) {
+        h = ((FrontendImage *(*)(u16, s32)) asset_load_persistent)(bdl_cur->tileIds[i], 0);
         if (h == NULL) {
             t = NULL;
         } else {
             r.y = 0;
             r.x = 0;
-            r.w = h[8] * 2;
-            r.h = h[9] * 2;
+            r.w = h->halfWidth * 2;
+            r.h = h->halfHeight * 2;
             t = h;
         }
-        bdl_cur->tex[i] = t;
+        bdl_cur->tiles[i] = t;
         if (i == 0) {
-            bdl_cur->r = r;
-        } else if (r.w != bdl_cur->r.w || r.h != bdl_cur->r.h) {
+            bdl_cur->tileRect = r;
+        } else if (r.w != bdl_cur->tileRect.w || r.h != bdl_cur->tileRect.h) {
             ((void (*)(char *))debug_printf)("Backdrop tiles differ in size!");
             return 0;
         }
@@ -795,9 +786,6 @@ s32 backdrop_load(s32 idx) {
     return 1;
 }
 
-#define BDL ((u8 *)bdl_cur)
-#define BDL_W (*(s32 *)(BDL + 0x28))
-#define BDL_H (*(s32 *)(BDL + 0x30))
 void backdrop_draw_layer(GfxW **gp, s32 x, s32 y, u8 flag) {
     s32 pad[2];
     GfxW *g = *gp;
@@ -814,19 +802,19 @@ void backdrop_draw_layer(GfxW **gp, s32 x, s32 y, u8 flag) {
     if (bdl_cur == NULL) {
         return;
     }
-    total = BDL_W * *(u16 *)(BDL + 4);
+    total = bdl_cur->tileRect.w * bdl_cur->columns;
     while (x < 0) {
         x += (u16)total;
     }
     x %= (u16)total;
     asm volatile("");
     {
-    register s32 h asm("$7") = BDL_H; register s32 ny asm("$2"); register s32 r asm("$8"); register s32 r1 asm("$3"); s32 rx;
+    register s32 h asm("$7") = bdl_cur->tileRect.h; register s32 ny asm("$2"); register s32 r asm("$8"); register s32 r1 asm("$3"); s32 rx;
     ty = y / h;
     r = y % h;
     asm volatile("");
-    col = x / BDL_W;
-    r1 = x % BDL_W;
+    col = x / bdl_cur->tileRect.w;
+    r1 = x % bdl_cur->tileRect.w;
     asm volatile("");
     ty -= (u32)y >> 31;
     rx = r1;
@@ -859,12 +847,12 @@ void backdrop_draw_layer(GfxW **gp, s32 x, s32 y, u8 flag) {
         m1 = ~sy; m1 >>= 31; asm("":"=r"(sy):"0"(sy)); m2 = ~sy; m2 >>= 31;
         nf = fl == 0;
         do {
-            u8 *bb;
-            if (ty < 0 || ty >= *(u16 *)((bb = BDL) + 6)) {
+            Backdrop *bb;
+            if (ty < 0 || ty >= (bb = bdl_cur)->rows) {
 if (!fl) {
- register s32 x0 asm("$9"); register s32 y0 asm("$10"); register GfxW *gg asm("$6"); register s32 H asm("$4"); register s32 W asm("$5"); register s32 x1 asm("$5"); register s32 y1 asm("$7"); register s32 c asm("$8"); register s32 m asm("$3"); register u8 *q asm("$2");
- m = ~sx; q = BDL; gg = g; m >>= 31; x0 = sx & m;  H = *(s32 *)(q + 0x30); W = *(s32 *)(q + 0x28); y1 = sy + H;
- {register s32 lx asm("$4"); lx = gScreenWidth; c = *(u16 *)(q + 0x22); x1 = sx + W; y0 = sy & m1; if (lx < x1) x1 = lx; }
+ register s32 x0 asm("$9"); register s32 y0 asm("$10"); register GfxW *gg asm("$6"); register s32 H asm("$4"); register s32 W asm("$5"); register s32 x1 asm("$5"); register s32 y1 asm("$7"); register s32 c asm("$8"); register s32 m asm("$3"); register Backdrop *q asm("$2");
+ m = ~sx; q = bdl_cur; gg = g; m >>= 31; x0 = sx & m;  H = q->tileRect.h; W = q->tileRect.w; y1 = sy + H;
+ {register s32 lx asm("$4"); lx = gScreenWidth; c = q->color; x1 = sx + W; y0 = sy & m1; if (lx < x1) x1 = lx; }
  {register s32 ly asm("$3"); ly = gScreenHeight; if (ly < y1) y1 = ly; }
  { register GfxW *a_ asm("$2"); register GfxW *b_ asm("$3"); register GfxW *d_ asm("$4");
  a_ = gg; asm("":"=r"(a_):"0"(a_)); gg++; b_ = gg; asm("":"=r"(b_):"0"(b_)); gg++; d_ = gg; asm("":"=r"(d_):"0"(d_)); gg++;
@@ -876,12 +864,12 @@ if (!fl) {
 }
             } else {
                 register s32 t asm("$4");
-                t = *(bb + (col + ty * *(u16 *)(bb + 4)) + 0xA); asm("":"=r"(t):"0"(t));
+                t = bb->map[col + ty * bb->columns]; asm("":"=r"(t):"0"(t));
                 if (t == 0) {
 if (!fl) {
- register s32 x0 asm("$9"); register s32 y0 asm("$10"); register GfxW *gg asm("$6"); register s32 H asm("$3"); register s32 W asm("$4"); register s32 x1 asm("$7"); register s32 y1 asm("$8"); register s32 c asm("$5"); register s32 m asm("$2"); register u8 *q asm("$5");
- q = bb; m = ~sx; gg = g; H = *(s32 *)(q + 0x30); W = *(s32 *)(q + 0x28); m >>= 31;
- {register s32 lx asm("$3"); c = *(u16 *)(q + 0x22); x0 = sx & m; y1 = sy + H;  lx = gScreenWidth; x1 = sx + W; y0 = sy & m2; if (lx < x1) x1 = lx; }
+ register s32 x0 asm("$9"); register s32 y0 asm("$10"); register GfxW *gg asm("$6"); register s32 H asm("$3"); register s32 W asm("$4"); register s32 x1 asm("$7"); register s32 y1 asm("$8"); register s32 c asm("$5"); register s32 m asm("$2"); register Backdrop *q asm("$5");
+ q = bb; m = ~sx; gg = g; H = q->tileRect.h; W = q->tileRect.w; m >>= 31;
+ {register s32 lx asm("$3"); c = q->color; x0 = sx & m; y1 = sy + H;  lx = gScreenWidth; x1 = sx + W; y0 = sy & m2; if (lx < x1) x1 = lx; }
  {register s32 ly asm("$3"); ly = gScreenHeight; if (ly < y1) y1 = ly; }
  { register GfxW *a_ asm("$2"); register GfxW *b_ asm("$3"); register GfxW *d_ asm("$4");
  a_ = gg; asm("":"=r"(a_):"0"(a_)); gg++; b_ = gg; asm("":"=r"(b_):"0"(b_)); gg++; d_ = gg; asm("":"=r"(d_):"0"(d_)); gg++;
@@ -896,14 +884,14 @@ if (!fl) {
                         GW(g++, kba, 0x200000);
                     }
                     { register GfxW *w asm("$3"); register u8 *cb asm("$5"); register s32 a2_ asm("$6"); register s32 a3_ asm("$7"); register GfxW **a0_ asm("$4"); register s32 k asm("$2");
-                    w = g;  cb = BDL; a2_ = sx;  g = w + 1; w->w0 = 0xE7000000; asm volatile(""); k = t * 4; cb = cb + k; asm volatile(""); w->w1 = 0;  { register s32 *sp asm("$29"); sp[4] = nf; asm volatile(""); cb = *(u8 **)(cb + 0x30); a3_ = sy; a0_ = &g; ((void (*)(GfxW **, void *, s32, s32))backdrop_draw_tile)(a0_, cb, a2_, a3_); }}
+                    w = g;  cb = (u8 *)bdl_cur; a2_ = sx;  g = w + 1; w->w0 = 0xE7000000; asm volatile(""); k = t * 4; cb = cb + k; asm volatile(""); w->w1 = 0;  { register s32 *sp asm("$29"); sp[4] = nf; asm volatile(""); cb = *(u8 **)(cb + 0x30); a3_ = sy; a0_ = &g; ((void (*)(GfxW **, void *, s32, s32))backdrop_draw_tile)(a0_, cb, a2_, a3_); }}
                 }
             }
-            sx += BDL_W; col = (col + 1) % *(u16 *)(BDL + 4);
+            sx += bdl_cur->tileRect.w; col = (col + 1) % bdl_cur->columns;
         } while (sx < gScreenWidth);
         }
         sx = sx0;
-        sy += BDL_H; ty++; col = col0;
+        sy += bdl_cur->tileRect.h; ty++; col = col0;
     } while (sy < gScreenHeight);
     }
     GW(g++, 0xBA001301, 0x80000);
@@ -913,7 +901,7 @@ if (!fl) {
     *gp = g;
 }
 
-s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
+s32 backdrop_draw(GfxW **gp, Player *pl, u8 force) {
     GfxW *g;
     u8 negx;
     u8 negz;
@@ -924,7 +912,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     negz = 0;
     g = *gp;
 
-    if ((*(s32 *)(cam + 0xF4) == 4 && gDeathCause < 3) || ((u16)((s32 (*)(void))screen_wipe_get_state)() && !force)) {
+    if ((pl->mode == 4 && gDeathCause < 3) || ((u16)((s32 (*)(void))screen_wipe_get_state)() && !force)) {
         {
         register s32 rv asm("$2"); register GfxW *p1 asm("$4"); register u32 c1 asm("$6"); register u32 w asm("$5"); register GfxW *p2 asm("$7"); register u32 h asm("$3");
         p1 = g++; c1 = 0x10001; asm(""::"r"(c1)); w = gScreenWidth; p2 = g; asm(""::"r"(p2)); h = 0xF7000000; p1->w0 = h; h = gScreenHeight; g++; rv = 1; asm(""::"r"(rv),"r"(g)); p1->w1 = c1;
@@ -951,7 +939,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
         }
         return 0;
     }
-    y = -gCameraForwardY * 400.0f + ((s16)*(u16 *)((u8 *)bdl_cur + 8) >> 1) - 60.0f;
+    y = -gCameraForwardY * 400.0f + ((s16)*(u16 *)&bdl_cur->offsetY >> 1) - 60.0f;
     x = gCameraForwardX;
     z = gCameraForwardZ;
     if (x < 0.0f) {
@@ -998,7 +986,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
             a -= 1.0;
         }
     }
-    backdrop_draw_layer(gp, ({ register f64 m asm("$f0"); m = *(s32 *)((u8 *)bdl_cur + 0x28); m = a * m; m = m * *(u16 *)((u8 *)bdl_cur + 4); (s32)m; }),
+    backdrop_draw_layer(gp, ({ register f64 m asm("$f0"); m = bdl_cur->tileRect.w; m = a * m; m = m * bdl_cur->columns; (s32)m; }),
                         y, force);
         g = *gp;
         { register s32 rv asm("$2"); register GfxW *p1 asm("$4"); register u32 c asm("$3"); rv = 1; asm(""::"r"(rv)); c = 0xE7000000; p1 = g++; p1->w0 = c; p1->w1 = 0; *gp = g; return rv; }
@@ -1747,7 +1735,7 @@ s32 obj_hit_handler(Enemy *o, s16 dmg, s16 type, s32 idx)
       {
         p = *(Vec3f *)o->chr->mtx[3];
         p.y += 4.0f;
-        ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
+        ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, &((SpawnedObj *)obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t))->u);
       }
       sfx_stop_owner(&gSfxPlayer, o->chr);
       o->state = 6;
@@ -1910,7 +1898,7 @@ s32 obj_hit_handler(Enemy *o, s16 dmg, s16 type, s32 idx)
             obj_spawn_debris(0, 6, 0x28, 0x06450805, p.x, p.y + 8.0f, p.z, 1.0f);
             f = 1;
             e = (void *)o->chr;
-            switch (*((u16 *) ((*((u8 **) (((u8 *) e) + 0xD8))) + 0x110E)))
+            switch (((Character *)e)->animSet->charType)
             {
               case 0x1B:
                 f = 0;
@@ -2007,7 +1995,7 @@ s32 obj_hit_handler(Enemy *o, s16 dmg, s16 type, s32 idx)
             s32 id;
             p = *(Vec3f *)o->chr->mtx[3];
             p.y += 4.0f;
-            switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->triggers.actions + ((s16)t * 4)))) + 8))))
+            switch ((s32) gCurLevel->triggers.actions[(s16)t]->arg)
             {
               case 5:
                 id = 0x0AA10000;
@@ -2160,7 +2148,7 @@ s32 obj_hit_handler(Enemy *o, s16 dmg, s16 type, s32 idx)
         {
           p = *(Vec3f *)o->chr->mtx[3];
           p.y += 4.0f;
-          ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
+          ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, &((SpawnedObj *)obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t))->u);
           return 1;
         }
         return 1;
