@@ -851,19 +851,19 @@ void enemy_spawn_explosion(Enemy *obj) {
     obj_spawn(0x07E10075, 0, pos, 3.5f, 0, 0);
 }
 
-s32 obj_touches_player(u8 *o) {
+s32 obj_touches_player(SpawnedObj *o) {
     f32 r;
     f32 d;
 
-    d = __builtin_fabsf(*(f32 *)(o + 0x34) - gPlayer->mtx[0][0x30 / 4]);
-    if (*(s32 *)&gPlayer->mtx[0][0x2F0 / 4] != 0x10) {
-        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (gPlayer->mtx[0][0x34 / 4] + 4.0f));
+    d = __builtin_fabsf(o->mtx[3][0] - gPlayer->mtx[3][0]);
+    if (gPlayer->state != 0x10) {
+        d += __builtin_fabsf(o->mtx[3][1] - (gPlayer->mtx[3][1] + 4.0f));
         r = 5.0f;
     } else {
-        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (gPlayer->mtx[0][0x34 / 4] + 2.0f));
+        d += __builtin_fabsf(o->mtx[3][1] - (gPlayer->mtx[3][1] + 2.0f));
         r = 2.0f;
     }
-    d += __builtin_fabsf(*(f32 *)(o + 0x3C) - gPlayer->mtx[0][0x38 / 4]);
+    d += __builtin_fabsf(o->mtx[3][2] - gPlayer->mtx[3][2]);
     return d < r;
 }
 
@@ -916,13 +916,13 @@ s32 projectile_check_hit(SpawnedObj *o) {
         if (gPlayer->mode == 2) {
             bossfight_hit_racer(1);
         } else if (*(s32 *)&o->flags == 0x0D410864) {
-            if ((*(f32 *)((u8 *)(*hit) + 0x12C)) == 1.0f) {
-                v[0] = (*(f32 *)((u8 *)(*hit) + 0x70));
-                v[1] = (*(f32 *)((u8 *)(*hit) + 0x74)) + 0.0f;
-                v[2] = (*(f32 *)((u8 *)(*hit) + 0x78));
+            if (((Character *)*hit)->scale == 1.0f) {
+                v[0] = ((Character *)*hit)->mtx[3][0];
+                v[1] = ((Character *)*hit)->mtx[3][1] + 0.0f;
+                v[2] = ((Character *)*hit)->mtx[3][2];
                 {
-                    u8 *ns = obj_spawn(0x38, 0, v, 0.01f, NULL, 0);
-                    { u8 *lv; lv = OLV; i = 0; if (*(u32 *)(lv + 0x104) != 0) { do { if (hit == (void **)(*(u8 **)(lv + 0x108) + (u16)i * 0xC0)) { *(s16 *)(ns + 0x5C) = i; } lv = OLV; i++; } while ((u16)i < *(u32 *)(lv + 0x104)); } }
+                    SpawnedObj *ns = obj_spawn(0x38, 0, v, 0.01f, NULL, 0);
+                    { LevelState *lv; lv = gCurLevel; i = 0; if ((u32)lv->enemyCount != 0) { do { if (hit == (void **)&lv->enemies[(u16)i]) { ns->state = i; } lv = gCurLevel; i++; } while ((u16)i < (u32)lv->enemyCount); } }
                 }
             }
         } else {
@@ -1202,16 +1202,16 @@ s32 player_find_target(Player *o, LevelState *lv) {
     f32 best = 10000.0f;
     s32 bi = -1;
     s32 i;
-    u8 *tgt = NULL;
+    f32 (*tgt)[4] = NULL;
     s32 *mode = &gWeaponTypes[o->curWeapon].kind;
     f32 d;
     f32 v[3];
     Enemy *e;
-    u8 *p;
+    f32 (*p)[4];
 
     for (i = 0; i < lv->activeEnemyCount; i++) {
-        e = (Enemy *)((u8 *)&lv->enemies[lv->activeEnemies[i]]);
-        if (!(e->flags & 8) && ((u8 *)e->chr)[0x135] != 0 && e->state != 6 &&
+        e = &lv->enemies[lv->activeEnemies[i]];
+        if (!(e->flags & 8) && e->chr->onScreen != 0 && e->state != 6 &&
             (u8)obj_dir_to_obj(o, e->chr->mtx, &d) && (u8)enemy_can_be_hit(e) && d < best) {
             best = d;
             bi = i;
@@ -1240,9 +1240,9 @@ s32 player_find_target(Player *o, LevelState *lv) {
     if (*mode == 8) {
         return 4;
     }
-    v[0] = *(f32 *)(tgt + 0x30) - o->mtx[3][0];
-    v[1] = (*(f32 *)(tgt + 0x34) + 3.0f) - (o->mtx[3][1] + 4.0f);
-    v[2] = *(f32 *)(tgt + 0x38) - o->mtx[3][2];
+    v[0] = tgt[3][0] - o->mtx[3][0];
+    v[1] = (tgt[3][1] + 3.0f) - (o->mtx[3][1] + 4.0f);
+    v[2] = tgt[3][2] - o->mtx[3][2];
     d = __builtin_fsqrt(v[0] * v[0] + v[2] * v[2]);
     d = v[1] / d;
     if (d > 11.43f) {
@@ -1574,8 +1574,8 @@ s32 hud_stub(void) {
 
 void hud_draw_icon(Gfx **gp, s32 x, s32 y, u16 id, u8 alpha) {
     Gfx *g;
-    u8 *a;
-    u8 *t;
+    FrontendImage *a;
+    FrontendImage *t;
     s32 x4, y4, x2, y2;
 
     if (gHiRes != 0) {
@@ -1584,32 +1584,32 @@ void hud_draw_icon(Gfx **gp, s32 x, s32 y, u16 id, u8 alpha) {
     }
     g = *gp;
     a = asset_load_persistent(id, 0);
-    if (a != NULL && *(s32 *)(a + 4) != 0) {
+    if (a != NULL && (s32)a->pixels != 0) {
         if (x & 0x8000) {
-            x -= a[8] | 0x8000;
+            x -= a->halfWidth | 0x8000;
         }
         x4 = x * 4;
         y4 = y * 4;
-        x2 = x4 + a[8] * 8;
-        y2 = y4 + a[9] * 8;
+        x2 = x4 + a->halfWidth * 8;
+        y2 = y4 + a->halfHeight * 8;
         gDPSetEnvColor(g++, 0xFF, 0xFF, 0xFF, alpha);
-        if (a[0xA] & 1) {
+        if (a->flags & 1) {
             gDPWord(g++, 0xBA001402, 0x100000);
             gDPWord(g++, 0xFCFFABFF, 0xFFFCFE38);
-            gDPLoadMultiBlock(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1),
-                              (a[9] << 1), 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadMultiBlock(g++, (s32)a->pixels - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a->halfWidth << 1),
+                              (a->halfHeight << 1), 0, 0, 0, 0, 0, 0, 0);
             t = ((void *(*)(u16))asset_load_temp)(id + 1);
-            gDPLoadMultiBlock_4b(g++, *(s32 *)(t + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, (t[8] << 1), (t[9] << 1), 0, 0,
+            gDPLoadMultiBlock_4b(g++, (s32)t->pixels - 0x80000000, 0x190, 1, G_IM_FMT_I, (t->halfWidth << 1), (t->halfHeight << 1), 0, 0,
                                  0, 0, 0, 0, 0);
             gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0,
-                                    ((a[9] << 1) - 1) << 5, 0x400, 0xFC00);
+                                    ((a->halfHeight << 1) - 1) << 5, 0x400, 0xFC00);
             gDPWord(g++, 0xBA001402, 0);
             gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
         } else {
-            gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, 0, 0,
-                               (a[8] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+            gDPLoadTextureTile(g++, (s32)a->pixels - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a->halfWidth << 1), 0, 0, 0,
+                               (a->halfWidth << 1) - 1, (a->halfHeight << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
             gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0,
-                                    ((a[9] << 1) - 1) << 5, 0x400, 0xFC00);
+                                    ((a->halfHeight << 1) - 1) << 5, 0x400, 0xFC00);
         }
         *gp = g;
     }
@@ -1623,27 +1623,27 @@ s32 id;
 u8 alpha;
 {
     Gfx *g;
-    u8 *a;
-    u8 *t;
+    FrontendImage *a;
+    FrontendImage *t;
     s32 W, H;
     s32 col, sx, row, rh, sy, cw;
 
     g = *gp;
     a = asset_load_persistent(id & 0xFFFF, 0);
-    if (a[0xA] & 1) {
+    if (a->flags & 1) {
         t = ((void *(*)(u16))asset_load_temp)(id + 1);
     }
-    if (a != NULL && *(s32 *)(a + 4) != 0) {
+    if (a != NULL && (s32)a->pixels != 0) {
         col = 0;
         if (x & 0x8000) {
-            x -= a[8] | 0x8000;
+            x -= a->halfWidth | 0x8000;
         }
         sx = x;
         { u8 w8;
         u8 h8;
         Gfx *e = g++;
         rh = 32;
-        w8 = a[8]; h8 = a[9];
+        w8 = a->halfWidth; h8 = a->halfHeight;
         row = 0;
         e->words.w0 = 0xFB000000; e->words.w1 = alpha | ~0xFF;
         H = h8 * 2;
@@ -1655,19 +1655,19 @@ u8 alpha;
                 if (W < col + 32) {
                     cw = W - col;
                 }
-                if (a[0xA] & 1) {
+                if (a->flags & 1) {
                     gDPWord(g++, 0xBA001402, 0x100000);
                     gDPWord(g++, 0xFCFFABFF, 0xFFFCFE38);
-                    gDPLoadMultiTile(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, a[8] * 2, 0,
+                    gDPLoadMultiTile(g++, (s32)a->pixels - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, a->halfWidth * 2, 0,
                                      col, row, col + cw - 1, row + rh - 1, 0, 0, 0, 0, 0, 0, 0);
-                    gDPLoadMultiTile_4b(g++, *(s32 *)(t + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, t[8] * 2, 0,
+                    gDPLoadMultiTile_4b(g++, (s32)t->pixels - 0x80000000, 0x190, 1, G_IM_FMT_I, t->halfWidth * 2, 0,
                                         col, row, col + cw - 1, row + rh - 1, 0, 0, 0, 0, 0, 0, 0);
                     gSPScisTextureRectangle(g++, sx * 4, (sy - rh) * 4, (sx + cw) * 4, sy * 4, 0, col << 5,
                                             (row + rh - 1) << 5, 0x400, 0xFC00);
                     gDPWord(g++, 0xBA001402, 0);
                     gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
                 } else {
-                    gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, a[8] * 2, 0,
+                    gDPLoadTextureTile(g++, (s32)a->pixels - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, a->halfWidth * 2, 0,
                                        col, row, col + cw - 1, row + rh - 1, 0, 0, 0, 0, 0, 0, 0);
                     gSPScisTextureRectangle(g++, sx * 4, (sy - rh) * 4, (sx + cw) * 4, sy * 4, 0, col << 5,
                                             (row + rh - 1) << 5, 0x400, 0xFC00);
@@ -1710,8 +1710,8 @@ u8 alpha;
     }
 void hud_draw_sprite(Gfx **gp, s32 x, s32 y, s32 id_, f32 scale, s32 frame) {
     Gfx *g;
-    u8 *a;
-    u8 *m;
+    FrontendImage *a;
+    FrontendImage *m;
     s32 x4, y4, x2, y2;
     u16 uls;
     u32 d;
@@ -1725,18 +1725,18 @@ void hud_draw_sprite(Gfx **gp, s32 x, s32 y, s32 id_, f32 scale, s32 frame) {
     asm("":"=r"(id):"0"(id_));
     a = asset_load_persistent((u16)id, 0);
     fr = frame; asm("":"=r"(fr):"0"(fr));
-    if (a != NULL && *(s32 *)(a + 4) != 0) {
+    if (a != NULL && (s32)a->pixels != 0) {
         if (x & 0x8000) {
             x -= 0x8000;
             {
-                register f32 f asm("$f2"); f = (f32)(s32)(f32)((s16)frame == -1 ? a[8] : a[9]); f = f * scale;
+                register f32 f asm("$f2"); f = (f32)(s32)(f32)((s16)frame == -1 ? a->halfWidth : a->halfHeight); f = f * scale;
                 x = (f32)x - f;
             }
         }
         x4 = x * 4;
         y4 = y * 4;
-        x2 = x4 + (u16)(u32)((f32)(((s16)fr == -1 ? a[8] : a[9]) * 2) * scale) * 4;
-        y2 = y4 + (u16)(u32)((f32)((a[9] << 1)) * scale) * 4;
+        x2 = x4 + (u16)(u32)((f32)(((s16)fr == -1 ? a->halfWidth : a->halfHeight) * 2) * scale) * 4;
+        y2 = y4 + (u16)(u32)((f32)((a->halfHeight << 1)) * scale) * 4;
         if (gHiRes != 0) {
             x4 *= 2;
             y4 *= 2;
@@ -1744,29 +1744,29 @@ void hud_draw_sprite(Gfx **gp, s32 x, s32 y, s32 id_, f32 scale, s32 frame) {
             y2 *= 2;
             scale *= 2.0f;
         }
-        if (a[0xA] & 1) {
+        if (a->flags & 1) {
             gDPWord(g++, 0xBA001402, 0x100000);
             gDPWord(g++, 0xFC12ABFF, 0xFFFFFE38);
             if ((s16)fr == -1) {
-                gDPLoadMultiBlock(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1),
-                                  (a[9] << 1), 0, 0, 0, 0, 0, 0, 0);
+                gDPLoadMultiBlock(g++, (s32)a->pixels - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a->halfWidth << 1),
+                                  (a->halfHeight << 1), 0, 0, 0, 0, 0, 0, 0);
             } else {
-                uls = (s16)fr * ((a[9] << 1));
-                gDPLoadMultiTile(g++, *(s32 *)(a + 4) - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, uls,
-                                 0, uls + (a[9] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                uls = (s16)fr * ((a->halfHeight << 1));
+                gDPLoadMultiTile(g++, (s32)a->pixels - 0x80000000, 0, 0, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a->halfWidth << 1), 0, uls,
+                                 0, uls + (a->halfHeight << 1) - 1, (a->halfHeight << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
             }
             m = ((void *(*)(u16))asset_load_temp)(id + 1);
             d = (1.0f / scale) * 1024.0f;
             asm("":"=r"(dx):"0"(d));
             dy = -d;
             if ((s16)fr == -1) {
-                gDPLoadMultiBlock_4b(g++, *(s32 *)(m + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, (m[8] << 1), (m[9] << 1), 0, 0,
+                gDPLoadMultiBlock_4b(g++, (s32)m->pixels - 0x80000000, 0x190, 1, G_IM_FMT_I, (m->halfWidth << 1), (m->halfHeight << 1), 0, 0,
                                      0, 0, 0, 0, 0);
-                gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0, (a[9] << 6) - 0x20, dx, dy);
+                gSPScisTextureRectangle(g++, x4, y4, x2, y2, 0, 0, (a->halfHeight << 6) - 0x20, dx, dy);
             } else {
-                gDPLoadMultiTile_4b(g++, *(s32 *)(m + 4) - 0x80000000, 0x190, 1, G_IM_FMT_I, (m[8] << 1), 0, uls, 0,
-                                    uls + (m[9] << 1) - 1, (m[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
-                STR2(g++, x4, y4, x2, y2, 0, ((uls << 5) - 0x10) & 0xFFFF, (a[9] << 6) - 0x20, d, dy, dx);
+                gDPLoadMultiTile_4b(g++, (s32)m->pixels - 0x80000000, 0x190, 1, G_IM_FMT_I, (m->halfWidth << 1), 0, uls, 0,
+                                    uls + (m->halfHeight << 1) - 1, (m->halfHeight << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                STR2(g++, x4, y4, x2, y2, 0, ((uls << 5) - 0x10) & 0xFFFF, (a->halfHeight << 6) - 0x20, d, dy, dx);
             }
             gDPWord(g++, 0xBA001402, 0);
             gDPWord(g++, 0xFC12D225, 0xFFA7FFFF);
@@ -1775,14 +1775,14 @@ void hud_draw_sprite(Gfx **gp, s32 x, s32 y, s32 id_, f32 scale, s32 frame) {
             asm("":"=r"(dx):"0"(d2));
             dy = -d2;
             if ((s16)fr == -1) {
-                gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, 0, 0,
-                                   (a[8] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
-                STR2(g++, x4, y4, x2, y2, 0, 0, (a[9] << 6) - 0x20, d2, dy, dx);
+                gDPLoadTextureTile(g++, (s32)a->pixels - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a->halfWidth << 1), 0, 0, 0,
+                                   (a->halfWidth << 1) - 1, (a->halfHeight << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                STR2(g++, x4, y4, x2, y2, 0, 0, (a->halfHeight << 6) - 0x20, d2, dy, dx);
             } else {
-                uls = (s16)fr * ((a[9] << 1));
-                gDPLoadTextureTile(g++, *(s32 *)(a + 4) - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a[8] << 1), 0, uls, 0,
-                                   uls + (a[9] << 1) - 1, (a[9] << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
-                STR2(g++, x4, y4, x2, y2, 0, ((uls << 5) - 0x10) & 0xFFFF, (a[9] << 6) - 0x20, d2, dy, dx);
+                uls = (s16)fr * ((a->halfHeight << 1));
+                gDPLoadTextureTile(g++, (s32)a->pixels - 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, (a->halfWidth << 1), 0, uls, 0,
+                                   uls + (a->halfHeight << 1) - 1, (a->halfHeight << 1) - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+                STR2(g++, x4, y4, x2, y2, 0, ((uls << 5) - 0x10) & 0xFFFF, (a->halfHeight << 6) - 0x20, d2, dy, dx);
             }
         }
         *gp = g;

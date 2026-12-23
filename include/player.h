@@ -11,7 +11,8 @@ typedef struct {
     u16 type;
     u8 owned;
     u16 model;  /* model to load when starting with this weapon */
-    u8 padC[0xC];
+    s16 offset[3];  /* where the weapon sits in the hand */
+    s16 muzzle[3];  /* where its shots start */
 } PlayerWeapon;
 
 typedef struct {
@@ -24,7 +25,7 @@ typedef struct {
     /* 0x0CA */ u16 animFrame;
     u8 padCC[0x28];
     /* 0x0F4 */ s32 mode;  /* 0 normal, 2 boss fight, 4 dead */
-    u8 padF8[0x4];
+    /* 0x0F8 */ u16 anim1Frames;  /* frames spent in animation 1, stops at 100 */
     /* 0x0FC */ s32 health;
     /* 0x100 */ s32 lives;
     /* 0x104 */ PlayerWeapon weapons[13];

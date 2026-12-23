@@ -94,22 +94,21 @@ typedef struct {
     u8 p1[23];
 } TccState;
 extern TccState tcc_states[] __asm__("gPlayerStateAnims");
-extern u8 *tcc_pl __asm__("gPlayer");
 extern u8 tcc_anims[] __asm__("gAnimInfo");
 void player_draw_attachment();
 s32 cutscene_allows_camera(void);
 void player_draw_main_attachment(void *a0, void *a1) {
-    Player *pl = (Player *)tcc_pl;
+    Player *pl = gPlayer;
     u16 id = pl->anim;
     TccAnim *a = (TccAnim *)(tcc_anims + tcc_states[id].anim * 28);
 
     if (pl->characterSwapped != 0) {
         player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, id, pl->animFrame, pl->altCharacter == 0, 0);
-    } else if (cutscene_allows_camera() && tcc_pl[0x5CC] == 0) {
-        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
-                            tcc_pl[0x5B0]);
+    } else if (cutscene_allows_camera() && gPlayer->isBossFight == 0) {
+        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, gPlayer->anim, gPlayer->animFrame, gPlayer->altCharacter,
+                            gPlayer->altCharacter);
     } else {
-        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, *(u16 *)(tcc_pl + 0xC8), *(u16 *)(tcc_pl + 0xCA), tcc_pl[0x5B0],
+        player_draw_attachment(a0, a1, &gPlayerAttachmentMtx, a->dl, gPlayer->anim, gPlayer->animFrame, gPlayer->altCharacter,
                             0);
     }
 }
@@ -379,27 +378,14 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
     }
 }
 
-void model_offset_vertices(s32 arg0) {
-    s32 temp_a0;
-    s32 var_a1;
-    u16 *temp_v1;
-    void *temp_a0_2;
-    void *temp_a2;
-    void *temp_v1_2;
+void model_offset_vertices(s32 id) {
+    Model *m = M2C_FIELD(model_table_lookup(id & 0xFFFF), Model **, 0xC);
+    s32 i;
 
-    temp_a2 = M2C_FIELD(model_table_lookup(arg0 & 0xFFFF), void **, 0xC);
-    var_a1 = M2C_FIELD(temp_a2, u16 *, 0) - 1;
-    if (var_a1 >= 0) {
-        do {
-            temp_a0 = var_a1 * 0x10;
-            temp_v1 = temp_a0 + M2C_FIELD(temp_a2, s32 *, 0xC);
-            *temp_v1 -= 0xD;
-            temp_v1_2 = temp_a0 + M2C_FIELD(temp_a2, s32 *, 0xC);
-            M2C_FIELD(temp_v1_2, u16 *, 2) = (u16)(M2C_FIELD(temp_v1_2, u16 *, 2) - 0x1E);
-            temp_a0_2 = temp_a0 + M2C_FIELD(temp_a2, s32 *, 0xC);
-            var_a1 -= 1;
-            M2C_FIELD(temp_a0_2, u16 *, 4) = (u16)(M2C_FIELD(temp_a0_2, u16 *, 4) - 1);
-        } while (var_a1 >= 0);
+    for (i = m->numVerts - 1; i >= 0; i--) {
+        m->verts[i].x -= 13;
+        m->verts[i].y -= 30;
+        m->verts[i].z -= 1;
     }
 }
 

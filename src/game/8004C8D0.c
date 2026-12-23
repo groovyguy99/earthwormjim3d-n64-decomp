@@ -2598,7 +2598,7 @@ s32 player_set_move_speed(f32 spd, Player *p) {
     def:
         if (p->unk286 <= 0) {
             p->targetSpeed = spd;
-            if (spd == 0.0f && p->anim == 1 && (*(u16 *)(((u8 *)p) + 0xF8)) >= 0x1F) {
+            if (spd == 0.0f && p->anim == 1 && p->anim1Frames >= 0x1F) {
                 p->state = 4;
                 p->animLoop = 0;
                 p->targetSpeed = 0.0f;
@@ -2829,7 +2829,7 @@ s32 player_tick(Player *p) {
     f32 v[3];
     f32 sl[3];
     f32 wv[3];
-    u8 *w;
+    PlayerWeapon *w;
     u8 s3;
     f32 c4, cc;
 #define st p->state
@@ -2858,7 +2858,7 @@ s32 player_tick(Player *p) {
         vel[2] = -p->mtx[0][2] * 0.3f;
         *(Vec3f *)sp = *(Vec3f *)&p->mtx[3][0];
         sp[1] += 3.0f;
-        *(s16 *)((u8 *)obj_spawn(0x094D04B0, 0x14, sp, rand_signed_float() * 0.5f + 1.0f, vel, 0) + 0x5C) = 1;
+        ((SpawnedObj *)obj_spawn(0x094D04B0, 0x14, sp, rand_signed_float() * 0.5f + 1.0f, vel, 0))->state = 1;
         sfx_play(&gSfxPlayer, 0x5E, 0x7F, (u32)(rand_signed_float() * 30.0f + 160.0f), (f32 *)p, 1);
     }
     if (p->state != 0xD && p->anim != 0x21) {
@@ -2940,14 +2940,14 @@ s32 player_tick(Player *p) {
         }}}
     }
     if (p->anim != 1) {
-        (*(u16 *)((u8 *)p + 0xF8)) = 0;
+        p->anim1Frames = 0;
         n[0] = 0.0f;
         n[2] = 0.0f;
         n[1] = 1.0f;
-    } else if ((*(u16 *)((u8 *)p + 0xF8)) < 0x64) {
-        (*(u16 *)((u8 *)p + 0xF8))++;
+    } else if (p->anim1Frames < 0x64) {
+        p->anim1Frames++;
     }
-    ((void (*)(Vec3f, Vec3f, u8 *, u8 *, s32))vec3_rotate_toward)(*(Vec3f *)n, p->moveDir, (u8 *)p + 0x2B4, p, 0);
+    ((void (*)(Vec3f, Vec3f, u8 *, u8 *, s32))vec3_rotate_toward)(*(Vec3f *)n, p->moveDir, &p->up, p, 0);
     if (p->state == 0xD) {
         player_fly_update(p);
     }
@@ -3019,7 +3019,7 @@ s32 player_tick(Player *p) {
         player_set_anim_frame(0, p);
     }
     if (p->shotFired != 0 || (p->shotWeapon == 9 && (p->flags & 0x20) && p->fireFrame == 6)) {
-        w = (u8 *)p + (p->shotWeapon * 0x18 + 0x104);
+        w = &p->weapons[p->shotWeapon];
         if (p->state == 0x18) {
             v[0] = p->mtx[3][0];
             v[1] = p->mtx[3][1] + 8.0f;
@@ -3028,9 +3028,9 @@ s32 player_tick(Player *p) {
             p->shotFired = 0;
         } else {
         player_build_matrix(NULL, p, 0);
-        v[0] = *(s16 *)(w + 0x12);
-        v[1] = *(s16 *)(w + 0x14);
-        v[2] = *(s16 *)(w + 0x16);
+        v[0] = w->muzzle[0];
+        v[1] = w->muzzle[1];
+        v[2] = w->muzzle[2];
         mtxf_mul_vec3_affine(v, v, p->weaponMtx);
         PT_DIV8(v[0]);
         PT_DIV8(v[1]);
@@ -3039,13 +3039,13 @@ s32 player_tick(Player *p) {
             player_fire_weapon((f32 *)p, v, w);
             p->shotFired = 0;
         } else if (s3) {
-            u8 *o;
+            SpawnedObj *o;
             wv[2] = 0.0f;
             wv[0] = 0.0f;
             wv[1] = 0.3f;
             o = obj_spawn(0x08AD04B0, 0x14, v, 0.5f, wv, 0);
             if (o != NULL) {
-                *(s16 *)(o + 0x5C) = 1;
+                o->state = 1;
             }
         }
         }
@@ -3403,7 +3403,7 @@ void player_build_matrix(void *out, Player *pl, u8 flag)
   s32 dx;
   s32 dy;
   s32 dz;
-  u8 *e;
+  s16 (*e)[8];
   s32 row;
   if (flag)
   {
@@ -3457,18 +3457,18 @@ void player_build_matrix(void *out, Player *pl, u8 flag)
   {
     row = pl->anim;
   }
-  { PhtE *q = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[row].p0]; asm("":"=r"(q):"0"(q)); e = (u8 *)q->pts; }
-  t[0] = *((s16 *) (e + 0x40));
-  t[1] = *((s16 *) (e + 0x42));
-  t[2] = *((s16 *) (e + 0x44));
+  { PhtE *q = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[row].p0]; asm("":"=r"(q):"0"(q)); e = (s16 (*)[8])q->pts; }
+  t[0] = e[4][0];
+  t[1] = e[4][1];
+  t[2] = e[4][2];
   mtxf_mul_vec3_affine(p[0], t, &m);
-  t[0] = *((s16 *) (e + 0x60));
-  t[1] = *((s16 *) (e + 0x62));
-  t[2] = *((s16 *) (e + 0x64));
+  t[0] = e[6][0];
+  t[1] = e[6][1];
+  t[2] = e[6][2];
   mtxf_mul_vec3_affine(p[1], t, &m);
-  t[0] = *((s16 *) (e + 0x50));
-  t[1] = *((s16 *) (e + 0x52));
-  t[2] = *((s16 *) (e + 0x54));
+  t[0] = e[5][0];
+  t[1] = e[5][1];
+  t[2] = e[5][2];
   mtxf_mul_vec3_affine(p[2], t, &m);
   s[0] = p[1][0] - p[0][0];
   s[1] = p[1][1] - p[0][1];
@@ -3491,12 +3491,9 @@ void player_build_matrix(void *out, Player *pl, u8 flag)
   mtxf_orthogonalize(&r);
   r.m[3] = (r.m[7] = (r.m[11] = 0.0f));
   r.m[15] = 1.0f;
-  dy = pl->curWeapon * 0x18;
-  o[0] = *((s16 *) (((u8 *)pl + dy) + 0x110));
-  dy = pl->curWeapon * 0x18;
-  o[1] = *((s16 *) (((u8 *)pl + dy) + 0x112));
-  dz = pl->curWeapon * 0x18;
-  o[2] = *((s16 *) (((u8 *)pl + dz) + 0x114));
+  o[0] = pl->weapons[pl->curWeapon].offset[0];
+  o[1] = pl->weapons[pl->curWeapon].offset[1];
+  o[2] = pl->weapons[pl->curWeapon].offset[2];
   o[0] += 7.0f;
   o[1] += 2.0f;
   r.m[12] = ((((p[0][0] + p[1][0]) * 0.5f) + (r.m[0] * o[0])) + (r.m[8] * o[2])) + (r.m[4] * o[1]);

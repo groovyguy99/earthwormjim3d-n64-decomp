@@ -959,21 +959,6 @@ void obj_draw_animated(Gfx **gp, LevelObj *o, LevelState *lv, s8 *out, s32 vis) 
 typedef struct {
     f32 m[4][4];
 } GdM;
-typedef struct GdCell {
-    struct GdOL *objs;
-    struct GdRL *rips;
-    u8 p8[0xC];
-    s16 region;
-    u8 p16[2];
-} GdCell;
-typedef struct GdOL {
-    u16 id;
-    struct GdOL *next;
-} GdOL;
-typedef struct GdRL {
-    s32 id;
-    struct GdRL *next;
-} GdRL;
 extern s32 gCameraScripted;
 extern u8 *gAnimBuffer;
 extern u8 gMenuActive;
@@ -1152,7 +1137,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
         }
         cs <<= 3;
         if (x0 >= 0 && z0 >= 0 && x0 < lv->gridWidth && z0 < lv->gridHeight) {
-            cur = ((GdCell *)lv->grid)[x0 + z0 * lv->gridWidth].region;
+            cur = lv->grid[x0 + z0 * lv->gridWidth].region;
             if (cur == -1) {
                 cur = 0;
                 mask = -1;
@@ -1288,7 +1273,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
         GD_W(0xB900031D, 0x553038);
         cutscene_draw_level21_fade(&g);
         gfx_set_lights(&g, lv);
-        ((SF *)lv)->f[0x5CC / 4] = 9999.0f;
+        lv->unk5CC = 9999.0f;
         if (screen_wipe_get_state() != 3 && (gCurLevel->id != 0x15 || *(u32 *)&gCurLevel->frameCount >= 0xA)) {
             player_draw(&g, pl, 0);
         }
@@ -1312,9 +1297,9 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             lv->drawnScriptedCount = 0;
             for (x = x0; x <= x1; x++) {
                 for (z = z0; z <= z1; z++) {
-                    GdCell *c = &((GdCell *)lv->grid)[x + z * lv->gridWidth];
-                    GdOL *ob;
-                    GdRL *rp;
+                    LevelGridCell *c = &lv->grid[x + z * lv->gridWidth];
+                    LevelGridLink *ob;
+                    EnemyGridLink *rp;
                     cx = x * cs + (cs >> 1);
                     cz = z * cs + (cs >> 1);
                     if (c->region == -1) {
@@ -1327,34 +1312,34 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                         continue;
                     }
                     ob = c->objs;
-                    for (rp = c->rips; rp != NULL; rp = rp->next) {
+                    for (rp = c->enemies; rp != NULL; rp = rp->next) {
                         for (j = 0; j < lv->activeEnemyCount; j++) {
-                            if (lv->activeEnemies[j] == rp->id) {
+                            if (lv->activeEnemies[j] == rp->enemyIndex) {
                                 j = lv->activeEnemyCount + 1;
                             }
                         }
                         if (j == lv->activeEnemyCount) {
-                            if (char_is_on_screen((f32 *)&m, *(s32 *)&lv->enemies + rp->id * 0xC0, cam, dx, dz) &&
-                                (u8)enemy_can_be_hit(*(s32 *)&lv->enemies + rp->id * 0xC0)) {
-                                (*(u8 **)(*(s32 *)&lv->enemies + rp->id * 0xC0))[0x135] = 1;
+                            if (char_is_on_screen((f32 *)&m, &lv->enemies[rp->enemyIndex], cam, dx, dz) &&
+                                (u8)enemy_can_be_hit(&lv->enemies[rp->enemyIndex])) {
+                                lv->enemies[rp->enemyIndex].chr->onScreen = 1;
                                 if (lv->activeEnemyCount < 20) {
-                                    lv->activeEnemies[lv->activeEnemyCount++] = rp->id;
+                                    lv->activeEnemies[lv->activeEnemyCount++] = rp->enemyIndex;
                                 }
                             } else {
-                                u8 *e;
-                                (*(u8 **)(*(s32 *)&lv->enemies + rp->id * 0xC0))[0x135] = 0;
+                                Character *e;
+                                lv->enemies[rp->enemyIndex].chr->onScreen = 0;
                                 if (lv->activeEnemyCount < 20) {
-                                    e = *(u8 **)(*(s32 *)&lv->enemies + rp->id * 0xC0);
-                                    if (__builtin_fabs(AF(e, 0x74) - gPlayer->mtx[3][1]) < 90.0 ||
-                                        AH(e, 0x128) == 0) {
-                                        lv->activeEnemies[lv->activeEnemyCount++] = rp->id;
+                                    e = lv->enemies[rp->enemyIndex].chr;
+                                    if (__builtin_fabs(e->mtx[3][1] - gPlayer->mtx[3][1]) < 90.0 ||
+                                        e->health == 0) {
+                                        lv->activeEnemies[lv->activeEnemyCount++] = rp->enemyIndex;
                                     }
                                 }
                             }
                         }
                     }
                     for (; ob != NULL; ob = ob->next) {
-                        o = (LevelObj *)((u8 *)(*(s32 *)&lv->objs + ob->id * 0xD0));
+                        o = (LevelObj *)((u8 *)(*(s32 *)&lv->objs + ob->objIndex * 0xD0));
                         if (o->flagsCC & 2) {
                             continue;
                         }
@@ -1367,11 +1352,11 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                                 }
                                 if (o->props != NULL && (o->props->flags & 8)) {
                                     if (gCurLevel->beamTargetCount < 15) {
-                                        gCurLevel->beamTargets[(gCurLevel->beamTargetCount)++] = ob->id;
+                                        gCurLevel->beamTargets[(gCurLevel->beamTargetCount)++] = ob->objIndex;
                                     }
                                 }
                                 if (nvis < 200) {
-                                    vis[nvis++] = ob->id;
+                                    vis[nvis++] = ob->objIndex;
                                     o->flagsCC |= 0xA;
                                 } else {
                                     debug_printf("Too many objects on screen.\n");
@@ -1380,18 +1365,18 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                                     if (o->flags & 0x400) {
                                         levobj_run_on_draw(o, 0, 0);
                                     } else {
-                                        lv->drawnScripted[lv->drawnScriptedCount++] = ob->id;
+                                        lv->drawnScripted[lv->drawnScriptedCount++] = ob->objIndex;
                                     }
                                 }
-                            } else if (o->script != NULL && ((SH *)(*(u16 **)&o->script))->h[0 / 2] == 0x41) {
-                                lv->drawnScripted[lv->drawnScriptedCount++] = ob->id;
+                            } else if (o->script != NULL && o->script->common.type == 0x41) {
+                                lv->drawnScripted[lv->drawnScriptedCount++] = ob->objIndex;
                             }
                         } else {
                             if (o->mover != 0 && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
                                 o->flagsCC |= 8;
                             }
                             if (o->script != NULL && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
-                                lv->drawnScripted[lv->drawnScriptedCount++] = ob->id;
+                                lv->drawnScripted[lv->drawnScriptedCount++] = ob->objIndex;
                                 o->flagsCC |= 2;
                             }
                         }
@@ -1407,7 +1392,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             }
             for (i = 0; i < nvis; i++) {
                 LevelObj *p = (LevelObj *)((u8 *)((vis[i] * 0xD0) + *(s32 *)&lv->objs));
-                if (p->script == NULL || ((SH *)(*(u16 **)&p->script))->h[0 / 2] != 0x37) {
+                if (p->script == NULL || p->script->common.type != 0x37) {
                     obj_draw_animated(&g, p, lv, &first, vis[i]);
                 } else {
                     p->flagsCC &= 0xFD;
@@ -1422,14 +1407,14 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                 GD_W(0x038A0010, &gParticleLightDirs[4]);
                 GD_W(0x038C0010, &gParticleLightDirs[-1]);
                 for (k = 0; k < lv->activeEnemyCount; k++) {
-                    u8 *e = (u8 *)(*(s32 *)&lv->enemies + lv->activeEnemies[k] * 0xC0);
-                    if ((*(u8 **)e)[0x135] != 0) {
-                        u8 *f = *(u8 **)(e + 0x90);
+                    Enemy *e = &lv->enemies[lv->activeEnemies[k]];
+                    if (e->chr->onScreen != 0) {
+                        LevelObj *f = e->levelObj;
                         Character *h;
                         if (f != NULL) {
-                            AB(f, 0xCC) |= 8;
+                            f->flagsCC |= 8;
                         }
-                        h = (Character *)(*(u8 **)e);
+                        h = e->chr;
                         if (h->alpha != 0) {
                             if (h->alpha == 0xFF) {
                                 char_draw(&g, h);
@@ -1454,19 +1439,19 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                 mtxf_mul(&pm, &D_800E9B90_m, &pm);
                 for (i = 0; i < nvis; i++) {
                     ScriptCommon *t;
-                    u8 *md;
+                    Model *md;
                     o = (LevelObj *)((u8 *)(*(s32 *)&lv->objs + vis[i] * 0xD0));
                     if ((o->props != NULL && (o->props->flags & 0xC800)) ||
-                        (o->script != NULL && ((SH *)(*(u16 **)&o->script))->h[0 / 2] == 0x32) || (o->script != NULL && ((SH *)(*(u16 **)&o->script))->h[0 / 2] == 0x5A) ||
+                        (o->script != NULL && o->script->common.type == 0x32) || (o->script != NULL && o->script->common.type == 0x5A) ||
                         (*(*(u16 **)&o->model) & 0x2000)) {
                         md = o->model;
-                        if (md != NULL && AW(md, 0x10) != 0 && (t = (u8 *)o->script) != NULL) {
-                            if (AH((u8 *)t, 0) == 0x3F || AH((u8 *)t, 0) == 0x5A) {
-                                if (AH((u8 *)t, 0xC) != 0) {
-                                    particle_add_colored(o, AH((u8 *)t, 8), AH((u8 *)t, 0xC));
+                        if (md != NULL && md->anim != NULL && (t = &o->script->common) != NULL) {
+                            if (t->type == 0x3F || t->type == 0x5A) {
+                                if (t->state != 0) {
+                                    particle_add_colored(o, t->frame, t->state);
                                 }
                             } else {
-                                particle_add_colored(o, AH((u8 *)t, 8), 0x80);
+                                particle_add_colored(o, t->frame, 0x80);
                             }
                         } else {
                             s32 kind = 0;
@@ -1479,15 +1464,15 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                                     kind = 2;
                                 }
                             }
-                            if (md != NULL && AW(md, 8) != 0) {
-                                u8 *tt = (u8 *)o->script;
-if (tt != NULL && (AH(tt, 0) == 0x60 || AH(tt, 0) == 0x4A)) { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, 0xD0, kind); }
-else if (tt != NULL && (AH(tt, 0) == 0x41 || AH(tt, 0) == 0x32)) { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, AH(tt, 8), kind); }
-else { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, 0x80, kind); }
+                            if (md != NULL && md->dl != NULL) {
+                                ScriptCommon *tt = &o->script->common;
+if (tt != NULL && (tt->type == 0x60 || tt->type == 0x4A)) { particle_add(o->drawMtx, o->vtx, (s32)md->dl, o->mtx, 0xD0, kind); }
+else if (tt != NULL && (tt->type == 0x41 || tt->type == 0x32)) { particle_add(o->drawMtx, o->vtx, (s32)md->dl, o->mtx, tt->frame, kind); }
+else { particle_add(o->drawMtx, o->vtx, (s32)md->dl, o->mtx, 0x80, kind); }
                             }
                         }
-                    } else if ((*(u8 **)&o->script) != NULL &&
-                               (((SW *)(*(u8 **)&o->script))->w[0 / 4] == 0xB0021 || ((SW *)(*(u8 **)&o->script))->w[0 / 4] == 0xB001A || ((SW *)(*(u8 **)&o->script))->w[0 / 4] == 0xB0002)) {
+                    } else if (o->script != NULL &&
+                               (*(s32 *)o->script == 0xB0021 || *(s32 *)o->script == 0xB001A || *(s32 *)o->script == 0xB0002)) {
                         ScriptCommon *q;
                         s32 id, cl;
                         f32 sc[3];
@@ -1504,7 +1489,7 @@ else { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, 0x80, kind)
                             ((u16 *)&sc[2])[0] = ((((u16 *)&sc[2])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[2])[0] & 0x7F);
                         }
                         q = &o->script->common;
-                        if (AH((u8 *)q, 2) == 0x21) {
+                        if (q->a == 0x21) {
                             particles_spawn_sprite(0x44, ((u8 *)q)[9] & 7, gPlayer->respawnFade, sc, &pm);
                         } else {
                             particles_spawn_sprite(0x3E, ((u8 *)q)[9] & 7, 0xFF, sc, &pm);

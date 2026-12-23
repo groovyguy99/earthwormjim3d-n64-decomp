@@ -143,9 +143,10 @@ typedef struct {
     u8 pad4C3[0x85];
     /* 0x548 */ LevelLight lights[8];
     /* 0x5C8 */ u8 pointLightCount;
-    u8 pad5C9[0x13];
+    /* 0x5CC */ f32 unk5CC;
+    u8 pad5D0[0xC];
     /* 0x5DC */ PointLight *pointLights;
-    /* 0x5E0 */ LevelLight flashLights[2];  /* path_draw loads the first, the lightning writes the second */
+    /* 0x5E0 */ LevelLight flashLights[2];
     u8 pad600[0x10];
     /* 0x610 */ u8 flashLightOn;
     /* 0x611 */ u8 flashLightOn2;

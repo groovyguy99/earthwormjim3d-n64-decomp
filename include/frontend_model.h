@@ -15,6 +15,7 @@ typedef struct {
     /* 0x04 */ u8 *pixels;
     /* 0x08 */ u8 halfWidth;
     /* 0x09 */ u8 halfHeight;
+    /* 0x0A */ u8 flags;  /* 1: the alpha channel is a separate picture, id + 1 */
 } FrontendImage;
 
 /* a picture cut into a grid of textured tiles, used by the menus and the game over screen */
