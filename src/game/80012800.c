@@ -16,6 +16,7 @@
 extern HudState gHudState;
 
 #include "m2c_macros.h"
+#include "sfx.h"
 
 void enemy_ai_00();
 
@@ -166,37 +167,37 @@ s32 enemy_collide_move(Character *, s32, s32, u8);
 s32 obj_hit_handler(Enemy *, s16, s16, s32);
 void enemy_update_death();
 u8 flyer_ai_update(Enemy *, s32, EnemyFlyerParams *, s32, u8, u8);
-extern M2C_UNK romPlayerVertices;
+extern u8 romPlayerVertices[];
 extern u32 gHeapLoadPeak;
 extern u8 gBackdropDisabled;
-extern M2C_UNK gBackdropLevel3;
-extern M2C_UNK gBackdropLevel6;
-extern M2C_UNK gBackdropLevel11;
-extern M2C_UNK gBackdropLevel13;
-extern M2C_UNK gBackdropLevel17;
-extern M2C_UNK gBackdropLevel15;
-extern M2C_UNK gBackdropLevel8;
-extern M2C_UNK gBackdropLevel20;
-extern M2C_UNK gBackdropLevel4;
-extern M2C_UNK *gBackdropPtr3 __asm__("gBackdropTable+0xC");
-extern M2C_UNK *gBackdropPtr4 __asm__("gBackdropTable+0x10");
-extern M2C_UNK *gBackdropPtr6 __asm__("gBackdropTable+0x18");
-extern M2C_UNK *gBackdropPtr8 __asm__("gBackdropTable+0x20");
-extern M2C_UNK *gBackdropPtr11 __asm__("gBackdropTable+0x2C");
-extern M2C_UNK *gBackdropPtr13 __asm__("gBackdropTable+0x34");
-extern M2C_UNK *gBackdropPtr15 __asm__("gBackdropTable+0x3C");
-extern M2C_UNK *gBackdropPtr17 __asm__("gBackdropTable+0x44");
-extern M2C_UNK *gBackdropPtr18 __asm__("gBackdropTable+0x48");
-extern M2C_UNK *gBackdropPtr19 __asm__("gBackdropTable+0x4C");
-extern M2C_UNK *gBackdropPtr20 __asm__("gBackdropTable+0x50");
+extern Backdrop gBackdropLevel3;
+extern Backdrop gBackdropLevel6;
+extern Backdrop gBackdropLevel11;
+extern Backdrop gBackdropLevel13;
+extern Backdrop gBackdropLevel17;
+extern Backdrop gBackdropLevel15;
+extern Backdrop gBackdropLevel8;
+extern Backdrop gBackdropLevel20;
+extern Backdrop gBackdropLevel4;
+extern Backdrop *gBackdropPtr3 __asm__("gBackdropTable+0xC");
+extern Backdrop *gBackdropPtr4 __asm__("gBackdropTable+0x10");
+extern Backdrop *gBackdropPtr6 __asm__("gBackdropTable+0x18");
+extern Backdrop *gBackdropPtr8 __asm__("gBackdropTable+0x20");
+extern Backdrop *gBackdropPtr11 __asm__("gBackdropTable+0x2C");
+extern Backdrop *gBackdropPtr13 __asm__("gBackdropTable+0x34");
+extern Backdrop *gBackdropPtr15 __asm__("gBackdropTable+0x3C");
+extern Backdrop *gBackdropPtr17 __asm__("gBackdropTable+0x44");
+extern Backdrop *gBackdropPtr18 __asm__("gBackdropTable+0x48");
+extern Backdrop *gBackdropPtr19 __asm__("gBackdropTable+0x4C");
+extern Backdrop *gBackdropPtr20 __asm__("gBackdropTable+0x50");
 extern u8 gEnemy11GrabDone;
 extern u8 gEnemy11FollowReady;
 extern u16 gEnemy11HintStep;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
-extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK gAnimInfo;
+extern f32 gIdentityMatrix[4][4];
+extern u8 gAnimInfo[];
 typedef struct {
     u8 anim;
     u8 len;
@@ -219,16 +220,16 @@ typedef struct {
         _g->w0 = (a);                                                                                                  \
         _g->w1 = (b);                                                                                                  \
     }
-extern M2C_UNK gPlayerStateFrameOffsets __asm__("gPlayerStateAnims+0xC");
+extern u8 gPlayerStateFrameOffsets[] __asm__("gPlayerStateAnims+0xC");
 extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
 extern u8 gPlayerAnim17Len;
 extern u8 gPlayerAnim38Len;
 extern void *gPlayerVtxInfo;
 extern M2C_UNK *gPlayerVtxCur;
 extern M2C_UNK *gPlayerVtxAligned;
-extern M2C_UNK gPlayerVtxBuffer;
-extern M2C_UNK gSfxPlayer;
-extern M2C_UNK gPiDmaIoMesg;
+extern u8 gPlayerVtxBuffer[];
+extern SfxPlayer gSfxPlayer;
+extern OSIoMesg gPiDmaIoMesg;
 extern u8 gMenuActive;
 extern u8 gHudHidden;
 extern f32 gExitDirX;
@@ -239,13 +240,13 @@ extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
 extern void *gBackdropCurrent;
 extern s32 gDeathCause;
-extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK gCameraMatrix;
+extern OSMesgQueue gPiDmaQueue;
+extern f32 gCameraMatrix[4][4];
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
 extern f32 gCameraForwardZ;
 extern f32 gCameraBlend;
-extern M2C_UNK physCameraMtx;
+extern Mtx physCameraMtx;
 
 typedef struct { u8 p0[0xC]; u16 n; u8 pE[2]; u16 m; u8 p12[0xA]; } LsdA;
 typedef struct { u8 anim; u8 nfr; u8 p2; u8 d3; u8 p4; u8 d5; u8 p6; u8 d7; u8 p8[4]; s32 base; u8 p10[8]; } LsdSt;
@@ -284,10 +285,10 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     u8 *buf;
 
     k = 3;
-    { register u32 q asm("$2"); q = (u32)&gPlayerVtxBuffer; asm(""::"r"(q)); buf1 = b1; buf2 = b2; r = q & 0xF; }
-    gPlayerVtxAligned = (void *)&gPlayerVtxBuffer;
+    { register u32 q asm("$2"); q = (u32)gPlayerVtxBuffer; asm(""::"r"(q)); buf1 = b1; buf2 = b2; r = q & 0xF; }
+    gPlayerVtxAligned = (void *)gPlayerVtxBuffer;
     if (r != 0) {
-        gPlayerVtxAligned = (void *)((u8 *)&gPlayerVtxBuffer + 0x10 - r);
+        gPlayerVtxAligned = (void *)((u8 *)gPlayerVtxBuffer + 0x10 - r);
     }
     r = (u32)buf1 & 0xF;
     if (r != 0) {
@@ -307,7 +308,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         { register s32 fn asm("$4"); a = &lsd_anims[lsd_st[pid].anim];
         fn = a->n * pfr;
         gPlayerVtxInfo = a;
-        rom = (lsd_st[pid].base + fn) * 3 + (u32)&romPlayerVertices;
+        rom = (lsd_st[pid].base + fn) * 3 + (u32)romPlayerVertices;
         { register void *w asm("$2"); w = gPlayerVtxAligned; gPlayerVtxCur = w; } }
         odd = 0;
         src2 = buf2;
@@ -339,7 +340,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         { LsdA *a; register s32 fn asm("$4");
         a = &lsd_anims[lsd_st[id].anim];
         n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
-        rom = (lsd_st[id].base + fn) * 3 + (u32)&romPlayerVertices;
+        rom = (lsd_st[id].base + fn) * 3 + (u32)romPlayerVertices;
         gPlayerVtxInfo = a; }
         odd = 0;
         if (rom & 1) {
@@ -394,7 +395,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
     buf = gPlayerVtxAligned;
     gPlayerVtxInfo = a;
-    { register s32 x asm("$3"); register s32 y asm("$2"); x = lsd_st[id].base; x = x + fn; y = x * 2; y = y + x; asm(""); x = (s32)&romPlayerVertices; rom = y + x; }
+    { register s32 x asm("$3"); register s32 y asm("$2"); x = lsd_st[id].base; x = x + fn; y = x * 2; y = y + x; asm(""); x = (s32)romPlayerVertices; rom = y + x; }
     odd = 0;
     if (rom & 1) {
         rom--;
@@ -523,7 +524,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   }
   a = &asdl_anims[gPlayerStateAnims[state].anim];
   n = a->nverts;
-  rom = (((*((s32 *) (((u8 *) (&gPlayerStateFrameOffsets)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&romPlayerVertices));
+  rom = (((*((s32 *) (((u8 *) gPlayerStateFrameOffsets) + (state * 24)))) + (frame * n)) * 3) + ((u32) romPlayerVertices);
   gPlayerVtxInfo = a;
   odd = 0;
   if (rom & 1)
@@ -558,7 +559,7 @@ void anim_stream_advance(GfxW **gp)
 {
   Player *pl;
   u16 st = gPlayer->bossAnim;
-  AnimInfo *a = &((AnimInfo *) (&gAnimInfo))[gPlayerStateAnims[st].anim];
+  AnimInfo *a = &((AnimInfo *) gAnimInfo)[gPlayerStateAnims[st].anim];
   u32 base = gPlayer->animDataOffset;
   GfxW *g;
   u8 *new_var;
@@ -600,7 +601,7 @@ void anim_stream_advance(GfxW **gp)
     {
       GfxW *_g = (GfxW *) (g++);
       _g->w0 = 0x6000000;
-      _g->w1 = ((AnimInfo *) (&gAnimInfo))[*new_var].dl;
+      _g->w1 = ((AnimInfo *) gAnimInfo)[*new_var].dl;
     }
     ;
   }

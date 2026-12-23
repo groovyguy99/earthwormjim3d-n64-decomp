@@ -12,6 +12,8 @@ extern HudState gHudState;
 
 #include "m2c_macros.h"
 #include "vi_mode.h"
+#include "sfx.h"
+#include "controller.h"
 /* table entries under their SDK names */
 extern OSViMode osViModeNtscLan1 __asm__("osViModeTable+0xA0");
 extern OSViMode osViModeNtscHpn1 __asm__("osViModeTable+0x280");
@@ -152,8 +154,8 @@ void player_state_clear();                                                      
 void level_start();                                                             /* static */
 extern s32 osTvType;
 extern s32 gNmiBootCount;
-extern M2C_UNK gTextTable;
-extern M2C_UNK gVideoAntialias;
+extern char *gTextTable[];
+extern u8 gVideoAntialias;
 extern s16 gDrawnMtxCount;
 extern s16 gLitVtxCount;
 extern s16 gDynLightCount;
@@ -161,75 +163,75 @@ extern s8 gIsNtsc;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
-extern M2C_UNK gSmellEnabled;
+extern u8 gSmellEnabled;
 extern s32 gNewGameLevel;
-extern M2C_UNK gShowFps;
-extern M2C_UNK gShowCoords;
+extern u8 gShowFps;
+extern u8 gShowCoords;
 extern u8 gFreezeFrame;
-extern M2C_UNK gShowTimer;
-extern M2C_UNK gFrameCompensate;
+extern u8 gShowTimer;
+extern u8 gFrameCompensate;
 extern u8 gCheckpointSet;
-extern M2C_UNK gVideoDither;
-extern M2C_UNK gVideoGamma;
-extern M2C_UNK gShowHeap;
+extern u8 gVideoDither;
+extern u8 gVideoGamma;
+extern u8 gShowHeap;
 extern u8 gDebugMenuEnabled;
 extern u8 gLevelJustLoaded;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
-extern M2C_UNK gGfxTaskTemplate;
+extern OSTask gGfxTaskTemplate;
 extern u8 gViModeSaved;
-extern M2C_UNK strMtxTitle;
-extern M2C_UNK strMtxNewline;
-extern M2C_UNK gIdleThread;
-extern M2C_UNK gGameThread;
-extern M2C_UNK gIdleThreadStack;
-extern M2C_UNK gPiMgrMesgBuf;
-extern M2C_UNK gPiMgrQueue;
+extern char strMtxTitle[];
+extern char strMtxNewline[];
+extern OSThread gIdleThread;
+extern OSThread gGameThread;
+extern u8 gIdleThreadStack[];
+extern OSMesg gPiMgrMesgBuf[];
+extern OSMesgQueue gPiMgrQueue;
 extern s16 gLanguage;
 extern s32 gSchedCmdQueue;
 extern s32 *gFramebuffers;
-extern M2C_UNK gSfxPlayer;
-extern M2C_UNK gMusicEnabled;
-extern M2C_UNK gControllerState;
+extern SfxPlayer gSfxPlayer;
+extern s8 gMusicEnabled;
+extern ControllerState gControllerState;
 extern u32 gButtonsPressed;
-extern M2C_UNK gSiMesgQueue;
-extern M2C_UNK gSchedClient;
-extern M2C_UNK gMenuActive;
+extern OSMesgQueue gSiMesgQueue;
+extern OSScClient gSchedClient;
+extern u8 gMenuActive;
 extern s32 gMenuMode;
 extern void *gDebugMenu;
 extern u8 gHudHidden;
-extern M2C_UNK gGfxBuffer;
+extern u8 gGfxBuffer[];
 extern M2C_UNK gScheduler;
 extern s32 gViSavedVStart;
-extern M2C_UNK gSchedClientMesgBuf;
+extern OSMesg gSchedClientMesgBuf[];
 extern s32 gTvMode;
-extern M2C_UNK gViMesgQueue;
-extern M2C_UNK gCheatHealth;
+extern OSMesgQueue gViMesgQueue;
+extern u8 gCheatHealth;
 extern f32 gCheckpointX;
 extern f32 gCheckpointY;
 extern f32 gCheckpointZ;
-extern M2C_UNK gSchedClientQueue;
+extern OSMesgQueue gSchedClientQueue;
 extern void *gSpawnPoint;
 extern f32 gExitDirX;
 extern f32 gExitDirZ;
 extern u16 gLevelExitTimer;
 extern s32 gNextLevel;
-extern M2C_UNK gDeathTimer;
+extern s16 gDeathTimer;
 extern u8 gDeathFlag;
 extern u8 gReturnToSpawnOnRestart;
-extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK gViMesgBuf;
+extern OSMesgQueue gPiDmaQueue;
+extern OSMesg gViMesgBuf[];
 extern s8 gNoController;
-extern M2C_UNK gStreamDmaMesgBuf;
+extern OSMesg gStreamDmaMesgBuf[];
 extern s32 gZBuffer;
 extern s16 gHudUnk170;
 extern s16 gHudUnk172;
-extern M2C_UNK gMtxBuffer;
+extern u8 gMtxBuffer[];
 extern M2C_UNK gGfxTask;
 extern s32 gViSavedYScale;
-extern M2C_UNK gPiDmaMesgBuf;
-extern M2C_UNK gStreamDmaQueue;
-extern M2C_UNK gCamera;
+extern OSMesg gPiDmaMesgBuf[];
+extern OSMesgQueue gStreamDmaQueue;
+extern Camera gCamera;
 extern f32 gCameraUpY;
 extern f32 gCameraForwardY;
 extern f32 gCameraUpZ;
@@ -239,33 +241,33 @@ extern s32 gCameraUnk1CC;
 extern s32 gCameraUnk1D8;
 extern s32 gCameraUnk1DC;
 extern f32 gCameraBlend;
-extern M2C_UNK gRealCam;
+extern u8 gRealCam;
 extern f32 gCameraLookOffsetY;
 extern s32 gLevelState;
-extern M2C_UNK gCollisionCellSize;
+extern u16 gCollisionCellSize;
 extern void *gLevelObjPool;
 extern s32 gLevelActiveEnemyCount;
 extern s16 gCurLevelId;
 extern f32 gLevelStartX;
 extern f32 gLevelStartY;
 extern f32 gLevelStartZ;
-extern M2C_UNK gSchedStackTop;
+extern u8 gSchedStackTop[];
 extern s32 gAnimBuffer;
 extern s32 gFramebufferMem;
-extern M2C_UNK menu_set_music_volume;
-extern M2C_UNK menu_quit_game;
-extern M2C_UNK menu_goto_level;
-extern M2C_UNK menu_set_sfx_fx;
-extern M2C_UNK menu_goto_brain;
-extern M2C_UNK menu_resume;
-extern M2C_UNK menu_collect_udder;
-extern M2C_UNK menu_kill_boss;
-extern M2C_UNK menu_give_marbles;
-extern M2C_UNK menu_disable_debug;
-extern M2C_UNK menu_nop;
-extern M2C_UNK menu_music_toggled;
-extern M2C_UNK menu_sfx_toggled;
-extern M2C_UNK menu_show_progress;
+extern s32 menu_set_music_volume(s32 volume);
+extern s32 menu_quit_game(s32 a);
+extern s32 menu_goto_level(s32 level);
+extern s32 menu_set_sfx_fx(s32 fx);
+extern s32 menu_goto_brain(void);
+extern void menu_resume(void);
+extern s32 menu_collect_udder(void);
+extern void menu_kill_boss(void);
+extern void menu_give_marbles(void);
+extern void menu_disable_debug(void);
+extern void menu_nop(void);
+extern void menu_music_toggled(void);
+extern void menu_sfx_toggled(void);
+extern s32 menu_show_progress(void);
 
 void debug_printf(s32 arg0, ...) {
 }
@@ -275,7 +277,7 @@ void boot_main(void) {
     osInitialize();
     cnt = &gNmiBootCount;
     *cnt += 1;
-    osCreateThread(&gIdleThread, 1, idle_thread_main, 0, &gIdleThreadStack, 5);
+    osCreateThread(&gIdleThread, 1, idle_thread_main, 0, gIdleThreadStack, 5);
     osStartThread(&gIdleThread);
 }
 
@@ -348,8 +350,8 @@ void idle_thread_main(s32 arg) {
     gZBuffer = 0x80140000;
     memset(&gFramebufferMem, 0, 0x4B000);
     osViSwapBuffer(gFramebuffers);
-    osCreatePiManager(150, &gPiMgrQueue, &gPiMgrMesgBuf, 8);
-    osCreateThread(&gGameThread, 3, game_thread_main, arg, (u8 *)&gIdleThreadStack + 0x2000, 10);
+    osCreatePiManager(150, &gPiMgrQueue, gPiMgrMesgBuf, 8);
+    osCreateThread(&gGameThread, 3, game_thread_main, arg, (u8 *)gIdleThreadStack + 0x2000, 10);
     osStartThread(&gGameThread);
     osSetThreadPri(0, 0);
     for (;;) {
@@ -379,7 +381,7 @@ typedef struct DmuMenu {
     DmuItem *items;
     struct DmuMenu *parent;
 } DmuMenu;
-#define DM_S(k) (((char **)&gTextTable)[(k) * 6 + gLanguage])
+#define DM_S(k) (gTextTable[(k) * 6 + gLanguage])
 extern char *DmT[][12] __asm__("gLevelNames");
 void menu_build_all(void)
 {
@@ -396,7 +398,7 @@ void menu_build_all(void)
   }
   else
   {
-    menu_create(&gMenuActive, ((char **) (&gTextTable))[(0 * 6) + gLanguage], 5, ((char **) (&gTextTable))[(1 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(2 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(48 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_goto_brain, 0, 0, 0, ((char **) (&gTextTable))[(3 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(4 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_quit_game, 0, 0, 0, ((char **) (&gTextTable))[(7 * 6) + gLanguage], 1, 2, &menu_show_progress, 0, 0, 0, ((char **) (&gTextTable))[(8 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(9 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(10 * 6) + gLanguage], 1, 1, &gMusicEnabled, &menu_music_toggled, 0, 0, 0, ((char **) (&gTextTable))[(11 * 6) + gLanguage], 1, 1, &gSmellEnabled, &menu_nop, 0, 0, 0);
+    menu_create(&gMenuActive, ((char **) gTextTable)[(0 * 6) + gLanguage], 5, ((char **) gTextTable)[(1 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) gTextTable)[(2 * 6) + gLanguage], 1, 3, ((char **) gTextTable)[(48 * 6) + gLanguage], 2, ((char **) gTextTable)[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) gTextTable)[(6 * 6) + gLanguage], 1, 2, &menu_goto_brain, 0, 0, 0, ((char **) gTextTable)[(3 * 6) + gLanguage], 1, 3, ((char **) gTextTable)[(4 * 6) + gLanguage], 2, ((char **) gTextTable)[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) gTextTable)[(6 * 6) + gLanguage], 1, 2, &menu_quit_game, 0, 0, 0, ((char **) gTextTable)[(7 * 6) + gLanguage], 1, 2, &menu_show_progress, 0, 0, 0, ((char **) gTextTable)[(8 * 6) + gLanguage], 1, 3, ((char **) gTextTable)[(9 * 6) + gLanguage], 2, ((char **) gTextTable)[(10 * 6) + gLanguage], 1, 1, &gMusicEnabled, &menu_music_toggled, 0, 0, 0, ((char **) gTextTable)[(11 * 6) + gLanguage], 1, 1, &gSmellEnabled, &menu_nop, 0, 0, 0);
   }
   if (gDebugMenuEnabled != 0)
   {
@@ -921,32 +923,32 @@ typedef struct {
     s32 w[0x10];
 } SciBlk;
 void sched_init(void) {
-    osCreateMesgQueue(&gStreamDmaQueue, &gStreamDmaMesgBuf, 1);
-    osCreateMesgQueue(&gPiDmaQueue, &gPiDmaMesgBuf, 1);
-    osCreateMesgQueue(&gSchedClientQueue, &gSchedClientMesgBuf, 0xC8);
+    osCreateMesgQueue(&gStreamDmaQueue, gStreamDmaMesgBuf, 1);
+    osCreateMesgQueue(&gPiDmaQueue, gPiDmaMesgBuf, 1);
+    osCreateMesgQueue(&gSchedClientQueue, gSchedClientMesgBuf, 0xC8);
     *(SciBlk *)&gGfxTask = *(SciBlk *)&gGfxTaskTemplate;
     if (gHiRes != 0) {
         switch (osTvType) {
             case 0:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x16, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, gSchedStackTop, 0xD, 0x16, 1);
                 break;
             case 1:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x8, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, gSchedStackTop, 0xD, 0x8, 1);
                 break;
             case 2:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x24, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, gSchedStackTop, 0xD, 0x24, 1);
                 break;
         }
     } else {
         switch (osTvType) {
             case 0:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x10, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, gSchedStackTop, 0xD, 0x10, 1);
                 break;
             case 1:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x2, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, gSchedStackTop, 0xD, 0x2, 1);
                 break;
             case 2:
-                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, &gSchedStackTop, 0xD, 0x1E, 1);
+                ((void (*)(void *, void *, s32, s32, s32))osCreateScheduler)(&gScheduler, gSchedStackTop, 0xD, 0x1E, 1);
                 break;
         }
     }
@@ -992,7 +994,7 @@ void game_thread_main(s32 arg) {
     void *gi;
 
     msg = NULL;
-    osCreateMesgQueue(&gViMesgQueue, &gViMesgBuf, 1);
+    osCreateMesgQueue(&gViMesgQueue, gViMesgBuf, 1);
     osViSetEvent(&gViMesgQueue, 0, 1);
     osCreateMesgQueue(&gSiMesgQueue, (u8 *)&gSiMesgQueue + 0x30, 1);
     osSetEventMesg(5, &gSiMesgQueue, 5);
@@ -1031,7 +1033,7 @@ restart:
         vi_set_mode();
         hud_reset(hud, gPlayer);
         asset_cache_reset();
-        cam = (Camera *)((u8 *)&gCamera);
+        cam = &gCamera;
         camera_init(cam);
         dialog_reset();
         timer_stop();
@@ -1044,7 +1046,7 @@ restart:
         { register s32 qv asm("$3"); register Player *pl asm("$4"); qv = *q; pl = (Player *)((u8 *)gPlayer); qv |= 0x4000; *q = qv; pl->demoState = one; }
         p = (LevelState *)((u8 *)q - 0x4B4);
         view_update_matrices(gPlayer, p);
-        game_draw(&gGfxBuffer, &gMtxBuffer, p, gPlayer, cam, hud);
+        game_draw(gGfxBuffer, gMtxBuffer, p, gPlayer, cam, hud);
         while (1) {
             if (gDeathFlag != 0) {
                 GSWAP(nmi, drew) { register s32 t0 asm("$8"); t0 = 1; asm("":"=r"(t0):"0"(t0)); ((u8 *)&gViModeSaved)[1] = t0; }
@@ -1096,12 +1098,12 @@ restart:
                             input_update(&gControllerState);
                         }
                         ;
-                    if (game_init(&gHudState.frontend.state, &gGfxBuffer, &gMtxBuffer, gNewGameLevel) & 0xFF) {
+                    if (game_init(&gHudState.frontend.state, gGfxBuffer, gMtxBuffer, gNewGameLevel) & 0xFF) {
                             drew = 1;
                             game_check_restart();
                             p = (LevelState *)(&gLevelState); view_update_matrices(gPlayer, p);
                             frame_timer_mark(0xFF0000);
-                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register LevelState *a2 asm("$6"); register Player *a3 asm("$7"); a0 = &gGfxBuffer; a1 = &gMtxBuffer; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gHudState.frontend.state; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
+                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register LevelState *a2 asm("$6"); register Player *a3 asm("$7"); a0 = gGfxBuffer; a1 = gMtxBuffer; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gHudState.frontend.state; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
                             frame_timer_mark(0xFF00);
                             if ((gHudHidden == 0 && gHudState.frontendActive == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
                                  (gFreezeFrame == 0 || (gButtonsPressed & 0x100))) ||
@@ -1669,12 +1671,12 @@ __asm__(
 void debug_print_mtx_hex(s32 arg0, s32 arg1[4][4]) {
     s32 i, j;
 
-    osSyncPrintf(&strMtxTitle, arg0);
+    osSyncPrintf(strMtxTitle, arg0);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             osSyncPrintf(strMtxCellFixed, arg1[i][j]);
         }
-        osSyncPrintf(&strMtxNewline);
+        osSyncPrintf(strMtxNewline);
     }
 }
 
@@ -1694,12 +1696,12 @@ __asm__(
 
 void debug_print_mtxf(s32 tag, f32 *m) {
     s32 i, j;
-    ((void (*)(void *, ...))osSyncPrintf)(&strMtxTitle, tag);
+    ((void (*)(void *, ...))osSyncPrintf)(strMtxTitle, tag);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             ((void (*)(void *, ...))osSyncPrintf)(strMtxCellFloat, m[i * 4 + j]);
         }
-        ((void (*)(void *, ...))osSyncPrintf)(&strMtxNewline);
+        ((void (*)(void *, ...))osSyncPrintf)(strMtxNewline);
     }
 }
 
@@ -1722,7 +1724,7 @@ void debug_print_mtx(void *tag, void *m) {
     f32 f[4][4];
     s32 i;
     ((void (*)(f32 *, void *))guMtxL2F)(f[0], m);
-    ((void (*)(void *, ...))osSyncPrintf)(&strMtxTitle, tag);
+    ((void (*)(void *, ...))osSyncPrintf)(strMtxTitle, tag);
     for (i = 0; i < 4; i++) {
         ((void (*)(void *, ...))osSyncPrintf)(strMtxRow, f[i][0], f[i][1], f[i][2], f[i][3]);
     }

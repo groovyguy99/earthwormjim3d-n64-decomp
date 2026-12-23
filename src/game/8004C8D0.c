@@ -130,15 +130,15 @@ extern u8 gPrevAnimMode;
 extern u8 gFootstepAltCount;
 extern u8 gSmellEnabled;
 extern f32 gTimeScale;
-extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK gAnimInfo;
+extern f32 gIdentityMatrix[4][4];
+extern u8 gAnimInfo[];
 typedef struct {
     u8 p0;
     u8 len;
     u8 p2[22];
 } PStateDef;
 extern PStateDef gPlayerStateAnims[];
-extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
+extern u8 gPlayerAnimFrameCounts[] __asm__("gPlayerStateAnims+0x1");
 extern u8 gPlayerAnim9Len;
 extern u8 gPlayerAnim11Len;
 extern u8 gPlayerAnim20Len;
@@ -182,15 +182,15 @@ extern s16 gNextLevelEntry;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
 extern s32 gDeathCause;
-extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK gCameraMatrix;
+extern OSMesgQueue gPiDmaQueue;
+extern f32 gCameraMatrix[4][4];
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
 extern f32 gCameraNegZ;
-extern M2C_UNK *gCameraForwardX;
+extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern s32 gCameraBlend;
-extern M2C_UNK gCameraLookAt;
+extern f32 gCameraLookAt;
 extern s32 gCameraScripted;
 extern s16 gCameraBlendFrames;
 extern u8 gCameraMoveByCamera;
@@ -1550,7 +1550,7 @@ s32 player_hit_react(Player *pf) {
 
 inline void player_state_stub_a(Player *arg0) {
     arg0->hurtTimer = 0x28;
-    if (arg0->animFrame == (*((u8 *)&gPlayerAnimFrameCounts + (arg0->anim * 0x18)) - 1)) {
+    if (arg0->animFrame == (*((u8 *)gPlayerAnimFrameCounts + (arg0->anim * 0x18)) - 1)) {
         arg0->state = 0;
         *(s8 *)&arg0->animLoop = 1;
         player_set_anim(3U, arg0);
@@ -1563,7 +1563,7 @@ inline void player_state_stub_b(Player *arg0) {
         arg0->animFrame = 4U;
         return;
     }
-    if (arg0->animFrame == (*(u8 *)((u8 *)&gPlayerAnimFrameCounts + (arg0->anim * 0x18)) - 1)) {
+    if (arg0->animFrame == (*(u8 *)((u8 *)gPlayerAnimFrameCounts + (arg0->anim * 0x18)) - 1)) {
         player_set_anim(0xBU, arg0);
         player_set_anim_frame(0, arg0);
     }
@@ -1815,7 +1815,7 @@ inline void player_state_stub_c(Player *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->animFrame;
-    if (temp_v1 == (*(u8 *)((u8 *)&gPlayerAnimFrameCounts + (arg0->anim * 0x18)) - 1)) {
+    if (temp_v1 == (*(u8 *)((u8 *)gPlayerAnimFrameCounts + (arg0->anim * 0x18)) - 1)) {
         arg0->state = 0;
         *(s8 *)&arg0->animLoop = 1;
         player_set_anim(3U, arg0);
@@ -1909,15 +1909,15 @@ s32 player_drown(Player *p, f32 dx, f32 dy, f32 dz, u8 quiet)
       switch (rand_byte() & 7)
       {
         case 0:
-          sfx_play_voice_line((u8 *) (&gSfxPlayer), 0x9A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+          sfx_play_voice_line(&gSfxPlayer, 0x9A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
           break;
 
         case 1:
-          sfx_play_voice_line((u8 *) (&gSfxPlayer), 0x99, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+          sfx_play_voice_line(&gSfxPlayer, 0x99, 0x7F, 0x64, &gCameraMatrix, 0, 1);
           break;
 
         case 2:
-          sfx_play_voice_line((u8 *) (&gSfxPlayer), 0x9B, 0x7F, 0x64, &gCameraMatrix, 0, 1);
+          sfx_play_voice_line(&gSfxPlayer, 0x9B, 0x7F, 0x64, &gCameraMatrix, 0, 1);
           break;
 
         default:
@@ -2754,7 +2754,7 @@ void player_spawn_damage_sparks(LevelObj *m) {
     if (gPlayer->hurtTimer == 0 || gMenuActive != 0) {
         return;
     }
-    e = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[gPlayer->anim].p0];
+    e = &((PhtE *)gAnimInfo)[gPlayerStateAnims[gPlayer->anim].p0];
     pts = e->pts;
     i = rand() % e->n;
     v[0].f = pts[i][0];
@@ -2874,7 +2874,7 @@ s32 player_tick(Player *p) {
         if (gCameraMoveByCamera != 0 && !(gPlayer->flags & 2)) {
             f32 d;
             sl[1] = 0.0f;
-            sl[0] = *(f32 *)&gCameraForwardX;
+            sl[0] = gCameraForwardX;
             sl[2] = gCameraForwardZ;
             vec3_normalize(sl);
             d = v[0] * sl[0] + v[2] * sl[2];
@@ -2983,7 +2983,7 @@ s32 player_tick(Player *p) {
     }
     if (p->state == 0x15) {
         t = p->animFrame;
-        if (t == ((u8 *)&gPlayerAnimFrameCounts)[p->anim * 0x18] - 1) {
+        if (t == gPlayerAnimFrameCounts[p->anim * 0x18] - 1) {
             p->state = 0;
             p->animLoop = 1;
             player_set_anim(3, p);
@@ -2998,7 +2998,7 @@ s32 player_tick(Player *p) {
     }
     if (p->state == 0x17) {
         p->hurtTimer = 0x28;
-        if (p->animFrame == ((u8 *)&gPlayerAnimFrameCounts)[p->anim * 0x18] - 1) {
+        if (p->animFrame == gPlayerAnimFrameCounts[p->anim * 0x18] - 1) {
             p->state = 0;
             p->animLoop = 1;
             player_set_anim(3, p);
@@ -3008,7 +3008,7 @@ s32 player_tick(Player *p) {
     if (p->anim == 0x1F) {
         if (p->animFrame == 5 && (gButtonsHeld & 0x4000)) {
             p->animFrame = 4;
-        } else if (p->animFrame == ((u8 *)&gPlayerAnimFrameCounts)[p->anim * 0x18] - 1) {
+        } else if (p->animFrame == gPlayerAnimFrameCounts[p->anim * 0x18] - 1) {
             player_set_anim(0xB, p);
             player_set_anim_frame(0, p);
         }
@@ -3227,7 +3227,7 @@ s32 player_advance_anim_frame(Player *arg0) {
 
     temp_v1 = arg0->animFrame + 1;
     arg0->animFrame = temp_v1;
-    if ((u32)(temp_v1 & 0xFFFF) >= *((u8 *)&gPlayerAnimFrameCounts + (arg0->anim * 0x18))) {
+    if ((u32)(temp_v1 & 0xFFFF) >= *((u8 *)gPlayerAnimFrameCounts + (arg0->anim * 0x18))) {
         arg0->animFrame = 0U;
     }
     return player_nop(arg0, arg0) & 0xFF;
@@ -3240,7 +3240,7 @@ s32 player_ride_end(f32 *arg0) {
 
 s32 player_set_anim_frame(s32 arg0, u8 *arg1) {
     s32 r;
-    if ((u16)arg0 < ((u8 *)&gPlayerAnimFrameCounts)[*(u16 *)(arg1 + 0xC8) * 0x18]) {
+    if ((u16)arg0 < gPlayerAnimFrameCounts[*(u16 *)(arg1 + 0xC8) * 0x18]) {
         r = 1;
         *(s16 *)(arg1 + 0xCA) = arg0;
     } else {
@@ -3456,7 +3456,7 @@ void player_build_matrix(void *out, Player *pl, u8 flag)
   {
     row = pl->anim;
   }
-  { PhtE *q = &((PhtE *)&gAnimInfo)[gPlayerStateAnims[row].p0]; asm("":"=r"(q):"0"(q)); e = (s16 (*)[8])q->pts; }
+  { PhtE *q = &((PhtE *)gAnimInfo)[gPlayerStateAnims[row].p0]; asm("":"=r"(q):"0"(q)); e = (s16 (*)[8])q->pts; }
   t[0] = e[4][0];
   t[1] = e[4][1];
   t[2] = e[4][2];

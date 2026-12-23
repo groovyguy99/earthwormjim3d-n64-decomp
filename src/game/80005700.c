@@ -8,16 +8,16 @@ M2C_UNK char_draw(void **, s32);                               /* extern */
 M2C_UNK obj_display_animating(void **, s32, u8);               /* extern */
 void mtxf_mul(void *, void *, void *);
 void qsort(void *, u16, s32, s32 (*)(f32 *, f32 *)); /* extern */
-extern M2C_UNK gParticleLights;
-extern M2C_UNK gParticleLightDirs __asm__("gParticleLights+0x8");
-extern M2C_UNK gParticleTexIds;
-extern M2C_UNK gParticleTexIdsB;
+extern u8 gParticleLights[];
+extern u8 gParticleLightDirs[] __asm__("gParticleLights+0x8");
+extern u16 gParticleTexIds[];
+extern u16 gParticleTexIdsB[];
 extern M2C_UNK gTextureAtlas;
 extern Particle gParticles[];
-extern M2C_UNK gParticleType;
+extern s32 gParticleType;
 extern u16 gParticleCount;
-extern M2C_UNK gProjMatrix;
-extern M2C_UNK gCameraViewMatrix;
+extern f32 gProjMatrix[4][4];
+extern f32 gCameraViewMatrix[4][4];
 
 void particles_reset(void) {
     gParticleCount = 0;
@@ -164,7 +164,7 @@ void particles_draw(Gfx **gp)
   u8 *t;
   s32 ltg, qg;
   lit = 0;
-  ltg = (s32)&gParticleLightDirs; qg = (s32)&gParticleLights; 
+  ltg = (s32)gParticleLightDirs; qg = (s32)gParticleLights; 
   xlu = 0;
   if (gParticleCount == 0)
   {
@@ -269,7 +269,7 @@ void particles_draw(Gfx **gp)
           xlu = 1;
         }
         PK(0xFB000000, (((Particle *) p)->u.sprite.alpha | (~0xFF)));
-        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIds))[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
+        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) gParticleTexIds)[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
         PK(0xEE000000, (((u32) (((Particle *) p)->u.sprite.z * 32736.0f)) << 16));
         {
           {
@@ -308,7 +308,7 @@ void particles_draw(Gfx **gp)
             _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((Particle *) p)->u.sprite.s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
         }
-        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) (&gParticleTexIdsB))[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
+        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) gParticleTexIdsB)[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
         {
           {
             Gfx *_g = (Gfx *) (g++);

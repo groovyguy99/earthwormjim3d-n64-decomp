@@ -8,6 +8,7 @@
 extern HudState gHudState;
 
 #include "m2c_macros.h"
+#include "sfx.h"
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);                         /* extern */
 M2C_UNK frontend_model_draw(void **, u8 *, M2C_UNK, M2C_UNK, f32, s32);    /* extern */
 M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *);     /* extern */
@@ -20,7 +21,7 @@ void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32);           /* extern
 M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *);                 /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);                           /* extern */
 s32 strcmp(M2C_UNK *, M2C_UNK *);                                      /* extern */
-extern M2C_UNK gCutsceneKeysYaw;
+extern u8 gCutsceneKeysYaw[];
 extern u16 gCutsceneKeysZ;
 extern u16 gCutsceneKeysX;
 extern u16 gCutsceneKeysY;
@@ -40,9 +41,9 @@ typedef struct {
 extern CutPos gCutPos; /* alias of gCutsceneSeq/gCutsceneEvent */
 extern CutSeq gCutSequences[];
 extern u8 gIsNtsc;
-extern M2C_UNK str_end;
+extern char str_end[];
 extern s16 gLanguage;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern s32 gCutsceneTime;
 extern s32 gCutsceneStartTime;
 extern u16 gCutsceneSeq;
@@ -361,7 +362,7 @@ void cutscene_camera_update(f32 (*obj)[4]) {
         return;
     }
     f = fr;
-    ((void (*)(f32, s32, void *))mtxf_rotate_axis)((-curve_eval_keyframes(f, (Key *)&gCutsceneKeysYaw) + 90.0f) * 0.01745f,
+    ((void (*)(f32, s32, void *))mtxf_rotate_axis)((-curve_eval_keyframes(f, (Key *)gCutsceneKeysYaw) + 90.0f) * 0.01745f,
                                                    1, P);
     P->mtx[3][0] = curve_eval_keyframes(f, (Key *)&gCutsceneKeysX) + gCutscenePlayerX - 2.5f;
     P->mtx[3][1] = curve_eval_keyframes(f, (Key *)&gCutsceneKeysY) + gCutscenePlayerY;
@@ -719,7 +720,7 @@ s32 credits_layout_text(void *ctx, u16 scroll) {
                 }
                 { s32 l = gLanguage; s = strs[h].s[l]; }
             }
-            if (strcmp(s, &str_end) == 0) {
+            if (strcmp(s, str_end) == 0) {
                 return 1;
             }
             ((void (*)(void *, f32, f32, s32, s32, char *))text_draw)(ctx, CL(off)->x, 1.0f, 0x80A0, y - half, s);

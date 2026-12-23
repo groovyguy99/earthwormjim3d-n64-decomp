@@ -11,6 +11,7 @@
 extern HudState gHudState;
 
 #include "m2c_macros.h"
+#include "sfx.h"
 
 extern void trigger_fire(void *, s16, s32, void *);
 
@@ -103,27 +104,27 @@ s32 rand();                                                         /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);                           /* extern */
 M2C_UNK strcat(s8 *, s8 *);                                         /* extern */
 void levobj_38_env_map();
-extern M2C_UNK gTextMarbleRecord;
-extern M2C_UNK gTextIqLevel;
-extern M2C_UNK gTextYouNeedToCollect;
-extern M2C_UNK gTextAllMarblesFound;
+extern char *gTextMarbleRecord[];
+extern char *gTextIqLevel[];
+extern char *gTextYouNeedToCollect[];
+extern char *gTextAllMarblesFound[];
 extern s8 gBackdropDisabled;
-extern M2C_UNK gLiquidWaveTable;
+extern s16 gLiquidWaveTable[];
 extern u8 gMarbleSfxStep;
 extern u32 gUdderSfxStep;
 extern f32 gMountOffsetForward;
 extern f32 gMountOffsetSide;
 extern f32 gMountOffsetY;
-extern M2C_UNK gLevObjFuncs;
+extern void *gLevObjFuncs[];
 extern s32 gLightningTimer;
-extern M2C_UNK gTriggerActionFuncs;
+extern void *gTriggerActionFuncs[];
 extern f32 gTimeScale;
-extern M2C_UNK kPulseWaveTable;
-extern M2C_UNK kSignFrameStart;
-extern M2C_UNK kSignFrameEnd;
+extern u32 kPulseWaveTable[];
+extern u32 kSignFrameStart[];
+extern u32 kSignFrameEnd[];
 extern s8 strSignBackspace;
-extern M2C_UNK strSignCountFormat;
-extern M2C_UNK strNeedMoreFormat;
+extern char strSignCountFormat[];
+extern char strNeedMoreFormat[];
 extern s8 gCutCameraParams;
 extern s16 gCutCameraParamX;
 extern s16 gCutCameraParamY;
@@ -133,7 +134,7 @@ extern s16 gPathCameraParamX;
 extern s16 gPathCameraParamY;
 extern s16 gPathCameraParamZ;
 extern u8 gCameraPathStarted;
-extern M2C_UNK gUdderCenter;
+extern f32 gUdderCenter;
 extern f32 gUdderCenterZ;
 extern f32 gUdderVelX;
 extern f32 gUdderVelY;
@@ -141,12 +142,12 @@ extern f32 gUdderVelZ;
 extern f32 gUdderAngle;
 extern f32 gUdderRadius;
 extern f32 gUdderRiseY;
-extern M2C_UNK gUdderPrevX;
+extern f32 gUdderPrevX;
 extern f32 gUdderPrevY;
 extern f32 gUdderPrevZ;
 extern s16 gLanguage;
 extern f32 gPulseOffsetX;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern s32 gButtonsPressed;
 extern f32 gPulseOffsetZ;
 extern u8 gTimedJetTouching;
@@ -157,7 +158,7 @@ extern s16 gDeathTimer;
 extern s8 gDeathFlag;
 extern u16 gHudPickup1CAmount;
 extern f32 gPulseOffsetY;
-extern M2C_UNK gCameraMatrix;
+extern f32 gCameraMatrix[4][4];
 extern f32 gCameraNegX;
 extern f32 gCameraNegY;
 extern f32 gCameraNegZ;
@@ -173,7 +174,7 @@ extern f32 gCameraForwardZ;
 extern s8 *gCameraParams;
 extern f32 gCameraBlend;
 extern f32 gCameraUnk1EC;
-extern M2C_UNK gCameraDirX;
+extern f32 gCameraDirX;
 extern f32 gCameraDirY;
 extern f32 gCameraDirZ;
 extern f32 gCameraLookAtY;
@@ -300,7 +301,7 @@ void levobj_spawn_sparks(LevelObj *o) {
 void levobj_nop(void) {
 }
 
-#define L47T ((s16 *)&gLiquidWaveTable)
+#define L47T ((s16 *)gLiquidWaveTable)
 void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *lvl) {
     Vec3f p;
     Vec3f v;
@@ -1430,19 +1431,19 @@ void levobj_0B_pickup(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *
                     save_set(2, lvl->id, gCurLevel->marbles);
                     if (lvl->marblesSaved == 0) {
                         if (gCurLevel->marbles != 1) {
-                            hud_banner_set(&gHudState, ((s8 **)&gTextMarbleRecord)[gLanguage], 0x28, 0xA0, 0x64);
+                            hud_banner_set(&gHudState, ((s8 **)gTextMarbleRecord)[gLanguage], 0x28, 0xA0, 0x64);
                         }
                         lvl->marblesSaved = 1;
                     }
                     if ((u8)save_rank_just_reached()) {
                         buf[0] = 0;
-                        strcat(buf, ((s8 **)&gTextIqLevel)[gLanguage]);
+                        strcat(buf, ((s8 **)gTextIqLevel)[gLanguage]);
                         strcat(buf, save_get_rank_text());
                         hud_banner_set(&gHudState, buf, 0x3C, 0x140, 0x96);
                     }
                 }
                 if (gCurLevel->marbles == 0x64) {
-                    hud_banner_set(&gHudState, ((s8 **)&gTextAllMarblesFound)[gLanguage], 0x3C, 0x140, 0x96);
+                    hud_banner_set(&gHudState, ((s8 **)gTextAllMarblesFound)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 gMarbleSfxStep++;
                 hud_show_element(HUD_MARBLES, 1, 0);
@@ -2372,7 +2373,7 @@ void levobj_35_camera_ctrl(LevelObj *o_, u8 touching, s32 a2, Player *pl) {
         f[0] = -gCameraTargetX - gCameraNegX;
         f[1] = -gCameraTargetY - gCameraNegY;
         f[2] = -gCameraTargetZ - gCameraNegZ;
-        f[0] = gCameraBlend * f[0] + k * *(f32 *)&gCameraDirX;
+        f[0] = gCameraBlend * f[0] + k * gCameraDirX;
         f[1] = gCameraBlend * f[1] + k * gCameraDirY;
         f[2] = gCameraBlend * f[2] + k * gCameraDirZ;
     }
@@ -2489,7 +2490,7 @@ void levobj_3B_pulse_scale(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState 
     f32 f;
     u16 t;
 
-    s.wave = *(L3bW *)&kPulseWaveTable;
+    s.wave = *(L3bW *)kPulseWaveTable;
     if ((u8)touching != 0) {
         return;
     }
@@ -2838,8 +2839,8 @@ typedef struct {
         L3F_XA |= v;                                                                                                   \
     }
 void levobj_3F_sign(LevelObj *o, u8 flag) {
-    L3fB5 a = *(L3fB5 *)&kSignFrameStart;
-    L3fB5 b = *(L3fB5 *)&kSignFrameEnd;
+    L3fB5 a = *(L3fB5 *)kSignFrameStart;
+    L3fB5 b = *(L3fB5 *)kSignFrameEnd;
 
     o->flags &= 0xFFF9;
     o->script->sign.alpha = 0xA0;
@@ -4023,7 +4024,7 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelStat
             strcat(buf, l59_rows[need + 26].s[gLanguage]);
             strcat(buf, &strSignBackspace);
             strcat(buf, L59S(1));
-            ((void (*)(char *, void *, s32))sprintf)(num, &strSignCountFormat, (u16)save_get_rank_shortfall((u8)need));
+            ((void (*)(char *, void *, s32))sprintf)(num, strSignCountFormat, (u16)save_get_rank_shortfall((u8)need));
             strcat(buf, num);
             if ((u16)save_get_rank_shortfall((u8)need) == 1) {
                 strcat(buf, L59S(37));
@@ -4628,11 +4629,11 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelSta
         if (o->script->gate.quiet == 0) {
             if (in) {
                 if ((u16)(need - have) == 1) {
-                    sprintf(buf, (char *)&strNeedMoreFormat, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
-                            ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x60))[gLanguage]);
+                    sprintf(buf, (char *)strNeedMoreFormat, ((s32 *)gTextYouNeedToCollect)[gLanguage], need - have,
+                            ((s32 *)((u8 *)gTextYouNeedToCollect + 0x60))[gLanguage]);
                 } else {
-                    sprintf(buf, (char *)&strNeedMoreFormat, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
-                            ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x18))[gLanguage]);
+                    sprintf(buf, (char *)strNeedMoreFormat, ((s32 *)gTextYouNeedToCollect)[gLanguage], need - have,
+                            ((s32 *)((u8 *)gTextYouNeedToCollect + 0x18))[gLanguage]);
                 }
                 dialog_show_text(buf, 0, &o->script->gate.done, o->script->gate.switchId2, -1);
             }
@@ -4701,18 +4702,18 @@ void levobj_run(LevelObj *o, s32 a1, u8 a2) {
     if ((o->flags & 0x400) && !a2) {
         return;
     }
-    ((void (**)(LevelObj *, u8, s32, void *, void *))&gLevObjFuncs)[o->script->type](o, a2, a1, gPlayer, gCurLevel);
+    ((void (**)(LevelObj *, u8, s32, void *, void *))gLevObjFuncs)[o->script->type](o, a2, a1, gPlayer, gCurLevel);
 }
 
 void levobj_run_early(LevelObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x100) {
-        ((void (**)(LevelObj *, u8, s32, void *, void *))&gLevObjFuncs)[o->script->type](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(LevelObj *, u8, s32, void *, void *))gLevObjFuncs)[o->script->type](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
 void levobj_run_on_draw(LevelObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x400) {
-        ((void (**)(LevelObj *, u8, s32, void *, void *))&gLevObjFuncs)[o->script->type](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(LevelObj *, u8, s32, void *, void *))gLevObjFuncs)[o->script->type](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
@@ -5036,7 +5037,7 @@ void trigact_15_start_ending(void) {
 }
 
 void trigger_dispatch_action(TriggerAction *t) {
-    ((void (**)(TriggerAction *))&gTriggerActionFuncs)[*(u16 *)&t->action](t);
+    ((void (**)(TriggerAction *))gTriggerActionFuncs)[*(u16 *)&t->action](t);
 }
 
 void levobj_13_nop(void) {

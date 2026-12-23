@@ -5,6 +5,7 @@
 
 #include "m2c_macros.h"
 #include "controller.h"
+#include "sfx.h"
 
 extern s32 gHintLastTime;
 
@@ -26,26 +27,26 @@ s32 dialog_handle_input(void *arg0);
 void dialog_layout_line();
 s32 dialog_advance_page(); /* static */
 void *dialog_load_text();
-extern M2C_UNK romText;
-extern M2C_UNK gTextMore;
+extern u8 romText[];
+extern char *gTextMore[];
 extern u8 gDialogColor0;
 extern u8 gDialogColor1;
 extern u8 gDialogColor2;
 extern u8 gDialogColor3;
 extern u8 gHiRes;
-extern M2C_UNK strDialogFormat;
+extern char strDialogFormat[];
 extern f32 gStickMagnitude;
 extern s16 gLanguage;
-extern M2C_UNK gDialogTextBuf;
-extern M2C_UNK gDialogTextBufB;
-extern M2C_UNK gSfxPlayer;
-extern M2C_UNK gControllerState;
+extern char gDialogTextBuf[];
+extern u8 gDialogTextBufB[];
+extern SfxPlayer gSfxPlayer;
+extern ControllerState gControllerState;
 extern s32 gButtonsPressed;
-extern M2C_UNK gPiDmaIoMesg;
+extern OSIoMesg gPiDmaIoMesg;
 extern u8 gMenuActive;
-extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK gDialogTextBufA;
-extern M2C_UNK gCameraMatrix;
+extern OSMesgQueue gPiDmaQueue;
+extern u8 gDialogTextBufA[];
+extern f32 gCameraMatrix[4][4];
 
 inline void hint_play_sfx(void) {
     if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)*(u32 *)&gCurLevel->frameCount)) {
@@ -82,7 +83,7 @@ void dialog_show(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
             for (i = 0; i < 3; i++) {
                 gDialog->lines[i][0] = 0;
             }
-            sprintf(gDialog->text, &strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
+            sprintf(gDialog->text, strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
         }
     }
 }
@@ -110,7 +111,7 @@ void dialog_show_text(s32 text, u8 a1, void *a2, s32 a3, s32 a4) {
         for (i = 0; i < 3; i++) {
             gDialog->lines[i][0] = 0;
         }
-        sprintf(gDialog->text, &strDialogFormat, dialog_set_text(text));
+        sprintf(gDialog->text, strDialogFormat, dialog_set_text(text));
     }
 }
 
@@ -138,7 +139,7 @@ void dialog_show_timed(u16 id, u8 secs, void *a2, s32 a3, s32 a4) {
             for (i = 0; i < 3; i++) {
                 gDialog->lines[i][0] = 0;
             }
-            sprintf(gDialog->text, &strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
+            sprintf(gDialog->text, strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
             gDialog->pageTimeLeft = gDialog->pageTime = secs;
             gDialog->isTimed = 1;
         }
@@ -171,7 +172,7 @@ s32 dialog_show_prompt(u16 id, u8 a1, void *a2, s32 a3, s32 a4) {
         for (i = 0; i < 3; i++) {
             gDialog->lines[i][0] = 0;
         }
-        sprintf(gDialog->text, &strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
+        sprintf(gDialog->text, strDialogFormat, ((void *(*)(s32))dialog_load_text)(id));
     }
     gDialog->isPrompt = 1;
     if ((gHintLastTime == 0) || ((u32)(gHintLastTime + 0x32) < (u32)*(u32 *)&gCurLevel->frameCount)) {
@@ -511,7 +512,7 @@ void dialog_draw(Gfx **gp) {
     ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.45f, 0.0f, x, 0xB4, gDialog->lineBuf);
     if (gDialog->hasMore) {
         ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.35f, 1.0f, 0xF0, 0xCD,
-                                                                 ((void **)&gTextMore)[gLanguage]);
+                                                                 ((void **)gTextMore)[gLanguage]);
     }
     if (*(u16 *)&gDialog->inputDelay != 0) {
         (*(u16 *)&gDialog->inputDelay)--;
@@ -564,8 +565,8 @@ void *dialog_load_text(id) u16 id; {
     u32 end;
     u32 t;
 
-    buf = (u8 *)((u32)&gDialogTextBufA & ~0xF);
-    rom = id * 24 + (u32)&romText;
+    buf = (u8 *)((u32)gDialogTextBufA & ~0xF);
+    rom = id * 24 + (u32)romText;
     end = rom + 24;
     t = rom;
     rom &= ~0xF;
@@ -577,9 +578,9 @@ void *dialog_load_text(id) u16 id; {
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, NULL, 1);
     {
         u32 *p = (u32 *)(buf + off);
-        rom = p[gLanguage] + (u32)&romText;
+        rom = p[gLanguage] + (u32)romText;
     }
-    buf = (u8 *)((u32)&gDialogTextBufB & ~0xF);
+    buf = (u8 *)((u32)gDialogTextBufB & ~0xF);
     t = rom;
     rom &= ~0xF;
     off = t - rom;
@@ -590,8 +591,8 @@ void *dialog_load_text(id) u16 id; {
 }
 
 M2C_UNK *dialog_set_text(s32 arg0) {
-    strcpy(&gDialogTextBuf, arg0);
-    return &gDialogTextBuf;
+    strcpy(gDialogTextBuf, arg0);
+    return gDialogTextBuf;
 }
 
 // clang-format off

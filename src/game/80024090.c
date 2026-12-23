@@ -19,12 +19,12 @@ extern u32 gHeapLoadPeak;
 extern s32 gChar26DlOffset __asm__("gCharAnimTable+0x9C4");
 extern void *gChar26Dl[] __asm__("gCharAnimTable+0xA00");
 extern s32 gAnimBufferPos;
-extern M2C_UNK gPiDmaIoMesg;
-extern M2C_UNK gPiDmaQueue;
+extern OSIoMesg gPiDmaIoMesg;
+extern OSMesgQueue gPiDmaQueue;
 extern s32 gAnimBuffer;
-extern M2C_UNK romCharVertices;
-extern M2C_UNK romCharAnims;
-extern M2C_UNK romPlayerAnimSections;
+extern u8 romCharVertices[];
+extern u8 romCharAnims[];
+extern u8 romPlayerAnimSections[];
 
 void char_anim_load(s32 id) {
     s32 base;
@@ -39,7 +39,7 @@ void char_anim_load(s32 id) {
         return;
     }
     heap_select(1);
-    base = ((s32 (*)(s32))heap_reserve_aligned)((s32)&romPlayerAnimSections - (s32)&romCharAnims);
+    base = ((s32 (*)(s32))heap_reserve_aligned)((s32)romPlayerAnimSections - (s32)romCharAnims);
     heap_select(0);
     objscript_load(base, 2);
     i = 0;
@@ -81,7 +81,7 @@ void char_anim_dma_load(s32 id) {
 
     a = gCharAnimTable[id].numVerts;
     buf = (u8 *)((s32 (*)(s32))heap_reserve_aligned)(0x150);
-    rom = (u8 *)gCharAnimTable[id].animOffset + (s32)&romCharAnims;
+    rom = (u8 *)gCharAnimTable[id].animOffset + (s32)romCharAnims;
     gCharAnimTable[id].anims = (CharAnimEntry *)buf;
     { register s32 aa asm("$4") = (s32)buf; register s32 bb asm("$5"); asm(""::"r"(aa)); b = 0x150; asm("":"=r"(b):"0"(b)); bb = b; asm(""::"r"(bb)); osInvalDCache(aa, bb); }
     osPiStartDma((void *)&gPiDmaIoMesg, 0, 0, rom, (s32)buf, b, (void *)&gPiDmaQueue);
@@ -92,7 +92,7 @@ void char_anim_dma_load(s32 id) {
         e = gCharAnimTable[id].anims[i];
         if (gCharAnimTable[id].anims[i].keyCount == 0) continue;
         buf = (u8 *)((s32 (*)(s32))heap_reserve_aligned)(gCharAnimTable[id].anims[i].frameCount * n3);
-        { register s32 t asm("$2") = gCharAnimTable[id].anims[i].dataOffset * 3; register s32 q asm("$3") = (s32)&romCharVertices; rom = (u8 *)t + q; }
+        { register s32 t asm("$2") = gCharAnimTable[id].anims[i].dataOffset * 3; register s32 q asm("$3") = (s32)romCharVertices; rom = (u8 *)t + q; }
         { register u32 t asm("$2") = gCharAnimTable[id].anims[i].frameCount * n * 3; e2 = rom + t; t = (s32)e2 & 1; e2 += t; }
         a = e2 - rom;
         end = buf + a;

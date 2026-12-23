@@ -10,6 +10,7 @@
 #include "player.h"
 
 #include "m2c_macros.h"
+#include "sfx.h"
 void particle_add_sprite();
 M2C_UNK particle_add_billboard(void *, s32, f32, f32, f32, s32);                    /* extern */
 void timer_set_mode(u32);                                                           /* extern */
@@ -76,8 +77,8 @@ void obj_spawn_streak(s32 arg0, f32 *arg1, f32 *arg2);                   /* stat
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
-extern M2C_UNK gParticleTexIds;
-extern M2C_UNK gParticleTexIdsB;
+extern u16 gParticleTexIds[];
+extern u16 gParticleTexIdsB[];
 extern s32 gObjNextSlot;
 extern f32 gObjFrameTimer;
 extern u16 gScreenWidth;
@@ -88,13 +89,13 @@ extern f32 gFrameTimeScale;
 extern s16 gViewportLowRes;
 extern s16 gViewportHiRes;
 extern M2C_UNK gTextureAtlas;
-extern M2C_UNK gAnimVertices __asm__("gAnimInfo+0x18");
-extern M2C_UNK gPlayerStateAnims;
-extern M2C_UNK kSpawnIdentity;
-extern M2C_UNK kSwingAngleTable;
-extern M2C_UNK kUprightMatrix;
-extern M2C_UNK gSfxPlayer;
-extern M2C_UNK gSfxSlotObj;
+extern u8 gAnimVertices[] __asm__("gAnimInfo+0x18");
+extern u8 gPlayerStateAnims[];
+extern f32 kSpawnIdentity[4][4];
+extern u32 kSwingAngleTable[];
+extern f32 kUprightMatrix[4][4];
+extern SfxPlayer gSfxPlayer;
+extern u8 gSfxSlotObj[];
 extern f32 gObjListBuf;
 extern f32 gObjMaxCoord;
 extern f32 gProjMatrix;
@@ -283,12 +284,12 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   else
   {
     k = (type >> 19) & 0xFFC;
-    ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&gParticleTexIds)) + k)), 0);
-    if ((*((u16 *) (((u8 *) (&gParticleTexIdsB)) + k))) != 0)
+    ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) gParticleTexIds) + k)), 0);
+    if ((*((u16 *) (((u8 *) gParticleTexIdsB) + k))) != 0)
     {
-      asset_load_temp(*((u16 *) (((u8 *) (&gParticleTexIdsB)) + k)));
+      asset_load_temp(*((u16 *) (((u8 *) gParticleTexIdsB) + k)));
     }
-    hdr = (u8 *) ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) (&gParticleTexIds)) + k)), 0);
+    hdr = (u8 *) ((void *(*)(u16, s32)) asset_load_persistent)(*((u16 *) (((u8 *) gParticleTexIds) + k)), 0);
     n = (hdr[8] * 2) / (hdr[9] * 2);
     o->u.anim.frame = 0;
     o->scale = scale;
@@ -1272,7 +1273,7 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                 if (o->vel.y > -0.3f) {
                     o->vel.y -= 0.05f;
                 }
-                *(OuT5 *)s610 = *(OuT5 *)&kSwingAngleTable;
+                *(OuT5 *)s610 = *(OuT5 *)kSwingAngleTable;
                 n = o->x54 % 20;
                 if (n >= 10) {
                     n = 0x13 - n;
@@ -2129,7 +2130,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
                 if (o->x54 == 1) {
                     F_SFX3(0x153, 0x64, 0x64, &gCameraMatrix, &v1, o, 4);
                 } else if (o->x54 >= 2) {
-                    *(OuO **)((u8 *)&gSfxSlotObj + o->xA7 * 0x28) = o;
+                    *(OuO **)((u8 *)gSfxSlotObj + o->xA7 * 0x28) = o;
                 }
                 if (o->x54 >= 0x1F) {
                     sAC0.x = (*(f32 *)((u8 *)gPlayer + 0x30)) - v1.x;
@@ -2949,7 +2950,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, LevelObj *mtx) {
     u8 *m;
     s32 i;
 
-    b = *(OabSk **)((u8 *)&gAnimVertices + ((u8 *)&gPlayerStateAnims)[gPlayer->anim * 24] * 28);
+    b = *(OabSk **)((u8 *)gAnimVertices + gPlayerStateAnims[gPlayer->anim * 24] * 28);
     for (i = 0; i < 2; i++) {
         v[i].x = b->bn[i].x;
         v[i].y = b->bn[i].y;

@@ -8,6 +8,7 @@
 #include "bossfight.h"
 
 #include "m2c_macros.h"
+#include "sfx.h"
 f32 collision_get_liquid_y(f32, f32);                                            /* extern */
 f32 collision_get_floor(f32, f32, M2C_UNK *, M2C_UNK *);              /* extern */
 M2C_UNK collision_push_from_walls(f32 *, f32 *, f32, f32, f32, f32);           /* extern */
@@ -50,12 +51,12 @@ extern f32 gCameraBouncePosY;
 extern s8 gCameraUnk800C5B6C;
 extern f32 gCameraBounceTimer;
 extern f32 gStickMagnitude;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
-extern M2C_UNK gCameraMatrix;
+extern f32 gCameraMatrix[4][4];
 extern s32 gCameraMode;
 extern u8 gRealCam;
 extern s16 gCameraBlendFrames;

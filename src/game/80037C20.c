@@ -48,7 +48,7 @@ extern u8 gDeathAnimDone;
 extern s32 gDeathCameraStart;
 extern f32 gDeathCameraTimer;
 extern f32 gTimeScale;
-extern M2C_UNK gViewMatrix;
+extern f32 gViewMatrix[4][4];
 
 typedef struct {
     u8 anim;

@@ -2,6 +2,7 @@
 #include "level.h"
 
 #include "m2c_macros.h"
+#include "sfx.h"
 
 typedef struct {
     u8 *buf;
@@ -15,8 +16,8 @@ extern s16 gLanguage;
 extern s32 gTextTable[][6];
 M2C_UNK save_set(M2C_UNK, s32, u8);                                      /* extern */
 M2C_UNK sfx_play_voice_line(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
-extern M2C_UNK gSfxPlayer;
-extern M2C_UNK gCameraMatrix;
+extern SfxPlayer gSfxPlayer;
+extern f32 gCameraMatrix[4][4];
 
 void level_play_intro_sfx(s32 arg0) {
     s32 var_a1;

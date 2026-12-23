@@ -7,6 +7,7 @@
 extern HudState gHudState;
 
 #include "m2c_macros.h"
+#include "sfx.h"
 
 void timer_stop(); /* static */
 
@@ -19,7 +20,7 @@ M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern *
 M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 extern s32 gTimerMode;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 
 #define TD ((void (*)(s32, f32, f32, s16, s32, char *))text_draw)
 void timer_draw(a, x, y) s32 a;

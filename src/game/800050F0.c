@@ -10,10 +10,10 @@ M2C_UNK guMtxF2L(f32, f32, f32 *, M2C_UNK *, f32 *);                   /* extern
 u16 screen_wipe_get_state();                                               /* static */
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
-extern M2C_UNK kWipeStartMatrix;
-extern M2C_UNK gWipeMtx;
-extern M2C_UNK gWipeMtxF;
-extern M2C_UNK gWipeMatrix;
+extern f32 kWipeStartMatrix[4][4];
+extern Mtx gWipeMtx;
+extern f32 gWipeMtxF[4][4];
+extern f32 gWipeMatrix[4][4];
 extern s32 gWipePosX;
 extern s32 gWipePosY;
 extern f32 gWipePosZ;
@@ -22,7 +22,7 @@ extern u16 gScreenWipeState;
 extern u16 gWipeLength;
 extern u16 gWipeTimer;
 extern u16 gWipeModelId;
-extern M2C_UNK physWipeMtx;
+extern Mtx physWipeMtx;
 
 void screen_wipe_reset(void) {
     gWipeState = 0;

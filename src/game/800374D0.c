@@ -9,16 +9,16 @@ M2C_UNK memset(s16 *, M2C_UNK, M2C_UNK);      /* extern */
 extern s16 gSaveData;
 extern u8 gSaveBank;
 extern u8 gSaveValid;
-extern M2C_UNK gSaveTimes;
+extern s32 gSaveTimes[];
 extern u16 gSaveValue8;
 extern u16 gSaveValue9;
-extern M2C_UNK gSaveMarbles;
-extern M2C_UNK gSaveUdders;
-extern M2C_UNK gSaveLevelDone;
-extern M2C_UNK gSaveFlags;
-extern M2C_UNK gSaveLevelVisited;
+extern u8 gSaveMarbles[];
+extern u8 gSaveUdders[];
+extern u8 gSaveLevelDone[];
+extern u8 gSaveFlags[];
+extern u8 gSaveLevelVisited[];
 extern u8 gSaveAltUnlocked;
-extern M2C_UNK gSiMesgQueue;
+extern OSMesgQueue gSiMesgQueue;
 
 typedef struct {
     u8 *buf;
@@ -228,25 +228,25 @@ void save_set(s32 key, u16 i, s32 v) {
     }
     switch (key) {
         case 1:
-            ((u8 *)&gSaveLevelDone)[i] = v;
+            gSaveLevelDone[i] = v;
             break;
         case 12:
             gSaveAltUnlocked = v != 0;
             break;
         case 10:
-            ((u8 *)&gSaveLevelVisited)[i] = v;
+            gSaveLevelVisited[i] = v;
             break;
         case 0:
-            ((u8 *)&gSaveUdders)[i] = v;
+            gSaveUdders[i] = v;
             break;
         case 2:
-            ((u8 *)&gSaveMarbles)[i] = v;
+            gSaveMarbles[i] = v;
             break;
         case 3:
-            ((u8 *)&gSaveFlags)[i] = v;
+            gSaveFlags[i] = v;
             break;
         case 6:
-            ((s32 *)&gSaveTimes)[i] = v;
+            gSaveTimes[i] = v;
             break;
         case 8:
             gSaveValue8 = v;

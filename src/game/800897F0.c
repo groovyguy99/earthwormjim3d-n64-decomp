@@ -75,7 +75,7 @@ extern u32 gHeapTops;
 extern u32 gHeapTopHigh;
 extern u32 gHeapPeak;
 extern u32 gHeapPeakHigh;
-extern M2C_UNK gHeapBase;
+extern u8 gHeapBase[];
 
 void mtx4_mul(f32 *dst, f32 *a, f32 *b) {
     s32 i;
@@ -388,13 +388,13 @@ void *heap_reserve(u32 n) {
             n += 4 - pad;
             off += 4 - pad;
         }
-        memset((u8 *)&gHeapBase + *top, 0, n);
+        memset((u8 *)gHeapBase + *top, 0, n);
         top[gActiveHeap] += n;
         gHeapReserved += n;
         if (top[gActiveHeap] > (&gHeapPeak)[gActiveHeap]) {
             (&gHeapPeak)[gActiveHeap] = top[gActiveHeap];
         }
-        return (u8 *)&gHeapBase + off;
+        return (u8 *)gHeapBase + off;
     }
     e = &gHeapTopHigh;
     top = e - 1;
@@ -407,7 +407,7 @@ void *heap_reserve(u32 n) {
         n += off & 3;
         off -= off & 3;
     }
-    off = (u32)((u8 *)&gHeapBase + off);
+    off = (u32)((u8 *)gHeapBase + off);
     memset((void *)off, 0, n);
     top[gActiveHeap] -= n;
     gHeapReserved += n;
@@ -441,13 +441,13 @@ void *heap_reserve_aligned(u32 n) {
             n += 8 - pad;
             off += 8 - pad;
         }
-        memset((u8 *)&gHeapBase + *top, 0, n);
+        memset((u8 *)gHeapBase + *top, 0, n);
         top[gActiveHeap] += n;
         gHeapReserved += n;
         if (top[gActiveHeap] > (&gHeapPeak)[gActiveHeap]) {
             (&gHeapPeak)[gActiveHeap] = top[gActiveHeap];
         }
-        return (u8 *)&gHeapBase + off;
+        return (u8 *)gHeapBase + off;
     }
     e = &gHeapTopHigh;
     top = e - 1;
@@ -460,7 +460,7 @@ void *heap_reserve_aligned(u32 n) {
         n += off & 7;
         off -= off & 7;
     }
-    off = (u32)((u8 *)&gHeapBase + off);
+    off = (u32)((u8 *)gHeapBase + off);
     memset((void *)off, 0, n);
     top[gActiveHeap] -= n;
     gHeapReserved += n;
@@ -537,7 +537,7 @@ void heap_print_stats(void) {
 }
 
 void heap_set_top(s32 i, u8 *p) {
-    (&gHeapTops)[i] = p - (u8 *)&gHeapBase;
+    (&gHeapTops)[i] = p - (u8 *)gHeapBase;
 }
 
 void heap_toggle_lock(s32 arg0) {

@@ -29,17 +29,17 @@ void asset_relocate(u16 *arg0, s32 arg1, u16 **arg2, s32 arg3);                 
 struct LloO_s;
 void level_load_objects(u16 *, u16, u16 *, u16 **, Gfx **, s32, struct LloO_s *, s32);
 void level_load_sections(u16 *arg0); /* static */
-extern M2C_UNK romAggressionObjects;
-extern M2C_UNK romBrainObjects;
-extern M2C_UNK romChildhoodObjects;
-extern M2C_UNK romFantasyObjects;
-extern M2C_UNK romFearObjects;
-extern M2C_UNK romHappinessObjects;
-extern M2C_UNK romObjects3000;
-extern M2C_UNK romPhysicalObjects;
-extern M2C_UNK romObjects4800;
-extern M2C_UNK romLevels;
-extern M2C_UNK romPlayerVertices;
+extern u8 romAggressionObjects[];
+extern u8 romBrainObjects[];
+extern u8 romChildhoodObjects[];
+extern u8 romFantasyObjects[];
+extern u8 romFearObjects[];
+extern u8 romHappinessObjects[];
+extern u8 romObjects3000[];
+extern u8 romPhysicalObjects[];
+extern u8 romObjects4800[];
+extern u8 romLevels[];
+extern u8 romPlayerVertices[];
 extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern s32 gTexLastPixel;
@@ -67,21 +67,21 @@ extern M2C_UNK gTextureTable8;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK gTextureTable10;
 extern M2C_UNK gTextureTable11;
-extern M2C_UNK gPlayerAnimSections;
-extern M2C_UNK gPlayerAnimSectionN __asm__("gPlayerAnimSections+0x2");
-extern M2C_UNK gPlayerAnimSectionOffset __asm__("gPlayerAnimSections+0x4");
+extern u8 gPlayerAnimSections[];
+extern u8 gPlayerAnimSectionN[] __asm__("gPlayerAnimSections+0x2");
+extern u8 gPlayerAnimSectionOffset[] __asm__("gPlayerAnimSections+0x4");
 extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
 extern u8 gPlayerAnim17Len;
 extern u8 gPlayerAnim37Len;
 extern u8 gPlayerAnim38Len;
 extern s32 gTextureTable12;
-extern M2C_UNK str_warning_ram_data_has_overrun;
-extern M2C_UNK gPiDmaIoMesg;
-extern M2C_UNK gPiDmaQueue;
+extern char str_warning_ram_data_has_overrun[];
+extern OSIoMesg gPiDmaIoMesg;
+extern OSMesgQueue gPiDmaQueue;
 extern u16 gCurLevelId;
-extern M2C_UNK romPlayerModel;
-extern M2C_UNK romCharAnims;
-extern M2C_UNK romPlayerAnimSections;
+extern u8 romPlayerModel[];
+extern u8 romCharAnims[];
+extern u8 romPlayerAnimSections[];
 
 void color_table_get(u8 arg0, s8 *arg1, s32 arg2) {
     s32 r = gColorTable[arg0].r;
@@ -195,39 +195,39 @@ void asset_type_info(u32 type, u32 *ps, u32 *pe) {
 
     switch (type) {
         case 0:
-            start = (u32)&romAggressionObjects;
-            end = (u32)&romBrainObjects;
+            start = (u32)romAggressionObjects;
+            end = (u32)romBrainObjects;
             break;
         case 0x5800:
-            start = (u32)&romBrainObjects;
-            end = (u32)&romChildhoodObjects;
+            start = (u32)romBrainObjects;
+            end = (u32)romChildhoodObjects;
             break;
         case 0x800:
-            start = (u32)&romChildhoodObjects;
+            start = (u32)romChildhoodObjects;
             end = (u32)&romChildhoodObjectsEnd;
             break;
         case 0x1000:
-            start = (u32)&romChildhoodObjects;
-            end = (u32)&romFantasyObjects;
+            start = (u32)romChildhoodObjects;
+            end = (u32)romFantasyObjects;
             break;
         case 0x1800:
-            start = (u32)&romFantasyObjects;
-            end = (u32)&romFearObjects;
+            start = (u32)romFantasyObjects;
+            end = (u32)romFearObjects;
             break;
         case 0x2000:
-            start = (u32)&romFearObjects;
-            end = (u32)&romHappinessObjects;
+            start = (u32)romFearObjects;
+            end = (u32)romHappinessObjects;
             break;
         case 0x2800:
-            start = (u32)&romHappinessObjects;
-            end = (u32)&romObjects3000;
+            start = (u32)romHappinessObjects;
+            end = (u32)romObjects3000;
             break;
         case 0x3000:
-            start = (u32)&romObjects3000;
-            end = (u32)&romPhysicalObjects;
+            start = (u32)romObjects3000;
+            end = (u32)romPhysicalObjects;
             break;
         case 0x3800:
-            start = (u32)&romPhysicalObjects;
+            start = (u32)romPhysicalObjects;
             end = (u32)&romPhysicalObjectsEnd;
             break;
         case 0x4000:
@@ -235,20 +235,20 @@ void asset_type_info(u32 type, u32 *ps, u32 *pe) {
             end = (u32)&romPhysicalObjectsEnd;
             break;
         case 0x5000:
-            start = (u32)&romPhysicalObjects;
-            end = (u32)&romObjects4800;
+            start = (u32)romPhysicalObjects;
+            end = (u32)romObjects4800;
             break;
         case 0x4800:
-            start = (u32)&romObjects4800;
-            end = (u32)&romLevels;
+            start = (u32)romObjects4800;
+            end = (u32)romLevels;
             break;
         case 1:
-            start = (u32)&romPlayerModel;
-            end = (u32)&romCharAnims;
+            start = (u32)romPlayerModel;
+            end = (u32)romCharAnims;
             break;
         case 2:
-            start = (u32)&romCharAnims;
-            end = (u32)&romPlayerAnimSections;
+            start = (u32)romCharAnims;
+            end = (u32)romPlayerAnimSections;
             break;
         default:
             end = 0;
@@ -270,66 +270,66 @@ s32 objscript_load(u8 *buf, u32 type) {
     switch (type) {
         case 0:
             ((void (*)(const char *))debug_printf)("Aggression objects\n");
-            start = (u32)&romAggressionObjects;
-            end = (u32)&romBrainObjects;
+            start = (u32)romAggressionObjects;
+            end = (u32)romBrainObjects;
             break;
         case 0x5800:
             ((void (*)(const char *))debug_printf)("Brain objects\n");
-            start = (u32)&romBrainObjects;
-            end = (u32)&romChildhoodObjects;
+            start = (u32)romBrainObjects;
+            end = (u32)romChildhoodObjects;
             break;
         case 0x800:
             ((void (*)(const char *))debug_printf)("Childhood objects\n");
-            start = (u32)&romChildhoodObjects;
-            end = (u32)&romChildhoodObjects;
+            start = (u32)romChildhoodObjects;
+            end = (u32)romChildhoodObjects;
             break;
         case 0x1000:
-            start = (u32)&romChildhoodObjects;
-            end = (u32)&romFantasyObjects;
+            start = (u32)romChildhoodObjects;
+            end = (u32)romFantasyObjects;
             break;
         case 0x1800:
             ((void (*)(const char *))debug_printf)("Fantasy objects\n");
-            start = (u32)&romFantasyObjects;
-            end = (u32)&romFearObjects;
+            start = (u32)romFantasyObjects;
+            end = (u32)romFearObjects;
             break;
         case 0x2000:
             ((void (*)(const char *))debug_printf)("Fear objects\n");
-            start = (u32)&romFearObjects;
-            end = (u32)&romHappinessObjects;
+            start = (u32)romFearObjects;
+            end = (u32)romHappinessObjects;
             break;
         case 0x2800:
             ((void (*)(const char *))debug_printf)("Happiness objects\n");
-            start = (u32)&romHappinessObjects;
-            end = (u32)&romObjects3000;
+            start = (u32)romHappinessObjects;
+            end = (u32)romObjects3000;
             break;
         case 0x3000:
-            start = (u32)&romObjects3000;
-            end = (u32)&romPhysicalObjects;
+            start = (u32)romObjects3000;
+            end = (u32)romPhysicalObjects;
             break;
         case 0x3800:
             ((void (*)(const char *))debug_printf)("Physical objects\n");
-            start = (u32)&romPhysicalObjects;
-            end = (u32)&romPhysicalObjects;
+            start = (u32)romPhysicalObjects;
+            end = (u32)romPhysicalObjects;
             break;
         case 0x4800:
-            start = (u32)&romObjects4800;
-            end = (u32)&romLevels;
+            start = (u32)romObjects4800;
+            end = (u32)romLevels;
             break;
         case 1:
             ((void (*)(const char *))debug_printf)("Jim textures and geometries\n");
-            start = (u32)&romPlayerModel;
-            end = (u32)&romCharAnims;
+            start = (u32)romPlayerModel;
+            end = (u32)romCharAnims;
             break;
         case 2:
         default:
-            start = (u32)&romCharAnims;
-            end = (u32)&romPlayerAnimSections;
+            start = (u32)romCharAnims;
+            end = (u32)romPlayerAnimSections;
             break;
     }
     size = end - start;
     top = (u32)(buf + size) - 0x80000000;
     if (top > 0x3B5000) {
-        ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
+        ((void (*)(void *))debug_printf)(str_warning_ram_data_has_overrun);
     }
     if (gHeapLoadPeak < top) {
         gHeapLoadPeak = top;
@@ -483,7 +483,7 @@ void *model_load(u16 id, s32 unused, u16 flags)
                 s32 dsz;
                 u8 *b2;
                 s32 i = (e->f8 & 0x3FF) * 8;
-                nn = *(u16 *)((u8 *)&gPlayerAnimSectionN + i); cnt = *(u16 *)((u8 *)&gPlayerAnimSections + i); off = *(u32 *)((u8 *)&gPlayerAnimSectionOffset + i);
+                nn = *(u16 *)((u8 *)gPlayerAnimSectionN + i); cnt = *(u16 *)((u8 *)gPlayerAnimSections + i); off = *(u32 *)((u8 *)gPlayerAnimSectionOffset + i);
                 if ((flags & 0xF) == 6) {
                     LLO(buf, nn, data, &c->fC, &c->f8, e, e->c, (flags & 0xF0) | 5);
                 } else {
@@ -491,7 +491,7 @@ void *model_load(u16 id, s32 unused, u16 flags)
                 }
                 dsz = nn * 6;
                 { void *cc = e->c; asm(""::"r"(cc)); ret = ((typeof(e->c))cc)->f8; }
-                a = off + (u32)&romPlayerAnimSections;
+                a = off + (u32)romPlayerAnimSections;
                 { s32 t = a; asm("":"=r"(t):"0"(t)); skip = t; }
                 { register u32 m asm("$3") = dsz * cnt; b1 = a + m; }
                 a &= ~7;
@@ -1366,7 +1366,7 @@ void level_load_assets(u8 sections, s32 level) {
     LlaTex *t;
 
     heap_select(1);
-    buf = (u8 *)((void *(*)(s32))heap_reserve_aligned)((u8 *)&romCharAnims - (u8 *)&romPlayerModel);
+    buf = (u8 *)((void *(*)(s32))heap_reserve_aligned)((u8 *)romCharAnims - (u8 *)romPlayerModel);
     heap_select(0);
     objscript_load(buf, 1);
     for (i = 0; lla_tex[i].off != 0; i++) {
@@ -1535,13 +1535,13 @@ inline void section_dma_load(s32 idx) {
     size = sdl_types[sdl_sections[idx].type].size;
     sz3 = size * 3;
     buf = ((void *(*)(s32))heap_reserve_aligned)(sdl_sections[idx].count * sz3);
-    rom = sdl_sections[idx].rom * 3 + (u32)&romPlayerVertices;
+    rom = sdl_sections[idx].rom * 3 + (u32)romPlayerVertices;
     end = rom + sdl_sections[idx].count * size * 3;
     end += end & 1;
     len = end - rom;
     used = (u32)(buf + len) - 0x80000000;
     if (used > 0x3B5000) {
-        ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
+        ((void (*)(void *))debug_printf)(str_warning_ram_data_has_overrun);
     }
     if (gHeapLoadPeak < used) {
         gHeapLoadPeak = used;
@@ -1565,7 +1565,7 @@ u8 *section_dma_load_async(u8 *dst, s32 idx, s32 n) {
         return NULL;
     }
     size = sdl_types[sdl_sections[idx].type].size;
-    rom = (sdl_sections[idx].rom + n * size) * 3 + (u32)&romPlayerVertices;
+    rom = (sdl_sections[idx].rom + n * size) * 3 + (u32)romPlayerVertices;
     
     p = dst;
     if (rom & 1) {
@@ -1577,7 +1577,7 @@ asm("":"=r"(p):"0"(p));    end = rom + size * 3; off = odd; odd = 0; end += off;
     len = end - rom;
     {u32 lim = 0x3B5000; asm(""::"r"(lim)); p += len; used = (u32)p - 0x80000000; }
     if (used > 0x3B5000) {
-        ((void (*)(void *))debug_printf)(&str_warning_ram_data_has_overrun);
+        ((void (*)(void *))debug_printf)(str_warning_ram_data_has_overrun);
     }
     if (gHeapLoadPeak < used) {
         gHeapLoadPeak = used;

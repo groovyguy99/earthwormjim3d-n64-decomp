@@ -36,7 +36,7 @@ extern SfxDef gSfxDefs[];
 extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
 extern SfxScript gSfxScripts[];
 extern s32 gSfxFxType;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern SfxVoice gSfxSlots[];
 extern s32 gSfxSlotId;
 extern f32 gCameraMatrix;
@@ -1513,6 +1513,7 @@ void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
     s32 pitch;
     u32 n;
     s32 i;
+    SfxPlayer *player;
 
     pos = NULL;
     if (id & 0x8000) {
@@ -1547,9 +1548,10 @@ void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
     }
     if (max) {
         n = 0;
+        player = &gSfxPlayer;
         for (i = 0; i < 12; i++) {
-            if (((SfxPlayer *)&gSfxPlayer)->voices[i].ownerType != 0 && ((SfxPlayer *)&gSfxPlayer)->voices[i].id == snd) {
-                n += MusHandleAsk(((SfxPlayer *)&gSfxPlayer)->voices[i].handle);
+            if (player->voices[i].ownerType != 0 && player->voices[i].id == snd) {
+                n += MusHandleAsk(player->voices[i].handle);
             }
         }
         if (n >= max) {

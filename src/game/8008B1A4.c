@@ -128,7 +128,7 @@ extern s32 gSndCmdBufSize;
 extern SndCmd *gSndCmdBuf;
 extern s32 gAmDmaAltPiHandle;
 extern s32 gAmDmaFlags;
-extern M2C_UNK gSynth;
+extern u8 gSynth[];
 
 typedef struct {
     void *next;
@@ -183,7 +183,7 @@ void MusInitialize(s32 *c) {
     sni_pl.next = NULL;
     sni_pl.h = snd_update;
     sni_pl.cd = &sni_pl;
-    alEvtqNextEvent(&gSynth, (void *)&sni_pl);
+    alEvtqNextEvent(gSynth, (void *)&sni_pl);
     for (i = 0; i < gSndVoiceCount; i++) {
         gSndVoices[i].playing = 0;
         ((void (*)(void *))snd_channel_reset)(&gSndVoices[i]);
@@ -191,7 +191,7 @@ void MusInitialize(s32 *c) {
         vc.pri = c[3];
         vc.bus = 0;
         if (i >= 4) {
-            alSynAllocVoice(&gSynth, (u8 *)gSynthVoices + (i - 4) * 0x1C, (s16 *)&vc);
+            alSynAllocVoice(gSynth, (u8 *)gSynthVoices + (i - 4) * 0x1C, (s16 *)&vc);
         }
     }
     amHeapUsed();
@@ -848,7 +848,7 @@ s32 snd_update(void) {
                     goto store;
                 }
                 o->playing = 0;
-                alSynStopVoice(&gSynth, (u8 *)gSynthVoices + i * 0x1C);
+                alSynStopVoice(gSynth, (u8 *)gSynthVoices + i * 0x1C);
             }
         }
         if (o->playing != 0) {
@@ -1001,7 +1001,7 @@ void snd_channel_note_on(SndChannel *c, s32 ch) {
             c->pendingWave = (s32)((SndPtrBank *)kp)->waves[w];
             if (c->playing != 0 && c->lastVol != 0) {
                 { register s32 vv asm("$7"); register s32 zz asm("$6"); register void *aa asm("$4"); zz = 0; asm(""::"r"(zz)); vv = *(s32 *)&gSndUsPerTick; asm("");
-                aa = &gSynth; asm("":"=r"(aa):"0"(aa));
+                aa = gSynth; asm("":"=r"(aa):"0"(aa));
                 ((void (*)(void *, void *, s32, s32))alSynSetVol)(aa, ({ register s32 y asm("$5") = ch * 8; asm(""); y -= ch; y *= 4; y = (s32)gSynthVoices + y; c->lastVol = 0; y; }), zz, vv); }
             } else {
                 snd_voice_start_stop(c, ch);
@@ -1026,7 +1026,7 @@ void snd_channel_note_on(SndChannel *c, s32 ch) {
         if (v != c->lastReverb) {
             n = c->reverbBase;
             c->lastReverb = v;
-            alSynSetFXMix(&gSynth, (u8 *)gSynthVoices + ch * 0x1C, (u8)(n + (((0x80 - n) * v) >> 7)));
+            alSynSetFXMix(gSynth, (u8 *)gSynthVoices + ch * 0x1C, (u8)(n + (((0x80 - n) * v) >> 7)));
         }
     } else if (c->envPhase < 4) {
         c->envPhase = 4;
@@ -1036,17 +1036,17 @@ void snd_channel_note_on(SndChannel *c, s32 ch) {
     }
     } else if (c->playing != 0) {
         c->playing = 0;
-        alSynSetVol(&gSynth, (u8 *)gSynthVoices + ch * 0x1C, 0, gSndUsPerTick);
-        alSynStopVoice(&gSynth, (u8 *)gSynthVoices + ch * 0x1C);
+        alSynSetVol(gSynth, (u8 *)gSynthVoices + ch * 0x1C, 0, gSndUsPerTick);
+        alSynStopVoice(gSynth, (u8 *)gSynthVoices + ch * 0x1C);
     }
 }
 
 void snd_voice_start_stop(SndChannel *arg0, s32 arg1) {
     if (arg0->playing != 0) {
-        alSynStopVoice(&gSynth, (u8 *)gSynthVoices + arg1 * 0x1C);
+        alSynStopVoice(gSynth, (u8 *)gSynthVoices + arg1 * 0x1C);
     }
     arg0->playing = 1;
-    alSynStartVoice(&gSynth, (u8 *)gSynthVoices + arg1 * 0x1C, arg0->pendingWave);
+    alSynStartVoice(gSynth, (u8 *)gSynthVoices + arg1 * 0x1C, arg0->pendingWave);
     arg0->pendingWave = 0;
 }
 
@@ -1066,12 +1066,12 @@ void snd_channel_update_vol(SndChannel *arg0, s32 idx) {
     }
     if (v != ch->lastVol) {
         ch->lastVol = v;
-        alSynSetVol(&gSynth, (u8 *)gSynthVoices + idx * 0x1C, v, gSndUsPerTick);
+        alSynSetVol(gSynth, (u8 *)gSynthVoices + idx * 0x1C, v, gSndUsPerTick);
     }
     v = (ch->pan * ch->panScale >> 7) & 0x7F;
     if (v != ch->lastPan) {
         ch->lastPan = v;
-        alSynSetPan(&gSynth, (u8 *)gSynthVoices + idx * 0x1C, v);
+        alSynSetPan(gSynth, (u8 *)gSynthVoices + idx * 0x1C, v);
     }
 }
 
@@ -1100,7 +1100,7 @@ void snd_channel_update_pitch(SndChannel *arg0, s32 idx, f32 bend) {
             p = 2.0f;
             ch->velocity = 0;
         }
-        alSynSetPitch(&gSynth, (u8 *)gSynthVoices + idx * 0x1C, p);
+        alSynSetPitch(gSynth, (u8 *)gSynthVoices + idx * 0x1C, p);
     }
 }
 

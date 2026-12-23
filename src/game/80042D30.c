@@ -7,6 +7,8 @@
 #include "hud.h"
 
 #include "m2c_macros.h"
+#include "sfx.h"
+#include "controller.h"
 
 f32 sqrtf(f32); /* extern */
 
@@ -76,34 +78,34 @@ extern u16 gDebugPolyCount;
 extern u8 gBeamStepCounter;
 extern u8 gBeamSfxIndex;
 extern s32 gShotCounter;
-extern M2C_UNK gTextJitterTable;
+extern s16 gTextJitterTable[];
 extern u8 gFontHiResPass;
-extern M2C_UNK gParticleTexIds;
-extern M2C_UNK gParticleTexIdsB;
+extern u16 gParticleTexIds[];
+extern u16 gParticleTexIdsB[];
 extern u8 gDebugCodeState;
 extern u8 gHiRes;
 extern u8 gShowFps;
 extern u8 gShowCoords;
 extern u8 gShowHeap;
 extern f32 gTimeScale;
-extern M2C_UNK kDebrisIdentity;
-extern M2C_UNK gSfxPlayer;
+extern f32 kDebrisIdentity[4][4];
+extern SfxPlayer gSfxPlayer;
 extern u16 gSfxQueueCount;
-extern M2C_UNK gControllerState;
+extern ControllerState gControllerState;
 extern u16 gDebugSfxCount;
 extern u8 gMenuActive;
 extern s32 gMenuMode;
 extern u8 gHudHidden;
 extern M2C_UNK gHudFadeAlpha;
-extern M2C_UNK gFpsText;
+extern char gFpsText[];
 extern s32 gHeapTops;
 extern s32 gHeapTopHigh;
 extern u8 gLevelExitKind;
-extern M2C_UNK gCoordsText;
+extern char gCoordsText[];
 extern u8 gTitleLoadPending;
 extern u8 gNoController;
 extern HudState gHudState;
-extern M2C_UNK gCameraMatrix;
+extern f32 gCameraMatrix[4][4];
 extern f32 gCameraNegX;
 extern f32 gCameraNegZ;
 extern f32 gCameraForwardX;
@@ -507,10 +509,10 @@ void obj_set_particle_tex(void *op, u16 id) {
         if (id & 0x80) {
             { u32 m = 0x7FFFC; asm("":"=r"(m):"0"(m)); *o = (m & w) | ((id & 0x7F) << 21); }
         } else if ((w & 3) == 0) {
-            if (((u16 *)&gParticleTexIdsB)[id * 2] != 0) {
-                ((void (*)(u16))asset_load_temp)(((u16 *)&gParticleTexIdsB)[id * 2]);
+            if (gParticleTexIdsB[id * 2] != 0) {
+                ((void (*)(u16))asset_load_temp)(gParticleTexIdsB[id * 2]);
             }
-            hdr = asset_load_persistent(((u16 *)&gParticleTexIds)[id * 2], 0);
+            hdr = asset_load_persistent(gParticleTexIds[id * 2], 0);
             r = (hdr[8] * 2) / (hdr[9] * 2);
             ((s16 *)o)[0x30] = 0;
             *o = 1 | (w & 0x3FC) | (w & 0xFC00) | 0x10000 | (w & 0x40000) | (id << 21);
@@ -1997,12 +1999,12 @@ u8 hud_draw_all(Gfx **gp, HudState *st, Player *pl) {
     hud_draw(gp, st, (u8 *)pl);
     dialog_draw(gp);
     if (gShowFps != 0) {
-        text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &gFpsText);
+        text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, gFpsText);
     }
     if (gShowCoords != 0) {
-        sprintf(&gCoordsText, "%d.%d.%d \n", (s32)(gPlayer->mtx[3][0] + 0.5f), (s32)(gPlayer->mtx[3][1] + 0.5f),
+        sprintf(gCoordsText, "%d.%d.%d \n", (s32)(gPlayer->mtx[3][0] + 0.5f), (s32)(gPlayer->mtx[3][1] + 0.5f),
                 (s32)(gPlayer->mtx[3][2] + 0.5f));
-        text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &gCoordsText);
+        text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, gCoordsText);
     }
     if (gShowHeap != 0) {
         u32 n = (u32)(gHeapTopHigh - gHeapTops) >> 10;
@@ -2158,7 +2160,7 @@ extern u8 sFontColorsG[] __asm__("gFontColorsG");
 extern u8 sFontColorsB[] __asm__("gFontColorsB");
 #define FDS_W(a, b) { Gfx *_g = (Gfx *)g; g = (Gfx *)g + 1; _g->words.w0 = (a); _g->words.w1 = (b); }
 static inline s32 fdJit(s32 n) {
-    return ((s16 *)&gTextJitterTable)[n % 22] + 0x50;
+    return gTextJitterTable[n % 22] + 0x50;
 }
 s32 hud_banner_draw(void **gp, HudBanner *o)
 {
@@ -2188,7 +2190,7 @@ s32 hud_banner_draw(void **gp, HudBanner *o)
                 i++;
             } else {
                 k = o->timer;
-                sc = ((s16 *)&gTextJitterTable)[(i * 3 + k) % 22] * 0.03f + 0.80999994f;
+                sc = gTextJitterTable[(i * 3 + k) % 22] * 0.03f + 0.80999994f;
                 y = (line << 5) + fdJit(i * 4 + k);
                 {
                     Gfx *_g = (Gfx *)g;
@@ -2590,7 +2592,7 @@ void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...) {
                 if (raw[k] != '@') {
                     w = font_char_width(txt[i]);
                     if (wavy) {
-                        f = (f32)((s16 *)&gTextJitterTable)[(u32)(i3 + txt[0] + gCurLevel->ticks) % 22] * 0.018f *
+                        f = (f32)gTextJitterTable[(u32)(i3 + txt[0] + gCurLevel->ticks) % 22] * 0.018f *
                             wave;
                         font_draw_glyph(&g, txt[i], (s32)(x0 - (f32)(22 - w) * 0.5f * scale),
                                         (s32)((f32)cy - f * scale * 2.0f), ({ asm("":"=f"(f):"0"(f)); f * scale + scale; }));

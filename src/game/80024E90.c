@@ -22,12 +22,12 @@ M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);                                      
 f64 sqrt(f64);                                                                     /* extern */
 void char_anim_load_all(s32 arg0);                                                 /* static */
 s32 char_anim_update_bones(Character *arg0);                                            /* static */
-extern M2C_UNK romCharAnimFramesOffset;
+extern u8 romCharAnimFramesOffset[];
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
 extern s32 gWorldOffsetZ;
 extern f32 gTimeScale;
-extern M2C_UNK gPiDmaIoMesg;
+extern OSIoMesg gPiDmaIoMesg;
 extern s8 gCheatAmmo;
 extern s8 gCheatGuns;
 extern s8 gCheatHealth;
@@ -35,8 +35,8 @@ extern s8 gCheatLives;
 extern s8 gCheatInvincible;
 extern s8 gCheatMarbleChecks;
 extern s8 gCheatBrainCutscene;
-extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK romCharAnims;
+extern OSMesgQueue gPiDmaQueue;
+extern u8 romCharAnims[];
 
 void *heap_reserve_aligned(s32);
 s32 char_anim_stream(CharAnimSet *c, s32 idx)
@@ -54,12 +54,12 @@ s32 char_anim_stream(CharAnimSet *c, s32 idx)
     char_anim_load_all(idx);
     {
     register s32 z asm("$4"); register u32 b3 asm("$3"); register u32 b2 asm("$2"); u32 q;
-    b3 = (u32)&romCharAnims;
+    b3 = (u32)romCharAnims;
     b2 = idx * 0x60;
     asm("":"=r"(b2):"0"(b2));
     bufp = raw + 0x10;
     io = b2;
-    b2 = (u32)&romCharAnimFramesOffset;
+    b2 = (u32)romCharAnimFramesOffset;
     c->charIndex = idx;
     z = (*(CharAnimDef *)((u8 *)gCharAnimTable + io)).charType;
     b3 += b2;

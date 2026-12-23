@@ -47,7 +47,7 @@ extern u16 gRumbleLevel;
 extern u16 gRumblePeriod;
 extern s16 gRumbleStart;
 extern s16 gRumbleEnd;
-extern M2C_UNK gRumblePfs;
+extern OSPfs gRumblePfs;
 extern s32 gControllerPort;
 extern s32 gStreamBuffer;
 extern s32 gStreamBufferSize;
@@ -56,13 +56,13 @@ extern u32 gStreamStartOffset;
 extern u32 gCutsceneTime;
 extern u16 gCutsceneSeq;
 extern u16 gCutsceneEvent;
-extern M2C_UNK *gStreamData;
+extern u8 *gStreamData;
 extern u16 gMusicStreamId;
 extern u16 gMusicStreamUnk800E1A90;
-extern M2C_UNK gStreamDmaIoMesg;
-extern M2C_UNK gStreamDmaQueue;
-extern M2C_UNK gAdpcmDeltaTable;
-extern M2C_UNK romMusicStreams;
+extern OSIoMesg gStreamDmaIoMesg;
+extern OSMesgQueue gStreamDmaQueue;
+extern s16 gAdpcmDeltaTable[];
+extern u8 romMusicStreams[];
 
 typedef struct { s32 x0; s32 x4; u8 b8; u8 p9[3]; struct { s32 x0; s32 x4; } *xC; } MsiObj;
 typedef struct { u8 p0[0x2C]; MsiObj **objs; } MsiCfg;
@@ -74,7 +74,7 @@ void music_stream_init(MsiCfg *cfg) {
 
     for (j = 0; j < 0x30; j++) {
         for (i = 0; i < 16; i++) {
-            ((s16 *)&gAdpcmDeltaTable)[k++] = (j * 24 + 64) * (i - 7);
+            gAdpcmDeltaTable[k++] = (j * 24 + 64) * (i - 7);
         }
     }
     msd_buf.st.x1C = msd_buf.buf + 0x10;
@@ -161,7 +161,7 @@ static inline void sdc_dma(void) {
     u32 rom; u32 e; register u8 *bf asm("$17");
     a = msd_buf.st.start;
     a -= a & 1;
-    rom = a + (u32)&romMusicStreams;
+    rom = a + (u32)romMusicStreams;
     {
     register u32 e asm("$4"); register u32 l asm("$3"); register u32 lim asm("$2");
     e = msd_buf.st.pos; l = msd_buf.st.len; asm(""::"r"(rom)); lim = a + 0x800; asm(""); e = e + l;
@@ -227,7 +227,7 @@ s16 *stream_dma_callback(u16 n) {
     register u8 *act asm("$11"); register u16 *vol asm("$12"); register s16 *tab asm("$17"); register u16 *w asm("$9"); register s16 *ring asm("$16"); register s32 one asm("$15"); register s32 cnt asm("$14"); register u32 nb asm("$8");
     act = base + 12; asm("");
     vol = (u16 *)(base + 10); asm("");
-    tab = (s16 *)&gAdpcmDeltaTable; asm("");
+    tab = (s16 *)gAdpcmDeltaTable; asm("");
     w = (u16 *)(base - 12); asm("");
     ring = (s16 *)(base - 1220); asm("");
     one = 1; asm("");

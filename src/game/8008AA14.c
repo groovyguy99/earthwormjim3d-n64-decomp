@@ -55,7 +55,7 @@ void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2); /* static */
 extern M2C_UNK (*gSndCallback)(s32, u8);
 extern u32 gHeapTops;
 extern u32 gHeapTopHigh;
-extern M2C_UNK gHeapBase;
+extern u8 gHeapBase[];
 
 void *heap_get_aligned_top(void) {
     u32 v = gHeapTops;
@@ -63,16 +63,16 @@ void *heap_get_aligned_top(void) {
     if (r != 0) {
         v += 8 - r;
     }
-    return (u8 *)&gHeapBase + v;
+    return (u8 *)gHeapBase + v;
 }
 
 void heap_set_ptr(s32 arg0) {
-    gHeapTops = arg0 - (s32)&gHeapBase;
+    gHeapTops = arg0 - (s32)gHeapBase;
 }
 
 s32 heap_contains(u32 p) {
     register u32 lo asm("a1") = gHeapTops;
-    register u32 b asm("v1") = (u32)&gHeapBase;
+    register u32 b asm("v1") = (u32)gHeapBase;
     register u32 c asm("v1");
     u32 off = p - b;
     c = lo < off;

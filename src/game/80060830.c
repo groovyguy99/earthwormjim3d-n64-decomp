@@ -7,6 +7,7 @@
 #include "player.h"
 
 #include "m2c_macros.h"
+#include "sfx.h"
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
 M2C_UNK enemy_update_death(void *);                                                       /* extern */
 M2C_UNK enemy_update_grid_links(void *, f32, f32, void *, void *);                           /* extern */
@@ -28,17 +29,17 @@ s32 levobj_find_ledge();
 void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static */
 void levobj_update_bounds();
 void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
-extern M2C_UNK gSfxDefLoop;
+extern u8 gSfxDefLoop[];
 extern s32 gLevelObjFlag10Count;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern s32 gLevelObjMovedCount;
-extern M2C_UNK gCameraMatrix;
+extern f32 gCameraMatrix[4][4];
 
 typedef struct { f32 m[4][4]; } LuM;
 #define LV ((LevelState *)gCurLevel)
 #define OB (lv->drawList[i])
 #define FIRE(id, on) trigger_fire(&LV->triggers, id, on, LV)
-#define SFXT(id) (((u8 *)&gSfxDefLoop)[(id) * 0x18])
+#define SFXT(id) (gSfxDefLoop[(id) * 0x18])
 #define LU_DIV8(x)                                                                                                     \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \

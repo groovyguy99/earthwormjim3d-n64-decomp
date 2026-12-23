@@ -11,6 +11,7 @@ extern HudState gHudState;
 
 #include "m2c_macros.h"
 #include "controller.h"
+#include "sfx.h"
 
 M2C_UNK char_anim_play();
 void bossfight_set_boss_anim(s32 arg0); /* static */
@@ -95,11 +96,11 @@ extern u16 gPlayerPushTimer;
 extern u16 gBossRewardModelIds;
 extern u16 gBossRewardTempId;
 extern f32 gTimeScale;
-extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
-extern M2C_UNK str_max_collides_reached;
-extern M2C_UNK str_too_many_collisions;
-extern M2C_UNK kZeroVec;
-extern M2C_UNK gSfxPlayer;
+extern u8 gPlayerAnimFrameCounts[] __asm__("gPlayerStateAnims+0x1");
+extern char str_max_collides_reached[];
+extern char str_too_many_collisions[];
+extern f32 kZeroVec;
+extern SfxPlayer gSfxPlayer;
 extern s32 gMenuMode;
 extern u8 gCollisionStepHit;
 extern u8 gCheatInvincible;
@@ -110,9 +111,9 @@ extern u8 gLevelExitKind;
 extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
 extern s32 gDeathCause;
-extern M2C_UNK gProjMatrix;
-extern M2C_UNK gCameraViewMatrix;
-extern M2C_UNK gCameraMatrix;
+extern f32 gProjMatrix[4][4];
+extern f32 gCameraViewMatrix[4][4];
+extern f32 gCameraMatrix[4][4];
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern void *gCameraParams;
@@ -124,7 +125,7 @@ extern u16 gCollisionCellScale;
 extern u16 gCollisionGridWidth;
 extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
-extern M2C_UNK gLevelTriggers;
+extern u8 gLevelTriggers[];
 
 typedef struct {
     u16 a;
@@ -1082,7 +1083,7 @@ inline void bossfight_update_boss_anim(void) {
     if ((gPlayer->bossAnim != 0x24) || (gCurLevel->frameCount & 1)) {
         gPlayer->bossAnimFrame = (u16)(gPlayer->bossAnimFrame + 1);
     }
-    if (M2C_FIELD(temp_a1, u16 *, 0x8E) >= ((u8 *)&gPlayerAnimFrameCounts)[M2C_FIELD(temp_a1, u16 *, 0x8C) * 0x18]) {
+    if (M2C_FIELD(temp_a1, u16 *, 0x8E) >= gPlayerAnimFrameCounts[M2C_FIELD(temp_a1, u16 *, 0x8C) * 0x18]) {
         M2C_FIELD(temp_a1, u16 *, 0x8C) = 0x11U;
         M2C_FIELD(temp_a1, u16 *, 0x8E) = 0U;
     }
@@ -1337,7 +1338,7 @@ void bossfight_update(Player *pl, ControllerState *in) {
         if (p->anim != 0x24 || (gCurLevel->frameCount & 1)) {
             p->animFrame++;
         }
-        if (p->animFrame >= ((u8 *)&gPlayerAnimFrameCounts)[p->anim * 0x18]) {
+        if (p->animFrame >= gPlayerAnimFrameCounts[p->anim * 0x18]) {
             if ((PRB() & 0xF) == 0) {
                 p->anim = 0x12;
             } else {
@@ -1396,7 +1397,7 @@ void bossfight_update(Player *pl, ControllerState *in) {
             if (gPlayer->bossAnim != 0x24 || (gCurLevel->frameCount & 1)) {
                 gPlayer->bossAnimFrame++;
             }
-            if (*(u16 *)(p2 + 0x8E) >= ((u8 *)&gPlayerAnimFrameCounts)[*(u16 *)(p2 + 0x8C) * 0x18]) {
+            if (*(u16 *)(p2 + 0x8E) >= gPlayerAnimFrameCounts[*(u16 *)(p2 + 0x8C) * 0x18]) {
                 *(u16 *)(p2 + 0x8C) = 0x11;
                 *(u16 *)(p2 + 0x8E) = 0;
             }
@@ -1849,7 +1850,7 @@ f32 collision_get_liquid_y(f32 x, f32 z) {
                 if (n < 4) {
                     ids[n++] = l->id;
                 } else {
-                    ((void (*)(void *))debug_printf)(&str_max_collides_reached);
+                    ((void (*)(void *))debug_printf)(str_max_collides_reached);
                 }
             }
         }
@@ -2174,7 +2175,7 @@ inline void collision_list_add(CollisionList *c, LevelObj *obj, s32 objId, f32 x
     Vec3f *v;
     if (c != 0) {
         if (c->count >= 50) {
-            ((void (*)(void *))debug_printf)(&str_too_many_collisions);
+            ((void (*)(void *))debug_printf)(str_too_many_collisions);
             return;
         }
         c->objs[c->count] = obj;
@@ -2306,7 +2307,7 @@ u8 collision_push_from_walls(void *clv, f32 *p, f32 x, f32 y, f32 z, f32 r) {
                             if (n < 4) {
                                 ids[n++] = l->id;
                             } else {
-                                ((void (*)(void *))debug_printf)(&str_max_collides_reached);
+                                ((void (*)(void *))debug_printf)(str_max_collides_reached);
                             }
                         }
                     }
@@ -3016,7 +3017,7 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                                 if (n < 50) {
                                     ids[n++] = l->id;
                                 } else {
-                                    ((void (*)(void *))debug_printf)(&str_max_collides_reached);
+                                    ((void (*)(void *))debug_printf)(str_max_collides_reached);
                                 }
                             }
                         }
@@ -3330,7 +3331,7 @@ u8 collision_gather_tris(CgtL *cl, Vec3f *a, Vec3f *b, f32 r, CollisionList *out
                             ids[n] = l->id;
                             n++;
                         } else {
-                            ((void (*)(void *))debug_printf)(&str_max_collides_reached);
+                            ((void (*)(void *))debug_printf)(str_max_collides_reached);
                         }
                     }
                 }
@@ -3776,7 +3777,7 @@ void collision_update_zones(f32 *pos, u8 fl) {
             CffT *t = cell->tr[i];
             s32 in = 0;
             if (t->x0 <= sx && t->z0 <= sz && sx < t->x1) { in = sz < t->z1; }
-            trigger_fire(&gLevelTriggers, t->id, in, (u8 *)&gLevelTriggers - 0x174);
+            trigger_fire(gLevelTriggers, t->id, in, (u8 *)gLevelTriggers - 0x174);
         }
     }
 }

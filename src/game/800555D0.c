@@ -104,29 +104,29 @@ void music_fade_out(f32 arg0, u8 arg1);
 void music_set_track_volume(f32 arg0); /* static */
 void music_reset();             /* static */
 void music_update_ambient();    /* static */
-extern M2C_UNK romLevels;
-extern M2C_UNK romText;
-extern M2C_UNK romMusicWaveBank;
+extern u8 romLevels[];
+extern u8 romText[];
+extern u8 romMusicWaveBank[];
 extern s32 osTvType;
-extern M2C_UNK gPlayerLightDirs __asm__("gPlayerLights+0x8");
-extern M2C_UNK gFlatLightDirs __asm__("gFlatLights+0x8");
+extern u8 gPlayerLightDirs[] __asm__("gPlayerLights+0x8");
+extern u8 gFlatLightDirs[] __asm__("gFlatLights+0x8");
 extern u8 gPlayerLightingOn;
 extern f32 gDynLightScale;
 extern u16 gLitVtxCount;
 extern s16 gPlayerLightCount;
-extern M2C_UNK gGammaTable;
-extern M2C_UNK gGammaTableAlt;
+extern u8 gGammaTable[];
+extern u8 gGammaTableAlt[];
 extern f32 gDynLightTimer;
 extern s32 gLevelAssetBase;
 extern s32 gLevelAssetCurrent;
 extern f32 gLevelTracks;
 extern s32 gStreamHandle;
 extern s16 gMusicLevel;
-extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
+extern u8 gSfxTable[] __asm__("gSfxDefs+0x14");
 extern u8 gVideoGamma;
 extern f32 gTimeScale;
 extern f32 gIdentityMatrix;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern s8 gLowHealthLineReady;
 extern s8 gHurtVoiceMuted;
 extern f32 gMusicMix;
@@ -150,7 +150,7 @@ extern u8 gAmbientDelay;
 extern u8 gAmbientActive;
 extern u8 gAmbientStarted;
 extern u8 gAmbientRestartsMusic;
-extern M2C_UNK gPiDmaIoMesg;
+extern OSIoMesg gPiDmaIoMesg;
 extern M2C_UNK gScheduler;
 extern u8 gFlashLightTimer;
 extern s32 gFlashLightState;
@@ -158,16 +158,16 @@ extern u8 gRailTimer;
 extern void *gSpawnPoint;
 extern s16 gNextLevelEntry;
 extern s32 gDeathCause;
-extern M2C_UNK gPiDmaQueue;
-extern M2C_UNK *gMusicFxBank;
-extern M2C_UNK gMusicFxBankBuf;
+extern OSMesgQueue gPiDmaQueue;
+extern u8 *gMusicFxBank;
+extern u8 gMusicFxBankBuf[];
 extern s32 gCollisionObjs;
-extern M2C_UNK *gMusicPtrBank;
-extern M2C_UNK gMusConfigHeap;
-extern M2C_UNK gMusicPtrBankBuf;
-extern M2C_UNK romMusicPtrBank;
-extern M2C_UNK romMusicPtrBankEnd;
-extern M2C_UNK romMusicFxBankEnd;
+extern u8 *gMusicPtrBank;
+extern u8 gMusConfigHeap[];
+extern u8 gMusicPtrBankBuf[];
+extern u8 romMusicPtrBank[];
+extern u8 romMusicPtrBankEnd[];
+extern u8 romMusicFxBankEnd[];
 
 void color_rgb_to_hsv(f32 r, f32 g, f32 b, f32 *h, f32 *s, f32 *v) {
     f32 max = 0.0f;
@@ -941,9 +941,9 @@ typedef struct { f32 c[3]; f32 h[3]; } PdS;
 #define PD_W(G, A, B) { Gfx *_g = G++; _g->words.w0 = (A); _g->words.w1 = (u32)(B); }
 #define PD_LIGHTS2(G) \
     PD_W(G, 0xBC000002, 0x80000060); \
-    PD_W(G, 0x3860010, (u8 *)&gPlayerLightDirs); \
-    PD_W(G, 0x3880010, (u8 *)&gPlayerLightDirs + 0x10); \
-    PD_W(G, 0x38A0010, (u8 *)&gPlayerLightDirs - 8); \
+    PD_W(G, 0x3860010, (u8 *)gPlayerLightDirs); \
+    PD_W(G, 0x3880010, (u8 *)gPlayerLightDirs + 0x10); \
+    PD_W(G, 0x38A0010, (u8 *)gPlayerLightDirs - 8); \
     PD_W(G, 0xBC000002, 0x80000060);
 void gfx_set_lights(Gfx **gp, LevelState *lv)
 {
@@ -971,19 +971,19 @@ void gfx_set_lights(Gfx **gp, LevelState *lv)
     {
       Gfx *_g = g++;
       _g->words.w0 = 0x3860010;
-      _g->words.w1 = (u32) ((u8 *) (&gPlayerLightDirs));
+      _g->words.w1 = (u32) ((u8 *) gPlayerLightDirs);
     }
     ;
     {
       Gfx *_g = g++;
       _g->words.w0 = 0x3880010;
-      _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) + 0x10);
+      _g->words.w1 = (u32) (((u8 *) gPlayerLightDirs) + 0x10);
     }
     ;
     {
       Gfx *_g = g++;
       _g->words.w0 = 0x38A0010;
-      _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) - 8);
+      _g->words.w1 = (u32) (((u8 *) gPlayerLightDirs) - 8);
     }
     ;
     { Gfx *_g; asm("":"=r"(_g):"0"(g)); _g->words.w0 = 0xBC000002;
@@ -1006,13 +1006,13 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) ((u8 *) (&gFlatLightDirs));
+        _g->words.w1 = (u32) ((u8 *) gFlatLightDirs);
       }
       ;
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3880010;
-        _g->words.w1 = (u32) (((u8 *) (&gFlatLightDirs)) - 8);
+        _g->words.w1 = (u32) (((u8 *) gFlatLightDirs) - 8);
       }
       ;
       {
@@ -1039,19 +1039,19 @@ asm("":"=r"(g):"0"(g)); goto last; }
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3860010;
-        _g->words.w1 = (u32) ((u8 *) (&gPlayerLightDirs));
+        _g->words.w1 = (u32) ((u8 *) gPlayerLightDirs);
       }
       ;
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x3880010;
-        _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) + 0x10);
+        _g->words.w1 = (u32) (((u8 *) gPlayerLightDirs) + 0x10);
       }
       ;
       {
         Gfx *_g = g++;
         _g->words.w0 = 0x38A0010;
-        _g->words.w1 = (u32) (((u8 *) (&gPlayerLightDirs)) - 8);
+        _g->words.w1 = (u32) (((u8 *) gPlayerLightDirs) - 8);
       }
       ;
       {
@@ -1631,10 +1631,10 @@ void gamma_correct_rgba5551(u16 *c) {
     if (osTvType == 1) {
         v = *c;
         if (v & 1) {
-            g = ((u8 *)(&gGammaTable))[(v & 0xF800) >> 8] >> 3;
+            g = gGammaTable[(v & 0xF800) >> 8] >> 3;
             r = g;
-            g = ((u8 *)(&gGammaTable))[(v & 0x7C0) >> 3] >> 3;
-            b = ((u8 *)(&gGammaTable))[(v & 0x3E) << 2] >> 3;
+            g = gGammaTable[(v & 0x7C0) >> 3] >> 3;
+            b = gGammaTable[(v & 0x3E) << 2] >> 3;
             *c = (((r << 11) | (g << 6)) | (b << 1)) | 1;
         }
     }
@@ -1642,25 +1642,25 @@ void gamma_correct_rgba5551(u16 *c) {
 
 void gamma_correct_rgb8(u8 *arg0) {
     if (osTvType == 1) {
-        arg0[0] = ((u8 *)&gGammaTable)[arg0[0]];
-        arg0[1] = ((u8 *)&gGammaTable)[arg0[1]];
-        arg0[2] = ((u8 *)&gGammaTable)[arg0[2]];
+        arg0[0] = gGammaTable[arg0[0]];
+        arg0[1] = gGammaTable[arg0[1]];
+        arg0[2] = gGammaTable[arg0[2]];
     }
 }
 
 void gamma_correct_rgb16(u16 *arg0, u16 *arg1, u16 *arg2) {
     if (osTvType == 1) {
-        *arg0 = ((u8 *)&gGammaTable)[*arg0];
-        *arg1 = ((u8 *)&gGammaTable)[*arg1];
-        *arg2 = ((u8 *)&gGammaTable)[*arg2];
+        *arg0 = gGammaTable[*arg0];
+        *arg1 = gGammaTable[*arg1];
+        *arg2 = gGammaTable[*arg2];
     }
 }
 
 void gamma_correct_rgb8_alt(u8 *arg0) {
     if (osTvType == 1) {
-        arg0[0] = ((u8 *)&gGammaTableAlt)[arg0[0]];
-        arg0[1] = ((u8 *)&gGammaTableAlt)[arg0[1]];
-        arg0[2] = ((u8 *)&gGammaTableAlt)[arg0[2]];
+        arg0[0] = gGammaTableAlt[arg0[0]];
+        arg0[1] = gGammaTableAlt[arg0[1]];
+        arg0[2] = gGammaTableAlt[arg0[2]];
     }
 }
 
@@ -2987,13 +2987,13 @@ void level_dma_load(s32 lv_) {
             ldl_lv[ldl_cur].unk40 -= ldl_base;
         }
     }
-    rom = ldl_lv[lv].objects + (s32)&romLevels;
+    rom = ldl_lv[lv].objects + (s32)romLevels;
     size = ldl_lv[lv + 1].objects;
     if (size == 0) {
-        size = (s32)&romText;
+        size = (s32)romText;
         size = size - rom;
     } else {
-        size = size + (s32)&romLevels;
+        size = size + (s32)romLevels;
         size = size - rom;
     }
     buf = ((s32 (*)(s32))heap_reserve)(size);
@@ -3079,7 +3079,7 @@ void level_dma_load(s32 lv_) {
     ldl_base = d;
 }
 
-extern M2C_UNK romMusicFxBank;
+extern u8 romMusicFxBank[];
 typedef struct {
     s32 a0; s32 a4; void *a8; s32 aC; void *a10; s32 a14; void *a18; void *a1C; void *a20;
     s32 a24; s32 a28; s32 a2C; s32 a30; s32 a34; s32 a38; s32 a3C; s32 a40;
@@ -3092,9 +3092,9 @@ void audio_boot(void)
   u32 r;
   u8 *rs;
   u8 *re;
-  rs = (u8 *) (&romMusicPtrBank);
-  re = (u8 *) (&romMusicPtrBankEnd);
-  dst = (u32) (&gMusicPtrBankBuf);
+  rs = (u8 *) romMusicPtrBank;
+  re = (u8 *) romMusicPtrBankEnd;
+  dst = (u32) gMusicPtrBankBuf;
   r = dst & 0x1F;
   if (r != 0)
   {
@@ -3104,10 +3104,10 @@ void audio_boot(void)
   ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
   ((void (*)(void *, s32, s32, void *, void *, u32, void *)) osPiStartDma)(&gPiDmaIoMesg, 0, 0, rs, (void *) dst, re - rs, &gPiDmaQueue);
   osRecvMesg(&gPiDmaQueue, 0, 1);
-  rs = (u8 *) (&romMusicFxBank);
-  re = (u8 *) (&romMusicFxBankEnd);
+  rs = (u8 *) romMusicFxBank;
+  re = (u8 *) romMusicFxBankEnd;
   new_var = 0x10;
-  dst = (u32) (&gMusicFxBankBuf);
+  dst = (u32) gMusicFxBankBuf;
   dst = (dst + new_var) - (dst & 0xF);
   gMusicFxBank = (void *) dst;
   ((void (*)(void *, u32)) osInvalDCache)((void *) dst, re - rs);
@@ -3118,10 +3118,10 @@ void audio_boot(void)
   c.a4 = 0xC;
   c.a8 = &gScheduler;
   c.aC = 0xC;
-  c.a10 = &gMusConfigHeap;
+  c.a10 = gMusConfigHeap;
   c.a14 = n; m = n;
   c.a18 = x;
-  c.a1C = &romMusicWaveBank;
+  c.a1C = romMusicWaveBank;
   c.a20 = y;
   c.a24 = 0x40;
   c.a28 = 0x100;
@@ -3440,7 +3440,7 @@ void music_set_ambient(u8 k, s32 id) {
             gAmbientDelay = 20;
             break;
     }
-    if (((u8 *)&gSfxTable)[gAmbientSfxId * 24] != 0) {
+    if (gSfxTable[gAmbientSfxId * 24] != 0) {
         if (id == -1) {
             return;
         }
@@ -3466,7 +3466,7 @@ void music_update_ambient(void) {
     f32 one;
     s32 t;
 
-    if (SCALAR(((SfxPlayer *)&gSfxPlayer)->ambientActive) == 0) {
+    if (SCALAR(gSfxPlayer.ambientActive) == 0) {
         return;
     }
     if (gAmbientStarted == 0) {
@@ -3476,7 +3476,7 @@ void music_update_ambient(void) {
         }
         return;
     }
-    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && gCurLevel->triggers.switches[gAmbientIndex].on == 0) {
+    if (((MuaAmb *)gSfxTable)[gAmbientSfxId].on != 0 && gCurLevel->triggers.switches[gAmbientIndex].on == 0) {
         sfx_stop_obj_id((u8 *)&gSfxPlayer, gAmbientSfxId, gPlayer, 1);
     }
     if (sfx_obj_is_playing_id(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {

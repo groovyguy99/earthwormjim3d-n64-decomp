@@ -9,6 +9,7 @@
 extern HudState gHudState;
 
 #include "m2c_macros.h"
+#include "sfx.h"
 
 typedef struct {
     u16 type;
@@ -69,7 +70,7 @@ s32 __cmpdi2(u64, u32, M2C_UNK, M2C_UNK); /* extern */
 u64 __udivdi3(s32, u32, u64, u32);        /* extern */
 f32 __floatdisf(u64, u32, s32);           /* extern */
 void replay_load();
-extern M2C_UNK romReplays;
+extern u8 romReplays[];
 extern s32 osTvType;
 typedef struct {
     u64 t[20];
@@ -86,7 +87,7 @@ typedef struct {
     FTFrame f[2];
 } FTState;
 extern FTState gFrameTimer;
-extern M2C_UNK gFrameTimerActive __asm__("gFrameTimer+0x108");
+extern u8 gFrameTimerActive[] __asm__("gFrameTimer+0x108");
 extern f32 gFpsTimeSum;
 extern s32 gFpsFrameCount;
 typedef struct {
@@ -94,7 +95,7 @@ typedef struct {
     u8 pad[7];
 } RumbleEnt;
 extern RumbleEnt gReplayTable[];
-extern M2C_UNK gReplayRomTable;
+extern u32 gReplayRomTable[];
 extern u8 gReplayIndex;
 extern s32 gDebugCodeLastButton;
 extern s32 gFireIdle;
@@ -108,11 +109,11 @@ extern u8 gFrameCompensate;
 extern u8 gDebugMenuEnabled;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
-extern M2C_UNK strTimerSpace;
-extern M2C_UNK str_timer;
-extern M2C_UNK strTimerFormat;
-extern M2C_UNK str_1_sec;
-extern M2C_UNK gReplayBuffer;
+extern char strTimerSpace[];
+extern char str_timer[];
+extern char strTimerFormat[];
+extern char str_1_sec[];
+extern u8 gReplayBuffer[];
 typedef struct {
     u16 button;
     s8 stick_x;
@@ -125,19 +126,19 @@ extern u8 gReplayPad;
 extern u8 gContPadsReplay;
 extern s32 gButtonSequenceIndex;
 extern f32 gStickMagnitude;
-extern M2C_UNK gSfxPlayer;
+extern SfxPlayer gSfxPlayer;
 extern s32 gProfTimers;
 extern s32 gButtonsHeld;
 extern s32 gButtonsPressed;
-extern M2C_UNK gSiMesgQueue;
-extern M2C_UNK gPiDmaIoMesg;
+extern OSMesgQueue gSiMesgQueue;
+extern OSIoMesg gPiDmaIoMesg;
 extern u8 gMenuActive;
-extern M2C_UNK gFpsText;
+extern char gFpsText[];
 extern u8 gCheatGuns;
 extern f32 gExitDirX;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
-extern M2C_UNK gPiDmaQueue;
+extern OSMesgQueue gPiDmaQueue;
 extern s32 gReplayData;
 extern f32 gCameraViewMatrix02;
 extern f32 gCameraViewMatrix22;
@@ -187,7 +188,7 @@ inline void str_indent(char *arg0, s32 arg1) {
     var_s0 = arg1;
     if (var_s0 > 0) {
         do {
-            strcat(arg0, &strTimerSpace);
+            strcat(arg0, strTimerSpace);
             var_s0 -= 1;
         } while (var_s0 > 0);
     }
@@ -200,13 +201,13 @@ inline void prof_print(u32 id) {
     prof_update(id);
     if (gButtonsHeld & 0x200) {
         if (id < 11 && gProfSlots[id].total != 0) {
-            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&str_timer, gProfSlots[id].tag);
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)str_timer, gProfSlots[id].tag);
             str_indent(line, 25 - strlen(line));
-            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&strTimerFormat,
+            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)strTimerFormat,
                                                            (gProfSlots[id].total * 64) / 3000);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
-            ((void (*)(const char *, ...))debug_printf)((const char *)&str_1_sec, line,
+            ((void (*)(const char *, ...))debug_printf)((const char *)str_1_sec, line,
                                                         1000000 / ((gProfSlots[id].total * 64) / 3000));
         }
     }
@@ -267,13 +268,13 @@ inline void prof_print_all(void) {
             gProfSlots[i].total += now - gProfSlots[i].start;
         }
         if (gProfSlots[i].total != 0 && (gButtonsHeld & 0x200)) {
-            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)&str_timer, gProfSlots[i].tag);
+            ((void (*)(char *, const char *, ...))sprintf)(line, (const char *)str_timer, gProfSlots[i].tag);
             str_indent(line, 25 - strlen(line));
             us = (gProfSlots[i].total * 64) / 3000;
-            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)&strTimerFormat, us);
+            ((void (*)(char *, const char *, ...))sprintf)(num, (const char *)strTimerFormat, us);
             str_indent(line, 10 - strlen(num));
             strcat(line, num);
-            ((void (*)(const char *, ...))debug_printf)((const char *)&str_1_sec, line,
+            ((void (*)(const char *, ...))debug_printf)((const char *)str_1_sec, line,
                                                         1000000 / ((gProfSlots[i].total * 64) / 3000));
         }
     }
@@ -305,7 +306,7 @@ void frame_timer_mark(s32 tag) {
 
 inline void frame_timer_swap(void) {
     u16 *p = (u16 *)&gFrameTimer;
-    *((u8 *)&gFrameTimerActive + *p * 0x108) = 0;
+    *((u8 *)gFrameTimerActive + *p * 0x108) = 0;
     *p = 1 - *p;
 }
 
@@ -441,7 +442,7 @@ void frame_timer_end(void) {
             gFpsTimeSum += dt;
             if (++gFpsFrameCount == k) {
                 gFpsTimeSum /= k;
-                ((void (*)(void *, const char *, ...))sprintf)(&gFpsText, "%d FPS", (u8)(u32)floor(1.0f / gFpsTimeSum + 0.5f));
+                ((void (*)(void *, const char *, ...))sprintf)(gFpsText, "%d FPS", (u8)(u32)floor(1.0f / gFpsTimeSum + 0.5f));
                 gFpsTimeSum = 0.0f;
                 gFpsFrameCount = 0;
             }
@@ -740,9 +741,9 @@ void replay_load(id) u16 id;
     u32 rom;
     u32 buf;
     u32 off;
-    rom = ((u32 *)(&gReplayRomTable))[id * 2] + ((u32)(&romReplays));
+    rom = gReplayRomTable[id * 2] + ((u32)(romReplays));
     new_var = rom;
-    buf = ((u32)(&gReplayBuffer)) & (~0xF);
+    buf = ((u32)(gReplayBuffer)) & (~0xF);
     off = new_var;
     rom &= ~0xF;
     off -= rom;
