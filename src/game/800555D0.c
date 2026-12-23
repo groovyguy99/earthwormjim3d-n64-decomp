@@ -8,6 +8,7 @@
 #include "player.h"
 
 #include "m2c_macros.h"
+#include "asset_tables.h"
 
 typedef struct {
     s32 x, y, z;
@@ -2321,7 +2322,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
             }
             if (!(e->flags & 0x200)) {
                 e->model =
-                    *(void **)((u8 *)model_table_lookup((&gLevelAssetTable[id].objects[i])->model) + 0xC);
+                    ((ModelEntry *)model_table_lookup((&gLevelAssetTable[id].objects[i])->model))->model;
                 obj_update_bounds(e, id, i, lv->objMtxs + i * 0x40);
                 x = e->script;
                 if (x != NULL) {

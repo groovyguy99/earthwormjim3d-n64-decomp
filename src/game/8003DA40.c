@@ -12,6 +12,7 @@ extern HudState gHudState;
 
 
 #include "m2c_macros.h"
+#include "asset_tables.h"
 
 
 extern s16 gLevelExitTimer;
@@ -77,7 +78,7 @@ inline void obj_draw_model_simple(GfxW **gp, f32 *mf, void *m, u16 id) {
     mtx_set_elem(m, 14, mtx_get_elem(m, 14) + gWorldOffsetZ);
     g = *gp;
     GW(g++, 0x1020040, (u32)m - 0x80000000);
-    e = *(u8 **)((u8 *)model_table_lookup(id) + 0xC);
+    e = (u8 *)((ModelEntry *)model_table_lookup(id))->model;
     if (e != NULL && *(u32 *)(e + 8) != 0) {
         GW(g++, 0x6000000, *(u32 *)(e + 8));
     }
@@ -370,7 +371,7 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
         mtx_set_elem(gPlayer->attachmentMtx, 14, mtx_get_elem(gPlayer->attachmentMtx, 14) + gWorldOffsetZ);
         g = *gp;
         GW(g++, 0x1020040, (u32)(gPlayer->attachmentMtx) - 0x80000000);
-        m = *(u8 **)((u8 *)model_table_lookup(0x4835) + 0xC);
+        m = (u8 *)((ModelEntry *)model_table_lookup(0x4835))->model;
         if (m != NULL && *(u32 *)(m + 8) != 0) {
             GW(g++, 0x6000000, *(u32 *)(m + 8));
         }
@@ -379,7 +380,7 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
 }
 
 void model_offset_vertices(s32 id) {
-    Model *m = M2C_FIELD(model_table_lookup(id & 0xFFFF), Model **, 0xC);
+    Model *m = ((ModelEntry *)model_table_lookup(id & 0xFFFF))->model;
     s32 i;
 
     for (i = m->numVerts - 1; i >= 0; i--) {

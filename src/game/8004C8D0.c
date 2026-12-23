@@ -9,6 +9,7 @@
 extern HudState gHudState;
 
 #include "m2c_macros.h"
+#include "asset_tables.h"
 
 void player_spawn_sparkle(f32 *arg0); /* static */
 
@@ -3547,7 +3548,7 @@ s32 player_draw_weapon(void **arg0, f32 *arg1, f32 *arg2) {
 
     if (*(s32 *)(p + 0x27C) != 4) {
         GW(g++, 0x01020040, 0x80000080 + (u32)p);
-        m = *(PlmMdl **)((u8 *)model_table_lookup(((PlmP *)p)->e[((PlmP *)p)->cur].id) + 0xC);
+        m = (PlmMdl *)((ModelEntry *)model_table_lookup(((PlmP *)p)->e[((PlmP *)p)->cur].id))->model;
         model_load(((PlmP *)p)->e[((PlmP *)p)->cur].id, 0, 0);
         if (m != NULL) {
             if (m->dl != 0) {

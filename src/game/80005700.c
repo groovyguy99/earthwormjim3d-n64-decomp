@@ -4,6 +4,7 @@
 #include "m2c_macros.h"
 #include "particle.h"
 #include "levobj.h"
+#include "asset_tables.h"
 s32 char_draw(Gfx **gp, Character *o);
 void obj_display_animating(void **gp, LevelObj *o, s32 frame_);
 void mtxf_mul(void *, void *, void *);
@@ -12,7 +13,6 @@ extern u8 gParticleLights[];
 extern u8 gParticleLightDirs[] __asm__("gParticleLights+0x8");
 extern u16 gParticleTexIds[];
 extern u16 gParticleTexIdsB[];
-extern M2C_UNK gTextureAtlas;
 extern Particle gParticles[];
 extern s32 gParticleType;
 extern u16 gParticleCount;
@@ -269,7 +269,7 @@ void particles_draw(Gfx **gp)
           xlu = 1;
         }
         PK(0xFB000000, (((Particle *) p)->u.sprite.alpha | (~0xFF)));
-        t = ((u8 *) (&gTextureAtlas)) + ((((u16 *) gParticleTexIds)[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
+        t = (u8 *) &gTextureAtlas[((u16 *) gParticleTexIds)[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF];
         PK(0xEE000000, (((u32) (((Particle *) p)->u.sprite.z * 32736.0f)) << 16));
         {
           {
@@ -308,7 +308,7 @@ void particles_draw(Gfx **gp)
             _g->words.w1 = (((u32) ((((u32) 0) & ((0x01 << 3) - 1)) << 24)) | ((u32) ((((u32) (((((Particle *) p)->u.sprite.s + (t[9] << 1)) - 1) << 2)) & ((0x01 << 12) - 1)) << 12))) | ((u32) ((((u32) (((t[9] << 1) - 1) << 2)) & ((0x01 << 12) - 1)) << 0));
           }
         }
-        t2 = ((u8 *) (&gTextureAtlas)) + ((((u16 *) gParticleTexIdsB)[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF) * 0xC);
+        t2 = (u8 *) &gTextureAtlas[((u16 *) gParticleTexIdsB)[((Particle *) p)->u.sprite.sprite * 2] & 0x3FF];
         {
           {
             Gfx *_g = (Gfx *) (g++);

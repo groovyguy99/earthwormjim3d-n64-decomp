@@ -2,10 +2,11 @@
 #include "level.h"
 
 #include "m2c_macros.h"
+#include "asset_tables.h"
 
 extern char strHeapUsage[];
-void asset_free(void *arg0);
-void asset_free_temp(s32 *arg0);
+void asset_free(TextureEntry *table);
+void asset_free_temp(ModelEntry *table);
 void player_model_load(void);
 s32 backdrop_load(s32 idx);
 void debug_printf(s32 arg0, ...);
@@ -47,9 +48,6 @@ extern s32 gActiveHeap;
 extern s32 gHeapReserved;
 extern u8 gHeapReserveEnabled;
 extern u8 gHeapLocked;
-extern M2C_UNK gModelTable9;
-extern M2C_UNK gTextureAtlas;
-extern M2C_UNK gTextureTable10;
 extern u32 gHeapSavedLow;
 extern u32 gHeapSavedHigh;
 extern M2C_UNK (*gSndCallback)(s32, u8);
@@ -323,9 +321,9 @@ s32 mtx4_invert(f32 out[4][4], f32 in[4][4]) {
 void heap_reset_level(void) {
     if ((u32)(gHeapTopHigh - gHeapTops) < 0x4E20U) {
         heap_restore_mark();
-        asset_free(&gTextureTable10);
-        asset_free(&gTextureAtlas);
-        asset_free_temp(&gModelTable9);
+        asset_free(gTextureTable10);
+        asset_free(gTextureAtlas);
+        asset_free_temp(gModelTable9);
         backdrop_load(gCurLevel->id);
         player_model_load();
     }

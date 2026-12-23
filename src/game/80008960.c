@@ -1,4 +1,5 @@
 #include "common.h"
+#include "asset_tables.h"
 #include "player.h"
 
 #include "m2c_macros.h"
@@ -44,29 +45,6 @@ extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern s32 gTexLastPixel;
 extern u16 gTexFillPixel;
-extern s32 gModelTable;
-extern s32 gModelTable1;
-extern s32 gModelTable2;
-extern s32 gModelTable3;
-extern s32 gModelTable4;
-extern s32 gModelTable5;
-extern s32 gModelTable6;
-extern s32 gModelTable7;
-extern s32 gModelTable8;
-extern s32 gModelTable9;
-extern s32 gModelTable11;
-extern M2C_UNK gTextureTable0;
-extern M2C_UNK gTextureTable1;
-extern M2C_UNK gTextureTable2;
-extern M2C_UNK gTextureTable3;
-extern M2C_UNK gTextureTable4;
-extern M2C_UNK gTextureTable5;
-extern M2C_UNK gTextureTable6;
-extern M2C_UNK gTextureTable7;
-extern M2C_UNK gTextureTable8;
-extern M2C_UNK gTextureAtlas;
-extern M2C_UNK gTextureTable10;
-extern M2C_UNK gTextureTable11;
 extern u8 gPlayerAnimSections[];
 extern u8 gPlayerAnimSectionN[] __asm__("gPlayerAnimSections+0x2");
 extern u8 gPlayerAnimSectionOffset[] __asm__("gPlayerAnimSections+0x4");
@@ -74,7 +52,6 @@ extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
 extern u8 gPlayerAnim17Len;
 extern u8 gPlayerAnim37Len;
 extern u8 gPlayerAnim38Len;
-extern s32 gTextureTable12;
 extern char str_warning_ram_data_has_overrun[];
 extern OSIoMesg gPiDmaIoMesg;
 extern OSMesgQueue gPiDmaQueue;
@@ -126,37 +103,34 @@ s32 texture_log2(u16 m) {
     return 0;
 }
 
-typedef struct {
-    u8 b[12];
-} AtlE;
 void *asset_table_lookup(u16 id) {
     switch (id & 0x7C00) {
         case 0x0:
-            return &((AtlE *)&gTextureTable0)[id & 0x3FF];
+            return &gTextureTable0[id & 0x3FF];
         case 0x2C00:
-            return &((AtlE *)&gTextureTable11)[id & 0x3FF];
+            return &gTextureTable11[id & 0x3FF];
         case 0x400:
-            return &((AtlE *)&gTextureTable1)[id & 0x3FF];
+            return &gTextureTable1[id & 0x3FF];
         case 0x800:
-            return &((AtlE *)&gTextureTable2)[id & 0x3FF];
+            return &gTextureTable2[id & 0x3FF];
         case 0xC00:
-            return &((AtlE *)&gTextureTable3)[id & 0x3FF];
+            return &gTextureTable3[id & 0x3FF];
         case 0x1000:
-            return &((AtlE *)&gTextureTable4)[id & 0x3FF];
+            return &gTextureTable4[id & 0x3FF];
         case 0x1400:
-            return &((AtlE *)&gTextureTable5)[id & 0x3FF];
+            return &gTextureTable5[id & 0x3FF];
         case 0x1800:
-            return &((AtlE *)&gTextureTable6)[id & 0x3FF];
+            return &gTextureTable6[id & 0x3FF];
         case 0x1C00:
-            return &((AtlE *)&gTextureTable7)[id & 0x3FF];
+            return &gTextureTable7[id & 0x3FF];
         case 0x2400:
-            return &((AtlE *)&gTextureAtlas)[id & 0x3FF];
+            return &gTextureAtlas[id & 0x3FF];
         case 0x2000:
-            return &((AtlE *)&gTextureTable8)[id & 0x3FF];
+            return &gTextureTable8[id & 0x3FF];
         case 0x2800:
-            return &((AtlE *)&gTextureTable10)[id & 0x3FF];
+            return &gTextureTable10[id & 0x3FF];
         case 0x3000:
-            return &((AtlE *)&gTextureTable12)[id & 0x3FF];
+            return &gTextureTable12[id & 0x3FF];
     }
     return 0;
 }
@@ -164,25 +138,25 @@ void *asset_table_lookup(u16 id) {
 void *model_table_lookup(u16 id) {
     switch (id & 0xF800) {
         case 0x0000:
-            return (u8 *)&gModelTable + (id & 0x7FF) * 16;
+            return &gModelTable[id & 0x7FF];
         case 0x5800:
-            return (u8 *)&gModelTable11 + (id & 0x7FF) * 16;
+            return &gModelTable11[id & 0x7FF];
         case 0x0800:
-            return (u8 *)&gModelTable1 + (id & 0x7FF) * 16;
+            return &gModelTable1[id & 0x7FF];
         case 0x1000:
-            return (u8 *)&gModelTable2 + (id & 0x7FF) * 16;
+            return &gModelTable2[id & 0x7FF];
         case 0x1800:
-            return (u8 *)&gModelTable3 + (id & 0x7FF) * 16;
+            return &gModelTable3[id & 0x7FF];
         case 0x2000:
-            return (u8 *)&gModelTable4 + (id & 0x7FF) * 16;
+            return &gModelTable4[id & 0x7FF];
         case 0x2800:
-            return (u8 *)&gModelTable5 + (id & 0x7FF) * 16;
+            return &gModelTable5[id & 0x7FF];
         case 0x3000:
-            return (u8 *)&gModelTable6 + (id & 0x7FF) * 16;
+            return &gModelTable6[id & 0x7FF];
         case 0x3800:
-            return (u8 *)&gModelTable7 + (id & 0x7FF) * 16;
+            return &gModelTable7[id & 0x7FF];
         case 0x4800:
-            return (u8 *)&gModelTable9 + (id & 0x7FF) * 16;
+            return &gModelTable9[id & 0x7FF];
     }
     return 0;
 }
@@ -341,10 +315,6 @@ s32 objscript_load(u8 *buf, u32 type) {
     return size;
 }
 
-typedef struct {
-    u32 size;
-    void *data;
-} AssetEnt;
 void *asset_table_lookup(u16);
 void asset_type_info(u32, u32 *, u32 *);
 typedef struct {
@@ -400,31 +370,31 @@ AlEnt *asset_load(u16 id, void *keep) {
     return e;
 }
 
-AssetEnt *asset_load_temp(u16 id) {
-    AssetEnt *e = ((AssetEnt * (*)(u16)) asset_table_lookup)(id);
-    AssetEnt *n;
+TextureEntry *asset_load_temp(u16 id) {
+    TextureEntry *e = ((TextureEntry * (*)(u16)) asset_table_lookup)(id);
+    TextureEntry *n;
     u32 start;
     u32 end;
     void *buf;
-    if (e->data != NULL) {
+    if (e->pixels != NULL) {
         return e;
     }
-    n = ((AssetEnt * (*)(u16)) asset_table_lookup)(id + 1);
+    n = ((TextureEntry * (*)(u16)) asset_table_lookup)(id + 1);
     ((void (*)(s32, u32 *, u32 *))asset_type_info)((id & 0x7C00) * 2, &start, &end);
-    if (n->size != 0) {
-        end = start + n->size;
+    if (n->offset != 0) {
+        end = start + n->offset;
     }
-    start += e->size;
+    start += e->offset;
     buf = ((void *(*)(s32))heap_reserve_aligned)(end - start);
     if (buf == NULL) {
-        e->data = (void *)0x80000000;
+        e->pixels = (u16 *)0x80000000;
         return e;
     }
     ((void (*)(void *, s32))osInvalDCache)(buf, end - start);
     ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)(&gPiDmaIoMesg, 0, 0, start, buf, end - start,
                                                                         &gPiDmaQueue);
     ((s32 (*)(void *, void *, s32))osRecvMesg)(&gPiDmaQueue, NULL, 1);
-    e->data = buf;
+    e->pixels = buf;
     return e;
 }
 
@@ -438,9 +408,7 @@ u16 **asset_load_persistent(s32 arg0) {
     return temp_s0;
 }
 
-typedef struct { u16 f0; u16 p2; u32 f4; void *f8; void *fC; void **f10; } MlC;
-typedef struct { u32 f0; u32 f4; u16 f8; u16 pA; MlC *c; } MlE;
-#define LLO ((void (*)(void *, u16, void *, void *, void *, MlE *, MlC *, s32))level_load_objects)
+#define LLO ((void (*)(void *, u16, void *, void *, void *, ModelEntry *, Model *, s32))level_load_objects)
 #define HRA ((void *(*)(s32))heap_reserve_aligned)
 #define INV ((void (*)(void *, s32))osInvalDCache)
 #define DMA ((s32 (*)(void *, s32, s32, u32, void *, u32, void *))osPiStartDma)
@@ -448,49 +416,49 @@ typedef struct { u32 f0; u32 f4; u16 f8; u16 pA; MlC *c; } MlE;
 #define HR ((void *(*)(s32))heap_reserve)
 void *model_load(u16 id, s32 unused, u16 flags)
 {
-    MlE *e, *n;
+    ModelEntry *e, *n;
     u32 start, end;
     u8 *buf, *data;
-    MlC *c;
+    Model *c;
     u8 *p;
     void *ret;
 
     e = model_table_lookup(id);
-    if (e->c != 0) return 0;
+    if (e->model != 0) return 0;
     n = model_table_lookup(id + 1);
     asset_type_info(id & 0xF800, &start, &end);
-    if (n->f0 != 0) {
-        end = start + n->f4;
+    if (n->dataOffset != 0) {
+        end = start + n->offset;
     } else {
         end = start + *(u32 *)asset_table_lookup((id & 0xF800) >> 1);
     }
-    start += e->f4;
+    start += e->offset;
     heap_select(1);
     buf = HRA(end - start);
     heap_select(0);
     if (buf != 0) {
-        data = buf + (e->f0 - e->f4);
+        data = buf + (e->dataOffset - e->offset);
         p = buf;
         INV(buf, end - start);
         DMA(&gPiDmaIoMesg, 0, 0, start, buf, end - start, &gPiDmaQueue);
         RCV(&gPiDmaQueue, 0, 1);
         c = HR(0x30);
-        e->c = c;
+        e->model = c;
         if (c != 0) {
-            if (e->f8 & 0x8000) {
+            if (e->numVerts & 0x8000) {
                 u16 cnt, nn;
                 u32 off, rs, sz, a, b, skip; register u32 b1 asm("$17");
                 s32 dsz;
                 u8 *b2;
-                s32 i = (e->f8 & 0x3FF) * 8;
+                s32 i = (e->numVerts & 0x3FF) * 8;
                 nn = *(u16 *)((u8 *)gPlayerAnimSectionN + i); cnt = *(u16 *)((u8 *)gPlayerAnimSections + i); off = *(u32 *)((u8 *)gPlayerAnimSectionOffset + i);
                 if ((flags & 0xF) == 6) {
-                    LLO(buf, nn, data, &c->fC, &c->f8, e, e->c, (flags & 0xF0) | 5);
+                    LLO(buf, nn, data, &c->verts, &c->dl, e, e->model, (flags & 0xF0) | 5);
                 } else {
-                    LLO(buf, nn, data, &c->fC, &c->f8, e, e->c, (flags & 0xF0) | 2);
+                    LLO(buf, nn, data, &c->verts, &c->dl, e, e->model, (flags & 0xF0) | 2);
                 }
                 dsz = nn * 6;
-                { void *cc = e->c; asm(""::"r"(cc)); ret = ((typeof(e->c))cc)->f8; }
+                { void *cc = e->model; asm(""::"r"(cc)); ret = ((typeof(e->model))cc)->dl; }
                 a = off + (u32)romPlayerAnimSections;
                 { s32 t = a; asm("":"=r"(t):"0"(t)); skip = t; }
                 { register u32 m asm("$3") = dsz * cnt; b1 = a + m; }
@@ -502,39 +470,39 @@ void *model_load(u16 id, s32 unused, u16 flags)
                 INV(b2, b);
                 { register void *g asm("$4"); register s32 y asm("$5"); register s32 w asm("$6"); register u32 x asm("$7"); void *q; g = &gPiDmaIoMesg; y = 0; w = 0; x = a; asm volatile(""::"r"(x),"r"(g),"r"(y),"r"(w)); q = &gPiDmaQueue; asm volatile(""::"r"(q)); DMA(g, y, w, x, b2, b, q); }
                 RCV(&gPiDmaQueue, 0, 1);
-                e->c->f10 = HR(cnt * 4);
+                e->model->anim = HR(cnt * 4);
                 dsz = dsz * (cnt - 1);
-                e->c->f10[0] = HR(dsz);
-                memcpy(e->c->f10[0], b2 + skip, dsz);
+                e->model->anim[0] = HR(dsz);
+                memcpy(e->model->anim[0], b2 + skip, dsz);
                 heap_select(1);
                 heap_clear();
                 heap_select(0);
-                e->c->f4 = cnt;
+                e->model->numFrames = cnt;
                 goto done;
             }
             if ((u16)(id - 0x4826) < 8 || (u16)(id - 0x4831) < 2 || id == 0x4834 || id == 0x4835) {
-                LLO(p, e->f8, data, &e->c->fC, &e->c->f8, e, e->c, (flags & 0xF0) | 1);
+                LLO(p, e->numVerts, data, &e->model->verts, &e->model->dl, e, e->model, (flags & 0xF0) | 1);
                 goto ok;
             }
-            LLO(buf, e->f8, data, &c->fC, &c->f8, e, e->c, flags);
-            if (e->c->fC != 0) goto ok;
+            LLO(buf, e->numVerts, data, &c->verts, &c->dl, e, e->model, flags);
+            if (e->model->verts != 0) goto ok;
         }
         heap_select(1);
         heap_clear();
         heap_select(0);
     }
     {
-        MlC *d = ((MlE *)model_table_lookup(0x3017))->c;
-        e->c = d;
-        return d->f8;
+        Model *d = ((ModelEntry *)model_table_lookup(0x3017))->model;
+        e->model = d;
+        return d->dl;
     }
 ok:
     {
-        MlC *d = e->c;
-        ret = d->f8;
-        if (d->f0 & 0x2000) e->f8 |= 0x2000;
+        Model *d = e->model;
+        ret = d->dl;
+        if (d->numVerts & 0x2000) e->numVerts |= 0x2000;
     }
-    if (0) e->f8 |= 0x2000;
+    if (0) e->numVerts |= 0x2000;
 done:
     heap_select(1);
     heap_clear();
@@ -1173,149 +1141,99 @@ void level_table_load(u16 *cmds, u32 *base, LtlG **out) {
     LTL_G(g++, 0xB8000000, 0);
 }
 
-void asset_free(void *arg0) {
-    u8 *var_a0;
+void asset_free(TextureEntry *table) {
+    TextureEntry *t;
 
-    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
-        var_a0 = arg0 + 8;
-        do {
-            M2C_FIELD(var_a0, s32 *, -4) = 0;
-            var_a0 += 0xC;
-        } while (*var_a0 != 0);
+    for (t = table; t->width != 0; t++) {
+        t->pixels = NULL;
     }
 }
 
-void asset_free_temp(s32 *arg0) {
-    s32 *var_a0;
+void asset_free_temp(ModelEntry *table) {
+    ModelEntry *e;
 
-    var_a0 = arg0;
-    if (*var_a0 != 0) {
-        do {
-            M2C_FIELD(var_a0, s32 *, 0xC) = 0;
-            var_a0 += 4;
-        } while (*var_a0 != 0);
+    for (e = table; e->dataOffset != 0; e++) {
+        e->model = NULL;
     }
 }
 
-typedef struct {
-    u32 a;
-    u32 p;
-    u8 f;
-} AcrA;
-typedef struct {
-    u32 k;
-    u32 b, c;
-    u32 p;
-} AcrB;
-extern AcrA acr_D_800B7CE0[] __asm__("gTextureTable0");
-extern AcrA acr_D_800BC4BC[] __asm__("gTextureTable11");
-extern AcrA acr_D_800B81CC[] __asm__("gTextureTable1");
-extern AcrA acr_D_800B81D8[] __asm__("gTextureTable2");
-extern AcrA acr_D_800B8E68[] __asm__("gTextureTable3");
-extern AcrA acr_D_800B948C[] __asm__("gTextureTable4");
-extern AcrA acr_D_800BA878[] __asm__("gTextureTable5");
-extern AcrA acr_D_800BADF4[] __asm__("gTextureTable6");
-extern AcrA acr_D_800BB328[] __asm__("gTextureTable7");
-extern AcrA acr_D_800BB334[] __asm__("gTextureTable8");
-extern AcrA acr_D_800BBCD0[] __asm__("gTextureTable10");
-extern AcrA acr_D_800BB340[] __asm__("gTextureAtlas");
-extern AcrA acr_D_800BD210[] __asm__("gTextureTable12");
-extern AcrB acr_D_800B1360[] __asm__("gModelTable");
-extern AcrB acr_D_800B73B0[] __asm__("gModelTable11");
-extern AcrB acr_D_800B22E0[] __asm__("gModelTable1");
-extern AcrB acr_D_800B22F0[] __asm__("gModelTable2");
-extern AcrB acr_D_800B25D0[] __asm__("gModelTable3");
-extern AcrB acr_D_800B3790[] __asm__("gModelTable4");
-extern AcrB acr_D_800B57C0[] __asm__("gModelTable5");
-extern AcrB acr_D_800B6B10[] __asm__("gModelTable6");
-extern AcrB acr_D_800B6E30[] __asm__("gModelTable7");
-extern AcrB acr_D_800B6E40[] __asm__("gModelTable8");
-extern AcrB acr_D_800B6E50[] __asm__("gModelTable9");
 void asset_cache_reset(void) {
-    AcrA *a;
-    AcrB *b;
+    TextureEntry *a;
+    ModelEntry *b;
 
-    for (a = acr_D_800B7CE0; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable0; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BC4BC; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable11; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800B81CC; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable1; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800B81D8; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable2; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800B8E68; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable3; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800B948C; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable4; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BA878; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable5; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BADF4; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable6; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BB328; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable7; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BB334; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable8; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BBCD0; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable10; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BB340; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureAtlas; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (a = acr_D_800BD210; a->f != 0; a++) {
-        a->p = 0;
+    for (a = gTextureTable12; a->width != 0; a++) {
+        a->pixels = NULL;
     }
-    for (b = acr_D_800B1360; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B73B0; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable11; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B22E0; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable1; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B22F0; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable2; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B25D0; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable3; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B3790; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable4; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B57C0; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable5; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B6B10; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable6; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B6E30; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable7; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B6E40; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable8; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
-    for (b = acr_D_800B6E50; b->k != 0; b++) {
-        b->p = 0;
+    for (b = gModelTable9; b->dataOffset != 0; b++) {
+        b->model = NULL;
     }
 }
-
-typedef struct {
-    s32 off;
-    u16 *pix;
-    u8 w;
-    u8 h;
-    u8 pad[2];
-} LlaTex;
 
 typedef struct {
     s16 pad0[4];
@@ -1335,7 +1253,6 @@ typedef struct {
     LlaVtx *v;
 } LlaSet;
 
-extern LlaTex lla_tex[] __asm__("gTextureTable12");
 extern LlaSet lla_sets[] __asm__("gAnimInfo");
 
 typedef struct {
@@ -1363,18 +1280,18 @@ void level_load_assets(u8 sections, s32 level) {
     ColorTE c;
     s32 mode;
     s32 off;
-    LlaTex *t;
+    TextureEntry *t;
 
     heap_select(1);
     buf = (u8 *)((void *(*)(s32))heap_reserve_aligned)((u8 *)romCharAnims - (u8 *)romPlayerModel);
     heap_select(0);
     objscript_load(buf, 1);
-    for (i = 0; lla_tex[i].off != 0; i++) {
-        s32 w2 = lla_tex[i].w * 2;
-        s32 h2 = lla_tex[i].h * 2;
+    for (i = 0; gTextureTable12[i].offset != 0; i++) {
+        s32 w2 = gTextureTable12[i].width * 2;
+        s32 h2 = gTextureTable12[i].height * 2;
         u16 **pp;
-        src = (u16 *)(lla_tex[i].off + (u32)buf);
-        pp = &lla_tex[i].pix;
+        src = (u16 *)(gTextureTable12[i].offset + (u32)buf);
+        pp = &gTextureTable12[i].pixels;
         n = w2 * h2;
         if (*pp != NULL) {
             dst = *pp;
