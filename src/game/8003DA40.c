@@ -1105,6 +1105,7 @@ inline void menu_set_checkpoint(void) {
     ((void (*)(void *, const char *, s32, s32, s32))hud_banner_set)(&gHudState, "checkpoint", 60, 320, 150);
 }
 
+extern LevelState *gCurLevel;
 extern u16 gCurLevelId;
 s32 menu_show_progress(void) {
     s32 one;
@@ -1128,7 +1129,6 @@ extern GiT6 giTxt[] __asm__("gTextTable");
 extern u16 giTick1 __asm__("gMenuStickHeld+0x2");
 extern u8 giSnd[] __asm__("gSfxPlayer");
 extern u8 *giPl __asm__("gPlayer");
-extern u8 *giGm __asm__("gCurLevel");
 extern u16 giW_ __asm__("gScreenWidth"), giH_ __asm__("gScreenHeight");
 extern s16 giLang __asm__("gLanguage");
 extern s8 giD3C1D __asm__("gMusicEnabled");
@@ -1235,7 +1235,7 @@ u8 game_init(FrontendState *arg0, GiW *arg1, void *arg2, s32 arg3) {
             gHudState.frontend.models[0].reload = 1;
         }
         gHudState.frontend.models[0].centered = 1;
-        gHudState.frontend.models[0].angle = (f32)*(u32 *)(giGm + 0x25C) * 0.02f;
+        gHudState.frontend.models[0].angle = (f32)gCurLevel->ticks * 0.02f;
         giModel(&g, &gHudState.frontend.models[0], 0x2874, 0, 3.33f, 0xFF);
         giSky((s32)gHudState.frontend.models[0].verts, 0x2874);
         GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
@@ -1407,7 +1407,7 @@ u8 game_init(FrontendState *arg0, GiW *arg1, void *arg2, s32 arg3) {
             arg0->models[0].reload = 1;
             arg0->models[0].verts = 0;
             arg0->models[0].dl = 0;
-            *(s32 *)(giGm + 0x178) = 0;
+            gCurLevel->triggers.switches = 0;
         }
         if (giPl[0x32A] == 4) {
             giD60 = 0;
@@ -1476,7 +1476,7 @@ u8 game_init(FrontendState *arg0, GiW *arg1, void *arg2, s32 arg3) {
         } else {
             giIcon(&g, 0x8046, 0x6E, 0x28A6, 0xFF);
             giScore(&g, 0.63f, 1.0f, 0x8046, 0x8E, "%d", giRStart(4, 0));
-            giSprite(&g, 0x80A0, 0x6E, 0x2487, 0.9f, (*(u32 *)(giGm + 0x25C) & 0xF) >> 1);
+            giSprite(&g, 0x80A0, 0x6E, 0x2487, 0.9f, (gCurLevel->ticks & 0xF) >> 1);
             giScore(&g, 0.63f, 1.0f, 0x80A0, 0x8E, "%d", giRStart(7, 0));
             giIcon(&g, 0x80FA, 0x6E, 0x2859, 0xFF);
             giScore(&g, 0.63f, 1.0f, 0x80FA, 0x8E, "%d", giRStart(5, 0));
@@ -1712,7 +1712,7 @@ u8 game_init(FrontendState *arg0, GiW *arg1, void *arg2, s32 arg3) {
             giV5();
             arg0->models[0].reload = 1;
             arg0->models[0].verts = 0;
-            *(s32 *)(giGm + 0x178) = 0;
+            gCurLevel->triggers.switches = 0;
             arg0->models[0].dl = 0;
             return;
         }

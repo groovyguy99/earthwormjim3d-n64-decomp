@@ -1877,22 +1877,22 @@ void levobj_16_step_platform(LevelObj *o, u8 touching, CollisionList *hits, s32 
     }
 }
 
-void levobj_1A_marble_check(LevelObj *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
+void levobj_1A_marble_check(LevelObj *obj, s32 arg1, s32 arg2, s32 arg3, LevelState *level) {
     s16 idx;
     ScriptMarbleCheck *o;
 
     if (gCheatMarbleChecks != 0) {
-        *(u8 *)(arg0->script->marbleCheck.switchId * 8 + *(u8 **)(arg4 + 0x178)) = 1;
+        level->triggers.switches[obj->script->marbleCheck.switchId].on = 1;
         return;
     }
-    o = &arg0->script->marbleCheck;
+    o = &obj->script->marbleCheck;
     idx = o->switchId;
     if (idx >= 0) {
-        if (*(s32 *)(arg4 + 0x260) >= o->needed) {
-            *(u8 *)(idx * 8 + *(u8 **)(arg4 + 0x178)) = 1;
+        if (level->marbles >= o->needed) {
+            level->triggers.switches[idx].on = 1;
             return;
         }
-        *(u8 *)(idx * 8 + *(u8 **)(arg4 + 0x178)) = 0;
+        level->triggers.switches[idx].on = 0;
     }
 }
 

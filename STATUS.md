@@ -10,9 +10,9 @@ that rebuilds the identical ROM. Build instructions are in `README.md`.
   handwritten exception code.
 - Initialized data is C in `src/data/`, one file per source unit. Unit boundaries were inferred from which
   unit references each symbol, so some are guesses. `data_aliases.txt` defines symbols inside larger arrays.
-- Still open: about 300 data symbols have only `D_XXXXXXXX` names (roughly 90 are compiler float constants,
-  others are padding or variables whose purpose is not proven). Many matched functions still use raw offsets,
-  casts or register pins that could be cleaned up.
+- **The matching work is finished.** What is left is optional readability cleanup: some functions still use casts,
+  register pins (about 390) or raw offsets; about 20 names contain `Unk` because the purpose is not proven.
+- Shared structs are in `include/` (player, enemy, character, level, HUD, sound, camera, model, texture and more).
 - Technique notes: `register T x asm("reg")` pins (block-scoped temps work best) fix most
   regalloc-only diffs; then run the permuter on the pinned draft. work/realdiff.sh fixed to not treat
   $f2x regs as hex and to ignore addiu reloc-immediate noise.

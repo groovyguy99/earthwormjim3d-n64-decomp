@@ -2748,12 +2748,12 @@ void shadow_find_ground(GroundHit *outf, f32 x, f32 y, f32 z, u8 player) {
                                     nr[0] *= k2;
                                     nr[1] *= k2;
                                     for (s2 = 0; (s2 < *(s32 *)(axis * 0x14 + ((s32)e->model->outlines))) & !found; s2++) {
-                                        u8 *tb = axis * 0x14 + ((s32)e->model->outlines);
-                                        u8 *ed = (u8 *)((s2 * 8) + *(s32 *)(tb + 0x10));
-                                        s32 vv = (s32)*(s16 **)(tb + 0xC);
-                                        s16 *va = (s16 *)(vv + *(u16 *)(ed + 4) * 4); s16 ax = va[0];
+                                        ModelOutline *tb = (ModelOutline *)(axis * 0x14 + ((s32)e->model->outlines));
+                                        ModelEdge *ed = (ModelEdge *)((s2 * 8) + (s32)tb->edges);
+                                        s32 vv = (s32)tb->verts;
+                                        s16 *va = (s16 *)(vv + ed->v0 * 4); s16 ax = va[0];
                                         s16 ay = va[1];
-                                        s16 *vb = (s16 *)(vv + *(u16 *)(ed + 6) * 4); s16 bx = vb[0];
+                                        s16 *vb = (s16 *)(vv + ed->v1 * 4); s16 bx = vb[0];
                                         s16 by = vb[1];
                                         s32 dy, dx, dd_;
                                         if (!(((ax - a[0]) * nr[0] + (ay - a[1]) * nr[1]) *
@@ -2941,13 +2941,12 @@ typedef struct {
     u8 pad[0x6E0];
     OabBn bn[2];
 } OabSk;
-#define OAB_P(m) (*(u8 **)(*(u8 **)((m) + 0xC) + 0xC))
-inline void obj_attach_to_bone(u8 *o, u16 model, LevelObj *mtx) {
+inline void obj_attach_to_bone(SpawnedObj *o, u16 model, LevelObj *mtx) {
     Vec3f v[2];
     Vec3f pos;
     Vec3f *p;
     OabSk *b;
-    u8 *m;
+    ModelEntry *m;
     s32 i;
 
     b = *(OabSk **)((u8 *)gAnimVertices + gPlayerStateAnims[gPlayer->anim * 24] * 28);
@@ -2961,19 +2960,19 @@ inline void obj_attach_to_bone(u8 *o, u16 model, LevelObj *mtx) {
         OAB_DIV8(v[i].z);
     }
     m = model_table_lookup(model);
-    if (m != NULL && *(void **)(m + 0xC) != NULL) {
+    if (m != NULL && m->model != NULL) {
         pos = *(Vec3f *)&gPlayer->mtx[3][0];
-        *(OabB *)(OAB_P(m) + 0x00) = *(OabB *)(OAB_P(m) + 0x20);
-        *(OabB *)(OAB_P(m) + 0x10) = *(OabB *)(OAB_P(m) + 0x30);
-        *(s16 *)(OAB_P(m) + 0x20) = (v[0].x - pos.x) * 8.0f;
-        *(s16 *)(OAB_P(m) + 0x22) = (v[0].y - pos.y) * 8.0f;
-        *(s16 *)(OAB_P(m) + 0x24) = (v[0].z - pos.z) * 8.0f;
-        *(s16 *)(OAB_P(m) + 0x30) = (v[1].x - pos.x) * 8.0f;
-        *(s16 *)(OAB_P(m) + 0x32) = (v[1].y - pos.y) * 8.0f;
-        *(s16 *)(OAB_P(m) + 0x34) = (v[1].z - pos.z) * 8.0f;
-        *(f32 *)(o + 0x34) = pos.x;
-        *(f32 *)(o + 0x38) = pos.y;
-        *(f32 *)(o + 0x3C) = pos.z;
+        *(OabB *)&m->model->verts[0] = *(OabB *)&m->model->verts[2];
+        *(OabB *)&m->model->verts[1] = *(OabB *)&m->model->verts[3];
+        m->model->verts[2].x = (v[0].x - pos.x) * 8.0f;
+        m->model->verts[2].y = (v[0].y - pos.y) * 8.0f;
+        m->model->verts[2].z = (v[0].z - pos.z) * 8.0f;
+        m->model->verts[3].x = (v[1].x - pos.x) * 8.0f;
+        m->model->verts[3].y = (v[1].y - pos.y) * 8.0f;
+        m->model->verts[3].z = (v[1].z - pos.z) * 8.0f;
+        o->mtx[3][0] = pos.x;
+        o->mtx[3][1] = pos.y;
+        o->mtx[3][2] = pos.z;
     }
 }
 

@@ -1552,16 +1552,17 @@ void mtx_get_translate_f(FixedMtx *m, f32 *arg1) {
     arg1[2] = (f32)m->whole[3][2] + ((f32)m->frac[3][2] / 65536.0f);
 }
 
-void mtx_get_translate(void *arg0, void *arg1) {
-    int new_var2;
-    int new_var3;
-    s8 *new_var;
-    new_var = ((s8 *)arg1) + 4;
-    new_var3 = (*((s32 *)(((s8 *)arg0) + 0x38))) & 0xFFFF0000;
-    *((s32 *)(((s8 *)arg1) + 0)) = (s32)(((*((s32 *)(((s8 *)arg0) + 0x18))) & 0xFFFF0000) | (((u32)new_var3) >> 0x10));
-    *((s32 *)new_var) = (s32)(((*((u16 *)(((s8 *)arg0) + 0x1A))) << 0x10) | (*((u16 *)(((s8 *)arg0) + 0x3A))));
-    new_var2 = (*((s32 *)(((s8 *)arg0) + 0x3C))) & 0xFFFF0000;
-    *((s32 *)(((s8 *)arg1) + 8)) = (s32)(((*((s32 *)(((s8 *)arg0) + 0x1C))) & 0xFFFF0000) | (((u32)new_var2) >> 0x10));
+void mtx_get_translate(FixedMtx *m, s32 *out) {
+    int fracX;
+    int fracZ;
+    s32 *outY;
+
+    outY = out + 1;
+    fracX = *(s32 *)&m->frac[3][0] & 0xFFFF0000;
+    out[0] = (*(s32 *)&m->whole[3][0] & 0xFFFF0000) | ((u32)fracX >> 16);
+    *outY = (*(u16 *)&m->whole[3][1] << 16) | m->frac[3][1];
+    fracZ = *(s32 *)&m->frac[3][2] & 0xFFFF0000;
+    out[2] = (*(s32 *)&m->whole[3][2] & 0xFFFF0000) | ((u32)fracZ >> 16);
 }
 
 static __inline__ void set_elem_f_i(MtxL *m, u32 i, f32 v) {

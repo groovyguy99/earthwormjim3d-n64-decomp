@@ -4413,19 +4413,19 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
             e = *(u8 **)(&o->mover);
             if (e != NULL && (e[0xCC] & 8)) {
                 s32 st = pl->state;
-                u8 *s;
+                LevelMover *s;
                 Vec3f dv;
                 if ((u32)(st - 1) >= 2 && ((st != 4) & (st != 0xD)) && st != 5 &&
                     p.y + 10.0f < (f32) o->worldMaxY) {
                     pl->unk329 = 0;
                 }
-                s = *(u8 **)(&o->mover);
-                dv = *(Vec3f *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38);
-                dv.x -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38);
-                dv.y -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 4);
-                dv.z -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 8);
+                s = o->mover;
+                dv = s->nodes[s->links[s->curLink].to].pos;
+                dv.x -= s->nodes[s->links[s->curLink].from].pos.x;
+                dv.y -= s->nodes[s->links[s->curLink].from].pos.y;
+                dv.z -= s->nodes[s->links[s->curLink].from].pos.z;
                 ((void (*)(Vec3f *))vec3_normalize)(&dv);
-                *(f32 *)(s + 0x80) += (dv.x * vel.x + dv.y * vel.y + dv.z * vel.z) * 0.003f;
+                s->vel += (dv.x * vel.x + dv.y * vel.y + dv.z * vel.z) * 0.003f;
             }
         }
         if (cl.kinds[i] == 3 && (o == NULL || *(u8 **)(&o->props) == NULL || !(o->props->flags & 0x1000))) {
