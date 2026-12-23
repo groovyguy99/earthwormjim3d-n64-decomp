@@ -269,20 +269,16 @@ typedef struct {
     u8 p0[4];
     s32 period;
 } LvDefP;
-typedef struct {
-    u8 p0[0xE];
-    u16 id;
-} LvSndP;
 void levobj_advance_anim_frame(o) LevelObj *o;
 {
     f32 pos[3];
     if (((LvDefP *)o->model)->period != 0) {
         if (((LvSfxD *)o->script)->count == 1) {
-            if (((LvSndP *)o->props) != NULL && ((LvSndP *)o->props)->id != 0) {
+            if (o->props != NULL && o->props->sfx != 0) {
                 pos[0] = o->mtx[3][0];
                 pos[1] = o->mtx[3][1];
                 pos[2] = o->mtx[3][2];
-                sfx_play_3d(&gSfxPlayer, ((LvSndP *)o->props)->id, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
+                sfx_play_3d(&gSfxPlayer, o->props->sfx, 0x64, 0x64, &gCameraMatrix, pos, o, 3);
             }
             if (((LvSfxD *)o->script)->count == 1 && ((LvSfxD *)o->script)->period == 0x1D && (o->flags & 1)) {
                 pos[0] = o->mtx[3][0];
@@ -1241,7 +1237,7 @@ void levobj_05_jet(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
             pos.x = o->mtx[3][0];
             pos.y = o->mtx[3][1];
             pos.z = o->mtx[3][2];
-            if (o->props != NULL && (*(u16 *)(o->props + 4) & 8)) {
+            if (o->props != NULL && (o->props->flags & 8)) {
                 switch (((L05T *)o->script)->type) {
                 case 2:
                 case 5:
@@ -1262,7 +1258,7 @@ void levobj_05_jet(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
         if (p != 0) {
             if (p < *(u32 *)&lvl->frameCount % (p * 2)) {
                 t->blink = 1;
-                if (o->props != NULL && (*(u16 *)(o->props + 4) & 8)) {
+                if (o->props != NULL && (o->props->flags & 8)) {
                     switch (((L05T *)o->script)->type) {
                     case 2:
                     case 5:
@@ -1276,7 +1272,7 @@ void levobj_05_jet(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
                     }
                 }
             }
-        } else if (o->props != NULL && (*(u16 *)(o->props + 4) & 8)) {
+        } else if (o->props != NULL && (o->props->flags & 8)) {
             pos.x = o->mtx[3][0];
             pos.y = o->mtx[3][1];
             pos.z = o->mtx[3][2];

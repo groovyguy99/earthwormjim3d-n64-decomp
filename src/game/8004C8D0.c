@@ -2175,7 +2175,7 @@ s32 player_swing_update(Player *p, u8 *o, f32 *n) {
     if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
     if (gPlayer->flags & 0x38) return;
     if (*(u8 **)(o + 0xC) == NULL) return 0;
-    if (!(*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x1000)) return 0;
+    if (!((*(LevelObjProps **)(o + 0xC))->flags & 0x1000)) return 0;
     ty = *(s16 *)(o + 0xB8);
     PSU_DIV8(ty);
     pcu_a2.x = p->mtx[3][0] + p->moveDir.x * 3.0f;

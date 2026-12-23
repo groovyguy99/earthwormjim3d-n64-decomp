@@ -9,11 +9,37 @@ typedef struct LevelGridLink {
     void *prev;
 } LevelGridLink;  /* size 0xC */
 
+/* What a level object is, from its level data. The meaning of the shared
+ * fields depends on type: 0 scenery, 2 item spawn, 4 door, 5 push area,
+ * 6 point light. */
+typedef struct {
+    /* 0x00 */ u8 destLevel;     /* doors */
+    /* 0x01 */ u8 destEntry;     /* doors: index among the doors of destLevel */
+    /* 0x02 */ u8 doorFlags;     /* bit 0: arrival point only */
+    /* 0x03 */ u8 type;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 kind;         /* scenery: area effect; doors: exit style; push areas: force at the near side */
+    /* 0x0A */ s16 pushFar;      /* push areas: force at the far side */
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u16 sfx;
+    u8 pad10[0x8];
+    /* 0x18 */ u8 hazard;        /* scenery: damage kind; doors: 0xFF keeps the music playing */
+    /* 0x19 */ u8 unk19;
+    /* 0x1A */ u8 surface;       /* footstep sound set */
+    /* 0x1B */ u8 lightR;
+    /* 0x1C */ u8 lightG;
+    /* 0x1D */ u8 lightB;
+    /* 0x1E */ u8 lightBrightness;
+    /* 0x1F */ u8 lightRadius;
+    /* 0x20 */ u8 lightFalloff;  /* 0 squared, 1 linear, 2 constant */
+} LevelObjProps;  /* size 0x22 */
+
 typedef struct {
     /* 0x000 */ u8 *drawData;
     /* 0x004 */ void *drawMtx;
     /* 0x008 */ u8 *model;
-    /* 0x00C */ u8 *props;  /* u8 flags at 2, u8 kind at 3, u16 flags at 4, s16 surface at 8 */
+    /* 0x00C */ LevelObjProps *props;
     /* 0x010 */ u8 *mover;
     /* 0x014 */ u8 *anim;
     /* 0x018 */ u8 *vtx;  /* own copy of the vertices */

@@ -230,74 +230,73 @@ LevelMover *mover_create(void *unused, u8 *src)
 
 void *heap_reserve(s32);
 typedef struct { u32 w0; u32 w1; } TaaSrc;
-typedef struct { u8 x0; u8 x1; u8 x2; u8 type; u16 x4; s16 x6; u16 x8; u16 xA; u16 xC; u16 xE; u8 p10[8]; u8 x18; u8 x19; u8 x1A; u8 x1B; u8 x1C; u8 x1D; u8 x1E; u8 x1F; u8 x20; u8 p21; } TaaA;
-void levobj_load_props(u8 *o, TaaSrc *s) {
-    TaaA *a;
-    *(u16 *)(o + 0xC8) = 7;
+void levobj_load_props(LevelObj *o, TaaSrc *s) {
+    LevelObjProps *a;
+    o->flags = 7;
     if (s == NULL || (s->w0 == 0 && s->w1 == 0)) {
-        *(TaaA **)(o + 0xC) = NULL;
+        o->props = NULL;
         return;
     }
-    if (*(TaaA **)(o + 0xC) == NULL) {
-        *(TaaA **)(o + 0xC) = heap_reserve(0x22);
+    if (o->props == NULL) {
+        o->props = heap_reserve(0x22);
     }
-    a = *(TaaA **)(o + 0xC);
+    a = o->props;
     switch (s->w0 >> 29) {
     case 0:
         a->type = 0;
-        a->x4 = s->w0 >> 13;
-        if ((a->x6 = (s->w0 >> 4) & 0x1FF) == 0x1FF) a->x6 = -1;
-        { u32 h = (s->w0 & 0xF) << 4; a->x8 = (s->w1 >> 28) | h; }
-        a->xA = (s->w1 >> 20) & 0xFF;
-        a->xE = (s->w1 >> 8) & 0xFFF;
-        a->x1A = (s->w1 >> 5) & 7;
+        a->flags = s->w0 >> 13;
+        if ((a->unk6 = (s->w0 >> 4) & 0x1FF) == 0x1FF) a->unk6 = -1;
+        { u32 h = (s->w0 & 0xF) << 4; a->kind = (s->w1 >> 28) | h; }
+        a->pushFar = (s->w1 >> 20) & 0xFF;
+        a->sfx = (s->w1 >> 8) & 0xFFF;
+        a->surface = (s->w1 >> 5) & 7;
         switch ((s->w1 >> 1) & 0xF) {
-        case 0: a->x18 = 0; break;
-        case 1: a->x18 = 1; break;
-        case 2: a->x18 = 2; break;
-        case 3: a->x18 = 3; break;
-        case 4: a->x18 = 4; break;
-        case 5: a->x18 = 5; break;
-        case 6: a->x18 = 6; break;
+        case 0: a->hazard = 0; break;
+        case 1: a->hazard = 1; break;
+        case 2: a->hazard = 2; break;
+        case 3: a->hazard = 3; break;
+        case 4: a->hazard = 4; break;
+        case 5: a->hazard = 5; break;
+        case 6: a->hazard = 6; break;
         }
-        if (s->w1 & 1) a->x19 = 0;
-        else a->x19 = 1;
+        if (s->w1 & 1) a->unk19 = 0;
+        else a->unk19 = 1;
         break;
     case 1:
         a->type = 0;
         break;
     case 2:
         a->type = 2;
-        a->x4 = s->w0 >> 13;
-        { u32 h = (s->w0 & 0x1F) << 3; a->xA = (s->w1 >> 29) | h; }
-        a->x8 = (s->w0 >> 5) & 0xFF;
-        a->xC = (s->w1 >> 21) & 0xFF;
+        a->flags = s->w0 >> 13;
+        { u32 h = (s->w0 & 0x1F) << 3; a->pushFar = (s->w1 >> 29) | h; }
+        a->kind = (s->w0 >> 5) & 0xFF;
+        a->unkC = (s->w1 >> 21) & 0xFF;
         break;
     case 5:
         a->type = 6;
-        a->x1B = s->w0 >> 21;
-        a->x1C = s->w0 >> 13;
-        a->x1D = s->w0 >> 5;
-        { u32 h = (s->w0 & 0x1F) << 3; a->x1E = ((s->w1 >> 29) | h) * 2 + 1; }
-        a->x1F = s->w1 >> 13;
-        a->x20 = (s->w1 >> 11) & 3;
+        a->lightR = s->w0 >> 21;
+        a->lightG = s->w0 >> 13;
+        a->lightB = s->w0 >> 5;
+        { u32 h = (s->w0 & 0x1F) << 3; a->lightBrightness = ((s->w1 >> 29) | h) * 2 + 1; }
+        a->lightRadius = s->w1 >> 13;
+        a->lightFalloff = (s->w1 >> 11) & 3;
         break;
     case 3:
         a->type = 5;
-        if ((a->x6 = (s->w0 >> 20) & 0x1FF) == 0x1FF) a->x6 = -1;
-        a->x8 = (s->w0 >> 12) & 0xFF;
-        a->xA = (s->w0 >> 4) & 0xFF;
+        if ((a->unk6 = (s->w0 >> 20) & 0x1FF) == 0x1FF) a->unk6 = -1;
+        a->kind = (s->w0 >> 12) & 0xFF;
+        a->pushFar = (s->w0 >> 4) & 0xFF;
         break;
     case 4:
         a->type = 4;
-        a->x2 |= (s->w0 >> 28) & 1;
-        a->x0 = s->w0 >> 20;
-        a->x1 = s->w0 >> 12;
-        if ((a->x2 & 1) && (s->w0 & 0x800)) a->x2 |= 2;
-        a->x8 = (s->w0 >> 3) & 0xFF;
+        a->doorFlags |= (s->w0 >> 28) & 1;
+        a->destLevel = s->w0 >> 20;
+        a->destEntry = s->w0 >> 12;
+        if ((a->doorFlags & 1) && (s->w0 & 0x800)) a->doorFlags |= 2;
+        a->kind = (s->w0 >> 3) & 0xFF;
         break;
     }
-    if (a->x4 & 1) *(u16 *)(o + 0xC8) &= ~6;
+    if (a->flags & 1) o->flags &= ~6;
 }
 
 typedef struct {
@@ -437,11 +436,6 @@ void level_calc_edges(LceV *v, u32 *tris, u16 nv, u16 ntri) {
 }
 
 typedef struct {
-    u8 p0[2];
-    u8 flags;
-    u8 type;
-} LvKInfo;
-typedef struct {
     u8 p0[8];
     u16 count;
     u8 pA[2];
@@ -449,7 +443,7 @@ typedef struct {
 } LvKList;
 extern LvKList *gCurLevel;
 static __inline__ int lvobj_has_info(LevelObj *arg0) {
-    return ((LvKInfo *)arg0->props) != 0;
+    return arg0->props != 0;
 }
 
 LevelObj *level_find_nth_type4_obj(u16 n) {
@@ -457,7 +451,7 @@ LevelObj *level_find_nth_type4_obj(u16 n) {
     s32 i;
     for (i = 0; i < gCurLevel->count; i++) {
         LevelObj *o = &gCurLevel->objs[i];
-        if ((lvobj_has_info(o) && (((LvKInfo *)o->props)->type == 4)) && (((LvKInfo *)o->props)->flags & 1)) {
+        if ((lvobj_has_info(o) && (o->props->type == 4)) && (o->props->doorFlags & 1)) {
             if (((u16)(k++)) == n) {
                 if (o) {
                     return o;

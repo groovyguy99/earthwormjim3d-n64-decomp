@@ -6,6 +6,19 @@
 #include "enemy.h"
 
 typedef struct {
+    /* 0x00 */ u16 brightness;
+    /* 0x02 */ u8 r;
+    /* 0x03 */ u8 g;
+    /* 0x04 */ u8 b;
+    /* 0x05 */ u8 radius;
+    /* 0x08 */ f32 constant;   /* falloff terms; the last two scale with closeness and its square */
+    /* 0x0C */ f32 linear;
+    /* 0x10 */ f32 squared;
+    /* 0x14 */ f32 pos[3];
+    /* 0x20 */ u16 objIndex;
+} PointLight;  /* size 0x24 */
+
+typedef struct {
     u8 pad0[0x8];
     /* 0x008 */ u16 objCount;
     /* 0x00C */ u8 *objs;  /* level objects, 0xD0 bytes each */
@@ -62,7 +75,7 @@ typedef struct {
     u8 pad4C3[0x105];
     /* 0x5C8 */ u8 pointLightCount;
     u8 pad5C9[0x13];
-    /* 0x5DC */ u8 *pointLights;
+    /* 0x5DC */ PointLight *pointLights;
     u8 pad5E0[0x30];
     /* 0x610 */ u8 flashLightOn;
     /* 0x611 */ u8 flashLightOn2;

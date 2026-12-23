@@ -1376,10 +1376,10 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                             if (obj_is_on_screen((f32 *)&m, o, cam, dx, dz) ||
                                 (*(u8 **)(o + 0x1C) != NULL && *(s32 *)(*(u8 **)(o + 0x1C) + 0x14) != 0 &&
                                  (AH(o, 0xC8) & 2))) {
-                                if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 2)) {
+                                if (*(u8 **)(o + 0xC) != NULL && ((*(LevelObjProps **)(o + 0xC))->flags & 2)) {
                                     mtx_set_billboard(o);
                                 }
-                                if (*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 8)) {
+                                if (*(u8 **)(o + 0xC) != NULL && ((*(LevelObjProps **)(o + 0xC))->flags & 8)) {
                                     if (AW(GL, 0x100) < 15) {
                                         ((s32 *)(GL + 0xC4))[(AW(GL, 0x100))++] = ob->id;
                                     }
@@ -1470,7 +1470,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                     u8 *t;
                     u8 *md;
                     o = OB(vis[i]);
-                    if ((*(u8 **)(o + 0xC) != NULL && (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0xC800)) ||
+                    if ((*(u8 **)(o + 0xC) != NULL && ((*(LevelObjProps **)(o + 0xC))->flags & 0xC800)) ||
                         (*(u16 **)(o + 0x1C) != NULL && AH(AQ(o, 0x1C), 0) == 0x32) || (*(u16 **)(o + 0x1C) != NULL && AH(AQ(o, 0x1C), 0) == 0x5A) ||
                         (**(u16 **)(o + 8) & 0x2000)) {
                         md = *(u8 **)(o + 8);
@@ -1486,7 +1486,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                             s32 kind = 0;
                             s32 col;
                             if (*(u8 **)(o + 0xC) != NULL) {
-                                u16 fl = *(u16 *)(*(u8 **)(o + 0xC) + 4);
+                                u16 fl = (*(LevelObjProps **)(o + 0xC))->flags;
                                 if (fl & 0x4000) {
                                     kind = 1;
                                 } else if (fl & 0x8000) {

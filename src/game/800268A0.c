@@ -4109,19 +4109,13 @@ inline void collision_break_at(f32 x, f32 z) {
     }
 }
 
-typedef struct {
-    u8 lvl;
-    u8 idx;
-    u8 p2[6];
-    s16 kind;
-} ChhD;
 void level_enter_door(u8 *o) {
     u8 *t;
     u8 fade;
     u16 cur;
 
     cur = gCurLevel->id;
-    if (cur != (*(ChhD **)(o + 0xC))->lvl) {
+    if (cur != (*(LevelObjProps **)(o + 0xC))->destLevel) {
         if (cur >= 2) {
             if ((cur != 0x10) & (cur != 9)) {
                 if ((cur != 5) & (cur != 10)) {
@@ -4133,30 +4127,30 @@ void level_enter_door(u8 *o) {
     }
     {
         fade = 0;
-        t = level_find_nth_type4_obj((*(ChhD **)(o + 0xC))->idx);
-        if ((*(ChhD **)(o + 0xC))->kind == 1) {
+        t = level_find_nth_type4_obj((*(LevelObjProps **)(o + 0xC))->destEntry);
+        if ((*(LevelObjProps **)(o + 0xC))->kind == 1) {
             player_set_anim(3, gPlayer);
             *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
             gLevelExitTimer = 0x1E;
             screen_wipe_start(0x1E, 1, 0);
             fade = 0x3C;
-            if (gCurLevel->id != (*(ChhD **)(o + 0xC))->lvl) {
+            if (gCurLevel->id != (*(LevelObjProps **)(o + 0xC))->destLevel) {
                 sfx_fade_all(0x1E);
             }
             gExitDirX = *(f32 *)(o + 0x90);
             gExitDirZ = *(f32 *)(o + 0x98);
         } else {
-            if ((*(ChhD **)(o + 0xC))->kind != 4) {
+            if ((*(LevelObjProps **)(o + 0xC))->kind != 4) {
                 fade = 0x1E;
                 screen_wipe_start(0xF, 3, 1);
             }
             gLevelExitTimer = 0;
-            if (gCurLevel->id != (*(ChhD **)(o + 0xC))->lvl) {
+            if (gCurLevel->id != (*(LevelObjProps **)(o + 0xC))->destLevel) {
                 sfx_fade_all(0xF);
             }
         }
         if (t != NULL && *(u8 **)(t + 0xC) != NULL) {
-            fade = ((*(u8 **)(t + 0xC))[0x18] != 0xFF) ? fade : 0;
+            fade = ((*(LevelObjProps **)(t + 0xC))->hazard != 0xFF) ? fade : 0;
         }
         if (fade) {
             ((void (*)(f32, s32))music_fade_out)(0.0f, fade);
@@ -4165,8 +4159,8 @@ void level_enter_door(u8 *o) {
         gCameraBlend = 1.0f;
     }
 end:
-    gNextLevelEntry = (*(ChhD **)(o + 0xC))->idx;
-    gNextLevel = (*(ChhD **)(o + 0xC))->lvl;
+    gNextLevelEntry = (*(LevelObjProps **)(o + 0xC))->destEntry;
+    gNextLevel = (*(LevelObjProps **)(o + 0xC))->destLevel;
 }
 
 const u32 rodata_800C1760[] __asm__("D_800C1760") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
@@ -4457,7 +4451,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         cnt++;
                         break;
                     case 0:
-                        switch (*(s16 *)(*(u8 **)(o + 0xC) + 8)) {
+                        switch ((*(LevelObjProps **)(o + 0xC))->kind) {
                             case 3:
                                 break;
                             case 8:
@@ -4553,7 +4547,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 OP(0x440, u16) = cl.kinds[i];
                                 break;
                         }
-                        if (*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x80) {
+                        if ((*(LevelObjProps **)(o + 0xC))->flags & 0x80) {
                             if (p.y + 4.0f < (f32)(*(s16 *)(o + 0xB2) / 8)) {
                                 if (*(s32 *)o != 0) {
                                     gCameraParams = (void *)(*(s32 *)o + 2);
@@ -4565,7 +4559,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             }
                         }
                         {
-                            u16 fl = *(u16 *)(*(u8 **)(o + 0xC) + 4);
+                            u16 fl = (*(LevelObjProps **)(o + 0xC))->flags;
                             if (fl & 1) {
                                 cnt += cnt == c0;
                             }
@@ -4584,7 +4578,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             }
                         }
                         {
-                            u8 h = (*(u8 **)(o + 0xC))[0x18];
+                            u8 h = (*(LevelObjProps **)(o + 0xC))->hazard;
                             if (h != 0 && OP(0x318, s32) == 0) {
                                 haz = h;
                             }
@@ -4600,7 +4594,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             *(f32 *)(o + 0x78) * iw * (p.z - *(f32 *)(o + 0xA8) / 8.0f);
                         f = (f - (f32)(*(s16 *)(*(u8 **)(o + 8) + 0x20) / 8)) /
                             (f32)((*(s16 *)(*(u8 **)(o + 8) + 0x26) - *(s16 *)(*(u8 **)(o + 8) + 0x20)) / 8);
-                        f = (f * (f32)(*(s16 *)(*(u8 **)(o + 0xC) + 0xA) - *(s16 *)(*(u8 **)(o + 0xC) + 8)) +
+                        f = (f * (f32)((*(LevelObjProps **)(o + 0xC))->pushFar - (*(LevelObjProps **)(o + 0xC))->kind) +
                              (f32) * (s16 *)(*(u8 **)(o + 0xC) + 8)) /
                             100.0f;
                         OPF(0x430) += *(f32 *)(o + 0x70) * f;
@@ -4621,7 +4615,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         break;
                     }
                     case 4:
-                        if (!((*(u8 **)(o + 0xC))[2] & 1) && gLevelExitKind == 0) {
+                        if (!((*(LevelObjProps **)(o + 0xC))->doorFlags & 1) && gLevelExitKind == 0) {
                             level_enter_door(o);
                         }
                         break;
@@ -4661,7 +4655,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                 *(f32 *)(s + 0x80) += (dv.x * vel.x + dv.y * vel.y + dv.z * vel.z) * 0.003f;
             }
         }
-        if (cl.flags[i] == 3 && (o == NULL || *(u8 **)(o + 0xC) == NULL || !(*(u16 *)(*(u8 **)(o + 0xC) + 4) & 0x1000))) {
+        if (cl.flags[i] == 3 && (o == NULL || *(u8 **)(o + 0xC) == NULL || !((*(LevelObjProps **)(o + 0xC))->flags & 0x1000))) {
             ly = cl.ly;
             OPD8(ly);
             if (ly - 9.0f < p.y && p.y < ly + 0.5f && OPF(0x2D8) < 0.0f) {

@@ -401,15 +401,6 @@ typedef struct {
     u8 pB[5];
 } PfuDl;
 typedef struct {
-    s16 a;
-    u8 r, g, b;
-    u8 rad;
-    u8 p6[2];
-    f32 k0, k1, k2;
-    f32 x, y, z;
-    u8 p20[4];
-} PfuPl;
-typedef struct {
     u8 p0[0x4BC];
     u8 n;
     u8 p4BD[3];
@@ -529,7 +520,7 @@ void vtx_apply_lights(PfuVtx *v, f32 *m, u8 *w)
   i = 0;
   if (i < n) { k127 = 127.0f; asm("":"=r"(k127):"0"(k127)); do
   {
-    { PfuPl *bp = *(PfuPl *volatile *)(w + 0x5DC); f32 a0_ = pos[0]; f32 a1_ = pos[1]; f32 a2_ = pos[2]; rad = bp[i].rad; lp[0] = a0_; lp[1] = a1_; lp[2] = a2_; }
+    { PointLight *bp = *(PointLight *volatile *)(w + 0x5DC); f32 a0_ = pos[0]; f32 a1_ = pos[1]; f32 a2_ = pos[2]; rad = bp[i].radius; lp[0] = a0_; lp[1] = a1_; lp[2] = a2_; }
     if (lp[0] != 0.0f)
     {
       u16 t_ = *((u16 *) (&lp[0]));
@@ -548,16 +539,16 @@ void vtx_apply_lights(PfuVtx *v, f32 *m, u8 *w)
       *((u16 *) (&lp[2])) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);
     }
     ;
-    dx = (*((PfuPl **) (w + 0x5DC)))[i].x - lp[0];
-    dy = (*((PfuPl **) (w + 0x5DC)))[i].y - lp[1];
-    dz = (*((PfuPl **) (w + 0x5DC)))[i].z - lp[2];
+    dx = (*((PointLight **) (w + 0x5DC)))[i].pos[0] - lp[0];
+    dy = (*((PointLight **) (w + 0x5DC)))[i].pos[1] - lp[1];
+    dz = (*((PointLight **) (w + 0x5DC)))[i].pos[2] - lp[2];
     t2 = ((dx * dx) + (dy * dy)) + (dz * dz);
     t = __builtin_sqrtf(t2);
     t2 = 0.0f;
     if (t < rad)
     {
       t = (rad - t) / rad;
-      if ((*((PfuPl **) (w + 0x5DC)))[i].k2 > 0.0f)
+      if ((*((PointLight **) (w + 0x5DC)))[i].squared > 0.0f)
       {
         t2 = t * t;
       }
@@ -571,13 +562,13 @@ void vtx_apply_lights(PfuVtx *v, f32 *m, u8 *w)
       ln[2] = d[2];
       dot = ((s16) (((ln[0] * nrm[0]) + (ln[1] * nrm[1])) + (ln[2] * nrm[2]))) / 16384.0f;
       { register f32 o asm("$f0"); o = 1.0f; if (o < dot) dot = o; else { o = -1.0f; asm("":"=f"(o):"0"(o)); if (dot < o) dot = o; } }
-      { register f32 kk asm("$f4"); register PfuPl *p0 asm("$3"); { register f32 x4 asm("$f4"); register f32 x2 asm("$f2"); register f32 x0 asm("$f0"); { register s32 bb asm("$2"); bb = *(s32 *)(w + 0x5DC); p0 = (PfuPl *)(i * 36 + bb); asm("":"=r"(p0):"0"(p0)); } x4 = p0->k1; x4 = x4 * t; x2 = p0->k2; x0 = p0->k0; x2 = x2 * t2; x0 = x0 + x4; x0 = x0 + x2; kk = x0 * dot; }
+      { register f32 kk asm("$f4"); register PointLight *p0 asm("$3"); { register f32 x4 asm("$f4"); register f32 x2 asm("$f2"); register f32 x0 asm("$f0"); { register s32 bb asm("$2"); bb = *(s32 *)(w + 0x5DC); p0 = (PointLight *)(i * 36 + bb); asm("":"=r"(p0):"0"(p0)); } x4 = p0->linear; x4 = x4 * t; x2 = p0->squared; x0 = p0->constant; x2 = x2 * t2; x0 = x0 + x4; x0 = x0 + x2; kk = x0 * dot; }
       if (kk > 0.0f)
       {
-        kk *= p0->a / 255.0f;
-        { register f32 q asm("$f0"); register PfuPl *p asm("$4"); register s32 cc asm("$3"); q = p0->r * kk;
-        p = *(PfuPl *volatile *)(w + 0x5DC); cc = c[0]; p = (PfuPl *)(i * 36 + (s32)p); cc = cc + (s32)q; c[0] = cc; q = p->g * kk;
-        p = *(PfuPl **)(w + 0x5DC); cc = c[1]; p = (PfuPl *)(i * 36 + (s32)p); cc = cc + (s32)q; c[1] = cc; q = p->b * kk;
+        kk *= (s16)p0->brightness / 255.0f;
+        { register f32 q asm("$f0"); register PointLight *p asm("$4"); register s32 cc asm("$3"); q = p0->r * kk;
+        p = *(PointLight *volatile *)(w + 0x5DC); cc = c[0]; p = (PointLight *)(i * 36 + (s32)p); cc = cc + (s32)q; c[0] = cc; q = p->g * kk;
+        p = *(PointLight **)(w + 0x5DC); cc = c[1]; p = (PointLight *)(i * 36 + (s32)p); cc = cc + (s32)q; c[1] = cc; q = p->b * kk;
         c[2] = c[2] + (s32) q; }
       } }
     }
@@ -761,7 +752,7 @@ inline void obj_init_vtx_shade(LevelObj *p) {
     u32 i;
     u8 new_var;
     s32 pad[2];
-    if ((((((u16 *)p->model) != 0) && (((PathInfo *)p->props) != 0)) && (((PathInfo *)p->props)->flags & 0x8000)) && ((i = 0, (*((u16 *)p->model)) & 0x3FF))) {
+    if ((((((u16 *)p->model) != 0) && (p->props != 0)) && (p->props->flags & 0x8000)) && ((i = 0, (*((u16 *)p->model)) & 0x3FF))) {
         do {
             new_var = (u8)((((PathEnt *)p->vtx)[i].xA >> 5) * 15);
             new_var = new_var >> 1;
@@ -2705,59 +2696,51 @@ void level_load_objects_data(LevelState *lv, s32 id) {
     }
 }
 
-typedef struct {
-    u16 a;
-    u8 b2, b3, b4, b5;
-    f32 x8, xC, x10;
-    f32 p[3];
-    u16 idx;
-    u16 pad;
-} LlpE;
 #define LLP_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
 #define LLP_O (((LevelObj *)*(u8 **)(l + 0xC))[i])
-#define LLP_P ((*(LlpE **)(l + 0x5DC))[k])
-void level_load_paths(l) u8 *l;
+#define LLP_P ((*(PointLight **)(l + 0x5DC))[k])
+void level_load_point_lights(l) u8 *l;
 {
     s32 i;
     s32 k;
 
-    *(LlpE **)(l + 0x5DC) = ((void *(*)(s32))heap_reserve)(*(u8 *)(l + 0x5C8) * 0x24);
+    *(PointLight **)(l + 0x5DC) = ((void *(*)(s32))heap_reserve)(*(u8 *)(l + 0x5C8) * 0x24);
     k = 0;
     for (i = 0; i < *(u16 *)(l + 8); i++) {
-        if (LLP_O.props != NULL && LLP_O.props[3] == 6) {
-            LLP_P.idx = i;
-            LLP_P.a = LLP_O.props[0x1E];
-            LLP_P.b2 = LLP_O.props[0x1B];
-            LLP_P.b3 = LLP_O.props[0x1C];
-            LLP_P.b4 = LLP_O.props[0x1D];
-            LLP_P.b5 = LLP_O.props[0x1F];
-            switch (LLP_O.props[0x20]) {
+        if (LLP_O.props != NULL && LLP_O.props->type == 6) {
+            LLP_P.objIndex = i;
+            LLP_P.brightness = LLP_O.props->lightBrightness;
+            LLP_P.r = LLP_O.props->lightR;
+            LLP_P.g = LLP_O.props->lightG;
+            LLP_P.b = LLP_O.props->lightB;
+            LLP_P.radius = LLP_O.props->lightRadius;
+            switch (LLP_O.props->lightFalloff) {
                 case 2:
-                    LLP_P.x8 = 1.0f;
-                    LLP_P.xC = 0.0f;
-                    LLP_P.x10 = 0.0f;
+                    LLP_P.constant = 1.0f;
+                    LLP_P.linear = 0.0f;
+                    LLP_P.squared = 0.0f;
                     break;
                 case 1:
-                    LLP_P.x8 = 0.0f;
-                    LLP_P.xC = 4.0f;
-                    LLP_P.x10 = 0.0f;
+                    LLP_P.constant = 0.0f;
+                    LLP_P.linear = 4.0f;
+                    LLP_P.squared = 0.0f;
                     break;
                 case 0:
-                    LLP_P.x8 = 0.0f;
-                    LLP_P.xC = 0.0f;
-                    LLP_P.x10 = 5.0f;
+                    LLP_P.constant = 0.0f;
+                    LLP_P.linear = 0.0f;
+                    LLP_P.squared = 5.0f;
                     break;
             }
-            LLP_P.p[0] = LLP_O.mtx[3][0];
-            LLP_P.p[1] = LLP_O.mtx[3][1];
-            LLP_P.p[2] = LLP_O.mtx[3][2];
-            LLP_DIV8(LLP_P.p[0]);
-            LLP_DIV8(LLP_P.p[1]);
-            LLP_DIV8(LLP_P.p[2]);
+            LLP_P.pos[0] = LLP_O.mtx[3][0];
+            LLP_P.pos[1] = LLP_O.mtx[3][1];
+            LLP_P.pos[2] = LLP_O.mtx[3][2];
+            LLP_DIV8(LLP_P.pos[0]);
+            LLP_DIV8(LLP_P.pos[1]);
+            LLP_DIV8(LLP_P.pos[2]);
             k++;
         }
     }
@@ -2890,11 +2873,11 @@ void level_load_triggers(u8 *lvl, s32 idx) {
         if (((e[0] >> 12) & 0xFF) - 1 == 0x5D) {
             o = &(*(LevelObj **)(lvl + 0xC))[n];
             o->props = ((void *(*)(s32))heap_reserve)(0x22);
-            o->props[3] = 4;
-            o->props[0x18] = e[0] >> 4;
-            { u8 *g = o->props; u32 h = (e[0] & 0xF) << 4; g[0x19] = (e[1] >> 28) | h; }
-            o->props[0x1A] = e[1] >> 20;
-            o->props[2] = 8;
+            o->props->type = 4;
+            o->props->hazard = e[0] >> 4;
+            { LevelObjProps *g = o->props; u32 h = (e[0] & 0xF) << 4; g->unk19 = (e[1] >> 28) | h; }
+            o->props->surface = e[1] >> 20;
+            o->props->doorFlags = 8;
             continue;
         }
         t = NULL;
@@ -2927,7 +2910,7 @@ void level_load_triggers(u8 *lvl, s32 idx) {
             if ((*(LevelObj **)(lvl + 0xC))[n].props == NULL) {
                 (*(LevelObj **)(lvl + 0xC))[n].props = ((void *(*)(s32))heap_reserve)(0x22);
             }
-            *(u16 *)((*(LevelObj **)(lvl + 0xC))[n].props + 4) |= 0x200;
+            (*(LevelObj **)(lvl + 0xC))[n].props->flags |= 0x200;
         }
     }
 }
@@ -3121,7 +3104,7 @@ void level_load_script(LevelState *lv, s32 id) {
 
 s32 level_load_models();
 void level_load_lights(), level_load_textures(), level_load_triggers(), level_build_meshes();
-void level_load_objects_data(), level_load_paths(), level_load_chars(), level_load_script();
+void level_load_objects_data(), level_load_point_lights(), level_load_chars(), level_load_script();
 void level_load_all(s32 id, LevelState *lv) {
     s32 n, i, cnt;
     u8 upd;
@@ -3140,7 +3123,7 @@ void level_load_all(s32 id, LevelState *lv) {
     level_load_triggers(lv, id);
     level_build_meshes(lv, id);
     level_load_objects_data(lv, id);
-    level_load_paths(lv, id);
+    level_load_point_lights(lv, id);
     *(void **)&lv->drawList = heap_reserve(*(s32 *)&lv->drawListCount * 4);
     *(s32 *)&lv->drawListCount = 0;
     for (i = 0; i < n; i++) {
