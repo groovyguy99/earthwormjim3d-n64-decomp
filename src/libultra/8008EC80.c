@@ -87,8 +87,8 @@ extern AhfIface *gMusSched;
 extern AhfBuf *D_800AF2D0;
 extern AhfBuf *D_800CB3C4_b __asm__("D_800CB3C4");
 extern s32 *D_800CB3C8_b __asm__("D_800CB3C8");
-extern u8 D_800A2FE0[];
-extern u8 D_800BE2E0[];
+extern u8 aspMainTextStart[];
+extern u8 aspMainDataStart[];
 u32 osAiGetStatus(void);
 u32 osAiGetLength(void);
 s32 osAiSetNextBuffer(void *, u32);
@@ -106,8 +106,8 @@ void __amHandleFrameMsg(void *arg) {
     AhfBuf *buf;
     u64 *end;
 
-    task.ucode = D_800A2FE0;
-    task.ucodeData = D_800BE2E0;
+    task.ucode = aspMainTextStart;
+    task.ucodeData = aspMainDataStart;
     task.data = D_800CB3C8_b;
     frame = 0;
     gMusSched->init(gMusSched);

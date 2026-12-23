@@ -10,8 +10,8 @@ extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern void *D_800AF154;
 extern M2C_UNK D_800BF6F0;
-extern M2C_UNK D_800C4310;
-extern M2C_UNK D_800C4350;
+extern M2C_UNK gWipeMtx;
+extern M2C_UNK gWipeMtxF;
 extern M2C_UNK D_800C4390;
 extern s32 D_800C43C0;
 extern s32 D_800C43C4;
@@ -136,7 +136,7 @@ void screen_wipe_draw(void **arg0) {
         sp30 *= temp_ft5;
         sp34 *= temp_ft5;
         sp38 *= temp_ft5;
-        guMtxF2L(temp_fa0, temp_fa1, &sp10, &D_800C4310, var_a2);
+        guMtxF2L(temp_fa0, temp_fa1, &sp10, &gWipeMtx, var_a2);
         temp_v0_2 = model_table_lookup(gWipeModelId);
         if (M2C_FIELD(temp_v0_2, void **, 0xC) == NULL) {
             model_load(gWipeModelId, 0, 9);
@@ -195,15 +195,15 @@ void screen_wipe_start(u16 arg0, s32 arg1, s32 arg2) {
             case 11:                                /* switch 2 */
             case 13:                                /* switch 2 */
             case 14:                                /* switch 2 */
-                mtxf_rotate_axis(0x3DCCCCCD, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0x3DCCCCCD, temp_a0, 2, &gWipeMtxF, var_a3);
                 var_v0 = 0x4807;
                 break;
             case 3:                                 /* switch 2 */
-                mtxf_rotate_axis(0, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0, temp_a0, 2, &gWipeMtxF, var_a3);
                 var_v0 = 0x4801;
                 break;
             default:                                /* switch 2 */
-                mtxf_rotate_axis(0, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0, temp_a0, 2, &gWipeMtxF, var_a3);
                 var_v0 = 0x480B;
                 break;
             }
@@ -214,7 +214,7 @@ block_15:
             temp_v1_2 = M2C_FIELD(D_800AF154, u16 *, 0x168);
             switch (temp_v1_2) {                    /* switch 3 */
             case 0:                                 /* switch 3 */
-                mtxf_rotate_axis(0, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0, temp_a0, 2, &gWipeMtxF, var_a3);
                 var_v0 = 0x480B;
                 break;
             default:                                /* switch 3 */
@@ -232,7 +232,7 @@ block_15:
             case 12:                                /* switch 3 */
             case 13:                                /* switch 3 */
             case 14:                                /* switch 3 */
-                mtxf_rotate_axis(0x3DCCCCCD, temp_a0, 2, &D_800C4350, var_a3);
+                mtxf_rotate_axis(0x3DCCCCCD, temp_a0, 2, &gWipeMtxF, var_a3);
                 var_v0 = 0x480F;
                 break;
             }

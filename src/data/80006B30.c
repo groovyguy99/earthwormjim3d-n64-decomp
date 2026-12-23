@@ -111,13 +111,13 @@ void *D_800A6118[] = {
     str_italian, D_800BFFB4,
 };
 
-void *D_800A6130[] = {
+void *gTextGameProgress[] = {
     str_game_progress, str_french, str_german, str_spanish,
     str_italian, str_blip, str_udders, str_french,
     str_german, str_spanish, str_italian, str_fire_baby,
 };
 
-void *D_800A6160[] = {
+void *gTextCountOf[] = {
     D_800BFEEC, str_french, str_german, str_spanish,
     str_italian, D_800BFEEC, str_marbles, str_french,
     str_german, str_spanish, str_italian, str_shiny,
@@ -126,7 +126,7 @@ void *D_800A6160[] = {
     str_german, str_spanish, str_italian, str_elderberry,
 };
 
-void *D_800A61C0[] = {
+void *gTextMore[] = {
     str_more, str_french, str_german, str_spanish,
     str_italian, str_spoon_2,
 };
@@ -183,13 +183,13 @@ void *D_800A63D0[] = {
     str_italian, str_more_marbles,
 };
 
-void *D_800A6418[] = {
+void *gTextYouNeedToCollect[] = {
     str_you_need_to_collect, str_french, str_german, str_spanish,
     str_italian, str_you_need_to_collect, str_more_udders, str_french,
     str_german, str_spanish, str_italian, str_more_udders_in_jibber,
 };
 
-void *D_800A6448[] = {
+void *gTextAsSmartAs[] = {
     str_you_re_as_smart_as, str_french, str_german, str_spanish,
     str_italian, str_you_are_as_smart_as, str_save_and_quit, str_french,
     str_german, str_spanish, str_italian, str_batter,
@@ -197,12 +197,12 @@ void *D_800A6448[] = {
     str_italian, str_more_udder_in_jibber,
 };
 
-void *D_800A6490[] = {
+void *gTextGameOver[] = {
     str_game_over, str_french, str_german, str_spanish,
     str_italian, str_game_over,
 };
 
-void *D_800A64A8[] = {
+void *gTextAllMarblesFound[] = {
     str_all_marbles_found, str_french, str_german, str_spanish,
     str_italian, str_all_marbles_found, str_earthworm_jim_3d, str_french,
     str_german, str_spanish, str_italian, str_jibber,
@@ -240,7 +240,7 @@ void *D_800A64A8[] = {
     str_italian, str_jibber,
 };
 
-void *D_800A66D0[] = {
+void *gTextAreYouSure[] = {
     str_are_you_f33sure_ff0_you_want_to, str_french, str_german, str_spanish,
     str_italian, str_jibber, str_no_let_me_keep_playing_i_want, str_french,
     str_german, str_spanish, str_italian, str_jibber,

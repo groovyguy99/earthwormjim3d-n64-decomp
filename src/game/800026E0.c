@@ -22,7 +22,7 @@ typedef struct {
 } AiObj;
 
 extern u16 gObjectMaxIndex;
-extern u8 *D_800E9D9C;
+extern u8 *gCollisionObjs;
 
 typedef struct {
     f32 x, y, z;
@@ -565,8 +565,8 @@ void ai_resolve_obj_index(s32 *p) {
     s32 i = *p & 0xFFFFFF;
     u8 *obj;
     if (i >= 0 && i <= gObjectMaxIndex) {
-        *p = (s32)(D_800E9D9C + i * 0xD0);
-        obj = *(u8 **)(D_800E9D9C + i * 0xD0 + 0x10);
+        *p = (s32)(gCollisionObjs + i * 0xD0);
+        obj = *(u8 **)(gCollisionObjs + i * 0xD0 + 0x10);
         if (obj != 0) {
             *(u8 *)(obj + 0xCC) |= 0x20;
         }
@@ -781,7 +781,7 @@ typedef struct {
     BgiT *b;
     u8 pad3[0x14];
 } BgiC;
-extern BgiC D_800BD2C0_b[] __asm__("D_800BD2C0");
+extern BgiC D_800BD2C0_b[] __asm__("gCharAnimTable");
 s32 obj_bone_get_index(u8 *o, u16 frame, u16 idx) {
     s32 id = *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120);
     BgiT *bb = D_800BD2C0_b[id].b;

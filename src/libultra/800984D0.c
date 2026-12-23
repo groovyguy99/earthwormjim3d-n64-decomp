@@ -96,7 +96,7 @@ typedef struct {
     void *evtQueue;
 } VmArgs;
 extern u16 viRetraceCounter;
-extern u32 D_800D8F7C;
+extern u32 __osViIntrCount;
 extern u32 __osBaseCounter;
 extern u64 __osCurrentTime;
 extern VmCtx *__osViGetCurrentContext(void);
@@ -133,7 +133,7 @@ void viMgrMain(void *arg) {
                     }
                     viRetraceCounter = vc->retraceCount;
                 }
-                D_800D8F7C++;
+                __osViIntrCount++;
                 if (first) {
                     count = osGetCount();
                     __osCurrentTime = count;

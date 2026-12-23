@@ -15,7 +15,7 @@ s16 gScreenHeight = 0;
 
 u8 gHiRes = 0x00;
 
-u8 D_800AF147 = 0x00;
+u8 gSmellEnabled = 0x00;
 
 void *gPlayer[] = { D_800C6810, 0 };
 
@@ -43,7 +43,7 @@ u8 gShowHeap[] = { 0x00, 0x00, 0x00, 0x00 };
 
 f32 gTimeScale = 0.5f;
 
-f32 D_800AF168[] = { 0.5f, 0.0f };
+f32 gFrameTimeScale[] = { 0.5f, 0.0f };
 
 u32 D_800AF170[] = {
     0x00000001, 0x00000002, 0x00000000, 0x00000000,

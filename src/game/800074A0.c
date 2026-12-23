@@ -55,11 +55,11 @@ void dialog_layout_line();
 s32 dialog_advance_page(); /* static */
 void *dialog_load_text();
 extern M2C_UNK D_6440B0;
-extern M2C_UNK D_800A61C0;
-extern u8 D_800A6800;
-extern u8 D_800A6808;
-extern u8 D_800A6810;
-extern u8 D_800A6818;
+extern M2C_UNK gTextMore;
+extern u8 gDialogColor0;
+extern u8 gDialogColor1;
+extern u8 gDialogColor2;
+extern u8 gDialogColor3;
 extern u8 gHiRes;
 extern void *gPlayer;
 extern void *gCurLevel;
@@ -289,14 +289,14 @@ s32 dialog_handle_input(void *arg0) {
 inline void *dialog_get_color(void) {
     if (M2C_FIELD(gDialog, u8 *, 0x894) != 0) {
         if (M2C_FIELD(gDialog, u8 *, 0x895) != 0) {
-            return &D_800A6818;
+            return &gDialogColor3;
         }
-        return &D_800A6810;
+        return &gDialogColor2;
     }
     if (M2C_FIELD(gDialog, u8 *, 0x895) != 0) {
-        return &D_800A6808;
+        return &gDialogColor1;
     }
-    return &D_800A6800;
+    return &gDialogColor0;
 }
 
 void dialog_layout_line(line) u8 line;
@@ -309,14 +309,14 @@ void dialog_layout_line(line) u8 line;
     src = (u8 *)gDialog + (line * 42 + 0x80E);
     dst = (u8 *)gDialog + 0x896;
     if (gDialog->b894 != 0) {
-        code = &D_800A6810;
+        code = &gDialogColor2;
         if (gDialog->b895 != 0) {
-            code = &D_800A6818;
+            code = &gDialogColor3;
         }
     } else {
-        code = &D_800A6800;
+        code = &gDialogColor0;
         if (gDialog->b895 != 0) {
-            code = &D_800A6808;
+            code = &gDialogColor1;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -332,14 +332,14 @@ void dialog_layout_line(line) u8 line;
                 gDialog->b894 ^= 1;
             }
             if (gDialog->b894 != 0) {
-                code = &D_800A6810;
+                code = &gDialogColor2;
                 if (gDialog->b895 != 0) {
-                    code = &D_800A6818;
+                    code = &gDialogColor3;
                 }
             } else {
-                code = &D_800A6800;
+                code = &gDialogColor0;
                 if (gDialog->b895 != 0) {
-                    code = &D_800A6808;
+                    code = &gDialogColor1;
                 }
             }
             for (i = 0; i < 4; i++) {
@@ -543,7 +543,7 @@ void dialog_draw(Gfx **gp) {
     ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.45f, 0.0f, x, 0xB4, gDialog->p896);
     if (gDialog->b9) {
         ((void (*)(Gfx **, f32, f32, s32, s32, void *))text_draw)(gp, 0.35f, 1.0f, 0xF0, 0xCD,
-                                                                 ((void **)&D_800A61C0)[gLanguage]);
+                                                                 ((void **)&gTextMore)[gLanguage]);
     }
     if (*(u16 *)&gDialog->s4 != 0) {
         (*(u16 *)&gDialog->s4)--;

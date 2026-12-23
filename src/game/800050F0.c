@@ -11,8 +11,8 @@ extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern void *gCurLevel;
 extern M2C_UNK D_800BF6F0;
-extern M2C_UNK D_800C4310;
-extern M2C_UNK D_800C4350;
+extern M2C_UNK gWipeMtx;
+extern M2C_UNK gWipeMtxF;
 extern M2C_UNK D_800C4390;
 extern s32 D_800C43C0;
 extern s32 D_800C43C4;
@@ -119,7 +119,7 @@ void screen_wipe_draw(FduG **gp) {
         m.m[2][0] *= t;
         m.m[2][1] *= t;
         m.m[2][2] *= t;
-        ((void (*)(void *, void *))guMtxF2L)(&m, &D_800C4310);
+        ((void (*)(void *, void *))guMtxF2L)(&m, &gWipeMtx);
         md = model_table_lookup(gWipeModelId);
         if (*(void **)(md + 0xC) == NULL) {
             model_load(gWipeModelId, 0, 9);
@@ -170,11 +170,11 @@ void screen_wipe_start(u16 a0, s32 on, s32 mode) {
                     case 11:
                     case 13:
                     case 14:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x4807;
                         break;
                     case 3:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &gWipeMtxF);
                         gWipeModelId = 0x4801;
                         break;
                     case 0:
@@ -188,7 +188,7 @@ void screen_wipe_start(u16 a0, s32 on, s32 mode) {
                     case 9:
                     case 12:
                     default:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480B;
                         break;
                 }
@@ -196,67 +196,67 @@ void screen_wipe_start(u16 a0, s32 on, s32 mode) {
             case 1:
                 switch (*(u16 *)((u8 *)gCurLevel + 0x168)) {
                     case 0:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480B;
                         break;
                     case 1:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 2:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 3:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 4:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 5:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 6:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 7:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 8:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 9:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 10:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 11:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 12:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 13:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     case 14:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                     default:
-                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &D_800C4350);
+                        ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.1f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480F;
                         break;
                 }

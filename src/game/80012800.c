@@ -233,7 +233,7 @@ typedef struct {
         _g->w0 = (a);                                                                                                  \
         _g->w1 = (b);                                                                                                  \
     }
-extern M2C_UNK D_800BCDF1;
+extern M2C_UNK gPlayerAnimFrameCounts;
 extern M2C_UNK D_800BCDF3;
 extern M2C_UNK D_800BCDF5;
 extern M2C_UNK D_800BCDF7;
@@ -247,10 +247,10 @@ extern M2C_UNK gCharSfxSets;
 extern M2C_UNK D_800C10E8;
 extern M2C_UNK D_800C10F4;
 extern M2C_UNK D_800C1100;
-extern void *D_800C5B80;
-extern M2C_UNK *D_800C5B84;
-extern M2C_UNK *D_800C5B88;
-extern M2C_UNK D_800C5B8C;
+extern void *gPlayerVtxInfo;
+extern M2C_UNK *gPlayerVtxCur;
+extern M2C_UNK *gPlayerVtxAligned;
+extern M2C_UNK gPlayerVtxBuffer;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK gPiDmaIoMesg;
 extern u8 gMenuActive;
@@ -262,9 +262,9 @@ extern u8 gLevelExitKind;
 extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
 extern void *D_800E0420;
-extern s32 D_800E0534;
+extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
-extern s16 D_800E96E0;
+extern s16 gHudMessageId;
 extern M2C_UNK gCameraMatrix;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
@@ -309,10 +309,10 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     u8 *buf;
 
     k = 3;
-    { register u32 q asm("$2"); q = (u32)&D_800C5B8C; asm(""::"r"(q)); buf1 = b1; buf2 = b2; r = q & 0xF; }
-    D_800C5B88 = (void *)&D_800C5B8C;
+    { register u32 q asm("$2"); q = (u32)&gPlayerVtxBuffer; asm(""::"r"(q)); buf1 = b1; buf2 = b2; r = q & 0xF; }
+    gPlayerVtxAligned = (void *)&gPlayerVtxBuffer;
     if (r != 0) {
-        D_800C5B88 = (void *)((u8 *)&D_800C5B8C + 0x10 - r);
+        gPlayerVtxAligned = (void *)((u8 *)&gPlayerVtxBuffer + 0x10 - r);
     }
     r = (u32)buf1 & 0xF;
     if (r != 0) {
@@ -331,9 +331,9 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         pfr = *(u16 *)(LSD_PL + 0x31C);
         { register s32 fn asm("$4"); a = &lsd_anims[lsd_st[pid].anim];
         fn = a->n * pfr;
-        D_800C5B80 = a;
+        gPlayerVtxInfo = a;
         rom = (lsd_st[pid].base + fn) * 3 + (u32)&D_650A60;
-        { register void *w asm("$2"); w = D_800C5B88; D_800C5B84 = w; } }
+        { register void *w asm("$2"); w = gPlayerVtxAligned; gPlayerVtxCur = w; } }
         odd = 0;
         src2 = buf2;
         if (rom & 1) {
@@ -365,7 +365,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         a = &lsd_anims[lsd_st[id].anim];
         n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
         rom = (lsd_st[id].base + fn) * 3 + (u32)&D_650A60;
-        D_800C5B80 = a; }
+        gPlayerVtxInfo = a; }
         odd = 0;
         if (rom & 1) {
             rom--;
@@ -399,14 +399,14 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
         d[0] = (c2[0] - lsd_st[id].d3) - (c1[0] - lsd_st[pid].d3);
         d[1] = (c2[1] - lsd_st[id].d5) - (c1[1] - lsd_st[pid].d5);
         d[2] = (c2[2] - lsd_st[id].d7) - (c1[2] - lsd_st[pid].d7);
-        for (i = 0; i < ((LsdA *)D_800C5B80)->m; i++) {
-            ((LsdV *)D_800C5B84)[i] = ((LsdV *)src1)[i];
-            ((LsdV *)D_800C5B84)[i].x += d[0];
-            ((LsdV *)D_800C5B84)[i].y += d[1];
-            ((LsdV *)D_800C5B84)[i].z += d[2];
+        for (i = 0; i < ((LsdA *)gPlayerVtxInfo)->m; i++) {
+            ((LsdV *)gPlayerVtxCur)[i] = ((LsdV *)src1)[i];
+            ((LsdV *)gPlayerVtxCur)[i].x += d[0];
+            ((LsdV *)gPlayerVtxCur)[i].y += d[1];
+            ((LsdV *)gPlayerVtxCur)[i].z += d[2];
         }
-        for (i = ((LsdA *)D_800C5B80)->m; i < ((LsdA *)D_800C5B80)->n; i++) {
-            ((LsdV *)D_800C5B84)[i] = ((LsdV *)src2)[i];
+        for (i = ((LsdA *)gPlayerVtxInfo)->m; i < ((LsdA *)gPlayerVtxInfo)->n; i++) {
+            ((LsdV *)gPlayerVtxCur)[i] = ((LsdV *)src2)[i];
         }
         return;
     }
@@ -417,8 +417,8 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     { register s32 n asm("$7"); register u32 rom asm("$17"); register u32 e asm("$5"); register s32 len asm("$18"); register u32 end asm("$16"); register s32 off asm("$20"); register s32 odd asm("$6"); register OSMesgQueue *mq asm("$16"); register u8 *buf asm("$19"); LsdA *a; register s32 fn asm("$5");
     a = &lsd_anims[lsd_st[id].anim];
     n = a->n; asm("":"=r"(n):"0"(n)); fn = fr * n;
-    buf = D_800C5B88;
-    D_800C5B80 = a;
+    buf = gPlayerVtxAligned;
+    gPlayerVtxInfo = a;
     { register s32 x asm("$3"); register s32 y asm("$2"); x = lsd_st[id].base; x = x + fn; y = x * 2; y = y + x; asm(""); x = (s32)&D_650A60; rom = y + x; }
     odd = 0;
     if (rom & 1) {
@@ -441,7 +441,7 @@ void level_stream_dma(u32 id, u32 fr_, u8 wait) {
     a0 = &gPiDmaIoMesg; a1 = 0; a2 = 0; a3 = rom; asm volatile(""::"r"(a0),"r"(a1),"r"(a2),"r"(a3)); mq = (OSMesgQueue *)&gPiDmaQueue;
     ((s32 (*)(void *, s32, s32, u32, u8 *, s32, OSMesgQueue *))osPiStartDma)(a0, a1, a2, a3, buf, len, mq); }
     buf += off;
-    D_800C5B84 = buf;
+    gPlayerVtxCur = buf;
     if (buf != NULL) {
         asm("");
         if (wait) {
@@ -471,8 +471,8 @@ typedef struct {
     AklV *v;
 } AklM;
 extern AklT akl_tbl[] __asm__("D_800BCDF8");
-extern AklK *akl_src __asm__("D_800C5B84");
-extern AklM *akl_dst __asm__("D_800C5B80");
+extern AklK *akl_src __asm__("gPlayerVtxCur");
+extern AklM *akl_dst __asm__("gPlayerVtxInfo");
 void anim_key_lerp(s32 idx, s32 k) {
     u32 i;
     u32 max0, min0, max2, min2;
@@ -552,7 +552,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   a = &asdl_anims[gPlayerStateAnims[state].anim];
   n = a->nverts;
   rom = (((*((s32 *) (((u8 *) (&gPlayerStateFrameOffsets)) + (state * 24)))) + (frame * n)) * 3) + ((u32) (&D_650A60));
-  D_800C5B80 = a;
+  gPlayerVtxInfo = a;
   odd = 0;
   if (rom & 1)
   {
@@ -569,7 +569,7 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
   if (src != 0)
   {
     ((void (*)(void *, s32, s32)) osRecvMesg)(&gPiDmaQueue, 0, 1);
-    b = D_800C5B80;
+    b = gPlayerVtxInfo;
     for (i = 0; i < b->nverts; i++)
     {
       out[(i * 8) + 0] = src[(i * 3) + 0];
@@ -952,7 +952,7 @@ s32 backdrop_draw(GfxW **gp, u8 *cam, u8 force) {
     negz = 0;
     g = *gp;
 
-    if ((*(s32 *)(cam + 0xF4) == 4 && D_800E0534 < 3) || ((u16)((s32 (*)(void))screen_wipe_get_state)() && !force)) {
+    if ((*(s32 *)(cam + 0xF4) == 4 && gDeathCause < 3) || ((u16)((s32 (*)(void))screen_wipe_get_state)() && !force)) {
         {
         register s32 rv asm("$2"); register GfxW *p1 asm("$4"); register u32 c1 asm("$6"); register u32 w asm("$5"); register GfxW *p2 asm("$7"); register u32 h asm("$3");
         p1 = g++; c1 = 0x10001; asm(""::"r"(c1)); w = gScreenWidth; p2 = g; asm(""::"r"(p2)); h = 0xF7000000; p1->w0 = h; h = gScreenHeight; g++; rv = 1; asm(""::"r"(rv),"r"(g)); p1->w1 = c1;
@@ -5963,20 +5963,20 @@ void enemy_ai_11(u8 **o, u8 *d) {
     ((void (*)(void *))char_move)(e);
     idx = -1;
     if (E11(0xAA, u16) == 4 && (E11(0xB2, u16) & 1)) {
-        D_800E96E0 = 0;
+        gHudMessageId = 0;
     } else {
         switch (D_800A6E22) {
         case 1:
-            D_800E96E0 = 0x2455;
+            gHudMessageId = 0x2455;
             break;
         case 2:
-            D_800E96E0 = 0x2457;
+            gHudMessageId = 0x2457;
             break;
         case 3:
-            D_800E96E0 = 0x2459;
+            gHudMessageId = 0x2459;
             break;
         case 4:
-            D_800E96E0 = 0x245B;
+            gHudMessageId = 0x245B;
             break;
         }
     }

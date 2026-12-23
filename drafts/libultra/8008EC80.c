@@ -16,10 +16,10 @@ u32 osAiGetLength();                                /* extern */
 s32 osAiGetStatus();                                /* extern */
 s32 osVirtualToPhysical(s32);                       /* extern */
 void __amHandleFrameMsg();                               /* static */
-extern M2C_UNK D_800A2FE0;
+extern M2C_UNK aspMainTextStart;
 extern void *D_800AF2D0;
 extern void *gMusSched;
-extern M2C_UNK D_800BE2E0;
+extern M2C_UNK aspMainDataStart;
 extern M2C_UNK D_800CB210;
 extern s32 D_800CB3C0;
 extern s32 D_800CB3C4;
@@ -76,8 +76,8 @@ void __amHandleFrameMsg(void) {
     u32 temp_s2;
     void *temp_s0_2;
 
-    sp18 = &D_800A2FE0;
-    sp1C = &D_800BE2E0;
+    sp18 = &aspMainTextStart;
+    sp1C = &aspMainDataStart;
     sp10 = D_800CB3C8;
     var_s1 = 0;
     M2C_FIELD(gMusSched, M2C_UNK (**)(void *), 0)(gMusSched);

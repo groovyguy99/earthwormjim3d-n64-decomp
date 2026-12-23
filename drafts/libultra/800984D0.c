@@ -36,7 +36,7 @@ extern s16 D_800CDE18;
 extern s8 D_800CDE1A;
 extern s32 D_800CDE1C;
 extern u32 D_800D27A8;
-extern s32 D_800D8F7C;
+extern s32 __osViIntrCount;
 extern s32 D_800E0180;
 extern u32 D_800E0184;
 
@@ -115,7 +115,7 @@ loop_3:
             }
             D_800CCC10 = M2C_FIELD(temp_v0_4, u16 *, 2);
         }
-        D_800D8F7C += 1;
+        __osViIntrCount += 1;
         if (0 != 0) {
             temp_v1 = osGetCount();
             D_800E0180 = 0;

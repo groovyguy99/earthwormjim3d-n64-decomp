@@ -34,7 +34,7 @@ typedef struct {
     u8 pad2[8];
     u8 x50[0x10];
 } CalT;
-extern CalT D_800BD2C0[];
+extern CalT gCharAnimTable[];
 extern M2C_UNK D_800BD2C4;
 extern M2C_UNK D_800BD2C8;
 extern M2C_UNK D_800BD2CC;
@@ -62,7 +62,7 @@ void char_anim_load(s32 id) {
     u8 rgb[4];
     s32 hdr[2];
 
-    if (D_800BD2C0[id].e != NULL) {
+    if (gCharAnimTable[id].e != NULL) {
         return;
     }
     heap_select(1);
@@ -70,11 +70,11 @@ void char_anim_load(s32 id) {
     heap_select(0);
     objscript_load(base, 2);
     i = 0;
-    D_800BD2C0[id].e = (CalE *)((s32 (*)(s32))heap_reserve_aligned)(D_800BD2C0[id].n << 4);
-    a = (u8 *)(D_800BD2C0[id].c0 + base);
-    b = (u8 *)(D_800BD2C0[id].cc + base);
-    for (; i < D_800BD2C0[id].n; i++) {
-        e = &D_800BD2C0[id].e[i];
+    gCharAnimTable[id].e = (CalE *)((s32 (*)(s32))heap_reserve_aligned)(gCharAnimTable[id].n << 4);
+    a = (u8 *)(gCharAnimTable[id].c0 + base);
+    b = (u8 *)(gCharAnimTable[id].cc + base);
+    for (; i < gCharAnimTable[id].n; i++) {
+        e = &gCharAnimTable[id].e[i];
         color_table_get(b[i], rgb);
         e->r = rgb[0];
         e->g = rgb[1];
@@ -86,9 +86,9 @@ void char_anim_load(s32 id) {
     if (id == 26) {
         level_load_objects(0, 0, D_800BDC84 + base, hdr, D_800BDCC0, 0, 0, 11);
     } else {
-        level_load_objects(0, 0, D_800BD2C0[id].c4 + base, hdr, D_800BD2C0[id].x40, 0, 0, 8);
+        level_load_objects(0, 0, gCharAnimTable[id].c4 + base, hdr, gCharAnimTable[id].x40, 0, 0, 8);
     }
-    level_table_load(D_800BD2C0[id].c4 + base, hdr, D_800BD2C0[id].x50);
+    level_table_load(gCharAnimTable[id].c4 + base, hdr, gCharAnimTable[id].x50);
     heap_select(1);
     heap_clear();
     heap_select(0);
@@ -96,7 +96,7 @@ void char_anim_load(s32 id) {
 
 typedef struct { u8 on; u8 p1[0xB]; s32 rom; u8 cnt; u8 p11[3]; void *data; } CadE;
 typedef struct { u8 p0[8]; s32 c8; s32 pC; u16 n; u8 p12[0x36]; CadE *e; u8 p4C[0x14]; } CadT;
-extern CadT CT[] __asm__("D_800BD2C0");
+extern CadT CT[] __asm__("gCharAnimTable");
 void char_anim_dma_load(s32 id) {
     register s32 a asm("s2");
     u32 n;
@@ -139,7 +139,7 @@ void char_anim_dma_load(s32 id) {
 typedef struct { u8 on; u8 p1; s16 ox; s16 oy; s16 oz; f32 sc; u8 pC[8]; u8 *data; } CabE;
 typedef struct { s16 v[6]; s32 w; } CabV;
 typedef struct { u8 p0[0x10]; u16 n; u8 p12[0x32]; CabV *out; CabE *e; u8 p4C[0x14]; } CabT;
-extern CabT cab_t[] __asm__("D_800BD2C0");
+extern CabT cab_t[] __asm__("gCharAnimTable");
 void char_anim_blend(s32 id, s32 anim, u32 frame, f32 t) {
     u8 *d;
     u8 *s;
@@ -186,7 +186,7 @@ void char_anim_blend(s32 id, s32 anim, u32 frame, f32 t) {
 typedef struct { u8 on; u8 p1; s16 ox; s16 oy; s16 oz; u8 p8[0xC]; u8 *data; } CaeE;
 typedef struct { s16 v[6]; s32 w; } CaeV;
 typedef struct { u8 p0[0x10]; u16 n; u8 p12[0x32]; CaeV *base; CaeE *e; u8 p4C[0x14]; } CaeT;
-extern CaeT cae_t[] __asm__("D_800BD2C0");
+extern CaeT cae_t[] __asm__("gCharAnimTable");
 void char_anim_eval(s32 id, s32 anim, u32 frame, f32 t, f32 scale, CaeV *out) {
     u8 *d;
     u8 *s;

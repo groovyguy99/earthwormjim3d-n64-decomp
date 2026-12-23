@@ -18,6 +18,6 @@ s32 D_800A6E50[] = {
     0, 0, 0, 0, 0,
 };
 
-s32 D_800A6EE4 = 0;
+s32 gFloorCacheNext = 0;
 
-s32 D_800A6EE8[] = { 0, 0 };
+s32 gPlayerPushTimer[] = { 0, 0 };

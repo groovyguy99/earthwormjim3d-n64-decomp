@@ -23,18 +23,18 @@ M2C_UNK memset(void *, M2C_UNK, M2C_UNK);    /* extern */
 f64 tan(f64);                             /* extern */
 f64 sqrt(f64, u8 *, s32, M2C_UNK *, M2C_UNK *); /* extern */
 extern u8 D_800A6B34;
-extern u8 D_800A6B35;
+extern u8 gCameraTargetFov;
 extern u16 D_800A6B36;
-extern f32 D_800A6B38;
+extern f32 gCameraOrbitYaw;
 extern f32 D_800A6B3C;
-extern f32 D_800A6B40;
-extern f32 D_800A6B44;
+extern f32 gCameraOrbitPitch;
+extern f32 gCameraOrbitDist;
 extern M2C_UNK D_800A6B48;
 extern u16 D_800A6B4C;
 extern u16 D_800A6B4E;
 extern u16 D_800A6B50;
-extern u16 D_800A6B52;
-extern f32 D_800A6B54;
+extern u16 gCameraEaseTimer;
+extern f32 gCameraEaseRate;
 extern u16 D_800A6B58;
 extern M2C_UNK D_800A8A10;
 extern M2C_UNK D_800A8A14;
@@ -42,7 +42,7 @@ extern u8 *D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
 extern M2C_UNK D_800C01C0;
-extern u8 D_800C5B30;
+extern u8 gCameraPrevBounce;
 extern f32 D_800C5B34;
 extern f32 D_800C5B38;
 extern f32 D_800C5B3C;
@@ -56,7 +56,7 @@ extern f32 D_800C5B58;
 extern f32 D_800C5B5C;
 extern M2C_UNK D_800C5B60;
 extern s8 D_800C5B6C;
-extern f32 D_800C5B70;
+extern f32 gCameraBounceTimer;
 extern f32 D_800D2790;
 extern M2C_UNK D_800D3720;
 extern s32 D_800D40E8;
@@ -66,11 +66,11 @@ extern u8 D_800E03E2;
 extern M2C_UNK D_800E9BD0;
 extern s32 D_800E9C9C;
 extern u8 gRealCam;
-extern s16 D_800E9D4C;
+extern s16 gCameraBlendFrames;
 extern s8 D_800E9D4E;
-extern s32 D_800E9D9C;
-extern u16 D_800E9DA4;
-extern u16 D_800E9DA6;
+extern s32 gCollisionObjs;
+extern u16 gCollisionCellSize;
+extern u16 gCollisionCellScale;
 extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
@@ -133,8 +133,8 @@ void camera_init(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x21C) = 0;
     D_800C5B6C = 0;
     D_800E9D4E = 0;
-    D_800E9D4C = 0;
-    D_800C5B70 = 30.0f;
+    gCameraBlendFrames = 0;
+    gCameraBounceTimer = 30.0f;
 }
 
 void camera_collide_point(void *arg0, void *arg1) {
@@ -187,27 +187,27 @@ void camera_update_orbit(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     void *var_a2_2;
 
     if (M2C_FIELD(arg1, s32 *, 0x10) & 2) {
-        D_800A6B38 -= 0.004f;
+        gCameraOrbitYaw -= 0.004f;
     }
     if (M2C_FIELD(arg1, s32 *, 0x10) & 1) {
-        D_800A6B38 += 0.004f;
+        gCameraOrbitYaw += 0.004f;
     }
     if (M2C_FIELD(arg1, s32 *, 0x10) & 8) {
-        D_800A6B40 += 0.004f;
+        gCameraOrbitPitch += 0.004f;
     }
     if (M2C_FIELD(arg1, s32 *, 0x10) & 4) {
-        D_800A6B40 -= 0.004f;
+        gCameraOrbitPitch -= 0.004f;
     }
-    if ((M2C_FIELD(arg1, s32 *, 0x10) & 0x800) && (D_800A6B44 > 2.0f)) {
-        D_800A6B44 -= 1.0f;
+    if ((M2C_FIELD(arg1, s32 *, 0x10) & 0x800) && (gCameraOrbitDist > 2.0f)) {
+        gCameraOrbitDist -= 1.0f;
     }
     if (M2C_FIELD(arg1, s32 *, 0x10) & 0x400) {
-        D_800A6B44 += 1.0f;
+        gCameraOrbitDist += 1.0f;
     }
-    temp_ft1 = D_800A6B38 * 0.91f;
+    temp_ft1 = gCameraOrbitYaw * 0.91f;
     temp_cond = fabs((f64) temp_ft1) > 0.0010000000474974513;
-    D_800A6B38 = temp_ft1;
-    D_800A6B40 *= 0.91f;
+    gCameraOrbitYaw = temp_ft1;
+    gCameraOrbitPitch *= 0.91f;
     var_a3 = &sp18;
     if (temp_cond) {
         var_a2 = arg0 + 0x188;
@@ -221,14 +221,14 @@ void camera_update_orbit(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
             var_a2 += 0x10;
             var_a3 += 0x10;
         } while (var_a2 != (arg0 + 0x1C8));
-        temp_fs0 = (f64) sin_table(D_800A6B38, temp_a0, temp_a1, var_a2, var_a3);
-        mtxf_rotate_y(&sp18, (f64) cos_table(D_800A6B38));
+        temp_fs0 = (f64) sin_table(gCameraOrbitYaw, temp_a0, temp_a1, var_a2, var_a3);
+        mtxf_rotate_y(&sp18, (f64) cos_table(gCameraOrbitYaw));
         temp_a0_2 = arg0 + 0x148;
         mtxf_mul(temp_a0_2, &sp18, temp_a0_2);
     }
-    if (fabs((f64) D_800A6B40) > 0.0010000000474974513) {
-        temp_fs0_2 = sin_table(D_800A6B40);
-        temp_fv0 = cos_table(D_800A6B40);
+    if (fabs((f64) gCameraOrbitPitch) > 0.0010000000474974513) {
+        temp_fs0_2 = sin_table(gCameraOrbitPitch);
+        temp_fv0 = cos_table(gCameraOrbitPitch);
         var_a3_2 = &sp18;
         var_a2_2 = arg0 + 0x188;
         do {
@@ -246,9 +246,9 @@ void camera_update_orbit(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
         sp30 = -temp_fs0_2;
         mtxf_mul(temp_a0_3, temp_a0_3, &sp18, var_a3_2);
     }
-    M2C_FIELD(arg0, f32 *, 0x138) = (f32) (-arg2 + (M2C_FIELD(arg0, f32 *, 0x150) * D_800A6B44));
-    M2C_FIELD(arg0, f32 *, 0x13C) = (f32) ((-arg3 + (M2C_FIELD(arg0, f32 *, 0x160) * D_800A6B44)) - D_800A6B3C);
-    M2C_FIELD(arg0, f32 *, 0x140) = (f32) (-arg4 + (M2C_FIELD(arg0, f32 *, 0x170) * D_800A6B44));
+    M2C_FIELD(arg0, f32 *, 0x138) = (f32) (-arg2 + (M2C_FIELD(arg0, f32 *, 0x150) * gCameraOrbitDist));
+    M2C_FIELD(arg0, f32 *, 0x13C) = (f32) ((-arg3 + (M2C_FIELD(arg0, f32 *, 0x160) * gCameraOrbitDist)) - D_800A6B3C);
+    M2C_FIELD(arg0, f32 *, 0x140) = (f32) (-arg4 + (M2C_FIELD(arg0, f32 *, 0x170) * gCameraOrbitDist));
     if (M2C_FIELD(arg0, f32 *, 0x138) != 0.0f) {
         temp_v1 = M2C_BITWISE(u16, M2C_FIELD(arg0, f32 *, 0x138));
         M2C_FIELD(arg0, f32 *, 0x138) = (s16) (((temp_v1 & 0xFF80) + 0x180) | (temp_v1 & 0x7F));
@@ -307,7 +307,7 @@ void camera_paths_load(s32 arg0) {
                 temp_a2 = var_a1 + *(&D_800A8A14 + temp_a3);
                 temp_a0 = *temp_a2;
                 if (temp_a0 < (s32) M2C_FIELD(D_800AF154, u16 *, 8)) {
-                    *((temp_a0 * 0xD0) + D_800E9D9C) = temp_a2;
+                    *((temp_a0 * 0xD0) + gCollisionObjs) = temp_a2;
                 }
                 var_a1 += 0x10;
                 var_v0 = arg0 * 3;
@@ -315,7 +315,7 @@ void camera_paths_load(s32 arg0) {
         }
     }
     temp_a0_2 = arg0 * 0x68;
-    var_t3 = (u32) ((D_800E9DA6 * D_800E9DA4) & 0xFFFF) >> 3;
+    var_t3 = (u32) ((gCollisionCellScale * gCollisionCellSize) & 0xFFFF) >> 3;
     if (*(&D_800A8A10 + temp_a0_2) != 0) {
         var_t0 = 0;
         if (D_800E9DAA != 0) {
@@ -1449,7 +1449,7 @@ void camera_update(void *arg0, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
             var_v1_2 = var_s3 == 7;
             if (!(D_800D40E8 & 0x10)) {
                 if (((var_s3 == 7) | (var_s3 == 9)) == 0) {
-                    D_800A6B52 = 0xA;
+                    gCameraEaseTimer = 0xA;
                     M2C_FIELD(&D_800A6B48, u16 *, 0) = (u16) ((M2C_FIELD(&D_800A6B48, u16 *, 0) + 1) & 3);
                     M2C_FIELD(arg0, f32 *, 0x1E4) = 0.2f;
                     var_v1 = var_s3 ^ 7;
@@ -1460,7 +1460,7 @@ void camera_update(void *arg0, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
                     var_fv1 = __builtin_fsqrt(temp_fa0);
                     if ((f32) var_fv1 >= 22.5f) {
                         D_800A6B4C = 0;
-                        D_800A6B52 = 0xA;
+                        gCameraEaseTimer = 0xA;
                         M2C_FIELD(&D_800A6B48, u16 *, 0) = (u16) ((M2C_FIELD(&D_800A6B48, u16 *, 0) + 1) & 3);
                     }
                     var_fv1_2 = ((f32) M2C_FIELD(arg0, s32 *, 0x1DC) * 20.0f) + 40.0f;
@@ -1533,7 +1533,7 @@ block_71:
                     }
                     D_800A6B4E = 0x14;
                     M2C_FIELD(arg0, f32 *, 0x1EC) = var_fv0_2;
-                    D_800A6B52 = 0xA;
+                    gCameraEaseTimer = 0xA;
                 }
             }
             var_v0_2 = 0 & 0xFF;
@@ -1558,7 +1558,7 @@ block_71:
                             var_s4 = 1;
                             var_s0 = 1;
                             var_ft1 = (-temp_ft1 * 0.707106f) + (M2C_FIELD(arg0, f32 *, 0x204) * 0.707106f);
-                            D_800A6B52 = 8;
+                            gCameraEaseTimer = 8;
                             M2C_FIELD(arg0, f32 *, 0x1FC) = (f32) ((temp_ft1 * 0.707106f) + (M2C_FIELD(arg0, f32 *, 0x204) * 0.707106f));
                             goto block_86;
                         }
@@ -1567,7 +1567,7 @@ block_71:
                             var_s4 = 1;
                             var_s0 = 1;
                             var_ft1 = temp_ft1_2 + (M2C_FIELD(arg0, f32 *, 0x204) * 0.707106f);
-                            D_800A6B52 = 8;
+                            gCameraEaseTimer = 8;
                             M2C_FIELD(arg0, f32 *, 0x1FC) = (f32) (temp_ft1_2 - (M2C_FIELD(arg0, f32 *, 0x204) * 0.707106f));
 block_86:
                             M2C_FIELD(arg0, f32 *, 0x204) = var_ft1;
@@ -1615,7 +1615,7 @@ block_102:
             }
             if (M2C_FIELD(arg0, u16 *, 0x284) == 0x1E) {
                 var_s2 = 1;
-                D_800C5B70 = 30.0f;
+                gCameraBounceTimer = 30.0f;
             }
             temp_v0_7 = M2C_FIELD(arg0, u16 *, 0x284);
             if (temp_v0_7 != 0) {
@@ -1836,25 +1836,25 @@ block_179:
                     var_ft2 = sqrt(temp_fa0_12);
                 }
                 temp_ft0_5 = temp_fs2_2 * 0.1f;
-                temp_ft1_4 = M2C_FIELD((sp + (D_800A6B52 * 4)), f32 *, 0xA0);
+                temp_ft1_4 = M2C_FIELD((sp + (gCameraEaseTimer * 4)), f32 *, 0xA0);
                 temp_cond = fabs((f64) temp_ft0_5) > 0.0010000000474974513;
-                D_800A6B54 = temp_ft1_4;
+                gCameraEaseRate = temp_ft1_4;
                 temp_fs1 = (f32) var_ft2;
                 if (temp_cond) {
                     temp_fv0_14 = temp_fs1 / temp_ft0_5;
                     if (temp_fv0_14 < 5.0f) {
                         temp_fv0_15 = temp_fv0_14 / 5.0f;
                         if (temp_fv0_15 < temp_ft1_4) {
-                            D_800A6B54 = temp_fv0_15;
+                            gCameraEaseRate = temp_fv0_15;
                         }
                     }
                 }
                 var_fv1_10 = 1.0f;
-                if ((D_800A6B54 > 1.0f) || (var_fv1_10 = 0.0f, (D_800A6B54 < 0.0f))) {
-                    D_800A6B54 = var_fv1_10;
+                if ((gCameraEaseRate > 1.0f) || (var_fv1_10 = 0.0f, (gCameraEaseRate < 0.0f))) {
+                    gCameraEaseRate = var_fv1_10;
                 }
-                if (D_800A6B52 != 0) {
-                    D_800A6B52 -= 1;
+                if (gCameraEaseTimer != 0) {
+                    gCameraEaseTimer -= 1;
                 }
                 temp_fs0_5 = temp_fs2_2 * 0.1f;
                 if (temp_fs0_5 < temp_fs1) {
@@ -1863,7 +1863,7 @@ block_179:
                     sp64 *= temp_fs0_5;
                     sp68 *= temp_fs0_5;
                 }
-                temp_fv1_14 = D_800A6B54 * D_800AF164;
+                temp_fv1_14 = gCameraEaseRate * D_800AF164;
                 temp_ft0_6 = sp64 * temp_fv1_14;
                 sp60 *= temp_fv1_14;
                 sp64 = temp_ft0_6;
@@ -2366,24 +2366,24 @@ block_387:
     sp44 = M2C_FIELD(arg0, f32 *, 0x1F4);
     sp48 = temp_a0_3;
     sp44 -= M2C_FIELD(arg0, f32 *, 0x220);
-    if (D_800C5B70 < 30.0f) {
-        D_800C5B70 += D_800AF164;
+    if (gCameraBounceTimer < 30.0f) {
+        gCameraBounceTimer += D_800AF164;
     } else {
-        D_800C5B70 = 30.0f;
+        gCameraBounceTimer = 30.0f;
     }
     if ((M2C_FIELD(D_800AF148, u8 *, 0x328) != 0) && (M2C_FIELD(D_800AF148, f32 *, 0x2D8) > 0.5f) && (M2C_FIELD(D_800AF148, u8 *, 0x294) == 0) && (M2C_FIELD(D_800AF148, u16 *, 0xC8) != 0x14)) {
-        D_800C5B70 = 0.0f;
+        gCameraBounceTimer = 0.0f;
     }
-    if ((M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x14) && (D_800C5B70 < 8.0f)) {
-        D_800C5B70 = 0.0f;
+    if ((M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x14) && (gCameraBounceTimer < 8.0f)) {
+        gCameraBounceTimer = 0.0f;
     }
-    if ((D_800C5B30 == 1) && (M2C_FIELD(D_800AF148, u8 *, 0x328) == 0) && (D_800C5B70 < 8.0f)) {
-        D_800C5B70 = 8.0f;
+    if ((gCameraPrevBounce == 1) && (M2C_FIELD(D_800AF148, u8 *, 0x328) == 0) && (gCameraBounceTimer < 8.0f)) {
+        gCameraBounceTimer = 8.0f;
     }
-    if (D_800C5B70 > 30.0f) {
+    if (gCameraBounceTimer > 30.0f) {
         var_fs1_4 = 1.0f;
-    } else if (!(D_800C5B70 < 8.0f)) {
-        var_fs1_4 = (D_800C5B70 - 8.0f) / 22.0f;
+    } else if (!(gCameraBounceTimer < 8.0f)) {
+        var_fs1_4 = (gCameraBounceTimer - 8.0f) / 22.0f;
     } else {
         var_fs1_4 = 0.0f;
     }
@@ -2413,11 +2413,11 @@ block_387:
     sp40 -= M2C_FIELD(arg0, f32 *, 0x218);
     sp48 -= M2C_FIELD(arg0, f32 *, 0x21C);
     vec3_normalize(&sp40);
-    if ((D_800C5B30 == 0) && (M2C_FIELD(D_800AF148, u8 *, 0x328) == 1)) {
+    if ((gCameraPrevBounce == 0) && (M2C_FIELD(D_800AF148, u8 *, 0x328) == 1)) {
         D_800C5B34 = sp44;
         D_800C5B38 = (-arg3 - M2C_FIELD(arg0, f32 *, 0x1F4)) - 7.0f;
     }
-    D_800C5B30 = M2C_FIELD(D_800AF148, u8 *, 0x328);
+    gCameraPrevBounce = M2C_FIELD(D_800AF148, u8 *, 0x328);
     if (var_fs5_2 == 0.0f) {
         temp_fv0_28 = M2C_FIELD(arg0, f32 *, 0x160);
         var_fv1_17 = (D_800C5B34 + temp_fv0_28) * 0.1f;
@@ -2524,11 +2524,11 @@ void camera_update_mtx(void *arg0) {
     u32 temp_v1;
 
     temp_v1 = D_800A6B34 & 0xFF;
-    if ((temp_v1 != D_800A6B35) && (gRealCam != 0)) {
-        if (temp_v1 < (u8) D_800A6B35) {
+    if ((temp_v1 != gCameraTargetFov) && (gRealCam != 0)) {
+        if (temp_v1 < (u8) gCameraTargetFov) {
             D_800A6B34 += 1;
         }
-        if ((u8) D_800A6B35 < (u8) D_800A6B34) {
+        if ((u8) gCameraTargetFov < (u8) D_800A6B34) {
             D_800A6B34 -= 1;
         }
         mtx_set_elem(arg0, 0, -mtx_get_elem(arg0, 0));

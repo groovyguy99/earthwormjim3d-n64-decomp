@@ -182,7 +182,7 @@ extern M2C_UNK D_800BCD40;
 extern M2C_UNK D_800BCD54;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK D_800BCDF0;
-extern M2C_UNK D_800BCDF1;
+extern M2C_UNK gPlayerAnimFrameCounts;
 extern M2C_UNK D_800BCDF3;
 extern M2C_UNK D_800BCDF5;
 extern M2C_UNK D_800BCDF7;
@@ -196,10 +196,10 @@ extern M2C_UNK D_800BD314;
 extern M2C_UNK D_800C10E8;
 extern M2C_UNK D_800C10F4;
 extern M2C_UNK D_800C1100;
-extern void *D_800C5B80;
-extern M2C_UNK *D_800C5B84;
-extern M2C_UNK *D_800C5B88;
-extern M2C_UNK D_800C5B8C;
+extern void *gPlayerVtxInfo;
+extern M2C_UNK *gPlayerVtxCur;
+extern M2C_UNK *gPlayerVtxAligned;
+extern M2C_UNK gPlayerVtxBuffer;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D6208;
 extern u8 gMenuActive;
@@ -211,9 +211,9 @@ extern u8 D_800E03E2;
 extern s32 D_800E03E4;
 extern s16 D_800E03E8;
 extern void *D_800E0420;
-extern s32 D_800E0534;
+extern s32 gDeathCause;
 extern M2C_UNK D_800E0540;
-extern s16 D_800E96E0;
+extern s16 gHudMessageId;
 extern M2C_UNK D_800E9BD0;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
@@ -295,11 +295,11 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
     var_s7 = arg1;
     var_t0 = &sp38;
     var_t1 = &sp5B0;
-    temp_v1 = (s32) &D_800C5B8C & 0xF;
-    D_800C5B88 = &D_800C5B8C;
+    temp_v1 = (s32) &gPlayerVtxBuffer & 0xF;
+    gPlayerVtxAligned = &gPlayerVtxBuffer;
     spB2F = arg2;
     if (temp_v1 != 0) {
-        D_800C5B88 = (&D_800C5B8C + 0x10) - temp_v1;
+        gPlayerVtxAligned = (&gPlayerVtxBuffer + 0x10) - temp_v1;
     }
     temp_v1_2 = (s32) var_t0 & 0xF;
     if (temp_v1_2 != 0) {
@@ -310,14 +310,14 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
         var_t1 = &sp5C0 - temp_v1_3;
     }
     temp_s6 = var_a3 * 0x18;
-    if (var_s7 < (u8) *(&D_800BCDF1 + temp_s6)) {
+    if (var_s7 < (u8) *(&gPlayerAnimFrameCounts + temp_s6)) {
         if (M2C_FIELD(D_800AF148, s32 *, 0x2F4) & 0x38000000) {
             if ((u32) (M2C_FIELD(D_800AF148, s32 *, 0x2F0) - 1) < 2U) {
                 temp_fp = M2C_FIELD(D_800AF148, u16 *, 0x31E) * 0x18;
                 temp_a1 = (*(&D_800BCDF0 + temp_fp) * 0x1C) + &D_800BCD40;
                 var_a2 = 0;
-                D_800C5B80 = temp_a1;
-                D_800C5B84 = D_800C5B88;
+                gPlayerVtxInfo = temp_a1;
+                gPlayerVtxCur = gPlayerVtxAligned;
                 var_s1 = ((*(&gPlayerStateFrameOffsets + temp_fp) + (M2C_FIELD(temp_a1, u16 *, 0xC) * M2C_FIELD(D_800AF148, u16 *, 0x31C))) * 3) + &D_650A60;
                 if ((s32) var_s1 & 1) {
                     var_s1 -= 1;
@@ -343,7 +343,7 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 sp22 = M2C_FIELD(temp_s3, u8 *, 0xB);
                 temp_v0 = (*(&D_800BCDF0 + temp_s6) * 0x1C) + &D_800BCD40;
                 temp_a1_4 = M2C_FIELD(temp_v0, u16 *, 0xC);
-                D_800C5B80 = temp_v0;
+                gPlayerVtxInfo = temp_v0;
                 var_s1_2 = ((*(&gPlayerStateFrameOffsets + temp_s6) + (var_s7 * temp_a1_4)) * 3) + &D_650A60;
                 var_a2_2 = 0;
                 if ((s32) var_s1_2 & 1) {
@@ -377,39 +377,39 @@ void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
                 sp31 = (temp_a1_7 - *(&D_800BCDF5 + temp_s6)) - (sp21 - *(&D_800BCDF5 + temp_fp));
                 sp32 = (temp_a3 - *(&D_800BCDF7 + temp_s6)) - (sp22 - *(&D_800BCDF7 + temp_fp));
                 var_a3_2 = 0;
-                if ((s32) M2C_FIELD(D_800C5B80, u16 *, 0x10) > 0) {
+                if ((s32) M2C_FIELD(gPlayerVtxInfo, u16 *, 0x10) > 0) {
                     var_t1_2 = temp_s3;
                     var_t0_2 = 0;
                     do {
-                        temp_v0_3 = var_t0_2 + D_800C5B84;
+                        temp_v0_3 = var_t0_2 + gPlayerVtxCur;
                         M2C_FIELD(temp_v0_3, s8 *, 0) = (s8) M2C_FIELD(var_t1_2, s8 *, 0);
                         M2C_FIELD(temp_v0_3, s8 *, 1) = (s8) M2C_FIELD(var_t1_2, s8 *, 1);
                         M2C_FIELD(temp_v0_3, s8 *, 2) = (s8) M2C_FIELD(var_t1_2, s8 *, 2);
-                        temp_a0 = var_t0_2 + D_800C5B84;
+                        temp_a0 = var_t0_2 + gPlayerVtxCur;
                         *temp_a0 += sp30;
-                        temp_a0_2 = var_t0_2 + D_800C5B84;
+                        temp_a0_2 = var_t0_2 + gPlayerVtxCur;
                         M2C_FIELD(temp_a0_2, u8 *, 1) = (u8) (M2C_FIELD(temp_a0_2, u8 *, 1) + sp31);
-                        temp_a0_3 = var_t0_2 + D_800C5B84;
+                        temp_a0_3 = var_t0_2 + gPlayerVtxCur;
                         M2C_FIELD(temp_a0_3, u8 *, 2) = (u8) (M2C_FIELD(temp_a0_3, u8 *, 2) + sp32);
                         var_a3_2 += 1;
                         var_t1_2 += 3;
                         var_t0_2 += 3;
-                    } while (var_a3_2 < (s32) M2C_FIELD(D_800C5B80, u16 *, 0x10));
+                    } while (var_a3_2 < (s32) M2C_FIELD(gPlayerVtxInfo, u16 *, 0x10));
                 }
-                var_a3_3 = M2C_FIELD(D_800C5B80, u16 *, 0x10);
-                if ((s32) var_a3_3 < (s32) M2C_FIELD(D_800C5B80, u16 *, 0xC)) {
+                var_a3_3 = M2C_FIELD(gPlayerVtxInfo, u16 *, 0x10);
+                if ((s32) var_a3_3 < (s32) M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC)) {
                     temp_v0_4 = var_a3_3 * 3;
                     var_t1_3 = temp_v0_4 + temp_s4;
                     var_t0_3 = temp_v0_4;
                     do {
-                        temp_v0_5 = var_t0_3 + D_800C5B84;
+                        temp_v0_5 = var_t0_3 + gPlayerVtxCur;
                         M2C_FIELD(temp_v0_5, s8 *, 0) = (s8) M2C_FIELD(var_t1_3, s8 *, 0);
                         M2C_FIELD(temp_v0_5, s8 *, 1) = (s8) M2C_FIELD(var_t1_3, s8 *, 1);
                         M2C_FIELD(temp_v0_5, s8 *, 2) = (s8) M2C_FIELD(var_t1_3, s8 *, 2);
                         var_a3_3 += 1;
                         var_t1_3 += 3;
                         var_t0_3 += 3;
-                    } while ((s32) var_a3_3 < (s32) M2C_FIELD(D_800C5B80, u16 *, 0xC));
+                    } while ((s32) var_a3_3 < (s32) M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC));
                 }
             } else {
                 var_a3 = M2C_FIELD(D_800AF148, u16 *, 0x31E);
@@ -421,8 +421,8 @@ block_31:
             temp_a0_4 = var_a3 * 0x18;
             temp_v0_6 = (*(&D_800BCDF0 + temp_a0_4) * 0x1C) + &D_800BCD40;
             temp_a3_2 = M2C_FIELD(temp_v0_6, u16 *, 0xC);
-            temp_s3_2 = D_800C5B88;
-            D_800C5B80 = temp_v0_6;
+            temp_s3_2 = gPlayerVtxAligned;
+            gPlayerVtxInfo = temp_v0_6;
             var_s1_3 = ((*(&gPlayerStateFrameOffsets + temp_a0_4) + (var_s7 * temp_a3_2)) * 3) + &D_650A60;
             var_a2_3 = 0;
             if ((s32) var_s1_3 & 1) {
@@ -442,7 +442,7 @@ block_31:
             osInvalDCache(temp_s3_2, temp_s2_2);
             osPiStartDma(&D_800D6208, 0, 0, var_s1_3, temp_s3_2, temp_s2_2, &D_800E0540);
             temp_s3_3 = temp_s3_2 + var_a2_3;
-            D_800C5B84 = temp_s3_3;
+            gPlayerVtxCur = temp_s3_3;
             if ((temp_s3_3 != NULL) && (spB2F != 0)) {
                 osRecvMesg(&D_800E0540, 0, 1);
             }
@@ -473,12 +473,12 @@ void anim_key_lerp(s32 arg0, s32 arg1) {
 
     if (*((arg1 * 8) + *(&D_800BCE04 + (arg0 * 0x18))) == 0.0f) {
         var_a2 = 0;
-        var_t2 = M2C_FIELD(D_800C5B84, u8 *, 0);
-        var_t4 = M2C_FIELD(D_800C5B84, u8 *, 2);
+        var_t2 = M2C_FIELD(gPlayerVtxCur, u8 *, 0);
+        var_t4 = M2C_FIELD(gPlayerVtxCur, u8 *, 2);
         var_t3 = var_t2;
         var_t5 = var_t4;
-        if (M2C_FIELD(D_800C5B80, u16 *, 0xC) != 0) {
-            var_a3 = D_800C5B84;
+        if (M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC) != 0) {
+            var_a3 = gPlayerVtxCur;
             do {
                 temp_t1 = M2C_FIELD(var_a3, u8 *, 0);
                 temp_v1 = temp_t1 & 0xFF;
@@ -496,12 +496,12 @@ void anim_key_lerp(s32 arg0, s32 arg1) {
                     var_t4 = temp_v1_2;
                 }
                 temp_a0 = var_a2 * 0x10;
-                *(temp_a0 + M2C_FIELD(D_800C5B80, s32 *, 0x18)) = (s16) temp_t1;
-                M2C_FIELD((temp_a0 + M2C_FIELD(D_800C5B80, s32 *, 0x18)), s16 *, 2) = (s16) M2C_FIELD(var_a3, u8 *, 1);
-                M2C_FIELD((temp_a0 + M2C_FIELD(D_800C5B80, s32 *, 0x18)), s16 *, 4) = (s16) M2C_FIELD(var_a3, u8 *, 2);
+                *(temp_a0 + M2C_FIELD(gPlayerVtxInfo, s32 *, 0x18)) = (s16) temp_t1;
+                M2C_FIELD((temp_a0 + M2C_FIELD(gPlayerVtxInfo, s32 *, 0x18)), s16 *, 2) = (s16) M2C_FIELD(var_a3, u8 *, 1);
+                M2C_FIELD((temp_a0 + M2C_FIELD(gPlayerVtxInfo, s32 *, 0x18)), s16 *, 4) = (s16) M2C_FIELD(var_a3, u8 *, 2);
                 var_a2 += 1;
                 var_a3 += 3;
-            } while (var_a2 < (u16) M2C_FIELD(D_800C5B80, u16 *, 0xC));
+            } while (var_a2 < (u16) M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC));
         }
         temp_a0_2 = arg0 * 0x18;
         temp_v0 = var_t2 - var_t3;
@@ -520,16 +520,16 @@ void anim_key_lerp(s32 arg0, s32 arg1) {
         return;
     }
     var_a2_2 = 0;
-    if (M2C_FIELD(D_800C5B80, u16 *, 0xC) != 0) {
-        var_a1 = D_800C5B84;
+    if (M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC) != 0) {
+        var_a1 = gPlayerVtxCur;
         do {
             temp_a0_3 = var_a2_2 * 0x10;
-            *(temp_a0_3 + M2C_FIELD(D_800C5B80, s32 *, 0x18)) = (s16) M2C_FIELD(var_a1, u8 *, 0);
-            M2C_FIELD((temp_a0_3 + M2C_FIELD(D_800C5B80, s32 *, 0x18)), s16 *, 2) = (s16) M2C_FIELD(var_a1, u8 *, 1);
-            M2C_FIELD((temp_a0_3 + M2C_FIELD(D_800C5B80, s32 *, 0x18)), s16 *, 4) = (s16) M2C_FIELD(var_a1, u8 *, 2);
+            *(temp_a0_3 + M2C_FIELD(gPlayerVtxInfo, s32 *, 0x18)) = (s16) M2C_FIELD(var_a1, u8 *, 0);
+            M2C_FIELD((temp_a0_3 + M2C_FIELD(gPlayerVtxInfo, s32 *, 0x18)), s16 *, 2) = (s16) M2C_FIELD(var_a1, u8 *, 1);
+            M2C_FIELD((temp_a0_3 + M2C_FIELD(gPlayerVtxInfo, s32 *, 0x18)), s16 *, 4) = (s16) M2C_FIELD(var_a1, u8 *, 2);
             var_a2_2 += 1;
             var_a1 += 3;
-        } while (var_a2_2 < (u16) M2C_FIELD(D_800C5B80, u16 *, 0xC));
+        } while (var_a2_2 < (u16) M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC));
     }
 }
 
@@ -586,7 +586,7 @@ void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
     temp_a0 = arg0 * 0x18;
     temp_v0 = (*(&D_800BCDF0 + temp_a0) * 0x1C) + &D_800BCD40;
     temp_a2 = M2C_FIELD(temp_v0, u16 *, 0xC);
-    D_800C5B80 = temp_v0;
+    gPlayerVtxInfo = temp_v0;
     var_s2 = ((*(&gPlayerStateFrameOffsets + temp_a0) + (arg1 * temp_a2)) * 3) + &D_650A60;
     var_s1 = 0;
     if ((s32) var_s2 & 1) {
@@ -601,7 +601,7 @@ void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
     if (temp_s0_3 != NULL) {
         osRecvMesg(&D_800E0540, 0, 1);
         var_v1 = 0;
-        if ((s32) M2C_FIELD(D_800C5B80, u16 *, 0xC) > 0) {
+        if ((s32) M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC) > 0) {
             var_a2 = arg2;
             var_a0 = temp_s0_3;
             do {
@@ -611,7 +611,7 @@ void anim_stream_dma_load(s32 arg0, s32 arg1, void *arg2) {
                 M2C_FIELD(var_a2, s16 *, 4) = (s16) M2C_FIELD(var_a0, u8 *, 2);
                 var_a0 += 3;
                 var_a2 += 0x10;
-            } while (var_v1 < (s32) M2C_FIELD(D_800C5B80, u16 *, 0xC));
+            } while (var_v1 < (s32) M2C_FIELD(gPlayerVtxInfo, u16 *, 0xC));
         }
     }
 }
@@ -1417,7 +1417,7 @@ s32 backdrop_draw(M2C_UNK *arg0, void *arg1, s32 arg2) {
     var_s4 = 0;
     var_s3 = 0;
     temp_s0 = *temp_s1;
-    if ((M2C_FIELD(arg1, s32 *, 0xF4) != 4) || (var_a0 = temp_s0, phi_a0 = var_a0, ((D_800E0534 < 3) == 0))) {
+    if ((M2C_FIELD(arg1, s32 *, 0xF4) != 4) || (var_a0 = temp_s0, phi_a0 = var_a0, ((gDeathCause < 3) == 0))) {
         if ((screen_wipe_get_state(var_a0) & 0xFFFF) && !(arg2 & 0xFF)) {
             phi_a0 = temp_s0;
             goto block_5;
@@ -7651,7 +7651,7 @@ void enemy_ai_11(f32 **arg0, f32 **arg1) {
     char_move(temp_s1);
     var_s3 = -1;
     if ((M2C_FIELD(arg0, u16 *, 0xAA) == 4) && (M2C_FIELD(arg0, u16 *, 0xB2) & 1)) {
-        D_800E96E0 = 0;
+        gHudMessageId = 0;
     } else if (D_800A6E22 != 2) {
         if ((s32) D_800A6E22 < 3) {
             var_v0 = 0x2455;
@@ -7674,7 +7674,7 @@ void enemy_ai_11(f32 **arg0, f32 **arg1) {
     } else {
         var_v0 = 0x2457;
 block_12:
-        D_800E96E0 = var_v0;
+        gHudMessageId = var_v0;
     }
     if (D_800A6E22 != 0) {
         hud_show_element(7, 1, 0);

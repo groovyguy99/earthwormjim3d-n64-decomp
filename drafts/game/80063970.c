@@ -88,8 +88,8 @@ void levobj_38_env_map(void *arg0, s16, void *, void *); /* static */
 extern M2C_UNK gTextMarbleRecord;
 extern M2C_UNK gTextIqLevel;
 extern M2C_UNK D_800A63D0;
-extern M2C_UNK D_800A6418;
-extern M2C_UNK D_800A64A8;
+extern M2C_UNK gTextYouNeedToCollect;
+extern M2C_UNK gTextAllMarblesFound;
 extern s8 D_800A6B60;
 extern M2C_UNK D_800A9CC0;
 extern u8 D_800A9D00;
@@ -98,7 +98,7 @@ extern f32 D_800A9D08;
 extern f32 D_800A9D0C;
 extern f32 D_800A9D10;
 extern M2C_UNK gLevObjFuncs;
-extern s32 D_800A9E9C;
+extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
 extern void *D_800AF148;
 extern void *D_800AF154;
@@ -131,13 +131,13 @@ extern s16 D_800C635A;
 extern s16 D_800C635C;
 extern s16 D_800C635E;
 extern u8 D_800C6366;
-extern M2C_UNK D_800C6368;
+extern M2C_UNK gUdderCenter;
 extern f32 D_800C6370;
 extern f32 D_800C6374;
 extern f32 D_800C6378;
 extern f32 D_800C637C;
-extern f32 D_800C6380;
-extern f32 D_800C6384;
+extern f32 gUdderAngle;
+extern f32 gUdderRadius;
 extern f32 D_800C6388;
 extern M2C_UNK D_800C638C;
 extern f32 D_800C6390;
@@ -156,15 +156,15 @@ extern s8 D_800E03FE;
 extern M2C_UNK D_800E7494;
 extern M2C_UNK D_800E8430;
 extern u16 D_800E9410;
-extern s8 D_800E951C;
-extern s32 D_800E9520;
+extern s8 gFrontendActive;
+extern s32 gFrontendState;
 extern s16 D_800E9526;
 extern s32 D_800E95A8;
 extern s32 D_800E95AC;
 extern s32 D_800E95B0;
 extern s8 D_800E95F4;
 extern s16 D_800E96D8;
-extern s16 D_800E96E0;
+extern s16 gHudMessageId;
 extern s8 D_800E96E2;
 extern f32 D_800E9764;
 extern s32 D_800E9774;
@@ -182,7 +182,7 @@ extern f32 gCameraForwardY;
 extern f32 gCameraRightZ;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
-extern s8 *D_800E9C90;
+extern s8 *gCameraParams;
 extern f32 gCameraBlend;
 extern f32 D_800E9CB4;
 extern M2C_UNK D_800E9CB8;
@@ -197,14 +197,14 @@ extern f32 D_800E9CD8;
 extern s32 D_800E9CE0;
 extern s32 D_800E9CE4;
 extern s32 D_800E9CF0;
-extern s32 D_800E9D3C;
+extern s32 gCameraScripted;
 extern f32 D_800E9D40;
 extern f32 D_800E9D44;
 extern f32 D_800E9D48;
-extern s16 D_800E9D4C;
+extern s16 gCameraBlendFrames;
 extern s8 D_800E9D4E;
 extern u16 D_800E9D98;
-extern s32 D_800E9D9C;
+extern s32 gCollisionObjs;
 extern u8 D_800E9FE8;
 
 s32 levobj_is_whipped(void *arg0) {
@@ -1860,7 +1860,7 @@ void levobj_0B_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         }
                     }
                     if (M2C_FIELD(D_800AF154, s32 *, 0x260) == 0x64) {
-                        hud_banner_set(&D_800E8430, *(&D_800A64A8 + (D_800D2794 * 4)), 0x3C, 0x140, 0x96);
+                        hud_banner_set(&D_800E8430, *(&gTextAllMarblesFound + (D_800D2794 * 4)), 0x3C, 0x140, 0x96);
                     }
                     D_800A9D00 += 1;
                     hud_show_element(0, 1, 0);
@@ -3103,7 +3103,7 @@ block_13:
             if (gCameraBlend < 1.0f) {
                 gCameraBlend += 0.05f;
             }
-            D_800E9D3C = 2;
+            gCameraScripted = 2;
             if ((M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4) != 0) && (M2C_FIELD(D_800AF148, s32 *, 0x290) == 0)) {
                 player_set_move_speed(0.0f, D_800AF148);
                 M2C_FIELD(D_800AF148, s32 *, 0x290) = 2;
@@ -3177,7 +3177,7 @@ block_28:
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) == 0) {
                 temp_ft1 = D_800E9C00 / 8.0f;
                 temp_ft0_3 = D_800E9C08 / 8.0f;
-                D_800E9C90 = &D_800C6300;
+                gCameraParams = &D_800C6300;
                 D_800C6300 = 8;
                 D_800C6304 = 0;
                 D_800C6302 = 0;
@@ -3198,7 +3198,7 @@ block_28:
                 M2C_FIELD(&D_800E9CB8, f32 *, 0) = (f32) M2C_FIELD(&D_800E9CC4, f32 *, 0);
                 M2C_FIELD(&D_800E9CB8, s32 *, 4) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 4);
                 M2C_FIELD(&D_800E9CB8, s32 *, 8) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 8);
-                D_800E9D4C = 0x1E;
+                gCameraBlendFrames = 0x1E;
             }
         }
     }
@@ -3211,7 +3211,7 @@ void levobj_36_camera_set(void *arg0, s32 arg1) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
         temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if ((temp_a1 >= 0) && (*(u8 *)((temp_a1 * 8) + M2C_FIELD(D_800AF154, s32 *, 0x178)) == 1)) {
-            D_800E9D3C = 2;
+            gCameraScripted = 2;
             D_800E9D40 = M2C_FIELD(arg0, f32 *, 0xA0);
             D_800E9D44 = M2C_FIELD(arg0, f32 *, 0xA4);
             D_800E9D48 = M2C_FIELD(arg0, f32 *, 0xA8);
@@ -5033,7 +5033,7 @@ block_30:
                 if (M2C_FIELD(&gCameraBlend, f32 *, 0) < 1.0f) {
                     M2C_FIELD(&gCameraBlend, f32 *, 0) += 0.025f;
                 }
-                D_800E9D3C = 2;
+                gCameraScripted = 2;
                 temp_fa0_4 = M2C_FIELD(&gCameraBlend, f32 *, -0xAC) + ((-M2C_FIELD(arg0, f32 *, 0xA0) - M2C_FIELD(&gCameraBlend, f32 *, -0xAC)) * M2C_FIELD(&gCameraBlend, f32 *, 0));
                 M2C_FIELD(&gCameraBlend, f32 *, -0xAC) = temp_fa0_4;
                 temp_ft3 = M2C_FIELD(&gCameraBlend, f32 *, -0xA8) + ((-M2C_FIELD(arg0, f32 *, 0xA4) - M2C_FIELD(&gCameraBlend, f32 *, -0xA8)) * M2C_FIELD(&gCameraBlend, f32 *, 0));
@@ -5076,7 +5076,7 @@ block_30:
                 if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) == 0) {
                     temp_ft0_3 = M2C_FIELD(&gCameraBlend, f32 *, -0xAC) / 8.0f;
                     temp_ft1_2 = M2C_FIELD(&gCameraBlend, f32 *, -0xA4) / 8.0f;
-                    D_800E9C90 = &D_800C6358;
+                    gCameraParams = &D_800C6358;
                     D_800C6358 = 8;
                     D_800C635C = 0;
                     D_800C635A = 0;
@@ -5097,7 +5097,7 @@ block_30:
                     M2C_FIELD(&D_800E9CB8, f32 *, 0) = (f32) M2C_FIELD(&D_800E9CC4, f32 *, 0);
                     M2C_FIELD(&D_800E9CB8, s32 *, 4) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 4);
                     M2C_FIELD(&D_800E9CB8, s32 *, 8) = (s32) M2C_FIELD(&D_800E9CC4, s32 *, 8);
-                    D_800E9D4C = 0x1E;
+                    gCameraBlendFrames = 0x1E;
                 }
             }
         }
@@ -6034,20 +6034,20 @@ block_25:
                 sp30 = M2C_FIELD(arg0, f32 *, 0xA0);
                 sp34 = M2C_FIELD(arg0, f32 *, 0xA4);
                 sp38 = M2C_FIELD(arg0, f32 *, 0xA8);
-                D_800C6380 = 0.0f;
+                gUdderAngle = 0.0f;
                 obj_spawn(0x0745008D, 0x14U, (s16 *) &sp30, 6.0f, NULL, 0);
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xA) = 2U;
                 D_800C6374 = 0.0f;
                 D_800C6378 = 0.0f;
                 D_800C637C = 0.0f;
-                D_800C6384 = 70.0f;
+                gUdderRadius = 70.0f;
                 D_800C6388 = -0.0f;
-                M2C_FIELD(&D_800C6368, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xA0);
-                M2C_FIELD(&D_800C6368, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0xA4);
-                M2C_FIELD(&D_800C6368, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0xA8);
-                M2C_FIELD(&D_800C638C, f32 *, 0) = (f32) M2C_FIELD(&D_800C6368, f32 *, 0);
-                M2C_FIELD(&D_800C638C, f32 *, 4) = (f32) M2C_FIELD(&D_800C6368, f32 *, 4);
-                M2C_FIELD(&D_800C638C, f32 *, 8) = (f32) M2C_FIELD(&D_800C6368, f32 *, 8);
+                M2C_FIELD(&gUdderCenter, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xA0);
+                M2C_FIELD(&gUdderCenter, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0xA4);
+                M2C_FIELD(&gUdderCenter, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0xA8);
+                M2C_FIELD(&D_800C638C, f32 *, 0) = (f32) M2C_FIELD(&gUdderCenter, f32 *, 0);
+                M2C_FIELD(&D_800C638C, f32 *, 4) = (f32) M2C_FIELD(&gUdderCenter, f32 *, 4);
+                M2C_FIELD(&D_800C638C, f32 *, 8) = (f32) M2C_FIELD(&gUdderCenter, f32 *, 8);
                 temp_a0_3 = M2C_FIELD(arg0, void **, 0x1C);
                 if (M2C_FIELD(temp_a0_3, u16 *, 2) != 0) {
                     var_a1_2 = 0x44;
@@ -6074,25 +6074,25 @@ block_90:
                 sp30 = M2C_FIELD(arg3, f32 *, 0x30);
                 sp34 = M2C_FIELD(arg3, f32 *, 0x34);
                 sp38 = M2C_FIELD(arg3, f32 *, 0x38);
-                M2C_FIELD(arg3, f32 *, 0x30) = (f32) (M2C_FIELD(arg3, f32 *, 0x30) - ((sp30 - (M2C_FIELD(&D_800C6368, f32 *, 0) / 8.0f)) * 0.5f));
+                M2C_FIELD(arg3, f32 *, 0x30) = (f32) (M2C_FIELD(arg3, f32 *, 0x30) - ((sp30 - (M2C_FIELD(&gUdderCenter, f32 *, 0) / 8.0f)) * 0.5f));
                 M2C_FIELD(arg3, f32 *, 0x38) = (f32) (M2C_FIELD(arg3, f32 *, 0x38) - ((sp38 - (D_800C6370 / 8.0f)) * 0.5f));
             }
             temp_a0_4 = M2C_FIELD(arg0, f32 *, 0xA8);
             sp30 = M2C_FIELD(arg0, f32 *, 0xA0);
             sp34 = M2C_FIELD(arg0, f32 *, 0xA4);
             sp38 = temp_a0_4;
-            temp_fv1 = D_800C6384 - 0.5f;
-            D_800C6380 += (((f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xC) * 0.015f) + 0.8f) * 0.3490656f;
-            D_800C6384 = temp_fv1;
+            temp_fv1 = gUdderRadius - 0.5f;
+            gUdderAngle += (((f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0xC) * 0.015f) + 0.8f) * 0.3490656f;
+            gUdderRadius = temp_fv1;
             if (temp_fv1 < 0.0f) {
-                D_800C6384 = 0.0f;
+                gUdderRadius = 0.0f;
             } else {
                 D_800C6388 += 0.18f;
             }
-            temp_fs0 = D_800C6384 * sin_table(D_800C6380, temp_a0_4);
+            temp_fs0 = gUdderRadius * sin_table(gUdderAngle, temp_a0_4);
             var_a3_2 = arg0 + 0x70;
             var_a2 = arg3;
-            temp_fv0_2 = D_800C6384 * cos_table(D_800C6380);
+            temp_fv0_2 = gUdderRadius * cos_table(gUdderAngle);
             do {
                 temp_a1 = M2C_FIELD(var_a2, f32 **, 0xC);
                 M2C_FIELD(var_a3_2, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);
@@ -6108,7 +6108,7 @@ block_90:
             M2C_FIELD(arg0, f32 *, 0xA0) = sp30;
             M2C_FIELD(arg0, f32 *, 0xA4) = sp34;
             M2C_FIELD(arg0, f32 *, 0xA8) = sp38;
-            if (D_800C6384 > 0.0f) {
+            if (gUdderRadius > 0.0f) {
                 temp_fv1_2 = -(sp34 - D_800C6390) * 8.0f;
                 temp_ft2 = sp30 - M2C_FIELD(&D_800C638C, f32 *, 0);
                 temp_ft1 = sp38 - D_800C6394;
@@ -6453,12 +6453,12 @@ void levobj_5E_udder_gate(void *arg0, s32 arg1, void *arg3, void *arg4) {
             if ((M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6) == 0) && (temp_s1 != 0)) {
                 if (((temp_s3 - temp_v0_2) & 0xFFFF) == 1) {
                     var_v1 = D_800D2794 * 4;
-                    var_v0_2 = M2C_FIELD((&D_800A6418 + var_v1), s32 *, 0x60);
+                    var_v0_2 = M2C_FIELD((&gTextYouNeedToCollect + var_v1), s32 *, 0x60);
                 } else {
                     var_v1 = D_800D2794 * 4;
-                    var_v0_2 = M2C_FIELD((&D_800A6418 + var_v1), s32 *, 0x18);
+                    var_v0_2 = M2C_FIELD((&gTextYouNeedToCollect + var_v1), s32 *, 0x18);
                 }
-                sprintf(&sp18, &D_800C2CA8, *(var_v1 + &D_800A6418), temp_a3 - temp_t0, var_v0_2);
+                sprintf(&sp18, &D_800C2CA8, *(var_v1 + &gTextYouNeedToCollect), temp_a3 - temp_t0, var_v0_2);
                 temp_a2 = M2C_FIELD(arg0, void **, 0x1C);
                 dialog_show_text(&sp18, 0, temp_a2 + 8, M2C_FIELD(temp_a2, s16 *, 0x10), -1);
             }
@@ -6602,7 +6602,7 @@ void trigact_07_lightning(void *arg0) {
                 if (temp_fv1 != 3) {
 
                 } else {
-                    if (D_800A9E9C < 0xB) {
+                    if (gLightningTimer < 0xB) {
                         if (rand_byte() & 1) {
                             var_s3 = 1;
                             var_s4 = 0xFF;
@@ -6610,22 +6610,22 @@ void trigact_07_lightning(void *arg0) {
                             var_s2 = 0xFF;
                             M2C_FIELD(D_800AF154, s8 *, 0x610) = 1;
                         }
-                        if (D_800A9E9C == 9) {
+                        if (gLightningTimer == 9) {
                             sfx_play(&D_800D3720, 0x111, 0x7F, 0x32, NULL, temp_fv1);
                         }
-                        if (D_800A9E9C < 8) {
+                        if (gLightningTimer < 8) {
                             D_800E9CF0 = 5;
                         }
                     }
-                    var_v0_2 = D_800A9E9C - 1;
-                    if (D_800A9E9C == 0) {
+                    var_v0_2 = gLightningTimer - 1;
+                    if (gLightningTimer == 0) {
                         var_v0_3 = (rand_byte() & 0xFF) + 0x1E;
                         goto block_41;
                     }
                     goto block_43;
                 }
             } else {
-                if (D_800A9E9C < 6) {
+                if (gLightningTimer < 6) {
                     if (rand_byte() & 1) {
                         var_s3 = 1;
                         var_s4 = 0x80;
@@ -6633,11 +6633,11 @@ void trigact_07_lightning(void *arg0) {
                         var_s2 = 0xFF;
                         M2C_FIELD(D_800AF154, s8 *, 0x610) = 1;
                     }
-                    if (D_800A9E9C == 9) {
+                    if (gLightningTimer == 9) {
                         sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
                     }
                 }
-                if (D_800A9E9C == 0) {
+                if (gLightningTimer == 0) {
                     var_v0_3 = (rand_byte() & 0xFF) + 0x14;
                     goto block_41;
                 }
@@ -6648,7 +6648,7 @@ void trigact_07_lightning(void *arg0) {
             if (temp_fv1 != 0) {
 
             } else {
-                if (D_800A9E9C < 0xA) {
+                if (gLightningTimer < 0xA) {
                     if (rand_byte() & 1) {
                         var_s3 = 1;
                         var_s4 = 0xFF;
@@ -6656,19 +6656,19 @@ void trigact_07_lightning(void *arg0) {
                         var_s2 = 0xFF;
                         M2C_FIELD(D_800AF154, s8 *, 0x610) = 1;
                     }
-                    if (D_800A9E9C == 9) {
+                    if (gLightningTimer == 9) {
                         sfx_play(&D_800D3720, 0x242, 0x7F, 0x64, NULL, 3);
                     }
                 }
-                if (D_800A9E9C == 0) {
+                if (gLightningTimer == 0) {
                     var_v0_3 = ((rand_byte() & 0xFF) + 0x1E) * 2;
 block_41:
-                    D_800A9E9C = var_v0_3;
+                    gLightningTimer = var_v0_3;
                 }
 block_42:
-                var_v0_2 = D_800A9E9C - 1;
+                var_v0_2 = gLightningTimer - 1;
 block_43:
-                D_800A9E9C = var_v0_2;
+                gLightningTimer = var_v0_2;
                 goto block_44;
             }
         }
@@ -6818,7 +6818,7 @@ void trigact_0F_hud_message(void *arg0) {
     case 0:
         var_v0 = 0x288A;
 block_13:
-        D_800E96E0 = var_v0;
+        gHudMessageId = var_v0;
         break;
     case 1:
         var_v0 = 0x281F;
@@ -6914,7 +6914,7 @@ void trigact_14_set_barriers(void *arg0) {
         var_v0 = 0 & 0xFFFF;
         do {
             temp_s0 = var_v0 * 0xD0;
-            temp_v0 = M2C_FIELD((temp_s0 + D_800E9D9C), u16 **, 0x1C);
+            temp_v0 = M2C_FIELD((temp_s0 + gCollisionObjs), u16 **, 0x1C);
             if ((temp_v0 != NULL) && (*temp_v0 == 0x41)) {
                 if (M2C_FIELD(arg0, f32 *, 8) == 0.0f) {
                     temp_a1 = M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0xC)), void **, 0x1C), s16 *, 0xE);
@@ -6922,8 +6922,8 @@ void trigact_14_set_barriers(void *arg0) {
                         trigger_fire(D_800AF154 + 0x174, temp_a1, 0, D_800AF154);
                     }
                     M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0xC)), void **, 0x1C), s16 *, 8) = 0;
-                    M2C_FIELD(M2C_FIELD((temp_s0 + D_800E9D9C), void **, 0x1C), s16 *, 0xC) = 3;
-                    var_v1 = temp_s0 + D_800E9D9C;
+                    M2C_FIELD(M2C_FIELD((temp_s0 + gCollisionObjs), void **, 0x1C), s16 *, 0xC) = 3;
+                    var_v1 = temp_s0 + gCollisionObjs;
                     var_v0_2 = M2C_FIELD(var_v1, u16 *, 0xC8) & 0xFFFB;
                 } else {
                     temp_a3 = D_800AF154;
@@ -6936,7 +6936,7 @@ void trigact_14_set_barriers(void *arg0) {
                         trigger_fire(temp_a3 + 0x174, temp_a1_3, 0, temp_a3);
                     }
                     M2C_FIELD(M2C_FIELD((temp_s0 + M2C_FIELD(D_800AF154, s32 *, 0xC)), void **, 0x1C), s16 *, 8) = 0xFF;
-                    var_v1 = temp_s0 + D_800E9D9C;
+                    var_v1 = temp_s0 + gCollisionObjs;
                     var_v0_2 = M2C_FIELD(var_v1, u16 *, 0xC8) | 4;
                 }
                 M2C_FIELD(var_v1, s16 *, 0xC8) = var_v0_2;
@@ -6947,9 +6947,9 @@ void trigact_14_set_barriers(void *arg0) {
     }
 }
 
-void trigact_15_rumble_stop(void) {
-    D_800E951C = 1;
-    D_800E9520 = 0xE;
+void trigact_15_start_ending(void) {
+    gFrontendActive = 1;
+    gFrontendState = 0xE;
     D_800E9526 = 0;
     D_800E96D8 = 0;
     D_800E95F4 = 1;

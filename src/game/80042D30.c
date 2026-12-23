@@ -79,13 +79,13 @@ void text_draw(Gfx **, f32, f32, s32, s32, s8 *, ...);
 extern u16 gDebugCollisionCount;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
-extern u8 D_800A8591;
+extern u8 gBeamStepCounter;
 extern u8 D_800A8592;
-extern s32 D_800A8594;
+extern s32 gShotCounter;
 extern M2C_UNK D_800A85A0;
 extern M2C_UNK D_800A85A1;
 extern M2C_UNK D_800A85A2;
-extern M2C_UNK D_800A85B4;
+extern M2C_UNK gTextJitterTable;
 extern u8 D_800A87A0;
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
@@ -113,7 +113,7 @@ extern u8 gLevelExitKind;
 extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
 extern u8 gNoController;
-extern M2C_UNK D_800E7478;
+extern M2C_UNK gWeaponTypes;
 extern s32 D_800E747C;
 extern s16 D_800E7480;
 extern s16 D_800E7482;
@@ -276,8 +276,8 @@ extern f32 D_800E778C;
 extern f32 D_800E7790;
 extern s16 D_800E7794;
 extern M2C_UNK gHudState;
-extern s8 D_800E951C;
-extern s32 D_800E9520;
+extern s8 gFrontendActive;
+extern s32 gFrontendState;
 extern s16 D_800E9526;
 extern s16 D_800E96EC[][8];
 extern u8 gHudElements[][0x10];
@@ -300,7 +300,7 @@ extern f32 gCameraNegX;
 extern f32 gCameraNegZ;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9D3C;
+extern s32 gCameraScripted;
 extern s32 D_800E9FE0;
 
 typedef struct {
@@ -374,7 +374,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, u8 **tgt, s16 w) {
             if (__builtin_fabs(dx * dx + dz * dz) < 36.0) {
                 enemy_hit_by_beam(tgt, w);
                 dist = i * 8.0f;
-                if (!(D_800A8591++ & 1)) {
+                if (!(gBeamStepCounter++ & 1)) {
                     sp.x = from[0];
                 sp.y = from[1];
                 sp.z = from[2];
@@ -412,7 +412,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, u8 **tgt, s16 w) {
                 break;
             }
             dist = i * 8.0f;
-            if (!(D_800A8591++ & 1)) {
+            if (!(gBeamStepCounter++ & 1)) {
                 sp.x = from[0];
                 sp.y = from[1];
                 sp.z = from[2];
@@ -431,7 +431,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, u8 **tgt, s16 w) {
     }
     { register s32 v asm("$3"); { register f32 a asm("$f6"); register f32 b asm("$f4"); register f32 c asm("$f2"); register f32 t asm("$f0");  register s32 j asm("$2");
     a = pos.x; t = step.x; b = pos.y; a -= t; t = step.y; c = pos.z; b -= t; t = step.z; 
-    v = D_800A8591;  c -= t; j = v + 1; D_800A8591 = j;  pos.z = c;  c = 8.0f; asm(""); j = i - 1; v &= 1; asm("":"=r"(v):"0"(v));  pos.x = a; asm(""); t = (f32)j;  pos.y = b;  dist = t * c; }
+    v = gBeamStepCounter;  c -= t; j = v + 1; gBeamStepCounter = j;  pos.z = c;  c = 8.0f; asm(""); j = i - 1; v &= 1; asm("":"=r"(v):"0"(v));  pos.x = a; asm(""); t = (f32)j;  pos.y = b;  dist = t * c; }
     if (!v) {
         sp.x = from[0];
                 sp.y = from[1];
@@ -472,7 +472,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
     s32 i;
 
     sc = 1.0f;
-    t = (PfType *)((u8 *)&D_800E7478 + (type << 5));
+    t = (PfType *)((u8 *)&gWeaponTypes + (type << 5));
     switch (t->kind) {
         case 0:
             if (owner == -2) {
@@ -537,7 +537,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             }
             break;
         case 1:
-            if (!(D_800A8594 & 3)) {
+            if (!(gShotCounter & 3)) {
                 *(PfV3 *)d = *(PfV3 *)pos;
                 d[0] -= dir[0] * 1.5f;
                 d[1] -= dir[1] * 1.5f;
@@ -547,7 +547,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                 v[1] = rand_signed_float() * 0.3f + 0.7f;
                 obj_spawn(0x04050805, 0x1E, d, 0.5f, v, -1);
             }
-            D_800A8594++;
+            gShotCounter++;
             *(PfV3 *)q = *(PfV3 *)pos;
             q[0] += dir[0] * 2.5f;
             q[1] += dir[1] * 2.5f;
@@ -843,7 +843,7 @@ typedef struct {
     s16 n;
     s16 p1;
 } PtiDef;
-extern PtiDef pti_tbl[] __asm__("D_800E7478");
+extern PtiDef pti_tbl[] __asm__("gWeaponTypes");
 void projectile_table_init(void) {
     PtiDef *p;
     register f32 c10_0f asm("$f2");
@@ -1430,7 +1430,7 @@ s32 player_find_target(u8 *o, u8 *lv) {
     s32 bi = -1;
     s32 i;
     u8 *tgt = NULL;
-    s32 *mode = (s32 *)((u8 *)&D_800E7478 + (*(s32 *)(o + 0x27C) << 5));
+    s32 *mode = (s32 *)((u8 *)&gWeaponTypes + (*(s32 *)(o + 0x27C) << 5));
     f32 d;
     f32 v[3];
     u8 *e;
@@ -1569,9 +1569,9 @@ inline u16 hud_get_boss_icon(void) {
 
 void hud_init(void) {
     memset(&gHudState, 0, 0x1378);
-    D_800E951C = 1;
+    gFrontendActive = 1;
     D_800E9526 = 0;
-    D_800E9520 = 0;
+    gFrontendState = 0;
     heap_toggle_lock(1);
 }
 
@@ -2284,7 +2284,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
             GW(g++, 0xFB000000, -1);
             *gp = g;
         }
-        if (*(s32 *)(pl + 0x2F0) == 0x18 && D_800E9D3C == 0) {
+        if (*(s32 *)(pl + 0x2F0) == 0x18 && gCameraScripted == 0) {
             if (pl[0x490] == 2) {
                 hud_draw_icon(gp, 0x96, 0x71, 0x2899, 0xFF);
             }
@@ -2408,7 +2408,7 @@ extern u8 D_800A85A1_f[] __asm__("D_800A85A1");
 extern u8 D_800A85A2_f[] __asm__("D_800A85A2");
 #define FDS_W(a, b) { Gfx *_g = (Gfx *)g; g = (Gfx *)g + 1; _g->words.w0 = (a); _g->words.w1 = (b); }
 static inline s32 fdJit(s32 n) {
-    return ((s16 *)&D_800A85B4)[n % 22] + 0x50;
+    return ((s16 *)&gTextJitterTable)[n % 22] + 0x50;
 }
 s32 hud_banner_draw(void **gp, void *arg1)
 {
@@ -2439,7 +2439,7 @@ s32 hud_banner_draw(void **gp, void *arg1)
                 i++;
             } else {
                 k = *(s16 *)(o + 2);
-                sc = ((s16 *)&D_800A85B4)[(i * 3 + k) % 22] * 0.03f + 0.80999994f;
+                sc = ((s16 *)&gTextJitterTable)[(i * 3 + k) % 22] * 0.03f + 0.80999994f;
                 y = (line << 5) + fdJit(i * 4 + k);
                 {
                     Gfx *_g = (Gfx *)g;
@@ -2710,7 +2710,7 @@ void hud_draw_text_shadowed(Gfx **gp, f32 x, f32 y, s32 sx, s32 sy, s8 *fmt, ...
     gDPSetEnvColor((*gp)++, 0xFF, 0xFF, 0xFF, 0xFF);
 }
 
-extern s32 td_mode[] __asm__("D_800E9520");
+extern s32 td_mode[] __asm__("gFrontendState");
 static inline u8 td_hex(u8 c) {
     if ((u8)(c - '0') < 10) {
         return c - '0';
@@ -2842,7 +2842,7 @@ void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...) {
                 if (raw[k] != '@') {
                     w = font_char_width(txt[i]);
                     if (wavy) {
-                        f = (f32)((s16 *)&D_800A85B4)[(u32)(i3 + txt[0] + *(u32 *)((u8 *)gCurLevel + 0x25C)) % 22] * 0.018f *
+                        f = (f32)((s16 *)&gTextJitterTable)[(u32)(i3 + txt[0] + *(u32 *)((u8 *)gCurLevel + 0x25C)) % 22] * 0.018f *
                             wave;
                         font_draw_glyph(&g, txt[i], (s32)(x0 - (f32)(22 - w) * 0.5f * scale),
                                         (s32)((f32)cy - f * scale * 2.0f), ({ asm("":"=f"(f):"0"(f)); f * scale + scale; }));

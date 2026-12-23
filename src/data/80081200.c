@@ -48,11 +48,11 @@ s32 gFpsFrameCount = 0;
 
 u8 gReplayTable[] = { 0x0A, 0x00, 0x00, 0x00 };
 
-u32 D_800AF104[] = { 0x00000000, 0x06000000, 0x00000400, 0x0E000000, 0x00000570, 0xFF000000, 0x00000000 };
+u32 gReplayRomTable[] = { 0x00000000, 0x06000000, 0x00000400, 0x0E000000, 0x00000570, 0xFF000000, 0x00000000 };
 
 s32 gReplayIndex = 0;
 
-s32 D_800AF124 = 0;
+s32 gDebugCodeLastButton = 0;
 
 s32 D_800AF128 = 1;
 

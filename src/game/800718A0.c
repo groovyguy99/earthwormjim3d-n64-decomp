@@ -61,7 +61,7 @@ typedef struct {
     s32 x4;
     u8 pad[0x20];
 } SfxVoiceGL;
-extern SfxVoiceGL D_800D3728[];
+extern SfxVoiceGL gSfxSlots[];
 extern M2C_UNK D_800D372C;
 extern M2C_UNK D_800D3738;
 extern s32 D_800D373C;
@@ -99,8 +99,8 @@ s32 sfx_count_active(void) {
     s32 n = 0;
     s32 i;
     for (i = 0; i < 10; i++) {
-        if (D_800D3728[i].x0 != 0) {
-            n += D_800D3728[i].x4 != 0;
+        if (gSfxSlots[i].x0 != 0) {
+            n += gSfxSlots[i].x4 != 0;
         }
     }
     return n;
@@ -431,7 +431,7 @@ s32 sfx_voice_alloc();
 static inline s32 svs_free(void) {
     s32 i;
     for (i = 0; i < 10; i++) {
-        if (D_800D3728[i].x0 == 0 || D_800D3728[i].x4 == 0) {
+        if (gSfxSlots[i].x0 == 0 || gSfxSlots[i].x4 == 0) {
             return i;
         }
     }

@@ -69,8 +69,8 @@ extern M2C_UNK D_800AEC50;
 extern u16 D_800AEC74;
 extern M2C_UNK D_800AED24;
 extern M2C_UNK D_800AED26;
-extern s32 D_800AEEC8;
-extern f32 D_800AEECC;
+extern s32 gObjNextSlot;
+extern f32 gObjFrameTimer;
 extern M2C_UNK D_800AEED0;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
@@ -78,7 +78,7 @@ extern u8 gHiRes;
 extern f32 *D_800AF148;
 extern void *D_800AF154;
 extern f32 D_800AF164;
-extern f32 D_800AF168;
+extern f32 gFrameTimeScale;
 extern s16 D_800B1180;
 extern s16 D_800B1182;
 extern s16 D_800B1188;
@@ -98,7 +98,7 @@ extern M2C_UNK D_800C2DE4;
 extern M2C_UNK D_800D3720;
 extern M2C_UNK D_800D372C;
 extern f32 gObjListBuf;
-extern f32 D_800DFAFC;
+extern f32 gObjMaxCoord;
 extern M2C_UNK D_800E7490;
 extern M2C_UNK D_800E7494;
 extern f32 gProjMatrix;
@@ -118,9 +118,9 @@ extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s32 D_800E9CF0;
 extern M2C_UNK D_800E9CFC;
-extern s32 D_800E9D9C;
-extern u16 D_800E9DA4;
-extern u16 D_800E9DA6;
+extern s32 gCollisionObjs;
+extern u16 gCollisionCellSize;
+extern u16 gCollisionCellScale;
 extern u16 D_800E9DA8;
 extern u16 D_800E9DAA;
 extern s32 D_800E9E4C;
@@ -170,7 +170,7 @@ void obj_list_update(void) {
     void *temp_a0;
     void *temp_s0;
 
-    if ((D_800AF168 / 0.05f) <= 19.0f) {
+    if ((gFrameTimeScale / 0.05f) <= 19.0f) {
         temp_a0 = D_800AF154;
         var_s4 = 0xA;
         if ((u16) M2C_FIELD(M2C_FIELD(temp_a0, void **, 0xC0), u16 *, 0xC80) >= 0x1AU) {
@@ -253,11 +253,11 @@ u32 *obj_spawn(u32 arg0, s16 arg1, f32 *arg2, f32 arg3, f32 *arg4, u16 arg5) {
     temp_a0 = M2C_FIELD(temp_a1, u16 *, 0xC80);
     temp_v1 = temp_a0 & 0xFFFF;
     if (temp_v1 == 0x32) {
-        var_v1 = D_800AEEC8 + 1;
+        var_v1 = gObjNextSlot + 1;
         if (var_v1 >= 0x32) {
             var_v1 = 1;
         }
-        if (var_v1 != D_800AEEC8) {
+        if (var_v1 != gObjNextSlot) {
             do {
                 var_s0 = var_v1;
                 var_v1 = var_s0 + 1;
@@ -265,14 +265,14 @@ u32 *obj_spawn(u32 arg0, s16 arg1, f32 *arg2, f32 arg3, f32 *arg4, u16 arg5) {
                     var_v1 = 1;
                 }
                 if (((u32) (*(temp_a1 + ((var_s0 * 0xA8) + 0xC84)) & 0x40000) >> 0x12) == 1) {
-                    var_v1 = D_800AEEC8;
+                    var_v1 = gObjNextSlot;
                 }
-            } while (var_v1 != D_800AEEC8);
+            } while (var_v1 != gObjNextSlot);
         }
-        temp_v0 = D_800AEEC8 + 1;
-        D_800AEEC8 = temp_v0;
+        temp_v0 = gObjNextSlot + 1;
+        gObjNextSlot = temp_v0;
         if (temp_v0 == 0x32) {
-            D_800AEEC8 = 1;
+            gObjNextSlot = 1;
         }
 loop_18:
         var_s0 += 1;
@@ -804,9 +804,9 @@ void obj_update_all(void *arg0) {
     var_fs2 = saved_reg_f24;
     if (M2C_FIELD(arg0, void **, 0xC0) != NULL) {
         obj_list_update();
-        D_800DFAFC = 0.0f;
+        gObjMaxCoord = 0.0f;
         spB44 = 0;
-        D_800AEECC += D_800AF164;
+        gObjFrameTimer += D_800AF164;
         if ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xC0), u16 *, 0xC80) > 0) {
             spB4C = &sp38;
             spB7C = &sp28;
@@ -844,21 +844,21 @@ void obj_update_all(void *arg0) {
                             } while (var_a2 != (temp_s2 + 0x44));
                             M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x34) + (M2C_FIELD(temp_s2, f32 *, 0x44) * D_800AF164));
                             temp_ft1 = M2C_FIELD(temp_s2, f32 *, 0x34);
-                            temp_cond = fabs((f64) D_800DFAFC) < fabs((f64) temp_ft1);
+                            temp_cond = fabs((f64) gObjMaxCoord) < fabs((f64) temp_ft1);
                             M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x38) + (M2C_FIELD(temp_s2, f32 *, 0x48) * D_800AF164));
                             M2C_FIELD(temp_s2, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x3C) + (M2C_FIELD(temp_s2, f32 *, 0x4C) * D_800AF164));
                             if (temp_cond) {
-                                D_800DFAFC = temp_ft1;
+                                gObjMaxCoord = temp_ft1;
                             }
                             temp_ft0 = M2C_FIELD(temp_s2, f32 *, 0x38);
-                            if (fabs((f64) D_800DFAFC) < fabs((f64) temp_ft0)) {
-                                D_800DFAFC = temp_ft0;
+                            if (fabs((f64) gObjMaxCoord) < fabs((f64) temp_ft0)) {
+                                gObjMaxCoord = temp_ft0;
                             }
                             temp_ft0_2 = M2C_FIELD(temp_s2, f32 *, 0x3C);
-                            if (fabs((f64) D_800DFAFC) < fabs((f64) temp_ft0_2)) {
-                                D_800DFAFC = temp_ft0_2;
+                            if (fabs((f64) gObjMaxCoord) < fabs((f64) temp_ft0_2)) {
+                                gObjMaxCoord = temp_ft0_2;
                             }
-                            if (D_800AEECC > 1.0f) {
+                            if (gObjFrameTimer > 1.0f) {
                                 var_a0 = M2C_FIELD(temp_s2, s32 *, 0);
                                 temp_v1 = M2C_FIELD(temp_s2, u16 *, 0x54) + 1;
                                 M2C_FIELD(temp_s2, u16 *, 0x54) = temp_v1;
@@ -963,7 +963,7 @@ block_42:
                                 }
                                 goto block_708;
                             case 0x3B:              /* switch 1 */
-                                if ((M2C_FIELD(temp_s2, s32 *, 0) == 0x0BE000EC) && (M2C_FIELD(temp_s2, u16 *, 0x54) == 2) && (D_800AEECC > 1.0f)) {
+                                if ((M2C_FIELD(temp_s2, s32 *, 0) == 0x0BE000EC) && (M2C_FIELD(temp_s2, u16 *, 0x54) == 2) && (gObjFrameTimer > 1.0f)) {
                                     M2C_FIELD(temp_s2, f32 *, 0x44) = (f32) (2.0f * M2C_FIELD(temp_s2, f32 *, 0x44));
                                     M2C_FIELD(temp_s2, f32 *, 0x48) = (f32) (2.0f * M2C_FIELD(temp_s2, f32 *, 0x48));
                                     M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (2.0f * M2C_FIELD(temp_s2, f32 *, 0x4C));
@@ -1212,7 +1212,7 @@ block_673:
                                 }
                                 goto block_708;
                             case 0x38:              /* switch 1 */
-                                if (D_800AEECC > 1.0f) {
+                                if (gObjFrameTimer > 1.0f) {
                                     M2C_FIELD(temp_s2, s16 *, 0x5C) = (s16) ((u16) M2C_FIELD(temp_s2, s16 *, 0x5C) + 1);
                                 }
                                 M2C_FIELD(temp_s2, u16 *, 0x54) = (u16) M2C_FIELD(temp_s2, s16 *, 0x5C);
@@ -1290,7 +1290,7 @@ block_673:
                                 goto block_708;
                             case 0x2F:              /* switch 1 */
                                 var_s1_2 = temp_s2 + 4;
-                                if ((M2C_FIELD(temp_s2, u16 *, 0x54) == 5) && (D_800AEECC > 1.0f)) {
+                                if ((M2C_FIELD(temp_s2, u16 *, 0x54) == 5) && (gObjFrameTimer > 1.0f)) {
                                     sfx_play((M2C_UNK *) temp_fa0, &D_800D3720, 0x22B, 0x7F, (f32 *)0x96, D_800AF148, 1);
                                     var_s1_2 = temp_s2 + 4;
                                 }
@@ -1847,7 +1847,7 @@ block_653:
                                 M2C_FIELD(temp_s2, f32 *, 0x4C) = (f32) (M2C_FIELD(temp_s2, f32 *, 0x4C) * 0.9f);
                                 goto block_708;
                             case 0x2B:              /* switch 1 */
-                                if ((D_800AEECC >= 1.0f) && (M2C_FIELD(temp_s2, u16 *, 0x54) == 2)) {
+                                if ((gObjFrameTimer >= 1.0f) && (M2C_FIELD(temp_s2, u16 *, 0x54) == 2)) {
                                     sp48 = M2C_FIELD(temp_s2, f32 *, 0x34);
                                     sp4C = M2C_FIELD(temp_s2, f32 *, 0x38);
                                     sp50 = M2C_FIELD(temp_s2, f32 *, 0x3C);
@@ -2982,8 +2982,8 @@ block_713:
                 spB44 = temp_t2;
             } while (temp_t2 < (s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xC0), u16 *, 0xC80));
         }
-        if (D_800AEECC > 1.0f) {
-            D_800AEECC -= 1.0f;
+        if (gObjFrameTimer > 1.0f) {
+            gObjFrameTimer -= 1.0f;
         }
     }
 }
@@ -4010,7 +4010,7 @@ void shadow_find_ground(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
     if (sp1F0 != 7) {
         sp267 = 1;
     }
-    temp_lo = D_800E9DA4 * D_800E9DA6;
+    temp_lo = gCollisionCellSize * gCollisionCellScale;
     sp1C = 0;
     temp_fv0_2 = (f32) temp_lo;
     temp_ft0 = (s32) (arg1 / temp_fv0_2);
@@ -4023,7 +4023,7 @@ void shadow_find_ground(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
             sp27C = &sp140;
             do {
                 spD8 = 0;
-                temp_s0 = D_800E9D9C + (M2C_FIELD(sp26C, u16 *, 0) * 0xD0);
+                temp_s0 = gCollisionObjs + (M2C_FIELD(sp26C, u16 *, 0) * 0xD0);
                 sp26C = M2C_FIELD(sp26C, void **, 4);
                 if (!(M2C_FIELD(temp_s0, u8 *, 0xCC) & 1) && !(arg3 < (f32) M2C_FIELD(temp_s0, s16 *, 0xB4)) && !((f32) M2C_FIELD(temp_s0, s16 *, 0xBA) < arg3) && !(arg1 < (f32) M2C_FIELD(temp_s0, s16 *, 0xB0)) && !((f32) M2C_FIELD(temp_s0, s16 *, 0xB6) < arg1) && !(arg2 < (f32) M2C_FIELD(temp_s0, s16 *, 0xB2)) && ((M2C_FIELD(temp_s0, u16 *, 0xC8) & 4) || ((temp_v0 = M2C_FIELD(temp_s0, u16 **, 0x1C), (temp_v0 != NULL)) && ((u32) (*temp_v0 - 0x46) < 2U)))) {
                     temp_v0_2 = M2C_FIELD(temp_s0, u16 **, 0x1C);

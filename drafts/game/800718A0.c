@@ -37,7 +37,7 @@ extern void *D_800AF154;
 extern M2C_UNK D_800BD31C;
 extern s32 D_800C63A0;
 extern M2C_UNK D_800D3720;
-extern M2C_UNK D_800D3728;
+extern M2C_UNK gSfxSlots;
 extern M2C_UNK D_800D372C;
 extern M2C_UNK D_800D3738;
 extern s32 D_800D373C;
@@ -82,7 +82,7 @@ s32 sfx_count_active(void) {
     var_v1 = 0;
     do {
         var_a0 += 1;
-        if (*(&D_800D3728 + var_v1) != 0) {
+        if (*(&gSfxSlots + var_v1) != 0) {
             var_a1 += *(&D_800D372C + var_v1) != 0;
         }
         var_v1 += 0x28;
@@ -469,7 +469,7 @@ block_11:
             var_a0 = 0;
 loop_20:
             var_a1 = var_v1;
-            if (*(&D_800D3728 + var_a0) != 0) {
+            if (*(&gSfxSlots + var_a0) != 0) {
                 if (*(&D_800D372C + var_a0) != 0) {
                     var_v1 += 1;
                     var_a0 += 0x28;

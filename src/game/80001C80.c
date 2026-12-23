@@ -11,7 +11,7 @@ M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);     /* extern */
 s32 osMotorInit(s32 *, M2C_UNK *, s32);          /* extern */
 void music_stream_select(s32 arg0);
 void rumble_motor_stop(); /* static */
-extern u8 D_800A5CB0;
+extern u8 gMusicStreamRestart;
 typedef struct {
     u32 start;
     s32 len;
@@ -69,7 +69,7 @@ extern u32 D_800E1A84;
 extern u16 D_800E1A88;
 extern u16 D_800E1A8A;
 extern u8 D_800E1A8C;
-extern u16 D_800E1A8E;
+extern u16 gMusicStreamId;
 extern u16 D_800E1A90;
 extern M2C_UNK gStreamDmaIoMesg;
 extern M2C_UNK gStreamDmaQueue;
@@ -110,21 +110,21 @@ void music_stream_play(u16 id) {
         *playing = 0;
         MusHandleStop(gStreamHandle, 0);
     }
-    D_800E1A8E = id;
+    gMusicStreamId = id;
     D_800E1A90 = 0;
     ((void (*)(s32))music_stream_select)(playing[(id * (h = 130)) - 0x8AA] - 1);
     h = MusStartEffect2(0, 0, 0x7F, 1, -1);
     gStreamHandle = h;
     ((void (*)(s32, f32))MusHandleSetFreqOffset)(h, -12.0f);
     *playing = 1;
-    D_800A5CB0 = 1;
+    gMusicStreamRestart = 1;
 }
 
 extern VssState mss_state __asm__("D_800E1A78");
 void music_stream_select(s32 i) {
     mss_state.len = gCutEventDefs[i].len;
     mss_state.start = gCutEventDefs[i].start;
-    D_800A5CB0 = 1;
+    gMusicStreamRestart = 1;
     mss_state.x6C = 0;
     mss_state.vol = 0x80;
     mss_state.active = 1;
@@ -208,8 +208,8 @@ s16 *stream_dma_callback(u16 n) {
     s32 dmy[10];
 
     (void)&dmy;
-    if (D_800A5CB0 != 0) {
-        D_800A5CB0 = 0;
+    if (gMusicStreamRestart != 0) {
+        gMusicStreamRestart = 0;
         msd_buf.st.active = mss_state.active;
         msd_buf.st.x16 = mss_state.x16;
         msd_buf.st.x18 = mss_state.x18;

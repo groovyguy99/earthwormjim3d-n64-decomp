@@ -116,8 +116,8 @@ extern u8 D_800A87E0;
 extern f32 gDynLightScale;
 extern u16 gLitVtxCount;
 extern s16 D_800A87EC;
-extern M2C_UNK D_800A87F0;
-extern M2C_UNK D_800A88F0;
+extern M2C_UNK gGammaTable;
+extern M2C_UNK gGammaTableAlt;
 extern f32 gDynLightTimer;
 extern M2C_UNK D_800A8A00;
 extern M2C_UNK D_800A8A04;
@@ -175,7 +175,7 @@ extern M2C_UNK D_800D2978;
 extern M2C_UNK D_800D2979;
 extern M2C_UNK gSfxPlayer;
 extern s8 D_800D3BE5;
-extern s8 D_800D3BE6;
+extern s8 gHurtVoiceMuted;
 extern f32 gMusicMix;
 extern f32 gMusicMixTarget;
 extern f32 gMusicTrackVolume;
@@ -190,10 +190,10 @@ extern s8 gNextTrack;
 extern f32 gMusicVolumeOverride;
 extern s8 gSfxEnabled;
 extern u8 gMusicEnabled;
-extern s32 D_800D3C20;
+extern s32 gAmbientIndex;
 extern u16 gAmbientSfxId;
 extern u8 D_800D3C26;
-extern u8 D_800D3C27;
+extern u8 gAmbientDelay;
 extern u8 D_800D3C28;
 extern u8 D_800D3C29;
 extern u8 D_800D3C2A;
@@ -206,18 +206,18 @@ extern M2C_UNK D_800DFDF1;
 extern M2C_UNK D_800DFDF2;
 extern M2C_UNK D_800DFDF3;
 extern M2C_UNK D_800DFDF4;
-extern u8 D_800E01AC;
-extern s32 D_800E01B0;
+extern u8 gFlashLightTimer;
+extern s32 gFlashLightState;
 extern u8 gRailTimer;
 extern void *gSpawnPoint;
 extern s16 gNextLevelEntry;
-extern s32 D_800E0534;
+extern s32 gDeathCause;
 extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK *D_800E1A9C;
 extern M2C_UNK D_800E1E68;
-extern s32 D_800E9D9C;
-extern M2C_UNK D_800E9DA4;
-extern u16 D_800E9DA6;
+extern s32 gCollisionObjs;
+extern M2C_UNK gCollisionCellSize;
+extern u16 gCollisionCellScale;
 extern u16 gCollisionGridWidth;
 extern u16 gCollisionGridDepth;
 extern M2C_UNK *D_800EADF0;
@@ -1077,7 +1077,7 @@ void gfx_set_lights(Gfx **gp, u8 *lv)
   PdS s;
   f32 pos[3];
   u8 c[3];
-  if (((*((s32 *) (pl + 0xF4))) == 4) && (D_800E0534 < 3))
+  if (((*((s32 *) (pl + 0xF4))) == 4) && (gDeathCause < 3))
   {
     goto def;
   }
@@ -1245,7 +1245,7 @@ typedef struct {
     u8 pad[2];
 } SdlL;
 extern SdlL sdl_list[] __asm__("D_800D2970");
-extern u16 sdl_g[] __asm__("D_800E9DA4");
+extern u16 sdl_g[] __asm__("gCollisionCellSize");
 extern SdlC *sdl_grid __asm__("gCollisionCells");
 #define SDL_MUL8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
@@ -1375,7 +1375,7 @@ typedef struct { f32 v[3]; } SdcV;
 typedef struct SdcN { u16 id; u16 pad; struct SdcN *next; } SdcN;
 typedef struct { SdcN *head; u8 p[20]; } SdcC;
 typedef struct { u8 *objs; u8 p4[4]; u16 cs, cs2, w, h; u8 p10[0xA0]; SdcC *cells; } SdcG;
-extern SdcG sdc_g __asm__("D_800E9D9C");
+extern SdcG sdc_g __asm__("gCollisionObjs");
 #define SDC_MUL8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F); }
 #define SDC_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
 void vtx_paint_sphere(f32 *p, s8 r, s8 g, s8 b, f32 rad) {
@@ -1532,33 +1532,33 @@ void dyn_lights_update(void) {
 }
 
 void flash_light_reset(void) {
-    D_800E01AC = 0;
+    gFlashLightTimer = 0;
 }
 
 void flash_light_set(s32 s) {
-    u8 *ac = &D_800E01AC;
-    if (*ac != 0 && s == D_800E01B0) {
+    u8 *ac = &gFlashLightTimer;
+    if (*ac != 0 && s == gFlashLightState) {
         return;
     }
     switch ((u32)s) {
         case 0:
             *ac = 1;
-            D_800E01B0 = 0;
+            gFlashLightState = 0;
             gRailTimer = 2;
             break;
         case 2:
             *ac = 1;
-            D_800E01B0 = s;
+            gFlashLightState = s;
             gRailTimer = 2;
             break;
         case 1:
             *ac = 1;
-            D_800E01B0 = s;
+            gFlashLightState = s;
             gRailTimer = 1;
             break;
         default:
-            D_800E01B0 = 1;
-            D_800E01AC = 0;
+            gFlashLightState = 1;
+            gFlashLightTimer = 0;
             gRailTimer = 1;
             break;
     }
@@ -1595,7 +1595,7 @@ s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
     f32 s;
 
     n = 1;
-    ac = &D_800E01AC;
+    ac = &gFlashLightTimer;
     if (*ac != 0) {
         in.x = 0x7F;
         in.y = 0;
@@ -1605,7 +1605,7 @@ s32 lights_update(RuArg arg, u8 *pl, u8 *lv) {
         if (t == 0) {
             *ac = 0;
         }
-        switch ((u32)D_800E01B0) {
+        switch ((u32)gFlashLightState) {
         case 2:
             if (t != 1) {
                 lv[0x560] = out.x;
@@ -1761,10 +1761,10 @@ void gamma_correct_rgba5551(u16 *c) {
     if (osTvType == 1) {
         v = *c;
         if (v & 1) {
-            g = ((u8 *)(&D_800A87F0))[(v & 0xF800) >> 8] >> 3;
+            g = ((u8 *)(&gGammaTable))[(v & 0xF800) >> 8] >> 3;
             r = g;
-            g = ((u8 *)(&D_800A87F0))[(v & 0x7C0) >> 3] >> 3;
-            b = ((u8 *)(&D_800A87F0))[(v & 0x3E) << 2] >> 3;
+            g = ((u8 *)(&gGammaTable))[(v & 0x7C0) >> 3] >> 3;
+            b = ((u8 *)(&gGammaTable))[(v & 0x3E) << 2] >> 3;
             *c = (((r << 11) | (g << 6)) | (b << 1)) | 1;
         }
     }
@@ -1772,25 +1772,25 @@ void gamma_correct_rgba5551(u16 *c) {
 
 void gamma_correct_rgb8(u8 *arg0) {
     if (osTvType == 1) {
-        arg0[0] = ((u8 *)&D_800A87F0)[arg0[0]];
-        arg0[1] = ((u8 *)&D_800A87F0)[arg0[1]];
-        arg0[2] = ((u8 *)&D_800A87F0)[arg0[2]];
+        arg0[0] = ((u8 *)&gGammaTable)[arg0[0]];
+        arg0[1] = ((u8 *)&gGammaTable)[arg0[1]];
+        arg0[2] = ((u8 *)&gGammaTable)[arg0[2]];
     }
 }
 
 void gamma_correct_rgb16(u16 *arg0, u16 *arg1, u16 *arg2) {
     if (osTvType == 1) {
-        *arg0 = ((u8 *)&D_800A87F0)[*arg0];
-        *arg1 = ((u8 *)&D_800A87F0)[*arg1];
-        *arg2 = ((u8 *)&D_800A87F0)[*arg2];
+        *arg0 = ((u8 *)&gGammaTable)[*arg0];
+        *arg1 = ((u8 *)&gGammaTable)[*arg1];
+        *arg2 = ((u8 *)&gGammaTable)[*arg2];
     }
 }
 
 void gamma_correct_rgb8_alt(u8 *arg0) {
     if (osTvType == 1) {
-        arg0[0] = ((u8 *)&D_800A88F0)[arg0[0]];
-        arg0[1] = ((u8 *)&D_800A88F0)[arg0[1]];
-        arg0[2] = ((u8 *)&D_800A88F0)[arg0[2]];
+        arg0[0] = ((u8 *)&gGammaTableAlt)[arg0[0]];
+        arg0[1] = ((u8 *)&gGammaTableAlt)[arg0[1]];
+        arg0[2] = ((u8 *)&gGammaTableAlt)[arg0[2]];
     }
 }
 
@@ -3486,7 +3486,7 @@ void audio_boot(void)
   music_reset();
   ((void (*)(void *, f32)) sfx_set_volume)(&gSfxPlayer, 1.0f);
   D_800D3BE5 = 1;
-  D_800D3BE6 = 0;
+  gHurtVoiceMuted = 0;
   gMusicEnabled = 1;
   gSfxEnabled = 1;
   music_stream_init(D_800EADF0);
@@ -3763,32 +3763,32 @@ void music_set_ambient(u8 k, s32 id) {
             gAmbientSfxId = 0xD5;
             D_800D3C26 = 0x9B;
             D_800D3C2A = 0;
-            D_800D3C27 = 10;
+            gAmbientDelay = 10;
             break;
         case 1:
             gAmbientSfxId = 0xD6;
             D_800D3C26 = 0x9B;
             D_800D3C2A = 0;
-            D_800D3C27 = 20;
+            gAmbientDelay = 20;
             break;
         case 2:
             gAmbientSfxId = 0xA1;
             D_800D3C26 = 0x64;
             D_800D3C2A = 1;
-            D_800D3C27 = 0;
+            gAmbientDelay = 0;
             break;
         case 4:
             gAmbientSfxId = 0xEC;
             D_800D3C26 = 0x9B;
             D_800D3C2A = 0;
-            D_800D3C27 = 20;
+            gAmbientDelay = 20;
             break;
         case 3:
         case 5:
             gAmbientSfxId = 0x175;
             D_800D3C26 = 0x64;
             D_800D3C2A = 0;
-            D_800D3C27 = 20;
+            gAmbientDelay = 20;
             break;
     }
     if (((u8 *)&gSfxTable)[gAmbientSfxId * 24] != 0) {
@@ -3797,7 +3797,7 @@ void music_set_ambient(u8 k, s32 id) {
         }
     }
     {
-        t = D_800D3C27;
+        t = gAmbientDelay;
         if (t == 0) {
             gMusicFade = 0.0f;
             gMusicFadeTarget = 0.0f;
@@ -3807,7 +3807,7 @@ void music_set_ambient(u8 k, s32 id) {
         }
         D_800D3C28 = 1;
         D_800D3C29 = 0;
-        D_800D3C20 = id;
+        gAmbientIndex = id;
     }
 }
 
@@ -3827,7 +3827,7 @@ void music_update_ambient(void) {
         }
         return;
     }
-    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[D_800D3C20 * 8] == 0) {
+    if (((MuaAmb *)&gSfxTable)[gAmbientSfxId].on != 0 && (*(u8 **)((u8 *)gCurLevel + 0x178))[gAmbientIndex * 8] == 0) {
         sfx_stop_obj_id((u8 *)&gSfxPlayer, gAmbientSfxId, gPlayer, 1);
     }
     if (sfx_obj_is_playing_id(&gSfxPlayer, gPlayer, gAmbientSfxId) & 0xFF) {
@@ -3843,12 +3843,12 @@ void music_update_ambient(void) {
         }
     }
     one = 1.0f;
-    if (D_800D3C27 == 0) {
+    if (gAmbientDelay == 0) {
         gMusicFade = one;
         gMusicFadeTarget = one;
     } else {
         gMusicFadeTarget = one;
-        gMusicFadeFrames = D_800D3C27 >> 1;
+        gMusicFadeFrames = gAmbientDelay >> 1;
     }
     D_800D3C28 = 0;
     D_800D3C29 = 0;

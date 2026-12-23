@@ -113,7 +113,7 @@ extern void trigact_11_dialog();
 extern void trigact_12_load_text();
 extern void trigact_13_set_ambient();
 extern void trigact_14_set_barriers();
-extern void trigact_15_rumble_stop();
+extern void trigact_15_start_ending();
 extern void trigact_16_game_complete();
 
 u32 D_800A9CC0[] = {
@@ -159,7 +159,7 @@ void *gLevObjFuncs[] = {
     levobj_60_env_map_shadow, levobj_61_proximity_b,
 };
 
-s32 D_800A9E9C = 0;
+s32 gLightningTimer = 0;
 
 void *gTriggerActionFuncs[] = {
     trigact_00_checkpoint, trigact_01_nop, trigact_02_nop, trigact_03_nop,
@@ -167,5 +167,5 @@ void *gTriggerActionFuncs[] = {
     trigact_08_music_fade_in, trigact_09_sfx_fx, trigact_0A_camera_blend, trigact_0B_spawn_ambient,
     trigact_0C_nop, trigact_0D_set_global, trigact_0E_music_restore, trigact_0F_hud_message,
     trigact_10_set_hud_flag, trigact_11_dialog, trigact_12_load_text, trigact_13_set_ambient,
-    trigact_14_set_barriers, trigact_15_rumble_stop, trigact_16_game_complete, 0,
+    trigact_14_set_barriers, trigact_15_start_ending, trigact_16_game_complete, 0,
 };

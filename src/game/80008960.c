@@ -5,7 +5,7 @@
 typedef struct {
     s8 r, g, b;
 } ColorTE;
-extern ColorTE D_800A6838[];
+extern ColorTE gColorTable[];
 M2C_UNK texture_build_mipmaps(u16 **);                                                   /* extern */
 s32 texture_mipmap_size(u16 **);                                                    /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);                                   /* extern */
@@ -91,7 +91,7 @@ extern M2C_UNK D_800BCD4C;
 extern M2C_UNK D_800BCD54;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK gPlayerStateAnims;
-extern M2C_UNK D_800BCDF1;
+extern M2C_UNK gPlayerAnimFrameCounts;
 extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE00;
 extern M2C_UNK D_800BCE04;
@@ -112,14 +112,14 @@ extern M2C_UNK D_CD2F0;
 extern M2C_UNK D_E6C40;
 
 void color_table_get(u8 arg0, s8 *arg1, s32 arg2) {
-    s32 r = D_800A6838[arg0].r;
-    s32 g = D_800A6838[arg0].g;
+    s32 r = gColorTable[arg0].r;
+    s32 g = gColorTable[arg0].g;
     s8 new_var;
-    new_var = D_800A6838[arg0].b;
+    new_var = gColorTable[arg0].b;
     arg2 = new_var;
     arg1[0] = r;
     if (1) {
-        if (D_800A6838) {
+        if (gColorTable) {
             arg1[1] = g;
         } else {
             arg1[1] = g;
@@ -747,7 +747,7 @@ void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 
             LloS *s = (LloS *)src;
             ColorTE c;
             for (i = 0; i < cnt; i++) {
-                c = D_800A6838[*(u8 *)&((LloS *)src)[i]];
+                c = gColorTable[*(u8 *)&((LloS *)src)[i]];
                 verts[i].r = c.r;
                 verts[i].g = c.g;
                 verts[i].b = c.b;
@@ -1454,7 +1454,7 @@ void level_load_assets(u8 sections, s32 level) {
                 LlaVtx *v = &lla_sets[j].v[k];
                 v->x = vp[k * 2] << 6;
                 v->y = vp[k * 2 + 1] << 6;
-                c = D_800A6838[cp[k]];
+                c = gColorTable[cp[k]];
                 v->c.r = c.r;
                 v->c.g = c.g;
                 v->c.b = c.b;

@@ -156,12 +156,12 @@ extern s16 gLitVtxCount;
 extern s16 gDynLightCount;
 extern M2C_UNK D_800A8A00;
 extern s32 D_800A8A04;
-extern M2C_UNK D_800A8A44;
+extern M2C_UNK gLevelNameIds;
 extern s8 gIsNtsc;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
-extern M2C_UNK D_800AF147;
+extern M2C_UNK gSmellEnabled;
 extern void *gPlayer;
 extern s32 D_800AF150;
 extern void *gCurLevel;
@@ -177,7 +177,7 @@ extern M2C_UNK gShowHeap;
 extern u8 gDebugMenuEnabled;
 extern u8 D_800AF162;
 extern f32 gTimeScale;
-extern f32 D_800AF168;
+extern f32 gFrameTimeScale;
 extern M2C_UNK D_800AF170;
 extern u8 D_800AF1B0;
 extern M2C_UNK gIdentityMatrix;
@@ -214,7 +214,7 @@ extern M2C_UNK gSiMesgQueue;
 extern M2C_UNK gSchedClient;
 extern M2C_UNK gMenuActive;
 extern s32 gMenuMode;
-extern void *D_800D9C84;
+extern void *gDebugMenu;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9D20;
 extern M2C_UNK gScheduler;
@@ -239,13 +239,13 @@ extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK gViMesgBuf;
 extern s8 gNoController;
 extern M2C_UNK gStreamDmaMesgBuf;
-extern s32 D_800E7458;
+extern s32 gZBuffer;
 extern s32 gHudState;
 extern M2C_UNK gHudBanner;
 extern s16 D_800E85A0;
 extern s16 D_800E85A2;
-extern u8 D_800E951C;
-extern M2C_UNK D_800E9520;
+extern u8 gFrontendActive;
+extern M2C_UNK gFrontendState;
 extern M2C_UNK D_800E97B0;
 extern M2C_UNK D_800E97C0;
 extern s32 D_800E9938;
@@ -257,7 +257,7 @@ extern f32 gCameraUpY;
 extern f32 gCameraForwardY;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9C90;
+extern s32 gCameraParams;
 extern s32 D_800E9C94;
 extern s32 D_800E9CA0;
 extern s32 D_800E9CA4;
@@ -265,7 +265,7 @@ extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
 extern f32 D_800E9CE8;
 extern s32 gLevelState;
-extern M2C_UNK D_800E9DA4;
+extern M2C_UNK gCollisionCellSize;
 extern void *D_800E9E50;
 extern s32 D_800E9EEC;
 extern s16 gCurLevelId;
@@ -369,7 +369,7 @@ void idle_thread_main(s32 arg) {
     gScreenHeight = 240;
     gFramebuffers = &D_803B5000;
     gHiRes = 0;
-    D_800E7458 = 0x80140000;
+    gZBuffer = 0x80140000;
     memset(&D_803B5000, 0, 0x4B000);
     osViSwapBuffer(gFramebuffers);
     osCreatePiManager(150, &gPiMgrQueue, &gPiMgrMesgBuf, 8);
@@ -422,7 +422,7 @@ void menu_build_all(void)
   }
   else
   {
-    menu_create(&gMenuActive, ((char **) (&gTextTable))[(0 * 6) + gLanguage], 5, ((char **) (&gTextTable))[(1 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(2 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(48 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_goto_brain, 0, 0, 0, ((char **) (&gTextTable))[(3 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(4 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_quit_game, 0, 0, 0, ((char **) (&gTextTable))[(7 * 6) + gLanguage], 1, 2, &menu_show_progress, 0, 0, 0, ((char **) (&gTextTable))[(8 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(9 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(10 * 6) + gLanguage], 1, 1, &gMusicEnabled, &menu_music_toggled, 0, 0, 0, ((char **) (&gTextTable))[(11 * 6) + gLanguage], 1, 1, &D_800AF147, &menu_nop, 0, 0, 0);
+    menu_create(&gMenuActive, ((char **) (&gTextTable))[(0 * 6) + gLanguage], 5, ((char **) (&gTextTable))[(1 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(2 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(48 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_goto_brain, 0, 0, 0, ((char **) (&gTextTable))[(3 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(4 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(5 * 6) + gLanguage], 1, 2, &menu_resume, 0, 0, 0, ((char **) (&gTextTable))[(6 * 6) + gLanguage], 1, 2, &menu_quit_game, 0, 0, 0, ((char **) (&gTextTable))[(7 * 6) + gLanguage], 1, 2, &menu_show_progress, 0, 0, 0, ((char **) (&gTextTable))[(8 * 6) + gLanguage], 1, 3, ((char **) (&gTextTable))[(9 * 6) + gLanguage], 2, ((char **) (&gTextTable))[(10 * 6) + gLanguage], 1, 1, &gMusicEnabled, &menu_music_toggled, 0, 0, 0, ((char **) (&gTextTable))[(11 * 6) + gLanguage], 1, 1, &gSmellEnabled, &menu_nop, 0, 0, 0);
   }
   if (gDebugMenuEnabled != 0)
   {
@@ -432,7 +432,7 @@ void menu_build_all(void)
       lv++;
     }
 
-    m = (DmuMenu *) ((DmuMenu *) D_800D9C84)->items->a;
+    m = (DmuMenu *) ((DmuMenu *) gDebugMenu)->items->a;
     rem = lv;
     lv = 0;
     while (rem > 0)
@@ -449,7 +449,7 @@ void menu_build_all(void)
       m->items = ((void *(*)(s32)) heap_reserve)(m->count * 0x34);
       if (cnt > 0)
       {
-        { s32 k; k = lv * 2; asm("":"=r"(k):"0"(k)); k = (k + lv) * 4; k = (k + lv) * 8; p = (u8 *)(k + (s32)&D_800A8A44); }
+        { s32 k; k = lv * 2; asm("":"=r"(k):"0"(k)); k = (k + lv) * 4; k = (k + lv) * 8; p = (u8 *)(k + (s32)&gLevelNameIds); }
         j = more * 0x34;
         do
         {
@@ -546,7 +546,7 @@ s32 level_load(s32 lv) {
     l0 = LLL;
     p0 = LLP;
     gTimeScale = 0.5f;
-    D_800AF168 = 0.5f;
+    gFrameTimeScale = 0.5f;
     *(s32 *)(l0 + 0x240) = 0;
     *(s32 *)(l0 + 0x23C) = 0;
     *(s32 *)(l0 + 0x24C) = 0;
@@ -611,9 +611,9 @@ s32 level_load(s32 lv) {
     player_init_weapons(gPlayer);
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
-    anim_header_load(&D_800E9DA4, ((s32 *)((u8 *)&D_800A8A04 + lv * 0x68))[0], (u8 *)&D_800A8A00 + lv * 0x68);
+    anim_header_load(&gCollisionCellSize, ((s32 *)((u8 *)&D_800A8A04 + lv * 0x68))[0], (u8 *)&D_800A8A00 + lv * 0x68);
     heap_print_usage("Initialise Terrain        :");
-    level_load_all(lv, (u8 *)&D_800E9DA4 - 0x14);
+    level_load_all(lv, (u8 *)&gCollisionCellSize - 0x14);
     p3 = LLP;
     l3 = LLL;
     *(f32 *)(p3 + 0x30) = D_800EA07C;
@@ -621,8 +621,8 @@ s32 level_load(s32 lv) {
     *(f32 *)(p3 + 0x35C) = *(f32 *)(l3 + 0x2F0);
     *(f32 *)(p3 + 0x38) = D_800EA084;
     heap_snapshot();
-    level_grid_insert_all((u8 *)&D_800E9DA4 - 0x14);
-    obj_list_clear((u8 *)&D_800E9DA4 - 0x14);
+    level_grid_insert_all((u8 *)&gCollisionCellSize - 0x14);
+    obj_list_clear((u8 *)&gCollisionCellSize - 0x14);
     *(s16 *)((u8 *)D_800E9E50 + 0xC80) = 0;
     projectile_table_init();
     camera_init(&gCamera);
@@ -649,22 +649,22 @@ s32 level_load(s32 lv) {
     save_restore_level_flags(gCurLevel);
     switch (gLanguage) {
     case 0:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][0 * 2], 0x78, 0x140, 0x96);
         break;
     case 1:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][1 * 2], 0x78, 0x140, 0x96);
         break;
     case 2:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][2 * 2], 0x78, 0x140, 0x96);
         break;
     case 3:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][3 * 2], 0x78, 0x140, 0x96);
         break;
     case 4:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][4 * 2], 0x78, 0x140, 0x96);
         break;
     case 5:
-        hud_banner_set(&gHudState, ll_cp[*((u8 *)&D_800A8A44 + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
+        hud_banner_set(&gHudState, ll_cp[*((u8 *)&gLevelNameIds + lv * 0x68)][5 * 2], 0x78, 0x140, 0x96);
         break;
     }
     particles_reset();
@@ -719,7 +719,7 @@ void player_spawn_at(u8 *s) {
     D_800E9CE8 = 0.0f;
     ((void (*)(void *, s32))collision_update_zones)(&p, 1);
     if (*(s32 *)s != 0) {
-        D_800E9C90 = *(s32 *)s + 2;
+        gCameraParams = *(s32 *)s + 2;
     }
     D_800E9C94 = 0;
     PSA_CU((u8 *)cp - 0x1DC, &gControllerState, *(f32 *)((u8 *)gPlayer + 0x30), *(f32 *)((u8 *)gPlayer + 0x34),
@@ -808,7 +808,7 @@ void player_return_to_spawn(u8 *arg0)
   u8 same;
   u8 done;
   ((u8 *) gPlayer)[0x2F4] = 0;
-  D_800E9C90 = 0;
+  gCameraParams = 0;
   arg0[0x16] = 0;
   ((u8 *) gPlayer)[0x33C] = 0;
   ((u8 *) gPlayer)[0x2F4] &= 0xFC;
@@ -1047,7 +1047,7 @@ restart:
         one = 1; hud = (u8 *)&gHudState;
         memset(hud, 0, 0x1378);
         st = (u8 *)&gMenuActive; asm("":"=r"(st):"0"(st));
-        D_800E951C = one;
+        gFrontendActive = one;
         st[0] = 0;
         gMenuMode = 0;
         ((u8 *)&D_800AF1B0)[1] = 0;
@@ -1091,13 +1091,13 @@ restart:
             m = -(st2[0] == 0);
             idle &= m;
             if (((u8 *)gPlayer)[0x32A] == t0 && ((gButtonsPressed >> 12) & 1 & (idle >= 0x1A)) &&
-                st2[0x11] == 0 && D_800E951C == 0 && !(dialog_is_open() & 0xFF) &&
+                st2[0x11] == 0 && gFrontendActive == 0 && !(dialog_is_open() & 0xFF) &&
                 *(u16 *)(ev - 0x1C) == 0 && !(screen_wipe_get_state() & 0xFFFF)) {
-                { register void **lq asm("$4"); u8 *l0; register void *nx asm("$2"); l0 = *(u8 **)&D_800D9C84; ((GtmSt *)st2)->c = 0; ((GtmSt *)st2)->a = 1; 
-                if ((nx = *(void **)(l0 + 0x24)) != NULL) { lq = (void **)&D_800D9C84; asm("":"=r"(lq):"0"(lq)); do {
+                { register void **lq asm("$4"); u8 *l0; register void *nx asm("$2"); l0 = *(u8 **)&gDebugMenu; ((GtmSt *)st2)->c = 0; ((GtmSt *)st2)->a = 1; 
+                if ((nx = *(void **)(l0 + 0x24)) != NULL) { lq = (void **)&gDebugMenu; asm("":"=r"(lq):"0"(lq)); do {
                     
                     *lq = nx;
-                } while (({ l0 = *(u8 **)&D_800D9C84; nx = *(void **)(l0 + 0x24); nx; }) != NULL); } }
+                } while (({ l0 = *(u8 **)&gDebugMenu; nx = *(void **)(l0 + 0x24); nx; }) != NULL); } }
             }
             }
             osRecvMesg(&gSchedClientQueue, &msg, 1);
@@ -1123,18 +1123,18 @@ restart:
                     if (((u8 *)&D_800AF1B0)[1] != 0) {
                         register s32 *c2 asm("$2"); register s32 ca asm("$3"); register s32 cb asm("$4"); c2 = &gtm_cnt[1]; asm("":"=r"(c2):"0"(c2)); ca = *c2; cb = osTvType; ca = ca + 1; *c2 = ca; if (cb == 0) { asm("":"=r"(cb)); asm("":"=r"(drew):"0"(drew)); GFILL() }
                     } else {
-                        if (((u8 *)&gMenuActive)[0] != 0 || D_800E951C != 0) {
+                        if (((u8 *)&gMenuActive)[0] != 0 || gFrontendActive != 0) {
                             input_update(&gControllerState);
                         }
                         ;
-                    if (game_init(&D_800E9520, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
+                    if (game_init(&gFrontendState, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
                             drew = 1;
                             game_check_restart();
                             p = &gLevelState; view_update_matrices(gPlayer, p);
                             frame_timer_mark(0xFF0000);
-                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&D_800E9520; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
+                            { register s32 *sp asm("$29"); register s32 v0 asm("$2"); register s32 t0 asm("$8"); register void *a0 asm("$4"); register void *a1 asm("$5"); register void *a2 asm("$6"); register void *a3 asm("$7"); a0 = &D_800D9D20; a1 = &D_800E97B0; a3 = gPlayer; a2 = p; v0 = (s32)&gCamera; asm("":"=r"(v0):"0"(v0),"r"(a0),"r"(a1),"r"(a2),"r"(a3)); t0 = (s32)&gFrontendState; asm("":"=r"(t0):"0"(t0)); sp[4] = v0; asm(""::"m"(sp[4])); v0 = t0 - 0x10F0; sp[5] = v0; asm(""::"m"(sp[5])); ((void (*)(void *, void *, void *, void *))game_draw)(a0, a1, a2, a3); }
                             frame_timer_mark(0xFF00);
-                            if ((D_800D9C8D == 0 && D_800E951C == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
+                            if ((D_800D9C8D == 0 && gFrontendActive == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
                                  (gFreezeFrame == 0 || (gButtonsPressed & 0x100))) ||
                                 *(s32 *)((u8 *)gPlayer + 0xF4) == 4) {
                                 if (D_800AF162 != 0) {

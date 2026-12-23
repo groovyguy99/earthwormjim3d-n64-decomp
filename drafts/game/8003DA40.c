@@ -3163,7 +3163,7 @@ M2C_UNK menu_handle_input(s32, void *);                 /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 extern M2C_UNK D_800D3720;
 extern s8 gMenuActive;
-static u8 D_800A8580[0x10] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static u8 gMenuStickHeld[0x10] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 void menu_draw(s32 arg0, void *arg1, void *arg2) {
     M2C_UNK (*temp_v0_5)(s32, s32, s32);
@@ -3197,8 +3197,8 @@ void menu_draw(s32 arg0, void *arg1, void *arg2) {
 
     if (M2C_FIELD(arg1, s32 *, 4) == 0) {
         temp_fv1 = M2C_FIELD(arg2, f32 *, 0xC);
-        if ((temp_fv1 > 0.3f) && (*D_800A8580 == 0)) {
-            *D_800A8580 = 1;
+        if ((temp_fv1 > 0.3f) && (*gMenuStickHeld == 0)) {
+            *gMenuStickHeld = 1;
             temp_v0 = M2C_FIELD(arg1, s32 *, 0xC) - 1;
             M2C_FIELD(arg1, s32 *, 0xC) = temp_v0;
             if (temp_v0 >= 0) {
@@ -3207,10 +3207,10 @@ void menu_draw(s32 arg0, void *arg1, void *arg2) {
             }
             goto block_51;
         }
-        if ((temp_fv1 < -0.3f) && (*D_800A8580 == 0)) {
+        if ((temp_fv1 < -0.3f) && (*gMenuStickHeld == 0)) {
             temp_v1 = M2C_FIELD(arg1, s32 *, 0xC) + 1;
             M2C_FIELD(arg1, s32 *, 0xC) = temp_v1;
-            *D_800A8580 = 1;
+            *gMenuStickHeld = 1;
             temp_a0 = M2C_FIELD(M2C_FIELD(arg1, void **, 8), u32 *, 0) - 1;
             if (temp_a0 < temp_v1) {
                 M2C_FIELD(arg1, s32 *, 0xC) = temp_a0;
@@ -3220,7 +3220,7 @@ void menu_draw(s32 arg0, void *arg1, void *arg2) {
             }
         } else {
             if (fabs((f64) M2C_FIELD(arg2, f32 *, 0xC)) < 0.20000000298023224) {
-                *D_800A8580 = 0;
+                *gMenuStickHeld = 0;
             }
             temp_fv1_2 = M2C_FIELD(arg2, f32 *, 8);
             if (temp_fv1_2 < -0.5f) {

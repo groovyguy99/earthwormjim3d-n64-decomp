@@ -616,22 +616,22 @@ typedef struct {
     u8 p10[4];
     s32 buttons;
 } MdPad;
-extern u8 D_800A8580;
+extern u8 gMenuStickHeld;
 #define MD_ITEM (&s->menu->items[s->sel])
 void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
     u32 i;
     s32 n;
 
     if (s->active == 0) {
-    if (pad->y > 0.3f && D_800A8580 == 0) {
-        D_800A8580 = 1;
+    if (pad->y > 0.3f && gMenuStickHeld == 0) {
+        gMenuStickHeld = 1;
         if (--s->sel < 0) {
             s->sel = 0;
         } else {
             sfx_play(&gSfxPlayer, 0xBF, 0x7F, 0x64, 0, 0);
         }
-    } else if (pad->y < -0.3f && D_800A8580 == 0) {
-        D_800A8580 = 1;
+    } else if (pad->y < -0.3f && gMenuStickHeld == 0) {
+        gMenuStickHeld = 1;
         s->sel++;
         n = s->menu->count - 1;
         if (n < s->sel) {
@@ -641,7 +641,7 @@ void menu_draw(s32 arg0, MdState *s, MdPad *pad) {
         }
     } else {
         if (__builtin_fabs(pad->y) < (f64)0.2f) {
-            D_800A8580 = 0;
+            gMenuStickHeld = 0;
         }
         if (pad->x < -0.5f && MD_ITEM->type == 0) {
             *(f32 *)MD_ITEM->a -= 0.1f;
@@ -750,11 +750,11 @@ extern char *mhi_t2[] __asm__("D_800A7000");
 extern char *mhi_t3[] __asm__("D_800A7008");
 extern char *mhi_t4[] __asm__("D_800A7010");
 extern char *mhi_t5[] __asm__("D_800A7018");
-extern u8 D_800A8A44[];
-extern char *D_800A6130[];
-extern char *D_800A6160[];
-extern char *D_800A6448[];
-extern char *D_800A66D0[];
+extern u8 gLevelNameIds[];
+extern char *gTextGameProgress[];
+extern char *gTextCountOf[];
+extern char *gTextAsSmartAs[];
+extern char *gTextAreYouSure[];
 extern u8 gMenuStickCentered;
 extern MhiWarp mhi_warp __asm__("gLevelExitTimer");
 void hud_draw_icon(void *, s32, s32, u16, u8);
@@ -853,35 +853,35 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
     case 3:
     case 4:
         if (s->sel == -1) {
-            text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", D_800A6130[gLanguage]);
+            text_draw(gp, 0.9f, 0.0f, 0x80A0, 0x14, "%s%s", "@66f", gTextGameProgress[gLanguage]);
             hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
             text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, "@66f%d", save_get(4, 0));
             hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, "@66f%d", save_get(7, 0));
             hud_draw_icon(gp, 0x80FA, 0x46, 0x2859, 0xFF);
             text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "@66f%d", save_get(5, 0));
-            text_draw(gp, 0.63f, 1.0f, 0x14, 0x91, D_800A6448[gLanguage]);
+            text_draw(gp, 0.63f, 1.0f, 0x14, 0x91, gTextAsSmartAs[gLanguage]);
             text_draw(gp, 0.63f, 1.0f, 0x80A0, 0xAD, "%s%s", "@66f", save_get_rank_text());
             return 1;
         }
         switch (gLanguage) {
         case 0:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t0[D_800A8A44[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t0[gLevelNameIds[s->sel * 0x68] * 12]);
             break;
         case 1:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t1[D_800A8A44[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t1[gLevelNameIds[s->sel * 0x68] * 12]);
             break;
         case 2:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t2[D_800A8A44[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t2[gLevelNameIds[s->sel * 0x68] * 12]);
             break;
         case 3:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t3[D_800A8A44[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t3[gLevelNameIds[s->sel * 0x68] * 12]);
             break;
         case 4:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t4[D_800A8A44[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t4[gLevelNameIds[s->sel * 0x68] * 12]);
             break;
         case 5:
-            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t5[D_800A8A44[s->sel * 0x68] * 12]);
+            text_draw(gp, 0.7f, 0.0f, 0x80A0, 0x16, mhi_t5[gLevelNameIds[s->sel * 0x68] * 12]);
             break;
         }
         if (s->sel == 4 || s->sel == 8 || s->sel == 0xF || s->sel == 0x13 || s->sel == 0x14) {
@@ -891,12 +891,12 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         }
         if (big) {
             hud_draw_icon(gp, 0x80A0, 0x46, 0x28A6, 0xFF);
-            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, D_800A6160[gLanguage], save_get(0, s->sel),
+            text_draw(gp, 0.63f, 1.0f, 0x80A0, 0x66, gTextCountOf[gLanguage], save_get(0, s->sel),
                       save_get(1, s->sel));
             return 1;
         }
         hud_draw_icon(gp, 0x8046, 0x46, 0x28A6, 0xFF);
-        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, D_800A6160[gLanguage], save_get(0, s->sel),
+        text_draw(gp, 0.63f, 1.0f, 0x8046, 0x66, gTextCountOf[gLanguage], save_get(0, s->sel),
                   save_get(1, s->sel));
         if (s->sel != 0) {
             hud_draw_sprite(gp, 0x80A0, 0x46, 0x2487, 0.9f, *(s32 *)((u8 *)gCurLevel + 0x25C) & 7);
@@ -906,9 +906,9 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         text_draw(gp, 0.63f, 1.0f, 0x80FA, 0x66, "%d", save_get(6, s->sel));
         return 1;
     case 5:
-        text_draw(gp, 0.8f, 0.0f, 0x80A0, 0x3C, D_800A66D0[gLanguage]);
-        text_draw(gp, 0.63f, s->sel == 0 ? 1.0f : 0.0f, 0x80A0, 0x82, D_800A66D0[gLanguage + 6]);
-        text_draw(gp, 0.63f, s->sel == 1 ? 1.0f : 0.0f, 0x80A0, 0xAA, D_800A66D0[gLanguage + 12]);
+        text_draw(gp, 0.8f, 0.0f, 0x80A0, 0x3C, gTextAreYouSure[gLanguage]);
+        text_draw(gp, 0.63f, s->sel == 0 ? 1.0f : 0.0f, 0x80A0, 0x82, gTextAreYouSure[gLanguage + 6]);
+        text_draw(gp, 0.63f, s->sel == 1 ? 1.0f : 0.0f, 0x80A0, 0xAA, gTextAreYouSure[gLanguage + 12]);
         if (pad->y > -0.5f && pad->y < 0.5f) {
             gMenuStickCentered = 1;
         }
@@ -1149,14 +1149,14 @@ s32 menu_show_progress(void) {
 typedef struct { u8 p0[0x80]; s32 sky; s32 sky2; u8 p88[0xCC - 0x88]; u8 on; f32 ang; u8 lit; } GiObj;
 typedef struct { u32 state; u16 slot; u16 timer; GiObj obj[2]; s16 sel; u8 ready; } GiS;
 typedef struct { u32 w0, w1; } GiW;
-extern GiS giG __asm__("D_800E9520");
+extern GiS giG __asm__("gFrontendState");
 extern char *giNames[] __asm__("D_800A61D8");
 extern char *giNew[] __asm__("D_800A6208");
-extern char *giLoc[] __asm__("D_800A6448");
+extern char *giLoc[] __asm__("gTextAsSmartAs");
 typedef struct { s32 t[6]; } GiT6;
 extern GiT6 giTxt[] __asm__("gTextTable");
-extern u16 giTick[] __asm__("D_800A8580");
-extern u16 giTick1 __asm__("D_800A8580+0x2");
+extern u16 giTick[] __asm__("gMenuStickHeld");
+extern u16 giTick1 __asm__("gMenuStickHeld+0x2");
 extern u8 giSnd[] __asm__("gSfxPlayer");
 extern u8 *giPl __asm__("gPlayer");
 extern u8 *giGm __asm__("gCurLevel");
@@ -1170,7 +1170,7 @@ extern GiB giBtnS __asm__("gButtonsPressed");
 extern s32 giSpawn __asm__("gSpawnPoint");
 extern s16 giE0 __asm__("gLevelExitTimer"), giFC __asm__("gDeathTimer");
 extern s8 giE2 __asm__("gLevelExitKind"), giFE __asm__("gDeathFlag"), giD60 __asm__("D_800E0D60");
-extern u8 giRun __asm__("D_800E951C");
+extern u8 giRun __asm__("gFrontendActive");
 u8 *giAsset(s32, s32) __asm__("asset_load_persistent");
 void giTile(GiW **, u8 *, s32, s32, u8) __asm__("backdrop_draw_tile");
 f32 giCos(f32) __asm__("cos_table");

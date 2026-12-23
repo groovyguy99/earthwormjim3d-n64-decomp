@@ -137,12 +137,12 @@ extern s16 D_800A87E8;
 extern s16 gDynLightCount;
 extern M2C_UNK D_800A8A00;
 extern s32 D_800A8A04;
-extern M2C_UNK D_800A8A44;
+extern M2C_UNK gLevelNameIds;
 extern s8 gIsNtsc;
 extern u16 D_800AF142;
 extern u16 D_800AF144;
 extern u8 gHiRes;
-extern M2C_UNK D_800AF147;
+extern M2C_UNK gSmellEnabled;
 extern void *D_800AF148;
 extern s32 D_800AF150;
 extern void *D_800AF154;
@@ -158,7 +158,7 @@ extern M2C_UNK gShowHeap;
 extern u8 D_800AF161;
 extern u8 D_800AF162;
 extern f32 D_800AF164;
-extern f32 D_800AF168;
+extern f32 gFrameTimeScale;
 extern M2C_UNK D_800AF170;
 extern u8 D_800AF1B0;
 extern M2C_UNK D_800AF1C0;
@@ -197,7 +197,7 @@ extern M2C_UNK D_800D40F4;
 extern M2C_UNK gSchedClient;
 extern M2C_UNK gMenuActive;
 extern s32 gMenuMode;
-extern void *D_800D9C84;
+extern void *gDebugMenu;
 extern u8 D_800D9C8D;
 extern M2C_UNK D_800D9D20;
 extern M2C_UNK D_800DFB58;
@@ -222,14 +222,14 @@ extern M2C_UNK D_800E0540;
 extern M2C_UNK gViMesgBuf;
 extern s8 gNoController;
 extern M2C_UNK gStreamDmaMesgBuf;
-extern s32 D_800E7458;
+extern s32 gZBuffer;
 extern s32 D_800E8430;
 extern M2C_UNK gHudBanner;
 extern s16 D_800E859E;
 extern s16 D_800E85A0;
 extern s16 D_800E85A2;
-extern u8 D_800E951C;
-extern M2C_UNK D_800E9520;
+extern u8 gFrontendActive;
+extern M2C_UNK gFrontendState;
 extern M2C_UNK D_800E97B0;
 extern M2C_UNK D_800E97C0;
 extern s32 D_800E9938;
@@ -241,7 +241,7 @@ extern f32 gCameraUpY;
 extern f32 gCameraForwardY;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9C90;
+extern s32 gCameraParams;
 extern s32 D_800E9C94;
 extern s32 D_800E9CA0;
 extern s32 D_800E9CA4;
@@ -249,7 +249,7 @@ extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
 extern f32 D_800E9CE8;
 extern s32 gLevelState;
-extern M2C_UNK D_800E9DA4;
+extern M2C_UNK gCollisionCellSize;
 extern void *D_800E9E50;
 extern s32 D_800E9EEC;
 extern s16 D_800E9EF8;
@@ -362,7 +362,7 @@ void idle_thread_main(s32 arg0) {
     D_800AF144 = 0xF0;
     D_800D2968 = &D_803B5000;
     gHiRes = 0;
-    D_800E7458 = 0x80140000;
+    gZBuffer = 0x80140000;
     memset(&D_803B5000, 0, 0x4B000);
     osViSwapBuffer(D_800D2968);
     osCreatePiManager(0x96, &gPiMgrQueue, &gPiMgrMesgBuf, 8);
@@ -410,7 +410,7 @@ void menu_build_all(void) {
         temp_a0 = D_800D2794 * 4;
         temp_t0 = temp_a0 + (&D_800A5FE0 + 0x78);
         temp_a3 = temp_a0 + (&D_800A5FE0 + 0x90);
-        menu_create(&gMenuActive, *(temp_a0 + &D_800A5FE0), 5, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0x18), 1, 2, &menu_resume, 0, NULL, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x30), (M2C_UNK *)1, 3, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x480), 2, *temp_t0, 1, 2, &menu_resume, 0, 0, 0, *temp_a3, 1, 2, &menu_goto_brain, 0, NULL, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x48), (M2C_UNK *)1, 3, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0x60), 2, *temp_t0, (M2C_UNK *)1, (M2C_UNK *)2, &menu_resume, 0, 0, NULL, *temp_a3, 1, (void *)2, &menu_quit_game, 0, 0, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0xA8), 1, 2, &menu_show_progress, 0, 0, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0xC0), 1, 3, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0xD8), 2, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0xF0), 1, (M2C_UNK *)1, &gMusicEnabled, &menu_music_toggled, NULL, 0, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x108), (M2C_UNK *)1, 1, &D_800AF147, &menu_nop, 0, 0, 0);
+        menu_create(&gMenuActive, *(temp_a0 + &D_800A5FE0), 5, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0x18), 1, 2, &menu_resume, 0, NULL, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x30), (M2C_UNK *)1, 3, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x480), 2, *temp_t0, 1, 2, &menu_resume, 0, 0, 0, *temp_a3, 1, 2, &menu_goto_brain, 0, NULL, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x48), (M2C_UNK *)1, 3, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0x60), 2, *temp_t0, (M2C_UNK *)1, (M2C_UNK *)2, &menu_resume, 0, 0, NULL, *temp_a3, 1, (void *)2, &menu_quit_game, 0, 0, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0xA8), 1, 2, &menu_show_progress, 0, 0, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0xC0), 1, 3, M2C_FIELD((&D_800A5FE0 + temp_a0), M2C_UNK **, 0xD8), 2, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0xF0), 1, (M2C_UNK *)1, &gMusicEnabled, &menu_music_toggled, NULL, 0, 0, M2C_FIELD((&D_800A5FE0 + temp_a0), s32 *, 0x108), (M2C_UNK *)1, 1, &gSmellEnabled, &menu_nop, 0, 0, 0);
     }
     if (D_800AF161 != 0) {
         var_s4 = 0;
@@ -422,7 +422,7 @@ void menu_build_all(void) {
             } while (*(&D_800A8A04 + var_v1) != 0);
         }
         var_s5 = var_s4;
-        var_s1 = M2C_FIELD(M2C_FIELD(D_800D9C84, void **, 0x20), void **, 0x20);
+        var_s1 = M2C_FIELD(M2C_FIELD(gDebugMenu, void **, 0x20), void **, 0x20);
         var_s4_2 = 0;
         if (var_s5 > 0) {
             var_v0 = var_s5 < 6;
@@ -443,7 +443,7 @@ loop_9:
             M2C_FIELD(var_s1, s8 *, 0x18) = (s8) M2C_FIELD(temp_a1, s8 *, 0x14);
             M2C_FIELD(var_s1, void **, 0x20) = heap_reserve(M2C_FIELD(var_s1, s32 *, 0) * 0x34, temp_a1);
             if (var_s3 > 0) {
-                var_s2 = (var_s4_2 * 0x68) + &D_800A8A44;
+                var_s2 = (var_s4_2 * 0x68) + &gLevelNameIds;
                 var_s0 = temp_s0 * 0x34;
                 do {
                     switch (D_800D2794) {           /* irregular */
@@ -526,7 +526,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s8 *, 0x5CD) = 0;
     M2C_FIELD(D_800AF154, s8 *, 0x258) = 0;
     D_800AF164 = 0.5f;
-    D_800AF168 = 0.5f;
+    gFrameTimeScale = 0.5f;
     M2C_FIELD(D_800AF154, s32 *, 0x240) = 0;
     M2C_FIELD(D_800AF154, s32 *, 0x23C) = 0;
     M2C_FIELD(D_800AF154, s32 *, 0x24C) = 0;
@@ -651,8 +651,8 @@ s32 level_load(s16 arg0) {
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
     temp_a2 = arg0 * 0x68;
-    anim_header_load(&D_800E9DA4, *(&D_800A8A04 + temp_a2), temp_a2 + &D_800A8A00);
-    temp_s0 = &D_800E9DA4 - 0x14;
+    anim_header_load(&gCollisionCellSize, *(&D_800A8A04 + temp_a2), temp_a2 + &D_800A8A00);
+    temp_s0 = &gCollisionCellSize - 0x14;
     heap_print_usage("Initialise Terrain        :");
     level_load_all(arg0, temp_s0);
     M2C_FIELD(D_800AF148, f32 *, 0x30) = (f32) D_800EA07C;
@@ -686,24 +686,24 @@ s32 level_load(s16 arg0) {
     save_restore_level_flags(D_800AF154);
     switch (D_800D2794) {
     case 0:
-        var_a1 = *(&D_800A6FF4 + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
+        var_a1 = *(&D_800A6FF4 + (*(&gLevelNameIds + (arg0 * 0x68)) * 0x30));
 block_32:
         hud_banner_set(&D_800E8430, var_a1, 0x78, 0x140, 0x96);
         break;
     case 1:
-        var_a1 = *(&D_800A6FFC + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
+        var_a1 = *(&D_800A6FFC + (*(&gLevelNameIds + (arg0 * 0x68)) * 0x30));
         goto block_32;
     case 2:
-        var_a1 = *(&D_800A7004 + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
+        var_a1 = *(&D_800A7004 + (*(&gLevelNameIds + (arg0 * 0x68)) * 0x30));
         goto block_32;
     case 3:
-        var_a1 = *(&D_800A700C + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
+        var_a1 = *(&D_800A700C + (*(&gLevelNameIds + (arg0 * 0x68)) * 0x30));
         goto block_32;
     case 4:
-        var_a1 = *(&D_800A7014 + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
+        var_a1 = *(&D_800A7014 + (*(&gLevelNameIds + (arg0 * 0x68)) * 0x30));
         goto block_32;
     case 5:
-        var_a1 = *(&D_800A701C + (*(&D_800A8A44 + (arg0 * 0x68)) * 0x30));
+        var_a1 = *(&D_800A701C + (*(&gLevelNameIds + (arg0 * 0x68)) * 0x30));
         goto block_32;
     }
     particles_reset();
@@ -760,7 +760,7 @@ void player_spawn_at(void *arg0) {
         collision_update_zones(&sp20, 1);
         temp_v0 = M2C_FIELD(arg0, s32 *, 0);
         if (temp_v0 != 0) {
-            D_800E9C90 = temp_v0 + 2;
+            gCameraParams = temp_v0 + 2;
         }
         D_800E9C94 = 0;
         temp_s1 = &D_800E9CA4 - 0x1DC;
@@ -862,7 +862,7 @@ void player_return_to_spawn(void *arg0) {
 
     var_s0 = saved_reg_s0;
     M2C_FIELD(D_800AF148, u8 *, 0x2F4) = 0U;
-    D_800E9C90 = 0;
+    gCameraParams = 0;
     M2C_FIELD(arg0, s8 *, 0x16) = 0;
     M2C_FIELD(D_800AF148, s8 *, 0x33C) = 0;
     M2C_FIELD(D_800AF148, u8 *, 0x2F4) = (u8) (M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 0xFC);
@@ -1081,7 +1081,7 @@ loop_5:
     save_disable();
     rumble_motor_init();
     memset(&D_800E8430, 0, 0x1378);
-    D_800E951C = 1;
+    gFrontendActive = 1;
     M2C_FIELD(&gMenuActive, u8 *, 0) = 0U;
     gMenuMode = 0;
     M2C_FIELD(&D_800AF1B0, u8 *, 1) = 0U;
@@ -1134,14 +1134,14 @@ loop_6:
         goto loop_5;
     }
     var_s5 = (var_s5 + 1) & -(M2C_FIELD(&gMenuActive, u8 *, 0) == 0);
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 1) && (((u32) D_800D40EC >> 0xC) & 1 & (var_s5 >= 0x1AU)) && (M2C_FIELD(&gMenuActive, u8 *, 0x11) == 0) && (D_800E951C == 0) && !(dialog_is_open() & 0xFF) && (M2C_FIELD(&D_800E03FC, u16 *, -0x1C) == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
+    if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 1) && (((u32) D_800D40EC >> 0xC) & 1 & (var_s5 >= 0x1AU)) && (M2C_FIELD(&gMenuActive, u8 *, 0x11) == 0) && (gFrontendActive == 0) && !(dialog_is_open() & 0xFF) && (M2C_FIELD(&D_800E03FC, u16 *, -0x1C) == 0) && !(screen_wipe_get_state() & 0xFFFF)) {
         M2C_FIELD(&gMenuActive, s32 *, 0xC) = 0;
         M2C_FIELD(&gMenuActive, u8 *, 0) = 1U;
-        var_v0 = M2C_FIELD(D_800D9C84, void **, 0x24);
+        var_v0 = M2C_FIELD(gDebugMenu, void **, 0x24);
         if (var_v0 != NULL) {
             do {
-                D_800D9C84 = var_v0;
-                var_v0 = M2C_FIELD(D_800D9C84, void **, 0x24);
+                gDebugMenu = var_v0;
+                var_v0 = M2C_FIELD(gDebugMenu, void **, 0x24);
             } while (var_v0 != NULL);
         }
     }
@@ -1169,17 +1169,17 @@ loop_6:
                 }
             }
         } else {
-            if ((M2C_FIELD(&gMenuActive, u8 *, 0) != 0) || (D_800E951C != 0)) {
+            if ((M2C_FIELD(&gMenuActive, u8 *, 0) != 0) || (gFrontendActive != 0)) {
                 input_update(&D_800D40D8);
             }
-            if (game_init(&D_800E9520, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
+            if (game_init(&gFrontendState, &D_800D9D20, &D_800E97B0, D_800AF150) & 0xFF) {
                 var_s6 = 1;
                 game_check_restart();
                 view_update_matrices(D_800AF148, &gLevelState);
                 frame_timer_mark(0xFF0000);
-                game_draw(&D_800D9D20, &D_800E97B0, &gLevelState, D_800AF148, &D_800E9AC8, &D_800E9520 - 0x10F0);
+                game_draw(&D_800D9D20, &D_800E97B0, &gLevelState, D_800AF148, &D_800E9AC8, &gFrontendState - 0x10F0);
                 frame_timer_mark(0xFF00);
-                if (((D_800D9C8D == 0) && (D_800E951C == 0) && (M2C_FIELD(&gMenuActive, u8 *, 0) == 0) && ((gFreezeFrame == 0) || (D_800D40EC & 0x100))) || (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4)) {
+                if (((D_800D9C8D == 0) && (gFrontendActive == 0) && (M2C_FIELD(&gMenuActive, u8 *, 0) == 0) && ((gFreezeFrame == 0) || (D_800D40EC & 0x100))) || (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 4)) {
                     if (D_800AF162 != 0) {
                         D_800AF162 = 0;
                     } else {

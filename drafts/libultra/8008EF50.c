@@ -6,8 +6,8 @@ M2C_UNK osRecvMesg(s32, s16 **, M2C_UNK);        /* extern */
 M2C_UNK osSendMesg(s32, s32 *, M2C_UNK);         /* extern */
 M2C_UNK osScAddClient(s32, s32, s32);               /* extern */
 s32 osScGetCmdQ(s32, void *, M2C_UNK, s32);       /* extern */
-extern M2C_UNK D_800A3E00;
-extern M2C_UNK D_800A3ED0;
+extern M2C_UNK rspbootTextStart;
+extern M2C_UNK rspbootTextEnd;
 extern s32 D_800CB3D0;
 extern s32 D_800CB3D4;
 
@@ -65,8 +65,8 @@ void amSendTask(void *arg0) {
     sp50 = M2C_FIELD(arg0, s32 *, 0);
     temp_a3 = M2C_FIELD(arg0, s32 *, 4);
     sp20 = 2;
-    sp28 = &D_800A3E00;
-    sp2C = &D_800A3ED0 - &D_800A3E00;
+    sp28 = &rspbootTextStart;
+    sp2C = &rspbootTextEnd - &rspbootTextStart;
     sp24 = 0;
     sp54 = temp_a3;
     sp30 = M2C_FIELD(arg0, s32 *, 8);

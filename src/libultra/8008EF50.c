@@ -7,8 +7,8 @@ M2C_UNK osRecvMesg(s32, s16 **, M2C_UNK);     /* extern */
 M2C_UNK osSendMesg(s32, s32 *, M2C_UNK);      /* extern */
 M2C_UNK osScAddClient(s32, s32, s32);         /* extern */
 s32 osScGetCmdQ(s32, void *, M2C_UNK, s32);   /* extern */
-extern M2C_UNK D_800A3E00;
-extern M2C_UNK D_800A3ED0;
+extern M2C_UNK rspbootTextStart;
+extern M2C_UNK rspbootTextEnd;
 extern s32 gAmSched;
 extern s32 gAudioSched;
 
@@ -80,8 +80,8 @@ void amSendTask(AmTaskArg *a) {
     task.t.data_ptr = a->data_ptr;
     new_var = a->data_size;
     task.t.type = 2;
-    task.t.ucode_boot = &D_800A3E00;
-    task.t.ucode_boot_size = ((u8 *)(&D_800A3ED0)) - ((u8 *)(&D_800A3E00));
+    task.t.ucode_boot = &rspbootTextStart;
+    task.t.ucode_boot_size = ((u8 *)(&rspbootTextEnd)) - ((u8 *)(&rspbootTextStart));
     task.t.flags = 0;
     task.t.data_size = new_var;
     task.t.ucode = a->ucode;

@@ -12,7 +12,7 @@ M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, s32, s32, M2C_UNK *); 
 M2C_UNK osInvalDCache(s32, s32);                    /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 extern u32 gHeapLoadPeak;
-extern M2C_UNK D_800BD2C0;
+extern M2C_UNK gCharAnimTable;
 extern M2C_UNK D_800BD2C4;
 extern M2C_UNK D_800BD2C8;
 extern M2C_UNK D_800BD2CC;
@@ -52,7 +52,7 @@ void char_anim_load(s32 arg0) {
         var_s2 = 0;
         *(&D_800BD304 + temp_s0) = heap_reserve_aligned(*(&gCharShadowTable + temp_s0) * 0x10);
         if (*(&gCharShadowTable + temp_s0) != 0) {
-            var_s1 = *(&D_800BD2C0 + temp_s0) + temp_s6;
+            var_s1 = *(&gCharAnimTable + temp_s0) + temp_s6;
             var_s3 = *(&D_800BD2CC + temp_s0) + temp_s6;
             do {
                 temp_s0_2 = *(&D_800BD304 + temp_s0) + (var_s2 * 0x10);

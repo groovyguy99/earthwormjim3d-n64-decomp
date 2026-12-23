@@ -12,10 +12,10 @@ void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
 M2C_UNK mtxf_mul(void *, M2C_UNK *, void *);   /* extern */
 s32 strcmp(M2C_UNK *, M2C_UNK *);            /* extern */
-extern M2C_UNK D_800A5300;
-extern u16 D_800A5398;
-extern u16 D_800A54D8;
-extern u16 D_800A5578;
+extern M2C_UNK gCutsceneKeysYaw;
+extern u16 gCutsceneKeysZ;
+extern u16 gCutsceneKeysX;
+extern u16 gCutsceneKeysY;
 extern M2C_UNK D_800A55B0;
 extern M2C_UNK D_800A55B4;
 extern M2C_UNK D_800A55B6;
@@ -167,10 +167,10 @@ void cutscene_camera_update(void *arg0) {
         return;
     }
     temp_fs0 = (f32) temp_fv0;
-    mtxf_rotate_axis((-curve_eval_keyframes(temp_fs0, (u16 *) var_a0, &D_800A5300) + 90.0f) * 0.01745f, 1, temp_s2);
-    M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((curve_eval_keyframes(temp_fs0, &D_800A54D8) + D_800E0188) - 2.5f);
-    M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) (curve_eval_keyframes(temp_fs0, &D_800A5578) + D_800E018C);
-    M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (-(curve_eval_keyframes(temp_fs0, &D_800A5398) - 22.0f) + D_800E0190);
+    mtxf_rotate_axis((-curve_eval_keyframes(temp_fs0, (u16 *) var_a0, &gCutsceneKeysYaw) + 90.0f) * 0.01745f, 1, temp_s2);
+    M2C_FIELD(temp_s2, f32 *, 0x30) = (f32) ((curve_eval_keyframes(temp_fs0, &gCutsceneKeysX) + D_800E0188) - 2.5f);
+    M2C_FIELD(temp_s2, f32 *, 0x34) = (f32) (curve_eval_keyframes(temp_fs0, &gCutsceneKeysY) + D_800E018C);
+    M2C_FIELD(temp_s2, f32 *, 0x38) = (f32) (-(curve_eval_keyframes(temp_fs0, &gCutsceneKeysZ) - 22.0f) + D_800E0190);
     M2C_FIELD(D_800AF148, u8 *, 0x2F4) = (u8) (M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 0xF7);
     M2C_FIELD(D_800AF148, s8 *, 0x2D0) = 1;
     M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;

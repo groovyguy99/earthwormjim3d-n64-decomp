@@ -62,13 +62,13 @@ void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg
 extern u16 gDebugCollisionCount;
 extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
-extern u8 D_800A8591;
+extern u8 gBeamStepCounter;
 extern u8 D_800A8592;
-extern s32 D_800A8594;
+extern s32 gShotCounter;
 extern M2C_UNK D_800A85A0;
 extern M2C_UNK D_800A85A1;
 extern M2C_UNK D_800A85A2;
-extern M2C_UNK D_800A85B4;
+extern M2C_UNK gTextJitterTable;
 extern u8 D_800A87A0;
 extern M2C_UNK D_800AED24;
 extern M2C_UNK D_800AED26;
@@ -96,7 +96,7 @@ extern u8 D_800E03E2;
 extern M2C_UNK gCoordsText;
 extern u8 D_800E0D60;
 extern u8 gNoController;
-extern M2C_UNK D_800E7478;
+extern M2C_UNK gWeaponTypes;
 extern s32 D_800E747C;
 extern s16 D_800E7480;
 extern s16 D_800E7482;
@@ -259,8 +259,8 @@ extern f32 D_800E778C;
 extern f32 D_800E7790;
 extern s16 D_800E7794;
 extern M2C_UNK D_800E8430;
-extern s8 D_800E951C;
-extern s32 D_800E9520;
+extern s8 gFrontendActive;
+extern s32 gFrontendState;
 extern s16 D_800E9526;
 extern s16 D_800E96EC;
 extern u8 D_800E96F0;
@@ -283,7 +283,7 @@ extern f32 D_800E9C00;
 extern f32 D_800E9C08;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9D3C;
+extern s32 gCameraScripted;
 extern s32 D_800E9FE0;
 
 void enemy_hit_by_beam(void **arg0, s16 arg1) {
@@ -392,8 +392,8 @@ loop_4:
             temp_fv1_2 = sp28 - M2C_FIELD(temp_v0, f32 *, 0x78);
             if (fabs((f64) ((temp_fv0 * temp_fv0) + (temp_fv1_2 * temp_fv1_2))) < 36.0) {
                 enemy_hit_by_beam(arg2, sp70);
-                temp_v0_2 = D_800A8591 & 1;
-                D_800A8591 += 1;
+                temp_v0_2 = gBeamStepCounter & 1;
+                gBeamStepCounter += 1;
                 var_fs0 = (f32) var_s3 * 8.0f;
                 if (temp_v0_2 == 0) {
                     sp60 = M2C_FIELD(arg0, f32 *, 0);
@@ -441,8 +441,8 @@ block_22:
                     D_800A8592 = 0;
                     break;
                 }
-                temp_v0_4 = D_800A8591 & 1;
-                D_800A8591 += 1;
+                temp_v0_4 = gBeamStepCounter & 1;
+                gBeamStepCounter += 1;
                 var_fs0 = (f32) var_s3 * 8.0f;
                 if (temp_v0_4 == 0) {
                     sp60 = M2C_FIELD(arg0, f32 *, 0);
@@ -464,8 +464,8 @@ block_22:
         }
     } else {
 block_27:
-        temp_v1_2 = D_800A8591;
-        D_800A8591 = temp_v1_2 + 1;
+        temp_v1_2 = gBeamStepCounter;
+        gBeamStepCounter = temp_v1_2 + 1;
         sp28 -= sp38;
         sp20 -= sp30;
         sp24 -= sp34;
@@ -564,7 +564,7 @@ void projectile_fire(s16 arg0, u16 arg1, f32 *arg2, f32 *arg3, u16 arg4, f32 arg
     void *var_s0;
 
     var_fs2 = 1.0f;
-    temp_s3 = (arg4 << 5) + &D_800E7478;
+    temp_s3 = (arg4 << 5) + &gWeaponTypes;
     temp_v1 = M2C_FIELD(temp_s3, u32 *, 0);
     sp5E = arg1;
     switch (temp_v1) {                              /* switch 1 */
@@ -666,7 +666,7 @@ loop_23:
         }
         break;
     case 1:                                         /* switch 1 */
-        if (!(D_800A8594 & 3)) {
+        if (!(gShotCounter & 3)) {
             temp_a0_3 = M2C_FIELD(arg2, f32 *, 8);
             sp28 = M2C_FIELD(arg2, f32 *, 0);
             sp2C = M2C_FIELD(arg2, f32 *, 4);
@@ -679,7 +679,7 @@ loop_23:
             sp1C = (rand_signed_float() * 0.3f) + 0.7f;
             obj_spawn(0x04050805, 0x1EU, &sp28, 0.5f, &sp18, -1);
         }
-        D_800A8594 += 1;
+        gShotCounter += 1;
         temp_a0_4 = M2C_FIELD(arg2, f32 *, 8);
         sp38 = M2C_FIELD(arg2, f32 *, 0);
         sp3C = M2C_FIELD(arg2, f32 *, 4);
@@ -1103,7 +1103,7 @@ void projectile_table_init(void) {
     void *temp_v1_5;
     void *temp_v1_6;
 
-    M2C_FIELD(&D_800E7478, s32 *, 0) = 0;
+    M2C_FIELD(&gWeaponTypes, s32 *, 0) = 0;
     sp14 = 0x0B41040C;
     sp4 = 0x200094;
     D_800E747C = 0xC;
@@ -1115,8 +1115,8 @@ void projectile_table_init(void) {
     D_800E7488 = 10.0f;
     D_800E748C = 0.1f;
     D_800E7490 = 0.7f;
-    M2C_FIELD(&D_800E7478, s32 *, 0x300) = 0;
-    temp_v1 = (&D_800E7478 + 0x300) - 0x20;
+    M2C_FIELD(&gWeaponTypes, s32 *, 0x300) = 0;
+    temp_v1 = (&gWeaponTypes + 0x300) - 0x20;
     D_800E777C = 0x0BC00100;
     D_800E7780 = 0x5A;
     D_800E7788 = 10.0f;
@@ -1917,7 +1917,7 @@ s32 player_find_target(void *arg0, void *arg1) {
     var_s4 = -1;
     var_s1 = 0;
     var_s6 = NULL;
-    temp_fp = (M2C_FIELD(arg0, s32 *, 0x27C) << 5) + &D_800E7478;
+    temp_fp = (M2C_FIELD(arg0, s32 *, 0x27C) << 5) + &gWeaponTypes;
     if (M2C_FIELD(arg1, s32 *, 0x15C) > 0) {
         var_s2 = arg1;
         do {
@@ -2096,9 +2096,9 @@ s32 hud_get_boss_icon(void) {
 
 void hud_init(void) {
     memset(&D_800E8430, 0, 0x1378);
-    D_800E951C = 1;
+    gFrontendActive = 1;
     D_800E9526 = 0;
-    D_800E9520 = 0;
+    gFrontendState = 0;
     heap_toggle_lock(1);
 }
 
@@ -4118,7 +4118,7 @@ block_17:
                 M2C_FIELD(temp_s1_17, s32 *, 4) = -1;
                 *arg0 = temp_s1_17 + 8;
             }
-            if ((M2C_FIELD(arg2, s32 *, 0x2F0) == 0x18) && (D_800E9D3C == 0)) {
+            if ((M2C_FIELD(arg2, s32 *, 0x2F0) == 0x18) && (gCameraScripted == 0)) {
                 if (M2C_FIELD(arg2, u8 *, 0x490) == 2) {
                     hud_draw_icon(arg0, 0x96, 0x71, 0x2899U, 0xFF);
                 }
@@ -4362,9 +4362,9 @@ s32 hud_banner_draw(void **arg0, void *arg1) {
                         temp_v1_2 = (var_s3 * 3) + temp_a2;
                         temp_a1 = (var_s3 * 4) + temp_a2;
                         temp_a2_2 = sp18;
-                        temp_fs0 = ((f32) *(((temp_v1_2 - ((((s32) MULT_HI(temp_v1_2, sp2C) >> 2) - (temp_v1_2 >> 0x1F)) * 0x16)) * 2) + &D_800A85B4) * 0.03f) + 0.80999994f;
+                        temp_fs0 = ((f32) *(((temp_v1_2 - ((((s32) MULT_HI(temp_v1_2, sp2C) >> 2) - (temp_v1_2 >> 0x1F)) * 0x16)) * 2) + &gTextJitterTable) * 0.03f) + 0.80999994f;
                         sp18 = temp_a2_2 + 8;
-                        temp_s0 = ((s32) (var_s7 << 0x18) >> 0x13) + (*(((temp_a1 - ((((s32) MULT_HI(temp_a1, sp2C) >> 2) - (temp_a1 >> 0x1F)) * 0x16)) * 2) + &D_800A85B4) + 0x50);
+                        temp_s0 = ((s32) (var_s7 << 0x18) >> 0x13) + (*(((temp_a1 - ((((s32) MULT_HI(temp_a1, sp2C) >> 2) - (temp_a1 >> 0x1F)) * 0x16)) * 2) + &gTextJitterTable) + 0x50);
                         M2C_FIELD(temp_a2_2, s32 *, 0) = 0xFB000000;
                         M2C_FIELD(temp_a2_2, s32 *, 4) = (s32) (((u16) M2C_FIELD(arg1, u16 *, 0) >> 1) & 0xFF);
                         temp_fv0 = (s32) (((f32) var_fp + ((f32) (var_s5 * 0x18) * 0.9f)) - (f32) (var_s5 * 8));
@@ -4836,7 +4836,7 @@ void text_draw(void **arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, M2C_UNK *arg
         do {
             temp_a1 = *var_a0;
             if (temp_a1 != 0x40) {
-                if ((M2C_FIELD(D_800AF148, u8 *, 0x5B0) != 0) && (D_800E9520 != 1) && (((temp_a1 == 0x4A) | (temp_a1 == 0x6A)) != 0) && (*(&sp19 + var_s2) == 0x69) && (*(&sp1A + var_s2) == 0x6D)) {
+                if ((M2C_FIELD(D_800AF148, u8 *, 0x5B0) != 0) && (gFrontendState != 1) && (((temp_a1 == 0x4A) | (temp_a1 == 0x6A)) != 0) && (*(&sp19 + var_s2) == 0x69) && (*(&sp1A + var_s2) == 0x6D)) {
                     *var_a2 = 0x4B;
                     var_a2 += 1;
                     var_a0 += 1;
@@ -4931,7 +4931,7 @@ block_29:
                         temp_s4 = font_char_width((u8) *temp_s1, temp_a1_2);
                         if (sp27F != 0) {
                             var_a2_2 = (s32) (var_fs0_2 - ((f32) (0x16 - temp_s4) * 0.5f * arg1));
-                            var_a3 = (s32) ((f32) var_fp - (2.0f * ((f32) *(&D_800A85B4 + (((var_s6 + sp148 + M2C_FIELD(D_800AF154, s32 *, 0x25C)) % 22) * 2)) * 0.018f * arg2 * arg1)));
+                            var_a3 = (s32) ((f32) var_fp - (2.0f * ((f32) *(&gTextJitterTable + (((var_s6 + sp148 + M2C_FIELD(D_800AF154, s32 *, 0x25C)) % 22) * 2)) * 0.018f * arg2 * arg1)));
                         } else {
                             var_a3 = var_fp;
                             var_a2_2 = (s32) (var_fs0_2 - ((f32) (0x16 - temp_s4) * 0.5f * arg1));

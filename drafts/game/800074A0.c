@@ -19,11 +19,11 @@ s32 dialog_advance_page();                                /* static */
 M2C_UNK *dialog_load_text(s32 arg0, void *, s8);       /* static */
 M2C_UNK *dialog_set_text(s32 arg0, void *, s8);       /* static */
 extern M2C_UNK D_6440B0;
-extern M2C_UNK D_800A61C0;
-extern u8 D_800A6800;
-extern u8 D_800A6808;
-extern u8 D_800A6810;
-extern u8 D_800A6818;
+extern M2C_UNK gTextMore;
+extern u8 gDialogColor0;
+extern u8 gDialogColor1;
+extern u8 gDialogColor2;
+extern u8 gDialogColor3;
 extern void *D_800A6820;
 extern u32 D_800A6824;
 extern u8 gHiRes;
@@ -300,16 +300,16 @@ u8 *dialog_get_color(void) {
     u8 *var_v0;
 
     if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
-        var_v0 = &D_800A6810;
+        var_v0 = &gDialogColor2;
         if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
-            return &D_800A6818;
+            return &gDialogColor3;
         }
         /* Duplicate return node #5. Try simplifying control flow for better match */
         return var_v0;
     }
-    var_v0 = &D_800A6808;
+    var_v0 = &gDialogColor1;
     if (M2C_FIELD(D_800A6820, u8 *, 0x895) == 0) {
-        var_v0 = &D_800A6800;
+        var_v0 = &gDialogColor0;
     }
     return var_v0;
 }
@@ -329,17 +329,17 @@ void dialog_layout_line(s32 arg0) {
     var_a2 = D_800A6820 + (((arg0 & 0xFF) * 0x2A) + 0x80E);
     var_a1 = D_800A6820 + 0x896;
     if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
-        var_a0 = &D_800A6810;
+        var_a0 = &gDialogColor2;
         var_v1 = 0;
         if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
-            var_a0 = &D_800A6818;
+            var_a0 = &gDialogColor3;
             goto block_5;
         }
     } else {
-        var_a0 = &D_800A6800;
+        var_a0 = &gDialogColor0;
         var_v1 = 0;
         if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
-            var_a0 = &D_800A6808;
+            var_a0 = &gDialogColor1;
 block_5:
             var_v1 = 0;
         }
@@ -366,17 +366,17 @@ block_5:
                     M2C_FIELD(D_800A6820, u8 *, 0x894) = (u8) (M2C_FIELD(D_800A6820, u8 *, 0x894) ^ 1);
                 }
                 if (M2C_FIELD(D_800A6820, u8 *, 0x894) != 0) {
-                    var_a0_2 = &D_800A6810;
+                    var_a0_2 = &gDialogColor2;
                     var_v1_3 = 0;
                     if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
-                        var_a0_2 = &D_800A6818;
+                        var_a0_2 = &gDialogColor3;
                         goto block_19;
                     }
                 } else {
-                    var_a0_2 = &D_800A6800;
+                    var_a0_2 = &gDialogColor0;
                     var_v1_3 = 0;
                     if (M2C_FIELD(D_800A6820, u8 *, 0x895) != 0) {
-                        var_a0_2 = &D_800A6808;
+                        var_a0_2 = &gDialogColor1;
 block_19:
                         var_v1_3 = 0;
                     }
@@ -632,7 +632,7 @@ void dialog_draw(void **arg0) {
         dialog_layout_line(2);
         text_draw(arg0, 0x3EE66666, 0, var_s0_2, 0xB4, D_800A6820 + 0x896);
         if (M2C_FIELD(D_800A6820, u8 *, 9) != 0) {
-            text_draw(arg0, 0x3EB33333, 0x3F800000, 0xF0, 0xCD, *(&D_800A61C0 + (D_800D2794 * 4)));
+            text_draw(arg0, 0x3EB33333, 0x3F800000, 0xF0, 0xCD, *(&gTextMore + (D_800D2794 * 4)));
         }
         temp_v0 = M2C_FIELD(D_800A6820, u16 *, 4);
         if (temp_v0 != 0) {

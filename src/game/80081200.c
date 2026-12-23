@@ -90,9 +90,9 @@ typedef struct {
     u8 pad[7];
 } RumbleEnt;
 extern RumbleEnt gReplayTable[];
-extern M2C_UNK D_800AF104;
+extern M2C_UNK gReplayRomTable;
 extern u8 gReplayIndex;
-extern s32 D_800AF124;
+extern s32 gDebugCodeLastButton;
 extern s32 D_800AF128;
 extern s32 D_800AF12C;
 extern s32 gIdleInputCount;
@@ -105,14 +105,14 @@ extern u8 gShowTimer;
 extern u8 gFrameCompensate;
 extern u8 gDebugMenuEnabled;
 extern f32 gTimeScale;
-extern f32 D_800AF168;
+extern f32 gFrameTimeScale;
 extern M2C_UNK D_800C3090;
 extern M2C_UNK str_timer;
 extern M2C_UNK D_800C30A0;
 extern M2C_UNK str_1_sec;
 extern M2C_UNK D_800C30F0;
 extern M2C_UNK D_800C3440;
-extern M2C_UNK D_800C63C0;
+extern M2C_UNK gReplayBuffer;
 typedef struct {
     u16 button;
     s8 stick_x;
@@ -146,8 +146,8 @@ extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern M2C_UNK gPiDmaQueue;
 extern s32 gReplayData;
-extern u8 D_800E951C;
-extern s32 D_800E9520;
+extern u8 gFrontendActive;
+extern s32 gFrontendState;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB8;
 extern f32 gCameraRightX;
@@ -418,11 +418,11 @@ void frame_timer_end(void) {
     frame_timer_mark(0xFFFFFF);
     dt = prof_get_ms(0);
     if (gLevelExitTimer != 0) {
-        D_800AF168 = gTimeScale = 1.0f;
+        gFrameTimeScale = gTimeScale = 1.0f;
     } else if (gFrameCompensate == 0 || *(u8 *)((u8 *)gPlayer + 0x32A) == 2 || *(u8 *)((u8 *)gPlayer + 0x2A2) != 0) {
-        D_800AF168 = gTimeScale = 0.73f;
+        gFrameTimeScale = gTimeScale = 0.73f;
     } else {
-        D_800AF168 = gTimeScale = dt / 0.05f;
+        gFrameTimeScale = gTimeScale = dt / 0.05f;
         if (gTimeScale > 1.0f) {
             gTimeScale = 1.0f;
         }
@@ -440,7 +440,7 @@ void frame_timer_end(void) {
     }
     {
         f32 a = gTimeScale * 0.01f;
-        f32 b = D_800AF168 * 0.01f;
+        f32 b = gFrameTimeScale * 0.01f;
         *(f32 *)((u8 *)gCurLevel + 0x240) = a;
         *(f32 *)((u8 *)gCurLevel + 0x248) = b;
     }
@@ -752,9 +752,9 @@ void replay_load(id) u16 id;
     u32 rom;
     u32 buf;
     u32 off;
-    rom = ((u32 *)(&D_800AF104))[id * 2] + ((u32)(&D_64FB90));
+    rom = ((u32 *)(&gReplayRomTable))[id * 2] + ((u32)(&D_64FB90));
     new_var = rom;
-    buf = ((u32)(&D_800C63C0)) & (~0xF);
+    buf = ((u32)(&gReplayBuffer)) & (~0xF);
     off = new_var;
     rom &= ~0xF;
     off -= rom;
@@ -819,7 +819,7 @@ void cont_read(CrrCtx *c) {
     dirs = crr_dirs;
     rep = 0;
     if (*((u8 *)gPlayer + 0x32A) == 2 && gMenuActive == 0) {
-        rep = D_800E951C == 0;
+        rep = gFrontendActive == 0;
     }
     k = 0;
     if (c->port >= 0) {
@@ -864,13 +864,13 @@ void cont_read(CrrCtx *c) {
     }
     if ((u8)(p->x + 4) >= 9) {
         c->x = p->x;
-        D_800AF124 = 0;
+        gDebugCodeLastButton = 0;
     } else {
         c->x = 0;
     }
     if ((u8)(p->y + 4) >= 9) {
         c->y = p->y;
-        D_800AF124 = 0;
+        gDebugCodeLastButton = 0;
     } else {
         c->y = 0;
     }
@@ -907,33 +907,33 @@ void cont_read(CrrCtx *c) {
         }
     }
     if (D_800AF141 == 0) {
-        if (D_800AF124 != 0 && D_800AF124 != c->held && c->held != 0) {
-            if (D_800AF124 == 8 && c->held == 1) {
-                D_800AF124 = c->held;
-            } else if (D_800AF124 == 1) {
+        if (gDebugCodeLastButton != 0 && gDebugCodeLastButton != c->held && c->held != 0) {
+            if (gDebugCodeLastButton == 8 && c->held == 1) {
+                gDebugCodeLastButton = c->held;
+            } else if (gDebugCodeLastButton == 1) {
                 if (c->held == 4) {
-                    D_800AF124 = c->held;
+                    gDebugCodeLastButton = c->held;
                 } else {
-                    D_800AF124 = 0;
+                    gDebugCodeLastButton = 0;
                 }
-            } else if (D_800AF124 == 4) {
+            } else if (gDebugCodeLastButton == 4) {
                 if (c->held == 2) {
-                    D_800AF124 = c->held;
+                    gDebugCodeLastButton = c->held;
                 } else {
-                    D_800AF124 = 0;
+                    gDebugCodeLastButton = 0;
                 }
-            } else if (D_800AF124 == 2) {
+            } else if (gDebugCodeLastButton == 2) {
                 if (c->held == 8) {
                     gDebugMenuEnabled = 1;
                     ((void (*)(void))menu_build_all)();
                 }
-                D_800AF124 = 0;
+                gDebugCodeLastButton = 0;
             }
-        } else if (D_800AF124 == 0 && c->held != 0) {
+        } else if (gDebugCodeLastButton == 0 && c->held != 0) {
             if (c->held == 8) {
-                D_800AF124 = c->held;
+                gDebugCodeLastButton = c->held;
             } else {
-                D_800AF124 = 0;
+                gDebugCodeLastButton = 0;
             }
         }
     }
@@ -983,17 +983,17 @@ void input_update(u8 *a) {
     if (((u8 *)gCurLevel)[0x258] != 0) {
         gIdleInputCount++;
     }
-    if (gMenuActive != 0 || D_800E951C != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
+    if (gMenuActive != 0 || gFrontendActive != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
         gIdleInputCount = 0;
     }
     fl = 0;
     if (PL[0x32A] == 2 && gMenuActive == 0) {
-        fl = D_800E951C == 0;
+        fl = gFrontendActive == 0;
     }
     if (fl | ((u32)~*(s32 *)(a + 0x18) >> 31)) {
         cont_read(a);
     }
-    if (PL[0x2A3] != 0 || D_800E951C != 0 || gMenuActive != 0) {
+    if (PL[0x2A3] != 0 || gFrontendActive != 0 || gMenuActive != 0) {
         return;
     }
     if (PL[0xC0] != 0) {
@@ -1108,7 +1108,7 @@ void input_update(u8 *a) {
             *(u32 *)(a + 0x14) = 0;
         }
     }
-    if (gLevelExitTimer == 0 && (u32)(D_800E9520 - 7) >= 2 && PLW(0xF4) == 0 && gMenuActive == 0) {
+    if (gLevelExitTimer == 0 && (u32)(gFrontendState - 7) >= 2 && PLW(0xF4) == 0 && gMenuActive == 0) {
         if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
             player_start_whip(PL);
         }

@@ -2,14 +2,14 @@
 
 #include "m2c_macros.h"
 
-extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
+extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
 extern u8 gLevelExitKind;
 extern u16 gLevelExitTimer;
 extern f32 gCameraBlend;
 extern u16 screen_wipe_get_state(void);
 extern void player_return_to_spawn(void *);
 
-extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
+extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
 extern u16 gDrawnMtxCount;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
@@ -37,13 +37,13 @@ M2C_UNK player_add_lives(void *, M2C_UNK);       /* extern */
 M2C_UNK player_advance_anim_frame(void *);         /* extern */
 M2C_UNK player_set_anim(M2C_UNK, void *); /* extern */
 M2C_UNK player_update_footstep_sfx(void *);         /* extern */
-extern s32 D_800E0534;
-extern s32 D_800A6EF0;
+extern s32 gDeathCause;
+extern s32 gDeathCameraFrame;
 extern u8 D_800A6EF4;
 extern s32 D_800A6EF8;
-extern f32 D_800A6EFC;
+extern f32 gDeathCameraTimer;
 extern f32 gTimeScale;
-extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
+extern M2C_UNK gPlayerAnimFrameCounts; /* unable to generate initializer: unknown type */
 extern M2C_UNK gViewMatrix;
 
 typedef struct {
@@ -55,8 +55,8 @@ extern CftSt cft_st[] __asm__("gPlayerStateAnims");
 void camera_follow_target(u8 *p) {
     s32 lim;
 
-    if (D_800E0534 > 0) {
-        switch (D_800E0534) {
+    if (gDeathCause > 0) {
+        switch (gDeathCause) {
             case 1:
                 player_set_anim(0x16, p);
                 break;
@@ -74,18 +74,18 @@ void camera_follow_target(u8 *p) {
     if (*(s32 *)(p + 0xFC) != 0) {
         *(s32 *)(p + 0xFC) = 0;
     }
-    if (D_800A6EF8 != 0 && D_800E0534 != 3) {
-        D_800A6EF0 = 0;
+    if (D_800A6EF8 != 0 && gDeathCause != 3) {
+        gDeathCameraFrame = 0;
         *(u16 *)(p + 0xCA) = 0;
         D_800A6EF8 = 0;
     } else {
-        D_800A6EFC += gTimeScale;
-        if (D_800A6EFC > 1.0f) {
-            D_800A6EF0++;
-            if (D_800E0534 != 3 && D_800A6EF4 == 0) {
+        gDeathCameraTimer += gTimeScale;
+        if (gDeathCameraTimer > 1.0f) {
+            gDeathCameraFrame++;
+            if (gDeathCause != 3 && D_800A6EF4 == 0) {
                 player_advance_anim_frame(p);
             }
-            D_800A6EFC -= 1.0f;
+            gDeathCameraTimer -= 1.0f;
         }
     }
     if (!(*(u16 *)(p + 0xCA) < cft_st[*(u16 *)(p + 0xC8)].len - 1)) {
@@ -96,10 +96,10 @@ void camera_follow_target(u8 *p) {
     } else {
         lim = cft_st[*(u16 *)(p + 0xC8)].len + 40;
     }
-    if (lim < D_800A6EF0) {
+    if (lim < gDeathCameraFrame) {
         p[0x2D0] = 1;
-        D_800E0534 = 0;
-        D_800A6EF0 = 0;
+        gDeathCause = 0;
+        gDeathCameraFrame = 0;
         D_800A6EF4 = 0;
         player_add_lives(p, -1);
         player_set_anim(3, p);
@@ -130,7 +130,7 @@ void camera_follow_update(u8 *cam, u8 *pl) {
     CfuV p;
     f32 k;
 
-    switch (D_800E0534) {
+    switch (gDeathCause) {
     case 1:
         *(CfuM *)pl = cfu_ident;
         *(f32 *)(pl + 0x30) = 3.0f;
@@ -138,10 +138,10 @@ void camera_follow_update(u8 *cam, u8 *pl) {
         CFUF(0x138) = -30.0f;
         CFUF(0x13C) = -15.0f;
         CFUF(0x140) = 20.0f;
-        if (D_800A6EF0 < 10) {
+        if (gDeathCameraFrame < 10) {
             k = 0.25f;
-        } else if (D_800A6EF0 < 16) {
-            k = (f32)(15 - D_800A6EF0) / 20.0f;
+        } else if (gDeathCameraFrame < 16) {
+            k = (f32)(15 - gDeathCameraFrame) / 20.0f;
         } else {
             k = 0.0f;
         }
@@ -730,10 +730,10 @@ void gfx_reset_model_mtx(void) {
 }
 
 extern u8 pcc_no_ctrl __asm__("gNoController");
-extern s32 pcc_mode __asm__("D_800E9520");
+extern s32 pcc_mode __asm__("gFrontendState");
 extern s32 pcc_maxgfx __asm__("D_800A6FE8");
-extern u8 pcc_boot[] __asm__("D_800A3E00");
-extern u8 pcc_ucode[] __asm__("D_800A3ED0");
+extern u8 pcc_boot[] __asm__("rspbootTextStart");
+extern u8 pcc_ucode[] __asm__("rspbootTextEnd");
 extern u8 pcc_udata[] __asm__("D_800BE5A0");
 extern u8 pcc_stack[] __asm__("D_800EA9D0");
 extern u8 pcc_out[] __asm__("D_800EAE00");
@@ -868,7 +868,7 @@ extern u16 gScreenHeight;
 extern s32 gFramebufferIndex;
 extern u16 *gFramebuffers;
 extern u8 gHiRes;
-extern u8 *D_800E7458;
+extern u8 *gZBuffer;
 extern u8 gVideoDither;
 extern Gfx D_800B1278[], D_800B11F0[], D_800B11C8[], D_800B11A0[];
 extern u8 D_1000000[];
@@ -882,10 +882,10 @@ void gfx_draw_border(Gfx **gp) {
     } else {
         GDB_W(0x06000000, D_800B11F0);
     }
-    GDB_W(0xFE000000, D_800E7458 - 0x80000000);
+    GDB_W(0xFE000000, gZBuffer - 0x80000000);
     GDB_W(0xBA001402, 0x300000);
     GDB_W(0xB900031D, 0);
-    GDB_W(0xFF100000 | ((gScreenWidth - 1) & 0xFFF), D_800E7458 - 0x80000000);
+    GDB_W(0xFF100000 | ((gScreenWidth - 1) & 0xFFF), gZBuffer - 0x80000000);
     gfx_set_fill_border(&g);
     if (gHiRes) {
         GDB_W(0x06000000, D_800B11C8);
@@ -983,9 +983,9 @@ typedef struct GdRL {
     s32 id;
     struct GdRL *next;
 } GdRL;
-extern u8 D_800E951C;
-extern s32 D_800E9520_a[] __asm__("D_800E9520");
-extern s32 D_800E9D3C;
+extern u8 gFrontendActive;
+extern s32 D_800E9520_a[] __asm__("gFrontendState");
+extern s32 gCameraScripted;
 extern f32 D_800E95F8;
 extern void *D_800E95A8;
 extern void *D_800E95AC;
@@ -998,7 +998,7 @@ extern u16 gDebugObjCount;
 extern u16 gDebugPolyCount;
 extern Gfx D_800A6F60[];
 extern Gfx D_800A6F28[];
-extern u8 *D_800A6490[];
+extern u8 *gTextGameOver[];
 extern s16 gLanguage;
 extern u8 gHudState[];
 extern u8 gHudBanner[];
@@ -1132,7 +1132,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
     first = 0;
     dyn_lights_update();
     nvis = 0;
-    if (D_800E951C == 0) {
+    if (gFrontendActive == 0) {
         level_stream_dma(AH(pl, 0xC8), AH(pl, 0xCA), 1);
     }
     char_anim_reset_buffer();
@@ -1163,7 +1163,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         }
         GD_X(0xBC00000E, AH(cam, 0x40));
         cs = LV_H(0x16) * (LV_H(0x14) >> 3);
-        if (gLevelExitTimer == 0 && D_800E9D3C == 0) {
+        if (gLevelExitTimer == 0 && gCameraScripted == 0) {
             x0 = AF(GP, 0x30) / cs;
             z0 = AF(GP, 0x38) / cs;
         } else {
@@ -1240,9 +1240,9 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         if ((u32)(D_800E9520_a[0] - 1) < 2) {
             cutscene_update_player(&g);
         }
-        if (PL_W(0xF4) == 4 && D_800E0534 < 3) {
-            D_800E95F8 = D_800A6EF0 * 0.05f;
-            if (D_800A6EF0 == 0) {
+        if (PL_W(0xF4) == 4 && gDeathCause < 3) {
+            D_800E95F8 = gDeathCameraFrame * 0.05f;
+            if (gDeathCameraFrame == 0) {
                 u8 *b;
                 D_800E95A8 = 0;
                 D_800E95AC = 0;
@@ -1267,11 +1267,11 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             GD_W(0xB7000000, 0x21005);
         }
         GD_W(0x01010040, cam + 0x80000048);
-        if (PL_W(0xF4) == 4 && D_800E0534 < 3) {
+        if (PL_W(0xF4) == 4 && gDeathCause < 3) {
             s32 alpha;
             GD_W(0xB7000000, 0x21005);
-            if (D_800A6EF0 < 3) {
-            switch (D_800A6EF0) {
+            if (gDeathCameraFrame < 3) {
+            switch (gDeathCameraFrame) {
                 case 0:
                     alpha = 0xFF;
                     break;
@@ -1289,9 +1289,9 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
             GD_W(0xEE000000, 0);
             GD_W(0xF6000000 | ((gScreenWidth & 0x3FF) << 14) | ((gScreenHeight & 0x3FF) << 2), 0);
             }
-            if (PL_W(0x100) == 0 && D_800A6EF0 >= 0x32) {
-                if (D_800A6EF0 == 0x32) {
-                    hud_banner_set(gHudState, D_800A6490[gLanguage], 0x3C, 0x140, 0x96);
+            if (PL_W(0x100) == 0 && gDeathCameraFrame >= 0x32) {
+                if (gDeathCameraFrame == 0x32) {
+                    hud_banner_set(gHudState, gTextGameOver[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 hud_banner_update(gHudBanner);
                 GD_W(0xBA001301, 0);
@@ -1312,7 +1312,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         if (screen_wipe_get_state() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
             player_draw(&g, pl, 0);
         }
-        if (PL_W(0xF4) != 4 || D_800E0534 >= 3) {
+        if (PL_W(0xF4) != 4 || gDeathCause >= 3) {
             if (gMenuActive == 0) {
                 obj_place_shadow(*(u8 **)(GP + 0x450), AF(GP, 0x30), AF(GP, 0x34), AF(GP, 0x38));
                 if (AW(GP, 0x2F0) == 0x18) {

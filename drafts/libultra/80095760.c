@@ -8,7 +8,7 @@ u64 osGetTime();                                /* extern */
 M2C_UNK osSetTimer(M2C_UNK *, s32, s32, M2C_UNK *, M2C_UNK *); /* extern */
 void __osContGetInitData(s8 *arg0, s16 *arg1);            /* static */
 void __osPackRequestData(s8 arg0);                        /* static */
-extern s32 D_800AF820;
+extern s32 __osContinitialized;
 extern M2C_UNK D_800D4130;
 extern s32 D_800D4168;
 extern s32 D_800D416C;
@@ -25,10 +25,10 @@ s32 osContInit(M2C_UNK *arg0, s8 *arg1, s16 *arg2) {
     u64 temp_ret;
     u64 temp_v0;
 
-    if (D_800AF820 != 0) {
+    if (__osContinitialized != 0) {
         return 0;
     }
-    D_800AF820 = 1;
+    __osContinitialized = 1;
     temp_ret = osGetTime();
     temp_v0 = temp_ret;
     if (temp_v0 == 0) {

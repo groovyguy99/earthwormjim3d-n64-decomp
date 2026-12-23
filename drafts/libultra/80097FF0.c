@@ -12,7 +12,7 @@ extern M2C_UNK *D_800AF8A0;
 extern s32 D_800D27A8;
 extern s32 D_800D296C;
 extern u32 D_800D4204;
-extern s32 D_800D8F7C;
+extern s32 __osViIntrCount;
 extern s32 D_800E0180;
 extern s32 D_800E0184;
 extern s32 D_800E1AA0;
@@ -23,7 +23,7 @@ void __osTimerServicesInit(void) {
     D_800E0180 = 0;
     D_800E0184 = 0;
     D_800D27A8 = 0;
-    D_800D8F7C = 0;
+    __osViIntrCount = 0;
     M2C_FIELD(D_800AF8A0, s32 *, 0x10) = 0;
     M2C_FIELD(D_800AF8A0, s32 *, 0x14) = 0;
     M2C_FIELD(D_800AF8A0, s32 *, 8) = 0;

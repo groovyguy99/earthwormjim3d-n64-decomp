@@ -41,8 +41,8 @@ s16 D_800AEE34[] = {
     9267, 9268,
 };
 
-s32 D_800AEEC8 = 1;
+s32 gObjNextSlot = 1;
 
-s32 D_800AEECC = 0;
+s32 gObjFrameTimer = 0;
 
 s32 D_800AEED0[] = { 0, 0, 0, 0 };

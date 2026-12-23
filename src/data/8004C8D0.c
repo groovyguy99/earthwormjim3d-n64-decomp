@@ -1,20 +1,20 @@
 #include "common.h"
 
-s16 D_800A87B0 = 10;
+s16 gHangReleaseTimer = 10;
 
-s16 D_800A87B2 = 0;
+s16 gIdleSwayDir = 0;
 
-s32 D_800A87B4 = 0;
+s32 gIdleSwayAngle = 0;
 
-u8 D_800A87B8[] = { 0x00, 0x00, 0x00, 0x00 };
+u8 gFireDelayCounter[] = { 0x00, 0x00, 0x00, 0x00 };
 
-s32 D_800A87BC = 0;
+s32 gBMoveLoops = 0;
 
-u32 D_800A87C0 = 0x00010000;
+u32 gHitVoiceIndex = 0x00010000;
 
 s32 D_800A87C4 = 0;
 
-s32 D_800A87C8 = 0;
+s32 gAmmoRegenTimer = 0;
 
 s16 D_800A87CC = 0;
 

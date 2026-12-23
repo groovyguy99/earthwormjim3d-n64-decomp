@@ -33,14 +33,14 @@ extern s32 osSendMesg(void *, void *, s32);
 void __osSetTimerIntr(u64);
 u64 __osInsertTimer(TmTimer *);
 extern s32 __osBaseCounter;
-extern s32 D_800D8F7C;
+extern s32 __osViIntrCount;
 extern s32 __osCurrentTime;
 
 void __osTimerServicesInit(void) {
     u8 *p;
     *(u64 *)&__osCurrentTime = 0;
     __osBaseCounter = 0;
-    D_800D8F7C = 0;
+    __osViIntrCount = 0;
     p = (u8 *)__osTimerList;
     *(u64 *)(p + 0x10) = 0;
     *(u64 *)(p + 0x8) = 0;

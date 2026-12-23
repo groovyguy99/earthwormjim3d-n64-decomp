@@ -54,9 +54,9 @@ extern M2C_UNK D_800AEFE8;
 extern f32 gFpsTimeSum;
 extern s32 gFpsFrameCount;
 extern M2C_UNK gReplayTable;
-extern M2C_UNK D_800AF104;
+extern M2C_UNK gReplayRomTable;
 extern u8 gReplayIndex;
-extern s32 D_800AF124;
+extern s32 gDebugCodeLastButton;
 extern s32 D_800AF128;
 extern s32 D_800AF12C;
 extern s32 gIdleInputCount;
@@ -69,7 +69,7 @@ extern u8 gShowTimer;
 extern u8 gFrameCompensate;
 extern u8 D_800AF161;
 extern f32 D_800AF164;
-extern f32 D_800AF168;
+extern f32 gFrameTimeScale;
 extern M2C_UNK D_800C3090;
 extern M2C_UNK D_800C3094;
 extern M2C_UNK D_800C30A0;
@@ -77,7 +77,7 @@ extern M2C_UNK D_800C30AC;
 extern M2C_UNK D_800C30F0;
 extern M2C_UNK D_800C33F8;
 extern M2C_UNK D_800C3440;
-extern M2C_UNK D_800C63C0;
+extern M2C_UNK gReplayBuffer;
 extern u8 D_800C67D0;
 extern u8 D_800C67E8;
 extern u8 D_800C67EE;
@@ -105,8 +105,8 @@ extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern M2C_UNK D_800E0540;
 extern s32 D_800E8428;
-extern u8 D_800E951C;
-extern s32 D_800E9520;
+extern u8 gFrontendActive;
+extern s32 gFrontendState;
 extern f32 D_800E9B98;
 extern f32 D_800E9BB8;
 extern f32 gCameraRightX;
@@ -727,11 +727,11 @@ void frame_timer_end(void) {
         var_fv0 = 0.73f;
 block_15:
         D_800AF164 = var_fv0;
-        D_800AF168 = var_fv0;
+        gFrameTimeScale = var_fv0;
     } else {
         temp_fv0 = var_fs0 / 0.05f;
         D_800AF164 = temp_fv0;
-        D_800AF168 = temp_fv0;
+        gFrameTimeScale = temp_fv0;
         if (temp_fv0 > 1.0f) {
             D_800AF164 = 1.0f;
         }
@@ -748,7 +748,7 @@ block_15:
         M2C_FIELD(D_800AF154, s8 *, 0x258) = 0;
     }
     M2C_FIELD(D_800AF154, f32 *, 0x240) = (f32) (D_800AF164 * 0.01f);
-    M2C_FIELD(D_800AF154, f32 *, 0x248) = (f32) (D_800AF168 * 0.01f);
+    M2C_FIELD(D_800AF154, f32 *, 0x248) = (f32) (gFrameTimeScale * 0.01f);
     if (D_800D3F98 == 0) {
         D_800D3FA8 = 0;
         D_800D3FAC = 0;
@@ -1253,8 +1253,8 @@ void replay_load(u8 arg0) {
     s32 temp_s3;
     void *temp_s0;
 
-    temp_s1 = (s32) &D_800C63C0 & ~0xF;
-    temp_s0 = *(&D_800AF104 + ((arg0 & 0xFFFF) * 8)) + &D_64FB90;
+    temp_s1 = (s32) &gReplayBuffer & ~0xF;
+    temp_s0 = *(&gReplayRomTable + ((arg0 & 0xFFFF) * 8)) + &D_64FB90;
     temp_s0_2 = (s32) temp_s0 & ~0xF;
     temp_s3 = temp_s0 - temp_s0_2;
     osInvalDCache(temp_s1, 0x410);
@@ -1327,7 +1327,7 @@ void cont_read(void *arg0) {
     sp30 = 0;
     var_s4 = 0;
     if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2) && (gMenuActive == 0)) {
-        var_s4 = D_800E951C == 0;
+        var_s4 = gFrontendActive == 0;
     }
     temp_v1 = M2C_FIELD(arg0, s32 *, 0x18);
     var_s2 = 0;
@@ -1381,14 +1381,14 @@ void cont_read(void *arg0) {
         M2C_FIELD(arg0, s32 *, 0) = 0;
     } else {
         M2C_FIELD(arg0, s32 *, 0) = (s32) (s8) temp_v1_2;
-        D_800AF124 = 0;
+        gDebugCodeLastButton = 0;
     }
     temp_v1_3 = M2C_FIELD(var_s0, u8 *, 3);
     if ((u32) ((temp_v1_3 + 4) & 0xFF) < 9U) {
         M2C_FIELD(arg0, s32 *, 4) = 0;
     } else {
         M2C_FIELD(arg0, s32 *, 4) = (s32) (s8) temp_v1_3;
-        D_800AF124 = 0;
+        gDebugCodeLastButton = 0;
     }
     M2C_FIELD(arg0, f32 *, 8) = (f32) ((f32) M2C_FIELD(arg0, s32 *, 0) / 50.0f);
     M2C_FIELD(arg0, f32 *, 0xC) = (f32) ((f32) M2C_FIELD(arg0, s32 *, 4) / 50.0f);
@@ -1423,16 +1423,16 @@ void cont_read(void *arg0) {
         }
     }
     if (D_800AF141 == 0) {
-        if (D_800AF124 != 0) {
+        if (gDebugCodeLastButton != 0) {
             temp_v1_4 = M2C_FIELD(arg0, s32 *, 0x10);
-            if ((D_800AF124 != temp_v1_4) && (temp_v1_4 != 0)) {
-                switch (D_800AF124) {               /* switch 1; irregular */
+            if ((gDebugCodeLastButton != temp_v1_4) && (temp_v1_4 != 0)) {
+                switch (gDebugCodeLastButton) {               /* switch 1; irregular */
                 case 8:                             /* switch 1 */
                     if (temp_v1_4 == 1) {
-                        D_800AF124 = temp_v1_4;
+                        gDebugCodeLastButton = temp_v1_4;
                         return;
                     }
-                    switch (D_800AF124) {           /* switch 2; irregular */
+                    switch (gDebugCodeLastButton) {           /* switch 2; irregular */
                     case 1:                         /* switch 1 */
                     case 1:                         /* switch 2 */
                         if (M2C_FIELD(arg0, s32 *, 0x10) != 4) {
@@ -1449,13 +1449,13 @@ void cont_read(void *arg0) {
                     case 2:                         /* switch 2 */
                         if (M2C_FIELD(arg0, s32 *, 0x10) == 8) {
                             D_800AF161 = 1;
-                            menu_build_all(D_800AF124);
+                            menu_build_all(gDebugCodeLastButton);
                         }
                         goto block_70;
                     }
                     break;
                 }
-            } else if (D_800AF124 == 0) {
+            } else if (gDebugCodeLastButton == 0) {
                 goto block_67;
             }
         } else {
@@ -1464,11 +1464,11 @@ block_67:
             if (temp_a0 != 0) {
                 if (temp_a0 == 8) {
 block_69:
-                    D_800AF124 = M2C_FIELD(arg0, s32 *, 0x10);
+                    gDebugCodeLastButton = M2C_FIELD(arg0, s32 *, 0x10);
                     return;
                 }
 block_70:
-                D_800AF124 = 0;
+                gDebugCodeLastButton = 0;
             }
         }
     }
@@ -1526,17 +1526,17 @@ void input_update(void *arg0) {
     if (M2C_FIELD(D_800AF154, u8 *, 0x258) != 0) {
         gIdleInputCount += 1;
     }
-    if ((gMenuActive != 0) || (D_800E951C != 0) || (M2C_FIELD(arg0, u32 *, 0x10) != 0) || (D_800D2790 != 0.0f) || (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2)) {
+    if ((gMenuActive != 0) || (gFrontendActive != 0) || (M2C_FIELD(arg0, u32 *, 0x10) != 0) || (D_800D2790 != 0.0f) || (M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2)) {
         gIdleInputCount = 0;
     }
     var_a0 = 0;
     if ((M2C_FIELD(D_800AF148, u8 *, 0x32A) == 2) && (gMenuActive == 0)) {
-        var_a0 = D_800E951C == 0;
+        var_a0 = gFrontendActive == 0;
     }
     if ((var_a0 | ((u32) ~M2C_FIELD(arg0, s32 *, 0x18) >> 0x1F)) != 0) {
         cont_read(arg0);
     }
-    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0) && (D_800E951C == 0) && (gMenuActive == 0)) {
+    if ((M2C_FIELD(D_800AF148, u8 *, 0x2A3) == 0) && (gFrontendActive == 0) && (gMenuActive == 0)) {
         if (M2C_FIELD(D_800AF148, u8 *, 0xC0) != 0) {
             sp14 = 0.0f;
             sp10 = -D_800E9B98;
@@ -1681,7 +1681,7 @@ block_83:
                     M2C_FIELD(arg0, u32 *, 0x10) = temp_v0_2;
                 }
             }
-            if ((D_800E03E0 == 0) && ((u32) (D_800E9520 - 7) >= 2U) && (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (gMenuActive == 0)) {
+            if ((D_800E03E0 == 0) && ((u32) (gFrontendState - 7) >= 2U) && (M2C_FIELD(D_800AF148, s32 *, 0xF4) == 0) && (gMenuActive == 0)) {
                 if ((M2C_FIELD(arg0, u32 *, 0x14) & 4) && !(screen_wipe_get_state() & 0xFFFF)) {
                     player_start_whip(D_800AF148);
                 }

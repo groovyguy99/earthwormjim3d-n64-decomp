@@ -96,8 +96,8 @@ void levobj_38_env_map();
 extern M2C_UNK gTextMarbleRecord;
 extern M2C_UNK gTextIqLevel;
 extern M2C_UNK D_800A63D0;
-extern M2C_UNK D_800A6418;
-extern M2C_UNK D_800A64A8;
+extern M2C_UNK gTextYouNeedToCollect;
+extern M2C_UNK gTextAllMarblesFound;
 extern s8 D_800A6B60;
 extern M2C_UNK D_800A9CC0;
 extern u8 D_800A9D00;
@@ -106,7 +106,7 @@ extern f32 D_800A9D08;
 extern f32 D_800A9D0C;
 extern f32 D_800A9D10;
 extern M2C_UNK gLevObjFuncs;
-extern s32 D_800A9E9C;
+extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
 extern void *gPlayer;
 extern void *gCurLevel;
@@ -139,13 +139,13 @@ extern s16 D_800C635A;
 extern s16 D_800C635C;
 extern s16 D_800C635E;
 extern u8 D_800C6366;
-extern M2C_UNK D_800C6368;
+extern M2C_UNK gUdderCenter;
 extern f32 D_800C6370;
 extern f32 D_800C6374;
 extern f32 D_800C6378;
 extern f32 D_800C637C;
-extern f32 D_800C6380;
-extern f32 D_800C6384;
+extern f32 gUdderAngle;
+extern f32 gUdderRadius;
 extern f32 D_800C6388;
 extern M2C_UNK D_800C638C;
 extern f32 D_800C6390;
@@ -164,15 +164,15 @@ extern s8 gDeathFlag;
 extern M2C_UNK D_800E7494;
 extern M2C_UNK gHudState;
 extern u16 D_800E9410;
-extern s8 D_800E951C;
-extern s32 D_800E9520;
+extern s8 gFrontendActive;
+extern s32 gFrontendState;
 extern s16 D_800E9526;
 extern s32 D_800E95A8;
 extern s32 D_800E95AC;
 extern s32 D_800E95B0;
 extern s8 D_800E95F4;
 extern s16 D_800E96D8;
-extern s16 D_800E96E0;
+extern s16 gHudMessageId;
 extern s8 D_800E96E2;
 extern f32 gWeaponDisplayScale;
 extern s32 gWeaponDisplayTimer;
@@ -190,7 +190,7 @@ extern f32 gCameraForwardY;
 extern f32 gCameraRightZ;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
-extern s8 *D_800E9C90;
+extern s8 *gCameraParams;
 extern f32 gCameraBlend;
 extern f32 D_800E9CB4;
 extern M2C_UNK D_800E9CB8;
@@ -205,14 +205,14 @@ extern f32 D_800E9CD8;
 extern s32 D_800E9CE0;
 extern s32 D_800E9CE4;
 extern s32 D_800E9CF0;
-extern s32 D_800E9D3C;
+extern s32 gCameraScripted;
 extern f32 gCameraTargetX;
 extern f32 gCameraTargetY;
 extern f32 gCameraTargetZ;
-extern s16 D_800E9D4C;
+extern s16 gCameraBlendFrames;
 extern s8 D_800E9D4E;
 extern u16 gObjectMaxIndex;
-extern s32 D_800E9D9C;
+extern s32 gCollisionObjs;
 extern u8 D_800E9FE8;
 
 s32 levobj_is_whipped(u8 *o) {
@@ -1556,7 +1556,7 @@ void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                     }
                 }
                 if (*(s32 *)(L0G + 0x260) == 0x64) {
-                    hud_banner_set(&gHudState, ((s8 **)&D_800A64A8)[gLanguage], 0x3C, 0x140, 0x96);
+                    hud_banner_set(&gHudState, ((s8 **)&gTextAllMarblesFound)[gLanguage], 0x3C, 0x140, 0x96);
                 }
                 D_800A9D00++;
                 hud_show_element(0, 1, 0);
@@ -2582,7 +2582,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
     if (*p < 1.0f) {
         *p += 0.05f;
     }
-    D_800E9D3C = 2;
+    gCameraScripted = 2;
     if (L35D(4, u16) != 0 && *(s32 *)((u8 *)gPlayer + 0x290) == 0) {
         player_set_move_speed(0.0f, gPlayer);
         *(s32 *)((u8 *)gPlayer + 0x290) = 2;
@@ -2641,7 +2641,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
     gCameraUpZ = -u[2];
     if (L35D(8, u16) == 0) {
         q = &D_800C6300;
-        D_800E9C90 = q;
+        gCameraParams = q;
         *q = 8;
         D_800C6304 = 0;
         D_800C6302 = 0;
@@ -2659,7 +2659,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
  i = (s32)X; asm(""); D_800E9CC8 = y2; z2 = -D_800E9CD8; zz = *(f32 *)(pl + 0x38);
  D_800C6302 = i;  i2 = (s32)Z; asm(""); z2 = z2 - zz; asm(""); D_800C6306 = i2; asm(""); i3 = (s32)Y; D_800C6304 = i3; asm(""); D_800E9CCC = z2; asm(""); }
         l35_cb8 = l35_cc4;
-        D_800E9D4C = 30;
+        gCameraBlendFrames = 30;
     }
 }
 
@@ -2670,7 +2670,7 @@ void levobj_36_camera_set(void *arg0, s32 arg1) {
         M2C_FIELD(arg0, u16 *, 0xC8) = (u16)(M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFF8);
         idx = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
         if ((idx >= 0) && (*(u8 *)(idx * 8 + *(u8 **)((u8 *)gCurLevel + 0x178)) == 1)) {
-            D_800E9D3C = 2;
+            gCameraScripted = 2;
             gCameraTargetX = M2C_FIELD(arg0, f32 *, 0xA0);
             gCameraTargetY = M2C_FIELD(arg0, f32 *, 0xA4);
             gCameraTargetZ = M2C_FIELD(arg0, f32 *, 0xA8);
@@ -4002,7 +4002,7 @@ void levobj_4F_camera_path(u8 *o, u8 init, s32 a2, u8 *p) {
     if (*c < 1.0f) {
         *c += 0.025f;
     }
-    D_800E9D3C = 2;
+    gCameraScripted = 2;
     {
     register f32 k asm("$f4"); register f32 v asm("$f0"); register f32 w asm("$f2");
     v = *(f32 *)(o + 0xA0); w = c[0 - 0x2B]; v = -v; v = v - w; k = *c; v = v * k; cx = w + v; c[0 - 0x2B] = cx;
@@ -4051,7 +4051,7 @@ void levobj_4F_camera_path(u8 *o, u8 init, s32 a2, u8 *p) {
         register f32 k30 asm("$f0"); register f32 k02 asm("$f14");
         k30 = 30.0f; k02 = 0.02f;
         q = (s8 *)&D_800C6358; asm("":"=r"(q):"0"(q));
-        *(s8 **)&D_800E9C90 = q;
+        *(s8 **)&gCameraParams = q;
         *q = e8;
         D_800C635C = 0;
         D_800C635A = 0;
@@ -4080,7 +4080,7 @@ void levobj_4F_camera_path(u8 *o, u8 init, s32 a2, u8 *p) {
         v0 = A[0]; v1 = A[1]; B[0] = v0; B[1] = v1; v0 = A[2]; B[2] = v0;
         }
         asm volatile("");
-        D_800E9D4C = 0x1E;
+        gCameraBlendFrames = 0x1E;
     }
 }
 
@@ -4795,16 +4795,16 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 *(s16 *)(pl + 0xCA) = 1;
                 *(f32 *)(pl + 0x2CC) = 1.0f;
                 *(LrrV3 *)p = *(LrrV3 *)(o + 0xA0);
-                D_800C6380 = 0.0f;
+                gUdderAngle = 0.0f;
                 ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0745008D, 0x14, p, 6.0f, NULL, 0);
                 { LrrD *q = LRR_D(o); register f32 k70 asm("$f0"); register f32 kz asm("$f2"); asm volatile(""::"r"(q)); k70 = 70.0f; kz = -0.0f; asm(""::"f"(k70),"f"(kz),"r"(q)); q->st = 2; asm("");
-                { u8 *q = (u8 *)&D_800C6368; asm("":"=r"(q):"0"(q)); asm(""); VEL3[0] = 0.0f; }
+                { u8 *q = (u8 *)&gUdderCenter; asm("":"=r"(q):"0"(q)); asm(""); VEL3[0] = 0.0f; }
                 VEL3[1] = 0.0f;
                 VEL3[2] = 0.0f;
-                D_800C6384 = k70;
+                gUdderRadius = k70;
                 D_800C6388 = kz; }
-                *(LrrV3 *)&D_800C6368 = *(LrrV3 *)(o + 0xA0);
-                *(LrrV3 *)&D_800C638C = *(LrrV3 *)&D_800C6368;
+                *(LrrV3 *)&gUdderCenter = *(LrrV3 *)(o + 0xA0);
+                *(LrrV3 *)&D_800C638C = *(LrrV3 *)&gUdderCenter;
                 if (LRR_D(o)->snd == 0) {
                     LRR_D(o)->cnt = 0x4F;
                     return;
@@ -4825,29 +4825,29 @@ void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 pl[0xC0] = 1;
                 if (LRR_D(o)->snd != 0) {
                     *(LrrV3 *)p = *(LrrV3 *)(pl + 0x30);
-                    *(f32 *)(pl + 0x30) -= (p[0].f - ((f32 *)&D_800C6368)[0] / 8.0f) * 0.5f;
+                    *(f32 *)(pl + 0x30) -= (p[0].f - ((f32 *)&gUdderCenter)[0] / 8.0f) * 0.5f;
                     *(f32 *)(pl + 0x38) -= (p[2].f - D_800C6370 / 8.0f) * 0.5f;
                 }
             }
             {
                 f32 s, c;
                 *(LrrV3 *)p = *(LrrV3 *)(o + 0xA0);
-                D_800C6380 += (LRR_D(o)->cnt * 0.015f + 0.8f) * 0.3490656f;
-                D_800C6384 -= 0.5f;
-                if (D_800C6384 < 0.0f) {
-                    D_800C6384 = 0.0f;
+                gUdderAngle += (LRR_D(o)->cnt * 0.015f + 0.8f) * 0.3490656f;
+                gUdderRadius -= 0.5f;
+                if (gUdderRadius < 0.0f) {
+                    gUdderRadius = 0.0f;
                 } else {
                     D_800C6388 += 0.18f;
                 }
-                s = D_800C6384 * ((f32 (*)(f32))sin_table)(D_800C6380);
-                c = D_800C6384 * cos_table(D_800C6380);
+                s = gUdderRadius * ((f32 (*)(f32))sin_table)(gUdderAngle);
+                c = gUdderRadius * cos_table(gUdderAngle);
                 *(LrrMtx *)(o + 0x70) = *(LrrMtx *)pl;
                 { register f32 t asm("$f4"); register f32 a asm("$f6"); register f32 b asm("$f2"); register f32 y asm("$f0"); register f32 k asm("$f8"); register f32 c_ asm("$f0") = c;
                 t = D_800C6388; asm(""); a = p[0].f; asm(""); k = 8.0f; asm(""::"f"(k)); b = p[2].f; asm(""); a += s; asm(""::"f"(a)); t *= k; asm(""::"f"(t)); b += c_; asm(""::"f"(b)); y = p[1].f; y += t; asm(""::"f"(y));
                 p[0].f = a; p[2].f = b; p[1].f = y; }
                 *(LrrV3 *)(o + 0xA0) = *(LrrV3 *)p;
             }
-            if (({ register f32 z asm("$f0") = D_800C6384; z; }) > 0.0f) {
+            if (({ register f32 z asm("$f0") = gUdderRadius; z; }) > 0.0f) {
                 f32 *vel = &D_800C6374;
                 dir[0] = p[0].f - ((f32 *)&D_800C638C)[0];
                 dir[1] = -(p[1].f - D_800C6390) * 8.0f;
@@ -5070,11 +5070,11 @@ void levobj_5E_udder_gate(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
         if ((*(L5eData **)(o + 0x1C))->quiet == 0) {
             if (in) {
                 if ((u16)(need - have) == 1) {
-                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[gLanguage], need - have,
-                            ((s32 *)((u8 *)&D_800A6418 + 0x60))[gLanguage]);
+                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
+                            ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x60))[gLanguage]);
                 } else {
-                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&D_800A6418)[gLanguage], need - have,
-                            ((s32 *)((u8 *)&D_800A6418 + 0x18))[gLanguage]);
+                    sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
+                            ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x18))[gLanguage]);
                 }
                 dialog_show_text(buf, 0, &(*(L5eData **)(o + 0x1C))->done, (*(L5eData **)(o + 0x1C))->x10, -1);
             }
@@ -5203,7 +5203,7 @@ void trigact_07_lightning(void *arg0) {
     hit = 0;
     switch (type) {
     case 0:
-        if (D_800A9E9C < 10) {
+        if (gLightningTimer < 10) {
             if (rand_byte() & 1) {
                 TA7_L(0x610) = 1;
                 hit = 1;
@@ -5211,14 +5211,14 @@ void trigact_07_lightning(void *arg0) {
                 r = 0xFF;
                 b = 0xFF;
             }
-            if (D_800A9E9C == 9) {
+            if (gLightningTimer == 9) {
                 sfx_play(&gSfxPlayer, 0x242, 0x7F, 0x64, NULL, 3);
             }
         }
-        if (D_800A9E9C == 0) {
-            D_800A9E9C = ((rand_byte() & 0xFF) + 30) * 2;
+        if (gLightningTimer == 0) {
+            gLightningTimer = ((rand_byte() & 0xFF) + 30) * 2;
         }
-        D_800A9E9C--;
+        gLightningTimer--;
         break;
     case 1:
         hit = 1;
@@ -5241,7 +5241,7 @@ void trigact_07_lightning(void *arg0) {
         }
         break;
     case 2:
-        if (D_800A9E9C < 6) {
+        if (gLightningTimer < 6) {
             if (rand_byte() & 1) {
                 TA7_L(0x610) = 1;
                 hit = 1;
@@ -5249,17 +5249,17 @@ void trigact_07_lightning(void *arg0) {
                 r = 0x80;
                 b = 0xFF;
             }
-            if (D_800A9E9C == 9) {
+            if (gLightningTimer == 9) {
                 sfx_play(&gSfxPlayer, 0x242, 0x7F, 0x64, NULL, 3);
             }
         }
-        if (D_800A9E9C == 0) {
-            D_800A9E9C = (rand_byte() & 0xFF) + 20;
+        if (gLightningTimer == 0) {
+            gLightningTimer = (rand_byte() & 0xFF) + 20;
         }
-        D_800A9E9C--;
+        gLightningTimer--;
         break;
     case 3:
-        if (D_800A9E9C < 11) {
+        if (gLightningTimer < 11) {
             if (rand_byte() & 1) {
                 hit = 1;
                 g = 0xFF;
@@ -5267,17 +5267,17 @@ void trigact_07_lightning(void *arg0) {
                 b = 0xFF;
                 TA7_L(0x610) = hit;
             }
-            if (D_800A9E9C == 9) {
+            if (gLightningTimer == 9) {
                 sfx_play(&gSfxPlayer, 0x111, 0x7F, 0x32, NULL, type);
             }
-            if (D_800A9E9C < 8) {
+            if (gLightningTimer < 8) {
                 D_800E9CF0 = 5;
             }
         }
-        if (D_800A9E9C == 0) {
-            D_800A9E9C = (rand_byte() & 0xFF) + 30;
+        if (gLightningTimer == 0) {
+            gLightningTimer = (rand_byte() & 0xFF) + 30;
         }
-        D_800A9E9C--;
+        gLightningTimer--;
         break;
     }
     { if (hit) {
@@ -5381,37 +5381,37 @@ typedef struct {
 void trigact_0F_hud_message(TrigAct0F *t) {
     switch ((s32)t->kind) {
         case 0:
-            D_800E96E0 = 0x288A;
+            gHudMessageId = 0x288A;
             break;
         case 1:
-            D_800E96E0 = 0x281F;
+            gHudMessageId = 0x281F;
             break;
         case 2:
-            D_800E96E0 = 0x28A0;
+            gHudMessageId = 0x28A0;
             break;
         case 3:
-            D_800E96E0 = 0x2871;
+            gHudMessageId = 0x2871;
             break;
         case 4:
-            D_800E96E0 = 0x2883;
+            gHudMessageId = 0x2883;
             break;
         case 5:
-            D_800E96E0 = 0x240F;
+            gHudMessageId = 0x240F;
             break;
         case 6:
-            D_800E96E0 = 0x2411;
+            gHudMessageId = 0x2411;
             break;
         case 7:
-            D_800E96E0 = 0x2413;
+            gHudMessageId = 0x2413;
             break;
         case 8:
-            D_800E96E0 = 0x2415;
+            gHudMessageId = 0x2415;
             break;
         case 9:
-            D_800E96E0 = 0x2417;
+            gHudMessageId = 0x2417;
             break;
         case 10:
-            D_800E96E0 = 0x288F;
+            gHudMessageId = 0x288F;
             break;
     }
     ((void (*)(s32, s32, s32))hud_show_element)(7, 1, 0);
@@ -5453,7 +5453,7 @@ void trigact_13_set_ambient(void *arg0) {
 
 typedef struct { u16 type; u8 p2[6]; s16 state; u8 pA[2]; s16 mode; s16 on; s16 off; } T14D;
 typedef struct { u8 p0[0x1C]; T14D *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } T14O;
-extern T14O *t14_objs __asm__("D_800E9D9C");
+extern T14O *t14_objs __asm__("gCollisionObjs");
 typedef struct { u8 p0[0xC]; T14O *objs; } T14L;
 extern T14L *t14_lvl __asm__("gCurLevel");
 void trigact_14_set_barriers(f32 *arg) {
@@ -5486,9 +5486,9 @@ void trigact_14_set_barriers(f32 *arg) {
     }
 }
 
-void trigact_15_rumble_stop(void) {
-    D_800E951C = 1;
-    D_800E9520 = 0xE;
+void trigact_15_start_ending(void) {
+    gFrontendActive = 1;
+    gFrontendState = 0xE;
     D_800E9526 = 0;
     D_800E96D8 = 0;
     D_800E95F4 = 1;

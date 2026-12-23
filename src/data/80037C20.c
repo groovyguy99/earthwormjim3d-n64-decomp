@@ -1,12 +1,12 @@
 #include "common.h"
 
-s32 D_800A6EF0 = 0;
+s32 gDeathCameraFrame = 0;
 
 s32 D_800A6EF4 = 0;
 
 s32 D_800A6EF8 = 1;
 
-s32 D_800A6EFC = 0;
+s32 gDeathCameraTimer = 0;
 
 s16 gDrawnMtxCount = 0;
 

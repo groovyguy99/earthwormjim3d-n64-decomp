@@ -10,7 +10,7 @@ M2C_UNK __osMotorAccess(M2C_UNK *, M2C_UNK);          /* extern */
 s32 osMotorInit(s32 *, M2C_UNK *, s32);           /* extern */
 void music_stream_select(s32 arg0, s32, s32, s32);        /* static */
 void rumble_motor_stop();                               /* static */
-extern u8 D_800A5CB0;
+extern u8 gMusicStreamRestart;
 extern M2C_UNK D_800A5CC0;
 extern M2C_UNK D_800A5CC4;
 extern u8 D_800A9414;
@@ -46,7 +46,7 @@ extern u32 D_800E1A84;
 extern u16 D_800E1A88;
 extern u16 D_800E1A8A;
 extern u8 D_800E1A8C;
-extern u16 D_800E1A8E;
+extern u16 gMusicStreamId;
 extern u16 D_800E1A90;
 extern M2C_UNK D_800E745C;
 extern M2C_UNK D_800E9A00;
@@ -101,14 +101,14 @@ void music_stream_play(u16 arg0) {
         gStreamPlaying = 0;
         MusHandleStop(D_800A9CB8, 0);
     }
-    D_800E1A8E = arg0;
+    gMusicStreamId = arg0;
     D_800E1A90 = 0;
     music_stream_select(M2C_FIELD((&gStreamPlaying + ((arg0 & 0xFFFF) * 0x82)), u8 *, -0x8AA) - 1);
     temp_v0 = MusStartEffect2(0, 0, 0x7F, 1, -1);
     D_800A9CB8 = temp_v0;
     MusHandleSetFreqOffset(temp_v0, 0xC1400000);
     gStreamPlaying = 1;
-    D_800A5CB0 = 1;
+    gMusicStreamRestart = 1;
 }
 
 void music_stream_select(s32 arg0) {
@@ -116,7 +116,7 @@ void music_stream_select(s32 arg0) {
 
     temp_a0 = arg0 * 8;
     D_800E1A7C = *(&D_800A5CC4 + temp_a0);
-    D_800A5CB0 = 1;
+    gMusicStreamRestart = 1;
     D_800E1A88 = 0;
     D_800E1A8A = 0x80;
     D_800E1A8C = 1;
@@ -194,12 +194,12 @@ u16 *stream_dma_callback(s32 arg0, u32 arg2, u16 arg3) {
 
     var_a2 = arg2;
     var_a3 = arg3;
-    if (D_800A5CB0 != 0) {
+    if (gMusicStreamRestart != 0) {
         var_a2 = D_800E1A80;
         var_a3 = D_800E1A88;
-        D_800A5CB0 = 0;
+        gMusicStreamRestart = 0;
         D_800D9C70 = D_800E1A8C;
-        D_800D9C72 = D_800E1A8E;
+        D_800D9C72 = gMusicStreamId;
         D_800D9C74 = D_800E1A90;
         D_800D9C60 = D_800E1A7C;
         M2C_FIELD(&D_800D9C64, u32 *, 0) = var_a2;

@@ -34,7 +34,7 @@ extern M2C_UNK D_5154B0;
 extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
-extern M2C_UNK D_800A6838;
+extern M2C_UNK gColorTable;
 extern M2C_UNK D_800A6839;
 extern M2C_UNK D_800A683A;
 extern s32 D_800A6B2C;
@@ -85,7 +85,7 @@ extern M2C_UNK D_800BCD4C;
 extern M2C_UNK D_800BCD54;
 extern M2C_UNK D_800BCD58;
 extern M2C_UNK D_800BCDF0;
-extern M2C_UNK D_800BCDF1;
+extern M2C_UNK gPlayerAnimFrameCounts;
 extern M2C_UNK gPlayerStateFrameOffsets;
 extern M2C_UNK D_800BCE00;
 extern M2C_UNK D_800BCE04;
@@ -109,7 +109,7 @@ void color_table_get(s32 arg0, void *arg1) {
     s32 temp_v0;
 
     temp_v0 = (arg0 & 0xFF) * 3;
-    M2C_FIELD(arg1, s8 *, 0) = (s8) *(&D_800A6838 + temp_v0);
+    M2C_FIELD(arg1, s8 *, 0) = (s8) *(&gColorTable + temp_v0);
     M2C_FIELD(arg1, s8 *, 1) = (s8) *(&D_800A6839 + temp_v0);
     M2C_FIELD(arg1, s8 *, 2) = (s8) *(&D_800A683A + temp_v0);
 }
@@ -1214,7 +1214,7 @@ void level_load_objects(u16 *arg0, u16 arg1, u16 *arg2, u16 **arg3, M2C_UNK *arg
                 var_a3 = sp6C;
                 var_t0 = arg0;
                 do {
-                    temp_v0_2 = (M2C_FIELD(var_t0, u8 *, 0) * 3) + &D_800A6838;
+                    temp_v0_2 = (M2C_FIELD(var_t0, u8 *, 0) * 3) + &gColorTable;
                     sp30 = M2C_FIELD(temp_v0_2, s8 *, 0);
                     sp31 = M2C_FIELD(temp_v0_2, s8 *, 1);
                     sp32 = M2C_FIELD(temp_v0_2, s8 *, 2);
@@ -2992,7 +2992,7 @@ block_5:
                     temp_a0_2 = *(&D_800BCD58 + var_s0_2) + (var_t0 * 0x10);
                     M2C_FIELD(temp_a0_2, s16 *, 8) = (s16) ((s32) (M2C_FIELD(var_t1, u8 *, 0) << 0x18) >> 0x12);
                     M2C_FIELD(temp_a0_2, s16 *, 0xA) = (s16) ((s32) (M2C_FIELD(var_t1, u8 *, 1) << 0x18) >> 0x12);
-                    temp_v0_4 = (*var_t2 * 3) + &D_800A6838;
+                    temp_v0_4 = (*var_t2 * 3) + &gColorTable;
                     sp20 = M2C_FIELD(temp_v0_4, s8 *, 0);
                     sp21 = M2C_FIELD(temp_v0_4, s8 *, 1);
                     sp22 = M2C_FIELD(temp_v0_4, s8 *, 2);
@@ -3032,7 +3032,7 @@ block_5:
     var_s0_3 = 0;
     do {
         var_s1_3 += 1;
-        *(&D_800BCE04 + var_s0_3) = heap_reserve(*(&D_800BCDF1 + var_s0_3) * 8);
+        *(&D_800BCE04 + var_s0_3) = heap_reserve(*(&gPlayerAnimFrameCounts + var_s0_3) * 8);
         var_s0_3 += 0x18;
     } while (var_s1_3 < 0x2C);
 }
@@ -3123,8 +3123,8 @@ void section_dma_load(s32 arg0) {
 
     temp_s4 = arg0 * 0x18;
     temp_s0 = *(&D_800BCD4C + (*(&D_800BCDF0 + temp_s4) * 0x1C));
-    temp_v0 = heap_reserve_aligned(*(&D_800BCDF1 + temp_s4) * (temp_s0 * 3));
-    temp_lo = *(&D_800BCDF1 + temp_s4) * temp_s0;
+    temp_v0 = heap_reserve_aligned(*(&gPlayerAnimFrameCounts + temp_s4) * (temp_s0 * 3));
+    temp_lo = *(&gPlayerAnimFrameCounts + temp_s4) * temp_s0;
     temp_s3 = (*(&gPlayerStateFrameOffsets + temp_s4) * 3) + &D_650A60;
     temp_v1 = temp_s3 + (temp_lo * 3);
     temp_s1 = (temp_v1 + ((s32) temp_v1 & 1)) - temp_s3;

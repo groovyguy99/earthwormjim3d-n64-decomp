@@ -37,7 +37,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x20];
 } CiTimer;
-extern s32 D_800AF820;
+extern s32 __osContinitialized;
 extern u8 __osContLastCmd;
 extern CiMQ D_800EA3B8;
 extern void *D_800E0D6C;
@@ -56,10 +56,10 @@ s32 osContInit(void *mq, u8 *bitpattern, ContStatus *data) {
     u64 t;
     CiTimer mytimer;
     CiMQ timerMesgQueue;
-    if (D_800AF820) {
+    if (__osContinitialized) {
         return 0;
     }
-    D_800AF820 = 1;
+    __osContinitialized = 1;
     t = osGetTime();
     if (t < 0x165A0BC) {
         osCreateMesgQueue(&timerMesgQueue, &dummy, 1);

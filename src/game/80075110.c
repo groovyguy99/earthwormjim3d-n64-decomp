@@ -71,8 +71,8 @@ extern M2C_UNK D_800AEC50;
 extern u16 D_800AEC74;
 extern M2C_UNK gParticleTexIds;
 extern M2C_UNK D_800AED26;
-extern s32 D_800AEEC8;
-extern f32 D_800AEECC;
+extern s32 gObjNextSlot;
+extern f32 gObjFrameTimer;
 extern M2C_UNK D_800AEED0;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
@@ -80,7 +80,7 @@ extern u8 gHiRes;
 extern f32 *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
-extern f32 D_800AF168;
+extern f32 gFrameTimeScale;
 extern s16 D_800B1180;
 extern s16 D_800B1182;
 extern s16 D_800B1188;
@@ -100,7 +100,7 @@ extern M2C_UNK D_800C2DE4;
 extern M2C_UNK gSfxPlayer;
 extern M2C_UNK D_800D372C;
 extern f32 gObjListBuf;
-extern f32 D_800DFAFC;
+extern f32 gObjMaxCoord;
 extern M2C_UNK D_800E7490;
 extern M2C_UNK D_800E7494;
 extern f32 gProjMatrix;
@@ -120,9 +120,9 @@ extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s32 D_800E9CF0;
 extern M2C_UNK D_800E9CFC;
-extern s32 D_800E9D9C;
-extern u16 D_800E9DA4;
-extern u16 D_800E9DA6;
+extern s32 gCollisionObjs;
+extern u16 gCollisionCellSize;
+extern u16 gCollisionCellScale;
 extern u16 gCollisionGridWidth;
 extern u16 gCollisionGridDepth;
 extern s32 gCollisionCells;
@@ -167,7 +167,7 @@ void obj_list_update(void) {
     OluObj *o;
     u8 limit;
 
-    if (D_800AF168 / 0.05f <= 19.0f) {
+    if (gFrameTimeScale / 0.05f <= 19.0f) {
         n = 10;
         while ((((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count > 25) & (n > 1)) {
             limit = 25;
@@ -245,12 +245,12 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   t = lvl->count; nn = t;
   if (nn == 50)
   {
-    i = D_800AEEC8 + 1;
+    i = gObjNextSlot + 1;
     if (i >= 50)
     {
       i = 1;
     }
-    while (i != D_800AEEC8)
+    while (i != gObjNextSlot)
     {
       j = i;
       o = &lvl->objs[j];
@@ -261,13 +261,13 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
       }
       if (((o->flags & 0x40000) >> 18) == 1)
       {
-        i = D_800AEEC8;
+        i = gObjNextSlot;
       }
     }
 
-    if ((++D_800AEEC8) == 50)
+    if ((++gObjNextSlot) == 50)
     {
-      D_800AEEC8 = 1;
+      gObjNextSlot = 1;
     }
     while (!((u8) obj_free(gCurLevel, (u16) j, 0)))
     {
@@ -573,8 +573,8 @@ void obj_update_all(OuL *lv) {
 
     if (lv->slots != NULL) {
         obj_list_update();
-        D_800AEECC += gTimeScale;
-        D_800DFAFC = 0.0f;
+        gObjFrameTimer += gTimeScale;
+        gObjMaxCoord = 0.0f;
         for (i = 0; i < lv->slots->count; i++) {
             o = &lv->slots->objs[i];
             {
@@ -594,16 +594,16 @@ void obj_update_all(OuL *lv) {
                 OPOS(o).x += o->vel.x * gTimeScale;
                 OPOS(o).y += o->vel.y * gTimeScale;
                 OPOS(o).z += o->vel.z * gTimeScale;
-                if (OFABS(OPOS(o).x) > OFABS(D_800DFAFC)) {
-                    D_800DFAFC = OPOS(o).x;
+                if (OFABS(OPOS(o).x) > OFABS(gObjMaxCoord)) {
+                    gObjMaxCoord = OPOS(o).x;
                 }
-                if (OFABS(OPOS(o).y) > OFABS(D_800DFAFC)) {
-                    D_800DFAFC = OPOS(o).y;
+                if (OFABS(OPOS(o).y) > OFABS(gObjMaxCoord)) {
+                    gObjMaxCoord = OPOS(o).y;
                 }
-                if (OFABS(OPOS(o).z) > OFABS(D_800DFAFC)) {
-                    D_800DFAFC = OPOS(o).z;
+                if (OFABS(OPOS(o).z) > OFABS(gObjMaxCoord)) {
+                    gObjMaxCoord = OPOS(o).z;
                 }
-            if (D_800AEECC > 1.0f) {
+            if (gObjFrameTimer > 1.0f) {
                 o->x54++;
                 if (((u16)o->flags & 3) == 1 && o->x54 % (((o->flags & 0xFC00) >> 10) + 1) == 0) {
                     o->u.anim.frame++;
@@ -691,7 +691,7 @@ void obj_update_all(OuL *lv) {
                 u8 done;
                 f32 dot;
 
-                if (o->flags == 0x0BE000EC && o->x54 == 2 && D_800AEECC > 1.0f) {
+                if (o->flags == 0x0BE000EC && o->x54 == 2 && gObjFrameTimer > 1.0f) {
                     o->vel.x *= 2.0f;
                     o->vel.y *= 2.0f;
                     o->vel.z *= 2.0f;
@@ -871,7 +871,7 @@ v2.z = OPOS(o).z;
                 break;
             }
             case 0x38:
-                if (D_800AEECC > 1.0f) {
+                if (gObjFrameTimer > 1.0f) {
                     o->x5C++;
                 }
                 o->x54 = o->x5C;
@@ -950,7 +950,7 @@ v2.z = OPOS(o).z;
                 }
                 break;
             case 0x2F:
-                if (o->x54 == 5 && D_800AEECC > 1.0f) {
+                if (o->x54 == 5 && gObjFrameTimer > 1.0f) {
                     F_SFX(0x22B, 0x7F, 0x96, PL, 1);
                 }
                 CAMDIR(v1);
@@ -1389,7 +1389,7 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                 o->vel.z *= 0.9f;
                 break;
             case 0x2B:
-                if (D_800AEECC >= 1.0f && o->x54 == 2) {
+                if (gObjFrameTimer >= 1.0f && o->x54 == 2) {
                     OuO *n;
                     v2 = OPOS(o);
                     F_SPAWN(0x0CC00019, 8, &v2, o->scale * 1.3f, NULL, 0);
@@ -2203,8 +2203,8 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
             i--;
         }
     }
-    if (D_800AEECC > 1.0f) {
-        D_800AEECC -= 1.0f;
+    if (gObjFrameTimer > 1.0f) {
+        gObjFrameTimer -= 1.0f;
     }
     }
 }
@@ -2738,7 +2738,7 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     if (surf[0] != 7) {
         hitflag = 1;
     }
-    cs = D_800E9DA4 * D_800E9DA6;
+    cs = gCollisionCellSize * gCollisionCellScale;
     res.e = NULL;
     fcs = cs;
     gx = x / fcs;
@@ -2754,7 +2754,7 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
         if (node != NULL) {
             do {
                 best.hit = 0;
-                e = (u8 *)D_800E9D9C + node->id * 0xD0;
+                e = (u8 *)gCollisionObjs + node->id * 0xD0;
                 node = node->next;
                 if (!(e[0xCC] & 1) && !(z < *(s16 *)(e + 0xB4)) && !(*(s16 *)(e + 0xBA) < z) &&
                     !(x < *(s16 *)(e + 0xB0)) && !(*(s16 *)(e + 0xB6) < x) && !(y < *(s16 *)(e + 0xB2)) &&
