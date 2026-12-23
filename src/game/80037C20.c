@@ -584,22 +584,22 @@ static inline f32 wdr_proj(f32 *m, f32 x, f32 y, f32 z) {
     }
     return r;
 }
-u8 char_is_on_screen(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
-    u8 *volatile *o = (u8 *volatile *)e;
+u8 char_is_on_screen(f32 *m, Enemy *e, Camera *c, f32 sx, f32 sz) {
+    volatile Enemy *o = e;
     WdrF t[5];
 
     {
-        f32 a = sx * *(f32 *)(*o + 0x124);
-        f32 b = sz * *(f32 *)(*o + 0x124);
+        f32 a = sx * o->chr->radius;
+        f32 b = sz * o->chr->radius;
         t[0].f = a;
         t[1].f = b;
     }
     WDR_MUL8(t[0]);
     WDR_MUL8(t[1]);
     {
-        f32 x = *(f32 *)(*o + 0x70);
-        f32 y = *(f32 *)(*o + 0x74);
-        f32 z = *(f32 *)(*o + 0x78);
+        f32 x = o->chr->mtx[3][0];
+        f32 y = o->chr->mtx[3][1];
+        f32 z = o->chr->mtx[3][2];
         t[2].f = x;
         t[3].f = y;
         t[4].f = z;
@@ -608,9 +608,9 @@ u8 char_is_on_screen(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
     WDR_MUL8(t[3]);
     WDR_MUL8(t[4]);
     {
-        f32 d = (t[2].f + t[0].f + *(f32 *)(c + 0x138)) * *(f32 *)(c + 0x150) +
-                (t[4].f + t[1].f + *(f32 *)(c + 0x140)) * *(f32 *)(c + 0x170) +
-                (t[3].f + *(f32 *)(c + 0x13C)) * *(f32 *)(c + 0x160);
+        f32 d = (t[2].f + t[0].f + c->posMtx[3][0]) * c->rotMtx[0][2] +
+                (t[4].f + t[1].f + c->posMtx[3][2]) * c->rotMtx[2][2] +
+                (t[3].f + c->posMtx[3][1]) * c->rotMtx[1][2];
         if (d < 0.0f) {
             return 0;
         }
@@ -618,12 +618,12 @@ u8 char_is_on_screen(f32 *m, s32 e, u8 *c, f32 sx, f32 sz) {
             return 0;
         }
     }
-    if (wdr_proj(m, t[2].f + t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x50) * 8.0f, t[4].f - t[0].f + t[1].f) < -1.0f &&
-        wdr_proj(m, t[2].f + t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x54) * 8.0f, t[4].f - t[0].f + t[1].f) < -1.0f) {
+    if (wdr_proj(m, t[2].f + t[1].f + t[0].f, t[3].f + e->minY * 8.0f, t[4].f - t[0].f + t[1].f) < -1.0f &&
+        wdr_proj(m, t[2].f + t[1].f + t[0].f, t[3].f + e->maxY * 8.0f, t[4].f - t[0].f + t[1].f) < -1.0f) {
         return 0;
     }
-    if (wdr_proj(m, t[2].f - t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x50) * 8.0f, t[4].f + t[0].f + t[1].f) > 1.0f &&
-        wdr_proj(m, t[2].f - t[1].f + t[0].f, t[3].f + *(f32 *)((u8 *)o + 0x54) * 8.0f, t[4].f + t[0].f + t[1].f) > 1.0f) {
+    if (wdr_proj(m, t[2].f - t[1].f + t[0].f, t[3].f + e->minY * 8.0f, t[4].f + t[0].f + t[1].f) > 1.0f &&
+        wdr_proj(m, t[2].f - t[1].f + t[0].f, t[3].f + e->maxY * 8.0f, t[4].f + t[0].f + t[1].f) > 1.0f) {
         return 0;
     }
     return 1;
@@ -1008,7 +1008,7 @@ void gfx_set_lights();
 void player_draw();
 void obj_place_shadow(u8 *obj, f32 x, f32 y, f32 z);
 void asset_stream_update();
-u8 char_is_on_screen(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
+u8 char_is_on_screen(f32 *m, Enemy *e, Camera *cam, f32 dx, f32 dz);
 s32 enemy_can_be_hit();
 u8 obj_is_on_screen(f32 *m, LevelObj *o, Camera *cam, f32 dx, f32 dz);
 void debug_printf();
@@ -1113,17 +1113,17 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
     dyn_lights_update();
     nvis = 0;
     if (gHudState.frontendActive == 0) {
-        level_stream_dma(((SH *)pl)->h[0xC8 / 2], ((SH *)pl)->h[0xCA / 2], 1);
+        level_stream_dma(pl->anim, pl->animFrame, 1);
     }
     char_anim_reset_buffer();
-    ((SW *)lv)->w[0x15C / 4] = 0;
+    lv->activeEnemyCount = 0;
     g = gfx;
     gfx_draw_border(&g);
     GD_X(0xBA001402, 0x300000);
     if ((u32)(gHudState.frontend.state - 7) >= 2) {
-        if ((((SW *)lv)->w[0x250 / 4] < 5U && ((SH *)lv)->h[0x168 / 2] == 0) || (((SW *)lv)->w[0x4B4 / 4] & 0x4000)) {
+        if ((lv->frameCount < 5U && lv->id == 0) || (*(s32 *)&lv->drawnScriptedCount & 0x4000)) {
             pause_check_controller(&g, gfx, arg1);
-            ((SW *)lv)->w[0x4B4 / 4] &= ~0x4000;
+            *(s32 *)&lv->drawnScriptedCount &= ~0x4000;
             return;
         }
         backdrop_draw(&g, pl, 0);
@@ -1142,17 +1142,17 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             dx = 1.0f;
         }
         GD_X(0xBC00000E, cam->perspNorm);
-        cs = ((SH *)lv)->h[0x16 / 2] * (((SH *)lv)->h[0x14 / 2] >> 3);
+        cs = lv->cellScale * (lv->collisionCellSize >> 3);
         if (gLevelExitTimer == 0 && gCameraScripted == 0) {
-            x0 = AF(GP, 0x30) / cs;
-            z0 = AF(GP, 0x38) / cs;
+            x0 = gPlayer->mtx[3][0] / cs;
+            z0 = gPlayer->mtx[3][2] / cs;
         } else {
             x0 = -(cam->posMtx[3][0] / 8.0f) / cs;
             z0 = -(cam->posMtx[3][2] / 8.0f) / cs;
         }
         cs <<= 3;
-        if (x0 >= 0 && z0 >= 0 && x0 < ((SH *)lv)->h[0x18 / 2] && z0 < ((SH *)lv)->h[0x1A / 2]) {
-            cur = ((GdCell *)((SW *)lv)->w[0xBC / 4])[x0 + z0 * ((SH *)lv)->h[0x18 / 2]].region;
+        if (x0 >= 0 && z0 >= 0 && x0 < lv->gridWidth && z0 < lv->gridHeight) {
+            cur = ((GdCell *)lv->grid)[x0 + z0 * lv->gridWidth].region;
             if (cur == -1) {
                 cur = 0;
                 mask = -1;
@@ -1163,7 +1163,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             cur = 0;
             mask = -1;
         }
-        if (AW(GP, 0xF4) == 2) {
+        if (gPlayer->mode == 2) {
             gFarDistance = 8000;
         } else {
             gFarDistance = 5600;
@@ -1180,8 +1180,8 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
         GD_CORNER(-, +);
         GD_CORNER(+, -);
         GD_CORNER(+, +);
-        gw = cs * ((SH *)lv)->h[0x18 / 2] - 1;
-        gh = cs * ((SH *)lv)->h[0x1A / 2] - 1;
+        gw = cs * lv->gridWidth - 1;
+        gh = cs * lv->gridHeight - 1;
         if (bb[1][0] < 0.0f) {
             bb[1][0] = 0.0f;
         }
@@ -1220,7 +1220,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
         if ((u32)(gHudState.frontend.state - 1) < 2) {
             cutscene_update_player(&g);
         }
-        if (((SW *)pl)->w[0xF4 / 4] == 4 && gDeathCause < 3) {
+        if (pl->mode == 4 && gDeathCause < 3) {
             gHudState.frontend.models[0].angle = gDeathCameraFrame * 0.05f;
             if (gDeathCameraFrame == 0) {
                 u8 *b;
@@ -1237,7 +1237,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                 *(s32 *)((u8 *)asset_table_lookup(0x2897) + 4) = 0;
                 asset_load_persistent(0x2897, b);
                 music_set_ambient(0, -1);
-                if (AB(GP, 0x5B0) != 0) {
+                if (gPlayer->altCharacter != 0) {
                     sfx_play(gSfxPlayer, 0xB4, 0x64, 0x87, 0, 3);
                 } else {
                     sfx_play(gSfxPlayer, 0xB4, 0x64, 0x64, 0, 3);
@@ -1247,7 +1247,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             GD_W(0xB7000000, 0x21005);
         }
         GD_W(0x01010040, &cam[3314018].projMtx[14]);
-        if (((SW *)pl)->w[0xF4 / 4] == 4 && gDeathCause < 3) {
+        if (pl->mode == 4 && gDeathCause < 3) {
             s32 alpha;
             GD_W(0xB7000000, 0x21005);
             if (gDeathCameraFrame < 3) {
@@ -1269,7 +1269,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             GD_W(0xEE000000, 0);
             GD_W(0xF6000000 | ((gScreenWidth & 0x3FF) << 14) | ((gScreenHeight & 0x3FF) << 2), 0);
             }
-            if (((SW *)pl)->w[0x100 / 4] == 0 && gDeathCameraFrame >= 0x32) {
+            if (pl->lives == 0 && gDeathCameraFrame >= 0x32) {
                 if (gDeathCameraFrame == 0x32) {
                     hud_banner_set(&gHudState, gTextGameOver[gLanguage], 0x3C, 0x140, 0x96);
                 }
@@ -1289,16 +1289,16 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
         cutscene_draw_level21_fade(&g);
         gfx_set_lights(&g, lv);
         ((SF *)lv)->f[0x5CC / 4] = 9999.0f;
-        if (screen_wipe_get_state() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
+        if (screen_wipe_get_state() != 3 && (gCurLevel->id != 0x15 || *(u32 *)&gCurLevel->frameCount >= 0xA)) {
             player_draw(&g, pl, 0);
         }
-        if (((SW *)pl)->w[0xF4 / 4] != 4 || gDeathCause >= 3) {
+        if (pl->mode != 4 || gDeathCause >= 3) {
             if (gMenuActive == 0) {
-                obj_place_shadow(*(u8 **)(GP + 0x450), AF(GP, 0x30), AF(GP, 0x34), AF(GP, 0x38));
-                if (AW(GP, 0x2F0) == 0x18) {
-                    u8 k = AB(GP, 0x490);
+                obj_place_shadow(gPlayer->shadowObj, gPlayer->mtx[3][0], gPlayer->mtx[3][1], gPlayer->mtx[3][2]);
+                if (gPlayer->state == 0x18) {
+                    u8 k = gPlayer->aimPhase;
                     if ((u8)(k - 2) < 2 || (k == 4 || k == 1)) {
-                        AF(GP, 0x34) -= 1.0f;
+                        gPlayer->mtx[3][1] -= 1.0f;
                     }
                 }
                 if (gMenuActive == 0) {
@@ -1309,10 +1309,10 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             D_800A6F14 = 1;
             GD_W(0xB900031D, 0x552038);
             GD_W(0xB6000000, 0x20000);
-            ((SH *)lv)->h[0x4B4 / 2] = 0;
+            lv->drawnScriptedCount = 0;
             for (x = x0; x <= x1; x++) {
                 for (z = z0; z <= z1; z++) {
-                    GdCell *c = &((GdCell *)((SW *)lv)->w[0xBC / 4])[x + z * ((SH *)lv)->h[0x18 / 2]];
+                    GdCell *c = &((GdCell *)lv->grid)[x + z * lv->gridWidth];
                     GdOL *ob;
                     GdRL *rp;
                     cx = x * cs + (cs >> 1);
@@ -1328,71 +1328,71 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                     }
                     ob = c->objs;
                     for (rp = c->rips; rp != NULL; rp = rp->next) {
-                        for (j = 0; j < ((SW *)lv)->w[0x15C / 4]; j++) {
+                        for (j = 0; j < lv->activeEnemyCount; j++) {
                             if (lv->activeEnemies[j] == rp->id) {
-                                j = ((SW *)lv)->w[0x15C / 4] + 1;
+                                j = lv->activeEnemyCount + 1;
                             }
                         }
-                        if (j == ((SW *)lv)->w[0x15C / 4]) {
-                            if (char_is_on_screen((f32 *)&m, ((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0, cam, dx, dz) &&
-                                (u8)enemy_can_be_hit(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0)) {
-                                (*(u8 **)(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0))[0x135] = 1;
-                                if (((SW *)lv)->w[0x15C / 4] < 20) {
-                                    lv->activeEnemies[((SW *)lv)->w[0x15C / 4]++] = rp->id;
+                        if (j == lv->activeEnemyCount) {
+                            if (char_is_on_screen((f32 *)&m, *(s32 *)&lv->enemies + rp->id * 0xC0, cam, dx, dz) &&
+                                (u8)enemy_can_be_hit(*(s32 *)&lv->enemies + rp->id * 0xC0)) {
+                                (*(u8 **)(*(s32 *)&lv->enemies + rp->id * 0xC0))[0x135] = 1;
+                                if (lv->activeEnemyCount < 20) {
+                                    lv->activeEnemies[lv->activeEnemyCount++] = rp->id;
                                 }
                             } else {
                                 u8 *e;
-                                (*(u8 **)(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0))[0x135] = 0;
-                                if (((SW *)lv)->w[0x15C / 4] < 20) {
-                                    e = *(u8 **)(((SW *)lv)->w[0x108 / 4] + rp->id * 0xC0);
-                                    if (__builtin_fabs(AF(e, 0x74) - AF(GP, 0x34)) < 90.0 ||
+                                (*(u8 **)(*(s32 *)&lv->enemies + rp->id * 0xC0))[0x135] = 0;
+                                if (lv->activeEnemyCount < 20) {
+                                    e = *(u8 **)(*(s32 *)&lv->enemies + rp->id * 0xC0);
+                                    if (__builtin_fabs(AF(e, 0x74) - gPlayer->mtx[3][1]) < 90.0 ||
                                         AH(e, 0x128) == 0) {
-                                        lv->activeEnemies[((SW *)lv)->w[0x15C / 4]++] = rp->id;
+                                        lv->activeEnemies[lv->activeEnemyCount++] = rp->id;
                                     }
                                 }
                             }
                         }
                     }
                     for (; ob != NULL; ob = ob->next) {
-                        o = (LevelObj *)((u8 *)(((SW *)lv)->w[0xC / 4] + ob->id * 0xD0));
-                        if (((SB *)o)->xb[0xCC] & 2) {
+                        o = (LevelObj *)((u8 *)(*(s32 *)&lv->objs + ob->id * 0xD0));
+                        if (o->flagsCC & 2) {
                             continue;
                         }
-                        if (((SH *)o)->h[0xC8 / 2] & 1) {
+                        if (o->flags & 1) {
                             if (obj_is_on_screen((f32 *)&m, o, cam, dx, dz) ||
                                 (o->script != NULL && *(s32 *)((*(u8 **)&o->script) + 0x14) != 0 &&
-                                 (((SH *)o)->h[0xC8 / 2] & 2))) {
+                                 (o->flags & 2))) {
                                 if (o->props != NULL && (o->props->flags & 2)) {
                                     mtx_set_billboard(o);
                                 }
                                 if (o->props != NULL && (o->props->flags & 8)) {
-                                    if (AW(GL, 0x100) < 15) {
-                                        gCurLevel->beamTargets[(AW(GL, 0x100))++] = ob->id;
+                                    if (gCurLevel->beamTargetCount < 15) {
+                                        gCurLevel->beamTargets[(gCurLevel->beamTargetCount)++] = ob->id;
                                     }
                                 }
                                 if (nvis < 200) {
                                     vis[nvis++] = ob->id;
-                                    ((SB *)o)->xb[0xCC] |= 0xA;
+                                    o->flagsCC |= 0xA;
                                 } else {
                                     debug_printf("Too many objects on screen.\n");
                                 }
                                 if (o->script != NULL) {
-                                    if (((SH *)o)->h[0xC8 / 2] & 0x400) {
+                                    if (o->flags & 0x400) {
                                         levobj_run_on_draw(o, 0, 0);
                                     } else {
-                                        lv->drawnScripted[((SH *)lv)->h[0x4B4 / 2]++] = ob->id;
+                                        lv->drawnScripted[lv->drawnScriptedCount++] = ob->id;
                                     }
                                 }
-                            } else if (o->script != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x41) {
-                                lv->drawnScripted[((SH *)lv)->h[0x4B4 / 2]++] = ob->id;
+                            } else if (o->script != NULL && ((SH *)(*(u16 **)&o->script))->h[0 / 2] == 0x41) {
+                                lv->drawnScripted[lv->drawnScriptedCount++] = ob->id;
                             }
                         } else {
-                            if (((SW *)o)->w[0x10 / 4] != 0 && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
-                                ((SB *)o)->xb[0xCC] |= 8;
+                            if (o->mover != 0 && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
+                                o->flagsCC |= 8;
                             }
                             if (o->script != NULL && obj_is_on_screen((f32 *)&m, o, cam, dx, dz)) {
-                                lv->drawnScripted[((SH *)lv)->h[0x4B4 / 2]++] = ob->id;
-                                ((SB *)o)->xb[0xCC] |= 2;
+                                lv->drawnScripted[lv->drawnScriptedCount++] = ob->id;
+                                o->flagsCC |= 2;
                             }
                         }
                     }
@@ -1402,27 +1402,27 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
             gDebugObjCount = nvis;
             gDebugPolyCount = 0;
             first = 0;
-            if (AW(GP, 0xF4) == 2 && AW(GP, 0x48C) != 0) {
+            if (gPlayer->mode == 2 && gPlayer->bossFight != 0) {
                 bossfight_draw_items(gPlayer);
             }
             for (i = 0; i < nvis; i++) {
-                LevelObj *p = (LevelObj *)((u8 *)((vis[i] * 0xD0) + ((SW *)lv)->w[0xC / 4]));
-                if (p->script == NULL || ((SH *)(*(u16 **)&((SP *)(p))->xp[0x1C / 4]))->h[0 / 2] != 0x37) {
+                LevelObj *p = (LevelObj *)((u8 *)((vis[i] * 0xD0) + *(s32 *)&lv->objs));
+                if (p->script == NULL || ((SH *)(*(u16 **)&p->script))->h[0 / 2] != 0x37) {
                     obj_draw_animated(&g, p, lv, &first, vis[i]);
                 } else {
-                    ((SB *)(p))->xb[0xCC] &= 0xFD;
+                    p->flagsCC &= 0xFD;
                 }
             }
             frame_timer_mark(0x0200FF00);
-            if (((SW *)lv)->w[0x15C / 4] != 0) {
+            if (lv->activeEnemyCount != 0) {
                 GD_W(0xB7000000, 0x20000);
                 GD_W(0xBC000002, 0x80000080);
                 GD_W(0x03860010, &gParticleLightDirs[0]);
                 GD_W(0x03880010, &gParticleLightDirs[2]);
                 GD_W(0x038A0010, &gParticleLightDirs[4]);
                 GD_W(0x038C0010, &gParticleLightDirs[-1]);
-                for (k = 0; k < ((SW *)lv)->w[0x15C / 4]; k++) {
-                    u8 *e = (u8 *)(((SW *)lv)->w[0x108 / 4] + lv->activeEnemies[k] * 0xC0);
+                for (k = 0; k < lv->activeEnemyCount; k++) {
+                    u8 *e = (u8 *)(*(s32 *)&lv->enemies + lv->activeEnemies[k] * 0xC0);
                     if ((*(u8 **)e)[0x135] != 0) {
                         u8 *f = *(u8 **)(e + 0x90);
                         Character *h;
@@ -1430,8 +1430,8 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                             AB(f, 0xCC) |= 8;
                         }
                         h = (Character *)(*(u8 **)e);
-                        if (((SB *)h)->xb[0x138] != 0) {
-                            if (((SB *)h)->xb[0x138] == 0xFF) {
+                        if (h->alpha != 0) {
+                            if (h->alpha == 0xFF) {
                                 char_draw(&g, h);
                             } else {
                                 particle_add_simple(h, h);
@@ -1455,9 +1455,9 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                 for (i = 0; i < nvis; i++) {
                     ScriptCommon *t;
                     u8 *md;
-                    o = (LevelObj *)((u8 *)(((SW *)lv)->w[0xC / 4] + vis[i] * 0xD0));
+                    o = (LevelObj *)((u8 *)(*(s32 *)&lv->objs + vis[i] * 0xD0));
                     if ((o->props != NULL && (o->props->flags & 0xC800)) ||
-                        (o->script != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x32) || (o->script != NULL && ((SH *)(*(u16 **)&((SP *)o)->xp[0x1C / 4]))->h[0 / 2] == 0x5A) ||
+                        (o->script != NULL && ((SH *)(*(u16 **)&o->script))->h[0 / 2] == 0x32) || (o->script != NULL && ((SH *)(*(u16 **)&o->script))->h[0 / 2] == 0x5A) ||
                         (*(*(u16 **)&o->model) & 0x2000)) {
                         md = o->model;
                         if (md != NULL && AW(md, 0x10) != 0 && (t = (u8 *)o->script) != NULL) {
@@ -1481,31 +1481,31 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 
                             }
                             if (md != NULL && AW(md, 8) != 0) {
                                 u8 *tt = (u8 *)o->script;
-if (tt != NULL && (AH(tt, 0) == 0x60 || AH(tt, 0) == 0x4A)) { particle_add(((SW *)o)->w[4 / 4], ((SW *)o)->w[0x18 / 4], AW(md, 8), ((u8 *)o) + 0x70, 0xD0, kind); }
-else if (tt != NULL && (AH(tt, 0) == 0x41 || AH(tt, 0) == 0x32)) { particle_add(((SW *)o)->w[4 / 4], ((SW *)o)->w[0x18 / 4], AW(md, 8), ((u8 *)o) + 0x70, AH(tt, 8), kind); }
-else { particle_add(((SW *)o)->w[4 / 4], ((SW *)o)->w[0x18 / 4], AW(md, 8), ((u8 *)o) + 0x70, 0x80, kind); }
+if (tt != NULL && (AH(tt, 0) == 0x60 || AH(tt, 0) == 0x4A)) { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, 0xD0, kind); }
+else if (tt != NULL && (AH(tt, 0) == 0x41 || AH(tt, 0) == 0x32)) { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, AH(tt, 8), kind); }
+else { particle_add(o->drawMtx, o->vtx, AW(md, 8), ((u8 *)o) + 0x70, 0x80, kind); }
                             }
                         }
-                    } else if ((*(u8 **)&((SP *)o)->xp[0x1C / 4]) != NULL &&
-                               (((SW *)(*(u8 **)&((SP *)o)->xp[0x1C / 4]))->w[0 / 4] == 0xB0021 || ((SW *)(*(u8 **)&((SP *)o)->xp[0x1C / 4]))->w[0 / 4] == 0xB001A || ((SW *)(*(u8 **)&((SP *)o)->xp[0x1C / 4]))->w[0 / 4] == 0xB0002)) {
+                    } else if ((*(u8 **)&o->script) != NULL &&
+                               (((SW *)(*(u8 **)&o->script))->w[0 / 4] == 0xB0021 || ((SW *)(*(u8 **)&o->script))->w[0 / 4] == 0xB001A || ((SW *)(*(u8 **)&o->script))->w[0 / 4] == 0xB0002)) {
                         ScriptCommon *q;
                         s32 id, cl;
                         f32 sc[3];
-                        sc[0] = ((SF *)o)->f[0xA0 / 4];
+                        sc[0] = o->mtx[3][0];
                         if (sc[0] != 0.0f) {
                             ((u16 *)&sc[0])[0] = ((((u16 *)&sc[0])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[0])[0] & 0x7F);
                         }
-                        sc[1] = ((SF *)o)->f[0xA4 / 4];
+                        sc[1] = o->mtx[3][1];
                         if (sc[1] != 0.0f) {
                             ((u16 *)&sc[1])[0] = ((((u16 *)&sc[1])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[1])[0] & 0x7F);
                         }
-                        sc[2] = ((SF *)o)->f[0xA8 / 4];
+                        sc[2] = o->mtx[3][2];
                         if (sc[2] != 0.0f) {
                             ((u16 *)&sc[2])[0] = ((((u16 *)&sc[2])[0] & 0xFF80) - 0x180) | (((u16 *)&sc[2])[0] & 0x7F);
                         }
                         q = &o->script->common;
                         if (AH((u8 *)q, 2) == 0x21) {
-                            particles_spawn_sprite(0x44, ((u8 *)q)[9] & 7, AB(GP, 0x34C), sc, &pm);
+                            particles_spawn_sprite(0x44, ((u8 *)q)[9] & 7, gPlayer->respawnFade, sc, &pm);
                         } else {
                             particles_spawn_sprite(0x3E, ((u8 *)q)[9] & 7, 0xFF, sc, &pm);
                         }
@@ -1519,10 +1519,10 @@ else { particle_add(((SW *)o)->w[4 / 4], ((SW *)o)->w[0x18 / 4], AW(md, 8), ((u8
             particles_reset();
             frame_timer_mark(0x02FFFF00);
             first = 1;
-            for (i = 0; i < ((SH *)lv)->h[0x4B4 / 2]; i++) {
-                o = (LevelObj *)((u8 *)(((SW *)lv)->w[0xC / 4] + lv->drawnScripted[i] * 0xD0));
-                ((SB *)o)->xb[0xCC] &= 0xFD;
-                if (*(u8 **)((*(u8 **)&o->script) + 0x14) != NULL && (((SH *)o)->h[0xC8 / 2] & 2)) {
+            for (i = 0; i < lv->drawnScriptedCount; i++) {
+                o = (LevelObj *)((u8 *)(*(s32 *)&lv->objs + lv->drawnScripted[i] * 0xD0));
+                o->flagsCC &= 0xFD;
+                if (*(u8 **)((*(u8 **)&o->script) + 0x14) != NULL && (o->flags & 2)) {
                     ObjShadow *w;
                     if (first != 0) {
                         first = 0;
@@ -1542,9 +1542,9 @@ else { particle_add(((SW *)o)->w[4 / 4], ((SW *)o)->w[0x18 / 4], AW(md, 8), ((u8
         hud_draw_all(&g, arg5, pl);
         sfx_free_finished(gSfxPlayer);
         frame_timer_mark(0x01FF0000);
-        ((SB *)pl)->xb[0x2F4] &= 0xBF;
-        ((SB *)lv)->xb[0x611] = 0;
-        ((SB *)lv)->xb[0x610] = 0;
+        pl->flags &= 0xBF;
+        lv->flashLightOn2 = 0;
+        lv->flashLightOn = 0;
         frame_timer_draw(&g);
         pause_check_controller(&g, gfx, arg1);
         return;

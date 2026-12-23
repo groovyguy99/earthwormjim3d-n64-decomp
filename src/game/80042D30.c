@@ -1406,12 +1406,12 @@ s32 hud_element_is_visible(s32 i) {
     return 0;
 }
 
-inline void hud_draw_radar(void *g, u8 *w, f32 t) {
+inline void hud_draw_radar(void *g, Player *w, f32 t) {
     f32 x, z, len, cx, cz;
 
     ((void (*)(void *, s32, s32, s32, s32))hud_draw_icon)(g, 0x8118, (s32)(t * 60.0f + 190.0f), 0x2891, 0xFF);
-    x = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE18) + gCameraNegX / 8.0f) * 0.05f;
-    z = (*(f32 *)(*(u8 **)(w + 0x48C) + 0xE20) + gCameraNegZ / 8.0f) * 0.05f;
+    x = (w->bossFight->racers[1].pos.x + gCameraNegX / 8.0f) * 0.05f;
+    z = (w->bossFight->racers[1].pos.z + gCameraNegZ / 8.0f) * 0.05f;
     len = __builtin_fsqrt(x * x + z * z);
     if (16.0f < len) {
         x = x / len * 16.0f;
@@ -1426,9 +1426,6 @@ inline void hud_draw_radar(void *g, u8 *w, f32 t) {
                                                           (s32)(207.0f - (x * cx + z * cz)), 0x2893, 0xFF);
 }
 
-#define HPL ((u8 *)gPlayer)
-#define HG ((u8 *)gCurLevel)
-#define HWC (*(u8 **)(w + 0x48C))
 void hud_draw(Gfx **g, HudState *h, Player *w) {
     s32 i;
     f32 t;
@@ -1482,9 +1479,9 @@ void hud_draw(Gfx **g, HudState *h, Player *w) {
                                         *(s32 *)&gCurLevel->ticks & 7);
                         text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", w->bossFight->racers[0].itemCount);
                     } else {
-                        hud_draw_weapon_icon((void **)g, *(u16 *)(HPL + 0x27E), 0x1E, (s32)((t * 40.0f + 183.0f) - 5.0f));
+                        hud_draw_weapon_icon((void **)g, (u16)gPlayer->curWeapon, 0x1E, (s32)((t * 40.0f + 183.0f) - 5.0f));
                         y = (s32)((t * 40.0f + 215.0f) - 5.0f);
-                        text_draw(g, 0.63f, 1.0f, 0x8028, y, "x%d", (o = w->curWeapon * 0x18, *(s32 *)(((u8 *)(((u8 *)w) + o)) + 0x104)));
+                        text_draw(g, 0.63f, 1.0f, 0x8028, y, "x%d", w->weapons[w->curWeapon].ammo);
                         hud_draw_sprite((void **)g, 0x8118, (s32)((t * 40.0f + 180.0f) - 5.0f), 0x2487, 0.9f,
                                         *(s32 *)&gCurLevel->ticks & 7);
                         text_draw(g, 0.7f, 1.0f, 0x8118, y, "%d", gCurLevel->marbles);
@@ -1550,7 +1547,7 @@ void hud_draw(Gfx **g, HudState *h, Player *w) {
                     break;
                 case HUD_AMMO:
                     hud_draw_text_shadowed(g, 0.63f, 1.0f, 0x47, (s32)(t * 40.0f + 197.0f), "x%d",
-                                   (o = w->curWeapon * 0x18, *(s32 *)(((u8 *)(((u8 *)w) + o)) + 0x104)));
+                                   w->weapons[w->curWeapon].ammo);
                     break;
                 case HUD_TIMER:
                     timer_draw((void **)g, 0x9B, (s32)(20.0f - t * 30.0f));
@@ -1561,10 +1558,10 @@ void hud_draw(Gfx **g, HudState *h, Player *w) {
                     }
                     break;
                 case HUD_WEAPON:
-                    hud_draw_weapon_icon((void **)g, *(u16 *)(HPL + 0x27E), (s32)(27.0f - t * 50.0f), 0xBE);
+                    hud_draw_weapon_icon((void **)g, (u16)gPlayer->curWeapon, (s32)(27.0f - t * 50.0f), 0xBE);
                     break;
                 case HUD_PREV_WEAPON:
-                    hud_draw_weapon_icon((void **)g, *(u16 *)(HPL + 0x282), 0x1B, (s32)(t * 50.0f + 190.0f));
+                    hud_draw_weapon_icon((void **)g, (u16)gPlayer->prevWeapon, 0x1B, (s32)(t * 50.0f + 190.0f));
                     break;
             }
         }

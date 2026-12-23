@@ -64,7 +64,8 @@ typedef struct {
     /* 0x12C */ f32 scale;
     /* 0x130 */ struct Enemy *enemy;
     /* 0x134 */ u8 animDone;
-    u8 pad135[0x3];
+    /* 0x135 */ u8 onScreen;  /* set by game_draw when the character is in view */
+    u8 pad136[0x2];
     /* 0x138 */ u8 alpha;
     /* 0x13A */ u16 anim;
     /* 0x13C */ u16 frame;
@@ -72,7 +73,6 @@ typedef struct {
     /* 0x140 */ u8 prevFrame;
     /* 0x141 */ s8 sfxScript;
     /* 0x142 */ s8 sfxVoice;
-    u8 pad143[0x1];
     /* 0x144 */ u32 flashColors[3];  /* colours of the three lights during a flash */
     /* 0x150 */ u8 flashFrame;  /* 0 = no flash, else frames since it started */
     u8 pad151[0x7];
