@@ -40,7 +40,7 @@ s32 dialog_can_advance(); /* static */
 M2C_UNK *dialog_set_text();
 M2C_UNK hud_draw_icon(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32);                 /* extern */
 M2C_UNK text_draw(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *);             /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);                                      /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);                                      /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                             /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);               /* extern */
 M2C_UNK sfx_play_at(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, s32, s32); /* extern */
@@ -241,7 +241,7 @@ s32 dialog_handle_input(void *arg0) {
             dialog_can_advance();
             if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
                 gStickMagnitude = *(f32 *)((u8 *)gPlayer + 0x2C0) = 0.0f;
-                ((void (*)(s32))player_set_state)(0x2B);
+                ((void (*)(s32))player_set_anim)(0x2B);
             }
             return 1;
         }
@@ -251,7 +251,7 @@ s32 dialog_handle_input(void *arg0) {
     {
         if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
             gStickMagnitude = *(f32 *)((u8 *)gPlayer + 0x2C0) = 0.0f;
-            ((void (*)(s32))player_set_state)(0x2B);
+            ((void (*)(s32))player_set_anim)(0x2B);
         }
         d = gDialog;
         if (d->bC != 0) {

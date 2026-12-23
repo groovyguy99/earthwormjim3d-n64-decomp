@@ -58,12 +58,12 @@ M2C_UNK hud_init();                                                           /*
 M2C_UNK hud_reset(s32 *, void *);                                             /* extern */
 M2C_UNK hud_banner_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32);              /* extern */
 M2C_UNK hud_banner_clear(M2C_UNK *);                                          /* extern */
-M2C_UNK player_reset_lives(void *);                                           /* extern */
-M2C_UNK player_camera_init(void *, M2C_UNK);                                  /* extern */
-M2C_UNK player_table_init(void *);                                            /* extern */
-M2C_UNK player_clear_powerups(void *, M2C_UNK);                               /* extern */
-M2C_UNK player_state_init(void *);                                            /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);                                    /* extern */
+M2C_UNK player_reset_weapon(void *);                                           /* extern */
+M2C_UNK player_reset(void *, M2C_UNK);                                  /* extern */
+M2C_UNK player_init_weapons(void *);                                            /* extern */
+M2C_UNK player_set_health(void *, M2C_UNK);                               /* extern */
+M2C_UNK player_stand(void *);                                            /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);                                    /* extern */
 M2C_UNK rail_reset();                                                         /* extern */
 M2C_UNK level_table_load_entry(s32 *);                                        /* extern */
 M2C_UNK level_geo_init(void *);                                               /* extern */
@@ -586,7 +586,7 @@ s32 level_load(s32 lv) {
     *(s32 *)(p2 + 0x320) = 0;
     asset_cache_reset();
     gCurLevelId = lv;
-    player_reset_lives(gPlayer);
+    player_reset_weapon(gPlayer);
     level_dma_load(lv);
     for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
         *(s32 *)((u8 *)&D_800BD304 + o2) = 0;
@@ -608,7 +608,7 @@ s32 level_load(s32 lv) {
     }
     heap_print_usage("Decompress Jim            :");
     heap_snapshot();
-    player_table_init(gPlayer);
+    player_init_weapons(gPlayer);
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
     anim_header_load(&D_800E9DA4, ((s32 *)((u8 *)&D_800A8A04 + lv * 0x68))[0], (u8 *)&D_800A8A00 + lv * 0x68);
@@ -731,7 +731,7 @@ void player_spawn_at(u8 *s) {
     *(f32 *)(pl + 0x358) = *(f32 *)(s + 0xA0) / 8.0f;
     *(f32 *)(pl + 0x35C) = *(f32 *)(pl + 0x34) = *(s16 *)(s + 0xB2) / 8 + 1.0f;
     *(f32 *)(pl + 0x360) = *(f32 *)(s + 0xA8) / 8.0f;
-    ((void (*)(s32, void *))player_set_state)(3, pl);
+    ((void (*)(s32, void *))player_set_anim)(3, pl);
     c = *(u8 **)(s + 0xC);
     if (c[0x18] != 0xFF) {
         if (c[2] & 8) {
@@ -1056,7 +1056,7 @@ restart:
         heap_select(0);
         drew = 0;
         hud_set_viewport();
-        player_camera_init(gPlayer, 1);
+        player_reset(gPlayer, 1);
         st2 = st;
         cheats_disable_all();
         vi_set_mode();
@@ -1067,7 +1067,7 @@ restart:
         dialog_reset();
         timer_stop();
         nmi = gtm_cnt; asm(""::"r"(nmi));
-        player_state_init(gPlayer);
+        player_stand(gPlayer);
         hud_init();
         q = (s32 *)((u8 *)&gLevelState + 0x4B4);
         asm("":"=r"(q):"0"(q));
@@ -1163,12 +1163,12 @@ restart:
 
 void hud_counters_reset(void) {
     s32 i;
-    player_clear_powerups(gPlayer, 0x64);
+    player_set_health(gPlayer, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;
     D_800E859E = 0;
     *(s32 *)((u8 *)gPlayer + 0x314) = 0;
-    player_reset_lives(gPlayer);
+    player_reset_weapon(gPlayer);
     for (i = 0; i < 13; i++) {
         ((PlayerH *)gPlayer)->w[i].ammo = 0;
         ((PlayerH *)gPlayer)->w[i].avail = 1;
@@ -1320,12 +1320,12 @@ void level_start(void) {
     gCameraUpZ = 0.4923f;
     gCameraForwardZ = 0.8704f;
     player_spawn_at(gSpawnPoint);
-    player_clear_powerups(LLP, 0x64);
+    player_set_health(LLP, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;
     D_800E859E = 0;
     LSF(s32, LLP, 0x314) = 0;
-    player_reset_lives(LLP);
+    player_reset_weapon(LLP);
     for (j = 0; j < 13; j++) {
         ((LsS *)LLP)->a[j].x = 0;
         ((LsS *)LLP)->a[j].y = 1;

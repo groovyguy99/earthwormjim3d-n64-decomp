@@ -29,22 +29,22 @@ M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32); /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK player_respawn(void *, f32);                 /* extern */
-M2C_UNK player_set_weapon(void *, s16);                 /* extern */
-s32 player_collect_item(void *, s16);                     /* extern */
-M2C_UNK player_die(void *, M2C_UNK);             /* extern */
-M2C_UNK player_get_input_dir(void *, void *);              /* extern */
-M2C_UNK player_end_jump(void *);                      /* extern */
+M2C_UNK player_add_ammo(void *, s16);                 /* extern */
+s32 player_add_health(void *, s16);                     /* extern */
+M2C_UNK player_add_lives(void *, M2C_UNK);             /* extern */
+M2C_UNK player_end_aim(void *, void *);              /* extern */
+M2C_UNK player_end_b_move(void *);                      /* extern */
 s32 player_whip_draw(f32 *, f32 *);                    /* extern */
 M2C_UNK player_bounce_obj(void *, f32, f32);            /* extern */
-M2C_UNK player_take_hit(void *, f32, f32);            /* extern */
-M2C_UNK player_state_update(void *);                      /* extern */
-M2C_UNK player_play_voice(void *);                      /* extern */
+M2C_UNK player_start_knockback(void *, f32, f32);            /* extern */
+M2C_UNK player_land(void *);                      /* extern */
+M2C_UNK player_play_hurt_voice(void *);                      /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
-M2C_UNK player_pose_update(f32, void *);                 /* extern */
-M2C_UNK player_get_state(M2C_UNK, void *);             /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
+M2C_UNK player_set_move_speed(f32, void *);                 /* extern */
+M2C_UNK player_set_anim_frame(M2C_UNK, void *);             /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
 M2C_UNK spline_closest_point(M2C_UNK *, f32 *);            /* extern */
 M2C_UNK sky_draw_clouds(f32 *, s32, s32, s32, f32);   /* extern */
 M2C_UNK weapon_get_ammo_info(s16 *, M2C_UNK, s32, s32, s32, f32); /* extern */
@@ -393,7 +393,7 @@ void levobj_47_water(void *arg0, s32 arg1, void *arg3, void *arg4) {
             if (((f32) M2C_FIELD(arg0, s16 *, 0xB0) < temp_ft0) && (temp_ft0 < (f32) M2C_FIELD(arg0, s16 *, 0xB6))) {
                 temp_fv1 = M2C_FIELD(arg3, f32 *, 0x38) * 8.0f;
                 if (((f32) M2C_FIELD(arg0, s16 *, 0xB4) < temp_fv1) && (temp_fv1 < (f32) M2C_FIELD(arg0, s16 *, 0xBA)) && (obj_water_collide(temp_ft0, temp_fv1, 0, &sp38) & 0xFF) && ((M2C_FIELD(arg3, f32 *, 0x34) * 8.0f) < (sp38 + 10.0f))) {
-                    player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+                    player_add_health(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
                     temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4);
                     switch (temp_v1) {              /* switch 1; irregular */
                     case 0:                         /* switch 1 */
@@ -560,7 +560,7 @@ void levobj_46_enemy_basic(void *arg0, s32 arg1, void *arg3, void *arg4) {
             if (temp_fs2 > 4.0f) {
                 sfx_play_loop(&D_800D3720, 0x9E, 0x64, 0x64, arg3, 1);
                 M2C_FIELD(arg3, f32 *, 0x34) = (f32) ((M2C_FIELD(arg0, f32 *, 0xA4) / 8.0f) - 4.0f);
-                player_set_state(0, arg3);
+                player_set_anim(0, arg3);
                 M2C_FIELD(arg3, s32 *, 0x2F0) = 0;
                 M2C_FIELD(arg3, u8 *, 0x328) = 0U;
                 M2C_FIELD(arg3, f32 *, 0x298) = (f32) (7.0f / (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2));
@@ -571,10 +571,10 @@ void levobj_46_enemy_basic(void *arg0, s32 arg1, void *arg3, void *arg4) {
             }
         } else {
             if ((u32) (M2C_FIELD(arg3, s32 *, 0x2F0) - 0x10) < 2U) {
-                player_end_jump(arg3);
+                player_end_b_move(arg3);
             }
             if ((u32) (M2C_FIELD(arg3, s32 *, 0x2F0) - 1) < 2U) {
-                player_set_state(0, arg3);
+                player_set_anim(0, arg3);
                 M2C_FIELD(arg3, s32 *, 0x2F0) = 0;
             }
             M2C_FIELD(arg3, f32 *, 0x298) = (f32) (7.0f / (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2));
@@ -589,11 +589,11 @@ void levobj_46_enemy_basic(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         M2C_FIELD(arg3, s16 *, 0xCA) = 0;
                         M2C_FIELD(arg3, s8 *, 0x2D0) = 0;
                         M2C_FIELD(arg3, f32 *, 0x2CC) = 1.0f;
-                        player_set_state(0x21, arg3);
-                        player_get_input_dir(arg3);
+                        player_set_anim(0x21, arg3);
+                        player_end_aim(arg3);
                     }
-                } else if (player_collect_item(arg3, -0xA) & 0xFF) {
-                    player_play_voice(arg3);
+                } else if (player_add_health(arg3, -0xA) & 0xFF) {
+                    player_play_hurt_voice(arg3);
                 }
             }
         }
@@ -789,12 +789,12 @@ block_38:
             obj_spawn(0x08C904AC, 2U, (s16 *) &sp68, (f32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6), NULL, 0);
             var_s3 = 0;
             var_s1 = 0;
-            if ((temp_fs1 < temp_fs0_2) && (player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4) * -1)) & 0xFF)) {
+            if ((temp_fs1 < temp_fs0_2) && (player_add_health(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4) * -1)) & 0xFF)) {
                 sp94 = 0;
                 sp90 = M2C_FIELD(arg3, f32 *, 0x30) - (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f);
                 sp98 = M2C_FIELD(arg3, f32 *, 0x38) - (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f);
                 vec3_normalize(&sp90);
-                player_take_hit(arg3, 2.0f * sp90, 2.0f * sp98);
+                player_start_knockback(arg3, 2.0f * sp90, 2.0f * sp98);
             }
             temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
             if (temp_a1_2 >= 0) {
@@ -1280,7 +1280,7 @@ block_15:
                 M2C_FIELD(arg3, f32 *, 0x34) = (f32) (M2C_FIELD(arg3, f32 *, 0x34) + 0.5f);
             }
             M2C_FIELD(arg3, f32 *, 0x2D8) = var_fv1;
-            player_set_state(6, arg3);
+            player_set_anim(6, arg3);
             M2C_FIELD(arg3, s16 *, 0x2F6) = 0xE;
             M2C_FIELD(arg3, s32 *, 0x2F0) = 2;
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 6) != 0) {
@@ -1422,8 +1422,8 @@ void levobj_01_pickup(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 sp1C = M2C_BITWISE(f32, sp1C) - 2.0f;
                 obj_spawn(0x08C904AC, 2U, &sp18, 15.0f, NULL, 0);
                 obj_spawn_reward(arg0, 0xA);
-                player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
-                player_play_sfx(arg3, 0, 0x40400000, 0);
+                player_add_health(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+                player_hurt_bounce(arg3, 0, 0x40400000, 0);
                 var_v0_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) + 1;
 block_30:
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 8) = var_v0_2;
@@ -1810,16 +1810,16 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 temp_v1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2);
                 switch (temp_v1_2) {
                 case 29:
-                    player_die(D_800AF148, 1);
+                    player_add_lives(D_800AF148, 1);
                     sfx_play_at(&D_800D3720, 0x89, 0x7F, 0x64, &D_800E9BD0, 0, 3);
                     hud_show_message(3, 1, 0);
                     hud_show_message(4, 1, 0);
                     break;
                 case 2:
-                    player_collect_item(D_800AF148, 1);
+                    player_add_health(D_800AF148, 1);
                     break;
                 case 0:
-                    player_collect_item(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
+                    player_add_health(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     break;
                 case 34:
                     player_respawn(D_800AF148, (f32) (u16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
@@ -1835,7 +1835,7 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                     M2C_FIELD(D_800AF154, s32 *, 0x260) = (s32) (M2C_FIELD(D_800AF154, s32 *, 0x260) + 1);
                     break;
                 case 26:
-                    player_collect_item(D_800AF148, 1);
+                    player_add_health(D_800AF148, 1);
                     if (D_800A9D00 == 4) {
                         sfx_play_at(&D_800D3720, 0x48, 0x64, 0x64, &D_800E9BD0, 0, 1);
                         D_800A9D00 = 0;
@@ -1884,7 +1884,7 @@ void levobj_0B_level_controller(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         D_800E9774 = 0;
                         D_800E9764 = 1.0f;
                     }
-                    player_set_weapon(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
+                    player_add_ammo(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     var_a1_2 = 0x1E0;
                     if (!(rand_byte() & 5)) {
                         var_a2 = 0x64;
@@ -1912,7 +1912,7 @@ block_105:
                     }
                 case 1:
 block_107:
-                    player_set_weapon(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
+                    player_add_ammo(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     break;
                 case 6:
                     temp_v1_5 = M2C_FIELD(D_800AF148, s32 *, 0x27C);
@@ -1925,7 +1925,7 @@ block_107:
                         D_800E9774 = 0;
                         D_800E9764 = 1.0f;
                     }
-                    player_set_weapon(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
+                    player_add_ammo(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     var_a1_2 = 0x208;
                     var_a2 = 0x7F;
                     goto block_96;
@@ -1958,7 +1958,7 @@ block_107:
                         D_800E9774 = 0;
                         D_800E9764 = 1.0f;
                     }
-                    player_set_weapon(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
+                    player_add_ammo(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     var_a1_2 = 0x174;
                     var_a2 = 0x7F;
                     goto block_96;
@@ -2005,7 +2005,7 @@ block_107:
                         D_800E9774 = 0;
                         D_800E9764 = 1.0f;
                     }
-                    player_set_weapon(D_800AF148, 6);
+                    player_add_ammo(D_800AF148, 6);
                     var_a1_2 = 0x22C;
                     var_a2 = 0x7F;
                     goto block_96;
@@ -2020,7 +2020,7 @@ block_107:
                         D_800E9774 = 0;
                         D_800E9764 = 1.0f;
                     }
-                    player_set_weapon(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
+                    player_add_ammo(D_800AF148, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 4));
                     var_a1_2 = 0x152;
                     goto block_95;
                 case 15:
@@ -2395,7 +2395,7 @@ void levobj_10_pickup_b(void *arg0, s32 arg1, void *arg3, void *arg4) {
             *((temp_v1 * 8) + M2C_FIELD(arg4, s32 *, 0x178)) = 1;
         }
         obj_spawn_reward(arg0, 0xA);
-        player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+        player_add_health(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
         temp_fv0 = M2C_FIELD(arg0, f32 *, 0xA0);
         sp18 = temp_fv0;
         temp_fv1 = M2C_FIELD(arg0, f32 *, 0xA4);
@@ -2985,7 +2985,7 @@ void levobj_37_camera_follow(void *arg0, s32 arg1, void *arg3) {
             M2C_FIELD(D_800AF148, f32 *, 0x2B0) = temp_fv0_2;
             vec3_normalize(D_800AF148 + 0x2A8);
             player_camera_update(sp18, sp1C, sp20, D_800AF148);
-            player_pose_update(0.0f, D_800AF148);
+            player_set_move_speed(0.0f, D_800AF148);
             return;
         }
         sp18 /= temp_fs0;
@@ -3006,17 +3006,17 @@ void levobj_37_camera_follow(void *arg0, s32 arg1, void *arg3) {
             }
             if (M2C_FIELD(D_800AF148, u8 *, 0x328) == 0) {
                 M2C_FIELD(D_800AF148, u8 *, 0x328) = 1U;
-                player_get_state(0, D_800AF148);
+                player_set_anim_frame(0, D_800AF148);
                 goto block_36;
             }
             goto block_37;
         }
 block_35:
-        player_state_update(D_800AF148);
+        player_land(D_800AF148);
 block_36:
         if (M2C_FIELD(D_800AF148, u8 *, 0x328) != 0) {
 block_37:
-            player_set_state(6, D_800AF148);
+            player_set_anim(6, D_800AF148);
             M2C_FIELD(D_800AF148, s16 *, 0x2F6) = 0xE;
             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 1;
             M2C_FIELD(D_800AF148, f32 *, 0x2CC) = 1.2f;
@@ -3025,11 +3025,11 @@ block_37:
         M2C_FIELD(D_800AF148, f32 *, 0x2A8) = sp18;
         M2C_FIELD(D_800AF148, s32 *, 0x2AC) = 0;
         M2C_FIELD(D_800AF148, f32 *, 0x2B0) = sp20;
-        player_pose_update(temp_fs0, D_800AF148);
+        player_set_move_speed(temp_fs0, D_800AF148);
         temp_v1_5 = M2C_FIELD(D_800AF148, s32 *, 0xF4);
         M2C_FIELD(D_800AF148, s32 *, 0x290) = 2;
         if ((temp_v1_5 != 0) && (temp_v1_5 == 2)) {
-            player_set_state(0x11, arg3);
+            player_set_anim(0x11, arg3);
         }
         M2C_FIELD(D_800AF148, f32 *, 0x358) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x30);
         M2C_FIELD(D_800AF148, f32 *, 0x35C) = (f32) M2C_FIELD(D_800AF148, f32 *, 0x34);
@@ -3086,7 +3086,7 @@ void levobj_35_camera_ctrl(void *arg0, s32 arg1, void *arg3) {
             }
         } else {
             if (M2C_FIELD(arg3, s32 *, 0x2F0) == 0x18) {
-                player_get_input_dir(arg3, temp_a1);
+                player_end_aim(arg3, temp_a1);
             }
             M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 0x14U;
             temp_v1_2 = M2C_FIELD(arg0, void **, 0x1C);
@@ -3105,7 +3105,7 @@ block_13:
             }
             D_800E9D3C = 2;
             if ((M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 4) != 0) && (M2C_FIELD(D_800AF148, s32 *, 0x290) == 0)) {
-                player_pose_update(0.0f, D_800AF148);
+                player_set_move_speed(0.0f, D_800AF148);
                 M2C_FIELD(D_800AF148, s32 *, 0x290) = 2;
             }
             D_800E9C00 += (-M2C_FIELD(arg0, f32 *, 0xA0) - D_800E9C00) * D_800E9CAC;
@@ -3660,8 +3660,8 @@ void levobj_3A_health_pickup(void *arg0, s32 arg1, void *arg3) {
 
     M2C_FIELD(arg0, u16 *, 0xC8) = (u16) (M2C_FIELD(arg0, u16 *, 0xC8) & 0xFFFB);
     if (arg1 & 0xFF) {
-        if (((u32) (M2C_FIELD(arg3, s32 *, 0x2F0) - 0x10) >= 2U) && (player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
-            player_play_sfx(arg3, 0, 0x40000000, 0);
+        if (((u32) (M2C_FIELD(arg3, s32 *, 0x2F0) - 0x10) >= 2U) && (player_add_health(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
+            player_hurt_bounce(arg3, 0, 0x40000000, 0);
         }
     } else {
         temp_v1 = M2C_FIELD(arg0, void **, 0x1C);
@@ -5160,7 +5160,7 @@ block_13:
 
 void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
-        player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+        player_add_health(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
 }
 
@@ -5329,8 +5329,8 @@ void levobj_54_pickup_c(void *arg0, s32 arg1, void *arg3, void *arg4) {
                 sp28 = temp_fv0;
                 temp_v1_5 = M2C_FIELD(arg0, void **, 0x1C);
                 temp_ft1 = (f32) M2C_FIELD(temp_v1_5, u16 *, 6);
-                if ((((temp_fv1 * temp_fv1) + (temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0)) < (temp_ft1 * temp_ft1)) && (player_collect_item(arg3, (s16) ((s32) M2C_FIELD(temp_v1_5, u16 *, 4) * -1)) & 0xFF)) {
-                    player_play_sfx(arg3, 0, 0x40400000, 0);
+                if ((((temp_fv1 * temp_fv1) + (temp_ft0 * temp_ft0) + (temp_fv0 * temp_fv0)) < (temp_ft1 * temp_ft1)) && (player_add_health(arg3, (s16) ((s32) M2C_FIELD(temp_v1_5, u16 *, 4) * -1)) & 0xFF)) {
+                    player_hurt_bounce(arg3, 0, 0x40400000, 0);
                 }
                 temp_a1_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE);
                 if (temp_a1_2 >= 0) {
@@ -6026,7 +6026,7 @@ block_25:
                 music_fade_out(0, 0x1E);
                 sfx_play(&D_800D3720, 0x43, 0x7F, 0x64, NULL, 3);
                 if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
-                    player_set_state(0x1A, arg3);
+                    player_set_anim(0x1A, arg3);
                 }
                 M2C_FIELD(arg3, s8 *, 0x2D0) = 0;
                 M2C_FIELD(arg3, s16 *, 0xCA) = 1;
@@ -6067,7 +6067,7 @@ block_90:
             M2C_FIELD(arg3, u8 *, 0x2F4) = (u8) (M2C_FIELD(arg3, u8 *, 0x2F4) & 0xF7);
             M2C_FIELD(arg3, s32 *, 0x2F0) = 0;
             if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
-                player_set_state(0x1A, arg3);
+                player_set_anim(0x1A, arg3);
             }
             M2C_FIELD(arg3, s8 *, 0xC0) = 1;
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) != 0) {
@@ -6413,7 +6413,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         M2C_FIELD(arg3, s8 *, 0x2D0) = 0;
                         M2C_FIELD(arg3, s32 *, 0x2F0) = 0;
                         M2C_FIELD(arg3, u8 *, 0x2F4) = (u8) (M2C_FIELD(arg3, u8 *, 0x2F4) & 0xF7);
-                        player_set_state(0x27, arg3);
+                        player_set_anim(0x27, arg3);
                         M2C_FIELD(arg3, u16 *, 0xCA) = 0U;
                     }
                     if (M2C_FIELD(arg3, u16 *, 0xCA) == 0x32) {
@@ -6433,7 +6433,7 @@ void levobj_5E_message_trigger(void *arg0, s32 arg1, void *arg3, void *arg4) {
                         sp140 = temp_fv1_3;
                         obj_spawn(0x090D010C, (rand_byte() & 7) + 0x19, (s16 *) &sp128, 2.5f, &sp138, 0);
                     }
-                    player_set_state(0x27, arg3);
+                    player_set_anim(0x27, arg3);
                     if (M2C_FIELD(arg3, u16 *, 0xCA) == 0x5A) {
                         M2C_FIELD(arg3, u16 *, 0xCA) = 0x3DU;
                         trigger_fire(arg4 + 0x174, M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s16 *, 0xE), 1, arg4);
@@ -7001,14 +7001,14 @@ void levobj_57_damage_zone(void *arg0, s32 arg1, void *arg3) {
     f32 var_ft0;
     f32 var_ft1;
 
-    if ((arg1 & 0xFF) && (player_collect_item(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
+    if ((arg1 & 0xFF) && (player_add_health(arg3, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
         var_ft1 = M2C_FIELD(arg0, f32 *, 0x90);
         var_ft0 = M2C_FIELD(arg0, f32 *, 0x98);
         if (((var_ft1 * (M2C_FIELD(arg0, f32 *, 0xA0) - M2C_FIELD(arg3, f32 *, 0x30))) + (var_ft0 * (M2C_FIELD(arg0, f32 *, 0xA8) - M2C_FIELD(arg3, f32 *, 0x38)))) > 0.0f) {
             var_ft1 = -var_ft1;
             var_ft0 = -var_ft0;
         }
-        player_take_hit(arg3, var_ft1 * 4.0f, var_ft0 * 4.0f);
+        player_start_knockback(arg3, var_ft1 * 4.0f, var_ft0 * 4.0f);
     }
 }
 

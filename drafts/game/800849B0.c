@@ -39,12 +39,12 @@ M2C_UNK hud_init();                            /* extern */
 M2C_UNK hud_reset(s32 *, void *);               /* extern */
 M2C_UNK hud_banner_set(s32 *, M2C_UNK *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK hud_banner_clear(M2C_UNK *);                   /* extern */
-M2C_UNK player_reset_lives(void *);                      /* extern */
-M2C_UNK player_camera_init(void *, M2C_UNK);             /* extern */
-M2C_UNK player_table_init(void *);                      /* extern */
-M2C_UNK player_clear_powerups(void *, M2C_UNK);             /* extern */
-M2C_UNK player_state_init(void *);                      /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
+M2C_UNK player_reset_weapon(void *);                      /* extern */
+M2C_UNK player_reset(void *, M2C_UNK);             /* extern */
+M2C_UNK player_init_weapons(void *);                      /* extern */
+M2C_UNK player_set_health(void *, M2C_UNK);             /* extern */
+M2C_UNK player_stand(void *);                      /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
 M2C_UNK rail_reset();                            /* extern */
 M2C_UNK level_table_load_entry(s32 *);                       /* extern */
 M2C_UNK level_geo_init(void *);                      /* extern */
@@ -611,7 +611,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     asset_cache_reset(D_800AF148);
     D_800E9EF8 = arg0;
-    player_reset_lives(D_800AF148);
+    player_reset_weapon(D_800AF148);
     level_dma_load(arg0);
     var_a0 = 0;
     var_v1 = 0;
@@ -647,7 +647,7 @@ s32 level_load(s16 arg0) {
     }
     heap_print_usage("Decompress Jim            :");
     heap_snapshot();
-    player_table_init(D_800AF148);
+    player_init_weapons(D_800AF148);
     heap_print_usage("Init guns/Set vertex data :");
     heap_snapshot();
     temp_a2 = arg0 * 0x68;
@@ -772,7 +772,7 @@ void player_spawn_at(void *arg0) {
         M2C_FIELD(D_800AF148, f32 *, 0x34) = temp_fv0_2;
         M2C_FIELD(D_800AF148, f32 *, 0x35C) = temp_fv0_2;
         M2C_FIELD(D_800AF148, f32 *, 0x360) = (f32) (M2C_FIELD(arg0, f32 *, 0xA8) / 8.0f);
-        player_set_state(3, D_800AF148);
+        player_set_anim(3, D_800AF148);
         temp_s0 = M2C_FIELD(arg0, void **, 0xC);
         if (M2C_FIELD(temp_s0, u8 *, 0x18) != 0xFF) {
             if (M2C_FIELD(temp_s0, u8 *, 2) & 8) {
@@ -1090,7 +1090,7 @@ loop_5:
     heap_select(0);
     var_s6 = 0;
     hud_set_viewport();
-    player_camera_init(D_800AF148, 1);
+    player_reset(D_800AF148, 1);
     cheats_disable_all();
     vi_set_mode();
     hud_reset(&D_800E8430, D_800AF148);
@@ -1098,7 +1098,7 @@ loop_5:
     camera_init(&D_800E9AC8);
     dialog_reset();
     timer_stop();
-    player_state_init(D_800AF148);
+    player_stand(D_800AF148);
     hud_init();
     D_800EA244 |= 0x4000;
     M2C_FIELD(D_800AF148, u8 *, 0x32A) = 1U;
@@ -1239,12 +1239,12 @@ void hud_counters_reset(void) {
     s32 var_v1;
     void *temp_v0;
 
-    player_clear_powerups(D_800AF148, 0x64);
+    player_set_health(D_800AF148, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;
     D_800E859E = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x314) = 0;
-    player_reset_lives(D_800AF148);
+    player_reset_weapon(D_800AF148);
     var_a0 = 0;
     var_v1 = 0;
     do {
@@ -1432,12 +1432,12 @@ loop_10:
     gCameraUpZ = 0.4923f;
     gCameraForwardZ = 0.8704f;
     player_spawn_at(D_800E03D0, temp_a1, var_a2_3, var_a3_2);
-    player_clear_powerups(D_800AF148, 0x64);
+    player_set_health(D_800AF148, 0x64);
     D_800E85A2 = 0;
     D_800E85A0 = 0;
     D_800E859E = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x314) = 0;
-    player_reset_lives(D_800AF148);
+    player_reset_weapon(D_800AF148);
     var_a0 = 0;
     var_v1_2 = 0;
     do {

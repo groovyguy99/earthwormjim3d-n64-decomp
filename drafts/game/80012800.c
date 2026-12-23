@@ -65,10 +65,10 @@ M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M
 M2C_UNK obj_apply_impulse(f32 **);                      /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32); /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-s32 player_collect_item(void *, s16);                     /* extern */
-M2C_UNK player_take_hit(void *, f32, f32);            /* extern */
-M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);             /* extern */
+s32 player_add_health(void *, s16);                     /* extern */
+M2C_UNK player_start_knockback(void *, f32, f32);            /* extern */
+M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
 M2C_UNK levobj_get_level_entry(f32 **, void *, f32 *, void *); /* extern */
 M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **); /* extern */
 s32 trigger_get_flag(s16, u16);                        /* extern */
@@ -4251,12 +4251,12 @@ block_10:
         ai_target_player(arg0);
         ai_turn_to_target(arg0, 1.0f);
         char_anim_get_frame(temp_s1, (f32) M2C_FIELD(arg1, u16 *, 2) / 128.0f);
-        if ((ai_manhattan_dist_to_obj(temp_s1, D_800AF148) < 10.0f) && (player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF)) {
+        if ((ai_manhattan_dist_to_obj(temp_s1, D_800AF148) < 10.0f) && (player_add_health(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF)) {
             sp14 = 0;
             sp10 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s1, f32 *, 0x70);
             sp18 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s1, f32 *, 0x78);
             vec3_normalize(&sp10);
-            player_take_hit(D_800AF148, 2.0f * sp10, 2.0f * sp18);
+            player_start_knockback(D_800AF148, 2.0f * sp10, 2.0f * sp18);
             M2C_FIELD(arg0, u16 *, 0xAE) = 0x14U;
             M2C_FIELD(temp_s1, f32 *, 0x80) = (f32) -M2C_FIELD(temp_s1, f32 *, 0x80);
             M2C_FIELD(temp_s1, f32 *, 0x84) = (f32) -M2C_FIELD(temp_s1, f32 *, 0x84);
@@ -4503,13 +4503,13 @@ block_46:
                     if ((temp_s2 & 0xFF) && (M2C_FIELD(temp_s3, u16 *, 0x13C) == 8)) {
                         ai_play_sfx(temp_s3, (f32 *)5);
                     }
-                    if ((M2C_FIELD(((M2C_FIELD(temp_s3, u16 *, 0x13C) * 0xA) + M2C_FIELD((M2C_FIELD(temp_s3, s32 *, 0xD8) + (M2C_FIELD(temp_s3, u16 *, 0x13A) * 0x124)), s32 *, 0x120)), u8 *, 3) != 0) && (M2C_FIELD(temp_s3, u16 *, 0x128) != 0) && (player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF)) {
+                    if ((M2C_FIELD(((M2C_FIELD(temp_s3, u16 *, 0x13C) * 0xA) + M2C_FIELD((M2C_FIELD(temp_s3, s32 *, 0xD8) + (M2C_FIELD(temp_s3, u16 *, 0x13A) * 0x124)), s32 *, 0x120)), u8 *, 3) != 0) && (M2C_FIELD(temp_s3, u16 *, 0x128) != 0) && (player_add_health(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF)) {
                         ai_play_sfx(temp_s3, NULL);
                         sp14 = 0;
                         sp10 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s3, f32 *, 0x70);
                         sp18 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s3, f32 *, 0x78);
                         vec3_normalize(&sp10);
-                        player_take_hit(D_800AF148, sp10 * 4.0f, sp18 * 4.0f);
+                        player_start_knockback(D_800AF148, sp10 * 4.0f, sp18 * 4.0f);
                         return;
                     }
                 } else {
@@ -5725,12 +5725,12 @@ block_32:
         sp40 = M2C_FIELD(temp_s1, f32 *, 0x78);
         obj_spawn(0x08C904AC, 1, &sp38, (f32) M2C_FIELD(arg1, u16 *, 0xC), NULL, 0);
         if (ai_manhattan_dist_to_obj(temp_s1, D_800AF148) < (f32) M2C_FIELD(arg1, u16 *, 0xC)) {
-            if (player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF) {
+            if (player_add_health(D_800AF148, (s16) ((s32) M2C_FIELD(arg1, u16 *, 6) * -1)) & 0xFF) {
                 sp1C = 0;
                 sp18 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(temp_s1, f32 *, 0x70);
                 sp20 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(temp_s1, f32 *, 0x78);
                 vec3_normalize(&sp18);
-                player_take_hit(D_800AF148, 2.0f * sp18, 2.0f * sp20);
+                player_start_knockback(D_800AF148, 2.0f * sp18, 2.0f * sp20);
             }
         }
         ai_set_state(arg0, 7);
@@ -6278,12 +6278,12 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
                 break;
             }
             obj_spawn(0x09B40418, 1, &sp58, var_fv0, NULL, 0);
-            if ((ai_manhattan_dist_to_obj(M2C_FIELD(arg0, f32 **, 0), D_800AF148) < 12.0f) && (player_collect_item(D_800AF148, -5) & 0xFF)) {
+            if ((ai_manhattan_dist_to_obj(M2C_FIELD(arg0, f32 **, 0), D_800AF148) < 12.0f) && (player_add_health(D_800AF148, -5) & 0xFF)) {
                 sp6C = 0;
                 sp68 = M2C_FIELD(D_800AF148, f32 *, 0x30) - M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x70);
                 sp70 = M2C_FIELD(D_800AF148, f32 *, 0x38) - M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), f32 *, 0x78);
                 vec3_normalize(&sp68);
-                player_take_hit(D_800AF148, sp68 * 3.0f, sp70 * 3.0f);
+                player_start_knockback(D_800AF148, sp68 * 3.0f, sp70 * 3.0f);
             }
         }
     }
@@ -7566,7 +7566,7 @@ block_46:
                     if (temp_v0_4 != NULL) {
                         temp_v1_9 = M2C_FIELD(temp_v0_4, s16 *, 8);
                         if (temp_v1_9 == 1) {
-                            player_set_state(3, D_800AF148);
+                            player_set_anim(3, D_800AF148);
                             M2C_FIELD(D_800AF148, s32 *, 0x2F0) = 0;
                             D_800E03E0 = 0x1E;
                             screen_wipe_start(0x1E, 1, 0);
@@ -8047,8 +8047,8 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
             char_anim_play(3, temp_s1);
             char_anim_get_frame(temp_s1, 0.0f);
             if ((ai_get_attack_flags(temp_s1) & 0xFF) && (ai_move_toward_obj(temp_s1, D_800AF148, (f32) M2C_FIELD(arg1, u16 *, 4)) & 0xFF)) {
-                if (player_collect_item(D_800AF148, -5) & 0xFF) {
-                    player_play_sfx(D_800AF148, 0, 0x40900000, 0);
+                if (player_add_health(D_800AF148, -5) & 0xFF) {
+                    player_hurt_bounce(D_800AF148, 0, 0x40900000, 0);
                 }
                 ai_play_sfx(temp_s1, NULL);
             }

@@ -3,16 +3,16 @@
 s32 screen_wipe_get_state(void *);                          /* extern */
 M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 s32 dialog_handle_input(void *);                          /* extern */
-M2C_UNK player_handle_input(void *, s32 *, s32);          /* extern */
-M2C_UNK player_land(void *);                      /* extern */
-M2C_UNK player_get_input_dir(void *);                      /* extern */
+M2C_UNK player_update_fire(void *, s32 *, s32);          /* extern */
+M2C_UNK player_stop_fire(void *);                      /* extern */
+M2C_UNK player_end_aim(void *);                      /* extern */
 M2C_UNK player_aim_update(void *);                      /* extern */
-M2C_UNK player_start_jump(void *, s32);                 /* extern */
-M2C_UNK player_start_double_jump(void *);                      /* extern */
-M2C_UNK player_start_crouch(void *);                      /* extern */
+M2C_UNK player_start_b_move(void *, s32);                 /* extern */
+M2C_UNK player_start_b_stand(void *);                      /* extern */
+M2C_UNK player_start_glide(void *);                      /* extern */
 M2C_UNK player_start_whip(void *);                      /* extern */
 M2C_UNK player_bounce_input(void *, f32, f32);            /* extern */
-s32 player_start_helicopter(void *, M2C_UNK);                 /* extern */
+s32 player_start_jump(void *, M2C_UNK);                 /* extern */
 M2C_UNK player_cycle_weapon(void *);                      /* extern */
 M2C_UNK player_camera_update(f32, f32, f32, void *);       /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
@@ -1552,9 +1552,9 @@ void input_update(void *arg0) {
                 }
                 temp_a2 = M2C_FIELD(arg0, u32 *, 0x10);
                 if ((temp_a2 & 0x2000) || (D_800AF128 == 0)) {
-                    player_handle_input(D_800AF148, &D_800AF128, (temp_a2 >> 0xD) & 1);
+                    player_update_fire(D_800AF148, &D_800AF128, (temp_a2 >> 0xD) & 1);
                 } else {
-                    player_land(D_800AF148);
+                    player_stop_fire(D_800AF148);
                 }
             }
             var_s2 = 0;
@@ -1675,7 +1675,7 @@ block_83:
             } else if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) == 0x18) {
                 temp_v0 = M2C_FIELD(D_800AF148, u8 *, 0x490);
                 if ((((temp_v0 == 2) | (temp_v0 == 4)) != 0) && (M2C_FIELD(arg0, u32 *, 0x14) & 0xB)) {
-                    player_get_input_dir(D_800AF148);
+                    player_end_aim(D_800AF148);
                     temp_v0_2 = M2C_FIELD(arg0, u32 *, 0x14);
                     M2C_FIELD(arg0, u32 *, 0x14) = 0U;
                     M2C_FIELD(arg0, u32 *, 0x10) = temp_v0_2;
@@ -1695,7 +1695,7 @@ block_83:
                                 M2C_FIELD(D_800AF148, s32 *, 0x310) = (s32) M2C_FIELD(D_800AF148, s32 *, 0x2B0);
                                 temp_a1 = M2C_FIELD(D_800AF148, s32 *, 0x320);
                                 if ((((temp_a1 == 0) | (temp_a1 == 3)) != 0) || (((u32) (temp_a1 - 1) < 2U) && (fabs((f64) M2C_FIELD(D_800AF148, f32 *, 0x20)) < 0.5))) {
-                                    player_start_jump(D_800AF148, temp_a1);
+                                    player_start_b_move(D_800AF148, temp_a1);
                                 }
                             } else {
                                 goto block_115;
@@ -1708,7 +1708,7 @@ block_83:
                     var_v1 = M2C_FIELD(D_800AF148, s32 *, 0x2F0);
                     if (var_v1 == 0x18) {
 block_115:
-                        player_start_double_jump(D_800AF148);
+                        player_start_b_stand(D_800AF148);
                         goto block_116;
                     }
                 } else {
@@ -1723,11 +1723,11 @@ block_117:
                     D_800AF12C = 0;
                 }
                 if ((M2C_FIELD(arg0, u32 *, 0x14) & 0x8000) && (temp_v0_4 = M2C_FIELD(D_800AF148, s32 *, 0x2F0), (((temp_v0_4 != 0xB) & (temp_v0_4 != 0x13)) != 0))) {
-                    player_start_crouch(D_800AF148);
+                    player_start_glide(D_800AF148);
                     temp_s0 = M2C_FIELD(D_800AF148, u16 *, 0xC8);
                     if (temp_s0 == 1) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v1_2 = 0, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
-                            temp_v0_5 = player_start_helicopter(D_800AF148, 0x404CCCCD);
+                            temp_v0_5 = player_start_jump(D_800AF148, 0x404CCCCD);
                             D_800AF128 = (s32) temp_s0;
                             var_v1_2 = temp_v0_5;
                         }
@@ -1736,7 +1736,7 @@ block_117:
                     var_v1_2 = 0;
                     if (M2C_FIELD(D_800AF148, s32 *, 0x2F0) != 0x14) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v0 = 0 & 0xFF, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
-                            temp_v0_6 = player_start_helicopter(D_800AF148, 0x4059999A);
+                            temp_v0_6 = player_start_jump(D_800AF148, 0x4059999A);
                             D_800AF128 = 1;
                             var_v1_2 = temp_v0_6;
                             goto block_133;
@@ -1752,7 +1752,7 @@ block_133:
                     temp_s0_2 = M2C_FIELD(D_800AF148, u16 *, 0xC8);
                     if (temp_s0_2 == 1) {
                         if ((M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) || (var_v1_3 = 0, (M2C_FIELD(D_800AF148, u8 *, 0x454) != 0))) {
-                            temp_v0_7 = player_start_helicopter(D_800AF148, 0x404CCCCD);
+                            temp_v0_7 = player_start_jump(D_800AF148, 0x404CCCCD);
                             D_800AF128 = (s32) temp_s0_2;
                             var_v1_3 = temp_v0_7;
                         }
@@ -1766,7 +1766,7 @@ block_133:
                         var_v1_3 = 0;
                         if (M2C_FIELD(D_800AF148, u16 *, 0x43E) != 0) {
 block_147:
-                            var_v1_3 = player_start_helicopter(D_800AF148, 0x4059999A);
+                            var_v1_3 = player_start_jump(D_800AF148, 0x4059999A);
                             D_800AF128 = 1;
                         }
                     }

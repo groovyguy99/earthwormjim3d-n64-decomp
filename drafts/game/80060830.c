@@ -3,7 +3,7 @@
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *); /* extern */
 M2C_UNK enemy_death(void *);                      /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
-M2C_UNK player_set_anim(void *, u8, u16);             /* extern */
+M2C_UNK player_release_hang(void *, u8, u16);             /* extern */
 M2C_UNK level_table_find(void *, void *);              /* extern */
 M2C_UNK level_unlink_slots(void *, void *);              /* extern */
 M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
@@ -563,7 +563,7 @@ block_56:
                             if ((temp_v0_18 != NULL) && (M2C_FIELD(temp_v0_18, u16 *, 4) & 0x80) && (M2C_FIELD(arg1, u8 *, 0x2F4) & 2)) {
                                 temp_v1_9 = M2C_FIELD(arg1, u16 *, 0x43C);
                                 if ((temp_v1_9 != 0) && (temp_a0_7 == (M2C_FIELD(arg0, s32 *, 0xC) + ((temp_v1_9 * 0xD0) - 0xD0)))) {
-                                    player_set_anim(arg1, temp_a1_2, temp_a2);
+                                    player_release_hang(arg1, temp_a1_2, temp_a2);
                                 }
                             }
                             temp_s0_4 = M2C_FIELD(temp_s1, u8 *, 0xCF);

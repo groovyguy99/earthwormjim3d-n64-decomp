@@ -35,10 +35,10 @@ void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32);                 /* e
 M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *);   /* extern */
 M2C_UNK menu_draw_text(void **, void *, M2C_UNK *);                         /* extern */
 M2C_UNK menu_draw(void **, void *, M2C_UNK *);                              /* extern */
-s32 player_collect_item(f32 *, s16);                                        /* extern */
-M2C_UNK player_take_hit(f32 *, f32, f32);                                   /* extern */
+s32 player_add_health(f32 *, s16);                                        /* extern */
+M2C_UNK player_start_knockback(f32 *, f32, f32);                                   /* extern */
 M2C_UNK player_hit_react(f32 *);                                            /* extern */
-M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                  /* extern */
+M2C_UNK player_hurt_bounce(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                  /* extern */
 s32 player_is_invulnerable(f32 *);                                          /* extern */
 void spline_eval_clamped();
 M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32);                          /* extern */
@@ -1231,14 +1231,14 @@ s32 obj_collide_update(u8 *o) {
             if (*(s32 *)(OPL + 0xF4) == 2) {
                 ret = player_hurt(0);
             } else {
-                if (player_collect_item(gPlayer, -pss_w[*(u16 *)(o + 0x5A)].dmg) & 0xFF) {
+                if (player_add_health(gPlayer, -pss_w[*(u16 *)(o + 0x5A)].dmg) & 0xFF) {
                     k = (*(u32 *)o & 0x3FC) >> 2;
                     if (k == 0x2D) {
                         player_hit_react(gPlayer);
                     } else if (k == 0x33) {
-                        player_take_hit(gPlayer, OF(o, 0x44), OF(o, 0x4C));
+                        player_start_knockback(gPlayer, OF(o, 0x44), OF(o, 0x4C));
                     } else if (*(s32 *)(OPL + 0xF4) != 2) {
-                        ((void (*)(void *, f32, f32, f32))player_play_sfx)(gPlayer, 0.0f, 4.5f, 0.0f);
+                        ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(gPlayer, 0.0f, 4.5f, 0.0f);
                     }
                 }
                 ret = 1;

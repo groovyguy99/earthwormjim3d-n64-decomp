@@ -33,10 +33,10 @@ extern f32 D_800E9B94;
 extern f32 gCameraNegX;
 extern f32 D_800E9B64;
 extern f32 D_800E9BB4;
-M2C_UNK player_die(void *, M2C_UNK);       /* extern */
-M2C_UNK player_ride_start(void *);         /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *); /* extern */
-M2C_UNK player_ride_input(void *);         /* extern */
+M2C_UNK player_add_lives(void *, M2C_UNK);       /* extern */
+M2C_UNK player_advance_anim_frame(void *);         /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *); /* extern */
+M2C_UNK player_update_footstep_sfx(void *);         /* extern */
 extern s32 D_800E0534;
 extern s32 D_800A6EF0;
 extern u8 D_800A6EF4;
@@ -58,7 +58,7 @@ void camera_follow_target(u8 *p) {
     if (D_800E0534 > 0) {
         switch (D_800E0534) {
             case 1:
-                player_set_state(0x16, p);
+                player_set_anim(0x16, p);
                 break;
             case 2:
                 break;
@@ -83,7 +83,7 @@ void camera_follow_target(u8 *p) {
         if (D_800A6EFC > 1.0f) {
             D_800A6EF0++;
             if (D_800E0534 != 3 && D_800A6EF4 == 0) {
-                player_ride_start(p);
+                player_advance_anim_frame(p);
             }
             D_800A6EFC -= 1.0f;
         }
@@ -101,12 +101,12 @@ void camera_follow_target(u8 *p) {
         D_800E0534 = 0;
         D_800A6EF0 = 0;
         D_800A6EF4 = 0;
-        player_die(p, -1);
-        player_set_state(3, p);
+        player_add_lives(p, -1);
+        player_set_anim(3, p);
         *(s32 *)(p + 0x2F0) = 0;
         D_800A6EF8 = 1;
     }
-    player_ride_input(p);
+    player_update_footstep_sfx(p);
 }
 
 void vec3_normalize();
@@ -1594,10 +1594,10 @@ void npc_talk_update();
 void obj_hit_flash();
 void obj_update_all();
 void player_build_matrix();
-void player_check_bounds();
-void player_check_pause();
+void player_regen_ammo();
+void player_update_idle_timer();
 void player_input_allowed();
-void player_pose_update();
+void player_set_move_speed();
 void player_status_update();
 void player_tick();
 void player_update();
@@ -1669,7 +1669,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         ((u8 *)gPlayer)[0x2F4] &= 0xC7;
         return;
     }
-    ((void (*)(void *))player_check_bounds)(pl);
+    ((void (*)(void *))player_regen_ammo)(pl);
     ((void (*)(void *, void *, s32))player_build_matrix)(pl + 0x80, pl, 1);
     if (*(s32 *)((u8 *)gCurLevel + 0x250) == 2) {
         ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)gCurLevel + 0x168));
@@ -1712,12 +1712,12 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     n.m[3][1] -= gu_cy;
     n.m[3][2] -= gu_cz;
     ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
-    ((void (*)(void))player_check_pause)();
+    ((void (*)(void))player_update_idle_timer)();
     if (*(s32 *)((u8 *)gPlayer + 0x290) == 0) {
         switch (*(s32 *)(pl + 0xF4)) {
         case 0:
             if (screen_wipe_get_state() != 3) {
-                ((void (*)(f32, void *))player_pose_update)(gStickMagnitude * 1.5f, gPlayer);
+                ((void (*)(f32, void *))player_set_move_speed)(gStickMagnitude * 1.5f, gPlayer);
                 ((void (*)(void *))player_tick)(pl);
             }
             break;

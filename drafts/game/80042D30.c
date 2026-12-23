@@ -17,10 +17,10 @@ void **collision_resolve_obj(f32 *, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK collision_gather_tris(M2C_UNK, f32 *, f32 *, M2C_UNK, M2C_UNK *); /* extern */
 M2C_UNK menu_draw_text(void **, void *, M2C_UNK *);  /* extern */
 M2C_UNK menu_draw(void **, void *, M2C_UNK *);  /* extern */
-s32 player_collect_item(f32 *, s16);                      /* extern */
-M2C_UNK player_take_hit(f32 *, f32, f32);             /* extern */
+s32 player_add_health(f32 *, s16);                      /* extern */
+M2C_UNK player_start_knockback(f32 *, f32, f32);             /* extern */
 M2C_UNK player_hit_react(f32 *);                       /* extern */
-M2C_UNK player_play_sfx(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK player_hurt_bounce(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 s32 player_is_invulnerable(f32 *);                           /* extern */
 M2C_UNK spline_eval_clamped(f32 *);                       /* extern */
 M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32); /* extern */
@@ -1650,19 +1650,19 @@ block_27:
                     goto block_58;
                 }
                 var_s2 = 1;
-                if (player_collect_item(D_800AF148, (s16) ((s32) *(&D_800E7494 + (M2C_FIELD(arg0, u16 *, 0x5A) << 5)) * -1)) & 0xFF) {
+                if (player_add_health(D_800AF148, (s16) ((s32) *(&D_800E7494 + (M2C_FIELD(arg0, u16 *, 0x5A) << 5)) * -1)) & 0xFF) {
                     temp_v1 = (u32) (M2C_FIELD(arg0, s32 *, 0) & 0x3FC) >> 2;
                     if (temp_v1 == 0x2D) {
                         player_hit_react(D_800AF148);
                         var_v0_4 = 1 & 0xFF;
                     } else if (temp_v1 == 0x33) {
                         var_s2 = 1;
-                        player_take_hit(D_800AF148, M2C_FIELD(arg0, f32 *, 0x44), M2C_FIELD(arg0, f32 *, 0x4C));
+                        player_start_knockback(D_800AF148, M2C_FIELD(arg0, f32 *, 0x44), M2C_FIELD(arg0, f32 *, 0x4C));
                         var_v0_4 = 1 & 0xFF;
                     } else {
                         var_s2 = 1;
                         if (M2C_FIELD(D_800AF148, s32 *, 0xF4) != 2) {
-                            player_play_sfx(D_800AF148, 0, 0x40900000, 0);
+                            player_hurt_bounce(D_800AF148, 0, 0x40900000, 0);
                             var_s2 = 1;
                         }
                         goto block_58;

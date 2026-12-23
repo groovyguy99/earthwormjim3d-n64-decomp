@@ -63,7 +63,7 @@ M2C_UNK save_write();                                     /* extern */
 s32 save_get(M2C_UNK, s32);                              /* extern */
 M2C_UNK save_set(M2C_UNK, s32, s32);                      /* extern */
 M2C_UNK save_restore_level_flags(void *);                          /* extern */
-s32 game_clear_state();                                      /* extern */
+s32 level_get_start_weapon();                                      /* extern */
 s32 texanim_set_a(s32, M2C_UNK);                             /* extern */
 s32 texanim_set_b(s32, s32);                                 /* extern */
 void *texanim_build(void *, s32);                            /* extern */
@@ -2698,7 +2698,7 @@ void level_build_meshes(u8 *lv, s32 id) {
         }
     }
     e = (u8 *)gPlayer;
-    e += game_clear_state() * 0x18;
+    e += level_get_start_weapon() * 0x18;
     model_load(*(u16 *)(e + 0x10E), 0, 0);
 }
 

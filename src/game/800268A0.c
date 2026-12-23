@@ -24,21 +24,21 @@ typedef struct {
 } PuV;
 M2C_UNK projectile_fire(s16, s16, f32 *, f32 *, s32, PuV, s32);                       /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                                            /* extern */
-s32 player_collect_item(void **, s16);                                                          /* extern */
-M2C_UNK player_start_fall(void **, f32 *);                                                      /* extern */
-M2C_UNK player_start_land(void **);                                                             /* extern */
-M2C_UNK player_end_jump(void **);                                                               /* extern */
-M2C_UNK player_state_update(void **);                                                           /* extern */
-M2C_UNK player_start_slide(void **, f32, void **);                                              /* extern */
+s32 player_add_health(void **, s16);                                                          /* extern */
+M2C_UNK player_start_pushed(void **, f32 *);                                                      /* extern */
+M2C_UNK player_end_pushed(void **);                                                             /* extern */
+M2C_UNK player_end_b_move(void **);                                                               /* extern */
+M2C_UNK player_land(void **);                                                           /* extern */
+M2C_UNK player_start_fall(void **, f32, void **);                                              /* extern */
 M2C_UNK player_ledge_grab(void **, void *);                                                     /* extern */
 M2C_UNK player_ledge_hang(void **, void *);                                                     /* extern */
 M2C_UNK player_drown(void **, M2C_UNK, M2C_UNK, M2C_UNK, s32);                                  /* extern */
-M2C_UNK player_play_sfx(void **, M2C_UNK, M2C_UNK, M2C_UNK);                                    /* extern */
+M2C_UNK player_hurt_bounce(void **, M2C_UNK, M2C_UNK, M2C_UNK);                                    /* extern */
 M2C_UNK player_climb_update(void **, s32, void *);                                              /* extern */
 M2C_UNK player_swing_update(void **, void *, void *);                                           /* extern */
-M2C_UNK player_set_anim(void **, M2C_UNK);                                                      /* extern */
-M2C_UNK player_get_state(M2C_UNK, void **);                                                     /* extern */
-M2C_UNK player_set_state(M2C_UNK, void **);                                                     /* extern */
+M2C_UNK player_release_hang(void **, M2C_UNK);                                                      /* extern */
+M2C_UNK player_set_anim_frame(M2C_UNK, void **);                                                     /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void **);                                                     /* extern */
 M2C_UNK music_play_level(M2C_UNK);                                                              /* extern */
 M2C_UNK music_fade_out(M2C_UNK, s32);                                                           /* extern */
 M2C_UNK music_reset();                                                                          /* extern */
@@ -1137,7 +1137,7 @@ void player_move_swim(s32 idx, s32 k) {
     switch (st) {
         case 0:
             if (idx == 0) {
-                player_collect_item(gPlayer, *(s16 *)(*(u8 **)(**(u8 ***)((u8 *)gPlayer + 0x48C) + 0xB8) + 0x24));
+                player_add_health(gPlayer, *(s16 *)(*(u8 **)(**(u8 ***)((u8 *)gPlayer + 0x48C) + 0xB8) + 0x24));
                 PMS_SFX(&gSfxPlayer, 0xCC, 100, 100, 0, 3);
                 obj_spawn(0x7450071, 3, (f32 *)s, 3.0f, 0, 0);
             }
@@ -1169,7 +1169,7 @@ void player_move_swim(s32 idx, s32 k) {
                 sfx_play_random(2, 0, 4, 0);
                 player_get_anim_state(0x25);
                 obj_spawn(0x8C904AC, 1, (f32 *)s, 20.0f, 0, 0);
-                player_collect_item(gPlayer, -10);
+                player_add_health(gPlayer, -10);
                 *(s32 *)((u8 *)gPlayer + 0x318) = 0;
                 PMS_B[0xE01] += *(u8 *)(*(u8 **)(PMS_B + 0xE14) + 7);
                 s[0x1C] = 4;
@@ -1358,7 +1358,7 @@ void player_update(u8 *pl, u8 *in) {
     if ((PL[0x5CD] == 0 && (*(u8 **)(pl + 0x48C))[0xE48] == 0x64) ||
         (PL[0x5CD] == 1 && (*(u8 **)(pl + 0x48C))[0xDFC] == 0x64)) {
         PC[0xE74] = 0;
-        player_collect_item(gPlayer, -0x6E);
+        player_add_health(gPlayer, -0x6E);
     }
     if ((e = *(s32 *)(PC + 0xE70)) != 4) {
         if (e != 0) {
@@ -1940,7 +1940,7 @@ u8 player_hurt(s32 who) {
     if (who == 0) {
         *(u16 *)(PH_PL + 0xC8) = 0x25;
         *(u16 *)(PH_PL + 0xCA) = 0;
-        player_collect_item(gPlayer, -*(u16 *)(*(u8 **)(*(u8 **)PH_W + 0xB8) + 0x22));
+        player_add_health(gPlayer, -*(u16 *)(*(u8 **)(*(u8 **)PH_W + 0xB8) + 0x22));
         switch ((u8)(((u8 (*)(void))rand_byte)() % 6)) {
             case 0:
                 sfx_play_at(&gSfxPlayer, 0x87, 0x7F, 100, &gCameraMatrix, 0, 1);
@@ -4080,7 +4080,7 @@ void collision_step_up(f32 *pos, u8 *pl) {
             acc[2] /= len;
             if (!(acc[0] * *(f32 *)(pl + 0x2D4) + acc[2] * *(f32 *)(pl + 0x2DC) > 0.05f)) {
                 if (csu_st[1] == 2 && *(f32 *)(pl + 0x298) == 0.0f) {
-                    ((void (*)(u8 *))player_start_slide)(pl);
+                    ((void (*)(u8 *))player_start_fall)(pl);
                 }
                 *(f32 *)(pl + 0x430) -= acc[0];
                 *(f32 *)(pl + 0x438) -= acc[2];
@@ -4149,7 +4149,7 @@ void collision_handle_hazard(u8 *o) {
         fade = 0;
         t = level_find_nth_type4_obj((*(ChhD **)(o + 0xC))->idx);
         if ((*(ChhD **)(o + 0xC))->kind == 1) {
-            player_set_state(3, gPlayer);
+            player_set_anim(3, gPlayer);
             *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
             gLevelExitTimer = 0x1E;
             screen_wipe_start(0x1E, 1, 0);
@@ -4219,7 +4219,7 @@ void collision_find_floor();
 #define CMS ((u8(*)(f32, f32, f32))collision_move_slide)
 #define CMSP ((u8(*)(CVec *, f32, s32, void *, s32, s32))collision_move_sphere)
 #define CFF ((void (*)(CVec *, s32))collision_find_floor)
-#define PSA ((void (*)(void **))player_set_anim)
+#define PSA ((void (*)(void **))player_release_hang)
 s32 obj_physics_update(void **pl, f32 *nrm) {
     CVec p;
     CVec vel;
@@ -4478,7 +4478,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                                 haz = 7;
                                 break;
                             case 6:
-                                player_set_state(3, pl);
+                                player_set_anim(3, pl);
                                 OP(0xC0, s8) = 1;
                                 OPF(0x30) -= (OPF(0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.1f;
                                 OPF(0x38) -= (OPF(0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.1f;
@@ -4622,7 +4622,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                             if (OPF(0x2D8) == 0.0f) {
                                 OPF(0x34) += 1.125f;
                             }
-                            ((void (*)(void **))player_start_slide)(pl);
+                            ((void (*)(void **))player_start_fall)(pl);
                         }
                         OPF(0x2D8) += *(f32 *)(o + 0x74) * f * 2.25f;
                         OPF(0x438) += *(f32 *)(o + 0x78) * f;
@@ -4654,7 +4654,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
                     }
                 }
                 if ((OP(0x2F0, s32) == 0x10) & (d < -0.8f)) {
-                    player_end_jump(pl);
+                    player_end_b_move(pl);
                 }
             }
             e = *(u8 **)(o + 0x10);
@@ -4690,30 +4690,30 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
         }
     }
     if (fall != 0 && haz != 7 && gCollisionStepHit == 1) {
-        player_state_update(pl);
-        player_start_land(pl);
+        player_land(pl);
+        player_end_pushed(pl);
     }
     if (haz != 0 && (OP(0x318, s32) == 0 || ((haz == 3) | (haz == 7)))) {
         switch (haz) {
             case 2:
-                player_collect_item(pl, -100);
+                player_add_health(pl, -100);
                 break;
             case 1:
             case 3:
-                if (((u8(*)(void **, s16))player_collect_item)(pl, -25)) {
+                if (((u8(*)(void **, s16))player_add_health)(pl, -25)) {
                     ((void (*)(void **, f32, f32, f32, s32))player_drown)(pl, 0.0f, 1.8f, 0.0f, 0);
                 }
                 break;
             case 4:
-                if (((u8(*)(void **, s16))player_collect_item)(pl, -10)) {
-                    ((void (*)(void **, f32, f32, f32))player_play_sfx)(pl, 0.0f, 4.0f, 0.0f);
+                if (((u8(*)(void **, s16))player_add_health)(pl, -10)) {
+                    ((void (*)(void **, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 4.0f, 0.0f);
                 }
                 break;
             case 7:
                 if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
-                    player_set_state(6, pl);
+                    player_set_anim(6, pl);
                     OP(0x2F6, s16) = 0xE;
-                    player_get_state(0xE, pl);
+                    player_set_anim_frame(0xE, pl);
                 }
                 D_800E0534 = 3;
                 sfx_play_at(&gSfxPlayer, 0x7A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
@@ -4725,7 +4725,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
         if (push.y > 0.0f) {
             if (OP(0xC8, u16) >= 2) if (OP(0xC8, u16) != 4) {
                 D_800A6EE8 = 0xA;
-                player_start_fall(pl, (f32 *)&push);
+                player_start_pushed(pl, (f32 *)&push);
                 OPF(0x2D4) *= 0.7f;
                 OPF(0x2DC) *= 0.7f;
             }
@@ -4733,7 +4733,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
             OPF(0x438) += push.z * 0.2f;
         }
     } else if (D_800A6EE8 == 0) {
-        player_start_land(pl);
+        player_end_pushed(pl);
     }
     if ((OP(0x2F4, u8) & 1) && (cnt < cl.n || cl.n == 0)) {
         PSA(pl);

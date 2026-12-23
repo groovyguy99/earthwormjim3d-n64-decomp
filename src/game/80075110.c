@@ -28,9 +28,9 @@ M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32, f32)
 void *obj_spawn(u32, s32, f32 *, f32, void *, u16);
 s32 hud_clear_message(M2C_UNK);                                                     /* extern */
 M2C_UNK player_get_flag(f32 *, M2C_UNK);                                            /* extern */
-s32 player_collect_item(f32 *, f32 *, M2C_UNK, void *, f32 *);                      /* extern */
-M2C_UNK player_take_hit(f32 *, f32, f32);                                           /* extern */
-M2C_UNK player_play_sfx(f32 *, f32, M2C_UNK32, f32);                                /* extern */
+s32 player_add_health(f32 *, f32 *, M2C_UNK, void *, f32 *);                      /* extern */
+M2C_UNK player_start_knockback(f32 *, f32, f32);                                           /* extern */
+M2C_UNK player_hurt_bounce(f32 *, f32, M2C_UNK32, f32);                                /* extern */
 s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *);                       /* extern */
 M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32);           /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                                 /* extern */
@@ -449,10 +449,10 @@ typedef struct { u8 p0[0x10]; u8 hit; SpMtx m; s32 x54; } OuW;
 #define F_ROT(a, ax, m) ((void (*)(f32, s32, SpMtx *))mtxf_rotate_axis)(a, ax, m)
 #define F_MUL(a, b, c) ((void (*)(void *, void *, void *))mtxf_mul)(a, b, c)
 #define F_SPAWN(t, a, p, s, v, w) ((OuO *(*)(u32, s32, void *, f32, void *, s32))obj_spawn)(t, a, p, s, v, w)
-#define F_COLLECT(n) ((u8 (*)(u8 *, s32))player_collect_item)(PL, n)
-#define F_PSFX(a, b, c) ((void (*)(u8 *, f32, f32, f32))player_play_sfx)(PL, a, b, c)
+#define F_COLLECT(n) ((u8 (*)(u8 *, s32))player_add_health)(PL, n)
+#define F_PSFX(a, b, c) ((void (*)(u8 *, f32, f32, f32))player_hurt_bounce)(PL, a, b, c)
 #define F_INVUL() ((u8 (*)(u8 *))player_is_invulnerable)(PL)
-#define F_HITP(x, z) ((void (*)(u8 *, f32, f32))player_take_hit)(PL, x, z)
+#define F_HITP(x, z) ((void (*)(u8 *, f32, f32))player_start_knockback)(PL, x, z)
 #define F_RANDOM(o) ((void (*)(s32, void *, s32, s32))sfx_play_random)(1, o, 4, 0)
 #define F_SFX(id, v, p, o, f) ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)(&gSfxPlayer, id, v, p, o, f)
 #define F_SFX3(id, v, p, a, b, o, f) ((void (*)(void *, s32, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&gSfxPlayer, id, v, p, a, b, o, f)

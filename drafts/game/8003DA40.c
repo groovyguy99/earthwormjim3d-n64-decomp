@@ -3402,7 +3402,7 @@ s32 menu_quit_game(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK player_reset_lives(M2C_UNK *);                   /* extern */
+M2C_UNK player_reset_weapon(M2C_UNK *);                   /* extern */
 M2C_UNK level_start();                            /* extern */
 extern M2C_UNK D_800C6810;
 extern s8 gMenuActive;
@@ -3436,7 +3436,7 @@ s32 menu_goto_level(s32 arg0) {
     D_800E03E0 = 0;
     gMenuActive = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
-    player_reset_lives(D_800AF148);
+    player_reset_weapon(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     return arg0;
 }
@@ -3450,7 +3450,7 @@ s32 menu_set_sfx_fx(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK player_reset_lives(M2C_UNK *);                   /* extern */
+M2C_UNK player_reset_weapon(M2C_UNK *);                   /* extern */
 M2C_UNK level_start();                            /* extern */
 extern M2C_UNK D_800C6810;
 extern s8 gMenuActive;
@@ -3482,7 +3482,7 @@ s32 menu_goto_brain(void) {
     D_800E03E0 = 0;
     gMenuActive = 0;
     M2C_FIELD(D_800AF148, s32 *, 0xFC) = 0x64;
-    player_reset_lives(D_800AF148);
+    player_reset_weapon(D_800AF148);
     M2C_FIELD(D_800AF148, s32 *, 0x320) = 0;
     return 0;
 }

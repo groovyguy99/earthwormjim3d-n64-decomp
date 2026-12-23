@@ -4,7 +4,7 @@
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
 M2C_UNK enemy_death(void *);                                                       /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *);                           /* extern */
-M2C_UNK player_set_anim(void *, u8, u16);                                          /* extern */
+M2C_UNK player_release_hang(void *, u8, u16);                                          /* extern */
 M2C_UNK level_table_find(void *, void *);                                          /* extern */
 M2C_UNK level_unlink_slots(void *, void *);                                        /* extern */
 M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);                             /* extern */
@@ -324,7 +324,7 @@ void levobj_update_all(LuL *lv, u8 *pl) {
                 if (k->start + k->segs[k->cur].len + k->pts[k->pt].wait <= lv->time) {
                     if (OB->mdl != NULL && (OB->mdl->fl & 0x80) && (pl[0x2F4] & 2) && *(u16 *)(pl + 0x43C) != 0 &&
                         OB == &lv->objs[*(u16 *)(pl + 0x43C) - 1]) {
-                        ((void (*)(u8 *))player_set_anim)(pl);
+                        ((void (*)(u8 *))player_release_hang)(pl);
                     }
                     opt = k->pt;
                     if (k->rev == 0) {

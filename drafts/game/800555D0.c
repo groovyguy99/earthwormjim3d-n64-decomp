@@ -15,7 +15,7 @@ M2C_UNK save_write();                            /* extern */
 s32 save_get(M2C_UNK, s32);                    /* extern */
 M2C_UNK save_set(M2C_UNK, s32, s32);           /* extern */
 M2C_UNK save_restore_level_flags(void *);                      /* extern */
-s32 game_clear_state();                                /* extern */
+s32 level_get_start_weapon();                                /* extern */
 s32 texanim_set_a(s32, M2C_UNK);                    /* extern */
 s32 texanim_set_b(s32, s32);                        /* extern */
 void *texanim_build(void *, s32);                   /* extern */
@@ -3594,7 +3594,7 @@ block_119:
         } while (var_s6_2 < (s32) M2C_FIELD(arg0, u16 *, 8));
     }
     temp_s0_3 = D_800AF148;
-    model_load(M2C_FIELD((temp_s0_3 + (game_clear_state() * 0x18)), u16 *, 0x10E), 0, 0);
+    model_load(M2C_FIELD((temp_s0_3 + (level_get_start_weapon() * 0x18)), u16 *, 0x10E), 0, 0);
 }
 
 void level_load_objects_data(void *arg0, s32 arg1) {

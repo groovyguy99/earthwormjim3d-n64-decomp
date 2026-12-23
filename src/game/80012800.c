@@ -102,10 +102,10 @@ M2C_UNK projectile_fire(s16, M2C_UNK, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M
 M2C_UNK obj_apply_impulse(f32 **);                                                               /* extern */
 M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32, f32, f32);                    /* extern */
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                                             /* extern */
-s32 player_collect_item(void *, s16);                                                            /* extern */
-M2C_UNK player_take_hit(void *, f32, f32);                                                       /* extern */
-M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                      /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);                                                       /* extern */
+s32 player_add_health(void *, s16);                                                            /* extern */
+M2C_UNK player_start_knockback(void *, f32, f32);                                                       /* extern */
+M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                                      /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);                                                       /* extern */
 M2C_UNK levobj_get_level_entry(f32 **, void *, f32 *, void *);                                   /* extern */
 M2C_UNK trigger_fire(f32 **, s16, M2C_UNK, f32 **);                                              /* extern */
 s32 trigger_get_flag(s16, u16);                                                                  /* extern */
@@ -3485,12 +3485,12 @@ void enemy_ai_23(u8 **o, u8 *d) {
         ((void (*)(void *, f32))ai_turn_to_target)(o, 1.0f);
         char_anim_get_frame(e, (f32) * (u16 *)(d + 2) / 128.0f);
         if (ai_manhattan_dist_to_obj((f32 *)e, gPlayer) < 10.0f &&
-            (u8)player_collect_item(gPlayer, *(u16 *)(d + 6) * -1)) {
+            (u8)player_add_health(gPlayer, *(u16 *)(d + 6) * -1)) {
             v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
             v.y = 0.0f;
             v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
             ((f32 (*)(Ea23V *))vec3_normalize)(&v);
-            player_take_hit(gPlayer, 2.0f * v.x, 2.0f * v.z);
+            player_start_knockback(gPlayer, 2.0f * v.x, 2.0f * v.z);
             E23(0xAE, u16) = 0x14;
             *(f32 *)(e + 0x80) = -*(f32 *)(e + 0x80);
             *(f32 *)(e + 0x84) = -*(f32 *)(e + 0x84);
@@ -3678,13 +3678,13 @@ void enemy_ai_31(u8 **o, u8 *d) {
                 an = *(u8 **)(e + 0xD8);
                 an += *(u16 *)(e + 0x13A) * 0x124;
                 if ((*(u8 **)(an + 0x120))[*(u16 *)(e + 0x13C) * 10 + 3] != 0 &&
-                    *(u16 *)(e + 0x128) != 0 && (u8)player_collect_item(gPlayer, -*(s16 *)(d + 6))) {
+                    *(u16 *)(e + 0x128) != 0 && (u8)player_add_health(gPlayer, -*(s16 *)(d + 6))) {
                     ((void (*)(void *, s32))ai_play_sfx)(e, 0);
                     v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
                     v.y = 0.0f;
                     v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
                     ((f32 (*)(Ea31V *))vec3_normalize)(&v);
-                    ((void (*)(void *, f32, f32))player_take_hit)(gPlayer, v.x * 4.0f, v.z * 4.0f);
+                    ((void (*)(void *, f32, f32))player_start_knockback)(gPlayer, v.x * 4.0f, v.z * 4.0f);
                     return;
                 }
             } else {
@@ -4551,12 +4551,12 @@ void enemy_ai_09(u8 **o, u8 *d) {
         p.z = *(f32 *)(e + 0x78);
         obj_spawn(0x08C904AC, 1, &p.x, (f32) * (u16 *)(d + 0xC), 0, 0);
         if (ai_manhattan_dist_to_obj((f32 *)e, gPlayer) < (f32) * (u16 *)(d + 0xC)) {
-            if ((u8)player_collect_item(gPlayer, *(u16 *)(d + 6) * -1)) {
+            if ((u8)player_add_health(gPlayer, *(u16 *)(d + 6) * -1)) {
                 v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
                 v.y = 0.0f;
                 v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
                 ((f32 (*)(Ea09V *))vec3_normalize)(&v);
-                player_take_hit(gPlayer, 2.0f * v.x, 2.0f * v.z);
+                player_start_knockback(gPlayer, 2.0f * v.x, 2.0f * v.z);
             }
         }
         ((void (*)(void *, s32))ai_set_state)(o, 7);
@@ -4999,12 +4999,12 @@ void enemy_ai_21(u8 **o, u8 *d) {
                 break;
             }
             obj_spawn(0x09B40418, 1, &pos.x, sc, NULL, 0);
-            if (ai_manhattan_dist_to_obj((f32 *)*o, gPlayer) < 12.0f && (u8)player_collect_item(gPlayer, -5)) {
+            if (ai_manhattan_dist_to_obj((f32 *)*o, gPlayer) < 12.0f && (u8)player_add_health(gPlayer, -5)) {
                 dir.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(*o + 0x70);
                 dir.y = 0.0f;
                 dir.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(*o + 0x78);
                 ((f32 (*)(Ea21V *))vec3_normalize)(&dir);
-                player_take_hit(gPlayer, dir.x * 3.0f, dir.z * 3.0f);
+                player_start_knockback(gPlayer, dir.x * 3.0f, dir.z * 3.0f);
             }
         }
     }
@@ -5906,7 +5906,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
                 *(u8 **)(*(u8 **)(d + 0x24) + 0xC) != NULL) {
                 k = *(s16 *)(*(u8 **)(*(u8 **)(d + 0x24) + 0xC) + 8);
                 if (k == 1) {
-                    ((void (*)(s32, void *))player_set_state)(3, gPlayer);
+                    ((void (*)(s32, void *))player_set_anim)(3, gPlayer);
                     *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
                     gLevelExitTimer = 0x1E;
                     screen_wipe_start(0x1E, 1, 0);
@@ -6272,8 +6272,8 @@ void enemy_ai_14(u8 **o, u8 *d) {
         char_anim_play(3, e);
         ((void (*)(void *, f32))char_anim_get_frame)(e, 0.0f);
         if ((u8)ai_get_attack_flags((f32 *)e) && (u8)ai_move_toward_obj((f32 *)e, gPlayer, (f32) * (u16 *)(d + 4))) {
-            if ((u8)player_collect_item(gPlayer, -5)) {
-                ((void (*)(void *, f32, f32, f32))player_play_sfx)(gPlayer, 0.0f, 4.5f, 0.0f);
+            if ((u8)player_add_health(gPlayer, -5)) {
+                ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(gPlayer, 0.0f, 4.5f, 0.0f);
             }
             ((void (*)(void *, s32))ai_play_sfx)(e, 0);
         }

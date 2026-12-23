@@ -18,7 +18,7 @@ extern s16 gDeathTimer;
 extern u8 gDeathFlag;
 extern f32 gMusicVolumeOverride;
 void level_start(void);
-void player_reset_lives(void *);
+void player_reset_weapon(void *);
 extern s8 gLevelExitKind;
 extern s32 gNextLevel;
 extern s16 gNextLevelEntry;
@@ -994,7 +994,7 @@ s32 menu_goto_level(s32 lvl) {
     gLevelExitTimer = 0;
     gMenuActive = 0;
     *(s32 *)((u8 *)gPlayer + 0xFC) = 100;
-    player_reset_lives(gPlayer);
+    player_reset_weapon(gPlayer);
     *(s32 *)((u8 *)gPlayer + 0x320) = 0;
     return lvl;
 }
@@ -1022,7 +1022,7 @@ s32 menu_goto_brain(void) {
     gLevelExitTimer = 0;
     gMenuActive = 0;
     M2C_FIELD(gPlayer, s32 *, 0xFC) = 0x64;
-    player_reset_lives(gPlayer);
+    player_reset_weapon(gPlayer);
     M2C_FIELD(gPlayer, s32 *, 0x320) = 0;
     return 0;
 }
@@ -1191,8 +1191,8 @@ void giPlay(s32) __asm__("music_play_level");
 void giStart(u32) __asm__("music_start_level");
 void giModel(GiW **, GiObj *, u16, u16, f32, u8) __asm__("obj_model_setup");
 void giPause(GiW **, void *, void *) __asm__("pause_check_controller");
-s32 giCam(u8 *, u8) __asm__("player_camera_init");
-void giState(u8 *) __asm__("player_state_init");
+s32 giCam(u8 *, u8) __asm__("player_reset");
+void giState(u8 *) __asm__("player_stand");
 void giSpawnAt(s32) __asm__("player_spawn_at");
 void giRInit(u16) __asm__("save_load");
 u8 giRNext(void) __asm__("replay_load_next");

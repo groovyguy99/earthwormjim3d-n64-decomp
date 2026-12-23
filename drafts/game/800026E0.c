@@ -5,8 +5,8 @@ s32 bsp_node_key(s32);                             /* extern */
 s32 ai_anim_frame_reached(M2C_UNK);                         /* extern */
 M2C_UNK ai_turn_toward_dir(f32 *, void *);               /* extern */
 M2C_UNK projectile_fire(M2C_UNK, s16, f32 *, f32 *, s32, M2C_UNK32, M2C_UNK32, M2C_UNK32, s32); /* extern */
-s32 player_collect_item(void *, s16);                     /* extern */
-M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+s32 player_add_health(void *, s16);                     /* extern */
+M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK trigger_fire(s32, s16, M2C_UNK, s32);      /* extern */
 s32 sfx_set_pitch_id(void *, u16);                     /* extern */
 s32 sfx_set_flag(M2C_UNK *, void *, u16);          /* extern */
@@ -582,8 +582,8 @@ void ai_spawn_projectile(void *arg0, M2C_UNK arg1, s32 arg2, f32 arg4, f32 arg5,
 }
 
 void ai_damage_player(void *arg0) {
-    if (player_collect_item(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6) * -1)) & 0xFF) {
-        player_play_sfx(D_800AF148, 0, 0x40900000, 0);
+    if (player_add_health(D_800AF148, (s16) ((s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6) * -1)) & 0xFF) {
+        player_hurt_bounce(D_800AF148, 0, 0x40900000, 0);
     }
 }
 

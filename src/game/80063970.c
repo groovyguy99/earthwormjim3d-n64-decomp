@@ -38,22 +38,22 @@ M2C_UNK obj_spawn_debris(M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, f32);       /* ext
 M2C_UNK hud_show_message(M2C_UNK, M2C_UNK, M2C_UNK);                      /* extern */
 M2C_UNK hud_banner_set(M2C_UNK *, s8 *, M2C_UNK, M2C_UNK, s32);           /* extern */
 M2C_UNK player_respawn(void *, f32);                                      /* extern */
-M2C_UNK player_set_weapon(void *, s16);                                   /* extern */
-s32 player_collect_item(void *, s16);
-M2C_UNK player_die(void *, M2C_UNK);                                                  /* extern */
-M2C_UNK player_get_input_dir(void *, void *);                                         /* extern */
-M2C_UNK player_end_jump(void *);                                                      /* extern */
+M2C_UNK player_add_ammo(void *, s16);                                   /* extern */
+s32 player_add_health(void *, s16);
+M2C_UNK player_add_lives(void *, M2C_UNK);                                                  /* extern */
+M2C_UNK player_end_aim(void *, void *);                                         /* extern */
+M2C_UNK player_end_b_move(void *);                                                      /* extern */
 s32 player_whip_draw(f32 *, f32 *);                                                   /* extern */
 M2C_UNK player_bounce_obj(void *, f32, f32);                                          /* extern */
-M2C_UNK player_take_hit(void *, f32, f32);                                            /* extern */
-M2C_UNK player_state_update(void *);                                                  /* extern */
-M2C_UNK player_play_voice(void *);                                                    /* extern */
+M2C_UNK player_start_knockback(void *, f32, f32);                                            /* extern */
+M2C_UNK player_land(void *);                                                  /* extern */
+M2C_UNK player_play_hurt_voice(void *);                                                    /* extern */
 M2C_UNK player_drown(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32);                         /* extern */
-M2C_UNK player_play_sfx(void *, M2C_UNK, M2C_UNK, M2C_UNK);                           /* extern */
+M2C_UNK player_hurt_bounce(void *, M2C_UNK, M2C_UNK, M2C_UNK);                           /* extern */
 M2C_UNK player_camera_update(f32, f32, f32, void *);                                  /* extern */
-M2C_UNK player_pose_update(f32, void *);                                              /* extern */
-M2C_UNK player_get_state(M2C_UNK, void *);                                            /* extern */
-M2C_UNK player_set_state(M2C_UNK, void *);                                            /* extern */
+M2C_UNK player_set_move_speed(f32, void *);                                              /* extern */
+M2C_UNK player_set_anim_frame(M2C_UNK, void *);                                            /* extern */
+M2C_UNK player_set_anim(M2C_UNK, void *);                                            /* extern */
 M2C_UNK spline_closest_point(M2C_UNK *, f32 *);                                       /* extern */
 M2C_UNK sky_draw_clouds(f32 *, s32, s32, s32, f32);                                   /* extern */
 M2C_UNK weapon_get_ammo_info(s16 *, M2C_UNK, s32, s32, s32, f32);                     /* extern */
@@ -385,7 +385,7 @@ void levobj_47_water(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             if (*(s16 *)(o + 0xB4) < z && z < *(s16 *)(o + 0xBA) &&
                 (u8)((s32 (*)(u8 *, f32, f32, s32, f32 *))obj_water_collide)(o, x, z, 0, &wy) &&
                 *(f32 *)(pl + 0x34) * 8.0f < wy + 10.0f) {
-                player_collect_item(pl, -*(u16 *)(*(u8 **)(o + 0x1C) + 2));
+                player_add_health(pl, -*(u16 *)(*(u8 **)(o + 0x1C) + 2));
                 switch (*(u16 *)(*(u8 **)(o + 0x1C) + 4)) {
                 case 0:
                     ((void (*)(u8 *, f32, f32, f32, s32))player_drown)(pl, 0.0f, 2.2f, 0.0f, 0);
@@ -504,7 +504,7 @@ void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             if (dy > 4.0f) {
                 sfx_play_loop(&gSfxPlayer, 0x9E, 0x64, 0x64, pl, 1);
                 *(f32 *)(pl + 0x34) = *(f32 *)(o + 0xA4) / 8.0f - 4.0f;
-                player_set_state(0, pl);
+                player_set_anim(0, pl);
                 *(s32 *)(pl + 0x2F0) = 0;
                 pl[0x328] = 0;
                 *(f32 *)(pl + 0x298) = 7.0f / (f32) * (u16 *)(*(u8 **)(o + 0x1C) + 2);
@@ -515,10 +515,10 @@ void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             }
         } else {
             if ((u32)(*(s32 *)(pl + 0x2F0) - 0x10) < 2) {
-                player_end_jump(pl);
+                player_end_b_move(pl);
             }
             if ((u32)(*(s32 *)(pl + 0x2F0) - 1) < 2) {
-                player_set_state(0, pl);
+                player_set_anim(0, pl);
                 *(s32 *)(pl + 0x2F0) = 0;
             }
             *(f32 *)(pl + 0x298) = 7.0f / (f32) * (u16 *)(*(u8 **)(o + 0x1C) + 2);
@@ -533,11 +533,11 @@ void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                         *(u16 *)(pl + 0xCA) = 0;
                         pl[0x2D0] = 0;
                         *(f32 *)(pl + 0x2CC) = 1.0f;
-                        player_set_state(0x21, pl);
-                        ((void (*)(void *))player_get_input_dir)(pl);
+                        player_set_anim(0x21, pl);
+                        ((void (*)(void *))player_end_aim)(pl);
                     }
-                } else if ((u8)player_collect_item(pl, -10)) {
-                    player_play_voice(pl);
+                } else if ((u8)player_add_health(pl, -10)) {
+                    player_play_hurt_voice(pl);
                 }
             }
         }
@@ -677,12 +677,12 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         ((void (*)(s32, s32, f32 *, f32, void *, s32))obj_spawn)(0x08C904AC, 2, pos, L34D(6, u16), NULL, 0);
         s3 = 0;
         s1 = 0;
-        if (dist < r2 && ((u8 (*)(u8 *, s16))player_collect_item)(pl, -L34D(4, u16))) {
+        if (dist < r2 && ((u8 (*)(u8 *, s16))player_add_health)(pl, -L34D(4, u16))) {
             kb[0] = *(f32 *)(pl + 0x30) - L34O(0xA0, f32) / 8.0f;
             kb[1] = 0.0f;
             kb[2] = *(f32 *)(pl + 0x38) - L34O(0xA8, f32) / 8.0f;
             ((void (*)(f32 *))vec3_normalize)(kb);
-            player_take_hit(pl, 2.0f * kb[0], 2.0f * kb[2]);
+            player_start_knockback(pl, 2.0f * kb[0], 2.0f * kb[2]);
         }
         flag = L34D(0xE, s16);
         if (flag >= 0) {
@@ -1082,11 +1082,11 @@ void levobj_00_spinner(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
             if (H(O1C, 4) != 0) {
                 F(pl, 0x2D8) = (f32)H(O1C, 2) / 100.0f * 2.5f;
                 F(pl, 0x34) += 0.5f;
-                player_set_state(6, pl);
+                player_set_anim(6, pl);
             } else {
                 F(pl, 0x2D8) = -F(pl, 0x2E4) * ((f32)H(O1C, 2) / 100.0f);
                 F(pl, 0x34) += 0.5f;
-                player_set_state(6, pl);
+                player_set_anim(6, pl);
             }
             SH(pl, 0x2F6) = 0xE;
             { s32 t; asm("":"=r"(t):"0"(2)); *(s32 *)(pl + 0x2F0) = t; }
@@ -1192,8 +1192,8 @@ void levobj_01_pickup(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 p[1].f -= 2.0f;
                 L01_SPAWN(0x08C904AC, 2, p, 15.0f, 0, 0);
                 obj_spawn_reward(o, 10);
-                player_collect_item(pl, -o->d->amt);
-                ((void (*)(void *, f32, f32, f32))player_play_sfx)(pl, 0.0f, 3.0f, 0.0f);
+                player_add_health(pl, -o->d->amt);
+                ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 3.0f, 0.0f);
                 o->d->st++;
             }
             break;
@@ -1506,16 +1506,16 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) & 0xFFF8) | 0x20;
         switch (L0T) {
             case 0x1D:
-                player_die(gPlayer, 1);
+                player_add_lives(gPlayer, 1);
                 sfx_play_at(&gSfxPlayer, 0x89, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 hud_show_message(3, 1, 0);
                 hud_show_message(4, 1, 0);
                 break;
             case 2:
-                player_collect_item(gPlayer, 1);
+                player_add_health(gPlayer, 1);
                 break;
             case 0:
-                player_collect_item(gPlayer, *(s16 *)(L0D + 4));
+                player_add_health(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 0x22:
                 player_respawn(gPlayer, *(u16 *)(L0D + 4));
@@ -1531,7 +1531,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 0x1A: {
                 u8 *g;
-                player_collect_item(gPlayer, 1);
+                player_add_health(gPlayer, 1);
                 if (D_800A9D00 == 4) {
                     sfx_play_at(&gSfxPlayer, 0x48, 0x64, 0x64, &gCameraMatrix, 0, 1);
                     D_800A9D00 = 0;
@@ -1572,7 +1572,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 4:
                 WCHK0(0);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 if (!(rand_byte() & 5)) {
                     sfx_play_at(&gSfxPlayer, 0x1E0, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 } else {
@@ -1581,61 +1581,61 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 break;
             case 5:
                 WCHK(1);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 1:
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 6:
                 WCHK(2);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 sfx_play_at(&gSfxPlayer, 0x208, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 7:
                 WCHK(3);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 8:
                 WCHK(5);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 9:
                 WCHK(6);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 sfx_play_at(&gSfxPlayer, 0x174, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 10:
                 sfx_play_at(&gSfxPlayer, 0x135, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 WCHK(7);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 11:
                 WCHK(8);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 12:
                 WCHK(9);
                 sfx_play_at(&gSfxPlayer, 0x266, 0x7F, 0x64, &gCameraMatrix, 0, 3);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 13:
                 WCHK(10);
-                player_set_weapon(gPlayer, 6);
+                player_add_ammo(gPlayer, 6);
                 sfx_play_at(&gSfxPlayer, 0x22C, 0x7F, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 14:
                 WCHK(11);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 sfx_play_at(&gSfxPlayer, 0x152, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 break;
             case 15:
                 sfx_play_at(&gSfxPlayer, 0x104, 0x64, 0x64, &gCameraMatrix, 0, 3);
                 WCHK(12);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 0x12:
                 WCHK(4);
-                player_set_weapon(gPlayer, *(s16 *)(L0D + 4));
+                player_add_ammo(gPlayer, *(s16 *)(L0D + 4));
                 break;
             case 0x1C:
                 D_800E9410 = *(s16 *)(L0D + 4);
@@ -1952,7 +1952,7 @@ void levobj_10_pickup_b(L10O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             (*(u8 **)(lvl + 0x178))[o->d->sw * 8] = 1;
         }
         obj_spawn_reward(o, 10);
-        player_collect_item(pl, -o->d->amt);
+        player_add_health(pl, -o->d->amt);
         p[0].f = o->x;
         p[1].f = o->y;
         p[2].f = o->z;
@@ -2485,7 +2485,7 @@ void levobj_37_camera_follow(u8 *o, u8 init, s32 a2, u8 *pl) {
         *(s32 *)(L37P + 0x2AC) = 0;
         ((f32 (*)(void *))vec3_normalize)(L37P + 0x2A8);
         ((s32 (*)(L37V, void *))player_camera_update)(d, L37P);
-        player_pose_update(0.0f, L37P);
+        player_set_move_speed(0.0f, L37P);
         return;
     }
     d.x /= len;
@@ -2498,17 +2498,17 @@ void levobj_37_camera_follow(u8 *o, u8 init, s32 a2, u8 *pl) {
         q.z = *(f32 *)(p + 0x38);
         if ((u8)((s32 (*)(f32 *, f32, s32, s32, s32, s32))collision_move_sphere)(&q.x, 1.0f, 0, 0, type, 0)) {
             if (L37P[0x328] == type) {
-                player_state_update(L37P);
+                player_land(L37P);
             }
         } else if (L37P[0x328] == 0) {
             L37P[0x328] = 1;
-            player_get_state(0, L37P);
+            player_set_anim_frame(0, L37P);
         }
     } else {
-        player_state_update(L37P);
+        player_land(L37P);
     }
     if (L37P[0x328] != 0) {
-        player_set_state(6, L37P);
+        player_set_anim(6, L37P);
         *(s16 *)(L37P + 0x2F6) = 0xE;
         *(s32 *)(L37P + 0x2F0) = 1;
         *(f32 *)(L37P + 0x2CC) = 1.2f;
@@ -2517,12 +2517,12 @@ void levobj_37_camera_follow(u8 *o, u8 init, s32 a2, u8 *pl) {
     *(f32 *)(L37P + 0x2A8) = d.x;
     *(f32 *)(L37P + 0x2B0) = d.z;
     *(s32 *)(L37P + 0x2AC) = 0;
-    player_pose_update(len, L37P);
+    player_set_move_speed(len, L37P);
     f4 = *(s32 *)(L37P + 0xF4);
     *(s32 *)(L37P + 0x290) = 2;
     if (f4 != 0) {
         if (f4 == 2) {
-            player_set_state(0x11, pl);
+            player_set_anim(0x11, pl);
         }
     }
     *(L37V *)(L37P + 0x358) = *(L37V *)(L37P + 0x30);
@@ -2566,7 +2566,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         lerp = 1;
     } else {
         if (*(s32 *)(pl + 0x2F0) == 0x18) {
-            player_get_input_dir(pl, *(u8 **)(o_ + 0x1C));
+            player_end_aim(pl, *(u8 **)(o_ + 0x1C));
         }
         L35D(8, u16) = 20;
         if (L35D(0xA, u16) == 0) {
@@ -2584,7 +2584,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
     }
     D_800E9D3C = 2;
     if (L35D(4, u16) != 0 && *(s32 *)((u8 *)gPlayer + 0x290) == 0) {
-        player_pose_update(0.0f, gPlayer);
+        player_set_move_speed(0.0f, gPlayer);
         *(s32 *)((u8 *)gPlayer + 0x290) = 2;
     }
     p = &gCameraNegX;
@@ -2973,8 +2973,8 @@ void levobj_3A_health_pickup(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
     *(u16 *)((u8 *)o + 0xC8) &= ~4;
     if (init) {
         if ((u32)(*(s32 *)(pl + 0x2F0) - 0x10) >= 2) {
-            if ((u8)player_collect_item(pl, -o->data->period)) {
-                ((void (*)(void *, f32, f32, f32))player_play_sfx)(pl, 0.0f, 2.0f, 0.0f);
+            if ((u8)player_add_health(pl, -o->data->period)) {
+                ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 2.0f, 0.0f);
             }
         }
     } else {
@@ -4140,7 +4140,7 @@ void levobj_51_clouds(LvObjC *o, u8 init) {
 
 void levobj_52_touch_pickup(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
-        player_collect_item(gPlayer, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
+        player_add_health(gPlayer, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
 }
 
@@ -4246,8 +4246,8 @@ void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             r = o->d->rad;
             r = r * r;
             if (p[0].f * p[0].f + p[1].f * p[1].f + p[2].f * p[2].f < r) {
-                if (player_collect_item(pl, -o->d->amt) & 0xFF) {
-                    ((void (*)(void *, f32, f32, f32))player_play_sfx)(pl, 0.0f, 3.0f, 0.0f);
+                if (player_add_health(pl, -o->d->amt) & 0xFF) {
+                    ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(pl, 0.0f, 3.0f, 0.0f);
                 }
             }
             if (o->d->trig >= 0) {
@@ -4789,7 +4789,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
                 sfx_play(&gSfxPlayer, 0x43, 0x7F, 0x64, NULL, 3);
                 if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
-                    player_set_state(0x1A, pl);
+                    player_set_anim(0x1A, pl);
                 }
                 pl[0x2D0] = 0;
                 *(s16 *)(pl + 0xCA) = 1;
@@ -4820,7 +4820,7 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
                 { u8 *q = (u8 *)gPlayer; asm("");
                 *(s32 *)(pl + 0x2F0) = 0;
                 if (*(s32 *)(q + 0xF4) != 2) {
-                    player_set_state(0x1A, pl);
+                    player_set_anim(0x1A, pl);
                 } }
                 pl[0xC0] = 1;
                 if (LRR_D(o)->snd != 0) {
@@ -5038,7 +5038,7 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
                     pl[0x2D0] = 0;
                     *(s32 *)(pl + 0x2F0) = 0;
                     pl[0x2F4] &= ~8;
-                    player_set_state(0x27, pl);
+                    player_set_anim(0x27, pl);
                     *(u16 *)(pl + 0xCA) = 0;
                 }
                 if (*(u16 *)(pl + 0xCA) == 50) {
@@ -5055,7 +5055,7 @@ void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
                     ((void *(*)(u32, s32, f32 *, f32, void *, u16))obj_spawn)(0x090D010C, (rand_byte() & 7) + 0x19, p,
                                                                               2.5f, v, 0);
                 }
-                player_set_state(0x27, pl);
+                player_set_anim(0x27, pl);
                 if (*(u16 *)(pl + 0xCA) == 90) {
                     *(u16 *)(pl + 0xCA) = 61;
                     trigger_fire(lv + 0x174, (*(L5eData **)(o + 0x1C))->trig, 1, lv);
@@ -5544,7 +5544,7 @@ void levobj_57_damage_zone(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     f32 var_ft1;
 
     if ((arg1 & 0xFF) &&
-        (player_collect_item(arg3, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
+        (player_add_health(arg3, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1)) & 0xFF)) {
         var_ft1 = M2C_FIELD(arg0, f32 *, 0x90);
         var_ft0 = M2C_FIELD(arg0, f32 *, 0x98);
         if (((var_ft1 * (M2C_FIELD(arg0, f32 *, 0xA0) - M2C_FIELD(arg3, f32 *, 0x30))) +
@@ -5552,7 +5552,7 @@ void levobj_57_damage_zone(void *arg0, s32 arg1, s32 arg2, void *arg3) {
             var_ft1 = -var_ft1;
             var_ft0 = -var_ft0;
         }
-        player_take_hit(arg3, var_ft1 * 4.0f, var_ft0 * 4.0f);
+        player_start_knockback(arg3, var_ft1 * 4.0f, var_ft0 * 4.0f);
     }
 }
 

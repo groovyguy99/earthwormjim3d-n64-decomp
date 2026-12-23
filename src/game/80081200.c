@@ -23,16 +23,16 @@ extern u64 osGetTime(void);
 s32 screen_wipe_get_state(void *);                                               /* extern */
 M2C_UNK screen_wipe_start(M2C_UNK, M2C_UNK, M2C_UNK);                       /* extern */
 s32 dialog_handle_input(void *);                                             /* extern */
-M2C_UNK player_handle_input(void *, s32 *, s32);                             /* extern */
-M2C_UNK player_land(void *);                                                 /* extern */
-M2C_UNK player_get_input_dir(void *);                                        /* extern */
+M2C_UNK player_update_fire(void *, s32 *, s32);                             /* extern */
+M2C_UNK player_stop_fire(void *);                                                 /* extern */
+M2C_UNK player_end_aim(void *);                                        /* extern */
 M2C_UNK player_aim_update(void *);                                           /* extern */
-M2C_UNK player_start_jump(void *, s32);                                      /* extern */
-M2C_UNK player_start_double_jump(void *);                                    /* extern */
-M2C_UNK player_start_crouch(void *);                                         /* extern */
+M2C_UNK player_start_b_move(void *, s32);                                      /* extern */
+M2C_UNK player_start_b_stand(void *);                                    /* extern */
+M2C_UNK player_start_glide(void *);                                         /* extern */
 M2C_UNK player_start_whip(void *);                                           /* extern */
 M2C_UNK player_bounce_input(void *, f32, f32);                               /* extern */
-s32 player_start_helicopter(void *, M2C_UNK);                                /* extern */
+s32 player_start_jump(void *, M2C_UNK);                                /* extern */
 M2C_UNK player_cycle_weapon(void *);                                         /* extern */
 M2C_UNK player_camera_update(f32, f32, f32, void *);                         /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                    /* extern */
@@ -964,7 +964,7 @@ typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
 #define PF(o) (((IuF *)(PL + (o)))->f)
 #define PV3(o) (*(IuV *)(PL + (o)))
 #define LV ((IuL *)gCurLevel)
-#define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_helicopter)(p, f)
+#define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_jump)(p, f)
 #define PCAM(v, p) ((s32 (*)(IuV, u8 *))player_camera_update)(v, p)
 void input_update(u8 *a) {
     IuV v;
@@ -1012,9 +1012,9 @@ void input_update(u8 *a) {
             D_800AF128 = 0;
         }
         if ((*(u32 *)(a + 0x10) & 0x2000) || D_800AF128 == 0) {
-            player_handle_input(PL, &D_800AF128, (*(u32 *)(a + 0x10) >> 13) & 1);
+            player_update_fire(PL, &D_800AF128, (*(u32 *)(a + 0x10) >> 13) & 1);
         } else {
-            player_land(PL);
+            player_stop_fire(PL);
         }
     }
     s2 = 0;
@@ -1103,7 +1103,7 @@ void input_update(u8 *a) {
         player_aim_update(PL);
     } else if (PLW(0x2F0) == 0x18) {
         if ((PL[0x490] == 2 | PL[0x490] == 4) && (*(u32 *)(a + 0x14) & 0xB)) {
-            player_get_input_dir(PL);
+            player_end_aim(PL);
             *(u32 *)(a + 0x10) = *(u32 *)(a + 0x14);
             *(u32 *)(a + 0x14) = 0;
         }
@@ -1118,15 +1118,15 @@ void input_update(u8 *a) {
                     PV3(0x308) = PV3(0x2A8);
                     k = PLW(0x320);
                     if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && FABS(*(f32 *)(PL + 0x20)) < 0.5)) {
-                        player_start_jump(PL, k);
+                        player_start_b_move(PL, k);
                     }
                 } else {
-                    player_start_double_jump(PL);
+                    player_start_b_stand(PL);
                 }
             }
         } else if (*(u32 *)(a + 0x10) & 0x4000) {
             if (PLW(0x2F0) == 0x18) {
-                player_start_double_jump(PL);
+                player_start_b_stand(PL);
             }
         }
         if (PLW(0x2F0) == 0x11 && gStickMagnitude > 0.95f) {
@@ -1136,7 +1136,7 @@ void input_update(u8 *a) {
             D_800AF12C = 0;
         }
         if ((*(u32 *)(a + 0x14) & 0x8000) && (PLW(0x2F0) != 0xB & PLW(0x2F0) != 0x13)) {
-            player_start_crouch(PL);
+            player_start_glide(PL);
             c8 = *(u16 *)(PL + 0xC8);
             if (c8 == 1) {
                 if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
