@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "level_assets.h"
 #include "levobj.h"
 #include "level.h"
@@ -1190,7 +1191,6 @@ extern u16 sdl_g[] __asm__("gCollisionCellSize");
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-typedef struct { f32 x, y, z; } SdlV;
 typedef struct { u8 b[0xD0]; } SdlO;
 typedef struct { s16 ob[6]; u8 cn[4]; } SdlVtx;
 #define SDL_V(i) ((*(SdlVtx **)(e + 0x18))[i])
@@ -1199,8 +1199,8 @@ typedef struct { s16 ob[6]; u8 cn[4]; } SdlVtx;
 #define SDL_OBJS (*(u8 **)((u8 *)sdl_g - 8))
 void dyn_light_apply(f32 *p, u8 r, u8 g, u8 b, u8 a4, f32 rad) {
     s32 ids[50];
-    SdlV w;
-    SdlV t;
+    Vec3f w;
+    Vec3f t;
     s32 n, i, j, k;
     s32 x, z, x0, z0, x1, z1;
     f32 inv;
@@ -2543,7 +2543,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
     for (i = 0; i < lv->objCount; i++) {
         e = &lv->objs[i];
         if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
-            lv->kind5AObjs[n++] = e;
+            ((u8 **)lv->kind5AObjs)[n++] = (LevelObj *)e;
         }
     }
     e = (u8 *)gPlayer;
@@ -2991,7 +2991,7 @@ void level_load_all(s32 id, LevelState *lv) {
     *(s32 *)&lv->drawListCount = 0;
     for (i = 0; i < n; i++) {
         if (*(s32 *)&lv->objs[i].mover != 0) {
-            lv->drawList[(*(s32 *)&lv->drawListCount)++] = &lv->objs[i];
+            ((u8 **)lv->drawList)[(*(s32 *)&lv->drawListCount)++] = &lv->objs[i];
         }
     }
     level_load_chars(lv, id);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "level.h"
 #include "player.h"
 
@@ -793,9 +794,6 @@ s32 sfx_play(u8 *so, s32 id, u32 vol, s32 pitch, u8 *obj, u32 mode)
 typedef struct { u8 p[0x1C]; s32 x1C; u8 q[8]; } Sp3S;
 static inline Sp3S *sp3s(Sp3S *a, s32 i) { Sp3S *b = &a[i]; return b; }
 typedef struct {
-    f32 x, y, z;
-} Sp3V;
-typedef struct {
     s32 w[7];
 } Sp3E;
 #define SP3_DIV8(f)                                                                                                    \
@@ -805,11 +803,11 @@ typedef struct {
 #define SP3T(id, off, t) (*(t *)((u8 *)svs_tbl + (id) * 0x18 + (off)))
 s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *obj, u32 mode)
 {
-  Sp3V l;
-  Sp3V d;
+  Vec3f l;
+  Vec3f d;
   u32 new_var;
-  Sp3V m;
-  Sp3V p;
+  Vec3f m;
+  Vec3f p;
   f32 dist;
   u32 vol;
   s32 tv;
@@ -822,7 +820,7 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   s32 pitch = pitch_;
   s32 lp;
   vol = 0x7F;
-  p = *((Sp3V *) pos);
+  p = *((Vec3f *) pos);
   if (mode == 3)
   {
     if (p.x != 0.0f)
@@ -929,9 +927,6 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   return r;
 }
 
-typedef struct {
-    f32 x, y, z;
-} SpaV;
 #define SPA_DIV8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -951,9 +946,9 @@ typedef struct {
     s32 x24;
 } SpaE;
 s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) {
-    SpaV d;
-    SpaV dir;
-    SpaV off;
+    Vec3f d;
+    Vec3f dir;
+    Vec3f off;
     f32 dist;
     s32 pan;
     SpaE *e;
@@ -1051,9 +1046,6 @@ typedef struct {
     u8 pC[0xC];
 } Su3T;
 extern Su3T su3_tbl[] __asm__("gSfxDefs");
-typedef struct {
-    f32 x, y, z;
-} Su3V;
 #define SU3_DIV8(x)                                                                                                    \
     if ((x) != 0.0f) {                                                                                                 \
         u16 t_ = *(u16 *)&(x);                                                                                         \
@@ -1061,10 +1053,10 @@ typedef struct {
     }
 void sfx_update_3d(u8 *so, u8 *lis) {
     register Su3S *s asm("$16");
-    Su3V pos;
-    Su3V d;
-    Su3V dir;
-    Su3V l;
+    Vec3f pos;
+    Vec3f d;
+    Vec3f dir;
+    Vec3f l;
     f32 dist;
     s32 pan;
     f32 *cam = &gCameraRightX;
@@ -1740,11 +1732,8 @@ typedef struct {
     s32 id;
     u8 p20[8];
 } SprSl;
-typedef struct {
-    f32 x, y, z;
-} SprV;
 void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
-    SprV tmp;
+    Vec3f tmp;
     f32 *pos;
     s32 snd;
     s32 pitch;
@@ -1769,7 +1758,7 @@ void sfx_play_varied(s32 id, f32 *o, u32 mode, u8 max) {
                 pos = NULL;
                 break;
             case 3:
-                tmp = *(SprV *)((u8 *)o + 0xA0);
+                tmp = *(Vec3f *)((u8 *)o + 0xA0);
                 pos = &tmp.x;
                 break;
             case 2:

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vec3f.h"
+#include "camera.h"
 #include "level_assets.h"
 #include "level.h"
 #include "player.h"
@@ -70,39 +72,39 @@ extern s32 gCollisionCells;
 
 typedef struct { f32 m[4][4]; } CinM;
 typedef struct { f32 v[3]; } CinV;
-void camera_init(u8 *o) {
+void camera_init(Camera *o) {
     f32 tmp[4][4];
 
-    memset(o + 0x188, 0, 0x40);
-    *(f32 *)(o + 0x188) = *(f32 *)(o + 0x19C) = *(f32 *)(o + 0x1B0) = *(f32 *)(o + 0x1C4) = 1.0f;
-    *(CinM *)(o + 0x148) = *(CinM *)(o + 0x188);
-    *(CinM *)(o + 0x108) = *(CinM *)(o + 0x148);
-    *(f32 *)(o + 0x148) = -*(f32 *)(o + 0x148);
-    *(f32 *)(o + 0x158) = -*(f32 *)(o + 0x158);
-    *(f32 *)(o + 0x168) = -*(f32 *)(o + 0x168);
-    *(f32 *)(o + 0x150) = -*(f32 *)(o + 0x150);
-    *(f32 *)(o + 0x160) = -*(f32 *)(o + 0x160);
-    *(f32 *)(o + 0x170) = -*(f32 *)(o + 0x170);
-    o[0x1E8] = 1;
-    *(f32 *)(o + 0x1F0) = 0.0f;
-    *(f32 *)(o + 0x1F4) = 24.615f;
-    *(f32 *)(o + 0x1F8) = -43.52f;
-    *(CinV *)(o + 0x1FC) = *(CinV *)(o + 0x1F0);
+    memset(o->identity, 0, 0x40);
+    o->identity[0][0] = o->identity[1][1] = o->identity[2][2] = o->identity[3][3] = 1.0f;
+    *(CinM *)&o->rotMtx[0][0] = *(CinM *)&o->identity[0][0];
+    *(CinM *)&o->posMtx[0][0] = *(CinM *)&o->rotMtx[0][0];
+    o->rotMtx[0][0] = -o->rotMtx[0][0];
+    o->rotMtx[1][0] = -o->rotMtx[1][0];
+    o->rotMtx[2][0] = -o->rotMtx[2][0];
+    o->rotMtx[0][2] = -o->rotMtx[0][2];
+    o->rotMtx[1][2] = -o->rotMtx[1][2];
+    o->rotMtx[2][2] = -o->rotMtx[2][2];
+    o->isReal = 1;
+    o->dir.x = 0.0f;
+    o->dir.y = 24.615f;
+    o->dir.z = -43.52f;
+    *(CinV *)&o->lookAt = *(CinV *)&o->dir;
     {
     f32 a = 50.0f, b = 0.001f, c = 1.0f; f32 fov;
 asm("":"=m"(gCameraFov):"f"(a),"f"(b),"f"(c)); fov = gCameraFov;
-    *(s32 *)(o + 0x1C8) = 0;
-    *(f32 *)(o + 0x1EC) = a;
-    *(f32 *)(o + 0x1E4) = b;
-    *(f32 *)(o + 0x230) = c;
-    guPerspective(o, (u16 *)(o + 0x40), fov, 1.3333334f, 10.0f, 7200.0f, c);
+    *(s32 *)&o->params = 0;
+    o->unk1EC = a;
+    o->blend = b;
+    o->perspScale = c;
+    guPerspective(o, (u16 *)(&o->perspNorm), fov, 1.3333334f, 10.0f, 7200.0f, c);
     }
-    guMtxL2F(o + 0x88, o);
+    guMtxL2F(o->projMtxF, o);
     mtx_set_elem(o, 0, -mtx_get_elem(o, 0));
     ((void (*)(void *, void *, void *))mtxf_mul)(tmp, &gCameraMatrix, (u8 *)&gCameraMatrix + 0x40);
-    guMtxF2L((M2C_UNK *)tmp, o + 0x48);
-    *(s32 *)(o + 0x218) = 0;
-    *(s32 *)(o + 0x21C) = 0;
+    guMtxF2L((M2C_UNK *)tmp, o->viewMtx);
+    o->lookOffsetX = 0;
+    o->lookOffsetZ = 0;
     D_800C5B6C = 0;
     D_800E9D4E = 0;
     gCameraBlendFrames = 0;
@@ -110,23 +112,20 @@ asm("":"=m"(gCameraFov):"f"(a),"f"(b),"f"(c)); fov = gCameraFov;
 }
 
 typedef struct {
-    f32 x, y, z;
-} Vec3CC;
-typedef struct {
     u8 p0[0x18];
     u8 p0x[4];
     s16 x1C;
     u8 p1E[0x3BA];
 } RayHit;
-inline void camera_collide_point(Vec3CC *from, Vec3CC *to) {
+inline void camera_collide_point(Vec3f *from, Vec3f *to) {
     RayHit hit;
-    Vec3CC a;
-    Vec3CC b;
+    Vec3f a;
+    Vec3f b;
     a = *from;
     b = *to;
     a.y = b.y = gPlayer->bossFight->racers[0].pos.y + 8.0f;
     hit.x1C = 0;
-    ((void (*)(RayHit *, Vec3CC *, Vec3CC, f32))collision_push_from_walls)(&hit, &b, a, 5.0f);
+    ((void (*)(RayHit *, Vec3f *, Vec3f, f32))collision_push_from_walls)(&hit, &b, a, 5.0f);
     to->x = b.x;
     to->z = b.z;
 }
@@ -279,11 +278,11 @@ inline void vec3_move_toward_xz(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) + (var_fs0 * 8.0f));
 }
 
-s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
-    Vec3CC d;
-    Vec3CC step;
-    Vec3CC cur;
-    Vec3CC prev;
+s32 camera_raycast(Vec3f *pos, Vec3f *from, u8 *hit, u8 retry, Vec3f *tgt) {
+    Vec3f d;
+    Vec3f step;
+    Vec3f cur;
+    Vec3f prev;
     f32 len;
     u16 n;
     u16 i;
@@ -347,8 +346,8 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
         } else {
             *hit = 0;
             if (retry) {
-                Vec3CC q;
-                Vec3CC dir;
+                Vec3f q;
+                Vec3f dir;
                 f32 s;
 
                 q = *pos;
@@ -373,7 +372,7 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
                         s = __builtin_fsqrt((prev.x - tgt->x) * (prev.x - tgt->x) +
                                             (prev.y - tgt->y) * (prev.y - tgt->y) +
                                             (prev.z - tgt->z) * (prev.z - tgt->z));
-                        ((void (*)(Vec3CC *))vec3_normalize)(&dir);
+                        ((void (*)(Vec3f *))vec3_normalize)(&dir);
                         s = s / 2.0f;
                         if (s < 15.0f) {
                             s = 15.0f;
@@ -531,7 +530,7 @@ void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
     }
 }
 
-void camera_build_view(s32 arg0, f32 *in, u8 *c) {
+void camera_build_view(s32 arg0, f32 *in, Player *c) {
     f32 sx, sy, v, co, si;
     f32 d[3];
     f32 k = 0.1f;
@@ -544,39 +543,36 @@ void camera_build_view(s32 arg0, f32 *in, u8 *c) {
     } else if (__builtin_fabs(sy) * 3.0 < __builtin_fabs(sx)) {
         sy = 0.0f;
     }
-    *(f32 *)(c + 0x4CC) += sy * 0.1f;
-    if (__builtin_fabs(*(f32 *)(c + 0x4CC)) >= __builtin_fabs(sy)) {
-        *(f32 *)(c + 0x4CC) = sy;
+    c->aimPitchVel += sy * 0.1f;
+    if (__builtin_fabs(c->aimPitchVel) >= __builtin_fabs(sy)) {
+        c->aimPitchVel = sy;
     }
-    *(f32 *)(c + 0x4D0) += sx * 0.1f;
-    if (__builtin_fabs(*(f32 *)(c + 0x4D0)) >= __builtin_fabs(sx)) {
-        *(f32 *)(c + 0x4D0) = sx;
+    c->aimYawVel += sx * 0.1f;
+    if (__builtin_fabs(c->aimYawVel) >= __builtin_fabs(sx)) {
+        c->aimYawVel = sx;
     }
     dt = gTimeScale;
-    *(f32 *)(c + 0x4D4) += *(f32 *)(c + 0x4CC) * dt;
-    *(f32 *)(c + 0x4D8) += *(f32 *)(c + 0x4D0) * dt;
-    v = *(f32 *)(c + 0x4D4);
+    c->aimPitch += c->aimPitchVel * dt;
+    c->aimYaw += c->aimYawVel * dt;
+    v = c->aimPitch;
     if (1.1344640f < v) {
         v = 1.1344640f;
     } else if (v < -1.0471976f) {
         v = -1.0471976f;
     }
-    *(f32 *)(c + 0x4D4) = v;
-    co = cos_table(*(f32 *)(c + 0x4D8));
-    si = ((f32 (*)(f32))sin_table)(*(f32 *)(c + 0x4D8));
-    d[0] = co * *(f32 *)(c + 0x4A8) + si * *(f32 *)(c + 0x4B0);
-    d[1] = *(f32 *)(c + 0x4AC);
-    d[2] = -(si * *(f32 *)(c + 0x4A8)) + co * *(f32 *)(c + 0x4B0);
+    c->aimPitch = v;
+    co = cos_table(c->aimYaw);
+    si = ((f32 (*)(f32))sin_table)(c->aimYaw);
+    d[0] = co * c->aimBaseDir.x + si * c->aimBaseDir.z;
+    d[1] = c->aimBaseDir.y;
+    d[2] = -(si * c->aimBaseDir.x) + co * c->aimBaseDir.z;
     ((void (*)(f32 *))vec3_normalize)(d);
-    *(f32 *)(c + 0x4B4) = d[0];
-    *(f32 *)(c + 0x4B8) = tan(*(f32 *)(c + 0x4D4));
-    *(f32 *)(c + 0x4BC) = d[2];
-    ((void (*)(f32 *))vec3_normalize)((f32 *)(c + 0x4B4));
+    c->aimDir.x = d[0];
+    c->aimDir.y = tan(c->aimPitch);
+    c->aimDir.z = d[2];
+    ((void (*)(f32 *))vec3_normalize)((f32 *)(&c->aimDir.x));
 }
 
-typedef struct {
-    f32 x, y, z;
-} CclV;
 #define CF(o) (*(f32 *)(cam + (o)))
 #define PF(o) (*(f32 *)(p + (o)))
 #define CCL_MUL8(f)                                                                                                    \
@@ -584,124 +580,124 @@ typedef struct {
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
 static inline void camera_set_basis(u8 *cam) {
-    CclV side;
-    CclV up;
-    CclV v;
+    Vec3f side;
+    Vec3f up;
+    Vec3f v;
 
-    v = *(CclV *)(cam + 0x1F0);
-    ((f32 (*)(CclV *))vec3_normalize)(&v);
+    v = *(Vec3f *)(cam + 0x1F0);
+    ((f32 (*)(Vec3f *))vec3_normalize)(&v);
     CF(0x150) = -v.x;
     CF(0x160) = -v.y;
     CF(0x170) = -v.z;
     side.y = 0.0f;
     side.x = v.z;
     side.z = -v.x;
-    ((f32 (*)(CclV *))vec3_normalize)(&side);
+    ((f32 (*)(Vec3f *))vec3_normalize)(&side);
     CF(0x148) = -side.x;
     CF(0x158) = -side.y;
     CF(0x168) = -side.z;
-    ((void (*)(CclV *, CclV *, CclV *))vec3_cross)(&up, &side, &v);
+    ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&up, &side, &v);
     CF(0x14C) = -up.x;
     CF(0x15C) = -up.y;
     CF(0x16C) = -up.z;
 }
-void camera_compute_lookat(u8 *cam, f32 *in, u8 *p) {
-    CclV pos;
-    CclV d;
+void camera_compute_lookat(Camera *cam, f32 *in, Player *p) {
+    Vec3f pos;
+    Vec3f d;
     f32 k;
     f32 a;
     u8 n;
 
-    pos.x = PF(0x30);
-    pos.y = PF(0x34) + 10.0f;
-    pos.z = PF(0x38);
+    pos.x = p->mtx[3][0];
+    pos.y = p->mtx[3][1] + 10.0f;
+    pos.z = p->mtx[3][2];
     CCL_MUL8(pos.x);
     CCL_MUL8(pos.y);
     CCL_MUL8(pos.z);
-    n = p[0x490];
+    n = p->aimPhase;
     switch (n) {
     case 0:
-        if (p[0x499] != 0) {
+        if (p->aimMovingBack != 0) {
             pos.y -= 6.0f;
         }
-        p[0x491]--;
-        d.x = pos.x - PF(0x49C);
-        d.y = pos.y - PF(0x4A0);
-        d.z = pos.z - PF(0x4A4);
+        p->aimTimer--;
+        d.x = pos.x - p->aimStartDir.x;
+        d.y = pos.y - p->aimStartDir.y;
+        d.z = pos.z - p->aimStartDir.z;
         {
-            f32 t = p[0x491] / 10.0f;
-            CF(0x138) = -(pos.x - t * d.x);
-            CF(0x13C) = -(pos.y - t * d.y);
-            CF(0x140) = -(pos.z - t * d.z);
+            f32 t = p->aimTimer / 10.0f;
+            cam->posMtx[3][0] = -(pos.x - t * d.x);
+            cam->posMtx[3][1] = -(pos.y - t * d.y);
+            cam->posMtx[3][2] = -(pos.z - t * d.z);
         }
-        *(CclV *)(cam + 0x1FC) = pos;
-        CF(0x1F0) = -d.x;
-        CF(0x1F4) = -d.y;
-        CF(0x1F8) = -d.z;
+        cam->lookAt = pos;
+        cam->dir.x = -d.x;
+        cam->dir.y = -d.y;
+        cam->dir.z = -d.z;
         camera_set_basis(cam);
-        if (p[0x491] == 1) {
-            p[0x491] = 10;
-            PF(0x49C) = d.x;
-            PF(0x4A0) = d.y;
-            PF(0x4A4) = d.z;
-            ((f32 (*)(void *))vec3_normalize)(p + 0x49C);
-            p[0x490] = 1;
+        if (p->aimTimer == 1) {
+            p->aimTimer = 10;
+            p->aimStartDir.x = d.x;
+            p->aimStartDir.y = d.y;
+            p->aimStartDir.z = d.z;
+            ((f32 (*)(void *))vec3_normalize)(&p->aimStartDir.x);
+            p->aimPhase = 1;
             return;
         }
         return;
     case 1:
-        if (p[0x499] != 0) {
+        if (p->aimMovingBack != 0) {
             pos.y -= 48.0f;
         }
-        p[0x491]--;
-        k = (f32)p[0x491] / 10.0f;
-        a = (10.0f - (f32)p[0x491]) / 10.0f;
-        d.x = k * PF(0x49C) + a * PF(0x4B4);
-        d.y = k * PF(0x4A0) + a * PF(0x4B8);
-        d.z = k * PF(0x4A4) + a * PF(0x4BC);
-        ((f32 (*)(CclV *))vec3_normalize)(&d);
-        CF(0x138) = -pos.x;
-        CF(0x13C) = -pos.y;
-        CF(0x140) = -pos.z;
-        *(CclV *)(cam + 0x1FC) = pos;
-        CF(0x1F0) = -d.x;
-        CF(0x1F4) = -d.y;
-        CF(0x1F8) = -d.z;
+        p->aimTimer--;
+        k = (f32)p->aimTimer / 10.0f;
+        a = (10.0f - (f32)p->aimTimer) / 10.0f;
+        d.x = k * p->aimStartDir.x + a * p->aimDir.x;
+        d.y = k * p->aimStartDir.y + a * p->aimDir.y;
+        d.z = k * p->aimStartDir.z + a * p->aimDir.z;
+        ((f32 (*)(Vec3f *))vec3_normalize)(&d);
+        cam->posMtx[3][0] = -pos.x;
+        cam->posMtx[3][1] = -pos.y;
+        cam->posMtx[3][2] = -pos.z;
+        cam->lookAt = pos;
+        cam->dir.x = -d.x;
+        cam->dir.y = -d.y;
+        cam->dir.z = -d.z;
         camera_set_basis(cam);
-        if (p[0x491] == 1) {
-            p[0x491] = 0;
-            if (p[0x498] != 0) {
-                p[0x4DC] = 0;
-                p[0x490] = 2;
+        if (p->aimTimer == 1) {
+            p->aimTimer = 0;
+            if (p->aimCanFire != 0) {
+                p->burstState = 0;
+                p->aimPhase = 2;
             } else {
-                p[0x490] = 4;
+                p->aimPhase = 4;
             }
-            if (p[0x499] != 0) {
-                p[0x491] = 7;
-                p[0x490] = 3;
+            if (p->aimMovingBack != 0) {
+                p->aimTimer = 7;
+                p->aimPhase = 3;
                 return;
             }
         }
         break;
     case 2 ... 4:
-        if (p[0x490] == 3) {
-            if (p[0x491] < 7) {
-                p[0x491]++;
+        if (p->aimPhase == 3) {
+            if (p->aimTimer < 7) {
+                p->aimTimer++;
             }
-        } else if (p[0x491] != 0) {
-            p[0x491]--;
+        } else if (p->aimTimer != 0) {
+            p->aimTimer--;
         }
-        pos.y -= p[0x491] * 8.0f;
+        pos.y -= p->aimTimer * 8.0f;
         ((void (*)(u8 *, f32 *, u8 *))camera_build_view)(cam, in, p);
-        CF(0x138) = -pos.x;
-        CF(0x13C) = -pos.y;
-        CF(0x140) = -pos.z;
-        CF(0x1FC) = pos.x + PF(0x4B4);
-        CF(0x200) = pos.y + PF(0x4B8);
-        CF(0x204) = pos.z + PF(0x4BC);
-        CF(0x1F0) = -PF(0x4B4);
-        CF(0x1F4) = -PF(0x4B8);
-        CF(0x1F8) = -PF(0x4BC);
+        cam->posMtx[3][0] = -pos.x;
+        cam->posMtx[3][1] = -pos.y;
+        cam->posMtx[3][2] = -pos.z;
+        cam->lookAt.x = pos.x + p->aimDir.x;
+        cam->lookAt.y = pos.y + p->aimDir.y;
+        cam->lookAt.z = pos.z + p->aimDir.z;
+        cam->dir.x = -p->aimDir.x;
+        cam->dir.y = -p->aimDir.y;
+        cam->dir.z = -p->aimDir.z;
         camera_set_basis(cam);
         break;
     }
@@ -727,8 +723,8 @@ typedef struct {
     f32 f1E4;
     u8 p1E8[4];
     f32 dist;
-    Vec3CC eye;
-    Vec3CC tgt;
+    Vec3f eye;
+    Vec3f tgt;
     CuoF fix[3];
     s32 f214;
     f32 f218, f21C, f220;
@@ -743,10 +739,10 @@ typedef struct {
 } CuTab;
 extern u16 cuM0 __asm__("gCameraZoomLevel");
 extern u16 cuM1 __asm__("gCameraZoomLevel+0x2");
-extern Vec3CC cuP __asm__("D_800C5B48");
-extern Vec3CC cuQ __asm__("D_800C5B54");
-extern Vec3CC cuR __asm__("D_800C5B60");
-extern Vec3CC cuL __asm__("D_800C5B3C");
+extern Vec3f cuP __asm__("D_800C5B48");
+extern Vec3f cuQ __asm__("D_800C5B54");
+extern Vec3f cuR __asm__("D_800C5B60");
+extern Vec3f cuL __asm__("D_800C5B3C");
 #define PLF(o) (*(f32 *)((u8 *)gPlayer + (o)))
 #define PLW(o) (*(s32 *)((u8 *)gPlayer + (o)))
 #define PLH(o) (*(u16 *)((u8 *)gPlayer + (o)))
@@ -761,7 +757,7 @@ extern Vec3CC cuL __asm__("D_800C5B3C");
         *(u16 *)&(x) = ((*(u16 *)&(x) & 0xFF80) - 0x180) | (*(u16 *)&(x) & 0x7F);                                      \
     }
 #define SQF(e) ((f32)__builtin_fsqrt((f64)(e)))
-#define NORM(v) ((f32 (*)(Vec3CC *))vec3_normalize)(v)
+#define NORM(v) ((f32 (*)(Vec3f *))vec3_normalize)(v)
 #define RND(n) ((((s32 (*)(void))rand_byte)() & 0xFF) % (n) - ((n) >> 1))
 static inline s32 cu_curve_c(s32 n, f32 v) {
     f32 d = n * 20.0f + 40.0f;
@@ -813,7 +809,7 @@ static inline f32 cu_curve_a(s32 n, u16 mode) {
 }
 
 void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
-    Vec3CC right, up, dir, np, d, a, b, t;
+    Vec3f right, up, dir, np, d, a, b, t;
     u8 changed = 0;
     u8 rot = 0;
     u8 scr = 0;
@@ -1433,7 +1429,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
         }
     }
     {
-        Vec3CC v;
+        Vec3f v;
         f32 p, q;
         nx = k * k;
         v = dir;
@@ -1498,7 +1494,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     cuL.z = o->tgt.z;
 }
 
-void camera_update_mtx(u8 *c) {
+void camera_update_mtx(Camera *c) {
     if (gCameraFov != gCameraTargetFov && gRealCam != 0) {
         if (gCameraFov < gCameraTargetFov) {
             gCameraFov++;
@@ -1507,8 +1503,8 @@ void camera_update_mtx(u8 *c) {
             gCameraFov--;
         }
         mtx_set_elem(c, 0, -mtx_get_elem(c, 0));
-        guPerspective(c, (u16 *)(c + 0x40), (f32)gCameraFov, 1.3333334f, 10.0f, 7200.0f, 1.0f);
-        guMtxL2F(c + 0x88, c);
+        guPerspective(c, (u16 *)(&c->perspNorm), (f32)gCameraFov, 1.3333334f, 10.0f, 7200.0f, 1.0f);
+        guMtxL2F(c->projMtxF, c);
         mtx_set_elem(c, 0, -mtx_get_elem(c, 0));
     }
 }

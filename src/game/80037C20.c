@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vec3f.h"
+#include "camera.h"
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
@@ -112,9 +114,6 @@ void vec3_cross();
 typedef struct {
     f32 m[16];
 } CfuM;
-typedef struct {
-    f32 x, y, z;
-} CfuV;
 extern CfuM cfu_ident __asm__("gIdentityMatrix");
 #define CFUF(o) (((f32 *)cam)[(o) / 4])
 #define CFU_MUL8(f)                                                                                                    \
@@ -122,10 +121,10 @@ extern CfuM cfu_ident __asm__("gIdentityMatrix");
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
 void camera_follow_update(u8 *cam, Player *pl) {
-    CfuV f;
-    CfuV s;
-    CfuV u;
-    CfuV p;
+    Vec3f f;
+    Vec3f s;
+    Vec3f u;
+    Vec3f p;
     f32 k;
 
     switch (gDeathCause) {
@@ -151,13 +150,13 @@ void camera_follow_update(u8 *cam, Player *pl) {
         f.x = pl->mtx[3][0] + CFUF(0x138);
         f.y = pl->mtx[3][1] + CFUF(0x13C);
         f.z = pl->mtx[3][2] + CFUF(0x140);
-        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
         s.z = -f.x;
-        ((f32 (*)(CfuV *))vec3_normalize)(&s);
-        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
-        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&s);
+        ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&u);
         CFUF(0x150) = f.x;
         CFUF(0x160) = f.y;
         CFUF(0x170) = f.z;
@@ -182,13 +181,13 @@ void camera_follow_update(u8 *cam, Player *pl) {
         f.x = pl->mtx[3][0] + CFUF(0x138);
         f.y = pl->mtx[3][1] + CFUF(0x13C);
         f.z = pl->mtx[3][2] + CFUF(0x140);
-        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
         s.z = -f.x;
-        ((f32 (*)(CfuV *))vec3_normalize)(&s);
-        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
-        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&s);
+        ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&u);
         CFUF(0x150) = f.x;
         CFUF(0x160) = f.y;
         CFUF(0x170) = f.z;
@@ -210,17 +209,17 @@ void camera_follow_update(u8 *cam, Player *pl) {
         f.x = p.x + CFUF(0x138);
         f.y = p.y + CFUF(0x13C);
         f.z = p.z + CFUF(0x140);
-        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         f.x = CFUF(0x150) * 0.8f + f.x * 0.2f;
         f.y = CFUF(0x160) * 0.8f + f.y * 0.2f;
         f.z = CFUF(0x170) * 0.8f + f.z * 0.2f;
-        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
         s.z = -f.x;
-        ((f32 (*)(CfuV *))vec3_normalize)(&s);
-        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
-        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&s);
+        ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&u);
         CFUF(0x150) = f.x;
         CFUF(0x160) = f.y;
         CFUF(0x170) = f.z;
@@ -241,17 +240,17 @@ void camera_follow_update(u8 *cam, Player *pl) {
         f.x = p.x + CFUF(0x138);
         f.y = p.y + CFUF(0x13C);
         f.z = p.z + CFUF(0x140);
-        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         f.x = CFUF(0x150) * 0.8f + f.x * 0.2f;
         f.y = CFUF(0x160) * 0.8f + f.y * 0.2f;
         f.z = CFUF(0x170) * 0.8f + f.z * 0.2f;
-        ((f32 (*)(CfuV *))vec3_normalize)(&f);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
         s.z = -f.x;
-        ((f32 (*)(CfuV *))vec3_normalize)(&s);
-        ((void (*)(CfuV *, CfuV *, CfuV *))vec3_cross)(&u, &f, &s);
-        ((f32 (*)(CfuV *))vec3_normalize)(&u);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&s);
+        ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&u);
         CFUF(0x150) = f.x;
         CFUF(0x160) = f.y;
         CFUF(0x170) = f.z;
@@ -284,7 +283,7 @@ void model_load(s32, s32, s32);
 void guMtxF2L();
 f32 mtxf_project_x(f32 m[4][4], f32 x, f32 y, f32 z);
 f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z);
-void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, f32 rz) {
+void obj_draw_model(Gfx **gp, Camera *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, f32 rz) {
     OdmM m;
     OdmF p[3];
     Gfx *g;
@@ -309,7 +308,7 @@ void obj_draw_model(Gfx **gp, u8 *c, f32 *mtx, void *out, f32 (*vm)[4], f32 rx, 
             p[2].h[0] = ((p[2].h[0] & 0xFF80) + 0x180) | (p[2].h[0] & 0x7F);
         }
     }
-    if (mtx[13] < *(f32 *)(c + 0xA4) / 8.0f - 35.0f) {
+    if (mtx[13] < c->projMtxF[1][3] / 8.0f - 35.0f) {
         return;
     }
     a = mtxf_project_y(vm, p[0].f + rx, p[1].f, p[2].f + rz);
@@ -500,7 +499,7 @@ u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
 }
 
 extern u32 gFarDistance;
-s32 cell_is_on_screen(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
+s32 cell_is_on_screen(f32 *m, Camera *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 d;
     f32 ny;
     f32 t;
@@ -523,7 +522,7 @@ s32 cell_is_on_screen(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
         f32 x1 = x + ex;
         f32 ez = dz * n;
         f32 z1 = z + ez;
-        d = (x1 + *(f32 *)(c + 0x138)) * *(f32 *)(c + 0x150) + (z1 + *(f32 *)(c + 0x140)) * *(f32 *)(c + 0x170);
+        d = (x1 + c->posMtx[3][0]) * c->rotMtx[0][2] + (z1 + c->posMtx[3][2]) * c->rotMtx[2][2];
         if (d < 0.0f) {
             return 0;
         }
@@ -535,8 +534,8 @@ s32 cell_is_on_screen(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
         x = x1;
         z = z1;
     }
-    t = *(f32 *)(c + 0x160);
-    ny = -*(f32 *)(c + 0x13C);
+    t = c->rotMtx[1][2];
+    ny = -c->posMtx[3][1];
     if (0.707f < t) {
         return 1;
     }
@@ -1096,7 +1095,7 @@ typedef struct { void *xp[0x200]; } SP;
             bb[1][2] = v[2];                                                                                              \
         }                                                                                                              \
     }
-void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, u8 *cam, s32 arg5) {
+void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, Camera *cam, s32 arg5) {
     f32 bb[2][3];
     f32 v[3];
     GdM m;
@@ -1145,24 +1144,24 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, u8 *cam, s32 arg5
         GD_W(0xB7000000, 0x21005);
         GD_W(0xBA001301, 0x80000);
         GD_W(0xB9000002, 0);
-        mtxf_mul(&m, cam + 0xC8, cam + 0x88);
-        *(GdM *)(cam + 0x234) = m;
-        dz = sqrtf(CM_F(0xD0) * CM_F(0xD0) + CM_F(0xF0) * CM_F(0xF0));
+        mtxf_mul(&m, cam->viewMtxF, cam->projMtxF);
+        *(GdM *)&cam->viewProj[0][0] = m;
+        dz = sqrtf(cam->viewMtxF[0][2] * cam->viewMtxF[0][2] + cam->viewMtxF[2][2] * cam->viewMtxF[2][2]);
         if (dz != 0.0f) {
-            dx = CM_F(0xD0) / dz;
-            dz = CM_F(0xF0) / dz;
+            dx = cam->viewMtxF[0][2] / dz;
+            dz = cam->viewMtxF[2][2] / dz;
         } else {
             dz = 0.0f;
             dx = 1.0f;
         }
-        GD_X(0xBC00000E, AH(cam, 0x40));
+        GD_X(0xBC00000E, cam->perspNorm);
         cs = ((SH *)lv)->h[0x16 / 2] * (((SH *)lv)->h[0x14 / 2] >> 3);
         if (gLevelExitTimer == 0 && gCameraScripted == 0) {
             x0 = AF(GP, 0x30) / cs;
             z0 = AF(GP, 0x38) / cs;
         } else {
-            x0 = -(CM_F(0x138) / 8.0f) / cs;
-            z0 = -(CM_F(0x140) / 8.0f) / cs;
+            x0 = -(cam->posMtx[3][0] / 8.0f) / cs;
+            z0 = -(cam->posMtx[3][2] / 8.0f) / cs;
         }
         cs <<= 3;
         if (x0 >= 0 && z0 >= 0 && x0 < ((SH *)lv)->h[0x18 / 2] && z0 < ((SH *)lv)->h[0x1A / 2]) {
@@ -1183,8 +1182,8 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, u8 *cam, s32 arg5
             gFarDistance = 5600;
         }
         {
-            f32 ex = CM_F(0x138);
-            f32 ez = CM_F(0x140);
+            f32 ex = cam->posMtx[3][0];
+            f32 ez = cam->posMtx[3][2];
             bb[1][1] = 0.0f;
             bb[0][1] = 0.0f;
             bb[0][0] = bb[1][0] = -ex;
@@ -1225,7 +1224,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, u8 *cam, s32 arg5
         z0 = bb[0][2] / cs;
         z1 = bb[1][2] / cs;
         rad = sqrtf(cs * cs * 2) / 2.0f;
-        GD_W(0x01030040, cam - 0x80000000);
+        GD_W(0x01030040, &cam[-3314018].projMtx[4]);
         bd = screen_wipe_get_state();
         screen_wipe_draw(&g);
         if (bd) {
@@ -1260,7 +1259,7 @@ void game_draw(Gfx *gfx, s32 arg1, LevelState *lv, Player *pl, u8 *cam, s32 arg5
             obj_model_setup(&g, gFrontendModel, 0x2897, 0, 6.66f, 0xFF);
             GD_W(0xB7000000, 0x21005);
         }
-        GD_W(0x01010040, cam + 0x80000048);
+        GD_W(0x01010040, &cam[3314018].projMtx[14]);
         if (((SW *)pl)->w[0xF4 / 4] == 4 && gDeathCause < 3) {
             s32 alpha;
             GD_W(0xB7000000, 0x21005);
@@ -1746,7 +1745,7 @@ void game_update(Player *pl, LevelState *lv, void *cont) {
                                                                          lv);
                 ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, &lv->collisionCellSize, lv);
             } else if (o->onMover == 1) {
-                *(f32 *)(o->levelObj->mover + 0x90) += lv->timeStep;
+                o->levelObj->mover->startTime += lv->timeStep;
             }
         }
     }
@@ -1861,18 +1860,18 @@ extern f32 vum_cz __asm__("gPulseOffsetZ");
 
 extern VumM vum_a __asm__("gCameraRightX");
 extern VumM vum_b __asm__("gCameraMatrix");
-void view_update_matrices(u8 *cam, LevelState *lv) {
+void view_update_matrices(Player *pl, LevelState *lv) {
     VumM m;
     VumM n;
     u8 fl;
     s32 i;
-    u8 *o;
+    LevelObj *o;
 
     fl = (*(u32 *)((u8 *)lv + 0x4B4) >> 14) & 1;
     {
-        f32 x = -*(f32 *)(cam + 0x30);
-        f32 y = -*(f32 *)(cam + 0x34);
-        f32 z = -*(f32 *)(cam + 0x38);
+        f32 x = -pl->mtx[3][0];
+        f32 y = -pl->mtx[3][1];
+        f32 z = -pl->mtx[3][2];
         vum_cx = x;
         vum_cy = y;
         vum_cz = z;
@@ -1899,23 +1898,23 @@ void view_update_matrices(u8 *cam, LevelState *lv) {
     ((void (*)(void *, void *, void *))mtxf_mul)((u8 *)&gViewMatrix + 0x80, (u8 *)&gViewMatrix + 0xC0,
                                                  (u8 *)&gViewMatrix + 0x100);
     for (i = *(s32 *)&lv->drawListCount - 1; i >= 0; i--) {
-        u8 *p = lv->drawList[i];
-        if ((*(*(u8 **)(p + 0x10) + 0xCC) & 1) || fl) {
-            if (*(u16 **)(p + 0x1C) != 0 && **(u16 **)(p + 0x1C) == 0x34) {
-                *(f32 *)(p + 0xAC) = 1.0f;
+        LevelObj *p = lv->drawList[i];
+        if ((p->mover->flags & 1) || fl) {
+            if (p->script != 0 && *(u16 *)p->script == 0x34) {
+                p->mtx[3][3] = 1.0f;
             }
-            *(*(u8 **)(lv->drawList[i] + 0x10) + 0xCC) &= 0xFE;
+            lv->drawList[i]->mover->flags &= 0xFE;
             o = lv->drawList[i];
-            ((void (*)(void *, void *))guMtxF2L)(o + 0x70, *(void **)(o + 4));
+            ((void (*)(void *, void *))guMtxF2L)(o->mtx, o->drawMtx);
         }
     }
     for (i = lv->kind5ACount - 1; i >= 0; i--) {
         o = lv->kind5AObjs[i];
-        if (*(u16 *)(o + 0xC8) & 0x4000) {
-            *(u16 *)(o + 0xC8) &= 0xBFFF;
-            *(f32 *)(lv->kind5AObjs[i] + 0xAC) = 1.0f;
+        if (o->flags & 0x4000) {
+            o->flags &= 0xBFFF;
+            lv->kind5AObjs[i]->mtx[3][3] = 1.0f;
             o = lv->kind5AObjs[i];
-            ((void (*)(void *, void *))guMtxF2L)(o + 0x70, *(void **)(o + 4));
+            ((void (*)(void *, void *))guMtxF2L)(o->mtx, o->drawMtx);
         }
     }
 }

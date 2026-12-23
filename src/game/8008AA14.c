@@ -1,10 +1,8 @@
 #include "common.h"
+#include "vec3f.h"
 
 #include "m2c_macros.h"
 
-typedef struct {
-    f32 x, y, z;
-} ADF8Vec;
 
 f32 snd_tremolo_step(s32 *arg0); /* static */
 
@@ -162,8 +160,8 @@ inline void vec3_cross_tmp(f32 *arg0, f32 *arg1, f32 *arg2) {
     arg0[2] = v[2];
 }
 
-ADF8Vec *mtx_mul_vec3(ADF8Vec *arg0, f32 *m, ADF8Vec *v) {
-    ADF8Vec r;
+Vec3f *mtx_mul_vec3(Vec3f *arg0, f32 *m, Vec3f *v) {
+    Vec3f r;
 
     r.x = v->x * m[0] + v->y * m[4] + v->z * m[8] + m[12];
     r.y = v->x * m[1] + v->y * m[5] + v->z * m[9] + m[13];

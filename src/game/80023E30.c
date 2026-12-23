@@ -1,12 +1,10 @@
 #include "common.h"
+#include "vec3f.h"
 
-typedef struct {
-    f32 x, y, z;
-} VrtV;
 void vec3_normalize();
 void vec3_cross();
-void vec3_rotate_toward(VrtV up, VrtV f, f32 *cur, f32 *m, s32 flip) {
-    VrtV t;
+void vec3_rotate_toward(Vec3f up, Vec3f f, f32 *cur, f32 *m, s32 flip) {
+    Vec3f t;
 
     if (up.y > 0.9f) {
         up.x = 0.0f;
@@ -23,7 +21,7 @@ void vec3_rotate_toward(VrtV up, VrtV f, f32 *cur, f32 *m, s32 flip) {
         cur[2] += up.z * 0.25f;
     }
     vec3_normalize(cur);
-    up = *(VrtV *)cur;
+    up = *(Vec3f *)cur;
     m[4] = up.x;
     m[5] = up.y;
     m[6] = up.z;

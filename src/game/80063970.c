@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "mover.h"
 #include "levobj.h"
 #include "level.h"
@@ -331,13 +332,10 @@ void levobj_spawn_sparks(LevelObj *o) {
 void levobj_nop(void) {
 }
 
-typedef struct {
-    f32 x, y, z;
-} L47V;
 #define L47T ((s16 *)&gLiquidWaveTable)
 void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *lvl) {
-    L47V p;
-    L47V v;
+    Vec3f p;
+    Vec3f v;
     f32 wy;
     f32 x;
     f32 z;
@@ -366,12 +364,12 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
                     break;
                 case 1:
                     ((void (*)(u8 *, f32, f32, f32, s32))player_drown)(pl, 0.0f, 1.8f, 0.0f, 0);
-                    p = *(L47V *)&pl->mtx[3][0];
+                    p = *(Vec3f *)&pl->mtx[3][0];
                     for (k = 0; k < 4; k++) {
                         v.x = rand_signed_float();
                         v.z = rand_signed_float();
                         v.y = rand_signed_float() * 0.4f + 1.2f;
-                        s = ((u8 * (*)(u32, s32, L47V *, f32, L47V *, s32)) obj_spawn)(0x0A210005, 0x14, &p, 1.5f, &v, 0);
+                        s = ((u8 * (*)(u32, s32, Vec3f *, f32, Vec3f *, s32)) obj_spawn)(0x0A210005, 0x14, &p, 1.5f, &v, 0);
                         if (s != NULL) {
                             *(s16 *)(s + 0x60) = rand_byte() & 3;
                         }
@@ -427,12 +425,9 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} L46V;
 void levobj_46_wade_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, u8 *lvl) {
     u8 buf[0x10];
-    L46V v;
+    Vec3f v;
     u8 *s;
     s32 i;
     s32 ph;
@@ -445,11 +440,11 @@ void levobj_46_wade_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, u8 *lvl
     l = lvl;
     if (touching) {
         if ((u8)rand_byte() < 20) {
-            v = *(L46V *)&pl->mtx[3][0];
+            v = *(Vec3f *)&pl->mtx[3][0];
             v.x += rand_signed_float() * 3.0f;
             v.z += rand_signed_float() * 3.0f;
             v.y = ((f32)(o->worldMaxY / 8) + 0.2f) + ((f32 (*)(void))rand_float)();
-            s = ((u8 * (*)(u32, s32, L46V *, f32, void *, u16)) obj_spawn)(0x098D0458, 20, &v, 0.0f, 0, 0);
+            s = ((u8 * (*)(u32, s32, Vec3f *, f32, void *, u16)) obj_spawn)(0x098D0458, 20, &v, 0.0f, 0, 0);
             *(s16 *)(s + 0x5C) = (rand_byte() & 3) + 5;
         }
         if (pl->anim == 0 && !(u8)timer_is_active()) {
@@ -781,15 +776,12 @@ void levobj_41_fading_barrier(u8 *o, u8 touching) {
 void levobj_19_nop(void) {
 }
 
-typedef struct {
-    f32 x, y, z;
-} L15V;
 void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
 {
   f32 p[3];
-  L15V d;
-  L15V f;
-  L15V q;
+  Vec3f d;
+  Vec3f f;
+  Vec3f q;
   u8 *e;
   u8 *od;
   s32 i;
@@ -828,8 +820,8 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
     p[2] = (o_->mtx[3][2] / 8.0f) - pl->mtx[3][2];
     if (((f32 (*)(f32 *)) vec3_normalize)(p) < 20.0f)
     {
-      f = *(L15V *)&pl->moveDir;
-      ((f32 (*)(L15V *)) vec3_normalize)(&f);
+      f = pl->moveDir;
+      ((f32 (*)(Vec3f *)) vec3_normalize)(&f);
       if ((new_var = (p[0] * pl->moveDir.x) + (p[2] * pl->moveDir.z)) > 0.7f)
       {
         (*((u16 *) (o_->script + 8)))++;
@@ -863,7 +855,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
       p[0] = o_->mtx[3][0];
       p[1] = o_->mtx[3][1];
       p[2] = o_->mtx[3][2];
-      q = *((L15V *) p);
+      q = *((Vec3f *) p);
       if (p[0] != 0.0f)
       {
         *((u16 *) (&p[0])) = (((*((u16 *) (&p[0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&p[0]))) & 0x7F);
@@ -964,8 +956,8 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
             {
               d.y = 0.1f;
             }
-            ((f32 (*)(L15V *)) vec3_normalize)(&d);
-            ((void (*)(u8 *, f32, L15V)) mtxf_rotate_about_axis)(e + 0x60, rand_signed_float() * 0.2f, d);
+            ((f32 (*)(Vec3f *)) vec3_normalize)(&d);
+            ((void (*)(u8 *, f32, Vec3f)) mtxf_rotate_about_axis)(e + 0x60, rand_signed_float() * 0.2f, d);
           }
           i++;
         }
@@ -982,7 +974,7 @@ void levobj_15_breakable(LevelObj *o_, u8 touching, s32 a2, Player *pl)
       o_->flags &= 0xFFFE;
       if (o_->mover != 0)
       {
-        o_->mover[0xCC] |= 1;
+        o_->mover->flags |= 1;
       }
     }
   }
@@ -1037,7 +1029,7 @@ void levobj_00_bouncer(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState 
         o->mtx[2][2] *= b;
         (*(u16 *)(o->script + 0xA))++;
         if ((*(u16 *)(o->script + 0xA)) == 0x16) {
-            *(L00M *)&o->mtx[0][0] = *(L00M *)(o->mover + 0x40);
+            *(L00M *)&o->mtx[0][0] = *(L00M *)&o->mover->mtx40[0][0];
             (*(u16 *)(o->script + 0xA)) = 0;
         }
     }
@@ -1162,7 +1154,7 @@ void levobj_01_mine(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelState *lv
             }
             break;
         case 2:
-            if (o->mover[0xCF] == 0) {
+            if (o->mover->node == 0) {
                 o->flags |= 3;
                 ((L01D *)o->script)->st = 1;
             }
@@ -1201,9 +1193,6 @@ void levobj_02_flag_anim(LevelObj *o, u8 touching, s32 a2, s32 a3, LevelState *l
 }
 
 typedef struct {
-    f32 x, y, z;
-} L05V;
-typedef struct {
     u8 p0[2];
     u16 type;
     u16 period;
@@ -1215,11 +1204,11 @@ typedef struct {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-#define L05SP ((u8 * (*)(u32, s32, L05V *, f32, L05V *, s32)) obj_spawn)
-#define L05S3 ((void (*)(void *, s32, s32, s32, void *, L05V *, void *, s32))sfx_play_3d)
+#define L05SP ((u8 * (*)(u32, s32, Vec3f *, f32, Vec3f *, s32)) obj_spawn)
+#define L05S3 ((void (*)(void *, s32, s32, s32, void *, Vec3f *, void *, s32))sfx_play_3d)
 void levobj_05_jet(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
-    L05V pos;
-    L05V vel;
+    Vec3f pos;
+    Vec3f vel;
     f32 scale;
     L05T *t;
     u32 p;
@@ -1346,7 +1335,7 @@ void levobj_05_jet(LevelObj *o, u8 touching, s32 a2, u8 *pl, LevelState *lvl) {
         L05SP(0xE40001, 0x14, &pos, scale, &vel, 0);
         {
             s32 g = 0xD2 - (rand_byte() & 0x3F);
-            ((void (*)(L05V *, s32, s32, s32, s32, f32))dyn_light_add)(&pos, 0xFF, g & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
+            ((void (*)(Vec3f *, s32, s32, s32, s32, f32))dyn_light_add)(&pos, 0xFF, g & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
         }
         break;
     }
@@ -1750,23 +1739,20 @@ void levobj_0C_nop(void) {
 void levobj_0E_proximity_fade(LevelObj *o, u8 touching, s32 a2, Player *pl) {
     f32 dx;
     f32 dz;
-    ((LevelMover *)o->mover)->flags |= 8;
+    o->mover->flags |= 8;
     dx = pl->mtx[3][0] - o->mtx[3][0] / 8.0f;
     dz = pl->mtx[3][2] - o->mtx[3][2] / 8.0f;
     dx = dx * dx + dz * dz;
     if (dx < 1600.0f) {
-        ((LevelMover *)o->mover)->vel += (1600.0f - dx) * 0.00002f;
+        o->mover->vel += (1600.0f - dx) * 0.00002f;
     } else {
-        ((LevelMover *)o->mover)->vel -= 0.002f;
-        if (((LevelMover *)o->mover)->vel < 0.0f) {
-            ((LevelMover *)o->mover)->vel = 0.0f;
+        o->mover->vel -= 0.002f;
+        if (o->mover->vel < 0.0f) {
+            o->mover->vel = 0.0f;
         }
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} BpV3;
 typedef struct {
     u8 b[0xD0];
 } BpE;
@@ -1778,7 +1764,7 @@ typedef struct {
 #define SH(p, n) (*(s16 *)((p) + (n)))
 void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *lvl) {
     f32 v[4];
-    BpV3 tmp;
+    Vec3f tmp;
     f32 pos, w, lo, hi, f, t;
     u8 *q;
     u8 d3;
@@ -1787,11 +1773,11 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
     if (o->mover == NULL) {
         return;
     }
-    o->mover[0xCC] |= 8;
-    *(s32 *)(o->mover + 0x90) = 0;
+    o->mover->flags |= 8;
+    *(s32 *)&o->mover->startTime = 0;
     if (touching && a2 != NULL && (h = H(a2, 0xE)) != 0 && (u8 *)&*(BpE *)&lvl->objs[h - 1].drawData == o) {
         collision_world_to_obj(o, 0, v, pl->mtx[3][0] * 8.0f, pl->mtx[3][1] * 8.0f, pl->mtx[3][2] * 8.0f);
-        d3 = o->mover[0xD3];
+        d3 = o->mover->axis;
         if ((d3 == 2 && o->mtx[0][0] != 0.0f) || (d3 == 0 && o->mtx[0][0] == 0.0f)) {
             lo = (*(s16 *)(o->model + 0x20));
             hi = (*(s16 *)(o->model + 0x26));
@@ -1811,19 +1797,19 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
         if (w < __builtin_fabs(lo)) {
             w = __builtin_fabs(lo);
         }
-        if (__builtin_fabs((*(f32 *)(o->mover + 0x8C))) > 0.100000001490116119) {
+        if (__builtin_fabs(o->mover->prevAngle) > 0.100000001490116119) {
             if (pl->targetSpeed < 0.1f) {
-                if (o->mover[0xD3] == 2) {
-                    pl->carryVel.x -= (*(f32 *)(o->mover + 0x8C)) * 0.5f;
+                if (o->mover->axis == 2) {
+                    pl->carryVel.x -= o->mover->prevAngle * 0.5f;
                 } else {
-                    pl->carryVel.z += (*(f32 *)(o->mover + 0x8C)) * 0.5f;
+                    pl->carryVel.z += o->mover->prevAngle * 0.5f;
                 }
             }
-            if (__builtin_fabs((*(f32 *)(o->mover + 0x8C))) > 0.60000002384185791) {
-                if (o->mover[0xD3]) {
-                    player_bounce_obj(gPlayer, -(*(f32 *)(o->mover + 0x8C)), 0.0f);
+            if (__builtin_fabs(o->mover->prevAngle) > 0.60000002384185791) {
+                if (o->mover->axis) {
+                    player_bounce_obj(gPlayer, -o->mover->prevAngle, 0.0f);
                 } else {
-                    player_bounce_obj(gPlayer, 0.0f, (*(f32 *)(o->mover + 0x8C)));
+                    player_bounce_obj(gPlayer, 0.0f, o->mover->prevAngle);
                 }
             }
         }
@@ -1836,12 +1822,12 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
             F(q, 0x80) = (t - F(q, 0x84)) * 0.2f;
         }
         (*(u16 *)(o->script + 8)) = 0;
-        if ((*(f32 *)(o->mover + 0x84)) < t && (*(u16 *)(o->script + 0xA)) == 0) {
+        if (o->mover->time < t && (*(u16 *)(o->script + 0xA)) == 0) {
             tmp.x = o->mtx[3][0];
             tmp.y = o->mtx[3][1];
             tmp.z = o->mtx[3][2];
             (*(u16 *)(o->script + 0xA)) = 1;
-        } else if (t < (*(f32 *)(o->mover + 0x84)) && (*(u16 *)(o->script + 0xA)) == 1) {
+        } else if (t < o->mover->time && (*(u16 *)(o->script + 0xA)) == 1) {
             tmp.x = o->mtx[3][0];
             tmp.y = o->mtx[3][1];
             tmp.z = o->mtx[3][2];
@@ -1856,7 +1842,7 @@ void levobj_07_seesaw(LevelObj *o, u8 touching, u8 *a2, Player *pl, LevelState *
             (*(u16 *)(o->script + 8))++;
         }
     }
-    o->mover[0xCC] |= 1;
+    o->mover->flags |= 1;
 }
 
 void levobj_0F_nop(void) {
@@ -2314,9 +2300,6 @@ void levobj_33_nop(void) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} L37V;
-typedef struct {
     f32 m[16];
 } L37M;
 #define L37P ((u8 *)gPlayer)
@@ -2325,8 +2308,8 @@ typedef struct {
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
 void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, Player *pl) {
-    L37V d;
-    L37V q;
+    Vec3f d;
+    Vec3f q;
     f32 y;
     f32 len;
     u8 *t;
@@ -2384,13 +2367,13 @@ void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, Player *pl) {
         gPlayer->moveDir.z = d.z;
         *(s32 *)&gPlayer->moveDir.y = 0;
         ((f32 (*)(void *))vec3_normalize)(&gPlayer->moveDir.x);
-        ((s32 (*)(L37V, void *))player_camera_update)(d, ((u8 *)gPlayer));
+        ((s32 (*)(Vec3f, void *))player_camera_update)(d, ((u8 *)gPlayer));
         player_set_move_speed(0.0f, ((u8 *)gPlayer));
         return;
     }
     d.x /= len;
     d.z /= len;
-    ((s32 (*)(L37V, void *))player_camera_update)(d, ((u8 *)gPlayer));
+    ((s32 (*)(Vec3f, void *))player_camera_update)(d, ((u8 *)gPlayer));
     type = *(u16 *)(o->script + 2);
     if (type == 1) {
         q.x = p->mtx[3][0];
@@ -2425,7 +2408,7 @@ void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, Player *pl) {
             player_set_anim(0x11, pl);
         }
     }
-    *(L37V *)&gPlayer->prevPos = *(L37V *)&gPlayer->mtx[3][0];
+    gPlayer->prevPos = *(Vec3f *)&gPlayer->mtx[3][0];
 }
 
 typedef struct {
@@ -3169,17 +3152,17 @@ void levobj_42_whip_switch(LevelObj *o, s32 touching, s32 a2, u8 *pl, LevelState
     v[1] = (((L42D *)o->script)->y - 128.0f) / 4.0f;
     v[2] = (((L42D *)o->script)->z - 128.0f) / 4.0f;
     if (o->mover != NULL) {
-        v[0] = v[0] + (*(f32 *)(o->mover + 0xBC) * o->mtx[0][0] +
-                       *(f32 *)(o->mover + 0xC0) * o->mtx[1][0] +
-                       *(f32 *)(o->mover + 0xC4) * o->mtx[2][0]) /
+        v[0] = v[0] + (o->mover->pivot.x * o->mtx[0][0] +
+                       o->mover->pivot.y * o->mtx[1][0] +
+                       o->mover->pivot.z * o->mtx[2][0]) /
                           8.0f;
-        v[1] = v[1] + (*(f32 *)(o->mover + 0xBC) * o->mtx[0][1] +
-                       *(f32 *)(o->mover + 0xC0) * o->mtx[1][1] +
-                       *(f32 *)(o->mover + 0xC4) * o->mtx[2][1]) /
+        v[1] = v[1] + (o->mover->pivot.x * o->mtx[0][1] +
+                       o->mover->pivot.y * o->mtx[1][1] +
+                       o->mover->pivot.z * o->mtx[2][1]) /
                           8.0f;
-        v[2] = v[2] + (*(f32 *)(o->mover + 0xBC) * o->mtx[0][2] +
-                       *(f32 *)(o->mover + 0xC0) * o->mtx[1][2] +
-                       *(f32 *)(o->mover + 0xC4) * o->mtx[2][2]) /
+        v[2] = v[2] + (o->mover->pivot.x * o->mtx[0][2] +
+                       o->mover->pivot.y * o->mtx[1][2] +
+                       o->mover->pivot.z * o->mtx[2][2]) /
                           8.0f;
     }
     w[0] = o->mtx[3][0] / 8.0f + v[0];
@@ -3537,15 +3520,12 @@ void levobj_60_env_map_shadow(LevelObj *o) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} L4aV;
-extern L4aV l4a_pos[] __asm__("D_800C6310");
-extern L4aV l4a_vel[] __asm__("D_800C6328");
-extern L4aV l4a_dlt[] __asm__("D_800C6340");
+extern Vec3f l4a_pos[] __asm__("D_800C6310");
+extern Vec3f l4a_vel[] __asm__("D_800C6328");
+extern Vec3f l4a_dlt[] __asm__("D_800C6340");
 void levobj_4A_platform_path(LevelObj *o, u8 moving, s32 unused, Player *pl, LevelState *lvl) {
     u16 id = *(u16 *)(o->script + 4);
-    L4aV pos, vel, d, p;
+    Vec3f pos, vel, d, p;
     s16 t;
 
     if (!moving) {
@@ -3758,23 +3738,20 @@ void levobj_4E_weapon3_breakable_pulse(LvObj4E *o, u8 touching, s32 a2, s32 a3, 
     ((void (*)(MtxF4E *, void *))guMtxF2L)(&m, o->mtx);
 }
 
-typedef struct {
-    f32 x, y, z;
-} MpV;
 #define MPP (*(u8 **)(o + 0x10))
 #define MPD (*(u8 **)(o + 0x1C))
 #define MPPT(i, off) (*(f32 *)(*(u8 **)(MPP + 0x98) + (i) * 0x38 + (off)))
 #define MPSG(i, off) (*(f32 *)(*(u8 **)(MPP + 0x9C) + (i) * 0x2C + (off)))
 #define NRM(v) ((void (*)(f32 *))vec3_normalize)(v)
-extern MpV D_800E9CB8_mp __asm__("D_800E9CB8");
+extern Vec3f D_800E9CB8_mp __asm__("D_800E9CB8");
 extern f32 mp_c4 __asm__("D_800E9CC4");
 extern f32 mp_c8 __asm__("D_800E9CC4+4");
 extern f32 mp_cc __asm__("D_800E9CC4+8");
-extern MpV D_800E9CC4_mp __asm__("D_800E9CC4");
+extern Vec3f D_800E9CC4_mp __asm__("D_800E9CC4");
 void levobj_4F_camera_path(u8 *o, u8 touching, s32 a2, Player *p) {
-    MpV up;
-    MpV cr;
-    MpV dir;
+    Vec3f up;
+    Vec3f cr;
+    Vec3f dir;
     u8 fired;
     u16 n;
     u16 i;
@@ -4280,15 +4257,12 @@ const u32 rodata_800C2C58[] __asm__("D_800C2C58") = { 0x08000000 };
 
 const u32 rodata_800C2C5C[] __asm__("D_800C2C5C") = { 0x08256408, 0x20000000, 0x00000000 };
 
-typedef struct {
-    f32 x, y, z;
-} L5aV;
 void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
-    L5aV d;
-    L5aV p;
-    L5aV v;
-    L5aV r;
-    L5aV dir;
+    Vec3f d;
+    Vec3f p;
+    Vec3f v;
+    Vec3f r;
+    Vec3f dir;
     f32 pad[16];
     f32 r2;
     f32 t2;
@@ -4330,9 +4304,9 @@ void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
         if (t2 == 0.0f) {
             dir = d;
             dir.y = 0.0f;
-            ((f32 (*)(L5aV *))vec3_normalize)(&dir);
+            ((f32 (*)(Vec3f *))vec3_normalize)(&dir);
             if (__builtin_fabs(dir.x) > 0.01f || __builtin_fabs(dir.z) > 0.01f) {
-                ((void (*)(void *, L5aV *))mtxf_look_dir)(o->mtx, &dir);
+                ((void (*)(void *, Vec3f *))mtxf_look_dir)(o->mtx, &dir);
                 o->flags |= 0x4000;
             }
             if (touching) {
@@ -4356,7 +4330,7 @@ void levobj_5A_npc_walker(LevelObj *o, u8 touching, s32 a2, Player *pl) {
                     r.x *= 7.0f;
                     r.y *= 7.0f;
                     r.z *= 7.0f;
-                    ((void (*)(u32, s32, L5aV *, f32, L5aV *, s32))obj_spawn)(0x05050819, 10, &p, 1.0f, &r, 0);
+                    ((void (*)(u32, s32, Vec3f *, f32, Vec3f *, s32))obj_spawn)(0x05050819, 10, &p, 1.0f, &r, 0);
                 }
                 ((void (*)(void *, s32, s32, s32, s32, s32))sfx_play)(&gSfxPlayer, 0x16E, 0x7F, 0x64, 0, 3);
             }
@@ -4525,7 +4499,6 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
 }
 
 typedef struct { f32 m[4][4]; } LrrMtx;
-typedef struct { f32 x, y, z; } LrrV3;
 typedef struct {
     s16 p0;
     u16 snd;
@@ -4646,7 +4619,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 pl->animLoop = 0;
                 *(s16 *)&pl->animFrame = 1;
                 pl->animSpeed = 1.0f;
-                *(LrrV3 *)p = *(LrrV3 *)(o + 0xA0);
+                *(Vec3f *)p = *(Vec3f *)(o + 0xA0);
                 gUdderAngle = 0.0f;
                 ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0745008D, 0x14, p, 6.0f, NULL, 0);
                 { LrrD *q = LRR_D(o); register f32 k70 asm("$f0"); register f32 kz asm("$f2"); asm volatile(""::"r"(q)); k70 = 70.0f; kz = -0.0f; asm(""::"f"(k70),"f"(kz),"r"(q)); q->st = 2; asm("");
@@ -4655,8 +4628,8 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 VEL3[2] = 0.0f;
                 gUdderRadius = k70;
                 gUdderRiseY = kz; }
-                *(LrrV3 *)&gUdderCenter = *(LrrV3 *)(o + 0xA0);
-                *(LrrV3 *)&gUdderPrevX = *(LrrV3 *)&gUdderCenter;
+                *(Vec3f *)&gUdderCenter = *(Vec3f *)(o + 0xA0);
+                *(Vec3f *)&gUdderPrevX = *(Vec3f *)&gUdderCenter;
                 if (LRR_D(o)->snd == 0) {
                     LRR_D(o)->cnt = 0x4F;
                     return;
@@ -4676,14 +4649,14 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 } }
                 pl->controlLocked = 1;
                 if (LRR_D(o)->snd != 0) {
-                    *(LrrV3 *)p = *(LrrV3 *)&pl->mtx[3][0];
+                    *(Vec3f *)p = *(Vec3f *)&pl->mtx[3][0];
                     *(f32 *)((u8 *)pl + 0x30) -= (p[0].f - ((f32 *)&gUdderCenter)[0] / 8.0f) * 0.5f;
                     pl->mtx[3][2] -= (p[2].f - gUdderCenterZ / 8.0f) * 0.5f;
                 }
             }
             {
                 f32 s, c;
-                *(LrrV3 *)p = *(LrrV3 *)(o + 0xA0);
+                *(Vec3f *)p = *(Vec3f *)(o + 0xA0);
                 gUdderAngle += (LRR_D(o)->cnt * 0.015f + 0.8f) * 0.3490656f;
                 gUdderRadius -= 0.5f;
                 if (gUdderRadius < 0.0f) {
@@ -4697,7 +4670,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 { register f32 t asm("$f4"); register f32 a asm("$f6"); register f32 b asm("$f2"); register f32 y asm("$f0"); register f32 k asm("$f8"); register f32 c_ asm("$f0") = c;
                 t = gUdderRiseY; asm(""); a = p[0].f; asm(""); k = 8.0f; asm(""::"f"(k)); b = p[2].f; asm(""); a += s; asm(""::"f"(a)); t *= k; asm(""::"f"(t)); b += c_; asm(""::"f"(b)); y = p[1].f; y += t; asm(""::"f"(y));
                 p[0].f = a; p[2].f = b; p[1].f = y; }
-                *(LrrV3 *)(o + 0xA0) = *(LrrV3 *)p;
+                *(Vec3f *)(o + 0xA0) = *(Vec3f *)p;
             }
             if (({ register f32 z asm("$f0") = gUdderRadius; z; }) > 0.0f) {
                 f32 *vel = &gUdderVelX;
@@ -4735,7 +4708,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 dir[2] = 0.0f;
                 dir[1] = -1.0f;
             }
-            *(LrrV3 *)&gUdderPrevX = *(LrrV3 *)(o + 0xA0);
+            *(Vec3f *)&gUdderPrevX = *(Vec3f *)(o + 0xA0);
             p[0].f += (rand_byte() & 3) - 1.5f;
             { register f32 a asm("$f4"); register f32 c asm("$f2"); register f32 z asm("$f10"); register f32 y asm("$f8"); register f32 e asm("$f0"); register f32 h asm("$f6"); register f32 o1 asm("$f0");
             e = (rand_byte() & 3) - 1.5f; a = dir[0]; asm(""); a += a; asm(""::"f"(a)); c = dir[2]; asm(""); c += c; asm(""::"f"(c)); z = p[2].f; asm(""); y = p[1].f; asm(""); z += e; asm(""::"f"(z));
@@ -4936,13 +4909,10 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, LevelSta
 }
 
 typedef struct {
-    f32 x, y, z;
-} L5fV;
-typedef struct {
     f32 m[16];
 } L5fM;
 void levobj_5F_swinging(LevelObj *o, u8 flag, s32 unused, Player *p) {
-    L5fV t;
+    Vec3f t;
     f32 k0, k1;
     u8 *d = o->script;
 
@@ -4977,15 +4947,15 @@ void levobj_5F_swinging(LevelObj *o, u8 flag, s32 unused, Player *p) {
                 k0 = gMountOffsetForward;
                 p->animFrame = f;
             }
-            t = *(L5fV *)&p->mtx[3][0];
+            t = *(Vec3f *)&p->mtx[3][0];
             k1 = gMountOffsetSide;
             t.x += p->mtx[0][0] * k0 + p->mtx[2][0] * k1;
             t.z += p->mtx[0][2] * k0 + p->mtx[2][2] * k1;
             p->mtx[3][0] -= (t.x - o->mtx[3][0] / 8.0f) * 0.5f;
             p->mtx[3][2] -= (t.z - o->mtx[3][2] / 8.0f) * 0.5f;
-            t = *(L5fV *)&o->mtx[3][0];
+            t = *(Vec3f *)&o->mtx[3][0];
             *(L5fM *)&o->mtx[0][0] = *(L5fM *)&p->mtx[0][0];
-            *(L5fV *)&o->mtx[3][0] = t;
+            *(Vec3f *)&o->mtx[3][0] = t;
             o->mtx[3][1] = (p->mtx[3][1] + gMountOffsetY) * 8.0f;
             break;
     }

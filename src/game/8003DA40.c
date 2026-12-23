@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "level_assets.h"
 #include "levobj.h"
 #include "level.h"
@@ -153,9 +154,6 @@ void trigger_check_zone(void *a0, void *a1) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} TevV;
-typedef struct {
     f32 m[4][4];
 } TevM;
 typedef struct {
@@ -175,18 +173,18 @@ void vec3_normalize(f32 *);
 void trigger_eval_volume(gp, mtx, out, vtx, a4i, a5i, a6, a7)
 GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
 {
-    TevV pts[4];
-    TevV side;
-    TevV up;
-    TevV fwd;
-    TevV in;
-    TevV t;
+    Vec3f pts[4];
+    Vec3f side;
+    Vec3f up;
+    Vec3f fwd;
+    Vec3f in;
+    Vec3f t;
     TevM mf;
-    TevV dir;
-    TevV e;
-    TevV cr;
+    Vec3f dir;
+    Vec3f e;
+    Vec3f cr;
     TevS *s;
-    TevV *p;
+    Vec3f *p;
     s32 i, j;
     s32 un;
     u8 found;
@@ -346,7 +344,7 @@ GfxW **gp; void *mtx; void *out; u32 vtx; u16 a4i; u16 a5i; u8 a6; u8 a7;
         PF(0x5C0) += (e.x - PF(0x5B4)) * 0.1f;
         PF(0x5C4) += (e.y - PF(0x5B8)) * 0.1f - 0.5f;
         PF(0x5C8) += (e.z - PF(0x5BC)) * 0.1f;
-        *(TevV *)(PL + 0x5B4) = e;
+        *(Vec3f *)(PL + 0x5B4) = e;
         mf.m[1][0] = -dir.x * 0.25f;
         mf.m[1][1] = -dir.y * 0.25f;
         mf.m[1][2] = -dir.z * 0.25f;
@@ -1112,9 +1110,6 @@ void menu_sfx_toggled(void) {
 
 
 
-typedef struct {
-    f32 x, y, z;
-} DgcV;
 extern f32 gCheckpointX, gCheckpointY, gCheckpointZ;
 extern u8 gCheckpointSet;
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "camera.h"
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
@@ -200,7 +201,7 @@ void bossfight_update_reward(void) {
         PSU_MUL8(q.y);
         PSU_MUL8(q.z);
         levobj_update_bounds(gCurLevel, s0, &q.x);
-        s0->mover[0xCC] |= 1;
+        s0->mover->flags |= 1;
         *(Vec3f *)&s0->mtx[3][0] = q;
         if (gPlayer->bossFight->timer == 0xC7) {
             s0->flags &= 0xFFFE;

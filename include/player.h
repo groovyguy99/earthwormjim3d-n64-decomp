@@ -99,12 +99,14 @@ typedef struct {
     /* 0x494 */ s32 aimSavedState;
     /* 0x498 */ u8 aimCanFire;
     /* 0x499 */ u8 aimMovingBack;
-    u8 pad49A[0x1A];
-    /* 0x4B4 */ Vec3f aimSavedDir;
+    /* 0x49C */ Vec3f aimStartDir;  /* camera position, then direction, when aiming began */
+    /* 0x4A8 */ Vec3f aimBaseDir;  /* move direction when aiming began */
+    /* 0x4B4 */ Vec3f aimDir;  /* current first-person aim */
     /* 0x4C0 */ Vec3f aimSavedCameraDir;
-    u8 pad4CC[0x8];
+    /* 0x4CC */ f32 aimPitchVel;
+    /* 0x4D0 */ f32 aimYawVel;
     /* 0x4D4 */ f32 aimPitch;
-    u8 pad4D8[0x4];
+    /* 0x4D8 */ f32 aimYaw;
     /* 0x4DC */ u8 burstState;
     /* 0x4E0 */ f32 bossDrawMtx[4][4];
     u8 pad520[0x40];
@@ -119,7 +121,8 @@ typedef struct {
     /* 0x5CC */ u8 isBossFight;
     /* 0x5CD */ u8 characterSwapped;
     /* 0x5CE */ u8 altUnlocked;
-} Player;
+    u8 pad5CF[0x1];
+} Player;  /* size 0x5D0 */
 
 extern Player *gPlayer;
 

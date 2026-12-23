@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "levobj.h"
 #include "mover.h"
 #include "level.h"
@@ -32,9 +33,8 @@ extern M2C_UNK gSfxPlayer;
 extern s32 gLevelObjMovedCount;
 extern M2C_UNK gCameraMatrix;
 
-typedef struct { f32 x, y, z; } LuV;
 typedef struct { f32 m[4][4]; } LuM;
-typedef struct { LuV pos; f32 pC; f32 wait; f32 ang; u8 p18[0xC]; s32 trig; s32 mode; u8 p2C[8]; u16 sfx; u16 p36; } LuP;
+typedef struct { Vec3f pos; f32 pC; f32 wait; f32 ang; u8 p18[0xC]; s32 trig; s32 mode; u8 p2C[8]; u16 sfx; u16 p36; } LuP;
 typedef struct {
     LuM m0;
     LuM m1;
@@ -42,9 +42,9 @@ typedef struct {
     LuP *pts;
     MoverLink *segs;
     struct LuE *en;
-    LuV off;
-    LuV dir;
-    LuV piv;
+    Vec3f off;
+    Vec3f dir;
+    Vec3f piv;
     u16 link;
     s16 cur;
     u8 fl, cd, pCE, pt, pD0, spl, rev, axis;
@@ -137,15 +137,15 @@ typedef struct LuE { LuB *b; u8 p4[0x88]; u8 on; u8 p8D[3]; LuO *o; } LuE;
         ang += (k->pts[k->segs[k->cur].to].ang - ang) * t;                                                              \
     }
 void levobj_update_all(LevelState *lv, Player *pl) {
-    LuV pos;
-    LuV pos2;
-    LuV tmp;
+    Vec3f pos;
+    Vec3f pos2;
+    Vec3f tmp;
     LuM rot;
-    LuV old;
-    LuV d;
-    LuV side;
-    LuV up;
-    LuV up2;
+    Vec3f old;
+    Vec3f d;
+    Vec3f side;
+    Vec3f up;
+    Vec3f up2;
     LuK *k;
     MoverLink *s;
     f32 ang;
@@ -412,7 +412,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                 if (k->axis == 1 && *(u16 *)(((u8 *)pl) + 0x43C) != 0 && &*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData == OB) {
                     ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(len, 1, &rot);
                     if (pl->state == 0x18) {
-                        (*(f32 *)((u8 *)pl + 0x4D8)) += len;
+                        pl->aimYaw += len;
                     }
                     ((void (*)(void *, void *, void *))mtx_mul_vec3)((f32 *)(&pl->moveDir.x), (void *)&rot, (f32 *)(&pl->moveDir.x));
                 }
@@ -537,9 +537,9 @@ void levobj_update_all(LevelState *lv, Player *pl) {
     if (*(u16 *)(((u8 *)pl) + 0x43C) != 0) {
         LevelObj *o = (LevelObj *)(&*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData);
 
-        pl->push.x = o->mtx[3][0] - ((LuK *)o->mover)->m0.m[3][0];
-        pl->push.y = o->mtx[3][1] - ((LuK *)o->mover)->m0.m[3][1];
-        pl->push.z = o->mtx[3][2] - ((LuK *)o->mover)->m0.m[3][2];
+        pl->push.x = o->mtx[3][0] - o->mover->prevMtx[3][0];
+        pl->push.y = o->mtx[3][1] - o->mover->prevMtx[3][1];
+        pl->push.z = o->mtx[3][2] - o->mover->prevMtx[3][2];
         LU_DIV8(*(f32 *)((u8 *)pl + 0x424));
         LU_DIV8(*(f32 *)((u8 *)pl + 0x428));
         LU_DIV8(*(f32 *)((u8 *)pl + 0x42C));

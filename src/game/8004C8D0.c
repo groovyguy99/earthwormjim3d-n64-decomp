@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
@@ -398,11 +399,8 @@ u8 *player_get_ground_obj(Player *p) {
 typedef struct {
     f32 m[16];
 } PciM;
-typedef struct {
-    f32 x, y, z;
-} PciV;
 s32 player_reset(Player *p, u8 full) {
-    PciV v;
+    Vec3f v;
     s32 k;
     LevelState *g;
     Player *pl;
@@ -496,7 +494,6 @@ void player_init_weapons(Player *p) {
     }
 }
 
-typedef struct { f32 x, y, z; } PhiV;
 typedef struct {
     s32 ammo;
     u8 p4[2];
@@ -667,7 +664,7 @@ s32 player_update_fire(u8 *p, s32 *fired, u8 held) {
         *(f32 *)(p + 0x2C4) = 0.0f;
         *(f32 *)(p + 0x2C0) = 0.0f;
         if (*(s32 *)(p + 0x2F0) == 0) {
-            *(PhiV *)(p + 0x2FC) = *(PhiV *)(p + 0x2A8);
+            *(Vec3f *)(p + 0x2FC) = *(Vec3f *)(p + 0x2A8);
         }
         *(s32 *)(p + 0x2F0) = 6;
         if (*(u16 *)(p + 0xC8) != 0xF) {
@@ -922,7 +919,7 @@ s32 player_end_pushed(Player *arg0) {
 void player_end_aim(Player *p) {
     if (p->state == 0x18) {
         gCameraBlend = 0;
-        *(Vec3i *)&p->moveDir = *(Vec3i *)&p->aimSavedDir;
+        *(Vec3i *)&p->moveDir = *(Vec3i *)&p->aimDir;
         *(s32 *)&p->moveDir.y = 0;
         vec3_normalize(&p->moveDir.x);
         p->state = p->aimSavedState;
@@ -955,7 +952,6 @@ inline void player_update_aim_mode(void *arg0) {
     }
 }
 
-typedef struct { f32 x, y, z; } PauV;
 void player_aim_update(Player *p)
 {
   register Player *pl asm("t0");
@@ -996,18 +992,18 @@ void player_aim_update(Player *p)
   p->aimSavedState = p->state;
   p->aimMovingBack = p->state == 0x11;
   *((s32 *) ((u8 *)p + 0x2F0)) = 0x18;
-  *((f32 *) ((u8 *)p + 0x4A4)) = new_var;
-  *(PauV *)&p->aimSavedDir = *(PauV *)&p->moveDir;
-  *((PauV *) ((u8 *)p + 0x4A8)) = *(PauV *)&p->moveDir;
-  *((f32 *) ((u8 *)p + 0x4AC)) = 0.0f;
-  vec3_normalize((u8 *)p + 0x4A8);
-  *((f32 *) ((u8 *)p + 0x4CC)) = 0.0f;
-  *((f32 *) ((u8 *)p + 0x4D0)) = 0.0f;
+  p->aimStartDir.z = new_var;
+  p->aimDir = p->moveDir;
+  p->aimBaseDir = p->moveDir;
+  p->aimBaseDir.y = 0.0f;
+  vec3_normalize(&p->aimBaseDir.x);
+  p->aimPitchVel = 0.0f;
+  p->aimYawVel = 0.0f;
   p->aimPitch = 0.0f;
-  *((f32 *) ((u8 *)p + 0x4D8)) = 0.0f;
+  p->aimYaw = 0.0f;
   p->aimPhase = 0;
   p->aimTimer = 10;
-  *(PauV *)&p->aimSavedCameraDir = *((PauV *) (&D_800E9CC4));
+  p->aimSavedCameraDir = *((Vec3f *) (&D_800E9CC4));
   c = *((u16 *) (((u8 *)p + (p->curWeapon * 0x18)) + 0x10A));
   if ((((((c == 0xC) || (c == 0xF)) || (c == 0xB)) || (c == 0)) || (c == 0xA)) || (c == 0xE))
   {
@@ -1079,9 +1075,6 @@ void player_start_b_move(Player *p) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} PejV;
 void player_end_b_move(Player *p) {
     s32 st;
     s32 *h;
@@ -1113,7 +1106,7 @@ void player_end_b_move(Player *p) {
         p->animLoop = 0;
         p->animSpeed = 1.0f;
         p->flags &= 0xC7;
-        *(PejV *)&p->savedDir = *(PejV *)&p->moveDir;
+        *(Vec3f *)&p->savedDir = p->moveDir;
         p->targetSpeed = 0.0f;
         p->state = 0x11;
         ((void (*)(s32, u8 *))player_set_anim)(0x19, p);
@@ -1130,7 +1123,7 @@ void player_end_b_move(Player *p) {
     }
     *h = 0;
     if (p->targetSpeed > 0.0f) {
-        *(PejV *)&p->moveDir = *(PejV *)&p->savedDir;
+        p->moveDir = *(Vec3f *)&p->savedDir;
     }
 }
 
@@ -1434,7 +1427,7 @@ s32 player_start_jump(Player *p) {
         u8 k = gPlayer->aimPhase;
         if ((k == 2) || (k == 4)) {
             gCameraBlend = 0;
-            *(PshV3 *)&p->moveDir = *(PshV3 *)&p->aimSavedDir;
+            *(PshV3 *)&p->moveDir = *(PshV3 *)&p->aimDir;
             *(s32 *)&p->moveDir.y = 0;
             vec3_normalize(&p->moveDir.x);
             p->state = p->aimSavedState;
@@ -1778,11 +1771,8 @@ typedef union {
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
-typedef struct {
-    f32 x, y, z;
-} PlgV;
 void player_ledge_grab(Player *p, Player *o) {
-    PlgV w;
+    Vec3f w;
     PlgF v[3];
     LevelState *lvl;
 
@@ -1814,7 +1804,7 @@ void player_ledge_grab(Player *p, Player *o) {
 }
 
 void player_ledge_hang(Player *p, Player *o) {
-    PlgV d;
+    Vec3f d;
     PlgF v[3];
     register f32 inv asm("$f6");
     register f32 t asm("$f4");
@@ -2120,13 +2110,12 @@ void player_switch_empty_weapon(Player *p) {
     }
 }
 
-typedef struct { f32 x, y, z; } PcuV;
-extern PcuV pcu_a __asm__("gFlyStartX");
-extern PcuV pcu_b __asm__("D_800C62E4");
-extern PcuV pcu_d __asm__("gFlyDeltaX");
+extern Vec3f pcu_a __asm__("gFlyStartX");
+extern Vec3f pcu_b __asm__("D_800C62E4");
+extern Vec3f pcu_d __asm__("gFlyDeltaX");
 void player_climb_update(Player *p, f32 y, f32 *n) {
     s32 st = p->state;
-    PcuV v;
+    Vec3f v;
     f32 h;
 
     if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
@@ -2146,8 +2135,8 @@ void player_climb_update(Player *p, f32 y, f32 *n) {
     pcu_d.z = pcu_b.z - pcu_a.z;
     v = pcu_b;
     v.y += 6.0f;
-    if ((u8)((s32 (*)(PcuV *, f32, s32, s32, s32, s32))collision_sphere_hits)(&v, 4.0f, 0, 0, 1, 0)) return;
-    h = ((f32 (*)(f32, f32, PcuV *, s32))collision_get_floor)(v.x, v.z, &v, 0) - 1.0f;
+    if ((u8)((s32 (*)(Vec3f *, f32, s32, s32, s32, s32))collision_sphere_hits)(&v, 4.0f, 0, 0, 1, 0)) return;
+    h = ((f32 (*)(f32, f32, Vec3f *, s32))collision_get_floor)(v.x, v.z, &v, 0) - 1.0f;
     if (h < y && y - 4.0f < h) {
         pcu_a.y = h - 4.0f;
         pcu_b.y = h + 0.25f;
@@ -2163,14 +2152,13 @@ void player_climb_update(Player *p, f32 y, f32 *n) {
 }
 
 #define PSU_DIV8(x) if ((x) != 0.0f) { u16 t_ = *(u16 *)&(x); *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F); }
-typedef struct { f32 x, y, z; } PsuV;
-extern PsuV pcu_a2 __asm__("gFlyStartX");
-extern PsuV pcu_b2 __asm__("D_800C62E4");
-extern PsuV pcu_d2 __asm__("gFlyDeltaX");
+extern Vec3f pcu_a2 __asm__("gFlyStartX");
+extern Vec3f pcu_b2 __asm__("D_800C62E4");
+extern Vec3f pcu_d2 __asm__("gFlyDeltaX");
 s32 player_swing_update(Player *p, LevelObj *o, f32 *n) {
     s32 st = p->state;
     f32 ty;
-    PsuV v;
+    Vec3f v;
 
     if (st == 0 || st == 15 || st == 13 || st == 8 || st == 7 || st == 25) return;
     if (gPlayer->flags & 0x38) return;
@@ -2189,7 +2177,7 @@ s32 player_swing_update(Player *p, LevelObj *o, f32 *n) {
     pcu_d2.z = pcu_b2.z - pcu_a2.z;
     v = pcu_b2;
     v.y += 4.0f;
-    if ((u8)((s32 (*)(PsuV *, f32, s32, s32, s32, s32))collision_sphere_hits)(&v, 4.0f, 0, 0, 1, 0)) return 0;
+    if ((u8)((s32 (*)(Vec3f *, f32, s32, s32, s32, s32))collision_sphere_hits)(&v, 4.0f, 0, 0, 1, 0)) return 0;
     if (!(u8)((s32 (*)(s32, u8 *))player_set_anim)(0x13, p)) return 0;
     p->moveDir.x = -n[0];
     p->moveDir.z = -n[2];
@@ -2257,11 +2245,8 @@ s32 player_fly_update(Player *o) {
     return 0;
 }
 
-typedef struct {
-    f32 x, y, z;
-} Vec3PL;
 s32 player_ledge_climb(Player *p, void *vpos) {
-    Vec3PL *pos = vpos;
+    Vec3f *pos = vpos;
     if (p->flags & 2) {
         return 0;
     }
@@ -2274,8 +2259,8 @@ s32 player_ledge_climb(Player *p, void *vpos) {
     p->vel.y = 0.0f;
     p->vel.z = 0.0f;
     p->flags = (p->flags | 2) & 0xF7;
-    *(Vec3PL *)&p->moveDir = *pos;
-    *(Vec3PL *)&p->hangDir = *pos;
+    p->moveDir = *pos;
+    *(Vec3f *)&p->hangDir = *pos;
     sfx_play(&gSfxPlayer, 0x63, 0x7F, 0x64, (f32 *)p, 1);
     return 1;
 }
@@ -2295,10 +2280,7 @@ inline s32 player_ledge_lerp(Player *arg0, s32 arg1) {
     return 1;
 }
 
-typedef struct {
-    f32 x, y, z;
-} V3H;
-s32 player_hang_move(Player *p, V3H *n) {
+s32 player_hang_move(Player *p, Vec3f *n) {
     f32 d;
     if (!(p->flags & 1)) {
         if (p->flags & 8) {
@@ -2318,13 +2300,13 @@ s32 player_hang_move(Player *p, V3H *n) {
         p->animSpeed = 1.0f;
         d = n->x * p->moveDir.x + n->z * p->moveDir.z;
         if (p->vel.z < d) {
-            *(V3H *)&p->moveDir = *n;
+            p->moveDir = *n;
         } else {
             p->moveDir.x = -n->x;
             p->moveDir.y = n->y;
             p->moveDir.z = -n->z;
         }
-        *(V3H *)&p->hangDir = *(V3H *)&p->moveDir;
+        *(Vec3f *)&p->hangDir = p->moveDir;
     }
     return 1;
 }
@@ -2370,7 +2352,7 @@ s32 player_stand(Player *arg0) {
 }
 
 #define PF(o) (*(f32 *)(p + (o)))
-s32 player_camera_update(PciV v, Player *p)
+s32 player_camera_update(Vec3f v, Player *p)
 {
   f32 d[3];
   f32 len;
@@ -2384,7 +2366,7 @@ s32 player_camera_update(PciV v, Player *p)
   if (gLevelExitTimer != 0)
   {
     vec3_normalize(&v);
-    *(PciV *)&p->moveDir = v;
+    p->moveDir = v;
     p->fallStartY = p->mtx[3][1];
     return 1;
   }
@@ -2461,7 +2443,7 @@ s32 player_camera_update(PciV v, Player *p)
     {
       p->hangDir.x = -p->hangDir.x;
       p->hangDir.z = -p->hangDir.z;
-      *(PciV *)&p->moveDir = *(PciV *)&p->hangDir;
+      p->moveDir = *(Vec3f *)&p->hangDir;
       return 1;
     }
     if (len < 0.2f)
@@ -2482,7 +2464,7 @@ s32 player_camera_update(PciV v, Player *p)
     {
       p->hangDir.x = -p->hangDir.x;
       p->hangDir.z = -p->hangDir.z;
-      *(PciV *)&p->moveDir = *(PciV *)&p->hangDir;
+      p->moveDir = *(Vec3f *)&p->hangDir;
     }
     return 1;
   }
@@ -2896,7 +2878,6 @@ void player_update_death(Player *p) {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-typedef struct { f32 x, y, z; } PtV;
 s32 player_tick(Player *p) {
     f32 n[3];
     f32 sp[3];
@@ -2931,7 +2912,7 @@ s32 player_tick(Player *p) {
         vel[0] = -p->mtx[0][0] * 0.3f;
         vel[1] = -0.1f;
         vel[2] = -p->mtx[0][2] * 0.3f;
-        *(PtV *)sp = *(PtV *)&p->mtx[3][0];
+        *(Vec3f *)sp = *(Vec3f *)&p->mtx[3][0];
         sp[1] += 3.0f;
         *(s16 *)((u8 *)obj_spawn(0x094D04B0, 0x14, sp, rand_signed_float() * 0.5f + 1.0f, vel, 0) + 0x5C) = 1;
         sfx_play(&gSfxPlayer, 0x5E, 0x7F, (u32)(rand_signed_float() * 30.0f + 160.0f), (f32 *)p, 1);
@@ -3022,7 +3003,7 @@ s32 player_tick(Player *p) {
     } else if ((*(u16 *)((u8 *)p + 0xF8)) < 0x64) {
         (*(u16 *)((u8 *)p + 0xF8))++;
     }
-    ((void (*)(PtV, PtV, u8 *, u8 *, s32))vec3_rotate_toward)(*(PtV *)n, *(PtV *)&p->moveDir, (u8 *)p + 0x2B4, p, 0);
+    ((void (*)(Vec3f, Vec3f, u8 *, u8 *, s32))vec3_rotate_toward)(*(Vec3f *)n, p->moveDir, (u8 *)p + 0x2B4, p, 0);
     if (p->state == 0xD) {
         player_fly_update(p);
     }
@@ -3138,9 +3119,6 @@ s32 player_tick(Player *p) {
 }
 #undef st
 
-typedef struct {
-    f32 x, y, z;
-} PruV;
 #define PU8(o) (*(u8 *)(p + (o)))
 #define PS8(o) (*(s8 *)(p + (o)))
 #define PU16(o) (*(u16 *)(p + (o)))
@@ -3289,7 +3267,7 @@ s32 player_ride_update(arg0) f32 *arg0; {
                 PS32(0x2F0) = (PU8(0x2F4) & 1) ? 9 : 10;
                 player_set_anim(0xB, p);
                 if (PF(0x2FC) * PF(0x2A8) + PF(0x304) * PF(0x2B0) > 0.0f || (PU8(0x2F4) & 2)) {
-                    *(PruV *)(p + 0x2A8) = *(PruV *)(p + 0x2FC);
+                    *(Vec3f *)(p + 0x2A8) = *(Vec3f *)(p + 0x2FC);
                 } else {
                     PF(0x2A8) = -PF(0x2FC);
                     PF(0x2AC) = PF(0x300);
@@ -3366,9 +3344,6 @@ typedef union {
     u16 h[2];
 } PdF;
 typedef struct {
-    f32 x, y, z;
-} PdV;
-typedef struct {
     s16 p0;
     s16 x;
     s16 y;
@@ -3416,7 +3391,7 @@ typedef union {
 s32 player_draw(void **gp, u8 *o, s32 wait) {
     PdU m;
     PdM save;
-    PdV up;
+    Vec3f up;
     f32 s;
     s32 tx, ty, tz;
     s32 k;
@@ -3432,7 +3407,7 @@ s32 player_draw(void **gp, u8 *o, s32 wait) {
         up.x = 0.0f;
         up.y = 1.0f;
         up.z = 0.0f;
-        ((void (*)(PdV, PdV, void *, u8 *, s32))vec3_rotate_toward)(up, *(PdV *)&gPlayer->respawnDir, &gPlayer->up.x, o, 0);
+        ((void (*)(Vec3f, Vec3f, void *, u8 *, s32))vec3_rotate_toward)(up, *(Vec3f *)&gPlayer->respawnDir, &gPlayer->up.x, o, 0);
     }
     if (*(u16 *)(o + 0xC8) == 0x1B) {
         s = 1.0f;
@@ -3468,9 +3443,6 @@ s32 player_draw(void **gp, u8 *o, s32 wait) {
 typedef struct {
     f32 m[16];
 } PbmM;
-typedef struct {
-    f32 x, y, z;
-} PbmV;
 typedef struct { u16 p0; s16 x, y, z; f32 k; s32 pad[3]; } PbmC;
 extern PbmC pc[] __asm__("gPlayerStateAnims");
 typedef struct { u16 p0; s16 o[3]; f32 k; s32 pad[3]; } PbmD;
@@ -3800,15 +3772,12 @@ void player_update_footstep_sfx(f32 *pf) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} V3S;
 void player_spawn_puff(Player *p) {
-    V3S pos;
-    V3S vel;
+    Vec3f pos;
+    Vec3f vel;
     s32 i;
     for (i = 0; i < 3; i++) {
-        pos = *(V3S *)&p->mtx[3][0];
+        pos = *(Vec3f *)&p->mtx[3][0];
         vel.x = -p->mtx[0][0] * 0.1f + rand_signed_float() * 0.07f;
         vel.y = 0.1f;
         vel.z = -p->mtx[2][0] * 0.1f + rand_signed_float() * 0.07f;

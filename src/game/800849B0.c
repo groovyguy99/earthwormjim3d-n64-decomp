@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vec3f.h"
+#include "camera.h"
 #include "level_assets.h"
 #include "level.h"
 #include "player.h"
@@ -1396,13 +1398,10 @@ int mtxf_rotate_x(void *arg0, M2C_UNK arg2, f64 arg3, f64 arg4) {
     *((f32 *)(((s8 *)arg0) + 0)) = 1.0f;
 }
 
-typedef struct {
-    f32 x, y, z;
-} Vec3LD;
-void mtxf_look_dir(f32 m[4][4], Vec3LD *dir) {
-    Vec3LD side;
-    Vec3LD up;
-    Vec3LD fwd;
+void mtxf_look_dir(f32 m[4][4], Vec3f *dir) {
+    Vec3f side;
+    Vec3f up;
+    Vec3f fwd;
     fwd = *dir;
     vec3_normalize((f32 *)&fwd);
     m[2][0] = -fwd.x;

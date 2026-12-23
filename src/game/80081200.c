@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
@@ -543,12 +544,9 @@ inline f32 mtxf_distance(f32 a[4][4], f32 b[4][4]) {
     return __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
 }
 
-typedef struct {
-    f32 x, y, z;
-} VfaV;
 f32 cos_table(f32);
 f32 sin_table(f32);
-void mtxf_rotate_about_axis(f32 m[4][4], f32 angle, VfaV a) {
+void mtxf_rotate_about_axis(f32 m[4][4], f32 angle, Vec3f a) {
     f32 c = cos_table(angle);
     f32 s = sin_table(angle);
 
@@ -946,17 +944,16 @@ typedef struct { f32 f; } IuF;
 #define PL ((u8 *)gPlayer)
 #define PLW(o) (*(s32 *)(PL + (o)))
 #define FABS(x) __builtin_fabs(x)
-typedef struct { f32 x, y, z; } IuV;
 typedef struct { u8 p0[8]; u16 n; u8 pA[2]; LevelObj *o; } IuL;
 typedef struct { s32 n; u8 p4[0x14]; } IuWe;
 typedef struct { u8 p0[0x104]; IuWe w[15]; } IuW;
 #define PF(o) (((IuF *)(PL + (o)))->f)
-#define PV3(o) (*(IuV *)(PL + (o)))
+#define PV3(o) (*(Vec3f *)(PL + (o)))
 #define LV ((IuL *)gCurLevel)
 #define HELI(p, f) ((u8 (*)(u8 *, f32))player_start_jump)(p, f)
-#define PCAM(v, p) ((s32 (*)(IuV, u8 *))player_camera_update)(v, p)
+#define PCAM(v, p) ((s32 (*)(Vec3f, u8 *))player_camera_update)(v, p)
 void input_update(u8 *a) {
-    IuV v;
+    Vec3f v;
     f32 m;
     f32 ax, ay;
     u8 s1;
@@ -1071,7 +1068,7 @@ void input_update(u8 *a) {
             gStickMagnitude = m;
             PCAM(v, PL);
         } else {
-            ((s32 (*)(IuV, u8 *))player_camera_update)((*(IuV *)&gPlayer->carryVel), PL);
+            ((s32 (*)(Vec3f, u8 *))player_camera_update)((*(Vec3f *)&gPlayer->carryVel), PL);
             gStickMagnitude = 0.0f;
         }
     } else {
@@ -1082,7 +1079,7 @@ void input_update(u8 *a) {
         } else {
             gStickMagnitude = 0.0f;
         }
-        PCAM(*(IuV *)&gExitDirX, PL);
+        PCAM(*(Vec3f *)&gExitDirX, PL);
     }
     s1 = 0;
     if ((gPlayer->state == 2) & (gPlayer->state == 1)) {
@@ -1104,7 +1101,7 @@ void input_update(u8 *a) {
         if ((*(u32 *)(a + 0x14) & 0x4000) && (gPlayer->state != 0x10 & gPlayer->state != 0x18)) {
             if (gPlayer->groundObj != 0 || gPlayer->onGround != 0 || gPlayer->anim == 1) {
                 if (gStickMagnitude > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
-                    (*(IuV *)&gPlayer->savedDir) = (*(IuV *)&gPlayer->moveDir);
+                    (*(Vec3f *)&gPlayer->savedDir) = (gPlayer->moveDir);
                     k = gPlayer->slopeState;
                     if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && __builtin_fabs(gPlayer->mtx[2][0]) < 0.5)) {
                         player_start_b_move(PL, k);

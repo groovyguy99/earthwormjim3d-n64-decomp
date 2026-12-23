@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "level.h"
 #include "player.h"
 
@@ -325,9 +326,6 @@ const char str_robbie_graham[] = "Robbie Graham";
 const char str_kirk_ewing[] = "Kirk Ewing";
 
 extern f32 ccu_cam[16] __asm__("gCameraRightX");
-typedef struct {
-    f32 x, y, z;
-} CcuV;
 #define CCP(o, t) (*(t *)((u8 *)gPlayer + (o)))
 void cutscene_camera_update(u8 *obj) {
     s32 t = 0;
@@ -375,7 +373,7 @@ void cutscene_camera_update(u8 *obj) {
     CCP(0x2D0, u8) = 1;
     CCP(0x2F0, s32) = 0;
     CCP(0x290, s32) = 2;
-    CCP(0x358, CcuV) = CCP(0x30, CcuV);
+    CCP(0x358, Vec3f) = CCP(0x30, Vec3f);
     if (fr < 0xC8) {
         if ((u32)(fr - 0x40) < 0x30) {
             CCP(0xC8, s16) = 0x29;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "enemy.h"
 #include "mover.h"
 #include "level.h"
@@ -445,20 +446,17 @@ void ai_spawn_drop(void *arg0) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} V3P;
 void ai_spawn_projectile(Character *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy, f32 oz, f32 vf, f32 vy, f32 vs) {
-    V3P vel;
-    V3P pos;
+    Vec3f vel;
+    Vec3f pos;
     vel.y = vy;
     vel.x = -o->mtx[2][0] * vs + o->mtx[0][0] * vf;
     vel.z = -o->mtx[2][2] * vs + o->mtx[0][2] * vf;
-    pos = *(V3P *)&o->mtx[3][0];
+    pos = *(Vec3f *)&o->mtx[3][0];
     pos.y += oy;
     pos.x += -o->mtx[2][0] * oz + o->mtx[0][0] * ox;
     pos.z += -o->mtx[2][2] * oz + o->mtx[0][2] * ox;
-    ((void (*)(s32, u16, V3P *, s32, V3P *, s32))obj_spawn)(type, sub, &pos, a3, &vel, 0);
+    ((void (*)(s32, u16, Vec3f *, s32, Vec3f *, s32))obj_spawn)(type, sub, &pos, a3, &vel, 0);
 }
 
 void ai_damage_player(Enemy *arg0) {
@@ -511,7 +509,7 @@ s32 ai_move_step(Character *o, u8 snap) {
     AMS_DIV8(o->mtx[3][0]);
     AMS_DIV8(o->mtx[3][1]);
     AMS_DIV8(o->mtx[3][2]);
-    if (*(u8 *)(o->enemy->levelObj->mover + 0xCC) & 2) {
+    if (o->enemy->levelObj->mover->flags & 2) {
         o->mtx[2][0] = -o->mtx[2][0];
         o->mtx[2][1] = -o->mtx[2][1];
         o->mtx[2][2] = -o->mtx[2][2];
@@ -579,16 +577,13 @@ void ai_play_anim_sfx(Character *o) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} AchpV;
-typedef struct {
     u8 b[10];
 } AchpF;
 typedef struct {
     u8 pad[0x120];
     AchpF *frames;
 } AchpA;
-s32 achp_fire(s32, s32, f32 *, f32 *, s32, AchpV, s32) __asm__("projectile_fire");
+s32 achp_fire(s32, s32, f32 *, f32 *, s32, Vec3f, s32) __asm__("projectile_fire");
 s32 ai_check_hit_player(Character *o, u16 kind) {
     u8 *f;
     CharAnim *a;
@@ -596,7 +591,7 @@ s32 ai_check_hit_player(Character *o, u16 kind) {
     u16 fr;
     f32 v[3];
     f32 d[3];
-    AchpV z;
+    Vec3f z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
         a = (CharAnim *)(&*(AchpA *)&new_var->anims[o->anim]);
@@ -619,16 +614,13 @@ s32 ai_check_hit_player(Character *o, u16 kind) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} AchrV;
-typedef struct {
     u8 b[10];
 } AchrF;
 typedef struct {
     u8 pad[0x120];
     AchrF *frames;
 } AchrA;
-s32 achr_fire(s32, s32, f32 *, f32 *, s32, AchrV, s32) __asm__("projectile_fire");
+s32 achr_fire(s32, s32, f32 *, f32 *, s32, Vec3f, s32) __asm__("projectile_fire");
 inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     CharAnimSet *new_var;
     u8 *f;
@@ -636,7 +628,7 @@ inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     u16 fr;
     f32 v[3];
     f32 d[3];
-    AchrV z;
+    Vec3f z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
         a = (CharAnim *)(&*(AchrA *)&new_var->anims[o->anim]);
@@ -659,9 +651,6 @@ inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} AchV;
-typedef struct {
     u8 p0[3];
     u8 on;
     s16 x, y, z;
@@ -669,7 +658,7 @@ typedef struct {
 u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
     f32 v[4];
     f32 d[4];
-    AchV z;
+    Vec3f z;
     CharAnimSet *new_var;
     f32 off[3];
     f32 dist;
@@ -700,7 +689,7 @@ u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
             d[0] += off[0];
             d[2] += off[2];
             ((void (*)(f32 *))vec3_normalize)(d);
-            ((void (*)(s32, s16, f32 *, f32 *, s32, AchV, s32))projectile_fire)(
+            ((void (*)(s32, s16, f32 *, f32 *, s32, Vec3f, s32))projectile_fire)(
                 -2, *(s16 *)&o->enemy->index, v, d, type, z, 0xFFFF);
             return 1;
         }

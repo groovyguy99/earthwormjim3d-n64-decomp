@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "enemy.h"
 #include "level.h"
 #include "player.h"
@@ -160,16 +161,13 @@ void enemy_hit_by_beam(Enemy *o, s16 w) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} PuV;
-#define PU_SPAWN ((u8 * (*)(u32, s32, PuV *, f32, PuV *, s32)) obj_spawn)
+#define PU_SPAWN ((u8 * (*)(u32, s32, Vec3f *, f32, Vec3f *, s32)) obj_spawn)
 void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
-    PuV pos;
-    PuV step;
-    PuV n;
-    PuV r;
-    PuV sp;
+    Vec3f pos;
+    Vec3f step;
+    Vec3f n;
+    Vec3f r;
+    Vec3f sp;
     s32 cnt;
     s32 i;
     s32 k;
@@ -178,7 +176,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
     f32 dz;
     u8 *o;
 
-    step = *(PuV *)dir;
+    step = *(Vec3f *)dir;
     vec3_normalize(&step);
     n = step;
     step.x *= 8.0f;
@@ -188,7 +186,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
     step.y += rand_signed_float() * 0.4f;
     i = 0;
     step.z += rand_signed_float() * 0.4f;
-    pos = *(PuV *)from;
+    pos = *(Vec3f *)from;
     cnt = 5; asm(""::"r"(from),"r"(from),"r"(from));
     if (tgt != NULL) {
         cnt = 10;
@@ -214,7 +212,7 @@ void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
                 return;
             }
         }
-        if (((u8 (*)(PuV *, f32, s32, s16 *, s32, s32))collision_sphere_hits)(&pos, 4.0f, 1, &w, 1, 2)) {
+        if (((u8 (*)(Vec3f *, f32, s32, s16 *, s32, s32))collision_sphere_hits)(&pos, 4.0f, 1, &w, 1, 2)) {
             n.x = -n.x;
             n.y = -n.y;
             n.z = -n.z;
@@ -281,12 +279,9 @@ typedef struct {
     f32 speed;
     u8 p18[8];
 } PfType;
-typedef struct {
-    f32 x, y, z;
-} PfV3;
 #define PL ((u8 *)gPlayer)
 #define ENT(i) (*(u8 **)((u8 *)gCurLevel + 0x108) + ((s32 *)((u8 *)gCurLevel + 0x10C))[i] * 0xC0)
-void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add, u16 snd) {
+void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, Vec3f add, u16 snd) {
     f32 v[3];
     f32 d[3];
     f32 q[3];
@@ -311,7 +306,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                 d[0] += gPlayer->vel.x * k;
                 d[2] += gPlayer->vel.z * k;
                 vec3_normalize(d);
-                *(PfV3 *)dir = *(PfV3 *)d;
+                *(Vec3f *)dir = *(Vec3f *)d;
             }
             if (type == 0x18) {
                 sc = 3.0f;
@@ -324,7 +319,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             } else {
                 sc = 0.01f;
             }
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -348,12 +343,12 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                     obj_spawn(0x6D006C, (rand_byte() & 0xF) + 0x1E, pos, 0.75f, v, 0);
                 }
             } else if (type == 0xE) {
-                *(PfV3 *)q = *(PfV3 *)pos;
+                *(Vec3f *)q = *(Vec3f *)pos;
                 q[0] += dir[0] * 2.5f;
                 q[1] += dir[1] * 2.5f;
                 q[2] += dir[2] * 2.5f;
                 mtxf_look_dir((u8 *)obj_spawn(0x0CE40418, 1, q, rand_signed_float() * 0.6f + 2.5f, NULL, 0) + 4, dir);
-                *(PfV3 *)v = *(PfV3 *)dir;
+                *(Vec3f *)v = *(Vec3f *)dir;
                 v[1] = 0.2f;
                 v[0] *= 0.3f;
                 v[2] *= 0.3f;
@@ -365,7 +360,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             break;
         case 1:
             if (!(gShotCounter & 3)) {
-                *(PfV3 *)d = *(PfV3 *)pos;
+                *(Vec3f *)d = *(Vec3f *)pos;
                 d[0] -= dir[0] * 1.5f;
                 d[1] -= dir[1] * 1.5f;
                 d[2] -= dir[2] * 1.5f;
@@ -375,12 +370,12 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                 obj_spawn(0x04050805, 0x1E, d, 0.5f, v, -1);
             }
             gShotCounter++;
-            *(PfV3 *)q = *(PfV3 *)pos;
+            *(Vec3f *)q = *(Vec3f *)pos;
             q[0] += dir[0] * 2.5f;
             q[1] += dir[1] * 2.5f;
             q[2] += dir[2] * 2.5f;
             mtxf_look_dir((u8 *)obj_spawn(0x0CE40418, 1, q, rand_signed_float() * 0.6f + 2.5f, NULL, 0) + 4, dir);
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -401,7 +396,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             *(u16 *)(o + 0x5C) = tag;
             break;
         case 2:
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -429,7 +424,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             }
             break;
         case 8:
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -444,7 +439,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             }
             break;
         case 3:
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -467,7 +462,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             }
             break;
         case 4:
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -495,13 +490,13 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                     obj_spawn((((rand_byte() & 3) + 0x46) << 0x15) | 0x500C1, (rand_byte() & 0xF) + 0x1E, pos, 1.5f, v, 0);
                 }
             } else {
-                *(PfV3 *)r = *(PfV3 *)pos;
+                *(Vec3f *)r = *(Vec3f *)pos;
                 r[0] += dir[0] * 2.5f;
                 r[1] += dir[1] * 2.5f;
                 r[2] += dir[2] * 2.5f;
                 mtxf_look_dir((u8 *)obj_spawn(0x0CE40418, 1, r, rand_signed_float() * 0.6f + 2.5f, NULL, 0) + 4, dir);
             }
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             v[0] *= t->speed;
             v[1] *= t->speed;
             v[2] *= t->speed;
@@ -512,7 +507,7 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             }
             break;
         case 7:
-            *(PfV3 *)v = *(PfV3 *)dir;
+            *(Vec3f *)v = *(Vec3f *)dir;
             if (type == 0xA) {
                 sc = 2.0f;
             }
@@ -560,13 +555,10 @@ void obj_set_particle_tex(void *op, u16 id) {
 }
 
 void projectile_fire();
-typedef struct {
-    f32 x, y, z;
-} WuV;
 #define WU_SFX(id, vol) sfx_play(&gSfxPlayer, (id), 0x7F, (vol), p, 1)
 void player_fire_weapon(Player *p, f32 *pos, u8 *w) {
-    WuV d;
-    WuV t;
+    Vec3f d;
+    Vec3f t;
     f32 c[6];
     u16 tg;
     LevelObj *e;
@@ -574,7 +566,7 @@ void player_fire_weapon(Player *p, f32 *pos, u8 *w) {
     Character *o;
 
     if (p->state == 0x18) {
-        d = *(WuV *)&p->aimSavedDir;
+        d = p->aimDir;
         goto norm;
     }
     if (p->curWeapon != 0xC && (s16)(tg = p->unk284) != -1) {
@@ -652,8 +644,8 @@ void player_fire_weapon(Player *p, f32 *pos, u8 *w) {
         flash_light_set(1);
         break;
     }
-    ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(p->unk284, -2, pos, &d,
-                                                                        *(u16 *)(w + 6), *(WuV *)&p->vel, 0xFFFF);
+    ((void (*)(s32, s32, f32 *, Vec3f *, s32, Vec3f, s32))projectile_fire)(p->unk284, -2, pos, &d,
+                                                                        *(u16 *)(w + 6), *(Vec3f *)&p->vel, 0xFFFF);
     gPlayer->ammoRegenTime = gCurLevel->time;
 }
 
@@ -919,8 +911,7 @@ s32 obj_touches_player(u8 *o) {
     return d < r;
 }
 
-typedef struct { f32 x, y, z; } OV3;
-#define V3C(d, src) (*(OV3 *)(d) = *(OV3 *)(src))
+#define V3C(d, src) (*(Vec3f *)(d) = *(Vec3f *)(src))
 #define OPL ((u8 *)gPlayer)
 #define OLV ((u8 *)gCurLevel)
 #define OF(o, x) (*(f32 *)((u8 *)(o) + (x)))
@@ -1105,7 +1096,7 @@ s32 projectile_check_hit(u8 *o) {
                 } else if (k == 0x5E) {
                     s = obj_spawn(0x0BEC00E1, 0x14, p, 4.5f, NULL, 0);
                 }
-                (*(OV3 *)sv = *(OV3 *)&s->mtx[3][0]);
+                (*(Vec3f *)sv = *(Vec3f *)&s->mtx[3][0]);
                 t3[0] = sv[0] - gPlayer->mtx[3][0];
                 t3[1] = sv[1] - gPlayer->mtx[3][1];
                 t3[2] = sv[2] - gPlayer->mtx[3][2];

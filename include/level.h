@@ -91,7 +91,7 @@ typedef struct {
     u8 pad160[0x8];
     /* 0x168 */ u16 id;
     /* 0x16C */ u32 drawListCount;
-    /* 0x170 */ u8 **drawList;
+    /* 0x170 */ LevelObj **drawList;
     /* 0x174 */ LevelTriggers triggers;
     /* 0x23C */ f32 time;
     /* 0x240 */ f32 timeStep;
@@ -134,7 +134,7 @@ typedef struct {
     /* 0x61C */ s32 uddersTotal;
     /* 0x620 */ u8 marblesSaved;
     /* 0x622 */ u16 kind5ACount;
-    /* 0x624 */ u8 **kind5AObjs;
+    /* 0x624 */ LevelObj **kind5AObjs;
 } LevelState;  /* size 0x628 */
 
 extern LevelState *gCurLevel;

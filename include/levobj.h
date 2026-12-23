@@ -3,6 +3,8 @@
 
 #include "vec3f.h"
 
+#include "mover.h"
+
 typedef struct LevelGridLink {
     u16 objIndex;
     struct LevelGridLink *next;
@@ -47,7 +49,7 @@ typedef struct {
     /* 0x004 */ void *drawMtx;
     /* 0x008 */ u8 *model;
     /* 0x00C */ LevelObjProps *props;
-    /* 0x010 */ u8 *mover;
+    /* 0x010 */ LevelMover *mover;
     /* 0x014 */ TouchTrigger *touchTrigger;
     /* 0x018 */ u8 *vtx;  /* own copy of the vertices */
     /* 0x01C */ u8 *script;  /* first u16 is the levobj type */

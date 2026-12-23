@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "enemy.h"
 #include "level.h"
 
@@ -544,13 +545,10 @@ void char_set_velocity(Character *arg0, f32 arg1) {
     arg0->vel.z = (f32)(arg0->facing.z * arg0->speed);
 }
 
-typedef struct {
-    f32 x, y, z;
-} V3C;
-void vec3_rotate_toward(V3C up, V3C fwd, f32 *dst, f32 *src, s32 n);
+void vec3_rotate_toward(Vec3f up, Vec3f fwd, f32 *dst, f32 *src, s32 n);
 void char_move(Character *o) {
     Character *f = (f32 *)o;
-    V3C up;
+    Vec3f up;
     ((f32 *)f)[0xB0 / 4] = (((f32 *)f)[0xB0 / 4] * 5.0f + ((f32 *)f)[0x80 / 4] * ((f32 *)f)[0xA4 / 4]) / 6.0f;
     ((f32 *)f)[0xB8 / 4] = (((f32 *)f)[0xB8 / 4] * 5.0f + ((f32 *)f)[0x88 / 4] * ((f32 *)f)[0xA4 / 4]) / 6.0f;
     ((f32 *)f)[0x70 / 4] += ((f32 *)f)[0xB0 / 4] * gTimeScale;
@@ -559,7 +557,7 @@ void char_move(Character *o) {
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    vec3_rotate_toward(up, *(V3C *)&o->facing, (f32 *)(&o->up), (f32 *)(o->mtx), 2);
+    vec3_rotate_toward(up, *(Vec3f *)&o->facing, (f32 *)(&o->up), (f32 *)(o->mtx), 2);
 }
 
 typedef struct { u8 p0[0x11C]; u16 nframes; u8 p11E[6]; } CapbE;

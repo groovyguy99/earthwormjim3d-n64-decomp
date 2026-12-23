@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec3f.h"
 #include "enemy.h"
 #include "mover.h"
 #include "levobj.h"
@@ -1638,7 +1639,7 @@ s32 obj_anim_set_state(Enemy *o) {
 s32 obj_anim_check_state(Enemy *o) {
     u8 f = 0;
     if (o->onMover != 0) {
-        f = *(s16 *)(o->levelObj->mover + 0xCA) == -1;
+        f = o->levelObj->mover->curLink == -1;
     }
     switch (o->charType) {
         case 5:
@@ -1697,15 +1698,12 @@ s32 obj_anim_check_state(Enemy *o) {
 #define HG ((u8 *)gCurLevel)
 #define HAIS(x, s) ((void (*)(void *, s32))ai_set_state)(x, s)
 #define HMTX(x) ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.2f, 1, x)
-typedef struct {
-    f32 x, y, z;
-} OhV;
-typedef struct { u8 p[0xCC8]; struct { OhV v; u8 pad[0xA8 - 12]; } b[1]; } OhA;
+typedef struct { u8 p[0xCC8]; struct { Vec3f v; u8 pad[0xA8 - 12]; } b[1]; } OhA;
 #define HB(i) ((*(OhA **)(HG + 0xC0))->b[i].v)
 s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
 {
-  OhV p;
-  OhV q;
+  Vec3f p;
+  Vec3f q;
   if (!((u8) obj_anim_check_state(o)))
   {
     goto zero;
@@ -1828,7 +1826,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       t = *(s16 *)(HD + 0x20);
       if (t != (-1))
       {
-        p = HEF(0x70, OhV);
+        p = HEF(0x70, Vec3f);
         p.y += 4.0f;
         ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
       }
@@ -1890,7 +1888,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         if (h < 0xB)
         {
           f32 sc;
-          p = HEF(0x70, OhV);
+          p = HEF(0x70, Vec3f);
           obj_spawn(0x08C904AC, 2, &p.x, 5.0f, 0, 0);
           sc = 2.0f;
           if (HO(0x9A, u16) == 0x6A)
@@ -2088,7 +2086,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
           if ((s16)t != (-1))
           {
             s32 id;
-            p = HEF(0x70, OhV);
+            p = HEF(0x70, Vec3f);
             p.y += 4.0f;
             switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->triggers.actions + ((s16)t * 4)))) + 8))))
             {
@@ -2241,7 +2239,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         t = *(s16 *)(HD + 0x20);
         if (t != (-1))
         {
-          p = HEF(0x70, OhV);
+          p = HEF(0x70, Vec3f);
           p.y += 4.0f;
           ((void (*)(f32, s32, void *)) mtxf_rotate_axis)(0.2f, 1, ((u8 *) obj_spawn(0x0A010CE8, 0, &p.x, 1.0f, 0, t)) + 0x60);
           return 1;
@@ -2316,7 +2314,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     {
       if (type == 4)
       {
-        p = HEF(0x70, OhV);
+        p = HEF(0x70, Vec3f);
         sfx_play_3d(&gSfxPlayer, 0x13D, 0x64, 0x64, &gCameraMatrix, &p.x, *o, 2);
         ai_spawn_drop(HD);
         HAIS(o, 6);
@@ -2532,7 +2530,6 @@ void enemy_reset(Enemy *e, u16 *def) {
     ((void (*)(void *, s32))ai_set_state)(e, 0);
 }
 
-typedef struct { f32 x, y, z; } Ea19V;
 typedef struct { f32 m[4][4]; } Ea19M;
 #define E19(off, t) (*(t *)((u8 *)o + (off)))
 void enemy_ai_19(Enemy *o, u8 *d)
@@ -2546,8 +2543,8 @@ void enemy_ai_19(Enemy *o, u8 *d)
   u16 n;
   u8 *p;
   Player *pl;
-  Ea19V pos;
-  Ea19V dir;
+  Vec3f pos;
+  Vec3f dir;
   f32 t;
   f32 u;
   f32 c;
@@ -2630,7 +2627,7 @@ void enemy_ai_19(Enemy *o, u8 *d)
     {
       *(Ea19M *)&o->chr->mtx[0][0] = *(Ea19M *)&o->mtx[0][0];
     }
-      *(Ea19V *)&o->chr->prevPos = *(Ea19V *)&o->mtx[3][0];
+      o->chr->prevPos = *(Vec3f *)&o->mtx[3][0];
       char_anim_play(2, (f32 *) (o->chr));
       ((void (*)(void *, s32)) ai_set_state)(o, 0);
       char_anim_play(2, (f32 *) (o->chr));
@@ -2640,7 +2637,7 @@ void enemy_ai_19(Enemy *o, u8 *d)
 
     case 1:
       k = *((u16 *) (d + 0xE));
-      pos = *(Ea19V *)&o->mtx[3][0];
+      pos = *(Vec3f *)&o->mtx[3][0];
       t = (((f32) s2) + 1.0f) / ((f32) k);
       pos.x += (-o->mtx[2][0]) * (((((f32) (*((u16 *) (d + 0xC)))) / 32.0f) + 2.0f) * t);
       pos.z += (-o->mtx[2][2]) * (((((f32) (*((u16 *) (d + 0xC)))) / 32.0f) + 2.0f) * t);
@@ -2669,7 +2666,7 @@ void enemy_ai_19(Enemy *o, u8 *d)
       dir.z = pos.z - o->mtx[3][2];
     }
       ((void (*)(void *, f32 *)) mtxf_look_dir)(o->chr->mtx, &dir.x);
-      *(Ea19V *)&o->chr->mtx[3][0] = pos;
+      *(Vec3f *)&o->chr->mtx[3][0] = pos;
       e = o->chr;
       if ((e->anim != 2) && (e->frame == 7))
     {
@@ -2707,7 +2704,7 @@ void enemy_ai_19(Enemy *o, u8 *d)
     }
       if (s2 == ((*((u16 *) (d + 0xE))) - 2))
     {
-      pos = *(Ea19V *)&o->chr->mtx[3][0];
+      pos = *(Vec3f *)&o->chr->mtx[3][0];
       pos.y = o->mtx[3][1] + 5.0f;
       for (i = 0; i < 4; i++)
       {
@@ -2728,7 +2725,7 @@ void enemy_ai_19(Enemy *o, u8 *d)
     case 7:
       if (s2 == ((*((u16 *) (d + 0x10))) - 2))
     {
-      pos = *(Ea19V *)&o->mtx[3][0];
+      pos = *(Vec3f *)&o->mtx[3][0];
       pos.y = o->mtx[3][1] + 5.0f;
       ((void (*)(void *, s32)) ai_play_sfx)(o->chr, 3);
       for (i = 0; i < 3; i++)
@@ -2797,7 +2794,7 @@ void enemy_ai_00(Enemy *o) {
         o->levelObj->flags |= 0x1000;
     }
     if (o->onMover != 0) {
-        LevelMover *a = ((LevelMover *)o->levelObj->mover);
+        LevelMover *a = o->levelObj->mover;
         if (a->node == a->nodeCount - 1) {
             o->onMover = 0;
         }
@@ -2812,7 +2809,6 @@ void enemy_ai_00(Enemy *o) {
     }
 }
 
-typedef struct { f32 x, y, z; } Ea27V;
 typedef struct { f32 m[4][4]; } Ea27M;
 void enemy_ai_27(Enemy *o, u8 *d) {
     Character *e = o->chr;
@@ -2855,12 +2851,12 @@ void enemy_ai_27(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea27M *)&o->chr->mtx[0][0] = (*(Ea27M *)&o->mtx[0][0]);
         }
-        *(Ea27V *)&o->chr->prevPos = (*(Ea27V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         o->unkAE = 0;
-        *(Ea27V *)pos = *(Ea27V *)&e->mtx[3][0];
+        *(Vec3f *)pos = *(Vec3f *)&e->mtx[3][0];
         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(&gSfxPlayer, 0x258, 0x64, 0x64,
                                                                                 &gCameraMatrix, pos, e, 2);
         *(f32 *)(d + 0x2C) = 0.0f;
@@ -2971,9 +2967,9 @@ void enemy_ai_27(Enemy *o, u8 *d) {
 
 void enemy_ai_28(Enemy *o, u8 *d) {
     f32 p[3];
-    Ea27V v;
-    Ea27V q;
-    Ea27V w;
+    Vec3f v;
+    Vec3f q;
+    Vec3f w;
     Character *e;
     s32 bl;
     u8 *a;
@@ -2983,7 +2979,7 @@ void enemy_ai_28(Enemy *o, u8 *d) {
     f32 dy;
     f32 ang;
     f32 dist;
-    Ea27V *vp;
+    Vec3f *vp;
     f32 t;
 
     if (o->state != 0x13 &&
@@ -3020,7 +3016,7 @@ void enemy_ai_28(Enemy *o, u8 *d) {
             if ((*(s32 *)&o->levelObj) == 0) {
                 *(Ea27M *)&o->chr->mtx[0][0] = (*(Ea27M *)&o->mtx[0][0]);
             }
-            *(Ea27V *)&o->chr->prevPos = (*(Ea27V *)&o->mtx[3][0]);
+            o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
             char_anim_play(2, o->chr);
             ((void (*)(void *, s32))ai_set_state)(o, 0);
             char_anim_play(1, e);
@@ -3063,7 +3059,7 @@ void enemy_ai_28(Enemy *o, u8 *d) {
                     v.z += q.z;
                     dy = gPlayer->mtx[3][1] - e->mtx[3][1];
                 }
-                { f64 r = __builtin_fsqrt(v.x * v.x + v.z * v.z); register Ea27V *a asm("a0"); vp = &v; a = vp; asm(""::"r"(a)); dist = r; ((f32 (*)(Ea27V *))vec3_normalize)(a); }
+                { f64 r = __builtin_fsqrt(v.x * v.x + v.z * v.z); register Vec3f *a asm("a0"); vp = &v; a = vp; asm(""::"r"(a)); dist = r; ((f32 (*)(Vec3f *))vec3_normalize)(a); }
                 dist /= 2.4f;
                 v.y = dy / dist + dist * 0.15f;
                 v.x *= 2.4f;
@@ -3097,18 +3093,18 @@ void enemy_ai_28(Enemy *o, u8 *d) {
             if (o->unkB2++ >= *(u16 *)(d + 0x1E)) {
                 o->unkB2 = 0;
             }
-            m = *(u8 **)(o->levelObj->mover + 0x98);
+            m = o->levelObj->mover->nodes;
             w.x = *(f32 *)(m + 0x40) - *(f32 *)(m + 8);
-            m = *(u8 **)(o->levelObj->mover + 0x98);
+            m = o->levelObj->mover->nodes;
             w.z = *(f32 *)m - *(f32 *)(m + 0x38);
             w.y = 0.0f;
-            ((f32 (*)(Ea27V *))vec3_normalize)(&w);
+            ((f32 (*)(Vec3f *))vec3_normalize)(&w);
             t = sin_table((f32)(o->unkB2) / (f32) * (u16 *)(d + 0x1E) * 6.28318f) *
                 (f32) * (u16 *)(d + 0x1C);
             w.x *= t;
             w.z *= t;
-            e->mtx[3][0] = *(f32 *)(*(u8 **)(o->levelObj->mover + 0x98) + 0x38) / 8.0f + w.x;
-            e->mtx[3][2] = *(f32 *)(*(u8 **)(o->levelObj->mover + 0x98) + 0x40) / 8.0f + w.z;
+            e->mtx[3][0] = o->levelObj->mover->nodes[1].pos.x / 8.0f + w.x;
+            e->mtx[3][2] = o->levelObj->mover->nodes[1].pos.z / 8.0f + w.z;
         }
         ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         ((void (*)(void *))ai_target_player)(o);
@@ -3116,9 +3112,6 @@ void enemy_ai_28(Enemy *o, u8 *d) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} Ea25V;
 typedef struct {
     u8 p0[0xA];
     u8 type;
@@ -3131,8 +3124,8 @@ typedef struct {
     s16 flag;
 } Ea25D;
 void enemy_ai_25(Enemy *e, Ea25D *d) {
-    Ea25V pos;
-    Ea25V dir;
+    Vec3f pos;
+    Vec3f dir;
     f32 s;
     f32 r;
 
@@ -3148,7 +3141,7 @@ void enemy_ai_25(Enemy *e, Ea25D *d) {
     switch (e->state) {
     case 0x12:
         if (d->type == 7) {
-            pos = *(Ea25V *)&e->chr->mtx[3][0];
+            pos = *(Vec3f *)&e->chr->mtx[3][0];
             s = d->size / 32.0f;
             *(s16 *)((u8 *)obj_spawn(0x098D0508, 0xF, &pos.x, 0.0f, 0, 0) + 0x5C) = s * 3.0f;
         } else {
@@ -3166,7 +3159,7 @@ void enemy_ai_25(Enemy *e, Ea25D *d) {
                 }
                 e->unkB2 += d->rate;
                 e->unkB0++;
-                pos = *(Ea25V *)&e->chr->mtx[3][0];
+                pos = *(Vec3f *)&e->chr->mtx[3][0];
                 if (d->type == 8) {
                     r = rand_signed_float() * d->range;
                     pos.x += r * e->chr->mtx[0][0];
@@ -3204,7 +3197,7 @@ void enemy_ai_25(Enemy *e, Ea25D *d) {
                     dir.z = rand_signed_float();
                     dir.x = rand_signed_float();
                     dir.y = 0.0f;
-                    ((f32 (*)(Ea25V *))vec3_normalize)(&dir);
+                    ((f32 (*)(Vec3f *))vec3_normalize)(&dir);
                     dir.z /= 3.0f;
                     dir.x /= 3.0f;
                     obj_spawn(0x0A6D084D, 0x14, &pos.x, s, &dir.x, 0);
@@ -3395,10 +3388,9 @@ void enemy_ai_22(Enemy *o_, f32 **d_)
 }
 
 typedef struct { f32 m[4][4]; } Ea23M;
-typedef struct { f32 x, y, z; } Ea23V;
 void enemy_ai_23(Enemy *o, u8 *d) {
     Character *e = o->chr;
-    Ea23V v;
+    Vec3f v;
     Player *pl;
 
     ((void (*)(void *))char_move)(e);
@@ -3444,7 +3436,7 @@ void enemy_ai_23(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea23M *)&o->chr->mtx[0][0] = (*(Ea23M *)&o->mtx[0][0]);
         }
-        *(Ea23V *)&o->chr->prevPos = (*(Ea23V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         ((void (*)(void *, s32))ai_set_state)(o, 7);
@@ -3464,7 +3456,7 @@ void enemy_ai_23(Enemy *o, u8 *d) {
             v.x = gPlayer->mtx[3][0] - e->mtx[3][0];
             v.y = 0.0f;
             v.z = gPlayer->mtx[3][2] - e->mtx[3][2];
-            ((f32 (*)(Ea23V *))vec3_normalize)(&v);
+            ((f32 (*)(Vec3f *))vec3_normalize)(&v);
             player_start_knockback(gPlayer, 2.0f * v.x, 2.0f * v.z);
             o->unkAE = 0x14;
             e->facing.x = -e->facing.x;
@@ -3566,7 +3558,6 @@ void enemy_ai_20(Enemy *o, s32 a1) {
     }
 }
 
-typedef struct { f32 x, y, z; } Ea31V;
 typedef struct { f32 m[4][4]; } Ea31M;
 #define E31_SPD ((f32) * (u16 *)(d + 2) / 128.0f)
 void enemy_ai_31(Enemy *o, u8 *d) {
@@ -3575,7 +3566,7 @@ void enemy_ai_31(Enemy *o, u8 *d) {
     u8 *an;
     s32 bl;
     Player *pl;
-    Ea31V v;
+    Vec3f v;
     s32 i;
     s32 best;
     f32 bd;
@@ -3615,7 +3606,7 @@ void enemy_ai_31(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea31M *)&o->chr->mtx[0][0] = (*(Ea31M *)&o->mtx[0][0]);
         }
-        *(Ea31V *)&o->chr->prevPos = (*(Ea31V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         ((void (*)(void *))ai_resolve_obj_index)(d + 0xC);
@@ -3657,7 +3648,7 @@ void enemy_ai_31(Enemy *o, u8 *d) {
                     v.x = gPlayer->mtx[3][0] - e->mtx[3][0];
                     v.y = 0.0f;
                     v.z = gPlayer->mtx[3][2] - e->mtx[3][2];
-                    ((f32 (*)(Ea31V *))vec3_normalize)(&v);
+                    ((f32 (*)(Vec3f *))vec3_normalize)(&v);
                     ((void (*)(void *, f32, f32))player_start_knockback)(gPlayer, v.x * 4.0f, v.z * 4.0f);
                     return;
                 }
@@ -3697,7 +3688,7 @@ void enemy_ai_31(Enemy *o, u8 *d) {
 void enemy_ai_12(Enemy *o, u8 *d) {
     Character *e = o->chr;
     u8 mv;
-    Ea27V v;
+    Vec3f v;
     f32 dist;
     f32 side;
     f32 fwd;
@@ -3746,7 +3737,7 @@ void enemy_ai_12(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea27M *)&o->chr->mtx[0][0] = (*(Ea27M *)&o->mtx[0][0]);
         }
-        *(Ea27V *)&o->chr->prevPos = (*(Ea27V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         ((void (*)(void *, s32))ai_set_state)(o, 8);
@@ -3774,10 +3765,10 @@ void enemy_ai_12(Enemy *o, u8 *d) {
         v.x = e->mtx[3][0] - gPlayer->mtx[3][0];
         v.y = 0.0f;
         v.z = e->mtx[3][2] - gPlayer->mtx[3][2];
-        dist = ((f32 (*)(Ea27V *))vec3_normalize)(&v);
+        dist = ((f32 (*)(Vec3f *))vec3_normalize)(&v);
         side = e->mtx[2][0] * v.z - e->mtx[2][2] * v.x;
         fwd = e->mtx[2][0] * v.x + e->mtx[2][2] * v.z;
-        v = *(Ea27V *)&e->facing;
+        v = e->facing;
         if (o->state == 10) {
             k = (f32) * (u16 *)(d + 0xA) / 128.0f * 5.0f;
         } else {
@@ -3848,17 +3839,14 @@ void enemy_ai_12(Enemy *o, u8 *d) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} Ea10V;
 #define PL10(off) (*(f32 *)((u8 *)gPlayer + (off)))
 #define SEE10() ((u8)((s32 (*)(void *, void *))ai_can_see_obj)(e, gPlayer))
 #define SET10(s) ((void (*)(void *, s32))ai_set_state)(o, s)
 #define FRM10(v) ((void (*)(void *, f32))char_set_velocity)(e, v)
 void enemy_ai_10(Enemy *o, u8 *d) {
-    Ea10V tmp;
-    Ea10V old;
-    Ea10V cr;
+    Vec3f tmp;
+    Vec3f old;
+    Vec3f cr;
     f32 cs[4];
     Ea20C c;
     Character *e;
@@ -3879,7 +3867,7 @@ void enemy_ai_10(Enemy *o, u8 *d) {
             enemy_collide_move(o->chr, (s32)gPlayer, (s32)gCurLevel, 0);
         }
     }
-    old = *(Ea10V *)&e->facing;
+    old = e->facing;
     if ((u8)bl) {
         st = o->state;
         if ((u32)(st - 13) < 2 || ((st & 0xFFFF) == 9 | (st & 0xFFFF) == 0)) {
@@ -3934,7 +3922,7 @@ void enemy_ai_10(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea20M *)&o->chr->mtx[0][0] = (*(Ea20M *)&o->mtx[0][0]);
         }
-        *(Ea10V *)&o->chr->prevPos = (*(Ea10V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         SET10(0);
         SET10(15);
@@ -4182,7 +4170,6 @@ void enemy_ai_07(o, d) u8 *o; u16 *d; {
 }
 
 typedef struct { f32 m[4][4]; } Ea08M;
-typedef struct { f32 x, y, z; } Ea08V;
 #define E08_DIV8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
@@ -4222,7 +4209,7 @@ void enemy_ai_08(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea08M *)&o->chr->mtx[0][0] = (*(Ea08M *)&o->mtx[0][0]);
         }
-        *(Ea08V *)&o->chr->prevPos = (*(Ea08V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         if (*(u8 **)(d + 0xC) != NULL && (t = *(u8 **)(*(u8 **)(d + 0xC) + 0x10)) != NULL &&
@@ -4403,7 +4390,6 @@ void enemy_ai_06(Enemy *o, u8 *d)
     }
 }
 
-typedef struct { f32 x, y, z; } Ea09V;
 typedef struct { f32 m[4][4]; } Ea09M;
 void enemy_ai_09(Enemy *o, u8 *d) {
     Character *e = o->chr;
@@ -4411,9 +4397,9 @@ void enemy_ai_09(Enemy *o, u8 *d) {
     u8 snd = 0;
     Player *pl;
     LevelObj *s;
-    Ea09V v;
-    Ea09V b;
-    Ea09V p;
+    Vec3f v;
+    Vec3f b;
+    Vec3f p;
     f32 f;
 
     ((void (*)(void *))char_move)(e);
@@ -4462,7 +4448,7 @@ void enemy_ai_09(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea09M *)&o->chr->mtx[0][0] = (*(Ea09M *)&o->mtx[0][0]);
         }
-        *(Ea09V *)&o->chr->prevPos = (*(Ea09V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         o->unkAE = *(u16 *)(d + 0xA) + 1;
@@ -4501,7 +4487,7 @@ void enemy_ai_09(Enemy *o, u8 *d) {
             ((void (*)(void *, s32))ai_set_state)(o, 6);
         }
         if (e->alpha == 0xFF) {
-            ((void (*)(void *, Ea09V *, s32))obj_bone_get_pos)(e, &b, o->unkB2);
+            ((void (*)(void *, Vec3f *, s32))obj_bone_get_pos)(e, &b, o->unkB2);
             obj_spawn(0x09250019, 1, &b.x, rand_signed_float() + 4.0f, 0, 0);
             if (e->enemy->levelObj != NULL && *(s32 *)&e->enemy->levelObj->mover != 0) {
                 snd = 1;
@@ -4522,7 +4508,7 @@ void enemy_ai_09(Enemy *o, u8 *d) {
                 v.x = gPlayer->mtx[3][0] - e->mtx[3][0];
                 v.y = 0.0f;
                 v.z = gPlayer->mtx[3][2] - e->mtx[3][2];
-                ((f32 (*)(Ea09V *))vec3_normalize)(&v);
+                ((f32 (*)(Vec3f *))vec3_normalize)(&v);
                 player_start_knockback(gPlayer, 2.0f * v.x, 2.0f * v.z);
             }
         }
@@ -4543,9 +4529,6 @@ void enemy_ai_05(s32 arg0, s32 arg1) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} Ea03V;
-typedef struct {
     f32 m[4][4];
 } Ea03M;
 #define EA03_PROJ ((void (*)(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32))ai_spawn_projectile)
@@ -4562,8 +4545,8 @@ void enemy_ai_03(Enemy *o, u8 *d) {
     f32 c;
     f32 spd;
     s32 id;
-    Ea03V dir;
-    Ea03V pos;
+    Vec3f dir;
+    Vec3f pos;
 
     e = o->chr;
     ai_move_step((f32 *)e, 1);
@@ -4607,11 +4590,11 @@ void enemy_ai_03(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea03M *)&o->chr->mtx[0][0] = (*(Ea03M *)&o->mtx[0][0]);
         }
-        *(Ea03V *)&o->chr->prevPos = (*(Ea03V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         o->unkB4 = 0;
-        pos = *(Ea03V *)&e->mtx[3][0];
+        pos = *(Vec3f *)&e->mtx[3][0];
         (*(s16 *)&o->unkB0) = ((s16 (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(
             &gSfxPlayer, 0x1F0, 0x64, 0x64, &gCameraMatrix, &pos.x, e, 2);
         break;
@@ -4773,9 +4756,6 @@ void enemy_ai_16(s32 arg0, s32 arg1) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} Ea21V;
-typedef struct {
     f32 m[4][4];
 } Ea21M;
 typedef struct {
@@ -4802,11 +4782,11 @@ void enemy_ai_21(u8 **o, u8 *d) {
     s32 i;
     u8 *t;
     Ea21Fp *fp;
-    Ea21V src;
-    Ea21V aim;
-    Ea21V zero;
-    Ea21V pos;
-    Ea21V dir;
+    Vec3f src;
+    Vec3f aim;
+    Vec3f zero;
+    Vec3f pos;
+    Vec3f dir;
     f32 sc;
     s32 pad[2];
     u8 *pl;
@@ -4844,7 +4824,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
             if (E21(0x90, s32) == 0) {
                 *(Ea21M *)(*o + 0x40) = E21(4, Ea21M);
             }
-            *(Ea21V *)(*o + 0xBC) = E21(0x34, Ea21V);
+            *(Vec3f *)(*o + 0xBC) = E21(0x34, Vec3f);
             char_anim_play(2, (f32 *)*o);
             ((void (*)(void *, s32))ai_set_state)(o, 0);
             char_anim_play(1, (f32 *)e);
@@ -4865,7 +4845,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
                 { register s32 k asm("$2"); register s32 sm asm("$3"); s32 ba; s32 n = gCurLevel->activeEnemies[i]; ba = *(s32 *)&gCurLevel->enemies; k = n * 0xC0;  sm = ba + k; asm(""::"r"(sm)); t = *(void **)sm; asm(""::"r"(ba)); }
                 if (*(u16 *)(*(u8 **)(t + 0xD8) + 0x110E) == 0x27) {
                     found = 1;
-                    *(Ea21V *)(o + 0x9C / 4) = *(Ea21V *)(t + 0x70);
+                    *(Vec3f *)(o + 0x9C / 4) = *(Vec3f *)(t + 0x70);
                 }
             }
             if ((f32) * (u16 *)(&e->territoryMinX) < E21(0x9C, f32) && E21(0x9C, f32) < (f32) * (u16 *)(&e->territoryMaxX) &&
@@ -4898,7 +4878,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
                 if (*(u16 *)(*(u8 **)(t + 0xD8) + 0x110E) == 0x27) {
                     found = 1;
                     idx = n;
-                    *(Ea21V *)(o + 0x9C / 4) = *(Ea21V *)(t + 0x70);
+                    *(Vec3f *)(o + 0x9C / 4) = *(Vec3f *)(t + 0x70);
                 }
             i++; pl = (void *)gCurLevel; } while (i < *(s32 *)((u8 *)pl + 0x15C) && found ^ 1); }
             if (({ s32 nz = blend != 0; asm("":"=r"(nz):"0"(nz)); found & nz; })) {
@@ -4908,12 +4888,12 @@ void enemy_ai_21(u8 **o, u8 *d) {
                     src.y = fp->y / 10.0f;
                     src.z = fp->z / 10.0f;
                     zero.x = zero.y = zero.z = 0.0f;
-                    ((void (*)(Ea21V *, void *, Ea21V *))mtx_mul_vec3)(&src, e->mtx, &src);
+                    ((void (*)(Vec3f *, void *, Vec3f *))mtx_mul_vec3)(&src, e->mtx, &src);
                     aim.x = E21(0x9C, f32) - src.x;
                     aim.y = 0.0f;
                     aim.z = E21(0xA4, f32) - src.z;
-                    ((f32 (*)(Ea21V *))vec3_normalize)(&aim);
-                    ((void (*)(s32, s32, Ea21V *, Ea21V *, s32, Ea21V, s32))projectile_fire)((s16)idx, -1, &src, &aim,
+                    ((f32 (*)(Vec3f *))vec3_normalize)(&aim);
+                    ((void (*)(s32, s32, Vec3f *, Vec3f *, s32, Vec3f, s32))projectile_fire)((s16)idx, -1, &src, &aim,
                                                                                             0x14, zero, 0xFFFF);
                 }
             }
@@ -4937,7 +4917,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
     } else {
         ((void (*)(void *, s32, void *, s32, s32, s32))flyer_ai_update)(o, 0x14, d, 5, 10, 0);
         if (E21(0xAA, u16) == 10) {
-            pos = *(Ea21V *)(*o + 0x70);
+            pos = *(Vec3f *)(*o + 0x70);
             pos.y += 8.0f;
             switch (*(u16 *)(*o + 0x13C)) {
             case 0:
@@ -4969,16 +4949,13 @@ void enemy_ai_21(u8 **o, u8 *d) {
                 dir.x = gPlayer->mtx[3][0] - *(f32 *)(*o + 0x70);
                 dir.y = 0.0f;
                 dir.z = gPlayer->mtx[3][2] - *(f32 *)(*o + 0x78);
-                ((f32 (*)(Ea21V *))vec3_normalize)(&dir);
+                ((f32 (*)(Vec3f *))vec3_normalize)(&dir);
                 player_start_knockback(gPlayer, dir.x * 3.0f, dir.z * 3.0f);
             }
         }
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} Ea26V;
 typedef struct {
     u8 p0[3];
     u8 fire;
@@ -4988,12 +4965,12 @@ typedef struct {
 } Ea26Fp;
 void enemy_ai_26(Enemy *e, u8 *d) {
     Character *o;
-    Ea26V up;
-    Ea26V dir;
-    Ea26V pos;
-    Ea26V src;
-    Ea26V aim;
-    Ea26V zero;
+    Vec3f up;
+    Vec3f dir;
+    Vec3f pos;
+    Vec3f src;
+    Vec3f aim;
+    Vec3f zero;
     f32 c;
     CharAnimFrame *fp;
     LevelObj *m;
@@ -5012,9 +4989,9 @@ void enemy_ai_26(Enemy *e, u8 *d) {
         dir.x = gPlayer->mtx[3][0] - o->mtx[3][0];
         dir.y = 0.0f;
         dir.z = gPlayer->mtx[3][2] - o->mtx[3][2];
-        ((f32 (*)(Ea26V *))vec3_normalize)(&dir);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&dir);
         c = *(f32 *)(d + 0x24) * dir.z - *(f32 *)(d + 0x2C) * dir.x;
-        dir = *(Ea26V *)(d + 0x24);
+        dir = *(Vec3f *)(d + 0x24);
         if (c < -0.05f) {
             dir.x += dir.z * 0.05f;
             dir.z -= *(f32 *)(d + 0x24) * 0.05f;
@@ -5022,11 +4999,11 @@ void enemy_ai_26(Enemy *e, u8 *d) {
             dir.x -= dir.z * 0.05f;
             dir.z += *(f32 *)(d + 0x24) * 0.05f;
         }
-        ((f32 (*)(Ea26V *))vec3_normalize)(&dir);
-        *(Ea26V *)(d + 0x24) = dir;
-        ((void (*)(Ea26V, Ea26V, void *, void *, s32))vec3_rotate_toward)(up, dir, &o->up, o->mtx, 2);
+        ((f32 (*)(Vec3f *))vec3_normalize)(&dir);
+        *(Vec3f *)(d + 0x24) = dir;
+        ((void (*)(Vec3f, Vec3f, void *, void *, s32))vec3_rotate_toward)(up, dir, &o->up, o->mtx, 2);
     } else {
-        *(Ea26V *)(d + 0x24) = *(Ea26V *)&o->facing;
+        *(Vec3f *)(d + 0x24) = o->facing;
     }
     if (o->anim == 3 && o->prevFrame != o->frame) {
         fp = (CharAnimFrame *)((Ea26Fp *)(&o->animSet->anims[3].frames[o->frame]));
@@ -5036,24 +5013,24 @@ void enemy_ai_26(Enemy *e, u8 *d) {
             m = (LevelObj *)o->mtx;
             src.z = fp->pos[2] / 10.0f;
             zero.x = zero.y = zero.z = 0.0f;
-            ((void (*)(Ea26V *, void *, Ea26V *))mtx_mul_vec3)(&src, m, &src);
+            ((void (*)(Vec3f *, void *, Vec3f *))mtx_mul_vec3)(&src, m, &src);
             aim.x = gPlayer->mtx[3][0] - o->mtx[3][0];
             aim.y = (gPlayer->mtx[3][1] + 4.0f) - src.y;
             aim.z = gPlayer->mtx[3][2] - o->mtx[3][2];
-            ((f32 (*)(Ea26V *))vec3_normalize)(&aim);
-            ((void (*)(s32, s32, Ea26V *, Ea26V *, s32, Ea26V, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
+            ((f32 (*)(Vec3f *))vec3_normalize)(&aim);
+            ((void (*)(s32, s32, Vec3f *, Vec3f *, s32, Vec3f, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
             src.x = -(f32)fp->pos[0] / 13.0f;
             src.y = fp->pos[1] / 10.0f;
             src.z = fp->pos[2] / 10.0f;
-            ((void (*)(Ea26V *, void *, Ea26V *))mtx_mul_vec3)(&src, m, &src);
-            ((void (*)(s32, s32, Ea26V *, Ea26V *, s32, Ea26V, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
+            ((void (*)(Vec3f *, void *, Vec3f *))mtx_mul_vec3)(&src, m, &src);
+            ((void (*)(s32, s32, Vec3f *, Vec3f *, s32, Vec3f, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
             ((void (*)(u8 *, s32))ai_play_sfx)(o, 0);
         }
     }
-    pos = *(Ea26V *)&o->mtx[3][0];
+    pos = *(Vec3f *)&o->mtx[3][0];
     obj_spawn(0x02500840, 1, &pos.x, 2.0f, 0, 0);
     if (e->state != 8 &&
-        (e->onMover == 0 || *(s16 *)(e->levelObj->mover + 0xCA) != -1)) {
+        (e->onMover == 0 || e->levelObj->mover->curLink != -1)) {
         pos.y += 2.0f;
         obj_spawn(0x09250019, 1, &pos.x, rand_signed_float() + 4.0f, 0, 0);
     }
@@ -5161,7 +5138,6 @@ void enemy_ai_18(Enemy *o, u8 *arg1) {
     ai_play_anim_sfx(chr);
 }
 
-typedef struct { f32 x, y, z; } Ea04V;
 void enemy_ai_04(Enemy *o, u8 *d) {
     Character *e = o->chr;
     Ea20C c;
@@ -5231,7 +5207,7 @@ skip:
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea20M *)&o->chr->mtx[0][0] = (*(Ea20M *)&o->mtx[0][0]);
         }
-        *(Ea04V *)&o->chr->prevPos = (*(Ea04V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         o->unkAE = (u8)rand_byte();
@@ -5292,9 +5268,6 @@ skip:
 
 
 typedef struct {
-    f32 x, y, z;
-} Ea02V;
-typedef struct {
     f32 m[4][4];
 } Ea02M;
 #define PL02(off) (*(f32 *)((u8 *)gPlayer + (off)))
@@ -5304,18 +5277,18 @@ typedef struct {
         *(u16 *)&(x) = ((t_ & 0xFF80) + 0x180) | (t_ & 0x7F);                                                          \
     }
 void enemy_ai_02(Enemy *o, u8 *d) {
-    Ea02V tp;
-    Ea02V old;
-    Ea02V tmp;
-    Ea02V cr;
-    Ea02V dir;
-    Ea02V tgt = { 0.0f, 0.0f, 0.0f };
-    Ea02V off = { 0.0f, 10.0f, 0.0f };
-    Ea02V fwd = { 1.0f, 0.0f, 0.0f };
-    Ea02V td;
+    Vec3f tp;
+    Vec3f old;
+    Vec3f tmp;
+    Vec3f cr;
+    Vec3f dir;
+    Vec3f tgt = { 0.0f, 0.0f, 0.0f };
+    Vec3f off = { 0.0f, 10.0f, 0.0f };
+    Vec3f fwd = { 1.0f, 0.0f, 0.0f };
+    Vec3f td;
     f32 m[4][4];
     f32 cs[4];
-    Ea02V pos;
+    Vec3f pos;
     Character *e;
     Player *pl;
     s32 f;
@@ -5333,7 +5306,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
     ((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
     ai_move_step((f32 *)e, 1);
     o->chr->alpha = 0xA0;
-    pos = *(Ea02V *)&e->mtx[3][0];
+    pos = *(Vec3f *)&e->mtx[3][0];
     ang = 0.0f;
     if (*(u8 **)(d + 0xC) != NULL) {
         tgt.x = *(f32 *)(*(u8 **)(d + 0xC) + 0xA0) / 8.0f + off.x;
@@ -5348,13 +5321,13 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         ((void (*)(void *, s32))ai_set_state)(o, 11);
         if (o->levelObj != NULL) {
             o->onMover = 1;
-            *(f32 *)(o->levelObj->mover + 0x8C) = 0.0f;
-            o->levelObj->mover[0xCF] = 0;
-            *(s16 *)(o->levelObj->mover + 0xCA) = -1;
+            o->levelObj->mover->prevAngle = 0.0f;
+            o->levelObj->mover->node = 0;
+            o->levelObj->mover->curLink = -1;
             pos.x = o->mtx[3][0];
             pos.y = o->mtx[3][1];
             pos.z = o->mtx[3][2];
-            *(Ea02M *)&o->levelObj->mtx[0][0] = *(Ea02M *)(o->levelObj->mover + 0x40);
+            *(Ea02M *)&o->levelObj->mtx[0][0] = *(Ea02M *)&o->levelObj->mover->mtx40[0][0];
             ((void (*)(void *, void *, f32 *))levobj_update_bounds)(gCurLevel, o->levelObj, &pos.x);
             *(Ea02M *)&o->levelObj->mtx[0][0] = (*(Ea02M *)&o->mtx[0][0]);
             EA02_MUL8(*(f32 *)((u8 *)o->levelObj + 0xA0));
@@ -5364,7 +5337,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         obj_hit_flash((f32 **)o, o->chr->mtx[3][0], o->chr->mtx[3][2], (f32 **)(&gCurLevel->collisionCellSize),
                       gCurLevel);
     }
-    old = *(Ea02V *)&e->facing;
+    old = e->facing;
     tp.x = gPlayer->mtx[3][0] - e->mtx[3][0];
     tp.y = gPlayer->mtx[3][1] + 4.0f - e->mtx[3][1];
     tp.z = gPlayer->mtx[3][2] - e->mtx[3][2];
@@ -5400,7 +5373,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea02M *)&o->chr->mtx[0][0] = (*(Ea02M *)&o->mtx[0][0]);
         }
-        *(Ea02V *)&o->chr->prevPos = (*(Ea02V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         o->flags &= ~1;
@@ -5478,7 +5451,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         ((void (*)(void *, void *))ai_turn_toward_dir)(&td, e);
         ((void (*)(f32, void *))char_set_speed)(tdist <= 2.0f ? 0.5f : 1.0f, e);
         if (tdist <= 1.0f) {
-            *(Ea02V *)&e->mtx[3][0] = tgt;
+            *(Vec3f *)&e->mtx[3][0] = tgt;
             ((void (*)(void *, s32))ai_set_state)(o, 9);
         }
         ang += 0.1f;
@@ -5492,7 +5465,7 @@ void enemy_ai_02(Enemy *o, u8 *d) {
         char_anim_play(1, (f32 *)e);
         ((void (*)(void *, void *))ai_turn_toward_dir)(&fwd, e);
         ((void (*)(f32, void *))char_set_speed)(0.0f, e);
-        *(Ea02V *)&e->mtx[3][0] = tgt;
+        *(Vec3f *)&e->mtx[3][0] = tgt;
         ang = 3.1415925f;
         yt = tgt.y;
         gCurLevel->triggers.switches[gCurLevel->slotSwitchId].on = 1;
@@ -5689,7 +5662,7 @@ void enemy_ai_30(Enemy *o, u8 *d) {
     u16 st;
     u8 mv;
     f32 h;
-    Ea27V v;
+    Vec3f v;
     u8 n;
     f32 f;
     s16 k;
@@ -5744,7 +5717,7 @@ void enemy_ai_30(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea27M *)&o->chr->mtx[0][0] = (*(Ea27M *)&o->mtx[0][0]);
         }
-        *(Ea27V *)&o->chr->prevPos = (*(Ea27V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         E30PATH(0xC);
@@ -5889,9 +5862,6 @@ void enemy_ai_30(Enemy *o, u8 *d) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} Ea11V;
-typedef struct {
     f32 m[4][4];
 } Ea11M;
 typedef struct {
@@ -5899,10 +5869,10 @@ typedef struct {
 } Ea11O;
 #define PL11(off, t) (*(t *)((u8 *)gPlayer + (off)))
 void enemy_ai_11(Enemy *o, u8 *d) {
-    Ea11V pos;
-    Ea11V spr;
-    Ea11V dir;
-    Ea11V old;
+    Vec3f pos;
+    Vec3f spr;
+    Vec3f dir;
+    Vec3f old;
     Character *e;
     Player *pl;
     LevelObj *p;
@@ -5977,7 +5947,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea11M *)&o->chr->mtx[0][0] = (*(Ea11M *)&o->mtx[0][0]);
         }
-        *(Ea11V *)&o->chr->prevPos = (*(Ea11V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         a8 = o->flags;
@@ -5990,7 +5960,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
         }
         o->flags &= ~2;
         e->radius = 7.0f;
-        pos = *(Ea11V *)&e->mtx[3][0];
+        pos = *(Vec3f *)&e->mtx[3][0];
         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(&gSfxPlayer, 0x25E, 0x64, 0x64,
                                                                                 &gCameraMatrix, &pos.x, e, 2);
         break;
@@ -6018,7 +5988,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
                     t = PL11(0x2F0, s32);
                     if ((u32)(t - 0x10) >= 2 && (t != 0x18 || PL11(0x490, u8) != 3) && gLevelExitTimer == 0 &&
                         D_800A6E20 == 0) {
-                        pos = *(Ea11V *)&e->mtx[3][0];
+                        pos = *(Vec3f *)&e->mtx[3][0];
                         ((void (*)(void *, s32, s32, s32, void *, f32 *, void *, s32))sfx_play_3d)(
                             &gSfxPlayer, 0x25D, 0x64, 0x64, &gCameraMatrix, &pos.x, NULL, 0);
                         o->unkB2 = 30;
@@ -6072,7 +6042,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
             dir.x = PL11(0x30, f32) - e->mtx[3][0];
             dir.z = PL11(0x38, f32) - e->mtx[3][2];
             dir.y = 0.0f;
-            ((f32 (*)(Ea11V *))vec3_normalize)(&dir);
+            ((f32 (*)(Vec3f *))vec3_normalize)(&dir);
             dot = dir.x * e->facing.x + dir.z * e->facing.z;
             ((void (*)(f32, void *))char_set_speed)(sp * 1.5f, e);
             if (__builtin_fabsf(dot) > 0.1f) {
@@ -6082,7 +6052,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
                 e->mtx[3][0] = PL11(0x30, f32) - PL11(0x2A8, f32) * 10.0f;
                 e->mtx[3][1] = PL11(0x34, f32) - PL11(0x2AC, f32) * 10.0f + 5.0f;
                 e->mtx[3][2] = PL11(0x38, f32) - PL11(0x2B0, f32) * 10.0f;
-                *(Ea11V *)&e->facing = PL11(0x2A8, Ea11V);
+                *(Vec3f *)&e->facing = PL11(0x2A8, Vec3f);
                 o->unkB2 = 100;
                 ((void (*)(void *, s32))ai_set_state)(o, 1);
                 D_800A6E21 = 0;
@@ -6107,7 +6077,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
             e->mtx[3][0] = PL11(0x30, f32) - PL11(0x2A8, f32) * 10.0f;
             e->mtx[3][1] = PL11(0x34, f32) - PL11(0x2AC, f32) * 10.0f + 5.0f;
             e->mtx[3][2] = PL11(0x38, f32) - PL11(0x2B0, f32) * 10.0f;
-            *(Ea11V *)&e->facing = PL11(0x2A8, Ea11V);
+            *(Vec3f *)&e->facing = PL11(0x2A8, Vec3f);
             o->unkB2 = 100;
             D_800A6E21 = 0;
         }
@@ -6123,7 +6093,7 @@ void enemy_ai_11(Enemy *o, u8 *d) {
         }
         break;
     }
-    pos = *(Ea11V *)&o->chr->mtx[3][0];
+    pos = *(Vec3f *)&o->chr->mtx[3][0];
     if (o->unkAE < o->unkB0) {
         idx = (Ea11O *)o - ((Ea11O *)gCurLevel->enemies);
     }
@@ -6136,7 +6106,6 @@ void enemy_ai_11(Enemy *o, u8 *d) {
     }
 }
 
-typedef struct { f32 x, y, z; } Ea14V;
 typedef struct { f32 m[4][4]; } Ea14M;
 #define E14_SPD ((f32) * (u16 *)(d + 2) / 128.0f)
 void enemy_ai_14(Enemy *o, u8 *d) {
@@ -6200,7 +6169,7 @@ void enemy_ai_14(Enemy *o, u8 *d) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea14M *)&o->chr->mtx[0][0] = (*(Ea14M *)&o->mtx[0][0]);
         }
-        *(Ea14V *)&o->chr->prevPos = (*(Ea14V *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
         ai_target_random(o);
@@ -6280,7 +6249,6 @@ void enemy_ai_14(Enemy *o, u8 *d) {
 }
 
 typedef struct { s32 w[16]; } E15M;
-typedef struct { f32 x, y, z; } E15V;
 typedef struct { u8 pad[4]; u16 x4; u8 pad2[0x124 - 6]; } E15A;
 #define o ((u8 *)o_)
 #define d ((u16 *)d_)
@@ -6313,7 +6281,7 @@ void enemy_ai_15(Enemy *o_, f32 **d_) {
         if (*(s32 *)&o_->levelObj == 0) {
             *(E15M *)&o_->chr->mtx[0][0] = *(E15M *)&o_->mtx[0][0];
         }
-        *(E15V *)&o_->chr->prevPos = *(E15V *)&o_->mtx[3][0];
+        o_->chr->prevPos = *(Vec3f *)&o_->mtx[3][0];
         ((void (*)(s32, void *))char_anim_play)(2, o_->chr);
         ((void (*)(void *, s32))ai_set_state)(((u8 *)o_), 0);
         o_->state = 7;
@@ -6476,28 +6444,25 @@ void enemy_apply_damage(Enemy *e, s16 dmg, s16 type) {
 }
 
 typedef struct {
-    f32 x, y, z;
-} EcmV;
-typedef struct {
     u8 p0[0x18];
     s32 x18;
     u16 n;
     u8 p1E[2];
     u8 *hits[50];
-    EcmV normals[50];
+    Vec3f normals[50];
     u8 p340[0x98];
 } EcmRes;
 s32 enemy_collide_move(Character *o_, s32 arg1, s32 arg2, u8 arg3) {
-    EcmV a;
-    EcmV b;
-    EcmV p;
-    EcmV q;
+    Vec3f a;
+    Vec3f b;
+    Vec3f p;
+    Vec3f q;
     f32 out[4];
     EcmRes res;
     s32 ret = 0;
     s32 i;
     f32 r;
-    EcmV *n;
+    Vec3f *n;
     u8 *hit;
 
     if (o_->enemy->flags & 2) {
@@ -6510,7 +6475,7 @@ s32 enemy_collide_move(Character *o_, s32 arg1, s32 arg2, u8 arg3) {
     a.x = o_->mtx[3][0];
     a.y = o_->mtx[3][1];
     a.z = o_->mtx[3][2];
-    b = *(EcmV *)&o_->prevPos;
+    b = o_->prevPos;
     a.y += r;
     b.y += r;
     ((void (*)(f32 *, f32 *, f32, u8 *, s32))collision_push_from_enemy)(&a.x, &b.x, r, o_, 0);
@@ -6564,7 +6529,7 @@ s32 enemy_collide_move(Character *o_, s32 arg1, s32 arg2, u8 arg3) {
     o_->mtx[3][0] = a.x;
     o_->mtx[3][1] = a.y;
     o_->mtx[3][2] = a.z;
-    *(EcmV *)&o_->prevPos = a;
+    o_->prevPos = a;
     return ret;
 }
 
@@ -6699,13 +6664,13 @@ void npc_talk_update(LevelState *l) {
                 if (o->levelObj != NULL) {
                     f32 v[3];
                     o->onMover = 1;
-                    *(s32 *)(o->levelObj->mover + 0x8C) = 0;
-                    *(u8 *)(o->levelObj->mover + 0xCF) = 0;
-                    *(s16 *)(o->levelObj->mover + 0xCA) = -1;
+                    *(s32 *)&o->levelObj->mover->prevAngle = 0;
+                    o->levelObj->mover->node = 0;
+                    o->levelObj->mover->curLink = -1;
                     v[0] = o->mtx[3][0];
                     v[1] = o->mtx[3][1];
                     v[2] = o->mtx[3][2];
-                    *(NtuM *)&o->levelObj->mtx[0][0] = *(NtuM *)(o->levelObj->mover + 0x40);
+                    *(NtuM *)&o->levelObj->mtx[0][0] = *(NtuM *)&o->levelObj->mover->mtx40[0][0];
                     ((void (*)(void *, void *, f32 *))levobj_update_bounds)(gCurLevel, o->levelObj, v);
                     *(NtuM *)&o->levelObj->mtx[0][0] = *(NtuM *)&o->mtx[0][0];
                     NTU_MUL8(*(f32 *)(*(u8 **)(((u8 *)o) + 0x90) + 0xA0));
@@ -6721,9 +6686,6 @@ void npc_talk_update(LevelState *l) {
     }
 }
 
-typedef struct {
-    f32 x, y, z;
-} FauV;
 #define FSPD ((f32) * (u16 *)(d + 2) / 128.0f)
 #define FSET(s) ((void (*)(void *, s32))ai_set_state)(o, s)
 #define FFRM(v) ((void (*)(void *, f32))char_set_velocity)(e, v)
@@ -6806,7 +6768,7 @@ u8 flyer_ai_update(Enemy *o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
         if ((*(s32 *)&o->levelObj) == 0) {
             *(Ea20M *)&o->chr->mtx[0][0] = (*(Ea20M *)&o->mtx[0][0]);
         }
-        *(FauV *)&o->chr->prevPos = (*(FauV *)&o->mtx[3][0]);
+        o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, (f32 *)o->chr);
         FSET(0);
         if (d[0x16] == 0) {
