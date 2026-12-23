@@ -4,6 +4,7 @@
 #include "levobj.h"
 #include "level.h"
 #include "player.h"
+#include "frontend_model.h"
 
 #include "m2c_macros.h"
 
@@ -1136,8 +1137,7 @@ s32 menu_show_progress(void) {
     }
 }
 
-typedef struct { u8 p0[0x80]; s32 sky; s32 sky2; u8 p88[0xCC - 0x88]; u8 on; f32 ang; u8 lit; } GiObj;
-typedef struct { u32 state; u16 slot; u16 timer; GiObj obj[2]; s16 sel; u8 ready; } GiS;
+typedef struct { u32 state; u16 slot; u16 timer; FrontendModel obj[2]; s16 sel; u8 ready; } GiS;
 typedef struct { u32 w0, w1; } GiW;
 extern GiS giG __asm__("gFrontendState");
 extern char *giNames[] __asm__("gTextPickGame");
@@ -1178,7 +1178,7 @@ void giFade(f32, u8) __asm__("music_fade_out");
 s8 giMusic(void) __asm__("music_get_current_track");
 void giPlay(s32) __asm__("music_play_level");
 void giStart(u32) __asm__("music_start_level");
-void giModel(GiW **, GiObj *, u16, u16, f32, u8) __asm__("frontend_model_draw");
+void giModel(GiW **, FrontendModel *, u16, u16, f32, u8) __asm__("frontend_model_draw");
 void giPause(GiW **, void *, void *) __asm__("pause_check_controller");
 s32 giCam(u8 *, u8) __asm__("player_reset");
 void giState(u8 *) __asm__("player_stand");
@@ -1243,22 +1243,22 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         TEXMODE
     } else if (arg0->state == 17 || arg0->state == 18) {
         if (arg0->timer == 0) {
-            giG.obj[0].on = 1;
-            giG.obj[0].ang = 0.0f;
+            giG.obj[0].reload = 1;
+            giG.obj[0].angle = 0.0f;
         }
-        giG.obj[0].lit = 1;
-        giG.obj[0].ang += 0.02f;
+        giG.obj[0].centered = 1;
+        giG.obj[0].angle += 0.02f;
         giModel(&g, &giG.obj[0], 0x2874, 0, 3.33f, 0xFF);
-        giSky(giG.obj[0].sky, 0x2874);
+        giSky((s32)giG.obj[0].verts, 0x2874);
         GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
     } else if (arg0->state >= 7 && arg0->state <= 10) {
         if (arg0->timer == 0) {
-            giG.obj[0].on = 1;
+            giG.obj[0].reload = 1;
         }
-        giG.obj[0].lit = 1;
-        giG.obj[0].ang = (f32)*(u32 *)(giGm + 0x25C) * 0.02f;
+        giG.obj[0].centered = 1;
+        giG.obj[0].angle = (f32)*(u32 *)(giGm + 0x25C) * 0.02f;
         giModel(&g, &giG.obj[0], 0x2874, 0, 3.33f, 0xFF);
-        giSky(giG.obj[0].sky, 0x2874);
+        giSky((s32)giG.obj[0].verts, 0x2874);
         GW(0xBA001301, 0) GW(0xB9000201, 4) GW(0xB900031D, 0x504AD8)
     } else if ((arg0->state >= 11 && arg0->state <= 13) || (arg0->state >= 14 && arg0->state <= 16)) {
         GW(0xBA001301, 0) GW(0xBA001402, 0x200000)
@@ -1299,7 +1299,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         break;
     case 0:
         if (arg0->timer == 0) {
-            giG.obj[1].on = 1;
+            giG.obj[1].reload = 1;
             giD3C1D = 1;
             giLevel(0x15);
             giV1();
@@ -1318,8 +1318,8 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                 arg0->state = 5;
                 giStop(3, 0x14);
             }
-            arg0->obj[0].on = 1;
-            arg0->obj[0].lit = 0;
+            arg0->obj[0].reload = 1;
+            arg0->obj[0].centered = 0;
             giRun = 1;
         }
         break;
@@ -1335,11 +1335,11 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                 sc = 0.0f;
             }
             if (arg0->timer < 0x14) {
-                arg0->obj[0].ang = -0.7f;
+                arg0->obj[0].angle = -0.7f;
             } else {
                 f32 c = giCos((f32)arg0->timer * 0.3f);
                 f32 k = (f32)(0x50 - arg0->timer) / 60.0f;
-                arg0->obj[0].ang = -c * k * k * 0.5f;
+                arg0->obj[0].angle = -c * k * k * 0.5f;
                 if (arg0->timer == 0x19) {
                     switch (arg0->state) {
                     case 2: giSfx(giSnd, 0x234, 0x7F, 0x64, 0, 1); break;
@@ -1357,12 +1357,12 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             }
             done = 0;
             if (arg0->state == 3) {
-                arg0->obj[0].ang = -arg0->obj[0].ang;
+                arg0->obj[0].angle = -arg0->obj[0].angle;
             }
         } else {
             sc = 300.0f;
             done = 1;
-            arg0->obj[0].ang = 0.0f;
+            arg0->obj[0].angle = 0.0f;
         }
         switch (arg0->state) {
         case 2:
@@ -1370,7 +1370,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
                 giModel(&g, &arg0->obj[0], 0x289B, 0x289B, sc, 0xFF);
             } else {
                 f32 a = (f32)giEvents() / 908.0f * 0.1f;
-                giG.obj[1].ang = a;
+                giG.obj[1].angle = a;
                 giModel(&g, &giG.obj[1], 0x2874, 0, 3.33f, 0xFF);
                 giModel(&g, &arg0->obj[0], 0x289B, 0xFFFF, sc, 0xFF);
             }
@@ -1392,7 +1392,7 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
         }
         if (arg0->timer > 0x50) {
             arg0->timer = 0;
-            arg0->obj[0].on = 1;
+            arg0->obj[0].reload = 1;
             arg0->state++;
         }
         break;
@@ -1425,9 +1425,9 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             }
             giRun = 1;
             giPl[0x32A] = 1;
-            arg0->obj[0].on = 1;
-            arg0->obj[0].sky = 0;
-            arg0->obj[0].sky2 = 0;
+            arg0->obj[0].reload = 1;
+            arg0->obj[0].verts = 0;
+            arg0->obj[0].dl = 0;
             *(s32 *)(giGm + 0x178) = 0;
         }
         if (giPl[0x32A] == 4) {
@@ -1731,10 +1731,10 @@ u8 game_init(GiS *arg0, GiW *arg1, void *arg2, s32 arg3) {
             giRun = 1;
             giPl[0x32A] = 1;
             giV5();
-            arg0->obj[0].on = 1;
-            arg0->obj[0].sky = 0;
+            arg0->obj[0].reload = 1;
+            arg0->obj[0].verts = 0;
             *(s32 *)(giGm + 0x178) = 0;
-            arg0->obj[0].sky2 = 0;
+            arg0->obj[0].dl = 0;
             return;
         }
         giCam(giPl, 1);
