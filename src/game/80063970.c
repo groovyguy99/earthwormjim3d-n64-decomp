@@ -2127,7 +2127,7 @@ typedef struct {
             (*(u8 **)(o + 0x18) + k_ * 16)[0xE] = val;                                                                 \
         }                                                                                                              \
     }
-void levobj_31_weapon3_breakable(u8 *o, u8 touching, s32 a2, Player *pl, void *lvl) {
+void levobj_31_weapon3_breakable(LevelObj *o, u8 touching, s32 a2, Player *pl, void *lvl) {
     L31F v[3];
     L31V d;
 
@@ -2136,29 +2136,29 @@ void levobj_31_weapon3_breakable(u8 *o, u8 touching, s32 a2, Player *pl, void *l
     if (touching) {
         return;
     }
-    if (!(*(u16 *)(o + 0xC8) & 1)) {
-        if (*(s16 *)(*(u8 **)(o + 0x1C) + 0xE) != -1) {
-            trigger_fire(&gCurLevel->triggers, *(s16 *)(*(u8 **)(o + 0x1C) + 0xE), 0, gCurLevel);
+    if (!(o->flags & 1)) {
+        if (*(s16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 0xE) != -1) {
+            trigger_fire(&gCurLevel->triggers, *(s16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 0xE), 0, gCurLevel);
         }
         return;
     }
     if (pl->weapons[pl->curWeapon].type == 3 && (pl->flags & 8)) {
-        v[0].f = *(f32 *)(o + 0xA0) / 8.0f - pl->mtx[3][0];
-        v[1].f = *(f32 *)(o + 0xA4) / 8.0f - pl->mtx[3][1];
-        v[2].f = *(f32 *)(o + 0xA8) / 8.0f - pl->mtx[3][2];
+        v[0].f = o->mtx[3][0] / 8.0f - pl->mtx[3][0];
+        v[1].f = o->mtx[3][1] / 8.0f - pl->mtx[3][1];
+        v[2].f = o->mtx[3][2] / 8.0f - pl->mtx[3][2];
         if ((s32)L31N(&v[0].f) < 20) {
             d = *(L31V *)&pl->moveDir;
             L31N(d.v);
             if (v[0].f * pl->moveDir.x + v[2].f * pl->moveDir.z > 0.7f) {
-                u8 *t = *(u8 **)(o + 0x1C);
+                u8 *t = o->script;
                 if (*(u16 *)(t + 6) < *(u16 *)(t + 2)) {
                     s32 c = 255.0f - (f32) * (u16 *)(t + 6) / (f32) * (u16 *)(t + 2) * 200.0f;
-                    L31_SETC(o, c);
-                    (*(u16 *)(*(u8 **)(o + 0x1C) + 6))++;
+                    L31_SETC(((u8 *)o), c);
+                    (*(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6))++;
                     spawn = 20;
-                    if (*(u16 *)(*(u8 **)(o + 0x1C) + 6) == *(u16 *)(*(u8 **)(o + 0x1C) + 2)) {
-                        *(u16 *)(*(u8 **)(o + 0x1C) + 6) = 0;
-                        *(u16 *)(o + 0xC8) &= 0xFFF8;
+                    if (*(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) == *(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 2)) {
+                        *(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) = 0;
+                        o->flags &= 0xFFF8;
                         L31SC(o);
                         return;
                     }
@@ -2166,14 +2166,14 @@ void levobj_31_weapon3_breakable(u8 *o, u8 touching, s32 a2, Player *pl, void *l
             }
         }
     }
-    if (*(u16 *)(*(u8 **)(o + 0x1C) + 6) == 0) {
-        *(u16 *)(*(u8 **)(o + 0x1C) + 6) = 1;
-        L31_SETC(o, 255);
+    if (*(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) == 0) {
+        *(u16 *)(*(u8 **)(((u8 *)o) + 0x1C) + 6) = 1;
+        L31_SETC(((u8 *)o), 255);
     }
     if (spawn) {
-        v[0].f = *(f32 *)(o + 0xA0) + rand_signed_float() * *(s16 *)(*(u8 **)(o + 8) + 0x20);
-        v[1].f = *(f32 *)(o + 0xA4) + *(s16 *)(*(u8 **)(o + 8) + 0x28);
-        v[2].f = *(f32 *)(o + 0xA8) + rand_signed_float() * *(s16 *)(*(u8 **)(o + 8) + 0x24);
+        v[0].f = o->mtx[3][0] + rand_signed_float() * *(s16 *)(*(u8 **)(((u8 *)o) + 8) + 0x20);
+        v[1].f = o->mtx[3][1] + *(s16 *)(*(u8 **)(((u8 *)o) + 8) + 0x28);
+        v[2].f = o->mtx[3][2] + rand_signed_float() * *(s16 *)(*(u8 **)(((u8 *)o) + 8) + 0x24);
         L31_DIV8(v[0]);
         L31_DIV8(v[1]);
         L31_DIV8(v[2]);

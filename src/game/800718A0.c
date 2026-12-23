@@ -1382,7 +1382,7 @@ void sfx_set_volume(void *arg0, f32 arg1) {
 
 void sfx_apply_enabled(SfxPlayer *o) {
     s32 i;
-    if (((u8 *)o)[0x4FC] == 0) {
+    if (o->sfxEnabled == 0) {
         for (i = 0; i < 20; i++) {
             if (o->scripts[i].script != 0) {
                 o->scripts[i].script = 0;

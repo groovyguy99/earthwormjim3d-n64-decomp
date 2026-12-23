@@ -777,7 +777,7 @@ static inline f32 cu_curve_a(s32 n, u16 mode) {
     }
     switch (mode) {
         case 0:
-            if ((((u8 *)gPlayer)[0x2F4] & 1) || ((u8 *)gPlayer)[0x295]) {
+            if ((gPlayer->flags & 1) || gPlayer->inLiquid) {
                 r = 3.0f;
             } else {
                 r = 0.0f;

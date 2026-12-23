@@ -4147,9 +4147,9 @@ s32 player_physics_update(Player *pl, f32 *nrm) {
         pl->carryVel.z *= 0.8f;
         pl->carryVel.y *= 0.8f;
     }
-    (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).x = p.x;
-    (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).y = p.y;
-    (*(Vec3f *)((u8 *)((void **)pl) + 0x30)).z = p.z;
+    (*(Vec3f *)pl->mtx[3]).x = p.x;
+    (*(Vec3f *)pl->mtx[3]).y = p.y;
+    (*(Vec3f *)pl->mtx[3]).z = p.z;
     if (gPlayerPushTimer != 0) {
         gPlayerPushTimer--;
     }

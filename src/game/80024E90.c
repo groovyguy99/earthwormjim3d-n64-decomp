@@ -503,11 +503,11 @@ void vec3_rotate_toward(Vec3f up, Vec3f fwd, f32 *dst, f32 *src, s32 n);
 void char_move(Character *o) {
     Character *f = (f32 *)o;
     Vec3f up;
-    ((f32 *)f)[0xB0 / 4] = (((f32 *)f)[0xB0 / 4] * 5.0f + ((f32 *)f)[0x80 / 4] * ((f32 *)f)[0xA4 / 4]) / 6.0f;
-    ((f32 *)f)[0xB8 / 4] = (((f32 *)f)[0xB8 / 4] * 5.0f + ((f32 *)f)[0x88 / 4] * ((f32 *)f)[0xA4 / 4]) / 6.0f;
-    ((f32 *)f)[0x70 / 4] += ((f32 *)f)[0xB0 / 4] * gTimeScale;
-    ((f32 *)f)[0x74 / 4] += ((f32 *)f)[0xB4 / 4] * gTimeScale;
-    ((f32 *)f)[0x78 / 4] += ((f32 *)f)[0xB8 / 4] * gTimeScale;
+    f->vel.x = (f->vel.x * 5.0f + f->facing.x * f->speed) / 6.0f;
+    f->vel.z = (f->vel.z * 5.0f + f->facing.z * f->speed) / 6.0f;
+    f->mtx[3][0] += f->vel.x * gTimeScale;
+    f->mtx[3][1] += f->vel.y * gTimeScale;
+    f->mtx[3][2] += f->vel.z * gTimeScale;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;

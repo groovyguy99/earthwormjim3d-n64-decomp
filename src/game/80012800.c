@@ -2734,7 +2734,7 @@ void enemy_ai_27(Enemy *o, Enemy27Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -2824,9 +2824,9 @@ void enemy_ai_27(Enemy *o, Enemy27Params *d) {
         }
         break;
     case 9:
-        o->target.x = *(f32 *)((u8 *)d->destination + 0xA0) / 8.0f;
-        o->target.y = *(f32 *)((u8 *)d->destination + 0xA4) / 8.0f;
-        o->target.z = *(f32 *)((u8 *)d->destination + 0xA8) / 8.0f;
+        o->target.x = d->destination->mtx[3][0] / 8.0f;
+        o->target.y = d->destination->mtx[3][1] / 8.0f;
+        o->target.z = d->destination->mtx[3][2] / 8.0f;
         ((void (*)(void *, f32))char_set_velocity)(e, 0.5f);
         ai_turn_to_target(o, 1.0f);
         if (((f32 (*)(void *))ai_dist_to_target)(o) < 5.0f) {
@@ -2834,9 +2834,9 @@ void enemy_ai_27(Enemy *o, Enemy27Params *d) {
         }
         break;
     case 8:
-        o->target.x = *(f32 *)((u8 *)d->destination2 + 0xA0) / 8.0f;
-        o->target.y = *(f32 *)((u8 *)d->destination2 + 0xA4) / 8.0f;
-        o->target.z = *(f32 *)((u8 *)d->destination2 + 0xA8) / 8.0f;
+        o->target.x = d->destination2->mtx[3][0] / 8.0f;
+        o->target.y = d->destination2->mtx[3][1] / 8.0f;
+        o->target.z = d->destination2->mtx[3][2] / 8.0f;
         ((void (*)(void *, f32))char_set_velocity)(e, 0.0f);
         ai_turn_to_target(o, 1.0f);
         break;
@@ -2899,7 +2899,7 @@ void enemy_ai_28(Enemy *o, Enemy28Params *d) {
             o->unkB2 = 0;
             o->unkB4 = 0;
             o->unkB6 = 0;
-            ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+            o->chr->speed = (f32) d->speed / 128.0f;
             pp = gPlayer;
             o->chr->health = d->health;
             if (pp->altCharacter != 0) {
@@ -2946,10 +2946,10 @@ void enemy_ai_28(Enemy *o, Enemy28Params *d) {
                 p[2] = (f32) * (s16 *)(k + 8) / 10.0f;
                 ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(p, e->mtx, p);
                 if (d->variant == 1) {
-                    v.x = *(f32 *)((u8 *)d->target + 0xA0) / 8.0f - e->mtx[3][0];
+                    v.x = d->target->mtx[3][0] / 8.0f - e->mtx[3][0];
                     v.y = 0.0f;
-                    v.z = *(f32 *)((u8 *)d->target + 0xA8) / 8.0f - e->mtx[3][2];
-                    dy = *(f32 *)((u8 *)d->target + 0xA4) / 8.0f - e->mtx[3][1];
+                    v.z = d->target->mtx[3][2] / 8.0f - e->mtx[3][2];
+                    dy = d->target->mtx[3][1] / 8.0f - e->mtx[3][1];
                 } else {
                     v.x = gPlayer->mtx[3][0] - e->mtx[3][0];
                     v.y = 0.0f;
@@ -3308,7 +3308,7 @@ void enemy_ai_23(Enemy *o, Enemy23Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -3468,7 +3468,7 @@ void enemy_ai_31(Enemy *o, Enemy31Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -3541,10 +3541,10 @@ void enemy_ai_31(Enemy *o, Enemy31Params *d) {
                 }
             }
         } else if (d->path != NULL) {
-            if (*(u8 **)((u8 *)d->path + 0x10) != NULL) {
-                for (i = 0; i < *(u8 *)(*(u8 **)((u8 *)d->path + 0x10) + 0xCD); i++) {
-                    o->target.x = *(f32 *)(*(u8 **)(*(u8 **)((u8 *)d->path + 0x10) + 0x98) + i * 0x38) - e->mtx[3][0];
-                    o->target.z = *(f32 *)(*(u8 **)(*(u8 **)((u8 *)d->path + 0x10) + 0x98) + i * 0x38 + 8) - e->mtx[3][2];
+            if (d->path->mover != NULL) {
+                for (i = 0; i < *(u8 *)((*(u8 **)&d->path->mover) + 0xCD); i++) {
+                    o->target.x = *(f32 *)(*(u8 **)((*(u8 **)&d->path->mover) + 0x98) + i * 0x38) - e->mtx[3][0];
+                    o->target.z = *(f32 *)(*(u8 **)((*(u8 **)&d->path->mover) + 0x98) + i * 0x38 + 8) - e->mtx[3][2];
                     dist = __builtin_fsqrt(o->target.x * o->target.x + o->target.z * o->target.z);
                     if ((i == 0) | (dist < bd)) {
                         best = i;
@@ -3598,7 +3598,7 @@ void enemy_ai_12(Enemy *o, Enemy12Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -3782,7 +3782,7 @@ void enemy_ai_10(Enemy *o, Enemy10Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -4069,7 +4069,7 @@ void enemy_ai_08(Enemy *o, Enemy08Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -4091,7 +4091,7 @@ void enemy_ai_08(Enemy *o, Enemy08Params *d) {
         o->chr->prevPos = (*(Vec3f *)&o->mtx[3][0]);
         char_anim_play(2, o->chr);
         ((void (*)(void *, s32))ai_set_state)(o, 0);
-        if (d->carrier != NULL && (t = (Character *)(*(u8 **)((u8 *)d->carrier + 0x10))) != NULL &&
+        if (d->carrier != NULL && (t = (Character *)(d->carrier->mover)) != NULL &&
             (t = (Character *)(*(u8 **)&t->up.z)) != NULL) {
             *(u8 ***)(*(u8 **)&t->vel.z + 0xC) = o;
         }
@@ -4138,7 +4138,7 @@ void enemy_ai_08(Enemy *o, Enemy08Params *d) {
             E08_DIV8(e->mtx[3][1]);
             E08_DIV8(e->mtx[3][2]);
             e->mtx[3][1] += 9.5f;
-            t = (Character *)(*(u8 **)((u8 *)d->carrier + 0x10));
+            t = (Character *)(d->carrier->mover);
             if (t != NULL && (((u8 *)t)[0xCC] & 2)) {
                 e->mtx[2][0] = -e->mtx[2][0];
                 e->mtx[2][1] = -e->mtx[2][1];
@@ -4308,7 +4308,7 @@ void enemy_ai_09(Enemy *o, Enemy09Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -4450,7 +4450,7 @@ void enemy_ai_03(Enemy *o, Enemy03Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = (Player *)((u8 *)gPlayer);
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -5056,7 +5056,7 @@ skip:
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -5176,12 +5176,12 @@ void enemy_ai_02(Enemy *o, Enemy02Params *d) {
     pos = *(Vec3f *)&e->mtx[3][0];
     ang = 0.0f;
     if (d->followTarget != NULL) {
-        tgt.x = *(f32 *)((u8 *)d->followTarget + 0xA0) / 8.0f + off.x;
-        tgt.y = *(f32 *)((u8 *)d->followTarget + 0xA4) / 8.0f + off.y;
-        tgt.z = *(f32 *)((u8 *)d->followTarget + 0xA8) / 8.0f + off.z;
-        fwd.x = *(f32 *)((u8 *)d->followTarget + 0x90);
-        fwd.y = *(f32 *)((u8 *)d->followTarget + 0x94);
-        fwd.z = *(f32 *)((u8 *)d->followTarget + 0x98);
+        tgt.x = d->followTarget->mtx[3][0] / 8.0f + off.x;
+        tgt.y = d->followTarget->mtx[3][1] / 8.0f + off.y;
+        tgt.z = d->followTarget->mtx[3][2] / 8.0f + off.z;
+        fwd.x = d->followTarget->mtx[2][0];
+        fwd.y = d->followTarget->mtx[2][1];
+        fwd.z = d->followTarget->mtx[2][2];
     }
     if ((u8)((s32 (*)(s16))trigger_get_flag)(d->defeatSwitch)) {
         trigger_fire(&gCurLevel->triggers, d->defeatSwitch, 0, gCurLevel);
@@ -5221,7 +5221,7 @@ void enemy_ai_02(Enemy *o, Enemy02Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -5388,9 +5388,9 @@ void enemy_ai_02(Enemy *o, Enemy02Params *d) {
 
 void enemy_spawn_death_debris(Enemy *o) {
     f32 p[3];
-    p[0] = ((f32 *)o->chr)[0x70 / 4];
-    p[1] = ((f32 *)o->chr)[0x74 / 4];
-    p[2] = ((f32 *)o->chr)[0x78 / 4];
+    p[0] = o->chr->mtx[3][0];
+    p[1] = o->chr->mtx[3][1];
+    p[2] = o->chr->mtx[3][2];
     switch (o->charType) {
         case 83:
         case 93:
@@ -5565,7 +5565,7 @@ void enemy_ai_30(Enemy *o, Enemy30Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -5702,14 +5702,14 @@ void enemy_ai_30(Enemy *o, Enemy30Params *d) {
         e->facing.z -= f * 0.4f;
         if (o->unkB6++ > 0x28) {
             if (!(u8)((s32 (*)(s16))trigger_get_flag)(d->exitSwitch) && d->exitObj != NULL &&
-                *(u8 **)((u8 *)d->exitObj + 0xC) != NULL) {
-                k = *(s16 *)(*(u8 **)((u8 *)d->exitObj + 0xC) + 8);
+                d->exitObj->props != NULL) {
+                k = *(s16 *)((*(u8 **)&d->exitObj->props) + 8);
                 if (k == 1) {
                     ((void (*)(s32, void *))player_set_anim)(3, gPlayer);
                     SCALAR(gPlayer->state) = 0;
                     gLevelExitTimer = 0x1E;
                     screen_wipe_start(0x1E, 1, 0);
-                    gExitDirX = *(f32 *)((u8 *)d->exitObj + 0x90);
+                    gExitDirX = d->exitObj->mtx[2][0];
                     gExitDirZ = *(f32 *)(*(u8 * *)&d->exitObj + 0x98);
                 } else {
                     if (k != 4) {
@@ -5794,7 +5794,7 @@ void enemy_ai_11(Enemy *o, Enemy11Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -6016,7 +6016,7 @@ void enemy_ai_14(Enemy *o, Enemy14Params *d) {
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = (f32) d->speed / 128.0f;
+        o->chr->speed = (f32) d->speed / 128.0f;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -6604,7 +6604,7 @@ u8 flyer_ai_update(Enemy *o, s32 id, EnemyFlyerParams *data, s32 frame, u8 a4, u
         o->unkB2 = 0;
         o->unkB4 = 0;
         o->unkB6 = 0;
-        ((f32 *)o->chr)[0xA4 / 4] = FSPD;
+        o->chr->speed = FSPD;
         pl = gPlayer;
         o->chr->health = d->health;
         if (pl->altCharacter != 0) {
@@ -6777,8 +6777,8 @@ u8 flyer_ai_update(Enemy *o, s32 id, EnemyFlyerParams *data, s32 frame, u8 a4, u
                         ((void (*)(void *, void *, void *))ai_path_get_point)(o, d->attackPath, &o->unkB0);
                     } else {
                         { register LevelObj *q asm("a1") = d->attackPath; register void *p asm("a2") = &o->unkB0; sv = o->unkB0; ((void (*)(void *, void *, void *, s32))ai_path_advance)(o, q, p, 1); }
-                        if (d->attackPath != NULL && *(u8 **)((u8 *)d->attackPath + 0x10) != NULL &&
-                            (*(u8 **)((u8 *)d->attackPath + 0x10))[0xD0] == 2 && (o->unkB0 & 0x8000)) {
+                        if (d->attackPath != NULL && d->attackPath->mover != NULL &&
+                            (*(u8 **)&d->attackPath->mover)[0xD0] == 2 && (o->unkB0 & 0x8000)) {
                             go = 1;
                             o->unkB0 = sv;
                             d->pathDone = 1;
@@ -6788,8 +6788,8 @@ u8 flyer_ai_update(Enemy *o, s32 id, EnemyFlyerParams *data, s32 frame, u8 a4, u
                     ((void (*)(void *, void *, void *))ai_path_get_point)(o, d->path, &o->unkAE);
                 } else {
                     { register LevelObj *q asm("a1") = d->path; register void *p asm("a2") = &o->unkAE; sv = o->unkAE; ((void (*)(void *, void *, void *, s32))ai_path_advance)(o, q, p, 1); }
-                    if (d->path != NULL && *(u8 **)((u8 *)d->path + 0x10) != NULL &&
-                        (*(u8 **)((u8 *)d->path + 0x10))[0xD0] == 2 && (o->unkAE & 0x8000)) {
+                    if (d->path != NULL && d->path->mover != NULL &&
+                        (*(u8 **)&d->path->mover)[0xD0] == 2 && (o->unkAE & 0x8000)) {
                         go = 1;
                         o->unkAE = sv;
                         d->pathDone = 1;
