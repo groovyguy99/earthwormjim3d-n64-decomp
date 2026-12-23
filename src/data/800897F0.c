@@ -16,7 +16,7 @@ extern void Fignore();
 extern void Ftrans();
 extern void Fignore_trans();
 extern void Fdistort();
-extern void snd_read_varlen_float();
+extern void Fenvelope();
 extern void Fenvoff();
 extern void Fenvon();
 extern void Ftroff();
@@ -59,7 +59,7 @@ void *gMusCommandTable[] = {
     Fdefa, Ftempo, Fendit, Fcutoff,
     Fvibup, Fvibdown, Fviboff, Flength,
     Fignore, Ftrans, Fignore_trans, Fdistort,
-    snd_read_varlen_float, Fenvoff, Fenvon, Ftroff,
+    Fenvelope, Fenvoff, Fenvon, Ftroff,
     Ftron, Ffor, Fnext, Fwobble,
     Fwobbleoff, Fvelon, Fveloff, Fvelocity,
     Fpan, Fstereo, Fdrums, Fdrumsoff,

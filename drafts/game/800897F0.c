@@ -37,14 +37,14 @@ void snd_channel_note_on(s32 *arg0, s32 arg1);            /* static */
 void snd_voice_start_stop(s32 *arg0, s32 arg1);            /* static */
 void snd_channel_update_vol(s32 *arg0, s32 arg1);            /* static */
 void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2);  /* static */
-void snd_portamento_init(s32 *arg0, void *);              /* static */
+void snd_envelope_start(s32 *arg0, void *);              /* static */
 void snd_envelope_update(s32 *arg0);                      /* static */
-void snd_vibrato_reset(s32 *arg0);                      /* static */
-void snd_vibrato_step(s32 *arg0);                      /* static */
-f32 snd_tremolo_step(s32 *arg0);                       /* static */
-f32 snd_lfo_sine(s32 *arg0);                       /* static */
-void snd_fade_vol_step(s32 *arg0);                      /* static */
-void snd_fade_pitch_step(s32 *arg0);                      /* static */
+void snd_sweep_start(s32 *arg0);                      /* static */
+void snd_sweep_step(s32 *arg0);                      /* static */
+f32 snd_wobble_step(s32 *arg0);                       /* static */
+f32 snd_vibrato_step(s32 *arg0);                       /* static */
+void snd_volume_stream_step(s32 *arg0);                      /* static */
+void snd_bend_stream_step(s32 *arg0);                      /* static */
 f32 snd_semitone_ratio(f32 arg0, u16);                   /* static */
 void snd_bank_relocate(void *arg0, s32 arg1);           /* static */
 void snd_channel_reset(s8 *arg0, s32, s32);             /* static */
@@ -1049,7 +1049,7 @@ f32 vec3_normalize(void *arg0) {
     return var_fv0;
 }
 
-void *snd_read_varlen_float(void *arg0, void *arg1) {
+void *Fenvelope(void *arg0, void *arg1) {
     u8 temp_a2;
     u8 temp_a2_2;
     u8 temp_a2_3;
@@ -1269,10 +1269,10 @@ block_20:
                 }
                 M2C_FIELD(var_s0, s32 *, 0xC) = (s32) M2C_FIELD(var_s0, s32 *, -0x28);
                 if (M2C_FIELD(var_s0, s32 *, 4) != 0) {
-                    snd_fade_vol_step(var_s1);
+                    snd_volume_stream_step(var_s1);
                 }
                 if (M2C_FIELD(var_s0, s32 *, 0) != 0) {
-                    snd_fade_pitch_step(var_s1);
+                    snd_bend_stream_step(var_s1);
                 }
             }
             var_s2 += 1;
@@ -1938,10 +1938,10 @@ block_14:
                 } else {
 block_15:
                     if ((M2C_FIELD(var_s0, s32 *, -0x72) != 0) && ((M2C_FIELD(var_s0, s32 *, -0x96) - M2C_FIELD(var_s0, s32 *, -0x9E)) < 0)) {
-                        snd_fade_vol_step(var_s1);
+                        snd_volume_stream_step(var_s1);
                     }
                     if ((M2C_FIELD(var_s0, s32 *, -0x76) != 0) && ((M2C_FIELD(var_s0, s32 *, -0x92) - M2C_FIELD(var_s0, s32 *, -0x9E)) < 0)) {
-                        snd_fade_pitch_step(var_s1);
+                        snd_bend_stream_step(var_s1);
                     }
                     temp_v0_2 = M2C_FIELD(var_s0, s32 *, -0x9A);
                     temp_v0_3 = temp_v0_2 - 1;
@@ -1965,14 +1965,14 @@ block_25:
                                 snd_envelope_update(var_s1);
                             }
                             if ((M2C_FIELD(var_s0, u8 *, 0x2A) != 0) && ((M2C_FIELD(var_s0, s32 *, -0x16) - M2C_FIELD(var_s0, s32 *, -0x9E)) < 0)) {
-                                snd_vibrato_step(var_s1);
+                                snd_sweep_step(var_s1);
                             }
                             var_fs0 = M2C_FIELD(var_s0, f32 *, -0x7A);
                             if (M2C_FIELD(var_s0, u8 *, 0x2B) != 0) {
-                                var_fs0 += snd_lfo_sine(var_s1);
+                                var_fs0 += snd_vibrato_step(var_s1);
                             }
                             if (M2C_FIELD(var_s0, u8 *, 0x24) != 0) {
-                                var_fs0 += snd_tremolo_step(var_s1);
+                                var_fs0 += snd_wobble_step(var_s1);
                             }
                             if (M2C_FIELD(var_s0, s32 *, -0xA2) == 0) {
                                 snd_channel_update_pitch(var_s1, var_s2, var_fs0);
@@ -2136,10 +2136,10 @@ block_23:
                 var_s2 = M2C_FIELD((temp_a2 + M2C_FIELD(arg0, s32 *, 0x84)), u8 *, 5);
             }
             if (M2C_FIELD(arg0, u8 *, 0xD6) == 0) {
-                snd_portamento_init(arg0, var_a1_2);
+                snd_envelope_start(arg0, var_a1_2);
             }
             if (M2C_FIELD(arg0, u8 *, 0xD4) != 0) {
-                snd_vibrato_reset(arg0);
+                snd_sweep_start(arg0);
             }
             temp_v0_2 = M2C_FIELD(arg0, void **, 0x74);
             temp_s1 = M2C_FIELD(arg0, u16 *, 0xAE);
@@ -2269,7 +2269,7 @@ void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2) {
     }
 }
 
-void snd_portamento_init(s32 *arg0) {
+void snd_envelope_start(s32 *arg0) {
     s32 var_v0;
     u16 temp_v1;
 
@@ -2350,13 +2350,13 @@ block_19:
     }
 }
 
-void snd_vibrato_reset(s32 *arg0) {
+void snd_sweep_start(s32 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD9) = 0;
     M2C_FIELD(arg0, s32 *, 0x94) = (s32) M2C_FIELD(arg0, s32 *, 0x40);
     M2C_FIELD(arg0, s8 *, 0xDA) = (s8) (M2C_FIELD(arg0, u8 *, 0xBD) & 0x40);
 }
 
-void snd_vibrato_step(s32 *arg0) {
+void snd_sweep_step(s32 *arg0) {
     u32 temp_a1_2;
     u32 temp_v0_3;
     u8 temp_a1;
@@ -2391,7 +2391,7 @@ void snd_vibrato_step(s32 *arg0) {
     } while ((M2C_FIELD(arg0, s32 *, 0x94) - M2C_FIELD(arg0, s32 *, 0xC)) < 0);
 }
 
-f32 snd_tremolo_step(s32 *arg0) {
+f32 snd_wobble_step(s32 *arg0) {
     u8 temp_v0;
 
     temp_v0 = M2C_FIELD(arg0, u8 *, 0xD0) - 1;
@@ -2408,7 +2408,7 @@ f32 snd_tremolo_step(s32 *arg0) {
     return (f32) M2C_FIELD(arg0, s8 *, 0xD1);
 }
 
-f32 snd_lfo_sine(s32 *arg0) {
+f32 snd_vibrato_step(s32 *arg0) {
     f32 temp_fv0;
     s32 temp_v1;
 
@@ -2421,7 +2421,7 @@ f32 snd_lfo_sine(s32 *arg0) {
     return temp_fv0;
 }
 
-void snd_fade_vol_step(s32 *arg0) {
+void snd_volume_stream_step(s32 *arg0) {
     u16 temp_v1;
     u16 temp_v1_4;
     u8 *temp_a0;
@@ -2460,7 +2460,7 @@ void snd_fade_vol_step(s32 *arg0) {
     } while ((M2C_FIELD(arg0, s32 *, 0x14) - M2C_FIELD(arg0, s32 *, 0xC)) < 0);
 }
 
-void snd_fade_pitch_step(s32 *arg0) {
+void snd_bend_stream_step(s32 *arg0) {
     f32 temp_fv0;
     f32 temp_fv0_2;
     u16 temp_v1;

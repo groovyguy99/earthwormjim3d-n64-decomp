@@ -4,7 +4,7 @@
 #include "m2c_macros.h"
 
 
-f32 snd_tremolo_step(s32 *arg0); /* static */
+f32 snd_wobble_step(s32 *arg0); /* static */
 
 void MusPtrBankInitialize();
 void snd_cmdq_init(s32 arg0);                                 /* static */
@@ -40,12 +40,12 @@ s32 snd_update();                                             /* static */
 void snd_channel_note_on(s32 *arg0, s32 arg1);                /* static */
 void snd_channel_update_vol(s32 *arg0, s32 arg1);             /* static */
 void snd_channel_update_pitch(s32 *arg0, s32 arg1, f32 arg2); /* static */
-void snd_portamento_init(s32 *arg0, void *);                  /* static */
+void snd_envelope_start(s32 *arg0, void *);                  /* static */
 void snd_envelope_update(s32 *arg0);                          /* static */
-void snd_vibrato_reset(s32 *arg0);                            /* static */
-void snd_vibrato_step(s32 *arg0);                             /* static */
-void snd_fade_vol_step(s32 *arg0);                            /* static */
-void snd_fade_pitch_step(s32 *arg0);                          /* static */
+void snd_sweep_start(s32 *arg0);                            /* static */
+void snd_sweep_step(s32 *arg0);                             /* static */
+void snd_volume_stream_step(s32 *arg0);                            /* static */
+void snd_bend_stream_step(s32 *arg0);                          /* static */
 f32 snd_semitone_ratio(f32 arg0, u16);                        /* static */
 void snd_bank_relocate();
 void snd_channel_reset();

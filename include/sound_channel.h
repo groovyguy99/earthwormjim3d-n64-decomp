@@ -15,7 +15,7 @@ typedef struct {
 typedef struct {
     s32 unk0;
     /* 0x04 */ s32 numChannels;
-    s32 unk8;
+    /* 0x08 */ s32 numWaves;
     /* 0x0C */ u8 **cmds;      /* one stream per channel */
     /* 0x10 */ u8 **volCmds;
     /* 0x14 */ u8 **bendCmds;
@@ -31,6 +31,16 @@ typedef struct {
     /* 0x4 */ s32 priority;
 } SndFx;
 
+/* same layout as ALWaveTable */
+typedef struct {
+    /* 0x00 */ s32 base;       /* ROM address of the samples */
+    /* 0x04 */ s32 len;
+    /* 0x08 */ u8 type;        /* 0 = ADPCM, 1 = raw 16 bit */
+    /* 0x09 */ u8 flags;       /* 1 = offsets already made into pointers */
+    /* 0x0C */ s32 loop;
+    /* 0x10 */ s32 book;       /* ADPCM only */
+} SndWaveTable;
+
 typedef struct {
     u8 pad0[0x10];
     /* 0x10 */ s32 flags;      /* sign bit: offsets already made into pointers */
@@ -38,19 +48,25 @@ typedef struct {
     /* 0x20 */ s32 count;
     /* 0x24 */ u8 *baseNotes;
     /* 0x28 */ f32 *detune;
-    /* 0x2C */ s32 *waves;
+    /* 0x2C */ SndWaveTable **waves;
 } SndPtrBank;
 
 typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ s32 numEffects;
-    s32 unk8;
+    /* 0x08 */ s32 numWaves;
     /* 0x0C */ s32 flags;      /* 1 = offsets already made into pointers */
     /* 0x10 */ SndPtrBank *ptrBank;
     /* 0x14 */ u16 *waves;
     /* 0x18 */ SndFx fx[1];
 } SndFxBank;
 
+
+/* a command waiting in the queue between the game and the audio thread */
+typedef struct {
+    /* 0x0 */ u8 type;  /* 0 = pause, 1 = unpause, 2 = change the effect type */
+    /* 0x4 */ s32 arg;
+} SndCmd;
 typedef struct {
     /* 0x000 */ u32 flags;  /* 1 = paused, 2 = master channel of a song */
     /* 0x004 */ u8 *cmd;  /* next command, NULL when the channel is free */
