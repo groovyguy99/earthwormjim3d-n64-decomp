@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -61,7 +62,6 @@ extern u8 gDialogColor1;
 extern u8 gDialogColor2;
 extern u8 gDialogColor3;
 extern u8 gHiRes;
-extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK D_800C0060;
 extern f32 gStickMagnitude;
@@ -239,8 +239,8 @@ s32 dialog_handle_input(void *arg0) {
                 return 0;
             }
             dialog_can_advance();
-            if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
-                gStickMagnitude = *(f32 *)((u8 *)gPlayer + 0x2C0) = 0.0f;
+            if (gPlayer->mode != 2) {
+                gStickMagnitude = gPlayer->targetSpeed = 0.0f;
                 ((void (*)(s32))player_set_anim)(0x2B);
             }
             return 1;
@@ -249,8 +249,8 @@ s32 dialog_handle_input(void *arg0) {
         return 0;
     }
     {
-        if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
-            gStickMagnitude = *(f32 *)((u8 *)gPlayer + 0x2C0) = 0.0f;
+        if (gPlayer->mode != 2) {
+            gStickMagnitude = gPlayer->targetSpeed = 0.0f;
             ((void (*)(s32))player_set_anim)(0x2B);
         }
         d = gDialog;

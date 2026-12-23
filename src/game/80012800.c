@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 typedef struct { u8 p0[0xA4]; f32 spdA4; u8 pA8[0x80]; u16 hp128; } ErZ;
@@ -207,7 +208,6 @@ extern u16 gEnemy11HintStep;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
-extern void *gPlayer;
 extern f32 **gCurLevel;
 extern M2C_UNK gIdentityMatrix;
 extern M2C_UNK gAnimInfo;
@@ -508,8 +508,8 @@ void player_gfx_setup(GfxW **gp, u32 seg, u16 state) {
         GW(g++, 0x1020040, seg - 0x80000000);
     }
     GW(g++, 0xBC000C06, gAnimDisplayLists[gPlayerStateAnims[state].anim].dlAlt);
-    if (((u8 *)gPlayer)[0x5CD] != 0) {
-        GW(g++, 0x6000000, *(u32 *)((u8 *)gPlayer + 0x564));
+    if (gPlayer->characterSwapped != 0) {
+        GW(g++, 0x6000000, gPlayer->animSegment);
     } else {
         GW(g++, 0x6000000, gAnimDisplayLists[gPlayerStateAnims[state].anim].dl);
     }
@@ -574,10 +574,10 @@ void anim_stream_dma_load(s32 state, s32 frame, s16 *out)
 typedef struct { u8 p0[0xC]; u16 frameSize; u8 pE[6]; u32 dl; u32 dlAlt; } AnimInfo;
 void anim_stream_advance(GfxW **gp)
 {
-  u8 *pl;
-  u16 st = *((u16 *) (((u8 *) gPlayer) + 0x56C));
+  Player *pl;
+  u16 st = gPlayer->bossAnim;
   AnimInfo *a = &((AnimInfo *) (&gAnimInfo))[gPlayerStateAnims[st].anim];
-  u32 base = *((u32 *) (((u8 *) gPlayer) + 0x560));
+  u32 base = gPlayer->animDataOffset;
   GfxW *g;
   u8 *new_var;
   if (st != 0x11)
@@ -589,8 +589,8 @@ void anim_stream_advance(GfxW **gp)
     }
   }
   g = *gp;
-  pl = (u8 *) gPlayer;
-  base += ((*((u16 *) (pl + 0x56E))) * a->frameSize) * 16;
+  pl = gPlayer;
+  base += (pl->bossAnimFrame * a->frameSize) * 16;
   {
     GfxW *_g = (GfxW *) (g++);
     _g->w0 = 0x1020040;
@@ -604,12 +604,12 @@ void anim_stream_advance(GfxW **gp)
     _g->w1 = base;
   }
   ;
-  if (pl[0x5CD] == 0)
+  if (pl->characterSwapped == 0)
   {
     {
       GfxW *_g = (GfxW *) (g++);
       _g->w0 = 0x6000000;
-      _g->w1 = *((u32 *) (pl + 0x564));
+      _g->w1 = pl->animSegment;
     }
     ;
   }
@@ -1590,7 +1590,7 @@ s32 enemy_can_act(u8 *o) {
         zero = 0;
         blocked = (*(u16 *)(o + 0xA8) & 4) == zero;
     }
-    if (*((u8 *)gPlayer + 0xC0) != 0 && *(u16 *)(o + 0x9A) != 0x4C) {
+    if (gPlayer->controlLocked != 0 && *(u16 *)(o + 0x9A) != 0x4C) {
         blocked = 1;
     }
     return blocked ^ 1;
@@ -2200,9 +2200,9 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x18:
       if (type == 7)
     {
-      q.x = HEF(0x70, f32) - (*((f32 *) (((u8 *) gPlayer) + 0x30)));
+      q.x = HEF(0x70, f32) - gPlayer->mtx[3][0];
       q.y = 0.0f;
-      q.z = HEF(0x78, f32) - (*((f32 *) (((u8 *) gPlayer) + 0x38)));
+      q.z = HEF(0x78, f32) - gPlayer->mtx[3][2];
       if (((HEF(0x60, f32) * q.x) + (HEF(0x68, f32) * q.z)) < (-0.8f))
       {
         HAIS(o, 6);
@@ -2520,7 +2520,7 @@ void enemy_reset(u8 *e, u16 *def) {
     *(s16 *)(e + 0xB6) = 0;
     (*(ErC **)e)->spdA4 = def[1] / 128.0f;
     (*(ErC **)e)->hp128 = def[0];
-    if (((u8 *)gPlayer)[0x5B0] != 0) {
+    if (gPlayer->altCharacter != 0) {
         (*(ErC **)e)->hp128 *= 2;
     }
     (*(ErC **)e)->sc12C = 1.0f;
@@ -2554,7 +2554,7 @@ void enemy_ai_19(u8 **o, u8 *d)
   f32 sc;
   u16 n;
   u8 *p;
-  u8 *pl;
+  Player *pl;
   Ea19V pos;
   Ea19V dir;
   f32 t;
@@ -2621,7 +2621,7 @@ void enemy_ai_19(u8 **o, u8 *d)
       *((u16 *) (((u8 *) o) + 0xB6)) = 0;
       ((ErZ *) (*o))->spdA4 = ((f32) (*((u16 *) (d + 2)))) / 128.0f;
       ((ErZ *) (*o))->hp128 = *((u16 *) d);
-      if (((u8 *) gPlayer)[0x5B0] != 0)
+      if (gPlayer->altCharacter != 0)
     {
       ((ErZ *) (*o))->hp128 *= 2;
     }
@@ -2683,22 +2683,22 @@ void enemy_ai_19(u8 **o, u8 *d)
       if (((*((u16 *) (e + 0x13A))) != 2) && ((*((u16 *) (e + 0x13C))) == 7))
     {
       char_anim_play(2, (f32 *) e);
-      pos.x -= *((f32 *) (((u8 *) gPlayer) + 0x30));
-      pos.y -= *((f32 *) (((u8 *) gPlayer) + 0x34));
-      pos.z -= *((f32 *) (((u8 *) gPlayer) + 0x38));
-      if (((((pos.x * pos.x) + (pos.y * pos.y)) + (pos.z * pos.z)) < 49.0f) && ((*((u16 *) (((u8 *) gPlayer) + 0xC8))) != 0x1F))
+      pos.x -= gPlayer->mtx[3][0];
+      pos.y -= gPlayer->mtx[3][1];
+      pos.z -= gPlayer->mtx[3][2];
+      if (((((pos.x * pos.x) + (pos.y * pos.y)) + (pos.z * pos.z)) < 49.0f) && (gPlayer->anim != 0x1F))
       {
         ai_damage_player((f32 **) o);
       }
     }
     else
     {
-      pl = (u8 *) gPlayer;
-      if ((!(pl[0x2F4] & 1)) && ((*((s32 *) (pl + 0x2F0))) != 0x11))
+      pl = gPlayer;
+      if ((!(pl->flags & 1)) && (pl->state != 0x11))
       {
-        pos.x -= *((f32 *) (pl + 0x30));
-        pos.y -= *((f32 *) (pl + 0x34));
-        pos.z -= *((f32 *) (pl + 0x38));
+        pos.x -= pl->mtx[3][0];
+        pos.y -= pl->mtx[3][1];
+        pos.z -= pl->mtx[3][2];
         v = ((pos.x * pos.x) + (pos.y * pos.y)) + (pos.z * pos.z);
         if (v < ((sc * 49.0f) * sc))
         {
@@ -2827,7 +2827,7 @@ typedef struct { f32 m[4][4]; } Ea27M;
 #define E27F(off) (*(f32 *)(e + (off)))
 void enemy_ai_27(u8 **o, u8 *d) {
     u8 *e = *o;
-    u8 *pl;
+    Player *pl;
     f32 pos[3];
     f32 dist;
     f32 f;
@@ -2848,9 +2848,9 @@ void enemy_ai_27(u8 **o, u8 *d) {
         E27(0xB4, u16) = 0;
         E27(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -2878,7 +2878,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
         *(f32 *)(d + 0x30) = 0.0f;
         break;
     case 0:
-        if ((((u8 *)gPlayer)[0x2F4] & 8) || (u32)(*(u16 *)((u8 *)gPlayer + 0xC8) - 0x1B) < 2) {
+        if ((gPlayer->flags & 8) || (u32)(gPlayer->anim - 0x1B) < 2) {
             ((void (*)(void *, f32))ai_wander_random)(o, 100.0f);
             ((void (*)(void *, s32))ai_set_state)(o, 10);
             E27(0xAE, u16) = 60;
@@ -2989,7 +2989,7 @@ void enemy_ai_28(u8 **o, u8 *d) {
     u8 *e;
     s32 bl;
     u8 *a;
-    u8 *pp;
+    Player *pp;
     u8 *k;
     u8 *m;
     f32 dy;
@@ -3014,9 +3014,9 @@ void enemy_ai_28(u8 **o, u8 *d) {
             E28(0xB4, u16) = 0;
             E28(0xB6, u16) = 0;
             ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-            pp = (u8 *)gPlayer;
+            pp = gPlayer;
             *(u16 *)(*o + 0x128) = *(u16 *)d;
-            if (pp[0x5B0] != 0) {
+            if (pp->altCharacter != 0) {
                 *(u16 *)(*o + 0x128) *= 2;
             }
             *(f32 *)(*o + 0x12C) = 1.0f;
@@ -3065,15 +3065,15 @@ void enemy_ai_28(u8 **o, u8 *d) {
                     v.z = *(f32 *)(*(u8 **)(d + 0x20) + 0xA8) / 8.0f - *(f32 *)(e + 0x78);
                     dy = *(f32 *)(*(u8 **)(d + 0x20) + 0xA4) / 8.0f - *(f32 *)(e + 0x74);
                 } else {
-                    v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
+                    v.x = gPlayer->mtx[3][0] - *(f32 *)(e + 0x70);
                     v.y = 0.0f;
-                    v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
+                    v.z = gPlayer->mtx[3][2] - *(f32 *)(e + 0x78);
                     ang = rand_float() * 6.28f;
                     q.x = cos_table(ang) * (f32) * (u16 *)(d + 0xA);
                     q.z = sin_table(ang) * (f32) * (u16 *)(d + 0xA);
                     v.x += q.x;
                     v.z += q.z;
-                    dy = *(f32 *)((u8 *)gPlayer + 0x34) - *(f32 *)(e + 0x74);
+                    dy = gPlayer->mtx[3][1] - *(f32 *)(e + 0x74);
                 }
                 { f64 r = __builtin_fsqrt(v.x * v.x + v.z * v.z); register Ea27V *a asm("a0"); vp = &v; a = vp; asm(""::"r"(a)); dist = r; ((f32 (*)(Ea27V *))vec3_normalize)(a); }
                 dist /= 2.4f;
@@ -3315,7 +3315,7 @@ void enemy_ai_22(f32 **o_, f32 **d_)
       f32 f = (*((u16 *) (d + 2))) / 128.0f;
       ((ErZ *) (*((u8 **) o)))->spdA4 = f;
       ((ErZ *) (*((u8 **) o)))->hp128 = *((u16 *) d);
-      if (((u8 *) gPlayer)[0x5B0])
+      if (gPlayer->altCharacter)
       {
         ((ErZ *) (*((u8 **) o)))->hp128 <<= 1;
       }
@@ -3414,7 +3414,7 @@ typedef struct { f32 x, y, z; } Ea23V;
 void enemy_ai_23(u8 **o, u8 *d) {
     u8 *e = *o;
     Ea23V v;
-    u8 *pl;
+    Player *pl;
 
     ((void (*)(void *))char_move)(e);
     if ((u8)((s32 (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0)) {
@@ -3441,9 +3441,9 @@ void enemy_ai_23(u8 **o, u8 *d) {
         E23(0xB4, u16) = 0;
         E23(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -3476,9 +3476,9 @@ void enemy_ai_23(u8 **o, u8 *d) {
         char_set_velocity(e, (f32) * (u16 *)(d + 2) / 128.0f);
         if (ai_manhattan_dist_to_obj((f32 *)e, gPlayer) < 10.0f &&
             (u8)player_add_health(gPlayer, *(u16 *)(d + 6) * -1)) {
-            v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
+            v.x = gPlayer->mtx[3][0] - *(f32 *)(e + 0x70);
             v.y = 0.0f;
-            v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
+            v.z = gPlayer->mtx[3][2] - *(f32 *)(e + 0x78);
             ((f32 (*)(Ea23V *))vec3_normalize)(&v);
             player_start_knockback(gPlayer, 2.0f * v.x, 2.0f * v.z);
             E23(0xAE, u16) = 0x14;
@@ -3590,7 +3590,7 @@ void enemy_ai_31(u8 **o, u8 *d) {
     s32 mv;
     u8 *an;
     s32 bl;
-    u8 *pl;
+    Player *pl;
     Ea31V v;
     s32 i;
     s32 best;
@@ -3613,9 +3613,9 @@ void enemy_ai_31(u8 **o, u8 *d) {
         E31(0xB4, u16) = 0;
         E31(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -3670,9 +3670,9 @@ void enemy_ai_31(u8 **o, u8 *d) {
                 if ((*(u8 **)(an + 0x120))[*(u16 *)(e + 0x13C) * 10 + 3] != 0 &&
                     *(u16 *)(e + 0x128) != 0 && (u8)player_add_health(gPlayer, -*(s16 *)(d + 6))) {
                     ((void (*)(void *, s32))ai_play_sfx)(e, 0);
-                    v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
+                    v.x = gPlayer->mtx[3][0] - *(f32 *)(e + 0x70);
                     v.y = 0.0f;
-                    v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
+                    v.z = gPlayer->mtx[3][2] - *(f32 *)(e + 0x78);
                     ((f32 (*)(Ea31V *))vec3_normalize)(&v);
                     ((void (*)(void *, f32, f32))player_start_knockback)(gPlayer, v.x * 4.0f, v.z * 4.0f);
                     return;
@@ -3721,7 +3721,7 @@ void enemy_ai_12(u8 **o, u8 *d) {
     f32 fwd;
     f32 k;
     f32 *m;
-    u8 *pl;
+    Player *pl;
 
     ((void (*)(void *))char_move)(e);
     ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
@@ -3746,9 +3746,9 @@ void enemy_ai_12(u8 **o, u8 *d) {
         E12(0xB4, u16) = 0;
         E12(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -3884,7 +3884,7 @@ void enemy_ai_10(u8 **o, u8 *d) {
     u8 *e;
     s32 bl;
     s32 st;
-    u8 *pl;
+    Player *pl;
     u8 a;
     f32 tr;
     s32 f;
@@ -3936,9 +3936,9 @@ void enemy_ai_10(u8 **o, u8 *d) {
         E10(0xB4, u16) = 0;
         E10(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -4210,7 +4210,7 @@ typedef struct { f32 x, y, z; } Ea08V;
     }
 void enemy_ai_08(u8 **o, u8 *d) {
     u8 *e = *o;
-    u8 *pl;
+    Player *pl;
     s32 fire = 0;
     f32 dist;
     f32 sp;
@@ -4225,9 +4225,9 @@ void enemy_ai_08(u8 **o, u8 *d) {
         E08(0xB4, u16) = 0;
         E08(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -4351,7 +4351,7 @@ void enemy_ai_06(u8 *o, u8 *d)
         *(s16 *)(o + 0xB6) = 0;
         ((ErZ *)E06C)->spdA4 = *(u16 *)(d + 2) / 128.0f;
         ((ErZ *)E06C)->hp128 = *(u16 *)d;
-        if (((u8 *)gPlayer)[0x5B0]) ((ErZ *)E06C)->hp128 <<= 1;
+        if (gPlayer->altCharacter) ((ErZ *)E06C)->hp128 <<= 1;
         *(f32 *)(E06C + 0x12C) = 1.0f;
         E06C[0x12A] = 0;
         *(u16 *)(E06C + 0x13C) = 0;
@@ -4432,7 +4432,7 @@ void enemy_ai_09(u8 **o, u8 *d) {
     u8 *e = *o;
     s32 mv;
     u8 snd = 0;
-    u8 *pl;
+    Player *pl;
     u8 *s;
     Ea09V v;
     Ea09V b;
@@ -4467,9 +4467,9 @@ void enemy_ai_09(u8 **o, u8 *d) {
         E09(0xB4, u16) = 0;
         E09(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -4542,9 +4542,9 @@ void enemy_ai_09(u8 **o, u8 *d) {
         obj_spawn(0x08C904AC, 1, &p.x, (f32) * (u16 *)(d + 0xC), 0, 0);
         if (ai_manhattan_dist_to_obj((f32 *)e, gPlayer) < (f32) * (u16 *)(d + 0xC)) {
             if ((u8)player_add_health(gPlayer, *(u16 *)(d + 6) * -1)) {
-                v.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(e + 0x70);
+                v.x = gPlayer->mtx[3][0] - *(f32 *)(e + 0x70);
                 v.y = 0.0f;
-                v.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(e + 0x78);
+                v.z = gPlayer->mtx[3][2] - *(f32 *)(e + 0x78);
                 ((f32 (*)(Ea09V *))vec3_normalize)(&v);
                 player_start_knockback(gPlayer, 2.0f * v.x, 2.0f * v.z);
             }
@@ -4691,7 +4691,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
         }
         break;
     case 6:
-        ((u8 *)gPlayer)[0xC0] = 1;
+        gPlayer->controlLocked = 1;
         char_anim_play(9, (f32 *)e);
         pitch = -6.0f;
         if (((f32 (*)(void *))ai_dist_to_target)(o) > 6.0f) {
@@ -4990,9 +4990,9 @@ void enemy_ai_21(u8 **o, u8 *d) {
             }
             obj_spawn(0x09B40418, 1, &pos.x, sc, NULL, 0);
             if (ai_manhattan_dist_to_obj((f32 *)*o, gPlayer) < 12.0f && (u8)player_add_health(gPlayer, -5)) {
-                dir.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(*o + 0x70);
+                dir.x = gPlayer->mtx[3][0] - *(f32 *)(*o + 0x70);
                 dir.y = 0.0f;
-                dir.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(*o + 0x78);
+                dir.z = gPlayer->mtx[3][2] - *(f32 *)(*o + 0x78);
                 ((f32 (*)(Ea21V *))vec3_normalize)(&dir);
                 player_start_knockback(gPlayer, dir.x * 3.0f, dir.z * 3.0f);
             }
@@ -5033,9 +5033,9 @@ void enemy_ai_26(u8 *e, u8 *d) {
         up.x = 0.0f;
         up.z = 0.0f;
         up.y = 1.0f;
-        dir.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(o + 0x70);
+        dir.x = gPlayer->mtx[3][0] - *(f32 *)(o + 0x70);
         dir.y = 0.0f;
-        dir.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(o + 0x78);
+        dir.z = gPlayer->mtx[3][2] - *(f32 *)(o + 0x78);
         ((f32 (*)(Ea26V *))vec3_normalize)(&dir);
         c = *(f32 *)(d + 0x24) * dir.z - *(f32 *)(d + 0x2C) * dir.x;
         dir = *(Ea26V *)(d + 0x24);
@@ -5061,9 +5061,9 @@ void enemy_ai_26(u8 *e, u8 *d) {
             src.z = fp->z / 10.0f;
             zero.x = zero.y = zero.z = 0.0f;
             ((void (*)(Ea26V *, void *, Ea26V *))mtx_mul_vec3)(&src, m, &src);
-            aim.x = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(o + 0x70);
-            aim.y = (*(f32 *)((u8 *)gPlayer + 0x34) + 4.0f) - src.y;
-            aim.z = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(o + 0x78);
+            aim.x = gPlayer->mtx[3][0] - *(f32 *)(o + 0x70);
+            aim.y = (gPlayer->mtx[3][1] + 4.0f) - src.y;
+            aim.z = gPlayer->mtx[3][2] - *(f32 *)(o + 0x78);
             ((f32 (*)(Ea26V *))vec3_normalize)(&aim);
             ((void (*)(s32, s32, Ea26V *, Ea26V *, s32, Ea26V, s32))projectile_fire)(-2, -1, &src, &aim, 0x14, zero, 0xFFFF);
             src.x = -(f32)fp->x / 13.0f;
@@ -5114,7 +5114,7 @@ void enemy_ai_17(f32 **arg0, f32 **arg1)
         *(s16 *)(o + 0xB6) = 0;
         ((ErZ *)E17C)->spdA4 = *(u16 *)(d + 2) / 128.0f;
         ((ErZ *)E17C)->hp128 = *(u16 *)d;
-        if (*((u8 *)gPlayer + 0x5B0) != 0) {
+        if (gPlayer->altCharacter != 0) {
             ((ErZ *)E17C)->hp128 *= 2;
         }
         *(f32 *)(E17C + 0x12C) = 1.0f;
@@ -5194,7 +5194,7 @@ void enemy_ai_04(u8 **o, u8 *d) {
     u8 *v;
     u8 a;
     s32 al;
-    u8 *pl;
+    Player *pl;
 
     ((void (*)(void *))char_move)(e);
     ((void (*)(void *, s32, s32))char_anim_play_blend)(e, 0, 0);
@@ -5239,9 +5239,9 @@ skip:
         E04(0xB4, u16) = 0;
         E04(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -5345,7 +5345,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
     f32 cs[4];
     Ea02V pos;
     u8 *e;
-    u8 *pl;
+    Player *pl;
     s32 f;
     s32 s;
     f32 pd;
@@ -5410,9 +5410,9 @@ void enemy_ai_02(u8 **o, u8 *d) {
         E02(0xB4, u16) = 0;
         E02(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -5662,7 +5662,7 @@ void enemy_ai_29(u8 *o, u16 *cfg) {
         *(u16 *)(o + 0xB6) = 0;
         ((ErZ *)E29C)->spdA4 = (f32)cfg[1] / 128.0f;
         ((ErZ *)E29C)->hp128 = cfg[0];
-        if (*((u8 *)gPlayer + 0x5B0)) {
+        if (gPlayer->altCharacter) {
             ((ErZ *)E29C)->hp128 *= 2;
         }
         *(f32 *)(E29C + 0x12C) = 1.0f;
@@ -5724,7 +5724,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
     u8 n;
     f32 f;
     s16 k;
-    u8 *pl;
+    Player *pl;
     f32 z;
     u8 *lv;
 
@@ -5757,9 +5757,9 @@ void enemy_ai_30(u8 **o, u8 *d) {
         E30(0xB4, u16) = 0;
         E30(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -5936,7 +5936,7 @@ void enemy_ai_11(u8 **o, u8 *d) {
     Ea11V dir;
     Ea11V old;
     u8 *e;
-    u8 *pl;
+    Player *pl;
     u8 *p;
     u16 a8;
     s32 idx;
@@ -5991,9 +5991,9 @@ void enemy_ai_11(u8 **o, u8 *d) {
         E11(0xB4, u16) = 0;
         E11(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -6176,7 +6176,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
     u8 *e = *o;
     s32 mv;
     u8 see;
-    u8 *pl;
+    Player *pl;
 
     mv = ((s32 (*)(void *, s32))ai_move_step)(e, 1);
     if ((u8)mv && E14(0xAA, u16) != 0xB) {
@@ -6215,9 +6215,9 @@ void enemy_ai_14(u8 **o, u8 *d) {
         E14(0xB4, u16) = 0;
         E14(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = (f32) * (u16 *)(d + 2) / 128.0f;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -6331,7 +6331,7 @@ void enemy_ai_15(f32 **o_, f32 **d_) {
         *(u16 *)(o + 0xB6) = 0;
         ((ErZ *)E15C)->spdA4 = d[1] / 128.0f;
         ((ErZ *)E15C)->hp128 = d[0];
-        if (((u8 *)gPlayer)[0x5B0] != 0) {
+        if (gPlayer->altCharacter != 0) {
             ((ErZ *)E15C)->hp128 *= 2;
         }
         *(f32 *)(E15C + 0x12C) = 1.0f;
@@ -6719,7 +6719,7 @@ void npc_talk_update(u8 *l) {
         if (((u8 (*)(void))dialog_is_open)()) {
             { s32 m = *(u16 *)(o + 0xA8) & 4; busy = m == 0; }
         }
-        if (((u8 *)gPlayer)[0xC0] != 0 && *(u16 *)(o + 0x9A) != 0x4C) {
+        if (gPlayer->controlLocked != 0 && *(u16 *)(o + 0x9A) != 0x4C) {
             busy = 1;
         }
         { u8 go = busy ^ 1; if (--((NtuL *)l)->e[i].t == 0xFF && go) {
@@ -6784,7 +6784,7 @@ u8 flyer_ai_update(u8 **o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
     u8 hit;
     s32 x;
     s32 t;
-    u8 *pl;
+    Player *pl;
 
     go = 0;
     bl = 0;
@@ -6825,9 +6825,9 @@ u8 flyer_ai_update(u8 **o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
         F(0xB4, u16) = 0;
         F(0xB6, u16) = 0;
         ((f32 *)*o)[0xA4 / 4] = FSPD;
-        pl = (u8 *)gPlayer;
+        pl = gPlayer;
         *(u16 *)(*o + 0x128) = *(u16 *)d;
-        if (pl[0x5B0] != 0) {
+        if (pl->altCharacter != 0) {
             *(u16 *)(*o + 0x128) *= 2;
         }
         *(f32 *)(*o + 0x12C) = 1.0f;
@@ -6918,7 +6918,7 @@ u8 flyer_ai_update(u8 **o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
         ((void (*)(void *))ai_target_player)(o);
         FTURN(0.2f);
         if ((bl != 0) & (nb == 0)) {
-            if (((u8 *)gPlayer)[0x2F4] & 3) {
+            if (gPlayer->flags & 3) {
                 hit = ((s32 (*)(void *, u16, f32))ai_check_hit_player_sphere)(e, a1, 0.0f);
             } else {
                 hit = ((s32 (*)(void *, u16))ai_check_hit_player)(e, a1);

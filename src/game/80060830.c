@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
@@ -23,7 +24,6 @@ void spline_eval_hermite(f32 *arg0, void *arg1, void *arg2, f32 arg3); /* static
 void levobj_update_bounds();
 void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
 extern M2C_UNK gSfxDefLoop;
-extern void *gPlayer;
 extern void *gCurLevel;
 extern s32 gLevelObjFlag10Count;
 extern M2C_UNK gSfxPlayer;

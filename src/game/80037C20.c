@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 extern u8 gLevelExitKind;
@@ -394,7 +395,6 @@ f32 mtxf_project_y(f32 m[4][4], f32 x, f32 y, f32 z) {
     return (x * m[0][1] + y * m[1][1] + z * m[2][1] + m[3][1]) / __builtin_fabs(w);
 }
 
-extern void *gPlayer;
 extern u32 gFarDistance;
 static inline f32 wds_px(f32 *m, f32 x, f32 y, f32 z) {
     f32 w = x * m[3] + y * m[7] + z * m[11] + m[15];
@@ -435,9 +435,9 @@ u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
   register f32 ss asm("$f2");
   register f32 hf asm("$f6");
   register f32 t asm("$f2");
-  if ((*((s32 *) (((u8 *) gPlayer) + 0x2F0))) == 24)
+  if (gPlayer->state == 24)
   {
-    f32 a = *((f32 *) (((u8 *) gPlayer) + 0x4D4));
+    f32 a = gPlayer->aimPitch;
     if (a < (-0.61086524f))
     {
       return 1;
@@ -497,7 +497,6 @@ u8 obj_is_on_screen(f32 *m, u8 *o, u8 *c, f32 x, f32 z)
   return 1;
 }
 
-extern void *gPlayer;
 extern u32 gFarDistance;
 s32 cell_is_on_screen(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 d;
@@ -508,8 +507,8 @@ s32 cell_is_on_screen(f32 *m, u8 *c, f32 x, f32 z, f32 dx, f32 dz, u16 n) {
     f32 w;
     f32 r;
 
-    if (*(s32 *)((u8 *)gPlayer + 0x2F0) == 24) {
-        f32 a = *(f32 *)((u8 *)gPlayer + 0x4D4);
+    if (gPlayer->state == 24) {
+        f32 a = gPlayer->aimPitch;
         if (a < -0.61086524f) {
             return 1;
         }
@@ -1650,7 +1649,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     if (!(u8)((s32 (*)(void))dialog_is_open)()) {
         ((void (*)(void *))triggers_update)(lv);
     }
-    ((u8 *)gPlayer)[0x2A2] = 0;
+    gPlayer->onMovingPlatform = 0;
     if (*(s32 *)(pl + 0xF4) != 4) {
         ((void (*)(void *, void *))levobj_update_all)(lv, pl);
     }
@@ -1661,7 +1660,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         ((void (*)(void *))camera_follow_target)(gPlayer);
         ((void (*)(void *, void *))camera_follow_update)(gCamera, gPlayer);
         ((void (*)(void *, void *, void *))mtxf_mul)(gCamera + 0xC8, gCamera + 0x108, gCamera + 0x148);
-        ((u8 *)gPlayer)[0x2F4] &= 0xC7;
+        gPlayer->flags &= 0xC7;
         return;
     }
     ((void (*)(void *))player_regen_ammo)(pl);
@@ -1669,7 +1668,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     if (*(s32 *)((u8 *)gCurLevel + 0x250) == 2) {
         ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)gCurLevel + 0x168));
     }
-    if (*(s32 *)((u8 *)gPlayer + 0x290) != 0 && ((u8 *)gPlayer)[0x32A] == 2) {
+    if (gPlayer->cameraRideTimer != 0 && gPlayer->demoState == 2) {
         ((void (*)(void *))cont_check_demo_exit)(cont);
     } else {
         ((void (*)(void *))input_update)(cont);
@@ -1679,7 +1678,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         case 0:
         case 2:
         if (gRealCam == 1) {
-            if (*(s32 *)((u8 *)gPlayer + 0x2F0) == 0x18) {
+            if (gPlayer->state == 0x18) {
                 ((void (*)(void *, void *, void *))camera_compute_lookat)(&gu_cam, gControllerState, gPlayer);
             } else {
                 ((void (*)(void *, void *, f32, f32, f32, f32, f32))camera_update)(
@@ -1708,7 +1707,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
     n.m[3][2] -= gu_cz;
     ((void (*)(void *, void *, void *))mtxf_mul)(&m, &n, &m);
     ((void (*)(void))player_update_idle_timer)();
-    if (*(s32 *)((u8 *)gPlayer + 0x290) == 0) {
+    if (gPlayer->cameraRideTimer == 0) {
         switch (*(s32 *)(pl + 0xF4)) {
         case 0:
             if (screen_wipe_get_state() != 3) {
@@ -1720,12 +1719,12 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
             ((void (*)(void *, void *, void *))bossfight_update)(pl, cont, gCamera);
             break;
         }
-        ((u8 *)gPlayer)[0x2A4] = ((u8 *)gPlayer)[0x2A3] == 1;
-        ((u8 *)gPlayer)[0x2A3] = 0;
+        gPlayer->inputBlockedChanged = gPlayer->inputBlocked == 1;
+        gPlayer->inputBlocked = 0;
     } else {
-        ((u8 *)gPlayer)[0x2A4] = ((u8 *)gPlayer)[0x2A3] == 0;
-        ((u8 *)gPlayer)[0x2A3] = 1;
-        (*(s32 *)((u8 *)gPlayer + 0x290))--;
+        gPlayer->inputBlockedChanged = gPlayer->inputBlocked == 0;
+        gPlayer->inputBlocked = 1;
+        gPlayer->cameraRideTimer--;
         ((void (*)(void *))player_tick)(gPlayer);
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF0000);
@@ -1763,7 +1762,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
             ((void (*)(void *, s32, s32))levobj_run)(t, 0, 0);
         }
     }
-    if (*(s32 *)((u8 *)gPlayer + 0xF4) == 2) {
+    if (gPlayer->mode == 2) {
         ((void (*)(void))bossfight_update_reward)();
     }
     ((void (*)(s32))frame_timer_mark)(0x01FF00FF);

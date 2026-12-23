@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -88,7 +89,6 @@ extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern u16 gBossRewardModelIds;
 extern u16 D_800AEE36;
-extern void **gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
@@ -554,7 +554,7 @@ s32 bossfight_move_racer(u8 *o, u8 *in) {
                     if (*(u16 *)(*(u8 **)(t + 4) + 0x9A) == 0x66 && *(s32 *)(t + 0xE70) == 0 && t[0xE74] == 0) {
                         sfx_play(&gSfxPlayer, 0xA0, 0x7F, 0x64, gPlayer, 1);
                         PT[0xE74] = 0x40;
-                        ((u8 *)gPlayer)[0x5CD] ^= 1;
+                        gPlayer->characterSwapped ^= 1;
                     }
                 }
             }
@@ -770,7 +770,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
     ;
   }
   else
-    if (((*(((u8 *) gPlayer) + 0x5CD)) != 0) && (!((*((s32 *) (((u8 *) gCurLevel) + 0x250))) & 0xF)))
+    if (((gPlayer->characterSwapped) != 0) && (!((*((s32 *) (((u8 *) gCurLevel) + 0x250))) & 0xF)))
   {
     bossfight_drop_item(1, 0);
   }
@@ -966,8 +966,8 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
               a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x46;
               if (type == 0x66)
               {
-                *((s16 *) (((u8 *) gPlayer) + 0x56C)) = 0x26;
-                *((s16 *) (((u8 *) gPlayer) + 0x56E)) = 0;
+                *(s16 *)&gPlayer->bossAnim = 0x26;
+                *(s16 *)&gPlayer->bossAnimFrame = 0;
                 a->b37 = 0xC;
                 a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x5A;
               }
@@ -1048,7 +1048,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
     }
     if ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE74)) >= 0x30)
     {
-      *(((u8 *) gPlayer) + 0x5CD) ^= 1;
+      gPlayer->characterSwapped ^= 1;
     }
   }
   h = a->h3A != 0;
@@ -1057,7 +1057,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
     a->h3A--;
     return;
   }
-  if ((((a->b32 != 0) && ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC)) != 0)) && (a->b35 == 0)) && ((*(((u8 *) gPlayer) + 0x5CD)) == 0))
+  if ((((a->b32 != 0) && ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC)) != 0)) && (a->b35 == 0)) && ((gPlayer->characterSwapped) == 0))
   {
     d[0] = (*((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC))) - a->pos[0];
     d[2] = (*((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDD4))) - a->pos[2];
@@ -1166,7 +1166,7 @@ void bossfight_collect_item(s32 idx, s32 k) {
                 player_set_anim_raw(0x25);
                 obj_spawn(0x8C904AC, 1, (f32 *)s, 20.0f, 0, 0);
                 player_add_health(gPlayer, -10);
-                *(s32 *)((u8 *)gPlayer + 0x318) = 0;
+                gPlayer->hurtTimer = 0;
                 PMS_B[0xE01] += *(u8 *)(*(u8 **)(PMS_B + 0xE14) + 7);
                 s[0x1C] = 4;
                 s[0x1D] = 2;
@@ -1188,8 +1188,8 @@ inline void bossfight_update_boss_anim(void) {
 
     temp_s0 = M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
     temp_a1 = (u8 *)gPlayer + 0x4E0;
-    if ((M2C_FIELD(gPlayer, u16 *, 0x56C) != 0x24) || (M2C_FIELD(gCurLevel, s32 *, 0x250) & 1)) {
-        M2C_FIELD(gPlayer, u16 *, 0x56E) = (u16)(M2C_FIELD(gPlayer, u16 *, 0x56E) + 1);
+    if ((gPlayer->bossAnim != 0x24) || (M2C_FIELD(gCurLevel, s32 *, 0x250) & 1)) {
+        gPlayer->bossAnimFrame = (u16)(gPlayer->bossAnimFrame + 1);
     }
     if (M2C_FIELD(temp_a1, u16 *, 0x8E) >= ((u8 *)&gPlayerAnimFrameCounts)[M2C_FIELD(temp_a1, u16 *, 0x8C) * 0x18]) {
         M2C_FIELD(temp_a1, u16 *, 0x8C) = 0x11U;
@@ -1253,8 +1253,8 @@ inline void bossfight_set_player_char_anim(s32 arg0) {
 }
 
 void player_set_anim_raw(s16 arg0) {
-    M2C_FIELD(gPlayer, s16 *, 0xC8) = arg0;
-    M2C_FIELD(gPlayer, s16 *, 0xCA) = 0;
+    *(s16 *)&gPlayer->anim = arg0;
+    *(s16 *)&gPlayer->animFrame = 0;
 }
 
 inline void bossfight_blend_boss_anim(void) {
@@ -1703,8 +1703,8 @@ s32 bossfight_init(u8 **obj, u8 init)
     ((PiPl *) ((u8 *) gPlayer))->ca = 0;
     char_anim_play(2, *(*((void ***) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))));
     *((s16 *) ((*(*((u8 ***) (*((u8 **) (((u8 *) gPlayer) + 0x48C)))))) + 0x13C)) = 0;
-    *((f32 *) (((u8 *) gPlayer) + 0x34)) += 10.0f;
-    *((PiV *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC)) = *((PiV *) (((u8 *) gPlayer) + 0x30));
+    gPlayer->mtx[3][1] += 10.0f;
+    *((PiV *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC)) = *(PiV *)&gPlayer->mtx[3][0];
     *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDD8)) = *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDDC)) = *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDE0)) = 0.0f;
     *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDF0)) = 1.0f;
     *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDE4)) = 1.0f;
@@ -1814,7 +1814,7 @@ s32 bossfight_init(u8 **obj, u8 init)
     sfx_play(&gSfxPlayer, 0xD7, 0x32, 0x55, gPlayer, 1);
     return 1;
   }
-  if ((*((s32 *) (((u8 *) gPlayer) + 0xF4))) != 2)
+  if (gPlayer->mode != 2)
   {
     return 0;
   }
@@ -1904,7 +1904,7 @@ void boss_defeat(void) {
                      M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void **, 0), void **, 0xB8),
                                s16 *, 0x26),
                      1, gCurLevel);
-        M2C_FIELD(gPlayer, s8 *, 0x5CD) = 0;
+        *(s8 *)&gPlayer->characterSwapped = 0;
     }
 }
 
@@ -4706,14 +4706,14 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                 }
                 break;
             case 7:
-                if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
+                if (gPlayer->mode != 2) {
                     player_set_anim(6, pl);
                     OP(0x2F6, s16) = 0xE;
                     player_set_anim_frame(0xE, pl);
                 }
                 gDeathCause = 3;
                 sfx_play_voice_line(&gSfxPlayer, 0x7A, 0x7F, 0x64, &gCameraMatrix, 0, 1);
-                *(s32 *)((u8 *)gPlayer + 0xF4) = 4;
+                gPlayer->mode = 4;
                 break;
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -93,7 +94,6 @@ extern s32 gFireIdle;
 extern s32 gBPressWindow;
 extern s32 gIdleInputCount;
 extern u8 gDebugCodeState;
-extern void *gPlayer;
 extern void *gCurLevel;
 extern u8 gShowFps;
 extern u8 gFreezeFrame;
@@ -408,7 +408,7 @@ void frame_timer_end(void) {
     dt = prof_get_ms(0);
     if (gLevelExitTimer != 0) {
         gFrameTimeScale = gTimeScale = 1.0f;
-    } else if (gFrameCompensate == 0 || *(u8 *)((u8 *)gPlayer + 0x32A) == 2 || *(u8 *)((u8 *)gPlayer + 0x2A2) != 0) {
+    } else if (gFrameCompensate == 0 || gPlayer->demoState == 2 || gPlayer->onMovingPlatform != 0) {
         gFrameTimeScale = gTimeScale = 0.73f;
     } else {
         gFrameTimeScale = gTimeScale = dt / 0.05f;
@@ -786,7 +786,7 @@ void cont_check_demo_exit(ContCtx *c) {
         p = &gContPads[c->port];
         if (c->port >= 0 && p->button != 0) {
             screen_wipe_start(0xF, 3, 1);
-            *((u8 *)gPlayer + 0x32A) = 8;
+            gPlayer->demoState = 8;
         }
     }
 }
@@ -807,7 +807,7 @@ void cont_read(CrrCtx *c) {
     msg = NULL;
     dirs = crr_dirs;
     rep = 0;
-    if (*((u8 *)gPlayer + 0x32A) == 2 && gMenuActive == 0) {
+    if (gPlayer->demoState == 2 && gMenuActive == 0) {
         rep = gFrontendActive == 0;
     }
     k = 0;
@@ -823,21 +823,21 @@ void cont_read(CrrCtx *c) {
         p = &crr_pads[c->port];
     }
     if (rep) {
-        if (c->port >= 0 && p->btn != 0 && *(u16 *)((u8 *)gPlayer + 0x32C) >= 0x1F) {
+        if (c->port >= 0 && p->btn != 0 && gPlayer->demoFrame >= 0x1F) {
             ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
             sfx_stop_all(&gSfxPlayer, 0xF);
             screen_wipe_start(0xF, 3, 1);
-            *((u8 *)gPlayer + 0x32A) = 8;
+            gPlayer->demoState = 8;
         }
         p = &crr_rep;
         memset((u8 *)p, 0, 6);
-        k = ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C)];
+        k = ((u8 *)gReplayData)[gPlayer->demoFrame];
         if (k == 0xFF) {
-            *((u8 *)gPlayer + 0x32A) = 4;
+            gPlayer->demoState = 4;
             screen_wipe_start(0xF, 3, 1);
             k = 0;
         } else {
-            if (!(u16)screen_wipe_get_state(gPlayer) && ((u8 *)gReplayData)[*(u16 *)((u8 *)gPlayer + 0x32C) + 0xF] == 0xFF) {
+            if (!(u16)screen_wipe_get_state(gPlayer) && ((u8 *)gReplayData)[gPlayer->demoFrame + 0xF] == 0xFF) {
                 screen_wipe_start(0xF, 3, 1);
             }
             if (k & 7) {
@@ -847,8 +847,8 @@ void cont_read(CrrCtx *c) {
                 p->btn |= 0x8000;
             }
         }
-        if (*((u8 *)gPlayer + 0x32A) != 4) {
-            (*(u16 *)((u8 *)gPlayer + 0x32C))++;
+        if (gPlayer->demoState != 4) {
+            gPlayer->demoFrame++;
         }
     }
     if ((u8)(p->x + 4) >= 9) {

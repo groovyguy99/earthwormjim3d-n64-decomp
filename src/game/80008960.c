@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -43,7 +44,6 @@ extern u32 gHeapLoadPeak;
 extern u8 gVideoAntialias;
 extern s32 gTexLastPixel;
 extern u16 gTexFillPixel;
-extern void *gPlayer;
 extern s32 gModelTable;
 extern s32 gModelTable1;
 extern s32 gModelTable2;
@@ -1488,7 +1488,7 @@ void level_load_sections(u16 *arg) {
         }
     }
     hdr = 0x03000000;
-    if (*((u8 *)gPlayer + 0x5B0) == 0) {
+    if (gPlayer->altCharacter == 0) {
         ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
             0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)gPlayer + 0x564, 0, 0, 10);
     } else {

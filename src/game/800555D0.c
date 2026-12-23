@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -133,7 +134,6 @@ extern f32 gLevelTracks;
 extern s32 gStreamHandle;
 extern s16 gMusicLevel;
 extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
-extern void *gPlayer;
 extern void *gCurLevel;
 extern u8 gVideoGamma;
 extern f32 gTimeScale;
@@ -3609,7 +3609,7 @@ void music_update(void) {
         gMusicMixTarget = gMusicMix;
     }
 { f32 *q; f32 one; f = gMusicTrackVolume * gMusicVolume * gMusicFadeIn * gMusicFade; one = 1.0f; { register f32 *w asm("$2") = &gMusicOutVolume; *w = f; q = w; } if (!(f < one) || f > 0.0f) { if (!(f < one)) f = one; } else f = 0.0f; *q = f; }
-    if ((*((u8 *)gPlayer + 0x2A3) != 0 && *(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
+    if ((gPlayer->inputBlocked != 0 && *(u16 *)((u8 *)gCurLevel + 0x168) != 0x15) || dialog_is_open(cnt) != 0) {
         music_set_mix(0.0f, 20);
     } else {
         music_set_mix(1.0f, 20);

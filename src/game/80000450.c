@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 M2C_UNK model_load(M2C_UNK, M2C_UNK, M2C_UNK);                         /* extern */
@@ -34,7 +35,6 @@ typedef struct {
 extern CutPos gCutPos; /* alias of gCutsceneSeq/gCutsceneEvent */
 extern CutSeq gCutSequences[];
 extern u8 gIsNtsc;
-extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK str_end;
 extern s16 gLanguage;
@@ -340,7 +340,7 @@ void cutscene_camera_update(u8 *obj) {
     f32 a;
     f32 ang;
     f32 b;
-    u8 *P;
+    Player *P;
     u8 *o;
     s32 vol;
     f32 m[16];
@@ -362,15 +362,15 @@ void cutscene_camera_update(u8 *obj) {
     P = gPlayer;
     fr = ft;
     if (fr < 0) {
-        *(f32 *)(P + 0x34) = 200.0f;
+        P->mtx[3][1] = 200.0f;
         return;
     }
     f = fr;
     ((void (*)(f32, s32, void *))mtxf_rotate_axis)((-curve_eval_keyframes(f, (Key *)&gCutsceneKeysYaw) + 90.0f) * 0.01745f,
                                                    1, P);
-    *(f32 *)(P + 0x30) = curve_eval_keyframes(f, (Key *)&gCutsceneKeysX) + gCutscenePlayerX - 2.5f;
-    *(f32 *)(P + 0x34) = curve_eval_keyframes(f, (Key *)&gCutsceneKeysY) + gCutscenePlayerY;
-    ((f32 *)P)[14] = -(curve_eval_keyframes(f, (Key *)&gCutsceneKeysZ) - 22.0f) + gCutscenePlayerZ;
+    P->mtx[3][0] = curve_eval_keyframes(f, (Key *)&gCutsceneKeysX) + gCutscenePlayerX - 2.5f;
+    P->mtx[3][1] = curve_eval_keyframes(f, (Key *)&gCutsceneKeysY) + gCutscenePlayerY;
+    P->mtx[3][2] = -(curve_eval_keyframes(f, (Key *)&gCutsceneKeysZ) - 22.0f) + gCutscenePlayerZ;
     CCP(0x2F4, u8) &= 0xF7;
     CCP(0x2D0, u8) = 1;
     CCP(0x2F0, s32) = 0;
@@ -423,18 +423,18 @@ void cutscene_camera_update(u8 *obj) {
         CCP(0xCA, s16) = (fr - 0x108) % 10;
         a = ft - 264.0f;
         b = a - 42.0f;
-        *(f32 *)(P + 0x30) = *(f32 *)(obj + 0x30) / 8.0f + b * ccu_cam[2];
-        *(f32 *)(P + 0x34) = *(f32 *)(obj + 0x34) / 8.0f + b * ccu_cam[6];
-        *(f32 *)(P + 0x38) = *(f32 *)(obj + 0x38) / 8.0f + b * ccu_cam[10];
-        *(f32 *)(P + 0x0) = -ccu_cam[2];
-        *(f32 *)(P + 0x4) = -ccu_cam[6];
-        *(f32 *)(P + 0x8) = -ccu_cam[10];
-        *(f32 *)(P + 0x10) = ccu_cam[1];
-        *(f32 *)(P + 0x14) = ccu_cam[5];
-        *(f32 *)(P + 0x18) = ccu_cam[9];
-        *(f32 *)(P + 0x20) = ccu_cam[0];
-        *(f32 *)(P + 0x24) = ccu_cam[4];
-        *(f32 *)(P + 0x28) = ccu_cam[8];
+        P->mtx[3][0] = *(f32 *)(obj + 0x30) / 8.0f + b * ccu_cam[2];
+        P->mtx[3][1] = *(f32 *)(obj + 0x34) / 8.0f + b * ccu_cam[6];
+        P->mtx[3][2] = *(f32 *)(obj + 0x38) / 8.0f + b * ccu_cam[10];
+        P->mtx[0][0] = -ccu_cam[2];
+        P->mtx[0][1] = -ccu_cam[6];
+        P->mtx[0][2] = -ccu_cam[10];
+        P->mtx[1][0] = ccu_cam[1];
+        P->mtx[1][1] = ccu_cam[5];
+        P->mtx[1][2] = ccu_cam[9];
+        P->mtx[2][0] = ccu_cam[0];
+        P->mtx[2][1] = ccu_cam[4];
+        P->mtx[2][2] = ccu_cam[8];
         ((void (*)(f32, s32, f32 *))mtxf_rotate_axis)(a * 0.02f, 0, m);
         ((void (*)(void *, f32 *, void *))mtxf_mul)(P, m, P);
     } else {
@@ -672,7 +672,7 @@ s32 cutscene_allows_input(void) {
         return 1;
     }
     if ((u32)cut_count_j() / 908.0f > 392.0f) {
-        return ((u8 *)gPlayer)[0x5B0];
+        return gPlayer->altCharacter;
     }
     return 1;
 }

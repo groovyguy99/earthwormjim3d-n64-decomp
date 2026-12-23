@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 f32 collision_get_liquid_y(f32, f32);                                            /* extern */
@@ -37,7 +38,6 @@ extern u16 gCameraBlockedTimer;
 extern u16 gCameraEaseTimer;
 extern f32 gCameraEaseRate;
 extern u16 gCameraExit0Timer;
-extern u8 *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern u8 gCameraPrevBounce;
@@ -293,7 +293,7 @@ s32 camera_raycast(Vec3CC *pos, Vec3CC *from, u8 *hit, u8 retry, Vec3CC *tgt) {
     f32 dx, dz, l;
     u8 h2;
 
-    if (*(s32 *)((u8 *)gPlayer + 0xF4) == 2) {
+    if (gPlayer->mode == 2) {
         camera_collide_point(from, pos);
         return 1;
     }
@@ -418,7 +418,7 @@ inline f32 camera_dist_curve_a(s32 n, u16 mode) {
     }
     switch (mode) {
         case 0:
-            if ((((u8 *)gPlayer)[0x2F4] & 1) || ((u8 *)gPlayer)[0x295]) {
+            if ((gPlayer->flags & 1) || gPlayer->inLiquid) {
                 r = 3.0f;
             } else {
                 r = 0.0f;
@@ -487,7 +487,7 @@ void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
     }
     switch (mode) {
         case 0:
-            if ((((u8 *)gPlayer)[0x2F4] & 1) || ((u8 *)gPlayer)[0x295]) {
+            if ((gPlayer->flags & 1) || gPlayer->inLiquid) {
                 r = 3.0f;
             } else {
                 r = 0.0f;
@@ -750,11 +750,11 @@ extern Vec3CC cuP __asm__("D_800C5B48");
 extern Vec3CC cuQ __asm__("D_800C5B54");
 extern Vec3CC cuR __asm__("D_800C5B60");
 extern Vec3CC cuL __asm__("D_800C5B3C");
-#define PLF(o) (*(f32 *)(gPlayer + (o)))
-#define PLW(o) (*(s32 *)(gPlayer + (o)))
-#define PLH(o) (*(u16 *)(gPlayer + (o)))
-#define PLB(o) (gPlayer[o])
-#define PLT (*(u8 **)(gPlayer + 0x48C))
+#define PLF(o) (*(f32 *)((u8 *)gPlayer + (o)))
+#define PLW(o) (*(s32 *)((u8 *)gPlayer + (o)))
+#define PLH(o) (*(u16 *)((u8 *)gPlayer + (o)))
+#define PLB(o) (((u8 *)gPlayer)[o])
+#define PLT (*(u8 **)((u8 *)gPlayer + 0x48C))
 #define CUO_DIV8(p)                                                                                                    \
     if ((p).f != 0.0f) {                                                                                               \
         (p).h[0] = (((p).h[0] & 0xFF80) - 0x180) | ((p).h[0] & 0x7F);                                                  \
@@ -900,9 +900,9 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                     gCameraEaseTimer = 10;
                 }
             }
-            if (PLB(0xC0) == 0 && gCameraExit1Timer == 0) {
+            if ((gPlayer->controlLocked) == 0 && gCameraExit1Timer == 0) {
                 u8 *q;
-                if ((gButtonsHeld & 0x10) || PLW(0xF4) == 2) {
+                if ((gButtonsHeld & 0x10) || gPlayer->mode == 2) {
                     
                     o->tgt.x /= o->dist;
                     
@@ -912,8 +912,8 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                         o->tgt.x -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDD8) / 3.0f;
                         o->tgt.z -= *(f32 *)(*(u8 **)(q + 0x48C) + 0xDE0) / 3.0f;
                     } else {
-                        o->tgt.x -= PLF(0);
-                        o->tgt.z -= PLF(8);
+                        o->tgt.x -= gPlayer->mtx[0][0];
+                        o->tgt.z -= gPlayer->mtx[0][2];
                     }
                     moved = 1;
                 } else if (gButtonsPressed & 2) {
@@ -1084,7 +1084,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 b.z = cuP.z + d.z;
                 camera_raycast(&b, &a, &hit, 0, NULL);
                 np = b;
-                if ((PLW(0xF4) == 2) & (len > 100.0f)) {
+                if ((gPlayer->mode == 2) & (len > 100.0f)) {
                     hit = 0;
                     gCameraZoomTimer = 0;
                 }
@@ -1115,7 +1115,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                     }
                 }
                 if (np.y - (y + 7.0f) - cu_curve_a(o->f1DC, cuM0) > 20.0f && gCameraZoomTimer == 0 &&
-                    PLF(0x2C0) == 0.0f) {
+                    gPlayer->targetSpeed == 0.0f) {
                     gCameraBlockedTimer--;
                     if (gCameraBlockedTimer == 0) {
                         a.x = x;
@@ -1337,7 +1337,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
         }
         o->prev = o->cur;
     }
-    if (PLH(0xC8) == 0x13) {
+    if (gPlayer->anim == 0x13) {
         o->tgt.x = cuL.x * 0.75f + o->tgt.x * 0.25f;
         o->tgt.y = cuL.y * 0.75f + o->tgt.y * 0.25f;
         o->tgt.z = cuL.z * 0.75f + o->tgt.z * 0.25f;
@@ -1378,13 +1378,13 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     } else {
         gCameraBounceTimer = 30.0f;
     }
-    if (PLB(0x328) != 0 && PLF(0x2D8) > 0.5f && PLB(0x294) == 0 && PLH(0xC8) != 0x14) {
+    if ((gPlayer->airborne) != 0 && gPlayer->vel.y > 0.5f && (gPlayer->highJump) == 0 && gPlayer->anim != 0x14) {
         gCameraBounceTimer = 0.0f;
     }
-    if (PLW(0x2F0) == 0x14 && gCameraBounceTimer < 8.0f) {
+    if (gPlayer->state == 0x14 && gCameraBounceTimer < 8.0f) {
         gCameraBounceTimer = 0.0f;
     }
-    if (gCameraPrevBounce == 1 && PLB(0x328) == 0 && gCameraBounceTimer < 8.0f) {
+    if (gCameraPrevBounce == 1 && (gPlayer->airborne) == 0 && gCameraBounceTimer < 8.0f) {
         gCameraBounceTimer = 8.0f;
     }
     if (gCameraBounceTimer > 30.0f) {
@@ -1417,11 +1417,11 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     dir.x -= o->f218;
     dir.z -= o->f21C;
     NORM(&dir);
-    if (gCameraPrevBounce == 0 && PLB(0x328) == 1) {
+    if (gCameraPrevBounce == 0 && (gPlayer->airborne) == 1) {
         gCameraBounceDirY = dir.y;
         gCameraBouncePosY = -y - o->eye.y - 7.0f;
     }
-    gCameraPrevBounce = PLB(0x328);
+    gCameraPrevBounce = (gPlayer->airborne);
     {
         if (fb == 0.0f) {
             f32 q = o->m[1][2];
@@ -1468,8 +1468,8 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     o->m[1][1] = -up.y;
     o->m[2][1] = -up.z;
     th = r / 6.0f;
-    o->f218 += (PLF(0) * th - o->f218) * 0.05f;
-    o->f21C += (PLF(8) * th - o->f21C) * 0.05f;
+    o->f218 += (gPlayer->mtx[0][0] * th - o->f218) * 0.05f;
+    o->f21C += (gPlayer->mtx[0][2] * th - o->f21C) * 0.05f;
     if (o->f224 != 0) {
         ti = (o->dist - 40.0f) / 8.0f;
         if (ti < 0.0f) {

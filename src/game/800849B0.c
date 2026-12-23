@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 #include "vi_mode.h"
@@ -166,7 +167,6 @@ extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
 extern M2C_UNK gSmellEnabled;
-extern void *gPlayer;
 extern s32 D_800AF150;
 extern void *gCurLevel;
 extern M2C_UNK gShowFps;
@@ -679,7 +679,7 @@ typedef struct {
 void player_spawn_at(u8 *s) {
     PsaV p;
     u8 *c;
-    u8 *pl;
+    Player *pl;
     f32 f, v;
     s32 *cp;
 
@@ -710,15 +710,15 @@ void player_spawn_at(u8 *s) {
         gCameraParams = *(s32 *)s + 2;
     }
     D_800E9C94 = 0;
-    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, *(f32 *)((u8 *)gPlayer + 0x30), *(f32 *)((u8 *)gPlayer + 0x34),
-           *(f32 *)((u8 *)gPlayer + 0x38), *(f32 *)((u8 *)gPlayer + 0x2D4), *(f32 *)((u8 *)gPlayer + 0x2DC));
+    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, gPlayer->mtx[3][0], gPlayer->mtx[3][1],
+           *(f32 *)((u8 *)gPlayer + 0x38), gPlayer->vel.x, gPlayer->vel.z);
     gCameraBlend = 1.0f;
-    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, *(f32 *)((u8 *)gPlayer + 0x30), *(f32 *)((u8 *)gPlayer + 0x34),
-           *(f32 *)((u8 *)gPlayer + 0x38), *(f32 *)((u8 *)gPlayer + 0x2D4), *(f32 *)((u8 *)gPlayer + 0x2DC));
+    PSA_CU((u8 *)cp - 0x1DC, &gControllerState, gPlayer->mtx[3][0], gPlayer->mtx[3][1],
+           *(f32 *)((u8 *)gPlayer + 0x38), gPlayer->vel.x, gPlayer->vel.z);
     pl = gPlayer;
-    *(f32 *)(pl + 0x358) = *(f32 *)(s + 0xA0) / 8.0f;
-    *(f32 *)(pl + 0x35C) = *(f32 *)(pl + 0x34) = *(s16 *)(s + 0xB2) / 8 + 1.0f;
-    *(f32 *)(pl + 0x360) = *(f32 *)(s + 0xA8) / 8.0f;
+    pl->prevPos.x = *(f32 *)(s + 0xA0) / 8.0f;
+    pl->prevPos.y = pl->mtx[3][1] = *(s16 *)(s + 0xB2) / 8 + 1.0f;
+    pl->prevPos.z = *(f32 *)(s + 0xA8) / 8.0f;
     ((void (*)(s32, void *))player_set_anim)(3, pl);
     c = *(u8 **)(s + 0xC);
     if (c[0x18] != 0xFF) {
@@ -763,9 +763,9 @@ main:
     }
     gExitDirX = -*(f32 *)(s + 0x90);
     gExitDirZ = -*(f32 *)(s + 0x98);
-    ((u8 *)gPlayer)[0x328] = 0;
-    *(f32 *)((u8 *)gPlayer + 0x2C8) = 2.0f;
-    *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
+    gPlayer->airborne = 0;
+    gPlayer->speed = 2.0f;
+    gPlayer->state = 0;
     memset((u8 *)gPlayer + 0x430, 0, 12);
 }
 
@@ -795,11 +795,11 @@ void player_return_to_spawn(u8 *arg0)
   s32 n;
   u8 same;
   u8 done;
-  ((u8 *) gPlayer)[0x2F4] = 0;
+  gPlayer->flags = 0;
   gCameraParams = 0;
   arg0[0x16] = 0;
-  ((u8 *) gPlayer)[0x33C] = 0;
-  ((u8 *) gPlayer)[0x2F4] &= 0xFC;
+  gPlayer->glideUsed = 0;
+  gPlayer->flags &= 0xFC;
   n = 0;
   same = 1;
   done = 0;
@@ -811,24 +811,24 @@ void player_return_to_spawn(u8 *arg0)
       s = gSpawnPoint;
       *f = 0;
       *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
-      if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
+      if (gPlayer->mtx[3][0] != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0x7F);
+        *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) gPlayer) + 0x34))) != 0.0f)
+      if (gPlayer->mtx[3][1] != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0x7F);
+        *((u16 *) (&gPlayer->mtx[3][1])) = (((*((u16 *) (&gPlayer->mtx[3][1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][1]))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) gPlayer) + 0x38))) != 0.0f)
+      if (gPlayer->mtx[3][2] != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0x7F);
+        *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
       }
       ;
-      *((f32 *) (((u8 *) gPlayer) + 0x2A8)) = -(*((f32 *) (s + 0x90)));
-      *((f32 *) (((u8 *) gPlayer) + 0x2AC)) = -(*((f32 *) (s + 0x94)));
-      *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
+      gPlayer->moveDir.x = -(*((f32 *) (s + 0x90)));
+      gPlayer->moveDir.y = -(*((f32 *) (s + 0x94)));
+      gPlayer->moveDir.z = -(*((f32 *) (s + 0x98)));
       ;
       done = 1;
     }
@@ -847,23 +847,23 @@ void player_return_to_spawn(u8 *arg0)
       s = gSpawnPoint;
       level_start();
       *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
-      if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
+      if (gPlayer->mtx[3][0] != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0x7F);
+        *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) gPlayer) + 0x34))) != 0.0f)
+      if (gPlayer->mtx[3][1] != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0x7F);
+        *((u16 *) (&gPlayer->mtx[3][1])) = (((*((u16 *) (&gPlayer->mtx[3][1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][1]))) & 0x7F);
       }
       ;
-      if ((*((f32 *) (((u8 *) gPlayer) + 0x38))) != 0.0f)
+      if (gPlayer->mtx[3][2] != 0.0f)
       {
-        *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0x7F);
+        *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
       }
       ;
-      *((f32 *) (((u8 *) gPlayer) + 0x2A8)) = -(*((f32 *) (s + 0x90)));
-      *((f32 *) (((u8 *) gPlayer) + 0x2AC)) = -(*((f32 *) (s + 0x94)));
+      gPlayer->moveDir.x = -(*((f32 *) (s + 0x90)));
+      gPlayer->moveDir.y = -(*((f32 *) (s + 0x94)));
       *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (s + 0x98)));
       ;
       ((void (*)(s32)) music_start_level)(gNextLevel);
@@ -881,24 +881,24 @@ void player_return_to_spawn(u8 *arg0)
           if (n == (*((s16 *) (arg0 + 0x1C))))
           {
             *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x70));
-            if ((*((f32 *) (((u8 *) gPlayer) + 0x30))) != 0.0f)
+            if (gPlayer->mtx[3][0] != 0.0f)
             {
-              *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x30)))))) & 0x7F);
+              *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
             }
             ;
-            if ((*((f32 *) (((u8 *) gPlayer) + 0x34))) != 0.0f)
+            if (gPlayer->mtx[3][1] != 0.0f)
             {
-              *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x34)))))) & 0x7F);
+              *((u16 *) (&gPlayer->mtx[3][1])) = (((*((u16 *) (&gPlayer->mtx[3][1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][1]))) & 0x7F);
             }
             ;
-            if ((*((f32 *) (((u8 *) gPlayer) + 0x38))) != 0.0f)
+            if (gPlayer->mtx[3][2] != 0.0f)
             {
-              *((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38))))) = (((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0xFF80) - 0x180) | ((*((u16 *) (&(*((f32 *) (((u8 *) gPlayer) + 0x38)))))) & 0x7F);
+              *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
             }
             ;
-            *((f32 *) (((u8 *) gPlayer) + 0x2A8)) = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x90)));
-            *((f32 *) (((u8 *) gPlayer) + 0x2AC)) = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x94)));
-            *((f32 *) (((u8 *) gPlayer) + 0x2B0)) = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x98)));
+            gPlayer->moveDir.x = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x90)));
+            gPlayer->moveDir.y = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x94)));
+            gPlayer->moveDir.z = -(*((f32 *) (((*((u8 **) (((u8 *) gCurLevel) + 0xC))) + (i * 0xD0)) + 0x98)));
             ;
             if (!same)
             {
@@ -1026,7 +1026,7 @@ void game_thread_main(s32 arg) {
         gNoController = 0;
     }
     save_load(3);
-    ((u8 *)gPlayer)[0x5CE] = save_get(0xC, 0) != 0;
+    gPlayer->altUnlocked = save_get(0xC, 0) != 0;
 restart:
     {
         { register u8 *pl asm("$3"); pl = (u8 *)gPlayer; { register s32 pv asm("$2"); pv = pl[0x5CE]; asm("":"=r"(pv):"0"(pv)); pl[0x5B0] = pv; } }
@@ -1078,7 +1078,7 @@ restart:
             idle++;
             m = -(st2[0] == 0);
             idle &= m;
-            if (((u8 *)gPlayer)[0x32A] == t0 && ((gButtonsPressed >> 12) & 1 & (idle >= 0x1A)) &&
+            if (gPlayer->demoState == t0 && ((gButtonsPressed >> 12) & 1 & (idle >= 0x1A)) &&
                 st2[0x11] == 0 && gFrontendActive == 0 && !(dialog_is_open() & 0xFF) &&
                 *(u16 *)(ev - 0x1C) == 0 && !(screen_wipe_get_state() & 0xFFFF)) {
                 { register void **lq asm("$4"); u8 *l0; register void *nx asm("$2"); l0 = *(u8 **)&gDebugMenu; ((GtmSt *)st2)->c = 0; ((GtmSt *)st2)->a = 1; 
@@ -1124,7 +1124,7 @@ restart:
                             frame_timer_mark(0xFF00);
                             if ((gHudHidden == 0 && gFrontendActive == 0 && ((u8 *)&gMenuActive)[0] == 0 &&
                                  (gFreezeFrame == 0 || (gButtonsPressed & 0x100))) ||
-                                *(s32 *)((u8 *)gPlayer + 0xF4) == 4) {
+                                gPlayer->mode == 4) {
                                 if (gLevelJustLoaded != 0) {
                                     gLevelJustLoaded = 0;
                                     continue;
@@ -1155,7 +1155,7 @@ void player_reset_inventory(void) {
     D_800E85A2 = 0;
     D_800E85A0 = 0;
     D_800E859E = 0;
-    *(s32 *)((u8 *)gPlayer + 0x314) = 0;
+    gPlayer->flagCount = 0;
     player_reset_weapon(gPlayer);
     for (i = 0; i < 13; i++) {
         ((PlayerH *)gPlayer)->w[i].ammo = 0;

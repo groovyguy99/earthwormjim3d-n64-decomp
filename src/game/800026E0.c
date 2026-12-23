@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -64,7 +65,6 @@ void MusHandleSetFreqOffset(s32, f32);
 f64 sqrt(f64); /* extern */
 void texture_downsample_mips(u8, u16, u16, u16 *);
 void texture_swizzle_mips(u8, u16, u16, u32 *);
-extern void *gPlayer;
 extern s32 gCurLevel;
 typedef struct {
     u16 ids[0x30];
@@ -95,17 +95,17 @@ void ai_target_home(void *arg0) {
 }
 
 void ai_target_player(void *arg0) {
-    M2C_FIELD(arg0, f32 *, 0x9C) = (f32)M2C_FIELD(gPlayer, f32 *, 0x30);
-    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)(M2C_FIELD(gPlayer, f32 *, 0x34) + 4.0f);
-    M2C_FIELD(arg0, f32 *, 0xA4) = (f32)M2C_FIELD(gPlayer, f32 *, 0x38);
+    M2C_FIELD(arg0, f32 *, 0x9C) = (f32)gPlayer->mtx[3][0];
+    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)(gPlayer->mtx[3][1] + 4.0f);
+    M2C_FIELD(arg0, f32 *, 0xA4) = (f32)gPlayer->mtx[3][2];
 }
 
 void ai_target_away_from_player(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x9C) =
-        (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70)) - M2C_FIELD(gPlayer, f32 *, 0x30));
-    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)(M2C_FIELD(gPlayer, f32 *, 0x34) + 4.0f);
+        (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70)) - gPlayer->mtx[3][0]);
+    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)(gPlayer->mtx[3][1] + 4.0f);
     M2C_FIELD(arg0, f32 *, 0xA4) =
-        (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - M2C_FIELD(gPlayer, f32 *, 0x38));
+        (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - gPlayer->mtx[3][2]);
 }
 
 void ai_target_zone_lerp(AiObj *a, f32 tx, f32 tz) {
@@ -629,7 +629,7 @@ s32 ai_check_hit_player(u8 *o, u16 kind) {
     f32 v[3];
     f32 d[3];
     AchpV z;
-    if ((*(((u8 *)gPlayer) + 0x2A3)) == 0) {
+    if ((gPlayer->inputBlocked) == 0) {
         new_var = *((u8 **)(o + 0xD8));
         a = &((AchpA *)new_var)[*((u16 *)(o + 0x13A))];
         f = a->frames[*((u16 *)(o + 0x13C))].b;
@@ -641,9 +641,9 @@ s32 ai_check_hit_player(u8 *o, u16 kind) {
         v[2] = (*((s16 *)(f + 8))) / 10.0f;
         z.x = (z.y = (z.z = 0.0f));
         ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o + 0x40, v);
-        d[0] = (*((f32 *)(((u8 *)gPlayer) + 0x30))) - v[0];
-        d[1] = ((*((f32 *)(((u8 *)gPlayer) + 0x34))) + 5.0f) - v[1];
-        d[2] = (*((f32 *)(((u8 *)gPlayer) + 0x38))) - v[2];
+        d[0] = gPlayer->mtx[3][0] - v[0];
+        d[1] = (gPlayer->mtx[3][1] + 5.0f) - v[1];
+        d[2] = gPlayer->mtx[3][2] - v[2];
         ((void (*)(f32 *))vec3_normalize)(d);
         achp_fire(-2, *((s16 *)((*((u8 **)(o + 0x130))) + 0xBC)), v, d, kind, z, 0xFFFF);
         return 1;
@@ -669,7 +669,7 @@ inline s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
     f32 v[3];
     f32 d[3];
     AchrV z;
-    if ((*(((u8 *)gPlayer) + 0x2A3)) == 0) {
+    if ((gPlayer->inputBlocked) == 0) {
         new_var = *((u8 **)(o + 0xD8));
         a = &((AchrA *)new_var)[*((u16 *)(o + 0x13A))];
         f = a->frames[*((u16 *)(o + 0x13C))].b;
@@ -681,9 +681,9 @@ inline s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
         v[2] = (*((s16 *)(f + 8))) / 10.0f;
         z.x = (z.y = (z.z = 0.0f));
         ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o + 0x40, v);
-        d[0] = (*((f32 *)(((u8 *)gPlayer) + 0x30))) - v[0];
-        d[1] = ((*((f32 *)(((u8 *)gPlayer) + 0x34))) + yoff) - v[1];
-        d[2] = (*((f32 *)(((u8 *)gPlayer) + 0x38))) - v[2];
+        d[0] = gPlayer->mtx[3][0] - v[0];
+        d[1] = (gPlayer->mtx[3][1] + yoff) - v[1];
+        d[2] = gPlayer->mtx[3][2] - v[2];
         ((void (*)(f32 *))vec3_normalize)(d);
         achr_fire(-2, *((s16 *)((*((u8 **)(o + 0x130))) + 0xBC)), v, d, kind, z, 0xFFFF);
         return 1;
@@ -706,9 +706,9 @@ u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
     f32 off[3];
     f32 dist;
     f32 t;
-    u8 *pl;
+    Player *pl;
     AchB *b;
-    if (((u8 *)gPlayer)[0x2A3] == 0) {
+    if (gPlayer->inputBlocked == 0) {
         u8 *s = (new_var = *((u8 **)(o + 0xD8))) + ((*((u16 *)(o + 0x13A))) * 0x124);
         b = ((AchB *)(*((u8 **)(s + 0x120)))) + (*((u16 *)(o + 0x13C)));
         if (b->on != 0) {
@@ -719,16 +719,16 @@ u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
             off[2] = v[0] * (*((f32 *)(o + 0x48)));
             z.x = (z.y = (z.z = 0.0f));
             ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o + 0x40, v);
-            pl = (u8 *)gPlayer;
-            d[0] = (*((f32 *)(pl + 0x30))) - v[0];
-            d[1] = ((*((f32 *)(pl + 0x34))) + yoff) - v[1];
-            d[2] = (*((f32 *)(pl + 0x38))) - v[2];
+            pl = gPlayer;
+            d[0] = pl->mtx[3][0] - v[0];
+            d[1] = (pl->mtx[3][1] + yoff) - v[1];
+            d[2] = pl->mtx[3][2] - v[2];
             dist = __builtin_fsqrt(((d[0] * d[0]) + (d[1] * d[1])) + (d[2] * d[2]));
             t = dist / (*((f32 *)(((u8 *)(&gWeaponTypeSpeed)) + (type * 0x20))));
-            pl = (u8 *)gPlayer;
-            d[0] += (*((f32 *)(pl + 0x2D4))) * t;
-            d[1] += (*((f32 *)(pl + 0x2D8))) * t;
-            d[2] += (*((f32 *)(pl + 0x2DC))) * t;
+            pl = gPlayer;
+            d[0] += pl->vel.x * t;
+            d[1] += pl->vel.y * t;
+            d[2] += pl->vel.z * t;
             d[0] += off[0];
             d[2] += off[2];
             ((void (*)(f32 *))vec3_normalize)(d);

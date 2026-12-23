@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -107,7 +108,6 @@ extern f32 gMountOffsetY;
 extern M2C_UNK gLevObjFuncs;
 extern s32 gLightningTimer;
 extern M2C_UNK gTriggerActionFuncs;
-extern void *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern M2C_UNK D_800C2AA8;
@@ -1429,7 +1429,7 @@ inline void levobj_force_weapon(s32 arg0) {
     s32 temp_v1_2;
     temp_v1 = *((s32 *)(((s8 *)gPlayer) + 0x27C));
     if ((temp_v1 != 0) && (temp_v1 != (arg0 & 0xFFFF))) {
-        new_var = (s32 *)(((s8 *)(gPlayer + (temp_v1 * 0x18))) + 0x104);
+        new_var = (s32 *)(((s8 *)((u8 *)gPlayer + (temp_v1 * 0x18))) + 0x104);
         *new_var = 0;
     }
     *((s32 *)(((s8 *)gPlayer) + 0x280)) = (s32)(*((s32 *)(((s8 *)gPlayer) + 0x27C)));
@@ -2570,9 +2570,9 @@ void levobj_35_camera_ctrl(u8 *o_, u8 touching, s32 a2, u8 *pl) {
         *p += 0.05f;
     }
     gCameraScripted = 2;
-    if (L35D(4, u16) != 0 && *(s32 *)((u8 *)gPlayer + 0x290) == 0) {
+    if (L35D(4, u16) != 0 && gPlayer->cameraRideTimer == 0) {
         player_set_move_speed(0.0f, gPlayer);
-        *(s32 *)((u8 *)gPlayer + 0x290) = 2;
+        gPlayer->cameraRideTimer = 2;
     }
     p = &gCameraNegX;
     *p += (-L35O(0xA0, f32) - *p) * gCameraBlend;
@@ -4774,7 +4774,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, u8 *pl, u8 *a4) {
                 *(u16 *)(o + 0xC8) |= 0x100;
                 ((void (*)(f32, s32))music_fade_out)(0.0f, 0x1E);
                 sfx_play(&gSfxPlayer, 0x43, 0x7F, 0x64, NULL, 3);
-                if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
+                if (gPlayer->mode != 2) {
                     player_set_anim(0x1A, pl);
                 }
                 pl[0x2D0] = 0;
@@ -5428,7 +5428,7 @@ void trigact_16_game_complete(void) {
     save_set(0xB, 0U, 1);
     save_set(0xC, 0U, 1);
     save_write();
-    M2C_FIELD(gPlayer, s8 *, 0x5CE) = 1;
+    *(s8 *)&gPlayer->altUnlocked = 1;
     gDeathTimer = 0xC;
     gDeathFlag = 1;
 }

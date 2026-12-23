@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -45,7 +46,6 @@ void save_set(s32, u16, s32);
 void save_store_level_flags(void *);
 void trigger_fire(void *, s16, s32, void *);
 s32 trigger_get_flag(s16);
-extern void *gPlayer;
 extern f32 D_800E03F0;
 extern f32 D_800E03EC;
 extern u8 gDebugMenuEnabled;
@@ -133,10 +133,10 @@ extern u8 gPlayerAnim17Len;
 extern u8 gPlayerAnim38Len;
 void trigger_eval_volume();
 void trigger_check_zone(void *a0, void *a1) {
-    u16 st = *(u16 *)((u8 *)gPlayer + 0x56C);
+    u16 st = gPlayer->bossAnim;
     TczAnim *a = &gAnimInfo[gPlayerStateAnims[st].anim];
-    u32 base = *(u32 *)((u8 *)gPlayer + 0x560);
-    u8 *pl;
+    u32 base = gPlayer->animDataOffset;
+    Player *pl;
 
     if (st != 0x11) {
         base += a->frameSize * gPlayerAnim17Len * 16;
@@ -144,14 +144,14 @@ void trigger_check_zone(void *a0, void *a1) {
             base += a->frameSize * gPlayerAnim38Len * 16;
         }
     }
-    pl = (u8 *)gPlayer;
-    base += *(u16 *)(pl + 0x56E) * a->frameSize * 16;
-    if (pl[0x5CD] != 0 ? pl[0x5B0] == 0 : pl[0x5B0] == 1) {
-        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, *(u16 *)((u8 *)gPlayer + 0x56C),
-                            *(u16 *)((u8 *)gPlayer + 0x56E), 0, 0);
+    pl = gPlayer;
+    base += pl->bossAnimFrame * a->frameSize * 16;
+    if (pl->characterSwapped != 0 ? pl->altCharacter == 0 : pl->altCharacter == 1) {
+        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, gPlayer->bossAnim,
+                            gPlayer->bossAnimFrame, 0, 0);
     } else {
-        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, *(u16 *)((u8 *)gPlayer + 0x56C),
-                            *(u16 *)((u8 *)gPlayer + 0x56E), 1, 0);
+        trigger_eval_volume(a0, a1, (u8 *)gPlayer + 0x520, base, gPlayer->bossAnim,
+                            gPlayer->bossAnimFrame, 1, 0);
     }
 }
 
@@ -993,9 +993,9 @@ s32 menu_goto_level(s32 lvl) {
     }
     gLevelExitTimer = 0;
     gMenuActive = 0;
-    *(s32 *)((u8 *)gPlayer + 0xFC) = 100;
+    gPlayer->health = 100;
     player_reset_weapon(gPlayer);
-    *(s32 *)((u8 *)gPlayer + 0x320) = 0;
+    gPlayer->slopeState = 0;
     return lvl;
 }
 
@@ -1021,9 +1021,9 @@ s32 menu_goto_brain(void) {
     }
     gLevelExitTimer = 0;
     gMenuActive = 0;
-    M2C_FIELD(gPlayer, s32 *, 0xFC) = 0x64;
+    gPlayer->health = 0x64;
     player_reset_weapon(gPlayer);
-    M2C_FIELD(gPlayer, s32 *, 0x320) = 0;
+    gPlayer->slopeState = 0;
     return 0;
 }
 

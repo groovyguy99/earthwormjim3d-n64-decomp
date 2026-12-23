@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -91,7 +92,6 @@ extern M2C_UNK gParticleTexIds;
 extern M2C_UNK gParticleTexIdsB;
 extern u8 gDebugCodeState;
 extern u8 gHiRes;
-extern f32 *gPlayer;
 extern void *gCurLevel;
 extern u8 gShowFps;
 extern u8 gShowCoords;
@@ -139,9 +139,9 @@ void enemy_hit_by_beam(u8 **o, s16 w) {
     f32 d[3];
     f32 k;
 
-    d[0] = *(f32 *)((u8 *)gPlayer + 0x30) - *(f32 *)(*o + 0x70);
-    d[1] = *(f32 *)((u8 *)gPlayer + 0x34) - *(f32 *)(*o + 0x74);
-    d[2] = *(f32 *)((u8 *)gPlayer + 0x38) - *(f32 *)(*o + 0x78);
+    d[0] = gPlayer->mtx[3][0] - *(f32 *)(*o + 0x70);
+    d[1] = gPlayer->mtx[3][1] - *(f32 *)(*o + 0x74);
+    d[2] = gPlayer->mtx[3][2] - *(f32 *)(*o + 0x78);
     vec3_normalize(d);
     p[0] = *(f32 *)(*o + 0x70) + rand_signed_float() * 0.9f;
     p[1] =
@@ -653,7 +653,7 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
     }
     ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(*(s16 *)(p + 0x284), -2, pos, &d,
                                                                         *(u16 *)(w + 6), *(WuV *)(p + 0x2D4), 0xFFFF);
-    *(f32 *)((u8 *)gPlayer + 0x354) = *(f32 *)((u8 *)gCurLevel + 0x23C);
+    gPlayer->ammoRegenTime = *(f32 *)((u8 *)gCurLevel + 0x23C);
 }
 
 typedef struct {
@@ -906,15 +906,15 @@ s32 obj_touches_player(u8 *o) {
     f32 r;
     f32 d;
 
-    d = __builtin_fabsf(*(f32 *)(o + 0x34) - gPlayer[0x30 / 4]);
-    if (*(s32 *)&gPlayer[0x2F0 / 4] != 0x10) {
-        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (gPlayer[0x34 / 4] + 4.0f));
+    d = __builtin_fabsf(*(f32 *)(o + 0x34) - ((f32 *)gPlayer)[0x30 / 4]);
+    if (*(s32 *)&((f32 *)gPlayer)[0x2F0 / 4] != 0x10) {
+        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (((f32 *)gPlayer)[0x34 / 4] + 4.0f));
         r = 5.0f;
     } else {
-        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (gPlayer[0x34 / 4] + 2.0f));
+        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (((f32 *)gPlayer)[0x34 / 4] + 2.0f));
         r = 2.0f;
     }
-    d += __builtin_fabsf(*(f32 *)(o + 0x3C) - gPlayer[0x38 / 4]);
+    d += __builtin_fabsf(*(f32 *)(o + 0x3C) - ((f32 *)gPlayer)[0x38 / 4]);
     return d < r;
 }
 
@@ -1385,7 +1385,7 @@ inline u16 hud_get_boss_icon(void) {
         case 0x60:
             return 0x281D;
         case 0x66:
-            if (((u8 *)gPlayer)[0x5B0] != 0) {
+            if (gPlayer->altCharacter != 0) {
                 return 0x2878;
             }
             return 0x2885;
@@ -2014,7 +2014,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
     } else {
         gHudFadeAlpha = 0;
     }
-    r = ((u8 *)gPlayer)[0x32A];
+    r = gPlayer->demoState;
     if (r != 1) {
         if (*(s32 *)(st + 0x10F0) == 6) {
             if (gNoController == 0) {
@@ -2043,14 +2043,14 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
         }
         return 6;
     }
-    if (*(s32 *)((u8 *)gPlayer + 0xF4) != 2) {
-        if (*(s32 *)((u8 *)gPlayer + 0xFC) < 0x14) {
+    if (gPlayer->mode != 2) {
+        if (gPlayer->health < 0x14) {
             HEL(3) = 0;
             HEL(4) = 0;
             HFL(3) |= 1;
             HFL(4) |= 1;
         }
-        if ((((s32 (*)(void))dialog_is_choice)() & 0xFF) && ((u8 *)gPlayer)[0x32A] == r) {
+        if ((((s32 (*)(void))dialog_is_choice)() & 0xFF) && gPlayer->demoState == r) {
             HEL(2) = 0;
             HEL(3) = 0;
             HFL(2) |= 1;
@@ -2069,8 +2069,8 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
         text_draw(gp, 0.7f, 1.0f, 0xF, 0x9B, &gFpsText);
     }
     if (gShowCoords != 0) {
-        sprintf(&gCoordsText, "%d.%d.%d \n", (s32)(gPlayer[0xC] + 0.5f), (s32)(gPlayer[0xD] + 0.5f),
-                (s32)(gPlayer[0xE] + 0.5f));
+        sprintf(&gCoordsText, "%d.%d.%d \n", (s32)(gPlayer->mtx[3][0] + 0.5f), (s32)(gPlayer->mtx[3][1] + 0.5f),
+                (s32)(gPlayer->mtx[3][2] + 0.5f));
         text_draw(gp, 0.5f, 1.0f, 0xC8, 0x32, &gCoordsText);
     }
     if (gShowHeap != 0) {
@@ -2084,7 +2084,7 @@ u8 hud_draw_all(Gfx **gp, u8 *st, u8 *pl) {
         text_draw(gp, 0.4f, 0.0f, 0xC8, 0xC3, "snd chnls:%d", sfx_count_active());
     }
     gDebugCollisionCount = 0;
-    if (((u8 *)gPlayer)[0x32A] != 1 && !(dialog_is_open() & 0xFF)) {
+    if (gPlayer->demoState != 1 && !(dialog_is_open() & 0xFF)) {
         t = gNoController;
         v = ((gLevelFrameCount * 2) & 0x1F) - 0xF;
         if (v < 0) {
@@ -2599,7 +2599,7 @@ void text_draw(Gfx **gp, f32 scale, f32 wave, s32 x, s32 y, s8 *fmt, ...) {
         do {
             ch = *sr;
             if (ch != kat) {
-    if (*(u8 *)((u8 *)gPlayer + 0x5B0) != 0 && *(s32 *)kd != k1 && (ch == 'J' || ch == 'j') &&
+    if (gPlayer->altCharacter != 0 && *(s32 *)kd != k1 && (ch == 'J' || ch == 'j') &&
                            r1[i] == ki && r2[i] == km) {
                     txt[j++] = kk;
                     sr++;

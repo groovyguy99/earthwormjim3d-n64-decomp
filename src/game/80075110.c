@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 void particle_add_sprite();
@@ -76,7 +77,6 @@ extern M2C_UNK D_800AEED0;
 extern u16 gScreenWidth;
 extern u16 gScreenHeight;
 extern u8 gHiRes;
-extern f32 *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern f32 gFrameTimeScale;
@@ -2891,9 +2891,9 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     VN(n);
     if (player) {
         f32 dd;
-        t[0] = *(f32 *)((u8 *)gPlayer + 0);
-        t[1] = *(f32 *)((u8 *)gPlayer + 4);
-        t[2] = *(f32 *)((u8 *)gPlayer + 8);
+        t[0] = gPlayer->mtx[0][0];
+        t[1] = gPlayer->mtx[0][1];
+        t[2] = gPlayer->mtx[0][2];
         dd = t[0] * n[0] + t[1] * n[1] + t[2] * n[2];
         t[0] -= n[0] * dd;
         t[1] -= n[1] * dd;
@@ -2907,15 +2907,15 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
     VC(bn, t, n);
     VN(bn);
     if (player) {
-        oc->m.m[0][0] = t[0] * *(f32 *)((u8 *)gPlayer + 0x458);
-        oc->m.m[0][1] = t[1] * *(f32 *)((u8 *)gPlayer + 0x458);
-        oc->m.m[0][2] = t[2] * *(f32 *)((u8 *)gPlayer + 0x458);
+        oc->m.m[0][0] = t[0] * gPlayer->shadowScale;
+        oc->m.m[0][1] = t[1] * gPlayer->shadowScale;
+        oc->m.m[0][2] = t[2] * gPlayer->shadowScale;
         oc->m.m[1][0] = n[0];
         oc->m.m[1][1] = n[1];
         oc->m.m[1][2] = n[2];
-        oc->m.m[2][0] = bn[0] * *(f32 *)((u8 *)gPlayer + 0x45C);
-        oc->m.m[2][1] = bn[1] * *(f32 *)((u8 *)gPlayer + 0x45C);
-        oc->m.m[2][2] = bn[2] * *(f32 *)((u8 *)gPlayer + 0x45C);
+        oc->m.m[2][0] = bn[0] * gPlayer->unk45C;
+        oc->m.m[2][1] = bn[1] * gPlayer->unk45C;
+        oc->m.m[2][2] = bn[2] * gPlayer->unk45C;
     } else {
         oc->m.m[0][0] = t[0];
         oc->m.m[0][1] = t[1];
@@ -2981,7 +2981,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     u8 *m;
     s32 i;
 
-    b = *(OabSk **)((u8 *)&gAnimVertices + ((u8 *)&gPlayerStateAnims)[*(u16 *)((u8 *)gPlayer + 0xC8) * 24] * 28);
+    b = *(OabSk **)((u8 *)&gAnimVertices + ((u8 *)&gPlayerStateAnims)[gPlayer->anim * 24] * 28);
     for (i = 0; i < 2; i++) {
         v[i].x = b->bn[i].x;
         v[i].y = b->bn[i].y;
@@ -2993,7 +2993,7 @@ inline void obj_attach_to_bone(u8 *o, u16 model, f32 *mtx) {
     }
     m = model_table_lookup(model);
     if (m != NULL && *(void **)(m + 0xC) != NULL) {
-        pos = *(OabV *)((u8 *)gPlayer + 0x30);
+        pos = *(OabV *)&gPlayer->mtx[3][0];
         *(OabB *)(OAB_P(m) + 0x00) = *(OabB *)(OAB_P(m) + 0x20);
         *(OabB *)(OAB_P(m) + 0x10) = *(OabB *)(OAB_P(m) + 0x30);
         *(s16 *)(OAB_P(m) + 0x20) = (v[0].x - pos.x) * 8.0f;
@@ -3047,9 +3047,9 @@ void obj_spawn_gibs(u8 **arg0, u32 type) {
     cnt = osg_counts[m].count;
     scale = e->scale;
     *(OsgV *)dir = *(OsgV *)(o + 0x70);
-    dir[0] -= gPlayer[12];
-    { register f32 a asm("$f2"); register f32 c asm("$f0"); a = dir[1]; c = gPlayer[13]; a = a - c; dir[1] = a; }
-    dir[2] -= gPlayer[14];
+    dir[0] -= gPlayer->mtx[3][0];
+    { register f32 a asm("$f2"); register f32 c asm("$f0"); a = dir[1]; c = gPlayer->mtx[3][1]; a = a - c; dir[1] = a; }
+    dir[2] -= gPlayer->mtx[3][2];
     vb = verts + cnt * anim * 3;
     ((void (*)(f32 *))vec3_normalize)(dir);
     for (i = 0; i < 50; i++) {

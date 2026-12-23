@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -29,7 +30,6 @@ M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32); /* extern *
 M2C_UNK sfx_stop_obj_id(M2C_UNK *, M2C_UNK, void *, M2C_UNK);           /* extern */
 M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, s32);                          /* extern */
 extern s32 gTimerMode;
-extern void *gPlayer;
 extern u8 *gCurLevel;
 extern M2C_UNK gSfxPlayer;
 extern u8 gHudTimerFlags;
@@ -149,7 +149,7 @@ void timer_update(void) {
             timer_stop();
             return;
         }
-    } else if (t->x1D != 0 && *(s32 *)((u8 *)gPlayer + 0x2F0) != 0x19) {
+    } else if (t->x1D != 0 && gPlayer->state != 0x19) {
         sfx_play(&gSfxPlayer, 0x95, 0x7F, 0x64, gPlayer, 1);
         timer_stop();
         return;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 
 #include "m2c_macros.h"
 
@@ -45,7 +46,6 @@ void sfx_stop_obj_id();
 extern M2C_UNK gSfxTable __asm__("gSfxDefs+0x14");
 extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
 extern M2C_UNK gSfxScripts;
-extern void *gPlayer;
 extern void *gCurLevel;
 extern M2C_UNK gCharSfx4 __asm__("gCharAnimTable+0x5C");
 extern s32 gSfxFxType;
@@ -469,7 +469,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     if (id == 0xED) {
         pitch = 0x9B;
     }
-    if (((u8 *)gPlayer)[0x5B0] != 0 & pitch == 100) {
+    if (gPlayer->altCharacter != 0 & pitch == 100) {
         if (id == 0x87 || id == 0x107 || id == 0x15A || id == 0x273 || id == 0x15B || id == 4 || id == 0x13A ||
             id == 0x126 || id == 0xA5 || id == 0xA3) {
             pitch = 0x87;
@@ -868,9 +868,9 @@ s32 sfx_play_3d(u8 *so, s32 id, s32 unused, s32 pitch_, f32 *mat, f32 *pos, u8 *
   }
   else
   {
-    l.x = p.x - ((f32 *) gPlayer)[12];
-    l.y = p.y - ((f32 *) gPlayer)[13];
-    l.z = p.z - ((f32 *) gPlayer)[14];
+    l.x = p.x - gPlayer->mtx[3][0];
+    l.y = p.y - gPlayer->mtx[3][1];
+    l.z = p.z - gPlayer->mtx[3][2];
     d.x = p.x + m.x;
     d.y = p.y + m.y;
     d.z = p.z + m.z;
@@ -1023,7 +1023,7 @@ s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 
         e->dist = dist;
         e->snd = svs_tbl[id].snd;
         e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
-        if (((u8 *)gPlayer)[0x5B0] != 0) {
+        if (gPlayer->altCharacter != 0) {
             MusHandleSetFreqOffset(e->handle, 7.0f);
         }
     }
@@ -1113,9 +1113,9 @@ void sfx_update_3d(u8 *so, u8 *lis) {
             d.z = pos.z + l.z;
             dir = d;
         } else {
-            d.x = pos.x - *(f32 *)((u8 *)gPlayer + 0x30);
-            d.y = pos.y - *(f32 *)((u8 *)gPlayer + 0x34);
-            d.z = pos.z - *(f32 *)((u8 *)gPlayer + 0x38);
+            d.x = pos.x - gPlayer->mtx[3][0];
+            d.y = pos.y - gPlayer->mtx[3][1];
+            d.z = pos.z - gPlayer->mtx[3][2];
             dir.x = pos.x + l.x;
             dir.y = pos.y + l.y;
             dir.z = pos.z + l.z;
@@ -1395,7 +1395,7 @@ void sfx_queue_update(u8 *m, f32 *arg1) {
         l.v[2].f = -arg1[14];
         SUD_DIV8(l.v[2]);
     } else {
-        l = *(SudV *)((u8 *)gPlayer + 0x30);
+        l = *(SudV *)&gPlayer->mtx[3][0];
     }
     for (i = *(u16 *)(m + 0x52C) - 1; i >= 0; i--) {
         q = (SvrQ *)(m + 0x530) + i;
