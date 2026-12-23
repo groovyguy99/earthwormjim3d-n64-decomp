@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enemy.h"
 #include "level.h"
 
 #include "m2c_macros.h"
@@ -38,7 +39,7 @@ M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);                                
 M2C_UNK memset(M2C_UNK, M2C_UNK, M2C_UNK);                                         /* extern */
 f64 sqrt(f64);                                                                     /* extern */
 void char_anim_load_all(s32 arg0);                                                 /* static */
-s32 char_anim_update_bones(void *arg0);                                            /* static */
+s32 char_anim_update_bones(Character *arg0);                                            /* static */
 extern M2C_UNK D_13D50;
 extern s32 gWorldOffsetX;
 extern s32 gWorldOffsetY;
@@ -165,11 +166,11 @@ extern void *gCharAnimPtrs[] __asm__("gCharAnimTable+0x48");
 #define GW(a, b) { Gfx *_g = (*gp)++; _g->words.w0 = (a); _g->words.w1 = (b); }
 #define MUL8(f) if ((f) != 0.0f) { u16 _h = *(u16 *)&(f); *(u16 *)&(f) = ((_h & 0xFF80) + 0x180) | (_h & 0x7F); }
 typedef struct { f32 m[4][4]; } CdMtx;
-s32 char_draw(Gfx **gp, u8 *o) {
+s32 char_draw(Gfx **gp, Character *o) {
     CdMtx mf;
     f32 sc;
     f32 base;
-    u8 *e;
+    Enemy *e;
     s32 t;
     u8 c;
     u8 d;
@@ -187,51 +188,51 @@ s32 char_draw(Gfx **gp, u8 *o) {
         return 0;
     }
     char_anim_update_bones(o);
-    c = o[0x150];
+    c = ((u8 *)o)[0x150];
     fl = 0;
     if (c != 0) switch (c) {
     case 1:
-        GW(0xBC00000A, *(s32 *)(o + 0x144));
-        GW(0xBC00040A, *(s32 *)(o + 0x144));
-        GW(0xBC00200A, *(s32 *)(o + 0x148));
-        GW(0xBC00240A, *(s32 *)(o + 0x148));
-        GW(0xBC00400A, *(s32 *)(o + 0x14C));
-        GW(0xBC00440A, *(s32 *)(o + 0x14C));
+        GW(0xBC00000A, *(s32 *)((u8 *)o + 0x144));
+        GW(0xBC00040A, *(s32 *)((u8 *)o + 0x144));
+        GW(0xBC00200A, *(s32 *)((u8 *)o + 0x148));
+        GW(0xBC00240A, *(s32 *)((u8 *)o + 0x148));
+        GW(0xBC00400A, *(s32 *)((u8 *)o + 0x14C));
+        GW(0xBC00440A, *(s32 *)((u8 *)o + 0x14C));
         fl = 1;
         if (gCurLevel->animFrameStep != 0) {
-            o[0x150]++;
+            ((u8 *)o)[0x150]++;
         }
         break;
     case 2:
-        GW(0xBC00000A, *(s32 *)(o + 0x144));
-        GW(0xBC00040A, *(s32 *)(o + 0x144));
-        GW(0xBC00200A, *(s32 *)(o + 0x148));
-        GW(0xBC00240A, *(s32 *)(o + 0x148));
-        GW(0xBC00400A, *(s32 *)(o + 0x14C));
-        GW(0xBC00440A, *(s32 *)(o + 0x14C));
+        GW(0xBC00000A, *(s32 *)((u8 *)o + 0x144));
+        GW(0xBC00040A, *(s32 *)((u8 *)o + 0x144));
+        GW(0xBC00200A, *(s32 *)((u8 *)o + 0x148));
+        GW(0xBC00240A, *(s32 *)((u8 *)o + 0x148));
+        GW(0xBC00400A, *(s32 *)((u8 *)o + 0x14C));
+        GW(0xBC00440A, *(s32 *)((u8 *)o + 0x14C));
         fl = 1;
         if (gCurLevel->animFrameStep != 0) {
-            o[0x150]++;
+            ((u8 *)o)[0x150]++;
         }
         break;
     case 3:
         if (gCurLevel->animFrameStep != 0) {
-            o[0x150] = c + 1;
+            ((u8 *)o)[0x150] = c + 1;
         }
         break;
     case 4:
         if (gCurLevel->animFrameStep != 0) {
-            o[0x150] = 0;
+            ((u8 *)o)[0x150] = 0;
         }
         break;
     }
-    e = *(u8 **)(o + 0x130);
-    d = e[0x98];
+    e = o->enemy;
+    d = e->deathTimer;
     if (d != 0) {
-        if (e[0x99] == 2 || e[0x99] == 3 || e[0x99] == 4) {
+        if (((u8 *)e)[0x99] == 2 || ((u8 *)e)[0x99] == 3 || e->deathKind == 4) {
             fl = 1;
             if (d >= 0xFB) {
-                e[0x98] = 0xFA;
+                e->deathTimer = 0xFA;
             }
             for (t = 3; t > 0; t--) {
                 switch (t) {
@@ -246,8 +247,8 @@ s32 char_draw(Gfx **gp, u8 *o) {
                     r = 150; gc = 150; bc = 150;
                     break;
                 }
-                m = (*(u8 **)(o + 0x130))[0x98] * 5;
-                k = (*(u8 **)(o + 0x130))[0x99];
+                m = (*(u8 **)((u8 *)o + 0x130))[0x98] * 5;
+                k = (*(u8 **)((u8 *)o + 0x130))[0x99];
                 r -= m;
                 if (r < 0) r = 0;
                 if (k != 3) {
@@ -274,19 +275,19 @@ s32 char_draw(Gfx **gp, u8 *o) {
                     break;
                 }
             }
-        } else if (e[0x99] == 1) {
-            if (*(u16 *)(*(u8 **)(o + 0xD8) + 0x110E) != 0x43) {
+        } else if (e->deathKind == 1) {
+            if (o->animSet->charType != 0x43) {
                 if (d < 3) {
                     hit = 1;
                 }
             }
         }
     }
-    mf = *(CdMtx *)(o + 0x40);
-    sc = *(f32 *)((u8 *)gCharAnimPtrs[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120) * 0x18] + *(u16 *)(o + 0x13A) * 0x18 + 8);
+    mf = *(CdMtx *)o->mtx;
+    sc = *(f32 *)((u8 *)gCharAnimPtrs[o->animSet->charIndex * 0x18] + o->anim * 0x18 + 8);
     MUL8(sc);
     base = sc;
-    sc = base * *(f32 *)(o + 0x12C);
+    sc = base * o->scale;
     mf.m[0][0] *= sc;
     mf.m[1][0] *= sc;
     mf.m[2][0] *= sc;
@@ -303,7 +304,7 @@ s32 char_draw(Gfx **gp, u8 *o) {
     mtx_set_elem(o, 0xC, mtx_get_elem(o, 0xC) + gWorldOffsetX);
     mtx_set_elem(o, 0xD, mtx_get_elem(o, 0xD) + gWorldOffsetY);
     mtx_set_elem(o, 0xE, mtx_get_elem(o, 0xE) + gWorldOffsetZ);
-    char_anim_display(gp, o, (*(f32 *)(*(u8 **)(o + 0x130) + 0x54) * 8.0f) / base, hit);
+    char_anim_display(gp, o, (o->enemy->maxY * 8.0f) / base, hit);
     if (fl) {
         GW(0xBC00000A, 0x64646400);
         GW(0xBC00040A, 0x64646400);
@@ -340,20 +341,20 @@ extern CubRow D_800BD2D0_cub[] __asm__("gCharShadowTable");
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
-s32 char_anim_update_bones(void *arg0) {
-    u8 *o = arg0;
+s32 char_anim_update_bones(Character *arg0) {
+    Character *o = arg0;
     f32 mx[3];
     f32 mn[3];
     CubU v[3];
-    u16 a = *((u16 *)(o + 0x13A));
-    u16 b = *((u16 *)(o + 0x13C));
+    u16 a = o->anim;
+    u16 b = o->frame;
     f32 *new_var;
     s32 i;
     s32 row;
     f32 d;
-    if ((*((f32 *)(o + 0x124))) == 0.0f) {
-        char_anim_blend(*((s32 *)((*((u8 **)(o + 0xD8))) + 0x1120)), a, b, *((s32 *)(o + 0x12C)));
-        row = *((s32 *)((*((u8 **)(o + 0xD8))) + 0x1120));
+    if (o->radius == 0.0f) {
+        char_anim_blend(*((s32 *)((u8 *)o->animSet + 0x1120)), a, b, *(s32 *)&o->scale);
+        row = *((s32 *)((u8 *)o->animSet + 0x1120));
         for (i = 0; i < D_800BD2D0_cub[row].n; i++) {
             v[0].f = D_800BD2D0_cub[row].recs[i].x;
             v[1].f = D_800BD2D0_cub[row].recs[i].y;
@@ -403,26 +404,26 @@ s32 char_anim_update_bones(void *arg0) {
         if (d < (mx[2] - mn[2])) {
             d = mx[2] - mn[2];
         }
-        *((f32 *)(o + 0x124)) = d / 4.0f;
-        *((f32 *)((*((u8 **)(o + 0x130))) + 0x50)) = mn[1];
-        *((f32 *)((*((u8 **)(o + 0x130))) + 0x54)) = mx[1];
+        o->radius = d / 4.0f;
+        *((f32 *)((u8 *)o->enemy + 0x50)) = mn[1];
+        *((f32 *)((u8 *)o->enemy + 0x54)) = mx[1];
     }
     {
-        CubAnim *an = *((CubAnim **)(o + 0xD8));
+        CubAnim *an = o->animSet;
         new_var = &an[a].f18;
-        *((f32 *)(o + 0xD4)) = *new_var;
+        o->animSpeed = *new_var;
     };
     return 1;
 }
 
-inline s32 char_anim_step_frame(u8 *o) {
-    u16 f = *(u16 *)(o + 0x13C) + 1;
-    AnimDefB *a = *(AnimDefB **)(o + 0xD8);
-    a += *(u16 *)(o + 0x13A);
-    *(u16 *)(o + 0x13C) = f;
+inline s32 char_anim_step_frame(Character *o) {
+    u16 f = o->frame + 1;
+    AnimDefB *a = o->animSet;
+    a += o->anim;
+    o->frame = f;
     if (f >= a->nframes) {
-        *(u16 *)(o + 0x13C) = 0;
-        *(s8 *)(o + 0x134) = 1;
+        o->frame = 0;
+        *(s8 *)&o->animDone = 1;
     }
     return 1;
 }
@@ -483,7 +484,7 @@ void vec3_normalize(f32 *);
 __asm__(".section .rodata\n.align 3\n.globl D_800C1670\nD_800C1670:\n.double -0.95\n.globl D_800C1678\nD_800C1678:\n.double 0\n.section .text\n");
 extern const f64 D_800C1670;
 typedef struct { f32 v[3]; } AttdV;
-s32 ai_turn_toward_dir(f32 *dir, u8 *o)
+s32 ai_turn_toward_dir(f32 *dir, Character *o)
 {
   f32 a[3];
   f32 b[3];
@@ -494,15 +495,15 @@ s32 ai_turn_toward_dir(f32 *dir, u8 *o)
   {
     return 0;
   }
-  a[0] = *((f32 *) (o + 0xB0));
+  a[0] = o->vel.x;
   a[1] = 0.0f;
   new_var = 0xB8;
-  a[2] = *((f32 *) (o + new_var));
+  a[2] = *((f32 *) ((u8 *)o + new_var));
   ((s32 (*)(void *)) vec3_normalize)(a);
   *((AttdV *) b) = *((AttdV *) dir);
   ((s32 (*)(void *)) vec3_normalize)(b);
-  *((AttdV *) (o + 0x8C)) = *((AttdV *) b);
-  v = (f32 *) (o + 0x80);
+  *(AttdV *)&o->dir = *((AttdV *) b);
+  v = (f32 *) (&o->facing);
   if (((b[0] * a[0]) + (b[2] * a[2])) < D_800C1670)
   {
     v[0] = b[0];
@@ -518,8 +519,8 @@ s32 ai_turn_toward_dir(f32 *dir, u8 *o)
   return ((s32 (*)(void *)) vec3_normalize)(v);
 }
 
-s32 char_set_speed(f32 arg0, void *arg1) {
-    M2C_FIELD(arg1, f32 *, 0xA4) = arg0;
+s32 char_set_speed(f32 arg0, Character *arg1) {
+    arg1->speed = arg0;
     return 1;
 }
 
@@ -527,38 +528,38 @@ inline s32 char_anim_nop(void) {
     return 1;
 }
 
-inline s32 char_accelerate(void *arg0) {
-    M2C_FIELD(arg0, f32 *, 0xB0) =
-        (f32)(((M2C_FIELD(arg0, f32 *, 0xB0) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x80) * M2C_FIELD(arg0, f32 *, 0xA4))) /
+inline s32 char_accelerate(Character *arg0) {
+    arg0->vel.x =
+        (f32)(((arg0->vel.x * 5.0f) + (arg0->facing.x * arg0->speed)) /
               6.0f);
-    M2C_FIELD(arg0, f32 *, 0xB8) =
-        (f32)(((M2C_FIELD(arg0, f32 *, 0xB8) * 5.0f) + (M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4))) /
+    arg0->vel.z =
+        (f32)(((arg0->vel.z * 5.0f) + (arg0->facing.z * arg0->speed)) /
               6.0f);
     return 1;
 }
 
-void char_set_velocity(void *arg0, f32 arg1) {
-    M2C_FIELD(arg0, f32 *, 0xA4) = arg1;
-    M2C_FIELD(arg0, f32 *, 0xB0) = (f32)(M2C_FIELD(arg0, f32 *, 0x80) * arg1);
-    M2C_FIELD(arg0, f32 *, 0xB8) = (f32)(M2C_FIELD(arg0, f32 *, 0x88) * M2C_FIELD(arg0, f32 *, 0xA4));
+void char_set_velocity(Character *arg0, f32 arg1) {
+    arg0->speed = arg1;
+    arg0->vel.x = (f32)(arg0->facing.x * arg1);
+    arg0->vel.z = (f32)(arg0->facing.z * arg0->speed);
 }
 
 typedef struct {
     f32 x, y, z;
 } V3C;
 void vec3_rotate_toward(V3C up, V3C fwd, f32 *dst, f32 *src, s32 n);
-void char_move(u8 *o) {
-    f32 *f = (f32 *)o;
+void char_move(Character *o) {
+    Character *f = (f32 *)o;
     V3C up;
-    f[0xB0 / 4] = (f[0xB0 / 4] * 5.0f + f[0x80 / 4] * f[0xA4 / 4]) / 6.0f;
-    f[0xB8 / 4] = (f[0xB8 / 4] * 5.0f + f[0x88 / 4] * f[0xA4 / 4]) / 6.0f;
-    f[0x70 / 4] += f[0xB0 / 4] * gTimeScale;
-    f[0x74 / 4] += f[0xB4 / 4] * gTimeScale;
-    f[0x78 / 4] += f[0xB8 / 4] * gTimeScale;
+    ((f32 *)f)[0xB0 / 4] = (((f32 *)f)[0xB0 / 4] * 5.0f + ((f32 *)f)[0x80 / 4] * ((f32 *)f)[0xA4 / 4]) / 6.0f;
+    ((f32 *)f)[0xB8 / 4] = (((f32 *)f)[0xB8 / 4] * 5.0f + ((f32 *)f)[0x88 / 4] * ((f32 *)f)[0xA4 / 4]) / 6.0f;
+    ((f32 *)f)[0x70 / 4] += ((f32 *)f)[0xB0 / 4] * gTimeScale;
+    ((f32 *)f)[0x74 / 4] += ((f32 *)f)[0xB4 / 4] * gTimeScale;
+    ((f32 *)f)[0x78 / 4] += ((f32 *)f)[0xB8 / 4] * gTimeScale;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    vec3_rotate_toward(up, *(V3C *)(o + 0x80), (f32 *)(o + 0x98), (f32 *)(o + 0x40), 2);
+    vec3_rotate_toward(up, *(V3C *)&o->facing, (f32 *)(&o->up), (f32 *)(o->mtx), 2);
 }
 
 typedef struct { u8 p0[0x11C]; u16 nframes; u8 p11E[6]; } CapbE;

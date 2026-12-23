@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enemy.h"
 #include "mover.h"
 #include "level.h"
 #include "player.h"
@@ -79,24 +80,24 @@ s32 ai_player_is_vulnerable(void) {
     return var_v0;
 }
 
-void ai_target_home(void *arg0) {
-    M2C_FIELD(arg0, f32 *, 0x9C) = (f32)M2C_FIELD(arg0, f32 *, 0x34);
-    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)M2C_FIELD(arg0, f32 *, 0x38);
-    M2C_FIELD(arg0, f32 *, 0xA4) = (f32)M2C_FIELD(arg0, f32 *, 0x3C);
+void ai_target_home(Enemy *arg0) {
+    arg0->target.x = (f32)arg0->mtx[3][0];
+    arg0->target.y = (f32)arg0->mtx[3][1];
+    arg0->target.z = (f32)arg0->mtx[3][2];
 }
 
-void ai_target_player(void *arg0) {
-    M2C_FIELD(arg0, f32 *, 0x9C) = (f32)gPlayer->mtx[3][0];
-    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)(gPlayer->mtx[3][1] + 4.0f);
-    M2C_FIELD(arg0, f32 *, 0xA4) = (f32)gPlayer->mtx[3][2];
+void ai_target_player(Enemy *arg0) {
+    arg0->target.x = (f32)gPlayer->mtx[3][0];
+    arg0->target.y = (f32)(gPlayer->mtx[3][1] + 4.0f);
+    arg0->target.z = (f32)gPlayer->mtx[3][2];
 }
 
-void ai_target_away_from_player(void *arg0) {
-    M2C_FIELD(arg0, f32 *, 0x9C) =
-        (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70)) - gPlayer->mtx[3][0]);
-    M2C_FIELD(arg0, f32 *, 0xA0) = (f32)(gPlayer->mtx[3][1] + 4.0f);
-    M2C_FIELD(arg0, f32 *, 0xA4) =
-        (f32)((2.0f * M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78)) - gPlayer->mtx[3][2]);
+void ai_target_away_from_player(Enemy *arg0) {
+    arg0->target.x =
+        (f32)((2.0f * arg0->chr->mtx[3][0]) - gPlayer->mtx[3][0]);
+    arg0->target.y = (f32)(gPlayer->mtx[3][1] + 4.0f);
+    arg0->target.z =
+        (f32)((2.0f * arg0->chr->mtx[3][2]) - gPlayer->mtx[3][2]);
 }
 
 void ai_target_zone_lerp(AiObj *a, f32 tx, f32 tz) {
@@ -145,13 +146,13 @@ void ai_path_get_point(void *arg0, void *arg1, s16 *arg2) {
     }
 }
 
-void ai_path_get_point_s16(u8 *ai, PathOwner *path, u16 *idx) {
+void ai_path_get_point_s16(Enemy *ai, PathOwner *path, u16 *idx) {
     s32 i;
     if (path != 0 && path->data != 0) {
         i = *idx & 0x7FFF;
-        *(f32 *)(ai + 0x9C) = path->data->nodes[i].pos.x / 8.0f;
-        *(f32 *)(ai + 0xA0) = path->data->nodes[i].pos.y / 8.0f;
-        *(f32 *)(ai + 0xA4) = path->data->nodes[i].pos.z / 8.0f;
+        ai->target.x = path->data->nodes[i].pos.x / 8.0f;
+        ai->target.y = path->data->nodes[i].pos.y / 8.0f;
+        ai->target.z = path->data->nodes[i].pos.z / 8.0f;
     }
 }
 
@@ -167,7 +168,7 @@ inline f32 ai_path_get_length(s32 argU, void *arg1, u16 *arg2) {
     return 0.0f;
 }
 
-s32 ai_path_advance(u8 *o, u8 *a, u16 *st, u8 loop) {
+s32 ai_path_advance(Enemy *o, u8 *a, u16 *st, u8 loop) {
     u16 cur, nxt, old, dir;
     u16 j;
     u8 cnt;
@@ -199,9 +200,9 @@ s32 ai_path_advance(u8 *o, u8 *a, u16 *st, u8 loop) {
             nxt = cur + 1;
         }
     }
-    *(f32 *)(o + 0x9C) = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.x / 8.0f;
-    *(f32 *)(o + 0xA0) = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.y / 8.0f;
-    *(f32 *)(o + 0xA4) = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.z / 8.0f;
+    o->target.x = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.x / 8.0f;
+    o->target.y = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.y / 8.0f;
+    o->target.z = (*(LevelMover **)(a + 0x10))->nodes[nxt].pos.z / 8.0f;
     *st = nxt | dir;
     for (j = 0; j < (u16)(*(LevelMover **)(a + 0x10))->nodes[old].outCount; j++) {
         if ((*(LevelMover **)(a + 0x10))->links[(*(LevelMover **)(a + 0x10))->nodes[old].outLinks[j]].to == nxt) {
@@ -220,116 +221,116 @@ s32 ai_path_advance(u8 *o, u8 *a, u16 *st, u8 loop) {
 __asm__(".section .rodata\n.align 3\n.globl D_800BF6E0\nD_800BF6E0:\n.double -0.9\n.double 0\n.section .text\n");
 // clang-format on
 extern const f64 D_800BF6E0;
-f32 ai_turn_to_target(u8 **a, f32 speed) {
+f32 ai_turn_to_target(Enemy *a, f32 speed) {
     f32 v[3];
     f32 dot;
 
-    v[0] = *(f32 *)((u8 *)a + 0x9C) - *(f32 *)(*a + 0x70);
-    v[2] = *(f32 *)((u8 *)a + 0xA4) - *(f32 *)(*a + 0x78);
+    v[0] = a->target.x - a->chr->mtx[3][0];
+    v[2] = a->target.z - a->chr->mtx[3][2];
     v[1] = 0.0f;
     dot = ((f32 (*)(f32 *))vec3_normalize)(v);
     if (dot < 10.0f) {
         speed *= dot * 0.1f;
     }
-    dot = v[0] * *(f32 *)(*a + 0x8C) + v[2] * *(f32 *)(*a + 0x94);
+    dot = v[0] * a->chr->dir.x + v[2] * a->chr->dir.z;
     if (dot < D_800BF6E0) {
-        v[0] = v[2] + speed * *(f32 *)(*a + 0x8C);
-        v[2] = v[0] + speed * *(f32 *)(*a + 0x94);
+        v[0] = v[2] + speed * a->chr->dir.x;
+        v[2] = v[0] + speed * a->chr->dir.z;
     } else {
         if (dot < 0.2f) {
             speed *= 2.5f;
         }
-        v[0] = v[0] + speed * *(f32 *)(*a + 0x8C);
-        v[2] = v[2] + speed * *(f32 *)(*a + 0x94);
+        v[0] = v[0] + speed * a->chr->dir.x;
+        v[2] = v[2] + speed * a->chr->dir.z;
     }
-    ai_turn_toward_dir(v, *a);
+    ai_turn_toward_dir(v, a->chr);
     return dot;
 }
 
-f32 ai_dist_to_target(u8 *ai) {
+f32 ai_dist_to_target(Enemy *ai) {
     f32 d[3];
-    d[0] = *(f32 *)(ai + 0x9C) - *(f32 *)(*(u8 **)ai + 0x70);
-    d[1] = *(f32 *)(ai + 0xA0) - *(f32 *)(*(u8 **)ai + 0x74);
-    d[2] = *(f32 *)(ai + 0xA4) - *(f32 *)(*(u8 **)ai + 0x78);
+    d[0] = ai->target.x - *(f32 *)(*(u8 **)ai + 0x70);
+    d[1] = ai->target.y - *(f32 *)(*(u8 **)ai + 0x74);
+    d[2] = ai->target.z - *(f32 *)(*(u8 **)ai + 0x78);
     return __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
 }
 
-f32 ai_dist_to_target_xz(u8 *ai) {
-    u8 *t = *(u8 **)ai;
-    f32 dx = *(f32 *)(ai + 0x9C) - *(f32 *)(t + 0x70);
-    f32 dz = *(f32 *)(ai + 0xA4) - *(f32 *)(t + 0x78);
+f32 ai_dist_to_target_xz(Enemy *ai) {
+    Character *t = ai->chr;
+    f32 dx = ai->target.x - t->mtx[3][0];
+    f32 dz = ai->target.z - t->mtx[3][2];
     return __builtin_fsqrt(dx * dx + dz * dz);
 }
 
-s32 ai_in_territory(u8 **a) {
+s32 ai_in_territory(Enemy *a) {
     f32 v[3];
     s32 r;
 
-    v[0] = *(f32 *)(*a + 0x70);
-    v[2] = *(f32 *)(*a + 0x78);
+    v[0] = a->chr->mtx[3][0];
+    v[2] = a->chr->mtx[3][2];
     r = 0;
-    if ((v[0] < *(u16 *)(*a + 0xDC) + 7.0f && *(f32 *)(*a + 0xB0) < 0.0f) ||
-        (*(u16 *)(*a + 0xE0) - 7.0f < v[0] && 0.0f < *(f32 *)(*a + 0xB0))) {
-        *(f32 *)(*a + 0xB0) = -*(f32 *)(*a + 0xB0);
+    if ((v[0] < a->chr->territoryMinX + 7.0f && a->chr->vel.x < 0.0f) ||
+        (a->chr->territoryMaxX - 7.0f < v[0] && 0.0f < a->chr->vel.x)) {
+        a->chr->vel.x = -a->chr->vel.x;
         r = 1;
     }
-    if ((v[2] < *(u16 *)(*a + 0xDE) + 7.0f && *(f32 *)(*a + 0xB8) < 0.0f) ||
-        (*(u16 *)(*a + 0xE2) - 7.0f < v[2] && 0.0f < *(f32 *)(*a + 0xB8))) {
-        *(f32 *)(*a + 0xB8) = -*(f32 *)(*a + 0xB8);
+    if ((v[2] < a->chr->territoryMinZ + 7.0f && a->chr->vel.z < 0.0f) ||
+        (a->chr->territoryMaxZ - 7.0f < v[2] && 0.0f < a->chr->vel.z)) {
+        a->chr->vel.z = -a->chr->vel.z;
         r = 1;
     }
     return r;
 }
 
-s32 ai_can_see_obj(u8 *obj, u8 *pos) {
-    if (*(f32 *)(pos + 0x30) < *(u16 *)(obj + 0xDC)) {
+s32 ai_can_see_obj(Character *obj, u8 *pos) {
+    if (*(f32 *)(pos + 0x30) < obj->territoryMinX) {
         return 0;
     }
-    if (*(f32 *)(pos + 0x38) < *(u16 *)(obj + 0xDE)) {
+    if (*(f32 *)(pos + 0x38) < obj->territoryMinZ) {
         return 0;
     }
-    if (*(u16 *)(obj + 0xE0) < *(f32 *)(pos + 0x30)) {
+    if (obj->territoryMaxX < *(f32 *)(pos + 0x30)) {
         return 0;
     }
-    if (*(u16 *)(obj + 0xE2) < *(f32 *)(pos + 0x38)) {
-        return 0;
-    }
-    return 1;
-}
-
-s32 ai_can_see_self(u8 *obj) {
-    if (*(f32 *)(obj + 0x70) < *(u16 *)(obj + 0xDC)) {
-        return 0;
-    }
-    if (*(f32 *)(obj + 0x78) < *(u16 *)(obj + 0xDE)) {
-        return 0;
-    }
-    if (*(u16 *)(obj + 0xE0) < *(f32 *)(obj + 0x70)) {
-        return 0;
-    }
-    if (*(u16 *)(obj + 0xE2) < *(f32 *)(obj + 0x78)) {
+    if (obj->territoryMaxZ < *(f32 *)(pos + 0x38)) {
         return 0;
     }
     return 1;
 }
 
-inline s32 ai_face_obj(u8 *o, u8 *t, u8 flat) {
+s32 ai_can_see_self(Character *obj) {
+    if (obj->mtx[3][0] < obj->territoryMinX) {
+        return 0;
+    }
+    if (obj->mtx[3][2] < obj->territoryMinZ) {
+        return 0;
+    }
+    if (obj->territoryMaxX < obj->mtx[3][0]) {
+        return 0;
+    }
+    if (obj->territoryMaxZ < obj->mtx[3][2]) {
+        return 0;
+    }
+    return 1;
+}
+
+inline s32 ai_face_obj(Character *o, u8 *t, u8 flat) {
     f32 d[3];
-    d[0] = *(f32 *)(t + 0x30) - *(f32 *)(o + 0x70);
+    d[0] = *(f32 *)(t + 0x30) - o->mtx[3][0];
     if (flat) {
         d[1] = 0.0f;
     } else {
-        d[1] = (*(f32 *)(t + 0x34) + 4.0f) - (*(f32 *)(o + 0x74) + 3.0f);
+        d[1] = (*(f32 *)(t + 0x34) + 4.0f) - (o->mtx[3][1] + 3.0f);
     }
-    d[2] = *(f32 *)(t + 0x38) - *(f32 *)(o + 0x78);
+    d[2] = *(f32 *)(t + 0x38) - o->mtx[3][2];
     ((void (*)(f32 *))vec3_normalize)(d);
-    if ((*(u8 **)(o + 0x130))[0x8C] != 0) {
-        if (*(f32 *)(o + 0x8C) * d[0] + *(f32 *)(o + 0x90) * d[1] + *(f32 *)(o + 0x94) * d[2] > 0.7f) {
+    if ((*(u8 **)((u8 *)o + 0x130))[0x8C] != 0) {
+        if (o->dir.x * d[0] + o->dir.y * d[1] + o->dir.z * d[2] > 0.7f) {
             return 1;
         }
         return 0;
     }
-    return *(f32 *)(o + 0x8C) * d[0] + *(f32 *)(o + 0x90) * d[1] + *(f32 *)(o + 0x94) * d[2] > 0.86f;
+    return o->dir.x * d[0] + o->dir.y * d[1] + o->dir.z * d[2] > 0.86f;
 }
 
 s32 obj_dir_to_obj(f32 *a, f32 *b, f32 *dist) {
@@ -353,69 +354,69 @@ static __inline__ u8 amto_facing(u8 *o, f32 *d, f32 c) {
     }
     return 0;
 }
-s32 ai_move_toward_obj(u8 *o, u8 *t, f32 r) {
+s32 ai_move_toward_obj(Character *o, u8 *t, f32 r) {
     f32 d[3];
     u8 hit;
 
-    d[0] = *(f32 *)(t + 0x30) - *(f32 *)(o + 0x70);
+    d[0] = *(f32 *)(t + 0x30) - o->mtx[3][0];
     d[1] = 0.0f;
-    d[2] = *(f32 *)(t + 0x38) - *(f32 *)(o + 0x78);
+    d[2] = *(f32 *)(t + 0x38) - o->mtx[3][2];
     ((void (*)(f32 *))vec3_normalize)(d);
-    if (*(*(u8 **)(o + 0x130) + 0x8C) != 0) {
+    if (*((u8 *)o->enemy + 0x8C) != 0) {
         hit = amto_facing(o, d, 0.7f);
     } else {
         hit = amto_facing(o, d, 0.86f);
     }
     if (hit) {
-        if ((f32)(__builtin_fabs(*(f32 *)(t + 0x30) - *(f32 *)(o + 0x70)) +
-                  __builtin_fabs(*(f32 *)(t + 0x38) - *(f32 *)(o + 0x78)) +
-                  __builtin_fabs(*(f32 *)(t + 0x34) - *(f32 *)(o + 0x74))) < r + *(f32 *)(o + 0x124) + 4.0f) {
+        if ((f32)(__builtin_fabs(*(f32 *)(t + 0x30) - o->mtx[3][0]) +
+                  __builtin_fabs(*(f32 *)(t + 0x38) - o->mtx[3][2]) +
+                  __builtin_fabs(*(f32 *)(t + 0x34) - o->mtx[3][1])) < r + o->radius + 4.0f) {
             return 1;
         }
     }
     return 0;
 }
 
-void ai_play_sfx_id(u8 *o, s32 id) {
+void ai_play_sfx_id(Character *o, s32 id) {
     f32 pos[3];
-    if (o[0x138] != 0) {
-        pos[0] = *(f32 *)(o + 0x70);
-        pos[1] = *(f32 *)(o + 0x74);
-        pos[2] = *(f32 *)(o + 0x78);
+    if (o->alpha != 0) {
+        pos[0] = o->mtx[3][0];
+        pos[1] = o->mtx[3][1];
+        pos[2] = o->mtx[3][2];
         sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, o, 2);
     }
 }
 
-void ai_play_sfx(u8 *o, s32 n) {
+void ai_play_sfx(Character *o, s32 n) {
     f32 pos[3];
-    if (o[0x138] != 0) {
-        pos[0] = *(f32 *)(o + 0x70);
-        pos[1] = *(f32 *)(o + 0x74);
-        pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
+    if (o->alpha != 0) {
+        pos[0] = o->mtx[3][0];
+        pos[1] = o->mtx[3][1];
+        pos[2] = o->mtx[3][2];
+        sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
                     o, 2);
     }
 }
 
-void ai_play_sfx_once(u8 *o, s32 n) {
+void ai_play_sfx_once(Character *o, s32 n) {
     f32 pos[3];
-    if (o[0x138] != 0 &&
-        !(sfx_obj_is_playing_id(gSfxPlayer, o, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n]) & 0xFF)) {
-        pos[0] = *(f32 *)(o + 0x70);
-        pos[1] = *(f32 *)(o + 0x74);
-        pos[2] = *(f32 *)(o + 0x78);
-        sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
+    if (o->alpha != 0 &&
+        !(sfx_obj_is_playing_id(gSfxPlayer, o, gCharSfxSets[o->animSet->charIndex].ids[n]) & 0xFF)) {
+        pos[0] = o->mtx[3][0];
+        pos[1] = o->mtx[3][1];
+        pos[2] = o->mtx[3][2];
+        sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
                     o, 2);
     }
 }
 
-void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
+void ai_play_sfx_pitched(Character *o, s32 n, f32 pitch) {
     f32 pos[3];
-    s32 id = gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[n];
+    s32 id = gCharSfxSets[o->animSet->charIndex].ids[n];
     s32 ch;
-    pos[0] = *(f32 *)(o + 0x70);
-    pos[1] = *(f32 *)(o + 0x74);
-    pos[2] = *(f32 *)(o + 0x78);
+    pos[0] = o->mtx[3][0];
+    pos[1] = o->mtx[3][1];
+    pos[2] = o->mtx[3][2];
     sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, o, 2);
     ch = sfx_get_obj_handle(o, id);
     if (ch >= 0) {
@@ -423,16 +424,16 @@ void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
     }
 }
 
-void ai_play_sfx_unowned(u8 *o, s32 id) {
+void ai_play_sfx_unowned(Character *o, s32 id) {
     f32 pos[3];
-    pos[0] = *(f32 *)(o + 0x70);
-    pos[1] = *(f32 *)(o + 0x74);
-    pos[2] = *(f32 *)(o + 0x78);
+    pos[0] = o->mtx[3][0];
+    pos[1] = o->mtx[3][1];
+    pos[2] = o->mtx[3][2];
     sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, NULL, 0);
 }
 
-void ai_set_state(void *arg0, s16 arg1) {
-    M2C_FIELD(arg0, s16 *, 0xAA) = arg1;
+void ai_set_state(Enemy *arg0, s16 arg1) {
+    *(s16 *)&arg0->state = arg1;
 }
 
 void ai_spawn_drop(void *arg0) {
@@ -447,16 +448,16 @@ void ai_spawn_drop(void *arg0) {
 typedef struct {
     f32 x, y, z;
 } V3P;
-void ai_spawn_projectile(u8 *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy, f32 oz, f32 vf, f32 vy, f32 vs) {
+void ai_spawn_projectile(Character *o, s32 type, u16 sub, s32 a3, f32 ox, f32 oy, f32 oz, f32 vf, f32 vy, f32 vs) {
     V3P vel;
     V3P pos;
     vel.y = vy;
-    vel.x = -*(f32 *)(o + 0x60) * vs + *(f32 *)(o + 0x40) * vf;
-    vel.z = -*(f32 *)(o + 0x68) * vs + *(f32 *)(o + 0x48) * vf;
-    pos = *(V3P *)(o + 0x70);
+    vel.x = -o->mtx[2][0] * vs + o->mtx[0][0] * vf;
+    vel.z = -o->mtx[2][2] * vs + o->mtx[0][2] * vf;
+    pos = *(V3P *)&o->mtx[3][0];
     pos.y += oy;
-    pos.x += -*(f32 *)(o + 0x60) * oz + *(f32 *)(o + 0x40) * ox;
-    pos.z += -*(f32 *)(o + 0x68) * oz + *(f32 *)(o + 0x48) * ox;
+    pos.x += -o->mtx[2][0] * oz + o->mtx[0][0] * ox;
+    pos.z += -o->mtx[2][2] * oz + o->mtx[0][2] * ox;
     ((void (*)(s32, u16, V3P *, s32, V3P *, s32))obj_spawn)(type, sub, &pos, a3, &vel, 0);
 }
 
@@ -466,10 +467,10 @@ void ai_damage_player(u8 *arg0) {
     }
 }
 
-u8 ai_get_attack_flags(u8 *o) {
-    AnimDefB *a = *(AnimDefB **)(o + 0xD8);
-    a += *(u16 *)(o + 0x13A);
-    return a->frames[*(u16 *)(o + 0x13C) * 10 + 3];
+u8 ai_get_attack_flags(Character *o) {
+    AnimDefB *a = o->animSet;
+    a += o->anim;
+    return a->frames[o->frame * 10 + 3];
 }
 
 typedef struct {
@@ -484,43 +485,43 @@ typedef struct {
         u16 t_ = *(u16 *)&(x);                                                                                         \
         *(u16 *)&(x) = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                          \
     }
-s32 ai_move_step(u8 *o, u8 snap) {
+s32 ai_move_step(Character *o, u8 snap) {
     u8 *c;
 
-    if (*(u8 *)(*(u8 **)(o + 0x130) + 0x8C) == 0) {
+    if (o->enemy->onMover == 0) {
         return 0;
     }
-    *(f32 *)(o + 0xB4) = 0.0f;
-    c = *(u8 **)(*(u8 **)(*(u8 **)(o + 0x130) + 0x90) + 0x10);
+    o->vel.y = 0.0f;
+    c = o->enemy->levelObj->mover;
     if (snap && c[0xCF] == c[0xCD] - 1) {
-        *(f32 *)(o + 0x70) = (*(AmsK **)(c + 0x98))[c[0xCF]].x / 8.0f;
-        *(f32 *)(o + 0x74) = (*(AmsK **)(c + 0x98))[c[0xCF]].y / 8.0f;
-        *(f32 *)(o + 0x78) = (*(AmsK **)(c + 0x98))[c[0xCF]].z / 8.0f;
-        *(f32 *)(o + 0xBC) = *(f32 *)(o + 0x70);
-        *(f32 *)(o + 0xC0) = *(f32 *)(o + 0x74);
-        *(f32 *)(o + 0xC4) = *(f32 *)(o + 0x78);
-        *(u8 *)(*(u8 **)(o + 0x130) + 0x8C) = 0;
+        o->mtx[3][0] = (*(AmsK **)(c + 0x98))[c[0xCF]].x / 8.0f;
+        o->mtx[3][1] = (*(AmsK **)(c + 0x98))[c[0xCF]].y / 8.0f;
+        o->mtx[3][2] = (*(AmsK **)(c + 0x98))[c[0xCF]].z / 8.0f;
+        o->prevPos.x = o->mtx[3][0];
+        o->prevPos.y = o->mtx[3][1];
+        o->prevPos.z = o->mtx[3][2];
+        o->enemy->onMover = 0;
         return 0;
     }
-    *(f32 *)(o + 0xB0) = *(f32 *)(c + 0x30) - *(f32 *)(o + 0x70) * 8.0f;
-    *(f32 *)(o + 0xB8) = *(f32 *)(c + 0x38) - *(f32 *)(o + 0x78) * 8.0f;
-    AMS_DIV8(*(f32 *)(o + 0xB0));
-    AMS_DIV8(*(f32 *)(o + 0xB8));
-    *(AmsM *)(o + 0x40) = *(AmsM *)(*(u8 **)(*(u8 **)(o + 0x130) + 0x90) + 0x70);
-    AMS_DIV8(*(f32 *)(o + 0x70));
-    AMS_DIV8(*(f32 *)(o + 0x74));
-    AMS_DIV8(*(f32 *)(o + 0x78));
-    if (*(u8 *)(*(u8 **)(*(u8 **)(*(u8 **)(o + 0x130) + 0x90) + 0x10) + 0xCC) & 2) {
-        *(f32 *)(o + 0x60) = -*(f32 *)(o + 0x60);
-        *(f32 *)(o + 0x64) = -*(f32 *)(o + 0x64);
-        *(f32 *)(o + 0x68) = -*(f32 *)(o + 0x68);
-        *(f32 *)(o + 0x40) = -*(f32 *)(o + 0x40);
-        *(f32 *)(o + 0x44) = -*(f32 *)(o + 0x44);
-        *(f32 *)(o + 0x48) = -*(f32 *)(o + 0x48);
+    o->vel.x = *(f32 *)(c + 0x30) - o->mtx[3][0] * 8.0f;
+    o->vel.z = *(f32 *)(c + 0x38) - o->mtx[3][2] * 8.0f;
+    AMS_DIV8(o->vel.x);
+    AMS_DIV8(o->vel.z);
+    *(AmsM *)o->mtx = *(AmsM *)o->enemy->levelObj->mtx;
+    AMS_DIV8(o->mtx[3][0]);
+    AMS_DIV8(o->mtx[3][1]);
+    AMS_DIV8(o->mtx[3][2]);
+    if (*(u8 *)(o->enemy->levelObj->mover + 0xCC) & 2) {
+        o->mtx[2][0] = -o->mtx[2][0];
+        o->mtx[2][1] = -o->mtx[2][1];
+        o->mtx[2][2] = -o->mtx[2][2];
+        o->mtx[0][0] = -o->mtx[0][0];
+        o->mtx[0][1] = -o->mtx[0][1];
+        o->mtx[0][2] = -o->mtx[0][2];
     }
-    *(f32 *)(o + 0x8C) = -*(f32 *)(o + 0x60);
-    *(f32 *)(o + 0x90) = -*(f32 *)(o + 0x64);
-    *(f32 *)(o + 0x94) = -*(f32 *)(o + 0x68);
+    o->dir.x = -o->mtx[2][0];
+    o->dir.y = -o->mtx[2][1];
+    o->dir.z = -o->mtx[2][2];
     return 1;
 }
 
@@ -538,39 +539,39 @@ void ai_resolve_obj_index(s32 *p) {
     }
 }
 
-void ai_play_anim_sfx(u8 *o) {
+void ai_play_anim_sfx(Character *o) {
     f32 pos[3];
     u16 a;
 
-    if (*(u16 *)(o + 0x13C) != 1 || !(u8)ai_anim_frame_reached(o, 1)) {
+    if (o->frame != 1 || !(u8)ai_anim_frame_reached(o, 1)) {
         return;
     }
-    a = *(u16 *)(o + 0x13A);
+    a = o->anim;
     switch (a) {
         case 2:
-            if (o[0x138] != 0) {
-                pos[0] = *(f32 *)(o + 0x70);
-                pos[1] = *(f32 *)(o + 0x74);
-                pos[2] = *(f32 *)(o + 0x78);
-                sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[3], 0x7F, 0x64,
+            if (o->alpha != 0) {
+                pos[0] = o->mtx[3][0];
+                pos[1] = o->mtx[3][1];
+                pos[2] = o->mtx[3][2];
+                sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[3], 0x7F, 0x64,
                             gCameraMatrix, pos, o, a);
             }
             break;
         case 3:
-            if (o[0x138] != 0) {
-                pos[0] = *(f32 *)(o + 0x70);
-                pos[1] = *(f32 *)(o + 0x74);
-                pos[2] = *(f32 *)(o + 0x78);
-                sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[0], 0x7F, 0x64,
+            if (o->alpha != 0) {
+                pos[0] = o->mtx[3][0];
+                pos[1] = o->mtx[3][1];
+                pos[2] = o->mtx[3][2];
+                sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[0], 0x7F, 0x64,
                             gCameraMatrix, pos, o, 2);
             }
             break;
         case 5:
-            if (o[0x138] != 0) {
-                pos[0] = *(f32 *)(o + 0x70);
-                pos[1] = *(f32 *)(o + 0x74);
-                pos[2] = *(f32 *)(o + 0x78);
-                sfx_play_3d(gSfxPlayer, gCharSfxSets[*(s32 *)(*(u8 **)(o + 0xD8) + 0x1120)].ids[1], 0x7F, 0x64,
+            if (o->alpha != 0) {
+                pos[0] = o->mtx[3][0];
+                pos[1] = o->mtx[3][1];
+                pos[2] = o->mtx[3][2];
+                sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[1], 0x7F, 0x64,
                             gCameraMatrix, pos, o, 2);
             }
             break;
@@ -588,18 +589,18 @@ typedef struct {
     AchpF *frames;
 } AchpA;
 s32 achp_fire(s32, s32, f32 *, f32 *, s32, AchpV, s32) __asm__("projectile_fire");
-s32 ai_check_hit_player(u8 *o, u16 kind) {
+s32 ai_check_hit_player(Character *o, u16 kind) {
     u8 *f;
     AchpA *a;
-    u8 *new_var;
+    CharAnimSet *new_var;
     u16 fr;
     f32 v[3];
     f32 d[3];
     AchpV z;
     if ((gPlayer->inputBlocked) == 0) {
-        new_var = *((u8 **)(o + 0xD8));
-        a = &((AchpA *)new_var)[*((u16 *)(o + 0x13A))];
-        f = a->frames[*((u16 *)(o + 0x13C))].b;
+        new_var = o->animSet;
+        a = &((AchpA *)new_var)[o->anim];
+        f = a->frames[o->frame].b;
         if (f[3] == 0) {
             return 0;
         }
@@ -607,12 +608,12 @@ s32 ai_check_hit_player(u8 *o, u16 kind) {
         v[1] = (*((s16 *)(f + 6))) / 10.0f;
         v[2] = (*((s16 *)(f + 8))) / 10.0f;
         z.x = (z.y = (z.z = 0.0f));
-        ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o + 0x40, v);
+        ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o->mtx, v);
         d[0] = gPlayer->mtx[3][0] - v[0];
         d[1] = (gPlayer->mtx[3][1] + 5.0f) - v[1];
         d[2] = gPlayer->mtx[3][2] - v[2];
         ((void (*)(f32 *))vec3_normalize)(d);
-        achp_fire(-2, *((s16 *)((*((u8 **)(o + 0x130))) + 0xBC)), v, d, kind, z, 0xFFFF);
+        achp_fire(-2, *((s16 *)((u8 *)o->enemy + 0xBC)), v, d, kind, z, 0xFFFF);
         return 1;
     }
 }
@@ -628,8 +629,8 @@ typedef struct {
     AchrF *frames;
 } AchrA;
 s32 achr_fire(s32, s32, f32 *, f32 *, s32, AchrV, s32) __asm__("projectile_fire");
-inline s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
-    u8 *new_var;
+inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
+    CharAnimSet *new_var;
     u8 *f;
     AchrA *a;
     u16 fr;
@@ -637,9 +638,9 @@ inline s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
     f32 d[3];
     AchrV z;
     if ((gPlayer->inputBlocked) == 0) {
-        new_var = *((u8 **)(o + 0xD8));
-        a = &((AchrA *)new_var)[*((u16 *)(o + 0x13A))];
-        f = a->frames[*((u16 *)(o + 0x13C))].b;
+        new_var = o->animSet;
+        a = &((AchrA *)new_var)[o->anim];
+        f = a->frames[o->frame].b;
         if (f[3] == 0) {
             return 0;
         }
@@ -647,12 +648,12 @@ inline s32 ai_check_hit_player_range(u8 *o, u16 kind, f32 yoff) {
         v[1] = (*((s16 *)(f + 6))) / 10.0f;
         v[2] = (*((s16 *)(f + 8))) / 10.0f;
         z.x = (z.y = (z.z = 0.0f));
-        ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o + 0x40, v);
+        ((void (*)(f32 *, void *, f32 *))mtx_mul_vec3)(v, o->mtx, v);
         d[0] = gPlayer->mtx[3][0] - v[0];
         d[1] = (gPlayer->mtx[3][1] + yoff) - v[1];
         d[2] = gPlayer->mtx[3][2] - v[2];
         ((void (*)(f32 *))vec3_normalize)(d);
-        achr_fire(-2, *((s16 *)((*((u8 **)(o + 0x130))) + 0xBC)), v, d, kind, z, 0xFFFF);
+        achr_fire(-2, *((s16 *)((u8 *)o->enemy + 0xBC)), v, d, kind, z, 0xFFFF);
         return 1;
     }
 }
@@ -707,25 +708,25 @@ u8 ai_check_hit_player_sphere(u8 *o, u16 type, f32 yoff) {
     }
 }
 
-void ai_wander_random(void *arg0, f32 arg1) {
+void ai_wander_random(Enemy *arg0, f32 arg1) {
     f32 temp_fs0;
     f32 temp_fv1;
 
     temp_fs0 = rand_float() * 6.2832f;
-    temp_fv1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x70) + (cos_table(temp_fs0) * arg1);
-    M2C_FIELD(arg0, s32 *, 0xA0) = 0;
-    M2C_FIELD(arg0, f32 *, 0x9C) = temp_fv1;
-    M2C_FIELD(arg0, f32 *, 0xA4) =
-        (f32)(M2C_FIELD(M2C_FIELD(arg0, void **, 0), f32 *, 0x78) + (sin_table(temp_fs0) * arg1));
+    temp_fv1 = arg0->chr->mtx[3][0] + (cos_table(temp_fs0) * arg1);
+    *(s32 *)&arg0->target.y = 0;
+    arg0->target.x = temp_fv1;
+    arg0->target.z =
+        (f32)(arg0->chr->mtx[3][2] + (sin_table(temp_fs0) * arg1));
 }
 
-void ai_path_random_point(u8 *ai, PathOwner *path) {
+void ai_path_random_point(Enemy *ai, PathOwner *path) {
     u32 i;
     if (path != 0 && path->data != 0) {
         i = (u8)rand_byte() % path->data->nodeCount;
-        *(f32 *)(ai + 0x9C) = path->data->nodes[i].pos.x / 8.0f;
-        *(f32 *)(ai + 0xA0) = path->data->nodes[i].pos.y / 8.0f;
-        *(f32 *)(ai + 0xA4) = path->data->nodes[i].pos.z / 8.0f;
+        ai->target.x = path->data->nodes[i].pos.x / 8.0f;
+        ai->target.y = path->data->nodes[i].pos.y / 8.0f;
+        ai->target.z = path->data->nodes[i].pos.z / 8.0f;
     }
 }
 
@@ -745,8 +746,8 @@ typedef struct {
     u8 pad3[0x14];
 } BgiC;
 extern BgiC D_800BD2C0_b[] __asm__("gCharAnimTable");
-s32 obj_bone_get_index(u8 *o, u16 frame, u16 idx) {
-    s32 id = *(s32 *)(*(u8 **)(o + 0xD8) + 0x1120);
+s32 obj_bone_get_index(Character *o, u16 frame, u16 idx) {
+    s32 id = o->animSet->charIndex;
     BgiT *bb = D_800BD2C0_b[id].b;
     BgiT *b = (BgiT *)(idx * 0x18 + (s32)bb);
     u8 *data = b->data;
@@ -774,25 +775,25 @@ s32 obj_bone_get_index(u8 *o, u16 frame, u16 idx) {
 
 typedef struct { u8 pad[0x11C]; u16 nf; u8 pad2[2]; u16 *fr; } BgpA;
 #define BGP_B ((BgiT *)(*(u16 *)(o + 0x13A) * 0x18 + (s32)D_800BD2C0_b[id].b))
-void obj_bone_get_pos(u8 *o, f32 *out, u16 idx)
+void obj_bone_get_pos(Character *o, f32 *out, u16 idx)
 {
   BgpA *an;
   s32 id;
   u16 new_var;
   u8 *e;
   f32 sc;
-  an = &((BgpA *) (*((u8 **) (o + 0xD8))))[*((u16 *) (o + 0x13A))];
-  id = *((s32 *) ((*((u8 **) (o + 0xD8))) + 0x1120));
+  an = &((BgpA *) (o->animSet))[o->anim];
+  id = *((s32 *) ((u8 *)o->animSet + 0x1120));
   new_var = an->nf;
-  if ((((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data != 0) && ((*((u16 *) (o + 0x13C))) < new_var))
+  if ((((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data != 0) && (o->frame < new_var))
   {
-    new_var = an->fr[(*((u16 *) (o + 0x13C))) * 5];
-    e = ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data + ((D_800BD2C0_b[id].n * new_var) * 3);
-    sc = ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->scale;
-    out[0] = (e[(idx * 3) + 0] - ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[0]) * sc;
-    out[1] = (e[(idx * 3) + 1] - ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[1]) * sc;
-    out[2] = (e[(idx * 3) + 2] - ((BgiT *) (((*((u16 *) (o + 0x13A))) * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[2]) * sc;
-    ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(out, o + 0x40, out);
+    new_var = an->fr[(o->frame) * 5];
+    e = ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data + ((D_800BD2C0_b[id].n * new_var) * 3);
+    sc = ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->scale;
+    out[0] = (e[(idx * 3) + 0] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[0]) * sc;
+    out[1] = (e[(idx * 3) + 1] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[1]) * sc;
+    out[2] = (e[(idx * 3) + 2] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[2]) * sc;
+    ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(out, o->mtx, out);
   }
 }
 

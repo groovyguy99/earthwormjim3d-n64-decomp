@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enemy.h"
 #include "level.h"
 #include "player.h"
 
@@ -134,20 +135,20 @@ typedef struct {
     u8 p2[0x1E];
 } PssW;
 #define pss_w ((PssW *)&gWeaponTypeDamage)
-void enemy_hit_by_beam(u8 **o, s16 w) {
+void enemy_hit_by_beam(Enemy *o, s16 w) {
     f32 p[3];
     f32 d[3];
     f32 k;
 
-    d[0] = gPlayer->mtx[3][0] - *(f32 *)(*o + 0x70);
-    d[1] = gPlayer->mtx[3][1] - *(f32 *)(*o + 0x74);
-    d[2] = gPlayer->mtx[3][2] - *(f32 *)(*o + 0x78);
+    d[0] = gPlayer->mtx[3][0] - o->chr->mtx[3][0];
+    d[1] = gPlayer->mtx[3][1] - o->chr->mtx[3][1];
+    d[2] = gPlayer->mtx[3][2] - o->chr->mtx[3][2];
     vec3_normalize(d);
-    p[0] = *(f32 *)(*o + 0x70) + rand_signed_float() * 0.9f;
+    p[0] = o->chr->mtx[3][0] + rand_signed_float() * 0.9f;
     p[1] =
-        *(f32 *)(*o + 0x74) + (*(f32 *)((u8 *)o + 0x50) + *(f32 *)((u8 *)o + 0x54)) * 0.5f + rand_signed_float() * 0.9f;
-    p[2] = *(f32 *)(*o + 0x78) + rand_signed_float() * 0.9f;
-    k = *(f32 *)(*o + 0x124) * 0.7f;
+        o->chr->mtx[3][1] + (o->minY + o->maxY) * 0.5f + rand_signed_float() * 0.9f;
+    p[2] = o->chr->mtx[3][2] + rand_signed_float() * 0.9f;
+    k = o->chr->radius * 0.7f;
     p[0] += k * d[0];
     p[1] += k * d[1];
     p[2] += k * d[2];
@@ -163,7 +164,7 @@ typedef struct {
     f32 x, y, z;
 } PuV;
 #define PU_SPAWN ((u8 * (*)(u32, s32, PuV *, f32, PuV *, s32)) obj_spawn)
-void projectile_fire_beam(f32 *from, f32 *dir, u8 **tgt, s16 w) {
+void projectile_fire_beam(f32 *from, f32 *dir, Enemy *tgt, s16 w) {
     PuV pos;
     PuV step;
     PuV n;
@@ -195,8 +196,8 @@ void projectile_fire_beam(f32 *from, f32 *dir, u8 **tgt, s16 w) {
     for (cnt++; cnt > 0;) {
         i++;
         if (tgt != NULL) {
-            dx = pos.x - *(f32 *)(*tgt + 0x70);
-            dz = pos.z - *(f32 *)(*tgt + 0x78);
+            dx = pos.x - tgt->chr->mtx[3][0];
+            dz = pos.z - tgt->chr->mtx[3][2];
             if (__builtin_fabs(dx * dx + dz * dz) < 36.0) {
                 enemy_hit_by_beam(tgt, w);
                 dist = i * 8.0f;
@@ -894,11 +895,11 @@ void projectile_table_init(void) {
     pti_tbl[7].n = 0x64;
 }
 
-void enemy_spawn_explosion(u8 **obj) {
+void enemy_spawn_explosion(Enemy *obj) {
     f32 pos[3];
-    pos[0] = *(f32 *)(*obj + 0x70);
-    pos[1] = *(f32 *)(*obj + 0x74) + 4.0f;
-    pos[2] = *(f32 *)(*obj + 0x78);
+    pos[0] = obj->chr->mtx[3][0];
+    pos[1] = obj->chr->mtx[3][1] + 4.0f;
+    pos[2] = obj->chr->mtx[3][2];
     obj_spawn(0x07E10075, 0, pos, 3.5f, 0, 0);
 }
 
@@ -1368,7 +1369,7 @@ inline u16 hud_get_health_icon(void) {
 }
 
 inline u16 hud_get_boss_icon(void) {
-    u8 *w = *(u8 **)((u8 *)gPlayer + 0x48C);
+    u8 *w = gPlayer->bossFight;
     if (w == NULL) {
         return 0;
     }
