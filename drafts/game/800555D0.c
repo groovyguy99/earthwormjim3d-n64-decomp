@@ -37,10 +37,10 @@ M2C_UNK *heap_reserve(f32, f32, s32, s32);         /* extern */
 s32 heap_reserve_aligned(s32);                             /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, s32);          /* extern */
 M2C_UNK vec3_normalize(f32 *, f32, f32 *, M2C_UNK);  /* extern */
-M2C_UNK snd_init(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
-M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
-M2C_UNK snd_set_volume(s32, s32);                    /* extern */
+M2C_UNK MusInitialize(s32 *, M2C_UNK, M2C_UNK *, M2C_UNK *); /* extern */
+M2C_UNK MusStop(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK MusHandleStop(s32, M2C_UNK);                /* extern */
+M2C_UNK MusHandleSetVolume(s32, s32);                    /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, f32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, f32);              /* extern */
 f32 sqrtf(f32);               /* extern */
@@ -53,11 +53,11 @@ f64 floor(f64);                             /* extern */
 M2C_UNK memset(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 f64 sqrt(f64, u8, s32);                    /* extern */
 M2C_UNK strcpy(s32, s32);                    /* extern */
-s16 rail_update(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
-s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
-void segment_addr_c(void *arg0);                     /* static */
+s16 lights_update(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg6, f32 arg7, void *, void *); /* static */
+s32 level_set_light(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4, f32 *); /* static */
+void gamma_correct_rgb8_alt(void *arg0);                     /* static */
 void music_fade_out(f32 arg0, s32 arg1);             /* static */
-void music_set_track(f32 arg0);                       /* static */
+void music_set_track_volume(f32 arg0);                       /* static */
 void music_reset();                               /* static */
 void music_switch_track();                               /* static */
 void music_update_ambient();                               /* static */
@@ -68,13 +68,13 @@ extern s32 D_80000300;
 extern M2C_UNK D_800A6F98;
 extern M2C_UNK D_800A6FC0;
 extern u8 D_800A87E0;
-extern f32 gSkyBlend;
+extern f32 gDynLightScale;
 extern u16 D_800A87E8;
-extern u16 D_800A87EA;
+extern u16 gDynLightCount;
 extern s16 D_800A87EC;
 extern M2C_UNK D_800A87F0;
 extern M2C_UNK D_800A88F0;
-extern f32 gSkyTimer;
+extern f32 gDynLightTimer;
 extern M2C_UNK D_800A8A00;
 extern M2C_UNK D_800A8A04;
 extern M2C_UNK D_800A8A0C;
@@ -132,14 +132,14 @@ extern s8 D_800D3BE5;
 extern s8 D_800D3BE6;
 extern f32 D_800D3BEC;
 extern f32 D_800D3BF0;
-extern f32 D_800D3BF4;
+extern f32 gMusicTrackVolume;
 extern f32 D_800D3BF8;
 extern f32 D_800D3BFC;
 extern f32 D_800D3C00;
 extern f32 D_800D3C04;
 extern f32 D_800D3C08;
 extern f32 gMusicOutVolume;
-extern u8 D_800D3C10;
+extern u8 gMusicFadeFrames;
 extern s8 gNextTrack;
 extern f32 gMusicVolumeOverride;
 extern s8 gSfxEnabled;
@@ -153,7 +153,7 @@ extern u8 D_800D3C29;
 extern u8 D_800D3C2A;
 extern M2C_UNK D_800D6208;
 extern M2C_UNK D_800DFB58;
-extern M2C_UNK D_800DFDE4;
+extern M2C_UNK gDynLights;
 extern M2C_UNK D_800DFDE8;
 extern M2C_UNK D_800DFDEC;
 extern M2C_UNK D_800DFDF0;
@@ -182,7 +182,7 @@ extern M2C_UNK D_C95DD0;
 extern M2C_UNK D_CA8770;
 extern M2C_UNK D_CACD00;
 
-void spline_eval(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
+void color_rgb_to_hsv(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
     f32 temp_fv1;
     f32 temp_fv1_2;
     f32 var_ft1;
@@ -300,7 +300,7 @@ void spline_eval(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) 
     }
 }
 
-void spline_eval_floor(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
+void color_hsv_to_rgb(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
     f32 temp_fs1;
     f32 temp_ft0;
     f32 temp_ft2;
@@ -363,11 +363,11 @@ void spline_eval_floor(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *
     }
 }
 
-void spline_eval_wrap(void *arg0) {
-    spline_eval(M2C_FIELD(arg0, f32 *, 0), M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 8), arg0 + 0xC, arg0 + 0x10, arg0 + 0x14);
+void color_to_hsv(void *arg0) {
+    color_rgb_to_hsv(M2C_FIELD(arg0, f32 *, 0), M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 8), arg0 + 0xC, arg0 + 0x10, arg0 + 0x14);
 }
 
-void spline_eval_clamped(f32 *arg0) {
+void color_from_hsv(f32 *arg0) {
     f32 temp_fs0;
     f32 temp_fs1;
     f32 temp_fs2;
@@ -488,7 +488,7 @@ void color_clamp_rgb(s32 *arg0, s32 *arg1, s32 *arg2) {
     }
 }
 
-void spline_tangent_norm(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void vec3_normalize_s8(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -507,7 +507,7 @@ void spline_tangent_norm(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     M2C_FIELD(arg0, s8 *, 2) = (s8) (s32) sp18;
 }
 
-f32 spline_length_step(void *arg0, void *arg1) {
+f32 vec3_dot_s8(void *arg0, void *arg1) {
     f32 var_fv0;
     f32 var_fv1;
 
@@ -519,7 +519,7 @@ f32 spline_length_step(void *arg0, void *arg1) {
     return var_fv0;
 }
 
-void spline_closest_point(void *arg0, void *arg1) {
+void vtx_transform(void *arg0, void *arg1) {
     s16 sp10;
     s16 sp14;
     M2C_UNK sp18;
@@ -575,7 +575,7 @@ void spline_closest_point(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 0xE) = sp22;
 }
 
-void path_follow_update(void *arg0, void *arg1, void *arg2) {
+void vtx_apply_lights(void *arg0, void *arg1, void *arg2) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
@@ -845,7 +845,7 @@ void path_follow_update(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg0, s8 *, 0xE) = (s8) sp58;
 }
 
-void path_project_point(u8 *arg0, u8 *arg1, u8 *arg2, f32 *arg3, void *arg4) {
+void light_point_color(u8 *arg0, u8 *arg1, u8 *arg2, f32 *arg3, void *arg4) {
     s32 sp20;
     s32 sp24;
     s32 sp28;
@@ -988,7 +988,7 @@ void path_project_point(u8 *arg0, u8 *arg1, u8 *arg2, f32 *arg3, void *arg4) {
     *arg1 = (u8) sp28;
 }
 
-void path_stub(void *arg0) {
+void obj_init_vtx_shade(void *arg0) {
     u16 *temp_v1;
     u32 var_a1;
     void *temp_a0;
@@ -1010,7 +1010,7 @@ void path_stub(void *arg0) {
     }
 }
 
-void path_follow(void *arg0, void *arg1) {
+void obj_reset_vtx_colors(void *arg0, void *arg1) {
     s32 temp_a0_2;
     s32 temp_v1_2;
     u16 *temp_a0;
@@ -1062,7 +1062,7 @@ block_13:
             var_s0_3 = 0;
             if (*M2C_FIELD(arg0, u16 **, 8) & 0x3FF) {
                 do {
-                    path_follow_update(M2C_FIELD(arg0, s32 *, 0x18) + (var_s0_3 * 0x10), arg0 + 0x70, arg1);
+                    vtx_apply_lights(M2C_FIELD(arg0, s32 *, 0x18) + (var_s0_3 * 0x10), arg0 + 0x70, arg1);
                     var_s0_3 += 1;
                 } while (var_s0_3 < (u32) (*M2C_FIELD(arg0, u16 **, 8) & 0x3FF));
             }
@@ -1070,7 +1070,7 @@ block_13:
     }
 }
 
-void path_init_a(void *arg0) {
+void level_init_vtx_shade(void *arg0) {
     s32 var_t0;
     u16 *temp_v1;
     u32 var_a1;
@@ -1106,7 +1106,7 @@ void path_init_a(void *arg0) {
     }
 }
 
-void path_init_b(void *arg0) {
+void vtx_copy_brightened(void *arg0) {
     s32 sp0;
     s32 sp4;
     s32 sp8;
@@ -1195,7 +1195,7 @@ void path_init_b(void *arg0) {
     }
 }
 
-void path_get_dir(u8 *arg0, s8 *arg1, void *arg2) {
+void light_transform_dir(u8 *arg0, s8 *arg1, void *arg2) {
     s8 sp10;
     u8 sp11;
     u8 sp12;
@@ -1244,7 +1244,7 @@ void path_get_dir(u8 *arg0, s8 *arg1, void *arg2) {
     }
 }
 
-void path_sample_a(void *arg0, void *arg1, void *arg2, void *arg3) {
+void light_tint(void *arg0, void *arg1, void *arg2, void *arg3) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -1259,11 +1259,11 @@ void path_sample_a(void *arg0, void *arg1, void *arg2, void *arg3) {
     sp18 = (f32) M2C_FIELD(arg1, u8 *, 0) / 255.0f;
     sp1C = (f32) M2C_FIELD(arg1, u8 *, 1) / 255.0f;
     sp20 = (f32) M2C_FIELD(arg1, u8 *, 2) / 255.0f;
-    spline_eval(sp18, sp1C, sp20, &sp24, &sp28, &sp2C);
+    color_rgb_to_hsv(sp18, sp1C, sp20, &sp24, &sp28, &sp2C);
     sp2C *= M2C_FIELD(arg2, f32 *, 0x14);
     sp24 = M2C_FIELD(arg2, f32 *, 0xC);
     sp28 = M2C_FIELD(arg2, f32 *, 0x10);
-    spline_eval_clamped(&sp18);
+    color_from_hsv(&sp18);
     temp_fv1 = sp18 * 255.0f;
     if (temp_fv1 >= 2.1474836e9f) {
         M2C_FIELD(arg0, u8 *, 0) = (u8) ((s32) (temp_fv1 - 2.1474836e9f) | 0x80000000);
@@ -1286,10 +1286,10 @@ void path_sample_a(void *arg0, void *arg1, void *arg2, void *arg3) {
     M2C_FIELD(arg0, u8 *, 6) = (u8) M2C_FIELD(arg0, u8 *, 2);
     M2C_FIELD(arg0, u8 *, 4) = (u8) M2C_FIELD(arg0, u8 *, 0);
     M2C_FIELD(arg0, u8 *, 5) = (u8) M2C_FIELD(arg0, u8 *, 1);
-    path_get_dir(arg0 + 8, arg1 + 8, arg3);
+    light_transform_dir(arg0 + 8, arg1 + 8, arg3);
 }
 
-void path_sample_b(void *arg0, void *arg1, void *arg2, s32 arg3) {
+void light_tint_color(void *arg0, void *arg1, void *arg2, s32 arg3) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -1304,12 +1304,12 @@ void path_sample_b(void *arg0, void *arg1, void *arg2, s32 arg3) {
     sp18 = (f32) M2C_FIELD(arg1, u8 *, 0) / 255.0f;
     sp1C = (f32) M2C_FIELD(arg1, u8 *, 1) / 255.0f;
     sp20 = (f32) M2C_FIELD(arg1, u8 *, 2) / 255.0f;
-    spline_eval(sp18, sp1C, sp20, &sp24, &sp28, &sp2C);
+    color_rgb_to_hsv(sp18, sp1C, sp20, &sp24, &sp28, &sp2C);
     sp2C *= M2C_FIELD(arg2, f32 *, 0x14);
     if (arg3 & 0xFF) {
         sp28 *= M2C_FIELD(arg2, f32 *, 0x10);
     }
-    spline_eval_clamped(&sp18);
+    color_from_hsv(&sp18);
     temp_fv1 = sp18 * 255.0f;
     if (temp_fv1 >= 2.1474836e9f) {
         M2C_FIELD(arg0, u8 *, 0) = (u8) ((s32) (temp_fv1 - 2.1474836e9f) | 0x80000000);
@@ -1334,7 +1334,7 @@ void path_sample_b(void *arg0, void *arg1, void *arg2, s32 arg3) {
     M2C_FIELD(arg0, u8 *, 6) = (u8) M2C_FIELD(arg0, u8 *, 2);
 }
 
-void path_draw(void **arg0, void *arg1) {
+void gfx_set_lights(void **arg0, void *arg1) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -1430,17 +1430,17 @@ void path_draw(void **arg0, void *arg1) {
     sp38 = M2C_FIELD(D_800AF148, f32 *, 0x30);
     sp3C = M2C_FIELD(D_800AF148, f32 *, 0x34) + 5.0f;
     sp40 = M2C_FIELD(D_800AF148, f32 *, 0x38);
-    path_project_point(&sp48, &sp49, &sp4A, &sp38, arg1);
+    light_point_color(&sp48, &sp49, &sp4A, &sp38, arg1);
     sp20 = (f32) sp48 / 255.0f;
     sp24 = (f32) sp4A / 255.0f;
     sp28 = (f32) sp49 / 255.0f;
-    spline_eval(sp20, sp24, sp28, &sp2C, &sp30, &sp34);
+    color_rgb_to_hsv(sp20, sp24, sp28, &sp2C, &sp30, &sp34);
     var_s5 = 1;
-    temp_v0 = rail_update(sp20, sp24, sp28, sp2C, sp30, sp34, D_800AF148, arg1);
+    temp_v0 = lights_update(sp20, sp24, sp28, sp2C, sp30, sp34, D_800AF148, arg1);
     temp_s0 = arg1 + 0x548;
     D_800A87EC = temp_v0;
-    segment_addr_c(temp_s0);
-    segment_addr_c(arg1 + 0x54C);
+    gamma_correct_rgb8_alt(temp_s0);
+    gamma_correct_rgb8_alt(arg1 + 0x54C);
     var_s2 = temp_s2 + 8;
     M2C_FIELD(temp_s2, s32 *, 0) = (s32) (((((temp_v0 * 2) + 0x84) & 0xFF) << 0x10) | 0x03000010);
     M2C_FIELD(temp_s2, void **, 4) = temp_s0;
@@ -1450,8 +1450,8 @@ void path_draw(void **arg0, void *arg1) {
         var_s1 = var_s2 - 4;
         do {
             temp_s0_2 = arg1 + var_s3;
-            segment_addr_c(temp_s0_2);
-            segment_addr_c(temp_s0_2 + 4);
+            gamma_correct_rgb8_alt(temp_s0_2);
+            gamma_correct_rgb8_alt(temp_s0_2 + 4);
             var_s1 += 8;
             var_s2 += 8;
             temp_v0_2 = var_s4 & 0xFF;
@@ -1468,7 +1468,7 @@ block_13:
     *sp54 = var_s2 + 8;
 }
 
-void sky_draw_layer(M2C_UNK *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5) {
+void dyn_light_apply(M2C_UNK *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5) {
     f32 spC8;
     f32 spCC;
     f32 spD0;
@@ -1717,7 +1717,7 @@ block_70:
     }
 }
 
-void sky_draw_clouds(void *arg0, s8 arg1, s8 arg2, s8 arg3, f32 arg4) {
+void vtx_paint_sphere(void *arg0, s8 arg1, s8 arg2, s8 arg3, f32 arg4) {
     f32 spC8;
     f32 spCC;
     f32 spD0;
@@ -1891,26 +1891,26 @@ void sky_draw_clouds(void *arg0, s8 arg1, s8 arg2, s8 arg3, f32 arg4) {
     }
 }
 
-void weapon_get_ammo_info(void *arg0, s8 arg1, s8 arg2, s8 arg3, u8 arg4, f32 arg5) {
+void dyn_light_add(void *arg0, s8 arg1, s8 arg2, s8 arg3, u8 arg4, f32 arg5) {
     s32 temp_v0;
     u16 temp_v1;
 
-    if ((u16) D_800A87EA < 5U) {
-        temp_v0 = D_800A87EA * 0x14;
-        *(&D_800DFDE4 + temp_v0) = M2C_FIELD(arg0, s32 *, 0);
+    if ((u16) gDynLightCount < 5U) {
+        temp_v0 = gDynLightCount * 0x14;
+        *(&gDynLights + temp_v0) = M2C_FIELD(arg0, s32 *, 0);
         *(&D_800DFDE8 + temp_v0) = M2C_FIELD(arg0, s32 *, 4);
         *(&D_800DFDEC + temp_v0) = M2C_FIELD(arg0, s32 *, 8);
-        *(&D_800DFDF0 + (D_800A87EA * 0x14)) = arg1;
-        *(&D_800DFDF1 + (D_800A87EA * 0x14)) = arg2;
-        *(&D_800DFDF2 + (D_800A87EA * 0x14)) = arg3;
-        *(&D_800DFDF3 + (D_800A87EA * 0x14)) = arg4;
-        temp_v1 = D_800A87EA;
-        D_800A87EA = temp_v1 + 1;
+        *(&D_800DFDF0 + (gDynLightCount * 0x14)) = arg1;
+        *(&D_800DFDF1 + (gDynLightCount * 0x14)) = arg2;
+        *(&D_800DFDF2 + (gDynLightCount * 0x14)) = arg3;
+        *(&D_800DFDF3 + (gDynLightCount * 0x14)) = arg4;
+        temp_v1 = gDynLightCount;
+        gDynLightCount = temp_v1 + 1;
         *(&D_800DFDF4 + (temp_v1 * 0x14)) = arg5;
     }
 }
 
-void sky_draw(void) {
+void dyn_lights_update(void) {
     M2C_UNK *temp_a0_4;
     M2C_UNK *var_s1;
     M2C_UNK *var_t5;
@@ -1946,18 +1946,18 @@ void sky_draw(void) {
     void *temp_t0;
     void *temp_v0_4;
 
-    temp_fv1 = gSkyTimer + D_800AF164;
-    gSkyTimer = temp_fv1;
+    temp_fv1 = gDynLightTimer + D_800AF164;
+    gDynLightTimer = temp_fv1;
     if (!(temp_fv1 < 1.0f)) {
-        gSkyTimer = temp_fv1 - 1.0f;
+        gDynLightTimer = temp_fv1 - 1.0f;
         if ((f64) D_800A87E8 > 96.0) {
-            var_fv0 = gSkyBlend - 0.01f;
+            var_fv0 = gDynLightScale - 0.01f;
             goto block_5;
         }
-        if (gSkyBlend < 1.0f) {
-            var_fv0 = gSkyBlend + 0.01f;
+        if (gDynLightScale < 1.0f) {
+            var_fv0 = gDynLightScale + 0.01f;
 block_5:
-            gSkyBlend = var_fv0;
+            gDynLightScale = var_fv0;
         }
         var_s2 = 0;
         if ((s32) D_800A87E8 > 0) {
@@ -2053,26 +2053,26 @@ block_5:
             } while (var_s2 < (s32) D_800A87E8);
         }
         var_s2_2 = 0;
-        if ((s32) D_800A87EA > 0) {
-            var_s1 = &D_800DFDE4;
+        if ((s32) gDynLightCount > 0) {
+            var_s1 = &gDynLights;
             var_s0 = 0;
             do {
                 temp_a0_4 = var_s1;
                 var_s1 += 0x14;
-                sky_draw_layer(temp_a0_4, *(&D_800DFDF0 + var_s0), *(&D_800DFDF1 + var_s0), *(&D_800DFDF2 + var_s0), (u8) (s32) *(&D_800DFDF3 + var_s0), *(&D_800DFDF4 + var_s0) * gSkyBlend);
+                dyn_light_apply(temp_a0_4, *(&D_800DFDF0 + var_s0), *(&D_800DFDF1 + var_s0), *(&D_800DFDF2 + var_s0), (u8) (s32) *(&D_800DFDF3 + var_s0), *(&D_800DFDF4 + var_s0) * gDynLightScale);
                 var_s2_2 += 1;
                 var_s0 += 0x14;
-            } while (var_s2_2 < (s32) D_800A87EA);
+            } while (var_s2_2 < (s32) gDynLightCount);
         }
-        D_800A87EA = 0;
+        gDynLightCount = 0;
     }
 }
 
-void rail_reset(void) {
+void flash_light_reset(void) {
     D_800E01AC = 0;
 }
 
-void rail_get_state(s32 arg0) {
+void flash_light_set(s32 arg0) {
     u8 var_v0;
 
     if ((D_800E01AC == 0) || (arg0 != D_800E01B0)) {
@@ -2102,7 +2102,7 @@ void rail_get_state(s32 arg0) {
     }
 }
 
-s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) {
+s16 lights_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) {
     s8 sp18;
     s8 sp19;
     s8 sp1A;
@@ -2171,7 +2171,7 @@ s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) 
         sp18 = 0x7F;
         sp19 = 0;
         sp1A = 0;
-        path_get_dir(&sp20, &sp18, arg6);
+        light_transform_dir(&sp20, &sp18, arg6);
         temp_v0 = D_800E01B4 - 1;
         temp_a0 = temp_v0 & 0xFF;
         D_800E01B4 = temp_v0;
@@ -2188,7 +2188,7 @@ s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) 
                 var_ft0 += 4294967296.0;
             }
             sp34 = (f32) var_ft0 + 20.0f;
-            spline_eval_clamped(&sp28);
+            color_from_hsv(&sp28);
             M2C_FIELD(arg7, u8 *, 0x560) = sp20;
             M2C_FIELD(arg7, u8 *, 0x561) = sp21;
             M2C_FIELD(arg7, u8 *, 0x562) = sp22;
@@ -2250,7 +2250,7 @@ s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) 
     sp54 = M2C_FIELD(arg6, f32 *, 0x34);
     sp58 = M2C_FIELD(arg6, f32 *, 0x38);
     sp54 += 5.0f;
-    rail_check_end(0, M2C_FIELD(arg7, u8 *, 0x4C0), M2C_FIELD(arg7, u8 *, 0x4C1), M2C_FIELD(arg7, u8 *, 0x4C2), NULL);
+    level_set_light(0, M2C_FIELD(arg7, u8 *, 0x4C0), M2C_FIELD(arg7, u8 *, 0x4C1), M2C_FIELD(arg7, u8 *, 0x4C2), NULL);
     var_s1 = 1;
     if ((s32) M2C_FIELD(arg7, u8 *, 0x4BC) > 1) {
         var_s0 = arg7 + 0x10;
@@ -2263,7 +2263,7 @@ s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) 
             temp_a3 = M2C_FIELD(var_s0, u8 *, 0x4C2);
             var_s1 += 1;
             var_s0 += 0x10;
-            var_s3 += (rail_check_end(var_s3 & 0xFF, temp_a1, temp_a2, temp_a3, &sp40) & 0xFF) != 0;
+            var_s3 += (level_set_light(var_s3 & 0xFF, temp_a1, temp_a2, temp_a3, &sp40) & 0xFF) != 0;
         } while (var_s1 < (s32) M2C_FIELD(arg7, u8 *, 0x4BC));
     }
     temp_s1 = M2C_FIELD(arg7, u8 *, 0x5C8);
@@ -2335,7 +2335,7 @@ s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) 
                         } else {
                             var_a3 = (s32) (temp_fv1_8 - 2.1474836e9f) | 0x80000000;
                         }
-                        var_s3 += (rail_check_end(M2C_BITWISE(s32, var_fa0), var_s3 & 0xFF, var_a1 & 0xFF, var_a2 & 0xFF, (f32 *) (var_a3 & 0xFF), &sp40) & 0xFF) != 0;
+                        var_s3 += (level_set_light(M2C_BITWISE(s32, var_fa0), var_s3 & 0xFF, var_a1 & 0xFF, var_a2 & 0xFF, (f32 *) (var_a3 & 0xFF), &sp40) & 0xFF) != 0;
                     }
                 }
             }
@@ -2346,7 +2346,7 @@ s16 rail_update(s32 arg0, f32 arg1, f32 arg2, f32 arg3, void *arg6, void *arg7) 
     return var_v0;
 }
 
-s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4) {
+s32 level_set_light(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4) {
     s8 sp10;
     u8 sp11;
     u8 sp12;
@@ -2395,7 +2395,7 @@ s32 rail_check_end(s32 arg0, u8 arg1, u8 arg2, u8 arg3, f32 *arg4) {
     return 1;
 }
 
-void segment_addr_resolve(u16 *arg0) {
+void gamma_correct_rgba5551(u16 *arg0) {
     u16 temp_a1;
 
     if (D_80000300 == 1) {
@@ -2406,7 +2406,7 @@ void segment_addr_resolve(u16 *arg0) {
     }
 }
 
-void segment_addr_a(void *arg0) {
+void gamma_correct_rgb8(void *arg0) {
     if (D_80000300 == 1) {
         M2C_FIELD(arg0, u8 *, 0) = (u8) *(&D_800A87F0 + M2C_FIELD(arg0, u8 *, 0));
         M2C_FIELD(arg0, u8 *, 1) = (u8) *(&D_800A87F0 + M2C_FIELD(arg0, u8 *, 1));
@@ -2414,7 +2414,7 @@ void segment_addr_a(void *arg0) {
     }
 }
 
-void segment_addr_b(u16 *arg0, u16 *arg1, u16 *arg2) {
+void gamma_correct_rgb16(u16 *arg0, u16 *arg1, u16 *arg2) {
     if (D_80000300 == 1) {
         *arg0 = (u16) *(&D_800A87F0 + *arg0);
         *arg1 = (u16) *(&D_800A87F0 + *arg1);
@@ -2422,7 +2422,7 @@ void segment_addr_b(u16 *arg0, u16 *arg1, u16 *arg2) {
     }
 }
 
-void segment_addr_c(void *arg0) {
+void gamma_correct_rgb8_alt(void *arg0) {
     if (D_80000300 == 1) {
         M2C_FIELD(arg0, u8 *, 0) = (u8) *(&D_800A88F0 + M2C_FIELD(arg0, u8 *, 0));
         M2C_FIELD(arg0, u8 *, 1) = (u8) *(&D_800A88F0 + M2C_FIELD(arg0, u8 *, 1));
@@ -2430,7 +2430,7 @@ void segment_addr_c(void *arg0) {
     }
 }
 
-void level_table_find(void *arg0, void *arg1) {
+void level_grid_insert_obj(void *arg0, void *arg1) {
     s16 temp_a1;
     s16 temp_a2;
     s16 var_a3;
@@ -2553,7 +2553,7 @@ block_37:
     }
 }
 
-void level_unlink_slots(void *arg1) {
+void level_grid_remove_obj(void *arg1) {
     s32 var_a0;
     void **temp_v1_2;
     void *temp_v1;
@@ -2577,7 +2577,7 @@ void level_unlink_slots(void *arg1) {
     } while (var_a0 < 6);
 }
 
-void level_table_load_entry(void *arg0) {
+void level_grid_insert_all(void *arg0) {
     s32 var_s0;
     s32 var_s2;
 
@@ -2585,14 +2585,14 @@ void level_table_load_entry(void *arg0) {
     if ((s32) M2C_FIELD(arg0, u16 *, 8) > 0) {
         var_s2 = 0;
         do {
-            level_table_find(arg0, M2C_FIELD(arg0, s32 *, 0xC) + var_s2);
+            level_grid_insert_obj(arg0, M2C_FIELD(arg0, s32 *, 0xC) + var_s2);
             var_s0 += 1;
             var_s2 += 0xD0;
         } while (var_s0 < (s32) M2C_FIELD(arg0, u16 *, 8));
     }
 }
 
-void level_mesh_build(void *arg0, s32 arg3) {
+void obj_update_bounds(void *arg0, s32 arg3) {
     s16 sp10;
     f32 sp18;
     f32 sp1C;
@@ -2962,7 +2962,7 @@ block_30:
     }
 }
 
-void level_mesh_finish(M2C_UNK *arg0, void *arg1, s32 arg2) {
+void obj_build_matrix(M2C_UNK *arg0, void *arg1, s32 arg2) {
     void *temp_a1;
     void *temp_a3;
 
@@ -3283,7 +3283,7 @@ void level_build_meshes(void *arg0, s32 arg1) {
                 }
                 sp66 += 1;
             }
-            level_mesh_finish(&sp10, temp_a1 + &D_800A8A00, var_s6 & 0xFFFF);
+            obj_build_matrix(&sp10, temp_a1 + &D_800A8A00, var_s6 & 0xFFFF);
             var_a3 = &sp10;
             var_a2 = var_fp + M2C_FIELD(arg0, s32 *, 0x10);
 loop_8:
@@ -3413,7 +3413,7 @@ block_60:
             }
             if (!(M2C_FIELD(temp_s0, u16 *, 0xC8) & 0x200)) {
                 M2C_FIELD(temp_s0, void **, 8) = (void *) M2C_FIELD(model_table_lookup(*(var_s4 + *(&D_800A8A00 + temp_a1))), void **, 0xC);
-                level_mesh_build(temp_s0, arg1, var_s6, M2C_FIELD(arg0, s32 *, 0x10) + var_fp);
+                obj_update_bounds(temp_s0, arg1, var_s6, M2C_FIELD(arg0, s32 *, 0x10) + var_fp);
                 temp_a1_4 = M2C_FIELD(temp_s0, M2C_UNK **, 0x1C);
                 if (temp_a1_4 != NULL) {
                     temp_a0_4 = M2C_FIELD(temp_a1_4, u16 *, 0);
@@ -3649,7 +3649,7 @@ void level_load_objects_data(void *arg0, s32 arg1) {
                             M2C_FIELD(temp_a1, u8 *, 0xC) = (u8) *(temp_a0_2 + *(&D_800A8A4C + temp_s0));
                             M2C_FIELD((temp_a2 + M2C_FIELD(temp_s1, s32 *, 0x18)), u8 *, 0xD) = (u8) M2C_FIELD((temp_a0_2 + *(&D_800A8A4C + temp_s0)), u8 *, 1);
                             M2C_FIELD((temp_a2 + M2C_FIELD(temp_s1, s32 *, 0x18)), u8 *, 0xE) = (u8) M2C_FIELD((temp_a0_2 + *(&D_800A8A4C + temp_s0)), u8 *, 2);
-                            segment_addr_a(M2C_FIELD(temp_s1, s32 *, 0x18) + temp_a2 + 0xC, temp_a1, temp_a2);
+                            gamma_correct_rgb8(M2C_FIELD(temp_s1, s32 *, 0x18) + temp_a2 + 0xC, temp_a1, temp_a2);
                             var_s0 += 1;
                         } while (var_s0 < (*M2C_FIELD(temp_s1, u16 **, 8) & 0x3FF));
                         var_s4 += 0x12;
@@ -3666,7 +3666,7 @@ void level_load_objects_data(void *arg0, s32 arg1) {
                             M2C_FIELD(temp_a1_2, u8 *, 0xC) = (u8) *(temp_a0_3 + *(&D_800A8A4C + temp_s0));
                             M2C_FIELD((temp_a2_2 + M2C_FIELD(temp_s1, s32 *, 0x18)), u8 *, 0xD) = (u8) M2C_FIELD((temp_a0_3 + *(&D_800A8A4C + temp_s0)), u8 *, 1);
                             M2C_FIELD((temp_a2_2 + M2C_FIELD(temp_s1, s32 *, 0x18)), u8 *, 0xE) = (u8) M2C_FIELD((temp_a0_3 + *(&D_800A8A4C + temp_s0)), u8 *, 2);
-                            segment_addr_a(M2C_FIELD(temp_s1, s32 *, 0x18) + temp_a2_2 + 0xC, temp_a1_2, temp_a2_2);
+                            gamma_correct_rgb8(M2C_FIELD(temp_s1, s32 *, 0x18) + temp_a2_2 + 0xC, temp_a1_2, temp_a2_2);
                             var_s0_2 += 1;
                         } while (var_s0_2 < (*M2C_FIELD(temp_s1, u16 **, 8) & 0x3FF));
                     }
@@ -4320,12 +4320,12 @@ void level_load_all(s32 arg0, void *arg1) {
     sp10 = (u16) *(&D_800A8A3C + temp_v0_2);
     sp12 = (u16) *(&D_800A8A3D + temp_v0_2);
     sp14 = (u16) *(&D_800A8A3E + temp_v0_2);
-    segment_addr_b(&sp10, &sp12, &sp14);
+    gamma_correct_rgb16(&sp10, &sp12, &sp14);
     M2C_FIELD(arg1, s8 *, 0x304) = (s8) sp10;
     M2C_FIELD(arg1, s8 *, 0x305) = (s8) sp12;
     M2C_FIELD(arg1, s8 *, 0x306) = (s8) sp14;
-    path_init_a(arg1);
-    path_init_b(arg1);
+    level_init_vtx_shade(arg1);
+    vtx_copy_brightened(arg1);
     temp_s1 = arg0 & 0xFFFF;
     if (save_get(1, temp_s1) == 0) {
         temp_a2 = M2C_FIELD(arg1, s32 *, 0x61C);
@@ -4345,7 +4345,7 @@ void level_load_all(s32 arg0, void *arg1) {
     }
 }
 
-s32 level_stub(void *arg0, s16 arg1, s16 arg2) {
+s32 level_grid_get_cell(void *arg0, s16 arg1, s16 arg2) {
     s32 temp_lo;
     s32 temp_v1;
     s32 var_v0;
@@ -4606,7 +4606,7 @@ void audio_boot(void) {
     sp60 = 0;
     sp38 = D_800EADF0;
     sp40 = D_800E1A9C;
-    snd_init(&sp20, 0x23A50, D_800EADF0, D_800E1A9C);
+    MusInitialize(&sp20, 0x23A50, D_800EADF0, D_800E1A9C);
     music_reset();
     sfx_set_master(&D_800D3720, 0x3F800000);
     D_800D3BE5 = 1;
@@ -4620,19 +4620,19 @@ void music_play_level(s16 arg0) {
     if (gMusicEnabled != 0) {
         D_800A9CBC = arg0;
         music_stream_play();
-        music_set_track((&gLevelTracks)[arg0]);
+        music_set_track_volume((&gLevelTracks)[arg0]);
     }
 }
 
 void music_stop_sfx(void) {
-    snd_stop_sfx(D_800A9CB8, 0);
-    snd_stop_channel(3, 0x19);
+    MusHandleStop(D_800A9CB8, 0);
+    MusStop(3, 0x19);
     gStreamPlaying = 0;
 }
 
 void music_stop(void) {
     gStreamPlaying = 0;
-    snd_stop_sfx(D_800A9CB8, 0);
+    MusHandleStop(D_800A9CB8, 0);
 }
 
 void music_start_level(u32 arg0) {
@@ -4640,7 +4640,7 @@ void music_start_level(u32 arg0) {
 
     if (gMusicEnabled != 0) {
         gStreamPlaying = 0;
-        snd_stop_sfx(D_800A9CB8, 0);
+        MusHandleStop(D_800A9CB8, 0);
         switch (arg0) {
         case 6:
             if (gMusicEnabled != 0) {
@@ -4648,7 +4648,7 @@ void music_start_level(u32 arg0) {
                 music_stream_play(0x10);
                 var_fa0 = D_800A9410;
 block_18:
-                music_set_track(var_fa0);
+                music_set_track_volume(var_fa0);
             }
             break;
         case 7:
@@ -4663,7 +4663,7 @@ block_18:
             if (gMusicEnabled != 0) {
                 D_800A9CBC = 0xF;
                 music_stream_play(0xF);
-                music_set_track(D_800A940C);
+                music_set_track_volume(D_800A940C);
             }
             music_reset();
             music_fade_out(0.0f, 0);
@@ -4733,10 +4733,10 @@ void music_fade_in(f32 arg0, s32 arg1) {
         return;
     }
     D_800D3C04 = arg0;
-    D_800D3C10 = (u8) (temp_a1 >> 1);
+    gMusicFadeFrames = (u8) (temp_a1 >> 1);
 }
 
-f32 music_set_fade(void) {
+f32 music_get_fade_in(void) {
     return D_800D3BFC;
 }
 
@@ -4750,7 +4750,7 @@ void music_fade_out(f32 arg0, s32 arg1) {
         return;
     }
     D_800D3C08 = arg0;
-    D_800D3C10 = (u8) (temp_a1 >> 1);
+    gMusicFadeFrames = (u8) (temp_a1 >> 1);
 }
 
 void music_set_mix(f32 arg0, s32 arg1) {
@@ -4764,19 +4764,19 @@ void music_set_mix(f32 arg0, s32 arg1) {
             return;
         }
         D_800D3BF0 = arg0;
-        D_800D3C10 = (u8) (temp_a1 >> 1);
+        gMusicFadeFrames = (u8) (temp_a1 >> 1);
     }
 }
 
-f32 music_get_fade(void) {
+f32 music_get_fade_in_b(void) {
     return D_800D3BFC;
 }
 
-void music_set_track(f32 arg0) {
-    D_800D3BF4 = arg0;
+void music_set_track_volume(f32 arg0) {
+    gMusicTrackVolume = arg0;
 }
 
-f32 music_get_tempo(void) {
+f32 music_get_out_volume(void) {
     return gMusicOutVolume;
 }
 
@@ -4790,10 +4790,10 @@ void music_update(void) {
 
     music_update_ambient();
     music_switch_track();
-    temp_v1 = D_800D3C10 & 0xFF;
+    temp_v1 = gMusicFadeFrames & 0xFF;
     if (temp_v1 != 0) {
         temp_ft2 = (f32) temp_v1;
-        D_800D3C10 -= 1;
+        gMusicFadeFrames -= 1;
         D_800D3C00 += (D_800D3C08 - D_800D3C00) / temp_ft2;
         D_800D3BFC += (D_800D3C04 - D_800D3BFC) / temp_ft2;
         D_800D3BEC += (D_800D3BF0 - D_800D3BEC) / temp_ft2;
@@ -4802,7 +4802,7 @@ void music_update(void) {
         D_800D3C04 = D_800D3BFC;
         D_800D3BF0 = D_800D3BEC;
     }
-    var_fv0 = D_800D3BF4 * D_800D3BF8 * D_800D3BFC * D_800D3C00;
+    var_fv0 = gMusicTrackVolume * D_800D3BF8 * D_800D3BFC * D_800D3C00;
     var_condition_bit = var_fv0 < 1.0f;
     gMusicOutVolume = var_fv0;
     if (var_fv0 < 1.0f) {
@@ -4819,7 +4819,7 @@ block_8:
         }
     }
     gMusicOutVolume = var_fv0;
-    if (((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) && (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0x15)) || (dialog_is_open(&D_800D3C10) != 0)) {
+    if (((M2C_FIELD(D_800AF148, u8 *, 0x2A3) != 0) && (M2C_FIELD(D_800AF154, u16 *, 0x168) != 0x15)) || (dialog_is_open(&gMusicFadeFrames) != 0)) {
         var_fv1 = 0.0f;
         var_fv0_2 = D_800D3BEC * 0.99f;
     } else {
@@ -4828,7 +4828,7 @@ block_8:
     }
     if (!(var_fv0_2 < var_fv1) || !(var_fv1 < (D_800D3BEC * 1.11f))) {
         D_800D3BF0 = var_fv1;
-        D_800D3C10 = 0xA;
+        gMusicFadeFrames = 0xA;
     }
     if (gMusicVolumeOverride != 0.0f) {
         gMusicOutVolume = gMusicVolumeOverride;
@@ -4837,15 +4837,15 @@ block_8:
         gMusicOutVolume = ((gMusicOutVolume - 0.4f) * D_800D3BEC) + 0.4f;
     }
     if (gStreamPlaying != 0) {
-        snd_set_volume(D_800A9CB8, (s32) (gMusicOutVolume * 127.0f));
+        MusHandleSetVolume(D_800A9CB8, (s32) (gMusicOutVolume * 127.0f));
     }
 }
 
 void music_reset(void) {
-    D_800D3C10 = 0;
+    gMusicFadeFrames = 0;
     gMusicVolumeOverride = 0.0f;
     gNextTrack = -1;
-    D_800D3BF4 = 1.0f;
+    gMusicTrackVolume = 1.0f;
     D_800D3BF8 = 1.0f;
     D_800D3BFC = 1.0f;
     D_800D3C00 = 1.0f;
@@ -4856,7 +4856,7 @@ void music_reset(void) {
     gMusicOutVolume = 1.0f;
 }
 
-s8 music_pause(void) {
+s8 music_get_current_track(void) {
     s8 var_v0;
 
     var_v0 = -1;
@@ -4915,7 +4915,7 @@ void music_restore(s8 arg0, s32 arg1) {
             return;
         }
         D_800D3C08 = 0.0f;
-        D_800D3C10 = (u8) (temp_a1 >> 1);
+        gMusicFadeFrames = (u8) (temp_a1 >> 1);
     }
 }
 
@@ -4924,19 +4924,19 @@ void music_switch_track(void) {
 
     if ((gNextTrack != -1) && (D_800D3C00 == 0.0f)) {
         gStreamPlaying = 0;
-        snd_stop_sfx(D_800A9CB8, 0);
+        MusHandleStop(D_800A9CB8, 0);
         temp_s0 = gNextTrack;
         if (gMusicEnabled != 0) {
             D_800A9CBC = (s16) temp_s0;
             music_stream_play(temp_s0);
-            music_set_track((&gLevelTracks)[temp_s0]);
+            music_set_track_volume((&gLevelTracks)[temp_s0]);
         }
         gNextTrack = -1;
         D_800D3C00 = 1.0f;
     }
 }
 
-void music_draw_debug(s32 arg0, s32 arg1) {
+void music_set_ambient(s32 arg0, s32 arg1) {
     u32 temp_a0;
     u8 var_v0;
     u8 var_v0_2;
@@ -4981,7 +4981,7 @@ block_8:
             D_800D3C08 = 0.0f;
         } else {
             D_800D3C08 = 0.0f;
-            D_800D3C10 = (u8) ((u8) D_800D3C27 >> 1);
+            gMusicFadeFrames = (u8) ((u8) D_800D3C27 >> 1);
         }
         D_800D3C28 = 1;
         D_800D3C29 = 0;
@@ -5011,7 +5011,7 @@ void music_update_ambient(void) {
                     if (gMusicEnabled != 0) {
                         D_800A9CBC = (s16) (s8) var_v0;
                         music_stream_play((s8) var_v0);
-                        music_set_track((&gLevelTracks)[(s8) var_v0]);
+                        music_set_track_volume((&gLevelTracks)[(s8) var_v0]);
                     }
                 }
                 if (D_800D3C27 == 0) {
@@ -5019,7 +5019,7 @@ void music_update_ambient(void) {
                     D_800D3C08 = 1.0f;
                 } else {
                     D_800D3C08 = 1.0f;
-                    D_800D3C10 = (u8) ((u8) D_800D3C27 >> 1);
+                    gMusicFadeFrames = (u8) ((u8) D_800D3C27 >> 1);
                 }
                 D_800D3C28 = 0;
                 D_800D3C29 = 0;

@@ -40,9 +40,9 @@ M2C_UNK player_start_knockback(f32 *, f32, f32);                                
 M2C_UNK player_hit_react(f32 *);                                            /* extern */
 M2C_UNK player_hurt_bounce(f32 *, M2C_UNK, M2C_UNK, M2C_UNK);                  /* extern */
 s32 player_is_invulnerable(f32 *);                                          /* extern */
-void spline_eval_clamped();
-M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32);                          /* extern */
-M2C_UNK rail_get_state(M2C_UNK);                                                       /* extern */
+void color_from_hsv();
+M2C_UNK dyn_light_add(f32 *, s32, s32, s32, s32, f32);                          /* extern */
+M2C_UNK flash_light_set(M2C_UNK);                                                       /* extern */
 s32 sfx_get_listener();                                                                /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, s32, s32, void *, s32);                           /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
@@ -809,20 +809,20 @@ void weapon_update(u8 *p, f32 *pos, u8 *w) {
     t.z = pos[2] + d.z * 10.0f;
     switch (*(s32 *)(p + 0x27C)) {
     case 5:
-        rail_get_state(2);
+        flash_light_set(2);
         break;
     case 0:
-        weapon_get_ammo_info(&t.x, 0x64, 0x64, 0, 0, 20.0f);
-        rail_get_state(0);
+        dyn_light_add(&t.x, 0x64, 0x64, 0, 0, 20.0f);
+        flash_light_set(0);
         break;
     case 3:
         c[4] = 1.0f;
         c[5] = 1.0f;
         c[3] = (u32)rand_range(0x28) + 35.0f;
-        spline_eval_clamped(c);
-        weapon_get_ammo_info(&t.x, (u32)(c[0] * 255.0f) & 0xFF, (u32)(c[1] * 255.0f) & 0xFF,
+        color_from_hsv(c);
+        dyn_light_add(&t.x, (u32)(c[0] * 255.0f) & 0xFF, (u32)(c[1] * 255.0f) & 0xFF,
                              (u32)(c[2] * 255.0f) & 0xFF, 0, 20.0f);
-        rail_get_state(1);
+        flash_light_set(1);
         break;
     }
     ((void (*)(s32, s32, f32 *, WuV *, s32, WuV, s32))projectile_fire)(*(s16 *)(p + 0x284), -2, pos, &d,

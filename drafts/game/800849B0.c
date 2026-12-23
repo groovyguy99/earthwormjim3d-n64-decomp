@@ -16,7 +16,7 @@ M2C_UNK player_model_load();                            /* extern */
 M2C_UNK camera_init(M2C_UNK *);                   /* extern */
 M2C_UNK camera_paths_load(s16);                         /* extern */
 M2C_UNK camera_update(s32 *, M2C_UNK *, s32, f32, f32, f32, f32); /* extern */
-M2C_UNK hud_set_viewport();                            /* extern */
+M2C_UNK hud_use_low_res_dlists();                            /* extern */
 M2C_UNK backdrop_load(s16);                         /* extern */
 M2C_UNK cheats_disable_all();                            /* extern */
 M2C_UNK collision_find_floor(s16 *, M2C_UNK);              /* extern */
@@ -45,8 +45,8 @@ M2C_UNK player_init_weapons(void *);                      /* extern */
 M2C_UNK player_set_health(void *, M2C_UNK);             /* extern */
 M2C_UNK player_stand(void *);                      /* extern */
 M2C_UNK player_set_anim(M2C_UNK, void *);             /* extern */
-M2C_UNK rail_reset();                            /* extern */
-M2C_UNK level_table_load_entry(s32 *);                       /* extern */
+M2C_UNK flash_light_reset();                            /* extern */
+M2C_UNK level_grid_insert_all(s32 *);                       /* extern */
 M2C_UNK level_geo_init(void *);                      /* extern */
 M2C_UNK level_load_all(s16, s32 *);                  /* extern */
 M2C_UNK level_dma_load(s16);                         /* extern */
@@ -56,9 +56,9 @@ M2C_UNK music_stop();                            /* extern */
 M2C_UNK music_start_level(s16, s32, void *, void *);    /* extern */
 M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);            /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK music_set_track(M2C_UNK);                     /* extern */
+M2C_UNK music_set_track_volume(M2C_UNK);                     /* extern */
 M2C_UNK music_update();                            /* extern */
-s8 music_pause();                                 /* extern */
+s8 music_get_current_track();                                 /* extern */
 M2C_UNK levobj_update_bounds(void *, s32, f32 *);          /* extern */
 M2C_UNK trigger_fire(void *, s16, u8, void *);     /* extern */
 M2C_UNK levobj_init_all(void *);                      /* extern */
@@ -84,7 +84,7 @@ M2C_UNK heap_print_stats();                            /* extern */
 M2C_UNK anim_header_load(M2C_UNK *, s32, void *);      /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK vec3_normalize(f32 *);                       /* extern */
-M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK MusStop(M2C_UNK, M2C_UNK);            /* extern */
 s32 osSetIntMask(s32);                             /* extern */
 M2C_UNK osCreatePiManager(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK guMtxF2L(f32 *, f64, f32 *, s32);      /* extern */
@@ -134,7 +134,7 @@ extern M2C_UNK D_800A7014;
 extern M2C_UNK D_800A7018;
 extern M2C_UNK D_800A701C;
 extern s16 D_800A87E8;
-extern s16 D_800A87EA;
+extern s16 gDynLightCount;
 extern M2C_UNK D_800A8A00;
 extern s32 D_800A8A04;
 extern M2C_UNK D_800A8A44;
@@ -245,7 +245,7 @@ extern s32 D_800E9C90;
 extern s32 D_800E9C94;
 extern s32 D_800E9CA0;
 extern s32 D_800E9CA4;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
 extern f32 D_800E9CE8;
 extern s32 gLevelState;
@@ -537,7 +537,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, s32 *, 0x48C) = 0;
     save_store_level_flags(D_800AF154);
     save_write();
-    rail_reset();
+    flash_light_reset();
     dialog_reset();
     timer_stop();
     gCheckpointSet = 0;
@@ -660,7 +660,7 @@ s32 level_load(s16 arg0) {
     M2C_FIELD(D_800AF148, f32 *, 0x35C) = (f32) M2C_FIELD(D_800AF154, f32 *, 0x2F0);
     M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) D_800EA084;
     heap_snapshot();
-    level_table_load_entry(temp_s0);
+    level_grid_insert_all(temp_s0);
     obj_list_clear(temp_s0);
     M2C_FIELD(D_800E9E50, s16 *, 0xC80) = 0;
     projectile_table_init();
@@ -675,7 +675,7 @@ s32 level_load(s16 arg0) {
     heap_print_stats();
     temp_v0 = obj_spawn(0x02500840, 0, 0, 0x3F800000, 0, 0);
     D_800A87E8 = 0;
-    D_800A87EA = 0;
+    gDynLightCount = 0;
     M2C_FIELD(D_800AF148, s32 *, 0x450) = temp_v0;
     M2C_FIELD(D_800AF148, s16 *, 0x43C) = 0;
     M2C_FIELD(D_800AF148, s16 *, 0x440) = 0;
@@ -765,7 +765,7 @@ void player_spawn_at(void *arg0) {
         D_800E9C94 = 0;
         temp_s1 = &D_800E9CA4 - 0x1DC;
         camera_update(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
-        D_800E9CAC = 1.0f;
+        gCameraBlend = 1.0f;
         camera_update(temp_s1, &D_800D40D8, M2C_FIELD(D_800AF148, s32 *, 0x30), M2C_FIELD(D_800AF148, f32 *, 0x34), M2C_FIELD(D_800AF148, f32 *, 0x38), M2C_FIELD(D_800AF148, f32 *, 0x2D4), M2C_FIELD(D_800AF148, f32 *, 0x2DC));
         M2C_FIELD(D_800AF148, f32 *, 0x358) = (f32) (M2C_FIELD(arg0, f32 *, 0xA0) / 8.0f);
         temp_fv0_2 = (f32) ((s16) M2C_FIELD(arg0, s16 *, 0xB2) / 8) + 1.0f;
@@ -776,7 +776,7 @@ void player_spawn_at(void *arg0) {
         temp_s0 = M2C_FIELD(arg0, void **, 0xC);
         if (M2C_FIELD(temp_s0, u8 *, 0x18) != 0xFF) {
             if (M2C_FIELD(temp_s0, u8 *, 2) & 8) {
-                if ((s8) M2C_FIELD(temp_s0, u8 *, 0x18) != music_pause()) {
+                if ((s8) M2C_FIELD(temp_s0, u8 *, 0x18) != music_get_current_track()) {
                     temp_s0_2 = osSetIntMask(1);
                     music_stop();
                     music_play_level(M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0x18));
@@ -1089,7 +1089,7 @@ loop_5:
     heap_init();
     heap_select(0);
     var_s6 = 0;
-    hud_set_viewport();
+    hud_use_low_res_dlists();
     player_reset(D_800AF148, 1);
     cheats_disable_all();
     vi_set_mode();
@@ -1208,7 +1208,7 @@ block_54:
         goto loop_6;
     case 4:
         music_fade_out(0, 0x1E);
-        snd_stop_channel(3, 0x19);
+        MusStop(3, 0x19);
         M2C_FIELD(&D_8000031C, s32 *, 0) = (s32) (M2C_FIELD(&D_8000031C, s32 *, 0) + 1);
         if (!(var_s6 & 0xFF)) {
             M2C_FIELD(&D_8000031C, s32 *, 4) = (s32) (M2C_FIELD(&D_8000031C, s32 *, 4) + 1);
@@ -1510,7 +1510,7 @@ loop_10:
     levobj_init_all(D_800AF154);
     music_fade_in(0x3F800000, 0);
     music_fade_out(0x3F800000, 0);
-    music_set_track(0x3F800000);
+    music_set_track_volume(0x3F800000);
     music_update();
     sfx_reset_fx(0);
     timer_stop();

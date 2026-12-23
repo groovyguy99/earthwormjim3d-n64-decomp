@@ -4,11 +4,11 @@
 
 extern void trigger_fire(void *, s16, s32, void *);
 
-extern void levobj_42_collider();
+extern void levobj_42_whip_switch();
 
 extern void levobj_3D_npc_talk();
 
-void levobj_0B_level_controller(u8 *, u8, s32, u8 *, u8 *);
+void levobj_0B_pickup(u8 *, u8, s32, u8 *, u8 *);
 M2C_UNK cutscene_camera_update(void *, M2C_UNK *);                        /* extern */
 s32 timer_is_active();                                                    /* extern */
 M2C_UNK timer_start(s32, s16, s16);                                       /* extern */
@@ -54,13 +54,13 @@ M2C_UNK player_camera_update(f32, f32, f32, void *);                            
 M2C_UNK player_set_move_speed(f32, void *);                                              /* extern */
 M2C_UNK player_set_anim_frame(M2C_UNK, void *);                                            /* extern */
 M2C_UNK player_set_anim(M2C_UNK, void *);                                            /* extern */
-M2C_UNK spline_closest_point(M2C_UNK *, f32 *);                                       /* extern */
-M2C_UNK sky_draw_clouds(f32 *, s32, s32, s32, f32);                                   /* extern */
-M2C_UNK weapon_get_ammo_info(s16 *, M2C_UNK, s32, s32, s32, f32);                     /* extern */
+M2C_UNK vtx_transform(M2C_UNK *, f32 *);                                       /* extern */
+M2C_UNK vtx_paint_sphere(f32 *, s32, s32, s32, f32);                                   /* extern */
+M2C_UNK dyn_light_add(s16 *, M2C_UNK, s32, s32, s32, f32);                     /* extern */
 M2C_UNK music_fade_in(M2C_UNK, M2C_UNK);                                              /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK);                                             /* extern */
 M2C_UNK music_restore(s32, M2C_UNK);                                                  /* extern */
-M2C_UNK music_draw_debug(s32);                                                        /* extern */
+M2C_UNK music_set_ambient(s32);                                                        /* extern */
 s32 trigger_get_flag();
 void sfx_obj_stop();
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, void *, s32);             /* extern */
@@ -92,7 +92,7 @@ M2C_UNK sprintf(s8 *, M2C_UNK *, s32, s32, s32);                    /* extern */
 s32 rand();                                                         /* extern */
 f64 sqrt(f64, void *, void *, M2C_UNK *);                           /* extern */
 M2C_UNK strcat(s8 *, s8 *);                                         /* extern */
-void levobj_38_camera_mtx();
+void levobj_38_env_map();
 extern M2C_UNK gTextMarbleRecord;
 extern M2C_UNK gTextIqLevel;
 extern M2C_UNK D_800A63D0;
@@ -105,7 +105,7 @@ extern u32 D_800A9D04;
 extern f32 D_800A9D08;
 extern f32 D_800A9D0C;
 extern f32 D_800A9D10;
-extern M2C_UNK gTriggerFlagFuncs;
+extern M2C_UNK gLevObjFuncs;
 extern s32 D_800A9E9C;
 extern M2C_UNK gTriggerActionFuncs;
 extern void *gPlayer;
@@ -157,7 +157,7 @@ extern s32 gButtonsPressed;
 extern f32 D_800D4188;
 extern u8 D_800DFB08;
 extern s8 D_800E017C;
-extern u8 D_800E0231;
+extern u8 gCheatMarbleChecks;
 extern u8 gCheatBrainCutscene;
 extern s16 gDeathTimer;
 extern s8 gDeathFlag;
@@ -191,7 +191,7 @@ extern f32 gCameraRightZ;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
 extern s8 *D_800E9C90;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern f32 D_800E9CB4;
 extern M2C_UNK D_800E9CB8;
 extern f32 D_800E9CBC;
@@ -215,7 +215,7 @@ extern u16 gObjectMaxIndex;
 extern s32 D_800E9D9C;
 extern u8 D_800E9FE8;
 
-s32 levobj_collide_box(u8 *o) {
+s32 levobj_is_whipped(u8 *o) {
     f32 a[4];
     f32 b[4];
     f32 p[4];
@@ -295,7 +295,7 @@ typedef struct {
     u8 pAC[0x1C];
     u16 flags;
 } LvObjS;
-void levobj_play_sfx(o) LvObjS *o;
+void levobj_advance_anim_frame(o) LvObjS *o;
 {
     f32 pos[3];
     if (o->def->period != 0) {
@@ -361,7 +361,7 @@ typedef struct {
     f32 x, y, z;
 } L47V;
 #define L47T ((s16 *)&D_800A9CC0)
-void levobj_47_water(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_47_hurt_liquid(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     L47V p;
     L47V v;
     f32 wy;
@@ -456,7 +456,7 @@ void levobj_47_water(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
 typedef struct {
     f32 x, y, z;
 } L46V;
-void levobj_46_enemy_basic(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_46_wade_liquid(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     u8 buf[0x10];
     L46V v;
     u8 *s;
@@ -553,7 +553,7 @@ typedef struct {
 } L34M;
 #define L34D(off, t) (*(t *)(*(u8 **)(o + 0x1C) + (off)))
 #define L34O(off, t) (*(t *)(o + (off)))
-void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_34_proximity_bomb(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     L34M m;
     f32 d2[3];
     f32 pos[3];
@@ -721,7 +721,7 @@ void levobj_34_hazard(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
 typedef struct { u8 on; u8 pad[7]; } L41T;
 typedef struct { u16 p0; u16 x2; u16 x4; u16 p6; u16 x8; u16 xA; u16 xC; s16 xE; s16 x10; } L41D;
 #define D41 (*(L41D **)(o + 0x1C))
-void levobj_41_level_exit(u8 *o, u8 init) {
+void levobj_41_fading_barrier(u8 *o, u8 init) {
     s32 a, b;
     u8 trig;
     s32 base;
@@ -1021,7 +1021,7 @@ void levobj_15_breakable(u8 *o_, u8 init, s32 a2, u8 *pl)
 #define H(p, n) (*(u16 *)((p) + (n)))
 #define SH(p, n) (*(s16 *)((p) + (n)))
 typedef struct { f32 m[12]; } L00M;
-void levobj_00_spinner(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
+void levobj_00_bouncer(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
     LssF p[3];
     LssF q[3];
     f32 vel[3];
@@ -1030,7 +1030,7 @@ void levobj_00_spinner(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
     f32 v;
 
     if (H(O1C, 8) != 0) {
-        levobj_play_sfx(o);
+        levobj_advance_anim_frame(o);
     }
     n = H(O1C, 0xA);
     nn = n; asm("":"=r"(nn):"0"(nn));
@@ -1124,7 +1124,7 @@ void levobj_00_spinner(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
             }
             if (*(s32 *)(O8 + 4) != 0) {
                 H(O1C, 8) = 0;
-                levobj_play_sfx(o);
+                levobj_advance_anim_frame(o);
             }
         }
     }
@@ -1149,7 +1149,7 @@ typedef struct {
     u16 fl;
 } L01O;
 #define L01_SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
-void levobj_01_pickup(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_01_mine(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     LssF p[3];
     u8 hit;
     s16 sw;
@@ -1209,7 +1209,7 @@ void levobj_01_pickup(L01O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
 void levobj_24_nop(void) {
 }
 
-void levobj_play_sfx();
+void levobj_advance_anim_frame();
 typedef struct {
     u16 x0;
     u16 period;
@@ -1223,7 +1223,7 @@ typedef struct {
     u8 pad[0x1C];
     LvSfxData *data;
 } LvObj02;
-void levobj_02_sfx_emitter(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+void levobj_02_flag_anim(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     LvSfxData *d;
     s16 flag;
     if (init == 0) {
@@ -1234,7 +1234,7 @@ void levobj_02_sfx_emitter(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
             d = o->data;
             if (d->count >= d->period + 1) {
                 d->count = 0;
-                levobj_play_sfx(o, d);
+                levobj_advance_anim_frame(o, d);
             }
         }
     }
@@ -1257,7 +1257,7 @@ typedef struct {
     }
 #define L05SP ((u8 * (*)(u32, s32, L05V *, f32, L05V *, s32)) obj_spawn)
 #define L05S3 ((void (*)(void *, s32, s32, s32, void *, L05V *, void *, s32))sfx_play_3d)
-void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_05_jet(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     L05V pos;
     L05V vel;
     f32 scale;
@@ -1386,7 +1386,7 @@ void levobj_05_ammo_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         L05SP(0xE40001, 0x14, &pos, scale, &vel, 0);
         {
             s32 g = 0xD2 - (rand_byte() & 0x3F);
-            ((void (*)(L05V *, s32, s32, s32, s32, f32))weapon_get_ammo_info)(&pos, 0xFF, g & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
+            ((void (*)(L05V *, s32, s32, s32, s32, f32))dyn_light_add)(&pos, 0xFF, g & 0xFF, rand_byte() & 0x3F, 0, 8.0f);
         }
         break;
     }
@@ -1405,7 +1405,7 @@ void levobj_09_stub(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void levobj_0A_wobble(u8 *o) {
+void levobj_0A_box_particles(u8 *o) {
     LssF p[3];
     f32 vel[3];
     s32 r;
@@ -1434,7 +1434,7 @@ void levobj_0A_wobble(u8 *o) {
     }
 }
 
-inline void levobj_check_weapon(s32 arg0) {
+inline void levobj_force_weapon(s32 arg0) {
     s32 temp_v1;
     s32 *new_var;
     s32 temp_v1_2;
@@ -1471,7 +1471,7 @@ inline void levobj_check_weapon(s32 arg0) {
 #define L0PL ((u8 *)gPlayer)
 #define L0G ((u8 *)gCurLevel)
 #define L0SPAWN ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)
-void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_0B_pickup(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     LssF p[3];
     f32 q[3];
     s8 buf[256];
@@ -1662,7 +1662,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         d = L0D;
         t = *(u16 *)(d + 2);
         if ((t == 0x1F) | (t == 0xE)) {
-            levobj_38_camera_mtx(o, init, a2, pl, lvl);
+            levobj_38_env_map(o, init, a2, pl, lvl);
         } else if ((t == 0x1A) | (t == 2) || t == 0x21) {
             u16 c = *(u16 *)(o + 0xC8);
             if (c & 2) {
@@ -1685,7 +1685,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
             t = L0T;
             if (t == 0x1E) {
                 if (*(u16 *)(L0D + 0xA) == 2) {
-                    levobj_play_sfx(o);
+                    levobj_advance_anim_frame(o);
                     *(u16 *)(L0D + 0xA) = 0;
                 }
                 *(u16 *)(L0D + 0xA) += 1;
@@ -1693,7 +1693,7 @@ void levobj_0B_level_controller(u8 *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
                 if (t != 0x22) {
                     levobj_spawn_sparks(o);
                 }
-                levobj_play_sfx(o);
+                levobj_advance_anim_frame(o);
             }
         }
     }
@@ -1801,7 +1801,7 @@ typedef struct {
     f32 y;
     f32 z;
 } LvObjF;
-void levobj_0E_float_bob(LvObjF *o, u8 init, s32 a2, u8 *pl) {
+void levobj_0E_proximity_fade(LvObjF *o, u8 init, s32 a2, u8 *pl) {
     f32 dx;
     f32 dz;
     o->gfx->flags |= 8;
@@ -1832,7 +1832,7 @@ typedef struct {
 #define SH(p, n) (*(s16 *)((p) + (n)))
 extern f64 D_800C2A98;
 extern f64 D_800C2AA0;
-void levobj_07_bounce_pad(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
+void levobj_07_seesaw(u8 *o, u8 init, u8 *a2, u8 *pl, u8 *lvl) {
     f32 v[4];
     BpV3 tmp;
     f32 pos, w, lo, hi, f, t;
@@ -1938,13 +1938,13 @@ typedef struct {
     u8 pAC[0x1C];
     u16 fl;
 } L10O;
-void levobj_10_pickup_b(L10O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_10_respawning_mine(L10O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     LssF p[3];
     f32 v[3];
     s32 i;
 
     if (o->fl & 1) {
-        levobj_play_sfx(o);
+        levobj_advance_anim_frame(o);
     }
     if (init) {
         o->fl &= 0xFFF8;
@@ -2028,7 +2028,7 @@ typedef struct {
     u8 p0[0xC];
     LvObjSlot *objs;
 } LvList16;
-void levobj_16_scaler(LvObj16 *o, u8 init, LvStandP *p, s32 a3, LvList16 *lvl) {
+void levobj_16_step_platform(LvObj16 *o, u8 init, LvStandP *p, s32 a3, LvList16 *lvl) {
     f32 t;
     u16 cnt, per;
     if (o->model != NULL) {
@@ -2069,11 +2069,11 @@ void levobj_16_scaler(LvObj16 *o, u8 init, LvStandP *p, s32 a3, LvList16 *lvl) {
     }
 }
 
-void levobj_1A_cheat_toggle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
+void levobj_1A_marble_check(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
     s16 idx;
     u8 *o;
 
-    if (D_800E0231 != 0) {
+    if (gCheatMarbleChecks != 0) {
         *(u8 *)(*(s16 *)(*(u8 **)(arg0 + 0x1C) + 0xE) * 8 + *(u8 **)(arg4 + 0x178)) = 1;
         return;
     }
@@ -2123,7 +2123,7 @@ typedef struct {
     if ((v) != 0.0f) {                                                                                                 \
         *(u16 *)&(v) = ((*(u16 *)&(v) & 0xFF80) - 0x180) | (*(u16 *)&(v) & 0x7F);                                      \
     }
-void levobj_1F_spawner(LvObj1F *o, u8 init, s32 a2, s32 a3, LvList1F *lvl) {
+void levobj_1F_flag_explosion(LvObj1F *o, u8 init, s32 a2, s32 a3, LvList1F *lvl) {
     f32 pos[3];
     if (o->data->flag >= 0) {
         o->flags &= 0xFFF8;
@@ -2173,12 +2173,12 @@ inline void levobj_activate_switch(LvSwObj *o, s32 a1, s32 a2, s32 a3, u8 *lvl) 
             if (d->frame == o->anim->nframes - 1) {
                 trigger_fire(lvl + 0x174, d->flag, 0, lvl);
                 o->data->frame = 0;
-                levobj_play_sfx(o);
+                levobj_advance_anim_frame(o);
             } else {
-                levobj_play_sfx(o);
+                levobj_advance_anim_frame(o);
             }
         } else if (d->frame != o->anim->nframes - 1) {
-            levobj_play_sfx(o);
+            levobj_advance_anim_frame(o);
         }
     }
 }
@@ -2204,7 +2204,7 @@ void levobj_23_nop(void) {
 void levobj_26_nop(void) {
 }
 
-void levobj_28_random_anim(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+void levobj_28_random_flag(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     u8 *f;
     if (init == 0 && o->data->flag >= 0 && (((s32 (*)(void))rand_byte)() & 0xF) == 0) {
         f = (u8 *)((o->data->flag << 3) + *(s32 *)(lvl + 0x178));
@@ -2225,8 +2225,8 @@ void levobj_2A_nop(void) {
 void levobj_2B_nop(void) {
 }
 
-void levobj_2C_controller_proxy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    ((void (*)(s32, s32, s32, s32, s32))levobj_0B_level_controller)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+void levobj_2C_pickup(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))levobj_0B_pickup)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
 void levobj_2D_nop(void) {
@@ -2238,7 +2238,7 @@ typedef struct {
     u16 hp;
     u8 pAC[0x14];
 } LvEnt;
-void levobj_2E_fader(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+void levobj_2E_kill_count_switch(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     s32 i;
     s32 cnt = 0;
     LvSfxData *d;
@@ -2261,7 +2261,7 @@ void levobj_2E_fader(LvObj02 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     }
 }
 
-void levobj_2F_random_spawner(u8 *o, u8 flag) {
+void levobj_2F_light_flicker(u8 *o, u8 flag) {
     s32 d;
     s32 i;
     u16 cur;
@@ -2356,7 +2356,7 @@ typedef struct {
             (*(u8 **)(o + 0x18) + k_ * 16)[0xE] = val;                                                                 \
         }                                                                                                              \
     }
-void levobj_31_sky_object(u8 *o, u8 init, s32 a2, u8 *pl, void *lvl) {
+void levobj_31_weapon3_breakable(u8 *o, u8 init, s32 a2, u8 *pl, void *lvl) {
     L31F v[3];
     L31V d;
 
@@ -2424,7 +2424,7 @@ typedef struct {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-void levobj_37_camera_follow(u8 *o, u8 init, s32 a2, u8 *pl) {
+void levobj_37_player_walk_to(u8 *o, u8 init, s32 a2, u8 *pl) {
     L37V d;
     L37V q;
     f32 y;
@@ -2562,7 +2562,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         }
         L35D(8, u16)--;
         t = L35D(8, u16);
-        D_800E9CAC = 1.0f - t * 0.05f * t * 0.05f;
+        gCameraBlend = 1.0f - t * 0.05f * t * 0.05f;
         lerp = 1;
     } else {
         if (*(s32 *)(pl + 0x2F0) == 0x18) {
@@ -2572,13 +2572,13 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         if (L35D(0xA, u16) == 0) {
             L35D(0xA, u16) = 1;
             if (L35D(6, u16) & 2) {
-                D_800E9CAC = 0.1f;
+                gCameraBlend = 0.1f;
             } else {
-                D_800E9CAC = 1.0f;
+                gCameraBlend = 1.0f;
             }
         }
     }
-    p = &D_800E9CAC;
+    p = &gCameraBlend;
     if (*p < 1.0f) {
         *p += 0.05f;
     }
@@ -2588,9 +2588,9 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         *(s32 *)((u8 *)gPlayer + 0x290) = 2;
     }
     p = &gCameraNegX;
-    *p += (-L35O(0xA0, f32) - *p) * D_800E9CAC;
-    gCameraNegY += (-L35O(0xA4, f32) - gCameraNegY) * D_800E9CAC;
-    gCameraNegZ += (-L35O(0xA8, f32) - gCameraNegZ) * D_800E9CAC;
+    *p += (-L35O(0xA0, f32) - *p) * gCameraBlend;
+    gCameraNegY += (-L35O(0xA4, f32) - gCameraNegY) * gCameraBlend;
+    gCameraNegZ += (-L35O(0xA8, f32) - gCameraNegZ) * gCameraBlend;
     switch (L35D(2, u16)) {
     case 0:
         break;
@@ -2612,17 +2612,17 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         break;
     }
     if (lerp) {
-        f[0] = -(gCameraTargetX * (1.0f - D_800E9CAC) + *(f32 *)(pl + 0x30) * 8.0f * D_800E9CAC) - gCameraNegX;
-        f[1] = -(gCameraTargetY * (1.0f - D_800E9CAC) + (*(f32 *)(pl + 0x34) + 7.0f) * 8.0f * D_800E9CAC) - gCameraNegY;
-        f[2] = -(gCameraTargetZ * (1.0f - D_800E9CAC) + *(f32 *)(pl + 0x38) * 8.0f * D_800E9CAC) - gCameraNegZ;
+        f[0] = -(gCameraTargetX * (1.0f - gCameraBlend) + *(f32 *)(pl + 0x30) * 8.0f * gCameraBlend) - gCameraNegX;
+        f[1] = -(gCameraTargetY * (1.0f - gCameraBlend) + (*(f32 *)(pl + 0x34) + 7.0f) * 8.0f * gCameraBlend) - gCameraNegY;
+        f[2] = -(gCameraTargetZ * (1.0f - gCameraBlend) + *(f32 *)(pl + 0x38) * 8.0f * gCameraBlend) - gCameraNegZ;
     } else {
-        k = 1.0f - D_800E9CAC;
+        k = 1.0f - gCameraBlend;
         f[0] = -gCameraTargetX - gCameraNegX;
         f[1] = -gCameraTargetY - gCameraNegY;
         f[2] = -gCameraTargetZ - gCameraNegZ;
-        f[0] = D_800E9CAC * f[0] + k * *(f32 *)&D_800E9CB8;
-        f[1] = D_800E9CAC * f[1] + k * D_800E9CBC;
-        f[2] = D_800E9CAC * f[2] + k * D_800E9CC0;
+        f[0] = gCameraBlend * f[0] + k * *(f32 *)&D_800E9CB8;
+        f[1] = gCameraBlend * f[1] + k * D_800E9CBC;
+        f[2] = gCameraBlend * f[2] + k * D_800E9CC0;
     }
     ((void (*)(f32 *))vec3_normalize)(f);
     gCameraForwardX = -f[0];
@@ -2648,7 +2648,7 @@ void levobj_35_camera_ctrl(u8 *o_, u8 init, s32 a2, u8 *pl) {
         D_800E9CE0 = 0;
         D_800E9CE4 = 0;
         D_800E9CB4 = 30.0f;
-        D_800E9CAC = 0.02f;
+        gCameraBlend = 0.02f;
         D_800E9CD0 = gCameraNegX / 8.0f;
         D_800E9CD8 = gCameraNegZ / 8.0f;
         D_800E9CD4 = gCameraNegY / 8.0f + 7.0f;
@@ -2696,7 +2696,7 @@ typedef struct {
     u8 p2[0xA];
     L38V *vtx;
 } L38M;
-void levobj_38_camera_mtx(u8 *o) {
+void levobj_38_env_map(u8 *o) {
     f32 v[3];
     f32 m[4][4];
     L38V *s;
@@ -2749,7 +2749,7 @@ typedef struct {
     L3bW wave;
 } L3bS;
 #define L3ST (*(u8 **)(o + 0x1C))
-void levobj_3B_model_draw(u8 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
+void levobj_3B_pulse_scale(u8 *o, u8 init, s32 a2, s32 a3, u8 *lvl) {
     L3bS s;
     u16 i;
     f32 f;
@@ -2968,7 +2968,7 @@ out1:
     }
 }
 
-void levobj_3A_health_pickup(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
+void levobj_3A_hurt_bounce(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
     LvSfxData *d;
     *(u16 *)((u8 *)o + 0xC8) &= ~4;
     if (init) {
@@ -2982,7 +2982,7 @@ void levobj_3A_health_pickup(LvObj02 *o, u8 init, s32 a2, u8 *pl) {
         d = o->data;
         if (d->count >= d->x4 + 1) {
             d->count = 0;
-            levobj_play_sfx(o);
+            levobj_advance_anim_frame(o);
         }
     }
 }
@@ -3178,7 +3178,7 @@ typedef struct {
     u8 x[0x27C - 0x104 - 13 * 0x18];
     s32 cur;
 } PlayerT40;
-void levobj_40_trigger_box(LvObj02 *o, u8 init, s32 a2, PlayerT40 *p, u8 *lvl) {
+void levobj_40_weapon_check(LvObj02 *o, u8 init, s32 a2, PlayerT40 *p, u8 *lvl) {
     s32 w = 0;
     if (o->data->flag >= 0) {
         switch (o->data->period) {
@@ -3236,7 +3236,7 @@ void levobj_40_trigger_box(LvObj02 *o, u8 init, s32 a2, PlayerT40 *p, u8 *lvl) {
     }
 }
 
-s32 levobj_collide_box();
+s32 levobj_is_whipped();
 typedef struct {
     u16 type;
     u16 x;
@@ -3247,7 +3247,7 @@ typedef struct {
     s16 trig;
     s16 flag;
 } L42D;
-void levobj_42_collider(u8 *o, s32 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_42_whip_switch(u8 *o, s32 init, s32 a2, u8 *pl, u8 *lvl) {
     L42D *d;
     f32 s;
     f32 v[3];
@@ -3261,7 +3261,7 @@ void levobj_42_collider(u8 *o, s32 init, s32 a2, u8 *pl, u8 *lvl) {
         }
     }
     s = 1.0f;
-    if ((u8)((s32 (*)(u8 *))levobj_collide_box)(o)) {
+    if ((u8)((s32 (*)(u8 *))levobj_is_whipped)(o)) {
         if ((*(L42D **)(o + 0x1C))->trig >= 0) {
             trigger_fire(lvl + 0x174, (*(L42D **)(o + 0x1C))->trig, 1, lvl);
         }
@@ -3316,7 +3316,7 @@ void levobj_43_timer_trigger(void *arg0) {
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) - 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-void levobj_44_falling_block(u8 *o_, u8 init, s32 a2, u8 *pl) {
+void levobj_44_timed_jet(u8 *o_, u8 init, s32 a2, u8 *pl) {
     f32 p[3];
     f32 vel[3];
     f32 vx, vy, vz;
@@ -3526,7 +3526,7 @@ void levobj_45_door(u8 *o, u8 force, s32 a2) {
     }
 }
 
-void levobj_48_lever(void *arg0, s32 arg1) {
+void levobj_48_flag_anim_a(void *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 var_a2;
@@ -3568,7 +3568,7 @@ void levobj_48_lever(void *arg0, s32 arg1) {
     }
 }
 
-void levobj_49_button(void *arg0, s32 arg1) {
+void levobj_49_flag_anim_b(void *arg0, s32 arg1) {
     s16 temp_a1;
     s16 temp_a1_2;
     u16 temp_v0;
@@ -3605,7 +3605,7 @@ void levobj_49_button(void *arg0, s32 arg1) {
     }
 }
 
-void levobj_60_rotating_platform(u8 *o) {
+void levobj_60_env_map_shadow(u8 *o) {
     f32 v[3];
     f32 m[4][4];
     f32 p[3];
@@ -3715,7 +3715,7 @@ void levobj_4A_platform_path(u8 *o, u8 moving, s32 unused, u8 *pl, u8 *lvl) {
         v[0xCC] |= 1;
         o[0xCC] |= 8;
     }
-    ((void (*)(u8 *, s32, s32, s32, s32))levobj_60_rotating_platform)(o, 0, 0, 0, 0);
+    ((void (*)(u8 *, s32, s32, s32, s32))levobj_60_env_map_shadow)(o, 0, 0, 0, 0);
 }
 
 typedef struct {
@@ -3770,7 +3770,7 @@ typedef struct {
     s16 trig;
 } L4cD;
 #define L4C_D (*(L4cD **)(o + 0x1C))
-void levobj_4C_swaying(u8 *o, u8 init, s32 a2, u8 *pl) {
+void levobj_4C_updraft(u8 *o, u8 init, s32 a2, u8 *pl) {
     f32 vel[3];
     LssF p[3];
     s32 r;
@@ -3847,15 +3847,15 @@ typedef struct {
     u8 pB0[0x18];
     u16 flags;
 } LvObj4E;
-void levobj_4E_sky_model(LvObj4E *o, u8 init, s32 a2, s32 a3, s32 lvl) {
+void levobj_4E_weapon3_breakable_pulse(LvObj4E *o, u8 init, s32 a2, s32 a3, s32 lvl) {
     MtxF4E m;
-    levobj_31_sky_object(o, init, a2, a3, lvl);
+    levobj_31_weapon3_breakable(o, init, a2, a3, lvl);
     if (o->flags & 1 && o->data->flag != -1 && !(u8)((s32 (*)(s16))trigger_get_flag)(o->data->flag)) {
         o->data->savedFlag = o->data->flag;
         o->data->flag = -1;
         o->data->saved = o->data->mode;
         o->data->mode = 2;
-        levobj_3B_model_draw(o, init, a2, a3, lvl);
+        levobj_3B_pulse_scale(o, init, a2, a3, lvl);
         o->data->mode = o->data->saved;
         o->data->flag = o->data->savedFlag;
         return;
@@ -3882,7 +3882,7 @@ extern f32 mp_c4 __asm__("D_800E9CC4");
 extern f32 mp_c8 __asm__("D_800E9CC4+4");
 extern f32 mp_cc __asm__("D_800E9CC4+8");
 extern MpV D_800E9CC4_mp __asm__("D_800E9CC4");
-void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
+void levobj_4F_camera_path(u8 *o, u8 init, s32 a2, u8 *p) {
     MpV up;
     MpV cr;
     MpV dir;
@@ -3923,7 +3923,7 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
             return;
         }
         (*(u16 *)(MPD + 8))--;
-        D_800E9CAC = 1.0f - (f32) * (u16 *)(MPD + 8) * 0.1f * (f32) * (u16 *)(MPD + 8) * 0.1f;
+        gCameraBlend = 1.0f - (f32) * (u16 *)(MPD + 8) * 0.1f * (f32) * (u16 *)(MPD + 8) * 0.1f;
     } else {
         if (gButtonsPressed & 3) {
             sfx_play_loop(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
@@ -3932,11 +3932,11 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
         *(u16 *)(MPD + 8) = 1;
         if (*(u16 *)(MPD + 0xA) == 0) {
             *(u16 *)(MPD + 0xA) = 1;
-            D_800E9CAC = 0.0f;
+            gCameraBlend = 0.0f;
             { register u16 n6 asm("$18"); n6 = *(u16 *)(MPD + 6);
             if (n6 != 0) {
                 if (fired) {
-                    D_800E9CAC = 1.0f;
+                    gCameraBlend = 1.0f;
                     MPP[0xCF] = MPP[0xCD] - 2;
                     *(s16 *)(MPP + 0xCA) = MPP[0xCE] - 1;
                     *(f32 *)(MPP + 0x90) = 0.0f;
@@ -3998,7 +3998,7 @@ void levobj_4F_moving_platform(u8 *o, u8 init, s32 a2, u8 *p) {
     } else {
         *(f32 *)(MPP + 0x80) -= dist * 0.0005f;
     }
-    c = &D_800E9CAC; asm("":"=r"(c):"0"(c));
+    c = &gCameraBlend; asm("":"=r"(c):"0"(c));
     if (*c < 1.0f) {
         *c += 0.025f;
     }
@@ -4099,7 +4099,7 @@ typedef struct {
     f32 y;
     f32 z;
 } LvObjC;
-void levobj_51_clouds(LvObjC *o, u8 init) {
+void levobj_51_pulsing_light(LvObjC *o, u8 init) {
     f32 pos[3];
     s32 r;
     s32 g;
@@ -4134,11 +4134,11 @@ void levobj_51_clouds(LvObjC *o, u8 init) {
         pos[0] = o->x / 8.0f;
         pos[1] = o->y / 8.0f;
         pos[2] = o->z / 8.0f;
-        ((void (*)(f32 *, u8, u8, u8, f32))sky_draw_clouds)(pos, r, g, b, o->data->size);
+        ((void (*)(f32 *, u8, u8, u8, f32))vtx_paint_sphere)(pos, r, g, b, o->data->size);
     }
 }
 
-void levobj_52_touch_pickup(void *arg0, s32 arg1) {
+void levobj_52_touch_damage(void *arg0, s32 arg1) {
     if (arg1 & 0xFF) {
         player_add_health(gPlayer, (s16)((s32)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 2) * -1));
     }
@@ -4212,7 +4212,7 @@ typedef struct {
 typedef struct {
     LssF v[3];
 } L54V;
-void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
+void levobj_54_time_bomb(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     LssF p[3];
     L54V q;
     f32 r;
@@ -4221,7 +4221,7 @@ void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
         return;
     }
     if (o->d->cnt != 0) {
-        levobj_play_sfx(o);
+        levobj_advance_anim_frame(o);
         p[0].f = o->x;
         p[1].f = o->y;
         p[2].f = o->z;
@@ -4274,7 +4274,7 @@ void levobj_54_pickup_c(L54O *o, u8 init, s32 a2, u8 *pl, u8 *lvl) {
     }
 }
 
-void levobj_55_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
+void levobj_55_collect_all_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
     s16 id;
     if (evt == 0) {
         id = *(s16 *)(*(u8 **)((u8 *)obj + 0x1C) + 0xE);
@@ -4288,8 +4288,8 @@ void levobj_55_switch(void *obj, u8 evt, s32 a2, s32 a3, u8 *self) {
     }
 }
 
-void levobj_56_collider_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    ((void (*)(s32, s32, s32, s32, s32))levobj_42_collider)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
+void levobj_56_whip_switch_b(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ((void (*)(s32, s32, s32, s32, s32))levobj_42_whip_switch)(arg0, arg1 & 0xFF, arg2, arg3, arg4);
 }
 
 typedef struct {
@@ -4309,7 +4309,7 @@ typedef struct {
     LvColor *col;
     LvFadeData *data;
 } LvObjFade;
-void levobj_58_level_flag(LvObjFade *o, u8 init, s32 a2) {
+void levobj_58_fade_to_red(LvObjFade *o, u8 init, s32 a2) {
     LvFadeData *d;
     s16 flag = o->data->flag;
     if (flag != -1 && ((init == 1) & (a2 != 0)) == 0) {
@@ -4347,7 +4347,7 @@ typedef struct {
 } L59Data;
 extern L59Row l59_rows[] __asm__("gTextTable");
 #define L59S(k) (l59_rows[(k) + 42].s[gLanguage])
-void levobj_59_rumble_sign(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
+void levobj_59_rank_gate(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     char buf[256];
     char num[8];
     f32 d[3];
@@ -4458,7 +4458,7 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
             *(u16 *)(*(u8 **)(o + 0x1C) + 0xC) = 0;
             break;
         }
-        levobj_play_sfx(o);
+        levobj_advance_anim_frame(o);
         if (t2 == 0.0f) {
             dir = d;
             dir.y = 0.0f;
@@ -4512,7 +4512,7 @@ void levobj_5A_npc_walker(u8 *o, u8 init, s32 a2, u8 *pl) {
         *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 4;
         break;
     case 1:
-        levobj_play_sfx(o);
+        levobj_advance_anim_frame(o);
         if (*(u16 *)(*(u8 **)(o + 0x1C) + 0xC) < 0xB) {
             *(u16 *)(*(u8 **)(o + 0x1C) + 0xA) = 2;
         } else {
@@ -4612,7 +4612,7 @@ typedef struct {
     u8 pA[4];
     s16 trig;
 } L5cD;
-void levobj_5C_enemy_spawner(u8 *o, u8 init) {
+void levobj_5C_whip_breakable(u8 *o, u8 init) {
     LssF p[3];
     f32 v[3];
     s32 i;
@@ -4629,7 +4629,7 @@ void levobj_5C_enemy_spawner(u8 *o, u8 init) {
         *(u16 *)(o + 0xC8) |= 7;
         (*(L5cD **)(o + 0x1C))->st++;
     }
-    if (!(u8)((s32 (*)(u8 *))levobj_collide_box)(o)) {
+    if (!(u8)((s32 (*)(u8 *))levobj_is_whipped)(o)) {
         return;
     }
     if ((*(L5cD **)(o + 0x1C))->trig >= 0) {
@@ -4715,7 +4715,7 @@ typedef struct {
         }                                                                                                              \
     }
 #define VEL3 ((f32 *)&D_800C6374)
-void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
+void levobj_32_golden_udder(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
     LrrV tv;
     LssF p[3];
     f32 dir[3];
@@ -4749,8 +4749,8 @@ void levobj_32_rail_ride(u8 *o, u8 init, s32 a2, u8 *pl, u8 *a4) {
             *(u16 *)(o + 0xC8) = (*(u16 *)(o + 0xC8) | 3) & ~4;
             LRR_D(o)->st = 1;
             for (i = 0; i < ((*(L38M **)(o + 8))->n & 0x3FF); i++) {
-                ((void (*)(LrrV *, void *))spline_closest_point)(&tv, o + 0x70);
-                ((void (*)(LrrV *, void *))spline_closest_point)(&tv, &gCameraRightX);
+                ((void (*)(LrrV *, void *))vtx_transform)(&tv, o + 0x70);
+                ((void (*)(LrrV *, void *))vtx_transform)(&tv, &gCameraRightX);
                 (*(L38D **)(o + 0x18))[i].s = tv.n[0] << 2;
                 (*(L38D **)(o + 0x18))[i].t = tv.n[1] << 2;
                 (*(L38D **)(o + 0x18))[i].r = 0xFF;
@@ -4975,7 +4975,7 @@ typedef struct {
     s16 x10;  /* 0x10 */
 } L5eData;
 
-void levobj_5E_message_trigger(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
+void levobj_5E_udder_gate(u8 *o, u8 skip, u8 *unused, u8 *pl, u8 *lv) {
     char buf[256];
     f32 d[3];
     f32 p[3];
@@ -5109,7 +5109,7 @@ void levobj_5F_swinging(u8 *o, u8 flag, s32 unused, f32 *p) {
                 break;
             }
             if (*((u8 *)gCurLevel + 0x258)) {
-                levobj_play_sfx(o);
+                levobj_advance_anim_frame(o);
                 if (*(u16 *)(*(u8 **)(o + 0x1C) + 8) == *(s32 *)(*(u8 **)(o + 8) + 4) - 1) {
                     *(u16 *)(*(u8 **)(o + 0x1C) + 8) = 0x33;
                 }
@@ -5145,25 +5145,25 @@ typedef struct {
     u8 p20[0xA8];
     u16 flags;
 } TrigObj;
-void trigger_flag_check(TrigObj *o, s32 a1, u8 a2) {
+void levobj_run(TrigObj *o, s32 a1, u8 a2) {
     if ((o->flags & 0x100) && !a2) {
         return;
     }
     if ((o->flags & 0x400) && !a2) {
         return;
     }
-    ((void (**)(TrigObj *, u8, s32, void *, void *))&gTriggerFlagFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+    ((void (**)(TrigObj *, u8, s32, void *, void *))&gLevObjFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
 }
 
-void trigger_flag_update(TrigObj *o, s32 a1, u8 a2) {
+void levobj_run_early(TrigObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x100) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&gTriggerFlagFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&gLevObjFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
-void trigger_flag_draw(TrigObj *o, s32 a1, u8 a2) {
+void levobj_run_on_draw(TrigObj *o, s32 a1, u8 a2) {
     if (o->flags & 0x400) {
-        ((void (**)(TrigObj *, u8, s32, void *, void *))&gTriggerFlagFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
+        ((void (**)(TrigObj *, u8, s32, void *, void *))&gLevObjFuncs)[*o->data](o, a2, a1, gPlayer, gCurLevel);
     }
 }
 
@@ -5194,7 +5194,7 @@ void trigact_06_nop(void) {
 }
 
 #define TA7_L(o) (*(u8 *)((u8 *)gCurLevel + (o)))
-void trigact_07_camera_shake(void *arg0) {
+void trigact_07_lightning(void *arg0) {
     register u8 r asm("s1"); register u8 g asm("s4"); register u8 b asm("s2");
     u8 hit;
     s32 type;
@@ -5316,7 +5316,7 @@ void trigact_08_music_fade_in(TrigAct08 *t) {
 
 const u32 rodata_800C2CA8[] __asm__("D_800C2CA8") = { 0x25730A08, 0x2564080A, 0x25730000, 0x00000000 };
 
-void trigact_09_debug_flag(f32 *a) {
+void trigact_09_sfx_fx(f32 *a) {
     s32 m;
     switch ((s32)a[2]) {
         case 1:
@@ -5341,15 +5341,15 @@ void trigact_09_debug_flag(f32 *a) {
     sfx_reset_fx(m);
 }
 
-void trigact_0A_camera_reset(void *arg0) {
-    D_800E9CAC = M2C_FIELD(arg0, f32 *, 8);
+void trigact_0A_camera_blend(void *arg0) {
+    gCameraBlend = M2C_FIELD(arg0, f32 *, 8);
 }
 
 #define FMUL8(v)                                                                                                       \
     if ((v) != 0.0f) {                                                                                                 \
         *(u16 *)&(v) = ((*(u16 *)&(v) & 0xFF80) + 0x180) | (*(u16 *)&(v) & 0x7F);                                      \
     }
-void trigact_0B_camera_fov(void) {
+void trigact_0B_spawn_ambient(void) {
     f32 pos[3];
     f32 r;
     f32 a;
@@ -5436,7 +5436,7 @@ void trigact_12_load_text(void *arg0) {
     hud_banner_set(&gHudState, dialog_load_text(((s32)M2C_FIELD(arg0, f32 *, 8) - 1) & 0xFFFF), 5, 0x140, 0x96);
 }
 
-void trigact_16_set_save_flag(void) {
+void trigact_16_game_complete(void) {
     save_write();
     save_load(3);
     save_set(0xB, 0U, 1);
@@ -5447,8 +5447,8 @@ void trigact_16_set_save_flag(void) {
     gDeathFlag = 1;
 }
 
-void trigact_13_music_debug(void *arg0) {
-    music_draw_debug((s32)M2C_FIELD(arg0, f32 *, 8) & 0xFF);
+void trigact_13_set_ambient(void *arg0) {
+    music_set_ambient((s32)M2C_FIELD(arg0, f32 *, 8) & 0xFF);
 }
 
 typedef struct { u16 type; u8 p2[6]; s16 state; u8 pA[2]; s16 mode; s16 on; s16 off; } T14D;
@@ -5456,7 +5456,7 @@ typedef struct { u8 p0[0x1C]; T14D *d; u8 p20[0xA8]; u16 flags; u8 pCA[6]; } T14
 extern T14O *t14_objs __asm__("D_800E9D9C");
 typedef struct { u8 p0[0xC]; T14O *objs; } T14L;
 extern T14L *t14_lvl __asm__("gCurLevel");
-void trigact_14_timer(f32 *arg) {
+void trigact_14_set_barriers(f32 *arg) {
     u16 i;
     u8 *lvl;
 
@@ -5520,7 +5520,7 @@ typedef struct {
     f32 y;
     f32 z;
 } LvObjE;
-void levobj_39_particle_emitter(LvObjE *o) {
+void levobj_39_glow(LvObjE *o) {
     f32 pos[3];
     f32 dir[3];
     pos[0] = o->x / 8.0f;
@@ -5559,7 +5559,7 @@ void levobj_57_damage_zone(void *arg0, s32 arg1, s32 arg2, void *arg3) {
 void levobj_18_nop(void) {
 }
 
-void levobj_27_flag(void) {
+void levobj_27_nop(void) {
 }
 
 // clang-format off

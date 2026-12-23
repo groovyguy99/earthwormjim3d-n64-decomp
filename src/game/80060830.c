@@ -2,12 +2,12 @@
 
 #include "m2c_macros.h"
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *);                        /* extern */
-M2C_UNK enemy_death(void *);                                                       /* extern */
+M2C_UNK enemy_update_death(void *);                                                       /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *);                           /* extern */
 M2C_UNK player_release_hang(void *, u8, u16);                                          /* extern */
-M2C_UNK level_table_find(void *, void *);                                          /* extern */
-M2C_UNK level_unlink_slots(void *, void *);                                        /* extern */
-M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);                             /* extern */
+M2C_UNK level_grid_insert_obj(void *, void *);                                          /* extern */
+M2C_UNK level_grid_remove_obj(void *, void *);                                        /* extern */
+M2C_UNK levobj_run_early(void *, M2C_UNK, M2C_UNK);                             /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);                               /* extern */
 M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32);                      /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
@@ -499,19 +499,19 @@ void levobj_update_all(LuL *lv, u8 *pl) {
     }
     for (i = 0; i < lv->n; i++) {
         if ((OB->id & 0x100) && OB->scr->type == 0x36) {
-            trigger_flag_update(OB, 0, 0);
+            levobj_run_early(OB, 0, 0);
         }
     }
     for (i = 0; i < lv->n; i++) {
         if ((OB->id & 0x100) && OB->scr->type != 0x36) {
-            trigger_flag_update(OB, 0, 0);
+            levobj_run_early(OB, 0, 0);
         }
         if (OB->id & 0x1000) {
             LuE *e = OB->k->en;
 
             len = e->b->m.m[3][0];
             t = e->b->m.m[3][2];
-            enemy_death(e);
+            enemy_update_death(e);
             if (e->b->st == 0) {
                 enemy_ai_dispatch(e->b, 0, gPlayer, lv);
                 obj_hit_flash(e, len, t, lv->p14, lv);
@@ -681,8 +681,8 @@ void levobj_update_bounds(void *lvl, LgleO *o, f32 *pos) {
         o->bx1 = pos[0] + o->ox1;
         o->bz0 = pos[2] + o->oz0;
         o->bz1 = pos[2] + o->oz1;
-        ((void (*)(void *, void *))level_unlink_slots)(lvl, o);
-        ((void (*)(void *, void *))level_table_find)(lvl, o);
+        ((void (*)(void *, void *))level_grid_remove_obj)(lvl, o);
+        ((void (*)(void *, void *))level_grid_insert_obj)(lvl, o);
     }
 }
 

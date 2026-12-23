@@ -90,7 +90,7 @@ void mtx_set_elem();
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);                              /* extern */
 void vec3_cross();
 f32 vec3_normalize();
-M2C_UNK snd_stop_sfx(s32, M2C_UNK);                     /* extern */
+M2C_UNK MusHandleStop(s32, M2C_UNK);                     /* extern */
 f32 sqrtf(f32);                                         /* extern */
 void guMtxF2L();
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK);        /* extern */
@@ -199,7 +199,7 @@ extern f32 gCameraNegY;
 extern f32 gCameraNegZ;
 extern M2C_UNK *gCameraForwardX;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9CAC;
+extern s32 gCameraBlend;
 extern M2C_UNK D_800E9CC4;
 extern s32 D_800E9D3C;
 extern s16 D_800E9D4C;
@@ -938,7 +938,7 @@ s32 player_end_pushed(f32 *arg0) {
 
 void player_end_aim(u8 *p) {
     if (*(s32 *)(p + 0x2F0) == 0x18) {
-        D_800E9CAC = 0;
+        gCameraBlend = 0;
         *(Vec3i *)(p + 0x2A8) = *(Vec3i *)(p + 0x4B4);
         *(s32 *)(p + 0x2AC) = 0;
         vec3_normalize(p + 0x2A8);
@@ -1143,7 +1143,7 @@ void player_end_b_move(u8 *p) {
     player_set_anim_frame(0x17, p);
     h = &D_800D3C2C;
     if (*h != 0) {
-        snd_stop_sfx(*h, 0);
+        MusHandleStop(*h, 0);
     }
     *h = 0;
     if (*(f32 *)(p + 0x2C0) > 0.0f) {
@@ -1451,7 +1451,7 @@ s32 player_start_jump(u8 *p) {
     if ((*((s32 *)(p + 0x2F0))) == 0x18) {
         u8 k = ((u8 *)gPlayer)[0x490];
         if ((k == 2) || (k == 4)) {
-            D_800E9CAC = 0;
+            gCameraBlend = 0;
             *((PshV3 *)(p + 0x2A8)) = *((PshV3 *)(p + 0x4B4));
             *((s32 *)(p + 0x2AC)) = 0;
             vec3_normalize(p + 0x2A8);

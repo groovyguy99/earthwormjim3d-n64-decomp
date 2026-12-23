@@ -40,7 +40,7 @@ extern s8 gCheatGuns;
 extern s8 gCheatHealth;
 extern s8 gCheatLives;
 extern s8 gCheatInvincible;
-extern s8 D_800E0231;
+extern s8 gCheatMarbleChecks;
 extern s8 gCheatBrainCutscene;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK D_CD2F0;
@@ -952,7 +952,7 @@ void cheats_enable_all(void) {
     gCheatHealth = 1;
     gCheatLives = 1;
     gCheatInvincible = 1;
-    D_800E0231 = 1;
+    gCheatMarbleChecks = 1;
 }
 
 void cheats_disable_all(void) {
@@ -961,6 +961,6 @@ void cheats_disable_all(void) {
     gCheatHealth = 0;
     gCheatLives = 0;
     gCheatInvincible = 0;
-    D_800E0231 = 0;
+    gCheatMarbleChecks = 0;
     gCheatBrainCutscene = 0;
 }

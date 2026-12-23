@@ -42,7 +42,7 @@ M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *); /* extern */
 M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);     /* extern */
 s32 trigger_get_flag(s16);                             /* extern */
 M2C_UNK levobj_15_breakable(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *); /* extern */
-M2C_UNK trigger_flag_check(void *, M2C_UNK *, M2C_UNK);  /* extern */
+M2C_UNK levobj_run(void *, M2C_UNK *, M2C_UNK);  /* extern */
 s32 sfx_set_pitch_id(void **, M2C_UNK);                /* extern */
 M2C_UNK sfx_obj_stop(M2C_UNK *, void **);          /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32); /* extern */
@@ -64,8 +64,8 @@ f32 *heap_reserve(M2C_UNK, s32, M2C_UNK32);        /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
 f32 vec3_normalize(f32 *, void *);                   /* extern */
-M2C_UNK snd_set_volume(s32, s32);                    /* extern */
-M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
+M2C_UNK MusHandleSetVolume(s32, s32);                    /* extern */
+M2C_UNK MusHandleSetFreqOffset(s32, f32);                    /* extern */
 f32 sqrtf(f32); /* extern */
 M2C_UNK memset(f32 *, M2C_UNK, M2C_UNK);     /* extern */
 f64 sqrt(f64, void **);                    /* extern */
@@ -115,7 +115,7 @@ extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern void *D_800E9C90;
 extern s32 D_800E9C98;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern s32 D_800E9D9C;
 extern u16 D_800E9DA4;
 extern u16 D_800E9DA6;
@@ -181,7 +181,7 @@ void player_status_update(void) {
                     temp_v0 = M2C_FIELD(temp_v1, void **, 0xC);
                     if ((temp_v0 != NULL) && ((M2C_FIELD(temp_v0, u16 *, 2) & 0x1FF) == 4)) {
                         M2C_FIELD(&D_800E03E0, u16 *, 0) = 0;
-                        D_800E9CAC = 1.0f;
+                        gCameraBlend = 1.0f;
                         M2C_FIELD(&D_800E03E0, s8 *, 2) = 1;
                         M2C_FIELD(&D_800E03E0, s16 *, 8) = (s16) M2C_FIELD(M2C_FIELD(temp_v1, void **, 0xC), u8 *, 1);
                         M2C_FIELD(&D_800E03E0, s32 *, 4) = (s32) M2C_FIELD(M2C_FIELD(temp_v1, void **, 0xC), u8 *, 0);
@@ -1793,8 +1793,8 @@ void player_update(void *arg0, void *arg1) {
         hud_show_message(0xB, 1, 0);
         temp_v0_3 = sfx_set_pitch_id(D_800AF148, 0xD7);
         if (temp_v0_3 >= 0) {
-            snd_set_pitch(temp_v0_3, M2C_FIELD(arg1, f32 *, 0xC) * 4.0f);
-            snd_set_volume(temp_v0_3, (s32) ((M2C_FIELD(arg1, f32 *, 0xC) * 30.0f) + 50.0f));
+            MusHandleSetFreqOffset(temp_v0_3, M2C_FIELD(arg1, f32 *, 0xC) * 4.0f);
+            MusHandleSetVolume(temp_v0_3, (s32) ((M2C_FIELD(arg1, f32 *, 0xC) * 30.0f) + 50.0f));
         }
         if (M2C_FIELD(&gDustTimer, u8 *, 2) != 0) {
             music_play_level(0xE);
@@ -4239,7 +4239,7 @@ loop_55:
                                             temp_v1_6 = *sp174;
                                             if (temp_v1_6 != -1) {
                                                 M2C_FIELD(temp_a1, s16 *, 0xA) = temp_v1_6;
-                                                trigger_flag_check(temp_s1_2, NULL, 1);
+                                                levobj_run(temp_s1_2, NULL, 1);
                                             }
                                         }
                                     }
@@ -5605,7 +5605,7 @@ void collision_handle_hazard(void *arg0) {
             music_fade_out(0, var_a1);
         }
         D_800E03E2 = 1;
-        D_800E9CAC = 1.0f;
+        gCameraBlend = 1.0f;
     }
     D_800E03E8 = (s16) M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 1);
     D_800E03E4 = (s32) M2C_FIELD(M2C_FIELD(arg0, void **, 0xC), u8 *, 0);
@@ -6011,7 +6011,7 @@ block_96:
             if (temp_s1 != NULL) {
                 trigger_check_collide(temp_s1, D_800AF154, 1);
                 if (M2C_FIELD(temp_s1, s32 *, 0x1C) != 0) {
-                    trigger_flag_check(temp_s1, &sp40, 1);
+                    levobj_run(temp_s1, &sp40, 1);
                 }
                 temp_v0_7 = M2C_FIELD(temp_s1, void **, 0xC);
                 if (temp_v0_7 != NULL) {

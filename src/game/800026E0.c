@@ -60,7 +60,7 @@ f32 rand_float();                                                               
 s32 rand_byte();                                                                                /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, void *, f32 *, s32);                                                /* extern */
 f32 vec3_normalize(f32 *, s32);                                                                 /* extern */
-void snd_set_pitch(s32, f32);
+void MusHandleSetFreqOffset(s32, f32);
 f64 sqrt(f64); /* extern */
 void texture_downsample_mips(u8, u16, u16, u16 *);
 void texture_swizzle_mips(u8, u16, u16, u32 *);
@@ -456,7 +456,7 @@ void ai_play_sfx_pitched(u8 *o, s32 n, f32 pitch) {
     sfx_play_3d(gSfxPlayer, id, 0x7F, 0x64, gCameraMatrix, pos, o, 2);
     ch = sfx_set_pitch_id(o, id);
     if (ch >= 0) {
-        snd_set_pitch(ch, pitch);
+        MusHandleSetFreqOffset(ch, pitch);
     }
 }
 

@@ -1,12 +1,12 @@
 #include "common.h"
 
 M2C_UNK enemy_ai_dispatch(void *, M2C_UNK, void *, void *); /* extern */
-M2C_UNK enemy_death(void *);                      /* extern */
+M2C_UNK enemy_update_death(void *);                      /* extern */
 M2C_UNK obj_hit_flash(void *, f32, f32, void *, void *); /* extern */
 M2C_UNK player_release_hang(void *, u8, u16);             /* extern */
-M2C_UNK level_table_find(void *, void *);              /* extern */
-M2C_UNK level_unlink_slots(void *, void *);              /* extern */
-M2C_UNK trigger_flag_update(void *, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK level_grid_insert_obj(void *, void *);              /* extern */
+M2C_UNK level_grid_remove_obj(void *, void *);              /* extern */
+M2C_UNK levobj_run_early(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK trigger_dispatch_action(void *, s32, u16 *);          /* extern */
 M2C_UNK sfx_play(M2C_UNK *, u16, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, u16, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
@@ -955,7 +955,7 @@ block_184:
         do {
             temp_a0_14 = *((var_s5_3 * 4) + M2C_FIELD(arg0, s32 *, 0x170));
             if ((M2C_FIELD(temp_a0_14, u16 *, 0xC8) & 0x100) && (*M2C_FIELD(temp_a0_14, u16 **, 0x1C) == 0x36)) {
-                trigger_flag_update(temp_a0_14, 0, 0);
+                levobj_run_early(temp_a0_14, 0, 0);
             }
             var_s5_3 += 1;
         } while (var_s5_3 < (u32) M2C_FIELD(arg0, u32 *, 0x16C));
@@ -966,7 +966,7 @@ block_184:
         do {
             temp_a0_15 = *(var_s1 + M2C_FIELD(arg0, s32 *, 0x170));
             if ((M2C_FIELD(temp_a0_15, u16 *, 0xC8) & 0x100) && (*M2C_FIELD(temp_a0_15, u16 **, 0x1C) != 0x36)) {
-                trigger_flag_update(temp_a0_15, 0, 0);
+                levobj_run_early(temp_a0_15, 0, 0);
             }
             temp_v1_22 = *(var_s1 + M2C_FIELD(arg0, s32 *, 0x170));
             if (M2C_FIELD(temp_v1_22, u16 *, 0xC8) & 0x1000) {
@@ -974,7 +974,7 @@ block_184:
                 temp_v0_39 = M2C_FIELD(temp_s0_6, void **, 0);
                 temp_fs0_2 = M2C_FIELD(temp_v0_39, f32 *, 0x70);
                 temp_fs1_3 = M2C_FIELD(temp_v0_39, f32 *, 0x78);
-                enemy_death(temp_s0_6);
+                enemy_update_death(temp_s0_6);
                 temp_a0_16 = M2C_FIELD(temp_s0_6, void **, 0);
                 if (M2C_FIELD(temp_a0_16, u8 *, 0x12A) == 0) {
                     enemy_ai_dispatch(temp_a0_16, 0, D_800AF148, arg0);
@@ -1204,8 +1204,8 @@ void levobj_update_bounds(void *arg0, void *arg1, f32 *arg2) {
         M2C_FIELD(arg1, s16 *, 0xB6) = (s16) (s32) (M2C_FIELD(arg2, f32 *, 0) + (f32) M2C_FIELD(arg1, s16 *, 0xC2));
         M2C_FIELD(arg1, s16 *, 0xB4) = (s16) (s32) (M2C_FIELD(arg2, f32 *, 8) + (f32) M2C_FIELD(arg1, s16 *, 0xC0));
         M2C_FIELD(arg1, s16 *, 0xBA) = (s16) (s32) (M2C_FIELD(arg2, f32 *, 8) + (f32) M2C_FIELD(arg1, s16 *, 0xC6));
-        level_unlink_slots(arg0, arg1);
-        level_table_find(arg0, arg1);
+        level_grid_remove_obj(arg0, arg1);
+        level_grid_insert_obj(arg0, arg1);
     }
 }
 

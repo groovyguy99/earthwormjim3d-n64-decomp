@@ -3339,15 +3339,15 @@ s32 menu_close_a(s32 arg0) {
 }
 
 M2C_UNK music_update();                            /* extern */
-M2C_UNK snd_set_volume(s32, s32);                    /* extern */
+M2C_UNK MusHandleSetVolume(s32, s32);                    /* extern */
 extern f32 D_800D3BEC;
 extern f32 D_800D3BF0;
-extern f32 D_800D3BF4;
+extern f32 gMusicTrackVolume;
 extern f32 D_800D3BF8;
 extern f32 D_800D3BFC;
 extern f32 D_800D3C00;
 extern f32 gMusicOutVolume;
-extern s8 D_800D3C10;
+extern s8 gMusicFadeFrames;
 static s32 D_800A9CB8 = 0;
 
 s32 menu_apply_music_volume(s32 arg0, f32 *arg2) {
@@ -3358,13 +3358,13 @@ s32 menu_apply_music_volume(s32 arg0, f32 *arg2) {
     D_800D3BF0 = 1.0f;
     D_800D3BEC = 1.0f;
     D_800D3BFC = 1.0f;
-    D_800D3BF4 = 1.0f;
+    gMusicTrackVolume = 1.0f;
     temp_fv0 = *arg2;
-    D_800D3C10 = 0;
+    gMusicFadeFrames = 0;
     D_800D3BF8 = temp_fv0;
     gMusicOutVolume = temp_fv0;
     music_update();
-    snd_set_volume(D_800A9CB8, (s32) (gMusicOutVolume * 127.0f));
+    MusHandleSetVolume(D_800A9CB8, (s32) (gMusicOutVolume * 127.0f));
     return arg0;
 }
 
@@ -3391,12 +3391,12 @@ s32 menu_restart_level(s32 arg0) {
     return arg0;
 }
 
-M2C_UNK snd_stop_channel(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK MusStop(M2C_UNK, M2C_UNK);            /* extern */
 extern s16 D_800E03FC;
 extern s8 D_800E03FE;
 
 s32 menu_quit_game(s32 arg0) {
-    snd_stop_channel(3, 0xA);
+    MusStop(3, 0xA);
     D_800E03FC = 0x14;
     D_800E03FE = 1;
     return arg0;

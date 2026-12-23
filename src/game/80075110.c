@@ -32,9 +32,9 @@ s32 player_add_health(f32 *, f32 *, M2C_UNK, void *, f32 *);                    
 M2C_UNK player_start_knockback(f32 *, f32, f32);                                           /* extern */
 M2C_UNK player_hurt_bounce(f32 *, f32, M2C_UNK32, f32);                                /* extern */
 s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *);                       /* extern */
-M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32);           /* extern */
+M2C_UNK dyn_light_add(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32);           /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *);                                 /* extern */
-M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);                               /* extern */
+M2C_UNK levobj_run(void *, M2C_UNK, M2C_UNK);                               /* extern */
 M2C_UNK sfx_obj_stop_a(M2C_UNK *, void *, void *);                                  /* extern */
 M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32);                                       /* extern */
 M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);                                         /* extern */
@@ -493,7 +493,7 @@ typedef struct { f32 f[5]; } OuT5;
 #define F_PVEL(a, b) ((u8 (*)(s32, s32))player_set_velocity)(a, b)
 #define F_HIT(o, n) ((u8 (*)(OuO *, s32))obj_collide_update)(o, n)
 #define F_CADD(x, z) ((f32 (*)(f32, f32))collision_add)(x, z)
-#define F_GLOW(p, a, b, c, d, e) ((void (*)(void *, s32, s32, s32, s32, f32))weapon_get_ammo_info)(p, a, b, c, d, e)
+#define F_GLOW(p, a, b, c, d, e) ((void (*)(void *, s32, s32, s32, s32, f32))dyn_light_add)(p, a, b, c, d, e)
 #define F_ALIVE(e) ((u8 (*)(OuE *))obj_anim_set_state)(e)
 #define F_DEBRIS5(a, b, c, d, s) ((void (*)(s32, s32, s32, s32, f32, f32, f32, f32))obj_spawn_debris)(a, b, c, d, OPOS(o).x, OPOS(o).y + 5.0f, OPOS(o).z, s)
 #define OUTGT (**(u8 ***)*(u8 ****)(PL + 0x48C))
@@ -755,7 +755,7 @@ void obj_update_all(OuL *lv) {
                             if (tr != NULL) {
                                 if (((tr[0] == 0x15) | (tr[0] == 0x45)) || tr[0] == 0x58) {
                                     tr[5] = 10;
-                                    ((void (*)(void *, s32, s32))trigger_flag_check)(hit.obj[j], 0, 1);
+                                    ((void (*)(void *, s32, s32))levobj_run)(hit.obj[j], 0, 1);
                                 }
                             }
                         }
@@ -1651,7 +1651,7 @@ o->vel.x = 2.0f * (a * 0.2f); o->vel.y = b * 0.2f + 0.1f; o->vel.z = 2.0f * (c *
                             if (tr != NULL) {
                                 if ((*tr == 0x15) | (*tr == 0x45)) {
                                     tr[5] = 0xA;
-                                    ((void (*)(void *, s32, s32))trigger_flag_check)(s688.obj[j], 0, 1);
+                                    ((void (*)(void *, s32, s32))levobj_run)(s688.obj[j], 0, 1);
                                 }
                             }
                         }

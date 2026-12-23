@@ -48,7 +48,7 @@ M2C_UNK trigger_fire(M2C_UNK *, s16, s32, void *);                              
 M2C_UNK trigger_check_collide(void *, void *, M2C_UNK);                                         /* extern */
 s32 trigger_get_flag(s16);                                                                      /* extern */
 M2C_UNK levobj_15_breakable(void *, M2C_UNK, M2C_UNK, M2C_UNK, void *);                         /* extern */
-M2C_UNK trigger_flag_check(void *, M2C_UNK *, M2C_UNK);                                         /* extern */
+M2C_UNK levobj_run(void *, M2C_UNK *, M2C_UNK);                                         /* extern */
 s32 sfx_set_pitch_id(void **, M2C_UNK);                                                         /* extern */
 M2C_UNK sfx_obj_stop(M2C_UNK *, void **);                                                       /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u32);                          /* extern */
@@ -70,8 +70,8 @@ void *heap_reserve();
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);       /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *, void *); /* extern */
 f32 vec3_normalize(f32 *, void *);               /* extern */
-M2C_UNK snd_set_volume(s32, s32);                /* extern */
-M2C_UNK snd_set_pitch(s32, f32);                 /* extern */
+M2C_UNK MusHandleSetVolume(s32, s32);                /* extern */
+M2C_UNK MusHandleSetFreqOffset(s32, f32);                 /* extern */
 f32 sqrtf(f32);
 void *memset(void *, s32, s32);
 f64 sqrt(f64, void **);                          /* extern */
@@ -118,7 +118,7 @@ extern f32 gCameraForwardX;
 extern f32 gCameraForwardZ;
 extern void *D_800E9C90;
 extern s32 D_800E9C98;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern s32 D_800E9D9C;
 extern u16 D_800E9DA4;
 extern u16 D_800E9DA6;
@@ -136,7 +136,7 @@ typedef struct {
     s16 d;
 } PsuSt;
 extern PsuSt psu_st __asm__("gLevelExitTimer");
-extern f32 psu_f[] __asm__("D_800E9CAC");
+extern f32 psu_f[] __asm__("gCameraBlend");
 #define PSU_SFX ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)
 typedef struct {
     f32 x, y, z;
@@ -1384,8 +1384,8 @@ void player_update(u8 *pl, u8 *in) {
         hud_show_message(0xB, 1, 0);
         id = sfx_set_pitch_id(gPlayer, 0xD7);
         if (id >= 0) {
-            snd_set_pitch(id, *(f32 *)(in + 0xC) * 4.0f);
-            snd_set_volume(id, (s32)(*(f32 *)(in + 0xC) * 30.0f + 50.0f));
+            MusHandleSetFreqOffset(id, *(f32 *)(in + 0xC) * 4.0f);
+            MusHandleSetVolume(id, (s32)(*(f32 *)(in + 0xC) * 30.0f + 50.0f));
         }
         if (D_800A6E32 != 0) {
             music_play_level(0xE);
@@ -3294,7 +3294,7 @@ u8 collision_move_sphere(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                                     if (t != NULL && (*t == 0x15 || *t == 0x45 || *t == 0x58) && id != NULL &&
                                         *id != -1) {
                                         ((s16 *)t)[5] = *id;
-                                        trigger_flag_check(e, NULL, 1);
+                                        levobj_run(e, NULL, 1);
                                     }
                                 }
                                 if (mode != 2) {
@@ -4176,7 +4176,7 @@ void collision_handle_hazard(u8 *o) {
             ((void (*)(f32, s32))music_fade_out)(0.0f, fade);
         }
         gLevelExitKind = 1;
-        D_800E9CAC = 1.0f;
+        gCameraBlend = 1.0f;
     }
 end:
     gNextLevelEntry = (*(ChhD **)(o + 0xC))->idx;
@@ -4461,7 +4461,7 @@ s32 obj_physics_update(void **pl, f32 *nrm) {
             u8 *k;
             trigger_check_collide(o, gCurLevel, 1);
             if (*(s32 *)(o + 0x1C) != 0) {
-                trigger_flag_check(o, &cl, 1);
+                levobj_run(o, &cl, 1);
             }
             k = *(u8 **)(o + 0xC);
             if (k != NULL) {

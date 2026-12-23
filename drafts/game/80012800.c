@@ -99,7 +99,7 @@ void *heap_reserve_aligned(M2C_UNK);                       /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);    /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(f32 *, f32);                      /* extern */
-M2C_UNK snd_set_pitch(s32, f32);                    /* extern */
+M2C_UNK MusHandleSetFreqOffset(s32, f32);                    /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(M2C_UNK *, s32, u16, s32);    /* extern */
 M2C_UNK guMtxF2L(void *, void *);              /* extern */
@@ -134,16 +134,16 @@ void enemy_ai_17(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_18(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_04(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_02(f32 **arg0, f32 **arg1);         /* static */
-void enemy_knockback_update(f32 **arg0, s16 arg1);           /* static */
+void enemy_spawn_hit_debris(f32 **arg0, s16 arg1);           /* static */
 void enemy_ai_29(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_30(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_11(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_14(f32 **arg0, f32 **arg1);         /* static */
 void enemy_ai_15(f32 **arg0, f32 **arg1);         /* static */
 void enemy_attach_to_bone(f32 **arg0, f32 **);             /* static */
-void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2); /* static */
+void enemy_apply_damage(f32 **arg0, s16 arg1, s16 arg2); /* static */
 s32 enemy_collide_move(f32 *arg0, void *arg3, f32 **, s32); /* static */
-void enemy_death(f32 **arg0, f32 *);              /* static */
+void enemy_update_death(f32 **arg0, f32 *);              /* static */
 s32 flyer_ai_update(f32 **arg0, f32 **arg1, f32 **arg2, s32 arg3, u8 arg4, u8 arg5); /* static */
 extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
@@ -218,7 +218,7 @@ extern M2C_UNK D_800E9BD0;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
 extern f32 gCameraForwardZ;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern M2C_UNK D_E9AC8;
 
 void level_stream_dma(u16 arg0, u16 arg1, u8 arg2) {
@@ -742,7 +742,7 @@ loop_3:
     }
 }
 
-void hud_set_viewport(void) {
+void hud_use_low_res_dlists(void) {
     if (gHiRes == 0) {
         D_800A6DC0 = &D_800A6BD4;
         D_800A6DC8 = &D_800A6C0C;
@@ -2150,7 +2150,7 @@ block_19:
     ai_spawn_drop(M2C_FIELD(M2C_FIELD(arg0, void **, 0x130), void **, 0xB8));
 }
 
-s32 player_input_allowed(void *arg0) {
+s32 enemy_can_act(void *arg0) {
     s32 var_s0;
 
     var_s0 = 0;
@@ -2380,7 +2380,7 @@ block_167:
 block_168:
             var_a2 = arg2;
 block_169:
-            enemy_hit_react(arg0, var_a1, var_a2);
+            enemy_apply_damage(arg0, var_a1, var_a2);
 block_170:
             var_v0 = 1;
             /* Duplicate return node #171. Try simplifying control flow for better match */
@@ -2486,7 +2486,7 @@ block_23:
             }
             var_v0 = 1;
             if (M2C_FIELD(arg0, u16 *, 0xAA) == 8) {
-                enemy_hit_react(arg0, -0x12C, 7);
+                enemy_apply_damage(arg0, -0x12C, 7);
                 temp_t0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s16 *, 0x20);
                 if (temp_t0 != -1) {
                     temp_v0_7 = M2C_FIELD(arg0, f32 **, 0);
@@ -2681,7 +2681,7 @@ block_146:
                     var_a1_3 = 1;
                 }
                 ai_play_sfx_once(M2C_FIELD(arg0, f32 **, 0), var_a1_3);
-                enemy_knockback_update(arg0, arg2);
+                enemy_spawn_hit_debris(arg0, arg2);
                 temp_v1_6 = M2C_FIELD(arg0, f32 **, 0);
                 temp_a0_4 = M2C_FIELD(temp_v1_6, u16 *, 0x128);
                 if ((u32) (-temp_s3 & 0xFFFF) < temp_a0_4) {
@@ -2732,14 +2732,14 @@ block_92:
         case 0x47:                                  /* switch 1 */
             var_v0 = 0;
             if (arg2 == 0xF) {
-                enemy_hit_react(arg0, var_s3, 0xF);
+                enemy_apply_damage(arg0, var_s3, 0xF);
                 goto block_40;
             }
             /* Duplicate return node #171. Try simplifying control flow for better match */
             return var_v0;
         case 0x49:                                  /* switch 1 */
             if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) != 0) {
-                enemy_hit_react(arg0, var_s3, arg2);
+                enemy_apply_damage(arg0, var_s3, arg2);
                 var_v0 = 1;
                 if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
                     obj_apply_impulse(arg0);
@@ -2756,7 +2756,7 @@ block_92:
                     if (arg2 == 0xE) {
                         var_s3 = -0x43;
                     }
-                    enemy_hit_react(arg0, var_s3, arg2);
+                    enemy_apply_damage(arg0, var_s3, arg2);
                     if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
                         sfx_play_random(0x8261, 0, 3, 0);
                         return 1;
@@ -2773,7 +2773,7 @@ block_109:
             if (arg2 == 0) {
                 var_s3 = -0x64;
             }
-            enemy_hit_react(arg0, var_s3, arg2);
+            enemy_apply_damage(arg0, var_s3, arg2);
             temp_a1 = M2C_FIELD(arg0, f32 **, 0);
             if (M2C_FIELD(temp_a1, u16 *, 0x128) == 0) {
                 sfx_obj_stop_all(&D_800D3720, temp_a1);
@@ -2799,7 +2799,7 @@ block_109:
             var_s3_2 = 0xA;
             if ((temp_a0_6 != 0xA) & (temp_a0_6 != 6)) {
                 ai_play_sfx_once(M2C_FIELD(arg0, f32 **, 0), 1);
-                enemy_knockback_update(arg0, arg2);
+                enemy_spawn_hit_debris(arg0, arg2);
                 if (arg2 == 0xA) {
                     var_s3_2 = 0x6E;
                 } else if (((arg2 == 0xB) | (arg2 == 7)) != 0) {
@@ -2864,7 +2864,7 @@ block_109:
                         M2C_FIELD(temp_a0_8, u16 *, 0x128) = 0U;
                     } else {
                         ai_play_sfx_once(temp_a0_8, 1);
-                        enemy_knockback_update(arg0, arg2);
+                        enemy_spawn_hit_debris(arg0, arg2);
                         temp_v1_9 = M2C_FIELD(arg0, f32 **, 0);
                         M2C_FIELD(temp_v1_9, u16 *, 0x128) = (u16) (M2C_FIELD(temp_v1_9, u16 *, 0x128) - var_s3_3);
                     }
@@ -3608,7 +3608,7 @@ block_44:
     }
     temp_v0_3 = sfx_set_pitch_id(temp_s2, 0x258);
     if (temp_v0_3 >= 0) {
-        snd_set_pitch(temp_v0_3, M2C_FIELD(arg1, f32 *, 0x2C) - 5.0f);
+        MusHandleSetFreqOffset(temp_v0_3, M2C_FIELD(arg1, f32 *, 0x2C) - 5.0f);
     }
     if (ai_can_see_self(temp_s2) & 0xFF) {
         var_a2_2 = 1;
@@ -3812,7 +3812,7 @@ block_31:
                 M2C_FIELD(arg0, s8 *, 0x98) = 1;
                 M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                 M2C_FIELD(temp_s2, u16 *, 0x13C) = (u16) (M2C_FIELD((M2C_FIELD(temp_s2, s32 *, 0xD8) + (M2C_FIELD(temp_s2, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-                enemy_death(arg0);
+                enemy_update_death(arg0);
             }
             goto block_31;
         }
@@ -5688,12 +5688,12 @@ block_32:
                 }
                 M2C_FIELD(arg0, u16 *, 0xB0) = (u16) M2C_FIELD(temp_s1, u16 *, 0x13C);
                 if (M2C_FIELD(arg0, u16 *, 0xAE) == 0) {
-                    enemy_hit_react(arg0, -0x3E8, 1);
+                    enemy_apply_damage(arg0, -0x3E8, 1);
                     ai_set_state(arg0, 6);
                 }
             }
             if (ai_manhattan_dist_to_obj(temp_s1, D_800AF148) < 10.0f) {
-                enemy_hit_react(arg0, -0x3E8, 1);
+                enemy_apply_damage(arg0, -0x3E8, 1);
                 ai_set_state(arg0, 6);
             }
             var_v0 = 0 & 0xFF;
@@ -5860,7 +5860,7 @@ block_77:
             temp_fs0_2 = temp_fs0 + ((var_fs3 - temp_fs0) * 0.05f);
             temp_v0_2 = sfx_set_pitch_id(temp_s1, 0x1F0);
             if (temp_v0_2 >= 0) {
-                snd_set_pitch(temp_v0_2, temp_fs0_2);
+                MusHandleSetFreqOffset(temp_v0_2, temp_fs0_2);
             }
             temp_fv1 = (temp_fs0_2 * 10.0f) + 100.0f;
             if (temp_fv1 >= 2.1474836e9f) {
@@ -6236,7 +6236,7 @@ void enemy_ai_21(f32 **arg0, f32 **arg1) {
                 M2C_FIELD(arg0, s8 *, 0x98) = 1;
                 M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                 M2C_FIELD(temp_s0, u16 *, 0x13C) = (u16) (M2C_FIELD((M2C_FIELD(temp_s0, s32 *, 0xD8) + (M2C_FIELD(temp_s0, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-                enemy_death(arg0);
+                enemy_update_death(arg0);
                 obj_take_damage(M2C_FIELD(arg0, f32 **, 0));
                 M2C_FIELD(arg0, u16 *, 0xB6) = 0U;
                 return;
@@ -7139,7 +7139,7 @@ void enemy_ai_02(f32 **arg0, f32 **arg1) {
     }
 }
 
-void enemy_knockback_init(f32 **arg0) {
+void enemy_spawn_death_debris(f32 **arg0) {
     f32 sp20;
     f32 sp24;
     f32 sp28;
@@ -7200,7 +7200,7 @@ block_12:
     }
 }
 
-void enemy_knockback_update(f32 **arg0, s16 arg1) {
+void enemy_spawn_hit_debris(f32 **arg0, s16 arg1) {
     M2C_UNK var_a1;
     f32 var_fv0;
     f32 var_fv1;
@@ -7579,7 +7579,7 @@ block_46:
                             D_800E03E0 = 0;
                         }
                         D_800E03E2 = 1;
-                        D_800E9CAC = 1.0f;
+                        gCameraBlend = 1.0f;
                         D_800E03E8 = (s16) M2C_FIELD(M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), u8 **, 0xC), u8 *, 1);
                         D_800E03E4 = (s32) *M2C_FIELD(M2C_FIELD(arg1, void **, 0x24), u8 **, 0xC);
                     }
@@ -8091,7 +8091,7 @@ void enemy_ai_14(f32 **arg0, f32 **arg1) {
                 M2C_FIELD(arg0, s8 *, 0x98) = 1;
                 M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                 M2C_FIELD(temp_s1, s16 *, 0x13C) = (s16) (M2C_FIELD((M2C_FIELD(temp_s1, s32 *, 0xD8) + (M2C_FIELD(temp_s1, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-                enemy_death(arg0);
+                enemy_update_death(arg0);
             }
             break;
         }
@@ -8168,7 +8168,7 @@ void enemy_ai_15(f32 **arg0, f32 **arg1) {
             M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
             temp_a1 = M2C_FIELD(arg0, f32 **, 0);
             M2C_FIELD(temp_a1, s16 *, 0x13C) = (s16) (M2C_FIELD((M2C_FIELD(temp_a1, s32 *, 0xD8) + (M2C_FIELD(temp_a1, u16 *, 0x13A) * 0x124)), u16 *, 4) - 1);
-            enemy_death(arg0, temp_a1);
+            enemy_update_death(arg0, temp_a1);
             sfx_play_at(&D_800D3720, 0xD4, 0x7F, 0x64, &D_800E9BD0, 0, 1);
             ai_play_sfx(M2C_FIELD(arg0, f32 **, 0), (f32 *)1);
             return;
@@ -8267,7 +8267,7 @@ block_8:
     M2C_FIELD(temp_v0_2, f32 *, 0x3C) = (f32) (sp20 + sp30);
 }
 
-void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2) {
+void enemy_apply_damage(f32 **arg0, s16 arg1, s16 arg2) {
     M2C_UNK var_a1;
     f32 *temp_a0;
     s16 var_v1;
@@ -8283,7 +8283,7 @@ void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2) {
     }
     M2C_FIELD(temp_a0, u16 *, 0x128) = (u16) (temp_v0 + var_v1);
     if (var_v1 & 0x8000) {
-        enemy_knockback_update(arg0, arg2);
+        enemy_spawn_hit_debris(arg0, arg2);
     }
     if (M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), u16 *, 0x128) == 0) {
         var_a0 = 1;
@@ -8449,7 +8449,7 @@ s32 enemy_collide_move(f32 *arg0, s32 arg3) {
     return var_s3;
 }
 
-void enemy_death(f32 **arg0) {
+void enemy_update_death(f32 **arg0) {
     f32 sp18;
     f32 sp1C;
     f32 sp20;
@@ -8534,7 +8534,7 @@ block_28:
                 var_a0 = 0x81ED;
                 goto block_28;
             }
-            enemy_knockback_init(arg0);
+            enemy_spawn_death_debris(arg0);
             M2C_FIELD(arg0, u8 *, 0x99) = 0U;
             M2C_FIELD(arg0, u8 *, 0x98) = 0U;
             M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 0;
@@ -9009,7 +9009,7 @@ block_75:
                     M2C_FIELD(arg0, u8 *, 0x98) = 1U;
                     M2C_FIELD(M2C_FIELD(arg0, f32 **, 0), s8 *, 0x12A) = 1;
                     M2C_FIELD(temp_s2, u16 *, 0x13C) = (u16) (M2C_FIELD((M2C_FIELD(temp_s2, s32 *, 0xD8) + (M2C_FIELD(temp_s2, u16 *, 0x13A) * 0x124)), u16 *, 0x11C) - 1);
-                    enemy_death(arg0);
+                    enemy_update_death(arg0);
                 }
                 return temp_fp & 0xFF;
             case 8:                                 /* switch 1 */

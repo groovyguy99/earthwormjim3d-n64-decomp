@@ -30,9 +30,9 @@ s32 player_add_health(f32 *, f32 *, M2C_UNK, void *, f32 *); /* extern */
 M2C_UNK player_start_knockback(f32 *, f32, f32);             /* extern */
 M2C_UNK player_hurt_bounce(f32 *, f32, M2C_UNK32, f32);  /* extern */
 s32 player_is_invulnerable(s32, f32 *, f32 *, void *, f32 *); /* extern */
-M2C_UNK weapon_get_ammo_info(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
+M2C_UNK dyn_light_add(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32); /* extern */
 M2C_UNK trigger_fire(void *, s16, M2C_UNK, void *); /* extern */
-M2C_UNK trigger_flag_check(void *, M2C_UNK, M2C_UNK);    /* extern */
+M2C_UNK levobj_run(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK sfx_obj_stop_a(M2C_UNK *, void *, void *);   /* extern */
 M2C_UNK sfx_obj_stop(M2C_UNK *, void *, s32);      /* extern */
 M2C_UNK sfx_obj_stop_all(M2C_UNK *, f32 *);            /* extern */
@@ -1053,7 +1053,7 @@ block_115:
                                                         } else {
 block_120:
                                                             M2C_FIELD(temp_a1_2, s16 *, 0xA) = 0xA;
-                                                            trigger_flag_check(M2C_FIELD(var_s0_2, void **, 0xB0), 0, 1);
+                                                            levobj_run(M2C_FIELD(var_s0_2, void **, 0xB0), 0, 1);
                                                         }
                                                     }
                                                 }
@@ -2206,7 +2206,7 @@ block_464:
                                                     temp_v0_19 = M2C_FIELD(temp_a0_16, u16 *, 0);
                                                     if (((temp_v0_19 == 0x15) | (temp_v0_19 == 0x45)) != 0) {
                                                         M2C_FIELD(temp_a0_16, s16 *, 0xA) = 0xA;
-                                                        trigger_flag_check(M2C_FIELD(var_s0_5, void **, 0x680), 0, 1);
+                                                        levobj_run(M2C_FIELD(var_s0_5, void **, 0x680), 0, 1);
                                                     }
                                                     goto block_471;
                                                 }
@@ -2306,7 +2306,7 @@ block_496:
                                     sp38 = temp_fv1_31 - M2C_FIELD(temp_s2, f32 *, 0x44);
                                     sp3C = temp_ft1_8 - M2C_FIELD(temp_s2, f32 *, 0x48);
                                     sp40 = temp_ft0_13 - M2C_FIELD(temp_s2, f32 *, 0x4C);
-                                    weapon_get_ammo_info(spB54, 0xFF, 0xFF, 0xC8, 0, 10.0f);
+                                    dyn_light_add(spB54, 0xFF, 0xFF, 0xC8, 0, 10.0f);
                                     if (M2C_FIELD(arg0, s32 *, 0x250) & 1) {
                                         var_a3_7 = (rand_signed_float(0x650000) * 1.9f) + 2.0f;
                                     } else {
@@ -2639,7 +2639,7 @@ block_581:
                                         var_a3_10 = (s32) temp_fv1_35;
                                     }
                                     sfx_play_3d((s32) &D_800D3720, (M2C_UNK *)0x83, 0x7F, var_a3_10, &gCameraViewMatrix, &spA70, temp_s2, (f32 *)4);
-                                    weapon_get_ammo_info(&spA70, 0xFF, 0xFF, 0xFF, 0xA, 10.0f);
+                                    dyn_light_add(&spA70, 0xFF, 0xFF, 0xFF, 0xA, 10.0f);
                                 }
                                 obj_spawn(0x650471U, 0x14, &spA70, (rand_float() + 4.0f) * M2C_FIELD(temp_s2, f32 *, 0xA0), NULL, 0U);
                                 if (!(rand_byte() & 1) && ((u16) M2C_FIELD(temp_s2, u16 *, 0x54) < 7U)) {

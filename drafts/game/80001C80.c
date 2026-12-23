@@ -1,8 +1,8 @@
 #include "common.h"
 
-s32 snd_play_sfx(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
-M2C_UNK snd_set_pitch(s32, M2C_UNK);                /* extern */
+s32 MusStartEffect2(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
+M2C_UNK MusHandleStop(s32, M2C_UNK);                /* extern */
+M2C_UNK MusHandleSetFreqOffset(s32, M2C_UNK);                /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, u32 *, s32, M2C_UNK *); /* extern */
 M2C_UNK osInvalDCache(u32 *, s32, u32, u16);        /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -99,14 +99,14 @@ void music_stream_play(u16 arg0) {
 
     if (gStreamPlaying != 0) {
         gStreamPlaying = 0;
-        snd_stop_sfx(D_800A9CB8, 0);
+        MusHandleStop(D_800A9CB8, 0);
     }
     D_800E1A8E = arg0;
     D_800E1A90 = 0;
     music_stream_select(M2C_FIELD((&gStreamPlaying + ((arg0 & 0xFFFF) * 0x82)), u8 *, -0x8AA) - 1);
-    temp_v0 = snd_play_sfx(0, 0, 0x7F, 1, -1);
+    temp_v0 = MusStartEffect2(0, 0, 0x7F, 1, -1);
     D_800A9CB8 = temp_v0;
-    snd_set_pitch(temp_v0, 0xC1400000);
+    MusHandleSetFreqOffset(temp_v0, 0xC1400000);
     gStreamPlaying = 1;
     D_800A5CB0 = 1;
 }

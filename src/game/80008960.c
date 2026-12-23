@@ -10,8 +10,8 @@ M2C_UNK texture_build_mipmaps(u16 **);                                          
 s32 texture_mipmap_size(u16 **);                                                    /* extern */
 M2C_UNK anim_stream_dma_load(M2C_UNK, u32, u16 *);                                   /* extern */
 M2C_UNK model_offset_vertices(s32);                                                    /* extern */
-M2C_UNK segment_addr_resolve(u16 *);                                                 /* extern */
-M2C_UNK segment_addr_b(u16 *, u16 *, u16 *);                                         /* extern */
+M2C_UNK gamma_correct_rgba5551(u16 *);                                                 /* extern */
+M2C_UNK gamma_correct_rgb16(u16 *, u16 *, u16 *);                                         /* extern */
 M2C_UNK debug_printf(M2C_UNK *, M2C_UNK *, s32);                                     /* extern */
 M2C_UNK heap_select(M2C_UNK);                                                        /* extern */
 M2C_UNK *heap_reserve(s32);                                                          /* extern */
@@ -595,7 +595,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
                 }
                 v[0] |= 1;
             }
-            ((void (*)(u16 *))segment_addr_resolve)(&v[0]);
+            ((void (*)(u16 *))gamma_correct_rgba5551)(&v[0]);
             n--;
             *dst++ = v[0];
         } else {
@@ -609,7 +609,7 @@ void asset_relocate(u16 *src, s32 n, u16 **pdst, s32 track) {
                 }
                 v[1] |= 1;
             }
-            ((void (*)(u16 *))segment_addr_resolve)(&v[1]);
+            ((void (*)(u16 *))gamma_correct_rgba5551)(&v[1]);
             while (v[0] != 0) {
                 *dst++ = v[1];
                 n--;
@@ -1080,7 +1080,7 @@ void level_load_objects(u16 *src, u16 cnt, u16 *ids, u16 **out, Gfx **gout, s32 
                             b = 0xAE;
                         }
                     }
-                    segment_addr_b(&r, &gg, &b);
+                    gamma_correct_rgb16(&r, &gg, &b);
                     gDPSetPrimColor(g++, 0, 0, r, gg, b, 0xFF);
                     break;
             }
@@ -1423,7 +1423,7 @@ void level_load_assets(u8 sections, s32 level) {
                     D_800A6B2C = run;
                     run |= 1;
                 }
-                segment_addr_resolve(&run);
+                gamma_correct_rgba5551(&run);
                 n--;
                 *dst++ = run;
             } else {
@@ -1435,7 +1435,7 @@ void level_load_assets(u8 sections, s32 level) {
                     D_800A6B2C = px;
                     px |= 1;
                 }
-                segment_addr_resolve(&px);
+                gamma_correct_rgba5551(&px);
                 while (run != 0) {
                     *dst++ = px;
                     n--;

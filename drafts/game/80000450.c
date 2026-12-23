@@ -6,7 +6,7 @@ M2C_UNK text_draw(void **, f32, M2C_UNK, M2C_UNK, s32, M2C_UNK *); /* extern */
 M2C_UNK music_play_level(M2C_UNK);                     /* extern */
 M2C_UNK music_fade_out(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 M2C_UNK music_update();                            /* extern */
-s8 music_pause();                                 /* extern */
+s8 music_get_current_track();                                 /* extern */
 M2C_UNK sfx_play_loop(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void *obj_spawn(s32, M2C_UNK, M2C_UNK *, M2C_UNK, s32, s32); /* extern */
 M2C_UNK mtxf_rotate_axis(f32, s16, void *, M2C_UNK *); /* extern */
@@ -496,7 +496,7 @@ void cutscene_update_player(void **arg0) {
             text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0xCD, "@???licensed by nintendo.");
         } else {
             text_draw(arg0, 0.5f, 0x3F800000, 0x80A0, 0x5A, "This game is not designed for use on this system.");
-            if (music_pause() != 0x10) {
+            if (music_get_current_track() != 0x10) {
                 music_play_level(0x10);
                 music_fade_out(0, 0);
                 music_fade_out(0x3F800000, 0x19);

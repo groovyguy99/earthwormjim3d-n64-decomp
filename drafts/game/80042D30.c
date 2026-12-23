@@ -22,9 +22,9 @@ M2C_UNK player_start_knockback(f32 *, f32, f32);             /* extern */
 M2C_UNK player_hit_react(f32 *);                       /* extern */
 M2C_UNK player_hurt_bounce(f32 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 s32 player_is_invulnerable(f32 *);                           /* extern */
-M2C_UNK spline_eval_clamped(f32 *);                       /* extern */
-M2C_UNK weapon_get_ammo_info(f32 *, s32, s32, s32, s32, f32); /* extern */
-M2C_UNK rail_get_state(M2C_UNK);                     /* extern */
+M2C_UNK color_from_hsv(f32 *);                       /* extern */
+M2C_UNK dyn_light_add(f32 *, s32, s32, s32, s32, f32); /* extern */
+M2C_UNK flash_light_set(M2C_UNK);                     /* extern */
 s32 sfx_get_listener();                                /* extern */
 M2C_UNK sfx_play(M2C_UNK *, M2C_UNK, s32, s32, void *, s32); /* extern */
 M2C_UNK sfx_play_3d(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, f32 *, s32, s32); /* extern */
@@ -1050,10 +1050,10 @@ block_23:
     case 5:                                         /* switch 2 */
         var_a0 = 2;
 block_45:
-        rail_get_state(var_a0);
+        flash_light_set(var_a0);
         break;
     case 0:                                         /* switch 2 */
-        weapon_get_ammo_info(&sp38, 0x64, 0x64, 0, 0, 20.0f);
+        dyn_light_add(&sp38, 0x64, 0x64, 0, 0, 20.0f);
         var_a0 = 0;
         goto block_45;
     case 3:                                         /* switch 2 */
@@ -1065,7 +1065,7 @@ block_45:
             var_ft0 += 4294967296.0;
         }
         sp54 = (f32) var_ft0 + 35.0f;
-        spline_eval_clamped(&sp48);
+        color_from_hsv(&sp48);
         temp_fv1 = sp48 * 255.0f;
         if (!(temp_fv1 >= 2.1474836e9f)) {
             var_a1_2 = (s32) temp_fv1;
@@ -1084,7 +1084,7 @@ block_45:
         } else {
             var_a3_2 = (s32) (temp_fv1_3 - 2.1474836e9f) | 0x80000000;
         }
-        weapon_get_ammo_info(&sp38, var_a1_2 & 0xFF, var_a2 & 0xFF, var_a3_2 & 0xFF, 0, 20.0f);
+        dyn_light_add(&sp38, var_a1_2 & 0xFF, var_a2 & 0xFF, var_a3_2 & 0xFF, 0, 20.0f);
         var_a0 = 1;
         goto block_45;
     }

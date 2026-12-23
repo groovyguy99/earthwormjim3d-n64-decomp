@@ -46,7 +46,7 @@ M2C_UNK mtx_set_elem(f32 *, M2C_UNK, s32);         /* extern */
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *);         /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);         /* extern */
 f32 vec3_normalize(M2C_UNK *, void *, f32);          /* extern */
-M2C_UNK snd_stop_sfx(s32, M2C_UNK);                /* extern */
+M2C_UNK MusHandleStop(s32, M2C_UNK);                /* extern */
 f32 sqrtf(f32);                             /* extern */
 M2C_UNK guMtxF2L(f32, f32, f32 *, f32 *, f32 *, f32 *); /* extern */
 M2C_UNK osRecvMesg(M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
@@ -158,7 +158,7 @@ extern f32 D_800E9C04;
 extern f32 D_800E9C08;
 extern M2C_UNK *gCameraForwardX;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9CAC;
+extern s32 gCameraBlend;
 extern M2C_UNK D_800E9CC4;
 extern s32 D_800E9D3C;
 extern s16 D_800E9D4C;
@@ -962,7 +962,7 @@ s32 player_end_pushed(f32 *arg0) {
 
 void player_end_aim(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x2F0) == 0x18) {
-        D_800E9CAC = 0;
+        gCameraBlend = 0;
         M2C_FIELD(arg0, s32 *, 0x2A8) = (s32) M2C_FIELD(arg0, s32 *, 0x4B4);
         M2C_FIELD(arg0, s32 *, 0x2AC) = (s32) M2C_FIELD(arg0, s32 *, 0x4B8);
         M2C_FIELD(arg0, s32 *, 0x2B0) = (s32) M2C_FIELD(arg0, s32 *, 0x4BC);
@@ -1152,7 +1152,7 @@ block_17:
         player_set_anim(3U, arg0);
         player_set_anim_frame(0x17, arg0);
         if (D_800D3C2C != 0) {
-            snd_stop_sfx(D_800D3C2C, 0);
+            MusHandleStop(D_800D3C2C, 0);
         }
         D_800D3C2C = 0;
         if (M2C_FIELD(arg0, f32 *, 0x2C0) > 0.0f) {
@@ -1459,7 +1459,7 @@ s32 player_start_jump(f32 *arg0, M2C_UNK *arg1) {
             if (M2C_FIELD(arg0, s32 *, 0x2F0) == 0x18) {
                 temp_v0 = M2C_FIELD(D_800AF148, u8 *, 0x490);
                 if (((temp_v0 == 2) | (temp_v0 == 4)) != 0) {
-                    D_800E9CAC = 0;
+                    gCameraBlend = 0;
                     M2C_FIELD(arg0, s32 *, 0x2A8) = (s32) M2C_FIELD(arg0, s32 *, 0x4B4);
                     M2C_FIELD(arg0, s32 *, 0x2AC) = (s32) M2C_FIELD(arg0, s32 *, 0x4B8);
                     M2C_FIELD(arg0, s32 *, 0x2B0) = (s32) M2C_FIELD(arg0, s32 *, 0x4BC);

@@ -2,11 +2,11 @@
 
 u8 D_800A87E0[] = { 0x01, 0x00, 0x00, 0x00 };
 
-f32 gSkyBlend = 1.0f;
+f32 gDynLightScale = 1.0f;
 
-s16 gSkyLayerCount = 0;
+s16 gLitVtxCount = 0;
 
-s16 D_800A87EA = 0;
+s16 gDynLightCount = 0;
 
 s16 D_800A87EC[] = { 0, 0 };
 
@@ -48,7 +48,7 @@ u8 D_800A88F0[] = {
     0xF3, 0xF4, 0xF5, 0xF5, 0xF6, 0xF7, 0xF7, 0xF8, 0xF9, 0xFA, 0xFA, 0xFB, 0xFC, 0xFC, 0xFD, 0xFE,
 };
 
-s32 gSkyTimer[] = { 0, 0, 0, 0 };
+s32 gDynLightTimer[] = { 0, 0, 0, 0 };
 
 s32 D_800A8A00 = 0;
 

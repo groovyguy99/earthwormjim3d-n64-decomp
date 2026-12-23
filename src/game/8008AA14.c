@@ -8,7 +8,7 @@ typedef struct {
 
 f32 snd_tremolo_step(s32 *arg0); /* static */
 
-void snd_load_bank();
+void MusPtrBankInitialize();
 void snd_cmdq_init(s32 arg0);                                 /* static */
 M2C_UNK asset_free(M2C_UNK *);                                /* extern */
 M2C_UNK asset_free_temp(M2C_UNK *);                           /* extern */
@@ -36,8 +36,8 @@ M2C_UNK osSyncPrintf(M2C_UNK *, s32);                         /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);                         /* extern */
 M2C_UNK osWritebackDCacheAll();                               /* extern */
 void heap_restore_mark();                                     /* static */
-void snd_set_master_volume(s32 arg0, u16 arg1);               /* static */
-void snd_set_seq_table(void *arg0);                           /* static */
+void MusSetMasterVolume(s32 arg0, u16 arg1);               /* static */
+void MusFxBankInitialize(void *arg0);                           /* static */
 s32 snd_update();                                             /* static */
 void snd_channel_note_on(s32 *arg0, s32 arg1);                /* static */
 void snd_channel_update_vol(s32 *arg0, s32 arg1);             /* static */
@@ -61,8 +61,8 @@ extern s32 gActiveHeap;
 extern s32 gHeapReserved;
 extern u8 gHeapReserveEnabled;
 extern u8 gHeapLocked;
-extern M2C_UNK D_800AF210;
-extern s32 D_800AF2EC;
+extern M2C_UNK gMusCommandTable;
+extern s32 gMusSched;
 extern M2C_UNK D_800B6E50;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK D_800BBCD0;
@@ -78,16 +78,16 @@ extern s32 *gSndVoices;
 extern s8 *gSfxVoices;
 extern s32 gSndTickRate;
 extern s32 gSndUsPerTick;
-extern u16 D_800CB1BC;
-extern u16 D_800CB1BE;
+extern u16 gMusFxVolume;
+extern u16 gMusSongVolume;
 extern s32 gSndNextHandle;
 extern s32 gSndRandomSeed;
 extern void *gSndCurBank;
 extern void *gSndBank;
-extern s32 D_800CB1D0;
-extern s32 D_800CB1D4;
+extern s32 gMusFxChange;
+extern s32 gMusFxType;
 extern void *gSndSeqTable;
-extern void *D_800CB1DC;
+extern void *gMusFxBankSingle;
 extern M2C_UNK (*gSndCallback)(s32, u8);
 extern s32 gSndCmdRead;
 extern s32 gSndCmdWrite;

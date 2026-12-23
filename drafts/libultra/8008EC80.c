@@ -18,7 +18,7 @@ s32 osVirtualToPhysical(s32);                       /* extern */
 void __amHandleFrameMsg();                               /* static */
 extern M2C_UNK D_800A2FE0;
 extern void *D_800AF2D0;
-extern void *D_800AF2EC;
+extern void *gMusSched;
 extern M2C_UNK D_800BE2E0;
 extern M2C_UNK D_800CB210;
 extern s32 D_800CB3C0;
@@ -80,9 +80,9 @@ void __amHandleFrameMsg(void) {
     sp1C = &D_800BE2E0;
     sp10 = D_800CB3C8;
     var_s1 = 0;
-    M2C_FIELD(D_800AF2EC, M2C_UNK (**)(void *), 0)(D_800AF2EC);
+    M2C_FIELD(gMusSched, M2C_UNK (**)(void *), 0)(gMusSched);
 loop_1:
-    M2C_FIELD(D_800AF2EC, M2C_UNK (**)(), 4)();
+    M2C_FIELD(gMusSched, M2C_UNK (**)(), 4)();
     temp_s0 = osAiGetStatus();
     temp_s2 = osAiGetLength() >> 2;
     if (temp_s0 & 0x80000000) {
@@ -97,7 +97,7 @@ loop_1:
     temp_a0 = alAudioFrame(D_800CB3C8, &sp20, osVirtualToPhysical(M2C_FIELD(temp_s0_2, s32 *, 0)), M2C_FIELD(temp_s0_2, s32 *, 4));
     if (sp20 != 0) {
         sp14 = ((s32) (temp_a0 - D_800CB3C8) >> 3) * 8;
-        M2C_FIELD(D_800AF2EC, M2C_UNK (**)(s32 *), 8)(&sp10);
+        M2C_FIELD(gMusSched, M2C_UNK (**)(s32 *), 8)(&sp10);
         D_800AF2D0 = temp_s0_2;
     }
     var_s1 = (var_s1 + 1) % 3;

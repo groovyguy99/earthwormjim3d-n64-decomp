@@ -27,16 +27,16 @@ M2C_UNK music_start_level(s32);              /* extern */
 s32 rand_range(M2C_UNK);                     /* extern */
 s32 rand_byte();                             /* extern */
 M2C_UNK vec3_normalize(f32 *);               /* extern */
-M2C_UNK snd_set_master_volume(M2C_UNK, s32); /* extern */
-s32 snd_play_sfx(s32, s32, s32, u8, s32);    /* extern */
-M2C_UNK snd_stop_channel(M2C_UNK, s32);      /* extern */
-M2C_UNK snd_stop_sfx(s32, M2C_UNK);          /* extern */
-s32 snd_count_voices_with_id(s32);           /* extern */
-M2C_UNK snd_set_volume(s32, s32);            /* extern */
-M2C_UNK snd_set_pan(s32, s32);               /* extern */
-M2C_UNK snd_set_pitch(s32, f32);             /* extern */
-M2C_UNK snd_set_channel_param(s32, u16);     /* extern */
-s32 snd_cmd_fx(s32);                         /* extern */
+M2C_UNK MusSetMasterVolume(M2C_UNK, s32); /* extern */
+s32 MusStartEffect2(s32, s32, s32, u8, s32);    /* extern */
+M2C_UNK MusStop(M2C_UNK, s32);      /* extern */
+M2C_UNK MusHandleStop(s32, M2C_UNK);          /* extern */
+s32 MusHandleAsk(s32);           /* extern */
+M2C_UNK MusHandleSetVolume(s32, s32);            /* extern */
+M2C_UNK MusHandleSetPan(s32, s32);               /* extern */
+M2C_UNK MusHandleSetFreqOffset(s32, f32);             /* extern */
+M2C_UNK MusHandleSetReverb(s32, u16);     /* extern */
+s32 MusSetFxType(s32);                         /* extern */
 f64 log10(f64);                              /* extern */
 f64 sqrt(f64, f32);                          /* extern */
 s32 sfx_play();
@@ -75,7 +75,7 @@ extern u16 gSfxFxValue;
 void sfx_voice_stop(u8 *base, s32 idx) {
     u8 *v = base + idx * 0x28;
     if (v[0x24] != 0) {
-        snd_stop_sfx(*(s32 *)(v + 0x18), 1);
+        MusHandleStop(*(s32 *)(v + 0x18), 1);
         *(s32 *)(v + 0x1C) = 0;
         *(s32 *)(v + 0x28) = 0;
         *(s32 *)(v + 8) = 0;
@@ -90,7 +90,7 @@ void sfx_voice_stop(u8 *base, s32 idx) {
         *(s32 *)(v + 0xC) = 0;
         *(s32 *)(v + 0x10) = 0;
         v[0x24] = 0;
-        snd_stop_sfx(h, 0);
+        MusHandleStop(h, 0);
     }
     *(s32 *)(v + 0x18) = 0;
 }
@@ -154,7 +154,7 @@ s32 sfx_is_playing_id(u8 *arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < 0xC; i++) {
         if (*(s32 *)(arg0 + i * 0x28 + 8) != 0 && *(s32 *)(arg0 + i * 0x28 + 0x1C) == arg1) {
-            sum += snd_count_voices_with_id(*(s32 *)(arg0 + i * 0x28 + 0x18));
+            sum += MusHandleAsk(*(s32 *)(arg0 + i * 0x28 + 0x18));
         }
     }
     return sum;
@@ -484,7 +484,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     n = 0;
     for (i = 0; i < 12; i++) {
         if (((SvsO *)so)->v[i].mode != 0 && ((SvsO *)so)->v[i].id == id) {
-            n += snd_count_voices_with_id(((SvsO *)so)->v[i].handle);
+            n += MusHandleAsk(((SvsO *)so)->v[i].handle);
         }
     }
     if (n >= 2) {
@@ -505,7 +505,7 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
     if (vol == 0) {
         e->handle = 0;
     } else {
-        e->handle = snd_play_sfx(svs_tbl[id].snd, vol, pan, b10, -1);
+        e->handle = MusStartEffect2(svs_tbl[id].snd, vol, pan, b10, -1);
     }
     if (e->handle != 0 || vol == 0) {
         e->mode = mode;
@@ -519,9 +519,9 @@ s32 sfx_voice_start(u8 *so, u32 mode, u8 *obj, s32 vol, s32 pan, s32 pitch, u8 b
         e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
         if (e->handle != 0) {
             if (pitch != 100) {
-                snd_set_pitch(e->handle, (pitch - 100) * k);
+                MusHandleSetFreqOffset(e->handle, (pitch - 100) * k);
             }
-            snd_set_channel_param(e->handle, gSfxFxValue);
+            MusHandleSetReverb(e->handle, gSfxFxValue);
         }
     }
     return e->handle;
@@ -668,7 +668,7 @@ s32 sfx_play_loop(SfxSlotL *slots, s32 id, s32 a2, s32 a3, f32 *a4, u32 a5) {
     s32 i;
     for (i = 0; i < 12; i++) {
         if (slots[i].active && slots[i].id == id) {
-            n += snd_count_voices_with_id(slots[i].handle);
+            n += MusHandleAsk(slots[i].handle);
         }
     }
     if (n == 0) {
@@ -967,7 +967,7 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
     f32 lg;
     f32 la;
 
-    if (snd_count_voices_with_id(*(s32 *)(so + 0x1D0)) != 0) {
+    if (MusHandleAsk(*(s32 *)(so + 0x1D0)) != 0) {
         return 0;
     }
     if (so[0x4FC] == 0) {
@@ -1018,7 +1018,7 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
         { f32 w = (f32)vol / 14.11f; register f32 u asm("$f0") = w + 1.0f; lg = (f32)log10(u) * 127.0f; asm(""::"f"(lg):"$f2","$f4","$f6","$f8","$f10"); vol = lg; }
     }
     e = (SpaE *)(so + 0x1C0);
-    e->handle = snd_play_sfx(svs_tbl[id].snd, vol, pan, 0, -1);
+    e->handle = MusStartEffect2(svs_tbl[id].snd, vol, pan, 0, -1);
     if (e->handle != 0) {
         e->track = track;
         e->x4 = 0;
@@ -1030,7 +1030,7 @@ s32 sfx_play_at(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 *track) 
         e->snd = svs_tbl[id].snd;
         e->x24 = *(s32 *)((u8 *)gCurLevel + 0x25C);
         if (((u8 *)gPlayer)[0x5B0] != 0) {
-            snd_set_pitch(e->handle, 7.0f);
+            MusHandleSetFreqOffset(e->handle, 7.0f);
         }
     }
     return e->handle;
@@ -1140,9 +1140,9 @@ void sfx_update_3d(u8 *so, u8 *lis) {
             a = a + 1.0f; a = a / 2.0f; w = 1.0f - w; w = w * 127.0f; a = a * 255.0f;
             v = w; v &= ~v >> 31;
             pan = a;
-            { u32 vl = su3_tbl[s->snd].vol; snd_set_volume(s->handle, (u32)((f32)(u32)v / 127.0f * (f32)vl)); }
+            { u32 vl = su3_tbl[s->snd].vol; MusHandleSetVolume(s->handle, (u32)((f32)(u32)v / 127.0f * (f32)vl)); }
         }
-        snd_set_pan(s->handle, pan);
+        MusHandleSetPan(s->handle, pan);
         *(f32 *)((u8 *)s + 0x28) = dist;
     } while (++s < (Su3S *)so + 10);
 }
@@ -1168,7 +1168,7 @@ s32 sfx_draw_debug(u8 *m) {
 
     for (k = 0; k < 12; k++) {
         if (((SddSl *)m)[k].active != 0) {
-            if (snd_count_voices_with_id(((SddSl *)m)[k].voice) == 0) {
+            if (MusHandleAsk(((SddSl *)m)[k].voice) == 0) {
                 if (((SddSl *)m)[k].id != 0 && ((SddSl *)m)[k].playing != 0) {
                     id = ((SddSl *)m)[k].id;
                     for (t = ((SfxMgrO *)m)->nq - 1; t >= 0; t--) {
@@ -1322,7 +1322,7 @@ void sfx_update_ambient(SuaO *own, s32 arg1) {
 }
 
 void sfx_stop_hazard(s32 arg0) {
-    snd_stop_channel(3, arg0 & 0xFFFF);
+    MusStop(3, arg0 & 0xFFFF);
 }
 
 s32 sfx_stop_all(u8 *m, u8 ch) {
@@ -1344,7 +1344,7 @@ s32 sfx_stop_all(u8 *m, u8 ch) {
             *(s32 *)(m + 0x1F0) -= 1;
         }
     }
-    snd_stop_channel(3, ch);
+    MusStop(3, ch);
     for (k = 0; k < 12; k++) {
         if (((SddSl *)m)[k].x1C == 0x19B) {
             music_stop();
@@ -1582,7 +1582,7 @@ s32 sfx_stop_id(void *arg0) {
 
     temp_a0 = M2C_FIELD(arg0, s32 *, 0x1D0);
     if (temp_a0 != 0) {
-        snd_stop_sfx(temp_a0, 0);
+        MusHandleStop(temp_a0, 0);
     }
     M2C_FIELD(arg0, s8 *, 0x4C5) = 1;
     M2C_FIELD(arg0, s8 *, 0x4C6) = 0;
@@ -1603,7 +1603,7 @@ void sfx_set_master(void *arg0, f32 arg1) {
         var_v1 = 0;
     }
     if (var_v0 & var_v1) {
-        snd_set_master_volume(1, (s32)(arg1 * 32767.0f));
+        MusSetMasterVolume(1, (s32)(arg1 * 32767.0f));
         M2C_FIELD(arg0, f32 *, 0x4F8) = arg1;
     }
 }
@@ -1624,7 +1624,7 @@ void sfx_stop_obj(SfxOwner *o) {
         for (i = 0; i < 12; i++) {
             sfx_voice_stop((u8 *)o, i);
         }
-        snd_stop_channel(1, 0);
+        MusStop(1, 0);
     }
 }
 
@@ -1650,7 +1650,7 @@ void sfx_reset_fx(s32 arg0) {
                 gSfxFxValue = 0x7F;
                 break;
         }
-        while (snd_cmd_fx(arg0) == 0) {
+        while (MusSetFxType(arg0) == 0) {
         }
     }
 }
@@ -1682,7 +1682,7 @@ void sfx_set_fx_type(s32 arg0) {
                 gSfxFxValue = 0;
                 do {
 
-                } while (snd_cmd_fx(0) == 0);
+                } while (MusSetFxType(0) == 0);
                 return;
             }
             return;
@@ -1692,7 +1692,7 @@ void sfx_set_fx_type(s32 arg0) {
                 gSfxFxValue = 0x7F;
                 do {
 
-                } while (snd_cmd_fx(1) == 0);
+                } while (MusSetFxType(1) == 0);
                 return;
             }
             break;
@@ -1702,7 +1702,7 @@ void sfx_set_fx_type(s32 arg0) {
                 gSfxFxValue = 0x7F;
                 do {
 
-                } while (snd_cmd_fx(3) == 0);
+                } while (MusSetFxType(3) == 0);
                 return;
             }
             break;
@@ -1712,7 +1712,7 @@ void sfx_set_fx_type(s32 arg0) {
                 gSfxFxValue = 0x7F;
                 do {
 
-                } while (snd_cmd_fx(4) == 0);
+                } while (MusSetFxType(4) == 0);
                 return;
             }
             break;
@@ -1722,7 +1722,7 @@ void sfx_set_fx_type(s32 arg0) {
                 gSfxFxValue = 0x32;
                 do {
 
-                } while (snd_cmd_fx(5) == 0);
+                } while (MusSetFxType(5) == 0);
                 return;
             }
             break;
@@ -1732,7 +1732,7 @@ void sfx_set_fx_type(s32 arg0) {
                 gSfxFxValue = 0x7F;
                 do {
 
-                } while (snd_cmd_fx(2) == 0);
+                } while (MusSetFxType(2) == 0);
             }
             break;
     }
@@ -1793,7 +1793,7 @@ void sfx_play_random(s32 id, f32 *o, u32 mode, u8 max) {
         n = 0;
         for (i = 0; i < 12; i++) {
             if (((SprSl *)&gSfxPlayer)[i].active != 0 && ((SprSl *)&gSfxPlayer)[i].id == snd) {
-                n += snd_count_voices_with_id(((SprSl *)&gSfxPlayer)[i].voice);
+                n += MusHandleAsk(((SprSl *)&gSfxPlayer)[i].voice);
             }
         }
         if (n >= max) {

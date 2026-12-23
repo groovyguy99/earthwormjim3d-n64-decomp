@@ -31,10 +31,10 @@ extern f32 gMusicFade;
 extern f32 gMusicMixTarget;
 extern f32 gMusicMix;
 extern f32 gMusicFadeIn;
-extern f32 D_800D3BF4;
+extern f32 gMusicTrackVolume;
 extern f32 gMusicVolume;
 extern f32 gMusicOutVolume;
-extern s8 D_800D3C10;
+extern s8 gMusicFadeFrames;
 extern s32 gStreamHandle;
 
 extern s16 gMenuSelection;
@@ -741,7 +741,7 @@ typedef struct {
 u32 save_get(s32, u16);
 char *save_get_rank_text(void);
 extern s16 gLanguage;
-extern f32 mhi_scale[] __asm__("D_800E9CAC");
+extern f32 mhi_scale[] __asm__("gCameraBlend");
 extern s16 D_800A6B36;
 extern u8 D_800E03FF;
 extern char *mhi_t0[] __asm__("D_800A6FF0");
@@ -946,13 +946,13 @@ inline s32 menu_apply_music_volume(s32 arg0, s32 arg1, f32 *arg2) {
     gMusicMixTarget = 1.0f;
     gMusicMix = 1.0f;
     gMusicFadeIn = 1.0f;
-    D_800D3BF4 = 1.0f;
+    gMusicTrackVolume = 1.0f;
     temp_fv0 = *arg2;
-    D_800D3C10 = 0;
+    gMusicFadeFrames = 0;
     gMusicVolume = temp_fv0;
     gMusicOutVolume = temp_fv0;
     music_update();
-    snd_set_volume(gStreamHandle, (s32)(gMusicOutVolume * 127.0f));
+    MusHandleSetVolume(gStreamHandle, (s32)(gMusicOutVolume * 127.0f));
     return arg0;
 }
 
@@ -973,7 +973,7 @@ inline s32 menu_restart_level(s32 arg0) {
 }
 
 s32 menu_quit_game(s32 a) {
-    snd_stop_channel(3, 0xA);
+    MusStop(3, 0xA);
     gDeathTimer = 0x14;
     gDeathFlag = 1;
     do {
@@ -1186,7 +1186,7 @@ void giSprite(GiW **, s32, s32, s32, f32, s32) __asm__("hud_draw_sprite");
 void giLoad(GiW **, s32, s32, u16, u8) __asm__("hud_load_icons");
 u8 giLevel(s32) __asm__("level_load");
 void giFade(f32, u8) __asm__("music_fade_out");
-s8 giMusic(void) __asm__("music_pause");
+s8 giMusic(void) __asm__("music_get_current_track");
 void giPlay(s32) __asm__("music_play_level");
 void giStart(u32) __asm__("music_start_level");
 void giModel(GiW **, GiObj *, u16, u16, f32, u8) __asm__("obj_model_setup");
@@ -1200,7 +1200,7 @@ s32 giRStart(u32, u16) __asm__("save_get");
 void giRStop(s32, u16, s32) __asm__("save_set");
 char *giRPlay(void) __asm__("save_get_rank_text");
 void giSky(s32, u16) __asm__("sky_setup");
-void giStop(u32, s32) __asm__("snd_stop_channel");
+void giStop(u32, s32) __asm__("MusStop");
 void giText(GiW **, f32, f32, s32, s32, s32) __asm__("text_draw");
 void giSfx(u8 *, s32, s32, s32, s32, s32) __asm__("sfx_play");
 void giV1(void) __asm__("music_reset"); void giV2(void) __asm__("music_update"); void giV3(void) __asm__("heap_clear");

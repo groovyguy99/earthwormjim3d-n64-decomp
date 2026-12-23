@@ -5,7 +5,7 @@
 extern M2C_UNK D_800BCDF1; /* unable to generate initializer: unknown type */
 extern u8 gLevelExitKind;
 extern u16 gLevelExitTimer;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern u16 screen_wipe_get_state(void);
 extern void level_restart(void *);
 
@@ -1006,7 +1006,7 @@ extern u8 gSfxPlayer[];
 extern void *gCurLevel;
 extern GdM D_800E9B50_m __asm__("gProjMatrix");
 extern GdM D_800E9B90_m __asm__("gCameraViewMatrix");
-void sky_draw();
+void dyn_lights_update();
 void level_stream_dma();
 void char_anim_reset_buffer();
 void pause_check_controller();
@@ -1016,7 +1016,7 @@ void screen_wipe_draw();
 void cutscene_update_player();
 void *asset_table_lookup();
 void asset_load_persistent();
-void music_draw_debug();
+void music_set_ambient();
 void sfx_play();
 void obj_model_setup(Gfx **g, u8 *a, s32 id, s32 b, f32 s, s32 al);
 void hud_banner_set();
@@ -1024,7 +1024,7 @@ void font_update();
 void font_draw_string();
 void frame_timer_mark();
 void cutscene_update_level21();
-void path_draw();
+void gfx_set_lights();
 void player_draw();
 void obj_water_draw(u8 *obj, f32 x, f32 y, f32 z);
 void asset_stream_update();
@@ -1032,7 +1032,7 @@ u8 char_is_on_screen(f32 *m, s32 e, u8 *cam, f32 dx, f32 dz);
 s32 obj_anim_check_state();
 u8 obj_is_on_screen(f32 *m, u8 *o, u8 *cam, f32 dx, f32 dz);
 void debug_printf();
-void trigger_flag_draw();
+void levobj_run_on_draw();
 void player_spawn_dust();
 void obj_draw_animated();
 void char_draw();
@@ -1130,7 +1130,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
     u8 *o;
 
     first = 0;
-    sky_draw();
+    dyn_lights_update();
     nvis = 0;
     if (D_800E951C == 0) {
         level_stream_dma(AH(pl, 0xC8), AH(pl, 0xCA), 1);
@@ -1256,7 +1256,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                 b += 0x9780;
                 *(s32 *)((u8 *)asset_table_lookup(0x2897) + 4) = 0;
                 asset_load_persistent(0x2897, b);
-                music_draw_debug(0, -1);
+                music_set_ambient(0, -1);
                 if (AB(GP, 0x5B0) != 0) {
                     sfx_play(gSfxPlayer, 0xB4, 0x64, 0x87, 0, 3);
                 } else {
@@ -1307,7 +1307,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
         GD_W(0xFC127E24, 0xFFFFF3F9);
         GD_W(0xB900031D, 0x553038);
         cutscene_update_level21(&g);
-        path_draw(&g, lv);
+        gfx_set_lights(&g, lv);
         AF(lv, 0x5CC) = 9999.0f;
         if (screen_wipe_get_state() != 3 && (AH(GL, 0x168) != 0x15 || AU(GL, 0x250) >= 0xA)) {
             player_draw(&g, pl, 0);
@@ -1398,7 +1398,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                                 }
                                 if (*(u8 **)(o + 0x1C) != NULL) {
                                     if (AH(o, 0xC8) & 0x400) {
-                                        trigger_flag_draw(o, 0, 0);
+                                        levobj_run_on_draw(o, 0, 0);
                                     } else {
                                         ((u16 *)(lv + 0x324))[LV_H(0x4B4)++] = ob->id;
                                     }
@@ -1582,7 +1582,7 @@ void cont_read();
 void dialog_close_if_done();
 void dialog_is_open();
 void enemy_ai_dispatch();
-void enemy_death();
+void enemy_update_death();
 void font_update();
 void frame_timer_mark();
 void input_update();
@@ -1596,7 +1596,7 @@ void obj_update_all();
 void player_build_matrix();
 void player_regen_ammo();
 void player_update_idle_timer();
-void player_input_allowed();
+void enemy_can_act();
 void player_set_move_speed();
 void player_status_update();
 void player_tick();
@@ -1606,7 +1606,7 @@ void sfx_update_ambient();
 void sfx_update_doppler();
 void sfx_update_random();
 void timer_update();
-void trigger_flag_check();
+void levobj_run();
 void triggers_update();
 typedef struct {
     f32 m[4][4];
@@ -1739,7 +1739,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         s32 j;
         for (j = *(s32 *)(lv + 0x15C) - 1; j >= 0; j--) {
             o = *(u8 **)(lv + 0x108) + *(s32 *)(lv + 0x10C + j * 4) * 0xC0;
-            if (!(u8)((s32 (*)(void *))player_input_allowed)(o)) {
+            if (!(u8)((s32 (*)(void *))enemy_can_act)(o)) {
                 continue;
             }
             if (*(u8 **)(o + 0x90) != NULL && (*(u16 *)(*(u8 **)(o + 0x90) + 0xC8) & 0x1000)) {
@@ -1747,7 +1747,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
             }
             fx = *(f32 *)(*(u8 **)o + 0x70);
             fz = *(f32 *)(*(u8 **)o + 0x78);
-            ((void (*)(void *))enemy_death)(o);
+            ((void (*)(void *))enemy_update_death)(o);
             if (*(u8 *)(*(u8 **)o + 0x12A) == 0) {
                 ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(*(u8 **)o, *(s16 *)(lv + 0x10E + j * 4), pl,
                                                                          lv);
@@ -1765,7 +1765,7 @@ void game_update(u8 *pl, u8 *lv, void *cont) {
         t = (u8 *)(((GuLv *)lv)->tidx[i] * 0xD0);
         t += (u32)((GuLv *)lv)->trigs;
         if (*(u32 *)(t + 0x1C) != 0) {
-            ((void (*)(void *, s32, s32))trigger_flag_check)(t, 0, 0);
+            ((void (*)(void *, s32, s32))levobj_run)(t, 0, 0);
         }
     }
     if (*(s32 *)((u8 *)gPlayer + 0xF4) == 2) {
@@ -1792,7 +1792,7 @@ void game_check_restart(void) {
     u8 *p = &gLevelExitKind;
     if (*p != 0 && gLevelExitTimer == 0 && screen_wipe_get_state() == 0) {
         level_restart(p - 0x16);
-        D_800E9CAC = 1.0f;
+        gCameraBlend = 1.0f;
     }
 }
 

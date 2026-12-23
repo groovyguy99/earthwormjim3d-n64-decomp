@@ -26,10 +26,10 @@ M2C_UNK osSyncPrintf(M2C_UNK *, s32);              /* extern */
 M2C_UNK memset(void *, M2C_UNK, s32);        /* extern */
 M2C_UNK osWritebackDCacheAll();                     /* extern */
 void heap_restore_mark();                               /* static */
-void snd_set_master_volume(s32 arg0, u16 arg1);             /* static */
-void snd_load_bank(void *arg0, s32);                /* static */
-void snd_cmd_stop(s32 arg0);                       /* static */
-void snd_set_seq_table(void *arg0);                     /* static */
+void MusSetMasterVolume(s32 arg0, u16 arg1);             /* static */
+void MusPtrBankInitialize(void *arg0, s32);                /* static */
+void MusHandleUnPause(s32 arg0);                       /* static */
+void MusFxBankInitialize(void *arg0);                     /* static */
 void snd_cmdq_init(s32 arg0);                       /* static */
 s32 snd_cmdq_push(s8 *arg0);                        /* static */
 s32 snd_update();                                /* static */
@@ -60,8 +60,8 @@ extern s32 D_800AF204;
 extern s32 gHeapReserved;
 extern u8 gHeapReserveEnabled;
 extern u8 D_800AF20D;
-extern M2C_UNK D_800AF210;
-extern s32 D_800AF2EC;
+extern M2C_UNK gMusCommandTable;
+extern s32 gMusSched;
 extern M2C_UNK D_800B6E50;
 extern M2C_UNK D_800BB340;
 extern M2C_UNK D_800BBCD0;
@@ -77,16 +77,16 @@ extern s32 *D_800CB1AC;
 extern s8 *D_800CB1B0;
 extern s32 D_800CB1B4;
 extern s32 D_800CB1B8;
-extern u16 D_800CB1BC;
-extern u16 D_800CB1BE;
+extern u16 gMusFxVolume;
+extern u16 gMusSongVolume;
 extern s32 D_800CB1C0;
 extern s32 D_800CB1C4;
 extern void *D_800CB1C8;
 extern void *D_800CB1CC;
-extern s32 D_800CB1D0;
-extern s32 D_800CB1D4;
+extern s32 gMusFxChange;
+extern s32 gMusFxType;
 extern void *D_800CB1D8;
-extern void *D_800CB1DC;
+extern void *gMusFxBankSingle;
 extern M2C_UNK (*D_800CB1E0)(s32, u8);
 extern s32 D_800CB1E4;
 extern s32 D_800CB1E8;
@@ -1090,7 +1090,7 @@ void *snd_read_varlen_float(void *arg0, void *arg1) {
     return var_a1;
 }
 
-void snd_init(void *arg0) {
+void MusInitialize(void *arg0) {
     s16 sp10;
     s16 sp12;
     s8 sp14;
@@ -1125,19 +1125,19 @@ void snd_init(void *arg0) {
     if (temp_a0 != NULL) {
         temp_a1 = M2C_FIELD(arg0, s32 *, 0x1C);
         if (temp_a1 != 0) {
-            snd_load_bank(temp_a0, temp_a1);
+            MusPtrBankInitialize(temp_a0, temp_a1);
         }
     }
     temp_a0_2 = M2C_FIELD(arg0, void **, 0x20);
-    D_800CB1DC = NULL;
+    gMusFxBankSingle = NULL;
     D_800CB1D8 = NULL;
     if (temp_a0_2 != NULL) {
-        snd_set_seq_table(temp_a0_2);
+        MusFxBankInitialize(temp_a0_2);
     }
     D_800CB1E0 = NULL;
-    D_800CB1D4 = 2;
+    gMusFxType = 2;
     amCreateAudioMgr(arg0, D_800CB1B4, 2);
-    snd_set_master_volume(3, 0x7FFFU);
+    MusSetMasterVolume(3, 0x7FFFU);
     D_800CB1C0 = 1;
     D_800CB1C4 = 0x12345678;
     D_800CB190 = 0;
@@ -1165,24 +1165,24 @@ void snd_init(void *arg0) {
     amHeapUsed();
 }
 
-void snd_set_master_volume(s32 arg0, u16 arg1) {
+void MusSetMasterVolume(s32 arg0, u16 arg1) {
     if (arg0 & 1) {
-        D_800CB1BC = arg1;
+        gMusFxVolume = arg1;
     }
     if (arg0 & 2) {
-        D_800CB1BE = arg1;
+        gMusSongVolume = arg1;
     }
 }
 
-s32 snd_play_music(void) {
+s32 MusStartSong(void) {
     s32 temp_v0;
 
     temp_v0 = snd_start_sequence();
-    snd_cmd_stop(temp_v0);
+    MusHandleUnPause(temp_v0);
     return temp_v0;
 }
 
-s32 snd_play_music_fade(s32 arg0, s32 arg1) {
+s32 MusStartSongFromMarker(s32 arg0, s32 arg1) {
     s32 *var_s0;
     s32 *var_s1;
     s32 temp_s3;
@@ -1213,7 +1213,7 @@ loop_5:
                 if (temp_v1 >= 0x80U) {
                     var_v0 = temp_a0 & 0x7F;
                     if ((temp_v1 != 0xAB) || (var_v0 = temp_a0 & 0x7F, (M2C_FIELD(temp_a1, u8 *, 1) != arg1))) {
-                        M2C_FIELD(var_s0, void **, -0x30) = *(&D_800AF210 + (var_v0 * 4))(var_s1, temp_a1 + 1);
+                        M2C_FIELD(var_s0, void **, -0x30) = *(&gMusCommandTable + (var_v0 * 4))(var_s1, temp_a1 + 1);
                         goto block_20;
                     }
                 } else {
@@ -1280,15 +1280,15 @@ block_20:
             var_s1 += 0x13C;
         } while (var_s2 < D_800CB1A4);
     }
-    snd_cmd_stop(temp_s3);
+    MusHandleUnPause(temp_s3);
     return temp_s3;
 }
 
-s32 snd_play_sfx_simple(s16 arg0) {
+s32 MusStartEffect(s16 arg0) {
     s32 temp_v0;
     void *var_a0;
 
-    var_a0 = D_800CB1DC;
+    var_a0 = gMusFxBankSingle;
     if (var_a0 == NULL) {
         var_a0 = D_800CB1D8;
         if (var_a0 == NULL) {
@@ -1297,7 +1297,7 @@ s32 snd_play_sfx_simple(s16 arg0) {
         }
         goto block_4;
     }
-    D_800CB1DC = NULL;
+    gMusFxBankSingle = NULL;
 block_4:
     if (D_800CB1C8 == NULL) {
         D_800CB1C8 = M2C_FIELD(var_a0, void **, 0x10);
@@ -1307,7 +1307,7 @@ block_4:
     return temp_v0;
 }
 
-s32 snd_play_sfx(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 MusStartEffect2(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 var_a2;
     s32 var_t0;
     s32 var_v0;
@@ -1316,7 +1316,7 @@ s32 snd_play_sfx(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void *var_a1;
 
     var_t0 = arg4;
-    if (D_800CB1DC == NULL) {
+    if (gMusFxBankSingle == NULL) {
         var_a1 = D_800CB1D8;
         if (var_a1 == NULL) {
             D_800CB1C8 = NULL;
@@ -1324,8 +1324,8 @@ s32 snd_play_sfx(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         goto block_4;
     }
-    var_a1 = D_800CB1DC;
-    D_800CB1DC = NULL;
+    var_a1 = gMusFxBankSingle;
+    gMusFxBankSingle = NULL;
 block_4:
     if (D_800CB1C8 == NULL) {
         D_800CB1C8 = M2C_FIELD(var_a1, void **, 0x10);
@@ -1360,7 +1360,7 @@ block_19:
     return var_v0;
 }
 
-void snd_stop_channel(s32 arg0, s32 arg1) {
+void MusStop(s32 arg0, s32 arg1) {
     s32 *var_a2;
     s32 *var_v1;
     s32 var_a3;
@@ -1403,7 +1403,7 @@ block_8:
     }
 }
 
-s32 snd_stop_all(s32 arg0) {
+s32 MusAsk(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;
@@ -1437,7 +1437,7 @@ block_8:
     return var_a1;
 }
 
-s32 snd_stop_sfx(s32 arg0, s32 arg1) {
+s32 MusHandleStop(s32 arg0, s32 arg1) {
     s32 *var_a2;
     s32 *var_v1;
     s32 var_a3;
@@ -1476,7 +1476,7 @@ s32 snd_stop_sfx(s32 arg0, s32 arg1) {
     return var_a3;
 }
 
-s32 snd_count_voices_with_id(s32 arg0) {
+s32 MusHandleAsk(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;
@@ -1497,7 +1497,7 @@ s32 snd_count_voices_with_id(s32 arg0) {
     return var_a1;
 }
 
-s32 snd_set_volume(s32 arg0, s16 arg1) {
+s32 MusHandleSetVolume(s32 arg0, s16 arg1) {
     s32 var_a2;
     s32 var_a3;
     void *var_v1;
@@ -1521,7 +1521,7 @@ s32 snd_set_volume(s32 arg0, s16 arg1) {
     return var_a2;
 }
 
-s32 snd_set_pan(s32 arg0, s16 arg1) {
+s32 MusHandleSetPan(s32 arg0, s16 arg1) {
     s32 var_a2;
     s32 var_a3;
     void *var_v1;
@@ -1546,7 +1546,7 @@ s32 snd_set_pan(s32 arg0, s16 arg1) {
     return var_a2;
 }
 
-s32 snd_set_pitch(s32 arg0, f32 arg1) {
+s32 MusHandleSetFreqOffset(s32 arg0, f32 arg1) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_a2;
@@ -1570,7 +1570,7 @@ s32 snd_set_pitch(s32 arg0, f32 arg1) {
     return var_a1;
 }
 
-s32 snd_pause_channel(s32 arg0, s16 arg1) {
+s32 MusHandleSetTempo(s32 arg0, s16 arg1) {
     s16 var_a1;
     s32 *var_v1;
     s32 var_a2;
@@ -1602,7 +1602,7 @@ s32 snd_pause_channel(s32 arg0, s16 arg1) {
     return var_a2;
 }
 
-s32 snd_set_channel_param(s32 arg0, s8 arg1) {
+s32 MusHandleSetReverb(s32 arg0, s8 arg1) {
     s32 *var_v1;
     s32 var_a2;
     s32 var_a3;
@@ -1634,31 +1634,31 @@ s32 snd_set_channel_param(s32 arg0, s8 arg1) {
     return var_a2;
 }
 
-void snd_load_bank(void *arg0) {
+void MusPtrBankInitialize(void *arg0) {
     snd_bank_relocate();
     if (D_800CB1CC == NULL) {
         D_800CB1CC = arg0;
     }
 }
 
-void *snd_get_seq_bank(void *arg0) {
+void *MusPtrBankSetSingle(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1C8 = arg0;
     }
     return D_800CB1C8;
 }
 
-void snd_get_bank(void *arg0) {
+void MusPtrBankSetCurrent(void *arg0) {
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32 *, 0x10) < 0)) {
         D_800CB1CC = arg0;
     }
 }
 
-void *snd_bank_loaded(void) {
+void *MusPtrBankGetCurrent(void) {
     return D_800CB1CC;
 }
 
-s32 snd_find_channel(s32 arg0) {
+s32 MusHandleGetPtrBank(s32 arg0) {
     s32 *var_a1;
     s32 var_v1;
 
@@ -1683,7 +1683,7 @@ block_7:
     return 0;
 }
 
-void snd_cmd_stop_all(s32 arg0) {
+void MusHandlePause(s32 arg0) {
     s8 sp10;
     s32 sp14;
 
@@ -1692,7 +1692,7 @@ void snd_cmd_stop_all(s32 arg0) {
     snd_cmdq_push(&sp10);
 }
 
-void snd_cmd_stop(s32 arg0) {
+void MusHandleUnPause(s32 arg0) {
     s8 sp10;
     s32 sp14;
 
@@ -1701,17 +1701,17 @@ void snd_cmd_stop(s32 arg0) {
     snd_cmdq_push(&sp10);
 }
 
-void snd_cmd_fx(s32 arg0) {
+void MusSetFxType(s32 arg0) {
     s8 sp10;
     s32 sp14;
 
     sp14 = arg0;
-    D_800CB1D4 = arg0;
+    gMusFxType = arg0;
     sp10 = 2;
     snd_cmdq_push(&sp10);
 }
 
-void snd_cmd_fx_change(s32 arg0) {
+void MusSetFxChange(s32 arg0) {
     s8 sp10;
     s32 sp14;
     s32 var_v0;
@@ -1719,16 +1719,16 @@ void snd_cmd_fx_change(s32 arg0) {
     var_v0 = 1;
     if (arg0 == 0) {
         sp10 = 2;
-        sp14 = D_800CB1D4;
-        D_800CB1D4 = D_800CB1D4;
+        sp14 = gMusFxType;
+        gMusFxType = gMusFxType;
         var_v0 = snd_cmdq_push(&sp10);
     }
     if (var_v0 != 0) {
-        D_800CB1D0 = arg0;
+        gMusFxChange = arg0;
     }
 }
 
-void snd_set_seq_table(void *arg0) {
+void MusFxBankInitialize(void *arg0) {
     s32 var_a1;
     void *var_v1;
 
@@ -1751,35 +1751,35 @@ void snd_set_seq_table(void *arg0) {
     }
 }
 
-s32 snd_get_field4(void *arg0) {
+s32 MusFxBankNumberOfEffects(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 4);
 }
 
-void snd_set_seq_table_ptr(void *arg0) {
+void MusFxBankSetCurrent(void *arg0) {
     D_800CB1D8 = arg0;
 }
 
-void snd_set_sfx_table(void *arg0) {
-    D_800CB1DC = arg0;
+void MusFxBankSetSingle(void *arg0) {
+    gMusFxBankSingle = arg0;
 }
 
-void *snd_get_seq_table(void) {
+void *MusFxBankGetCurrent(void) {
     return D_800CB1D8;
 }
 
-void snd_set_field10(void *arg0, s32 arg1) {
+void MusFxBankSetPtrBank(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg1;
 }
 
-s32 snd_get_field10(void *arg0) {
+s32 MusFxBankGetPtrBank(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10);
 }
 
-void snd_set_flag(s32 arg0) {
-    D_800AF2EC = arg0;
+void MusSetScheduler(s32 arg0) {
+    gMusSched = arg0;
 }
 
-s32 snd_channel_set_vol(s32 arg0) {
+s32 MusHandleWaveCount(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     s32 var_v0;
@@ -1808,7 +1808,7 @@ block_10:
     return 0;
 }
 
-s32 snd_channel_set_pitch(s32 arg0) {
+s32 MusHandleWaveAddress(s32 arg0) {
     s32 *var_v1;
     s32 var_a1;
     void *temp_v0;
@@ -1838,7 +1838,7 @@ block_11:
     return 0;
 }
 
-void snd_set_callback(M2C_UNK (*arg0)(s32, u8)) {
+void MusSetMarkerCallback(M2C_UNK (*arg0)(s32, u8)) {
     D_800CB1E0 = arg0;
 }
 
@@ -2035,7 +2035,7 @@ void snd_channel_note_on(s32 *arg0, s32 arg1) {
 loop_3:
     temp_a0 = *var_a1;
     if ((u32) (temp_a0 & 0xFF) >= 0x80U) {
-        var_a1 = *(&D_800AF210 + ((temp_a0 & 0x7F) * 4))(arg0, var_a1 + 1);
+        var_a1 = *(&gMusCommandTable + ((temp_a0 & 0x7F) * 4))(arg0, var_a1 + 1);
         if (var_a1 != NULL) {
             goto loop_3;
         }
@@ -2214,9 +2214,9 @@ void snd_channel_update_vol(s32 *arg0, s32 arg1) {
         var_a1 = 0x7FFF;
     }
     if (M2C_FIELD(arg0, s32 *, 0x78) == 0) {
-        var_v0 = D_800CB1BE;
+        var_v0 = gMusSongVolume;
     } else {
-        var_v0 = D_800CB1BC;
+        var_v0 = gMusFxVolume;
     }
     temp_v1 = M2C_FIELD(arg0, s32 *, 0x10);
     var_a1_2 = (u32) (var_a1 * var_v0) >> 0xF;
@@ -3018,7 +3018,7 @@ void snd_stop_by_id(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 seqop_reset(void *arg0) {
+s32 Fstop(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x38) = 0;
     M2C_FIELD(arg0, s32 *, 0x34) = 0;
     M2C_FIELD(arg0, s32 *, 0x74) = 0;
@@ -3028,7 +3028,7 @@ s32 seqop_reset(void *arg0) {
     return 0;
 }
 
-void *seqop_skip_varlen(void *arg0, void *arg1) {
+void *Fwave(void *arg0, void *arg1) {
     u8 var_a2;
     void *var_a1;
 
@@ -3042,7 +3042,7 @@ void *seqop_skip_varlen(void *arg0, void *arg1) {
     return var_a1;
 }
 
-void *seqop_glide_on(void *arg0, u8 *arg1) {
+void *Fport(void *arg0, u8 *arg1) {
     u8 temp_v0;
 
     temp_v0 = *arg1;
@@ -3053,12 +3053,12 @@ void *seqop_glide_on(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-s32 seqop_glide_off(void *arg0, s32 arg1) {
+s32 Fportoff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xB8) = 0;
     return arg1;
 }
 
-void *seqop_tempo(void *arg0, void *arg1) {
+void *Fdefa(void *arg0, void *arg1) {
     u8 temp_a2;
     u8 temp_a2_2;
     u8 temp_a2_3;
@@ -3099,7 +3099,7 @@ void *seqop_tempo(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-void *seqop_volume(void *arg0, u8 *arg1) {
+void *Ftempo(void *arg0, u8 *arg1) {
     s32 *var_a0;
     s32 temp_lo;
     s32 var_a2;
@@ -3124,19 +3124,19 @@ void *seqop_volume(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-void *seqop_wait_short(void *arg0, u8 *arg1) {
+void *Fcutoff(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s16 *, 0xB2) = 0;
     M2C_FIELD(arg0, s16 *, 0xB4) = (s16) *arg1;
     return arg1 + 1;
 }
 
-void *seqop_wait_long(void *arg0, void *arg1) {
+void *Fendit(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s16 *, 0xB4) = 0;
     M2C_FIELD(arg0, s16 *, 0xB2) = (s16) (M2C_FIELD(arg1, u8 *, 1) | (M2C_FIELD(arg1, u8 *, 0) << 8));
     return arg1 + 1 + 1;
 }
 
-void *seqop_vibrato(void *arg0, void *arg1) {
+void *Fvibup(void *arg0, void *arg1) {
     void *temp_a1;
 
     temp_a1 = arg1 + 1;
@@ -3147,7 +3147,7 @@ void *seqop_vibrato(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-void *seqop_tremolo(void *arg0, void *arg1) {
+void *Fvibdown(void *arg0, void *arg1) {
     void *temp_a1;
 
     temp_a1 = arg1 + 1;
@@ -3158,13 +3158,13 @@ void *seqop_tremolo(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-s32 seqop_clear_sustain(void *arg0, s32 arg1) {
+s32 Fviboff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD5) = 0;
     M2C_FIELD(arg0, s32 *, 0x68) = 0;
     return arg1;
 }
 
-void *seqop_read_varlen(void *arg0, void *arg1) {
+void *Flength(void *arg0, void *arg1) {
     u8 var_v1;
     void *var_a1;
 
@@ -3178,22 +3178,22 @@ void *seqop_read_varlen(void *arg0, void *arg1) {
     return var_a1;
 }
 
-s32 seqop_tie_on(void *arg0, s32 arg1) {
+s32 Fignore(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xB7) = 1;
     return arg1;
 }
 
-void *seqop_set_note(void *arg0, u8 *arg1) {
+void *Ftrans(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xB9) = (u8) *arg1;
     return arg1 + 1;
 }
 
-s32 seqop_legato(void *arg0, s32 arg1) {
+s32 Fignore_trans(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xBA) = 1;
     return arg1;
 }
 
-void *seqop_pitch_bend(void *arg0, u8 *arg1) {
+void *Fdistort(void *arg0, u8 *arg1) {
     f32 temp_fv0;
     f32 temp_fv1;
     u8 var_v1;
@@ -3209,27 +3209,27 @@ void *seqop_pitch_bend(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-s32 seqop_mute_on(void *arg0, s32 arg1) {
+s32 Fenvoff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 1;
     return arg1;
 }
 
-s32 seqop_mute_off(void *arg0, s32 arg1) {
+s32 Fenvon(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD6) = 0;
     return arg1;
 }
 
-s32 seqop_hold_on(void *arg0, s32 arg1) {
+s32 Ftroff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD7) = 1;
     return arg1;
 }
 
-s32 seqop_hold_off(void *arg0, s32 arg1) {
+s32 Ftron(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD7) = 0;
     return arg1;
 }
 
-void seqop_loop_start(void *arg0, u8 *arg1) {
+void Ffor(void *arg0, u8 *arg1) {
     u8 temp_a2;
     void *temp_a1;
     void *temp_a2_2;
@@ -3250,7 +3250,7 @@ void seqop_loop_start(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xDB) = (u8) (M2C_FIELD(arg0, u8 *, 0xDB) + 1);
 }
 
-s32 seqop_loop_end(void *arg0, s32 arg1) {
+s32 Fnext(void *arg0, s32 arg1) {
     s32 var_a1;
     u8 temp_a3;
     u8 temp_v0;
@@ -3286,7 +3286,7 @@ s32 seqop_loop_end(void *arg0, s32 arg1) {
     return var_a1;
 }
 
-void *seqop_set_vibrato_depth(void *arg0, void *arg1) {
+void *Fwobble(void *arg0, void *arg1) {
     void *temp_a1;
 
     temp_a1 = arg1 + 1;
@@ -3296,37 +3296,37 @@ void *seqop_set_vibrato_depth(void *arg0, void *arg1) {
     return temp_a1 + 1 + 1;
 }
 
-s32 seqop_clear_ce(void *arg0, s32 arg1) {
+s32 Fwobbleoff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xCE) = 0;
     return arg1;
 }
 
-s32 seqop_echo_on(void *arg0, s32 arg1) {
+s32 Fvelon(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 1;
     return arg1;
 }
 
-s32 seqop_echo_off(void *arg0, s32 arg1) {
+s32 Fveloff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 0;
     return arg1;
 }
 
-void *seqop_echo_level(void *arg0, u8 *arg1) {
+void *Fvelocity(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s8 *, 0xD2) = 0;
     M2C_FIELD(arg0, u8 *, 0xD3) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *seqop_set_pan(void *arg0, u8 *arg1) {
+void *Fpan(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, s8 *, 0xBD) = (s8) ((u8) *arg1 >> 1);
     return arg1 + 1;
 }
 
-s32 seqop_nop(s32 arg1) {
+s32 Fstereo(s32 arg1) {
     return arg1 + 2;
 }
 
-void *seqop_skip_varlen2(void *arg0, void *arg1) {
+void *Fdrums(void *arg0, void *arg1) {
     u8 var_a2;
     void *var_a1;
 
@@ -3340,16 +3340,16 @@ void *seqop_skip_varlen2(void *arg0, void *arg1) {
     return var_a1;
 }
 
-s32 seqop_clear_84(void *arg0, s32 arg1) {
+s32 Fdrumsoff(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x84) = 0;
     return arg1;
 }
 
-s32 seqop_nop2(s32 arg1) {
+s32 Fprint(s32 arg1) {
     return arg1 + 1;
 }
 
-s32 seqop_jump(void *arg0, void *arg1) {
+s32 Fgoto(void *arg0, void *arg1) {
     void *temp_a1;
     void *temp_a1_2;
     void *temp_a1_3;
@@ -3364,12 +3364,12 @@ s32 seqop_jump(void *arg0, void *arg1) {
     return M2C_FIELD(arg0, s32 *, 0x80) + ((M2C_FIELD(arg1, u8 *, 0) << 8) + M2C_FIELD(arg1, u8 *, 1));
 }
 
-void *seqop_set_instrument(void *arg0, u8 *arg1) {
+void *Freverb(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xCA) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *seqop_random_note(void *arg0, void *arg1) {
+void *FrandNote(void *arg0, void *arg1) {
     s8 temp_v0;
 
     temp_v0 = snd_random(M2C_FIELD(arg1, u8 *, 0));
@@ -3378,7 +3378,7 @@ void *seqop_random_note(void *arg0, void *arg1) {
     return arg1 + 1 + 1;
 }
 
-void *seqop_random_velocity(void *arg0, void *arg1) {
+void *FrandVolume(void *arg0, void *arg1) {
     s8 temp_v0;
 
     temp_v0 = snd_random(M2C_FIELD(arg1, u8 *, 0));
@@ -3387,7 +3387,7 @@ void *seqop_random_velocity(void *arg0, void *arg1) {
     return arg1 + 1 + 1;
 }
 
-void *seqop_random_pan(void *arg0, void *arg1) {
+void *FrandPan(void *arg0, void *arg1) {
     s8 temp_v0;
 
     temp_v0 = snd_random(M2C_FIELD(arg1, u8 *, 0));
@@ -3396,12 +3396,12 @@ void *seqop_random_pan(void *arg0, void *arg1) {
     return arg1 + 1 + 1;
 }
 
-void *seqop_set_velocity(void *arg0, u8 *arg1) {
+void *Fvolume(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xBC) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *seqop_play_sfx(void *arg0, void *arg1) {
+void *Fstartfx(void *arg0, void *arg1) {
     s32 *var_v1;
     s32 temp_a1;
     s32 temp_v0;
@@ -3436,7 +3436,7 @@ void *seqop_play_sfx(void *arg0, void *arg1) {
     return var_s1;
 }
 
-void *seqop_set_detune(void *arg0, u8 *arg1) {
+void *Fbendrange(void *arg0, u8 *arg1) {
     f32 temp_fv0;
 
     temp_fv0 = (f32) ((f64) (f32) *arg1 * 0.015625);
@@ -3445,19 +3445,19 @@ void *seqop_set_detune(void *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-void *seqop_set_vibrato_rate(void *arg0, u8 *arg1) {
+void *Fsweep(void *arg0, u8 *arg1) {
     M2C_FIELD(arg0, u8 *, 0xD4) = (u8) *arg1;
     return arg1 + 1;
 }
 
-void *seqop_fx_change(u8 *arg1) {
-    if (D_800CB1D0 == 1) {
+void *Fchangefx(u8 *arg1) {
+    if (gMusFxChange == 1) {
         amFxChange((s32) *arg1);
     }
     return arg1 + 1;
 }
 
-void *seqop_callback(void *arg0, void *arg1) {
+void *Fmarker(void *arg0, void *arg1) {
     void *var_s0;
 
     var_s0 = arg1 + 1 + 1;
@@ -3472,7 +3472,7 @@ void *seqop_callback(void *arg0, void *arg1) {
     return var_s0;
 }
 
-s32 seqop_end(void *arg0, s32 arg1) {
+s32 Flength0(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s16 *, 0xAC) = 0;
     return arg1;
 }

@@ -136,7 +136,7 @@ void *heap_reserve_aligned(M2C_UNK);                                            
 M2C_UNK mtx_mul_vec3(f32 *, f32 *, f32 *, s32);                                       /* extern */
 M2C_UNK vec3_cross(f32 *, f32 *, f32 *);                                              /* extern */
 f32 vec3_normalize(f32 *, f32);                                                       /* extern */
-M2C_UNK snd_set_pitch(s32, f32);                                                      /* extern */
+M2C_UNK MusHandleSetFreqOffset(s32, f32);                                                      /* extern */
 M2C_UNK osPiStartDma(M2C_UNK *, M2C_UNK, M2C_UNK, void *, M2C_UNK *, s32, M2C_UNK *); /* extern */
 void osInvalDCache(void *, s32);
 M2C_UNK guMtxF2L(void *, void *);                                                     /* extern */
@@ -165,17 +165,17 @@ void enemy_ai_17(f32 **arg0, f32 **arg1);          /* static */
 void enemy_ai_18(u8 *o, u8 *arg1);                 /* static */
 void enemy_ai_04();
 void enemy_ai_02(u8 **, u8 *);
-void enemy_knockback_update(f32 **arg0, s16 arg1); /* static */
+void enemy_spawn_hit_debris(f32 **arg0, s16 arg1); /* static */
 void enemy_ai_29();
 void enemy_ai_30();
 void enemy_ai_11(u8 **, u8 *);
 void enemy_ai_14();
 void enemy_ai_15(f32 **arg0, f32 **arg1);                   /* static */
 void enemy_attach_to_bone();                                /* static */
-void enemy_hit_react(f32 **arg0, s16 arg1, s16 arg2);       /* static */
+void enemy_apply_damage(f32 **arg0, s16 arg1, s16 arg2);       /* static */
 s32 enemy_collide_move(u8 *, s32, s32, u8);
 s32 obj_hit_handler(f32 **, s16, s16, s32);
-void enemy_death();
+void enemy_update_death();
 u8 flyer_ai_update(u8 **, s32, u8 *, s32, u8, u8);
 extern M2C_UNK D_650A60;
 extern u32 gHeapLoadPeak;
@@ -269,7 +269,7 @@ extern M2C_UNK gCameraMatrix;
 extern f32 gCameraForwardX;
 extern f32 gCameraForwardY;
 extern f32 gCameraForwardZ;
-extern f32 D_800E9CAC;
+extern f32 gCameraBlend;
 extern M2C_UNK D_E9AC8;
 
 typedef struct { u8 p0[0xC]; u16 n; u8 pE[2]; u16 m; u8 p12[0xA]; } LsdA;
@@ -678,7 +678,7 @@ void sky_setup(SkyV *v, u16 id) {
     }
 }
 
-void hud_set_viewport(void) {
+void hud_use_low_res_dlists(void) {
     if (gHiRes == 0) {
         D_800A6DC0 = &D_800A6BD4;
         D_800A6DC8 = &D_800A6C0C;
@@ -1593,7 +1593,7 @@ void obj_take_damage(u8 *o)
   }
 }
 
-s32 player_input_allowed(u8 *o) {
+s32 enemy_can_act(u8 *o) {
     s16 blocked = 0;
     s32 zero;
     if (((s32 (*)(void))dialog_is_open)() & 0xFF) {
@@ -1733,7 +1733,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
   {
     case 0x5D:
       ai_play_sfx_once(*o, 1);
-      enemy_hit_react(o, dmg, type);
+      enemy_apply_damage(o, dmg, type);
       return 1;
 
     case 0x27:
@@ -1843,7 +1843,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     }
       if (HO(0xAA, u16) == 8)
     {
-      enemy_hit_react(o, -300, 7);
+      enemy_apply_damage(o, -300, 7);
       t = *(s16 *)(HD + 0x20);
       if (t != (-1))
       {
@@ -1964,7 +1964,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         obj_spawn(0x6D006C, 0x50, &p.x, (rand_signed_float() * 0.2f) + 0.8f, &q.x, 0);
       }
       while (i < 3);
-            enemy_hit_react(o, dmg, type);
+            enemy_apply_damage(o, dmg, type);
       goto one;
     }
       goto zero;
@@ -2091,7 +2091,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         {
           ai_play_sfx_once(*o, 5);
         }
-        enemy_knockback_update(o, type);
+        enemy_spawn_hit_debris(o, type);
         h = HEF(0x128, u16);
         if (((u16) (-dmg)) < h)
         {
@@ -2151,7 +2151,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x47:
       if (type == 0xF)
     {
-      enemy_hit_react(o, dmg, 0xF);
+      enemy_apply_damage(o, dmg, 0xF);
       HAIS(o, 6);
       return 1;
     }
@@ -2160,7 +2160,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x49:
       if (HEF(0x128, u16) != 0)
     {
-      enemy_hit_react(o, dmg, type);
+      enemy_apply_damage(o, dmg, type);
       if (HEF(0x128, u16) == 0)
       {
         obj_apply_impulse(o);
@@ -2180,7 +2180,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         {
           dmg = -0x43;
         }
-        enemy_hit_react(o, dmg, type);
+        enemy_apply_damage(o, dmg, type);
         if (HEF(0x128, u16) != 0)
         {
           ai_play_sfx_once(*o, 1);
@@ -2198,7 +2198,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     {
       dmg = -100;
     }
-      enemy_hit_react(o, dmg, type);
+      enemy_apply_damage(o, dmg, type);
       if (HEF(0x128, u16) == 0)
     {
       sfx_obj_stop_all(&gSfxPlayer, *o);
@@ -2235,7 +2235,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       u16 h;
       s = 10;
       ai_play_sfx_once(*o, 1);
-      enemy_knockback_update(o, type);
+      enemy_spawn_hit_debris(o, type);
       if (type == 10)
       {
         s = 0x6E;
@@ -2303,7 +2303,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         if (d < HEF(0x128, u16))
         {
           ai_play_sfx_once(*o, 1);
-          enemy_knockback_update(o, type);
+          enemy_spawn_hit_debris(o, type);
           HEF(0x128, u16) -= d;
         }
         else
@@ -2357,7 +2357,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
     case 0x1A:
       if ((type == 7) && (HEF(0x13A, u16) == 5))
     {
-      enemy_hit_react(o, -1000, 7);
+      enemy_apply_damage(o, -1000, 7);
       return 1;
     }
       char_anim_play(5, *o);
@@ -2378,7 +2378,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
       return 1;
     }
       ai_play_sfx_once(*o, 1);
-      enemy_hit_react(o, d, type);
+      enemy_apply_damage(o, d, type);
       return 1;
     }
 
@@ -2402,13 +2402,13 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
         }
         return 1;
       }
-      enemy_hit_react(o, dmg, type);
+      enemy_apply_damage(o, dmg, type);
       return 1;
     }
       goto zero;
 
     default:
-      enemy_hit_react(o, dmg, type);
+      enemy_apply_damage(o, dmg, type);
       return 1;
 
   }
@@ -2973,7 +2973,7 @@ void enemy_ai_27(u8 **o, u8 *d) {
     }
     id = ((s32 (*)(void *, s32))sfx_set_pitch_id)(e, 0x258);
     if (id >= 0) {
-        ((void (*)(s32, f32))snd_set_pitch)(id, *(f32 *)(d + 0x2C) - 5.0f);
+        ((void (*)(s32, f32))MusHandleSetFreqOffset)(id, *(f32 *)(d + 0x2C) - 5.0f);
     }
     if ((u8)((s32 (*)(void *))ai_can_see_self)(e)) {
         if (*(s16 *)(d + 0x18) >= 0) {
@@ -3109,7 +3109,7 @@ void enemy_ai_28(u8 **o, u8 *d) {
                 E28(0x98, u8) = 1;
                 (*o)[0x12A] = 1;
                 { u8 *an = *(u8 **)(e + 0xD8); an += *(u16 *)(e + 0x13A) * 0x124; *(u16 *)(e + 0x13C) = *(u16 *)(an + 4) - 1; }
-                enemy_death(o);
+                enemy_update_death(o);
             }
             break;
         case 19:
@@ -4525,12 +4525,12 @@ void enemy_ai_09(u8 **o, u8 *d) {
             }
             E09(0xB0, u16) = *(u16 *)(e + 0x13C);
             if (E09(0xAE, u16) == 0) {
-                enemy_hit_react((f32 **)o, -1000, 1);
+                enemy_apply_damage((f32 **)o, -1000, 1);
                 ((void (*)(void *, s32))ai_set_state)(o, 6);
             }
         }
         if (ai_manhattan_dist_to_obj((f32 *)e, gPlayer) < 10.0f) {
-            enemy_hit_react((f32 **)o, -1000, 1);
+            enemy_apply_damage((f32 **)o, -1000, 1);
             ((void (*)(void *, s32))ai_set_state)(o, 6);
         }
         if (e[0x138] == 0xFF) {
@@ -4792,7 +4792,7 @@ void enemy_ai_03(u8 **o, u8 *d) {
         cur += (pitch - cur) * 0.05f;
         id = ((s32 (*)(void *, s32))sfx_set_pitch_id)(e, 0x1F0);
         if (id >= 0) {
-            ((void (*)(s32, f32))snd_set_pitch)(id, cur);
+            ((void (*)(s32, f32))MusHandleSetFreqOffset)(id, cur);
         }
         E03(0xAE, u16) = cur * 10.0f + 100.0f;
     }
@@ -4962,7 +4962,7 @@ void enemy_ai_21(u8 **o, u8 *d) {
                 E21(0x98, u8) = 1;
                 (*o)[0x12A] = 1;
                 { s32 ba = *(s32 *)(e + 0xD8); s32 ai = *(u16 *)(e + 0x13A); ba = ba + ai * 0x124; *(u16 *)(e + 0x13C) = *(u16 *)(ba + 4) - 1; }
-                enemy_death(o);
+                enemy_update_death(o);
                 obj_take_damage(*o);
                 E21(0xB6, u16) = 0;
             }
@@ -5584,7 +5584,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
     }
 }
 
-void enemy_knockback_init(u8 *o) {
+void enemy_spawn_death_debris(u8 *o) {
     f32 p[3];
     p[0] = (*(f32 **)o)[0x70 / 4];
     p[1] = (*(f32 **)o)[0x74 / 4];
@@ -5627,7 +5627,7 @@ void enemy_knockback_init(u8 *o) {
     }
 }
 
-void enemy_knockback_update(f32 **o, s16 type) {
+void enemy_spawn_hit_debris(f32 **o, s16 type) {
     if (type == 3) {
         return;
     }
@@ -5919,7 +5919,7 @@ void enemy_ai_30(u8 **o, u8 *d) {
                     gLevelExitTimer = 0;
                 }
                 gLevelExitKind = 1;
-                D_800E9CAC = 1.0f;
+                gCameraBlend = 1.0f;
                 gNextLevelEntry = (*(u8 **)(*(u8 **)(d + 0x24) + 0xC))[1];
                 gNextLevel = **(u8 **)(*(u8 **)(d + 0x24) + 0xC);
             }
@@ -6316,7 +6316,7 @@ void enemy_ai_14(u8 **o, u8 *d) {
                 an += *(u16 *)(e + 0x13A) * 0x124;
                 *(u16 *)(e + 0x13C) = *(u16 *)(an + 4) - 1;
             }
-            enemy_death(o);
+            enemy_update_death(o);
         }
         return;
     }
@@ -6376,7 +6376,7 @@ void enemy_ai_15(f32 **o_, f32 **d_) {
                 u8 *c = E15C;
                 { E15A *a = *(E15A **)(c + 0xD8); a += *(u16 *)(c + 0x13A); *(u16 *)(c + 0x13C) = a->x4 - 1; }
             }
-            ((void (*)(void *))enemy_death)(o);
+            ((void (*)(void *))enemy_update_death)(o);
             ((void (*)(void *, s32, s32, s32, void *, s32, s32))sfx_play_at)(&gSfxPlayer, 0xD4, 0x7F, 100, &gCameraMatrix, 0, 1);
             ((void (*)(void *, s32))ai_play_sfx)(E15C, 1);
         } else if (((s16 *)d)[5] >= 0 && (u8)((s32 (*)(s32))trigger_get_flag)(((s16 *)d)[5])) {
@@ -6455,7 +6455,7 @@ void enemy_attach_to_bone(u8 *e) {
 }
 
 void obj_take_damage();
-void enemy_hit_react(f32 **e, s16 dmg, s16 type) {
+void enemy_apply_damage(f32 **e, s16 dmg, s16 type) {
     u8 *o = (u8 *)*e;
     u16 hp = *(u16 *)(o + 0x128);
     s32 k;
@@ -6465,7 +6465,7 @@ void enemy_hit_react(f32 **e, s16 dmg, s16 type) {
     }
     *(u16 *)(o + 0x128) = hp + dmg;
     if (dmg < 0) {
-        enemy_knockback_update(e, type);
+        enemy_spawn_hit_debris(e, type);
     }
     if (*(u16 *)((u8 *)*e + 0x128) != 0) {
         return;
@@ -6613,8 +6613,8 @@ s32 enemy_collide_move(u8 *o_, s32 arg1, s32 arg2, u8 arg3) {
     return ret;
 }
 
-void enemy_knockback_init();
-void enemy_death(u8 *e) {
+void enemy_spawn_death_debris();
+void enemy_update_death(u8 *e) {
     f32 p[3];
     s32 snd;
     s32 use;
@@ -6686,7 +6686,7 @@ void enemy_death(u8 *e) {
                 default:
                     break;
             }
-            enemy_knockback_init(e);
+            enemy_spawn_death_debris(e);
             e[0x99] = 0;
             e[0x98] = 0;
             (*(u8 **)e)[0x12A] = 0;
@@ -6961,7 +6961,7 @@ u8 flyer_ai_update(u8 **o, s32 id, u8 *data, s32 frame, u8 a4, u8 a5) {
             F(0x98, u8) = 1;
             (*o)[0x12A] = 1;
             {u8 *an = *(u8 **)(e + 0xD8); an += *(u16 *)(e + 0x13A) * 0x124; *(u16 *)(e + 0x13C) = *(u16 *)(an + 0x11C) - 1;}
-            ((void (*)(void *))enemy_death)(o);
+            ((void (*)(void *))enemy_update_death)(o);
         }
         return bl;
     case 8:
