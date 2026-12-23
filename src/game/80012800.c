@@ -2099,7 +2099,7 @@ s32 obj_hit_handler(f32 **o, s16 dmg, s16 type, s32 idx)
             s32 id;
             p = HEF(0x70, OhV);
             p.y += 4.0f;
-            switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->strings + ((s16)t * 4)))) + 8))))
+            switch ((s32) (*((f32 *) ((*((u8 **) (*(s32 *)&gCurLevel->actions + ((s16)t * 4)))) + 8))))
             {
               case 5:
                 id = 0x0AA10000;
@@ -5523,7 +5523,7 @@ void enemy_ai_02(u8 **o, u8 *d) {
         *(Ea02V *)(e + 0x70) = tgt;
         ang = 3.1415925f;
         yt = tgt.y;
-        *(gCurLevel->switches + gCurLevel->activeSwitchId * 8) = 1;
+        *(gCurLevel->switches + gCurLevel->slotSwitchId * 8) = 1;
         break;
     }
     tmp.x = (EO02(0x80) - old.x) * 4.0f;

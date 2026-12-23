@@ -3058,11 +3058,11 @@ void level_load_script(LevelState *lv, s32 id) {
     }
     *(s16 *)&lv->switchCount = i;
     *(LlsTrg **)&lv->switches = heap_reserve(i * 8);
-    *(s16 *)&lv->count17C = 0;
-    *(void **)&lv->list180 = heap_reserve(n0 * 8);
+    *(s16 *)&lv->timerCount = 0;
+    *(void **)&lv->timers = heap_reserve(n0 * 8);
     *(s16 *)&lv->groupCount = n2;
     *(LlsGrp **)&lv->groups = heap_reserve(n2 * 0xC);
-    *(LlsStr ***)&lv->strings = heap_reserve(i * 4);
+    *(LlsStr ***)&lv->actions = heap_reserve(i * 4);
     }
     ng = 0;
     k = 0;
@@ -3086,15 +3086,15 @@ void level_load_script(LevelState *lv, s32 id) {
             ng++;
         }
         if (e->b0) {
-            (*(LlsStr ***)&lv->strings)[i] = heap_reserve(0x10);
-            (*(LlsStr ***)&lv->strings)[i]->a = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
-            (*(LlsStr ***)&lv->strings)[i]->f = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
-            (*(LlsStr ***)&lv->strings)[i]->b = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
-            (*(LlsStr ***)&lv->strings)[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
-            strcpy((s32)(*(LlsStr ***)&lv->strings)[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
+            (*(LlsStr ***)&lv->actions)[i] = heap_reserve(0x10);
+            (*(LlsStr ***)&lv->actions)[i]->a = *(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 9;
+            (*(LlsStr ***)&lv->actions)[i]->f = (f32) * (s16 *)(D_800A8A00_lls[id].str + nstr * 0x44) / 100.0f;
+            (*(LlsStr ***)&lv->actions)[i]->b = (*(u16 *)(D_800A8A00_lls[id].str + nstr * 0x44 + 2) >> 8) & 1;
+            (*(LlsStr ***)&lv->actions)[i]->name = heap_reserve(strlen((s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3)) + 1);
+            strcpy((s32)(*(LlsStr ***)&lv->actions)[i]->name, (s32)(D_800A8A00_lls[id].str + nstr * 0x44 + 3));
             nstr++;
         } else {
-            (*(LlsStr ***)&lv->strings)[i] = NULL;
+            (*(LlsStr ***)&lv->actions)[i] = NULL;
         }
         {
         register u32 w asm("$4"); register u32 q asm("$2"); register u8 *g asm("$3");
@@ -3105,7 +3105,7 @@ void level_load_script(LevelState *lv, s32 id) {
         }
         asm volatile("");
     }
-    *(void **)&lv->stringFlags = heap_reserve(nstr * 2);
+    *(void **)&lv->actionQueue = heap_reserve(nstr * 2);
     for (i = 0; D_800A8A00_lls[id].scr[i].v != 0xFF; i++) {
         trigger_fire((u8 *)lv + 0x174, i, (*(LlsTrg **)&lv->switches)[i].b1, lv);
     }

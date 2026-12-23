@@ -3121,7 +3121,7 @@ void levobj_3F_sign(u8 *o, u8 flag) {
             L3F_XA |= 0x100;
         }
     }
-    if (gCurLevel->switches[gCurLevel->activeSwitchId * 8] == 1) {
+    if (gCurLevel->switches[gCurLevel->slotSwitchId * 8] == 1) {
         L3F_SET(0x400)
         return;
     }

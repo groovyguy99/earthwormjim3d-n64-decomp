@@ -20,14 +20,14 @@ typedef struct {
     /* 0x170 */ u8 **drawList;
     /* 0x174 */ u16 switchCount;
     /* 0x178 */ u8 *switches;  /* 8 bytes each; first byte is the on flag */
-    /* 0x17C */ u16 count17C;
-    /* 0x180 */ u8 *list180;
+    /* 0x17C */ u16 timerCount;
+    /* 0x180 */ u8 *timers;  /* 8 bytes each: u16 switch id, f32 time left */
     /* 0x184 */ u16 groupCount;
     /* 0x188 */ u8 *groups;  /* 12 bytes each */
     u8 pad18C[0xA4];
-    /* 0x230 */ u8 *strings;  /* table of string record pointers */
+    /* 0x230 */ u8 *actions;  /* one action pointer per switch, or NULL */
     u8 pad234[0x4];
-    /* 0x238 */ u8 *stringFlags;
+    /* 0x238 */ u8 *actionQueue;  /* u16 indices of queued actions */
     /* 0x23C */ f32 time;
     /* 0x240 */ f32 timeStep;
     /* 0x244 */ f32 frameTime;
@@ -49,7 +49,7 @@ typedef struct {
     /* 0x305 */ u8 fogG;
     /* 0x306 */ u8 fogB;
     u8 pad307[0x9];
-    /* 0x310 */ s32 activeSwitchId;
+    /* 0x310 */ s32 slotSwitchId;  /* switch id of slot 1; slots follow */
     u8 pad314[0x1A8];
     /* 0x4BC */ u8 lightCount;
     u8 pad4BD[0x3];
