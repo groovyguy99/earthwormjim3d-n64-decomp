@@ -149,10 +149,10 @@ typedef struct {
     }
 void bossfight_update_reward(void) {
     PsuV p;
-    u8 *e2;
+    LevelObj *e2;
     PsuV q;
     PsuV v;
-    u8 *c;
+    BossFight *c;
     u8 *e;
     u8 *s0;
     u8 *m;
@@ -162,33 +162,33 @@ void bossfight_update_reward(void) {
     s32 n;
     s32 cnt;
 
-    c = PSU_C;
-    if (c == NULL || *(s32 *)(c + 0xE70) != 3) {
+    c = gPlayer->bossFight;
+    if (c == NULL || *(s32 *)&c->state != 3) {
         return;
     }
     if (gCurLevel->id == 0x14) {
         save_store_level_flags(gCurLevel, gCurLevel);
         save_write();
         for (i = 0; i < gCurLevel->objCount; i++) {
-            e2 = gCurLevel->objs + i * 0xD0;
-            if (*(u8 **)(e2 + 0xC) != NULL && (*(u16 *)(*(u8 **)(e2 + 0xC) + 2) & 0x1FF) == 4) {
+            e2 = (LevelObj *)((u8 *)&gCurLevel->objs[i]);
+            if (e2->props != NULL && (*(u16 *)&e2->props->doorFlags & 0x1FF) == 4) {
                 psu_st.a = 0;
                 psu_f[0] = 1.0f;
                 psu_st.b = 1;
-                psu_st.d = (*(u8 **)(e2 + 0xC))[1];
-                psu_st.c = (*(u8 **)(e2 + 0xC))[0];
+                psu_st.d = e2->props->destEntry;
+                psu_st.c = e2->props->destLevel;
             }
         }
         return;
     }
-    for (i = 0; i < *(u16 *)(PSU_C + 8); i++) {
-        e = PSU_C + i * 32;
+    for (i = 0; i < gPlayer->bossFight->itemCount; i++) {
+        e = ((u8 *)gPlayer->bossFight) + i * 32;
         if (e[0x28] != 5) {
             continue;
         }
         s0 = *(u8 **)(e + 0x24);
-        (*(u16 *)(PSU_C + 0xE76))++;
-        m = *(u8 **)(*(u8 **)(*(u8 **)PSU_C + 0xB8) + 0x2C);
+        gPlayer->bossFight->timer++;
+        m = *(u8 **)(gPlayer->bossFight->player->params + 0x2C);
         p = *(PsuV *)(m + 0xA0);
         PSU_DIV8(p.x);
         PSU_DIV8(p.y);
@@ -196,11 +196,11 @@ void bossfight_update_reward(void) {
         p.y += 20.0f;
         p.x += gCameraForwardX * 5.0f;
         p.z += gCameraForwardZ * 5.0f;
-        t = (f32)(*(u16 *)(PSU_C + 0xE76) % 40) / 40.0f;
+        t = (f32)(gPlayer->bossFight->timer % 40) / 40.0f;
         t *= t;
-        p.x += (*(f32 *)(**(u8 ***)PSU_C + 0x70) - p.x) * t;
-        p.y += (*(f32 *)(**(u8 ***)PSU_C + 0x74) + 10.0f - p.y) * t;
-        p.z += (*(f32 *)(**(u8 ***)PSU_C + 0x78) - p.z) * t;
+        p.x += (gPlayer->bossFight->player->chr->mtx[3][0] - p.x) * t;
+        p.y += (gPlayer->bossFight->player->chr->mtx[3][1] + 10.0f - p.y) * t;
+        p.z += (gPlayer->bossFight->player->chr->mtx[3][2] - p.z) * t;
         q = p;
         PSU_MUL8(q.x);
         PSU_MUL8(q.y);
@@ -208,10 +208,10 @@ void bossfight_update_reward(void) {
         levobj_update_bounds(gCurLevel, s0, &q.x);
         (*(u8 **)(s0 + 0x10))[0xCC] |= 1;
         *(PsuV *)(s0 + 0xA0) = q;
-        if (*(u16 *)(PSU_C + 0xE76) == 0xC7) {
+        if (gPlayer->bossFight->timer == 0xC7) {
             *(u16 *)(s0 + 0xC8) &= 0xFFFE;
         }
-        if (*(u16 *)(PSU_C + 0xE76) == 0xDC) {
+        if (gPlayer->bossFight->timer == 0xDC) {
             if (*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE) >= 0 &&
                 !(u8)trigger_get_flag(*(s16 *)(*(u8 **)(s0 + 0x1C) + 0xE))) {
                 for (j = 0; j < 5; j++) {
@@ -225,9 +225,9 @@ void bossfight_update_reward(void) {
             menu_show_progress(0, 0, 0);
             gMenuMode = 4;
         }
-        if (*(u16 *)(PSU_C + 0xE76) % 40 == 5) {
+        if (gPlayer->bossFight->timer % 40 == 5) {
             PSU_SFX(&gSfxPlayer, 0xEA, 0x7F, 0x64, gPlayer, 1);
-            switch (*(u16 *)(PSU_C + 0xE76) / 40) {
+            switch (gPlayer->bossFight->timer / 40) {
             case 0:
                 sfx_play_voice_line(&gSfxPlayer, 0x8D, 0x7F, 0x64, &gCameraMatrix, 0, 1);
                 break;
@@ -245,8 +245,8 @@ void bossfight_update_reward(void) {
                 break;
             }
         }
-        if (*(u16 *)(PSU_C + 0xE76) % 40 == 0x27) {
-            switch (*(u16 *)(PSU_C + 0xE76) / 40) {
+        if (gPlayer->bossFight->timer % 40 == 0x27) {
+            switch (gPlayer->bossFight->timer / 40) {
             case 0:
                 PSU_SFX(&gSfxPlayer, 0xE9, 0x7F, 0x64, gPlayer, 1);
                 break;
@@ -297,21 +297,21 @@ typedef struct {
 void bossfight_draw_items(void) {
     PsdM m;
     PsdV pos;
-    PsdE *e;
+    BossItem *e;
     s32 i;
 
     m = *(PsdM *)&gProjMatrix;
     m.m[3][2] = -m.m[3][2];
     mtxf_mul(&m, &gCameraViewMatrix, &m);
-    for (i = 0; i < (*(PsdL **)((u8 *)gPlayer + 0x48C))->n; i++) {
-        e = &(*(PsdL **)((u8 *)gPlayer + 0x48C))->e[i];
-        if (e->skip == 0) {
-            if (e->type == 0) {
+    for (i = 0; i < gPlayer->bossFight->itemCount; i++) {
+        e = (BossItem *)(&((PsdL *)gPlayer->bossFight)->e[i]);
+        if (e->owner == 0) {
+            if (e->kind == 0) {
                 particles_spawn_sprite(0x44, 0, 0xFF, e, &m);
-            } else if (e->type == 1) {
-                pos = e->p;
-                pos.x += *(f32 *)(e->obj + 0x70) * 6.0f;
-                pos.z += *(f32 *)(e->obj + 0x78) * 6.0f;
+            } else if (e->kind == 1) {
+                pos = *(PsdV *)&e->pos[0];
+                pos.x += e->obj->mtx[0][0] * 6.0f;
+                pos.z += e->obj->mtx[0][2] * 6.0f;
                 obj_spawn(0xCE40819, 1, &pos, rand_signed_float() * 0.5f + 3.3f, 0, 0);
             }
         }
@@ -333,7 +333,7 @@ typedef struct {
 u8 collision_sweep(CollList *c, CVec *a, CVec *b, f32 r, s32 tris, u8 down, u8 *outk, u8 wide);
 typedef struct { u8 pad[0x18]; s32 z18; u16 n; u16 pad1E; u8 *hits[0xEE]; } PcgRes;
 typedef struct { s32 x, y, z; } PcgV;
-void bossfight_check_exit(u8 *p)
+void bossfight_check_exit(Player *p)
 {
   PcgRes r;
   u8 *new_var;
@@ -343,9 +343,9 @@ void bossfight_check_exit(u8 *p)
   u8 *d;
   u8 *h;
   int new_var2;
-  v = *((PcgV *) ((*((u8 **) (p + 0x48C))) + 0xDCC));
+  v = *(PcgV *)&p->bossFight->racers[0].pos[0];
   r.z18 = 0;
-  ((void (*)(PcgRes *, PcgV *, u8 *, f32, s32, s32, s32, s32)) collision_sweep)(&r, &v, p + 0x358, 4.0f, 0, 0, 0, 0);
+  ((void (*)(PcgRes *, PcgV *, u8 *, f32, s32, s32, s32, s32)) collision_sweep)(&r, &v, &p->prevPos.x, 4.0f, 0, 0, 0, 0);
   h = &gLevelExitKind;
   for (i = 0; i < r.n; i++)
   {
@@ -404,31 +404,31 @@ s32 bossfight_move_racer(u8 *o, u8 *in) {
     PmaV dv;
     PmaV old;
     u8 ok;
-    u8 *e;
-    u8 *t;
-    u8 *t3;
+    LevelObj *e;
+    BossFight *t;
+    Enemy *t3;
     f32 d;
     f32 q;
     s32 i;
 
     ok = 1;
-    if (PT[0xE74] > 0x20) {
+    if (gPlayer->bossFight->swapTimer > 0x20) {
         *(f32 *)(in + 0xC) = -1.0f;
     }
     if (o[0x34] == 0) {
-        t3 = *(u8 **)(PT + 0);
+        t3 = gPlayer->bossFight->player;
     } else {
-        t3 = *(u8 **)(PT + 4);
+        t3 = gPlayer->bossFight->boss;
     }
-    if (t3[0x8C] != 0) {
-        e = *(u8 **)(t3 + 0x90);
-        PV(o) = PV(e + 0xA0);
+    if (t3->onMover != 0) {
+        e = t3->levelObj;
+        PV(o) = (*(PmaV *)&e->mtx[3][0]);
         PMA_DIV8(PO(0));
         PMA_DIV8(PO(4));
         PMA_DIV8(PO(8));
-        PO(0x18) += *(f32 *)(e + 0x90) * 0.1f;
-        PO(0x1C) += *(f32 *)(e + 0x94) * 0.1f;
-        PO(0x20) += *(f32 *)(e + 0x98) * 0.1f;
+        PO(0x18) += e->mtx[2][0] * 0.1f;
+        PO(0x1C) += e->mtx[2][1] * 0.1f;
+        PO(0x20) += e->mtx[2][2] * 0.1f;
         ((f32 (*)(f32 *))vec3_normalize)((f32 *)(o + 0x18));
         PV(o + 0xC) = PV(o + 0x18);
         PO(0x28) = 0.0f;
@@ -464,7 +464,7 @@ s32 bossfight_move_racer(u8 *o, u8 *in) {
     }
     d = collision_get_floor(PO(0), PO(8), nrm, NULL);
     if (d <= -500.0f) {
-        PV(o) = PV(*(u8 **)(*(u8 **)(*(u8 **)(PT + 0) + 0xB8) + 0x2C) + 0xA0);
+        PV(o) = PV(*(u8 **)(gPlayer->bossFight->player->params + 0x2C) + 0xA0);
         PMA_DIV8(PO(0));
         PMA_DIV8(PO(4));
         PMA_DIV8(PO(8));
@@ -493,7 +493,7 @@ s32 bossfight_move_racer(u8 *o, u8 *in) {
             }
             bossfight_drop_item(o[0x34], 0);
         }
-        if (*(s32 *)(PT + 0xE70) != 2) {
+        if (*(s32 *)&gPlayer->bossFight->state != 2) {
             o[0x35]--;
             PO(0x28) = (f32)o[0x35] * 0.015f;
         } else if (o[0x35] > 10) {
@@ -540,21 +540,21 @@ s32 bossfight_move_racer(u8 *o, u8 *in) {
     }
     PO(0x1C) = 0.0f;
     ((f32 (*)(f32 *))vec3_normalize)((f32 *)(o + 0x18));
-    if (*(u32 *)(PT + 0xE70) < 3) {
+    if (gPlayer->bossFight->state < 3) {
         for (i = 0; i < 2; i++) {
             if (i != o[0x34]) {
-                dv.x = PO(0) - ((PmaP *)PT)->p[i].x;
-                dv.z = PO(8) - ((PmaP *)PT)->p[i].z;
+                dv.x = PO(0) - gPlayer->bossFight->racers[i].pos[0];
+                dv.z = PO(8) - gPlayer->bossFight->racers[i].pos[2];
                 d = (f32)PCFG[10] / 128.0f;
                 q = dv.x * dv.x + dv.z * dv.z;
                 if (q < d * d) {
                     q = __builtin_fsqrt(q);
                     PO(0) += dv.x / q * (d - q);
                     PO(8) += dv.z / q * (d - q);
-                    t = PT;
-                    if (*(u16 *)(*(u8 **)(t + 4) + 0x9A) == 0x66 && *(s32 *)(t + 0xE70) == 0 && t[0xE74] == 0) {
+                    t = gPlayer->bossFight;
+                    if (t->boss->charType == 0x66 && *(s32 *)&t->state == 0 && t->swapTimer == 0) {
                         sfx_play(&gSfxPlayer, 0xA0, 0x7F, 0x64, gPlayer, 1);
-                        PT[0xE74] = 0x40;
+                        gPlayer->bossFight->swapTimer = 0x40;
                         gPlayer->characterSwapped ^= 1;
                     }
                 }
@@ -594,49 +594,49 @@ typedef struct {
 s32 bossfight_drop_item(s32 slot, u8 tag) {
     s32 i;
     s32 found = -1;
-    PsvE *e;
+    BossItem *e;
     PsvV v;
 
-    for (i = 0; i < PSV_P->n; i++) {
-        PsvP *ps = PSV_P;
-        if (ps->e[i].slot == slot + 1 && ps->e[i].kind == tag) {
+    for (i = 0; i < gPlayer->bossFight->itemCount; i++) {
+        BossFight *ps = gPlayer->bossFight;
+        if (ps->items[i].owner == slot + 1 && ps->items[i].kind == tag) {
             found = i;
-            i = ps->n;
+            i = ps->itemCount;
         }
     }
     if (found == -1) {
         return 0;
     }
-    e = &PSV_P->e[found];
-    e->slot = 0;
+    e = (BossItem *)(&((PsvP *)gPlayer->bossFight)->e[found]);
+    e->owner = 0;
     switch (e->kind) {
         case 0:
-            PSV_P->s[slot].cnt--;
+            gPlayer->bossFight->racers[slot].itemCount--;
             v = PSV_P->s[slot].pos;
             v.y += 8.0f;
-            e->p = v;
+            *(PsvV *)&e->pos[0] = v;
             v.x = ((f32 (*)(void))rand_signed_float)();
             v.y = 3.0f;
             v.z = ((f32 (*)(void))rand_signed_float)();
             ((void (*)(PsvV *))vec3_normalize)(&v);
             v.x *= 5.0f;
             v.z *= 5.0f;
-            e->v = v;
-            e->slot = 3;
+            *(PsvV *)&e->vel[0] = v;
+            e->owner = 3;
             break;
         case 1: {
-            u8 *pl = (u8 *)gPlayer;
-            *(u16 *)(e->obj + 0xC8) |= 1;
-            (*(PsvP **)(pl + 0x48C))->s[slot].c2--;
+            Player *pl = (Player *)((u8 *)gPlayer);
+            e->obj->flags |= 1;
+            pl->bossFight->racers[slot].dropCount--;
         } break;
         case 2:
-            *(u16 *)(e->obj + 0xC8) |= 1;
+            e->obj->flags |= 1;
             break;
         case 4:
             v = PSV_P->s[slot].pos;
             v.y += 9.0f;
-            e->p = v;
-            e->v.y = 2.0f;
+            *(PsvV *)&e->pos[0] = v;
+            e->vel[1] = 2.0f;
             e->kind = 3;
             break;
     }
@@ -655,32 +655,32 @@ typedef struct {
         u16 t_ = (x).h[0];                                                                                             \
         (x).h[0] = ((t_ & 0xFF80) - 0x180) | (t_ & 0x7F);                                                              \
     }
-void bossfight_steer_to_target(u8 *p, u8 *out) {
+void bossfight_steer_to_target(BossFight *p, u8 *out) {
     f32 v[3];
     f32 d;
-    PmsF *q = (PmsF *)(p + 0x3C);
+    PmsF *q = (PmsF *)(&p->items[1].vel[1]);
 
-    *(PmsV *)(p + 0x3C) =
-        *(PmsV *)((u8 *)*(void **)(*(u8 **)(**(u8 ***)((u8 *)gPlayer + 0x48C) + 0xB8) + 0x2C) + 0xA0);
+    *(PmsV *)&p->items[1].vel[1] =
+        *(PmsV *)((u8 *)*(void **)(gPlayer->bossFight->player->params + 0x2C) + 0xA0);
     PMS_DIV8(q[0]);
     PMS_DIV8(q[1]);
     PMS_DIV8(q[2]);
-    v[0] = q[0].f - *(f32 *)(p + 0);
+    v[0] = q[0].f - *(f32 *)&p->player;
     v[1] = 0.0f;
-    v[2] = q[2].f - *(f32 *)(p + 8);
+    v[2] = q[2].f - *(f32 *)&p->itemCount;
     d = ((f32 (*)(f32 *))vec3_normalize)(v);
-    if (*(s32 *)(*(u8 **)((u8 *)gPlayer + 0x48C) + 0xE70) == 3) {
+    if (*(s32 *)&gPlayer->bossFight->state == 3) {
         if (d < 50.0f) {
-            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x18) + v[2] * *(f32 *)(p + 0x20);
+            *(f32 *)(out + 8) = v[0] * p->items[0].vel[0] + v[2] * p->items[0].vel[2];
         } else {
-            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x20) - v[2] * *(f32 *)(p + 0x18);
+            *(f32 *)(out + 8) = v[0] * p->items[0].vel[2] - v[2] * p->items[0].vel[0];
         }
         *(f32 *)(out + 0xC) = -0.5f;
     } else {
         if (d < 60.0f) {
-            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x18) + v[2] * *(f32 *)(p + 0x20);
+            *(f32 *)(out + 8) = v[0] * p->items[0].vel[0] + v[2] * p->items[0].vel[2];
         } else {
-            *(f32 *)(out + 8) = v[0] * *(f32 *)(p + 0x20) - v[2] * *(f32 *)(p + 0x18);
+            *(f32 *)(out + 8) = v[0] * p->items[0].vel[2] - v[2] * p->items[0].vel[0];
         }
         *(f32 *)(out + 0xC) = 0.0f;
     }
@@ -726,7 +726,7 @@ typedef struct {
     u16 a10;
 } PmgP;
 typedef struct { u8 pad[0xA4]; s16 sA4; } PmgO;
-void bossfight_ai_steer(PmgA *a, f32 *out)
+void bossfight_ai_steer(BossFight *a, f32 *out)
 {
   f32 d[3];
   PuV z;
@@ -745,28 +745,28 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
   s32 h;
   s32 sel;
   s32 i;
-  e70 = *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70));
-  prm = *((PmgP **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE6C));
-  type = *((u16 *) ((*((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4))) + 0x9A));
+  e70 = *(s32 *)&gPlayer->bossFight->state;
+  prm = gPlayer->bossFight->aiSettings;
+  type = gPlayer->bossFight->boss->charType;
   act = e70 != 0;
   sel = -1;
   if (act & 0xFF)
   {
-    u8 *t = *((u8 **) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))) + 0xB8))) + 0x2C));
-    *((PuV *) a->tgt) = *((PuV *) (t + 0xA0));
-    if (a->tgt[0] != 0.0f)
+    u8 *t = *((u8 **) (gPlayer->bossFight->player->params + 0x2C));
+    *(PuV *)&a->items[1].vel[1] = *((PuV *) (t + 0xA0));
+    if (((PmgA *)a)->tgt[0] != 0.0f)
     {
-      *((u16 *) (&a->tgt[0])) = (((*((u16 *) (&a->tgt[0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&a->tgt[0]))) & 0x7F);
+      *(u16 *)&a->items[1].vel[1] = (((*(u16 *)&a->items[1].vel[1]) & 0xFF80) - 0x180) | ((*(u16 *)&a->items[1].vel[1]) & 0x7F);
     }
     ;
-    if (a->tgt[1] != 0.0f)
+    if (((PmgA *)a)->tgt[1] != 0.0f)
     {
-      *((u16 *) (&a->tgt[1])) = (((*((u16 *) (&a->tgt[1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&a->tgt[1]))) & 0x7F);
+      *(u16 *)&a->items[1].vel[2] = (((*(u16 *)&a->items[1].vel[2]) & 0xFF80) - 0x180) | ((*(u16 *)&a->items[1].vel[2]) & 0x7F);
     }
     ;
-    if (a->tgt[2] != 0.0f)
+    if (((PmgA *)a)->tgt[2] != 0.0f)
     {
-      *((u16 *) (&a->tgt[2])) = (((*((u16 *) (&a->tgt[2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&a->tgt[2]))) & 0x7F);
+      *(u16 *)&a->items[1].obj = (((*(u16 *)&a->items[1].obj) & 0xFF80) - 0x180) | ((*(u16 *)&a->items[1].obj) & 0x7F);
     }
     ;
   }
@@ -775,26 +775,26 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
   {
     bossfight_drop_item(1, 0);
   }
-  c = a->b33;
+  c = ((PmgA *)a)->b33;
   if ((c == 0) & (!act))
   {
-    a->b33 = 10;
-    for (i = 0; i < (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8))); i++)
+    ((PmgA *)a)->b33 = 10;
+    for (i = 0; i < gPlayer->bossFight->itemCount; i++)
     {
-      u8 *n = (u8 *) (&((PmgN *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xC))[i]);
- do { if (((n[0x1D] == 0) && (n[0x1C] < 3)) && ((n[0x1C] != 2) || (a->b32 < prm->a0))) { f32 s; d[0] = (*((f32 *) (n + 0))) - a->pos[0]; d[2] = (*((f32 *) (n + 8))) - a->pos[2]; dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2])); s = dist + (n[0x1C] * (prm->a2 / 128.0f)); if ((sel == (-1)) | (s < best)) { d[0] /= dist; d[2] /= dist; s += (1.0f - ((d[0] * a->dir[0]) + (d[2] * a->dir[2]))) * (prm->a4 / 16.0f); if ((sel == (-1)) | (s < best)) { best = s; sel = i; } } } } while (0);
+      BossFight *n = (BossFight *)((u8 *) (&*(PmgN *)&gPlayer->bossFight->items[i]));
+ do { if (((((u8 *)n)[0x1D] == 0) && (*(u8 *)&n->items[0].vel[1] < 3)) && ((*(u8 *)&n->items[0].vel[1] != 2) || (((PmgA *)a)->b32 < prm->a0))) { f32 s; d[0] = (*(f32 *)&n->player) - ((PmgA *)a)->pos[0]; d[2] = (*(f32 *)&n->itemCount) - ((PmgA *)a)->pos[2]; dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2])); s = dist + (*(u8 *)&n->items[0].vel[1] * (prm->a2 / 128.0f)); if ((sel == (-1)) | (s < best)) { d[0] /= dist; d[2] /= dist; s += (1.0f - ((d[0] * ((PmgA *)a)->dir[0]) + (d[2] * ((PmgA *)a)->dir[2]))) * (prm->a4 / 16.0f); if ((sel == (-1)) | (s < best)) { best = s; sel = i; } } } } while (0);
     }
 
-    if ((a->b32 != 0) && ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC)) != 0))
+    if ((((PmgA *)a)->b32 != 0) && (gPlayer->bossFight->racers[0].itemCount != 0))
     {
       f32 s;
-      d[0] = (*((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC))) - a->pos[0];
-      d[2] = (*((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDD4))) - a->pos[2];
+      d[0] = gPlayer->bossFight->racers[0].pos[0] - ((PmgA *)a)->pos[0];
+      d[2] = gPlayer->bossFight->racers[0].pos[2] - ((PmgA *)a)->pos[2];
       dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2]));
       s = dist * (prm->a6 / 128.0f);
       if ((sel == (-1)) | (s < best))
       {
-        register f32 dx asm("$f4"); register f32 dz asm("$f2"); dx = d[0]; dx /= dist; dz = d[2]; dz /= dist; d[0] = dx; d[2] = dz; s += (1.0f - ((dx * a->dir[0]) + (dz * a->dir[2]))) * (prm->a8 / 16.0f);
+        register f32 dx asm("$f4"); register f32 dz asm("$f2"); dx = d[0]; dx /= dist; dz = d[2]; dz /= dist; d[0] = dx; d[2] = dz; s += (1.0f - ((dx * ((PmgA *)a)->dir[0]) + (dz * ((PmgA *)a)->dir[2]))) * (prm->a8 / 16.0f);
         if ((sel == (-1)) | (s < best))
         {
           sel = -2;
@@ -803,47 +803,47 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
     }
     if (sel == (-2))
     {
-      *((PuV *) a->tgt) = *((PuV *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC));
-      a->b33 = 4;
+      *(PuV *)&a->items[1].vel[1] = *(PuV *)&gPlayer->bossFight->racers[0].pos[0];
+      ((PmgA *)a)->b33 = 4;
     }
     else
       if (sel != (-1))
     {
-      u8 *n = (*((u8 **) (((u8 *) gPlayer) + 0x48C))) + (sel << 5);
-      *((PuV *) a->tgt) = *((PuV *) (n + 0xC));
+      BossFight *n = (BossFight *)(((u8 *)gPlayer->bossFight) + (sel << 5));
+      *(PuV *)&a->items[1].vel[1] = *(PuV *)&n->items[0].pos[0];
     }
   }
   else
   {
-    a->b33 = c - 1;
+    ((PmgA *)a)->b33 = c - 1;
   }
-  d[0] = a->tgt[0] - a->pos[0];
+  d[0] = ((PmgA *)a)->tgt[0] - ((PmgA *)a)->pos[0];
   d[1] = 0.0f;
-  d[2] = a->tgt[2] - a->pos[2];
+  d[2] = ((PmgA *)a)->tgt[2] - ((PmgA *)a)->pos[2];
   dist = ((f32 (*)(f32 *)) vec3_normalize)(d);
-  cr = (d[0] * a->dir[2]) - (d[2] * a->dir[0]);
+  cr = (d[0] * ((PmgA *)a)->dir[2]) - (d[2] * ((PmgA *)a)->dir[0]);
   out[2] = cr;
   if (act & 0xFF)
   {
-    s32 st = *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70));
+    s32 st = *(s32 *)&gPlayer->bossFight->state;
     if (st == 1)
     {
       if (((s32 (*)(void)) rand_byte)() & 1)
       {
         v[0] = (v[2] = 0.0f);
         v[1] = (rand_float() * 0.8f) + 0.2f;
-        *((PuV *) q) = *((PuV *) a->pos);
+        *((PuV *) q) = *(PuV *)&a->player;
         q[0] += rand_signed_float() * 4.0f;
         q[2] += rand_signed_float() * 4.0f;
         ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08AD04B0, (((s32 (*)(void)) rand_byte)() & 0x1F) + 5, q, (rand_float() * 3.0f) + 4.0f, v, 0);
       }
     }
-    if ((st == 1) && ((*((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70))) == st))
+    if ((st == 1) && ((*(s32 *)&gPlayer->bossFight->state) == st))
     {
       if (dist < 10.0f)
       {
-        *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70)) = 2;
-        sfx_play(&gSfxPlayer, *((u16 *) (((u8 *) (&gCharSfx2)) + ((*((s32 *) ((*((u8 **) ((*(*((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)))) + 0xD8))) + 0x1120))) * 0x60))), 0x64, 0x64, 0, 3);
+        *(s32 *)&gPlayer->bossFight->state = 2;
+        sfx_play(&gSfxPlayer, *((u16 *) (((u8 *) (&gCharSfx2)) + (gPlayer->bossFight->boss->chr->animSet->charIndex * 0x60))), 0x64, 0x64, 0, 3);
       }
       if (dist > 80.0f)
       {
@@ -854,16 +854,16 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
         out[3] = -1.0f;
       }
       out[2] = out[2] + ((((u32) (gCurLevel->frameCount & 0x1F)) / 63.0f) - 0.25f);
-      a->b35 = 0;
+      ((PmgA *)a)->b35 = 0;
     }
     else
     {
-      if ((!(gCurLevel->frameCount & 3)) && ((*((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70))) != 3))
+      if ((!(gCurLevel->frameCount & 3)) && ((*(s32 *)&gPlayer->bossFight->state) != 3))
       {
-        a->b35++;
+        ((PmgA *)a)->b35++;
         if (((s32 (*)(void)) rand_byte)() & 1)
         {
-          *((PuV *) d) = *((PuV *) a->pos);
+          *((PuV *) d) = *(PuV *)&a->player;
           d[0] += rand_signed_float() * 15.0f;
           d[1] += rand_signed_float() * 15.0f;
           d[2] += rand_float() * 30.0f;
@@ -871,9 +871,9 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
           sfx_play_varied(1, 0, 3, 0);
         }
       }
-      if (a->b35 == 0x28)
+      if (((PmgA *)a)->b35 == 0x28)
       {
-        trigger_fire(&gCurLevel->triggers, *((s16 *) ((*((u8 **) ((*((u8 **) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))) + 0xB8))) + 0x28)), 1, gCurLevel);
+        trigger_fire(&gCurLevel->triggers, *((s16 *) (gPlayer->bossFight->player->params + 0x28)), 1, gCurLevel);
         ((void (*)(f32, s32)) music_fade_out)(0.0f, 0x14);
         if (gCurLevel->id != 0x14)
         {
@@ -881,10 +881,10 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
           sfx_play(&gSfxPlayer, 0xE8, 0x7F, 0x9B, gPlayer, 1);
         }
       }
-      if ((a->b35 >= 0x3D) && ((*((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70))) != 3))
+      if ((((PmgA *)a)->b35 >= 0x3D) && ((*(s32 *)&gPlayer->bossFight->state) != 3))
       {
-        *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70)) = 3;
-        *((s16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE76)) = 0;
+        *(s32 *)&gPlayer->bossFight->state = 3;
+        *(s16 *)&gPlayer->bossFight->timer = 0;
       }
       out[2] = -1.0f;
     }
@@ -892,7 +892,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
   else
   {
     out[3] = (2.0 * (1.0 - __builtin_fabs(cr))) - 1.0;
-    if (a->b30 < 10)
+    if (*(u8 *)&a->items[1].pos[1] < 10)
     {
       if (out[3] > (-0.2f))
       {
@@ -902,7 +902,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
       {
         v[0] = (v[2] = 0.0f);
         v[1] = (rand_float() * 0.8f) + 0.2f;
-        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08AD04B0, (((s32 (*)(void)) rand_byte)() & 0x1F) + 5, a->pos, (2.0f * rand_float()) + 3.0f, v, 0);
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x08AD04B0, (((s32 (*)(void)) rand_byte)() & 0x1F) + 5, ((PmgA *)a)->pos, (2.0f * rand_float()) + 3.0f, v, 0);
       }
     }
   }
@@ -910,15 +910,15 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
   {
     out[3] = -1.0f;
   }
-  if ((((*((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70))) == 0) && (a->b31 != 0)) && (a->b36 == 0))
+  if ((((*(s32 *)&gPlayer->bossFight->state) == 0) && (((PmgA *)a)->b31 != 0)) && (((PmgA *)a)->b36 == 0))
   {
     if ((__builtin_fabs(out[2]) < 0.1f) & (dist > 100.0f))
     {
-      a->b36 = 0x14;
+      ((PmgA *)a)->b36 = 0x14;
       bossfight_drop_item(1, 1);
     }
   }
-  if ((((a->b38 == 0) & (!act)) && (a->b30 >= 6)) && ((*((*((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4))) + 0x8C)) == 0))
+  if ((((*(u8 *)&a->items[1].vel[0] == 0) & (!act)) && (*(u8 *)&a->items[1].pos[1] >= 6)) && (gPlayer->bossFight->boss->onMover == 0))
   {
     switch (type)
     {
@@ -926,26 +926,26 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
         if ((__builtin_fabs(out[2]) < 0.1f) & (dist > 70.0f))
       {
         sfx_play(&gSfxPlayer, 0x1B4, 0x64, 0x64, 0, 3);
-        a->b38 = 0xC8;
-        a->pos[1] += 10.0f;
-        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x07450071, 3, a->pos, 20.0f, 0, 0);
-        *((PuV *) a->pos) = *((PuV *) a->tgt);
-        a->pos[1] += 10.0f;
-        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x07450071, 3, a->pos, 20.0f, 0, 0);
+        *(u8 *)&a->items[1].vel[0] = 0xC8;
+        ((PmgA *)a)->pos[1] += 10.0f;
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x07450071, 3, ((PmgA *)a)->pos, 20.0f, 0, 0);
+        *(PuV *)&a->player = *(PuV *)&a->items[1].vel[1];
+        ((PmgA *)a)->pos[1] += 10.0f;
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x07450071, 3, ((PmgA *)a)->pos, 20.0f, 0, 0);
       }
         break;
 
       case 0x62:
       {
-        u8 *o = *(*((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)));
-        if ((*((u16 *) (o + 0x13A))) != 3)
+        Character *o = gPlayer->bossFight->boss->chr;
+        if (o->anim != 3)
         {
           bossfight_set_boss_anim(3);
         }
         else
-          if ((*((u16 *) (o + 0x13C))) == 9)
+          if (o->frame == 9)
         {
-          a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x64;
+          *(u8 *)&a->items[1].vel[0] = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x64;
           bossfight_drop_item(1, 4);
         }
         break;
@@ -958,24 +958,24 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
         s32 k;
         for (k = 0; k < (*((u16 *) ((*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + 0xC80))); k++)
         {
-          u8 *o = (*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + ((k * 0xA8) + 0xC84);
-          if (((*((s32 *) o)) == 0x100) && ((*((s16 *) (o + 0x5C))) == (-2)))
+          Character *o = (Character *)((*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + ((k * 0xA8) + 0xC84));
+          if (((*((s32 *) o)) == 0x100) && ((*(s16 *)&o->mtx[1][3]) == (-2)))
           {
             dist = rand_float() * 25.0f;
-            if ((__builtin_fabs((*((f32 *) (o + 0x34))) - a->pos[0]) < dist) && (__builtin_fabs((*((f32 *) (o + 0x3C))) - a->pos[2]) < dist))
+            if ((__builtin_fabs((*((f32 *) (((u8 *)o) + 0x34))) - ((PmgA *)a)->pos[0]) < dist) && (__builtin_fabs((*((f32 *) (((u8 *)o) + 0x3C))) - ((PmgA *)a)->pos[2]) < dist))
             {
-              a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x46;
+              *(u8 *)&a->items[1].vel[0] = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x46;
               if (type == 0x66)
               {
                 *(s16 *)&gPlayer->bossAnim = 0x26;
                 *(s16 *)&gPlayer->bossAnimFrame = 0;
-                a->b37 = 0xC;
-                a->b38 = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x5A;
+                ((PmgA *)a)->b37 = 0xC;
+                *(u8 *)&a->items[1].vel[0] = (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x5A;
               }
               else
               {
                 bossfight_set_boss_anim(9);
-                a->b37 = 0x14;
+                ((PmgA *)a)->b37 = 0x14;
               }
               k = *((u16 *) ((*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + 0xC80));
             }
@@ -990,12 +990,12 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
   }
   else
   {
-    a->b38--;
+    (*(u8 *)&a->items[1].vel[0])--;
   }
-  if ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE74)) != 0)
+  if (gPlayer->bossFight->swapTimer != 0)
   {
-    (*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE74))--;
-    if ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE74)) == 0x30)
+    gPlayer->bossFight->swapTimer--;
+    if (gPlayer->bossFight->swapTimer == 0x30)
     {
       i = 0;
       do
@@ -1004,26 +1004,26 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
         d[0] = rand_signed_float();
         d[1] = rand_float() + 1.0f;
         d[2] = rand_signed_float();
-        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x074104B9, (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x1E, (f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC), (rand_float() * 3.0f) + 1.0f, d, 0);
+        ((s32 (*)(s32, u16, f32 *, f32, f32 *, s32)) obj_spawn)(0x074104B9, (((s32 (*)(void)) rand_byte)() & 0x1F) + 0x1E, (f32 *) gPlayer->bossFight->racers, (rand_float() * 3.0f) + 1.0f, d, 0);
       }
       while (i < 10);
-      i = *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC);
-      *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC) = *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE48);
-      *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE48) = i;
-      i = *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFE);
-      *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFE) = *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4A);
-      *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4A) = i;
-      i = *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFD);
-      *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFD) = *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE49);
-      *((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE49) = i;
+      i = gPlayer->bossFight->racers[0].itemCount;
+      gPlayer->bossFight->racers[0].itemCount = gPlayer->bossFight->racers[1].itemCount;
+      gPlayer->bossFight->racers[1].itemCount = i;
+      i = gPlayer->bossFight->racers[0].shotCount;
+      gPlayer->bossFight->racers[0].shotCount = gPlayer->bossFight->racers[1].shotCount;
+      gPlayer->bossFight->racers[1].shotCount = i;
+      i = gPlayer->bossFight->racers[0].dropCount;
+      gPlayer->bossFight->racers[0].dropCount = gPlayer->bossFight->racers[1].dropCount;
+      gPlayer->bossFight->racers[1].dropCount = i;
       for (i = 0; i < (*((u16 *) ((*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + 0xC80))); i++)
       {
-        u8 *o = (*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + ((i * 0xA8) + 0xC84);
-        if (((*((s32 *) o)) == 0x100) && ((*((s16 *) (o + 0x5C))) == (-2)))
+        Character *o = (Character *)((*((u8 **) (((u8 *) gCurLevel) + 0xC0))) + ((i * 0xA8) + 0xC84));
+        if (((*((s32 *) o)) == 0x100) && ((*(s16 *)&o->mtx[1][3]) == (-2)))
         {
-          if ((*((s16 *) (o + 0xA4))) == (-2))
+          if ((*(s16 *)&o->speed) == (-2))
           {
-            ((PmgO *) o)->sA4 = *((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE68));
+            ((PmgO *) o)->sA4 = *(u16 *)&gPlayer->bossFight->bossIndex;
           }
           else
           {
@@ -1032,52 +1032,52 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
         }
       }
 
-      for (i = 0; i < (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8))); i++)
+      for (i = 0; i < gPlayer->bossFight->itemCount; i++)
       {
-        u8 *n = (*((u8 **) (((u8 *) gPlayer) + 0x48C))) + (i << 5);
-        if (n[0x29] == 1)
+        BossFight *n = (BossFight *)(((u8 *)gPlayer->bossFight) + (i << 5));
+        if (n->items[0].owner == 1)
         {
-          n[0x29] = 2;
+          n->items[0].owner = 2;
         }
         else
-          if (n[0x29] == 2)
+          if (n->items[0].owner == 2)
         {
-          n[0x29] = 1;
+          n->items[0].owner = 1;
         }
       }
 
     }
-    if ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE74)) >= 0x30)
+    if (gPlayer->bossFight->swapTimer >= 0x30)
     {
       gPlayer->characterSwapped ^= 1;
     }
   }
-  h = a->h3A != 0;
+  h = ((PmgA *)a)->h3A != 0;
   if (act | h)
   {
-    a->h3A--;
+    ((PmgA *)a)->h3A--;
     return;
   }
-  if ((((a->b32 != 0) && ((*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC)) != 0)) && (a->b35 == 0)) && ((gPlayer->characterSwapped) == 0))
+  if ((((((PmgA *)a)->b32 != 0) && (gPlayer->bossFight->racers[0].itemCount != 0)) && (((PmgA *)a)->b35 == 0)) && ((gPlayer->characterSwapped) == 0))
   {
-    d[0] = (*((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC))) - a->pos[0];
-    d[2] = (*((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDD4))) - a->pos[2];
+    d[0] = gPlayer->bossFight->racers[0].pos[0] - ((PmgA *)a)->pos[0];
+    d[2] = gPlayer->bossFight->racers[0].pos[2] - ((PmgA *)a)->pos[2];
     dist = __builtin_fsqrt((d[0] * d[0]) + (d[2] * d[2]));
     if (((prm->aC / 16.0f) < dist) && (dist < (prm->aE / 16.0f)))
     {
       register f32 dx asm("$f4"); register f32 dz asm("$f2"); 
       dx = d[0]; dx /= dist; dz = d[2]; dz /= dist; d[0] = dx; d[2] = dz;
-      dx = dx * a->dir[0]; dz = dz * a->dir[2]; dx = dx + dz;
+      dx = dx * ((PmgA *)a)->dir[0]; dz = dz * ((PmgA *)a)->dir[2]; dx = dx + dz;
       if (dx > 0.5f)
       {
         u16 id;
         u32 vol;
-        *((PuV *) p) = *((PuV *) a->pos);
+        *((PuV *) p) = *(PuV *)&a->player;
         p[1] += 8.0f;
         memset(&z, 0, 0xC);
         if (type == 0x61)
         {
-          projectile_fire(-2, *((s16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE68)), p, a->dir, 0x18, z, 0xFFFF);
+          projectile_fire(-2, gPlayer->bossFight->bossIndex, p, ((PmgA *)a)->dir, 0x18, z, 0xFFFF);
           if (dist > 50.0f)
           {
             dist = 50.0f;
@@ -1087,7 +1087,7 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
         }
         else
         {
-          projectile_fire(-2, *((s16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE68)), p, a->dir, 0x17, z, 0xFFFF);
+          projectile_fire(-2, gPlayer->bossFight->bossIndex, p, ((PmgA *)a)->dir, 0x17, z, 0xFFFF);
           if (dist > 150.0f)
           {
             dist = 150.0f;
@@ -1095,8 +1095,8 @@ void bossfight_ai_steer(PmgA *a, f32 *out)
           vol = 127.0f - (dist * 0.2f);
           sfx_play(&gSfxPlayer, 0xE0, vol, 0x64, gPlayer, 1);
         }
-        (*((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4A))--;
-        a->h3A = prm->a10;
+        gPlayer->bossFight->racers[1].shotCount--;
+        ((PmgA *)a)->h3A = prm->a10;
         if (type != 0x62)
         {
           bossfight_set_boss_anim(3);
@@ -1117,20 +1117,20 @@ typedef struct {
 #define PMS_B (*(u8 **)((u8 *)gPlayer + 0x48C))
 #define PMS_SFX ((void (*)(void *, s32, s32, s32, void *, s32))sfx_play)
 void bossfight_collect_item(s32 idx, s32 k) {
-    u8 *s;
+    BossFight *s;
     u8 st;
 
-    s = PMS_B + (k * 32 + 0xC);
+    s = (BossFight *)gPlayer->bossFight->items[k].pos;
     ((PmsB *)PMS_B)->e[idx].f = 0;
-    st = s[0x1C];
+    st = *(u8 *)&s->items[0].vel[1];
     if (st == 2 && ((PmsB *)PMS_B)->e[idx].e >= 2) {
         return;
     }
-    s[0x1D] = idx + 1;
+    ((u8 *)s)[0x1D] = idx + 1;
     switch (st) {
         case 0:
             if (idx == 0) {
-                player_add_health(gPlayer, *(s16 *)(*(u8 **)(**(u8 ***)((u8 *)gPlayer + 0x48C) + 0xB8) + 0x24));
+                player_add_health(gPlayer, *(s16 *)(gPlayer->bossFight->player->params + 0x24));
                 PMS_SFX(&gSfxPlayer, 0xCC, 100, 100, 0, 3);
                 obj_spawn(0x7450071, 3, (f32 *)s, 3.0f, 0, 0);
             }
@@ -1138,20 +1138,20 @@ void bossfight_collect_item(s32 idx, s32 k) {
             break;
         case 1:
             if (idx == 0) {
-                u8 *pl = (u8 *)gPlayer;
-                if (pl[0x5B0] ? !pl[0x5CD] : pl[0x5CD]) {
+                Player *pl = (Player *)((u8 *)gPlayer);
+                if (pl->altCharacter ? !pl->characterSwapped : pl->characterSwapped) {
                     PMS_SFX(&gSfxPlayer, 0xE2, 100, 0x87, 0, 3);
                 } else {
                     PMS_SFX(&gSfxPlayer, 0xE2, 100, 100, 0, 3);
                 }
             }
             obj_spawn(0x7450071, 3, (f32 *)s, 10.0f, 0, 0);
-            (*(Player **)(s + 0x18))->anim &= ~1;
+            (*(Player **)&s->items[0].vel[0])->anim &= ~1;
             ((PmsB *)PMS_B)->e[idx].d++;
             break;
         case 2:
             obj_spawn(0x7450071, 3, (f32 *)s, 10.0f, 0, 0);
-            (*(Player **)(s + 0x18))->anim &= ~1;
+            (*(Player **)&s->items[0].vel[0])->anim &= ~1;
             ((PmsB *)PMS_B)->e[idx].e++;
             if (idx == 0) {
                 PMS_SFX(&gSfxPlayer, 0xC9, 0x7F, 0x9B, gPlayer, 1);
@@ -1164,11 +1164,11 @@ void bossfight_collect_item(s32 idx, s32 k) {
                 obj_spawn(0x8C904AC, 1, (f32 *)s, 20.0f, 0, 0);
                 player_add_health(gPlayer, -10);
                 gPlayer->hurtTimer = 0;
-                PMS_B[0xE01] += *(u8 *)(*(u8 **)(PMS_B + 0xE14) + 7);
-                s[0x1C] = 4;
-                s[0x1D] = 2;
+                gPlayer->bossFight->racers[0].deathTimer += *(u8 *)(((u8 *)gPlayer->bossFight->racers[0].settings) + 7);
+                *(u8 *)&s->items[0].vel[1] = 4;
+                ((u8 *)s)[0x1D] = 2;
             } else {
-                s[0x1D] = 0;
+                ((u8 *)s)[0x1D] = 0;
             }
             break;
         case 4:
@@ -1181,10 +1181,10 @@ inline void bossfight_update_boss_anim(void) {
     void **temp_s0;
     u8 *temp_a1;
     void *temp_a0;
-    void *temp_a1_2;
+    Character *temp_a1_2;
 
     temp_s0 = M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
-    temp_a1 = (u8 *)gPlayer + 0x4E0;
+    temp_a1 = gPlayer->bossDrawMtx;
     if ((gPlayer->bossAnim != 0x24) || (gCurLevel->frameCount & 1)) {
         gPlayer->bossAnimFrame = (u16)(gPlayer->bossAnimFrame + 1);
     }
@@ -1250,7 +1250,7 @@ void player_set_anim_raw(s16 arg0) {
 }
 
 inline void bossfight_blend_boss_anim(void) {
-    void *temp_s0;
+    Character *temp_s0;
 
     temp_s0 = *M2C_FIELD(M2C_FIELD(gPlayer, void **, 0x48C), void ***, 4);
     char_anim_play_blend(temp_s0, 0, 0x14);
@@ -1268,24 +1268,24 @@ void bossfight_set_boss_anim(s32 arg0) {
     }
 }
 
-void bossfight_build_player_mtx(f32 *m, u8 *p) {
+void bossfight_build_player_mtx(f32 *m, BossFight *p) {
     f32 a[3];
     f32 b[3];
     f32 c[3];
     f32 t;
-    u8 *cam;
+    BossFight *cam;
 
-    cam = *(u8 **)((u8 *)gPlayer + 0x48C);
-    a[0] = *(f32 *)(cam + 0xDE4);
+    cam = gPlayer->bossFight;
+    a[0] = cam->racers[0].dir[0];
     a[1] = 0.0f;
-    a[2] = *(f32 *)(*(u8 **)((u8 *)gPlayer + 0x48C) + 0xDEC);
+    a[2] = gPlayer->bossFight->racers[0].dir[2];
     c[2] = a[0];
     c[1] = 0.0f;
     c[0] = -a[2];
     ((void (*)(f32 *))vec3_normalize)(c);
     ((void (*)(f32 *, f32 *, f32 *))vec3_cross)(b, c, a);
-    t = *(f32 *)(p + 0x28) * 6.0f;
-    if (p[0x35] != 0) {
+    t = *(f32 *)&p->items[0].kind * 6.0f;
+    if (((u8 *)p)[0x35] != 0) {
         t = 0.0f;
     }
     if (t > 0.5f) {
@@ -1337,35 +1337,35 @@ void bossfight_update(u8 *pl, u8 *in) {
     s32 e;
     u8 *c;
     u8 **h;
-    u8 *ob;
+    Character *ob;
     u8 *pp;
     f32 x, z;
 
     fire = 1;
     dialog_handle_input(in);
-    if ((PL[0x5CD] == 0 && (*(u8 **)(pl + 0x48C))[0xE48] == 0x64) ||
-        (PL[0x5CD] == 1 && (*(u8 **)(pl + 0x48C))[0xDFC] == 0x64)) {
-        PC[0xE74] = 0;
+    if ((gPlayer->characterSwapped == 0 && (*(u8 **)(pl + 0x48C))[0xE48] == 0x64) ||
+        (gPlayer->characterSwapped == 1 && (*(u8 **)(pl + 0x48C))[0xDFC] == 0x64)) {
+        gPlayer->bossFight->swapTimer = 0;
         player_add_health(gPlayer, -0x6E);
     }
-    if ((e = *(s32 *)(PC + 0xE70)) != 4) {
+    if ((e = *(s32 *)&gPlayer->bossFight->state) != 4) {
         if (e != 0) {
-            bossfight_steer_to_target(PC + 0xDCC, in);
-            alive = bossfight_move_racer(PC + 0xDCC, in);
+            bossfight_steer_to_target(gPlayer->bossFight->racers, in);
+            alive = bossfight_move_racer(gPlayer->bossFight->racers, in);
         } else {
-            alive = bossfight_move_racer(PC + 0xDCC, in);
+            alive = bossfight_move_racer(gPlayer->bossFight->racers, in);
         }
     } else {
-        *(s32 *)(PC + 0xDF4) = 0;
+        *(s32 *)&gPlayer->bossFight->racers[0].unk24[1] = 0;
     }
-    if (*(u8 **)(PC + 0xE64) != NULL && *(u8 ***)(PC + 4) != NULL) {
-        x = *(f32 *)(**(u8 ***)(PC + 4) + 0x70);
-        z = *(f32 *)(**(u8 ***)(PC + 4) + 0x78);
-        bossfight_ai_steer(PC + 0xE18, *(u8 **)(PC + 0xE64));
-        if (*(u32 *)(PC + 0xE70) < 3) {
-            bossfight_move_racer(PC + 0xE18, *(u8 **)(PC + 0xE64));
+    if (gPlayer->bossFight->unkE64 != NULL && gPlayer->bossFight->boss != NULL) {
+        x = gPlayer->bossFight->boss->chr->mtx[3][0];
+        z = gPlayer->bossFight->boss->chr->mtx[3][2];
+        bossfight_ai_steer(gPlayer->bossFight->racers[1].pos, gPlayer->bossFight->unkE64);
+        if (gPlayer->bossFight->state < 3) {
+            bossfight_move_racer(gPlayer->bossFight->racers[1].pos, gPlayer->bossFight->unkE64);
         }
-        obj_hit_flash(*(s32 *)(PC + 4), x, z, (u8 *)gCurLevel + 0x14, gCurLevel);
+        obj_hit_flash(*(s32 *)&gPlayer->bossFight->boss, x, z, &gCurLevel->collisionCellSize, gCurLevel);
     }
     if (alive == 0) {
         s32 id;
@@ -1385,37 +1385,37 @@ void bossfight_update(u8 *pl, u8 *in) {
     }
     hud_show_element(5, 0, 1);
     hud_show_element(8, 0, 1);
-    bossfight_build_player_mtx((f32 *)pl, PC + 0xDCC);
-    { f32 t = *(f32 *)(PC + 0xDCC); asm(""::"f"(t),"r"(pp)); pp = pl; asm("":"=r"(pp):"0"(pp));*(f32 *)(pp + 0x30) = t; }
-    *(f32 *)(pp + 0x38) = *(f32 *)(PC + 0xDD4);
-    if (PC[0xE03] != 0) {
-        x = PC[0xE03] / 6.0f;
+    bossfight_build_player_mtx((f32 *)pl, gPlayer->bossFight->racers);
+    { f32 t = gPlayer->bossFight->racers[0].pos[0]; asm(""::"f"(t),"r"(pp)); pp = pl; asm("":"=r"(pp):"0"(pp));*(f32 *)(pp + 0x30) = t; }
+    *(f32 *)(pp + 0x38) = gPlayer->bossFight->racers[0].pos[2];
+    if (gPlayer->bossFight->racers[0].hopTimer != 0) {
+        x = gPlayer->bossFight->racers[0].hopTimer / 6.0f;
         x = (1.0f - (x - 1.0f) * (x - 1.0f)) * 10.0f;
-        *(f32 *)(pp + 0x34) = *(f32 *)(PC + 0xDD0) + 0.0f + x;
-        PC[0xE03]--;
-        *(PuMtx *)(**(u8 ***)PC + 0x40) = *(PuMtx *)pp;
-        *(f32 *)(**(u8 ***)PC + 0x74) = *(f32 *)(PC + 0xDD0);
-        if (PC[0xE03] == 0) {
-            char_anim_play(9, **(u8 ***)PC);
-            *(s16 *)(**(u8 ***)PC + 0x13C) = 0;
+        *(f32 *)(pp + 0x34) = gPlayer->bossFight->racers[0].pos[1] + 0.0f + x;
+        gPlayer->bossFight->racers[0].hopTimer--;
+        *(PuMtx *)&gPlayer->bossFight->player->chr->mtx[0][0] = *(PuMtx *)pp;
+        gPlayer->bossFight->player->chr->mtx[3][1] = gPlayer->bossFight->racers[0].pos[1];
+        if (gPlayer->bossFight->racers[0].hopTimer == 0) {
+            char_anim_play(9, gPlayer->bossFight->player->chr);
+            *(s16 *)&gPlayer->bossFight->player->chr->frame = 0;
             sfx_play(&gSfxPlayer, 0xDA, 0x7F, 0x64, gPlayer, 1);
         }
     } else {
-        *(f32 *)(pp + 0x34) = *(f32 *)(PC + 0xDD0) + 0.0f;
-        *(PuMtx *)(**(u8 ***)PC + 0x40) = *(PuMtx *)pp;
-        *(f32 *)(**(u8 ***)PC + 0x74) -= 0.0f;
+        *(f32 *)(pp + 0x34) = gPlayer->bossFight->racers[0].pos[1] + 0.0f;
+        *(PuMtx *)&gPlayer->bossFight->player->chr->mtx[0][0] = *(PuMtx *)pp;
+        gPlayer->bossFight->player->chr->mtx[3][1] -= 0.0f;
     }
     if (alive == 0) {
         if (*(s32 *)(in + 0x14) & 0x4000) {
-            if (PC[0xDFD] != 0 && PC[0xE02] == 0 && *(s32 *)(PC + 0xE70) == 0) {
+            if (gPlayer->bossFight->racers[0].dropCount != 0 && gPlayer->bossFight->racers[0].dropTimer == 0 && *(s32 *)&gPlayer->bossFight->state == 0) {
                 sfx_play(&gSfxPlayer, 0x9C, 0x64, 0x64, NULL, 3);
-                *(u16 *)(PL + 0xC8) = 0x24;
-                *(u16 *)(PL + 0xCA) = 0;
-                PC[0xE02] = 0x14;
+                gPlayer->anim = 0x24;
+                gPlayer->animFrame = 0;
+                gPlayer->bossFight->racers[0].dropTimer = 0x14;
                 bossfight_drop_item(0, 1);
             }
         }
-        if ((*(s32 *)(in + 0x14) & 0x8000) && PC[0xE03] == 0) {
+        if ((*(s32 *)(in + 0x14) & 0x8000) && gPlayer->bossFight->racers[0].hopTimer == 0) {
             if (!(PRB() & 3)) {
                 switch (PRB() & 3) {
                     case 0:
@@ -1432,21 +1432,21 @@ void bossfight_update(u8 *pl, u8 *in) {
                         break;
                 }
             }
-            *(u16 *)(PL + 0xC8) = 0x26;
-            *(u16 *)(PL + 0xCA) = 0;
-            PC[0xE03] = 0xC;
+            gPlayer->anim = 0x26;
+            gPlayer->animFrame = 0;
+            gPlayer->bossFight->racers[0].hopTimer = 0xC;
         }
-        if ((*(s32 *)(in + 0x14) & 0x2000) && PC[0xDFE] != 0) {
+        if ((*(s32 *)(in + 0x14) & 0x2000) && gPlayer->bossFight->racers[0].shotCount != 0) {
             a = *(PuV *)(pp + 0x30);
             n.x = n.y = n.z = 0.0f;
             a.y += 4.0f;
-            projectile_fire(*(s16 *)(PC + 0xE68), -2, &a.x, (f32 *)(*(u8 **)(pl + 0x48C) + 0xDE4), 0x17, n, 0xFFFF);
-            PC[0xDFE]--;
+            projectile_fire(gPlayer->bossFight->bossIndex, -2, &a.x, (f32 *)(*(u8 **)(pl + 0x48C) + 0xDE4), 0x17, n, 0xFFFF);
+            gPlayer->bossFight->racers[0].shotCount--;
             sfx_play(&gSfxPlayer, 0xE0, 0x7F, 0x64, gPlayer, 1);
         }
     }
     {
-        u8 **hh = *(u8 ***)PC;
+        u8 **hh = gPlayer->bossFight->player;
         u8 *p = PL;
         if (*(u16 *)(p + 0xC8) != 0x24 || (gCurLevel->frameCount & 1)) {
             (*(u16 *)(p + 0xCA))++;
@@ -1472,43 +1472,43 @@ void bossfight_update(u8 *pl, u8 *in) {
             *(u16 *)(p + 0xCA) = 0;
         }
     }
-    h = *(u8 ***)(PC + 4);
+    h = gPlayer->bossFight->boss;
     if (h != NULL) {
         u8 *m;
         {
-            u8 *o1 = *h;
+            Character *o1 = (Character *)(*h);
             char_anim_play_blend(o1, 0, 0x14);
-            if (*(u16 *)(o1 + 0x13A) != 2 && o1[0x134] != 0) {
+            if (o1->anim != 2 && o1->animDone != 0) {
                 char_anim_play(2, o1);
             }
         }
-        ob = **(u8 ***)(PC + 4);
-        b.x = *(f32 *)(PC + 0xE30);
+        ob = gPlayer->bossFight->boss->chr;
+        b.x = gPlayer->bossFight->racers[1].dir[0];
         b.y = 0.0f;
-        b.z = *(f32 *)(PC + 0xE38);
+        b.z = gPlayer->bossFight->racers[1].dir[2];
         n.z = -b.x;
         n.y = 0.0f;
         n.x = b.z;
-        *(f32 *)(ob + 0x70) = *(f32 *)(PC + 0xE18);
-        *(f32 *)(ob + 0x78) = *(f32 *)(PC + 0xE20);
-        m = ob + 0x40;
-        if (*(u16 *)(*(u8 **)(PC + 4) + 0x9A) == 0x66) {
+        ob->mtx[3][0] = gPlayer->bossFight->racers[1].pos[0];
+        ob->mtx[3][2] = gPlayer->bossFight->racers[1].pos[2];
+        m = ob->mtx;
+        if (gPlayer->bossFight->boss->charType == 0x66) {
             u8 **hh;
             u8 *p2;
-            *(f32 *)(ob + 0x40) = b.x;
-            *(f32 *)(ob + 0x44) = b.y;
-            *(f32 *)(ob + 0x48) = b.z;
-            *(s32 *)(ob + 0x50) = 0;
-            *(f32 *)(ob + 0x54) = 1.0f;
-            *(s32 *)(ob + 0x58) = 0;
-            *(f32 *)(ob + 0x60) = -n.x;
-            *(f32 *)(ob + 0x64) = -n.y;
-            *(f32 *)(ob + 0x68) = -n.z;
-            *(PuMtx *)(PL + 0x570) = *(PuMtx *)m;
-            hh = *(u8 ***)(PC + 4);
-            p2 = PL + 0x4E0;
-            if (*(u16 *)(PL + 0x56C) != 0x24 || (gCurLevel->frameCount & 1)) {
-                (*(u16 *)(PL + 0x56E))++;
+            ob->mtx[0][0] = b.x;
+            ob->mtx[0][1] = b.y;
+            ob->mtx[0][2] = b.z;
+            *(s32 *)&ob->mtx[1][0] = 0;
+            ob->mtx[1][1] = 1.0f;
+            *(s32 *)&ob->mtx[1][2] = 0;
+            ob->mtx[2][0] = -n.x;
+            ob->mtx[2][1] = -n.y;
+            ob->mtx[2][2] = -n.z;
+            *(PuMtx *)&gPlayer->bossMtx[0][0] = *(PuMtx *)m;
+            hh = gPlayer->bossFight->boss;
+            p2 = gPlayer->bossDrawMtx;
+            if (gPlayer->bossAnim != 0x24 || (gCurLevel->frameCount & 1)) {
+                gPlayer->bossAnimFrame++;
             }
             if (*(u16 *)(p2 + 0x8E) >= ((u8 *)&gPlayerAnimFrameCounts)[*(u16 *)(p2 + 0x8C) * 0x18]) {
                 *(u16 *)(p2 + 0x8C) = 0x11;
@@ -1523,90 +1523,90 @@ void bossfight_update(u8 *pl, u8 *in) {
                 }
             }
         } else {
-            *(f32 *)(ob + 0x40) = -n.x;
-            *(f32 *)(ob + 0x44) = -n.y;
-            *(f32 *)(ob + 0x48) = -n.z;
-            *(s32 *)(ob + 0x50) = 0;
-            *(f32 *)(ob + 0x54) = 1.0f;
-            *(s32 *)(ob + 0x58) = 0;
-            *(f32 *)(ob + 0x60) = -b.x;
-            *(f32 *)(ob + 0x64) = -b.y;
-            *(f32 *)(ob + 0x68) = -b.z;
+            ob->mtx[0][0] = -n.x;
+            ob->mtx[0][1] = -n.y;
+            ob->mtx[0][2] = -n.z;
+            *(s32 *)&ob->mtx[1][0] = 0;
+            ob->mtx[1][1] = 1.0f;
+            *(s32 *)&ob->mtx[1][2] = 0;
+            ob->mtx[2][0] = -b.x;
+            ob->mtx[2][1] = -b.y;
+            ob->mtx[2][2] = -b.z;
         }
-        if (*(u32 *)(PC + 0xE70) == 2) {
-            if (PC[0xE4D] == 0x1E) {
-                sfx_play_if_idle(&gSfxPlayer, 0x148, 0x7F, 0x64, **(s32 **)(PC + 4), 2);
+        if (gPlayer->bossFight->state == 2) {
+            if (gPlayer->bossFight->racers[1].deathTimer == 0x1E) {
+                sfx_play_if_idle(&gSfxPlayer, 0x148, 0x7F, 0x64, *(s32 *)&gPlayer->bossFight->boss->chr, 2);
             }
-            *(f32 *)(m + 0x34) -= PC[0xE4D] * 0.01f;
-        } else if (*(u32 *)(PC + 0xE70) >= 3) {
+            *(f32 *)(m + 0x34) -= gPlayer->bossFight->racers[1].deathTimer * 0.01f;
+        } else if (gPlayer->bossFight->state >= 3) {
             *(f32 *)(m + 0x34) = -80.0f;
         } else {
-            *(f32 *)(m + 0x34) = *(f32 *)(PC + 0xE1C);
+            *(f32 *)(m + 0x34) = gPlayer->bossFight->racers[1].pos[1];
         }
-        if (PC[0xE4F] != 0) {
-            if (*(u16 *)(*(u8 **)(PC + 4) + 0x9A) == 0x66) {
-                x = PC[0xE4F] / 6.0f;
+        if (gPlayer->bossFight->racers[1].hopTimer != 0) {
+            if (gPlayer->bossFight->boss->charType == 0x66) {
+                x = gPlayer->bossFight->racers[1].hopTimer / 6.0f;
                 x = (1.0f - (x - 1.0f) * (x - 1.0f)) * 10.0f;
-                *(f32 *)(PL + 0x5A4) = *(f32 *)(PC + 0xE1C) + x;
+                gPlayer->bossMtx[3][1] = gPlayer->bossFight->racers[1].pos[1] + x;
             }
-            PC[0xE4F]--;
+            gPlayer->bossFight->racers[1].hopTimer--;
         }
     }
-    for (i = 0; i < *(u16 *)(PC + 8); i++) {
-        PuItem *it = (PuItem *)(PC + (i * 0x20 + 0xC));
-        if (it->st == 0) {
-            fire = (it->cnt == 1) ? fire : 0;
+    for (i = 0; i < gPlayer->bossFight->itemCount; i++) {
+        BossFight *it = (BossFight *)((PuItem *)gPlayer->bossFight->items[i].pos);
+        if (*(u8 *)&it->items[0].vel[1] == 0) {
+            fire = (((PuItem *)it)->cnt == 1) ? fire : 0;
         }
-        if (it->cnt == 0 || it->st == 3) {
-            q = *(PuV *)it;
-            if (it->st == 3) {
+        if (((PuItem *)it)->cnt == 0 || *(u8 *)&it->items[0].vel[1] == 3) {
+            q = *(PuV *)&it->player;
+            if (*(u8 *)&it->items[0].vel[1] == 3) {
                 register f32 g asm("$f4");
-                it->y += it->vy;
-                it->vy -= 0.2f;
-                g = collision_get_floor(it->x, it->z, &n.x, 0) + 1.0f;
-                if (it->y < g) {
-                    it->y = g;
+                *(f32 *)&it->boss += it->items[0].pos[1];
+                it->items[0].pos[1] -= 0.2f;
+                g = collision_get_floor(*(f32 *)&it->player, *(f32 *)&it->itemCount, &n.x, 0) + 1.0f;
+                if (*(f32 *)&it->boss < g) {
+                    *(f32 *)&it->boss = g;
                 }
-                if (it->cnt++ >= 0xFB) {
-                    it->st = 4;
-                    it->cnt = 2;
+                if (((PuItem *)it)->cnt++ >= 0xFB) {
+                    *(u8 *)&it->items[0].vel[1] = 4;
+                    ((PuItem *)it)->cnt = 2;
                     sfx_play_varied(2, obj_spawn(0x08C904AC, 1, &q.x, 20.0f, NULL, 0), 4, 0);
                 }
                 q.y += 2.5f;
                 obj_spawn(0x0CA50418, 1, &q.x, 1.0f, NULL, 0);
             }
             for (k = 0; k < 2; k++) {
-                { register s32 kk asm("t0") = k * 0x4C; r = *(PuV *)(kk + PC + 0xDCC); }
+                { register s32 kk asm("t0") = k * 0x4C; r = *(PuV *)(((u8 *)(kk + ((u8 *)gPlayer->bossFight))) + 0xDCC); }
                 if (__builtin_fabs(q.x - r.x) < 7.0 && __builtin_fabs(q.z - r.z) < 7.0) {
                     bossfight_collect_item(k, i);
                     k = 3;
                 }
             }
-        } else if (it->cnt == 3) {
+        } else if (((PuItem *)it)->cnt == 3) {
             f32 g;
-            q = *(PuV *)it;
+            q = *(PuV *)&it->player;
             obj_spawn(0x08850419, 1, &q.x, 2.0f, NULL, 0);
-            it->x += it->vx;
-            it->y += it->vy;
-            it->z += it->vz;
-            it->vy -= 0.1f;
-            g = collision_get_floor(it->x, it->z, &n.x, NULL);
+            *(f32 *)&it->player += it->items[0].pos[0];
+            *(f32 *)&it->boss += it->items[0].pos[1];
+            *(f32 *)&it->itemCount += it->items[0].pos[2];
+            it->items[0].pos[1] -= 0.1f;
+            g = collision_get_floor(*(f32 *)&it->player, *(f32 *)&it->itemCount, &n.x, NULL);
             if (g <= -500.0f) {
-                u8 *sp = *(u8 **)(*(u8 **)(*(u8 **)PC + 0xB8) + 0x2C);
-                *(PuV *)it = *(PuV *)(sp + 0xA0);
-                PSU_DIV8(it->x);
-                PSU_DIV8(it->y);
-                PSU_DIV8(it->z);
-                it->y += 10.0f;
+                u8 *sp = *(u8 **)(gPlayer->bossFight->player->params + 0x2C);
+                *(PuV *)&it->player = *(PuV *)(sp + 0xA0);
+                PSU_DIV8(*(f32 *)&it->player);
+                PSU_DIV8(*(f32 *)&it->boss);
+                PSU_DIV8(*(f32 *)&it->itemCount);
+                *(f32 *)&it->boss += 10.0f;
             }
-            if (it->y - 2.0f * it->vy < g || (gCurLevel->id == 0x13 && g > 17.0f)) {
-                it->x -= it->vx;
-                it->z -= it->vz;
-                it->vx *= -0.7f;
-                it->vz *= -0.7f;
-            } else if (it->y < g + 5.0f) {
-                it->y = g + 5.0f;
-                it->cnt = 0;
+            if (*(f32 *)&it->boss - 2.0f * it->items[0].pos[1] < g || (gCurLevel->id == 0x13 && g > 17.0f)) {
+                *(f32 *)&it->player -= it->items[0].pos[0];
+                *(f32 *)&it->itemCount -= it->items[0].pos[2];
+                it->items[0].pos[0] *= -0.7f;
+                it->items[0].pos[2] *= -0.7f;
+            } else if (*(f32 *)&it->boss < g + 5.0f) {
+                *(f32 *)&it->boss = g + 5.0f;
+                ((PuItem *)it)->cnt = 0;
             }
         }
     }
@@ -1634,17 +1634,17 @@ typedef struct {
 inline void bossfight_give_items(s32 idx, u16 n) {
     s32 unused[1];
     s32 i;
-    PEvt *e;
+    BossItem *e;
     for (i = 0; i < n; i++) {
-        PEvtList *l = *(PEvtList **)((u8 *)gPlayer + 0x48C);
-        u16 k = l->count++;
-        e = &(*(PEvtList **)((u8 *)gPlayer + 0x48C))->ev[k];
-        e->x1D = idx + 1;
-        e->x18 = 0;
-        e->x1C = 0;
+        BossFight *l = gPlayer->bossFight;
+        u16 k = l->itemCount++;
+        e = (BossItem *)(&((PEvtList *)gPlayer->bossFight)->ev[k]);
+        *(s8 *)&e->owner = idx + 1;
+        *(s32 *)&e->obj = 0;
+        *(s8 *)&e->kind = 0;
     }
     {
-        PGroup *g = *(PGroup **)((u8 *)gPlayer + 0x48C);
+        PGroup *g = gPlayer->bossFight;
         g += idx;
         g->pad[0xDFC] += n;
     }
@@ -1678,57 +1678,57 @@ s32 bossfight_init(u8 **obj, u8 init)
 {
   s32 i;
   u16 n;
-  u8 *o;
-  PiEnt *e;
+  LevelObj *o;
+  BossItem *e;
   f32 v[3];
   if (init)
   {
-    if ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) == 0)
+    if (gPlayer->bossFight == 0)
     {
-      *((u8 **) (((u8 *) gPlayer) + 0x48C)) = (u8 *) heap_reserve(0xE78);
+      gPlayer->bossFight = (BossFight *)((u8 *) heap_reserve(0xE78));
     }
-    memset(*((u8 **) (((u8 *) gPlayer) + 0x48C)), 0, 0xE78);
-    ((Player *) ((u8 *) gPlayer))->mode = 2;
-    ((PiCc *) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))->obj = obj;
-    (*(s16 *)&((Player *) ((u8 *) gPlayer))->anim) = 0x11;
-    (*(s16 *)&((Player *) ((u8 *) gPlayer))->animFrame) = 0;
-    char_anim_play(2, *(*((void ***) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))));
-    *((s16 *) ((*(*((u8 ***) (*((u8 **) (((u8 *) gPlayer) + 0x48C)))))) + 0x13C)) = 0;
+    memset(gPlayer->bossFight, 0, 0xE78);
+    gPlayer->mode = 2;
+    gPlayer->bossFight->player = (Enemy *)obj;
+    (*(s16 *)&gPlayer->anim) = 0x11;
+    (*(s16 *)&gPlayer->animFrame) = 0;
+    char_anim_play(2, gPlayer->bossFight->player->chr);
+    *(s16 *)&gPlayer->bossFight->player->chr->frame = 0;
     gPlayer->mtx[3][1] += 10.0f;
-    *((PiV *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDCC)) = *(PiV *)&gPlayer->mtx[3][0];
-    *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDD8)) = *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDDC)) = *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDE0)) = 0.0f;
-    *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDF0)) = 1.0f;
-    *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDE4)) = 1.0f;
-    *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDE8)) = 0.0f;
-    *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDEC)) = 0.0f;
-    *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE00)) = 0;
-    ((PiCc *) (*((u8 **) (((u8 *) gPlayer) + 0x48C))))->n = 0;
+    *(PiV *)&gPlayer->bossFight->racers[0].pos[0] = *(PiV *)&gPlayer->mtx[3][0];
+    gPlayer->bossFight->racers[0].vel[0] = gPlayer->bossFight->racers[0].vel[1] = gPlayer->bossFight->racers[0].vel[2] = 0.0f;
+    gPlayer->bossFight->racers[0].unk24[0] = 1.0f;
+    gPlayer->bossFight->racers[0].dir[0] = 1.0f;
+    gPlayer->bossFight->racers[0].dir[1] = 0.0f;
+    gPlayer->bossFight->racers[0].dir[2] = 0.0f;
+    gPlayer->bossFight->racers[0].isBoss = 0;
+    gPlayer->bossFight->itemCount = 0;
     for (i = 0; i < gCurLevel->objCount; i++)
     {
-      o = gCurLevel->objs + (i * 0xD0);
-      if (((o != 0) && ((*((u8 **) (o + 0xC))) != 0)) && ((*((u8 **) (o + 0xC)))[3] == 2))
+      o = &gCurLevel->objs[i];
+      if (((o != 0) && (o->props != 0)) && (o->props->type == 2))
       {
         {
-          u16 idx_ = (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8)))++;
-          e = &((PiEnt *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xC))[idx_];
+          u16 idx_ = gPlayer->bossFight->itemCount++;
+          e = (BossItem *)(&*(PiEnt *)&gPlayer->bossFight->items[idx_]);
         }
         ;
-        e->type = 0;
+        e->owner = 0;
         e->obj = o;
-        switch (*((u16 *) ((*((u8 **) (o + 0x1C))) + 2)))
+        switch (*((u16 *) (o->script + 2)))
         {
           case 2:
-            *((u16 *) (o + 0xC8)) &= 0xFFF8;
+            o->flags &= 0xFFF8;
             e->kind = 0;
             break;
 
           case 0x23:
-            *((u16 *) (o + 0xC8)) &= 0xFFF9;
+            o->flags &= 0xFFF9;
             e->kind = 2;
             break;
 
           case 0x24:
-            *((u16 *) (o + 0xC8)) &= 0xFFF9;
+            o->flags &= 0xFFF9;
             e->kind = 1;
             break;
 
@@ -1736,72 +1736,72 @@ s32 bossfight_init(u8 **obj, u8 init)
 
       }
       else
-        if (((*((u16 **) (o + 0x1C))) != 0) && ((*(*((u16 **) (o + 0x1C)))) == 0x32))
+        if ((o->script != 0) && ((*((u16 *)o->script)) == 0x32))
       {
         {
-          u16 idx_ = (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8)))++;
-          e = &((PiEnt *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xC))[idx_];
+          u16 idx_ = gPlayer->bossFight->itemCount++;
+          e = (BossItem *)(&*(PiEnt *)&gPlayer->bossFight->items[idx_]);
         }
         ;
         e->kind = 5;
-        e->type = 0;
+        e->owner = 0;
         e->obj = o;
       }
       else
       {
         continue;
       }
-      *((PiV *) e->v) = *((PiV *) (o + 0xA0));
-      if (e->v[0] != 0.0f)
+      *(PiV *)&e->pos[0] = *(PiV *)&o->mtx[3][0];
+      if (((PiEnt *)e)->v[0] != 0.0f)
       {
-        *((u16 *) (&e->v[0])) = (((*((u16 *) (&e->v[0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&e->v[0]))) & 0x7F);
+        *(u16 *)&e->pos[0] = (((*(u16 *)&e->pos[0]) & 0xFF80) - 0x180) | ((*(u16 *)&e->pos[0]) & 0x7F);
       }
       ;
-      if (e->v[1] != 0.0f)
+      if (((PiEnt *)e)->v[1] != 0.0f)
       {
-        *((u16 *) (&e->v[1])) = (((*((u16 *) (&e->v[1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&e->v[1]))) & 0x7F);
+        *(u16 *)&e->pos[1] = (((*(u16 *)&e->pos[1]) & 0xFF80) - 0x180) | ((*(u16 *)&e->pos[1]) & 0x7F);
       }
       ;
-      if (e->v[2] != 0.0f)
+      if (((PiEnt *)e)->v[2] != 0.0f)
       {
         if (gPlayer || e)
         {
-          *((u16 *) (&e->v[2])) = (((*((u16 *) (&e->v[2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&e->v[2]))) & 0x7F);
+          *(u16 *)&e->pos[2] = (((*(u16 *)&e->pos[2]) & 0xFF80) - 0x180) | ((*(u16 *)&e->pos[2]) & 0x7F);
         }
         else
         {
-          *((u16 *) (&e->v[2])) = (((*((u16 *) (&e->v[2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&e->v[2]))) & 0x7F);
+          *(u16 *)&e->pos[2] = (((*(u16 *)&e->pos[2]) & 0xFF80) - 0x180) | ((*(u16 *)&e->pos[2]) & 0x7F);
         }
       }
       ;
     }
 
-    *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE64)) = 0;
-    *((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE14)) = ((u8 *) obj[0x2E]) + 0xA;
-    *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC)) = 0;
-    n = *((u16 *) ((*((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE14))) + 0x16));
+    *(s32 *)&gPlayer->bossFight->unkE64 = 0;
+    gPlayer->bossFight->racers[0].settings = (u16 *)(((u8 *) obj[0x2E]) + 0xA);
+    gPlayer->bossFight->racers[0].itemCount = 0;
+    n = *((u16 *) (((u8 *)gPlayer->bossFight->racers[0].settings) + 0x16));
     { s32 j; for (j = 0; j < n; j++)
     {
-      { PiEnt *e2; {
-        u16 idx_ = (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8)))++;
-        e2 = &((PiEnt *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xC))[idx_];
+      { BossItem *e2; {
+        u16 idx_ = gPlayer->bossFight->itemCount++;
+        e2 = (BossItem *)(&*(PiEnt *)&gPlayer->bossFight->items[idx_]);
       }
       ;
-      e2->type = 1;
+      e2->owner = 1;
       e2->obj = 0;
       e2->kind = 0; }
     } }
 
-    *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFC)) += n;
-    *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFD)) = 0;
-    *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFE)) = 0;
-    *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE01)) = 0;
+    gPlayer->bossFight->racers[0].itemCount += n;
+    gPlayer->bossFight->racers[0].dropCount = 0;
+    gPlayer->bossFight->racers[0].shotCount = 0;
+    gPlayer->bossFight->racers[0].deathTimer = 0;
     asset_load_persistent(gBossRewardModelIds, 0);
     if (D_800AEE36 != 0)
     {
       asset_load_temp(D_800AEE36);
     }
-    *((s32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE70)) = 0;
+    *(s32 *)&gPlayer->bossFight->state = 0;
     sfx_play(&gSfxPlayer, 0xD7, 0x32, 0x55, gPlayer, 1);
     return 1;
   }
@@ -1816,17 +1816,17 @@ s32 bossfight_init(u8 **obj, u8 init)
     v[2] = *((f32 *) ((*obj) + 0x78));
     sfx_play_3d(&gSfxPlayer, 0x1B3, 0x7F, 0x82, &gCameraMatrix, v, *obj, 2);
   }
-  *((u8 ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4)) = obj;
-  *((PiV *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE18)) = *((PiV *) ((*obj) + 0x70));
-  *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE24)) = *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE28)) = *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE2C)) = 0.0f;
-  *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE3C)) = 1.0f;
-  *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE30)) = 1.0f;
-  *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE34)) = 0.0f;
-  *((f32 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE38)) = 0.0f;
-  *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4C)) = 1;
-  *((f32 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE64)) = (f32 *) heap_reserve(0x50);
-  (*((f32 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE64)))[2] = -1.0f;
-  { u8 *pp; u8 *p0 = (u8 *)gPlayer; asm("":"=r"(p0):"0"(p0));for (i = 0; i < gCurLevel->enemyCount; i++)
+  gPlayer->bossFight->boss = (Enemy *)obj;
+  *(PiV *)&gPlayer->bossFight->racers[1].pos[0] = *((PiV *) ((*obj) + 0x70));
+  gPlayer->bossFight->racers[1].vel[0] = gPlayer->bossFight->racers[1].vel[1] = gPlayer->bossFight->racers[1].vel[2] = 0.0f;
+  gPlayer->bossFight->racers[1].unk24[0] = 1.0f;
+  gPlayer->bossFight->racers[1].dir[0] = 1.0f;
+  gPlayer->bossFight->racers[1].dir[1] = 0.0f;
+  gPlayer->bossFight->racers[1].dir[2] = 0.0f;
+  gPlayer->bossFight->racers[1].isBoss = 1;
+  gPlayer->bossFight->unkE64 = (f32 *) heap_reserve(0x50);
+  gPlayer->bossFight->unkE64[2] = -1.0f;
+  { u8 *pp; Player *p0 = (Player *)((u8 *)gPlayer); asm("":"=r"(p0):"0"(p0));for (i = 0; i < gCurLevel->enemyCount; i++)
   { asm("":"=r"(pp):"0"(p0));
     if (((u8 **) &gCurLevel->enemies[i]) == (*((u8 ***) ((*((u8 **) (((u8 *) pp) + 0x48C))) + 4))))
     {
@@ -1835,48 +1835,48 @@ s32 bossfight_init(u8 **obj, u8 init)
   }
   }
 
-  *((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE60)) = ((u8 *) obj[0x2E]) + 0xA;
-  *((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE6C)) = ((u8 *) obj[0x2E]) + 0x22;
-  *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE48)) = 0;
-  n = *((u16 *) ((*((u8 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE60))) + 0x16));
+  gPlayer->bossFight->racers[1].settings = (u16 *)(((u8 *) obj[0x2E]) + 0xA);
+  gPlayer->bossFight->aiSettings = (u16 *)(((u8 *) obj[0x2E]) + 0x22);
+  gPlayer->bossFight->racers[1].itemCount = 0;
+  n = *((u16 *) (((u8 *)gPlayer->bossFight->racers[1].settings) + 0x16));
   { s32 j2; for (j2 = 0; j2 < n; j2++)
   {
-    { PiEnt *e2; {
-      u16 idx_ = (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8)))++;
-      e2 = &((PiEnt *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xC))[idx_];
+    { BossItem *e2; {
+      u16 idx_ = gPlayer->bossFight->itemCount++;
+      e2 = (BossItem *)(&*(PiEnt *)&gPlayer->bossFight->items[idx_]);
     }
     ;
-    e2->type = 2;
+    e2->owner = 2;
     e2->obj = 0;
     e2->kind = 0; }
   } }
 
-  *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE48)) += n;
-  *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE49)) = 0;
-  *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4A)) = 0;
-  *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE4D)) = 0;
+  gPlayer->bossFight->racers[1].itemCount += n;
+  gPlayer->bossFight->racers[1].dropCount = 0;
+  gPlayer->bossFight->racers[1].shotCount = 0;
+  gPlayer->bossFight->racers[1].deathTimer = 0;
   if ((*((u16 *) (((u8 *) obj) + 0x9A))) == 0x62)
   {
     for (i = 0; i < 3; i++)
     {
       {
-        u16 idx_ = (*((u16 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 8)))++;
-        e = &((PiEnt *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xC))[idx_];
+        u16 idx_ = gPlayer->bossFight->itemCount++;
+        e = (BossItem *)(&*(PiEnt *)&gPlayer->bossFight->items[idx_]);
       }
       ;
-      e->type = 2;
+      e->owner = 2;
       e->obj = 0;
       e->kind = 4;
     }
 
   }
-  if ((*(*((u16 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE6C)))) >= 3)
+  if ((*gPlayer->bossFight->aiSettings) >= 3)
   {
-    *(*((u16 **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE6C))) = 2;
+    *gPlayer->bossFight->aiSettings = 2;
   }
-  if ((*((void **) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4))) != 0)
+  if (gPlayer->bossFight->boss != 0)
   {
-    char_anim_play(2, *(*((void ***) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 4))));
+    char_anim_play(2, gPlayer->bossFight->boss->chr);
   }
   return 1;
 }
@@ -1912,22 +1912,22 @@ typedef struct {
 #define PH_W (*(u8 **)(PH_PL + 0x48C))
 u8 bossfight_hit_racer(s32 who) {
     if (who == 0) {
-        PhuE *e = (PhuE *)PH_W;
-        if (e->cnt != 0) {
-            e->cnt += e->def[7] >> 1;
+        BossFight *e = (BossFight *)((PhuE *)gPlayer->bossFight);
+        if (e->racers[0].deathTimer != 0) {
+            e->racers[0].deathTimer += ((u8 *)e->racers[0].settings)[7] >> 1;
             return 1;
         }
-        if (e->busy != 0) {
+        if (e->racers[0].hopTimer != 0) {
             return 0;
         }
         sfx_play(&gSfxPlayer, 0xD8, 0x7F, 100, gPlayer, 1);
-    } else if ((u8)(PH_W[0xE4F] - 5) < 12) {
+    } else if ((u8)(gPlayer->bossFight->racers[1].hopTimer - 5) < 12) {
         return 0;
     }
     if (who == 0) {
-        *(u16 *)(PH_PL + 0xC8) = 0x25;
-        *(u16 *)(PH_PL + 0xCA) = 0;
-        player_add_health(gPlayer, -*(u16 *)(*(u8 **)(*(u8 **)PH_W + 0xB8) + 0x22));
+        gPlayer->anim = 0x25;
+        gPlayer->animFrame = 0;
+        player_add_health(gPlayer, -*(u16 *)(gPlayer->bossFight->player->params + 0x22));
         switch ((u8)(((u8 (*)(void))rand_byte)() % 6)) {
             case 0:
                 sfx_play_voice_line(&gSfxPlayer, 0x87, 0x7F, 100, &gCameraMatrix, 0, 1);
@@ -1948,20 +1948,20 @@ u8 bossfight_hit_racer(s32 who) {
                 sfx_play_voice_line(&gSfxPlayer, 0x81, 0x7F, 100, &gCameraMatrix, 0, 1);
                 break;
         }
-        *(s32 *)(PH_PL + 0x318) = 0;
-        if (*(s32 *)(PH_PL + 0xFC) == 0) {
+        gPlayer->hurtTimer = 0;
+        if (gPlayer->health == 0) {
             sfx_stop_owner(&gSfxPlayer, gPlayer);
         }
     } else {
-        ai_play_sfx(**(s32 **)(PH_W + 4), 1);
-        if (*(s32 **)(PH_W + 4) != 0) {
-            char_anim_play(5, **(s32 **)(PH_W + 4));
+        ai_play_sfx(*(s32 *)&gPlayer->bossFight->boss->chr, 1);
+        if (gPlayer->bossFight->boss != 0) {
+            char_anim_play(5, *(s32 *)&gPlayer->bossFight->boss->chr);
         }
     }
     {
-        PhuE *e = &((PhuE *)PH_W)[0] + 0;
-        e = (PhuE *)(PH_W + who * 0x4C);
-        e->cnt += e->def[7];
+        BossFight *e = (BossFight *)(&*(PhuE *)&gPlayer->bossFight->player + 0);
+        e = (BossFight *)((PhuE *)(((u8 *)gPlayer->bossFight) + who * 0x4C));
+        e->racers[0].deathTimer += ((u8 *)e->racers[0].settings)[7];
     }
     return 1;
 }
@@ -2328,23 +2328,23 @@ f32 collision_get_floor(f32 x, f32 z, f32 *nrm, u8 *kind)
     (M)[6] = *(f32 *)(o + 0x94) * s;                                                                                   \
     (M)[10] = *(f32 *)(o + 0x98) * s;                                                                                  \
     (M)[15] = 1.0f;
-void collision_world_to_obj(u8 *o, f32 *m, f32 *out, f32 x, f32 y, f32 z) {
+void collision_world_to_obj(u8 *o, f32 *m, BossFight *out, f32 x, f32 y, f32 z) {
     f32 t[16];
     f32 s;
 
     if (m == NULL) {
         CTT_BUILD(t);
-        out[0] = x - *(f32 *)(o + 0xA0);
-        out[1] = y - *(f32 *)(o + 0xA4);
-        out[2] = z - *(f32 *)(o + 0xA8);
+        *(f32 *)&out->player = x - *(f32 *)(o + 0xA0);
+        *(f32 *)&out->boss = y - *(f32 *)(o + 0xA4);
+        *(f32 *)&out->itemCount = z - *(f32 *)(o + 0xA8);
         mtx_mul_vec3(out, t, out);
     } else {
         if (m[15] == 0.0f) {
             CTT_BUILD(m);
         }
-        out[0] = x - *(f32 *)(o + 0xA0);
-        out[1] = y - *(f32 *)(o + 0xA4);
-        out[2] = z - *(f32 *)(o + 0xA8);
+        *(f32 *)&out->player = x - *(f32 *)(o + 0xA0);
+        *(f32 *)&out->boss = y - *(f32 *)(o + 0xA4);
+        *(f32 *)&out->itemCount = z - *(f32 *)(o + 0xA8);
         mtx_mul_vec3(out, m, out);
     }
 }
@@ -3157,7 +3157,7 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
     s32 n, n2, i, k, gx, gz, gx0, gz0, gx1, gz1;
     u8 hit;
     CadN *l;
-    u8 *e;
+    LevelObj *e;
     u8 *gb;
     u8 *tp;
     u8 *gc;
@@ -3208,11 +3208,11 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                     l = c->head;
                 }
                 for (; l != NULL; l = l->next) {
-                    e = (u8 *)gCollisionObjs + l->id * 0xD0;
-                    if (!(e[0xCC] & 1)) {
-                        if (*(s16 *)(e + 0xB0) <= pos[0] + r && *(s16 *)(e + 0xB4) <= pos[2] + r &&
-                            *(s16 *)(e + 0xB2) <= pos[1] + r && pos[0] - r <= *(s16 *)(e + 0xB6) &&
-                            pos[2] - r <= *(s16 *)(e + 0xBA) && pos[1] - r <= *(s16 *)(e + 0xB8)) {
+                    e = (LevelObj *)((u8 *)gCollisionObjs + l->id * 0xD0);
+                    if (!(e->flagsCC & 1)) {
+                        if (e->worldMinX <= pos[0] + r && e->worldMinZ <= pos[2] + r &&
+                            e->worldMinY <= pos[1] + r && pos[0] - r <= e->worldMaxX &&
+                            pos[2] - r <= e->worldMaxZ && pos[1] - r <= e->worldMaxY) {
                             for (i = 0; i < n; i++) {
                                 if (ids[i] == l->id) {
                                     i = n + 1;
@@ -3227,8 +3227,8 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                             }
                         }
                     } else {
-                        if (*(s16 *)(e + 0xB0) <= pos[0] + r && *(s16 *)(e + 0xB4) <= pos[2] + r &&
-                            pos[0] - r <= *(s16 *)(e + 0xB6) && pos[2] - r <= *(s16 *)(e + 0xBA)) {
+                        if (e->worldMinX <= pos[0] + r && e->worldMinZ <= pos[2] + r &&
+                            pos[0] - r <= e->worldMaxX && pos[2] - r <= e->worldMaxZ) {
                             for (i = 0; i < n2; i++) {
                                 if (ids2[i] == l->id) {
                                     i = n2 + 1;
@@ -3244,40 +3244,40 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
         } while (++gx0 < gx1);
         }
         for (i = 0; i < n; i++) {
-            e = (u8 *)gCollisionObjs + ids[i] * 0xD0;
-            f = *(u16 *)(e + 0xC8);
+            e = (LevelObj *)((u8 *)gCollisionObjs + ids[i] * 0xD0);
+            f = e->flags;
             if (f & 4) {
                 if ((!(f & 0x800) || mode != 2) && (!(f & 0x2000) || mode == 3) && (!(f & 0x8000) || mode != 3)) {
-                    s = 1.0f / *(f32 *)(e + 0x20);
-                    m[0][0] = *(f32 *)(e + 0x70) * s * s;
-                    m[1][0] = *(f32 *)(e + 0x74) * s * s;
-                    m[2][0] = *(f32 *)(e + 0x78) * s * s;
-                    m[0][1] = *(f32 *)(e + 0x80) * s * s;
-                    m[1][1] = *(f32 *)(e + 0x84) * s * s;
-                    m[2][1] = *(f32 *)(e + 0x88) * s * s;
-                    m[0][2] = *(f32 *)(e + 0x90) * s * s;
-                    m[1][2] = *(f32 *)(e + 0x94) * s * s;
-                    m[2][2] = *(f32 *)(e + 0x98) * s * s;
-                    lp[0] = pos[0] - *(f32 *)(e + 0xA0);
-                    lp[1] = pos[1] - *(f32 *)(e + 0xA4);
-                    lp[2] = pos[2] - *(f32 *)(e + 0xA8);
+                    s = 1.0f / e->scale;
+                    m[0][0] = e->mtx[0][0] * s * s;
+                    m[1][0] = e->mtx[0][1] * s * s;
+                    m[2][0] = e->mtx[0][2] * s * s;
+                    m[0][1] = e->mtx[1][0] * s * s;
+                    m[1][1] = e->mtx[1][1] * s * s;
+                    m[2][1] = e->mtx[1][2] * s * s;
+                    m[0][2] = e->mtx[2][0] * s * s;
+                    m[1][2] = e->mtx[2][1] * s * s;
+                    m[2][2] = e->mtx[2][2] * s * s;
+                    lp[0] = pos[0] - e->mtx[3][0];
+                    lp[1] = pos[1] - e->mtx[3][1];
+                    lp[2] = pos[2] - e->mtx[3][2];
                     mtx_mul_vec3(lp, (f32 *)m, lp);
                     rs = r * s;
-                    tp = *(u8 **)(e + 8);
+                    tp = e->model;
                     axis = 3;
                     if (collision_circle_in_shape(e, *(u8 **)(tp + 0x18), lp[1], lp[2], rs, &axis, 0) & 0xFF) {
-                        tp = *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x14;
+                        tp = *(u8 **)(e->model + 0x18) + 0x14;
                         axis = 3;
                         if (collision_circle_in_shape(e, tp, lp[0], lp[2], rs, &axis, 1) &
                             0xFF) {
-                            tp = *(u8 **)(*(u8 **)(e + 8) + 0x18) + 0x28;
+                            tp = *(u8 **)(e->model + 0x18) + 0x28;
                             axis = 3;
                             if (collision_circle_in_shape(e, tp, lp[0], lp[1], rs, &axis,
                                                    2) &
                                 0xFF) {
                                 if (trig) {
                                     trigger_check_collide(e, gCurLevel, 0);
-                                    t = *(u16 **)(e + 0x1C);
+                                    t = e->script;
                                     if (t != NULL && (*t == 0x15 || *t == 0x45 || *t == 0x58) && id != NULL &&
                                         *id != -1) {
                                         ((s16 *)t)[5] = *id;
@@ -3298,21 +3298,21 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
             { CAD_DIV8(pos[0]); CAD_DIV8(pos[1]); CAD_DIV8(pos[2]); return 1; }
         }
         if (n2 != 0) for (i = 0; i < n2; i++) {
-            e = (u8 *)gCollisionObjs + ids2[i] * 0xD0;
-            ed = *(u8 **)(*(u8 **)(e + 8) + 0x1C);
-            vt = *(s32 *)(*(u8 **)(e + 8) + 0xC);
+            e = (LevelObj *)((u8 *)gCollisionObjs + ids2[i] * 0xD0);
+            ed = *(u8 **)(e->model + 0x1C);
+            vt = *(s32 *)(e->model + 0xC);
             if (gCollisionReverse != 0) {
                 k = 0;
             } else {
                 k = *(s32 *)ed - 1;
             }
             while (gCollisionReverse != 0 ? k < *(s32 *)ed : k >= 0) {
-                mtxf_mul_vec3s(va, e + 0x70, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 4) * 0x10);
+                mtxf_mul_vec3s(va, e->mtx, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 4) * 0x10);
                 dx = va[0] - pos[0];
                 dz = va[2] - pos[2];
                 ee = (u8 *)(k * 8) + *(s32 *)(ed + 0x10);
                 {
-                    s32 *ctl = *(s32 **)(e + 4);
+                    s32 *ctl = e->drawMtx;
                     s32 c0 = (ctl[0] & -0x10000) >> 16;
                     if (c0 > 0) {
                         en = *(S2 *)ee;
@@ -3329,7 +3329,7 @@ u8 collision_sphere_hits(f32 *pos, f32 r, u8 trig, s16 *id, u8 ground, s32 mode)
                 }
                 if ((en.a != 0 || en.b != 0) &&
                     __builtin_fabs(dx * en.a + dz * en.b) * 0.00390625 < r - 0.008f) {
-                    mtxf_mul_vec3s(vb, e + 0x70, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 6) * 0x10);
+                    mtxf_mul_vec3s(vb, e->mtx, vt + *(u16 *)(*(u8 **)(ed + 0x10) + k * 8 + 6) * 0x10);
 { f32 p, q; p = va[0] - vb[0]; { f32 r = p; p = dx * r; } q = va[2] - vb[2]; { f32 r = q; q = dz * r; } ta = p + q; }
                     ex = vb[0] - pos[0];
                     ez = vb[2] - pos[2];
@@ -4000,7 +4000,7 @@ void player_slip_off_edge(f32 *pos, u8 *pl) {
     u8 hit;
     u8 found;
     s32 idx;
-    u8 *obj;
+    LevelObj *obj;
     f32 len;
     u16 v;
 
@@ -4012,11 +4012,11 @@ void player_slip_off_edge(f32 *pos, u8 *pl) {
     gCollisionStepHit = hit;
     found = 0;
     if (idx != 0) {
-        obj = gCurLevel->objs + (idx * 0xD0 - 0xD0);
+        obj = (LevelObj *)((u8 *)&gCurLevel->objs[idx - 1]);
     } else {
         obj = NULL;
     }
-    if (gCollisionStepHit == 0 || (obj != NULL && *(u8 **)(obj + 0xC) != NULL && *(s16 *)(*(u8 **)(obj + 0xC) + 8) == 0xA)) {
+    if (gCollisionStepHit == 0 || (obj != NULL && obj->props != NULL && obj->props->kind == 0xA)) {
         acc[0] = acc[2] = 0.0f;
         for (i = 0; i < 4; i++) {
             d[0] = d[2] = 0.0f;
@@ -4109,13 +4109,13 @@ inline void collision_break_at(f32 x, f32 z) {
     }
 }
 
-void level_enter_door(u8 *o) {
+void level_enter_door(LevelObj *o) {
     u8 *t;
     u8 fade;
     u16 cur;
 
     cur = gCurLevel->id;
-    if (cur != (*(LevelObjProps **)(o + 0xC))->destLevel) {
+    if (cur != o->props->destLevel) {
         if (cur >= 2) {
             if ((cur != 0x10) & (cur != 9)) {
                 if ((cur != 5) & (cur != 10)) {
@@ -4127,25 +4127,25 @@ void level_enter_door(u8 *o) {
     }
     {
         fade = 0;
-        t = level_find_nth_type4_obj((*(LevelObjProps **)(o + 0xC))->destEntry);
-        if ((*(LevelObjProps **)(o + 0xC))->kind == 1) {
+        t = level_find_nth_type4_obj(o->props->destEntry);
+        if (o->props->kind == 1) {
             player_set_anim(3, gPlayer);
             *(s32 *)((u8 *)gPlayer + 0x2F0) = 0;
             gLevelExitTimer = 0x1E;
             screen_wipe_start(0x1E, 1, 0);
             fade = 0x3C;
-            if (gCurLevel->id != (*(LevelObjProps **)(o + 0xC))->destLevel) {
+            if (gCurLevel->id != o->props->destLevel) {
                 sfx_fade_all(0x1E);
             }
-            gExitDirX = *(f32 *)(o + 0x90);
-            gExitDirZ = *(f32 *)(o + 0x98);
+            gExitDirX = o->mtx[2][0];
+            gExitDirZ = *(f32 *)(((u8 *)o) + 0x98);
         } else {
-            if ((*(LevelObjProps **)(o + 0xC))->kind != 4) {
+            if (o->props->kind != 4) {
                 fade = 0x1E;
                 screen_wipe_start(0xF, 3, 1);
             }
             gLevelExitTimer = 0;
-            if (gCurLevel->id != (*(LevelObjProps **)(o + 0xC))->destLevel) {
+            if (gCurLevel->id != (*(LevelObjProps **)(((u8 *)o) + 0xC))->destLevel) {
                 sfx_fade_all(0xF);
             }
         }
@@ -4159,8 +4159,8 @@ void level_enter_door(u8 *o) {
         gCameraBlend = 1.0f;
     }
 end:
-    gNextLevelEntry = (*(LevelObjProps **)(o + 0xC))->destEntry;
-    gNextLevel = (*(LevelObjProps **)(o + 0xC))->destLevel;
+    gNextLevelEntry = o->props->destEntry;
+    gNextLevel = (*(LevelObjProps **)(((u8 *)o) + 0xC))->destLevel;
 }
 
 const u32 rodata_800C1760[] __asm__("D_800C1760") = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
@@ -4211,7 +4211,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     u8 r;
     f32 top;
     f32 ly;
-    u8 *hang;
+    LevelObj *hang;
     u8 trig;
     u8 open;
     u8 land;
@@ -4221,7 +4221,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     f32 oz;
     s32 cnt;
     s32 i;
-    u8 *o;
+    LevelObj *o;
     u8 *e;
 
     push = *(CVec *)&D_800C1760;
@@ -4246,7 +4246,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     }
     OP(0x2E0, CVec) = OP(0x2D4, CVec);
     if (OP(0x43C, u16) != 0) {
-        u8 *t = gCurLevel->objs + (OP(0x43C, u16) * 0xD0 - 0xD0);
+        u8 *t = (u8 *)&gCurLevel->objs[OP(0x43C, u16) - 1];
         u8 *s = *(u8 **)(t + 0x10);
         if (s != NULL && s[0xD3] == 1 &&
             (*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14) != 0.0f ||
@@ -4316,11 +4316,11 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     p.y += dy;
     OPF(0x35C) += dy;
     {
-    u8 *o = (u8 *)CRO(&p, (u8 *)pl + 0x358, 4.0f, 0, 1);
+    LevelObj *o = (LevelObj *)((u8 *)CRO(&p, (u8 *)pl + 0x358, 4.0f, 0, 1));
     if (o != NULL) {
-        if (o[0x98] != 0) {
-            if ((o[0x99] == 2) | (o[0x99] == 4)) {
-                o[0x98] = 100;
+        if (*(u8 *)&o->mtx[2][2] != 0) {
+            if ((((u8 *)o)[0x99] == 2) | (((u8 *)o)[0x99] == 4)) {
+                *(u8 *)&o->mtx[2][2] = 100;
             }
         }
         if (gCheatInvincible != 0) {
@@ -4394,7 +4394,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     for (i = 0; i < cl.n; i++) {
         CVec *n = &cl.pos[i];
         s32 c0 = cnt;
-        o = cl.objs[i];
+        o = (LevelObj *)cl.objs[i];
         if (n->y > 0.6f && OPF(0x2D8) < 0.0f) {
             land = 0;
             OP(0x2D4, CVec).y = 0.0f;
@@ -4409,12 +4409,12 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         OPF(0x44C) = oz - p.z;
                     }
                 }
-                if (*(s32 *)o != 0) {
-                    gCameraParams = (void *)(*(s32 *)o + 2);
+                if (*(s32 *)&o->drawData != 0) {
+                    gCameraParams = (void *)(*(s32 *)&o->drawData + 2);
                     trig = 1;
                 }
                 trigger_check_collide(o, gCurLevel, 2);
-                if (*(void **)(o + 0x10) != NULL) {
+                if (o->mover != NULL) {
                     OP(0x43C, u16) = cl.kinds[i];
                     cl.c = cl.kinds[i];
                 }
@@ -4425,7 +4425,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
             }
         } else {
             if ((n->y < -0.5f) & (o != NULL)) {
-                if ((f32)(*(s16 *)(o + 0xB2) / 8) > p.y + 4.0f && OP(0x328, u8) != 0) {
+                if ((f32)(o->worldMinY / 8) > p.y + 4.0f && OP(0x328, u8) != 0) {
                     OPF(0x2D8) = 0.0f;
                     goto setpush;
                 }
@@ -4440,10 +4440,10 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         if (o != NULL) {
             u8 *k;
             trigger_check_collide(o, gCurLevel, 1);
-            if (*(s32 *)(o + 0x1C) != 0) {
+            if (*(s32 *)&o->script != 0) {
                 levobj_run(o, &cl, 1);
             }
-            k = *(u8 **)(o + 0xC);
+            k = *(u8 **)(&o->props);
             if (k != NULL) {
                 switch (k[3]) {
                     case 2:
@@ -4451,7 +4451,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         cnt++;
                         break;
                     case 0:
-                        switch ((*(LevelObjProps **)(o + 0xC))->kind) {
+                        switch (o->props->kind) {
                             case 3:
                                 break;
                             case 8:
@@ -4460,14 +4460,14 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             case 6:
                                 player_set_anim(3, pl);
                                 OP(0xC0, s8) = 1;
-                                OPF(0x30) -= (OPF(0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.1f;
-                                OPF(0x38) -= (OPF(0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.1f;
+                                OPF(0x30) -= (OPF(0x30) - o->mtx[3][0] / 8.0f) * 0.1f;
+                                OPF(0x38) -= (OPF(0x38) - o->mtx[3][2] / 8.0f) * 0.1f;
                                 break;
                             case 7: {
-                                f32 d = *(f32 *)(o + 0x70) * OPF(0x2D4) + *(f32 *)(o + 0x78) * OPF(0x2DC);
+                                f32 d = *(f32 *)(o->mtx) * OPF(0x2D4) + *(f32 *)(((u8 *)o) + 0x78) * OPF(0x2DC);
                                 cnt++;
                                 if (d > 0.0f) {
-                                    if (__builtin_fabs(*(f32 *)(o + 0x70)) > 0.1f) {
+                                    if (__builtin_fabs(o->mtx[0][0]) > 0.1f) {
                                         OP(0x320, s32) = 1;
                                     } else {
                                         OP(0x320, s32) = 2;
@@ -4479,11 +4479,11 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                     case 0:
                                         break;
                                     case 1:
-                                        OPF(0x324) = *(f32 *)(o + 0xA8);
+                                        OPF(0x324) = o->mtx[3][2];
                                         OPD8(OPF(0x324));
                                         break;
                                     case 2:
-                                        OPF(0x324) = *(f32 *)(o + 0xA0);
+                                        OPF(0x324) = o->mtx[3][0];
                                         OPD8(OPF(0x324));
                                         break;
                                 }
@@ -4491,24 +4491,24 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             }
                             case 0x11:
                                 cnt++;
-                                if (__builtin_fabs(*(f32 *)(o + 0x70)) > 0.1f) {
+                                if (__builtin_fabs(o->mtx[0][0]) > 0.1f) {
                                     OP(0x320, s32) = 1;
                                 } else {
                                     OP(0x320, s32) = 2;
                                 }
                                 switch (OP(0x320, u32)) {
                                                                         case 1:
-                                        OPF(0x324) = *(f32 *)(o + 0xA8);
+                                        OPF(0x324) = o->mtx[3][2];
                                         OPD8(OPF(0x324));
                                         break;
                                     case 2:
-                                        OPF(0x324) = *(f32 *)(o + 0xA0);
+                                        OPF(0x324) = o->mtx[3][0];
                                         OPD8(OPF(0x324));
                                         break;
                                 }
                                 break;
                             case 0xB: {
-                                f32 d = *(f32 *)(o + 0x70) * OPF(0x2D4) + *(f32 *)(o + 0x78) * OPF(0x2DC);
+                                f32 d = *(f32 *)(o->mtx) * OPF(0x2D4) + *(f32 *)(((u8 *)o) + 0x78) * OPF(0x2DC);
                                 cnt++;
                                 if (d > 0.0f) {
                                     OP(0x320, s32) = 3;
@@ -4532,14 +4532,14 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 OP(0x320, s32) = 3;
                                 if (az < ax) {
                                     if (ax > 0.2f) {
-                                        OPF(0x324) = *(f32 *)(o + 0xA8);
+                                        OPF(0x324) = o->mtx[3][2];
                                         OPD8(OPF(0x324));
-                                        OPF(0x438) -= (OPF(0x38) - *(f32 *)(o + 0xA8) / 8.0f) * 0.02f;
+                                        OPF(0x438) -= (OPF(0x38) - o->mtx[3][2] / 8.0f) * 0.02f;
                                     }
                                 } else if (az > 0.2f) {
-                                    OPF(0x324) = *(f32 *)(o + 0xA0);
+                                    OPF(0x324) = o->mtx[3][0];
                                     OPD8(OPF(0x324));
-                                    OPF(0x430) -= (OPF(0x30) - *(f32 *)(o + 0xA0) / 8.0f) * 0.02f;
+                                    OPF(0x430) -= (OPF(0x30) - o->mtx[3][0] / 8.0f) * 0.02f;
                                 }
                                 break;
                             }
@@ -4547,10 +4547,10 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                 OP(0x440, u16) = cl.kinds[i];
                                 break;
                         }
-                        if ((*(LevelObjProps **)(o + 0xC))->flags & 0x80) {
-                            if (p.y + 4.0f < (f32)(*(s16 *)(o + 0xB2) / 8)) {
-                                if (*(s32 *)o != 0) {
-                                    gCameraParams = (void *)(*(s32 *)o + 2);
+                        if (o->props->flags & 0x80) {
+                            if (p.y + 4.0f < (f32)(o->worldMinY / 8)) {
+                                if (*(s32 *)&o->drawData != 0) {
+                                    gCameraParams = (void *)(*(s32 *)&o->drawData + 2);
                                     trig = 1;
                                 }
                                 player_ledge_grab(pl, o);
@@ -4559,16 +4559,16 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             }
                         }
                         {
-                            u16 fl = (*(LevelObjProps **)(o + 0xC))->flags;
+                            u16 fl = o->props->flags;
                             if (fl & 1) {
                                 cnt += cnt == c0;
                             }
                             if (fl & 4) {
                                 OP(0x43E, u16) = cl.kinds[i];
                                 cnt++;
-                                if (p.y + 3.0f < (f32) * (s16 *)(o + 0xB2)) {
-                                    if (*(s32 *)o != 0) {
-                                        gCameraParams = (void *)(*(s32 *)o + 2);
+                                if (p.y + 3.0f < (f32) o->worldMinY) {
+                                    if (*(s32 *)&o->drawData != 0) {
+                                        gCameraParams = (void *)(*(s32 *)&o->drawData + 2);
                                         trig = 1;
                                     }
                                     if (OP(0x2F0, s32) != 9) {
@@ -4578,34 +4578,34 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                             }
                         }
                         {
-                            u8 h = (*(LevelObjProps **)(o + 0xC))->hazard;
+                            u8 h = o->props->hazard;
                             if (h != 0 && OP(0x318, s32) == 0) {
                                 haz = h;
                             }
                         }
                         break;
                     case 5: {
-                        f32 iw = 1.0f / *(f32 *)(o + 0x20);
-                        f32 cx = *(f32 *)(o + 0xA0) / 8.0f;
-                        f32 cy = *(f32 *)(o + 0xA4) / 8.0f;
+                        f32 iw = 1.0f / o->scale;
+                        f32 cx = o->mtx[3][0] / 8.0f;
+                        f32 cy = o->mtx[3][1] / 8.0f;
                         f32 f;
                         iw = iw * iw;
-                        f = *(f32 *)(o + 0x70) * iw * (p.x - cx) + *(f32 *)(o + 0x74) * iw * (p.y - cy) +
-                            *(f32 *)(o + 0x78) * iw * (p.z - *(f32 *)(o + 0xA8) / 8.0f);
-                        f = (f - (f32)(*(s16 *)(*(u8 **)(o + 8) + 0x20) / 8)) /
-                            (f32)((*(s16 *)(*(u8 **)(o + 8) + 0x26) - *(s16 *)(*(u8 **)(o + 8) + 0x20)) / 8);
-                        f = (f * (f32)((*(LevelObjProps **)(o + 0xC))->pushFar - (*(LevelObjProps **)(o + 0xC))->kind) +
-                             (f32) * (s16 *)(*(u8 **)(o + 0xC) + 8)) /
+                        f = o->mtx[0][0] * iw * (p.x - cx) + o->mtx[0][1] * iw * (p.y - cy) +
+                            o->mtx[0][2] * iw * (p.z - o->mtx[3][2] / 8.0f);
+                        f = (f - (f32)(*(s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 8)) + 0x20) / 8)) /
+                            (f32)((*(s16 *)(*(u8 **)((u8 *)(&o->model)) + 0x26) - *(s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 8)) + 0x20)) / 8);
+                        f = (f * (f32)(o->props->pushFar - o->props->kind) +
+                             (f32) * (s16 *)(*(u8 **)((u8 *)(((u8 *)o) + 0xC)) + 8)) /
                             100.0f;
-                        OPF(0x430) += *(f32 *)(o + 0x70) * f;
-                        if (*(f32 *)(o + 0x74) > 0.0f) {
+                        OPF(0x430) += o->mtx[0][0] * f;
+                        if (o->mtx[0][1] > 0.0f) {
                             if (OPF(0x2D8) == 0.0f) {
                                 OPF(0x34) += 1.125f;
                             }
                             ((void (*)(void **))player_start_fall)(pl);
                         }
-                        OPF(0x2D8) += *(f32 *)(o + 0x74) * f * 2.25f;
-                        OPF(0x438) += *(f32 *)(o + 0x78) * f;
+                        OPF(0x2D8) += o->mtx[0][1] * f * 2.25f;
+                        OPF(0x438) += o->mtx[0][2] * f;
                         if (__builtin_fabs(OPF(0x430)) > 3.0) {
                             OPF(0x430) *= 0.8f;
                         }
@@ -4615,19 +4615,19 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                         break;
                     }
                     case 4:
-                        if (!((*(LevelObjProps **)(o + 0xC))->doorFlags & 1) && gLevelExitKind == 0) {
+                        if (!(o->props->doorFlags & 1) && gLevelExitKind == 0) {
                             level_enter_door(o);
                         }
                         break;
                 }
             }
-            if ((*(u16 *)(o + 0xC8) & 4) && !(o[0xCC] & 1)) {
+            if ((o->flags & 4) && !(o->flagsCC & 1)) {
                 f32 d = n->x * OPF(0x2A8) + n->z * OPF(0x2B0);
                 if (d < -0.99f) {
                     OP(0x329, s8) = 1;
                 }
                 if (d < -0.6f) {
-                    top = *(s16 *)(o + 0xB8);
+                    top = o->worldMaxY;
                     OPD8(top);
                     if (top - 9.0f < p.y && p.y < top - 0.5f) {
                         player_swing_update(pl, o, n);
@@ -4637,16 +4637,16 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                     player_end_b_move(pl);
                 }
             }
-            e = *(u8 **)(o + 0x10);
+            e = *(u8 **)(&o->mover);
             if (e != NULL && (e[0xCC] & 8)) {
                 s32 st = OP(0x2F0, s32);
                 u8 *s;
                 CVec dv;
                 if ((u32)(st - 1) >= 2 && ((st != 4) & (st != 0xD)) && st != 5 &&
-                    p.y + 10.0f < (f32) * (s16 *)(o + 0xB8)) {
+                    p.y + 10.0f < (f32) o->worldMaxY) {
                     OP(0x329, s8) = 0;
                 }
-                s = *(u8 **)(o + 0x10);
+                s = *(u8 **)(&o->mover);
                 dv = *(CVec *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[6] * 0x38);
                 dv.x -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38);
                 dv.y -= *(f32 *)(*(u8 **)(s + 0x98) + (*(u8 **)(s + 0x9C) + *(s16 *)(s + 0xCA) * 0x2C)[5] * 0x38 + 4);
@@ -4655,7 +4655,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                 *(f32 *)(s + 0x80) += (dv.x * vel.x + dv.y * vel.y + dv.z * vel.z) * 0.003f;
             }
         }
-        if (cl.flags[i] == 3 && (o == NULL || *(u8 **)(o + 0xC) == NULL || !((*(LevelObjProps **)(o + 0xC))->flags & 0x1000))) {
+        if (cl.flags[i] == 3 && (o == NULL || *(u8 **)(&o->props) == NULL || !(o->props->flags & 0x1000))) {
             ly = cl.ly;
             OPD8(ly);
             if (ly - 9.0f < p.y && p.y < ly + 0.5f && OPF(0x2D8) < 0.0f) {

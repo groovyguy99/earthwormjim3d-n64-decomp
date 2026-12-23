@@ -124,7 +124,7 @@ inline void camera_collide_point(Vec3CC *from, Vec3CC *to) {
     Vec3CC b;
     a = *from;
     b = *to;
-    a.y = b.y = *(f32 *)(*(u8 **)((u8 *)gPlayer + 0x48C) + 0xDD0) + 8.0f;
+    a.y = b.y = gPlayer->bossFight->racers[0].pos[1] + 8.0f;
     hit.x1C = 0;
     ((void (*)(RayHit *, Vec3CC *, Vec3CC, f32))collision_push_from_walls)(&hit, &b, a, 5.0f);
     to->x = b.x;

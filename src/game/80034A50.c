@@ -95,10 +95,10 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
       *((s16 *) ((*((u8 **) (obj + 8))) + 0x2A)) = c + ext;
       *((s16 *) ((*((u8 **) (obj + 8))) + 0x24)) = c - ext;
     }
-    lo = gCurLevel->collisionCellSize * (*((u16 *) (((u8 *) gCurLevel) + 0x16)));
+    lo = gCurLevel->collisionCellSize * gCurLevel->cellScale;
     ext *= ((f32 *) obj)[0x20 / (sizeof(f32))];
     c = (((s16 *) obj)[0xB6 / (sizeof(s16))] + ((s16 *) obj)[0xB0 / (sizeof(s16))]) * 0.5f;
-    lim = lo * (*((u16 *) (((u8 *) gCurLevel) + 0x18)));
+    lim = lo * gCurLevel->gridWidth;
     { s16 q; if (lim < (c + ext)) q = lim; else q = c + ext; ((s16 *) obj)[0xB6 / (sizeof(s16))] = q; }
     if ((c - ext) < 0.0f)
     {
@@ -112,7 +112,7 @@ void shadow_volume_build(u8 *obj, s16 a1, void *a2)
     ((s16 *) obj)[0xB8 / (sizeof(s16))] = c + ext;
     ((s16 *) obj)[0xB2 / (sizeof(s16))] = c - ext;
     c = (((s16 *) obj)[0xBA / (sizeof(s16))] + ((s16 *) obj)[0xB4 / (sizeof(s16))]) * 0.5f;
-    lim = lo * (*((u16 *) (((u8 *) gCurLevel) + 0x1A)));
+    lim = lo * gCurLevel->gridHeight;
     { s16 q; if (lim < (c + ext)) q = lim; else q = c + ext; ((s16 *) obj)[0xBA / (sizeof(s16))] = q; }
     if ((c - ext) < 0.0f)
     {

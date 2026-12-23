@@ -57,11 +57,11 @@ void asset_stream_update(void) {
     u32 j;
     u16 a;
     u16 b;
-    if ((gCurLevel == 0) || (gCurLevel->count == 0)) {
+    if ((gCurLevel == 0) || (((AsuL *)gCurLevel)->count == 0)) {
         return;
     }
-    for (i = 0; i < gCurLevel->count; i++) {
-        s = &gCurLevel->s[i];
+    for (i = 0; i < ((AsuL *)gCurLevel)->count; i++) {
+        s = &((AsuL *)gCurLevel)->s[i];
         if (s->timer == 0) {
             if (s->swap) {
                 if ((++s->cur) == s->n) {

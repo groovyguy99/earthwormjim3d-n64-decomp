@@ -4,6 +4,14 @@
 #include "vec3f.h"
 
 #include "enemy.h"
+#include "objpool.h"
+
+typedef struct {
+    /* 0x00 */ LevelGridLink *objs;
+    /* 0x04 */ EnemyGridLink *enemies;
+    u8 pad8[0xC];
+    /* 0x14 */ s16 region;  /* -1 for none */
+} LevelGridCell;  /* size 0x18 */
 
 typedef struct {
     /* 0x00 */ u16 brightness;
@@ -65,10 +73,17 @@ typedef struct {
 typedef struct {
     u8 pad0[0x8];
     /* 0x008 */ u16 objCount;
-    /* 0x00C */ u8 *objs;  /* level objects, 0xD0 bytes each */
+    /* 0x00C */ LevelObj *objs;
     /* 0x010 */ u8 *objMtxs;  /* one matrix per level object */
     /* 0x014 */ u16 collisionCellSize;
-    u8 pad16[0xEE];
+    /* 0x016 */ u16 cellScale;  /* a cell is collisionCellSize * cellScale wide */
+    /* 0x018 */ u16 gridWidth;
+    /* 0x01A */ u16 gridHeight;
+    /* 0x01C */ s32 regionMasks[40];  /* regions visible from each region */
+    /* 0x0BC */ LevelGridCell *grid;
+    /* 0x0C0 */ SpawnedObjPool *objPool;
+    /* 0x0C4 */ s32 beamTargets[15];  /* indexes into objs */
+    /* 0x100 */ s32 beamTargetCount;
     /* 0x104 */ s32 enemyCount;
     /* 0x108 */ Enemy *enemies;
     /* 0x10C */ s32 activeEnemies[20];  /* indexes into enemies */
@@ -100,7 +115,9 @@ typedef struct {
     /* 0x306 */ u8 fogB;
     u8 pad307[0x9];
     /* 0x310 */ s32 slotSwitchId;  /* switch id of slot 1; slots follow */
-    u8 pad314[0x1A8];
+    u8 pad314[0x10];
+    /* 0x324 */ u16 drawnScripted[200];  /* scripted objects drawn this frame */
+    u8 pad4B4[0x8];
     /* 0x4BC */ u8 lightCount;
     u8 pad4BD[0x3];
     /* 0x4C0 */ u8 ambientR;

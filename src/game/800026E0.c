@@ -67,10 +67,10 @@ extern M2C_UNK gWeaponTypeSpeed;
 s32 ai_player_is_vulnerable(void) {
     s32 var_v0;
     var_v0 = 0;
-    if ((*((u8 *)(((s8 *)gPlayer) + 0x2A3))) == 0) {
+    if (gPlayer->inputBlocked == 0) {
         var_v0 = 0;
         if (dialog_is_open() == 0) {
-            var_v0 = (*((u8 *)(((s8 *)gPlayer) + 0xC0))) == 0;
+            var_v0 = gPlayer->controlLocked == 0;
             goto block_3;
         }
     } else {
@@ -249,9 +249,9 @@ f32 ai_turn_to_target(Enemy *a, f32 speed) {
 
 f32 ai_dist_to_target(Enemy *ai) {
     f32 d[3];
-    d[0] = ai->target.x - *(f32 *)(*(u8 **)ai + 0x70);
-    d[1] = ai->target.y - *(f32 *)(*(u8 **)ai + 0x74);
-    d[2] = ai->target.z - *(f32 *)(*(u8 **)ai + 0x78);
+    d[0] = ai->target.x - ai->chr->mtx[3][0];
+    d[1] = ai->target.y - ai->chr->mtx[3][1];
+    d[2] = ai->target.z - ai->chr->mtx[3][2];
     return __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
 }
 
@@ -324,7 +324,7 @@ inline s32 ai_face_obj(Character *o, u8 *t, u8 flat) {
     }
     d[2] = *(f32 *)(t + 0x38) - o->mtx[3][2];
     ((void (*)(f32 *))vec3_normalize)(d);
-    if ((*(u8 **)((u8 *)o + 0x130))[0x8C] != 0) {
+    if (o->enemy->onMover != 0) {
         if (o->dir.x * d[0] + o->dir.y * d[1] + o->dir.z * d[2] > 0.7f) {
             return 1;
         }
@@ -362,7 +362,7 @@ s32 ai_move_toward_obj(Character *o, u8 *t, f32 r) {
     d[1] = 0.0f;
     d[2] = *(f32 *)(t + 0x38) - o->mtx[3][2];
     ((void (*)(f32 *))vec3_normalize)(d);
-    if (*((u8 *)o->enemy + 0x8C) != 0) {
+    if (o->enemy->onMover != 0) {
         hit = amto_facing(o, d, 0.7f);
     } else {
         hit = amto_facing(o, d, 0.86f);
@@ -507,7 +507,7 @@ s32 ai_move_step(Character *o, u8 snap) {
     o->vel.z = *(f32 *)(c + 0x38) - o->mtx[3][2] * 8.0f;
     AMS_DIV8(o->vel.x);
     AMS_DIV8(o->vel.z);
-    *(AmsM *)o->mtx = *(AmsM *)o->enemy->levelObj->mtx;
+    *(AmsM *)&o->mtx[0][0] = *(AmsM *)&o->enemy->levelObj->mtx[0][0];
     AMS_DIV8(o->mtx[3][0]);
     AMS_DIV8(o->mtx[3][1]);
     AMS_DIV8(o->mtx[3][2]);
@@ -599,7 +599,7 @@ s32 ai_check_hit_player(Character *o, u16 kind) {
     AchpV z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
-        a = &((AchpA *)new_var)[o->anim];
+        a = &*(AchpA *)&new_var->anims[o->anim];
         f = a->frames[o->frame].b;
         if (f[3] == 0) {
             return 0;
@@ -613,7 +613,7 @@ s32 ai_check_hit_player(Character *o, u16 kind) {
         d[1] = (gPlayer->mtx[3][1] + 5.0f) - v[1];
         d[2] = gPlayer->mtx[3][2] - v[2];
         ((void (*)(f32 *))vec3_normalize)(d);
-        achp_fire(-2, *((s16 *)((u8 *)o->enemy + 0xBC)), v, d, kind, z, 0xFFFF);
+        achp_fire(-2, *(s16 *)&o->enemy->index, v, d, kind, z, 0xFFFF);
         return 1;
     }
 }
@@ -639,7 +639,7 @@ inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
     AchrV z;
     if ((gPlayer->inputBlocked) == 0) {
         new_var = o->animSet;
-        a = &((AchrA *)new_var)[o->anim];
+        a = &*(AchrA *)&new_var->anims[o->anim];
         f = a->frames[o->frame].b;
         if (f[3] == 0) {
             return 0;
@@ -653,7 +653,7 @@ inline s32 ai_check_hit_player_range(Character *o, u16 kind, f32 yoff) {
         d[1] = (gPlayer->mtx[3][1] + yoff) - v[1];
         d[2] = gPlayer->mtx[3][2] - v[2];
         ((void (*)(f32 *))vec3_normalize)(d);
-        achr_fire(-2, *((s16 *)((u8 *)o->enemy + 0xBC)), v, d, kind, z, 0xFFFF);
+        achr_fire(-2, *(s16 *)&o->enemy->index, v, d, kind, z, 0xFFFF);
         return 1;
     }
 }
@@ -701,7 +701,7 @@ u8 ai_check_hit_player_sphere(Character *o, u16 type, f32 yoff) {
             d[2] += off[2];
             ((void (*)(f32 *))vec3_normalize)(d);
             ((void (*)(s32, s16, f32 *, f32 *, s32, AchV, s32))projectile_fire)(
-                -2, *((s16 *)((u8 *)o->enemy + 0xBC)), v, d, type, z, 0xFFFF);
+                -2, *(s16 *)&o->enemy->index, v, d, type, z, 0xFFFF);
             return 1;
         }
         return 0;
@@ -782,8 +782,8 @@ void obj_bone_get_pos(Character *o, f32 *out, u16 idx)
   u16 new_var;
   u8 *e;
   f32 sc;
-  an = &((BgpA *) (o->animSet))[o->anim];
-  id = *((s32 *) ((u8 *)o->animSet + 0x1120));
+  an = &*(BgpA *)&o->animSet->anims[o->anim];
+  id = o->animSet->charIndex;
   new_var = an->nf;
   if ((((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data != 0) && (o->frame < new_var))
   {

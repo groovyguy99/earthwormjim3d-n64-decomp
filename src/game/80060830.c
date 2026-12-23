@@ -309,7 +309,7 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
                 moved = 1;
                 if (k->start + k->segs[k->cur].length + k->pts[k->pt].wait <= lv->time) {
                     if (OB->mdl != NULL && (OB->mdl->fl & 0x80) && (pl[0x2F4] & 2) && *(u16 *)(pl + 0x43C) != 0 &&
-                        OB == &((LuO *)lv->objs)[*(u16 *)(pl + 0x43C) - 1]) {
+                        OB == &*(LuO *)&lv->objs[(*(u16 *)(pl + 0x43C)) - 1].drawData) {
                         ((void (*)(u8 *))player_release_hang)(pl);
                     }
                     opt = k->pt;
@@ -409,7 +409,7 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
                 pos.y += m1.m[3][1];
                 pos.z += m1.m[3][2];
                 mtxf_mul((void *)&OB->m, (void *)&m2, (void *)&m1);
-                if (k->axis == 1 && *(u16 *)(pl + 0x43C) != 0 && &((LuO *)lv->objs)[*(u16 *)(pl + 0x43C) - 1] == OB) {
+                if (k->axis == 1 && *(u16 *)(pl + 0x43C) != 0 && &*(LuO *)&lv->objs[(*(u16 *)(pl + 0x43C)) - 1].drawData == OB) {
                     ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(len, 1, &rot);
                     if (*(s32 *)(pl + 0x2F0) == 0x18) {
                         LuF(pl, 0x4D8) += len;
@@ -474,9 +474,9 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
     for (i = 0; i < lv->drawListCount; i++) {
         if (OB->k->link != 0) {
             OB->k->fl |= 1;
-            pos.x = ((LuO *)LV->objs)[lv->objCount - OB->k->link].m.m[3][0] + (OB->m.m[3][0] - OB->k->pts[0].pos.x) + OB->k->off.x;
-            pos.y = ((LuO *)LV->objs)[lv->objCount - OB->k->link].m.m[3][1] + (OB->m.m[3][1] - OB->k->pts[0].pos.y) + OB->k->off.y;
-            pos.z = ((LuO *)LV->objs)[lv->objCount - OB->k->link].m.m[3][2] + (OB->m.m[3][2] - OB->k->pts[0].pos.z) + OB->k->off.z;
+            pos.x = LV->objs[lv->objCount - OB->k->link].mtx[3][0] + (OB->m.m[3][0] - OB->k->pts[0].pos.x) + OB->k->off.x;
+            pos.y = LV->objs[lv->objCount - OB->k->link].mtx[3][1] + (OB->m.m[3][1] - OB->k->pts[0].pos.y) + OB->k->off.y;
+            pos.z = LV->objs[lv->objCount - OB->k->link].mtx[3][2] + (OB->m.m[3][2] - OB->k->pts[0].pos.z) + OB->k->off.z;
             levobj_update_bounds(lv, OB, &pos);
             OB->m.m[3][0] = pos.x;
             OB->m.m[3][1] = pos.y;
@@ -535,7 +535,7 @@ void levobj_update_all(LevelState *lv, u8 *pl) {
         }
     }
     if (*(u16 *)(pl + 0x43C) != 0) {
-        LuO *o = &((LuO *)lv->objs)[*(u16 *)(pl + 0x43C) - 1];
+        LuO *o = &*(LuO *)&lv->objs[(*(u16 *)(pl + 0x43C)) - 1].drawData;
 
         LuF(pl, 0x424) = o->m.m[3][0] - o->k->m0.m[3][0];
         LuF(pl, 0x428) = o->m.m[3][1] - o->k->m0.m[3][1];
@@ -848,7 +848,7 @@ void levobj_init_all(LevelState *lvl) {
     if (lvl->drawListCount != 0) {
         f32 z = lvl->lastWeaponLoopTime;
         do {
-            o = (*(LevelMover * *)&((LevelMover **)lvl->drawList)[i]->prevMtx[1][0]);
+            o = (*(LevelMover **)&((LevelMover **)lvl->drawList)[i]->prevMtx[1][0]);
             o->dir.x = o->dir.y = o->dir.z = z;
             o->reverse = 0;
             o->curLink = -1;

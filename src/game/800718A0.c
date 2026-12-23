@@ -980,9 +980,9 @@ s32 sfx_play_voice_line(u8 *so, s32 id, u32 vol, s32 a3, u8 *ref, f32 *pos, f32 
             d.z = pos[2] + off.z;
             dir = d;
         } else {
-            d.x = pos[0] - ((f32 *)gPlayer)[0x30 / 4];
-            d.y = pos[1] - ((f32 *)gPlayer)[0x34 / 4];
-            d.z = pos[2] - ((f32 *)gPlayer)[0x38 / 4];
+            d.x = pos[0] - gPlayer->mtx[0][0x30 / 4];
+            d.y = pos[1] - gPlayer->mtx[0][0x34 / 4];
+            d.z = pos[2] - gPlayer->mtx[0][0x38 / 4];
             dir.x = pos[0] + off.x;
             dir.y = pos[1] + off.y;
             dir.z = pos[2] + off.z;

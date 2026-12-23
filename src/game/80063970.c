@@ -223,7 +223,7 @@ s32 levobj_is_whipped(LevelObj *o) {
         collision_world_to_obj(o, m, p, zz, zz, zz);
         collision_world_to_obj(o, m, p, a[0] * 8.0f, a[1] * 8.0f, a[2] * 8.0f);
         collision_world_to_obj(o, m, q, b[0] * 8.0f, b[1] * 8.0f, b[2] * 8.0f);
-        bx = *(s16 **)&o->model;
+        bx = o->model;
         if ((q[1] < bx[0x14]) && (bx[0x11] < q[1])) {
             sx[0] = p[0];
             sz[0] = p[2];
@@ -386,7 +386,7 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
     }
     switch (*(u16 *)(o->script + 4)) {
     case 0:
-        for (i = 0; i < (**(u16 **)&o->model & 0x3FF); i++) {
+        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
             s16 *w; register s16 *vt asm("$4");
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             j = (ph + ((vt[0] + (s32)o->mtx[3][0]) >> 4)) & 0x1F;
@@ -404,7 +404,7 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
         break;
     case 1:
     case 2:
-        for (i = 0; i < (**(u16 **)&o->model & 0x3FF); i++) {
+        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
             register s16 *vt asm("$4");
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             j = vt[0] * o->mtx[0][0] + vt[2] * o->mtx[2][0];
@@ -414,7 +414,7 @@ void levobj_47_hurt_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, LevelSt
         break;
     case 4:
     case 6:
-        for (i = 0; i < (**(u16 **)&o->model & 0x3FF); i++) {
+        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
             register s16 *vt asm("$4");
             vt = (s16 *)(i * 16 + (s32)o->vtx);
             j = vt[0] * o->mtx[0][0] + vt[2] * o->mtx[2][0];
@@ -463,7 +463,7 @@ void levobj_46_wade_liquid(LevelObj *o, u8 touching, s32 a2, Player *pl, u8 *lvl
     u8 buf2[0x8];
     if (!touching) {
         ph = (*(u32 *)(l + 0x250) >> 2) & 7;
-        for (i = 0; i < (**(u16 **)&o->model & 0x3FF); i++) {
+        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
             d = tbl[(ph + (*(s16 *)(o->vtx + i * 16) >> 4)) & 7] * 2;
             *(u16 *)(o->vtx + i * 16 + 8) += d;
             *(u16 *)(o->vtx + i * 16 + 0xA) += d;
@@ -726,7 +726,7 @@ void levobj_41_fading_barrier(u8 *o, u8 touching) {
         }
     } else {
         gl = gCurLevel;
-        tbl = *(L41T **)&gl->triggers.switches;
+        tbl = gl->triggers.switches;
         trig = tbl[a].on == 1;
         if ((tbl[b].on ^ 1) == 0) {
             ((void (*)(void *, s16, s32))trigger_fire)(&gCurLevel->triggers, a, 0);
@@ -1042,7 +1042,7 @@ void levobj_00_bouncer(u8 *o, u8 touching, u8 *a2, Player *pl, LevelState *lvl) 
         }
     }
     if (touching != 0) if (a2 != NULL) {
-        if (H(a2, 0xE) != 0 && lvl->objs + (H(a2, 0xE) * 0xD0 - 0xD0) == o) {
+        if (H(a2, 0xE) != 0 && &lvl->objs[H(a2, 0xE) - 1] == o) {
             p[0].f = F(o, 0xA0);
             p[1].f = F(o, 0xA4);
             p[2].f = F(o, 0xA8);
@@ -1398,15 +1398,15 @@ inline void levobj_force_weapon(s32 arg0) {
     s32 temp_v1;
     s32 *new_var;
     s32 temp_v1_2;
-    temp_v1 = *((s32 *)(((s8 *)gPlayer) + 0x27C));
+    temp_v1 = gPlayer->curWeapon;
     if ((temp_v1 != 0) && (temp_v1 != (arg0 & 0xFFFF))) {
         new_var = (s32 *)(((s8 *)((u8 *)gPlayer + (temp_v1 * 0x18))) + 0x104);
         *new_var = 0;
     }
-    *((s32 *)(((s8 *)gPlayer) + 0x280)) = (s32)(*((s32 *)(((s8 *)gPlayer) + 0x27C)));
+    gPlayer->prevWeapon = (s32)gPlayer->curWeapon;
     temp_v1_2 = arg0 & 0xFFFF;
-    *((s32 *)(((s8 *)gPlayer) + 0x27C)) = temp_v1_2;
-    if ((*((s32 *)(((s8 *)gPlayer) + 0x280))) != temp_v1_2) {
+    gPlayer->curWeapon = temp_v1_2;
+    if (gPlayer->prevWeapon != temp_v1_2) {
         gWeaponDisplayTimer = 0;
         gWeaponDisplayScale = 1.0f;
     }
@@ -1789,7 +1789,7 @@ void levobj_07_seesaw(u8 *o, u8 touching, u8 *a2, Player *pl, LevelState *lvl) {
     }
     O10[0xCC] |= 8;
     *(s32 *)(O10 + 0x90) = 0;
-    if (touching && a2 != NULL && (h = H(a2, 0xE)) != 0 && (u8 *)&(*(BpE **)&lvl->objs)[h - 1] == o) {
+    if (touching && a2 != NULL && (h = H(a2, 0xE)) != 0 && (u8 *)&*(BpE *)&lvl->objs[h - 1].drawData == o) {
         collision_world_to_obj(o, 0, v, pl->mtx[3][0] * 8.0f, pl->mtx[3][1] * 8.0f, pl->mtx[3][2] * 8.0f);
         d3 = O10[0xD3];
         if ((d3 == 2 && F(o, 0x70) != 0.0f) || (d3 == 0 && F(o, 0x70) == 0.0f)) {
@@ -1972,11 +1972,11 @@ void levobj_16_step_platform(LvObj16 *o, u8 touching, LvStandP *p, s32 a3, Level
             } else {
                 t = 1.0f - 2.0f * ((1.0f - t) * (1.0f - t));
             }
-            o->model->time = ((LvScaleBase *)o->model->links)->scale * t;
+            o->model->time = o->model->links->length * t;
             return;
         }
         o->model->time = 0.0f;
-        if (!touching || p == NULL || p->standing == 0 || &((LvObjSlot *)lvl->objs)[p->standing - 1] != (LvObjSlot *)o) {
+        if (!touching || p == NULL || p->standing == 0 || &*(LvObjSlot *)&lvl->objs[p->standing - 1].drawData != (LvObjSlot *)o) {
             if (o->data->cool != 0) {
                 o->data->cool--;
             }
@@ -2145,7 +2145,7 @@ void levobj_2E_kill_count_switch(LevelObj *o, u8 touching, s32 a2, s32 a3, Level
     s16 flag;
     LvEnt *e;
     for (i = 0; i < lvl->activeEnemyCount; i++) {
-        e = (LvEnt *)(((s32 *)((u8 *)lvl + 0x10C))[i] * sizeof(LvEnt) + *(s32 *)&lvl->enemies);
+        e = (LvEnt *)(lvl->activeEnemies[i] * sizeof(LvEnt) + *(s32 *)&lvl->enemies);
         if (*(u16 *)(*(u8 **)(e->def + 0xD8) + 0x110E) == 0x4F) {
             cnt += e->hp == 0;
         }
@@ -2181,7 +2181,7 @@ void levobj_2F_light_flicker(LevelObj *o, u8 flag) {
     }
     *(u16 *)(st + 0xA) = cur + d;
     if (*(u16 *)(o->script + 8) == 0) {
-        for (i = 0; i < (**(u16 **)&o->model & 0x3FF); i++) {
+        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
             if ((o->vtx + i * 0x10)[0xC] >= 0xEC) {
                 (o->vtx + i * 0x10)[0xC] = 0xEB;
             }
@@ -2207,7 +2207,7 @@ void levobj_2F_light_flicker(LevelObj *o, u8 flag) {
         *(u16 *)(o->script + 8) = 1;
         *(u16 *)(o->script + 0xA) = 100;
     } else {
-        for (i = 0; i < (**(u16 **)&o->model & 0x3FF); i++) {
+        for (i = 0; i < (*((u16 *)o->model) & 0x3FF); i++) {
             if ((o->vtx + i * 0x10)[0xD] >= 0x33) {
                 (o->vtx + i * 0x10)[0xC] += d;
                 (o->vtx + i * 0x10)[0xD] += d;
@@ -2271,7 +2271,7 @@ void levobj_31_weapon3_breakable(u8 *o, u8 touching, s32 a2, Player *pl, void *l
         }
         return;
     }
-    if ((*(L31R *)pl).a[pl->curWeapon].st == 3 && (pl->flags & 8)) {
+    if (pl->weapons[pl->curWeapon].type == 3 && (pl->flags & 8)) {
         v[0].f = *(f32 *)(o + 0xA0) / 8.0f - pl->mtx[3][0];
         v[1].f = *(f32 *)(o + 0xA4) / 8.0f - pl->mtx[3][1];
         v[2].f = *(f32 *)(o + 0xA8) / 8.0f - pl->mtx[3][2];
@@ -2340,7 +2340,7 @@ void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, u8 *pl) {
     t = o->script;
     o->flags &= 0xFFF9;
     if (*(u16 *)(t + 2) == 2) {
-        cutscene_camera_update((u8 *)o + 0x70, t);
+        cutscene_camera_update(o->mtx, t);
         return;
     }
     if (*(s16 *)(t + 0xE) < 0) {
@@ -2365,7 +2365,7 @@ void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, u8 *pl) {
     }
     p = ((u8 *)gPlayer);
     if (*(u16 *)(o->script + 8) == 0 && *(u16 *)(o->script + 6) == 1) {
-        *(L37M *)p = *(L37M *)((u8 *)o + 0x70);
+        *(L37M *)p = *(L37M *)&o->mtx[0][0];
         L37_DIV8(*(f32 *)(p + 0x30));
         L37_DIV8(*(f32 *)(p + 0x34));
         L37_DIV8(*(f32 *)(p + 0x38));
@@ -2383,7 +2383,7 @@ void levobj_37_player_walk_to(LevelObj *o, u8 touching, s32 a2, u8 *pl) {
         gPlayer->moveDir.x = d.x;
         gPlayer->moveDir.z = d.z;
         *(s32 *)&gPlayer->moveDir.y = 0;
-        ((f32 (*)(void *))vec3_normalize)(((u8 *)gPlayer) + 0x2A8);
+        ((f32 (*)(void *))vec3_normalize)(&gPlayer->moveDir.x);
         ((s32 (*)(L37V, void *))player_camera_update)(d, ((u8 *)gPlayer));
         player_set_move_speed(0.0f, ((u8 *)gPlayer));
         return;
@@ -2603,10 +2603,10 @@ void levobj_38_env_map(LevelObj *o) {
     L38D *d;
     s32 n;
 
-    mtxf_mul(m, (u8 *)o + 0x70, &gCameraRightX);
+    mtxf_mul(m, o->mtx, &gCameraRightX);
     s = (*(L38M **)((u8 *)o + 8))->vtx;
-    n = (*(L38M **)((u8 *)o + 8))->n & 0x3FF;
-    d = *(L38D **)&o->vtx;
+    n = ((L38M *)o->model)->n & 0x3FF;
+    d = o->vtx;
     for (; n > 0; n--) {
         v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];
         v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];
@@ -2948,7 +2948,7 @@ void levobj_3D_npc_talk(u8 *o, s32 touching, s32 a2, Player *pl) {
                 lo--;
             }
         }
-        if (L3D->t2 >= 0 && L3D_F(L3D->t2) == 0) {
+        if (L3D->t2 >= 0 && gCurLevel->triggers.switches[L3D->t2].on == 0) {
             L3D->st = 0;
         }
         if (L3D->type != 0x50) {
@@ -3145,29 +3145,29 @@ void levobj_42_whip_switch(LevelObj *o, s32 touching, s32 a2, u8 *pl, LevelState
     u8 *m;
 
     {
-        s16 f = (*(L42D **)((u8 *)o + 0x1C))->flag;
+        s16 f = ((L42D *)o->script)->flag;
         if (f >= 0 && lvl->triggers.switches[f].on == 1) {
             return;
         }
     }
     s = 1.0f;
     if ((u8)((s32 (*)(u8 *))levobj_is_whipped)(o)) {
-        if ((*(L42D **)((u8 *)o + 0x1C))->trig >= 0) {
-            trigger_fire(&lvl->triggers, (*(L42D **)((u8 *)o + 0x1C))->trig, 1, lvl);
+        if (((L42D *)o->script)->trig >= 0) {
+            trigger_fire(&lvl->triggers, ((L42D *)o->script)->trig, 1, lvl);
         }
         s = 3.0f;
     }
-    d = *(L42D **)&o->script;
+    d = o->script;
     if (d->type == 0x56) {
         return;
     }
-    (*(L42D **)((u8 *)o + 0x1C))->cnt++;
-    if ((*(L42D **)((u8 *)o + 0x1C))->cnt != 20) {
+    ((L42D *)o->script)->cnt++;
+    if (((L42D *)o->script)->cnt != 20) {
         return;
     }
-    v[0] = ((*(L42D **)((u8 *)o + 0x1C))->x - 128.0f) / 4.0f;
-    v[1] = ((*(L42D **)((u8 *)o + 0x1C))->y - 128.0f) / 4.0f;
-    v[2] = ((*(L42D **)((u8 *)o + 0x1C))->z - 128.0f) / 4.0f;
+    v[0] = (((L42D *)o->script)->x - 128.0f) / 4.0f;
+    v[1] = (((L42D *)o->script)->y - 128.0f) / 4.0f;
+    v[2] = (((L42D *)o->script)->z - 128.0f) / 4.0f;
     if (o->mover != NULL) {
         v[0] = v[0] + (*(f32 *)(o->mover + 0xBC) * o->mtx[0][0] +
                        *(f32 *)(o->mover + 0xC0) * o->mtx[1][0] +
@@ -3185,7 +3185,7 @@ void levobj_42_whip_switch(LevelObj *o, s32 touching, s32 a2, u8 *pl, LevelState
     w[0] = o->mtx[3][0] / 8.0f + v[0];
     w[1] = o->mtx[3][1] / 8.0f + v[1];
     w[2] = o->mtx[3][2] / 8.0f + v[2];
-    (*(L42D **)((u8 *)o + 0x1C))->cnt = 0;
+    ((L42D *)o->script)->cnt = 0;
     ((void *(*)(s32, s32, f32 *, f32, s32, s32))obj_spawn)(0x0745008D, 10, w, s, 0, 0);
 }
 
@@ -3372,45 +3372,45 @@ typedef struct {
     s32 type;
 } L45M;
 void levobj_45_door(LevelObj *o, u8 force, s32 a2) {
-    if ((*(L45D **)((u8 *)o + 0x1C))->open == 0) {
+    if (((L45D *)o->script)->open == 0) {
         o->flags = (o->flags & ~4) | 2;
     }
-    if ((*(L45D **)((u8 *)o + 0x1C))->flag != -1 && (*(L45M **)((u8 *)o + 8))->type == 4) {
-        if ((*(L45D **)((u8 *)o + 0x1C))->open == 1 && ((force == 1) & (a2 != 0))) {
+    if (((L45D *)o->script)->flag != -1 && ((L45M *)o->model)->type == 4) {
+        if (((L45D *)o->script)->open == 1 && ((force == 1) & (a2 != 0))) {
             return;
         }
         if (force) {
-            gCurLevel->triggers.switches[(*(L45D **)((u8 *)o + 0x1C))->flag].on = 1;
+            gCurLevel->triggers.switches[((L45D *)o->script)->flag].on = 1;
         }
-        switch ((*(L45D **)((u8 *)o + 0x1C))->state) {
+        switch (((L45D *)o->script)->state) {
             case 0:
-                if (gCurLevel->triggers.switches[(*(L45D **)((u8 *)o + 0x1C))->flag].on == 1) {
-                    (*(L45D **)((u8 *)o + 0x1C))->state = 1;
+                if (gCurLevel->triggers.switches[((L45D *)o->script)->flag].on == 1) {
+                    ((L45D *)o->script)->state = 1;
                     sfx_play(&gSfxPlayer, 0xD0, 0x7F, 0x64, NULL, 3);
                 }
-                (*(L45D **)((u8 *)o + 0x1C))->anim = 0;
+                ((L45D *)o->script)->anim = 0;
                 break;
             case 1:
-                (*(L45D **)((u8 *)o + 0x1C))->state = 2;
-                (*(L45D **)((u8 *)o + 0x1C))->anim = 1;
+                ((L45D *)o->script)->state = 2;
+                ((L45D *)o->script)->anim = 1;
                 break;
             case 2:
-                (*(L45D **)((u8 *)o + 0x1C))->state = 3;
-                (*(L45D **)((u8 *)o + 0x1C))->anim = 1;
+                ((L45D *)o->script)->state = 3;
+                ((L45D *)o->script)->anim = 1;
                 break;
             case 3:
-                if (gCurLevel->triggers.switches[(*(L45D **)((u8 *)o + 0x1C))->flag].on == 0) {
-                    (*(L45D **)((u8 *)o + 0x1C))->state = 4;
+                if (gCurLevel->triggers.switches[((L45D *)o->script)->flag].on == 0) {
+                    ((L45D *)o->script)->state = 4;
                 }
-                (*(L45D **)((u8 *)o + 0x1C))->anim = 2;
+                ((L45D *)o->script)->anim = 2;
                 break;
             case 4:
-                (*(L45D **)((u8 *)o + 0x1C))->state = 5;
-                (*(L45D **)((u8 *)o + 0x1C))->anim = 3;
+                ((L45D *)o->script)->state = 5;
+                ((L45D *)o->script)->anim = 3;
                 break;
             case 5:
-                (*(L45D **)((u8 *)o + 0x1C))->state = 0;
-                (*(L45D **)((u8 *)o + 0x1C))->anim = 3;
+                ((L45D *)o->script)->state = 0;
+                ((L45D *)o->script)->anim = 3;
                 break;
         }
     }
@@ -3429,30 +3429,30 @@ void levobj_48_flag_anim_a(LevelObj *arg0, s32 arg1) {
     var_a2 = 0;
     var_a3 = 0xF;
     if (!(arg1 & 0xFF)) {
-        temp_a1 = M2C_FIELD(*(void **)&arg0->script, s16 *, 0xE);
+        temp_a1 = M2C_FIELD(arg0->script, s16 *, 0xE);
         if (temp_a1 >= 0) {
             if (gCurLevel->triggers.switches[temp_a1].on == 1) {
                 var_a2 = 0x10;
                 var_a3 = 0x21;
             }
         }
-        temp_a1_2 = M2C_FIELD(*(void **)&arg0->script, s16 *, 0x10);
+        temp_a1_2 = M2C_FIELD(arg0->script, s16 *, 0x10);
         if ((temp_a1_2 >= 0) && (gCurLevel->triggers.switches[temp_a1_2].on == 1)) {
             var_a2 = 0x22;
             var_a3 = 0x33;
         }
-        temp_v0 = *(void **)&arg0->script;
+        temp_v0 = arg0->script;
         M2C_FIELD(temp_v0, u16 *, 8) = (u16)(M2C_FIELD(temp_v0, u16 *, 8) + 1);
-        temp_v1 = *(void **)&arg0->script;
+        temp_v1 = arg0->script;
         if ((u16)M2C_FIELD(temp_v1, u16 *, 8) < var_a2) {
             M2C_FIELD(temp_v1, u16 *, 8) = var_a2;
         }
-        temp_v1_2 = *(void **)&arg0->script;
+        temp_v1_2 = arg0->script;
         if (var_a3 < (u16)M2C_FIELD(temp_v1_2, u16 *, 8)) {
             M2C_FIELD(temp_v1_2, u16 *, 8) = var_a2;
         }
-        temp_a0 = *(void **)&arg0->script;
-        if ((u16)M2C_FIELD(temp_a0, u16 *, 8) >= (u32)(M2C_FIELD(*(void **)&arg0->model, s32 *, 4) + 1)) {
+        temp_a0 = arg0->script;
+        if ((u16)M2C_FIELD(temp_a0, u16 *, 8) >= (u32)(M2C_FIELD(arg0->model, s32 *, 4) + 1)) {
             M2C_FIELD(temp_a0, u16 *, 8) = var_a2;
         }
     }
@@ -3470,7 +3470,7 @@ void levobj_49_flag_anim_b(LevelObj *arg0, s32 arg1) {
     var_a2 = 0xD;
     var_a3 = 0xD;
     if (!(arg1 & 0xFF)) {
-        temp_a1 = M2C_FIELD(*(void **)&arg0->script, s16 *, 0xE);
+        temp_a1 = M2C_FIELD(arg0->script, s16 *, 0xE);
         if (temp_a1 >= 0) {
             if (gCurLevel->triggers.switches[temp_a1].on == 1) {
                 var_a2 = 0;
@@ -3482,13 +3482,13 @@ void levobj_49_flag_anim_b(LevelObj *arg0, s32 arg1) {
             var_a2 = 0x12;
             var_a3 = 0x1C;
         }
-        temp_v1 = *(void **)&arg0->script;
+        temp_v1 = arg0->script;
         temp_v0 = M2C_FIELD(temp_v1, u16 *, 8) + 1;
         M2C_FIELD(temp_v1, u16 *, 8) = temp_v0;
         if (var_a3 < (u32)(temp_v0 & 0xFFFF)) {
-            M2C_FIELD(*(void **)&arg0->script, u16 *, 8) = var_a2;
+            M2C_FIELD(arg0->script, u16 *, 8) = var_a2;
         }
-        temp_a0 = *(void **)&arg0->script;
+        temp_a0 = arg0->script;
         if ((u16)M2C_FIELD(temp_a0, u16 *, 8) < var_a2) {
             M2C_FIELD(temp_a0, u16 *, 8) = var_a2;
         }
@@ -3504,10 +3504,10 @@ void levobj_60_env_map_shadow(LevelObj *o) {
     s32 n;
     u8 *c;
 
-    mtxf_mul(m, (u8 *)o + 0x70, &gCameraRightX);
+    mtxf_mul(m, o->mtx, &gCameraRightX);
     s = (*(L38M **)((u8 *)o + 8))->vtx;
-    n = (*(L38M **)((u8 *)o + 8))->n & 0x3FF;
-    d = *(L38D **)&o->vtx;
+    n = ((L38M *)o->model)->n & 0x3FF;
+    d = o->vtx;
     for (; n > 0; n--) {
         v[0] = s->nx * m[0][0] + s->ny * m[1][0] + s->nz * m[2][0];
         v[1] = s->nx * m[0][1] + s->ny * m[1][1] + s->nz * m[2][1];
@@ -3647,7 +3647,7 @@ void levobj_4B_npc_question(u8 *o, s32 touching, s32 a2, Player *pl) {
                 dialog_show_choice((u16)(n - 1), *((u8 *)&L4B_D->c + 1), &L4B_D->c, L4B_D->t2, -1);
             }
         }
-        if ((L4B_D->t2 >= 0 && L4B_F(L4B_D->t2) == 1) || ((u8 (*)(void))dialog_is_open)() != 0 || ++L4B_D->idx == 18) {
+        if ((L4B_D->t2 >= 0 && gCurLevel->triggers.switches[L4B_D->t2].on == 1) || ((u8 (*)(void))dialog_is_open)() != 0 || ++L4B_D->idx == 18) {
             L4B_D->idx = 0;
         }
     }
@@ -4048,8 +4048,8 @@ void levobj_53_debris_emitter(LevelObj *o, u8 arg1) {
         return;
     }
     r = rand_signed_float() + 2.0f;
-    w = ((*(s16 **)&o->model)[0x26 / 2] - (*(s16 **)&o->model)[0x20 / 2]) / 8 + (r + r);
-    d = ((*(s16 **)&o->model)[0x2A / 2] - (*(s16 **)&o->model)[0x24 / 2]) / 8 + (r + r);
+    w = (((s16 *)o->model)[0x26 / 2] - ((s16 *)o->model)[0x20 / 2]) / 8 + (r + r);
+    d = (((s16 *)o->model)[0x2A / 2] - ((s16 *)o->model)[0x24 / 2]) / 8 + (r + r);
     t = (((f32 (*)(void))rand_float)() * 2) * (w + d);
     if (t < w) {
         v[0].f = t;
@@ -4064,13 +4064,13 @@ void levobj_53_debris_emitter(LevelObj *o, u8 arg1) {
         v[0].f = 0.0f;
         v[2].f = t - (w + w + d);
     }
-    v[0].f += (*(s16 **)&o->model)[0x20 / 2] / 8 - r;
-    v[2].f += (*(s16 **)&o->model)[0x24 / 2] / 8 - r;
-    v[1].f = (*(s16 **)&o->model)[0x22 / 2] / 8 + r;
+    v[0].f += ((s16 *)o->model)[0x20 / 2] / 8 - r;
+    v[2].f += ((s16 *)o->model)[0x24 / 2] / 8 - r;
+    v[1].f = ((s16 *)o->model)[0x22 / 2] / 8 + r;
     L53_MUL8(v[0]);
     L53_MUL8(v[1]);
     L53_MUL8(v[2]);
-    mtx_mul_vec3(v, (u8 *)o + 0x70, v);
+    mtx_mul_vec3(v, o->mtx, v);
     s = (rand_byte() & 1) ? 1 : -1;
     L53_DIV8(v[0]);
     L53_DIV8(v[1]);
@@ -4228,13 +4228,13 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) {
     if (skip) {
         return;
     }
-    if ((*(L59Data **)((u8 *)o + 0x1C))->trig == -1) {
+    if (((L59Data *)o->script)->trig == -1) {
         return;
     }
-    if ((*(L59Data **)((u8 *)o + 0x1C))->radius == 0) {
+    if (((L59Data *)o->script)->radius == 0) {
         r2 = 225.0f;
     } else {
-        r2 = (*(L59Data **)((u8 *)o + 0x1C))->radius * (*(L59Data **)((u8 *)o + 0x1C))->radius;
+        r2 = ((L59Data *)o->script)->radius * ((L59Data *)o->script)->radius;
     }
     p[0] = o->mtx[3][0] / 8.0f;
     p[1] = o->mtx[3][1] / 8.0f;
@@ -4243,17 +4243,17 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) {
     d[1] = p[1] - pl->mtx[3][1];
     d[2] = p[2] - pl->mtx[3][2];
     in = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < r2);
-    if ((*(L59Data **)((u8 *)o + 0x1C))->done == 1) {
+    if (((L59Data *)o->script)->done == 1) {
         if (!in) {
-            (*(L59Data **)((u8 *)o + 0x1C))->done = 0;
+            ((L59Data *)o->script)->done = 0;
         }
         return;
     }
-    need = (*(L59Data **)((u8 *)o + 0x1C))->need;
+    need = ((L59Data *)o->script)->need;
     have = save_get(7, 0);
     if (have >= (u16)rank_get_marbles((u8)need)) {
         if (in) {
-            trigger_fire(lv + 0x174, (*(L59Data **)((u8 *)o + 0x1C))->trig, 1, lv);
+            trigger_fire(lv + 0x174, ((L59Data *)o->script)->trig, 1, lv);
         }
     } else {
         if (in) {
@@ -4270,9 +4270,9 @@ void levobj_59_rank_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) {
             } else {
                 strcat(buf, L59S(2));
             }
-            dialog_show_text(buf, 0, &(*(L59Data **)((u8 *)o + 0x1C))->done, (*(L59Data **)((u8 *)o + 0x1C))->x10, -1);
+            dialog_show_text(buf, 0, &((L59Data *)o->script)->done, ((L59Data *)o->script)->x10, -1);
         }
-        trigger_fire(lv + 0x174, (*(L59Data **)((u8 *)o + 0x1C))->trig, 0, lv);
+        trigger_fire(lv + 0x174, ((L59Data *)o->script)->trig, 0, lv);
     }
 }
 
@@ -4474,18 +4474,18 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
     if (touching) {
         return;
     }
-    if ((*(L5cD **)((u8 *)o + 0x1C))->st == 2) {
+    if (((L5cD *)o->script)->st == 2) {
         return;
     }
-    if ((*(L5cD **)((u8 *)o + 0x1C))->st == 0) {
+    if (((L5cD *)o->script)->st == 0) {
         o->flags |= 7;
-        (*(L5cD **)((u8 *)o + 0x1C))->st++;
+        ((L5cD *)o->script)->st++;
     }
     if (!(u8)((s32 (*)(u8 *))levobj_is_whipped)(o)) {
         return;
     }
-    if ((*(L5cD **)((u8 *)o + 0x1C))->trig >= 0) {
-        trigger_fire(&gCurLevel->triggers, (*(L5cD **)((u8 *)o + 0x1C))->trig, 1, gCurLevel);
+    if (((L5cD *)o->script)->trig >= 0) {
+        trigger_fire(&gCurLevel->triggers, ((L5cD *)o->script)->trig, 1, gCurLevel);
     }
     p[0].f = o->mtx[3][0];
     p[1].f = o->mtx[3][1];
@@ -4501,7 +4501,7 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
         v[0] = ((f32 (*)(void))rand_signed_float)();
         v[2] = ((f32 (*)(void))rand_signed_float)();
         v[1] = ((f32 (*)(void))rand_signed_float)() + 2.0f;
-        switch ((*(L5cD **)((u8 *)o + 0x1C))->kind) {
+        switch (((L5cD *)o->script)->kind) {
             case 0:
                 ((void *(*)(s32, s32, void *, f32, void *, s32))obj_spawn)(0x0C610809, (rand_byte() & 0x1F) + 20, p,
                                                                            0.6f, v, 0);
@@ -4520,7 +4520,7 @@ void levobj_5C_whip_breakable(LevelObj *o, u8 touching) {
                 break;
         }
     }
-    (*(L5cD **)((u8 *)o + 0x1C))->st++;
+    ((L5cD *)o->script)->st++;
     o->flags &= ~7;
 }
 
@@ -4693,7 +4693,7 @@ void levobj_32_golden_udder(u8 *o, u8 touching, s32 a2, Player *pl, LevelState *
                 }
                 s = gUdderRadius * ((f32 (*)(f32))sin_table)(gUdderAngle);
                 c = gUdderRadius * cos_table(gUdderAngle);
-                *(LrrMtx *)(o + 0x70) = *(LrrMtx *)pl;
+                *(LrrMtx *)(o + 0x70) = *(LrrMtx *)&pl->mtx[0][0];
                 { register f32 t asm("$f4"); register f32 a asm("$f6"); register f32 b asm("$f2"); register f32 y asm("$f0"); register f32 k asm("$f8"); register f32 c_ asm("$f0") = c;
                 t = gUdderRiseY; asm(""); a = p[0].f; asm(""); k = 8.0f; asm(""::"f"(k)); b = p[2].f; asm(""); a += s; asm(""::"f"(a)); t *= k; asm(""::"f"(t)); b += c_; asm(""::"f"(b)); y = p[1].f; y += t; asm(""::"f"(y));
                 p[0].f = a; p[2].f = b; p[1].f = y; }
@@ -4841,13 +4841,13 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) 
     if (skip) {
         return;
     }
-    if ((*(L5eData **)((u8 *)o + 0x1C))->trig == -1) {
+    if (((L5eData *)o->script)->trig == -1) {
         return;
     }
-    if ((*(L5eData **)((u8 *)o + 0x1C))->radius == 0) {
+    if (((L5eData *)o->script)->radius == 0) {
         r2 = 25.0f;
     } else {
-        r2 = (*(L5eData **)((u8 *)o + 0x1C))->radius * (*(L5eData **)((u8 *)o + 0x1C))->radius;
+        r2 = ((L5eData *)o->script)->radius * ((L5eData *)o->script)->radius;
     }
     p[0] = o->mtx[3][0] / 8.0f;
     p[1] = o->mtx[3][1] / 8.0f;
@@ -4857,15 +4857,15 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) 
     d[2] = p[2] - pl->mtx[3][2];
     in = (d[0] * d[0] + d[2] * d[2] < r2);
     if (!in) {
-        (*(L5eData **)((u8 *)o + 0x1C))->shown = 0;
+        ((L5eData *)o->script)->shown = 0;
     }
-    if ((*(L5eData **)((u8 *)o + 0x1C))->done == 1) {
+    if (((L5eData *)o->script)->done == 1) {
         if (!in) {
-            (*(L5eData **)((u8 *)o + 0x1C))->done = 0;
+            ((L5eData *)o->script)->done = 0;
         }
         return;
     }
-    need = (*(L5eData **)((u8 *)o + 0x1C))->need;
+    need = ((L5eData *)o->script)->need;
     have = save_get(4, 0);
     if (have >= need || gCheatBrainCutscene != 0) {
         if (in) {
@@ -4884,8 +4884,8 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) 
                     break;
             }
             if (rk != -1 && save_get(10, (u16)rk) == 0) {
-                if ((*(L5eData **)((u8 *)o + 0x1C))->shown == 0) {
-                    (*(L5eData **)((u8 *)o + 0x1C))->shown++;
+                if (((L5eData *)o->script)->shown == 0) {
+                    ((L5eData *)o->script)->shown++;
                     pl->controlLocked = 1;
                     pl->animLoop = 0;
                     pl->state = 0;
@@ -4910,16 +4910,16 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) 
                 player_set_anim(0x27, pl);
                 if (pl->animFrame == 90) {
                     pl->animFrame = 61;
-                    trigger_fire(lv + 0x174, (*(L5eData **)((u8 *)o + 0x1C))->trig, 1, lv);
+                    trigger_fire(lv + 0x174, ((L5eData *)o->script)->trig, 1, lv);
                 }
                 pl->mtx[3][0] -= (pl->mtx[3][0] - o->mtx[3][0] / 8.0f) * 0.5f;
                 pl->mtx[3][2] -= (pl->mtx[3][2] - o->mtx[3][2] / 8.0f) * 0.5f;
                 return;
             }
-            trigger_fire(lv + 0x174, (*(L5eData **)((u8 *)o + 0x1C))->trig, 1, lv);
+            trigger_fire(lv + 0x174, ((L5eData *)o->script)->trig, 1, lv);
         }
     } else {
-        if ((*(L5eData **)((u8 *)o + 0x1C))->quiet == 0) {
+        if (((L5eData *)o->script)->quiet == 0) {
             if (in) {
                 if ((u16)(need - have) == 1) {
                     sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
@@ -4928,10 +4928,10 @@ void levobj_5E_udder_gate(LevelObj *o, u8 skip, u8 *unused, Player *pl, u8 *lv) 
                     sprintf(buf, (char *)&D_800C2CA8, ((s32 *)&gTextYouNeedToCollect)[gLanguage], need - have,
                             ((s32 *)((u8 *)&gTextYouNeedToCollect + 0x18))[gLanguage]);
                 }
-                dialog_show_text(buf, 0, &(*(L5eData **)((u8 *)o + 0x1C))->done, (*(L5eData **)((u8 *)o + 0x1C))->x10, -1);
+                dialog_show_text(buf, 0, &((L5eData *)o->script)->done, ((L5eData *)o->script)->x10, -1);
             }
         }
-        trigger_fire(lv + 0x174, (*(L5eData **)((u8 *)o + 0x1C))->trig, 0, lv);
+        trigger_fire(lv + 0x174, ((L5eData *)o->script)->trig, 0, lv);
     }
 }
 
@@ -4977,15 +4977,15 @@ void levobj_5F_swinging(LevelObj *o, u8 flag, s32 unused, Player *p) {
                 k0 = gMountOffsetForward;
                 p->animFrame = f;
             }
-            t = *(L5fV *)((f32 *)p + 12);
+            t = *(L5fV *)&p->mtx[3][0];
             k1 = gMountOffsetSide;
             t.x += p->mtx[0][0] * k0 + p->mtx[2][0] * k1;
             t.z += p->mtx[0][2] * k0 + p->mtx[2][2] * k1;
             p->mtx[3][0] -= (t.x - o->mtx[3][0] / 8.0f) * 0.5f;
             p->mtx[3][2] -= (t.z - o->mtx[3][2] / 8.0f) * 0.5f;
             t = *(L5fV *)((u8 *)o + 0xA0);
-            *(L5fM *)((u8 *)o + 0x70) = *(L5fM *)p;
-            *(L5fV *)((u8 *)o + 0xA0) = t;
+            *(L5fM *)&o->mtx[0][0] = *(L5fM *)&p->mtx[0][0];
+            *(L5fV *)&o->mtx[3][0] = t;
             o->mtx[3][1] = (p->mtx[3][1] + gMountOffsetY) * 8.0f;
             break;
     }

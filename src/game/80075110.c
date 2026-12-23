@@ -130,13 +130,13 @@ inline void obj_list_trim(u16 minId, u8 limit) {
     s32 i;
     OluObj *o;
 
-    for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count; i++) {
-        o = &((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->objs[i];
+    for (i = 1; i < gCurLevel->objPool->count; i++) {
+        o = &((OluLvl *)gCurLevel->objPool)->objs[i];
         if ((u8)obj_can_free(gCurLevel, (u16)i) && o->x56 != 0) {
             if (o->x54 >= minId) {
                 obj_free(gCurLevel, (u16)i, 0);
             }
-            if (limit >= ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count) {
+            if (limit >= gCurLevel->objPool->count) {
                 break;
             }
         }
@@ -151,15 +151,15 @@ void obj_list_update(void) {
 
     if (gFrameTimeScale / 0.05f <= 19.0f) {
         n = 10;
-        while ((((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count > 25) & (n > 1)) {
+        while ((gCurLevel->objPool->count > 25) & (n > 1)) {
             limit = 25;
-            for (i = 1; i < ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count; i++) {
-                o = &((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->objs[i];
+            for (i = 1; i < gCurLevel->objPool->count; i++) {
+                o = &((OluLvl *)gCurLevel->objPool)->objs[i];
                 if ((u8)obj_can_free(gCurLevel, (u16)i) && o->x56 != 0) {
                     if (o->x54 >= n) {
                         obj_free(gCurLevel, (u16)i, 0);
                     }
-                    if (limit >= ((OluLvl *)*(u8 **)((u8 *)gCurLevel + 0xC0))->count) {
+                    if (limit >= gCurLevel->objPool->count) {
                         break;
                     }
                 }
@@ -219,7 +219,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   {
     scale = 1.0f;
   }
-  lvl = *((SpLvl **) (((u8 *) gCurLevel) + 0xC0));
+  lvl = gCurLevel->objPool;
   if (lvl == 0)
   {
     return 0;
@@ -271,7 +271,7 @@ void *obj_spawn(u32 type, s32 arg1_, f32 *pos, f32 scale_, void *vel, u16 owner_
   else
   {
     lvl->count = t + 1;
-    o = &(*((SpLvl **) (((u8 *) gCurLevel) + 0xC0)))->objs[nn];
+    o = &((SpLvl *)gCurLevel->objPool)->objs[nn];
   }
   o->flags = type;
   if (!(type & 3))
@@ -361,7 +361,7 @@ s32 obj_free(void *arg0, u16 i, s32 force) {
     }
     e = &((OfPool *)o->slots)->s[i];
     if (((e->w0 & 0x3FC) >> 2) == 0x32) {
-        OfLv *lv = &((OfLv *)gCurLevel->enemies)[e->x5C];
+        OfLv *lv = &*(OfLv *)&gCurLevel->enemies[e->x5C].chr;
         lv->cnt--;
     }
     sfx_stop_owner(&gSfxPlayer, e, force);
@@ -604,31 +604,31 @@ void obj_update_all(OuL *lv) {
             }
             switch ((o->flags & 0x3FC) >> 2) {
             case 0x3F:
-                v2.x = PF(0x30);
-                v2.y = PF(0x34) + 5.0f;
-                v2.z = PF(0x38);
+                v2.x = gPlayer->mtx[3][0];
+                v2.y = gPlayer->mtx[3][1] + 5.0f;
+                v2.z = gPlayer->mtx[3][2];
                 switch (((u32)(lv->x250 + OIDX * 4) >> 3) & 3) {
                 case 0:
                     v2.x += 7.0f;
-                    if (PF(0) < -0.2f) {
+                    if (gPlayer->mtx[0][0] < -0.2f) {
                         v2.y += 4.0f;
                     }
                     break;
                 case 1:
                     v2.z += 7.0f;
-                    if (PF(8) < -0.2f) {
+                    if (gPlayer->mtx[0][2] < -0.2f) {
                         v2.y += 4.0f;
                     }
                     break;
                 case 2:
                     v2.x -= 7.0f;
-                    if (PF(0) > 0.2f) {
+                    if (gPlayer->mtx[0][0] > 0.2f) {
                         v2.y += 4.0f;
                     }
                     break;
                 case 3:
                     v2.z -= 7.0f;
-                    if (PF(8) > 0.2f) {
+                    if (gPlayer->mtx[0][2] > 0.2f) {
                         v2.y += 4.0f;
                     }
                     break;
@@ -652,11 +652,11 @@ void obj_update_all(OuL *lv) {
                     o->vel.y += v2.y * 0.2f;
                     o->vel.z += v2.z * 0.2f;
                 }
-                v1.x = o->mtx.m[2][0] * -3.0f - PF(0x20);
-                v1.y = o->mtx.m[2][1] * -3.0f - PF(0x24);
-                v1.z = o->mtx.m[2][2] * -3.0f - PF(0x28);
+                v1.x = o->mtx.m[2][0] * -3.0f - gPlayer->mtx[2][0];
+                v1.y = o->mtx.m[2][1] * -3.0f - gPlayer->mtx[2][1];
+                v1.z = o->mtx.m[2][2] * -3.0f - gPlayer->mtx[2][2];
                 F_LOOK(&o->mtx, &v1);
-                if ((PL[0x2F4] & 8) && !((lv->x250 + OIDX) & 1)) {
+                if ((gPlayer->flags & 8) && !((lv->x250 + OIDX) & 1)) {
                     v1.x = o->mtx.m[0][0];
                     v1.y = o->mtx.m[0][1];
                     v1.z = o->mtx.m[0][2];
@@ -664,7 +664,7 @@ void obj_update_all(OuL *lv) {
                     v2.x += v1.x * 3.0f;
                     v2.y += 1.0f;
                     v2.z += v1.z * 3.0f;
-                    ((void (*)(s16, s32, OuV *, OuV *, s32, OuV, s32))projectile_fire)(*(s16 *)(PL + 0x284), -2, &v2, &v1, 1, o->vel, 0xFFFF);
+                    ((void (*)(s16, s32, OuV *, OuV *, s32, OuV, s32))projectile_fire)(gPlayer->unk284, -2, &v2, &v1, 1, o->vel, 0xFFFF);
                 }
                 break;
             case 0x3B: {
@@ -683,14 +683,14 @@ void obj_update_all(OuL *lv) {
                     big = gCurLevel->enemies[o->owner].chr->animSet->charType == 0x27;
                 }
                 if (o->owner == -2) {
-                    if (OFABS(s490.x - PF(0x30)) < 6.0 && OFABS(s490.y - (PF(0x34) + 4.0f)) < 6.0 && OFABS(s490.z - PF(0x38)) < 6.0 && !F_INVUL()) {
+                    if (__builtin_fabs((f64)(s490.x - gPlayer->mtx[3][0])) < 6.0 && __builtin_fabs((f64)(s490.y - (gPlayer->mtx[3][1] + 4.0f))) < 6.0 && __builtin_fabs((f64)(s490.z - gPlayer->mtx[3][2])) < 6.0 && !F_INVUL()) {
                         kill = 1;
                         if (F_COLLECT(-5)) {
                             F_PSFX(0.0f, 4.5f, 0.0f);
                         }
                     }
                 } else if (big && OSPR != 0x5F) {
-                    if (OFABS(s490.x - PF(0x30)) < 10.0 && OFABS(s490.y - (PF(0x34) + 4.0f)) < 10.0 && OFABS(s490.z - PF(0x38)) < 10.0) {
+                    if (__builtin_fabs((f64)(s490.x - gPlayer->mtx[3][0])) < 10.0 && __builtin_fabs((f64)(s490.y - (gPlayer->mtx[3][1] + 4.0f))) < 10.0 && __builtin_fabs((f64)(s490.z - gPlayer->mtx[3][2])) < 10.0) {
                         if (!F_INVUL() && F_COLLECT(-10)) {
                             F_PSFX(0.0f, 4.5f, 0.0f);
                         }
@@ -757,9 +757,9 @@ v2.z = OPOS(o).z;
                     kill = 1;
                     break;
                 }
-                dx = PF(0x30) - OPOS(o).x;
-                dy = PF(0x34) - OPOS(o).y;
-                dz = PF(0x38) - OPOS(o).z;
+                dx = gPlayer->mtx[3][0] - OPOS(o).x;
+                dy = gPlayer->mtx[3][1] - OPOS(o).y;
+                dz = gPlayer->mtx[3][2] - OPOS(o).z;
                 d2 = dx * dx + dy * dy + dz * dz;
                 if (o->x5C == 3) {
                     if (o->x54 >= o->owner) {
@@ -767,9 +767,9 @@ v2.z = OPOS(o).z;
                         F_RANDOM(o);
                         kill = 1;
                         if (d2 < 1200.0f && F_COLLECT(-10)) {
-                            s4A0.x = PF(0x30) - OPOS(o).x;
+                            s4A0.x = gPlayer->mtx[3][0] - OPOS(o).x;
                             s4A0.y = 0.0f;
-                            s4A0.z = PF(0x38) - OPOS(o).z;
+                            s4A0.z = gPlayer->mtx[3][2] - OPOS(o).z;
                             F_NORM(&s4A0);
                             F_HITP(2.0f * s4A0.x, 2.0f * s4A0.z);
                         }
@@ -810,9 +810,9 @@ v2.z = OPOS(o).z;
                     F_RANDOM(o);
                     kill = 1;
                     if (F_COLLECT(-10)) {
-                        s4A0.x = PF(0x30) - OPOS(o).x;
+                        s4A0.x = gPlayer->mtx[3][0] - OPOS(o).x;
                         s4A0.y = 0.0f;
-                        s4A0.z = PF(0x38) - OPOS(o).z;
+                        s4A0.z = gPlayer->mtx[3][2] - OPOS(o).z;
                         F_NORM(&s4A0);
                         F_HITP(2.0f * s4A0.x, 2.0f * s4A0.z);
                     }
@@ -835,9 +835,9 @@ v2.z = OPOS(o).z;
                 if (s4C0.hit != 0) {
                     F_SPAWN(0x02500840, 1, NULL, sc, NULL, 0)->mtx = s4C0.m;
                 }
-                v1.x = v2.x - PF(0x30);
-                v1.y = v2.y - (PF(0x34) + 4.0f);
-                v1.z = v2.z - PF(0x38);
+                v1.x = v2.x - gPlayer->mtx[3][0];
+                v1.y = v2.y - (gPlayer->mtx[3][1] + 4.0f);
+                v1.z = v2.z - gPlayer->mtx[3][2];
                 gy = v1.x * v1.x + v1.z * v1.z + v1.y * v1.y;
                 if (!(o->flags & 3)) {
                     F_MUL(&o->mtx, &o->u.mtx, &o->mtx);
@@ -919,12 +919,12 @@ v2.z = OPOS(o).z;
             }
             case 0x37:
                 F_LOOK(&o->mtx, &o->vel);
-                if (*(s32 *)(PL + 0x2F0) != 0x10 && *(s32 *)(PL + 0x2F0) != 0x11 &&
-                    (*(s32 *)(PL + 0x2F0) != 0x18 || PL[0x490] != 3)) {
+                if (gPlayer->state != 0x10 && gPlayer->state != 0x11 &&
+                    (gPlayer->state != 0x18 || gPlayer->aimPhase != 3)) {
                     f32 d;
-                    d = __builtin_fabsf(OPOS(o).x - PF(0x30));
-                    d += __builtin_fabsf(OPOS(o).y - (PF(0x34) + 4.0f));
-                    d += __builtin_fabsf(OPOS(o).z - PF(0x38));
+                    d = __builtin_fabsf(OPOS(o).x - gPlayer->mtx[3][0]);
+                    d += __builtin_fabsf(OPOS(o).y - (gPlayer->mtx[3][1] + 4.0f));
+                    d += __builtin_fabsf(OPOS(o).z - gPlayer->mtx[3][2]);
                     if (d < 20.0f) {
                         F_COLLECT(-5);
                     }
@@ -1019,9 +1019,9 @@ v2.z = OPOS(o).z;
                     n = F_SPAWN(0x09250019, 1, &s5A8, ds, NULL, 0);
                     OPOS(n).y += 3.0f;
                     if (o->x54 >= 9) {
-                        if ((PF(0x30) - OPOS(o).x) * (PF(0x30) - OPOS(o).x) +
-                                (PF(0x34) - OPOS(o).y) * (PF(0x34) - OPOS(o).y) +
-                                (PF(0x38) - OPOS(o).z) * (PF(0x38) - OPOS(o).z) < 100.0f) {
+                        if ((gPlayer->mtx[3][0] - OPOS(o).x) * (gPlayer->mtx[3][0] - OPOS(o).x) +
+                                (gPlayer->mtx[3][1] - OPOS(o).y) * (gPlayer->mtx[3][1] - OPOS(o).y) +
+                                (gPlayer->mtx[3][2] - OPOS(o).z) * (gPlayer->mtx[3][2] - OPOS(o).z) < 100.0f) {
                             if (F_COLLECT(-0xA)) {
                                 F_PSFX(0.0f, 4.5f, 0.0f);
                             }
@@ -1103,9 +1103,9 @@ v2.z = OPOS(o).z;
                     F_MOVES(&v2, 9.0f, 1, s5B8, 0, 2);
                     F_TIMER(0);
                     F_STOPALL(o);
-                    if ((PF(0x30) - OPOS(o).x) * (PF(0x30) - OPOS(o).x) +
-                            (PF(0x34) - OPOS(o).y) * (PF(0x34) - OPOS(o).y) +
-                            (PF(0x38) - OPOS(o).z) * (PF(0x38) - OPOS(o).z) < 100.0f) {
+                    if ((gPlayer->mtx[3][0] - OPOS(o).x) * (gPlayer->mtx[3][0] - OPOS(o).x) +
+                            (gPlayer->mtx[3][1] - OPOS(o).y) * (gPlayer->mtx[3][1] - OPOS(o).y) +
+                            (gPlayer->mtx[3][2] - OPOS(o).z) * (gPlayer->mtx[3][2] - OPOS(o).z) < 100.0f) {
                         if (F_COLLECT(-0xA)) {
                             F_PSFX(0.0f, 4.5f, 0.0f);
                         }
@@ -1130,9 +1130,9 @@ v2.z = OPOS(o).z;
                 break;
             case 0x1D:
                 if (o->x54 >= 0x15) {
-                    v2.x = PF(0x30) - OPOS(o).x;
-                    v2.y = PF(0x34) + 5.0f - OPOS(o).y;
-                    v2.z = PF(0x38) - OPOS(o).z;
+                    v2.x = gPlayer->mtx[3][0] - OPOS(o).x;
+                    v2.y = gPlayer->mtx[3][1] + 5.0f - OPOS(o).y;
+                    v2.z = gPlayer->mtx[3][2] - OPOS(o).z;
                     F_NORM(&v2);
                     OUHOME(o->vel.x, v2.x, 0.75f);
                     OUHOME(o->vel.y, v2.y, 0.75f);
@@ -1192,9 +1192,9 @@ v2.z = OPOS(o).z;
                 o->flags = (spr << 21) | 0x110480;
                 if (o->x54 >= 6) {
                     gy = (u16)((u16)(o->x54 / 5) % 10) * 0.05f + 0.8f;
-                    v2.x = PF(0x30) - OPOS(o).x;
-                    v2.y = PF(0x34) + 5.0f - OPOS(o).y;
-                    v2.z = PF(0x38) - OPOS(o).z;
+                    v2.x = gPlayer->mtx[3][0] - OPOS(o).x;
+                    v2.y = gPlayer->mtx[3][1] + 5.0f - OPOS(o).y;
+                    v2.z = gPlayer->mtx[3][2] - OPOS(o).z;
                     F_NORM(&v2);
                     OUHOME(o->vel.x, v2.x, gy * 0.9f);
                     OUHOME(o->vel.y, v2.y, gy * 0.9f);
@@ -1231,8 +1231,8 @@ v2.z = OPOS(o).z;
                         F_PSFX(0.0f, 4.5f, 0.0f);
                     }
                 }
-                gy = OFABS(OPOS(o).x - OUD[o->x5C].mtx[3][0] / 8.0f);
-                gy = gy + OFABS(OPOS(o).z - OUD[o->x5C].mtx[3][2] / 8.0f);
+                gy = __builtin_fabs((f64)(OPOS(o).x - gCurLevel->objs[o->x5C].mtx[3][0] / 8.0f));
+                gy = gy + __builtin_fabs((f64)(OPOS(o).z - gCurLevel->objs[o->x5C].mtx[3][2] / 8.0f));
                 if (gy > 400.0f) {
                     kill = 1;
                 }
@@ -1429,19 +1429,19 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                         o->vel.y += 0.05f;
                     }
                 }
-                if ((OSPR == 7 || OSPR == 4 || OSPR == 0x17) && F_PUSH(o) && F_COLLECT(-0xA) && *(s32 *)(PL + 0xF4) != 2) {
-                    f32 sp = __builtin_fsqrt(PF(0x2D4) * PF(0x2D4) + PF(0x2D8) * PF(0x2D8) + PF(0x2DC) * PF(0x2DC));
-                    PF(0x2D4) = 0.0f;
-                    PF(0x2D8) = 0.0f;
-                    PF(0x2DC) = 0.0f;
-                    PF(0x424) = 0.0f;
-                    PF(0x428) = 0.0f;
-                    PF(0x42C) = 0.0f;
-                    s98.x = 2.0f * -PF(0x2A8) * sp;
+                if ((OSPR == 7 || OSPR == 4 || OSPR == 0x17) && F_PUSH(o) && F_COLLECT(-0xA) && gPlayer->mode != 2) {
+                    f32 sp = __builtin_fsqrt(gPlayer->vel.x * gPlayer->vel.x + gPlayer->vel.y * gPlayer->vel.y + gPlayer->vel.z * gPlayer->vel.z);
+                    gPlayer->vel.x = 0.0f;
+                    gPlayer->vel.y = 0.0f;
+                    gPlayer->vel.z = 0.0f;
+                    gPlayer->push.x = 0.0f;
+                    gPlayer->push.y = 0.0f;
+                    gPlayer->push.z = 0.0f;
+                    s98.x = 2.0f * -gPlayer->moveDir.x * sp;
                     s98.y = 3.0f;
-                    s98.z = 2.0f * -PF(0x2B0) * sp;
-                    PF(0x2C8) = 0.0f;
-                    PF(0x2C0) = 0.0f;
+                    s98.z = 2.0f * -gPlayer->moveDir.z * sp;
+                    gPlayer->speed = 0.0f;
+                    gPlayer->targetSpeed = 0.0f;
                     F_PSFX(s98.x, s98.y, s98.z);
                 }
                 break;
@@ -1470,9 +1470,9 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
                 sp = F_NORM(&o->vel);
                 if (OUHOMED(o)) {
                     if (o->owner == -2) {
-                        v1.x = *(f32 *)(OUTGT + 0x70) - OPOS(o).x;
-                        v1.y = *(f32 *)(OUTGT + 0x74) + 4.0f - OPOS(o).y;
-                        v1.z = *(f32 *)(OUTGT + 0x78) - OPOS(o).z;
+                        v1.x = gPlayer->bossFight->player->chr->mtx[3][0] - OPOS(o).x;
+                        v1.y = gPlayer->bossFight->player->chr->mtx[3][1] + 4.0f - OPOS(o).y;
+                        v1.z = gPlayer->bossFight->player->chr->mtx[3][2] - OPOS(o).z;
                     } else {
                         OUENEMY(o);
                     }
@@ -1550,9 +1550,9 @@ F_SPAWN(0x2D0015, r, &v2, F_RSF() * 0.2f + 0.3f, &v1, 0); }
             case 0x11: {
                 f32 x, y, z;
 { f32 a, b, c;
-x = (OPOS(o).x - OUD[o->owner].mtx[3][0]) / 0.4f;
-y = ((OPOS(o).y - OUD[o->owner].mtx[3][1]) - o->x54 * 0.1f) / 0.2f;
-z = (OPOS(o).z - OUD[o->owner].mtx[3][2]) / 0.4f;
+x = (OPOS(o).x - gCurLevel->objs[o->owner].mtx[3][0]) / 0.4f;
+y = ((OPOS(o).y - gCurLevel->objs[o->owner].mtx[3][1]) - o->x54 * 0.1f) / 0.2f;
+z = (OPOS(o).z - gCurLevel->objs[o->owner].mtx[3][2]) / 0.4f;
 a = (z - x) * 16.0f * 0.007f; b = (x * z - y * 4.0f) * 0.007f; c = (-x * y + x * 40.0f - z) * 0.007f;
 o->vel.x = 2.0f * (a * 0.2f); o->vel.y = b * 0.2f + 0.1f; o->vel.z = 2.0f * (c * 0.2f);
 }
@@ -2835,7 +2835,7 @@ void shadow_find_ground(f32 *outf, f32 x, f32 y, f32 z, u8 player) {
                                         }
                                     }
                                 if (cur.hit) {
-                                    if (*(u16 *)((u8 *)gPlayer + 0x43E)) {
+                                    if (gPlayer->groundObj) {
                                         if (!best.hit || cur.h > best.h) {
                                             best = cur;
                                         }

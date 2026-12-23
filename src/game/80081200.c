@@ -972,20 +972,20 @@ void input_update(u8 *a) {
     if (gCurLevel->animFrameStep != 0) {
         gIdleInputCount++;
     }
-    if (gMenuActive != 0 || gFrontendActive != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || PL[0x32A] == 2) {
+    if (gMenuActive != 0 || gFrontendActive != 0 || *(u32 *)(a + 0x10) != 0 || gStickMagnitude != 0.0f || gPlayer->demoState == 2) {
         gIdleInputCount = 0;
     }
     fl = 0;
-    if (PL[0x32A] == 2 && gMenuActive == 0) {
+    if (gPlayer->demoState == 2 && gMenuActive == 0) {
         fl = gFrontendActive == 0;
     }
     if (fl | ((u32)~*(s32 *)(a + 0x18) >> 31)) {
         cont_read(a);
     }
-    if (PL[0x2A3] != 0 || gFrontendActive != 0 || gMenuActive != 0) {
+    if (gPlayer->inputBlocked != 0 || gFrontendActive != 0 || gMenuActive != 0) {
         return;
     }
-    if (PL[0xC0] != 0) {
+    if (gPlayer->controlLocked != 0) {
         v.x = -gCameraViewMatrix02;
         v.y = 0.0f;
         v.z = -gCameraViewMatrix22;
@@ -996,8 +996,8 @@ void input_update(u8 *a) {
     if (dialog_handle_input(a) & 0xFF) {
         return;
     }
-    if (PLW(0xF4) == 0 && PLW(0x2F0) != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
-        if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && ((IuW *)PL)->w[PLW(0x27C)].n > 0) {
+    if (gPlayer->mode == 0 && gPlayer->state != 0x10 && gLevelExitTimer == 0 && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
+        if ((((*(u32 *)(a + 0x14) & 0x2000) != 0) & !s1) && gPlayer->weapons[gPlayer->curWeapon].ammo > 0) {
             gFireIdle = 0;
         }
         if ((*(u32 *)(a + 0x10) & 0x2000) || gFireIdle == 0) {
@@ -1007,7 +1007,7 @@ void input_update(u8 *a) {
         }
     }
     s2 = 0;
-    if (PLW(0x2F0) == 8 || (PL[0x2F4] & 8)) {
+    if (gPlayer->state == 8 || (gPlayer->flags & 8)) {
         s2 = 1;
     }
     if (gLevelExitTimer == 0) {
@@ -1015,7 +1015,7 @@ void input_update(u8 *a) {
         v.y = 0.0f;
         v.z = gCameraRightZ * *(f32 *)(a + 8) + gCameraForwardZ * *(f32 *)(a + 0xC);
         m = ({ f64 p = FABS(*(f32 *)(a + 8)); f64 q = FABS(*(f32 *)(a + 0xC)); q < p ? p : q; });
-        switch ((u32)PLW(0x320)) {
+        switch ((u32)gPlayer->slopeState) {
         case 0:
             break;
         case 1:
@@ -1051,7 +1051,7 @@ void input_update(u8 *a) {
             }
             break;
         case 3:
-            if (!(PL[0x2F4] & 8)) {
+            if (!(gPlayer->flags & 8)) {
                 if (FABS(v.z) > FABS(v.x)) {
                     v.x = 0.0f;
                     if (FABS(v.z) < 0.1f) {
@@ -1067,46 +1067,46 @@ void input_update(u8 *a) {
             break;
         }
         m = m < 0.8f ? m : m < 0.9f ? m * 1.1f : m * 1.2f;
-        if (PLW(0x2F0) != 0xC) {
+        if (gPlayer->state != 0xC) {
             gStickMagnitude = m;
             PCAM(v, PL);
         } else {
-            PCAM(PV3(0x430), PL);
+            ((s32 (*)(IuV, u8 *))player_camera_update)((*(IuV *)&gPlayer->carryVel), PL);
             gStickMagnitude = 0.0f;
         }
     } else {
         if (gLevelExitTimer >= 0x15 || gLevelExitKind == 0) {
-            f32 t = PF(0x2C0);
+            f32 t = gPlayer->targetSpeed;
             gStickMagnitude = 0.64f;
-            PF(0x2C8) = t;
+            gPlayer->speed = t;
         } else {
             gStickMagnitude = 0.0f;
         }
         PCAM(*(IuV *)&gExitDirX, PL);
     }
     s1 = 0;
-    if ((PLW(0x2F0) == 2) & (PLW(0x2F0) == 1)) {
-        s1 = (PLW(0x2F4) & 0x38000000) == 0;
+    if ((gPlayer->state == 2) & (gPlayer->state == 1)) {
+        s1 = ((*(s32 *)&gPlayer->flags) & 0x38000000) == 0;
     }
     if ((*(u32 *)(a + 0x10) & 0x10) && (((*(u32 *)(a + 0x14) & 8) != 0) & !s2) && s1 == 0) {
         player_aim_update(PL);
-    } else if (PLW(0x2F0) == 0x18) {
-        if ((PL[0x490] == 2 | PL[0x490] == 4) && (*(u32 *)(a + 0x14) & 0xB)) {
+    } else if (gPlayer->state == 0x18) {
+        if ((gPlayer->aimPhase == 2 | gPlayer->aimPhase == 4) && (*(u32 *)(a + 0x14) & 0xB)) {
             player_end_aim(PL);
             *(u32 *)(a + 0x10) = *(u32 *)(a + 0x14);
             *(u32 *)(a + 0x14) = 0;
         }
     }
-    if (gLevelExitTimer == 0 && (u32)(gFrontendState - 7) >= 2 && PLW(0xF4) == 0 && gMenuActive == 0) {
+    if (gLevelExitTimer == 0 && (u32)(gFrontendState - 7) >= 2 && gPlayer->mode == 0 && gMenuActive == 0) {
         if ((*(u32 *)(a + 0x14) & 4) && !(((s32 (*)(void))screen_wipe_get_state)() & 0xFFFF)) {
             player_start_whip(PL);
         }
-        if ((*(u32 *)(a + 0x14) & 0x4000) && (PLW(0x2F0) != 0x10 & PLW(0x2F0) != 0x18)) {
-            if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0 || *(u16 *)(PL + 0xC8) == 1) {
+        if ((*(u32 *)(a + 0x14) & 0x4000) && (gPlayer->state != 0x10 & gPlayer->state != 0x18)) {
+            if (gPlayer->groundObj != 0 || gPlayer->onGround != 0 || gPlayer->anim == 1) {
                 if (gStickMagnitude > 0.6f && !(*(u32 *)(a + 0x14) & 0x2000)) {
-                    PV3(0x308) = PV3(0x2A8);
-                    k = PLW(0x320);
-                    if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && FABS(*(f32 *)(PL + 0x20)) < 0.5)) {
+                    (*(IuV *)&gPlayer->savedDir) = (*(IuV *)&gPlayer->moveDir);
+                    k = gPlayer->slopeState;
+                    if ((k == 0 | k == 3) || ((u32)(k - 1) < 2 && __builtin_fabs(gPlayer->mtx[2][0]) < 0.5)) {
                         player_start_b_move(PL, k);
                     }
                 } else {
@@ -1114,27 +1114,27 @@ void input_update(u8 *a) {
                 }
             }
         } else if (*(u32 *)(a + 0x10) & 0x4000) {
-            if (PLW(0x2F0) == 0x18) {
+            if (gPlayer->state == 0x18) {
                 player_start_b_stand(PL);
             }
         }
-        if (PLW(0x2F0) == 0x11 && gStickMagnitude > 0.95f) {
+        if (gPlayer->state == 0x11 && gStickMagnitude > 0.95f) {
             player_bounce_input(PL, v.x, v.z);
         }
-        if (PLW(0x2F0) == 0x14) {
+        if (gPlayer->state == 0x14) {
             gBPressWindow = 0;
         }
-        if ((*(u32 *)(a + 0x14) & 0x8000) && (PLW(0x2F0) != 0xB & PLW(0x2F0) != 0x13)) {
+        if ((*(u32 *)(a + 0x14) & 0x8000) && (gPlayer->state != 0xB & gPlayer->state != 0x13)) {
             player_start_glide(PL);
-            c8 = *(u16 *)(PL + 0xC8);
+            c8 = gPlayer->anim;
             if (c8 == 1) {
-                if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
+                if (gPlayer->groundObj != 0 || gPlayer->onGround != 0) {
                     r = HELI(PL, 3.2f);
                     gFireIdle = c8;
                 } else {
                     r = 0;
                 }
-            } else if (PLW(0x2F0) != 0x14 && (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0)) {
+            } else if (gPlayer->state != 0x14 && (gPlayer->groundObj != 0 || gPlayer->onGround != 0)) {
                 r = HELI(PL, 3.4f);
                 gFireIdle = 1;
             } else {
@@ -1143,16 +1143,16 @@ void input_update(u8 *a) {
             if (r == 0) {
                 gBPressWindow = 1;
             }
-        } else if (gBPressWindow != 0 && PLW(0x2F0) != 0x14) {
-            c8 = *(u16 *)(PL + 0xC8);
+        } else if (gBPressWindow != 0 && gPlayer->state != 0x14) {
+            c8 = gPlayer->anim;
             if (c8 == ({ s32 one = 1; asm("":"=r"(one):"0"(one)); one; })) {
-                if (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) {
+                if (gPlayer->groundObj != 0 || gPlayer->onGround != 0) {
                     r = HELI(PL, 3.2f);
                     gFireIdle = c8;
                 } else {
                     r = 0;
                 }
-            } else if (c8 != 6 ? (*(u16 *)(PL + 0x43E) != 0 || PL[0x454] != 0) : (*(u16 *)(PL + 0x43E) != 0)) {
+            } else if (c8 != 6 ? (gPlayer->groundObj != 0 || gPlayer->onGround != 0) : (gPlayer->groundObj != 0)) {
                 r = HELI(PL, 3.4f);
                 gFireIdle = 1;
             } else {
@@ -1165,8 +1165,8 @@ void input_update(u8 *a) {
         }
         if ((gButtonsPressed & 0x10) && gCheatGuns != 0) {
             player_cycle_weapon(PL);
-            if (PLW(0x27C) == 0xD) {
-                PLW(0x27C) = 0;
+            if (gPlayer->curWeapon == 0xD) {
+                gPlayer->curWeapon = 0;
             }
         }
         if (gDebugMenuEnabled != 0) {
@@ -1175,24 +1175,24 @@ void input_update(u8 *a) {
             }
             if (gDebugMenuEnabled != 0 && (gButtonsPressed & 0x20)) {
                 n = 0;
-                for (i = 0; i < LV->n; i++) {
-                    if (((u16 *)LV->o[i].script) != NULL && *((u16 *)LV->o[i].script) == 0xF) {
+                for (i = 0; i < gCurLevel->objCount; i++) {
+                    if (((u16 *)gCurLevel->objs[i].script) != NULL && *((u16 *)gCurLevel->objs[i].script) == 0xF) {
                         if (n == gButtonSequenceIndex) {
                             asm("":"=m"(LV->o));
-                            PF(0x30) = LV->o[i].mtx[3][0];
-                            PF(0x34) = LV->o[i].mtx[3][1];
-                            PF(0x38) = LV->o[i].mtx[3][2];
+                            gPlayer->mtx[3][0] = gCurLevel->objs[i].mtx[3][0];
+                            gPlayer->mtx[3][1] = gCurLevel->objs[i].mtx[3][1];
+                            gPlayer->mtx[3][2] = gCurLevel->objs[i].mtx[3][2];
                             gButtonSequenceIndex = n + 1;
                             LBM_FIX(PL + 0x30);
-                            LBM_FIX(PL + 0x34);
-                            LBM_FIX(PL + 0x38);
-                            PF(0x30) -= LV->o[i].mtx[2][0] * 8.0f;
-                            PF(0x34) -= LV->o[i].mtx[2][1] * 8.0f;
-                            PF(0x38) -= LV->o[i].mtx[2][2] * 8.0f;
-                            PF(0x358) = PF(0x30);
-                            PF(0x35C) = PF(0x34);
-                            PF(0x360) = PF(0x38);
-                            i = LV->n;
+                            LBM_FIX(&gPlayer->mtx[3][1]);
+                            LBM_FIX(&gPlayer->mtx[3][2]);
+                            gPlayer->mtx[3][0] -= gCurLevel->objs[i].mtx[2][0] * 8.0f;
+                            gPlayer->mtx[3][1] -= gCurLevel->objs[i].mtx[2][1] * 8.0f;
+                            gPlayer->mtx[3][2] -= gCurLevel->objs[i].mtx[2][2] * 8.0f;
+                            gPlayer->prevPos.x = gPlayer->mtx[3][0];
+                            gPlayer->prevPos.y = gPlayer->mtx[3][1];
+                            gPlayer->prevPos.z = gPlayer->mtx[3][2];
+                            i = gCurLevel->objCount;
                             n = -1;
                         } else {
                             n++;

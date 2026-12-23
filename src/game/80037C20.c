@@ -781,8 +781,8 @@ void pause_check_controller(void **gp, u32 *start, PccScTask *sc) {
 
     ((PccGl *)gCurLevel)->frames++;
     if (pcc_no_ctrl != 0) {
-        if (((PccGl *)gCurLevel)->level == 0x15) {
-            if (((PccGl *)gCurLevel)->timer < 0x47) {
+        if (gCurLevel->id == 0x15) {
+            if (*(u32 *)&gCurLevel->frameCount < 0x47) {
                 goto skip;
             }
             if ((u32)pcc_mode < 2) {
@@ -1381,7 +1381,7 @@ void game_draw(Gfx *gfx, s32 arg1, u8 *lv, u8 *pl, u8 *cam, s32 arg5) {
                                 }
                                 if (*(u8 **)(o + 0xC) != NULL && ((*(LevelObjProps **)(o + 0xC))->flags & 8)) {
                                     if (AW(GL, 0x100) < 15) {
-                                        ((s32 *)(GL + 0xC4))[(AW(GL, 0x100))++] = ob->id;
+                                        gCurLevel->beamTargets[(AW(GL, 0x100))++] = ob->id;
                                     }
                                 }
                                 if (nvis < 200) {
@@ -1665,7 +1665,7 @@ void game_update(u8 *pl, LevelState *lv, void *cont) {
     ((void (*)(void *))player_regen_ammo)(pl);
     ((void (*)(void *, void *, s32))player_build_matrix)(pl + 0x80, pl, 1);
     if (gCurLevel->frameCount == 2) {
-        ((void (*)(s32))level_play_intro_sfx)(*(u16 *)((u8 *)gCurLevel + 0x168));
+        ((void (*)(s32))level_play_intro_sfx)(gCurLevel->id);
     }
     if (gPlayer->cameraRideTimer != 0 && gPlayer->demoState == 2) {
         ((void (*)(void *))cont_check_demo_exit)(cont);
@@ -1744,7 +1744,7 @@ void game_update(u8 *pl, LevelState *lv, void *cont) {
             if (*(u8 *)(*(u8 **)o + 0x12A) == 0) {
                 ((void (*)(void *, s16, void *, void *))enemy_ai_dispatch)(*(u8 **)o, *(s16 *)((u8 *)lv + 0x10E + j * 4), pl,
                                                                          lv);
-                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, (u8 *)lv + 0x14, lv);
+                ((void (*)(void *, f32, f32, void *, void *))obj_hit_flash)(o, fx, fz, &lv->collisionCellSize, lv);
             } else if (o[0x8C] == 1) {
                 *(f32 *)(*(u8 **)(*(u8 **)(o + 0x90) + 0x10) + 0x90) += lv->timeStep;
             }

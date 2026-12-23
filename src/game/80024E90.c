@@ -229,7 +229,7 @@ s32 char_draw(Gfx **gp, Character *o) {
     e = o->enemy;
     d = e->deathTimer;
     if (d != 0) {
-        if (((u8 *)e)[0x99] == 2 || ((u8 *)e)[0x99] == 3 || e->deathKind == 4) {
+        if (e->deathKind == 2 || e->deathKind == 3 || e->deathKind == 4) {
             fl = 1;
             if (d >= 0xFB) {
                 e->deathTimer = 0xFA;
@@ -247,8 +247,8 @@ s32 char_draw(Gfx **gp, Character *o) {
                     r = 150; gc = 150; bc = 150;
                     break;
                 }
-                m = (*(u8 **)((u8 *)o + 0x130))[0x98] * 5;
-                k = (*(u8 **)((u8 *)o + 0x130))[0x99];
+                m = o->enemy->deathTimer * 5;
+                k = o->enemy->deathKind;
                 r -= m;
                 if (r < 0) r = 0;
                 if (k != 3) {
@@ -283,7 +283,7 @@ s32 char_draw(Gfx **gp, Character *o) {
             }
         }
     }
-    mf = *(CdMtx *)o->mtx;
+    mf = *(CdMtx *)&o->mtx[0][0];
     sc = *(f32 *)((u8 *)gCharAnimPtrs[o->animSet->charIndex * 0x18] + o->anim * 0x18 + 8);
     MUL8(sc);
     base = sc;
@@ -353,8 +353,8 @@ s32 char_anim_update_bones(Character *arg0) {
     s32 row;
     f32 d;
     if (o->radius == 0.0f) {
-        char_anim_blend(*((s32 *)((u8 *)o->animSet + 0x1120)), a, b, *(s32 *)&o->scale);
-        row = *((s32 *)((u8 *)o->animSet + 0x1120));
+        char_anim_blend(o->animSet->charIndex, a, b, *(s32 *)&o->scale);
+        row = o->animSet->charIndex;
         for (i = 0; i < D_800BD2D0_cub[row].n; i++) {
             v[0].f = D_800BD2D0_cub[row].recs[i].x;
             v[1].f = D_800BD2D0_cub[row].recs[i].y;
@@ -405,8 +405,8 @@ s32 char_anim_update_bones(Character *arg0) {
             d = mx[2] - mn[2];
         }
         o->radius = d / 4.0f;
-        *((f32 *)((u8 *)o->enemy + 0x50)) = mn[1];
-        *((f32 *)((u8 *)o->enemy + 0x54)) = mx[1];
+        o->enemy->minY = mn[1];
+        o->enemy->maxY = mx[1];
     }
     {
         CubAnim *an = o->animSet;

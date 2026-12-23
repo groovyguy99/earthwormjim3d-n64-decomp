@@ -1434,13 +1434,13 @@ void level_load_assets(u8 sections, s32 level) {
                 v->c.b = c.b;
             }
             if (level == 0x15) {
-                if (*(u8 *)((u8 *)gPlayer + 0x5B0)) {
+                if (gPlayer->altCharacter) {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 0xC);
                 } else {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 3);
                 }
             } else {
-                if (*(u8 *)((u8 *)gPlayer + 0x5B0)) {
+                if (gPlayer->altCharacter) {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 0xA);
                 } else {
                     level_load_objects(0, 0, (u16 *)(lla_sets[j].objs + (u32)buf), (u16 **)&seg, (M2C_UNK *)&lla_sets[j].x14, 0, 0, 1);
@@ -1479,9 +1479,9 @@ void level_load_sections(u16 *arg) {
     LlsE *p;
 
     total = (gPlayerAnim17Len + gPlayerAnim38Len + gPlayerAnim37Len) * lls_tab[k].n;
-    *(LlsE **)((u8 *)gPlayer + 0x560) = ((LlsE * (*)(s32)) heap_reserve_aligned)(total * 16);
+    *(LlsE **)&gPlayer->animDataOffset = ((LlsE * (*)(s32)) heap_reserve_aligned)(total * 16);
     for (i = 0, j = 0; i < total; i++) {
-        (*(LlsE **)((u8 *)gPlayer + 0x560))[i] = lls_tab[k].src[j];
+        (*(LlsE **)&gPlayer->animDataOffset)[i] = lls_tab[k].src[j];
         j++;
         if (j >= lls_tab[k].n) {
             j = 0;
@@ -1490,13 +1490,13 @@ void level_load_sections(u16 *arg) {
     hdr = 0x03000000;
     if (gPlayer->altCharacter == 0) {
         ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
-            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)gPlayer + 0x564, 0, 0, 10);
+            0, 0, lls_tab[k].base + (s32)arg, &hdr, &gPlayer->animSegment, 0, 0, 10);
     } else {
         ((void (*)(s32, s32, u8 *, u32 *, void *, s32, s32, s32))level_load_objects)(
-            0, 0, lls_tab[k].base + (s32)arg, &hdr, (u8 *)gPlayer + 0x564, 0, 0, 1);
+            0, 0, lls_tab[k].base + (s32)arg, &hdr, &gPlayer->animSegment, 0, 0, 1);
     }
     *(void **)((u8 *)gPlayer + 0x568) = heap_reserve(0x574);
-    p = *(LlsE **)((u8 *)gPlayer + 0x560);
+    p = *(LlsE **)&gPlayer->animDataOffset;
     for (m = 0; m < gPlayerAnim17Len; m++) {
         ((void (*)(s32, u32, LlsE *))anim_stream_dma_load)(0x11, m, p);
         p += lls_tab[k].n;
@@ -1600,7 +1600,7 @@ void player_model_load(void) {
     u32 var_s1;
     u32 var_s1_2;
     var_s1 = 0x4831;
-    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) != 0) || (gCurLevelId == 0x14)) {
+    if ((gPlayer->altCharacter != 0) || (gCurLevelId == 0x14)) {
         do {
             temp_s0 = var_s1 & 0xFFFF;
             model_load(temp_s0, 0, 0);
@@ -1612,7 +1612,7 @@ void player_model_load(void) {
         model_load(0x4835, 0, 0);
         model_offset_vertices(0x4835);
     }
-    if (((*((u8 *)(((s8 *)gPlayer) + 0x5B0))) == 0) || (gCurLevelId == 0x14)) {
+    if ((gPlayer->altCharacter == 0) || (gCurLevelId == 0x14)) {
         var_s1_2 = 0x4826;
         var_s0 = 0x4826 & 0xFFFF;
         do {

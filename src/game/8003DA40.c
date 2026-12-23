@@ -775,7 +775,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
         if (pad->buttons & 0x9000) {
             if (s->mode == 4) {
                 for (i = 0; i < gCurLevel->objCount; i++) {
-                    obj = gCurLevel->objs + i * 0xD0;
+                    obj = &gCurLevel->objs[i];
                     def = *(u8 **)(obj + 0xC);
                     if (def != NULL && (*(u16 *)(def + 2) & 0x1FF) == 4) {
                         mhi_warp.a = 0;
@@ -1037,7 +1037,7 @@ s32 menu_collect_udder(void) {
     s32 i;
     LevelObj *o;
     for (i = 0; i < lv->objCount; i++) {
-        o = &(*(LevelObj **)&lv->objs)[i];
+        o = &lv->objs[i];
         if (((TrigDef *)o->script) != NULL && ((TrigDef *)o->script)->type == 0x32 && ((TrigDef *)o->script)->flag > 0 && !(trigger_get_flag(((TrigDef *)o->script)->flag) & 0xFF)) {
             trigger_fire(&gCurLevel->triggers, ((TrigDef *)o->script)->flag, 1, gCurLevel);
             save_set(0, gCurLevel->id, save_get(0, gCurLevel->id) + 1);

@@ -304,12 +304,12 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
         case 0:
             if (owner == -2) {
                 f32 k;
-                d[0] = *(f32 *)(PL + 0x30) - pos[0] + rand_signed_float() * 3.0f;
-                d[1] = *(f32 *)(PL + 0x34) + 5.0f - pos[1] + rand_signed_float() * 3.0f;
-                d[2] = *(f32 *)(PL + 0x38) - pos[2] + rand_signed_float() * 3.0f;
+                d[0] = gPlayer->mtx[3][0] - pos[0] + rand_signed_float() * 3.0f;
+                d[1] = gPlayer->mtx[3][1] + 5.0f - pos[1] + rand_signed_float() * 3.0f;
+                d[2] = gPlayer->mtx[3][2] - pos[2] + rand_signed_float() * 3.0f;
                 k = (f32)__builtin_fsqrt((f64)(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])) / t->speed;
-                d[0] += *(f32 *)(PL + 0x2D4) * k;
-                d[2] += *(f32 *)(PL + 0x2DC) * k;
+                d[0] += gPlayer->vel.x * k;
+                d[2] += gPlayer->vel.z * k;
                 vec3_normalize(d);
                 *(PfV3 *)dir = *(PfV3 *)d;
             }
@@ -416,14 +416,14 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
                 *(u16 *)(o + 0x5C) = tag;
             }
             for (j = 0; j < gCurLevel->activeEnemyCount; j++) {
-                q[0] = *(f32 *)(*(u8 **)ENT(j) + 0x70) - *(f32 *)(PL + 0x30);
-                q[1] = *(f32 *)(*(u8 **)ENT(j) + 0x74) - *(f32 *)(PL + 0x34);
-                q[2] = *(f32 *)(*(u8 **)ENT(j) + 0x78) - *(f32 *)(PL + 0x38);
+                q[0] = gCurLevel->enemies[gCurLevel->activeEnemies[j]].chr->mtx[3][0] - gPlayer->mtx[3][0];
+                q[1] = gCurLevel->enemies[gCurLevel->activeEnemies[j]].chr->mtx[3][1] - gPlayer->mtx[3][1];
+                q[2] = gCurLevel->enemies[gCurLevel->activeEnemies[j]].chr->mtx[3][2] - gPlayer->mtx[3][2];
                 if (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] < 324.0f) {
                     vec3_normalize(q);
-                    if (q[0] * *(f32 *)(PL + 0) + q[2] * *(f32 *)(PL + 8) > 0.9f) {
-                        char_anim_play(5, *(s32 *)ENT(j));
-                        obj_hit_handler(ENT(j), -0xA, (s16)type, 0);
+                    if (q[0] * gPlayer->mtx[0][0] + q[2] * gPlayer->mtx[0][2] > 0.9f) {
+                        char_anim_play(5, *(s32 *)&gCurLevel->enemies[gCurLevel->activeEnemies[j]].chr);
+                        obj_hit_handler((&gCurLevel->enemies[gCurLevel->activeEnemies[j]]), -0xA, (s16)type, 0);
                     }
                 }
             }
@@ -449,8 +449,8 @@ void projectile_fire(s16 owner, u16 tag, f32 *pos, f32 *dir, u16 type, PfV3 add,
             v[1] *= t->speed;
             v[2] *= t->speed;
             if (owner == -2) {
-                f32 dx = pos[0] - *(f32 *)(PL + 0x30);
-                f32 dz = pos[2] - *(f32 *)(PL + 0x38);
+                f32 dx = pos[0] - gPlayer->mtx[3][0];
+                f32 dz = pos[2] - gPlayer->mtx[3][2];
                 f32 k = (f32)__builtin_fsqrt((f64)(dx * dx + dz * dz)) / 22.0f;
                 v[0] *= k;
                 v[2] *= k;
@@ -579,7 +579,7 @@ void player_fire_weapon(u8 *p, f32 *pos, u8 *w) {
     }
     if (*(s32 *)(p + 0x27C) != 0xC && (s16)(tg = *(s16 *)(p + 0x284)) != -1) {
         if ((s16)tg > 0 && (tg & 0x1000)) {
-            e = gCurLevel->objs + (tg & 0xFFF) * 0xD0;
+            e = &gCurLevel->objs[tg & 0xFFF];
             d.x = (*(s16 *)(e + 0xB0) + *(s16 *)(e + 0xB6)) * 0.5f - pos[0];
             d.y = (*(s16 *)(e + 0xB2) + *(s16 *)(e + 0xB8)) * 0.5f - pos[1];
             d.z = (*(s16 *)(e + 0xB4) + *(s16 *)(e + 0xBA)) * 0.5f - pos[2];
@@ -907,15 +907,15 @@ s32 obj_touches_player(u8 *o) {
     f32 r;
     f32 d;
 
-    d = __builtin_fabsf(*(f32 *)(o + 0x34) - ((f32 *)gPlayer)[0x30 / 4]);
-    if (*(s32 *)&((f32 *)gPlayer)[0x2F0 / 4] != 0x10) {
-        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (((f32 *)gPlayer)[0x34 / 4] + 4.0f));
+    d = __builtin_fabsf(*(f32 *)(o + 0x34) - gPlayer->mtx[0][0x30 / 4]);
+    if (*(s32 *)&gPlayer->mtx[0][0x2F0 / 4] != 0x10) {
+        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (gPlayer->mtx[0][0x34 / 4] + 4.0f));
         r = 5.0f;
     } else {
-        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (((f32 *)gPlayer)[0x34 / 4] + 2.0f));
+        d += __builtin_fabsf(*(f32 *)(o + 0x38) - (gPlayer->mtx[0][0x34 / 4] + 2.0f));
         r = 2.0f;
     }
-    d += __builtin_fabsf(*(f32 *)(o + 0x3C) - ((f32 *)gPlayer)[0x38 / 4]);
+    d += __builtin_fabsf(*(f32 *)(o + 0x3C) - gPlayer->mtx[0][0x38 / 4]);
     return d < r;
 }
 
@@ -967,7 +967,7 @@ s32 projectile_check_hit(u8 *o) {
     hit = ((void **(*)(s32, s32, s32, s32))collision_push_from_enemy)(a0, a1, a2, a3); }
     if (hit != NULL) {
         ret = 1;
-        if (*(s32 *)(OPL + 0xF4) == 2) {
+        if (gPlayer->mode == 2) {
             bossfight_hit_racer(1);
         } else if (*(s32 *)o == 0x0D410864) {
             if (OF(*hit, 0x12C) == 1.0f) {
@@ -1025,29 +1025,29 @@ s32 projectile_check_hit(u8 *o) {
         b[0] = OF(o, 0x34);
         b[1] = OF(o, 0x38);
         b[2] = OF(o, 0x3C);
-        a[0] = b[0] - (OF(o, 0x44) - OF(OPL, 0x2D4)) * gTimeScale;
-        a[1] = b[1] - (OF(o, 0x48) - OF(OPL, 0x2D8)) * gTimeScale;
-        a[2] = b[2] - (OF(o, 0x4C) - OF(OPL, 0x2DC)) * gTimeScale;
+        a[0] = b[0] - (OF(o, 0x44) - gPlayer->vel.x) * gTimeScale;
+        a[1] = b[1] - (OF(o, 0x48) - gPlayer->vel.y) * gTimeScale;
+        a[2] = b[2] - (OF(o, 0x4C) - gPlayer->vel.z) * gTimeScale;
         dir[0] = b[0] - a[0];
         dir[1] = b[1] - a[1];
         dir[2] = b[2] - a[2];
         seg = ((f32 (*)(f32 *))vec3_normalize)(dir);
-        d[0] = OF(OPL, 0x30) - a[0];
-        d[1] = (OF(OPL, 0x34) + 4.0f) - a[1];
-        d[2] = OF(OPL, 0x38) - a[2];
+        d[0] = gPlayer->mtx[3][0] - a[0];
+        d[1] = (gPlayer->mtx[3][1] + 4.0f) - a[1];
+        d[2] = gPlayer->mtx[3][2] - a[2];
         t = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
         if ((t >= 0.0f) & (t <= seg)) {
-            e[0] = OF(OPL, 0x30) - (a[0] + t * dir[0]);
-            e[1] = (OF(OPL, 0x34) + 4.0f) - (a[1] + t * dir[1]);
-            e[2] = OF(OPL, 0x38) - (a[2] + t * dir[2]);
+            e[0] = gPlayer->mtx[3][0] - (a[0] + t * dir[0]);
+            e[1] = (gPlayer->mtx[3][1] + 4.0f) - (a[1] + t * dir[1]);
+            e[2] = gPlayer->mtx[3][2] - (a[2] + t * dir[2]);
             dist = __builtin_fsqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
         } else {
             dist = __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
             if (dist < 20.0f) {
                 f32 d2;
-                d[0] = OF(OPL, 0x30) - b[0];
-                d[1] = (OF(OPL, 0x34) + 4.0f) - b[1];
-                d[2] = OF(OPL, 0x38) - b[2];
+                d[0] = gPlayer->mtx[3][0] - b[0];
+                d[1] = (gPlayer->mtx[3][1] + 4.0f) - b[1];
+                d[2] = gPlayer->mtx[3][2] - b[2];
                 d2 = __builtin_fsqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
                 if (d2 < dist) {
                     dist = d2;
@@ -1055,7 +1055,7 @@ s32 projectile_check_hit(u8 *o) {
             }
         }
         if (dist < 6.0f) {
-            if (*(s32 *)(OPL + 0xF4) == 2) {
+            if (gPlayer->mode == 2) {
                 ret = bossfight_hit_racer(0);
             } else {
                 if (player_add_health(gPlayer, -pss_w[*(u16 *)(o + 0x5A)].dmg) & 0xFF) {
@@ -1064,7 +1064,7 @@ s32 projectile_check_hit(u8 *o) {
                         player_hit_react(gPlayer);
                     } else if (k == 0x33) {
                         player_start_knockback(gPlayer, OF(o, 0x44), OF(o, 0x4C));
-                    } else if (*(s32 *)(OPL + 0xF4) != 2) {
+                    } else if (gPlayer->mode != 2) {
                         ((void (*)(void *, f32, f32, f32))player_hurt_bounce)(gPlayer, 0.0f, 4.5f, 0.0f);
                     }
                 }
@@ -1106,9 +1106,9 @@ s32 projectile_check_hit(u8 *o) {
                     s = obj_spawn(0x0BEC00E1, 0x14, p, 4.5f, NULL, 0);
                 }
                 V3C(sv, s + 0x34);
-                t3[0] = sv[0] - OF(OPL, 0x30);
-                t3[1] = sv[1] - OF(OPL, 0x34);
-                t3[2] = sv[2] - OF(OPL, 0x38);
+                t3[0] = sv[0] - gPlayer->mtx[3][0];
+                t3[1] = sv[1] - gPlayer->mtx[3][1];
+                t3[2] = sv[2] - gPlayer->mtx[3][2];
                 dd = sqrtf(t3[0] * t3[0] + t3[1] * t3[1] + t3[2] * t3[2]);
                 vol = 0x3F;
                 if (!(dd > 100.0f)) {
@@ -1273,13 +1273,13 @@ s32 player_find_target(u8 *o, LevelState *lv) {
         }
     }
     if (bi != -1) {
-        *(s16 *)(o + 0x284) = *(s32 *)((u8 *)lv + 0x10C + bi * 4);
+        *(s16 *)(o + 0x284) = lv->activeEnemies[bi];
     } else {
         *(s16 *)(o + 0x284) = -1;
     }
     if (bi == -1) {
-        for (i = 0; i < *(s32 *)((u8 *)lv + 0x100); i++) {
-            p = lv->objs + *(s32 *)((u8 *)lv + 0xC4 + i * 4) * 0xD0 + 0x70;
+        for (i = 0; i < lv->beamTargetCount; i++) {
+            p = lv->objs[lv->beamTargets[i]].mtx;
             if ((u8)obj_dir_to_obj(o, p, &d) && d < best) {
                 best = d;
                 bi = i;
@@ -1289,7 +1289,7 @@ s32 player_find_target(u8 *o, LevelState *lv) {
         if (bi == -1) {
             return 9;
         }
-        *(s16 *)(o + 0x284) = *(s32 *)((u8 *)lv + 0xC4 + bi * 4) | 0x1000;
+        *(s16 *)(o + 0x284) = lv->beamTargets[bi] | 0x1000;
     }
     if (*mode == 8) {
         return 4;
@@ -1561,7 +1561,7 @@ void hud_draw(Gfx **g, HudLerpS *h, u8 *w) {
                                    gCurLevel->marblesTotal);
                     break;
                 case 11: {
-                    if (HPL[0x5CD] != 0) {
+                    if (gPlayer->characterSwapped != 0) {
                         hud_draw_icon(g, 0x8116, (s32)(25.0f - t * 60.0f), hud_get_health_icon(), 0xFF);
                     } else {
                         hud_draw_icon(g, 0x8028, (s32)(25.0f - t * 60.0f), hud_get_health_icon(), 0xFF);
@@ -1570,7 +1570,7 @@ void hud_draw(Gfx **g, HudLerpS *h, u8 *w) {
                     hud_draw_text_shadowed(g, 0.7f, 1.0f, 0x3C, (s32)(30.0f - t * 40.0f), "%d%%%%", *(s32 *)(w + 0xFC));
                     k = hud_get_boss_icon();
                     if (k != 0) {
-                        if (HPL[0x5CD] != 0) {
+                        if (gPlayer->characterSwapped != 0) {
                             hud_draw_icon(g, 0x8028, (s32)(25.0f - t * 60.0f), k, 0xFF);
                         } else {
                             hud_draw_icon(g, 0x8116, (s32)(25.0f - t * 60.0f), k, 0xFF);
@@ -1597,8 +1597,8 @@ void hud_draw(Gfx **g, HudLerpS *h, u8 *w) {
                     break;
                 case 4:
                     hud_draw_text_shadowed(g, 0.63f, 1.0f, 0x3C, (s32)(22.0f - t * 60.0f), "x%d", *(s32 *)(w + 0x100));
-                    if (!(*(u32 *)(HPL + 0x318) & 1)) {
-                        hud_draw_text_shadowed(g, *(u32 *)(HPL + 0x318) * 0.01f + 0.63f, 1.0f, 0x3C, (s32)(38.0f - t * 60.0f),
+                    if (!(*(u32 *)&gPlayer->hurtTimer & 1)) {
+                        hud_draw_text_shadowed(g, *(u32 *)&gPlayer->hurtTimer * 0.01f + 0.63f, 1.0f, 0x3C, (s32)(38.0f - t * 60.0f),
                                        "%d%%%%", *(s32 *)(w + 0xFC));
                     }
                     break;

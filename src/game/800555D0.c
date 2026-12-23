@@ -658,17 +658,17 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
     if (i < n) {
     z = 0.0f;
     do {
-        rad = (*(PppL **)&lv->pointLights)[i].rad;
+        rad = lv->pointLights[i].radius;
         v[0] = pos[0];
         v[1] = pos[1];
         v[2] = pos[2];
-        dx = (*(PppL **)&lv->pointLights)[i].p[0] - v[0];
-        dy = (*(PppL **)&lv->pointLights)[i].p[1] - v[1];
-        dz = (*(PppL **)&lv->pointLights)[i].p[2] - v[2];
+        dx = (*(PppL *)&lv->pointLights[i].brightness).p[0] - v[0];
+        dy = (*(PppL *)&lv->pointLights[i].brightness).p[1] - v[1];
+        dz = (*(PppL *)&lv->pointLights[i].brightness).p[2] - v[2];
         d = sqrtf(dx * dx + dy * dy + dz * dz);
         if (d < rad) {
             q = z;
-            l = (PppL *)(i * 36 + (s32)*(PppL **)&lv->pointLights);
+            l = (PppL *)(i * 36 + (s32)lv->pointLights);
             { register f32 y asm("$f0"); y = rad - d; t = y / rad; }
             if (l->x10 > z) {
                 q = t * t;
@@ -682,10 +682,10 @@ void light_point_color(u8 *ro, u8 *bo, u8 *go, f32 *pos, LevelState *lv) {
                     register f32 k asm("$f0");
                     asm("":::"memory");
                     k = l->r * s;
-                    e = (PppL *)(i * 36 + (s32)*(PppL **)&lv->pointLights);
+                    e = (PppL *)(i * 36 + (s32)lv->pointLights);
                     w = c[0]; w += (s32)k; c[0] = w;
                     k = e->g * s;
-                    e = (PppL *)(i * 36 + (s32)*(PppL **)&lv->pointLights);
+                    e = (PppL *)(i * 36 + (s32)lv->pointLights);
                     w = c[1]; w += (s32)k; c[1] = w;
                     c[2] += (s32)(e->b * s);
                 }
@@ -1953,9 +1953,9 @@ void level_geo_init(void)
   LgiC c;
   s32 i;
   u8 *o;
-  for (i = 0; i < ((LgiL *) gCurLevel)->cnt; i++)
+  for (i = 0; i < gCurLevel->objCount; i++)
   {
-    o = ((LgiL *) gCurLevel)->objs + (i * 0xD0);
+    o = &gCurLevel->objs[i];
     if ((*((LgiD **) (o + 0x1C))) == 0)
     {
       continue;
@@ -2316,7 +2316,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
     nalloc = 0;
     while (gLevelAssetTable[id].objects[i].model != 0xFFFF) {
         {
-            e = lv->objs + i * 0xD0;
+            e = &lv->objs[i];
             *(u16 *)(e + 0xC8) = 7;
             *(u16 *)(e + 0xCA) = i;
             if ((&gLevelAssetTable[id].objects[i])->flags & 0x10) {
@@ -2336,7 +2336,7 @@ void level_build_meshes(LevelState *lv, s32 id) {
             if ((&gLevelAssetTable[id].objects[i])->flags & 4) {
                 *(void **)(e + 0x10) = mover_create((&gLevelAssetTable[id].objects[i]), (s32)(gLevelAssetTable[id].movers + ntex * 0x1C));
                 ntex++;
-                (*(s32 *)((u8 *)lv + 0x16C))++;
+                (*(s32 *)&lv->drawListCount)++;
             }
             if (*(u8 **)(e + 0x10) != NULL) {
                 *(LbmM40 *)(*(u8 **)(e + 0x10) + 0x40) = *(LbmM40 *)(e + 0x70);
@@ -2468,12 +2468,12 @@ void level_build_meshes(LevelState *lv, s32 id) {
                 LevelAssetEnemy *s;
                 lv->enemies[k].params = heap_reserve(0x40);
                 s = &gLevelAssetTable[id].enemies[nb8++];
-                *(LevelEnemyParams *)lv->enemies[k].params = s->params;
+                *((LevelEnemyParams *)lv->enemies[k].params) = s->params;
                 lv->enemies[k].territoryMinX = s->territoryMinX;
                 lv->enemies[k].territoryMaxX = s->territoryMaxX;
                 lv->enemies[k].territoryMinZ = s->territoryMinZ;
                 lv->enemies[k].territoryMaxZ = s->territoryMaxZ;
-                *(LbmM40 *)lv->enemies[k].mtx = *(LbmM40 *)(e + 0x70);
+                *(LbmM40 *)&lv->enemies[k].mtx[0][0] = *(LbmM40 *)(e + 0x70);
                 LBM_FIX(&lv->enemies[k].mtx[3][0]);
                 LBM_FIX(&lv->enemies[k].mtx[3][1]);
                 LBM_FIX(&lv->enemies[k].mtx[3][2]);
@@ -2539,9 +2539,9 @@ void level_build_meshes(LevelState *lv, s32 id) {
         }
     }
     n = 0;
-    *(void **)&lv->kind5AObjs = heap_reserve(lv->kind5ACount * 4);
+    lv->kind5AObjs = heap_reserve(lv->kind5ACount * 4);
     for (i = 0; i < lv->objCount; i++) {
-        e = lv->objs + i * 0xD0;
+        e = &lv->objs[i];
         if (*(u8 **)(e + 0x1C) != NULL && **(u16 **)(e + 0x1C) == 0x5A) {
             lv->kind5AObjs[n++] = e;
         }
@@ -2576,7 +2576,7 @@ void level_load_objects_data(LevelState *lv, s32 id) {
 
     rle_init(rle, (s32)gLevelAssetTable[id].vtxColors, 0x7530, 0xFF);
     for (i = 0; i < lv->objCount; i++) {
-        o = &(*(LevelObj **)&lv->objs)[i];
+        o = &lv->objs[i];
         if (o->flags & 0x200) {
             continue;
         }
@@ -2584,10 +2584,10 @@ void level_load_objects_data(LevelState *lv, s32 id) {
         cnt = *((u16 *)o->model) & 0x3FF;
         if (m->info->flags & 1) {
             n = cnt * 16;
-            *(LodVtx **)&o->vtx = (LodVtx *)heap_reserve_aligned(n);
+            o->vtx = (u8 *)((LodVtx *)heap_reserve_aligned(n));
             memcpy((s32)((LodVtx *)o->vtx), (s32)m->info->data, n);
         } else {
-            *(LodVtx **)&o->vtx = (LodVtx *)m->info->data;
+            o->vtx = (u8 *)((LodVtx *)m->info->data);
             m->info->flags |= 1;
         }
         if (gLevelAssetTable[id].objects[i].color != 0xFF) {
@@ -2795,7 +2795,7 @@ void level_load_triggers(u8 *lvl, s32 idx) {
         t = NULL;
         if (((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script) == NULL) {
             t = ((void *(*)(s32))heap_reserve)(0x18);
-            *(LlgT **)&(*(LevelObj **)(lvl + 0xC))[n].script = t;
+            (*(LevelObj **)(lvl + 0xC))[n].script = (u8 *)t;
             t->type = ((e[0] >> 12) & 0xFF) - 1;
             t->a = (e[0] >> 4) & 0xFF;
             { u32 h = (e[0] & 0xF) << 4; t->b = (e[1] >> 28) | h; }
@@ -2810,7 +2810,7 @@ void level_load_triggers(u8 *lvl, s32 idx) {
         }
         if ((*(LevelObj **)(lvl + 0xC))[n].model != NULL && *(void **)((*(LevelObj **)(lvl + 0xC))[n].model + 0x10) != NULL
             && ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script) == NULL) {
-            *(LlgT **)&(*(LevelObj **)(lvl + 0xC))[n].script = ((void *(*)(s32))heap_reserve)(0x18);
+            (*(LevelObj **)(lvl + 0xC))[n].script = ((void *(*)(s32))heap_reserve)(0x18);
             ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->type = 2;
             ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->a = 1;
             ((LlgT *)(*(LevelObj **)(lvl + 0xC))[n].script)->b = 0;
@@ -2919,28 +2919,28 @@ void level_load_script(LevelState *lv, s32 id) {
     i = 0;
     while ((gLevelAssetTable[id].touchTriggers[i] & 0xFFF00000) != 0xFFF00000) {
         m = gLevelAssetTable[id].touchTriggers[i] >> 20;
-        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger = heap_reserve(0x10);
-        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->contact = (gLevelAssetTable[id].touchTriggers[i] >> 9) & 3;
+        lv->objs[m].touchTrigger = heap_reserve(0x10);
+        lv->objs[m].touchTrigger->contact = (gLevelAssetTable[id].touchTriggers[i] >> 9) & 3;
         j = 0;
         while ((gLevelAssetTable[id].touchTriggers[i + j] >> 20) == m) {
             j++;
         }
-        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->count = j;
-        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->types = heap_reserve(j * 4);
-        ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->switchIds = heap_reserve(j * 4);
+        lv->objs[m].touchTrigger->count = j;
+        lv->objs[m].touchTrigger->types = heap_reserve(j * 4);
+        lv->objs[m].touchTrigger->switchIds = heap_reserve(j * 4);
         j = 0;
         while ((gLevelAssetTable[id].touchTriggers[i] >> 20) == m) {
-            ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->types[j] = (gLevelAssetTable[id].touchTriggers[i] >> 6) & 7;
-            ((LevelObj *)(lv->objs + m * 0xD0))->touchTrigger->switchIds[j] = (gLevelAssetTable[id].touchTriggers[i] >> 11) & 0x1FF;
+            lv->objs[m].touchTrigger->types[j] = (gLevelAssetTable[id].touchTriggers[i] >> 6) & 7;
+            lv->objs[m].touchTrigger->switchIds[j] = (gLevelAssetTable[id].touchTriggers[i] >> 11) & 0x1FF;
             j++;
             i++;
         }
     }
     }
     if (gLevelAssetTable[id].lightBoxes != NULL) {
-        cs = *(u16 *)((u8 *)lv + 0x16);
-        for (r = 0; r < *(u16 *)((u8 *)lv + 0x1A); r++) {
-            for (c = 0; c < *(u16 *)((u8 *)lv + 0x18); c++) {
+        cs = lv->cellScale;
+        for (r = 0; r < lv->gridHeight; r++) {
+            for (c = 0; c < lv->gridWidth; c++) {
                 nb = 0;
                 for (j = 0; gLevelAssetTable[id].lightBoxes[j * 6 + 4] != 0; j++) {
                     b = &gLevelAssetTable[id].lightBoxes[j * 6];
@@ -2948,7 +2948,7 @@ void level_load_script(LevelState *lv, s32 id) {
                         nb += r * cs < b[5];
                     }
                 }
-                cell = *(u8 **)((u8 *)lv + 0xBC) + (c + r * *(u16 *)((u8 *)lv + 0x18)) * 0x18;
+                cell = ((u8 *)lv->grid) + (c + r * lv->gridWidth) * 0x18;
                 if (nb != 0) {
                     *(u8 ***)(cell + 0xC) = heap_reserve(nb * 4);
                 }
@@ -2979,19 +2979,19 @@ void level_load_all(s32 id, LevelState *lv) {
     *(s32 *)((u8 *)lv + 0x4B4) |= 0x4000;
     level_load_lights(lv, id);
     n = level_load_models(lv, id);
-    *(void **)&lv->objs = heap_reserve(n * 0xD0);
+    lv->objs = heap_reserve(n * 0xD0);
     *(s32 *)&lv->objMtxs = heap_reserve_aligned(n << 6);
-    *(void **)&lv->enemies = heap_reserve(lv->enemyCount * 0xC0);
+    lv->enemies = heap_reserve(lv->enemyCount * 0xC0);
     level_load_textures(lv, id);
     level_load_triggers(lv, id);
     level_build_meshes(lv, id);
     level_load_objects_data(lv, id);
     level_load_point_lights(lv, id);
-    *(void **)&lv->drawList = heap_reserve(*(s32 *)&lv->drawListCount * 4);
+    lv->drawList = heap_reserve(*(s32 *)&lv->drawListCount * 4);
     *(s32 *)&lv->drawListCount = 0;
     for (i = 0; i < n; i++) {
-        if (*(s32 *)(lv->objs + i * 0xD0 + 0x10) != 0) {
-            lv->drawList[(*(s32 *)((u8 *)lv + 0x16C))++] = lv->objs + i * 0xD0;
+        if (*(s32 *)&lv->objs[i].mover != 0) {
+            lv->drawList[(*(s32 *)&lv->drawListCount)++] = &lv->objs[i];
         }
     }
     level_load_chars(lv, id);

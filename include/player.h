@@ -3,6 +3,8 @@
 
 #include "vec3f.h"
 
+#include "bossfight.h"
+
 typedef struct {
     s32 ammo;
     u16 unk4;
@@ -91,7 +93,7 @@ typedef struct {
     /* 0x458 */ f32 shadowScale;
     /* 0x45C */ f32 unk45C;
     u8 pad460[0x2C];
-    /* 0x48C */ void *bossFight;
+    /* 0x48C */ BossFight *bossFight;
     /* 0x490 */ u8 aimPhase;
     /* 0x491 */ u8 aimTimer;
     /* 0x494 */ s32 aimSavedState;

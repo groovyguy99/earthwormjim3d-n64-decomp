@@ -526,7 +526,7 @@ s32 level_load(s32 lv) {
     t = (osGetTime() * 64) / 3000;
     __cmpdi2(t, 0);
     srand(0);
-    LLP[0x5CD] = 0;
+    gPlayer->characterSwapped = 0;
     gCurLevel->animFrameStep = 0;
     l0 = ((u8 *)gCurLevel);
     p0 = LLP;
@@ -549,7 +549,7 @@ s32 level_load(s32 lv) {
     sfx_stop_all(&gSfxPlayer, 0);
     hud_banner_clear(&gHudBanner);
     heap_clear();
-    if (LLP[0x32A] != 2) {
+    if (gPlayer->demoState != 2) {
         memset(gFramebuffers, 0, (gScreenWidth * 4) * gScreenHeight);
         memset(gFramebuffers, 0, (gScreenWidth * 2) * gScreenHeight * 2);
     } else {
@@ -583,13 +583,13 @@ s32 level_load(s32 lv) {
     heap_snapshot();
     if (lv != 0x14) {
         level_load_assets(0, lv);
-        LLP[0x5CC] = 0;
+        gPlayer->isBossFight = 0;
     } else {
         level_load_assets(1, 0x14);
-        LLP[0x5CC] = 1;
-        *(LlM *)(LLP + 0x570) = *(LlM *)LLP;
-        *(s16 *)(LLP + 0x56C) = 0x11;
-        *(s16 *)(LLP + 0x56E) = 0;
+        gPlayer->isBossFight = 1;
+        *(LlM *)&gPlayer->bossMtx[0][0] = *(LlM *)&gPlayer->mtx[0][0];
+        *(s16 *)&gPlayer->bossAnim = 0x11;
+        *(s16 *)&gPlayer->bossAnimFrame = 0;
     }
     heap_print_usage("Decompress Jim            :");
     heap_snapshot();
@@ -762,7 +762,7 @@ main:
     gPlayer->airborne = 0;
     gPlayer->speed = 2.0f;
     gPlayer->state = 0;
-    memset((u8 *)gPlayer + 0x430, 0, 12);
+    memset(&gPlayer->carryVel.x, 0, 12);
 }
 
 typedef struct {
@@ -806,20 +806,20 @@ void player_return_to_spawn(u8 *arg0)
     {
       s = gSpawnPoint;
       *f = 0;
-      *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
+      *(LrM *)&gPlayer->mtx[0][0] = *((LrM *) (s + 0x70));
       if (gPlayer->mtx[3][0] != 0.0f)
       {
-        *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
+        *(u16 *)&gPlayer->mtx[3][0] = (((*(u16 *)&gPlayer->mtx[3][0]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][0]) & 0x7F);
       }
       ;
       if (gPlayer->mtx[3][1] != 0.0f)
       {
-        *((u16 *) (&gPlayer->mtx[3][1])) = (((*((u16 *) (&gPlayer->mtx[3][1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][1]))) & 0x7F);
+        *(u16 *)&gPlayer->mtx[3][1] = (((*(u16 *)&gPlayer->mtx[3][1]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][1]) & 0x7F);
       }
       ;
       if (gPlayer->mtx[3][2] != 0.0f)
       {
-        *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
+        *(u16 *)&gPlayer->mtx[3][2] = (((*(u16 *)&gPlayer->mtx[3][2]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][2]) & 0x7F);
       }
       ;
       gPlayer->moveDir.x = -(*((f32 *) (s + 0x90)));
@@ -842,20 +842,20 @@ void player_return_to_spawn(u8 *arg0)
     {
       s = gSpawnPoint;
       level_start();
-      *((LrM *) ((u8 *) gPlayer)) = *((LrM *) (s + 0x70));
+      *(LrM *)&gPlayer->mtx[0][0] = *((LrM *) (s + 0x70));
       if (gPlayer->mtx[3][0] != 0.0f)
       {
-        *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
+        *(u16 *)&gPlayer->mtx[3][0] = (((*(u16 *)&gPlayer->mtx[3][0]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][0]) & 0x7F);
       }
       ;
       if (gPlayer->mtx[3][1] != 0.0f)
       {
-        *((u16 *) (&gPlayer->mtx[3][1])) = (((*((u16 *) (&gPlayer->mtx[3][1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][1]))) & 0x7F);
+        *(u16 *)&gPlayer->mtx[3][1] = (((*(u16 *)&gPlayer->mtx[3][1]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][1]) & 0x7F);
       }
       ;
       if (gPlayer->mtx[3][2] != 0.0f)
       {
-        *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
+        *(u16 *)&gPlayer->mtx[3][2] = (((*(u16 *)&gPlayer->mtx[3][2]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][2]) & 0x7F);
       }
       ;
       gPlayer->moveDir.x = -(*((f32 *) (s + 0x90)));
@@ -876,25 +876,25 @@ void player_return_to_spawn(u8 *arg0)
         {
           if (n == (*((s16 *) (arg0 + 0x1C))))
           {
-            *((LrM *) ((u8 *) gPlayer)) = *((LrM *) ((gCurLevel->objs + (i * 0xD0)) + 0x70));
+            *(LrM *)&gPlayer->mtx[0][0] = *(LrM *)&gCurLevel->objs[i].mtx[0][0];
             if (gPlayer->mtx[3][0] != 0.0f)
             {
-              *((u16 *) (&gPlayer->mtx[3][0])) = (((*((u16 *) (&gPlayer->mtx[3][0]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][0]))) & 0x7F);
+              *(u16 *)&gPlayer->mtx[3][0] = (((*(u16 *)&gPlayer->mtx[3][0]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][0]) & 0x7F);
             }
             ;
             if (gPlayer->mtx[3][1] != 0.0f)
             {
-              *((u16 *) (&gPlayer->mtx[3][1])) = (((*((u16 *) (&gPlayer->mtx[3][1]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][1]))) & 0x7F);
+              *(u16 *)&gPlayer->mtx[3][1] = (((*(u16 *)&gPlayer->mtx[3][1]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][1]) & 0x7F);
             }
             ;
             if (gPlayer->mtx[3][2] != 0.0f)
             {
-              *((u16 *) (&gPlayer->mtx[3][2])) = (((*((u16 *) (&gPlayer->mtx[3][2]))) & 0xFF80) - 0x180) | ((*((u16 *) (&gPlayer->mtx[3][2]))) & 0x7F);
+              *(u16 *)&gPlayer->mtx[3][2] = (((*(u16 *)&gPlayer->mtx[3][2]) & 0xFF80) - 0x180) | ((*(u16 *)&gPlayer->mtx[3][2]) & 0x7F);
             }
             ;
-            gPlayer->moveDir.x = -(*((f32 *) ((gCurLevel->objs + (i * 0xD0)) + 0x90)));
-            gPlayer->moveDir.y = -(*((f32 *) ((gCurLevel->objs + (i * 0xD0)) + 0x94)));
-            gPlayer->moveDir.z = -(*((f32 *) ((gCurLevel->objs + (i * 0xD0)) + 0x98)));
+            gPlayer->moveDir.x = -gCurLevel->objs[i].mtx[2][0];
+            gPlayer->moveDir.y = -gCurLevel->objs[i].mtx[2][1];
+            gPlayer->moveDir.z = -gCurLevel->objs[i].mtx[2][2];
             ;
             if (!same)
             {
@@ -906,7 +906,7 @@ void player_return_to_spawn(u8 *arg0)
               *((f32 *) (l + 0x2F0)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA4))) / 8.0f;
               *((f32 *) (l + 0x2F4)) = (*((f32 *) ((&(*((u8 **) (l + 0xC)))[i * 0xD0]) + 0xA8))) / 8.0f;
             }
-            s = gCurLevel->objs + (i * 0xD0);
+            s = &gCurLevel->objs[i];
             i = gCurLevel->objCount;
           }
           n++;
@@ -1154,10 +1154,10 @@ void player_reset_inventory(void) {
     gPlayer->flagCount = 0;
     player_reset_weapon(gPlayer);
     for (i = 0; i < 13; i++) {
-        ((PlayerH *)gPlayer)->w[i].ammo = 0;
-        ((PlayerH *)gPlayer)->w[i].avail = 1;
+        gPlayer->weapons[i].ammo = 0;
+        *(s8 *)&gPlayer->weapons[i].owned = 1;
     }
-    ((PlayerH *)gPlayer)->w[0].ammo = 0xFA;
+    gPlayer->weapons[0].ammo = 0xFA;
 }
 
 typedef struct {
@@ -1229,8 +1229,8 @@ void level_start(void) {
     sfx_stop_all(&gSfxPlayer, 0);
     obj_list_clear(&gLevelState);
     LSF(s32, LLP, 0x450) = ((s32 (*)(s32, s32, s32, f32, s32, s32))obj_spawn)(0x02500840, 0, 0, 1.0f, 0, 0);
-    memset((s32 *)(LLP + 0x424), 0, 0xC);
-    memset((s32 *)(LLP + 0x430), 0, 0xC);
+    memset((s32 *)(&gPlayer->push.x), 0, 0xC);
+    memset((s32 *)(&gPlayer->carryVel.x), 0, 0xC);
     { u8 *q = LLP;
     LSF(u8, q, 0xC0) = 0;
     LSF(s16, q, 0x43C) = 0;
@@ -1290,7 +1290,7 @@ void level_start(void) {
     if (gCheckpointSet != 0) {
         *(f32 *)(LLP + 0x30) = gCheckpointX;
         *(f32 *)(LLP + 0x34) = gCheckpointY;
-        *(f32 *)(LLP + 0x38) = gCheckpointZ;
+        gPlayer->mtx[3][2] = gCheckpointZ;
         hud_banner_set(&gHudState, "checkpoint", 0x3C, 0x140, 0x96);
         if (0) {
             hud_banner_set(&gHudState, "", 0, 0, 0);
@@ -1309,8 +1309,8 @@ void level_start(void) {
     LSF(s32, LLP, 0x314) = 0;
     player_reset_weapon(LLP);
     for (j = 0; j < 13; j++) {
-        ((LsS *)LLP)->a[j].x = 0;
-        ((LsS *)LLP)->a[j].y = 1;
+        gPlayer->weapons[j].ammo = 0;
+        gPlayer->weapons[j].owned = 1;
     }
     LSF(s32, LLP, 0x104) = 0xFA;
     for (i = 0; i < LSF(u16, LLL, 8); i++) {
@@ -1339,7 +1339,7 @@ void level_start(void) {
         {
         u8 *e2 = LSF(u8 *, LLL, 0x108) + i * 0xC0;
         u8 *o2 = *(u8 **)e2;
-        obj_hit_flash((void **)e2, LSF(s32, o2, 0x70), LSF(s32, o2, 0x78), LLL + 0x14, LLL);
+        obj_hit_flash((void **)e2, LSF(s32, o2, 0x70), LSF(s32, o2, 0x78), &gCurLevel->collisionCellSize, LLL);
         }
     }
     for (i = 0; i < LSF(u32, LLL, 0x104); i++) {
@@ -1347,8 +1347,8 @@ void level_start(void) {
     }
     LSF(s16, LLL, 0x270) = 0;
     for (i = 0x88; i < LSF(u16, LLL, 0x174); i++) {
-        trigger_fire(LLL + 0x174, i, 0, LLL);
-        trigger_fire(LLL + 0x174, i, (LSF(u8 *, LLL, 0x178))[i * 8 + 1], LLL);
+        trigger_fire(&gCurLevel->triggers.switchCount, i, 0, LLL);
+        trigger_fire(&gCurLevel->triggers.switchCount, i, (LSF(u8 *, LLL, 0x178))[i * 8 + 1], LLL);
     }
     levobj_init_all(LLL);
     ((void (*)(f32, s32))music_fade_in)(1.0f, 0);

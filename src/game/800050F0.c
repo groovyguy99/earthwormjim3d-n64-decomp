@@ -165,7 +165,7 @@ void screen_wipe_start(u16 a0, s32 on, s32 mode) {
     if (on != 0) {
         switch (mode) {
             case 0:
-                switch (*(u16 *)((u8 *)gCurLevel + 0x168)) {
+                switch (gCurLevel->id) {
                     case 10:
                     case 11:
                     case 13:
@@ -194,7 +194,7 @@ void screen_wipe_start(u16 a0, s32 on, s32 mode) {
                 }
                 break;
             case 1:
-                switch (*(u16 *)((u8 *)gCurLevel + 0x168)) {
+                switch (gCurLevel->id) {
                     case 0:
                         ((void (*)(f32, s32, void *))mtxf_rotate_axis)(0.0f, 2, &gWipeMtxF);
                         gWipeModelId = 0x480B;
