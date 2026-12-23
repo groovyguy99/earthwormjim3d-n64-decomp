@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 #include "collision.h"
 #include "camera.h"
 #include "levobj.h"
@@ -92,7 +93,6 @@ extern u16 gBossRewardModelIds;
 extern u16 D_800AEE36;
 extern f32 gTimeScale;
 extern M2C_UNK gPlayerAnimFrameCounts __asm__("gPlayerStateAnims+0x1");
-extern M2C_UNK gCharSfx2 __asm__("gCharAnimTable+0x58");
 extern M2C_UNK str_max_collides_reached;
 extern M2C_UNK str_too_many_collisions;
 extern M2C_UNK D_800C1760;
@@ -744,7 +744,7 @@ void bossfight_ai_steer(BossRacer *a, f32 *out)
       if (dist < 10.0f)
       {
         gPlayer->bossFight->state = 2;
-        sfx_play(&gSfxPlayer, *((u16 *) (((u8 *) (&gCharSfx2)) + (gPlayer->bossFight->boss->chr->animSet->charIndex * 0x60))), 0x64, 0x64, 0, 3);
+        sfx_play(&gSfxPlayer, gCharAnimTable[gPlayer->bossFight->boss->chr->animSet->charIndex].sfx[2], 0x64, 0x64, 0, 3);
       }
       if (dist > 80.0f)
       {

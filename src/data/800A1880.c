@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 
 
 extern s16 gViewportLowRes[8];
@@ -3721,30 +3722,6 @@ TextureEntry gTextureTable12[] = {
 /* padding up to gCharAnimTable */
 s32 gTextureTable12Pad[] = { 0, 0 };
 
-typedef struct {
-    s32 polyOffset;
-    s32 vtxOffset;
-    s32 boneOffset;
-    s32 palOffset;
-    u16 boneCount;
-    u8 startAnim;
-    u8 x13;
-    f32 scale;
-    f32 height;
-    u16 health;
-    u8 animCount;
-    u8 x1F;
-    u16 colorA[5];
-    u16 colorB[5];
-    u16 colorC[5];
-    u16 pad3E;
-    void *gfx;
-    void *verts;
-    void *anims;
-    void *bones;
-    void *extra;
-    u16 sfx[6];
-} CharAnimDef;
 
 CharAnimDef gCharAnimTable[] = {
     { 232, 692, 1324, 0, 0x00E5, 0x00, 0x00, 1.0f, 0.0f, 0x0000, 0x5D, 0x00, { 0x00FF, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x00FF, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x00FF, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x0000, NULL, NULL, NULL, NULL, NULL, { 0x0193, 0x0177, 0x0000, 0x0178, 0x0000, 0x0196 } },

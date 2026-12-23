@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 #include "vec3f.h"
 #include "level.h"
 #include "player.h"
@@ -34,7 +35,6 @@ void sfx_stop_obj_id();
 extern SfxDef gSfxDefs[];
 extern s32 gSfx471Sound __asm__("gSfxDefs+0x2C50");
 extern SfxScript gSfxScripts[];
-extern M2C_UNK gCharSfx4 __asm__("gCharAnimTable+0x5C");
 extern s32 gSfxFxType;
 extern M2C_UNK gSfxPlayer;
 extern SfxVoice gSfxSlots[];
@@ -1343,7 +1343,7 @@ void sfx_update_low_health_voice(u8 *m, Player *pl) {
         pos[0] = o->mtx[3][0];
         pos[1] = o->mtx[3][1];
         pos[2] = o->mtx[3][2];
-        sfx_play_voice_line(m, *(u16 *)((u8 *)&gCharSfx4 + o->animSet->charIndex * 0x60), 0x7F, 100,
+        sfx_play_voice_line(m, gCharAnimTable[o->animSet->charIndex].sfx[4], 0x7F, 100,
                     &gCameraMatrix, pos, 2);
         ((SfxPlayer *)m)->nextSpeaker = NULL;
     }

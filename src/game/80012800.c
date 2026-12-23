@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 #include "ground_hit.h"
 #include "enemy_params.h"
 #include "collision.h"
@@ -220,7 +221,6 @@ extern M2C_UNK gPlayerStateFrameOffsets __asm__("gPlayerStateAnims+0xC");
 extern u8 gPlayerState17Anim __asm__("gPlayerStateAnims+0x198");
 extern u8 gPlayerAnim17Len;
 extern u8 gPlayerAnim38Len;
-extern M2C_UNK gCharSfxSets __asm__("gCharAnimTable+0x54");
 extern void *gPlayerVtxInfo;
 extern M2C_UNK *gPlayerVtxCur;
 extern M2C_UNK *gPlayerVtxAligned;
@@ -2366,7 +2366,7 @@ void enemy_resolve_params(Enemy *o) {
                 o->params->flyer.path = 0;
                 o->params->flyer.attackPath = 0;
             }
-            *(s16 *)((u8 *)&gCharSfxSets + o->chr->animSet->charIndex * 0x60) = 0x265;
+            gCharAnimTable[o->chr->animSet->charIndex].sfx[0] = 0x265;
             break;
         case 90:
             if (o->params->ai27.variant == 1) {

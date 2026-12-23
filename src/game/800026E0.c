@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 #include "levobj.h"
 #include "vec3f.h"
 #include "enemy.h"
@@ -47,7 +48,6 @@ void texture_swizzle_mips(u8, u16, u16, u32 *);
 typedef struct {
     u16 ids[0x30];
 } SfxSet;
-extern SfxSet gCharSfxSets[] __asm__("gCharAnimTable+0x54");
 extern M2C_UNK gWeaponTypeSpeed;
 
 s32 ai_player_is_vulnerable(void) {
@@ -361,7 +361,7 @@ void ai_play_sfx(Character *o, s32 n) {
         pos[0] = o->mtx[3][0];
         pos[1] = o->mtx[3][1];
         pos[2] = o->mtx[3][2];
-        sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
+        sfx_play_3d(gSfxPlayer, gCharAnimTable[o->animSet->charIndex].sfx[n], 0x7F, 0x64, gCameraMatrix, pos,
                     o, 2);
     }
 }
@@ -369,18 +369,18 @@ void ai_play_sfx(Character *o, s32 n) {
 void ai_play_sfx_once(Character *o, s32 n) {
     f32 pos[3];
     if (o->alpha != 0 &&
-        !(sfx_obj_is_playing_id(gSfxPlayer, o, gCharSfxSets[o->animSet->charIndex].ids[n]) & 0xFF)) {
+        !(sfx_obj_is_playing_id(gSfxPlayer, o, gCharAnimTable[o->animSet->charIndex].sfx[n]) & 0xFF)) {
         pos[0] = o->mtx[3][0];
         pos[1] = o->mtx[3][1];
         pos[2] = o->mtx[3][2];
-        sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[n], 0x7F, 0x64, gCameraMatrix, pos,
+        sfx_play_3d(gSfxPlayer, gCharAnimTable[o->animSet->charIndex].sfx[n], 0x7F, 0x64, gCameraMatrix, pos,
                     o, 2);
     }
 }
 
 void ai_play_sfx_pitched(Character *o, s32 n, f32 pitch) {
     f32 pos[3];
-    s32 id = gCharSfxSets[o->animSet->charIndex].ids[n];
+    s32 id = gCharAnimTable[o->animSet->charIndex].sfx[n];
     s32 ch;
     pos[0] = o->mtx[3][0];
     pos[1] = o->mtx[3][1];
@@ -518,7 +518,7 @@ void ai_play_anim_sfx(Character *o) {
                 pos[0] = o->mtx[3][0];
                 pos[1] = o->mtx[3][1];
                 pos[2] = o->mtx[3][2];
-                sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[3], 0x7F, 0x64,
+                sfx_play_3d(gSfxPlayer, gCharAnimTable[o->animSet->charIndex].sfx[3], 0x7F, 0x64,
                             gCameraMatrix, pos, o, a);
             }
             break;
@@ -527,7 +527,7 @@ void ai_play_anim_sfx(Character *o) {
                 pos[0] = o->mtx[3][0];
                 pos[1] = o->mtx[3][1];
                 pos[2] = o->mtx[3][2];
-                sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[0], 0x7F, 0x64,
+                sfx_play_3d(gSfxPlayer, gCharAnimTable[o->animSet->charIndex].sfx[0], 0x7F, 0x64,
                             gCameraMatrix, pos, o, 2);
             }
             break;
@@ -536,7 +536,7 @@ void ai_play_anim_sfx(Character *o) {
                 pos[0] = o->mtx[3][0];
                 pos[1] = o->mtx[3][1];
                 pos[2] = o->mtx[3][2];
-                sfx_play_3d(gSfxPlayer, gCharSfxSets[o->animSet->charIndex].ids[1], 0x7F, 0x64,
+                sfx_play_3d(gSfxPlayer, gCharAnimTable[o->animSet->charIndex].sfx[1], 0x7F, 0x64,
                             gCameraMatrix, pos, o, 2);
             }
             break;
@@ -681,26 +681,10 @@ void ai_path_random_point(Enemy *ai, LevelObj *path) {
     }
 }
 
-typedef struct {
-    u8 n;
-    u8 pad;
-    s16 v[3];
-    f32 scale;
-    u8 pad3[8];
-    u8 *data;
-} BgiT;
-typedef struct {
-    u8 pad[0x10];
-    u16 n;
-    u8 pad2[0x36];
-    BgiT *b;
-    u8 pad3[0x14];
-} BgiC;
-extern BgiC D_800BD2C0_b[] __asm__("gCharAnimTable");
 s32 obj_bone_get_index(Character *o, u16 frame, u16 idx) {
     s32 id = o->animSet->charIndex;
-    BgiT *bb = D_800BD2C0_b[id].b;
-    BgiT *b = (BgiT *)(idx * 0x18 + (s32)bb);
+    CharAnimEntry *bb = gCharAnimTable[id].anims;
+    CharAnimEntry *b = (CharAnimEntry *)(idx * 0x18 + (s32)bb);
     u8 *data = b->data;
     s32 sel = -1;
     s32 best;
@@ -708,13 +692,13 @@ s32 obj_bone_get_index(Character *o, u16 frame, u16 idx) {
     u16 n;
     u8 *d;
 
-    if (data == NULL || frame >= b->n) {
+    if (data == NULL || frame >= b->keyCount) {
         return 0;
     }
-    n = D_800BD2C0_b[id].n;
+    n = gCharAnimTable[id].numVerts;
     d = data + n * frame * 3;
     for (i = 0; i < n; i++) {
-        s32 v = d[i * 3 + 1] - b->v[1];
+        s32 v = d[i * 3 + 1] - b->originY;
         if ((best < v) | (sel == -1)) {
             best = v;
             sel = i;
@@ -724,8 +708,6 @@ s32 obj_bone_get_index(Character *o, u16 frame, u16 idx) {
     return sel & 0xFFFF;
 }
 
-typedef struct { u8 pad[0x11C]; u16 nf; u8 pad2[2]; u16 *fr; } BgpA;
-#define BGP_B ((BgiT *)(*(u16 *)(o + 0x13A) * 0x18 + (s32)D_800BD2C0_b[id].b))
 void obj_bone_get_pos(Character *o, f32 *out, u16 idx)
 {
   CharAnim *an;
@@ -733,17 +715,17 @@ void obj_bone_get_pos(Character *o, f32 *out, u16 idx)
   u16 new_var;
   u8 *e;
   f32 sc;
-  an = (CharAnim *)(&*(BgpA *)&o->animSet->anims[o->anim]);
+  an = &o->animSet->anims[o->anim];
   id = o->animSet->charIndex;
   new_var = an->frameCount;
-  if ((((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data != 0) && (o->frame < new_var))
+  if ((((CharAnimEntry *) ((o->anim * 0x18) + ((s32) gCharAnimTable[id].anims)))->data != 0) && (o->frame < new_var))
   {
     new_var = an->frames[o->frame].key;
-    e = ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->data + ((D_800BD2C0_b[id].n * new_var) * 3);
-    sc = ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->scale;
-    out[0] = (e[(idx * 3) + 0] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[0]) * sc;
-    out[1] = (e[(idx * 3) + 1] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[1]) * sc;
-    out[2] = (e[(idx * 3) + 2] - ((BgiT *) ((o->anim * 0x18) + ((s32) D_800BD2C0_b[id].b)))->v[2]) * sc;
+    e = ((CharAnimEntry *) ((o->anim * 0x18) + ((s32) gCharAnimTable[id].anims)))->data + ((gCharAnimTable[id].numVerts * new_var) * 3);
+    sc = ((CharAnimEntry *) ((o->anim * 0x18) + ((s32) gCharAnimTable[id].anims)))->scale;
+    out[0] = (e[(idx * 3) + 0] - ((CharAnimEntry *) ((o->anim * 0x18) + ((s32) gCharAnimTable[id].anims)))->originX) * sc;
+    out[1] = (e[(idx * 3) + 1] - ((CharAnimEntry *) ((o->anim * 0x18) + ((s32) gCharAnimTable[id].anims)))->originY) * sc;
+    out[2] = (e[(idx * 3) + 2] - ((CharAnimEntry *) ((o->anim * 0x18) + ((s32) gCharAnimTable[id].anims)))->originZ) * sc;
     ((void (*)(f32 *, void *, f32 *)) mtx_mul_vec3)(out, o->mtx, out);
   }
 }

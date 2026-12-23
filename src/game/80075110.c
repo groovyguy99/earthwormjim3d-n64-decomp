@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 #include "ground_hit.h"
 #include "objpool.h"
 #include "collision.h"
@@ -90,7 +91,6 @@ extern s16 gViewportHiRes;
 extern M2C_UNK gTextureAtlas;
 extern M2C_UNK gAnimVertices __asm__("gAnimInfo+0x18");
 extern M2C_UNK gPlayerStateAnims;
-extern M2C_UNK gCharShadowTable;
 extern M2C_UNK D_800C2D90;
 extern M2C_UNK D_800C2DD0;
 extern M2C_UNK D_800C2DE4;
@@ -2982,18 +2982,13 @@ inline void obj_attach_to_bone(u8 *o, u16 model, LevelObj *mtx) {
 }
 
 typedef struct { f32 v[3]; } OsgV;
-typedef struct { u8 n; u8 p1; s16 x; s16 y; s16 z; f32 scale; u8 pC[8]; u8 *verts; } OsgEnt;
-typedef struct { OsgEnt *ents; u8 p4[0x5C]; } OsgModel;
-typedef struct { u16 count; u8 p2[0x5E]; } OsgCount;
-extern OsgModel osg_models[] __asm__("gCharAnimTable+0x48");
-extern OsgCount osg_counts[] __asm__("gCharShadowTable");
 void obj_spawn_gibs(u8 **arg0, u32 type) {
     f32 v[3];
     f32 dir[3];
     Character *o;
     register s32 anim asm("$16");
     s32 m;
-    OsgEnt *e;
+    CharAnimEntry *e;
     u8 *verts; u8 *vb;
     f32 scale;
     f32 f;
@@ -3004,20 +2999,20 @@ void obj_spawn_gibs(u8 **arg0, u32 type) {
     anim = o->anim;
     m = *(u16 *)(((u8 *)o->animSet) + 0x1122);
     {
-    register OsgEnt *q asm("$3"); register s32 k asm("$2"); register u32 h asm("$3"); register u32 l asm("$2");
-    q = osg_models[m].ents; 
-    k = anim * 24; e = (OsgEnt *)(k + (s32)q);
-    verts = e->verts; 
+    register CharAnimEntry *q asm("$3"); register s32 k asm("$2"); register u32 h asm("$3"); register u32 l asm("$2");
+    q = gCharAnimTable[m].anims; 
+    k = anim * 24; e = (CharAnimEntry *)(k + (s32)q);
+    verts = e->data; 
     h = o->frame; 
     if (verts == NULL) {
         return;
     }
-    l = e->n;
+    l = e->keyCount;
     if (h >= l) {
         return;
     }
     }
-    cnt = osg_counts[m].count;
+    cnt = gCharAnimTable[m].numVerts;
     scale = e->scale;
     *(OsgV *)dir = *(OsgV *)&o->mtx[3][0];
     dir[0] -= gPlayer->mtx[3][0];
@@ -3027,11 +3022,11 @@ void obj_spawn_gibs(u8 **arg0, u32 type) {
     ((void (*)(f32 *))vec3_normalize)(dir);
     for (i = 0; i < 50; i++) {
         {
-        register u8 * p asm("$5");register s32 k asm("$3");register s32 c asm("$4");register OsgEnt * q asm("$2");register OsgEnt * q3 asm("$3");
-        p = (u8 *)((u16)(((s32 (*)(void))rand)() % osg_counts[m].count) * 3 + (s32)vb);
-        q = osg_models[m].ents; asm(""); c = p[0]; asm(""); k = anim << 1; k = k + anim; k = k << 3; asm(""); q = (OsgEnt *)(k + (s32)q); v[0] = ((f32)c - (f32)q->x) * scale; asm("");
-        q = osg_models[m].ents; asm(""); c = p[1]; asm(""); q = (OsgEnt *)(k + (s32)q); v[1] = ((f32)c - (f32)q->y) * scale; asm("");
-        q = osg_models[m].ents; asm(""); c = p[2]; asm(""); q3 = (OsgEnt *)(k + (s32)q); v[2] = ((f32)c - (f32)q3->z) * scale; asm("");
+        register u8 * p asm("$5");register s32 k asm("$3");register s32 c asm("$4");register CharAnimEntry * q asm("$2");register CharAnimEntry * q3 asm("$3");
+        p = (u8 *)((u16)(((s32 (*)(void))rand)() % gCharAnimTable[m].numVerts) * 3 + (s32)vb);
+        q = gCharAnimTable[m].anims; asm(""); c = p[0]; asm(""); k = anim << 1; k = k + anim; k = k << 3; asm(""); q = (CharAnimEntry *)(k + (s32)q); v[0] = ((f32)c - (f32)q->originX) * scale; asm("");
+        q = gCharAnimTable[m].anims; asm(""); c = p[1]; asm(""); q = (CharAnimEntry *)(k + (s32)q); v[1] = ((f32)c - (f32)q->originY) * scale; asm("");
+        q = gCharAnimTable[m].anims; asm(""); c = p[2]; asm(""); q3 = (CharAnimEntry *)(k + (s32)q); v[2] = ((f32)c - (f32)q3->originZ) * scale; asm("");
         }
         f = (((s32 (*)(void))rand)() % 255) / 125.0f;
         ((void (*)(f32 *, u8 *, f32 *))mtx_mul_vec3)(v, *arg0 + 0x40, v);

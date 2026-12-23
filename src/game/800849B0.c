@@ -1,4 +1,5 @@
 #include "common.h"
+#include "char_anim.h"
 #include "vec3f.h"
 #include "camera.h"
 #include "level_assets.h"
@@ -175,7 +176,6 @@ extern f32 gFrameTimeScale;
 extern M2C_UNK gGfxTaskTemplate;
 extern u8 gViModeSaved;
 extern M2C_UNK gIdentityMatrix;
-extern M2C_UNK gCharVertexPtrs __asm__("gCharAnimTable+0x44");
 extern M2C_UNK D_800C3900;
 extern M2C_UNK D_800C3910;
 extern M2C_UNK gIdleThread;
@@ -562,7 +562,7 @@ s32 level_load(s32 lv) {
     player_reset_weapon(gPlayer);
     level_dma_load(lv);
     for (j = 0, o2 = 0; j < 0x2B; j++, o2 += 0x60) {
-        *(s32 *)((u8 *)&gCharVertexPtrs + o2) = 0;
+        ((CharAnimDef *)((u8 *)gCharAnimTable + o2))->verts = NULL;
     }
     D_800E9EEC = 0;
     heap_snapshot();

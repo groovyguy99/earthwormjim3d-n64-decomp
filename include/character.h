@@ -11,9 +11,13 @@ typedef struct {
 } CharAnimFrame;  /* size 0xA */
 
 typedef struct {
-    u8 pad0[0x4];
+    /* 0x000 */ u16 unk0;  /* number of animations in the first entry, unk11 of the previous one in the others */
+    u8 pad2[0x2];
     /* 0x004 */ u16 keyCount;  /* 0 when the character lacks this animation */
-    u8 pad6[0x12];
+    u8 pad6[0xC];
+    /* 0x012 */ u16 originX;
+    /* 0x014 */ u16 originY;
+    /* 0x016 */ u16 originZ;
     /* 0x018 */ f32 speed;
     u8 pad1C[0x100];
     /* 0x11C */ u16 frameCount;
@@ -32,7 +36,7 @@ typedef struct CharAnimSet {
     /* 0x1110 */ u8 unk1110[5];
     /* 0x1115 */ u8 hitDebris[5];
     /* 0x111A */ u8 unk111A[5];
-    /* 0x1120 */ s32 charIndex;  /* row in gCharSfxSets and the character tables */
+    /* 0x1120 */ s32 charIndex;  /* row in gCharAnimTable */
 } CharAnimSet;  /* size 0x1124 */
 
 typedef struct {
