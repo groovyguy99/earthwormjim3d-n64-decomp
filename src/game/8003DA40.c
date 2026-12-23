@@ -743,7 +743,7 @@ char *save_get_rank_text(void);
 extern s16 gLanguage;
 extern f32 mhi_scale[] __asm__("gCameraBlend");
 extern s16 gCameraExit1Timer;
-extern u8 D_800E03FF;
+extern u8 gReturnToSpawnOnRestart;
 extern char *mhi_t0[] __asm__("gLevelNames");
 extern char *mhi_t1[] __asm__("gLevelNames+0x8");
 extern char *mhi_t2[] __asm__("gLevelNames+0x10");
@@ -925,7 +925,7 @@ s32 menu_handle_input(void *gp, MhiState *s, MhiPad *pad) {
             s->open = 0;
             *(s32 *)((u8 *)s + 4) = 0;
             gLevelExitKind = 1;
-            D_800E03FF = *(s16 *)((u8 *)s + 0x78) == 0;
+            gReturnToSpawnOnRestart = *(s16 *)((u8 *)s + 0x78) == 0;
         }
         return 1;
     }

@@ -116,7 +116,7 @@ extern f32 gCameraForwardY;
 extern f32 gCameraRightZ;
 extern f32 gCameraUpZ;
 extern f32 gCameraForwardZ;
-extern s32 D_800E9CF0;
+extern s32 gCameraShake;
 extern M2C_UNK D_800E9CFC;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
@@ -2627,7 +2627,7 @@ block_581:
                                 *temp_v0_24 = (var_s7 << 0x15) | 0x140888;
                                 goto block_708;
                             case 0x7:               /* switch 1 */
-                                D_800E9CF0 = (s32) (M2C_FIELD(temp_s2, u16 *, 0x58) - M2C_FIELD(temp_s2, u16 *, 0x54)) >> 2;
+                                gCameraShake = (s32) (M2C_FIELD(temp_s2, u16 *, 0x58) - M2C_FIELD(temp_s2, u16 *, 0x54)) >> 2;
                                 spA70 = M2C_FIELD(temp_s2, f32 *, 0x34) + ((f32) ((rand_byte(temp_fa0, (f32 *) var_a0, temp_a1, var_a2, var_a3) & 0xF) - 7) * 0.4f);
                                 spA74 = M2C_FIELD(temp_s2, f32 *, 0x38) + ((f32) ((rand_byte() & 0xF) - 7) * 0.4f);
                                 spA78 = M2C_FIELD(temp_s2, f32 *, 0x3C) + ((f32) ((rand_byte() & 0xF) - 7) * 0.4f);

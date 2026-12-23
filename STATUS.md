@@ -10,8 +10,9 @@ that rebuilds the identical ROM. Build instructions are in `README.md`.
   handwritten exception code.
 - Initialized data is C in `src/data/`, one file per source unit. Unit boundaries were inferred from which
   unit references each symbol, so some are guesses. `data_aliases.txt` defines symbols inside larger arrays.
-- Still open: about 1,600 data symbols have only `D_XXXXXXXX` names, and many matched functions use raw
-  offsets, casts or register pins that could be cleaned up.
+- Still open: about 300 data symbols have only `D_XXXXXXXX` names (roughly 90 are compiler float constants,
+  others are padding or variables whose purpose is not proven). Many matched functions still use raw offsets,
+  casts or register pins that could be cleaned up.
 - Technique notes: `register T x asm("reg")` pins (block-scoped temps work best) fix most
   regalloc-only diffs; then run the permuter on the pinned draft. work/realdiff.sh fixed to not treat
   $f2x regs as hex and to ignore addiu reloc-immediate noise.
@@ -21,7 +22,8 @@ that rebuilds the identical ROM. Build instructions are in `README.md`.
 - Handover: work/tried.txt has per-function notes (latest attempt + best draft path + remaining diff);
   work/permfix.sh FN applies best permuter output with draft header; work/realdiff.sh counts real diffs;
   permuter queues work/q, q2, q3, q4 (drop FN.c in; logs in work/qN/log).
-- All functions have descriptive names in `symbol_addrs.txt`.
+- All functions have descriptive names in `symbol_addrs.txt`; the game names were checked against the code on
+  2026-12-23 and many inherited wrong ones were corrected.
 - Toolchain: KMC GCC 2.7.2 `-O2 -G0 -mips3 -mgp32 -mfp32` (some libultra units `-O1`/`-g`,
   see `flags.mk`); Docker image from `tools/docker/Dockerfile`; splat 0.50.1.
 

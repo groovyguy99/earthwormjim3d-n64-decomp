@@ -87,7 +87,7 @@ extern f32 D_800A6E50;
 extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
 extern M2C_UNK gDeathCameraFrame;
-extern u16 D_800AEE34;
+extern u16 gBossRewardModelIds;
 extern u16 D_800AEE36;
 extern void **D_800AF148;
 extern void *D_800AF154;
@@ -2339,7 +2339,7 @@ block_22:
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xDFD) = 0;
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xDFE) = 0;
         M2C_FIELD(M2C_FIELD(D_800AF148, f32 **, 0x48C), s8 *, 0xE01) = 0;
-        asset_load_persistent(D_800AEE34, 0, var_a2_2, temp_a3_2);
+        asset_load_persistent(gBossRewardModelIds, 0, var_a2_2, temp_a3_2);
         if (D_800AEE36 != 0) {
             asset_load_temp(D_800AEE36);
         }

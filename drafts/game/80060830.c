@@ -24,9 +24,9 @@ void trigger_fire(void *arg0, s16 arg1, s32 arg2, void *arg3); /* static */
 extern M2C_UNK gSfxDefLoop;
 extern void *D_800AF148;
 extern void *D_800AF154;
-extern s32 D_800D27B0;
+extern s32 gLevelObjFlag10Count;
 extern M2C_UNK D_800D3720;
-extern s32 D_800E0174;
+extern s32 gLevelObjMovedCount;
 extern M2C_UNK D_800E9BD0;
 
 void levobj_update_all(void *arg0, void *arg1) {
@@ -271,8 +271,8 @@ void levobj_update_all(void *arg0, void *arg1) {
     temp_v1 = M2C_FIELD(arg0, s32 *, 0x250);
     M2C_FIELD(arg0, s32 *, 0x250) = (s32) (M2C_FIELD(arg0, s32 *, 0x250) + 1);
     var_s5 = 0;
-    D_800E0174 = 0;
-    D_800D27B0 = 0;
+    gLevelObjMovedCount = 0;
+    gLevelObjFlag10Count = 0;
     M2C_FIELD(arg0, f32 *, 0x23C) = (f32) (M2C_FIELD(arg0, f32 *, 0x23C) + M2C_FIELD(arg0, f32 *, 0x240));
     M2C_FIELD(arg0, f32 *, 0x244) = (f32) (M2C_FIELD(arg0, f32 *, 0x244) + M2C_FIELD(arg0, f32 *, 0x248));
     sp1BF = temp_v1 == 0;
@@ -912,12 +912,12 @@ block_182:
                             var_v0_8 = var_s7 & 0xFF;
 block_184:
                             if (var_v0_8 != 0) {
-                                D_800E0174 += 1;
+                                gLevelObjMovedCount += 1;
                             }
                         }
                     }
                     if (M2C_FIELD(temp_s1, u8 *, 0xCC) & 0x10) {
-                        D_800D27B0 += 1;
+                        gLevelObjFlag10Count += 1;
                     }
                 }
             }

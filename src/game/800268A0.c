@@ -86,7 +86,7 @@ extern u16 gDebugCollisionCount;
 extern M2C_UNK gFloorCache;
 extern u16 gFloorCacheNext;
 extern u16 gPlayerPushTimer;
-extern u16 D_800AEE34;
+extern u16 gBossRewardModelIds;
 extern u16 D_800AEE36;
 extern void **gPlayer;
 extern void *gCurLevel;
@@ -1805,7 +1805,7 @@ s32 bossfight_init(u8 **obj, u8 init)
     *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFD)) = 0;
     *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xDFE)) = 0;
     *((u8 *) ((*((u8 **) (((u8 *) gPlayer) + 0x48C))) + 0xE01)) = 0;
-    asset_load_persistent(D_800AEE34, 0);
+    asset_load_persistent(gBossRewardModelIds, 0);
     if (D_800AEE36 != 0)
     {
       asset_load_temp(D_800AEE36);

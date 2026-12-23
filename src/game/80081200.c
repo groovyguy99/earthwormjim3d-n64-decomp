@@ -119,7 +119,7 @@ typedef struct {
 extern OSContPadL gContPads[];
 extern u8 gReplayPad;
 extern u8 gContPadsReplay;
-extern s32 D_800C6808;
+extern s32 gButtonSequenceIndex;
 extern f32 gStickMagnitude;
 extern M2C_UNK gSfxPlayer;
 extern s32 gProfTimers;
@@ -1177,12 +1177,12 @@ void input_update(u8 *a) {
                 n = 0;
                 for (i = 0; i < LV->n; i++) {
                     if (LV->o[i].id != NULL && *LV->o[i].id == 0xF) {
-                        if (n == D_800C6808) {
+                        if (n == gButtonSequenceIndex) {
                             asm("":"=m"(LV->o));
                             PF(0x30) = LV->o[i].pos.x;
                             PF(0x34) = LV->o[i].pos.y;
                             PF(0x38) = LV->o[i].pos.z;
-                            D_800C6808 = n + 1;
+                            gButtonSequenceIndex = n + 1;
                             LBM_FIX(PL + 0x30);
                             LBM_FIX(PL + 0x34);
                             LBM_FIX(PL + 0x38);
@@ -1200,7 +1200,7 @@ void input_update(u8 *a) {
                     }
                 }
                 if (n != -1) {
-                    D_800C6808 = 0;
+                    gButtonSequenceIndex = 0;
                 }
             }
         }

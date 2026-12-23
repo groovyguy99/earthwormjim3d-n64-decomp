@@ -30,7 +30,7 @@ extern f32 gCameraHeadOffset;
 extern f32 gCameraOrbitPitch;
 extern f32 gCameraOrbitDist;
 extern M2C_UNK gCameraZoomLevel;
-extern u16 D_800A6B4C;
+extern u16 gCameraZoomRestoreTimer;
 extern u16 gCameraZoomTimer;
 extern u16 gCameraBlockedTimer;
 extern u16 gCameraEaseTimer;
@@ -43,8 +43,8 @@ extern void *D_800AF154;
 extern f32 D_800AF164;
 extern M2C_UNK D_800C01C0;
 extern u8 gCameraPrevBounce;
-extern f32 D_800C5B34;
-extern f32 D_800C5B38;
+extern f32 gCameraBounceDirY;
+extern f32 gCameraBouncePosY;
 extern f32 D_800C5B3C;
 extern f32 D_800C5B40;
 extern f32 D_800C5B44;
@@ -64,7 +64,7 @@ extern s32 D_800D40EC;
 extern u16 D_800E03E0;
 extern u8 D_800E03E2;
 extern M2C_UNK D_800E9BD0;
-extern s32 D_800E9C9C;
+extern s32 gCameraMode;
 extern u8 gRealCam;
 extern s16 gCameraBlendFrames;
 extern s8 D_800E9D4E;
@@ -686,7 +686,7 @@ f32 camera_dist_curve_a(s32 arg0, s32 arg1) {
 block_15:
         var_fv1 = var_ft0 / 2.0f;
     }
-    if (D_800E9C9C == 7) {
+    if (gCameraMode == 7) {
         return var_fv1;
     }
     return var_fv1 / 2.0f;
@@ -807,7 +807,7 @@ void camera_collision(M2C_UNK *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u16
 block_17:
         var_fv1 = var_ft1 / 2.0f;
     }
-    if (D_800E9C9C != 7) {
+    if (gCameraMode != 7) {
         var_fv1 /= 2.0f;
     }
     M2C_FIELD(arg0, f32 *, 4) = var_fv1;
@@ -1459,7 +1459,7 @@ void camera_update(void *arg0, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
                     temp_fa0 = (f64) ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1));
                     var_fv1 = __builtin_fsqrt(temp_fa0);
                     if ((f32) var_fv1 >= 22.5f) {
-                        D_800A6B4C = 0;
+                        gCameraZoomRestoreTimer = 0;
                         gCameraEaseTimer = 0xA;
                         M2C_FIELD(&gCameraZoomLevel, u16 *, 0) = (u16) ((M2C_FIELD(&gCameraZoomLevel, u16 *, 0) + 1) & 3);
                     }
@@ -1500,9 +1500,9 @@ block_56:
             var_v1_2 = var_v1 == 0;
         }
         if ((var_v1_2 | (var_s3 == 9)) != 0) {
-            temp_v0_6 = D_800A6B4C - 1;
-            if (D_800A6B4C != 0) {
-                D_800A6B4C = temp_v0_6;
+            temp_v0_6 = gCameraZoomRestoreTimer - 1;
+            if (gCameraZoomRestoreTimer != 0) {
+                gCameraZoomRestoreTimer = temp_v0_6;
                 if (!(temp_v0_6 & 0xFFFF)) {
                     var_fv1_3 = ((f32) M2C_FIELD(arg0, s32 *, 0x1DC) * 20.0f) + 40.0f;
                     M2C_FIELD(&gCameraZoomLevel, u16 *, 0) = (u16) M2C_FIELD(&gCameraZoomLevel, u16 *, 2);
@@ -1659,7 +1659,7 @@ block_120:
                     }
                 }
                 M2C_FIELD(&gCameraZoomLevel, u16 *, 0) = var_v0_3;
-                D_800A6B4C = 0x14;
+                gCameraZoomRestoreTimer = 0x14;
             } else if ((D_800E03E0 == 0) || (D_800E03E2 != 1)) {
                 temp_fv1_4 = M2C_FIELD(arg0, f32 *, 0x1FC);
                 temp_fv0_6 = M2C_FIELD(arg0, f32 *, 0x204);
@@ -1702,7 +1702,7 @@ block_142:
                     var_fv1_5 = var_ft0_2 / 2.0f;
                 }
                 var_fv0_6 = var_fv1_5;
-                if (D_800E9C9C != 7) {
+                if (gCameraMode != 7) {
                     var_fv0_6 = var_fv1_5 / 2.0f;
                 }
                 M2C_FIELD(arg0, f32 *, 0x200) = var_fv0_6;
@@ -1962,7 +1962,7 @@ block_179:
 block_228:
                     var_fv1_12 = var_ft0_4 / 2.0f;
                 }
-                if (D_800E9C9C != 7) {
+                if (gCameraMode != 7) {
                     var_fv1_12 /= 2.0f;
                 }
                 temp_ft1_5 = arg3 + 7.0f;
@@ -1993,7 +1993,7 @@ block_228:
                             break;
                         }
                         var_ft0_5 = var_fv1_13;
-                        if (D_800E9C9C != 7) {
+                        if (gCameraMode != 7) {
                             var_ft0_5 = var_fv1_13 / 2.0f;
                         }
                         sp84 = sp74 + var_ft0_5;
@@ -2414,13 +2414,13 @@ block_387:
     sp48 -= M2C_FIELD(arg0, f32 *, 0x21C);
     vec3_normalize(&sp40);
     if ((gCameraPrevBounce == 0) && (M2C_FIELD(D_800AF148, u8 *, 0x328) == 1)) {
-        D_800C5B34 = sp44;
-        D_800C5B38 = (-arg3 - M2C_FIELD(arg0, f32 *, 0x1F4)) - 7.0f;
+        gCameraBounceDirY = sp44;
+        gCameraBouncePosY = (-arg3 - M2C_FIELD(arg0, f32 *, 0x1F4)) - 7.0f;
     }
     gCameraPrevBounce = M2C_FIELD(D_800AF148, u8 *, 0x328);
     if (var_fs5_2 == 0.0f) {
         temp_fv0_28 = M2C_FIELD(arg0, f32 *, 0x160);
-        var_fv1_17 = (D_800C5B34 + temp_fv0_28) * 0.1f;
+        var_fv1_17 = (gCameraBounceDirY + temp_fv0_28) * 0.1f;
         var_fv0_19 = -temp_fv0_28;
     } else {
         temp_fv1_23 = M2C_FIELD(arg0, f32 *, 0x160);
@@ -2487,7 +2487,7 @@ block_387:
     M2C_FIELD(arg0, f32 *, 0x140) = (f32) (-arg4 - M2C_FIELD(arg0, f32 *, 0x1F8));
     M2C_FIELD(arg0, f32 *, 0x13C) = temp_ft1_6;
     if (var_fs5_2 == 0.0f) {
-        M2C_FIELD(arg0, f32 *, 0x13C) = (f32) (temp_ft1_6 + ((D_800C5B38 - temp_ft1_6) * 0.1f));
+        M2C_FIELD(arg0, f32 *, 0x13C) = (f32) (temp_ft1_6 + ((gCameraBouncePosY - temp_ft1_6) * 0.1f));
     } else {
         M2C_FIELD(arg0, f32 *, 0x13C) = (f32) (temp_ft1_6 + ((((-arg3 - M2C_FIELD(arg0, f32 *, 0x1F4)) - 7.0f) - temp_ft1_6) * var_fs5_2));
     }

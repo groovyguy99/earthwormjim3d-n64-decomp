@@ -30,7 +30,7 @@ extern void levobj_1D_nop();
 extern void levobj_1E_nop();
 extern void levobj_1F_flag_explosion();
 extern void levobj_20_nop();
-extern void levobj_21_sound_zone();
+extern void levobj_21_quake_zone();
 extern void levobj_22_nop();
 extern void levobj_23_nop();
 extern void levobj_24_nop();
@@ -140,7 +140,7 @@ void *gLevObjFuncs[] = {
     levobj_14_nop, levobj_15_breakable, levobj_16_step_platform, levobj_17_nop,
     levobj_18_nop, levobj_19_nop, levobj_1A_marble_check, levobj_1B_nop,
     levobj_1C_nop, levobj_1D_nop, levobj_1E_nop, levobj_1F_flag_explosion,
-    levobj_20_nop, levobj_21_sound_zone, levobj_22_nop, levobj_23_nop,
+    levobj_20_nop, levobj_21_quake_zone, levobj_22_nop, levobj_23_nop,
     levobj_24_nop, levobj_nop, levobj_26_nop, levobj_27_nop,
     levobj_28_random_flag, levobj_29_nop, levobj_2A_nop, levobj_2B_nop,
     levobj_2C_pickup, levobj_2D_nop, levobj_2E_kill_count_switch, levobj_2F_light_flicker,

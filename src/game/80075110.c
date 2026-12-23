@@ -99,7 +99,7 @@ extern f32 gCameraViewMatrix;
 extern f32 gCameraMatrix;
 extern f32 gCameraNegX;
 extern f32 gCameraRightX;
-extern s32 D_800E9CF0;
+extern s32 gCameraShake;
 extern M2C_UNK D_800E9CFC;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
@@ -1934,7 +1934,7 @@ F_SPAWN(0x6D006C, r + 0x1E, &v2, 0.75f, NULL, 0)->x54 = r;
             }
             case 0x7: {
                 u8 odd;
-                *(s32 *)&D_800E9CF0 = (o->x58 - o->x54) >> 2;
+                *(s32 *)&gCameraShake = (o->x58 - o->x54) >> 2;
                 sA70.x = OPOS(o).x + ((F_RB() & 0xF) - 7) * 0.4f;
                 sA70.y = OPOS(o).y + ((F_RB() & 0xF) - 7) * 0.4f;
                 sA70.z = OPOS(o).z + ((F_RB() & 0xF) - 7) * 0.4f;

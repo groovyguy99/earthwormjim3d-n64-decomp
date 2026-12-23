@@ -217,7 +217,7 @@ extern u16 D_800E03E0;
 extern s32 D_800E03E4;
 extern M2C_UNK D_800E03FC;
 extern u8 D_800E03FE;
-extern u8 D_800E03FF;
+extern u8 gReturnToSpawnOnRestart;
 extern M2C_UNK D_800E0540;
 extern M2C_UNK gViMesgBuf;
 extern s8 gNoController;
@@ -247,7 +247,7 @@ extern s32 D_800E9CA0;
 extern s32 D_800E9CA4;
 extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
-extern f32 D_800E9CE8;
+extern f32 gCameraLookOffsetY;
 extern s32 gLevelState;
 extern M2C_UNK gCollisionCellSize;
 extern void *D_800E9E50;
@@ -756,7 +756,7 @@ void player_spawn_at(void *arg0) {
         }
         D_800E9CA0 = -1;
         D_800E9CA4 = -1;
-        D_800E9CE8 = 0.0f;
+        gCameraLookOffsetY = 0.0f;
         collision_update_zones(&sp20, 1);
         temp_v0 = M2C_FIELD(arg0, s32 *, 0);
         if (temp_v0 != 0) {
@@ -871,10 +871,10 @@ void player_return_to_spawn(void *arg0) {
     var_s4 = 1;
     var_s1 = 0;
     if (temp_a0 != M2C_FIELD(D_800AF154, u16 *, 0x168)) {
-        if (D_800E03FF != 0) {
+        if (gReturnToSpawnOnRestart != 0) {
             var_s0 = D_800E03D0;
             var_a3 = D_800AF148;
-            D_800E03FF = 0;
+            gReturnToSpawnOnRestart = 0;
             var_a2 = var_s0 + 0x70;
             do {
                 M2C_FIELD(var_a3, s32 *, 0) = (s32) M2C_FIELD(var_a2, s32 *, 0);

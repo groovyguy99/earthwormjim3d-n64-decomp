@@ -224,7 +224,7 @@ extern u16 gLevelExitTimer;
 extern s32 gNextLevel;
 extern M2C_UNK gDeathTimer;
 extern u8 gDeathFlag;
-extern u8 D_800E03FF;
+extern u8 gReturnToSpawnOnRestart;
 extern M2C_UNK gPiDmaQueue;
 extern M2C_UNK gViMesgBuf;
 extern s8 gNoController;
@@ -253,7 +253,7 @@ extern s32 D_800E9CA0;
 extern s32 D_800E9CA4;
 extern f32 gCameraBlend;
 extern M2C_UNK gRealCam;
-extern f32 D_800E9CE8;
+extern f32 gCameraLookOffsetY;
 extern s32 gLevelState;
 extern M2C_UNK gCollisionCellSize;
 extern void *D_800E9E50;
@@ -704,7 +704,7 @@ void player_spawn_at(u8 *s) {
     D_800E9CA0 = -1;
     cp = &D_800E9CA4;
     *cp = -1;
-    D_800E9CE8 = 0.0f;
+    gCameraLookOffsetY = 0.0f;
     ((void (*)(void *, s32))collision_update_zones)(&p, 1);
     if (*(s32 *)s != 0) {
         gCameraParams = *(s32 *)s + 2;
@@ -805,7 +805,7 @@ void player_return_to_spawn(u8 *arg0)
   done = 0;
   if ((*((s32 *) (arg0 + 0x18))) != (*((u16 *) (((u8 *) gCurLevel) + 0x168))))
   {
-    u8 *f = &D_800E03FF;
+    u8 *f = &gReturnToSpawnOnRestart;
     if ((*f) != 0)
     {
       s = gSpawnPoint;

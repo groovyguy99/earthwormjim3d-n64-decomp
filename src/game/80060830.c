@@ -25,9 +25,9 @@ void trigger_fire(void *arg0, s16 arg1, u8 arg2, void *arg3); /* static */
 extern M2C_UNK gSfxDefLoop;
 extern void *gPlayer;
 extern void *gCurLevel;
-extern s32 D_800D27B0;
+extern s32 gLevelObjFlag10Count;
 extern M2C_UNK gSfxPlayer;
-extern s32 D_800E0174;
+extern s32 gLevelObjMovedCount;
 extern M2C_UNK gCameraMatrix;
 
 typedef struct { f32 x, y, z; } LuV;
@@ -177,8 +177,8 @@ void levobj_update_all(LuL *lv, u8 *pl) {
     lv->time += lv->dt;
     lv->frame++;
     lv->t2 += lv->dt2;
-    D_800E0174 = 0;
-    D_800D27B0 = 0;
+    gLevelObjMovedCount = 0;
+    gLevelObjFlag10Count = 0;
     for (i = 0; i < lv->n; i++) {
         k = OB->k;
         if (OB->scr != NULL && OB->scr->type == 0x37) {
@@ -479,10 +479,10 @@ void levobj_update_all(LuL *lv, u8 *pl) {
             k->fl |= 1;
         }
         if (moved) {
-            D_800E0174++;
+            gLevelObjMovedCount++;
         }
         if (k->fl & 0x10) {
-            D_800D27B0++;
+            gLevelObjFlag10Count++;
         }
     }
     for (i = 0; i < lv->n; i++) {

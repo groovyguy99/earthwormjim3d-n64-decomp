@@ -31,7 +31,7 @@ extern f32 gCameraHeadOffset;
 extern f32 gCameraOrbitPitch;
 extern f32 gCameraOrbitDist;
 extern M2C_UNK gCameraZoomLevel;
-extern u16 D_800A6B4C;
+extern u16 gCameraZoomRestoreTimer;
 extern u16 gCameraZoomTimer;
 extern u16 gCameraBlockedTimer;
 extern u16 gCameraEaseTimer;
@@ -41,8 +41,8 @@ extern u8 *gPlayer;
 extern void *gCurLevel;
 extern f32 gTimeScale;
 extern u8 gCameraPrevBounce;
-extern f32 D_800C5B34;
-extern f32 D_800C5B38;
+extern f32 gCameraBounceDirY;
+extern f32 gCameraBouncePosY;
 extern f32 D_800C5B3C;
 extern M2C_UNK D_800C5B48;
 extern M2C_UNK D_800C5B54;
@@ -56,7 +56,7 @@ extern s32 gButtonsPressed;
 extern u16 gLevelExitTimer;
 extern u8 gLevelExitKind;
 extern M2C_UNK gCameraMatrix;
-extern s32 D_800E9C9C;
+extern s32 gCameraMode;
 extern u8 gRealCam;
 extern s16 gCameraBlendFrames;
 extern s8 D_800E9D4E;
@@ -435,7 +435,7 @@ inline f32 camera_dist_curve_a(s32 n, u16 mode) {
             r = d;
             break;
     }
-    return (D_800E9C9C != 7) ? r / 2.0f : r;
+    return (gCameraMode != 7) ? r / 2.0f : r;
 }
 
 inline f32 camera_dist_curve_b(s32 n, u16 mode) {
@@ -504,7 +504,7 @@ void camera_collision(f32 *c, f32 x, f32 y, f32 z, f32 top, u16 mode, s32 n) {
             r = d;
             break;
     }
-    if (D_800E9C9C != 7) {
+    if (gCameraMode != 7) {
         r = r / 2.0f;
     }
     c[1] = r;
@@ -809,7 +809,7 @@ static inline f32 cu_curve_a(s32 n, u16 mode) {
             r = d;
             break;
     }
-    if (D_800E9C9C == 7) {
+    if (gCameraMode == 7) {
         return r;
     }
     return r / 2.0f;
@@ -878,7 +878,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             if ((mode == 7) | (mode == 9)) {
                 r2 = SQF((cuP.x - x) * (cuP.x - x) + (cuP.z - z) * (cuP.z - z));
                 if (r2 >= 22.5f) {
-                    D_800A6B4C = 0;
+                    gCameraZoomRestoreTimer = 0;
                     gCameraEaseTimer = 10;
                     cuM0 = (cuM0 + 1) & 3;
                 }
@@ -891,9 +891,9 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
             }
         }
         if ((mode == 7) | (mode == 9)) {
-            if (D_800A6B4C != 0) {
-                D_800A6B4C--;
-                if (D_800A6B4C == 0) {
+            if (gCameraZoomRestoreTimer != 0) {
+                gCameraZoomRestoreTimer--;
+                if (gCameraZoomRestoreTimer == 0) {
                     cuM0 = cuM1;
                     o->dist = camera_dist_curve_b(o->f1DC, cuM0);
                     gCameraZoomTimer = 0x14;
@@ -968,7 +968,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
                 cuR = cuQ;
                 cuM1 = cuM0;
                 cuM0 = cu_curve_c(o->cur->h4, r);
-                D_800A6B4C = 0x14;
+                gCameraZoomRestoreTimer = 0x14;
             } else if (gLevelExitTimer == 0 || gLevelExitKind != 1) {
                 r = SQF(o->tgt.x * o->tgt.x + o->tgt.z * o->tgt.z);
                 if (r != 0.0f) {
@@ -1418,14 +1418,14 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     dir.z -= o->f21C;
     NORM(&dir);
     if (gCameraPrevBounce == 0 && PLB(0x328) == 1) {
-        D_800C5B34 = dir.y;
-        D_800C5B38 = -y - o->eye.y - 7.0f;
+        gCameraBounceDirY = dir.y;
+        gCameraBouncePosY = -y - o->eye.y - 7.0f;
     }
     gCameraPrevBounce = PLB(0x328);
     {
         if (fb == 0.0f) {
             f32 q = o->m[1][2];
-            f32 p = (D_800C5B34 + q) * 0.1f;
+            f32 p = (gCameraBounceDirY + q) * 0.1f;
             q = -q;
             k = p + q;
         } else {
@@ -1483,7 +1483,7 @@ void camera_update(CuObj *o, void *unused, f32 x, f32 y, f32 z, f32 e, f32 f) {
     o->pos[2].f = -z - o->eye.z;
     o->pos[1].f /= 8.0f;
     if (fb == 0.0f) {
-        o->pos[1].f += (D_800C5B38 - o->pos[1].f) * 0.1f;
+        o->pos[1].f += (gCameraBouncePosY - o->pos[1].f) * 0.1f;
     } else {
         o->pos[1].f += (-y - o->eye.y - 7.0f - o->pos[1].f) * fb;
     }

@@ -82,7 +82,7 @@ extern u8 D_800C67D0;
 extern u8 D_800C67E8;
 extern u8 D_800C67EE;
 extern M2C_UNK D_800C67F0;
-extern s32 D_800C6808;
+extern s32 gButtonSequenceIndex;
 extern f32 D_800D2790;
 extern M2C_UNK D_800D3720;
 extern u8 D_800D3F98;
@@ -1795,12 +1795,12 @@ block_147:
                                     temp_a2_2 = var_a0_3 * 0xD0;
                                     temp_v0_8 = M2C_FIELD((temp_a2_2 + M2C_FIELD(D_800AF154, s32 *, 0xC)), u16 **, 0x1C);
                                     if ((temp_v0_8 != NULL) && (*temp_v0_8 == 0xF)) {
-                                        if (var_a3 != D_800C6808) {
+                                        if (var_a3 != gButtonSequenceIndex) {
                                             var_a3 += 1;
                                         } else {
                                             M2C_FIELD(D_800AF148, f32 *, 0x30) = (f32) M2C_FIELD((temp_a2_2 + M2C_FIELD(D_800AF154, s32 *, 0xC)), f32 *, 0xA0);
                                             M2C_FIELD(D_800AF148, f32 *, 0x34) = (f32) M2C_FIELD((temp_a2_2 + M2C_FIELD(D_800AF154, s32 *, 0xC)), f32 *, 0xA4);
-                                            D_800C6808 = var_a3 + 1;
+                                            gButtonSequenceIndex = var_a3 + 1;
                                             M2C_FIELD(D_800AF148, f32 *, 0x38) = (f32) M2C_FIELD((temp_a2_2 + M2C_FIELD(D_800AF154, s32 *, 0xC)), f32 *, 0xA8);
                                             if (M2C_FIELD(D_800AF148, f32 *, 0x30) != 0.0f) {
                                                 temp_v1_3 = M2C_BITWISE(u16, M2C_FIELD(D_800AF148, f32 *, 0x30));
@@ -1828,7 +1828,7 @@ block_147:
                                 } while ((s32) var_a0_3 < (s32) M2C_FIELD(D_800AF154, u16 *, 8));
                             }
                             if (var_a3 != -1) {
-                                D_800C6808 = 0;
+                                gButtonSequenceIndex = 0;
                             }
                         }
                     }

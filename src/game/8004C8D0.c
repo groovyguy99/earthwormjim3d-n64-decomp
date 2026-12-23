@@ -148,7 +148,7 @@ typedef struct {
 } PTTab;
 extern PTTab gInitialWeapons;
 extern f32 gPlayerDeathTimer;
-extern u16 D_800C62D4;
+extern u16 gRideAnimLoopCount;
 extern f32 gFlyStartX;
 extern f32 gFlyStartY;
 extern f32 gFlyStartZ;
@@ -164,7 +164,7 @@ extern u8 gHurtVoiceMuted;
 extern s32 gBMoveSfx;
 extern s32 gFootstepSfxA;
 extern s32 gFootstepSfxB;
-extern u8 D_800D3C38;
+extern u8 gLandStepDelay;
 extern f32 gStickX;
 extern f32 gStickY;
 extern s32 gButtonsHeld;
@@ -1730,7 +1730,7 @@ s32 player_land(u8 *p) {
             gFootstepSfxA = 1;
         }
         sfx_play(&gSfxPlayer, gFootstepSfxA, 0x7F, 0x64, (f32 *)p, 1);
-        D_800D3C38 = 1;
+        gLandStepDelay = 1;
     }
     {
         s32 y = PW(0x2F0);
@@ -3131,7 +3131,7 @@ s32 player_tick(u8 *p) {
         }
     }
     {
-        u8 *c = &D_800D3C38;
+        u8 *c = &gLandStepDelay;
         if (*c == 4) {
             *c = 0;
             sfx_play(c - 0x518, gFootstepSfxB, 0x7F, 0x64, (f32 *)p, 1);
@@ -3158,10 +3158,10 @@ s32 player_ride_update(arg0) f32 *arg0; {
 
     if (PS32(0x2F0) == 0x17) {
         if (f == 5) {
-            D_800C62D4 = 10;
+            gRideAnimLoopCount = 10;
         }
         if (f == 9) {
-            if (--D_800C62D4 != 0xFFFF) {
+            if (--gRideAnimLoopCount != 0xFFFF) {
                 PU16(0xCA) = 7;
             }
         }

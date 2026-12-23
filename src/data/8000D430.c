@@ -6,7 +6,7 @@ f32 gCameraOrbitDist = 6e+01f;
 
 s32 gCameraZoomLevel = 0;
 
-s16 D_800A6B4C = 0;
+s16 gCameraZoomRestoreTimer = 0;
 
 s16 gCameraZoomTimer = 0;
 

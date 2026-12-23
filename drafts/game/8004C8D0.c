@@ -112,7 +112,7 @@ extern u8 gPlayerAnim32Len;
 extern M2C_UNK gInitialWeapons;
 extern M2C_UNK D_800C23E8;
 extern f32 gPlayerDeathTimer;
-extern u16 D_800C62D4;
+extern u16 gRideAnimLoopCount;
 extern f32 gFlyStartX;
 extern f32 gFlyStartY;
 extern f32 gFlyStartZ;
@@ -130,7 +130,7 @@ extern u8 gHurtVoiceMuted;
 extern s32 gBMoveSfx;
 extern s32 gFootstepSfxA;
 extern s32 gFootstepSfxB;
-extern u8 D_800D3C38;
+extern u8 gLandStepDelay;
 extern f32 gStickX;
 extern f32 gStickY;
 extern s32 D_800D40E8;
@@ -1743,7 +1743,7 @@ block_51:
                     gFootstepSfxA = var_v0_2;
                 }
                 sfx_play(&D_800D3720, gFootstepSfxA, 0x7F, 0x64, arg0, 1);
-                D_800D3C38 = 1;
+                gLandStepDelay = 1;
             }
             D_800A8590 = 1;
             M2C_FIELD(&gHitVoiceIndex, u8 *, 1) = 0U;
@@ -3451,14 +3451,14 @@ block_129:
             }
         }
     }
-    temp_v1_7 = D_800D3C38 & 0xFF;
+    temp_v1_7 = gLandStepDelay & 0xFF;
     if (temp_v1_7 == 4) {
-        D_800D3C38 = 0;
-        sfx_play(&D_800D3C38 - 0x518, gFootstepSfxB, 0x7F, 0x64, arg0, 1);
+        gLandStepDelay = 0;
+        sfx_play(&gLandStepDelay - 0x518, gFootstepSfxB, 0x7F, 0x64, arg0, 1);
         return 1;
     }
     if (temp_v1_7 != 0) {
-        D_800D3C38 += 1;
+        gLandStepDelay += 1;
     }
     return 1;
 }
@@ -3485,11 +3485,11 @@ s32 player_ride_update(f32 *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0x2F0) == 0x17) {
         temp_v1 = M2C_FIELD(arg0, u16 *, 0xCA) & 0xFFFF;
         if (temp_v1 == 5) {
-            D_800C62D4 = 0xA;
+            gRideAnimLoopCount = 0xA;
         }
         if (temp_v1 == 9) {
-            temp_v0 = D_800C62D4 - 1;
-            D_800C62D4 = temp_v0;
+            temp_v0 = gRideAnimLoopCount - 1;
+            gRideAnimLoopCount = temp_v0;
             if ((temp_v0 & 0xFFFF) != 0xFFFF) {
                 M2C_FIELD(arg0, u16 *, 0xCA) = 7U;
             }
