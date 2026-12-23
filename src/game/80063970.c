@@ -202,7 +202,7 @@ extern f32 gCameraTargetX;
 extern f32 gCameraTargetY;
 extern f32 gCameraTargetZ;
 extern s16 gCameraBlendFrames;
-extern s8 D_800E9D4E;
+extern s8 gCameraMoveByCamera;
 extern u16 gObjectMaxIndex;
 extern s32 gCollisionObjs;
 extern u8 D_800E9FE8;
@@ -3794,7 +3794,7 @@ void levobj_4F_camera_path(u8 *o, u8 touching, s32 a2, Player *p) {
         if (gButtonsPressed & 3) {
             sfx_play_if_idle(&gSfxPlayer, 0xB3, 0x7F, 0x50, gPlayer, 1);
         }
-        D_800E9D4E = 0;
+        gCameraMoveByCamera = 0;
         *(u16 *)(MPD + 8) = 1;
         if (*(u16 *)(MPD + 0xA) == 0) {
             *(u16 *)(MPD + 0xA) = 1;

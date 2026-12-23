@@ -192,7 +192,7 @@ extern s32 gCameraBlend;
 extern M2C_UNK D_800E9CC4;
 extern s32 gCameraScripted;
 extern s16 gCameraBlendFrames;
-extern u8 D_800E9D4E;
+extern u8 gCameraMoveByCamera;
 extern u16 gObjectMaxIndex;
 extern s32 gCollisionObjs;
 extern s32 gCollisionCells;
@@ -2928,7 +2928,7 @@ s32 player_tick(Player *p) {
             v[1] = (p->vel.y + p->carryVel.y) * gTimeScale + p->push.y;
             v[2] = (p->vel.z + p->carryVel.z) * gTimeScale + p->push.z;
         }
-        if (D_800E9D4E != 0 && !(gPlayer->flags & 2)) {
+        if (gCameraMoveByCamera != 0 && !(gPlayer->flags & 2)) {
             f32 d;
             sl[1] = 0.0f;
             sl[0] = *(f32 *)&gCameraForwardX;

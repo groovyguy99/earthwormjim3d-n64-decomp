@@ -162,7 +162,7 @@ extern s32 gCameraBlend;
 extern M2C_UNK D_800E9CC4;
 extern s32 gCameraScripted;
 extern s16 gCameraBlendFrames;
-extern u8 D_800E9D4E;
+extern u8 gCameraMoveByCamera;
 extern u16 D_800E9D98;
 extern s32 gCollisionObjs;
 extern M2C_UNK gCollisionCellSize;
@@ -3236,7 +3236,7 @@ s32 player_tick(f32 *arg0) {
             var_fv0 = M2C_FIELD(arg0, f32 *, 0x2DC);
         }
         sp60 = ((var_fv0 + M2C_FIELD(arg0, f32 *, 0x438)) * D_800AF164) + M2C_FIELD(arg0, f32 *, 0x42C);
-        if ((D_800E9D4E != 0) && !(M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 2)) {
+        if ((gCameraMoveByCamera != 0) && !(M2C_FIELD(D_800AF148, u8 *, 0x2F4) & 2)) {
             sp6C = 0;
             sp68 = gCameraForwardX;
             sp70 = gCameraForwardZ;

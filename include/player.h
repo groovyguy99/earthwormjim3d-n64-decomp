@@ -84,7 +84,7 @@ typedef struct {
     u8 pad364[0xC0];
     /* 0x424 */ Vec3f push;
     /* 0x430 */ Vec3f carryVel;
-    u8 pad43C[0x2];
+    /* 0x43C */ u16 attachedObj;  /* level object stood on or hung from, plus 1; 0 for none */
     /* 0x43E */ u16 groundObj;
     /* 0x440 */ u16 groundObj2;
     u8 pad442[0x12];

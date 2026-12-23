@@ -3,6 +3,8 @@
 
 #include "vec3f.h"
 
+struct Enemy;
+
 typedef struct {
     /* 0x00 */ Vec3f pos;
     /* 0x0C */ f32 speed;
@@ -15,7 +17,7 @@ typedef struct {
     /* 0x28 */ s32 triggerMode;  /* 0 switches it on, 1 switches it off */
     /* 0x2C */ u8 *outLinks;
     /* 0x30 */ u8 *inLinks;
-    /* 0x34 */ s16 sfx;
+    /* 0x34 */ u16 sfx;
     /* 0x36 */ s8 unk36;
 } MoverNode;  /* size 0x38 */
 
@@ -42,7 +44,7 @@ typedef struct {
     /* 0x094 */ f32 angle;
     /* 0x098 */ MoverNode *nodes;
     /* 0x09C */ MoverLink *links;
-    /* 0x0A0 */ u8 *enemy;  /* enemy carried by this mover */
+    /* 0x0A0 */ struct Enemy *enemy;  /* enemy carried by this mover */
     /* 0x0A4 */ Vec3f offset;
     /* 0x0B0 */ Vec3f dir;
     /* 0x0BC */ Vec3f pivot;

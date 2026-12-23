@@ -202,7 +202,7 @@ extern f32 D_800E9D40;
 extern f32 D_800E9D44;
 extern f32 D_800E9D48;
 extern s16 gCameraBlendFrames;
-extern s8 D_800E9D4E;
+extern s8 gCameraMoveByCamera;
 extern u16 D_800E9D98;
 extern s32 gCollisionObjs;
 extern u8 D_800E9FE8;
@@ -4918,7 +4918,7 @@ void levobj_4F_camera_path(void *arg0, s32 arg1, void *arg3) {
                 if (D_800D40EC & 3) {
                     sfx_play_if_idle(&D_800D3720, 0xB3, 0x7F, 0x50, D_800AF148, (s32) temp_v1_2);
                 }
-                D_800E9D4E = 0;
+                gCameraMoveByCamera = 0;
                 M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 8) = 1U;
                 temp_v0_3 = M2C_FIELD(arg0, void **, 0x1C);
                 temp_a0_2 = M2C_FIELD(temp_v0_3, u16 *, 0xA);

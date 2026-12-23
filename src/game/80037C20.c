@@ -115,12 +115,11 @@ typedef struct {
     f32 m[16];
 } CfuM;
 extern CfuM cfu_ident __asm__("gIdentityMatrix");
-#define CFUF(o) (((f32 *)cam)[(o) / 4])
 #define CFU_MUL8(f)                                                                                                    \
     if ((f) != 0.0f) {                                                                                                 \
         *(u16 *)&(f) = ((*(u16 *)&(f) & 0xFF80) + 0x180) | (*(u16 *)&(f) & 0x7F);                                      \
     }
-void camera_follow_update(u8 *cam, Player *pl) {
+void camera_follow_update(Camera *cam, Player *pl) {
     Vec3f f;
     Vec3f s;
     Vec3f u;
@@ -129,12 +128,12 @@ void camera_follow_update(u8 *cam, Player *pl) {
 
     switch (gDeathCause) {
     case 1:
-        *(CfuM *)&pl->mtx[0][0] = cfu_ident;
+        *(CfuM *)pl->mtx = cfu_ident;
         pl->mtx[3][0] = 3.0f;
-        *(CfuM *)(cam + 0x108) = cfu_ident;
-        CFUF(0x138) = -30.0f;
-        CFUF(0x13C) = -15.0f;
-        CFUF(0x140) = 20.0f;
+        *(CfuM *)cam->posMtx = cfu_ident;
+        cam->posMtx[3][0] = -30.0f;
+        cam->posMtx[3][1] = -15.0f;
+        cam->posMtx[3][2] = 20.0f;
         if (gDeathCameraFrame < 10) {
             k = 0.25f;
         } else if (gDeathCameraFrame < 16) {
@@ -142,14 +141,14 @@ void camera_follow_update(u8 *cam, Player *pl) {
         } else {
             k = 0.0f;
         }
-        CFUF(0x138) = CFUF(0x138) + k * CFUF(0x138);
-        CFUF(0x140) = CFUF(0x140) + k * CFUF(0x140);
-        CFU_MUL8(CFUF(0x138));
-        CFU_MUL8(CFUF(0x13C));
-        CFU_MUL8(CFUF(0x140));
-        f.x = pl->mtx[3][0] + CFUF(0x138);
-        f.y = pl->mtx[3][1] + CFUF(0x13C);
-        f.z = pl->mtx[3][2] + CFUF(0x140);
+        cam->posMtx[3][0] = cam->posMtx[3][0] + k * cam->posMtx[3][0];
+        cam->posMtx[3][2] = cam->posMtx[3][2] + k * cam->posMtx[3][2];
+        CFU_MUL8(cam->posMtx[3][0]);
+        CFU_MUL8(cam->posMtx[3][1]);
+        CFU_MUL8(cam->posMtx[3][2]);
+        f.x = pl->mtx[3][0] + cam->posMtx[3][0];
+        f.y = pl->mtx[3][1] + cam->posMtx[3][1];
+        f.z = pl->mtx[3][2] + cam->posMtx[3][2];
         ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
@@ -157,30 +156,30 @@ void camera_follow_update(u8 *cam, Player *pl) {
         ((f32 (*)(Vec3f *))vec3_normalize)(&s);
         ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
         ((f32 (*)(Vec3f *))vec3_normalize)(&u);
-        CFUF(0x150) = f.x;
-        CFUF(0x160) = f.y;
-        CFUF(0x170) = f.z;
-        CFUF(0x14C) = u.x;
-        CFUF(0x15C) = u.y;
-        CFUF(0x16C) = u.z;
-        CFUF(0x148) = s.x;
-        CFUF(0x158) = s.y;
-        CFUF(0x168) = s.z;
-        CFUF(0x13C) -= 25.0f;
-        CFUF(0x140) -= -15.0f;
+        cam->rotMtx[0][2] = f.x;
+        cam->rotMtx[1][2] = f.y;
+        cam->rotMtx[2][2] = f.z;
+        cam->rotMtx[0][1] = u.x;
+        cam->rotMtx[1][1] = u.y;
+        cam->rotMtx[2][1] = u.z;
+        cam->rotMtx[0][0] = s.x;
+        cam->rotMtx[1][0] = s.y;
+        cam->rotMtx[2][0] = s.z;
+        cam->posMtx[3][1] -= 25.0f;
+        cam->posMtx[3][2] -= -15.0f;
         break;
     case 2:
-        *(CfuM *)&pl->mtx[0][0] = cfu_ident;
-        *(CfuM *)(cam + 0x108) = cfu_ident;
-        CFUF(0x138) = -20.0f;
-        CFUF(0x13C) = -10.0f;
-        CFUF(0x140) = -20.0f;
-        CFU_MUL8(CFUF(0x138));
-        CFU_MUL8(CFUF(0x13C));
-        CFU_MUL8(CFUF(0x140));
-        f.x = pl->mtx[3][0] + CFUF(0x138);
-        f.y = pl->mtx[3][1] + CFUF(0x13C);
-        f.z = pl->mtx[3][2] + CFUF(0x140);
+        *(CfuM *)pl->mtx = cfu_ident;
+        *(CfuM *)cam->posMtx = cfu_ident;
+        cam->posMtx[3][0] = -20.0f;
+        cam->posMtx[3][1] = -10.0f;
+        cam->posMtx[3][2] = -20.0f;
+        CFU_MUL8(cam->posMtx[3][0]);
+        CFU_MUL8(cam->posMtx[3][1]);
+        CFU_MUL8(cam->posMtx[3][2]);
+        f.x = pl->mtx[3][0] + cam->posMtx[3][0];
+        f.y = pl->mtx[3][1] + cam->posMtx[3][1];
+        f.z = pl->mtx[3][2] + cam->posMtx[3][2];
         ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
@@ -188,16 +187,16 @@ void camera_follow_update(u8 *cam, Player *pl) {
         ((f32 (*)(Vec3f *))vec3_normalize)(&s);
         ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
         ((f32 (*)(Vec3f *))vec3_normalize)(&u);
-        CFUF(0x150) = f.x;
-        CFUF(0x160) = f.y;
-        CFUF(0x170) = f.z;
-        CFUF(0x14C) = u.x;
-        CFUF(0x15C) = u.y;
-        CFUF(0x16C) = u.z;
-        CFUF(0x148) = s.x;
-        CFUF(0x158) = s.y;
-        CFUF(0x168) = s.z;
-        CFUF(0x13C) -= 30.0f;
+        cam->rotMtx[0][2] = f.x;
+        cam->rotMtx[1][2] = f.y;
+        cam->rotMtx[2][2] = f.z;
+        cam->rotMtx[0][1] = u.x;
+        cam->rotMtx[1][1] = u.y;
+        cam->rotMtx[2][1] = u.z;
+        cam->rotMtx[0][0] = s.x;
+        cam->rotMtx[1][0] = s.y;
+        cam->rotMtx[2][0] = s.z;
+        cam->posMtx[3][1] -= 30.0f;
         break;
     case 3:
         p.x = pl->mtx[3][0];
@@ -206,13 +205,13 @@ void camera_follow_update(u8 *cam, Player *pl) {
         CFU_MUL8(p.x);
         CFU_MUL8(p.y);
         CFU_MUL8(p.z);
-        f.x = p.x + CFUF(0x138);
-        f.y = p.y + CFUF(0x13C);
-        f.z = p.z + CFUF(0x140);
+        f.x = p.x + cam->posMtx[3][0];
+        f.y = p.y + cam->posMtx[3][1];
+        f.z = p.z + cam->posMtx[3][2];
         ((f32 (*)(Vec3f *))vec3_normalize)(&f);
-        f.x = CFUF(0x150) * 0.8f + f.x * 0.2f;
-        f.y = CFUF(0x160) * 0.8f + f.y * 0.2f;
-        f.z = CFUF(0x170) * 0.8f + f.z * 0.2f;
+        f.x = cam->rotMtx[0][2] * 0.8f + f.x * 0.2f;
+        f.y = cam->rotMtx[1][2] * 0.8f + f.y * 0.2f;
+        f.z = cam->rotMtx[2][2] * 0.8f + f.z * 0.2f;
         ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
@@ -220,15 +219,15 @@ void camera_follow_update(u8 *cam, Player *pl) {
         ((f32 (*)(Vec3f *))vec3_normalize)(&s);
         ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
         ((f32 (*)(Vec3f *))vec3_normalize)(&u);
-        CFUF(0x150) = f.x;
-        CFUF(0x160) = f.y;
-        CFUF(0x170) = f.z;
-        CFUF(0x14C) = u.x;
-        CFUF(0x15C) = u.y;
-        CFUF(0x16C) = u.z;
-        CFUF(0x148) = s.x;
-        CFUF(0x158) = s.y;
-        CFUF(0x168) = s.z;
+        cam->rotMtx[0][2] = f.x;
+        cam->rotMtx[1][2] = f.y;
+        cam->rotMtx[2][2] = f.z;
+        cam->rotMtx[0][1] = u.x;
+        cam->rotMtx[1][1] = u.y;
+        cam->rotMtx[2][1] = u.z;
+        cam->rotMtx[0][0] = s.x;
+        cam->rotMtx[1][0] = s.y;
+        cam->rotMtx[2][0] = s.z;
         break;
     case 4:
         p.x = pl->mtx[3][0];
@@ -237,13 +236,13 @@ void camera_follow_update(u8 *cam, Player *pl) {
         CFU_MUL8(p.x);
         CFU_MUL8(p.y);
         CFU_MUL8(p.z);
-        f.x = p.x + CFUF(0x138);
-        f.y = p.y + CFUF(0x13C);
-        f.z = p.z + CFUF(0x140);
+        f.x = p.x + cam->posMtx[3][0];
+        f.y = p.y + cam->posMtx[3][1];
+        f.z = p.z + cam->posMtx[3][2];
         ((f32 (*)(Vec3f *))vec3_normalize)(&f);
-        f.x = CFUF(0x150) * 0.8f + f.x * 0.2f;
-        f.y = CFUF(0x160) * 0.8f + f.y * 0.2f;
-        f.z = CFUF(0x170) * 0.8f + f.z * 0.2f;
+        f.x = cam->rotMtx[0][2] * 0.8f + f.x * 0.2f;
+        f.y = cam->rotMtx[1][2] * 0.8f + f.y * 0.2f;
+        f.z = cam->rotMtx[2][2] * 0.8f + f.z * 0.2f;
         ((f32 (*)(Vec3f *))vec3_normalize)(&f);
         s.y = 0.0f;
         s.x = f.z;
@@ -251,15 +250,15 @@ void camera_follow_update(u8 *cam, Player *pl) {
         ((f32 (*)(Vec3f *))vec3_normalize)(&s);
         ((void (*)(Vec3f *, Vec3f *, Vec3f *))vec3_cross)(&u, &f, &s);
         ((f32 (*)(Vec3f *))vec3_normalize)(&u);
-        CFUF(0x150) = f.x;
-        CFUF(0x160) = f.y;
-        CFUF(0x170) = f.z;
-        CFUF(0x14C) = u.x;
-        CFUF(0x15C) = u.y;
-        CFUF(0x16C) = u.z;
-        CFUF(0x148) = s.x;
-        CFUF(0x158) = s.y;
-        CFUF(0x168) = s.z;
+        cam->rotMtx[0][2] = f.x;
+        cam->rotMtx[1][2] = f.y;
+        cam->rotMtx[2][2] = f.z;
+        cam->rotMtx[0][1] = u.x;
+        cam->rotMtx[1][1] = u.y;
+        cam->rotMtx[2][1] = u.z;
+        cam->rotMtx[0][0] = s.x;
+        cam->rotMtx[1][0] = s.y;
+        cam->rotMtx[2][0] = s.z;
         break;
     }
 }

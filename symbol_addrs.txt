@@ -2310,3 +2310,4 @@ gCameraLookOffsetZ = 0x800E9CE4;
 gCameraLookOffsetY = 0x800E9CE8;
 gButtonSequenceIndex = 0x800C6808;
 gBossRewardModelIds = 0x800AEE34;
+gCameraMoveByCamera = 0x800E9D4E;

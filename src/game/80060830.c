@@ -34,45 +34,10 @@ extern s32 gLevelObjMovedCount;
 extern M2C_UNK gCameraMatrix;
 
 typedef struct { f32 m[4][4]; } LuM;
-typedef struct { Vec3f pos; f32 pC; f32 wait; f32 ang; u8 p18[0xC]; s32 trig; s32 mode; u8 p2C[8]; u16 sfx; u16 p36; } LuP;
-typedef struct {
-    LuM m0;
-    LuM m1;
-    f32 vel, t, p88, oang, start, ang;
-    LuP *pts;
-    MoverLink *segs;
-    struct LuE *en;
-    Vec3f off;
-    Vec3f dir;
-    Vec3f piv;
-    u16 link;
-    s16 cur;
-    u8 fl, cd, pCE, pt, pD0, spl, rev, axis;
-    s16 trig;
-} LuK;
-typedef struct { u16 type; u8 p2[0x12]; struct LuH *sh; } LuT;
-typedef struct { u8 p0[4]; u16 fl; } LuMdl;
-typedef struct LuO {
-    u8 p0[0xC];
-    LuMdl *mdl;
-    LuK *k;
-    u8 p14[8];
-    LuT *scr;
-    f32 scale;
-    u8 p24[0x4C];
-    LuM m;
-    u8 pB0[0x18];
-    u16 id;
-    u16 idx;
-    u8 fl;
-    u8 pCD[3];
-} LuO;
-typedef struct LuH { LuM *m; u8 p4[4]; LuO *o; u8 on; } LuH;
-typedef struct { u8 p0[0x40]; LuM m; u8 p80[0xAA]; u8 st; } LuB;
-typedef struct LuE { LuB *b; u8 p4[0x88]; u8 on; u8 p8D[3]; LuO *o; } LuE;
+typedef struct LuH { LuM *m; u8 p4[4]; LevelObj *o; u8 on; } LuH;
+typedef struct { u16 type; u8 p2[0x12]; LuH *sh; } LuT;
 #define LV ((LevelState *)gCurLevel)
-#define OB (((LuO **)lv->drawList)[i])
-#define LuF(b, off) (*(f32 *)((u8 *)(b) + (off)))
+#define OB (lv->drawList[i])
 #define FIRE(id, on) trigger_fire(&LV->triggers, id, on, LV)
 #define SFXT(id) (((u8 *)&gSfxDefLoop)[(id) * 0x18])
 #define LU_DIV8(x)                                                                                                     \
@@ -88,17 +53,17 @@ typedef struct LuE { LuB *b; u8 p4[0x88]; u8 on; u8 p8D[3]; LuO *o; } LuE;
     }
 #define LU_SFX3(id, p) ((void (*)(void *, u16, s32, s32, void *, void *, void *, s32))sfx_play_3d)(&gSfxPlayer, id, 0x7F, 0x64, &gCameraMatrix, p, OB, 3)
 #define LU_LERP                                                                                                        \
-    pos = k->pts[k->segs[k->cur].from].pos;                                                                               \
-    pos2 = k->pts[k->segs[k->cur].to].pos;                                                                              \
+    pos = k->nodes[k->links[k->curLink].from].pos;                                                                               \
+    pos2 = k->nodes[k->links[k->curLink].to].pos;                                                                              \
     pos.x = (pos2.x - pos.x) * t + pos.x;                                                                                     \
     pos.y = (pos2.y - pos.y) * t + pos.y;                                                                                     \
     pos.z = (pos2.z - pos.z) * t + pos.z;
 #define LU_BASIS(up)                                                                                                       \
-    if (OB->fl & 8) {                                                                                                  \
-        if (k->fl & 2) {                                                                                               \
-            old.x = OB->m.m[3][0];                                                                                     \
-            old.y = OB->m.m[3][1];                                                                                     \
-            old.z = OB->m.m[3][2];                                                                                     \
+    if (OB->flagsCC & 8) {                                                                                                  \
+        if (k->flags & 2) {                                                                                               \
+            old.x = OB->mtx[3][0];                                                                                     \
+            old.y = OB->mtx[3][1];                                                                                     \
+            old.z = OB->mtx[3][2];                                                                                     \
             d.x = pos.x - old.x;                                                                                       \
             d.y = pos.y - old.y;                                                                                       \
             d.z = pos.z - old.z;                                                                                       \
@@ -116,25 +81,25 @@ typedef struct LuE { LuB *b; u8 p4[0x88]; u8 on; u8 p8D[3]; LuO *o; } LuE;
             side.z = -k->dir.x;                                                                                        \
             vec3_normalize((f32 *)&side);                                                                              \
             vec3_cross((f32 *)&up, (f32 *)&k->dir, (f32 *)&side);                                                      \
-            OB->m.m[0][0] = side.x * OB->scale;                                                                        \
-            OB->m.m[0][1] = side.y * OB->scale;                                                                        \
-            OB->m.m[0][2] = side.z * OB->scale;                                                                        \
-            OB->m.m[0][3] = 0.0f;                                                                                      \
-            OB->m.m[1][0] = up.x * OB->scale;                                                                          \
-            OB->m.m[1][1] = up.y * OB->scale;                                                                          \
-            OB->m.m[1][2] = up.z * OB->scale;                                                                          \
-            OB->m.m[1][3] = 0.0f;                                                                                      \
-            OB->m.m[2][0] = k->dir.x * OB->scale;                                                                      \
-            OB->m.m[2][1] = k->dir.y * OB->scale;                                                                      \
-            OB->m.m[2][2] = k->dir.z * OB->scale;                                                                      \
-            OB->m.m[2][3] = 0.0f;                                                                                      \
-            OB->m.m[3][0] = old.x;                                                                                     \
-            OB->m.m[3][1] = old.y;                                                                                     \
-            OB->m.m[3][2] = old.z;                                                                                     \
-            OB->m.m[3][3] = 1.0f;                                                                                      \
+            OB->mtx[0][0] = side.x * OB->scale;                                                                        \
+            OB->mtx[0][1] = side.y * OB->scale;                                                                        \
+            OB->mtx[0][2] = side.z * OB->scale;                                                                        \
+            OB->mtx[0][3] = 0.0f;                                                                                      \
+            OB->mtx[1][0] = up.x * OB->scale;                                                                          \
+            OB->mtx[1][1] = up.y * OB->scale;                                                                          \
+            OB->mtx[1][2] = up.z * OB->scale;                                                                          \
+            OB->mtx[1][3] = 0.0f;                                                                                      \
+            OB->mtx[2][0] = k->dir.x * OB->scale;                                                                      \
+            OB->mtx[2][1] = k->dir.y * OB->scale;                                                                      \
+            OB->mtx[2][2] = k->dir.z * OB->scale;                                                                      \
+            OB->mtx[2][3] = 0.0f;                                                                                      \
+            OB->mtx[3][0] = old.x;                                                                                     \
+            OB->mtx[3][1] = old.y;                                                                                     \
+            OB->mtx[3][2] = old.z;                                                                                     \
+            OB->mtx[3][3] = 1.0f;                                                                                      \
         }                                                                                                              \
-        ang = k->pts[k->segs[k->cur].from].ang;                                                                           \
-        ang += (k->pts[k->segs[k->cur].to].ang - ang) * t;                                                              \
+        ang = k->nodes[k->links[k->curLink].from].angle;                                                                           \
+        ang += (k->nodes[k->links[k->curLink].to].angle - ang) * t;                                                              \
     }
 void levobj_update_all(LevelState *lv, Player *pl) {
     Vec3f pos;
@@ -146,7 +111,7 @@ void levobj_update_all(LevelState *lv, Player *pl) {
     Vec3f side;
     Vec3f up;
     Vec3f up2;
-    LuK *k;
+    LevelMover *k;
     MoverLink *s;
     f32 ang;
     f32 t;
@@ -166,195 +131,195 @@ void levobj_update_all(LevelState *lv, Player *pl) {
     gLevelObjMovedCount = 0;
     gLevelObjFlag10Count = 0;
     for (i = 0; i < lv->drawListCount; i++) {
-        k = OB->k;
-        if (OB->scr != NULL && OB->scr->type == 0x37) {
-            OB->fl |= 8;
+        k = OB->mover;
+        if (OB->script != NULL && ((LuT *)OB->script)->type == 0x37) {
+            OB->flagsCC |= 8;
         }
-        if (k->fl & 0x20) {
+        if (k->flags & 0x20) {
             continue;
         }
-        idx = OB->idx;
-        if (k->cd == 1 && !(k->pts[k->pt].ang != 0.0f && (OB->fl & 8)) && (k->link == 0 && !first) &&
-            idx != *(u16 *)(((u8 *)pl) + 0x43C) - 1) {
+        idx = OB->index;
+        if (k->nodeCount == 1 && !(k->nodes[k->node].angle != 0.0f && (OB->flagsCC & 8)) && (k->linkedObj == 0 && !first) &&
+            idx != pl->attachedObj - 1) {
             continue;
         }
-        if ((k->fl & 0x10) && k->trig >= 0 && ((k->pts[k->pt].ang == 0.0f && !(k->fl & 4)) || !(OB->fl & 8)) &&
-            (k->link == 0 && !first) && idx != *(u16 *)(((u8 *)pl) + 0x43C) - 1) {
-            if (k->fl & 0x40) {
-                if (LV->triggers.switches[k->trig].on == 1) {
+        if ((k->flags & 0x10) && k->triggerId >= 0 && ((k->nodes[k->node].angle == 0.0f && !(k->flags & 4)) || !(OB->flagsCC & 8)) &&
+            (k->linkedObj == 0 && !first) && idx != pl->attachedObj - 1) {
+            if (k->flags & 0x40) {
+                if (LV->triggers.switches[k->triggerId].on == 1) {
                     continue;
                 }
             } else {
-                if (LV->triggers.switches[k->trig].on == 0) {
+                if (LV->triggers.switches[k->triggerId].on == 0) {
                     continue;
                 }
             }
         }
-        if (k->fl & 8) {
+        if (k->flags & 8) {
             moved = 1;
-            k->m0 = OB->m;
-            k->t += k->vel;
+            *(LuM *)k->prevMtx = *(LuM *)OB->mtx;
+            k->time += k->vel;
             k->vel *= 0.6f;
-            if (k->cur == -1) {
+            if (k->curLink == -1) {
                 levobj_find_ledge(lv, k, -1);
-                k->start = k->t;
-                pos = k->pts[k->pt].pos;
-                ang = k->pts[k->pt].ang;
-            } else if (k->start + k->segs[k->cur].length <= k->t) {
-                opt = k->pt;
-                k->rev = 0;
-                k->pt = k->segs[k->cur].to;
-                ocur = k->cur;
+                k->startTime = k->time;
+                pos = k->nodes[k->node].pos;
+                ang = k->nodes[k->node].angle;
+            } else if (k->startTime + k->links[k->curLink].length <= k->time) {
+                opt = k->node;
+                k->reverse = 0;
+                k->node = k->links[k->curLink].to;
+                ocur = k->curLink;
                 levobj_find_ledge(lv, k, opt);
-                if (k->cur == -1) {
-                    k->cur = ocur;
-                    k->t = k->start + k->segs[k->cur].length;
+                if (k->curLink == -1) {
+                    k->curLink = ocur;
+                    k->time = k->startTime + k->links[k->curLink].length;
                     k->vel = 0.0f;
-                    k->pt = k->segs[k->cur].from;
-                    ocur = k->segs[k->cur].to;
-                    pos = k->pts[ocur].pos;
-                    ang = k->pts[ocur].ang;
-                    if (k->pts[ocur].trig >= 0) {
-                        if (k->pts[ocur].mode == 0) {
-                            FIRE(k->pts[ocur].trig, 1);
+                    k->node = k->links[k->curLink].from;
+                    ocur = k->links[k->curLink].to;
+                    pos = k->nodes[ocur].pos;
+                    ang = k->nodes[ocur].angle;
+                    if (k->nodes[ocur].triggerId >= 0) {
+                        if (k->nodes[ocur].triggerMode == 0) {
+                            FIRE(k->nodes[ocur].triggerId, 1);
                         }
-                        if (k->pts[ocur].mode == 1) {
-                            FIRE(k->pts[ocur].trig, 0);
+                        if (k->nodes[ocur].triggerMode == 1) {
+                            FIRE(k->nodes[ocur].triggerId, 0);
                         }
                     }
-                    if (k->pts[ocur].sfx != 0) {
-                        LU_SFX(k->pts[ocur].sfx, LU_SFX3(k->pts[ocur].sfx, &pos))
+                    if (k->nodes[ocur].sfx != 0) {
+                        LU_SFX(k->nodes[ocur].sfx, LU_SFX3(k->nodes[ocur].sfx, &pos))
                     }
                 } else {
-                    k->start = k->t;
-                    pos = k->pts[k->pt].pos;
-                    ang = k->pts[k->pt].ang;
-                    if (k->pts[k->pt].trig >= 0) {
-                        if (k->pts[k->pt].mode == 0) {
-                            FIRE(k->pts[k->pt].trig, 1);
+                    k->startTime = k->time;
+                    pos = k->nodes[k->node].pos;
+                    ang = k->nodes[k->node].angle;
+                    if (k->nodes[k->node].triggerId >= 0) {
+                        if (k->nodes[k->node].triggerMode == 0) {
+                            FIRE(k->nodes[k->node].triggerId, 1);
                         }
-                        if (k->pts[k->pt].mode == 1) {
-                            FIRE(k->pts[k->pt].trig, 0);
+                        if (k->nodes[k->node].triggerMode == 1) {
+                            FIRE(k->nodes[k->node].triggerId, 0);
                         }
                     }
                 }
-            } else if (k->t < k->start) {
-                opt = k->pt;
-                k->rev = 1;
-                k->pt = k->segs[k->cur].from;
-                ocur = k->cur;
+            } else if (k->time < k->startTime) {
+                opt = k->node;
+                k->reverse = 1;
+                k->node = k->links[k->curLink].from;
+                ocur = k->curLink;
                 levobj_find_ledge(lv, k, opt);
-                k->rev = 0;
-                if (k->cur == -1) {
-                    k->cur = ocur;
-                    k->t = k->start;
+                k->reverse = 0;
+                if (k->curLink == -1) {
+                    k->curLink = ocur;
+                    k->time = k->startTime;
                     k->vel = 0.0f;
-                    ocur = k->segs[k->cur].from;
-                    k->pt = ocur;
-                    pos = k->pts[ocur].pos;
-                    ang = k->pts[ocur].ang;
-                    if (k->pts[ocur].trig >= 0) {
-                        if (k->pts[ocur].mode == 0) {
-                            FIRE(k->pts[ocur].trig, 1);
+                    ocur = k->links[k->curLink].from;
+                    k->node = ocur;
+                    pos = k->nodes[ocur].pos;
+                    ang = k->nodes[ocur].angle;
+                    if (k->nodes[ocur].triggerId >= 0) {
+                        if (k->nodes[ocur].triggerMode == 0) {
+                            FIRE(k->nodes[ocur].triggerId, 1);
                         }
-                        if (k->pts[ocur].mode == 1) {
-                            FIRE(k->pts[ocur].trig, 0);
+                        if (k->nodes[ocur].triggerMode == 1) {
+                            FIRE(k->nodes[ocur].triggerId, 0);
                         }
                     }
-                    if (k->pts[ocur].sfx != 0) {
-                        LU_SFX(k->pts[ocur].sfx, LU_SFX3(k->pts[ocur].sfx, &pos))
+                    if (k->nodes[ocur].sfx != 0) {
+                        LU_SFX(k->nodes[ocur].sfx, LU_SFX3(k->nodes[ocur].sfx, &pos))
                     }
                 } else {
-                    k->pt = k->segs[k->cur].from;
-                    k->start = k->t - k->segs[k->cur].length;
-                    ocur = k->segs[k->cur].to;
-                    pos = k->pts[ocur].pos;
-                    ang = k->pts[ocur].ang;
-                    if (k->pts[ocur].trig >= 0) {
-                        if (k->pts[ocur].mode == 0) {
-                            FIRE(k->pts[ocur].trig, 1);
+                    k->node = k->links[k->curLink].from;
+                    k->startTime = k->time - k->links[k->curLink].length;
+                    ocur = k->links[k->curLink].to;
+                    pos = k->nodes[ocur].pos;
+                    ang = k->nodes[ocur].angle;
+                    if (k->nodes[ocur].triggerId >= 0) {
+                        if (k->nodes[ocur].triggerMode == 0) {
+                            FIRE(k->nodes[ocur].triggerId, 1);
                         }
-                        if (k->pts[ocur].mode == 1) {
-                            FIRE(k->pts[ocur].trig, 0);
+                        if (k->nodes[ocur].triggerMode == 1) {
+                            FIRE(k->nodes[ocur].triggerId, 0);
                         }
                     }
                 }
             } else {
-                t = k->t - k->start;
-                len = k->segs[k->cur].length;
-                t = k->segs[k->cur].startSpeed * t +
-                    t * 0.5f * t * ((k->segs[k->cur].endSpeed - k->segs[k->cur].startSpeed) / len);
-                if (k->spl == 1) {
-                    spline_eval_hermite((f32 *)&pos, k, &k->segs[k->cur], t);
+                t = k->time - k->startTime;
+                len = k->links[k->curLink].length;
+                t = k->links[k->curLink].startSpeed * t +
+                    t * 0.5f * t * ((k->links[k->curLink].endSpeed - k->links[k->curLink].startSpeed) / len);
+                if (k->isSpline == 1) {
+                    spline_eval_hermite((f32 *)&pos, k, &k->links[k->curLink], t);
                 } else {
                     LU_LERP
                 }
                 LU_BASIS(up)
             }
         } else {
-            if (k->cur == -1) {
-                if (OB->mdl == NULL || !(OB->mdl->fl & 0x80)) {
+            if (k->curLink == -1) {
+                if (OB->props == NULL || !(OB->props->flags & 0x80)) {
                     moved = levobj_find_ledge(lv, k, -1);
-                    if (k->fl & 1) {
+                    if (k->flags & 1) {
                         moved = 1;
                     }
-                    pos = k->pts[k->pt].pos;
-                    ang = k->pts[k->pt].ang;
+                    pos = k->nodes[k->node].pos;
+                    ang = k->nodes[k->node].angle;
                 } else {
                     moved = 1;
-                    pos = k->pts[0].pos;
+                    pos = k->nodes[0].pos;
                     ang = 0.0f;
                 }
             } else {
                 moved = 1;
-                if (k->start + k->segs[k->cur].length + k->pts[k->pt].wait <= lv->time) {
-                    if (OB->mdl != NULL && (OB->mdl->fl & 0x80) && (pl->flags & 2) && *(u16 *)(((u8 *)pl) + 0x43C) != 0 &&
-                        OB == &*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData) {
+                if (k->startTime + k->links[k->curLink].length + k->nodes[k->node].wait <= lv->time) {
+                    if (OB->props != NULL && (OB->props->flags & 0x80) && (pl->flags & 2) && pl->attachedObj != 0 &&
+                        OB == &lv->objs[(pl->attachedObj) - 1]) {
                         ((void (*)(u8 *))player_release_hang)(pl);
                     }
-                    opt = k->pt;
-                    if (k->rev == 0) {
-                        k->pt = k->segs[k->cur].to;
+                    opt = k->node;
+                    if (k->reverse == 0) {
+                        k->node = k->links[k->curLink].to;
                     } else {
-                        k->pt = k->segs[k->cur].from;
+                        k->node = k->links[k->curLink].from;
                     }
-                    if (k->pts[k->pt].trig >= 0) {
-                        if (k->pts[k->pt].mode == 0) {
-                            FIRE(k->pts[k->pt].trig, 1);
+                    if (k->nodes[k->node].triggerId >= 0) {
+                        if (k->nodes[k->node].triggerMode == 0) {
+                            FIRE(k->nodes[k->node].triggerId, 1);
                         }
-                        if (k->pts[k->pt].mode == 1) {
-                            FIRE(k->pts[k->pt].trig, 0);
+                        if (k->nodes[k->node].triggerMode == 1) {
+                            FIRE(k->nodes[k->node].triggerId, 0);
                         }
                     }
-                    if (k->pts[k->pt].sfx != 0) {
-                        LU_SFX(k->pts[k->pt].sfx, tmp = k->pts[k->pt].pos; LU_SFX3(k->pts[k->pt].sfx, &tmp))
+                    if (k->nodes[k->node].sfx != 0) {
+                        LU_SFX(k->nodes[k->node].sfx, tmp = k->nodes[k->node].pos; LU_SFX3(k->nodes[k->node].sfx, &tmp))
                     }
                     levobj_find_ledge(lv, k, opt);
                 }
-                if (k->cur == -1 || (l2 = k->segs[k->cur].length) == 0.0f) {
-                    pos = k->pts[k->pt].pos;
-                    ang = k->pts[k->pt].ang;
+                if (k->curLink == -1 || (l2 = k->links[k->curLink].length) == 0.0f) {
+                    pos = k->nodes[k->node].pos;
+                    ang = k->nodes[k->node].angle;
                 } else {
                     len = l2;
-                    t = lv->time - k->start;
-                    if (t < k->pts[k->pt].wait) {
-                        pos = k->pts[k->pt].pos;
-                        ang = k->pts[k->pt].ang;
-                        if (k->pts[k->pt].trig >= 0 && k->pts[k->pt].mode == 3) {
-                            FIRE(k->pts[k->pt].trig, 1);
+                    t = lv->time - k->startTime;
+                    if (t < k->nodes[k->node].wait) {
+                        pos = k->nodes[k->node].pos;
+                        ang = k->nodes[k->node].angle;
+                        if (k->nodes[k->node].triggerId >= 0 && k->nodes[k->node].triggerMode == 3) {
+                            FIRE(k->nodes[k->node].triggerId, 1);
                         }
                     } else {
-                        if (k->pts[k->pt].trig >= 0 && k->pts[k->pt].mode == 3) {
-                            FIRE(k->pts[k->pt].trig, 0);
+                        if (k->nodes[k->node].triggerId >= 0 && k->nodes[k->node].triggerMode == 3) {
+                            FIRE(k->nodes[k->node].triggerId, 0);
                         }
-                        t -= k->pts[k->pt].wait;
-                        if (k->rev == 1) {
+                        t -= k->nodes[k->node].wait;
+                        if (k->reverse == 1) {
                             t = len - t;
                         }
-                        t = k->segs[k->cur].startSpeed * t +
-                            t * 0.5f * t * ((k->segs[k->cur].endSpeed - k->segs[k->cur].startSpeed) / len);
-                        if (k->spl == 1 && (OB->fl & 8)) {
-                            spline_eval_hermite((f32 *)&pos, k, &k->segs[k->cur], t);
+                        t = k->links[k->curLink].startSpeed * t +
+                            t * 0.5f * t * ((k->links[k->curLink].endSpeed - k->links[k->curLink].startSpeed) / len);
+                        if (k->isSpline == 1 && (OB->flagsCC & 8)) {
+                            spline_eval_hermite((f32 *)&pos, k, &k->links[k->curLink], t);
                         } else {
                             LU_LERP
                         }
@@ -364,41 +329,41 @@ void levobj_update_all(LevelState *lv, Player *pl) {
             }
         }
         if (!moved) {
-            moved = k->link != 0;
+            moved = k->linkedObj != 0;
         }
-        k->m0 = OB->m;
-        if (((ang != 0.0f && !(k->fl & 4)) || (k->fl & 4)) && (OB->fl & 8) && !(k->fl & 2)) {
-            OB->fl &= ~8;
-            k->oang = k->ang;
-            if (!(k->fl & 4)) {
-                if (k->rev == 1) {
-                    k->ang -= ang;
+        *(LuM *)k->prevMtx = *(LuM *)OB->mtx;
+        if (((ang != 0.0f && !(k->flags & 4)) || (k->flags & 4)) && (OB->flagsCC & 8) && !(k->flags & 2)) {
+            OB->flagsCC &= ~8;
+            k->prevAngle = k->angle;
+            if (!(k->flags & 4)) {
+                if (k->reverse == 1) {
+                    k->angle -= ang;
                 } else {
-                    k->ang += ang;
+                    k->angle += ang;
                 }
                 moved = 1;
             } else {
                 moved = 1;
-                k->ang = ang * 0.017453292f;
+                k->angle = ang * 0.017453292f;
             }
-            if (k->ang >= 6.283185f) {
-                k->ang -= 6.283185f;
-                k->oang -= 6.283185f;
-            } else if (k->ang <= -6.283185f) {
-                k->ang += 6.283185f;
-                k->oang += 6.283185f;
+            if (k->angle >= 6.283185f) {
+                k->angle -= 6.283185f;
+                k->prevAngle -= 6.283185f;
+            } else if (k->angle <= -6.283185f) {
+                k->angle += 6.283185f;
+                k->prevAngle += 6.283185f;
             }
-            len = k->ang - k->oang;
+            len = k->angle - k->prevAngle;
             if (moved) {
                 LuM m1;
                 LuM m2;
 
-                ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(k->ang, k->axis, &rot);
-                m2 = k->m1;
+                ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(k->angle, k->axis, &rot);
+                m2 = *(LuM *)k->mtx40;
                 m2.m[3][0] = 0.0f;
                 m2.m[3][1] = 0.0f;
                 m2.m[3][2] = 0.0f;
-                ((void (*)(void *, void *, void *))mtx_mul_vec3)((f32 *)&old, (void *)&m2, (f32 *)&k->piv);
+                ((void (*)(void *, void *, void *))mtx_mul_vec3)((f32 *)&old, (void *)&m2, (f32 *)&k->pivot);
                 memset((void *)&m1, 0, 0x40);
                 m1.m[0][0] = m1.m[1][1] = m1.m[2][2] = m1.m[3][3] = 1.0f;
                 m1.m[3][0] = -old.x;
@@ -408,8 +373,8 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                 pos.x += m1.m[3][0];
                 pos.y += m1.m[3][1];
                 pos.z += m1.m[3][2];
-                mtxf_mul((void *)&OB->m, (void *)&m2, (void *)&m1);
-                if (k->axis == 1 && *(u16 *)(((u8 *)pl) + 0x43C) != 0 && &*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData == OB) {
+                mtxf_mul((void *)(LuM *)OB->mtx, (void *)&m2, (void *)&m1);
+                if (k->axis == 1 && pl->attachedObj != 0 && &lv->objs[(pl->attachedObj) - 1] == OB) {
                     ((void (*)(f32, s32, LuM *))mtxf_rotate_axis)(len, 1, &rot);
                     if (pl->state == 0x18) {
                         pl->aimYaw += len;
@@ -417,101 +382,101 @@ void levobj_update_all(LevelState *lv, Player *pl) {
                     ((void (*)(void *, void *, void *))mtx_mul_vec3)((f32 *)(&pl->moveDir.x), (void *)&rot, (f32 *)(&pl->moveDir.x));
                 }
             }
-        } else if (k->en == NULL && (k->piv.x != 0.0f || k->piv.y != 0.0f || k->piv.z != 0.0f)) {
-            LevelObj *o = (LevelObj *)OB;
+        } else if (k->enemy == NULL && (k->pivot.x != 0.0f || k->pivot.y != 0.0f || k->pivot.z != 0.0f)) {
+            LevelObj *o = OB;
 
-            d.x = k->piv.x * o->mtx[0][0] + k->piv.y * o->mtx[1][0] + k->piv.z * o->mtx[2][0];
-            d.y = k->piv.x * o->mtx[0][1] + k->piv.y * o->mtx[1][1] + k->piv.z * o->mtx[2][1];
-            d.z = k->piv.x * o->mtx[0][2] + k->piv.y * o->mtx[1][2] + k->piv.z * o->mtx[2][2];
+            d.x = k->pivot.x * o->mtx[0][0] + k->pivot.y * o->mtx[1][0] + k->pivot.z * o->mtx[2][0];
+            d.y = k->pivot.x * o->mtx[0][1] + k->pivot.y * o->mtx[1][1] + k->pivot.z * o->mtx[2][1];
+            d.z = k->pivot.x * o->mtx[0][2] + k->pivot.y * o->mtx[1][2] + k->pivot.z * o->mtx[2][2];
             pos.x -= d.x;
             pos.y -= d.y;
             pos.z -= d.z;
         }
-        if (k->en != NULL && k->en->on != 0) {
+        if (k->enemy != NULL && k->enemy->onMover != 0) {
             if (moved) {
-                LuE *e;
-                LuB *b;
+                Enemy *e;
+                Character *b;
                 f32 x, z;
 
-                OB->m.m[3][0] = pos.x;
-                OB->m.m[3][1] = pos.y;
-                OB->m.m[3][2] = pos.z;
-                k->fl |= 1;
-                e = OB->k->en;
-                b = e->b;
-                x = b->m.m[3][0];
-                z = b->m.m[3][2];
-                b->m = e->o->m;
-                LU_DIV8(e->b->m.m[3][0]);
-                LU_DIV8(e->b->m.m[3][1]);
-                LU_DIV8(e->b->m.m[3][2]);
-                if (e->o->k->fl & 2) {
-                    e->b->m.m[2][0] = -e->b->m.m[2][0];
-                    e->b->m.m[2][1] = -e->b->m.m[2][1];
-                    e->b->m.m[2][2] = -e->b->m.m[2][2];
-                    e->b->m.m[0][0] = -e->b->m.m[0][0];
-                    e->b->m.m[0][1] = -e->b->m.m[0][1];
-                    e->b->m.m[0][2] = -e->b->m.m[0][2];
+                OB->mtx[3][0] = pos.x;
+                OB->mtx[3][1] = pos.y;
+                OB->mtx[3][2] = pos.z;
+                k->flags |= 1;
+                e = OB->mover->enemy;
+                b = e->chr;
+                x = b->mtx[3][0];
+                z = b->mtx[3][2];
+                *(LuM *)b->mtx = *(LuM *)e->levelObj->mtx;
+                LU_DIV8(e->chr->mtx[3][0]);
+                LU_DIV8(e->chr->mtx[3][1]);
+                LU_DIV8(e->chr->mtx[3][2]);
+                if (e->levelObj->mover->flags & 2) {
+                    e->chr->mtx[2][0] = -e->chr->mtx[2][0];
+                    e->chr->mtx[2][1] = -e->chr->mtx[2][1];
+                    e->chr->mtx[2][2] = -e->chr->mtx[2][2];
+                    e->chr->mtx[0][0] = -e->chr->mtx[0][0];
+                    e->chr->mtx[0][1] = -e->chr->mtx[0][1];
+                    e->chr->mtx[0][2] = -e->chr->mtx[0][2];
                 }
-                if (e->b->st == 0) {
-                    obj_hit_flash(e, x, z, ((u8 *)&lv->collisionCellSize), lv);
+                if (e->chr->dying == 0) {
+                    obj_hit_flash(e, x, z, &lv->collisionCellSize, lv);
                 }
             }
         } else if (moved) {
             levobj_update_bounds(lv, OB, &pos);
-            OB->m.m[3][0] = pos.x;
-            OB->m.m[3][1] = pos.y;
-            OB->m.m[3][2] = pos.z;
-            k->fl |= 1;
+            OB->mtx[3][0] = pos.x;
+            OB->mtx[3][1] = pos.y;
+            OB->mtx[3][2] = pos.z;
+            k->flags |= 1;
         }
         if (moved) {
             gLevelObjMovedCount++;
         }
-        if (k->fl & 0x10) {
+        if (k->flags & 0x10) {
             gLevelObjFlag10Count++;
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if (OB->k->link != 0) {
-            OB->k->fl |= 1;
-            pos.x = LV->objs[lv->objCount - OB->k->link].mtx[3][0] + (OB->m.m[3][0] - OB->k->pts[0].pos.x) + OB->k->off.x;
-            pos.y = LV->objs[lv->objCount - OB->k->link].mtx[3][1] + (OB->m.m[3][1] - OB->k->pts[0].pos.y) + OB->k->off.y;
-            pos.z = LV->objs[lv->objCount - OB->k->link].mtx[3][2] + (OB->m.m[3][2] - OB->k->pts[0].pos.z) + OB->k->off.z;
+        if (OB->mover->linkedObj != 0) {
+            OB->mover->flags |= 1;
+            pos.x = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][0] + (OB->mtx[3][0] - OB->mover->nodes[0].pos.x) + OB->mover->offset.x;
+            pos.y = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][1] + (OB->mtx[3][1] - OB->mover->nodes[0].pos.y) + OB->mover->offset.y;
+            pos.z = LV->objs[lv->objCount - OB->mover->linkedObj].mtx[3][2] + (OB->mtx[3][2] - OB->mover->nodes[0].pos.z) + OB->mover->offset.z;
             levobj_update_bounds(lv, OB, &pos);
-            OB->m.m[3][0] = pos.x;
-            OB->m.m[3][1] = pos.y;
-            OB->m.m[3][2] = pos.z;
+            OB->mtx[3][0] = pos.x;
+            OB->mtx[3][1] = pos.y;
+            OB->mtx[3][2] = pos.z;
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if ((OB->id & 0x100) && OB->scr->type == 0x36) {
+        if ((OB->flags & 0x100) && ((LuT *)OB->script)->type == 0x36) {
             levobj_run_early(OB, 0, 0);
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if ((OB->id & 0x100) && OB->scr->type != 0x36) {
+        if ((OB->flags & 0x100) && ((LuT *)OB->script)->type != 0x36) {
             levobj_run_early(OB, 0, 0);
         }
-        if (OB->id & 0x1000) {
-            LuE *e = OB->k->en;
+        if (OB->flags & 0x1000) {
+            Enemy *e = OB->mover->enemy;
 
-            len = e->b->m.m[3][0];
-            t = e->b->m.m[3][2];
+            len = e->chr->mtx[3][0];
+            t = e->chr->mtx[3][2];
             enemy_update_death(e);
-            if (e->b->st == 0) {
-                enemy_ai_dispatch(e->b, 0, gPlayer, lv);
-                obj_hit_flash(e, len, t, ((u8 *)&lv->collisionCellSize), lv);
-            } else if (e->on == 1) {
-                e->o->k->start += lv->timeStep;
+            if (e->chr->dying == 0) {
+                enemy_ai_dispatch(e->chr, 0, gPlayer, lv);
+                obj_hit_flash(e, len, t, &lv->collisionCellSize, lv);
+            } else if (e->onMover == 1) {
+                e->levelObj->mover->startTime += lv->timeStep;
             }
         }
     }
     for (i = 0; i < lv->drawListCount; i++) {
-        if (OB->scr != NULL && OB->scr->sh != NULL &&
-            ((OB->k->fl & 1) || OB->scr->sh->on != 0 ||
-             (OB->scr->sh->o != NULL && OB->scr->sh->o->k != NULL && (OB->scr->sh->o->k->fl & 1)))) {
+        if (OB->script != NULL && ((LuT *)OB->script)->sh != NULL &&
+            ((OB->mover->flags & 1) || ((LuT *)OB->script)->sh->on != 0 ||
+             (((LuT *)OB->script)->sh->o != NULL && ((LuT *)OB->script)->sh->o->mover != NULL && (((LuT *)OB->script)->sh->o->mover->flags & 1)))) {
             struct { s32 p0; LevelObj *o; u8 p8[8]; u8 hit; LuM m; u8 p54[4]; } h;
-            LevelObj *o = (LevelObj *)OB;
+            LevelObj *o = OB;
             LuM *m = ((LuT *)o->script)->sh->m;
 
             memset((void *)&h, 0, 0x58);
@@ -534,8 +499,8 @@ void levobj_update_all(LevelState *lv, Player *pl) {
             }
         }
     }
-    if (*(u16 *)(((u8 *)pl) + 0x43C) != 0) {
-        LevelObj *o = (LevelObj *)(&*(LuO *)&lv->objs[(*(u16 *)(((u8 *)pl) + 0x43C)) - 1].drawData);
+    if (pl->attachedObj != 0) {
+        LevelObj *o = &lv->objs[(pl->attachedObj) - 1];
 
         pl->push.x = o->mtx[3][0] - o->mover->prevMtx[3][0];
         pl->push.y = o->mtx[3][1] - o->mover->prevMtx[3][1];

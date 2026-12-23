@@ -67,7 +67,7 @@ extern M2C_UNK D_800E9BD0;
 extern s32 gCameraMode;
 extern u8 gRealCam;
 extern s16 gCameraBlendFrames;
-extern s8 D_800E9D4E;
+extern s8 gCameraMoveByCamera;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
 extern u16 gCollisionCellScale;
@@ -132,7 +132,7 @@ void camera_init(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x218) = 0;
     M2C_FIELD(arg0, s32 *, 0x21C) = 0;
     D_800C5B6C = 0;
-    D_800E9D4E = 0;
+    gCameraMoveByCamera = 0;
     gCameraBlendFrames = 0;
     gCameraBounceTimer = 30.0f;
 }

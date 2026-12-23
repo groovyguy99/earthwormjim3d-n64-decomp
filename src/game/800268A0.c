@@ -4096,8 +4096,8 @@ s32 player_physics_update(void **pl, f32 *nrm) {
         return 1;
     }
     OP(0x2E0, Vec3f) = OP(0x2D4, Vec3f);
-    if (OP(0x43C, u16) != 0) {
-        u8 *t = (u8 *)&gCurLevel->objs[OP(0x43C, u16) - 1];
+    if (((Player *)pl)->attachedObj != 0) {
+        u8 *t = (u8 *)&gCurLevel->objs[((Player *)pl)->attachedObj - 1];
         u8 *s = *(u8 **)(t + 0x10);
         if (s != NULL && s[0xD3] == 1 &&
             (*(f32 *)(*(u8 **)(s + 0x98) + s[0xCF] * 0x38 + 0x14) != 0.0f ||
@@ -4194,7 +4194,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
     if (r == 1 && haz == 0) {
         OP(0x320, s32) = 0;
     }
-    OP(0x43C, u16) = 0;
+    ((Player *)pl)->attachedObj = 0;
     OP(0x440, u16) = 0;
     OP(0x43E, u16) = 0;
     OPF(0x444) = OPF(0x44C) = 0.0f;
@@ -4266,7 +4266,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                 }
                 trigger_check_collide(o, gCurLevel, 2);
                 if (o->mover != NULL) {
-                    OP(0x43C, u16) = cl.kinds[i];
+                    ((Player *)pl)->attachedObj = cl.kinds[i];
                     cl.c = cl.kinds[i];
                 }
                 cl.e = cl.kinds[i];
@@ -4405,7 +4405,7 @@ s32 player_physics_update(void **pl, f32 *nrm) {
                                     trig = 1;
                                 }
                                 player_ledge_grab(pl, o);
-                                OP(0x43C, u16) = cl.kinds[i];
+                                ((Player *)pl)->attachedObj = cl.kinds[i];
                                 OP(0x43E, u16) = cl.kinds[i];
                             }
                         }

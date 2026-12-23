@@ -62,7 +62,7 @@ extern M2C_UNK gCameraMatrix;
 extern s32 gCameraMode;
 extern u8 gRealCam;
 extern s16 gCameraBlendFrames;
-extern s8 D_800E9D4E;
+extern s8 gCameraMoveByCamera;
 extern s32 gCollisionObjs;
 extern u16 gCollisionCellSize;
 extern u16 gCollisionCellScale;
@@ -106,7 +106,7 @@ asm("":"=m"(gCameraFov):"f"(a),"f"(b),"f"(c)); fov = gCameraFov;
     o->lookOffsetX = 0;
     o->lookOffsetZ = 0;
     D_800C5B6C = 0;
-    D_800E9D4E = 0;
+    gCameraMoveByCamera = 0;
     gCameraBlendFrames = 0;
     gCameraBounceTimer = 30.0f;
 }
